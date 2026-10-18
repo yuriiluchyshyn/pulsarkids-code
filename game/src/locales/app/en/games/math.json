@@ -1394,8 +1394,8 @@
       },
       "compare": {
         "label": "Greater, Less, Equal",
-        "blurb": "Comparing numbers, sums and measures",
-        "intro": "Let’s compare! The “greater than” and “less than” sign looks like a bird’s beak: it is always open toward the bigger number. And if both sides are the same, we put “equals”."
+        "blurb": "Put the right sign between two numbers: whole numbers, negatives, decimals, fractions and sums",
+        "intro": "Let’s compare! The “greater than” and “less than” sign looks like a bird’s beak: it is always open toward the bigger number. And if both sides are the same, we put “equals”. Further along the path come “greater than or equal to” and “less than or equal to”, negative numbers, decimals and fractions."
       },
       "clock": {
         "label": "What Time Is It?",
@@ -1495,70 +1495,5072 @@
     "barReduced": "And {total} is the very same as {simpler}: the same strip, written more shortly."
   },
   "compare": {
-    "plus": "{a} plus {b}",
-    "minus": "{a} minus {b}",
-    "times": "{a} times {b}",
-    "units": {
-      "0": {
-        "1": "m",
-        "2": "meter",
-        "3": "cm",
-        "4": "centimeters",
-        "5": "One meter is one hundred centimeters."
-      },
-      "1": {
-        "1": "kg",
-        "2": "kilogram",
-        "3": "g",
-        "4": "grams",
-        "5": "One kilogram is one thousand grams."
-      },
-      "2": {
-        "1": "h",
-        "2": "hour",
-        "3": "min",
-        "4": "minutes",
-        "5": "One hour is sixty minutes."
-      },
-      "3": {
-        "1": "cm",
-        "2": "centimeter",
-        "3": "mm",
-        "4": "millimeters",
-        "5": "One centimeter is ten millimeters."
-      },
-      "4": {
-        "1": "l",
-        "2": "liter",
-        "3": "ml",
-        "4": "milliliters",
-        "5": "One liter is one thousand milliliters."
-      }
-    },
     "signs": {
       "lt": "less",
       "eq": "equal",
-      "gt": "greater"
+      "gt": "greater",
+      "gte": "greater or equal",
+      "lte": "less or equal"
     },
-    "rule": "The sign looks like a bird’s beak: it is always open toward the bigger number.",
-    "verdict": {
-      "1": "{left} equals {right}",
-      "2": "{left} is {sign} than {right}",
-      "3": "less",
-      "4": "greater"
+    "said": {
+      "lt": "is less than",
+      "eq": "equals",
+      "gt": "is greater than",
+      "gte": "is greater than or equal to",
+      "lte": "is less than or equal to",
+      "neq": "is not equal to"
     },
-    "prompt": "Compare {left} and {right}. Which sign goes between them?",
-    "yes": "Yes! {verdict}{verdict2}.",
-    "hint": "{rule} Work out how much is on the left and how much on the right: {left} on the left, {right} on the right.",
-    "help": {
-      "left": "On the left: {left}.",
-      "leftWorth": "On the left: {left}, that is {worth}.",
-      "right": "On the right: {right}.",
-      "rightWorth": "On the right: {right}, that is {worth}.",
-      "more": "{big} is more: its bar is taller.",
-      "same": "They are the same: the bars are equal.",
-      "sign": "The wide side of the sign faces the bigger one: {left} {sign} {right}.",
-      "signSame": "So the sign is “equals”: {left} = {right}."
+    "named": {
+      "lt": "less than",
+      "eq": "equals",
+      "gt": "greater than",
+      "gte": "greater than or equal to",
+      "lte": "less than or equal to",
+      "neq": "not equal"
+    },
+    "blank": "and",
+    "mixed": "{whole} and {part}",
+    "tasks": {
+      "T0001": {
+        "prompt": "Which sign should be placed between 5 and 3?",
+        "hints": [
+          "Count where there are more items: in a group of 5 or 3?",
+          "5 is greater than 3. The > sign opens toward the larger number.",
+          "5 is greater than 3, so select the > sign."
+        ]
+      },
+      "T0002": {
+        "prompt": "Which sign should be placed between 2 and 7?",
+        "hints": [
+          "Does 2 come before or after 7 when counting?",
+          "2 is less than 7. The < sign points to the smaller number.",
+          "2 is less than 7, choose the < sign."
+        ]
+      },
+      "T0003": {
+        "prompt": "Compare numbers: 4 and 4",
+        "hints": [
+          "Are these values on the left and right the same?",
+          "When values are identical, place an equals sign (=) between them.",
+          "4 equals 4, press =."
+        ]
+      },
+      "T0004": {
+        "prompt": "Compare: 8 ___ 6",
+        "hints": [
+          "Is 8 larger or smaller than 6?",
+          "8 is 2 units greater than 6, so we use >.",
+          "8 is greater than 6, tap >."
+        ]
+      },
+      "T0005": {
+        "prompt": "Compare: 1 ___ 9",
+        "hints": [
+          "1 is very small, and 9 is almost a full ten.",
+          "1 is less than 9, so use the < sign.",
+          "1 is less than 9, the correct choice is <."
+        ]
+      },
+      "T0006": {
+        "prompt": "Compare: 10 ___ 7",
+        "hints": [
+          "10 is a full ten, while 7 is less.",
+          "10 is greater than 7, select >.",
+          "10 is greater than 7, choose >."
+        ]
+      },
+      "T0007": {
+        "prompt": "Compare: 0 ___ 3",
+        "hints": [
+          "0 means there are no items at all.",
+          "Zero is less than any positive number (3). Use <.",
+          "0 is less than 3, press <."
+        ]
+      },
+      "T0008": {
+        "prompt": "Compare: 6 ___ 6",
+        "hints": [
+          "Both numbers are equal to each other.",
+          "A number is equal to itself, so the sign is =.",
+          "6 equals 6, choose =."
+        ]
+      },
+      "T0009": {
+        "prompt": "Compare: 9 ___ 4",
+        "hints": [
+          "Imagine 9 apples and 4 apples.",
+          "9 is greater than 4, so choose the > sign.",
+          "9 is greater than 4, select >."
+        ]
+      },
+      "T0010": {
+        "prompt": "Compare: 3 ___ 8",
+        "hints": [
+          "Is 3 smaller or larger than 8?",
+          "3 is less than 8, so use the < sign.",
+          "3 is less than 8, press the < sign."
+        ]
+      },
+      "T0011": {
+        "prompt": "Which sign fits: 15 ___ 12?",
+        "hints": [
+          "Both numbers have 1 ten. Compare the units: is 5 or 2 larger?",
+          "5 units is greater than 2 units, so 15 is greater than 12.",
+          "15 is greater than 12, choose >."
+        ]
+      },
+      "T0012": {
+        "prompt": "Compare: 11 ___ 19",
+        "hints": [
+          "1 unit versus 9 units — which is less?",
+          "11 is closer to 10, and 19 is closer to 20. 11 is less.",
+          "11 is less than 19, press <."
+        ]
+      },
+      "T0013": {
+        "prompt": "Compare: 17 ___ 17",
+        "hints": [
+          "Do you see any difference between these numbers?",
+          "They are exactly the same, so the values are equal.",
+          "17 equals 17, choose =."
+        ]
+      },
+      "T0014": {
+        "prompt": "Compare: 20 ___ 14",
+        "hints": [
+          "The number 20 has 2 tens, and 14 has only 1 ten.",
+          "2 tens is greater than 1 ten, so 20 is greater than 14.",
+          "20 is greater than 14, choose >."
+        ]
+      },
+      "T0015": {
+        "prompt": "Compare: 13 ___ 16",
+        "hints": [
+          "3 units or 6 units — which is more?",
+          "Since 3 is less than 6, 13 is less than 16.",
+          "13 is less than 16, choose the < sign."
+        ]
+      },
+      "T0016": {
+        "prompt": "Compare: 18 ___ 10",
+        "hints": [
+          "10 is exactly one ten. And 18 has 8 extra units.",
+          "Any number with units over ten is greater than 10.",
+          "18 is greater than 10, choose >."
+        ]
+      },
+      "T0017": {
+        "prompt": "Compare expression and number: 10 + 4 ___ 15",
+        "hints": [
+          "First calculate what 10 + 4 is.",
+          "10 + 4 = 14. Now compare: 14 and 15.",
+          "14 is less than 15, choose <."
+        ]
+      },
+      "T0018": {
+        "prompt": "Compare: 15 - 5 ___ 10",
+        "hints": [
+          "How much is left if you subtract 5 from 15?",
+          "15 - 5 = 10. So we are comparing 10 and 10.",
+          "The values are the same, so press =."
+        ]
+      },
+      "T0019": {
+        "prompt": "Compare: 8 + 2 ___ 9",
+        "hints": [
+          "What is 8 plus 2?",
+          "8 + 2 = 10. The number 10 is greater than 9.",
+          "10 is greater than 9, choose >."
+        ]
+      },
+      "T0020": {
+        "prompt": "Compare: 12 - 3 ___ 11",
+        "hints": [
+          "Subtract 3 from 12.",
+          "12 - 3 = 9. And 9 is less than 11.",
+          "9 is less than 11, press <."
+        ]
+      },
+      "T0021": {
+        "prompt": "Compare: 10 + 7 ___ 17",
+        "hints": [
+          "One ten and seven units — how much is that?",
+          "10 + 7 = 17. We are comparing 17 and 17.",
+          "The values are the same, choose =."
+        ]
+      },
+      "T0022": {
+        "prompt": "Compare: 16 - 6 ___ 8",
+        "hints": [
+          "Take 6 units away from 16.",
+          "16 - 6 = 10. And 10 is greater than 8.",
+          "10 is greater than 8, choose >."
+        ]
+      },
+      "T0023": {
+        "prompt": "Compare round tens: 50 ___ 30",
+        "hints": [
+          "5 tens or 3 tens — which is more?",
+          "5 tens is greater than 3 tens, so 50 is greater than 30.",
+          "50 is greater than 30, press >."
+        ]
+      },
+      "T0024": {
+        "prompt": "Compare: 20 ___ 80",
+        "hints": [
+          "Is 2 tens less or more than 8 tens?",
+          "2 is less than 8, so 20 is less than 80.",
+          "20 is less than 80, choose <."
+        ]
+      },
+      "T0025": {
+        "prompt": "Compare: 90 ___ 90",
+        "hints": [
+          "Both numbers are 9 tens.",
+          "They are exactly the same, so we put an equal sign between them.",
+          "90 equals 90, press =."
+        ]
+      },
+      "T0026": {
+        "prompt": "Compare: 100 ___ 60",
+        "hints": [
+          "100 is 10 tens. What is more: 10 tens or 6 tens?",
+          "100 is the largest round number within a hundred. It is greater than 60.",
+          "100 is greater than 60, choose >."
+        ]
+      },
+      "T0027": {
+        "prompt": "Compare: 40 ___ 70",
+        "hints": [
+          "4 tens compared to 7 tens — is it less or more?",
+          "4 is less than 7, so 40 is less than 70.",
+          "40 is less than 70, press <."
+        ]
+      },
+      "T0028": {
+        "prompt": "Compare: 10 ___ 10",
+        "hints": [
+          "One ten and another ten.",
+          "This is the exact same number.",
+          "10 equals 10, choose =."
+        ]
+      },
+      "T0029": {
+        "prompt": "Compare numbers: 45 ___ 32",
+        "hints": [
+          "Look at the tens first: is 4 tens or 3 tens larger?",
+          "Since 4 tens is greater than 3 tens, 45 is greater than 32.",
+          "45 is greater than 32, choose >."
+        ]
+      },
+      "T0030": {
+        "prompt": "Compare: 70 ___ 70",
+        "hints": [
+          "Do you see any difference between these numbers?",
+          "Both numbers are seven tens. They are equal.",
+          "70 equals 70, press =."
+        ]
+      },
+      "T0031": {
+        "prompt": "Which sign should be placed? 89 ___ 91",
+        "hints": [
+          "There are eight tens in 89, and nine in 91.",
+          "Since 8 tens is less than 9 tens, 89 is less than 91.",
+          "89 is less than 91, choose <."
+        ]
+      },
+      "T0032": {
+        "prompt": "Compare carefully: 54 ___ 45",
+        "hints": [
+          "These have the same digits but in different places. Which has more tens?",
+          "5 tens is greater than 4 tens. Therefore, 54 is greater than 45.",
+          "54 is greater than 45, press >."
+        ]
+      },
+      "T0033": {
+        "prompt": "Compare: 99 ___ 100",
+        "hints": [
+          "How many digits are in each number?",
+          "100 is the first three-digit number. It's larger than any two-digit number like 99.",
+          "99 is less than 100, choose <."
+        ]
+      },
+      "T0034": {
+        "prompt": "Compare: 21 ___ 12",
+        "hints": [
+          "Compare the tens in these numbers.",
+          "In the number 21 there are 2 tens, and in 12 there is only 1 ten.",
+          "21 is greater than 12, choose >."
+        ]
+      },
+      "T0035": {
+        "prompt": "Is 7 ≥ 5 true? Choose the correct sign for 7 and 5.",
+        "hints": [
+          "The ≥ sign means 'greater than or equal to'. Is 7 at least not less than 5?",
+          "Since 7 is greater than 5, the condition 'greater or equal' holds! Choose ≥.",
+          "7 is greater than 5, so the ≥ sign fits."
+        ]
+      },
+      "T0036": {
+        "prompt": "Which non-strict sign fits: 9 ___ 9?",
+        "hints": [
+          "The ≥ sign means that a number can be greater OR equal to another.",
+          "9 equals 9, so the statement 9 ≥ 9 is completely true.",
+          "Select the ≥ sign because 9 equals 9."
+        ]
+      },
+      "T0037": {
+        "prompt": "Place the matching sign: 40 ___ 30",
+        "hints": [
+          "4 tens is greater than 3 tens.",
+          "40 is greater than 30, so the ≥ sign is valid.",
+          "40 is greater than 30, choose ≥."
+        ]
+      },
+      "T0038": {
+        "prompt": "Place the non-strict sign: 50 ___ 50",
+        "hints": [
+          "The numbers are identical, but look for the sign with the line underneath.",
+          "The ≥ sign includes '=', so it fits for identical numbers.",
+          "50 ≥ 50 is correct, press ≥."
+        ]
+      },
+      "T0039": {
+        "prompt": "Compare: 85 ___ 80",
+        "hints": [
+          "85 is greater than 80 by 5 units.",
+          "85 is greater than 80, so ≥ is appropriate.",
+          "85 is greater than or equal to 80, choose ≥."
+        ]
+      },
+      "T0040": {
+        "prompt": "Compare: 100 ___ 99",
+        "hints": [
+          "100 is a 3-digit number, while 99 is a 2-digit number.",
+          "100 is greater than 99, so 100 ≥ 99 is valid.",
+          "100 is greater than 99, select ≥."
+        ]
+      },
+      "T0041": {
+        "prompt": "Choose the non-strict sign 'less than or equal to' (≤) if it fits: 30 ___ 40",
+        "hints": [
+          "Remember that the ≤ sign means the first number can be smaller than or equal to the second.",
+          "30 is less than 40. Therefore, the 'less than or equal to' condition is met.",
+          "30 ≤ 40 is correct, choose ≤."
+        ]
+      },
+      "T0042": {
+        "prompt": "Which sign means 'less than or equal to'? 22 ___ 22",
+        "hints": [
+          "Look for the < sign with a line underneath.",
+          "Since 22 equals 22, the ≤ sign is appropriate.",
+          "Choose the ≤ sign."
+        ]
+      },
+      "T0043": {
+        "prompt": "Place the non-strict sign: 75 ___ 90",
+        "hints": [
+          "75 is less than 90. Which sign with a line fits: ≥ or ≤?",
+          "The ≤ sign means 'less than or equal to'. This is true for 75 and 90.",
+          "75 ≤ 90, choose ≤."
+        ]
+      },
+      "T0044": {
+        "prompt": "Place the 'greater than or equal to' sign: 60 ___ 60",
+        "hints": [
+          "Look for the > sign with a line underneath.",
+          "Since 60 equals 60, the statement 60 ≥ 60 is true.",
+          "Choose the ≥ sign."
+        ]
+      },
+      "T0045": {
+        "prompt": "Compare the expression and the number: 10 + 2 ___ 12",
+        "hints": [
+          "First, calculate what 10 + 2 is.",
+          "10 + 2 = 12. So we are comparing 12 and 12.",
+          "The values are the same, choose the = sign."
+        ]
+      },
+      "T0046": {
+        "prompt": "Compare: 15 - 5 ___ 8",
+        "hints": [
+          "How much is left if you subtract 5 from 15?",
+          "15 - 5 = 10. And 10 is greater than 8.",
+          "10 is greater than 8, so press >."
+        ]
+      },
+      "T0047": {
+        "prompt": "Compare: 9 + 4 ___ 15",
+        "hints": [
+          "Calculate the sum: 9 + 4.",
+          "9 + 4 = 13. The number 13 is less than 15.",
+          "13 is less than 15, choose the < sign."
+        ]
+      },
+      "T0048": {
+        "prompt": "Compare: 18 - 6 ___ 12",
+        "hints": [
+          "Subtract 6 from 18.",
+          "18 - 6 = 12. On the right is also 12.",
+          "12 equals 12, press =."
+        ]
+      },
+      "T0049": {
+        "prompt": "Compare: 7 + 7 ___ 13",
+        "hints": [
+          "Two sevens together — how much is that?",
+          "7 + 7 = 14. And 14 is greater than 13.",
+          "14 is greater than 13, choose >."
+        ]
+      },
+      "T0050": {
+        "prompt": "Compare: 20 - 4 ___ 16",
+        "hints": [
+          "Subtract 4 from 20.",
+          "20 - 4 = 16. Both sides are the same.",
+          "16 equals 16, use the = sign."
+        ]
+      },
+      "T0051": {
+        "prompt": "Compare two expressions: 5 + 5 ___ 6 + 4",
+        "hints": [
+          "Calculate each expression separately: what is 5 + 5 and what is 6 + 4?",
+          "Both expressions equal 10.",
+          "10 equals 10, choose the = sign."
+        ]
+      },
+      "T0052": {
+        "prompt": "Compare: 10 + 2 ___ 15 - 2",
+        "hints": [
+          "Calculate the left and right sides.",
+          "10 + 2 = 12, and 15 - 2 = 13. So we compare 12 and 13.",
+          "12 is less than 13, choose <."
+        ]
+      },
+      "T0053": {
+        "prompt": "Compare: 8 + 3 ___ 12 - 1",
+        "hints": [
+          "How much is on the left and how much on the right?",
+          "8 + 3 = 11, and 12 - 1 also equals 11.",
+          "The results are the same, press =."
+        ]
+      },
+      "T0054": {
+        "prompt": "Compare: 14 - 4 ___ 5 + 6",
+        "hints": [
+          "Calculate the expressions. 14 - 4 equals 10.",
+          "And 5 + 6 equals 11. 10 is less than 11.",
+          "10 is less than 11, choose <."
+        ]
+      },
+      "T0055": {
+        "prompt": "Compare: 9 + 9 ___ 20 - 2",
+        "hints": [
+          "How much is 9 + 9?",
+          "Both expressions equal 18.",
+          "They are the same, press =."
+        ]
+      },
+      "T0056": {
+        "prompt": "Compare: 16 - 8 ___ 10 - 3",
+        "hints": [
+          "Subtract the numbers in each expression.",
+          "16 - 8 = 8, and 10 - 3 = 7. The number 8 is greater than 7.",
+          "8 is greater than 7, choose the > sign."
+        ]
+      },
+      "T0057": {
+        "prompt": "Compare: 40 + 10 ___ 50",
+        "hints": [
+          "How many tens will there be if you add 1 to 4?",
+          "40 + 10 = 50. We have the same number on both sides.",
+          "50 equals 50, press =."
+        ]
+      },
+      "T0058": {
+        "prompt": "Compare: 25 + 5 ___ 20",
+        "hints": [
+          "Calculate the sum on the left.",
+          "25 + 5 = 30. The number 30 is greater than 20.",
+          "30 is greater than 20, choose >."
+        ]
+      },
+      "T0059": {
+        "prompt": "Compare: 60 + 15 ___ 80",
+        "hints": [
+          "How much is it if you add 15 to 60?",
+          "60 + 15 = 75. 75 is less than 80.",
+          "75 is less than 80, choose <."
+        ]
+      },
+      "T0060": {
+        "prompt": "Compare: 33 + 33 ___ 66",
+        "hints": [
+          "Try adding tens to tens, and units to units.",
+          "30 + 30 = 60, 3 + 3 = 6. Together 66. The values are the same.",
+          "66 equals 66, use =."
+        ]
+      },
+      "T0061": {
+        "prompt": "Compare: 45 + 8 ___ 50",
+        "hints": [
+          "Add 5 to 45 to get 50. How much is left from 8?",
+          "45 + 8 = 53. And 53 is greater than 50.",
+          "53 is greater than 50, choose >."
+        ]
+      },
+      "T0062": {
+        "prompt": "Compare: 90 + 9 ___ 100",
+        "hints": [
+          "9 tens and 9 units — how much is that?",
+          "It's 99. And 99 is 1 less than 100.",
+          "99 is less than 100, press <."
+        ]
+      },
+      "T0063": {
+        "prompt": "Compare: 50 - 10 ___ 40",
+        "hints": [
+          "5 tens minus 1 ten.",
+          "50 - 10 = 40. The values on both sides are the same.",
+          "40 equals 40, press =."
+        ]
+      },
+      "T0064": {
+        "prompt": "Compare: 85 - 5 ___ 90",
+        "hints": [
+          "Calculate the left side: subtract 5 from 85.",
+          "85 - 5 = 80. And 80 is less than 90.",
+          "80 is less than 90, choose <."
+        ]
+      },
+      "T0065": {
+        "prompt": "Compare: 100 - 10 ___ 85",
+        "hints": [
+          "How much is it if you subtract a ten from a hundred?",
+          "100 - 10 = 90. And 90 is greater than 85.",
+          "90 is greater than 85, press >."
+        ]
+      },
+      "T0066": {
+        "prompt": "Compare: 76 - 6 ___ 70",
+        "hints": [
+          "If you take 6 units away from 76, what is left?",
+          "76 - 6 = 70. It comes out to exactly the same number.",
+          "70 equals 70, choose =."
+        ]
+      },
+      "T0067": {
+        "prompt": "Compare: 30 - 5 ___ 28",
+        "hints": [
+          "Subtract 5 from 30.",
+          "30 - 5 = 25. The number 25 is less than 28.",
+          "25 is less than 28, choose <."
+        ]
+      },
+      "T0068": {
+        "prompt": "Compare: 64 - 20 ___ 40",
+        "hints": [
+          "Subtract 2 tens from 6 tens in the number 64.",
+          "64 - 20 = 44. And 44 is greater than 40.",
+          "44 is greater than 40, press the > sign."
+        ]
+      },
+      "T0069": {
+        "prompt": "Compare two expressions: 50 + 20 ___ 40 + 30",
+        "hints": [
+          "Calculate the sum of tens on the left and right.",
+          "50 + 20 = 70. And 40 + 30 also equals 70.",
+          "Both expressions equal 70, choose =."
+        ]
+      },
+      "T0070": {
+        "prompt": "Compare: 80 - 10 ___ 90 - 20",
+        "hints": [
+          "Subtract the tens on both sides.",
+          "80 - 10 = 70. 90 - 20 also equals 70.",
+          "The results are the same, press the = sign."
+        ]
+      },
+      "T0071": {
+        "prompt": "Compare: 45 + 5 ___ 60 - 5",
+        "hints": [
+          "Calculate the left part: 45 + 5.",
+          "45 + 5 = 50. And 60 - 5 = 55. 50 is less than 55.",
+          "50 is less than 55, choose the < sign."
+        ]
+      },
+      "T0072": {
+        "prompt": "Compare: 99 - 9 ___ 80 + 10",
+        "hints": [
+          "Subtract 9 units from 99.",
+          "99 - 9 = 90. And 80 + 10 also equals 90.",
+          "Both expressions equal 90, press =."
+        ]
+      },
+      "T0073": {
+        "prompt": "Compare: 30 + 30 ___ 100 - 50",
+        "hints": [
+          "What is 30 + 30?",
+          "30 + 30 = 60. And 100 - 50 = 50. 60 is greater than 50.",
+          "60 is greater than 50, choose >."
+        ]
+      },
+      "T0074": {
+        "prompt": "Compare: 25 + 25 ___ 40 + 10",
+        "hints": [
+          "Remember that two quarters of a hundred make a half: 25 + 25 = 50.",
+          "And 40 + 10 also equals 50.",
+          "The values are the same, choose =."
+        ]
+      },
+      "T0075": {
+        "prompt": "Compare round hundreds: 100 ___ 200",
+        "hints": [
+          "One hundred or two hundreds — which is less?",
+          "1 is less than 2, so 100 is less than 200.",
+          "100 is less than 200, choose the < sign."
+        ]
+      },
+      "T0076": {
+        "prompt": "Compare: 500 ___ 400",
+        "hints": [
+          "Is five hundreds greater than four hundreds?",
+          "Yes, 5 is greater than 4, so 500 is greater than 400.",
+          "500 is greater than 400, press >."
+        ]
+      },
+      "T0077": {
+        "prompt": "Compare: 900 ___ 900",
+        "hints": [
+          "Both numbers are nine hundreds.",
+          "They are exactly the same.",
+          "900 equals 900, choose =."
+        ]
+      },
+      "T0078": {
+        "prompt": "Compare: 300 ___ 800",
+        "hints": [
+          "How many hundreds in each number?",
+          "3 hundreds is less than 8 hundreds.",
+          "300 is less than 800, press <."
+        ]
+      },
+      "T0079": {
+        "prompt": "Compare: 1000 ___ 900",
+        "hints": [
+          "1000 is a four-digit number. And 900 has three.",
+          "1000 is 10 hundreds, which is greater than 9 hundreds.",
+          "1000 is greater than 900, choose >."
+        ]
+      },
+      "T0080": {
+        "prompt": "Compare: 600 ___ 700",
+        "hints": [
+          "6 hundreds and 7 hundreds.",
+          "6 is less than 7, so 600 is less than 700.",
+          "600 is less than 700, choose <."
+        ]
+      },
+      "T0081": {
+        "prompt": "Compare: 150 ___ 120",
+        "hints": [
+          "Hundreds are the same. Compare tens: is 5 or 2 larger?",
+          "5 tens is greater than 2 tens, so 150 is greater than 120.",
+          "150 is greater than 120, press >."
+        ]
+      },
+      "T0082": {
+        "prompt": "Compare: 340 ___ 340",
+        "hints": [
+          "Look at each digit in these numbers.",
+          "They completely match: 3 hundreds, 4 tens, 0 units.",
+          "These numbers are equal, choose =."
+        ]
+      },
+      "T0083": {
+        "prompt": "Compare: 810 ___ 890",
+        "hints": [
+          "Is 1 ten less or more than 9 tens?",
+          "Since 1 is less than 9, 810 is less than 890.",
+          "810 is less than 890, press <."
+        ]
+      },
+      "T0084": {
+        "prompt": "Compare carefully: 560 ___ 650",
+        "hints": [
+          "The digits are the same, but in different places. Look at the first digit — hundreds.",
+          "5 hundreds is less than 6 hundreds. Therefore, 560 is less than 650.",
+          "560 is less than 650, choose <."
+        ]
+      },
+      "T0085": {
+        "prompt": "Compare: 990 ___ 909",
+        "hints": [
+          "Hundreds are the same. What is larger: 90 or 9?",
+          "9 tens is greater than 0 tens, so 990 is greater than 909.",
+          "990 is greater than 909, choose >."
+        ]
+      },
+      "T0086": {
+        "prompt": "Compare: 450 ___ 405",
+        "hints": [
+          "Confusion with zeros again! Look at the number of tens.",
+          "In the number 450 there are 5 tens, and in 405 there are zero. Therefore 450 is greater.",
+          "450 is greater than 405, press >."
+        ]
+      },
+      "T0087": {
+        "prompt": "Choose the non-strict sign (greater than or equal to): 200 ___ 200",
+        "hints": [
+          "Do you remember the sign that combines > and =?",
+          "Since 200 equals 200, the condition 'greater than or equal to' (≥) is met.",
+          "Choose the ≥ sign."
+        ]
+      },
+      "T0088": {
+        "prompt": "Find the 'less than or equal to' sign: 500 ___ 600",
+        "hints": [
+          "500 is less than 600. The ≤ sign is needed.",
+          "This sign shows that the first number is not greater than the second.",
+          "Press the ≤ sign."
+        ]
+      },
+      "T0089": {
+        "prompt": "Which non-strict sign fits? 850 ___ 800",
+        "hints": [
+          "Is 850 greater or less than 800?",
+          "Since 850 is greater than 800, the statement 850 ≥ 800 is correct.",
+          "Choose the ≥ sign."
+        ]
+      },
+      "T0090": {
+        "prompt": "Choose the 'less than or equal to' sign: 300 ___ 300",
+        "hints": [
+          "The ≤ and ≥ signs fit when the numbers are equal.",
+          "The ≤ sign means the left number is not greater than the right. 300 is not greater than 300.",
+          "Choose the ≤ sign."
+        ]
+      },
+      "T0091": {
+        "prompt": "Compare: 750 ___ 720 (use ≥ or ≤)",
+        "hints": [
+          "5 tens is greater than 2 tens.",
+          "750 is greater than 720. So the ≥ sign fits.",
+          "750 ≥ 720, choose ≥."
+        ]
+      },
+      "T0092": {
+        "prompt": "Choose the correct sign: 1000 ___ 999",
+        "hints": [
+          "Which number is larger: 1000 or 999?",
+          "1000 has 4 digits and is larger than the biggest 3-digit number. ≥ fits.",
+          "1000 ≥ 999, press ≥."
+        ]
+      },
+      "T0093": {
+        "prompt": "Compare expression and number: 200 + 100 ___ 300",
+        "hints": [
+          "2 hundreds plus 1 hundred — how much is that?",
+          "200 + 100 = 300. So we are comparing 300 and 300.",
+          "The values are equal, choose =."
+        ]
+      },
+      "T0094": {
+        "prompt": "Compare: 500 - 200 ___ 400",
+        "hints": [
+          "Subtract 2 hundreds from 5 hundreds.",
+          "500 - 200 = 300. And 300 is less than 400.",
+          "300 is less than 400, press <."
+        ]
+      },
+      "T0095": {
+        "prompt": "Compare: 600 + 300 ___ 800",
+        "hints": [
+          "Add hundreds: 6 + 3.",
+          "600 + 300 = 900. The number 900 is greater than 800.",
+          "900 is greater than 800, choose >."
+        ]
+      },
+      "T0096": {
+        "prompt": "Compare: 900 - 400 ___ 500",
+        "hints": [
+          "Subtract 4 hundreds from 9 hundreds.",
+          "900 - 400 = 500. The result is the same.",
+          "500 equals 500, press =."
+        ]
+      },
+      "T0097": {
+        "prompt": "Compare: 100 + 900 ___ 1000",
+        "hints": [
+          "We add one more hundred to 9 hundreds.",
+          "10 hundreds is 1000. So the values are equal.",
+          "1000 equals 1000, choose =."
+        ]
+      },
+      "T0098": {
+        "prompt": "Compare: 700 - 100 ___ 500",
+        "hints": [
+          "Calculate the left part: subtract a hundred.",
+          "700 - 100 = 600. And 600 is greater than 500.",
+          "600 is greater than 500, press >."
+        ]
+      },
+      "T0099": {
+        "prompt": "Compare: 150 + 50 ___ 200",
+        "hints": [
+          "How much is 50 plus 50?",
+          "150 + 50 = 200. We get a new round hundred.",
+          "200 equals 200, choose =."
+        ]
+      },
+      "T0100": {
+        "prompt": "Compare: 350 - 50 ___ 200",
+        "hints": [
+          "Take 50 away from 350.",
+          "Exactly 300 remains. And 300 is greater than 200.",
+          "300 is greater than 200, press >."
+        ]
+      },
+      "T0101": {
+        "prompt": "Compare: 400 + 50 ___ 450",
+        "hints": [
+          "Calculate the sum.",
+          "4 hundreds and 5 tens is 450. The values are the same.",
+          "Choose the = sign."
+        ]
+      },
+      "T0102": {
+        "prompt": "Compare: 800 + 20 ___ 850",
+        "hints": [
+          "The left side equals 820.",
+          "2 tens is less than 5 tens. Therefore 820 is less than 850.",
+          "820 is less than 850, press <."
+        ]
+      },
+      "T0103": {
+        "prompt": "Compare: 950 - 50 ___ 900",
+        "hints": [
+          "Subtract 50 from 950.",
+          "Exactly 900 remains. This is the same number as on the right.",
+          "900 equals 900, choose =."
+        ]
+      },
+      "T0104": {
+        "prompt": "Compare: 600 + 150 ___ 800",
+        "hints": [
+          "Add hundreds to hundreds: 600 + 100.",
+          "600 + 150 = 750. And 750 is less than 800.",
+          "750 is less than 800, press <."
+        ]
+      },
+      "T0105": {
+        "prompt": "Compare: 350 ___ 320",
+        "hints": [
+          "Hundreds are the same (3 each). Compare the tens.",
+          "5 tens is greater than 2 tens, so 350 is greater than 320.",
+          "350 is greater than 320, choose >."
+        ]
+      },
+      "T0106": {
+        "prompt": "Compare: 410 ___ 490",
+        "hints": [
+          "Is 1 ten or 9 tens greater?",
+          "Since 1 is less than 9, 410 is less than 490.",
+          "410 is less than 490, press <."
+        ]
+      },
+      "T0107": {
+        "prompt": "Compare: 880 ___ 880",
+        "hints": [
+          "Do you see a difference between these numbers?",
+          "8 hundreds and 8 tens on both sides. They are identical.",
+          "880 equals 880, choose =."
+        ]
+      },
+      "T0108": {
+        "prompt": "Compare carefully: 760 ___ 670",
+        "hints": [
+          "The digits are similar, but look at the first one (hundreds).",
+          "7 hundreds is greater than 6 hundreds, so 760 is greater.",
+          "760 is greater than 670, press >."
+        ]
+      },
+      "T0109": {
+        "prompt": "Compare: 530 ___ 540",
+        "hints": [
+          "3 tens compared to 4 tens — which is less?",
+          "3 is less than 4, so 530 is less than 540.",
+          "530 is less than 540, choose <."
+        ]
+      },
+      "T0110": {
+        "prompt": "Compare: 290 ___ 920",
+        "hints": [
+          "Look at the first digit of each number.",
+          "290 has only 2 hundreds, while 920 has 9. Naturally, 290 is less.",
+          "290 is less than 920, press <."
+        ]
+      },
+      "T0111": {
+        "prompt": "Compare: 456 ___ 465",
+        "hints": [
+          "Hundreds are the same. We compare tens: 5 or 6?",
+          "5 tens is less than 6 tens, so 456 is less than 465.",
+          "456 is less than 465, choose <."
+        ]
+      },
+      "T0112": {
+        "prompt": "Compare: 123 ___ 123",
+        "hints": [
+          "Do these numbers differ by even a single digit?",
+          "They are completely identical: 1 hundred, 2 tens, 3 units.",
+          "The values are equal, press =."
+        ]
+      },
+      "T0113": {
+        "prompt": "Compare: 789 ___ 798",
+        "hints": [
+          "Look at the number of tens in each number.",
+          "The first number has 8 tens, the second has 9. Therefore, 789 is less.",
+          "789 is less than 798, choose <."
+        ]
+      },
+      "T0114": {
+        "prompt": "Compare: 305 ___ 350",
+        "hints": [
+          "A zero in the second place means there are no tens here.",
+          "0 tens is less than 5 tens, so 305 is less than 350.",
+          "305 is less than 350, press <."
+        ]
+      },
+      "T0115": {
+        "prompt": "Compare: 999 ___ 998",
+        "hints": [
+          "Hundreds and tens are the same. Compare the last digit (units).",
+          "9 units is greater than 8 units.",
+          "999 is greater than 998, choose >."
+        ]
+      },
+      "T0116": {
+        "prompt": "Compare: 642 ___ 624",
+        "hints": [
+          "In which number are there more tens?",
+          "4 tens is greater than 2 tens. Therefore, 642 is greater than 624.",
+          "642 is greater than 624, press >."
+        ]
+      },
+      "T0117": {
+        "prompt": "Choose the non-strict sign: 500 ___ 499",
+        "hints": [
+          "Is 500 greater or less than 499?",
+          "500 is greater than 499. The ≥ sign ('greater than or equal to') fits this statement.",
+          "500 ≥ 499, choose the ≥ sign."
+        ]
+      },
+      "T0118": {
+        "prompt": "Find the 'less than or equal to' sign: 250 ___ 250",
+        "hints": [
+          "Both numbers are identical.",
+          "The ≤ sign fits identical numbers because it has the 'or equal' line.",
+          "Press the ≤ sign."
+        ]
+      },
+      "T0119": {
+        "prompt": "Choose the correct sign: 700 ___ 600",
+        "hints": [
+          "7 hundreds is greater than 6 hundreds.",
+          "Since 700 is greater than 600, the ≥ sign is true.",
+          "700 ≥ 600, choose ≥."
+        ]
+      },
+      "T0120": {
+        "prompt": "Compare: 150 ___ 155",
+        "hints": [
+          "What is larger: 150 or 155?",
+          "150 is less than 155. The ≤ sign ('less than or equal to') is correct.",
+          "150 ≤ 155, choose ≤."
+        ]
+      },
+      "T0121": {
+        "prompt": "Compare: 899 ___ 900",
+        "hints": [
+          "899 is less than 900 by one unit.",
+          "Therefore, the statement 899 ≤ 900 is correct.",
+          "Choose the ≤ sign."
+        ]
+      },
+      "T0122": {
+        "prompt": "Place the 'greater than or equal to' sign: 333 ___ 333",
+        "hints": [
+          "Find the sign with a line underneath.",
+          "The ≥ sign fits identical numbers because it includes 'equals'.",
+          "Press the ≥ sign."
+        ]
+      },
+      "T0123": {
+        "prompt": "Compare: 200 + 300 ___ 600",
+        "hints": [
+          "Add the hundreds on the left: 2 + 3.",
+          "200 + 300 = 500. And 500 is less than 600.",
+          "500 is less than 600, choose <."
+        ]
+      },
+      "T0124": {
+        "prompt": "Compare: 400 + 400 ___ 800",
+        "hints": [
+          "How much is 4 hundreds plus 4 hundreds?",
+          "400 + 400 = 800. Both sides have identical numbers.",
+          "800 equals 800, press =."
+        ]
+      },
+      "T0125": {
+        "prompt": "Compare: 100 + 500 ___ 400",
+        "hints": [
+          "Calculate the sum on the left.",
+          "100 + 500 = 600. The number 600 is greater than 400.",
+          "600 is greater than 400, choose >."
+        ]
+      },
+      "T0126": {
+        "prompt": "Compare: 700 + 200 ___ 900",
+        "hints": [
+          "Add 2 more hundreds to 7 hundreds.",
+          "Together it makes 900. This is exactly the same number as on the right.",
+          "900 equals 900, press =."
+        ]
+      },
+      "T0127": {
+        "prompt": "Compare: 300 + 100 ___ 500",
+        "hints": [
+          "How much is 300 + 100?",
+          "It is 400. And 400 is less than 500.",
+          "400 is less than 500, choose <."
+        ]
+      },
+      "T0128": {
+        "prompt": "Compare: 500 + 500 ___ 1000",
+        "hints": [
+          "Two halves of a thousand (500 each) together — how much is that?",
+          "500 + 500 = 1000. The values are perfectly equal.",
+          "1000 equals 1000, choose =."
+        ]
+      },
+      "T0129": {
+        "prompt": "Compare: 800 - 200 ___ 500",
+        "hints": [
+          "Subtract 2 hundreds from 8 hundreds.",
+          "800 - 200 = 600. And 600 is greater than 500.",
+          "600 is greater than 500, press >."
+        ]
+      },
+      "T0130": {
+        "prompt": "Compare: 900 - 400 ___ 500",
+        "hints": [
+          "9 minus 4 is 5. So 900 - 400 = 500.",
+          "Both sides result in the same number: 500.",
+          "500 equals 500, choose =."
+        ]
+      },
+      "T0131": {
+        "prompt": "Compare: 700 - 300 ___ 300",
+        "hints": [
+          "Calculate the left part: subtract 300 from 700.",
+          "700 - 300 = 400. And 400 is greater than 300.",
+          "400 is greater than 300, press >."
+        ]
+      },
+      "T0132": {
+        "prompt": "Compare: 600 - 500 ___ 200",
+        "hints": [
+          "Subtract 5 hundreds from 6 hundreds. Only 1 hundred remains.",
+          "100 is less than 200.",
+          "100 is less than 200, choose <."
+        ]
+      },
+      "T0133": {
+        "prompt": "Compare: 1000 - 500 ___ 500",
+        "hints": [
+          "If you take half (500) away from a thousand, what is left?",
+          "1000 - 500 = 500. Exactly 500 will remain, which is the same number.",
+          "500 equals 500, choose =."
+        ]
+      },
+      "T0134": {
+        "prompt": "Compare: 400 - 100 ___ 400",
+        "hints": [
+          "Something is being subtracted from 400 on the left. So the result will be less than 400.",
+          "400 - 100 = 300. And 300 is less than 400.",
+          "300 is less than 400, press <."
+        ]
+      },
+      "T0135": {
+        "prompt": "Compare: 450 + 50 ___ 500",
+        "hints": [
+          "What is 50 plus 50?",
+          "450 + 50 is exactly 500. The values on the left and right are the same.",
+          "500 equals 500, choose =."
+        ]
+      },
+      "T0136": {
+        "prompt": "Compare: 320 + 80 ___ 410",
+        "hints": [
+          "First add the tens: 20 + 80.",
+          "320 + 80 = 400. And 400 is less than 410.",
+          "400 is less than 410, press <."
+        ]
+      },
+      "T0137": {
+        "prompt": "Compare: 710 + 90 ___ 800",
+        "hints": [
+          "1 ten and 9 tens make a new hundred.",
+          "710 + 90 = 800. There is 800 on both sides.",
+          "800 equals 800, choose =."
+        ]
+      },
+      "T0138": {
+        "prompt": "Compare: 600 + 250 ___ 840",
+        "hints": [
+          "Add hundreds to hundreds: 6 + 2.",
+          "600 + 250 = 850. And 850 is greater than 840.",
+          "850 is greater than 840, press >."
+        ]
+      },
+      "T0139": {
+        "prompt": "Compare: 120 + 120 ___ 250",
+        "hints": [
+          "Add the numbers on the left.",
+          "120 + 120 = 240. And 240 is less than 250.",
+          "240 is less than 250, choose <."
+        ]
+      },
+      "T0140": {
+        "prompt": "Compare the expression and the number: 50 + 550 ___ 550",
+        "hints": [
+          "First work out 50 + 550.",
+          "50 + 550 = 600. Now compare 600 and 550.",
+          "50 + 550 is greater than 550, so choose >."
+        ]
+      },
+      "T0141": {
+        "prompt": "Compare: 500 - 50 ___ 450",
+        "hints": [
+          "If we subtract 50 from 5 hundreds, we break one hundred.",
+          "500 - 50 = 450. The values on both sides are identical.",
+          "450 equals 450, press =."
+        ]
+      },
+      "T0142": {
+        "prompt": "Compare: 350 - 20 ___ 300",
+        "hints": [
+          "Subtract 2 tens from 5 tens.",
+          "350 - 20 = 330. And 330 is greater than 300.",
+          "330 is greater than 300, choose >."
+        ]
+      },
+      "T0143": {
+        "prompt": "Compare: 800 - 150 ___ 650",
+        "hints": [
+          "Subtract 100 from 800, and then another 50.",
+          "800 - 100 = 700. 700 - 50 = 650. The expressions are equal.",
+          "650 equals 650, press =."
+        ]
+      },
+      "T0144": {
+        "prompt": "Compare: 920 - 20 ___ 890",
+        "hints": [
+          "If you take 20 away from 920, what is left?",
+          "920 - 20 = 900. And 900 is greater than 890.",
+          "900 is greater than 890, choose >."
+        ]
+      },
+      "T0145": {
+        "prompt": "Compare: 700 - 10 ___ 710",
+        "hints": [
+          "On the left we subtract 10, and on the right 10 is added.",
+          "700 - 10 = 690. 690 is much less than 710.",
+          "690 is less than 710, press <."
+        ]
+      },
+      "T0146": {
+        "prompt": "Compare the expression and the number: 200 - 50 ___ 200",
+        "hints": [
+          "First work out 200 - 50.",
+          "200 - 50 = 150. Now compare 150 and 200.",
+          "200 - 50 is less than 200, so choose <."
+        ]
+      },
+      "T0147": {
+        "prompt": "Compare: 200 + 200 ___ 500 - 100",
+        "hints": [
+          "Calculate each side: 200 + 200 and 500 - 100.",
+          "Both sides result in 400.",
+          "400 equals 400, choose =."
+        ]
+      },
+      "T0148": {
+        "prompt": "Compare: 800 + 50 ___ 900 - 40",
+        "hints": [
+          "On the left we have 850. How much is on the right?",
+          "900 - 40 = 860. Since 850 is less than 860, the left expression is smaller.",
+          "850 is less than 860, press <."
+        ]
+      },
+      "T0149": {
+        "prompt": "Compare: 450 + 50 ___ 300 + 150",
+        "hints": [
+          "Calculate the left and right parts.",
+          "Left: 450 + 50 = 500. Right: 300 + 150 = 450.",
+          "500 is greater than 450, choose >."
+        ]
+      },
+      "T0150": {
+        "prompt": "Compare: 1000 - 100 ___ 800 + 100",
+        "hints": [
+          "10 hundreds minus 1 hundred = 9 hundreds (900).",
+          "8 hundreds plus 1 hundred also equals 9 hundreds. The values are equal.",
+          "900 equals 900, press =."
+        ]
+      },
+      "T0151": {
+        "prompt": "Compare: 750 - 50 ___ 600 + 80",
+        "hints": [
+          "What is 750 - 50?",
+          "750 - 50 = 700. On the right we have 680. 700 is greater than 680.",
+          "700 is greater than 680, choose >."
+        ]
+      },
+      "T0152": {
+        "prompt": "Compare: 700 + 800 ___ 500 + 400",
+        "hints": [
+          "Work out each expression on its own: the left one, then the right one.",
+          "700 + 800 = 1500 and 500 + 400 = 900. Now compare those numbers.",
+          "700 + 800 is greater than 500 + 400, so choose >."
+        ]
+      },
+      "T0153": {
+        "prompt": "Choose the correct sign (with a line): 400 + 400 ___ 800",
+        "hints": [
+          "Remember that the ≥ or ≤ sign fits if the values are equal.",
+          "400 + 400 = 800. Values are equal, so the statement 800 ≥ 800 is true.",
+          "Choose the ≥ sign."
+        ]
+      },
+      "T0154": {
+        "prompt": "Find the 'less than or equal to' sign: 500 + 50 ___ 600",
+        "hints": [
+          "What is 500 + 50?",
+          "550 is less than 600. So we need the ≤ sign.",
+          "550 ≤ 600, press ≤."
+        ]
+      },
+      "T0155": {
+        "prompt": "Choose the non-strict sign: 900 - 100 ___ 750",
+        "hints": [
+          "Calculate the left part: subtract a hundred.",
+          "800 is greater than 750. So the ≥ sign fits.",
+          "800 ≥ 750, choose ≥."
+        ]
+      },
+      "T0156": {
+        "prompt": "Choose the 'less than or equal to' sign: 350 - 50 ___ 300",
+        "hints": [
+          "How much is left if you subtract 50?",
+          "Exactly 300 will remain. The ≤ sign includes 'equals', so it fits for identical numbers.",
+          "300 ≤ 300, press ≤."
+        ]
+      },
+      "T0157": {
+        "prompt": "Choose the correct sign: 100 + 900 ___ 999",
+        "hints": [
+          "100 + 900 is a thousand.",
+          "1000 is greater than 999. Thus, the ≥ sign fits.",
+          "1000 ≥ 999, choose ≥."
+        ]
+      },
+      "T0158": {
+        "prompt": "Choose the non-strict sign (with a line): 500 - 100 ___ 300",
+        "hints": [
+          "First work out 500 - 100.",
+          "500 - 100 = 400. Now compare 400 and 300.",
+          "500 - 100 is greater than 300, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0159": {
+        "prompt": "Compare expression and number: 2 × 5 ___ 10",
+        "hints": [
+          "Multiplication is adding the same numbers. What is 5 + 5?",
+          "2 times 5 equals 10. So we compare 10 and 10.",
+          "They are equal, press =."
+        ]
+      },
+      "T0160": {
+        "prompt": "Compare: 3 × 4 ___ 15",
+        "hints": [
+          "How much is 3 times 4?",
+          "4 + 4 + 4 = 12. And 12 is less than 15.",
+          "12 is less than 15, choose <."
+        ]
+      },
+      "T0161": {
+        "prompt": "Compare: 5 × 5 ___ 20",
+        "hints": [
+          "Remember the multiplication table of 5.",
+          "5 × 5 = 25. The number 25 is greater than 20.",
+          "25 is greater than 20, press >."
+        ]
+      },
+      "T0162": {
+        "prompt": "Compare: 10 × 3 ___ 30",
+        "hints": [
+          "Multiplying by 10 is just adding a zero to the number.",
+          "10 × 3 = 30. It results in exactly the same number as on the right.",
+          "30 equals 30, choose =."
+        ]
+      },
+      "T0163": {
+        "prompt": "Compare: 4 × 8 ___ 40",
+        "hints": [
+          "To find 4 × 8, remember that 4 × 10 = 40. So 4 × 8 will be less.",
+          "4 × 8 = 32. And 32 is less than 40.",
+          "32 is less than 40, choose <."
+        ]
+      },
+      "T0164": {
+        "prompt": "Compare the expression and the number: 4 × 8 ___ 33",
+        "hints": [
+          "First work out 4 × 8.",
+          "4 × 8 = 32. Now compare 32 and 33.",
+          "4 × 8 is less than 33, so choose <."
+        ]
+      },
+      "T0165": {
+        "prompt": "Compare expressions: 2 × 6 ___ 3 × 4",
+        "hints": [
+          "Calculate each product separately.",
+          "2 × 6 = 12, and 3 × 4 also equals 12.",
+          "They are equal, press =."
+        ]
+      },
+      "T0166": {
+        "prompt": "Compare: 5 × 6 ___ 4 × 7",
+        "hints": [
+          "Calculate: 5 times 6.",
+          "5 × 6 = 30. And 4 × 7 = 28. Thus, the left expression is greater.",
+          "30 is greater than 28, choose >."
+        ]
+      },
+      "T0167": {
+        "prompt": "Compare: 2 × 9 ___ 4 × 5",
+        "hints": [
+          "On the left we have 18 (2 × 9). How much is on the right?",
+          "4 × 5 = 20. 18 is less than 20.",
+          "18 is less than 20, press <."
+        ]
+      },
+      "T0168": {
+        "prompt": "Compare: 8 × 2 ___ 4 × 4",
+        "hints": [
+          "What is 8 + 8?",
+          "8 × 2 = 16. And 4 × 4 also equals 16.",
+          "The expressions are equal, choose =."
+        ]
+      },
+      "T0169": {
+        "prompt": "Compare: 3 × 3 ___ 2 × 4",
+        "hints": [
+          "3 multiplied by 3 equals 9.",
+          "2 × 4 equals 8. And 9 is greater than 8.",
+          "9 is greater than 8, choose >."
+        ]
+      },
+      "T0170": {
+        "prompt": "Compare: 8 × 3 ___ 3 × 8",
+        "hints": [
+          "Work out each expression on its own: the left one, then the right one.",
+          "8 × 3 = 24 and 3 × 8 = 24. Now compare those numbers.",
+          "8 × 3 equals 3 × 8, so choose =."
+        ]
+      },
+      "T0171": {
+        "prompt": "Compare: 10 ÷ 2 ___ 5",
+        "hints": [
+          "If you divide 10 into 2 equal parts, how much is in one?",
+          "10 ÷ 2 = 5. The values on the left and right are the same.",
+          "5 equals 5, press =."
+        ]
+      },
+      "T0172": {
+        "prompt": "Compare: 12 ÷ 3 ___ 5",
+        "hints": [
+          "Think: how many times does 3 fit into 12?",
+          "12 ÷ 3 = 4. And 4 is less than 5.",
+          "4 is less than 5, choose <."
+        ]
+      },
+      "T0173": {
+        "prompt": "Compare: 20 ÷ 4 ___ 4",
+        "hints": [
+          "Divide 20 apples equally into 4 baskets.",
+          "There will be 5 in each basket. 5 is greater than 4.",
+          "5 is greater than 4, press >."
+        ]
+      },
+      "T0174": {
+        "prompt": "Compare: 16 ÷ 4 ___ 4",
+        "hints": [
+          "Remember that 4 × 4 = 16.",
+          "So 16 ÷ 4 = 4. The values on both sides are the same.",
+          "4 equals 4, choose =."
+        ]
+      },
+      "T0175": {
+        "prompt": "Compare: 8 ÷ 2 ___ 5",
+        "hints": [
+          "What is half of 8?",
+          "8 ÷ 2 = 4. And 4 is less than 5.",
+          "4 is less than 5, choose <."
+        ]
+      },
+      "T0176": {
+        "prompt": "Compare the expression and the number: 10 ÷ 5 ___ 1",
+        "hints": [
+          "First work out 10 ÷ 5.",
+          "10 ÷ 5 = 2. Now compare 2 and 1.",
+          "10 ÷ 5 is greater than 1, so choose >."
+        ]
+      },
+      "T0177": {
+        "prompt": "Compare expressions: 10 ÷ 2 ___ 15 ÷ 3",
+        "hints": [
+          "Calculate the left and right parts.",
+          "10 ÷ 2 = 5, and 15 ÷ 3 also equals 5.",
+          "Both equal 5, press =."
+        ]
+      },
+      "T0178": {
+        "prompt": "Compare: 12 ÷ 2 ___ 20 ÷ 5",
+        "hints": [
+          "How much is 12 divided in half?",
+          "12 ÷ 2 = 6. And 20 ÷ 5 = 4. 6 is greater than 4.",
+          "6 is greater than 4, choose >."
+        ]
+      },
+      "T0179": {
+        "prompt": "Compare: 8 ÷ 4 ___ 9 ÷ 3",
+        "hints": [
+          "On the left, 8 ÷ 4 equals 2.",
+          "And on the right, 9 ÷ 3 equals 3. 2 is less than 3.",
+          "2 is less than 3, press <."
+        ]
+      },
+      "T0180": {
+        "prompt": "Compare: 14 ÷ 2 ___ 21 ÷ 3",
+        "hints": [
+          "What is 14 ÷ 2?",
+          "14 ÷ 2 = 7. And 21 ÷ 3 also equals 7.",
+          "They are equal, choose =."
+        ]
+      },
+      "T0181": {
+        "prompt": "Compare: 24 ÷ 4 ___ 18 ÷ 2",
+        "hints": [
+          "How many times does 4 fit into 24?",
+          "24 ÷ 4 = 6. And 18 ÷ 2 = 9. 6 is less than 9.",
+          "6 is less than 9, choose <."
+        ]
+      },
+      "T0182": {
+        "prompt": "Compare: 14 ÷ 7 ___ 36 ÷ 9",
+        "hints": [
+          "Work out each expression on its own: the left one, then the right one.",
+          "14 ÷ 7 = 2 and 36 ÷ 9 = 4. Now compare those numbers.",
+          "14 ÷ 7 is less than 36 ÷ 9, so choose <."
+        ]
+      },
+      "T0183": {
+        "prompt": "Compare: 3 × 3 ___ 5 + 5",
+        "hints": [
+          "Multiplication is on the left, addition on the right.",
+          "3 × 3 = 9. 5 + 5 = 10. 9 is less than 10.",
+          "9 is less than 10, press <."
+        ]
+      },
+      "T0184": {
+        "prompt": "Compare: 4 × 2 ___ 4 + 4",
+        "hints": [
+          "What does 4 × 2 mean?",
+          "It is the same as taking the number 4 two times (4 + 4).",
+          "Both expressions equal 8, choose =."
+        ]
+      },
+      "T0185": {
+        "prompt": "Compare: 5 × 4 ___ 30 - 8",
+        "hints": [
+          "5 × 4 equals 20.",
+          "30 - 8 = 22. 20 is less than 22.",
+          "20 is less than 22, choose <."
+        ]
+      },
+      "T0186": {
+        "prompt": "Compare: 2 × 8 ___ 10 + 6",
+        "hints": [
+          "Calculate the left and right parts.",
+          "2 × 8 = 16. And 10 + 6 also equals 16.",
+          "Both expressions equal 16, press =."
+        ]
+      },
+      "T0187": {
+        "prompt": "Compare: 3 × 7 ___ 25 - 3",
+        "hints": [
+          "3 × 7 = 21.",
+          "25 - 3 = 22. 21 is less than 22.",
+          "21 is less than 22, choose <."
+        ]
+      },
+      "T0188": {
+        "prompt": "Compare: 8 × 9 ___ 37 + 31",
+        "hints": [
+          "Work out each expression on its own: the left one, then the right one.",
+          "8 × 9 = 72 and 37 + 31 = 68. Now compare those numbers.",
+          "8 × 9 is greater than 37 + 31, so choose >."
+        ]
+      },
+      "T0189": {
+        "prompt": "Compare: 20 ÷ 2 ___ 15 - 5",
+        "hints": [
+          "What is half of 20?",
+          "20 ÷ 2 = 10. And 15 - 5 also equals 10.",
+          "The values are the same, press =."
+        ]
+      },
+      "T0190": {
+        "prompt": "Compare: 18 ÷ 3 ___ 3 + 4",
+        "hints": [
+          "How many times does 3 fit into 18?",
+          "18 ÷ 3 = 6. And 3 + 4 = 7. 6 is less than 7.",
+          "6 is less than 7, choose <."
+        ]
+      },
+      "T0191": {
+        "prompt": "Compare: 24 ÷ 4 ___ 10 - 3",
+        "hints": [
+          "Division on the left. 24 ÷ 4 equals 6.",
+          "And on the right, subtraction: 10 - 3 = 7. 6 is less than 7.",
+          "6 is less than 7, press <."
+        ]
+      },
+      "T0192": {
+        "prompt": "Compare: 16 ÷ 2 ___ 4 + 4",
+        "hints": [
+          "Half of 16 is 8.",
+          "And 4 + 4 also equals 8. Both sides are the same.",
+          "8 equals 8, choose =."
+        ]
+      },
+      "T0193": {
+        "prompt": "Compare: 30 ÷ 3 ___ 15 - 4",
+        "hints": [
+          "If you divide 30 by 3, you get 10.",
+          "15 - 4 = 11. And 10 is less than 11.",
+          "10 is less than 11, press the < sign."
+        ]
+      },
+      "T0194": {
+        "prompt": "Compare: 14 ÷ 7 ___ 18 - 17",
+        "hints": [
+          "Work out each expression on its own: the left one, then the right one.",
+          "14 ÷ 7 = 2 and 18 - 17 = 1. Now compare those numbers.",
+          "14 ÷ 7 is greater than 18 - 17, so choose >."
+        ]
+      },
+      "T0195": {
+        "prompt": "Compare temperature: -5 °C ___ 0 °C",
+        "hints": [
+          "Imagine a thermometer: is -5 degrees below or above 0?",
+          "Any negative number is always less than zero.",
+          "-5 is less than 0, choose <."
+        ]
+      },
+      "T0196": {
+        "prompt": "Compare numbers: 3 ___ -2",
+        "hints": [
+          "A positive number means warmth, while negative means frost.",
+          "A positive number is always greater than a negative number.",
+          "3 is greater than -2, choose >."
+        ]
+      },
+      "T0197": {
+        "prompt": "Compare two negative numbers: -2 ___ -8",
+        "hints": [
+          "Where is it warmer: when it is -2 or -8 outside?",
+          "Among negative numbers, the one closer to 0 is greater. -2 is closer to zero than -8.",
+          "-2 is greater than -8, use >."
+        ]
+      },
+      "T0198": {
+        "prompt": "Compare: -10 ___ -10",
+        "hints": [
+          "Are these negative values identical?",
+          "-10 and -10 are at the exact same point on the number line.",
+          "They are equal, tap =."
+        ]
+      },
+      "T0199": {
+        "prompt": "Compare: 0 ___ -15",
+        "hints": [
+          "Is zero larger or smaller than any number with a minus sign?",
+          "Zero is always greater than any negative number.",
+          "0 is greater than -15, choose >."
+        ]
+      },
+      "T0200": {
+        "prompt": "Compare: -12 ___ -4",
+        "hints": [
+          "-12 is further to the left of zero than -4.",
+          "The larger a number is without a minus, the smaller it is with a minus! -12 is less than -4.",
+          "-12 is less than -4, choose <."
+        ]
+      },
+      "T0201": {
+        "prompt": "Compare temperature: 0 °C ___ -5 °C",
+        "hints": [
+          "Imagine a thermometer: is it warmer at 0 degrees or -5?",
+          "Zero is always greater than any number with a minus (negative).",
+          "0 is greater than -5, choose >."
+        ]
+      },
+      "T0202": {
+        "prompt": "Compare: -3 ___ 2",
+        "hints": [
+          "Which is greater: 2 degrees of heat or 3 degrees of frost (-3)?",
+          "Any positive number (without a minus) is greater than a negative one.",
+          "-3 is less than 2, press <."
+        ]
+      },
+      "T0203": {
+        "prompt": "Compare: -8 ___ -8",
+        "hints": [
+          "Do you see a difference between these numbers?",
+          "Both numbers have a minus and an eight. They are the same.",
+          "-8 equals -8, choose =."
+        ]
+      },
+      "T0204": {
+        "prompt": "Compare: -4 ___ -1",
+        "hints": [
+          "Which number is closer to zero: -4 or -1?",
+          "Between two negative numbers, the one closer to zero (-1) is greater.",
+          "-4 is less than -1, press <."
+        ]
+      },
+      "T0205": {
+        "prompt": "Compare: -1 ___ -9",
+        "hints": [
+          "Where is it warmer: -1 degree or -9 degrees?",
+          "-1 is much closer to zero than -9, so it is larger.",
+          "-1 is greater than -9, choose >."
+        ]
+      },
+      "T0206": {
+        "prompt": "Choose the non-strict sign (with a line): -2 ___ -5",
+        "hints": [
+          "Which is greater: -2 or -5?",
+          "-2 is closer to zero, so it's greater. The ≥ sign (greater than or equal) fits.",
+          "-2 ≥ -5, choose ≥."
+        ]
+      },
+      "T0207": {
+        "prompt": "Find the 'less than or equal to' sign: -7 ___ 0",
+        "hints": [
+          "-7 is less than zero.",
+          "Therefore, the statement -7 ≤ 0 is correct.",
+          "Choose the ≤ sign."
+        ]
+      },
+      "T0208": {
+        "prompt": "Which non-strict sign will fit? -3 ___ -3",
+        "hints": [
+          "The numbers are exactly the same.",
+          "For identical numbers, the ≥ and ≤ signs fit. Look for the one in the options.",
+          "Press the ≤ sign."
+        ]
+      },
+      "T0209": {
+        "prompt": "Choose the correct sign: 5 ___ -5",
+        "hints": [
+          "On the left is a positive number (5), on the right is negative (-5).",
+          "Positive is always greater. Thus, 5 ≥ -5.",
+          "5 ≥ -5, choose ≥."
+        ]
+      },
+      "T0210": {
+        "prompt": "Compare with a non-strict sign: -10 ___ -9",
+        "hints": [
+          "Which number is further from zero: -10 or -9?",
+          "-10 is further from zero, so it is smaller. The ≤ sign fits.",
+          "-10 ≤ -9, choose ≤."
+        ]
+      },
+      "T0211": {
+        "prompt": "Choose the non-strict sign (with a line): 12 ___ 12",
+        "hints": [
+          "Look at each digit of both numbers in turn.",
+          "If every digit in every place is the same, the numbers are equal.",
+          "12 equals 12, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0212": {
+        "prompt": "Compare: -20 ___ -40",
+        "hints": [
+          "Think of frost: 20 degrees of frost is warmer than 40 degrees of frost.",
+          "-20 is closer to zero, so -20 is greater than -40.",
+          "-20 is greater than -40, press >."
+        ]
+      },
+      "T0213": {
+        "prompt": "Compare: -50 ___ -10",
+        "hints": [
+          "Which of these numbers lies further from zero on the number line?",
+          "-50 is much less than -10.",
+          "-50 is less than -10, choose <."
+        ]
+      },
+      "T0214": {
+        "prompt": "Compare: -90 ___ -90",
+        "hints": [
+          "It is the exact same number on both sides.",
+          "If the values are identical, we put an equals sign.",
+          "-90 equals -90, press =."
+        ]
+      },
+      "T0215": {
+        "prompt": "Compare: -100 ___ -50",
+        "hints": [
+          "-100 is a stronger frost than -50.",
+          "100 is greater than 50, but with minuses it's the opposite: -100 is less than -50.",
+          "-100 is less than -50, choose <."
+        ]
+      },
+      "T0216": {
+        "prompt": "Compare: -30 ___ -80",
+        "hints": [
+          "Which number is closer to zero?",
+          "-30 is closer to zero than -80, so it is greater.",
+          "-30 is greater than -80, press >."
+        ]
+      },
+      "T0217": {
+        "prompt": "Compare: -70 ___ -80",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 70 and 80. Among negative numbers, the one closer to zero is greater.",
+          "-70 is greater than -80, so choose >."
+        ]
+      },
+      "T0218": {
+        "prompt": "Compare large negative numbers: -200 ___ -500",
+        "hints": [
+          "A debt of 200 is better than a debt of 500, right?",
+          "Negative numbers: the smaller the digit, the larger the actual number. -200 > -500.",
+          "-200 is greater than -500, choose >."
+        ]
+      },
+      "T0219": {
+        "prompt": "Compare: -800 ___ -300",
+        "hints": [
+          "Which of these numbers is further left on the number line?",
+          "-800 is further from zero on the minus side than -300.",
+          "-800 is less than -300, press <."
+        ]
+      },
+      "T0220": {
+        "prompt": "Compare: -1000 ___ 0",
+        "hints": [
+          "1000 is a big number, but it has a minus!",
+          "Even -1000 is less than a simple zero.",
+          "-1000 is less than 0, choose <."
+        ]
+      },
+      "T0221": {
+        "prompt": "Compare: -400 ___ -400",
+        "hints": [
+          "Look closely at both numbers.",
+          "Minus 400 equals minus 400. There is no difference.",
+          "They are equal, choose =."
+        ]
+      },
+      "T0222": {
+        "prompt": "Compare: -900 ___ -100",
+        "hints": [
+          "Where is the frost stronger?",
+          "-900 is further from zero, so it is less than -100.",
+          "-900 is less than -100, press <."
+        ]
+      },
+      "T0223": {
+        "prompt": "Compare: -200 ___ -100",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 200 and 100. Among negative numbers, the one closer to zero is greater.",
+          "-200 is less than -100, so choose <."
+        ]
+      },
+      "T0224": {
+        "prompt": "Compare: -25 ___ -35",
+        "hints": [
+          "Both numbers are negative. Compare 25 and 35 in reverse.",
+          "-25 is closer to 0 than -35, so -25 is greater.",
+          "-25 is greater than -35, choose >."
+        ]
+      },
+      "T0225": {
+        "prompt": "Compare: -88 ___ -89",
+        "hints": [
+          "88 is less than 89, but there are minuses here!",
+          "With minuses it's the opposite: -88 is greater than -89.",
+          "-88 is greater than -89, press >."
+        ]
+      },
+      "T0226": {
+        "prompt": "Compare: -42 ___ -24",
+        "hints": [
+          "Here are the same digits, but reversed.",
+          "-42 is further from zero than -24. Thus, it is less.",
+          "-42 is less than -24, choose <."
+        ]
+      },
+      "T0227": {
+        "prompt": "Compare: -76 ___ -76",
+        "hints": [
+          "What sign should be placed between identical numbers?",
+          "These numbers perfectly match.",
+          "-76 equals -76, choose =."
+        ]
+      },
+      "T0228": {
+        "prompt": "Compare: -99 ___ -10",
+        "hints": [
+          "-99 is much further from zero.",
+          "Negative numbers: the larger the digit (modulus), the smaller the number. -99 < -10.",
+          "-99 is less than -10, press <."
+        ]
+      },
+      "T0229": {
+        "prompt": "Compare: -65 ___ -66",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 65 and 66. Among negative numbers, the one closer to zero is greater.",
+          "-65 is greater than -66, so choose >."
+        ]
+      },
+      "T0230": {
+        "prompt": "Compare expression: -5 + 2 ___ -3",
+        "hints": [
+          "Imagine it was -5 degrees, and then it got warmer by 2 degrees.",
+          "-5 + 2 = -3. The values on both sides are the same.",
+          "-3 equals -3, choose =."
+        ]
+      },
+      "T0231": {
+        "prompt": "Compare: -4 - 1 ___ -6",
+        "hints": [
+          "It was -4, and became 1 less.",
+          "-4 - 1 = -5. And -5 is closer to zero than -6, so it is greater.",
+          "-5 is greater than -6, press >."
+        ]
+      },
+      "T0232": {
+        "prompt": "Compare: -10 + 5 ___ 0",
+        "hints": [
+          "If we add 5 to -10, do we reach zero?",
+          "-10 + 5 = -5. A negative number is always less than zero.",
+          "-5 is less than 0, choose <."
+        ]
+      },
+      "T0233": {
+        "prompt": "Compare: -2 - 2 ___ -4",
+        "hints": [
+          "From -2 we subtract 2 more. The number becomes even more negative.",
+          "-2 - 2 = -4. It is the same number as on the right.",
+          "They are equal, choose =."
+        ]
+      },
+      "T0234": {
+        "prompt": "Compare: -8 + 10 ___ 1",
+        "hints": [
+          "We are adding a large positive number 10 to -8.",
+          "-8 + 10 = 2. And the number 2 is greater than 1.",
+          "2 is greater than 1, press >."
+        ]
+      },
+      "T0235": {
+        "prompt": "Compare the expression and the number: -17 × 4 ___ -69",
+        "hints": [
+          "First work out -17 × 4.",
+          "-17 × 4 = -68. Now compare -68 and -69.",
+          "-17 × 4 is greater than -69, so choose >."
+        ]
+      },
+      "T0236": {
+        "prompt": "Compare: -50 + 20 ___ -30",
+        "hints": [
+          "We add 20 to -50. The number will get closer to zero.",
+          "-50 + 20 = -30. The values on both sides are the same.",
+          "-30 equals -30, press =."
+        ]
+      },
+      "T0237": {
+        "prompt": "Compare: -40 - 10 ___ -60",
+        "hints": [
+          "From -40 we subtract another 10. The frost gets stronger.",
+          "-40 - 10 = -50. And -50 is closer to zero than -60, so it is greater.",
+          "-50 is greater than -60, choose >."
+        ]
+      },
+      "T0238": {
+        "prompt": "Compare: -100 + 50 ___ 0",
+        "hints": [
+          "Is adding 50 to -100 enough to get out of the minuses?",
+          "-100 + 50 = -50. It's still a negative number, and thus less than 0.",
+          "-50 is less than 0, choose <."
+        ]
+      },
+      "T0239": {
+        "prompt": "Compare: -20 - 20 ___ -40",
+        "hints": [
+          "Two times -20.",
+          "-20 - 20 = -40. Both sides are equal.",
+          "Use the = sign."
+        ]
+      },
+      "T0240": {
+        "prompt": "Compare: -80 + 100 ___ 10",
+        "hints": [
+          "We add 100 to -80. The result will be positive.",
+          "-80 + 100 = 20. And the number 20 is greater than 10.",
+          "20 is greater than 10, press >."
+        ]
+      },
+      "T0241": {
+        "prompt": "Compare the expression and the number: -18 + 11 ___ -6",
+        "hints": [
+          "First work out -18 + 11.",
+          "-18 + 11 = -7. Now compare -7 and -6.",
+          "-18 + 11 is less than -6, so choose <."
+        ]
+      },
+      "T0242": {
+        "prompt": "Compare two expressions: -5 + 2 ___ -10 + 7",
+        "hints": [
+          "Calculate the left and right sides separately.",
+          "-5 + 2 = -3. And -10 + 7 also equals -3.",
+          "The values are the same, choose =."
+        ]
+      },
+      "T0243": {
+        "prompt": "Compare: -4 - 1 ___ -2 - 5",
+        "hints": [
+          "Calculate left and right: -4 - 1 equals -5.",
+          "On the right we have -2 - 5 = -7. And -5 is closer to zero than -7.",
+          "-5 is greater than -7, press >."
+        ]
+      },
+      "T0244": {
+        "prompt": "Compare: -10 + 5 ___ -3 - 1",
+        "hints": [
+          "Left: -10 + 5 = -5.",
+          "Right: -3 - 1 = -4. The larger the minus, the smaller the number. -5 is less than -4.",
+          "-5 is less than -4, choose <."
+        ]
+      },
+      "T0245": {
+        "prompt": "Compare: -2 - 2 ___ -5 + 1",
+        "hints": [
+          "Calculate: on the left it will be -4.",
+          "On the right: -5 + 1 also equals -4. They are equal.",
+          "Choose the = sign."
+        ]
+      },
+      "T0246": {
+        "prompt": "Compare: -8 + 10 ___ -1 + 4",
+        "hints": [
+          "Here both expressions will yield a positive result.",
+          "-8 + 10 = 2, and -1 + 4 = 3. The number 2 is less than 3.",
+          "2 is less than 3, press <."
+        ]
+      },
+      "T0247": {
+        "prompt": "Compare the expression and the number: -20 - 18 ___ -38",
+        "hints": [
+          "First work out -20 - 18.",
+          "-20 - 18 = -38. Now compare -38 and -38.",
+          "-20 - 18 equals -38, so choose =."
+        ]
+      },
+      "T0248": {
+        "prompt": "Compare thousands: 1000 ___ 2000",
+        "hints": [
+          "One thousand or two thousands — which is less?",
+          "1 is less than 2, so 1000 is less than 2000.",
+          "1000 is less than 2000, choose the < sign."
+        ]
+      },
+      "T0249": {
+        "prompt": "Compare: 5000 ___ 4000",
+        "hints": [
+          "Is 5 thousands greater or less than 4 thousands?",
+          "5 is greater than 4, so 5000 is greater than 4000.",
+          "5000 is greater than 4000, press >."
+        ]
+      },
+      "T0250": {
+        "prompt": "Compare: 8000 ___ 8000",
+        "hints": [
+          "Both numbers are eight thousands.",
+          "They are exactly the same.",
+          "8000 equals 8000, choose =."
+        ]
+      },
+      "T0251": {
+        "prompt": "Compare: 3500 ___ 3200",
+        "hints": [
+          "Thousands are the same. Compare hundreds: is 500 or 200 larger?",
+          "5 hundreds is greater than 2 hundreds.",
+          "3500 is greater than 3200, press >."
+        ]
+      },
+      "T0252": {
+        "prompt": "Compare: 9900 ___ 9990",
+        "hints": [
+          "The first number has zero tens, and the second has nine.",
+          "Therefore, 9900 is less than 9990.",
+          "9900 is less than 9990, choose >."
+        ]
+      },
+      "T0253": {
+        "prompt": "Compare: 7000 ___ 3000",
+        "hints": [
+          "Both have the same number of digits. Compare from left to right, digit by digit.",
+          "The first difference is in the thousands: 7 and 3.",
+          "7000 is greater than 3000, so choose >."
+        ]
+      },
+      "T0254": {
+        "prompt": "Compare: -1000 ___ -2000",
+        "hints": [
+          "Which of the numbers is closer to zero?",
+          "Negative numbers: the smaller the modulus, the greater the number. -1000 > -2000.",
+          "-1000 is greater than -2000, choose the > sign."
+        ]
+      },
+      "T0255": {
+        "prompt": "Compare: -5000 ___ -4000",
+        "hints": [
+          "Which of the two numbers stands further left of zero on the number line?",
+          "-5000 lies further left on the number line.",
+          "-5000 is less than -4000, press <."
+        ]
+      },
+      "T0256": {
+        "prompt": "Compare: -8000 ___ -8000",
+        "hints": [
+          "Both numbers are minus eight thousands.",
+          "They are exactly the same.",
+          "Choose the = sign."
+        ]
+      },
+      "T0257": {
+        "prompt": "Compare: -3500 ___ -3200",
+        "hints": [
+          "Without a minus 3500 would be greater than 3200.",
+          "But with a minus it's the opposite: -3500 is less than -3200.",
+          "-3500 is less than -3200, press <."
+        ]
+      },
+      "T0258": {
+        "prompt": "Compare: -9900 ___ -9990",
+        "hints": [
+          "-9900 is closer to zero than -9990.",
+          "Therefore, -9900 is greater than -9990.",
+          "-9900 is greater than -9990, choose >."
+        ]
+      },
+      "T0259": {
+        "prompt": "Compare: -3000 ___ -2000",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 3000 and 2000. Among negative numbers, the one closer to zero is greater.",
+          "-3000 is less than -2000, so choose <."
+        ]
+      },
+      "T0260": {
+        "prompt": "Compare numbers: 1500 ___ 1200",
+        "hints": [
+          "Thousands are the same. Compare hundreds: is 500 or 200 greater?",
+          "5 hundreds is greater than 2 hundreds, so 1500 is greater than 1200.",
+          "1500 is greater than 1200, choose >."
+        ]
+      },
+      "T0261": {
+        "prompt": "Compare: 4000 ___ 4000",
+        "hints": [
+          "Both numbers are exactly four thousands.",
+          "These values are exactly the same.",
+          "4000 equals 4000, press =."
+        ]
+      },
+      "T0262": {
+        "prompt": "Compare: -2500 ___ -3000",
+        "hints": [
+          "Imagine the frost: -3000 is colder than -2500.",
+          "The closer a number is to zero, the larger it is. -2500 is closer to zero.",
+          "-2500 is greater than -3000, choose >."
+        ]
+      },
+      "T0263": {
+        "prompt": "Compare: -5000 ___ 1000",
+        "hints": [
+          "One number has a minus sign, and the other is positive.",
+          "Any positive number (even 1000) is greater than a negative one (-5000).",
+          "-5000 is less than 1000, press <."
+        ]
+      },
+      "T0264": {
+        "prompt": "Compare: 0 ___ -10000",
+        "hints": [
+          "Zero and minus ten thousand.",
+          "Zero is always greater than any negative number, no matter how large it seems.",
+          "0 is greater than -10000, choose >."
+        ]
+      },
+      "T0265": {
+        "prompt": "Compare: 8300 ___ 7400",
+        "hints": [
+          "Both have the same number of digits. Compare from left to right, digit by digit.",
+          "The first difference is in the thousands: 8 and 7.",
+          "8300 is greater than 7400, so choose >."
+        ]
+      },
+      "T0266": {
+        "prompt": "Compare: -1500 ___ -1200",
+        "hints": [
+          "-1500 is located further from zero than -1200.",
+          "The larger the digit with a minus, the smaller the number itself. So -1500 is smaller.",
+          "-1500 is less than -1200, press <."
+        ]
+      },
+      "T0267": {
+        "prompt": "Compare: -4500 ___ -4500",
+        "hints": [
+          "Both numbers are minus four and a half thousand.",
+          "They are completely identical.",
+          "Choose the = sign."
+        ]
+      },
+      "T0268": {
+        "prompt": "Compare: 6000 ___ 8000",
+        "hints": [
+          "These are positive numbers. Is 6 thousand or 8 thousand greater?",
+          "6 is less than 8, so 6000 is less than 8000.",
+          "6000 is less than 8000, choose <."
+        ]
+      },
+      "T0269": {
+        "prompt": "Compare: -8000 ___ -6000",
+        "hints": [
+          "The same numbers, but now they are negative.",
+          "-8000 lies further left from zero than -6000. With minuses, 8000 becomes smaller.",
+          "-8000 is less than -6000, press <."
+        ]
+      },
+      "T0270": {
+        "prompt": "Compare: 9999 ___ 10000",
+        "hints": [
+          "Count the number of digits in each number.",
+          "9999 has four digits, and 10000 has five. A five-digit number is always greater.",
+          "9999 is less than 10000, choose <."
+        ]
+      },
+      "T0271": {
+        "prompt": "Compare: -3700 ___ -3800",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 3700 and 3800. Among negative numbers, the one closer to zero is greater.",
+          "-3700 is greater than -3800, so choose >."
+        ]
+      },
+      "T0272": {
+        "prompt": "Choose the 'greater than or equal to' sign: 5500 ___ 5500",
+        "hints": [
+          "Both numbers are identical.",
+          "For equal numbers, the signs ≥ and ≤ fit. We are asked to find ≥.",
+          "Select the ≥ sign."
+        ]
+      },
+      "T0273": {
+        "prompt": "Choose the non-strict sign: -3500 ___ -3000",
+        "hints": [
+          "-3500 is located further from zero than -3000.",
+          "-3500 is less than -3000, so the ≤ sign fits.",
+          "Press the ≤ sign."
+        ]
+      },
+      "T0274": {
+        "prompt": "Choose the sign: 10000 ___ 9000",
+        "hints": [
+          "Is ten thousand greater or less than nine thousand?",
+          "10000 is greater than 9000. The ≥ sign (greater than or equal to) fits.",
+          "10000 ≥ 9000, choose ≥."
+        ]
+      },
+      "T0275": {
+        "prompt": "Choose a non-strict sign: -10000 ___ -9999",
+        "hints": [
+          "-10000 is further from zero than -9999.",
+          "The further into the minus, the smaller the number. So, the ≤ sign fits.",
+          "Press the ≤ sign."
+        ]
+      },
+      "T0276": {
+        "prompt": "Choose the 'less than or equal to' sign: -7500 ___ -7500",
+        "hints": [
+          "These negative numbers match completely.",
+          "Look for the sign with a line underneath.",
+          "Choose the ≤ sign."
+        ]
+      },
+      "T0277": {
+        "prompt": "Choose the non-strict sign (with a line): 2500 ___ 3000",
+        "hints": [
+          "Both have the same number of digits. Compare from left to right, digit by digit.",
+          "The first difference is in the thousands: 2 and 3.",
+          "2500 is less than 3000, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0278": {
+        "prompt": "Compare: 2000 + 3000 ___ 5000",
+        "hints": [
+          "Add the thousands: 2 + 3.",
+          "2000 + 3000 = 5000. We have the same numbers on both sides.",
+          "5000 equals 5000, choose =."
+        ]
+      },
+      "T0279": {
+        "prompt": "Compare: 8000 - 2000 ___ 5000",
+        "hints": [
+          "Subtract 2 thousands from 8 thousands.",
+          "8000 - 2000 = 6000. And 6000 is greater than 5000.",
+          "6000 is greater than 5000, press >."
+        ]
+      },
+      "T0280": {
+        "prompt": "Compare: -1000 - 1000 ___ -2000",
+        "hints": [
+          "From -1000, take another 1000 steps left on the number line. Where do you land?",
+          "-1000 - 1000 = -2000. The values on both sides are the same.",
+          "-2000 equals -2000, choose =."
+        ]
+      },
+      "T0281": {
+        "prompt": "Compare: -5000 + 1000 ___ -3000",
+        "hints": [
+          "You add 1000 to -5000. The number will get closer to zero.",
+          "-5000 + 1000 = -4000. And -4000 is to the left of -3000, so it is smaller.",
+          "-4000 is less than -3000, choose <."
+        ]
+      },
+      "T0282": {
+        "prompt": "Compare: 10000 - 5000 ___ 4000",
+        "hints": [
+          "Half of ten thousand is five thousand.",
+          "10000 - 5000 = 5000. And 5000 is greater than 4000.",
+          "5000 is greater than 4000, press >."
+        ]
+      },
+      "T0283": {
+        "prompt": "Compare the expression and the number: 6000 - 4000 ___ 2000",
+        "hints": [
+          "First work out 6000 - 4000.",
+          "6000 - 4000 = 2000. Now compare 2000 and 2000.",
+          "6000 - 4000 equals 2000, so choose =."
+        ]
+      },
+      "T0284": {
+        "prompt": "Compare: 4500 + 500 ___ 5000",
+        "hints": [
+          "What do you get if you add 500 to 4500?",
+          "We get exactly 5000. This value is the same as on the right.",
+          "5000 equals 5000, choose =."
+        ]
+      },
+      "T0285": {
+        "prompt": "Compare: -2000 + 2000 ___ 0",
+        "hints": [
+          "From -2000, take 2000 steps right along the number line. Where do you end up?",
+          "-2000 + 2000 = 0. Both sides are zero.",
+          "They are equal, use =."
+        ]
+      },
+      "T0286": {
+        "prompt": "Compare: -8000 + 3000 ___ -6000",
+        "hints": [
+          "Calculate the left part: -8000 + 3000.",
+          "-8000 + 3000 = -5000. -5000 is closer to zero than -6000.",
+          "-5000 is greater than -6000, press >."
+        ]
+      },
+      "T0287": {
+        "prompt": "Compare: 1500 + 1500 ___ 3000",
+        "hints": [
+          "How much is 15 plus 15?",
+          "15 + 15 = 30. And 1500 + 1500 = 3000. The values are equal.",
+          "3000 equals 3000, choose =."
+        ]
+      },
+      "T0288": {
+        "prompt": "Compare: -10000 + 5000 ___ -4000",
+        "hints": [
+          "Subtract five thousand from the minus ten thousand.",
+          "-10000 + 5000 = -5000. And -5000 is less than -4000.",
+          "-5000 is less than -4000, press <."
+        ]
+      },
+      "T0289": {
+        "prompt": "Compare the expression and the number: -9 × 4 ___ -38",
+        "hints": [
+          "First work out -9 × 4.",
+          "-9 × 4 = -36. Now compare -36 and -38.",
+          "-9 × 4 is greater than -38, so choose >."
+        ]
+      },
+      "T0290": {
+        "prompt": "Compare expressions: 2000 + 2000 ___ 3000 + 1000",
+        "hints": [
+          "Calculate the left and right sides.",
+          "2000 + 2000 = 4000. And 3000 + 1000 also equals 4000.",
+          "The values are the same, choose =."
+        ]
+      },
+      "T0291": {
+        "prompt": "Compare: 5000 - 1000 ___ 2000 + 3000",
+        "hints": [
+          "Find the sum and the difference.",
+          "On the left is 4000, on the right is 5000. 4000 is less than 5000.",
+          "4000 is less than 5000, press <."
+        ]
+      },
+      "T0292": {
+        "prompt": "Compare: -4000 - 1000 ___ -2000 - 3000",
+        "hints": [
+          "Both expressions go deeper into negative numbers.",
+          "-4000 - 1000 = -5000. -2000 - 3000 = -5000. They are equal.",
+          "Both equal -5000, choose =."
+        ]
+      },
+      "T0293": {
+        "prompt": "Compare: -8000 + 2000 ___ -5000 - 2000",
+        "hints": [
+          "How much is on the left, and how much on the right?",
+          "Left: -8000 + 2000 = -6000. Right: -5000 - 2000 = -7000.",
+          "-6000 is closer to zero, so it's greater. Press >."
+        ]
+      },
+      "T0294": {
+        "prompt": "Compare: 10000 - 2000 ___ 4000 + 4000",
+        "hints": [
+          "What do you get if you subtract 2 thousand from 10 thousand?",
+          "It makes 8000. And 4000 + 4000 also equals 8000.",
+          "The values are completely equal, choose =."
+        ]
+      },
+      "T0295": {
+        "prompt": "Compare: 6000 - 5000 ___ 3000 - 1000",
+        "hints": [
+          "Work out each expression on its own: the left one, then the right one.",
+          "6000 - 5000 = 1000 and 3000 - 1000 = 2000. Now compare those numbers.",
+          "6000 - 5000 is less than 3000 - 1000, so choose <."
+        ]
+      },
+      "T0296": {
+        "prompt": "Compare: 1250 ___ 1240",
+        "hints": [
+          "Thousands and hundreds are the same (1200). Compare the tens.",
+          "5 tens is greater than 4 tens. So 1250 is greater than 1240.",
+          "1250 is greater than 1240, press >."
+        ]
+      },
+      "T0297": {
+        "prompt": "Compare: -1250 ___ -1240",
+        "hints": [
+          "The same numbers, but with minuses. Which is further from zero?",
+          "-1250 lies further to the left than -1240. So it is smaller.",
+          "-1250 is less than -1240, choose <."
+        ]
+      },
+      "T0298": {
+        "prompt": "Compare: 3400 ___ 3450",
+        "hints": [
+          "The first number has zero tens, and the second has five.",
+          "Obviously, 3400 is less than 3450.",
+          "3400 is less than 3450, press <."
+        ]
+      },
+      "T0299": {
+        "prompt": "Compare: -3400 ___ -3450",
+        "hints": [
+          "With minuses, everything is reversed.",
+          "-3400 is located closer to zero than -3450.",
+          "-3400 is greater than -3450, choose >."
+        ]
+      },
+      "T0300": {
+        "prompt": "Compare: 9990 ___ 9999",
+        "hints": [
+          "Both numbers are very close to 10000. Which one is greater?",
+          "9990 has zero units, and 9999 has nine units.",
+          "9990 is less than 9999, select <."
+        ]
+      },
+      "T0301": {
+        "prompt": "Compare: 4869 ___ 4689",
+        "hints": [
+          "Both have the same number of digits. Compare from left to right, digit by digit.",
+          "The first difference is in the hundreds: 8 and 6.",
+          "4869 is greater than 4689, so choose >."
+        ]
+      },
+      "T0302": {
+        "prompt": "Compare: -9990 ___ -9999",
+        "hints": [
+          "-9990 is closer to zero than -9999.",
+          "The larger the number without a minus, the smaller it is with a minus. -9990 is greater.",
+          "-9990 is greater than -9999, press >."
+        ]
+      },
+      "T0303": {
+        "prompt": "Compare carefully: 5050 ___ 5005",
+        "hints": [
+          "Where are the zeros placed differently? One has 50, the other 5.",
+          "5050 has 5 tens, and 5005 has 0 tens. So 5050 is greater.",
+          "5050 is greater than 5005, choose >."
+        ]
+      },
+      "T0304": {
+        "prompt": "Compare: -5050 ___ -5005",
+        "hints": [
+          "Recall the previous task: 5050 was greater than 5005.",
+          "With minuses, it's the opposite. So -5050 is less than -5005.",
+          "-5050 is less than -5005, press <."
+        ]
+      },
+      "T0305": {
+        "prompt": "Compare: 10000 ___ 1000",
+        "hints": [
+          "The first number has four zeros, and the second has three.",
+          "10000 is a five-digit number, it is much larger than 1000.",
+          "10000 is greater than 1000, choose >."
+        ]
+      },
+      "T0306": {
+        "prompt": "Compare: -10000 ___ -1000",
+        "hints": [
+          "Remember the previous task and flip the result.",
+          "A debt of 10000 is worse (less) than a debt of 1000. -10000 is less than -1000.",
+          "-10000 is less than -1000, choose <."
+        ]
+      },
+      "T0307": {
+        "prompt": "Compare: -5184 ___ -5194",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 5184 and 5194. Among negative numbers, the one closer to zero is greater.",
+          "-5184 is greater than -5194, so choose >."
+        ]
+      },
+      "T0308": {
+        "prompt": "Compare: 2500 + 500 ___ 3500 - 500",
+        "hints": [
+          "What do you get if you add 500 to 2500?",
+          "On the left is 3000. On the right: 3500 - 500 = 3000. They are equal.",
+          "Both equal 3000, choose =."
+        ]
+      },
+      "T0309": {
+        "prompt": "Compare: -1500 - 500 ___ -1000 - 1000",
+        "hints": [
+          "Both expressions go into the minus. Calculate the values.",
+          "On the left is -2000 and on the right is also -2000.",
+          "They are identical, press =."
+        ]
+      },
+      "T0310": {
+        "prompt": "Compare: 8500 + 1500 ___ 10000",
+        "hints": [
+          "Add hundreds to hundreds: 500 + 500.",
+          "Together it makes exactly 10000.",
+          "10000 equals 10000, choose =."
+        ]
+      },
+      "T0311": {
+        "prompt": "Compare: -8500 - 1500 ___ -10000",
+        "hints": [
+          "The same numbers, but with minuses. The frost is getting stronger.",
+          "-8500 - 1500 = -10000.",
+          "They are equal, use =."
+        ]
+      },
+      "T0312": {
+        "prompt": "Compare: 7200 - 200 ___ 6000 + 1000",
+        "hints": [
+          "How much is left from 7200 if you subtract 200?",
+          "On the left is 7000. And 6000 + 1000 also equals 7000.",
+          "7000 equals 7000, choose =."
+        ]
+      },
+      "T0313": {
+        "prompt": "Compare: 600 - 300 ___ 700 × 3",
+        "hints": [
+          "Work out each expression on its own: the left one, then the right one.",
+          "600 - 300 = 300 and 700 × 3 = 2100. Now compare those numbers.",
+          "600 - 300 is less than 700 × 3, so choose <."
+        ]
+      },
+      "T0314": {
+        "prompt": "Compare: 5000 × 2 ___ 10000",
+        "hints": [
+          "What is 5 times 2? Now add the zeros.",
+          "5000 × 2 = 10000. This is exactly the same number as on the right.",
+          "10000 equals 10000, press =."
+        ]
+      },
+      "T0315": {
+        "prompt": "Compare: -5000 × 2 ___ -10000",
+        "hints": [
+          "Multiplying a negative number by a positive gives a negative number.",
+          "Just like the previous task, but with minuses: -10000 equals -10000.",
+          "They are equal, choose =."
+        ]
+      },
+      "T0316": {
+        "prompt": "Compare: 10000 ÷ 2 ___ 4000",
+        "hints": [
+          "What do you get if you divide ten thousand in half?",
+          "10000 ÷ 2 = 5000. And 5000 is greater than 4000.",
+          "5000 is greater than 4000, press >."
+        ]
+      },
+      "T0317": {
+        "prompt": "Compare: -10000 ÷ 2 ___ -4000",
+        "hints": [
+          "Half of -10000 is -5000.",
+          "-5000 lies further from zero than -4000, so it is smaller.",
+          "-5000 is less than -4000, choose <."
+        ]
+      },
+      "T0318": {
+        "prompt": "Compare: 3000 × 3 ___ 9000",
+        "hints": [
+          "What is 3 multiplied by 3?",
+          "3 × 3 = 9. Add three zeros: 9000. It's the same number.",
+          "9000 equals 9000, choose =."
+        ]
+      },
+      "T0319": {
+        "prompt": "Compare the expression and the number: 6000 × 4 ___ 24000",
+        "hints": [
+          "First work out 6000 × 4.",
+          "6000 × 4 = 24000. Now compare 24000 and 24000.",
+          "6000 × 4 equals 24000, so choose =."
+        ]
+      },
+      "T0320": {
+        "prompt": "Compare decimals: 0.7 ___ 0.4",
+        "hints": [
+          "Whole parts are identical (0). Compare tenths: is 7 tenths or 4 tenths larger?",
+          "7 tenths is greater than 4 tenths, so 0.7 is greater than 0.4.",
+          "0.7 is greater than 0.4, choose >."
+        ]
+      },
+      "T0321": {
+        "prompt": "Compare: 0.3 ___ 0.9",
+        "hints": [
+          "3 tenths is less than 9 tenths.",
+          "0.3 is less than 0.9, so select the < sign.",
+          "0.3 is less than 0.9, the correct sign is <."
+        ]
+      },
+      "T0322": {
+        "prompt": "Compare: 1.0 ___ 1.0",
+        "hints": [
+          "Are both decimals identical?",
+          "1 whole and 0 tenths are completely equal.",
+          "1.0 equals 1.0, tap =."
+        ]
+      },
+      "T0323": {
+        "prompt": "Compare: 2.5 ___ 1.9",
+        "hints": [
+          "First look at the whole part: is 2 wholes or 1 whole larger?",
+          "2 wholes is greater than 1 whole, so 2.5 is greater than 1.9 regardless of tenths.",
+          "2.5 is greater than 1.9, select >."
+        ]
+      },
+      "T0324": {
+        "prompt": "Compare: 0.8 ___ 1.2",
+        "hints": [
+          "0.8 has 0 wholes, while 1.2 already has 1 whole.",
+          "0 wholes is less than 1 whole, so 0.8 is less than 1.2.",
+          "0.8 is less than 1.2, press <."
+        ]
+      },
+      "T0325": {
+        "prompt": "Compare: -0.5 ___ 0.2",
+        "hints": [
+          "One number is negative (-0.5), and the other is positive (0.2).",
+          "A negative number is always less than a positive number.",
+          "-0.5 is less than 0.2, choose <."
+        ]
+      },
+      "T0326": {
+        "prompt": "Compare decimals: 0.5 ___ 0.8",
+        "hints": [
+          "Whole parts are identical (0). Compare the digits after the dot: 5 and 8.",
+          "5 tenths is less than 8 tenths. So 0.5 is less than 0.8.",
+          "0.5 is less than 0.8, press <."
+        ]
+      },
+      "T0327": {
+        "prompt": "Compare: 1.2 ___ 0.9",
+        "hints": [
+          "First look at the whole part (before the dot). Is 1 whole or 0 wholes greater?",
+          "1.2 already has one whole, and 0.9 hasn't reached one yet. Therefore 1.2 is greater.",
+          "1.2 is greater than 0.9, choose >."
+        ]
+      },
+      "T0328": {
+        "prompt": "Compare: 0.3 ___ 0.3",
+        "hints": [
+          "Are these two decimals identical?",
+          "0 wholes and 3 tenths are completely equal to each other.",
+          "0.3 equals 0.3, choose =."
+        ]
+      },
+      "T0329": {
+        "prompt": "Compare: -0.4 ___ 0.1",
+        "hints": [
+          "One decimal is negative (-), and the other is positive (+).",
+          "A negative number is always less than a positive number.",
+          "-0.4 is less than 0.1, press <."
+        ]
+      },
+      "T0330": {
+        "prompt": "Compare: -1.5 ___ -1.2",
+        "hints": [
+          "These are negative decimals. Which one is further from zero?",
+          "-1.5 is colder (further from zero) than -1.2. So it is smaller.",
+          "-1.5 is less than -1.2, choose <."
+        ]
+      },
+      "T0331": {
+        "prompt": "Compare: -0.2 ___ -0.8",
+        "hints": [
+          "Both decimals are negative. Which one is closer to zero?",
+          "-0.2 is closer to zero than -0.8. The closer to zero, the larger the negative number.",
+          "-0.2 is greater than -0.8, choose >."
+        ]
+      },
+      "T0332": {
+        "prompt": "Compare: -1.5 ___ -1.1",
+        "hints": [
+          "Imagine these are degrees of frost. -1.5 °C or -1.1 °C — where is it colder?",
+          "-1.5 is colder (less) because it is further from zero.",
+          "-1.5 is less than -1.1, press <."
+        ]
+      },
+      "T0333": {
+        "prompt": "Compare: -2.4 ___ -2.4",
+        "hints": [
+          "Do you see a difference between these numbers?",
+          "Both decimals are absolutely identical.",
+          "The values are equal, select =."
+        ]
+      },
+      "T0334": {
+        "prompt": "Compare: -3.7 ___ -4.1",
+        "hints": [
+          "Look at the whole parts: -3 and -4.",
+          "-3 is closer to zero than -4. So the whole number -3.7 is greater than -4.1.",
+          "-3.7 is greater than -4.1, press >."
+        ]
+      },
+      "T0335": {
+        "prompt": "Compare: -9.9 ___ -9.8",
+        "hints": [
+          "Whole parts are identical. Compare tenths: .9 and .8.",
+          "Without a minus 9.9 is greater, but with a minus it's the opposite: -9.9 is less than -9.8.",
+          "-9.9 is less than -9.8, choose <."
+        ]
+      },
+      "T0336": {
+        "prompt": "Compare: -3.7 ___ -3.6",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 3.7 and 3.6. Among negative numbers, the one closer to zero is greater.",
+          "-3.7 is less than -3.6, so choose <."
+        ]
+      },
+      "T0337": {
+        "prompt": "Compare the decimals: 5.5 ___ 5",
+        "hints": [
+          "The whole parts are the same (5). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 5 and 0.",
+          "5.5 is greater than 5, so choose >."
+        ]
+      },
+      "T0338": {
+        "prompt": "Compare the decimals: 8 ___ 7.8",
+        "hints": [
+          "Start with the whole parts: 8 and 7.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 8 and 7.",
+          "8 is greater than 7.8, so choose >."
+        ]
+      },
+      "T0339": {
+        "prompt": "Compare the decimals: 8 ___ 8.8",
+        "hints": [
+          "The whole parts are the same (8). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 0 and 8.",
+          "8 is less than 8.8, so choose <."
+        ]
+      },
+      "T0340": {
+        "prompt": "Compare the decimals: 14 ___ 14.0",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 14 and 14.0 are the same amount.",
+          "14 equals 14.0, so choose =."
+        ]
+      },
+      "T0341": {
+        "prompt": "Compare the decimals: 2.2 ___ 2",
+        "hints": [
+          "The whole parts are the same (2). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 2 and 0.",
+          "2.2 is greater than 2, so choose >."
+        ]
+      },
+      "T0342": {
+        "prompt": "Compare the decimals: 1.2 ___ 2",
+        "hints": [
+          "Start with the whole parts: 1 and 2.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 1 and 2.",
+          "1.2 is less than 2, so choose <."
+        ]
+      },
+      "T0343": {
+        "prompt": "Compare the decimals: 30.5 ___ 30.0",
+        "hints": [
+          "The whole parts are the same (30). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 5 and 0.",
+          "30.5 is greater than 30.0, so choose >."
+        ]
+      },
+      "T0344": {
+        "prompt": "Compare the decimals: 11.2 ___ 12.7",
+        "hints": [
+          "Start with the whole parts: 11 and 12.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 11 and 12.",
+          "11.2 is less than 12.7, so choose <."
+        ]
+      },
+      "T0345": {
+        "prompt": "Compare the decimals: 9.5 ___ 9.5",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 9.5 and 9.5 are the same amount.",
+          "9.5 equals 9.5, so choose =."
+        ]
+      },
+      "T0346": {
+        "prompt": "Compare the decimals: 25.7 ___ 25.1",
+        "hints": [
+          "The whole parts are the same (25). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 7 and 1.",
+          "25.7 is greater than 25.1, so choose >."
+        ]
+      },
+      "T0347": {
+        "prompt": "Compare the decimals: 12.9 ___ 13.8",
+        "hints": [
+          "Start with the whole parts: 12 and 13.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 12 and 13.",
+          "12.9 is less than 13.8, so choose <."
+        ]
+      },
+      "T0348": {
+        "prompt": "Compare the decimals: 13.4 ___ 13.3",
+        "hints": [
+          "The whole parts are the same (13). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 4 and 3.",
+          "13.4 is greater than 13.3, so choose >."
+        ]
+      },
+      "T0349": {
+        "prompt": "Choose the non-strict sign (with a line): 5.9 ___ 6.1",
+        "hints": [
+          "Start with the whole parts: 5 and 6.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 5 and 6.",
+          "5.9 is less than 6.1, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0350": {
+        "prompt": "Choose the non-strict sign (with a line): 17.7 ___ 17.7",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 17.7 and 17.7 are the same amount.",
+          "17.7 equals 17.7, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0351": {
+        "prompt": "Choose the non-strict sign (with a line): 18.8 ___ 13.8",
+        "hints": [
+          "Start with the whole parts: 18 and 13.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 18 and 13.",
+          "18.8 is greater than 13.8, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0352": {
+        "prompt": "Choose the non-strict sign (with a line): 43.6 ___ 47.5",
+        "hints": [
+          "Start with the whole parts: 43 and 47.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 43 and 47.",
+          "43.6 is less than 47.5, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0353": {
+        "prompt": "Choose the non-strict sign (with a line): 32.7 ___ 32.7",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 32.7 and 32.7 are the same amount.",
+          "32.7 equals 32.7, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0354": {
+        "prompt": "Choose the non-strict sign (with a line): 24.9 ___ 17.5",
+        "hints": [
+          "Start with the whole parts: 24 and 17.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 24 and 17.",
+          "24.9 is greater than 17.5, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0355": {
+        "prompt": "Compare decimals: -45.5 ___ -45.2",
+        "hints": [
+          "Wholes are equal. Which negative value is further from zero: .5 or .2?",
+          "-45.5 lies further left than -45.2. Therefore it is smaller.",
+          "-45.5 is less than -45.2, press <."
+        ]
+      },
+      "T0356": {
+        "prompt": "Compare: -10.1 ___ -9.9",
+        "hints": [
+          "Look at the wholes: -10 and -9.",
+          "-10 is less than -9, so the whole decimal -10.1 is less than -9.9.",
+          "-10.1 is less than -9.9, choose <."
+        ]
+      },
+      "T0357": {
+        "prompt": "Compare: -20.5 ___ -20.5",
+        "hints": [
+          "Both numbers are minus twenty point five.",
+          "They are completely identical.",
+          "The values are equal, press =."
+        ]
+      },
+      "T0358": {
+        "prompt": "Compare: -33.3 ___ -34.3",
+        "hints": [
+          "What is closer to zero: -33 or -34?",
+          "-33.3 is closer to zero than -34.3, so it is greater.",
+          "-33.3 is greater than -34.3, choose >."
+        ]
+      },
+      "T0359": {
+        "prompt": "Compare: -50.0 ___ -49.9",
+        "hints": [
+          "Which of these numbers means a stronger frost?",
+          "-50.0 lies further left from zero than -49.9, so it is smaller.",
+          "-50.0 is less than -49.9, press <."
+        ]
+      },
+      "T0360": {
+        "prompt": "Compare: 26.3 ___ 26.3",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 26.3 and 26.3 are the same amount.",
+          "26.3 equals 26.3, so choose =."
+        ]
+      },
+      "T0361": {
+        "prompt": "Compare: -2.4 ___ -5.5",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 2.4 and 5.5. Among negative numbers, the one closer to zero is greater.",
+          "-2.4 is greater than -5.5, so choose >."
+        ]
+      },
+      "T0362": {
+        "prompt": "Compare: -33.9 ___ -8.7",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 33.9 and 8.7. Among negative numbers, the one closer to zero is greater.",
+          "-33.9 is less than -8.7, so choose <."
+        ]
+      },
+      "T0363": {
+        "prompt": "Compare: -10.4 ___ -47.9",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 10.4 and 47.9. Among negative numbers, the one closer to zero is greater.",
+          "-10.4 is greater than -47.9, so choose >."
+        ]
+      },
+      "T0364": {
+        "prompt": "Compare: 0 ___ -30.5",
+        "hints": [
+          "One of the numbers has a minus. Where is it on the number line — left or right of zero?",
+          "Every negative number is less than zero and less than every positive number.",
+          "0 is greater than -30.5, so choose >."
+        ]
+      },
+      "T0365": {
+        "prompt": "Compare: -10.2 ___ 0",
+        "hints": [
+          "One of the numbers has a minus. Where is it on the number line — left or right of zero?",
+          "Every negative number is less than zero and less than every positive number.",
+          "-10.2 is less than 0, so choose <."
+        ]
+      },
+      "T0366": {
+        "prompt": "Compare: -1.5 ___ -1.5",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 1.5 and 1.5. Among negative numbers, the one closer to zero is greater.",
+          "-1.5 equals -1.5, so choose =."
+        ]
+      },
+      "T0367": {
+        "prompt": "Compare: -36.6 ___ -30.7",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 36.6 and 30.7. Among negative numbers, the one closer to zero is greater.",
+          "-36.6 is less than -30.7, so choose <."
+        ]
+      },
+      "T0368": {
+        "prompt": "Compare: -49.1 ___ -49.9",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 49.1 and 49.9. Among negative numbers, the one closer to zero is greater.",
+          "-49.1 is greater than -49.9, so choose >."
+        ]
+      },
+      "T0369": {
+        "prompt": "Compare: -33.5 ___ -40.3",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 33.5 and 40.3. Among negative numbers, the one closer to zero is greater.",
+          "-33.5 is greater than -40.3, so choose >."
+        ]
+      },
+      "T0370": {
+        "prompt": "Compare: -45.9 ___ -42.2",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 45.9 and 42.2. Among negative numbers, the one closer to zero is greater.",
+          "-45.9 is less than -42.2, so choose <."
+        ]
+      },
+      "T0371": {
+        "prompt": "Compare: -27.8 ___ -27.8",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 27.8 and 27.8. Among negative numbers, the one closer to zero is greater.",
+          "-27.8 equals -27.8, so choose =."
+        ]
+      },
+      "T0372": {
+        "prompt": "Compare: -1.2 ___ -9.7",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 1.2 and 9.7. Among negative numbers, the one closer to zero is greater.",
+          "-1.2 is greater than -9.7, so choose >."
+        ]
+      },
+      "T0373": {
+        "prompt": "Compare the expression and the number: 8.7 - 2.5 ___ 5.9",
+        "hints": [
+          "First work out 8.7 - 2.5.",
+          "8.7 - 2.5 = 6.2. Now compare 6.2 and 5.9.",
+          "8.7 - 2.5 is greater than 5.9, so choose >."
+        ]
+      },
+      "T0374": {
+        "prompt": "Compare the expression and the number: 3.8 - 1.8 ___ 1.8",
+        "hints": [
+          "First work out 3.8 - 1.8.",
+          "3.8 - 1.8 = 2.0. Now compare 2.0 and 1.8.",
+          "3.8 - 1.8 is greater than 1.8, so choose >."
+        ]
+      },
+      "T0375": {
+        "prompt": "Compare the expression and the number: 7.7 - 1.3 ___ 6.6",
+        "hints": [
+          "First work out 7.7 - 1.3.",
+          "7.7 - 1.3 = 6.4. Now compare 6.4 and 6.6.",
+          "7.7 - 1.3 is less than 6.6, so choose <."
+        ]
+      },
+      "T0376": {
+        "prompt": "Compare the expression and the number: 8.0 - 2.2 ___ 5.8",
+        "hints": [
+          "First work out 8.0 - 2.2.",
+          "8.0 - 2.2 = 5.8. Now compare 5.8 and 5.8.",
+          "8.0 - 2.2 equals 5.8, so choose =."
+        ]
+      },
+      "T0377": {
+        "prompt": "Compare the expression and the number: 4.0 + 3.7 ___ 7.4",
+        "hints": [
+          "First work out 4.0 + 3.7.",
+          "4.0 + 3.7 = 7.7. Now compare 7.7 and 7.4.",
+          "4.0 + 3.7 is greater than 7.4, so choose >."
+        ]
+      },
+      "T0378": {
+        "prompt": "Compare the expression and the number: 3.8 + 3.6 ___ 7.7",
+        "hints": [
+          "First work out 3.8 + 3.6.",
+          "3.8 + 3.6 = 7.4. Now compare 7.4 and 7.7.",
+          "3.8 + 3.6 is less than 7.7, so choose <."
+        ]
+      },
+      "T0379": {
+        "prompt": "Choose the non-strict sign (with a line): -33.1 ___ -33.9",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 33.1 and 33.9. Among negative numbers, the one closer to zero is greater.",
+          "-33.1 is greater than -33.9, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0380": {
+        "prompt": "Choose the non-strict sign (with a line): -1.4 ___ 25.0",
+        "hints": [
+          "One of the numbers has a minus. Where is it on the number line — left or right of zero?",
+          "Every negative number is less than zero and less than every positive number.",
+          "-1.4 is less than 25.0, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0381": {
+        "prompt": "Choose the non-strict sign (with a line): -30.0 ___ -30.0",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 30.0 and 30.0. Among negative numbers, the one closer to zero is greater.",
+          "-30.0 equals -30.0, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0382": {
+        "prompt": "Choose the non-strict sign (with a line): -6.9 ___ -46.4",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 6.9 and 46.4. Among negative numbers, the one closer to zero is greater.",
+          "-6.9 is greater than -46.4, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0383": {
+        "prompt": "Choose the non-strict sign (with a line): -24.9 ___ -16.4",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 24.9 and 16.4. Among negative numbers, the one closer to zero is greater.",
+          "-24.9 is less than -16.4, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0384": {
+        "prompt": "Choose the non-strict sign (with a line): -1.1 ___ -1.1",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 1.1 and 1.1. Among negative numbers, the one closer to zero is greater.",
+          "-1.1 equals -1.1, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0385": {
+        "prompt": "Compare hundredths: 0.05 ___ 0.09",
+        "hints": [
+          "Wholes and tenths are identical (0.0). Compare hundredths: 5 and 9.",
+          "5 hundredths is less than 9 hundredths, so 0.05 is less than 0.09.",
+          "0.05 is less than 0.09, choose <."
+        ]
+      },
+      "T0386": {
+        "prompt": "Compare: 0.25 ___ 0.21",
+        "hints": [
+          "Wholes and tenths are identical. Look at the last digit (hundredths).",
+          "5 hundredths is greater than 1 hundredth. Thus, 0.25 is greater than 0.21.",
+          "0.25 is greater than 0.21, press >."
+        ]
+      },
+      "T0387": {
+        "prompt": "Compare: 0.99 ___ 0.98",
+        "hints": [
+          "What is greater: 99 or 98?",
+          "99 hundredths is greater than 98 hundredths.",
+          "0.99 is greater than 0.98, choose >."
+        ]
+      },
+      "T0388": {
+        "prompt": "Compare: 0.07 ___ 0.07",
+        "hints": [
+          "Both numbers are 7 hundredths.",
+          "They are perfectly identical.",
+          "The values are equal, choose =."
+        ]
+      },
+      "T0389": {
+        "prompt": "Compare carefully: 0.45 ___ 0.54",
+        "hints": [
+          "First look at the tenths (the first digit after the dot).",
+          "4 tenths is less than 5 tenths. Thus, 0.45 is less than 0.54.",
+          "0.45 is less than 0.54, press <."
+        ]
+      },
+      "T0390": {
+        "prompt": "Compare the decimals: 0.64 ___ 0.69",
+        "hints": [
+          "The whole parts are the same (0). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the hundredths decide it: 4 and 9.",
+          "0.64 is less than 0.69, so choose <."
+        ]
+      },
+      "T0391": {
+        "prompt": "Are they equal? 0.5 ___ 0.50",
+        "hints": [
+          "A zero at the end of a decimal fraction does not change its value.",
+          "5 tenths is the same as 50 hundredths. It is a half.",
+          "Both decimals are equal, choose =."
+        ]
+      },
+      "T0392": {
+        "prompt": "Compare: 0.80 ___ 0.8",
+        "hints": [
+          "Remember the rule: zeros at the very end after the dot can be dropped.",
+          "0.80 and 0.8 are the exact same number.",
+          "They are equal, press =."
+        ]
+      },
+      "T0393": {
+        "prompt": "Compare: 0.1 ___ 0.10",
+        "hints": [
+          "1 tenth and 10 hundredths.",
+          "This is exactly the same amount.",
+          "They are equal, choose =."
+        ]
+      },
+      "T0394": {
+        "prompt": "Compare: 1.2 ___ 1.20",
+        "hints": [
+          "There is a whole part (1), but the rule with ending zeros works the same way.",
+          "1.20 can be written simply as 1.2.",
+          "The values are equal, press =."
+        ]
+      },
+      "T0395": {
+        "prompt": "Compare: 0.90 ___ 0.9",
+        "hints": [
+          "Does the fraction change because of a zero at the very end?",
+          "No, 0.90 is the same as 0.9.",
+          "Choose the = sign."
+        ]
+      },
+      "T0396": {
+        "prompt": "Compare the decimals: 0.7 ___ 0.70",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 0.7 and 0.70 are the same amount.",
+          "0.7 equals 0.70, so choose =."
+        ]
+      },
+      "T0397": {
+        "prompt": "Compare: 0.2 ___ 0.15",
+        "hints": [
+          "Add a zero to 0.2 to compare equally: 0.20 and 0.15.",
+          "What is larger: 20 hundredths or 15 hundredths?",
+          "0.20 is greater than 0.15, so 0.2 is greater. Choose >."
+        ]
+      },
+      "T0398": {
+        "prompt": "Compare: 0.05 ___ 0.5",
+        "hints": [
+          "5 hundredths and 5 tenths. 0.5 can be written as 0.50.",
+          "0.05 is much smaller than 0.50.",
+          "0.05 is less than 0.5, press <."
+        ]
+      },
+      "T0399": {
+        "prompt": "Compare: 0.7 ___ 0.65",
+        "hints": [
+          "0.7 is the same as 0.70.",
+          "70 hundredths is greater than 65 hundredths.",
+          "0.7 is greater than 0.65, choose >."
+        ]
+      },
+      "T0400": {
+        "prompt": "Compare: 0.99 ___ 1.0",
+        "hints": [
+          "0.99 hasn't reached one yet.",
+          "1.0 means a full whole unit. Therefore 0.99 is less.",
+          "0.99 is less than 1.0, press <."
+        ]
+      },
+      "T0401": {
+        "prompt": "Compare: 0.3 ___ 0.35",
+        "hints": [
+          "0.3 is 0.30.",
+          "30 hundredths is less than 35 hundredths.",
+          "0.3 is less than 0.35, choose <."
+        ]
+      },
+      "T0402": {
+        "prompt": "Compare the decimals: 0.6 ___ 0.50",
+        "hints": [
+          "The whole parts are the same (0). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 6 and 5.",
+          "0.6 is greater than 0.50, so choose >."
+        ]
+      },
+      "T0403": {
+        "prompt": "Compare negative decimals: -0.05 ___ -0.02",
+        "hints": [
+          "Which number is further from zero: -0.05 or -0.02?",
+          "Negative numbers: the larger the digit itself, the smaller the value. -0.05 is less than -0.02.",
+          "-0.05 is less than -0.02, press <."
+        ]
+      },
+      "T0404": {
+        "prompt": "Compare: -0.25 ___ -0.25",
+        "hints": [
+          "These negative decimals are completely identical.",
+          "An equal sign should be placed between them.",
+          "The values are equal, choose =."
+        ]
+      },
+      "T0405": {
+        "prompt": "Compare: -0.50 ___ -0.45",
+        "hints": [
+          "Which of these numbers is closer to zero?",
+          "-0.50 is further left than -0.45.",
+          "-0.50 is less than -0.45, select <."
+        ]
+      },
+      "T0406": {
+        "prompt": "Compare: -0.99 ___ -0.90",
+        "hints": [
+          "Negative numbers behave the opposite way. 99 is greater than 90, but with minuses?",
+          "With minuses, -0.99 is smaller (further from zero) than -0.90.",
+          "-0.99 is less than -0.90, press <."
+        ]
+      },
+      "T0407": {
+        "prompt": "Compare: -0.15 ___ -0.51",
+        "hints": [
+          "Which of the numbers is closer to zero?",
+          "-0.15 is much closer to zero than -0.51.",
+          "-0.15 is greater than -0.51, choose >."
+        ]
+      },
+      "T0408": {
+        "prompt": "Compare: -0.69 ___ -0.24",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 0.69 and 0.24. Among negative numbers, the one closer to zero is greater.",
+          "-0.69 is less than -0.24, so choose <."
+        ]
+      },
+      "T0409": {
+        "prompt": "Choose the non-strict sign (with a line): 0.25 ___ 0.20",
+        "hints": [
+          "What is larger: 25 hundredths or 20 hundredths?",
+          "0.25 is greater than 0.20. The 'greater than or equal to' sign (≥) fits perfectly.",
+          "0.25 ≥ 0.20, choose the ≥ sign."
+        ]
+      },
+      "T0410": {
+        "prompt": "Find the 'less than or equal to' sign: 0.50 ___ 0.55",
+        "hints": [
+          "0.50 is less than 0.55.",
+          "Since the first number is less, the ≤ sign is needed.",
+          "0.50 ≤ 0.55, press ≤."
+        ]
+      },
+      "T0411": {
+        "prompt": "Which non-strict sign fits: 0.99 ___ 0.99?",
+        "hints": [
+          "These decimals are completely identical.",
+          "For equal values, the ≥ and ≤ signs fit. Look for ≥ among the options.",
+          "Choose the ≥ sign."
+        ]
+      },
+      "T0412": {
+        "prompt": "Choose a sign: -0.10 ___ -0.05",
+        "hints": [
+          "-0.10 is further from zero than -0.05.",
+          "Therefore, -0.10 is less. So the ≤ sign fits.",
+          "Press the ≤ sign."
+        ]
+      },
+      "T0413": {
+        "prompt": "Choose the correct sign: -0.50 ___ -0.50",
+        "hints": [
+          "The negative decimals are exactly identical.",
+          "The 'greater than or equal to' sign contains the equality sign, so it works for identical numbers.",
+          "Choose the ≥ sign."
+        ]
+      },
+      "T0414": {
+        "prompt": "Choose the non-strict sign (with a line): 2.76 ___ 2.76",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 2.76 and 2.76 are the same amount.",
+          "2.76 equals 2.76, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0415": {
+        "prompt": "Compare thousandths: 0.005 ___ 0.002",
+        "hints": [
+          "Both numbers have zeros in wholes, tenths, and hundredths. Compare the last digit.",
+          "5 thousandths is greater than 2 thousandths.",
+          "0.005 is greater than 0.002, choose >."
+        ]
+      },
+      "T0416": {
+        "prompt": "Compare: 0.125 ___ 0.128",
+        "hints": [
+          "Wholes, tenths, and hundredths (0.12) are identical. Look at the thousandths (the last digit).",
+          "5 is less than 8, so 125 thousandths is less than 128 thousandths.",
+          "0.125 is less than 0.128, press <."
+        ]
+      },
+      "T0417": {
+        "prompt": "Compare carefully: 1.003 ___ 1.030",
+        "hints": [
+          "The first number has 003 after the dot, and the second has 030.",
+          "3 thousandths is much less than 30 thousandths.",
+          "1.003 is less than 1.030, choose <."
+        ]
+      },
+      "T0418": {
+        "prompt": "Compare the decimals: 0.320 ___ 0.318",
+        "hints": [
+          "The whole parts are the same (0). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the hundredths decide it: 2 and 1.",
+          "0.320 is greater than 0.318, so choose >."
+        ]
+      },
+      "T0419": {
+        "prompt": "Compare the decimals: 0.374 ___ 0.991",
+        "hints": [
+          "The whole parts are the same (0). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 3 and 9.",
+          "0.374 is less than 0.991, so choose <."
+        ]
+      },
+      "T0420": {
+        "prompt": "Compare the decimals: 0.384 ___ 0.384",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 0.384 and 0.384 are the same amount.",
+          "0.384 equals 0.384, so choose =."
+        ]
+      },
+      "T0421": {
+        "prompt": "Are they equal? 0.4 ___ 0.400",
+        "hints": [
+          "Zeros added to the very end of a decimal fraction do not change its value.",
+          "4 tenths is the exact same as 400 thousandths.",
+          "Both decimals are equal, choose =."
+        ]
+      },
+      "T0422": {
+        "prompt": "Compare: 2.50 ___ 2.500",
+        "hints": [
+          "The first decimal has one zero at the end, the second has two.",
+          "Extra zeros at the end after the dot can be dropped. Both numbers are 2.5.",
+          "They are perfectly equal, press =."
+        ]
+      },
+      "T0423": {
+        "prompt": "Compare carefully: 0.75 ___ 0.705",
+        "hints": [
+          "Add a zero to 0.75 to compare easier: 0.750 and 0.705.",
+          "750 thousandths is greater than 705 thousandths.",
+          "0.75 is greater than 0.705, choose >."
+        ]
+      },
+      "T0424": {
+        "prompt": "Compare the decimals: 0.23 ___ 0.231",
+        "hints": [
+          "The whole parts are the same (0). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the thousandths decide it: 0 and 1.",
+          "0.23 is less than 0.231, so choose <."
+        ]
+      },
+      "T0425": {
+        "prompt": "Compare the decimals: 0.71 ___ 0.710",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 0.71 and 0.710 are the same amount.",
+          "0.71 equals 0.710, so choose =."
+        ]
+      },
+      "T0426": {
+        "prompt": "Compare the decimals: 0.95 ___ 0.949",
+        "hints": [
+          "The whole parts are the same (0). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the hundredths decide it: 5 and 4.",
+          "0.95 is greater than 0.949, so choose >."
+        ]
+      },
+      "T0427": {
+        "prompt": "Compare negative decimals: -0.001 ___ -0.005",
+        "hints": [
+          "Remember that with negative numbers it's reversed: the smaller the digit, the closer to zero.",
+          "-0.001 is closer to zero than -0.005. Therefore it is greater.",
+          "-0.001 is greater than -0.005, press >."
+        ]
+      },
+      "T0428": {
+        "prompt": "Compare: -2.150 ___ -2.150",
+        "hints": [
+          "These two negative decimals are absolutely identical.",
+          "The values do not differ by even a thousandth.",
+          "They are equal, choose =."
+        ]
+      },
+      "T0429": {
+        "prompt": "Compare: -0.500 ___ -0.050",
+        "hints": [
+          "Which of the numbers is further to the left (larger with a minus)?",
+          "-0.500 is further from zero than -0.050. Thus, it is smaller.",
+          "-0.500 is less than -0.050, press <."
+        ]
+      },
+      "T0430": {
+        "prompt": "Compare: -0.174 ___ -0.174",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 0.174 and 0.174. Among negative numbers, the one closer to zero is greater.",
+          "-0.174 equals -0.174, so choose =."
+        ]
+      },
+      "T0431": {
+        "prompt": "Compare: -0.933 ___ -4.803",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 0.933 and 4.803. Among negative numbers, the one closer to zero is greater.",
+          "-0.933 is greater than -4.803, so choose >."
+        ]
+      },
+      "T0432": {
+        "prompt": "Compare: -9.885 ___ -3.921",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 9.885 and 3.921. Among negative numbers, the one closer to zero is greater.",
+          "-9.885 is less than -3.921, so choose <."
+        ]
+      },
+      "T0433": {
+        "prompt": "Choose the non-strict sign (with a line): 0.999 ___ 0.998",
+        "hints": [
+          "Is 0.999 greater or less than 0.998?",
+          "9 thousandths is greater than 8 thousandths. The 'greater than or equal to' sign (≥) is true.",
+          "0.999 ≥ 0.998, choose ≥."
+        ]
+      },
+      "T0434": {
+        "prompt": "Find the 'less than or equal to' sign: 1.500 ___ 1.500",
+        "hints": [
+          "Both decimals are completely identical.",
+          "The ≤ sign contains the equality sign, so it fits identical values.",
+          "Choose the ≤ sign."
+        ]
+      },
+      "T0435": {
+        "prompt": "Choose the 'less than or equal to' sign: -0.005 ___ 0.005",
+        "hints": [
+          "On the left is a negative number, and on the right is positive.",
+          "Negative is always less. So the statement -0.005 ≤ 0.005 is correct.",
+          "Press the ≤ sign."
+        ]
+      },
+      "T0436": {
+        "prompt": "Choose the non-strict sign (with a line): 5.497 ___ 3.419",
+        "hints": [
+          "Start with the whole parts: 5 and 3.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 5 and 3.",
+          "5.497 is greater than 3.419, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0437": {
+        "prompt": "Choose the non-strict sign (with a line): 9.755 ___ 9.758",
+        "hints": [
+          "The whole parts are the same (9). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the thousandths decide it: 5 and 8.",
+          "9.755 is less than 9.758, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0438": {
+        "prompt": "Choose the non-strict sign (with a line): 0.716 ___ 0.716",
+        "hints": [
+          "Look closely: do zeros at the very end after the point change a number?",
+          "Zeros at the end of the decimal part add nothing: 0.716 and 0.716 are the same amount.",
+          "0.716 equals 0.716, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0439": {
+        "prompt": "Compare: 956.16 ___ 956.74",
+        "hints": [
+          "The whole parts are the same (956). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 1 and 7.",
+          "956.16 is less than 956.74, so choose <."
+        ]
+      },
+      "T0440": {
+        "prompt": "Compare: -612.43 ___ -668.60",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 612.43 and 668.60. Among negative numbers, the one closer to zero is greater.",
+          "-612.43 is greater than -668.60, so choose >."
+        ]
+      },
+      "T0441": {
+        "prompt": "Compare: -169.52 ___ -170.34",
+        "hints": [
+          "Both numbers are negative. Which one is closer to zero?",
+          "Without the minus they are 169.52 and 170.34. Among negative numbers, the one closer to zero is greater.",
+          "-169.52 is greater than -170.34, so choose >."
+        ]
+      },
+      "T0442": {
+        "prompt": "Compare: -603.43 ___ 603.43",
+        "hints": [
+          "One of the numbers has a minus. Where is it on the number line — left or right of zero?",
+          "Every negative number is less than zero and less than every positive number.",
+          "-603.43 is less than 603.43, so choose <."
+        ]
+      },
+      "T0443": {
+        "prompt": "Compare: 748.51 ___ 749.15",
+        "hints": [
+          "Start with the whole parts: 748 and 749.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the whole parts decide it: 748 and 749.",
+          "748.51 is less than 749.15, so choose <."
+        ]
+      },
+      "T0444": {
+        "prompt": "Compare: 602.78 ___ 602.32",
+        "hints": [
+          "The whole parts are the same (602). Go on digit by digit after the point.",
+          "Compare the wholes first, then tenths, hundredths and thousandths. Here the tenths decide it: 7 and 3.",
+          "602.78 is greater than 602.32, so choose >."
+        ]
+      },
+      "T0445": {
+        "prompt": "Compare fractions: 3/7 ___ 5/7",
+        "hints": [
+          "Denominators are the same (7). Compare numerators: is 3 or 5 larger?",
+          "Of two fractions with the same denominator, the one with the larger numerator is greater. 3 is less than 5.",
+          "3/7 is less than 5/7, press <."
+        ]
+      },
+      "T0446": {
+        "prompt": "Compare: 6/8 ___ 2/8",
+        "hints": [
+          "Is 6 pizza slices out of 8 more than 2 slices out of 8?",
+          "6 is greater than 2, so 6/8 is greater than 2/8.",
+          "6/8 is greater than 2/8, choose >."
+        ]
+      },
+      "T0447": {
+        "prompt": "Compare fraction and integer: 4/4 ___ 1",
+        "hints": [
+          "When the numerator equals the denominator, what is the fraction equal to?",
+          "4 divided by 4 equals 1 whole. Therefore, 4/4 = 1.",
+          "4/4 equals 1, press =."
+        ]
+      },
+      "T0448": {
+        "prompt": "Compare negative fractions: -2/5 ___ -4/5",
+        "hints": [
+          "Compare numerators with minuses: which is larger, -2 or -4?",
+          "-2 is closer to 0 than -4, so -2/5 is greater than -4/5.",
+          "-2/5 is greater than -4/5, select >."
+        ]
+      },
+      "T0449": {
+        "prompt": "Compare: 1/9 ___ 8/9",
+        "hints": [
+          "1 ninth is very small, while 8 ninths is almost a whole.",
+          "1 is less than 8, so 1/9 is less than 8/9.",
+          "1/9 is less than 8/9, choose <."
+        ]
+      },
+      "T0450": {
+        "prompt": "Compare: 5/6 ___ 5/6",
+        "hints": [
+          "Both fractions have the same numerator and denominator.",
+          "If values are identical, use the equals sign (=).",
+          "5/6 equals 5/6, select =."
+        ]
+      },
+      "T0451": {
+        "prompt": "Compare fractions: 1/5 ___ 3/5",
+        "hints": [
+          "Denominators are the same (5). Compare the numerators (top numbers): is 1 or 3 larger?",
+          "1 slice of pizza out of 5 is less than 3 slices.",
+          "1/5 is less than 3/5, choose <."
+        ]
+      },
+      "T0452": {
+        "prompt": "Compare: 4/7 ___ 2/7",
+        "hints": [
+          "4 parts out of 7 versus 2 parts out of 7.",
+          "When denominators are the same, the fraction with the larger numerator is greater. 4 is greater than 2.",
+          "4/7 is greater than 2/7, press >."
+        ]
+      },
+      "T0453": {
+        "prompt": "Compare: 6/9 ___ 6/9",
+        "hints": [
+          "Both fractions are absolutely identical.",
+          "6 ninths and 6 ninths are equal parts.",
+          "The values are equal, choose =."
+        ]
+      },
+      "T0454": {
+        "prompt": "Compare the fractions: 4/7 ___ 3/7",
+        "hints": [
+          "The denominators are the same (7). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 4 and 3.",
+          "4/7 is greater than 3/7, so choose >."
+        ]
+      },
+      "T0455": {
+        "prompt": "Compare the fractions: 1/14 ___ 5/14",
+        "hints": [
+          "The denominators are the same (14). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 1 and 5.",
+          "1/14 is less than 5/14, so choose <."
+        ]
+      },
+      "T0456": {
+        "prompt": "Compare the fractions: 7/14 ___ 7/14",
+        "hints": [
+          "The denominators are the same (14). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 7 and 7.",
+          "7/14 equals 7/14, so choose =."
+        ]
+      },
+      "T0457": {
+        "prompt": "Compare the fractions: 6/10 ___ 1/10",
+        "hints": [
+          "The denominators are the same (10). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 6 and 1.",
+          "6/10 is greater than 1/10, so choose >."
+        ]
+      },
+      "T0458": {
+        "prompt": "Compare the fractions: 8/14 ___ 10/14",
+        "hints": [
+          "The denominators are the same (14). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 8 and 10.",
+          "8/14 is less than 10/14, so choose <."
+        ]
+      },
+      "T0459": {
+        "prompt": "Compare the fractions: 7/9 ___ 5/9",
+        "hints": [
+          "The denominators are the same (9). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 7 and 5.",
+          "7/9 is greater than 5/9, so choose >."
+        ]
+      },
+      "T0460": {
+        "prompt": "Choose the non-strict sign (with a line): 5/10 ___ 8/10",
+        "hints": [
+          "The denominators are the same (10). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 5 and 8.",
+          "5/10 is less than 8/10, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0461": {
+        "prompt": "Choose the non-strict sign (with a line): 4/11 ___ 4/11",
+        "hints": [
+          "The denominators are the same (11). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 4 and 4.",
+          "4/11 equals 4/11, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0462": {
+        "prompt": "Choose the non-strict sign (with a line): 7/10 ___ 2/10",
+        "hints": [
+          "The denominators are the same (10). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 7 and 2.",
+          "7/10 is greater than 2/10, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0463": {
+        "prompt": "Choose the non-strict sign (with a line): 1/3 ___ 2/3",
+        "hints": [
+          "The denominators are the same (3). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 1 and 2.",
+          "1/3 is less than 2/3, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0464": {
+        "prompt": "Choose the non-strict sign (with a line): 3/7 ___ 3/7",
+        "hints": [
+          "The denominators are the same (7). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 3 and 3.",
+          "3/7 equals 3/7, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0465": {
+        "prompt": "Choose the non-strict sign (with a line): 7/8 ___ 4/8",
+        "hints": [
+          "The denominators are the same (8). What do you compare then?",
+          "The pieces are the same size, so compare the numerators: 7 and 4.",
+          "7/8 is greater than 4/8, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0466": {
+        "prompt": "Compare fraction and whole number: 5/5 ___ 1",
+        "hints": [
+          "If a cake was cut into 5 slices and all 5 slices are here, how many cakes is that?",
+          "When the numerator equals the denominator, the fraction is always equal to one.",
+          "5/5 equals 1, press =."
+        ]
+      },
+      "T0467": {
+        "prompt": "Compare: 3/8 ___ 1",
+        "hints": [
+          "Are 3 slices out of 8 enough to make a whole?",
+          "If the numerator (top) is less than the denominator (bottom), the fraction is less than 1.",
+          "3/8 is less than 1, choose <."
+        ]
+      },
+      "T0468": {
+        "prompt": "Compare improper fraction with one: 7/4 ___ 1",
+        "hints": [
+          "If one whole requires 4 parts, and we have 7 — is that more or less than a whole?",
+          "If the numerator is greater than the denominator, the fraction is greater than one.",
+          "7/4 is greater than 1, press >."
+        ]
+      },
+      "T0469": {
+        "prompt": "Compare the fractions: 1 ___ 6/6",
+        "hints": [
+          "One whole is 6/6. Compare 6/6 with 6/6.",
+          "Numerator bigger than the denominator — the fraction is more than 1; smaller — less than 1; equal — exactly 1.",
+          "1 equals 6/6, so choose =."
+        ]
+      },
+      "T0470": {
+        "prompt": "Compare the fractions: 1 ___ 2/9",
+        "hints": [
+          "One whole is 9/9. Compare 2/9 with 9/9.",
+          "Numerator bigger than the denominator — the fraction is more than 1; smaller — less than 1; equal — exactly 1.",
+          "1 is greater than 2/9, so choose >."
+        ]
+      },
+      "T0471": {
+        "prompt": "Compare the fractions: 6/11 ___ 1",
+        "hints": [
+          "One whole is 11/11. Compare 6/11 with 11/11.",
+          "Numerator bigger than the denominator — the fraction is more than 1; smaller — less than 1; equal — exactly 1.",
+          "6/11 is less than 1, so choose <."
+        ]
+      },
+      "T0472": {
+        "prompt": "Compare the fractions: 26/6 ___ 4",
+        "hints": [
+          "How many pieces of 1/6 make 4?",
+          "4 = 24/6. Now compare 26/6 and 24/6.",
+          "26/6 is greater than 4, so choose >."
+        ]
+      },
+      "T0473": {
+        "prompt": "Compare the fractions: 17/7 ___ 3",
+        "hints": [
+          "How many pieces of 1/7 make 3?",
+          "3 = 21/7. Now compare 17/7 and 21/7.",
+          "17/7 is less than 3, so choose <."
+        ]
+      },
+      "T0474": {
+        "prompt": "Compare the fractions: 29/8 ___ 3",
+        "hints": [
+          "How many pieces of 1/8 make 3?",
+          "3 = 24/8. Now compare 29/8 and 24/8.",
+          "29/8 is greater than 3, so choose >."
+        ]
+      },
+      "T0475": {
+        "prompt": "Compare the fractions: 19/4 ___ 4",
+        "hints": [
+          "How many pieces of 1/4 make 4?",
+          "4 = 16/4. Now compare 19/4 and 16/4.",
+          "19/4 is greater than 4, so choose >."
+        ]
+      },
+      "T0476": {
+        "prompt": "Compare the fractions: 6/5 ___ 2",
+        "hints": [
+          "How many pieces of 1/5 make 2?",
+          "2 = 10/5. Now compare 6/5 and 10/5.",
+          "6/5 is less than 2, so choose <."
+        ]
+      },
+      "T0477": {
+        "prompt": "Compare the fractions: 4 ___ 16/4",
+        "hints": [
+          "How many pieces of 1/4 make 4?",
+          "4 = 16/4. Now compare 16/4 and 16/4.",
+          "4 equals 16/4, so choose =."
+        ]
+      },
+      "T0478": {
+        "prompt": "Compare the fractions: -5/10 ___ -3/10",
+        "hints": [
+          "Both fractions are negative. Which one is closer to zero?",
+          "Without the minus they are 5/10 and 3/10. Among negatives, the one closer to zero is greater.",
+          "-5/10 is less than -3/10, so choose <."
+        ]
+      },
+      "T0479": {
+        "prompt": "Compare the fractions: 0 ___ -1/8",
+        "hints": [
+          "Where is -1/8 — left or right of zero?",
+          "Every negative number is less than zero.",
+          "0 is greater than -1/8, so choose >."
+        ]
+      },
+      "T0480": {
+        "prompt": "Compare the fractions: -2/9 ___ -5/9",
+        "hints": [
+          "Both fractions are negative. Which one is closer to zero?",
+          "Without the minus they are 2/9 and 5/9. Among negatives, the one closer to zero is greater.",
+          "-2/9 is greater than -5/9, so choose >."
+        ]
+      },
+      "T0481": {
+        "prompt": "Compare the fractions: -7/9 ___ -2/9",
+        "hints": [
+          "Both fractions are negative. Which one is closer to zero?",
+          "Without the minus they are 7/9 and 2/9. Among negatives, the one closer to zero is greater.",
+          "-7/9 is less than -2/9, so choose <."
+        ]
+      },
+      "T0482": {
+        "prompt": "Compare the fractions: -5/12 ___ -5/12",
+        "hints": [
+          "Both fractions are negative. Which one is closer to zero?",
+          "Without the minus they are 5/12 and 5/12. Among negatives, the one closer to zero is greater.",
+          "-5/12 equals -5/12, so choose =."
+        ]
+      },
+      "T0483": {
+        "prompt": "Compare the fractions: 0 ___ -8/10",
+        "hints": [
+          "Where is -8/10 — left or right of zero?",
+          "Every negative number is less than zero.",
+          "0 is greater than -8/10, so choose >."
+        ]
+      },
+      "T0484": {
+        "prompt": "Compare: 1 3/5 ___ 7/5",
+        "hints": [
+          "Turn the mixed number 1 3/5 into a fraction with denominator 5.",
+          "1 × 5 + 3 = 8, so 1 3/5 = 8/5. Compare 8/5 and 7/5.",
+          "1 3/5 is greater than 7/5, so choose >."
+        ]
+      },
+      "T0485": {
+        "prompt": "Compare: 1 6/7 ___ 12/7",
+        "hints": [
+          "Turn the mixed number 1 6/7 into a fraction with denominator 7.",
+          "1 × 7 + 6 = 13, so 1 6/7 = 13/7. Compare 13/7 and 12/7.",
+          "1 6/7 is greater than 12/7, so choose >."
+        ]
+      },
+      "T0486": {
+        "prompt": "Compare: 1 1/2 ___ 4/2",
+        "hints": [
+          "Turn the mixed number 1 1/2 into a fraction with denominator 2.",
+          "1 × 2 + 1 = 3, so 1 1/2 = 3/2. Compare 3/2 and 4/2.",
+          "1 1/2 is less than 4/2, so choose <."
+        ]
+      },
+      "T0487": {
+        "prompt": "Compare: 14/5 ___ 2 4/5",
+        "hints": [
+          "Turn the mixed number 2 4/5 into a fraction with denominator 5.",
+          "2 × 5 + 4 = 14, so 2 4/5 = 14/5. Compare 14/5 and 14/5.",
+          "14/5 equals 2 4/5, so choose =."
+        ]
+      },
+      "T0488": {
+        "prompt": "Compare: 28/7 ___ 3 6/7",
+        "hints": [
+          "Turn the mixed number 3 6/7 into a fraction with denominator 7.",
+          "3 × 7 + 6 = 27, so 3 6/7 = 27/7. Compare 27/7 and 28/7.",
+          "28/7 is greater than 3 6/7, so choose >."
+        ]
+      },
+      "T0489": {
+        "prompt": "Compare: 2/2 ___ 1 1/2",
+        "hints": [
+          "Turn the mixed number 1 1/2 into a fraction with denominator 2.",
+          "1 × 2 + 1 = 3, so 1 1/2 = 3/2. Compare 3/2 and 2/2.",
+          "2/2 is less than 1 1/2, so choose <."
+        ]
+      },
+      "T0490": {
+        "prompt": "Compare mixed numbers: 1 1/3 ___ 1 2/3",
+        "hints": [
+          "The whole parts are equal (1 each). Compare the fractional parts: 1/3 and 2/3.",
+          "1/3 is less than 2/3, so 1 1/3 is less than 1 2/3.",
+          "1 1/3 is less than 1 2/3, choose <."
+        ]
+      },
+      "T0491": {
+        "prompt": "Compare negative fractions: -1/4 ___ -3/4",
+        "hints": [
+          "Remember: with negative numbers it's the opposite. Which is closer to zero?",
+          "-1 is closer to zero than -3. So -1/4 is greater than -3/4.",
+          "-1/4 is greater than -3/4, press >."
+        ]
+      },
+      "T0492": {
+        "prompt": "Compare: -2 1/2 ___ -2",
+        "hints": [
+          "-2 1/2 means we went further left from zero past -2.",
+          "The further left (bigger debt), the smaller the number. So, -2 1/2 is less than -2.",
+          "-2 1/2 is less than -2, choose <."
+        ]
+      },
+      "T0493": {
+        "prompt": "Compare the mixed numbers: 2 4/5 ___ 2 2/5",
+        "hints": [
+          "The whole parts are equal (2). Compare the fraction parts: 4/5 and 2/5.",
+          "A mixed number is a whole part plus a fraction. Wholes decide first; if they are equal, the fraction parts do.",
+          "2 4/5 is greater than 2 2/5, so choose >."
+        ]
+      },
+      "T0494": {
+        "prompt": "Compare the mixed numbers: 4 1/9 ___ 4 2/9",
+        "hints": [
+          "The whole parts are equal (4). Compare the fraction parts: 1/9 and 2/9.",
+          "A mixed number is a whole part plus a fraction. Wholes decide first; if they are equal, the fraction parts do.",
+          "4 1/9 is less than 4 2/9, so choose <."
+        ]
+      },
+      "T0495": {
+        "prompt": "Compare the mixed numbers: -4 3/4 ___ -4 3/4",
+        "hints": [
+          "The whole parts are equal (4). Compare the fraction parts: 3/4 and 3/4.",
+          "Both numbers are negative: the greater one is closer to zero, the smaller one without the minus.",
+          "-4 3/4 equals -4 3/4, so choose =."
+        ]
+      },
+      "T0496": {
+        "prompt": "Compare the mixed numbers: -3 4/7 ___ -3 1/7",
+        "hints": [
+          "The whole parts are equal (3). Compare the fraction parts: 4/7 and 1/7.",
+          "Both numbers are negative: the greater one is closer to zero, the smaller one without the minus.",
+          "-3 4/7 is less than -3 1/7, so choose <."
+        ]
+      },
+      "T0497": {
+        "prompt": "Compare the mixed numbers: -5 1/8 ___ -5 1/8",
+        "hints": [
+          "The whole parts are equal (5). Compare the fraction parts: 1/8 and 1/8.",
+          "Both numbers are negative: the greater one is closer to zero, the smaller one without the minus.",
+          "-5 1/8 equals -5 1/8, so choose =."
+        ]
+      },
+      "T0498": {
+        "prompt": "Compare the mixed numbers: -2 1/7 ___ -2 2/7",
+        "hints": [
+          "The whole parts are equal (2). Compare the fraction parts: 1/7 and 2/7.",
+          "Both numbers are negative: the greater one is closer to zero, the smaller one without the minus.",
+          "-2 1/7 is greater than -2 2/7, so choose >."
+        ]
+      },
+      "T0499": {
+        "prompt": "Compare the mixed numbers: -3 1/3 ___ -2 1/3",
+        "hints": [
+          "Start with the whole parts: 3 and 2.",
+          "Both numbers are negative: the greater one is closer to zero, the smaller one without the minus.",
+          "-3 1/3 is less than -2 1/3, so choose <."
+        ]
+      },
+      "T0500": {
+        "prompt": "Compare the mixed numbers: -2 5/9 ___ -2 6/9",
+        "hints": [
+          "The whole parts are equal (2). Compare the fraction parts: 5/9 and 6/9.",
+          "Both numbers are negative: the greater one is closer to zero, the smaller one without the minus.",
+          "-2 5/9 is greater than -2 6/9, so choose >."
+        ]
+      },
+      "T0501": {
+        "prompt": "Compare the mixed numbers: -2 2/4 ___ -4 1/4",
+        "hints": [
+          "Start with the whole parts: 2 and 4.",
+          "Both numbers are negative: the greater one is closer to zero, the smaller one without the minus.",
+          "-2 2/4 is greater than -4 1/4, so choose >."
+        ]
+      },
+      "T0502": {
+        "prompt": "Choose the non-strict sign (with a line): 4 1/2 ___ 4 1/2",
+        "hints": [
+          "The whole parts are equal (4). Compare the fraction parts: 1/2 and 1/2.",
+          "A mixed number is a whole part plus a fraction. Wholes decide first; if they are equal, the fraction parts do.",
+          "4 1/2 equals 4 1/2, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0503": {
+        "prompt": "Choose the non-strict sign (with a line): 4 4/9 ___ 3 8/9",
+        "hints": [
+          "Start with the whole parts: 4 and 3.",
+          "A mixed number is a whole part plus a fraction. Wholes decide first; if they are equal, the fraction parts do.",
+          "4 4/9 is greater than 3 8/9, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0504": {
+        "prompt": "Choose the non-strict sign (with a line): 4 1/7 ___ 4 2/7",
+        "hints": [
+          "The whole parts are equal (4). Compare the fraction parts: 1/7 and 2/7.",
+          "A mixed number is a whole part plus a fraction. Wholes decide first; if they are equal, the fraction parts do.",
+          "4 1/7 is less than 4 2/7, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0505": {
+        "prompt": "Choose the non-strict sign (with a line): 5 7/8 ___ 5 7/8",
+        "hints": [
+          "The whole parts are equal (5). Compare the fraction parts: 7/8 and 7/8.",
+          "A mixed number is a whole part plus a fraction. Wholes decide first; if they are equal, the fraction parts do.",
+          "5 7/8 equals 5 7/8, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0506": {
+        "prompt": "Choose the non-strict sign (with a line): 2 6/9 ___ 2 2/9",
+        "hints": [
+          "The whole parts are equal (2). Compare the fraction parts: 6/9 and 2/9.",
+          "A mixed number is a whole part plus a fraction. Wholes decide first; if they are equal, the fraction parts do.",
+          "2 6/9 is greater than 2 2/9, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0507": {
+        "prompt": "Choose the non-strict sign (with a line): 2 2/4 ___ 2 3/4",
+        "hints": [
+          "The whole parts are equal (2). Compare the fraction parts: 2/4 and 3/4.",
+          "A mixed number is a whole part plus a fraction. Wholes decide first; if they are equal, the fraction parts do.",
+          "2 2/4 is less than 2 3/4, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0508": {
+        "prompt": "Compare fractions with different denominators: 1/2 ___ 3/8",
+        "hints": [
+          "Convert 1/2 to denominator 8: how many eighths are in a half?",
+          "1/2 = 4/8. Now compare: 4/8 is greater than 3/8, so 1/2 is greater than 3/8.",
+          "1/2 is greater than 3/8, choose >."
+        ]
+      },
+      "T0509": {
+        "prompt": "Compare: 2/3 ___ 3/4",
+        "hints": [
+          "The common denominator for 3 and 4 is 12.",
+          "2/3 = 8/12, and 3/4 = 9/12. Since 8/12 is less than 9/12, 2/3 is less than 3/4.",
+          "2/3 is less than 3/4, choose <."
+        ]
+      },
+      "T0510": {
+        "prompt": "Compare: 2/4 ___ 1/2",
+        "hints": [
+          "Simplify 2/4 by dividing numerator and denominator by 2.",
+          "2/4 is exactly half (1/2). They are completely equal!",
+          "2/4 equals 1/2, select =."
+        ]
+      },
+      "T0511": {
+        "prompt": "Compare negative fractions: -1/2 ___ -2/3",
+        "hints": [
+          "Convert to denominator 6: -3/6 and -4/6.",
+          "-3 is greater than -4, so -3/6 is greater than -4/6. Thus, -1/2 > -2/3.",
+          "-1/2 is greater than -2/3, press >."
+        ]
+      },
+      "T0512": {
+        "prompt": "Compare: 3/5 ___ 7/10",
+        "hints": [
+          "Multiply numerator and denominator of 3/5 by 2 to get denominator 10.",
+          "3/5 = 6/10. 6/10 is less than 7/10, so 3/5 is less than 7/10.",
+          "3/5 is less than 7/10, choose <."
+        ]
+      },
+      "T0513": {
+        "prompt": "Compare: 4/5 ___ 3/10",
+        "hints": [
+          "4/5 is 8/10.",
+          "8/10 is greater than 3/10, so 4/5 is greater than 3/10.",
+          "4/5 is greater than 3/10, select >."
+        ]
+      },
+      "T0514": {
+        "prompt": "Compare fractions: 1/3 ___ 2/6",
+        "hints": [
+          "Try simplifying the second fraction (2/6) by dividing the numerator and denominator by 2.",
+          "2/6 = 1/3. These are equivalent fractions, representing the same part.",
+          "The values are the same, choose =."
+        ]
+      },
+      "T0515": {
+        "prompt": "Compare: 3/4 ___ 5/8",
+        "hints": [
+          "Convert 3/4 to a denominator of 8.",
+          "3/4 equals 6/8. Now it's easy to compare: 6/8 is greater than 5/8.",
+          "3/4 is greater than 5/8, press >."
+        ]
+      },
+      "T0516": {
+        "prompt": "Compare the fractions: 1/2 ___ 3/4",
+        "hints": [
+          "The denominators differ: 2 and 4. Bring both fractions to the common denominator 4.",
+          "1/2 = 2/4 and 3/4 = 3/4. Now compare the numerators.",
+          "1/2 is less than 3/4, so choose <."
+        ]
+      },
+      "T0517": {
+        "prompt": "Compare the fractions: 6/9 ___ 1/3",
+        "hints": [
+          "The denominators differ: 9 and 3. Bring both fractions to the common denominator 9.",
+          "6/9 = 6/9 and 1/3 = 3/9. Now compare the numerators.",
+          "6/9 is greater than 1/3, so choose >."
+        ]
+      },
+      "T0518": {
+        "prompt": "Compare the fractions: 2/4 ___ 3/8",
+        "hints": [
+          "The denominators differ: 4 and 8. Bring both fractions to the common denominator 8.",
+          "2/4 = 4/8 and 3/8 = 3/8. Now compare the numerators.",
+          "2/4 is greater than 3/8, so choose >."
+        ]
+      },
+      "T0519": {
+        "prompt": "Compare the fractions: 1/4 ___ 4/8",
+        "hints": [
+          "The denominators differ: 4 and 8. Bring both fractions to the common denominator 8.",
+          "1/4 = 2/8 and 4/8 = 4/8. Now compare the numerators.",
+          "1/4 is less than 4/8, so choose <."
+        ]
+      },
+      "T0520": {
+        "prompt": "Compare the fractions: 4/6 ___ 1/2",
+        "hints": [
+          "How many pieces out of 6 make one half?",
+          "1/2 = 3/6. Compare 4/6 and 3/6.",
+          "4/6 is greater than 1/2, so choose >."
+        ]
+      },
+      "T0521": {
+        "prompt": "Compare the fractions: 11/12 ___ 1/2",
+        "hints": [
+          "How many pieces out of 12 make one half?",
+          "1/2 = 6/12. Compare 11/12 and 6/12.",
+          "11/12 is greater than 1/2, so choose >."
+        ]
+      },
+      "T0522": {
+        "prompt": "Compare the fractions: 2/8 ___ 1/2",
+        "hints": [
+          "How many pieces out of 8 make one half?",
+          "1/2 = 4/8. Compare 2/8 and 4/8.",
+          "2/8 is less than 1/2, so choose <."
+        ]
+      },
+      "T0523": {
+        "prompt": "Compare the fractions: 1/2 ___ 3/6",
+        "hints": [
+          "How many pieces out of 6 make one half?",
+          "1/2 = 3/6. Compare 3/6 and 3/6.",
+          "1/2 equals 3/6, so choose =."
+        ]
+      },
+      "T0524": {
+        "prompt": "Compare the fractions: 5/6 ___ 1/2",
+        "hints": [
+          "How many pieces out of 6 make one half?",
+          "1/2 = 3/6. Compare 5/6 and 3/6.",
+          "5/6 is greater than 1/2, so choose >."
+        ]
+      },
+      "T0525": {
+        "prompt": "Compare the fractions: 4/12 ___ 1/2",
+        "hints": [
+          "How many pieces out of 12 make one half?",
+          "1/2 = 6/12. Compare 4/12 and 6/12.",
+          "4/12 is less than 1/2, so choose <."
+        ]
+      },
+      "T0526": {
+        "prompt": "Compare the fractions: 1/6 ___ 1/11",
+        "hints": [
+          "The numerators are the same (1). Think about which fraction has bigger pieces.",
+          "The bigger the denominator, the more pieces the whole is cut into and the smaller each piece: compare 6 and 11.",
+          "1/6 is greater than 1/11, so choose >."
+        ]
+      },
+      "T0527": {
+        "prompt": "Compare the fractions: 1/9 ___ 1/2",
+        "hints": [
+          "The numerators are the same (1). Think about which fraction has bigger pieces.",
+          "The bigger the denominator, the more pieces the whole is cut into and the smaller each piece: compare 9 and 2.",
+          "1/9 is less than 1/2, so choose <."
+        ]
+      },
+      "T0528": {
+        "prompt": "Compare the fractions: 2/10 ___ 2/7",
+        "hints": [
+          "The numerators are the same (2). Think about which fraction has bigger pieces.",
+          "The bigger the denominator, the more pieces the whole is cut into and the smaller each piece: compare 10 and 7.",
+          "2/10 is less than 2/7, so choose <."
+        ]
+      },
+      "T0529": {
+        "prompt": "Compare the fractions: 2/9 ___ 2/11",
+        "hints": [
+          "The numerators are the same (2). Think about which fraction has bigger pieces.",
+          "The bigger the denominator, the more pieces the whole is cut into and the smaller each piece: compare 9 and 11.",
+          "2/9 is greater than 2/11, so choose >."
+        ]
+      },
+      "T0530": {
+        "prompt": "Compare the fractions: 5/9 ___ 5/8",
+        "hints": [
+          "The numerators are the same (5). Think about which fraction has bigger pieces.",
+          "The bigger the denominator, the more pieces the whole is cut into and the smaller each piece: compare 9 and 8.",
+          "5/9 is less than 5/8, so choose <."
+        ]
+      },
+      "T0531": {
+        "prompt": "Compare the fractions: 3/7 ___ 3/8",
+        "hints": [
+          "The numerators are the same (3). Think about which fraction has bigger pieces.",
+          "The bigger the denominator, the more pieces the whole is cut into and the smaller each piece: compare 7 and 8.",
+          "3/7 is greater than 3/8, so choose >."
+        ]
+      },
+      "T0532": {
+        "prompt": "Compare the fractions: 1/6 ___ 1/3",
+        "hints": [
+          "The denominators differ: 6 and 3. Bring both fractions to the common denominator 6.",
+          "1/6 = 1/6 and 1/3 = 2/6. Now compare the numerators.",
+          "1/6 is less than 1/3, so choose <."
+        ]
+      },
+      "T0533": {
+        "prompt": "Compare the fractions: 5/6 ___ 15/18",
+        "hints": [
+          "The denominators differ: 6 and 18. Bring both fractions to the common denominator 18.",
+          "5/6 = 15/18 and 15/18 = 15/18. Now compare the numerators.",
+          "5/6 equals 15/18, so choose =."
+        ]
+      },
+      "T0534": {
+        "prompt": "Compare the fractions: 1/2 ___ 2/6",
+        "hints": [
+          "The denominators differ: 2 and 6. Bring both fractions to the common denominator 6.",
+          "1/2 = 3/6 and 2/6 = 2/6. Now compare the numerators.",
+          "1/2 is greater than 2/6, so choose >."
+        ]
+      },
+      "T0535": {
+        "prompt": "Compare the fractions: 2/3 ___ 8/9",
+        "hints": [
+          "The denominators differ: 3 and 9. Bring both fractions to the common denominator 9.",
+          "2/3 = 6/9 and 8/9 = 8/9. Now compare the numerators.",
+          "2/3 is less than 8/9, so choose <."
+        ]
+      },
+      "T0536": {
+        "prompt": "Compare the fractions: 3/4 ___ 8/12",
+        "hints": [
+          "The denominators differ: 4 and 12. Bring both fractions to the common denominator 12.",
+          "3/4 = 9/12 and 8/12 = 8/12. Now compare the numerators.",
+          "3/4 is greater than 8/12, so choose >."
+        ]
+      },
+      "T0537": {
+        "prompt": "Compare the fractions: 7/9 ___ 1/3",
+        "hints": [
+          "The denominators differ: 9 and 3. Bring both fractions to the common denominator 9.",
+          "7/9 = 7/9 and 1/3 = 3/9. Now compare the numerators.",
+          "7/9 is greater than 1/3, so choose >."
+        ]
+      },
+      "T0538": {
+        "prompt": "Compare negative fractions: -1/2 ___ -3/4",
+        "hints": [
+          "Convert to a common denominator of 4. -1/2 = -2/4.",
+          "Which is closer to zero: -2/4 or -3/4? -2/4 is closer, so it is greater.",
+          "-1/2 is greater than -3/4, choose >."
+        ]
+      },
+      "T0539": {
+        "prompt": "Compare: -2/5 ___ -1/2",
+        "hints": [
+          "The common denominator is 10. -2/5 is -4/10, and -1/2 is -5/10.",
+          "-4/10 lies closer to zero than -5/10, so it is greater.",
+          "-2/5 is greater than -1/2, press >."
+        ]
+      },
+      "T0540": {
+        "prompt": "Compare the fractions: -1/2 ___ -2/4",
+        "hints": [
+          "The denominators differ: 2 and 4. Bring both fractions to the common denominator 4.",
+          "-1/2 = -2/4 and -2/4 = -2/4. Now compare the numerators — and mind the minus.",
+          "-1/2 equals -2/4, so choose =."
+        ]
+      },
+      "T0541": {
+        "prompt": "Compare the fractions: -1/5 ___ -4/10",
+        "hints": [
+          "The denominators differ: 5 and 10. Bring both fractions to the common denominator 10.",
+          "-1/5 = -2/10 and -4/10 = -4/10. Now compare the numerators — and mind the minus.",
+          "-1/5 is greater than -4/10, so choose >."
+        ]
+      },
+      "T0542": {
+        "prompt": "Compare the fractions: -2/3 ___ -3/6",
+        "hints": [
+          "The denominators differ: 3 and 6. Bring both fractions to the common denominator 6.",
+          "-2/3 = -4/6 and -3/6 = -3/6. Now compare the numerators — and mind the minus.",
+          "-2/3 is less than -3/6, so choose <."
+        ]
+      },
+      "T0543": {
+        "prompt": "Compare the fractions: -3/4 ___ -7/8",
+        "hints": [
+          "The denominators differ: 4 and 8. Bring both fractions to the common denominator 8.",
+          "-3/4 = -6/8 and -7/8 = -7/8. Now compare the numerators — and mind the minus.",
+          "-3/4 is greater than -7/8, so choose >."
+        ]
+      },
+      "T0544": {
+        "prompt": "Compare the fractions: 5/6 ___ 6/8",
+        "hints": [
+          "The denominators differ: 6 and 8. Bring both fractions to the common denominator 24.",
+          "5/6 = 20/24 and 6/8 = 18/24. Now compare the numerators.",
+          "5/6 is greater than 6/8, so choose >."
+        ]
+      },
+      "T0545": {
+        "prompt": "Compare the fractions: 1/7 ___ 5/6",
+        "hints": [
+          "The denominators differ: 7 and 6. Bring both fractions to the common denominator 42.",
+          "1/7 = 6/42 and 5/6 = 35/42. Now compare the numerators.",
+          "1/7 is less than 5/6, so choose <."
+        ]
+      },
+      "T0546": {
+        "prompt": "Compare the fractions: 3/7 ___ 2/9",
+        "hints": [
+          "The denominators differ: 7 and 9. Bring both fractions to the common denominator 63.",
+          "3/7 = 27/63 and 2/9 = 14/63. Now compare the numerators.",
+          "3/7 is greater than 2/9, so choose >."
+        ]
+      },
+      "T0547": {
+        "prompt": "Compare the fractions: 4/5 ___ 1/9",
+        "hints": [
+          "The denominators differ: 5 and 9. Bring both fractions to the common denominator 45.",
+          "4/5 = 36/45 and 1/9 = 5/45. Now compare the numerators.",
+          "4/5 is greater than 1/9, so choose >."
+        ]
+      },
+      "T0548": {
+        "prompt": "Compare the fractions: 2/4 ___ 5/6",
+        "hints": [
+          "The denominators differ: 4 and 6. Bring both fractions to the common denominator 12.",
+          "2/4 = 6/12 and 5/6 = 10/12. Now compare the numerators.",
+          "2/4 is less than 5/6, so choose <."
+        ]
+      },
+      "T0549": {
+        "prompt": "Compare the fractions: 2/6 ___ 3/9",
+        "hints": [
+          "The denominators differ: 6 and 9. Bring both fractions to the common denominator 18.",
+          "2/6 = 6/18 and 3/9 = 6/18. Now compare the numerators.",
+          "2/6 equals 3/9, so choose =."
+        ]
+      },
+      "T0550": {
+        "prompt": "Compare the fractions: -2/4 ___ -2/5",
+        "hints": [
+          "The denominators differ: 4 and 5. Bring both fractions to the common denominator 20.",
+          "-2/4 = -10/20 and -2/5 = -8/20. Now compare the numerators — and mind the minus.",
+          "-2/4 is less than -2/5, so choose <."
+        ]
+      },
+      "T0551": {
+        "prompt": "Compare the fractions: -1/3 ___ -7/8",
+        "hints": [
+          "The denominators differ: 3 and 8. Bring both fractions to the common denominator 24.",
+          "-1/3 = -8/24 and -7/8 = -21/24. Now compare the numerators — and mind the minus.",
+          "-1/3 is greater than -7/8, so choose >."
+        ]
+      },
+      "T0552": {
+        "prompt": "Compare the fractions: -2/3 ___ -4/5",
+        "hints": [
+          "The denominators differ: 3 and 5. Bring both fractions to the common denominator 15.",
+          "-2/3 = -10/15 and -4/5 = -12/15. Now compare the numerators — and mind the minus.",
+          "-2/3 is greater than -4/5, so choose >."
+        ]
+      },
+      "T0553": {
+        "prompt": "Compare the fractions: -3/4 ___ -2/3",
+        "hints": [
+          "The denominators differ: 4 and 3. Bring both fractions to the common denominator 12.",
+          "-3/4 = -9/12 and -2/3 = -8/12. Now compare the numerators — and mind the minus.",
+          "-3/4 is less than -2/3, so choose <."
+        ]
+      },
+      "T0554": {
+        "prompt": "Compare the fractions: -2/4 ___ -3/6",
+        "hints": [
+          "The denominators differ: 4 and 6. Bring both fractions to the common denominator 12.",
+          "-2/4 = -6/12 and -3/6 = -6/12. Now compare the numerators — and mind the minus.",
+          "-2/4 equals -3/6, so choose =."
+        ]
+      },
+      "T0555": {
+        "prompt": "Compare the fractions: -1/2 ___ -4/5",
+        "hints": [
+          "The denominators differ: 2 and 5. Bring both fractions to the common denominator 10.",
+          "-1/2 = -5/10 and -4/5 = -8/10. Now compare the numerators — and mind the minus.",
+          "-1/2 is greater than -4/5, so choose >."
+        ]
+      },
+      "T0556": {
+        "prompt": "Choose the non-strict sign (with a line): 3/6 ___ 2/4",
+        "hints": [
+          "The denominators differ: 6 and 4. Bring both fractions to the common denominator 12.",
+          "3/6 = 6/12 and 2/4 = 6/12. Now compare the numerators.",
+          "3/6 equals 2/4, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0557": {
+        "prompt": "Choose the non-strict sign (with a line): 3/4 ___ 2/9",
+        "hints": [
+          "The denominators differ: 4 and 9. Bring both fractions to the common denominator 36.",
+          "3/4 = 27/36 and 2/9 = 8/36. Now compare the numerators.",
+          "3/4 is greater than 2/9, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0558": {
+        "prompt": "Choose the non-strict sign (with a line): 1/5 ___ 3/7",
+        "hints": [
+          "The denominators differ: 5 and 7. Bring both fractions to the common denominator 35.",
+          "1/5 = 7/35 and 3/7 = 15/35. Now compare the numerators.",
+          "1/5 is less than 3/7, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0559": {
+        "prompt": "Choose the non-strict sign (with a line): 3/6 ___ 4/8",
+        "hints": [
+          "The denominators differ: 6 and 8. Bring both fractions to the common denominator 24.",
+          "3/6 = 12/24 and 4/8 = 12/24. Now compare the numerators.",
+          "3/6 equals 4/8, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0560": {
+        "prompt": "Choose the non-strict sign (with a line): 1/2 ___ 2/5",
+        "hints": [
+          "The denominators differ: 2 and 5. Bring both fractions to the common denominator 10.",
+          "1/2 = 5/10 and 2/5 = 4/10. Now compare the numerators.",
+          "1/2 is greater than 2/5, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0561": {
+        "prompt": "Choose the non-strict sign (with a line): 1/2 ___ 6/7",
+        "hints": [
+          "The denominators differ: 2 and 7. Bring both fractions to the common denominator 14.",
+          "1/2 = 7/14 and 6/7 = 12/14. Now compare the numerators.",
+          "1/2 is less than 6/7, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0562": {
+        "prompt": "Compare the mixed numbers: 1 1/2 ___ 1 1/3",
+        "hints": [
+          "The whole parts are equal (1). Compare the fraction parts: 1/2 and 1/3.",
+          "1/2 = 3/6 and 1/3 = 2/6. Now compare the numerators.",
+          "1 1/2 is greater than 1 1/3, so choose >."
+        ]
+      },
+      "T0563": {
+        "prompt": "Compare the mixed numbers: 1 1/6 ___ 2 4/5",
+        "hints": [
+          "Start with the whole parts: 1 and 2.",
+          "A fraction part is always less than one, so the whole part decides.",
+          "1 1/6 is less than 2 4/5, so choose <."
+        ]
+      },
+      "T0564": {
+        "prompt": "Compare the mixed numbers: 2 1/2 ___ 2 2/4",
+        "hints": [
+          "The whole parts are equal (2). Compare the fraction parts: 1/2 and 2/4.",
+          "1/2 = 2/4 and 2/4 = 2/4. Now compare the numerators.",
+          "2 1/2 equals 2 2/4, so choose =."
+        ]
+      },
+      "T0565": {
+        "prompt": "Compare the mixed numbers: 4 2/3 ___ 4 1/2",
+        "hints": [
+          "The whole parts are equal (4). Compare the fraction parts: 2/3 and 1/2.",
+          "2/3 = 4/6 and 1/2 = 3/6. Now compare the numerators.",
+          "4 2/3 is greater than 4 1/2, so choose >."
+        ]
+      },
+      "T0566": {
+        "prompt": "Compare the mixed numbers: 2 2/4 ___ 2 6/8",
+        "hints": [
+          "The whole parts are equal (2). Compare the fraction parts: 2/4 and 6/8.",
+          "2/4 = 4/8 and 6/8 = 6/8. Now compare the numerators.",
+          "2 2/4 is less than 2 6/8, so choose <."
+        ]
+      },
+      "T0567": {
+        "prompt": "Compare the mixed numbers: 2 2/3 ___ 2 1/6",
+        "hints": [
+          "The whole parts are equal (2). Compare the fraction parts: 2/3 and 1/6.",
+          "2/3 = 4/6 and 1/6 = 1/6. Now compare the numerators.",
+          "2 2/3 is greater than 2 1/6, so choose >."
+        ]
+      },
+      "T0568": {
+        "prompt": "Compare: 1/4 ___ 0.25",
+        "hints": [
+          "0.25 is 25 hundredths (25/100).",
+          "If you simplify 25/100, you get exactly 1/4. Both representations denote a quarter.",
+          "They are equal, choose =."
+        ]
+      },
+      "T0569": {
+        "prompt": "Compare: 1/2 ___ 0.4",
+        "hints": [
+          "A half (1/2) in decimal notation is 0.5.",
+          "0.5 tenths is greater than 0.4.",
+          "1/2 is greater than 0.4, press >."
+        ]
+      },
+      "T0570": {
+        "prompt": "Compare: 0.2 ___ 3/10",
+        "hints": [
+          "Turn the fraction 3/10 into a decimal.",
+          "3/10 = 0.3. Now compare 0.3 and 0.2.",
+          "0.2 is less than 3/10, so choose <."
+        ]
+      },
+      "T0571": {
+        "prompt": "Compare: 3/5 ___ 0.6",
+        "hints": [
+          "Turn the fraction 3/5 into a decimal.",
+          "3/5 = 0.6. Now compare 0.6 and 0.6.",
+          "3/5 equals 0.6, so choose =."
+        ]
+      },
+      "T0572": {
+        "prompt": "Compare: 3/20 ___ 0.1",
+        "hints": [
+          "Turn the fraction 3/20 into a decimal.",
+          "3/20 = 0.15. Now compare 0.15 and 0.1.",
+          "3/20 is greater than 0.1, so choose >."
+        ]
+      },
+      "T0573": {
+        "prompt": "Compare: 2/5 ___ 0.5",
+        "hints": [
+          "Turn the fraction 2/5 into a decimal.",
+          "2/5 = 0.4. Now compare 0.4 and 0.5.",
+          "2/5 is less than 0.5, so choose <."
+        ]
+      },
+      "T0574": {
+        "prompt": "Compare: 1/5 ___ 0.2",
+        "hints": [
+          "Turn the fraction 1/5 into a decimal.",
+          "1/5 = 0.2. Now compare 0.2 and 0.2.",
+          "1/5 equals 0.2, so choose =."
+        ]
+      },
+      "T0575": {
+        "prompt": "Compare: 0.9 ___ 4/5",
+        "hints": [
+          "Turn the fraction 4/5 into a decimal.",
+          "4/5 = 0.8. Now compare 0.8 and 0.9.",
+          "0.9 is greater than 4/5, so choose >."
+        ]
+      },
+      "T0576": {
+        "prompt": "Compare: 3/5 ___ 0.7",
+        "hints": [
+          "Turn the fraction 3/5 into a decimal.",
+          "3/5 = 0.6. Now compare 0.6 and 0.7.",
+          "3/5 is less than 0.7, so choose <."
+        ]
+      },
+      "T0577": {
+        "prompt": "Compare: 2/5 ___ 0.3",
+        "hints": [
+          "Turn the fraction 2/5 into a decimal.",
+          "2/5 = 0.4. Now compare 0.4 and 0.3.",
+          "2/5 is greater than 0.3, so choose >."
+        ]
+      },
+      "T0578": {
+        "prompt": "Compare: 3/20 ___ 0.05",
+        "hints": [
+          "Turn the fraction 3/20 into a decimal.",
+          "3/20 = 0.15. Now compare 0.15 and 0.05.",
+          "3/20 is greater than 0.05, so choose >."
+        ]
+      },
+      "T0579": {
+        "prompt": "Compare: 0.1 ___ 1/5",
+        "hints": [
+          "Turn the fraction 1/5 into a decimal.",
+          "1/5 = 0.2. Now compare 0.2 and 0.1.",
+          "0.1 is less than 1/5, so choose <."
+        ]
+      },
+      "T0580": {
+        "prompt": "Compare: -3/8 ___ -0.425",
+        "hints": [
+          "Turn the fraction -3/8 into a decimal.",
+          "-3/8 = -0.375. Now compare -0.375 and -0.425 — mind the minus.",
+          "-3/8 is greater than -0.425, so choose >."
+        ]
+      },
+      "T0581": {
+        "prompt": "Compare: -0.7 ___ -3/5",
+        "hints": [
+          "Turn the fraction -3/5 into a decimal.",
+          "-3/5 = -0.6. Now compare -0.6 and -0.7 — mind the minus.",
+          "-0.7 is less than -3/5, so choose <."
+        ]
+      },
+      "T0582": {
+        "prompt": "Compare: -3/4 ___ -0.85",
+        "hints": [
+          "Turn the fraction -3/4 into a decimal.",
+          "-3/4 = -0.75. Now compare -0.75 and -0.85 — mind the minus.",
+          "-3/4 is greater than -0.85, so choose >."
+        ]
+      },
+      "T0583": {
+        "prompt": "Compare: -7/10 ___ -0.8",
+        "hints": [
+          "Turn the fraction -7/10 into a decimal.",
+          "-7/10 = -0.7. Now compare -0.7 and -0.8 — mind the minus.",
+          "-7/10 is greater than -0.8, so choose >."
+        ]
+      },
+      "T0584": {
+        "prompt": "Compare: -3/8 ___ -0.325",
+        "hints": [
+          "Turn the fraction -3/8 into a decimal.",
+          "-3/8 = -0.375. Now compare -0.375 and -0.325 — mind the minus.",
+          "-3/8 is less than -0.325, so choose <."
+        ]
+      },
+      "T0585": {
+        "prompt": "Compare: -0.125 ___ -1/8",
+        "hints": [
+          "Turn the fraction -1/8 into a decimal.",
+          "-1/8 = -0.125. Now compare -0.125 and -0.125 — mind the minus.",
+          "-0.125 equals -1/8, so choose =."
+        ]
+      },
+      "T0586": {
+        "prompt": "Choose the non-strict sign (with a line): 3/8 ___ 0.425",
+        "hints": [
+          "Turn the fraction 3/8 into a decimal.",
+          "3/8 = 0.375. Now compare 0.375 and 0.425.",
+          "3/8 is less than 0.425, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0587": {
+        "prompt": "Choose the non-strict sign (with a line): 0.75 ___ 3/4",
+        "hints": [
+          "Turn the fraction 3/4 into a decimal.",
+          "3/4 = 0.75. Now compare 0.75 and 0.75.",
+          "0.75 equals 3/4, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0588": {
+        "prompt": "Choose the non-strict sign (with a line): 0.135 ___ 1/8",
+        "hints": [
+          "Turn the fraction 1/8 into a decimal.",
+          "1/8 = 0.125. Now compare 0.125 and 0.135.",
+          "0.135 is greater than 1/8, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0589": {
+        "prompt": "Choose the non-strict sign (with a line): 1/20 ___ 0.15",
+        "hints": [
+          "Turn the fraction 1/20 into a decimal.",
+          "1/20 = 0.05. Now compare 0.05 and 0.15.",
+          "1/20 is less than 0.15, so “less than or equal to” fits: choose ≤."
+        ]
+      },
+      "T0590": {
+        "prompt": "Choose the non-strict sign (with a line): 3/10 ___ 0.3",
+        "hints": [
+          "Turn the fraction 3/10 into a decimal.",
+          "3/10 = 0.3. Now compare 0.3 and 0.3.",
+          "3/10 equals 0.3, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0591": {
+        "prompt": "Choose the non-strict sign (with a line): 3/4 ___ 0.7",
+        "hints": [
+          "Turn the fraction 3/4 into a decimal.",
+          "3/4 = 0.75. Now compare 0.75 and 0.7.",
+          "3/4 is greater than 0.7, so “greater than or equal to” fits: choose ≥."
+        ]
+      },
+      "T0592": {
+        "prompt": "Compare the expression: 1/2 + 1/2 ___ 0.9",
+        "hints": [
+          "What do you get if you add two halves?",
+          "Two halves make one whole (1.0). 1.0 is greater than 0.9.",
+          "1.0 is greater than 0.9, choose >."
+        ]
+      },
+      "T0593": {
+        "prompt": "Compare: 0.5 × 2 ___ 1",
+        "hints": [
+          "0.5 is a half. What do two halves make?",
+          "Twice 0.5 equals exactly 1.",
+          "The values are identical, press =."
+        ]
+      },
+      "T0594": {
+        "prompt": "Compare the expression and the number: 2/6 + 5/6 ___ 1",
+        "hints": [
+          "First work out 2/6 + 5/6.",
+          "2/6 + 5/6 = 7/6. Now compare 7/6 and 1.",
+          "2/6 + 5/6 is greater than 1, so choose >."
+        ]
+      },
+      "T0595": {
+        "prompt": "Compare the expression and the number: 4/6 + 1/6 ___ 4/6",
+        "hints": [
+          "First work out 4/6 + 1/6.",
+          "4/6 + 1/6 = 5/6. Now compare 5/6 and 4/6.",
+          "4/6 + 1/6 is greater than 4/6, so choose >."
+        ]
+      },
+      "T0596": {
+        "prompt": "Compare the expression and the number: 2/3 - 1/3 ___ 2/3",
+        "hints": [
+          "First work out 2/3 - 1/3.",
+          "2/3 - 1/3 = 1/3. Now compare 1/3 and 2/3.",
+          "2/3 - 1/3 is less than 2/3, so choose <."
+        ]
+      },
+      "T0597": {
+        "prompt": "Compare the expression and the number: 3/5 + 1/5 ___ 4/5",
+        "hints": [
+          "First work out 3/5 + 1/5.",
+          "3/5 + 1/5 = 4/5. Now compare 4/5 and 4/5.",
+          "3/5 + 1/5 equals 4/5, so choose =."
+        ]
+      },
+      "T0598": {
+        "prompt": "Compare the expression and the number: 0.30 + 0.07 ___ 0.36",
+        "hints": [
+          "First work out 0.30 + 0.07.",
+          "0.30 + 0.07 = 0.37. Now compare 0.37 and 0.36.",
+          "0.30 + 0.07 is greater than 0.36, so choose >."
+        ]
+      },
+      "T0599": {
+        "prompt": "Compare the expression and the number: 0.02 + 0.60 ___ 0.67",
+        "hints": [
+          "First work out 0.02 + 0.60.",
+          "0.02 + 0.60 = 0.62. Now compare 0.62 and 0.67.",
+          "0.02 + 0.60 is less than 0.67, so choose <."
+        ]
+      },
+      "T0600": {
+        "prompt": "Compare the expression and the number: 0.99 + 0.99 ___ 1.98",
+        "hints": [
+          "First work out 0.99 + 0.99.",
+          "0.99 + 0.99 = 1.98. Now compare 1.98 and 1.98.",
+          "0.99 + 0.99 equals 1.98, so choose =."
+        ]
+      },
+      "T0601": {
+        "prompt": "Compare the expression and the number: 0.14 + 0.61 ___ 0.74",
+        "hints": [
+          "First work out 0.14 + 0.61.",
+          "0.14 + 0.61 = 0.75. Now compare 0.75 and 0.74.",
+          "0.14 + 0.61 is greater than 0.74, so choose >."
+        ]
+      },
+      "T0602": {
+        "prompt": "Compare the expression and the number: 0.81 - 0.37 ___ 0.54",
+        "hints": [
+          "First work out 0.81 - 0.37.",
+          "0.81 - 0.37 = 0.44. Now compare 0.44 and 0.54.",
+          "0.81 - 0.37 is less than 0.54, so choose <."
+        ]
+      },
+      "T0603": {
+        "prompt": "Compare the expression and the number: 0.93 + 0.92 ___ 1.84",
+        "hints": [
+          "First work out 0.93 + 0.92.",
+          "0.93 + 0.92 = 1.85. Now compare 1.85 and 1.84.",
+          "0.93 + 0.92 is greater than 1.84, so choose >."
+        ]
+      },
+      "T0604": {
+        "prompt": "Compare the expression and the number: -8 × 2 ___ -15",
+        "hints": [
+          "First work out -8 × 2.",
+          "-8 × 2 = -16. Now compare -16 and -15.",
+          "-8 × 2 is less than -15, so choose <."
+        ]
+      },
+      "T0605": {
+        "prompt": "Compare the expression and the number: -13 - 5 ___ -18",
+        "hints": [
+          "First work out -13 - 5.",
+          "-13 - 5 = -18. Now compare -18 and -18.",
+          "-13 - 5 equals -18, so choose =."
+        ]
+      },
+      "T0606": {
+        "prompt": "Compare the expression and the number: -8 - 14 ___ -25",
+        "hints": [
+          "First work out -8 - 14.",
+          "-8 - 14 = -22. Now compare -22 and -25.",
+          "-8 - 14 is greater than -25, so choose >."
+        ]
+      },
+      "T0607": {
+        "prompt": "Compare the expression and the number: -14 - 10 ___ -23",
+        "hints": [
+          "First work out -14 - 10.",
+          "-14 - 10 = -24. Now compare -24 and -23.",
+          "-14 - 10 is less than -23, so choose <."
+        ]
+      },
+      "T0608": {
+        "prompt": "Compare the expression and the number: -12 - 8 ___ -21",
+        "hints": [
+          "First work out -12 - 8.",
+          "-12 - 8 = -20. Now compare -20 and -21.",
+          "-12 - 8 is greater than -21, so choose >."
+        ]
+      },
+      "T0609": {
+        "prompt": "Compare the expression and the number: -19 - 21 ___ -41",
+        "hints": [
+          "First work out -19 - 21.",
+          "-19 - 21 = -40. Now compare -40 and -41.",
+          "-19 - 21 is greater than -41, so choose >."
+        ]
+      },
+      "T0610": {
+        "prompt": "Compare the expression and the number: 3 + 2 × 3 ___ 9",
+        "hints": [
+          "Remember the order of operations: multiply and divide first, then add and subtract.",
+          "3 + 2 × 3 = 9. Now compare 9 and 9.",
+          "3 + 2 × 3 equals 9, so choose =."
+        ]
+      },
+      "T0611": {
+        "prompt": "Compare the expression and the number: 4 × 4 - 8 ___ -16",
+        "hints": [
+          "Remember the order of operations: multiply and divide first, then add and subtract.",
+          "4 × 4 - 8 = 8. Now compare 8 and -16.",
+          "4 × 4 - 8 is greater than -16, so choose >."
+        ]
+      },
+      "T0612": {
+        "prompt": "Compare the expression and the number: 1 + 5 × 6 ___ 32",
+        "hints": [
+          "Remember the order of operations: multiply and divide first, then add and subtract.",
+          "1 + 5 × 6 = 31. Now compare 31 and 32.",
+          "1 + 5 × 6 is less than 32, so choose <."
+        ]
+      },
+      "T0613": {
+        "prompt": "Compare the expression and the number: 5 × 5 - 5 ___ 19",
+        "hints": [
+          "Remember the order of operations: multiply and divide first, then add and subtract.",
+          "5 × 5 - 5 = 20. Now compare 20 and 19.",
+          "5 × 5 - 5 is greater than 19, so choose >."
+        ]
+      },
+      "T0614": {
+        "prompt": "Compare the expression and the number: 4 + 4 × 3 ___ 15",
+        "hints": [
+          "Remember the order of operations: multiply and divide first, then add and subtract.",
+          "4 + 4 × 3 = 16. Now compare 16 and 15.",
+          "4 + 4 × 3 is greater than 15, so choose >."
+        ]
+      },
+      "T0615": {
+        "prompt": "Compare the expression and the number: 2 × 5 - 3 ___ 8",
+        "hints": [
+          "Remember the order of operations: multiply and divide first, then add and subtract.",
+          "2 × 5 - 3 = 7. Now compare 7 and 8.",
+          "2 × 5 - 3 is less than 8, so choose <."
+        ]
+      },
+      "T0616": {
+        "prompt": "Compare the expression and the number: -1/2 + 1 ___ 0.40",
+        "hints": [
+          "First work out -1/2 + 1.",
+          "-1/2 + 1 = 0.5. Now compare 0.5 and 0.40.",
+          "-1/2 + 1 is greater than 0.40, so choose >."
+        ]
+      },
+      "T0617": {
+        "prompt": "Compare the expression and the number: 3/5 × 4 ___ 2.5",
+        "hints": [
+          "First work out 3/5 × 4.",
+          "3/5 × 4 = 2.4. Now compare 2.4 and 2.5.",
+          "3/5 × 4 is less than 2.5, so choose <."
+        ]
+      },
+      "T0618": {
+        "prompt": "Compare the expression and the number: 3/5 × 2 ___ 0.7",
+        "hints": [
+          "First work out 3/5 × 2.",
+          "3/5 × 2 = 1.2. Now compare 1.2 and 0.7.",
+          "3/5 × 2 is greater than 0.7, so choose >."
+        ]
+      },
+      "T0619": {
+        "prompt": "Compare the expression and the number: 0.4 × 3 ___ 2/2",
+        "hints": [
+          "First work out 0.4 × 3.",
+          "0.4 × 3 = 1.2. Now compare 1.2 and 2/2.",
+          "0.4 × 3 is greater than 2/2, so choose >."
+        ]
+      },
+      "T0620": {
+        "prompt": "Compare the expression and the number: 0.9 × 4 ___ 3.7",
+        "hints": [
+          "First work out 0.9 × 4.",
+          "0.9 × 4 = 3.6. Now compare 3.6 and 3.7.",
+          "0.9 × 4 is less than 3.7, so choose <."
+        ]
+      },
+      "T0621": {
+        "prompt": "Compare the expression and the number: 0.8 × 3 ___ 2.4",
+        "hints": [
+          "First work out 0.8 × 3.",
+          "0.8 × 3 = 2.4. Now compare 2.4 and 2.4.",
+          "0.8 × 3 equals 2.4, so choose =."
+        ]
+      },
+      "T0622": {
+        "prompt": "Compare fraction and decimal: 1/2 ___ 0.5",
+        "hints": [
+          "0.5 is five tenths (5/10). What is that simplified?",
+          "1 divided by 2 is 0.5. Both representations mean exactly one half!",
+          "1/2 equals 0.5, select =."
+        ]
+      },
+      "T0623": {
+        "prompt": "Compare: 3/4 ___ 0.8",
+        "hints": [
+          "Convert 3/4 to decimal: it is 0.75.",
+          "Compare 0.75 and 0.80. 0.75 is less than 0.80, so 3/4 is less than 0.8.",
+          "3/4 is less than 0.8, press <."
+        ]
+      },
+      "T0624": {
+        "prompt": "Compare expression and number: -10 + 4 ___ -5",
+        "hints": [
+          "First evaluate the expression: -10 + 4.",
+          "-10 + 4 = -6. Now compare: -6 is less than -5 because it is further from zero.",
+          "-6 is less than -5, so choose <."
+        ]
+      },
+      "T0625": {
+        "prompt": "Compare: 1/4 + 1/4 ___ 0.5",
+        "hints": [
+          "Add the fractions on the left: 1/4 + 1/4 = 2/4.",
+          "2/4 is 1/2, and 1/2 in decimal notation is equal to 0.5!",
+          "The values are equal, so tap =."
+        ]
+      },
+      "T0626": {
+        "prompt": "Compare: -2 × 3 ___ -5",
+        "hints": [
+          "Multiplying a negative number by a positive gives a negative result.",
+          "-2 × 3 = -6. The number -6 is less than -5.",
+          "-6 is less than -5, select <."
+        ]
+      },
+      "T0627": {
+        "prompt": "Finale! Compare: 1.25 ___ 1 + 1/4",
+        "hints": [
+          "1/4 is 0.25 (one quarter of one).",
+          "1 + 1/4 = 1.25. The values on the left and right are completely identical!",
+          "1.25 equals 1 + 1/4, select =."
+        ]
+      },
+      "T0628": {
+        "prompt": "Finale! Compare: -0.5 - 0.5 ___ -1",
+        "hints": [
+          "From -0.5, step another 0.5 to the left on the number line. Which number is there?",
+          "-0.5 - 0.5 yields -1. Both sides are the same.",
+          "-1 equals -1, choose =."
+        ]
+      },
+      "T0629": {
+        "prompt": "Compare: 3/4 + 0.25 ___ 1.0",
+        "hints": [
+          "Remember that 0.25 is exactly 1/4.",
+          "3/4 plus 1/4 equals 4/4, which is 1. The values on both sides equal one.",
+          "They are equal, press =."
+        ]
+      },
+      "T0630": {
+        "prompt": "Compare: -1/4 ___ -0.2",
+        "hints": [
+          "Convert -1/4 to a decimal. It is -0.25.",
+          "-0.25 is further from zero than -0.20, so it is less.",
+          "-0.25 is less than -0.2, choose <."
+        ]
+      }
     }
   },
   "clock": {

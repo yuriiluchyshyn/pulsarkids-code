@@ -1,4 +1,4 @@
-import { CATALOG_LANGS, agesOf, gameSlug, loadCatalog, type CatalogGalaxy, type CatalogGame, type CatalogSample } from '@pulsar/catalog';
+import { CATALOG_LANGS, agesOf, gameSlug, loadArt, loadCatalog, type CatalogFace, type CatalogGalaxy, type CatalogGame, type CatalogGlyph, type CatalogPicture, type CatalogSample } from '@pulsar/catalog';
 import { createTranslator, type Params } from '@pulsar/i18n';
 import { GAME_PARAM, TRIAL_PATH, VIA_PARAM, type PublicUrls, type VisitVia } from '@pulsar/platform';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
@@ -34,6 +34,8 @@ const BRAND = ' — Pulsar Kids';
 const TITLE_ROOM = 64;
 /** How many other games of its galaxy a game's page leads to. */
 const NEIGHBOURS = 4;
+/** A card's word longer than this is a sentence: such cards stand one to a row, as the game lists them. */
+const MAX_TILE_LABEL = 24;
 
 export type GamesPageKind = 'index' | 'galaxy' | 'game';
 
@@ -97,6 +99,100 @@ const sentence = (text: string): string => (/[.!?…]$/.test(text.trim()) ? text
 /** Where the trial game opens in one game: the link a page's button carries (a visitor without scripts gets there too). */
 export const trialOfGame = (play: string, id: string): string => `${play}${TRIAL_PATH}?${GAME_PARAM}=${encodeURIComponent(id)}&${VIA_PARAM}=${'page' satisfies VisitVia}`;
 
+/**
+ * A task drawn as the game draws it — its picture and its cards — from what the catalogue kept of
+ * the board (`CatalogPicture`, `CatalogFace`): a pictogram, a portrait, a math line, a clock, a pie,
+ * a figure, a table of letters, a sky of stars, the world map. Plain HTML and SVG, no script; the
+ * colours are the game's own (`games.css`, `.board`), on a light board as in the game.
+ */
+const ART = loadArt();
+
+/** One drawing of `art.json`, by name: written once per page as a `<symbol>` (`artSymbols`) and used where a task shows it. */
+const artId = (name: string): string => `art-${name.replace(/[^a-z0-9]+/gi, '-')}`;
+const viewBoxOf = (svg: string): string => /viewBox="([^"]+)"/.exec(svg)?.[1] ?? '0 0 100 100';
+const artUse = (name: string): string => `<svg class="art" viewBox="${viewBoxOf(ART[name])}" aria-hidden="true"><use href="#${artId(name)}"/></svg>`;
+/** The drawings a page's tasks name, once each — hidden, for the tasks to `<use>`. */
+export const artSymbols = (names: Iterable<string>): string => {
+  const symbols = [...new Set(names)].filter((name) => ART[name]).map((name) => `<symbol id="${artId(name)}" viewBox="${viewBoxOf(ART[name])}">${ART[name].replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</symbol>`);
+  return symbols.length > 0 ? `<svg class="art-defs" width="0" height="0" aria-hidden="true">${symbols.join('')}</svg>` : '';
+};
+/** Every drawing a task names. */
+const artsOf = (task: CatalogSample): string[] => [task.picture, ...(task.cards ?? []), ...(task.targets ?? [])].flatMap((face) => (face?.art && ART[face.art] ? [face.art] : []));
+
+const glyphsHtml = (glyphs: CatalogGlyph[]): string =>
+  `<span class="glyphs">${glyphs
+    .map((g) => (typeof g === 'string' ? `<span${g === '?' ? ' class="ask"' : ''}>${esc(g)}</span>` : 'text' in g ? `<span class="tone-${g.tone}">${esc(g.text)}</span>` : `<span class="frac"><span>${g.n}</span><span class="frac-bar"></span><span>${g.d}</span></span>`))
+    .join('')}</span>`;
+
+const round = (n: number): string => String(Math.round(n * 100) / 100);
+const polar = (angle: number, length: number, at = 50): [string, string] => {
+  const rad = ((angle - 90) * Math.PI) / 180;
+  return [round(at + Math.cos(rad) * length), round(at + Math.sin(rad) * length)];
+};
+
+/** The game's analogue clock (`ClockFace`): twelve numbers, the short black hand and the long red one. */
+const clockSvg = ({ h, m }: { h: number; m: number }): string => {
+  const ticks = Array.from({ length: 60 }, (_, i) => {
+    const big = i % 5 === 0;
+    const [x1, y1] = polar(i * 6, big ? 39.5 : 42);
+    const [x2, y2] = polar(i * 6, 44);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#64748b" stroke-width="${big ? 1.6 : 0.6}"/>`;
+  }).join('');
+  const numbers = Array.from({ length: 12 }, (_, i) => {
+    const [x, y] = polar((i + 1) * 30, 33.5);
+    return `<text x="${x}" y="${y}" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle" dominant-baseline="central">${i + 1}</text>`;
+  }).join('');
+  const [hx, hy] = polar((h % 12) * 30 + m * 0.5, 18);
+  const [mx, my] = polar(m * 6, 26.5);
+  return `<svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#334155" stroke-width="4"/>${ticks}${numbers}<line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/><line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round"/><circle cx="50" cy="50" r="3.2" fill="#0f172a"/></svg>`;
+};
+
+/** A food cut into slices, some of them coloured (`PieFood`). */
+const pieHtml = ({ food, denom, filled }: { food: string; denom: number; filled: number }): string => {
+  const wedge = (i: number): string => {
+    if (denom === 1) return `<circle cx="110" cy="110" r="100" class="${filled > 0 ? 'on' : 'off'}"/>`;
+    const slice = (Math.PI * 2) / denom;
+    const start = -Math.PI / 2 + i * slice;
+    const end = start + slice;
+    const at = (a: number): string => `${round(110 + 100 * Math.cos(a))} ${round(110 + 100 * Math.sin(a))}`;
+    return `<path d="M 110 110 L ${at(start)} A 100 100 0 ${slice > Math.PI ? 1 : 0} 1 ${at(end)} Z" class="${i < filled ? 'on' : 'off'}"/>`;
+  };
+  return `<span class="pie"><svg viewBox="0 0 220 220" aria-hidden="true">${Array.from({ length: denom }, (_, i) => wedge(i)).join('')}</svg><span class="pie-food emoji" aria-hidden="true">${esc(food)}</span></span>`;
+};
+
+/** A figure on a small grid of cells (the mirror halves, the geometry answers). */
+const shapeHtml = ({ cols, rows, cells }: { cols: number; rows: number; cells: number[] }): string =>
+  `<span class="shape" style="grid-template-columns:repeat(${cols},1fr)" aria-hidden="true">${Array.from({ length: cols * rows }, (_, i) => `<span${cells.includes(i) ? ' class="on"' : ''}></span>`).join('')}</span>`;
+
+/** A figure built of shapes (`PieceShape` on a 100×100 canvas). */
+const piecesSvg = (pieces: NonNullable<CatalogPicture['pieces']>): string =>
+  `<svg class="figure" viewBox="0 0 100 100" aria-hidden="true">${pieces
+    .map((piece) => {
+      const half = piece.size / 2;
+      const shape =
+        piece.shape === 'circle'
+          ? `<circle r="${half}"/>`
+          : piece.shape === 'triangle'
+            ? `<polygon points="0,${-half} ${half},${half} ${-half},${half}"/>`
+            : piece.shape === 'rect'
+              ? `<rect x="${-half}" y="${-half / 2}" width="${piece.size}" height="${half}" rx="1"/>`
+              : `<rect x="${-half}" y="${-half}" width="${piece.size}" height="${piece.size}" rx="1"/>`;
+      return `<g transform="translate(${piece.x} ${piece.y}) rotate(${piece.rotate ?? 0})" fill="${esc(piece.color)}">${shape}</g>`;
+    })
+    .join('')}</svg>`;
+
+/** A sky of stars to join; the numbered ones are joined in order, the others are only stars. */
+const starsSvg = (stars: NonNullable<CatalogPicture['stars']>): string =>
+  `<svg class="sky" viewBox="0 0 100 100" aria-hidden="true">${stars
+    .map((star) => (star.label ? `<circle cx="${star.x}" cy="${star.y}" r="2.6" fill="#fde68a"/><text x="${star.x}" y="${star.y - 4.5}" font-size="6" font-weight="700" fill="#fff" text-anchor="middle">${esc(star.label)}</text>` : `<circle cx="${star.x}" cy="${star.y}" r="1.6" fill="#fef3c7"/>`))
+    .join('')}</svg>`;
+
+/** A table of letters or numbers, with its empty cells. */
+const gridHtml = ({ cols, cells }: { cols: number; cells: string[] }): string =>
+  `<span class="cells" style="grid-template-columns:repeat(${cols},1fr)" aria-hidden="true">${cells.map((cell) => `<span${cell ? '' : ' class="gap"'}>${esc(cell)}</span>`).join('')}</span>`;
+
+const swatchHtml = (swatch: { color: string; shine?: boolean }, big = false): string => `<span class="swatch${big ? ' big' : ''}${swatch.shine ? ' shine' : ''}" style="background-color:${esc(swatch.color)}" aria-hidden="true"></span>`;
+
 const CATALOGS = Object.fromEntries(CATALOG_LANGS.map((lang) => [lang, loadCatalog(lang)])) as Record<SiteLang, CatalogGalaxy[]>;
 
 /** The languages a game — or a galaxy — is written in. */
@@ -151,7 +247,64 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
   const tryButton = (id: string): string =>
     `<div class="try"><a class="btn btn-try" data-portal="play" data-trial href="${esc(trialOfGame(urls.play, id))}"><span class="emoji" aria-hidden="true">🚀</span> ${esc(t('try'))}</a><p class="try-note"><span class="emoji" aria-hidden="true">✅</span> ${esc(t('tryNote'))}</p></div>`;
 
+  /** A real picture of the game (a portrait, an invention): served by the child's portal, where the game keeps it. */
+  const imageHtml = (src: string, big = false): string => `<img class="photo${big ? ' big' : ''}" src="${esc(`${urls.play}${src}`)}" alt="" loading="lazy" decoding="async" width="${big ? 128 : 72}" height="${big ? 128 : 72}">`;
+
+  /** A card of the board as the game draws it (`CardFace`): its picture, then its word. */
+  const faceHtml = (face: CatalogFace): string => {
+    const picture = face.image
+      ? imageHtml(face.image)
+      : face.art && ART[face.art]
+        ? artUse(face.art)
+        : face.emoji
+          ? `<span class="emoji${face.silhouette ? ' silhouette' : ''}" aria-hidden="true">${esc(face.emoji)}</span>`
+          : '';
+    const parts = [
+      picture,
+      face.glyphs ? glyphsHtml(face.glyphs) : '',
+      face.clock ? clockSvg(face.clock) : '',
+      face.swatch ? swatchHtml(face.swatch) : '',
+      face.shape ? shapeHtml(face.shape) : '',
+      face.label ? `<span class="face-label">${esc(face.label)}</span>` : '',
+    ].join('');
+    const kind = [face.right ? 'right' : '', face.money ?? '', face.label && face.label.length > MAX_TILE_LABEL ? 'wide' : ''].filter(Boolean).join(' ');
+    return `<li${kind ? ` class="${kind}"` : ''}>${parts}${face.right ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</li>`;
+  };
+
+  /** The task's own picture, above its cards (`Stimulus`). */
+  const pictureHtml = (picture: CatalogPicture): string => {
+    const emoji = picture.emoji ? `<span class="emoji big${picture.silhouette ? ' silhouette' : ''}" aria-hidden="true">${esc(picture.emoji)}</span>` : '';
+    // A drawing stands with its pictogram beside it: the map and the marker the child drags onto it.
+    const main = picture.image ? imageHtml(picture.image, true) : picture.art && ART[picture.art] ? `${artUse(picture.art)}${emoji}` : emoji;
+    const parts = [
+      main,
+      picture.pie ? pieHtml(picture.pie) : '',
+      picture.clock ? clockSvg(picture.clock) : '',
+      picture.swatch ? swatchHtml(picture.swatch, true) : '',
+      picture.shape ? shapeHtml(picture.shape) : '',
+      picture.pieces ? piecesSvg(picture.pieces) : '',
+      picture.stars ? starsSvg(picture.stars) : '',
+      picture.grid ? gridHtml(picture.grid) : '',
+      picture.scene ? `<span class="scene">${picture.scene.map((chip) => `<span class="chip"><span class="emoji" aria-hidden="true">${esc(chip.emoji)}</span>${chip.label ? `<span>${esc(chip.label)}</span>` : ''}</span>`).join('')}</span>` : '',
+      picture.glyphs ? glyphsHtml(picture.glyphs) : '',
+      picture.label ? `<span class="face-label">${esc(picture.label)}</span>` : '',
+      picture.caption ? `<span class="caption">${esc(picture.caption)}</span>` : '',
+    ].join('');
+    return parts ? `<div class="stimulus${picture.art?.startsWith('map:') ? ' map' : ''}">${parts}</div>` : '';
+  };
+
+  /** The board of a task: its picture, its cards, and on a board of pairs the places they go. */
+  const boardHtml = (task: CatalogSample): string => {
+    const picture = task.picture ? pictureHtml(task.picture) : '';
+    const cards = task.cards?.length ? `<ul class="faces${task.cards.some((card) => card.label && card.label.length > MAX_TILE_LABEL) ? ' list' : ''}">${task.cards.map(faceHtml).join('')}</ul>` : '';
+    const targets = task.targets?.length ? `<ul class="faces targets">${task.targets.map(faceHtml).join('')}</ul>` : '';
+    return picture || cards ? `<div class="board">${picture}${cards}${targets}</div>` : '';
+  };
+
   const sampleCard = (task: CatalogSample): string => {
+    // A board the game draws is shown as it is drawn; the words of the answers are the way for a task the catalogue has no drawing of.
+    const board = boardHtml(task);
+    if (board) return `<article class="card task"><p class="task-text">${esc(task.prompt)}</p>${board}</article>`;
     const answers = task.answers
       ? `<p class="task-label">${esc(t('answers'))}</p><ul class="answers">${task.answers.map((answer) => `<li${answer === task.right ? ' class="right"' : ''}>${esc(answer)}${answer === task.right ? ' ✓' : ''}</li>`).join('')}</ul>`
       : task.right
@@ -196,7 +349,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       `<p class="lead">${esc(sentence(game.blurb))}</p>`,
       about ? `<p class="about">${esc(about)}</p>` : '',
       tryButton(game.id),
-      `<section><h2>${esc(t('samples'))}</h2><p class="sub">${esc(t('samplesLead'))}</p><div class="grid">${game.samples.map((task) => sampleCard(task)).join('')}</div></section>`,
+      `<section><h2>${esc(t('samples'))}</h2><p class="sub">${esc(t('samplesLead'))}</p>${artSymbols(game.samples.flatMap(artsOf))}<div class="grid">${game.samples.map((task) => sampleCard(task)).join('')}</div></section>`,
       game.intro ? `<section><h2>${esc(t('tells'))}</h2><blockquote class="tells">${esc(game.intro)}</blockquote></section>` : '',
       `<section><h2>${esc(t('facts'))}</h2><dl class="facts">${facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${shownAs[name] ?? esc(value)}</dd></div>`).join('')}</dl></section>`,
       // Every other game of the galaxy is built into the page; a visitor's script shows a few of them, drawn anew each visit (`inner.ts`).

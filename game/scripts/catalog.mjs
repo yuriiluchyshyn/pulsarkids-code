@@ -25,7 +25,9 @@ const MAX_BOARD = 12;
 const PER_STEP = 1;
 const PER_FREE_GAME = 4;
 
-const out = (lang) => new URL(`../../packages/catalog/src/${lang}.json`, import.meta.url);
+const out = (name) => new URL(`../../packages/catalog/src/${name}.json`, import.meta.url);
+/** The drawings the pages share — the world map, the planets — written once, beside the languages, and named from a card by `art`. */
+const ART = 'art';
 
 export async function buildCatalog() {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error', plugins: [] });
@@ -39,6 +41,33 @@ export async function buildCatalog() {
     const { seeded } = await server.ssrLoadModule('/src/core/utils/random.ts');
     const { written } = await server.ssrLoadModule('/src/core/language/marks.ts');
     const { language } = await server.ssrLoadModule('/src/core/language/index.ts');
+    const { CURRENCIES } = await server.ssrLoadModule('/src/core/game/content/currency.ts');
+    const { PlanetArt, hasPlanetArt } = await server.ssrLoadModule('/src/components/templates/PlanetArt.tsx');
+    const { CONTINENTS, OCEANS } = await server.ssrLoadModule('/src/core/game/templates/worldMap.ts');
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+
+    /** Every drawing a page names, by its name: drawn once, whatever number of tasks show it. */
+    const art = {};
+    const drawOnce = (name, draw) => {
+      art[name] ??= draw();
+      return name;
+    };
+    /** A planet as the game draws it, held still (a page has none of the game's styles to turn it): the same picture, without its classes and with ids of its own. */
+    const planetArt = (id) =>
+      drawOnce(`planet:${id}`, () =>
+        renderToStaticMarkup(createElement(PlanetArt, { id, turned: 0.25 }))
+          .replace(/ class="[^"]*"/g, '')
+          .replaceAll(/«[^»]*»|:[^:"#)]*:/g, `pk-${id}`),
+      );
+    /** The world map of the map games (`InteractiveMapLayout`): the sea, the land, and on the oceans' map the oceans to tap. */
+    const mapArt = (layer) =>
+      drawOnce(`map:${layer}`, () => {
+        const region = (r, attrs) => (r.path ? `<path d="${r.path}" ${attrs}/>` : r.rects.map((x) => `<rect x="${x.x}" y="${x.y}" width="${x.w}" height="${x.h}" rx="3" ${attrs}/>`).join(''));
+        const land = CONTINENTS.map((r) => region(r, layer === 'continents' ? 'fill="#86c98a" stroke="#fff" stroke-width="0.35" stroke-linejoin="round"' : 'fill="#d9c9a3" stroke="#bfae86" stroke-width="0.5"')).join('');
+        const seas = layer === 'oceans' ? OCEANS.map((r) => region(r, 'fill="rgba(255,255,255,0.28)" stroke="rgba(255,255,255,0.85)" stroke-width="0.7" stroke-dasharray="2 1.6"')).join('') : '';
+        return `<svg viewBox="0 0 200 100" aria-hidden="true"><rect width="200" height="100" rx="6" fill="#7dd3fc"/>${land}${seas}</svg>`;
+      });
 
     const glyph = (piece) => (typeof piece === 'string' ? piece : 'd' in piece ? `${piece.n}/${piece.d}` : String(piece.text ?? ''));
     /** A card as plain words: its pictogram and its label, or the number written on it — or nothing, when it is a drawing. */
@@ -52,11 +81,108 @@ export async function buildCatalog() {
       return drawn
         .filter((task) => task?.prompt && !asked.has(task.prompt) && asked.add(task.prompt))
         .slice(0, count)
-        .map((task) => told(task, step));
+        .map((task) => told(task, step, lang));
     };
 
-    const told = (task, step) => {
-      const entry = { step, prompt: written(task.prompt) };
+    /** A star's place on the sky to a tenth: the page needs no more. */
+    const round = (n) => Math.round(n * 10) / 10;
+    /** Only what is set: a page's JSON carries no empty keys. */
+    const kept = (object) => Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined && value !== false && !(Array.isArray(value) && value.length === 0)));
+
+    /** A card as the game draws it (`CardFace`), cut down to what a static page can draw (`CatalogFace`). */
+    const drawn = (card, extra = {}) =>
+      kept({
+        emoji: card.emoji,
+        image: card.image,
+        label: card.label ? written(card.label) : undefined,
+        glyphs: card.glyphs,
+        clock: card.clock,
+        swatch: card.swatch,
+        shape: card.shape,
+        silhouette: card.silhouette,
+        art: card.planet && hasPlanetArt(card.planet) ? planetArt(card.planet) : undefined,
+        ...extra,
+      });
+
+    /** The task's own picture (`Stimulus`) — and what stands on a board that has no choice of answers. */
+    const pictureOf = (board) => {
+      const s = board.stimulus ?? {};
+      const own = kept({
+        emoji: s.emoji,
+        image: s.image,
+        glyphs: s.glyphs,
+        clock: s.clock,
+        swatch: s.swatch,
+        shape: s.shape,
+        pie: s.pie,
+        pieces: s.pieces?.map(({ shape, x, y, size, color, rotate }) => kept({ shape, x, y, size, color, rotate })),
+        scene: s.scene?.map(({ emoji, label }) => kept({ emoji, label: label ? written(label) : undefined })),
+        caption: s.caption ? written(s.caption) : undefined,
+      });
+      switch (board.template) {
+        case 'UI_SORTER_BINS':
+          return { ...own, ...drawn(board.item) };
+        case 'UI_MAP_PUZZLE':
+          return { ...own, emoji: board.marker.emoji, art: mapArt(board.layer) };
+        case 'UI_CASH_TRAY':
+          return { ...own, emoji: board.item.emoji, caption: `${board.price} ${CURRENCIES[board.currency ?? 'UAH'].sign}` };
+        case 'UI_BALANCE_SCALE':
+          return { ...own, emoji: '⚖️', glyphs: board.left.glyphs };
+        case 'UI_COLOR_MIX':
+          return { ...own, ...drawn(board.object) };
+        case 'UI_DOT_TO_DOT':
+          return { ...own, stars: [...board.stars.map(({ x, y, label }) => kept({ x: round(x), y: round(y), label: board.find ? undefined : label })), ...(board.find?.decoys ?? []).map(({ x, y }) => ({ x: round(x), y: round(y) }))] };
+        case 'UI_LETTER_GRID':
+          return { ...own, grid: { cols: board.cols, cells: board.cells.map((cell, i) => (board.gaps.includes(i) ? '' : cell.label)) } };
+        case 'UI_WORD_SEARCH':
+          return { ...own, grid: { cols: board.cols, cells: board.letters } };
+        case 'UI_NUMBER_MAZE':
+          return { ...own, grid: { cols: board.cols, cells: board.cells.map(String) } };
+        default:
+          return own;
+      }
+    };
+
+    /** The cards of a board, as the game lays them out; on a board of pairs, the places they go as well. */
+    const cardsOf = (board, lang) => {
+      const money = CURRENCIES[board.currency ?? language(lang).currency] ?? CURRENCIES.UAH;
+      switch (board.template) {
+        case 'UI_GRID_CHOICE':
+          return { cards: board.options.map((option) => drawn(option, { right: option.id === board.correctId })) };
+        case 'UI_DRAG_MATCH':
+          return { cards: board.items.map((card) => drawn(card)), targets: board.slots.map((card) => drawn(card)) };
+        case 'UI_SORTER_BINS':
+          return { cards: board.bins.map((bin) => drawn(bin, { right: bin.id === board.correctBinId })) };
+        case 'UI_CHRONO_SEQUENCE': {
+          const byId = new Map(board.cards.map((card) => [card.id, card]));
+          return { cards: board.initial.map((id) => drawn(byId.get(id))) };
+        }
+        case 'UI_BALANCE_SCALE': {
+          const right = board.weights.find((weight) => weight.value === board.left.value);
+          return { cards: board.weights.map((weight) => drawn(weight, { right: weight === right })) };
+        }
+        case 'UI_CASH_TRAY':
+          return { cards: [...new Set(board.wallet)].sort((a, b) => a - b).map((value) => ({ label: `${value} ${money.sign}`, money: money.coins.includes(value) ? 'coin' : 'note' })) };
+        case 'UI_COLOR_MIX':
+          return { cards: board.paints.map((paint) => kept({ swatch: kept({ color: paint.color, shine: paint.shine }), label: written(paint.name), right: board.recipe.includes(paint.id) })) };
+        case 'UI_BUBBLE_POP':
+          return { cards: [...board.bubbles, ...(board.extras ?? [])].map((card) => drawn(card)) };
+        case 'UI_WORD_SEARCH':
+          return { cards: board.words.map((word) => kept({ emoji: word.emoji, label: word.shown ? word.word : undefined })) };
+        default:
+          return {};
+      }
+    };
+
+    /** What the board looks like: its picture and its cards. */
+    const drawing = (board, lang) => {
+      if (!board) return {};
+      const picture = pictureOf(board);
+      return kept({ picture: Object.keys(picture).length > 0 ? picture : undefined, ...cardsOf(board, lang) });
+    };
+
+    const told = (task, step, lang) => {
+      const entry = { step, prompt: written(task.prompt), ...drawing(task.payload, lang) };
       const board = task.payload;
       if (board?.template === 'UI_GRID_CHOICE') {
         const answers = board.options.map(face);
@@ -106,7 +232,7 @@ export async function buildCatalog() {
       }
       catalogs[lang] = galaxies;
     }
-    return catalogs;
+    return { catalogs, art: Object.fromEntries(Object.entries(art).sort(([a], [b]) => a.localeCompare(b))) };
   } finally {
     await server.close();
   }
@@ -115,10 +241,11 @@ export async function buildCatalog() {
 const text = (catalog) => `${JSON.stringify(catalog, null, 1)}\n`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const catalogs = await buildCatalog();
-  const stale = LANGS.filter((lang) => {
+  const { catalogs, art } = await buildCatalog();
+  const files = { ...catalogs, [ART]: art };
+  const stale = Object.keys(files).filter((name) => {
     try {
-      return readFileSync(out(lang), 'utf8') !== text(catalogs[lang]);
+      return readFileSync(out(name), 'utf8') !== text(files[name]);
     } catch {
       return true;
     }
@@ -129,7 +256,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       process.exit(1);
     }
   } else {
-    for (const lang of LANGS) writeFileSync(out(lang), text(catalogs[lang]));
+    for (const [name, file] of Object.entries(files)) writeFileSync(out(name), text(file));
     for (const lang of LANGS) console.log(`${lang}: ${catalogs[lang].reduce((n, galaxy) => n + galaxy.games.length, 0)} games in ${catalogs[lang].length} galaxies`);
   }
   process.exit(0);

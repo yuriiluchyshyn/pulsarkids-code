@@ -30,7 +30,7 @@ const BOARD_HOLES = {
   alphabet: ['next', 'N', 'prev', 'P', 'nextId', 'started'],
 };
 /** What a help may make blink, by the start of its id. */
-const FOCUS_KINDS = ['hand', 'slice', 'glyph', 'piece', 'bubble', 'abc', 'cmp', 'div'];
+const FOCUS_KINDS = ['hand', 'slice', 'glyph', 'piece', 'bubble', 'abc', 'div', 'choice'];
 const STRIP_STAGES = ['first', 'second', 'cut', 'total', 'reduced'];
 const TONES = ['hour', 'minute', 'day', 'sum'];
 
@@ -43,6 +43,7 @@ function partsOf(p) {
     glyph: p.stimulus?.glyphs ? p.stimulus.glyphs.length : 0,
     piece: new Set(pieces),
     bubble: new Set(bubbles),
+    choice: new Set((p.options ?? []).map((o) => o.id)),
   };
 }
 
@@ -76,9 +77,9 @@ function checkScript(script, p, what, fillScript) {
       if (kind === 'glyph') assert.ok(Number(name) >= 0 && Number(name) < parts.glyph, `${what}: «${id}» — the line has ${parts.glyph} pieces`);
       if (kind === 'piece') assert.ok(parts.piece.has(name), `${what}: «${id}» is not a piece of the figure`);
       if (kind === 'bubble') assert.ok(parts.bubble.has(name), `${what}: «${id}» is not a bubble`);
+      if (kind === 'choice') assert.ok(parts.choice.has(name), `${what}: «${id}» is not an answer on the board`);
       if (kind === 'abc') assert.ok(letters?.has(name), `${what}: «${id}» is not in the alphabet strip`);
       if (kind === 'hand') assert.ok(scene?.kind === 'clock' || p.stimulus?.clock, `${what}: «${id}», and there is no clock to blink`);
-      if (kind === 'cmp') assert.ok(scene?.kind === 'compare', `${what}: «${id}» without the compare picture`);
       if (kind === 'div') assert.ok(scene?.kind === 'divisible', `${what}: «${id}» without the groups picture`);
     }
   }
@@ -151,14 +152,6 @@ function checkScene(scene, p, what) {
       }
       break;
     }
-    case 'compare': {
-      const { left, right, sign } = scene;
-      const truth = left.value < right.value ? 'lt' : left.value > right.value ? 'gt' : 'eq';
-      assert.equal(sign, truth, `${what}: the bars say ${truth}, the sign ${sign}`);
-      assert.equal(sign, p.correctId, `${what}: the picture's sign is not the board's answer`);
-      assert.ok(left.value > 0 && right.value > 0, `${what}: a bar of nothing`);
-      break;
-    }
     case 'alphabet': {
       assert.equal(new Set(scene.letters).size, scene.letters.length, `${what}: a letter twice in the alphabet strip`);
       if (scene.names) assert.equal(scene.names.length, scene.letters.length, `${what}: a name for every letter`);
@@ -183,6 +176,13 @@ function checkHelp(task, fillScript, written) {
   if (p.help) {
     checkScript(p.help, p, 'help', fillScript);
     if (p.help.scene) checkScene(p.help.scene, p, `help/${p.help.scene.kind}`);
+  }
+  if (p.hints) {
+    // A ladder of hints: every rung its own sentence, the earlier ones never giving the answer away by blinking it.
+    checkScript({ beats: p.hints }, p, 'hints', fillScript);
+    assert.equal(new Set(p.hints.map((b) => written(b.text))).size, p.hints.length, 'hints: two rungs say the same');
+    assert.ok(p.hints.slice(0, -1).every((b) => !(b.focus ?? []).includes(`choice:${p.correctId}`)), 'hints: only the last rung may light the answer');
+    assert.ok(!p.help, 'hints: a task has a ladder or a help script, not both');
   }
   if (p.told) {
     assert.ok(p.told.by === undefined && !p.told.scene, 'told: read out over the board, it needs no picture and no board');
@@ -403,7 +403,7 @@ try {
               }
               // A game in another language has no Ukrainian left in what it says.
               if (shown !== 'uk' && !sub.group) {
-                const words = [task.prompt, task.speak, module.getHintSpeech?.(task), ...[task.outro ?? []].flat()].filter(Boolean).join(' ');
+                const words = [task.prompt, task.speak, module.getHintSpeech?.(task), ...[task.outro ?? []].flat(), ...(task.payload?.hints ?? []).map((b) => b.text)].filter(Boolean).join(' ');
                 assert.ok(!/[А-Яа-яІіЇїЄєҐґ]/.test(words), `Ukrainian left in a ${shown} task: ${words.slice(0, 90)}`);
               }
               assert.ok(Number.isInteger(task.reward) && task.reward >= 1, `bad reward ${task.reward}`);
@@ -413,7 +413,7 @@ try {
               if (module.getHintSpeech) {
                 const how = module.getHintSpeech(task);
                 assert.ok(how === undefined || typeof how === 'string', `bad hint speech ${typeof how}`);
-                const scripted = Boolean(task.payload?.help);
+                const scripted = Boolean(task.payload?.help || task.payload?.hints?.length);
                 assert.equal(how === undefined, scripted, scripted ? 'a help told as a script must leave the shell quiet' : 'the shell has nothing to say about this task');
               }
               if (Array.isArray(task.outro)) {

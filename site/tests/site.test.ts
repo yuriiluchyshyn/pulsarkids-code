@@ -259,8 +259,9 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
     for (const price of paid.prices) assert.ok(graph[2].offers?.some((offer) => offer.price === (price.amount / 100).toFixed(2) && offer.priceCurrency === price.currency), `${lang}: an offer for ${price.region} ${price.period}`);
     // The plans' names and «what is included» are Stripe's, in the page's language.
     for (const plan of PLANS.plans) for (const line of [plan.name[lang], ...plan.features[lang]]) assert.ok(page.includes(line.replace(/&/g, '&amp;').replace(/"/g, '&quot;')), `${lang}: «${line}» from Stripe`);
-    // One way on: «start the adventure» on the paid plan; no «create an account», no «start the trial».
-    assert.equal(drawn.match(/data-start/g)?.length, 1, `${lang}: one start button`);
+    // A way on under every plan — «start the adventure», the paid one to its payment, the free one to the sign-in; no «create an account», no «start the trial».
+    assert.equal(drawn.match(/data-start="paid"/g)?.length, 1, `${lang}: the paid plan's start button`);
+    assert.equal(drawn.match(/data-start="free"/g)?.length, PLANS.plans.filter((plan) => plan.kind === 'free').length, `${lang}: the free plan's start button`);
     assert.ok(!/data-portal="parents" href="[^"]*">/.test(drawn.slice(drawn.indexOf('data-plans'), drawn.indexOf('class="final"'))), `${lang}: the plans lead to no account page`);
     // Copy rules: never «unlimited».
     assert.ok(!/безліміт|unlimited|bez ograniczeń|nielimit/i.test(page), `${lang}: no «unlimited»`);

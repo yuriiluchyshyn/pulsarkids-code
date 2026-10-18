@@ -701,10 +701,23 @@ export interface BillingInvoice {
   pdfUrl: string | null;
 }
 
+/** A card of the account — never the number, only its last four digits. */
+export interface BillingCard {
+  id: string;
+  brand: string;
+  last4: string;
+  expMonth: number;
+  expYear: number;
+  /** The subscription is paid with it. */
+  isDefault: boolean;
+}
+
 /** `GET /api/billing/details`. */
 export interface BillingDetails {
-  /** The card the subscription is paid with — never the number, only its last four digits. */
-  card: { brand: string; last4: string; expMonth: number; expYear: number } | null;
+  /** The card the subscription is paid with. */
+  card: BillingCard | null;
+  /** Every card of the account, the default one first. */
+  cards: BillingCard[];
   invoices: BillingInvoice[];
 }
 
@@ -745,8 +758,20 @@ export const billingApi = {
   portal(token: string, flow?: 'card') {
     return request<{ url: string }>('/api/billing/portal', { method: 'POST', token, body: flow ? { flow } : {} });
   },
-  /** The card the subscription is paid with and the latest invoices. */
+  /** The cards of the account and the latest invoices. */
   details(token: string) {
     return request<BillingDetails>('/api/billing/details', { token });
+  },
+  /** A SetupIntent: a new card is added with Stripe's own fields, confirmed by the page. */
+  setupCard(token: string) {
+    return request<{ clientSecret: string; publishableKey: string | null }>('/api/billing/cards', { method: 'POST', token, body: {} });
+  },
+  /** Pay the subscription with this card from now on → the details anew. */
+  defaultCard(token: string, id: string) {
+    return request<BillingDetails>('/api/billing/cards', { method: 'PUT', token, body: { id } });
+  },
+  /** Take a card off the account → the details anew. */
+  removeCard(token: string, id: string) {
+    return request<BillingDetails>(`/api/billing/cards?id=${encodeURIComponent(id)}`, { method: 'DELETE', token });
   },
 };

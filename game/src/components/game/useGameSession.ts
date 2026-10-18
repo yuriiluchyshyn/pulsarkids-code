@@ -12,7 +12,7 @@ import type { AnswerResult } from '@/core/game/engine/BaseGameEngine';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { subSteps } from '@/core/child/progress/path';
 import type { CurrencyId } from '@/core/game/content/currency';
-import { helpAfter } from '@/core/game/hints/script';
+import { helpAfter, hintRung } from '@/core/game/hints/script';
 import { cueKey, cuesHidden, hasCues, nextKnown } from '@/core/game/cues/cues';
 
 /**
@@ -50,6 +50,8 @@ export interface GameSession {
   baseTotal: number;
   solvedCount: number;
   hintActive: boolean;
+  /** The rung of the task's ladder of hints that is open (`payload.hints`); −1 — none. */
+  hintRung: number;
   /**
    * The association pictures on the answers are hidden: the child knows this
    * task well enough. They come back after a mistake (`core/game/cues`).
@@ -317,6 +319,11 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     setExplainedAt(engine.position);
   }, [engine]);
 
+  // A task whose help is a script may ask for it sooner (`help.after.mistakes`) — never later than a repeat would.
+  const threshold = Math.min(helpAfter(task?.payload, HINT_THRESHOLD), isRepeat ? REPEAT_HINT_THRESHOLD : HINT_THRESHOLD);
+  const hintActive = !justSolved && (mistakes >= threshold || explainedAt === (engine?.position ?? -2));
+  const rungs = (task?.payload as { hints?: unknown[] } | undefined)?.hints?.length ?? 0;
+
   return {
     module,
     langs,
@@ -326,11 +333,9 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     total: engine?.total ?? 0,
     baseTotal: engine?.baseTotal ?? 0,
     solvedCount,
-    // A task whose help is a script may ask for it sooner (`help.after.mistakes`) — never later than a repeat would.
-    hintActive:
-      !justSolved &&
-      (mistakes >= Math.min(helpAfter(task?.payload, HINT_THRESHOLD), isRepeat ? REPEAT_HINT_THRESHOLD : HINT_THRESHOLD) ||
-        explainedAt === (engine?.position ?? -2)),
+    hintActive,
+    // Help raised by a silence (no mistake yet) opens the first rung.
+    hintRung: hintActive && rungs > 0 ? Math.max(0, hintRung(mistakes, threshold, rungs)) : -1,
     cuesHidden: cue !== null && cuesHidden({ known: cue.known, mistakes, solved: justSolved }),
     isRepeat,
     justSolved,

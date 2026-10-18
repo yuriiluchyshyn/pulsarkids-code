@@ -75,8 +75,14 @@ function sameShape(shown: unknown, said: unknown): boolean {
 
 /** A board whose hint has the pieces of its own language (`own`) cut out. */
 function withCommonHint<T>(payload: T): T {
-  if (!isRecord(payload) || typeof payload.hint !== 'string' || !hasOwn(payload.hint)) return payload;
-  return { ...payload, hint: common(payload.hint) };
+  if (!isRecord(payload)) return payload;
+  let out: Record<string, unknown> = payload;
+  if (typeof payload.hint === 'string' && hasOwn(payload.hint)) out = { ...out, hint: common(payload.hint) };
+  // The rungs of a ladder of hints, likewise.
+  if (Array.isArray(payload.hints) && payload.hints.some((b) => isRecord(b) && typeof b.text === 'string' && hasOwn(b.text))) {
+    out = { ...out, hints: payload.hints.map((b) => (isRecord(b) && typeof b.text === 'string' ? { ...b, text: common(b.text) } : b)) };
+  }
+  return out as T;
 }
 function voiceCards(shown: unknown, said: unknown, lang: LangCode): void {
   if (Array.isArray(shown) && Array.isArray(said)) shown.forEach((item, i) => voiceCards(item, said[i], lang));

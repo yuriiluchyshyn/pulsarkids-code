@@ -10,11 +10,20 @@
   margin: 0 0 14px;
 }
 .legal .legal-back a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 0;
   font-weight: 600;
   text-decoration: none;
   color: var(--accent);
+}
+/* The drawn arrow (`@pulsar/brand/icons`): its star in the sun's colour. */
+.legal .legal-back .icon-back {
+  font-size: 1.25em;
+}
+.icon-back .icon-spark {
+  fill: var(--sun);
 }
 .legal h1 {
   font-size: clamp(1.7rem, 5vw, 2.4rem);

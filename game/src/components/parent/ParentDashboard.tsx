@@ -2,6 +2,7 @@
 import { useTimeBudget } from '@/core/child/time/screenTime';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   useGameStore,
   selectPersistable,
@@ -281,27 +282,21 @@ export function ParentDashboard() {
 
   return (
     <div className="stack">
-      {/* ---- Who is signed in; on a wide screen also «Зберегти» and «Вийти» ---- */}
-      <div className={styles.accountBar}>
-        <span className={styles.accountWho}>
-          <span className="emoji" aria-hidden>
-            👤
+      {/* ---- The account: who is signed in, «Вийти», and the plan of the account (paid mode only) ---- */}
+      <section className={styles.section}>
+        <h3 className={styles.sectionTitle}>
+          <span className="emoji" aria-hidden>👤</span> {t('parent.account.title')}
+        </h3>
+        <div className={styles.accountBar}>
+          <span className={styles.accountWho}>
+            {email ? <Rich k="parent.signedInAs" name="email" value={email} /> : t('parentLogin.title')}
           </span>
-          {email ? (
-            <Rich k="parent.signedInAs" name="email" value={email} />
-          ) : (
-            t('parentLogin.title')
-          )}
-        </span>
-        <div className={cn(styles.accountActions, styles.wideOnly)}>
-          <button type="button" className={cn(styles.barButton, styles.barSave)} onClick={saveChanges} disabled={saving || !dirty}>
-            {saving ? t('parent.saving') : justSaved ? t('parent.savedBar') : dirty ? t('parent.saveBar') : t('parent.allSaved')}
-          </button>
           <button type="button" className={styles.barButton} onClick={logout}>
             {t('parent.logoutBar')}
           </button>
         </div>
-      </div>
+        <BillingSection />
+      </section>
 
       {/* More children than the plan has room for: the children's accounts are paused — the way to settle it is one tap away. */}
       <OverLimitNotice compact />
@@ -311,9 +306,6 @@ export function ParentDashboard() {
           {saveError}
         </p>
       )}
-
-      {/* The plan of the account, above the children (paid mode only): what it is, and the way to manage it. */}
-      <BillingSection />
 
       {/* A new profile is saved on the server when it is made: the dashboard's «unsaved» mark starts from there. */}
       <ChildManager
@@ -692,22 +684,27 @@ export function ParentDashboard() {
       {/* ---- The family's data: a copy, deleting the account, the privacy policy and the terms ---- */}
       <FamilyData />
 
-      {/* ---- Sign out: the very last thing on a phone (on a wide screen it is at the top) ---- */}
-      <div className={styles.narrowOnly}>
-        <Button block variant="ghost" icon="🚪" onClick={logout}>
-          {t('parent.logout')}
-        </Button>
-      </div>
-
-      {/* ---- Explicit save (no live auto-save in the parent cabinet). On a
-          phone it appears, stuck to the bottom, once something was changed. ---- */}
-      {(dirty || saving || justSaved) && (
-        <div className={cn(styles.saveBar, styles.narrowOnly)}>
-          <Button block icon={justSaved ? '✅' : '💾'} onClick={saveChanges} disabled={saving || !dirty}>
+      {/* ---- Explicit save (no live auto-save in the parent cabinet): a round button in the bottom
+          right corner, there only once something was changed, and gone a moment after it is saved. ---- */}
+      <AnimatePresence>
+        {(dirty || saving || justSaved) && (
+          <motion.button
+            type="button"
+            className={styles.saveFloat}
+            initial={{ opacity: 0, y: 24, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.9 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={saveChanges}
+            disabled={saving || !dirty}
+          >
+            <span className="emoji" aria-hidden>
+              {justSaved && !dirty ? '✅' : '💾'}
+            </span>
             {saving ? t('parent.saving') : justSaved && !dirty ? t('parent.saved') : t('parent.save')}
-          </Button>
-        </div>
-      )}
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

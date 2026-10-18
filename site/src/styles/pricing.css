@@ -203,11 +203,14 @@
   text-align: center;
   font: 800 1.5rem 'Baloo 2', sans-serif;
 }
+/* The way in of each plan, at the bottom of its card — the two stand level. */
 .plan [data-start] {
   margin-top: auto;
   width: 100%;
-  border: 0;
   cursor: pointer;
+}
+.plan .btn-try[data-start] {
+  border: 0;
 }
 
 /* ---- the window of prices and of paying ---- */
@@ -424,7 +427,7 @@
   align-self: center;
 }
 
-/* The loading state: a small galaxy over the words (transform only — it turns on the compositor). */
+/* The loading state: the Solar System of every wait over the words (`@pulsar/brand/space-loader.css`). */
 .plans-state {
   display: flex;
   flex-direction: column;
@@ -432,25 +435,6 @@
   gap: 10px;
   padding: 28px 0;
   text-align: center;
-}
-.galaxy-svg {
-  overflow: visible;
-}
-/* The arms of stars turn round the core (`@pulsar/brand/galaxy`). */
-.galaxy-spin {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-  animation: galaxy-turn 3.2s linear infinite;
-}
-@keyframes galaxy-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .galaxy-spin {
-    animation-duration: 12s;
-  }
 }
 /* What a choice changed fades in where it stands (transform and opacity only — docs/browser-support.md). */
 .swap {

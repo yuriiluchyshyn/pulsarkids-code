@@ -7,13 +7,12 @@ import { Button } from '@/components/ui/Button';
 import { ClockFace } from '@/components/templates/ClockFace';
 import { useHintStage } from './HintStage';
 import { AlphabetScene } from './scenes/AlphabetScene';
-import { CompareScene } from './scenes/CompareScene';
 import { DivisibleScene } from './scenes/DivisibleScene';
 import { StripsScene } from './scenes/StripsScene';
 import styles from './HintPanel.module.css';
 
 /** The picture a script names, drawn from its data. One case per kind of scene. */
-function Scene({ scene, holes, seen, show, round }: { scene: HintScene; holes?: Record<string, string | number>; seen: Set<string>; show?: string; round: number }) {
+function Scene({ scene, holes, show, round }: { scene: HintScene; holes?: Record<string, string | number>; show?: string; round: number }) {
   switch (scene.kind) {
     case 'clock':
       return <ClockFace time={scene.time} className={styles.clock} hints />;
@@ -21,8 +20,6 @@ function Scene({ scene, holes, seen, show, round }: { scene: HintScene; holes?: 
       return <StripsScene scene={scene} show={show} round={round} />;
     case 'divisible':
       return <DivisibleScene scene={scene} holes={holes} />;
-    case 'compare':
-      return <CompareScene key={round} scene={scene} seen={seen} />;
     case 'alphabet':
       return <AlphabetScene scene={scene} />;
   }
@@ -43,14 +40,13 @@ export function HintPanel() {
   // While it plays the beats come out one by one; stopped or over, all of them stand.
   const upTo = playing ? at : beats.length - 1;
   const out = beats.slice(0, upTo + 1);
-  const seen = new Set(out.flatMap((b) => (b.show ? [b.show] : [])));
   const show = [...out].reverse().find((b) => b.show)?.show;
 
   return (
     <div className={styles.panel}>
       {play.shown.scene && (
         <div className={styles.scene}>
-          <Scene scene={play.shown.scene} holes={play.holes} seen={seen} show={show} round={round} />
+          <Scene scene={play.shown.scene} holes={play.holes} show={show} round={round} />
         </div>
       )}
       <ol className={styles.beats}>

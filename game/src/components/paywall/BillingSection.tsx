@@ -8,10 +8,10 @@ import pStyles from '@/components/parent/Parent.module.css';
 import styles from './Paywall.module.css';
 
 /**
- * «Підписка» at the top of the parents' cabinet: only what the account has now —
- * the plan, the children in it, the trial or the next charge — and the way on to
- * its own page (`SubscriptionPage`: children, plan, card, invoices). A gift is
- * only shown. Nothing in the free mode.
+ * The plan in the cabinet's «Акаунт» section, under who is signed in: only
+ * what the account has now — the plan, the children in it, the trial or the
+ * next charge — and the way on to its own page (`SubscriptionPage`: children,
+ * plan, cards, invoices). A gift is only shown. Nothing in the free mode.
  */
 export function BillingSection() {
   const t = useT();
@@ -34,17 +34,15 @@ export function BillingSection() {
   const manage = () => navigate('/parent/subscription');
 
   return (
-    <section className={pStyles.section}>
-      <h3 className={pStyles.sectionTitle}>
-        <span className="emoji" aria-hidden>💳</span> {t('billing.section.title')}
-      </h3>
-
+    <div className={pStyles.accountPlan}>
       {state.access === 'none' && (
         <>
           <p className={pStyles.hint}>{t('billing.section.none')}</p>
-          <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null })}>
-            {t('billing.section.choose')}
-          </button>
+          <div className={pStyles.chipRow}>
+            <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null })}>
+              {t('billing.section.choose')}
+            </button>
+          </div>
         </>
       )}
 
@@ -72,7 +70,7 @@ export function BillingSection() {
       )}
 
       {state.access === 'family' && plan && (
-        <div className={styles.priceBlock} style={{ gap: 6 }}>
+        <>
           <p>
             <b>{t('billing.section.current', { name: paidName })}</b>
             {plan.children ? ` · ${t('billing.kids', { count: plan.children })}` : ''}
@@ -91,8 +89,8 @@ export function BillingSection() {
               {t('billing.section.manage')}
             </button>
           </div>
-        </div>
+        </>
       )}
-    </section>
+    </div>
   );
 }

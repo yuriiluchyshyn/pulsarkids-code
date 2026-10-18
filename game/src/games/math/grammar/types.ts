@@ -1,7 +1,6 @@
 import type { ModuleTexts } from '@/core/game/kernel/types';
 import type { ClockTime } from '@/core/game/templates/types';
 import type { DivisibleRule, HintBeat } from '@/core/game/hints/types';
-import type { CompareHelpTexts } from './helps';
 import type { CurrencyId } from '@/core/game/content/currency';
 import type { ExprToken, MathOp } from '../ids';
 import type { FractionOpsTier } from '../generators/fractionOps';
@@ -93,21 +92,7 @@ export interface MathTexts {
     barReduced(total: Fraction, simpler: Fraction): string;
   };
 
-  compare: {
-    /** The help, beat by beat: each side, which is more, and which way the sign opens. */
-    help: CompareHelpTexts;
-    plus(a: number, b: number): string;
-    minus(a: number, b: number): string;
-    times(a: number, b: number): string;
-    /** Five pairs of measures, in the order of the generator's own list (m, kg, h, cm, l). */
-    units: readonly MeasureWords[];
-    signs: { lt: string; eq: string; gt: string };
-    rule: string;
-    verdict(left: string, right: string, sign: 'lt' | 'eq' | 'gt'): string;
-    prompt(left: string, right: string): string;
-    yes(verdict: string): string;
-    hint(rule: string, left: number, right: number): string;
-  };
+  compare: CompareTexts;
 
   clock: {
     say(time: ClockTime): string;
@@ -202,4 +187,17 @@ export interface MoneyWords {
   sum(n: number): string;
   /** The money and its small change as a pair of measures. */
   measure: MeasureWords;
+}
+
+/** The comparison signs of «Більше, менше, дорівнює»: strict, and from step 5 the non-strict ones. */
+export type CompareSign = 'lt' | 'eq' | 'gt' | 'gte' | 'lte';
+
+/** «Більше, менше, дорівнює» — its tasks come from a content pack (`content/compare.ts`). */
+export interface CompareTexts {
+  /** The signs as their cards name them. */
+  signs: Record<CompareSign, string>;
+  /** A task's prompt and its three hints, as shown — each marked with how it is said (`say`). */
+  task(id: string): { prompt: string; hints: string[] };
+  /** A side of a comparison as the language writes it: «0,7» in Ukrainian and Polish, «0.7» in English. */
+  number(side: string): string;
 }

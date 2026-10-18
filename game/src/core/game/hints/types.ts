@@ -22,7 +22,7 @@ export interface HintBeat {
   /**
    * The parts of the screen that blink while this beat is being said, by id:
    * `hand:hour`, `slice:3`, `glyph:0`, `piece:p2`, `bubble:b4`, `abc:T`,
-   * `cmp:sign`. Several blink one after another, in the order given — so
+   * `choice:gt` (an answer card). Several blink one after another, in the order given — so
    * «one, two, three» lights the slices as they are counted.
    */
   focus?: string[];
@@ -114,26 +114,6 @@ export interface DivisibleScene {
 }
 
 /**
- * Two amounts side by side as bars — the longer is the bigger — with the sign
- * between them opening its wide side towards the bigger one. Focus ids:
- * `cmp:left`, `cmp:right`, `cmp:sign`; `show: 'sign'` brings the sign in.
- */
-export interface CompareScene {
-  kind: 'compare';
-  left: CompareSide;
-  right: CompareSide;
-  sign: 'lt' | 'eq' | 'gt';
-}
-
-/** One side of a comparison: how it is written, what it is worth (the bar's height). */
-export interface CompareSide {
-  text: string;
-  value: number;
-  /** What it comes to, written under it when that is not plain from `text`: «7», «200 см». */
-  worth?: string;
-}
-
-/**
  * The whole alphabet in a strip, so the child can find where the letters of
  * the task stand in it. Focus ids: `abc:<LETTER>`.
  */
@@ -145,4 +125,4 @@ export interface AlphabetScene {
   names?: string[];
 }
 
-export type HintScene = ClockScene | StripsScene | DivisibleScene | CompareScene | AlphabetScene;
+export type HintScene = ClockScene | StripsScene | DivisibleScene | AlphabetScene;

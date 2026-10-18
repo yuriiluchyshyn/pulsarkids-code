@@ -157,8 +157,9 @@ class PricingFlow {
         const next = this.view.children + Number(children.dataset.children);
         this.view = { ...this.view, children: Math.min(MAX_CHILDREN, Math.max(childrenIncluded(this.catalog), next)) };
         this.redraw();
-      } else if (target.closest('[data-start]')) {
-        this.start();
+      } else {
+        const start = target.closest<HTMLElement>('[data-start]');
+        if (start) this.start(start.dataset.start === 'free' ? 'free' : 'paid');
       }
     });
   }
@@ -166,21 +167,22 @@ class PricingFlow {
   // ---- on to the sign-in ----------------------------------------------------
 
   /**
-   * «Розпочати пригоду»: to the parents' sign-in with the choice — the plan, the
-   * period, the children, and the promotion code the visitor came with. The
-   * parents' link of the page already knows where the portal is and carries the
-   * visitor's source (`portals.ts`).
+   * «Розпочати пригоду»: to the parents' sign-in with the choice — the plan, and
+   * for the paid one the period, the children and the promotion code the
+   * visitor came with; the free one is made theirs once they are signed in.
+   * The parents' link of the page already knows where the portal is and
+   * carries the visitor's source (`portals.ts`).
    */
-  private start(): void {
+  private start(kind: 'paid' | 'free'): void {
     const { catalog, view } = this;
-    const plan = catalog && paidPlan(catalog);
-    if (!plan || !view) return;
+    if (!catalog || !view || (kind === 'paid' && !paidPlan(catalog))) return;
     const portal = document.querySelector<HTMLAnchorElement>('a[data-portal="parents"]')?.href;
     if (!portal) return;
     const url = new URL(portal);
     url.pathname = '/parent-login';
     const promo = new URLSearchParams(window.location.search).get(OFFER_PARAMS.promo) ?? undefined;
-    for (const [name, value] of new URLSearchParams(queryOfOffer({ plan: 'paid', period: view.period, children: view.children, promo }))) url.searchParams.set(name, value);
+    const offer = kind === 'free' ? { plan: 'free' as const } : { plan: 'paid' as const, period: view.period, children: view.children, promo };
+    for (const [name, value] of new URLSearchParams(queryOfOffer(offer))) url.searchParams.set(name, value);
     window.location.assign(url.href);
   }
 }

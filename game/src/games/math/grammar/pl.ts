@@ -4,7 +4,8 @@ import { clockExplain, partOfDay } from './clockExplain';
 import type { CurrencyId } from '@/core/game/content/currency';
 import type { MathTexts, MeasureWords, Shape } from '@/games/math/grammar/types';
 import { divisibleBeats } from './divisible';
-import { compareHelp, fractionsHelp } from './helps';
+import { fractionsHelp } from './helps';
+import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
 import J from '@/locales/app/pl/games/math.json';
 import { chainTexts } from './expr';
@@ -96,25 +97,7 @@ export const pl: MathTexts = {
     barReduced: (total, simpler) => fill(J.fractionOps.barReduced, { total: fraction(total.n, total.d), simpler: fraction(simpler.n, simpler.d) }),
   },
 
-  compare: {
-    plus: (a, b) => fill(J.compare.plus, { a, b }),
-    minus: (a, b) => fill(J.compare.minus, { a, b }),
-    times: (a, b) => fill(J.compare.times, { a, b }),
-    units: [
-      measure(J.compare.units[0][1][1], [J.compare.units[0][0], J.compare.units[0][1][2], J.compare.units[0][2][1]], J.compare.units[0][2][2], J.compare.units[0][3], J.compare.units[0][4]),
-      measure(J.compare.units[1][1][1], [J.compare.units[1][0], J.compare.units[1][1][2], J.compare.units[1][2][1]], J.compare.units[1][2][2], J.compare.units[1][3], J.compare.units[1][4]),
-      measure(J.compare.units[2][1][1], [J.compare.units[2][0], J.compare.units[2][1][2], J.compare.units[2][2][1]], J.compare.units[2][2][2], J.compare.units[2][3], J.compare.units[2][4]),
-      measure(J.compare.units[3][1][1], [J.compare.units[3][0], J.compare.units[3][1][2], J.compare.units[3][2][1]], J.compare.units[3][2][2], J.compare.units[3][3], J.compare.units[3][4]),
-      measure(J.compare.units[4][1][1], [J.compare.units[4][0], J.compare.units[4][1][2], J.compare.units[4][2][1]], J.compare.units[4][2][2], J.compare.units[4][3], J.compare.units[4][4]),
-    ],
-    signs: J.compare.signs,
-    rule: J.compare.rule,
-    verdict: (left, right, sign) => (sign === 'eq' ? fill(J.compare.verdict[1], { left, right }) : fill(J.compare.verdict[2], { left, sign: sign === 'lt' ? J.compare.verdict[3] : J.compare.verdict[4], right })),
-    prompt: (left, right) => fill(J.compare.prompt, { left, right }),
-    yes: (verdict) => fill(J.compare.yes, { verdict: verdict[0].toLocaleUpperCase('pl'), verdict2: verdict.slice(1) }),
-    hint: (rule, left, right) => fill(J.compare.hint, { rule, left, right }),
-    help: compareHelp(J.compare.help),
-  },
+  compare: compareTexts(J.compare, LANGUAGES.pl, true),
 
   clock: {
     // The hour is an ordinal, feminine like «godzina»: «trzecia», «wpół do czwartej».

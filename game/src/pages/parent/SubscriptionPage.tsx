@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
-import { formatPrice, freePlan, MAX_CHILDREN, paidPlan, planName, type Period } from '@pulsar/plans';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { formatPrice, freePlan, MAX_CHILDREN, paidPlan, planName } from '@pulsar/plans';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
-import { ApiError, billingApi, type BillingDetails } from '@/core/account/api/client';
+import { ApiError, billingApi, type BillingCard, type BillingDetails } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useLang, useT } from '@/core/translator';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
+import { AddCardDialog } from '@/components/paywall/AddCardDialog';
 import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
 import { Dialog } from '@/components/paywall/Dialog';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { RemoveChildDialog } from '@/components/paywall/RemoveChildDialog';
-import { TrimChildrenDialog } from '@/components/paywall/TrimChildrenDialog';
+import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import pStyles from '@/components/parent/Parent.module.css';
 import styles from '@/components/paywall/Paywall.module.css';
 
@@ -26,9 +27,10 @@ interface Question {
 
 /**
  * «Керувати підпискою»: the subscription on a page of its own, in the cabinet's
- * look — the children in the plan (add one, remove one), the plan (change how
- * often it is paid, go to Basic, go to Family), the card it is paid with, and
- * the invoices. Money is Stripe's; what is asked here is asked in the cabinet's
+ * look — the children in the plan (add one, remove one), the plan (one button:
+ * «Змінити план» opens the plans, `ChangePlanPage`), the cards it is paid with
+ * (add one; with more than one, choose the main one or remove one), and the
+ * invoices. Money is Stripe's; what is asked here is asked in the cabinet's
  * own windows.
  */
 export function SubscriptionPage() {
@@ -36,14 +38,15 @@ export function SubscriptionPage() {
   const lang = useLang();
   usePageMeta({ title: t('billing.manage.title') });
   const token = useAuthStore((s) => s.token);
-  const { state, catalog, load, setState, open } = usePlan();
+  const navigate = useNavigate();
+  const { state, catalog, load, setState } = usePlan();
   const profiles = useGameStore((s) => s.children.length);
   const [details, setDetails] = useState<BillingDetails | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [trimming, setTrimming] = useState(false);
+  const [addingCard, setAddingCard] = useState(false);
   const [asked, setAsked] = useState<Question | null>(null);
 
   useEffect(() => {
@@ -55,7 +58,7 @@ export function SubscriptionPage() {
   const kept = state?.plan?.children;
   useEffect(() => {
     if (!token || !paidMode) return;
-    billingApi.details(token).then(setDetails).catch(() => setDetails({ card: null, invoices: [] }));
+    billingApi.details(token).then(setDetails).catch(() => setDetails({ card: null, cards: [], invoices: [] }));
   }, [token, paidMode, kept]);
 
   if (state && !state.paidMode) return <Navigate to="/parent" replace />;
@@ -82,11 +85,15 @@ export function SubscriptionPage() {
       setBusy(false);
     }
   };
-  const change = (body: { period?: Period; cancel?: boolean }) => act(async () => setState(await billingApi.change(token, body)));
-  const ask = (question: Omit<Question, 'run'>, body: { period?: Period; cancel?: boolean }) => setAsked({ ...question, run: () => change(body) });
-  const changeCard = () =>
-    act(async () => {
-      window.location.assign((await billingApi.portal(token, 'card')).url);
+  const change = (body: { cancel: boolean }) => act(async () => setState(await billingApi.change(token, body)));
+  const cards = details?.cards ?? [];
+  const makeDefault = (card: BillingCard) => act(async () => setDetails(await billingApi.defaultCard(token, card.id)));
+  const askRemove = (card: BillingCard) =>
+    setAsked({
+      text: t(card.isDefault ? 'billing.card.removeDefault' : 'billing.card.remove', { card: cardName(card) }),
+      yes: t('billing.card.removeYes'),
+      danger: true,
+      run: () => act(async () => setDetails(await billingApi.removeCard(token, card.id))),
     });
 
   return (
@@ -149,80 +156,65 @@ export function SubscriptionPage() {
         </section>
       )}
 
-      {/* ---- The plan: up, down, how often it is paid ---- */}
+      {/* ---- The plan: one way in — the plans, where it goes up, down or changes its period ---- */}
       <section className={pStyles.section}>
         <h3 className={pStyles.sectionTitle}>{t('billing.manage.planTitle')}</h3>
-        {(state.access === 'none' || state.access === 'free') && (
+        {state.access === 'gift' ? (
+          <p className={pStyles.hint}>{t('billing.manage.giftNote')}</p>
+        ) : plan?.cancelAtPeriodEnd ? (
           <div className={pStyles.chipRow}>
-            <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null })}>
-              {t('billing.section.upgrade', { name: paidName })}
+            <button type="button" className={styles.primary} disabled={busy} onClick={() => void change({ cancel: false })}>
+              {t('billing.section.resume')}
             </button>
           </div>
-        )}
-        {state.access === 'gift' && <p className={pStyles.hint}>{t('billing.manage.giftNote')}</p>}
-        {state.access === 'family' && plan && (
+        ) : (
           <div className={pStyles.chipRow}>
-            {plan.cancelAtPeriodEnd ? (
-              <button type="button" className={styles.primary} disabled={busy} onClick={() => void change({ cancel: false })}>
-                {t('billing.section.resume')}
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className={styles.secondary}
-                  disabled={busy}
-                  onClick={() =>
-                    ask({ text: t('billing.section.confirmPeriod'), yes: t('billing.dialog.ok') }, { period: plan.period === 'year' ? 'month' : 'year' })
-                  }
-                >
-                  {t(plan.period === 'year' ? 'billing.section.toMonthly' : 'billing.section.toYearly')}
-                </button>
-                <button
-                  type="button"
-                  className={styles.secondary}
-                  disabled={busy}
-                  onClick={() =>
-                    setAsked({
-                      // More than one child: the next window asks which of them stay — Basic has room for one.
-                      text: t(profiles > 1 ? 'billing.manage.confirmDowngrade' : 'billing.manage.confirmDowngradeOne', { name: freeName, date: date(plan.periodEnd ?? plan.trialEnd) }),
-                      yes: profiles > 1 ? t('billing.manage.downgradeNext') : t('billing.manage.downgradeYes', { name: freeName }),
-                      danger: true,
-                      run: async () => {
-                        if (profiles > 1) setTrimming(true);
-                        else await change({ cancel: true });
-                      },
-                    })
-                  }
-                >
-                  {t('billing.section.toFree', { name: freeName })}
-                </button>
-              </>
-            )}
+            <button type="button" className={styles.primary} disabled={busy} onClick={() => navigate('/parent/subscription/plan')}>
+              {t('billing.manage.changePlan')}
+            </button>
           </div>
         )}
       </section>
 
-      {/* ---- The card ---- */}
+      {/* ---- The cards: the main one first; with more than one, choose the main one or remove one ---- */}
       {state.access === 'family' && (
         <section className={pStyles.section}>
           <h3 className={pStyles.sectionTitle}>{t('billing.manage.cardTitle')}</h3>
           {details === null ? (
-            <p className={pStyles.hint}>{t('billing.manage.loading')}</p>
-          ) : details.card ? (
-            <p className={styles.cardLine}>
-              <b>{details.card.brand.charAt(0).toUpperCase() + details.card.brand.slice(1)}</b> •••• {details.card.last4}
-              <small>
-                {' '}
-                {String(details.card.expMonth).padStart(2, '0')}/{String(details.card.expYear).slice(-2)}
-              </small>
-            </p>
-          ) : (
+            <SpaceLoader size="small" label={t('billing.manage.loading')} />
+          ) : cards.length === 0 ? (
             <p className={pStyles.hint}>{t('billing.manage.noCard')}</p>
+          ) : (
+            <ul className={styles.cardList}>
+              {cards.map((card) => (
+                <li key={card.id} className={card.isDefault ? `${styles.cardItem} ${styles.cardItemMain}` : styles.cardItem}>
+                  <span className={styles.cardBrand} aria-hidden>
+                    {card.brand.toUpperCase()}
+                  </span>
+                  <span className={styles.cardInfo}>
+                    <b>{cardName(card)}</b>
+                    <small>{t('billing.card.expires', { date: `${String(card.expMonth).padStart(2, '0')}/${String(card.expYear).slice(-2)}` })}</small>
+                  </span>
+                  {card.isDefault && <span className={styles.cardMainTag}>{t('billing.card.main')}</span>}
+                  {cards.length > 1 && (
+                    <span className={styles.cardActions}>
+                      {!card.isDefault && (
+                        <button type="button" className={styles.linkButton} disabled={busy} onClick={() => void makeDefault(card)}>
+                          {t('billing.card.makeMain')}
+                        </button>
+                      )}
+                      <button type="button" className={`${styles.linkButton} ${styles.linkDanger}`} disabled={busy} onClick={() => askRemove(card)}>
+                        {t('billing.card.removeButton')}
+                      </button>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
           )}
           <div className={pStyles.chipRow}>
-            <button type="button" className={styles.secondary} disabled={busy} onClick={() => void changeCard()}>
-              {t('billing.manage.changeCard')}
+            <button type="button" className={styles.secondary} disabled={busy || details === null} onClick={() => setAddingCard(true)}>
+              <span aria-hidden>＋</span> {t('billing.card.add')}
             </button>
           </div>
         </section>
@@ -279,15 +271,14 @@ export function SubscriptionPage() {
         />
       )}
       {removing && plan && <RemoveChildDialog plan={plan} catalog={catalog} onClose={() => setRemoving(false)} onDone={(next) => setState(next)} />}
-      {/* Moving to Basic with several children: those ticked are deleted now, and the plan ends with the paid period. */}
-      {trimming && (
-        <TrimChildrenDialog
-          keep={1}
-          downgrade
-          onClose={() => setTrimming(false)}
-          onDone={() => {
-            setTrimming(false);
-            void change({ cancel: true });
+      {addingCard && (
+        <AddCardDialog
+          token={token}
+          first={cards.length === 0}
+          onClose={() => setAddingCard(false)}
+          onDone={(next) => {
+            setDetails(next);
+            setNote({ ok: true, text: t('billing.card.added') });
           }}
         />
       )}
@@ -313,8 +304,13 @@ export function SubscriptionPage() {
         </Dialog>
       )}
 
-      {/* The paywall: «Перейти на Family» opens it here too. */}
+      {/* The paywall, for whatever asks for it on this page (a link's offer). */}
       <PaywallGate />
     </div>
   );
+}
+
+/** «Visa •••• 4242» — a card as the parent knows it, never its number. */
+function cardName(card: BillingCard): string {
+  return `${card.brand.charAt(0).toUpperCase()}${card.brand.slice(1)} •••• ${card.last4}`;
 }

@@ -37,6 +37,8 @@ export interface HintPlay {
   holes?: Record<string, string | number>;
   /** Called once, when the last beat has been said — not when it is stopped. */
   onDone?: () => void;
+  /** The beat to start saying at; those before it are shown as already said (the rungs of a ladder of hints). */
+  from?: number;
 }
 
 export interface HintStageState {
@@ -53,7 +55,7 @@ export interface HintStage extends HintStageState {
   start(play: HintPlay): void;
   /** Stops the voice and the blinking; what was shown stays (the child said «Зрозуміло!»). */
   stop(): void;
-  /** The same script again, from its first beat. */
+  /** The same script again, from its first beat (or from `from`). */
   replay(): void;
   /** Nothing on the stage any more (a new task, the help is no longer due). */
   clear(): void;
@@ -83,7 +85,8 @@ export function useHintStageState(): HintStage {
     ticket.current += 1;
     // The beats after the first are fetched while the first is being said.
     prefetchScript(play.said ?? play.shown, play.channel ?? 'hint', play.lang);
-    setState((s) => ({ play, at: 0, playing: play.shown.beats.length > 0, round: s.round + 1 }));
+    const at = Math.min(play.from ?? 0, Math.max(0, play.shown.beats.length - 1));
+    setState((s) => ({ play, at, playing: play.shown.beats.length > 0, round: s.round + 1 }));
   }, []);
 
   const stop = useCallback(() => {
@@ -94,7 +97,7 @@ export function useHintStageState(): HintStage {
 
   const replay = useCallback(() => {
     ticket.current += 1;
-    setState((s) => (s.play ? { ...s, at: 0, playing: s.play.shown.beats.length > 0, round: s.round + 1 } : s));
+    setState((s) => (s.play ? { ...s, at: s.play.from ?? 0, playing: s.play.shown.beats.length > 0, round: s.round + 1 } : s));
   }, []);
 
   const clear = useCallback(() => {

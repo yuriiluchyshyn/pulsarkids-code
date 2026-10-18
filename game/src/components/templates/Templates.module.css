@@ -301,6 +301,11 @@
   min-height: 76px;
 }
 
+/* Every piece placed: the empty tray takes no room, so what is said after the answer sits right under the board. */
+.tray:empty {
+  min-height: 0;
+}
+
 .chip {
   display: inline-flex;
 }
@@ -1204,9 +1209,10 @@
   align-items: flex-start;
   justify-content: center;
   gap: 34px 30px;
-  min-height: 300px;
-  /* Room for the bubbles to wander without leaving the board. */
-  padding: 30px 26px 4px;
+  /* As tall as its bubbles, never more: a fixed height left a screen of empty board
+     under two bubbles and pushed the help below the bottom of a phone (improvements/18).
+     Room for the bubbles to wander (they bob 14px down) without leaving the board: */
+  padding: 30px 26px 18px;
 }
 
 /* A soap bubble: it drifts sideways (this loop) and bobs up and down

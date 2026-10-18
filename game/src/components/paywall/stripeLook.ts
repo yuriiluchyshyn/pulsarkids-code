@@ -1,4 +1,5 @@
 import type { Appearance, StripeConstructorOptions } from '@stripe/stripe-js';
+import type { StripeCheckoutPaymentElementOptions } from '@stripe/stripe-js';
 
 /**
  * Stripe.js options. The «Stripe.js testing assistant» — the black «stripe ›»
@@ -7,6 +8,15 @@ import type { Appearance, StripeConstructorOptions } from '@stripe/stripe-js';
  * it never shows with a live key anyway).
  */
 export const STRIPE_OPTIONS: StripeConstructorOptions = { developerTools: { assistant: { enabled: false } } };
+
+/**
+ * The card field: the card alone. No Link — its «Optional · Save my
+ * information for faster checkout» block asks a parent for a phone number
+ * nobody needs —, and no Stripe's line of terms in English: the page says in
+ * its own words what the parent agrees to (`billing.checkout.authorize`).
+ * The same options serve the window that adds a card.
+ */
+export const PAYMENT_ELEMENT_OPTIONS = { wallets: { link: 'never' }, terms: { card: 'never' } } satisfies StripeCheckoutPaymentElementOptions;
 
 /** A colour of the page as a `#rrggbb`, else the fallback (Stripe reads hex, rgb and hsl, but not `var()`). */
 function colour(name: string, fallback: string): string {

@@ -49,8 +49,39 @@ export const helpOf = (payload: unknown): HintScript | undefined => (payload as 
 /** The script read out once the task is solved, if any. */
 export const toldOf = (payload: unknown): HintScript | undefined => (payload as { told?: HintScript } | null | undefined)?.told;
 
+/** The ladder of hints a task carries, if any (`TemplateBase.hints`). */
+const rungsOf = (payload: unknown): HintBeat[] | undefined => {
+  const hints = (payload as { hints?: HintBeat[] } | null | undefined)?.hints;
+  return hints && hints.length > 0 ? hints : undefined;
+};
+
+/** Does this task bring a ladder of hints? */
+export const hasLadder = (payload: unknown): boolean => rungsOf(payload) !== undefined;
+
+/**
+ * The ladder as a script for the hint stage: every rung is a beat. The stage
+ * says only the rung just opened (`HintPlay.from`); those above it stay shown.
+ * The board is not held still while a rung is said — a hint is something to
+ * think with while choosing.
+ */
+export const ladderOf = (payload: unknown): HintScript | undefined => {
+  const beats = rungsOf(payload);
+  return beats ? { beats, lock: false } : undefined;
+};
+
+/**
+ * Which rung of a ladder is open: the first once help is due (`mistakes` has
+ * reached `threshold`), one more with every further mistake, never past the
+ * last. −1 — none yet.
+ */
+export function hintRung(mistakes: number, threshold: number, rungs: number): number {
+  if (rungs <= 0 || mistakes < threshold) return -1;
+  return Math.min(rungs - 1, mistakes - threshold);
+}
+
 /** After how many wrong answers the shell opens a task's help: its own rule, or the game's (`fallback`). */
-export const helpAfter = (payload: unknown, fallback: number): number => helpOf(payload)?.after?.mistakes ?? fallback;
+export const helpAfter = (payload: unknown, fallback: number): number =>
+  helpOf(payload)?.after?.mistakes ?? (payload as { hintsAfter?: number } | null | undefined)?.hintsAfter ?? fallback;
 
 /** Does the shell open this task's help after a long while with no answer? */
 export const helpOnIdle = (payload: unknown): boolean => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { beat, beatCeilingMs, fillScript, helpAfter, helpOnIdle, ids, readingMs } from '../src/core/game/hints/script.ts';
+import { beat, beatCeilingMs, fillScript, hasLadder, helpAfter, helpOnIdle, hintRung, ids, ladderOf, readingMs } from '../src/core/game/hints/script.ts';
 import type { HintScript } from '../src/core/game/hints/types.ts';
 
 test('a beat names what blinks while it is said, and nothing when there is nothing', () => {
@@ -57,4 +57,24 @@ test('a beat with the voice off stays long enough to read, and never hangs with 
   // However long a beat, the ceiling is above the time it takes to say it.
   const long = 'Широкий бік знака — до більшого: 10 > 4. '.repeat(3);
   assert.ok(beatCeilingMs(long) > readingMs(long));
+});
+
+test('a ladder of hints opens a rung with every mistake from the threshold on, and stops at the last', () => {
+  // Three rungs, help due after two mistakes (the shell's rule).
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 9].map((m) => hintRung(m, 2, 3)), [-1, -1, 0, 1, 2, 2, 2]);
+  // A board of three or four signs asks for help after one.
+  assert.deepEqual([0, 1, 2, 3].map((m) => hintRung(m, 1, 3)), [-1, 0, 1, 2]);
+  // No ladder — no rung.
+  assert.equal(hintRung(5, 2, 0), -1);
+});
+
+test('a ladder is played without holding the board, and its own threshold is the game\'s rule', () => {
+  const payload = { hints: [{ text: 'Порахуй.' }, { text: 'Порівняй.' }, { text: 'Обирай >.', focus: ['choice:gt'] }], hintsAfter: 1 };
+  assert.equal(hasLadder(payload), true);
+  assert.equal(hasLadder({ hint: 'old' }), false);
+  assert.equal(ladderOf(payload)?.lock, false);
+  assert.equal(ladderOf(payload)?.beats.length, 3);
+  assert.equal(helpAfter(payload, 2), 1);
+  // A help script's own rule still wins over the ladder's.
+  assert.equal(helpAfter({ ...payload, help: { beats: [], after: { mistakes: 3 } } }, 2), 3);
 });

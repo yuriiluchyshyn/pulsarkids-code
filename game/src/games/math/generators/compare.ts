@@ -1,168 +1,95 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
-import type { GridChoicePayload } from '@/core/game/templates/types';
-import { pick, randInt, uid } from '@/core/utils/random';
-import { currencyOf, type CurrencyId } from '@/core/game/content/currency';
-import { rewardForStep } from '../difficulty';
-import { mathTexts, type MathTexts } from '../grammar';
-import type { MeasureWords } from '../grammar/types';
+import type { PackComparison } from '@/core/game/content/pack';
+import type { Glyph, GridChoicePayload } from '@/core/game/templates/types';
 import { beat } from '@/core/game/hints/script';
-import type { HintScript } from '@/core/game/hints/types';
-import { say } from '@/core/language/marks';
+import { spoken, written } from '@/core/language/marks';
+import { pick, uid } from '@/core/utils/random';
+import { rewardForStep } from '../difficulty';
+import { mathTexts } from '../grammar';
+import type { CompareSign } from '../grammar/types';
+import { TASKS } from '../content/compare';
 
-/** One side of a comparison: how it is written, read aloud, and what it is worth. */
-interface Side {
-  text: string;
-  speak: string;
-  value: number;
-  /** What it comes to, when that is not plain from how it is written: «7» for 3 + 4, «200 см» for 2 м (with `say` marks). */
-  worth?: string;
-}
+/** The signs in the order the board lays them out. */
+const SIGNS: CompareSign[] = ['lt', 'eq', 'gt', 'gte', 'lte'];
+const GLYPH: Record<CompareSign, string> = { lt: '<', eq: '=', gt: '>', gte: '≥', lte: '≤' };
+/** Which signs are true of two sides that compare as 1 (more), 0 (equal) or −1 (less). */
+const TRUE_OF: Record<PackComparison['rel'], CompareSign[]> = { 1: ['gt', 'gte'], 0: ['eq', 'gte', 'lte'], [-1]: ['lt', 'lte'] };
+const NON_STRICT: CompareSign[] = ['gte', 'lte'];
 
-const number = (n: number): Side => ({ text: String(n), speak: String(n), value: n });
+/** The pack's tasks by the step they are new on. */
+const BY_STEP = new Map<number, PackComparison[]>();
+for (const task of TASKS) BY_STEP.set(task.level, [...(BY_STEP.get(task.level) ?? []), task]);
 
-function sum(max: number, T: MathTexts): Side {
-  const a = randInt(1, max);
-  const b = randInt(1, max);
-  return { text: `${a} + ${b}`, speak: T.compare.plus(a, b), value: a + b, worth: String(a + b) };
-}
-
-function difference(max: number, T: MathTexts): Side {
-  const a = randInt(3, max);
-  const b = randInt(1, a - 1);
-  return { text: `${a} − ${b}`, speak: T.compare.minus(a, b), value: a - b, worth: String(a - b) };
-}
-
-function product(T: MathTexts): Side {
-  const a = randInt(2, 6);
-  const b = randInt(2, 9);
-  return { text: `${a} × ${b}`, speak: T.compare.times(a, b), value: a * b, worth: String(a * b) };
-}
-
-/** A side as a sentence carries it: written as it stands on the board, said as it is read. */
-const told = (side: Side) => say(side.text, side.speak);
+/** How long the path is: the last step the pack opens. */
+export const COMPARE_STEPS = Math.max(...BY_STEP.keys());
+/** The step «≥» and «≤» come in on — the first a task asks for one of them. */
+export const NON_STRICT_STEP = Math.min(...TASKS.filter((t) => NON_STRICT.includes(t.correctId as CompareSign)).map((t) => t.level));
 
 /**
- * The help, beat by beat, over a picture of the two amounts as bars: each side
- * (and what it comes to), which is more, and — only then — the sign, opening
- * its wide side towards the bigger one. Each beat lights the side of the board
- * it speaks of (`glyph:0`, `glyph:2`, the «?» at `glyph:1`) and of the picture.
+ * The signs on a task's board: those the path has opened by the task's own
+ * step, less every true sign but the right one — so «5 ? 3» never offers «≥»
+ * beside «>», and exactly one card is right. Three or four cards.
  */
-function helpFor(left: Side, right: Side, sign: 'lt' | 'eq' | 'gt', rule: string | undefined, T: MathTexts): HintScript {
-  const H = T.compare.help;
-  const signs = { lt: '<', eq: '=', gt: '>' } as const;
-  const bigger = sign === 'gt' ? { side: left, at: 0, bar: 'cmp:left' } : { side: right, at: 2, bar: 'cmp:right' };
-  return {
-    scene: {
-      kind: 'compare',
-      left: { text: left.text, value: left.value, ...(left.worth ? { worth: left.worth } : {}) },
-      right: { text: right.text, value: right.value, ...(right.worth ? { worth: right.worth } : {}) },
-      sign,
-    },
-    beats: [
-      // Measures: first, how many of the small unit make one big one.
-      ...(rule ? [beat(rule)] : []),
-      beat(H.left(told(left), left.worth), ['glyph:0', 'cmp:left']),
-      beat(H.right(told(right), right.worth), ['glyph:2', 'cmp:right']),
-      sign === 'eq' ? beat(H.same, ['cmp:left', 'cmp:right']) : beat(H.more(told(bigger.side)), [bigger.bar, `glyph:${bigger.at}`]),
-      sign === 'eq'
-        ? beat(H.signSame(told(left), told(right)), ['cmp:sign', 'glyph:1'], { show: 'sign' })
-        : beat(H.sign(told(left), say(signs[sign], T.compare.signs[sign]), told(right)), ['cmp:sign', 'glyph:1'], { show: 'sign' }),
-    ],
-    // Three answers: two wrong ones in a row and the third is no longer a choice — so help comes after one.
-    after: { mistakes: 1 },
-  };
+export function boardOf(task: PackComparison): CompareSign[] {
+  const correct = task.correctId as CompareSign;
+  const opened = task.level >= NON_STRICT_STEP ? SIGNS : SIGNS.filter((s) => !NON_STRICT.includes(s));
+  return opened.filter((s) => s === correct || !TRUE_OF[task.rel].includes(s));
 }
 
-/**
- * Measures: the same quantity in a big and a small unit. `rule` is what the
- * helper reminds the child of.
- */
-const PER = [100, 1000, 60, 10, 1000];
-
-/** A big-unit amount against a small-unit one: more, less, or exactly equal. */
-function measures(money: CurrencyId, T: MathTexts): { left: Side; right: Side; rule: string } {
-  // One of the five pairs of measures (the languages' `compare.units`: m, kg, h, cm, l — as many of the smaller in one of the bigger as `PER` says), or the parent's money with its small change.
-  const at = randInt(0, PER.length);
-  const unit: MeasureWords = at < PER.length ? T.compare.units[at] : T.money(money).measure;
-  const per = at < PER.length ? PER[at] : 100;
-  const n = randInt(1, 3);
-  const exact = n * per;
-  // Either exactly equal, or off by a visible amount.
-  const shift = pick([0, 0, -1, 1]) * pick([per / 10, per / 2, per / 5]);
-  const smallAmount = Math.max(1, Math.round(exact + shift));
-  // The bigger unit is measured in the smaller one, so the two bars are drawn to one scale.
-  const big: Side = { text: `${n} ${unit.big}`, speak: unit.bigSaid(n), value: exact, worth: say(`${exact} ${unit.small}`, unit.smallSaid(exact)) };
-  const small: Side = { text: `${smallAmount} ${unit.small}`, speak: unit.smallSaid(smallAmount), value: smallAmount };
-  return Math.random() < 0.5 ? { left: big, right: small, rule: unit.rule } : { left: small, right: big, rule: unit.rule };
+/** A side as the board draws it: fractions stacked, the rest as written (decimals the language's way). */
+function glyphsOf(side: string, number: (s: string) => string): Glyph[] {
+  return side.split(' ').flatMap((token): Glyph[] => {
+    const f = token.match(/^(-?)(\d+)\/(\d+)$/);
+    if (!f) return [number(token)];
+    const value = { n: Number(f[2]), d: Number(f[3]) };
+    return f[1] ? ['-', value] : [value];
+  });
 }
 
-/** The three signs; what each is called is the language's (`compare.signs`). */
-const SIGNS: { id: 'lt' | 'eq' | 'gt'; glyphs: string[] }[] = [
-  { id: 'lt', glyphs: ['<'] },
-  { id: 'eq', glyphs: ['='] },
-  { id: 'gt', glyphs: ['>'] },
-];
-
-/** Roughly one task in four is an equality, so «=» is a real answer. */
-function pair(make: () => Side, other: () => Side = make): [Side, Side] {
-  const left = make();
-  if (Math.random() < 0.25) return [left, number(left.value)];
-  return [left, other()];
+/** The tasks new at a step — the nearest step below that has some, past the end of the pack. */
+function tasksAt(step: number): PackComparison[] {
+  for (let s = Math.min(step, COMPARE_STEPS); s >= 1; s--) {
+    const tasks = BY_STEP.get(s);
+    if (tasks) return tasks;
+  }
+  return TASKS;
 }
 
 /**
  * «Більше, менше, дорівнює» (UI_GRID_CHOICE): pick the sign that belongs
- * between two things. Path: numbers to 10 → to 100 → a sum against a number →
- * two expressions → measures (metres and centimetres, hours and minutes…) →
- * products and everything mixed.
+ * between two things. The tasks are the content pack's (`content/compare.ts`,
+ * 100 steps): numbers to 10 → to 100 → sums and differences → three- and
+ * four-digit numbers → «≥» and «≤» → negative numbers → decimals → fractions
+ * → everything mixed. A step's draw is one of the tasks new at that step; the
+ * shell recalls the steps behind it. Every task brings its own ladder of three
+ * hints, opened one mistake at a time from the first.
  */
 export function generateCompare(config: TaskConfig): TaskInstance<GridChoicePayload> {
   const { step } = config;
-  const T = mathTexts(config.lang);
-  const money = currencyOf(config.currency).id;
-  let left: Side;
-  let right: Side;
-  let rule = T.compare.rule;
-  // How many small units make a big one — said first in a measures task's help.
-  let unitRule: string | undefined;
-
-  if (step <= 2) {
-    [left, right] = pair(() => number(randInt(1, 10)));
-  } else if (step <= 4) {
-    [left, right] = pair(() => number(randInt(10, step === 3 ? 30 : 100)));
-  } else if (step <= 6) {
-    [left, right] = pair(() => sum(step === 5 ? 6 : 12, T), () => number(randInt(3, step === 5 ? 12 : 24)));
-    if (Math.random() < 0.5) [left, right] = [right, left];
-  } else if (step <= 8) {
-    [left, right] = Math.random() < 0.5 ? pair(() => sum(12, T)) : pair(() => difference(20, T), () => sum(8, T));
-  } else if (step <= 10) {
-    ({ left, right, rule } = measures(money, T));
-    unitRule = rule;
-  } else if (Math.random() < 0.5) {
-    ({ left, right, rule } = measures(money, T));
-    unitRule = rule;
-  } else {
-    [left, right] = pair(() => product(T), () => (Math.random() < 0.5 ? product(T) : sum(20, T)));
-  }
-
-  const correctId = left.value < right.value ? 'lt' : left.value > right.value ? 'gt' : 'eq';
-  const verdict = T.compare.verdict(left.speak, right.speak, correctId);
+  const T = mathTexts(config.lang).compare;
+  const task = pick(tasksAt(step));
+  const words = T.task(task.id);
+  const signs = boardOf(task);
+  const [left, right] = task.sides;
 
   return {
     id: uid('cmp'),
-    key: `cmp:${left.text}|${right.text}`,
-    prompt: T.compare.prompt(left.speak, right.speak),
+    key: task.key,
+    prompt: written(words.prompt),
+    speak: spoken(words.prompt),
     reward: rewardForStep(step),
-    outro: T.compare.yes(verdict),
     payload: {
       template: Mechanics.GridChoice,
-      cols: 3,
-      stimulus: { glyphs: [left.text, '?', right.text] },
-      options: SIGNS.map((sign) => ({ ...sign, label: T.compare.signs[sign.id], speak: T.compare.signs[sign.id] })),
-      correctId,
-      hint: T.compare.hint(rule, left.value, right.value),
-      help: helpFor(left, right, correctId, unitRule, T),
+      // Four cards stand two by two; three in a row.
+      cols: signs.length === 4 ? 2 : 3,
+      stimulus: { glyphs: [...glyphsOf(left, T.number), '?', ...glyphsOf(right, T.number)] },
+      options: signs.map((id) => ({ id, glyphs: [GLYPH[id]], label: T.signs[id], speak: T.signs[id] })),
+      correctId: task.correctId,
+      hint: written(words.hints[0]),
+      hints: words.hints.map((text, i) => beat(text, task.board[i] === 'pulse' ? [`choice:${task.correctId}`] : undefined)),
+      // Three or four cards: two wrong taps and little is left to choose — help comes after one.
+      hintsAfter: 1,
     },
   };
 }

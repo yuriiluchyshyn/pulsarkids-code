@@ -229,17 +229,13 @@
 }
 
 /* ---- Who is signed in (+ save / sign out on a wide screen) ---- */
+/* Who is signed in, and «Вийти» beside it — the first line of the «Акаунт» section. */
 .accountBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding: 10px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow-sm);
 }
 
 .accountWho {
@@ -257,11 +253,6 @@
   color: var(--surface-ink);
 }
 
-.accountActions {
-  display: flex;
-  gap: 8px;
-}
-
 /* A compact button: the cabinet is used by adults, with a mouse too. */
 .barButton {
   min-height: 40px;
@@ -276,53 +267,48 @@
   cursor: pointer;
 }
 
-.barSave {
+/* The plan of the account, under who is signed in (`BillingSection`), set off by a line. */
+.accountPlan {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border, rgba(127, 127, 127, 0.25));
+}
+
+.accountPlan p {
+  margin: 0;
+}
+
+.accountPlan .chipRow {
+  margin-top: 6px;
+}
+
+/* «Зберегти»: a round button in the bottom right corner, only while there is something to save. */
+.saveFloat {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
   color: var(--primary-ink, #fff);
   background: var(--primary);
-  box-shadow: none;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
 }
 
-.barButton:disabled {
-  opacity: 0.55;
+.saveFloat:disabled {
   cursor: default;
-}
-
-/* Wide screen: save and sign out live at the top, stuck there while scrolling. */
-.wideOnly {
-  display: none;
-}
-
-@media (min-width: 760px) {
-  .wideOnly {
-    display: flex;
-  }
-
-  .narrowOnly {
-    display: none;
-  }
-
-  .accountBar {
-    position: sticky;
-    top: 8px;
-    z-index: 6;
-  }
-}
-
-/* Sticky explicit-save bar at the bottom of the parent cabinet. */
-.saveBar {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  padding: 12px 0 calc(10px + env(safe-area-inset-bottom));
-  margin-top: 4px;
-  background: linear-gradient(
-    to top,
-    var(--surface) 55%,
-    color-mix(in srgb, var(--surface) 70%, transparent) 85%,
-    transparent
-  );
-  backdrop-filter: blur(4px);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 /* ---- Children roster ---- */

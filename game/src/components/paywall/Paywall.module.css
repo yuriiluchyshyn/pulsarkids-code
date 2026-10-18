@@ -21,14 +21,114 @@
   overflow: hidden;
 }
 
-/* ---- the subscription's own page: the card, the invoices, the child to remove ---- */
-.cardLine {
-  margin: 0;
+/* ---- the subscription's own page: the cards, the invoices, the child to remove ---- */
+.cardList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+/* A card: its brand on a little chip, «Visa •••• 4242» and when it expires, then what can be done with it. */
+.cardItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  border-radius: var(--radius);
+  background: var(--bg-1);
+}
+
+.cardItemMain {
+  border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.cardBrand {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, #000));
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.cardInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cardInfo b {
   font-size: 1.05rem;
 }
 
-.cardLine small {
+.cardInfo small {
   color: var(--text-soft);
+}
+
+.cardMainTag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.cardActions {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.linkDanger {
+  color: #f87171;
+}
+
+/* The window that adds a card: Stripe's field between the wait and the buttons. */
+.cardForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Stripe's field while it loads: laid out (it measures itself) but out of sight. */
+.fieldLoading {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* What Family gives that Basic does not: struck through with a soft ✕. */
+.lostList {
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.lostList li {
+  position: relative;
+  margin: 6px 0;
+  padding-left: 1.7em;
+  color: var(--text);
+}
+
+.lostList li::before {
+  content: '✕';
+  position: absolute;
+  left: 0;
+  color: #f87171;
+  font-weight: 800;
 }
 
 .invoiceList {
@@ -585,6 +685,12 @@
   color: inherit;
 }
 
+/* The button of a plan: the whole width, at the bottom of its card — the two cards' buttons stand level. */
+.planButton {
+  width: 100%;
+  margin-top: auto;
+}
+
 .primary:disabled,
 .secondary:disabled {
   opacity: 0.55;
@@ -607,6 +713,17 @@
   padding: 6px 0;
 }
 
+/* Back to the plans: the drawn arrow beside the words. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.back svg {
+  font-size: 1.25em;
+}
+
 .checkoutGrid {
   display: grid;
   gap: 18px;
@@ -622,6 +739,19 @@
   .summary {
     order: -1;
   }
+}
+
+/* Stripe's fields load out of sight (still laid out, so they measure themselves); the step shows when they are ready. */
+.checkoutLoading {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  width: 100%;
+  left: 0;
+}
+
+.checkout {
+  position: relative;
 }
 
 .formSide {

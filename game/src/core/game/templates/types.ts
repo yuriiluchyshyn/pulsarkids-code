@@ -1,7 +1,7 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { CurrencyId } from '@/core/game/content/currency';
 import { DEFAULT_LANG, language, type LangCode } from '@/core/language';
-import type { HintScript } from '@/core/game/hints/types';
+import type { HintBeat, HintScript } from '@/core/game/hints/types';
 /**
  * Declarative task payloads for the CORE UI templates (PRD v4.0 §3.2).
  *
@@ -150,6 +150,17 @@ interface TemplateBase {
    * depends on the board (`by: 'board'`).
    */
   help?: HintScript;
+  /**
+   * A ladder of hints (a content pack's three: a nudge, a way to think, almost
+   * the answer). The first rung opens when help is due, and every further
+   * mistake opens the next — each said as it opens, the earlier ones still
+   * standing above it (`core/game/hints/script` → `hintRung`, `ladderOf`). A
+   * rung's `focus` blinks while it is said (`choice:<id>` — an answer card).
+   * A task with a ladder keeps every answer on the board: the words are the help.
+   */
+  hints?: HintBeat[];
+  /** After how many wrong answers the ladder's first rung opens (the game's own rule when absent). */
+  hintsAfter?: number;
   /**
    * What is read out once the task is solved, as a script: the same sentence
    * as `outro`, beat by beat, with the parts of the board each beat names

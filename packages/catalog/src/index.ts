@@ -16,11 +16,57 @@ import { readFileSync } from 'node:fs';
 export const CATALOG_LANGS = ['uk', 'en', 'pl'] as const;
 export type CatalogLang = (typeof CATALOG_LANGS)[number];
 
+/** A piece of a math line: a sign or number, a number in the colour of its group (`a` / `b`), or a fraction. */
+export type CatalogGlyph = string | { text: string; tone: 'a' | 'b' } | { n: number; d: number };
+
+/**
+ * The face of a card as the game draws it, cut down to what a static page can
+ * draw: a pictogram or a real picture (a path on the child's portal,
+ * `/people/mozart.webp`), a word, a math line, a clock, a blob of colour, a
+ * figure on a cell grid, a black shadow of the pictogram, a coin or a note.
+ */
+export interface CatalogFace {
+  emoji?: string;
+  image?: string;
+  label?: string;
+  glyphs?: CatalogGlyph[];
+  clock?: { h: number; m: number };
+  swatch?: { color: string; shine?: boolean };
+  shape?: { cols: number; rows: number; cells: number[] };
+  silhouette?: boolean;
+  money?: 'coin' | 'note';
+  /** A drawing of the game's own, by its name in `art.json` (`planet:mars`); `emoji` stands in for it. */
+  art?: string;
+  /** The right answer of a choice. */
+  right?: boolean;
+}
+
+/** What the board shows above its cards — the task's own picture. */
+export interface CatalogPicture extends CatalogFace {
+  caption?: string;
+  /** A row of picture chips: what a story problem knows and what it asks. */
+  scene?: { emoji: string; label?: string }[];
+  /** A food cut into `denom` slices, `filled` of them coloured. */
+  pie?: { food: string; denom: number; filled: number };
+  /** A figure built of shapes on a 100×100 canvas. */
+  pieces?: { shape: string; x: number; y: number; size: number; color: string; rotate?: number }[];
+  /** A table of letters or numbers; an empty string is an empty cell. */
+  grid?: { cols: number; cells: string[] };
+  /** Stars to join on a 100×100 sky. */
+  stars?: { x: number; y: number; label?: string }[];
+}
+
 /** A real task of a game, as a page can show it. */
 export interface CatalogSample {
   /** The step of the game's path it was drawn at. */
   step: number;
   prompt: string;
+  /** The task's picture, as the board draws it. */
+  picture?: CatalogPicture;
+  /** The cards of the board, as the game draws them: the answers to choose from, the things to drag or put in order. */
+  cards?: CatalogFace[];
+  /** Where the cards go, on a board of pairs (the letters the words are matched to, the shadows). */
+  targets?: CatalogFace[];
   /** The answers of the board, where they are short words or pictograms. */
   answers?: string[];
   /** The right one among them — also given alone, when the answers are whole sentences. */
@@ -62,6 +108,11 @@ export interface CatalogGalaxy {
 
 export function loadCatalog(lang: CatalogLang): CatalogGalaxy[] {
   return JSON.parse(readFileSync(new URL(`./${lang}.json`, import.meta.url), 'utf8')) as CatalogGalaxy[];
+}
+
+/** The drawings the tasks name (`CatalogFace.art`): the world map, the planets — an `<svg>` each, by name. */
+export function loadArt(): Record<string, string> {
+  return JSON.parse(readFileSync(new URL('./art.json', import.meta.url), 'utf8')) as Record<string, string>;
 }
 
 /** The years a game is for, read off its stars. */

@@ -6,6 +6,7 @@ import { fractionOpsIntro } from './generators/fractionOps';
 import { GEOMETRY_STEPS, geometryIntro } from './generators/geometry';
 import { MAZE_STEPS, mazeIntro } from './generators/maze';
 import { CLOCK_STEPS, clockIntro } from './generators/clock';
+import { COMPARE_STEPS } from './generators/compare';
 import { WORD_PROBLEM_STEPS } from './generators/wordProblems';
 import type { SubjectDef } from '../shared/templateModule';
 import { MATH_SUB } from './ids';
@@ -177,12 +178,12 @@ const CARDS: SubCategory[] = [
     label: J.CARDS[11].label,
     icon: '🐥',
     blurb: J.CARDS[11].blurb,
-    intro:
-      J.CARDS[11].intro,
-    steps: 12,
-    difficulty: [1, 2],
+    intro: J.CARDS[11].intro,
+    // The content pack's 100 steps: whole numbers → «≥» and «≤» → negatives → decimals → fractions.
+    steps: COMPARE_STEPS,
+    difficulty: [1, 3],
     publishDate: COMPARE_CLOCK_RELEASE,
-    tasksPerLevel: 5,
+    tasksPerLevel: 10,
     mechanics: Mechanics.GridChoice,
     hasText: true,
   },

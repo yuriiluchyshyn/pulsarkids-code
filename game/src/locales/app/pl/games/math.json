@@ -1782,8 +1782,8 @@
       },
       "compare": {
         "label": "Większe, mniejsze, równe",
-        "blurb": "Porównujemy liczby, działania i wielkości",
-        "intro": "Porównujmy! Znak „większe” i „mniejsze” wygląda jak dziobek ptaszka: zawsze jest otwarty w stronę większej liczby. A jeśli po obu stronach jest tyle samo, stawiamy „równa się”."
+        "blurb": "Wstawiamy znak między liczby: całkowite, ujemne, ułamki i działania",
+        "intro": "Porównujmy! Znak „większe” i „mniejsze” wygląda jak dziobek ptaszka: zawsze jest otwarty w stronę większej liczby. A jeśli po obu stronach jest tyle samo, stawiamy „równa się”. Dalej na ścieżce czekają znaki „większe lub równe” i „mniejsze lub równe”, liczby ujemne, ułamki dziesiętne i zwykłe."
       },
       "clock": {
         "label": "Która godzina?",
@@ -1885,100 +1885,5072 @@
     "barReduced": "A {total} to dokładnie to samo co {simpler}: ten sam pasek, tylko zapisany krócej."
   },
   "compare": {
-    "plus": "{a} plus {b}",
-    "minus": "{a} minus {b}",
-    "times": "{a} razy {b}",
-    "units": {
-      "0": {
-        "0": "metr",
-        "1": {
-          "1": "m",
-          "2": "metry"
-        },
-        "2": {
-          "1": "metrów",
-          "2": "cm"
-        },
-        "3": "centymetrów",
-        "4": "Jeden metr to sto centymetrów."
-      },
-      "1": {
-        "0": "kilogram",
-        "1": {
-          "1": "kg",
-          "2": "kilogramy"
-        },
-        "2": {
-          "1": "kilogramów",
-          "2": "g"
-        },
-        "3": "gramów",
-        "4": "Jeden kilogram to tysiąc gramów."
-      },
-      "2": {
-        "0": "godzina",
-        "1": {
-          "1": "godz.",
-          "2": "godziny"
-        },
-        "2": {
-          "1": "godzin",
-          "2": "min"
-        },
-        "3": "minut",
-        "4": "Jedna godzina to sześćdziesiąt minut."
-      },
-      "3": {
-        "0": "centymetr",
-        "1": {
-          "1": "cm",
-          "2": "centymetry"
-        },
-        "2": {
-          "1": "centymetrów",
-          "2": "mm"
-        },
-        "3": "milimetrów",
-        "4": "Jeden centymetr to dziesięć milimetrów."
-      },
-      "4": {
-        "0": "litr",
-        "1": {
-          "1": "l",
-          "2": "litry"
-        },
-        "2": {
-          "1": "litrów",
-          "2": "ml"
-        },
-        "3": "mililitrów",
-        "4": "Jeden litr to tysiąc mililitrów."
-      }
-    },
     "signs": {
       "lt": "mniejsze",
       "eq": "równe",
-      "gt": "większe"
+      "gt": "większe",
+      "gte": "większe lub równe",
+      "lte": "mniejsze lub równe"
     },
-    "rule": "Znak wygląda jak dziobek ptaszka: zawsze jest otwarty w stronę większej liczby.",
-    "verdict": {
-      "1": "{left} równa się {right}",
-      "2": "{left} to {sign} niż {right}",
-      "3": "mniej",
-      "4": "więcej"
+    "said": {
+      "lt": "mniejsze niż",
+      "eq": "równa się",
+      "gt": "większe niż",
+      "gte": "większe lub równe",
+      "lte": "mniejsze lub równe",
+      "neq": "nie równa się"
     },
-    "prompt": "Porównaj: {left} i {right}. Jaki znak postawić między nimi?",
-    "yes": "Tak! {verdict}{verdict2}.",
-    "hint": "{rule} Policz, ile jest po lewej, a ile po prawej: po lewej {left}, po prawej {right}.",
-    "help": {
-      "left": "Po lewej {left}.",
-      "leftWorth": "Po lewej {left}, czyli {worth}.",
-      "right": "Po prawej {right}.",
-      "rightWorth": "Po prawej {right}, czyli {worth}.",
-      "more": "{big} to więcej: jego słupek jest wyższy.",
-      "same": "Tyle samo: słupki są równe.",
-      "sign": "Szeroka strona znaku — do większej: {left} {sign} {right}.",
-      "signSame": "Więc stawiamy znak „równa się”: {left} = {right}."
+    "named": {
+      "lt": "mniejsze",
+      "eq": "równa się",
+      "gt": "większe",
+      "gte": "większe lub równe",
+      "lte": "mniejsze lub równe",
+      "neq": "nie równa się"
+    },
+    "blank": "i",
+    "mixed": "{whole} i {part}",
+    "tasks": {
+      "T0001": {
+        "prompt": "Jaki znak należy postawić między liczbami 5 i 3?",
+        "hints": [
+          "Policz, gdzie jest więcej przedmiotów: w grupie 5 czy 3?",
+          "Liczba 5 jest większa niż 3. Znak > otwiera się w stronę większej liczby.",
+          "5 jest większe niż 3, więc wybierz znak >."
+        ]
+      },
+      "T0002": {
+        "prompt": "Jaki znak należy postawić między liczbami 2 i 7?",
+        "hints": [
+          "Czy liczba 2 występuje przed czy po 7 podczas liczenia?",
+          "2 jest mniejsze niż 7. Znak < wskazuje ostrzem mniejszą liczbę.",
+          "2 jest mniejsze niż 7, wybierz znak <."
+        ]
+      },
+      "T0003": {
+        "prompt": "Porównaj liczby: 4 i 4",
+        "hints": [
+          "Czy te wartości po lewej i prawej stronie są takie same?",
+          "Gdy wartości są takie same, wstawiamy między nimi znak równości (=).",
+          "4 równa się 4, naciśnij =."
+        ]
+      },
+      "T0004": {
+        "prompt": "Porównaj: 8 ___ 6",
+        "hints": [
+          "Czy 8 jest większe czy mniejsze niż 6?",
+          "8 jest o 2 jednostki większe niż 6, więc używamy znaku >.",
+          "8 jest większe niż 6, naciśnij >."
+        ]
+      },
+      "T0005": {
+        "prompt": "Porównaj: 1 ___ 9",
+        "hints": [
+          "1 to bardzo mało, a 9 to prawie cała dziesiątka.",
+          "1 jest mniejsze niż 9, więc używamy znaku <.",
+          "1 jest mniejsze niż 9, prawidłowy wybór to <."
+        ]
+      },
+      "T0006": {
+        "prompt": "Porównaj: 10 ___ 7",
+        "hints": [
+          "10 to pełna dziesiątka, a 7 to mniej.",
+          "10 jest większe niż 7, wybierz znak >.",
+          "10 jest większe niż 7, wybierz >."
+        ]
+      },
+      "T0007": {
+        "prompt": "Porównaj: 0 ___ 3",
+        "hints": [
+          "0 oznacza, że w ogóle nie ma przedmiotów.",
+          "Zero jest mniejsze niż jakakolwiek liczba dodatnia (3). Znak <.",
+          "0 jest mniejsze niż 3, naciśnij znak <."
+        ]
+      },
+      "T0008": {
+        "prompt": "Porównaj: 6 ___ 6",
+        "hints": [
+          "Obie liczby są równe sobie.",
+          "Liczba jest równa samej sobie, więc znak =.",
+          "6 równa się 6, wybierz =."
+        ]
+      },
+      "T0009": {
+        "prompt": "Porównaj: 9 ___ 4",
+        "hints": [
+          "Wyobraź sobie 9 jabłek i 4 jabłka.",
+          "9 jest większe niż 4, więc wybieramy znak >.",
+          "9 jest większe niż 4, wybierz >."
+        ]
+      },
+      "T0010": {
+        "prompt": "Porównaj: 3 ___ 8",
+        "hints": [
+          "Czy 3 jest mniejsze, czy większe niż 8?",
+          "3 jest mniejsze niż 8, więc stawiamy znak <.",
+          "3 jest mniejsze niż 8, naciśnij znak <."
+        ]
+      },
+      "T0011": {
+        "prompt": "Jaki znak pasuje: 15 ___ 12?",
+        "hints": [
+          "Obie liczby mają 1 dziesiątkę. Porównaj jedności: 5 czy 2 to więcej?",
+          "5 jedności to więcej niż 2 jedności, więc 15 jest większe niż 12.",
+          "15 jest większe niż 12, wybierz znak >."
+        ]
+      },
+      "T0012": {
+        "prompt": "Porównaj: 11 ___ 19",
+        "hints": [
+          "1 jedność kontra 9 jedności — co jest mniejsze?",
+          "11 jest bliżej 10, a 19 jest bliżej 20. 11 to mniej.",
+          "11 jest mniejsze niż 19, naciśnij znak <."
+        ]
+      },
+      "T0013": {
+        "prompt": "Porównaj: 17 ___ 17",
+        "hints": [
+          "Czy widzisz jakąś różnicę między tymi liczbami?",
+          "Są dokładnie takie same, więc wartości są równe.",
+          "17 równa się 17, wybierz =."
+        ]
+      },
+      "T0014": {
+        "prompt": "Porównaj: 20 ___ 14",
+        "hints": [
+          "Liczba 20 ma 2 dziesiątki, a 14 tylko 1 dziesiątkę.",
+          "2 dziesiątki to więcej niż 1 dziesiątka, więc 20 jest większe niż 14.",
+          "20 jest większe niż 14, wybierz >."
+        ]
+      },
+      "T0015": {
+        "prompt": "Porównaj: 13 ___ 16",
+        "hints": [
+          "3 jedności czy 6 jedności — co to jest więcej?",
+          "Ponieważ 3 to mniej niż 6, to 13 jest mniejsze niż 16.",
+          "13 jest mniejsze niż 16, wybierz znak <."
+        ]
+      },
+      "T0016": {
+        "prompt": "Porównaj: 18 ___ 10",
+        "hints": [
+          "10 to dokładnie jedna dziesiątka. A 18 ma jeszcze 8 jedności.",
+          "Każda liczba mająca jedności ponad dziesiątkę jest większa niż 10.",
+          "18 jest większe niż 10, wybierz >."
+        ]
+      },
+      "T0017": {
+        "prompt": "Porównaj wyrażenie i liczbę: 10 + 4 ___ 15",
+        "hints": [
+          "Najpierw oblicz, ile to jest 10 + 4.",
+          "10 + 4 = 14. Teraz porównaj: 14 i 15.",
+          "14 jest mniejsze niż 15, wybierz znak <."
+        ]
+      },
+      "T0018": {
+        "prompt": "Porównaj: 15 - 5 ___ 10",
+        "hints": [
+          "Ile zostanie, jeśli od 15 odejmiesz 5?",
+          "15 - 5 = 10. Zatem porównujemy 10 i 10.",
+          "Wartości są takie same, naciśnij =."
+        ]
+      },
+      "T0019": {
+        "prompt": "Porównaj: 8 + 2 ___ 9",
+        "hints": [
+          "Ile to jest 8 dodać 2?",
+          "8 + 2 = 10. Liczba 10 jest większa niż 9.",
+          "10 jest większe niż 9, wybierz >."
+        ]
+      },
+      "T0020": {
+        "prompt": "Porównaj: 12 - 3 ___ 11",
+        "hints": [
+          "Odejmij 3 od 12.",
+          "12 - 3 = 9. A 9 to mniej niż 11.",
+          "9 jest mniejsze niż 11, naciśnij znak <."
+        ]
+      },
+      "T0021": {
+        "prompt": "Porównaj: 10 + 7 ___ 17",
+        "hints": [
+          "Jedna dziesiątka i siedem jedności — ile to jest?",
+          "10 + 7 = 17. Porównujemy 17 i 17.",
+          "Wartości są równe, wybierz =."
+        ]
+      },
+      "T0022": {
+        "prompt": "Porównaj: 16 - 6 ___ 8",
+        "hints": [
+          "Odejmij 6 jedności od 16.",
+          "16 - 6 = 10. A 10 to więcej niż 8.",
+          "10 jest większe niż 8, wybierz >."
+        ]
+      },
+      "T0023": {
+        "prompt": "Porównaj pełne dziesiątki: 50 ___ 30",
+        "hints": [
+          "5 dziesiątek czy 3 dziesiątki — co to jest więcej?",
+          "5 dziesiątek to więcej niż 3 dziesiątki, więc 50 jest większe niż 30.",
+          "50 jest większe niż 30, naciśnij >."
+        ]
+      },
+      "T0024": {
+        "prompt": "Porównaj: 20 ___ 80",
+        "hints": [
+          "Czy 2 dziesiątki to mniej czy więcej niż 8 dziesiątek?",
+          "2 to mniej niż 8, więc 20 jest mniejsze niż 80.",
+          "20 jest mniejsze niż 80, wybierz <."
+        ]
+      },
+      "T0025": {
+        "prompt": "Porównaj: 90 ___ 90",
+        "hints": [
+          "Obie liczby to 9 dziesiątek.",
+          "Są całkowicie takie same, więc między nimi stawiamy znak równości.",
+          "90 równa się 90, naciśnij =."
+        ]
+      },
+      "T0026": {
+        "prompt": "Porównaj: 100 ___ 60",
+        "hints": [
+          "100 to 10 dziesiątek. Co to jest więcej: 10 dziesiątek czy 6 dziesiątek?",
+          "100 to największa pełna liczba do stu. Jest większa niż 60.",
+          "100 jest większe niż 60, wybierz >."
+        ]
+      },
+      "T0027": {
+        "prompt": "Porównaj: 40 ___ 70",
+        "hints": [
+          "4 dziesiątki w porównaniu z 7 dziesiątkami — to mniej czy więcej?",
+          "4 to mniej niż 7, więc 40 jest mniejsze niż 70.",
+          "40 jest mniejsze niż 70, naciśnij znak <."
+        ]
+      },
+      "T0028": {
+        "prompt": "Porównaj: 10 ___ 10",
+        "hints": [
+          "Jedna dziesiątka i jeszcze jedna dziesiątka.",
+          "To dokładnie ta sama liczba.",
+          "10 równa się 10, wybierz =."
+        ]
+      },
+      "T0029": {
+        "prompt": "Porównaj liczby: 45 ___ 32",
+        "hints": [
+          "Najpierw spójrz na dziesiątki: czy 4 dziesiątki czy 3 dziesiątki to więcej?",
+          "Ponieważ 4 dziesiątki to więcej niż 3 dziesiątki, 45 jest większe niż 32.",
+          "45 jest większe niż 32, wybierz znak >."
+        ]
+      },
+      "T0030": {
+        "prompt": "Porównaj: 70 ___ 70",
+        "hints": [
+          "Czy widzisz jakąś różnicę między tymi liczbami?",
+          "Obie liczby to siedem dziesiątek. Są równe.",
+          "70 równa się 70, naciśnij =."
+        ]
+      },
+      "T0031": {
+        "prompt": "Jaki znak należy postawić? 89 ___ 91",
+        "hints": [
+          "W liczbie 89 jest osiem dziesiątek, a w 91 — dziewięć.",
+          "Ponieważ 8 dziesiątek to mniej niż 9 dziesiątek, 89 jest mniejsze niż 91.",
+          "89 jest mniejsze niż 91, wybierz <."
+        ]
+      },
+      "T0032": {
+        "prompt": "Uważnie porównaj: 54 ___ 45",
+        "hints": [
+          "Mają te same cyfry, ale na różnych miejscach. Gdzie jest więcej dziesiątek?",
+          "5 dziesiątek to więcej niż 4 dziesiątki. Dlatego 54 jest większe niż 45.",
+          "54 jest większe niż 45, naciśnij >."
+        ]
+      },
+      "T0033": {
+        "prompt": "Porównaj: 99 ___ 100",
+        "hints": [
+          "Ile cyfr ma każda liczba?",
+          "100 to pierwsza liczba trzycyfrowa. Jest większa niż jakakolwiek dwucyfrowa, np. 99.",
+          "99 jest mniejsze niż 100, wybierz <."
+        ]
+      },
+      "T0034": {
+        "prompt": "Porównaj: 21 ___ 12",
+        "hints": [
+          "Porównaj dziesiątki w tych liczbach.",
+          "W liczbie 21 są 2 dziesiątki, a w 12 tylko 1 dziesiątka.",
+          "21 jest większe niż 12, wybierz >."
+        ]
+      },
+      "T0035": {
+        "prompt": "Czy 7 ≥ 5 jest prawdziwe? Wybierz poprawny znak dla 7 i 5.",
+        "hints": [
+          "Znak ≥ oznacza 'większy lub równy'. Czy 7 jest przynajmniej nie mniejsze niż 5?",
+          "Ponieważ 7 jest większe niż 5, warunek 'większy lub równy' jest spełniony! Wybierz ≥.",
+          "7 jest większe niż 5, więc pasuje znak ≥."
+        ]
+      },
+      "T0036": {
+        "prompt": "Jaki znak pasuje: 9 ___ 9?",
+        "hints": [
+          "Znak ≥ oznacza, że liczba może być większa LUB równa innej.",
+          "9 jest równe 9, więc stwierdzenie 9 ≥ 9 jest w pełni prawdziwe.",
+          "Wybierz znak ≥, ponieważ 9 jest równe 9."
+        ]
+      },
+      "T0037": {
+        "prompt": "Wstaw odpowiedni znak: 40 ___ 30",
+        "hints": [
+          "4 dziesiątki to więcej niż 3 dziesiątki.",
+          "40 jest większe niż 30, więc znak ≥ jest poprawny.",
+          "40 jest większe niż 30, wybierz ≥."
+        ]
+      },
+      "T0038": {
+        "prompt": "Wstaw znak: 50 ___ 50",
+        "hints": [
+          "Liczby są identyczne, poszukaj znaku z kreską na dole.",
+          "Znak ≥ zawiera '=', więc pasuje do identycznych liczb.",
+          "50 ≥ 50 jest poprawne, naciśnij ≥."
+        ]
+      },
+      "T0039": {
+        "prompt": "Porównaj: 85 ___ 80",
+        "hints": [
+          "85 jest większe niż 80 o 5 jednostek.",
+          "85 jest większe niż 80, więc znak ≥ jest właściwy.",
+          "85 jest większe lub równe 80, wybierz ≥."
+        ]
+      },
+      "T0040": {
+        "prompt": "Porównaj: 100 ___ 99",
+        "hints": [
+          "100 to liczba 3-cyfrowa, a 99 to 2-cyfrowa.",
+          "100 jest większe niż 99, więc 100 ≥ 99 jest prawdziwe.",
+          "100 jest większe niż 99, wybierz znak ≥."
+        ]
+      },
+      "T0041": {
+        "prompt": "Wybierz znak 'mniejsze lub równe' (≤), jeśli pasuje: 30 ___ 40",
+        "hints": [
+          "Pamiętaj, że znak ≤ oznacza, że pierwsza liczba może być mniejsza lub równa drugiej.",
+          "30 jest mniejsze niż 40. Zatem warunek 'mniejsze lub równe' jest spełniony.",
+          "30 ≤ 40 jest poprawne, wybierz ≤."
+        ]
+      },
+      "T0042": {
+        "prompt": "Który znak oznacza 'mniejsze lub równe'? 22 ___ 22",
+        "hints": [
+          "Szukaj znaku < z kreską na dole.",
+          "Ponieważ 22 równa się 22, znak ≤ jest odpowiedni.",
+          "Wybierz znak ≤."
+        ]
+      },
+      "T0043": {
+        "prompt": "Wstaw znak nierówności: 75 ___ 90",
+        "hints": [
+          "75 to mniej niż 90. Który znak z kreską pasuje: ≥ czy ≤?",
+          "Znak ≤ oznacza 'mniejsze lub równe'. To prawda dla 75 i 90.",
+          "75 ≤ 90, wybierz ≤."
+        ]
+      },
+      "T0044": {
+        "prompt": "Wstaw znak 'większe lub równe': 60 ___ 60",
+        "hints": [
+          "Szukaj znaku > z kreską na dole.",
+          "Ponieważ 60 równa się 60, stwierdzenie 60 ≥ 60 jest prawdziwe.",
+          "Wybierz znak ≥."
+        ]
+      },
+      "T0045": {
+        "prompt": "Porównaj wyrażenie i liczbę: 10 + 2 ___ 12",
+        "hints": [
+          "Najpierw oblicz, ile to jest 10 + 2.",
+          "10 + 2 = 12. Zatem porównujemy 12 i 12.",
+          "Wartości są takie same, wybierz znak =."
+        ]
+      },
+      "T0046": {
+        "prompt": "Porównaj: 15 - 5 ___ 8",
+        "hints": [
+          "Ile zostanie, jeśli od 15 odejmiesz 5?",
+          "15 - 5 = 10. A 10 to więcej niż 8.",
+          "10 jest większe niż 8, więc naciśnij >."
+        ]
+      },
+      "T0047": {
+        "prompt": "Porównaj: 9 + 4 ___ 15",
+        "hints": [
+          "Oblicz sumę: 9 + 4.",
+          "9 + 4 = 13. Liczba 13 jest mniejsza niż 15.",
+          "13 jest mniejsze niż 15, wybierz znak <."
+        ]
+      },
+      "T0048": {
+        "prompt": "Porównaj: 18 - 6 ___ 12",
+        "hints": [
+          "Odejmij 6 od 18.",
+          "18 - 6 = 12. Po prawej stronie też jest 12.",
+          "12 równa się 12, naciśnij =."
+        ]
+      },
+      "T0049": {
+        "prompt": "Porównaj: 7 + 7 ___ 13",
+        "hints": [
+          "Dwie siódemki razem — ile to jest?",
+          "7 + 7 = 14. A 14 to więcej niż 13.",
+          "14 jest większe niż 13, wybierz >."
+        ]
+      },
+      "T0050": {
+        "prompt": "Porównaj: 20 - 4 ___ 16",
+        "hints": [
+          "Odejmij 4 od 20.",
+          "20 - 4 = 16. Obie strony są takie same.",
+          "16 równa się 16, stawiamy znak =."
+        ]
+      },
+      "T0051": {
+        "prompt": "Porównaj dwa wyrażenia: 5 + 5 ___ 6 + 4",
+        "hints": [
+          "Oblicz każde wyrażenie osobno: ile to jest 5 + 5, a ile 6 + 4?",
+          "Oba wyrażenia są równe 10.",
+          "10 równa się 10, wybierz znak =."
+        ]
+      },
+      "T0052": {
+        "prompt": "Porównaj: 10 + 2 ___ 15 - 2",
+        "hints": [
+          "Oblicz lewą i prawą stronę.",
+          "10 + 2 = 12, a 15 - 2 = 13. Zatem porównujemy 12 i 13.",
+          "12 jest mniejsze niż 13, wybierz <."
+        ]
+      },
+      "T0053": {
+        "prompt": "Porównaj: 8 + 3 ___ 12 - 1",
+        "hints": [
+          "Ile będzie po lewej, a ile po prawej?",
+          "8 + 3 = 11, a 12 - 1 też równa się 11.",
+          "Wyniki są takie same, naciśnij =."
+        ]
+      },
+      "T0054": {
+        "prompt": "Porównaj: 14 - 4 ___ 5 + 6",
+        "hints": [
+          "Oblicz wyrażenia. 14 - 4 równa się 10.",
+          "A 5 + 6 równa się 11. 10 jest mniejsze niż 11.",
+          "10 jest mniejsze niż 11, wybierz <."
+        ]
+      },
+      "T0055": {
+        "prompt": "Porównaj: 9 + 9 ___ 20 - 2",
+        "hints": [
+          "Ile to jest 9 + 9?",
+          "Oba wyrażenia są równe 18.",
+          "Są takie same, naciśnij =."
+        ]
+      },
+      "T0056": {
+        "prompt": "Porównaj: 16 - 8 ___ 10 - 3",
+        "hints": [
+          "Odejmij liczby w każdym wyrażeniu.",
+          "16 - 8 = 8, a 10 - 3 = 7. Liczba 8 jest większa niż 7.",
+          "8 jest większe niż 7, wybierz znak >."
+        ]
+      },
+      "T0057": {
+        "prompt": "Porównaj: 40 + 10 ___ 50",
+        "hints": [
+          "Ile będzie dziesiątek, jeśli do 4 dodasz 1?",
+          "40 + 10 = 50. Z obu stron mamy tę samą liczbę.",
+          "50 równa się 50, naciśnij =."
+        ]
+      },
+      "T0058": {
+        "prompt": "Porównaj: 25 + 5 ___ 20",
+        "hints": [
+          "Oblicz sumę po lewej stronie.",
+          "25 + 5 = 30. Liczba 30 jest większa niż 20.",
+          "30 jest większe niż 20, wybierz >."
+        ]
+      },
+      "T0059": {
+        "prompt": "Porównaj: 60 + 15 ___ 80",
+        "hints": [
+          "Ile to będzie, jeśli do 60 dodasz 15?",
+          "60 + 15 = 75. 75 jest mniejsze niż 80.",
+          "75 jest mniejsze niż 80, wybierz <."
+        ]
+      },
+      "T0060": {
+        "prompt": "Porównaj: 33 + 33 ___ 66",
+        "hints": [
+          "Spróbuj dodać dziesiątki do dziesiątek, a jedności do jedności.",
+          "30 + 30 = 60, 3 + 3 = 6. Razem 66. Wartości są takie same.",
+          "66 równa się 66, wstaw =."
+        ]
+      },
+      "T0061": {
+        "prompt": "Porównaj: 45 + 8 ___ 50",
+        "hints": [
+          "Dodaj 5 do 45, aby otrzymać 50. Ile jeszcze zostanie z 8?",
+          "45 + 8 = 53. A 53 jest większe niż 50.",
+          "53 jest większe niż 50, wybierz >."
+        ]
+      },
+      "T0062": {
+        "prompt": "Porównaj: 90 + 9 ___ 100",
+        "hints": [
+          "9 dziesiątek i 9 jedności — ile to jest?",
+          "To 99. A 99 to o 1 mniej niż 100.",
+          "99 jest mniejsze niż 100, naciśnij <."
+        ]
+      },
+      "T0063": {
+        "prompt": "Porównaj: 50 - 10 ___ 40",
+        "hints": [
+          "5 dziesiątek minus 1 dziesiątka.",
+          "50 - 10 = 40. Wartości po obu stronach są takie same.",
+          "40 równa się 40, naciśnij =."
+        ]
+      },
+      "T0064": {
+        "prompt": "Porównaj: 85 - 5 ___ 90",
+        "hints": [
+          "Oblicz lewą stronę: odejmij 5 od 85.",
+          "85 - 5 = 80. A 80 to mniej niż 90.",
+          "80 jest mniejsze niż 90, wybierz <."
+        ]
+      },
+      "T0065": {
+        "prompt": "Porównaj: 100 - 10 ___ 85",
+        "hints": [
+          "Ile to będzie, jeśli od setki odejmiesz dziesiątkę?",
+          "100 - 10 = 90. A 90 to więcej niż 85.",
+          "90 jest większe niż 85, naciśnij >."
+        ]
+      },
+      "T0066": {
+        "prompt": "Porównaj: 76 - 6 ___ 70",
+        "hints": [
+          "Jeśli od 76 zabierzesz 6 jedności, co zostanie?",
+          "76 - 6 = 70. Wychodzi dokładnie taka sama liczba.",
+          "70 równa się 70, wybierz =."
+        ]
+      },
+      "T0067": {
+        "prompt": "Porównaj: 30 - 5 ___ 28",
+        "hints": [
+          "Odejmij 5 od 30.",
+          "30 - 5 = 25. Liczba 25 jest mniejsza niż 28.",
+          "25 jest mniejsze niż 28, wybierz <."
+        ]
+      },
+      "T0068": {
+        "prompt": "Porównaj: 64 - 20 ___ 40",
+        "hints": [
+          "Odejmij 2 dziesiątki od 6 dziesiątek w liczbie 64.",
+          "64 - 20 = 44. A 44 jest większe niż 40.",
+          "44 jest większe niż 40, naciśnij znak >."
+        ]
+      },
+      "T0069": {
+        "prompt": "Porównaj dwa wyrażenia: 50 + 20 ___ 40 + 30",
+        "hints": [
+          "Oblicz sumę dziesiątek po lewej i prawej stronie.",
+          "50 + 20 = 70. A 40 + 30 też równa się 70.",
+          "Oba wyrażenia są równe 70, wybierz =."
+        ]
+      },
+      "T0070": {
+        "prompt": "Porównaj: 80 - 10 ___ 90 - 20",
+        "hints": [
+          "Odejmij dziesiątki po obu stronach.",
+          "80 - 10 = 70. 90 - 20 też równa się 70.",
+          "Wyniki są takie same, naciśnij znak =."
+        ]
+      },
+      "T0071": {
+        "prompt": "Porównaj: 45 + 5 ___ 60 - 5",
+        "hints": [
+          "Oblicz lewą część: 45 + 5.",
+          "45 + 5 = 50. A 60 - 5 = 55. 50 jest mniejsze niż 55.",
+          "50 jest mniejsze niż 55, wybierz znak <."
+        ]
+      },
+      "T0072": {
+        "prompt": "Porównaj: 99 - 9 ___ 80 + 10",
+        "hints": [
+          "Odejmij 9 jedności od 99.",
+          "99 - 9 = 90. A 80 + 10 też równa się 90.",
+          "Oba wyrażenia są równe 90, naciśnij =."
+        ]
+      },
+      "T0073": {
+        "prompt": "Porównaj: 30 + 30 ___ 100 - 50",
+        "hints": [
+          "Ile to jest 30 + 30?",
+          "30 + 30 = 60. A 100 - 50 = 50. 60 jest większe niż 50.",
+          "60 jest większe niż 50, wybierz >."
+        ]
+      },
+      "T0074": {
+        "prompt": "Porównaj: 25 + 25 ___ 40 + 10",
+        "hints": [
+          "Pamiętaj, że dwie ćwiartki setki to połowa: 25 + 25 = 50.",
+          "A 40 + 10 również równa się 50.",
+          "Wartości są takie same, wybierz =."
+        ]
+      },
+      "T0075": {
+        "prompt": "Porównaj pełne setki: 100 ___ 200",
+        "hints": [
+          "Jedna setka czy dwie setki — co jest mniejsze?",
+          "1 to mniej niż 2, więc 100 jest mniejsze niż 200.",
+          "100 jest mniejsze niż 200, wybierz znak <."
+        ]
+      },
+      "T0076": {
+        "prompt": "Porównaj: 500 ___ 400",
+        "hints": [
+          "Czy pięć setek to więcej niż cztery setki?",
+          "Tak, 5 jest większe niż 4, więc 500 jest większe niż 400.",
+          "500 jest większe niż 400, naciśnij >."
+        ]
+      },
+      "T0077": {
+        "prompt": "Porównaj: 900 ___ 900",
+        "hints": [
+          "Obie liczby to dziewięć setek.",
+          "Są całkowicie takie same.",
+          "900 równa się 900, wybierz =."
+        ]
+      },
+      "T0078": {
+        "prompt": "Porównaj: 300 ___ 800",
+        "hints": [
+          "Ile setek jest w każdej liczbie?",
+          "3 setki to mniej niż 8 setek.",
+          "300 jest mniejsze niż 800, naciśnij <."
+        ]
+      },
+      "T0079": {
+        "prompt": "Porównaj: 1000 ___ 900",
+        "hints": [
+          "1000 to liczba czterocyfrowa. A 900 ma trzy.",
+          "1000 to 10 setek, co jest większe niż 9 setek.",
+          "1000 jest większe niż 900, wybierz >."
+        ]
+      },
+      "T0080": {
+        "prompt": "Porównaj: 600 ___ 700",
+        "hints": [
+          "6 setek i 7 setek.",
+          "6 to mniej niż 7, więc 600 jest mniejsze niż 700.",
+          "600 jest mniejsze niż 700, wybierz <."
+        ]
+      },
+      "T0081": {
+        "prompt": "Porównaj: 150 ___ 120",
+        "hints": [
+          "Setki są takie same. Porównaj dziesiątki: czy 5 czy 2 jest większe?",
+          "5 dziesiątek to więcej niż 2 dziesiątki, więc 150 jest większe niż 120.",
+          "150 jest większe niż 120, naciśnij >."
+        ]
+      },
+      "T0082": {
+        "prompt": "Porównaj: 340 ___ 340",
+        "hints": [
+          "Spójrz na każdą cyfrę w tych liczbach.",
+          "Całkowicie się zgadzają: 3 setki, 4 dziesiątki, 0 jedności.",
+          "Te liczby są równe, wybierz =."
+        ]
+      },
+      "T0083": {
+        "prompt": "Porównaj: 810 ___ 890",
+        "hints": [
+          "Czy 1 dziesiątka to mniej czy więcej niż 9 dziesiątek?",
+          "Ponieważ 1 to mniej niż 9, 810 jest mniejsze niż 890.",
+          "810 jest mniejsze niż 890, naciśnij <."
+        ]
+      },
+      "T0084": {
+        "prompt": "Porównaj uważnie: 560 ___ 650",
+        "hints": [
+          "Cyfry są te same, ale na różnych miejscach. Spójrz na pierwszą cyfrę — setki.",
+          "5 setek to mniej niż 6 setek. Dlatego 560 jest mniejsze niż 650.",
+          "560 jest mniejsze niż 650, wybierz <."
+        ]
+      },
+      "T0085": {
+        "prompt": "Porównaj: 990 ___ 909",
+        "hints": [
+          "Setki są takie same. Co jest większe: 90 czy 9?",
+          "9 dziesiątek to więcej niż 0 dziesiątek, więc 990 jest większe niż 909.",
+          "990 jest większe niż 909, wybierz >."
+        ]
+      },
+      "T0086": {
+        "prompt": "Porównaj: 450 ___ 405",
+        "hints": [
+          "Znowu zamieszanie z zerami! Spójrz na liczbę dziesiątek.",
+          "W liczbie 450 jest 5 dziesiątek, a w 405 jest ich zero. Dlatego 450 jest większe.",
+          "450 jest większe niż 405, naciśnij >."
+        ]
+      },
+      "T0087": {
+        "prompt": "Wybierz znak nierówności (większe lub równe): 200 ___ 200",
+        "hints": [
+          "Pamiętasz znak, który łączy > i =?",
+          "Ponieważ 200 równa się 200, warunek 'większe lub równe' (≥) jest spełniony.",
+          "Wybierz znak ≥."
+        ]
+      },
+      "T0088": {
+        "prompt": "Znajdź znak 'mniejsze lub równe': 500 ___ 600",
+        "hints": [
+          "500 to mniej niż 600. Potrzebny jest znak ≤.",
+          "Ten znak pokazuje, że pierwsza liczba nie jest większa od drugiej.",
+          "Naciśnij znak ≤."
+        ]
+      },
+      "T0089": {
+        "prompt": "Który znak nierówności pasuje? 850 ___ 800",
+        "hints": [
+          "Czy 850 jest większe czy mniejsze niż 800?",
+          "Ponieważ 850 jest większe niż 800, stwierdzenie 850 ≥ 800 jest poprawne.",
+          "Wybierz znak ≥."
+        ]
+      },
+      "T0090": {
+        "prompt": "Wybierz znak 'mniejsze lub równe': 300 ___ 300",
+        "hints": [
+          "Znaki ≤ i ≥ pasują, gdy liczby są równe.",
+          "Znak ≤ oznacza, że lewa liczba nie jest większa od prawej. 300 nie jest większe od 300.",
+          "Wybierz znak ≤."
+        ]
+      },
+      "T0091": {
+        "prompt": "Porównaj: 750 ___ 720 (użyj ≥ lub ≤)",
+        "hints": [
+          "5 dziesiątek to więcej niż 2 dziesiątki.",
+          "750 jest większe niż 720. Dlatego pasuje znak ≥.",
+          "750 ≥ 720, wybierz ≥."
+        ]
+      },
+      "T0092": {
+        "prompt": "Wybierz poprawny znak: 1000 ___ 999",
+        "hints": [
+          "Która liczba jest większa: 1000 czy 999?",
+          "1000 ma 4 cyfry i jest większe od największej liczby 3-cyfrowej. Pasuje ≥.",
+          "1000 ≥ 999, naciśnij ≥."
+        ]
+      },
+      "T0093": {
+        "prompt": "Porównaj wyrażenie i liczbę: 200 + 100 ___ 300",
+        "hints": [
+          "2 setki plus 1 setka — ile to jest?",
+          "200 + 100 = 300. Zatem porównujemy 300 i 300.",
+          "Wartości są równe, wybierz =."
+        ]
+      },
+      "T0094": {
+        "prompt": "Porównaj: 500 - 200 ___ 400",
+        "hints": [
+          "Odejmij 2 setki od 5 setek.",
+          "500 - 200 = 300. A 300 jest mniejsze niż 400.",
+          "300 jest mniejsze niż 400, naciśnij <."
+        ]
+      },
+      "T0095": {
+        "prompt": "Porównaj: 600 + 300 ___ 800",
+        "hints": [
+          "Dodaj setki: 6 + 3.",
+          "600 + 300 = 900. Liczba 900 jest większa niż 800.",
+          "900 jest większe niż 800, wybierz >."
+        ]
+      },
+      "T0096": {
+        "prompt": "Porównaj: 900 - 400 ___ 500",
+        "hints": [
+          "Od 9 setek odejmij 4 setki.",
+          "900 - 400 = 500. Wynik jest taki sam.",
+          "500 równa się 500, naciśnij =."
+        ]
+      },
+      "T0097": {
+        "prompt": "Porównaj: 100 + 900 ___ 1000",
+        "hints": [
+          "Do 9 setek dodajemy jeszcze jedną.",
+          "10 setek to 1000. Zatem wartości są równe.",
+          "1000 równa się 1000, wybierz =."
+        ]
+      },
+      "T0098": {
+        "prompt": "Porównaj: 700 - 100 ___ 500",
+        "hints": [
+          "Oblicz lewą część: odejmij setkę.",
+          "700 - 100 = 600. A 600 jest większe niż 500.",
+          "600 jest większe niż 500, naciśnij >."
+        ]
+      },
+      "T0099": {
+        "prompt": "Porównaj: 150 + 50 ___ 200",
+        "hints": [
+          "Ile to jest 50 plus 50?",
+          "150 + 50 = 200. Otrzymujemy nową pełną setkę.",
+          "200 równa się 200, wybierz =."
+        ]
+      },
+      "T0100": {
+        "prompt": "Porównaj: 350 - 50 ___ 200",
+        "hints": [
+          "Zabierz 50 od 350.",
+          "Zostaje dokładnie 300. A 300 jest większe niż 200.",
+          "300 jest większe niż 200, naciśnij >."
+        ]
+      },
+      "T0101": {
+        "prompt": "Porównaj: 400 + 50 ___ 450",
+        "hints": [
+          "Oblicz sumę.",
+          "4 setki i 5 dziesiątek to 450. Wartości są takie same.",
+          "Wybierz znak =."
+        ]
+      },
+      "T0102": {
+        "prompt": "Porównaj: 800 + 20 ___ 850",
+        "hints": [
+          "Po lewej stronie wychodzi 820.",
+          "2 dziesiątki to mniej niż 5 dziesiątek. Dlatego 820 jest mniejsze niż 850.",
+          "820 jest mniejsze niż 850, naciśnij <."
+        ]
+      },
+      "T0103": {
+        "prompt": "Porównaj: 950 - 50 ___ 900",
+        "hints": [
+          "Odejmij 50 od 950.",
+          "Zostaje dokładnie 900. To ta sama liczba co po prawej stronie.",
+          "900 równa się 900, wybierz =."
+        ]
+      },
+      "T0104": {
+        "prompt": "Porównaj: 600 + 150 ___ 800",
+        "hints": [
+          "Dodaj setki do setek: 600 + 100.",
+          "600 + 150 = 750. A 750 jest mniejsze niż 800.",
+          "750 jest mniejsze niż 800, naciśnij <."
+        ]
+      },
+      "T0105": {
+        "prompt": "Porównaj: 350 ___ 320",
+        "hints": [
+          "Setki są takie same (po 3). Porównaj dziesiątki.",
+          "5 dziesiątek to więcej niż 2 dziesiątki, więc 350 jest większe niż 320.",
+          "350 jest większe niż 320, wybierz >."
+        ]
+      },
+      "T0106": {
+        "prompt": "Porównaj: 410 ___ 490",
+        "hints": [
+          "Czy 1 dziesiątka czy 9 dziesiątek to więcej?",
+          "Ponieważ 1 to mniej niż 9, 410 jest mniejsze niż 490.",
+          "410 jest mniejsze niż 490, naciśnij <."
+        ]
+      },
+      "T0107": {
+        "prompt": "Porównaj: 880 ___ 880",
+        "hints": [
+          "Czy widzisz różnicę między tymi liczbami?",
+          "8 setek i 8 dziesiątek po obu stronach. Są identyczne.",
+          "880 równa się 880, wybierz =."
+        ]
+      },
+      "T0108": {
+        "prompt": "Porównaj uważnie: 760 ___ 670",
+        "hints": [
+          "Cyfry są podobne, ale spójrz na pierwszą (setki).",
+          "7 setek to więcej niż 6 setek, więc 760 jest większe.",
+          "760 jest większe niż 670, naciśnij >."
+        ]
+      },
+      "T0109": {
+        "prompt": "Porównaj: 530 ___ 540",
+        "hints": [
+          "3 dziesiątki w porównaniu z 4 dziesiątkami — co to jest mniej?",
+          "3 to mniej niż 4, więc 530 jest mniejsze niż 540.",
+          "530 jest mniejsze niż 540, wybierz <."
+        ]
+      },
+      "T0110": {
+        "prompt": "Porównaj: 290 ___ 920",
+        "hints": [
+          "Spójrz na pierwszą cyfrę każdej liczby.",
+          "W liczbie 290 są tylko 2 setki, a w 920 jest ich aż 9. Oczywiście 290 to mniej.",
+          "290 jest mniejsze niż 920, naciśnij <."
+        ]
+      },
+      "T0111": {
+        "prompt": "Porównaj: 456 ___ 465",
+        "hints": [
+          "Setki są takie same. Porównujemy dziesiątki: 5 czy 6?",
+          "5 dziesiątek to mniej niż 6 dziesiątek, więc 456 jest mniejsze niż 465.",
+          "456 jest mniejsze niż 465, wybierz <."
+        ]
+      },
+      "T0112": {
+        "prompt": "Porównaj: 123 ___ 123",
+        "hints": [
+          "Czy te liczby różnią się chociaż jedną cyfrą?",
+          "Są całkowicie identyczne: 1 setka, 2 dziesiątki, 3 jedności.",
+          "Wartości są równe, naciśnij =."
+        ]
+      },
+      "T0113": {
+        "prompt": "Porównaj: 789 ___ 798",
+        "hints": [
+          "Spójrz na liczbę dziesiątek w każdej liczbie.",
+          "W pierwszej liczbie jest 8 dziesiątek, w drugiej 9. Dlatego 789 jest mniejsze.",
+          "789 jest mniejsze niż 798, wybierz <."
+        ]
+      },
+      "T0114": {
+        "prompt": "Porównaj: 305 ___ 350",
+        "hints": [
+          "Zero na drugim miejscu oznacza, że nie ma tu dziesiątek.",
+          "0 dziesiątek to mniej niż 5 dziesiątek, więc 305 jest mniejsze niż 350.",
+          "305 jest mniejsze niż 350, naciśnij <."
+        ]
+      },
+      "T0115": {
+        "prompt": "Porównaj: 999 ___ 998",
+        "hints": [
+          "Setki i dziesiątki są takie same. Porównaj ostatnią cyfrę (jedności).",
+          "9 jedności to więcej niż 8 jedności.",
+          "999 jest większe niż 998, wybierz >."
+        ]
+      },
+      "T0116": {
+        "prompt": "Porównaj: 642 ___ 624",
+        "hints": [
+          "W której liczbie jest więcej dziesiątek?",
+          "4 dziesiątki to więcej niż 2 dziesiątki. Zatem 642 jest większe niż 624.",
+          "642 jest większe niż 624, naciśnij >."
+        ]
+      },
+      "T0117": {
+        "prompt": "Wybierz znak nierówności: 500 ___ 499",
+        "hints": [
+          "Czy 500 jest większe, czy mniejsze niż 499?",
+          "500 jest większe niż 499. Znak ≥ ('większe lub równe') pasuje do tego stwierdzenia.",
+          "500 ≥ 499, wybierz znak ≥."
+        ]
+      },
+      "T0118": {
+        "prompt": "Znajdź znak 'mniejsze lub równe': 250 ___ 250",
+        "hints": [
+          "Obie liczby są identyczne.",
+          "Znak ≤ pasuje do identycznych liczb, ponieważ ma kreskę 'lub równe'.",
+          "Naciśnij znak ≤."
+        ]
+      },
+      "T0119": {
+        "prompt": "Wybierz poprawny znak: 700 ___ 600",
+        "hints": [
+          "7 setek to więcej niż 6 setek.",
+          "Ponieważ 700 jest większe niż 600, znak ≥ jest prawdziwy.",
+          "700 ≥ 600, wybierz ≥."
+        ]
+      },
+      "T0120": {
+        "prompt": "Porównaj: 150 ___ 155",
+        "hints": [
+          "Co jest większe: 150 czy 155?",
+          "150 jest mniejsze niż 155. Znak ≤ ('mniejsze lub równe') jest poprawny.",
+          "150 ≤ 155, wybierz ≤."
+        ]
+      },
+      "T0121": {
+        "prompt": "Porównaj: 899 ___ 900",
+        "hints": [
+          "899 jest mniejsze niż 900 o jedną jednostkę.",
+          "Dlatego stwierdzenie 899 ≤ 900 jest poprawne.",
+          "Wybierz znak ≤."
+        ]
+      },
+      "T0122": {
+        "prompt": "Wstaw znak 'większe lub równe': 333 ___ 333",
+        "hints": [
+          "Znajdź znak z kreską na dole.",
+          "Znak ≥ pasuje do identycznych liczb, ponieważ zawiera 'równa się'.",
+          "Naciśnij znak ≥."
+        ]
+      },
+      "T0123": {
+        "prompt": "Porównaj: 200 + 300 ___ 600",
+        "hints": [
+          "Dodaj setki po lewej stronie: 2 + 3.",
+          "200 + 300 = 500. A 500 to mniej niż 600.",
+          "500 jest mniejsze niż 600, wybierz <."
+        ]
+      },
+      "T0124": {
+        "prompt": "Porównaj: 400 + 400 ___ 800",
+        "hints": [
+          "Ile to jest 4 setki plus 4 setki?",
+          "400 + 400 = 800. Z obu stron są identyczne liczby.",
+          "800 równa się 800, naciśnij =."
+        ]
+      },
+      "T0125": {
+        "prompt": "Porównaj: 100 + 500 ___ 400",
+        "hints": [
+          "Oblicz sumę po lewej stronie.",
+          "100 + 500 = 600. Liczba 600 jest większa niż 400.",
+          "600 jest większe niż 400, wybierz >."
+        ]
+      },
+      "T0126": {
+        "prompt": "Porównaj: 700 + 200 ___ 900",
+        "hints": [
+          "Do 7 setek dodaj jeszcze 2 setki.",
+          "Razem daje to 900. To dokładnie taka sama liczba jak po prawej stronie.",
+          "900 równa się 900, naciśnij =."
+        ]
+      },
+      "T0127": {
+        "prompt": "Porównaj: 300 + 100 ___ 500",
+        "hints": [
+          "Ile to jest 300 + 100?",
+          "To 400. A 400 to mniej niż 500.",
+          "400 jest mniejsze niż 500, wybierz <."
+        ]
+      },
+      "T0128": {
+        "prompt": "Porównaj: 500 + 500 ___ 1000",
+        "hints": [
+          "Dwie połówki tysiąca (po 500) razem — ile to jest?",
+          "500 + 500 = 1000. Wartości są całkowicie równe.",
+          "1000 równa się 1000, wybierz =."
+        ]
+      },
+      "T0129": {
+        "prompt": "Porównaj: 800 - 200 ___ 500",
+        "hints": [
+          "Od 8 setek odejmij 2 setki.",
+          "800 - 200 = 600. A 600 jest większe niż 500.",
+          "600 jest większe niż 500, naciśnij >."
+        ]
+      },
+      "T0130": {
+        "prompt": "Porównaj: 900 - 400 ___ 500",
+        "hints": [
+          "9 minus 4 to 5. Więc 900 - 400 = 500.",
+          "Po obu stronach wychodzi ta sama liczba: 500.",
+          "500 równa się 500, wybierz =."
+        ]
+      },
+      "T0131": {
+        "prompt": "Porównaj: 700 - 300 ___ 300",
+        "hints": [
+          "Oblicz lewą część: odejmij 300 od 700.",
+          "700 - 300 = 400. A 400 jest większe niż 300.",
+          "400 jest większe niż 300, naciśnij >."
+        ]
+      },
+      "T0132": {
+        "prompt": "Porównaj: 600 - 500 ___ 200",
+        "hints": [
+          "Od 6 setek odejmij 5 setek. Zostanie tylko 1 setka.",
+          "100 to mniej niż 200.",
+          "100 jest mniejsze niż 200, wybierz <."
+        ]
+      },
+      "T0133": {
+        "prompt": "Porównaj: 1000 - 500 ___ 500",
+        "hints": [
+          "Jeśli od tysiąca zabierzesz jego połowę (500), co zostanie?",
+          "1000 - 500 = 500. Zostanie dokładnie 500, czyli ta sama liczba.",
+          "500 równa się 500, wybierz =."
+        ]
+      },
+      "T0134": {
+        "prompt": "Porównaj: 400 - 100 ___ 400",
+        "hints": [
+          "Z lewej strony od 400 coś odejmują. Znaczy to, że wynik będzie mniejszy niż 400.",
+          "400 - 100 = 300. A 300 jest mniejsze niż 400.",
+          "300 jest mniejsze niż 400, naciśnij <."
+        ]
+      },
+      "T0135": {
+        "prompt": "Porównaj: 450 + 50 ___ 500",
+        "hints": [
+          "Ile to jest 50 plus 50?",
+          "450 + 50 daje dokładnie 500. Wartości po lewej i prawej stronie są takie same.",
+          "500 równa się 500, wybierz =."
+        ]
+      },
+      "T0136": {
+        "prompt": "Porównaj: 320 + 80 ___ 410",
+        "hints": [
+          "Najpierw dodaj dziesiątki: 20 + 80.",
+          "320 + 80 = 400. A 400 jest mniejsze niż 410.",
+          "400 jest mniejsze niż 410, naciśnij <."
+        ]
+      },
+      "T0137": {
+        "prompt": "Porównaj: 710 + 90 ___ 800",
+        "hints": [
+          "1 dziesiątka i 9 dziesiątek dają nową setkę.",
+          "710 + 90 = 800. Z obu stron jest po 800.",
+          "800 równa się 800, wybierz =."
+        ]
+      },
+      "T0138": {
+        "prompt": "Porównaj: 600 + 250 ___ 840",
+        "hints": [
+          "Dodaj setki do setek: 6 + 2.",
+          "600 + 250 = 850. A 850 jest większe niż 840.",
+          "850 jest większe niż 840, naciśnij >."
+        ]
+      },
+      "T0139": {
+        "prompt": "Porównaj: 120 + 120 ___ 250",
+        "hints": [
+          "Dodaj liczby po lewej stronie.",
+          "120 + 120 = 240. A 240 jest mniejsze niż 250.",
+          "240 jest mniejsze niż 250, wybierz <."
+        ]
+      },
+      "T0140": {
+        "prompt": "Porównaj wyrażenie i liczbę: 50 + 550 ___ 550",
+        "hints": [
+          "Najpierw oblicz 50 + 550.",
+          "50 + 550 = 600. Teraz porównaj 600 i 550.",
+          "50 + 550 jest większe niż 550, więc wybierz znak >."
+        ]
+      },
+      "T0141": {
+        "prompt": "Porównaj: 500 - 50 ___ 450",
+        "hints": [
+          "Jeśli od 5 setek odejmiemy 50, rozmieniemy jedną setkę.",
+          "500 - 50 = 450. Wartości po obu stronach są identyczne.",
+          "450 równa się 450, naciśnij =."
+        ]
+      },
+      "T0142": {
+        "prompt": "Porównaj: 350 - 20 ___ 300",
+        "hints": [
+          "Odejmij 2 dziesiątki od 5 dziesiątek.",
+          "350 - 20 = 330. A 330 jest większe niż 300.",
+          "330 jest większe niż 300, wybierz >."
+        ]
+      },
+      "T0143": {
+        "prompt": "Porównaj: 800 - 150 ___ 650",
+        "hints": [
+          "Odejmij 100 od 800, a potem jeszcze 50.",
+          "800 - 100 = 700. 700 - 50 = 650. Wyrażenia są równe.",
+          "650 równa się 650, naciśnij =."
+        ]
+      },
+      "T0144": {
+        "prompt": "Porównaj: 920 - 20 ___ 890",
+        "hints": [
+          "Jeśli od 920 zabierzesz 20, co zostanie?",
+          "920 - 20 = 900. A 900 jest większe niż 890.",
+          "900 jest większe niż 890, wybierz >."
+        ]
+      },
+      "T0145": {
+        "prompt": "Porównaj: 700 - 10 ___ 710",
+        "hints": [
+          "Po lewej stronie odejmujemy 10, a po prawej 10 jest dodane.",
+          "700 - 10 = 690. 690 jest znacznie mniejsze niż 710.",
+          "690 jest mniejsze niż 710, naciśnij <."
+        ]
+      },
+      "T0146": {
+        "prompt": "Porównaj wyrażenie i liczbę: 200 - 50 ___ 200",
+        "hints": [
+          "Najpierw oblicz 200 - 50.",
+          "200 - 50 = 150. Teraz porównaj 150 i 200.",
+          "200 - 50 jest mniejsze niż 200, więc wybierz znak <."
+        ]
+      },
+      "T0147": {
+        "prompt": "Porównaj: 200 + 200 ___ 500 - 100",
+        "hints": [
+          "Oblicz każdą stronę: 200 + 200 i 500 - 100.",
+          "Po obu stronach wychodzi po 400.",
+          "400 równa się 400, wybierz =."
+        ]
+      },
+      "T0148": {
+        "prompt": "Porównaj: 800 + 50 ___ 900 - 40",
+        "hints": [
+          "Po lewej mamy 850. Ile mamy po prawej?",
+          "900 - 40 = 860. Ponieważ 850 to mniej niż 860, lewe wyrażenie jest mniejsze.",
+          "850 jest mniejsze niż 860, naciśnij <."
+        ]
+      },
+      "T0149": {
+        "prompt": "Porównaj: 450 + 50 ___ 300 + 150",
+        "hints": [
+          "Oblicz lewą i prawą część.",
+          "Z lewej: 450 + 50 = 500. Z prawej: 300 + 150 = 450.",
+          "500 jest większe niż 450, wybierz >."
+        ]
+      },
+      "T0150": {
+        "prompt": "Porównaj: 1000 - 100 ___ 800 + 100",
+        "hints": [
+          "10 setek minus 1 setka = 9 setek (900).",
+          "8 setek plus 1 setka też równa się 9 setek. Wartości są równe.",
+          "900 równa się 900, naciśnij =."
+        ]
+      },
+      "T0151": {
+        "prompt": "Porównaj: 750 - 50 ___ 600 + 80",
+        "hints": [
+          "Ile to jest 750 - 50?",
+          "750 - 50 = 700. Po prawej mamy 680. 700 jest większe niż 680.",
+          "700 jest większe niż 680, wybierz >."
+        ]
+      },
+      "T0152": {
+        "prompt": "Porównaj: 700 + 800 ___ 500 + 400",
+        "hints": [
+          "Oblicz każde wyrażenie osobno: najpierw lewe, potem prawe.",
+          "700 + 800 = 1500, a 500 + 400 = 900. Teraz porównaj te liczby.",
+          "700 + 800 jest większe niż 500 + 400, więc wybierz znak >."
+        ]
+      },
+      "T0153": {
+        "prompt": "Wybierz prawidłowy znak (z kreską): 400 + 400 ___ 800",
+        "hints": [
+          "Pamiętaj, że znak ≥ lub ≤ pasuje, jeśli wartości są równe.",
+          "400 + 400 = 800. Wartości są równe, więc stwierdzenie 800 ≥ 800 jest prawdziwe.",
+          "Wybierz znak ≥."
+        ]
+      },
+      "T0154": {
+        "prompt": "Znajdź znak 'mniejsze lub równe': 500 + 50 ___ 600",
+        "hints": [
+          "Ile to jest 500 + 50?",
+          "550 to mniej niż 600. Zatem potrzebny jest znak ≤.",
+          "550 ≤ 600, naciśnij ≤."
+        ]
+      },
+      "T0155": {
+        "prompt": "Wybierz znak nierówności: 900 - 100 ___ 750",
+        "hints": [
+          "Oblicz lewą część: odejmij setkę.",
+          "800 jest większe niż 750. Dlatego pasuje znak ≥.",
+          "800 ≥ 750, wybierz ≥."
+        ]
+      },
+      "T0156": {
+        "prompt": "Wybierz znak 'mniejsze lub równe': 350 - 50 ___ 300",
+        "hints": [
+          "Ile zostanie, jeśli odejmiesz 50?",
+          "Zostanie dokładnie 300. Znak ≤ zawiera 'równa się', więc pasuje do identycznych liczb.",
+          "300 ≤ 300, naciśnij ≤."
+        ]
+      },
+      "T0157": {
+        "prompt": "Wybierz poprawny znak: 100 + 900 ___ 999",
+        "hints": [
+          "100 + 900 to tysiąc.",
+          "1000 jest większe niż 999. Zatem pasuje znak ≥.",
+          "1000 ≥ 999, wybierz ≥."
+        ]
+      },
+      "T0158": {
+        "prompt": "Wybierz znak nierówności (z kreską): 500 - 100 ___ 300",
+        "hints": [
+          "Najpierw oblicz 500 - 100.",
+          "500 - 100 = 400. Teraz porównaj 400 i 300.",
+          "500 - 100 jest większe niż 300, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0159": {
+        "prompt": "Porównaj wyrażenie i liczbę: 2 × 5 ___ 10",
+        "hints": [
+          "Mnożenie to dodawanie takich samych liczb. Ile to jest 5 + 5?",
+          "2 razy 5 równa się 10. Zatem porównujemy 10 i 10.",
+          "Są równe, naciśnij =."
+        ]
+      },
+      "T0160": {
+        "prompt": "Porównaj: 3 × 4 ___ 15",
+        "hints": [
+          "Ile to jest 3 razy 4?",
+          "4 + 4 + 4 = 12. A 12 jest mniejsze niż 15.",
+          "12 jest mniejsze niż 15, wybierz <."
+        ]
+      },
+      "T0161": {
+        "prompt": "Porównaj: 5 × 5 ___ 20",
+        "hints": [
+          "Przypomnij sobie tabliczkę mnożenia przez 5.",
+          "5 × 5 = 25. Liczba 25 jest większa niż 20.",
+          "25 jest większe niż 20, naciśnij >."
+        ]
+      },
+      "T0162": {
+        "prompt": "Porównaj: 10 × 3 ___ 30",
+        "hints": [
+          "Mnożenie przez 10 to po prostu dopisanie zera do liczby.",
+          "10 × 3 = 30. Wychodzi dokładnie ta sama liczba co po prawej.",
+          "30 równa się 30, wybierz =."
+        ]
+      },
+      "T0163": {
+        "prompt": "Porównaj: 4 × 8 ___ 40",
+        "hints": [
+          "Aby obliczyć 4 × 8, pamiętaj, że 4 × 10 = 40. Zatem 4 × 8 będzie mniejsze.",
+          "4 × 8 = 32. A 32 jest mniejsze niż 40.",
+          "32 jest mniejsze niż 40, wybierz <."
+        ]
+      },
+      "T0164": {
+        "prompt": "Porównaj wyrażenie i liczbę: 4 × 8 ___ 33",
+        "hints": [
+          "Najpierw oblicz 4 × 8.",
+          "4 × 8 = 32. Teraz porównaj 32 i 33.",
+          "4 × 8 jest mniejsze niż 33, więc wybierz znak <."
+        ]
+      },
+      "T0165": {
+        "prompt": "Porównaj wyrażenia: 2 × 6 ___ 3 × 4",
+        "hints": [
+          "Oblicz każdy iloczyn osobno.",
+          "2 × 6 = 12, i 3 × 4 też równa się 12.",
+          "Są równe, naciśnij =."
+        ]
+      },
+      "T0166": {
+        "prompt": "Porównaj: 5 × 6 ___ 4 × 7",
+        "hints": [
+          "Oblicz: 5 razy 6.",
+          "5 × 6 = 30. A 4 × 7 = 28. Zatem lewe wyrażenie jest większe.",
+          "30 jest większe niż 28, wybierz >."
+        ]
+      },
+      "T0167": {
+        "prompt": "Porównaj: 2 × 9 ___ 4 × 5",
+        "hints": [
+          "Z lewej strony mamy 18 (2 × 9). Ile jest po prawej?",
+          "4 × 5 = 20. 18 jest mniejsze niż 20.",
+          "18 jest mniejsze niż 20, naciśnij <."
+        ]
+      },
+      "T0168": {
+        "prompt": "Porównaj: 8 × 2 ___ 4 × 4",
+        "hints": [
+          "Ile to jest 8 + 8?",
+          "8 × 2 = 16. A 4 × 4 też równa się 16.",
+          "Wyrażenia są równe, wybierz =."
+        ]
+      },
+      "T0169": {
+        "prompt": "Porównaj: 3 × 3 ___ 2 × 4",
+        "hints": [
+          "3 pomnożone przez 3 to 9.",
+          "2 × 4 równa się 8. A 9 jest większe niż 8.",
+          "9 jest większe niż 8, wybierz >."
+        ]
+      },
+      "T0170": {
+        "prompt": "Porównaj: 8 × 3 ___ 3 × 8",
+        "hints": [
+          "Oblicz każde wyrażenie osobno: najpierw lewe, potem prawe.",
+          "8 × 3 = 24, a 3 × 8 = 24. Teraz porównaj te liczby.",
+          "8 × 3 jest równe 3 × 8, więc wybierz znak =."
+        ]
+      },
+      "T0171": {
+        "prompt": "Porównaj: 10 ÷ 2 ___ 5",
+        "hints": [
+          "Jeśli podzielisz 10 na 2 równe części, ile będzie w jednej?",
+          "10 ÷ 2 = 5. Wartości po lewej i prawej stronie są takie same.",
+          "5 równa się 5, naciśnij =."
+        ]
+      },
+      "T0172": {
+        "prompt": "Porównaj: 12 ÷ 3 ___ 5",
+        "hints": [
+          "Pomyśl: ile razy 3 mieści się w 12?",
+          "12 ÷ 3 = 4. A 4 to mniej niż 5.",
+          "4 jest mniejsze niż 5, wybierz <."
+        ]
+      },
+      "T0173": {
+        "prompt": "Porównaj: 20 ÷ 4 ___ 4",
+        "hints": [
+          "Podziel 20 jabłek po równo do 4 koszyków.",
+          "W każdym koszyku będzie po 5. 5 to więcej niż 4.",
+          "5 jest większe niż 4, naciśnij >."
+        ]
+      },
+      "T0174": {
+        "prompt": "Porównaj: 16 ÷ 4 ___ 4",
+        "hints": [
+          "Pamiętaj, że 4 × 4 = 16.",
+          "Więc 16 ÷ 4 = 4. Wartości po obu stronach są takie same.",
+          "4 równa się 4, wybierz =."
+        ]
+      },
+      "T0175": {
+        "prompt": "Porównaj: 8 ÷ 2 ___ 5",
+        "hints": [
+          "Ile to jest połowa z 8?",
+          "8 ÷ 2 = 4. A 4 jest mniejsze niż 5.",
+          "4 jest mniejsze niż 5, wybierz <."
+        ]
+      },
+      "T0176": {
+        "prompt": "Porównaj wyrażenie i liczbę: 10 ÷ 5 ___ 1",
+        "hints": [
+          "Najpierw oblicz 10 ÷ 5.",
+          "10 ÷ 5 = 2. Teraz porównaj 2 i 1.",
+          "10 ÷ 5 jest większe niż 1, więc wybierz znak >."
+        ]
+      },
+      "T0177": {
+        "prompt": "Porównaj wyrażenia: 10 ÷ 2 ___ 15 ÷ 3",
+        "hints": [
+          "Oblicz lewą i prawą część.",
+          "10 ÷ 2 = 5, i 15 ÷ 3 również równa się 5.",
+          "Oba równają się 5, naciśnij =."
+        ]
+      },
+      "T0178": {
+        "prompt": "Porównaj: 12 ÷ 2 ___ 20 ÷ 5",
+        "hints": [
+          "Ile to jest 12 podzielone na pół?",
+          "12 ÷ 2 = 6. A 20 ÷ 5 = 4. 6 jest większe niż 4.",
+          "6 jest większe niż 4, wybierz >."
+        ]
+      },
+      "T0179": {
+        "prompt": "Porównaj: 8 ÷ 4 ___ 9 ÷ 3",
+        "hints": [
+          "Z lewej strony 8 ÷ 4 równa się 2.",
+          "A po prawej 9 ÷ 3 równa się 3. 2 jest mniejsze niż 3.",
+          "2 jest mniejsze niż 3, naciśnij <."
+        ]
+      },
+      "T0180": {
+        "prompt": "Porównaj: 14 ÷ 2 ___ 21 ÷ 3",
+        "hints": [
+          "Ile to jest 14 ÷ 2?",
+          "14 ÷ 2 = 7. I 21 ÷ 3 też równa się 7.",
+          "Są równe, wybierz =."
+        ]
+      },
+      "T0181": {
+        "prompt": "Porównaj: 24 ÷ 4 ___ 18 ÷ 2",
+        "hints": [
+          "Ile razy 4 mieści się w 24?",
+          "24 ÷ 4 = 6. A 18 ÷ 2 = 9. 6 jest mniejsze niż 9.",
+          "6 jest mniejsze niż 9, wybierz <."
+        ]
+      },
+      "T0182": {
+        "prompt": "Porównaj: 14 ÷ 7 ___ 36 ÷ 9",
+        "hints": [
+          "Oblicz każde wyrażenie osobno: najpierw lewe, potem prawe.",
+          "14 ÷ 7 = 2, a 36 ÷ 9 = 4. Teraz porównaj te liczby.",
+          "14 ÷ 7 jest mniejsze niż 36 ÷ 9, więc wybierz znak <."
+        ]
+      },
+      "T0183": {
+        "prompt": "Porównaj: 3 × 3 ___ 5 + 5",
+        "hints": [
+          "Po lewej jest mnożenie, po prawej dodawanie.",
+          "3 × 3 = 9. 5 + 5 = 10. 9 jest mniejsze niż 10.",
+          "9 jest mniejsze niż 10, naciśnij <."
+        ]
+      },
+      "T0184": {
+        "prompt": "Porównaj: 4 × 2 ___ 4 + 4",
+        "hints": [
+          "Co oznacza 4 × 2?",
+          "To to samo, co wzięcie liczby 4 dwa razy (4 + 4).",
+          "Oba wyrażenia równają się 8, wybierz =."
+        ]
+      },
+      "T0185": {
+        "prompt": "Porównaj: 5 × 4 ___ 30 - 8",
+        "hints": [
+          "5 × 4 równa się 20.",
+          "30 - 8 = 22. 20 jest mniejsze niż 22.",
+          "20 jest mniejsze niż 22, wybierz <."
+        ]
+      },
+      "T0186": {
+        "prompt": "Porównaj: 2 × 8 ___ 10 + 6",
+        "hints": [
+          "Oblicz lewą i prawą część.",
+          "2 × 8 = 16. I 10 + 6 też równa się 16.",
+          "Oba wyrażenia równają się 16, naciśnij =."
+        ]
+      },
+      "T0187": {
+        "prompt": "Porównaj: 3 × 7 ___ 25 - 3",
+        "hints": [
+          "3 × 7 = 21.",
+          "25 - 3 = 22. 21 jest mniejsze niż 22.",
+          "21 jest mniejsze niż 22, wybierz <."
+        ]
+      },
+      "T0188": {
+        "prompt": "Porównaj: 8 × 9 ___ 37 + 31",
+        "hints": [
+          "Oblicz każde wyrażenie osobno: najpierw lewe, potem prawe.",
+          "8 × 9 = 72, a 37 + 31 = 68. Teraz porównaj te liczby.",
+          "8 × 9 jest większe niż 37 + 31, więc wybierz znak >."
+        ]
+      },
+      "T0189": {
+        "prompt": "Porównaj: 20 ÷ 2 ___ 15 - 5",
+        "hints": [
+          "Ile to jest połowa z 20?",
+          "20 ÷ 2 = 10. A 15 - 5 też równa się 10.",
+          "Wartości są takie same, naciśnij =."
+        ]
+      },
+      "T0190": {
+        "prompt": "Porównaj: 18 ÷ 3 ___ 3 + 4",
+        "hints": [
+          "Ile razy 3 mieści się w 18?",
+          "18 ÷ 3 = 6. A 3 + 4 = 7. 6 jest mniejsze niż 7.",
+          "6 jest mniejsze niż 7, wybierz <."
+        ]
+      },
+      "T0191": {
+        "prompt": "Porównaj: 24 ÷ 4 ___ 10 - 3",
+        "hints": [
+          "Z lewej dzielenie. 24 ÷ 4 równa się 6.",
+          "A z prawej odejmowanie: 10 - 3 = 7. 6 jest mniejsze niż 7.",
+          "6 jest mniejsze niż 7, naciśnij <."
+        ]
+      },
+      "T0192": {
+        "prompt": "Porównaj: 16 ÷ 2 ___ 4 + 4",
+        "hints": [
+          "Połowa z 16 to 8.",
+          "A 4 + 4 też równa się 8. Obie strony są takie same.",
+          "8 równa się 8, wybierz =."
+        ]
+      },
+      "T0193": {
+        "prompt": "Porównaj: 30 ÷ 3 ___ 15 - 4",
+        "hints": [
+          "Jeśli 30 podzielisz przez 3, otrzymasz 10.",
+          "15 - 4 = 11. A 10 jest mniejsze niż 11.",
+          "10 jest mniejsze niż 11, naciśnij znak <."
+        ]
+      },
+      "T0194": {
+        "prompt": "Porównaj: 14 ÷ 7 ___ 18 - 17",
+        "hints": [
+          "Oblicz każde wyrażenie osobno: najpierw lewe, potem prawe.",
+          "14 ÷ 7 = 2, a 18 - 17 = 1. Teraz porównaj te liczby.",
+          "14 ÷ 7 jest większe niż 18 - 17, więc wybierz znak >."
+        ]
+      },
+      "T0195": {
+        "prompt": "Porównaj temperaturę: -5 °C ___ 0 °C",
+        "hints": [
+          "Wyobraź sobie termometr: czy -5 stopni jest poniżej czy powyżej 0?",
+          "Każda liczba ujemna jest zawsze mniejsza od zera.",
+          "-5 jest mniejsze niż 0, wybierz znak <."
+        ]
+      },
+      "T0196": {
+        "prompt": "Porównaj liczby: 3 ___ -2",
+        "hints": [
+          "Liczba dodatnia oznacza ciepło, a ujemna mróz.",
+          "Liczba dodatnia jest zawsze większa od liczby ujemnej.",
+          "3 jest większe niż -2, wybierz znak >."
+        ]
+      },
+      "T0197": {
+        "prompt": "Porównaj dwie liczby ujemne: -2 ___ -8",
+        "hints": [
+          "Gdzie jest cieplej: gdy na zewnątrz jest -2 czy -8 stopni?",
+          "Wśród liczb ujemnych większa jest ta, która leży bliżej 0. -2 jest bliżej zera niż -8.",
+          "-2 jest większe niż -8, wstaw znak >."
+        ]
+      },
+      "T0198": {
+        "prompt": "Porównaj: -10 ___ -10",
+        "hints": [
+          "Czy te wartości ujemne są identyczne?",
+          "-10 i -10 znajdują się w tym samym punkcie na osi liczbowej.",
+          "Są równe, naciśnij =."
+        ]
+      },
+      "T0199": {
+        "prompt": "Porównaj: 0 ___ -15",
+        "hints": [
+          "Czy zero jest większe czy mniejsze niż jakakolwiek liczba z minusem?",
+          "Zero jest zawsze większe od każdej liczby ujemnej.",
+          "0 jest większe niż -15, wybierz znak >."
+        ]
+      },
+      "T0200": {
+        "prompt": "Porównaj: -12 ___ -4",
+        "hints": [
+          "-12 znajduje się dalej na lewo od zera niż -4.",
+          "Im większa liczba bez minusa, tym mniejsza z minusem! -12 jest mniejsze niż -4.",
+          "-12 jest mniejsze niż -4, wybierz <."
+        ]
+      },
+      "T0201": {
+        "prompt": "Porównaj temperaturę: 0 °C ___ -5 °C",
+        "hints": [
+          "Wyobraź sobie termometr: gdzie jest cieplej — przy 0 stopni czy przy -5?",
+          "Zero jest zawsze większe od każdej liczby z minusem (ujemnej).",
+          "0 jest większe niż -5, wybierz znak >."
+        ]
+      },
+      "T0202": {
+        "prompt": "Porównaj: -3 ___ 2",
+        "hints": [
+          "Co to jest więcej: 2 stopnie ciepła czy 3 stopnie mrozu (-3)?",
+          "Każda liczba dodatnia (bez minusa) jest większa od ujemnej.",
+          "-3 jest mniejsze niż 2, naciśnij <."
+        ]
+      },
+      "T0203": {
+        "prompt": "Porównaj: -8 ___ -8",
+        "hints": [
+          "Czy widzisz różnicę między tymi liczbami?",
+          "Obie liczby mają minus i ósemkę. Są takie same.",
+          "-8 równa się -8, wybierz =."
+        ]
+      },
+      "T0204": {
+        "prompt": "Porównaj: -4 ___ -1",
+        "hints": [
+          "Która liczba jest bliżej zera: -4 czy -1?",
+          "Wśród dwóch liczb ujemnych większa jest ta, która jest bliżej zera (-1).",
+          "-4 jest mniejsze niż -1, naciśnij <."
+        ]
+      },
+      "T0205": {
+        "prompt": "Porównaj: -1 ___ -9",
+        "hints": [
+          "Gdzie jest cieplej: -1 stopień czy -9 stopni?",
+          "-1 jest znacznie bliżej zera niż -9, więc jest większe.",
+          "-1 jest większe niż -9, wybierz >."
+        ]
+      },
+      "T0206": {
+        "prompt": "Wybierz znak nierówności (z kreską): -2 ___ -5",
+        "hints": [
+          "Co jest większe: -2 czy -5?",
+          "-2 jest bliżej zera, więc jest większe. Znak ≥ (większe lub równe) pasuje.",
+          "-2 ≥ -5, wybierz ≥."
+        ]
+      },
+      "T0207": {
+        "prompt": "Znajdź znak 'mniejsze lub równe': -7 ___ 0",
+        "hints": [
+          "-7 jest mniejsze od zera.",
+          "Dlatego stwierdzenie -7 ≤ 0 jest poprawne.",
+          "Wybierz znak ≤."
+        ]
+      },
+      "T0208": {
+        "prompt": "Jaki znak nierówności pasuje? -3 ___ -3",
+        "hints": [
+          "Liczby są całkowicie takie same.",
+          "Dla identycznych liczb pasują znaki ≥ i ≤. Szukaj tego, który jest w opcjach.",
+          "Naciśnij znak ≤."
+        ]
+      },
+      "T0209": {
+        "prompt": "Wybierz poprawny znak: 5 ___ -5",
+        "hints": [
+          "Po lewej jest liczba dodatnia (5), po prawej ujemna (-5).",
+          "Dodatnia jest zawsze większa. Zatem 5 ≥ -5.",
+          "5 ≥ -5, wybierz ≥."
+        ]
+      },
+      "T0210": {
+        "prompt": "Porównaj ze znakiem nierówności: -10 ___ -9",
+        "hints": [
+          "Która liczba jest dalej od zera: -10 czy -9?",
+          "-10 jest dalej od zera, więc jest mniejsze. Znak ≤ pasuje.",
+          "-10 ≤ -9, wybierz ≤."
+        ]
+      },
+      "T0211": {
+        "prompt": "Wybierz znak nierówności (z kreską): 12 ___ 12",
+        "hints": [
+          "Spójrz po kolei na każdą cyfrę obu liczb.",
+          "Jeśli wszystkie cyfry na swoich miejscach są takie same, liczby są równe.",
+          "12 jest równe 12, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0212": {
+        "prompt": "Porównaj: -20 ___ -40",
+        "hints": [
+          "Pomyśl o mrozie: 20 stopni mrozu to cieplej niż 40 stopni mrozu.",
+          "-20 jest bliżej zera, więc -20 jest większe niż -40.",
+          "-20 jest większe niż -40, naciśnij >."
+        ]
+      },
+      "T0213": {
+        "prompt": "Porównaj: -50 ___ -10",
+        "hints": [
+          "Która z tych liczb leży dalej od zera na osi liczbowej?",
+          "-50 to znacznie mniej niż -10.",
+          "-50 jest mniejsze niż -10, wybierz <."
+        ]
+      },
+      "T0214": {
+        "prompt": "Porównaj: -90 ___ -90",
+        "hints": [
+          "To dokładnie ta sama liczba po obu stronach.",
+          "Jeśli wartości są identyczne, stawiamy znak równości.",
+          "-90 równa się -90, naciśnij =."
+        ]
+      },
+      "T0215": {
+        "prompt": "Porównaj: -100 ___ -50",
+        "hints": [
+          "-100 to silniejszy mróz niż -50.",
+          "100 jest większe niż 50, ale z minusami jest odwrotnie: -100 jest mniejsze niż -50.",
+          "-100 jest mniejsze niż -50, wybierz <."
+        ]
+      },
+      "T0216": {
+        "prompt": "Porównaj: -30 ___ -80",
+        "hints": [
+          "Która liczba jest bliżej zera?",
+          "-30 jest bliżej zera niż -80, więc jest większe.",
+          "-30 jest większe niż -80, naciśnij >."
+        ]
+      },
+      "T0217": {
+        "prompt": "Porównaj: -70 ___ -80",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 70 i 80. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-70 jest większe niż -80, więc wybierz znak >."
+        ]
+      },
+      "T0218": {
+        "prompt": "Porównaj duże liczby ujemne: -200 ___ -500",
+        "hints": [
+          "Dług 200 jest lepszy niż dług 500, prawda?",
+          "Liczby ujemne: im mniejsza cyfra, tym większa sama liczba. -200 > -500.",
+          "-200 jest większe niż -500, wybierz >."
+        ]
+      },
+      "T0219": {
+        "prompt": "Porównaj: -800 ___ -300",
+        "hints": [
+          "Która z tych liczb znajduje się dalej w lewo na osi liczbowej?",
+          "-800 jest dalej od zera po stronie minusowej niż -300.",
+          "-800 jest mniejsze niż -300, naciśnij <."
+        ]
+      },
+      "T0220": {
+        "prompt": "Porównaj: -1000 ___ 0",
+        "hints": [
+          "1000 to duża liczba, ale ma minus!",
+          "Nawet -1000 jest mniejsze niż zwykłe zero.",
+          "-1000 jest mniejsze niż 0, wybierz <."
+        ]
+      },
+      "T0221": {
+        "prompt": "Porównaj: -400 ___ -400",
+        "hints": [
+          "Przyjrzyj się uważnie obu liczbom.",
+          "Minus 400 równa się minus 400. Nie ma tu żadnej różnicy.",
+          "Są równe, wybierz =."
+        ]
+      },
+      "T0222": {
+        "prompt": "Porównaj: -900 ___ -100",
+        "hints": [
+          "Gdzie jest silniejszy mróz?",
+          "-900 znajduje się dalej od zera, więc jest mniejsze niż -100.",
+          "-900 jest mniejsze niż -100, naciśnij <."
+        ]
+      },
+      "T0223": {
+        "prompt": "Porównaj: -200 ___ -100",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 200 i 100. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-200 jest mniejsze niż -100, więc wybierz znak <."
+        ]
+      },
+      "T0224": {
+        "prompt": "Porównaj: -25 ___ -35",
+        "hints": [
+          "Obie liczby są ujemne. Porównaj 25 i 35 odwrotnie.",
+          "-25 jest bliżej 0 niż -35, więc -25 jest większe.",
+          "-25 jest większe niż -35, wybierz >."
+        ]
+      },
+      "T0225": {
+        "prompt": "Porównaj: -88 ___ -89",
+        "hints": [
+          "88 jest mniejsze niż 89, ale tu są minusy!",
+          "Z minusami jest odwrotnie: -88 jest większe niż -89.",
+          "-88 jest większe niż -89, naciśnij >."
+        ]
+      },
+      "T0226": {
+        "prompt": "Porównaj: -42 ___ -24",
+        "hints": [
+          "Mamy tu te same cyfry, ale na odwrót.",
+          "-42 jest dalej od zera niż -24. Zatem jest mniejsze.",
+          "-42 jest mniejsze niż -24, wybierz <."
+        ]
+      },
+      "T0227": {
+        "prompt": "Porównaj: -76 ___ -76",
+        "hints": [
+          "Jaki znak należy wstawić między identycznymi liczbami?",
+          "Te liczby idealnie się zgadzają.",
+          "-76 równa się -76, wybierz =."
+        ]
+      },
+      "T0228": {
+        "prompt": "Porównaj: -99 ___ -10",
+        "hints": [
+          "-99 znajduje się znacznie dalej od zera.",
+          "Liczby ujemne: im większa sama cyfra (moduł), tym mniejsza liczba. -99 < -10.",
+          "-99 jest mniejsze niż -10, naciśnij <."
+        ]
+      },
+      "T0229": {
+        "prompt": "Porównaj: -65 ___ -66",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 65 i 66. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-65 jest większe niż -66, więc wybierz znak >."
+        ]
+      },
+      "T0230": {
+        "prompt": "Porównaj wyrażenie: -5 + 2 ___ -3",
+        "hints": [
+          "Wyobraź sobie, że było -5 stopni, a potem ociepliło się o 2 stopnie.",
+          "-5 + 2 = -3. Wartości po obu stronach są takie same.",
+          "-3 równa się -3, wybierz =."
+        ]
+      },
+      "T0231": {
+        "prompt": "Porównaj: -4 - 1 ___ -6",
+        "hints": [
+          "Było -4 i zmniejszyło się o jeszcze 1.",
+          "-4 - 1 = -5. A -5 jest bliżej zera niż -6, więc jest większe.",
+          "-5 jest większe niż -6, naciśnij >."
+        ]
+      },
+      "T0232": {
+        "prompt": "Porównaj: -10 + 5 ___ 0",
+        "hints": [
+          "Jeśli do -10 dodamy 5, czy dojdziemy do zera?",
+          "-10 + 5 = -5. Liczba ujemna jest zawsze mniejsza od zera.",
+          "-5 jest mniejsze niż 0, wybierz <."
+        ]
+      },
+      "T0233": {
+        "prompt": "Porównaj: -2 - 2 ___ -4",
+        "hints": [
+          "Od -2 odejmujemy jeszcze 2. Liczba staje się jeszcze bardziej ujemna.",
+          "-2 - 2 = -4. To jest ta sama liczba co po prawej stronie.",
+          "Są równe, wybierz =."
+        ]
+      },
+      "T0234": {
+        "prompt": "Porównaj: -8 + 10 ___ 1",
+        "hints": [
+          "Do -8 dodajemy dużą liczbę dodatnią 10.",
+          "-8 + 10 = 2. A liczba 2 jest większa niż 1.",
+          "2 jest większe niż 1, naciśnij >."
+        ]
+      },
+      "T0235": {
+        "prompt": "Porównaj wyrażenie i liczbę: -17 × 4 ___ -69",
+        "hints": [
+          "Najpierw oblicz -17 × 4.",
+          "-17 × 4 = -68. Teraz porównaj -68 i -69.",
+          "-17 × 4 jest większe niż -69, więc wybierz znak >."
+        ]
+      },
+      "T0236": {
+        "prompt": "Porównaj: -50 + 20 ___ -30",
+        "hints": [
+          "Do -50 dodajemy 20. Liczba zbliży się do zera.",
+          "-50 + 20 = -30. Wartości po obu stronach są takie same.",
+          "-30 równa się -30, naciśnij =."
+        ]
+      },
+      "T0237": {
+        "prompt": "Porównaj: -40 - 10 ___ -60",
+        "hints": [
+          "Od -40 odejmujemy jeszcze 10. Mróz się nasila.",
+          "-40 - 10 = -50. A -50 jest bliżej zera niż -60, więc jest większe.",
+          "-50 jest większe niż -60, wybierz >."
+        ]
+      },
+      "T0238": {
+        "prompt": "Porównaj: -100 + 50 ___ 0",
+        "hints": [
+          "Czy dodanie 50 do -100 wystarczy, aby wyjść z minusów?",
+          "-100 + 50 = -50. To wciąż liczba ujemna, a zatem mniejsza od 0.",
+          "-50 jest mniejsze niż 0, wybierz <."
+        ]
+      },
+      "T0239": {
+        "prompt": "Porównaj: -20 - 20 ___ -40",
+        "hints": [
+          "Dwa razy po -20.",
+          "-20 - 20 = -40. Obie strony są równe.",
+          "Wstaw znak =."
+        ]
+      },
+      "T0240": {
+        "prompt": "Porównaj: -80 + 100 ___ 10",
+        "hints": [
+          "Do -80 dodajemy 100. Wynik będzie dodatni.",
+          "-80 + 100 = 20. A liczba 20 jest większa niż 10.",
+          "20 jest większe niż 10, naciśnij >."
+        ]
+      },
+      "T0241": {
+        "prompt": "Porównaj wyrażenie i liczbę: -18 + 11 ___ -6",
+        "hints": [
+          "Najpierw oblicz -18 + 11.",
+          "-18 + 11 = -7. Teraz porównaj -7 i -6.",
+          "-18 + 11 jest mniejsze niż -6, więc wybierz znak <."
+        ]
+      },
+      "T0242": {
+        "prompt": "Porównaj dwa wyrażenia: -5 + 2 ___ -10 + 7",
+        "hints": [
+          "Oblicz lewą i prawą stronę oddzielnie.",
+          "-5 + 2 = -3. I -10 + 7 też równa się -3.",
+          "Wartości są takie same, wybierz =."
+        ]
+      },
+      "T0243": {
+        "prompt": "Porównaj: -4 - 1 ___ -2 - 5",
+        "hints": [
+          "Oblicz po lewej i po prawej: -4 - 1 to -5.",
+          "Po prawej mamy -2 - 5 = -7. A -5 jest bliżej zera niż -7.",
+          "-5 jest większe niż -7, naciśnij >."
+        ]
+      },
+      "T0244": {
+        "prompt": "Porównaj: -10 + 5 ___ -3 - 1",
+        "hints": [
+          "Z lewej: -10 + 5 = -5.",
+          "Z prawej: -3 - 1 = -4. Im większy minus, tym mniejsza liczba. -5 jest mniejsze niż -4.",
+          "-5 jest mniejsze niż -4, wybierz <."
+        ]
+      },
+      "T0245": {
+        "prompt": "Porównaj: -2 - 2 ___ -5 + 1",
+        "hints": [
+          "Oblicz: po lewej będzie -4.",
+          "Po prawej: -5 + 1 również równa się -4. Są równe.",
+          "Wybierz znak =."
+        ]
+      },
+      "T0246": {
+        "prompt": "Porównaj: -8 + 10 ___ -1 + 4",
+        "hints": [
+          "Tutaj oba wyrażenia dadzą wynik dodatni.",
+          "-8 + 10 = 2, a -1 + 4 = 3. Liczba 2 jest mniejsza niż 3.",
+          "2 jest mniejsze niż 3, naciśnij <."
+        ]
+      },
+      "T0247": {
+        "prompt": "Porównaj wyrażenie i liczbę: -20 - 18 ___ -38",
+        "hints": [
+          "Najpierw oblicz -20 - 18.",
+          "-20 - 18 = -38. Teraz porównaj -38 i -38.",
+          "-20 - 18 jest równe -38, więc wybierz znak =."
+        ]
+      },
+      "T0248": {
+        "prompt": "Porównaj tysiące: 1000 ___ 2000",
+        "hints": [
+          "Jeden tysiąc czy dwa tysiące — co jest mniejsze?",
+          "1 to mniej niż 2, więc 1000 jest mniejsze niż 2000.",
+          "1000 jest mniejsze niż 2000, wybierz znak <."
+        ]
+      },
+      "T0249": {
+        "prompt": "Porównaj: 5000 ___ 4000",
+        "hints": [
+          "Czy 5 tysięcy to więcej czy mniej niż 4 tysiące?",
+          "5 jest większe niż 4, więc 5000 jest większe niż 4000.",
+          "5000 jest większe niż 4000, naciśnij >."
+        ]
+      },
+      "T0250": {
+        "prompt": "Porównaj: 8000 ___ 8000",
+        "hints": [
+          "Obie liczby to osiem tysięcy.",
+          "Są całkowicie takie same.",
+          "8000 równa się 8000, wybierz =."
+        ]
+      },
+      "T0251": {
+        "prompt": "Porównaj: 3500 ___ 3200",
+        "hints": [
+          "Tysiące są takie same. Porównujemy setki: 500 czy 200 to więcej?",
+          "5 setek to więcej niż 2 setki.",
+          "3500 jest większe niż 3200, naciśnij >."
+        ]
+      },
+      "T0252": {
+        "prompt": "Porównaj: 9900 ___ 9990",
+        "hints": [
+          "Pierwsza liczba ma zero dziesiątek, a druga dziewięć.",
+          "Dlatego 9900 jest mniejsze niż 9990.",
+          "9900 jest mniejsze niż 9990, wybierz >."
+        ]
+      },
+      "T0253": {
+        "prompt": "Porównaj: 7000 ___ 3000",
+        "hints": [
+          "Cyfr jest tyle samo. Porównuj od lewej do prawej, cyfra po cyfrze.",
+          "Pierwsza różnica to tysiące: 7 i 3.",
+          "7000 jest większe niż 3000, więc wybierz znak >."
+        ]
+      },
+      "T0254": {
+        "prompt": "Porównaj: -1000 ___ -2000",
+        "hints": [
+          "Która z liczb jest bliżej zera?",
+          "Liczby ujemne: im mniejszy moduł, tym większa liczba. -1000 > -2000.",
+          "-1000 jest większe niż -2000, wybierz znak >."
+        ]
+      },
+      "T0255": {
+        "prompt": "Porównaj: -5000 ___ -4000",
+        "hints": [
+          "Która z dwóch liczb leży na osi liczbowej dalej na lewo od zera?",
+          "-5000 leży dalej w lewo na osi liczbowej.",
+          "-5000 jest mniejsze niż -4000, naciśnij <."
+        ]
+      },
+      "T0256": {
+        "prompt": "Porównaj: -8000 ___ -8000",
+        "hints": [
+          "Obie liczby to minus osiem tysięcy.",
+          "Są całkowicie takie same.",
+          "Wybierz znak =."
+        ]
+      },
+      "T0257": {
+        "prompt": "Porównaj: -3500 ___ -3200",
+        "hints": [
+          "Bez minusa 3500 byłoby większe niż 3200.",
+          "Ale z minusem jest odwrotnie: -3500 jest mniejsze niż -3200.",
+          "-3500 jest mniejsze niż -3200, naciśnij <."
+        ]
+      },
+      "T0258": {
+        "prompt": "Porównaj: -9900 ___ -9990",
+        "hints": [
+          "-9900 jest bliżej zera niż -9990.",
+          "Dlatego -9900 jest większe niż -9990.",
+          "-9900 jest większe niż -9990, wybierz >."
+        ]
+      },
+      "T0259": {
+        "prompt": "Porównaj: -3000 ___ -2000",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 3000 i 2000. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-3000 jest mniejsze niż -2000, więc wybierz znak <."
+        ]
+      },
+      "T0260": {
+        "prompt": "Porównaj liczby: 1500 ___ 1200",
+        "hints": [
+          "Tysiące są takie same. Porównaj setki: 500 czy 200 to więcej?",
+          "5 setek to więcej niż 2 setki, więc 1500 jest większe niż 1200.",
+          "1500 jest większe niż 1200, wybierz >."
+        ]
+      },
+      "T0261": {
+        "prompt": "Porównaj: 4000 ___ 4000",
+        "hints": [
+          "Obie liczby to dokładnie cztery tysiące.",
+          "Te wartości są dokładnie takie same.",
+          "4000 równa się 4000, naciśnij =."
+        ]
+      },
+      "T0262": {
+        "prompt": "Porównaj: -2500 ___ -3000",
+        "hints": [
+          "Wyobraź sobie mróz: -3000 jest zimniejsze niż -2500.",
+          "Im bliżej zera jest liczba, tym jest większa. -2500 jest bliżej zera.",
+          "-2500 jest większe niż -3000, wybierz >."
+        ]
+      },
+      "T0263": {
+        "prompt": "Porównaj: -5000 ___ 1000",
+        "hints": [
+          "Jedna liczba ma znak minus, a druga jest dodatnia.",
+          "Każda liczba dodatnia (nawet 1000) jest większa od ujemnej (-5000).",
+          "-5000 jest mniejsze niż 1000, naciśnij <."
+        ]
+      },
+      "T0264": {
+        "prompt": "Porównaj: 0 ___ -10000",
+        "hints": [
+          "Zero i minus dziesięć tysięcy.",
+          "Zero jest zawsze większe od każdej liczby z minusem, bez względu na to, jak duża się wydaje.",
+          "0 jest większe niż -10000, wybierz >."
+        ]
+      },
+      "T0265": {
+        "prompt": "Porównaj: 8300 ___ 7400",
+        "hints": [
+          "Cyfr jest tyle samo. Porównuj od lewej do prawej, cyfra po cyfrze.",
+          "Pierwsza różnica to tysiące: 8 i 7.",
+          "8300 jest większe niż 7400, więc wybierz znak >."
+        ]
+      },
+      "T0266": {
+        "prompt": "Porównaj: -1500 ___ -1200",
+        "hints": [
+          "-1500 znajduje się dalej od zera niż -1200.",
+          "Im większa cyfra z minusem, tym mniejsza sama liczba. Dlatego -1500 jest mniejsze.",
+          "-1500 jest mniejsze niż -1200, naciśnij <."
+        ]
+      },
+      "T0267": {
+        "prompt": "Porównaj: -4500 ___ -4500",
+        "hints": [
+          "Obie liczby to minus cztery i pół tysiąca.",
+          "Są całkowicie identyczne.",
+          "Wybierz znak =."
+        ]
+      },
+      "T0268": {
+        "prompt": "Porównaj: 6000 ___ 8000",
+        "hints": [
+          "To są liczby dodatnie. Czy 6 tysięcy czy 8 tysięcy to więcej?",
+          "6 jest mniejsze niż 8, więc 6000 jest mniejsze niż 8000.",
+          "6000 jest mniejsze niż 8000, wybierz <."
+        ]
+      },
+      "T0269": {
+        "prompt": "Porównaj: -8000 ___ -6000",
+        "hints": [
+          "Te same liczby, ale teraz są ujemne.",
+          "-8000 leży dalej w lewo od zera niż -6000. Z minusami 8000 staje się mniejsze.",
+          "-8000 jest mniejsze niż -6000, naciśnij <."
+        ]
+      },
+      "T0270": {
+        "prompt": "Porównaj: 9999 ___ 10000",
+        "hints": [
+          "Policz liczbę cyfr w każdej z liczb.",
+          "9999 ma cztery cyfry, a 10000 — pięć. Liczba pięciocyfrowa jest zawsze większa.",
+          "9999 jest mniejsze niż 10000, wybierz <."
+        ]
+      },
+      "T0271": {
+        "prompt": "Porównaj: -3700 ___ -3800",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 3700 i 3800. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-3700 jest większe niż -3800, więc wybierz znak >."
+        ]
+      },
+      "T0272": {
+        "prompt": "Wybierz znak 'większe lub równe': 5500 ___ 5500",
+        "hints": [
+          "Obie liczby są identyczne.",
+          "Dla równych liczb pasują znaki ≥ i ≤. Proszą nas o znalezienie ≥.",
+          "Wybierz znak ≥."
+        ]
+      },
+      "T0273": {
+        "prompt": "Wybierz znak nierówności: -3500 ___ -3000",
+        "hints": [
+          "-3500 znajduje się dalej od zera niż -3000.",
+          "-3500 jest mniejsze niż -3000, więc pasuje znak ≤.",
+          "Naciśnij znak ≤."
+        ]
+      },
+      "T0274": {
+        "prompt": "Wybierz znak: 10000 ___ 9000",
+        "hints": [
+          "Czy dziesięć tysięcy to więcej czy mniej niż dziewięć tysięcy?",
+          "10000 jest większe niż 9000. Znak ≥ (większe lub równe) pasuje.",
+          "10000 ≥ 9000, wybierz ≥."
+        ]
+      },
+      "T0275": {
+        "prompt": "Wybierz znak nierówności: -10000 ___ -9999",
+        "hints": [
+          "-10000 jest dalej od zera niż -9999.",
+          "Im dalej na minus, tym mniejsza liczba. Zatem pasuje znak ≤.",
+          "Naciśnij znak ≤."
+        ]
+      },
+      "T0276": {
+        "prompt": "Wybierz znak 'mniejsze lub równe': -7500 ___ -7500",
+        "hints": [
+          "Te liczby ujemne całkowicie się zgadzają.",
+          "Szukaj znaku z kreską na dole.",
+          "Wybierz znak ≤."
+        ]
+      },
+      "T0277": {
+        "prompt": "Wybierz znak nierówności (z kreską): 2500 ___ 3000",
+        "hints": [
+          "Cyfr jest tyle samo. Porównuj od lewej do prawej, cyfra po cyfrze.",
+          "Pierwsza różnica to tysiące: 2 i 3.",
+          "2500 jest mniejsze niż 3000, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0278": {
+        "prompt": "Porównaj: 2000 + 3000 ___ 5000",
+        "hints": [
+          "Dodaj tysiące: 2 + 3.",
+          "2000 + 3000 = 5000. Z obu stron są te same liczby.",
+          "5000 równa się 5000, wybierz =."
+        ]
+      },
+      "T0279": {
+        "prompt": "Porównaj: 8000 - 2000 ___ 5000",
+        "hints": [
+          "Odejmij 2 tysiące od 8 tysięcy.",
+          "8000 - 2000 = 6000. A 6000 jest większe niż 5000.",
+          "6000 jest większe niż 5000, naciśnij >."
+        ]
+      },
+      "T0280": {
+        "prompt": "Porównaj: -1000 - 1000 ___ -2000",
+        "hints": [
+          "Od -1000 zrób na osi liczbowej jeszcze 1000 kroków w lewo. Gdzie się znajdziesz?",
+          "-1000 - 1000 = -2000. Wartości po obu stronach są takie same.",
+          "-2000 równa się -2000, wybierz =."
+        ]
+      },
+      "T0281": {
+        "prompt": "Porównaj: -5000 + 1000 ___ -3000",
+        "hints": [
+          "Dodajesz 1000 do -5000. Liczba zbliży się do zera.",
+          "-5000 + 1000 = -4000. A -4000 znajduje się na lewo od -3000, więc jest mniejsze.",
+          "-4000 jest mniejsze niż -3000, wybierz <."
+        ]
+      },
+      "T0282": {
+        "prompt": "Porównaj: 10000 - 5000 ___ 4000",
+        "hints": [
+          "Połowa z dziesięciu tysięcy to pięć tysięcy.",
+          "10000 - 5000 = 5000. A 5000 jest większe niż 4000.",
+          "5000 jest większe niż 4000, naciśnij >."
+        ]
+      },
+      "T0283": {
+        "prompt": "Porównaj wyrażenie i liczbę: 6000 - 4000 ___ 2000",
+        "hints": [
+          "Najpierw oblicz 6000 - 4000.",
+          "6000 - 4000 = 2000. Teraz porównaj 2000 i 2000.",
+          "6000 - 4000 jest równe 2000, więc wybierz znak =."
+        ]
+      },
+      "T0284": {
+        "prompt": "Porównaj: 4500 + 500 ___ 5000",
+        "hints": [
+          "Ile otrzymasz, jeśli do 4500 dodasz 500?",
+          "Otrzymamy dokładnie 5000. Ta wartość jest taka sama jak po prawej stronie.",
+          "5000 równa się 5000, wybierz =."
+        ]
+      },
+      "T0285": {
+        "prompt": "Porównaj: -2000 + 2000 ___ 0",
+        "hints": [
+          "Od -2000 zrób 2000 kroków w prawo po osi liczbowej. Gdzie dojdziesz?",
+          "-2000 + 2000 = 0. Obie strony są równe zero.",
+          "Są równe, wstaw =."
+        ]
+      },
+      "T0286": {
+        "prompt": "Porównaj: -8000 + 3000 ___ -6000",
+        "hints": [
+          "Oblicz lewą stronę: -8000 + 3000.",
+          "-8000 + 3000 = -5000. -5000 jest bliżej zera niż -6000.",
+          "-5000 jest większe niż -6000, naciśnij >."
+        ]
+      },
+      "T0287": {
+        "prompt": "Porównaj: 1500 + 1500 ___ 3000",
+        "hints": [
+          "Ile to jest 15 plus 15?",
+          "15 + 15 = 30. A 1500 + 1500 = 3000. Wartości są równe.",
+          "3000 równa się 3000, wybierz =."
+        ]
+      },
+      "T0288": {
+        "prompt": "Porównaj: -10000 + 5000 ___ -4000",
+        "hints": [
+          "Odejmij pięć tysięcy od minus dziesięciu tysięcy.",
+          "-10000 + 5000 = -5000. A -5000 jest mniejsze niż -4000.",
+          "-5000 jest mniejsze niż -4000, naciśnij <."
+        ]
+      },
+      "T0289": {
+        "prompt": "Porównaj wyrażenie i liczbę: -9 × 4 ___ -38",
+        "hints": [
+          "Najpierw oblicz -9 × 4.",
+          "-9 × 4 = -36. Teraz porównaj -36 i -38.",
+          "-9 × 4 jest większe niż -38, więc wybierz znak >."
+        ]
+      },
+      "T0290": {
+        "prompt": "Porównaj wyrażenia: 2000 + 2000 ___ 3000 + 1000",
+        "hints": [
+          "Oblicz lewą i prawą stronę.",
+          "2000 + 2000 = 4000. I 3000 + 1000 też równa się 4000.",
+          "Wartości są takie same, wybierz =."
+        ]
+      },
+      "T0291": {
+        "prompt": "Porównaj: 5000 - 1000 ___ 2000 + 3000",
+        "hints": [
+          "Znajdź sumę i różnicę.",
+          "Po lewej jest 4000, po prawej 5000. 4000 jest mniejsze niż 5000.",
+          "4000 jest mniejsze niż 5000, naciśnij <."
+        ]
+      },
+      "T0292": {
+        "prompt": "Porównaj: -4000 - 1000 ___ -2000 - 3000",
+        "hints": [
+          "Oba wyrażenia wchodzą głębiej w liczby ujemne.",
+          "-4000 - 1000 = -5000. -2000 - 3000 = -5000. Są równe.",
+          "Oba równają się -5000, wybierz =."
+        ]
+      },
+      "T0293": {
+        "prompt": "Porównaj: -8000 + 2000 ___ -5000 - 2000",
+        "hints": [
+          "Ile będzie po lewej, a ile po prawej?",
+          "Po lewej: -8000 + 2000 = -6000. Po prawej: -5000 - 2000 = -7000.",
+          "-6000 jest bliżej zera, więc jest większe. Naciśnij >."
+        ]
+      },
+      "T0294": {
+        "prompt": "Porównaj: 10000 - 2000 ___ 4000 + 4000",
+        "hints": [
+          "Co wyjdzie, jeśli od 10 tysięcy odejmiesz 2 tysiące?",
+          "Wyjdzie 8000. A 4000 + 4000 również równa się 8000.",
+          "Wartości są całkowicie równe, wybierz =."
+        ]
+      },
+      "T0295": {
+        "prompt": "Porównaj: 6000 - 5000 ___ 3000 - 1000",
+        "hints": [
+          "Oblicz każde wyrażenie osobno: najpierw lewe, potem prawe.",
+          "6000 - 5000 = 1000, a 3000 - 1000 = 2000. Teraz porównaj te liczby.",
+          "6000 - 5000 jest mniejsze niż 3000 - 1000, więc wybierz znak <."
+        ]
+      },
+      "T0296": {
+        "prompt": "Porównaj: 1250 ___ 1240",
+        "hints": [
+          "Tysiące i setki są takie same (1200). Porównaj dziesiątki.",
+          "5 dziesiątek to więcej niż 4 dziesiątki. Więc 1250 jest większe niż 1240.",
+          "1250 jest większe niż 1240, naciśnij >."
+        ]
+      },
+      "T0297": {
+        "prompt": "Porównaj: -1250 ___ -1240",
+        "hints": [
+          "Te same liczby, ale z minusami. Która jest dalej od zera?",
+          "-1250 leży dalej w lewo niż -1240. Zatem jest mniejsze.",
+          "-1250 jest mniejsze niż -1240, wybierz <."
+        ]
+      },
+      "T0298": {
+        "prompt": "Porównaj: 3400 ___ 3450",
+        "hints": [
+          "Pierwsza liczba ma zero dziesiątek, a druga pięć.",
+          "Oczywiście 3400 to mniej niż 3450.",
+          "3400 jest mniejsze niż 3450, naciśnij <."
+        ]
+      },
+      "T0299": {
+        "prompt": "Porównaj: -3400 ___ -3450",
+        "hints": [
+          "Z minusami wszystko jest na odwrót.",
+          "-3400 leży bliżej zera niż -3450.",
+          "-3400 jest większe niż -3450, wybierz >."
+        ]
+      },
+      "T0300": {
+        "prompt": "Porównaj: 9990 ___ 9999",
+        "hints": [
+          "Obie liczby są bardzo blisko 10000. Która z nich jest większa?",
+          "9990 ma zero jedności, a 9999 ma dziewięć jedności.",
+          "9990 jest mniejsze niż 9999, wybierz <."
+        ]
+      },
+      "T0301": {
+        "prompt": "Porównaj: 4869 ___ 4689",
+        "hints": [
+          "Cyfr jest tyle samo. Porównuj od lewej do prawej, cyfra po cyfrze.",
+          "Pierwsza różnica to setki: 8 i 6.",
+          "4869 jest większe niż 4689, więc wybierz znak >."
+        ]
+      },
+      "T0302": {
+        "prompt": "Porównaj: -9990 ___ -9999",
+        "hints": [
+          "-9990 jest bliżej zera niż -9999.",
+          "Im większa liczba bez minusa, tym mniejsza się staje z minusem. -9990 jest większe.",
+          "-9990 jest większe niż -9999, naciśnij >."
+        ]
+      },
+      "T0303": {
+        "prompt": "Uważnie porównaj: 5050 ___ 5005",
+        "hints": [
+          "Gdzie zera są ustawione inaczej? W jednej liczbie jest 50, w innej 5.",
+          "5050 ma 5 dziesiątek, a 5005 ma 0 dziesiątek. Więc 5050 jest większe.",
+          "5050 jest większe niż 5005, wybierz >."
+        ]
+      },
+      "T0304": {
+        "prompt": "Porównaj: -5050 ___ -5005",
+        "hints": [
+          "Przypomnij sobie poprzednie zadanie: 5050 było większe niż 5005.",
+          "Z minusami jest odwrotnie. Więc -5050 jest mniejsze niż -5005.",
+          "-5050 jest mniejsze niż -5005, naciśnij <."
+        ]
+      },
+      "T0305": {
+        "prompt": "Porównaj: 10000 ___ 1000",
+        "hints": [
+          "Pierwsza liczba ma cztery zera, a druga trzy.",
+          "10000 to liczba pięciocyfrowa, jest znacznie większa niż 1000.",
+          "10000 jest większe niż 1000, wybierz >."
+        ]
+      },
+      "T0306": {
+        "prompt": "Porównaj: -10000 ___ -1000",
+        "hints": [
+          "Przypomnij sobie poprzednie zadanie i odwróć wynik.",
+          "Dług w wysokości 10000 jest gorszy (mniejszy) niż dług 1000. -10000 jest mniejsze niż -1000.",
+          "-10000 jest mniejsze niż -1000, wybierz <."
+        ]
+      },
+      "T0307": {
+        "prompt": "Porównaj: -5184 ___ -5194",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 5184 i 5194. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-5184 jest większe niż -5194, więc wybierz znak >."
+        ]
+      },
+      "T0308": {
+        "prompt": "Porównaj: 2500 + 500 ___ 3500 - 500",
+        "hints": [
+          "Co otrzymasz, dodając 500 do 2500?",
+          "Po lewej wychodzi 3000. Po prawej: 3500 - 500 = 3000. Są równe.",
+          "Oba równają się 3000, wybierz =."
+        ]
+      },
+      "T0309": {
+        "prompt": "Porównaj: -1500 - 500 ___ -1000 - 1000",
+        "hints": [
+          "Oba wyrażenia idą na minus. Oblicz wartości.",
+          "Po lewej jest -2000 i po prawej też -2000.",
+          "Są identyczne, naciśnij =."
+        ]
+      },
+      "T0310": {
+        "prompt": "Porównaj: 8500 + 1500 ___ 10000",
+        "hints": [
+          "Dodaj setki do setek: 500 + 500.",
+          "Razem daje to dokładnie 10000.",
+          "10000 równa się 10000, wybierz =."
+        ]
+      },
+      "T0311": {
+        "prompt": "Porównaj: -8500 - 1500 ___ -10000",
+        "hints": [
+          "Te same liczby, ale z minusami. Mróz się nasila.",
+          "-8500 - 1500 = -10000.",
+          "Są równe, wstaw =."
+        ]
+      },
+      "T0312": {
+        "prompt": "Porównaj: 7200 - 200 ___ 6000 + 1000",
+        "hints": [
+          "Ile zostanie z 7200, jeśli odejmiesz 200?",
+          "Po lewej będzie 7000. A 6000 + 1000 też równa się 7000.",
+          "7000 równa się 7000, wybierz =."
+        ]
+      },
+      "T0313": {
+        "prompt": "Porównaj: 600 - 300 ___ 700 × 3",
+        "hints": [
+          "Oblicz każde wyrażenie osobno: najpierw lewe, potem prawe.",
+          "600 - 300 = 300, a 700 × 3 = 2100. Teraz porównaj te liczby.",
+          "600 - 300 jest mniejsze niż 700 × 3, więc wybierz znak <."
+        ]
+      },
+      "T0314": {
+        "prompt": "Porównaj: 5000 × 2 ___ 10000",
+        "hints": [
+          "Ile to jest 5 razy 2? A teraz dodaj zera.",
+          "5000 × 2 = 10000. To dokładnie ta sama liczba co po prawej.",
+          "10000 równa się 10000, naciśnij =."
+        ]
+      },
+      "T0315": {
+        "prompt": "Porównaj: -5000 × 2 ___ -10000",
+        "hints": [
+          "Mnożenie liczby ujemnej przez dodatnią daje liczbę ujemną.",
+          "Tak jak w poprzednim zadaniu, ale z minusami: -10000 równa się -10000.",
+          "Są równe, wybierz =."
+        ]
+      },
+      "T0316": {
+        "prompt": "Porównaj: 10000 ÷ 2 ___ 4000",
+        "hints": [
+          "Ile otrzymasz, jeśli podzielisz dziesięć tysięcy na pół?",
+          "10000 ÷ 2 = 5000. A 5000 jest większe niż 4000.",
+          "5000 jest większe niż 4000, naciśnij >."
+        ]
+      },
+      "T0317": {
+        "prompt": "Porównaj: -10000 ÷ 2 ___ -4000",
+        "hints": [
+          "Połowa z -10000 to -5000.",
+          "-5000 leży dalej od zera niż -4000, więc jest mniejsze.",
+          "-5000 jest mniejsze niż -4000, wybierz <."
+        ]
+      },
+      "T0318": {
+        "prompt": "Porównaj: 3000 × 3 ___ 9000",
+        "hints": [
+          "Ile to jest 3 pomnożone przez 3?",
+          "3 × 3 = 9. Dodajemy trzy zera: 9000. To ta sama liczba.",
+          "9000 równa się 9000, wybierz =."
+        ]
+      },
+      "T0319": {
+        "prompt": "Porównaj wyrażenie i liczbę: 6000 × 4 ___ 24000",
+        "hints": [
+          "Najpierw oblicz 6000 × 4.",
+          "6000 × 4 = 24000. Teraz porównaj 24000 i 24000.",
+          "6000 × 4 jest równe 24000, więc wybierz znak =."
+        ]
+      },
+      "T0320": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,7 ___ 0,4",
+        "hints": [
+          "Części całkowite są równe (0). Porównaj części dziesiąte: 7 dziesiątych czy 4 dziesiąte to więcej?",
+          "7 dziesiątych to więcej niż 4 dziesiąte, więc 0,7 jest większe niż 0,4.",
+          "0,7 jest większe niż 0,4, wybierz znak >."
+        ]
+      },
+      "T0321": {
+        "prompt": "Porównaj: 0,3 ___ 0,9",
+        "hints": [
+          "3 dziesiąte to mniej niż 9 dziesiątych.",
+          "0,3 jest mniejsze niż 0,9, więc wybierz znak <.",
+          "0,3 jest mniejsze niż 0,9, prawidłowy znak to <."
+        ]
+      },
+      "T0322": {
+        "prompt": "Porównaj: 1,0 ___ 1,0",
+        "hints": [
+          "Czy oba ułamki dziesiętne są takie same?",
+          "1 cała i 0 dziesiątych są całkowicie równe.",
+          "1,0 równa się 1,0, naciśnij =."
+        ]
+      },
+      "T0323": {
+        "prompt": "Porównaj: 2,5 ___ 1,9",
+        "hints": [
+          "Najpierw spójrz na część całkowitą: czy 2 całe czy 1 cała to więcej?",
+          "2 całe to więcej niż 1 cała, więc 2,5 jest większe niż 1,9 bez względu na dziesiąte.",
+          "2,5 jest większe niż 1,9, wybierz znak >."
+        ]
+      },
+      "T0324": {
+        "prompt": "Porównaj: 0,8 ___ 1,2",
+        "hints": [
+          "0,8 nie ma żadnej całości, podczas gdy 1,2 ma już 1 całość.",
+          "0 całości to mniej niż 1 całość, więc 0,8 jest mniejsze niż 1,2.",
+          "0,8 jest mniejsze niż 1,2, naciśnij znak <."
+        ]
+      },
+      "T0325": {
+        "prompt": "Porównaj: -0,5 ___ 0,2",
+        "hints": [
+          "Jedna liczba jest ujemna (-0,5), a druga dodatnia (0,2).",
+          "Liczba ujemna jest zawsze mniejsza niż liczba dodatnia.",
+          "-0,5 jest mniejsze niż 0,2, wybierz <."
+        ]
+      },
+      "T0326": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,5 ___ 0,8",
+        "hints": [
+          "Części całkowite są równe (0). Porównaj cyfry po przecinku: 5 i 8.",
+          "5 dziesiątych to mniej niż 8 dziesiątych. Więc 0,5 jest mniejsze niż 0,8.",
+          "0,5 jest mniejsze niż 0,8, naciśnij znak <."
+        ]
+      },
+      "T0327": {
+        "prompt": "Porównaj: 1,2 ___ 0,9",
+        "hints": [
+          "Najpierw spójrz na część całkowitą (przed przecinkiem). Czy 1 cała czy 0 całych to więcej?",
+          "1,2 ma już jedną całą, a 0,9 jeszcze nie osiągnęło jedynki. Dlatego 1,2 jest większe.",
+          "1,2 jest większe niż 0,9, wybierz >."
+        ]
+      },
+      "T0328": {
+        "prompt": "Porównaj: 0,3 ___ 0,3",
+        "hints": [
+          "Czy te dwa ułamki są identyczne?",
+          "0 całych i 3 dziesiąte są całkowicie równe sobie.",
+          "0,3 równa się 0,3, wybierz =."
+        ]
+      },
+      "T0329": {
+        "prompt": "Porównaj: -0,4 ___ 0,1",
+        "hints": [
+          "Jeden ułamek jest ujemny (-), a drugi dodatni (+).",
+          "Liczba ujemna jest zawsze mniejsza niż liczba dodatnia.",
+          "-0,4 jest mniejsze niż 0,1, naciśnij <."
+        ]
+      },
+      "T0330": {
+        "prompt": "Porównaj: -1,5 ___ -1,2",
+        "hints": [
+          "To są ułamki ujemne. Który z nich jest dalej od zera?",
+          "-1,5 jest zimniejsze (dalej od zera) niż -1,2. Więc jest mniejsze.",
+          "-1,5 jest mniejsze niż -1,2, wybierz <."
+        ]
+      },
+      "T0331": {
+        "prompt": "Porównaj: -0,2 ___ -0,8",
+        "hints": [
+          "Oba ułamki są ujemne. Który z nich jest bliżej zera?",
+          "-0,2 leży bliżej zera niż -0,8. Im bliżej zera, tym większa liczba ujemna.",
+          "-0,2 jest większe niż -0,8, wybierz znak >."
+        ]
+      },
+      "T0332": {
+        "prompt": "Porównaj: -1,5 ___ -1,1",
+        "hints": [
+          "Wyobraź sobie, że to stopnie mrozu. -1,5 °C czy -1,1 °C — gdzie jest zimniej?",
+          "-1,5 jest zimniej (mniej), ponieważ znajduje się dalej od zera.",
+          "-1,5 jest mniejsze niż -1,1, naciśnij <."
+        ]
+      },
+      "T0333": {
+        "prompt": "Porównaj: -2,4 ___ -2,4",
+        "hints": [
+          "Czy widzisz różnicę między tymi liczbami?",
+          "Oba ułamki dziesiętne są absolutnie identyczne.",
+          "Wartości są równe, wybierz =."
+        ]
+      },
+      "T0334": {
+        "prompt": "Porównaj: -3,7 ___ -4,1",
+        "hints": [
+          "Spójrz na części całkowite: -3 i -4.",
+          "-3 jest bliżej zera niż -4. Więc cała liczba -3,7 jest większa niż -4,1.",
+          "-3,7 jest większe niż -4,1, naciśnij >."
+        ]
+      },
+      "T0335": {
+        "prompt": "Porównaj: -9,9 ___ -9,8",
+        "hints": [
+          "Części całkowite są takie same. Porównaj dziesiąte: ,9 i ,8.",
+          "Bez minusa 9,9 jest większe, ale z minusem jest odwrotnie: -9,9 jest mniejsze niż -9,8.",
+          "-9,9 jest mniejsze niż -9,8, wybierz <."
+        ]
+      },
+      "T0336": {
+        "prompt": "Porównaj: -3,7 ___ -3,6",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 3,7 i 3,6. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-3,7 jest mniejsze niż -3,6, więc wybierz znak <."
+        ]
+      },
+      "T0337": {
+        "prompt": "Porównaj ułamki dziesiętne: 5,5 ___ 5",
+        "hints": [
+          "Części całkowite są takie same (5). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 5 i 0.",
+          "5,5 jest większe niż 5, więc wybierz znak >."
+        ]
+      },
+      "T0338": {
+        "prompt": "Porównaj ułamki dziesiętne: 8 ___ 7,8",
+        "hints": [
+          "Zacznij od części całkowitych: 8 i 7.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 8 i 7.",
+          "8 jest większe niż 7,8, więc wybierz znak >."
+        ]
+      },
+      "T0339": {
+        "prompt": "Porównaj ułamki dziesiętne: 8 ___ 8,8",
+        "hints": [
+          "Części całkowite są takie same (8). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 0 i 8.",
+          "8 jest mniejsze niż 8,8, więc wybierz znak <."
+        ]
+      },
+      "T0340": {
+        "prompt": "Porównaj ułamki dziesiętne: 14 ___ 14,0",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 14 i 14,0 to ta sama wartość.",
+          "14 jest równe 14,0, więc wybierz znak =."
+        ]
+      },
+      "T0341": {
+        "prompt": "Porównaj ułamki dziesiętne: 2,2 ___ 2",
+        "hints": [
+          "Części całkowite są takie same (2). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 2 i 0.",
+          "2,2 jest większe niż 2, więc wybierz znak >."
+        ]
+      },
+      "T0342": {
+        "prompt": "Porównaj ułamki dziesiętne: 1,2 ___ 2",
+        "hints": [
+          "Zacznij od części całkowitych: 1 i 2.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 1 i 2.",
+          "1,2 jest mniejsze niż 2, więc wybierz znak <."
+        ]
+      },
+      "T0343": {
+        "prompt": "Porównaj ułamki dziesiętne: 30,5 ___ 30,0",
+        "hints": [
+          "Części całkowite są takie same (30). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 5 i 0.",
+          "30,5 jest większe niż 30,0, więc wybierz znak >."
+        ]
+      },
+      "T0344": {
+        "prompt": "Porównaj ułamki dziesiętne: 11,2 ___ 12,7",
+        "hints": [
+          "Zacznij od części całkowitych: 11 i 12.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 11 i 12.",
+          "11,2 jest mniejsze niż 12,7, więc wybierz znak <."
+        ]
+      },
+      "T0345": {
+        "prompt": "Porównaj ułamki dziesiętne: 9,5 ___ 9,5",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 9,5 i 9,5 to ta sama wartość.",
+          "9,5 jest równe 9,5, więc wybierz znak =."
+        ]
+      },
+      "T0346": {
+        "prompt": "Porównaj ułamki dziesiętne: 25,7 ___ 25,1",
+        "hints": [
+          "Części całkowite są takie same (25). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 7 i 1.",
+          "25,7 jest większe niż 25,1, więc wybierz znak >."
+        ]
+      },
+      "T0347": {
+        "prompt": "Porównaj ułamki dziesiętne: 12,9 ___ 13,8",
+        "hints": [
+          "Zacznij od części całkowitych: 12 i 13.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 12 i 13.",
+          "12,9 jest mniejsze niż 13,8, więc wybierz znak <."
+        ]
+      },
+      "T0348": {
+        "prompt": "Porównaj ułamki dziesiętne: 13,4 ___ 13,3",
+        "hints": [
+          "Części całkowite są takie same (13). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 4 i 3.",
+          "13,4 jest większe niż 13,3, więc wybierz znak >."
+        ]
+      },
+      "T0349": {
+        "prompt": "Wybierz znak nierówności (z kreską): 5,9 ___ 6,1",
+        "hints": [
+          "Zacznij od części całkowitych: 5 i 6.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 5 i 6.",
+          "5,9 jest mniejsze niż 6,1, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0350": {
+        "prompt": "Wybierz znak nierówności (z kreską): 17,7 ___ 17,7",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 17,7 i 17,7 to ta sama wartość.",
+          "17,7 jest równe 17,7, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0351": {
+        "prompt": "Wybierz znak nierówności (z kreską): 18,8 ___ 13,8",
+        "hints": [
+          "Zacznij od części całkowitych: 18 i 13.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 18 i 13.",
+          "18,8 jest większe niż 13,8, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0352": {
+        "prompt": "Wybierz znak nierówności (z kreską): 43,6 ___ 47,5",
+        "hints": [
+          "Zacznij od części całkowitych: 43 i 47.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 43 i 47.",
+          "43,6 jest mniejsze niż 47,5, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0353": {
+        "prompt": "Wybierz znak nierówności (z kreską): 32,7 ___ 32,7",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 32,7 i 32,7 to ta sama wartość.",
+          "32,7 jest równe 32,7, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0354": {
+        "prompt": "Wybierz znak nierówności (z kreską): 24,9 ___ 17,5",
+        "hints": [
+          "Zacznij od części całkowitych: 24 i 17.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 24 i 17.",
+          "24,9 jest większe niż 17,5, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0355": {
+        "prompt": "Porównaj ułamki dziesiętne: -45,5 ___ -45,2",
+        "hints": [
+          "Całości są równe. Która wartość z minusem jest dalej od zera: ,5 czy ,2?",
+          "-45,5 leży dalej w lewo niż -45,2. Dlatego jest mniejsze.",
+          "-45,5 jest mniejsze niż -45,2, naciśnij <."
+        ]
+      },
+      "T0356": {
+        "prompt": "Porównaj: -10,1 ___ -9,9",
+        "hints": [
+          "Spójrz na całości: -10 i -9.",
+          "-10 jest mniejsze niż -9, więc cały ułamek -10,1 jest mniejszy niż -9,9.",
+          "-10,1 jest mniejsze niż -9,9, wybierz <."
+        ]
+      },
+      "T0357": {
+        "prompt": "Porównaj: -20,5 ___ -20,5",
+        "hints": [
+          "Obie liczby to minus dwadzieścia i pięć dziesiątych.",
+          "Są całkowicie identyczne.",
+          "Wartości są równe, naciśnij =."
+        ]
+      },
+      "T0358": {
+        "prompt": "Porównaj: -33,3 ___ -34,3",
+        "hints": [
+          "Co jest bliżej zera: -33 czy -34?",
+          "-33,3 jest bliżej zera niż -34,3, więc jest większe.",
+          "-33,3 jest większe niż -34,3, wybierz >."
+        ]
+      },
+      "T0359": {
+        "prompt": "Porównaj: -50,0 ___ -49,9",
+        "hints": [
+          "Która z tych liczb oznacza silniejszy mróz?",
+          "-50,0 leży dalej w lewo od zera niż -49,9, więc jest mniejsze.",
+          "-50,0 jest mniejsze niż -49,9, naciśnij <."
+        ]
+      },
+      "T0360": {
+        "prompt": "Porównaj: 26,3 ___ 26,3",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 26,3 i 26,3 to ta sama wartość.",
+          "26,3 jest równe 26,3, więc wybierz znak =."
+        ]
+      },
+      "T0361": {
+        "prompt": "Porównaj: -2,4 ___ -5,5",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 2,4 i 5,5. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-2,4 jest większe niż -5,5, więc wybierz znak >."
+        ]
+      },
+      "T0362": {
+        "prompt": "Porównaj: -33,9 ___ -8,7",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 33,9 i 8,7. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-33,9 jest mniejsze niż -8,7, więc wybierz znak <."
+        ]
+      },
+      "T0363": {
+        "prompt": "Porównaj: -10,4 ___ -47,9",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 10,4 i 47,9. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-10,4 jest większe niż -47,9, więc wybierz znak >."
+        ]
+      },
+      "T0364": {
+        "prompt": "Porównaj: 0 ___ -30,5",
+        "hints": [
+          "Jedna z liczb ma minus. Gdzie leży na osi liczbowej — na lewo czy na prawo od zera?",
+          "Każda liczba ujemna jest mniejsza od zera i od każdej liczby dodatniej.",
+          "0 jest większe niż -30,5, więc wybierz znak >."
+        ]
+      },
+      "T0365": {
+        "prompt": "Porównaj: -10,2 ___ 0",
+        "hints": [
+          "Jedna z liczb ma minus. Gdzie leży na osi liczbowej — na lewo czy na prawo od zera?",
+          "Każda liczba ujemna jest mniejsza od zera i od każdej liczby dodatniej.",
+          "-10,2 jest mniejsze niż 0, więc wybierz znak <."
+        ]
+      },
+      "T0366": {
+        "prompt": "Porównaj: -1,5 ___ -1,5",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 1,5 i 1,5. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-1,5 jest równe -1,5, więc wybierz znak =."
+        ]
+      },
+      "T0367": {
+        "prompt": "Porównaj: -36,6 ___ -30,7",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 36,6 i 30,7. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-36,6 jest mniejsze niż -30,7, więc wybierz znak <."
+        ]
+      },
+      "T0368": {
+        "prompt": "Porównaj: -49,1 ___ -49,9",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 49,1 i 49,9. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-49,1 jest większe niż -49,9, więc wybierz znak >."
+        ]
+      },
+      "T0369": {
+        "prompt": "Porównaj: -33,5 ___ -40,3",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 33,5 i 40,3. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-33,5 jest większe niż -40,3, więc wybierz znak >."
+        ]
+      },
+      "T0370": {
+        "prompt": "Porównaj: -45,9 ___ -42,2",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 45,9 i 42,2. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-45,9 jest mniejsze niż -42,2, więc wybierz znak <."
+        ]
+      },
+      "T0371": {
+        "prompt": "Porównaj: -27,8 ___ -27,8",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 27,8 i 27,8. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-27,8 jest równe -27,8, więc wybierz znak =."
+        ]
+      },
+      "T0372": {
+        "prompt": "Porównaj: -1,2 ___ -9,7",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 1,2 i 9,7. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-1,2 jest większe niż -9,7, więc wybierz znak >."
+        ]
+      },
+      "T0373": {
+        "prompt": "Porównaj wyrażenie i liczbę: 8,7 - 2,5 ___ 5,9",
+        "hints": [
+          "Najpierw oblicz 8,7 - 2,5.",
+          "8,7 - 2,5 = 6,2. Teraz porównaj 6,2 i 5,9.",
+          "8,7 - 2,5 jest większe niż 5,9, więc wybierz znak >."
+        ]
+      },
+      "T0374": {
+        "prompt": "Porównaj wyrażenie i liczbę: 3,8 - 1,8 ___ 1,8",
+        "hints": [
+          "Najpierw oblicz 3,8 - 1,8.",
+          "3,8 - 1,8 = 2,0. Teraz porównaj 2,0 i 1,8.",
+          "3,8 - 1,8 jest większe niż 1,8, więc wybierz znak >."
+        ]
+      },
+      "T0375": {
+        "prompt": "Porównaj wyrażenie i liczbę: 7,7 - 1,3 ___ 6,6",
+        "hints": [
+          "Najpierw oblicz 7,7 - 1,3.",
+          "7,7 - 1,3 = 6,4. Teraz porównaj 6,4 i 6,6.",
+          "7,7 - 1,3 jest mniejsze niż 6,6, więc wybierz znak <."
+        ]
+      },
+      "T0376": {
+        "prompt": "Porównaj wyrażenie i liczbę: 8,0 - 2,2 ___ 5,8",
+        "hints": [
+          "Najpierw oblicz 8,0 - 2,2.",
+          "8,0 - 2,2 = 5,8. Teraz porównaj 5,8 i 5,8.",
+          "8,0 - 2,2 jest równe 5,8, więc wybierz znak =."
+        ]
+      },
+      "T0377": {
+        "prompt": "Porównaj wyrażenie i liczbę: 4,0 + 3,7 ___ 7,4",
+        "hints": [
+          "Najpierw oblicz 4,0 + 3,7.",
+          "4,0 + 3,7 = 7,7. Teraz porównaj 7,7 i 7,4.",
+          "4,0 + 3,7 jest większe niż 7,4, więc wybierz znak >."
+        ]
+      },
+      "T0378": {
+        "prompt": "Porównaj wyrażenie i liczbę: 3,8 + 3,6 ___ 7,7",
+        "hints": [
+          "Najpierw oblicz 3,8 + 3,6.",
+          "3,8 + 3,6 = 7,4. Teraz porównaj 7,4 i 7,7.",
+          "3,8 + 3,6 jest mniejsze niż 7,7, więc wybierz znak <."
+        ]
+      },
+      "T0379": {
+        "prompt": "Wybierz znak nierówności (z kreską): -33,1 ___ -33,9",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 33,1 i 33,9. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-33,1 jest większe niż -33,9, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0380": {
+        "prompt": "Wybierz znak nierówności (z kreską): -1,4 ___ 25,0",
+        "hints": [
+          "Jedna z liczb ma minus. Gdzie leży na osi liczbowej — na lewo czy na prawo od zera?",
+          "Każda liczba ujemna jest mniejsza od zera i od każdej liczby dodatniej.",
+          "-1,4 jest mniejsze niż 25,0, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0381": {
+        "prompt": "Wybierz znak nierówności (z kreską): -30,0 ___ -30,0",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 30,0 i 30,0. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-30,0 jest równe -30,0, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0382": {
+        "prompt": "Wybierz znak nierówności (z kreską): -6,9 ___ -46,4",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 6,9 i 46,4. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-6,9 jest większe niż -46,4, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0383": {
+        "prompt": "Wybierz znak nierówności (z kreską): -24,9 ___ -16,4",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 24,9 i 16,4. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-24,9 jest mniejsze niż -16,4, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0384": {
+        "prompt": "Wybierz znak nierówności (z kreską): -1,1 ___ -1,1",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 1,1 i 1,1. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-1,1 jest równe -1,1, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0385": {
+        "prompt": "Porównaj setne części: 0,05 ___ 0,09",
+        "hints": [
+          "Całości i dziesiąte są takie same (0,0). Porównaj setne: 5 i 9.",
+          "5 setnych to mniej niż 9 setnych, więc 0,05 jest mniejsze niż 0,09.",
+          "0,05 jest mniejsze niż 0,09, wybierz znak <."
+        ]
+      },
+      "T0386": {
+        "prompt": "Porównaj: 0,25 ___ 0,21",
+        "hints": [
+          "Całości i dziesiąte są takie same. Spójrz na ostatnią cyfrę (setne).",
+          "5 setnych to więcej niż 1 setna. Zatem 0,25 jest większe niż 0,21.",
+          "0,25 jest większe niż 0,21, naciśnij >."
+        ]
+      },
+      "T0387": {
+        "prompt": "Porównaj: 0,99 ___ 0,98",
+        "hints": [
+          "Co jest większe: 99 czy 98?",
+          "99 setnych to więcej niż 98 setnych.",
+          "0,99 jest większe niż 0,98, wybierz >."
+        ]
+      },
+      "T0388": {
+        "prompt": "Porównaj: 0,07 ___ 0,07",
+        "hints": [
+          "Obie liczby to 7 setnych.",
+          "Są całkowicie identyczne.",
+          "Wartości są równe, wybierz =."
+        ]
+      },
+      "T0389": {
+        "prompt": "Uważnie porównaj: 0,45 ___ 0,54",
+        "hints": [
+          "Najpierw spójrz na dziesiąte (pierwsza cyfra po przecinku).",
+          "4 dziesiąte to mniej niż 5 dziesiątych. Zatem 0,45 jest mniejsze niż 0,54.",
+          "0,45 jest mniejsze niż 0,54, naciśnij <."
+        ]
+      },
+      "T0390": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,64 ___ 0,69",
+        "hints": [
+          "Części całkowite są takie same (0). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają setne: 4 i 9.",
+          "0,64 jest mniejsze niż 0,69, więc wybierz znak <."
+        ]
+      },
+      "T0391": {
+        "prompt": "Czy są równe? 0,5 ___ 0,50",
+        "hints": [
+          "Zero na końcu ułamka dziesiętnego nie zmienia jego wartości.",
+          "5 dziesiątych to to samo co 50 setnych. To jest połowa.",
+          "Oba ułamki są równe, wybierz =."
+        ]
+      },
+      "T0392": {
+        "prompt": "Porównaj: 0,80 ___ 0,8",
+        "hints": [
+          "Pamiętaj zasadę: zera na samym końcu po przecinku można odrzucić.",
+          "0,80 i 0,8 to dokładnie ta sama liczba.",
+          "Są równe, naciśnij =."
+        ]
+      },
+      "T0393": {
+        "prompt": "Porównaj: 0,1 ___ 0,10",
+        "hints": [
+          "1 dziesiąta i 10 setnych.",
+          "To dokładnie ta sama ilość.",
+          "Są równe, wybierz =."
+        ]
+      },
+      "T0394": {
+        "prompt": "Porównaj: 1,2 ___ 1,20",
+        "hints": [
+          "Tutaj jest część całkowita (1), ale zasada z zerami na końcu działa tak samo.",
+          "1,20 można zapisać po prostu jako 1,2.",
+          "Wartości są równe, naciśnij =."
+        ]
+      },
+      "T0395": {
+        "prompt": "Porównaj: 0,90 ___ 0,9",
+        "hints": [
+          "Czy ułamek zmienia się przez zero na samym końcu?",
+          "Nie, 0,90 to to samo co 0,9.",
+          "Wybierz znak =."
+        ]
+      },
+      "T0396": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,7 ___ 0,70",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 0,7 i 0,70 to ta sama wartość.",
+          "0,7 jest równe 0,70, więc wybierz znak =."
+        ]
+      },
+      "T0397": {
+        "prompt": "Porównaj: 0,2 ___ 0,15",
+        "hints": [
+          "Dodaj zero do 0,2, aby porównywać tak samo: 0,20 i 0,15.",
+          "Co jest większe: 20 setnych czy 15 setnych?",
+          "0,20 jest większe niż 0,15, więc 0,2 jest większe. Wybierz >."
+        ]
+      },
+      "T0398": {
+        "prompt": "Porównaj: 0,05 ___ 0,5",
+        "hints": [
+          "5 setnych i 5 dziesiątych. 0,5 można zapisać jako 0,50.",
+          "0,05 to znacznie mniej niż 0,50.",
+          "0,05 jest mniejsze niż 0,5, naciśnij <."
+        ]
+      },
+      "T0399": {
+        "prompt": "Porównaj: 0,7 ___ 0,65",
+        "hints": [
+          "0,7 to to samo co 0,70.",
+          "70 setnych to więcej niż 65 setnych.",
+          "0,7 jest większe niż 0,65, wybierz >."
+        ]
+      },
+      "T0400": {
+        "prompt": "Porównaj: 0,99 ___ 1,0",
+        "hints": [
+          "0,99 jeszcze nie osiągnęło jedynki.",
+          "1,0 oznacza pełną całą jedność. Dlatego 0,99 jest mniejsze.",
+          "0,99 jest mniejsze niż 1,0, naciśnij <."
+        ]
+      },
+      "T0401": {
+        "prompt": "Porównaj: 0,3 ___ 0,35",
+        "hints": [
+          "0,3 to 0,30.",
+          "30 setnych to mniej niż 35 setnych.",
+          "0,3 jest mniejsze niż 0,35, wybierz <."
+        ]
+      },
+      "T0402": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,6 ___ 0,50",
+        "hints": [
+          "Części całkowite są takie same (0). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 6 i 5.",
+          "0,6 jest większe niż 0,50, więc wybierz znak >."
+        ]
+      },
+      "T0403": {
+        "prompt": "Porównaj ułamki ujemne: -0,05 ___ -0,02",
+        "hints": [
+          "Która liczba znajduje się dalej od zera: -0,05 czy -0,02?",
+          "Liczby ujemne: im większa sama cyfra, tym mniejsza wartość. -0,05 jest mniejsze niż -0,02.",
+          "-0,05 jest mniejsze niż -0,02, naciśnij <."
+        ]
+      },
+      "T0404": {
+        "prompt": "Porównaj: -0,25 ___ -0,25",
+        "hints": [
+          "Te ujemne ułamki dziesiętne są całkowicie identyczne.",
+          "Należy między nimi postawić znak równości.",
+          "Wartości są równe, wybierz =."
+        ]
+      },
+      "T0405": {
+        "prompt": "Porównaj: -0,50 ___ -0,45",
+        "hints": [
+          "Która z tych liczb jest bliżej zera?",
+          "-0,50 znajduje się dalej w lewo niż -0,45.",
+          "-0,50 jest mniejsze niż -0,45, wybierz <."
+        ]
+      },
+      "T0406": {
+        "prompt": "Porównaj: -0,99 ___ -0,90",
+        "hints": [
+          "Liczby ujemne zachowują się odwrotnie. 99 jest większe niż 90, ale z minusami?",
+          "Z minusami -0,99 jest mniejsze (dalej od zera) niż -0,90.",
+          "-0,99 jest mniejsze niż -0,90, naciśnij <."
+        ]
+      },
+      "T0407": {
+        "prompt": "Porównaj: -0,15 ___ -0,51",
+        "hints": [
+          "Która z liczb znajduje się bliżej zera?",
+          "-0,15 jest znacznie bliżej zera niż -0,51.",
+          "-0,15 jest większe niż -0,51, wybierz >."
+        ]
+      },
+      "T0408": {
+        "prompt": "Porównaj: -0,69 ___ -0,24",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 0,69 i 0,24. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-0,69 jest mniejsze niż -0,24, więc wybierz znak <."
+        ]
+      },
+      "T0409": {
+        "prompt": "Wybierz znak nierówności (z kreską): 0,25 ___ 0,20",
+        "hints": [
+          "Co jest większe: 25 setnych czy 20 setnych?",
+          "0,25 jest większe niż 0,20. Znak 'większe lub równe' (≥) idealnie pasuje.",
+          "0,25 ≥ 0,20, wybierz znak ≥."
+        ]
+      },
+      "T0410": {
+        "prompt": "Znajdź znak 'mniejsze lub równe': 0,50 ___ 0,55",
+        "hints": [
+          "0,50 to mniej niż 0,55.",
+          "Ponieważ pierwsza liczba jest mniejsza, potrzebny jest znak ≤.",
+          "0,50 ≤ 0,55, naciśnij ≤."
+        ]
+      },
+      "T0411": {
+        "prompt": "Który znak nierówności pasuje: 0,99 ___ 0,99?",
+        "hints": [
+          "Te ułamki są całkowicie identyczne.",
+          "Dla równych wartości pasują znaki ≥ i ≤. Szukaj ≥ wśród opcji.",
+          "Wybierz znak ≥."
+        ]
+      },
+      "T0412": {
+        "prompt": "Wybierz znak: -0,10 ___ -0,05",
+        "hints": [
+          "-0,10 znajduje się dalej od zera niż -0,05.",
+          "Dlatego -0,10 jest mniejsze. Zatem pasuje znak ≤.",
+          "Naciśnij znak ≤."
+        ]
+      },
+      "T0413": {
+        "prompt": "Wybierz poprawny znak: -0,50 ___ -0,50",
+        "hints": [
+          "Ułamki ujemne są dokładnie identyczne.",
+          "Znak 'większe lub równe' zawiera znak równości, więc działa dla identycznych liczb.",
+          "Wybierz znak ≥."
+        ]
+      },
+      "T0414": {
+        "prompt": "Wybierz znak nierówności (z kreską): 2,76 ___ 2,76",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 2,76 i 2,76 to ta sama wartość.",
+          "2,76 jest równe 2,76, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0415": {
+        "prompt": "Porównaj części tysięczne: 0,005 ___ 0,002",
+        "hints": [
+          "Obie liczby mają zera w całościach, dziesiątych i setnych. Porównaj ostatnią cyfrę.",
+          "5 tysięcznych to więcej niż 2 tysięczne.",
+          "0,005 jest większe niż 0,002, wybierz >."
+        ]
+      },
+      "T0416": {
+        "prompt": "Porównaj: 0,125 ___ 0,128",
+        "hints": [
+          "Całości, dziesiąte i setne (0,12) są takie same. Spójrz na tysięczne (ostatnia cyfra).",
+          "5 to mniej niż 8, więc 125 tysięcznych to mniej niż 128 tysięcznych.",
+          "0,125 jest mniejsze niż 0,128, naciśnij <."
+        ]
+      },
+      "T0417": {
+        "prompt": "Porównaj uważnie: 1,003 ___ 1,030",
+        "hints": [
+          "Pierwsza liczba po przecinku ma 003, a druga 030.",
+          "3 tysięczne to znacznie mniej niż 30 tysięcznych.",
+          "1,003 jest mniejsze niż 1,030, wybierz <."
+        ]
+      },
+      "T0418": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,320 ___ 0,318",
+        "hints": [
+          "Części całkowite są takie same (0). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają setne: 2 i 1.",
+          "0,320 jest większe niż 0,318, więc wybierz znak >."
+        ]
+      },
+      "T0419": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,374 ___ 0,991",
+        "hints": [
+          "Części całkowite są takie same (0). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 3 i 9.",
+          "0,374 jest mniejsze niż 0,991, więc wybierz znak <."
+        ]
+      },
+      "T0420": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,384 ___ 0,384",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 0,384 i 0,384 to ta sama wartość.",
+          "0,384 jest równe 0,384, więc wybierz znak =."
+        ]
+      },
+      "T0421": {
+        "prompt": "Czy są równe? 0,4 ___ 0,400",
+        "hints": [
+          "Zera dodane na samym końcu ułamka dziesiętnego nie zmieniają jego wartości.",
+          "4 dziesiąte to dokładnie to samo co 400 tysięcznych.",
+          "Oba ułamki są równe, wybierz =."
+        ]
+      },
+      "T0422": {
+        "prompt": "Porównaj: 2,50 ___ 2,500",
+        "hints": [
+          "Pierwszy ułamek ma jedno zero na końcu, drugi ma dwa.",
+          "Dodatkowe zera na końcu po przecinku można odrzucić. Obie liczby to 2,5.",
+          "Są całkowicie równe, naciśnij =."
+        ]
+      },
+      "T0423": {
+        "prompt": "Uważnie porównaj: 0,75 ___ 0,705",
+        "hints": [
+          "Dopisz zero do 0,75, aby łatwiej porównać: 0,750 i 0,705.",
+          "750 tysięcznych to więcej niż 705 tysięcznych.",
+          "0,75 jest większe niż 0,705, wybierz >."
+        ]
+      },
+      "T0424": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,23 ___ 0,231",
+        "hints": [
+          "Części całkowite są takie same (0). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają tysięczne: 0 i 1.",
+          "0,23 jest mniejsze niż 0,231, więc wybierz znak <."
+        ]
+      },
+      "T0425": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,71 ___ 0,710",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 0,71 i 0,710 to ta sama wartość.",
+          "0,71 jest równe 0,710, więc wybierz znak =."
+        ]
+      },
+      "T0426": {
+        "prompt": "Porównaj ułamki dziesiętne: 0,95 ___ 0,949",
+        "hints": [
+          "Części całkowite są takie same (0). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają setne: 5 i 4.",
+          "0,95 jest większe niż 0,949, więc wybierz znak >."
+        ]
+      },
+      "T0427": {
+        "prompt": "Porównaj ułamki ujemne: -0,001 ___ -0,005",
+        "hints": [
+          "Pamiętaj, że z liczbami ujemnymi jest odwrotnie: im mniejsza cyfra, tym bliżej zera.",
+          "-0,001 jest bliżej zera niż -0,005. Dlatego jest większe.",
+          "-0,001 jest większe niż -0,005, naciśnij >."
+        ]
+      },
+      "T0428": {
+        "prompt": "Porównaj: -2,150 ___ -2,150",
+        "hints": [
+          "Te dwa ujemne ułamki są absolutnie identyczne.",
+          "Wartości nie różnią się nawet o tysięczną.",
+          "Są równe, wybierz =."
+        ]
+      },
+      "T0429": {
+        "prompt": "Porównaj: -0,500 ___ -0,050",
+        "hints": [
+          "Która z liczb znajduje się dalej w lewo (większa z minusem)?",
+          "-0,500 leży dalej od zera niż -0,050. Zatem jest mniejsze.",
+          "-0,500 jest mniejsze niż -0,050, naciśnij <."
+        ]
+      },
+      "T0430": {
+        "prompt": "Porównaj: -0,174 ___ -0,174",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 0,174 i 0,174. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-0,174 jest równe -0,174, więc wybierz znak =."
+        ]
+      },
+      "T0431": {
+        "prompt": "Porównaj: -0,933 ___ -4,803",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 0,933 i 4,803. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-0,933 jest większe niż -4,803, więc wybierz znak >."
+        ]
+      },
+      "T0432": {
+        "prompt": "Porównaj: -9,885 ___ -3,921",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 9,885 i 3,921. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-9,885 jest mniejsze niż -3,921, więc wybierz znak <."
+        ]
+      },
+      "T0433": {
+        "prompt": "Wybierz znak nierówności (z kreską): 0,999 ___ 0,998",
+        "hints": [
+          "Czy 0,999 jest większe czy mniejsze niż 0,998?",
+          "9 tysięcznych to więcej niż 8 tysięcznych. Znak 'większe lub równe' (≥) jest prawdziwy.",
+          "0,999 ≥ 0,998, wybierz ≥."
+        ]
+      },
+      "T0434": {
+        "prompt": "Znajdź znak 'mniejsze lub równe': 1,500 ___ 1,500",
+        "hints": [
+          "Oba ułamki dziesiętne są całkowicie identyczne.",
+          "Znak ≤ zawiera znak równości, więc pasuje do identycznych wartości.",
+          "Wybierz znak ≤."
+        ]
+      },
+      "T0435": {
+        "prompt": "Wybierz znak 'mniejsze lub równe': -0,005 ___ 0,005",
+        "hints": [
+          "Po lewej jest liczba ujemna, a po prawej dodatnia.",
+          "Ujemne jest zawsze mniejsze. Więc stwierdzenie -0,005 ≤ 0,005 jest poprawne.",
+          "Naciśnij znak ≤."
+        ]
+      },
+      "T0436": {
+        "prompt": "Wybierz znak nierówności (z kreską): 5,497 ___ 3,419",
+        "hints": [
+          "Zacznij od części całkowitych: 5 i 3.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 5 i 3.",
+          "5,497 jest większe niż 3,419, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0437": {
+        "prompt": "Wybierz znak nierówności (z kreską): 9,755 ___ 9,758",
+        "hints": [
+          "Części całkowite są takie same (9). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają tysięczne: 5 i 8.",
+          "9,755 jest mniejsze niż 9,758, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0438": {
+        "prompt": "Wybierz znak nierówności (z kreską): 0,716 ___ 0,716",
+        "hints": [
+          "Przyjrzyj się: czy zera na samym końcu po przecinku zmieniają liczbę?",
+          "Zera na końcu części ułamkowej niczego nie dodają: 0,716 i 0,716 to ta sama wartość.",
+          "0,716 jest równe 0,716, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0439": {
+        "prompt": "Porównaj: 956,16 ___ 956,74",
+        "hints": [
+          "Części całkowite są takie same (956). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 1 i 7.",
+          "956,16 jest mniejsze niż 956,74, więc wybierz znak <."
+        ]
+      },
+      "T0440": {
+        "prompt": "Porównaj: -612,43 ___ -668,60",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 612,43 i 668,60. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-612,43 jest większe niż -668,60, więc wybierz znak >."
+        ]
+      },
+      "T0441": {
+        "prompt": "Porównaj: -169,52 ___ -170,34",
+        "hints": [
+          "Obie liczby są ujemne. Która jest bliżej zera?",
+          "Bez minusa to 169,52 i 170,34. Wśród liczb ujemnych większa jest ta, która leży bliżej zera.",
+          "-169,52 jest większe niż -170,34, więc wybierz znak >."
+        ]
+      },
+      "T0442": {
+        "prompt": "Porównaj: -603,43 ___ 603,43",
+        "hints": [
+          "Jedna z liczb ma minus. Gdzie leży na osi liczbowej — na lewo czy na prawo od zera?",
+          "Każda liczba ujemna jest mniejsza od zera i od każdej liczby dodatniej.",
+          "-603,43 jest mniejsze niż 603,43, więc wybierz znak <."
+        ]
+      },
+      "T0443": {
+        "prompt": "Porównaj: 748,51 ___ 749,15",
+        "hints": [
+          "Zacznij od części całkowitych: 748 i 749.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają części całkowite: 748 i 749.",
+          "748,51 jest mniejsze niż 749,15, więc wybierz znak <."
+        ]
+      },
+      "T0444": {
+        "prompt": "Porównaj: 602,78 ___ 602,32",
+        "hints": [
+          "Części całkowite są takie same (602). Idź dalej cyfra po cyfrze po przecinku.",
+          "Najpierw porównuje się całości, potem dziesiąte, setne i tysięczne. Tu rozstrzygają dziesiąte: 7 i 3.",
+          "602,78 jest większe niż 602,32, więc wybierz znak >."
+        ]
+      },
+      "T0445": {
+        "prompt": "Porównaj ułamki zwykłe: 3/7 ___ 5/7",
+        "hints": [
+          "Mianowniki są takie same (7). Porównaj liczniki: czy 3 czy 5 jest większe?",
+          "Z dwóch ułamków o jednakowych mianownikach większy jest ten o większym liczniku. 3 jest mniejsze niż 5.",
+          "3/7 jest mniejsze niż 5/7, naciśnij <."
+        ]
+      },
+      "T0446": {
+        "prompt": "Porównaj: 6/8 ___ 2/8",
+        "hints": [
+          "Czy 6 kawałków pizzy z 8 to więcej niż 2 kawałki z 8?",
+          "6 jest większe niż 2, więc 6/8 jest większe niż 2/8.",
+          "6/8 jest większe niż 2/8, wybierz >."
+        ]
+      },
+      "T0447": {
+        "prompt": "Porównaj ułamek i liczbę: 4/4 ___ 1",
+        "hints": [
+          "Gdy licznik jest równy mianownikowi, ile wynosi ułamek?",
+          "4 podzielone przez 4 to 1 cała. Zatem 4/4 = 1.",
+          "4/4 równa się 1, wybierz znak =."
+        ]
+      },
+      "T0448": {
+        "prompt": "Porównaj ułamki ujemne: -2/5 ___ -4/5",
+        "hints": [
+          "Porównaj liczniki z minusami: co jest większe, -2 czy -4?",
+          "-2 jest bliżej 0 niż -4, więc -2/5 jest większe niż -4/5.",
+          "-2/5 jest większe niż -4/5, wybierz znak >."
+        ]
+      },
+      "T0449": {
+        "prompt": "Porównaj: 1/9 ___ 8/9",
+        "hints": [
+          "1 dziewiąta to bardzo mało, a 8 dziewiątych to prawie całość.",
+          "1 jest mniejsze niż 8, więc 1/9 jest mniejsze niż 8/9.",
+          "1/9 jest mniejsze niż 8/9, wybierz znak <."
+        ]
+      },
+      "T0450": {
+        "prompt": "Porównaj: 5/6 ___ 5/6",
+        "hints": [
+          "Oba ułamki mają ten sam licznik i mianownik.",
+          "Jeśli wartości są identyczne, znak to równa się (=).",
+          "5/6 równa się 5/6, wstaw =."
+        ]
+      },
+      "T0451": {
+        "prompt": "Porównaj ułamki zwykłe: 1/5 ___ 3/5",
+        "hints": [
+          "Mianowniki są takie same (5). Porównaj liczniki (górne liczby): czy 1 czy 3 to więcej?",
+          "1 kawałek pizzy z 5 to mniej niż 3 kawałki.",
+          "1/5 jest mniejsze niż 3/5, wybierz <."
+        ]
+      },
+      "T0452": {
+        "prompt": "Porównaj: 4/7 ___ 2/7",
+        "hints": [
+          "4 części z 7 przeciwko 2 częściom z 7.",
+          "Gdy mianowniki są takie same, większy jest ten ułamek, którego licznik jest większy. 4 jest większe niż 2.",
+          "4/7 jest większe niż 2/7, naciśnij >."
+        ]
+      },
+      "T0453": {
+        "prompt": "Porównaj: 6/9 ___ 6/9",
+        "hints": [
+          "Oba ułamki są absolutnie identyczne.",
+          "6 dziewiątych i 6 dziewiątych to równe części.",
+          "Wartości są równe, wybierz =."
+        ]
+      },
+      "T0454": {
+        "prompt": "Porównaj ułamki: 4/7 ___ 3/7",
+        "hints": [
+          "Mianowniki są takie same (7). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 4 i 3.",
+          "4/7 jest większe niż 3/7, więc wybierz znak >."
+        ]
+      },
+      "T0455": {
+        "prompt": "Porównaj ułamki: 1/14 ___ 5/14",
+        "hints": [
+          "Mianowniki są takie same (14). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 1 i 5.",
+          "1/14 jest mniejsze niż 5/14, więc wybierz znak <."
+        ]
+      },
+      "T0456": {
+        "prompt": "Porównaj ułamki: 7/14 ___ 7/14",
+        "hints": [
+          "Mianowniki są takie same (14). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 7 i 7.",
+          "7/14 jest równe 7/14, więc wybierz znak =."
+        ]
+      },
+      "T0457": {
+        "prompt": "Porównaj ułamki: 6/10 ___ 1/10",
+        "hints": [
+          "Mianowniki są takie same (10). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 6 i 1.",
+          "6/10 jest większe niż 1/10, więc wybierz znak >."
+        ]
+      },
+      "T0458": {
+        "prompt": "Porównaj ułamki: 8/14 ___ 10/14",
+        "hints": [
+          "Mianowniki są takie same (14). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 8 i 10.",
+          "8/14 jest mniejsze niż 10/14, więc wybierz znak <."
+        ]
+      },
+      "T0459": {
+        "prompt": "Porównaj ułamki: 7/9 ___ 5/9",
+        "hints": [
+          "Mianowniki są takie same (9). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 7 i 5.",
+          "7/9 jest większe niż 5/9, więc wybierz znak >."
+        ]
+      },
+      "T0460": {
+        "prompt": "Wybierz znak nierówności (z kreską): 5/10 ___ 8/10",
+        "hints": [
+          "Mianowniki są takie same (10). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 5 i 8.",
+          "5/10 jest mniejsze niż 8/10, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0461": {
+        "prompt": "Wybierz znak nierówności (z kreską): 4/11 ___ 4/11",
+        "hints": [
+          "Mianowniki są takie same (11). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 4 i 4.",
+          "4/11 jest równe 4/11, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0462": {
+        "prompt": "Wybierz znak nierówności (z kreską): 7/10 ___ 2/10",
+        "hints": [
+          "Mianowniki są takie same (10). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 7 i 2.",
+          "7/10 jest większe niż 2/10, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0463": {
+        "prompt": "Wybierz znak nierówności (z kreską): 1/3 ___ 2/3",
+        "hints": [
+          "Mianowniki są takie same (3). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 1 i 2.",
+          "1/3 jest mniejsze niż 2/3, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0464": {
+        "prompt": "Wybierz znak nierówności (z kreską): 3/7 ___ 3/7",
+        "hints": [
+          "Mianowniki są takie same (7). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 3 i 3.",
+          "3/7 jest równe 3/7, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0465": {
+        "prompt": "Wybierz znak nierówności (z kreską): 7/8 ___ 4/8",
+        "hints": [
+          "Mianowniki są takie same (8). Co wtedy porównujesz?",
+          "Kawałki są tej samej wielkości, więc porównaj liczniki: 7 i 4.",
+          "7/8 jest większe niż 4/8, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0466": {
+        "prompt": "Porównaj ułamek i liczbę całkowitą: 5/5 ___ 1",
+        "hints": [
+          "Jeśli tort pokrojono na 5 kawałków i wszystkie 5 kawałków tu są, to ile to tortów?",
+          "Gdy licznik jest równy mianownikowi, ułamek jest zawsze równy jeden.",
+          "5/5 równa się 1, naciśnij =."
+        ]
+      },
+      "T0467": {
+        "prompt": "Porównaj: 3/8 ___ 1",
+        "hints": [
+          "Czy 3 kawałki z 8 wystarczą, aby ułożyć całość?",
+          "Jeśli licznik (góra) jest mniejszy niż mianownik (dół), ułamek jest mniejszy niż 1.",
+          "3/8 jest mniejsze niż 1, wybierz <."
+        ]
+      },
+      "T0468": {
+        "prompt": "Porównaj ułamek z jedynką: 7/4 ___ 1",
+        "hints": [
+          "Jeśli jedna całość wymaga 4 części, a my mamy ich 7 — to więcej czy mniej niż całość?",
+          "Jeśli licznik jest większy niż mianownik, ułamek jest większy niż jeden.",
+          "7/4 jest większe niż 1, naciśnij >."
+        ]
+      },
+      "T0469": {
+        "prompt": "Porównaj ułamki: 1 ___ 6/6",
+        "hints": [
+          "Jedna całość to 6/6. Porównaj 6/6 z 6/6.",
+          "Licznik większy od mianownika — ułamek jest większy od 1; mniejszy — mniejszy od 1; równe — równy 1.",
+          "1 jest równe 6/6, więc wybierz znak =."
+        ]
+      },
+      "T0470": {
+        "prompt": "Porównaj ułamki: 1 ___ 2/9",
+        "hints": [
+          "Jedna całość to 9/9. Porównaj 2/9 z 9/9.",
+          "Licznik większy od mianownika — ułamek jest większy od 1; mniejszy — mniejszy od 1; równe — równy 1.",
+          "1 jest większe niż 2/9, więc wybierz znak >."
+        ]
+      },
+      "T0471": {
+        "prompt": "Porównaj ułamki: 6/11 ___ 1",
+        "hints": [
+          "Jedna całość to 11/11. Porównaj 6/11 z 11/11.",
+          "Licznik większy od mianownika — ułamek jest większy od 1; mniejszy — mniejszy od 1; równe — równy 1.",
+          "6/11 jest mniejsze niż 1, więc wybierz znak <."
+        ]
+      },
+      "T0472": {
+        "prompt": "Porównaj ułamki: 26/6 ___ 4",
+        "hints": [
+          "Ile kawałków po 1/6 daje 4?",
+          "4 = 24/6. Teraz porównaj 26/6 i 24/6.",
+          "26/6 jest większe niż 4, więc wybierz znak >."
+        ]
+      },
+      "T0473": {
+        "prompt": "Porównaj ułamki: 17/7 ___ 3",
+        "hints": [
+          "Ile kawałków po 1/7 daje 3?",
+          "3 = 21/7. Teraz porównaj 17/7 i 21/7.",
+          "17/7 jest mniejsze niż 3, więc wybierz znak <."
+        ]
+      },
+      "T0474": {
+        "prompt": "Porównaj ułamki: 29/8 ___ 3",
+        "hints": [
+          "Ile kawałków po 1/8 daje 3?",
+          "3 = 24/8. Teraz porównaj 29/8 i 24/8.",
+          "29/8 jest większe niż 3, więc wybierz znak >."
+        ]
+      },
+      "T0475": {
+        "prompt": "Porównaj ułamki: 19/4 ___ 4",
+        "hints": [
+          "Ile kawałków po 1/4 daje 4?",
+          "4 = 16/4. Teraz porównaj 19/4 i 16/4.",
+          "19/4 jest większe niż 4, więc wybierz znak >."
+        ]
+      },
+      "T0476": {
+        "prompt": "Porównaj ułamki: 6/5 ___ 2",
+        "hints": [
+          "Ile kawałków po 1/5 daje 2?",
+          "2 = 10/5. Teraz porównaj 6/5 i 10/5.",
+          "6/5 jest mniejsze niż 2, więc wybierz znak <."
+        ]
+      },
+      "T0477": {
+        "prompt": "Porównaj ułamki: 4 ___ 16/4",
+        "hints": [
+          "Ile kawałków po 1/4 daje 4?",
+          "4 = 16/4. Teraz porównaj 16/4 i 16/4.",
+          "4 jest równe 16/4, więc wybierz znak =."
+        ]
+      },
+      "T0478": {
+        "prompt": "Porównaj ułamki: -5/10 ___ -3/10",
+        "hints": [
+          "Oba ułamki są ujemne. Który jest bliżej zera?",
+          "Bez minusa to 5/10 i 3/10. Wśród ujemnych większy jest ten bliżej zera.",
+          "-5/10 jest mniejsze niż -3/10, więc wybierz znak <."
+        ]
+      },
+      "T0479": {
+        "prompt": "Porównaj ułamki: 0 ___ -1/8",
+        "hints": [
+          "Gdzie leży -1/8 — na lewo czy na prawo od zera?",
+          "Każda liczba ujemna jest mniejsza od zera.",
+          "0 jest większe niż -1/8, więc wybierz znak >."
+        ]
+      },
+      "T0480": {
+        "prompt": "Porównaj ułamki: -2/9 ___ -5/9",
+        "hints": [
+          "Oba ułamki są ujemne. Który jest bliżej zera?",
+          "Bez minusa to 2/9 i 5/9. Wśród ujemnych większy jest ten bliżej zera.",
+          "-2/9 jest większe niż -5/9, więc wybierz znak >."
+        ]
+      },
+      "T0481": {
+        "prompt": "Porównaj ułamki: -7/9 ___ -2/9",
+        "hints": [
+          "Oba ułamki są ujemne. Który jest bliżej zera?",
+          "Bez minusa to 7/9 i 2/9. Wśród ujemnych większy jest ten bliżej zera.",
+          "-7/9 jest mniejsze niż -2/9, więc wybierz znak <."
+        ]
+      },
+      "T0482": {
+        "prompt": "Porównaj ułamki: -5/12 ___ -5/12",
+        "hints": [
+          "Oba ułamki są ujemne. Który jest bliżej zera?",
+          "Bez minusa to 5/12 i 5/12. Wśród ujemnych większy jest ten bliżej zera.",
+          "-5/12 jest równe -5/12, więc wybierz znak =."
+        ]
+      },
+      "T0483": {
+        "prompt": "Porównaj ułamki: 0 ___ -8/10",
+        "hints": [
+          "Gdzie leży -8/10 — na lewo czy na prawo od zera?",
+          "Każda liczba ujemna jest mniejsza od zera.",
+          "0 jest większe niż -8/10, więc wybierz znak >."
+        ]
+      },
+      "T0484": {
+        "prompt": "Porównaj: 1 3/5 ___ 7/5",
+        "hints": [
+          "Zamień liczbę mieszaną 1 3/5 na ułamek o mianowniku 5.",
+          "1 × 5 + 3 = 8, więc 1 3/5 = 8/5. Porównaj 8/5 i 7/5.",
+          "1 3/5 jest większe niż 7/5, więc wybierz znak >."
+        ]
+      },
+      "T0485": {
+        "prompt": "Porównaj: 1 6/7 ___ 12/7",
+        "hints": [
+          "Zamień liczbę mieszaną 1 6/7 na ułamek o mianowniku 7.",
+          "1 × 7 + 6 = 13, więc 1 6/7 = 13/7. Porównaj 13/7 i 12/7.",
+          "1 6/7 jest większe niż 12/7, więc wybierz znak >."
+        ]
+      },
+      "T0486": {
+        "prompt": "Porównaj: 1 1/2 ___ 4/2",
+        "hints": [
+          "Zamień liczbę mieszaną 1 1/2 na ułamek o mianowniku 2.",
+          "1 × 2 + 1 = 3, więc 1 1/2 = 3/2. Porównaj 3/2 i 4/2.",
+          "1 1/2 jest mniejsze niż 4/2, więc wybierz znak <."
+        ]
+      },
+      "T0487": {
+        "prompt": "Porównaj: 14/5 ___ 2 4/5",
+        "hints": [
+          "Zamień liczbę mieszaną 2 4/5 na ułamek o mianowniku 5.",
+          "2 × 5 + 4 = 14, więc 2 4/5 = 14/5. Porównaj 14/5 i 14/5.",
+          "14/5 jest równe 2 4/5, więc wybierz znak =."
+        ]
+      },
+      "T0488": {
+        "prompt": "Porównaj: 28/7 ___ 3 6/7",
+        "hints": [
+          "Zamień liczbę mieszaną 3 6/7 na ułamek o mianowniku 7.",
+          "3 × 7 + 6 = 27, więc 3 6/7 = 27/7. Porównaj 27/7 i 28/7.",
+          "28/7 jest większe niż 3 6/7, więc wybierz znak >."
+        ]
+      },
+      "T0489": {
+        "prompt": "Porównaj: 2/2 ___ 1 1/2",
+        "hints": [
+          "Zamień liczbę mieszaną 1 1/2 na ułamek o mianowniku 2.",
+          "1 × 2 + 1 = 3, więc 1 1/2 = 3/2. Porównaj 3/2 i 2/2.",
+          "2/2 jest mniejsze niż 1 1/2, więc wybierz znak <."
+        ]
+      },
+      "T0490": {
+        "prompt": "Porównaj liczby mieszane: 1 1/3 ___ 1 2/3",
+        "hints": [
+          "Całości są równe (po 1). Porównaj części ułamkowe: 1/3 i 2/3.",
+          "1/3 to mniej niż 2/3, więc 1 1/3 jest mniejsze niż 1 2/3.",
+          "1 1/3 jest mniejsze niż 1 2/3, wybierz <."
+        ]
+      },
+      "T0491": {
+        "prompt": "Porównaj ułamki ujemne: -1/4 ___ -3/4",
+        "hints": [
+          "Pamiętaj: z liczbami ujemnymi jest odwrotnie. Która jest bliżej zera?",
+          "-1 jest bliżej zera niż -3. Więc -1/4 jest większe niż -3/4.",
+          "-1/4 jest większe niż -3/4, naciśnij >."
+        ]
+      },
+      "T0492": {
+        "prompt": "Porównaj: -2 1/2 ___ -2",
+        "hints": [
+          "-2 1/2 oznacza, że przeszliśmy od zera w lewo dalej niż -2.",
+          "Im dalej w lewo (większy dług), tym mniejsza liczba. Zatem -2 1/2 jest mniejsze niż -2.",
+          "-2 1/2 jest mniejsze niż -2, wybierz <."
+        ]
+      },
+      "T0493": {
+        "prompt": "Porównaj liczby mieszane: 2 4/5 ___ 2 2/5",
+        "hints": [
+          "Części całkowite są równe (2). Porównaj części ułamkowe: 4/5 i 2/5.",
+          "Liczba mieszana to część całkowita i ułamek. Najpierw decydują całości, a gdy są równe — części ułamkowe.",
+          "2 4/5 jest większe niż 2 2/5, więc wybierz znak >."
+        ]
+      },
+      "T0494": {
+        "prompt": "Porównaj liczby mieszane: 4 1/9 ___ 4 2/9",
+        "hints": [
+          "Części całkowite są równe (4). Porównaj części ułamkowe: 1/9 i 2/9.",
+          "Liczba mieszana to część całkowita i ułamek. Najpierw decydują całości, a gdy są równe — części ułamkowe.",
+          "4 1/9 jest mniejsze niż 4 2/9, więc wybierz znak <."
+        ]
+      },
+      "T0495": {
+        "prompt": "Porównaj liczby mieszane: -4 3/4 ___ -4 3/4",
+        "hints": [
+          "Części całkowite są równe (4). Porównaj części ułamkowe: 3/4 i 3/4.",
+          "Obie liczby są ujemne: większa jest ta bliżej zera, czyli mniejsza bez minusa.",
+          "-4 3/4 jest równe -4 3/4, więc wybierz znak =."
+        ]
+      },
+      "T0496": {
+        "prompt": "Porównaj liczby mieszane: -3 4/7 ___ -3 1/7",
+        "hints": [
+          "Części całkowite są równe (3). Porównaj części ułamkowe: 4/7 i 1/7.",
+          "Obie liczby są ujemne: większa jest ta bliżej zera, czyli mniejsza bez minusa.",
+          "-3 4/7 jest mniejsze niż -3 1/7, więc wybierz znak <."
+        ]
+      },
+      "T0497": {
+        "prompt": "Porównaj liczby mieszane: -5 1/8 ___ -5 1/8",
+        "hints": [
+          "Części całkowite są równe (5). Porównaj części ułamkowe: 1/8 i 1/8.",
+          "Obie liczby są ujemne: większa jest ta bliżej zera, czyli mniejsza bez minusa.",
+          "-5 1/8 jest równe -5 1/8, więc wybierz znak =."
+        ]
+      },
+      "T0498": {
+        "prompt": "Porównaj liczby mieszane: -2 1/7 ___ -2 2/7",
+        "hints": [
+          "Części całkowite są równe (2). Porównaj części ułamkowe: 1/7 i 2/7.",
+          "Obie liczby są ujemne: większa jest ta bliżej zera, czyli mniejsza bez minusa.",
+          "-2 1/7 jest większe niż -2 2/7, więc wybierz znak >."
+        ]
+      },
+      "T0499": {
+        "prompt": "Porównaj liczby mieszane: -3 1/3 ___ -2 1/3",
+        "hints": [
+          "Zacznij od części całkowitych: 3 i 2.",
+          "Obie liczby są ujemne: większa jest ta bliżej zera, czyli mniejsza bez minusa.",
+          "-3 1/3 jest mniejsze niż -2 1/3, więc wybierz znak <."
+        ]
+      },
+      "T0500": {
+        "prompt": "Porównaj liczby mieszane: -2 5/9 ___ -2 6/9",
+        "hints": [
+          "Części całkowite są równe (2). Porównaj części ułamkowe: 5/9 i 6/9.",
+          "Obie liczby są ujemne: większa jest ta bliżej zera, czyli mniejsza bez minusa.",
+          "-2 5/9 jest większe niż -2 6/9, więc wybierz znak >."
+        ]
+      },
+      "T0501": {
+        "prompt": "Porównaj liczby mieszane: -2 2/4 ___ -4 1/4",
+        "hints": [
+          "Zacznij od części całkowitych: 2 i 4.",
+          "Obie liczby są ujemne: większa jest ta bliżej zera, czyli mniejsza bez minusa.",
+          "-2 2/4 jest większe niż -4 1/4, więc wybierz znak >."
+        ]
+      },
+      "T0502": {
+        "prompt": "Wybierz znak nierówności (z kreską): 4 1/2 ___ 4 1/2",
+        "hints": [
+          "Części całkowite są równe (4). Porównaj części ułamkowe: 1/2 i 1/2.",
+          "Liczba mieszana to część całkowita i ułamek. Najpierw decydują całości, a gdy są równe — części ułamkowe.",
+          "4 1/2 jest równe 4 1/2, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0503": {
+        "prompt": "Wybierz znak nierówności (z kreską): 4 4/9 ___ 3 8/9",
+        "hints": [
+          "Zacznij od części całkowitych: 4 i 3.",
+          "Liczba mieszana to część całkowita i ułamek. Najpierw decydują całości, a gdy są równe — części ułamkowe.",
+          "4 4/9 jest większe niż 3 8/9, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0504": {
+        "prompt": "Wybierz znak nierówności (z kreską): 4 1/7 ___ 4 2/7",
+        "hints": [
+          "Części całkowite są równe (4). Porównaj części ułamkowe: 1/7 i 2/7.",
+          "Liczba mieszana to część całkowita i ułamek. Najpierw decydują całości, a gdy są równe — części ułamkowe.",
+          "4 1/7 jest mniejsze niż 4 2/7, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0505": {
+        "prompt": "Wybierz znak nierówności (z kreską): 5 7/8 ___ 5 7/8",
+        "hints": [
+          "Części całkowite są równe (5). Porównaj części ułamkowe: 7/8 i 7/8.",
+          "Liczba mieszana to część całkowita i ułamek. Najpierw decydują całości, a gdy są równe — części ułamkowe.",
+          "5 7/8 jest równe 5 7/8, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0506": {
+        "prompt": "Wybierz znak nierówności (z kreską): 2 6/9 ___ 2 2/9",
+        "hints": [
+          "Części całkowite są równe (2). Porównaj części ułamkowe: 6/9 i 2/9.",
+          "Liczba mieszana to część całkowita i ułamek. Najpierw decydują całości, a gdy są równe — części ułamkowe.",
+          "2 6/9 jest większe niż 2 2/9, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0507": {
+        "prompt": "Wybierz znak nierówności (z kreską): 2 2/4 ___ 2 3/4",
+        "hints": [
+          "Części całkowite są równe (2). Porównaj części ułamkowe: 2/4 i 3/4.",
+          "Liczba mieszana to część całkowita i ułamek. Najpierw decydują całości, a gdy są równe — części ułamkowe.",
+          "2 2/4 jest mniejsze niż 2 3/4, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0508": {
+        "prompt": "Porównaj ułamki o różnych mianownikach: 1/2 ___ 3/8",
+        "hints": [
+          "Sprowadź 1/2 do mianownika 8: ile ósmych jest w połowie?",
+          "1/2 = 4/8. Teraz porównaj: 4/8 jest większe niż 3/8, więc 1/2 jest większe niż 3/8.",
+          "1/2 jest większe niż 3/8, wybierz znak >."
+        ]
+      },
+      "T0509": {
+        "prompt": "Porównaj: 2/3 ___ 3/4",
+        "hints": [
+          "Wspólny mianownik dla 3 i 4 to 12.",
+          "2/3 = 8/12, a 3/4 = 9/12. Ponieważ 8/12 jest mniejsze niż 9/12, to 2/3 jest mniejsze niż 3/4.",
+          "2/3 jest mniejsze niż 3/4, naciśnij znak <."
+        ]
+      },
+      "T0510": {
+        "prompt": "Porównaj: 2/4 ___ 1/2",
+        "hints": [
+          "Skróć ułamek 2/4, dzieląc licznik i mianownik przez 2.",
+          "2/4 to dokładnie połowa (1/2). Są całkowicie równe!",
+          "2/4 równa się 1/2, wybierz =."
+        ]
+      },
+      "T0511": {
+        "prompt": "Porównaj ułamki ujemne: -1/2 ___ -2/3",
+        "hints": [
+          "Sprowadź do mianownika 6: -3/6 i -4/6.",
+          "-3 jest większe niż -4, więc -3/6 jest większe niż -4/6. Zatem -1/2 > -2/3.",
+          "-1/2 jest większe niż -2/3, naciśnij znak >."
+        ]
+      },
+      "T0512": {
+        "prompt": "Porównaj: 3/5 ___ 7/10",
+        "hints": [
+          "Pomnóż licznik i mianownik 3/5 przez 2, aby uzyskać mianownik 10.",
+          "3/5 = 6/10. 6/10 jest mniejsze niż 7/10, więc 3/5 jest mniejsze niż 7/10.",
+          "3/5 jest mniejsze niż 7/10, wybierz <."
+        ]
+      },
+      "T0513": {
+        "prompt": "Porównaj: 4/5 ___ 3/10",
+        "hints": [
+          "4/5 to 8/10.",
+          "8/10 jest większe niż 3/10, więc 4/5 jest większe niż 3/10.",
+          "4/5 jest większe niż 3/10, wybierz znak >."
+        ]
+      },
+      "T0514": {
+        "prompt": "Porównaj ułamki: 1/3 ___ 2/6",
+        "hints": [
+          "Spróbuj skrócić drugi ułamek (2/6), dzieląc licznik i mianownik przez 2.",
+          "2/6 = 1/3. Są to ułamki równoważne, oznaczające tę samą część.",
+          "Wartości są takie same, wybierz =."
+        ]
+      },
+      "T0515": {
+        "prompt": "Porównaj: 3/4 ___ 5/8",
+        "hints": [
+          "Sprowadź 3/4 do mianownika 8.",
+          "3/4 równa się 6/8. Teraz łatwo porównać: 6/8 jest większe niż 5/8.",
+          "3/4 jest większe niż 5/8, naciśnij >."
+        ]
+      },
+      "T0516": {
+        "prompt": "Porównaj ułamki: 1/2 ___ 3/4",
+        "hints": [
+          "Mianowniki są różne: 2 i 4. Sprowadź oba ułamki do wspólnego mianownika 4.",
+          "1/2 = 2/4, a 3/4 = 3/4. Teraz porównaj liczniki.",
+          "1/2 jest mniejsze niż 3/4, więc wybierz znak <."
+        ]
+      },
+      "T0517": {
+        "prompt": "Porównaj ułamki: 6/9 ___ 1/3",
+        "hints": [
+          "Mianowniki są różne: 9 i 3. Sprowadź oba ułamki do wspólnego mianownika 9.",
+          "6/9 = 6/9, a 1/3 = 3/9. Teraz porównaj liczniki.",
+          "6/9 jest większe niż 1/3, więc wybierz znak >."
+        ]
+      },
+      "T0518": {
+        "prompt": "Porównaj ułamki: 2/4 ___ 3/8",
+        "hints": [
+          "Mianowniki są różne: 4 i 8. Sprowadź oba ułamki do wspólnego mianownika 8.",
+          "2/4 = 4/8, a 3/8 = 3/8. Teraz porównaj liczniki.",
+          "2/4 jest większe niż 3/8, więc wybierz znak >."
+        ]
+      },
+      "T0519": {
+        "prompt": "Porównaj ułamki: 1/4 ___ 4/8",
+        "hints": [
+          "Mianowniki są różne: 4 i 8. Sprowadź oba ułamki do wspólnego mianownika 8.",
+          "1/4 = 2/8, a 4/8 = 4/8. Teraz porównaj liczniki.",
+          "1/4 jest mniejsze niż 4/8, więc wybierz znak <."
+        ]
+      },
+      "T0520": {
+        "prompt": "Porównaj ułamki: 4/6 ___ 1/2",
+        "hints": [
+          "Ile kawałków z 6 to połowa?",
+          "1/2 = 3/6. Porównaj 4/6 i 3/6.",
+          "4/6 jest większe niż 1/2, więc wybierz znak >."
+        ]
+      },
+      "T0521": {
+        "prompt": "Porównaj ułamki: 11/12 ___ 1/2",
+        "hints": [
+          "Ile kawałków z 12 to połowa?",
+          "1/2 = 6/12. Porównaj 11/12 i 6/12.",
+          "11/12 jest większe niż 1/2, więc wybierz znak >."
+        ]
+      },
+      "T0522": {
+        "prompt": "Porównaj ułamki: 2/8 ___ 1/2",
+        "hints": [
+          "Ile kawałków z 8 to połowa?",
+          "1/2 = 4/8. Porównaj 2/8 i 4/8.",
+          "2/8 jest mniejsze niż 1/2, więc wybierz znak <."
+        ]
+      },
+      "T0523": {
+        "prompt": "Porównaj ułamki: 1/2 ___ 3/6",
+        "hints": [
+          "Ile kawałków z 6 to połowa?",
+          "1/2 = 3/6. Porównaj 3/6 i 3/6.",
+          "1/2 jest równe 3/6, więc wybierz znak =."
+        ]
+      },
+      "T0524": {
+        "prompt": "Porównaj ułamki: 5/6 ___ 1/2",
+        "hints": [
+          "Ile kawałków z 6 to połowa?",
+          "1/2 = 3/6. Porównaj 5/6 i 3/6.",
+          "5/6 jest większe niż 1/2, więc wybierz znak >."
+        ]
+      },
+      "T0525": {
+        "prompt": "Porównaj ułamki: 4/12 ___ 1/2",
+        "hints": [
+          "Ile kawałków z 12 to połowa?",
+          "1/2 = 6/12. Porównaj 4/12 i 6/12.",
+          "4/12 jest mniejsze niż 1/2, więc wybierz znak <."
+        ]
+      },
+      "T0526": {
+        "prompt": "Porównaj ułamki: 1/6 ___ 1/11",
+        "hints": [
+          "Liczniki są takie same (1). Pomyśl, w którym ułamku kawałki są większe.",
+          "Im większy mianownik, tym na więcej części dzieli się całość i tym mniejszy każdy kawałek: porównaj 6 i 11.",
+          "1/6 jest większe niż 1/11, więc wybierz znak >."
+        ]
+      },
+      "T0527": {
+        "prompt": "Porównaj ułamki: 1/9 ___ 1/2",
+        "hints": [
+          "Liczniki są takie same (1). Pomyśl, w którym ułamku kawałki są większe.",
+          "Im większy mianownik, tym na więcej części dzieli się całość i tym mniejszy każdy kawałek: porównaj 9 i 2.",
+          "1/9 jest mniejsze niż 1/2, więc wybierz znak <."
+        ]
+      },
+      "T0528": {
+        "prompt": "Porównaj ułamki: 2/10 ___ 2/7",
+        "hints": [
+          "Liczniki są takie same (2). Pomyśl, w którym ułamku kawałki są większe.",
+          "Im większy mianownik, tym na więcej części dzieli się całość i tym mniejszy każdy kawałek: porównaj 10 i 7.",
+          "2/10 jest mniejsze niż 2/7, więc wybierz znak <."
+        ]
+      },
+      "T0529": {
+        "prompt": "Porównaj ułamki: 2/9 ___ 2/11",
+        "hints": [
+          "Liczniki są takie same (2). Pomyśl, w którym ułamku kawałki są większe.",
+          "Im większy mianownik, tym na więcej części dzieli się całość i tym mniejszy każdy kawałek: porównaj 9 i 11.",
+          "2/9 jest większe niż 2/11, więc wybierz znak >."
+        ]
+      },
+      "T0530": {
+        "prompt": "Porównaj ułamki: 5/9 ___ 5/8",
+        "hints": [
+          "Liczniki są takie same (5). Pomyśl, w którym ułamku kawałki są większe.",
+          "Im większy mianownik, tym na więcej części dzieli się całość i tym mniejszy każdy kawałek: porównaj 9 i 8.",
+          "5/9 jest mniejsze niż 5/8, więc wybierz znak <."
+        ]
+      },
+      "T0531": {
+        "prompt": "Porównaj ułamki: 3/7 ___ 3/8",
+        "hints": [
+          "Liczniki są takie same (3). Pomyśl, w którym ułamku kawałki są większe.",
+          "Im większy mianownik, tym na więcej części dzieli się całość i tym mniejszy każdy kawałek: porównaj 7 i 8.",
+          "3/7 jest większe niż 3/8, więc wybierz znak >."
+        ]
+      },
+      "T0532": {
+        "prompt": "Porównaj ułamki: 1/6 ___ 1/3",
+        "hints": [
+          "Mianowniki są różne: 6 i 3. Sprowadź oba ułamki do wspólnego mianownika 6.",
+          "1/6 = 1/6, a 1/3 = 2/6. Teraz porównaj liczniki.",
+          "1/6 jest mniejsze niż 1/3, więc wybierz znak <."
+        ]
+      },
+      "T0533": {
+        "prompt": "Porównaj ułamki: 5/6 ___ 15/18",
+        "hints": [
+          "Mianowniki są różne: 6 i 18. Sprowadź oba ułamki do wspólnego mianownika 18.",
+          "5/6 = 15/18, a 15/18 = 15/18. Teraz porównaj liczniki.",
+          "5/6 jest równe 15/18, więc wybierz znak =."
+        ]
+      },
+      "T0534": {
+        "prompt": "Porównaj ułamki: 1/2 ___ 2/6",
+        "hints": [
+          "Mianowniki są różne: 2 i 6. Sprowadź oba ułamki do wspólnego mianownika 6.",
+          "1/2 = 3/6, a 2/6 = 2/6. Teraz porównaj liczniki.",
+          "1/2 jest większe niż 2/6, więc wybierz znak >."
+        ]
+      },
+      "T0535": {
+        "prompt": "Porównaj ułamki: 2/3 ___ 8/9",
+        "hints": [
+          "Mianowniki są różne: 3 i 9. Sprowadź oba ułamki do wspólnego mianownika 9.",
+          "2/3 = 6/9, a 8/9 = 8/9. Teraz porównaj liczniki.",
+          "2/3 jest mniejsze niż 8/9, więc wybierz znak <."
+        ]
+      },
+      "T0536": {
+        "prompt": "Porównaj ułamki: 3/4 ___ 8/12",
+        "hints": [
+          "Mianowniki są różne: 4 i 12. Sprowadź oba ułamki do wspólnego mianownika 12.",
+          "3/4 = 9/12, a 8/12 = 8/12. Teraz porównaj liczniki.",
+          "3/4 jest większe niż 8/12, więc wybierz znak >."
+        ]
+      },
+      "T0537": {
+        "prompt": "Porównaj ułamki: 7/9 ___ 1/3",
+        "hints": [
+          "Mianowniki są różne: 9 i 3. Sprowadź oba ułamki do wspólnego mianownika 9.",
+          "7/9 = 7/9, a 1/3 = 3/9. Teraz porównaj liczniki.",
+          "7/9 jest większe niż 1/3, więc wybierz znak >."
+        ]
+      },
+      "T0538": {
+        "prompt": "Porównaj ułamki ujemne: -1/2 ___ -3/4",
+        "hints": [
+          "Sprowadź do wspólnego mianownika 4. -1/2 = -2/4.",
+          "Co jest bliżej zera: -2/4 czy -3/4? -2/4 jest bliżej, więc jest większe.",
+          "-1/2 jest większe niż -3/4, wybierz >."
+        ]
+      },
+      "T0539": {
+        "prompt": "Porównaj: -2/5 ___ -1/2",
+        "hints": [
+          "Wspólny mianownik to 10. -2/5 to -4/10, a -1/2 to -5/10.",
+          "-4/10 leży bliżej zera niż -5/10, więc jest większe.",
+          "-2/5 jest większe niż -1/2, naciśnij >."
+        ]
+      },
+      "T0540": {
+        "prompt": "Porównaj ułamki: -1/2 ___ -2/4",
+        "hints": [
+          "Mianowniki są różne: 2 i 4. Sprowadź oba ułamki do wspólnego mianownika 4.",
+          "-1/2 = -2/4, a -2/4 = -2/4. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-1/2 jest równe -2/4, więc wybierz znak =."
+        ]
+      },
+      "T0541": {
+        "prompt": "Porównaj ułamki: -1/5 ___ -4/10",
+        "hints": [
+          "Mianowniki są różne: 5 i 10. Sprowadź oba ułamki do wspólnego mianownika 10.",
+          "-1/5 = -2/10, a -4/10 = -4/10. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-1/5 jest większe niż -4/10, więc wybierz znak >."
+        ]
+      },
+      "T0542": {
+        "prompt": "Porównaj ułamki: -2/3 ___ -3/6",
+        "hints": [
+          "Mianowniki są różne: 3 i 6. Sprowadź oba ułamki do wspólnego mianownika 6.",
+          "-2/3 = -4/6, a -3/6 = -3/6. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-2/3 jest mniejsze niż -3/6, więc wybierz znak <."
+        ]
+      },
+      "T0543": {
+        "prompt": "Porównaj ułamki: -3/4 ___ -7/8",
+        "hints": [
+          "Mianowniki są różne: 4 i 8. Sprowadź oba ułamki do wspólnego mianownika 8.",
+          "-3/4 = -6/8, a -7/8 = -7/8. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-3/4 jest większe niż -7/8, więc wybierz znak >."
+        ]
+      },
+      "T0544": {
+        "prompt": "Porównaj ułamki: 5/6 ___ 6/8",
+        "hints": [
+          "Mianowniki są różne: 6 i 8. Sprowadź oba ułamki do wspólnego mianownika 24.",
+          "5/6 = 20/24, a 6/8 = 18/24. Teraz porównaj liczniki.",
+          "5/6 jest większe niż 6/8, więc wybierz znak >."
+        ]
+      },
+      "T0545": {
+        "prompt": "Porównaj ułamki: 1/7 ___ 5/6",
+        "hints": [
+          "Mianowniki są różne: 7 i 6. Sprowadź oba ułamki do wspólnego mianownika 42.",
+          "1/7 = 6/42, a 5/6 = 35/42. Teraz porównaj liczniki.",
+          "1/7 jest mniejsze niż 5/6, więc wybierz znak <."
+        ]
+      },
+      "T0546": {
+        "prompt": "Porównaj ułamki: 3/7 ___ 2/9",
+        "hints": [
+          "Mianowniki są różne: 7 i 9. Sprowadź oba ułamki do wspólnego mianownika 63.",
+          "3/7 = 27/63, a 2/9 = 14/63. Teraz porównaj liczniki.",
+          "3/7 jest większe niż 2/9, więc wybierz znak >."
+        ]
+      },
+      "T0547": {
+        "prompt": "Porównaj ułamki: 4/5 ___ 1/9",
+        "hints": [
+          "Mianowniki są różne: 5 i 9. Sprowadź oba ułamki do wspólnego mianownika 45.",
+          "4/5 = 36/45, a 1/9 = 5/45. Teraz porównaj liczniki.",
+          "4/5 jest większe niż 1/9, więc wybierz znak >."
+        ]
+      },
+      "T0548": {
+        "prompt": "Porównaj ułamki: 2/4 ___ 5/6",
+        "hints": [
+          "Mianowniki są różne: 4 i 6. Sprowadź oba ułamki do wspólnego mianownika 12.",
+          "2/4 = 6/12, a 5/6 = 10/12. Teraz porównaj liczniki.",
+          "2/4 jest mniejsze niż 5/6, więc wybierz znak <."
+        ]
+      },
+      "T0549": {
+        "prompt": "Porównaj ułamki: 2/6 ___ 3/9",
+        "hints": [
+          "Mianowniki są różne: 6 i 9. Sprowadź oba ułamki do wspólnego mianownika 18.",
+          "2/6 = 6/18, a 3/9 = 6/18. Teraz porównaj liczniki.",
+          "2/6 jest równe 3/9, więc wybierz znak =."
+        ]
+      },
+      "T0550": {
+        "prompt": "Porównaj ułamki: -2/4 ___ -2/5",
+        "hints": [
+          "Mianowniki są różne: 4 i 5. Sprowadź oba ułamki do wspólnego mianownika 20.",
+          "-2/4 = -10/20, a -2/5 = -8/20. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-2/4 jest mniejsze niż -2/5, więc wybierz znak <."
+        ]
+      },
+      "T0551": {
+        "prompt": "Porównaj ułamki: -1/3 ___ -7/8",
+        "hints": [
+          "Mianowniki są różne: 3 i 8. Sprowadź oba ułamki do wspólnego mianownika 24.",
+          "-1/3 = -8/24, a -7/8 = -21/24. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-1/3 jest większe niż -7/8, więc wybierz znak >."
+        ]
+      },
+      "T0552": {
+        "prompt": "Porównaj ułamki: -2/3 ___ -4/5",
+        "hints": [
+          "Mianowniki są różne: 3 i 5. Sprowadź oba ułamki do wspólnego mianownika 15.",
+          "-2/3 = -10/15, a -4/5 = -12/15. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-2/3 jest większe niż -4/5, więc wybierz znak >."
+        ]
+      },
+      "T0553": {
+        "prompt": "Porównaj ułamki: -3/4 ___ -2/3",
+        "hints": [
+          "Mianowniki są różne: 4 i 3. Sprowadź oba ułamki do wspólnego mianownika 12.",
+          "-3/4 = -9/12, a -2/3 = -8/12. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-3/4 jest mniejsze niż -2/3, więc wybierz znak <."
+        ]
+      },
+      "T0554": {
+        "prompt": "Porównaj ułamki: -2/4 ___ -3/6",
+        "hints": [
+          "Mianowniki są różne: 4 i 6. Sprowadź oba ułamki do wspólnego mianownika 12.",
+          "-2/4 = -6/12, a -3/6 = -6/12. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-2/4 jest równe -3/6, więc wybierz znak =."
+        ]
+      },
+      "T0555": {
+        "prompt": "Porównaj ułamki: -1/2 ___ -4/5",
+        "hints": [
+          "Mianowniki są różne: 2 i 5. Sprowadź oba ułamki do wspólnego mianownika 10.",
+          "-1/2 = -5/10, a -4/5 = -8/10. Teraz porównaj liczniki — i pamiętaj o minusie.",
+          "-1/2 jest większe niż -4/5, więc wybierz znak >."
+        ]
+      },
+      "T0556": {
+        "prompt": "Wybierz znak nierówności (z kreską): 3/6 ___ 2/4",
+        "hints": [
+          "Mianowniki są różne: 6 i 4. Sprowadź oba ułamki do wspólnego mianownika 12.",
+          "3/6 = 6/12, a 2/4 = 6/12. Teraz porównaj liczniki.",
+          "3/6 jest równe 2/4, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0557": {
+        "prompt": "Wybierz znak nierówności (z kreską): 3/4 ___ 2/9",
+        "hints": [
+          "Mianowniki są różne: 4 i 9. Sprowadź oba ułamki do wspólnego mianownika 36.",
+          "3/4 = 27/36, a 2/9 = 8/36. Teraz porównaj liczniki.",
+          "3/4 jest większe niż 2/9, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0558": {
+        "prompt": "Wybierz znak nierówności (z kreską): 1/5 ___ 3/7",
+        "hints": [
+          "Mianowniki są różne: 5 i 7. Sprowadź oba ułamki do wspólnego mianownika 35.",
+          "1/5 = 7/35, a 3/7 = 15/35. Teraz porównaj liczniki.",
+          "1/5 jest mniejsze niż 3/7, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0559": {
+        "prompt": "Wybierz znak nierówności (z kreską): 3/6 ___ 4/8",
+        "hints": [
+          "Mianowniki są różne: 6 i 8. Sprowadź oba ułamki do wspólnego mianownika 24.",
+          "3/6 = 12/24, a 4/8 = 12/24. Teraz porównaj liczniki.",
+          "3/6 jest równe 4/8, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0560": {
+        "prompt": "Wybierz znak nierówności (z kreską): 1/2 ___ 2/5",
+        "hints": [
+          "Mianowniki są różne: 2 i 5. Sprowadź oba ułamki do wspólnego mianownika 10.",
+          "1/2 = 5/10, a 2/5 = 4/10. Teraz porównaj liczniki.",
+          "1/2 jest większe niż 2/5, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0561": {
+        "prompt": "Wybierz znak nierówności (z kreską): 1/2 ___ 6/7",
+        "hints": [
+          "Mianowniki są różne: 2 i 7. Sprowadź oba ułamki do wspólnego mianownika 14.",
+          "1/2 = 7/14, a 6/7 = 12/14. Teraz porównaj liczniki.",
+          "1/2 jest mniejsze niż 6/7, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0562": {
+        "prompt": "Porównaj liczby mieszane: 1 1/2 ___ 1 1/3",
+        "hints": [
+          "Części całkowite są równe (1). Porównaj części ułamkowe: 1/2 i 1/3.",
+          "1/2 = 3/6, a 1/3 = 2/6. Teraz porównaj liczniki.",
+          "1 1/2 jest większe niż 1 1/3, więc wybierz znak >."
+        ]
+      },
+      "T0563": {
+        "prompt": "Porównaj liczby mieszane: 1 1/6 ___ 2 4/5",
+        "hints": [
+          "Zacznij od części całkowitych: 1 i 2.",
+          "Część ułamkowa jest zawsze mniejsza od jedności, więc decyduje część całkowita.",
+          "1 1/6 jest mniejsze niż 2 4/5, więc wybierz znak <."
+        ]
+      },
+      "T0564": {
+        "prompt": "Porównaj liczby mieszane: 2 1/2 ___ 2 2/4",
+        "hints": [
+          "Części całkowite są równe (2). Porównaj części ułamkowe: 1/2 i 2/4.",
+          "1/2 = 2/4, a 2/4 = 2/4. Teraz porównaj liczniki.",
+          "2 1/2 jest równe 2 2/4, więc wybierz znak =."
+        ]
+      },
+      "T0565": {
+        "prompt": "Porównaj liczby mieszane: 4 2/3 ___ 4 1/2",
+        "hints": [
+          "Części całkowite są równe (4). Porównaj części ułamkowe: 2/3 i 1/2.",
+          "2/3 = 4/6, a 1/2 = 3/6. Teraz porównaj liczniki.",
+          "4 2/3 jest większe niż 4 1/2, więc wybierz znak >."
+        ]
+      },
+      "T0566": {
+        "prompt": "Porównaj liczby mieszane: 2 2/4 ___ 2 6/8",
+        "hints": [
+          "Części całkowite są równe (2). Porównaj części ułamkowe: 2/4 i 6/8.",
+          "2/4 = 4/8, a 6/8 = 6/8. Teraz porównaj liczniki.",
+          "2 2/4 jest mniejsze niż 2 6/8, więc wybierz znak <."
+        ]
+      },
+      "T0567": {
+        "prompt": "Porównaj liczby mieszane: 2 2/3 ___ 2 1/6",
+        "hints": [
+          "Części całkowite są równe (2). Porównaj części ułamkowe: 2/3 i 1/6.",
+          "2/3 = 4/6, a 1/6 = 1/6. Teraz porównaj liczniki.",
+          "2 2/3 jest większe niż 2 1/6, więc wybierz znak >."
+        ]
+      },
+      "T0568": {
+        "prompt": "Porównaj: 1/4 ___ 0,25",
+        "hints": [
+          "0,25 to 25 setnych (25/100).",
+          "Jeśli skrócisz 25/100, otrzymasz dokładnie 1/4. Oba zapisy oznaczają ćwierć.",
+          "Są równe, wybierz =."
+        ]
+      },
+      "T0569": {
+        "prompt": "Porównaj: 1/2 ___ 0,4",
+        "hints": [
+          "Połowa (1/2) w zapisie dziesiętnym to 0,5.",
+          "0,5 dziesiątych to więcej niż 0,4.",
+          "1/2 jest większe niż 0,4, naciśnij >."
+        ]
+      },
+      "T0570": {
+        "prompt": "Porównaj: 0,2 ___ 3/10",
+        "hints": [
+          "Zamień ułamek 3/10 na dziesiętny.",
+          "3/10 = 0,3. Teraz porównaj 0,3 i 0,2.",
+          "0,2 jest mniejsze niż 3/10, więc wybierz znak <."
+        ]
+      },
+      "T0571": {
+        "prompt": "Porównaj: 3/5 ___ 0,6",
+        "hints": [
+          "Zamień ułamek 3/5 na dziesiętny.",
+          "3/5 = 0,6. Teraz porównaj 0,6 i 0,6.",
+          "3/5 jest równe 0,6, więc wybierz znak =."
+        ]
+      },
+      "T0572": {
+        "prompt": "Porównaj: 3/20 ___ 0,1",
+        "hints": [
+          "Zamień ułamek 3/20 na dziesiętny.",
+          "3/20 = 0,15. Teraz porównaj 0,15 i 0,1.",
+          "3/20 jest większe niż 0,1, więc wybierz znak >."
+        ]
+      },
+      "T0573": {
+        "prompt": "Porównaj: 2/5 ___ 0,5",
+        "hints": [
+          "Zamień ułamek 2/5 na dziesiętny.",
+          "2/5 = 0,4. Teraz porównaj 0,4 i 0,5.",
+          "2/5 jest mniejsze niż 0,5, więc wybierz znak <."
+        ]
+      },
+      "T0574": {
+        "prompt": "Porównaj: 1/5 ___ 0,2",
+        "hints": [
+          "Zamień ułamek 1/5 na dziesiętny.",
+          "1/5 = 0,2. Teraz porównaj 0,2 i 0,2.",
+          "1/5 jest równe 0,2, więc wybierz znak =."
+        ]
+      },
+      "T0575": {
+        "prompt": "Porównaj: 0,9 ___ 4/5",
+        "hints": [
+          "Zamień ułamek 4/5 na dziesiętny.",
+          "4/5 = 0,8. Teraz porównaj 0,8 i 0,9.",
+          "0,9 jest większe niż 4/5, więc wybierz znak >."
+        ]
+      },
+      "T0576": {
+        "prompt": "Porównaj: 3/5 ___ 0,7",
+        "hints": [
+          "Zamień ułamek 3/5 na dziesiętny.",
+          "3/5 = 0,6. Teraz porównaj 0,6 i 0,7.",
+          "3/5 jest mniejsze niż 0,7, więc wybierz znak <."
+        ]
+      },
+      "T0577": {
+        "prompt": "Porównaj: 2/5 ___ 0,3",
+        "hints": [
+          "Zamień ułamek 2/5 na dziesiętny.",
+          "2/5 = 0,4. Teraz porównaj 0,4 i 0,3.",
+          "2/5 jest większe niż 0,3, więc wybierz znak >."
+        ]
+      },
+      "T0578": {
+        "prompt": "Porównaj: 3/20 ___ 0,05",
+        "hints": [
+          "Zamień ułamek 3/20 na dziesiętny.",
+          "3/20 = 0,15. Teraz porównaj 0,15 i 0,05.",
+          "3/20 jest większe niż 0,05, więc wybierz znak >."
+        ]
+      },
+      "T0579": {
+        "prompt": "Porównaj: 0,1 ___ 1/5",
+        "hints": [
+          "Zamień ułamek 1/5 na dziesiętny.",
+          "1/5 = 0,2. Teraz porównaj 0,2 i 0,1.",
+          "0,1 jest mniejsze niż 1/5, więc wybierz znak <."
+        ]
+      },
+      "T0580": {
+        "prompt": "Porównaj: -3/8 ___ -0,425",
+        "hints": [
+          "Zamień ułamek -3/8 na dziesiętny.",
+          "-3/8 = -0,375. Teraz porównaj -0,375 i -0,425 — pamiętaj o minusie.",
+          "-3/8 jest większe niż -0,425, więc wybierz znak >."
+        ]
+      },
+      "T0581": {
+        "prompt": "Porównaj: -0,7 ___ -3/5",
+        "hints": [
+          "Zamień ułamek -3/5 na dziesiętny.",
+          "-3/5 = -0,6. Teraz porównaj -0,6 i -0,7 — pamiętaj o minusie.",
+          "-0,7 jest mniejsze niż -3/5, więc wybierz znak <."
+        ]
+      },
+      "T0582": {
+        "prompt": "Porównaj: -3/4 ___ -0,85",
+        "hints": [
+          "Zamień ułamek -3/4 na dziesiętny.",
+          "-3/4 = -0,75. Teraz porównaj -0,75 i -0,85 — pamiętaj o minusie.",
+          "-3/4 jest większe niż -0,85, więc wybierz znak >."
+        ]
+      },
+      "T0583": {
+        "prompt": "Porównaj: -7/10 ___ -0,8",
+        "hints": [
+          "Zamień ułamek -7/10 na dziesiętny.",
+          "-7/10 = -0,7. Teraz porównaj -0,7 i -0,8 — pamiętaj o minusie.",
+          "-7/10 jest większe niż -0,8, więc wybierz znak >."
+        ]
+      },
+      "T0584": {
+        "prompt": "Porównaj: -3/8 ___ -0,325",
+        "hints": [
+          "Zamień ułamek -3/8 na dziesiętny.",
+          "-3/8 = -0,375. Teraz porównaj -0,375 i -0,325 — pamiętaj o minusie.",
+          "-3/8 jest mniejsze niż -0,325, więc wybierz znak <."
+        ]
+      },
+      "T0585": {
+        "prompt": "Porównaj: -0,125 ___ -1/8",
+        "hints": [
+          "Zamień ułamek -1/8 na dziesiętny.",
+          "-1/8 = -0,125. Teraz porównaj -0,125 i -0,125 — pamiętaj o minusie.",
+          "-0,125 jest równe -1/8, więc wybierz znak =."
+        ]
+      },
+      "T0586": {
+        "prompt": "Wybierz znak nierówności (z kreską): 3/8 ___ 0,425",
+        "hints": [
+          "Zamień ułamek 3/8 na dziesiętny.",
+          "3/8 = 0,375. Teraz porównaj 0,375 i 0,425.",
+          "3/8 jest mniejsze niż 0,425, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0587": {
+        "prompt": "Wybierz znak nierówności (z kreską): 0,75 ___ 3/4",
+        "hints": [
+          "Zamień ułamek 3/4 na dziesiętny.",
+          "3/4 = 0,75. Teraz porównaj 0,75 i 0,75.",
+          "0,75 jest równe 3/4, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0588": {
+        "prompt": "Wybierz znak nierówności (z kreską): 0,135 ___ 1/8",
+        "hints": [
+          "Zamień ułamek 1/8 na dziesiętny.",
+          "1/8 = 0,125. Teraz porównaj 0,125 i 0,135.",
+          "0,135 jest większe niż 1/8, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0589": {
+        "prompt": "Wybierz znak nierówności (z kreską): 1/20 ___ 0,15",
+        "hints": [
+          "Zamień ułamek 1/20 na dziesiętny.",
+          "1/20 = 0,05. Teraz porównaj 0,05 i 0,15.",
+          "1/20 jest mniejsze niż 0,15, więc pasuje znak „mniejsze lub równe”: wybierz ≤."
+        ]
+      },
+      "T0590": {
+        "prompt": "Wybierz znak nierówności (z kreską): 3/10 ___ 0,3",
+        "hints": [
+          "Zamień ułamek 3/10 na dziesiętny.",
+          "3/10 = 0,3. Teraz porównaj 0,3 i 0,3.",
+          "3/10 jest równe 0,3, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0591": {
+        "prompt": "Wybierz znak nierówności (z kreską): 3/4 ___ 0,7",
+        "hints": [
+          "Zamień ułamek 3/4 na dziesiętny.",
+          "3/4 = 0,75. Teraz porównaj 0,75 i 0,7.",
+          "3/4 jest większe niż 0,7, więc pasuje znak „większe lub równe”: wybierz ≥."
+        ]
+      },
+      "T0592": {
+        "prompt": "Porównaj wyrażenie: 1/2 + 1/2 ___ 0,9",
+        "hints": [
+          "Ile otrzymasz, jeśli dodasz dwie połowy?",
+          "Dwie połowy dają jedną całą (1,0). 1,0 jest większe niż 0,9.",
+          "1,0 jest większe niż 0,9, wybierz >."
+        ]
+      },
+      "T0593": {
+        "prompt": "Porównaj: 0,5 × 2 ___ 1",
+        "hints": [
+          "0,5 to połowa. Ile dadzą dwie połowy?",
+          "Dwa razy 0,5 to dokładnie 1.",
+          "Wartości są identyczne, naciśnij =."
+        ]
+      },
+      "T0594": {
+        "prompt": "Porównaj wyrażenie i liczbę: 2/6 + 5/6 ___ 1",
+        "hints": [
+          "Najpierw oblicz 2/6 + 5/6.",
+          "2/6 + 5/6 = 7/6. Teraz porównaj 7/6 i 1.",
+          "2/6 + 5/6 jest większe niż 1, więc wybierz znak >."
+        ]
+      },
+      "T0595": {
+        "prompt": "Porównaj wyrażenie i liczbę: 4/6 + 1/6 ___ 4/6",
+        "hints": [
+          "Najpierw oblicz 4/6 + 1/6.",
+          "4/6 + 1/6 = 5/6. Teraz porównaj 5/6 i 4/6.",
+          "4/6 + 1/6 jest większe niż 4/6, więc wybierz znak >."
+        ]
+      },
+      "T0596": {
+        "prompt": "Porównaj wyrażenie i liczbę: 2/3 - 1/3 ___ 2/3",
+        "hints": [
+          "Najpierw oblicz 2/3 - 1/3.",
+          "2/3 - 1/3 = 1/3. Teraz porównaj 1/3 i 2/3.",
+          "2/3 - 1/3 jest mniejsze niż 2/3, więc wybierz znak <."
+        ]
+      },
+      "T0597": {
+        "prompt": "Porównaj wyrażenie i liczbę: 3/5 + 1/5 ___ 4/5",
+        "hints": [
+          "Najpierw oblicz 3/5 + 1/5.",
+          "3/5 + 1/5 = 4/5. Teraz porównaj 4/5 i 4/5.",
+          "3/5 + 1/5 jest równe 4/5, więc wybierz znak =."
+        ]
+      },
+      "T0598": {
+        "prompt": "Porównaj wyrażenie i liczbę: 0,30 + 0,07 ___ 0,36",
+        "hints": [
+          "Najpierw oblicz 0,30 + 0,07.",
+          "0,30 + 0,07 = 0,37. Teraz porównaj 0,37 i 0,36.",
+          "0,30 + 0,07 jest większe niż 0,36, więc wybierz znak >."
+        ]
+      },
+      "T0599": {
+        "prompt": "Porównaj wyrażenie i liczbę: 0,02 + 0,60 ___ 0,67",
+        "hints": [
+          "Najpierw oblicz 0,02 + 0,60.",
+          "0,02 + 0,60 = 0,62. Teraz porównaj 0,62 i 0,67.",
+          "0,02 + 0,60 jest mniejsze niż 0,67, więc wybierz znak <."
+        ]
+      },
+      "T0600": {
+        "prompt": "Porównaj wyrażenie i liczbę: 0,99 + 0,99 ___ 1,98",
+        "hints": [
+          "Najpierw oblicz 0,99 + 0,99.",
+          "0,99 + 0,99 = 1,98. Teraz porównaj 1,98 i 1,98.",
+          "0,99 + 0,99 jest równe 1,98, więc wybierz znak =."
+        ]
+      },
+      "T0601": {
+        "prompt": "Porównaj wyrażenie i liczbę: 0,14 + 0,61 ___ 0,74",
+        "hints": [
+          "Najpierw oblicz 0,14 + 0,61.",
+          "0,14 + 0,61 = 0,75. Teraz porównaj 0,75 i 0,74.",
+          "0,14 + 0,61 jest większe niż 0,74, więc wybierz znak >."
+        ]
+      },
+      "T0602": {
+        "prompt": "Porównaj wyrażenie i liczbę: 0,81 - 0,37 ___ 0,54",
+        "hints": [
+          "Najpierw oblicz 0,81 - 0,37.",
+          "0,81 - 0,37 = 0,44. Teraz porównaj 0,44 i 0,54.",
+          "0,81 - 0,37 jest mniejsze niż 0,54, więc wybierz znak <."
+        ]
+      },
+      "T0603": {
+        "prompt": "Porównaj wyrażenie i liczbę: 0,93 + 0,92 ___ 1,84",
+        "hints": [
+          "Najpierw oblicz 0,93 + 0,92.",
+          "0,93 + 0,92 = 1,85. Teraz porównaj 1,85 i 1,84.",
+          "0,93 + 0,92 jest większe niż 1,84, więc wybierz znak >."
+        ]
+      },
+      "T0604": {
+        "prompt": "Porównaj wyrażenie i liczbę: -8 × 2 ___ -15",
+        "hints": [
+          "Najpierw oblicz -8 × 2.",
+          "-8 × 2 = -16. Teraz porównaj -16 i -15.",
+          "-8 × 2 jest mniejsze niż -15, więc wybierz znak <."
+        ]
+      },
+      "T0605": {
+        "prompt": "Porównaj wyrażenie i liczbę: -13 - 5 ___ -18",
+        "hints": [
+          "Najpierw oblicz -13 - 5.",
+          "-13 - 5 = -18. Teraz porównaj -18 i -18.",
+          "-13 - 5 jest równe -18, więc wybierz znak =."
+        ]
+      },
+      "T0606": {
+        "prompt": "Porównaj wyrażenie i liczbę: -8 - 14 ___ -25",
+        "hints": [
+          "Najpierw oblicz -8 - 14.",
+          "-8 - 14 = -22. Teraz porównaj -22 i -25.",
+          "-8 - 14 jest większe niż -25, więc wybierz znak >."
+        ]
+      },
+      "T0607": {
+        "prompt": "Porównaj wyrażenie i liczbę: -14 - 10 ___ -23",
+        "hints": [
+          "Najpierw oblicz -14 - 10.",
+          "-14 - 10 = -24. Teraz porównaj -24 i -23.",
+          "-14 - 10 jest mniejsze niż -23, więc wybierz znak <."
+        ]
+      },
+      "T0608": {
+        "prompt": "Porównaj wyrażenie i liczbę: -12 - 8 ___ -21",
+        "hints": [
+          "Najpierw oblicz -12 - 8.",
+          "-12 - 8 = -20. Teraz porównaj -20 i -21.",
+          "-12 - 8 jest większe niż -21, więc wybierz znak >."
+        ]
+      },
+      "T0609": {
+        "prompt": "Porównaj wyrażenie i liczbę: -19 - 21 ___ -41",
+        "hints": [
+          "Najpierw oblicz -19 - 21.",
+          "-19 - 21 = -40. Teraz porównaj -40 i -41.",
+          "-19 - 21 jest większe niż -41, więc wybierz znak >."
+        ]
+      },
+      "T0610": {
+        "prompt": "Porównaj wyrażenie i liczbę: 3 + 2 × 3 ___ 9",
+        "hints": [
+          "Pamiętaj o kolejności działań: najpierw mnożenie i dzielenie, potem dodawanie i odejmowanie.",
+          "3 + 2 × 3 = 9. Teraz porównaj 9 i 9.",
+          "3 + 2 × 3 jest równe 9, więc wybierz znak =."
+        ]
+      },
+      "T0611": {
+        "prompt": "Porównaj wyrażenie i liczbę: 4 × 4 - 8 ___ -16",
+        "hints": [
+          "Pamiętaj o kolejności działań: najpierw mnożenie i dzielenie, potem dodawanie i odejmowanie.",
+          "4 × 4 - 8 = 8. Teraz porównaj 8 i -16.",
+          "4 × 4 - 8 jest większe niż -16, więc wybierz znak >."
+        ]
+      },
+      "T0612": {
+        "prompt": "Porównaj wyrażenie i liczbę: 1 + 5 × 6 ___ 32",
+        "hints": [
+          "Pamiętaj o kolejności działań: najpierw mnożenie i dzielenie, potem dodawanie i odejmowanie.",
+          "1 + 5 × 6 = 31. Teraz porównaj 31 i 32.",
+          "1 + 5 × 6 jest mniejsze niż 32, więc wybierz znak <."
+        ]
+      },
+      "T0613": {
+        "prompt": "Porównaj wyrażenie i liczbę: 5 × 5 - 5 ___ 19",
+        "hints": [
+          "Pamiętaj o kolejności działań: najpierw mnożenie i dzielenie, potem dodawanie i odejmowanie.",
+          "5 × 5 - 5 = 20. Teraz porównaj 20 i 19.",
+          "5 × 5 - 5 jest większe niż 19, więc wybierz znak >."
+        ]
+      },
+      "T0614": {
+        "prompt": "Porównaj wyrażenie i liczbę: 4 + 4 × 3 ___ 15",
+        "hints": [
+          "Pamiętaj o kolejności działań: najpierw mnożenie i dzielenie, potem dodawanie i odejmowanie.",
+          "4 + 4 × 3 = 16. Teraz porównaj 16 i 15.",
+          "4 + 4 × 3 jest większe niż 15, więc wybierz znak >."
+        ]
+      },
+      "T0615": {
+        "prompt": "Porównaj wyrażenie i liczbę: 2 × 5 - 3 ___ 8",
+        "hints": [
+          "Pamiętaj o kolejności działań: najpierw mnożenie i dzielenie, potem dodawanie i odejmowanie.",
+          "2 × 5 - 3 = 7. Teraz porównaj 7 i 8.",
+          "2 × 5 - 3 jest mniejsze niż 8, więc wybierz znak <."
+        ]
+      },
+      "T0616": {
+        "prompt": "Porównaj wyrażenie i liczbę: -1/2 + 1 ___ 0,40",
+        "hints": [
+          "Najpierw oblicz -1/2 + 1.",
+          "-1/2 + 1 = 0,5. Teraz porównaj 0,5 i 0,40.",
+          "-1/2 + 1 jest większe niż 0,40, więc wybierz znak >."
+        ]
+      },
+      "T0617": {
+        "prompt": "Porównaj wyrażenie i liczbę: 3/5 × 4 ___ 2,5",
+        "hints": [
+          "Najpierw oblicz 3/5 × 4.",
+          "3/5 × 4 = 2,4. Teraz porównaj 2,4 i 2,5.",
+          "3/5 × 4 jest mniejsze niż 2,5, więc wybierz znak <."
+        ]
+      },
+      "T0618": {
+        "prompt": "Porównaj wyrażenie i liczbę: 3/5 × 2 ___ 0,7",
+        "hints": [
+          "Najpierw oblicz 3/5 × 2.",
+          "3/5 × 2 = 1,2. Teraz porównaj 1,2 i 0,7.",
+          "3/5 × 2 jest większe niż 0,7, więc wybierz znak >."
+        ]
+      },
+      "T0619": {
+        "prompt": "Porównaj wyrażenie i liczbę: 0,4 × 3 ___ 2/2",
+        "hints": [
+          "Najpierw oblicz 0,4 × 3.",
+          "0,4 × 3 = 1,2. Teraz porównaj 1,2 i 2/2.",
+          "0,4 × 3 jest większe niż 2/2, więc wybierz znak >."
+        ]
+      },
+      "T0620": {
+        "prompt": "Porównaj wyrażenie i liczbę: 0,9 × 4 ___ 3,7",
+        "hints": [
+          "Najpierw oblicz 0,9 × 4.",
+          "0,9 × 4 = 3,6. Teraz porównaj 3,6 i 3,7.",
+          "0,9 × 4 jest mniejsze niż 3,7, więc wybierz znak <."
+        ]
+      },
+      "T0621": {
+        "prompt": "Porównaj wyrażenie i liczbę: 0,8 × 3 ___ 2,4",
+        "hints": [
+          "Najpierw oblicz 0,8 × 3.",
+          "0,8 × 3 = 2,4. Teraz porównaj 2,4 i 2,4.",
+          "0,8 × 3 jest równe 2,4, więc wybierz znak =."
+        ]
+      },
+      "T0622": {
+        "prompt": "Porównaj ułamek zwykły i dziesiętny: 1/2 ___ 0,5",
+        "hints": [
+          "0,5 to pięć dziesiątych (5/10). Ile to jest po skróceniu?",
+          "1 podzielone przez 2 to 0,5. Oba zapisy oznaczają dokładnie połowę!",
+          "1/2 równa się 0,5, wybierz znak =."
+        ]
+      },
+      "T0623": {
+        "prompt": "Porównaj: 3/4 ___ 0,8",
+        "hints": [
+          "Zamień 3/4 na ułamek dziesiętny: to 0,75.",
+          "Porównaj 0,75 i 0,80. 0,75 jest mniejsze niż 0,80, więc 3/4 jest mniejsze niż 0,8.",
+          "3/4 jest mniejsze niż 0,8, naciśnij <."
+        ]
+      },
+      "T0624": {
+        "prompt": "Porównaj wyrażenie i liczbę: -10 + 4 ___ -5",
+        "hints": [
+          "Najpierw oblicz wyrażenie: -10 + 4.",
+          "-10 + 4 = -6. Teraz porównaj: -6 jest mniejsze niż -5, ponieważ leży dalej od zera.",
+          "-6 jest mniejsze niż -5, więc wybierz znak <."
+        ]
+      },
+      "T0625": {
+        "prompt": "Porównaj: 1/4 + 1/4 ___ 0,5",
+        "hints": [
+          "Dodaj ułamki po lewej stronie: 1/4 + 1/4 = 2/4.",
+          "2/4 to 1/2, a 1/2 w postaci dziesiętnej to 0,5!",
+          "Wartości są takie same, naciśnij =."
+        ]
+      },
+      "T0626": {
+        "prompt": "Porównaj: -2 × 3 ___ -5",
+        "hints": [
+          "Mnożenie liczby ujemnej przez dodatnią daje wynik ujemny.",
+          "-2 × 3 = -6. Liczba -6 jest mniejsza niż -5.",
+          "-6 jest mniejsze niż -5, wybierz <."
+        ]
+      },
+      "T0627": {
+        "prompt": "Finał! Porównaj: 1,25 ___ 1 + 1/4",
+        "hints": [
+          "1/4 to 0,25 (jedna czwarta z jedynki).",
+          "1 + 1/4 = 1,25. Wartości po lewej i prawej stronie są identyczne!",
+          "1,25 równa się 1 + 1/4, wybierz =."
+        ]
+      },
+      "T0628": {
+        "prompt": "Finał! Porównaj: -0,5 - 0,5 ___ -1",
+        "hints": [
+          "Od -0,5 cofnij się jeszcze o 0,5 w lewo na osi liczbowej. Jaka liczba tam stoi?",
+          "-0,5 - 0,5 daje -1. Obie strony są takie same.",
+          "-1 równa się -1, wybierz =."
+        ]
+      },
+      "T0629": {
+        "prompt": "Porównaj: 3/4 + 0,25 ___ 1,0",
+        "hints": [
+          "Pamiętaj, że 0,25 to dokładnie 1/4.",
+          "3/4 plus 1/4 to 4/4, czyli 1. Wartości po obu stronach równają się jeden.",
+          "Są równe, naciśnij =."
+        ]
+      },
+      "T0630": {
+        "prompt": "Porównaj: -1/4 ___ -0,2",
+        "hints": [
+          "Zamień -1/4 na ułamek dziesiętny. To -0,25.",
+          "-0,25 jest dalej od zera niż -0,20, więc jest mniejsze.",
+          "-0,25 jest mniejsze niż -0,2, wybierz <."
+        ]
+      }
     }
   },
   "clock": {

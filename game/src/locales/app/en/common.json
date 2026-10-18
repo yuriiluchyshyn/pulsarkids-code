@@ -523,13 +523,9 @@
   "parent": {
     "signedInAs": "Signed in as {email}",
     "saving": "Saving…",
-    "savedBar": "✅ Saved",
-    "saveBar": "💾 Save changes",
-    "allSaved": "Everything is saved",
     "logoutBar": "🚪 Log out",
     "saved": "Saved!",
     "save": "Save changes",
-    "logout": "Log out of the account",
     "pickChild": "Choose a child above or add a new one to set up their game.",
     "lang": {
       "title": "🌐 Languages",
@@ -638,6 +634,9 @@
       "confirmNo": "Keep the account",
       "deleting": "Deleting…",
       "deleteFailed": "The account could not be deleted. Please try again, or write to {contact}."
+    },
+    "account": {
+      "title": "Account"
     }
   },
   "cm": {
@@ -963,8 +962,6 @@
       "monthly": "Monthly",
       "save": "Save {percent}%",
       "forever": "forever",
-      "chooseFree": "Choose {name}",
-      "stayFree": "Stay on {name}",
       "start": "Start the adventure",
       "yearPlan": "Yearly plan",
       "monthPlan": "Monthly plan",
@@ -992,7 +989,7 @@
       "other": "{count} kids"
     },
     "checkout": {
-      "back": "← Back to plans",
+      "back": "Back to plans",
       "address": "Billing address",
       "card": "Payment method",
       "summary": "Your order",
@@ -1011,7 +1008,8 @@
       "paying": "Processing the payment…",
       "secure": "🔒 Payment by Stripe: your card details never reach Pulsar Kids. Cancel any time in the parents’ area.",
       "loading": "Preparing checkout…",
-      "error": "Checkout could not be opened right now. Please try again in a minute."
+      "error": "Checkout could not be opened right now. Please try again in a minute.",
+      "authorize": "By subscribing, you allow Pulsar Kids to charge this card for the plan you chose until you cancel."
     },
     "done": {
       "title": "The adventure has begun! 🚀",
@@ -1039,26 +1037,24 @@
       "period": "Billing: {period}",
       "toYearly": "Switch to yearly billing",
       "toMonthly": "Switch to monthly billing",
-      "toFree": "Switch to {name}",
       "resume": "Renew the subscription",
       "manage": "Manage subscription",
       "saved": "✓ Changed",
       "confirmPeriod": "Change how often you pay? Stripe counts the unused days into your next invoice."
     },
     "dialog": {
-      "cancel": "Cancel",
-      "ok": "Confirm"
+      "cancel": "Cancel"
     },
     "trim": {
       "title": "Who stays?",
-      "downgrade": "The Basic plan has room for {kids}. Tick the children to delete; the rest stay.",
       "over": "Your plan has room for {kids}. Tick the children to delete so that the rest fit.",
       "mark": "Delete {name}",
       "willGo": "will be deleted",
       "stays": "stays",
       "left": "Left: {left}. Needed: {keep}.",
       "warn": "The profiles of the ticked children and all their progress, rewards and settings will be deleted for good.",
-      "approve": "Confirm"
+      "approve": "Confirm",
+      "working": "Removing…"
     },
     "over": {
       "title": "There are more children than the plan allows",
@@ -1089,15 +1085,12 @@
       "removeChild": "Remove a child",
       "planTitle": "Plan",
       "giftNote": "Family is a gift, so there is nothing to change here.",
-      "confirmDowngrade": "Switch to {name} on {date}? The Basic plan has room for one child only: in the next step you choose who stays. The profiles and all the progress of the others will be deleted at once, for good.",
-      "confirmDowngradeOne": "Switch to {name} on {date}? Screen time becomes fixed, and family goals and extra children will no longer be available.",
-      "downgradeNext": "Next",
       "downgradeYes": "Yes, switch to {name}",
       "cardTitle": "Payment method",
       "noCard": "No card found.",
-      "changeCard": "Change card",
       "loading": "Loading…",
-      "invoicesTitle": "Invoices"
+      "invoicesTitle": "Invoices",
+      "changePlan": "Change plan"
     },
     "invoice": {
       "paid": "Paid",
@@ -1143,7 +1136,37 @@
       "doneTitle": "Done ✓",
       "doneText": "Your plan now has {kids}. {amount} was charged. A confirmation was sent to your email.",
       "doneTrial": "Your plan now has {kids}. Nothing was charged today. A confirmation was sent to your email.",
-      "close": "Close"
+      "close": "Close",
+      "saving": "Saving…"
+    },
+    "change": {
+      "title": "Change plan",
+      "hint": "Choose a plan: you can move up or down.",
+      "downTitle": "Moving to {name}",
+      "downWhen": "{paid} stays until {date}. After that the account moves to {name}.",
+      "downNow": "The account moves to {name}.",
+      "kidsTitle": "Children",
+      "kidsMany": "There are {kids} in the cabinet now, and {name} has room for {keep}. Tick the children to remove; the rest stay.",
+      "kidsOne": "{name} has room for one child, so your child stays as they are.",
+      "lostTitle": "What you will no longer have",
+      "lostNote": "You can come back to {paid} at any time."
+    },
+    "card": {
+      "add": "Add a card",
+      "addTitle": "New card",
+      "loading": "Preparing the form…",
+      "note": "🔒 Stripe takes the card details — they never reach Pulsar Kids.",
+      "save": "Add card",
+      "saving": "Saving…",
+      "error": "The card could not be added right now. Please try again in a minute.",
+      "added": "✓ Card added",
+      "expires": "valid until {date}",
+      "main": "Main",
+      "makeMain": "Make main",
+      "removeButton": "Remove",
+      "remove": "Remove the card {card}?",
+      "removeDefault": "Remove the card {card}? Your other card will pay for the subscription from now on.",
+      "removeYes": "Yes, remove"
     }
   }
 }

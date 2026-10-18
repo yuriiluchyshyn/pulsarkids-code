@@ -13,6 +13,7 @@ import {
   yearSaving,
   type Catalog,
   type CatalogPlan,
+  type Period,
   type View,
 } from '@pulsar/plans';
 import type { Access } from '@/core/account/api/client';
@@ -23,12 +24,18 @@ import styles from './Paywall.module.css';
  * The two plans of the paywall, drawn from Stripe's catalogue: the period,
  * the free plan, and the paid one with the trial said big, the year against
  * twelve months, and how many children. A change of period or children slides
- * the price in anew; the switch's pill slides under the period chosen.
+ * the price in anew; the switch's pill slides under the period chosen. Every
+ * plan has its button at the bottom of its card; the plan the parent has now
+ * says so on a button that does nothing. A parent on Family (the cabinet's
+ * «Змінити план») sees the other period offered on its card, and no children
+ * to pick — those are added and removed on the subscription's page.
  */
-export function PlanCards({ catalog, view, access, mustChoose, busy, onView, onFree, onPaid }: {
+export function PlanCards({ catalog, view, access, currentPeriod, mustChoose, busy, onView, onFree, onPaid }: {
   catalog: Catalog;
   view: View;
   access: Access;
+  /** How often Family is paid now, when the account has it. */
+  currentPeriod?: Period | null;
   /** The parent must answer: «stay on the free plan» is a choice too. */
   mustChoose: boolean;
   busy: boolean;
@@ -41,6 +48,7 @@ export function PlanCards({ catalog, view, access, mustChoose, busy, onView, onF
   const paid = paidPlan(catalog);
   const free = freePlan(catalog);
   const saving = paid ? yearSaving(paid, view.region) : null;
+  const hasPaid = access === 'family' || access === 'gift';
 
   return (
     <>
@@ -63,26 +71,40 @@ export function PlanCards({ catalog, view, access, mustChoose, busy, onView, onF
               <b>{formatPrice(0, catalog.regions.find((r) => r.id === view.region)?.currency ?? 'USD', lang)}</b> <span>{t('billing.paywall.forever')}</span>
             </p>
             <Features plan={free} lang={lang} />
-            {(mustChoose || access === 'none') && (
-              <button type="button" className={styles.secondary} disabled={busy} onClick={onFree}>
-                {t('billing.paywall.chooseFree', { name: planName(free, lang) })}
+            {access === 'free' ? (
+              <button type="button" className={`${styles.secondary} ${styles.planButton}`} disabled>
+                {t('billing.paywall.current')}
+              </button>
+            ) : (
+              <button type="button" className={`${styles.secondary} ${styles.planButton}`} disabled={busy} onClick={onFree}>
+                {t('billing.paywall.start')}
               </button>
             )}
           </PlanCard>
         )}
         {paid && (
-          <PlanCard plan={paid} current={false} pro>
-            {paid.facts.trialDays ? <p className={styles.trialBanner}>{t('billing.paywall.freeDays', { count: paid.facts.trialDays })}</p> : null}
+          <PlanCard plan={paid} current={hasPaid} pro>
+            {paid.facts.trialDays && !hasPaid ? <p className={styles.trialBanner}>{t('billing.paywall.freeDays', { count: paid.facts.trialDays })}</p> : null}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={`${view.period}:${view.children}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
                 <PaidPrice catalog={catalog} view={view} />
               </motion.div>
             </AnimatePresence>
-            <ChildrenPick catalog={catalog} view={view} onView={onView} />
+            {!hasPaid && <ChildrenPick catalog={catalog} view={view} onView={onView} />}
             <Features plan={paid} lang={lang} childrenNote={childrenNoteOf(catalog, view, lang, t('billing.paywall.perMonth'), t('billing.paywall.perYear'))} included={childrenIncluded(catalog)} />
-            <button type="button" className={styles.primary} disabled={busy} onClick={onPaid}>
-              {t('billing.paywall.start')} <span className="emoji" aria-hidden>🚀</span>
-            </button>
+            {access === 'gift' || (access === 'family' && view.period === currentPeriod) ? (
+              <button type="button" className={`${styles.primary} ${styles.planButton}`} disabled>
+                {t('billing.paywall.current')}
+              </button>
+            ) : access === 'family' ? (
+              <button type="button" className={`${styles.primary} ${styles.planButton}`} disabled={busy} onClick={onPaid}>
+                {t(view.period === 'year' ? 'billing.section.toYearly' : 'billing.section.toMonthly')}
+              </button>
+            ) : (
+              <button type="button" className={`${styles.primary} ${styles.planButton}`} disabled={busy} onClick={onPaid}>
+                {t('billing.paywall.start')} <span className="emoji" aria-hidden>🚀</span>
+              </button>
+            )}
           </PlanCard>
         )}
       </div>

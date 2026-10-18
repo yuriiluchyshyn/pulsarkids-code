@@ -6,7 +6,7 @@ import { billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
-import { GalaxyLoader } from '@/components/ui/GalaxyLoader';
+import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { CheckoutStep, preloadStripe } from './CheckoutStep';
 import { PlanCards } from './PlanCards';
 import styles from './Paywall.module.css';
@@ -117,7 +117,7 @@ export function Paywall() {
                     />
                   </>
                 ) : (
-                  catalog ? <p className={styles.hint}>{t('billing.paywall.unavailable')}</p> : <GalaxyLoader label={t('billing.paywall.loading')} />
+                  catalog ? <p className={styles.hint}>{t('billing.paywall.unavailable')}</p> : <SpaceLoader size="small" label={t('billing.paywall.loading')} />
                 ))}
               {paywall.step === 'checkout' && token && catalog && view && (
                 <CheckoutStep token={token} catalog={catalog} view={view} promo={paywall.promo} onBack={() => update({ step: 'plans', promo: undefined })} onDone={() => void finished()} onGift={() => void gifted()} />

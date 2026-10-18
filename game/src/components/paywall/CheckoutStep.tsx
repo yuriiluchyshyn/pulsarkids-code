@@ -2,24 +2,27 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { StripeCheckoutElementsSdk, StripeCheckoutLoadActionsSuccess, StripeCheckoutSession } from '@stripe/stripe-js';
 import { formatPrice, paidPlan, planName, type Catalog, type View } from '@pulsar/plans';
 import { ApiError, billingApi, type CheckoutBegun } from '@/core/account/api/client';
-import { GalaxyLoader } from '@/components/ui/GalaxyLoader';
+import { BackIcon } from '@/components/ui/BackIcon';
+import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { useLang, useT } from '@/core/translator';
-import { STRIPE_OPTIONS, stripeAppearance } from './stripeLook';
+import { PAYMENT_ELEMENT_OPTIONS, STRIPE_OPTIONS, stripeAppearance } from './stripeLook';
 import styles from './Paywall.module.css';
 
 /** Stripe.js from js.stripe.com — as PCI asks, never bundled — and only once per page. */
 let stripeJs: Promise<typeof import('@stripe/stripe-js/pure')> | null = null;
+/** The module that loads Stripe.js — asked for once, by the payment and by the window that adds a card. */
+export const stripeModule = () => (stripeJs ??= import('@stripe/stripe-js/pure'));
 export function preloadStripe(): void {
-  stripeJs ??= import('@stripe/stripe-js/pure');
+  void stripeModule();
   // With the key known at build time the script itself is fetched now, while the parent looks at the plans.
   const key = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined;
-  if (key) void stripeJs.then(({ loadStripe }) => loadStripe(key, STRIPE_OPTIONS));
+  if (key) void stripeModule().then(({ loadStripe }) => loadStripe(key, STRIPE_OPTIONS));
 }
 
 /**
  * Paying for the paid plan: Stripe's Checkout in `elements` mode — on the
- * left Stripe's own fields (the billing address, required for VAT, and the
- * card), on the right the summary drawn here from the session Stripe keeps
+ * left Stripe's own fields (the card, then the billing address, required for
+ * VAT), on the right the summary drawn here from the session Stripe keeps
  * (lines, discount, tax, the trial, what comes next). The amounts are always
  * Stripe's: the page names a plan, a period and the children, never a price.
  * A promotion code from the link is applied by the server; one typed here is
@@ -67,7 +70,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
       const started = await begun.current;
       if (gone) return;
       if (started.gift) return onGift();
-      const { loadStripe } = await (stripeJs ??= import('@stripe/stripe-js/pure'));
+      const { loadStripe } = await stripeModule();
       const stripe = await loadStripe(started.publishableKey ?? '', STRIPE_OPTIONS);
       if (!stripe || gone || !started.clientSecret) throw new Error('stripe');
       sdk = stripe.initCheckoutElementsSdk({
@@ -75,8 +78,8 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
         elementsOptions: { appearance: stripeAppearance() },
       });
       sdk.on('change', (next) => setSession(next));
+      if (paymentRef.current) sdk.createPaymentElement(PAYMENT_ELEMENT_OPTIONS).mount(paymentRef.current);
       if (addressRef.current) sdk.createBillingAddressElement().mount(addressRef.current);
-      if (paymentRef.current) sdk.createPaymentElement().mount(paymentRef.current);
       const loaded = await sdk.loadActions();
       if (gone) return;
       if (loaded.type === 'error') throw new Error(loaded.error.message);
@@ -116,26 +119,29 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
   const per = (interval: string | undefined) => t(interval === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth');
   const trial = session?.recurring?.trial;
   const discounts = session?.discountAmounts ?? [];
+  const loading = !actions && !error;
 
   return (
     <div className={styles.checkout}>
       <div className={styles.checkoutHead}>
         <button type="button" className={styles.back} onClick={onBack}>
-          {t('billing.checkout.back')}
+          <BackIcon /> {t('billing.checkout.back')}
         </button>
       </div>
       {offerNote && <p className={styles.warn}>{t('billing.checkout.promoInvalid')}</p>}
-      <div className={styles.checkoutGrid}>
+      {/* One wait for the whole step: Stripe's fields are mounted out of sight and the page shows once they are ready. */}
+      {loading && <SpaceLoader size="small" label={t('billing.checkout.loading')} />}
+      <div className={loading ? `${styles.checkoutGrid} ${styles.checkoutLoading}` : styles.checkoutGrid} aria-hidden={loading || undefined}>
         <form className={styles.formSide} onSubmit={pay}>
-          <h3>{t('billing.checkout.address')}</h3>
-          <div ref={addressRef} className={styles.stripeField} />
           <h3>{t('billing.checkout.card')}</h3>
           <div ref={paymentRef} className={styles.stripeField} />
-          {!actions && !error && <GalaxyLoader label={t('billing.checkout.loading')} />}
+          <h3>{t('billing.checkout.address')}</h3>
+          <div ref={addressRef} className={styles.stripeField} />
           {error && <p className={styles.error}>{error}</p>}
           <button type="submit" className={styles.primary} disabled={!actions || paying || session?.canConfirm === false}>
             {paying ? t('billing.checkout.paying') : t('billing.checkout.pay')}
           </button>
+          <p className={styles.note}>{t('billing.checkout.authorize')}</p>
           <p className={styles.note}>{t('billing.checkout.secure')}</p>
         </form>
 
@@ -205,9 +211,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
               {/* The terms of the trial are said here, where the parent pays — not on the plan's card. */}
               {trial && <p className={styles.note}>{t('billing.checkout.trialTerms', { days: t('billing.days', { count: trial.trialPeriodDays }) })}</p>}
             </>
-          ) : (
-            <GalaxyLoader label={t('billing.checkout.loading')} />
-          )}
+          ) : null}
         </aside>
       </div>
     </div>

@@ -209,3 +209,327 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* A task's board, drawn as the game draws it (`build/games.ts`, `boardHtml`): the game's own light
+   board and colours — the clock is white, the halves of a mirror are the game's violet. */
+.board {
+  --board-ink: #1e1b4b;
+  --board-soft: #4c4a7a;
+  --board-primary: #7c3aed;
+  --board-right: #16a34a;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #f5f3ff;
+  color: var(--board-ink);
+}
+.art-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The picture above the cards. */
+.board .stimulus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.board .stimulus .emoji.big {
+  font-size: 3.6rem;
+  line-height: 1.1;
+}
+.board .stimulus .face-label {
+  font-size: 1rem;
+}
+.board .caption {
+  font-weight: 700;
+  color: var(--board-soft);
+}
+.board .stimulus.map .art {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  order: 1;
+}
+.board .stimulus.map .emoji.big {
+  order: 2;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 2.4rem;
+}
+.board .photo {
+  display: block;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #fff;
+}
+.board .photo.big {
+  width: 128px;
+  height: 128px;
+}
+
+/* A math line: the two numbers in the colours of their cubes, fractions stacked. */
+.board .glyphs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--board-ink);
+}
+.board .faces .glyphs {
+  font-size: 1.5rem;
+}
+.board .tone-a {
+  color: #4f46e5;
+}
+.board .tone-b {
+  color: #ec4899;
+}
+.board .glyphs .ask {
+  color: var(--board-primary);
+}
+.board .frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+  font-size: 0.82em;
+}
+.board .frac-bar {
+  align-self: stretch;
+  height: 3px;
+  margin: 0.06em 0;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.board .clock {
+  width: 132px;
+  height: 132px;
+}
+.board .faces .clock {
+  width: 64px;
+  height: 64px;
+}
+
+.board .pie {
+  position: relative;
+  display: block;
+  width: 150px;
+  height: 150px;
+  margin-top: 14px;
+}
+.board .pie svg {
+  width: 100%;
+  height: 100%;
+}
+.board .pie .on {
+  fill: #f59e0b;
+  stroke: #f5f3ff;
+  stroke-width: 3;
+}
+.board .pie .off {
+  fill: #ddd6fe;
+  stroke: #f5f3ff;
+  stroke-width: 3;
+}
+.board .pie-food {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2rem;
+}
+
+/* A figure on a grid of cells. */
+.board .shape {
+  display: grid;
+  gap: 2px;
+  width: 58px;
+}
+.board .stimulus .shape {
+  width: 104px;
+}
+.board .shape span {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: #ede9fe;
+}
+.board .shape span.on {
+  background: var(--board-primary);
+}
+.board .figure {
+  width: 140px;
+  height: 140px;
+}
+
+/* A sky to join the stars on — the game's own night. */
+.board .sky {
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: radial-gradient(circle at 30% 20%, #3b2a7a, #120a33);
+}
+
+/* A table of letters or numbers. */
+.board .cells {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  max-width: 320px;
+}
+.board .cells span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 800;
+  font-size: 1.1rem;
+  box-shadow: 0 1px 0 #ddd6fe;
+}
+.board .cells span.gap {
+  background: transparent;
+  border: 2px dashed #c4b5fd;
+  box-shadow: none;
+}
+
+/* A story's picture row: what is known, and the ❓ asked. */
+.board .scene {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.board .chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 700;
+}
+.board .chip .emoji {
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+
+.board .swatch {
+  display: block;
+  width: 54px;
+  height: 54px;
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12);
+}
+.board .swatch.big {
+  width: 120px;
+  height: 120px;
+}
+.board .swatch.shine {
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.35) 70%, rgba(255, 255, 255, 0));
+}
+
+/* The cards: three to a row, as on the game's board; whole sentences one to a row. */
+.card .board ul.faces {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card .board ul.faces.list {
+  grid-template-columns: 1fr;
+}
+.card .board ul.faces.targets {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px dashed #ddd6fe;
+}
+.board .faces li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 8px 6px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 0 #ddd6fe;
+  text-align: center;
+  hyphens: auto;
+}
+.board .faces.list li {
+  min-height: 0;
+  align-items: flex-start;
+  text-align: left;
+}
+.board .faces.targets li {
+  background: #ede9fe;
+  box-shadow: none;
+}
+.board .faces li.right {
+  border-color: var(--board-right);
+}
+.board .faces .tick {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--board-right);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.board .faces .emoji {
+  font-size: 2rem;
+  line-height: 1.15;
+}
+.board .faces .art {
+  width: 56px;
+  height: auto;
+}
+.board .face-label {
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  color: var(--board-ink);
+}
+/* A shadow of the pictogram (the shadow lotto). */
+.board .silhouette {
+  filter: brightness(0);
+  opacity: 0.74;
+}
+/* Money on the till: round coins, paper notes. */
+.board .faces li.coin,
+.board .faces li.note {
+  min-height: 0;
+  font-weight: 800;
+}
+.board .faces li.coin {
+  justify-self: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fde68a, #d97706);
+}
+.board .faces li.note {
+  background: linear-gradient(135deg, #bbf7d0, #4ade80);
+}

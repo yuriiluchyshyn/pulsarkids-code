@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MAX_CHILDREN, formatPrice, paidPlan, priceOf, type Period } from '@pulsar/plans';
 import type { Catalog } from '@pulsar/plans';
 import { ApiError, billingApi, type ChildrenQuote, type PlanState } from '@/core/account/api/client';
-import { GalaxyLoader } from '@/components/ui/GalaxyLoader';
+import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { useLang, useT } from '@/core/translator';
 import { Dialog } from './Dialog';
 import styles from './Paywall.module.css';
@@ -101,7 +101,7 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
   if (stage === 'loading') {
     return (
       <Dialog title={t('billing.add.title')} locked onClose={onClose}>
-        <GalaxyLoader label={t('billing.add.loading')} />
+        <SpaceLoader size="small" label={t('billing.add.loading')} />
       </Dialog>
     );
   }
@@ -129,7 +129,7 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
             {t('billing.add.back')}
           </button>
           <button type="button" className={styles.primary} disabled={busy} onClick={() => void approve()}>
-            {busy ? t('billing.add.paying') : due ? t('billing.add.confirm', { amount: money(quote.amount, quote.currency) }) : t('billing.add.confirmTrial')}
+            {busy ? t(due ? 'billing.add.paying' : 'billing.add.saving') : due ? t('billing.add.confirm', { amount: money(quote.amount, quote.currency) }) : t('billing.add.confirmTrial')}
           </button>
         </div>
       </Dialog>

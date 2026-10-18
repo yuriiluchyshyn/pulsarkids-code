@@ -12,7 +12,7 @@
  * No DOM here: the build and the page's script both use it.
  */
 
-import { galaxySvg } from '@pulsar/brand/galaxy';
+import { spaceLoaderHtml } from '@pulsar/brand/space-loader';
 import { MAX_CHILDREN, PERIODS, baseOf, childrenIncluded, extraOf, formatPrice, isChildrenLine, paidPlan, yearSaving, type Catalog, type CatalogPlan, type View } from '@pulsar/plans';
 
 // The plans' data and sums are shared with the game's paywall (`@pulsar/plans`); here they are only drawn.
@@ -122,10 +122,13 @@ function planCard(plan: CatalogPlan, catalog: Catalog, view: View, lang: string,
     const noted = childrenNote ? features.findIndex((line) => isChildrenLine(line, childrenIncluded(catalog))) : -1;
     lines.push(`<ul class="plan-features">${features.map((line, i) => `<li>${esc(i === noted ? line + childrenNote : line)}</li>`).join('')}</ul>`);
   }
+  // Every plan has its way in, at the bottom of its card: the paid one to its payment, the free one straight to the sign-in.
   // The terms of the trial are said where the parent pays (the game's payment step), not on the card.
-  if (paid) {
-    lines.push(`<button type="button" class="btn btn-try" data-start>${esc(say(words, 'start'))} <span class="emoji" aria-hidden="true">🚀</span></button>`);
-  }
+  lines.push(
+    paid
+      ? `<button type="button" class="btn btn-try" data-start="paid">${esc(say(words, 'start'))} <span class="emoji" aria-hidden="true">🚀</span></button>`
+      : `<button type="button" class="btn btn-parent" data-start="free">${esc(say(words, 'start'))}</button>`,
+  );
   lines.push('</article>');
   return lines.join('');
 }
@@ -153,8 +156,12 @@ export function renderPeriods(catalog: Catalog, view: View, words: Words): strin
  * API out of reach) — a line saying the prices could not be loaded.
  */
 export function renderPlans(catalog: Catalog | null, view: View | null, lang: string, words: Words): string {
-  // While the prices load, a small galaxy turns above the words (`.galaxy-loader` in pricing.css).
-  if (!catalog || !view || catalog.plans.length === 0) return `<p class="lead plans-state" data-plans-state>${catalog === null ? galaxySvg() : ''}${esc(say(words, catalog === null ? 'loading' : 'unavailable'))}</p>`;
+  // While the prices load, the Solar System of every wait turns above the words (`@pulsar/brand/space-loader`).
+  if (!catalog || !view || catalog.plans.length === 0) {
+    return catalog === null
+      ? `<div class="lead plans-state" data-plans-state>${spaceLoaderHtml(say(words, 'loading'))}</div>`
+      : `<p class="lead plans-state" data-plans-state>${esc(say(words, 'unavailable'))}</p>`;
+  }
   return `${renderPeriods(catalog, view, words)}<div data-grid>${renderGrid(catalog, view, lang, words)}</div>`;
 }
 

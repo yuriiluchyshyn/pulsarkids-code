@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useSayT } from '@/core/audio/useSpeech';
 import { saidOf } from '@/core/game/kernel/types';
-import { helpOf, toldOf } from '@/core/game/hints/script';
+import { helpOf, ladderOf, toldOf } from '@/core/game/hints/script';
+import type { HintScript } from '@/core/game/hints/types';
 import type { LangCode } from '@/core/language';
 import { prefetchScript, type HintStage } from '@/components/hints/HintStage';
 import type { GameSession, Phase } from './types';
@@ -12,6 +13,8 @@ import type { GameSession, Phase } from './types';
  *  - a task whose help is a script (`payload.help`, `core/game/hints`) has it
  *    played on the stage, beat by beat — unless the board plays it itself
  *    (`by: 'board'`: it depends on what only the board knows);
+ *  - a task with a ladder of hints (`payload.hints`) has its open rungs shown
+ *    there too, the newest said — one more with every further mistake;
  *  - any other has the module's spoken how-to read out (`getHintSpeech`).
  *
  * The stage is cleared with every new task and once a task is solved; and
@@ -26,12 +29,17 @@ export function useHelpFlow({ phase, session, taskLang, stage, bringIntoSight }:
   useEffect(() => {
     if (phase !== 'play' || !task) return;
     const help = helpOf(task.payload);
-    if (session.hintActive && help && help.by !== 'board') {
+    const ladder = ladderOf(task.payload);
+    if (session.hintActive && ladder && session.hintRung >= 0) {
+      // A ladder of hints: the rungs opened so far stand, and only the newest is said.
+      const upTo = (script: HintScript | undefined) => script && { ...script, beats: script.beats.slice(0, session.hintRung + 1) };
+      stage.start({ shown: upTo(ladder)!, said: upTo(ladderOf(saidOf(task).payload)), lang: taskLang, kind: 'help', from: session.hintRung });
+    } else if (session.hintActive && help && help.by !== 'board') {
       stage.start({ shown: help, said: helpOf(saidOf(task).payload), lang: taskLang, kind: 'help' });
     } else if (!session.hintActive && stage.play?.kind === 'help' && stage.play.shown.by !== 'board') {
       stage.clear();
     }
-  }, [session.hintActive, session.index, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session.hintActive, session.hintRung, session.index, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Whatever was on the stage belonged to the task before; what this one will read out when solved is fetched now.
   useEffect(() => {

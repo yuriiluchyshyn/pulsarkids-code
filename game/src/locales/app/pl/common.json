@@ -555,13 +555,9 @@
   "parent": {
     "signedInAs": "Zalogowano jako {email}",
     "saving": "Zapisujemy…",
-    "savedBar": "✅ Zapisano",
-    "saveBar": "💾 Zapisz zmiany",
-    "allSaved": "Wszystko zapisane",
     "logoutBar": "🚪 Wyloguj",
     "saved": "Zapisano!",
     "save": "Zapisz zmiany",
-    "logout": "Wyloguj się z konta",
     "pickChild": "Wybierz dziecko powyżej albo dodaj nowe, żeby ustawić jego grę.",
     "lang": {
       "title": "🌐 Języki",
@@ -670,6 +666,9 @@
       "confirmNo": "Zostaw konto",
       "deleting": "Usuwanie…",
       "deleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie albo napisz na {contact}."
+    },
+    "account": {
+      "title": "Konto"
     }
   },
   "cm": {
@@ -1007,8 +1006,6 @@
       "monthly": "Co miesiąc",
       "save": "−{percent}%",
       "forever": "na zawsze",
-      "chooseFree": "Wybierz {name}",
-      "stayFree": "Zostań przy planie {name}",
       "start": "Rozpocznij przygodę",
       "yearPlan": "Plan roczny",
       "monthPlan": "Plan miesięczny",
@@ -1042,7 +1039,7 @@
       "other": "{count} dziecka"
     },
     "checkout": {
-      "back": "← Do planów",
+      "back": "Wróć do planów",
       "address": "Adres rozliczeniowy",
       "card": "Metoda płatności",
       "summary": "Twoje zamówienie",
@@ -1061,7 +1058,8 @@
       "paying": "Przetwarzam płatność…",
       "secure": "🔒 Płatność przez Stripe: dane karty nie trafiają do Pulsar Kids. Anulować można w każdej chwili w panelu rodzica.",
       "loading": "Przygotowuję płatność…",
-      "error": "Nie udało się teraz otworzyć płatności. Spróbuj ponownie za minutę."
+      "error": "Nie udało się teraz otworzyć płatności. Spróbuj ponownie za minutę.",
+      "authorize": "Zamawiając subskrypcję, pozwalasz Pulsar Kids obciążać tę kartę opłatą za wybrany plan, dopóki jej nie anulujesz."
     },
     "done": {
       "title": "Przygoda się zaczęła! 🚀",
@@ -1089,26 +1087,24 @@
       "period": "Płatność: {period}",
       "toYearly": "Przejdź na płatność roczną",
       "toMonthly": "Przejdź na płatność miesięczną",
-      "toFree": "Przejdź na {name}",
       "resume": "Wznów subskrypcję",
       "manage": "Zarządzaj subskrypcją",
       "saved": "✓ Zmieniono",
       "confirmPeriod": "Zmienić częstotliwość płatności? Niewykorzystane dni Stripe uwzględni w następnej fakturze."
     },
     "dialog": {
-      "cancel": "Anuluj",
-      "ok": "Potwierdź"
+      "cancel": "Anuluj"
     },
     "trim": {
       "title": "Kto zostaje?",
-      "downgrade": "W planie Podstawowym jest miejsce na: {kids}. Zaznacz dzieci do usunięcia, reszta zostanie.",
       "over": "W Twoim planie jest miejsce na: {kids}. Zaznacz dzieci do usunięcia, aby reszta się zmieściła.",
       "mark": "Usuń: {name}",
       "willGo": "zostanie usunięte",
       "stays": "zostaje",
       "left": "Zostanie: {left}. Potrzeba: {keep}.",
       "warn": "Profile zaznaczonych dzieci oraz cały ich postęp, nagrody i ustawienia zostaną usunięte na zawsze.",
-      "approve": "Potwierdź"
+      "approve": "Potwierdź",
+      "working": "Usuwam…"
     },
     "over": {
       "title": "Dzieci jest więcej, niż pozwala plan",
@@ -1139,15 +1135,12 @@
       "removeChild": "Usuń dziecko",
       "planTitle": "Plan",
       "giftNote": "Family jest prezentem, więc nic tu nie trzeba zmieniać.",
-      "confirmDowngrade": "Przejść na {name} od {date}? W planie Podstawowym jest miejsce tylko dla jednego dziecka: w następnym kroku wybierzesz, kto zostaje. Profile i cały postęp pozostałych dzieci zostaną usunięte od razu i na zawsze.",
-      "confirmDowngradeOne": "Przejść na {name} od {date}? Czas ekranowy stanie się stały, a rodzinne cele i dodatkowe dzieci przestaną być dostępne.",
-      "downgradeNext": "Dalej",
       "downgradeYes": "Tak, przejdź na {name}",
       "cardTitle": "Sposób płatności",
       "noCard": "Nie znaleziono karty.",
-      "changeCard": "Zmień kartę",
       "loading": "Wczytuję…",
-      "invoicesTitle": "Faktury"
+      "invoicesTitle": "Faktury",
+      "changePlan": "Zmień plan"
     },
     "invoice": {
       "paid": "Opłacona",
@@ -1193,7 +1186,37 @@
       "doneTitle": "Gotowe ✓",
       "doneText": "W planie jest teraz {kids}. Pobrano {amount}. Potwierdzenie wysłaliśmy na Twój e-mail.",
       "doneTrial": "W planie jest teraz {kids}. Dziś nic nie pobrano. Potwierdzenie wysłaliśmy na Twój e-mail.",
-      "close": "Zamknij"
+      "close": "Zamknij",
+      "saving": "Zapisuję…"
+    },
+    "change": {
+      "title": "Zmień plan",
+      "hint": "Wybierz plan: możesz przejść na wyższy albo niższy.",
+      "downTitle": "Przejście na {name}",
+      "downWhen": "{paid} działa do {date}. Potem konto przejdzie na {name}.",
+      "downNow": "Konto przejdzie na {name}.",
+      "kidsTitle": "Dzieci",
+      "kidsMany": "W panelu jest teraz {kids}, a plan {name} ma miejsce dla: {keep}. Zaznacz dzieci do usunięcia; reszta zostanie.",
+      "kidsOne": "Plan {name} ma miejsce dla jednego dziecka, więc Twoje dziecko zostaje bez zmian.",
+      "lostTitle": "Co przestanie być dostępne",
+      "lostNote": "Do planu {paid} możesz wrócić w każdej chwili."
+    },
+    "card": {
+      "add": "Dodaj kartę",
+      "addTitle": "Nowa karta",
+      "loading": "Przygotowuję formularz…",
+      "note": "🔒 Dane karty przyjmuje Stripe — nie trafiają do Pulsar Kids.",
+      "save": "Dodaj kartę",
+      "saving": "Zapisuję…",
+      "error": "Nie udało się teraz dodać karty. Spróbuj ponownie za minutę.",
+      "added": "✓ Karta dodana",
+      "expires": "ważna do {date}",
+      "main": "Główna",
+      "makeMain": "Ustaw jako główną",
+      "removeButton": "Usuń",
+      "remove": "Usunąć kartę {card}?",
+      "removeDefault": "Usunąć kartę {card}? Subskrypcję będzie odtąd opłacać Twoja inna karta.",
+      "removeYes": "Tak, usuń"
     }
   }
 }
