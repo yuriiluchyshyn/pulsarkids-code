@@ -43,6 +43,7 @@ public final class Fields {
   public static final String CH = "ch";
   public static final String CHARGING_SUBSCRIPTIONS = "chargingSubscriptions";
   public static final String CARD = "card";
+  public static final String CARDS = "cards";
   public static final String CHARGED = "charged";
   public static final String CHILDREN = "children";
   public static final String CHILDREN_AFTER = "childrenAfter";
@@ -121,6 +122,7 @@ public final class Fields {
   public static final String HINTS_SURFACED = "hintsSurfaced";
   public static final String I = "i";
   public static final String ID = "id";
+  public static final String IS_DEFAULT = "isDefault";
   public static final String INVOICES = "invoices";
   public static final String HOSTED_URL = "hostedUrl";
   public static final String PDF_URL = "pdfUrl";

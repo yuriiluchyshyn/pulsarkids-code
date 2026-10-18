@@ -59,6 +59,8 @@ public enum ApiError {
   PRICE_CHANGED(409, "price_changed"),
   PAYMENT_FAILED(402, "payment_failed"),
   CHILDREN_IN_USE(409, "children_in_use"),
+  CARD_NOT_FOUND(404, "card_not_found"),
+  CARD_REQUIRED(409, "card_required"),
   CHILD_LIMIT(403, "child_limit"),
   PLAN_REQUIRED(403, "plan_required"),
   CHILDREN_BLOCKED(403, "children_blocked"),

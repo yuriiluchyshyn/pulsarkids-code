@@ -31,14 +31,17 @@ import com.stripe.model.Invoice;
 import com.stripe.model.InvoiceLineItem;
 import com.stripe.model.PaymentMethod;
 import com.stripe.model.PromotionCode;
+import com.stripe.model.SetupIntent;
 import com.stripe.model.Subscription;
 import com.stripe.model.SubscriptionItem;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.CustomerRetrieveParams;
+import com.stripe.param.CustomerUpdateParams;
 import com.stripe.param.InvoiceCreatePreviewParams;
 import com.stripe.param.InvoiceListParams;
-import com.stripe.param.SubscriptionRetrieveParams;
+import com.stripe.param.PaymentMethodListParams;
+import com.stripe.param.SetupIntentCreateParams;
 import com.stripe.param.PromotionCodeListParams;
 import com.stripe.param.PromotionCodeRetrieveParams;
 import com.stripe.param.SubscriptionUpdateParams;
@@ -48,6 +51,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -571,28 +575,32 @@ public class SubscriptionService {
   private static final long INVOICES_SHOWN = 24;
 
   /**
-   * What the cabinet's «Підписка» shows besides the plan: the card the
-   * subscription is paid with (its brand, last four digits and expiry — never
-   * the number) and the latest invoices, newest first, with their pages and PDFs.
+   * What the cabinet's «Підписка» shows besides the plan: the cards of the
+   * account (their brand, last four digits and expiry — never the number), the
+   * one the subscription is paid with marked `isDefault` and listed first, and
+   * the latest invoices, newest first, with their pages and PDFs. `card` is the
+   * default card alone.
    */
   public Map<String, Object> details(int parentId) throws StripeException {
     BillingAccount account = load(parentId);
-    if (account.getStripeCustomerId() == null) return Json.map(Fields.CARD, null, Fields.INVOICES, List.of());
+    if (account.getStripeCustomerId() == null) return Json.map(Fields.CARD, null, Fields.CARDS, List.of(), Fields.INVOICES, List.of());
 
-    // The card: the subscription's own, else the customer's default.
-    PaymentMethod method = null;
-    if (account.getStripeSubscriptionId() != null) {
-      method = billing.client().v1().subscriptions().retrieve(account.getStripeSubscriptionId(), SubscriptionRetrieveParams.builder().addExpand("default_payment_method").build()).getDefaultPaymentMethodObject();
+    String chosen = defaultCardOf(account);
+    List<PaymentMethod> methods = new ArrayList<>(cardsOf(account));
+    methods.sort(Comparator.comparing((PaymentMethod m) -> !m.getId().equals(chosen)).thenComparing(PaymentMethod::getCreated, Comparator.nullsLast(Comparator.reverseOrder())));
+    List<Object> cards = new ArrayList<>();
+    Object card = null;
+    for (PaymentMethod method : methods) {
+      Map<String, Object> one = Json.map(
+          Fields.ID, method.getId(),
+          Fields.BRAND, method.getCard().getBrand(),
+          Fields.LAST4, method.getCard().getLast4(),
+          Fields.EXP_MONTH, method.getCard().getExpMonth(),
+          Fields.EXP_YEAR, method.getCard().getExpYear(),
+          Fields.IS_DEFAULT, method.getId().equals(chosen));
+      if (method.getId().equals(chosen)) card = one;
+      cards.add(one);
     }
-    if (method == null) {
-      Customer customer = billing.client().v1().customers().retrieve(account.getStripeCustomerId(), CustomerRetrieveParams.builder().addExpand("invoice_settings.default_payment_method").build());
-      if (customer.getInvoiceSettings() != null) method = customer.getInvoiceSettings().getDefaultPaymentMethodObject();
-    }
-    Object card = method == null || method.getCard() == null ? null : Json.map(
-        Fields.BRAND, method.getCard().getBrand(),
-        Fields.LAST4, method.getCard().getLast4(),
-        Fields.EXP_MONTH, method.getCard().getExpMonth(),
-        Fields.EXP_YEAR, method.getCard().getExpYear());
 
     List<Object> invoices = new ArrayList<>();
     for (Invoice invoice : billing.client().v1().invoices().list(InvoiceListParams.builder().setCustomer(account.getStripeCustomerId()).setLimit(INVOICES_SHOWN).build()).getData()) {
@@ -608,7 +616,84 @@ public class SubscriptionService {
           Fields.HOSTED_URL, invoice.getHostedInvoiceUrl(),
           Fields.PDF_URL, invoice.getInvoicePdf()));
     }
-    return Json.map(Fields.CARD, card, Fields.INVOICES, invoices);
+    return Json.map(Fields.CARD, card, Fields.CARDS, cards, Fields.INVOICES, invoices);
+  }
+
+  /** How many cards of an account are read; a family keeps a few at most. */
+  private static final long CARDS_READ = 20;
+
+  /** The cards the customer keeps in Stripe. */
+  private List<PaymentMethod> cardsOf(BillingAccount account) throws StripeException {
+    return billing.client().v1().paymentMethods().list(PaymentMethodListParams.builder()
+        .setCustomer(account.getStripeCustomerId())
+        .setType(PaymentMethodListParams.Type.CARD)
+        .setLimit(CARDS_READ)
+        .build()).getData().stream().filter((method) -> method.getCard() != null).toList();
+  }
+
+  /** The id of the card the account pays with: the subscription's own, else the customer's default; null — none. */
+  private String defaultCardOf(BillingAccount account) throws StripeException {
+    if (account.getStripeSubscriptionId() != null) {
+      String own = billing.client().v1().subscriptions().retrieve(account.getStripeSubscriptionId()).getDefaultPaymentMethod();
+      if (own != null) return own;
+    }
+    Customer customer = billing.client().v1().customers().retrieve(account.getStripeCustomerId(), CustomerRetrieveParams.builder().build());
+    return customer.getInvoiceSettings() == null ? null : customer.getInvoiceSettings().getDefaultPaymentMethod();
+  }
+
+  /** A card of this account's customer, or 404 `card_not_found` — never another customer's. */
+  private PaymentMethod ownCard(BillingAccount account, String id) throws StripeException {
+    if (id == null || id.isBlank()) throw new HttpError(ApiError.CARD_NOT_FOUND);
+    return cardsOf(account).stream().filter((method) -> method.getId().equals(id)).findFirst().orElseThrow(() -> new HttpError(ApiError.CARD_NOT_FOUND));
+  }
+
+  /**
+   * A new card is added in the cabinet with Stripe's own fields: a SetupIntent
+   * of the customer (off-session use — the subscription charges it later) whose
+   * secret the page confirms. The card number never reaches the API.
+   */
+  public String setupCard(int parentId) throws StripeException {
+    BillingAccount account = load(parentId);
+    if (account.getStripeCustomerId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    SetupIntent intent = billing.client().v1().setupIntents().create(SetupIntentCreateParams.builder()
+        .setCustomer(account.getStripeCustomerId())
+        .addPaymentMethodType("card")
+        .setUsage(SetupIntentCreateParams.Usage.OFF_SESSION)
+        .build());
+    return intent.getClientSecret();
+  }
+
+  /** The card the subscription — and every invoice of the customer — is paid with from now on. */
+  public void makeDefaultCard(int parentId, String id) throws StripeException {
+    BillingAccount account = load(parentId);
+    if (account.getStripeCustomerId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    setDefault(account, ownCard(account, id).getId());
+  }
+
+  private void setDefault(BillingAccount account, String id) throws StripeException {
+    billing.client().v1().customers().update(account.getStripeCustomerId(), CustomerUpdateParams.builder()
+        .setInvoiceSettings(CustomerUpdateParams.InvoiceSettings.builder().setDefaultPaymentMethod(id).build())
+        .build());
+    if (account.getStripeSubscriptionId() != null) {
+      billing.client().v1().subscriptions().update(account.getStripeSubscriptionId(), SubscriptionUpdateParams.builder().setDefaultPaymentMethod(id).build());
+    }
+  }
+
+  /**
+   * A card taken off the account. The last one stays while there is a
+   * subscription to pay (409 `card_required`); taking off the card it is paid
+   * with makes the newest of the others the default first.
+   */
+  public void removeCard(int parentId, String id) throws StripeException {
+    BillingAccount account = load(parentId);
+    if (account.getStripeCustomerId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    PaymentMethod card = ownCard(account, id);
+    List<PaymentMethod> others = cardsOf(account).stream().filter((method) -> !method.getId().equals(card.getId())).toList();
+    if (others.isEmpty() && account.getStripeSubscriptionId() != null) throw new HttpError(ApiError.CARD_REQUIRED);
+    if (card.getId().equals(defaultCardOf(account)) && !others.isEmpty()) {
+      setDefault(account, others.stream().max(Comparator.comparing(PaymentMethod::getCreated, Comparator.nullsFirst(Comparator.naturalOrder()))).orElseThrow().getId());
+    }
+    billing.client().v1().paymentMethods().detach(card.getId());
   }
 
   /** The owner gives Family as a gift, or takes the gift back (admin panel). */

@@ -16,10 +16,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -36,8 +38,12 @@ import org.springframework.web.bind.annotation.RestController;
  *        Stripe charges it at once and the children are added → the state as `me` + { charged: { amount, currency } };
  *        409 `price_changed` when the amount is no longer that, 402 `payment_failed` when the card is declined
  *        (then nothing changes). A letter about it goes to the parent.
- *   GET  /api/billing/details        → { card: { brand, last4, expMonth, expYear } | null, invoices: [{ id, number, created, amount, currency, status, hostedUrl, pdfUrl }] }
- *                                    the card the subscription is paid with and the latest invoices (Stripe's)
+ *   GET  /api/billing/details        → { card: { id, brand, last4, expMonth, expYear, isDefault } | null, cards: [card…],
+ *                                      invoices: [{ id, number, created, amount, currency, status, hostedUrl, pdfUrl }] }
+ *                                    the cards of the account (the one the subscription is paid with first) and the latest invoices (Stripe's)
+ *   POST   /api/billing/cards        → { clientSecret, publishableKey }   a SetupIntent: the page adds a card with Stripe's own fields
+ *   PUT    /api/billing/cards        { id }   the subscription is paid with this card from now on
+ *   DELETE /api/billing/cards?id=…   the card taken off the account (409 `card_required` for the last one of a subscription)
  *   POST /api/billing/portal         { flow?: "card" } → { url }   Stripe's portal: the card, the invoices; `card` — straight at changing the card
  *   (PUT subscription refuses with 409 `children_in_use` to give up a place a child's profile is in)
  *
@@ -151,6 +157,44 @@ public class BillingAccountController extends ApiController {
       return CheckoutController.fresh(subscriptions.details((int) user.id()));
     } catch (StripeException err) {
       log.error("[billing] details not read: {}", err.getMessage());
+      throw new HttpError(ApiError.BILLING_UNREACHABLE);
+    }
+  }
+
+  @PostMapping(Routes.BILLING_CARDS)
+  public ResponseEntity<Object> setupCard(HttpServletRequest request) {
+    Auth.User user = CheckoutController.requireParent(request);
+    requireOn();
+    try {
+      return CheckoutController.fresh(Json.map(Fields.CLIENT_SECRET, subscriptions.setupCard((int) user.id()), Fields.PUBLISHABLE_KEY, billing.publishableKey()));
+    } catch (StripeException err) {
+      log.error("[billing] card setup not begun: {}", err.getMessage());
+      throw new HttpError(ApiError.BILLING_UNREACHABLE);
+    }
+  }
+
+  @PutMapping(Routes.BILLING_CARDS)
+  public ResponseEntity<Object> defaultCard(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+    Auth.User user = CheckoutController.requireParent(request);
+    requireOn();
+    try {
+      subscriptions.makeDefaultCard((int) user.id(), Json.text(Json.at(body, Fields.ID)));
+      return CheckoutController.fresh(subscriptions.details((int) user.id()));
+    } catch (StripeException err) {
+      log.error("[billing] default card not set: {}", err.getMessage());
+      throw new HttpError(ApiError.BILLING_UNREACHABLE);
+    }
+  }
+
+  @DeleteMapping(Routes.BILLING_CARDS)
+  public ResponseEntity<Object> removeCard(HttpServletRequest request, @RequestParam(name = Fields.ID, required = false) String id) {
+    Auth.User user = CheckoutController.requireParent(request);
+    requireOn();
+    try {
+      subscriptions.removeCard((int) user.id(), id);
+      return CheckoutController.fresh(subscriptions.details((int) user.id()));
+    } catch (StripeException err) {
+      log.error("[billing] card not removed: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
   }

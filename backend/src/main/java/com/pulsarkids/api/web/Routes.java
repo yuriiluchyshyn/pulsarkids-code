@@ -16,6 +16,7 @@ public final class Routes {
   public static final String BILLING_CHILDREN = "/api/billing/children";
   public static final String BILLING_CHILDREN_PREVIEW = "/api/billing/children/preview";
   public static final String BILLING_DETAILS = "/api/billing/details";
+  public static final String BILLING_CARDS = "/api/billing/cards";
   public static final String BILLING_ME = "/api/billing/me";
   public static final String BILLING_PORTAL = "/api/billing/portal";
   public static final String BILLING_SUBSCRIPTION = "/api/billing/subscription";
