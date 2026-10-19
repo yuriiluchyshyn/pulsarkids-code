@@ -5,9 +5,9 @@
  *   GameHeader      home, name, purse, the race track and its task segments
  *   IntroCard       what the game shows before play
  *   HeldBoard       the board held still while a help is said (a tap is caught)
- *   BoardDock       the fact and the help, kept in sight at the bottom
+ *   BoardDock       the fact and the help, a toast pinned to the bottom of the screen
  *     OutroLine       the fact after a right answer, read part by part
- *     HelpArea        the help, with the hint voice's switch and the way back up
+ *     HelpArea        the help: say again, fold to a bar, close
  *   WinSummary      the win screen
  *
  *   useTaskIntro      the intro, as shown and as said

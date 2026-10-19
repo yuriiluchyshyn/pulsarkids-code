@@ -317,7 +317,7 @@
   height: 12px;
 }
 
-/* The drops in the bowl, in the order they fell, then the room left. */
+/* The drops in the bowl, in the order they fell, then the outlines of those the recipe still needs. */
 .drops {
   display: flex;
   flex-wrap: wrap;

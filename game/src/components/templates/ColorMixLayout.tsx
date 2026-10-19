@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { blinkProps, useHintFocus } from '@/components/hints/HintStage';
 import { useSound } from '@/core/audio/useSound';
-import { directionTo, isMixed, mixColor, MixSlips, type Drops, type GlitterId, type MixDirection } from '@/core/game/templates/colorMix';
+import { directionTo, dropCount, isMixed, mixColor, MixSlips, type Drops, type GlitterId, type MixDirection } from '@/core/game/templates/colorMix';
 import type { ColorMixPayload, MixGlitter, MixTube } from '@/core/game/templates/types';
 import { cn } from '@/core/utils/cn';
 import type { LayoutProps } from './parts';
@@ -71,11 +71,13 @@ function DropMarks({ color, poured, wanted }: { color: string; poured: number; w
 const HOLD_MS = 350;
 
 /**
- * The drops in the bowl, in the order they fell, then the room left. A tap on
+ * The drops in the bowl, in the order they fell, then the outlines of those the
+ * colour still needs — as many as the recipe has, so the row tells how many
+ * drops it takes (more may go in; they stand past the outlines). A tap on
  * a drop takes it out. A finger held on the row makes the drops big; sliding
  * it left and right picks one, and lifting it takes that one out.
  */
-function DropRow({ poured, colors, max, blinking, disabled, onRemove }: { poured: string[]; colors: Record<string, string>; max: number; blinking: (i: number) => boolean; disabled: boolean; onRemove: (i: number) => void }) {
+function DropRow({ poured, colors, need, blinking, disabled, onRemove }: { poured: string[]; colors: Record<string, string>; need: number; blinking: (i: number) => boolean; disabled: boolean; onRemove: (i: number) => void }) {
   const t = useT();
   const [held, setHeld] = useState(false);
   const [pick, setPick] = useState<number | null>(null);
@@ -129,7 +131,7 @@ function DropRow({ poured, colors, max, blinking, disabled, onRemove }: { poured
       onPointerUp={up}
       onPointerCancel={cancel}
       role="group"
-      aria-label={t('tpl.mix.drops', { n: poured.length, max })}
+      aria-label={t('tpl.mix.drops', { n: poured.length, max: need })}
     >
       {poured.map((id, i) => (
         <span
@@ -142,7 +144,7 @@ function DropRow({ poured, colors, max, blinking, disabled, onRemove }: { poured
           <Droplet color={colors[id]} />
         </span>
       ))}
-      {Array.from({ length: Math.max(0, max - poured.length) }, (_, i) => (
+      {Array.from({ length: Math.max(0, need - poured.length) }, (_, i) => (
         <span key={`room${i}`} className={cn(styles.dropSlot, styles.dropRoom)}>
           <Droplet color="currentColor" ghost />
         </span>
@@ -344,7 +346,7 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
         </div>
       </div>
 
-      <DropRow poured={poured} colors={tubeColors} max={maxDrops} blinking={(i) => ghosts && extra(i)} disabled={solved} onRemove={remove} />
+      <DropRow poured={poured} colors={tubeColors} need={dropCount(recipe)} blinking={(i) => ghosts && extra(i)} disabled={solved} onRemove={remove} />
 
       {/* Five tubes stand in one row; six to eight in two. */}
       <div className={styles.tubes} style={{ gridTemplateColumns: `repeat(${tubes.length <= 5 ? tubes.length : Math.ceil(tubes.length / 2)}, 1fr)` }}>

@@ -70,8 +70,8 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   // An onboarding tip is on screen, or the board opened a lesson: the child is reading, not idling.
   const [coachingTip, setCoaching] = useState(false);
   const [lessonOpen, setLessonOpen] = useState(false);
-  // The help the child folded down — by task and rung, so the next rung (another mistake) opens it again.
-  const [helpFolded, setHelpFolded] = useState<string | null>(null);
+  // The help the child folded down or put away — by task and rung, so the next rung (another mistake) opens it again.
+  const [helpSet, setHelpSet] = useState<{ key: string; how: 'folded' | 'closed' } | null>(null);
   // The one player of hint scripts (`components/hints`): the help, and what is read out over a solved board.
   const stage = useHintStageState();
   const coaching = coachingTip || lessonOpen || stage.locked;
@@ -130,16 +130,23 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   // A help told as a script stands in the panel while it is on the stage; any other help while it is due.
   const scripted = stage.play?.kind === 'help';
   const helpKey = `${session.index}:${session.hintRung}`;
-  const helping = scripted || (session.hintActive && Boolean(VisualHelper));
-  const folded = helpFolded === helpKey;
-  // Folding lets the board go: what was being said stops.
+  const set = helpSet?.key === helpKey ? helpSet.how : null;
+  const helping = (scripted || (session.hintActive && Boolean(VisualHelper))) && set !== 'closed';
+  const folded = set === 'folded';
+  // Folding only makes it small: what is being said is said to its end.
   const foldHelp = () => {
-    if (stage.playing) stage.stop();
-    setHelpFolded(helpKey);
+    play('tap');
+    setHelpSet({ key: helpKey, how: 'folded' });
   };
   const unfoldHelp = () => {
     play('tap');
-    setHelpFolded(null);
+    setHelpSet(null);
+  };
+  // The cross: the child put the help away — the voice stops and the board is let go.
+  const closeHelp = () => {
+    play('tap');
+    if (stage.playing) stage.stop();
+    setHelpSet({ key: helpKey, how: 'closed' });
   };
   const said = stage.play?.kind === 'help' ? stage.play.shown.beats.at(stage.play.from ?? -1) ?? stage.play.shown.beats.at(-1) : undefined;
   const tipsEnabled = !session.finished && !session.justSolved && !session.hintActive && !blocked && !lessonOpen && !stage.playing;
@@ -167,7 +174,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
               task is asked without its association pictures (`core/game/cues`). */}
           <CuesHiddenProvider value={session.cuesHidden}>
             <PauseProvider value={setLessonOpen}>
-              <HeldBoard held={stage.locked} onHeldTap={foldHelp}>
+              <HeldBoard held={stage.locked} onHeldTap={attention.nudge}>
                 <GameView key={session.index} task={task} callbacks={callbacks} hintActive={session.hintActive} hintRung={session.hintRung} />
               </HeldBoard>
             </PauseProvider>
@@ -183,6 +190,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
               attentionRef={attention.attentionRef}
               onFold={foldHelp}
               onUnfold={unfoldHelp}
+              onClose={closeHelp}
               onReplay={() => {
                 play('tap');
                 help.sayAgain();
