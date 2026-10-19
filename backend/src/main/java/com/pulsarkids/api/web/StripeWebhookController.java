@@ -1,15 +1,18 @@
 package com.pulsarkids.api.web;
 
-import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Vars;
 import com.pulsarkids.api.model.ApiError;
+import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.InvoiceService;
 import com.pulsarkids.api.service.SubscriptionService;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Subscription;
 import com.stripe.model.checkout.Session;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.exception.SignatureVerificationException;
@@ -30,8 +33,10 @@ import org.springframework.web.bind.annotation.RestController;
  *
  *   POST /api/billing/webhook   (Stripe's event; signed — `Stripe-Signature`)
  *
- * Only events signed with `STRIPE_WEBHOOK_SECRET` are read; anything else is
- * 400 `invalid_signature`. Handled: `invoice.paid` — the invoice of a payment
+ * Only events signed with a webhook secret of either side of Stripe
+ * (`STRIPE_WEBHOOK_SECRET` — the sandbox, `STRIPE_LIVE_WEBHOOK_SECRET` — real
+ * money) are read; anything else is 400 `invalid_signature`. Each event is
+ * handled on its own side, whichever the families pay through now. Handled: `invoice.paid` — the invoice of a payment
  * is kept and mailed to the family (`InvoiceService`); `checkout.session.completed`
  * and `customer.subscription.created|updated|deleted` — the account's plan follows
  * its subscription (`SubscriptionService`). Other events are acknowledged and
@@ -50,13 +55,21 @@ public class StripeWebhookController extends ApiController {
 
   @PostMapping
   public ResponseEntity<Object> receive(@RequestBody(required = false) String payload, @RequestHeader(name = Headers.STRIPE_SIGNATURE, required = false) String signature) {
-    String secret = Env.get(Vars.STRIPE_WEBHOOK_SECRET);
-    if (secret == null || secret.isBlank()) throw new HttpError(ApiError.BILLING_OFF);
-    Event event;
-    try {
-      event = Webhook.constructEvent(payload == null ? "" : payload, signature == null ? "" : signature, secret.strip());
-    } catch (SignatureVerificationException | RuntimeException err) {
-      log.warn("[billing] webhook refused: {}", err.getMessage());
+    // Each side of Stripe signs with the secret of its own endpoint; an event is read with whichever it matches.
+    List<String> secrets = Arrays.stream(BillingMode.values()).map(BillingService::webhookSecret).filter(Objects::nonNull).toList();
+    if (secrets.isEmpty()) throw new HttpError(ApiError.BILLING_OFF);
+    Event event = null;
+    String refusal = null;
+    for (String secret : secrets) {
+      try {
+        event = Webhook.constructEvent(payload == null ? "" : payload, signature == null ? "" : signature, secret);
+        break;
+      } catch (SignatureVerificationException | RuntimeException err) {
+        refusal = err.getMessage();
+      }
+    }
+    if (event == null) {
+      log.warn("[billing] webhook refused: {}", refusal);
       throw new HttpError(ApiError.INVALID_SIGNATURE);
     }
     StripeObject object = objectOf(event);

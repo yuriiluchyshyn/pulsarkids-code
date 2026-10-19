@@ -259,6 +259,37 @@ CREATE TABLE IF NOT EXISTS wk_billing_accounts (
   updated_at             TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS wk_billing_accounts_subscription ON wk_billing_accounts (stripe_subscription_id);
+-- A gift of an offer is held to the offer's number of children (NULL — any) and, for a coupon of some months, to a date.
+ALTER TABLE wk_billing_accounts ADD COLUMN IF NOT EXISTS gift_children INTEGER;
+ALTER TABLE wk_billing_accounts ADD COLUMN IF NOT EXISTS gift_until TIMESTAMPTZ;
+-- The owner's offers (/admin/offers): how a Stripe promotion code is taken from a link — whether a 100 % code still
+-- asks for a card, and how many children it gives.
+CREATE TABLE IF NOT EXISTS wk_offers (
+  promotion_code_id TEXT PRIMARY KEY,
+  mode              TEXT NOT NULL DEFAULT 'test',
+  code              TEXT NOT NULL,
+  full_discount     BOOLEAN NOT NULL DEFAULT FALSE,
+  card_required     BOOLEAN NOT NULL DEFAULT FALSE,
+  children          INTEGER,
+  period            TEXT,
+  note              TEXT NOT NULL DEFAULT '',
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS wk_offers_mode_code ON wk_offers (mode, lower(code));
+-- Stripe's two sides share nothing (customers, subscriptions, promotion codes), so an account has a plan on each:
+-- the sandbox's (`test` — every row made before the switch) and real money's (`live`).
+ALTER TABLE wk_billing_accounts ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'test';
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.key_column_usage
+    WHERE table_name = 'wk_billing_accounts' AND constraint_name = 'wk_billing_accounts_pkey' AND column_name = 'mode'
+  ) THEN
+    ALTER TABLE wk_billing_accounts DROP CONSTRAINT IF EXISTS wk_billing_accounts_pkey;
+    ALTER TABLE wk_billing_accounts ADD PRIMARY KEY (parent_id, mode);
+  END IF;
+END $$;
+ALTER TABLE wk_billing_invoices ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'test';
 -- How many times the parent signed in: the plan is asked for from the second sign-in on.
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS logins INTEGER NOT NULL DEFAULT 0;
 

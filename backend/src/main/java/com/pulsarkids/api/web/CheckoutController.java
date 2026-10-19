@@ -7,6 +7,7 @@ import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Vars;
+import com.pulsarkids.api.data.entity.Offer;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.Fields;
@@ -34,7 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   POST /api/billing/checkout  { plan, period: "month"|"year", children, promo?, region?, lang? }
  *        → { sessionId, clientSecret, publishableKey }   Stripe's Checkout (`elements` mode): the page
  *          mounts the address and card fields and draws the summary itself
- *        → { gift: true }   a promotion code of a coupon 100 % off for ever: Family with no payment
+ *        → { gift: true }   a promotion code of a coupon 100 % off (an offer of the owner's that asks for
+ *          no card, or a code for ever): Family with no payment, with the offer's children
  *   GET  /api/billing/checkout?session=cs_…  → { status, email }   how it ended
  *
  * The region is the visitor's country's (`x-vercel-ip-country`); `region` from
@@ -89,11 +91,16 @@ public class CheckoutController extends ApiController {
       Catalog.Region region = Catalog.regionFor(view.regions(), Requests.country(request));
       String regionId = region != null ? region.id() : Json.text(Json.at(body, Fields.REGION));
       if (regionId == null) regionId = view.regions().stream().filter(Catalog.Region::fallback).map(Catalog.Region::id).findFirst().orElse(null);
-      Catalog.OrderResult result = Catalog.order(view, planId, regionId, period, (int) Json.intOf(rawChildren));
+      String promo = Json.text(Json.at(body, Fields.PROMO));
+      int children = (int) Json.intOf(rawChildren);
+      // An offer of 100 % gives its own number of children — the link's can be edited, the offer's cannot.
+      Offer offer = subscriptions.offerOf(promo);
+      if (offer != null && offer.isFullDiscount() && offer.getChildren() != null) children = Math.max(offer.getChildren(), Catalog.childrenIncluded(view, planId));
+      Catalog.OrderResult result = Catalog.order(view, planId, regionId, period, children);
       if (result.refusal() == Catalog.Refusal.BAD_CHILDREN) throw new HttpError(ApiError.INVALID_CHILDREN);
       if (result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);
       Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), messages.lang());
-      SubscriptionService.Begun begun = subscriptions.checkout((int) user.id(), user.email(), result.order(), Json.text(Json.at(body, Fields.PROMO)), lang, parentsOrigin(request) + RETURN_PATH);
+      SubscriptionService.Begun begun = subscriptions.checkout((int) user.id(), user.email(), result.order(), promo, lang, parentsOrigin(request) + RETURN_PATH);
       if (begun.gift()) return fresh(Json.map(Fields.GIFT, true));
       return fresh(Json.map(Fields.SESSION_ID, begun.sessionId(), Fields.CLIENT_SECRET, begun.clientSecret(), Fields.PUBLISHABLE_KEY, billing.publishableKey()));
     } catch (StripeException err) {

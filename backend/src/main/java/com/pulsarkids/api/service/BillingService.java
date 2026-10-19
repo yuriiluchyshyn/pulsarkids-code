@@ -5,6 +5,7 @@ import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Vars;
+import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
 import com.stripe.StripeClient;
 import com.stripe.exception.StripeException;
@@ -17,15 +18,22 @@ import com.stripe.param.ProductListParams;
 import com.stripe.param.tax.RegistrationListParams;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * The way to Stripe (billing spec §6). One `StripeClient` per running
- * instance, made from `STRIPE_SECRET_KEY` when first needed; without the key
- * billing is simply off — nothing else of the API depends on it.
+ * The way to Stripe (billing spec §6). Stripe has two sides that share
+ * nothing — the sandbox (`STRIPE_SECRET_KEY`, …) and real money
+ * (`STRIPE_LIVE_SECRET_KEY`, …) — and the owner chooses which the families pay
+ * through (`/admin/settings`, `MarketingService.stripeMode`). Every call without
+ * a mode is on the chosen side; Stripe's webhooks name their own side (an
+ * event's `livemode`), so a subscription of the other side still follows it.
+ * One `StripeClient` per side and running instance, made when first needed;
+ * without a key that side is simply off — nothing else of the API depends on it.
  *
  * The plans, their prices and what they include are Stripe's (`Catalog`); a
  * running instance reads them at most every five minutes, so an edit in the
@@ -33,6 +41,7 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class BillingService {
   private static final long CATALOG_TTL_MS = 5 * 60_000;
   private static final long PAGE = 100;
@@ -43,36 +52,73 @@ public class BillingService {
   public static final String META_LANG = "lang";
   private static final SecureRandom RANDOM = new SecureRandom();
 
-  private volatile Boolean taxReady;
-  private volatile long taxReadyAt;
-  private volatile StripeClient client;
-  private volatile Catalog.View catalog;
-  private volatile long catalogAt;
+  private final MarketingService marketing;
 
-  /** Whether a key is set at all. */
-  public boolean configured() {
-    String key = Env.get(Vars.STRIPE_SECRET_KEY);
-    return key != null && !key.isBlank();
+  /** What is kept of one side of Stripe: its client, its catalogue and whether its tax is ready. */
+  private static final class Side {
+    volatile Boolean taxReady;
+    volatile long taxReadyAt;
+    volatile StripeClient client;
+    volatile Catalog.View catalog;
+    volatile long catalogAt;
   }
 
-  /** The client, or null when no key is set. */
+  private final Map<BillingMode, Side> sides = new EnumMap<>(Map.of(BillingMode.TEST, new Side(), BillingMode.LIVE, new Side()));
+
+  /** The side of Stripe the families pay through now. */
+  public BillingMode mode() {
+    return marketing.stripeMode();
+  }
+
+  /** The secret key of a side — only one that really opens that side (a live key is never taken for the sandbox, nor the other way). */
+  static String secretKey(BillingMode mode) {
+    String key = Env.get(mode == BillingMode.LIVE ? Vars.STRIPE_LIVE_SECRET_KEY : Vars.STRIPE_SECRET_KEY);
+    return key == null || key.isBlank() || Billing.modeOf(key.strip()) != mode ? null : key.strip();
+  }
+
+  /** The webhook's signing secret of a side, or null. */
+  public static String webhookSecret(BillingMode mode) {
+    String secret = Env.get(mode == BillingMode.LIVE ? Vars.STRIPE_LIVE_WEBHOOK_SECRET : Vars.STRIPE_WEBHOOK_SECRET);
+    return secret == null || secret.isBlank() ? null : secret.strip();
+  }
+
+  /** Whether the chosen side has a key. */
+  public boolean configured() {
+    return configured(mode());
+  }
+
+  public boolean configured(BillingMode mode) {
+    return secretKey(mode) != null;
+  }
+
+  /** The chosen side's client, or null when it has no key. */
   public StripeClient client() {
-    StripeClient made = client;
-    if (made != null || !configured()) return made;
-    synchronized (this) {
-      if (client == null) client = new StripeClient(Env.get(Vars.STRIPE_SECRET_KEY).strip());
-      return client;
+    return client(mode());
+  }
+
+  public StripeClient client(BillingMode mode) {
+    Side side = sides.get(mode);
+    StripeClient made = side.client;
+    if (made != null || !configured(mode)) return made;
+    synchronized (side) {
+      if (side.client == null) side.client = new StripeClient(secretKey(mode));
+      return side.client;
     }
   }
 
-  /** The plans as Stripe has them, at most five minutes old. Throws when Stripe cannot be read and nothing was read before. */
+  /** The plans as the chosen side has them, at most five minutes old. Throws when Stripe cannot be read and nothing was read before. */
   public Catalog.View catalog() throws StripeException {
-    Catalog.View kept = catalog;
-    if (kept != null && System.currentTimeMillis() - catalogAt < CATALOG_TTL_MS) return kept;
+    return catalog(mode());
+  }
+
+  public Catalog.View catalog(BillingMode mode) throws StripeException {
+    Side side = sides.get(mode);
+    Catalog.View kept = side.catalog;
+    if (kept != null && System.currentTimeMillis() - side.catalogAt < CATALOG_TTL_MS) return kept;
     try {
-      Catalog.View read = readCatalog();
-      catalog = read;
-      catalogAt = System.currentTimeMillis();
+      Catalog.View read = readCatalog(client(mode));
+      side.catalog = read;
+      side.catalogAt = System.currentTimeMillis();
       return read;
     } catch (StripeException err) {
       // A stale catalogue is better than no prices at all.
@@ -95,14 +141,14 @@ public class BillingService {
         Fields.PLANS, view.plans());
   }
 
-  private Catalog.View readCatalog() throws StripeException {
+  private static Catalog.View readCatalog(StripeClient client) throws StripeException {
     List<Catalog.Product> products = new ArrayList<>();
-    for (Product product : client().v1().products().list(ProductListParams.builder().setActive(true).setLimit(PAGE).build()).autoPagingIterable()) {
+    for (Product product : client.v1().products().list(ProductListParams.builder().setActive(true).setLimit(PAGE).build()).autoPagingIterable()) {
       List<String> marketing = product.getMarketingFeatures() == null ? List.of() : product.getMarketingFeatures().stream().map(Product.MarketingFeature::getName).toList();
       products.add(new Catalog.Product(product.getId(), product.getName(), Boolean.TRUE.equals(product.getActive()), product.getMetadata(), marketing));
     }
     List<Catalog.Price> prices = new ArrayList<>();
-    for (Price price : client().v1().prices().list(PriceListParams.builder().setActive(true).setType(PriceListParams.Type.RECURRING).setLimit(PAGE).build()).autoPagingIterable()) {
+    for (Price price : client.v1().prices().list(PriceListParams.builder().setActive(true).setType(PriceListParams.Type.RECURRING).setLimit(PAGE).build()).autoPagingIterable()) {
       if (price.getUnitAmount() == null || price.getRecurring() == null) continue;
       prices.add(new Catalog.Price(price.getId(), price.getProduct(), price.getCurrency(), price.getRecurring().getInterval(), price.getUnitAmount(), Boolean.TRUE.equals(price.getActive()), price.getMetadata(), price.getTaxBehavior()));
     }
@@ -120,11 +166,15 @@ public class BillingService {
     return Json.map(Fields.STATUS, session.getStatus(), Fields.EMAIL, email);
   }
 
-  /** The publishable key the page initialises Stripe.js with — public by design. */
+  /** The chosen side's publishable key the page initialises Stripe.js with — public by design. */
   public String publishableKey() {
-    String key = Env.get(Vars.STRIPE_PUBLISHABLE_KEY);
-    if (key == null || key.isBlank()) key = Env.get(Vars.VITE_STRIPE_PUBLISHABLE_KEY);
-    return key == null ? null : key.strip();
+    return publishableKey(mode());
+  }
+
+  static String publishableKey(BillingMode mode) {
+    String key = Env.get(mode == BillingMode.LIVE ? Vars.STRIPE_LIVE_PUBLISHABLE_KEY : Vars.STRIPE_PUBLISHABLE_KEY);
+    if (mode == BillingMode.TEST && (key == null || key.isBlank())) key = Env.get(Vars.VITE_STRIPE_PUBLISHABLE_KEY);
+    return key == null || key.isBlank() || Billing.modeOf(key.strip()) != mode ? null : key.strip();
   }
 
   /**
@@ -132,18 +182,20 @@ public class BillingService {
    * account has at least one active registration. Read at most every five minutes.
    */
   public boolean taxReady() {
-    Boolean kept = taxReady;
-    if (kept != null && System.currentTimeMillis() - taxReadyAt < CATALOG_TTL_MS) return kept;
+    Side side = sides.get(mode());
+    Boolean kept = side.taxReady;
+    if (kept != null && System.currentTimeMillis() - side.taxReadyAt < CATALOG_TTL_MS) return kept;
+    StripeClient client = client();
     boolean ready;
     try {
-      ready = ACTIVE.equals(client().v1().tax().settings().retrieve().getStatus())
-          && !client().v1().tax().registrations().list(RegistrationListParams.builder().setStatus(RegistrationListParams.Status.ACTIVE).setLimit(1L).build()).getData().isEmpty();
+      ready = ACTIVE.equals(client.v1().tax().settings().retrieve().getStatus())
+          && !client.v1().tax().registrations().list(RegistrationListParams.builder().setStatus(RegistrationListParams.Status.ACTIVE).setLimit(1L).build()).getData().isEmpty();
     } catch (StripeException err) {
       log.error("[billing] tax settings not read: {}", err.getMessage());
       ready = false;
     }
-    taxReady = ready;
-    taxReadyAt = System.currentTimeMillis();
+    side.taxReady = ready;
+    side.taxReadyAt = System.currentTimeMillis();
     return ready;
   }
 
@@ -155,27 +207,51 @@ public class BillingService {
   }
 
   /**
-   * What the admin panel shows of the connection: the mode, the account the
-   * key opens, and how many plans and regions the catalogue has. Never the key.
+   * What the admin panel shows of the connection: which side is chosen, and for
+   * each side whether its keys are set, the account its key opens, and how many
+   * plans and regions its catalogue has. Never a key.
    */
   public Map<String, Object> status() {
-    if (!configured()) return Json.map(Fields.CONFIGURED, false);
-    String mode = Billing.modeOf(Env.get(Vars.STRIPE_SECRET_KEY)).wire();
+    BillingMode chosen = marketing.stripeModeStored();
+    Map<String, Object> each = new java.util.LinkedHashMap<>();
+    for (BillingMode mode : BillingMode.values()) each.put(mode.wire(), sideStatus(mode));
+    @SuppressWarnings("unchecked")
+    Map<String, Object> current = (Map<String, Object>) each.get(chosen.wire());
+    Map<String, Object> out = new java.util.LinkedHashMap<>(current);
+    out.put(Fields.MODE, chosen.wire());
+    out.put(Fields.MODES, each);
+    return out;
+  }
+
+  private Map<String, Object> sideStatus(BillingMode mode) {
+    boolean keys = configured(mode);
+    Map<String, Object> ready = Json.map(
+        Fields.SECRET, keys,
+        Fields.PUBLISHABLE, publishableKey(mode) != null,
+        Fields.WEBHOOK, webhookSecret(mode) != null);
+    if (!keys) return Json.map(Fields.CONFIGURED, false, Fields.KEYS, ready);
     try {
-      Account account = client().v1().accounts().retrieveCurrent();
+      Account account = client(mode).v1().accounts().retrieveCurrent();
       String name = account.getSettings() != null && account.getSettings().getDashboard() != null ? account.getSettings().getDashboard().getDisplayName() : null;
-      catalogAt = 0; // the owner asked: read Stripe anew
-      Catalog.View view = catalog();
+      sides.get(mode).catalogAt = 0; // the owner asked: read Stripe anew
+      Catalog.View view = catalog(mode);
       return Json.map(
           Fields.CONFIGURED, true,
           Fields.OK, true,
-          Fields.MODE, mode,
+          Fields.KEYS, ready,
           Fields.ACCOUNT, Json.map(Fields.ID, account.getId(), Fields.NAME, name, Fields.COUNTRY, account.getCountry()),
+          // Real money only once Stripe let the account charge cards (activation done in the Dashboard).
+          Fields.CHARGES, Boolean.TRUE.equals(account.getChargesEnabled()),
           Fields.PLANS, view.plans().size(),
           Fields.REGIONS, view.regions().stream().map(Catalog.Region::id).toList());
     } catch (StripeException err) {
-      log.error("[billing] Stripe not reached: {}", err.getMessage());
-      return Json.map(Fields.CONFIGURED, true, Fields.OK, false, Fields.MODE, mode, Fields.DETAIL, err.getMessage());
+      log.error("[billing] Stripe ({}) not reached: {}", mode.wire(), err.getMessage());
+      return Json.map(Fields.CONFIGURED, true, Fields.OK, false, Fields.KEYS, ready, Fields.DETAIL, err.getMessage());
     }
+  }
+
+  /** Whether a side can take payments now: its three keys are set. The admin panel refuses to choose one that cannot. */
+  public boolean ready(BillingMode mode) {
+    return configured(mode) && publishableKey(mode) != null && webhookSecret(mode) != null;
   }
 }

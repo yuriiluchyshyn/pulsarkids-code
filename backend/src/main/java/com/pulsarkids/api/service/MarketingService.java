@@ -3,6 +3,7 @@ package com.pulsarkids.api.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.BooleanNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import com.pulsarkids.api.core.Availability;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Marketing;
@@ -13,9 +14,11 @@ import com.pulsarkids.api.data.repo.LinkRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.data.repo.SettingRepository;
 import com.pulsarkids.api.data.repo.VisitRepository;
+import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Device;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.VisitEvent;
+import com.pulsarkids.api.model.Wire;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -46,6 +49,8 @@ public class MarketingService {
    * feature asks `paidModeOn()` first.
    */
   public static final String PAID_MODE_KEY = "paid_mode";
+  /** Which Stripe the paid mode uses: `test` (the sandbox — the default) or `live` (real money). */
+  public static final String STRIPE_MODE_KEY = "stripe_mode";
   /** Whether a family gets a letter with its invoice after every payment — on unless the owner switched it off. */
   public static final String INVOICE_EMAILS_KEY = "invoice_emails";
 
@@ -69,6 +74,8 @@ public class MarketingService {
   private volatile long rulesAt;
   private volatile Boolean paidMode;
   private volatile long paidModeAt;
+  private volatile BillingMode stripeMode;
+  private volatile long stripeModeAt;
 
   // ---------------------------------------------------------------------------
   // Settings
@@ -126,6 +133,39 @@ public class MarketingService {
     schema.ensure();
     JsonNode value = tx.execute((status) -> settings.findById(PAID_MODE_KEY).map((row) -> row.getValue()).orElse(null));
     return value != null && value.isBoolean() && value.booleanValue();
+  }
+
+  /**
+   * Which Stripe — the sandbox or real money — the clients pay through now: read
+   * like the paid mode (at most every `PAID_MODE_TTL_MS`), the sandbox until the
+   * owner chooses production, and the sandbox with the database out of reach.
+   */
+  public BillingMode stripeMode() {
+    BillingMode kept = stripeMode;
+    if (kept != null && System.currentTimeMillis() - stripeModeAt < PAID_MODE_TTL_MS) return kept;
+    try {
+      BillingMode mode = stripeModeStored();
+      stripeMode = mode;
+      stripeModeAt = System.currentTimeMillis();
+      return mode;
+    } catch (Exception err) {
+      log.error("[billing] Stripe mode not read: {}", err.getMessage());
+      return kept != null ? kept : BillingMode.TEST;
+    }
+  }
+
+  /** The Stripe mode as the database has it this moment — what the admin panel shows. */
+  public BillingMode stripeModeStored() {
+    schema.ensure();
+    JsonNode value = tx.execute((status) -> settings.findById(STRIPE_MODE_KEY).map((row) -> row.getValue()).orElse(null));
+    return Wire.of(BillingMode.class, value, BillingMode.TEST);
+  }
+
+  /** The owner chose the sandbox or production: this instance knows it at once, the others within `PAID_MODE_TTL_MS`. */
+  public void setStripeMode(BillingMode mode) {
+    setSetting(STRIPE_MODE_KEY, TextNode.valueOf(mode.wire()));
+    stripeMode = mode;
+    stripeModeAt = System.currentTimeMillis();
   }
 
   /** Whether invoices are mailed to the families: on unless the owner switched it off. Read anew each time — a webhook is rare. */

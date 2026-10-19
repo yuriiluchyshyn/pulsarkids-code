@@ -9,11 +9,13 @@ import com.pulsarkids.api.core.Secrets;
 import com.pulsarkids.api.core.Tts;
 import com.pulsarkids.api.model.AdminPart;
 import com.pulsarkids.api.model.ApiError;
+import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.SpeechAudience;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.AccountService;
+import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.service.SpeechService;
@@ -46,7 +48,9 @@ import org.springframework.web.bind.annotation.RestController;
  * With `?part=…` the same address serves the owner's side of the product:
  *
  *   GET    ?part=settings                        → { settings }
- *   PUT    ?part=settings  { demoMinutes?, trialSpeech?: { enabled, key? }, voices?, paidMode?, invoiceEmails? }  → { settings }
+ *   PUT    ?part=settings  { demoMinutes?, trialSpeech?: { enabled, key? }, voices?, paidMode?, stripeMode?, invoiceEmails? }  → { settings }
+ *          `stripeMode` — `test` (the sandbox) or `live` (real money): which side of Stripe the families pay
+ *          through; 409 `stripe_mode_not_ready` for a side whose keys are not all set;
  *          (`trialSpeech` — the trial game's own Google key and its switch; an empty `key` keeps the stored one;
  *          `voices` — `{ accounts?: { uk?: "uk-UA-…" | "" }, trial?: { … } }`, the voice each language is read in
  *          for every account and for the trial game, "" back to the default; languages not named stay as they are;
@@ -71,6 +75,7 @@ public class AdminUsersController extends ApiController {
   private final SpeechService speech;
   private final SchemaService schema;
   private final SubscriptionService subscriptions;
+  private final BillingService billing;
 
   private ResponseEntity<Object> notAllowed(RequestMethod... allowed) {
     String allow = Arrays.stream(allowed).map(Enum::name).collect(Collectors.joining(", "));
@@ -153,8 +158,13 @@ public class AdminUsersController extends ApiController {
         Fields.VOICES, speech.chosenVoices(),
         Fields.DEFAULT_VOICES, defaultVoices(),
         Fields.PAID_MODE, marketing.paidModeStored(),
+        Fields.STRIPE_MODE, marketing.stripeModeStored().wire(),
+        // Which side of Stripe could be chosen now: its keys are all set.
+        Fields.MODES, Json.map(BillingMode.TEST.wire(), billing.ready(BillingMode.TEST), BillingMode.LIVE.wire(), billing.ready(BillingMode.LIVE)),
         Fields.INVOICE_EMAILS, marketing.invoiceEmailsOn(),
-        Fields.CHARGING_SUBSCRIPTIONS, subscriptions.chargingSubscriptions());
+        Fields.CHARGING_SUBSCRIPTIONS, Json.map(
+            BillingMode.TEST.wire(), subscriptions.chargingSubscriptions(BillingMode.TEST),
+            BillingMode.LIVE.wire(), subscriptions.chargingSubscriptions(BillingMode.LIVE)));
   }
 
   /** The voice each language is read in when the owner chose none. */
@@ -204,9 +214,14 @@ public class AdminUsersController extends ApiController {
       JsonNode voices = Json.at(body, Fields.VOICES);
       JsonNode paid = Json.at(body, Fields.PAID_MODE);
       JsonNode invoices = Json.at(body, Fields.INVOICE_EMAILS);
+      JsonNode rawStripeMode = Json.at(body, Fields.STRIPE_MODE);
+      BillingMode stripeMode = Json.present(rawStripeMode) ? Wire.of(BillingMode.class, rawStripeMode) : null;
+      if (Json.present(rawStripeMode) && stripeMode == null) return refuse(ApiError.INVALID_MODE);
+      // A side without its keys cannot take a payment: it is not chosen.
+      if (stripeMode != null && !billing.ready(stripeMode)) return refuse(ApiError.STRIPE_MODE_NOT_READY);
       boolean hasMinutes = Json.present(rawMinutes);
       Integer minutes = hasMinutes ? Marketing.cleanDemoMinutes(rawMinutes) : null;
-      if ((hasMinutes || !(Json.present(trial) || Json.present(voices) || Json.present(paid) || Json.present(invoices))) && minutes == null) return refuse(ApiError.INVALID_DEMO_MINUTES);
+      if ((hasMinutes || !(Json.present(trial) || Json.present(voices) || Json.present(paid) || Json.present(invoices) || stripeMode != null)) && minutes == null) return refuse(ApiError.INVALID_DEMO_MINUTES);
       if ((Json.present(paid) && !paid.isBoolean()) || (Json.present(invoices) && !invoices.isBoolean())) return refuse(ApiError.INVALID_ENABLED);
       Map<SpeechAudience, Map<Lang, String>> voiceChanges = Json.present(voices) ? voiceChanges(voices) : Map.of();
       if (voiceChanges == null) return refuse(ApiError.INVALID_VOICE);
@@ -222,6 +237,7 @@ public class AdminUsersController extends ApiController {
       }
       if (!voiceChanges.isEmpty()) speech.saveVoices(voiceChanges);
       if (minutes != null) marketing.setSetting(MarketingService.DEMO_MINUTES_KEY, IntNode.valueOf(minutes));
+      if (stripeMode != null) marketing.setStripeMode(stripeMode);
       if (Json.present(paid)) marketing.setPaidMode(paid.booleanValue());
       if (Json.present(invoices)) marketing.setInvoiceEmails(invoices.booleanValue());
       return ok(Fields.SETTINGS, settingsView());

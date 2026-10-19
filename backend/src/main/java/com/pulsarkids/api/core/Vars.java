@@ -51,6 +51,10 @@ public final class Vars {
   public static final String VITE_STRIPE_PUBLISHABLE_KEY = "VITE_STRIPE_PUBLISHABLE_KEY";
   /** The signing secret of the Stripe webhook endpoint (whsec_…) — without it `POST /api/billing/webhook` refuses every event. */
   public static final String STRIPE_WEBHOOK_SECRET = "STRIPE_WEBHOOK_SECRET";
+  /** Production's set (`/admin/settings` → «Продакшн»): the live secret key (sk_live_/rk_live_), its publishable key and its webhook's secret. The three above are the sandbox's. */
+  public static final String STRIPE_LIVE_SECRET_KEY = "STRIPE_LIVE_SECRET_KEY";
+  public static final String STRIPE_LIVE_PUBLISHABLE_KEY = "STRIPE_LIVE_PUBLISHABLE_KEY";
+  public static final String STRIPE_LIVE_WEBHOOK_SECRET = "STRIPE_LIVE_WEBHOOK_SECRET";
   /** Set by Vercel: the service is deployed, not on a developer's machine. */
   public static final String VERCEL = "VERCEL";
   /** Auth0's client id — the same public value the game is built with. */

@@ -4,6 +4,7 @@ import com.pulsarkids.api.core.Billing;
 import com.pulsarkids.api.core.Mail;
 import com.pulsarkids.api.data.entity.BillingInvoice;
 import com.pulsarkids.api.data.repo.BillingInvoiceRepository;
+import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Text;
 import com.pulsarkids.api.model.Wire;
@@ -44,6 +45,7 @@ public class InvoiceService {
     BillingInvoice row = tx.execute((status) -> invoices.findById(invoice.getId()).orElseGet(() -> {
       BillingInvoice made = new BillingInvoice();
       made.setStripeInvoiceId(invoice.getId());
+      made.setMode(Boolean.TRUE.equals(invoice.getLivemode()) ? BillingMode.LIVE.wire() : BillingMode.TEST.wire());
       made.setStripeCustomerId(invoice.getCustomer());
       made.setEmail(invoice.getCustomerEmail());
       made.setNumber(invoice.getNumber());

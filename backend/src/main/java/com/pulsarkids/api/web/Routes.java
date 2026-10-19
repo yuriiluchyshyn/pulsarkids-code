@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Routes {
   public static final String ADMIN_BILLING = "/api/admin/billing";
+  public static final String ADMIN_OFFERS = "/api/admin/offers";
   public static final String ADMIN_SPEECH = "/api/admin/speech";
   public static final String ADMIN_USERS = "/api/admin/users";
   public static final String AUTH_CHILD_LOGIN = "/api/auth/child-login";

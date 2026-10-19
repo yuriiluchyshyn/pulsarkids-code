@@ -17,6 +17,8 @@ public class BillingInvoice {
   @Id
   private String stripeInvoiceId;
 
+  /** The side of Stripe it was paid on (`BillingMode`). */
+  private String mode;
   private String stripeCustomerId;
   private String email;
   private String number;

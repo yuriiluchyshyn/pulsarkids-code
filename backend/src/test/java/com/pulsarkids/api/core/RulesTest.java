@@ -121,6 +121,17 @@ class RulesTest {
     assertEquals("promo_123", Plans.giftCodeId("promo:promo_123"));
     assertEquals(GiftSource.ADMIN, Plans.giftSource("admin"));
     assertNull(Plans.giftCodeId("admin"));
+    // An offer's 100 % code is a gift for as long as its coupon lasts; one of a single invoice cannot be.
+    assertTrue(Plans.fullDiscount(new java.math.BigDecimal("100.0")));
+    assertFalse(Plans.fullDiscount(new java.math.BigDecimal("99")));
+    java.time.Instant now = java.time.Instant.parse("2026-01-31T10:00:00Z");
+    assertEquals(java.time.Instant.MAX, Plans.giftEnd("forever", null, now));
+    assertEquals(java.time.Instant.parse("2026-04-30T10:00:00Z"), Plans.giftEnd("repeating", 3L, now));
+    assertNull(Plans.giftEnd("once", null, now));
+    assertNull(Plans.giftEnd("repeating", null, now));
+    assertFalse(Plans.giftEnded(null, now));
+    assertTrue(Plans.giftEnded(now, now));
+    assertFalse(Plans.giftEnded(now.plusSeconds(1), now));
   }
 
   // ---- who is here now ---------------------------------------------------------

@@ -43,6 +43,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 class ApiTest {
   private static final String ADMIN_KEY = "test-admin-key";
   private static final String WEBHOOK_SECRET = "whsec_test_secret";
+  private static final String LIVE_WEBHOOK_SECRET = "whsec_live_e2e";
   private static final HttpClient HTTP = HttpClient.newHttpClient();
 
   private static EmbeddedPostgres postgres;
@@ -803,7 +804,22 @@ class ApiTest {
     assertEquals(200, stripeEvent("customer.subscription.created", subscription, WEBHOOK_SECRET).status());
     assertEquals("none", call("GET", "/api/billing/me", null, "Authorization", "Bearer " + payer).body().get("access").asText(), "nothing of paying while the mode is off");
     asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", true));
-    assertEquals(1, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/chargingSubscriptions").asInt(), "the owner is warned of what Stripe goes on charging");
+    assertEquals(1, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/chargingSubscriptions/test").asInt(), "the owner is warned of what Stripe goes on charging");
+    assertEquals(0, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/chargingSubscriptions/live").asInt(), "the sandbox's subscription is not real money's");
+    // Real money cannot be chosen before its keys are set.
+    assertEquals("test", asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/stripeMode").asText());
+    assertFalse(asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/modes/live").asBoolean());
+    assertEquals("stripe_mode_not_ready", asAdmin("PUT", "/api/admin/users?part=settings", Map.of("stripeMode", "live")).body().get("error").asText());
+    // An event of real money is signed by its own endpoint and lands on the account's live side, leaving the sandbox's alone.
+    Env.set("STRIPE_LIVE_WEBHOOK_SECRET", LIVE_WEBHOOK_SECRET);
+    try {
+      String live = subscription.replace("'sub_e2e'", "'sub_live'").replace("\"sub_e2e\"", "\"sub_live\"").replace("\"object\":\"subscription\",", "\"object\":\"subscription\",\"livemode\":true,");
+      assertEquals(200, stripeEvent("customer.subscription.created", live, LIVE_WEBHOOK_SECRET).status());
+      assertEquals(1, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/chargingSubscriptions/live").asInt(), "the live subscription is counted on its side");
+      assertEquals(1, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/chargingSubscriptions/test").asInt());
+    } finally {
+      Env.set("STRIPE_LIVE_WEBHOOK_SECRET", null);
+    }
     JsonNode paid = call("GET", "/api/billing/me", null, "Authorization", "Bearer " + payer).body();
     assertEquals("family", paid.get("access").asText());
     assertEquals("trialing", paid.at("/plan/status").asText());

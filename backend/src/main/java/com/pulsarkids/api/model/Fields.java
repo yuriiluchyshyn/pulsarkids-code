@@ -286,4 +286,34 @@ public final class Fields {
   public static final String YU = "yu";
   public static final String Z = "z";
   public static final String ZH = "zh";
+
+  // The owner's offers (`/admin/offers`) and the coupons behind them.
+  public static final String ACTIVE = "active";
+  public static final String AMOUNT_OFF = "amountOff";
+  public static final String CARD_REQUIRED = "cardRequired";
+  public static final String COUPON_ID = "couponId";
+  public static final String COUPON_NAME = "couponName";
+  public static final String DURATION = "duration";
+  public static final String DURATION_IN_MONTHS = "durationInMonths";
+  public static final String EXPIRES_AT = "expiresAt";
+  public static final String FULL_DISCOUNT = "fullDiscount";
+  public static final String GIFT_CHILDREN = "giftChildren";
+  public static final String GIFT_UNTIL = "giftUntil";
+  public static final String GIFTABLE = "giftable";
+  public static final String GIFTS = "gifts";
+  public static final String MAX_REDEMPTIONS = "maxRedemptions";
+  public static final String OFFERS = "offers";
+  public static final String PERCENT_OFF = "percentOff";
+  public static final String PROMOTION_CODE_ID = "promotionCodeId";
+  public static final String STRIPE = "stripe";
+  public static final String TIMES_REDEEMED = "timesRedeemed";
+  public static final String UNTIL = "until";
+
+  // Stripe's two sides (the sandbox and real money), as the admin panel sees them.
+  public static final String MODES = "modes";
+  public static final String SECRET = "secret";
+  public static final String PUBLISHABLE = "publishable";
+  public static final String WEBHOOK = "webhook";
+  public static final String CHARGES = "charges";
+  public static final String STRIPE_MODE = "stripeMode";
 }
