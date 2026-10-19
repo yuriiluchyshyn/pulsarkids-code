@@ -1,9 +1,9 @@
 import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { blinkProps, useHintFocus } from '@/components/hints/HintStage';
 import { useSound } from '@/core/audio/useSound';
-import { directionTo, dropCount, isMixed, mixColor, MixSlips, type Drops, type GlitterId, type MixDirection } from '@/core/game/templates/colorMix';
+import { directionTo, isMixed, mixColor, MixSlips, type Drops, type GlitterId, type MixDirection } from '@/core/game/templates/colorMix';
 import type { ColorMixPayload, MixGlitter, MixTube } from '@/core/game/templates/types';
 import { cn } from '@/core/utils/cn';
 import type { LayoutProps } from './parts';
@@ -33,16 +33,125 @@ function GlitterLayer({ kind }: { kind: GlitterId | null | undefined }) {
   );
 }
 
-/** The recipe's drops of a tube, drawn faintly over it (`ghost:answer`). */
-function Ghost({ drops }: { drops: number }) {
+/** One drop of paint, drawn as a drop: solid, or only its outline (a drop the recipe still wants). */
+function Droplet({ color, ghost = false, className }: { color: string; ghost?: boolean; className?: string }) {
   return (
-    <span className={styles.ghost} aria-hidden>
-      {'●'.repeat(drops)}
+    <svg className={cn(styles.droplet, className)} viewBox="0 0 20 26" aria-hidden>
+      <path
+        d="M10 1.5C10 1.5 2.2 11.2 2.2 17.2a7.8 7.8 0 0 0 15.6 0C17.8 11.2 10 1.5 10 1.5z"
+        fill={ghost ? 'none' : color}
+        stroke={ghost ? color : 'rgba(0, 0, 0, 0.28)'}
+        strokeWidth={ghost ? 2.2 : 1.2}
+        strokeDasharray={ghost ? '3 2' : undefined}
+      />
+    </svg>
+  );
+}
+
+/**
+ * Over a tube: a drop for every drop of it in the bowl — and, once the last
+ * hint is open (`ghost:answer`), the outlines of those the recipe still wants.
+ */
+function DropMarks({ color, poured, wanted }: { color: string; poured: number; wanted: number }) {
+  const ghosts = Math.max(0, wanted - poured);
+  if (poured + ghosts === 0) return null;
+  return (
+    <span className={styles.marks} aria-hidden>
+      {Array.from({ length: poured }, (_, i) => (
+        <Droplet key={`p${i}`} color={color} className={styles.mark} />
+      ))}
+      {Array.from({ length: ghosts }, (_, i) => (
+        <Droplet key={`g${i}`} color={color} ghost className={styles.mark} />
+      ))}
     </span>
   );
 }
 
-function TubeButton({ tube, onDrop, disabled, lit, faded, ghost }: { tube: MixTube; onDrop: () => void; disabled: boolean; lit: boolean; faded: boolean; ghost: number }) {
+/** How long a finger stays on the drops before they grow and can be slid through. */
+const HOLD_MS = 350;
+
+/**
+ * The drops in the bowl, in the order they fell, then the room left. A tap on
+ * a drop takes it out. A finger held on the row makes the drops big; sliding
+ * it left and right picks one, and lifting it takes that one out.
+ */
+function DropRow({ poured, colors, max, blinking, disabled, onRemove }: { poured: string[]; colors: Record<string, string>; max: number; blinking: (i: number) => boolean; disabled: boolean; onRemove: (i: number) => void }) {
+  const t = useT();
+  const [held, setHeld] = useState(false);
+  const [pick, setPick] = useState<number | null>(null);
+  const dropRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const hold = useRef<number>();
+  useEffect(() => () => window.clearTimeout(hold.current), []);
+
+  /** The drop nearest the finger. */
+  const nearest = (x: number): number | null => {
+    let best: number | null = null;
+    let gap = Infinity;
+    poured.forEach((_, i) => {
+      const box = dropRefs.current[i]?.getBoundingClientRect();
+      if (!box) return;
+      const d = Math.abs(box.left + box.width / 2 - x);
+      if (d < gap) [best, gap] = [i, d];
+    });
+    return best;
+  };
+
+  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled || poured.length === 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const x = e.clientX;
+    hold.current = window.setTimeout(() => {
+      setHeld(true);
+      setPick(nearest(x));
+    }, HOLD_MS);
+  };
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (held) setPick(nearest(e.clientX));
+  };
+  const up = (e: ReactPointerEvent<HTMLDivElement>) => {
+    window.clearTimeout(hold.current);
+    const chosen = held ? pick : nearest(e.clientX);
+    setHeld(false);
+    setPick(null);
+    if (!disabled && chosen !== null) onRemove(chosen);
+  };
+  const cancel = () => {
+    window.clearTimeout(hold.current);
+    setHeld(false);
+    setPick(null);
+  };
+
+  return (
+    <div
+      className={cn(styles.drops, held && styles.dropsHeld)}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={cancel}
+      role="group"
+      aria-label={t('tpl.mix.drops', { n: poured.length, max })}
+    >
+      {poured.map((id, i) => (
+        <span
+          key={i}
+          ref={(el) => {
+            dropRefs.current[i] = el;
+          }}
+          className={cn(styles.dropSlot, held && pick === i && styles.dropPicked, !held && blinking(i) && 'hint-blink')}
+        >
+          <Droplet color={colors[id]} />
+        </span>
+      ))}
+      {Array.from({ length: Math.max(0, max - poured.length) }, (_, i) => (
+        <span key={`room${i}`} className={cn(styles.dropSlot, styles.dropRoom)}>
+          <Droplet color="currentColor" ghost />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function TubeButton({ tube, onDrop, disabled, lit, faded, poured, wanted }: { tube: MixTube; onDrop: () => void; disabled: boolean; lit: boolean; faded: boolean; poured: number; wanted: number }) {
   const t = useT();
   const named = blinkProps(useHintFocus(`tube:${tube.id}`));
   return (
@@ -55,7 +164,7 @@ function TubeButton({ tube, onDrop, disabled, lit, faded, ghost }: { tube: MixTu
       whileTap={{ scale: 0.9 }}
       aria-label={t('tpl.paint', { name: tube.name })}
     >
-      {ghost > 0 && <Ghost drops={ghost} />}
+      <DropMarks color={tube.color} poured={poured} wanted={wanted} />
       <span className={styles.blob} style={{ background: tube.color }} aria-hidden />
       <span className={styles.label}>{tube.name}</span>
     </motion.button>
@@ -93,21 +202,24 @@ function GlitterButton({ glitter, chosen, onTap, disabled, lit, faded, ghost }: 
  * Colour mixer — a sample, a bowl, the tubes. Every tap on a tube is one drop,
  * and the bowl at once takes the colour of all its drops mixed as paints mix
  * (`core/game/templates/colorMix`) — whether the child is on the right way or
- * not. Nothing is poured out by itself and nothing shakes: ↶ takes the last
- * drop back, 🥣 pours the bowl out. The task is solved only when the bowl is
+ * not. Nothing is poured out by itself and nothing shakes. The drops stand in
+ * a row under the bowl, and over each tube as many as went in of it: a tap on
+ * the bowl takes the last drop out, a tap on a drop of the row takes that one
+ * (or hold the row, slide to a drop, let go). The task is solved only when the bowl is
  * the sample's colour with the sample's glitter: the bowl bubbles, the thing
  * of that colour appears on the sample, the colour's name shows.
  *
  * The ladder of hints is drawn on the board too, rung by rung (`boards`):
  * the mix beside the sample with which way to go, then the tubes needed
- * blinking, then the recipe's drops standing faintly over them. Slips are
+ * blinking, then the outlines of the recipe's drops over them (and the drops
+ * of the row that do not belong blinking). Slips are
  * counted for the ladder alone, without a sound (`MixSlips`).
  */
 export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: LayoutProps<ColorMixPayload>) {
   const t = useT();
   const { target, tubes, glitters, recipe, maxDrops, boards } = payload;
   const { playCode } = useSound();
-  // The drops in the order they fell, so ↶ takes the last one back.
+  // The drops in the order they fell: the row under the bowl shows them so.
   const [poured, setPoured] = useState<string[]>([]);
   const [glitter, setGlitter] = useState<GlitterId | null>(null);
   const [solved, setSolved] = useState(false);
@@ -147,18 +259,20 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
     settle(next, glitter);
   };
 
-  const undo = () => {
-    if (solved || poured.length === 0) return;
-    const next = poured.slice(0, -1);
+  /** Take one drop out of the bowl — the last one, or the one the child picked in the row. */
+  const remove = (at = poured.length - 1) => {
+    if (solved || at < 0 || at >= poured.length) return;
+    playCode('SND_DROP_SLOT');
+    const next = poured.filter((_, i) => i !== at);
     setPoured(next);
     settle(next, glitter);
   };
 
-  const empty = () => {
-    if (solved || (poured.length === 0 && !glitter)) return;
-    if (slips.current.emptied(drops)) callbacks.onMistake({ quiet: true });
-    setPoured([]);
-    setGlitter(null);
+  /** With the last hint open: is this drop of the row one the recipe has no room for? */
+  const extra = (at: number): boolean => {
+    const id = poured[at];
+    if (!(id in recipe)) return true;
+    return poured.slice(0, at + 1).filter((x) => x === id).length > recipe[id];
   };
 
   const toggleGlitter = (id: GlitterId) => {
@@ -207,7 +321,14 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
         </div>
 
         <div className={styles.bowlWrap}>
-          <div className={cn(styles.bowl, solved && styles.bowlDone)} aria-label={t('tpl.cauldron')} role="img">
+          <motion.button
+            type="button"
+            className={cn(styles.bowl, solved && styles.bowlDone, !solved && (full || (ghosts && offRecipe)) && styles.lit)}
+            onClick={() => remove()}
+            disabled={solved}
+            whileTap={poured.length > 0 ? { scale: 0.95 } : undefined}
+            aria-label={t('tpl.mix.bowl')}
+          >
             <span className={cn(styles.paint, bowlColor && styles.paintOn)} style={{ background: bowlColor ?? undefined }} />
             {/* The compare hint: the right half of the bowl is the sample. */}
             {comparing && !solved && <span className={styles.half} style={{ background: target.color }} />}
@@ -219,14 +340,11 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
                 <span className={styles.bubble} style={{ left: '76%', animationDelay: '0.34s' }} />
               </>
             )}
-          </div>
-          <span className={styles.dots} aria-label={t('tpl.mix.drops', { n: poured.length, max: maxDrops })} role="img">
-            {Array.from({ length: maxDrops }, (_, i) => (
-              <span key={i} className={cn(styles.dot, i < poured.length && styles.dotOn)} />
-            ))}
-          </span>
+          </motion.button>
         </div>
       </div>
+
+      <DropRow poured={poured} colors={tubeColors} max={maxDrops} blinking={(i) => ghosts && extra(i)} disabled={solved} onRemove={remove} />
 
       {/* Five tubes stand in one row; six to eight in two. */}
       <div className={styles.tubes} style={{ gridTemplateColumns: `repeat(${tubes.length <= 5 ? tubes.length : Math.ceil(tubes.length / 2)}, 1fr)` }}>
@@ -238,12 +356,14 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
             disabled={solved}
             lit={!solved && needs(tube.id)}
             faded={!solved && (full || (pulse !== undefined && !needs(tube.id)))}
-            ghost={ghosts && !solved ? (recipe[tube.id] ?? 0) : 0}
+            poured={drops[tube.id] ?? 0}
+            wanted={ghosts && !solved ? (recipe[tube.id] ?? 0) : 0}
           />
         ))}
       </div>
 
-      {glitters.length > 0 && (
+      {/* The shelf only where the colour sparkles: a plain colour needs no glitter in sight. */}
+      {target.glitter && glitters.length > 0 && (
         <div className={styles.shelf}>
           {glitters.map((g) => (
             <GlitterButton
@@ -259,26 +379,6 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
           ))}
         </div>
       )}
-
-      <div className={styles.actions}>
-        <motion.button type="button" className={styles.action} onClick={undo} disabled={solved || poured.length === 0} whileTap={{ scale: 0.92 }} aria-label={t('tpl.mix.undo')}>
-          <span aria-hidden>↶</span>
-          <span className={styles.label}>{t('tpl.mix.undo')}</span>
-        </motion.button>
-        <motion.button
-          type="button"
-          className={cn(styles.action, !solved && (full || (ghosts && offRecipe && dropCount(drops) > 0)) && styles.lit)}
-          onClick={empty}
-          disabled={solved || (poured.length === 0 && !glitter)}
-          whileTap={{ scale: 0.92 }}
-          aria-label={t('tpl.mix.empty')}
-        >
-          <span className="emoji" aria-hidden>
-            🥣
-          </span>
-          <span className={styles.label}>{t('tpl.mix.empty')}</span>
-        </motion.button>
-      </div>
     </div>
   );
 }

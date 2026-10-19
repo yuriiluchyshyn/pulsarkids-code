@@ -1,4 +1,5 @@
 import { useT } from '@/core/translator';
+import { written } from '@/core/language/marks';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
 import { useSound } from '@/core/audio/useSound';
@@ -69,6 +70,8 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   // An onboarding tip is on screen, or the board opened a lesson: the child is reading, not idling.
   const [coachingTip, setCoaching] = useState(false);
   const [lessonOpen, setLessonOpen] = useState(false);
+  // The help the child folded down — by task and rung, so the next rung (another mistake) opens it again.
+  const [helpFolded, setHelpFolded] = useState<string | null>(null);
   // The one player of hint scripts (`components/hints`): the help, and what is read out over a solved board.
   const stage = useHintStageState();
   const coaching = coachingTip || lessonOpen || stage.locked;
@@ -79,7 +82,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   const { progress, markActivity } = useCompanionPace(session, phase !== 'play' || blocked || coaching);
   useIdleExplain(session, phase !== 'play' || blocked || coaching);
   const attention = useHelpAttention();
-  useHelpFlow({ phase, session, taskLang, stage, bringIntoSight: attention.bringIntoSight });
+  const help = useHelpFlow({ phase, session, taskLang, stage, bringIntoSight: attention.bringIntoSight });
   const outro = useOutro({ session, taskLang, stage });
   const end = useLevelEnd({ config, sub, session, blocked });
   useRestAfterLevel(rest, end.seen);
@@ -126,12 +129,20 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   const VisualHelper = module.VisualHelper && (module.showsHelper?.(task) ?? true) ? module.VisualHelper : undefined;
   // A help told as a script stands in the panel while it is on the stage; any other help while it is due.
   const scripted = stage.play?.kind === 'help';
+  const helpKey = `${session.index}:${session.hintRung}`;
   const helping = scripted || (session.hintActive && Boolean(VisualHelper));
-  const tipsEnabled = !session.finished && !session.justSolved && !session.hintActive && !blocked && !lessonOpen && !stage.playing;
-  const backToAnswers = () => {
-    play('tap');
-    boardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const folded = helpFolded === helpKey;
+  // Folding lets the board go: what was being said stops.
+  const foldHelp = () => {
+    if (stage.playing) stage.stop();
+    setHelpFolded(helpKey);
   };
+  const unfoldHelp = () => {
+    play('tap');
+    setHelpFolded(null);
+  };
+  const said = stage.play?.kind === 'help' ? stage.play.shown.beats.at(stage.play.from ?? -1) ?? stage.play.shown.beats.at(-1) : undefined;
+  const tipsEnabled = !session.finished && !session.justSolved && !session.hintActive && !blocked && !lessonOpen && !stage.playing;
 
   return (
     <HintStageProvider stage={stage}>
@@ -156,7 +167,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
               task is asked without its association pictures (`core/game/cues`). */}
           <CuesHiddenProvider value={session.cuesHidden}>
             <PauseProvider value={setLessonOpen}>
-              <HeldBoard held={stage.locked} onHeldTap={attention.nudge}>
+              <HeldBoard held={stage.locked} onHeldTap={foldHelp}>
                 <GameView key={session.index} task={task} callbacks={callbacks} hintActive={session.hintActive} hintRung={session.hintRung} />
               </HeldBoard>
             </PauseProvider>
@@ -164,7 +175,19 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
 
           <BoardDock>
             <OutroLine text={outro} open={session.justSolved && showText} stage={stage} />
-            <HelpArea open={helping} helperRef={attention.helperRef} attentionRef={attention.attentionRef} onBack={backToAnswers}>
+            <HelpArea
+              open={helping}
+              folded={folded}
+              summary={said && written(said.text)}
+              helperRef={attention.helperRef}
+              attentionRef={attention.attentionRef}
+              onFold={foldHelp}
+              onUnfold={unfoldHelp}
+              onReplay={() => {
+                play('tap');
+                help.sayAgain();
+              }}
+            >
               {scripted ? <HintPanel /> : VisualHelper && <VisualHelper task={task} callbacks={callbacks} hintActive />}
             </HelpArea>
           </BoardDock>

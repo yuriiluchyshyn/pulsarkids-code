@@ -443,7 +443,7 @@
       "UI_NUMBER_MAZE": "Dotknij sąsiedniej kratki, żeby zrobić krok.",
       "UI_BUBBLE_POP": "Przebijaj bańki po kolei: dotknij tej, która ma być następna.",
       "UI_DOT_TO_DOT": "Dotykaj gwiazdek po kolei albo prowadź palec od gwiazdki do gwiazdki — pojawi się między nimi linia.",
-      "UI_COLOR_MIX": "Dotknij tubki — do miski spadnie kropla, a miska od razu pokaże, co wyszło. ↶ zabiera ostatnią kroplę, 🥣 wylewa wszystko.",
+      "UI_COLOR_MIX": "Dotknij tubki — do miski spadnie kropla, a miska od razu pokaże, co wyszło. Dotknij miski, żeby zabrać ostatnią kroplę, albo kropli pod nią, żeby zabrać właśnie tę.",
       "UI_LETTER_GRID": "Przeciągnij każdą literę na jej miejsce w tabeli. Albo dotknij litery, a potem pustej kratki.",
       "UI_WORD_SEARCH": "Przesuń palcem po słowie — od pierwszej litery do ostatniej. Albo dotknij pierwszej litery, a potem ostatniej."
     },
@@ -713,7 +713,9 @@
       "with": "Oto podpowiedź! {how}",
       "plain": "Oto podpowiedź! Popatrzmy razem.",
       "label": "🧚 Podpowiedź",
-      "back": "Wróć do odpowiedzi"
+      "open": "Otwórz podpowiedź",
+      "fold": "Zwiń podpowiedź",
+      "again": "Powiedz podpowiedź jeszcze raz"
     },
     "win": {
       "title": {
@@ -942,7 +944,6 @@
     "repeat": "Powtórz zadanie",
     "sky": "Gwiaździste niebo",
     "star": "Gwiazda {label}",
-    "cauldron": "Miska",
     "paint": "Farba: {name}",
     "pie": "Zamalowano {filled} z {total}",
     "readAloud": "Przeczytaj na głos: {text}",
@@ -958,9 +959,7 @@
     "mix": {
       "sample": "Wzór: {name}",
       "glitter": "Brokat: {name}",
-      "undo": "Zabierz kroplę",
-      "empty": "Wylej",
-      "drops": "Kropli w misce: {n} z {max}",
+      "drops": "Krople w misce: {n} z {max}. Dotknij kropli, żeby ją zabrać",
       "dir": {
         "lighter": "jaśniej",
         "darker": "ciemniej",
@@ -969,7 +968,8 @@
         "brighter": "jaskrawiej",
         "calmer": "spokojniej",
         "same": "tak samo"
-      }
+      },
+      "bowl": "Miska — dotknij, żeby zabrać ostatnią kroplę"
     }
   },
   "map": {

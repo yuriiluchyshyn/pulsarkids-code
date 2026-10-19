@@ -31,40 +31,90 @@
   max-height: min(52dvh, 480px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 10px 12px 12px;
+  padding: 6px 10px 10px;
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
+}
+
+/* Folded: one slim bar at the bottom — there is a hint, tap to see it. */
+.helpFolded {
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.foldedBar,
+.hintBarFold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--surface-ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.foldedBar {
+  width: 100%;
+}
+
+.hintBarFold {
+  padding: 0 4px;
+}
+
+.foldedText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.chevron,
+.chevronDown {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.chevronDown {
+  transform: rotate(180deg);
 }
 
 .hintBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .hintBarLabel {
-  font-size: 1.1rem;
+  flex: none;
+  font-size: 1.05rem;
   font-weight: 800;
   color: var(--surface-ink);
 }
 
-.hintBarTools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Back up to the answers, beside the hint voice's switch. */
-.jumpUp {
+/* Say the help again — the round arrow with the speaker, in the corner. */
+.replay {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
+  border: 0;
   border-radius: 50%;
-  font-size: 1.3rem;
   background: var(--primary);
   color: var(--primary-ink);
   box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }

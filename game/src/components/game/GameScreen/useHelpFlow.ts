@@ -60,16 +60,27 @@ export function useHelpFlow({ phase, session, taskLang, stage, bringIntoSight }:
   }, [stage.round, stage.play?.kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Help without a script: the module's how-to, read out.
+  const sayHowTo = () => {
+    if (!task) return;
+    const how = module?.getHintSpeech?.(saidOf(task));
+    // A help told as a script keeps the floor: whatever we said here would cut it off.
+    if (how === undefined) return;
+    if (how) sayHint('game.hint.with', { how });
+    else sayHint('game.hint.plain');
+  };
   useEffect(() => {
     if (!session.hintActive || phase !== 'play' || !task) return;
     const t = window.setTimeout(() => {
       bringIntoSight();
-      const how = module?.getHintSpeech?.(saidOf(task));
-      // A help told as a script keeps the floor: whatever we said here would cut it off.
-      if (how === undefined) return;
-      if (how) sayHint('game.hint.with', { how });
-      else sayHint('game.hint.plain');
+      sayHowTo();
     }, 120);
     return () => window.clearTimeout(t);
   }, [session.hintActive, session.index, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Say the help again (the speaker of the help's bar): the script from its first open rung, or the how-to. */
+  const sayAgain = () => {
+    if (stage.play?.kind === 'help') stage.replay();
+    else sayHowTo();
+  };
+  return { sayAgain };
 }

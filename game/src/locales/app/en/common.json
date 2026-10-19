@@ -421,7 +421,7 @@
       "UI_NUMBER_MAZE": "Tap the next square to take a step.",
       "UI_BUBBLE_POP": "Pop the bubbles in order: tap the one that comes next.",
       "UI_DOT_TO_DOT": "Tap the stars in order, or slide your finger from star to star — a line will appear between them.",
-      "UI_COLOR_MIX": "Tap a tube — a drop falls into the bowl, and the bowl shows the mix at once. ↶ takes the last drop back, 🥣 pours it all out.",
+      "UI_COLOR_MIX": "Tap a tube — a drop falls into the bowl, and the bowl shows the mix at once. Tap the bowl to take the last drop out, or a drop under it to take that one.",
       "UI_LETTER_GRID": "Drag each letter to its place in the table. Or tap a letter, and then an empty square.",
       "UI_WORD_SEARCH": "Slide your finger over a word, from its first letter to its last. Or tap the first letter and then the last one."
     },
@@ -679,7 +679,9 @@
       "with": "Here is a hint! {how}",
       "plain": "Here is a hint! Let’s look together.",
       "label": "🧚 Hint",
-      "back": "Back to the answers"
+      "open": "Open the hint",
+      "fold": "Fold the hint away",
+      "again": "Say the hint again"
     },
     "win": {
       "title": {
@@ -900,7 +902,6 @@
     "repeat": "Repeat the task",
     "sky": "Starry sky",
     "star": "Star {label}",
-    "cauldron": "Bowl",
     "paint": "Paint: {name}",
     "pie": "{filled} of {total} colored in",
     "readAloud": "Read aloud: {text}",
@@ -914,9 +915,7 @@
     "mix": {
       "sample": "Sample: {name}",
       "glitter": "Glitter: {name}",
-      "undo": "Take a drop back",
-      "empty": "Pour out",
-      "drops": "Drops in the bowl: {n} of {max}",
+      "drops": "Drops in the bowl: {n} of {max}. Tap a drop to take it out",
       "dir": {
         "lighter": "lighter",
         "darker": "darker",
@@ -925,7 +924,8 @@
         "brighter": "brighter",
         "calmer": "softer",
         "same": "the same"
-      }
+      },
+      "bowl": "The bowl — tap to take the last drop out"
     }
   },
   "map": {

@@ -1,9 +1,7 @@
-import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
 import type { HintScene } from '@/core/game/hints/types';
 import { written } from '@/core/language/marks';
 import { cn } from '@/core/utils/cn';
-import { Button } from '@/components/ui/Button';
 import { ClockFace } from '@/components/templates/ClockFace';
 import { useHintStage } from './HintStage';
 import { AlphabetScene } from './scenes/AlphabetScene';
@@ -28,11 +26,10 @@ function Scene({ scene, holes, show, round }: { scene: HintScene; holes?: Record
 /**
  * The help under the board, for whatever script is on the stage: its picture,
  * and its beats coming out one at a time as they are said — the one being
- * said stands out. While they are being said the board waits, and «Зрозуміло!»
- * lets it go; afterwards the help can be shown again.
+ * said stands out. It is said again by the speaker of the help's bar
+ * (`HelpArea`); folding the help lets a waiting board go.
  */
 export function HintPanel() {
-  const t = useT();
   const stage = useHintStage();
   if (!stage?.play || stage.play.kind !== 'help') return null;
   const { play, at, playing, round } = stage;
@@ -64,17 +61,6 @@ export function HintPanel() {
           </motion.li>
         ))}
       </ol>
-      <div className={styles.actions}>
-        {playing ? (
-          <Button icon="👍" onClick={stage.stop}>
-            {t('tpl.lessonOk')}
-          </Button>
-        ) : (
-          <Button variant="ghost" icon="🔁" onClick={stage.replay}>
-            {t('tpl.lessonReplay')}
-          </Button>
-        )}
-      </div>
     </div>
   );
 }

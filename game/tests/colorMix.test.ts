@@ -77,9 +77,6 @@ test('colour mixer: slips are counted quietly, and only these', () => {
   assert.equal(slips.dropped('white', { blue: 2, white: 4 }), true);
   assert.equal(slips.dropped('white', { blue: 2, white: 5 }), false);
   assert.equal(slips.dropped('white', { blue: 2, white: 7 }), true);
-  // Pouring out a bowl that could have been it is one; a nearly empty one is not.
-  assert.equal(slips.emptied({ red: 1, white: 3 }), true);
-  assert.equal(slips.emptied({ red: 1 }), false);
 });
 
 test('colour mixer: what the table and shelf hold', () => {

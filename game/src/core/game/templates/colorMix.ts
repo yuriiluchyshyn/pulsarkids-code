@@ -131,7 +131,7 @@ export function directionTo(mix: string | null, target: string): MixDirection | 
  * The quiet count of slips that opens the ladder of hints — never a sound and
  * never a shake: a paint the recipe has not got (once for each such tube);
  * two drops more than the recipe without its colour, and again every three
- * after; a bowl poured out that held at least as many drops as the recipe.
+ * after. Taking a drop out is never one.
  */
 export class MixSlips {
   private readonly recipe: Drops;
@@ -154,12 +154,5 @@ export class MixSlips {
       return true;
     }
     return false;
-  }
-
-  /** The bowl was poured out. Was there enough in it to have been the colour? */
-  emptied(drops: Drops): boolean {
-    // A fresh bowl is counted afresh.
-    this.nextOver = dropCount(this.recipe) + 2;
-    return dropCount(drops) >= dropCount(this.recipe);
   }
 }

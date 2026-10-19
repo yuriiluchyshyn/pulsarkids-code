@@ -78,6 +78,11 @@
 /* A bowl seen from above: a rim, and the paint inside it. */
 .bowl {
   position: relative;
+  display: block;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   width: clamp(104px, 32vw, 136px);
   aspect-ratio: 1;
   border: 8px solid #e5e7eb;
@@ -115,6 +120,19 @@
   border-left: 3px solid rgba(255, 255, 255, 0.9);
 }
 
+/* The bowl asks to be tapped (full, or something in it the recipe does not want): its rim lights. */
+.bowl.lit {
+  border-color: var(--accent);
+}
+
+.bowl.lit::after {
+  display: none;
+}
+
+.bowl:disabled {
+  cursor: default;
+}
+
 .bowlDone {
   border-color: #fde68a;
 }
@@ -144,34 +162,13 @@
   }
 }
 
-/* How full the bowl is: a dot a drop, no numbers. */
-.dots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 3px;
-  max-width: clamp(104px, 32vw, 136px);
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--surface-ink) 22%, transparent);
-}
-
-.dotOn {
-  background: var(--accent);
-}
-
 .tubes {
   display: grid;
   gap: 8px;
 }
 
 .tube,
-.glitterButton,
-.action {
+.glitterButton {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -192,13 +189,8 @@
 }
 
 .tube:disabled,
-.glitterButton:disabled,
-.action:disabled {
+.glitterButton:disabled {
   cursor: default;
-}
-
-.action:disabled {
-  opacity: 0.4;
 }
 
 .blob {
@@ -299,15 +291,76 @@
   gap: 10px;
 }
 
-.action {
-  flex-direction: row;
-  gap: 8px;
-  min-height: 56px;
-  font-size: 1.3rem;
+/* ---- Drops ---- */
+.droplet {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.action .label {
-  font-size: 0.85rem;
+/* Over a tube: its drops in the bowl (and, with the last hint, the outlines of those still wanted). */
+.marks {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+  width: 92%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.mark {
+  width: 9px;
+  height: 12px;
+}
+
+/* The drops in the bowl, in the order they fell, then the room left. */
+.drops {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 8px 6px;
+  border-radius: var(--radius);
+  color: color-mix(in srgb, var(--surface-ink) 30%, transparent);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+.dropSlot {
+  width: 17px;
+  height: 22px;
+  transition: transform 0.15s ease;
+}
+
+.dropRoom {
+  opacity: 0.6;
+}
+
+/* Held: the drops grow, and the one under the finger rises — let go, and it is taken out. */
+.dropsHeld {
+  gap: 2px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.dropsHeld .dropSlot {
+  width: 24px;
+  height: 31px;
+}
+
+.dropsHeld .dropRoom {
+  display: none;
+}
+
+.dropPicked {
+  transform: translateY(-8px) scale(1.45);
 }
 
 /* ---- Glitters: an effect over the colour, never a colour of their own ---- */
