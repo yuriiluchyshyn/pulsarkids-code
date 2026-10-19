@@ -206,6 +206,16 @@ export class AudioEngine {
   }
 
   /**
+   * "No room": a tap that cannot be taken (the mixer's bowl already holds
+   * every drop the colour needs). Two short muffled knocks on one low note —
+   * a closed door, not a mistake.
+   */
+  blocked(): void {
+    this.tone({ freq: 196, type: 'square', duration: 0.06, gain: 0.14 });
+    this.tone({ freq: 196, type: 'triangle', start: 0.11, duration: 0.09, gain: 0.3, glideTo: 174.61 });
+  }
+
+  /**
    * Soft "aww, not quite" cue for a wrong answer — a gentle descending
    * two-note sigh. Clearly reads as "sad / try again" while staying warm and
    * cartoonish, never a harsh buzzer (Zero-Aggression UX).

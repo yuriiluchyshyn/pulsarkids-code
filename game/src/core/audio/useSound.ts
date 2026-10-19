@@ -8,6 +8,7 @@ type SfxName =
   | 'success'
   | 'gentle'
   | 'listen'
+  | 'blocked'
   | 'sad'
   | 'pop'
   | 'crunch'

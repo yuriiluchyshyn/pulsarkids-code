@@ -128,31 +128,29 @@ export function directionTo(mix: string | null, target: string): MixDirection | 
 }
 
 /**
- * The quiet count of slips that opens the ladder of hints — never a sound and
- * never a shake: a paint the recipe has not got (once for each such tube);
- * two drops more than the recipe without its colour, and again every three
- * after. Taking a drop out is never one.
+ * The quiet count of slips that opens the ladder of hints — never a shake: a
+ * paint the recipe has not got (once for each such tube); a drop tapped into
+ * a bowl that already holds as many as the colour needs, and again every
+ * three such taps after. Taking a drop out is never one.
  */
 export class MixSlips {
   private readonly recipe: Drops;
   private foreign = new Set<string>();
-  private nextOver: number;
+  private overflows = 0;
 
   constructor(recipe: Drops) {
     this.recipe = recipe;
-    this.nextOver = dropCount(recipe) + 2;
   }
 
-  /** A drop of `tube` made the bowl `drops`. Is it a slip? */
-  dropped(tube: string, drops: Drops): boolean {
-    if (!(tube in this.recipe) && !this.foreign.has(tube)) {
-      this.foreign.add(tube);
-      return true;
-    }
-    if (dropCount(drops) >= this.nextOver) {
-      this.nextOver += 3;
-      return true;
-    }
-    return false;
+  /** A drop of `tube` went into the bowl. Is it a slip? */
+  dropped(tube: string): boolean {
+    if (tube in this.recipe || this.foreign.has(tube)) return false;
+    this.foreign.add(tube);
+    return true;
+  }
+
+  /** A drop was tapped with the bowl full and was not taken. Is it a slip? */
+  overflow(): boolean {
+    return this.overflows++ % 3 === 0;
   }
 }

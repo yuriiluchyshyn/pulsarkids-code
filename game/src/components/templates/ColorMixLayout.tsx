@@ -72,12 +72,13 @@ const HOLD_MS = 350;
 
 /**
  * The drops in the bowl, in the order they fell, then the outlines of those the
- * colour still needs — as many as the recipe has, so the row tells how many
- * drops it takes (more may go in; they stand past the outlines). A tap on
+ * colour still needs — as many as the recipe has, and no more go in. Where the
+ * colour sparkles, its glitter has a place at the end too: an outline until a
+ * glitter is chosen, then that glitter. A tap on
  * a drop takes it out. A finger held on the row makes the drops big; sliding
  * it left and right picks one, and lifting it takes that one out.
  */
-function DropRow({ poured, colors, need, blinking, disabled, onRemove }: { poured: string[]; colors: Record<string, string>; need: number; blinking: (i: number) => boolean; disabled: boolean; onRemove: (i: number) => void }) {
+function DropRow({ poured, colors, need, glitter, blinking, disabled, onRemove }: { poured: string[]; colors: Record<string, string>; need: number; glitter: { chosen: GlitterId | null } | null; blinking: (i: number) => boolean; disabled: boolean; onRemove: (i: number) => void }) {
   const t = useT();
   const [held, setHeld] = useState(false);
   const [pick, setPick] = useState<number | null>(null);
@@ -149,6 +150,11 @@ function DropRow({ poured, colors, need, blinking, disabled, onRemove }: { poure
           <Droplet color="currentColor" ghost />
         </span>
       ))}
+      {glitter && (
+        <span className={cn(styles.dropSlot, styles.glitterSlot, !glitter.chosen && styles.glitterRoom)}>
+          <GlitterLayer kind={glitter.chosen} />
+        </span>
+      )}
     </div>
   );
 }
@@ -219,8 +225,8 @@ function GlitterButton({ glitter, chosen, onTap, disabled, lit, faded, ghost }: 
  */
 export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: LayoutProps<ColorMixPayload>) {
   const t = useT();
-  const { target, tubes, glitters, recipe, maxDrops, boards } = payload;
-  const { playCode } = useSound();
+  const { target, tubes, glitters, recipe, boards } = payload;
+  const { play, playCode } = useSound();
   // The drops in the order they fell: the row under the bowl shows them so.
   const [poured, setPoured] = useState<string[]>([]);
   const [glitter, setGlitter] = useState<GlitterId | null>(null);
@@ -233,7 +239,9 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
   const drops = useMemo(() => poured.reduce<Drops>((all, id) => ({ ...all, [id]: (all[id] ?? 0) + 1 }), {}), [poured]);
   const mix = useMemo(() => mixColor(drops, tubeColors), [drops, tubeColors]);
   const goal = { recipe, color: target.color, glitter: target.glitter ?? null };
-  const full = poured.length >= maxDrops;
+  // The bowl takes as many drops as the colour needs, and no more.
+  const need = dropCount(recipe);
+  const full = poured.length >= need;
 
   // What the ladder has opened on the board so far (and keeps for the rest of the task).
   const rung = hintActive ? Math.max(0, hintRung ?? 0) : -1;
@@ -252,12 +260,17 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
   };
 
   const drop = (id: string) => {
-    if (solved || full) return;
+    if (solved) return;
+    if (full) {
+      // No room: the drop is not taken, and a closed door says so.
+      play('blocked');
+      if (slips.current.overflow()) callbacks.onMistake({ quiet: true });
+      return;
+    }
     playCode('SND_DROP_SLOT');
     const next = [...poured, id];
     setPoured(next);
-    const counts = next.reduce<Drops>((all, x) => ({ ...all, [x]: (all[x] ?? 0) + 1 }), {});
-    if (slips.current.dropped(id, counts)) callbacks.onMistake({ quiet: true });
+    if (slips.current.dropped(id)) callbacks.onMistake({ quiet: true });
     settle(next, glitter);
   };
 
@@ -346,7 +359,7 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
         </div>
       </div>
 
-      <DropRow poured={poured} colors={tubeColors} need={dropCount(recipe)} blinking={(i) => ghosts && extra(i)} disabled={solved} onRemove={remove} />
+      <DropRow poured={poured} colors={tubeColors} need={need} glitter={target.glitter ? { chosen: glitter } : null} blinking={(i) => ghosts && extra(i)} disabled={solved} onRemove={remove} />
 
       {/* Five tubes stand in one row; six to eight in two. */}
       <div className={styles.tubes} style={{ gridTemplateColumns: `repeat(${tubes.length <= 5 ? tubes.length : Math.ceil(tubes.length / 2)}, 1fr)` }}>

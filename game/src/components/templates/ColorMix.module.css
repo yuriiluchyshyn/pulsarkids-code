@@ -359,6 +359,33 @@
   display: none;
 }
 
+/* The glitter's place at the end of the row: a dashed ring until one is chosen. */
+.glitterSlot {
+  position: relative;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #9ca3af;
+  overflow: hidden;
+}
+
+.glitterSlot .twinkle {
+  top: 8%;
+  right: 8%;
+  font-size: 0.7rem;
+}
+
+.glitterRoom {
+  background: none;
+  border: 2px dashed currentColor;
+}
+
+.dropsHeld .glitterSlot {
+  display: none;
+}
+
 .dropPicked {
   transform: translateY(-8px) scale(1.45);
 }

@@ -1,5 +1,8 @@
 /* What is said about the task, a toast pinned to the bottom of the screen (`BoardDock.tsx`). */
 .dock {
+  /* The help's own tint, so it stands out from the board behind it. */
+  --hint-bg: color-mix(in srgb, var(--primary) 16%, var(--surface));
+  --hint-edge: color-mix(in srgb, var(--primary) 55%, transparent);
   position: fixed;
   left: 50%;
   bottom: calc(10px + env(safe-area-inset-bottom));
@@ -39,15 +42,17 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px 10px 10px;
+  border: 2px solid var(--hint-edge);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--hint-bg);
   box-shadow: var(--shadow-lg);
 }
 
 /* Folded: one slim bar at the bottom — there is a hint, tap to see it. */
 .helpFolded {
+  border: 2px solid var(--hint-edge);
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--hint-bg);
   box-shadow: var(--shadow-lg);
 }
 

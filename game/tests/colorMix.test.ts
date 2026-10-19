@@ -69,14 +69,11 @@ test('colour mixer: the arrow of the compare hint', () => {
 test('colour mixer: slips are counted quietly, and only these', () => {
   const slips = new MixSlips({ red: 1, white: 3 });
   // A paint the recipe has not got — once for that tube.
-  assert.equal(slips.dropped('blue', { blue: 1 }), true);
-  assert.equal(slips.dropped('blue', { blue: 2 }), false);
-  assert.equal(slips.dropped('white', { blue: 2, white: 1 }), false);
-  // Recipe 4 drops: the sixth drop is a slip, then every third.
-  assert.equal(slips.dropped('white', { blue: 2, white: 3 }), false);
-  assert.equal(slips.dropped('white', { blue: 2, white: 4 }), true);
-  assert.equal(slips.dropped('white', { blue: 2, white: 5 }), false);
-  assert.equal(slips.dropped('white', { blue: 2, white: 7 }), true);
+  assert.equal(slips.dropped('blue'), true);
+  assert.equal(slips.dropped('blue'), false);
+  assert.equal(slips.dropped('white'), false);
+  // A tap on a full bowl: the first is a slip, then every third.
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(() => slips.overflow()), [true, false, false, true, false, false, true]);
 });
 
 test('colour mixer: what the table and shelf hold', () => {

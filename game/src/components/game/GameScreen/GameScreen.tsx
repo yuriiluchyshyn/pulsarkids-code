@@ -1,7 +1,7 @@
 import { useT } from '@/core/translator';
 import { written } from '@/core/language/marks';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSound } from '@/core/audio/useSound';
 import { useVoiceStopsOnLeave, voice } from '@/core/audio/voice';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
@@ -75,6 +75,19 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   // The one player of hint scripts (`components/hints`): the help, and what is read out over a solved board.
   const stage = useHintStageState();
   const coaching = coachingTip || lessonOpen || stage.locked;
+
+  // A help said to its end folds itself to the bar: the board is the child's again.
+  const helpSaid = useRef(false);
+  useEffect(() => {
+    const saying = stage.playing && stage.play?.kind === 'help';
+    if (saying) helpSaid.current = true;
+    else if (helpSaid.current && stage.play?.kind === 'help') {
+      helpSaid.current = false;
+      const key = `${session.index}:${session.hintRung}`;
+      // Put away with its cross, it stays away.
+      setHelpSet((set) => (set?.key === key && set.how === 'closed' ? set : { key, how: 'folded' }));
+    } else helpSaid.current = false;
+  }, [stage.playing, stage.play]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rest = useScreenRest({ phase, session, onPlayAgain });
   const { blocked } = rest;
