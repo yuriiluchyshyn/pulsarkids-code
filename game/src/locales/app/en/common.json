@@ -1019,7 +1019,7 @@
     },
     "gift": {
       "title": "{name} as a gift 🎁",
-      "text": "With the code {code}, {name} is free — no payment and no limits."
+      "text": "With the code {code}, {name} is free — no payment and no card."
     },
     "section": {
       "title": "Subscription",
@@ -1167,6 +1167,28 @@
       "remove": "Remove the card {card}?",
       "removeDefault": "Remove the card {card}? Your other card will pay for the subscription from now on.",
       "removeYes": "Yes, remove"
+    },
+    "now": {
+      "status": {
+        "active": "Active",
+        "trial": "Free trial",
+        "pastDue": "Payment failed",
+        "cancelled": "Cancelled",
+        "gift": "Gift",
+        "free": "Free",
+        "none": "Not chosen"
+      },
+      "kids": "Children",
+      "period": "Billing",
+      "next": "Next charge",
+      "trialEnd": "Free until",
+      "ends": "Active until",
+      "giftEnds": "Gift until",
+      "code": "Code",
+      "perDay": "Play per day",
+      "noBilling": "No payment details — no card needed.",
+      "noneText": "Choose a plan to open the game for the whole family.",
+      "choose": "Choose a plan"
     }
   }
 }

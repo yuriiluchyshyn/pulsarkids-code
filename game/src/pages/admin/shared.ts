@@ -23,6 +23,11 @@ const ERRORS: Record<string, string> = {
   code_taken: 'Посилання з таким кодом уже є — впиши інший код.',
   invalid_availability: 'Правила доступності не збережено: сервер їх не розібрав.',
   link_not_found: 'Цього посилання вже немає.',
+  offer_not_found: 'У Stripe немає промокоду з таким кодом. Перевір написання або створи його в купоні (Promotion codes).',
+  invalid_offer: 'Кількість дітей — від 1 до 20, період — рік або місяць.',
+  stripe_mode_not_ready: 'Для цього режиму на сервері ще немає всіх трьох ключів Stripe.',
+  billing_off: 'Stripe не підключено: на сервері немає STRIPE_SECRET_KEY.',
+  billing_unreachable: 'Stripe не відповів — спробуй ще раз.',
 };
 
 export function errorText(err: unknown): string {

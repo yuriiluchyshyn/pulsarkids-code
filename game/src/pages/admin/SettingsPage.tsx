@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { adminApi, type BillingStatus, type ProductSettings } from '@/core/account/api/client';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { adminApi, type BillingStatus, type ProductSettings, type SettingsChange, type StripeMode, type StripeSideStatus } from '@/core/account/api/client';
 import { errorText } from './shared';
 import { siteOrigin, trialUrl } from './links';
 import { Route, Routes } from 'react-router-dom';
@@ -79,22 +79,33 @@ function TrialVoice({ adminKey, settings, onSaved }: { adminKey: string; setting
   );
 }
 
+/** Billing as the owner chooses it: off, or on — through the sandbox or with real money. */
+type Billing = 'off' | StripeMode;
+
+const BILLING_CHOICES: { id: Billing; icon: string; label: string; text: string }[] = [
+  { id: 'off', icon: '⏸️', label: 'Вимкнено', text: 'Усе безкоштовно, про оплату ніде нічого не видно.' },
+  { id: 'test', icon: '🧪', label: 'Тестовий', text: 'Пейвол і оплата працюють, але через sandbox Stripe: гроші не списуються, лише тестові картки.' },
+  { id: 'live', icon: '💰', label: 'Продакшн', text: 'Справжні картки й справжні гроші на твій рахунок у Stripe.' },
+];
+
 /**
- * The paid mode — one switch for everything about paying. Off (the default):
- * Pulsar Kids is wholly free and nothing of paying is seen anywhere — the site
- * has no page of prices and no link to it, the API serves no plans, the game
- * shows no limit and no paywall. On: the page of prices and, as they are built,
- * Checkout, the 15-minute limit of the free plan and the paywall. The site and
- * the game learn it from `GET /api/health` (`features.paid`) within half a minute.
+ * Billing — one choice for everything about paying. Off (the default): Pulsar
+ * Kids is wholly free and nothing of paying is seen anywhere — the site has no
+ * page of prices and no link to it, the API serves no plans, the game shows no
+ * limit and no paywall. On, through one side of Stripe: the sandbox (test cards,
+ * no money) or production (real money); a side whose keys are not all set on the
+ * server cannot be chosen. The site and the game learn it within half a minute.
  */
-function PaidModeSwitch({ adminKey, settings, onSaved }: { adminKey: string; settings: ProductSettings; onSaved: (next: ProductSettings) => void }) {
-  const saved = settings.paidMode === true;
-  const [wanted, setWanted] = useState(saved);
+function BillingSwitch({ adminKey, settings, onSaved }: { adminKey: string; settings: ProductSettings; onSaved: (next: ProductSettings) => void }) {
+  const saved: Billing = settings.paidMode ? settings.stripeMode ?? 'test' : 'off';
+  const [wanted, setWanted] = useState<Billing>(saved);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const changed = wanted !== saved;
+  const ready = (mode: StripeMode) => settings.modes?.[mode] === true;
+  const charging = settings.chargingSubscriptions ?? { test: 0, live: 0 };
 
-  // What the server has is what the box shows once it has answered.
+  // What the server has is what the choice shows once it has answered.
   useEffect(() => setWanted(saved), [saved]);
 
   const save = async (e: FormEvent) => {
@@ -102,11 +113,13 @@ function PaidModeSwitch({ adminKey, settings, onSaved }: { adminKey: string; set
     setBusy(true);
     setNote(null);
     try {
-      const next = (await adminApi.saveSettings(adminKey, { paidMode: wanted })).settings;
+      const change: SettingsChange = wanted === 'off' ? { paidMode: false } : { paidMode: true, stripeMode: wanted };
+      const next = (await adminApi.saveSettings(adminKey, change)).settings;
       onSaved(next);
-      // An API older than this switch answers without it: say so rather than pretend it was kept.
-      if (next.paidMode !== wanted) setNote({ ok: false, text: 'Сервер не зберіг перемикач — схоже, запущено стару версію API. Перезбери й перезапусти бекенд.' });
-      else setNote({ ok: true, text: wanted ? '✓ Платний режим увімкнено' : '✓ Платний режим вимкнено — усе безкоштовно' });
+      const now: Billing = next.paidMode ? next.stripeMode ?? 'test' : 'off';
+      // An API older than this choice answers without it: say so rather than pretend it was kept.
+      if (now !== wanted) setNote({ ok: false, text: 'Сервер не зберіг вибір — схоже, запущено стару версію API. Перезбери й перезапусти бекенд.' });
+      else setNote({ ok: true, text: wanted === 'off' ? '✓ Білінг вимкнено — усе безкоштовно' : wanted === 'live' ? '✓ Увімкнено продакшн — справжні гроші' : '✓ Увімкнено тестовий режим' });
     } catch (err) {
       setNote({ ok: false, text: errorText(err) });
     } finally {
@@ -114,55 +127,67 @@ function PaidModeSwitch({ adminKey, settings, onSaved }: { adminKey: string; set
     }
   };
 
+  const current = BILLING_CHOICES.find((c) => c.id === saved)!;
   return (
     <form className={styles.editor} onSubmit={save}>
-      <h2>💳 Платний режим {saved ? '— увімкнено' : '— вимкнено'}</h2>
+      <h2>
+        💳 Білінг — {current.icon} {current.label.toLowerCase()}
+      </h2>
       <p className={styles.meta}>
-        <b>Вимкнено</b> — Pulsar Kids повністю безкоштовний, і про оплату ніде нічого не видно: на сайті немає сторінки
-        цін і посилань на неї, API не віддає плани, у грі немає ліміту й пейволу.
-      </p>
-      <p className={styles.meta}>
-        <b>Увімкнено</b> — сторінка цін на сайті (
+        Увімкнений білінг — це сторінка цін на сайті (
         <a href={`${siteOrigin()}/pricing/`} target="_blank" rel="noreferrer">
           <code>/pricing/</code>
         </a>
-        , <code>/en/pricing/</code>, <code>/pl/pricing/</code>) з планами зі Stripe, а коли їх буде зроблено, — оплата
-        через Stripe, ліміт безкоштовного плану й пейвол у грі. Зміна діє на сайті й у грі протягом пів хвилини.
+        ), пейвол, оплата й ліміт безкоштовного плану в грі. Зміна діє на сайті й у грі протягом пів хвилини.
       </p>
-      <label className={styles.radio}>
-        <input
-          type="checkbox"
-          checked={wanted}
-          disabled={busy}
-          onChange={(e) => {
-            setWanted(e.target.checked);
-            setNote(null);
-          }}
-        />
-        <span>
-          <b>Увімкнути платний режим</b>
-        </span>
-      </label>
-      {changed && wanted && (
+      <div className={styles.modeChoices} role="radiogroup" aria-label="Білінг">
+        {BILLING_CHOICES.map((choice) => {
+          const blocked = choice.id !== 'off' && !ready(choice.id);
+          return (
+            <label key={choice.id} className={wanted === choice.id ? `${styles.modeChoice} ${styles.modeChoiceOn}` : styles.modeChoice} data-mode={choice.id} aria-disabled={blocked || undefined}>
+              <input
+                type="radio"
+                name="billing"
+                checked={wanted === choice.id}
+                disabled={busy || blocked}
+                onChange={() => {
+                  setWanted(choice.id);
+                  setNote(null);
+                }}
+              />
+              <strong>
+                {choice.icon} {choice.label}
+              </strong>
+              <small>{choice.text}</small>
+              {blocked && <small className={styles.modeBlocked}>Немає ключів на сервері — див. картку Stripe нижче.</small>}
+            </label>
+          );
+        })}
+      </div>
+      {changed && wanted === 'live' && (
         <p className={styles.warn}>
-          ⚠️ Після збереження всі відвідувачі побачать на сайті сторінку цін і посилання «Ціни», а API почне віддавати
-          плани зі Stripe. Коли буде зроблено оплату, ліміт і пейвол, вони теж запрацюють одразу. Переконайся, що ціни й
-          тексти в Stripe готові.
+          ⚠️ Після збереження сім’ї платитимуть <b>справжніми грошима</b>. Переконайся, що в бойовому Stripe є плани й ціни (картка нижче), акаунт
+          активовано, а вебхук налаштовано. Тестові підписки й тестові офери в продакшн не переходять; вибраний безкоштовний план і подарунки від тебе (🎁)
+          — переходять.
         </p>
       )}
-      {changed && !wanted && (
+      {changed && wanted === 'test' && saved === 'live' && (
         <p className={styles.warn}>
-          ⚠️ Після збереження вимкнеться все, що стосується оплати: сторінка цін і посилання на неї, вікно з планами й
-          оплата в кабінеті батьків, вибір і зміна плану, портал Stripe — і Pulsar Kids стане повністю безкоштовним для
-          всіх.
-          {settings.chargingSubscriptions > 0 && (
+          ⚠️ Нові оплати підуть у sandbox, але <b>{charging.live} бойових підписок</b> і далі списуватимуть гроші — перемикання їх не зупиняє. Сім’ї з
+          бойовою підпискою в тестовому режимі побачать пейвол, доки не повернеш продакшн.
+        </p>
+      )}
+      {changed && wanted === 'off' && (
+        <p className={styles.warn}>
+          ⚠️ Після збереження вимкнеться все, що стосується оплати: сторінка цін і посилання на неї, вікно з планами й оплата в кабінеті батьків, вибір
+          і зміна плану, портал Stripe — і Pulsar Kids стане повністю безкоштовним для всіх.
+          {charging.live + charging.test > 0 && (
             <>
               {' '}
               <b>
-                Але {settings.chargingSubscriptions} підписок у Stripe продовжать списувати гроші — вимкнення режиму їх не
-                скасовує.
+                Але підписки в Stripe продовжать списувати гроші ({charging.live} бойових, {charging.test} тестових) — вимкнення їх не скасовує.
               </b>{' '}
-              Скасуй їх у Stripe (Billing → Subscriptions), якщо треба. Рахунки за списання й далі надходитимуть сім’ям.
+              Скасуй їх у Stripe (Billing → Subscriptions), якщо треба.
             </>
           )}
         </p>
@@ -251,10 +276,59 @@ function InvoiceEmails({ adminKey, settings, onSaved }: { adminKey: string; sett
   );
 }
 
+/** The environment variables of each side of Stripe on the server (`pulsarkids-api` in Vercel). */
+const SIDE_VARS: Record<StripeMode, { secret: string; publishable: string; webhook: string }> = {
+  test: { secret: 'STRIPE_SECRET_KEY', publishable: 'STRIPE_PUBLISHABLE_KEY', webhook: 'STRIPE_WEBHOOK_SECRET' },
+  live: { secret: 'STRIPE_LIVE_SECRET_KEY', publishable: 'STRIPE_LIVE_PUBLISHABLE_KEY', webhook: 'STRIPE_LIVE_WEBHOOK_SECRET' },
+};
+
+/** One side of Stripe: its keys, the account they open, and what its catalogue holds. */
+function StripeSide({ mode, side, chosen }: { mode: StripeMode; side: StripeSideStatus | undefined; chosen: boolean }) {
+  const vars = SIDE_VARS[mode];
+  const dashboard = `https://dashboard.stripe.com/${side?.account?.id ? `${side.account.id}/` : ''}${mode === 'live' ? '' : 'test/'}`;
+  const check = (ok: boolean | undefined, text: ReactNode) => (
+    <li className={ok ? styles.checkOk : styles.checkNo}>
+      <span aria-hidden>{ok ? '✓' : '✗'}</span> {text}
+    </li>
+  );
+  return (
+    <div className={chosen ? `${styles.side} ${styles.sideChosen}` : styles.side}>
+      <h3>
+        {mode === 'live' ? '💰 Продакшн' : '🧪 Тестовий (sandbox)'}
+        {chosen && <span className={styles.pillOn}>вибрано</span>}
+      </h3>
+      <ul className={styles.checks}>
+        {check(side?.keys?.secret, <>секретний ключ <code>{vars.secret}</code></>)}
+        {check(side?.keys?.publishable, <>публічний ключ <code>{vars.publishable}</code></>)}
+        {check(side?.keys?.webhook, <>секрет вебхука <code>{vars.webhook}</code></>)}
+        {side?.configured && side.ok === false && check(false, <>Stripe не прийняв ключ: {side.detail}</>)}
+        {side?.ok && check(true, <>акаунт <code>{side.account?.id}</code>{side.account?.name ? ` (${side.account.name})` : ''}{side.account?.country ? `, ${side.account.country}` : ''}</>)}
+        {side?.ok && mode === 'live' && check(side.charges, side.charges ? 'акаунт активовано — Stripe приймає платежі' : <>акаунт не активовано — заверши активацію в <a href={`${dashboard}account/onboarding`} target="_blank" rel="noreferrer">Stripe ↗</a></>)}
+        {side?.ok && check(!!side.plans, side.plans ? `планів у каталозі: ${side.plans}; регіони: ${side.regions?.join(', ')}` : <>немає планів — запусти <code>node scripts/stripe-setup.mjs{mode === 'live' ? ' --live' : ''}</code></>)}
+      </ul>
+      {side?.ok && (
+        <p className={styles.meta}>
+          <a href={`${dashboard}products`} target="_blank" rel="noreferrer">
+            Product catalog ↗
+          </a>{' '}
+          ·{' '}
+          <a href={`${dashboard}coupons`} target="_blank" rel="noreferrer">
+            Coupons ↗
+          </a>{' '}
+          ·{' '}
+          <a href={`${dashboard}workbench/webhooks`} target="_blank" rel="noreferrer">
+            Webhooks ↗
+          </a>
+        </p>
+      )}
+    </div>
+  );
+}
+
 /**
- * The connection to Stripe, read-only: which mode the server's key is for, the
- * account it opens, and what the catalogue holds — the plans are edited in
- * Stripe itself. The key itself never leaves the server.
+ * The connection to Stripe, read-only: both sides — the sandbox and real money —
+ * with their keys, the account each opens, and what each catalogue holds; the
+ * plans are edited in Stripe itself. No key ever leaves the server.
  */
 function StripeStatus({ adminKey }: { adminKey: string }) {
   const [status, setStatus] = useState<BillingStatus | null>(null);
@@ -279,41 +353,17 @@ function StripeStatus({ adminKey }: { adminKey: string }) {
       <h2>🔌 Stripe</h2>
       {error && <p className={styles.noteErr}>{error}</p>}
       {!status && !error && <p className={styles.meta}>Перевіряю з’єднання…</p>}
-      {status && !status.configured && (
-        <p className={styles.noteErr}>
-          На сервері немає ключа <code>STRIPE_SECRET_KEY</code> — оплата вимкнена.
-        </p>
+      {status && (
+        <div className={styles.sides}>
+          {(['test', 'live'] as const).map((mode) => (
+            <StripeSide key={mode} mode={mode} side={status.modes?.[mode]} chosen={status.mode === mode} />
+          ))}
+        </div>
       )}
-      {status?.configured && status.ok === false && <p className={styles.noteErr}>Stripe не прийняв ключ: {status.detail}</p>}
-      {status?.ok && (
-        <>
-          <p className={styles.meta}>
-            {status.mode === 'live' ? '🟢 Бойовий режим — справжні гроші' : '🧪 Тестовий режим (sandbox) — гроші не списуються'} · акаунт{' '}
-            <code>{status.account?.id}</code>
-            {status.account?.name ? ` (${status.account.name})` : ''}
-            {status.account?.country ? `, ${status.account.country}` : ''}
-          </p>
-          {status.plans ? (
-            <p className={styles.noteOk}>
-              ✓ Планів у каталозі: {status.plans}; регіони цін: {status.regions?.join(', ')}
-            </p>
-          ) : (
-            <p className={styles.noteErr}>
-              У Stripe немає жодного плану Pulsar Kids. Запусти <code>node scripts/stripe-setup.mjs</code>.
-            </p>
-          )}
-          <p className={styles.meta}>
-            Плани, ціни й «що входить» живуть у Stripe — сторінка цін і гра беруть їх звідти (за 5 хвилин після зміни).
-            Редагувати:{' '}
-            <a href={`https://dashboard.stripe.com/${status.mode === 'live' ? '' : 'test/'}products`} target="_blank" rel="noreferrer">
-              Stripe → Product catalog
-            </a>
-            . Тексти трьома мовами — у metadata продукту (<code>name_uk</code>, <code>tagline_pl</code>,{' '}
-            <code>feature_1_en</code>…), числа — <code>daily_minutes</code>, <code>trial_days</code>,{' '}
-            <code>children_included</code>; регіон ціни — у metadata ціни (<code>region</code>, <code>countries</code>).
-          </p>
-        </>
-      )}
+      <p className={styles.meta}>
+        Плани, ціни й «що входить» живуть у Stripe, окремо в кожному режимі — сторінка цін і гра беруть їх із вибраного (за 5 хвилин після зміни).
+        Ключі задаються на сервері (Vercel → <code>pulsarkids-api</code> → Environment Variables), сюди вони не потрапляють.
+      </p>
       <div className={styles.actions}>
         <button type="button" className={styles.btn} onClick={() => void load()}>
           Перевірити ще раз
@@ -383,7 +433,7 @@ function MainSettings({ adminKey }: { adminKey: string }) {
 
       {settings && (
         <section className={styles.gamesSection}>
-          <PaidModeSwitch adminKey={adminKey} settings={settings} onSaved={show} />
+          <BillingSwitch adminKey={adminKey} settings={settings} onSaved={show} />
         </section>
       )}
 
@@ -394,7 +444,7 @@ function MainSettings({ adminKey }: { adminKey: string }) {
       )}
 
       <section className={styles.gamesSection}>
-        <StripeStatus adminKey={adminKey} />
+        <StripeStatus key={settings ? `${settings.paidMode}:${settings.stripeMode}` : ''} adminKey={adminKey} />
       </section>
 
       {settings && (

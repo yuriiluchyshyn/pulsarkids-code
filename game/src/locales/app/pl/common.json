@@ -1069,7 +1069,7 @@
     },
     "gift": {
       "title": "{name} w prezencie 🎁",
-      "text": "Z kodem {code} {name} działa za darmo — bez płatności i bez ograniczeń."
+      "text": "Z kodem {code} {name} jest bezpłatny — bez płatności i bez karty."
     },
     "section": {
       "title": "Subskrypcja",
@@ -1217,6 +1217,28 @@
       "remove": "Usunąć kartę {card}?",
       "removeDefault": "Usunąć kartę {card}? Subskrypcję będzie odtąd opłacać Twoja inna karta.",
       "removeYes": "Tak, usuń"
+    },
+    "now": {
+      "status": {
+        "active": "Aktywna",
+        "trial": "Okres próbny",
+        "pastDue": "Płatność nieudana",
+        "cancelled": "Anulowana",
+        "gift": "Prezent",
+        "free": "Bezpłatny",
+        "none": "Nie wybrano"
+      },
+      "kids": "Dzieci",
+      "period": "Płatność",
+      "next": "Następne obciążenie",
+      "trialEnd": "Bezpłatnie do",
+      "ends": "Aktywna do",
+      "giftEnds": "Prezent do",
+      "code": "Kod",
+      "perDay": "Gra dziennie",
+      "noBilling": "Bez danych płatniczych — karta nie jest potrzebna.",
+      "noneText": "Wybierz plan, aby otworzyć grę dla całej rodziny.",
+      "choose": "Wybierz plan"
     }
   }
 }

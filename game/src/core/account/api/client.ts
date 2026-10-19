@@ -337,6 +337,9 @@ export interface AdminAccount {
     cancelAtPeriodEnd: boolean;
     gift: 'admin' | 'promo' | null;
     giftCode: string | null;
+    /** How many children a gift of an offer gives; null — any. */
+    giftChildren?: number | null;
+    giftUntil?: string | null;
   } | null;
   children: AdminChild[];
 }
@@ -429,9 +432,16 @@ export interface ProductSettings {
   paidMode: boolean;
   /** Whether a family gets a letter with its invoice after every payment (on by default). */
   invoiceEmails: boolean;
-  /** Accounts whose Stripe subscription still charges — Stripe goes on charging them whatever the paid mode. */
-  chargingSubscriptions: number;
+  /** Which side of Stripe the families pay through while the paid mode is on. */
+  stripeMode: StripeMode;
+  /** Which side could be chosen now: its keys are all set on the server. */
+  modes: Record<StripeMode, boolean>;
+  /** Accounts whose Stripe subscription still charges, on each side — Stripe goes on charging them whatever the paid mode. */
+  chargingSubscriptions: Record<StripeMode, number>;
 }
+
+/** Stripe's two sides: the sandbox (test cards, no money) and production (real money). */
+export type StripeMode = 'test' | 'live';
 
 /** Who hears a voice chosen in the settings: every account, or whoever plays the trial game. */
 export type SpeechAudience = 'accounts' | 'trial';
@@ -443,16 +453,73 @@ export interface CloudVoice {
   gender: string | null;
 }
 
-/** `GET /api/admin/billing`: `configured: false` — no key on the server; `ok: false` — Stripe refused it (`detail`). */
-export interface BillingStatus {
+/** One side of Stripe as the server sees it: `configured: false` — no secret key; `ok: false` — Stripe refused it (`detail`). */
+export interface StripeSideStatus {
   configured: boolean;
   ok?: boolean;
-  mode?: 'test' | 'live';
+  /** Which of the side's three keys are set on the server. */
+  keys?: { secret: boolean; publishable: boolean; webhook: boolean };
   account?: { id: string; name: string | null; country: string | null };
+  /** Stripe lets the account charge cards (production: once it is activated). */
+  charges?: boolean;
   /** How many plans the catalogue has, and its regions (from the prices' metadata). */
   plans?: number;
   regions?: string[];
   detail?: string;
+}
+
+/** `GET /api/admin/billing`: the chosen side (its status at the top level) and both sides. */
+export interface BillingStatus extends StripeSideStatus {
+  mode?: StripeMode;
+  modes?: Record<StripeMode, StripeSideStatus>;
+}
+
+/** `GET /api/admin/offers?code=…`: a promotion code as Stripe has it, with its coupon. */
+export interface StripeCode {
+  promotionCodeId: string;
+  code: string;
+  /** The code and its coupon can be used now. */
+  active: boolean;
+  timesRedeemed: number | null;
+  maxRedemptions: number | null;
+  expiresAt: string | null;
+  couponId: string | null;
+  couponName: string | null;
+  percentOff: number | null;
+  /** In minor units of `currency`. */
+  amountOff: number | null;
+  currency: string | null;
+  /** Stripe's: `forever`, `repeating` (for `durationInMonths`) or `once`. */
+  duration: 'forever' | 'repeating' | 'once' | null;
+  durationInMonths: number | null;
+  /** The coupon takes the whole price off. */
+  fullDiscount: boolean;
+  /** A 100 % coupon for ever or for some months: it can be Family with no card at all. */
+  giftable: boolean;
+}
+
+/** One of the owner's offers (`GET /api/admin/offers`). */
+export interface AdminOffer {
+  code: string;
+  promotionCodeId: string;
+  fullDiscount: boolean;
+  cardRequired: boolean;
+  children: number | null;
+  period: Period | null;
+  note: string;
+  createdAt: string;
+  /** Accounts that hold Family as a gift of this code now. */
+  gifts: number;
+  /** The code as Stripe has it now; null — it is gone from Stripe. */
+  stripe: StripeCode | null;
+}
+
+export interface OfferDraft {
+  code: string;
+  cardRequired: boolean;
+  children: number;
+  period: Period;
+  note?: string;
 }
 
 export interface SettingsChange {
@@ -462,6 +529,7 @@ export interface SettingsChange {
   /** Only the languages named change; '' goes back to the default voice. */
   voices?: Partial<Record<SpeechAudience, Partial<Record<LangCode, string>>>>;
   paidMode?: boolean;
+  stripeMode?: StripeMode;
   invoiceEmails?: boolean;
 }
 
@@ -603,6 +671,25 @@ export const adminApi = {
     return request<BillingStatus>('/api/admin/billing', { adminKey });
   },
 
+  /** The owner's offers, each with its code as Stripe has it now. */
+  listOffers(adminKey: string) {
+    return request<{ offers: AdminOffer[] }>('/api/admin/offers', { adminKey });
+  },
+
+  /** A promotion code as Stripe has it — 404 `offer_not_found` when it has none. */
+  checkOfferCode(adminKey: string, code: string) {
+    return request<StripeCode>(`/api/admin/offers?code=${encodeURIComponent(code)}`, { adminKey });
+  },
+
+  /** Makes an offer of a code (or changes it); answers every offer. */
+  saveOffer(adminKey: string, offer: OfferDraft) {
+    return request<{ offers: AdminOffer[] }>('/api/admin/offers', { method: 'PUT', adminKey, body: offer });
+  },
+
+  deleteOffer(adminKey: string, promotionCodeId: string) {
+    return request<{ offers: AdminOffer[] }>(`/api/admin/offers?id=${encodeURIComponent(promotionCodeId)}`, { method: 'DELETE', adminKey });
+  },
+
   getAvailability(adminKey: string) {
     return request<{ availability: AvailabilityRules }>('/api/admin/users?part=availability', { adminKey });
   },
@@ -655,6 +742,8 @@ export type Access = 'none' | 'free' | 'family' | 'gift';
 export interface PlanState {
   /** The owner's switch: off — nothing of paying is shown. */
   paidMode: boolean;
+  /** Stripe.js's key of the side of Stripe the owner chose (sandbox or real money); null with the paid mode off. */
+  publishableKey?: string | null;
   access: Access;
   /** The parent must choose a plan now (the paid mode is on, nothing is chosen, not the first sign-in). */
   mustChoose: boolean;
@@ -670,7 +759,14 @@ export interface PlanState {
     periodEnd: string | null;
     cancelAtPeriodEnd: boolean;
   } | null;
-  gift: { source: 'admin' | 'promo' | null; code: string | null } | null;
+  gift: {
+    source: 'admin' | 'promo' | null;
+    code: string | null;
+    /** How many children the gift gives (an offer's); null — any number. */
+    children?: number | null;
+    /** When a gift of some months ends; null — no end of its own. */
+    until?: string | null;
+  } | null;
 }
 
 /** `POST /api/billing/children/preview`: what adding children costs now. Amounts are in minor units. */

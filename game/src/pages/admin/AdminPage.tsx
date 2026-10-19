@@ -5,6 +5,7 @@ import { adminApi } from '@/core/account/api/client';
 import { AccountsPage } from './AccountsPage';
 import { FeedbackPage } from './FeedbackPage';
 import { LinksPage } from './LinksPage';
+import { OffersPage } from './OffersPage';
 import { ReportsPage } from './ReportsPage';
 import { SettingsPage } from './SettingsPage';
 import { AdminShell } from './AdminShell';
@@ -19,6 +20,7 @@ import styles from './Admin.module.css';
  *   /admin           accounts, children and their progress
  *   /admin/feedback  letters from the public site, and the answers to them
  *   /admin/links     every link the owner hands out, and who came by them
+ *   /admin/offers    Stripe promotion codes as offers: how many children, whether a card is asked, and their links
  *   /admin/reports   what is only read: where accounts come from (campaigns); `…/games` — the summary of every game
  *   /admin/settings  the trial game's length; `…/speech` — Google Speech keys; `…/availability` — what is offered where
  *
@@ -86,6 +88,7 @@ export function AdminPage() {
         <Route index element={<AccountsPage adminKey={adminKey} />} />
         <Route path="feedback" element={<FeedbackPage adminKey={adminKey} />} />
         <Route path="links" element={<LinksPage adminKey={adminKey} />} />
+        <Route path="offers" element={<OffersPage adminKey={adminKey} />} />
         <Route path="reports/*" element={<ReportsPage adminKey={adminKey} />} />
         <Route path="settings/*" element={<SettingsPage adminKey={adminKey} />} />
         <Route path="sources" element={<Navigate to="/admin/reports" replace />} />

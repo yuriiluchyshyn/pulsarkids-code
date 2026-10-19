@@ -38,7 +38,7 @@ export function AddCardDialog({ token, first, onClose, onDone }: {
     (async () => {
       const { clientSecret, publishableKey } = await billingApi.setupCard(token);
       const { loadStripe } = await stripeModule();
-      const loaded = await loadStripe(publishableKey ?? (import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined) ?? '', STRIPE_OPTIONS);
+      const loaded = await loadStripe(publishableKey ?? '', STRIPE_OPTIONS);
       if (gone) return;
       if (!loaded || !fieldRef.current) throw new Error('stripe');
       const made = loaded.elements({ clientSecret, appearance: stripeAppearance() });

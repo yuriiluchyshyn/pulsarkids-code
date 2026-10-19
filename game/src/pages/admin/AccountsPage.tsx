@@ -162,6 +162,8 @@ function PlanCell({ account }: { account: AdminAccount }) {
     billing?.period === 'year' ? 'рік' : billing?.period === 'month' ? 'місяць' : null,
     billing?.cancelAtPeriodEnd ? `→ Базовий ${formatDate(billing.periodEnd)}` : null,
     billing?.gift === 'promo' && billing.giftCode ? `код ${billing.giftCode}` : null,
+    billing?.gift && billing.giftChildren ? `${billing.giftChildren} діт. у подарунку` : null,
+    billing?.gift && billing.giftUntil ? `до ${formatDate(billing.giftUntil)}` : null,
   ].filter(Boolean);
   return (
     <span title={details.join(' · ')}>

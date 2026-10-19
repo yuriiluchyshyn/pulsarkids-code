@@ -19,7 +19,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const MARK = '<!-- game-task-pack v1 -->';
 const CYRILLIC = /[А-Яа-яЇїІіЄєҐґ]/;
 const BROKEN = /undefined|TODO|…/;
-const HARSH = /неправильн|помилк|програв|wrong|mistake|błąd|źle/i;
+// «błąd» only as a word of its own: «wielbłąd» (a camel) is no mistake
+const HARSH = /неправильн|помилк|програв|wrong|mistake|(?<![\p{L}])błęd|(?<![\p{L}])błąd|(?<![\p{L}])źle/iu;
 /** A text with no letters at all (a sign, a number) is the same in every language: it goes into the code as a glyph. */
 const LETTERLESS = /^[^\p{L}]+$/u;
 
@@ -59,7 +60,8 @@ function passportOf(text) {
   const langs = (fields['мови'] ?? 'uk').split(/[,(]/).map((s) => s.trim()).filter((s) => /^[a-z]{2}$/.test(s));
   const steps = Number(fields['progression']?.match(/рівнів \(steps\): (\d+)/)?.[1] ?? 0);
   const perLevel = Number(fields['progression']?.match(/tasksPerLevel: (\d+)/)?.[1] ?? 10);
-  const facts = /^так/.test(fields['факти'] ?? '');
+  // «факти: так, по N на завдання» — N фактів (за замовчуванням 3); «ні» — без фактів
+  const facts = /^так/.test(fields['факти'] ?? '') ? Number(fields['факти'].match(/по (\d+)/)?.[1] ?? 3) : 0;
   return { fields, langs, main: langs[0], steps, perLevel, facts };
 }
 
@@ -185,7 +187,7 @@ export function checkPack({ passport, tasks, problems }, { sides = false } = {})
     }
   }
   for (const t of tasks) {
-    const texts = [['prompt', t.prompt], ...(t.payload?.options ?? []).map((o) => [`option ${o.id}`, o.text]), ...(t.hints ?? []).map((h) => [`hint ${h.n}`, h.text]), ...(t.facts ?? []).map((f, i) => [`fact ${i + 1}`, f.text])];
+    const texts = [['prompt', t.prompt], ...(t.payload?.target?.name ? [['target name', t.payload.target.name]] : []), ...(t.payload?.options ?? []).map((o) => [`option ${o.id}`, o.text]), ...(t.hints ?? []).map((h) => [`hint ${h.n}`, h.text]), ...(t.facts ?? []).map((f, i) => [`fact ${i + 1}`, f.text])];
     for (const [what, text] of texts) {
       for (const lang of langs) {
         const s = text?.[lang];
@@ -194,11 +196,19 @@ export function checkPack({ passport, tasks, problems }, { sides = false } = {})
         else if (HARSH.test(s)) say(t.id, `${what} (${lang}) is harsh: ${s}`);
       }
     }
-    if (!t.payload?.options?.some((o) => o.id === t.payload.correctId)) say(t.id, `correctId ${t.payload?.correctId} is not an option`);
+    if (t.mechanic === 'UI_COLOR_MIX') {
+      // the child builds the answer: no options — the recipe must be makeable from what is on the table
+      const { recipe = {}, tubes = [], glitter = null, glitters = [], maxDrops = 12 } = t.payload ?? {};
+      for (const tube of Object.keys(recipe)) if (!tubes.includes(tube)) say(t.id, `recipe tube ${tube} is not on the table`);
+      if (glitter && !glitters.includes(glitter)) say(t.id, `glitter ${glitter} is not on the shelf`);
+      const drops = Object.values(recipe).reduce((a, b) => a + b, 0);
+      if (!drops || drops > maxDrops) say(t.id, `recipe has ${drops} drops, the bowl holds ${maxDrops}`);
+      if (!/^#[0-9A-F]{6}$/i.test(t.payload?.target?.hex ?? '')) say(t.id, 'target has no hex');
+    } else if (!t.payload?.options?.some((o) => o.id === t.payload.correctId)) say(t.id, `correctId ${t.payload?.correctId} is not an option`);
     const hints = t.hints ?? [];
     if (hints.length !== 3) say(t.id, `${hints.length} hints, needs 3`);
     if (new Set(hints.map((h) => h.text?.[passport.main])).size !== hints.length) say(t.id, 'two hints say the same');
-    if (facts && (t.facts ?? []).length !== 3) say(t.id, `${(t.facts ?? []).length} facts, needs 3`);
+    if (facts && (t.facts ?? []).length !== facts) say(t.id, `${(t.facts ?? []).length} facts, needs ${facts}`);
     if (sides) {
       try {
         const [l, r] = sidesOf(t.prompt[passport.main]);

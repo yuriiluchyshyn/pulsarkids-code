@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { StripeCheckoutElementsSdk, StripeCheckoutLoadActionsSuccess, StripeCheckoutSession } from '@stripe/stripe-js';
 import { formatPrice, paidPlan, planName, type Catalog, type View } from '@pulsar/plans';
 import { ApiError, billingApi, type CheckoutBegun } from '@/core/account/api/client';
+import { usePlan } from '@/core/account/billing/usePlan';
 import { BackIcon } from '@/components/ui/BackIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { useLang, useT } from '@/core/translator';
@@ -14,8 +15,9 @@ let stripeJs: Promise<typeof import('@stripe/stripe-js/pure')> | null = null;
 export const stripeModule = () => (stripeJs ??= import('@stripe/stripe-js/pure'));
 export function preloadStripe(): void {
   void stripeModule();
-  // With the key known at build time the script itself is fetched now, while the parent looks at the plans.
-  const key = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined;
+  // With the key of the side of Stripe the owner chose (`GET /api/billing/me`) the script itself is fetched now,
+  // while the parent looks at the plans — never a key built in: the owner moves between the sandbox and real money.
+  const key = usePlan.getState().state?.publishableKey ?? undefined;
   if (key) void stripeModule().then(({ loadStripe }) => loadStripe(key, STRIPE_OPTIONS));
 }
 

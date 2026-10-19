@@ -936,3 +936,120 @@
     transition: none;
   }
 }
+
+/* ---- The cabinet's «Поточна підписка»: the plan as a card of its own, tinted by its state ---- */
+.planNow {
+  --tone: 124, 58, 237;
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(var(--tone), 0.55);
+  background:
+    linear-gradient(135deg, rgba(var(--tone), 0.26), rgba(var(--tone), 0.06) 60%),
+    var(--surface);
+}
+
+.planNow[data-tone='gift'] {
+  --tone: 236, 72, 153;
+}
+
+.planNow[data-tone='warn'] {
+  --tone: 245, 158, 11;
+}
+
+.planNow[data-tone='free'] {
+  --tone: 34, 197, 94;
+}
+
+.planNow[data-tone='none'] {
+  --tone: 148, 163, 184;
+}
+
+.planNowHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.planNowIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  background: rgba(var(--tone), 0.28);
+  font-size: 1.8rem;
+}
+
+.planNowTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.planNowTitle h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.planNowLabel {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.planNowStatus {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(var(--tone));
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.planNow[data-tone='warn'] .planNowStatus,
+.planNow[data-tone='none'] .planNowStatus {
+  color: #1f2937;
+}
+
+.planFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+}
+
+.planFacts > div {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.planFacts dt {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.planFacts dd {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.planNowNote {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.planNow .warn {
+  margin: 14px 0 0;
+}

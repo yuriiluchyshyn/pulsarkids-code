@@ -1271,3 +1271,227 @@ a.btnPrimary {
   opacity: 0.5;
   cursor: default;
 }
+
+/* ---- Offers: how to make one, the form, the coupon Stripe has ---- */
+.howTo {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  line-height: 1.55;
+}
+
+.howTo li + li {
+  margin-top: 8px;
+}
+
+.howTo a {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.howGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.howGrid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f9fafb;
+}
+
+.codeInput {
+  flex: 1 1 260px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+  font-family: ui-monospace, monospace;
+  text-transform: uppercase;
+}
+
+.couponCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #c7d2fe;
+  border-radius: 12px;
+  background: #eef2ff;
+}
+
+.couponCard > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.couponCard > div .pillOn,
+.couponCard > div .pillOff {
+  margin-right: 0;
+}
+
+.couponCard a {
+  color: var(--brand);
+}
+
+.couponDiscount {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.checkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+.checkRow input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--brand);
+}
+
+.checkRow > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.outcome {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #14532d;
+  font-weight: 600;
+}
+
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ---- Billing: off, the sandbox or real money; both sides of Stripe ---- */
+.modeChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.modeChoice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.modeChoice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modeChoice small {
+  color: var(--soft);
+}
+
+.modeChoice[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.modeChoiceOn {
+  border-color: var(--brand);
+  background: #eef2ff;
+}
+
+.modeChoiceOn[data-mode='live'] {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.modeChoiceOn[data-mode='off'] {
+  border-color: #64748b;
+  background: #f8fafc;
+}
+
+.modeChoice:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.modeBlocked {
+  color: #b91c1c !important;
+  font-weight: 600;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.side {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9fafb;
+}
+
+.sideChosen {
+  border: 2px solid var(--brand);
+  background: #fff;
+}
+
+.side h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.side h3 .pillOn {
+  margin-right: 0;
+}
+
+.checks {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.checks a {
+  color: var(--brand);
+}
+
+.checkOk span {
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.checkNo span {
+  color: #b91c1c;
+  font-weight: 800;
+}

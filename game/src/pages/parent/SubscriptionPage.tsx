@@ -96,6 +96,38 @@ export function SubscriptionPage() {
       run: () => act(async () => setDetails(await billingApi.removeCard(token, card.id))),
     });
 
+  const now = planNow();
+  /** What the card at the top shows: its look, the plan's name, its state and the facts that matter for it. */
+  function planNow(): { tone: string; icon: string; name: string; status: 'active' | 'trial' | 'pastDue' | 'cancelled' | 'gift' | 'free' | 'none'; facts: [string, string][] } {
+    if (state!.access === 'gift') {
+      const gift = state!.gift;
+      const facts: [string, string][] = [];
+      if (gift?.children) facts.push([t('billing.now.kids'), kids(gift.children)]);
+      if (gift?.until) facts.push([t('billing.now.giftEnds'), date(gift.until)]);
+      if (gift?.code) facts.push([t('billing.now.code'), gift.code]);
+      return { tone: 'gift', icon: '🎁', name: paidName, status: 'gift', facts };
+    }
+    if (state!.access === 'family' && plan) {
+      const facts: [string, string][] = [];
+      if (plan.children) facts.push([t('billing.now.kids'), kids(plan.children)]);
+      if (plan.period) facts.push([t('billing.now.period'), t(plan.period === 'year' ? 'billing.paywall.yearly' : 'billing.paywall.monthly')]);
+      if (plan.cancelAtPeriodEnd) {
+        if (plan.periodEnd) facts.push([t('billing.now.ends'), date(plan.periodEnd)]);
+        return { tone: 'warn', icon: '⏳', name: paidName, status: 'cancelled', facts };
+      }
+      if (plan.status === 'trialing' && plan.trialEnd) facts.push([t('billing.now.trialEnd'), date(plan.trialEnd)]);
+      else if (plan.periodEnd) facts.push([t('billing.now.next'), date(plan.periodEnd)]);
+      if (plan.status === 'past_due') return { tone: 'warn', icon: '⚠️', name: paidName, status: 'pastDue', facts };
+      return { tone: 'paid', icon: '🚀', name: paidName, status: plan.status === 'trialing' ? 'trial' : 'active', facts };
+    }
+    if (state!.access === 'free') {
+      const facts: [string, string][] = [[t('billing.now.kids'), kids(1)]];
+      if (free?.facts.dailyMinutes) facts.push([t('billing.now.perDay'), t('parent.time.minutes', { n: free.facts.dailyMinutes })]);
+      return { tone: 'free', icon: '🌱', name: freeName, status: 'free', facts };
+    }
+    return { tone: 'none', icon: '🪐', name: t('billing.section.none'), status: 'none', facts: [] };
+  }
+
   return (
     <div className="page stack">
       <SubPageHeader title={t('billing.manage.title')} icon="💳" backTo="/parent" />
@@ -103,38 +135,41 @@ export function SubscriptionPage() {
       {/* More children than the plan has room for: the children's accounts are paused until this is settled. */}
       <OverLimitNotice />
 
-      {/* ---- What the account has ---- */}
-      <section className={pStyles.section}>
-        <h3 className={pStyles.sectionTitle}>{t('billing.manage.current')}</h3>
-        {state.access === 'none' && <p className={pStyles.hint}>{t('billing.section.none')}</p>}
-        {state.access === 'free' && (
-          <p>
-            <b>{t('billing.section.current', { name: freeName })}</b>
-          </p>
+      {/* ---- What the account has: the plan as a card of its own — name, state, and its facts in a row ---- */}
+      <section className={`${pStyles.section} ${styles.planNow}`} data-tone={now.tone}>
+        <div className={styles.planNowHead}>
+          <span className={styles.planNowIcon} aria-hidden>
+            {now.icon}
+          </span>
+          <div className={styles.planNowTitle}>
+            <span className={styles.planNowLabel}>{t('billing.manage.current')}</span>
+            <h3>{now.name}</h3>
+          </div>
+          <span className={styles.planNowStatus}>{t(`billing.now.status.${now.status}` as const)}</span>
+        </div>
+        {now.facts.length > 0 && (
+          <dl className={styles.planFacts}>
+            {now.facts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
-        {state.access === 'gift' && (
+        {state.access === 'none' && (
           <>
-            <p>{t('billing.section.gift', { name: paidName })}</p>
-            {state.gift?.code && <p className={pStyles.hint}>{t('billing.section.giftCode', { code: state.gift.code })}</p>}
+            <p className={pStyles.hint}>{t('billing.now.noneText')}</p>
+            <div className={pStyles.chipRow}>
+              <button type="button" className={styles.primary} onClick={() => navigate('/parent/subscription/plan')}>
+                {t('billing.now.choose')}
+              </button>
+            </div>
           </>
         )}
-        {state.access === 'family' && plan && (
-          <div className={styles.priceBlock} style={{ gap: 6 }}>
-            <p>
-              <b>{t('billing.section.current', { name: paidName })}</b>
-              {plan.children ? ` · ${kids(plan.children)}` : ''}
-            </p>
-            {plan.status === 'trialing' && plan.trialEnd && <p className={pStyles.hint}>{t('billing.section.trial', { date: date(plan.trialEnd) })}</p>}
-            {plan.status === 'active' && !plan.cancelAtPeriodEnd && plan.periodEnd && <p className={pStyles.hint}>{t('billing.section.next', { date: date(plan.periodEnd) })}</p>}
-            {plan.status === 'past_due' && <p className={styles.warn}>{t('billing.section.pastDue', { name: paidName })}</p>}
-            {plan.cancelAtPeriodEnd && (
-              <p className={styles.warn} style={{ background: '#fee2e2', color: '#991b1b' }}>
-                {t('billing.section.cancelled', { date: date(plan.periodEnd) })}
-              </p>
-            )}
-            <p className={pStyles.hint}>{t('billing.section.period', { period: t(plan.period === 'year' ? 'billing.paywall.yearly' : 'billing.paywall.monthly') })}</p>
-          </div>
-        )}
+        {state.access === 'gift' && <p className={styles.planNowNote}>{t('billing.now.noBilling')}</p>}
+        {plan?.status === 'past_due' && <p className={styles.warn}>{t('billing.section.pastDue', { name: paidName })}</p>}
+        {state.access === 'family' && plan?.cancelAtPeriodEnd && <p className={styles.warn}>{t('billing.section.cancelled', { date: date(plan.periodEnd) })}</p>}
         {note && <p className={note.ok ? pStyles.hint : styles.error}>{note.text}</p>}
       </section>
 
