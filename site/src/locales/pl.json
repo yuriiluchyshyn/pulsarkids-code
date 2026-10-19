@@ -63,7 +63,7 @@
       "title": "Astronomia"
     },
     "art": {
-      "1": "Mieszanie kolorów: z dwóch lub trzech farb i brokatu powstaje nowy kolor",
+      "1": "Mieszalnik kolorów: kapnij farby do miski i zmieszaj 300 kolorów — z brokatem i bez",
       "2": "Poznajemy kolory: znajdź właściwy kolor spośród sześciu",
       "title": "Sztuka"
     },
@@ -337,7 +337,8 @@
       "UI_CHRONO_SEQUENCE": "ułożyć karty we właściwej kolejności",
       "UI_LETTER_GRID": "ustawić litery na swoich miejscach w tabeli",
       "UI_WORD_SEARCH": "znaleźć słowa ukryte w tabeli liter",
-      "UI_BUBBLE_POP": "przebijać bańki we właściwej kolejności"
+      "UI_BUBBLE_POP": "przebijać bańki we właściwej kolejności",
+      "UI_COLOR_MIX": "kapać farby do miski, aż będzie w kolorze wzoru"
     },
     "langNames": {
       "uk": "ukraiński",

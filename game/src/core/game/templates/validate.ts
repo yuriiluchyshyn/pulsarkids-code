@@ -104,11 +104,6 @@ export function isNextBubble(faces: readonly string[], popped: number, tapped: s
   return popped < faces.length && faces[popped] === tapped;
 }
 
-/** Colour mixer: are these exactly the paints of the recipe (any order)? */
-export function isRecipe(recipe: readonly string[], poured: readonly string[]): boolean {
-  return poured.length === recipe.length && [...poured].sort().join('|') === [...recipe].sort().join('|');
-}
-
 /** Smallest distance between any two points — dot-to-dot stars must not overlap. */
 export function minGap(points: readonly { x: number; y: number }[]): number {
   let min = Infinity;

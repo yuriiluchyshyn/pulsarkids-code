@@ -8727,168 +8727,178 @@
     "sub": "mixer",
     "icon": "🎨",
     "title": "Color Mixer",
-    "blurb": "Mix paints in the cauldron and color the pictures",
-    "intro": "The picture is still gray — it needs coloring! Pour paints into the magic cauldron to get the color you need.",
+    "blurb": "Drip paints into a bowl and mix 300 colors — from green to vermilion, with glitter or without",
+    "intro": "Look at the sample and drip paints into the bowl. It shows at once what you made: lighter, darker or just right!",
     "stars": [
      1,
      3
     ],
     "kind": "path",
-    "steps": 30,
-    "tasksPerLevel": 6,
+    "steps": 50,
+    "tasksPerLevel": 10,
     "mechanics": [
-     "UI_DRAG_MATCH"
+     "UI_COLOR_MIX"
     ],
     "samples": [
      {
       "step": 1,
-      "prompt": "The carrot must turn orange. Which two paints should you mix?",
+      "prompt": "Mix yellow paint.",
       "picture": {
-       "emoji": "🥕",
-       "label": "Carrot"
+       "swatch": {
+        "color": "#FFD800"
+       },
+       "caption": "Yellow"
       },
       "cards": [
        {
         "swatch": {
-         "color": "#ef4444"
+         "color": "#E8175D"
         },
-        "label": "Red",
-        "right": true
+        "label": "Red"
        },
        {
         "swatch": {
-         "color": "#facc15"
+         "color": "#FFD800"
         },
         "label": "Yellow",
         "right": true
        },
        {
         "swatch": {
-         "color": "#2563eb"
+         "color": "#1F3FBF"
         },
         "label": "Blue"
+       },
+       {
+        "swatch": {
+         "color": "#FFFFFF"
+        },
+        "label": "White"
+       },
+       {
+        "swatch": {
+         "color": "#1C1C1C"
+        },
+        "label": "Black"
        }
       ]
      },
      {
-      "step": 15,
-      "prompt": "The unicorn must turn lilac. Which two paints should you mix?",
+      "step": 25,
+      "prompt": "Mix arctic blue paint.",
       "picture": {
-       "emoji": "🦄",
-       "label": "Unicorn"
+       "swatch": {
+        "color": "#25AFE0"
+       },
+       "caption": "Arctic blue"
       },
       "cards": [
        {
         "swatch": {
-         "color": "#ef4444"
+         "color": "#E8175D"
         },
         "label": "Red"
        },
        {
         "swatch": {
-         "color": "#facc15"
+         "color": "#FFD800"
         },
         "label": "Yellow"
        },
        {
         "swatch": {
-         "color": "#2563eb"
+         "color": "#1F3FBF"
         },
         "label": "Blue"
        },
        {
         "swatch": {
-         "color": "#ffffff"
+         "color": "#FFFFFF"
         },
         "label": "White",
         "right": true
        },
        {
         "swatch": {
-         "color": "#111827"
+         "color": "#1C1C1C"
         },
         "label": "Black"
        },
        {
         "swatch": {
-         "color": "#22c55e"
+         "color": "#659E3F"
         },
         "label": "Green"
        },
        {
         "swatch": {
-         "color": "#8b5cf6"
+         "color": "#0098D4"
         },
-        "label": "Purple",
+        "label": "Cyan",
         "right": true
-       },
-       {
-        "swatch": {
-         "color": "#92400e"
-        },
-        "label": "Brown"
        }
       ]
      },
      {
-      "step": 30,
-      "prompt": "The train must turn brick red. Which three paints should you mix?",
+      "step": 50,
+      "prompt": "Mix viridian paint.",
       "picture": {
-       "emoji": "🚂",
-       "label": "Train"
+       "swatch": {
+        "color": "#398564"
+       },
+       "caption": "Viridian"
       },
       "cards": [
        {
         "swatch": {
-         "color": "#ef4444"
+         "color": "#E8175D"
         },
-        "label": "Red",
-        "right": true
+        "label": "Red"
        },
        {
         "swatch": {
-         "color": "#facc15"
+         "color": "#FFD800"
         },
         "label": "Yellow",
         "right": true
        },
        {
         "swatch": {
-         "color": "#2563eb"
+         "color": "#1F3FBF"
         },
-        "label": "Blue"
-       },
-       {
-        "swatch": {
-         "color": "#ffffff"
-        },
-        "label": "White"
-       },
-       {
-        "swatch": {
-         "color": "#111827"
-        },
-        "label": "Black",
+        "label": "Blue",
         "right": true
        },
        {
         "swatch": {
-         "color": "#f97316"
+         "color": "#FFFFFF"
         },
-        "label": "Orange"
+        "label": "White",
+        "right": true
        },
        {
         "swatch": {
-         "color": "#92400e"
+         "color": "#1C1C1C"
+        },
+        "label": "Black"
+       },
+       {
+        "swatch": {
+         "color": "#659E3F"
+        },
+        "label": "Green"
+       },
+       {
+        "swatch": {
+         "color": "#784B38"
         },
         "label": "Brown"
        },
        {
         "swatch": {
-         "color": "#e5e7eb",
-         "shine": true
+         "color": "#0098D4"
         },
-        "label": "Glitter"
+        "label": "Cyan"
        }
       ]
      }

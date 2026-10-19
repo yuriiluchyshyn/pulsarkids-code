@@ -129,7 +129,7 @@ export async function buildCatalog() {
         case 'UI_BALANCE_SCALE':
           return { ...own, emoji: '⚖️', glyphs: board.left.glyphs };
         case 'UI_COLOR_MIX':
-          return { ...own, ...drawn(board.object) };
+          return { ...own, swatch: kept({ color: board.target.color, shine: Boolean(board.target.glitter) }), caption: written(board.target.name) };
         case 'UI_DOT_TO_DOT':
           return { ...own, stars: [...board.stars.map(({ x, y, label }) => kept({ x: round(x), y: round(y), label: board.find ? undefined : label })), ...(board.find?.decoys ?? []).map(({ x, y }) => ({ x: round(x), y: round(y) }))] };
         case 'UI_LETTER_GRID':
@@ -164,7 +164,7 @@ export async function buildCatalog() {
         case 'UI_CASH_TRAY':
           return { cards: [...new Set(board.wallet)].sort((a, b) => a - b).map((value) => ({ label: `${value} ${money.sign}`, money: money.coins.includes(value) ? 'coin' : 'note' })) };
         case 'UI_COLOR_MIX':
-          return { cards: board.paints.map((paint) => kept({ swatch: kept({ color: paint.color, shine: paint.shine }), label: written(paint.name), right: board.recipe.includes(paint.id) })) };
+          return { cards: board.tubes.map((tube) => kept({ swatch: { color: tube.color }, label: written(tube.name), right: tube.id in board.recipe })) };
         case 'UI_BUBBLE_POP':
           return { cards: [...board.bubbles, ...(board.extras ?? [])].map((card) => drawn(card)) };
         case 'UI_WORD_SEARCH':

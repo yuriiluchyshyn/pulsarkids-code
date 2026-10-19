@@ -2,6 +2,7 @@ import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { CurrencyId } from '@/core/game/content/currency';
 import { DEFAULT_LANG, language, type LangCode } from '@/core/language';
 import type { HintBeat, HintScript } from '@/core/game/hints/types';
+import type { GlitterId } from './colorMix';
 /**
  * Declarative task payloads for the CORE UI templates (PRD v4.0 §3.2).
  *
@@ -387,30 +388,46 @@ export interface DotToDotPayload extends TemplateBase {
   find?: { decoys: { x: number; y: number }[]; ratio: number };
 }
 
-/** A tube of paint. */
-export interface Paint {
+/** A tube of paint on the mixer's table. */
+export interface MixTube {
   id: string;
   name: string;
-  /** CSS colour of the paint. */
+  /** Its colour (hex) — what one drop of it alone looks like. */
   color: string;
-  /** Glitter, or a colour that sparkles (gold, silver, the shiny ones). */
-  shine?: boolean;
+}
+
+/** A glitter on the mixer's shelf: an effect over the paint, never a colour. */
+export interface MixGlitter {
+  id: GlitterId;
+  name: string;
 }
 
 /**
- * Colour mixer (UI_DRAG_MATCH family) — pour two paints into the cauldron to
- * get the colour the object needs.
+ * Colour mixer — the child drips paints into a bowl, a drop a tap, and the
+ * bowl shows the mix of every drop at once (pigments, `core/game/templates/
+ * colorMix`), on the right way or not. The task is solved only when the bowl
+ * is the sample's colour — the recipe in any multiple, or the same colour by
+ * another way — with the sample's glitter.
  */
 export interface ColorMixPayload extends TemplateBase {
   template: Mechanics.ColorMix;
-  /** The object to paint: drawn grey until the right colour is mixed. */
-  object: Card;
-  /** The colour to get. */
-  result: Paint;
-  /** Tubes on offer. */
-  paints: Paint[];
-  /** Ids of the paints that give `result` — two or three (glitter counts as one). */
-  recipe: string[];
+  /** The sample: its colour, its caption, its glitter, and what gets painted once it is mixed. */
+  target: { name: string; color: string; glitter?: GlitterId; emoji: string };
+  tubes: MixTube[];
+  /** The glitter shelf — empty until the path brings the first one. */
+  glitters: MixGlitter[];
+  /** The fewest whole drops that make the colour, by tube id. */
+  recipe: Record<string, number>;
+  /** How many drops the bowl holds. */
+  maxDrops: number;
+  /**
+   * What each rung of the ladder does on the board, once open (and for the
+   * rest of the task): `compare` — the bowl halved, the mix beside the sample,
+   * and which way it still has to go; `pulse:<tube>,…[,glitter:<id>]` — those
+   * tubes and that glitter blink, the rest fade; `ghost:answer` — the
+   * recipe's drops stand faintly over their tubes.
+   */
+  boards: string[];
 }
 
 /**

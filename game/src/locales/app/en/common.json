@@ -421,7 +421,7 @@
       "UI_NUMBER_MAZE": "Tap the next square to take a step.",
       "UI_BUBBLE_POP": "Pop the bubbles in order: tap the one that comes next.",
       "UI_DOT_TO_DOT": "Tap the stars in order, or slide your finger from star to star — a line will appear between them.",
-      "UI_COLOR_MIX": "Tap the paints to pour them into the cauldron and mix them.",
+      "UI_COLOR_MIX": "Tap a tube — a drop falls into the bowl, and the bowl shows the mix at once. ↶ takes the last drop back, 🥣 pours it all out.",
       "UI_LETTER_GRID": "Drag each letter to its place in the table. Or tap a letter, and then an empty square.",
       "UI_WORD_SEARCH": "Slide your finger over a word, from its first letter to its last. Or tap the first letter and then the last one."
     },
@@ -900,7 +900,7 @@
     "repeat": "Repeat the task",
     "sky": "Starry sky",
     "star": "Star {label}",
-    "cauldron": "Cauldron",
+    "cauldron": "Bowl",
     "paint": "Paint: {name}",
     "pie": "{filled} of {total} colored in",
     "readAloud": "Read aloud: {text}",
@@ -910,7 +910,23 @@
       "other": "{count} letters"
     },
     "lessonOk": "Got it!",
-    "lessonReplay": "Show me again"
+    "lessonReplay": "Show me again",
+    "mix": {
+      "sample": "Sample: {name}",
+      "glitter": "Glitter: {name}",
+      "undo": "Take a drop back",
+      "empty": "Pour out",
+      "drops": "Drops in the bowl: {n} of {max}",
+      "dir": {
+        "lighter": "lighter",
+        "darker": "darker",
+        "warmer": "warmer",
+        "cooler": "cooler",
+        "brighter": "brighter",
+        "calmer": "softer",
+        "same": "the same"
+      }
+    }
   },
   "map": {
     "north_america": "North America",

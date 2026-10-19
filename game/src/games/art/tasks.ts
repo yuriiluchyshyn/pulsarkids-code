@@ -3,37 +3,57 @@ import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { Card, TemplatePayload } from '@/core/game/templates/types';
 import { shuffle } from '@/core/utils/random';
 import { templateTask, type GameTasks } from '../shared/templateModule';
-import { COLORS, LEARN_STEPS, MIXES, PAINTS, STEPS, type ColorId, type PaintId } from './content/data';
+import type { PackColorMix } from '@/core/game/content/pack';
+import { beat } from '@/core/game/hints/script';
+import { MAX_DROPS, type GlitterId } from '@/core/game/templates/colorMix';
+import { own } from '@/core/language/marks';
+import { COLORS, LEARN_STEPS, TUBES, type ColorId } from './content/data';
+import { TASKS as MIXES } from './content/mixer';
 import { artTexts } from './grammar';
 
 type Tasks = TaskInstance<TemplatePayload>[];
 
-/** «Змішувач Кольорів»: every step brings new things to paint — and on later steps three paints, or glitter. */
+/** «Змішувач Кольорів» by the path step a task is new on. */
+const MIX_BY_STEP = new Map<number, PackColorMix[]>();
+for (const task of MIXES) MIX_BY_STEP.set(task.level, [...(MIX_BY_STEP.get(task.level) ?? []), task]);
+
+/** The mixer's path: as long as its content pack. */
+export const MIX_STEPS = Math.max(...MIX_BY_STEP.keys());
+
+/** What each rung of a pack's ladder blinks while it is said: the tubes (and glitter) of a `pulse`. */
+const focusOf = (board: string): string[] | undefined =>
+  board.startsWith('pulse:') ? board.slice('pulse:'.length).split(',').map((id) => (id.startsWith('glitter:') ? id : `tube:${id}`)) : undefined;
+
+/**
+ * «Змішувач Кольорів» (UI_COLOR_MIX): the content pack's 300 colours
+ * (`content/mixer.ts`, 50 steps) — one paint, then two alike, then
+ * proportions, three paints, ready tubes, magenta and cyan, glitter, rare
+ * names on a fuller table. The pool of a step is every colour opened so far;
+ * the shell splits it into new and recalled. Each task brings its ladder of
+ * three hints, each also a picture on the board (`boards`), and one fact.
+ */
 function mixer(step: number, config: Pick<TaskConfig, 'lang'>): Tasks {
   const T = artTexts(config.lang);
-  return STEPS.slice(0, step).flatMap(({ tubes, things }) =>
-    things.map(([emoji, thing, mixId]) => {
-      const mix = MIXES[mixId];
-      const color = COLORS[mix.color] as { hex: string; shine?: boolean };
-      return templateTask(
-        `mix:${mixId}:${emoji}`,
-        T.prompt(thing, mixId),
-        {
-          template: Mechanics.ColorMix,
-          object: { id: 'object', emoji, label: T.thing(thing) },
-          result: { id: mixId, name: T.colors[mix.color], color: color.hex, shine: color.shine },
-          paints: tubes.map((id) => {
-            const paint = PAINTS[id] as { color: string; shine?: boolean };
-            return { id, name: T.paints[id], color: paint.color, shine: paint.shine };
-          }),
-          recipe: [...(mix.recipe as readonly PaintId[])],
-          hint: T.hint(mixId),
-        },
-        step,
-        T.outro(mixId),
-      );
-    }),
-  );
+  return MIXES.filter((task) => task.level <= step).map((task) => {
+    const words = T.mixTask(task.id);
+    return templateTask(
+      task.key,
+      task.own ? own(words.prompt) : words.prompt,
+      {
+        template: Mechanics.ColorMix,
+        target: { name: words.name, color: task.hex, emoji: task.emoji, ...(task.glitter ? { glitter: task.glitter as GlitterId } : {}) },
+        tubes: task.tubes.map((id) => ({ id, name: T.tubes[id], color: TUBES[id] })),
+        glitters: task.glitters.map((id) => ({ id: id as GlitterId, name: T.glitters[id] })),
+        recipe: task.recipe,
+        maxDrops: task.maxDrops ?? MAX_DROPS,
+        boards: task.board,
+        hint: words.hints[0],
+        hints: words.hints.map((text, i) => beat(text, focusOf(task.board[i]))),
+      },
+      step,
+      words.facts.map((fact, i) => (task.ownFacts?.includes(i) ? own(fact) : fact)),
+    );
+  });
 }
 
 /** Answers on a colour board. */

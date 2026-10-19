@@ -63,7 +63,7 @@
       "title": "Astronomy"
     },
     "art": {
-      "1": "Color mixer: two or three paints, or glitter, make a new color",
+      "1": "Color mixer: drip paints into a bowl and mix 300 colors — with glitter or without",
       "2": "Learning colors: find the right color among six",
       "title": "Art"
     },
@@ -331,7 +331,8 @@
       "UI_CHRONO_SEQUENCE": "put the cards in the right order",
       "UI_LETTER_GRID": "put letters in their places in a table",
       "UI_WORD_SEARCH": "find words hidden in a table of letters",
-      "UI_BUBBLE_POP": "pop the bubbles in the right order"
+      "UI_BUBBLE_POP": "pop the bubbles in the right order",
+      "UI_COLOR_MIX": "drip paints into a bowl until it is the color of the sample"
     },
     "langNames": {
       "uk": "Ukrainian",

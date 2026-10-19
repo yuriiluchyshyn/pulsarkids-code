@@ -246,7 +246,7 @@ Skill працює однаково в Claude і в Gemini. **Результат
 | `UI_NUMBER_MAZE` | іде лабіринтом чисел | `rule`, `size` |
 | `UI_BUBBLE_POP` | лопає правильні бульбашки | `bubbles`, `correct` |
 | `UI_DOT_TO_DOT` | з’єднує зірки / точки | `points`, `label` |
-| `UI_COLOR_MIX` | капає фарби в чашу, чаша одразу показує суміш | `target`, `tubes`, `recipe` (краплі), `glitter` |
+| `UI_COLOR_MIX` | капає фарби в чашу, чаша одразу показує суміш (пігменти, spectral.js) | `target` {`color`, `name`, `hex`, `glitter`, `emoji`}, `tubes`, `glitters`, `recipe` (краплі), `glitter`, `maxDrops`; тюбики — `red yellow blue white black green orange violet brown magenta cyan`, блиски — `gold silver pearl crystal rainbow`; `hex` = те, що рецепт змішує |
 | `UI_LETTER_GRID` | заповнює таблицю літер | `letters` |
 | `UI_WORD_SEARCH` | шукає слова в сітці | `words`, `size` |
 
@@ -529,7 +529,7 @@ U₀ = 250, запас 20 % → U = 300; підказок 900; фактів 900;
 
 | Гра | id | Вид | Рівнів | ★ | Дошки | Про що |
 | --- | --- | --- | --- | --- | --- | --- |
-| 🎨 Змішувач Кольорів | `mixer` | шлях | 30 | 1–3 | DRAG_MATCH | Змішуй фарби в казані й розфарбовуй малюнки |
+| 🎨 Змішувач Кольорів | `mixer` | шлях | 50 | 1–3 | COLOR_MIX | Капай фарби в чашу і змішуй 300 кольорів — від зеленого до кіноварі, з блиском і без |
 | 🌈 Вивчаємо кольори | `colors` | шлях | 20 | 1–2 | GRID_CHOICE | Знайди потрібний колір серед шести |
 
 **🌿 Природа** (`nature`, ігор: 1)

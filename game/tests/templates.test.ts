@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isLetterPlace, isNextBubble, isRecipe, lineCells, minGap, withSwap, wordOnLine } from '../src/core/game/templates/validate.ts';
+import { isLetterPlace, isNextBubble, lineCells, minGap, withSwap, wordOnLine } from '../src/core/game/templates/validate.ts';
 
 test('bubble pop: only the next face in order pops', () => {
   const faces = ['МА', 'МА'];
@@ -12,17 +12,6 @@ test('bubble pop: only the next face in order pops', () => {
   assert.equal(isNextBubble(faces, 1, 'МА'), true);
   // Nothing pops once the word is complete.
   assert.equal(isNextBubble(faces, 2, 'МА'), false);
-});
-
-test('colour mixer: the recipe is two paints in any order', () => {
-  assert.equal(isRecipe(['yellow', 'blue'], ['blue', 'yellow']), true);
-  assert.equal(isRecipe(['yellow', 'blue'], ['yellow', 'red']), false);
-  assert.equal(isRecipe(['yellow', 'blue'], ['yellow']), false);
-  assert.equal(isRecipe(['yellow', 'blue'], ['yellow', 'yellow']), false);
-  // Three paints, or two with glitter — any order, nothing left out.
-  assert.equal(isRecipe(['red', 'blue', 'white'], ['white', 'red', 'blue']), true);
-  assert.equal(isRecipe(['red', 'blue', 'white'], ['red', 'blue']), false);
-  assert.equal(isRecipe(['yellow', 'orange', 'glitter'], ['glitter', 'yellow', 'orange']), true);
 });
 
 test('dot-to-dot: smallest gap between stars', () => {

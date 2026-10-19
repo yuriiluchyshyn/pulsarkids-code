@@ -443,7 +443,7 @@
       "UI_NUMBER_MAZE": "Dotknij sąsiedniej kratki, żeby zrobić krok.",
       "UI_BUBBLE_POP": "Przebijaj bańki po kolei: dotknij tej, która ma być następna.",
       "UI_DOT_TO_DOT": "Dotykaj gwiazdek po kolei albo prowadź palec od gwiazdki do gwiazdki — pojawi się między nimi linia.",
-      "UI_COLOR_MIX": "Dotykaj farb, żeby wlać je do kociołka i zmieszać.",
+      "UI_COLOR_MIX": "Dotknij tubki — do miski spadnie kropla, a miska od razu pokaże, co wyszło. ↶ zabiera ostatnią kroplę, 🥣 wylewa wszystko.",
       "UI_LETTER_GRID": "Przeciągnij każdą literę na jej miejsce w tabeli. Albo dotknij litery, a potem pustej kratki.",
       "UI_WORD_SEARCH": "Przesuń palcem po słowie — od pierwszej litery do ostatniej. Albo dotknij pierwszej litery, a potem ostatniej."
     },
@@ -942,7 +942,7 @@
     "repeat": "Powtórz zadanie",
     "sky": "Gwiaździste niebo",
     "star": "Gwiazda {label}",
-    "cauldron": "Kociołek",
+    "cauldron": "Miska",
     "paint": "Farba: {name}",
     "pie": "Zamalowano {filled} z {total}",
     "readAloud": "Przeczytaj na głos: {text}",
@@ -954,7 +954,23 @@
       "other": "{count} litery"
     },
     "lessonOk": "Rozumiem!",
-    "lessonReplay": "Pokaż jeszcze raz"
+    "lessonReplay": "Pokaż jeszcze raz",
+    "mix": {
+      "sample": "Wzór: {name}",
+      "glitter": "Brokat: {name}",
+      "undo": "Zabierz kroplę",
+      "empty": "Wylej",
+      "drops": "Kropli w misce: {n} z {max}",
+      "dir": {
+        "lighter": "jaśniej",
+        "darker": "ciemniej",
+        "warmer": "cieplej",
+        "cooler": "chłodniej",
+        "brighter": "jaskrawiej",
+        "calmer": "spokojniej",
+        "same": "tak samo"
+      }
+    }
   },
   "map": {
     "north_america": "Ameryka Północna",

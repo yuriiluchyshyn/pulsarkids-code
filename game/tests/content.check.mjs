@@ -30,7 +30,7 @@ const BOARD_HOLES = {
   alphabet: ['next', 'N', 'prev', 'P', 'nextId', 'started'],
 };
 /** What a help may make blink, by the start of its id. */
-const FOCUS_KINDS = ['hand', 'slice', 'glyph', 'piece', 'bubble', 'abc', 'div', 'choice'];
+const FOCUS_KINDS = ['hand', 'slice', 'glyph', 'piece', 'bubble', 'abc', 'div', 'choice', 'tube', 'glitter'];
 const STRIP_STAGES = ['first', 'second', 'cut', 'total', 'reduced'];
 const TONES = ['hour', 'minute', 'day', 'sum'];
 
@@ -44,6 +44,8 @@ function partsOf(p) {
     piece: new Set(pieces),
     bubble: new Set(bubbles),
     choice: new Set((p.options ?? []).map((o) => o.id)),
+    tube: new Set((p.tubes ?? []).map((t) => t.id)),
+    glitter: new Set((p.glitters ?? []).map((g) => g.id)),
   };
 }
 
@@ -78,6 +80,8 @@ function checkScript(script, p, what, fillScript) {
       if (kind === 'piece') assert.ok(parts.piece.has(name), `${what}: «${id}» is not a piece of the figure`);
       if (kind === 'bubble') assert.ok(parts.bubble.has(name), `${what}: «${id}» is not a bubble`);
       if (kind === 'choice') assert.ok(parts.choice.has(name), `${what}: «${id}» is not an answer on the board`);
+      if (kind === 'tube') assert.ok(parts.tube.has(name), `${what}: «${id}» is not a tube on the table`);
+      if (kind === 'glitter') assert.ok(parts.glitter.has(name), `${what}: «${id}» is not a glitter on the shelf`);
       if (kind === 'abc') assert.ok(letters?.has(name), `${what}: «${id}» is not in the alphabet strip`);
       if (kind === 'hand') assert.ok(scene?.kind === 'clock' || p.stimulus?.clock, `${what}: «${id}», and there is no clock to blink`);
       if (kind === 'div') assert.ok(scene?.kind === 'divisible', `${what}: «${id}» without the groups picture`);
@@ -297,11 +301,20 @@ function checkPayload(p, validate) {
       break;
     }
     case 'UI_COLOR_MIX': {
-      const ids = p.paints.map((x) => x.id);
-      unique(ids, 'paints');
-      assert.ok(p.recipe.length >= 2 && p.recipe.length <= 3 && new Set(p.recipe).size === p.recipe.length, 'recipe needs two or three different paints');
-      for (const id of p.recipe) assert.ok(ids.includes(id), `paint ${id} is not on the table`);
-      assert.ok(p.paints.length > p.recipe.length && p.paints.length <= 8, `bad paint count ${p.paints.length}`);
+      const ids = p.tubes.map((x) => x.id);
+      unique(ids, 'tubes');
+      assert.ok(p.tubes.length >= 5 && p.tubes.length <= 8, `bad tube count ${p.tubes.length}`);
+      for (const tube of p.tubes) assert.ok(/^#[0-9A-F]{6}$/i.test(tube.color) && tube.name, `tube ${tube.id} has no colour or name`);
+      for (const id of Object.keys(p.recipe)) assert.ok(ids.includes(id), `paint ${id} is not on the table`);
+      const drops = Object.values(p.recipe).reduce((a, b) => a + b, 0);
+      assert.ok(drops >= 1 && drops <= p.maxDrops, `the recipe has ${drops} drops`);
+      if (p.target.glitter) assert.ok(p.glitters.some((g) => g.id === p.target.glitter), `glitter ${p.target.glitter} is not on the shelf`);
+      unique(p.glitters.map((g) => g.id), 'glitters');
+      // The recipe mixes to the sample, as the board will mix it.
+      const tubes = Object.fromEntries(p.tubes.map((x) => [x.id, x.color]));
+      assert.ok(validate.isMixed({ drops: p.recipe, glitter: p.target.glitter ?? null }, { recipe: p.recipe, color: p.target.color, glitter: p.target.glitter ?? null }, tubes), 'the recipe does not make the sample');
+      assert.equal(p.boards.length, (p.hints ?? []).length, 'a hint has no picture on the board');
+      assert.ok(p.target.name && p.target.emoji, 'the sample has no name or picture');
       break;
     }
     case 'UI_WORD_SEARCH': {
@@ -354,7 +367,8 @@ try {
   const { drawCandidates } = await server.ssrLoadModule('/src/components/game/useGameSession.ts');
   const { regionsOf } = await server.ssrLoadModule('/src/core/game/templates/worldMap.ts');
   const { isAdjacent, minGap } = await server.ssrLoadModule('/src/core/game/templates/validate.ts');
-  const validate = { regions: regionsOf, isAdjacent, minGap };
+  const { isMixed } = await server.ssrLoadModule('/src/core/game/templates/colorMix.ts');
+  const validate = { regions: regionsOf, isAdjacent, minGap, isMixed };
   // Facts are paired with the voice's by place among those both languages tell (`tellFact`).
   const { common, written } = await server.ssrLoadModule('/src/core/language/marks.ts');
   const { fillScript } = await server.ssrLoadModule('/src/core/game/hints/script.ts');

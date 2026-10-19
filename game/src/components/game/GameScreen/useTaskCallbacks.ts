@@ -16,10 +16,10 @@ export function useTaskCallbacks({ session, markActivity, sayTask }: { session: 
       play('pop');
       session.registerSuccess();
     },
-    onMistake: () => {
+    onMistake: (how) => {
       markActivity();
       const result = session.registerMistake();
-      if (result) playCode(result.audio);
+      if (result && !how?.quiet) playCode(result.audio);
     },
     speakPrompt: () => {
       markActivity();

@@ -18,6 +18,8 @@ export interface PackTask {
   board: ('pulse' | 'narrow' | null)[];
   /** The task is its language's own (no twin in the voice's language). */
   own?: boolean;
+  /** Which of its facts are told differently in each language (`own` — not paired with the voice's language). */
+  ownFacts?: number[];
 }
 
 /** A comparison «a ? b»: the two sides as written (a point for a decimal) and how they compare. */
@@ -25,4 +27,36 @@ export interface PackComparison extends PackTask {
   sides: [string, string];
   /** 1 — the left side is more, 0 — equal, −1 — less. */
   rel: 1 | 0 | -1;
+}
+
+/**
+ * A task of the colour mixer (UI_COLOR_MIX): the child drips paints into a
+ * bowl until it is the sample's colour. Its words (`prompt`, the colour's
+ * `name`, the hints, the fact) are under `<game>.tasks.<id>`.
+ */
+export interface PackColorMix {
+  id: string;
+  key: string;
+  level: number;
+  /** The colour's id (the same colour with glitter has the same one). */
+  color: string;
+  /** The sample — exactly what the recipe mixes to. */
+  hex: string;
+  /** What gets painted once the colour is mixed. */
+  emoji: string;
+  /** The tubes on the table, by id. */
+  tubes: string[];
+  /** The glitters on the shelf. */
+  glitters: string[];
+  /** The fewest whole drops that make it (any multiple does too). */
+  recipe: Record<string, number>;
+  /** The glitter it needs, if any. */
+  glitter?: string;
+  /** How many drops the bowl holds, when not the usual twelve. */
+  maxDrops?: number;
+  /** What each hint does on the board: `compare`, `pulse:<tube>,…[,glitter:<id>]`, `ghost:answer`. */
+  board: string[];
+  own?: boolean;
+  /** Which of its facts are told differently in each language. */
+  ownFacts?: number[];
 }

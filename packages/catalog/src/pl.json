@@ -8720,169 +8720,179 @@
     "id": "art:mixer",
     "sub": "mixer",
     "icon": "🎨",
-    "title": "Mieszanie kolorów",
-    "blurb": "Mieszaj farby w kociołku i koloruj obrazki",
-    "intro": "Obrazek jest jeszcze szary — trzeba go pokolorować! Wlej do czarodziejskiego kociołka farby, żeby powstał potrzebny kolor.",
+    "title": "Mieszalnik Kolorów",
+    "blurb": "Kapnij farby do miski i zmieszaj 300 kolorów — od zielonego po cynober, z brokatem i bez",
+    "intro": "Spójrz na wzór i kapnij farby do miski. Od razu zobaczysz, co wyszło: jaśniej, ciemniej czy w sam raz!",
     "stars": [
      1,
      3
     ],
     "kind": "path",
-    "steps": 30,
-    "tasksPerLevel": 6,
+    "steps": 50,
+    "tasksPerLevel": 10,
     "mechanics": [
-     "UI_DRAG_MATCH"
+     "UI_COLOR_MIX"
     ],
     "samples": [
      {
       "step": 1,
-      "prompt": "Pomaluj marchewkę na pomarańczowo. Jakie dwie farby trzeba zmieszać?",
+      "prompt": "Zrób kolor żółty.",
       "picture": {
-       "emoji": "🥕",
-       "label": "Marchewka"
+       "swatch": {
+        "color": "#FFD800"
+       },
+       "caption": "Żółty"
       },
       "cards": [
        {
         "swatch": {
-         "color": "#ef4444"
+         "color": "#E8175D"
         },
-        "label": "Czerwony",
+        "label": "Czerwona"
+       },
+       {
+        "swatch": {
+         "color": "#FFD800"
+        },
+        "label": "Żółta",
         "right": true
        },
        {
         "swatch": {
-         "color": "#facc15"
+         "color": "#1F3FBF"
         },
-        "label": "Żółty",
-        "right": true
+        "label": "Niebieska"
        },
        {
         "swatch": {
-         "color": "#2563eb"
+         "color": "#FFFFFF"
         },
-        "label": "Niebieski"
+        "label": "Biała"
+       },
+       {
+        "swatch": {
+         "color": "#1C1C1C"
+        },
+        "label": "Czarna"
        }
       ]
      },
      {
-      "step": 15,
-      "prompt": "Pomaluj jednorożca na liliowo. Jakie dwie farby trzeba zmieszać?",
+      "step": 25,
+      "prompt": "Zrób kolor arktyczny niebieski.",
       "picture": {
-       "emoji": "🦄",
-       "label": "Jednorożec"
+       "swatch": {
+        "color": "#25AFE0"
+       },
+       "caption": "Arktyczny niebieski"
       },
       "cards": [
        {
         "swatch": {
-         "color": "#ef4444"
+         "color": "#E8175D"
         },
-        "label": "Czerwony"
+        "label": "Czerwona"
        },
        {
         "swatch": {
-         "color": "#facc15"
+         "color": "#FFD800"
         },
-        "label": "Żółty"
+        "label": "Żółta"
        },
        {
         "swatch": {
-         "color": "#2563eb"
+         "color": "#1F3FBF"
         },
-        "label": "Niebieski"
+        "label": "Niebieska"
        },
        {
         "swatch": {
-         "color": "#ffffff"
+         "color": "#FFFFFF"
         },
-        "label": "Biały",
+        "label": "Biała",
         "right": true
        },
        {
         "swatch": {
-         "color": "#111827"
+         "color": "#1C1C1C"
         },
-        "label": "Czarny"
+        "label": "Czarna"
        },
        {
         "swatch": {
-         "color": "#22c55e"
+         "color": "#659E3F"
         },
-        "label": "Zielony"
+        "label": "Zielona"
        },
        {
         "swatch": {
-         "color": "#8b5cf6"
+         "color": "#0098D4"
         },
-        "label": "Fioletowy",
+        "label": "Cyjanowa",
         "right": true
-       },
-       {
-        "swatch": {
-         "color": "#92400e"
-        },
-        "label": "Brązowy"
        }
       ]
      },
      {
-      "step": 30,
-      "prompt": "Pomaluj lokomotywę na ceglasto. Jakie trzy farby trzeba zmieszać?",
+      "step": 50,
+      "prompt": "Zrób wirydian.",
       "picture": {
-       "emoji": "🚂",
-       "label": "Lokomotywa"
+       "swatch": {
+        "color": "#398564"
+       },
+       "caption": "Wirydian"
       },
       "cards": [
        {
         "swatch": {
-         "color": "#ef4444"
+         "color": "#E8175D"
         },
-        "label": "Czerwony",
+        "label": "Czerwona"
+       },
+       {
+        "swatch": {
+         "color": "#FFD800"
+        },
+        "label": "Żółta",
         "right": true
        },
        {
         "swatch": {
-         "color": "#facc15"
+         "color": "#1F3FBF"
         },
-        "label": "Żółty",
+        "label": "Niebieska",
         "right": true
        },
        {
         "swatch": {
-         "color": "#2563eb"
+         "color": "#FFFFFF"
         },
-        "label": "Niebieski"
-       },
-       {
-        "swatch": {
-         "color": "#ffffff"
-        },
-        "label": "Biały"
-       },
-       {
-        "swatch": {
-         "color": "#111827"
-        },
-        "label": "Czarny",
+        "label": "Biała",
         "right": true
        },
        {
         "swatch": {
-         "color": "#f97316"
+         "color": "#1C1C1C"
         },
-        "label": "Pomarańczowy"
+        "label": "Czarna"
        },
        {
         "swatch": {
-         "color": "#92400e"
+         "color": "#659E3F"
         },
-        "label": "Brązowy"
+        "label": "Zielona"
        },
        {
         "swatch": {
-         "color": "#e5e7eb",
-         "shine": true
+         "color": "#784B38"
         },
-        "label": "Brokat"
+        "label": "Brązowa"
+       },
+       {
+        "swatch": {
+         "color": "#0098D4"
+        },
+        "label": "Cyjanowa"
        }
       ]
      }

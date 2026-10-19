@@ -109,9 +109,11 @@ export interface TaskCallbacks {
   onSuccess: () => void;
   /**
    * Child produced a wrong answer. Zero-aggression: this never penalises, it
-   * only lets the shell count attempts and raise a scaffolding hint.
+   * only lets the shell count attempts and raise a scaffolding hint. `quiet`:
+   * a slip a board counts for the hints alone (a paint the recipe has not
+   * got) — no sound of a mistake.
    */
-  onMistake: () => void;
+  onMistake: (how?: { quiet?: boolean }) => void;
   /** Ask the shell to (re)speak the current prompt. */
   speakPrompt: () => void;
 }
@@ -125,6 +127,8 @@ export interface GameViewProps<TPayload = unknown> {
    * on a task (one on the repeat of a task missed earlier) — never a pause.
    */
   hintActive: boolean;
+  /** Which rung of the task's ladder of hints is open (`payload.hints`): −1 — none yet. */
+  hintRung?: number;
 }
 
 /** `path`: steps of rising difficulty. `free`: open play, no levels. */

@@ -8,7 +8,9 @@
 // `import` writes `src/games/<subject>/content/<sub>.ts` (ids, levels, answers,
 // glyphs — no words) and merges the words into the `<sub>.tasks` section of
 // `src/locales/app/<lang>/games/<subject>.json` (the rest of the file is kept).
-// The same pack always gives the same files.
+// The same pack always gives the same files. A pack of the colour mixer
+// (UI_COLOR_MIX) is written as `PackColorMix` rows — the sample, the tubes,
+// the recipe in drops — and each task's words carry the colour's `name`.
 //
 // `--sides` is for comparisons: the two sides of «a ___ b» in the main
 // language's prompt are kept as `sides`, and `rel` says how they compare —
@@ -234,19 +236,42 @@ export function localNumbers(text, lang) {
   return out;
 }
 
-/** A value as the code base writes one: `{ id: 'T0001', level: 1 }`. Keys and texts of a pack have no quotes or braces of their own. */
-const literal = (v) =>
-  JSON.stringify(v)
-    .replace(/"(\w+)":/g, '$1: ')
-    .replace(/,(?=\S)/g, ', ')
-    .replace(/"/g, "'")
-    .replace(/\{(?=\S)/g, '{ ')
-    .replace(/(?<=\S)\}/g, ' }');
+/** A value as the code base writes one: `{ id: 'T0001', level: 1 }`. Texts of a pack have no quotes of their own. */
+const literal = (v) => {
+  if (Array.isArray(v)) return `[${v.map(literal).join(', ')}]`;
+  if (v && typeof v === 'object') {
+    const fields = Object.entries(v).map(([k, x]) => `${/^[A-Za-z_]\w*$/.test(k) ? k : `'${k}'`}: ${literal(x)}`);
+    return fields.length ? `{ ${fields.join(', ')} }` : '{}';
+  }
+  return typeof v === 'string' ? `'${v}'` : JSON.stringify(v);
+};
+
+/** Which of a task's facts are its language's own (`"own": true`) — told only where the language is the same. */
+const ownFactsOf = (t) => (t.facts ?? []).flatMap((f, i) => (f.own ? [i] : []));
+
+/**
+ * A task of the colour mixer (UI_COLOR_MIX) in the code: the sample, what is
+ * on the table, the recipe in drops, and what each hint does on the board
+ * (`compare`, `pulse:<tube>,…[,glitter:<id>]`, `ghost:answer`).
+ */
+function mixRow(t) {
+  const { target, tubes, glitters, recipe, glitter, maxDrops } = t.payload;
+  const row = { id: t.id, key: t.key, level: t.level, color: target.color, hex: target.hex.toUpperCase(), emoji: target.emoji, tubes, glitters, recipe };
+  if (glitter) row.glitter = glitter;
+  if (maxDrops && maxDrops !== 12) row.maxDrops = maxDrops;
+  row.board = t.hints.map((h) => h.board);
+  if (t.own) row.own = true;
+  const ownFacts = ownFactsOf(t);
+  if (ownFacts.length) row.ownFacts = ownFacts;
+  return row;
+}
 
 function importPack(pack, { subject, game, sides }) {
   const { passport, tasks } = pack;
   const title = readFileSync(process.argv[3], 'utf8').match(/^# (.+)$/m)?.[1] ?? game;
+  const mixer = tasks.every((t) => t.mechanic === 'UI_COLOR_MIX');
   const rows = tasks.map((t) => {
+    if (mixer) return `  ${literal(mixRow(t))},`;
     const options = t.payload.options.map((o) => (LETTERLESS.test(o.text[passport.main]) ? { id: o.id, glyph: o.text[passport.main] } : { id: o.id, ...(o.emoji ? { emoji: o.emoji } : {}) }));
     const board = t.hints.map((h) => (h.board === `pulse:${t.payload.correctId}` || h.board === 'pulse:answer' ? 'pulse' : h.board === 'narrow' ? 'narrow' : null));
     const row = { id: t.id, key: t.key, level: t.level, options, correctId: t.payload.correctId, board };
@@ -256,9 +281,11 @@ function importPack(pack, { subject, game, sides }) {
       row.rel = compare(valueOf(s[0]), valueOf(s[1]));
     }
     if (t.own) row.own = true;
+    const ownFacts = ownFactsOf(t);
+    if (ownFacts.length) row.ownFacts = ownFacts;
     return `  ${literal(row)},`;
   });
-  const type = sides ? 'PackComparison' : 'PackTask';
+  const type = mixer ? 'PackColorMix' : sides ? 'PackComparison' : 'PackTask';
   const ts = `import type { ${type} } from '@/core/game/content/pack';
 
 /** «${title.replace(/^\p{Extended_Pictographic}\s*/u, '')}» — made by scripts/pack.mjs from its content pack; do not edit by hand. */
@@ -276,7 +303,8 @@ ${rows.join('\n')}
     const words = {};
     for (const t of tasks) {
       const entry = { prompt: localNumbers(t.prompt[lang], lang) };
-      const options = Object.fromEntries(t.payload.options.filter((o) => !LETTERLESS.test(o.text[passport.main])).map((o) => [o.id, localNumbers(o.text[lang], lang)]));
+      if (t.payload.target?.name) entry.name = t.payload.target.name[lang];
+      const options = Object.fromEntries((t.payload.options ?? []).filter((o) => !LETTERLESS.test(o.text[passport.main])).map((o) => [o.id, localNumbers(o.text[lang], lang)]));
       if (Object.keys(options).length) entry.options = options;
       entry.hints = t.hints.map((h) => localNumbers(h.text[lang], lang));
       if (t.facts?.length) entry.facts = t.facts.map((f) => localNumbers(f.text[lang], lang));

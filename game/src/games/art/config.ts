@@ -1,12 +1,13 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import { V6_RELEASE, type GameCard, type SubjectDef } from '../shared/templateModule';
-import { LEARN_STEPS, STEPS } from './content/data';
+import { LEARN_STEPS } from './content/data';
+import { MIX_STEPS } from './tasks';
 import { artTexts } from './grammar';
 import TEXTS from '@/locales/app/uk/games/art.json';
 
 const J = TEXTS.config;
 
-/** «Вивчаємо кольори» and the 30-step mixer came out together. */
+/** «Вивчаємо кольори» came out with the first, 30-step mixer. */
 const COLORS_RELEASE = '2026-10-12T00:00:00Z';
 
 /** The subject as the hub shows it. */
@@ -32,11 +33,12 @@ export const GAMES: GameCard[] = [
     intro: J.GAMES.mixer.intro,
     introFor: (step, lang) => artTexts(lang).introFor(step),
     langs: artTexts.langs,
-    steps: STEPS.length,
+    // 300 colours of the content pack over 50 steps (`content/mixer.ts`).
+    steps: MIX_STEPS,
     difficulty: [1, 3],
     publishDate: V6_RELEASE,
-    tasksPerLevel: 6,
-    mechanics: Mechanics.DragMatch,
+    tasksPerLevel: 10,
+    mechanics: Mechanics.ColorMix,
     hasText: true,
   },
   {
