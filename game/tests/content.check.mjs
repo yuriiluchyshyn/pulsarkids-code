@@ -168,6 +168,14 @@ function checkScene(scene, p, what) {
       assert.equal(`${h}:${String(m).padStart(2, '0')}`, p.correctId, `${what}: the help's clock is not the answer's`);
       break;
     }
+    case 'lift': {
+      // The ride ends on the answer of the board, and a beat to every stage of the lift, in order.
+      const end = Math.round((scene.start + scene.by) * 1e6) / 1e6;
+      assert.equal(end, Number(p.correctId), `${what}: the lift ends on ${end}, and the board wants ${p.correctId}`);
+      assert.ok(scene.by !== 0, `${what}: a ride of no floors`);
+      assert.deepEqual(p.help.beats.map((b) => b.show), ['start', 'move', 'end'], `${what}: a beat to every stage of the lift, in order`);
+      break;
+    }
     default:
       assert.fail(`${what}: unknown scene ${scene.kind}`);
   }

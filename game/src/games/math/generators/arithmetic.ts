@@ -1,13 +1,14 @@
 import { composeLevel } from '@/core/game/engine/recall';
 import { beat } from '@/core/game/hints/script';
+import type { HintScript } from '@/core/game/hints/types';
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { Card, Counting, Glyph, GridChoicePayload } from '@/core/game/templates/types';
 import type { LangCode } from '@/core/language';
 import { spoken, written } from '@/core/language/marks';
 import { uid } from '@/core/utils/random';
-import { classify, GROUPS_MAX, type HintKind } from '../arithmetic/facts';
-import { parseSum, parseTerm, token, value, type Sum, type Term } from '../arithmetic/number';
+import { classify } from '../arithmetic/facts';
+import { parseSum, parseTerm, token, value, type Op, type Sum, type Term } from '../arithmetic/number';
 import { buildOptions, type Game } from '../arithmetic/options';
 import { compile, drawLevel, extraRows, levelAt, type CompiledPack, type PackRow } from '../arithmetic/pack';
 import { PACK as ADD } from '../content/add';
@@ -15,14 +16,15 @@ import { PACK as DIV } from '../content/div';
 import { PACK as MUL } from '../content/mul';
 import { PACK as SUB } from '../content/sub';
 import { mathTexts } from '../grammar';
+import type { MathOp } from '../ids';
 
 /**
  * «Додавання», «Віднімання», «Множення», «Ділення» (UI_GRID_CHOICE): the sums are the packs' (`content/<game>.ts`,
  * made by `scripts/arithmetic.mjs` from `doc/games/not_implemented/арифметика/pack/`). A level is five sums new at the
  * step and five twins of the sums of the five steps behind it. The path of a game: numbers to 10 → to a million →
  * below zero (the lift) → decimals → fractions → a mix of them all; inside a stretch, more numbers in a line and
- * harder numbers, graded by a score (`арифметика/складність_чисел.md`). Every sum brings a ladder of three hints
- * made from the sum itself.
+ * harder numbers, graded by a score (`арифметика/складність_чисел.md`). A small sum is counted out with cubes or
+ * dots, as it always was; a larger one brings a hint told from the sum itself.
  */
 const PACKS: Record<Game, CompiledPack> = { add: compile(ADD), sub: compile(SUB), mul: compile(MUL), div: compile(DIV) };
 
@@ -36,15 +38,29 @@ export const isArithmeticGame = (id: string): id is Game => id in PACKS;
 /** How long a game's path is: as many steps as its pack has levels. */
 export const arithmeticSteps = (game: Game): number => PACKS[game].steps;
 
-/** The cubes or dots the sum can be counted out with, when it is small enough. */
-function countingOf(game: Game, kind: HintKind, sum: Sum, answer: Term): Counting | undefined {
-  const [x, y] = sum.terms;
-  const a = Math.abs(x.q.n);
-  const b = Math.abs(y.q.n);
-  if (kind === 'towers') return game === 'add' ? { kind: 'towers', count: a + b, split: { a, b } } : { kind: 'towers', count: Math.abs(answer.q.n) };
-  if (kind === 'groups' && game === 'mul' && a * b <= GROUPS_MAX) return { kind: 'groups', rows: a, cols: b };
-  if (kind === 'groups' && game === 'div') return { kind: 'groups', rows: b, cols: Math.abs(answer.q.n) };
-  return undefined;
+/** The most cubes (or dots) the helper below the board lays out: more cannot be counted by touch. */
+const COUNT_MAX = 100;
+
+/** The sign of a pack as the game's short hint knows it. */
+/** The stages of the lift a beat shows, one by one: the cabin, the ride, where it stops. */
+const STAGES = ['start', 'move', 'end'];
+
+const SIGNS: Record<Op, MathOp> = { '+': '+', '-': '-', '*': '×', '/': '÷' };
+
+/**
+ * The cubes or dots a sum can be counted out with, when it is small enough: two colours of cubes for a sum, the
+ * cubes that are left for a difference, equal rows of dots for a product and for a share. It is the helper the
+ * game always had; it stands under the board in place of a ladder of hints.
+ */
+function countingOf(game: Game, sum: Sum, answer: Term): Counting | undefined {
+  if (sum.terms.length !== 2 || ![...sum.terms, answer].every((t) => t.kind === 'int' && t.q.n >= 0)) return undefined;
+  const a = sum.terms[0].q.n;
+  const b = sum.terms[1].q.n;
+  const out = answer.q.n;
+  if (game === 'add') return a > 0 && b > 0 && a + b <= COUNT_MAX ? { kind: 'towers', count: a + b, split: { a, b } } : undefined;
+  if (game === 'sub') return out > 0 && a <= COUNT_MAX ? { kind: 'towers', count: out } : undefined;
+  if (game === 'mul') return a > 0 && b > 0 && a * b <= COUNT_MAX ? { kind: 'groups', rows: a, cols: b } : undefined;
+  return out > 0 && b > 0 && a <= COUNT_MAX ? { kind: 'groups', rows: b, cols: out } : undefined;
 }
 
 /** One sum as a task of the board. */
@@ -52,9 +68,22 @@ function taskOf(game: Game, row: PackRow, lang: LangCode | undefined): TaskInsta
   const T = mathTexts(lang).arith;
   const sum = parseSum(row.expr);
   const answer = parseTerm(row.answer);
-  const kind = classify(game, sum, answer);
   const correctId = token(answer);
+  const counting = countingOf(game, sum, answer);
+  // Something to count keeps the game's own short hint; the rest is told in a few lines at once.
+  const kind = classify(game, sum, answer);
   const rungs = T.hints(game, kind, sum, answer);
+  const hint = counting ? mathTexts(lang).mental.hint(sum.terms[0].q.n, sum.terms[1].q.n, SIGNS[sum.ops[0]]) : rungs.join(' ');
+
+  // A number below zero is explained on the elevator: the cabin stands on the first number, rides by the second and
+  // waits for the answer to be found. One help that plays its three beats through, not a ladder of rungs.
+  const rides = kind === 'lift' && sum.terms.length === 2 && sum.terms.every((t) => t.kind === 'int' || t.kind === 'dec');
+  const help: HintScript | undefined = rides
+    ? {
+        scene: { kind: 'lift', start: value(sum.terms[0].q), by: (sum.ops[0] === '+' ? 1 : -1) * value(sum.terms[1].q), comma: T.comma },
+        beats: rungs.map((text, i) => beat(text, i === rungs.length - 1 ? [`choice:${correctId}`] : undefined, { show: STAGES[Math.min(i, STAGES.length - 1)] })),
+      }
+    : undefined;
 
   // The numbers of a small sum wear the colours of the cubes the helper counts.
   const toned = sum.terms.length === 2 && sum.terms.every((t) => t.kind === 'int' || t.kind === 'dec');
@@ -69,12 +98,6 @@ function taskOf(game: Game, row: PackRow, lang: LangCode | undefined): TaskInsta
   });
   const prompt = T.prompt(sum);
 
-  // A ride of the lift (a number below zero, or a sum that crosses it) is drawn as a cabin on floors: it stands on
-  // the first number, goes by the second, and waits for the answer to be found.
-  const riding = kind === 'lift' && sum.terms.length === 2 && sum.terms.every((t) => t.kind === 'int' || t.kind === 'dec');
-  const by = riding ? (sum.ops[0] === '+' ? 1 : -1) * value(sum.terms[1].q) : 0;
-  const stages = ['start', 'move', 'end'];
-
   return {
     id: uid('ar'),
     key: `${game}:${row.expr}`,
@@ -87,10 +110,9 @@ function taskOf(game: Game, row: PackRow, lang: LangCode | undefined): TaskInsta
       stimulus: { glyphs: [...glyphs, '=', '?'] },
       options,
       correctId,
-      counting: countingOf(game, kind, sum, answer),
-      hint: written(rungs[0]),
-      ...(riding ? { hintScene: { kind: 'lift' as const, start: value(sum.terms[0].q), by, comma: T.comma } } : {}),
-      hints: rungs.map((text, i) => beat(text, i === rungs.length - 1 ? [`choice:${correctId}`] : undefined, riding ? { show: stages[Math.min(i, 2)] } : undefined)),
+      counting,
+      hint,
+      ...(help ? { help } : {}),
     },
   };
 }

@@ -66,9 +66,7 @@ export const hasLadder = (payload: unknown): boolean => rungsOf(payload) !== und
  */
 export const ladderOf = (payload: unknown): HintScript | undefined => {
   const beats = rungsOf(payload);
-  const scene = (payload as { hintScene?: HintScript['scene'] } | null | undefined)?.hintScene;
-  // A ladder may be drawn on a picture (`TemplateBase.hintScene`) whose stage each rung `show`s.
-  return beats ? { beats, lock: false, ...(scene ? { scene } : {}) } : undefined;
+  return beats ? { beats, lock: false } : undefined;
 };
 
 /**
