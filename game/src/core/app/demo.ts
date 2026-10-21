@@ -27,6 +27,7 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { api } from '@/core/account/api/client';
 import { speechEngine } from '@/core/audio/SpeechEngine';
+import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { signupSource } from '@/core/app/attribution';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { speaks } from '@/core/game/kernel/types';
@@ -113,6 +114,11 @@ export function beginDemo(): void {
     window.history.replaceState(null, '', game ? `/play/${game.module}/${game.sub}` : '/');
     writeSession(fresh);
     useDemo.setState({ active: true, session: fresh });
+    track(AnalyticsEvent.TrialStart, {
+      [AnalyticsParam.Via]: fresh.via,
+      [AnalyticsParam.Link]: fresh.link ?? '',
+      [AnalyticsParam.Game]: game ? `${game.module}:${game.sub}` : '',
+    });
     api
       .visit({ link: fresh.link, mode: 'demo', via: fresh.via, lang: useDeviceLang.getState().lang, referrer: referrerHost(), game: game ? `${game.module}:${game.sub}` : null })
       .then(({ visit, token }) => {
@@ -216,6 +222,7 @@ export function finishDemo(): void {
   const over = session ? { ...session, over: true } : null;
   writeSession(over);
   useDemo.setState({ expired: true, session: over });
+  track(AnalyticsEvent.TrialEnd, { [AnalyticsParam.Via]: session?.via ?? '' });
   if (session?.ticket) api.visitEvent(session.ticket, 'expired').catch(() => {});
 }
 
@@ -242,6 +249,7 @@ export function parentSignupUrl(): string {
 export function goCreateAccount(): void {
   const ticket = useDemo.getState().session?.ticket;
   if (ticket) api.visitEvent(ticket, 'cta').catch(() => {});
+  track(AnalyticsEvent.TrialSignup);
   const url = parentSignupUrl();
   // The page is about to leave: only the tab's note is wiped, the screen stays as it is.
   writeSession(null);

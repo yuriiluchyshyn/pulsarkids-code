@@ -1,0 +1,13 @@
+{
+  "name": "@pulsar/analytics",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "What the site and the game count: the names of the events, what each may carry, and the hub the trackers are plugged into. No tracker and no browser in here.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.ts\""
+  }
+}

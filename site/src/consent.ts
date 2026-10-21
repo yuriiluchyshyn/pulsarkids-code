@@ -12,6 +12,13 @@
 /** The Meta pixel of pulsarkids.com (Events Manager → «Pulsar Kids — pulsarkids.com»). Public: it is in every page that loads it. */
 export const META_PIXEL_ID = '1622060529422703';
 
+/**
+ * Google Analytics 4 of pulsarkids.com — the web stream's measurement id (G-…, Admin → Data streams).
+ * Public like the pixel's. Empty: no Google Analytics on the site. Asked by the same question as the
+ * pixel, and loaded only when it allows (`scripts/analytics/google.ts`).
+ */
+export const GA_MEASUREMENT_ID = 'G-F5BL2J4FQP';
+
 /** Where the choice is kept (local storage, this site only). */
 export const CONSENT_KEY = 'pulsar-consent-v1';
 

@@ -7,6 +7,7 @@ import { adoptChildHandoff, dropStaleSession, watchSession } from '@/core/accoun
 import { rememberSource } from '@/core/app/attribution';
 import { rememberOffer } from '@/core/app/offer';
 import { beginDemo } from '@/core/app/demo';
+import { installAnalytics } from '@/core/app/analytics';
 import { loadAvailability } from '@/core/app/availability';
 import { markPlatform } from '@/core/app/platform';
 import { getPortal } from '@/core/app/portal';
@@ -42,6 +43,10 @@ rememberSource();
 // The plan a link offered (the site's window of prices, an owner's link with a promotion code), kept for the
 // paywall once the parent has signed in.
 rememberOffer();
+
+// What is counted goes to the trackers listed in `core/app/analytics/trackers.ts`
+// (Google Analytics through our API — never a script of Google's in the game).
+installAnalytics();
 
 // The trial game: an address that asks for it (`/try`), or a tab already in one.
 beginDemo();

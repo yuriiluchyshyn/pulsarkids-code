@@ -8,12 +8,24 @@ import { isLocalHost } from '@pulsar/platform';
 import { CONSENT_KEY, asksFirst, pixelAllowed, type ConsentChoice } from '../consent.ts';
 import { health } from './health.ts';
 import { startPixel, stopPixel } from './pixel.ts';
+import { startGoogleAnalytics, stopGoogleAnalytics } from './analytics/google.ts';
 
 declare global {
   interface Navigator {
     /** Global Privacy Control — a «do not sell or share» set in the browser. */
     globalPrivacyControl?: boolean;
   }
+}
+
+/** The one question covers both: the Meta pixel and Google Analytics. */
+function startCounting(): void {
+  startPixel();
+  startGoogleAnalytics();
+}
+
+function stopCounting(): void {
+  stopPixel();
+  stopGoogleAnalytics();
 }
 
 function storedChoice(): ConsentChoice | null {
@@ -45,8 +57,8 @@ function wireBanner(banner: HTMLElement): void {
       const choice = button.dataset.consent as ConsentChoice;
       storeChoice(choice);
       banner.hidden = true;
-      if (choice === 'granted') startPixel();
-      else stopPixel();
+      if (choice === 'granted') startCounting();
+      else stopCounting();
     });
   });
   document.querySelectorAll<HTMLElement>('[data-consent-open]').forEach((link) => {
@@ -65,10 +77,12 @@ export async function wireConsent(): Promise<void> {
   const choice = storedChoice();
   const gpc = navigator.globalPrivacyControl === true;
   if (choice) {
-    if (pixelAllowed(choice, null, gpc)) startPixel();
+    if (pixelAllowed(choice, null, gpc)) startCounting();
+    else stopCounting();
     return;
   }
   const country = (await health())?.country;
-  if (pixelAllowed(null, country, gpc)) startPixel();
+  if (pixelAllowed(null, country, gpc)) startCounting();
   else if (asksFirst(country) && !gpc) ask(banner);
+  else stopCounting();
 }

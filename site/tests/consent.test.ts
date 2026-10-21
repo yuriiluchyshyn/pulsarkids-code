@@ -40,3 +40,15 @@ test('the pixel is loaded only by its own module, after consent — never by a p
   const game = files(new URL('../../game/src/', import.meta.url)).filter((url) => /\.(tsx?|html)$/.test(url.pathname) && /connect\.facebook\.net|fbevents|fbq\(/.test(readFileSync(url, 'utf8')));
   assert.deepEqual(game, [], 'no Meta pixel where a child plays');
 });
+
+test('Google Analytics is loaded only by its own module on the site, after consent — never in the game', () => {
+  const files = (dir: URL): URL[] =>
+    readdirSync(dir).flatMap((name) => {
+      const url = new URL(name, dir);
+      return statSync(url).isDirectory() ? files(new URL(`${name}/`, dir)) : [url];
+    });
+  const loaders = files(new URL('../src/', import.meta.url)).filter((url) => readFileSync(url, 'utf8').includes('googletagmanager.com'));
+  assert.deepEqual(loaders.map((url) => url.pathname.split('/site/')[1]), ['src/scripts/analytics/google.ts']);
+  const game = files(new URL('../../game/src/', import.meta.url)).filter((url) => /\.(tsx?|html)$/.test(url.pathname) && /googletagmanager|google-analytics\.com|gtag\(/.test(readFileSync(url, 'utf8')));
+  assert.deepEqual(game, [], 'no Google script where a child plays: its events go through the API');
+});

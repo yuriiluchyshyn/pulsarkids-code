@@ -233,7 +233,7 @@
   },
   "consent": {
     "title": "Cookies",
-    "text": "This site uses cookies to measure ads.",
+    "text": "This site uses cookies to measure ads (Meta) and visits (Google Analytics).",
     "more": "Privacy policy",
     "accept": "Accept",
     "decline": "Decline"

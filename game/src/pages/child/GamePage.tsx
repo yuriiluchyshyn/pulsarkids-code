@@ -10,6 +10,7 @@ import { gameStatus } from '@/core/game/kernel/gameConfig';
 import { GALAXIES } from '@/core/game/galaxies';
 import { useHubState } from '@/core/app/ui/useHubState';
 import { gameState, useAvailability } from '@/core/app/availability';
+import { AnalyticsEvent, AnalyticsParam, useTrackOpen } from '@/core/app/analytics';
 
 /** Hosts a learning session at the step chosen on the path (?step=). */
 export function GamePage() {
@@ -21,6 +22,10 @@ export function GamePage() {
   const module = moduleRegistry.get(moduleId, useLang());
   const sub = module?.subCategories.find((s) => s.id === subId);
   usePageMeta({ title: sub ? `${sub.label} · ${module?.title}` : t('page.game') });
+  useTrackOpen(AnalyticsEvent.GameSelect, {
+    [AnalyticsParam.Galaxy]: GALAXIES.find((g) => g.moduleId === moduleId)?.id ?? moduleId,
+    [AnalyticsParam.Game]: `${moduleId}:${subId}`,
+  });
   // Frontier step from the store (advances when a session completes).
   const hiddenGames = useGameStore((s) => s.settings.hiddenGames);
   // Offered in the visitor's country, and not held back as «soon» (`/admin/settings/availability`).

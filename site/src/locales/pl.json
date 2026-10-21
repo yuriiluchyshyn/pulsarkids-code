@@ -233,7 +233,7 @@
   },
   "consent": {
     "title": "Pliki cookie",
-    "text": "Ta strona używa plików cookie do mierzenia reklam.",
+    "text": "Ta strona używa plików cookie do mierzenia reklam (Meta) i odwiedzin (Google Analytics).",
     "more": "Polityka prywatności",
     "accept": "Zgadzam się",
     "decline": "Odmawiam"

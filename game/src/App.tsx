@@ -2,6 +2,7 @@ import { LangProvider, useGameLang, useParentLang, useT } from '@/core/translato
 import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { VoiceGuard } from '@/core/audio/voice';
+import { AnalyticsPages } from '@/core/app/analytics';
 import { ThemeProvider } from '@/core/theme/ThemeProvider';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
@@ -241,6 +242,7 @@ export function App() {
       {/* Inside the router: the grown-ups' pages wear the default theme, whichever child is chosen. */}
       <ThemeProvider>
         <VoiceGuard />
+        <AnalyticsPages />
         <div className="app-shell">
           <ThemeDecor />
           <InLang of="game">

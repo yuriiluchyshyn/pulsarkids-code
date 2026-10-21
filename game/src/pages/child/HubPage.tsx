@@ -25,6 +25,8 @@ import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { CoachTips } from '@/components/coach/CoachTips';
 import { DemoBanner } from '@/components/demo/DemoBanner';
 import { hubTips } from '@/components/coach/tips';
+import { AnalyticsEvent, AnalyticsParam, track, trackOnce } from '@/core/app/analytics';
+import { useDemo } from '@/core/app/demo';
 import styles from './HubPage.module.css';
 
 /** The adventure "shop window": profile, galaxy picker, planets and path. */
@@ -44,7 +46,15 @@ export function HubPage() {
   const galaxies = useGalaxies();
   const galaxy = galaxies.find((g) => g.id === rememberedGalaxy) ?? galaxies[0];
   const galaxyId = galaxy.id;
-  const setGalaxyId = useHubState((s) => s.setGalaxy);
+  const setGalaxy = useHubState((s) => s.setGalaxy);
+  const setGalaxyId = (id: string) => {
+    setGalaxy(id);
+    track(AnalyticsEvent.GalaxySelect, { [AnalyticsParam.Galaxy]: id });
+  };
+  // A child in their own game (the trial counts its own start).
+  useEffect(() => {
+    if (!useDemo.getState().active) trackOnce(AnalyticsEvent.ChildOpen);
+  }, []);
   const stars = useHubState((s) => s.stars);
   const setStars = useHubState((s) => s.setStars);
   const chosenGroups = useHubState((s) => s.groups[galaxyId]);

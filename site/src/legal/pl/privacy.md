@@ -13,7 +13,7 @@ Pytania i żądania dotyczące danych osobowych: [{{operator.email}}](mailto:{{o
 ## 2. W skrócie
 
 - Konto zakłada osoba dorosła — rodzic lub opiekun prawny. Profil dziecka wypełnia rodzic; dziecko loguje się nickiem i kodem PIN.
-- W grze nie ma reklam, trackerów reklamowych ani analitycznych plików cookie. Tylko publiczna strona dla rodziców używa piksela Meta, żeby mierzyć własne reklamy Pulsar Kids (punkt 3). Dane nie są sprzedawane.
+- W grze nie ma reklam, trackerów reklamowych ani analitycznych plików cookie. Tylko publiczna strona dla rodziców używa piksela Meta, żeby mierzyć własne reklamy Pulsar Kids, oraz Google Analytics (punkt 3). Które ekrany gry są otwierane, Pulsar Kids przekazuje do Google Analytics ze swojego serwera — bez plików cookie, bez adresu IP i bez niczego, co wskazywałoby na dziecko lub konto. Dane nie są sprzedawane.
 - Rodzic może w każdej chwili przejrzeć, poprawić, pobrać i usunąć dane rodziny w panelu rodzica.
 
 ## 3. Jakie dane, po co i jak długo
@@ -29,6 +29,8 @@ Pytania i żądania dotyczące danych osobowych: [{{operator.email}}](mailto:{{o
 | **Logi techniczne**: adres IP, czas, żądany adres, rodzaj przeglądarki. | Wyświetlanie stron i bezpieczeństwo usługi. | Prawnie uzasadniony interes — art. 6 ust. 1 lit. f | Do 30 dni, u dostawcy hostingu |
 | **Płatność za subskrypcję** (tylko gdy rodzic ją wykupuje): adres e-mail, imię i nazwisko, adres rozliczeniowy, wybrany plan i liczba dzieci. Dane karty wpisuje się w okno Stripe i nie trafiają do Pulsar Kids. | Założenie i odnawianie subskrypcji, wystawianie faktur i wysyłanie ich e-mailem i ustalenie kraju nabywcy na potrzeby podatków. | Umowa — art. 6 ust. 1 lit. b; obowiązek prawny (podatki) — art. 6 ust. 1 lit. c | Przez czas trwania subskrypcji, faktury — tak długo, jak wymaga prawo podatkowe (5 lat) |
 | **Piksel Meta** — tylko na stronie {{site}}, nigdy w grze; w UE, EOG, Wielkiej Brytanii i Szwajcarii tylko po wyrażeniu zgody: oglądane strony, kliknięcie przycisku gry próbnej, identyfikator przeglądarki w Meta (pliki cookie _fbp i, po kliknięciu reklamy, _fbc), adres IP i rodzaj przeglądarki — przekazywane do Meta. | Mierzenie, które reklamy na Facebooku i Instagramie przyprowadzają rodziny, i pokazywanie reklam Pulsar Kids rodzicom, których mogą zainteresować. | Zgoda — art. 6 ust. 1 lit. a; poza tymi krajami prawnie uzasadniony interes — art. 6 ust. 1 lit. f, z prawem sprzeciwu w każdej chwili w «Ustawieniach cookie» | Do 90 dni w plikach cookie; w Meta — zgodnie z jej własną polityką |
+| **Google Analytics na stronie** — tylko na stronie {{site}}; w UE, EOG, Wielkiej Brytanii i Szwajcarii tylko po wyrażeniu zgody, tym samym pytaniem co piksel Meta: oglądane strony, kliknięcie przycisku gry próbnej, język, identyfikator przeglądarki w Google (plik cookie _ga), adres IP (Google go skraca i nie przechowuje), rodzaj urządzenia i przeglądarki. Sygnały Google i personalizacja reklam są wyłączone. | Żeby wiedzieć, jak rodzice trafiają na stronę i co na niej czytają. | Zgoda — art. 6 ust. 1 lit. a; poza tymi krajami prawnie uzasadniony interes — art. 6 ust. 1 lit. f, z prawem sprzeciwu w każdej chwili w «Ustawieniach cookie» | Do 14 miesięcy w Google; plik cookie do 13 miesięcy |
+| **Statystyki korzystania z gry** (Google Analytics przez serwer Pulsar Kids): które ekrany są otwierane — panel rodzica, gra dziecka, wybrana galaktyka i gra, «Mój świat», początek i koniec gry próbnej —, język, kraj (ustalony na podstawie adresu IP, którego samego się nie przekazuje) i losowy identyfikator urządzenia, zastępowany przed wysłaniem skrótem z tajnym kluczem. Bez imienia, pseudonimu, adresu e-mail, identyfikatora konta czy dziecka i bez plików cookie. | Żeby wiedzieć, których gier i ekranów potrzebują rodziny i gdzie gra jest niewygodna. | Prawnie uzasadniony interes — art. 6 ust. 1 lit. f | Do 14 miesięcy w Google |
 | **Anonimowe statystyki stron** (Vercel Web Analytics): strona, strona odsyłająca, kraj, rodzaj urządzenia i przeglądarki. Bez plików cookie i bez identyfikatora, który trwałby dłużej niż dobę. | Żeby wiedzieć, które strony są czytane. | Prawnie uzasadniony interes — art. 6 ust. 1 lit. f | Tylko jako sumy |
 
 Wystarczy imię dziecka albo nick. Lepiej nie wpisywać nazwiska, adresu, szkoły ani zdjęcia — gra ich nie potrzebuje. Adres e-mail jest niezbędny, żeby mieć konto; reszta danych w profilu zależy od rodzica.
@@ -39,7 +41,7 @@ Teksty czytane na głos — zadania, podpowiedzi oraz rodzinne cele wpisane prze
 
 - Konto może założyć wyłącznie dorosły rodzic lub opiekun prawny. Wszystko, co wiadomo o dziecku, wpisuje ten dorosły albo powstaje podczas gry.
 - Dane dziecka są przetwarzane na podstawie umowy z rodzicem, a nie zgody dziecka.
-- Dzieciom nic się nie reklamuje i nie tworzy się profili reklamowych dziecka: piksel Meta jest tylko na stronie dla rodziców, nigdy w grze ani w grze próbnej. Nie ma czatu, publicznych profili ani kontaktu między graczami.
+- Dzieciom nic się nie reklamuje i nie tworzy się profili reklamowych dziecka: piksel Meta i skrypt Google Analytics są tylko na stronie dla rodziców, nigdy w grze ani w grze próbnej. Ze statystyk gry (punkt 3) nie widać, kto grał. Nie ma czatu, publicznych profili ani kontaktu między graczami.
 - Gra bierze pod uwagę odpowiedzi dziecka tylko po to, żeby dobrać kolejne zadania i podpowiedzi. Nie zapadają automatycznie żadne decyzje wywołujące skutki prawne lub podobnie istotne.
 - Gra próbna nie wymaga konta i nie pyta o imię. Zapisywane jest tylko wejście opisane w punkcie 3.
 - Rodzic może przejrzeć, pobrać lub usunąć dane dziecka w panelu rodzica, a dalsze zbieranie danych zatrzymać, usuwając profil — albo pisząc na adres [{{operator.email}}](mailto:{{operator.email}}). Dotyczy to także rodzin w Stanach Zjednoczonych (COPPA).
@@ -48,7 +50,7 @@ Jeśli uważasz, że dziecko przekazało Pulsar Kids dane osobowe bez udziału r
 
 ## 5. Pliki cookie i pamięć urządzenia
 
-Gra nie używa reklamowych ani analitycznych plików cookie. Publiczna strona ustawia reklamowe pliki cookie tylko dla piksela Meta: w UE, EOG, Wielkiej Brytanii i Szwajcarii najpierw pyta o zgodę; gdzie indziej piksel działa, dopóki odwiedzający nie wyłączy go w «Ustawieniach cookie» na dole każdej strony, a przeglądarka wysyłająca sygnał Global Privacy Control jest traktowana jako odmowa. Poniżej wszystko, co jest zapisywane na urządzeniu.
+Gra nie używa reklamowych ani analitycznych plików cookie. Publiczna strona ustawia reklamowe i analityczne pliki cookie tylko dla piksela Meta i Google Analytics: w UE, EOG, Wielkiej Brytanii i Szwajcarii najpierw pyta o zgodę; gdzie indziej piksel działa, dopóki odwiedzający nie wyłączy go w «Ustawieniach cookie» na dole każdej strony, a przeglądarka wysyłająca sygnał Global Privacy Control jest traktowana jako odmowa. Poniżej wszystko, co jest zapisywane na urządzeniu.
 
 | Nazwa | Rodzaj | Do czego służy | Jak długo |
 |---|---|---|---|
@@ -57,7 +59,9 @@ Gra nie używa reklamowych ani analitycznych plików cookie. Publiczna strona us
 | __stripe_mid, __stripe_sid | Cookie, pulsarkids.com | Stripe ustawia je tylko przy otwartym oknie płatności, aby wykrywać oszukańcze płatności | 1 rok i 30 minut |
 | Pliki cookie Auth0 | Cookie, auth.pulsarkids.com | Przeprowadzają rodzica przez logowanie | Sesja logowania |
 | _fbp, _fbc | Cookie, pulsarkids.com | Piksel Meta: identyfikator przeglądarki i kliknięcie reklamy, z którego przyszedł odwiedzający; ustawiane tylko, gdy piksel jest dozwolony, i usuwane po jego wyłączeniu | 90 dni |
-| pulsar-consent-v1 | Pamięć lokalna, strona | Odpowiedź na pytanie o piksel Meta | Do zmiany lub wyczyszczenia |
+| _ga, _ga_… | Cookie, pulsarkids.com | Google Analytics: identyfikator przeglądarki i jej sesja; ustawiane tylko, gdy jest to dozwolone, i usuwane po wyłączeniu | Do 13 miesięcy |
+| pulsar-consent-v1 | Pamięć lokalna, strona | Odpowiedź na pytanie o piksel Meta i Google Analytics | Do zmiany lub wyczyszczenia |
+| pulsar-device-v1, pulsar-analytics-session-v1 | Pamięć lokalna i pamięć sesji, gra | Losowy identyfikator urządzenia (żeby pamiętać szybki dostęp i liczyć statystyki gry) i numer bieżącej sesji statystyk | Identyfikator do wyczyszczenia w przeglądarce; sesja do zamknięcia karty |
 | wonderkids-auth-v1 | Pamięć lokalna, gra | Utrzymuje zalogowanie rodzica lub dziecka | Do wylogowania, najdłużej 30 dni |
 | pulsar-lang-v1, pulsar-availability-v1, wk-last-theme-v1, wk-outro-v1 | Pamięć lokalna, gra i strona | Wybrany język, gry dostępne w danym kraju, ostatni motyw (na ekran ładowania), ostatnio opowiedziana ciekawostka | Do wyczyszczenia w przeglądarce; wszystko poza językiem także przy wylogowaniu |
 | pulsar-source-v1 | Pamięć lokalna, strona i gra | Oznaczenia linku lub reklamy, które przyprowadziły odwiedzającego; wysyłane raz, przy zakładaniu konta | Do wylogowania lub wyczyszczenia |
@@ -75,7 +79,7 @@ Pulsar Kids korzysta z dostawców usług, którzy przetwarzają dane w jego imie
 | Vercel Inc. | Hosting strony, gry i API; anonimowe statystyki stron | USA, sieć dostarczania treści na całym świecie |
 | Neon, Inc. (Databricks) | Baza danych z kontami, profilami i postępami | USA |
 | Okta, Inc. (Auth0) | Logowanie rodziców | USA |
-| Google Ireland Ltd. / Google LLC | Czytanie tekstów na głos (sam tekst); skrzynka pocztowa Pulsar Kids | UE i USA |
+| Google Ireland Ltd. / Google LLC | Czytanie tekstów na głos (sam tekst); skrzynka pocztowa Pulsar Kids; statystyki strony i gry (Google Analytics, punkt 3) | UE i USA |
 | Stripe Payments Europe, Ltd. | Przyjmuje płatności za subskrypcję, przechowuje dane karty, wystawia faktury | UE i USA |
 | Resend, Inc. | Wysyła wiadomości z formularza na skrzynkę, odpowiedzi do ich nadawców i faktury po każdej płatności | USA i UE |
 | ImprovMX | Przekazuje pocztę wysłaną na adresy w domenie pulsarkids.com | UE i USA |

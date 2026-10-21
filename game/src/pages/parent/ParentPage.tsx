@@ -1,4 +1,5 @@
 import { useT } from '@/core/translator';
+import { AnalyticsEvent, useTrackOpen } from '@/core/app/analytics';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
 import { ParentDashboard } from '@/components/parent/ParentDashboard';
@@ -9,6 +10,7 @@ import { QuickAccess } from '@/components/quick/QuickAccess';
 export function ParentPage() {
   const t = useT();
   usePageMeta({ title: t('parentLogin.title') });
+  useTrackOpen(AnalyticsEvent.ParentOpen, undefined, true);
   return (
     <div className="page stack">
       <SubPageHeader title={t('page.settings')} icon="⚙️" backTo={null} />

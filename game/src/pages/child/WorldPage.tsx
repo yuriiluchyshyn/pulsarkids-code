@@ -1,4 +1,5 @@
 import { useT } from '@/core/translator';
+import { AnalyticsEvent, useTrackOpen } from '@/core/app/analytics';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
 import { WorldView } from '@/components/world/WorldView';
@@ -7,6 +8,7 @@ import { WorldView } from '@/components/world/WorldView';
 export function WorldPage() {
   const t = useT();
   usePageMeta({ title: t('page.world') });
+  useTrackOpen(AnalyticsEvent.WorldOpen);
   return (
     <div className="page stack">
       <SubPageHeader title={t('page.world')} icon="🌍" />
