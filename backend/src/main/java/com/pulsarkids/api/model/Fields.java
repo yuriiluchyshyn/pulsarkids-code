@@ -48,6 +48,7 @@ public final class Fields {
   public static final String CHILDREN = "children";
   public static final String CHILDREN_AFTER = "childrenAfter";
   public static final String CHILD_ID = "childId";
+  public static final String CHOICE = "choice";
   public static final String CHILD_PROFILE_ID = "child_profile_id";
   public static final String CHOICES_GRID_SIZE = "choicesGridSize";
   public static final String CLIENT_SECRET = "clientSecret";

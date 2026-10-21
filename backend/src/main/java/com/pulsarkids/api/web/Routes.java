@@ -26,6 +26,7 @@ public final class Routes {
   public static final String FEEDBACK = "/api/feedback";
   public static final String HEALTH = "/api/health";
   public static final String NICKNAME = "/api/nickname";
+  public static final String QUICK_ACCESS = "/api/quick-access";
   public static final String STATE = "/api/state";
   public static final String TTS = "/api/tts";
   public static final String TRIAL = "/trial";

@@ -293,5 +293,20 @@ ALTER TABLE wk_billing_invoices ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFA
 -- How many times the parent signed in: the plan is asked for from the second sign-in on.
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS logins INTEGER NOT NULL DEFAULT 0;
 
+-- Quick access (an icon on a home screen), per device: a child plays on several devices, and an icon
+-- added on one is not on the others. child_id is NULL for the parents' cabinet.
+CREATE TABLE IF NOT EXISTS wk_quick_access (
+  id         BIGSERIAL PRIMARY KEY,
+  parent_id  INTEGER NOT NULL REFERENCES wk_parents(id) ON DELETE CASCADE,
+  child_id   TEXT REFERENCES wk_children(id) ON DELETE CASCADE,
+  audience   TEXT NOT NULL,
+  device_id  TEXT NOT NULL,
+  choice     TEXT NOT NULL,
+  device     TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS wk_quick_access_device ON wk_quick_access (parent_id, audience, device_id, COALESCE(child_id, ''));
+
 DELETE FROM wk_visits WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_feedback WHERE created_at < now() - INTERVAL '24 months';

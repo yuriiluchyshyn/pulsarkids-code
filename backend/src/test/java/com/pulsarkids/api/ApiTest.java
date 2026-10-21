@@ -290,6 +290,37 @@ class ApiTest {
 
   @Test
   @Order(5)
+  void quickAccessIsRememberedPerDevice() throws Exception {
+    String phone = "phone-1111-aaaa";
+    String tablet = "tablet-2222-bbbb";
+    String child = "Bearer " + childToken;
+    // Nothing answered yet anywhere.
+    assertTrue(call("GET", "/api/quick-access?device=" + phone + "&audience=kid", null, "Authorization", child).body().get("choice").isNull());
+
+    // The child adds the game on the phone: the tablet is still to be asked.
+    assertEquals(200, call("PUT", "/api/quick-access", Map.of("device", phone, "audience", "kid", "choice", "added"), "Authorization", child).status());
+    assertEquals("added", call("GET", "/api/quick-access?device=" + phone + "&audience=kid", null, "Authorization", child).text("choice"));
+    assertTrue(call("GET", "/api/quick-access?device=" + tablet + "&audience=kid", null, "Authorization", child).body().get("choice").isNull());
+    call("PUT", "/api/quick-access", Map.of("device", tablet, "audience", "kid", "choice", "declined"), "Authorization", child);
+    assertEquals("declined", call("GET", "/api/quick-access?device=" + tablet + "&audience=kid", null, "Authorization", child).text("choice"));
+
+    // The parent sees the child's answers by the child's id, and the cabinet's own apart from them.
+    assertEquals("added", asParent("GET", "/api/quick-access?device=" + phone + "&audience=kid&childId=kid-1", null).text("choice"));
+    assertTrue(asParent("GET", "/api/quick-access?device=" + phone + "&audience=parent", null).body().get("choice").isNull());
+    assertEquals(200, asParent("PUT", "/api/quick-access", Map.of("device", phone, "audience", "parent", "choice", "added")).status());
+    assertEquals("added", asParent("GET", "/api/quick-access?device=" + phone + "&audience=parent", null).text("choice"));
+
+    // A child cannot speak for the cabinet, a stranger not for someone else's child, and the answer must be one of ours.
+    assertEquals(401, call("PUT", "/api/quick-access", Map.of("device", phone, "audience", "parent", "choice", "added"), "Authorization", child).status());
+    String other = call("POST", "/api/auth/login", Map.of("email", "tato@example.com")).text("token");
+    assertEquals(404, call("GET", "/api/quick-access?device=" + phone + "&audience=kid&childId=kid-1", null, "Authorization", "Bearer " + other).status());
+    assertEquals(400, call("PUT", "/api/quick-access", Map.of("device", phone, "audience", "kid", "choice", "maybe"), "Authorization", child).status());
+    assertEquals(400, call("PUT", "/api/quick-access", Map.of("device", "x", "audience", "kid", "choice", "added"), "Authorization", child).status());
+    assertEquals(401, call("GET", "/api/quick-access?device=" + phone + "&audience=kid", null).status());
+  }
+
+  @Test
+  @Order(5)
   void aSaveCannotTakeAChildOfAnotherAccount() throws Exception {
     String other = call("POST", "/api/auth/login", Map.of("email", "tato@example.com")).text("token");
     // The stranger knows the child's id (ids are made by browsers) and names it in a save of their own.
