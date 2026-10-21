@@ -1,0 +1,51 @@
+/* A sum in columns (`ColumnsScene.tsx`). */
+.columns {
+  --cell: clamp(26px, 8vw, 36px);
+  display: inline-grid;
+  row-gap: 2px;
+  justify-content: center;
+  font-size: clamp(1.1rem, 4.6vw, 1.5rem);
+  font-weight: 900;
+  color: var(--surface-ink);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  height: var(--cell);
+  border-radius: 8px;
+}
+
+.sign {
+  color: color-mix(in srgb, var(--surface-ink) 75%, transparent);
+}
+
+/* The carry: small, above the place it passes to. */
+.carry {
+  height: calc(var(--cell) * 0.7);
+  font-size: 0.7em;
+  color: #ea580c;
+}
+
+.line {
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface-ink) 70%, transparent);
+}
+
+.result {
+  background: color-mix(in srgb, #38bdf8 18%, transparent);
+}
+
+/* The place being worked right now. */
+.now {
+  background: color-mix(in srgb, #fbbf24 55%, transparent);
+  box-shadow: 0 0 0 2px #f59e0b;
+}
+
+/* The digit the child finds: dashed, like the elevator's and the stepping stones' last stone. */
+.unknown {
+  background: color-mix(in srgb, #f97316 14%, transparent);
+  border: 2.5px dashed #f97316;
+  color: #c2410c;
+}

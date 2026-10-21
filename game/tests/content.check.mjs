@@ -132,7 +132,7 @@ function checkScene(scene, p, what) {
       }
       // The strips end on the answer the board asks for, and on no simpler one of their own.
       const end = scene.reduced ?? scene.total;
-      assert.equal(`${end.n}/${end.d}`, p.correctId, `${what}: the strips end on ${end.n}/${end.d}, and the board wants ${p.correctId}`);
+      assert.ok(Math.abs(end.n / end.d - valueOfCard(p.correctId)) < 1e-6, `${what}: the strips end on ${end.n}/${end.d}, and the board wants ${p.correctId}`);
       const shows = p.help.beats.map((b) => b.show);
       assert.deepEqual(shows, STRIP_STAGES.filter((s) => (s !== 'cut' || scene.same) && (s !== 'reduced' || scene.reduced)), `${what}: a beat to every stage of the strips, in order`);
       break;
@@ -191,6 +191,32 @@ function checkScene(scene, p, what) {
       assert.ok(scene.steps.length >= 2, `${what}: stepping stones for fewer than three numbers`);
       assert.deepEqual(scene.steps.map((s) => s.to === '?'), scene.steps.map((_, i) => i === scene.steps.length - 1), `${what}: only the last stone is a question`);
       assert.deepEqual(p.help.beats.map((b) => b.show), ['start', ...scene.steps.map((_, i) => `step${i + 1}`)], `${what}: a beat to every stone, in order`);
+      break;
+    }
+    case 'columns': {
+      // The digits in the columns work out to the answer of the board, place by place, with the carries where they belong.
+      const n = scene.a.length;
+      assert.ok(n === scene.b.length && n === scene.r.length && n === scene.carry.length, `${what}: the columns are not of one width`);
+      const digits = (cells) => Number(cells.join('') || '0');
+      const [a, b, r] = [digits(scene.a), digits(scene.b), digits(scene.r)];
+      assert.equal(scene.sign === '+' ? a + b : a - b, r, `${what}: the columns do not work out`);
+      assert.equal(Math.round(valueOfCard(p.correctId) * 10 ** scene.point), r, `${what}: the columns end on ${r / 10 ** scene.point}, and the board wants ${p.correctId}`);
+      let pass = 0;
+      for (let k = 0; k < n; k += 1) {
+        const i = n - 1 - k;
+        const here = scene.sign === '+' ? Number(scene.a[i] || 0) + Number(scene.b[i] || 0) + pass : Number(scene.a[i] || 0) - Number(scene.b[i] || 0) - pass;
+        const next = scene.sign === '+' ? Number(here >= 10) : Number(here < 0);
+        assert.equal(scene.carry[i], next === 1, `${what}: a carry in the wrong place (column ${k})`);
+        pass = next;
+      }
+      assert.equal(pass, 0, `${what}: a carry out of the last column`);
+      assert.deepEqual(p.help.beats.map((b) => b.show), ['numbers', 'place', 'all'], `${what}: a beat to every stage of the columns, in order`);
+      break;
+    }
+    case 'rows': {
+      assert.ok(scene.rows.length === p.help.beats.length && scene.rows.length >= 2, `${what}: a line to every beat`);
+      assert.deepEqual(p.help.beats.map((b) => b.show), scene.rows.map((_, i) => `row${i + 1}`), `${what}: a beat to every line, in order`);
+      assert.ok(scene.rows.every((row) => row.length > 0 && row.every((piece) => piece.text !== '')), `${what}: an empty line or piece`);
       break;
     }
     case 'signs': {

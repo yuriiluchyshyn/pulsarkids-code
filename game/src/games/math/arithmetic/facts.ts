@@ -132,6 +132,20 @@ export function classify(game: Game, sum: Sum, answer: Term): HintKind {
   return 'parts';
 }
 
+/**
+ * A quotient cut into the parts a share is done by: its places (236 → 200, 30, 6). A quotient of one place only
+ * (30, 400) is cut in two all the same, so that there is something to add up: 30 → 20 + 10, 100 → 50 + 50.
+ * Empty for a single digit, which has no places to cut.
+ */
+export function quotientParts(q: number): number[] {
+  const places = partsOf(q).map((p) => p.value);
+  if (places.length > 1) return places;
+  const [only] = places;
+  if (only === undefined || only < 10) return [];
+  const lead = Number(String(only)[0]);
+  const tens = 10 ** (String(only).length - 1);
+  return lead > 1 ? [(lead - 1) * tens, tens] : [only / 2, only / 2];
+}
 /** The first step of a line and the next one, for the hints of long sums. */
 export function firstSteps(sum: Sum): { before: Ratio; op: Op; next: Ratio; after: Ratio }[] {
   return steps(sum).slice(0, 2);

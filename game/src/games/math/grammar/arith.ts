@@ -2,9 +2,11 @@ import type { Glyph } from '@/core/game/templates/types';
 import type { Language } from '@/core/language';
 import { fill } from '@/core/language/fill';
 import { say } from '@/core/language/marks';
-import { borrowPlace, carryPlace, digitsUp, isPowerOfTen, lcm, partsOf, stripped, trailingZeros, type HintKind } from '../arithmetic/facts';
+import { borrowPlace, carryPlace, digitsUp, isPowerOfTen, lcm, partsOf, quotientParts, stripped, trailingZeros, type HintKind } from '../arithmetic/facts';
 import { abs, steps, termOf, value, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
 import type { Game } from '../arithmetic/options';
+import type { RowPiece } from '@/core/game/hints/types';
+import { columnsOf } from '../arithmetic/columns';
 import type { ArithTexts, SceneScript } from './types';
 
 /** The words of the four arithmetic games in one language's `math.json` (`arith`). */
@@ -179,7 +181,7 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
           });
         }
         const q = Math.abs(answer.q.n);
-        return rungs(kind, game, { ...common, parts: partsOf(q).map((p) => p.value * B).join(' + ') });
+        return rungs(kind, game, { ...common, parts: quotientParts(q).map((v) => v * B).join(' + ') });
       }
       case 'share':
         return rungs(kind, game, common);
@@ -250,6 +252,159 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
     }
   }
 
+  /** A fraction piece of a line: the top over the bottom, as school writes it. */
+  const fraction = (top: string | number, bottom: string | number, tone?: RowPiece['tone']): RowPiece => ({ text: `${top}/${bottom}`, fraction: { top: String(top), bottom: String(bottom) }, ...(tone ? { tone } : {}) });
+
+  /**
+   * Fractions and the sums that share whole numbers into parts, in three lines: a product or a share of fractions
+   * (written as improper ones, the top by the top and the bottom by the bottom), whole parts and fractional parts
+   * added apart, a fraction turned into a decimal, a remainder shared out.
+   */
+  function fractionRows(game: Game, kind: HintKind, sum: Sum, answer: Term): SceneScript | undefined {
+    if (sum.terms.length !== 2 || sum.terms.some((t) => t.q.n < 0)) return undefined;
+    const [x, y] = sum.terms;
+    const beats = hints(game, kind, sum, answer);
+    const done = (rows: RowPiece[][]): SceneScript => ({ scene: { kind: 'rows', rows }, beats, shows: ['row1', 'row2', 'row3'] });
+    const op = sign(SIGN[sum.ops[0]]);
+    const ask = [sign('='), unknown()];
+
+    if (kind === 'fracMul') {
+      const [p, r] = [x.q, y.q];
+      return done([[fraction(p.n, p.d), op, fraction(r.n, r.d)], [fraction(`${p.n} × ${r.n}`, `${p.d} × ${r.d}`)], ask]);
+    }
+    if (kind === 'fracDiv') {
+      const [p, r] = [x.q, y.q];
+      return done([
+        [fraction(p.n, p.d), op, fraction(r.n, r.d)],
+        [fraction(p.n, p.d), sign('×'), fraction(r.d, r.n, 'mark')],
+        [fraction(`${p.n} × ${r.d}`, `${p.d} × ${r.n}`), ...ask],
+      ]);
+    }
+    if (kind === 'fracMixed') {
+      // The wholes apart, the fractions apart.
+      const parts = (t: Term): { whole: number; part: RowPiece | null } => {
+        const n = Math.abs(t.q.n);
+        return { whole: Math.floor(n / t.q.d), part: n % t.q.d === 0 ? null : fraction(n % t.q.d, t.q.d) };
+      };
+      const [px, py] = [parts(x), parts(y)];
+      const wholes = [plain(px.whole), op, plain(py.whole)];
+      const bits = [px.part, py.part].filter((b): b is RowPiece => b !== null);
+      return done([[piece(shown(x)), op, piece(shown(y))], [...wholes, ...(bits.length ? [sign('·'), ...joinedBy(SIGN[sum.ops[0]], bits)] : [])], ask]);
+    }
+    if (kind === 'convert') {
+      const decimal = (t: Term): Term => (t.kind === 'frac' || t.kind === 'mixed' ? (termOf(t.q, 'dec') ?? t) : t);
+      const [dx, dy] = [decimal(x), decimal(y)];
+      const turned = [x, y].filter((t) => t.kind === 'frac' || t.kind === 'mixed');
+      return done([
+        [piece(shown(x)), op, piece(shown(y))],
+        turned.flatMap((t, i) => [...(i > 0 ? [sign('·')] : []), ...(t.kind === 'frac' ? [fraction(t.q.n, t.q.d)] : [piece(shown(t))]), sign('='), piece(shown(decimal(t)), 'mark')]),
+        [piece(shown(dx)), op, piece(shown(dy)), ...ask],
+      ]);
+    }
+    // share: whole numbers that do not divide whole.
+    const [a, b] = [Math.abs(x.q.n), Math.abs(y.q.n)];
+    const whole = Math.floor(a / b);
+    return done([[plain(a), op, plain(b)], [plain(a), sign('='), plain(b), sign('×'), plain(whole), sign('+'), plain(a - b * whole)], ask]);
+  }
+
+  /** A number as whole digits at `places` places after the point: 0.25 at 2 places is 25. */
+  const scaled = (q: Ratio, places: number): number => Math.round((Math.abs(q.n) * 10 ** places) / q.d);
+
+  /** Adding or taking away whole numbers and decimals in columns, place under place and point under point. */
+  function columnsScene(game: Game, kind: HintKind, sum: Sum, answer: Term): SceneScript | undefined {
+    if (sum.terms.length !== 2 || sum.terms.some((t) => t.q.n < 0 || t.kind === 'frac' || t.kind === 'mixed')) return undefined;
+    const [x, y] = sum.terms;
+    const op = sum.ops[0] === '+' ? '+' : '-';
+    const point = Math.max(...sum.terms.map((t) => t.places));
+    const [a, b] = [scaled(x.q, point), scaled(y.q, point)];
+    // What the columns work out must be what the board asks for.
+    if ((op === '+' ? a + b : a - b) !== scaled(answer.q, point) || (op === '-' && a < b)) return undefined;
+    return {
+      scene: { kind: 'columns', sign: op === '+' ? '+' : '−', ...columnsOf(op, a, b, point), point, separator: how.comma ? ',' : '.' },
+      beats: hints(game, kind, sum, answer),
+      shows: ['numbers', 'place', 'all'],
+    };
+  }
+
+  const piece = (text: string, tone?: RowPiece['tone'], glue?: boolean): RowPiece => ({ text, ...(tone ? { tone } : {}), ...(glue ? { glue } : {}) });
+  const sign = (s: string): RowPiece => piece(s);
+  const zeros = (count: number, tone: RowPiece['tone']): RowPiece[] => Array.from({ length: count }, () => piece('0', tone, true));
+  const plain = (n: number): RowPiece => piece(grouped(n));
+  /** Pieces joined by a sign between them. */
+  const joinedBy = (between: string, pieces: RowPiece[]): RowPiece[] => pieces.flatMap((p, i) => (i === 0 ? [p] : [sign(between), p]));
+  const unknown = (): RowPiece => piece('?', 'unknown');
+
+  /** Zeros set aside and put back, a number cut into places, a point moved: three lines on the board. */
+  function rowsScene(game: Game, kind: HintKind, sum: Sum, answer: Term): SceneScript | undefined {
+    if (sum.terms.length !== 2 || sum.terms.some((t) => t.q.n < 0)) return undefined;
+    const [x, y] = sum.terms;
+    const mul = game === 'mul';
+    const times = sign(mul ? '×' : '÷');
+    const beats = hints(game, kind, sum, answer);
+    const shows = ['row1', 'row2', 'row3'];
+    const done = (rows: RowPiece[][]): SceneScript => ({ scene: { kind: 'rows', rows }, beats, shows });
+    const ask = [sign('='), unknown()];
+    const A = x.q.d === 1 ? x.q.n : 0;
+    const B = y.q.d === 1 ? y.q.n : 0;
+
+    if (kind === 'shift') {
+      if (mul) {
+        const [big, power] = isPowerOfTen(A) ? [B, A] : [A, B];
+        return done([[plain(big), times, plain(power)], [piece(String(big)), ...zeros(trailingZeros(power), 'new')], ask]);
+      }
+      const k = trailingZeros(B);
+      return k < 1 ? undefined : done([[plain(A), times, plain(B)], [piece(String(A).slice(0, -k)), ...zeros(k, 'strike')], ask]);
+    }
+    if (kind === 'round') {
+      if (mul) {
+        const [sx, sy] = [stripped(A), stripped(B)];
+        return done([
+          [piece(String(sx.core)), ...zeros(sx.zeros, 'dim'), times, piece(String(sy.core)), ...zeros(sy.zeros, 'dim')],
+          [plain(sx.core), times, plain(sy.core), ...ask],
+          [unknown(), ...zeros(sx.zeros + sy.zeros, 'new')],
+        ]);
+      }
+      const z = Math.min(trailingZeros(A), trailingZeros(B));
+      if (z < 1) return undefined;
+      return done([
+        [piece(String(A).slice(0, -z)), ...zeros(z, 'strike'), times, piece(String(B).slice(0, -z)), ...zeros(z, 'strike')],
+        [plain(A / 10 ** z), times, plain(B / 10 ** z), ...ask],
+        ask,
+      ]);
+    }
+    if (kind === 'parts') {
+      const other = mul ? Math.min(A, B) : B;
+      const parts = mul ? partsOf(Math.max(A, B)).map((p) => p.value) : quotientParts(Math.abs(answer.q.n)).map((v) => v * B);
+      if (parts.length < 2) return undefined;
+      const whole = [sign('('), ...joinedBy('+', parts.map(plain)), sign(')'), times, plain(other)];
+      const apart = joinedBy('+', parts.map((p) => piece(`${grouped(p)} ${mul ? '×' : '÷'} ${other}`)));
+      const gives = parts.map((p) => (mul ? p * other : p / other));
+      return done([whole, apart, [...joinedBy('+', gives.map(plain)), ...ask]]);
+    }
+    if (kind === 'decMul') {
+      const [sa, sb] = [scaled(x.q, x.places), scaled(y.q, y.places)];
+      const k = x.places + y.places;
+      const text = String(sa * sb).padStart(k + 1, '0');
+      const padded = text.length - String(sa * sb).length;
+      const digits = Array.from(text, (d, i) => piece(d, i < padded ? 'new' : i >= text.length - k ? 'mark' : undefined, i > 0));
+      return done([
+        [plain(sa), times, plain(sb), sign('='), plain(sa * sb)],
+        [piece(how.comma ? ',' : '.', 'mark'), piece(String(x.places)), sign('+'), piece(String(y.places)), sign('='), piece(String(k), 'mark')],
+        digits,
+      ]);
+    }
+    // decDiv: three ways to make the share of whole numbers, as the words do.
+    const k = Math.max(x.places, y.places);
+    const rule = y.q.d === 1 && isPowerOfTen(Math.abs(y.q.n)) ? 'shift' : y.q.d === 1 ? 'whole' : 'scale';
+    const second =
+      rule === 'shift'
+        ? [piece(String(scaled(x.q, x.places))), piece('◂'.repeat(trailingZeros(Math.abs(y.q.n))), 'mark')]
+        : rule === 'whole'
+          ? [plain(scaled(x.q, x.places)), times, plain(Math.abs(y.q.n))]
+          : [plain(scaled(x.q, k)), times, plain(scaled(y.q, k))];
+    return done([[piece(shown(x)), times, piece(shown(y))], second, ask]);
+  }
+
   /**
    * The picture that explains a sum, with a line to say for each of its stages (`shows`, one per line): the elevator
    * for what is added and taken away below zero and for a long line of adding, stepping stones for a long line of
@@ -293,6 +448,9 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         shows: ['start', ...ops.map((_, i) => `move${i + 1}`), 'end'],
       };
     }
+    if (kind === 'carry' || kind === 'places' || kind === 'decAdd') return columnsScene(game, kind, sum, answer);
+    if (kind === 'shift' || kind === 'round' || kind === 'parts' || kind === 'decMul' || kind === 'decDiv') return rowsScene(game, kind, sum, answer);
+    if (kind === 'fracMul' || kind === 'fracDiv' || kind === 'fracMixed' || kind === 'convert' || kind === 'share') return fractionRows(game, kind, sum, answer);
     if (kind === 'chain') {
       const J2 = J.hints.chainScene as Record<string, string>;
       const like = terms.some((t) => t.kind === 'dec') ? 'dec' : terms.some((t) => t.kind === 'frac' || t.kind === 'mixed') ? 'frac' : 'int';

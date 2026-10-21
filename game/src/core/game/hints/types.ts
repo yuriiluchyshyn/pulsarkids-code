@@ -168,4 +168,44 @@ export interface SignsScene {
   bNegative: boolean;
 }
 
-export type HintScene = ClockScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene | ChainScene | SignsScene;
+/**
+ * A sum written in columns, place under place (and point under point). The arrays run left to right, one cell to a
+ * column, blank (`''`) before the number begins. `carry[k]` — the column `k` carries into (or, taking away, borrows
+ * from) the column on its left. The beats `show` `numbers` (the two numbers set under each other), `place` (the place
+ * the work begins at, with its digit and its carry) and `all` (every place; the last digit of the answer a «?»).
+ */
+export interface ColumnsScene {
+  kind: 'columns';
+  sign: '+' | '−';
+  a: string[];
+  b: string[];
+  /** The answer's digits; the child finds the last one, so it is read from here only up to the stage shown. */
+  r: string[];
+  carry: boolean[];
+  /** How many columns stand after the point (0: whole numbers). */
+  point: number;
+  /** The decimal separator to draw. */
+  separator: string;
+}
+
+/** A piece of a line of a `RowsScene`: a number, a sign, or a mark on part of one. */
+export interface RowPiece {
+  text: string;
+  /** `dim` a part set aside, `strike` a part taken away, `new` a part put on, `mark` a part to look at, `unknown` the answer. */
+  tone?: 'dim' | 'strike' | 'new' | 'mark' | 'unknown';
+  /** Written close against the piece before it (the zeros of a number, its digits). */
+  glue?: boolean;
+  /** A fraction, the top over the bottom (`text` is it in one line). */
+  fraction?: { top: string; bottom: string };
+}
+
+/**
+ * A sum worked out line under line, each line a row of pieces (zeros set aside and put back, a number cut into
+ * its places, a point moved). The beats `show` `row1`, `row2` … — each lays one more line under the others.
+ */
+export interface RowsScene {
+  kind: 'rows';
+  rows: RowPiece[][];
+}
+
+export type HintScene = ClockScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene | ChainScene | SignsScene | ColumnsScene | RowsScene;

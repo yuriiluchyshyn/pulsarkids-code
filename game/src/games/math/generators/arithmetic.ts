@@ -16,6 +16,7 @@ import { PACK as DIV } from '../content/div';
 import { PACK as MUL } from '../content/mul';
 import { PACK as SUB } from '../content/sub';
 import { mathTexts } from '../grammar';
+import { helpFor } from './fractionOps';
 import type { MathOp } from '../ids';
 
 /**
@@ -55,9 +56,25 @@ function countingOf(game: Game, sum: Sum, answer: Term): Counting | undefined {
   const b = sum.terms[1].q.n;
   const out = answer.q.n;
   if (game === 'add') return a > 0 && b > 0 && a + b <= COUNT_MAX ? { kind: 'towers', count: a + b, split: { a, b } } : undefined;
-  if (game === 'sub') return out > 0 && a <= COUNT_MAX ? { kind: 'towers', count: out } : undefined;
+  // Nothing left is nothing to lay out: the cubes there were are all taken away.
+  if (game === 'sub') return a > 0 && a <= COUNT_MAX ? { kind: 'towers', count: out > 0 ? out : a } : undefined;
   if (game === 'mul') return a > 0 && b > 0 && a * b <= COUNT_MAX ? { kind: 'groups', rows: a, cols: b } : undefined;
   return out > 0 && b > 0 && a <= COUNT_MAX ? { kind: 'groups', rows: b, cols: out } : undefined;
+}
+
+/**
+ * Fractions that are added or taken away, drawn on strips — the help of «Дроби: дії». Only proper fractions with a
+ * proper answer lie on a strip; the others (a whole, a mixed number) have no picture of this kind.
+ */
+function stripsHelp(game: Game, sum: Sum, answer: Term, lang: LangCode | undefined): HintScript | undefined {
+  const [x, y] = sum.terms;
+  const proper = (t: Term): boolean => t.kind === 'frac' && t.q.n > 0 && t.q.n < t.q.d;
+  // A sum can come to more than a whole: the strips lay it on a second one.
+  if ((game !== 'add' && game !== 'sub') || sum.terms.length !== 2 || !proper(x) || !proper(y) || answer.q.n <= 0) return undefined;
+  const of = (t: Term) => ({ n: t.q.n, d: t.q.d });
+  const script = helpFor({ a: of(x), b: of(y), op: sum.ops[0] === '+' ? '+' : '−', answer: of(answer) }, mathTexts(lang));
+  // The last beat points at the card, as every help here does.
+  return script && { ...script, beats: script.beats.map((b, i) => (i === script.beats.length - 1 ? { ...b, focus: [`choice:${token(answer)}`] } : b)) };
 }
 
 /** One sum as a task of the board. */
@@ -73,15 +90,18 @@ function taskOf(game: Game, row: PackRow, lang: LangCode | undefined): TaskInsta
   const hint = counting ? mathTexts(lang).mental.hint(sum.terms[0].q.n, sum.terms[1].q.n, SIGNS[sum.ops[0]]) : rungs.join(' ');
 
   // What a child cannot count out is drawn: the elevator for the numbers below zero and for a line of adding, stepping
-  // stones for a line of multiplying or sharing, the badges of the signs. One help that plays its beats through on the
-  // picture — not a ladder of rungs — and ends by pointing at the right card.
-  const shown = counting ? undefined : T.scene(game, kind, sum, answer);
-  const help: HintScript | undefined = shown
-    ? {
-        scene: shown.scene,
-        beats: shown.beats.map((text, i) => beat(text, i === shown.beats.length - 1 ? [`choice:${correctId}`] : undefined, { show: shown.shows[i] })),
-      }
-    : undefined;
+  // stones for a line of multiplying or sharing, the badges of the signs, columns, lines of zeros and parts, strips of
+  // fractions. One help that plays its beats through on the picture — not a ladder of rungs — and ends by pointing at
+  // the right card.
+  const drawn = counting ? undefined : T.scene(game, kind, sum, answer);
+  const help: HintScript | undefined = counting
+    ? undefined
+    : drawn
+      ? {
+          scene: drawn.scene,
+          beats: drawn.beats.map((text, i) => beat(text, i === drawn.beats.length - 1 ? [`choice:${correctId}`] : undefined, { show: drawn.shows[i] })),
+        }
+      : stripsHelp(game, sum, answer, lang);
 
   // The numbers of a small sum wear the colours of the cubes the helper counts.
   const toned = sum.terms.length === 2 && sum.terms.every((t) => t.kind === 'int' || t.kind === 'dec');

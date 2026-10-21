@@ -51,7 +51,7 @@ const proper = (maxD: number): FractionValue => {
   return { n: randInt(1, d - 1), d };
 };
 
-interface Sum {
+export interface Sum {
   a: FractionValue;
   b: FractionValue;
   op: Op;
@@ -96,7 +96,7 @@ const lcm = (a: number, b: number): number => (a * b) / (gcd(a, b) || 1);
  * to a child. Only `+` and `−` can be shown this way; a product of two
  * fractions is not one strip beside another.
  */
-function helpFor(sum: Sum, T: ReturnType<typeof mathTexts>): HintScript | undefined {
+export function helpFor(sum: Sum, T: ReturnType<typeof mathTexts>): HintScript | undefined {
   const { a, b, op, answer } = sum;
   if (op !== '+' && op !== '−') return undefined;
   const W = T.fractionOps;
