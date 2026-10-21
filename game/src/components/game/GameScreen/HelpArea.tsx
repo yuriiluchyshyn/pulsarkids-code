@@ -11,7 +11,17 @@ import styles from './BoardDock.module.css';
  * label and the line said last — and a tap on the bar opens it to read. The
  * cross puts it away until the next rung. A tap anywhere else leaves it be:
  * a help that has started being said is said to its end.
+ *
+ * It unrolls and rolls up: the help and the slim bar are both always there, and
+ * one grows while the other shrinks — so the help being folded keeps what it
+ * showed (the cubes already counted), and nothing jumps.
  */
+const ROLL = { duration: 0.32, ease: [0.4, 0, 0.2, 1] as const };
+
+/** A part that is shown (full height) or rolled away (no height, and out of reach of taps and the keyboard). */
+const shown = { height: 'auto', opacity: 1, visibility: 'visible' } as const;
+const away = { height: 0, opacity: 0, transitionEnd: { visibility: 'hidden' } } as const;
+
 export function HelpArea({
   open,
   folded,
@@ -50,13 +60,14 @@ export function HelpArea({
         <motion.div
           ref={helperRef}
           className={folded ? styles.helpFolded : styles.help}
-          // Fades and rises in; never `height: 'auto'`, which lays the whole
-          // board out again on every frame.
+          // Fades and rises in; the parts inside unroll. Height is animated only inside this fixed
+          // toast, so the board behind it is never laid out again.
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16 }}
         >
-          {folded ? (
+          {/* The slim bar: rolled out when folded. */}
+          <motion.div className={styles.roll} initial={folded ? false : away} animate={folded ? shown : away} transition={ROLL} aria-hidden={!folded}>
             <div className={styles.foldedRow}>
               <button type="button" className={styles.foldedBar} onClick={onUnfold} aria-expanded={false} aria-label={t('game.hint.open')}>
                 <span className={styles.hintBarLabel}>{t('game.hint.label')}</span>
@@ -67,10 +78,13 @@ export function HelpArea({
               </button>
               {close}
             </div>
-          ) : (
-            <>
+          </motion.div>
+
+          {/* The help itself: unrolls when it opens, rolls up when folded. */}
+          <motion.div className={styles.roll} initial={folded ? false : { height: 0, opacity: 0 }} animate={folded ? away : shown} transition={ROLL} aria-hidden={folded}>
+            <div className={styles.helpBody}>
               <div className={styles.hintBar}>
-                <button type="button" className={styles.hintBarFold} onClick={onFold} aria-expanded aria-label={t('game.hint.fold')}>
+                <button type="button" className={styles.hintBarFold} onClick={onFold} aria-expanded={!folded} aria-label={t('game.hint.fold')}>
                   <span className={styles.hintBarLabel}>{t('game.hint.label')}</span>
                   <span className={styles.chevronDown} aria-hidden>
                     ⌃
@@ -85,8 +99,8 @@ export function HelpArea({
               </div>
               {/* Nudged when the board is tapped while the help is being said: «look here». */}
               <div ref={attentionRef}>{children}</div>
-            </>
-          )}
+            </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

@@ -126,16 +126,46 @@ export interface AlphabetScene {
 }
 
 /**
- * The elevator of the negative numbers: the cabin stands on `start`, rides `by` floors (up when positive, down when
- * negative; subtracting a negative number is a ride up) and stops on `start + by`. The beats `show` its stages:
- * `start` (the cabin), `move` (the ride, drawn as an arrow), `end` (a dashed cabin where it stops).
+ * The elevator of the negative numbers (and of a long line of adding and taking away): the cabin stands on `start`
+ * and takes the rides of `moves` one after another (up when positive, down when negative; subtracting a negative
+ * number is a ride up), stopping on `start + the sum of moves`. The beats `show` its stages: `start` (the cabin),
+ * `move1`, `move2` … (the rides, each drawn as an arrow), `end` (a dashed cabin where it stops, not yet named).
  */
 export interface LiftScene {
   kind: 'lift';
   start: number;
-  by: number;
+  moves: number[];
+  /** The floors are `step` apart in units of 1/`den`: 1 for whole numbers, 10 for tenths, the common bottom for fractions. */
+  den: number;
+  /** The floors are numbered as fractions (over `den`), not as decimals. */
+  fractions: boolean;
   /** Decimals are written with a comma. */
   comma: boolean;
 }
 
-export type HintScene = ClockScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene;
+/**
+ * A line of sums done one after another: it starts from `start`, and every step turns the number into the next
+ * (`sign` and `by` are the step as written, `to` the number it gives — `?` for the last, which the child finds).
+ * The beats `show` `start`, `step1`, `step2` …, each laying one more step on the line.
+ */
+export interface ChainScene {
+  kind: 'chain';
+  start: string;
+  steps: { sign: string; by: string; to: string }[];
+}
+
+/**
+ * The signs of a product or a share: the two numbers with a minus badge on every negative one; then the badges
+ * are paired (two minuses make a plus), and the sign of the answer is named. The beats `show` `numbers`, `rule`, `sign`.
+ */
+export interface SignsScene {
+  kind: 'signs';
+  a: string;
+  b: string;
+  /** × or ÷ as it is written. */
+  sign: string;
+  aNegative: boolean;
+  bNegative: boolean;
+}
+
+export type HintScene = ClockScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene | ChainScene | SignsScene;

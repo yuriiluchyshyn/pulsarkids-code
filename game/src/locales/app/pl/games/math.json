@@ -7410,8 +7410,14 @@
         "upSub": "Odjąć {b} to zabrać zjazd, więc jedziemy w górę o {by}.",
         "cross": "Winda minie wejście, czyli zero, i zatrzyma się {side}.",
         "stay": "Winda nie minie wejścia i zatrzyma się {side}.",
+        "where": "Gdzie zatrzyma się winda? Znajdź to piętro wśród kart.",
         "above": "nad ziemią",
         "below": "pod ziemią"
+      },
+      "chainScene": {
+        "first": "Zaczynamy od {a}.",
+        "next": "Teraz {expr}, wychodzi {r}.",
+        "last": "Na koniec {expr}. Znajdź, co wyjdzie."
       },
       "signs": {
         "lines": [

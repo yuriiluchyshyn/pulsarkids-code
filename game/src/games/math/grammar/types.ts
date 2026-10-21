@@ -3,7 +3,7 @@ import type { ClockTime, Glyph } from '@/core/game/templates/types';
 import type { HintKind } from '../arithmetic/facts';
 import type { Op, Sum, Term } from '../arithmetic/number';
 import type { Game } from '../arithmetic/options';
-import type { DivisibleRule, HintBeat } from '@/core/game/hints/types';
+import type { DivisibleRule, HintBeat, HintScene } from '@/core/game/hints/types';
 import type { CurrencyId } from '@/core/game/content/currency';
 import type { ExprToken, MathOp } from '../ids';
 import type { FractionOpsTier } from '../generators/fractionOps';
@@ -194,6 +194,13 @@ export interface MoneyWords {
 /** The comparison signs of «Більше, менше, дорівнює»: strict, and from step 5 the non-strict ones. */
 export type CompareSign = 'lt' | 'eq' | 'gt' | 'gte' | 'lte';
 
+/** A picture with a line to say for every one of its stages: `shows[i]` is the stage that `beats[i]` brings out. */
+export interface SceneScript {
+  scene: HintScene;
+  beats: string[];
+  shows: string[];
+}
+
 /** The words of the arithmetic games: all made from a sum (`arithmetic/number.ts`), none of them stored in the pack. */
 export interface ArithTexts {
   /** «Скільки буде 27 + 15?» — as shown, with how it is said. */
@@ -206,8 +213,8 @@ export interface ArithTexts {
   speak(t: Term): string | undefined;
   /** The three rungs of a hint (`kind` says what kind of help the sum needs), each marked with how it is said. */
   hints(game: Game, kind: HintKind, sum: Sum, answer: Term): string[];
-  /** Whether the language writes a decimal with a comma (the lift's floors are numbered the same way). */
-  comma: boolean;
+  /** The picture that explains a sum (the elevator, stepping stones, the badges of the signs) and what to say at each of its stages; none for a sum that has no picture. */
+  scene(game: Game, kind: HintKind, sum: Sum, answer: Term): SceneScript | undefined;
   /** The intro that begins on `level` of a game's path. */
   introAt(game: Game, level: number): string | undefined;
 }

@@ -11,7 +11,42 @@
 .tower {
   display: flex;
   flex-direction: column-reverse;
+  gap: 12px;
+}
+
+/* A group of five: its cubes, with a brace at the left that carries the number. */
+.group {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.cubes {
+  display: flex;
+  flex-direction: column-reverse;
   gap: 5px;
+}
+
+/* The brace is a bracket drawn in borders: rounded at the top and the bottom, a straight stem between. */
+.brace {
+  flex: none;
+  width: 9px;
+  border: 2.5px solid color-mix(in srgb, var(--surface-ink) 55%, transparent);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+}
+
+/* The number of a full group, at the middle of its brace; the room is kept for a smaller group too, so the cubes line up. */
+.groupCount {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: none;
+  width: 14px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--surface-ink);
 }
 
 .cube {

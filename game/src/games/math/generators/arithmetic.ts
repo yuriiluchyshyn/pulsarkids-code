@@ -8,7 +8,7 @@ import type { LangCode } from '@/core/language';
 import { spoken, written } from '@/core/language/marks';
 import { uid } from '@/core/utils/random';
 import { classify } from '../arithmetic/facts';
-import { parseSum, parseTerm, token, value, type Op, type Sum, type Term } from '../arithmetic/number';
+import { parseSum, parseTerm, token, type Op, type Sum, type Term } from '../arithmetic/number';
 import { buildOptions, type Game } from '../arithmetic/options';
 import { compile, drawLevel, extraRows, levelAt, type CompiledPack, type PackRow } from '../arithmetic/pack';
 import { PACK as ADD } from '../content/add';
@@ -42,9 +42,6 @@ export const arithmeticSteps = (game: Game): number => PACKS[game].steps;
 const COUNT_MAX = 100;
 
 /** The sign of a pack as the game's short hint knows it. */
-/** The stages of the lift a beat shows, one by one: the cabin, the ride, where it stops. */
-const STAGES = ['start', 'move', 'end'];
-
 const SIGNS: Record<Op, MathOp> = { '+': '+', '-': '-', '*': '×', '/': '÷' };
 
 /**
@@ -75,13 +72,14 @@ function taskOf(game: Game, row: PackRow, lang: LangCode | undefined): TaskInsta
   const rungs = T.hints(game, kind, sum, answer);
   const hint = counting ? mathTexts(lang).mental.hint(sum.terms[0].q.n, sum.terms[1].q.n, SIGNS[sum.ops[0]]) : rungs.join(' ');
 
-  // A number below zero is explained on the elevator: the cabin stands on the first number, rides by the second and
-  // waits for the answer to be found. One help that plays its three beats through, not a ladder of rungs.
-  const rides = kind === 'lift' && sum.terms.length === 2 && sum.terms.every((t) => t.kind === 'int' || t.kind === 'dec');
-  const help: HintScript | undefined = rides
+  // What a child cannot count out is drawn: the elevator for the numbers below zero and for a line of adding, stepping
+  // stones for a line of multiplying or sharing, the badges of the signs. One help that plays its beats through on the
+  // picture — not a ladder of rungs — and ends by pointing at the right card.
+  const shown = counting ? undefined : T.scene(game, kind, sum, answer);
+  const help: HintScript | undefined = shown
     ? {
-        scene: { kind: 'lift', start: value(sum.terms[0].q), by: (sum.ops[0] === '+' ? 1 : -1) * value(sum.terms[1].q), comma: T.comma },
-        beats: rungs.map((text, i) => beat(text, i === rungs.length - 1 ? [`choice:${correctId}`] : undefined, { show: STAGES[Math.min(i, STAGES.length - 1)] })),
+        scene: shown.scene,
+        beats: shown.beats.map((text, i) => beat(text, i === shown.beats.length - 1 ? [`choice:${correctId}`] : undefined, { show: shown.shows[i] })),
       }
     : undefined;
 

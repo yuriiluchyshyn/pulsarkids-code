@@ -102,6 +102,16 @@ function checkScript(script, p, what, fillScript) {
   }
 }
 
+/** The number an answer card stands for: `-3`, `0.75`, `3/4`, `-1:1/2`. */
+function valueOfCard(id) {
+  const m = /^(-?)(?:(\d+):)?(\d+)(?:\/(\d+))?$|^(-?\d*\.\d+)$/.exec(id);
+  assert.ok(m, `${id} is not a number of a card`);
+  if (m[5] !== undefined) return Number(m[5]);
+  const sign = m[1] ? -1 : 1;
+  const whole = m[2] ? Number(m[2]) : 0;
+  return Math.round(sign * (whole + (m[4] ? Number(m[3]) / Number(m[4]) : Number(m[3]))) * 1e6) / 1e6;
+}
+
 /**
  * The pictures a help is drawn on are read by a child as the truth, so each is
  * measured against the task's own answer and against arithmetic.
@@ -169,11 +179,24 @@ function checkScene(scene, p, what) {
       break;
     }
     case 'lift': {
-      // The ride ends on the answer of the board, and a beat to every stage of the lift, in order.
-      const end = Math.round((scene.start + scene.by) * 1e6) / 1e6;
-      assert.equal(end, Number(p.correctId), `${what}: the lift ends on ${end}, and the board wants ${p.correctId}`);
-      assert.ok(scene.by !== 0, `${what}: a ride of no floors`);
-      assert.deepEqual(p.help.beats.map((b) => b.show), ['start', 'move', 'end'], `${what}: a beat to every stage of the lift, in order`);
+      // The rides end on the answer of the board, and a beat to every stage of the lift, in order.
+      const end = Math.round((scene.start + scene.moves.reduce((a, b) => a + b, 0)) * 1e6) / 1e6;
+      assert.equal(end, valueOfCard(p.correctId), `${what}: the lift ends on ${end}, and the board wants ${p.correctId}`);
+      assert.ok(scene.moves.length >= 1 && scene.moves.every((m) => m !== 0), `${what}: a ride of no floors`);
+      assert.ok(Number.isInteger(scene.den) && scene.den >= 1, `${what}: floors cut into ${scene.den}`);
+      assert.deepEqual(p.help.beats.map((b) => b.show), ['start', ...scene.moves.map((_, i) => `move${i + 1}`), 'end'], `${what}: a beat to every stage of the lift, in order`);
+      break;
+    }
+    case 'chain': {
+      assert.ok(scene.steps.length >= 2, `${what}: stepping stones for fewer than three numbers`);
+      assert.deepEqual(scene.steps.map((s) => s.to === '?'), scene.steps.map((_, i) => i === scene.steps.length - 1), `${what}: only the last stone is a question`);
+      assert.deepEqual(p.help.beats.map((b) => b.show), ['start', ...scene.steps.map((_, i) => `step${i + 1}`)], `${what}: a beat to every stone, in order`);
+      break;
+    }
+    case 'signs': {
+      // The sign the badges end on is the sign of the answer on the board.
+      assert.equal(scene.aNegative !== scene.bNegative, p.correctId.startsWith('-'), `${what}: the badges make a sign other than the answer's ${p.correctId}`);
+      assert.deepEqual(p.help.beats.map((b) => b.show), ['numbers', 'rule', 'sign'], `${what}: a beat to every stage of the signs, in order`);
       break;
     }
     default:

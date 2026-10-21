@@ -7025,8 +7025,14 @@
         "upSub": "Subtracting {b} takes a ride down away, so go up {by} floors.",
         "cross": "The elevator passes the entrance, zero, and stops {side}.",
         "stay": "The elevator does not cross the entrance and stops {side}.",
+        "where": "Where will the elevator stop? Find that floor among the cards.",
         "above": "above ground",
         "below": "below ground"
+      },
+      "chainScene": {
+        "first": "We start with {a}.",
+        "next": "Now {expr}, which gives {r}.",
+        "last": "Finally {expr}. Find what comes out."
       },
       "signs": {
         "lines": [

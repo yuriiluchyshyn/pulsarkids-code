@@ -41,11 +41,19 @@
   max-height: min(52dvh, 480px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px 10px 10px;
   border: 2px solid var(--hint-edge);
   border-radius: var(--radius-lg);
   background: var(--hint-bg);
   box-shadow: var(--shadow-lg);
+  transition: border-radius 0.32s ease;
+}
+/* The help's own padding sits inside the part that unrolls, so it rolls away with it. */
+.helpBody {
+  padding: 6px 10px 10px;
+}
+/* A part of the help that unrolls and rolls up (`HelpArea`). */
+.roll {
+  overflow: hidden;
 }
 
 /* Folded: one slim bar at the bottom — there is a hint, tap to see it. */

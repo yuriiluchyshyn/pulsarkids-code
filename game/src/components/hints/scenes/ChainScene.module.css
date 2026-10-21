@@ -1,0 +1,71 @@
+/* A line of sums as stepping stones (`ChainScene.tsx`). */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 4px;
+  max-width: 100%;
+  padding: 6px 4px;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #38bdf8 22%, transparent);
+  border: 2px solid color-mix(in srgb, #0284c7 70%, transparent);
+  color: var(--surface-ink);
+  font-size: 20px;
+  font-weight: 900;
+}
+
+/* The stone the child has to find: dashed, like the elevator's. */
+.unknown {
+  background: color-mix(in srgb, #f97316 14%, transparent);
+  border: 2.5px dashed #f97316;
+  color: #c2410c;
+}
+
+.arrow {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.sign {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--surface-ink);
+  white-space: nowrap;
+}
+
+/* The arrow's shaft with its head, drawn in borders so it needs no picture. */
+.shaft {
+  position: relative;
+  display: block;
+  width: 38px;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface-ink) 70%, transparent);
+}
+
+.shaft::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: -4px;
+  border-left: 8px solid color-mix(in srgb, var(--surface-ink) 70%, transparent);
+  border-top: 5.5px solid transparent;
+  border-bottom: 5.5px solid transparent;
+}

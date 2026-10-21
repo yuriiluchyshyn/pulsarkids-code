@@ -4,71 +4,88 @@ import type { LiftScene as Scene } from '@/core/game/hints/types';
 import styles from './LiftScene.module.css';
 
 /**
- * The elevator of the negative numbers (`від_ємні_числа_ліфт.md`): a shaft of floors, the entrance — zero — in green,
- * the sky above it and the ground below. The stage a beat `show`s: `start` (the cabin stands on the first number),
- * `move` (the ride is drawn: an arrow up or down with a mark for every floor passed), `end` (a dashed cabin where
- * the ride ends, for the child to find on the cards).
+ * The elevator of the negative numbers and of a long line of adding and taking away (`від_ємні_числа_ліфт.md`): a
+ * shaft of floors, the entrance — zero — in green, the sky above it and the ground below. The stage a beat `show`s:
+ * `start` (the cabin stands on the first number), `move1`, `move2` … (the cabin rides, and the ride is drawn as an
+ * arrow with a mark for every floor passed), `end` (a dashed cabin where the last ride ends, for the child to find on
+ * the cards). The floor where it ends is never numbered: that number is the answer.
  */
-const W = 220;
+const W = 240;
 const H = 250;
 const TOP = 14;
 const BOTTOM = H - 14;
-const SHAFT = { x: 74, w: 70 };
+const SHAFT = { x: 78, w: 70 };
 const CABIN = { w: 58, h: 24 };
+const LANE = 14;
 
-/** The smallest floor step (1, 2, 5, 10, 20, 50 … or a tenth of those) that fits the whole ride on about eight floors. */
-function niceStep(range: number): number {
-  for (let e = -4; e <= 7; e += 1) {
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+const round = (v: number): number => Math.round(v * 1e6) / 1e6;
+
+/** The distance between floors, in units of 1/`den`: 1, 2, 5, 10, 20, 50 … so that the whole ride fits on about eight floors. */
+function niceStep(range: number, den: number): number {
+  for (let e = 0; e <= 9; e += 1) {
     for (const m of [1, 2, 5]) {
-      const step = m * 10 ** e;
-      if (range / step <= 8) return step;
+      const units = m * 10 ** e;
+      if ((range * den) / units <= 8) return units / den;
     }
   }
   return 1;
 }
 
-const round = (v: number): number => Math.round(v * 1e6) / 1e6;
+/** Where the cabin stands after each ride: the start, then one place more for every move. */
+const placesOf = (scene: Scene): number[] =>
+  scene.moves.reduce<number[]>((all, by) => [...all, round(all[all.length - 1] + by)], [scene.start]);
 
 interface Layout {
   floors: number[];
   y: (v: number) => number;
   label: (v: number) => string;
-  end: number;
-  /** The floors the ride passes on the way, for the marks along the arrow. */
-  passed: number[];
+  places: number[];
+  /** The distance between two floors. */
   step: number;
 }
 
 function layout(scene: Scene): Layout {
-  const end = round(scene.start + scene.by);
-  const lo = Math.min(scene.start, end, 0);
-  const hi = Math.max(scene.start, end, 0);
-  const step = niceStep(hi - lo || 1);
-  const first = Math.floor(lo / step) - 1;
-  const last = Math.ceil(hi / step) + 1;
+  const places = placesOf(scene);
+  const end = places[places.length - 1];
+  const lo = Math.min(...places, 0);
+  const hi = Math.max(...places, 0);
+  const step = niceStep(hi - lo || 1, scene.den);
+  const first = Math.floor(round(lo / step)) - 1;
+  const last = Math.ceil(round(hi / step)) + 1;
   const floors = Array.from({ length: last - first + 1 }, (_, i) => round((first + i) * step));
+  // The floor the cabin starts on is always a line, even when it falls between the others.
+  if (!floors.includes(scene.start)) floors.push(scene.start);
+  floors.sort((a, b) => a - b);
   const min = floors[0];
   const max = floors[floors.length - 1];
   const y = (v: number) => TOP + ((max - v) / (max - min || 1)) * (BOTTOM - TOP);
   const label = (v: number) => {
-    const text = String(round(v)).replace('-', '−');
-    return scene.comma ? text.replace('.', ',') : text;
+    if (v === end && v !== scene.start) return '';
+    const minus = v < 0 ? '−' : '';
+    if (!scene.fractions) {
+      const text = `${minus}${Math.abs(v)}`;
+      return scene.comma ? text.replace('.', ',') : text;
+    }
+    const n = Math.round(Math.abs(v) * scene.den);
+    const g = gcd(n, scene.den) || 1;
+    const [p, q] = [n / g, scene.den / g];
+    return q === 1 ? `${minus}${p}` : `${minus}${p}/${q}`;
   };
-  const dir = Math.sign(scene.by);
-  const count = Math.min(12, Math.round(Math.abs(scene.by) / step));
-  const passed = Array.from({ length: count }, (_, i) => round(scene.start + dir * step * (i + 1))).filter((v) => dir > 0 ? v < end : v > end);
-  return { floors, y, label, end, passed, step };
+  return { floors, y, label, places, step };
 }
 
 export function LiftScene({ scene, show, round: playRound }: { scene: Scene; show?: string; round: number }) {
   const g = useMemo(() => layout(scene), [scene]);
   const stage = show ?? 'start';
-  const up = scene.by > 0;
-  const startY = g.y(scene.start);
-  const endY = g.y(g.end);
+  // How many rides are on the picture: none at the start, all of them at the end.
+  const rides = stage === 'end' ? scene.moves.length : stage.startsWith('move') ? Math.min(scene.moves.length, Number(stage.slice(4)) || 1) : 0;
+  const cabinAt = g.places[Math.max(0, Math.min(rides - 1, scene.moves.length - 1))];
+  const endY = g.y(g.places[g.places.length - 1]);
   const zeroY = g.y(0);
   const cabinX = SHAFT.x + (SHAFT.w - CABIN.w) / 2;
-  const arrowX = SHAFT.x + SHAFT.w + 26;
+  const arrowX = SHAFT.x + SHAFT.w + 22;
+  const lanes = (k: number) => arrowX + (k % 3) * LANE;
 
   return (
     <svg className={styles.lift} viewBox={`0 0 ${W} ${H}`} aria-hidden>
@@ -85,27 +102,34 @@ export function LiftScene({ scene, show, round: playRound }: { scene: Scene; sho
         </g>
       ))}
 
-      {/* The cabin stands where the ride starts. */}
-      <motion.g key={`${playRound}-cabin`} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-        <rect x={cabinX} y={startY - CABIN.h / 2} width={CABIN.w} height={CABIN.h} rx={6} className={styles.cabin} />
-        <text x={cabinX + CABIN.w / 2} y={startY + 5} textAnchor="middle" className={styles.passenger}>
+      {/* The cabin: where the ride being shown begins, and it rides when the next beat comes. */}
+      <motion.g key={`${playRound}-cabin`} initial={{ opacity: 0, y: g.y(scene.start) - g.y(cabinAt) - 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+        <rect x={cabinX} y={g.y(cabinAt) - CABIN.h / 2} width={CABIN.w} height={CABIN.h} rx={6} className={styles.cabin} />
+        <text x={cabinX + CABIN.w / 2} y={g.y(cabinAt) + 5} textAnchor="middle" className={styles.passenger}>
           🐥
         </text>
       </motion.g>
 
-      {/* The ride: an arrow in the direction of travel, and a mark for every floor passed. */}
-      {(stage === 'move' || stage === 'end') && (
-        <motion.g key={`${playRound}-ride`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
-          <line x1={arrowX} x2={arrowX} y1={startY} y2={endY - (up ? -6 : 6)} className={up ? styles.rideUp : styles.rideDown} />
-          <path d={up ? `M${arrowX - 6},${endY + 8} L${arrowX},${endY} L${arrowX + 6},${endY + 8} Z` : `M${arrowX - 6},${endY - 8} L${arrowX},${endY} L${arrowX + 6},${endY - 8} Z`} className={up ? styles.headUp : styles.headDown} />
-          {g.passed.map((v, i) => (
-            <motion.circle key={v} cx={arrowX} cy={g.y(v)} r={4.5} className={up ? styles.markUp : styles.markDown} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.12 * i, duration: 0.2 }} />
-          ))}
-          <text x={arrowX + 12} y={(startY + endY) / 2 + 4} className={up ? styles.upText : styles.downText}>
-            {up ? '▲' : '▼'}
-          </text>
-        </motion.g>
-      )}
+      {/* The rides so far: an arrow in the direction of travel, and a mark for every floor passed. */}
+      {scene.moves.slice(0, rides).map((by, k) => {
+        const from = g.places[k];
+        const to = g.places[k + 1];
+        const up = by > 0;
+        const x = lanes(k);
+        const fromY = g.y(from);
+        const toY = g.y(to);
+        const marks = Math.min(12, Math.max(0, Math.round(Math.abs(to - from) / g.step - 1)));
+        return (
+          <motion.g key={`${playRound}-ride-${k}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
+            <line x1={x} x2={x} y1={fromY} y2={toY - (up ? -6 : 6)} className={up ? styles.rideUp : styles.rideDown} />
+            <path d={up ? `M${x - 6},${toY + 8} L${x},${toY} L${x + 6},${toY + 8} Z` : `M${x - 6},${toY - 8} L${x},${toY} L${x + 6},${toY - 8} Z`} className={up ? styles.headUp : styles.headDown} />
+            {Array.from({ length: marks }, (_, i) => {
+              const v = round(from + Math.sign(by) * g.step * (i + 1));
+              return <motion.circle key={v} cx={x} cy={g.y(v)} r={4} className={up ? styles.markUp : styles.markDown} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.12 * i, duration: 0.2 }} />;
+            })}
+          </motion.g>
+        );
+      })}
 
       {/* Where it ends: a dashed cabin, not yet named. */}
       {stage === 'end' && (

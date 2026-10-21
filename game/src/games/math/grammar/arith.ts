@@ -3,9 +3,9 @@ import type { Language } from '@/core/language';
 import { fill } from '@/core/language/fill';
 import { say } from '@/core/language/marks';
 import { borrowPlace, carryPlace, digitsUp, isPowerOfTen, lcm, partsOf, stripped, trailingZeros, type HintKind } from '../arithmetic/facts';
-import { abs, steps, termOf, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
+import { abs, steps, termOf, value, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
 import type { Game } from '../arithmetic/options';
-import type { ArithTexts } from './types';
+import type { ArithTexts, SceneScript } from './types';
 
 /** The words of the four arithmetic games in one language's `math.json` (`arith`). */
 export interface ArithJson {
@@ -250,13 +250,76 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
     }
   }
 
+  /**
+   * The picture that explains a sum, with a line to say for each of its stages (`shows`, one per line): the elevator
+   * for what is added and taken away below zero and for a long line of adding, stepping stones for a long line of
+   * multiplying and sharing, the badges of the signs for a product or a share with a minus. Others have none.
+   */
+  function scene(game: Game, kind: HintKind, sum: Sum, answer: Term): SceneScript | undefined {
+    const { terms, ops } = sum;
+    const [x, y] = terms;
+    const addLike = game === 'add' || game === 'sub';
+    if (kind === 'signs') {
+      const text = hints(game, kind, sum, answer);
+      return {
+        scene: {
+          kind: 'signs',
+          a: shown(asTerm(abs(x.q), x.kind)),
+          b: shown(asTerm(abs(y.q), y.kind)),
+          sign: SIGN[ops[0]],
+          aNegative: x.q.n < 0,
+          bNegative: y.q.n < 0,
+        },
+        beats: text,
+        shows: ['numbers', 'rule', 'sign'],
+      };
+    }
+    if (kind === 'lift' || (kind === 'chain' && addLike)) {
+      const lift = J.hints.lift as Record<string, string>;
+      const fractions = terms.some((t) => t.kind === 'frac' || t.kind === 'mixed');
+      const den = fractions ? terms.reduce((all, t) => lcm(all, t.q.d), 1) : 10 ** Math.max(0, ...terms.map((t) => t.places));
+      const moves = ops.map((op, i) => (op === '+' ? 1 : -1) * value(terms[i + 1].q));
+      const goes = (op: Op, t: Term): string => (op === '+' ? (t.q.n >= 0 ? 'up' : 'downAdd') : t.q.n >= 0 ? 'downSub' : 'upSub');
+      const crosses = x.q.n !== 0 && answer.q.n !== 0 && x.q.n > 0 !== answer.q.n > 0;
+      const side = lift[answer.q.n > 0 ? 'above' : 'below'];
+      const rides = ops.map((op, i) => {
+        const t = terms[i + 1];
+        return fill(lift[goes(op, t)], { b: word(t), by: word(asTerm(abs(t.q), t.kind)) });
+      });
+      const last = kind === 'lift' ? fill(lift[crosses ? 'cross' : 'stay'], { side }) : lift.where;
+      return {
+        scene: { kind: 'lift', start: value(x.q), moves, den, fractions, comma: how.comma },
+        beats: [fill(lift.one, { a: word(x) }), ...rides, last].map(withSigns),
+        shows: ['start', ...ops.map((_, i) => `move${i + 1}`), 'end'],
+      };
+    }
+    if (kind === 'chain') {
+      const J2 = J.hints.chainScene as Record<string, string>;
+      const like = terms.some((t) => t.kind === 'dec') ? 'dec' : terms.some((t) => t.kind === 'frac' || t.kind === 'mixed') ? 'frac' : 'int';
+      const all = steps(sum);
+      const bracketed = (t: Term): string => (t.q.n < 0 ? `(${shown(t)})` : shown(t));
+      const stones = all.map((s, i) => ({ sign: SIGN[s.op], by: bracketed(terms[i + 1]), to: i === all.length - 1 ? '?' : shown(asTerm(s.after, like)) }));
+      const says = all.map((s, i) => {
+        const t = terms[i + 1];
+        const expr = `${word(asTerm(s.before, like))} ${SIGN[s.op]} ${t.q.n < 0 ? `(${word(t)})` : word(t)}`;
+        return fill(J2[i === all.length - 1 ? 'last' : 'next'], { expr, r: word(asTerm(s.after, like)) });
+      });
+      return {
+        scene: { kind: 'chain', start: shown(x), steps: stones },
+        beats: [fill(J2.first, { a: word(x) }), ...says].map(withSigns),
+        shows: ['start', ...all.map((_, i) => `step${i + 1}`)],
+      };
+    }
+    return undefined;
+  }
+
   return {
     prompt: (sum) => fill(J.prompt, { sum: lineText(sum) }),
+    scene,
     glyphs,
     sign: (op) => SIGN[op],
     speak: (t) => (t.q.n < 0 || t.kind === 'dec' || (t.q.d === 1 && Math.abs(t.q.n) >= 10_000) ? spoken(t) : undefined),
     hints,
-    comma: how.comma,
     introAt: (game, level) => J[game].intros[String(level)],
   };
 }
