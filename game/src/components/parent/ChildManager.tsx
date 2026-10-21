@@ -217,7 +217,7 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
         ))}
       </div>
 
-      <Button block size="lg" icon="➕" onClick={openAdd}>
+      <Button size="sm" icon="➕" onClick={openAdd}>
         {t('cm.add')}
       </Button>
 

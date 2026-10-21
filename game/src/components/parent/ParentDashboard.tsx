@@ -37,7 +37,7 @@ import { PlanLock } from '@/components/paywall/PlanLock';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
-import { FamilyData } from './FamilyData';
+import { CabinetFooter, FamilyData } from './FamilyData';
 import { GoalRow } from './GoalRow';
 import { CHILD_HANDOFF, useAuthStore } from '@/core/account/auth/useAuthStore';
 import { auth0Enabled, auth0SendPasswordReset } from '@/core/account/auth/auth0';
@@ -314,11 +314,11 @@ export function ParentDashboard() {
           <span className="emoji" aria-hidden>📲</span> {t('quick.section.title')}
         </h3>
         <p className={styles.hint}>{t('quick.section.hint')}</p>
-        <div className="stack">
-          <Button block icon="⚙️" onClick={() => askQuickAccess('parent')}>
+        <div className={styles.buttonRow}>
+          <Button block size="sm" icon="⚙️" onClick={() => askQuickAccess('parent')}>
             {t('quick.section.parent')}
           </Button>
-          <Button block variant="accent" icon="🎮" onClick={addGameQuickAccess}>
+          <Button block size="sm" variant="accent" icon="🎮" onClick={addGameQuickAccess}>
             {t('quick.section.kid')}
           </Button>
         </div>
@@ -348,6 +348,8 @@ export function ParentDashboard() {
       {/* ---- Child profile ---- */}
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>{t('parent.profile.title')}</h3>
+        <div className={styles.profileGrid}>
+        <div>
         <label className={styles.fieldLabel}>{t('parent.profile.name')}</label>
         <input
           className={styles.textInput}
@@ -356,6 +358,9 @@ export function ParentDashboard() {
           onChange={(e) => setProfile({ name: e.target.value })}
           aria-label={t('parent.profile.nameLabel')}
         />
+        </div>
+
+        <div>
 
         <label className={styles.fieldLabel}>{t('parent.profile.nick')}</label>
         <input
@@ -367,6 +372,9 @@ export function ParentDashboard() {
           aria-label={t('parent.profile.nickLabel')}
         />
         <p className={styles.hint}>{t('parent.profile.nickHint')}</p>
+        </div>
+
+        <div>
 
         <label className={styles.fieldLabel}>{t('parent.profile.pin')}</label>
         <input
@@ -379,6 +387,9 @@ export function ParentDashboard() {
           aria-label={t('parent.profile.pinLabel')}
         />
         <p className={styles.hint}>{t('parent.profile.pinHint')}</p>
+        </div>
+
+        <div>
 
         <label className={styles.fieldLabel}>{t('parent.profile.birth')}</label>
         <div className={styles.inline}>
@@ -408,6 +419,9 @@ export function ParentDashboard() {
           </select>
         </div>
         <p className={styles.hint}>{t('parent.profile.age', { age })}</p>
+        </div>
+
+        <div>
 
         <label className={styles.fieldLabel}>{t('parent.profile.gender')}</label>
         <div className={styles.chipRow}>
@@ -415,10 +429,12 @@ export function ParentDashboard() {
             <Chip key={g.id} icon={g.icon} label={t(`gender.${g.id}`)} active={profile.gender === g.id} onClick={() => setProfile({ gender: g.id })} />
           ))}
         </div>
+        </div>
+        </div>
 
         {/* After the profile, apart from its fields: the way into this child's game. */}
         <div className={styles.openGame}>
-          <Button block icon="🎮" onClick={() => openChildGame()}>
+          <Button size="sm" icon="🎮" onClick={() => openChildGame()}>
             {t('parent.profile.openGame')}
           </Button>
           <p className={styles.hint}>
@@ -435,7 +451,7 @@ export function ParentDashboard() {
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>{t('parent.audio.title')}</h3>
         <p className={styles.hint}>{t('parent.audio.hint')}</p>
-        <Button block icon="🎚️" onClick={() => navigate('/parent/audio')}>
+        <Button size="sm" icon="🎚️" onClick={() => navigate('/parent/audio')}>
           {t('parent.audio.open')}
         </Button>
       </section>
@@ -464,7 +480,7 @@ export function ParentDashboard() {
         <p className={styles.hint}>
           {t('parent.tips.hint', { count: tipsSeen })}
         </p>
-        <Button variant="ghost" icon="🔄" block disabled={tipsSeen === 0} onClick={resetTips}>
+        <Button size="sm" variant="ghost" icon="🔄" disabled={tipsSeen === 0} onClick={resetTips}>
           {t('parent.tips.reset')}
         </Button>
       </section>
@@ -544,7 +560,7 @@ export function ParentDashboard() {
             {t('parent.time.resting', { min: Math.floor(budget.cooldownRemainingSec / 60), sec: String(budget.cooldownRemainingSec % 60).padStart(2, '0') })}
           </p>
         )}
-        <Button block icon={timeReset ? '✅' : '⛽'} onClick={resetTimeNow}>
+        <Button size="sm" icon={timeReset ? '✅' : '⛽'} onClick={resetTimeNow}>
           {timeReset ? t('parent.time.refilled') : t('parent.time.refillButton')}
         </Button>
         </>
@@ -573,7 +589,7 @@ export function ParentDashboard() {
           ))}
         </div>
         <div style={{ marginTop: 14 }}>
-          <Button block variant="ghost" icon="➕" onClick={addMilestone}>
+          <Button size="sm" variant="ghost" icon="➕" onClick={addMilestone}>
             {t('parent.goals.add')}
           </Button>
         </div>
@@ -675,7 +691,7 @@ export function ParentDashboard() {
       </section>
 
       <section className={styles.section}>
-        <Button block variant="ghost" icon="♻️" onClick={resetProgress}>
+        <Button size="sm" variant="ghost" icon="♻️" onClick={resetProgress}>
           {t('parent.games.reset')}
         </Button>
       </section>
@@ -702,14 +718,17 @@ export function ParentDashboard() {
                 ? t('parent.password.failed')
                 : t('parent.password.hint', { email })}
           </p>
-          <Button block variant="ghost" icon="✉️" onClick={sendPasswordReset} disabled={reset === 'sending'}>
+          <Button size="sm" variant="ghost" icon="✉️" onClick={sendPasswordReset} disabled={reset === 'sending'}>
             {reset === 'sending' ? t('parent.password.sending') : reset === 'sent' ? t('parent.password.again') : t('parent.password.change')}
           </Button>
         </section>
       )}
 
-      {/* ---- The family's data: a copy, deleting the account, the privacy policy and the terms ---- */}
+      {/* ---- The family's data: a copy of it ---- */}
       <FamilyData />
+
+      {/* ---- Small print: the privacy policy, the terms, deleting the account ---- */}
+      <CabinetFooter />
 
       {/* ---- Explicit save (no live auto-save in the parent cabinet): a round button in the bottom
           right corner, there only once something was changed, and gone a moment after it is saved. ---- */}

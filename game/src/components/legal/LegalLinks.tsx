@@ -1,4 +1,5 @@
 import { LEGAL_DOCS, legalUrl } from '@pulsar/platform';
+import type { ReactNode } from 'react';
 import { siteOrigin } from '@/core/app/portal';
 import { useLang, useT } from '@/core/translator';
 import styles from './LegalLinks.module.css';
@@ -7,9 +8,10 @@ import styles from './LegalLinks.module.css';
  * The way to the privacy policy and the terms — pages of the public site, in
  * the language of this screen. Shown where an account begins (the login
  * pages) and where a parent minds the family's data (the parents' area):
- * a parent must be able to read both before agreeing to anything.
+ * a parent must be able to read both before agreeing to anything. `children`
+ * stand in the same row after them (the cabinet's footer: deleting the account).
  */
-export function LegalLinks({ note = false }: { note?: boolean }) {
+export function LegalLinks({ note = false, children }: { note?: boolean; children?: ReactNode }) {
   const t = useT();
   const lang = useLang();
   const site = siteOrigin();
@@ -22,6 +24,7 @@ export function LegalLinks({ note = false }: { note?: boolean }) {
             {t(`legal.${doc}`)}
           </a>
         ))}
+        {children}
       </span>
     </p>
   );

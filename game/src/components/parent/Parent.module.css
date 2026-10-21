@@ -11,6 +11,65 @@
   margin-bottom: 12px;
 }
 
+/* Buttons side by side, each as wide as the row allows; one under the other on a narrow phone. */
+.buttonRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+
+/* ---- The child's profile: one column on a phone, two or three on a wide screen ---- */
+.profileGrid {
+  display: grid;
+  gap: 4px 20px;
+  align-items: start;
+}
+
+.profileGrid .textInput {
+  margin-bottom: 6px;
+}
+
+@media (min-width: 720px) {
+  .profileGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 960px) {
+  .profileGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- The cabinet's footer: the legal pages and deleting the account, in small print ---- */
+.footer {
+  padding: 4px 16px 0;
+  color: var(--text-soft);
+}
+
+.footerLink {
+  padding: 6px 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  cursor: pointer;
+}
+
+.removal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  margin: 12px auto 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--surface-ink);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
 /* «Відкрити гру дитини»: at the end of the profile, set off from its fields. */
 .openGame {
   margin-top: 22px;
@@ -18,9 +77,16 @@
   border-top: 1px solid var(--border, rgba(127, 127, 127, 0.25));
 }
 
+.openGame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
 .openGame > p {
-  margin: 8px 0 0;
-  text-align: center;
+  flex: 1 1 260px;
+  margin: 0;
 }
 
 .hint {

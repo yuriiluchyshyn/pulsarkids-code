@@ -10,7 +10,8 @@ interface ButtonProps {
   children: ReactNode;
   onClick?: () => void;
   variant?: Variant;
-  size?: 'md' | 'lg';
+  /** `sm` — the grown-ups' pages, used with a mouse too: a lower, quieter button. */
+  size?: 'sm' | 'md' | 'lg';
   block?: boolean;
   icon?: string;
   /** Suppress the default tap sound (e.g. when the handler plays its own). */
@@ -55,6 +56,7 @@ export function Button({
         styles.btn,
         styles[variant],
         size === 'lg' && styles.lg,
+        size === 'sm' && styles.sm,
         block && styles.block,
         disabled && styles.disabled,
       )}

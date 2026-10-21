@@ -35,6 +35,21 @@
   border-radius: var(--radius-lg);
 }
 
+.sm {
+  min-height: 44px;
+  padding: 0 18px;
+  gap: 8px;
+  font-size: 1rem;
+}
+
+.sm.block {
+  padding-block: 6px;
+}
+
+.sm .icon {
+  font-size: 1.2em;
+}
+
 .primary {
   background: var(--primary);
   color: var(--primary-ink);

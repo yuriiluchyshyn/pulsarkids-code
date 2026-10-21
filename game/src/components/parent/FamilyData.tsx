@@ -24,17 +24,14 @@ function saveAsFile(name: string, content: unknown): void {
 /**
  * «Your family's data» in the parents' area — what the privacy policy on the
  * site promises a parent can do without writing a letter: take a copy of
- * everything kept for the account (GDPR art. 15 and 20) and delete the
- * account with every child's profile and progress (art. 17). Deleting asks
- * once more first: there is no way back.
+ * everything kept for the account (GDPR art. 15 and 20). Deleting the account
+ * (art. 17) is in the cabinet's footer, `CabinetFooter`.
  */
 export function FamilyData() {
   const t = useT();
   const token = useAuthStore((s) => s.token);
   const email = useAuthStore((s) => s.user?.email) ?? '';
-  const logout = useAuthStore((s) => s.logout);
   const [copy, setCopy] = useState<'idle' | 'busy' | 'failed'>('idle');
-  const [removal, setRemoval] = useState<'idle' | 'asked' | 'busy' | 'failed'>('idle');
 
   if (!token) return null;
 
@@ -51,7 +48,31 @@ export function FamilyData() {
     }
   };
 
+  return (
+    <section className={styles.section}>
+      <h3 className={styles.sectionTitle}>{t('parent.data.title')}</h3>
+      <p className={styles.hint}>{copy === 'failed' ? t('parent.data.exportFailed') : t('parent.data.hint')}</p>
+      <Button size="sm" variant="ghost" icon="📥" onClick={download} disabled={copy === 'busy'}>
+        {copy === 'busy' ? t('parent.data.exporting') : t('parent.data.export')}
+      </Button>
+    </section>
+  );
+}
+
+/**
+ * The cabinet's small print, below everything: the privacy policy, the terms
+ * and deleting the account with every child's profile and progress. Deleting
+ * asks once more first: there is no way back.
+ */
+export function CabinetFooter() {
+  const t = useT();
+  const token = useAuthStore((s) => s.token);
+  const email = useAuthStore((s) => s.user?.email) ?? '';
+  const logout = useAuthStore((s) => s.logout);
+  const [removal, setRemoval] = useState<'idle' | 'asked' | 'busy' | 'failed'>('idle');
+
   const remove = async () => {
+    if (!token) return;
     setRemoval('busy');
     try {
       await api.deleteAccount(token);
@@ -62,39 +83,31 @@ export function FamilyData() {
     }
   };
 
-  const asked = removal !== 'idle';
-
   return (
-    <section className={styles.section}>
-      <h3 className={styles.sectionTitle}>{t('parent.data.title')}</h3>
-      <p className={styles.hint}>{copy === 'failed' ? t('parent.data.exportFailed') : t('parent.data.hint')}</p>
-      <Button block variant="ghost" icon="📥" onClick={download} disabled={copy === 'busy'}>
-        {copy === 'busy' ? t('parent.data.exporting') : t('parent.data.export')}
-      </Button>
+    <footer className={styles.footer}>
+      <LegalLinks>
+        {token && (
+          <button type="button" className={styles.footerLink} onClick={() => setRemoval('asked')} disabled={removal !== 'idle'}>
+            {t('parent.data.delete')}
+          </button>
+        )}
+      </LegalLinks>
 
-      {asked ? (
-        <div role="alert" style={{ marginTop: 12 }}>
-          <p className={styles.hint} style={{ marginTop: 0 }}>
+      {removal !== 'idle' && (
+        <div role="alert" className={styles.removal}>
+          <p className={styles.hint} style={{ margin: 0 }}>
             {removal === 'failed' ? t('parent.data.deleteFailed', { contact: CONTACT_EMAIL }) : t('parent.data.confirm', { email })}
           </p>
-          <Button block icon="↩️" onClick={() => setRemoval('idle')} disabled={removal === 'busy'}>
-            {t('parent.data.confirmNo')}
-          </Button>
-          <div style={{ marginTop: 8 }}>
-            <Button block variant="ghost" icon="🗑️" onClick={remove} disabled={removal === 'busy'}>
+          <div className={styles.buttonRow}>
+            <Button size="sm" icon="↩️" onClick={() => setRemoval('idle')} disabled={removal === 'busy'}>
+              {t('parent.data.confirmNo')}
+            </Button>
+            <Button size="sm" variant="ghost" icon="🗑️" onClick={remove} disabled={removal === 'busy'}>
               {removal === 'busy' ? t('parent.data.deleting') : t('parent.data.confirmYes')}
             </Button>
           </div>
         </div>
-      ) : (
-        <div style={{ marginTop: 8 }}>
-          <Button block variant="ghost" icon="🗑️" onClick={() => setRemoval('asked')}>
-            {t('parent.data.delete')}
-          </Button>
-        </div>
       )}
-
-      <LegalLinks />
-    </section>
+    </footer>
   );
 }
