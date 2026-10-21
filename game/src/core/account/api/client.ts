@@ -54,6 +54,15 @@ export class ApiError extends Error {
   }
 }
 
+/** Whose quick access, on which device: a child's game (a parent's session names the child) or the parents' cabinet. */
+export interface QuickAccessTarget {
+  device: string;
+  audience: 'kid' | 'parent';
+  childId?: string;
+}
+
+export type QuickChoice = 'added' | 'declined';
+
 async function request<T>(
   path: string,
   { method = 'GET', body, token, keepalive, adminKey }: {
@@ -268,6 +277,16 @@ export const api = {
   /** What became of a counted trial game: its time ran out, or «create an account» was pressed. */
   visitEvent(ticket: { visit: number; token: string }, event: 'expired' | 'cta') {
     return request<{ ok: true }>('/api/health', { method: 'PUT', body: { ...ticket, event }, keepalive: true });
+  },
+
+  /** What one device answered to the offer of quick access (`core/app/quickAccess.ts`); null — nothing yet. */
+  quickAccess(token: string, { device, audience, childId }: QuickAccessTarget) {
+    const query = new URLSearchParams({ device, audience, ...(childId ? { childId } : {}) });
+    return request<{ choice: QuickChoice | null }>(`/api/quick-access?${query}`, { token });
+  },
+
+  setQuickAccess(token: string, target: QuickAccessTarget, choice: QuickChoice) {
+    return request<{ choice: QuickChoice }>('/api/quick-access', { method: 'PUT', token, body: { ...target, choice } });
   },
 
   /** Check whether a child nickname is free (excludes the caller's account). */

@@ -1,4 +1,5 @@
 import { LANG_COOKIE, sharedCookieDomain } from '@pulsar/platform';
+import { DEVICE_STORAGE_KEY, QUICK_STORAGE_KEY } from '@/core/app/device';
 
 /**
  * Signing out — and signing in as someone else — must leave nothing of the
@@ -16,8 +17,8 @@ import { LANG_COOKIE, sharedCookieDomain } from '@pulsar/platform';
 const MARK_COOKIE = 'wk-auth';
 const MARK_MAX_AGE = 60 * 60 * 24 * 400;
 
-/** What survives a wipe: the language the family chose, and the mark itself. */
-const KEEP_STORAGE = new Set(['pulsar-lang-v1']);
+/** What survives a wipe: the language the family chose, this device's id and what it answered about quick access, and the mark itself. */
+const KEEP_STORAGE = new Set(['pulsar-lang-v1', DEVICE_STORAGE_KEY, QUICK_STORAGE_KEY]);
 const KEEP_COOKIES = new Set([LANG_COOKIE, MARK_COOKIE]);
 
 export interface AuthMark {

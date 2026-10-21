@@ -1,0 +1,22 @@
+<!-- Pulsar Kids for the parents: the same planet on a sea-green sky, a heart where the star is — told apart from the game's icon on a home screen. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde047"/>
+      <stop offset="1" stop-color="#fb923c"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#sky)"/>
+  <!-- the far half of the ring, behind the planet -->
+  <ellipse cx="50" cy="54" rx="40" ry="11" fill="none" stroke="#f0abfc" stroke-width="6" transform="rotate(-18 50 54)"/>
+  <circle cx="50" cy="54" r="24" fill="url(#planet)"/>
+  <!-- the near half of the ring, in front -->
+  <path d="M 10 54 A 40 11 0 0 0 90 54" fill="none" stroke="#f0abfc" stroke-width="6" stroke-linecap="round" transform="rotate(-18 50 54)"/>
+  <path d="M 81 31 C 72 25 69 20 72 16 C 74.5 13 79 14 81 17.5 C 83 14 87.5 13 90 16 C 93 20 90 25 81 31 z" fill="#ffffff"/>
+  <circle cx="20" cy="22" r="3" fill="#ffffff" opacity="0.9"/>
+  <circle cx="86" cy="84" r="2.2" fill="#ffffff" opacity="0.8"/>
+</svg>

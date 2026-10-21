@@ -1,0 +1,37 @@
+.text {
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.steps {
+  margin: 0 0 18px;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 10px;
+  line-height: 1.4;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+/* «Не показувати більше»: small, under the buttons — the question is the sheet's, not this. */
+.never {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  min-height: 44px;
+  font-size: 0.95rem;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.never input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+}

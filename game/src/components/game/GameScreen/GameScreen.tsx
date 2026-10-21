@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSound } from '@/core/audio/useSound';
 import { useVoiceStopsOnLeave, voice } from '@/core/audio/voice';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
+import { offerQuickAccess } from '@/core/app/quickAccess';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import type { TemplatePayload } from '@/core/game/templates/types';
 import { CoachTips } from '@/components/coach/CoachTips';
@@ -36,6 +37,9 @@ import { useTaskCallbacks } from './useTaskCallbacks';
 import { useTaskIntro } from './useTaskIntro';
 import { useTaskVoice } from './useTaskVoice';
 import styles from './GameScreen.module.css';
+
+/** How long the win screen is left alone, once read out, before quick access may be offered. */
+const QUICK_AFTER_WIN_MS = 1500;
 
 interface GameScreenProps {
   config: GameSessionConfig;
@@ -99,6 +103,13 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   const outro = useOutro({ session, taskLang, stage });
   const end = useLevelEnd({ config, sub, session, blocked });
   useRestAfterLevel(rest, end.seen);
+  // Quick access is offered (if it is due) only between levels: once the reward has been seen and
+  // heard, never in the trial, and not when a rest is about to take over the screen.
+  useEffect(() => {
+    if (!end.seen || end.trial || blocked || rest.armed) return;
+    const id = window.setTimeout(() => offerQuickAccess('kid'), QUICK_AFTER_WIN_MS);
+    return () => window.clearTimeout(id);
+  }, [end.seen, end.trial, blocked, rest.armed]);
   const callbacks = useTaskCallbacks({ session, markActivity, sayTask });
   // Leaving the game takes its voice along.
   useVoiceStopsOnLeave();

@@ -5,13 +5,23 @@ import type { Plugin } from 'vite';
 const ASSETS: Record<string, string> = {
   'favicon.svg': 'image/svg+xml',
   'apple-touch-icon.png': 'image/png',
+  // What a phone puts on its home screen when the page is added there (the web manifest).
+  'icon-192.png': 'image/png',
+  'icon-512.png': 'image/png',
+  'icon-maskable-512.png': 'image/png',
+  // The parents' cabinet has an icon of its own (a sea-green sky, a heart), so the two apps are told apart on a home screen.
+  'parents-favicon.svg': 'image/svg+xml',
+  'parents-apple-touch-icon.png': 'image/png',
+  'parents-icon-192.png': 'image/png',
+  'parents-icon-512.png': 'image/png',
+  'parents-icon-maskable-512.png': 'image/png',
 };
 
 const read = (name: string): Buffer => readFileSync(new URL(`./assets/${name}`, import.meta.url));
 
 /**
  * Puts the brand's icons at the root of a deployment (`/favicon.svg`,
- * `/apple-touch-icon.png`): served by the dev server, emitted by the build.
+ * `/apple-touch-icon.png`, the manifest's `/icon-*.png`): served by the dev server, emitted by the build.
  * The site and the game each deploy on their own, so each needs the files —
  * and they are kept once, here.
  */

@@ -41,6 +41,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Pulsar Kids" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- The parents' portal is an app of its own on a home screen: its own name
+         and icon, and it opens on the cabinet (core/app/quickAccess.ts). -->
+    <script>
+      if (/^parents\./.test(location.hostname)) {
+        document.querySelector('link[rel="manifest"]').href = '/parents.webmanifest';
+        document.querySelector('meta[name="apple-mobile-web-app-title"]').content = 'Pulsar Батьки';
+        document.querySelector('link[rel="apple-touch-icon"]').href = '/parents-apple-touch-icon.png';
+        document.querySelector('link[rel="icon"]').href = '/parents-favicon.svg';
+      }
+    </script>
     <style>
       /* Shown until the app boots: the same night sky and Solar System the app
          shows while it loads the save (components/ui/SpaceLoader), so there is

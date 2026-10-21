@@ -9,6 +9,8 @@ import { rememberOffer } from '@/core/app/offer';
 import { beginDemo } from '@/core/app/demo';
 import { loadAvailability } from '@/core/app/availability';
 import { markPlatform } from '@/core/app/platform';
+import { getPortal } from '@/core/app/portal';
+import { listenForQuickAccess } from '@/core/app/quickAccess';
 import '@pulsar/brand/fonts.css';
 import '@pulsar/brand/night-sky.css';
 import './styles/theme-fonts.css';
@@ -24,6 +26,10 @@ import './games';
 // Opened from the parent cabinet as one of the children: sign in before the
 // first render, so the login page never flashes.
 adoptChildHandoff();
+// Quick access (an icon on the home screen): keep the browser's install prompt
+// for when the family says «Add», and open the offer if the address asks for it
+// (the cabinet's «add the child's game» arrives with `?quick`).
+listenForQuickAccess(getPortal() === 'parent' ? 'parent' : 'kid');
 // Signed out, or another account signed in, on the other portal or in another
 // tab since this session began: it is over — before anything shows it.
 dropStaleSession();

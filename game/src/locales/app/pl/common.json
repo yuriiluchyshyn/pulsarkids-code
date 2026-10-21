@@ -1256,5 +1256,61 @@
       "noneText": "Wybierz plan, aby otworzyć grę dla całej rodziny.",
       "choose": "Wybierz plan"
     }
+  },
+  "quick": {
+    "kid": {
+      "title": "Dodamy grę na twój ekran?",
+      "text": "Wtedy zawsze będzie pod ręką: jedno dotknięcie i gramy! Nie trzeba będzie jej szukać.",
+      "stepsSay": "Poproś dorosłego o pomoc — to bardzo szybkie!",
+      "added": "Hura! Gra jest już na twoim ekranie!"
+    },
+    "parent": {
+      "title": "Panel na ekranie głównym",
+      "text": "Dodaj panel rodzica do ekranu głównego telefonu: otworzy się jednym dotknięciem, jak zwykła aplikacja.",
+      "added": "Gotowe: panel jest już na ekranie głównym."
+    },
+    "add": "Dodaj",
+    "done": "Gotowe",
+    "later": "Później",
+    "already": "Już dodane: ta strona została otwarta z ekranu głównego.",
+    "steps": {
+      "ios": {
+        "s1": "Stuknij przycisk «Udostępnij» ⬆️ (w Safari jest na dole albo pod przyciskiem •••).",
+        "s2": "Przewiń listę i wybierz «Do ekranu początkowego» ➕.",
+        "s3": "Stuknij «Dodaj» — ikona pojawi się na ekranie."
+      },
+      "android": {
+        "s1": "Stuknij menu ⋮ w prawym górnym rogu przeglądarki.",
+        "s2": "Wybierz «Dodaj do ekranu głównego» lub «Zainstaluj aplikację».",
+        "s3": "Potwierdź «Dodaj» — ikona pojawi się na ekranie."
+      },
+      "webview": {
+        "s1": "Strona jest otwarta wewnątrz innej aplikacji (Facebook, Instagram, Telegram…).",
+        "s2": "Stuknij ⋮ lub ••• i wybierz «Otwórz w przeglądarce» (Chrome lub Safari).",
+        "s3": "W przeglądarce znów stuknij «Dodaj» — i strona pojawi się na ekranie."
+      },
+      "desktop": {
+        "s1": "Skopiuj link przyciskiem poniżej.",
+        "s2": "W Chrome otwórz nową kartę i kliknij «+ Dodaj skrót» pod wyszukiwarką Google.",
+        "s3": "Wklej link, nazwij skrót «Pulsar Kids» i kliknij «Gotowe».",
+        "s4": "Albo dodaj zakładkę: ☆ w pasku adresu lub Ctrl+D (⌘+D na Macu)."
+      },
+      "iosChrome": {
+        "s1": "Stuknij przycisk «Udostępnij» ⬆️ w pasku adresu u góry (lub w menu •••).",
+        "s2": "Przewiń i wybierz «Do ekranu początkowego» ➕ (jeśli go nie widać — «Więcej»).",
+        "s3": "Stuknij «Dodaj» — ikona pojawi się na ekranie."
+      }
+    },
+    "section": {
+      "title": "Szybki dostęp",
+      "hint": "Ikona na ekranie głównym telefonu otwiera stronę jednym dotknięciem — jak aplikacja. Wtedy ani dziecko, ani Ty nie będziecie szukać gry.",
+      "parent": "Dodaj panel rodzica",
+      "kid": "Dodaj grę dziecka",
+      "kidHint": "Grę najlepiej dodać na urządzeniu, na którym gra dziecko: otworzy się gra i tam pojawi się propozycja jej dodania."
+    },
+    "notNow": "Nie teraz",
+    "never": "Nie pokazuj więcej",
+    "copy": "Skopiuj link",
+    "copied": "Skopiowano!"
   }
 }

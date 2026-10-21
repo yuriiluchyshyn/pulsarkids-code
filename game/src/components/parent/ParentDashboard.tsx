@@ -24,7 +24,8 @@ import { setsOf } from '@/core/game/kernel/sets';
 import { language, type LangCode } from '@/core/language';
 import { galaxyState, gameState, useAvailability, useGameLangChoices } from '@/core/app/availability';
 import { CURRENCIES } from '@/core/game/content/currency';
-import { portalUrl } from '@/core/app/portal';
+import { getPortal, portalUrl } from '@/core/app/portal';
+import { askQuickAccess, QUICK_QUERY } from '@/core/app/quickAccess';
 import { uid } from '@/core/utils/random';
 import { Chip } from '@/components/ui/Chip';
 import { cn } from '@/core/utils/cn';
@@ -233,14 +234,14 @@ export function ParentDashboard() {
   };
 
   const [openGameError, setOpenGameError] = useState(false);
-  const openChildGame = () => {
+  const openChildGame = (path = '/login') => {
     if (!token || !activeChildId) return;
     setOpenGameError(false);
     const tab = window.open('', '_blank');
     api
       .openChild(token, activeChildId)
       .then((session) => {
-        const url = new URL(portalUrl('kid', '/login'), window.location.origin).href + CHILD_HANDOFF + session.token;
+        const url = new URL(portalUrl('kid', path), window.location.origin).href + CHILD_HANDOFF + session.token;
         if (tab) tab.location.replace(url);
         else window.location.assign(url);
       })
@@ -248,6 +249,15 @@ export function ParentDashboard() {
         tab?.close();
         setOpenGameError(true);
       });
+  };
+
+  // Quick access to the child's game is added on the game's own portal (another origin): it opens
+  // there — as the chosen child, or at the child's login — and offers itself on arrival.
+  const addGameQuickAccess = () => {
+    if (getPortal() === 'dev') return askQuickAccess('kid');
+    const path = `/login?${QUICK_QUERY}`;
+    if (token && activeChildId) openChildGame(path);
+    else window.open(portalUrl('kid', path), '_blank');
   };
 
   const patchMilestone = (id: string, patch: Partial<Milestone>) =>
@@ -296,6 +306,23 @@ export function ParentDashboard() {
           </button>
         </div>
         <BillingSection />
+      </section>
+
+      {/* ---- Quick access: the cabinet and the child's game on the home screen ---- */}
+      <section className={styles.section}>
+        <h3 className={styles.sectionTitle}>
+          <span className="emoji" aria-hidden>📲</span> {t('quick.section.title')}
+        </h3>
+        <p className={styles.hint}>{t('quick.section.hint')}</p>
+        <div className="stack">
+          <Button block icon="⚙️" onClick={() => askQuickAccess('parent')}>
+            {t('quick.section.parent')}
+          </Button>
+          <Button block variant="accent" icon="🎮" onClick={addGameQuickAccess}>
+            {t('quick.section.kid')}
+          </Button>
+        </div>
+        <p className={styles.hint} style={{ margin: '10px 0 0' }}>{t('quick.section.kidHint')}</p>
       </section>
 
       {/* More children than the plan has room for: the children's accounts are paused — the way to settle it is one tap away. */}
@@ -391,7 +418,7 @@ export function ParentDashboard() {
 
         {/* After the profile, apart from its fields: the way into this child's game. */}
         <div className={styles.openGame}>
-          <Button block icon="🎮" onClick={openChildGame}>
+          <Button block icon="🎮" onClick={() => openChildGame()}>
             {t('parent.profile.openGame')}
           </Button>
           <p className={styles.hint}>

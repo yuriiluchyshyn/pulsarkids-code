@@ -28,6 +28,7 @@ import { ChildBlocked } from '@/components/layout/ChildBlocked';
 import { useLimits } from '@/core/account/billing/useLimits';
 import { SpaceLoader, SpaceScreen } from '@/components/ui/SpaceLoader';
 import { ThemeDecor } from '@/components/theme/ThemeDecor';
+import { QuickAccess } from '@/components/quick/QuickAccess';
 
 // Loaded on demand: the admin tool is never part of what a child downloads.
 const AdminPage = lazy(() => import('@/pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
@@ -245,6 +246,8 @@ export function App() {
           <InLang of="game">
             <TimeHeader />
             <AccountClock />
+            {/* The child's offer of quick access: above every page, so a link that asks for it can land on any. */}
+            {getPortal() !== 'parent' && <QuickAccess audience="kid" />}
           </InLang>
           <Routes>
             <Route path="/login" element={loginElement} />

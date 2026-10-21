@@ -3,6 +3,7 @@ import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
 import { ParentDashboard } from '@/components/parent/ParentDashboard';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
+import { QuickAccess } from '@/components/quick/QuickAccess';
 
 /** Settings page (profile, theme, audio, pacing, goals). Opened from the gear. */
 export function ParentPage() {
@@ -14,6 +15,8 @@ export function ParentPage() {
       <ParentDashboard />
       {/* The paywall: an offer from a link, a plan to choose, the cabinet's «Підписка» (paid mode only). */}
       <PaywallGate />
+      {/* Quick access to the cabinet: offered by itself once the visit has lasted a while, or from its section. */}
+      <QuickAccess audience="parent" offerByItself />
     </div>
   );
 }

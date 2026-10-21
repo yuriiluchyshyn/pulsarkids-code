@@ -1206,5 +1206,61 @@
       "noneText": "Choose a plan to open the game for the whole family.",
       "choose": "Choose a plan"
     }
+  },
+  "quick": {
+    "kid": {
+      "title": "Shall we put the game on your screen?",
+      "text": "Then it’s always close by: one tap and we play! No more looking for where it is.",
+      "stepsSay": "Ask a grown-up to help — it’s really quick!",
+      "added": "Hooray! The game is on your screen now!"
+    },
+    "parent": {
+      "title": "The cabinet on your home screen",
+      "text": "Add the parents’ cabinet to your phone’s home screen: it will open with one tap, just like an app.",
+      "added": "Done: the cabinet is on your home screen now."
+    },
+    "add": "Add",
+    "done": "Done",
+    "later": "Later",
+    "already": "Already added: this page was opened from the home screen.",
+    "steps": {
+      "ios": {
+        "s1": "Tap the Share button ⬆️ (in Safari it is at the bottom or behind the ••• button).",
+        "s2": "Scroll down and choose «Add to Home Screen» ➕.",
+        "s3": "Tap «Add» — the icon will appear on the screen."
+      },
+      "android": {
+        "s1": "Tap the ⋮ menu at the top right of the browser.",
+        "s2": "Choose «Add to Home screen» or «Install app».",
+        "s3": "Confirm with «Add» — the icon will appear on the screen."
+      },
+      "webview": {
+        "s1": "This page is open inside another app (Facebook, Instagram, Telegram…).",
+        "s2": "Tap ⋮ or ••• and choose «Open in browser» (Chrome or Safari).",
+        "s3": "In the browser, tap «Add» again — and the page will appear on the screen."
+      },
+      "desktop": {
+        "s1": "Copy the link with the button below.",
+        "s2": "In Chrome, open a new tab and click «+ Add shortcut» under the Google search box.",
+        "s3": "Paste the link, name the shortcut «Pulsar Kids» and click «Done».",
+        "s4": "Or add a bookmark: ☆ in the address bar, or Ctrl+D (⌘+D on a Mac)."
+      },
+      "iosChrome": {
+        "s1": "Tap the Share button ⬆️ in the address bar at the top (or in the ••• menu).",
+        "s2": "Scroll and choose «Add to Home Screen» ➕ (if it isn’t there — «More»).",
+        "s3": "Tap «Add» — the icon will appear on the screen."
+      }
+    },
+    "section": {
+      "title": "Quick access",
+      "hint": "An icon on the phone’s home screen opens the page with one tap — like an app. Then neither your child nor you will have to look for the game.",
+      "parent": "Add the parents’ cabinet",
+      "kid": "Add the child’s game",
+      "kidHint": "Add the game on the device your child plays on: the game opens, and it will offer to be added there."
+    },
+    "notNow": "Not now",
+    "never": "Don’t show this again",
+    "copy": "Copy the link",
+    "copied": "Copied!"
   }
 }
