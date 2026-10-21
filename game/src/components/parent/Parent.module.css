@@ -11,6 +11,14 @@
   margin-bottom: 12px;
 }
 
+/* A section's own buttons stand at its right edge. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 /* Buttons side by side, each as wide as the row allows; one under the other on a narrow phone. */
 .buttonRow {
   display: grid;
@@ -87,6 +95,12 @@
 .openGame > p {
   flex: 1 1 260px;
   margin: 0;
+}
+
+/* The button at the right, its hint to the left of it. */
+.openGame > button {
+  order: 1;
+  margin-left: auto;
 }
 
 .hint {

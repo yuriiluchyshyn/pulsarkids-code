@@ -52,9 +52,11 @@ export function FamilyData() {
     <section className={styles.section}>
       <h3 className={styles.sectionTitle}>{t('parent.data.title')}</h3>
       <p className={styles.hint}>{copy === 'failed' ? t('parent.data.exportFailed') : t('parent.data.hint')}</p>
-      <Button size="sm" variant="ghost" icon="📥" onClick={download} disabled={copy === 'busy'}>
-        {copy === 'busy' ? t('parent.data.exporting') : t('parent.data.export')}
-      </Button>
+      <div className={styles.actions}>
+        <Button size="sm" variant="ghost" icon="📥" onClick={download} disabled={copy === 'busy'}>
+          {copy === 'busy' ? t('parent.data.exporting') : t('parent.data.export')}
+        </Button>
+      </div>
     </section>
   );
 }

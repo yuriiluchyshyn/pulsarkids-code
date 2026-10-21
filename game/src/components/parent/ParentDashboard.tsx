@@ -451,9 +451,11 @@ export function ParentDashboard() {
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>{t('parent.audio.title')}</h3>
         <p className={styles.hint}>{t('parent.audio.hint')}</p>
-        <Button size="sm" icon="🎚️" onClick={() => navigate('/parent/audio')}>
-          {t('parent.audio.open')}
-        </Button>
+        <div className={styles.actions}>
+          <Button size="sm" icon="🎚️" onClick={() => navigate('/parent/audio')}>
+            {t('parent.audio.open')}
+          </Button>
+        </div>
       </section>
 
       {/* ---- Appearance ---- */}
@@ -480,9 +482,11 @@ export function ParentDashboard() {
         <p className={styles.hint}>
           {t('parent.tips.hint', { count: tipsSeen })}
         </p>
-        <Button size="sm" variant="ghost" icon="🔄" disabled={tipsSeen === 0} onClick={resetTips}>
-          {t('parent.tips.reset')}
-        </Button>
+        <div className={styles.actions}>
+          <Button size="sm" variant="ghost" icon="🔄" disabled={tipsSeen === 0} onClick={resetTips}>
+            {t('parent.tips.reset')}
+          </Button>
+        </div>
       </section>
 
       <section className={styles.section}>
@@ -560,9 +564,11 @@ export function ParentDashboard() {
             {t('parent.time.resting', { min: Math.floor(budget.cooldownRemainingSec / 60), sec: String(budget.cooldownRemainingSec % 60).padStart(2, '0') })}
           </p>
         )}
-        <Button size="sm" icon={timeReset ? '✅' : '⛽'} onClick={resetTimeNow}>
-          {timeReset ? t('parent.time.refilled') : t('parent.time.refillButton')}
-        </Button>
+        <div className={styles.actions}>
+          <Button size="sm" icon={timeReset ? '✅' : '⛽'} onClick={resetTimeNow}>
+            {timeReset ? t('parent.time.refilled') : t('parent.time.refillButton')}
+          </Button>
+        </div>
         </>
         )}
       </section>
@@ -588,7 +594,7 @@ export function ParentDashboard() {
             />
           ))}
         </div>
-        <div style={{ marginTop: 14 }}>
+        <div className={styles.actions} style={{ marginTop: 14 }}>
           <Button size="sm" variant="ghost" icon="➕" onClick={addMilestone}>
             {t('parent.goals.add')}
           </Button>
@@ -691,9 +697,11 @@ export function ParentDashboard() {
       </section>
 
       <section className={styles.section}>
-        <Button size="sm" variant="ghost" icon="♻️" onClick={resetProgress}>
-          {t('parent.games.reset')}
-        </Button>
+        <div className={styles.actions}>
+          <Button size="sm" variant="ghost" icon="♻️" onClick={resetProgress}>
+            {t('parent.games.reset')}
+          </Button>
+        </div>
       </section>
         </>
       ) : (
@@ -718,9 +726,11 @@ export function ParentDashboard() {
                 ? t('parent.password.failed')
                 : t('parent.password.hint', { email })}
           </p>
-          <Button size="sm" variant="ghost" icon="✉️" onClick={sendPasswordReset} disabled={reset === 'sending'}>
-            {reset === 'sending' ? t('parent.password.sending') : reset === 'sent' ? t('parent.password.again') : t('parent.password.change')}
-          </Button>
+          <div className={styles.actions}>
+            <Button size="sm" variant="ghost" icon="✉️" onClick={sendPasswordReset} disabled={reset === 'sending'}>
+              {reset === 'sending' ? t('parent.password.sending') : reset === 'sent' ? t('parent.password.again') : t('parent.password.change')}
+            </Button>
+          </div>
         </section>
       )}
 

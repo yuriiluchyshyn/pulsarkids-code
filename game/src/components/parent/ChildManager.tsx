@@ -217,9 +217,11 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
         ))}
       </div>
 
-      <Button size="sm" icon="➕" onClick={openAdd}>
-        {t('cm.add')}
-      </Button>
+      <div className={styles.actions}>
+        <Button size="sm" icon="➕" onClick={openAdd}>
+          {t('cm.add')}
+        </Button>
+      </div>
 
       {/* ---- Family, every place taken: how many more children? (then the amount due, then the payment) ---- */}
       {toppingUp !== null && token && plan?.plan && (
