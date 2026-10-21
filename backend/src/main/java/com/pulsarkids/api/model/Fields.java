@@ -25,6 +25,7 @@ public final class Fields {
   public static final String PROFILES = "profiles";
   public static final String LIMIT = "limit";
   public static final String AMOUNT = "amount";
+  public static final String AT = "at";
   public static final String ARTIFACTS = "artifacts";
   public static final String AUDIENCE = "audience";
   public static final String AUDIO = "audio";
@@ -51,6 +52,7 @@ public final class Fields {
   public static final String CHOICE = "choice";
   public static final String CHILD_PROFILE_ID = "child_profile_id";
   public static final String CHOICES_GRID_SIZE = "choicesGridSize";
+  public static final String CLIENT = "client";
   public static final String CLIENT_SECRET = "clientSecret";
   public static final String CLOSED = "closed";
   public static final String CLOUD_TTS = "cloudTts";
@@ -95,6 +97,7 @@ public final class Fields {
   public static final String END = "end";
   public static final String ERROR = "error";
   public static final String EVENT = "event";
+  public static final String EVENTS = "events";
   public static final String EXPECTED = "expected";
   public static final String EXPIRED = "expired";
   public static final String EXPIRED_AT = "expiredAt";
@@ -176,6 +179,7 @@ public final class Fields {
   public static final String MUST_CHOOSE = "mustChoose";
   public static final String N = "n";
   public static final String NAME = "name";
+  public static final String PARAMS = "params";
   public static final String NICK = "nick";
   public static final String NEXT_CHARGE = "nextCharge";
   public static final String NICKNAME = "nickname";

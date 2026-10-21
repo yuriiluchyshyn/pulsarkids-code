@@ -137,6 +137,16 @@ class ApiTest {
   }
 
   @Test
+  @Order(2)
+  void theGamesEventsAreTakenQuietlyWhateverIsSent() throws Exception {
+    // Without GA_MEASUREMENT_ID and GA_API_SECRET nothing leaves; the game is answered all the same, and never with a refusal.
+    String events = "{'client':'3f2b6c1e-8a4d-4f7b-9c2e-1a2b3c4d5e6f','session':'1800000000','events':[{'name':'world_open','params':{'trial':0}}]}".replace('\'', '"');
+    assertEquals(204, call("POST", "/api/events", events).status());
+    assertEquals(204, call("POST", "/api/events", "not json").status());
+    assertEquals(204, call("POST", "/api/events", null).status());
+  }
+
+  @Test
   @Order(1)
   void healthAnswersAndTellsWhatIsOffered() throws Exception {
     Answer health = call("GET", "/api/health", null, "x-vercel-ip-country", "pl");

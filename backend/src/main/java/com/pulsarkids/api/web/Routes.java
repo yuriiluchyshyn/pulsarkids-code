@@ -23,6 +23,7 @@ public final class Routes {
   public static final String BILLING_SUBSCRIPTION = "/api/billing/subscription";
   public static final String BILLING_PLANS = "/api/billing/plans";
   public static final String BILLING_WEBHOOK = "/api/billing/webhook";
+  public static final String EVENTS = "/api/events";
   public static final String FEEDBACK = "/api/feedback";
   public static final String HEALTH = "/api/health";
   public static final String NICKNAME = "/api/nickname";

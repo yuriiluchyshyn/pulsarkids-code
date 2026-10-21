@@ -1,0 +1,62 @@
+package com.pulsarkids.api.service;
+
+import com.pulsarkids.api.core.Analytics;
+import com.pulsarkids.api.core.Env;
+import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.Vars;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+/**
+ * Sends the game's events to Google Analytics 4 by its Measurement Protocol.
+ * Off — and every event dropped — until `GA_MEASUREMENT_ID` and `GA_API_SECRET`
+ * are set. A failure is logged and forgotten: counting never holds up a child.
+ */
+@Slf4j
+@Service
+public class AnalyticsService {
+  private static final String COLLECT_URL = "https://www.google-analytics.com/mp/collect";
+  private static final String MEASUREMENT_ID = "measurement_id";
+  private static final String API_SECRET = "api_secret";
+  private static final String CONTENT_TYPE = "Content-Type";
+  private static final String JSON_TYPE = "application/json";
+  private static final Duration TIMEOUT = Duration.ofSeconds(3);
+  private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+
+  private static String setting(String name) {
+    String value = Env.get(name, "").strip();
+    return value.isEmpty() ? null : value;
+  }
+
+  public boolean ready() {
+    return setting(Vars.GA_MEASUREMENT_ID) != null && setting(Vars.GA_API_SECRET) != null;
+  }
+
+  public void forward(Analytics.Batch batch, String country) {
+    if (batch.empty() || !ready()) return;
+    String endpoint = setting(Vars.GA_ENDPOINT);
+    String url = (endpoint == null ? COLLECT_URL : endpoint)
+        + "?" + MEASUREMENT_ID + "=" + URLEncoder.encode(setting(Vars.GA_MEASUREMENT_ID), StandardCharsets.UTF_8)
+        + "&" + API_SECRET + "=" + URLEncoder.encode(setting(Vars.GA_API_SECRET), StandardCharsets.UTF_8);
+    try {
+      HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+          .timeout(TIMEOUT)
+          .header(CONTENT_TYPE, JSON_TYPE)
+          .POST(HttpRequest.BodyPublishers.ofString(Json.write(Analytics.payload(batch, country)), StandardCharsets.UTF_8))
+          .build();
+      HttpResponse<Void> res = HTTP.send(request, HttpResponse.BodyHandlers.discarding());
+      if (res.statusCode() / 100 != 2) log.warn("Google Analytics refused events: {}", res.statusCode());
+    } catch (InterruptedException err) {
+      Thread.currentThread().interrupt();
+    } catch (Exception err) {
+      log.warn("Google Analytics unreachable: {}", err.getMessage());
+    }
+  }
+}

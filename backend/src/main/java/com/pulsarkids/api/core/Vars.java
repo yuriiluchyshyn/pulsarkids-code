@@ -20,6 +20,12 @@ public final class Vars {
   public static final String FEEDBACK_FROM = "FEEDBACK_FROM";
   /** The owner's mailbox, where letters from the site are forwarded. */
   public static final String FEEDBACK_TO = "FEEDBACK_TO";
+  /** Google Analytics 4: the web stream's measurement id (G-…). With GA_API_SECRET the game's events are forwarded there (`POST /api/events`); without them they are dropped. */
+  public static final String GA_MEASUREMENT_ID = "GA_MEASUREMENT_ID";
+  /** Google Analytics 4: a Measurement Protocol API secret of that stream (Admin → Data streams → the stream → Measurement Protocol API secrets). */
+  public static final String GA_API_SECRET = "GA_API_SECRET";
+  /** Another address for Google Analytics' Measurement Protocol (tests; its debug address checks a payload). */
+  public static final String GA_ENDPOINT = "GA_ENDPOINT";
   /** Another address for Google Speech (tests). */
   public static final String GOOGLE_TTS_ENDPOINT = "GOOGLE_TTS_ENDPOINT";
   /** Another address for Google's list of voices (tests). */
