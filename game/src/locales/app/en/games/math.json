@@ -1340,20 +1340,20 @@
     "games": {
       "add": {
         "label": "Addition",
-        "blurb": "Putting it all together"
+        "blurb": "Put it all together: whole numbers up to a million, decimals, fractions, and even numbers below zero — on an elevator"
       },
       "sub": {
         "label": "Subtraction",
-        "blurb": "Taking away bit by bit"
+        "blurb": "Take away bit by bit: from small numbers to a million, decimals, fractions and numbers below zero — on an elevator"
       },
       "mul": {
         "label": "Multiplication",
-        "blurb": "Equal heaps together",
+        "blurb": "Equal groups: from the times table to decimals, fractions and negative numbers",
         "demoCaption": "2 times 2"
       },
       "div": {
         "label": "Division",
-        "blurb": "Sharing equally",
+        "blurb": "Sharing equally: from the times table to decimals, fractions and negative numbers",
         "demoCaption": "4 shared equally by 2"
       },
       "mixed": {
@@ -1404,10 +1404,6 @@
     }
   },
   "intro": {
-    "add": "Adding means putting things together! Take {it}{it} and one more {it}. Count: one, two, three. That makes three {it}!",
-    "sub": "Subtracting means taking away. There were {it}{it}{it}, one {it} was taken — two are left. Count how many are left!",
-    "mul": "Multiplying means taking equal heaps. We take {it}{it} two times: {it}{it} and {it}{it} again — four {it} altogether!",
-    "div": "Dividing means sharing equally. We have {it}{it}{it}{it} and put them into two baskets equally — two in each. How many are in one?",
     "mixed": "Here the sums are mixed. Look at the sign: “plus” means we put together, “minus” means we take away. Count carefully!",
     "fractions": "Fractions are equal slices. Picture a pizza 🍕: it was cut into four slices and one was taken — that is one quarter. Find the colored slice!",
     "other": "Ready for an adventure? Let’s count together!"
@@ -6905,6 +6901,272 @@
       "figures": "Build a picture from shapes! Drag each shape onto the outline of the same form. And we will also count which shapes the picture is made of.",
       "area": "Area is how many squares a shape takes up. Count the colored squares, or color in as many as you are asked.",
       "perimeter": "Perimeter is the length of a fence around a shape. Go around the edge of the shape and count the sides of the squares."
+    }
+  },
+  "arith": {
+    "prompt": "What is {sum}?",
+    "verbs": {
+      "add": "add",
+      "sub": "subtract",
+      "mul": "multiply",
+      "div": "divide"
+    },
+    "places": [
+      "ones",
+      "tens",
+      "hundreds",
+      "thousands",
+      "ten thousands",
+      "hundred thousands"
+    ],
+    "say": {
+      "point": "point"
+    },
+    "hints": {
+      "towers": {
+        "add": [
+          "Here is the first number: {a}.",
+          "Now add the second: {b}.",
+          "Count them all together."
+        ],
+        "sub": [
+          "There were {a}.",
+          "Take away {b}.",
+          "Count what is left."
+        ]
+      },
+      "carry": {
+        "add": [
+          "{a} and {b} by places: {pa}; {pb}.",
+          "In the «{place}» place: {x} + {y} = {t}. That is more than nine: write {u} and carry a ten.",
+          "Then add the other places and the carried ten."
+        ],
+        "sub": [
+          "{a} and {b} by places: {pa}; {pb}.",
+          "In the «{place}» place {x} is less than {y}: borrow a ten from the next place and you have {t}.",
+          "The next place now has one ten less. Subtract place by place."
+        ]
+      },
+      "places": {
+        "add": [
+          "{a} and {b} by places: {pa}; {pb}.",
+          "Add place by place, starting with the ones: {pairs}.",
+          "Put all the places together."
+        ],
+        "sub": [
+          "{a} and {b} by places: {pa}; {pb}.",
+          "Subtract place by place, starting with the ones: {pairs}.",
+          "Put all the differences together."
+        ]
+      },
+      "groups": {
+        "mul": [
+          "The number of groups is {a}.",
+          "Each group has {b}.",
+          "Count all the dots together."
+        ],
+        "div": [
+          "Here is {a}.",
+          "Share equally: there will be {b} groups.",
+          "Every group has the same amount. How many?"
+        ]
+      },
+      "shift": {
+        "mul": [
+          "We multiply {big} by {p}.",
+          "Add zeros to the right of {big}: as many as {p} has.",
+          "Add them and read the number."
+        ],
+        "div": [
+          "We divide {a} by {p}.",
+          "Take away zeros from the right of {a}: as many as {p} has.",
+          "What is left? Read the number."
+        ]
+      },
+      "round": {
+        "mul": [
+          "The numbers have zeros: {a} and {b}.",
+          "First without the zeros: {a0} × {b0}.",
+          "Now put back all the zeros we set aside."
+        ],
+        "div": [
+          "The numbers have zeros: {a} and {b}.",
+          "Cancel the zeros: divide {a0} by {b0}.",
+          "Divide what is left."
+        ]
+      },
+      "parts": {
+        "mul": [
+          "Split {big} into places: {parts}.",
+          "Multiply each part by {other}: {products}.",
+          "Now add the products."
+        ],
+        "div": [
+          "Split {a} into parts that divide well by {b}: {parts}.",
+          "Divide each part by {b}.",
+          "Add the parts of the answer."
+        ]
+      },
+      "share": [
+        "{a} shared by {b} does not come out even.",
+        "Cut what is left into tenths and keep dividing.",
+        "How much does each group get?"
+      ],
+      "chain": [
+        "Go step by step, from left to right.",
+        "First {step1}.",
+        "Now {step2}, and carry on the same way."
+      ],
+      "lift": {
+        "one": "The elevator is on floor {a}.",
+        "up": "Add {b}: go up {by} floors.",
+        "downAdd": "Adding {b} means going down {by} floors.",
+        "downSub": "Subtract {b}: go down {by} floors.",
+        "upSub": "Subtracting {b} takes a ride down away, so go up {by} floors.",
+        "cross": "The elevator passes the entrance, zero, and stops {side}.",
+        "stay": "The elevator does not cross the entrance and stops {side}.",
+        "above": "above ground",
+        "below": "below ground"
+      },
+      "signs": {
+        "lines": [
+          "First work it out without the minuses: {line}.",
+          "There are {count} minus signs in this sum. {rule}",
+          "So the answer is {result}."
+        ],
+        "rules": {
+          "even": "An even number of minuses makes the answer positive.",
+          "odd": "An odd number makes it negative.",
+          "plus": "positive",
+          "minus": "negative"
+        }
+      },
+      "decAdd": [
+        "Here are {a} and {b}. Line up the decimal points.",
+        "{Verb} place by place, from right to left.",
+        "Put the decimal point under the points. What do you get?"
+      ],
+      "decMul": [
+        "First without the point: {sa} × {sb}.",
+        "The digits after the point in both numbers together: {k}.",
+        "Count the same number of digits from the right in the product and put the point there."
+      ],
+      "decDiv": {
+        "lines": [
+          "We divide {a} by {b}.",
+          "What do you get? Mind the decimal point."
+        ],
+        "rules": {
+          "shift": "The point moves left by as many places as {b} has zeros.",
+          "whole": "Divide as whole numbers: {sa} ÷ {sb}, and keep the point in the same place in the answer.",
+          "scale": "Move the point in both numbers right by the same number of places: {sa} ÷ {sb}."
+        }
+      },
+      "fracSame": [
+        "Here are {a} and {b}. The whole is cut into {d} parts in both.",
+        "{Verb} only the tops, the bottom stays: {n1} {sign} {n2}.",
+        "How many of the {d} parts is that? Simplify if you can."
+      ],
+      "fracUnlike": [
+        "The pieces are different sizes: {a} and {b}.",
+        "Make the bottoms equal, {L}: {a2} and {b2}.",
+        "Now {verb} the tops and simplify if you can."
+      ],
+      "fracMixed": [
+        "Here are {a} and {b}: wholes apart, pieces apart.",
+        "{Verb} the whole parts and the fraction parts separately; when you need to, swap one whole for pieces.",
+        "If the pieces make more than one whole, take the whole out."
+      ],
+      "fracMul": [
+        "Write each number as a fraction: {a1} and {b1}.",
+        "Tops times tops: {n1} × {n2}. Bottoms times bottoms: {d1} × {d2}.",
+        "Simplify and, if needed, take the whole out."
+      ],
+      "fracDiv": [
+        "Dividing by a fraction means multiplying by its flip.",
+        "Write them as fractions: {a1} and {b1}. Flip {b1}: you get {inv}. Now {a1} × {inv}.",
+        "Multiply tops and bottoms, simplify, take the whole out."
+      ],
+      "convert": [
+        "The numbers look different here.",
+        "Write the fraction as a decimal: {f} is {dec}.",
+        "Now {verb} the decimals."
+      ]
+    },
+    "add": {
+      "intros": {
+        "1": "Put it all together! How many is it if you add three more to two?",
+        "8": "When there are more than nine ones, they make a new ten.",
+        "10": "The numbers are bigger now: we add tens to tens.",
+        "24": "Now hundreds! Add hundreds to hundreds and tens to tens.",
+        "35": "Thousands! Look at the places: thousands, hundreds, tens, ones.",
+        "44": "Very big numbers, but the rule is the same: place to place.",
+        "51": "There are numbers below zero! Picture an elevator: zero is the ground floor and minus one is the basement.",
+        "53": "Sometimes the elevator rides through zero: it starts above ground and ends below.",
+        "56": "Adding a negative number means going down. Two rides down take you deeper.",
+        "59": "We count floors in tens now, and the elevator gets taller.",
+        "77": "The elevator is now a mountain and an ocean deep: we count height above the sea and below the water.",
+        "81": "Numbers with a decimal point: a tenth is one of ten equal pieces of a whole.",
+        "91": "Hundredths are even smaller pieces. Line the decimal points up one under another.",
+        "104": "Four digits after the point: thousandths and ten-thousandths. Count place by place.",
+        "111": "The elevator scale now has tenths: there are even finer marks between the floors.",
+        "126": "A fraction shows pieces of a whole. When the bottom numbers match, we add only the top ones.",
+        "134": "Pieces of different sizes? Cut them so they become equal.",
+        "149": "A whole number and a fraction together make a mixed number: wholes and a piece.",
+        "156": "Fractions can be negative too: they are pieces of a floor below zero.",
+        "171": "Now numbers in different forms together: decimals and fractions. Think how to write them the same way.",
+        "191": "Negative numbers in different forms: the elevator knows them all."
+      }
+    },
+    "sub": {
+      "intros": {
+        "1": "Take away a little at a time! There were five, two were taken: how many are left?",
+        "8": "When there are not enough ones, take a ten and swap it for ten ones.",
+        "10": "The numbers are bigger now: we subtract tens from tens.",
+        "24": "Now hundreds! Subtract hundreds from hundreds and tens from tens.",
+        "35": "Thousands! Look at the places: thousands, hundreds, tens, ones.",
+        "44": "Very big numbers, but the rule is the same: place from place.",
+        "51": "If you take away more than you had, the answer is below zero. Picture an elevator: zero is the ground floor and minus one is the basement.",
+        "53": "Subtracting is riding down. If you are underground, you go even deeper.",
+        "56": "Subtracting a negative flips the ride: taking away a trip down means going up.",
+        "59": "We count floors in tens now, and the elevator gets taller.",
+        "77": "The elevator is now a mountain and an ocean deep: we count height above the sea and below the water.",
+        "81": "Subtracting decimals: tenths from tenths.",
+        "91": "Hundredths are even smaller pieces. Line the decimal points up one under another.",
+        "104": "Four digits after the point: count place by place.",
+        "126": "When the bottom numbers match, we subtract only the top ones.",
+        "134": "Pieces of different sizes? Cut them so they become equal.",
+        "149": "You can take a fraction from a whole: cut one pizza into pieces.",
+        "171": "Now numbers in different forms together: decimals and fractions. Think how to write them the same way."
+      }
+    },
+    "mul": {
+      "intros": {
+        "1": "Equal groups: 3 × 4 means three groups of four.",
+        "9": "Multiplying by 10 adds a zero: every one becomes a ten.",
+        "11": "Split the number into tens and ones, multiply each part and add.",
+        "20": "The zeros follow along: 30 × 4 is 3 × 4 and one more zero.",
+        "31": "Minus times plus: four rides of three floors down make twelve floors down.",
+        "34": "Minus times minus: rewind the recording — a lift that went down now goes up.",
+        "43": "Multiply a decimal like a whole number, then put the point so it has the same digits after it.",
+        "53": "Decimal times decimal: the answer has as many digits after the point as both together.",
+        "71": "Fraction times whole: take the piece as many times as it says.",
+        "75": "A fraction of a fraction: top times top, bottom times bottom."
+      }
+    },
+    "div": {
+      "intros": {
+        "1": "Sharing equally: twelve cookies on three plates.",
+        "9": "Dividing by 10 takes away a zero: every ten becomes a one.",
+        "11": "Split the number into easy parts and divide each one.",
+        "20": "Zeros can be cut: 2,400 ÷ 6 is 24 ÷ 6 and two more zeros.",
+        "31": "Minus divided by plus: twelve floors down in three equal rides is four down each.",
+        "34": "Minus by minus: how many rides of three floors fit into twelve floors down? Four.",
+        "43": "Divide a decimal like a whole number and keep the point right above the point.",
+        "53": "Whole divided by whole is not always whole: nine shared by two is four and a half.",
+        "71": "Fraction divided by whole: cut the piece into more smaller pieces.",
+        "75": "How many times does a piece fit into a whole? Three wholes hold six halves."
+      }
     }
   }
 }

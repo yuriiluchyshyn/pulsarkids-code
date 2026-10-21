@@ -22,6 +22,30 @@ export interface PackTask {
   ownFacts?: number[];
 }
 
+/**
+ * One level of an arithmetic game's pack (`scripts/arithmetic.mjs import`): a row is
+ * `expr|answer`, the sum as `games/math/arithmetic/number.ts` reads it — numbers `-12`, `0.75`, `3/4`,
+ * `1:1/2`, the signs `+ - * /` between them. No words at all: the prompt and the hints are made
+ * from the sum itself.
+ */
+export interface PackArithmeticLevel {
+  /** What the level teaches (`int-carry`, `neg-10`, `dec-2`, `frac-same` …). */
+  cat: string;
+  /** The five tasks new at this level. */
+  new: string[];
+  /** Their five twins: the same kind of sum with other numbers, asked when a later level recalls this one. */
+  side: string[];
+}
+
+/** An arithmetic game's whole pack. */
+export interface PackArithmetic {
+  /** How long the path is. */
+  steps: number;
+  levels: PackArithmeticLevel[];
+  /** The levels where an intro of a new kind of sum begins (its words: `arith.<game>.intros.<level>` in the subject's JSON). */
+  intros: number[];
+}
+
 /** A comparison «a ? b»: the two sides as written (a point for a decimal) and how they compare. */
 export interface PackComparison extends PackTask {
   sides: [string, string];

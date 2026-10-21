@@ -125,4 +125,17 @@ export interface AlphabetScene {
   names?: string[];
 }
 
-export type HintScene = ClockScene | StripsScene | DivisibleScene | AlphabetScene;
+/**
+ * The elevator of the negative numbers: the cabin stands on `start`, rides `by` floors (up when positive, down when
+ * negative; subtracting a negative number is a ride up) and stops on `start + by`. The beats `show` its stages:
+ * `start` (the cabin), `move` (the ride, drawn as an arrow), `end` (a dashed cabin where it stops).
+ */
+export interface LiftScene {
+  kind: 'lift';
+  start: number;
+  by: number;
+  /** Decimals are written with a comma. */
+  comma: boolean;
+}
+
+export type HintScene = ClockScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene;

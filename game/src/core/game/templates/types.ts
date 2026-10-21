@@ -1,7 +1,7 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { CurrencyId } from '@/core/game/content/currency';
 import { DEFAULT_LANG, language, type LangCode } from '@/core/language';
-import type { HintBeat, HintScript } from '@/core/game/hints/types';
+import type { HintBeat, HintScene, HintScript } from '@/core/game/hints/types';
 import type { GlitterId } from './colorMix';
 /**
  * Declarative task payloads for the CORE UI templates (PRD v4.0 §3.2).
@@ -160,6 +160,8 @@ interface TemplateBase {
    * A task with a ladder keeps every answer on the board: the words are the help.
    */
   hints?: HintBeat[];
+  /** The picture a ladder of hints is drawn on (the elevator): each rung `show`s one stage of it. */
+  hintScene?: HintScene;
   /** After how many wrong answers the ladder's first rung opens (the game's own rule when absent). */
   hintsAfter?: number;
   /**

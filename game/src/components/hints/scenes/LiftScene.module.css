@@ -1,0 +1,104 @@
+/* The elevator of the negative numbers, drawn in SVG (`LiftScene.tsx`). */
+.lift {
+  width: clamp(190px, 62vw, 260px);
+  height: auto;
+  overflow: visible;
+}
+
+.sky {
+  fill: color-mix(in srgb, #38bdf8 22%, transparent);
+}
+
+.ground {
+  fill: color-mix(in srgb, var(--surface-ink) 18%, transparent);
+}
+
+.shaft {
+  fill: none;
+  stroke: color-mix(in srgb, var(--surface-ink) 55%, transparent);
+  stroke-width: 2.5;
+}
+
+.floor {
+  stroke: color-mix(in srgb, var(--surface-ink) 22%, transparent);
+  stroke-width: 1;
+}
+
+/* The entrance — zero — is the one floor drawn in green. */
+.entrance {
+  stroke: #16a34a;
+  stroke-width: 3;
+}
+
+.number {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--surface-ink);
+}
+
+.zero {
+  font-size: 13px;
+  font-weight: 900;
+  fill: #15803d;
+}
+
+.cabin {
+  fill: #fbbf24;
+  stroke: #92400e;
+  stroke-width: 2;
+}
+
+.passenger {
+  font-size: 16px;
+}
+
+/* A ride up is warm, a ride down is cool — and the arrow's own shape says it as well, so colour is never the only sign. */
+.rideUp,
+.rideDown {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.rideUp {
+  stroke: #ea580c;
+}
+
+.rideDown {
+  stroke: #2563eb;
+}
+
+.headUp,
+.upText,
+.markUp {
+  fill: #ea580c;
+}
+
+.headDown,
+.downText,
+.markDown {
+  fill: #2563eb;
+}
+
+.markUp,
+.markDown {
+  opacity: 0.85;
+}
+
+.upText,
+.downText {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.ghost {
+  fill: color-mix(in srgb, #f97316 14%, transparent);
+  stroke: #f97316;
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+
+.question {
+  font-size: 18px;
+  font-weight: 900;
+  fill: #c2410c;
+}

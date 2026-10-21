@@ -9,6 +9,7 @@ import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
 import J from '@/locales/app/pl/games/math.json';
 import { chainTexts } from './expr';
+import { arithTexts } from './arith';
 
 /** The Math galaxy in Polish. */
 
@@ -46,10 +47,6 @@ export const pl: MathTexts = {
   cards: J.cards,
 
   intro: {
-    add: (it) => fill(J.intro.add, { it }),
-    sub: (it) => fill(J.intro.sub, { it }),
-    mul: (it) => fill(J.intro.mul, { it }),
-    div: (it) => fill(J.intro.div, { it }),
     mixed: J.intro.mixed,
     fractions: J.intro.fractions,
     other: J.intro.other,
@@ -98,6 +95,18 @@ export const pl: MathTexts = {
   },
 
   compare: compareTexts(J.compare, LANGUAGES.pl, true),
+
+  arith: arithTexts(J.arith, LANGUAGES.pl, {
+    comma: true,
+    group: '\u00a0',
+    mixed: J.compare.mixed,
+    // «0,05» → «zero przecinek zero pięć»: the zeros one by one, then the rest as a number.
+    decimal: (whole, scaled, places) => {
+      const digits = String(scaled).padStart(places, '0');
+      const zeros = (/^0*/.exec(digits) ?? [''])[0].length;
+      return `${whole} ${J.arith.say.point} ${'0 '.repeat(zeros)}${digits.slice(zeros)}`.trim();
+    },
+  }),
 
   clock: {
     // The hour is an ordinal, feminine like «godzina»: «trzecia», «wpół do czwartej».

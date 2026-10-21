@@ -1728,20 +1728,20 @@
     "games": {
       "add": {
         "label": "Dodawanie",
-        "blurb": "Zbieramy wszystko razem"
+        "blurb": "Zbieraj razem: od małych liczb do miliona, z przecinkiem, ułamki i liczby poniżej zera — w windzie"
       },
       "sub": {
         "label": "Odejmowanie",
-        "blurb": "Zabieramy po trochu"
+        "blurb": "Odejmuj po trochu: od małych liczb do miliona, z przecinkiem, ułamki i liczby poniżej zera"
       },
       "mul": {
         "label": "Mnożenie",
-        "blurb": "Jednakowe kupki razem",
+        "blurb": "Równe grupki: od tabliczki mnożenia do liczb z przecinkiem, ułamków i liczb ujemnych",
         "demoCaption": "2 razy po 2"
       },
       "div": {
         "label": "Dzielenie",
-        "blurb": "Dzielimy po równo",
+        "blurb": "Dzielimy po równo: od tabliczki do liczb z przecinkiem, ułamków i liczb ujemnych",
         "demoCaption": "4 po równo na 2"
       },
       "mixed": {
@@ -1792,10 +1792,6 @@
     }
   },
   "intro": {
-    "add": "Dodawać to zbierać razem! Połóż {it}{it} i jeszcze {it}. Policz: jeden, dwa, trzy. Razem trzy {it}!",
-    "sub": "Odejmować to zabierać. Było {it}{it}{it}, jedno {it} zabrano — zostały dwa. Policz, ile zostanie!",
-    "mul": "Mnożyć to brać jednakowe kupki. Bierzemy {it}{it} dwa razy: {it}{it} i jeszcze {it}{it} — razem cztery {it}!",
-    "div": "Dzielić to rozdawać po równo. Mamy {it}{it}{it}{it}, wkładamy po równo do dwóch koszyków — w każdym po dwa. Ile jest w jednym?",
     "mixed": "Tutaj są różne działania. Patrz na znak: „plus” — zbieramy razem, „minus” — zabieramy. Licz uważnie!",
     "fractions": "Ułamki to równe kawałki. Wyobraź sobie pizzę 🍕: pokrojono ją na cztery kawałki i wzięto jeden — to jedna czwarta. Znajdź zamalowany kawałek!",
     "other": "Przygoda czeka! Liczymy razem!"
@@ -7290,6 +7286,272 @@
       "figures": "Ułóż obrazek z figur! Przeciągnij każdą figurę na kontur o takim samym kształcie. Policzymy też, z jakich figur składa się obrazek.",
       "area": "Pole to liczba kratek, które zajmuje figura. Policz zamalowane kratki albo zamaluj tyle, o ile prosimy.",
       "perimeter": "Obwód to długość płotu wokół figury. Obejdź figurę po brzegu i policz boki kratek."
+    }
+  },
+  "arith": {
+    "prompt": "Ile to jest {sum}?",
+    "verbs": {
+      "add": "dodajemy",
+      "sub": "odejmujemy",
+      "mul": "mnożymy",
+      "div": "dzielimy"
+    },
+    "places": [
+      "jedności",
+      "dziesiątki",
+      "setki",
+      "tysiące",
+      "dziesiątki tysięcy",
+      "setki tysięcy"
+    ],
+    "say": {
+      "point": "przecinek"
+    },
+    "hints": {
+      "towers": {
+        "add": [
+          "Oto pierwsza liczba: {a}.",
+          "Dodajemy drugą: {b}.",
+          "Policz wszystko razem."
+        ],
+        "sub": [
+          "Było {a}.",
+          "Zabieramy {b}.",
+          "Policz, ile zostało."
+        ]
+      },
+      "carry": {
+        "add": [
+          "{a} i {b} według rzędów: {pa}; {pb}.",
+          "W rzędzie «{place}»: {x} + {y} = {t}. To więcej niż dziewięć: zapisujemy {u}, a dziesiątkę przenosimy dalej.",
+          "Potem dodaj pozostałe rzędy i przeniesioną dziesiątkę."
+        ],
+        "sub": [
+          "{a} i {b} według rzędów: {pa}; {pb}.",
+          "W rzędzie «{place}» {x} jest mniejsze niż {y}: pożyczamy jedną dziesiątkę z następnego rzędu i mamy {t}.",
+          "W następnym rzędzie jest teraz o jedną dziesiątkę mniej. Odejmuj rząd po rzędzie."
+        ]
+      },
+      "places": {
+        "add": [
+          "{a} i {b} według rzędów: {pa}; {pb}.",
+          "Dodajemy rząd po rzędzie, zaczynając od jedności: {pairs}.",
+          "Złóż wszystkie rzędy razem."
+        ],
+        "sub": [
+          "{a} i {b} według rzędów: {pa}; {pb}.",
+          "Odejmujemy rząd po rzędzie, zaczynając od jedności: {pairs}.",
+          "Złóż wszystkie różnice razem."
+        ]
+      },
+      "groups": {
+        "mul": [
+          "Grup jest: {a}.",
+          "W każdej grupie po {b}.",
+          "Policz wszystkie kropki razem."
+        ],
+        "div": [
+          "Oto {a}.",
+          "Dzielimy po równo: grup będzie {b}.",
+          "W każdej grupie tyle samo. Ile?"
+        ]
+      },
+      "shift": {
+        "mul": [
+          "Mnożymy {big} przez {p}.",
+          "Po prawej stronie {big} dopisujemy zera: tyle, ile ma {p}.",
+          "Dopisz je i przeczytaj liczbę."
+        ],
+        "div": [
+          "Dzielimy {a} przez {p}.",
+          "Z prawej strony {a} zabieramy tyle zer, ile ma {p}.",
+          "Co zostało? Przeczytaj liczbę."
+        ]
+      },
+      "round": {
+        "mul": [
+          "W liczbach są zera: {a} i {b}.",
+          "Najpierw bez zer: {a0} × {b0}.",
+          "Teraz dopisz wszystkie odłożone zera."
+        ],
+        "div": [
+          "W liczbach są zera: {a} i {b}.",
+          "Skracamy zera: dzielimy {a0} przez {b0}.",
+          "Podziel to, co zostało."
+        ]
+      },
+      "parts": {
+        "mul": [
+          "Rozbij {big} na rzędy: {parts}.",
+          "Pomnóż każdą część przez {other}: {products}.",
+          "Teraz dodaj iloczyny."
+        ],
+        "div": [
+          "Rozbij {a} na części, które dobrze dzielą się przez {b}: {parts}.",
+          "Podziel każdą część przez {b}.",
+          "Dodaj ilorazy."
+        ]
+      },
+      "share": [
+        "{a} po równo na {b}: nie wychodzi bez reszty.",
+        "To, co zostało, pokrój na dziesiąte i dziel dalej.",
+        "Ile dostaje każda grupa?"
+      ],
+      "chain": [
+        "Liczymy po kolei, od lewej do prawej.",
+        "Najpierw {step1}.",
+        "Teraz {step2}, a dalej tak samo."
+      ],
+      "lift": {
+        "one": "Winda stoi na piętrze {a}.",
+        "up": "Dodać {b}: jedziemy w górę o {by}.",
+        "downAdd": "Dodać {b} to zjechać w dół o {by}.",
+        "downSub": "Odjąć {b}: jedziemy w dół o {by}.",
+        "upSub": "Odjąć {b} to zabrać zjazd, więc jedziemy w górę o {by}.",
+        "cross": "Winda minie wejście, czyli zero, i zatrzyma się {side}.",
+        "stay": "Winda nie minie wejścia i zatrzyma się {side}.",
+        "above": "nad ziemią",
+        "below": "pod ziemią"
+      },
+      "signs": {
+        "lines": [
+          "Najpierw liczymy bez minusów: {line}.",
+          "Minusów w przykładzie: {count}. {rule}",
+          "Zatem wynik jest {result}."
+        ],
+        "rules": {
+          "even": "Parzysta liczba minusów — wynik jest dodatni.",
+          "odd": "Nieparzysta — wynik jest ujemny.",
+          "plus": "dodatni",
+          "minus": "ujemny"
+        }
+      },
+      "decAdd": [
+        "Oto {a} i {b}. Przecinki jeden pod drugim.",
+        "{Verb} rząd po rzędzie, od prawej do lewej.",
+        "Postaw przecinek pod przecinkami. Ile wyszło?"
+      ],
+      "decMul": [
+        "Najpierw bez przecinka: {sa} × {sb}.",
+        "Cyfr po przecinku w obu liczbach razem: {k}.",
+        "Odlicz tyle samo cyfr od prawej w iloczynie i postaw przecinek."
+      ],
+      "decDiv": {
+        "lines": [
+          "Dzielimy {a} przez {b}.",
+          "Ile wyszło? Pamiętaj o przecinku."
+        ],
+        "rules": {
+          "shift": "Przecinek przesuwa się w lewo o tyle miejsc, ile zer ma {b}.",
+          "whole": "Dziel jak liczby całkowite: {sa} ÷ {sb}, a przecinek w ilorazie zostaw w tym samym miejscu.",
+          "scale": "Przesuń przecinek w obu liczbach w prawo o tyle samo miejsc: {sa} ÷ {sb}."
+        }
+      },
+      "fracSame": [
+        "Oto {a} i {b}. Całość jest podzielona na {d} części w obu.",
+        "{Verb} tylko liczniki, mianownik zostaje: {n1} {sign} {n2}.",
+        "Ile to części z {d}? Skróć, jeśli można."
+      ],
+      "fracUnlike": [
+        "Kawałki są różnej wielkości: {a} i {b}.",
+        "Sprowadź do wspólnego mianownika {L}: {a2} i {b2}.",
+        "Teraz {verb} liczniki i skróć, jeśli można."
+      ],
+      "fracMixed": [
+        "Oto {a} i {b}: całości osobno, kawałki osobno.",
+        "{Verb} osobno części całkowite i ułamkowe; gdy trzeba, zamień jedną całość na kawałki.",
+        "Jeśli kawałków wyszło więcej niż jedna całość, wyciągnij całość."
+      ],
+      "fracMul": [
+        "Zapisz każdą liczbę ułamkiem: {a1} i {b1}.",
+        "Liczniki razy liczniki: {n1} × {n2}. Mianowniki razy mianowniki: {d1} × {d2}.",
+        "Skróć wynik i, jeśli trzeba, wyciągnij całość."
+      ],
+      "fracDiv": [
+        "Dzielenie przez ułamek to mnożenie przez odwrotność.",
+        "Zapisz ułamkami: {a1} i {b1}. Odwróć {b1}: wyjdzie {inv}. Teraz {a1} × {inv}.",
+        "Pomnóż liczniki i mianowniki, skróć, wyciągnij całość."
+      ],
+      "convert": [
+        "Tu liczby wyglądają inaczej.",
+        "Zapisz ułamek dziesiętnie: {f} to {dec}.",
+        "Teraz {verb} liczby dziesiętne."
+      ]
+    },
+    "add": {
+      "intros": {
+        "1": "Zbierz wszystko razem! Ile będzie, gdy do dwóch dodasz jeszcze trzy?",
+        "8": "Gdy jedności jest więcej niż dziewięć, tworzą nową dziesiątkę.",
+        "10": "Liczby są już większe: dziesiątki dodajemy do dziesiątek.",
+        "24": "Teraz setki! Dodawaj setki do setek, a dziesiątki do dziesiątek.",
+        "35": "Tysiące! Patrz na rzędy: tysiące, setki, dziesiątki, jedności.",
+        "44": "Bardzo duże liczby, ale zasada ta sama: rząd do rzędu.",
+        "51": "Są liczby mniejsze od zera! Wyobraź sobie windę: zero to parter, a minus jeden to piwnica.",
+        "53": "Czasem winda jedzie przez zero: startuje nad ziemią, a kończy pod ziemią.",
+        "56": "Dodać liczbę ujemną to zjechać w dół. Dwa zjazdy z rzędu to jeszcze głębiej.",
+        "59": "Piętra liczymy teraz dziesiątkami, a winda robi się wyższa.",
+        "77": "Windę zastąpiła góra i głębia oceanu: liczymy wysokość nad morzem i pod wodą.",
+        "81": "Liczby z przecinkiem: jedna dziesiąta to jeden z dziesięciu równych kawałków całości.",
+        "91": "Setne to jeszcze mniejsze kawałki. Ustaw przecinki jeden pod drugim.",
+        "104": "Cztery cyfry po przecinku: tysięczne i dziesięciotysięczne. Licz rząd po rzędzie.",
+        "111": "Skala windy ma teraz dziesiąte: między piętrami są jeszcze drobniejsze kreski.",
+        "126": "Ułamek pokazuje części całości. Gdy dolne liczby są takie same, dodajemy tylko górne.",
+        "134": "Kawałki różnej wielkości? Pokrój je tak, żeby stały się równe.",
+        "149": "Liczba całkowita i ułamek razem to liczba mieszana: całości i kawałek.",
+        "156": "Ułamki też bywają ujemne: to kawałki piętra pod zerem.",
+        "171": "Teraz liczby w różnej postaci razem: z przecinkiem i ułamki. Pomyśl, jak zapisać je tak samo.",
+        "191": "Liczby ujemne w różnej postaci: winda zna je wszystkie."
+      }
+    },
+    "sub": {
+      "intros": {
+        "1": "Zabieramy po trochu! Było pięć, zabrano dwa: ile zostało?",
+        "8": "Gdy brakuje jedności, bierzemy dziesiątkę i wymieniamy ją na dziesięć jedności.",
+        "10": "Liczby są już większe: dziesiątki odejmujemy od dziesiątek.",
+        "24": "Teraz setki! Odejmuj setki od setek, a dziesiątki od dziesiątek.",
+        "35": "Tysiące! Patrz na rzędy: tysiące, setki, dziesiątki, jedności.",
+        "44": "Bardzo duże liczby, ale zasada ta sama: rząd od rzędu.",
+        "51": "Jeśli odejmiesz więcej, niż było, wynik będzie mniejszy od zera. Wyobraź sobie windę: zero to parter, a minus jeden to piwnica.",
+        "53": "Odejmowanie to jazda w dół. Jesteś pod ziemią, więc zjeżdżasz jeszcze głębiej.",
+        "56": "Odejmowanie liczby ujemnej odwraca jazdę: zabrać zjazd w dół to pojechać w górę.",
+        "59": "Piętra liczymy teraz dziesiątkami, a winda robi się wyższa.",
+        "77": "Windę zastąpiła góra i głębia oceanu: liczymy wysokość nad morzem i pod wodą.",
+        "81": "Odejmujemy liczby z przecinkiem: dziesiąte od dziesiątych.",
+        "91": "Setne to jeszcze mniejsze kawałki. Ustaw przecinki jeden pod drugim.",
+        "104": "Cztery cyfry po przecinku: licz rząd po rzędzie.",
+        "126": "Gdy dolne liczby są takie same, odejmujemy tylko górne.",
+        "134": "Kawałki różnej wielkości? Pokrój je tak, żeby stały się równe.",
+        "149": "Od całości można odjąć ułamek: pokrój jedną pizzę na kawałki.",
+        "171": "Teraz liczby w różnej postaci razem: z przecinkiem i ułamki. Pomyśl, jak zapisać je tak samo."
+      }
+    },
+    "mul": {
+      "intros": {
+        "1": "Równe grupki: 3 × 4 to trzy grupki po cztery.",
+        "9": "Mnożenie przez 10 to dopisanie zera: każda jedność staje się dziesiątką.",
+        "11": "Rozbij liczbę na dziesiątki i jedności, pomnóż każdą część i dodaj.",
+        "20": "Zera idą za liczbą: 30 × 4 to 3 × 4 i jeszcze zero.",
+        "31": "Minus razy plus: cztery zjazdy po trzy piętra to dwanaście pięter w dół.",
+        "34": "Minus razy minus: przewiń nagranie — winda, która jechała w dół, jedzie w górę.",
+        "43": "Liczbę z przecinkiem mnożymy jak całkowitą, a przecinek stawiamy tak, by cyfr po nim było tyle samo.",
+        "53": "Liczba z przecinkiem razy liczba z przecinkiem: w wyniku jest tyle cyfr po przecinku, ile w obu razem.",
+        "71": "Ułamek razy całość: weź kawałek tyle razy, ile mówi liczba.",
+        "75": "Ułamek z ułamka: górne razy górne, dolne razy dolne."
+      }
+    },
+    "div": {
+      "intros": {
+        "1": "Dzielimy po równo: dwanaście ciastek na trzy talerze.",
+        "9": "Dzielenie przez 10 to zabranie zera: każda dziesiątka staje się jedynką.",
+        "11": "Rozbij liczbę na wygodne części i podziel każdą.",
+        "20": "Zera można skrócić: 2 400 ÷ 6 to 24 ÷ 6 i jeszcze dwa zera.",
+        "31": "Minus podzielić przez plus: dwanaście pięter w dół w trzech równych zjazdach to po cztery w dół.",
+        "34": "Minus przez minus: ile zjazdów po trzy piętra mieści się w dwunastu piętrach w dół? Cztery.",
+        "43": "Liczbę z przecinkiem dzielimy jak całkowitą, a przecinek zostaje nad przecinkiem.",
+        "53": "Całość przez całość nie zawsze jest całością: dziewięć podzielone na dwoje to cztery i pół.",
+        "71": "Ułamek podzielony przez całość: kroimy kawałek na mniejsze.",
+        "75": "Ile razy kawałek mieści się w całości? W trzech całościach jest sześć połówek."
+      }
     }
   }
 }

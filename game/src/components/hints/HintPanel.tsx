@@ -6,6 +6,7 @@ import { ClockFace } from '@/components/templates/ClockFace';
 import { useHintStage } from './HintStage';
 import { AlphabetScene } from './scenes/AlphabetScene';
 import { DivisibleScene } from './scenes/DivisibleScene';
+import { LiftScene } from './scenes/LiftScene';
 import { StripsScene } from './scenes/StripsScene';
 import styles from './HintPanel.module.css';
 
@@ -20,6 +21,8 @@ function Scene({ scene, holes, show, round }: { scene: HintScene; holes?: Record
       return <DivisibleScene scene={scene} holes={holes} />;
     case 'alphabet':
       return <AlphabetScene scene={scene} />;
+    case 'lift':
+      return <LiftScene scene={scene} show={show} round={round} />;
   }
 }
 

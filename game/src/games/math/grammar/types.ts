@@ -1,5 +1,8 @@
 import type { ModuleTexts } from '@/core/game/kernel/types';
-import type { ClockTime } from '@/core/game/templates/types';
+import type { ClockTime, Glyph } from '@/core/game/templates/types';
+import type { HintKind } from '../arithmetic/facts';
+import type { Op, Sum, Term } from '../arithmetic/number';
+import type { Game } from '../arithmetic/options';
 import type { DivisibleRule, HintBeat } from '@/core/game/hints/types';
 import type { CurrencyId } from '@/core/game/content/currency';
 import type { ExprToken, MathOp } from '../ids';
@@ -24,10 +27,6 @@ export interface MathTexts {
 
   /** The first words of a game: `it` is the pictogram of what the child's theme collects. */
   intro: {
-    add(it: string): string;
-    sub(it: string): string;
-    mul(it: string): string;
-    div(it: string): string;
     mixed: string;
     fractions: string;
     other: string;
@@ -93,6 +92,9 @@ export interface MathTexts {
   };
 
   compare: CompareTexts;
+
+  /** «Додавання», «Віднімання», «Множення», «Ділення» — their tasks come from content packs (`content/<game>.ts`). */
+  arith: ArithTexts;
 
   clock: {
     say(time: ClockTime): string;
@@ -191,6 +193,24 @@ export interface MoneyWords {
 
 /** The comparison signs of «Більше, менше, дорівнює»: strict, and from step 5 the non-strict ones. */
 export type CompareSign = 'lt' | 'eq' | 'gt' | 'gte' | 'lte';
+
+/** The words of the arithmetic games: all made from a sum (`arithmetic/number.ts`), none of them stored in the pack. */
+export interface ArithTexts {
+  /** «Скільки буде 27 + 15?» — as shown, with how it is said. */
+  prompt(sum: Sum): string;
+  /** A number of a line or of an answer card, as the board draws it (a fraction stacked); `tone` colours it to match the counting cubes. */
+  glyphs(t: Term, tone?: 'a' | 'b'): Glyph[];
+  /** A sign of the pack (`+ - * /`) as the board draws it. */
+  sign(op: Op): string;
+  /** How the voice reads an answer card, when the card's own digits would not do (a minus, a decimal, a long number). */
+  speak(t: Term): string | undefined;
+  /** The three rungs of a hint (`kind` says what kind of help the sum needs), each marked with how it is said. */
+  hints(game: Game, kind: HintKind, sum: Sum, answer: Term): string[];
+  /** Whether the language writes a decimal with a comma (the lift's floors are numbered the same way). */
+  comma: boolean;
+  /** The intro that begins on `level` of a game's path. */
+  introAt(game: Game, level: number): string | undefined;
+}
 
 /** «Більше, менше, дорівнює» — its tasks come from a content pack (`content/compare.ts`). */
 export interface CompareTexts {

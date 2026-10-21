@@ -1,4 +1,5 @@
-import { counted, countWord, num, ordinalWords } from '@/core/language/uk';
+import { counted, countWord, num, numberWords, ordinalWords } from '@/core/language/uk';
+import { arithTexts } from './arith';
 import { clockExplain, partOfDay } from './clockExplain';
 import { CURRENCIES } from '@/core/game/content/currency';
 import { LANGUAGES } from '@/core/language';
@@ -50,10 +51,6 @@ const opWord = (op: MathOp): string => {
 
 export const uk: MathTexts = {
   intro: {
-    add: (it) => fill(J.intro.add, { it }),
-    sub: (it) => fill(J.intro.sub, { it }),
-    mul: (it) => fill(J.intro.mul, { it }),
-    div: (it) => fill(J.intro.div, { it }),
     mixed: J.intro.mixed,
     fractions: J.intro.fractions,
     other: J.intro.other,
@@ -100,6 +97,19 @@ export const uk: MathTexts = {
   },
 
   compare: compareTexts(J.compare, LANGUAGES.uk, true),
+
+  arith: arithTexts(J.arith, LANGUAGES.uk, {
+    comma: true,
+    group: '\u00a0',
+    mixed: J.compare.mixed,
+    // «0,75» → «нуль цілих сімдесят п’ять сотих»: the whole and the parts, each in its gender and form.
+    decimal: (whole, scaled, places) => {
+      const SAY = J.arith.say;
+      const parts = [SAY.tenths, SAY.hundredths, SAY.thousandths, SAY.tenThousandths][Math.min(places, 4) - 1];
+      const form = (n: number, forms: readonly string[]) => (n % 10 === 1 && n % 100 !== 11 ? forms[0] : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? forms[1] : forms[2]);
+      return `${numberWords(whole, 'f')} ${form(whole, SAY.wholes)} ${numberWords(scaled, 'f')} ${form(scaled, parts)}`;
+    },
+  }),
 
   clock: {
     say: ({ h, m }) => {

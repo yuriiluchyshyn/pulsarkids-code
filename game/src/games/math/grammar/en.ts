@@ -9,6 +9,7 @@ import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
 import J from '@/locales/app/en/games/math.json';
 import { chainTexts } from './expr';
+import { arithTexts } from './arith';
 
 /** The Math galaxy in English. */
 
@@ -34,10 +35,6 @@ export const en: MathTexts = {
   cards: J.cards,
 
   intro: {
-    add: (it) => fill(J.intro.add, { it }),
-    sub: (it) => fill(J.intro.sub, { it }),
-    mul: (it) => fill(J.intro.mul, { it }),
-    div: (it) => fill(J.intro.div, { it }),
     mixed: J.intro.mixed,
     fractions: J.intro.fractions,
     other: J.intro.other,
@@ -85,6 +82,14 @@ export const en: MathTexts = {
   },
 
   compare: compareTexts(J.compare, LANGUAGES.en, false),
+
+  arith: arithTexts(J.arith, LANGUAGES.en, {
+    comma: false,
+    group: ',',
+    mixed: J.compare.mixed,
+    // «0.75» → «zero point seven five»: the digits after the point one by one.
+    decimal: (whole, scaled, places) => `${whole} ${J.arith.say.point} ${String(scaled).padStart(places, '0').split('').join(' ')}`,
+  }),
 
   clock: {
     say: ({ h, m }) => {

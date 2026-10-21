@@ -8,6 +8,7 @@ import { MAZE_STEPS, mazeIntro } from './generators/maze';
 import { CLOCK_STEPS, clockIntro } from './generators/clock';
 import { COMPARE_STEPS } from './generators/compare';
 import { WORD_PROBLEM_STEPS } from './generators/wordProblems';
+import { arithmeticIntro, arithmeticSteps } from './generators/arithmetic';
 import type { SubjectDef } from '../shared/templateModule';
 import { MATH_SUB } from './ids';
 import { MATH_LANGS, mathTexts } from './grammar';
@@ -44,7 +45,8 @@ const CARDS: SubCategory[] = [
     label: J.CARDS[0].label,
     icon: '➕',
     blurb: J.CARDS[0].blurb,
-    steps: 40,
+    // The pack's levels: whole numbers → below zero → decimals → fractions → a mix of them.
+    steps: arithmeticSteps('add'),
     difficulty: [1, 3],
     tasksPerLevel: 10,
     mechanics: Mechanics.GridChoice,
@@ -55,7 +57,7 @@ const CARDS: SubCategory[] = [
     label: J.CARDS[1].label,
     icon: '➖',
     blurb: J.CARDS[1].blurb,
-    steps: 40,
+    steps: arithmeticSteps('sub'),
     difficulty: [1, 3],
     tasksPerLevel: 10,
     mechanics: Mechanics.GridChoice,
@@ -66,7 +68,7 @@ const CARDS: SubCategory[] = [
     label: J.CARDS[2].label,
     icon: '✖️',
     blurb: J.CARDS[2].blurb,
-    steps: 30,
+    steps: arithmeticSteps('mul'),
     difficulty: [2, 3],
     tasksPerLevel: 10,
     mechanics: Mechanics.GridChoice,
@@ -77,7 +79,7 @@ const CARDS: SubCategory[] = [
     label: J.CARDS[3].label,
     icon: '➗',
     blurb: J.CARDS[3].blurb,
-    steps: 25,
+    steps: arithmeticSteps('div'),
     difficulty: [2, 3],
     tasksPerLevel: 10,
     mechanics: Mechanics.GridChoice,
@@ -223,12 +225,11 @@ const CARDS: SubCategory[] = [
 export const GAMES: SubCategory[] = CARDS.map((game) => ({ ...game, langs: MATH_LANGS }));
 
 /**
- * Short, concrete, 6-year-old-level explanation for each adventure, counted in
- * the active theme's own collectible (apples, bricks, snowflakes…).
+ * Short, concrete, 6-year-old-level explanation for each adventure — and, in the games that grow a new kind of task
+ * along the path, what is new at the step the child has reached.
  */
-export function getIntro(subCategoryId: string, theme: Theme, step: number, lang?: LangCode): string | undefined {
+export function getIntro(subCategoryId: string, _theme: Theme, step: number, lang?: LangCode): string | undefined {
   const T = mathTexts(lang);
-  const it = theme.artifact.emoji;
   // The game's own intro, as its card has it in this language.
   const own = (lang && T.cards?.games[subCategoryId]?.intro) || GAMES.find((sc) => sc.id === subCategoryId)?.intro;
   switch (subCategoryId) {
@@ -246,14 +247,12 @@ export function getIntro(subCategoryId: string, theme: Theme, step: number, lang
     case MATH_SUB.compare:
     case MATH_SUB.wordProblems:
       return own;
+    // What is new at the step, told when the path reaches it (the pack's intros).
     case MATH_SUB.add:
-      return T.intro.add(it);
     case MATH_SUB.sub:
-      return T.intro.sub(it);
     case MATH_SUB.mul:
-      return T.intro.mul(it);
     case MATH_SUB.div:
-      return T.intro.div(it);
+      return arithmeticIntro(subCategoryId, step, lang) ?? own;
     case MATH_SUB.mixed:
       return T.intro.mixed;
     case MATH_SUB.fractions:

@@ -9,7 +9,6 @@ import type { Counting, Glyph, GridChoicePayload, Lesson } from '@/core/game/tem
 import { MATH_SUB, type ExprToken, type MathOp } from '../ids';
 import {
   addSubMax,
-  chainFactorMax,
   divFactorMax,
   levelPlan,
   mixedAddMax,
@@ -17,7 +16,6 @@ import {
   mulFactorMax,
   optionSpread,
   rewardForStep,
-  type ChainOp,
   type TaskShape,
 } from '../difficulty';
 import { keyOf, solve, trapsOf, written, type SolveStep } from './expression';
@@ -29,21 +27,10 @@ const TRIES = 300;
 /** How many candidates to draw for each two-number place of a level. */
 const PAIR_FACTOR = 5;
 
-/** The games this generator plays, by the sign they practise. */
-const GAME_OP: Record<string, ChainOp> = {
-  [MATH_SUB.add]: '+',
-  [MATH_SUB.sub]: '-',
-  [MATH_SUB.mul]: '×',
-  [MATH_SUB.div]: '÷',
-  [MATH_SUB.mixed]: 'mixed',
-};
-
-/** Is this one of the mental-math games (+, −, ×, ÷, mixed)? */
+/** Is this the «mixed» game? The games of a single sign (add, sub, mul, div) have packs instead (`generators/arithmetic.ts`). */
 export function isMentalGame(subCategoryId: string): boolean {
-  return subCategoryId in GAME_OP;
+  return subCategoryId === MATH_SUB.mixed;
 }
-
-const gameOp = (subCategoryId: string): ChainOp => GAME_OP[subCategoryId] ?? 'mixed';
 
 /** A row to work out, and its answer. */
 interface Row {
@@ -94,44 +81,13 @@ function pair(op: MathOp, step: number): Row {
 }
 
 /**
- * Three to five numbers with one sign (or + and − in «mixed»). The total stays within
- * the step's range (`addSubMax`), so a longer sum has smaller numbers, not a
- * bigger answer. Nothing along the way goes below zero, and every division is exact.
+ * Three to five numbers with + and − together. The total stays within the step's range, so a longer
+ * sum has smaller numbers, not a bigger answer. Nothing along the way goes below zero: 12 + 5 − 7 + 3.
  */
-function chain(op: ChainOp, n: number, step: number): Row {
-  if (op === '×') {
-    const max = chainFactorMax(n, step);
-    const nums = Array.from({ length: n }, () => randInt(2, max));
-    return row(joined(nums, nums.slice(1).map((): MathOp => '×')));
-  }
-  if (op === '÷') {
-    // Built backwards from the answer: 60 ÷ 2 ÷ 5 = 6.
-    const divisors = Array.from({ length: n - 1 }, () => randInt(2, chainFactorMax(n, step)));
-    const answer = randInt(1, divFactorMax(step));
-    return row(joined([divisors.reduce((acc, d) => acc * d, answer), ...divisors], divisors.map((): MathOp => '÷')));
-  }
-
-  const max = op === 'mixed' ? mixedAddMax(step) * 2 : addSubMax(step);
+function chain(n: number, step: number): Row {
+  const max = mixedAddMax(step) * 2;
   // What one number may be, so that n of them still fit the step's range.
   const part = Math.max(3, Math.floor(max / n));
-  if (op === '+') {
-    const nums = Array.from({ length: n }, () => randInt(1, part));
-    return row(joined(nums, nums.slice(1).map((): MathOp => '+')));
-  }
-  if (op === '-') {
-    // Start big enough to take every number away: 20 − 4 − 7 − 3.
-    const start = randInt(Math.max(n * 2, Math.floor(max / 2)), Math.max(n * 2, max));
-    const nums = [start];
-    let left = start;
-    for (let i = 1; i < n; i += 1) {
-      const take = randInt(1, Math.max(1, Math.floor(left / (n - i))));
-      nums.push(take);
-      left -= take;
-    }
-    return row(joined(nums, nums.slice(1).map((): MathOp => '-')));
-  }
-
-  // Mixed: plus and minus in one row, never below zero: 12 + 5 − 7 + 3.
   const nums = [randInt(2, part)];
   const ops: MathOp[] = [];
   let value = nums[0];
@@ -227,18 +183,18 @@ function ordered(kind: 'order' | 'brackets', n: number, step: number): Row {
     if (trapsOf(tokens, solved.answer).length || isHigh(String(form[1]))) return candidate;
     fallback ??= candidate;
   }
-  return fallback ?? chain('mixed', n, step);
+  return fallback ?? chain(n, step);
 }
 
 /** Makes the row of one task of the given shape. */
-function rowOf(game: ChainOp, shape: TaskShape, step: number): Row {
+function rowOf(shape: TaskShape, step: number): Row {
   switch (shape.kind) {
     case 'pair':
-      return pair(game === 'mixed' ? pick<MathOp>(['+', '-', '×', '÷']) : game, step);
+      return pair(pick<MathOp>(['+', '-', '×', '÷']), step);
     case 'chain':
-      return chain(game, shape.n, step);
+      return chain(shape.n, step);
     default:
-      return game === 'mixed' ? ordered(shape.kind, shape.n, step) : chain(game, shape.n, step);
+      return ordered(shape.kind, shape.n, step);
   }
 }
 
@@ -321,10 +277,9 @@ function optionsOf(answer: number, traps: number[], count: number, spread: numbe
 
 /** One task of a given shape. */
 export function mentalTask(config: TaskConfig, shape: TaskShape): TaskInstance<GridChoicePayload> {
-  const { step, subCategoryId, choicesCount = 9 } = config;
+  const { step, choicesCount = 9 } = config;
   const T = mathTexts(config.lang);
-  const game = gameOp(subCategoryId);
-  const task = rowOf(game, shape, step);
+  const task = rowOf(shape, step);
   const { tokens, answer } = task;
   const numbers = tokens.filter((t): t is number => typeof t === 'number');
   const rule = ruleOf(tokens);
@@ -380,7 +335,7 @@ export function mentalTask(config: TaskConfig, shape: TaskShape): TaskInstance<G
  * own tasks tend to be.
  */
 export function generateMentalMath(config: TaskConfig): TaskInstance<GridChoicePayload> {
-  return mentalTask(config, pick(levelPlan(gameOp(config.subCategoryId), config.step, 10)));
+  return mentalTask(config, pick(levelPlan(config.step, 10)));
 }
 
 /**
@@ -390,8 +345,7 @@ export function generateMentalMath(config: TaskConfig): TaskInstance<GridChoiceP
  * recalled from the steps just behind (`composeLevel`), as before.
  */
 export function buildMentalLevel(config: Omit<TaskConfig, 'index'>, count: number): TaskInstance[] {
-  const game = gameOp(config.subCategoryId);
-  const plan = levelPlan(game, config.step, count);
+  const plan = levelPlan(config.step, count);
   const longShapes = plan.filter((s) => s.kind !== 'pair');
   const pairs = count - longShapes.length;
   const seen = new Set<string>();
