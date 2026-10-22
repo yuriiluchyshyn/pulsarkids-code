@@ -623,6 +623,13 @@
       "refill": "Uzupełnij czas teraz",
       "refillHint": "Od razu przywraca dziecku pełny wskaźnik i kończy przerwę — niezależnie od zapisania innych zmian.",
       "resting": "😴 Dziecko odpoczywa. Do następnej gry: {min} min {sec} s",
+      "available": "🎮 Dziecko może jeszcze grać: {min} min {sec} s",
+      "dailyLeft": "📅 Limit na dziś: zostało {min} min {sec} s",
+      "dailyLimited": "📅 Gra ogranicza tylko limit dzienny: na dziś zostało {min} min {sec} s. Odpoczynek go nie przywraca.",
+      "fullIn": "🔋 Pełne odnowienie za: {min} min {sec} s",
+      "full": "🔋 Wskaźnik jest pełny",
+      "playingNow": "(dziecko gra teraz, odnawianie zaczyna się, gdy wyjdzie z gry)",
+      "refillFailed": "Nie udało się uzupełnić czasu. Sprawdź połączenie i spróbuj ponownie.",
       "refilled": "Czas uzupełniony!",
       "refillButton": "Uzupełnij czas gry"
     },

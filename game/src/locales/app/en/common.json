@@ -591,6 +591,13 @@
       "refill": "Refill the time now",
       "refillHint": "Gives your child a full gauge at once and ends the rest — whether or not other changes are saved.",
       "resting": "😴 Your child is resting. Next game in: {min} min {sec} s",
+      "available": "🎮 Your child can still play: {min} min {sec} s",
+      "dailyLeft": "📅 Today's limit: {min} min {sec} s left",
+      "dailyLimited": "📅 Only the daily limit applies now: {min} min {sec} s left today. Resting does not give it back.",
+      "fullIn": "🔋 Fully recovered in: {min} min {sec} s",
+      "full": "🔋 The gauge is full",
+      "playingNow": "(your child is playing now; recovery starts when they leave the game)",
+      "refillFailed": "Could not refill the time. Check your connection and try again.",
       "refilled": "Time refilled!",
       "refillButton": "Refill play time"
     },

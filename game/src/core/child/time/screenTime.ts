@@ -23,6 +23,24 @@ export interface ScreenTimeComputed {
   cooldownRemainingSec: number;
   /** A live play session is currently running. */
   sessionActive: boolean;
+  /** A play segment is running right now (the child is in a game). */
+  playing: boolean;
+  /**
+   * Seconds of play the child has right now: the closer of the session and the
+   * daily limit. 0 while resting. For the parent's numbers only — the child
+   * never sees a countdown.
+   */
+  availableSec: number;
+  /** Seconds left of the day's limit; null when the parents set no daily cap. */
+  dailyRemainingSec: number | null;
+  /** The daily limit, not the session, is what ends play next. */
+  dailyLimited: boolean;
+  /**
+   * Seconds until the tank is full again — the rest at its own pace gives the
+   * session back (see `refillIfRested`). While playing: counted from now, as if
+   * the child stopped. 0 when the tank is full.
+   */
+  fullRestoreSec: number;
 }
 
 export function computeScreenTime(
@@ -63,7 +81,26 @@ export function computeScreenTime(
   // A session is "live" if a segment is running or time is already banked.
   const sessionActive = start != null || sessionUsedMs > 0;
 
-  return { fuelPct, inCooldown, cooldownRemainingSec, sessionActive };
+  // The parent's numbers.
+  const hasDailyCap = timeControl.maxDailyMinutes > 0;
+  const sessionRemainingMs = Math.max(0, sessionMs - sessionUsedMs);
+  const dailyRemainingMs = hasDailyCap ? dailyRemainingMin * 60_000 : Infinity;
+  const availableSec = inCooldown ? 0 : Math.floor(Math.min(sessionRemainingMs, dailyRemainingMs) / 1000);
+  // After a cooldown the session starts over; otherwise what was used comes back at the pace of the rest.
+  const cooldownMs = Math.max(0, timeControl.cooldownMinutes) * 60_000;
+  const fullRestoreSec = inCooldown ? cooldownRemainingSec : Math.ceil((sessionUsedMs * cooldownMs) / sessionMs / 1000);
+
+  return {
+    fuelPct,
+    inCooldown,
+    cooldownRemainingSec,
+    sessionActive,
+    playing: start != null,
+    availableSec,
+    dailyRemainingSec: hasDailyCap ? Math.floor(dailyRemainingMs / 1000) : null,
+    dailyLimited: hasDailyCap && dailyRemainingMs < sessionRemainingMs,
+    fullRestoreSec,
+  };
 }
 
 const TICK_MS = 1000;

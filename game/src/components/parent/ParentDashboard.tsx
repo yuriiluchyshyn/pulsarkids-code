@@ -76,6 +76,12 @@ const SPEED_OPTIONS: { id: CompanionSpeed; icon: string }[] = [
 
 
 
+/** Seconds as the `{min}`/`{sec}` the time lines are written with. */
+function clock(totalSec: number): { min: number; sec: string } {
+  const s = Math.max(0, Math.round(totalSec));
+  return { min: Math.floor(s / 60), sec: String(s % 60).padStart(2, '0') };
+}
+
 const SESSION_MIN_OPTIONS = [5, 10, 15, 20, 30];
 const COOLDOWN_MIN_OPTIONS = [15, 30, 45, 60, 90];
 const DAILY_MIN_OPTIONS = [20, 30, 45, 60, 90, 120];
@@ -124,7 +130,6 @@ export function ParentDashboard() {
   const progress = useGameStore((s) => s.progress);
   const setStep = useGameStore((s) => s.setStep);
   const resetProgress = useGameStore((s) => s.resetProgress);
-  const resetScreenTime = useGameStore((s) => s.resetScreenTime);
   const tipsSeen = useGameStore((s) => s.treasures.filter((t) => t.startsWith(TIP_PREFIX)).length);
   const resetTips = useGameStore((s) => s.resetTips);
   const email = useAuthStore((s) => s.user?.email);
@@ -147,6 +152,7 @@ export function ParentDashboard() {
   const [justSaved, setJustSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [timeReset, setTimeReset] = useState(false);
+  const [timeError, setTimeError] = useState(false);
 
   useEffect(() => {
     savedSnapshot.current = selectPersistable(useGameStore.getState());
@@ -155,11 +161,43 @@ export function ParentDashboard() {
       // Discard any unsaved edits by restoring the last saved snapshot — unless
       // the session was just cleared (logout already reset the store).
       if (savedSnapshot.current && useAuthStore.getState().token) {
-        useGameStore.getState().hydrate(savedSnapshot.current);
+        // Play time is not an edit: the server owns it, and «Заправити» and the
+        // refresh below move it. Putting the old copy back would bring back a
+        // rest that was lifted, or hide the one that is going on.
+        const live = useGameStore.getState().children;
+        const snapshot = savedSnapshot.current;
+        useGameStore.getState().hydrate({
+          ...snapshot,
+          children: snapshot.children.map((c) => {
+            const now = live.find((l) => l.id === c.id);
+            return now ? { ...c, screenTime: now.screenTime } : c;
+          }),
+        });
       }
       setPaused(false);
     };
   }, [setPaused]);
+
+  // The child plays elsewhere, so the numbers shown here would only go stale:
+  // read the play time from the server now, and again every half minute.
+  useEffect(() => {
+    if (!token) return;
+    let alive = true;
+    const refresh = () => {
+      api
+        .getState<{ children?: unknown }>(token)
+        .then(({ state }) => {
+          if (alive && state) useGameStore.getState().syncScreenTimes(state.children);
+        })
+        .catch(() => {});
+    };
+    refresh();
+    const id = window.setInterval(refresh, 30_000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [token]);
 
   const saveChanges = async () => {
     if (!token || saving) return;
@@ -184,18 +222,20 @@ export function ParentDashboard() {
   // minutes. Takes effect immediately, without a full "Save".
   const budget = useTimeBudget();
   const resetTimeNow = async () => {
-    resetScreenTime();
-    setTimeReset(true);
-    window.setTimeout(() => setTimeReset(false), 2500);
     const childId = useGameStore.getState().activeChildId;
     if (!token || !childId) return;
+    setTimeError(false);
     try {
       // Play time lives on the server (PRD v4.0 §2.2) — the top-up is a
-      // dedicated parent-only call, not part of the save.
+      // dedicated parent-only call, not part of the save. It is shown as done
+      // only once the server has done it: the child's game asks the server, not
+      // this screen, so a tank refilled here alone would still be empty there.
       const view = await api.sessionReset(token, childId);
       useGameStore.getState().applyServerScreenTime(childId, view, false);
+      setTimeReset(true);
+      window.setTimeout(() => setTimeReset(false), 2500);
     } catch {
-      /* offline: the tank refills once the request can be retried */
+      setTimeError(true);
     }
   };
 
@@ -558,10 +598,26 @@ export function ParentDashboard() {
         <p className={styles.hint}>
           {t('parent.time.refillHint')}
         </p>
-        {/* The real countdown lives here, for the parent — the child's rest screen never shows one. */}
-        {budget.inCooldown && (
-          <p className="muted" role="status">
-            {t('parent.time.resting', { min: Math.floor(budget.cooldownRemainingSec / 60), sec: String(budget.cooldownRemainingSec % 60).padStart(2, '0') })}
+        {/* The real numbers live here, for the parent — the child's own screens never show a countdown. */}
+        <div className="stack" role="status">
+          {budget.inCooldown ? (
+            <p className="muted">{t('parent.time.resting', clock(budget.cooldownRemainingSec))}</p>
+          ) : (
+            <>
+              <p className="muted">{t('parent.time.available', clock(budget.availableSec))}</p>
+              {budget.dailyRemainingSec !== null && (
+                <p className="muted">{t(budget.dailyLimited ? 'parent.time.dailyLimited' : 'parent.time.dailyLeft', clock(budget.dailyRemainingSec))}</p>
+              )}
+              <p className="muted">
+                {budget.fullRestoreSec > 0 ? t('parent.time.fullIn', clock(budget.fullRestoreSec)) : t('parent.time.full')}
+                {budget.playing && budget.fullRestoreSec > 0 ? ` ${t('parent.time.playingNow')}` : ''}
+              </p>
+            </>
+          )}
+        </div>
+        {timeError && (
+          <p className="muted" role="alert">
+            {t('parent.time.refillFailed')}
           </p>
         )}
         <div className={styles.actions}>

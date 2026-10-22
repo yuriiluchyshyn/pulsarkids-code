@@ -46,6 +46,8 @@ let syncedChild: string | null = null;
 
 const TICK_MS = 1000;
 const HEARTBEAT_MS = 30_000;
+/** How often a child who is resting asks the server whether the rest is still on. */
+const REST_POLL_MS = 15_000;
 
 export function useScreenTime(active: boolean): ScreenTimeStatus {
   const timeControl = useGameStore((s) => s.settings.timeControl);
@@ -144,6 +146,28 @@ export function useScreenTime(active: boolean): ScreenTimeStatus {
 
   // Only "depleted" while actively playing a live session that just ran dry.
   const depleted = active && !inCooldown && sessionActive && fuelPct <= 0;
+
+  // While the child waits out a rest, ask the server now and then. The rest can
+  // be lifted from the parents' cabinet (or end on the server's clock); nothing
+  // else would tell this screen, and it would keep the child waiting. A 'pause'
+  // beat, not a play one: it never counts time.
+  const waiting = active && inCooldown;
+  useEffect(() => {
+    if (!waiting || !token || !childId) return;
+    let alive = true;
+    const id = window.setInterval(() => {
+      api
+        .sessionHeartbeat(token, childId, 'pause')
+        .then((view) => {
+          if (alive) apply(view);
+        })
+        .catch(() => {});
+    }, REST_POLL_MS);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [waiting, token, childId, apply]);
 
   return { fuelPct, depleted, inCooldown, cooldownRemainingSec, ready: !inCooldown, synced, endSession };
 }

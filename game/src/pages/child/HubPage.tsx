@@ -27,7 +27,12 @@ import { DemoBanner } from '@/components/demo/DemoBanner';
 import { hubTips } from '@/components/coach/tips';
 import { AnalyticsEvent, AnalyticsParam, track, trackOnce } from '@/core/app/analytics';
 import { useDemo } from '@/core/app/demo';
+import { offerQuickAccess } from '@/core/app/quickAccess';
+import { computeScreenTime } from '@/core/child/time/screenTime';
 import styles from './HubPage.module.css';
+
+/** How long the hub is left alone, once opened, before quick access may be offered. */
+const QUICK_ON_HUB_MS = 4000;
 
 /** The adventure "shop window": profile, galaxy picker, planets and path. */
 export function HubPage() {
@@ -76,6 +81,19 @@ export function HubPage() {
     // No cleanup: wiping the note re-runs this effect, and the scroll must still happen.
     void t;
   }, [focusGame]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Quick access (an icon on the home screen), if it is due: the hub is a quiet
+  // moment too — a child whose tank runs dry mid-level never reaches a win
+  // screen to be asked on. Not in the trial, and not over a rest.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      if (useDemo.getState().active) return;
+      const { settings, screenTime } = useGameStore.getState();
+      if (computeScreenTime(settings.timeControl, screenTime, Date.now()).inCooldown) return;
+      offerQuickAccess('kid');
+    }, QUICK_ON_HUB_MS);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const tips = useMemo(() => hubTips(), []);
   const lang = useLang();

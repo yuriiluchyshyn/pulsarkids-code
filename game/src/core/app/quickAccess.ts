@@ -25,9 +25,9 @@ import { perf } from './platform';
  * on the server (`/api/quick-access`, a row per device), so a device that lost
  * its storage still knows, and every other device is still asked.
  *
- * When it is offered by itself: once a play session (time with no gap of half
- * an hour) has lasted `DUE_AFTER_MS`, and only at a quiet moment — the child's
- * after a level is over, never during one. Then:
+ * When it is offered by itself: once a session (time with no gap of
+ * `SESSION_GAP_MS`) has lasted `DUE_AFTER_MS`, and only at a quiet moment — the
+ * child's after a level is over or back on the hub, never during a level. Then:
  *
  * - **«Add»** (or its steps followed to «Done»): never offered by itself again
  *   on this device;
@@ -43,9 +43,14 @@ export type QuickAudience = 'kid' | 'parent';
 export type QuickWay = 'prompt' | 'ios' | 'iosChrome' | 'android' | 'webview' | 'desktop';
 
 /** How long a session has to have lasted before quick access is offered by itself. */
-const DUE_AFTER_MS = 10 * 60_000;
-/** A gap this long between two signs of life starts a new session. */
-const SESSION_GAP_MS = 30 * 60_000;
+const DUE_AFTER_MS = 5 * 60_000;
+/**
+ * A gap this long between two signs of life starts a new session. It has to
+ * outlast the child's rest between two tanks of play time (45 minutes by
+ * default): a shorter gap made every tank a session of its own, too short to
+ * ever reach `DUE_AFTER_MS` before the rest began.
+ */
+const SESSION_GAP_MS = 3 * 60 * 60_000;
 
 interface Memory {
   /** Answered once, and then it is never offered by itself again on this device. */

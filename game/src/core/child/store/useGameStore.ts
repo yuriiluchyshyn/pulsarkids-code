@@ -275,6 +275,12 @@ export interface GameState extends ActiveChildView, PersistableState {
    * animates the gauge between heartbeats.
    */
   applyServerScreenTime: (childId: string, view: ServerScreenTime, running: boolean) => void;
+  /**
+   * Take only the play time out of a freshly loaded save (`/api/state`), leaving
+   * every other field — and any unsaved edit — as it is. The cabinet keeps its
+   * numbers current this way while the child plays elsewhere.
+   */
+  syncScreenTimes: (children: unknown) => void;
   startPlaySession: () => void;
   /** Pause counting (bank the running segment) without ending the session. */
   pausePlaySession: () => void;
@@ -553,7 +559,13 @@ function migrateScreenTime(raw: unknown, base: ScreenTimeState): ScreenTimeState
     // Treat a reload as a pause: drop the stale running segment.
     sessionStartedAt: null,
     // The server says how long the child has been away; the time away goes on from there.
-    restFromAt: typeof restedMs === 'number' && Number.isFinite(restedMs) ? Date.now() - Math.max(0, restedMs) : null,
+    // A copy kept in memory (the cabinet puts the live screen time back after editing) has the moment itself.
+    restFromAt:
+      typeof restedMs === 'number' && Number.isFinite(restedMs)
+        ? Date.now() - Math.max(0, restedMs)
+        : typeof saved.restFromAt === 'number' && Number.isFinite(saved.restFromAt)
+          ? saved.restFromAt
+          : null,
   };
 }
 
@@ -831,6 +843,20 @@ export const useGameStore = create<GameState>()((set) => ({
       };
       const children = s.children.map((ch) => (ch.id === childId ? next : ch));
       return childId === s.activeChildId ? { children, ...viewOf(next) } : { children };
+    }),
+
+  syncScreenTimes: (loaded) =>
+    set((s) => {
+      if (!Array.isArray(loaded)) return {};
+      const fresh = new Map<string, unknown>();
+      for (const item of loaded) {
+        if (item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string') {
+          fresh.set((item as { id: string }).id, (item as { screenTime?: unknown }).screenTime);
+        }
+      }
+      const children = s.children.map((c) => (fresh.has(c.id) ? { ...c, screenTime: migrateScreenTime(fresh.get(c.id), c.screenTime) } : c));
+      const active = children.find((c) => c.id === s.activeChildId);
+      return active ? { children, ...viewOf(active) } : { children };
     }),
 
   // The actions below drive the LOCAL clock only — an optimistic mirror that
