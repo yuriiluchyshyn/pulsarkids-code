@@ -1,5 +1,4 @@
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
-import { generateMentalMath } from './generators/mentalMath';
 import { generateFraction } from './generators/fractions';
 import { generateFractionOps } from './generators/fractionOps';
 import { generateBalance } from './generators/balance';
@@ -10,18 +9,16 @@ import { generateCompare } from './generators/compare';
 import { generateClock } from './generators/clock';
 import { generateWordProblem } from './generators/wordProblems';
 import { MATH_SUB } from './ids';
-import { buildMentalLevel, isMentalGame } from './generators/mentalMath';
 import { buildArithmeticLevel, generateArithmetic, isArithmeticGame } from './generators/arithmetic';
 
 /**
- * The level of a game made as a whole. «Додавання», «Віднімання», «Множення» and «Ділення» take theirs from
- * their packs: the step's five new sums and five twins of the steps behind it. «Усний Рахунок» plans how many
- * longer tasks it has step by step (`levelPlan`). The other games make their tasks one at a time
- * (`undefined`: the shell's way).
+ * The level of a game made as a whole. «Додавання», «Віднімання», «Множення», «Ділення» and «Усний Рахунок»
+ * take theirs from their packs: the step's five new sums and five twins of the steps behind it. The other games
+ * make their tasks one at a time (`undefined`: the shell's way).
  */
 export function buildLevel(config: Omit<TaskConfig, 'index'>, count: number): TaskInstance[] | undefined {
   if (isArithmeticGame(config.subCategoryId)) return buildArithmeticLevel(config.subCategoryId, config, count);
-  return isMentalGame(config.subCategoryId) ? buildMentalLevel(config, count) : undefined;
+  return undefined;
 }
 
 /**
@@ -50,6 +47,6 @@ export function generateTask(config: TaskConfig): TaskInstance {
     case MATH_SUB.clock:
       return generateClock(config);
     default:
-      return generateMentalMath(config);
+      throw new Error(`math: no tasks for «${config.subCategoryId}»`);
   }
 }

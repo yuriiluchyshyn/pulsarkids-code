@@ -10,13 +10,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const LANGS = ['uk', 'en', 'pl'];
-const ROW = /^-?[\d./:]+(?: [-+*/] -?[\d./:]+)+\|-?[\d./:]+$/;
+// A sum (`27 + 15`), or a line with brackets (`( 2 + 3 ) * 4`): numbers, signs and brackets apart by one space.
+const ROW = /^(?:\(|-?[\d./:]+)(?: (?:[-+*/]|\(|\)|-?[\d./:]+))+\|-?[\d./:]+$/;
 
 /** Reads and checks a pack; returns the problems found. */
 export function checkArithmeticPack(pack) {
   const problems = [];
   if (pack.format !== 'arithmetic-pack v1') problems.push('not an arithmetic-pack v1');
-  if (!['add', 'sub', 'mul', 'div'].includes(pack.game)) problems.push(`unknown game ${pack.game}`);
+  if (!['add', 'sub', 'mul', 'div', 'mixed'].includes(pack.game)) problems.push(`unknown game ${pack.game}`);
   if (pack.levels.length !== pack.steps) problems.push(`${pack.levels.length} levels, steps say ${pack.steps}`);
   const keys = new Set();
   pack.levels.forEach((level, i) => {

@@ -3,11 +3,12 @@ import type { Language } from '@/core/language';
 import { fill } from '@/core/language/fill';
 import { say } from '@/core/language/marks';
 import { borrowPlace, carryPlace, digitsUp, isPowerOfTen, lcm, partsOf, quotientParts, stripped, trailingZeros, type HintKind } from '../arithmetic/facts';
-import { abs, steps, termOf, value, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
+import { abs, placesOf, steps, termOf, value, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
 import type { Game } from '../arithmetic/options';
 import type { RowPiece } from '@/core/game/hints/types';
 import { columnsOf } from '../arithmetic/columns';
-import type { ArithTexts, SceneScript } from './types';
+import type { ExprStep, Piece } from '../arithmetic/expr';
+import type { ArithTexts, ExprBoard, SceneScript } from './types';
 
 /** The words of the four arithmetic games in one language's `math.json` (`arith`). */
 export interface ArithJson {
@@ -21,11 +22,16 @@ export interface ArithJson {
   hints: Record<string, unknown>;
   /** What is said over the dots a child counts out: for a difference, and for a share with and without a remainder (`divRest`). */
   count: { sub: string; div: string; divRest: string };
+  /** The things that are counted, in the forms a count asks for (Ukrainian and Polish: one, few, many; English: one, many). */
+  nouns: { dot: string[]; part: string[] };
+  /** The names of the places as they follow «in the … place»: «у розряді десятків». */
+  placesIn: string[];
   /** The intros of each game's path, by the level they begin on. */
   add: { intros: Record<string, string> };
   sub: { intros: Record<string, string> };
   mul: { intros: Record<string, string> };
   div: { intros: Record<string, string> };
+  mixed: { intros: Record<string, string> };
 }
 
 /** What differs between languages in how numbers are written and said. */
@@ -38,6 +44,10 @@ export interface ArithLanguage {
   decimal(whole: number, scaled: number, places: number): string;
   /** «{whole} і {part}» — a mixed number read out (the same words as the comparison game's). */
   mixed: string;
+  /** The words of working a line out, as the order-of-work lessons have them (`mental` of the language's `math.json`). */
+  mental: { step: Record<string, string>; when: { first: string; then: string }; open: string };
+  /** A count with its thing, in the form the number asks for and the gender it is said in: «21 кружечок», «2 частини», «5 частин». */
+  counted(n: number, forms: readonly string[], noun: 'dot' | 'part'): string;
 }
 
 const MINUS = '−';
@@ -148,7 +158,7 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         const dx = digitsUp(A)[k] ?? 0;
         const dy = digitsUp(B)[k] ?? 0;
         const t = game === 'add' ? dx + dy : 10 + dx;
-        return rungs(kind, game, { ...common, pa: placesList(A), pb: placesList(B), place: J.places[k] ?? '', x: dx, y: dy, t, u: t % 10 });
+        return rungs(kind, game, { ...common, pa: placesList(A), pb: placesList(B), place: J.placesIn[k] ?? '', x: dx, y: dy, t, u: t % 10 });
       }
       case 'places': {
         const da = digitsUp(A);
@@ -229,7 +239,7 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         return [fill(lines.lines[0], holes), fill(lines.rules[rule], holes), fill(lines.lines[1], holes)];
       }
       case 'fracSame': {
-        return rungs(kind, game, { ...common, d: x.q.d, n1: Math.abs(x.q.n), n2: Math.abs(y.q.n), sign: sym });
+        return rungs(kind, game, { ...common, d: x.q.d, dParts: how.counted(x.q.d, J.nouns.part, 'part'), n1: Math.abs(x.q.n), n2: Math.abs(y.q.n), sign: sym });
       }
       case 'fracUnlike': {
         const L = lcm(x.q.d, y.q.d);
@@ -252,6 +262,66 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         return rungs(kind, game, { ...common, f: word(frac), dec: word(dec) });
       }
     }
+  }
+
+  const OPSYM: Record<Op, string> = { '+': '+', '-': '-', '*': '×', '/': '÷' };
+
+  /**
+   * A line with brackets or several kinds of sign: the question, the line on the board, and a picture of the work —
+   * the line written again under itself after every step, the part being worked marked — with a beat for each.
+   */
+  function exprBoard(pieces: Piece[], steps: ExprStep[]): ExprBoard {
+    const after = (list: Piece[], i: number): boolean => i > 0 && list[i - 1].kind === 'op';
+    const numText = (t: Term, wrap: boolean): string => (wrap && t.q.n < 0 ? `(${shown(t)})` : shown(t));
+    const piecesText = (list: Piece[]): string =>
+      list
+        .map((p, i) => (p.kind === 'num' ? numText(p.term, after(list, i)) : p.kind === 'op' ? SIGN[p.op] : p.kind === 'open' ? '(' : ')'))
+        .join(' ')
+        .replace(/\( /g, '(')
+        .replace(/ \)/g, ')');
+    // Said, a bracket is «у дужках …,»: a closing one is a pause, unless the line ends there anyway.
+    const words: string[] = [];
+    pieces.forEach((p, i) => {
+      if (p.kind === 'num') words.push(spoken(p.term));
+      else if (p.kind === 'op') words.push(lang.sign(SIGN[p.op]));
+      else if (p.kind === 'open') words.push(how.mental.open);
+      else if (i < pieces.length - 1 && words.length) words[words.length - 1] += ',';
+    });
+    const prompt = fill(J.prompt, { sum: say(piecesText(pieces), words.join(' ')) });
+
+    let nth = 0;
+    const board: Glyph[] = [
+      ...pieces.flatMap((p, i): Glyph[] => {
+        if (p.kind === 'op') return [SIGN[p.op]];
+        if (p.kind === 'open') return ['('];
+        if (p.kind === 'close') return [')'];
+        nth += 1;
+        const own = glyphs(p.term, nth % 2 === 1 ? 'a' : 'b');
+        return after(pieces, i) && p.term.q.n < 0 ? ['(', ...own, ')'] : own;
+      }),
+      '=',
+      '?',
+    ];
+
+    const J2 = J.hints.chainScene as Record<string, string>;
+    const operand = (t: Term): string => (t.q.n < 0 ? say(`(${shown(t)})`, spoken(t)) : word(t));
+    const beats = steps.map((s, i) => {
+      const expr = `${word(s.left)} ${SIGN[s.op]} ${operand(s.right)}`;
+      if (i === steps.length - 1) return withSigns(fill(J2.last, { expr }));
+      const when = i === 0 ? how.mental.when.first : how.mental.when.then;
+      return withSigns(fill(how.mental.step[s.inBrackets ? '()' : OPSYM[s.op]], { when, expr, r: word(s.result) }));
+    });
+    const rows: RowPiece[][] = steps.map((s) =>
+      s.row.map((p, i): RowPiece => {
+        const tone = i >= s.from && i <= s.to ? ('mark' as const) : undefined;
+        if (p.kind === 'op') return piece(SIGN[p.op], tone);
+        if (p.kind === 'open') return piece('(', tone);
+        if (p.kind === 'close') return piece(')', tone);
+        const t = p.term;
+        return t.kind === 'frac' && t.q.n > 0 ? fraction(t.q.n, t.q.d, tone) : piece(numText(t, after(s.row, i)), tone);
+      }),
+    );
+    return { prompt, glyphs: board, scene: { kind: 'rows', rows }, beats, shows: steps.map((_, i) => `row${i + 1}`) };
   }
 
   /** A fraction piece of a line: the top over the bottom, as school writes it. */
@@ -433,8 +503,12 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
     }
     if (kind === 'lift' || (kind === 'chain' && addLike)) {
       const lift = J.hints.lift as Record<string, string>;
-      const fractions = terms.some((t) => t.kind === 'frac' || t.kind === 'mixed');
-      const den = fractions ? terms.reduce((all, t) => lcm(all, t.q.d), 1) : 10 ** Math.max(0, ...terms.map((t) => t.places));
+      // Floors in fractions, unless a decimal is among the numbers: then in decimals (a fraction with a short decimal is told so).
+      const decimals = terms.some((t) => t.kind === 'dec');
+      const fractions = !decimals && terms.some((t) => t.kind === 'frac' || t.kind === 'mixed');
+      const den = fractions
+        ? terms.reduce((all, t) => lcm(all, t.q.d), 1)
+        : 10 ** Math.max(0, ...terms.map((t) => (t.kind === 'dec' ? t.places : t.kind === 'int' ? 0 : (placesOf(t.q) ?? 0))));
       const moves = ops.map((op, i) => (op === '+' ? 1 : -1) * value(terms[i + 1].q));
       const goes = (op: Op, t: Term): string => (op === '+' ? (t.q.n >= 0 ? 'up' : 'downAdd') : t.q.n >= 0 ? 'downSub' : 'upSub');
       const crosses = x.q.n !== 0 && answer.q.n !== 0 && x.q.n > 0 !== answer.q.n > 0;
@@ -475,12 +549,17 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
 
   return {
     prompt: (sum) => fill(J.prompt, { sum: lineText(sum) }),
+    expr: exprBoard,
     scene,
     glyphs,
     sign: (op) => SIGN[op],
     speak: (t) => (t.q.n < 0 || t.kind === 'dec' || (t.q.d === 1 && Math.abs(t.q.n) >= 10_000) ? spoken(t) : undefined),
     hints,
-    count: (game, a, b) => fill(game === 'sub' ? J.count.sub : a % b === 0 ? J.count.div : J.count.divRest, { a, b }),
+    count: (game, a, b) =>
+      fill(game === 'sub' ? J.count.sub : a % b === 0 ? J.count.div : J.count.divRest, {
+        a: how.counted(a, J.nouns.dot, 'dot'),
+        b: how.counted(b, game === 'sub' ? J.nouns.dot : J.nouns.part, game === 'sub' ? 'dot' : 'part'),
+      }),
     introAt: (game, level) => J[game].intros[String(level)],
   };
 }

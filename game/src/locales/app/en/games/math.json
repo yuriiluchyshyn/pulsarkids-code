@@ -6906,10 +6906,28 @@
   "arith": {
     "prompt": "What is {sum}?",
     "count": {
-      "sub": "There were {a} dots. The {b} crossed out are taken away. Count how many are left.",
-      "div": "Here are all {a} dots. Share them equally into {b} parts. How many dots are in each part?",
-      "divRest": "Here are all {a} dots. Share them equally into {b} parts. The dot that is left over is cut up equally between the parts. How much is in each part?"
+      "sub": "There were {a}. {b} are crossed out: we take them away. Count how many are left.",
+      "div": "Here are all {a}. Share them equally into {b}. How many dots are in each part?",
+      "divRest": "Here are all {a}. Share them equally into {b}. What is left over is cut up equally between the parts. How much is in each part?"
     },
+    "nouns": {
+      "dot": [
+        "dot",
+        "dots"
+      ],
+      "part": [
+        "part",
+        "parts"
+      ]
+    },
+    "placesIn": [
+      "ones",
+      "tens",
+      "hundreds",
+      "thousands",
+      "ten thousands",
+      "hundred thousands"
+    ],
     "verbs": {
       "add": "add",
       "sub": "subtract",
@@ -7074,7 +7092,7 @@
         }
       },
       "fracSame": [
-        "Here are {a} and {b}. The whole is cut into {d} parts in both.",
+        "Here are {a} and {b}. The whole is cut into {dParts} in both.",
         "{Verb} only the tops, the bottom stays: {n1} {sign} {n2}.",
         "How many of the {d} parts is that? Simplify if you can."
       ],
@@ -7177,6 +7195,22 @@
         "53": "Whole divided by whole is not always whole: nine shared by two is four and a half.",
         "71": "Fraction divided by whole: cut the piece into more smaller pieces.",
         "75": "How many times does a piece fit into a whole? Three wholes hold six halves."
+      }
+    },
+    "mixed": {
+      "intros": {
+        "1": "Now all four operations are mixed together: look at the sign and take your time.",
+        "51": "Negative numbers ride the elevator with every operation: up, down, in groups and shared equally.",
+        "81": "Decimals in all four operations. Watch where the point goes.",
+        "126": "Fractions in all four operations: add, subtract, multiply and divide.",
+        "171": "Numbers of different forms in every operation: decimals, fractions and wholes.",
+        "201": "Now one problem has several operations.",
+        "204": "First multiply and divide, then add and subtract: 2 + 3 × 4 = 14.",
+        "212": "Brackets come first: (2 + 3) × 4 = 20.",
+        "217": "You can divide by a sum in brackets too: work out the brackets first, then divide.",
+        "227": "Brackets inside brackets: work from the innermost to the outermost.",
+        "232": "Brackets work with decimals and fractions too.",
+        "236": "Negative numbers can be inside brackets too: work out the brackets, then the rest."
       }
     }
   }

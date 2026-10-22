@@ -100,6 +100,9 @@ export const pl: MathTexts = {
     comma: true,
     group: '\u00a0',
     mixed: J.compare.mixed,
+    // «1 kółeczko», «2 kółeczka», «5 kółeczek»; «jedna część», «dwie części».
+    mental: J.mental,
+    counted: (n, forms, noun) => `${num(n, noun === 'dot' ? 'n' : 'f')} ${form(n, [forms[0], forms[1], forms[2]] as const)}`,
     // «0,05» → «zero przecinek zero pięć»: the zeros one by one, then the rest as a number.
     decimal: (whole, scaled, places) => {
       const digits = String(scaled).padStart(places, '0');

@@ -90,7 +90,7 @@ const CARDS: SubCategory[] = [
     label: J.CARDS[4].label,
     icon: '🧮',
     blurb: J.CARDS[4].blurb,
-    steps: 60,
+    steps: arithmeticSteps('mixed'),
     difficulty: [1, 3],
     tasksPerLevel: 10,
     mechanics: Mechanics.GridChoice,
@@ -254,7 +254,7 @@ export function getIntro(subCategoryId: string, _theme: Theme, step: number, lan
     case MATH_SUB.div:
       return arithmeticIntro(subCategoryId, step, lang) ?? own;
     case MATH_SUB.mixed:
-      return T.intro.mixed;
+      return arithmeticIntro(MATH_SUB.mixed, step, lang) ?? T.intro.mixed;
     case MATH_SUB.fractions:
       return T.intro.fractions;
     default:

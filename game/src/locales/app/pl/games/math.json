@@ -7291,10 +7291,30 @@
   "arith": {
     "prompt": "Ile to jest {sum}?",
     "count": {
-      "sub": "Było {a} kółeczek. Przekreślone {b} zabieramy. Policz, ile zostało.",
-      "div": "Oto wszystkie {a} kółeczek. Dzielimy je po równo na {b} części. Ile kółeczek jest w każdej części?",
-      "divRest": "Oto wszystkie {a} kółeczek. Dzielimy je po równo na {b} części. Kółeczko, które zostało, rozcinamy po równo między części. Ile jest w każdej części?"
+      "sub": "Było {a}. Przekreślono {b}: te zabieramy. Policz, ile zostało.",
+      "div": "Oto wszystkie {a}. Dzielimy je po równo na {b}. Ile kółeczek jest w każdej części?",
+      "divRest": "Oto wszystkie {a}. Dzielimy je po równo na {b}. To, co zostało, rozcinamy po równo między części. Ile jest w każdej części?"
     },
+    "nouns": {
+      "dot": [
+        "kółeczko",
+        "kółeczka",
+        "kółeczek"
+      ],
+      "part": [
+        "część",
+        "części",
+        "części"
+      ]
+    },
+    "placesIn": [
+      "jedności",
+      "dziesiątek",
+      "setek",
+      "tysięcy",
+      "dziesiątek tysięcy",
+      "setek tysięcy"
+    ],
     "verbs": {
       "add": "dodajemy",
       "sub": "odejmujemy",
@@ -7459,7 +7479,7 @@
         }
       },
       "fracSame": [
-        "Oto {a} i {b}. Całość jest podzielona na {d} części w obu.",
+        "Oto {a} i {b}. Całość jest podzielona na {dParts} w obu.",
         "{Verb} tylko liczniki, mianownik zostaje: {n1} {sign} {n2}.",
         "Ile to części z {d}? Skróć, jeśli można."
       ],
@@ -7562,6 +7582,22 @@
         "53": "Całość przez całość nie zawsze jest całością: dziewięć podzielone na dwoje to cztery i pół.",
         "71": "Ułamek podzielony przez całość: kroimy kawałek na mniejsze.",
         "75": "Ile razy kawałek mieści się w całości? W trzech całościach jest sześć połówek."
+      }
+    },
+    "mixed": {
+      "intros": {
+        "1": "Teraz wszystkie cztery działania razem: patrz na znak i nie śpiesz się.",
+        "51": "Liczby ujemne jeżdżą windą ze wszystkimi działaniami: w górę, w dół, grupami i po równo.",
+        "81": "Liczby z przecinkiem we wszystkich czterech działaniach. Patrz, gdzie stoi przecinek.",
+        "126": "Ułamki we wszystkich czterech działaniach: dodawanie, odejmowanie, mnożenie i dzielenie.",
+        "171": "Liczby w różnej postaci we wszystkich działaniach: z przecinkiem, ułamki i całkowite.",
+        "201": "Teraz w jednym przykładzie jest kilka działań.",
+        "204": "Najpierw mnożymy i dzielimy, potem dodajemy i odejmujemy: 2 + 3 × 4 = 14.",
+        "212": "Nawiasy są pierwsze: (2 + 3) × 4 = 20.",
+        "217": "Można też dzielić przez sumę w nawiasie: najpierw policz nawias, potem dziel.",
+        "227": "Nawiasy w nawiasach: licz od najbardziej wewnętrznych do zewnętrznych.",
+        "232": "Nawiasy są też przy liczbach z przecinkiem i ułamkach.",
+        "236": "Liczby ujemne też bywają w nawiasach: policz nawias, potem resztę."
       }
     }
   }

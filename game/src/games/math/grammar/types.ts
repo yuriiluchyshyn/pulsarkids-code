@@ -1,5 +1,6 @@
 import type { ModuleTexts } from '@/core/game/kernel/types';
 import type { ClockTime, Glyph } from '@/core/game/templates/types';
+import type { ExprStep, Piece } from '../arithmetic/expr';
 import type { HintKind } from '../arithmetic/facts';
 import type { Op, Sum, Term } from '../arithmetic/number';
 import type { Game } from '../arithmetic/options';
@@ -194,6 +195,18 @@ export interface MoneyWords {
 /** The comparison signs of «Більше, менше, дорівнює»: strict, and from step 5 the non-strict ones. */
 export type CompareSign = 'lt' | 'eq' | 'gt' | 'gte' | 'lte';
 
+/** A line with brackets or several kinds of sign, ready for the board (`ArithTexts.expr`). */
+export interface ExprBoard {
+  /** The question, the line in it shown in signs and said in words («у дужках …»). */
+  prompt: string;
+  /** The line on the board. */
+  glyphs: Glyph[];
+  /** The line written again after every step, the part being worked marked, with a beat for each. */
+  scene: HintScene;
+  beats: string[];
+  shows: string[];
+}
+
 /** A picture with a line to say for every one of its stages: `shows[i]` is the stage that `beats[i]` brings out. */
 export interface SceneScript {
   scene: HintScene;
@@ -213,10 +226,12 @@ export interface ArithTexts {
   speak(t: Term): string | undefined;
   /** The three rungs of a hint (`kind` says what kind of help the sum needs), each marked with how it is said. */
   hints(game: Game, kind: HintKind, sum: Sum, answer: Term): string[];
+  /** A line with brackets or several kinds of sign: its question, board and the picture of its work. */
+  expr(pieces: Piece[], steps: ExprStep[]): ExprBoard;
   /** The picture that explains a sum (the elevator, stepping stones, the badges of the signs) and what to say at each of its stages; none for a sum that has no picture. */
   scene(game: Game, kind: HintKind, sum: Sum, answer: Term): SceneScript | undefined;
   /** The intro that begins on `level` of a game's path. */
-  introAt(game: Game, level: number): string | undefined;
+  introAt(game: Game | 'mixed', level: number): string | undefined;
   /** What is said over the dots of a difference (the crossed-out ones) or of a share (`a` dots into `b` parts). */
   count(game: 'sub' | 'div', a: number, b: number): string;
 }

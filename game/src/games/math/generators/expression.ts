@@ -4,8 +4,8 @@ import type { ExprToken, MathOp } from '../ids';
  * A math line as a row of tokens: «(2 + 3) × 4» is `['(', 2, '+', 3, ')', '×', 4]`.
  * It is worked out the way school teaches it: brackets first, then × and ÷,
  * then + and −, each left to right. `solve` keeps every step (the lessons
- * and hints show them). `leftToRight` and `withoutBrackets` give the answers
- * a child gets by skipping a rule: they are the traps on the answer board.
+ * and hints show them) — here for the worked example of a lesson (`lessons.ts`); the lines
+ * of the game are worked out by `arithmetic/expr.ts`.
  */
 
 const isOp = (t: ExprToken): t is MathOp => t === '+' || t === '-' || t === '×' || t === '÷';
@@ -72,37 +72,6 @@ export function solve(start: ExprToken[]): { steps: SolveStep[]; answer: number 
   }
   const answer = tokens[0];
   return typeof answer === 'number' && tokens.length === 1 ? { steps, answer } : null;
-}
-
-/** The answer of a child who works strictly left to right, ignoring every rule. */
-export function leftToRight(tokens: ExprToken[]): number | null {
-  const flat = tokens.filter((t) => t !== '(' && t !== ')');
-  let acc = flat[0];
-  if (typeof acc !== 'number') return null;
-  for (let i = 1; i + 1 < flat.length; i += 2) {
-    const op = flat[i];
-    const b = flat[i + 1];
-    if (!isOp(op) || typeof b !== 'number') return null;
-    acc = apply(acc, op, b);
-    if (acc < 0 || !Number.isInteger(acc)) return null;
-  }
-  return acc;
-}
-
-/** The answer of a child who does × and ÷ first but does not see the brackets. */
-export function withoutBrackets(tokens: ExprToken[]): number | null {
-  return solve(tokens.filter((t) => t !== '(' && t !== ')'))?.answer ?? null;
-}
-
-/** Answers a child gets by skipping a rule: whole, not negative, and not the answer. */
-export function trapsOf(tokens: ExprToken[], answer: number): number[] {
-  const values = [leftToRight(tokens), tokens.includes('(') ? withoutBrackets(tokens) : null];
-  return [...new Set(values.filter((v): v is number => v !== null && v !== answer && v >= 0 && Number.isInteger(v)))];
-}
-
-/** «4+6×3», «(2+3)×4»: the task's key, the same in every language. */
-export function keyOf(tokens: ExprToken[]): string {
-  return tokens.join('');
 }
 
 /** The tokens as the board writes them. */

@@ -8,15 +8,18 @@ import type { LangCode } from '@/core/language';
 import { spoken, written } from '@/core/language/marks';
 import { uid } from '@/core/utils/random';
 import { classify } from '../arithmetic/facts';
-import { parseSum, parseTerm, token, type Op, type Sum, type Term } from '../arithmetic/number';
+import { leftToRight, needsOrder, parseExpr, solveExpr, withoutBrackets, type Piece } from '../arithmetic/expr';
+import { parseSum, parseTerm, termOf, token, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
 import { buildOptions, type Game } from '../arithmetic/options';
 import { compile, drawLevel, extraRows, levelAt, type CompiledPack, type PackRow } from '../arithmetic/pack';
 import { PACK as ADD } from '../content/add';
 import { PACK as DIV } from '../content/div';
+import { PACK as MIXED } from '../content/mixed';
 import { PACK as MUL } from '../content/mul';
 import { PACK as SUB } from '../content/sub';
 import { mathTexts } from '../grammar';
 import { helpFor } from './fractionOps';
+import { lessonOf } from './lessons';
 import type { MathOp } from '../ids';
 
 /**
@@ -27,17 +30,19 @@ import type { MathOp } from '../ids';
  * harder numbers, graded by a score (`арифметика/складність_чисел.md`). A small sum is counted out with cubes or
  * dots, as it always was; a larger one brings a hint told from the sum itself.
  */
-const PACKS: Record<Game, CompiledPack> = { add: compile(ADD), sub: compile(SUB), mul: compile(MUL), div: compile(DIV) };
+/** The four games of one sign, and «Усний рахунок», where they come in turn and in one line together. */
+export type ArithGame = Game | 'mixed';
+const PACKS: Record<ArithGame, CompiledPack> = { add: compile(ADD), sub: compile(SUB), mul: compile(MUL), div: compile(DIV), mixed: compile(MIXED) };
 
 /** The answers on the board: the right one and eight slips. */
 const ANSWERS = 9;
 /** A reward grows by one for every this many steps of a long path. */
 const REWARD_EVERY = 25;
 
-export const ARITHMETIC_GAMES = Object.keys(PACKS) as Game[];
-export const isArithmeticGame = (id: string): id is Game => id in PACKS;
+export const ARITHMETIC_GAMES = Object.keys(PACKS) as ArithGame[];
+export const isArithmeticGame = (id: string): id is ArithGame => id in PACKS;
 /** How long a game's path is: as many steps as its pack has levels. */
-export const arithmeticSteps = (game: Game): number => PACKS[game].steps;
+export const arithmeticSteps = (game: ArithGame): number => PACKS[game].steps;
 
 /** The most cubes (or dots) the helper below the board lays out: more cannot be counted by touch. */
 const COUNT_MAX = 100;
@@ -81,8 +86,11 @@ function stripsHelp(game: Game, sum: Sum, answer: Term, lang: LangCode | undefin
   return script && { ...script, beats: script.beats.map((b, i) => (i === script.beats.length - 1 ? { ...b, focus: [`choice:${token(answer)}`] } : b)) };
 }
 
-/** One sum as a task of the board. */
-function taskOf(game: Game, row: PackRow, lang: LangCode | undefined): TaskInstance<GridChoicePayload> {
+/** The game a sum of one kind of sign belongs to — by its first sign, which tells what is done with the numbers. */
+const gameOfSign = (op: Op): Game => (op === '+' ? 'add' : op === '-' ? 'sub' : op === '*' ? 'mul' : 'div');
+
+/** One sum as a task of the board; `owner` is the pack it comes from. */
+function sumTaskOf(game: Game, owner: ArithGame, row: PackRow, lang: LangCode | undefined): TaskInstance<GridChoicePayload> {
   const T = mathTexts(lang).arith;
   const sum = parseSum(row.expr);
   const answer = parseTerm(row.answer);
@@ -127,7 +135,7 @@ function taskOf(game: Game, row: PackRow, lang: LangCode | undefined): TaskInsta
 
   return {
     id: uid('ar'),
-    key: `${game}:${row.expr}`,
+    key: `${owner}:${row.expr}`,
     prompt: written(prompt),
     speak: spoken(prompt),
     reward: 1 + Math.floor((row.level - 1) / REWARD_EVERY) + (sum.terms.length - 2),
@@ -145,10 +153,72 @@ function taskOf(game: Game, row: PackRow, lang: LangCode | undefined): TaskInsta
 }
 
 /**
+ * A line with brackets, or with × ÷ beside + − (`( 2 + 3 ) * 4`, `20 - 12 / 3`): worked out the way school teaches it.
+ * The wrong cards include the answers of the rules not kept (left to right; the brackets not seen), the first time a
+ * line stands on a rule it is taught (`lessons.ts`), and the hint is the line written again after every step with
+ * the part being worked marked.
+ */
+function exprTaskOf(row: PackRow, pieces: Piece[], lang: LangCode | undefined): TaskInstance<GridChoicePayload> {
+  const T = mathTexts(lang).arith;
+  const solved = solveExpr(pieces);
+  if (!solved) throw new Error(`arithmetic: «${row.expr}» cannot be worked out`);
+  const answer = parseTerm(row.answer);
+  const correctId = token(answer);
+  const board = T.expr(pieces, solved.steps);
+  // The answers of the rules not kept — whole numbers beside a whole answer, like with like.
+  const slips = [leftToRight(pieces), pieces.some((p) => p.kind === 'open') ? withoutBrackets(pieces) : null].filter(
+    (q): q is Ratio => q !== null && q.n * answer.q.d !== answer.q.n * q.d && (answer.kind !== 'int' || q.d === 1),
+  );
+  const trapIds = slips.flatMap((q) => {
+    const t = termOf(q, answer.kind);
+    return t ? [token(t)] : [];
+  });
+  const options: Card[] = buildOptions(
+    { game: 'add', sum: { terms: [answer, answer], ops: ['+'] }, answer, negatives: row.cat.includes('neg'), plain: true, first: slips },
+    ANSWERS,
+  ).map((t) => {
+    const said = T.speak(t);
+    return { id: token(t), glyphs: T.glyphs(t), ...(said ? { speak: said } : {}) };
+  });
+  // Only the traps that are on the board can be tapped.
+  const lesson = lessonOf(pieces, solved.steps, trapIds.filter((id) => options.some((o) => o.id === id)), mathTexts(lang));
+  const numbers = pieces.filter((p) => p.kind === 'num').length;
+  return {
+    id: uid('ar'),
+    key: `mixed:${row.expr}`,
+    prompt: written(board.prompt),
+    speak: spoken(board.prompt),
+    reward: 1 + Math.floor((row.level - 1) / REWARD_EVERY) + (numbers - 2),
+    payload: {
+      template: Mechanics.GridChoice,
+      cols: 3,
+      stimulus: { glyphs: board.glyphs },
+      options,
+      correctId,
+      hint: board.beats.join(' '),
+      help: {
+        scene: board.scene,
+        beats: board.beats.map((text, i) => beat(text, i === board.beats.length - 1 ? [`choice:${correctId}`] : undefined, { show: board.shows[i] })),
+      },
+      ...(lesson ? { lesson } : {}),
+    },
+  };
+}
+
+/** One row of a pack as a task: a line that needs the rules of order, or a sum of one kind of sign — which game's sum it is, its signs say. */
+function taskOf(game: ArithGame, row: PackRow, lang: LangCode | undefined): TaskInstance<GridChoicePayload> {
+  if (game !== 'mixed') return sumTaskOf(game, game, row, lang);
+  const pieces = parseExpr(row.expr);
+  if (needsOrder(pieces)) return exprTaskOf(row, pieces, lang);
+  const first = pieces.find((p) => p.kind === 'op');
+  return sumTaskOf(gameOfSign(first?.kind === 'op' ? first.op : '+'), 'mixed', row, lang);
+}
+
+/**
  * A whole level: the step's five new sums and five twins of the sums of the steps behind it, the two
  * kinds taking turns, a new one first (`composeLevel`). The first level reminds of itself.
  */
-export function buildArithmeticLevel(game: Game, config: Omit<TaskConfig, 'index'>, count: number): TaskInstance[] {
+export function buildArithmeticLevel(game: ArithGame, config: Omit<TaskConfig, 'index'>, count: number): TaskInstance[] {
   const { news, sides } = drawLevel(PACKS[game], config.step, count);
   const fresh = news.map((row) => taskOf(game, row, config.lang));
   const recalled = sides.map((row) => taskOf(game, row, config.lang));
@@ -156,12 +226,12 @@ export function buildArithmeticLevel(game: Game, config: Omit<TaskConfig, 'index
 }
 
 /** One more task for a level that grew: any sum of the step or of the steps behind it. */
-export function generateArithmetic(game: Game, config: TaskConfig): TaskInstance<GridChoicePayload> {
+export function generateArithmetic(game: ArithGame, config: TaskConfig): TaskInstance<GridChoicePayload> {
   return taskOf(game, extraRows(PACKS[game], config.step)[0], config.lang);
 }
 
 /** What is new at this step of a game, told when the path reaches it and again on every level of the stretch. */
-export function arithmeticIntro(game: Game, step: number, lang?: LangCode): string | undefined {
+export function arithmeticIntro(game: ArithGame, step: number, lang?: LangCode): string | undefined {
   const pack = PACKS[game];
   const level = levelAt(pack, step);
   const begins = pack.intros.filter((l) => l <= level).pop();

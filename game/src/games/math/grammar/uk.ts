@@ -102,6 +102,9 @@ export const uk: MathTexts = {
     comma: true,
     group: '\u00a0',
     mixed: J.compare.mixed,
+    // «1 кружечок», «22 кружечки», «5 кружечків», «одна частина», «дві частини»: the form and the gender the number asks for.
+    mental: J.mental,
+    counted: (n, forms, noun) => `${num(n, noun === 'dot' ? 'm' : 'f')} ${countWord(n, [forms[0], forms[1], forms[2]] as const)}`,
     // «0,75» → «нуль цілих сімдесят п’ять сотих»: the whole and the parts, each in its gender and form.
     decimal: (whole, scaled, places) => {
       const SAY = J.arith.say;

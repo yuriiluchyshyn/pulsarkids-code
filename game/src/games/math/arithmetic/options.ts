@@ -134,8 +134,36 @@ function fractionTraps(game: Game, sum: Sum, answer: Ratio): Ratio[] {
   return out.filter((q) => Number.isFinite(q.n) && Number.isFinite(q.d) && q.d !== 0);
 }
 
+/**
+ * The slips of a line that is no single sum (brackets, several kinds of sign): only what is true of any answer — a
+ * place off, the point or the bottom a little different, the sign lost. The slips of the order of work are the
+ * caller's (`OptionsInput.first`).
+ */
+function plainTraps(answer: Term): Ratio[] {
+  const q = answer.q;
+  const out: Ratio[] = [];
+  if (answer.kind === 'int') {
+    const A = q.n;
+    const places = Math.min(3, String(Math.abs(A)).length);
+    for (let k = 0; k < places; k += 1) out.push(ratio(A + 10 ** k), ratio(A - 10 ** k));
+    out.push(ratio(swapped(A)));
+    if (Math.abs(A) >= 10) out.push(ratio(A * 10));
+    if (A !== 0 && A % 10 === 0) out.push(ratio(A / 10));
+    out.push(ratio(-A), ratio(Math.abs(A)));
+    return out;
+  }
+  if (answer.kind === 'dec') {
+    const unit = decimal(1, Math.max(1, answer.places));
+    out.push(mul(q, ratio(10)), div(q, ratio(10)), add(q, unit), sub(q, unit), add(q, mul(unit, ratio(10))), sub(q, mul(unit, ratio(10))), neg(q), abs(q));
+    return out;
+  }
+  out.push(ratio(q.n + 1, q.d), ratio(q.n - 1, q.d), ratio(q.n, q.d + 1), ratio(q.n, q.d - 1), add(q, ratio(1)), sub(q, ratio(1)), neg(q), abs(q));
+  if (q.n !== 0) out.push(ratio(q.d, q.n));
+  return out.filter((r) => Number.isFinite(r.n) && Number.isFinite(r.d) && r.d !== 0);
+}
 /** Every slip worth trying, the likeliest first (not yet checked against the rules). */
-function slips(game: Game, sum: Sum, answer: Term): Ratio[] {
+function slips(game: Game, sum: Sum, answer: Term, plain: boolean): Ratio[] {
+  if (plain) return plainTraps(answer);
   const hasDec = sum.terms.some((t) => t.kind === 'dec') || answer.kind === 'dec';
   const hasFrac = sum.terms.some((t) => t.kind === 'frac' || t.kind === 'mixed');
   if (hasDec) return decimalTraps(game, sum, answer.q);
@@ -164,6 +192,10 @@ export interface OptionsInput {
   negatives: boolean;
   /** `Math.random`, or a seeded one. */
   random?: () => number;
+  /** The line is no single sum (brackets, several kinds of sign): the slips of a sum do not apply, `sum` is ignored. */
+  plain?: boolean;
+  /** Slips to put on the board first, whatever the other rules say: the answers of a rule not kept (order, brackets). */
+  first?: Ratio[];
 }
 
 const shuffled = <T,>(list: T[], random: () => number): T[] => {
@@ -176,7 +208,7 @@ const shuffled = <T,>(list: T[], random: () => number): T[] => {
 };
 
 /** The right answer and `count − 1` wrong ones, all different, all of one look, in no particular order. */
-export function buildOptions({ game, sum, answer, negatives, random = Math.random }: OptionsInput, count = 9): Term[] {
+export function buildOptions({ game, sum, answer, negatives, random = Math.random, plain = false, first = [] }: OptionsInput, count = 9): Term[] {
   // A sum of fractions with a whole answer (3 × 1/3 = 1) still has fractions on its cards, not decimals.
   const fractions = sum.terms.some((t) => t.kind === 'frac' || t.kind === 'mixed') && !sum.terms.some((t) => t.kind === 'dec');
   const like: NumberKind = fractions && answer.kind === 'int' ? 'frac' : answer.kind;
@@ -196,10 +228,10 @@ export function buildOptions({ game, sum, answer, negatives, random = Math.rando
     return chosen.length >= count;
   };
   // The likeliest slips first, but not always the same eight: the first few are fixed, the rest are drawn.
-  const list = slips(game, sum, answer);
+  const list = slips(game, sum, answer, plain);
   const firm = list.slice(0, 4);
   const rest = shuffled(list.slice(4), random);
-  for (const q of [...firm, ...rest]) if (take(q)) break;
+  for (const q of [...first, ...firm, ...rest]) if (take(q)) break;
   if (chosen.length < count) for (const q of neighbours(answer, 40)) if (take(q)) break;
   // The slips of a small answer can be fewer than eight: close the gap with the numbers around it.
   for (let k = 1; chosen.length < count && k < 400; k += 1) {

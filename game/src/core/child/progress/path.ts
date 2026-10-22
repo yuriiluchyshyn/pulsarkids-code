@@ -11,7 +11,7 @@ import type { SubCategory } from '@/core/game/kernel/types';
 export const DEFAULT_STEPS = 30;
 
 /** Absolute ceiling (used to clamp parent-entered milestone steps). */
-export const MAX_STEPS = 200;
+export const MAX_STEPS = 300;
 
 /** Steps for a given adventure. A free-play game has no ladder — one "step". */
 export function subSteps(sub: Pick<SubCategory, 'steps' | 'progression'>): number {

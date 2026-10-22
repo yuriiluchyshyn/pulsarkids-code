@@ -87,6 +87,9 @@ export const en: MathTexts = {
     comma: false,
     group: ',',
     mixed: J.compare.mixed,
+    // «1 dot», «2 dots».
+    mental: J.mental,
+    counted: (n, forms) => `${n} ${n === 1 ? forms[0] : forms[1]}`,
     // «0.75» → «zero point seven five»: the digits after the point one by one.
     decimal: (whole, scaled, places) => `${whole} ${J.arith.say.point} ${String(scaled).padStart(places, '0').split('').join(' ')}`,
   }),
