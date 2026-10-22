@@ -348,6 +348,15 @@
   transform: translateX(-50%);
   font-size: 2rem;
 }
+/* A small pie on an answer card: no food on top of it. */
+.board li .pie {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+}
+.board li .pie-food {
+  display: none;
+}
 
 /* A figure on a grid of cells. */
 .board .shape {

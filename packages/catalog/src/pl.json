@@ -1320,17 +1320,18 @@
     "sub": "fractions",
     "icon": "🍕",
     "title": "Smaczne ułamki",
-    "blurb": "Szukamy kawałka smakołyku",
+    "blurb": "Od kawałka pizzy do ułamków poniżej zera: czytaj, koloruj, dodawaj, odejmuj, mnóż i dziel",
     "intro": "",
     "stars": [
      2,
-     2
+     3
     ],
     "kind": "path",
-    "steps": 10,
+    "steps": 120,
     "tasksPerLevel": 10,
     "mechanics": [
-     "UI_GRID_CHOICE"
+     "UI_GRID_CHOICE",
+     "UI_PIE_PAINT"
     ],
     "samples": [
      {
@@ -1405,239 +1406,22 @@
       ]
      },
      {
-      "step": 5,
-      "prompt": "Jaka część ciasta jest zamalowana?",
-      "picture": {
-       "pie": {
-        "food": "🥧",
-        "denom": 2,
-        "filled": 1
-       }
-      },
-      "cards": [
-       {
-        "glyphs": [
-         "1/4"
-        ]
-       },
-       {
-        "glyphs": [
-         "3/4"
-        ]
-       },
-       {
-        "glyphs": [
-         "1/3"
-        ]
-       },
-       {
-        "glyphs": [
-         "3/5"
-        ]
-       },
-       {
-        "glyphs": [
-         "4/5"
-        ]
-       },
-       {
-        "glyphs": [
-         "2/5"
-        ]
-       },
-       {
-        "glyphs": [
-         "1/5"
-        ]
-       },
-       {
-        "glyphs": [
-         "2/3"
-        ]
-       },
-       {
-        "glyphs": [
-         "1/2"
-        ],
-        "right": true
-       }
-      ],
-      "right": "1/2",
-      "answers": [
-       "1/4",
-       "3/4",
-       "1/3",
-       "3/5",
-       "4/5",
-       "2/5",
-       "1/5",
-       "2/3",
-       "1/2"
-      ]
-     },
-     {
-      "step": 10,
-      "prompt": "Jaka część pizzy jest zamalowana?",
-      "picture": {
-       "pie": {
-        "food": "🍕",
-        "denom": 3,
-        "filled": 2
-       }
-      },
-      "cards": [
-       {
-        "glyphs": [
-         "3/5"
-        ]
-       },
-       {
-        "glyphs": [
-         "1/4"
-        ]
-       },
-       {
-        "glyphs": [
-         "2/4"
-        ]
-       },
-       {
-        "glyphs": [
-         "4/5"
-        ]
-       },
-       {
-        "glyphs": [
-         "2/5"
-        ]
-       },
-       {
-        "glyphs": [
-         "1/3"
-        ]
-       },
-       {
-        "glyphs": [
-         "1/5"
-        ]
-       },
-       {
-        "glyphs": [
-         "2/3"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "3/4"
-        ]
-       }
-      ],
-      "right": "2/3",
-      "answers": [
-       "3/5",
-       "1/4",
-       "2/4",
-       "4/5",
-       "2/5",
-       "1/3",
-       "1/5",
-       "2/3",
-       "3/4"
-      ]
-     }
-    ]
-   },
-   {
-    "id": "math:fraction_ops",
-    "sub": "fraction_ops",
-    "icon": "🧁",
-    "title": "Ułamki: działania",
-    "blurb": "Dodajemy, odejmujemy, mnożymy i dzielimy ułamki",
-    "intro": "",
-    "stars": [
-     2,
-     3
-    ],
-    "kind": "path",
-    "steps": 20,
-    "tasksPerLevel": 10,
-    "mechanics": [
-     "UI_GRID_CHOICE",
-     "UI_DRAG_MATCH"
-    ],
-    "samples": [
-     {
-      "step": 1,
-      "prompt": "Oblicz: trzy piąte plus jedna piąta",
+      "step": 60,
+      "prompt": "Ile to jest (1/4 + 1/4) ÷ 1/2?",
       "picture": {
        "glyphs": [
+        "(",
         {
-         "n": 3,
-         "d": 5
+         "n": 1,
+         "d": 4
         },
         "+",
         {
          "n": 1,
-         "d": 5
+         "d": 4
         },
-        "=",
-        "?"
-       ]
-      },
-      "cards": [
-       {
-        "glyphs": [
-         {
-          "n": 4,
-          "d": 5
-         }
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         {
-          "n": 4,
-          "d": 4
-         }
-        ]
-       },
-       {
-        "glyphs": [
-         {
-          "n": 5,
-          "d": 6
-         }
-        ]
-       },
-       {
-        "glyphs": [
-         {
-          "n": 4,
-          "d": 10
-         }
-        ]
-       }
-      ],
-      "right": "4/5",
-      "answers": [
-       "4/5",
-       "4/4",
-       "5/6",
-       "4/10"
-      ]
-     },
-     {
-      "step": 10,
-      "prompt": "Oblicz: jedna piąta plus jedna druga",
-      "picture": {
-       "glyphs": [
-        {
-         "n": 1,
-         "d": 5
-        },
-        "+",
+        ")",
+        "÷",
         {
          "n": 1,
          "d": 2
@@ -1649,60 +1433,93 @@
       "cards": [
        {
         "glyphs": [
-         {
-          "n": 7,
-          "d": 10
-         }
+         "2"
+        ]
+       },
+       {
+        "glyphs": [
+         "7"
+        ]
+       },
+       {
+        "glyphs": [
+         "6"
+        ]
+       },
+       {
+        "glyphs": [
+         "1"
         ],
         "right": true
        },
        {
         "glyphs": [
-         {
-          "n": 2,
-          "d": 5
-         }
+         "8"
         ]
        },
        {
         "glyphs": [
-         {
-          "n": 7,
-          "d": 11
-         }
+         "3"
         ]
        },
        {
         "glyphs": [
-         {
-          "n": 2,
-          "d": 7
-         }
+         "0"
+        ]
+       },
+       {
+        "glyphs": [
+         "4"
+        ]
+       },
+       {
+        "glyphs": [
+         "5"
         ]
        }
       ],
-      "right": "7/10",
+      "right": "1",
       "answers": [
-       "7/10",
-       "2/5",
-       "7/11",
-       "2/7"
+       "2",
+       "7",
+       "6",
+       "1",
+       "8",
+       "3",
+       "0",
+       "4",
+       "5"
       ]
      },
      {
-      "step": 20,
-      "prompt": "Oblicz: trzy szóste minus jedna trzecia",
+      "step": 120,
+      "prompt": "Ile to jest (−1/2 + 3/4) × (1/2 + 1/2)?",
       "picture": {
        "glyphs": [
-        {
-         "n": 3,
-         "d": 6
-        },
+        "(",
         "−",
         {
          "n": 1,
-         "d": 3
+         "d": 2
         },
+        "+",
+        {
+         "n": 3,
+         "d": 4
+        },
+        ")",
+        "×",
+        "(",
+        {
+         "n": 1,
+         "d": 2
+        },
+        "+",
+        {
+         "n": 1,
+         "d": 2
+        },
+        ")",
         "=",
         "?"
        ]
@@ -1711,16 +1528,8 @@
        {
         "glyphs": [
          {
-          "n": 2,
-          "d": 6
-         }
-        ]
-       },
-       {
-        "glyphs": [
-         {
           "n": 1,
-          "d": 6
+          "d": 4
          }
         ],
         "right": true
@@ -1728,8 +1537,55 @@
        {
         "glyphs": [
          {
-          "n": 2,
-          "d": 9
+          "n": 5,
+          "d": 8
+         }
+        ]
+       },
+       {
+        "glyphs": [
+         "−",
+         {
+          "n": 3,
+          "d": 4
+         }
+        ]
+       },
+       {
+        "glyphs": [
+         "0"
+        ]
+       },
+       {
+        "glyphs": [
+         {
+          "n": 1,
+          "d": 3
+         }
+        ]
+       },
+       {
+        "glyphs": [
+         {
+          "n": 3,
+          "d": 8
+         }
+        ]
+       },
+       {
+        "glyphs": [
+         "−",
+         {
+          "n": 1,
+          "d": 4
+         }
+        ]
+       },
+       {
+        "glyphs": [
+         {
+          "n": 1,
+          "d": 2
          }
         ]
        },
@@ -1742,11 +1598,16 @@
         ]
        }
       ],
-      "right": "1/6",
+      "right": "1/4",
       "answers": [
-       "2/6",
-       "1/6",
-       "2/9",
+       "1/4",
+       "5/8",
+       "− 3/4",
+       "0",
+       "1/3",
+       "3/8",
+       "− 1/4",
+       "1/2",
        "1/5"
       ]
      }

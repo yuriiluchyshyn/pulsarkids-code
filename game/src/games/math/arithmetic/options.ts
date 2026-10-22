@@ -9,7 +9,7 @@
  *
  * Pure and free of `@/` imports so it runs under `node --test`.
  */
-import { abs, add, apply, decimal, div, evaluate, isInt, mul, neg, placesOf, ratio, same, steps, sub, termOf, token, value, type NumberKind, type Ratio, type Sum, type Term } from './number.ts';
+import { abs, add, apply, decimal, div, evaluate, isImproperFraction, isInt, mul, neg, placesOf, ratio, same, steps, sub, termOf, token, value, type NumberKind, type Ratio, type Sum, type Term } from './number.ts';
 
 export type Game = 'add' | 'sub' | 'mul' | 'div';
 
@@ -196,6 +196,8 @@ export interface OptionsInput {
   plain?: boolean;
   /** Slips to put on the board first, whatever the other rules say: the answers of a rule not kept (order, brackets). */
   first?: Ratio[];
+  /** A fraction of more than a whole stays an improper fraction on the wrong cards too (a path that has not met mixed numbers). Default: as the answer is written. */
+  improper?: boolean;
 }
 
 const shuffled = <T,>(list: T[], random: () => number): T[] => {
@@ -208,7 +210,8 @@ const shuffled = <T,>(list: T[], random: () => number): T[] => {
 };
 
 /** The right answer and `count − 1` wrong ones, all different, all of one look, in no particular order. */
-export function buildOptions({ game, sum, answer, negatives, random = Math.random, plain = false, first = [] }: OptionsInput, count = 9): Term[] {
+export function buildOptions({ game, sum, answer, negatives, random = Math.random, plain = false, first = [], improper }: OptionsInput, count = 9): Term[] {
+  const keepImproper = improper ?? isImproperFraction(answer);
   // A sum of fractions with a whole answer (3 × 1/3 = 1) still has fractions on its cards, not decimals.
   const fractions = sum.terms.some((t) => t.kind === 'frac' || t.kind === 'mixed') && !sum.terms.some((t) => t.kind === 'dec');
   const like: NumberKind = fractions && answer.kind === 'int' ? 'frac' : answer.kind;
@@ -217,7 +220,7 @@ export function buildOptions({ game, sum, answer, negatives, random = Math.rando
   const take = (q: Ratio): boolean => {
     if (chosen.length >= count) return true;
     if (same(q, answer.q) || (!negatives && q.n < 0) || Math.abs(value(q)) > LIMIT) return false;
-    const t = termOf(q, like);
+    const t = termOf(q, like, keepImproper);
     if (!t) return false;
     // Whole numbers beside a fraction answer look odd; a whole number among decimals is fine.
     if ((like === 'frac' || like === 'mixed') && answer.kind !== 'int' && t.kind === 'int' && Math.abs(q.n) > 1) return false;

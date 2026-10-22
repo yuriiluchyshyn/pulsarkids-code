@@ -11,7 +11,6 @@ export const MATH_SUB = {
   div: 'div',
   mixed: 'mixed',
   fractions: 'fractions',
-  fractionOps: 'fraction_ops',
   balance: 'balance',
   geometry: 'geometry',
   maze: 'maze',

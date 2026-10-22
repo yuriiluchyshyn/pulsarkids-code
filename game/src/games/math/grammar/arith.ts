@@ -254,7 +254,10 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         const improper = (q: Ratio): { n: number; d: number } => ({ n: Math.abs(q.n), d: q.d });
         const p = improper(x.q);
         const r = improper(y.q);
-        return rungs(kind, game, { ...common, a1: fractionWord(p.n, p.d), b1: fractionWord(r.n, r.d), inv: fractionWord(r.d, r.n), n1: p.n, n2: kind === 'fracMul' ? r.n : r.d, d1: p.d, d2: kind === 'fracMul' ? r.d : r.n });
+        const lines = rungs(kind, game, { ...common, a1: fractionWord(p.n, p.d), b1: fractionWord(r.n, r.d), inv: fractionWord(r.d, r.n), n1: p.n, n2: kind === 'fracMul' ? r.n : r.d, d1: p.d, d2: kind === 'fracMul' ? r.d : r.n });
+        // The last line sends to the whole part only when the answer has one: a path of fractions meets mixed numbers late.
+        if (answer.kind !== 'mixed') lines[lines.length - 1] = (kind === 'fracMul' ? J.hints.fracMulLast : J.hints.fracDivLast) as string;
+        return lines;
       }
       case 'convert': {
         const frac = sum.terms.find((t) => t.kind === 'frac' || t.kind === 'mixed') ?? x;

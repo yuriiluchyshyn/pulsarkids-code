@@ -2,13 +2,13 @@ import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { LearningModule, SubCategory } from '@/core/game/kernel/types';
 import type { LangCode } from '@/core/language';
 import type { Theme } from '@/core/theme/theme.types';
-import { fractionOpsIntro } from './generators/fractionOps';
+import { fractionsIntro } from './generators/fractions';
 import { GEOMETRY_STEPS, geometryIntro } from './generators/geometry';
 import { MAZE_STEPS, mazeIntro } from './generators/maze';
 import { CLOCK_STEPS, clockIntro } from './generators/clock';
 import { COMPARE_STEPS } from './generators/compare';
 import { WORD_PROBLEM_STEPS } from './generators/wordProblems';
-import { arithmeticIntro, arithmeticSteps } from './generators/arithmetic';
+import { arithmeticIntro, arithmeticSteps, FRACTIONS_STEPS } from './generators/arithmetic';
 import type { SubjectDef } from '../shared/templateModule';
 import { MATH_SUB } from './ids';
 import { MATH_LANGS, mathTexts } from './grammar';
@@ -96,38 +96,28 @@ const CARDS: SubCategory[] = [
     mechanics: Mechanics.GridChoice,
   },
   {
-    // PRD v4.0, game 1: an introductory mode, shortened to 10 levels.
+    // Seven stages: read a fraction off a pie → find or colour a pie for a fraction → + − × ÷ of two fractions →
+    // several → unlike bottoms → whole and mixed numbers → negative fractions (`doc/games/not_implemented/смачні_дроби`).
     id: MATH_SUB.fractions,
     demo: { kind: 'pie', food: '🍕', denom: 4, filled: 1 },
     gameId: 'math_tasty_fractions',
     label: J.CARDS[5].label,
     icon: '🍕',
     blurb: J.CARDS[5].blurb,
-    steps: 10,
-    // Fractions start at school age: 6–8 (★★).
-    difficulty: 2,
-    tasksPerLevel: 10,
-    mechanics: Mechanics.GridChoice,
-  },
-  {
-    id: MATH_SUB.fractionOps,
-    gameId: 'math_fraction_ops',
-    label: J.CARDS[6].label,
-    icon: '🧁',
-    blurb: J.CARDS[6].blurb,
-    steps: 20,
+    steps: FRACTIONS_STEPS,
+    // Fractions start at school age and go on to negative ones: 6–10 (★★–★★★).
     difficulty: [2, 3],
-    publishDate: V4_RELEASE,
     tasksPerLevel: 10,
-    mechanics: [Mechanics.GridChoice, Mechanics.DragMatch],
+    mechanics: [Mechanics.GridChoice, Mechanics.PiePaint],
+    hasText: true,
   },
   {
     id: MATH_SUB.balance,
     gameId: 'math_balance_scale',
-    label: J.CARDS[7].label,
+    label: J.CARDS[6].label,
     icon: '⚖️',
-    blurb: J.CARDS[7].blurb,
-    intro: J.CARDS[7].intro,
+    blurb: J.CARDS[6].blurb,
+    intro: J.CARDS[6].intro,
     steps: 15,
     difficulty: 2,
     publishDate: V4_RELEASE,
@@ -137,9 +127,9 @@ const CARDS: SubCategory[] = [
   {
     id: MATH_SUB.geometry,
     gameId: 'math_geometry_builder',
-    label: J.CARDS[8].label,
+    label: J.CARDS[7].label,
     icon: '📐',
-    blurb: J.CARDS[8].blurb,
+    blurb: J.CARDS[7].blurb,
     steps: GEOMETRY_STEPS,
     difficulty: [1, 3],
     publishDate: V4_RELEASE,
@@ -149,10 +139,10 @@ const CARDS: SubCategory[] = [
   {
     id: MATH_SUB.maze,
     gameId: 'math_number_maze',
-    label: J.CARDS[9].label,
+    label: J.CARDS[8].label,
     icon: '🧭',
-    blurb: J.CARDS[9].blurb,
-    intro: J.CARDS[9].intro,
+    blurb: J.CARDS[8].blurb,
+    intro: J.CARDS[8].intro,
     steps: MAZE_STEPS,
     difficulty: 3,
     publishDate: V4_RELEASE,
@@ -163,10 +153,10 @@ const CARDS: SubCategory[] = [
   {
     id: MATH_SUB.shop,
     gameId: 'math_shop_money',
-    label: J.CARDS[10].label,
+    label: J.CARDS[9].label,
     icon: '🛒',
-    blurb: J.CARDS[10].blurb,
-    intro: J.CARDS[10].intro,
+    blurb: J.CARDS[9].blurb,
+    intro: J.CARDS[9].intro,
     steps: 12,
     difficulty: 2,
     publishDate: V4_RELEASE,
@@ -177,10 +167,10 @@ const CARDS: SubCategory[] = [
   {
     id: MATH_SUB.compare,
     gameId: 'math_compare',
-    label: J.CARDS[11].label,
+    label: J.CARDS[10].label,
     icon: '🐥',
-    blurb: J.CARDS[11].blurb,
-    intro: J.CARDS[11].intro,
+    blurb: J.CARDS[10].blurb,
+    intro: J.CARDS[10].intro,
     // The content pack's 100 steps: whole numbers → «≥» and «≤» → negatives → decimals → fractions.
     steps: COMPARE_STEPS,
     difficulty: [1, 3],
@@ -192,9 +182,9 @@ const CARDS: SubCategory[] = [
   {
     id: MATH_SUB.clock,
     gameId: 'math_clock',
-    label: J.CARDS[12].label,
+    label: J.CARDS[11].label,
     icon: '🕰️',
-    blurb: J.CARDS[12].blurb,
+    blurb: J.CARDS[11].blurb,
     // 12 steps of the ordinary clock, then 4 of the 24-hour format («15:30»).
     steps: CLOCK_STEPS,
     difficulty: [1, 3],
@@ -207,11 +197,11 @@ const CARDS: SubCategory[] = [
   {
     id: MATH_SUB.wordProblems,
     gameId: 'math_word_problems',
-    label: J.CARDS[13].label,
+    label: J.CARDS[12].label,
     icon: '📖',
-    blurb: J.CARDS[13].blurb,
+    blurb: J.CARDS[12].blurb,
     intro:
-      J.CARDS[13].intro,
+      J.CARDS[12].intro,
     steps: WORD_PROBLEM_STEPS,
     difficulty: [1, 3],
     publishDate: COMPARE_CLOCK_RELEASE,
@@ -233,9 +223,9 @@ export function getIntro(subCategoryId: string, _theme: Theme, step: number, lan
   // The game's own intro, as its card has it in this language.
   const own = (lang && T.cards?.games[subCategoryId]?.intro) || GAMES.find((sc) => sc.id === subCategoryId)?.intro;
   switch (subCategoryId) {
-    // Each new kind of fraction sum is explained when the path reaches it.
-    case MATH_SUB.fractionOps:
-      return fractionOpsIntro(step, lang);
+    // Each new kind of fraction task is explained when the path reaches it.
+    case MATH_SUB.fractions:
+      return fractionsIntro(step, lang) ?? T.intro.fractions;
     case MATH_SUB.geometry:
       return geometryIntro(step, lang);
     case MATH_SUB.clock:
@@ -255,8 +245,6 @@ export function getIntro(subCategoryId: string, _theme: Theme, step: number, lan
       return arithmeticIntro(subCategoryId, step, lang) ?? own;
     case MATH_SUB.mixed:
       return arithmeticIntro(MATH_SUB.mixed, step, lang) ?? T.intro.mixed;
-    case MATH_SUB.fractions:
-      return T.intro.fractions;
     default:
       return T.intro.other;
   }

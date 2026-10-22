@@ -21,6 +21,7 @@ const MECHANICS: Record<MechanicsType, string> = {
   [Mechanics.CashTray]: 'Каса',
   [Mechanics.Tangram]: 'Танграм',
   [Mechanics.GridArea]: 'Клітинки',
+  [Mechanics.PiePaint]: 'Зафарбуй шматочки',
   [Mechanics.NumberMaze]: 'Лабіринт',
   [Mechanics.BubblePop]: 'Бульбашки',
   [Mechanics.DotToDot]: 'З’єднай зорі',

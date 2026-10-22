@@ -338,6 +338,7 @@
       "UI_LETTER_GRID": "ustawić litery na swoich miejscach w tabeli",
       "UI_WORD_SEARCH": "znaleźć słowa ukryte w tabeli liter",
       "UI_BUBBLE_POP": "przebijać bańki we właściwej kolejności",
+      "UI_PIE_PAINT": "zamalować właściwą część pizzy",
       "UI_COLOR_MIX": "kapać farby do miski, aż będzie w kolorze wzoru"
     },
     "langNames": {
@@ -353,8 +354,7 @@
         "mul": "Gra prowadzi od mnożenia przez 2 do mnożenia liczb dwucyfrowych. Na początku 2 × 5 i 2 × 4, na piętnastym kroku przykłady takie jak 6 × 8 i 7 × 10, a na ostatnim, trzydziestym — 14 × 15. Odpowiedź wybiera się spośród dziewięciu liczb, a to, co już opanowane, wraca w kolejnych poziomach, żeby tabliczka mnożenia została w głowie.",
         "div": "Gra uczy dzielenia po równo — od 10 : 2 do przykładów takich jak 64 : 8. Najpierw dzieli się przez 2, potem przez 4 i 5, i tak krok po kroku — w sumie jest ich dwadzieścia pięć. Odpowiedź wybiera się spośród dziewięciu liczb, a znajome przykłady wracają w kolejnych poziomach.",
         "mixed": "Wszystkie cztery działania na zmianę: dziecko nie wie z góry, co trzeba będzie zrobić — dodać, odjąć, pomnożyć czy podzielić. Sześćdziesiąt kroków prowadzi od 6 − 6 i 2 × 4 do przykładów takich jak 1013 − 210. To trening rachunku pamięciowego dla dzieci, które znają już każde działanie z osobna.",
-        "fractions": "Gra oswaja z ułamkami na tym, co dziecko dobrze zna: pizza, placek albo tabliczka czekolady są podzielone na równe kawałki, a część z nich jest zamalowana. Trzeba nazwać tę część — 1/4, 2/3, 3/4 — i wybrać ją spośród dziewięciu ułamków. Gra ma dziesięć kroków.",
-        "fraction_ops": "Ciąg dalszy „Smacznych ułamków” dla dzieci, które już wiedzą, czym jest ułamek. Najpierw dodaje się ułamki o tym samym mianowniku (3/5 + 1/5), potem o różnych (1/5 + 1/2), a dalej odejmuje, mnoży i dzieli. Dwadzieścia kroków; odpowiedź wybiera się spośród kilku ułamków.",
+        "fractions": "Gra prowadzi od kawałka pizzy do ułamków poniżej zera, w siedmiu etapach i stu dwudziestu krokach. Najpierw dziecko nazywa zamalowaną część pizzy, placka lub tabliczki czekolady, potem na odwrót: znajduje obrazek do ułamka albo samo zamalowuje właściwą część. Dalej ułamki się dodaje, odejmuje, mnoży i dzieli: najpierw dwa, potem kilka, o różnych mianownikach, z liczbami całymi i mieszanymi, a na końcu ujemne. Do dodawania jest animowana podpowiedź: kawałki przejeżdżają z jednego paska na drugi, a głos czyta ułamki słowami.",
         "geometry": "Trzy umiejętności w jednej grze. Najpierw dziecko układa obrazek z figur i liczy w nim kwadraty. Potem liczy pole — zamalowane kratki. Na końcu drogi obchodzi figurę wzdłuż brzegu, żeby znaleźć obwód, i szuka figury, która ma największy. Dwadzieścia kroków.",
         "clock": "Gra uczy odczytywania zegara ze wskazówkami. Na początku tarcza pokazuje pełne godziny — na przykład 11:00 — i trzeba wybrać, która to godzina. Potem pojawiają się minuty (4:10), a na końcu drogi jest odwrotnie: godzina jest podana słowami albo zapisana jako 17:05, a dziecko szuka zegara, który ją pokazuje."
       },

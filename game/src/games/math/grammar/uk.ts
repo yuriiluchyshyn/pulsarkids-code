@@ -11,6 +11,7 @@ import { fractionsHelp } from './helps';
 import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
 import { stripTexts } from './strips';
+import { fractionGameTexts } from './fractionGame';
 import J from '@/locales/app/uk/games/math.json';
 
 /**
@@ -18,7 +19,6 @@ import J from '@/locales/app/uk/games/math.json';
  * galaxy's original sentences, word for word.
  */
 
-const { fraction, sign } = LANGUAGES.uk;
 /** How the strips help says its fractions and numbers: «1/5» is shown, «одна п’ята» is said. */
 const STRIP_SPEECH = {
   part: (f: { n: number; d: number }, acc = false) => say(`${f.n}/${f.d}`, fractionWords(f.n, f.d, acc ? 'acc' : 'nom')),
@@ -89,11 +89,10 @@ export const uk: MathTexts = {
     prompt: (food) => fill(J.fractions.prompt, { food }),
     hint: (filled, denom) => fill(J.fractions.hint, { length: Array.from({ length: filled }, (_, i) => NUMBER_WORDS[i + 1]).join(', '), denom, filled }),
     help: (filled, denom) => fractionsHelp(J.fractions.help, Array.from({ length: filled }, (_, i) => NUMBER_WORDS[i + 1]).join(', '), filled, denom),
+    ...fractionGameTexts(J.fractions, STRIP_SPEECH),
   },
 
   fractionOps: {
-    intro: J.fractionOps.intro,
-    prompt: (a, op, b) => fill(J.fractionOps.prompt, { a: fraction(a.n, a.d), op: sign(op), b: fraction(b.n, b.d) }),
     ...stripTexts(J.fractionOps, STRIP_SPEECH),
   },
 

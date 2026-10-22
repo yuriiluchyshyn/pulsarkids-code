@@ -33,6 +33,8 @@ export interface CatalogFace {
   clock?: { h: number; m: number };
   swatch?: { color: string; shine?: boolean };
   shape?: { cols: number; rows: number; cells: number[] };
+  /** A food cut into `denom` slices, `filled` of them coloured — a small picture on an answer card. */
+  pie?: { food: string; denom: number; filled: number };
   silhouette?: boolean;
   money?: 'coin' | 'note';
   /** A drawing of the game's own, by its name in `art.json` (`planet:mars`); `emoji` stands in for it. */
@@ -46,8 +48,6 @@ export interface CatalogPicture extends CatalogFace {
   caption?: string;
   /** A row of picture chips: what a story problem knows and what it asks. */
   scene?: { emoji: string; label?: string }[];
-  /** A food cut into `denom` slices, `filled` of them coloured. */
-  pie?: { food: string; denom: number; filled: number };
   /** A figure built of shapes on a 100×100 canvas. */
   pieces?: { shape: string; x: number; y: number; size: number; color: string; rotate?: number }[];
   /** A table of letters or numbers; an empty string is an empty cell. */

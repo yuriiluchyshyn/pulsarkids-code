@@ -14,6 +14,7 @@ export enum Mechanics {
   CashTray = 'UI_CASH_TRAY',
   Tangram = 'UI_TANGRAM',
   GridArea = 'UI_GRID_AREA',
+  PiePaint = 'UI_PIE_PAINT',
   NumberMaze = 'UI_NUMBER_MAZE',
   BubblePop = 'UI_BUBBLE_POP',
   DotToDot = 'UI_DOT_TO_DOT',

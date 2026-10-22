@@ -60,12 +60,12 @@ function innermost(row: Piece[]): { from: number; to: number; bracketed: boolean
 }
 
 /** The result as a number of the line's kind; a fraction when it cannot be written as a short decimal. */
-function resultTerm(q: Ratio, like: NumberKind): Term {
-  return termOf(q, like) ?? { q, kind: 'frac', places: 0 };
+function resultTerm(q: Ratio, like: NumberKind, improper = false): Term {
+  return termOf(q, like, improper) ?? { q, kind: 'frac', places: 0 };
 }
 
 /** Works the line out step by step; `null` when a step cannot be done (a share by nothing, a line left unfinished). */
-export function solveExpr(start: Piece[]): { steps: ExprStep[]; answer: Term } | null {
+export function solveExpr(start: Piece[], improper = false): { steps: ExprStep[]; answer: Term } | null {
   const like = likeOf(start);
   let row = [...start];
   const steps: ExprStep[] = [];
@@ -88,7 +88,7 @@ export function solveExpr(start: Piece[]): { steps: ExprStep[]; answer: Term } |
     const [a, o, b] = [row[at - 1], row[at], row[at + 1]];
     if (at < 0 || a?.kind !== 'num' || o?.kind !== 'op' || b?.kind !== 'num') return null;
     if (o.op === '/' && b.term.q.n === 0) return null;
-    const result = resultTerm(apply(o.op, a.term.q, b.term.q), like);
+    const result = resultTerm(apply(o.op, a.term.q, b.term.q), like, improper);
     const closes = bracketed && from === at - 1 && to === at + 1;
     const [lo, hi] = closes ? [at - 2, at + 2] : [at - 1, at + 1];
     steps.push({ row, from: lo, to: hi, op: o.op, left: a.term, right: b.term, result, inBrackets: bracketed });

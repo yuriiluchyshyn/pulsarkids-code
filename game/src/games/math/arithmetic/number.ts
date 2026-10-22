@@ -137,15 +137,20 @@ export function token(t: Term): string {
 }
 
 /** The number `q` in the shape of `like`: a decimal with the places it needs, a fraction, a mixed number. `null` — it cannot be written so. */
-export function termOf(q: Ratio, like: NumberKind): Term | null {
+export function termOf(q: Ratio, like: NumberKind, keepImproper = false): Term | null {
   if (q.d === 1) return { q, kind: 'int', places: 0 };
   if (like === 'dec' || like === 'int') {
     const p = placesOf(q);
     if (p === null || p > 4) return null;
     return { q, kind: 'dec', places: p };
   }
-  return { q, kind: Math.abs(q.n) > q.d ? 'mixed' : 'frac', places: 0 };
+  // A fraction more than a whole is a mixed number («1 2/5») — unless the game has not met mixed numbers yet and
+  // writes it as an improper fraction («7/5»): then so are the wrong cards, or the odd one out would give the answer away.
+  return { q, kind: Math.abs(q.n) > q.d && !keepImproper ? 'mixed' : 'frac', places: 0 };
 }
+
+/** Is this the answer of a game that writes a fraction of more than a whole as an improper fraction («7/5»)? */
+export const isImproperFraction = (t: Term): boolean => t.kind === 'frac' && Math.abs(t.q.n) > t.q.d;
 
 /** Is the number written with a minus in front? */
 export const isMinus = (t: Term): boolean => t.q.n < 0;

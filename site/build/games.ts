@@ -262,6 +262,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     const parts = [
       picture,
       face.glyphs ? glyphsHtml(face.glyphs) : '',
+      face.pie ? pieHtml({ ...face.pie, food: '' }) : '',
       face.clock ? clockSvg(face.clock) : '',
       face.swatch ? swatchHtml(face.swatch) : '',
       face.shape ? shapeHtml(face.shape) : '',

@@ -332,6 +332,7 @@
       "UI_LETTER_GRID": "put letters in their places in a table",
       "UI_WORD_SEARCH": "find words hidden in a table of letters",
       "UI_BUBBLE_POP": "pop the bubbles in the right order",
+      "UI_PIE_PAINT": "colour the right part of a pizza",
       "UI_COLOR_MIX": "drip paints into a bowl until it is the color of the sample"
     },
     "langNames": {
@@ -347,8 +348,7 @@
         "mul": "The game leads from multiplying by 2 to multiplying two-digit numbers. It begins with 2 × 5 and 2 × 4, step fifteen asks sums such as 6 × 8 and 7 × 10, and the last one, the thirtieth, 14 × 15. The answer is picked out of nine numbers, and what was learned comes back in later levels, so the times tables stay in the head.",
         "div": "The game teaches sharing equally — from 10 ÷ 2 to sums such as 64 ÷ 8. It starts with dividing by 2, then by 4 and by 5, and so on, step after step — twenty-five in all. The answer is picked out of nine numbers, and familiar sums come back in later levels.",
         "mixed": "All four operations, mixed up: the child never knows beforehand what the next sum will ask — adding, taking away, multiplying or dividing. Sixty steps lead from 6 − 6 and 2 × 4 to sums such as 1013 − 210. It is mental-math practice for children who already know each operation by itself.",
-        "fractions": "The game introduces fractions through things a child knows well: a pizza, a pie or a chocolate bar is cut into equal pieces, and some of them are colored in. The child names that part — 1/4, 2/3, 3/4 — and picks it out of nine fractions. The game has ten steps.",
-        "fraction_ops": "The next game after “Tasty Fractions”, for children who already know what a fraction is. First come sums with the same denominator (3/5 + 1/5), then with different ones (1/5 + 1/2), and after that subtracting, multiplying and dividing. Twenty steps; the answer is picked from several fractions.",
+        "fractions": "The game leads from a slice of pizza to fractions below zero, in seven stages and a hundred and twenty steps. First the child names the colored part of a pizza, a pie or a chocolate bar; then the other way round: finds the picture for a fraction or colors the right part themselves. After that fractions are added, subtracted, multiplied and divided: two at first, then several, with different bottoms, with whole and mixed numbers, and in the end negative ones. Adding has an animated hint: the pieces travel from one strip to another while a voice reads the fractions in words.",
         "geometry": "Three skills in one game. First the child builds a picture out of shapes and counts the squares in it. Then comes area — counting the colored squares. At the end of the path the child goes around a shape’s edge to find its perimeter, and looks for the shape with the biggest one. Twenty steps.",
         "clock": "The game teaches reading a clock with hands. At first the face shows whole hours — 11:00, for example — and the child picks what time it is. Then minutes appear (4:10), and at the end of the path it is the other way round: a time is said in words or written as 17:05, and the child finds the clock that shows it."
       },

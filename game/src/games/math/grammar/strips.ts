@@ -9,6 +9,8 @@ export interface StripWords {
   barAdd: string;
   barTake: string;
   barCut: string;
+  /** One strip is cut finer to match the other, which already has the common bottom: `x` is the one that changes. */
+  barCutOne: string;
   barMove: { add: string; take: string };
   barSameTotal: { add: string; take: string };
   barTotal: { add: string; take: string };
@@ -37,7 +39,15 @@ export function stripTexts(W: StripWords, say: StripSpeech): Pick<MathTexts['fra
     barFirst: (a) => fill(W.barFirst, { d: say.parts(a.d), a: say.part(a, true) }),
     barAdd: (b) => fill(W.barAdd, { b: say.part(b, true) }),
     barTake: (b) => fill(W.barTake, { b: say.part(b, true) }),
-    barCut: (a, b, d) => fill(W.barCut, { d: say.parts(d), a: say.part(a), b: say.part(b), an: say.part({ n: a.n * (d / a.d), d }), bn: say.part({ n: b.n * (d / b.d), d }) }),
+    barCut: (a, b, d) => {
+      const on = (f: Fraction): Fraction => ({ n: f.n * (d / f.d), d });
+      // «1/10 is the same as 1/10» says nothing: when one strip already has the common bottom, only the other is cut.
+      if (a.d === d || b.d === d) {
+        const x = a.d === d ? b : a;
+        return fill(W.barCutOne, { d: say.parts(d), x: say.part(x), xn: say.part(on(x)) });
+      }
+      return fill(W.barCut, { d: say.parts(d), a: say.part(a), b: say.part(b), an: say.part(on(a)), bn: say.part(on(b)) });
+    },
     barMove: (op) => W.barMove[by(op)],
     barSameTotal: (a, b, total, op) => fill(W.barSameTotal[by(op)], tops(a, b, total)),
     barTotal: (a, b, total, op) => fill(W.barTotal[by(op)], tops(a, b, total)),

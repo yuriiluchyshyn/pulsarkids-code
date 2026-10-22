@@ -130,6 +130,7 @@ export function CardFace({ card, speaker = true }: { card: Card; speaker?: boole
       )}
       {card.glyphs && <Glyphs glyphs={card.glyphs} />}
       {card.clock && <ClockFace time={card.clock} className={styles.faceClock} />}
+      {card.pie && <PieFood {...card.pie} compact />}
       {card.swatch && <ColorSwatch swatch={card.swatch} />}
       {card.shape && (
         <span

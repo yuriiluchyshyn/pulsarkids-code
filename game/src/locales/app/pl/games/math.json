@@ -1750,11 +1750,7 @@
       },
       "fractions": {
         "label": "Smaczne ułamki",
-        "blurb": "Szukamy kawałka smakołyku"
-      },
-      "fraction_ops": {
-        "label": "Ułamki: działania",
-        "blurb": "Dodajemy, odejmujemy, mnożymy i dzielimy ułamki"
+        "blurb": "Od kawałka pizzy do ułamków poniżej zera: czytaj, koloruj, dodawaj, odejmuj, mnóż i dziel"
       },
       "balance": {
         "label": "Matematyczna waga",
@@ -1857,25 +1853,43 @@
       "count": "Policzmy zamalowane kawałki: {length}.",
       "all": "Wszystkich kawałków jest {denom}.",
       "so": "A więc to {filled} z {denom}."
+    },
+    "pick": "Znajdź obrazek, na którym zamalowano {a}.",
+    "pickHints": [
+      "Dolna liczba mówi, na ile części podzielono: {d}.",
+      "Szukaj obrazka, na którym jest {d} części.",
+      "Górna liczba mówi, ile jest zamalowanych: {n}. Oto właściwy obrazek."
+    ],
+    "paint": "Zamaluj {a} na obrazku.",
+    "paintHints": [
+      "Oto numery kawałków. Jest ich {d}.",
+      "Zamaluj tyle kawałków, ile mówi górna liczba: {n}.",
+      "Oto blady ślad: zamaluj te kawałki."
+    ],
+    "intros": {
+      "1": "Pizzę pokrojono na równe kawałki. Ile z nich jest zamalowanych?",
+      "11": "Teraz na odwrót: ułamek już znasz, a obrazek musisz znaleźć.",
+      "17": "Teraz kolorujemy: dotykaj kawałków, a się zamalują.",
+      "23": "Kawałki tej samej wielkości można dodawać: dolna liczba zostaje, górne dodajemy.",
+      "29": "Zabieramy kawałki: dolna liczba zostaje, górne odejmujemy.",
+      "35": "Ułamek z ułamka: mnożymy górne liczby przez siebie i dolne przez siebie.",
+      "41": "Ile mniejszych kawałków zmieści się w większym? To dzielenie.",
+      "45": "Dzielimy przez ułamek: odwracamy go i mnożymy.",
+      "47": "Teraz w przykładzie jest więcej niż dwa ułamki. Licz po kolei, od lewej do prawej.",
+      "57": "Nawiasy mówią: najpierw to.",
+      "65": "Kawałki różnej wielkości najpierw kroimy tak, żeby stały się równe.",
+      "87": "Liczbę całkowitą też można zapisać ułamkiem: 2 to 2/1.",
+      "93": "Liczba całkowita i ułamek razem to liczba mieszana: całe pizze i jeszcze kawałek.",
+      "105": "Ułamki też bywają ujemne: to kawałki poniżej zera.",
+      "113": "Mnożymy i dzielimy z minusem: dwa minusy dają plus."
     }
   },
   "fractionOps": {
-    "intro": {
-      "addSame": "Kiedy mianowniki są takie same, kawałki mają ten sam rozmiar. Wystarczy dodać górne liczby, a dolną zostawić bez zmian: jedna czwarta plus dwie czwarte to trzy czwarte.",
-      "subSame": "Odejmujemy tak samo: kawałki są jednakowe, więc od górnej liczby odejmujemy górną, a dolnej nie zmieniamy. Trzy czwarte minus jedna czwarta to dwie czwarte.",
-      "unlike": "Teraz mianowniki są różne — kawałki mają różne rozmiary. Najpierw je wyrównaj: znajdź wspólny mianownik, a potem dodawaj lub odejmuj górne liczby. Jedna druga to to samo, co dwie czwarte!",
-      "mul": "Żeby pomnożyć ułamki, mnożymy górę przez górę i dół przez dół. Jedna druga z jednej trzeciej to jedna szósta.",
-      "div": "Żeby podzielić przez ułamek, odwracamy drugi ułamek i mnożymy. Podzielić przez jedną drugą to to samo, co pomnożyć przez dwa.",
-      "mixed": "Tutaj są wszystkie działania naraz. Patrz uważnie na znak i przypomnij sobie zasadę dla każdego działania!"
-    },
-    "prompt": {
-      "1": "Oblicz: {a} {op} {op2}",
-      "2": "jedną {b}"
-    },
     "barFirst": "Oto pasek. Podzielono go na jednakowe części, jest ich {d}. Zamalowano {a}.",
     "barAdd": "Dodajmy jeszcze {b}: oto drugi pasek.",
     "barTake": "Teraz odejmijmy {b}: oto drugi pasek.",
     "barCut": "Części różnej wielkości trudno złożyć. Pokrójmy oba paski na drobniejsze, jednakowe części: teraz jest ich {d}. {a} to {an}, a {b} to {bn}.",
+    "barCutOne": "Części różnej wielkości trudno złożyć. Pokrójmy jeden pasek na drobniejsze części: teraz na obu jest ich {d}. {x} to {xn}.",
     "barMove": {
       "add": "Przenosimy zamalowane kawałki na pierwszy pasek, obok tych, które już są zamalowane.",
       "take": "Te kawałki przenosimy na pierwszy pasek i one gasną."
@@ -7513,6 +7527,8 @@
         "Zapisz ułamkami: {a1} i {b1}. Odwróć {b1}: wyjdzie {inv}. Teraz {a1} × {inv}.",
         "Pomnóż liczniki i mianowniki, skróć, wyciągnij całość."
       ],
+      "fracMulLast": "Skróć wynik.",
+      "fracDivLast": "Pomnóż liczniki i mianowniki, a potem skróć wynik.",
       "convert": [
         "Tu liczby wyglądają inaczej.",
         "Zapisz ułamek dziesiętnie: {f} to {dec}.",

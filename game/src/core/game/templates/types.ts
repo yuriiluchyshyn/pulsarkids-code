@@ -83,6 +83,8 @@ export interface Card {
   shape?: { cols: number; rows: number; cells: number[] };
   /** A drawn clock face showing this time. */
   clock?: ClockTime;
+  /** A food cut into `denom` slices, the first `filled` coloured (fractions: «find the picture»). */
+  pie?: PieValue;
   /** A blob of colour instead of a picture (the colour lessons). */
   swatch?: Swatch;
   /** Draw the pictogram as a black shadow of itself (shadow lotto). */
@@ -335,6 +337,17 @@ export interface GridAreaPayload extends TemplateBase {
   targetArea: number;
 }
 
+/**
+ * A food cut into `denom` equal slices: the child taps slices to colour them in until `target` of them are coloured
+ * («colour 3 of 8»), then confirms. Which slices does not matter — they are all equal.
+ */
+export interface PiePaintPayload extends TemplateBase {
+  template: Mechanics.PiePaint;
+  food: string;
+  denom: number;
+  target: number;
+}
+
 /** Number maze — walk the grid stepping only on cells that fit the rule. */
 export interface NumberMazePayload extends TemplateBase {
   template: Mechanics.NumberMaze;
@@ -464,6 +477,7 @@ export type TemplatePayload =
   | CashTrayPayload
   | TangramPayload
   | GridAreaPayload
+  | PiePaintPayload
   | NumberMazePayload
   | BubblePopPayload
   | DotToDotPayload

@@ -260,7 +260,7 @@ function checkPayload(p, validate) {
       unique(ids, 'options');
       assert.ok(ids.includes(p.correctId), `correctId ${p.correctId} not among options`);
       assert.ok(p.options.length >= 2 && p.options.length <= 9, `bad option count ${p.options.length}`);
-      for (const o of p.options) assert.ok(o.emoji || o.label || o.glyphs || o.shape || o.clock || o.swatch, 'option has no face');
+      for (const o of p.options) assert.ok(o.emoji || o.label || o.glyphs || o.shape || o.clock || o.swatch || o.pie, 'option has no face');
       break;
     }
     case 'UI_DRAG_MATCH': {
@@ -312,6 +312,11 @@ function checkPayload(p, validate) {
       break;
     case 'UI_GRID_AREA':
       assert.ok(p.targetArea >= 1 && p.targetArea <= p.cols * p.rows, `impossible area ${p.targetArea}`);
+      break;
+    case 'UI_PIE_PAINT':
+      assert.ok(p.denom >= 2 && p.denom <= 12, `a pie of ${p.denom} slices`);
+      assert.ok(p.target >= 1 && p.target < p.denom, `${p.target} of ${p.denom} slices to colour`);
+      assert.ok((p.hints ?? []).length === 3, 'the pie has a ladder of three hints');
       break;
     case 'UI_NUMBER_MAZE': {
       assert.equal(p.cells.length, p.cols * p.rows);

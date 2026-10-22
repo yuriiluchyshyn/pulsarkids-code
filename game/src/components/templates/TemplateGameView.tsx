@@ -6,6 +6,7 @@ import { PhysicsScaleLayout } from './PhysicsScaleLayout';
 import { CashTrayLayout } from './CashTrayLayout';
 import { DragMatchLayout } from './DragMatchLayout';
 import { GridAreaLayout } from './GridAreaLayout';
+import { PiePaintLayout } from './PiePaintLayout';
 import { GridChoiceLayout } from './GridChoiceLayout';
 import { InteractiveMapLayout } from './InteractiveMapLayout';
 import { NumberMazeLayout } from './NumberMazeLayout';
@@ -31,6 +32,7 @@ const LAYOUTS: Record<TemplatePayload['template'], ComponentType<any>> = {
   [Mechanics.CashTray]: CashTrayLayout,
   [Mechanics.Tangram]: TangramLayout,
   [Mechanics.GridArea]: GridAreaLayout,
+  [Mechanics.PiePaint]: PiePaintLayout,
   [Mechanics.NumberMaze]: NumberMazeLayout,
   [Mechanics.BubblePop]: BubblePopLayout,
   [Mechanics.DotToDot]: DotToDotLayout,

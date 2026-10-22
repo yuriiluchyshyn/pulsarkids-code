@@ -9,13 +9,14 @@ import { fractionsHelp } from './helps';
 import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
 import { stripTexts } from './strips';
+import { fractionGameTexts } from './fractionGame';
 import J from '@/locales/app/en/games/math.json';
 import { chainTexts } from './expr';
 import { arithTexts } from './arith';
 
 /** The Math galaxy in English. */
 
-const { fraction, sign } = LANGUAGES.en;
+const { fraction } = LANGUAGES.en;
 /** How the strips help says its fractions and numbers: «1/5» is shown, «one fifth» is said. */
 const STRIP_SPEECH = {
   part: (f: { n: number; d: number }) => say(`${f.n}/${f.d}`, fraction(f.n, f.d)),
@@ -75,11 +76,10 @@ export const en: MathTexts = {
     hint: (filled, denom) =>
       fill(J.fractions.hint, { length: Array.from({ length: filled }, (_, i) => numberWords(i + 1)).join(', '), denom, filled }),
     help: (filled, denom) => fractionsHelp(J.fractions.help, Array.from({ length: filled }, (_, i) => numberWords(i + 1)).join(', '), filled, denom),
+    ...fractionGameTexts(J.fractions, STRIP_SPEECH),
   },
 
   fractionOps: {
-    intro: J.fractionOps.intro,
-    prompt: (a, op, b) => fill(J.fractionOps.prompt, { a: fraction(a.n, a.d), op: sign(op), b: fraction(b.n, b.d) }),
     ...stripTexts(J.fractionOps, STRIP_SPEECH),
   },
 

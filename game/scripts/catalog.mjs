@@ -99,6 +99,7 @@ export async function buildCatalog() {
         clock: card.clock,
         swatch: card.swatch,
         shape: card.shape,
+        pie: card.pie,
         silhouette: card.silhouette,
         art: card.planet && hasPlanetArt(card.planet) ? planetArt(card.planet) : undefined,
         ...extra,

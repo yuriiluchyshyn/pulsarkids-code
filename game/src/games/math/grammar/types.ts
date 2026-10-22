@@ -7,7 +7,6 @@ import type { Game } from '../arithmetic/options';
 import type { DivisibleRule, HintBeat, HintScene } from '@/core/game/hints/types';
 import type { CurrencyId } from '@/core/game/content/currency';
 import type { ExprToken, MathOp } from '../ids';
-import type { FractionOpsTier } from '../generators/fractionOps';
 
 /**
  * Everything the Math galaxy says, in one language. The generators hold the
@@ -73,12 +72,17 @@ export interface MathTexts {
     hint(filled: number, denom: number): string;
     /** The help, beat by beat: the coloured slices counted, all of them, what that makes. */
     help(filled: number, denom: number): [count: string, all: string, so: string];
+    /** «Знайди малюнок, де зафарбовано 3/8.» — and the ladder of three hints to it. */
+    pick(a: Fraction): string;
+    pickHints(a: Fraction): [string, string, string];
+    /** «Зафарбуй 3/8 на малюнку.» — and its ladder. */
+    paint(a: Fraction): string;
+    paintHints(a: Fraction): [string, string, string];
+    /** What is new at a step of the path, told when the path reaches it (the key is the step it begins on). */
+    intros: Record<string, string>;
   };
 
   fractionOps: {
-    intro: Record<FractionOpsTier, string>;
-    /** The sum as it is said: «Обчисли: 1 з 2 плюс 1 з 4». */
-    prompt(a: Fraction, op: string, b: Fraction): string;
     /** The help drawn on strips (`StripsScene`), a beat to a stage. */
     barFirst(a: Fraction): string;
     barAdd(b: Fraction): string;

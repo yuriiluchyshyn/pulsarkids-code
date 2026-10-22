@@ -1,0 +1,73 @@
+/* «Colour 3 of 8»: a pie whose slices the child taps (`PiePaintLayout.tsx`). */
+.wrap {
+  position: relative;
+  width: min(100%, 220px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.pie {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.18));
+}
+
+.slice {
+  stroke: var(--surface);
+  stroke-width: 3;
+  cursor: pointer;
+  outline: none;
+  transition: fill 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.off {
+  fill: color-mix(in srgb, var(--ring) 22%, var(--surface));
+}
+
+.off:hover,
+.slice:focus-visible {
+  fill: color-mix(in srgb, var(--accent) 38%, var(--surface));
+}
+
+.on {
+  fill: var(--accent);
+}
+
+/* The last rung of the ladder: where the slices to colour are, faintly. */
+.trace {
+  fill: color-mix(in srgb, var(--accent) 34%, var(--surface));
+}
+
+.done {
+  cursor: default;
+}
+
+/* The number of a slice (the first rung): tapping goes through it to the slice below. */
+.number {
+  pointer-events: none;
+  font-size: 22px;
+  font-weight: 800;
+  fill: var(--surface-ink);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+}
+
+.food {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.4rem;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
+}
+
+/* How much of the pie is coloured so far, written as a fraction (the second rung). */
+.counter {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  font-size: 1.2rem;
+}

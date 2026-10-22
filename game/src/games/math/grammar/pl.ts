@@ -9,6 +9,7 @@ import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
 import { say } from '@/core/language/marks';
 import { stripTexts } from './strips';
+import { fractionGameTexts } from './fractionGame';
 import J from '@/locales/app/pl/games/math.json';
 import { chainTexts } from './expr';
 import { arithTexts } from './arith';
@@ -30,7 +31,7 @@ const measure = (big: string, bigForms: readonly [string, string, string], small
   rule,
 });
 
-const { fraction, sign } = LANGUAGES.pl;
+const { fraction } = LANGUAGES.pl;
 /** How the strips help says its fractions and numbers: «1/5» is shown, «jedna piąta» is said. */
 const STRIP_SPEECH = {
   // «Zamalowano jedną piątą»: a single part stands in the accusative; from two up it sounds as the nominative.
@@ -88,12 +89,10 @@ export const pl: MathTexts = {
     hint: (filled, denom) =>
       fill(J.fractions.hint, { length: Array.from({ length: filled }, (_, i) => numberWords(i + 1)).join(', '), denom, filled }),
     help: (filled, denom) => fractionsHelp(J.fractions.help, Array.from({ length: filled }, (_, i) => numberWords(i + 1)).join(', '), filled, denom),
+    ...fractionGameTexts(J.fractions, STRIP_SPEECH),
   },
 
   fractionOps: {
-    intro: J.fractionOps.intro,
-    // «podzielić przez jedną drugą» — after «przez» a single part stands in the accusative.
-    prompt: (a, op, b) => fill(J.fractionOps.prompt[1], { a: fraction(a.n, a.d), op: sign(op), op2: op === '÷' && b.n === 1 ? fill(J.fractionOps.prompt[2], { b: ordinalWords(b.d, 'f-acc') }) : fraction(b.n, b.d) }),
     ...stripTexts(J.fractionOps, STRIP_SPEECH),
   },
 

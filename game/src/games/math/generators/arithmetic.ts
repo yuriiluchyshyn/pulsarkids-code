@@ -9,16 +9,17 @@ import { spoken, written } from '@/core/language/marks';
 import { uid } from '@/core/utils/random';
 import { classify } from '../arithmetic/facts';
 import { leftToRight, needsOrder, parseExpr, solveExpr, withoutBrackets, type Piece } from '../arithmetic/expr';
-import { parseSum, parseTerm, termOf, token, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
+import { isImproperFraction, parseSum, parseTerm, termOf, token, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
 import { buildOptions, type Game } from '../arithmetic/options';
 import { compile, drawLevel, extraRows, levelAt, type CompiledPack, type PackRow } from '../arithmetic/pack';
 import { PACK as ADD } from '../content/add';
 import { PACK as DIV } from '../content/div';
+import { PACK as FRACTIONS_PACK } from '../content/fractions';
 import { PACK as MIXED } from '../content/mixed';
 import { PACK as MUL } from '../content/mul';
 import { PACK as SUB } from '../content/sub';
 import { mathTexts } from '../grammar';
-import { helpFor } from './fractionOps';
+import { helpFor } from './stripsHelp';
 import { lessonOf } from './lessons';
 import type { MathOp } from '../ids';
 
@@ -38,6 +39,19 @@ const PACKS: Record<ArithGame, CompiledPack> = { add: compile(ADD), sub: compile
 const ANSWERS = 9;
 /** A reward grows by one for every this many steps of a long path. */
 const REWARD_EVERY = 25;
+
+/**
+ * «Смачні Дроби» takes the last 98 steps of its path from a pack of the same kind (`content/fractions.ts`): the
+ * steps before it (reading a fraction off a picture, drawing one) are made by `fractions.ts`. The pack's level 1 is
+ * step `FRACTIONS_PACK_FROM` of the game. Until step `FRACTIONS_MIXED_FROM` a fraction of more than a whole is
+ * written «7/5»; mixed numbers («1 2/5») are met from there on.
+ */
+export const FRACTIONS_PACK_FROM = 23;
+export const FRACTIONS_MIXED_FROM = 87;
+const FRACTIONS = compile(FRACTIONS_PACK);
+/** How long the whole path of «Смачні Дроби» is. */
+export const FRACTIONS_STEPS = FRACTIONS.steps + FRACTIONS_PACK_FROM - 1;
+const fractionsLevel = (step: number): number => step - FRACTIONS_PACK_FROM + 1;
 
 export const ARITHMETIC_GAMES = Object.keys(PACKS) as ArithGame[];
 export const isArithmeticGame = (id: string): id is ArithGame => id in PACKS;
@@ -72,7 +86,7 @@ function countingOf(game: Game, sum: Sum, answer: Term): Counting | undefined {
 }
 
 /**
- * Fractions that are added or taken away, drawn on strips — the help of «Дроби: дії». Only proper fractions with a
+ * Fractions that are added or taken away, drawn on strips (`stripsHelp.ts`). Only proper fractions with a
  * proper answer lie on a strip; the others (a whole, a mixed number) have no picture of this kind.
  */
 function stripsHelp(game: Game, sum: Sum, answer: Term, lang: LangCode | undefined): HintScript | undefined {
@@ -90,7 +104,7 @@ function stripsHelp(game: Game, sum: Sum, answer: Term, lang: LangCode | undefin
 const gameOfSign = (op: Op): Game => (op === '+' ? 'add' : op === '-' ? 'sub' : op === '*' ? 'mul' : 'div');
 
 /** One sum as a task of the board; `owner` is the pack it comes from. */
-function sumTaskOf(game: Game, owner: ArithGame, row: PackRow, lang: LangCode | undefined): TaskInstance<GridChoicePayload> {
+function sumTaskOf(game: Game, owner: string, row: PackRow, lang: LangCode | undefined, improper?: boolean): TaskInstance<GridChoicePayload> {
   const T = mathTexts(lang).arith;
   const sum = parseSum(row.expr);
   const answer = parseTerm(row.answer);
@@ -127,7 +141,7 @@ function sumTaskOf(game: Game, owner: ArithGame, row: PackRow, lang: LangCode | 
     const shownTerm = t.q.n < 0 && i > 0 ? ['(', ...own, ')'] : own;
     return i === 0 ? shownTerm : [T.sign(sum.ops[i - 1]), ...shownTerm];
   });
-  const options: Card[] = buildOptions({ game, sum, answer, negatives: row.cat.includes('neg') }, ANSWERS).map((t) => {
+  const options: Card[] = buildOptions({ game, sum, answer, negatives: row.cat.includes('neg'), improper }, ANSWERS).map((t) => {
     const said = T.speak(t);
     return { id: token(t), glyphs: T.glyphs(t), ...(said ? { speak: said } : {}) };
   });
@@ -158,9 +172,9 @@ function sumTaskOf(game: Game, owner: ArithGame, row: PackRow, lang: LangCode | 
  * line stands on a rule it is taught (`lessons.ts`), and the hint is the line written again after every step with
  * the part being worked marked.
  */
-function exprTaskOf(row: PackRow, pieces: Piece[], lang: LangCode | undefined): TaskInstance<GridChoicePayload> {
+function exprTaskOf(row: PackRow, pieces: Piece[], lang: LangCode | undefined, owner: string, improper?: boolean): TaskInstance<GridChoicePayload> {
   const T = mathTexts(lang).arith;
-  const solved = solveExpr(pieces);
+  const solved = solveExpr(pieces, improper);
   if (!solved) throw new Error(`arithmetic: «${row.expr}» cannot be worked out`);
   const answer = parseTerm(row.answer);
   const correctId = token(answer);
@@ -170,11 +184,11 @@ function exprTaskOf(row: PackRow, pieces: Piece[], lang: LangCode | undefined): 
     (q): q is Ratio => q !== null && q.n * answer.q.d !== answer.q.n * q.d && (answer.kind !== 'int' || q.d === 1),
   );
   const trapIds = slips.flatMap((q) => {
-    const t = termOf(q, answer.kind);
+    const t = termOf(q, answer.kind, improper ?? isImproperFraction(answer));
     return t ? [token(t)] : [];
   });
   const options: Card[] = buildOptions(
-    { game: 'add', sum: { terms: [answer, answer], ops: ['+'] }, answer, negatives: row.cat.includes('neg'), plain: true, first: slips },
+    { game: 'add', sum: { terms: [answer, answer], ops: ['+'] }, answer, negatives: row.cat.includes('neg'), plain: true, first: slips, improper },
     ANSWERS,
   ).map((t) => {
     const said = T.speak(t);
@@ -185,7 +199,7 @@ function exprTaskOf(row: PackRow, pieces: Piece[], lang: LangCode | undefined): 
   const numbers = pieces.filter((p) => p.kind === 'num').length;
   return {
     id: uid('ar'),
-    key: `mixed:${row.expr}`,
+    key: `${owner}:${row.expr}`,
     prompt: written(board.prompt),
     speak: spoken(board.prompt),
     reward: 1 + Math.floor((row.level - 1) / REWARD_EVERY) + (numbers - 2),
@@ -206,12 +220,35 @@ function exprTaskOf(row: PackRow, pieces: Piece[], lang: LangCode | undefined): 
 }
 
 /** One row of a pack as a task: a line that needs the rules of order, or a sum of one kind of sign — which game's sum it is, its signs say. */
-function taskOf(game: ArithGame, row: PackRow, lang: LangCode | undefined): TaskInstance<GridChoicePayload> {
-  if (game !== 'mixed') return sumTaskOf(game, game, row, lang);
+function taskOf(game: ArithGame, row: PackRow, lang: LangCode | undefined, owner: string = game, improper?: boolean): TaskInstance<GridChoicePayload> {
+  if (game !== 'mixed') return sumTaskOf(game, owner, row, lang, improper);
   const pieces = parseExpr(row.expr);
-  if (needsOrder(pieces)) return exprTaskOf(row, pieces, lang);
+  if (needsOrder(pieces)) return exprTaskOf(row, pieces, lang, owner, improper);
   const first = pieces.find((p) => p.kind === 'op');
-  return sumTaskOf(gameOfSign(first?.kind === 'op' ? first.op : '+'), 'mixed', row, lang);
+  return sumTaskOf(gameOfSign(first?.kind === 'op' ? first.op : '+'), owner, row, lang, improper);
+}
+
+/** A row of the fractions pack as a task: a line of the «mixed» kind, with its own key; it keeps improper fractions until mixed numbers are met. */
+const fractionsTaskOf = (row: PackRow, lang: LangCode | undefined): TaskInstance<GridChoicePayload> =>
+  taskOf('mixed', row, lang, 'fractions', row.level + FRACTIONS_PACK_FROM - 1 < FRACTIONS_MIXED_FROM);
+
+/**
+ * A whole level of «Смачні Дроби» from step `FRACTIONS_PACK_FROM` on: the step's five new sums and five twins of the
+ * sums of the steps behind it (within the pack: its first level reminds of itself).
+ */
+export function buildFractionsLevel(config: Omit<TaskConfig, 'index'>, count: number): TaskInstance[] {
+  const { news, sides } = drawLevel(FRACTIONS, fractionsLevel(config.step), count);
+  return composeLevel(
+    news.map((row) => fractionsTaskOf(row, config.lang)),
+    sides.map((row) => fractionsTaskOf(row, config.lang)),
+    count,
+    (t) => t.key ?? t.id,
+  );
+}
+
+/** One more task for a level of the pack that grew: any sum of the step or of the steps behind it. */
+export function generateFractionsExtra(config: TaskConfig): TaskInstance<GridChoicePayload> {
+  return fractionsTaskOf(extraRows(FRACTIONS, fractionsLevel(config.step))[0], config.lang);
 }
 
 /**

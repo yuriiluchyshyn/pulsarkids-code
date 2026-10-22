@@ -1362,11 +1362,7 @@
       },
       "fractions": {
         "label": "Tasty Fractions",
-        "blurb": "Finding a piece of a treat"
-      },
-      "fraction_ops": {
-        "label": "Fractions: Operations",
-        "blurb": "Adding, subtracting, multiplying and dividing fractions"
+        "blurb": "From a slice of pizza to fractions below zero: read, color, add, subtract, multiply and divide"
       },
       "balance": {
         "label": "Math Scales",
@@ -1470,24 +1466,45 @@
       "count": "Let’s count the colored slices: {length}.",
       "all": "There are {denom} slices in all.",
       "so": "So it is {filled} out of {denom}."
+    },
+    "pick": "Find the picture with {a} colored in.",
+    "pickHints": [
+      "The bottom number says how many parts there are: {d}.",
+      "Look for the picture with as many parts as the bottom number says: {d} of them.",
+      "The top number says how many are colored in: {n}. Here is the right picture."
+    ],
+    "paint": "Color {a} in the picture.",
+    "paintHints": [
+      "Here are the numbers of the parts. There are {d}.",
+      "Color as many parts as the top number says: {n}.",
+      "Here is a faint trace: color these parts."
+    ],
+    "intros": {
+      "1": "The pizza is cut into equal slices. How many of them are colored in?",
+      "11": "Now the other way round: you know the fraction, and you find the picture.",
+      "17": "Now we color: tap the slices and they turn colored.",
+      "23": "Slices of the same size can be added: the bottom number stays, the top numbers add up.",
+      "29": "Taking slices away: the bottom number stays, we subtract the top ones.",
+      "35": "A fraction of a fraction: multiply the tops together and the bottoms together.",
+      "41": "How many small pieces fit into a bigger one? That is division.",
+      "45": "To divide by a fraction, flip it over and multiply.",
+      "47": "Now there are more than two fractions. Work one step at a time, left to right.",
+      "57": "Brackets say: this part goes first.",
+      "65": "Slices of different sizes are first cut so that they become the same.",
+      "87": "A whole number can be written as a fraction too: 2 is 2/1.",
+      "93": "A whole number and a fraction together make a mixed number: whole pizzas and a slice.",
+      "105": "Fractions can be negative too: they are pieces below zero.",
+      "113": "Multiplying and dividing with a minus: two minuses make a plus."
     }
   },
   "fractionOps": {
-    "intro": {
-      "addSame": "When the bottom numbers are the same, the slices are the same size. Just add the top numbers and keep the bottom one as it is: one quarter plus two quarters is three quarters.",
-      "subSame": "We subtract the same way: the slices are equal, so we take the top number away from the top number and leave the bottom one alone. Three quarters minus one quarter is two quarters.",
-      "unlike": "Now the bottom numbers are different — the slices are different sizes. First make them the same: find a common denominator, then add or subtract the top numbers. One half is the same as two quarters!",
-      "mul": "To multiply fractions, multiply top by top and bottom by bottom. One half of one third is one sixth.",
-      "div": "To divide by a fraction, flip the second fraction and multiply. Dividing by one half is the same as multiplying by two.",
-      "mixed": "All the operations are here together. Look carefully at the sign and remember the rule for each one!"
-    },
-    "prompt": "Work it out: {a} {op} {b}",
-    "barFirst": "Here is a strip. It is cut into equal parts: {d} of them. Coloured in: {a}.",
+    "barFirst": "Here is a strip. It is cut into equal parts: {d} of them. Colored in: {a}.",
     "barAdd": "Let us add {b} more: here is a second strip.",
     "barTake": "Now we take away {b}: here is a second strip.",
     "barCut": "Parts of different sizes cannot be put together. Let us cut both strips into smaller equal parts: now there are {d}. {a} is the same as {an}, and {b} is the same as {bn}.",
+    "barCutOne": "Parts of different sizes cannot be put together. Let us cut one strip into smaller parts: now both have {d}. {x} is the same as {xn}.",
     "barMove": {
-      "add": "We move the coloured parts onto the first strip, next to the ones that are already coloured.",
+      "add": "We move the colored parts onto the first strip, next to the ones that are already colored.",
       "take": "We move these parts onto the first strip, and they go out."
     },
     "barSameTotal": {
@@ -7126,6 +7143,8 @@
         "Write them as fractions: {a1} and {b1}. Flip {b1}: you get {inv}. Now {a1} × {inv}.",
         "Multiply tops and bottoms, simplify, take the whole out."
       ],
+      "fracMulLast": "Simplify the result.",
+      "fracDivLast": "Multiply tops and bottoms, then simplify the result.",
       "convert": [
         "The numbers look different here.",
         "Write the fraction as a decimal: {f} is {dec}.",
