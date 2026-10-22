@@ -60,10 +60,10 @@ class ScreenTimeTest {
 
   @Test
   void aLongGapBetweenPingsIsAPauseNotPlayTime() {
-    State s = ScreenTime.startSession(fresh(), LIMITS, T0, TZ);
-    s = ScreenTime.heartbeat(s, LIMITS, T0 + 30_000, TZ, null);
-    s = ScreenTime.heartbeat(s, LIMITS, T0 + 20 * MIN, TZ, null); // app was closed for ~20 min
-    assertEquals(30_000, s.sessionElapsedMs());
+    State s = play(ScreenTime.startSession(fresh(), LIMITS, T0, TZ), T0, 10 * MIN);
+    // Away for 3 minutes: not play (never added), and a rest — a 15th of the 45 gives back a 15th of 15 minutes: 1 minute.
+    s = ScreenTime.heartbeat(s, LIMITS, T0 + 13 * MIN, TZ, null);
+    assertEquals(9 * MIN, s.sessionElapsedMs());
   }
 
   @Test
@@ -202,6 +202,34 @@ class ScreenTimeTest {
     assertEquals(2, back.minutesUsedToday());
     assertEquals(900L, left(back, LIMITS, later, "remaining_time_seconds"));
     assertEquals(58L * 60, left(back, LIMITS, later, "daily_remaining_seconds"));
+  }
+
+  @Test
+  void aDeviceThatFellAsleepWithTheGameOpenRestsToo() {
+    // Six minutes played, then the laptop slept for 9 minutes with the tab still open: the first ping on waking
+    // is not play (nothing banked) and the rest is given back — a fifth of the 45 minutes, three minutes.
+    State s = play(ScreenTime.startSession(fresh(), LIMITS, T0, TZ), T0, 6 * MIN);
+    long woke = T0 + 6 * MIN + 9 * MIN;
+    s = ScreenTime.heartbeat(s, LIMITS, woke, TZ, null);
+    assertEquals(3 * MIN, s.sessionElapsedMs());
+    assertEquals(woke, s.lastHeartbeatAt());
+    assertEquals(12L * 60, left(s, LIMITS, woke, "remaining_time_seconds"));
+  }
+
+  @Test
+  void theScreenIsToldHowLongTheChildHasBeenAway() {
+    State s = play(ScreenTime.startSession(fresh(), LIMITS, T0, TZ), T0, 6 * MIN);
+    assertEquals(0, ScreenTime.restedMs(s, T0 + 6 * MIN), "play is going on");
+    s = ScreenTime.heartbeat(s, LIMITS, T0 + 6 * MIN, TZ, SessionEnd.PAUSE);
+    assertEquals(4 * MIN, ScreenTime.restedMs(s, T0 + 10 * MIN));
+    assertEquals(4 * MIN, ((Map<?, ?>) ScreenTime.describe(s, LIMITS, T0 + 10 * MIN).get("screen_time")).get("restedMs"));
+
+    // What is shown after a rest was given back counts on from that moment, not from the old one.
+    long soon = T0 + 6 * MIN + 9 * MIN;
+    State shown = ScreenTime.refillIfRested(s, LIMITS, soon);
+    assertEquals(0, ScreenTime.restedMs(shown, soon));
+    assertEquals(2 * MIN, ScreenTime.restedMs(shown, soon + 2 * MIN));
+    assertEquals(0, ScreenTime.restedMs(fresh(), T0 + 5 * MIN), "a full tank is owed nothing");
   }
 
   @Test

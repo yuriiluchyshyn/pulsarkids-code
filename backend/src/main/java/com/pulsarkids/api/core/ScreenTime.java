@@ -151,9 +151,11 @@ public final class ScreenTime {
    * than the heartbeat window is not a rest — it is the same play going on.
    *
    * `lastHeartbeatAt` is the last beat of a session that was never paused (app
-   * killed, phone locked); `lastSessionEndedAt` the moment it was paused. This
-   * is only ever stored by `startSession`, which opens a new heartbeat window at
-   * once — the mark a later rest is measured from — so no rest is counted twice.
+   * killed, phone locked); `lastSessionEndedAt` the moment it was paused. Once a
+   * rest has been given back, the mark moves to `now` (`lastHeartbeatAt`): the
+   * rest that is left is measured from there, so no rest is counted twice —
+   * and a screen that shows this state (nothing of it stored) goes on counting
+   * from the right moment.
    */
   public static State refillIfRested(State state, Limits limits, long now) {
     Long lastPlay = state.lastHeartbeatAt() != null ? state.lastHeartbeatAt() : state.lastSessionEndedAt();
@@ -169,7 +171,18 @@ public final class ScreenTime {
         state.sessionElapsedMs() - back,
         state.cooldownUntil(),
         state.lastSessionEndedAt(),
-        null);
+        now);
+  }
+
+  /**
+   * How long the child has been away from the game, as of `now` — what the
+   * screen needs to go on giving the tank back between two calls to the server.
+   * 0 when nothing is owed back (a full tank, or play is going on).
+   */
+  public static long restedMs(State state, long now) {
+    Long lastPlay = state.lastHeartbeatAt() != null ? state.lastHeartbeatAt() : state.lastSessionEndedAt();
+    if (!(state.sessionElapsedMs() > 0) || lastPlay == null) return 0;
+    return Math.max(0, now - lastPlay);
   }
 
   private static Long secs(double ms) {
@@ -192,6 +205,7 @@ public final class ScreenTime {
             Fields.DAY_KEY, state.dayKey(),
             Fields.MINUTES_USED_TODAY, Json.tidy(state.minutesUsedToday()),
             Fields.SESSION_ELAPSED_MS, Json.tidy(state.sessionElapsedMs()),
+            Fields.RESTED_MS, restedMs(state, now),
             Fields.LAST_SESSION_ENDED_AT, state.lastSessionEndedAt()));
   }
 
@@ -215,8 +229,10 @@ public final class ScreenTime {
 
     if (next.lastHeartbeatAt() != null) {
       long gap = now - next.lastHeartbeatAt();
-      // A longer gap means the app was backgrounded/closed — that is not play.
-      if (gap > 0 && gap <= HEARTBEAT_MAX_GAP_MS) next = next.withElapsed(next.sessionElapsedMs() + gap);
+      // A longer gap means the app was backgrounded/closed (a device that fell
+      // asleep with the game open) — that is not play, it is a rest: give it back.
+      if (gap > HEARTBEAT_MAX_GAP_MS) next = refillIfRested(next, limits, now);
+      else if (gap > 0) next = next.withElapsed(next.sessionElapsedMs() + gap);
     }
     next = next.withHeartbeat(end == SessionEnd.PAUSE ? null : now);
     // Remember when play stopped: a long enough break refills the tank.

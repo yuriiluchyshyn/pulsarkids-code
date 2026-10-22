@@ -227,6 +227,8 @@ public class AccountService {
             // Never running on load: the client opens a segment via /session/start.
             Fields.SESSION_STARTED_AT, null,
             Fields.COOLDOWN_UNTIL, rested.cooldownUntil(),
+            // How long the child has been away: the screen goes on giving the tank back from here.
+            Fields.RESTED_MS, ScreenTime.restedMs(rested, now),
             Fields.LAST_SESSION_ENDED_AT, sc.getLastSessionEndedAt()));
   }
 

@@ -253,7 +253,7 @@ class ApiTest {
     // A child who has never played: today, a full tank.
     assertTrue(marko.at("/screenTime/dayKey").asText().matches("\\d{4}-\\d\\d-\\d\\d"));
     ((com.fasterxml.jackson.databind.node.ObjectNode) marko.get("screenTime")).remove("dayKey");
-    assertEquals(json("{'minutesUsedToday':0,'sessionElapsedMs':0,'sessionStartedAt':null,'cooldownUntil':null,'lastSessionEndedAt':null}"), marko.get("screenTime"));
+    assertEquals(json("{'minutesUsedToday':0,'sessionElapsedMs':0,'sessionStartedAt':null,'cooldownUntil':null,'restedMs':0,'lastSessionEndedAt':null}"), marko.get("screenTime"));
 
     JsonNode olia = state.at("/children/1");
     assertEquals(json("{'name':'Оля','nickname':'','pin':'','email':'','password':'','gender':'girl'}"), olia.get("profile"));

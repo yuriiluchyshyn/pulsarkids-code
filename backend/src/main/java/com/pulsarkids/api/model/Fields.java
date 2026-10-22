@@ -219,6 +219,7 @@ public final class Fields {
   public static final String REPLIES = "replies";
   public static final String REPLY = "reply";
   public static final String RESEND = "resend";
+  public static final String RESTED_MS = "restedMs";
   public static final String RETURN_URL = "returnUrl";
   public static final String REWARD = "reward";
   public static final String S = "s";
