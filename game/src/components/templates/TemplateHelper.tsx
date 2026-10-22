@@ -3,6 +3,7 @@ import type { TemplatePayload } from '@/core/game/templates/types';
 import { ClueHint } from './ClueHint';
 import { CountingTowers } from './CountingTowers';
 import { GroupsHint } from './GroupsHint';
+import { SharePie } from './SharePie';
 import styles from './TemplateHelper.module.css';
 
 /**
@@ -33,7 +34,13 @@ export function TemplateHelper({ task }: GameViewProps) {
   if (!counting) return null;
   return (
     <div className={styles.helper}>
-      {counting.kind === 'groups' ? <GroupsHint rows={counting.rows} cols={counting.cols} /> : <CountingTowers count={counting.count} split={counting.split} />}
+      {counting.kind === 'groups' ? (
+        <GroupsHint rows={counting.rows} cols={counting.cols} />
+      ) : counting.kind === 'share' ? (
+        <SharePie total={counting.total} parts={counting.parts} />
+      ) : (
+        <CountingTowers count={counting.count} split={counting.split} crossed={counting.crossed} />
+      )}
     </div>
   );
 }

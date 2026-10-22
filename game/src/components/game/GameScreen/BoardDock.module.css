@@ -169,3 +169,70 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* The buttons of the help answer a touch: they tint on hover, sink and light up while pressed, and the chevron turns. */
+.foldedBar,
+.hintBarFold,
+.replay,
+.close {
+  transition:
+    background-color 0.16s ease,
+    transform 0.14s ease;
+}
+.foldedBar,
+.hintBarFold {
+  border-radius: 999px;
+}
+.foldedBar:hover,
+.hintBarFold:hover {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.foldedBar:active,
+.hintBarFold:active {
+  background: color-mix(in srgb, var(--primary) 32%, transparent);
+  transform: scale(0.96);
+}
+.foldedBar:focus-visible,
+.hintBarFold:focus-visible,
+.replay:focus-visible,
+.close:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.replay:hover {
+  filter: brightness(1.08);
+}
+.replay:active {
+  transform: scale(0.88);
+  filter: brightness(1.2);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+.close:hover {
+  background: color-mix(in srgb, var(--surface-ink) 16%, transparent);
+}
+.close:active {
+  transform: scale(0.86);
+  background: color-mix(in srgb, var(--surface-ink) 28%, transparent);
+}
+/* The chevron turns over while the bar is pressed: up becomes down, down becomes up. */
+.chevron,
+.chevronDown {
+  display: inline-block;
+  transition: transform 0.22s ease;
+}
+.foldedBar:active .chevron {
+  transform: translateY(-3px) rotate(180deg);
+}
+.hintBarFold:active .chevronDown {
+  transform: translateY(3px) rotate(0deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .foldedBar,
+  .hintBarFold,
+  .replay,
+  .close,
+  .chevron,
+  .chevronDown {
+    transition: none;
+  }
+}

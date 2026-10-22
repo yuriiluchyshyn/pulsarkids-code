@@ -928,6 +928,7 @@
       "other": "{count} rzędu · po {cols} w każdym"
     },
     "dot": "Kółeczko",
+    "share": "{total} kółeczek podzielonych na {parts} równe części",
     "oldest": "najdawniejsze",
     "newest": "najnowsze",
     "seqGuide": "Podpowiedź: cała kolejność po kolei",

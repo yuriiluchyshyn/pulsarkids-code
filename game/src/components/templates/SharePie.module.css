@@ -1,0 +1,64 @@
+/* Division as a share: a heap of dots, then a circle cut into sectors with the same number in each (`SharePie.tsx`). */
+.pie {
+  display: block;
+  width: clamp(230px, 72vw, 320px);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.ground {
+  fill: color-mix(in srgb, var(--ring) 10%, transparent);
+  cursor: pointer;
+}
+
+.sector {
+  stroke: color-mix(in srgb, var(--surface-ink) 45%, transparent);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.rim {
+  fill: none;
+  stroke: color-mix(in srgb, var(--surface-ink) 55%, transparent);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+/* The dots are the multiplication's dots. */
+.dot {
+  fill: color-mix(in srgb, var(--ring) 32%, var(--surface));
+  stroke: color-mix(in srgb, var(--surface-ink) 25%, transparent);
+  stroke-width: 1;
+  cursor: pointer;
+}
+
+.on {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 60%, transparent));
+}
+
+/* A dot left over: dashed, because it is about to be cut. */
+.leftover {
+  fill: color-mix(in srgb, #f97316 18%, transparent);
+  stroke: #f97316;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+/* The dot a piece was cut from: its outline, and the piece filled in it. */
+.ring {
+  fill: none;
+  stroke: #f97316;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+/* A piece of a cut dot. */
+.piece {
+  fill: color-mix(in srgb, #f97316 55%, transparent);
+  stroke: #ea580c;
+  stroke-width: 1.5;
+  pointer-events: none;
+}

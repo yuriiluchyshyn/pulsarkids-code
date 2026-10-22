@@ -42,11 +42,12 @@ interface Row {
 function countingFor(a: number, b: number, op: MathOp, answer: number): Counting {
   // Multiplication: `a` groups of `b` dots.
   if (op === '×') return { kind: 'groups', rows: a, cols: b };
-  // Division a ÷ b: `a` dots shared into `b` groups — each holds the answer.
-  if (op === '÷') return { kind: 'groups', rows: b, cols: answer };
-  // Addition: the two numbers as two colours of cubes, counted together.
+  // Division a ÷ b: the `a` dots shared out into `b` sectors of a circle — each holds the answer.
+  if (op === '÷') return b >= 2 && b <= 10 && a <= 100 ? { kind: 'share', total: a, parts: b } : { kind: 'groups', rows: b, cols: answer };
+  // Addition: the two numbers as two colours of dots, counted together.
   if (op === '+') return { kind: 'towers', count: a + b, split: { a, b } };
-  return { kind: 'towers', count: answer };
+  // Subtraction: all the dots there were, the ones taken away crossed out.
+  return { kind: 'towers', count: a, crossed: b };
 }
 
 const row = (tokens: ExprToken[]): Row => ({ tokens, answer: solve(tokens)?.answer ?? 0 });
@@ -303,7 +304,8 @@ export function mentalTask(config: TaskConfig, shape: TaskShape): TaskInstance<G
         options: buildNumberOptions(answer, choicesCount, optionSpread(step)).map((value) => ({ id: String(value), glyphs: [String(value)] })),
         correctId: String(answer),
         counting: countingFor(a, b, op, answer),
-        hint: T.mental.hint(a, b, op),
+        // A difference and a share are told over their own pictures (crossed-out dots, a circle in sectors).
+        hint: op === '÷' ? T.arith.count('div', a, b) : op === '-' ? T.arith.count('sub', a, b) : T.mental.hint(a, b, op),
       },
     };
   }

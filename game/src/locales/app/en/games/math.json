@@ -6905,6 +6905,11 @@
   },
   "arith": {
     "prompt": "What is {sum}?",
+    "count": {
+      "sub": "There were {a} dots. The {b} crossed out are taken away. Count how many are left.",
+      "div": "Here are all {a} dots. Share them equally into {b} parts. How many dots are in each part?",
+      "divRest": "Here are all {a} dots. Share them equally into {b} parts. The dot that is left over is cut up equally between the parts. How much is in each part?"
+    },
     "verbs": {
       "add": "add",
       "sub": "subtract",

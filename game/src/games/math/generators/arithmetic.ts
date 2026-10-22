@@ -41,6 +41,8 @@ export const arithmeticSteps = (game: Game): number => PACKS[game].steps;
 
 /** The most cubes (or dots) the helper below the board lays out: more cannot be counted by touch. */
 const COUNT_MAX = 100;
+/** The most sectors a circle is cut into. */
+const SECTORS_MAX = 10;
 
 /** The sign of a pack as the game's short hint knows it. */
 const SIGNS: Record<Op, MathOp> = { '+': '+', '-': '-', '*': '×', '/': '÷' };
@@ -51,15 +53,17 @@ const SIGNS: Record<Op, MathOp> = { '+': '+', '-': '-', '*': '×', '/': '÷' };
  * game always had; it stands under the board in place of a ladder of hints.
  */
 function countingOf(game: Game, sum: Sum, answer: Term): Counting | undefined {
-  if (sum.terms.length !== 2 || ![...sum.terms, answer].every((t) => t.kind === 'int' && t.q.n >= 0)) return undefined;
+  if (sum.terms.length !== 2 || !sum.terms.every((t) => t.kind === 'int' && t.q.n >= 0)) return undefined;
   const a = sum.terms[0].q.n;
   const b = sum.terms[1].q.n;
-  const out = answer.q.n;
+  if (answer.q.n < 0) return undefined;
   if (game === 'add') return a > 0 && b > 0 && a + b <= COUNT_MAX ? { kind: 'towers', count: a + b, split: { a, b } } : undefined;
-  // Nothing left is nothing to lay out: the cubes there were are all taken away.
-  if (game === 'sub') return a > 0 && a <= COUNT_MAX ? { kind: 'towers', count: out > 0 ? out : a } : undefined;
+  // All the dots there were, and the ones taken away crossed out — also when nothing is left.
+  if (game === 'sub') return a > 0 && a <= COUNT_MAX ? { kind: 'towers', count: a, crossed: b } : undefined;
   if (game === 'mul') return a > 0 && b > 0 && a * b <= COUNT_MAX ? { kind: 'groups', rows: a, cols: b } : undefined;
-  return out > 0 && b > 0 && a <= COUNT_MAX ? { kind: 'groups', rows: b, cols: out } : undefined;
+  // A share: the whole group, cut into as many sectors as the divisor — a remainder cut up between them.
+  if (a < 1 || b < 1 || a > COUNT_MAX) return undefined;
+  return b === 1 ? { kind: 'groups', rows: 1, cols: a } : b <= SECTORS_MAX ? { kind: 'share', total: a, parts: b } : undefined;
 }
 
 /**
@@ -87,7 +91,12 @@ function taskOf(game: Game, row: PackRow, lang: LangCode | undefined): TaskInsta
   // Something to count keeps the game's own short hint; the rest is told in a few lines at once.
   const kind = classify(game, sum, answer);
   const rungs = T.hints(game, kind, sum, answer);
-  const hint = counting ? mathTexts(lang).mental.hint(sum.terms[0].q.n, sum.terms[1].q.n, SIGNS[sum.ops[0]]) : rungs.join(' ');
+  const [first, second] = [sum.terms[0].q.n, sum.terms[1].q.n];
+  const hint = !counting
+    ? rungs.join(' ')
+    : counting.kind === 'share' || (game === 'sub' && counting.kind === 'towers')
+      ? T.count(game === 'sub' ? 'sub' : 'div', first, second)
+      : mathTexts(lang).mental.hint(first, second, SIGNS[sum.ops[0]]);
 
   // What a child cannot count out is drawn: the elevator for the numbers below zero and for a line of adding, stepping
   // stones for a line of multiplying or sharing, the badges of the signs, columns, lines of zeros and parts, strips of

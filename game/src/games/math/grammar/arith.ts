@@ -19,6 +19,8 @@ export interface ArithJson {
   places: string[];
   /** What a hint says, kind by kind: three rungs (or, for a few kinds, a set of named lines). `hints` of `add` and `sub` differ in a few kinds. */
   hints: Record<string, unknown>;
+  /** What is said over the dots a child counts out: for a difference, and for a share with and without a remainder (`divRest`). */
+  count: { sub: string; div: string; divRest: string };
   /** The intros of each game's path, by the level they begin on. */
   add: { intros: Record<string, string> };
   sub: { intros: Record<string, string> };
@@ -478,6 +480,7 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
     sign: (op) => SIGN[op],
     speak: (t) => (t.q.n < 0 || t.kind === 'dec' || (t.q.d === 1 && Math.abs(t.q.n) >= 10_000) ? spoken(t) : undefined),
     hints,
+    count: (game, a, b) => fill(game === 'sub' ? J.count.sub : a % b === 0 ? J.count.div : J.count.divRest, { a, b }),
     introAt: (game, level) => J[game].intros[String(level)],
   };
 }

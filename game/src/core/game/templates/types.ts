@@ -39,10 +39,15 @@ export interface PieValue {
 
 /**
  * Something to count by touch, offered in the helper panel when the child
- * needs it: cubes in towers of ten (two colours for the two numbers of a sum)
- * or equal rows of dots (multiplication and division).
+ * needs it: dots in rows of ten (two colours for the two numbers of a sum; a
+ * difference crosses out the ones taken away), equal rows of dots
+ * (multiplication), or a whole group shared out into equal sectors of a circle
+ * (division; what does not divide is cut up).
  */
-export type Counting = { kind: 'towers'; count: number; split?: { a: number; b: number } } | { kind: 'groups'; rows: number; cols: number };
+export type Counting =
+  | { kind: 'towers'; count: number; split?: { a: number; b: number }; crossed?: number }
+  | { kind: 'groups'; rows: number; cols: number }
+  | { kind: 'share'; total: number; parts: number };
 
 /** A time shown on an analogue clock face (`h` 1–12, `m` 0–59). */
 export interface ClockTime {

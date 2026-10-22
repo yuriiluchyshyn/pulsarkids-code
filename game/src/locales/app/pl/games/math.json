@@ -7290,6 +7290,11 @@
   },
   "arith": {
     "prompt": "Ile to jest {sum}?",
+    "count": {
+      "sub": "Było {a} kółeczek. Przekreślone {b} zabieramy. Policz, ile zostało.",
+      "div": "Oto wszystkie {a} kółeczek. Dzielimy je po równo na {b} części. Ile kółeczek jest w każdej części?",
+      "divRest": "Oto wszystkie {a} kółeczek. Dzielimy je po równo na {b} części. Kółeczko, które zostało, rozcinamy po równo między części. Ile jest w każdej części?"
+    },
     "verbs": {
       "add": "dodajemy",
       "sub": "odejmujemy",

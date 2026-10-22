@@ -217,6 +217,8 @@ export interface ArithTexts {
   scene(game: Game, kind: HintKind, sum: Sum, answer: Term): SceneScript | undefined;
   /** The intro that begins on `level` of a game's path. */
   introAt(game: Game, level: number): string | undefined;
+  /** What is said over the dots of a difference (the crossed-out ones) or of a share (`a` dots into `b` parts). */
+  count(game: 'sub' | 'div', a: number, b: number): string;
 }
 
 /** «Більше, менше, дорівнює» — its tasks come from a content pack (`content/compare.ts`). */

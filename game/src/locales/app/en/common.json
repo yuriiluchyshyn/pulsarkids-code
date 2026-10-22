@@ -886,6 +886,7 @@
       "other": "{count} rows · {cols} in each"
     },
     "dot": "Dot",
+    "share": "{total} dots shared into {parts} equal parts",
     "oldest": "oldest",
     "newest": "newest",
     "seqGuide": "Hint: the whole sequence in order",
