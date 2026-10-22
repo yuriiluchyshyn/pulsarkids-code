@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useGameStore, type ScreenTimeState, type TimeControl } from '@/core/child/store/useGameStore';
+import { refillIfRested } from '@/core/child/time/refill';
 
 /**
  * Pure screen-time maths shared by the in-game fuel engine and the always-on
@@ -26,9 +27,11 @@ export interface ScreenTimeComputed {
 
 export function computeScreenTime(
   timeControl: TimeControl,
-  screenTime: ScreenTimeState,
+  rawScreenTime: ScreenTimeState,
   now: number,
 ): ScreenTimeComputed {
+  // Time away from the game gives the tank back, little by little — also on the hub.
+  const screenTime = refillIfRested(timeControl, rawScreenTime, now);
   const sessionMs = Math.max(1, timeControl.sessionDurationMinutes) * 60_000;
   const start = screenTime.sessionStartedAt;
   // Only the live running segment advances; `sessionElapsedMs` is time banked

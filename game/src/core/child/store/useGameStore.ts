@@ -8,6 +8,7 @@ import {
 } from '@/core/audio/voiceChannels';
 import { clampStep, pathKey } from '@/core/child/progress/path';
 import { playsKey } from '@/core/child/progress/plays';
+import { refillIfRested } from '@/core/child/time/refill';
 import { balanceOf, itemCost, lossKey, ownedKey, sellPrice, stationCost, stationKey } from '@/core/child/world/world';
 import { keysOf } from '@/core/child/world/games';
 import { DEFAULT_CURRENCY, isCurrency, type CurrencyId } from '@/core/game/content/currency';
@@ -163,6 +164,12 @@ export interface ScreenTimeState {
   cooldownUntil: number | null;
   /** Epoch ms the last session ended (parent insight). */
   lastSessionEndedAt: number | null;
+  /**
+   * Epoch ms (this device's clock) the child stopped playing with part of the
+   * tank still used — what the time away is measured from while it gives the
+   * tank back (`refillIfRested`). Null while playing or when nothing is owed.
+   */
+  restFromAt: number | null;
 }
 
 /**
@@ -304,6 +311,8 @@ export interface ServerScreenTime {
     minutesUsedToday: number;
     sessionElapsedMs: number;
     lastSessionEndedAt: number | null;
+    /** How long the child has been away, ms (the server's clock only measures it). Absent on an older server. */
+    restedMs?: number;
   };
 }
 
@@ -404,6 +413,7 @@ function createScreenTime(): ScreenTimeState {
     sessionElapsedMs: 0,
     cooldownUntil: null,
     lastSessionEndedAt: null,
+    restFromAt: null,
   };
 }
 
@@ -535,12 +545,15 @@ function migrateChild(raw: Record<string, unknown>): ChildState {
  */
 function migrateScreenTime(raw: unknown, base: ScreenTimeState): ScreenTimeState {
   if (!raw || typeof raw !== 'object') return base;
-  const merged = { ...base, ...(raw as Partial<ScreenTimeState>) };
+  const { restedMs, ...saved } = raw as Partial<ScreenTimeState> & { restedMs?: unknown };
+  const merged = { ...base, ...saved };
   return {
     ...merged,
     sessionElapsedMs: Math.max(0, merged.sessionElapsedMs ?? 0),
     // Treat a reload as a pause: drop the stale running segment.
     sessionStartedAt: null,
+    // The server says how long the child has been away; the time away goes on from there.
+    restFromAt: typeof restedMs === 'number' && Number.isFinite(restedMs) ? Date.now() - Math.max(0, restedMs) : null,
   };
 }
 
@@ -809,6 +822,11 @@ export const useGameStore = create<GameState>()((set) => ({
           lastSessionEndedAt: view.screen_time.lastSessionEndedAt,
           cooldownUntil,
           sessionStartedAt: running && !view.in_cooldown ? now : null,
+          // Away, with part of the tank used: the server says for how long, and the tank goes on filling from there.
+          restFromAt:
+            running || view.in_cooldown || typeof view.screen_time.restedMs !== 'number'
+              ? null
+              : now - Math.max(0, view.screen_time.restedMs),
         },
       };
       const children = s.children.map((ch) => (ch.id === childId ? next : ch));
@@ -828,7 +846,8 @@ export const useGameStore = create<GameState>()((set) => ({
       if (!c) return {};
       const now = Date.now();
       const key = todayKey();
-      const st = c.screenTime;
+      // The time away has given part of the tank back (the server confirms it a moment later).
+      const st = refillIfRested(c.settings.timeControl, c.screenTime, now);
       // Still resting — never start mid-cooldown.
       if (st.cooldownUntil && now < st.cooldownUntil) return {};
       const dayRolled = st.dayKey !== key;
@@ -844,6 +863,7 @@ export const useGameStore = create<GameState>()((set) => ({
           sessionElapsedMs: dayRolled ? 0 : st.sessionElapsedMs,
           sessionStartedAt: now,
           cooldownUntil: null,
+          restFromAt: null,
         },
       });
     }),
@@ -868,6 +888,8 @@ export const useGameStore = create<GameState>()((set) => ({
           minutesUsedToday: dayRolled ? 0 : st.minutesUsedToday,
           sessionElapsedMs: (dayRolled ? 0 : st.sessionElapsedMs) + segmentMs,
           sessionStartedAt: null,
+          // From now on the time away gives the tank back.
+          restFromAt: now,
         },
       });
     }),
@@ -891,6 +913,7 @@ export const useGameStore = create<GameState>()((set) => ({
           sessionElapsedMs: 0,
           lastSessionEndedAt: now,
           cooldownUntil: now + cooldownMs,
+          restFromAt: null,
         },
       });
     }),
@@ -907,6 +930,7 @@ export const useGameStore = create<GameState>()((set) => ({
           sessionElapsedMs: 0,
           cooldownUntil: null,
           lastSessionEndedAt: null,
+          restFromAt: null,
         },
       })),
     ),
