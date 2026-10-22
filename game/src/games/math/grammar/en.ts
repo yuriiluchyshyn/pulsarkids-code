@@ -1,5 +1,6 @@
 import { LANGUAGES } from '@/core/language';
-import { numberWords } from '@/core/language/en';
+import { num, numberWords } from '@/core/language/en';
+import { say } from '@/core/language/marks';
 import { clockExplain, partOfDay } from './clockExplain';
 import type { CurrencyId } from '@/core/game/content/currency';
 import type { MathTexts, MeasureWords, Shape } from '@/games/math/grammar/types';
@@ -7,6 +8,7 @@ import { divisibleBeats } from './divisible';
 import { fractionsHelp } from './helps';
 import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
+import { stripTexts } from './strips';
 import J from '@/locales/app/en/games/math.json';
 import { chainTexts } from './expr';
 import { arithTexts } from './arith';
@@ -14,6 +16,12 @@ import { arithTexts } from './arith';
 /** The Math galaxy in English. */
 
 const { fraction, sign } = LANGUAGES.en;
+/** How the strips help says its fractions and numbers: «1/5» is shown, «one fifth» is said. */
+const STRIP_SPEECH = {
+  part: (f: { n: number; d: number }) => say(`${f.n}/${f.d}`, fraction(f.n, f.d)),
+  parts: (n: number) => num(n),
+  count: (n: number) => num(n),
+};
 const s = (n: number, one: string, many = fill(J.s, { one })) => `${n} ${n === 1 ? one : many}`;
 const measure = (big: string, bigOne: string, small: string, smallMany: string, rule: string, bigMany = fill(J.measure, { bigOne })): MeasureWords => ({
   big,
@@ -72,13 +80,7 @@ export const en: MathTexts = {
   fractionOps: {
     intro: J.fractionOps.intro,
     prompt: (a, op, b) => fill(J.fractionOps.prompt, { a: fraction(a.n, a.d), op: sign(op), b: fraction(b.n, b.d) }),
-    barFirst: (a) => fill(J.fractionOps.barFirst, { d: a.d, n: a.n, a: fraction(a.n, a.d) }),
-    barAdd: (b) => fill(J.fractionOps.barAdd, { n: b.n, d: b.d }),
-    barTake: (b) => fill(J.fractionOps.barTake, { n: b.n, d: b.d }),
-    barCut: (a, b, d) => fill(J.fractionOps.barCut, { d, a: fraction(a.n, a.d), b: fraction(b.n, b.d), an: fraction(a.n * (d / a.d), d), bn: fraction(b.n * (d / b.d), d) }),
-    barSameTotal: (total) => fill(J.fractionOps.barSameTotal, { n: total.n, d: total.d }),
-    barTotal: (total) => fill(J.fractionOps.barTotal, { n: total.n, d: total.d }),
-    barReduced: (total, simpler) => fill(J.fractionOps.barReduced, { total: fraction(total.n, total.d), simpler: fraction(simpler.n, simpler.d) }),
+    ...stripTexts(J.fractionOps, STRIP_SPEECH),
   },
 
   compare: compareTexts(J.compare, LANGUAGES.en, false),

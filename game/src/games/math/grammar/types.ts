@@ -85,9 +85,15 @@ export interface MathTexts {
     barTake(b: Fraction): string;
     /** Two strips cut differently, re-cut into `d` parts each. */
     barCut(a: Fraction, b: Fraction, d: number): string;
-    /** The result when the bottoms were the same from the start — the bottom did not move. */
-    barSameTotal(total: Fraction): string;
-    barTotal(total: Fraction): string;
+    /** The parts of the second strip move onto the first (adding), or go out of it (taking away). */
+    barMove(op: '+' | '−'): string;
+    /**
+     * The result when the bottoms were the same from the start — the bottom did not move. `a` and `b` are the two
+     * fractions as they stand on the strips, `total` what they make.
+     */
+    barSameTotal(a: Fraction, b: Fraction, total: Fraction, op: '+' | '−'): string;
+    /** The result once the bottoms have been made the same: only the top numbers are worked. */
+    barTotal(a: Fraction, b: Fraction, total: Fraction, op: '+' | '−'): string;
     /** The same result written more simply: «4 з 6 — це те саме, що 2 з 3.» */
     barReduced(total: Fraction, simpler: Fraction): string;
   };

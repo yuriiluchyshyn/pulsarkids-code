@@ -7,6 +7,8 @@ import { divisibleBeats } from './divisible';
 import { fractionsHelp } from './helps';
 import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
+import { say } from '@/core/language/marks';
+import { stripTexts } from './strips';
 import J from '@/locales/app/pl/games/math.json';
 import { chainTexts } from './expr';
 import { arithTexts } from './arith';
@@ -29,6 +31,13 @@ const measure = (big: string, bigForms: readonly [string, string, string], small
 });
 
 const { fraction, sign } = LANGUAGES.pl;
+/** How the strips help says its fractions and numbers: «1/5» is shown, «jedna piąta» is said. */
+const STRIP_SPEECH = {
+  // «Zamalowano jedną piątą»: a single part stands in the accusative; from two up it sounds as the nominative.
+  part: (f: { n: number; d: number }, acc = false) => say(`${f.n}/${f.d}`, acc && f.n === 1 ? `jedną ${ordinalWords(f.d, 'f-acc')}` : fraction(f.n, f.d)),
+  parts: (n: number) => num(n, 'f'),
+  count: (n: number) => num(n),
+};
 const SQUARES = [J.SQUARES[0], J.SQUARES[1], J.SQUARES[2]] as const;
 const SHAPES: Record<Shape, string> = J.SHAPES;
 const OPS = J.OPS;
@@ -85,13 +94,7 @@ export const pl: MathTexts = {
     intro: J.fractionOps.intro,
     // «podzielić przez jedną drugą» — after «przez» a single part stands in the accusative.
     prompt: (a, op, b) => fill(J.fractionOps.prompt[1], { a: fraction(a.n, a.d), op: sign(op), op2: op === '÷' && b.n === 1 ? fill(J.fractionOps.prompt[2], { b: ordinalWords(b.d, 'f-acc') }) : fraction(b.n, b.d) }),
-    barFirst: (a) => fill(J.fractionOps.barFirst, { d: a.d, n: a.n, a: fraction(a.n, a.d) }),
-    barAdd: (b) => fill(J.fractionOps.barAdd, { n: b.n, d: b.d }),
-    barTake: (b) => fill(J.fractionOps.barTake, { n: b.n, d: b.d }),
-    barCut: (a, b, d) => fill(J.fractionOps.barCut, { d, a: fraction(a.n, a.d), b: fraction(b.n, b.d), an: fraction(a.n * (d / a.d), d), bn: fraction(b.n * (d / b.d), d) }),
-    barSameTotal: (total) => fill(J.fractionOps.barSameTotal, { n: total.n, d: total.d }),
-    barTotal: (total) => fill(J.fractionOps.barTotal, { n: total.n, d: total.d }),
-    barReduced: (total, simpler) => fill(J.fractionOps.barReduced, { total: fraction(total.n, total.d), simpler: fraction(simpler.n, simpler.d) }),
+    ...stripTexts(J.fractionOps, STRIP_SPEECH),
   },
 
   compare: compareTexts(J.compare, LANGUAGES.pl, true),

@@ -1872,12 +1872,22 @@
       "1": "Oblicz: {a} {op} {op2}",
       "2": "jedną {b}"
     },
-    "barFirst": "Oto pasek podzielony na jednakowe części — jest ich {d}. Zamalowane: {n} z {d}, czyli {a}.",
-    "barAdd": "Teraz dołącza drugi pasek: jeszcze {n} z {d}.",
-    "barTake": "Teraz zabieramy {n} z {d}: tyle części gaśnie.",
-    "barCut": "Części są różnej wielkości, więc nie da się ich złożyć. Pokrójmy oba paski na {d}: {a} to {an}, a {b} to {bn}. Teraz części są takie same!",
-    "barSameTotal": "Teraz zamalowane: {n} z {d}. Dolna liczba się nie zmieniła — części są jednakowe, policzyliśmy je tylko razem.",
-    "barTotal": "Razem — {n} z {d}.",
+    "barFirst": "Oto pasek. Podzielono go na jednakowe części, jest ich {d}. Zamalowano {a}.",
+    "barAdd": "Dodajmy jeszcze {b}: oto drugi pasek.",
+    "barTake": "Teraz odejmijmy {b}: oto drugi pasek.",
+    "barCut": "Części różnej wielkości trudno złożyć. Pokrójmy oba paski na drobniejsze, jednakowe części: teraz jest ich {d}. {a} to {an}, a {b} to {bn}.",
+    "barMove": {
+      "add": "Przenosimy zamalowane kawałki na pierwszy pasek, obok tych, które już są zamalowane.",
+      "take": "Te kawałki przenosimy na pierwszy pasek i one gasną."
+    },
+    "barSameTotal": {
+      "add": "Razem {total}. Dodajemy górne liczby: {x} plus {y} to {z}. Dolna liczba zostaje, bo części są jednakowe.",
+      "take": "Zostaje {total}. Odejmujemy górne liczby: {x} minus {y} to {z}. Dolna liczba zostaje, bo części są jednakowe."
+    },
+    "barTotal": {
+      "add": "Teraz części są jednakowe. Dodajemy górne liczby: {x} plus {y} to {z}. Razem {total}.",
+      "take": "Teraz części są jednakowe. Odejmujemy górne liczby: {x} minus {y} to {z}. Zostaje {total}."
+    },
     "barReduced": "A {total} to dokładnie to samo co {simpler}: ten sam pasek, tylko zapisany krócej."
   },
   "compare": {

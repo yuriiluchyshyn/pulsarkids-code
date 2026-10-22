@@ -10,5 +10,6 @@ export * from './letters.ts';
 export * from './numbers.ts';
 export * from './phrase.ts';
 export * from './voice.ts';
+export { fractionWords } from './math.ts';
 
 export const uk: Language = { ...config, voiced, stress, letterName, sign, fraction };

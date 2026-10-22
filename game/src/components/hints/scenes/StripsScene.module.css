@@ -2,56 +2,60 @@
 .strips {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
 }
 
-/* A strip and the fraction it stands for, side by side. */
-.row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/*
+ * The board the parts lie on. Every part and every empty place is put by three numbers: its row, its column and
+ * how many columns its strip has (`--d`). The place is a function of them, so when a part's numbers change in the
+ * next stage the browser moves it there (the `transition` of `.cell`) instead of drawing it anew.
+ */
+.board {
+  --h: clamp(26px, 7vw, 34px);
+  --rowgap: 12px;
+  /* Room on the left for the fraction a strip stands for, with its sign. */
+  --lead: clamp(3.4rem, 15vw, 4.2rem);
+  position: relative;
+  width: 100%;
+  height: calc(var(--rows) * var(--h) + (var(--rows) - 1) * var(--rowgap));
 }
 
-/* The fraction, written the way the board writes it: the top number over the bottom one. */
-.frac {
-  flex: 0 0 auto;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 1.6em;
-  font-size: clamp(0.95rem, 4vw, 1.15rem);
-  font-weight: 800;
-  line-height: 1.05;
-  color: var(--surface-ink);
+/*
+ * A place or a part sits at the left end of the board and is carried to its column and row by a `transform`
+ * (a percentage of its own size, so a column is one width and a gap, a row one height and a gap): only
+ * transforms and opacity are animated, as everywhere in the game.
+ */
+.cell {
+  --w: calc((100% - var(--lead) - (var(--d) - 1) * var(--gap)) / var(--d));
+  position: absolute;
+  left: var(--lead);
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  transform: translate(calc(var(--col) * (100% + var(--gap))), calc(var(--row) * (100% + var(--rowgap))));
+  transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.25, 1);
 }
 
-.fracBar {
-  width: 1.1em;
-  height: 2px;
-  margin: 2px 0;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-/* The strip itself: one row of equal parts, however many the bottom number asks for. */
-.strip {
-  display: flex;
-  flex: 1 1 auto;
-  gap: 3px;
-  height: clamp(26px, 7vw, 34px);
-}
-
-/* Cut very fine (a common bottom of twenty or thirty): the gaps close up so the parts stay visible. */
-.fine {
-  gap: 1px;
-}
-
-.part {
-  flex: 1 1 0;
+/* An empty place of a strip. */
+.slot {
+  z-index: 0;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--surface-ink) 10%, transparent);
+  background: color-mix(in srgb, var(--surface-ink) 7%, transparent);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--surface-ink) 16%, transparent);
+}
+
+/* A coloured part rides above the places, so it is seen crossing from one strip to the other. */
+.part {
+  z-index: 2;
+}
+
+.fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  transition: background-color 0.4s ease;
 }
 
 /* The parts of the first fraction, and of the second — the two colours a sum's numbers
@@ -76,7 +80,168 @@
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--surface-ink) 18%, transparent);
 }
 
-.empty {
-  background: color-mix(in srgb, var(--surface-ink) 6%, transparent);
+/* The fraction a strip stands for, at the left end of its first row. */
+.label {
+  position: absolute;
+  left: 0;
+  top: calc(var(--row) * (var(--h) + var(--rowgap)));
+  width: var(--lead);
+  height: var(--h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  z-index: 3;
 }
 
+/* The fraction, written the way the board writes it: the top number over the bottom one. */
+.frac {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 1.6em;
+  font-size: clamp(0.95rem, 4vw, 1.15rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--surface-ink);
+}
+
+.top,
+.bottom {
+  display: inline-block;
+  min-width: 1.2em;
+  padding: 0 0.15em;
+  border-radius: 0.5em;
+  text-align: center;
+}
+
+.fracBar {
+  width: 1.1em;
+  height: 2px;
+  margin: 2px 0;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.sign {
+  font-size: clamp(1.05rem, 4.4vw, 1.3rem);
+  font-weight: 800;
+  color: var(--surface-ink);
+}
+
+/* The number the voice is speaking about glows: the bottom (into how many parts), then the top (how many are coloured). */
+@keyframes glow {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  35%,
+  65% {
+    transform: scale(1.4);
+  }
+}
+
+/* …and a soft spot behind it, which only fades in and out (opacity is all a keyframe may change here). */
+@keyframes halo {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  65% {
+    opacity: 1;
+  }
+}
+
+.top,
+.bottom {
+  position: relative;
+  isolation: isolate;
+}
+
+.top::before,
+.bottom::before {
+  content: '';
+  position: absolute;
+  inset: -0.05em -0.1em;
+  z-index: -1;
+  border-radius: 0.55em;
+  background: color-mix(in srgb, var(--primary) 32%, transparent);
+  opacity: 0;
+}
+
+/* The voice reaches the bottom number about the middle of the sentence, and the top one after it. */
+.frac[data-lit='den'] .bottom,
+.frac[data-lit='both'] .bottom {
+  animation: glow 1.2s ease-in-out 1.6s 2;
+}
+
+.frac[data-lit='den'] .bottom::before,
+.frac[data-lit='both'] .bottom::before {
+  animation: halo 1.2s ease-in-out 1.6s 2;
+}
+
+.frac[data-lit='num'] .top {
+  animation: glow 1.2s ease-in-out 0.6s 2;
+}
+
+.frac[data-lit='num'] .top::before {
+  animation: halo 1.2s ease-in-out 0.6s 2;
+}
+
+.frac[data-lit='both'] .top {
+  animation: glow 1.2s ease-in-out 4.2s 2;
+}
+
+.frac[data-lit='both'] .top::before {
+  animation: halo 1.2s ease-in-out 4.2s 2;
+}
+
+/* The tops are drawn in the colour of their strip's parts, so «1 + 2 = 3» can be followed with the eye. */
+.tone-a {
+  color: var(--operand-a);
+}
+
+.tone-b {
+  color: var(--operand-b);
+}
+
+/* The sum written out: one place is kept for it in every stage, so the help does not jump when it appears. */
+.equationSlot {
+  min-height: 3.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.eqItem {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The answer lights last, once the whole sum has been read out. */
+.frac.result[data-lit='num'] .top,
+.frac.result[data-lit='num'] .top::before {
+  animation-delay: 5.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    transition: none;
+  }
+
+  .frac[data-lit] .top,
+  .frac[data-lit] .bottom,
+  .frac[data-lit] .top::before,
+  .frac[data-lit] .bottom::before {
+    animation: none;
+  }
+}

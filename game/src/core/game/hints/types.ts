@@ -75,7 +75,10 @@ export interface ClockScene {
  * A sum of fractions on strips of one length: each cut into as many parts as
  * its bottom number says, as many coloured as its top one. Each beat `show`s
  * one stage: `first`, `second`, `cut` (both re-cut into the same parts),
- * `total`, `reduced`.
+ * `move` (the parts of the second strip travel onto the first — adding —
+ * or go out of it — taking away), `total` (the sum written out under the strip),
+ * `reduced`. The parts keep their identity from stage to stage, so the scene
+ * can move them rather than redraw them.
  */
 export interface StripsScene {
   kind: 'strips';

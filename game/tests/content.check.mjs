@@ -31,7 +31,7 @@ const BOARD_HOLES = {
 };
 /** What a help may make blink, by the start of its id. */
 const FOCUS_KINDS = ['hand', 'slice', 'glyph', 'piece', 'bubble', 'abc', 'div', 'choice', 'tube', 'glitter'];
-const STRIP_STAGES = ['first', 'second', 'cut', 'total', 'reduced'];
+const STRIP_STAGES = ['first', 'second', 'cut', 'move', 'total', 'reduced'];
 const TONES = ['hour', 'minute', 'day', 'sum'];
 
 /** Every id a part of this task's board answers to, by kind — what a beat may name. */

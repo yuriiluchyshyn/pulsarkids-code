@@ -1482,12 +1482,22 @@
       "mixed": "All the operations are here together. Look carefully at the sign and remember the rule for each one!"
     },
     "prompt": "Work it out: {a} {op} {b}",
-    "barFirst": "Here is a strip cut into equal parts — {d} of them. Coloured in: {n} out of {d}, which is {a}.",
-    "barAdd": "Now the second strip joins in: {n} more out of {d}.",
-    "barTake": "Now we take {n} out of {d} away: that many parts go out.",
-    "barCut": "The parts are different sizes, so they cannot be put together. Let us cut both strips into {d}: {a} becomes {an}, and {b} becomes {bn}. Now the parts match!",
-    "barSameTotal": "Now it is {n} out of {d}. The bottom number did not move — the parts are the same size, we only counted them together.",
-    "barTotal": "Altogether — {n} out of {d}.",
+    "barFirst": "Here is a strip. It is cut into equal parts: {d} of them. Coloured in: {a}.",
+    "barAdd": "Let us add {b} more: here is a second strip.",
+    "barTake": "Now we take away {b}: here is a second strip.",
+    "barCut": "Parts of different sizes cannot be put together. Let us cut both strips into smaller equal parts: now there are {d}. {a} is the same as {an}, and {b} is the same as {bn}.",
+    "barMove": {
+      "add": "We move the coloured parts onto the first strip, next to the ones that are already coloured.",
+      "take": "We move these parts onto the first strip, and they go out."
+    },
+    "barSameTotal": {
+      "add": "Altogether {total}. We add the top numbers: {x} plus {y} equals {z}. The bottom number stays the same, because the parts are the same size.",
+      "take": "We are left with {total}. We subtract the top numbers: {x} minus {y} equals {z}. The bottom number stays the same, because the parts are the same size."
+    },
+    "barTotal": {
+      "add": "Now the parts are the same size. We add the top numbers: {x} plus {y} equals {z}. Altogether {total}.",
+      "take": "Now the parts are the same size. We subtract the top numbers: {x} minus {y} equals {z}. We are left with {total}."
+    },
     "barReduced": "And {total} is the very same as {simpler}: the same strip, written more shortly."
   },
   "compare": {

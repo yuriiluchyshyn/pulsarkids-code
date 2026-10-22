@@ -124,7 +124,9 @@ export function helpFor(sum: Sum, T: ReturnType<typeof mathTexts>): HintScript |
       beat(W.barFirst(a), undefined, { show: 'first' }),
       beat(op === '+' ? W.barAdd(b) : W.barTake(b), undefined, { show: 'second' }),
       ...(a.d === b.d ? [] : [beat(W.barCut(a, b, d), undefined, { show: 'cut' })]),
-      beat(a.d === b.d ? W.barSameTotal(total) : W.barTotal(total), undefined, { show: 'total' }),
+      // The parts of the second strip move onto the first: that is what adding (and taking away) is.
+      beat(W.barMove(op), undefined, { show: 'move' }),
+      beat(a.d === b.d ? W.barSameTotal(first, second, total, op) : W.barTotal(first, second, total, op), undefined, { show: 'total' }),
       ...(simpler ? [beat(W.barReduced(total, simpler), undefined, { show: 'reduced' })] : []),
     ],
     after: { idle: true },
