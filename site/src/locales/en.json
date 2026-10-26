@@ -336,7 +336,9 @@
       "UI_WORD_SEARCH": "find words hidden in a table of letters",
       "UI_BUBBLE_POP": "pop the bubbles in the right order",
       "UI_PIE_PAINT": "colour the right part of a pizza",
-      "UI_COLOR_MIX": "drip paints into a bowl until it is the color of the sample"
+      "UI_COLOR_MIX": "drip paints into a bowl until it is the color of the sample",
+      "UI_CASH_TRAY": "put exactly as many coins on the tray as the thing costs",
+      "UI_STAR_PATH": "pick the ray to the star with the right number and lay a path across the sky"
     },
     "langNames": {
       "uk": "Ukrainian",

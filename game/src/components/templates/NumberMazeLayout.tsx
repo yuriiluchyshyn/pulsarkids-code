@@ -4,18 +4,25 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { useSound } from '@/core/audio/useSound';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { saidOf } from '@/core/game/kernel/types';
-import { fillScript, helpOf } from '@/core/game/hints/script';
+import { beat, fillScript, helpOf } from '@/core/game/hints/script';
 import type { DivisibleScene, HintScript } from '@/core/game/hints/types';
 import type { NumberMazePayload } from '@/core/game/templates/types';
 import { isAdjacent, nextStepTowards } from '@/core/game/templates/validate';
 import { cn } from '@/core/utils/cn';
 import { useHintStage } from '@/components/hints/HintStage';
 import { divisibleHoles } from '@/components/hints/scenes/DivisibleScene';
-import { SHAKE, SHAKE_TRANSITION, Stimulus, type LayoutProps } from './parts';
+import { Glyphs, SHAKE, SHAKE_TRANSITION, Stimulus, type LayoutProps } from './parts';
 import styles from './Templates.module.css';
 
-/** Wrong steps since the child last moved on, before the way out lights up: the help was said, and two more went wrong. */
-const LIGHT_AT = 3;
+/**
+ * The ladder, by wrong steps since the child last moved on: the first is explained (why that cell does not fit); the
+ * second opens the rule card, the third the checks of the cells around, the fourth lights the next step.
+ */
+const CARD_AT = 2;
+const CHECKS_AT = 3;
+const LIGHT_AT = 4;
+/** Which way a neighbour lies from the mascot. */
+const ARROW = { up: '⬆️', down: '⬇️', left: '⬅️', right: '➡️' } as const;
 
 /** Numbers as a child reads them: a real minus sign, not a hyphen. */
 const show = (value: number) => String(value).replace('-', '−');
@@ -46,7 +53,7 @@ function about(script: HintScript | undefined, n: number): { script: HintScript;
  *     ONE tile, and then it steps aside: the child walks on alone.
  */
 export function NumberMazeLayout({ task, payload, callbacks }: LayoutProps<NumberMazePayload>) {
-  const { cols, cells, path, open } = payload;
+  const { cols, cells, path, open, labels, card, checks, ladder } = payload;
   const stage = useHintStage();
   const theme = useActiveTheme();
   const { play } = useSound();
@@ -60,8 +67,11 @@ export function NumberMazeLayout({ task, payload, callbacks }: LayoutProps<Numbe
   const [heading, setHeading] = useState<Heading>('right');
   const [walked, setWalked] = useState<ReadonlySet<number>>(() => new Set([start]));
   const [cracked, setCracked] = useState<number | null>(null);
-  // Wrong steps since the child last moved on — what decides when the way out lights.
+  // Wrong steps since the child last moved on — what decides which rung of the ladder is open.
   const [slips, setSlips] = useState(0);
+  // The rule card and the checks, once opened, stay for the rest of the maze.
+  const [carded, setCarded] = useState(false);
+  const [checked, setChecked] = useState(false);
 
   const done = here === finish;
   // The one tile the way out is lit on — and only once the help has not been enough.
@@ -82,19 +92,47 @@ export function NumberMazeLayout({ task, payload, callbacks }: LayoutProps<Numbe
       return;
     }
     setCracked(index);
-    setSlips(slips + 1);
-    // Why this number is not one of the rule's — about it, in the screen's words and the voice's.
-    const shown = about(helpOf(payload), cells[index]);
-    if (stage && shown) {
-      const voiced = saidOf(task);
-      stage.start({ shown: shown.script, said: about(helpOf(voiced.payload), cells[index])?.script, lang: voiced.lang, kind: 'help', holes: shown.holes });
+    const slip = slips + 1;
+    setSlips(slip);
+    const voiced = saidOf(task);
+    const said = voiced.payload as NumberMazePayload;
+    const say = (shown: string | undefined, heard: string | undefined) =>
+      shown && stage?.start({ shown: { beats: [beat(shown)] }, said: heard ? { beats: [beat(heard)] } : undefined, lang: voiced.lang, kind: 'help' });
+    if (slip === CARD_AT && card) {
+      setCarded(true);
+      say(card.text, said.card?.text);
+    } else if (slip === CHECKS_AT && checks) {
+      setChecked(true);
+      say(ladder?.checks, said.ladder?.checks);
+    } else if (slip === LIGHT_AT) {
+      say(ladder?.next, said.ladder?.next);
+    } else {
+      // Why this cell is not one of the rule's — about it, in the screen's words and the voice's.
+      const own = payload.cellHelp?.[index];
+      const shown = own ? { script: own, holes: undefined } : about(helpOf(payload), cells[index]);
+      if (stage && shown) {
+        const heard = said.cellHelp?.[index] ?? about(helpOf(said), cells[index])?.script;
+        stage.start({ shown: shown.script, said: heard, lang: voiced.lang, kind: 'help', ...(shown.holes ? { holes: shown.holes } : {}) });
+      }
     }
     callbacks.onMistake();
   };
 
+  // The cells around the mascot, with the way each lies: what the checks are written for.
+  const around = done ? [] : ([['up', here - cols], ['down', here + cols], ['left', here - 1], ['right', here + 1]] as const).filter(([, c]) => c >= 0 && c < cells.length && isAdjacent(here, c, cols));
+  const face = (index: number) => (labels?.[index] ? <Glyphs glyphs={labels[index]} /> : show(cells[index]));
+
   return (
     <div className="stack">
       <Stimulus payload={payload} onSpeak={callbacks.speakPrompt} />
+      {carded && card && (
+        <motion.div className={styles.mazeCard} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
+          <span>{card.text}</span>
+          <span className={styles.mazeSample}>
+            <Glyphs glyphs={card.sample} />
+          </span>
+        </motion.div>
+      )}
       <div className={styles.maze} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, '--maze-cols': cols } as CSSProperties}>
         {cells.map((value, index) => (
           <motion.button
@@ -117,17 +155,28 @@ export function NumberMazeLayout({ task, payload, callbacks }: LayoutProps<Numbe
               <Mascot heading={heading} />
             ) : index === finish ? (
               <span className={styles.mazeFinish}>
-                {show(value)}
+                {face(index)}
                 <span className="emoji" aria-hidden>
                   {theme.goal.emoji}
                 </span>
               </span>
             ) : (
-              show(value)
+              <span className={labels ? styles.mazeLabel : undefined}>{face(index)}</span>
             )}
           </motion.button>
         ))}
       </div>
+      {checked && checks && around.length > 0 && (
+        <div className={styles.mazeChecks}>
+          {around.map(([way, cell]) => (
+            <span key={way} className={cn(styles.mazeCheck, walkable.has(cell) ? styles.mazeCheckYes : styles.mazeCheckNo)}>
+              <span aria-hidden>{ARROW[way]}</span>
+              {checks[cell]}
+              <b aria-hidden>{walkable.has(cell) ? '✓' : '✗'}</b>
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -447,7 +447,8 @@
       "UI_DOT_TO_DOT": "Dotykaj gwiazdek po kolei albo prowadź palec od gwiazdki do gwiazdki — pojawi się między nimi linia.",
       "UI_COLOR_MIX": "Dotknij tubki — do miski spadnie kropla, a miska od razu pokaże, co wyszło. Dotknij miski, żeby zabrać ostatnią kroplę, albo kropli pod nią, żeby zabrać właśnie tę.",
       "UI_LETTER_GRID": "Przeciągnij każdą literę na jej miejsce w tabeli. Albo dotknij litery, a potem pustej kratki.",
-      "UI_WORD_SEARCH": "Przesuń palcem po słowie — od pierwszej litery do ostatniej. Albo dotknij pierwszej litery, a potem ostatniej."
+      "UI_WORD_SEARCH": "Przesuń palcem po słowie — od pierwszej litery do ostatniej. Albo dotknij pierwszej litery, a potem ostatniej.",
+      "UI_STAR_PATH": "Dotknij gwiazdy na końcu promienia, żeby iść dalej."
     },
     "game": {
       "tts": "Nie wiesz, co tu jest napisane? Dotknij głośnika, a przeczytam!",
@@ -549,6 +550,13 @@
         "many": "{count} złotych",
         "other": "{count} złotego"
       }
+    },
+    "minor": {
+      "UAH": "kop",
+      "EUR": "c",
+      "USD": "¢",
+      "GBP": "p",
+      "PLN": "gr"
     }
   },
   "child": {
@@ -988,6 +996,10 @@
       "left": "Lewa szalka jest cięższa",
       "level": "Waga stoi równo",
       "right": "Prawa szalka jest cięższa"
+    },
+    "shop": {
+      "box": "Skarbonka: {have} z {need}",
+      "left": "Jeszcze {left}"
     }
   },
   "map": {

@@ -1,8 +1,8 @@
 import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
-import { useSound } from '@/core/audio/useSound';
 import { cn } from '@/core/utils/cn';
+import { useCountTaps } from './CountDots';
 import { BOX, RADIUS, planShare, sectorTurn, wedge } from './shareGeometry';
 import styles from './SharePie.module.css';
 
@@ -28,8 +28,6 @@ export function SharePie({ total, parts }: SharePieProps) {
   const plan = useMemo(() => planShare(total, parts), [total, parts]);
   const [shared, setShared] = useState(false);
   const [round, setRound] = useState(0);
-  const [lit, setLit] = useState<Set<number>>(() => new Set());
-  const { countChime } = useSound();
 
   // The heap stands a moment, then it is shared.
   useEffect(() => {
@@ -39,15 +37,7 @@ export function SharePie({ total, parts }: SharePieProps) {
   }, [round]);
 
   const whole = plan.each * parts;
-  const tap = (index: number) => {
-    setLit((prev) => {
-      if (prev.has(index)) return prev;
-      const next = new Set(prev);
-      next.add(index);
-      countChime(next.size, whole);
-      return next;
-    });
-  };
+  const { lit, tap } = useCountTaps(whole);
   const cut = plan.size / 2;
 
   return (

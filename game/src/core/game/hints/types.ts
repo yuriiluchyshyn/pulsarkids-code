@@ -14,6 +14,7 @@
  * Pure types, no React: generators import them under `node --test`.
  */
 import type { ClockTime, FractionValue } from '@/core/game/templates/types';
+import type { GeoSpec } from '@/core/game/templates/geo';
 
 /** One beat of a hint: a sentence, and what is shown while it is said. */
 export interface HintBeat {
@@ -211,4 +212,28 @@ export interface RowsScene {
   rows: RowPiece[][];
 }
 
-export type HintScene = ClockScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene | ChainScene | SignsScene | ColumnsScene | RowsScene;
+/**
+ * The shop's help (`ShopScene.tsx`), its parts brought out stage by stage (`show`):
+ *   `row`   the prices of a basket in one line, each beside its picture: «🚗 4 + 🚂 8 = ?»;
+ *   `note`  the note paid as a bar, the price coloured in and the rest dashed with a «?» — that is the change;
+ *   `hops`  a number line from where counting starts to where it ends, jumped along in hops («+3», «+10»), each with
+ *           the coins it is counted out in.
+ * Every text is the generator's, in the task's language.
+ */
+export interface ShopScene {
+  kind: 'shop';
+  row?: { emoji: string; text: string }[];
+  note?: { paid: string; price: string; share: number };
+  hops?: { from: string; steps: { by: string; to: string; coins?: string[] }[] };
+}
+
+/**
+ * A geometry picture the help draws on (`GeoArt`), brought out stage by stage: `what` (what the thing is — one cell
+ * of area, the fence, equal sides ticked) and `how` (how to count it — everything numbered).
+ */
+export interface GeoScene {
+  kind: 'geo';
+  art: GeoSpec;
+}
+
+export type HintScene = GeoScene | ClockScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene | ChainScene | SignsScene | ColumnsScene | RowsScene | ShopScene;

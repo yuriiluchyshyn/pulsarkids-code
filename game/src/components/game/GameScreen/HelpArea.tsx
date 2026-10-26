@@ -1,13 +1,15 @@
 import { useT } from '@/core/translator';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { ReactNode, RefObject } from 'react';
-import { ReplayIcon } from '@/components/hints/ReplayIcon';
+import { SayButton } from '@/components/hints/SayLine';
 import styles from './BoardDock.module.css';
 
 /**
  * The help, a toast at the bottom of the screen while there is help to show.
- * Opened, it shows its label, a speaker that says it again, the help itself
- * (`children`) and a cross. Folded (its chevron), it is a slim bar — its
+ * Opened, it shows its label, the help itself (`children`) and a cross. There
+ * is no speaker for the whole help: each line of it has its own (`SayLine`);
+ * only a help that shows no words of its own gets one little speaker by its
+ * label (`onSay`). Folded (its chevron), it is a slim bar — its
  * label and the line said last — and a tap on the bar opens it to read. The
  * cross puts it away until the next rung. A tap anywhere else leaves it be:
  * a help that has started being said is said to its end.
@@ -31,7 +33,7 @@ export function HelpArea({
   onFold,
   onUnfold,
   onClose,
-  onReplay,
+  onSay,
   children,
 }: {
   open: boolean;
@@ -43,7 +45,8 @@ export function HelpArea({
   onFold: () => void;
   onUnfold: () => void;
   onClose: () => void;
-  onReplay: () => void;
+  /** Says a help that shows no words of its own (a picture to count on); none when its lines speak for themselves. */
+  onSay?: () => void;
   children: ReactNode;
 }) {
   const t = useT();
@@ -91,9 +94,7 @@ export function HelpArea({
                   </span>
                 </button>
                 <span className={styles.hintBarEnd}>
-                  <button type="button" className={styles.replay} onClick={onReplay} aria-label={t('game.hint.again')}>
-                    <ReplayIcon />
-                  </button>
+                  {onSay && <SayButton onSay={onSay} />}
                   {close}
                 </span>
               </div>

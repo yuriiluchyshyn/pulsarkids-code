@@ -14,6 +14,9 @@ import J from '@/locales/app/en/games/math.json';
 import { chainTexts } from './expr';
 import { arithTexts } from './arith';
 import { balanceTexts } from './balance';
+import { shopTexts } from './shop';
+import { geoTexts } from './geo';
+import { starTexts } from './star';
 
 /** The Math galaxy in English. */
 
@@ -119,15 +122,22 @@ export const en: MathTexts = {
       (deadEnds ? J.maze.hint[2] : '') +
       (negative ? J.maze.hint[3] : ''),
     divisibleBeats: (k, how, marks) => divisibleBeats(J.maze.rule, k, how, marks),
+    rule: (kind, holes) => fill((J.maze.rules as Record<string, string>)[kind], holes),
+    card: (kind, holes) => fill((J.maze.card as Record<string, string>)[kind], holes),
+    why: (kind, holes) => fill((J.maze.why as Record<string, string>)[kind], holes),
+    checks: J.maze.checks,
+    next: J.maze.next,
+    point: J.maze.point,
+    introAt: (step) => (J.maze.intros as Record<string, string>)[String(step)],
   },
 
-  shop: {
-    toys: J.shop.toys,
-    change: (toy, price, paid) => fill(J.shop.change, { toy, price, paid }),
-    buy: (toy, price) => fill(J.shop.buy, { toy, price }),
-    changeHint: (paid, price) => fill(J.shop.changeHint, { price, paid }),
-    payHint: (price) => fill(J.shop.payHint, { price }),
-  },
+  star: starTexts(J.star),
+
+  shop: shopTexts(J.shop, {
+    one: (w) => w.one,
+    acc: (w) => `the ${w.one}`,
+    count: (n, w) => `${n} ${w.many}`,
+  }),
 
   geometry: {
     figures: Object.values(J.geometry.figures).map((f) => [f[0], f[1].join(' ')] as const),
@@ -150,6 +160,7 @@ export const en: MathTexts = {
     longestIs: (length) => fill(J.geometry.longestIs, { length }),
     longestHint: J.geometry.longestHint,
     intro: J.geometry.intro,
+    words: geoTexts(J.geometry),
   },
 
   money: (id) => {

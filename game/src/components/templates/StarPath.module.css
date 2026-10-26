@@ -1,0 +1,187 @@
+/* «Зоряна Стежка» (`StarPathLayout.tsx`): a night sky that moves, stars on it, rays between them. */
+.sky {
+  position: relative;
+  align-self: center;
+  width: min(100%, 400px);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at 50% 30%, #1e1b4b, #0b1026 70%);
+  overflow: hidden;
+}
+
+/* The world the stars stand in: only it moves (a transform), never the stars themselves. */
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.rays {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.ray {
+  stroke: rgba(226, 232, 240, 0.55);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+}
+
+.rayGold {
+  stroke: #fbbf24;
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+
+.rayDim {
+  opacity: 0.15;
+}
+
+.star {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 10px;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, #ffffff, #c7d2fe 60%, #818cf8);
+  color: #1e1b4b;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 14px rgba(199, 210, 254, 0.6);
+}
+
+.starGold {
+  border-color: #f59e0b;
+  background: radial-gradient(circle at 40% 35%, #fef9c3, #fbbf24 70%);
+  color: #713f12;
+}
+
+/* Where the child stands: a little bigger. */
+.starHere {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.starDim {
+  opacity: 0.3;
+}
+
+/* A constellation found: its stars twinkle one after another, three times. */
+.twinkle {
+  animation: star-twinkle 0.9s ease-in-out var(--twinkle-delay, 0s) 3;
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle {
+    animation: none;
+  }
+}
+
+/* The check beside a star to choose (the ladder's second rung). */
+.check {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.checkYes {
+  color: #86efac;
+}
+
+.checkNo {
+  color: #fda4af;
+}
+
+/* The rule card (the ladder's first rung), and the strip of the stars walked with each hop written on it. */
+.card {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--tile);
+  color: var(--surface-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.sample {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.stripStep {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.stripStep small {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #15803d;
+}
+
+.stripStep b {
+  min-width: 34px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #713f12;
+}
+
+/* The constellation's name, at the foot of the sky. */
+.found {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #fef3c7;
+  font-size: 1.15rem;
+  font-weight: 900;
+  white-space: nowrap;
+}

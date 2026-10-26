@@ -5,7 +5,7 @@ import type { Card, TemplatePayload } from '@/core/game/templates/types';
 import { pick, shuffle, uid } from '@/core/utils/random';
 import { TemplateGameView } from '@/components/templates/TemplateGameView';
 import { TemplateHelper, hasHelper } from '@/components/templates/TemplateHelper';
-import { RECALL_WINDOW, composeLevel } from '@/core/game/engine/recall';
+import { RECALL_WINDOW, composeLevel, oneFromEach } from '@/core/game/engine/recall';
 import { taskKey } from '@/core/game/engine/LevelEngine';
 import { hasOwn, spoken, written } from '@/core/language/uk';
 
@@ -51,21 +51,24 @@ type Tasks = TaskInstance<TemplatePayload>[];
 
 /**
  * A level of a path game from its step-by-step pool (docs/level-design.md):
- * the questions this step unlocked are the new half, the ones unlocked during
- * the previous `RECALL_WINDOW` steps are the recall half, and anything older
- * tops the level up when either half is short.
+ * the questions this step unlocked are the new half; the recall half is one
+ * question unlocked on each of the previous `RECALL_WINDOW` steps in turn,
+ * the nearest first (ПРАВИЛА_ІГОР.md, rule 1); anything older tops the level
+ * up when either half is short.
  */
 export function recallLevel(poolAt: (step: number) => Tasks, step: number, count: number): Tasks {
   const pool = shuffle(poolAt(step));
   if (step <= 1) return composeLevel(pool, [], count, taskKey);
 
   const keysAt = (s: number) => (s >= 1 ? new Set(poolAt(s).map(taskKey)) : new Set<string>());
-  const before = keysAt(step - 1);
+  // Which step unlocked each question of the pool: the first step whose pool has it.
+  const opened = new Map<string, number>();
   const longAgo = keysAt(step - 1 - RECALL_WINDOW);
-  const fresh = pool.filter((t) => !before.has(taskKey(t)));
-  const recent = pool.filter((t) => before.has(taskKey(t)) && !longAgo.has(taskKey(t)));
+  for (let s = step - 1; s >= Math.max(1, step - RECALL_WINDOW); s -= 1) for (const key of keysAt(s)) if (!longAgo.has(key)) opened.set(key, s);
+  const fresh = pool.filter((t) => !opened.has(taskKey(t)) && !longAgo.has(taskKey(t)));
+  const byStep = Array.from({ length: Math.min(RECALL_WINDOW, step - 1) }, (_, i) => pool.filter((t) => opened.get(taskKey(t)) === step - 1 - i));
   const older = pool.filter((t) => longAgo.has(taskKey(t)));
-  return composeLevel(fresh, [...recent, ...older], count, taskKey);
+  return composeLevel(fresh, [...oneFromEach(byStep, taskKey, count - Math.ceil(count / 2)), ...older], count, taskKey);
 }
 
 /**

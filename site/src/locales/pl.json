@@ -342,7 +342,9 @@
       "UI_WORD_SEARCH": "znaleźć słowa ukryte w tabeli liter",
       "UI_BUBBLE_POP": "przebijać bańki we właściwej kolejności",
       "UI_PIE_PAINT": "zamalować właściwą część pizzy",
-      "UI_COLOR_MIX": "kapać farby do miski, aż będzie w kolorze wzoru"
+      "UI_COLOR_MIX": "kapać farby do miski, aż będzie w kolorze wzoru",
+      "UI_CASH_TRAY": "położyć na tacy dokładnie tyle monet, ile kosztuje zakup",
+      "UI_STAR_PATH": "wybierać promień do gwiazdy z właściwą liczbą i układać ścieżkę po niebie"
     },
     "langNames": {
       "uk": "ukraiński",

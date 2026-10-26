@@ -1657,7 +1657,13 @@
     "triangle": "trójkątów",
     "square": "kwadratów",
     "circle": "kół",
-    "rect": "prostokątów"
+    "rect": "prostokątów",
+    "oval": "owali",
+    "rhombus": "rombów",
+    "trapezoid": "trapezów",
+    "pentagon": "pięciokątów",
+    "hexagon": "sześciokątów",
+    "semicircle": "półkoli"
   },
   "OPS": {
     "+": "plus",
@@ -1759,17 +1765,18 @@
       },
       "geometry": {
         "label": "Geometryczny konstruktor",
-        "blurb": "Układamy figury, liczymy pole i obwód"
+        "blurb": "Składaj figury, rozpoznaj romb i ostrosłup, licz pole, obwód i sześciany",
+        "intro": "Figury bywają płaskie i przestrzenne. Składaj je, nazywaj i licz — kratki, płoty i sześciany."
       },
       "maze": {
         "label": "Liczbowy labirynt",
-        "blurb": "Biegnij tylko po właściwych liczbach",
-        "intro": "Pomóż przyjacielowi przebiec przez labirynt! Stawać można tylko na liczbach, które pasują do zasady. Zrób krok na sąsiednią kratkę."
+        "blurb": "Labirynt właściwych liczb: wielokrotności, przykłady, ułamki, liczby pierwsze",
+        "intro": "Od startu do mety prowadzi tylko jedna ścieżka. Stawaj tylko na kratkach, które pasują do reguły."
       },
       "shop": {
         "label": "Sklep",
-        "blurb": "Liczymy kieszonkowe",
-        "intro": "Witaj w sklepie! Spójrz na cenę i połóż na kasie tyle pieniędzy, ile kosztuje zabawka."
+        "blurb": "Kupuj zabawki i smakołyki: płać monetami, licz grosze, koszyk i resztę",
+        "intro": "W sklepie wszystko jest prawdziwe: cena, portfel i reszta. Połóż na tacy tyle, ile kosztuje zakup."
       },
       "word_problems": {
         "label": "Zadania z treścią",
@@ -1784,6 +1791,11 @@
       "clock": {
         "label": "Która godzina?",
         "blurb": "Uczymy się odczytywać zegar ze wskazówkami"
+      },
+      "star_path": {
+        "label": "Gwiezdna Ścieżka",
+        "blurb": "Od gwiazdy do gwiazdy: wybieraj promień z właściwą liczbą i układaj ścieżkę po niebie",
+        "intro": "Od każdej gwiazdy biegną promienie. Wybierz ten, który prowadzi do właściwej liczby — i zaświecą nowe. Czasem ścieżka okaże się prawdziwym gwiazdozbiorem!"
       }
     }
   },
@@ -7079,25 +7091,543 @@
       "whyEnding": "A {n} kończy się na {mark}.",
       "whyDigits": "Suma cyfr {n} to {mark}, a {mark} nie dzieli się przez {k}.",
       "or": " lub "
-    }
+    },
+    "rules": {
+      "even": "Biegnij tylko po liczbach parzystych",
+      "odd": "Biegnij tylko po liczbach nieparzystych",
+      "range": "Biegnij tylko po liczbach od {from} do {to}",
+      "equals": "Biegnij tylko po przykładach, w których wychodzi {n}",
+      "fraction": "Biegnij tylko po ułamkach równych {f}",
+      "both": "Biegnij tylko po liczbach, które dzielą się i przez {a}, i przez {b}",
+      "butNot": "Biegnij po liczbach, które dzielą się przez {a}, ale nie dzielą się przez {b}",
+      "square": "Biegnij tylko po kwadratach liczb",
+      "prime": "Biegnij tylko po liczbach pierwszych"
+    },
+    "card": {
+      "multiple": "Liczby podzielne przez {k} idą co {k}: {sample}.",
+      "even": "Liczby parzyste kończą się na 0, 2, 4, 6 albo 8: {sample}.",
+      "odd": "Liczby nieparzyste kończą się na 1, 3, 5, 7 albo 9: {sample}.",
+      "range": "Pasują liczby nie mniejsze niż {from} i nie większe niż {to}.",
+      "equals": "Szukaj przykładów, w których wychodzi {n}, — na przykład {sample}.",
+      "fraction": "Ułamek jest równy {f}, gdy licznik i mianownik powiększono tyle samo razy: {sample}.",
+      "both": "Pasują liczby podzielne i przez {a}, i przez {b}: {sample}.",
+      "butNot": "Pasują liczby podzielne przez {a}, ale nie przez {b}: {sample}.",
+      "square": "Kwadrat liczby to liczba pomnożona przez samą siebie: {sample}.",
+      "prime": "Liczba pierwsza dzieli się tylko przez 1 i przez samą siebie: {sample}."
+    },
+    "checks": "Sprawdź każdą kratkę obok: pod nią jest napisane, dlaczego pasuje albo nie.",
+    "next": "Oto następny krok.",
+    "why": {
+      "equals": "{expr} to {v}, a potrzeba {n}.",
+      "even": "{v} jest nieparzyste, a potrzeba parzystej.",
+      "odd": "{v} jest parzyste: dzieli się przez 2.",
+      "below": "{v} jest mniejsze niż {from}.",
+      "above": "{v} jest większe niż {to}.",
+      "fraction": "{f} nie jest równe {target}.",
+      "both": "{v} nie dzieli się przez {m}.",
+      "butNot": "{v} dzieli się też przez {b}, a takie nie pasują.",
+      "notA": "{v} nie dzieli się przez {a}.",
+      "square": "{v} nie da się ułożyć w kwadrat z równych rzędów.",
+      "prime": "{v} = {x} × {y}, więc nie jest pierwsza."
+    },
+    "intros": {
+      "31": "Nowe reguły: liczby parzyste i nieparzyste, a potem liczby między dwiema granicami.",
+      "46": "Teraz dzielimy przez duże liczby: 11, 12, 15, 20, 25, 50 i 100.",
+      "66": "Teraz w kratkach są przykłady! Stawaj na tych, w których wychodzi potrzebna liczba.",
+      "101": "Teraz w kratkach są ułamki. Stawaj na tych, które są równe potrzebnemu.",
+      "121": "Teraz są dwie reguły naraz: liczba musi pasować do obu.",
+      "141": "Teraz są też liczby ujemne: patrz i na znak, i na samą liczbę.",
+      "156": "Nowe reguły: kwadraty liczb i liczby pierwsze.",
+      "176": "Teraz wszystkie reguły razem — każdy labirynt ma swoją."
+    },
+    "point": ","
   },
   "shop": {
-    "toys": [
-      "miś",
-      "samochodzik",
-      "jojo",
-      "piłka",
-      "latawiec",
-      "zestaw farb",
-      "układanka",
-      "dinozaur",
-      "pociąg",
-      "piniata"
-    ],
-    "change": "{toy}{toy2} kosztuje {price}. Dajesz {paid}. Ile dostaniesz reszty?",
-    "buy": "Kup zabawkę: {toy}. Cena to {price}. Połóż pieniądze na kasie.",
-    "changeHint": "Od {paid} odejmij {price}. Możesz doliczać od {price} do {paid}.",
-    "payHint": "Zacznij od największych pieniędzy, które nie przekraczają {price}, a potem dokładaj mniejsze."
+    "pay": "{item} kosztuje {price}. Połóż na tacy dokładnie tyle.",
+    "basket": "Ile trzeba zapłacić za {list}?",
+    "basketPay": "Zapłać za {list}. Połóż na tacy tyle, ile kosztuje wszystko razem.",
+    "change": "{item} kosztuje {price}. Dajesz {paid}. Ile dostaniesz reszty?",
+    "changeTray": "{item} kosztuje {price}, a klient daje {paid}. Połóż na tacy resztę.",
+    "basketChange": "Kupujesz {list}. Dajesz {paid}. Ile dostaniesz reszty?",
+    "and": "i",
+    "hints": {
+      "payBox": "Napełnij skarbonkę dokładnie do kreski. Przy kresce jest {price}.",
+      "payBoxMinor": "Napełnij obie skarbonki: do pierwszej {whole}, do drugiej {small}.",
+      "payParts": "{parts}. Zacznij od największych monet, które się mieszczą.",
+      "payGhost": "Połóż te monety na ich miejsca.",
+      "basketRow": "Dodaj ceny wszystkich zakupów.",
+      "basketHops": "Pierwsza cena to {from}. Licz dalej: {hops}.",
+      "basketDone": "Tyle kosztuje wszystko razem.",
+      "changeNote": "Dajesz {paid}, a zakup kosztuje {price}. Reszta to to, co zostaje.",
+      "changeHops": "Cena to {price}, banknot to {paid}. Licz w górę: {hops}.",
+      "changeDone": "Oto reszta.",
+      "basketChangeRow": "Najpierw dodaj ceny zakupów. Potem policz resztę: dano {paid}.",
+      "more": "jeszcze {n}"
+    },
+    "items": {
+      "car": {
+        "one": "samochodzik",
+        "acc": "samochodzik",
+        "few": "samochodziki",
+        "many": "samochodzików",
+        "g": "m"
+      },
+      "train": {
+        "one": "pociąg",
+        "acc": "pociąg",
+        "few": "pociągi",
+        "many": "pociągów",
+        "g": "m"
+      },
+      "bus": {
+        "one": "autobus",
+        "acc": "autobus",
+        "few": "autobusy",
+        "many": "autobusów",
+        "g": "m"
+      },
+      "tractor": {
+        "one": "traktor",
+        "acc": "traktor",
+        "few": "traktory",
+        "many": "traktorów",
+        "g": "m"
+      },
+      "bicycle": {
+        "one": "rower",
+        "acc": "rower",
+        "few": "rowery",
+        "many": "rowerów",
+        "g": "m"
+      },
+      "skateboard": {
+        "one": "deskorolka",
+        "acc": "deskorolkę",
+        "few": "deskorolki",
+        "many": "deskorolek",
+        "g": "f"
+      },
+      "skates": {
+        "one": "para wrotek",
+        "acc": "parę wrotek",
+        "few": "pary wrotek",
+        "many": "par wrotek",
+        "g": "f"
+      },
+      "rocket": {
+        "one": "rakieta",
+        "acc": "rakietę",
+        "few": "rakiety",
+        "many": "rakiet",
+        "g": "f"
+      },
+      "ufo": {
+        "one": "latający talerz",
+        "acc": "latający talerz",
+        "few": "latające talerze",
+        "many": "latających talerzy",
+        "g": "m"
+      },
+      "boat": {
+        "one": "stateczek",
+        "acc": "stateczek",
+        "few": "stateczki",
+        "many": "stateczków",
+        "g": "m"
+      },
+      "balloon": {
+        "one": "balonik",
+        "acc": "balonik",
+        "few": "baloniki",
+        "many": "baloników",
+        "g": "m"
+      },
+      "gift": {
+        "one": "prezent",
+        "acc": "prezent",
+        "few": "prezenty",
+        "many": "prezentów",
+        "g": "m"
+      },
+      "pinata": {
+        "one": "piniata",
+        "acc": "piniatę",
+        "few": "piniaty",
+        "many": "piniat",
+        "g": "f"
+      },
+      "cake": {
+        "one": "tort",
+        "acc": "tort",
+        "few": "torty",
+        "many": "tortów",
+        "g": "m"
+      },
+      "donut": {
+        "one": "pączek",
+        "acc": "pączka",
+        "few": "pączki",
+        "many": "pączków",
+        "g": "m"
+      },
+      "cookie": {
+        "one": "ciastko",
+        "acc": "ciastko",
+        "few": "ciastka",
+        "many": "ciastek",
+        "g": "n"
+      },
+      "sundae": {
+        "one": "puchar lodów",
+        "acc": "puchar lodów",
+        "few": "puchary lodów",
+        "many": "pucharów lodów",
+        "g": "m"
+      },
+      "popcorn": {
+        "one": "paczka popcornu",
+        "acc": "paczkę popcornu",
+        "few": "paczki popcornu",
+        "many": "paczek popcornu",
+        "g": "f"
+      },
+      "pizza": {
+        "one": "pizza",
+        "acc": "pizzę",
+        "few": "pizze",
+        "many": "pizz",
+        "g": "f"
+      },
+      "hotdog": {
+        "one": "hot dog",
+        "acc": "hot doga",
+        "few": "hot dogi",
+        "many": "hot dogów",
+        "g": "m"
+      },
+      "juice": {
+        "one": "soczek",
+        "acc": "soczek",
+        "few": "soczki",
+        "many": "soczków",
+        "g": "m"
+      },
+      "bubbletea": {
+        "one": "kubek bubble tea",
+        "acc": "kubek bubble tea",
+        "few": "kubki bubble tea",
+        "many": "kubków bubble tea",
+        "g": "m"
+      },
+      "strawberry": {
+        "one": "truskawka",
+        "acc": "truskawkę",
+        "few": "truskawki",
+        "many": "truskawek",
+        "g": "f"
+      },
+      "watermelon": {
+        "one": "arbuz",
+        "acc": "arbuza",
+        "few": "arbuzy",
+        "many": "arbuzów",
+        "g": "m"
+      },
+      "apple": {
+        "one": "jabłko",
+        "acc": "jabłko",
+        "few": "jabłka",
+        "many": "jabłek",
+        "g": "n"
+      },
+      "cherries": {
+        "one": "garść wiśni",
+        "acc": "garść wiśni",
+        "few": "garście wiśni",
+        "many": "garści wiśni",
+        "g": "f"
+      },
+      "grapes": {
+        "one": "kiść winogron",
+        "acc": "kiść winogron",
+        "few": "kiście winogron",
+        "many": "kiści winogron",
+        "g": "f"
+      },
+      "tangerine": {
+        "one": "mandarynka",
+        "acc": "mandarynkę",
+        "few": "mandarynki",
+        "many": "mandarynek",
+        "g": "f"
+      },
+      "pineapple": {
+        "one": "ananas",
+        "acc": "ananasa",
+        "few": "ananasy",
+        "many": "ananasów",
+        "g": "m"
+      },
+      "carrot": {
+        "one": "marchewka",
+        "acc": "marchewkę",
+        "few": "marchewki",
+        "many": "marchewek",
+        "g": "f"
+      },
+      "corn": {
+        "one": "kolba kukurydzy",
+        "acc": "kolbę kukurydzy",
+        "few": "kolby kukurydzy",
+        "many": "kolb kukurydzy",
+        "g": "f"
+      },
+      "guitar": {
+        "one": "gitara",
+        "acc": "gitarę",
+        "few": "gitary",
+        "many": "gitar",
+        "g": "f"
+      },
+      "drum": {
+        "one": "bęben",
+        "acc": "bęben",
+        "few": "bębny",
+        "many": "bębnów",
+        "g": "m"
+      },
+      "trumpet": {
+        "one": "trąbka",
+        "acc": "trąbkę",
+        "few": "trąbki",
+        "many": "trąbek",
+        "g": "f"
+      },
+      "violin": {
+        "one": "skrzypce",
+        "acc": "skrzypce",
+        "few": "skrzypce",
+        "many": "skrzypiec",
+        "g": "n"
+      },
+      "maracas": {
+        "one": "para marakasów",
+        "acc": "parę marakasów",
+        "few": "pary marakasów",
+        "many": "par marakasów",
+        "g": "f"
+      },
+      "saxophone": {
+        "one": "saksofon",
+        "acc": "saksofon",
+        "few": "saksofony",
+        "many": "saksofonów",
+        "g": "m"
+      },
+      "camera": {
+        "one": "aparat",
+        "acc": "aparat",
+        "few": "aparaty",
+        "many": "aparatów",
+        "g": "m"
+      },
+      "books": {
+        "one": "książka",
+        "acc": "książkę",
+        "few": "książki",
+        "many": "książek",
+        "g": "f"
+      },
+      "socks": {
+        "one": "para skarpetek",
+        "acc": "parę skarpetek",
+        "few": "pary skarpetek",
+        "many": "par skarpetek",
+        "g": "f"
+      },
+      "sneakers": {
+        "one": "para trampek",
+        "acc": "parę trampek",
+        "few": "pary trampek",
+        "many": "par trampek",
+        "g": "f"
+      },
+      "crown": {
+        "one": "korona",
+        "acc": "koronę",
+        "few": "korony",
+        "many": "koron",
+        "g": "f"
+      },
+      "crystal": {
+        "one": "kryształ",
+        "acc": "kryształ",
+        "few": "kryształy",
+        "many": "kryształów",
+        "g": "m"
+      },
+      "crystalball": {
+        "one": "magiczna kula",
+        "acc": "magiczną kulę",
+        "few": "magiczne kule",
+        "many": "magicznych kul",
+        "g": "f"
+      },
+      "wand": {
+        "one": "czarodziejska różdżka",
+        "acc": "czarodziejską różdżkę",
+        "few": "czarodziejskie różdżki",
+        "many": "czarodziejskich różdżek",
+        "g": "f"
+      },
+      "clock": {
+        "one": "budzik",
+        "acc": "budzik",
+        "few": "budziki",
+        "many": "budzików",
+        "g": "m"
+      },
+      "bell": {
+        "one": "dzwoneczek",
+        "acc": "dzwoneczek",
+        "few": "dzwoneczki",
+        "many": "dzwoneczków",
+        "g": "m"
+      },
+      "darts": {
+        "one": "tarcza",
+        "acc": "tarczę",
+        "few": "tarcze",
+        "many": "tarcz",
+        "g": "f"
+      },
+      "boomerang": {
+        "one": "bumerang",
+        "acc": "bumerang",
+        "few": "bumerangi",
+        "many": "bumerangów",
+        "g": "m"
+      },
+      "frisbee": {
+        "one": "latający dysk",
+        "acc": "latający dysk",
+        "few": "latające dyski",
+        "many": "latających dysków",
+        "g": "m"
+      },
+      "pointe": {
+        "one": "para baletek",
+        "acc": "parę baletek",
+        "few": "pary baletek",
+        "many": "par baletek",
+        "g": "f"
+      },
+      "kite": {
+        "one": "latawiec",
+        "acc": "latawiec",
+        "few": "latawce",
+        "many": "latawców",
+        "g": "m"
+      },
+      "football": {
+        "one": "piłka",
+        "acc": "piłkę",
+        "few": "piłki",
+        "many": "piłek",
+        "g": "f"
+      },
+      "racket": {
+        "one": "rakieta tenisowa",
+        "acc": "rakietę tenisową",
+        "few": "rakiety tenisowe",
+        "many": "rakiet tenisowych",
+        "g": "f"
+      },
+      "pingpong": {
+        "one": "paletka",
+        "acc": "paletkę",
+        "few": "paletki",
+        "many": "paletek",
+        "g": "f"
+      },
+      "bowling": {
+        "one": "zestaw kręgli",
+        "acc": "zestaw kręgli",
+        "few": "zestawy kręgli",
+        "many": "zestawów kręgli",
+        "g": "m"
+      },
+      "die": {
+        "one": "kostka",
+        "acc": "kostkę",
+        "few": "kostki",
+        "many": "kostek",
+        "g": "f"
+      },
+      "unicorn": {
+        "one": "jednorożec",
+        "acc": "jednorożca",
+        "few": "jednorożce",
+        "many": "jednorożców",
+        "g": "m"
+      },
+      "trex": {
+        "one": "tyranozaur",
+        "acc": "tyranozaura",
+        "few": "tyranozaury",
+        "many": "tyranozaurów",
+        "g": "m"
+      },
+      "dino": {
+        "one": "dinozaurek",
+        "acc": "dinozaurka",
+        "few": "dinozaurki",
+        "many": "dinozaurków",
+        "g": "m"
+      },
+      "turtle": {
+        "one": "żółwik",
+        "acc": "żółwika",
+        "few": "żółwiki",
+        "many": "żółwików",
+        "g": "m"
+      },
+      "octopus": {
+        "one": "ośmiornica",
+        "acc": "ośmiornicę",
+        "few": "ośmiornice",
+        "many": "ośmiornic",
+        "g": "f"
+      },
+      "penguin": {
+        "one": "pingwin",
+        "acc": "pingwina",
+        "few": "pingwiny",
+        "many": "pingwinów",
+        "g": "m"
+      },
+      "owl": {
+        "one": "sowa",
+        "acc": "sowę",
+        "few": "sowy",
+        "many": "sów",
+        "g": "f"
+      },
+      "fox": {
+        "one": "lisek",
+        "acc": "liska",
+        "few": "liski",
+        "many": "lisków",
+        "g": "m"
+      },
+      "panda": {
+        "one": "panda",
+        "acc": "pandę",
+        "few": "pandy",
+        "many": "pand",
+        "g": "f"
+      }
+    }
   },
   "geometry": {
     "figures": {
@@ -7318,6 +7848,386 @@
           "nogi",
           "i kolce na grzbiecie."
         ]
+      },
+      "24": {
+        "0": "rybka",
+        "1": [
+          "To rybka:",
+          "owalne ciało,",
+          "ogon,",
+          "płetwa na grzbiecie",
+          "i bąbelek."
+        ]
+      },
+      "25": {
+        "0": "balonik",
+        "1": [
+          "To balonik:",
+          "owalny balonik",
+          "z supełkiem",
+          "na sznurku,",
+          "a obok słońce."
+        ]
+      },
+      "26": {
+        "0": "biedronka",
+        "1": [
+          "To biedronka:",
+          "owalny grzbiet,",
+          "okrągła główka",
+          "i nóżki."
+        ]
+      },
+      "27": {
+        "0": "latawiec",
+        "1": [
+          "To latawiec:",
+          "romb,",
+          "ogonek",
+          "z kokardkami,",
+          "a w górze słońce."
+        ]
+      },
+      "28": {
+        "0": "korona",
+        "1": [
+          "To korona:",
+          "trzy klejnoty-romby",
+          "na złotej obręczy",
+          "i rubin na dole."
+        ]
+      },
+      "29": {
+        "0": "motyl",
+        "1": [
+          "To motyl:",
+          "duże skrzydła-romby,",
+          "małe skrzydełka",
+          "i tułów."
+        ]
+      },
+      "30": {
+        "0": "stateczek",
+        "1": [
+          "To stateczek:",
+          "kadłub-trapez,",
+          "dwa żagle,",
+          "słońce",
+          "i chmurka."
+        ]
+      },
+      "31": {
+        "0": "lampka",
+        "1": [
+          "To lampka:",
+          "abażur-trapez,",
+          "nóżka,",
+          "podstawa",
+          "i promyczki."
+        ]
+      },
+      "32": {
+        "0": "koszyk z jabłkami",
+        "1": [
+          "To koszyk:",
+          "trapez",
+          "z jabłkami",
+          "i słońce nad nim."
+        ]
+      },
+      "33": {
+        "0": "domek",
+        "1": [
+          "To domek:",
+          "ściana-pięciokąt,",
+          "drzwi,",
+          "słońce",
+          "i choinka."
+        ]
+      },
+      "34": {
+        "0": "plaster miodu",
+        "1": [
+          "To plaster miodu:",
+          "sześciokątne komórki,",
+          "a obok pszczółka."
+        ]
+      },
+      "35": {
+        "0": "kwiatek",
+        "1": [
+          "To kwiatek:",
+          "środek-pięciokąt,",
+          "trzy płatki,",
+          "łodyżka",
+          "i listek."
+        ]
+      },
+      "36": {
+        "0": "parasolka",
+        "1": [
+          "To parasolka:",
+          "czasza-półkole,",
+          "rączka",
+          "i kropelki deszczu."
+        ]
+      },
+      "37": {
+        "0": "żółw",
+        "1": [
+          "To żółw:",
+          "skorupa-półkole,",
+          "głowa,",
+          "łapki,",
+          "ogonek",
+          "i słońce."
+        ]
+      },
+      "38": {
+        "0": "zachód słońca",
+        "1": [
+          "To zachód słońca:",
+          "słońce-półkole",
+          "nad morzem,",
+          "ptaki",
+          "i chmurka."
+        ]
+      },
+      "39": {
+        "0": "robot",
+        "1": [
+          "To robot:",
+          "kwadratowa głowa,",
+          "tułów,",
+          "ręce",
+          "i nogi."
+        ]
+      },
+      "40": {
+        "0": "rakieta",
+        "1": [
+          "To rakieta:",
+          "kadłub,",
+          "nosek,",
+          "skrzydełka,",
+          "ogień",
+          "i gwiazdka."
+        ]
+      },
+      "41": {
+        "0": "sowa",
+        "1": [
+          "To sowa:",
+          "owalny tułów,",
+          "duże oczy,",
+          "dziób",
+          "i łapki."
+        ]
+      },
+      "42": {
+        "0": "tramwaj",
+        "1": [
+          "To tramwaj:",
+          "wagon,",
+          "koła,",
+          "odbierak prądu,",
+          "słońce i chmurka",
+          "i latarenka."
+        ]
+      },
+      "43": {
+        "0": "wiatrak",
+        "1": [
+          "To wiatrak:",
+          "wieża,",
+          "skrzydła-romby,",
+          "środek",
+          "i trawka."
+        ]
+      },
+      "44": {
+        "0": "kot",
+        "1": [
+          "To kot:",
+          "owalny tułów,",
+          "okrągła głowa,",
+          "uszy,",
+          "ogon",
+          "i łapki."
+        ]
+      },
+      "45": {
+        "0": "bałwan",
+        "1": [
+          "To bałwan:",
+          "trzy kule,",
+          "kapelusz,",
+          "ręce-gałązki",
+          "i gwiazdka."
+        ]
+      },
+      "46": {
+        "0": "lisek",
+        "1": [
+          "To lisek:",
+          "pyszczek-trójkąt,",
+          "uszy,",
+          "tułów,",
+          "puszysty ogon,",
+          "księżyc",
+          "i łapki."
+        ]
+      },
+      "47": {
+        "0": "latarnia morska",
+        "1": [
+          "To latarnia morska:",
+          "wieża z trapezów,",
+          "lampa-półkole,",
+          "dach",
+          "i fale."
+        ]
+      },
+      "48": {
+        "0": "samolot",
+        "1": [
+          "To samolot:",
+          "kadłub,",
+          "nos,",
+          "ogon,",
+          "skrzydła,",
+          "słońce",
+          "i chmurki."
+        ]
+      },
+      "49": {
+        "0": "słonik",
+        "1": [
+          "To słonik:",
+          "tułów,",
+          "głowa,",
+          "trąba,",
+          "nóżki,",
+          "ogonek,",
+          "słońce",
+          "i ptaszek."
+        ]
+      },
+      "50": {
+        "0": "zamek",
+        "1": [
+          "To zamek:",
+          "dwie wieże,",
+          "mur,",
+          "dachy,",
+          "brama,",
+          "flaga-romb",
+          "i księżyc."
+        ]
+      },
+      "51": {
+        "0": "parowóz",
+        "1": [
+          "To parowóz:",
+          "kabina,",
+          "kocioł,",
+          "komin,",
+          "koła,",
+          "dym",
+          "i słońce."
+        ]
+      },
+      "52": {
+        "0": "ośmiornica",
+        "1": [
+          "To ośmiornica:",
+          "głowa,",
+          "macki,",
+          "bąbelki",
+          "i muszelka."
+        ]
+      },
+      "53": {
+        "0": "dinozaur",
+        "1": [
+          "To dinozaur:",
+          "tułów,",
+          "głowa-romb,",
+          "kolce na grzbiecie,",
+          "nogi",
+          "i ogon."
+        ]
+      },
+      "54": {
+        "0": "stacja kosmiczna",
+        "1": [
+          "To stacja kosmiczna:",
+          "serce-sześciokąt,",
+          "baterie słoneczne,",
+          "antena,",
+          "planeta,",
+          "gwiazdki",
+          "i talerz łączności."
+        ]
+      },
+      "55": {
+        "0": "rower",
+        "1": [
+          "To rower:",
+          "koła,",
+          "rama-trójkąt,",
+          "siodełko,",
+          "kierownica,",
+          "pedał,",
+          "słońce",
+          "i chmurka."
+        ]
+      },
+      "56": {
+        "0": "łódź podwodna",
+        "1": [
+          "To łódź podwodna:",
+          "owalny kadłub,",
+          "kiosk,",
+          "śruba,",
+          "bąbelki,",
+          "rybka",
+          "i peryskop."
+        ]
+      },
+      "57": {
+        "0": "karuzela",
+        "1": [
+          "To karuzela:",
+          "dach-półkole,",
+          "słup,",
+          "siedzenia,",
+          "podstawa,",
+          "światełka",
+          "i bilet."
+        ]
+      },
+      "58": {
+        "0": "łabędź",
+        "1": [
+          "To łabędź:",
+          "tułów,",
+          "długa szyja,",
+          "głowa,",
+          "dziób,",
+          "ogon,",
+          "słońce",
+          "i trzcina."
+        ]
+      },
+      "59": {
+        "0": "choinka",
+        "1": [
+          "To choinka:",
+          "trzy trójkąty,",
+          "bombki",
+          "i gwiazda-pięciokąt."
+        ]
       }
     },
     "build": "Ułóż z figur: {name}",
@@ -7352,6 +8262,231 @@
       "figures": "Ułóż obrazek z figur! Przeciągnij każdą figurę na kontur o takim samym kształcie. Policzymy też, z jakich figur składa się obrazek.",
       "area": "Pole to liczba kratek, które zajmuje figura. Policz zamalowane kratki albo zamaluj tyle, o ile prosimy.",
       "perimeter": "Obwód to długość płotu wokół figury. Obejdź figurę po brzegu i policz boki kratek."
+    },
+    "shapes": {
+      "circle": {
+        "name": "koło",
+        "acc": "koło",
+        "rule": "Koło nie ma ani boków, ani kątów: każdy punkt brzegu jest tak samo daleko od środka.",
+        "fact": "Koło to koło roweru, talerz, tarcza zegara i słońce na rysunku."
+      },
+      "oval": {
+        "name": "owal",
+        "acc": "owal",
+        "rule": "Owal jest jak rozciągnięte koło: bez kątów, ale dłuższy niż szerszy.",
+        "fact": "Owalne są jajko, piłka do rugby i lustro w łazience."
+      },
+      "semicircle": {
+        "name": "półkole",
+        "acc": "półkole",
+        "rule": "Półkole to połowa koła: jeden prosty bok i jeden okrągły.",
+        "fact": "Półkolem bywa tęcza, plaster arbuza i łuk nad drzwiami."
+      },
+      "square": {
+        "name": "kwadrat",
+        "acc": "kwadrat",
+        "rule": "Kwadrat ma cztery równe boki i cztery kąty proste.",
+        "fact": "Kwadratowe są kratki w zeszycie, szybka w oknie i ścianka kostki."
+      },
+      "rectangle": {
+        "name": "prostokąt",
+        "acc": "prostokąt",
+        "rule": "Prostokąt ma cztery kąty proste, a przeciwległe boki są równe.",
+        "fact": "Prostokątne są drzwi, książka, ekran telefonu i zeszyt."
+      },
+      "rhombus": {
+        "name": "romb",
+        "acc": "romb",
+        "rule": "Romb ma cztery równe boki, a jego kąty nie są proste.",
+        "fact": "Rombem bywa latawiec i znak „droga z pierwszeństwem”."
+      },
+      "parallelogram": {
+        "name": "równoległobok",
+        "acc": "równoległobok",
+        "rule": "Równoległobok ma równe i równoległe przeciwległe boki, a kąty nie są proste.",
+        "fact": "Równoległobok widać w pochylonej cegiełce i w stopniu schodów ruchomych z boku."
+      },
+      "trapezoid": {
+        "name": "trapez",
+        "acc": "trapez",
+        "rule": "Trapez ma dwa boki równoległe: jeden krótszy, drugi dłuższy.",
+        "fact": "Trapezem bywa abażur lampy, wiaderko z boku i dach domku."
+      },
+      "triangle": {
+        "name": "trójkąt",
+        "acc": "trójkąt",
+        "rule": "Trójkąt ma trzy boki i trzy kąty.",
+        "fact": "Trójkątne są kawałek pizzy, żagiel i znak drogowy „uwaga”."
+      },
+      "pentagon": {
+        "name": "pięciokąt",
+        "acc": "pięciokąt",
+        "rule": "Pięciokąt ma pięć boków i pięć kątów.",
+        "fact": "Pięciokąty są na piłce nożnej i na ścianie domku z dachem."
+      },
+      "hexagon": {
+        "name": "sześciokąt",
+        "acc": "sześciokąt",
+        "rule": "Sześciokąt ma sześć boków i sześć kątów.",
+        "fact": "Pszczoły budują plaster z sześciokątów, sześciokątna jest też nakrętka i płatek śniegu."
+      },
+      "octagon": {
+        "name": "ośmiokąt",
+        "acc": "ośmiokąt",
+        "rule": "Ośmiokąt ma osiem boków i osiem kątów.",
+        "fact": "Znak drogowy STOP jest ośmiokątem — widać go z daleka."
+      },
+      "star": {
+        "name": "gwiazda",
+        "acc": "gwiazdę",
+        "rule": "Pięcioramienna gwiazda ma pięć ostrych ramion i dziesięć boków.",
+        "fact": "Gwiazdy rysuje się na flagach, choinkach i naklejkach."
+      }
+    },
+    "solids": {
+      "cube": {
+        "name": "sześcian",
+        "acc": "sześcian",
+        "rule": "Sześcian ma sześć równych kwadratowych ścian.",
+        "fact": "Kostka do gry, kostka Rubika i kostka lodu to sześciany."
+      },
+      "cuboid": {
+        "name": "prostopadłościan",
+        "acc": "prostopadłościan",
+        "rule": "Prostopadłościan ma sześć prostokątnych ścian — jak pudełko.",
+        "fact": "Pudełko, cegła, szafa i książka mają kształt prostopadłościanu."
+      },
+      "sphere": {
+        "name": "kula",
+        "acc": "kulę",
+        "rule": "Kula jest okrągła z każdej strony: nie ma ścian ani kątów.",
+        "fact": "Piłka, arbuz i Ziemia mają kształt kuli."
+      },
+      "cylinder": {
+        "name": "walec",
+        "acc": "walec",
+        "rule": "Walec ma dwa równe koła — na górze i na dole, a między nimi okrągłą ściankę.",
+        "fact": "Puszka, świeca i ołówek bez zaostrzonej końcówki mają kształt walca."
+      },
+      "cone": {
+        "name": "stożek",
+        "acc": "stożek",
+        "rule": "Stożek ma na dole koło, a na górze ostry wierzchołek.",
+        "fact": "Rożek do lodów, pachołek drogowy i czapeczka na urodziny mają kształt stożka."
+      },
+      "pyramid": {
+        "name": "ostrosłup",
+        "acc": "ostrosłup",
+        "rule": "Ostrosłup ma na dole kwadrat, a ściany boczne to trójkąty, które spotykają się w wierzchołku.",
+        "fact": "Piramidy w Egipcie stoją już ponad cztery tysiące lat."
+      },
+      "tetrahedron": {
+        "name": "czworościan",
+        "acc": "czworościan",
+        "rule": "Czworościan ma cztery ściany — wszystkie są trójkątami.",
+        "fact": "Niektóre kartoniki na sok i łamigłówki mają kształt czworościanu."
+      },
+      "prism": {
+        "name": "graniastosłup trójkątny",
+        "acc": "graniastosłup trójkątny",
+        "rule": "Graniastosłup trójkątny ma dwa równe trójkąty i trzy prostokątne ściany między nimi.",
+        "fact": "Namiot i czekolada Toblerone wyglądają jak graniastosłup trójkątny."
+      }
+    },
+    "angles": {
+      "right": "kąt prosty",
+      "acute": "kąt ostry",
+      "obtuse": "kąt rozwarty"
+    },
+    "bySides": {
+      "equilateral": "równoboczny",
+      "isosceles": "równoramienny",
+      "scalene": "różnoboczny"
+    },
+    "byAngles": {
+      "right": "prostokątny",
+      "acute": "ostrokątny",
+      "obtuse": "rozwartokątny"
+    },
+    "flatOr": {
+      "flat": "płaska",
+      "solid": "przestrzenna"
+    },
+    "nets": {
+      "cube": "sześcian",
+      "pyramid": "ostrosłup",
+      "cylinder": "walec",
+      "cone": "stożek",
+      "prism": "graniastosłup trójkątny"
+    },
+    "q": {
+      "findShape": "Znajdź {acc}.",
+      "nameShape": "Jak nazywa się ta figura?",
+      "countSides": "Ile boków ma ta figura?",
+      "countCorners": "Ile kątów ma ta figura?",
+      "angleKind": "Jaki to kąt?",
+      "bySides": "Jaki to trójkąt, jeśli patrzeć na boki?",
+      "byAngles": "Jaki to trójkąt, jeśli patrzeć na kąty?",
+      "rectArea": "Jakie pole ma ten prostokąt?",
+      "rectPerimeter": "Jaki obwód ma ten prostokąt?",
+      "compositeArea": "Jakie pole ma ta figura?",
+      "compositePerimeter": "Jaki obwód ma ta figura?",
+      "shortest": "Znajdź figurę o najmniejszym obwodzie",
+      "sameFence": "Wszystkie prostokąty mają taki sam obwód. Który ma największe pole?",
+      "penBoth": "Zbuduj zagrodę o polu {area} i obwodzie {fence}.",
+      "findSolid": "Znajdź {acc}.",
+      "likeSolid": "Do jakiej bryły podobna jest ta rzecz?",
+      "flatOrSolid": "Ta figura jest płaska czy przestrzenna?",
+      "faces": "Ile ścian ma ta bryła?",
+      "edges": "Ile krawędzi ma ta bryła?",
+      "vertices": "Ile wierzchołków ma ta bryła?",
+      "netCube": "Która siatka złoży się w sześcian?",
+      "netWhat": "Co wyjdzie, gdy złożysz tę siatkę?",
+      "cubes": "Ile sześcianików jest w tej budowli?",
+      "topView": "Jak wygląda ta budowla z góry?"
+    },
+    "h": {
+      "areaWhat": "Pole to liczba kratek, które zajmuje figura. Jedna kratka to jednostka pola.",
+      "areaHow": "Licz kratki rząd po rzędzie, każdą raz.",
+      "rectWhat": "Pole prostokąta to rzędy pomnożone przez kolumny.",
+      "rectHow": "Rzędów jest {rows}, w każdym po {cols}: {rows} × {cols}.",
+      "cutHow": "Policz cały prostokąt i odejmij to, co wycięto.",
+      "perimeterWhat": "Obwód to długość płotu dookoła figury.",
+      "perimeterHow": "Idź wzdłuż brzegu i licz każdy bok kratki: 1, 2, 3…",
+      "rectPerimeterHow": "Obejdź wszystkie cztery boki: {sum}.",
+      "shapeHow": "Policz boki i spójrz na kąty: znaczki pokazują, które boki są równe.",
+      "countWhat": "Bok to odcinek od kąta do kąta. Kąt jest tam, gdzie spotykają się dwa boki.",
+      "countHow": "Licz dookoła, każdy raz.",
+      "angleWhat": "Kąt prosty jest jak róg kartki. Ostry jest mniejszy, rozwarty — większy.",
+      "angleHow": "Przyłóż róg kartki: kąt jest mniejszy, taki sam czy większy?",
+      "sidesWhat": "Równoboczny — wszystkie boki równe, równoramienny — dwa, różnoboczny — wszystkie różne.",
+      "anglesWhat": "Prostokątny — ma kąt prosty, rozwartokątny — rozwarty, ostrokątny — wszystkie kąty ostre.",
+      "triangleHow": "Równe boki mają tyle samo kresek, a kąt prosty — kwadracik.",
+      "solidWhat": "Ściana to płaska strona bryły, krawędź jest tam, gdzie spotykają się dwie ściany, wierzchołek to róg.",
+      "solidHow": "Licz po jednym; ukryte z tyłu są narysowane przerywaną linią.",
+      "flatWhat": "Płaską figurę można narysować na papierze, a bryłę można wziąć do ręki.",
+      "netWhat": "Siatka to pudełko rozcięte i rozłożone na płasko.",
+      "netHow": "Ponumeruj ściany, jakbyś składał sześcian: żadna nie może nałożyć się na inną.",
+      "cubesWhat": "Licz wszystkie sześcianiki — także te ukryte pod górnymi.",
+      "cubesHow": "Licz warstwa po warstwie: każda warstwa ma swój kolor.",
+      "viewWhat": "Z góry widać tylko wierzch każdego słupka sześcianików.",
+      "penHow": "Plansza liczy za ciebie: patrz na pole i obwód, kiedy kolorujesz.",
+      "almost": "Oto właściwa odpowiedź.",
+      "halfHow": "Dwie połówki to jedna cała kratka."
+    },
+    "intros": {
+      "21": "Teraz poznamy nazwy figur: romb, trapez, sześciokąt i ich przyjaciele.",
+      "41": "Policzymy boki, kąty i wierzchołki — i zobaczymy, jakie bywają kąty.",
+      "56": "Trójkąty bywają różne: według boków i według kątów.",
+      "71": "Pole to liczba kratek, które zajmuje figura. Bywa też pół kratki!",
+      "91": "Pola prostokąta nie trzeba liczyć po jednej kratce: rzędy razy kolumny.",
+      "106": "Obwód to długość płotu dookoła figury.",
+      "126": "Teraz pole i obwód razem: ten sam płot, inne pole!",
+      "141": "Teraz bryły: sześcian, kula, walec, stożek, ostrosłup.",
+      "161": "Bryły mają ściany, krawędzie i wierzchołki. Policzmy je!",
+      "173": "Siatka to pudełko rozłożone na płasko. Co z niej powstanie?",
+      "183": "Ile sześcianików jest w budowli? Policz też ukryte!",
+      "195": "Wszystko razem: figury, pole, obwód i bryły."
     }
   },
   "arith": {
@@ -7667,6 +8802,40 @@
         "232": "Nawiasy są też przy liczbach z przecinkiem i ułamkach.",
         "236": "Liczby ujemne też bywają w nawiasach: policz nawias, potem resztę."
       }
+    }
+  },
+  "star": {
+    "step": {
+      "+": "Każda następna gwiazda jest o {k} większa. Wytycz ścieżkę!",
+      "-": "Każda następna gwiazda jest o {k} mniejsza. Wytycz ścieżkę!",
+      "*": "Każda następna gwiazda jest {k} {times} większa. Wytycz ścieżkę!",
+      "/": "Każda następna gwiazda jest {k} {times} mniejsza. Wytycz ścieżkę!"
+    },
+    "times": [
+      "razy",
+      "razy"
+    ],
+    "pattern": "Kroki idą na zmianę: {ops}. Wytycz ścieżkę!",
+    "card": {
+      "step": "Od gwiazdy do gwiazdy zawsze {op}. O tak: {sample}.",
+      "pattern": "Kroki idą na zmianę — {ops}. O tak: {sample}."
+    },
+    "why": "{wrong}, a potrzeba {right}.",
+    "checks": "Przy każdym promieniu jest napisane, jaką liczbę daje i czy to ta, której potrzeba.",
+    "next": "Oto promień do następnej gwiazdy.",
+    "found": "Twoja ścieżka to gwiazdozbiór {name}!",
+    "intros": {
+      "1": "Od gwiazdy biegną promienie. Wybierz ten, który prowadzi do właściwej liczby — i zaświecą nowe.",
+      "21": "Teraz ścieżka idzie w górę i w dół: patrz, czy liczba rośnie, czy maleje.",
+      "41": "Teraz idziemy tabliczką mnożenia: każda gwiazda to następna liczba z tabliczki.",
+      "61": "Nowe reguły: liczby parzyste i nieparzyste, a także liczby między dwiema granicami.",
+      "76": "Teraz mnożymy i dzielimy: gwiazdy rosną kilka razy.",
+      "96": "Na gwiazdach są przykłady! Idź po tych, w których wychodzi potrzebna liczba.",
+      "116": "Teraz kroki idą na zmianę: najpierw jeden, potem drugi, i znowu w kółko.",
+      "136": "Na gwiazdach są ułamki i liczby z przecinkiem.",
+      "151": "Ścieżka schodzi poniżej zera: teraz są też liczby ujemne.",
+      "166": "Teraz są trzy kroki i idą w kółko.",
+      "186": "Teraz wszystkie reguły razem i aż sześć promieni."
     }
   }
 }

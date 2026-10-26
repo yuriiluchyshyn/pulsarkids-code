@@ -1,6 +1,9 @@
 import { counted, countWord, fractionWords, num, numberWords, ordinalWords, say } from '@/core/language/uk';
 import { arithTexts } from './arith';
 import { balanceTexts } from './balance';
+import { shopTexts } from './shop';
+import { geoTexts } from './geo';
+import { starTexts } from './star';
 import { clockExplain, partOfDay } from './clockExplain';
 import { CURRENCIES } from '@/core/game/content/currency';
 import { LANGUAGES } from '@/core/language';
@@ -136,15 +139,22 @@ export const uk: MathTexts = {
       (deadEnds ? J.maze.hint[2] : '') +
       (negative ? J.maze.hint[3] : ''),
     divisibleBeats: (k, how, marks) => divisibleBeats(J.maze.rule, k, how, marks),
+    rule: (kind, holes) => fill((J.maze.rules as Record<string, string>)[kind], holes),
+    card: (kind, holes) => fill((J.maze.card as Record<string, string>)[kind], holes),
+    why: (kind, holes) => fill((J.maze.why as Record<string, string>)[kind], holes),
+    checks: J.maze.checks,
+    next: J.maze.next,
+    point: J.maze.point,
+    introAt: (step) => (J.maze.intros as Record<string, string>)[String(step)],
   },
 
-  shop: {
-    toys: J.shop.toys,
-    change: (toy, price, paid) => fill(J.shop.change, { toy: toy[0].toUpperCase(), toy2: toy.slice(1), price, paid }),
-    buy: (toy, price) => fill(J.shop.buy, { toy, price }),
-    changeHint: (paid, price) => fill(J.shop.changeHint, { paid, price }),
-    payHint: (price) => fill(J.shop.payHint, { price }),
-  },
+  star: starTexts(J.star),
+
+  shop: shopTexts(J.shop, {
+    one: (w) => w.one,
+    acc: (w) => w.acc ?? w.one,
+    count: (n, w) => `${num(n, (w.g ?? 'm') as 'm' | 'f' | 'n')} ${countWord(n, [w.one, w.few ?? w.many, w.many])}`,
+  }),
 
   geometry: {
     figures: Object.values(J.geometry.figures).map((f) => [f[0], f[1].join(' ')] as const),
@@ -167,6 +177,7 @@ export const uk: MathTexts = {
     longestIs: (length) => fill(J.geometry.longestIs, { length }),
     longestHint: J.geometry.longestHint,
     intro: J.geometry.intro,
+    words: geoTexts(J.geometry),
   },
 
   // The currencies' Ukrainian words are those of `core/game/content/currency.ts`.

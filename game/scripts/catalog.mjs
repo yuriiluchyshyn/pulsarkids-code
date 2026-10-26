@@ -141,6 +141,15 @@ export async function buildCatalog() {
           return { ...own, grid: { cols: board.cols, cells: board.letters } };
         case 'UI_NUMBER_MAZE':
           return { ...own, grid: { cols: board.cols, cells: board.cells.map(String) } };
+        case 'UI_STAR_PATH': {
+          // The way across the sky, fitted into the picture's 100×100 square, its stars numbered as on the board.
+          const way = board.path.map((id) => board.stars.find((s) => s.id === id));
+          const xs = way.map((s) => s.x);
+          const ys = way.map((s) => s.y);
+          const span = Math.max(1, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+          const fit = (v, lo) => round(10 + ((v - lo) / span) * 80);
+          return { ...own, stars: way.map((s) => kept({ x: fit(s.x, Math.min(...xs)), y: fit(s.y, Math.min(...ys)), label: s.label.map((g) => (typeof g === 'string' ? g : 'text' in g ? g.text : `${g.n}/${g.d}`)).join('') })) };
+        }
         default:
           return own;
       }

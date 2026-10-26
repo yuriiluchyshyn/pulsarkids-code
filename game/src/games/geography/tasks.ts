@@ -9,7 +9,7 @@ import { COUNTRIES, MAP_COUNTRIES, type Country } from './content/countries';
 import { BIOMES, BIOME_ANIMALS, CAPITAL_OF, CONTINENT_ANIMALS, DAY_NIGHT, LANDMARKS, OCEAN_PLACES, SEAS, TIME_SHIFTS, type Biome, type BiomeAnimal, type BiomeId, type OceanPart } from './content/data';
 import { MORE_OCEAN_PLACES, MORE_SEAS, RIVERS, SHORES } from './content/moreOceans';
 import { MORE_BIOME_ANIMALS } from './content/moreAnimals';
-import { RECALL_WINDOW, composeLevel } from '@/core/game/engine/recall';
+import { RECALL_WINDOW, composeLevel, oneFromEach } from '@/core/game/engine/recall';
 import { taskKey } from '@/core/game/engine/LevelEngine';
 import { asCue } from '@/core/game/cues/cues';
 import { factPool } from '../shared/facts';
@@ -51,9 +51,11 @@ function flagsLevel(step: number, count: number, config: Config): Tasks {
   const windowStart = Math.max(0, start - RECALL_WINDOW * FLAGS_PER_STEP);
   const known = flagsKnownAt(step);
   const tasks = (list: readonly Country[]) => shuffle(list).map((country) => flagTask(country, known, step, T));
+  // One flag from each of the steps behind, the nearest first (ПРАВИЛА_ІГОР.md, rule 1); older ones only to top up.
+  const behind = Array.from({ length: (start - windowStart) / FLAGS_PER_STEP }, (_, i) => tasks(COUNTRIES.slice(start - (i + 1) * FLAGS_PER_STEP, start - i * FLAGS_PER_STEP)));
   return composeLevel(
     tasks(COUNTRIES.slice(start, start + FLAGS_PER_STEP)),
-    [...tasks(COUNTRIES.slice(windowStart, start)), ...tasks(COUNTRIES.slice(0, windowStart))],
+    [...oneFromEach(behind, taskKey, count - Math.ceil(count / 2)), ...tasks(COUNTRIES.slice(0, windowStart))],
     count,
     taskKey,
   );

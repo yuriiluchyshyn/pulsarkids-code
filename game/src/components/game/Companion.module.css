@@ -1,7 +1,7 @@
 .track {
   position: relative;
   /* Kept low so a whole task fits a phone screen without scrolling. */
-  height: 42px;
+  height: 46px;
   margin: 0;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ring) 20%, var(--surface));
@@ -17,6 +17,23 @@
   height: 4px;
   border-radius: 999px;
   border-bottom: 3px dashed color-mix(in srgb, var(--ring) 70%, transparent);
+}
+
+/* The task segments run along the bottom as the road, the mascot and the
+   goal flying above them: one bar instead of two (a phone keeps the room). */
+.road {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+}
+
+.road ~ .lane .mascot {
+  bottom: 13px;
+}
+
+.road ~ .goal {
+  bottom: 13px;
 }
 
 /* As wide as the track, so sliding it by N % of itself is N % of the track. */

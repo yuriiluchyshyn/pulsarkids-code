@@ -4,12 +4,15 @@ import { written } from '@/core/language/marks';
 import { cn } from '@/core/utils/cn';
 import { ClockFace } from '@/components/templates/ClockFace';
 import { useHintStage } from './HintStage';
+import { SayLine } from './SayLine';
 import { AlphabetScene } from './scenes/AlphabetScene';
 import { ChainScene } from './scenes/ChainScene';
 import { ColumnsScene } from './scenes/ColumnsScene';
 import { DivisibleScene } from './scenes/DivisibleScene';
 import { LiftScene } from './scenes/LiftScene';
 import { RowsScene } from './scenes/RowsScene';
+import { ShopScene } from './scenes/ShopScene';
+import { GeoArt } from '@/components/templates/GeoArt';
 import { SignsScene } from './scenes/SignsScene';
 import { StripsScene } from './scenes/StripsScene';
 import styles from './HintPanel.module.css';
@@ -35,22 +38,31 @@ function Scene({ scene, holes, show, round }: { scene: HintScene; holes?: Record
       return <ColumnsScene scene={scene} show={show} round={round} />;
     case 'rows':
       return <RowsScene scene={scene} show={show} round={round} />;
+    case 'shop':
+      return <ShopScene scene={scene} show={show} round={round} />;
+    case 'geo':
+      return (
+        <div className={styles.geo}>
+          <GeoArt spec={scene.art} mode={show === 'how' ? 'how' : 'what'} />
+        </div>
+      );
   }
 }
 
 /**
  * The help under the board, for whatever script is on the stage: its picture,
  * and its beats coming out one at a time as they are said — the one being
- * said stands out. It is said again by the speaker of the help's bar
- * (`HelpArea`); folding the help lets a waiting board go.
+ * said stands out. Every beat is a `SayLine`: a tap on it (or on its little
+ * speaker) says that beat again, its speaker blinking meanwhile; folding the
+ * help lets a waiting board go.
  */
 export function HintPanel() {
   const stage = useHintStage();
   if (!stage?.play || stage.play.kind !== 'help') return null;
-  const { play, at, playing, round } = stage;
+  const { play, at, playing, round, single } = stage;
   const beats = play.shown.beats;
-  // While it plays the beats come out one by one; stopped or over, all of them stand.
-  const upTo = playing ? at : beats.length - 1;
+  // While it plays the beats come out one by one; stopped, over or one said again, all of them stand.
+  const upTo = playing && !single ? at : beats.length - 1;
   const out = beats.slice(0, upTo + 1);
   const show = [...out].reverse().find((b) => b.show)?.show;
 
@@ -71,8 +83,10 @@ export function HintPanel() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
           >
-            {b.tone && <span className={styles.mark} aria-hidden />}
-            <span>{written(b.text)}</span>
+            <SayLine saying={playing && i === at} onSay={() => stage.say(i)}>
+              {b.tone && <span className={styles.mark} aria-hidden />}
+              <span>{written(b.text)}</span>
+            </SayLine>
           </motion.li>
         ))}
       </ol>

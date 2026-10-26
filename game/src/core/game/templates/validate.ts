@@ -161,3 +161,51 @@ export function wordOnLine(letters: readonly string[], cells: readonly number[],
   const back = [...text].reverse().join('');
   return words.find((w) => !found.includes(w.id) && (w.word === text || w.word === back))?.id ?? null;
 }
+
+/**
+ * The rule of a number maze (or of a star path): which numbers may be stepped on. `fraction` compares values, so
+ * 2/4 and 0,5 both fit 1/2.
+ */
+export type MazeRule =
+  | { kind: 'multiple'; k: number }
+  | { kind: 'even' }
+  | { kind: 'odd' }
+  | { kind: 'range'; from: number; to: number }
+  | { kind: 'equals'; n: number }
+  | { kind: 'fraction'; n: number; d: number }
+  | { kind: 'both'; a: number; b: number }
+  | { kind: 'butNot'; a: number; b: number }
+  | { kind: 'square' }
+  | { kind: 'prime' };
+
+const whole = (v: number): boolean => Number.isInteger(v);
+const divides = (k: number, v: number): boolean => whole(v) && v % k === 0;
+
+/** Does a number fit the rule? */
+export function fitsRule(rule: MazeRule, v: number): boolean {
+  switch (rule.kind) {
+    case 'multiple':
+      return v !== 0 && divides(rule.k, v);
+    case 'even':
+      return divides(2, v);
+    case 'odd':
+      return whole(v) && !divides(2, v);
+    case 'range':
+      return v >= rule.from && v <= rule.to;
+    case 'equals':
+      return sameValue(v, rule.n);
+    case 'fraction':
+      return sameValue(v, rule.n / rule.d);
+    case 'both':
+      return v !== 0 && divides(rule.a, v) && divides(rule.b, v);
+    case 'butNot':
+      return v !== 0 && divides(rule.a, v) && !divides(rule.b, v);
+    case 'square':
+      return whole(v) && v > 0 && Number.isInteger(Math.sqrt(v));
+    case 'prime': {
+      if (!whole(v) || v < 2) return false;
+      for (let d = 2; d * d <= v; d += 1) if (v % d === 0) return false;
+      return true;
+    }
+  }
+}

@@ -1762,14 +1762,14 @@
     "sub": "geometry",
     "icon": "📐",
     "title": "Geometryczny konstruktor",
-    "blurb": "Układamy figury, liczymy pole i obwód",
-    "intro": "",
+    "blurb": "Składaj figury, rozpoznaj romb i ostrosłup, licz pole, obwód i sześciany",
+    "intro": "Figury bywają płaskie i przestrzenne. Składaj je, nazywaj i licz — kratki, płoty i sześciany.",
     "stars": [
      1,
      3
     ],
     "kind": "path",
-    "steps": 20,
+    "steps": 200,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -1828,120 +1828,67 @@
       ]
      },
      {
-      "step": 10,
-      "prompt": "Jakie pole ma ta figura? Policz zamalowane kratki.",
-      "picture": {
-       "shape": {
-        "cols": 5,
-        "rows": 4,
-        "cells": [
-         2,
-         3,
-         8,
-         13
-        ]
-       }
-      },
+      "step": 100,
+      "prompt": "Jakie pole ma ten prostokąt?",
       "cards": [
        {
         "glyphs": [
-         "5"
+         "22"
         ]
        },
        {
         "glyphs": [
-         "3"
+         "26"
         ]
        },
        {
         "glyphs": [
-         "2"
-        ]
-       },
-       {
-        "glyphs": [
-         "4"
+         "24"
         ],
         "right": true
+       },
+       {
+        "glyphs": [
+         "21"
+        ]
+       },
+       {
+        "glyphs": [
+         "23"
+        ]
+       },
+       {
+        "glyphs": [
+         "25"
+        ]
        }
       ],
-      "right": "4",
+      "right": "24",
       "answers": [
-       "5",
-       "3",
-       "2",
-       "4"
+       "22",
+       "26",
+       "24",
+       "21",
+       "23",
+       "25"
       ]
      },
      {
-      "step": 20,
-      "prompt": "Znajdź figurę o największym obwodzie",
+      "step": 200,
+      "prompt": "Ta figura jest płaska czy przestrzenna?",
       "cards": [
        {
-        "shape": {
-         "cols": 4,
-         "rows": 4,
-         "cells": [
-          4,
-          5,
-          8,
-          9,
-          10,
-          12,
-          13,
-          14
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 4,
-         "rows": 4,
-         "cells": [
-          5,
-          6,
-          7,
-          10,
-          11,
-          13,
-          14,
-          15
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 4,
-         "rows": 4,
-         "cells": [
-          1,
-          2,
-          3,
-          5,
-          7,
-          9,
-          13,
-          14
-         ]
-        },
+        "label": "płaska",
         "right": true
        },
        {
-        "shape": {
-         "cols": 4,
-         "rows": 4,
-         "cells": [
-          4,
-          5,
-          8,
-          9,
-          10,
-          11,
-          13,
-          14
-         ]
-        }
+        "label": "przestrzenna"
        }
+      ],
+      "right": "płaska",
+      "answers": [
+       "płaska",
+       "przestrzenna"
       ]
      }
     ]
@@ -1951,14 +1898,14 @@
     "sub": "maze",
     "icon": "🧭",
     "title": "Liczbowy labirynt",
-    "blurb": "Biegnij tylko po właściwych liczbach",
-    "intro": "Pomóż przyjacielowi przebiec przez labirynt! Stawać można tylko na liczbach, które pasują do zasady. Zrób krok na sąsiednią kratkę.",
+    "blurb": "Labirynt właściwych liczb: wielokrotności, przykłady, ułamki, liczby pierwsze",
+    "intro": "Od startu do mety prowadzi tylko jedna ścieżka. Stawaj tylko na kratkach, które pasują do reguły.",
     "stars": [
-     3,
+     2,
      3
     ],
     "kind": "path",
-    "steps": 16,
+    "steps": 200,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -1971,108 +1918,324 @@
        "grid": {
         "cols": 4,
         "cells": [
-         "4",
-         "13",
-         "9",
-         "9",
-         "10",
          "8",
-         "20",
-         "13",
+         "9",
          "11",
-         "3",
-         "22",
-         "23",
-         "23",
          "1",
-         "24",
-         "12"
-        ]
-       }
-      }
-     },
-     {
-      "step": 8,
-      "prompt": "Biegnij po tabliczce mnożenia przez 4: 4, 8, 12 i dalej",
-      "picture": {
-       "grid": {
-        "cols": 5,
-        "cells": [
-         "4",
-         "7",
-         "6",
-         "34",
-         "15",
-         "8",
-         "19",
-         "41",
-         "33",
-         "17",
-         "12",
-         "16",
-         "20",
-         "24",
+         "18",
+         "2",
          "14",
          "9",
-         "2",
-         "45",
-         "28",
-         "32",
-         "35",
-         "21",
-         "5",
-         "42",
-         "36"
+         "1",
+         "17",
+         "24",
+         "19",
+         "11",
+         "23",
+         "16",
+         "22"
         ]
        }
       }
      },
      {
-      "step": 16,
-      "prompt": "Biegnij tylko po liczbach, które dzielą się przez 8",
+      "step": 100,
+      "prompt": "Biegnij tylko po przykładach, w których wychodzi 16",
       "picture": {
        "grid": {
         "cols": 6,
         "cells": [
-         "88",
-         "6",
-         "47",
-         "-21",
-         "95",
-         "-22",
-         "-64",
-         "48",
-         "-56",
-         "-40",
-         "-37",
-         "93",
-         "-80",
-         "-95",
-         "-50",
-         "-67",
-         "-91",
-         "-81",
          "16",
-         "-32",
-         "-27",
-         "-46",
-         "68",
-         "-95",
-         "-95",
-         "-8",
-         "32",
-         "-96",
-         "1",
-         "68",
-         "-72",
-         "8",
-         "92",
-         "64",
-         "-48",
-         "-16"
+         "15",
+         "14",
+         "26",
+         "15",
+         "15",
+         "16",
+         "16",
+         "14",
+         "16",
+         "18",
+         "26",
+         "6",
+         "16",
+         "18",
+         "16",
+         "18",
+         "18",
+         "15",
+         "16",
+         "16",
+         "16",
+         "16",
+         "16",
+         "16",
+         "16",
+         "18",
+         "14",
+         "26",
+         "16",
+         "26",
+         "15",
+         "14",
+         "6",
+         "26",
+         "16"
         ]
        }
       }
+     },
+     {
+      "step": 200,
+      "prompt": "Biegnij tylko po liczbach, które dzielą się przez 10",
+      "picture": {
+       "grid": {
+        "cols": 6,
+        "cells": [
+         "60",
+         "70",
+         "30",
+         "38",
+         "20",
+         "120",
+         "101",
+         "24",
+         "70",
+         "40",
+         "100",
+         "34",
+         "18",
+         "6",
+         "90",
+         "52",
+         "80",
+         "50",
+         "54",
+         "110",
+         "50",
+         "66",
+         "34",
+         "10",
+         "28",
+         "7",
+         "4",
+         "84",
+         "14",
+         "20",
+         "28",
+         "62",
+         "116",
+         "34",
+         "82",
+         "110"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "math:star_path",
+    "sub": "star_path",
+    "icon": "✨",
+    "title": "Gwiezdna Ścieżka",
+    "blurb": "Od gwiazdy do gwiazdy: wybieraj promień z właściwą liczbą i układaj ścieżkę po niebie",
+    "intro": "Od każdej gwiazdy biegną promienie. Wybierz ten, który prowadzi do właściwej liczby — i zaświecą nowe. Czasem ścieżka okaże się prawdziwym gwiazdozbiorem!",
+    "stars": [
+     1,
+     3
+    ],
+    "kind": "path",
+    "steps": 200,
+    "tasksPerLevel": 5,
+    "mechanics": [
+     "UI_STAR_PATH"
+    ],
+    "samples": [
+     {
+      "step": 1,
+      "prompt": "Każda następna gwiazda jest o 1 większa. Wytycz ścieżkę!",
+      "picture": {
+       "stars": [
+        {
+         "x": 10,
+         "y": 10,
+         "label": "4"
+        },
+        {
+         "x": 36.6,
+         "y": 23.5,
+         "label": "5"
+        },
+        {
+         "x": 51.9,
+         "y": 46.3,
+         "label": "6"
+        },
+        {
+         "x": 81.3,
+         "y": 53.6,
+         "label": "7"
+        },
+        {
+         "x": 90,
+         "y": 80.4,
+         "label": "8"
+        }
+       ]
+      },
+      "board": [
+       "6",
+       "7",
+       "13",
+       "8",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "step": 100,
+      "prompt": "Biegnij tylko po przykładach, w których wychodzi 10",
+      "picture": {
+       "stars": [
+        {
+         "x": 49.2,
+         "y": 90,
+         "label": "5+5"
+        },
+        {
+         "x": 72.1,
+         "y": 86.4,
+         "label": "16−6"
+        },
+        {
+         "x": 88.8,
+         "y": 66.5,
+         "label": "12−2"
+        },
+        {
+         "x": 79.8,
+         "y": 41.9,
+         "label": "15−5"
+        },
+        {
+         "x": 63.6,
+         "y": 29.3,
+         "label": "1+9"
+        },
+        {
+         "x": 48.6,
+         "y": 15.3,
+         "label": "3+7"
+        },
+        {
+         "x": 27.5,
+         "y": 10,
+         "label": "6+4"
+        },
+        {
+         "x": 10,
+         "y": 25.2,
+         "label": "4+6"
+        }
+       ]
+      },
+      "board": [
+       "2,+,3",
+       "2,+,11",
+       "4,+,6",
+       "1,+,9",
+       "16,−,6",
+       "10,−,1",
+       "7,+,8",
+       "6,+,4",
+       "5,+,5",
+       "1,+,4",
+       "14,−,9",
+       "5,+,3"
+      ]
+     },
+     {
+      "step": 200,
+      "prompt": "Każda następna gwiazda jest 3 razy większa. Wytycz ścieżkę!",
+      "picture": {
+       "stars": [
+        {
+         "x": 19.7,
+         "y": 10,
+         "label": "3"
+        },
+        {
+         "x": 14,
+         "y": 18.9,
+         "label": "9"
+        },
+        {
+         "x": 10,
+         "y": 31.9,
+         "label": "27"
+        },
+        {
+         "x": 18.2,
+         "y": 41.7,
+         "label": "81"
+        },
+        {
+         "x": 31.6,
+         "y": 38.6,
+         "label": "243"
+        },
+        {
+         "x": 39.4,
+         "y": 46.8,
+         "label": "729"
+        },
+        {
+         "x": 42.4,
+         "y": 57.9,
+         "label": "2187"
+        },
+        {
+         "x": 50.9,
+         "y": 64.3,
+         "label": "6561"
+        },
+        {
+         "x": 61.6,
+         "y": 66.2,
+         "label": "19683"
+        },
+        {
+         "x": 71,
+         "y": 75.6,
+         "label": "59049"
+        },
+        {
+         "x": 79,
+         "y": 84.8,
+         "label": "177147"
+        },
+        {
+         "x": 88.4,
+         "y": 90,
+         "label": "531441"
+        }
+       ]
+      },
+      "board": [
+       "10",
+       "36",
+       "29",
+       "17",
+       "708588",
+       "88",
+       "263",
+       "13",
+       "9",
+       "2197",
+       "972",
+       "4374"
+      ]
      }
     ]
    },
@@ -2081,85 +2244,26 @@
     "sub": "shop",
     "icon": "🛒",
     "title": "Sklep",
-    "blurb": "Liczymy kieszonkowe",
-    "intro": "Witaj w sklepie! Spójrz na cenę i połóż na kasie tyle pieniędzy, ile kosztuje zabawka.",
+    "blurb": "Kupuj zabawki i smakołyki: płać monetami, licz grosze, koszyk i resztę",
+    "intro": "W sklepie wszystko jest prawdziwe: cena, portfel i reszta. Połóż na tacy tyle, ile kosztuje zakup.",
     "stars": [
-     2,
-     2
+     1,
+     3
     ],
-    "kind": "path",
-    "steps": 12,
-    "tasksPerLevel": 10,
+    "kind": "free",
+    "steps": 1,
+    "tasksPerLevel": 8,
     "mechanics": [
-     "UI_DRAG_MATCH"
+     "UI_CASH_TRAY",
+     "UI_GRID_CHOICE"
     ],
     "samples": [
      {
       "step": 1,
-      "prompt": "Kup zabawkę: latawiec. Cena to 13 złotych. Połóż pieniądze na kasie.",
+      "prompt": "Kiść winogron kosztuje 32 złote. Połóż na tacy dokładnie tyle.",
       "picture": {
-       "emoji": "🪁",
-       "caption": "13 zł"
-      },
-      "cards": [
-       {
-        "label": "1 zł",
-        "money": "coin"
-       },
-       {
-        "label": "2 zł",
-        "money": "coin"
-       },
-       {
-        "label": "5 zł",
-        "money": "coin"
-       },
-       {
-        "label": "10 zł",
-        "money": "note"
-       },
-       {
-        "label": "20 zł",
-        "money": "note"
-       }
-      ]
-     },
-     {
-      "step": 6,
-      "prompt": "Kup zabawkę: samochodzik. Cena to 26 złotych. Połóż pieniądze na kasie.",
-      "picture": {
-       "emoji": "🚗",
-       "caption": "26 zł"
-      },
-      "cards": [
-       {
-        "label": "1 zł",
-        "money": "coin"
-       },
-       {
-        "label": "2 zł",
-        "money": "coin"
-       },
-       {
-        "label": "5 zł",
-        "money": "coin"
-       },
-       {
-        "label": "20 zł",
-        "money": "note"
-       },
-       {
-        "label": "50 zł",
-        "money": "note"
-       }
-      ]
-     },
-     {
-      "step": 12,
-      "prompt": "Kup zabawkę: piłka. Cena to 28 złotych. Połóż pieniądze na kasie.",
-      "picture": {
-       "emoji": "⚽",
-       "caption": "28 zł"
+       "emoji": "🍇",
+       "caption": "32 zł"
       },
       "cards": [
        {
@@ -2185,7 +2289,146 @@
        {
         "label": "50 zł",
         "money": "note"
+       },
+       {
+        "label": "100 zł",
+        "money": "note"
        }
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "Ile trzeba zapłacić za książkę, traktor, puchar lodów i mandarynkę?",
+      "cards": [
+       {
+        "glyphs": [
+         "89 zł"
+        ]
+       },
+       {
+        "glyphs": [
+         "92 zł"
+        ]
+       },
+       {
+        "glyphs": [
+         "87 zł"
+        ]
+       },
+       {
+        "glyphs": [
+         "90 zł"
+        ],
+        "right": true
+       },
+       {
+        "glyphs": [
+         "100 zł"
+        ]
+       },
+       {
+        "glyphs": [
+         "96 zł"
+        ]
+       }
+      ],
+      "right": "90 zł",
+      "answers": [
+       "89 zł",
+       "92 zł",
+       "87 zł",
+       "90 zł",
+       "100 zł",
+       "96 zł"
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "Ciastko kosztuje 13 złotych 10 groszy. Połóż na tacy dokładnie tyle.",
+      "picture": {
+       "emoji": "🍪",
+       "caption": "1310 zł"
+      },
+      "cards": [
+       {
+        "label": "2 zł",
+        "money": "coin"
+       },
+       {
+        "label": "10 zł",
+        "money": "note"
+       },
+       {
+        "label": "100 zł",
+        "money": "note"
+       },
+       {
+        "label": "200 zł",
+        "money": "note"
+       },
+       {
+        "label": "500 zł",
+        "money": "note"
+       },
+       {
+        "label": "1000 zł",
+        "money": "note"
+       },
+       {
+        "label": "2000 zł",
+        "money": "note"
+       }
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "Para baletek kosztuje 57 złotych 80 groszy. Dajesz 100 złotych. Ile dostaniesz reszty?",
+      "picture": {
+       "emoji": "🩰",
+       "image": "/shop/1fa70.webp",
+       "caption": "100 zł − 57 zł 80 gr"
+      },
+      "cards": [
+       {
+        "glyphs": [
+         "42 zł 60 gr"
+        ]
+       },
+       {
+        "glyphs": [
+         "42 zł"
+        ]
+       },
+       {
+        "glyphs": [
+         "42 zł 40 gr"
+        ]
+       },
+       {
+        "glyphs": [
+         "42 zł 10 gr"
+        ]
+       },
+       {
+        "glyphs": [
+         "42 zł 20 gr"
+        ],
+        "right": true
+       },
+       {
+        "glyphs": [
+         "43 zł 20 gr"
+        ]
+       }
+      ],
+      "right": "42 zł 20 gr",
+      "answers": [
+       "42 zł 60 gr",
+       "42 zł",
+       "42 zł 40 gr",
+       "42 zł 10 gr",
+       "42 zł 20 gr",
+       "43 zł 20 gr"
       ]
      }
     ]
@@ -2751,70 +2994,70 @@
      },
      {
       "step": 20,
-      "prompt": "Znajdź flagę Czarnogóry.",
+      "prompt": "Znajdź flagę Macedonii Północnej.",
       "cards": [
        {
-        "emoji": "🇸🇦"
+        "emoji": "🇱🇹"
        },
        {
-        "emoji": "🇮🇷"
+        "emoji": "🇪🇬"
        },
        {
-        "emoji": "🇨🇭"
-       },
-       {
-        "emoji": "🇩🇴"
-       },
-       {
-        "emoji": "🇸🇮"
-       },
-       {
-        "emoji": "🇲🇪",
+        "emoji": "🇲🇰",
         "right": true
+       },
+       {
+        "emoji": "🇨🇳"
+       },
+       {
+        "emoji": "🇱🇻"
+       },
+       {
+        "emoji": "🇦🇹"
        }
       ],
-      "right": "🇲🇪",
+      "right": "🇲🇰",
       "answers": [
-       "🇸🇦",
-       "🇮🇷",
-       "🇨🇭",
-       "🇩🇴",
-       "🇸🇮",
-       "🇲🇪"
+       "🇱🇹",
+       "🇪🇬",
+       "🇲🇰",
+       "🇨🇳",
+       "🇱🇻",
+       "🇦🇹"
       ]
      },
      {
       "step": 39,
-      "prompt": "Znajdź flagę Mikronezji.",
+      "prompt": "Znajdź flagę Wysp Marshalla.",
       "cards": [
        {
-        "emoji": "🇺🇿"
+        "emoji": "🇵🇪"
        },
        {
-        "emoji": "🇮🇪"
+        "emoji": "🇨🇻"
        },
        {
-        "emoji": "🇨🇱"
+        "emoji": "🇮🇶"
        },
        {
-        "emoji": "🇧🇯"
-       },
-       {
-        "emoji": "🇬🇪"
-       },
-       {
-        "emoji": "🇫🇲",
+        "emoji": "🇲🇭",
         "right": true
+       },
+       {
+        "emoji": "🇻🇪"
+       },
+       {
+        "emoji": "🇲🇳"
        }
       ],
-      "right": "🇫🇲",
+      "right": "🇲🇭",
       "answers": [
-       "🇺🇿",
-       "🇮🇪",
-       "🇨🇱",
-       "🇧🇯",
-       "🇬🇪",
-       "🇫🇲"
+       "🇵🇪",
+       "🇨🇻",
+       "🇮🇶",
+       "🇲🇭",
+       "🇻🇪",
+       "🇲🇳"
       ]
      }
     ]
@@ -4254,36 +4497,41 @@
      },
      {
       "step": 10,
-      "prompt": "Co stworzył Thomas Edison?",
+      "prompt": "Kto pierwszy skierował teleskop na gwiazdy?",
+      "picture": {
+       "emoji": "🔭",
+       "image": "/things/inv_telescope.webp",
+       "caption": "Teleskop do gwiazd"
+      },
       "cards": [
        {
-        "emoji": "🌐",
-        "image": "/things/inv_web.webp",
-        "label": "Strony internetowe"
+        "emoji": "🧑‍🔬",
+        "image": "/people/fleming.webp",
+        "label": "Alexander Fleming"
        },
        {
-        "emoji": "💡",
-        "image": "/things/inv_bulb.webp",
-        "label": "Żarówka",
+        "emoji": "🧑‍🔬",
+        "image": "/people/edison.webp",
+        "label": "Thomas Edison"
+       },
+       {
+        "emoji": "🧑‍🔬",
+        "image": "/people/galileo.webp",
+        "label": "Galileusz",
         "right": true
        },
        {
-        "emoji": "🚂",
-        "image": "/things/inv_train.webp",
-        "label": "Parowóz"
-       },
-       {
-        "emoji": "📖",
-        "image": "/things/inv_press.webp",
-        "label": "Prasa drukarska"
+        "emoji": "🧑‍🔬",
+        "image": "/people/bell.webp",
+        "label": "Alexander Bell"
        }
       ],
-      "right": "💡 Żarówka",
+      "right": "🧑‍🔬 Galileusz",
       "answers": [
-       "🌐 Strony internetowe",
-       "💡 Żarówka",
-       "🚂 Parowóz",
-       "📖 Prasa drukarska"
+       "🧑‍🔬 Alexander Fleming",
+       "🧑‍🔬 Thomas Edison",
+       "🧑‍🔬 Galileusz",
+       "🧑‍🔬 Alexander Bell"
       ]
      }
     ]
@@ -4374,31 +4622,34 @@
      },
      {
       "step": 10,
-      "prompt": "Co stworzył Igor Sikorski?",
+      "prompt": "Kto wynalazł rakietę kosmiczną?",
+      "picture": {
+       "emoji": "🚀",
+       "image": "/things/inv_rocket.webp",
+       "caption": "Rakieta kosmiczna"
+      },
       "cards": [
        {
-        "emoji": "💿",
-        "image": "/things/inv_cd.webp",
-        "label": "Płyta kompaktowa"
+        "label": "Konstruktorzy Antonowa"
        },
        {
-        "emoji": "🚁",
-        "image": "/things/inv_helicopter.webp",
-        "label": "Śmigłowiec",
+        "emoji": "🧑‍🔬",
+        "image": "/people/sikorsky.webp",
+        "label": "Igor Sikorski"
+       },
+       {
+        "emoji": "🧑‍🔬",
+        "image": "/people/korolov.webp",
+        "label": "Serhij Korolow",
         "right": true
        },
        {
-        "emoji": "💉",
-        "image": "/things/inv_vaccine.webp",
-        "label": "Szczepionka na dżumę i cholerę"
-       },
-       {
-        "emoji": "🩻",
-        "image": "/things/inv_xray.webp",
-        "label": "Promienie rentgenowskie"
+        "emoji": "🧑‍🔬",
+        "image": "/people/lukasiewicz.webp",
+        "label": "Ignacy Łukasiewicz i Jan Zeh"
        }
       ],
-      "right": "🚁 Śmigłowiec"
+      "right": "🧑‍🔬 Serhij Korolow"
      }
     ]
    },
@@ -4640,31 +4891,42 @@
      },
      {
       "step": 10,
-      "prompt": "Co stworzył Ignacy Łukasiewicz?",
+      "prompt": "Kto wynalazł kamizelkę kuloodporną?",
+      "picture": {
+       "emoji": "🦺",
+       "image": "/things/inv_pl_vest.webp",
+       "caption": "Kamizelka kuloodporna"
+      },
       "cards": [
        {
-        "emoji": "🔐",
-        "image": "/things/inv_pl_enigma.webp",
-        "label": "Złamany szyfr Enigmy"
+        "emoji": "🧑‍🔬",
+        "image": "/people/zamenhof.webp",
+        "label": "Ludwik Zamenhof"
        },
        {
-        "emoji": "🪔",
-        "image": "/things/inv_pl_lamp.webp",
-        "label": "Lampa naftowa",
+        "emoji": "🧑‍🔬",
+        "image": "/people/lukasiewicz.webp",
+        "label": "Ignacy Łukasiewicz"
+       },
+       {
+        "emoji": "🧑‍🔬",
+        "image": "/people/zeglen.webp",
+        "label": "Kazimierz Żegleń",
         "right": true
        },
        {
-        "emoji": "💉",
-        "image": "/things/inv_pl_vaccine.webp",
-        "label": "Szczepionka na tyfus"
-       },
-       {
-        "emoji": "💎",
-        "image": "/things/inv_pl_crystal.webp",
-        "label": "Kryształy do układów scalonych"
+        "emoji": "🧑‍🔬",
+        "image": "/people/funk.webp",
+        "label": "Kazimierz Funk"
        }
       ],
-      "right": "🪔 Lampa naftowa"
+      "right": "🧑‍🔬 Kazimierz Żegleń",
+      "answers": [
+       "🧑‍🔬 Ludwik Zamenhof",
+       "🧑‍🔬 Ignacy Łukasiewicz",
+       "🧑‍🔬 Kazimierz Żegleń",
+       "🧑‍🔬 Kazimierz Funk"
+      ]
      }
     ]
    }

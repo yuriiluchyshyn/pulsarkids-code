@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Mascot } from '@/components/theme/Mascot';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import styles from './Companion.module.css';
@@ -7,6 +7,8 @@ import styles from './Companion.module.css';
 interface CompanionProps {
   /** Journey completion 0..1 across the session (already includes any rollback). */
   progress: number;
+  /** The road under the mascot (the task segments); a dashed line when none. */
+  children?: ReactNode;
 }
 
 /**
@@ -17,7 +19,7 @@ interface CompanionProps {
  * the position is a `transform` and never a `left` that lays the track out again
  * on every frame; the hop inside it is a CSS loop; the turn is on the sprite.
  */
-export function Companion({ progress }: CompanionProps) {
+export function Companion({ progress, children }: CompanionProps) {
   const theme = useActiveTheme();
   const clamped = Math.max(0, Math.min(1, progress));
   // Keep the mascot within the track (4%..82%) so it never clips the goal.
@@ -37,9 +39,10 @@ export function Companion({ progress }: CompanionProps) {
   }, [clamped]);
 
   return (
-    <div className={styles.track} data-tip="track" aria-hidden>
-      <div className={styles.ground} />
+    <div className={styles.track} data-tip="track">
+      {children ? <div className={styles.road}>{children}</div> : <div className={styles.ground} aria-hidden />}
       <motion.div
+        aria-hidden
         className={styles.lane}
         initial={false}
         animate={{ x: `${left}%` }}
@@ -49,7 +52,7 @@ export function Companion({ progress }: CompanionProps) {
           <Mascot heading={back ? 'left' : 'right'} />
         </div>
       </motion.div>
-      <span className={`${styles.goal} emoji`}>{theme.goal.emoji}</span>
+      <span className={`${styles.goal} emoji`} aria-hidden>{theme.goal.emoji}</span>
     </div>
   );
 }

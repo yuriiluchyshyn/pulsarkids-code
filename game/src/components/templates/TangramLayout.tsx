@@ -12,6 +12,11 @@ import styles from './Templates.module.css';
 export function PieceShape({ piece, className, fill, style }: { piece: Pick<TangramPiece, 'shape' | 'size'>; className?: string; fill?: string; style?: CSSProperties }) {
   const h = piece.size / 2;
   const common = { className, fill, style };
+  const regular = (n: number, start: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = ((start + (360 / n) * i) * Math.PI) / 180;
+      return `${h * Math.cos(a)},${h * Math.sin(a)}`;
+    }).join(' ');
   switch (piece.shape) {
     case 'circle':
       return <circle r={h} {...common} />;
@@ -19,6 +24,18 @@ export function PieceShape({ piece, className, fill, style }: { piece: Pick<Tang
       return <polygon points={`0,${-h} ${h},${h} ${-h},${h}`} {...common} />;
     case 'rect':
       return <rect x={-h} y={-h / 2} width={piece.size} height={h} rx={1} {...common} />;
+    case 'oval':
+      return <ellipse rx={h} ry={h * 0.62} {...common} />;
+    case 'rhombus':
+      return <polygon points={`0,${-h} ${h * 0.7},0 0,${h} ${-h * 0.7},0`} {...common} />;
+    case 'trapezoid':
+      return <polygon points={`${-h * 0.55},${-h / 2} ${h * 0.55},${-h / 2} ${h},${h / 2} ${-h},${h / 2}`} {...common} />;
+    case 'pentagon':
+      return <polygon points={regular(5, -90)} {...common} />;
+    case 'hexagon':
+      return <polygon points={regular(6, 0)} {...common} />;
+    case 'semicircle':
+      return <path d={`M${-h} ${h / 2} A${h} ${h} 0 0 1 ${h} ${h / 2} Z`} {...common} />;
     default:
       return <rect x={-h} y={-h} width={piece.size} height={piece.size} rx={1} {...common} />;
   }

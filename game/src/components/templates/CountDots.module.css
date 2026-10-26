@@ -1,0 +1,62 @@
+/* Tap-to-count dots (`CountDots.tsx`): pale until the child taps one, then lit in its colour (`--dot`; without
+   one, the board's ring and the accent). */
+.dot {
+  width: clamp(18px, 5.2vw, 26px);
+  height: clamp(18px, 5.2vw, 26px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dot, var(--ring)) 32%, var(--surface));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.1);
+  flex: 0 0 auto;
+}
+
+.on {
+  background: var(--dot, var(--accent));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--dot, var(--accent)) 60%, transparent);
+}
+
+/* Taken away: crossed out with a red stroke, so the shape — not only the colour — says it. */
+.crossed {
+  position: relative;
+  opacity: 0.75;
+  cursor: default;
+}
+
+.crossed::before,
+.crossed::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 135%;
+  height: 3px;
+  border-radius: 2px;
+  background: #dc2626;
+}
+
+.crossed::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.crossed::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* `CountDots`: the groups side by side on a pill, wrapping on a narrow phone. */
+.cloud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(5px, 1.6vw, 8px);
+  max-width: 180px;
+}

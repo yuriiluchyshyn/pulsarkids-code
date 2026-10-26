@@ -1,8 +1,10 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { CurrencyId } from '@/core/game/content/currency';
 import { DEFAULT_LANG, language, type LangCode } from '@/core/language';
-import type { HintBeat, HintScript } from '@/core/game/hints/types';
+import type { HintBeat, HintScene, HintScript } from '@/core/game/hints/types';
 import type { GlitterId } from './colorMix';
+import type { MazeRule } from './validate';
+import type { GeoSpec } from './geo';
 /**
  * Declarative task payloads for the CORE UI templates (PRD v4.0 §3.2).
  *
@@ -81,6 +83,8 @@ export interface Card {
   planet?: string;
   /** A figure drawn on a small cell grid (geometry answers). */
   shape?: { cols: number; rows: number; cells: number[] };
+  /** A geometry picture: a flat figure, an angle, a solid, a net, a building of cubes (`GeoArt`). */
+  geo?: GeoSpec;
   /** A drawn clock face showing this time. */
   clock?: ClockTime;
   /** A food cut into `denom` slices, the first `filled` coloured (fractions: «find the picture»). */
@@ -127,6 +131,10 @@ interface TemplateBase {
     scene?: { emoji: string; label?: string }[];
     /** A food cut into slices, some highlighted (fractions). */
     pie?: PieValue;
+    /** A shop basket: the things, how many, their price tags. */
+    basket?: BasketLine[];
+    /** A geometry picture (`GeoArt`). */
+    geo?: GeoSpec;
     caption?: string;
   };
   /** Spoken how-to, played when the helper appears. */
@@ -167,6 +175,8 @@ interface TemplateBase {
    * A task with a ladder keeps every answer on the board: the words are the help.
    */
   hints?: HintBeat[];
+  /** A picture drawn under the ladder, its parts brought out as the rungs open (each rung's `show`). */
+  hintsScene?: HintScene;
   /** After how many wrong answers the ladder's first rung opens (the game's own rule when absent). */
   hintsAfter?: number;
   /**
@@ -323,20 +333,40 @@ export interface SorterBinsPayload extends TemplateBase {
 }
 
 /** Cash tray (UI_DRAG_MATCH family) — put coins down until they add up. */
+/** One line of a shop basket: what, how many, and its price tag as written («4 грн», «10 грн 50 коп»). */
+export interface BasketLine {
+  item: Card;
+  count: number;
+  tag: string;
+}
+
 export interface CashTrayPayload extends TemplateBase {
   template: Mechanics.CashTray;
   item: Card;
+  /** The sum to lay on the tray: a price, a basket, or the change to give. */
   price: number;
-  /** Coins and notes on offer, in whole units of `currency`. */
+  /** Coins and notes on offer, in whole units of `currency` — or in its small change, with `minor`. */
   wallet: number[];
   /** The money this till takes. Default: hryvnias. */
   currency?: CurrencyId;
+  /** Sums are counted in the small change (kopecks, cents): `price` and `wallet` too, 100 of them to a whole. */
+  minor?: boolean;
+  /** The price tag as written, when it is more than a number («10 грн 50 коп»). */
+  tag?: string;
+  /** Instead of one thing: a basket of them, each with its tag. */
+  basket?: BasketLine[];
+  /** Over the tray, when what is laid is not the price: the change, as a line («50 − 37»). */
+  ask?: Glyph[];
+  /** The ladder's second rung: the sum taken apart the way it is paid («30» + «7»), as written. */
+  parts?: string[];
+  /** The ladder's third rung: the coins of `wallet` (by index) that make the sum. */
+  exact?: number[];
 }
 
 /** Tangram (UI_DRAG_MATCH family) — rebuild a silhouette from shapes. */
 export interface TangramPiece {
   id: string;
-  shape: 'triangle' | 'square' | 'circle' | 'rect';
+  shape: 'triangle' | 'square' | 'circle' | 'rect' | 'oval' | 'rhombus' | 'trapezoid' | 'pentagon' | 'hexagon' | 'semicircle';
   /** Placement on a 100×100 canvas. */
   x: number;
   y: number;
@@ -357,6 +387,8 @@ export interface GridAreaPayload extends TemplateBase {
   cols: number;
   rows: number;
   targetArea: number;
+  /** The pen must also have this perimeter: the board shows both, live, as the cells are coloured. */
+  targetPerimeter?: number;
 }
 
 /**
@@ -386,6 +418,53 @@ export interface NumberMazePayload extends TemplateBase {
   open?: number[];
   /** The rule, when it is "divisible by" — lets the content check verify the grid. */
   divisor?: number;
+  /** The rule as data (`validate.ts` → `fitsRule`): what may be stepped on. `cells` hold the values it is checked on. */
+  rule?: MazeRule;
+  /** What a cell shows, when it is not its number: a sum («3 × 4»), a fraction, a decimal. */
+  labels?: Glyph[][];
+  /** The ladder's first rung: the rule, a sentence and a row of samples, shown over the board and said. */
+  card?: { text: string; sample: Glyph[] };
+  /** The ladder's second rung: under each cell around the mascot, why it fits or not («36 = 4 × 9», «20 − 9 = 11»). */
+  checks?: string[];
+  /** What is said as the second and third rungs open. */
+  ladder?: { checks: string; next: string };
+  /** Why a cell does not fit, for rules the board's own help (`help`, divisibility) does not explain — by cell. */
+  cellHelp?: (HintScript | null)[];
+}
+
+/** A star of a star path: where it shines (px on the sky), its number, and the check written beside its ray. */
+export interface PathStar {
+  id: string;
+  x: number;
+  y: number;
+  label: Glyph[];
+  /** «8 + 3 = 11», «36 = 4 × 9» — why it fits or not, shown on the ladder's second rung. */
+  check: string;
+  /** Why it does not fit, said when it is tapped (a star off the path). */
+  why?: string;
+}
+
+/**
+ * UI_STAR_PATH — «Зоряна Стежка»: from the star the child stands on, rays run out to two to six stars; the child taps
+ * the one the rule leads to, and new rays light from it, until the path reaches the finish. Sometimes the path is a
+ * real constellation, drawn and named at the end.
+ */
+export interface StarPathPayload extends TemplateBase {
+  template: Mechanics.StarPath;
+  stars: PathStar[];
+  rays: { from: string; to: string }[];
+  /** The way, from the first star to the finish. */
+  path: string[];
+  /** What each hop of the way does, when the rule is a step («+3», «×2»): written on the strip of the first rung. */
+  hops?: string[];
+  /** The ladder's first rung: the rule in words and samples. */
+  card: { text: string; sample: Glyph[] };
+  /** What is said as the second and third rungs open. */
+  ladder: { checks: string; next: string };
+  /** After how many wrong stars the ladder begins: one on a sky of up to four rays, two on a busier one. */
+  ladderAfter: number;
+  /** The path is a constellation: its name and picture, shown with its lines when the path is done. */
+  constellation?: { name: string; emoji: string };
 }
 
 /**
@@ -505,7 +584,8 @@ export type TemplatePayload =
   | DotToDotPayload
   | ColorMixPayload
   | LetterGridPayload
-  | WordSearchPayload;
+  | WordSearchPayload
+  | StarPathPayload;
 
 /** One word hidden in a word-search table. */
 export interface HiddenWord {

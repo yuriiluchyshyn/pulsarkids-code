@@ -1,4 +1,6 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
+import { composeLevel, oneFromEach, recallSteps } from '@/core/game/engine/recall';
+import { taskKey } from '@/core/game/engine/LevelEngine';
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { HiddenWord, TemplatePayload } from '@/core/game/templates/types';
 import { pick, randInt, seeded, shuffle } from '@/core/utils/random';
@@ -156,14 +158,14 @@ export function wordSearchTasks(pack: LangPack): GameTasks {
   return {
     // A sample of the tables a step can make — the same ones every time (for counting and single draws).
     pool: (step, config) => seeded(hash(`${pack.lang}:${step}`), () => Array.from({ length: 12 }, () => board(step, config))),
-    // A level: fresh tables, under the chance the shell tames for the voice's twin.
+    // A level: fresh tables of the step, and one table from each of the steps behind it (ПРАВИЛА_ІГОР.md, rule 1),
+    // under the chance the shell tames for the voice's twin.
     level: (step, count, config) => {
-      const out: TaskInstance<TemplatePayload>[] = [];
-      for (let i = 0; i < count * 4 && out.length < count; i += 1) {
-        const task = board(step, config);
-        if (!out.some((t) => t.key === task.key)) out.push(task);
-      }
-      return out;
+      const tables = (at: number, n: number) => Array.from({ length: n }, () => board(at, config));
+      const fresh = tables(step, count * 2);
+      if (step <= 1) return composeLevel(fresh, [], count, taskKey);
+      const behind = recallSteps(step).reverse().map((at) => tables(at, 2));
+      return composeLevel(fresh, oneFromEach(behind, taskKey, count - Math.ceil(count / 2)), count, taskKey);
     },
   };
 }

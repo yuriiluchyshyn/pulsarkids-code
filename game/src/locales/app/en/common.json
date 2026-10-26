@@ -425,7 +425,8 @@
       "UI_DOT_TO_DOT": "Tap the stars in order, or slide your finger from star to star — a line will appear between them.",
       "UI_COLOR_MIX": "Tap a tube — a drop falls into the bowl, and the bowl shows the mix at once. Tap the bowl to take the last drop out, or a drop under it to take that one.",
       "UI_LETTER_GRID": "Drag each letter to its place in the table. Or tap a letter, and then an empty square.",
-      "UI_WORD_SEARCH": "Slide your finger over a word, from its first letter to its last. Or tap the first letter and then the last one."
+      "UI_WORD_SEARCH": "Slide your finger over a word, from its first letter to its last. Or tap the first letter and then the last one.",
+      "UI_STAR_PATH": "Tap the star at the end of a ray to go on."
     },
     "game": {
       "tts": "Not sure what it says here? Tap the speaker and I will read it to you!",
@@ -517,6 +518,13 @@
         "one": "{count} zloty",
         "other": "{count} zlotys"
       }
+    },
+    "minor": {
+      "UAH": "kop",
+      "EUR": "c",
+      "USD": "¢",
+      "GBP": "p",
+      "PLN": "gr"
     }
   },
   "child": {
@@ -944,6 +952,10 @@
       "left": "The left pan is heavier",
       "level": "The scales are level",
       "right": "The right pan is heavier"
+    },
+    "shop": {
+      "box": "Money box: {have} of {need}",
+      "left": "{left} more"
     }
   },
   "map": {

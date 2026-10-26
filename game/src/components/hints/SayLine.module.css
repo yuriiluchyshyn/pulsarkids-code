@@ -1,0 +1,70 @@
+/* A line of a help and its little speaker (`SayLine.tsx`). The whole line is the button. */
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.text {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.speaker {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--primary);
+}
+
+/* On its own, beside the help's label: still small, but a finger's worth of room around it. */
+.alone {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The line being said: its speaker lit and blinking (opacity only — `docs/browser-support.md`). */
+.saying {
+  background: var(--primary);
+  color: var(--primary-ink);
+  animation: hint-blink 0.9s ease-in-out infinite;
+}
+
+.line:focus-visible,
+.alone:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saying {
+    animation: none;
+  }
+}
+
+.line:active .speaker,
+.alone:active {
+  transform: scale(0.88);
+}

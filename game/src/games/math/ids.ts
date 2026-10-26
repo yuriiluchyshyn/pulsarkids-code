@@ -18,4 +18,5 @@ export const MATH_SUB = {
   compare: 'compare',
   clock: 'clock',
   wordProblems: 'word_problems',
+  starPath: 'star_path',
 } as const;

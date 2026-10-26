@@ -49,6 +49,8 @@ export interface HintStageState {
   playing: boolean;
   /** Bumped by `replay`, so what is drawn can start over. */
   round: number;
+  /** Only the beat `at` is being said again (`say`): every beat stays shown, and the board is not held. */
+  single?: boolean;
 }
 
 export interface HintStage extends HintStageState {
@@ -57,6 +59,8 @@ export interface HintStage extends HintStageState {
   stop(): void;
   /** The same script again, from its first beat (or from `from`). */
   replay(): void;
+  /** Says one beat again — the child tapped that line of the help or its little speaker. */
+  say(beat: number): void;
   /** Nothing on the stage any more (a new task, the help is no longer due). */
   clear(): void;
   /** The board is held still: a help script is being said and asks for it. */
@@ -97,7 +101,13 @@ export function useHintStageState(): HintStage {
 
   const replay = useCallback(() => {
     ticket.current += 1;
-    setState((s) => (s.play ? { ...s, at: s.play.from ?? 0, playing: s.play.shown.beats.length > 0, round: s.round + 1 } : s));
+    setState((s) => (s.play ? { ...s, at: s.play.from ?? 0, playing: s.play.shown.beats.length > 0, round: s.round + 1, single: false } : s));
+  }, []);
+
+  const say = useCallback((beat: number) => {
+    ticket.current += 1;
+    voice.stop();
+    setState((s) => (s.play?.shown.beats[beat] ? { ...s, at: beat, playing: true, single: true } : s));
   }, []);
 
   const clear = useCallback(() => {
@@ -108,7 +118,7 @@ export function useHintStageState(): HintStage {
   }, []);
 
   // Say the beat `at`, then go on — once, however the beat ends.
-  const { play, at, playing, round } = state;
+  const { play, at, playing, round, single } = state;
   useEffect(() => {
     if (!play || !playing) return;
     const mine = ++ticket.current;
@@ -125,8 +135,8 @@ export function useHintStageState(): HintStage {
         window.setTimeout(() => {
           if (mine !== ticket.current) return;
           const last = at >= play.shown.beats.length - 1;
-          setState((s) => (last ? { ...s, playing: false } : { ...s, at: s.at + 1 }));
-          if (last) play.onDone?.();
+          setState((s) => (last || single ? { ...s, playing: false } : { ...s, at: s.at + 1 }));
+          if (last && !single) play.onDone?.();
         }, BEAT_GAP_MS[play.kind]),
       );
     };
@@ -138,7 +148,7 @@ export function useHintStageState(): HintStage {
       timers.push(window.setTimeout(onward, readingMs(written(shown.text), play.kind)));
     }
     return () => timers.forEach((id) => window.clearTimeout(id));
-  }, [play, at, playing, round]);
+  }, [play, at, playing, round, single]);
 
   // A locked phone or another app in front: the hint does not go on speaking into a dark screen.
   useEffect(() => {
@@ -156,9 +166,9 @@ export function useHintStageState(): HintStage {
     [],
   );
 
-  const locked = Boolean(playing && play?.kind === 'help' && play.shown.lock !== false);
+  const locked = Boolean(playing && !single && play?.kind === 'help' && play.shown.lock !== false);
   // One object per change of the stage: every part that asks whether it blinks re-reads it only then.
-  return useMemo(() => ({ ...state, start, stop, replay, clear, locked }), [state, start, stop, replay, clear, locked]);
+  return useMemo(() => ({ ...state, start, stop, replay, say, clear, locked }), [state, start, stop, replay, say, clear, locked]);
 }
 
 const StageContext = createContext<HintStage | null>(null);

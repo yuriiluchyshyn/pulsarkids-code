@@ -261,7 +261,7 @@ function checkPayload(p, validate) {
       unique(ids, 'options');
       assert.ok(ids.includes(p.correctId), `correctId ${p.correctId} not among options`);
       assert.ok(p.options.length >= 2 && p.options.length <= 9, `bad option count ${p.options.length}`);
-      for (const o of p.options) assert.ok(o.emoji || o.label || o.glyphs || o.shape || o.clock || o.swatch || o.pie, 'option has no face');
+      for (const o of p.options) assert.ok(o.emoji || o.label || o.glyphs || o.shape || o.clock || o.swatch || o.pie || o.geo, 'option has no face');
       break;
     }
     case 'UI_DRAG_MATCH': {
@@ -314,10 +314,14 @@ function checkPayload(p, validate) {
       assert.ok(p.pieces.length >= 2, 'tangram needs pieces');
       for (const piece of p.pieces) {
         const half = piece.size / 2;
-        // A 'rect' is drawn half as tall as it is wide.
-        const halfY = piece.shape === 'rect' ? half / 2 : half;
-        assert.ok(piece.x - half >= 0 && piece.x + half <= 100, `piece off canvas (x) in ${p.figure}`);
-        assert.ok(piece.y - halfY >= 0 && piece.y + halfY <= 100, `piece off canvas (y) in ${p.figure}`);
+        // How far a piece reaches from its middle, by its shape (`PieceShape`): a rect, a trapezoid and a semicircle
+        // are half as tall as wide, an oval 0.62, a rhombus 0.7 as wide as tall; turned a quarter, the two swap,
+        // turned any other way it may reach as far as its longer half.
+        const [w, h] = { rect: [half, half / 2], trapezoid: [half, half / 2], semicircle: [half, half / 2], oval: [half, half * 0.62], rhombus: [half * 0.7, half] }[piece.shape] ?? [half, half];
+        const turn = ((piece.rotate ?? 0) % 180 + 180) % 180;
+        const [halfX, halfY] = turn === 0 ? [w, h] : turn === 90 ? [h, w] : [Math.max(w, h), Math.max(w, h)];
+        assert.ok(piece.x - halfX >= -0.5 && piece.x + halfX <= 100.5, `piece off canvas (x) in ${p.figure}`);
+        assert.ok(piece.y - halfY >= -0.5 && piece.y + halfY <= 100.5, `piece off canvas (y) in ${p.figure}`);
       }
       break;
     case 'UI_GRID_AREA':
@@ -342,11 +346,42 @@ function checkPayload(p, validate) {
         const around = [...walkable].filter((c) => validate.isAdjacent(cell, c, p.cols)).length;
         assert.ok(around >= 1 && around <= 2, `maze corridor cell ${cell} has ${around} walkable neighbours`);
       }
-      if (p.divisor) {
+      if (p.rule) {
+        // Every cell of the way fits the rule, every wall does not (`validate.fitsRule`).
+        p.cells.forEach((value, cell) => {
+          assert.equal(validate.fitsRule(p.rule, value), walkable.has(cell), `maze cell ${cell} (${value}) breaks the rule ${JSON.stringify(p.rule)}`);
+        });
+        if (p.labels) assert.equal(p.labels.length, p.cells.length, 'every maze cell needs its face');
+        if (p.checks) p.checks.forEach((c, cell) => assert.ok(c, `maze cell ${cell} has no check`));
+        assert.ok(p.card?.text && p.card.sample?.length, 'the maze has no rule card');
+        if (!p.help) p.cells.forEach((_, cell) => !walkable.has(cell) && assert.ok(p.cellHelp?.[cell], `maze wall ${cell} has no explanation`));
+      } else if (p.divisor) {
         p.cells.forEach((value, cell) => {
           assert.equal(value % p.divisor === 0, walkable.has(cell), `maze cell ${cell} (${value}) breaks the rule ÷${p.divisor}`);
         });
       }
+      break;
+    }
+    case 'UI_STAR_PATH': {
+      const byId = new Map(p.stars.map((s) => [s.id, s]));
+      assert.equal(byId.size, p.stars.length, 'two stars share an id');
+      assert.ok(p.path.length >= 4, `a star path of ${p.path.length} stars`);
+      for (let i = 0; i + 1 < p.path.length; i += 1) {
+        const from = p.path[i];
+        const out = p.rays.filter((r) => r.from === from).map((r) => r.to);
+        assert.ok(out.includes(p.path[i + 1]), `no ray from ${from} to the next star of the path`);
+        assert.ok(out.length >= 2 && out.length <= 6, `${out.length} rays from ${from}`);
+        assert.equal(out.filter((id) => p.path.includes(id)).length, 1, `more than one way on from ${from}`);
+        // What is on the sky at once — the way walked and the choices — must be told apart and touched apart.
+        const faces = out.map((id) => JSON.stringify(byId.get(id).label));
+        assert.equal(new Set(faces).size, faces.length, `two choices from ${from} look the same`);
+        const seen = [...p.path.slice(0, i + 1), ...out].map((id) => byId.get(id));
+        for (let a = 0; a < seen.length; a += 1) for (let b = a + 1; b < seen.length; b += 1) {
+          assert.ok(Math.hypot(seen[a].x - seen[b].x, seen[a].y - seen[b].y) >= 56, `stars ${seen[a].id} and ${seen[b].id} are too close to tap apart`);
+        }
+        for (const id of out) if (id !== p.path[i + 1]) assert.ok(byId.get(id).why, `star ${id} has no explanation`);
+      }
+      assert.ok(p.card?.text, 'the star path has no rule card');
       break;
     }
     case 'UI_BUBBLE_POP': {
@@ -438,9 +473,9 @@ try {
   // The same level builder the game uses (new + recalled tasks).
   const { drawCandidates } = await server.ssrLoadModule('/src/components/game/useGameSession.ts');
   const { regionsOf } = await server.ssrLoadModule('/src/core/game/templates/worldMap.ts');
-  const { isAdjacent, minGap, panValue, scaleTilt } = await server.ssrLoadModule('/src/core/game/templates/validate.ts');
+  const { isAdjacent, minGap, panValue, scaleTilt, fitsRule } = await server.ssrLoadModule('/src/core/game/templates/validate.ts');
   const { isMixed } = await server.ssrLoadModule('/src/core/game/templates/colorMix.ts');
-  const validate = { regions: regionsOf, isAdjacent, minGap, isMixed, panValue, scaleTilt };
+  const validate = { regions: regionsOf, isAdjacent, minGap, isMixed, panValue, scaleTilt, fitsRule };
   // Facts are paired with the voice's by place among those both languages tell (`tellFact`).
   const { common, written } = await server.ssrLoadModule('/src/core/language/marks.ts');
   const { fillScript } = await server.ssrLoadModule('/src/core/game/hints/script.ts');

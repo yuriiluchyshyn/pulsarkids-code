@@ -12,6 +12,7 @@ import { ColorSwatch } from './ColorSwatch';
 import { PieFood } from './PieFood';
 import { PlanetArt, hasPlanetArt } from './PlanetArt';
 import { PieceShape } from './TangramLayout';
+import { GeoArt } from './GeoArt';
 import { SpeakButton } from './SpeakButton';
 import { useCuesHidden } from './CueContext';
 import styles from './Templates.module.css';
@@ -129,6 +130,11 @@ export function CardFace({ card, speaker = true }: { card: Card; speaker?: boole
         </span>
       )}
       {card.glyphs && <Glyphs glyphs={card.glyphs} />}
+      {card.geo && (
+        <span className={styles.faceGeo}>
+          <GeoArt spec={card.geo} />
+        </span>
+      )}
       {card.clock && <ClockFace time={card.clock} className={styles.faceClock} />}
       {card.pie && <PieFood {...card.pie} compact />}
       {card.swatch && <ColorSwatch swatch={card.swatch} />}
@@ -186,6 +192,22 @@ export function Stimulus({
         )
       )}
       {s?.pie && <PieFood {...s.pie} />}
+      {s?.basket && (
+        <span className={styles.basket}>
+          {s.basket.map((line, i) => (
+            <span key={i} className={styles.basketLine}>
+              <CardFace card={line.item} speaker={false} />
+              {line.count > 1 && <span className={styles.basketCount}>× {line.count}</span>}
+              <span className={cn(styles.priceTag, styles.priceTagSmall)}>{line.tag}</span>
+            </span>
+          ))}
+        </span>
+      )}
+      {s?.geo && (
+        <span className={styles.stimulusGeo}>
+          <GeoArt spec={s.geo} />
+        </span>
+      )}
       {s?.clock && <ClockFace time={s.clock} className={styles.stimulusClock} hints />}
       {s?.swatch && <ColorSwatch swatch={s.swatch} size="splash" />}
       {s?.shape && (

@@ -1,7 +1,5 @@
 import { useT } from '@/core/translator';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
-import { useSound } from '@/core/audio/useSound';
+import { CountDot, useCountTaps } from './CountDots';
 import styles from './GroupsHint.module.css';
 
 interface GroupsHintProps {
@@ -14,25 +12,12 @@ interface GroupsHintProps {
 /**
  * Array/groups model for multiplication (PRD §5). The structure is labelled
  * ("{rows} рядків · по {cols}") so the child sees it visually, but every dot is
- * tapped individually — no auto-fill, no displayed total — so the child counts
- * for themselves.
+ * tapped individually (`CountDot`) — no auto-fill, no displayed total — so the
+ * child counts for themselves.
  */
 export function GroupsHint({ rows, cols }: GroupsHintProps) {
   const t = useT();
-  const total = rows * cols;
-  const [lit, setLit] = useState<Set<string>>(() => new Set());
-  const { countChime } = useSound();
-
-  const tapDot = (key: string) => {
-    setLit((prev) => {
-      if (prev.has(key)) return prev;
-      const next = new Set(prev);
-      next.add(key);
-      // Pitch rises as the child gets closer to counting them all.
-      countChime(next.size, total);
-      return next;
-    });
-  };
+  const { lit, tap } = useCountTaps(rows * cols);
 
   return (
     <div>
@@ -44,19 +29,8 @@ export function GroupsHint({ rows, cols }: GroupsHintProps) {
         {Array.from({ length: rows }, (_, r) => (
           <div className={styles.row} key={r}>
             {Array.from({ length: cols }, (_, c) => {
-              const key = `${r}-${c}`;
-              const on = lit.has(key);
-              return (
-                <motion.button
-                  key={key}
-                  className={`${styles.dot} ${on ? styles.on : ''}`}
-                  whileTap={{ scale: 0.8 }}
-                  animate={on ? { scale: [1, 1.3, 1] } : {}}
-                  transition={{ duration: 0.3 }}
-                  onClick={() => tapDot(key)}
-                  aria-label={t('tpl.dot')}
-                />
-              );
+              const index = r * cols + c;
+              return <CountDot key={index} on={lit.has(index)} onTap={() => tap(index)} />;
             })}
           </div>
         ))}

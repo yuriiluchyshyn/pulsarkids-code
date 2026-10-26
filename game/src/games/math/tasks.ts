@@ -3,6 +3,7 @@ import { generateFraction } from './generators/fractions';
 import { buildBalanceLevel, generateBalance } from './generators/balance';
 import { generateGeometry } from './generators/geometry';
 import { generateMaze } from './generators/maze';
+import { generateStarPath } from './generators/star';
 import { generateShop } from './generators/shop';
 import { generateCompare } from './generators/compare';
 import { generateClock } from './generators/clock';
@@ -38,6 +39,8 @@ export function generateTask(config: TaskConfig): TaskInstance {
       return generateGeometry(config);
     case MATH_SUB.maze:
       return generateMaze(config);
+    case MATH_SUB.starPath:
+      return generateStarPath(config);
     case MATH_SUB.shop:
       return generateShop(config);
     case MATH_SUB.compare:

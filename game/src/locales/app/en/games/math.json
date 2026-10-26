@@ -1281,7 +1281,13 @@
     "triangle": "triangles",
     "square": "squares",
     "circle": "circles",
-    "rect": "rectangles"
+    "rect": "rectangles",
+    "oval": "ovals",
+    "rhombus": "rhombuses",
+    "trapezoid": "trapezoids",
+    "pentagon": "pentagons",
+    "hexagon": "hexagons",
+    "semicircle": "semicircles"
   },
   "OPS": {
     "+": "plus",
@@ -1371,17 +1377,18 @@
       },
       "geometry": {
         "label": "Shape Builder",
-        "blurb": "Building shapes, counting area and perimeter"
+        "blurb": "Build figures, spot a rhombus and a pyramid, count area, perimeter and cubes",
+        "intro": "Shapes can be flat or solid. Build them, name them and count — cells, fences and cubes."
       },
       "maze": {
         "label": "Number Maze",
-        "blurb": "Run only on the right numbers",
-        "intro": "Help your friend run through the maze! You may only step on numbers that fit the rule. Take a step onto a neighboring square."
+        "blurb": "Run the maze on the right numbers: multiples, problems, equal fractions, primes",
+        "intro": "Only one path leads from start to finish. Step only on the cells that fit the rule."
       },
       "shop": {
         "label": "The Shop",
-        "blurb": "Counting pocket money",
-        "intro": "Welcome to the shop! Look at the price tag and put on the counter as much money as the toy costs."
+        "blurb": "Buy toys and treats: pay with coins, count cents, the basket and the change",
+        "intro": "Everything in the shop is real: the price, the purse and the change. Put on the tray as much as it costs."
       },
       "word_problems": {
         "label": "Story Problems",
@@ -1396,6 +1403,11 @@
       "clock": {
         "label": "What Time Is It?",
         "blurb": "Learning to read a clock with hands"
+      },
+      "star_path": {
+        "label": "Star Path",
+        "blurb": "From star to star: pick the ray with the right number and lay a path across the sky",
+        "intro": "Rays run from every star. Pick the one that leads to the right number — and new ones light up. Sometimes the path turns out to be a real constellation!"
       }
     }
   },
@@ -6692,25 +6704,345 @@
       "whyEnding": "But {n} ends in {mark}.",
       "whyDigits": "The digits of {n} add up to {mark}, and {mark} does not divide by {k}.",
       "or": " or "
-    }
+    },
+    "rules": {
+      "even": "Run only on even numbers",
+      "odd": "Run only on odd numbers",
+      "range": "Run only on numbers from {from} to {to}",
+      "equals": "Run only on the problems that make {n}",
+      "fraction": "Run only on fractions equal to {f}",
+      "both": "Run only on numbers that divide by both {a} and {b}",
+      "butNot": "Run on numbers that divide by {a} but not by {b}",
+      "square": "Run only on square numbers",
+      "prime": "Run only on prime numbers"
+    },
+    "card": {
+      "multiple": "Numbers that divide by {k} go up in {k}s: {sample}.",
+      "even": "Even numbers end in 0, 2, 4, 6 or 8: {sample}.",
+      "odd": "Odd numbers end in 1, 3, 5, 7 or 9: {sample}.",
+      "range": "Numbers fit if they are not less than {from} and not more than {to}.",
+      "equals": "Look for problems that make {n} — for example, {sample}.",
+      "fraction": "A fraction equals {f} when its top and bottom are made bigger the same number of times: {sample}.",
+      "both": "Numbers fit if they divide by both {a} and {b}: {sample}.",
+      "butNot": "Numbers fit if they divide by {a} but not by {b}: {sample}.",
+      "square": "A square number is a number times itself: {sample}.",
+      "prime": "A prime number divides only by 1 and by itself: {sample}."
+    },
+    "checks": "Check every cell next to you: under each one it says why it fits or not.",
+    "next": "Here is the next step.",
+    "why": {
+      "equals": "{expr} makes {v}, but you need {n}.",
+      "even": "{v} is odd, but you need an even number.",
+      "odd": "{v} is even: it divides by 2.",
+      "below": "{v} is less than {from}.",
+      "above": "{v} is more than {to}.",
+      "fraction": "{f} does not equal {target}.",
+      "both": "{v} does not divide by {m}.",
+      "butNot": "{v} also divides by {b}, and those do not fit.",
+      "notA": "{v} does not divide by {a}.",
+      "square": "{v} cannot be laid out as a square of equal rows.",
+      "prime": "{v} = {x} × {y}, so it is not prime."
+    },
+    "intros": {
+      "31": "New rules: even and odd numbers, and then numbers between two limits.",
+      "46": "Now we divide by big numbers: 11, 12, 15, 20, 25, 50 and 100.",
+      "66": "Now the cells hold problems! Step on the ones that make the number you need.",
+      "101": "Now the cells hold fractions. Step on the ones equal to the one you need.",
+      "121": "Now there are two rules at once: a number has to fit both.",
+      "141": "Now there are negative numbers too: look at the sign and at the number.",
+      "156": "New rules: square numbers and prime numbers.",
+      "176": "Now all the rules together — each maze has its own."
+    },
+    "point": "."
   },
   "shop": {
-    "toys": [
-      "teddy bear",
-      "toy car",
-      "yo-yo",
-      "ball",
-      "kite",
-      "paint set",
-      "jigsaw puzzle",
-      "dinosaur",
-      "train",
-      "piñata"
-    ],
-    "change": "The {toy} costs {price}. You pay {paid}. What is the change?",
-    "buy": "Buy a toy: the {toy}. The price is {price}. Put the money on the counter.",
-    "changeHint": "Take {price} away from {paid}. You can count on from {price} up to {paid}.",
-    "payHint": "Start with the biggest money that is not more than {price}, then add smaller ones."
+    "pay": "The {item} costs {price}. Put exactly that much on the tray.",
+    "basket": "How much do you pay for {list}?",
+    "basketPay": "Pay for {list}. Put on the tray what it all costs.",
+    "change": "The {item} costs {price}. You pay {paid}. How much change do you get?",
+    "changeTray": "The {item} costs {price}, and the customer pays {paid}. Put the change on the tray.",
+    "basketChange": "You buy {list}. You pay {paid}. How much change do you get?",
+    "and": "and",
+    "hints": {
+      "payBox": "Fill the money box exactly up to the line. The line says {price}.",
+      "payBoxMinor": "Fill both money boxes: {whole} in the first, {small} in the second.",
+      "payParts": "{parts}. Start with the biggest coins that fit.",
+      "payGhost": "Put these coins in their places.",
+      "basketRow": "Add up the prices of everything.",
+      "basketHops": "The first price is {from}. Count on: {hops}.",
+      "basketDone": "This is what it all costs.",
+      "changeNote": "You give {paid}, and it costs {price}. The change is what is left over.",
+      "changeHops": "The price is {price}, the note is {paid}. Count up: {hops}.",
+      "changeDone": "Here it is — the change.",
+      "basketChangeRow": "First add up the prices. Then count the change: {paid} was paid.",
+      "more": "{n} more"
+    },
+    "items": {
+      "car": {
+        "one": "toy car",
+        "many": "toy cars"
+      },
+      "train": {
+        "one": "toy train",
+        "many": "toy trains"
+      },
+      "bus": {
+        "one": "toy bus",
+        "many": "toy buses"
+      },
+      "tractor": {
+        "one": "toy tractor",
+        "many": "toy tractors"
+      },
+      "bicycle": {
+        "one": "bicycle",
+        "many": "bicycles"
+      },
+      "skateboard": {
+        "one": "skateboard",
+        "many": "skateboards"
+      },
+      "skates": {
+        "one": "pair of roller skates",
+        "many": "pairs of roller skates"
+      },
+      "rocket": {
+        "one": "toy rocket",
+        "many": "toy rockets"
+      },
+      "ufo": {
+        "one": "flying saucer",
+        "many": "flying saucers"
+      },
+      "boat": {
+        "one": "toy boat",
+        "many": "toy boats"
+      },
+      "balloon": {
+        "one": "balloon",
+        "many": "balloons"
+      },
+      "gift": {
+        "one": "present",
+        "many": "presents"
+      },
+      "pinata": {
+        "one": "piñata",
+        "many": "piñatas"
+      },
+      "cake": {
+        "one": "cake",
+        "many": "cakes"
+      },
+      "donut": {
+        "one": "doughnut",
+        "many": "doughnuts"
+      },
+      "cookie": {
+        "one": "cookie",
+        "many": "cookies"
+      },
+      "sundae": {
+        "one": "ice-cream sundae",
+        "many": "ice-cream sundaes"
+      },
+      "popcorn": {
+        "one": "bag of popcorn",
+        "many": "bags of popcorn"
+      },
+      "pizza": {
+        "one": "pizza",
+        "many": "pizzas"
+      },
+      "hotdog": {
+        "one": "hot dog",
+        "many": "hot dogs"
+      },
+      "juice": {
+        "one": "juice box",
+        "many": "juice boxes"
+      },
+      "bubbletea": {
+        "one": "cup of bubble tea",
+        "many": "cups of bubble tea"
+      },
+      "strawberry": {
+        "one": "strawberry",
+        "many": "strawberries"
+      },
+      "watermelon": {
+        "one": "watermelon",
+        "many": "watermelons"
+      },
+      "apple": {
+        "one": "apple",
+        "many": "apples"
+      },
+      "cherries": {
+        "one": "bag of cherries",
+        "many": "bags of cherries"
+      },
+      "grapes": {
+        "one": "bunch of grapes",
+        "many": "bunches of grapes"
+      },
+      "tangerine": {
+        "one": "tangerine",
+        "many": "tangerines"
+      },
+      "pineapple": {
+        "one": "pineapple",
+        "many": "pineapples"
+      },
+      "carrot": {
+        "one": "carrot",
+        "many": "carrots"
+      },
+      "corn": {
+        "one": "corn cob",
+        "many": "corn cobs"
+      },
+      "guitar": {
+        "one": "guitar",
+        "many": "guitars"
+      },
+      "drum": {
+        "one": "drum",
+        "many": "drums"
+      },
+      "trumpet": {
+        "one": "trumpet",
+        "many": "trumpets"
+      },
+      "violin": {
+        "one": "violin",
+        "many": "violins"
+      },
+      "maracas": {
+        "one": "pair of maracas",
+        "many": "pairs of maracas"
+      },
+      "saxophone": {
+        "one": "saxophone",
+        "many": "saxophones"
+      },
+      "camera": {
+        "one": "camera",
+        "many": "cameras"
+      },
+      "books": {
+        "one": "book",
+        "many": "books"
+      },
+      "socks": {
+        "one": "pair of socks",
+        "many": "pairs of socks"
+      },
+      "sneakers": {
+        "one": "pair of trainers",
+        "many": "pairs of trainers"
+      },
+      "crown": {
+        "one": "crown",
+        "many": "crowns"
+      },
+      "crystal": {
+        "one": "crystal",
+        "many": "crystals"
+      },
+      "crystalball": {
+        "one": "crystal ball",
+        "many": "crystal balls"
+      },
+      "wand": {
+        "one": "magic wand",
+        "many": "magic wands"
+      },
+      "clock": {
+        "one": "alarm clock",
+        "many": "alarm clocks"
+      },
+      "bell": {
+        "one": "bell",
+        "many": "bells"
+      },
+      "darts": {
+        "one": "dartboard",
+        "many": "dartboards"
+      },
+      "boomerang": {
+        "one": "boomerang",
+        "many": "boomerangs"
+      },
+      "frisbee": {
+        "one": "frisbee",
+        "many": "frisbees"
+      },
+      "pointe": {
+        "one": "pair of ballet shoes",
+        "many": "pairs of ballet shoes"
+      },
+      "kite": {
+        "one": "kite",
+        "many": "kites"
+      },
+      "football": {
+        "one": "football",
+        "many": "footballs"
+      },
+      "racket": {
+        "one": "tennis racket",
+        "many": "tennis rackets"
+      },
+      "pingpong": {
+        "one": "ping-pong bat",
+        "many": "ping-pong bats"
+      },
+      "bowling": {
+        "one": "bowling set",
+        "many": "bowling sets"
+      },
+      "die": {
+        "one": "dice",
+        "many": "dice"
+      },
+      "unicorn": {
+        "one": "toy unicorn",
+        "many": "toy unicorns"
+      },
+      "trex": {
+        "one": "toy T. rex",
+        "many": "toy T. rexes"
+      },
+      "dino": {
+        "one": "toy dinosaur",
+        "many": "toy dinosaurs"
+      },
+      "turtle": {
+        "one": "toy turtle",
+        "many": "toy turtles"
+      },
+      "octopus": {
+        "one": "toy octopus",
+        "many": "toy octopuses"
+      },
+      "penguin": {
+        "one": "toy penguin",
+        "many": "toy penguins"
+      },
+      "owl": {
+        "one": "toy owl",
+        "many": "toy owls"
+      },
+      "fox": {
+        "one": "toy fox",
+        "many": "toy foxes"
+      },
+      "panda": {
+        "one": "toy panda",
+        "many": "toy pandas"
+      }
+    }
   },
   "geometry": {
     "figures": {
@@ -6931,6 +7263,386 @@
           "legs",
           "and spikes on its back."
         ]
+      },
+      "24": {
+        "0": "a fish",
+        "1": [
+          "This is a fish:",
+          "an oval body,",
+          "a tail,",
+          "a fin on its back",
+          "and a bubble."
+        ]
+      },
+      "25": {
+        "0": "a balloon",
+        "1": [
+          "This is a balloon:",
+          "an oval balloon",
+          "with a knot",
+          "on a string,",
+          "and the sun beside it."
+        ]
+      },
+      "26": {
+        "0": "a ladybird",
+        "1": [
+          "This is a ladybird:",
+          "an oval back,",
+          "a round head",
+          "and little feet."
+        ]
+      },
+      "27": {
+        "0": "a kite",
+        "1": [
+          "This is a kite:",
+          "a rhombus,",
+          "a tail",
+          "with bows,",
+          "and the sun above."
+        ]
+      },
+      "28": {
+        "0": "a crown",
+        "1": [
+          "This is a crown:",
+          "three rhombus jewels",
+          "on a golden band",
+          "and a ruby below."
+        ]
+      },
+      "29": {
+        "0": "a butterfly",
+        "1": [
+          "This is a butterfly:",
+          "big rhombus wings,",
+          "little wings",
+          "and a body."
+        ]
+      },
+      "30": {
+        "0": "a boat",
+        "1": [
+          "This is a boat:",
+          "a trapezoid hull,",
+          "two sails,",
+          "the sun",
+          "and a cloud."
+        ]
+      },
+      "31": {
+        "0": "a desk lamp",
+        "1": [
+          "This is a desk lamp:",
+          "a trapezoid shade,",
+          "a stand,",
+          "a base",
+          "and little beams."
+        ]
+      },
+      "32": {
+        "0": "a basket of apples",
+        "1": [
+          "This is a basket:",
+          "a trapezoid",
+          "with apples",
+          "and the sun above it."
+        ]
+      },
+      "33": {
+        "0": "a little house",
+        "1": [
+          "This is a little house:",
+          "a pentagon wall,",
+          "a door,",
+          "the sun",
+          "and a fir tree."
+        ]
+      },
+      "34": {
+        "0": "a honeycomb",
+        "1": [
+          "This is a honeycomb:",
+          "hexagon cells,",
+          "and a bee beside it."
+        ]
+      },
+      "35": {
+        "0": "a flower",
+        "1": [
+          "This is a flower:",
+          "a pentagon middle,",
+          "three petals,",
+          "a stem",
+          "and a leaf."
+        ]
+      },
+      "36": {
+        "0": "an umbrella",
+        "1": [
+          "This is an umbrella:",
+          "a semicircle top,",
+          "a handle",
+          "and raindrops."
+        ]
+      },
+      "37": {
+        "0": "a turtle",
+        "1": [
+          "This is a turtle:",
+          "a semicircle shell,",
+          "a head,",
+          "feet,",
+          "a tail",
+          "and the sun."
+        ]
+      },
+      "38": {
+        "0": "a sunset",
+        "1": [
+          "This is a sunset:",
+          "a semicircle sun",
+          "over the sea,",
+          "birds",
+          "and a cloud."
+        ]
+      },
+      "39": {
+        "0": "a robot",
+        "1": [
+          "This is a robot:",
+          "a square head,",
+          "a body,",
+          "arms",
+          "and legs."
+        ]
+      },
+      "40": {
+        "0": "a rocket",
+        "1": [
+          "This is a rocket:",
+          "a body,",
+          "a nose,",
+          "fins,",
+          "flames",
+          "and a star."
+        ]
+      },
+      "41": {
+        "0": "an owl",
+        "1": [
+          "This is an owl:",
+          "an oval body,",
+          "big eyes,",
+          "a beak",
+          "and feet."
+        ]
+      },
+      "42": {
+        "0": "a tram",
+        "1": [
+          "This is a tram:",
+          "a carriage,",
+          "wheels,",
+          "a pantograph,",
+          "the sun and a cloud",
+          "and a lamp."
+        ]
+      },
+      "43": {
+        "0": "a windmill",
+        "1": [
+          "This is a windmill:",
+          "a tower,",
+          "rhombus sails,",
+          "a middle",
+          "and grass."
+        ]
+      },
+      "44": {
+        "0": "a cat",
+        "1": [
+          "This is a cat:",
+          "an oval body,",
+          "a round head,",
+          "ears,",
+          "a tail",
+          "and paws."
+        ]
+      },
+      "45": {
+        "0": "a snowman",
+        "1": [
+          "This is a snowman:",
+          "three balls,",
+          "a hat,",
+          "twig arms",
+          "and a little star."
+        ]
+      },
+      "46": {
+        "0": "a fox",
+        "1": [
+          "This is a fox:",
+          "a triangle face,",
+          "ears,",
+          "a body,",
+          "a fluffy tail,",
+          "the moon",
+          "and paws."
+        ]
+      },
+      "47": {
+        "0": "a lighthouse",
+        "1": [
+          "This is a lighthouse:",
+          "a tower of trapezoids,",
+          "a semicircle lamp,",
+          "a roof",
+          "and waves."
+        ]
+      },
+      "48": {
+        "0": "a plane",
+        "1": [
+          "This is a plane:",
+          "a body,",
+          "a nose,",
+          "a tail,",
+          "wings,",
+          "the sun",
+          "and clouds."
+        ]
+      },
+      "49": {
+        "0": "a baby elephant",
+        "1": [
+          "This is a baby elephant:",
+          "a body,",
+          "a head,",
+          "a trunk,",
+          "legs,",
+          "a tail,",
+          "the sun",
+          "and a bird."
+        ]
+      },
+      "50": {
+        "0": "a castle",
+        "1": [
+          "This is a castle:",
+          "two towers,",
+          "a wall,",
+          "roofs,",
+          "a gate,",
+          "a rhombus flag",
+          "and the moon."
+        ]
+      },
+      "51": {
+        "0": "a steam train",
+        "1": [
+          "This is a steam train:",
+          "a cab,",
+          "a boiler,",
+          "a chimney,",
+          "wheels,",
+          "steam",
+          "and the sun."
+        ]
+      },
+      "52": {
+        "0": "an octopus",
+        "1": [
+          "This is an octopus:",
+          "a head,",
+          "tentacles,",
+          "bubbles",
+          "and a shell."
+        ]
+      },
+      "53": {
+        "0": "a dinosaur",
+        "1": [
+          "This is a dinosaur:",
+          "a body,",
+          "a rhombus head,",
+          "spikes on its back,",
+          "legs",
+          "and a tail."
+        ]
+      },
+      "54": {
+        "0": "a space station",
+        "1": [
+          "This is a space station:",
+          "a hexagon core,",
+          "solar panels,",
+          "an antenna,",
+          "a planet,",
+          "stars",
+          "and a dish."
+        ]
+      },
+      "55": {
+        "0": "a bicycle",
+        "1": [
+          "This is a bicycle:",
+          "wheels,",
+          "a triangle frame,",
+          "a saddle,",
+          "handlebars,",
+          "a pedal,",
+          "the sun",
+          "and a cloud."
+        ]
+      },
+      "56": {
+        "0": "a submarine",
+        "1": [
+          "This is a submarine:",
+          "an oval hull,",
+          "a tower,",
+          "a propeller,",
+          "bubbles,",
+          "a fish",
+          "and a periscope."
+        ]
+      },
+      "57": {
+        "0": "a merry-go-round",
+        "1": [
+          "This is a merry-go-round:",
+          "a semicircle roof,",
+          "a pole,",
+          "seats,",
+          "a base,",
+          "lights",
+          "and a ticket."
+        ]
+      },
+      "58": {
+        "0": "a swan",
+        "1": [
+          "This is a swan:",
+          "a body,",
+          "a long neck,",
+          "a head,",
+          "a beak,",
+          "a tail,",
+          "the sun",
+          "and reeds."
+        ]
+      },
+      "59": {
+        "0": "a fir tree",
+        "1": [
+          "This is a fir tree:",
+          "three triangles,",
+          "baubles",
+          "and a pentagon star."
+        ]
       }
     },
     "build": "Build this from the shapes: {name}",
@@ -6970,6 +7682,231 @@
       "figures": "Build a picture from shapes! Drag each shape onto the outline of the same form. And we will also count which shapes the picture is made of.",
       "area": "Area is how many squares a shape takes up. Count the colored squares, or color in as many as you are asked.",
       "perimeter": "Perimeter is the length of a fence around a shape. Go around the edge of the shape and count the sides of the squares."
+    },
+    "shapes": {
+      "circle": {
+        "name": "circle",
+        "acc": "a circle",
+        "rule": "A circle has no sides and no corners: every point of its edge is as far from the middle.",
+        "fact": "A circle is a wheel, a plate, a clock face and the sun in a child’s drawing."
+      },
+      "oval": {
+        "name": "oval",
+        "acc": "an oval",
+        "rule": "An oval is like a stretched circle: no corners, but longer than it is wide.",
+        "fact": "An egg, a rugby ball and many bathroom mirrors are oval."
+      },
+      "semicircle": {
+        "name": "semicircle",
+        "acc": "a semicircle",
+        "rule": "A semicircle is half a circle: one straight side and one round one.",
+        "fact": "A rainbow, a slice of watermelon and an arch over a door are semicircles."
+      },
+      "square": {
+        "name": "square",
+        "acc": "a square",
+        "rule": "A square has four equal sides and four right angles.",
+        "fact": "The squares of an exercise book, a window pane and the side of a dice are squares."
+      },
+      "rectangle": {
+        "name": "rectangle",
+        "acc": "a rectangle",
+        "rule": "A rectangle has four right angles, and its opposite sides are equal.",
+        "fact": "A door, a book, a phone screen and an exercise book are rectangles."
+      },
+      "rhombus": {
+        "name": "rhombus",
+        "acc": "a rhombus",
+        "rule": "A rhombus has four equal sides, and its corners are not right angles.",
+        "fact": "A kite and the diamond on playing cards are rhombuses."
+      },
+      "parallelogram": {
+        "name": "parallelogram",
+        "acc": "a parallelogram",
+        "rule": "A parallelogram has equal, parallel opposite sides, and its corners are not right angles.",
+        "fact": "A leaning brick and the side of an escalator step look like parallelograms."
+      },
+      "trapezoid": {
+        "name": "trapezoid",
+        "acc": "a trapezoid",
+        "rule": "A trapezoid has two parallel sides: one shorter, one longer.",
+        "fact": "A lampshade, a bucket seen from the side and a roof can be trapezoids."
+      },
+      "triangle": {
+        "name": "triangle",
+        "acc": "a triangle",
+        "rule": "A triangle has three sides and three corners.",
+        "fact": "A slice of pizza, a sail and a warning road sign are triangles."
+      },
+      "pentagon": {
+        "name": "pentagon",
+        "acc": "a pentagon",
+        "rule": "A pentagon has five sides and five corners.",
+        "fact": "There are pentagons on a football and on the wall of a house with a roof."
+      },
+      "hexagon": {
+        "name": "hexagon",
+        "acc": "a hexagon",
+        "rule": "A hexagon has six sides and six corners.",
+        "fact": "Bees build honeycomb out of hexagons; a nut and a snowflake are hexagonal too."
+      },
+      "octagon": {
+        "name": "octagon",
+        "acc": "an octagon",
+        "rule": "An octagon has eight sides and eight corners.",
+        "fact": "The STOP road sign is an octagon — you can see it from far away."
+      },
+      "star": {
+        "name": "star",
+        "acc": "a star",
+        "rule": "A five-pointed star has five sharp points and ten sides.",
+        "fact": "Stars are drawn on flags, on fir trees and on stickers."
+      }
+    },
+    "solids": {
+      "cube": {
+        "name": "cube",
+        "acc": "a cube",
+        "rule": "A cube has six equal square faces.",
+        "fact": "A dice, a Rubik’s cube and an ice cube are cubes."
+      },
+      "cuboid": {
+        "name": "cuboid",
+        "acc": "a cuboid",
+        "rule": "A cuboid has six rectangle faces — like a box.",
+        "fact": "A box, a brick, a wardrobe and a book are cuboids."
+      },
+      "sphere": {
+        "name": "sphere",
+        "acc": "a sphere",
+        "rule": "A sphere is round on every side: no flat faces and no corners.",
+        "fact": "A ball, a watermelon and the Earth are spheres."
+      },
+      "cylinder": {
+        "name": "cylinder",
+        "acc": "a cylinder",
+        "rule": "A cylinder has two equal circles, top and bottom, and a round side between them.",
+        "fact": "A tin, a candle and a pencil without its point are cylinders."
+      },
+      "cone": {
+        "name": "cone",
+        "acc": "a cone",
+        "rule": "A cone has a circle at the bottom and a sharp point at the top.",
+        "fact": "An ice-cream cone, a traffic cone and a party hat are cones."
+      },
+      "pyramid": {
+        "name": "pyramid",
+        "acc": "a pyramid",
+        "rule": "A pyramid has a square at the bottom, and its side faces are triangles meeting at the top.",
+        "fact": "The pyramids of Egypt have stood for more than four thousand years."
+      },
+      "tetrahedron": {
+        "name": "triangular pyramid",
+        "acc": "a triangular pyramid",
+        "rule": "A triangular pyramid has four faces — all of them triangles.",
+        "fact": "Some juice cartons and puzzle toys are triangular pyramids."
+      },
+      "prism": {
+        "name": "triangular prism",
+        "acc": "a triangular prism",
+        "rule": "A triangular prism has two equal triangles and three rectangle faces between them.",
+        "fact": "A tent and a Toblerone bar look like triangular prisms."
+      }
+    },
+    "angles": {
+      "right": "right angle",
+      "acute": "acute angle",
+      "obtuse": "obtuse angle"
+    },
+    "bySides": {
+      "equilateral": "equilateral",
+      "isosceles": "isosceles",
+      "scalene": "scalene"
+    },
+    "byAngles": {
+      "right": "right-angled",
+      "acute": "acute-angled",
+      "obtuse": "obtuse-angled"
+    },
+    "flatOr": {
+      "flat": "flat",
+      "solid": "solid"
+    },
+    "nets": {
+      "cube": "cube",
+      "pyramid": "pyramid",
+      "cylinder": "cylinder",
+      "cone": "cone",
+      "prism": "triangular prism"
+    },
+    "q": {
+      "findShape": "Find {acc}.",
+      "nameShape": "What is this shape called?",
+      "countSides": "How many sides does this shape have?",
+      "countCorners": "How many corners does this shape have?",
+      "angleKind": "What kind of angle is this?",
+      "bySides": "What kind of triangle is this, by its sides?",
+      "byAngles": "What kind of triangle is this, by its angles?",
+      "rectArea": "What is the area of this rectangle?",
+      "rectPerimeter": "What is the perimeter of this rectangle?",
+      "compositeArea": "What is the area of this shape?",
+      "compositePerimeter": "What is the perimeter of this shape?",
+      "shortest": "Find the shape with the smallest perimeter",
+      "sameFence": "All the rectangles have the same perimeter. Which has the biggest area?",
+      "penBoth": "Build a pen with an area of {area} and a perimeter of {fence}.",
+      "findSolid": "Find {acc}.",
+      "likeSolid": "Which solid does this thing look like?",
+      "flatOrSolid": "Is this shape flat or solid?",
+      "faces": "How many faces does this solid have?",
+      "edges": "How many edges does this solid have?",
+      "vertices": "How many vertices does this solid have?",
+      "netCube": "Which net folds into a cube?",
+      "netWhat": "What do you get when you fold this net?",
+      "cubes": "How many cubes are in this building?",
+      "topView": "What does this building look like from above?"
+    },
+    "h": {
+      "areaWhat": "Area is how many cells a shape covers. One cell is one unit of area.",
+      "areaHow": "Count the cells row by row, each one once.",
+      "rectWhat": "The area of a rectangle is its rows times its columns.",
+      "rectHow": "{rows} rows of {cols}: {rows} × {cols}.",
+      "cutHow": "Count the whole rectangle and take away what is cut out.",
+      "perimeterWhat": "Perimeter is the length of the fence round a shape.",
+      "perimeterHow": "Walk along the edge and count every side of a cell: 1, 2, 3…",
+      "rectPerimeterHow": "Go round all four sides: {sum}.",
+      "shapeHow": "Count the sides and look at the corners: the marks show which sides are equal.",
+      "countWhat": "A side is a line from corner to corner. A corner is where two sides meet.",
+      "countHow": "Count all the way round, each one once.",
+      "angleWhat": "A right angle is like the corner of a sheet of paper. An acute one is smaller, an obtuse one is bigger.",
+      "angleHow": "Hold the corner of a sheet against it: is the angle smaller, the same or bigger?",
+      "sidesWhat": "Equilateral — all sides equal, isosceles — two, scalene — all different.",
+      "anglesWhat": "Right-angled — it has a right angle, obtuse-angled — an obtuse one, acute-angled — all angles acute.",
+      "triangleHow": "Equal sides have the same number of marks, and a right angle has a little square.",
+      "solidWhat": "A face is a flat side of a solid, an edge is where two faces meet, a vertex is a corner.",
+      "solidHow": "Count them one by one; the hidden ones at the back are dashed.",
+      "flatWhat": "A flat shape can be drawn on paper, and a solid can be held in your hands.",
+      "netWhat": "A net is a box cut open and laid out flat.",
+      "netHow": "Number the faces as if folding a cube: none may land on another.",
+      "cubesWhat": "Count all the cubes — the hidden ones under the top ones too.",
+      "cubesHow": "Count layer by layer: each layer has its own colour.",
+      "viewWhat": "From above you see only the top of each stack of cubes.",
+      "penHow": "The board counts for you: watch the area and the perimeter as you colour.",
+      "almost": "Here is the right answer.",
+      "halfHow": "Two halves make one whole cell."
+    },
+    "intros": {
+      "21": "Now let’s learn what shapes are called: a rhombus, a trapezoid, a hexagon and their friends.",
+      "41": "Let’s count sides, corners and vertices — and see what kinds of angle there are.",
+      "56": "Triangles come in different kinds: by their sides and by their angles.",
+      "71": "Area is how many cells a shape covers. There can be half a cell too!",
+      "91": "You need not count a rectangle’s area one by one: multiply the rows by the columns.",
+      "106": "Perimeter is the length of the fence round a shape.",
+      "126": "Now area and perimeter together: the same fence, a different area!",
+      "141": "Now solids: a cube, a sphere, a cylinder, a cone, a pyramid.",
+      "161": "Solids have faces, edges and vertices. Let’s count them!",
+      "173": "A net is a box laid out flat. What does it fold into?",
+      "183": "How many cubes are in the building? Count the hidden ones too!",
+      "195": "Everything together: shapes, area, perimeter and solids."
     }
   },
   "arith": {
@@ -7283,6 +8220,40 @@
         "232": "Brackets work with decimals and fractions too.",
         "236": "Negative numbers can be inside brackets too: work out the brackets, then the rest."
       }
+    }
+  },
+  "star": {
+    "step": {
+      "+": "Each next star is {k} more. Lay the path!",
+      "-": "Each next star is {k} less. Lay the path!",
+      "*": "Each next star is {k} {times} bigger. Lay the path!",
+      "/": "Each next star is {k} {times} smaller. Lay the path!"
+    },
+    "times": [
+      "times",
+      "times"
+    ],
+    "pattern": "The steps take turns: {ops}. Lay the path!",
+    "card": {
+      "step": "From star to star it is always {op}. Like this: {sample}.",
+      "pattern": "The steps take turns — {ops}. Like this: {sample}."
+    },
+    "why": "{wrong}, but you need {right}.",
+    "checks": "Beside every ray it says which number it gives and whether that is the one you need.",
+    "next": "Here is the ray to the next star.",
+    "found": "Your path is the constellation {name}!",
+    "intros": {
+      "1": "Rays run from the star. Pick the one that leads to the right number — and new ones light up.",
+      "21": "Now the path goes up and down: watch whether the number grows or shrinks.",
+      "41": "Now we walk the times table: each star is the next number of the table.",
+      "61": "New rules: even and odd numbers, and numbers between two limits.",
+      "76": "Now we multiply and divide: the stars grow several times bigger.",
+      "96": "The stars hold problems! Walk on the ones that make the number you need.",
+      "116": "Now the steps take turns: first one, then the other, and round again.",
+      "136": "The stars hold fractions and decimals.",
+      "151": "The path goes below zero: now there are negative numbers.",
+      "166": "Now there are three steps, going round in turn.",
+      "186": "Now all the rules together, and as many as six rays."
     }
   }
 }

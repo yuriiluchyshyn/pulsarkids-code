@@ -23,6 +23,7 @@ const MECHANICS: Record<MechanicsType, string> = {
   [Mechanics.GridArea]: 'Клітинки',
   [Mechanics.PiePaint]: 'Зафарбуй шматочки',
   [Mechanics.NumberMaze]: 'Лабіринт',
+  [Mechanics.StarPath]: 'Зоряна стежка',
   [Mechanics.BubblePop]: 'Бульбашки',
   [Mechanics.DotToDot]: 'З’єднай зорі',
   [Mechanics.ColorMix]: 'Змішування фарб',

@@ -215,10 +215,14 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
               onFold={foldHelp}
               onUnfold={unfoldHelp}
               onClose={closeHelp}
-              onReplay={() => {
-                play('tap');
-                help.sayAgain();
-              }}
+              onSay={
+                scripted
+                  ? undefined
+                  : () => {
+                      play('tap');
+                      help.sayAgain();
+                    }
+              }
             >
               {scripted ? <HintPanel /> : VisualHelper && <VisualHelper task={task} callbacks={callbacks} hintActive />}
             </HelpArea>

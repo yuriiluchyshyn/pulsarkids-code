@@ -9,8 +9,8 @@ import styles from './GameHeader.module.css';
 
 /**
  * The top of the game: the way home, the game's name, the purse — and in play
- * the race track with one segment per task right beneath it. A task added
- * while idling adds a segment, and all of them narrow to fit.
+ * the race track, whose road is one segment per task under the flying mascot.
+ * A task added while idling adds a segment, and all of them narrow to fit.
  */
 export function GameHeader({ phase, icon, label, session, progress, onExit }: { phase: Phase; icon: string; label: string; session: GameSession; progress: number; onExit: () => void }) {
   const t = useT();
@@ -29,19 +29,18 @@ export function GameHeader({ phase, icon, label, session, progress, onExit }: { 
         </div>
         {playing && (
           <div className={styles.track}>
-            <Companion progress={progress} />
-          </div>
-        )}
-        {playing && (
-          <div
-            className={styles.dots}
-            data-tip="dots"
-            role="img"
-            aria-label={t('game.progress', { n: Math.min(session.solvedCount + 1, session.total), total: session.total })}
-          >
-            {Array.from({ length: session.total }, (_, i) => (
-              <span key={i} className={cn(styles.dot, i < session.solvedCount && styles.dotDone, i >= session.baseTotal && styles.dotExtra)} aria-hidden />
-            ))}
+            <Companion progress={progress}>
+              <div
+                className={styles.dots}
+                data-tip="dots"
+                role="img"
+                aria-label={t('game.progress', { n: Math.min(session.solvedCount + 1, session.total), total: session.total })}
+              >
+                {Array.from({ length: session.total }, (_, i) => (
+                  <span key={i} className={cn(styles.dot, i < session.solvedCount && styles.dotDone, i >= session.baseTotal && styles.dotExtra)} aria-hidden />
+                ))}
+              </div>
+            </Companion>
           </div>
         )}
       </div>

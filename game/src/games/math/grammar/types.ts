@@ -127,16 +127,24 @@ export interface MathTexts {
      * (`{n}`, `{times}`, `{left}`, `{mark}`): the number is not known yet.
      */
     divisibleBeats(k: number, how: DivisibleRule, marks: number[]): HintBeat[];
+    /** The prompt of a rule other than «divides by» (`maze.rules`). */
+    rule(kind: string, holes: Record<string, string | number>): string;
+    /** The rule card of the ladder's first rung: the rule, said with its samples (`maze.card`). */
+    card(kind: string, holes: Record<string, string | number>): string;
+    /** Why a cell does not fit (`maze.why`). */
+    why(kind: string, holes: Record<string, string | number>): string;
+    /** What is said as the checks under the cells appear, and as the next step lights. */
+    checks: string;
+    next: string;
+    /** The decimal point as the language writes it. */
+    point: string;
+    /** The intro of the block that begins on `step`. */
+    introAt(step: number): string | undefined;
   };
 
-  shop: {
-    /** Ten toys, in the order of the generator's own list. */
-    toys: readonly string[];
-    change(toy: string, price: string, paid: string): string;
-    buy(toy: string, price: string): string;
-    changeHint(paid: number, price: number): string;
-    payHint(price: number): string;
-  };
+  shop: ShopTexts;
+
+  star: StarTexts;
 
   geometry: {
     /** The twenty-four pictures, in the order of the generator's own list: a name and what to tell about it. */
@@ -162,6 +170,8 @@ export interface MathTexts {
     longestIs(length: number): string;
     longestHint: string;
     intro: { figures: string; area: string; perimeter: string };
+    /** The words of the flat figures, the solids and the 200-step path's other tasks. */
+    words: GeoTexts;
   };
 
   /** The money of a task, in this language's words. */
@@ -174,7 +184,7 @@ export interface Fraction {
   d: number;
 }
 
-export type Shape = 'triangle' | 'square' | 'circle' | 'rect';
+export type Shape = 'triangle' | 'square' | 'circle' | 'rect' | 'oval' | 'rhombus' | 'trapezoid' | 'pentagon' | 'hexagon' | 'semicircle';
 
 /** A bigger and a smaller measure: «1 м» and «100 см». */
 export interface MeasureWords {
@@ -242,6 +252,61 @@ export interface ArithTexts {
   introAt(game: Game | 'mixed', level: number): string | undefined;
   /** What is said over the dots of a difference (the crossed-out ones) or of a share (`a` dots into `b` parts). */
   count(game: 'sub' | 'div', a: number, b: number): string;
+}
+
+/**
+ * «Магазин»: the sentences of its five kinds of task and the words of their hints. A thing is named by its id
+ * (`content/shop.ts`); a price is a marked sum («37 гривень»), made by `money(id).sum`.
+ */
+export interface ShopTexts {
+  pay(id: string, price: string): string;
+  basket(lines: readonly { id: string; count: number }[]): string;
+  basketPay(lines: readonly { id: string; count: number }[]): string;
+  change(id: string, price: string, paid: string): string;
+  changeTray(id: string, price: string, paid: string): string;
+  basketChange(lines: readonly { id: string; count: number }[], paid: string): string;
+  hints: {
+    payBox(price: string): string;
+    payBoxMinor(whole: string, small: string): string;
+    payParts(parts: readonly string[]): string;
+    payGhost: string;
+    basketRow: string;
+    basketHops(from: string, hops: readonly string[]): string;
+    basketDone: string;
+    changeNote(paid: string, price: string): string;
+    changeHops(price: string, paid: string, hops: readonly string[]): string;
+    changeDone: string;
+    basketChangeRow(paid: string): string;
+  };
+}
+
+/** «Зоряна Стежка»: the rule of a path that steps («+3», «×2»), its card, why a star does not fit, the end of a constellation. */
+export interface StarTexts {
+  /** «Кожна наступна зірка на 3 більша» — `shown` is `k` as the language writes it (0,5). */
+  step(op: '+' | '-' | '*' | '/', k: number, shown: string): string;
+  pattern(ops: string): string;
+  card(kind: 'step' | 'pattern', holes: Record<string, string | number>): string;
+  why(wrong: string, right: string): string;
+  checks: string;
+  next: string;
+  found(name: string): string;
+  introAt(step: number): string | undefined;
+}
+
+/** «Геометричний Конструктор» past its figures: shapes and solids by name, the questions, the help, the intros. */
+export interface GeoTexts {
+  shape(id: string): { name: string; acc: string; rule: string; fact: string };
+  solid(id: string): { name: string; acc: string; rule: string; fact: string };
+  angle(kind: string): string;
+  bySides(kind: string): string;
+  byAngles(kind: string): string;
+  flatOr(kind: 'flat' | 'solid'): string;
+  net(kind: string): string;
+  /** A question, by its key (`geometry.q`). */
+  q(key: string, holes?: Record<string, string | number>): string;
+  /** A line of help, by its key (`geometry.h`). */
+  h(key: string, holes?: Record<string, string | number>): string;
+  introAt(step: number): string | undefined;
 }
 
 /** The four kinds of task of «Математичні ваги» (`generators/balance.ts`). */

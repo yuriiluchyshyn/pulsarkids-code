@@ -4,7 +4,7 @@ import type { Card, TemplatePayload } from '@/core/game/templates/types';
 import type { LangCode } from '@/core/language';
 import { pick, shuffle } from '@/core/utils/random';
 import { card, templateTask, type GameTasks } from '../shared/templateModule';
-import { composeLevel, recallSteps } from '@/core/game/engine/recall';
+import { composeLevel, oneFromEach, recallSteps } from '@/core/game/engine/recall';
 import { taskKey } from '@/core/game/engine/LevelEngine';
 import { buildNumberOptions } from '../math/generators/options';
 import { logicTexts } from './grammar';
@@ -297,8 +297,9 @@ function riddleLevel(step: number, count: number, config: Pick<TaskConfig, 'lang
   const at = Math.min(RIDDLE_STEPS, Math.max(1, step));
   const draws = (kinds: RiddleKind[]) => shuffle(kinds).map((kind) => riddleTask(kind, step, config.lang));
   const fresh = draws(riddleKindsAt(at));
-  const earlier = recallSteps(at).flatMap(riddleKindsAt);
-  return composeLevel(at === 1 ? [...fresh, ...draws(riddleKindsAt(at)), ...draws(riddleKindsAt(at))] : fresh, draws(earlier), count, taskKey);
+  // One kind from each of the steps behind, the nearest first (ПРАВИЛА_ІГОР.md, rule 1).
+  const earlier = oneFromEach(recallSteps(at).reverse().map((s) => draws(riddleKindsAt(s))), taskKey, count - Math.ceil(count / 2));
+  return composeLevel(at === 1 ? [...fresh, ...draws(riddleKindsAt(at)), ...draws(riddleKindsAt(at))] : fresh, earlier, count, taskKey);
 }
 
 /** Task generators of every game, by game id (the cards are in `config.ts`). */

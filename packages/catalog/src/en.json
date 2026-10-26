@@ -1762,14 +1762,14 @@
     "sub": "geometry",
     "icon": "📐",
     "title": "Shape Builder",
-    "blurb": "Building shapes, counting area and perimeter",
-    "intro": "",
+    "blurb": "Build figures, spot a rhombus and a pyramid, count area, perimeter and cubes",
+    "intro": "Shapes can be flat or solid. Build them, name them and count — cells, fences and cubes.",
     "stars": [
      1,
      3
     ],
     "kind": "path",
-    "steps": 20,
+    "steps": 200,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -1828,120 +1828,67 @@
       ]
      },
      {
-      "step": 10,
-      "prompt": "What is the area of this shape? Count the colored squares.",
-      "picture": {
-       "shape": {
-        "cols": 5,
-        "rows": 4,
-        "cells": [
-         2,
-         3,
-         8,
-         13
-        ]
-       }
-      },
+      "step": 100,
+      "prompt": "What is the area of this rectangle?",
       "cards": [
        {
         "glyphs": [
-         "5"
+         "22"
         ]
        },
        {
         "glyphs": [
-         "3"
+         "26"
         ]
        },
        {
         "glyphs": [
-         "2"
-        ]
-       },
-       {
-        "glyphs": [
-         "4"
+         "24"
         ],
         "right": true
+       },
+       {
+        "glyphs": [
+         "21"
+        ]
+       },
+       {
+        "glyphs": [
+         "23"
+        ]
+       },
+       {
+        "glyphs": [
+         "25"
+        ]
        }
       ],
-      "right": "4",
+      "right": "24",
       "answers": [
-       "5",
-       "3",
-       "2",
-       "4"
+       "22",
+       "26",
+       "24",
+       "21",
+       "23",
+       "25"
       ]
      },
      {
-      "step": 20,
-      "prompt": "Find the shape with the biggest perimeter",
+      "step": 200,
+      "prompt": "Is this shape flat or solid?",
       "cards": [
        {
-        "shape": {
-         "cols": 4,
-         "rows": 4,
-         "cells": [
-          4,
-          5,
-          8,
-          9,
-          10,
-          12,
-          13,
-          14
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 4,
-         "rows": 4,
-         "cells": [
-          5,
-          6,
-          7,
-          10,
-          11,
-          13,
-          14,
-          15
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 4,
-         "rows": 4,
-         "cells": [
-          1,
-          2,
-          3,
-          5,
-          7,
-          9,
-          13,
-          14
-         ]
-        },
+        "label": "flat",
         "right": true
        },
        {
-        "shape": {
-         "cols": 4,
-         "rows": 4,
-         "cells": [
-          4,
-          5,
-          8,
-          9,
-          10,
-          11,
-          13,
-          14
-         ]
-        }
+        "label": "solid"
        }
+      ],
+      "right": "flat",
+      "answers": [
+       "flat",
+       "solid"
       ]
      }
     ]
@@ -1951,14 +1898,14 @@
     "sub": "maze",
     "icon": "🧭",
     "title": "Number Maze",
-    "blurb": "Run only on the right numbers",
-    "intro": "Help your friend run through the maze! You may only step on numbers that fit the rule. Take a step onto a neighboring square.",
+    "blurb": "Run the maze on the right numbers: multiples, problems, equal fractions, primes",
+    "intro": "Only one path leads from start to finish. Step only on the cells that fit the rule.",
     "stars": [
-     3,
+     2,
      3
     ],
     "kind": "path",
-    "steps": 16,
+    "steps": 200,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -1971,108 +1918,324 @@
        "grid": {
         "cols": 4,
         "cells": [
-         "4",
-         "13",
-         "9",
-         "9",
-         "10",
          "8",
-         "20",
-         "13",
+         "9",
          "11",
-         "3",
-         "22",
-         "23",
-         "23",
          "1",
-         "24",
-         "12"
-        ]
-       }
-      }
-     },
-     {
-      "step": 8,
-      "prompt": "Run along the 4 times table: 4, 8, 12 and so on",
-      "picture": {
-       "grid": {
-        "cols": 5,
-        "cells": [
-         "4",
-         "7",
-         "6",
-         "34",
-         "15",
-         "8",
-         "19",
-         "41",
-         "33",
-         "17",
-         "12",
-         "16",
-         "20",
-         "24",
+         "18",
+         "2",
          "14",
          "9",
-         "2",
-         "45",
-         "28",
-         "32",
-         "35",
-         "21",
-         "5",
-         "42",
-         "36"
+         "1",
+         "17",
+         "24",
+         "19",
+         "11",
+         "23",
+         "16",
+         "22"
         ]
        }
       }
      },
      {
-      "step": 16,
-      "prompt": "Step only on numbers that can be divided by 8",
+      "step": 100,
+      "prompt": "Run only on the problems that make 16",
       "picture": {
        "grid": {
         "cols": 6,
         "cells": [
-         "88",
-         "6",
-         "47",
-         "-21",
-         "95",
-         "-22",
-         "-64",
-         "48",
-         "-56",
-         "-40",
-         "-37",
-         "93",
-         "-80",
-         "-95",
-         "-50",
-         "-67",
-         "-91",
-         "-81",
          "16",
-         "-32",
-         "-27",
-         "-46",
-         "68",
-         "-95",
-         "-95",
-         "-8",
-         "32",
-         "-96",
-         "1",
-         "68",
-         "-72",
-         "8",
-         "92",
-         "64",
-         "-48",
-         "-16"
+         "15",
+         "14",
+         "26",
+         "15",
+         "15",
+         "16",
+         "16",
+         "14",
+         "16",
+         "18",
+         "26",
+         "6",
+         "16",
+         "18",
+         "16",
+         "18",
+         "18",
+         "15",
+         "16",
+         "16",
+         "16",
+         "16",
+         "16",
+         "16",
+         "16",
+         "18",
+         "14",
+         "26",
+         "16",
+         "26",
+         "15",
+         "14",
+         "6",
+         "26",
+         "16"
         ]
        }
       }
+     },
+     {
+      "step": 200,
+      "prompt": "Step only on numbers that can be divided by 10",
+      "picture": {
+       "grid": {
+        "cols": 6,
+        "cells": [
+         "60",
+         "70",
+         "30",
+         "38",
+         "20",
+         "120",
+         "101",
+         "24",
+         "70",
+         "40",
+         "100",
+         "34",
+         "18",
+         "6",
+         "90",
+         "52",
+         "80",
+         "50",
+         "54",
+         "110",
+         "50",
+         "66",
+         "34",
+         "10",
+         "28",
+         "7",
+         "4",
+         "84",
+         "14",
+         "20",
+         "28",
+         "62",
+         "116",
+         "34",
+         "82",
+         "110"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "math:star_path",
+    "sub": "star_path",
+    "icon": "✨",
+    "title": "Star Path",
+    "blurb": "From star to star: pick the ray with the right number and lay a path across the sky",
+    "intro": "Rays run from every star. Pick the one that leads to the right number — and new ones light up. Sometimes the path turns out to be a real constellation!",
+    "stars": [
+     1,
+     3
+    ],
+    "kind": "path",
+    "steps": 200,
+    "tasksPerLevel": 5,
+    "mechanics": [
+     "UI_STAR_PATH"
+    ],
+    "samples": [
+     {
+      "step": 1,
+      "prompt": "Each next star is 1 more. Lay the path!",
+      "picture": {
+       "stars": [
+        {
+         "x": 10,
+         "y": 10,
+         "label": "4"
+        },
+        {
+         "x": 36.6,
+         "y": 23.5,
+         "label": "5"
+        },
+        {
+         "x": 51.9,
+         "y": 46.3,
+         "label": "6"
+        },
+        {
+         "x": 81.3,
+         "y": 53.6,
+         "label": "7"
+        },
+        {
+         "x": 90,
+         "y": 80.4,
+         "label": "8"
+        }
+       ]
+      },
+      "board": [
+       "6",
+       "7",
+       "13",
+       "8",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "step": 100,
+      "prompt": "Run only on the problems that make 10",
+      "picture": {
+       "stars": [
+        {
+         "x": 49.2,
+         "y": 90,
+         "label": "5+5"
+        },
+        {
+         "x": 72.1,
+         "y": 86.4,
+         "label": "16−6"
+        },
+        {
+         "x": 88.8,
+         "y": 66.5,
+         "label": "12−2"
+        },
+        {
+         "x": 79.8,
+         "y": 41.9,
+         "label": "15−5"
+        },
+        {
+         "x": 63.6,
+         "y": 29.3,
+         "label": "1+9"
+        },
+        {
+         "x": 48.6,
+         "y": 15.3,
+         "label": "3+7"
+        },
+        {
+         "x": 27.5,
+         "y": 10,
+         "label": "6+4"
+        },
+        {
+         "x": 10,
+         "y": 25.2,
+         "label": "4+6"
+        }
+       ]
+      },
+      "board": [
+       "2,+,3",
+       "2,+,11",
+       "4,+,6",
+       "1,+,9",
+       "16,−,6",
+       "10,−,1",
+       "7,+,8",
+       "6,+,4",
+       "5,+,5",
+       "1,+,4",
+       "14,−,9",
+       "5,+,3"
+      ]
+     },
+     {
+      "step": 200,
+      "prompt": "Each next star is 3 times bigger. Lay the path!",
+      "picture": {
+       "stars": [
+        {
+         "x": 19.7,
+         "y": 10,
+         "label": "3"
+        },
+        {
+         "x": 14,
+         "y": 18.9,
+         "label": "9"
+        },
+        {
+         "x": 10,
+         "y": 31.9,
+         "label": "27"
+        },
+        {
+         "x": 18.2,
+         "y": 41.7,
+         "label": "81"
+        },
+        {
+         "x": 31.6,
+         "y": 38.6,
+         "label": "243"
+        },
+        {
+         "x": 39.4,
+         "y": 46.8,
+         "label": "729"
+        },
+        {
+         "x": 42.4,
+         "y": 57.9,
+         "label": "2187"
+        },
+        {
+         "x": 50.9,
+         "y": 64.3,
+         "label": "6561"
+        },
+        {
+         "x": 61.6,
+         "y": 66.2,
+         "label": "19683"
+        },
+        {
+         "x": 71,
+         "y": 75.6,
+         "label": "59049"
+        },
+        {
+         "x": 79,
+         "y": 84.8,
+         "label": "177147"
+        },
+        {
+         "x": 88.4,
+         "y": 90,
+         "label": "531441"
+        }
+       ]
+      },
+      "board": [
+       "10",
+       "36",
+       "29",
+       "17",
+       "708588",
+       "88",
+       "263",
+       "13",
+       "9",
+       "2197",
+       "972",
+       "4374"
+      ]
      }
     ]
    },
@@ -2081,85 +2244,26 @@
     "sub": "shop",
     "icon": "🛒",
     "title": "The Shop",
-    "blurb": "Counting pocket money",
-    "intro": "Welcome to the shop! Look at the price tag and put on the counter as much money as the toy costs.",
+    "blurb": "Buy toys and treats: pay with coins, count cents, the basket and the change",
+    "intro": "Everything in the shop is real: the price, the purse and the change. Put on the tray as much as it costs.",
     "stars": [
-     2,
-     2
+     1,
+     3
     ],
-    "kind": "path",
-    "steps": 12,
-    "tasksPerLevel": 10,
+    "kind": "free",
+    "steps": 1,
+    "tasksPerLevel": 8,
     "mechanics": [
-     "UI_DRAG_MATCH"
+     "UI_CASH_TRAY",
+     "UI_GRID_CHOICE"
     ],
     "samples": [
      {
       "step": 1,
-      "prompt": "Buy a toy: the kite. The price is 13 dollars. Put the money on the counter.",
+      "prompt": "The bunch of grapes costs 32 dollars. Put exactly that much on the tray.",
       "picture": {
-       "emoji": "🪁",
-       "caption": "13 $"
-      },
-      "cards": [
-       {
-        "label": "1 $",
-        "money": "coin"
-       },
-       {
-        "label": "2 $",
-        "money": "note"
-       },
-       {
-        "label": "5 $",
-        "money": "note"
-       },
-       {
-        "label": "10 $",
-        "money": "note"
-       },
-       {
-        "label": "20 $",
-        "money": "note"
-       }
-      ]
-     },
-     {
-      "step": 6,
-      "prompt": "Buy a toy: the toy car. The price is 26 dollars. Put the money on the counter.",
-      "picture": {
-       "emoji": "🚗",
-       "caption": "26 $"
-      },
-      "cards": [
-       {
-        "label": "1 $",
-        "money": "coin"
-       },
-       {
-        "label": "2 $",
-        "money": "note"
-       },
-       {
-        "label": "5 $",
-        "money": "note"
-       },
-       {
-        "label": "20 $",
-        "money": "note"
-       },
-       {
-        "label": "50 $",
-        "money": "note"
-       }
-      ]
-     },
-     {
-      "step": 12,
-      "prompt": "Buy a toy: the ball. The price is 28 dollars. Put the money on the counter.",
-      "picture": {
-       "emoji": "⚽",
-       "caption": "28 $"
+       "emoji": "🍇",
+       "caption": "32 $"
       },
       "cards": [
        {
@@ -2185,7 +2289,146 @@
        {
         "label": "50 $",
         "money": "note"
+       },
+       {
+        "label": "100 $",
+        "money": "note"
        }
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "How much do you pay for 4 toy foxes?",
+      "cards": [
+       {
+        "glyphs": [
+         "61 $"
+        ]
+       },
+       {
+        "glyphs": [
+         "58 $"
+        ]
+       },
+       {
+        "glyphs": [
+         "59 $"
+        ]
+       },
+       {
+        "glyphs": [
+         "50 $"
+        ]
+       },
+       {
+        "glyphs": [
+         "60 $"
+        ],
+        "right": true
+       },
+       {
+        "glyphs": [
+         "64 $"
+        ]
+       }
+      ],
+      "right": "60 $",
+      "answers": [
+       "61 $",
+       "58 $",
+       "59 $",
+       "50 $",
+       "60 $",
+       "64 $"
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "The toy owl costs 80 dollars 15 cents. Put exactly that much on the tray.",
+      "picture": {
+       "emoji": "🦉",
+       "caption": "8015 $"
+      },
+      "cards": [
+       {
+        "label": "5 $",
+        "money": "note"
+       },
+       {
+        "label": "10 $",
+        "money": "note"
+       },
+       {
+        "label": "500 $",
+        "money": "note"
+       },
+       {
+        "label": "1000 $",
+        "money": "note"
+       },
+       {
+        "label": "2000 $",
+        "money": "note"
+       },
+       {
+        "label": "5000 $",
+        "money": "note"
+       },
+       {
+        "label": "10000 $",
+        "money": "note"
+       }
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "The pair of ballet shoes costs 69 dollars 45 cents. You pay 100 dollars. How much change do you get?",
+      "picture": {
+       "emoji": "🩰",
+       "image": "/shop/1fa70.webp",
+       "caption": "100 $ − 69 $ 45 ¢"
+      },
+      "cards": [
+       {
+        "glyphs": [
+         "30 $ 5 ¢"
+        ]
+       },
+       {
+        "glyphs": [
+         "30 $ 60 ¢"
+        ]
+       },
+       {
+        "glyphs": [
+         "30 $ 55 ¢"
+        ],
+        "right": true
+       },
+       {
+        "glyphs": [
+         "30 $ 45 ¢"
+        ]
+       },
+       {
+        "glyphs": [
+         "30 $ 65 ¢"
+        ]
+       },
+       {
+        "glyphs": [
+         "30 $ 85 ¢"
+        ]
+       }
+      ],
+      "right": "30 $ 55 ¢",
+      "answers": [
+       "30 $ 5 ¢",
+       "30 $ 60 ¢",
+       "30 $ 55 ¢",
+       "30 $ 45 ¢",
+       "30 $ 65 ¢",
+       "30 $ 85 ¢"
       ]
      }
     ]
@@ -2751,70 +2994,70 @@
      },
      {
       "step": 20,
-      "prompt": "Find the flag of Montenegro.",
+      "prompt": "Find the flag of North Macedonia.",
       "cards": [
        {
-        "emoji": "🇸🇦"
+        "emoji": "🇱🇹"
        },
        {
-        "emoji": "🇮🇷"
+        "emoji": "🇪🇬"
        },
        {
-        "emoji": "🇨🇭"
-       },
-       {
-        "emoji": "🇩🇴"
-       },
-       {
-        "emoji": "🇸🇮"
-       },
-       {
-        "emoji": "🇲🇪",
+        "emoji": "🇲🇰",
         "right": true
+       },
+       {
+        "emoji": "🇨🇳"
+       },
+       {
+        "emoji": "🇱🇻"
+       },
+       {
+        "emoji": "🇦🇹"
        }
       ],
-      "right": "🇲🇪",
+      "right": "🇲🇰",
       "answers": [
-       "🇸🇦",
-       "🇮🇷",
-       "🇨🇭",
-       "🇩🇴",
-       "🇸🇮",
-       "🇲🇪"
+       "🇱🇹",
+       "🇪🇬",
+       "🇲🇰",
+       "🇨🇳",
+       "🇱🇻",
+       "🇦🇹"
       ]
      },
      {
       "step": 39,
-      "prompt": "Find the flag of Micronesia.",
+      "prompt": "Find the flag of the Marshall Islands.",
       "cards": [
        {
-        "emoji": "🇺🇿"
+        "emoji": "🇵🇪"
        },
        {
-        "emoji": "🇮🇪"
+        "emoji": "🇨🇻"
        },
        {
-        "emoji": "🇨🇱"
+        "emoji": "🇮🇶"
        },
        {
-        "emoji": "🇧🇯"
-       },
-       {
-        "emoji": "🇬🇪"
-       },
-       {
-        "emoji": "🇫🇲",
+        "emoji": "🇲🇭",
         "right": true
+       },
+       {
+        "emoji": "🇻🇪"
+       },
+       {
+        "emoji": "🇲🇳"
        }
       ],
-      "right": "🇫🇲",
+      "right": "🇲🇭",
       "answers": [
-       "🇺🇿",
-       "🇮🇪",
-       "🇨🇱",
-       "🇧🇯",
-       "🇬🇪",
-       "🇫🇲"
+       "🇵🇪",
+       "🇨🇻",
+       "🇮🇶",
+       "🇲🇭",
+       "🇻🇪",
+       "🇲🇳"
       ]
      }
     ]
@@ -4254,36 +4497,41 @@
      },
      {
       "step": 10,
-      "prompt": "What did Thomas Edison create?",
+      "prompt": "Who was the first to point a telescope at the stars?",
+      "picture": {
+       "emoji": "🔭",
+       "image": "/things/inv_telescope.webp",
+       "caption": "Telescope for the stars"
+      },
       "cards": [
        {
-        "emoji": "🌐",
-        "image": "/things/inv_web.webp",
-        "label": "Web pages"
+        "emoji": "🧑‍🔬",
+        "image": "/people/fleming.webp",
+        "label": "Alexander Fleming"
        },
        {
-        "emoji": "💡",
-        "image": "/things/inv_bulb.webp",
-        "label": "Light bulb",
+        "emoji": "🧑‍🔬",
+        "image": "/people/edison.webp",
+        "label": "Thomas Edison"
+       },
+       {
+        "emoji": "🧑‍🔬",
+        "image": "/people/galileo.webp",
+        "label": "Galileo Galilei",
         "right": true
        },
        {
-        "emoji": "🚂",
-        "image": "/things/inv_train.webp",
-        "label": "Steam locomotive"
-       },
-       {
-        "emoji": "📖",
-        "image": "/things/inv_press.webp",
-        "label": "Printing press"
+        "emoji": "🧑‍🔬",
+        "image": "/people/bell.webp",
+        "label": "Alexander Bell"
        }
       ],
-      "right": "💡 Light bulb",
+      "right": "🧑‍🔬 Galileo Galilei",
       "answers": [
-       "🌐 Web pages",
-       "💡 Light bulb",
-       "🚂 Steam locomotive",
-       "📖 Printing press"
+       "🧑‍🔬 Alexander Fleming",
+       "🧑‍🔬 Thomas Edison",
+       "🧑‍🔬 Galileo Galilei",
+       "🧑‍🔬 Alexander Bell"
       ]
      }
     ]
@@ -4374,31 +4622,34 @@
      },
      {
       "step": 10,
-      "prompt": "What did Igor Sikorsky create?",
+      "prompt": "Who invented the space rocket?",
+      "picture": {
+       "emoji": "🚀",
+       "image": "/things/inv_rocket.webp",
+       "caption": "Space rocket"
+      },
       "cards": [
        {
-        "emoji": "💿",
-        "image": "/things/inv_cd.webp",
-        "label": "Compact disc"
+        "label": "Antonov’s engineers"
        },
        {
-        "emoji": "🚁",
-        "image": "/things/inv_helicopter.webp",
-        "label": "Helicopter",
+        "emoji": "🧑‍🔬",
+        "image": "/people/sikorsky.webp",
+        "label": "Igor Sikorsky"
+       },
+       {
+        "emoji": "🧑‍🔬",
+        "image": "/people/korolov.webp",
+        "label": "Serhii Korolov",
         "right": true
        },
        {
-        "emoji": "💉",
-        "image": "/things/inv_vaccine.webp",
-        "label": "Vaccine against plague and cholera"
-       },
-       {
-        "emoji": "🩻",
-        "image": "/things/inv_xray.webp",
-        "label": "X-rays"
+        "emoji": "🧑‍🔬",
+        "image": "/people/lukasiewicz.webp",
+        "label": "Ignacy Łukasiewicz and Jan Zeh"
        }
       ],
-      "right": "🚁 Helicopter"
+      "right": "🧑‍🔬 Serhii Korolov"
      }
     ]
    },
@@ -4640,36 +4891,41 @@
      },
      {
       "step": 10,
-      "prompt": "What did Ignacy Łukasiewicz create?",
+      "prompt": "Who invented the bulletproof vest?",
+      "picture": {
+       "emoji": "🦺",
+       "image": "/things/inv_pl_vest.webp",
+       "caption": "Bulletproof vest"
+      },
       "cards": [
        {
-        "emoji": "🔐",
-        "image": "/things/inv_pl_enigma.webp",
-        "label": "The broken Enigma code"
+        "emoji": "🧑‍🔬",
+        "image": "/people/zamenhof.webp",
+        "label": "Ludwik Zamenhof"
        },
        {
-        "emoji": "🪔",
-        "image": "/things/inv_pl_lamp.webp",
-        "label": "Kerosene lamp",
+        "emoji": "🧑‍🔬",
+        "image": "/people/lukasiewicz.webp",
+        "label": "Ignacy Łukasiewicz"
+       },
+       {
+        "emoji": "🧑‍🔬",
+        "image": "/people/zeglen.webp",
+        "label": "Kazimierz Żegleń",
         "right": true
        },
        {
-        "emoji": "💉",
-        "image": "/things/inv_pl_vaccine.webp",
-        "label": "Vaccine against typhus"
-       },
-       {
-        "emoji": "💎",
-        "image": "/things/inv_pl_crystal.webp",
-        "label": "Crystals for microchips"
+        "emoji": "🧑‍🔬",
+        "image": "/people/funk.webp",
+        "label": "Casimir Funk"
        }
       ],
-      "right": "🪔 Kerosene lamp",
+      "right": "🧑‍🔬 Kazimierz Żegleń",
       "answers": [
-       "🔐 The broken Enigma code",
-       "🪔 Kerosene lamp",
-       "💉 Vaccine against typhus",
-       "💎 Crystals for microchips"
+       "🧑‍🔬 Ludwik Zamenhof",
+       "🧑‍🔬 Ignacy Łukasiewicz",
+       "🧑‍🔬 Kazimierz Żegleń",
+       "🧑‍🔬 Casimir Funk"
       ]
      }
     ]

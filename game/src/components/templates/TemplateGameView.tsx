@@ -10,6 +10,7 @@ import { PiePaintLayout } from './PiePaintLayout';
 import { GridChoiceLayout } from './GridChoiceLayout';
 import { InteractiveMapLayout } from './InteractiveMapLayout';
 import { NumberMazeLayout } from './NumberMazeLayout';
+import { StarPathLayout } from './StarPathLayout';
 import { SequenceLayout } from './SequenceLayout';
 import { SorterBinsLayout } from './SorterBinsLayout';
 import { TangramLayout } from './TangramLayout';
@@ -34,6 +35,7 @@ const LAYOUTS: Record<TemplatePayload['template'], ComponentType<any>> = {
   [Mechanics.GridArea]: GridAreaLayout,
   [Mechanics.PiePaint]: PiePaintLayout,
   [Mechanics.NumberMaze]: NumberMazeLayout,
+  [Mechanics.StarPath]: StarPathLayout,
   [Mechanics.BubblePop]: BubblePopLayout,
   [Mechanics.DotToDot]: DotToDotLayout,
   [Mechanics.ColorMix]: ColorMixLayout,

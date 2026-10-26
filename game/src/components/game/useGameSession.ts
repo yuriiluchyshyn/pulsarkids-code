@@ -5,8 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import type { LearningModule, TaskInstance } from '@/core/game/kernel/types';
 import { isFreePlay, tasksPerLevel } from '@/core/game/kernel/gameConfig';
-import { composeLevel, recallSteps } from '@/core/game/engine/recall';
-import { pick } from '@/core/utils/random';
+import { composeLevel, oneFromEach, recallSteps } from '@/core/game/engine/recall';
 import { LevelEngine, taskKey } from '@/core/game/engine/LevelEngine';
 import type { AnswerResult } from '@/core/game/engine/BaseGameEngine';
 import { useGameStore } from '@/core/child/store/useGameStore';
@@ -102,14 +101,13 @@ export function drawCandidates(
     const inLang = { ...base, lang };
     const own = module.buildLevel?.(inLang, count);
     if (own) return own;
-    const draw = (stepOf: () => number) =>
-      Array.from({ length: count * CANDIDATE_FACTOR }, (_, index) =>
-        module.generateTask({ ...inLang, step: stepOf(), index }),
-      );
-    const fresh = draw(() => base.step);
-    const earlier = recallSteps(base.step);
+    const draw = (step: number, length: number) => Array.from({ length }, (_, index) => module.generateTask({ ...inLang, step, index }));
+    const fresh = draw(base.step, count * CANDIDATE_FACTOR);
+    const earlier = recallSteps(base.step).reverse();
     if (!recall || earlier.length === 0) return fresh;
-    return composeLevel(fresh, draw(() => pick(earlier)), count, taskKey);
+    // One reminder from each of the steps behind, the nearest first (ПРАВИЛА_ІГОР.md, rule 1).
+    const slots = count - Math.ceil(count / 2);
+    return composeLevel(fresh, oneFromEach(earlier.map((step) => draw(step, CANDIDATE_FACTOR)), taskKey, slots), count, taskKey);
   });
 }
 

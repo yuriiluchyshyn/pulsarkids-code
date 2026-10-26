@@ -6,11 +6,11 @@ import { blinkProps, useHintFocus } from '@/components/hints/HintStage';
 import type { BalanceScalePayload, Card, Glyph } from '@/core/game/templates/types';
 import { panValue, sameValue, scaleTilt } from '@/core/game/templates/validate';
 import { cn } from '@/core/utils/cn';
+import { CountDots } from './CountDots';
 import { CardFace, Glyphs, SHAKE, SHAKE_TRANSITION, type LayoutProps } from './parts';
 import { useDragDrop } from './useDragDrop';
 import styles from './Templates.module.css';
 
-const DOT_COLORS = ['var(--operand-a)', 'var(--operand-b)', '#f59e0b', '#10b981'];
 /** How far the beam leans when the pans disagree. */
 const TILT_DEG = 9;
 /** How far it nods towards the heavier pan on the last rung of a «which way» hint. */
@@ -66,7 +66,7 @@ function MiniScale({ tilt }: { tilt: -1 | 0 | 1 }) {
  * UI_BALANCE_SCALE — a lever scale. The left pan holds a line; the child drags a weight onto the right pan (into the
  * gap of its own line, when it has one) and the beam physically tilts. Balanced → a green lamp and a "ding". With
  * `tilt` both pans hold a line and the child picks which way the beam goes. The ladder of hints is drawn on the
- * board: the pan to look at blinks, then what the pans weigh is written under them (or dots to count), then the
+ * board: the pan to look at blinks, then what the pans weigh is written under them (or dots to tap and count, `CountDots`), then the
  * shadow of the right weight lies in the gap — or the beam nods towards the heavier pan.
  */
 export function PhysicsScaleLayout({ payload, callbacks, hintRung = -1 }: LayoutProps<BalanceScalePayload>) {
@@ -208,14 +208,8 @@ export function PhysicsScaleLayout({ payload, callbacks, hintRung = -1 }: Layout
 
       <AnimatePresence>
         {weighed && hintDots && (
-          <motion.div className={styles.dotCloud} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            {hintDots.map((count, g) => (
-              <span key={g} className={styles.dotGroup}>
-                {Array.from({ length: count }, (_, i) => (
-                  <span key={i} className={styles.dot} style={{ background: DOT_COLORS[g % DOT_COLORS.length] }} />
-                ))}
-              </span>
-            ))}
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <CountDots groups={hintDots} />
           </motion.div>
         )}
       </AnimatePresence>

@@ -733,30 +733,6 @@
   color: var(--accent);
 }
 
-.dotCloud {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  padding: 12px 16px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.dotGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  max-width: 132px;
-}
-
-.dot {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-}
-
 .weight {
   border-radius: 14px 14px 22px 22px;
   border-bottom-width: 7px;
@@ -1015,6 +991,228 @@
 .note i:last-child {
   right: 6px;
   bottom: 4px;
+}
+
+/* The tag grows on the first rung of a hint: the price is what to look at. */
+.priceTagBig {
+  transform: scale(1.18);
+}
+
+.priceTagSmall {
+  padding: 4px 10px;
+  font-size: 1.05rem;
+}
+
+/* A basket of things, each with its tag. */
+.basket {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.basketLine {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.basketLine .faceEmoji,
+.basketLine img {
+  font-size: 2.6rem;
+  width: 64px;
+  height: 64px;
+}
+
+.basketCount {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--surface-ink);
+}
+
+/* «50 − 37»: what is laid on the tray is the change. */
+.shopAsk {
+  align-self: center;
+  border: none;
+  padding: 6px 16px;
+  border-radius: var(--radius);
+  background: var(--tile);
+  color: var(--surface-ink);
+  font-family: inherit;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+/* The money box under the tray: filled up to the price's mark, coin by coin. */
+.boxes {
+  display: grid;
+  gap: 6px;
+  align-self: center;
+  width: min(100%, 360px);
+}
+
+.box {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.boxTrack {
+  position: relative;
+  height: 22px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface-ink) 10%, transparent);
+  overflow: hidden;
+}
+
+.boxFill {
+  position: absolute;
+  inset: 0;
+  background: #f59e0b;
+  transform-origin: 0 50%;
+  transition: transform 0.35s ease;
+}
+
+.boxOver {
+  background: var(--accent);
+}
+
+.boxMark {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--surface-ink);
+}
+
+.boxNeed,
+.boxLeft {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--surface-ink);
+}
+
+.boxLeft {
+  justify-self: center;
+}
+
+/* The sum taken apart the way it is paid: «30 + 7». */
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--surface-ink);
+}
+
+.part {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.part span {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #fde047;
+  color: #713f12;
+}
+
+/* Too big for what is still missing. */
+.moneyFaded {
+  opacity: 0.35;
+}
+
+/* The outline of a coin that belongs on the tray (the last rung of a hint). */
+.moneyGhost {
+  display: inline-grid;
+  opacity: 0.3;
+  outline: 3px dashed var(--accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* The maze's rule card (the ladder's first rung): the rule in words, and samples. */
+.mazeCard {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--tile);
+  color: var(--surface-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.mazeSample {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+/* A cell holding a sum or a fraction: a little smaller, and a long sum wraps onto a second line. */
+.mazeLabel {
+  display: block;
+  max-width: 100%;
+  padding: 0 2px;
+  font-size: 0.85em;
+  line-height: 1.1;
+  text-align: center;
+  white-space: normal;
+}
+
+.mazeLabel > * {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* The checks of the cells around the mascot (the ladder's second rung). */
+.mazeChecks {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
+.mazeCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--tile);
+  color: var(--surface-ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.mazeCheckYes b {
+  color: #16a34a;
+}
+
+.mazeCheckNo b {
+  color: var(--accent);
+}
+
+/* A geometry picture on an answer card, and over a question. */
+.faceGeo {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+
+.stimulusGeo {
+  display: block;
+  width: min(62vw, 220px);
+  height: min(62vw, 220px);
 }
 
 /* ---- Tangram ---- */

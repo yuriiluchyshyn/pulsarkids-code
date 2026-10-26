@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LevelEngine } from '../src/core/game/engine/LevelEngine.ts';
 import { MAX_EXTRA_TASKS } from '../src/core/game/engine/BaseGameEngine.ts';
 import { publishStatus } from '../src/core/game/engine/publish.ts';
-import { composeLevel, recallSteps } from '../src/core/game/engine/recall.ts';
+import { composeLevel, oneFromEach, recallSteps } from '../src/core/game/engine/recall.ts';
 
 const tasks = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `t${i}`, key: `q${i}` }));
 
@@ -120,4 +120,21 @@ test('when one half is short the other fills the level', () => {
 test('a recalled task never repeats a new one', () => {
   const level = composeLevel(keyed('n', 5), [...keyed('n', 5), ...keyed('r', 5)], 10, keyOf);
   assert.equal(new Set(level.map(keyOf)).size, 10);
+});
+
+test('reminders come one from each of the steps behind, never several from one (ПРАВИЛА_ІГОР.md, rule 1)', () => {
+  // Five steps behind, nearest first; each has three candidates, and one question is met twice.
+  const byStep = [11, 10, 9, 8, 7].map((s) => [`${s}a`, `${s}b`, `${s}c`]);
+  byStep[2][0] = '11a';
+  const picked = oneFromEach(byStep, (t) => t);
+  assert.deepEqual(picked.slice(0, 5), ['11a', '10a', '9b', '8a', '7a']);
+  assert.equal(new Set(picked.slice(0, 5).map((t) => t.slice(0, -1))).size, 5);
+  assert.equal(new Set(picked).size, picked.length);
+  // A level with two reminder places starts its round at a step of its own: every step comes round.
+  const clean = [11, 10, 9, 8, 7].map((s) => [`${s}a`, `${s}b`]);
+  const starts = new Set(Array.from({ length: 40 }, (_, i) => oneFromEach(clean, (t) => t, 2, () => i / 40)[0].slice(0, -1)));
+  assert.equal(starts.size, 5);
+  // The level itself: five new, then the five reminders from five different steps.
+  const level = composeLevel(['n1', 'n2', 'n3', 'n4', 'n5'], picked, 10, (t) => t);
+  assert.deepEqual(level.filter((t) => !t.startsWith('n')).map((t) => t.slice(0, -1)), ['11', '10', '9', '8', '7']);
 });

@@ -1,0 +1,156 @@
+/* The shop's help (`ShopScene.tsx`). */
+.scene {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 6px 4px;
+  max-width: 100%;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.term {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #38bdf8 22%, transparent);
+  border: 2px solid color-mix(in srgb, #0284c7 70%, transparent);
+  color: var(--surface-ink);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.sign {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--surface-ink);
+}
+
+.unknown {
+  display: inline-flex;
+  min-width: 44px;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: 2.5px dashed #f97316;
+  color: #c2410c;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+/* The note paid, as a bar: the price coloured in from the left, the change left dashed. */
+.note {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 320px);
+}
+
+.bar {
+  position: relative;
+  height: 40px;
+  border-radius: 10px;
+  border: 2.5px dashed #f97316;
+  background: color-mix(in srgb, #f97316 8%, transparent);
+  overflow: hidden;
+}
+
+.paidPart {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, #38bdf8 45%, transparent);
+  transform-origin: 0 50%;
+}
+
+.priceText,
+.changeText {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  color: var(--surface-ink);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.priceText {
+  left: 0;
+}
+
+.changeText {
+  right: 0;
+  color: #c2410c;
+}
+
+.total {
+  justify-self: end;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--surface-ink);
+}
+
+/* Counting up: stops on a line, a hop between them with what it adds and the coins it is counted out in. */
+.hops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px 2px;
+}
+
+.hop {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.stop {
+  display: inline-flex;
+  min-width: 46px;
+  justify-content: center;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #38bdf8 22%, transparent);
+  border: 2px solid color-mix(in srgb, #0284c7 70%, transparent);
+  color: var(--surface-ink);
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.arc {
+  display: grid;
+  justify-items: center;
+  min-width: 72px;
+  padding: 0 6px 10px;
+  border-top: 3px solid color-mix(in srgb, #22c55e 80%, transparent);
+  border-radius: 50% 50% 0 0;
+}
+
+.by {
+  margin-top: -2px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #15803d;
+  white-space: nowrap;
+}
+
+.coins {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--surface-ink);
+  white-space: nowrap;
+}

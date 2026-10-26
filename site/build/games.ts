@@ -169,14 +169,24 @@ const piecesSvg = (pieces: NonNullable<CatalogPicture['pieces']>): string =>
   `<svg class="figure" viewBox="0 0 100 100" aria-hidden="true">${pieces
     .map((piece) => {
       const half = piece.size / 2;
-      const shape =
-        piece.shape === 'circle'
-          ? `<circle r="${half}"/>`
-          : piece.shape === 'triangle'
-            ? `<polygon points="0,${-half} ${half},${half} ${-half},${half}"/>`
-            : piece.shape === 'rect'
-              ? `<rect x="${-half}" y="${-half / 2}" width="${piece.size}" height="${half}" rx="1"/>`
-              : `<rect x="${-half}" y="${-half}" width="${piece.size}" height="${piece.size}" rx="1"/>`;
+      // The same shapes as the game's `PieceShape`.
+      const regular = (n: number, start: number): string =>
+        Array.from({ length: n }, (_, i) => {
+          const a = ((start + (360 / n) * i) * Math.PI) / 180;
+          return `${(half * Math.cos(a)).toFixed(1)},${(half * Math.sin(a)).toFixed(1)}`;
+        }).join(' ');
+      const shapes: Record<string, string> = {
+        circle: `<circle r="${half}"/>`,
+        triangle: `<polygon points="0,${-half} ${half},${half} ${-half},${half}"/>`,
+        rect: `<rect x="${-half}" y="${-half / 2}" width="${piece.size}" height="${half}" rx="1"/>`,
+        oval: `<ellipse rx="${half}" ry="${half * 0.62}"/>`,
+        rhombus: `<polygon points="0,${-half} ${half * 0.7},0 0,${half} ${-half * 0.7},0"/>`,
+        trapezoid: `<polygon points="${-half * 0.55},${-half / 2} ${half * 0.55},${-half / 2} ${half},${half / 2} ${-half},${half / 2}"/>`,
+        pentagon: `<polygon points="${regular(5, -90)}"/>`,
+        hexagon: `<polygon points="${regular(6, 0)}"/>`,
+        semicircle: `<path d="M${-half} ${half / 2} A${half} ${half} 0 0 1 ${half} ${half / 2} Z"/>`,
+      };
+      const shape = shapes[piece.shape] ?? `<rect x="${-half}" y="${-half}" width="${piece.size}" height="${piece.size}" rx="1"/>`;
       return `<g transform="translate(${piece.x} ${piece.y}) rotate(${piece.rotate ?? 0})" fill="${esc(piece.color)}">${shape}</g>`;
     })
     .join('')}</svg>`;

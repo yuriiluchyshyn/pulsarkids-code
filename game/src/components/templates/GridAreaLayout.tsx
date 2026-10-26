@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useSound } from '@/core/audio/useSound';
 import type { GridAreaPayload } from '@/core/game/templates/types';
 import { isConnected } from '@/core/game/templates/validate';
+import { gridPerimeter } from '@/core/game/templates/geo';
 import { cn } from '@/core/utils/cn';
 import { Button } from '@/components/ui/Button';
 import { SHAKE, SHAKE_TRANSITION, Stimulus, type LayoutProps } from './parts';
@@ -17,7 +18,7 @@ import styles from './Templates.module.css';
  */
 export function GridAreaLayout({ payload, callbacks, hintActive }: LayoutProps<GridAreaPayload>) {
   const t = useT();
-  const { cols, rows, targetArea } = payload;
+  const { cols, rows, targetArea, targetPerimeter } = payload;
   const { chime } = useSound();
   const [cells, setCells] = useState<Set<number>>(new Set());
   const [solved, setSolved] = useState(false);
@@ -36,7 +37,8 @@ export function GridAreaLayout({ payload, callbacks, hintActive }: LayoutProps<G
 
   const check = () => {
     if (solved) return;
-    if (cells.size === targetArea && isConnected(cells, cols)) {
+    const fence = gridPerimeter([...cells], cols);
+    if (cells.size === targetArea && isConnected(cells, cols) && (targetPerimeter === undefined || fence === targetPerimeter)) {
       setSolved(true);
       callbacks.onSuccess();
     } else {
@@ -68,9 +70,15 @@ export function GridAreaLayout({ payload, callbacks, hintActive }: LayoutProps<G
           </button>
         ))}
       </motion.div>
-      {hintActive && !solved && (
+      {/* A pen with a fence to match shows both, live; a plain one counts its cells once help is due. */}
+      {(hintActive || targetPerimeter !== undefined) && !solved && (
         <p className={styles.counter} aria-live="polite">
           🟩 {cells.size} / {targetArea}
+          {targetPerimeter !== undefined && (
+            <>
+              {'  '}🪵 {gridPerimeter([...cells], cols)} / {targetPerimeter}
+            </>
+          )}
         </p>
       )}
       <Button size="lg" icon="✅" block onClick={check} ariaLabel={t('tpl.checkArea')}>

@@ -21,4 +21,5 @@ export enum Mechanics {
   ColorMix = 'UI_COLOR_MIX',
   LetterGrid = 'UI_LETTER_GRID',
   WordSearch = 'UI_WORD_SEARCH',
+  StarPath = 'UI_STAR_PATH',
 }

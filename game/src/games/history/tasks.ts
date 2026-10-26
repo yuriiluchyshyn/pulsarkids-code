@@ -3,7 +3,7 @@ import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { TemplatePayload } from '@/core/game/templates/types';
 import { shuffle } from '@/core/utils/random';
 import { card, introSteps, templateTask, unlocked, withDistractors, type GameTasks } from '../shared/templateModule';
-import { RECALL_WINDOW, composeLevel } from '@/core/game/engine/recall';
+import { RECALL_WINDOW, composeLevel, oneFromEach } from '@/core/game/engine/recall';
 import { taskKey } from '@/core/game/engine/LevelEngine';
 import { asCue } from '@/core/game/cues/cues';
 import { UA_FIGURES, UA_INVENTIONS, WORLD_FIGURES, WORLD_INVENTIONS, type Achiever, type Invention, PICTURED, UNPICTURED_INVENTIONS } from './content/data';
@@ -224,7 +224,9 @@ function figures(people: Achiever[], atStart: number, perStep: number) {
       const both = (p: Achiever) => shuffle([knownFor(p, known, step, T), whoIsIt(p, known, step, T)]);
       const fresh = shuffle(known.filter((p) => fameOf(p) === step).flatMap(both));
 
-      const recent = shuffle(known.filter((p) => fameOf(p) < step && fameOf(p) >= step - RECALL_WINDOW)).map(both);
+      // One person from each of the steps behind, the nearest first (ПРАВИЛА_ІГОР.md, rule 1).
+      const byStep = Array.from({ length: RECALL_WINDOW }, (_, i) => shuffle(known.filter((p) => fameOf(p) === step - 1 - i)).map(both));
+      const recent = oneFromEach(byStep, (pair) => taskKey(pair[0]), count - Math.ceil(count / 2));
       const older = shuffle(known.filter((p) => fameOf(p) < step - RECALL_WINDOW)).map(both);
       const trio = shuffle(known.filter((p) => fameOf(p) < step)).slice(0, 3);
       return composeLevel(

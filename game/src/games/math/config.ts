@@ -8,6 +8,7 @@ import { MAZE_STEPS, mazeIntro } from './generators/maze';
 import { CLOCK_STEPS, clockIntro } from './generators/clock';
 import { COMPARE_STEPS } from './generators/compare';
 import { BALANCE_STEPS, balanceIntro } from './generators/balance';
+import { STAR_STEPS, starIntro } from './generators/star';
 import { WORD_PROBLEM_STEPS } from './generators/wordProblems';
 import { arithmeticIntro, arithmeticSteps, FRACTIONS_STEPS } from './generators/arithmetic';
 import type { SubjectDef } from '../shared/templateModule';
@@ -34,6 +35,8 @@ export const SUBJECT: SubjectDef = {
 const V4_RELEASE = '2026-10-06T00:00:00Z';
 /** «Більше, менше, дорівнює» and «Котра година?». */
 const COMPARE_CLOCK_RELEASE = '2026-10-06T00:00:00Z';
+/** «Зоряна Стежка». */
+const STAR_PATH_RELEASE = '2026-10-26T00:00:00Z';
 
 /**
  * The games of this subject — their catalog cards, in the order the hub lists
@@ -132,6 +135,7 @@ const CARDS: SubCategory[] = [
     label: J.CARDS[7].label,
     icon: '📐',
     blurb: J.CARDS[7].blurb,
+    intro: J.CARDS[7].intro,
     steps: GEOMETRY_STEPS,
     difficulty: [1, 3],
     publishDate: V4_RELEASE,
@@ -145,12 +149,29 @@ const CARDS: SubCategory[] = [
     icon: '🧭',
     blurb: J.CARDS[8].blurb,
     intro: J.CARDS[8].intro,
+    // 200 steps, ten rules: multiples, even and odd, ranges, problems, fractions, two rules, negatives, squares, primes.
     steps: MAZE_STEPS,
-    difficulty: 3,
+    difficulty: [2, 3],
     publishDate: V4_RELEASE,
     // One maze is a dozen steps of its own — five make a full level.
     tasksPerLevel: 5,
     mechanics: Mechanics.GridChoice,
+  },
+  {
+    // A sister of the maze with no grid: rays from a star to two–six stars, the rule leading on (`generators/star.ts`).
+    id: MATH_SUB.starPath,
+    gameId: 'math_star_path',
+    label: J.CARDS[13].label,
+    icon: '✨',
+    blurb: J.CARDS[13].blurb,
+    intro: J.CARDS[13].intro,
+    steps: STAR_STEPS,
+    difficulty: [1, 3],
+    publishDate: STAR_PATH_RELEASE,
+    // One path is a dozen choices of its own — five make a full level.
+    tasksPerLevel: 5,
+    mechanics: Mechanics.StarPath,
+    hasText: true,
   },
   {
     id: MATH_SUB.shop,
@@ -159,11 +180,12 @@ const CARDS: SubCategory[] = [
     icon: '🛒',
     blurb: J.CARDS[9].blurb,
     intro: J.CARDS[9].intro,
-    steps: 12,
-    difficulty: 2,
+    // Free play: an endless round of paying, small change, baskets and change (`generators/shop.ts`).
+    progression: 'free',
+    difficulty: [1, 3],
     publishDate: V4_RELEASE,
-    tasksPerLevel: 10,
-    mechanics: Mechanics.DragMatch,
+    tasksPerLevel: 8,
+    mechanics: [Mechanics.CashTray, Mechanics.GridChoice],
     hasText: true,
   },
   {
@@ -234,6 +256,8 @@ export function getIntro(subCategoryId: string, _theme: Theme, step: number, lan
       return clockIntro(step, lang);
     case MATH_SUB.maze:
       return mazeIntro(step, own, lang);
+    case MATH_SUB.starPath:
+      return starIntro(step, lang) ?? own;
     case MATH_SUB.balance:
       return balanceIntro(step, lang) ?? own;
     case MATH_SUB.shop:

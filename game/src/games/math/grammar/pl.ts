@@ -14,6 +14,9 @@ import J from '@/locales/app/pl/games/math.json';
 import { chainTexts } from './expr';
 import { arithTexts } from './arith';
 import { balanceTexts } from './balance';
+import { shopTexts } from './shop';
+import { geoTexts } from './geo';
+import { starTexts } from './star';
 
 /** The Math galaxy in Polish. */
 
@@ -137,15 +140,22 @@ export const pl: MathTexts = {
       (deadEnds ? J.maze.hint[2] : '') +
       (negative ? J.maze.hint[3] : ''),
     divisibleBeats: (k, how, marks) => divisibleBeats(J.maze.rule, k, how, marks),
+    rule: (kind, holes) => fill((J.maze.rules as Record<string, string>)[kind], holes),
+    card: (kind, holes) => fill((J.maze.card as Record<string, string>)[kind], holes),
+    why: (kind, holes) => fill((J.maze.why as Record<string, string>)[kind], holes),
+    checks: J.maze.checks,
+    next: J.maze.next,
+    point: J.maze.point,
+    introAt: (step) => (J.maze.intros as Record<string, string>)[String(step)],
   },
 
-  shop: {
-    toys: J.shop.toys,
-    change: (toy, price, paid) => fill(J.shop.change, { toy: toy[0].toLocaleUpperCase('pl'), toy2: toy.slice(1), price, paid }),
-    buy: (toy, price) => fill(J.shop.buy, { toy, price }),
-    changeHint: (paid, price) => fill(J.shop.changeHint, { paid, price }),
-    payHint: (price) => fill(J.shop.payHint, { price }),
-  },
+  star: starTexts(J.star),
+
+  shop: shopTexts(J.shop, {
+    one: (w) => w.one,
+    acc: (w) => w.acc ?? w.one,
+    count: (n, w) => counted(n, [w.one, w.few ?? w.many, w.many], (w.g ?? 'm') as Gender),
+  }),
 
   geometry: {
     figures: Object.values(J.geometry.figures).map((f) => [f[0], f[1].join(' ')] as const),
@@ -169,6 +179,7 @@ export const pl: MathTexts = {
     longestIs: (length) => fill(J.geometry.longestIs, { length }),
     longestHint: J.geometry.longestHint,
     intro: J.geometry.intro,
+    words: geoTexts(J.geometry),
   },
 
   money: (id) => {

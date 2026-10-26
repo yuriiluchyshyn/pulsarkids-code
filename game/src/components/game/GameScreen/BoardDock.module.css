@@ -132,20 +132,6 @@
 }
 
 /* Say the help again — the round arrow with the speaker, in the corner. */
-.replay {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--primary-ink);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
 .hintBarEnd {
   display: flex;
   align-items: center;
@@ -173,7 +159,6 @@
 /* The buttons of the help answer a touch: they tint on hover, sink and light up while pressed, and the chevron turns. */
 .foldedBar,
 .hintBarFold,
-.replay,
 .close {
   transition:
     background-color 0.16s ease,
@@ -194,18 +179,9 @@
 }
 .foldedBar:focus-visible,
 .hintBarFold:focus-visible,
-.replay:focus-visible,
 .close:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
-}
-.replay:hover {
-  filter: brightness(1.08);
-}
-.replay:active {
-  transform: scale(0.88);
-  filter: brightness(1.2);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 28%, transparent);
 }
 .close:hover {
   background: color-mix(in srgb, var(--surface-ink) 16%, transparent);
@@ -229,7 +205,6 @@
 @media (prefers-reduced-motion: reduce) {
   .foldedBar,
   .hintBarFold,
-  .replay,
   .close,
   .chevron,
   .chevronDown {

@@ -1,0 +1,196 @@
+/* Geometry drawn from data (`GeoArt.tsx`). Fixed colours: the pictures read the same on every theme. */
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.figure {
+  fill: #c7d2fe;
+  stroke: #3730a3;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.tick {
+  stroke: #dc2626;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.rightMark {
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: 2;
+}
+
+.counted {
+  stroke: #f59e0b;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.dot {
+  fill: #dc2626;
+}
+
+.dotHidden {
+  fill: #ffffff;
+  stroke: #dc2626;
+  stroke-width: 1.5;
+}
+
+.num {
+  fill: #1e1b4b;
+  font-size: 9px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 2.5px;
+}
+
+.small {
+  fill: #1e1b4b;
+  font-size: 6px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.tiny {
+  fill: #b45309;
+  font-size: 4px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.lit {
+  fill: #dc2626;
+}
+
+/* An angle: two rays, an arc; the help lays a sheet's corner (a right angle) beside it. */
+.ray {
+  stroke: #3730a3;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.arc {
+  fill: none;
+  stroke: #6366f1;
+  stroke-width: 2;
+}
+
+.arcLit {
+  stroke: #dc2626;
+  stroke-width: 3;
+}
+
+.paper {
+  fill: #fef3c7;
+  stroke: #f59e0b;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+/* Grids: cells, the coloured figure, one cell of area, the fence round a figure. */
+.cellLine {
+  fill: #ffffff;
+  stroke: #cbd5e1;
+  stroke-width: 0.6;
+}
+
+.cellFaint {
+  fill: transparent;
+  stroke: #94a3b8;
+  stroke-dasharray: 1 1;
+}
+
+.cellOn {
+  fill: #86efac;
+  stroke: #15803d;
+  stroke-width: 0.6;
+}
+
+.cellOne {
+  fill: #fde047;
+}
+
+.cellNum {
+  fill: #14532d;
+  font-size: 5px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.fence {
+  fill: none;
+  stroke: #b45309;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* Solids: faces filled, the top lighter, hidden edges dashed; what the help names, lit. */
+.solid {
+  fill: #c7d2fe;
+  stroke: #3730a3;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.solidTop {
+  fill: #e0e7ff;
+  stroke: #3730a3;
+  stroke-width: 2;
+}
+
+.edge {
+  fill: none;
+  stroke: #3730a3;
+  stroke-width: 1.5;
+}
+
+.hidden {
+  fill: none;
+  stroke: #3730a3;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.edgeLit {
+  stroke: #f59e0b;
+  stroke-width: 3;
+}
+
+.faceLit {
+  fill: #fde047;
+}
+
+.netCell {
+  fill: #e0e7ff;
+  stroke: #3730a3;
+  stroke-width: 1.2;
+}
+
+.cubeTop {
+  fill: #e0e7ff;
+  stroke: #3730a3;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.cubeLeft {
+  fill: #a5b4fc;
+  stroke: #3730a3;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.cubeRight {
+  fill: #818cf8;
+  stroke: #3730a3;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}

@@ -67,3 +67,9 @@
 .beat[data-tone='sum'] {
   font-weight: 800;
 }
+
+/* A geometry picture of the help: big enough to count on. */
+.geo {
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+}
