@@ -63,7 +63,8 @@ Since 26 October 2026 everything runs on **one AWS EC2 server** (`pulsarkids-1`,
 - **Two environments on the same box**: prod (`pulsarkids.com`, `play.`, `parents.`, `api.` → systemd `pulsar-api` on :8080) and dev (`dev.pulsarkids.com`, `play.dev.`, `parents.dev.`, `api.dev.` → `pulsar-api-dev` on :8081, its own Neon branch, `noindex` everywhere). Static files in `/srv/pulsar[-dev]/{site,game}`.
 - **The API's variables** are files kept outside git: `../.secrets/aws/api.env` (prod) and `api.dev.env` (dev), their names in `../scripts/aws/api.env.example`; `deploy.sh <env> env` uploads one and restarts the service. AWS credentials and the SSH key are in `../.aws/` (profile `pulsarkids`), never `~/.aws`.
 - **The visitor's country** comes from `core/GeoIp` (DB-IP's country database, `GEOIP_DB`, refreshed monthly on the server), and from nothing else: no header a client sends is believed (Vercel's `x-vercel-ip-country` is gone — anyone could send it, and prices go by the country). Tests fix the answers with `GeoIp.fix`.
-- One 1 GB box (+2 GB swap) runs both JVMs: keep start-up and memory lean, and stop the dev service when it is not needed.
+- **The database** is PostgreSQL 18 on the same box (`pulsar` / `pulsar_dev`, localhost only, dumped nightly to `/var/backups/pulsar`); it came from Neon via `../scripts/aws/db-move.sh`.
+- One 2 GB box (t4g.small, +2 GB swap) runs both JVMs and PostgreSQL: keep start-up and memory lean, and stop the dev service when it is not needed.
 
 ## Architecture
 
