@@ -48,7 +48,7 @@ h1 span {
   gap: 12px;
   margin-top: 24px;
 }
-/* The one way in on the first screen: the trial game, big. «Play» and the parents' area are in the bar. */
+/* The one big way in on the first screen: the trial game. */
 .try {
   margin-top: 30px;
 }
@@ -61,6 +61,24 @@ h1 span {
 @media (max-width: 519px) {
   .try .btn {
     width: 100%;
+  }
+}
+/* The two doors under the trial: the child's login and a new parent account — side by side, full width on a phone. */
+.try-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+.try .try-more .btn {
+  min-height: 56px;
+  padding-inline: 26px;
+  font-size: 1.1rem;
+  gap: 8px;
+}
+@media (max-width: 519px) {
+  .try .try-more .btn {
+    flex: 1 1 100%;
   }
 }
 /* What the trial asks of a visitor: nothing. Said right under the button, large enough to be read. */

@@ -240,7 +240,8 @@
     "nickPlaceholder": "np. marko_speed",
     "pending": "Logujemy…",
     "submit": "Gramy!",
-    "noAccount": "Nie masz konta? Poproś rodziców, żeby założyli ci profil 👨‍👩‍👧"
+    "noAccount": "Nie masz konta? Poproś rodziców, żeby założyli ci profil 👨‍👩‍👧",
+    "createParent": "Załóż konto rodzica →"
   },
   "parentLogin": {
     "title": "Panel rodzica",

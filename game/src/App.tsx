@@ -10,7 +10,7 @@ import { useRemoteSync } from '@/core/account/sync/useRemoteSync';
 import { getPortal, portalUrl } from '@/core/app/portal';
 import { seatGuest, useDemo, useTrialVoice } from '@/core/app/demo';
 import { signupSource } from '@/core/app/attribution';
-import { queryOfSource } from '@pulsar/platform';
+import { SIGNUP_PARAM, queryOfSource } from '@pulsar/platform';
 import { DemoOver } from '@/components/demo/DemoOver';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { ChildLoginPage } from '@/pages/auth/ChildLoginPage';
@@ -218,12 +218,16 @@ function ProtectedApp() {
  * it without a session, and its «Вхід для батьків», lead here, and from here
  * to the parents' own portal — told where the visitor came from, because that
  * portal is another origin and cannot read what this one remembered. (In
- * production `vercel.json` redirects the address itself, before the app.)
+ * production the server redirects the address itself, before the app.)
  */
 function ToParentLogin() {
   useEffect(() => {
     const source = signupSource();
-    window.location.replace(portalUrl('parent', '/parent-login') + (source ? queryOfSource(source) : ''));
+    const query = new URLSearchParams(source ? queryOfSource(source) : '');
+    // «Create a parent account» on the child's login goes on to the sign-up form.
+    if (new URLSearchParams(window.location.search).has(SIGNUP_PARAM)) query.set(SIGNUP_PARAM, '1');
+    const search = query.toString();
+    window.location.replace(portalUrl('parent', '/parent-login') + (search ? `?${search}` : ''));
   }, []);
   return null;
 }

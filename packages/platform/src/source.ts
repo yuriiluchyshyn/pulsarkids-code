@@ -17,6 +17,13 @@ export interface SignupSource {
 /** The query parameter that carries the code of one of the owner's links: `?l=insta-bio`. */
 export const LINK_PARAM = 'l';
 
+/**
+ * Set on the parents' login to open Auth0 on its sign-up form rather than the
+ * sign-in one: `parents.…/parent-login?signup=1` — what «Create a parent account»
+ * on the site, the child's login and the trial game lead to.
+ */
+export const SIGNUP_PARAM = 'signup';
+
 /** How the trial game is opened on the child's portal: `play.…/try` (see the game's `core/app/demo.ts`). */
 export const TRIAL_PATH = '/try';
 /** Set on the way from the public site into the trial game: `?via=site` — the site's own button, `?via=page` — the button on a game's page. */

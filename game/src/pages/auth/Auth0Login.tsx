@@ -1,6 +1,7 @@
 import { useT } from '@/core/translator';
 import { useEffect, useRef, useState } from 'react';
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
+import { SIGNUP_PARAM } from '@pulsar/platform';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { AUTH0_CLIENT_ID, AUTH0_DOMAIN, auth0LoggingOut, auth0Logout, auth0ReturnUrl } from '@/core/account/auth/auth0';
 import styles from './LoginPage.module.css';
@@ -46,15 +47,20 @@ function Auth0Form() {
 
   // `replace`, not `assign`: this page only passes the parent on, so «Back»
   // on the Auth0 screen must return to where they came from, not to here
-  // (which would send them straight to Auth0 again).
-  const signIn = () => void loginWithRedirect({ openUrl: (url) => window.location.replace(url) });
+  // (which would send them straight to Auth0 again). `signup` opens Auth0 on
+  // its sign-up form — the way in of «Create a parent account» (`?signup=1`).
+  const signIn = (signup = false) =>
+    void loginWithRedirect({
+      authorizationParams: signup ? { screen_hint: 'signup' } : undefined,
+      openUrl: (url) => window.location.replace(url),
+    });
 
   // No session anywhere and nothing went wrong → off to Auth0.
   const leaving = useRef(false);
   useEffect(() => {
     if (isLoading || isAuthenticated || auth0Error || leaving.current || auth0LoggingOut()) return;
     leaving.current = true;
-    signIn();
+    signIn(new URLSearchParams(window.location.search).has(SIGNUP_PARAM));
   }, [isLoading, isAuthenticated, auth0Error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Waiting for the parent to confirm their address (the link in the email
@@ -127,7 +133,7 @@ function Auth0Form() {
     return (
       <div className={styles.form}>
         <p className={styles.error}>{t('parentLogin.notFinished')}</p>
-        <button className={styles.submit} type="button" onClick={signIn}>
+        <button className={styles.submit} type="button" onClick={() => signIn()}>
           {t('parentLogin.signInOrUp')}
         </button>
       </div>

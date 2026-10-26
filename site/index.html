@@ -160,10 +160,15 @@
           <p class="lead">
             {{hero.lead}}
           </p>
-          <!-- One big way in: the trial game. «Play» and the parents' area are in the bar at the top. -->
+          <!-- One big way in: the trial game. Under it the two doors of those who stay: the child's login and a new parent account
+               (on a phone the bar at the top has no room for the parents' area). -->
           <div class="try">
             <a class="btn btn-try" data-portal="play" data-trial href="__PLAY_URL__/try"><span class="emoji" aria-hidden="true">🚀</span> {{cta.try}}</a>
             <p class="try-note"><span class="emoji" aria-hidden="true">✅</span> {{hero.tryNote}}</p>
+            <div class="try-more">
+              <a class="btn btn-play" data-portal="play" href="__PLAY_URL__/login">{{cta.play}}</a>
+              <a class="btn btn-parent" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login"><span class="emoji" aria-hidden="true">👨‍👩‍👧</span> {{cta.signup}}</a>
+            </div>
           </div>
         </div>
 

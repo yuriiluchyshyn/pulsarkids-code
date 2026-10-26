@@ -22,7 +22,7 @@
  * ends the trial and `DemoOver` asks the child, kindly, to call a parent
  * to create the account.
  */
-import { TRIAL_PATH, gameOfQuery, linkOfQuery, queryOfSource, viaOfQuery, type GameRef, type VisitVia } from '@pulsar/platform';
+import { SIGNUP_PARAM, TRIAL_PATH, gameOfQuery, linkOfQuery, queryOfSource, viaOfQuery, type GameRef, type VisitVia } from '@pulsar/platform';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { api } from '@/core/account/api/client';
@@ -235,14 +235,14 @@ export function endDemo(): void {
 }
 
 /**
- * Where a parent creates the account: the parents' portal, told where the
- * visitor came from (that portal is another origin and cannot read what this
- * one remembered).
+ * Where a parent creates the account: the parents' portal, opened on Auth0's
+ * sign-up form and told where the visitor came from (that portal is another
+ * origin and cannot read what this one remembered).
  */
 export function parentSignupUrl(): string {
   const link = useDemo.getState().session?.link ?? undefined;
   const source = signupSource() ?? { source: link ?? 'trial', medium: link ? 'link' : 'demo' };
-  return portalUrl('parent', '/parent-login') + queryOfSource({ ...source, link: link ?? source.link });
+  return `${portalUrl('parent', '/parent-login')}${queryOfSource({ ...source, link: link ?? source.link })}&${SIGNUP_PARAM}=1`;
 }
 
 /** «Create an account» was pressed in the trial: note it, forget the trial, go to the parents' portal. */

@@ -1,3 +1,4 @@
+import { SIGNUP_PARAM } from '@pulsar/platform';
 import { useT } from '@/core/translator';
 import { usePublicPageMeta } from '@/core/app/seo/usePageMeta';
 import { useState, type FormEvent } from 'react';
@@ -139,7 +140,20 @@ export function ChildLoginPage() {
           </button>
         </form>
 
-        <p className={styles.hint}>{t('childLogin.noAccount')}</p>
+        <p className={styles.hint}>
+          {t('childLogin.noAccount')}{' '}
+          {/* For the grown-up who has no account yet: straight to its sign-up form. */}
+          <a
+            href={`/parent-login?${SIGNUP_PARAM}=1`}
+            className={styles.parentLink}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(`/parent-login?${SIGNUP_PARAM}=1`);
+            }}
+          >
+            {t('childLogin.createParent')}
+          </a>
+        </p>
         {/* For the grown-up beside the child. */}
         <LegalLinks />
       </div>

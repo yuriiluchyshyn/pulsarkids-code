@@ -249,7 +249,8 @@
   "cta": {
     "play": "Graj",
     "parents": "Panel rodzica",
-    "try": "Wypróbuj grę teraz"
+    "try": "Wypróbuj grę teraz",
+    "signup": "Załóż konto rodzica"
   },
   "lang": {
     "label": "Język strony"

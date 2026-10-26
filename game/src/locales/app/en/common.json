@@ -222,7 +222,8 @@
     "nickPlaceholder": "e.g. marko_speed",
     "pending": "Signing in…",
     "submit": "Play!",
-    "noAccount": "No account yet? Ask your parents to make a profile for you 👨‍👩‍👧"
+    "noAccount": "No account yet? Ask your parents to make a profile for you 👨‍👩‍👧",
+    "createParent": "Create a parent account →"
   },
   "parentLogin": {
     "title": "Parents’ area",
