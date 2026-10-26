@@ -137,13 +137,11 @@
           <!-- Shown only while the owner offers the page of prices (`src/scripts/health.ts`). -->
           <a href="/{{@home}}pricing/" data-pricing-link hidden>{{nav.pricing}}</a>
         </nav>
-        <!-- The two ways in, top right; the language last of all. -->
-        <!-- «Play» is the child's door: their login (a child already signed in goes straight on to the hub). The game's bare address would send a visitor without a session to the parents' login. -->
+        <!-- «Sign in», top right; the language last of all. The child's door is their login (a child already signed in goes straight on to the hub):
+             the game's bare address would send a visitor without a session to the parents' login. -->
         <div class="bar-actions">
-          <a class="btn btn-parent btn-small hide-narrow" data-portal="parents" href="__PARENTS_URL__/">{{cta.parents}}</a>
-          <a class="btn btn-play btn-small hide-narrow" data-portal="play" href="__PLAY_URL__/login">{{cta.play}}</a>
-          <!-- On a phone the two doors are one button: «Sign in» → the parent's account or the child's. -->
-          <details class="signin only-narrow">
+          <!-- The two doors are one button: «Sign in» → the parent's account or the child's. -->
+          <details class="signin">
             <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
             <ul>
               <li><a data-portal="parents" href="__PARENTS_URL__/">{{@parentsIcon}} {{cta.signinParent}}</a></li>

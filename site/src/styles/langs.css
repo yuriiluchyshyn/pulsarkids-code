@@ -67,7 +67,7 @@ a[data-lang][hidden] {
   display: none;
 }
 
-/* «Sign in» on a phone: the button opens the two doors, one under the other — the parent's, the child's. */
+/* «Sign in»: the button opens the two doors, one under the other — the parent's, the child's. */
 .signin {
   position: relative;
 }

@@ -49,14 +49,3 @@
   padding-inline: 18px;
   font-size: 1rem;
 }
-.hide-narrow {
-  display: none;
-}
-@media (min-width: 520px) {
-  .hide-narrow {
-    display: inline-flex;
-  }
-  .only-narrow {
-    display: none;
-  }
-}
