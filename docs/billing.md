@@ -1,6 +1,6 @@
 # Оплата: Stripe і сторінка цін
 
-Специфікація — `../../doc/Специфікація_ Paywall, Прайсинг, Stripe Native & Java Backend.md`.
+Специфікація — `../../Docs/product/Специфікація_ Paywall, Прайсинг, Stripe Native & Java Backend.md`.
 
 ## Як змінити тріал, ціну чи текст плану
 

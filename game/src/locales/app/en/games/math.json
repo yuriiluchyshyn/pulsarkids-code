@@ -1366,8 +1366,8 @@
       },
       "balance": {
         "label": "Math Scales",
-        "blurb": "Find the weight that balances",
-        "intro": "Scales love balance! There is a sum on the left. Drag onto the right pan the weight that weighs just as much."
+        "blurb": "Count in your head and balance the scales: weights, balloons, fractions",
+        "intro": "The scales are level when both pans hold the same. Work out the left pan and find what goes on the right, then say which way the scales tip."
       },
       "geometry": {
         "label": "Shape Builder",
@@ -1444,11 +1444,53 @@
     "open": "in brackets"
   },
   "balance": {
-    "prompt": "Balance the scales! Which weight weighs the same?",
-    "reduce": "Simplify the fraction: divide the top and the bottom by the same number. {n} out of {d} is the same as {simpleN} out of {simpleD}.",
+    "prompt": {
+      "find": "Balance the scales! Which weight weighs the same as the left pan?",
+      "fill": "There is already a weight on the right. Which one do you add so the scales stand level?",
+      "both": "Which number goes in place of the question mark to make the scales level?",
+      "tilt": "Which way will the scales tip?"
+    },
+    "hints": {
+      "look": {
+        "pan": "First work out how much the left pan weighs.",
+        "tilt": "Work out how much each pan weighs."
+      },
+      "weigh": {
+        "find": "The left pan weighs {left}. The weight must weigh the same.",
+        "fill": "On the left {left}, and on the right there is already {known}.",
+        "both": "On the left {left}. The problem on the right must make the same.",
+        "tilt": "On the left {left}, on the right {right}."
+      },
+      "ghost": {
+        "find": "The shadow shows where the weight goes. Look for the one with the same number as under the left pan.",
+        "fill": "How much is missing from {known} to {left}? The shadow shows where the weight goes.",
+        "both": "Put a weight in place of the question mark: which one makes {left} on the right?",
+        "tilt": "The bigger number is heavier: its pan goes down."
+      }
+    },
     "add": "Count all the dots together: {a} and {b} more.",
     "sub": "There were {a}, and {b} were taken away. Count how many dots are left.",
-    "mul": "That is {a} of {b}. Count all the dots."
+    "mul": "That is {a} of {b}. Count all the dots.",
+    "intros": {
+      "1": "The scales are level when both pans hold the same. Work out the left pan and put the same weight on the right.",
+      "6": "Now there is already a weight on the right. Add the one that is missing so the scales stand level.",
+      "11": "Look at both pans and say which way the scales tip: the heavier pan goes down.",
+      "16": "Problems on both pans! Find the number that makes the right pan weigh the same as the left.",
+      "51": "A negative number is a balloon: it does not press the pan down, it pulls it up.",
+      "81": "Now the weights have decimals. Watch where the point goes.",
+      "111": "Decimals can be below zero too — those are balloons again.",
+      "126": "Fractions on the weights: halves, thirds, quarters. Equal parts weigh the same.",
+      "156": "Fractions can be below zero too — little balloon pieces.",
+      "171": "Now numbers of different forms together: 0.5 and 1/2 weigh the same.",
+      "191": "Numbers of different forms, below zero too: weights and balloons together.",
+      "201": "Now one problem has several operations.",
+      "204": "First multiply and divide, then add and subtract: 2 + 3 × 4 = 14.",
+      "212": "Brackets come first: (2 + 3) × 4 = 20.",
+      "217": "You can divide by a sum in brackets too: work out the brackets first, then divide.",
+      "227": "Brackets inside brackets: work from the innermost to the outermost.",
+      "232": "Brackets work with decimals and fractions too.",
+      "236": "Negative numbers can be inside brackets too: work out the brackets, then the rest."
+    }
   },
   "fractions": {
     "foods": [

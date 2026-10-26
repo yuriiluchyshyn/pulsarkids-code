@@ -939,6 +939,11 @@
         "same": "the same"
       },
       "bowl": "The bowl — tap to take the last drop out"
+    },
+    "scale": {
+      "left": "The left pan is heavier",
+      "level": "The scales are level",
+      "right": "The right pan is heavier"
     }
   },
   "map": {

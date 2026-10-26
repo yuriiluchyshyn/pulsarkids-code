@@ -57,13 +57,7 @@ export interface MathTexts {
     };
   };
 
-  balance: {
-    prompt: string;
-    reduce(n: number, d: number, simpleN: number, simpleD: number): string;
-    add(a: number, b: number): string;
-    sub(a: number, b: number): string;
-    mul(a: number, b: number): string;
-  };
+  balance: BalanceTexts;
 
   fractions: {
     /** Seven foods, in the form the question needs («піци», «the pizza», «pizzy»). */
@@ -234,6 +228,10 @@ export interface ArithTexts {
   sign(op: Op): string;
   /** How the voice reads an answer card, when the card's own digits would not do (a minus, a decimal, a long number). */
   speak(t: Term): string | undefined;
+  /** A number in a sentence: written as the board writes it, said as the voice should say it. */
+  number(t: Term): string;
+  /** A line of a pan of the scales as the board draws it: brackets, a negative number after a sign in brackets, `ask` as «?». */
+  side(pieces: (Piece | { kind: 'ask' })[]): Glyph[];
   /** The three rungs of a hint (`kind` says what kind of help the sum needs), each marked with how it is said. */
   hints(game: Game, kind: HintKind, sum: Sum, answer: Term): string[];
   /** A line with brackets or several kinds of sign: its question, board and the picture of its work. */
@@ -244,6 +242,26 @@ export interface ArithTexts {
   introAt(game: Game | 'mixed', level: number): string | undefined;
   /** What is said over the dots of a difference (the crossed-out ones) or of a share (`a` dots into `b` parts). */
   count(game: 'sub' | 'div', a: number, b: number): string;
+}
+
+/** The four kinds of task of «Математичні ваги» (`generators/balance.ts`). */
+export type BalanceKind = 'find' | 'fill' | 'both' | 'tilt';
+
+/** «Математичні ваги»: the question of each kind and the three rungs of its hints. */
+export interface BalanceTexts {
+  prompt(kind: BalanceKind): string;
+  /** First rung — where to look: the left pan, or (with `tilt`) each pan. */
+  look(kind: BalanceKind): string;
+  /** Second rung — what the pans weigh (`left`, and `right` for `tilt`; `known` — the weight already on the right pan). */
+  weigh(kind: BalanceKind, left: string, other?: string): string;
+  /** Third rung — almost the answer, said over the shadow of the weight (or the beam nodding its way). */
+  ghost(kind: BalanceKind, left: string, known?: string): string;
+  /** Said over the dots of a small sum on the second rung, instead of what the pans weigh. */
+  add(a: number, b: number): string;
+  sub(a: number, b: number): string;
+  mul(a: number, b: number): string;
+  /** The intro that begins on `level` of the path. */
+  introAt(level: number): string | undefined;
 }
 
 /** «Більше, менше, дорівнює» — its tasks come from a content pack (`content/compare.ts`). */

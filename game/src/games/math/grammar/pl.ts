@@ -13,6 +13,7 @@ import { fractionGameTexts } from './fractionGame';
 import J from '@/locales/app/pl/games/math.json';
 import { chainTexts } from './expr';
 import { arithTexts } from './arith';
+import { balanceTexts } from './balance';
 
 /** The Math galaxy in Polish. */
 
@@ -75,13 +76,7 @@ export const pl: MathTexts = {
     ...chainTexts(J.mental, (op) => OPS[op]),
   },
 
-  balance: {
-    prompt: J.balance.prompt,
-    reduce: (n, d, simpleN, simpleD) => fill(J.balance.reduce, { n, d, simpleN, simpleD }),
-    add: (a, b) => fill(J.balance.add, { a, b }),
-    sub: (a, b) => fill(J.balance.sub, { a, b }),
-    mul: (a, b) => fill(J.balance.mul, { a: heaps(a), b }),
-  },
+  balance: balanceTexts(J.balance, heaps),
 
   fractions: {
     foods: J.fractions.foods,

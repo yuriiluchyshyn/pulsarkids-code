@@ -165,7 +165,7 @@
   `<MotionConfig reducedMotion="user">` (`main.tsx`): на такому пристрої рухи framer-motion
   стають згасаннями, як і CSS-анімації.
 
-### Правила з `wonderkids-marketing-handoff/skils/REACT PERFORMANCE & ANIMATION RULES.md`
+### Правила з `Docs/skills/handoff/REACT PERFORMANCE & ANIMATION RULES.md`
 
 Той файл каже анімувати лише `transform` / `opacity`, не чіпати `top`, `left`, `width`,
 `height`, `margin`, `padding`, `box-shadow`, `filter`, і глобально вимкнути виділення та

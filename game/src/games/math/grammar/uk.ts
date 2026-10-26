@@ -1,5 +1,6 @@
 import { counted, countWord, fractionWords, num, numberWords, ordinalWords, say } from '@/core/language/uk';
 import { arithTexts } from './arith';
+import { balanceTexts } from './balance';
 import { clockExplain, partOfDay } from './clockExplain';
 import { CURRENCIES } from '@/core/game/content/currency';
 import { LANGUAGES } from '@/core/language';
@@ -76,13 +77,7 @@ export const uk: MathTexts = {
     ...chainTexts(J.mental, opWord),
   },
 
-  balance: {
-    prompt: J.balance.prompt,
-    reduce: (n, d, simpleN, simpleD) => fill(J.balance.reduce, { n, d, simpleN, simpleD }),
-    add: (a, b) => fill(J.balance.add, { a, b }),
-    sub: (a, b) => fill(J.balance.sub, { a, b }),
-    mul: (a, b) => fill(J.balance.mul, { a: heaps(a), b }),
-  },
+  balance: balanceTexts(J.balance, heaps),
 
   fractions: {
     foods: J.fractions.foods,

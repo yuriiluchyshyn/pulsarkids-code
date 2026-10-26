@@ -1,7 +1,7 @@
 /**
  * A level of an arithmetic game from its pack: the five sums new at the step, and five that remind of the five steps
  * before it — never the same sums again, but their twins (`side`): the same kind of sum with other numbers
- * (`doc/games/not_implemented/арифметика/README.md`, «Рівень: 5 нових + 5 бічних»).
+ * (`Docs/games/not_implemented/арифметика/README.md`, «Рівень: 5 нових + 5 бічних»).
  *
  * Pure and free of `@/` imports so it runs under `node --test`.
  */

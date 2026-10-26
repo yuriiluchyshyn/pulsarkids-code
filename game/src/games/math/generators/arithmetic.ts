@@ -25,7 +25,7 @@ import type { MathOp } from '../ids';
 
 /**
  * «Додавання», «Віднімання», «Множення», «Ділення» (UI_GRID_CHOICE): the sums are the packs' (`content/<game>.ts`,
- * made by `scripts/arithmetic.mjs` from `doc/games/not_implemented/арифметика/pack/`). A level is five sums new at the
+ * made by `scripts/arithmetic.mjs` from `Docs/games/not_implemented/арифметика/pack/`). A level is five sums new at the
  * step and five twins of the sums of the five steps behind it. The path of a game: numbers to 10 → to a million →
  * below zero (the lift) → decimals → fractions → a mix of them all; inside a stretch, more numbers in a line and
  * harder numbers, graded by a score (`арифметика/складність_чисел.md`). A small sum is counted out with cubes or

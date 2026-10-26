@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { GameGroup } from '@/core/game/kernel/types';
 import { useSayT, useVoiceSpeak } from '@/core/audio/useSpeech';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
-import { useT } from '@/core/translator';
+import { useLang, useT } from '@/core/translator';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { cn } from '@/core/utils/cn';
@@ -27,12 +27,14 @@ export function GroupFilter({ groups, value, onChange }: GroupFilterProps) {
   const showText = useShowText();
   const say = useSayT('selections');
   const announce = useVoiceSpeak('selections');
+  const lang = useLang();
   const [open, setOpen] = useState(false);
 
   const chosen = groups.filter((g) => value.includes(g.id));
   const toggle = (group: GameGroup) => {
     const on = !value.includes(group.id);
-    if (on) announce(group.label);
+    // The set's name is the one on the screen, read in the screen's language.
+    if (on) announce(group.label, lang);
     onChange(on ? [...value, group.id] : value.filter((id) => id !== group.id));
   };
   const showAll = () => {

@@ -556,6 +556,16 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
     scene,
     glyphs,
     sign: (op) => SIGN[op],
+    number: word,
+    side: (pieces) =>
+      pieces.flatMap((p, i): Glyph[] => {
+        if (p.kind === 'ask') return ['?'];
+        if (p.kind === 'op') return [SIGN[p.op]];
+        if (p.kind === 'open') return ['('];
+        if (p.kind === 'close') return [')'];
+        const own = glyphs(p.term);
+        return i > 0 && pieces[i - 1].kind === 'op' && p.term.q.n < 0 ? ['(', ...own, ')'] : own;
+      }),
     speak: (t) => (t.q.n < 0 || t.kind === 'dec' || (t.q.d === 1 && Math.abs(t.q.n) >= 10_000) ? spoken(t) : undefined),
     hints,
     count: (game, a, b) =>

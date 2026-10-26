@@ -763,6 +763,123 @@
   min-width: 64px;
 }
 
+/* A negative weight is a balloon on a string: it pulls its pan up. */
+.balloon {
+  border-radius: 50% 50% 46% 46%;
+  border-bottom-width: 3px;
+  min-width: 72px;
+  min-height: 72px;
+  margin-bottom: 18px;
+  background: color-mix(in srgb, var(--accent) 22%, var(--tile));
+}
+
+.balloon::after,
+.balloonFace::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  width: 2px;
+  height: 16px;
+  background: var(--tile-edge);
+}
+
+.balloonFace {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px 10px;
+  border-radius: 50% 50% 46% 46%;
+  background: color-mix(in srgb, var(--accent) 22%, var(--tile));
+}
+
+/* A long line stands on a plaque over its pan; the pan holds a basket. */
+.plaques {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-self: center;
+  width: min(100%, 400px);
+}
+
+.plaque {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: var(--radius);
+  font-size: clamp(1rem, 4.4vw, 1.4rem);
+}
+
+.plaque:not(:empty) {
+  padding: 4px 6px;
+  background: var(--tile);
+  border: 3px solid var(--tile-edge);
+  box-shadow: var(--shadow-sm);
+}
+
+.plaque .panLoad {
+  font-size: inherit;
+  padding: 2px;
+}
+
+.panSack {
+  font-size: 2.2rem;
+}
+
+/* What the pan weighs, written under it on the second rung of a hint. */
+.panWeigh {
+  display: block;
+  margin-top: 4px;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+/* The shadow of the right weight, on the last rung: where it goes, and its outline. */
+.weightGhost {
+  display: inline-grid;
+  opacity: 0.35;
+  outline: 3px dashed var(--accent);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+/* «Which way?» — three drawn scales. */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-self: center;
+  width: min(100%, 400px);
+}
+
+.sideCard {
+  min-height: 72px;
+  cursor: pointer;
+}
+
+.sideRight {
+  border-color: #22c55e;
+}
+
+.miniScale {
+  width: 64px;
+  height: 40px;
+}
+
+.miniStand {
+  fill: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.miniBeam {
+  fill: var(--primary);
+}
+
+.miniPan {
+  fill: var(--tile-edge);
+}
+
 /* ---- Cash tray ---- */
 .shopItem {
   display: flex;

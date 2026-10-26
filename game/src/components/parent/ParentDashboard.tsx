@@ -24,7 +24,7 @@ import { setsOf } from '@/core/game/kernel/sets';
 import { language, type LangCode } from '@/core/language';
 import { galaxyState, gameState, useAvailability, useGameLangChoices } from '@/core/app/availability';
 import { CURRENCIES } from '@/core/game/content/currency';
-import { getPortal, portalUrl } from '@/core/app/portal';
+import { getPortal } from '@/core/app/portal';
 import { askQuickAccess, QUICK_QUERY } from '@/core/app/quickAccess';
 import { uid } from '@/core/utils/random';
 import { Chip } from '@/components/ui/Chip';
@@ -39,7 +39,8 @@ import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
 import { CabinetFooter, FamilyData } from './FamilyData';
 import { GoalRow } from './GoalRow';
-import { CHILD_HANDOFF, useAuthStore } from '@/core/account/auth/useAuthStore';
+import { useAuthStore } from '@/core/account/auth/useAuthStore';
+import { useOpenChildGame } from './useOpenChildGame';
 import { auth0Enabled, auth0SendPasswordReset } from '@/core/account/auth/auth0';
 import styles from './Parent.module.css';
 
@@ -261,10 +262,6 @@ export function ParentDashboard() {
     .filter((g) => g.subs.length > 0)
     .sort((a, b) => a.order - b.order);
 
-  // «Відкрити гру»: the child's game in a new tab, signed in as that child —
-  // no nick and PIN to type. The tab is opened at once (a browser only allows
-  // that inside the tap itself) and pointed at the game when the server has
-  // answered with the child's session.
   // «Змінити пароль»: Auth0 emails the link; nothing about passwords lives here.
   const [reset, setReset] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const sendPasswordReset = async () => {
@@ -273,31 +270,15 @@ export function ParentDashboard() {
     setReset((await auth0SendPasswordReset(email)) ? 'sent' : 'failed');
   };
 
-  const [openGameError, setOpenGameError] = useState(false);
-  const openChildGame = (path = '/login') => {
-    if (!token || !activeChildId) return;
-    setOpenGameError(false);
-    const tab = window.open('', '_blank');
-    api
-      .openChild(token, activeChildId)
-      .then((session) => {
-        const url = new URL(portalUrl('kid', path), window.location.origin).href + CHILD_HANDOFF + session.token;
-        if (tab) tab.location.replace(url);
-        else window.location.assign(url);
-      })
-      .catch(() => {
-        tab?.close();
-        setOpenGameError(true);
-      });
-  };
+  // «Відкрити гру»: the child's game in a new tab, signed in as that child.
+  const { open: openChildGame, failed: openGameError } = useOpenChildGame();
 
   // Quick access to the child's game is added on the game's own portal (another origin): it opens
   // there — as the chosen child, or at the child's login — and offers itself on arrival.
   const addGameQuickAccess = () => {
     if (getPortal() === 'dev') return askQuickAccess('kid');
     const path = `/login?${QUICK_QUERY}`;
-    if (token && activeChildId) openChildGame(path);
-    else window.open(portalUrl('kid', path), '_blank');
+    openChildGame(path);
   };
 
   const patchMilestone = (id: string, patch: Partial<Milestone>) =>

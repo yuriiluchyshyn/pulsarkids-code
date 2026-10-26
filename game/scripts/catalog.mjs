@@ -42,6 +42,7 @@ export async function buildCatalog() {
     const { written } = await server.ssrLoadModule('/src/core/language/marks.ts');
     const { language } = await server.ssrLoadModule('/src/core/language/index.ts');
     const { CURRENCIES } = await server.ssrLoadModule('/src/core/game/content/currency.ts');
+    const { panValue } = await server.ssrLoadModule('/src/core/game/templates/validate.ts');
     const { PlanetArt, hasPlanetArt } = await server.ssrLoadModule('/src/components/templates/PlanetArt.tsx');
     const { CONTINENTS, OCEANS } = await server.ssrLoadModule('/src/core/game/templates/worldMap.ts');
     const { createElement } = await import('react');
@@ -128,7 +129,8 @@ export async function buildCatalog() {
         case 'UI_CASH_TRAY':
           return { ...own, emoji: board.item.emoji, caption: `${board.price} ${CURRENCIES[board.currency ?? 'UAH'].sign}` };
         case 'UI_BALANCE_SCALE':
-          return { ...own, emoji: '⚖️', glyphs: board.left.glyphs };
+          // Both pans in one line: «7 + 5 ⚖ 4 + ?», or «7 + 5 ⚖ ?» when the right one is empty.
+          return { ...own, emoji: '⚖️', glyphs: [...board.left.glyphs, '⚖', ...(board.right?.glyphs ?? ['?'])] };
         case 'UI_COLOR_MIX':
           return { ...own, swatch: kept({ color: board.target.color, shine: Boolean(board.target.glitter) }), caption: written(board.target.name) };
         case 'UI_DOT_TO_DOT':
@@ -159,7 +161,9 @@ export async function buildCatalog() {
           return { cards: board.initial.map((id) => drawn(byId.get(id))) };
         }
         case 'UI_BALANCE_SCALE': {
-          const right = board.weights.find((weight) => weight.value === board.left.value);
+          // «Which way?»: the beam drawn three ways, the one the pans make marked.
+          if (board.tilt !== undefined) return { cards: [['⬅️', -1], ['⚖️', 0], ['➡️', 1]].map(([emoji, tilt]) => kept({ emoji, right: tilt === board.tilt })) };
+          const right = board.weights.find((weight) => Math.abs(panValue(board.right?.slot, weight.value) - board.left.value) < 1e-9);
           return { cards: board.weights.map((weight) => drawn(weight, { right: weight === right })) };
         }
         case 'UI_CASH_TRAY':

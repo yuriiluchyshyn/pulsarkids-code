@@ -1,0 +1,253 @@
+# Checks and deploys Pulsar Kids to the AWS server (EC2 pulsarkids-1, eu-north-1) — the same thing
+# ../scripts/aws/deploy.sh does from the developer's machine, from what is in git instead of the working tree.
+#
+#   push to main         → tests and builds → only when all are green, deploy to PRODUCTION (pulsarkids.com)
+#   push to development  → the same, to dev (dev.pulsarkids.com)
+#   «Run workflow»       → any environment (dev or prod) and any parts, from the chosen branch
+#
+# What is deployed: every part that changed since the commit that part last went out with — recorded on the
+# server in /srv/pulsar[-dev]/.deployed/<part> after each deploy (a part with no record, or one deployed from a
+# working tree — «local» —, goes whole). So a push that was only checked never leaves production behind.
+# A push whose head commit says «Deploy: dev» (../scripts/deploy.sh, «dev» chosen) is only checked — what
+# changed in it — and deployed nowhere; «Deploy: prod» or «Deploy: dev, prod», or no such line, deploys.
+# A part is deployed only when its checks passed; the API goes first, so the front ends never call an endpoint
+# that is not there yet. The server's variables (/etc/pulsar/api*.env) and the Caddyfile are not touched here.
+#
+# Settings (repository → Settings → Secrets and variables → Actions):
+#   secret   DEPLOY_SSH_KEY        private key of the server's user ubuntu (made for GitHub only)
+#   variable DEPLOY_HOST           the server's Elastic IP
+#   variable DEPLOY_KNOWN_HOSTS    the server's host keys (a known_hosts line)
+#   variable VITE_AUTH0_DOMAIN, VITE_AUTH0_CLIENT_ID   the parents' login (public values, built into the game)
+name: Deploy
+
+on:
+  push:
+    branches: [main, development]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Куди
+        type: choice
+        options: [dev, prod]
+        default: dev
+      parts:
+        description: Що — auto (що змінилось з останнього деплою) або site game api через пробіл
+        type: string
+        default: auto
+
+concurrency:
+  group: deploy-${{ inputs.environment || (github.ref_name == 'main' && 'prod' || 'dev') }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      env: ${{ steps.plan.outputs.env }}
+      site_url: ${{ steps.plan.outputs.site_url }}
+      api_url: ${{ steps.plan.outputs.api_url }}
+      site: ${{ steps.plan.outputs.site }}
+      game: ${{ steps.plan.outputs.game }}
+      api: ${{ steps.plan.outputs.api }}
+      deploy: ${{ steps.plan.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$HOST" ] && [ -n "$KNOWN_HOSTS" ] || { echo "::error::DEPLOY_SSH_KEY, DEPLOY_HOST or DEPLOY_KNOWN_HOSTS is not set (../scripts/aws/github-ci-setup.sh)"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+          IN_ENV: ${{ inputs.environment }}
+          IN_PARTS: ${{ inputs.parts }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          # The parts changed between a commit and HEAD; an unknown commit (none, «local», lost) — all of them.
+          changed_since() {
+            local files out=" "
+            if [ -z "$1" ] || [[ "$1" =~ ^0*$ ]] || ! git cat-file -e "$1^{commit}" 2>/dev/null; then echo " site game api "; return; fi
+            files="$(git diff --name-only "$1" HEAD)"
+            shared='^(packages/|package\.json$|package-lock\.json$)'
+            if grep -qE "^site/|$shared" <<<"$files"; then out+="site "; fi
+            if grep -qE "^game/|$shared" <<<"$files"; then out+="game "; fi
+            if grep -qE '^backend/' <<<"$files"; then out+="api "; fi
+            echo "$out"
+          }
+          if [ "$EVENT" = workflow_dispatch ]; then
+            env="$IN_ENV"; mode="$IN_PARTS"; deploy=true
+          else
+            [ "$GITHUB_REF_NAME" = main ] && env=prod || env=dev
+            mode=auto; deploy=true
+            line="$(grep -iE '^deploy:' <<<"$HEAD_MESSAGE" | tail -1 || true)"
+            if [ -n "$line" ] && ! grep -qiw "$env" <<<"$line"; then deploy=false; fi
+          fi
+          case "$env" in
+            prod) site_url=https://pulsarkids.com     srv=/srv/pulsar ;;
+            dev)  site_url=https://dev.pulsarkids.com srv=/srv/pulsar-dev ;;
+            *)    echo "::error::unknown environment $env"; exit 1 ;;
+          esac
+          if [ "$deploy" = false ]; then
+            # Only checked: what this push changed.
+            parts="$(changed_since "$BEFORE")"
+            echo "Head commit says «${line}» — checks only, nothing is deployed to $env."
+          elif [ "$mode" = auto ]; then
+            parts=" "
+            for p in site game api; do
+              last="$(ssh "ubuntu@$HOST" "cat $srv/.deployed/$p 2>/dev/null" || true)"
+              echo "$p in $env: ${last:-nothing recorded}"
+              case "$(changed_since "$last")" in *" $p "*) parts+="$p " ;; esac
+            done
+          else
+            parts=" $mode "
+          fi
+          {
+            echo "env=$env"
+            echo "deploy=$deploy"
+            echo "site_url=$site_url"
+            echo "api_url=${site_url/:\/\//://api.}"
+            for p in site game api; do
+              case "$parts" in *" $p "*) echo "$p=true" ;; *) echo "$p=false" ;; esac
+            done
+          } | tee -a "$GITHUB_OUTPUT"
+
+  web:
+    needs: plan
+    if: needs.plan.outputs.site == 'true' || needs.plan.outputs.game == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build the site
+        if: needs.plan.outputs.site == 'true'
+        env:
+          VITE_SITE_URL: ${{ needs.plan.outputs.site_url }}
+        run: npm run build:site
+      - name: Build the game
+        if: needs.plan.outputs.game == 'true'
+        env:
+          VITE_SITE_URL: ${{ needs.plan.outputs.site_url }}
+          VITE_API_URL: ${{ needs.plan.outputs.api_url }}
+          VITE_AUTH0_DOMAIN: ${{ vars.VITE_AUTH0_DOMAIN }}
+          VITE_AUTH0_CLIENT_ID: ${{ vars.VITE_AUTH0_CLIENT_ID }}
+        run: npm run build:game
+      - uses: actions/upload-artifact@v4
+        if: needs.plan.outputs.site == 'true'
+        with:
+          name: site
+          path: site/dist/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: needs.plan.outputs.game == 'true'
+        with:
+          name: game
+          path: game/dist/
+          retention-days: 3
+
+  api:
+    needs: plan
+    if: needs.plan.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # The tests start a PostgreSQL of their own (embedded), never a real database.
+      - run: mvn -B -q verify
+        working-directory: backend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api
+          path: backend/target/pulsar-api.jar
+          retention-days: 3
+
+  deploy:
+    needs: [plan, web, api]
+    # Skipped checks (a part that did not change) are fine; failed ones stop everything.
+    if: >-
+      always() && needs.plan.result == 'success' && needs.plan.outputs.deploy == 'true'
+      && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+      && (needs.plan.outputs.site == 'true' || needs.plan.outputs.game == 'true' || needs.plan.outputs.api == 'true')
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ needs.plan.outputs.env }}
+      url: ${{ needs.plan.outputs.site_url }}
+    env:
+      HOST: ${{ vars.DEPLOY_HOST }}
+      SITE_URL: ${{ needs.plan.outputs.site_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$HOST" ] && [ -n "$KNOWN_HOSTS" ] || { echo "::error::DEPLOY_SSH_KEY, DEPLOY_HOST or DEPLOY_KNOWN_HOSTS is not set"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          case "${{ needs.plan.outputs.env }}" in
+            prod) echo "SERVICE=pulsar-api JAR_DIR=/opt/pulsar/api SRV=/srv/pulsar PORT=8080" ;;
+            dev)  echo "SERVICE=pulsar-api-dev JAR_DIR=/opt/pulsar/api-dev SRV=/srv/pulsar-dev PORT=8081" ;;
+          esac | tr ' ' '\n' >> "$GITHUB_ENV"
+          # mark <part>: the commit this part of the environment now runs (read by the plan of the next run).
+          echo 'mark() { ssh "ubuntu@$HOST" "sudo mkdir -p $SRV/.deployed && echo $GITHUB_SHA | sudo tee $SRV/.deployed/$1 >/dev/null"; }' > ~/mark.sh
+          echo "BASH_ENV=$HOME/mark.sh" >> "$GITHUB_ENV"
+      - name: API
+        if: needs.plan.outputs.api == 'true'
+        run: |
+          rsync -az --rsync-path="sudo rsync" out/api/pulsar-api.jar "ubuntu@$HOST:$JAR_DIR/pulsar-api.jar"
+          ssh "ubuntu@$HOST" "sudo chown pulsar:pulsar $JAR_DIR/pulsar-api.jar && sudo systemctl restart $SERVICE"
+          for _ in $(seq 1 40); do
+            if ssh "ubuntu@$HOST" "curl -fs -m 5 http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then echo "✓  $SERVICE answers"; mark api; exit 0; fi
+            sleep 3
+          done
+          echo "::error::$SERVICE did not answer"
+          ssh "ubuntu@$HOST" "sudo journalctl -u $SERVICE -n 40 --no-pager"
+          exit 1
+      - name: Site
+        if: needs.plan.outputs.site == 'true'
+        run: |
+          rsync -az --delete --rsync-path="sudo rsync" out/site/ "ubuntu@$HOST:$SRV/site/"
+          mark site
+          echo "✓  site → $SITE_URL"
+      - name: Game
+        if: needs.plan.outputs.game == 'true'
+        run: |
+          rsync -az --delete --rsync-path="sudo rsync" out/game/ "ubuntu@$HOST:$SRV/game/"
+          mark game
+          echo "✓  game → ${SITE_URL/:\/\//://play.}"
+      - name: Summary
+        run: |
+          echo "### ${{ needs.plan.outputs.env }} ← \`${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
+          for p in api site game; do
+            eval "on=\${OUT_$p}"; [ "$on" = true ] && echo "- ✓ $p" >> "$GITHUB_STEP_SUMMARY"
+          done
+          true
+        env:
+          OUT_api: ${{ needs.plan.outputs.api }}
+          OUT_site: ${{ needs.plan.outputs.site }}
+          OUT_game: ${{ needs.plan.outputs.game }}

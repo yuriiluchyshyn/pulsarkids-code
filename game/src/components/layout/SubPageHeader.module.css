@@ -1,5 +1,6 @@
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-bottom: 4px;
@@ -24,4 +25,9 @@
 .title {
   font-size: 1.7rem;
   color: var(--text);
+}
+
+/* Pushed to the right end; on a narrow phone it wraps under the title. */
+.action {
+  margin-left: auto;
 }

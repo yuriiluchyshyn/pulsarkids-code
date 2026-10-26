@@ -28,7 +28,8 @@ interface TaskCardProps {
 // forwardRef: AnimatePresence (popLayout) measures the card as it leaves.
 export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard({ entry, onStart, dimmed = false }, ref) {
   const t = useT();
-  const say = useSayT('selections', useLang());
+  const lang = useLang();
+  const say = useSayT('selections', lang);
   const theme = useActiveTheme();
   const showText = useShowText();
   const announce = useVoiceSpeak('selections');
@@ -55,7 +56,8 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
       say('hub.card.comingSoon', { name: sub.label });
       return;
     }
-    announce(sub.label);
+    // The title on the card is in the screen's language, and is read in it.
+    announce(sub.label, lang);
     onStart(entry);
   };
 

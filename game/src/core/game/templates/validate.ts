@@ -28,6 +28,16 @@ export function scaleTilt(left: number, right: number): -1 | 0 | 1 {
   return right > left ? 1 : -1;
 }
 
+/** What the right pan of the scales weighs with weight `w` put in the gap of its line (`BalanceRight.slot`). */
+export function panValue(slot: { op: '+' | '-' | '*' | '/'; known: number; first: boolean } | undefined, w: number): number {
+  if (!slot) return w;
+  const [a, b] = slot.first ? [w, slot.known] : [slot.known, w];
+  if (slot.op === '+') return a + b;
+  if (slot.op === '-') return a - b;
+  if (slot.op === '*') return a * b;
+  return b === 0 ? Number.NaN : a / b;
+}
+
 /** Are all selected cells one piece (4-neighbour connected)? */
 export function isConnected(cells: ReadonlySet<number>, cols: number): boolean {
   if (cells.size === 0) return false;

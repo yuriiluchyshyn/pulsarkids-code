@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useGameStore } from '@/core/child/store/useGameStore';
+import { useVoiceLang } from '@/core/translator';
 import { speechEngine, type SpeechLang } from './SpeechEngine';
 import type { VoiceChannel } from './voiceChannels';
 
@@ -92,7 +93,8 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * Mounted once inside the router: every change of page stops the voice. A
+ * Mounted once inside the router: every change of page stops the voice, and
+ * the voice reads in the child's voice language. A
  * layout effect, so it runs before the new page's own effects — the first
  * thing a page says is never the thing that gets cut.
  */
@@ -101,6 +103,13 @@ export function VoiceGuard(): null {
   useLayoutEffect(() => {
     voice.stop();
   }, [pathname, search]);
+  // A phrase that names no language of its own is read in the child's voice
+  // language — not in the engine's default (Ukrainian), which read «Shape
+  // Builder» on the hub with a Ukrainian voice.
+  const lang = useVoiceLang();
+  useLayoutEffect(() => {
+    voice.setLanguage(lang);
+  }, [lang]);
   return null;
 }
 

@@ -1754,8 +1754,8 @@
       },
       "balance": {
         "label": "Matematyczna waga",
-        "blurb": "Znajdź odważnik, który zrównoważy",
-        "intro": "Waga lubi równowagę! Po lewej leży działanie. Przeciągnij na prawą szalkę odważnik, który waży tyle samo."
+        "blurb": "Policz w pamięci i wyrównaj wagę: odważniki, baloniki, ułamki i nawiasy",
+        "intro": "Waga stoi równo, gdy na obu szalkach jest tyle samo. Policz lewą szalkę i znajdź, co położyć po prawej, a potem powiedz, w którą stronę przechyli się waga."
       },
       "geometry": {
         "label": "Geometryczny konstruktor",
@@ -1831,11 +1831,53 @@
     "open": "w nawiasie"
   },
   "balance": {
-    "prompt": "Zrównoważ wagę! Który odważnik waży tyle samo?",
-    "reduce": "Skróć ułamek: podziel górę i dół przez tę samą liczbę. {n} z {d} to tyle samo, co {simpleN} z {simpleD}.",
+    "prompt": {
+      "find": "Wyrównaj wagę! Który odważnik waży tyle samo, co lewa szalka?",
+      "fill": "Po prawej leży już odważnik. Który jeszcze dołożyć, żeby waga stała równo?",
+      "both": "Jaką liczbę wstawić zamiast znaku zapytania, żeby waga stała równo?",
+      "tilt": "W którą stronę przechyli się waga?"
+    },
+    "hints": {
+      "look": {
+        "pan": "Najpierw policz, ile waży lewa szalka.",
+        "tilt": "Policz, ile waży każda szalka."
+      },
+      "weigh": {
+        "find": "Lewa szalka waży {left}. Odważnik musi ważyć tyle samo.",
+        "fill": "Po lewej {left}, a po prawej leży już {known}.",
+        "both": "Po lewej {left}. Przykład po prawej musi dać tyle samo.",
+        "tilt": "Po lewej {left}, po prawej {right}."
+      },
+      "ghost": {
+        "find": "Cień pokazuje miejsce odważnika. Szukaj tego z taką samą liczbą jak pod lewą szalką.",
+        "fill": "Ile brakuje od {known} do {left}? Cień pokazuje, gdzie położyć odważnik.",
+        "both": "Wstaw odważnik zamiast znaku zapytania: z którym po prawej wyjdzie {left}?",
+        "tilt": "Większa liczba jest cięższa: jej szalka opada."
+      }
+    },
     "add": "Policz wszystkie kropki razem: {a} i jeszcze {b}.",
     "sub": "Było {a}, zabrano {b}. Policz, ile kropek zostało.",
-    "mul": "To {a} po {b}. Policz wszystkie kropki."
+    "mul": "To {a} po {b}. Policz wszystkie kropki.",
+    "intros": {
+      "1": "Waga stoi równo, gdy na obu szalkach jest tyle samo. Policz lewą szalkę i połóż po prawej taki sam odważnik.",
+      "6": "Teraz po prawej leży już odważnik. Dołóż ten, którego brakuje, żeby waga stała równo.",
+      "11": "Spójrz na obie szalki i powiedz, w którą stronę przechyli się waga: cięższa szalka opada.",
+      "16": "Przykłady na obu szalkach! Znajdź liczbę, z którą prawa szalka waży tyle samo, co lewa.",
+      "51": "Liczba ujemna to balonik: nie naciska szalki, tylko ciągnie ją w górę.",
+      "81": "Teraz na odważnikach są liczby z przecinkiem. Patrz, gdzie stoi przecinek.",
+      "111": "Liczby z przecinkiem bywają też poniżej zera — to znowu baloniki.",
+      "126": "Na odważnikach są ułamki: połówki, trzecie, ćwiartki. Równe części ważą tyle samo.",
+      "156": "Ułamki też bywają poniżej zera — to baloniki-kawałki.",
+      "171": "Teraz liczby w różnej postaci razem: 0,5 i 1/2 ważą tyle samo.",
+      "191": "Liczby w różnej postaci, także poniżej zera: odważniki i baloniki razem.",
+      "201": "Teraz w jednym przykładzie jest kilka działań.",
+      "204": "Najpierw mnożymy i dzielimy, potem dodajemy i odejmujemy: 2 + 3 × 4 = 14.",
+      "212": "Nawiasy są pierwsze: (2 + 3) × 4 = 20.",
+      "217": "Można też dzielić przez sumę w nawiasie: najpierw policz nawias, potem dziel.",
+      "227": "Nawiasy w nawiasach: licz od najbardziej wewnętrznych do zewnętrznych.",
+      "232": "Nawiasy są też przy liczbach z przecinkiem i ułamkach.",
+      "236": "Liczby ujemne też bywają w nawiasach: policz nawias, potem resztę."
+    }
   },
   "fractions": {
     "foods": [

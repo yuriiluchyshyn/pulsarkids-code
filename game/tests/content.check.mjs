@@ -30,7 +30,7 @@ const BOARD_HOLES = {
   alphabet: ['next', 'N', 'prev', 'P', 'nextId', 'started'],
 };
 /** What a help may make blink, by the start of its id. */
-const FOCUS_KINDS = ['hand', 'slice', 'glyph', 'piece', 'bubble', 'abc', 'div', 'choice', 'tube', 'glitter'];
+const FOCUS_KINDS = ['hand', 'slice', 'glyph', 'piece', 'bubble', 'abc', 'div', 'choice', 'tube', 'glitter', 'pan'];
 const STRIP_STAGES = ['first', 'second', 'cut', 'move', 'total', 'reduced'];
 const TONES = ['hour', 'minute', 'day', 'sum'];
 
@@ -82,6 +82,7 @@ function checkScript(script, p, what, fillScript) {
       if (kind === 'choice') assert.ok(parts.choice.has(name), `${what}: «${id}» is not an answer on the board`);
       if (kind === 'tube') assert.ok(parts.tube.has(name), `${what}: «${id}» is not a tube on the table`);
       if (kind === 'glitter') assert.ok(parts.glitter.has(name), `${what}: «${id}» is not a glitter on the shelf`);
+      if (kind === 'pan') assert.ok(p.template === 'UI_BALANCE_SCALE' && (name === 'left' || (name === 'right' && p.right)), `${what}: «${id}» is not a pan of the scales`);
       if (kind === 'abc') assert.ok(letters?.has(name), `${what}: «${id}» is not in the alphabet strip`);
       if (kind === 'hand') assert.ok(scene?.kind === 'clock' || p.stimulus?.clock, `${what}: «${id}», and there is no clock to blink`);
       if (kind === 'div') assert.ok(scene?.kind === 'divisible', `${what}: «${id}» without the groups picture`);
@@ -282,8 +283,17 @@ function checkPayload(p, validate) {
       assert.ok(validate.regions(p.layer).some((r) => r.id === p.targetId), `unknown region ${p.targetId}`);
       break;
     case 'UI_BALANCE_SCALE': {
+      assert.ok(Number.isFinite(p.left.value), 'the left pan weighs nothing');
+      if (p.tilt !== undefined) {
+        // «Which way?»: the beam the child is to name is the one the two pans make.
+        assert.equal(p.weights.length, 0, 'a «which way» board has no weights');
+        assert.ok(Number.isFinite(p.right?.value), 'the right pan of «which way» weighs nothing');
+        assert.equal(validate.scaleTilt(p.left.value, p.right.value), p.tilt, `the beam goes ${p.tilt}, the pans say otherwise`);
+        break;
+      }
       unique(p.weights.map((w) => w.id), 'weights');
-      const balancing = p.weights.filter((w) => Math.abs(w.value - p.left.value) < 1e-9);
+      if (p.right) assert.equal(p.right.glyphs.filter((g) => g === '?').length, p.right.slot ? 1 : 0, 'the right pan needs one gap for its weight');
+      const balancing = p.weights.filter((w) => Math.abs(validate.panValue(p.right?.slot, w.value) - p.left.value) < 1e-9);
       assert.equal(balancing.length, 1, `expected exactly one balancing weight, got ${balancing.length}`);
       break;
     }
@@ -428,9 +438,9 @@ try {
   // The same level builder the game uses (new + recalled tasks).
   const { drawCandidates } = await server.ssrLoadModule('/src/components/game/useGameSession.ts');
   const { regionsOf } = await server.ssrLoadModule('/src/core/game/templates/worldMap.ts');
-  const { isAdjacent, minGap } = await server.ssrLoadModule('/src/core/game/templates/validate.ts');
+  const { isAdjacent, minGap, panValue, scaleTilt } = await server.ssrLoadModule('/src/core/game/templates/validate.ts');
   const { isMixed } = await server.ssrLoadModule('/src/core/game/templates/colorMix.ts');
-  const validate = { regions: regionsOf, isAdjacent, minGap, isMixed };
+  const validate = { regions: regionsOf, isAdjacent, minGap, isMixed, panValue, scaleTilt };
   // Facts are paired with the voice's by place among those both languages tell (`tellFact`).
   const { common, written } = await server.ssrLoadModule('/src/core/language/marks.ts');
   const { fillScript } = await server.ssrLoadModule('/src/core/game/hints/script.ts');

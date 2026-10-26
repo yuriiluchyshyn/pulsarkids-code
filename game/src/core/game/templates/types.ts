@@ -280,12 +280,34 @@ export interface MapPuzzlePayload extends TemplateBase {
   targetId: string;
 }
 
-/** UI_BALANCE_SCALE — find the weight that balances the left pan. */
+/**
+ * What already stands on the right pan of the scales: a line with a gap (`4 + ?`, `20 − ?`, `? × 3`) the weight
+ * goes into, or a whole line (`9 − 2`) when the child only says which way the beam tips.
+ */
+export interface BalanceRight {
+  glyphs: Glyph[];
+  /** The gap: the pan weighs `known op w` (or `w op known` when the gap comes `first`) with weight `w` in it. */
+  slot?: { op: '+' | '-' | '*' | '/'; known: number; first: boolean };
+  /** What the pan weighs when it has no gap. */
+  value?: number;
+}
+
+/**
+ * UI_BALANCE_SCALE — the scales. The left pan holds a line; the child puts the weight that balances it on the right
+ * pan — into the gap of the right pan's own line, when it has one — or, with `tilt`, says which way the beam goes.
+ * A negative weight is a balloon: it pulls its pan up.
+ */
 export interface BalanceScalePayload extends TemplateBase {
   template: Mechanics.BalanceScale;
   left: { glyphs: Glyph[]; value: number };
+  right?: BalanceRight;
+  /** The weights on the tray; none with `tilt`. */
   weights: (Card & { value: number })[];
-  /** Coloured dot groups for the helper cloud (e.g. [3, 4] for 3 + 4). */
+  /** The child says which way the beam goes: −1 the left pan down, 0 level, 1 the right pan down (`scaleTilt`). */
+  tilt?: -1 | 0 | 1;
+  /** What each pan weighs, written under it from the ladder's second rung on. */
+  weighs?: { left: Glyph[]; right?: Glyph[] };
+  /** Coloured dot groups for the helper cloud (e.g. [3, 4] for 3 + 4), drawn on the second rung of a small sum. */
   hintDots?: number[];
 }
 

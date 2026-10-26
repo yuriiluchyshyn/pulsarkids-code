@@ -983,6 +983,11 @@
         "same": "tak samo"
       },
       "bowl": "Miska — dotknij, żeby zabrać ostatnią kroplę"
+    },
+    "scale": {
+      "left": "Lewa szalka jest cięższa",
+      "level": "Waga stoi równo",
+      "right": "Prawa szalka jest cięższa"
     }
   },
   "map": {

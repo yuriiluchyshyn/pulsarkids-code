@@ -1,4 +1,5 @@
 import { useT } from '@/core/translator';
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BackIcon } from '@/components/ui/BackIcon';
@@ -13,10 +14,12 @@ interface SubPageHeaderProps {
   onBack?: () => void;
   /** The arrow's words for a screen reader, when «Назад» is not enough. */
   backLabel?: string;
+  /** A control at the right end of the header (the cabinet's way into the child's game). */
+  action?: ReactNode;
 }
 
 /** Section header with an optional back arrow. */
-export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel }: SubPageHeaderProps) {
+export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel, action }: SubPageHeaderProps) {
   const t = useT();
   const navigate = useNavigate();
   return (
@@ -38,6 +41,7 @@ export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel }: 
         </span>{' '}
         {title}
       </h1>
+      {action && <div className={styles.action}>{action}</div>}
     </div>
   );
 }

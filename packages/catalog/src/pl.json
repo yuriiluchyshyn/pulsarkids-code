@@ -1618,14 +1618,14 @@
     "sub": "balance",
     "icon": "⚖️",
     "title": "Matematyczna waga",
-    "blurb": "Znajdź odważnik, który zrównoważy",
-    "intro": "Waga lubi równowagę! Po lewej leży działanie. Przeciągnij na prawą szalkę odważnik, który waży tyle samo.",
+    "blurb": "Policz w pamięci i wyrównaj wagę: odważniki, baloniki, ułamki i nawiasy",
+    "intro": "Waga stoi równo, gdy na obu szalkach jest tyle samo. Policz lewą szalkę i znajdź, co położyć po prawej, a potem powiedz, w którą stronę przechyli się waga.",
     "stars": [
-     2,
-     2
+     1,
+     3
     ],
     "kind": "path",
-    "steps": 15,
+    "steps": 240,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_BALANCE_SCALE"
@@ -1633,138 +1633,126 @@
     "samples": [
      {
       "step": 1,
-      "prompt": "Zrównoważ wagę! Który odważnik waży tyle samo?",
+      "prompt": "Wyrównaj wagę! Który odważnik waży tyle samo, co lewa szalka?",
       "picture": {
        "emoji": "⚖️",
        "glyphs": [
-        "6",
-        "+",
-        "6"
+        "2",
+        "×",
+        "2",
+        "⚖",
+        "?"
        ]
       },
       "cards": [
        {
         "glyphs": [
-         "10"
+         "2"
         ]
        },
        {
         "glyphs": [
-         "13"
-        ]
-       },
-       {
-        "glyphs": [
-         "22"
-        ]
-       },
-       {
-        "glyphs": [
-         "12"
-        ],
-        "right": true
-       }
-      ],
-      "board": [
-       "10",
-       "13",
-       "22",
-       "12"
-      ]
-     },
-     {
-      "step": 8,
-      "prompt": "Zrównoważ wagę! Który odważnik waży tyle samo?",
-      "picture": {
-       "emoji": "⚖️",
-       "glyphs": [
-        "10",
-        "−",
-        "3"
-       ]
-      },
-      "cards": [
-       {
-        "glyphs": [
-         "6"
+         "5"
         ]
        },
        {
         "glyphs": [
          "7"
+        ]
+       },
+       {
+        "glyphs": [
+         "4"
         ],
         "right": true
-       },
-       {
-        "glyphs": [
-         "9"
-        ]
-       },
-       {
-        "glyphs": [
-         "17"
-        ]
        }
       ],
       "board": [
-       "6",
+       "2",
+       "5",
        "7",
-       "9",
-       "17"
+       "4"
       ]
      },
      {
-      "step": 15,
-      "prompt": "Zrównoważ wagę! Który odważnik waży tyle samo?",
+      "step": 120,
+      "prompt": "Wyrównaj wagę! Który odważnik waży tyle samo, co lewa szalka?",
       "picture": {
        "emoji": "⚖️",
        "glyphs": [
-        {
-         "n": 6,
-         "d": 8
-        }
+        "2,6",
+        "÷",
+        "(",
+        "−10",
+        ")",
+        "⚖",
+        "?"
        ]
       },
       "cards": [
        {
         "glyphs": [
-         {
-          "n": 1,
-          "d": 3
-         }
-        ]
-       },
-       {
-        "glyphs": [
-         {
-          "n": 3,
-          "d": 4
-         }
+         "−0,26"
         ],
         "right": true
        },
        {
         "glyphs": [
-         {
-          "n": 1,
-          "d": 4
-         }
+         "−0,36"
         ]
        },
        {
         "glyphs": [
-         {
-          "n": 1,
-          "d": 5
-         }
+         "−2,6"
+        ]
+       },
+       {
+        "glyphs": [
+         "−0,27"
         ]
        }
       ],
       "board": [
-       "1/3",
-       "3/4",
-       "1/4",
-       "1/5"
+       "−0,26",
+       "−0,36",
+       "−2,6",
+       "−0,27"
+      ]
+     },
+     {
+      "step": 240,
+      "prompt": "W którą stronę przechyli się waga?",
+      "picture": {
+       "emoji": "⚖️",
+       "glyphs": [
+        "−3",
+        "×",
+        "(",
+        "−4",
+        "+",
+        "13",
+        ")",
+        "⚖",
+        "−3",
+        "×",
+        "(",
+        "−4",
+        ")",
+        "+",
+        "13"
+       ]
+      },
+      "cards": [
+       {
+        "emoji": "⬅️"
+       },
+       {
+        "emoji": "⚖️"
+       },
+       {
+        "emoji": "➡️",
+        "right": true
+       }
       ]
      }
     ]

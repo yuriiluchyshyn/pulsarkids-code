@@ -7,6 +7,7 @@ import { GEOMETRY_STEPS, geometryIntro } from './generators/geometry';
 import { MAZE_STEPS, mazeIntro } from './generators/maze';
 import { CLOCK_STEPS, clockIntro } from './generators/clock';
 import { COMPARE_STEPS } from './generators/compare';
+import { BALANCE_STEPS, balanceIntro } from './generators/balance';
 import { WORD_PROBLEM_STEPS } from './generators/wordProblems';
 import { arithmeticIntro, arithmeticSteps, FRACTIONS_STEPS } from './generators/arithmetic';
 import type { SubjectDef } from '../shared/templateModule';
@@ -97,7 +98,7 @@ const CARDS: SubCategory[] = [
   },
   {
     // Seven stages: read a fraction off a pie → find or colour a pie for a fraction → + − × ÷ of two fractions →
-    // several → unlike bottoms → whole and mixed numbers → negative fractions (`doc/games/not_implemented/смачні_дроби`).
+    // several → unlike bottoms → whole and mixed numbers → negative fractions (`Docs/games/not_implemented/смачні_дроби`).
     id: MATH_SUB.fractions,
     demo: { kind: 'pie', food: '🍕', denom: 4, filled: 1 },
     gameId: 'math_tasty_fractions',
@@ -118,8 +119,9 @@ const CARDS: SubCategory[] = [
     icon: '⚖️',
     blurb: J.CARDS[6].blurb,
     intro: J.CARDS[6].intro,
-    steps: 15,
-    difficulty: 2,
+    // The path of «Усний рахунок» on the scales: whole numbers → balloons below zero → decimals → fractions → lines with brackets.
+    steps: BALANCE_STEPS,
+    difficulty: [1, 3],
     publishDate: V4_RELEASE,
     tasksPerLevel: 10,
     mechanics: Mechanics.BalanceScale,
@@ -233,6 +235,7 @@ export function getIntro(subCategoryId: string, _theme: Theme, step: number, lan
     case MATH_SUB.maze:
       return mazeIntro(step, own, lang);
     case MATH_SUB.balance:
+      return balanceIntro(step, lang) ?? own;
     case MATH_SUB.shop:
     case MATH_SUB.compare:
     case MATH_SUB.wordProblems:
