@@ -141,7 +141,15 @@
         <!-- «Play» is the child's door: their login (a child already signed in goes straight on to the hub). The game's bare address would send a visitor without a session to the parents' login. -->
         <div class="bar-actions">
           <a class="btn btn-parent btn-small hide-narrow" data-portal="parents" href="__PARENTS_URL__/">{{cta.parents}}</a>
-          <a class="btn btn-play btn-small" data-portal="play" href="__PLAY_URL__/login">{{cta.play}}</a>
+          <a class="btn btn-play btn-small hide-narrow" data-portal="play" href="__PLAY_URL__/login">{{cta.play}}</a>
+          <!-- On a phone the two doors are one button: «Sign in» → the parent's account or the child's. -->
+          <details class="signin only-narrow">
+            <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
+            <ul>
+              <li><a data-portal="parents" href="__PARENTS_URL__/">{{cta.signinParent}}</a></li>
+              <li><a data-portal="play" href="__PLAY_URL__/login">{{cta.signinChild}}</a></li>
+            </ul>
+          </details>
           <details class="langs">
             <summary aria-label="{{lang.label}}"><span class="emoji" aria-hidden="true">🌐</span> {{@langShort}}</summary>
             <ul>
@@ -160,14 +168,12 @@
           <p class="lead">
             {{hero.lead}}
           </p>
-          <!-- One big way in: the trial game. Under it the two doors of those who stay: the child's login and a new parent account
-               (on a phone the bar at the top has no room for the parents' area). -->
+          <!-- One big way in: the trial game. Under it a new parent account; signing in is «Sign in» in the bar. -->
           <div class="try">
             <a class="btn btn-try" data-portal="play" data-trial href="__PLAY_URL__/try"><span class="emoji" aria-hidden="true">🚀</span> {{cta.try}}</a>
             <p class="try-note"><span class="emoji" aria-hidden="true">✅</span> {{hero.tryNote}}</p>
             <div class="try-more">
-              <a class="btn btn-play" data-portal="play" href="__PLAY_URL__/login">{{cta.play}}</a>
-              <a class="btn btn-parent" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login"><span class="emoji" aria-hidden="true">👨‍👩‍👧</span> {{cta.signup}}</a>
+              <a class="btn btn-parent" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
             </div>
           </div>
         </div>

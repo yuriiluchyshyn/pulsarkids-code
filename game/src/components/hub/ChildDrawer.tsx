@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { endDemo, goCreateAccount, useDemo } from '@/core/app/demo';
 import styles from './ChildDrawer.module.css';
+import { ParentsIcon } from '@/components/ui/ParentsIcon';
 
 const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 
@@ -198,7 +199,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
 
             <div className={styles.actions}>
               {demo ? (
-                <Button block icon="👨‍👩‍👧" onClick={goCreateAccount}>
+                <Button block icon={<ParentsIcon />} onClick={goCreateAccount}>
                   {t('demo.create')}
                 </Button>
               ) : (

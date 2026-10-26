@@ -40,9 +40,11 @@ export function wireLanguageMenu(): void {
 
   void offerOnlyWhatIsHere();
 
-  // The menu closes on a tap outside it.
-  const menu = document.querySelector<HTMLDetailsElement>('.langs');
+  // The bar's menus (the languages, «Sign in» on a phone) close on a tap outside them.
+  const menus = document.querySelectorAll<HTMLDetailsElement>('.langs, .signin');
   document.addEventListener('click', (e) => {
-    if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+    menus.forEach((menu) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
   });
 }

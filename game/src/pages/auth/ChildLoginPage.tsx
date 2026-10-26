@@ -6,6 +6,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { LegalLinks } from '@/components/legal/LegalLinks';
+import { ParentsIcon } from '@/components/ui/ParentsIcon';
 import styles from './LoginPage.module.css';
 
 /** A sprinkle of space things so the child login feels playful. */
@@ -77,8 +78,8 @@ export function ChildLoginPage() {
         onClick={() => navigate('/parent-login')}
         aria-label={t('childLogin.parents')}
       >
-        <span className={`${styles.parentCornerIcon} emoji`} aria-hidden>
-          👨‍👩‍👧
+        <span className={styles.parentCornerIcon} aria-hidden>
+          <ParentsIcon />
         </span>
         <span className={styles.parentCornerText}>{t('childLogin.parents')}</span>
       </motion.button>

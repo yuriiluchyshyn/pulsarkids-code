@@ -66,3 +66,43 @@
 a[data-lang][hidden] {
   display: none;
 }
+
+/* «Sign in» on a phone: the button opens the two doors, one under the other — the parent's, the child's. */
+.signin {
+  position: relative;
+}
+.signin summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.signin summary::-webkit-details-marker {
+  display: none;
+}
+.signin ul {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  min-width: 200px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #2a1263;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.signin a {
+  display: block;
+  padding: 13px 14px;
+  border-radius: 11px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.signin a:hover {
+  color: var(--accent);
+  background: rgba(124, 108, 255, 0.2);
+}

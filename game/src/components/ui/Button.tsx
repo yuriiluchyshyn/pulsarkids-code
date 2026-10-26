@@ -13,7 +13,8 @@ interface ButtonProps {
   /** `sm` — the grown-ups' pages, used with a mouse too: a lower, quieter button. */
   size?: 'sm' | 'md' | 'lg';
   block?: boolean;
-  icon?: string;
+  /** An emoji, or a drawn icon (`ParentsIcon`, …). */
+  icon?: ReactNode;
   /** Suppress the default tap sound (e.g. when the handler plays its own). */
   silent?: boolean;
   /** Non-interactive, dimmed state (e.g. a locked "play on" during cooldown). */

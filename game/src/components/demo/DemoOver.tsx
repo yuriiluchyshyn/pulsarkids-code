@@ -7,6 +7,7 @@ import { endDemo, goCreateAccount } from '@/core/app/demo';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { Button } from '@/components/ui/Button';
 import styles from './DemoOver.module.css';
+import { ParentsIcon } from '@/components/ui/ParentsIcon';
 
 /** A breath between the game going quiet and the voice beginning. */
 const SPEAK_AFTER_MS = 500;
@@ -65,7 +66,7 @@ export function DemoOver() {
 
         <div className={styles.parents}>
           <p className={styles.parentsText}>{t('demo.over.parents')}</p>
-          <Button block size="lg" icon="👨‍👩‍👧" onClick={goCreateAccount}>
+          <Button block size="lg" icon={<ParentsIcon />} onClick={goCreateAccount}>
             {t('demo.create')}
           </Button>
           <Button block variant="ghost" icon="🔑" onClick={endDemo}>

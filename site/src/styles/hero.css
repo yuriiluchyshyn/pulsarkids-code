@@ -63,7 +63,7 @@ h1 span {
     width: 100%;
   }
 }
-/* The two doors under the trial: the child's login and a new parent account — side by side, full width on a phone. */
+/* Under the trial: a new parent account — full width on a phone. */
 .try-more {
   display: flex;
   flex-wrap: wrap;
@@ -75,6 +75,16 @@ h1 span {
   padding-inline: 26px;
   font-size: 1.1rem;
   gap: 8px;
+}
+/* The drawn «parents» (`@pulsar/brand/icons`): its heart in the accent's colour. */
+.icon-parents {
+  vertical-align: -0.15em;
+}
+.try-more .icon-parents {
+  font-size: 1.35em;
+}
+.icon-parents .icon-heart {
+  fill: var(--accent);
 }
 @media (max-width: 519px) {
   .try .try-more .btn {

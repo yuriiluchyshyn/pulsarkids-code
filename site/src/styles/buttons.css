@@ -56,4 +56,7 @@
   .hide-narrow {
     display: inline-flex;
   }
+  .only-narrow {
+    display: none;
+  }
 }

@@ -250,7 +250,10 @@
     "play": "Play",
     "parents": "Parents’ area",
     "try": "Try the game now",
-    "signup": "Create a parent account"
+    "signup": "Create a parent account",
+    "signin": "Sign in",
+    "signinParent": "Parent account",
+    "signinChild": "Child account"
   },
   "lang": {
     "label": "Site language"

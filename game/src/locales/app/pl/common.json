@@ -240,7 +240,7 @@
     "nickPlaceholder": "np. marko_speed",
     "pending": "Logujemy…",
     "submit": "Gramy!",
-    "noAccount": "Nie masz konta? Poproś rodziców, żeby założyli ci profil 👨‍👩‍👧",
+    "noAccount": "Nie masz konta? Poproś rodziców, żeby założyli ci profil.",
     "createParent": "Załóż konto rodzica →"
   },
   "parentLogin": {
@@ -270,7 +270,7 @@
       "invalid_email": "To nie wygląda na adres e-mail. Sprawdź go, proszę.",
       "invalid_pin": "Ten PIN nie pasuje. Spróbuj jeszcze raz albo zapytaj rodziców.",
       "invalid_credentials": "Sprawdź, proszę, nick i PIN.",
-      "child_not_found": "Nie ma jeszcze takiego gracza. Poproś rodziców, żeby założyli ci konto 👨‍👩‍👧",
+      "child_not_found": "Nie ma jeszcze takiego gracza. Poproś rodziców, żeby założyli ci konto.",
       "network_error": "Nie udało się połączyć z serwerem. Czy internet działa?",
       "login_failed": "Coś poszło nie tak po naszej stronie. Spróbuj jeszcze raz.",
       "invalid_token": "Nie udało się potwierdzić logowania. Zaloguj się ponownie.",
@@ -689,7 +689,7 @@
       "taken": "🙈 Ten nick jest już zajęty. Spróbuj innego.",
       "error": "⚠️ Nie udało się sprawdzić online — zapiszemy tak, jak jest."
     },
-    "title": "👨‍👩‍👧 Dzieci",
+    "title": "Dzieci",
     "hint": "Dotknij dziecka, żeby edytować jego ustawienia poniżej.",
     "edit": "Edytuj: {name}",
     "editing": "edytowane",

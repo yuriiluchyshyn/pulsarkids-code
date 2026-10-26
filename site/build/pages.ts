@@ -1,5 +1,5 @@
 import { createTranslator, type Dict, type Params } from '@pulsar/i18n';
-import { backArrowSvg } from '@pulsar/brand/icons';
+import { backArrowSvg, parentsSvg } from '@pulsar/brand/icons';
 import { CONTACT_EMAIL, type PublicUrls } from '@pulsar/platform';
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
@@ -38,6 +38,7 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@lang}} {{@path}} {{@home}} {{@ogLocale}} {{@langShort}}  facts about the page (`@home` — the language's main page; on it the same as `@path`)
  *   {{@email}}                                                  where to write
  *   {{@backIcon}}                                               the drawn «back» arrow (`@pulsar/brand/icons`) — never an emoji or «←»
+ *   {{@parentsIcon}}                                            the drawn «parents» (a grown-up and a child) — never 👨‍👩‍👧
  *   {{@gamesCount}} {{@levelsCount}} {{@galaxiesCount}}         how many games, steps and galaxies the language has (`@pulsar/catalog`)
  *   {{@countMath}} {{@countArt}} …                              how many games a galaxy has, in words («14 ігор»), one fact per galaxy of the catalogue
  *
@@ -148,6 +149,7 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     home: sitePath(lang),
     email: CONTACT_EMAIL,
     backIcon: backArrowSvg(),
+    parentsIcon: parentsSvg(),
     // How many games, steps and galaxies there are — counted from the game's own catalogue, never typed: they change with the game.
     gamesCount: String(counted.params.games),
     levelsCount: String(counted.params.levels),

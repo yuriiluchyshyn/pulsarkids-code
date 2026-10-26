@@ -250,7 +250,10 @@
     "play": "Graj",
     "parents": "Panel rodzica",
     "try": "Wypróbuj grę teraz",
-    "signup": "Załóż konto rodzica"
+    "signup": "Załóż konto rodzica",
+    "signin": "Zaloguj się",
+    "signinParent": "Konto rodzica",
+    "signinChild": "Konto dziecka"
   },
   "lang": {
     "label": "Język strony"

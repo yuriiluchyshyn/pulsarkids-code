@@ -222,7 +222,7 @@
     "nickPlaceholder": "e.g. marko_speed",
     "pending": "Signing in…",
     "submit": "Play!",
-    "noAccount": "No account yet? Ask your parents to make a profile for you 👨‍👩‍👧",
+    "noAccount": "No account yet? Ask your parents to make a profile for you.",
     "createParent": "Create a parent account →"
   },
   "parentLogin": {
@@ -252,7 +252,7 @@
       "invalid_email": "That doesn’t look like an email address. Please check it.",
       "invalid_pin": "That PIN isn’t right. Try again or ask your parents.",
       "invalid_credentials": "Please check your nickname and PIN.",
-      "child_not_found": "There’s no player with that name yet. Ask your parents to make an account for you 👨‍👩‍👧",
+      "child_not_found": "There’s no player with that name yet. Ask your parents to make an account for you.",
       "network_error": "We couldn’t reach the server. Is the internet on?",
       "login_failed": "Something went wrong on our side. Please try again.",
       "invalid_token": "We couldn’t confirm your sign-in. Please sign in again.",
@@ -657,7 +657,7 @@
       "taken": "🙈 That nickname is taken. Try another one.",
       "error": "⚠️ We couldn’t check it online — we’ll save it as it is."
     },
-    "title": "👨‍👩‍👧 Children",
+    "title": "Children",
     "hint": "Tap a child to edit their settings below.",
     "edit": "Edit {name}",
     "editing": "editing",

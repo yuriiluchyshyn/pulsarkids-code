@@ -45,7 +45,15 @@
         </a>
         <div class="bar-actions">
           <a class="btn btn-parent btn-small hide-narrow" data-portal="parents" href="__PARENTS_URL__/">{{cta.parents}}</a>
-          <a class="btn btn-play btn-small" data-portal="play" href="__PLAY_URL__/login">{{cta.play}}</a>
+          <a class="btn btn-play btn-small hide-narrow" data-portal="play" href="__PLAY_URL__/login">{{cta.play}}</a>
+          <!-- On a phone the two doors are one button: «Sign in» → the parent's account or the child's. -->
+          <details class="signin only-narrow">
+            <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
+            <ul>
+              <li><a data-portal="parents" href="__PARENTS_URL__/">{{cta.signinParent}}</a></li>
+              <li><a data-portal="play" href="__PLAY_URL__/login">{{cta.signinChild}}</a></li>
+            </ul>
+          </details>
           <details class="langs">
             <summary aria-label="{{lang.label}}"><span class="emoji" aria-hidden="true">🌐</span> {{@langShort}}</summary>
             <ul>

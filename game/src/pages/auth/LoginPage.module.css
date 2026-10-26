@@ -249,6 +249,7 @@
 }
 
 .parentCornerIcon {
+  display: inline-flex;
   font-size: 1.5rem;
   line-height: 1;
 }

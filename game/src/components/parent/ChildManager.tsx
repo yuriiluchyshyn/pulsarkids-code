@@ -14,6 +14,7 @@ import { Modal } from '@/components/ui/Modal';
 import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
 import { usePlan, useAllowance } from '@/core/account/billing/usePlan';
 import styles from './Parent.module.css';
+import { ParentsIcon } from '@/components/ui/ParentsIcon';
 
 const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 const NICKNAME_RE = /^[a-z0-9_]{3,12}$/;
@@ -181,7 +182,9 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
 
   return (
     <section className={styles.section}>
-      <h3 className={styles.sectionTitle}>{t('cm.title')}</h3>
+      <h3 className={styles.sectionTitle}>
+        <ParentsIcon /> {t('cm.title')}
+      </h3>
       <p className={styles.hint}>
         {t('cm.hint')}
       </p>
