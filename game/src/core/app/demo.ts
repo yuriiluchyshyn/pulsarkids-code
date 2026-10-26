@@ -93,7 +93,8 @@ const isTrialPath = (pathname: string): boolean => pathname.replace(/\/+$/, '') 
 
 /**
  * Called once at start-up, before the first render. An address that asks for
- * the trial starts one (and is counted); a tab already in a trial goes on.
+ * the trial starts one (and is counted); a tab already in a trial goes on —
+ * unless it now asks for a login, which ends the trial.
  * The trial is the same clean game for everyone: a signed-in child's
  * theme, progress and settings take no part in it, and nothing of it reaches
  * their save (`DemoRoutes` never loads or syncs one). Their own game is back
@@ -134,6 +135,12 @@ export function beginDemo(): void {
     return;
   }
 
+  // Asking for a login — the site's «Sign in» — means leaving any trial this tab was in:
+  // a signed-in visitor would be sent on to «/», where the trial would take over again.
+  if (pathname === '/login' || pathname === '/parent-login') {
+    writeSession(null);
+    return;
+  }
   const session = readSession();
   if (!session) return;
   useDemo.setState({ active: true, expired: Boolean(session.over), session });

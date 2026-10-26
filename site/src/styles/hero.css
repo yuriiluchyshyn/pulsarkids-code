@@ -93,10 +93,15 @@ h1 span {
 }
 /* What the trial asks of a visitor: nothing. Said right under the button, large enough to be read. */
 .try-note {
-  margin-top: 14px;
-  font-size: clamp(1.05rem, 2.6vw, 1.2rem);
+  margin-top: 12px;
+  font-size: 1.05rem;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--soft);
+}
+@media (max-width: 519px) {
+  .try-note {
+    text-align: center;
+  }
 }
 
 /* The Solar System the child travels through in the game: the Sun and
@@ -107,6 +112,26 @@ h1 span {
   aspect-ratio: 1;
   margin: 0 auto;
   container-type: inline-size;
+}
+/* On a narrow screen it would take a whole screen of its own under the buttons:
+   there it is the sky behind the heading instead — faint, half off the right edge, out of the way of taps. */
+@media (max-width: 859px) {
+  .hero {
+    position: relative;
+  }
+  .hero > div:first-child {
+    position: relative;
+    z-index: 1;
+  }
+  .system {
+    position: absolute;
+    z-index: 0;
+    top: -30px;
+    right: -42vw;
+    width: 92vw;
+    opacity: 0.42;
+    pointer-events: none;
+  }
 }
 .sun {
   position: absolute;

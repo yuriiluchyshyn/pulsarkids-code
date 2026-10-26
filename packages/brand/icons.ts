@@ -49,3 +49,22 @@ export function parentsSvg(className = 'icon-parents'): string {
   const { viewBox, heads, bodies, heart, strokeWidth } = PARENTS;
   return `<svg class="${className}" viewBox="${viewBox}" width="1em" height="1em" aria-hidden="true" focusable="false">${heads.map(({ cx, cy, r }) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor"/>`).join('')}<g fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round">${bodies.map((d) => `<path d="${d}"/>`).join('')}</g><path class="icon-heart" d="${heart}" fill="currentColor"/></svg>`;
 }
+
+/**
+ * «Child»: one small figure — round head, chunky shoulders — and a little
+ * four-pointed star beside it, the star of «back». The figure takes the colour
+ * of the text; the star is `.icon-spark`, coloured by each side (the sun).
+ */
+export const CHILD = {
+  viewBox: '0 0 24 24',
+  head: { cx: 10.5, cy: 8.6, r: 3.2 },
+  body: 'M5 20.6c0-3.4 2.5-6 5.5-6s5.5 2.6 5.5 6',
+  spark: 'M19.4 2.6c.25 1.6.95 2.6 2.4 3.4-1.45.8-2.15 1.8-2.4 3.4-.25-1.6-.95-2.6-2.4-3.4 1.45-.8 2.15-1.8 2.4-3.4Z',
+  strokeWidth: 2.4,
+} as const;
+
+/** The «child» icon as SVG markup, for pages with no framework (the site). */
+export function childSvg(className = 'icon-child'): string {
+  const { viewBox, head, body, spark, strokeWidth } = CHILD;
+  return `<svg class="${className}" viewBox="${viewBox}" width="1em" height="1em" aria-hidden="true" focusable="false"><circle cx="${head.cx}" cy="${head.cy}" r="${head.r}" fill="currentColor"/><path d="${body}" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round"/><path class="icon-spark" d="${spark}" fill="currentColor"/></svg>`;
+}

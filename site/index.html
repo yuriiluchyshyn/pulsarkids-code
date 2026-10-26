@@ -146,8 +146,8 @@
           <details class="signin only-narrow">
             <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
             <ul>
-              <li><a data-portal="parents" href="__PARENTS_URL__/">{{cta.signinParent}}</a></li>
-              <li><a data-portal="play" href="__PLAY_URL__/login">{{cta.signinChild}}</a></li>
+              <li><a data-portal="parents" href="__PARENTS_URL__/">{{@parentsIcon}} {{cta.signinParent}}</a></li>
+              <li><a data-portal="play" href="__PLAY_URL__/login">{{@childIcon}} {{cta.signinChild}}</a></li>
             </ul>
           </details>
           <details class="langs">
@@ -171,7 +171,7 @@
           <!-- One big way in: the trial game. Under it a new parent account; signing in is «Sign in» in the bar. -->
           <div class="try">
             <a class="btn btn-try" data-portal="play" data-trial href="__PLAY_URL__/try"><span class="emoji" aria-hidden="true">🚀</span> {{cta.try}}</a>
-            <p class="try-note"><span class="emoji" aria-hidden="true">✅</span> {{hero.tryNote}}</p>
+            <p class="try-note">{{hero.tryNote}}</p>
             <div class="try-more">
               <a class="btn btn-parent" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
             </div>
