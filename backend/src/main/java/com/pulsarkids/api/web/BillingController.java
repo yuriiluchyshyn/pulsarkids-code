@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   GET /api/billing/plans  → { country, region, regions: [{ id, currency, countries, fallback, langs }],
  *                               plans: [{ id, kind, name, tagline, badge, features, facts, prices, extraChild }] }
  *
- * `region` is the visitor's (by `x-vercel-ip-country`). 503 `billing_off`
+ * `region` is the visitor's (by address, `GeoIp`). 503 `billing_off`
  * while the paid mode is off (`/admin/settings`) or without a Stripe key —
  * nothing of paying is offered then —, 502 `billing_unreachable` when Stripe
  * cannot be read.

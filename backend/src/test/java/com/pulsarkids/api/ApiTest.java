@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.FeedbackRules;
+import com.pulsarkids.api.core.GeoIp;
 import com.pulsarkids.api.core.Json;
 import com.sun.net.httpserver.HttpServer;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
@@ -42,6 +43,10 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ApiTest {
   private static final String ADMIN_KEY = "test-admin-key";
+  /** Visitors' addresses and the countries `GeoIp` answers for them (documentation ranges, RFC 5737). */
+  private static final String PL_ADDRESS = "198.51.100.48";
+  private static final String UA_ADDRESS = "203.0.113.7";
+  private static final String US_ADDRESS = "192.0.2.1";
   private static final String WEBHOOK_SECRET = "whsec_test_secret";
   private static final String LIVE_WEBHOOK_SECRET = "whsec_live_e2e";
   private static final HttpClient HTTP = HttpClient.newHttpClient();
@@ -101,10 +106,12 @@ class ApiTest {
     Env.set("FEEDBACK_FROM", "");
     Env.set("PARENTS_URL", "");
     Env.set("STRIPE_WEBHOOK_SECRET", WEBHOOK_SECRET);
+    GeoIp.fix(Map.of(PL_ADDRESS, "PL", UA_ADDRESS, "UA", US_ADDRESS, "US"));
   }
 
   @AfterAll
   static void stop() throws Exception {
+    GeoIp.fix(null);
     outside.stop(0);
     postgres.close();
   }
@@ -149,7 +156,7 @@ class ApiTest {
   @Test
   @Order(1)
   void healthAnswersAndTellsWhatIsOffered() throws Exception {
-    Answer health = call("GET", "/api/health", null, "x-vercel-ip-country", "pl");
+    Answer health = call("GET", "/api/health", null, "x-forwarded-for", PL_ADDRESS);
     assertEquals(200, health.status());
     assertTrue(health.body().get("ok").asBoolean());
     assertEquals("PL", health.text("country"));
@@ -540,7 +547,7 @@ class ApiTest {
     // The site is counted only by a link that exists; the trial game always.
     assertFalse(call("POST", "/api/health", Map.of("mode", "site", "link", "no-such-link")).body().has("visit"));
     Answer arrival = call("POST", "/api/health", Map.of("mode", "demo", "link", "instahram-bio", "lang", "uk", "referrer", "l.instagram.com"),
-        "x-vercel-ip-country", "UA", "user-agent", "Mozilla/5.0 (iPhone) Mobile", "x-forwarded-for", "203.0.113.7, 10.0.0.1");
+        "user-agent", "Mozilla/5.0 (iPhone) Mobile", "x-forwarded-for", UA_ADDRESS + ", 10.0.0.1");
     assertEquals(8, arrival.body().get("demoMinutes").asInt());
     long visit = arrival.body().get("visit").asLong();
     assertEquals(403, call("PUT", "/api/health", Map.of("visit", visit, "token", "forged", "event", "cta")).status());
@@ -585,11 +592,11 @@ class ApiTest {
     assertFalse(kept.body().at("/availability/items").has("junk"));
     assertEquals(kept.body(), asAdmin("GET", "/api/admin/users?part=availability", null).body());
 
-    JsonNode us = call("GET", "/api/health", null, "x-vercel-ip-country", "US").body().get("availability");
+    JsonNode us = call("GET", "/api/health", null, "x-forwarded-for", US_ADDRESS).body().get("availability");
     assertEquals(json("{'site':['en'],'game':['en']}"), us.get("langs"));
     assertEquals(json("{'hidden':['math:shop'],'soon':[]}"), us.get("games"));
     assertEquals(json("{'hidden':[],'soon':['art']}"), us.get("galaxies"));
-    assertEquals(json("{'hidden':[],'soon':[]}"), call("GET", "/api/health", null, "x-vercel-ip-country", "PL").body().at("/availability/games"));
+    assertEquals(json("{'hidden':[],'soon':[]}"), call("GET", "/api/health", null, "x-forwarded-for", PL_ADDRESS).body().at("/availability/games"));
   }
 
   @Test

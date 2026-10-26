@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
  *          no card, or a code for ever): Family with no payment, with the offer's children
  *   GET  /api/billing/checkout?session=cs_…  → { status, email }   how it ended
  *
- * The region is the visitor's country's (`x-vercel-ip-country`); `region` from
+ * The region is the visitor's country's (by address, `GeoIp`); `region` from
  * the page counts only where the country is not known. The prices are Stripe's,
  * found by the order (`Catalog.order`) — the page never names an amount. A code
  * Stripe does not have active is refused neutrally: 400 `offer_inactive`.

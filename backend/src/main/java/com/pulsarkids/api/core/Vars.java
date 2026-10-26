@@ -26,6 +26,8 @@ public final class Vars {
   public static final String GA_API_SECRET = "GA_API_SECRET";
   /** Another address for Google Analytics' Measurement Protocol (tests; its debug address checks a payload). */
   public static final String GA_ENDPOINT = "GA_ENDPOINT";
+  /** A country-level .mmdb file (DB-IP «IP to Country Lite») — the visitor's country where no edge sends it. */
+  public static final String GEOIP_DB = "GEOIP_DB";
   /** Another address for Google Speech (tests). */
   public static final String GOOGLE_TTS_ENDPOINT = "GOOGLE_TTS_ENDPOINT";
   /** Another address for Google's list of voices (tests). */

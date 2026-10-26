@@ -2,6 +2,7 @@ package com.pulsarkids.api.web;
 
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Env;
+import com.pulsarkids.api.core.GeoIp;
 import com.pulsarkids.api.core.Secrets;
 import com.pulsarkids.api.core.Vars;
 import com.pulsarkids.api.model.ApiError;
@@ -49,11 +50,10 @@ public final class Requests {
     return ip.isEmpty() ? Fields.LOCAL : ip;
   }
 
-  /** The visitor's country (ISO 3166-1 alpha-2) as Vercel's edge saw it, or null off Vercel. */
+  /** The visitor's country (ISO 3166-1 alpha-2) by their address (`GeoIp`), or null. Never from a header: a client could name any. */
   public static String country(HttpServletRequest request) {
-    String header = request.getHeader(Headers.COUNTRY);
-    String country = header == null ? "" : header.toUpperCase();
-    return COUNTRY.matcher(country).matches() ? country : null;
+    String found = GeoIp.country(clientIp(request));
+    return found != null && COUNTRY.matcher(found).matches() ? found : null;
   }
 
   public static String userAgent(HttpServletRequest request) {
