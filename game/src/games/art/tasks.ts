@@ -26,9 +26,10 @@ const focusOf = (board: string): string[] | undefined =>
 
 /**
  * «Змішувач Кольорів» (UI_COLOR_MIX): the content pack's 300 colours
- * (`content/mixer.ts`, 50 steps) — one paint, then two alike, then
- * proportions, three paints, ready tubes, magenta and cyan, glitter, rare
- * names on a fuller table. The pool of a step is every colour opened so far;
+ * (`content/mixer.ts`, 50 steps) in the four stages of the update spec
+ * (TRS 2.7): two base paints → three drops → four drops (proportions, tone)
+ * → five drops and more, and glitter; within a stage familiar names come
+ * first and the table fills up. The pool of a step is every colour opened so far;
  * the shell splits it into new and recalled. Each task brings its ladder of
  * three hints, each also a picture on the board (`boards`), and one fact.
  */

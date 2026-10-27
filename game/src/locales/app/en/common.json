@@ -722,6 +722,9 @@
     "intro": {
       "close": "Close and start",
       "start": "Let’s start!"
+    },
+    "endless": {
+      "intro": "You have walked the whole path — now you are a Master! The game goes on: tasks from every level come mixed together. Play as long as you like!"
     }
   },
   "world": {
@@ -955,7 +958,16 @@
     },
     "shop": {
       "box": "Money box: {have} of {need}",
-      "left": "{left} more"
+      "left": "{left} more",
+      "notes": "Notes",
+      "coins": "Coins"
+    },
+    "day": {
+      "night": "night",
+      "morning": "morning",
+      "day": "afternoon",
+      "evening": "evening",
+      "label": "The strip of the day"
     }
   },
   "map": {

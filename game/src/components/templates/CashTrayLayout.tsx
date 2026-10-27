@@ -182,23 +182,36 @@ export function CashTrayLayout({ payload, callbacks, hintActive, hintRung = -1 }
         </div>
       )}
 
-      <div className={styles.tray}>
-        {order.map((index) => {
-          const value = wallet[index];
-          if (onTray.includes(index)) return null;
-          const tooBig = sorted && value > left;
-          const lit = traced && exact.includes(index);
+      {/* The purse in two parts (TRS 2.6): paper notes in one, coins in the other — each kind of money in its own place. */}
+      <div className={styles.purse}>
+        {(['notes', 'coins'] as const).map((zone) => {
+          const here = order.filter((index) => !onTray.includes(index) && isNote(wallet[index]) === (zone === 'notes'));
+          if (here.length === 0) return null;
           return (
-            <div
-              key={index}
-              className={cn(styles.moneyBtn, tooBig && styles.moneyFaded, lit && 'hint-blink')}
-              style={dnd.styleFor(String(index))}
-              {...dnd.bind(String(index))}
-              onClick={() => add(index)}
-              role="button"
-              aria-label={sumOf(value)}
-            >
-              {face(value)}
+            <div key={zone} className={cn(styles.purseZone, zone === 'notes' ? styles.purseNotes : styles.purseCoins)} role="group" aria-label={t(`tpl.shop.${zone}`)}>
+              <span className={styles.purseLabel} aria-hidden>
+                {t(`tpl.shop.${zone}`)}
+              </span>
+              <div className={styles.tray}>
+                {here.map((index) => {
+                  const value = wallet[index];
+                  const tooBig = sorted && value > left;
+                  const lit = traced && exact.includes(index);
+                  return (
+                    <div
+                      key={index}
+                      className={cn(styles.moneyBtn, tooBig && styles.moneyFaded, lit && 'hint-blink')}
+                      style={dnd.styleFor(String(index))}
+                      {...dnd.bind(String(index))}
+                      onClick={() => add(index)}
+                      role="button"
+                      aria-label={sumOf(value)}
+                    >
+                      {face(value)}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           );
         })}

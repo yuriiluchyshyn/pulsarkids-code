@@ -1,0 +1,82 @@
+/* A hand is drawn pointing at 12 and turned round the centre of the face. */
+.hand {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+}
+
+/* The lit hour hand's halo: a wide bright stroke under it that breathes. */
+.halo {
+  stroke: #fbbf24;
+  animation: clock-halo 0.8s ease-in-out var(--blink-delay, 0s) infinite;
+}
+
+.hourOn {
+  animation: clock-beat 0.8s ease-in-out var(--blink-delay, 0s) infinite;
+}
+
+/* The lit minute hand: a pale trail behind it, and pulses running from the centre to its tip. */
+.trail {
+  stroke: #67e8f9;
+  opacity: 0.55;
+}
+
+.pulse {
+  fill: #fff;
+  stroke: #0891b2;
+  stroke-width: 0.8;
+  opacity: 0;
+  animation: clock-run 0.9s ease-out infinite;
+}
+
+.label {
+  font-size: 8px;
+  font-weight: 800;
+  fill: #0891b2;
+  opacity: 0;
+  animation: clock-label 0.35s ease-out forwards;
+}
+
+@keyframes clock-halo {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes clock-beat {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes clock-run {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes clock-label {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Room for the minutes written round the face. */
+.withLabels {
+  overflow: visible;
+}

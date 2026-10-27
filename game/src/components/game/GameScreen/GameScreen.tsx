@@ -240,7 +240,8 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
           reveal={end.reveal}
           tasks={session.total}
           trial={end.trial}
-          hasNext={config.step < end.maxSteps}
+          // The last step of a walked path goes on as the endless mode.
+          hasNext={end.maxSteps > 1}
           onContinue={onContinue}
           onPlayAgain={onPlayAgain}
           onExit={onExit}

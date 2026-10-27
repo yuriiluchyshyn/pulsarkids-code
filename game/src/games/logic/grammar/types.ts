@@ -1,4 +1,5 @@
 import type { ModuleTexts } from '@/core/game/kernel/types';
+import type { ClockTexts } from './clock';
 
 /** Everything the Logic galaxy says, in one language (see `games/math/grammar/types.ts` for how this works). */
 export interface LogicTexts {
@@ -14,4 +15,6 @@ export interface LogicTexts {
     /** The ten drawn pictures, in the order of `DRAWN` (`content/data.ts`). */
     figures: readonly string[];
   };
+  /** «Котра година?»: what its tasks and its hints say (`grammar/clock.ts`). */
+  clock: ClockTexts;
 }

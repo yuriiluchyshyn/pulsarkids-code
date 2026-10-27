@@ -52,6 +52,9 @@ export type Counting =
   | { kind: 'share'; total: number; parts: number };
 
 /** A time shown on an analogue clock face (`h` 1–12, `m` 0–59). */
+/** What a rung of a ladder of hints does to the answers on the board (`TemplateBase.hintsTrim`). */
+export type HintTrim = 'half' | 'answer' | null;
+
 export interface ClockTime {
   h: number;
   m: number;
@@ -179,6 +182,13 @@ interface TemplateBase {
   hintsScene?: HintScene;
   /** After how many wrong answers the ladder's first rung opens (the game's own rule when absent). */
   hintsAfter?: number;
+  /**
+   * Which rung of the ladder takes answers off a tap-the-answer board, by the rung's place: `half` hides half of
+   * the others, `answer` leaves only the right one, lit. A ladder without it keeps every answer on the board.
+   */
+  hintsTrim?: HintTrim[];
+  /** The ladder's first rung also opens after a long while with no answer (`EXPLAIN_IDLE_MS`), counted as no mistake. */
+  hintsOnIdle?: boolean;
   /**
    * What is read out once the task is solved, as a script: the same sentence
    * as `outro`, beat by beat, with the parts of the board each beat names

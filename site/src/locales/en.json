@@ -39,7 +39,7 @@
       "3": "A balance scale for numbers and a number maze",
       "4": "Tangram, area and perimeter",
       "5": "The shop: counting money and change",
-      "6": "Greater, less, equal — and a clock with hands",
+      "6": "Greater, less, equal: numbers, fractions and measures",
       "7": "Story problems: the shop, friends, the road",
       "title": "Math"
     },
@@ -54,7 +54,7 @@
       "1": "Rhythm and patterns: what comes next",
       "2": "Shadow lotto: find the shadow of the thing",
       "3": "Mirror symmetry: the other half of the picture",
-      "4": "Logic riddles: 150 kinds of puzzles that make you think",
+      "4": "Logic riddles and the clock: what time it is, “half past five” and 17:00",
       "title": "Logic"
     },
     "astronomy": {
@@ -354,11 +354,11 @@
         "div": "The game teaches sharing equally — from 10 ÷ 2 to sums such as 64 ÷ 8. It starts with dividing by 2, then by 4 and by 5, and so on, step after step — twenty-five in all. The answer is picked out of nine numbers, and familiar sums come back in later levels.",
         "mixed": "All four operations, mixed up: the child never knows beforehand what the next sum will ask — adding, taking away, multiplying or dividing. Sixty steps lead from 6 − 6 and 2 × 4 to sums such as 1013 − 210. It is mental-math practice for children who already know each operation by itself.",
         "fractions": "The game leads from a slice of pizza to fractions below zero, in seven stages and a hundred and twenty steps. First the child names the colored part of a pizza, a pie or a chocolate bar; then the other way round: finds the picture for a fraction or colors the right part themselves. After that fractions are added, subtracted, multiplied and divided: two at first, then several, with different bottoms, with whole and mixed numbers, and in the end negative ones. Adding has an animated hint: the pieces travel from one strip to another while a voice reads the fractions in words.",
-        "geometry": "Three skills in one game. First the child builds a picture out of shapes and counts the squares in it. Then comes area — counting the colored squares. At the end of the path the child goes around a shape’s edge to find its perimeter, and looks for the shape with the biggest one. Twenty steps.",
-        "clock": "The game teaches reading a clock with hands. At first the face shows whole hours — 11:00, for example — and the child picks what time it is. Then minutes appear (4:10), and at the end of the path it is the other way round: a time is said in words or written as 17:05, and the child finds the clock that shows it."
+        "geometry": "Three skills in one game. First the child builds a picture out of shapes and counts the squares in it. Then comes area — counting the colored squares. At the end of the path the child goes around a shape’s edge to find its perimeter, and looks for the shape with the biggest one. Twenty steps."
       },
       "logic": {
-        "shadows": "The game trains an eye for shape: a picture has to be recognized by its black outline. At first there are three quite different things, then four and five, and the shadows grow more and more alike — things of one family, later near look-alikes, and with a blurred edge too. Each picture is dragged onto its shadow; a level has five tasks."
+        "shadows": "The game trains an eye for shape: a picture has to be recognized by its black outline. At first there are three quite different things, then four and five, and the shadows grow more and more alike — things of one family, later near look-alikes, and with a blurred edge too. Each picture is dragged onto its shadow; a level has five tasks.",
+        "clock": "The game teaches reading clocks with hands and digital ones over 50 levels. First whole hours (3:00, 5:00), then minutes (3:15, 6:30, 10:10), then the way people say it — “half past five”, “ten to eight” — and at the end the part of the day and 24-hour time: 5:00 in the evening is 17:00. After level 50 tasks from the whole path come mixed."
       },
       "language": {
         "bubbles": "Three games in one, all about Ukrainian letters. First the child pops bubbles with letters in the order they stand in the alphabet. Then words are put together from syllables — “по-мі-дор”, “по-не-ді-лок”. At the end of the path the child hears a word and spells it from letters. Fifty steps, five tasks in every level."

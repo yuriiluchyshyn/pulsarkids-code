@@ -5,6 +5,7 @@ import type { Glyph, PathStar, StarPathPayload } from '@/core/game/templates/typ
 import type { MazeRule } from '@/core/game/templates/validate';
 import { pick, randInt, shuffle, uid } from '@/core/utils/random';
 import { FIGURES } from '@/games/astronomy/content/data';
+import { CONSTELLATIONS } from '../content/constellations';
 import { astronomyTexts } from '@/games/astronomy/grammar';
 import { mathTexts } from '../grammar';
 import { fitting, ruleWords, sampleOf, wall, type Plan, type Sum } from './maze';
@@ -25,8 +26,10 @@ import { fitting, ruleWords, sampleOf, wall, type Plan, type Sum } from './maze'
  *   J 166–185  three steps going round                              4 → 6
  *   K 186–200  every rule, six rays, twelve stars
  *
- * Harder means more rays, a harder rule, traps more like the right star and a longer path. About one path in three
- * runs along the stars of a real constellation («Космічний Навігатор»'s seventeen) and is named at the end.
+ * Harder means more rays, a harder rule and traps more like the right star. Every path runs along the stars of one of
+ * the 88 constellations (`content/constellations.ts`), the next ones in turn — no two alike in a level, all 88
+ * before one comes again among those a step can draw (the longer figures wait for the steps of longer paths) —
+ * and at its end the whole figure lights up with its name.
  */
 export const STAR_STEPS = 200;
 const BLOCKS = [1, 21, 41, 61, 76, 96, 116, 136, 151, 166, 186];
@@ -50,10 +53,10 @@ const fitsPlan = (rule: MazeRule, max: number, close: number, extra: Partial<Pla
   plan: { rule, size: 6, dead: 0, inOrder: false, max, negative: false, close, ...extra },
 });
 
-/** The plan of a step. */
-export function starPlan(step: number): StarPlan {
+/** The plan of a step; `stars` — the path is that long (the constellation it runs along). */
+export function starPlan(step: number, stars?: number): StarPlan {
   const s = Math.max(1, Math.min(STAR_STEPS, Math.round(step)));
-  const length = Math.min(12, 5 + Math.floor((s - 1) / 25));
+  const length = stars ?? Math.min(12, 5 + Math.floor((s - 1) / 25));
   if (s <= 20) {
     const k = [1, 2, 5, 10][Math.floor((s - 1) / 5)];
     return { rule: { kind: 'steps', ops: [['+', k]], start: randInt(0, 10) }, rays: s <= 10 ? 2 : 3, length, close: along(s, 1, 20), negative: false };
@@ -119,7 +122,8 @@ export function starPlan(step: number): StarPlan {
   }
   // K: every block, six rays, the longest paths.
   const from = [20, 40, 59, 75, 95, 115, 135, 150, 165, 185][(s - 186) % 10];
-  return { ...starPlan(from), rays: 6, length: 12, close: 1 };
+  const plan = starPlan(from, stars ?? 12);
+  return { ...plan, rays: 6, length: stars ?? plan.length, close: 1 };
 }
 
 /** The intro of the block a step is in. */
@@ -175,12 +179,14 @@ const deg = (r: number): number => (r * 180) / Math.PI;
 /** Places for the traps around a star: fanned out ahead, away from every star already on the sky. */
 function fanOut(at: Spot, heading: number, taken: Spot[], count: number, avoid: number[]): Spot[] {
   const out: Spot[] = [];
-  for (let guard = 0; guard < 800 && out.length < count; guard += 1) {
-    // Ahead first; a crowded sky (a constellation) lets the traps go any way that is free, a little further out.
+  for (let guard = 0; guard < 1600 && out.length < count; guard += 1) {
+    // Ahead first; a crowded sky (a constellation) lets the traps go any way that is free, a little further out —
+    // and where even that is full, further still, so no star of the way is left with its one right ray.
     const wide = guard >= 300;
+    const far = guard >= 800;
     const a = wide ? (randInt(0, 359) * Math.PI) / 180 : heading + (randInt(-100, 100) * Math.PI) / 180;
-    if (avoid.some((b) => Math.abs(deg(Math.atan2(Math.sin(a - b), Math.cos(a - b)))) < (wide ? 22 : 28))) continue;
-    const r = RAY * (0.75 + Math.random() * (wide ? 0.6 : 0.35));
+    if (avoid.some((b) => Math.abs(deg(Math.atan2(Math.sin(a - b), Math.cos(a - b)))) < (far ? 16 : wide ? 22 : 28))) continue;
+    const r = RAY * (far ? 1.2 + Math.random() * 0.8 : 0.75 + Math.random() * (wide ? 0.6 : 0.35));
     const spot = { x: at.x + r * Math.cos(a), y: at.y + r * Math.sin(a) };
     if ([...taken, ...out].some((t) => dist(t, spot) < (wide ? GAP - 12 : GAP))) continue;
     out.push(spot);
@@ -189,32 +195,8 @@ function fanOut(at: Spot, heading: number, taken: Spot[], count: number, avoid: 
   return out;
 }
 
-/** The way across the sky: each hop turned a little from the last, never square to it, never back onto a star. */
-function wander(length: number): Spot[] {
-  for (let tries = 0; tries < 50; tries += 1) {
-    const spots: Spot[] = [{ x: 0, y: 0 }];
-    let heading = (randInt(0, 359) * Math.PI) / 180;
-    let ok = true;
-    for (let i = 1; i < length && ok; i += 1) {
-      let placed = false;
-      for (let g = 0; g < 60 && !placed; g += 1) {
-        const turn = randInt(-65, 65);
-        if (Math.abs(Math.abs(turn) - 90) < 10) continue;
-        const a = heading + (turn * Math.PI) / 180;
-        const r = RAY * (0.85 + Math.random() * 0.3);
-        const prev = spots[i - 1];
-        const spot = { x: prev.x + r * Math.cos(a), y: prev.y + r * Math.sin(a) };
-        if (spots.some((s) => dist(s, spot) < GAP * 1.3)) continue;
-        spots.push(spot);
-        heading = a;
-        placed = true;
-      }
-      ok = placed;
-    }
-    if (ok) return spots;
-  }
-  return Array.from({ length }, (_, i) => ({ x: i * RAY, y: (i % 2) * 40 }));
-}
+/** The stars of a constellation, its own or those of the figure of «Космічний Навігатор» it is. */
+const figureStars = (c: (typeof CONSTELLATIONS)[number]): [number, number][] => c.stars ?? FIGURES[c.figure ?? 0].stars;
 
 /** The stars of a constellation as a path: its own shape, scaled so a hop is about one ray long. */
 function constellationSpots(stars: [number, number][]): Spot[] {
@@ -229,12 +211,15 @@ function constellationSpots(stars: [number, number][]): Spot[] {
  */
 export function generateStarPath(config: TaskConfig): TaskInstance<StarPathPayload> {
   const T = mathTexts(config.lang);
-  const plan = starPlan(config.step);
+  // The constellation: the next in turn among those no longer than the step's paths (`index` — the task's place in its level).
+  const longest = Math.max(4, starPlan(config.step).length);
+  const fits = CONSTELLATIONS.filter((c) => figureStars(c).length <= longest);
+  const sky = fits[((config.step - 1) * 10 + (config.index ?? randInt(0, 9))) % fits.length];
+  const shape = figureStars(sky);
+  const plan = starPlan(config.step, shape.length);
+  const figure = sky.figure === undefined ? null : FIGURES[sky.figure];
+  const length = shape.length;
   const point = T.maze.point;
-  // Roughly one path in three is a constellation (`index` is the task's place in the level being made).
-  const figureAt = (config.index ?? randInt(0, 2)) % 3 === 1 ? FIGURES.findIndex((f) => f.stars.length >= 4 && f.stars.length <= Math.max(5, plan.length + 3) && Math.random() < 0.5) : -1;
-  const figure = figureAt >= 0 ? FIGURES[figureAt] : null;
-  const length = figure ? figure.stars.length : plan.length;
 
   // The way's numbers, and the traps from each of its stars.
   const way: { label: Glyph[]; check: string; v: number }[] = [];
@@ -283,7 +268,7 @@ export function generateStarPath(config: TaskConfig): TaskInstance<StarPathPaylo
   }
 
   // The sky: the way's stars, then the traps fanned out from each.
-  const spots = figure ? constellationSpots(figure.stars) : wander(length);
+  const spots = constellationSpots(shape);
   const stars: PathStar[] = way.map((w, i) => ({ id: `s${i}`, ...spots[i], label: w.label, check: w.check }));
   const rays: StarPathPayload['rays'] = [];
   const taken: Spot[] = [...spots];
@@ -303,13 +288,16 @@ export function generateStarPath(config: TaskConfig): TaskInstance<StarPathPaylo
     rays.push({ from: `s${i}`, to: `s${i + 1}` });
   }
 
-  const names = figure ? astronomyTexts(config.lang).figure(figureAt) : null;
+  // A figure of «Космічний Навігатор» brings its name and its fact; the others their name alone.
+  const told = figure && sky.figure !== undefined ? astronomyTexts(config.lang).figure(sky.figure) : null;
+  const name = told?.name ?? T.star.sky(sky.id);
   return {
     id: uid('sp'),
-    key: `star:${JSON.stringify(rule.kind === 'steps' ? rule.ops : rule.plan.rule)}:${way.map((w) => w.check).join('|')}`,
+    // One constellation is one question: a level never walks the same figure twice.
+    key: `star:${sky.id}`,
     prompt,
     reward: 2 + Math.floor(config.step / 50),
-    ...(names ? { outro: [`${T.star.found(names.name)} ${names.fact}`] } : {}),
+    outro: [told ? `${T.star.found(name)} ${told.fact}` : T.star.found(name)],
     payload: {
       template: Mechanics.StarPath,
       stars: shuffle(stars),
@@ -321,7 +309,7 @@ export function generateStarPath(config: TaskConfig): TaskInstance<StarPathPaylo
       // Few rays: help after the first wrong star, or the traps run out before the ladder's top.
       ladderAfter: plan.rays <= 4 ? 1 : 2,
       hint: card.text,
-      ...(figure && names ? { constellation: { name: names.name, emoji: figure.emoji } } : {}),
+      constellation: { name, emoji: figure?.emoji ?? sky.emoji },
     },
   };
 }

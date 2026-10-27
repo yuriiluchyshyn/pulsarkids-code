@@ -13,7 +13,7 @@
  *
  * Pure types, no React: generators import them under `node --test`.
  */
-import type { ClockTime, FractionValue } from '@/core/game/templates/types';
+import type { ClockTime, FractionValue, Glyph } from '@/core/game/templates/types';
 import type { GeoSpec } from '@/core/game/templates/geo';
 
 /** One beat of a hint: a sentence, and what is shown while it is said. */
@@ -70,6 +70,21 @@ export interface HintScript {
 export interface ClockScene {
   kind: 'clock';
   time: ClockTime;
+  /**
+   * Where the hands start: when the beat that `show`s `move` comes, they turn from here to `time` (the long hand
+   * walking from 5:00 to 5:30). Once `labels` is shown, the minutes stand written round the face (5, 10, 15…).
+   */
+  from?: ClockTime;
+  /** Drawn only from the beat that `show`s this on (the board has a face of its own until then). */
+  appear?: string;
+}
+
+/** The strip of a whole day — night, morning, day, evening, 0 to 24 — with a mark at `hour24`. */
+export interface DayScene {
+  kind: 'day';
+  hour24: number;
+  /** Drawn only from the beat that `show`s this on. */
+  appear?: string;
 }
 
 /**
@@ -236,4 +251,22 @@ export interface GeoScene {
   art: GeoSpec;
 }
 
-export type HintScene = GeoScene | ClockScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene | ChainScene | SignsScene | ColumnsScene | RowsScene | ShopScene;
+/**
+ * The rule card of a path of numbers («Зоряна Стежка», «Числовий лабіринт»), drawn under its words: a sample of
+ * numbers that fit the rule, or — for a star path that steps — the stars walked so far with every hop written between
+ * them and a «?» after the last hop.
+ */
+export interface RuleCardScene {
+  kind: 'ruleCard';
+  sample?: Glyph[];
+  strip?: { stars: Glyph[][]; hops: string[] };
+}
+
+/** A food cut into `denom` equal slices, none coloured — the hint counts them round, numbering each (`slice:<i>`). */
+export interface PieScene {
+  kind: 'pie';
+  food: string;
+  denom: number;
+}
+
+export type HintScene = PieScene | RuleCardScene | GeoScene | ClockScene | DayScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene | ChainScene | SignsScene | ColumnsScene | RowsScene | ShopScene;

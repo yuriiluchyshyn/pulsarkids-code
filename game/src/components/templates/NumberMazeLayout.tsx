@@ -11,16 +11,18 @@ import { isAdjacent, nextStepTowards } from '@/core/game/templates/validate';
 import { cn } from '@/core/utils/cn';
 import { useHintStage } from '@/components/hints/HintStage';
 import { divisibleHoles } from '@/components/hints/scenes/DivisibleScene';
+import type { HintScene } from '@/core/game/hints/types';
 import { Glyphs, SHAKE, SHAKE_TRANSITION, Stimulus, type LayoutProps } from './parts';
 import styles from './Templates.module.css';
 
 /**
- * The ladder, by wrong steps since the child last moved on: the first is explained (why that cell does not fit); the
- * second opens the rule card, the third the checks of the cells around, the fourth lights the next step.
+ * The ladder of three hints (TRS 2.2), by wrong steps since the child last moved on: the first is explained about
+ * that very cell (for «divides by k»: how many groups of k it makes and what is left over); the second is the rule —
+ * the rule card, said and drawn in the panel under the board; the third is the direct one: the next step lit, and a
+ * check under every cell around the mascot. Any wrong step after that is explained about its cell again.
  */
 const CARD_AT = 2;
-const CHECKS_AT = 3;
-const LIGHT_AT = 4;
+const LIGHT_AT = 3;
 /** Which way a neighbour lies from the mascot. */
 const ARROW = { up: '⬆️', down: '⬇️', left: '⬅️', right: '➡️' } as const;
 
@@ -41,16 +43,16 @@ function about(script: HintScript | undefined, n: number): { script: HintScript;
  * that fit the rule but end in a dead end: walking into one is not a mistake,
  * the child just walks back.
  *
- * Help comes in two stages, and the first is never the answer:
+ * Help is a ladder of three, and the first is never the answer (`CARD_AT`, `LIGHT_AT`):
  *
- *  1. Every wrong step plays the task's help (`payload.help`, a board's
- *     script) about the very number stepped on: what is left over when it is
- *     shared into groups, why that number is not one of the rule's, and the
- *     one rule that tells a multiple of THIS number at a glance. The shell's
- *     stage says it beat by beat, with the part of the picture each beat names
- *     blinking, and holds the board still meanwhile.
- *  2. Only if two more steps go wrong after that does the way out light up —
- *     ONE tile, and then it steps aside: the child walks on alone.
+ *  1. A wrong step plays the task's help (`payload.help`, a board's script)
+ *     about the very number stepped on: how many groups of the divisor it
+ *     makes and what is left over («11 — це 5 по 2, і ще 1 в остачі»), with
+ *     the part of the picture each beat names blinking.
+ *  2. The next wrong step tells the rule — «На 2 діляться числа, що
+ *     закінчуються на 0, 2, 4, 6 або 8» — with its samples, in the panel.
+ *  3. The one after lights the way out — ONE tile, and then it steps aside:
+ *     the child walks on alone.
  */
 export function NumberMazeLayout({ task, payload, callbacks }: LayoutProps<NumberMazePayload>) {
   const { cols, cells, path, open, labels, card, checks, ladder } = payload;
@@ -69,8 +71,7 @@ export function NumberMazeLayout({ task, payload, callbacks }: LayoutProps<Numbe
   const [cracked, setCracked] = useState<number | null>(null);
   // Wrong steps since the child last moved on — what decides which rung of the ladder is open.
   const [slips, setSlips] = useState(0);
-  // The rule card and the checks, once opened, stay for the rest of the maze.
-  const [carded, setCarded] = useState(false);
+  // The checks, once opened, stay for the rest of the maze.
   const [checked, setChecked] = useState(false);
 
   const done = here === finish;
@@ -96,15 +97,13 @@ export function NumberMazeLayout({ task, payload, callbacks }: LayoutProps<Numbe
     setSlips(slip);
     const voiced = saidOf(task);
     const said = voiced.payload as NumberMazePayload;
-    const say = (shown: string | undefined, heard: string | undefined) =>
-      shown && stage?.start({ shown: { beats: [beat(shown)] }, said: heard ? { beats: [beat(heard)] } : undefined, lang: voiced.lang, kind: 'help' });
+    // Every hint is said and shown in the panel under the board — the rule card with its samples too (TRS 1.1).
+    const say = (shown: string | undefined, heard: string | undefined, scene?: HintScene) =>
+      shown && stage?.start({ shown: { beats: [beat(shown)], ...(scene ? { scene } : {}) }, said: heard ? { beats: [beat(heard)] } : undefined, lang: voiced.lang, kind: 'help' });
     if (slip === CARD_AT && card) {
-      setCarded(true);
-      say(card.text, said.card?.text);
-    } else if (slip === CHECKS_AT && checks) {
-      setChecked(true);
-      say(ladder?.checks, said.ladder?.checks);
+      say(card.text, said.card?.text, { kind: 'ruleCard', sample: card.sample });
     } else if (slip === LIGHT_AT) {
+      if (checks) setChecked(true);
       say(ladder?.next, said.ladder?.next);
     } else {
       // Why this cell is not one of the rule's — about it, in the screen's words and the voice's.
@@ -125,14 +124,6 @@ export function NumberMazeLayout({ task, payload, callbacks }: LayoutProps<Numbe
   return (
     <div className="stack">
       <Stimulus payload={payload} onSpeak={callbacks.speakPrompt} />
-      {carded && card && (
-        <motion.div className={styles.mazeCard} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
-          <span>{card.text}</span>
-          <span className={styles.mazeSample}>
-            <Glyphs glyphs={card.sample} />
-          </span>
-        </motion.div>
-      )}
       <div className={styles.maze} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, '--maze-cols': cols } as CSSProperties}>
         {cells.map((value, index) => (
           <motion.button

@@ -20,7 +20,15 @@ export interface ShopJson {
   basketChange: string;
   /** «і» / «and» / «i» — between the last two things of a basket. */
   and: string;
-  hints: Record<'payBox' | 'payBoxMinor' | 'payParts' | 'payGhost' | 'basketRow' | 'basketHops' | 'basketDone' | 'changeNote' | 'changeHops' | 'changeDone' | 'basketChangeRow' | 'more', string>;
+  /** «{count} по {price}» — several of one thing, with the price of one (TRS 2.6). */
+  each: string;
+  /** «{item} за {price}» — one thing with its price. */
+  for: string;
+  /** «Копійка — це дрібна частина гривні…», by currency: the first hint where small change comes in. */
+  minorWhat: Record<string, string>;
+  /** What each stage of the path brings, by stage (1–5). */
+  intros: Record<string, string>;
+  hints: Record<'payBox' | 'payBoxMinor' | 'payParts' | 'payGhost' | 'basketRow' | 'basketHops' | 'basketMinor' | 'basketDone' | 'changeNote' | 'changeHops' | 'changeDone' | 'basketChangeRow' | 'more', string>;
   items: Record<string, ShopItemWords>;
 }
 
@@ -43,8 +51,10 @@ export function shopTexts(J: ShopJson, how: ShopLanguage): ShopTexts {
     if (!w) throw new Error(`shop: no words for «${id}»`);
     return w;
   };
-  const list = (lines: readonly { id: string; count: number }[]): string => {
-    const parts = lines.map((l) => (l.count > 1 ? how.count(l.count, words(l.id)) : how.acc(words(l.id))));
+  // Every thing with what one of it costs: «3 пінгвіни по 25 гривень і машинку за 40 гривень» (TRS 2.6).
+  const list = (lines: readonly { id: string; count: number; price?: string }[]): string => {
+    const named = (l: { id: string; count: number }) => (l.count > 1 ? how.count(l.count, words(l.id)) : how.acc(words(l.id)));
+    const parts = lines.map((l) => (l.price === undefined ? named(l) : l.count > 1 ? fill(J.each, { count: named(l), price: l.price }) : fill(J.for, { item: named(l), price: l.price })));
     return parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} ${J.and} ${parts[parts.length - 1]}`;
   };
   const H = J.hints;
@@ -55,6 +65,8 @@ export function shopTexts(J: ShopJson, how: ShopLanguage): ShopTexts {
     change: (id, price, paid) => upper(fill(J.change, { item: how.one(words(id)), price, paid })),
     changeTray: (id, price, paid) => upper(fill(J.changeTray, { item: how.one(words(id)), price, paid })),
     basketChange: (lines, paid) => fill(J.basketChange, { list: list(lines), paid }),
+    minorWhat: (currency) => J.minorWhat[currency] ?? '',
+    introAt: (stage) => J.intros[String(stage)],
     hints: {
       payBox: (price) => fill(H.payBox, { price }),
       payBoxMinor: (whole, small) => fill(H.payBoxMinor, { whole, small }),
@@ -62,6 +74,7 @@ export function shopTexts(J: ShopJson, how: ShopLanguage): ShopTexts {
       payGhost: H.payGhost,
       basketRow: H.basketRow,
       basketHops: (from, hops) => fill(H.basketHops, { from, hops: hops.map((n) => fill(H.more, { n })).join(', ') }),
+      basketMinor: (whole, small) => fill(H.basketMinor, { whole, small }),
       basketDone: H.basketDone,
       changeNote: (paid, price) => fill(H.changeNote, { paid, price }),
       changeHops: (price, paid, hops) => fill(H.changeHops, { price, paid, hops: hops.map((n) => fill(H.more, { n })).join(', ') }),

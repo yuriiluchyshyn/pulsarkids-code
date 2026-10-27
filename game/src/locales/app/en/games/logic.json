@@ -1008,6 +1008,11 @@
         "label": "Logic Riddles",
         "blurb": "Little stories where you have to think, not count",
         "intro": "Listen to a short story and think. There is no need to count for long here — you have to work it out! If you need to, tap the speaker and I will read the riddle again."
+      },
+      "clock": {
+        "label": "What Time Is It?",
+        "blurb": "Learning to read clocks with hands and digital ones: hours, minutes, “half past five” and 17:00",
+        "intro": "Look at the clock: the short hand shows the hours, the long one the minutes. First whole hours, then minutes, words like “half past five”, and at the end morning, evening and the 24-hour time."
       }
     }
   },
@@ -1056,5 +1061,88 @@
       "Robot",
       "Key"
     ]
+  },
+  "clock": {
+    "say": {
+      "1": "{h} o’clock",
+      "2": "half past {h}",
+      "3": "a quarter past {h}",
+      "4": "a quarter to {next}",
+      "5": "oh {m}"
+    },
+    "say24": {
+      "1": "{h} hundred",
+      "2": "{h} {m}"
+    },
+    "phrase": {
+      "hour": "{h} o’clock",
+      "half": "half past {h}",
+      "past": "{m} past {h}",
+      "to": "{m} to {next}",
+      "quarter": "quarter"
+    },
+    "ampm": {
+      "shown": "{time} {part}",
+      "said": "{time} {part}"
+    },
+    "partsOf": {
+      "night": "AM",
+      "morning": "AM",
+      "day": "PM",
+      "evening": "PM"
+    },
+    "partsSaid": {
+      "night": "at night",
+      "morning": "in the morning",
+      "day": "in the afternoon",
+      "evening": "in the evening"
+    },
+    "parts": {
+      "night": "night",
+      "morning": "morning",
+      "day": "afternoon",
+      "evening": "evening"
+    },
+    "read": "What time is it on the clock?",
+    "find": "Find the clock that shows {time}.",
+    "read24": "What time is it? It is {part} now. Choose the time as a digital clock shows it.",
+    "phraseFind": "Find the clock that shows “{phrase}”.",
+    "phraseRead": "How do people say this time?",
+    "phraseDigital": "“{phrase}” — how is it written in numbers?",
+    "from24": "The clock shows {time}. What time of day is it?",
+    "to24": "It is {time}. How is it written in the 24-hour format?",
+    "yes": "Yes, it is {time}!",
+    "intro": {
+      "hours": "A clock has two hands. The short one shows the hours. When the long hand points straight up, at twelve, it is exactly on the hour. Look where the short hand is pointing!",
+      "half": "When the long hand points down, at six, half an hour has passed. The short hand is then between two numbers.",
+      "quarter": "The long hand on three means fifteen minutes have passed. When it is on nine, forty-five minutes have passed, and there are fifteen left until the next hour.",
+      "minutes": "The long hand shows the minutes. Each number on the clock is five more minutes: one is five, two is ten, three is fifteen.",
+      "phraseHalf": "People often say the time in words. “Half past five” is when half an hour has passed after five o’clock — 5:30.",
+      "phrasePast": "“Quarter past five” is fifteen minutes after five o’clock — 5:15. And “ten past seven” is 7:10.",
+      "phraseTo": "“Quarter to five” means fifteen minutes are left until five o’clock — 4:45. And “ten to eight” is 7:50.",
+      "h24": "After noon, a digital clock keeps counting the hours: 13, 14, 15… all the way to 23. To find such an hour on an ordinary clock, take away 12: 17 take away 12 leaves 5, so 17:00 is five o’clock in the evening — 5 PM.",
+      "to24": "Now the other way round: after noon, add 12 to the hour. 5 PM is 5 + 12 = 17, so 17:00.",
+      "face24": "Now the hands and the digital clock together. Look at the hands and at the part of the day — morning, afternoon, evening or night.",
+      "master": "Now everything is mixed: hours, minutes, morning and evening. Take your time — the short hand first, then the long one."
+    },
+    "hint": {
+      "hour": "The short hand shows the hours. It points at {h}.",
+      "fewer": "Now there are fewer answers. Look at the short hand again.",
+      "answer": "Here is the answer: {time}. Tap it!",
+      "hourMinute": "The short hand shows the hours: {h}. The long minute hand points at {n}, that is {m} minutes.",
+      "hourTop": "The short hand shows the hours: {h}. The long hand on 12 means exactly on the hour, 0 minutes.",
+      "labels": "The minutes are written by every number: 5, 10, 15… The long hand on {n} means {m} minutes.",
+      "half": "Half of the answers are hidden — choose from those that are left.",
+      "phraseHalf": "“{phrase}” means half an hour has passed after {after} o’clock, so it is {time}.",
+      "phrasePast": "“{phrase}” means {m} minutes have passed after {after} o’clock, so it is {time}.",
+      "phraseTo": "“{phrase}” means {m} minutes are left until {before} o’clock, so it is {time}.",
+      "phraseHour": "“{phrase}” is exactly {time}: the long hand is on 12.",
+      "move": "Watch: the long hand goes from {from} to {to}.",
+      "plus12": "After 12 noon we add 12 to the hour: {h} + 12 = {H}. So {twelve} {part} is {time}.",
+      "minus12": "After noon, take 12 away from the hour: {H} − 12 = {h}. So {time} is {twelve} {part}.",
+      "morning": "Before noon the hour stays the same: {twelve} {part} is {time}.",
+      "midnight": "At midnight a digital clock shows 00:00, and at noon 12:00.",
+      "day": "Look at the strip of the day: night, morning, afternoon, evening. {H} is in the {part}."
+    }
   }
 }

@@ -6,6 +6,7 @@ import { beat } from '@/core/game/hints/script';
 import type { PathStar, StarPathPayload } from '@/core/game/templates/types';
 import { cn } from '@/core/utils/cn';
 import { useHintStage } from '@/components/hints/HintStage';
+import type { HintScene } from '@/core/game/hints/types';
 import { Glyphs, Stimulus, type LayoutProps } from './parts';
 import styles from './StarPath.module.css';
 
@@ -22,7 +23,8 @@ const MARGIN = 48;
  *
  * The help climbs a ladder of the board's own, by wrong stars since the child last moved on (`ladderAfter` is the
  * first rung): the rule card with samples (and, for a path that steps, the strip of the stars walked with each hop
- * written on it), then a check beside every star to choose, then the right ray blinking. Any other wrong star is
+ * written on it) — said and drawn in the panel under the board, never above it —, then a check beside every star
+ * to choose, then the right ray blinking. Any other wrong star is
  * explained: «8 + 2 = 10, а треба 8 + 3 = 11». At the end a constellation draws its lines and its stars twinkle one
  * after another, its name under it.
  */
@@ -34,7 +36,6 @@ export function StarPathLayout({ task, payload, callbacks }: LayoutProps<StarPat
   const [at, setAt] = useState(0);
   const [dimmed, setDimmed] = useState<ReadonlySet<string>>(new Set());
   const [slips, setSlips] = useState(0);
-  const [carded, setCarded] = useState(false);
   const [checked, setChecked] = useState(false);
 
   const done = at === path.length - 1;
@@ -43,10 +44,11 @@ export function StarPathLayout({ task, payload, callbacks }: LayoutProps<StarPat
   const right = path[at + 1];
   const lit = !done && slips >= ladderAfter + 2;
 
-  const say = (shown?: string, heard?: string) => {
+  // Every help is said and shown in the panel under the board (TRS 1.1) — the rule card with its picture too.
+  const say = (shown?: string, heard?: string, scene?: HintScene) => {
     if (!shown || !stage) return;
     const voiced = saidOf(task);
-    stage.start({ shown: { beats: [beat(shown)] }, said: heard ? { beats: [beat(heard)] } : undefined, lang: voiced.lang, kind: 'help' });
+    stage.start({ shown: { beats: [beat(shown)], ...(scene ? { scene } : {}) }, said: heard ? { beats: [beat(heard)] } : undefined, lang: voiced.lang, kind: 'help' });
   };
   const heard = saidOf(task).payload as StarPathPayload;
 
@@ -65,8 +67,11 @@ export function StarPathLayout({ task, payload, callbacks }: LayoutProps<StarPat
     const slip = slips + 1;
     setSlips(slip);
     if (slip === ladderAfter) {
-      setCarded(true);
-      say(card.text, heard.card?.text);
+      // The rule with samples — and, for a path that steps, the stars walked with every hop written between them.
+      const rule: HintScene = hops
+        ? { kind: 'ruleCard', strip: { stars: path.slice(0, at + 1).map((id) => byId.get(id)!.label), hops: hops.slice(0, at + 1) } }
+        : { kind: 'ruleCard', sample: card.sample };
+      say(card.text, heard.card?.text, rule);
     } else if (slip === ladderAfter + 1) {
       setChecked(true);
       say(ladder.checks, heard.ladder?.checks);
@@ -78,16 +83,23 @@ export function StarPathLayout({ task, payload, callbacks }: LayoutProps<StarPat
     callbacks.onMistake();
   };
 
-  // The camera: on the star stood on — or, once the path is done, on the whole path.
+  // The camera (TRS 2.1): centred half-way between the star stood on and the middle of the stars to choose from,
+  // zoomed out just enough for all of them to fit — or, once the path is done, on the whole constellation.
   const walked = path.slice(0, at + 1).map((id) => byId.get(id)!);
   const view = useMemo(() => {
-    if (!done) return { x: W / 2 - here.x, y: H / 2 - here.y, scale: 1 };
-    const xs = walked.map((s) => s.x);
-    const ys = walked.map((s) => s.y);
-    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const scale = Math.min(1, (W - MARGIN * 2) / Math.max(1, x1 - x0), (H - MARGIN * 2) / Math.max(1, y1 - y0));
-    return { x: W / 2 - ((x0 + x1) / 2) * scale, y: H / 2 - ((y0 + y1) / 2) * scale, scale };
-  }, [done, here, walked]);
+    const fit = (spots: { x: number; y: number }[], cx: number, cy: number) => {
+      const reach = (key: 'x' | 'y', c: number) => Math.max(1, ...spots.map((p) => Math.abs(p[key] - c)) ) * 2;
+      const scale = Math.min(1, (W - MARGIN * 2) / reach('x', cx), (H - MARGIN * 2) / reach('y', cy));
+      return { x: W / 2 - cx * scale, y: H / 2 - cy * scale, scale };
+    };
+    if (done) {
+      const xs = walked.map((s) => s.x);
+      const ys = walked.map((s) => s.y);
+      return fit(walked, (Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2);
+    }
+    const mid = choices.length ? { x: choices.reduce((a, c) => a + c.x, 0) / choices.length, y: choices.reduce((a, c) => a + c.y, 0) / choices.length } : here;
+    return fit([here, ...choices], (here.x + mid.x) / 2, (here.y + mid.y) / 2);
+  }, [done, here, walked, choices]);
 
   const shown = [...walked, ...choices];
   const lines = [
@@ -98,33 +110,8 @@ export function StarPathLayout({ task, payload, callbacks }: LayoutProps<StarPat
   return (
     <div className="stack">
       <Stimulus payload={payload} onSpeak={callbacks.speakPrompt} />
-      {carded && !done && (
-        <motion.div className={styles.card} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
-          <span>{card.text}</span>
-          {hops ? (
-            <span className={styles.strip}>
-              {walked.map((s, i) => (
-                <span key={s.id} className={styles.stripStep}>
-                  {i > 0 && <small>{hops[i - 1]}</small>}
-                  <b>
-                    <Glyphs glyphs={s.label} />
-                  </b>
-                </span>
-              ))}
-              <span className={styles.stripStep}>
-                <small>{hops[at]}</small>
-                <b>?</b>
-              </span>
-            </span>
-          ) : (
-            <span className={styles.sample}>
-              <Glyphs glyphs={card.sample} />
-            </span>
-          )}
-        </motion.div>
-      )}
       <div className={styles.sky} style={{ aspectRatio: `${W} / ${H}` } as CSSProperties}>
-        <motion.div className={styles.world} animate={{ x: view.x, y: view.y, scale: view.scale }} transition={{ type: 'spring', stiffness: 70, damping: 16 }}>
+        <motion.div className={styles.world} animate={{ x: view.x, y: view.y, scale: view.scale }} transition={{ duration: 0.75, ease: [0.45, 0, 0.25, 1] }}>
           <svg className={styles.rays} width={1} height={1} aria-hidden>
             {lines.map((l, i) => (
               <line
@@ -144,7 +131,9 @@ export function StarPathLayout({ task, payload, callbacks }: LayoutProps<StarPat
               <button
                 key={s.id}
                 type="button"
-                className={cn(styles.star, chosen && styles.starGold, s.id === here.id && !done && styles.starHere, dimmed.has(s.id) && styles.starDim, done && constellation && styles.twinkle)}
+                // Three states (TRS 2.1): a star of the figure joined (Active), one to choose (Selectable), any other (Default).
+                data-state={chosen ? 'active' : !done && !dimmed.has(s.id) ? 'selectable' : 'default'}
+                className={cn(styles.star, s.id === here.id && !done && styles.starHere, done && constellation && styles.twinkle)}
                 style={{ left: s.x, top: s.y, '--twinkle-delay': `${Math.max(0, n) * 0.18}s` } as CSSProperties}
                 onClick={() => tap(s)}
                 aria-label={s.check}

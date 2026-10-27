@@ -13,6 +13,8 @@ export interface StarJson {
   next: string;
   found: string;
   intros: Record<string, string>;
+  /** The names of the constellations, by their IAU abbreviation (`content/constellations.ts`). */
+  sky: Record<string, string>;
 }
 
 /** The same machine for every language: a language brings only its words. */
@@ -26,5 +28,6 @@ export function starTexts(J: StarJson): StarTexts {
     next: J.next,
     found: (name) => fill(J.found, { name }),
     introAt: (step) => J.intros[String(step)],
+    sky: (id) => J.sky[id] ?? id,
   };
 }

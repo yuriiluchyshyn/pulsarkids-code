@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
 import { blinkProps, useHintFocus } from '@/components/hints/HintStage';
-import type { GridChoicePayload } from '@/core/game/templates/types';
+import type { GridChoicePayload, HintTrim } from '@/core/game/templates/types';
 import { cn } from '@/core/utils/cn';
 import { CardFace, SHAKE, SHAKE_TRANSITION, Stimulus, type LayoutProps } from './parts';
 import { useRuleLesson } from './RuleLesson';
@@ -13,13 +13,14 @@ import styles from './Templates.module.css';
  * one alternative, so the second look is a real choice, not a give-away —
  * unless the task brings a counting model (`payload.counting`), a picture
  * of its clues (`payload.clue`) or a ladder of hints (`payload.hints`): then
- * every answer stays, and the card a rung names blinks while it is said.
+ * every answer stays, and the card a rung names blinks while it is said — unless the ladder says which rung
+ * takes answers off (`hintsTrim`: half of the others, then all but the right one).
  * When the task has an unknown drawn in it (the «?» of a sum, the ❓ of a word
  * problem) and the answers are plain numbers, the right one flies into it.
  * A task that stands on a rule (`payload.lesson`: the order of operations,
  * brackets) teaches it the first time, and again when its trap is tapped.
  */
-export function GridChoiceLayout({ task, payload, callbacks, hintActive }: LayoutProps<GridChoicePayload>) {
+export function GridChoiceLayout({ task, payload, callbacks, hintActive, hintRung = -1 }: LayoutProps<GridChoicePayload>) {
   const { options, correctId, cols } = payload;
   const lesson = useRuleLesson(task, callbacks);
   const [solved, setSolved] = useState(false);
@@ -30,12 +31,22 @@ export function GridChoiceLayout({ task, payload, callbacks, hintActive }: Layou
   const [flight, setFlight] = useState<{ text: string; from: DOMRect; to: DOMRect } | null>(null);
   const [landed, setLanded] = useState<string | undefined>(undefined);
 
+  // The rungs opened so far that take answers off the board (`hintsTrim`): the strongest of them.
+  const trim = payload.hintsTrim?.slice(0, hintRung + 1).reduce<HintTrim>((most, t) => (t === 'answer' || most === 'answer' ? 'answer' : t ?? most), null) ?? null;
   const kept = useMemo(() => {
+    if (payload.hintsTrim) {
+      if (!hintActive || !trim) return null;
+      if (trim === 'answer') return new Set([correctId]);
+      // Half of the others go — the ones already tried first, so what stays is still a choice to make.
+      const others = options.filter((o) => o.id !== correctId);
+      const ordered = [...others.filter((o) => !tried.includes(o.id)), ...others.filter((o) => tried.includes(o.id))];
+      return new Set([correctId, ...ordered.slice(0, Math.floor(others.length / 2)).map((o) => o.id)]);
+    }
     // A task with something to count, a clue picture or a ladder of hints keeps every answer: that is the help.
     if (!hintActive || payload.counting || payload.clue || payload.hints?.length) return null;
     const other = options.find((o) => o.id !== correctId && !tried.includes(o.id)) ?? options.find((o) => o.id !== correctId);
     return new Set([correctId, other?.id]);
-  }, [hintActive]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hintActive, trim]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (id: string, button: HTMLElement) => {
     if (solved) return;

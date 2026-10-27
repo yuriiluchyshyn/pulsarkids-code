@@ -39,7 +39,7 @@
       "3": "Matematyczna waga i liczbowy labirynt",
       "4": "Tangram, pole i obwód",
       "5": "Sklep: liczenie pieniędzy i reszty",
-      "6": "Większe, mniejsze, równe i zegar ze wskazówkami",
+      "6": "Większe, mniejsze, równe: liczby, ułamki i miary",
       "7": "Zadania z treścią: sklep, przyjaciele, droga",
       "title": "Matematyka"
     },
@@ -54,7 +54,7 @@
       "1": "Rytm i wzory: co będzie dalej",
       "2": "Lotto z cieniami: znajdź cień przedmiotu",
       "3": "Lustrzana symetria: druga połówka obrazka",
-      "4": "Zagadki logiczne: 150 rodzajów łamigłówek, przy których trzeba pomyśleć",
+      "4": "Zagadki logiczne i zegar: która godzina, „wpół do szóstej” i 17:00",
       "title": "Logika"
     },
     "astronomy": {
@@ -360,11 +360,11 @@
         "div": "Gra uczy dzielenia po równo — od 10 : 2 do przykładów takich jak 64 : 8. Najpierw dzieli się przez 2, potem przez 4 i 5, i tak krok po kroku — w sumie jest ich dwadzieścia pięć. Odpowiedź wybiera się spośród dziewięciu liczb, a znajome przykłady wracają w kolejnych poziomach.",
         "mixed": "Wszystkie cztery działania na zmianę: dziecko nie wie z góry, co trzeba będzie zrobić — dodać, odjąć, pomnożyć czy podzielić. Sześćdziesiąt kroków prowadzi od 6 − 6 i 2 × 4 do przykładów takich jak 1013 − 210. To trening rachunku pamięciowego dla dzieci, które znają już każde działanie z osobna.",
         "fractions": "Gra prowadzi od kawałka pizzy do ułamków poniżej zera, w siedmiu etapach i stu dwudziestu krokach. Najpierw dziecko nazywa zamalowaną część pizzy, placka lub tabliczki czekolady, potem na odwrót: znajduje obrazek do ułamka albo samo zamalowuje właściwą część. Dalej ułamki się dodaje, odejmuje, mnoży i dzieli: najpierw dwa, potem kilka, o różnych mianownikach, z liczbami całymi i mieszanymi, a na końcu ujemne. Do dodawania jest animowana podpowiedź: kawałki przejeżdżają z jednego paska na drugi, a głos czyta ułamki słowami.",
-        "geometry": "Trzy umiejętności w jednej grze. Najpierw dziecko układa obrazek z figur i liczy w nim kwadraty. Potem liczy pole — zamalowane kratki. Na końcu drogi obchodzi figurę wzdłuż brzegu, żeby znaleźć obwód, i szuka figury, która ma największy. Dwadzieścia kroków.",
-        "clock": "Gra uczy odczytywania zegara ze wskazówkami. Na początku tarcza pokazuje pełne godziny — na przykład 11:00 — i trzeba wybrać, która to godzina. Potem pojawiają się minuty (4:10), a na końcu drogi jest odwrotnie: godzina jest podana słowami albo zapisana jako 17:05, a dziecko szuka zegara, który ją pokazuje."
+        "geometry": "Trzy umiejętności w jednej grze. Najpierw dziecko układa obrazek z figur i liczy w nim kwadraty. Potem liczy pole — zamalowane kratki. Na końcu drogi obchodzi figurę wzdłuż brzegu, żeby znaleźć obwód, i szuka figury, która ma największy. Dwadzieścia kroków."
       },
       "logic": {
-        "shadows": "Gra ćwiczy wyczucie kształtu: obrazek trzeba rozpoznać po jego czarnej sylwetce. Najpierw są to trzy zupełnie różne rzeczy, potem cztery i pięć, a cienie stają się coraz bardziej podobne — rzeczy z jednej rodziny, później niemal sobowtóry, i to z rozmytym brzegiem. Obrazek przeciąga się na jego cień; w poziomie jest pięć zadań."
+        "shadows": "Gra ćwiczy wyczucie kształtu: obrazek trzeba rozpoznać po jego czarnej sylwetce. Najpierw są to trzy zupełnie różne rzeczy, potem cztery i pięć, a cienie stają się coraz bardziej podobne — rzeczy z jednej rodziny, później niemal sobowtóry, i to z rozmytym brzegiem. Obrazek przeciąga się na jego cień; w poziomie jest pięć zadań.",
+        "clock": "Gra uczy odczytywania zegara ze wskazówkami i elektronicznego w 50 poziomach. Najpierw pełne godziny (3:00, 5:00), potem minuty (3:15, 6:30, 10:10), dalej to, jak mówi się na co dzień — „wpół do szóstej”, „za dziesięć ósma” — a na końcu pora dnia i czas 24-godzinny: 5:00 wieczorem to 17:00. Po 50. poziomie zadania z całej drogi przychodzą na zmianę."
       },
       "language": {
         "bubbles": "Trzy gry w jednej, wszystkie o ukraińskich literach. Najpierw dziecko przebija bańki z literami w takiej kolejności, w jakiej stoją w alfabecie. Potem układa słowa z sylab — „по-мі-дор”, „по-не-ді-лок”. Na końcu drogi słucha słowa i samo układa je z liter. Pięćdziesiąt kroków, w każdym poziomie pięć zadań."

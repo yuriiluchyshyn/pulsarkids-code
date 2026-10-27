@@ -8,12 +8,15 @@ import { SayLine } from './SayLine';
 import { AlphabetScene } from './scenes/AlphabetScene';
 import { ChainScene } from './scenes/ChainScene';
 import { ColumnsScene } from './scenes/ColumnsScene';
+import { DayScene } from './scenes/DayScene';
 import { DivisibleScene } from './scenes/DivisibleScene';
 import { LiftScene } from './scenes/LiftScene';
 import { RowsScene } from './scenes/RowsScene';
 import { ShopScene } from './scenes/ShopScene';
 import { GeoArt } from '@/components/templates/GeoArt';
+import { PieFood } from '@/components/templates/PieFood';
 import { SignsScene } from './scenes/SignsScene';
+import { RuleCardScene } from './scenes/RuleCardScene';
 import { StripsScene } from './scenes/StripsScene';
 import styles from './HintPanel.module.css';
 
@@ -21,7 +24,13 @@ import styles from './HintPanel.module.css';
 function Scene({ scene, holes, show, round }: { scene: HintScene; holes?: Record<string, string | number>; show?: string; round: number }) {
   switch (scene.kind) {
     case 'clock':
-      return <ClockFace time={scene.time} className={styles.clock} hints />;
+      return <ClockFace time={scene.time} className={styles.clock} hints labels={show === 'labels'} from={show === 'move' ? scene.from : undefined} />;
+    case 'day':
+      return <DayScene scene={scene} />;
+    case 'pie':
+      return <PieFood food={scene.food} denom={scene.denom} filled={0} />;
+    case 'ruleCard':
+      return <RuleCardScene scene={scene} />;
     case 'strips':
       return <StripsScene scene={scene} show={show} round={round} />;
     case 'divisible':
@@ -49,6 +58,9 @@ function Scene({ scene, holes, show, round }: { scene: HintScene; holes?: Record
   }
 }
 
+/** Has a beat said so far brought this part of the scene out (`show`)? */
+const shownSoFar = (beats: readonly { show?: string }[], part: string): boolean => beats.some((b) => b.show === part);
+
 /**
  * The help under the board, for whatever script is on the stage: its picture,
  * and its beats coming out one at a time as they are said — the one being
@@ -68,7 +80,7 @@ export function HintPanel() {
 
   return (
     <div className={styles.panel}>
-      {play.shown.scene && (
+      {play.shown.scene && (!('appear' in play.shown.scene) || !play.shown.scene.appear || shownSoFar(out, play.shown.scene.appear)) && (
         <div className={styles.scene}>
           <Scene scene={play.shown.scene} holes={play.holes} show={show} round={round} />
         </div>

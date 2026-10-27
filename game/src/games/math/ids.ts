@@ -16,7 +16,6 @@ export const MATH_SUB = {
   maze: 'maze',
   shop: 'shop',
   compare: 'compare',
-  clock: 'clock',
   wordProblems: 'word_problems',
   starPath: 'star_path',
 } as const;

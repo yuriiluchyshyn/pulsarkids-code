@@ -1,0 +1,82 @@
+/* The strip of a day (`DayScene.tsx`). */
+.scene {
+  width: min(100%, 340px);
+  margin: 0 auto;
+  padding: 0 10px;
+}
+
+.strip {
+  position: relative;
+  height: 52px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.part {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.part small {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.part[data-part='night'] {
+  background: #312e81;
+  color: #e0e7ff;
+}
+
+.part[data-part='morning'] {
+  background: #fde68a;
+}
+
+.part[data-part='day'] {
+  background: #7dd3fc;
+}
+
+.part[data-part='evening'] {
+  background: #a78bfa;
+  color: #1e1b4b;
+}
+
+/* The hour of the task: a bright needle across the strip, carried by a layer as wide as the strip. */
+.track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #f97316;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.hours {
+  position: relative;
+  height: 18px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--surface-ink);
+}
+
+.hours span {
+  position: absolute;
+  transform: translateX(-50%);
+}

@@ -6,7 +6,6 @@ import { generateMaze } from './generators/maze';
 import { generateStarPath } from './generators/star';
 import { generateShop } from './generators/shop';
 import { generateCompare } from './generators/compare';
-import { generateClock } from './generators/clock';
 import { generateWordProblem } from './generators/wordProblems';
 import { MATH_SUB } from './ids';
 import { buildArithmeticLevel, buildFractionsLevel, FRACTIONS_PACK_FROM, generateArithmetic, generateFractionsExtra, isArithmeticGame } from './generators/arithmetic';
@@ -47,8 +46,6 @@ export function generateTask(config: TaskConfig): TaskInstance {
       return generateCompare(config);
     case MATH_SUB.wordProblems:
       return generateWordProblem(config);
-    case MATH_SUB.clock:
-      return generateClock(config);
     default:
       throw new Error(`math: no tasks for «${config.subCategoryId}»`);
   }

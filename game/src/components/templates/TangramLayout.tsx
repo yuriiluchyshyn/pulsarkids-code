@@ -1,6 +1,6 @@
 import { useT } from '@/core/translator';
 import { useState, type CSSProperties } from 'react';
-import { blinkProps, useHintFocus } from '@/components/hints/HintStage';
+import { useHintFocus } from '@/components/hints/HintStage';
 import { useSound } from '@/core/audio/useSound';
 import type { TangramPayload, TangramPiece } from '@/core/game/templates/types';
 import { cn } from '@/core/utils/cn';
@@ -41,23 +41,29 @@ export function PieceShape({ piece, className, fill, style }: { piece: Pick<Tang
   }
 }
 
+/**
+ * The light behind a piece while a beat names it (TRS 2.3): the same shape a little bigger, in a bright yellow that
+ * pulses — so «три круглі пелюстки» lights exactly the three circles, one beat after another.
+ */
+export function PieceGlow({ piece, order }: { piece: Pick<TangramPiece, 'shape' | 'size'>; order: number }) {
+  return <PieceShape piece={{ ...piece, size: piece.size * 1.22 }} fill="#fde047" className="piece-glow" style={{ '--blink-delay': `${order * 0.22}s` } as CSSProperties} />;
+}
+
 /** Two pieces are interchangeable when they are the same shape and size. */
 const fits = (a: TangramPiece, b: TangramPiece) => a.shape === b.shape && a.size === b.size;
 
 /**
  * One place of the figure: a dashed outline until a piece fills it. Once the
- * figure is finished and read out, the place blinks while its part is named
+ * figure is finished and read out, the place glows while its part is named
  * («…три круглі пелюстки — на стеблі», `piece:<id>`).
  */
 function Outline({ outline, by, guided }: { outline: TangramPiece; by?: TangramPiece; guided: boolean }) {
-  const lit = blinkProps(useHintFocus(`piece:${outline.id}`));
+  const lit = useHintFocus(`piece:${outline.id}`);
   return (
-    <PieceShape
-      piece={outline}
-      fill={by ? by.color : undefined}
-      className={cn(by ? styles.tangramFilled : styles.tangramOutline, !by && guided && styles.tangramGuide, lit.className)}
-      style={lit.style}
-    />
+    <>
+      {lit !== null && <PieceGlow piece={outline} order={lit} />}
+      <PieceShape piece={outline} fill={by ? by.color : undefined} className={cn(by ? styles.tangramFilled : styles.tangramOutline, !by && guided && styles.tangramGuide)} />
+    </>
   );
 }
 

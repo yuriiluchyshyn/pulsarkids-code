@@ -1400,10 +1400,6 @@
         "blurb": "Put the right sign between two numbers: whole numbers, negatives, decimals, fractions and sums",
         "intro": "Let’s compare! The “greater than” and “less than” sign looks like a bird’s beak: it is always open toward the bigger number. And if both sides are the same, we put “equals”. Further along the path come “greater than or equal to” and “less than or equal to”, negative numbers, decimals and fractions."
       },
-      "clock": {
-        "label": "What Time Is It?",
-        "blurb": "Learning to read a clock with hands"
-      },
       "star_path": {
         "label": "Star Path",
         "blurb": "From star to star: pick the ray with the right number and lay a path across the sky",
@@ -1523,7 +1519,7 @@
     },
     "pick": "Find the picture with {a} colored in.",
     "pickHints": [
-      "The bottom number says how many parts there are: {d}.",
+      "The bottom number (the denominator) shows how many equal parts the whole is cut into.",
       "Look for the picture with as many parts as the bottom number says: {d} of them.",
       "The top number says how many are colored in: {n}. Here is the right picture."
     ],
@@ -6640,46 +6636,6 @@
       }
     }
   },
-  "clock": {
-    "say": {
-      "1": "{h} o’clock",
-      "2": "half past {h}",
-      "3": "a quarter past {h}",
-      "4": "a quarter to {next}",
-      "5": "oh {m}"
-    },
-    "intro": {
-      "hours": "A clock has two hands. The short one shows the hours. When the long hand points straight up, at twelve, it is exactly on the hour. Look where the short hand is pointing!",
-      "half": "When the long hand points down, at six, half an hour has passed. The short hand is then between two numbers.",
-      "quarter": "The long hand on three means a quarter of an hour has passed. And when it is on nine, there is a quarter left until the next hour.",
-      "minutes": "The long hand shows the minutes. Each number on the clock is five more minutes: one is five, two is ten, three is fifteen.",
-      "h24": "After noon, a digital clock keeps counting the hours: 13, 14, 15… all the way to 23. To find such an hour on an ordinary clock, take away 12: 15 take away 12 leaves 3, so 15:00 is three o’clock in the afternoon.",
-      "h24minutes": "Now the 24-hour times have minutes too. First find the hour with the short hand, then the minutes with the long one."
-    },
-    "yes": "Yes, it is {time}!",
-    "find": "Find the clock that shows {time}.",
-    "read": "What time is it on the clock?",
-    "say24": {
-      "1": "{h} hundred",
-      "2": "{h} {m}"
-    },
-    "read24": "What time is it? It is {part} now. Choose the time as a digital clock shows it.",
-    "parts": {
-      "morning": "morning",
-      "day": "afternoon",
-      "evening": "evening"
-    },
-    "explain": {
-      "hourOn": "The short hand shows the hours. It points at {h}.",
-      "hourPast": "The short hand shows the hours. It has passed {h}: the hour is {h}.",
-      "minuteTop": "The long hand shows the minutes. It points at 12: exactly on the hour.",
-      "minuteCount": "The long hand shows the minutes. Count in fives: {count}.",
-      "minuteTimes": "The long hand shows the minutes. It points at {n}: that is {m} minutes.",
-      "afternoon": "After noon: 12 and {h} more make {H}.",
-      "morning": "Before noon the hour stays the same — {H}.",
-      "so": "So the time is {time}."
-    }
-  },
   "maze": {
     "negatives": " Now there are negative numbers here too — with a minus sign. They divide in just the same way: minus twelve can be divided by three, because twelve can be divided by three.",
     "deadEnds": " The maze has grown, and it has dead ends: if the road stops, go back and try another way.",
@@ -6700,9 +6656,8 @@
       "pair": "Numbers that divide by {k} divide by {a} and by {b}.",
       "count": "For {k}, count in {k}s: {k}, {k2}, {k3} and on.",
       "left": "{n} is {times} lots of {k}, and {left} is left over.",
+      "small": "{n} is less than {k}: not even one lot of {k}, so all {n} is left over.",
       "exact": "{n} is exactly {times} lots of {k}.",
-      "whyEnding": "But {n} ends in {mark}.",
-      "whyDigits": "The digits of {n} add up to {mark}, and {mark} does not divide by {k}.",
       "or": " or "
     },
     "rules": {
@@ -6744,25 +6699,30 @@
       "prime": "{v} = {x} × {y}, so it is not prime."
     },
     "intros": {
-      "31": "New rules: even and odd numbers, and then numbers between two limits.",
-      "46": "Now we divide by big numbers: 11, 12, 15, 20, 25, 50 and 100.",
-      "66": "Now the cells hold problems! Step on the ones that make the number you need.",
-      "101": "Now the cells hold fractions. Step on the ones equal to the one you need.",
-      "121": "Now there are two rules at once: a number has to fit both.",
-      "141": "Now there are negative numbers too: look at the sign and at the number.",
-      "156": "New rules: square numbers and prime numbers.",
-      "176": "Now all the rules together — each maze has its own."
+      "1": "Only one path leads from start to finish. The cells hold sums and differences up to 20 — step only on the ones that make the number you need.",
+      "16": "A new rule: step on the numbers that divide by the given number with nothing left over — 2, 5, 10, then 3, 4 and all the way to 9.",
+      "41": "New rules: even and odd numbers, and then numbers between two limits.",
+      "56": "Problems again, now times-table multiplying and dividing, and then adding and taking away up to 100.",
+      "76": "Now the maze has adding and multiplying together. And then two operations in one problem: multiply first, then add.",
+      "96": "Now the cells hold fractions. Step on the ones equal to the one you need.",
+      "116": "Now there are two rules at once: a number has to fit both.",
+      "136": "Now there are negative numbers too: look at the sign and at the number.",
+      "151": "New rules: square numbers and prime numbers.",
+      "166": "Now big numbers — past 100: dividing by 11, 12, 15, 20, 25, 50 and 100, even and odd numbers and numbers between limits.",
+      "181": "The top level: problems with brackets — what is in the brackets comes first — and problems with numbers past 100."
     },
     "point": "."
   },
   "shop": {
     "pay": "The {item} costs {price}. Put exactly that much on the tray.",
-    "basket": "How much do you pay for {list}?",
-    "basketPay": "Pay for {list}. Put on the tray what it all costs.",
+    "basket": "You buy {list}. How much do you pay for it all?",
+    "basketPay": "You buy {list}. Put on the tray what it all costs together.",
     "change": "The {item} costs {price}. You pay {paid}. How much change do you get?",
     "changeTray": "The {item} costs {price}, and the customer pays {paid}. Put the change on the tray.",
     "basketChange": "You buy {list}. You pay {paid}. How much change do you get?",
     "and": "and",
+    "each": "{count} at {price} each",
+    "for": "{item} for {price}",
     "hints": {
       "payBox": "Fill the money box exactly up to the line. The line says {price}.",
       "payBoxMinor": "Fill both money boxes: {whole} in the first, {small} in the second.",
@@ -6775,7 +6735,8 @@
       "changeHops": "The price is {price}, the note is {paid}. Count up: {hops}.",
       "changeDone": "Here it is — the change.",
       "basketChangeRow": "First add up the prices. Then count the change: {paid} was paid.",
-      "more": "{n} more"
+      "more": "{n} more",
+      "basketMinor": "First add up the big money: {whole}. Then the small change: {small}."
     },
     "items": {
       "car": {
@@ -7042,6 +7003,19 @@
         "one": "toy panda",
         "many": "toy pandas"
       }
+    },
+    "minorWhat": {
+      "UAH": "A kopiyka is a small part of a hryvnia. 100 kopiykas make 1 hryvnia.",
+      "EUR": "A cent is a small part of a euro. 100 cents make 1 euro.",
+      "USD": "A cent is a small part of a dollar. 100 cents make 1 dollar.",
+      "GBP": "A penny is a small part of a pound. 100 pence make 1 pound.",
+      "PLN": "A grosz is a small part of a zloty. 100 groszy make 1 zloty."
+    },
+    "intros": {
+      "2": "Now there is small change too. A small coin is a part of the big money: 100 of them make 1.",
+      "3": "Now big purchases — 100 and more, with small change again.",
+      "4": "Now you are the seller: the buyer gives a note, and you count the change.",
+      "5": "The hardest: several of the same thing at a price each, big sums and change."
     }
   },
   "geometry": {
@@ -7892,7 +7866,9 @@
       "viewWhat": "From above you see only the top of each stack of cubes.",
       "penHow": "The board counts for you: watch the area and the perimeter as you colour.",
       "almost": "Here is the right answer.",
-      "halfHow": "Two halves make one whole cell."
+      "halfHow": "Two halves make one whole cell.",
+      "countSample": "Look at the sample — this is the very shape you are looking for in the picture.",
+      "half": "Half of the answers are hidden — choose from those that are left."
     },
     "intros": {
       "21": "Now let’s learn what shapes are called: a rhombus, a trapezoid, a hexagon and their friends.",
@@ -8254,6 +8230,79 @@
       "151": "The path goes below zero: now there are negative numbers.",
       "166": "Now there are three steps, going round in turn.",
       "186": "Now all the rules together, and as many as six rays."
+    },
+    "sky": {
+      "Tau": "Taurus",
+      "Cyg": "Cygnus",
+      "Lep": "Lepus",
+      "Peg": "Pegasus",
+      "Aql": "Aquila",
+      "Aur": "Auriga",
+      "Lib": "Libra",
+      "Her": "Hercules",
+      "Boo": "Boötes",
+      "Tri": "Triangulum",
+      "Cnc": "Cancer",
+      "Lyn": "Lynx",
+      "Vir": "Virgo",
+      "Equ": "Equuleus",
+      "Per": "Perseus",
+      "Psc": "Pisces",
+      "CMi": "Canis Minor",
+      "CMa": "Canis Major",
+      "Col": "Columba",
+      "Cap": "Capricornus",
+      "Aqr": "Aquarius",
+      "Sgr": "Sagittarius",
+      "Oph": "Ophiuchus",
+      "Ser": "Serpens",
+      "And": "Andromeda",
+      "Cet": "Cetus",
+      "Eri": "Eridanus",
+      "Cen": "Centaurus",
+      "Car": "Carina",
+      "Vel": "Vela",
+      "Pup": "Puppis",
+      "Gru": "Grus",
+      "Phe": "Phoenix",
+      "Pav": "Pavo",
+      "Tuc": "Tucana",
+      "Ind": "Indus",
+      "PsA": "Piscis Austrinus",
+      "Scl": "Sculptor",
+      "For": "Fornax",
+      "Hor": "Horologium",
+      "Ret": "Reticulum",
+      "Dor": "Dorado",
+      "Pic": "Pictor",
+      "Cae": "Caelum",
+      "Men": "Mensa",
+      "Vol": "Volans",
+      "Cha": "Chamaeleon",
+      "Mus": "Musca",
+      "Aps": "Apus",
+      "Oct": "Octans",
+      "Hyi": "Hydrus",
+      "TrA": "Triangulum Australe",
+      "Cir": "Circinus",
+      "Nor": "Norma",
+      "Ara": "Ara",
+      "Tel": "Telescopium",
+      "CrA": "Corona Australis",
+      "Lup": "Lupus",
+      "Mic": "Microscopium",
+      "Sct": "Scutum",
+      "Vul": "Vulpecula",
+      "Lac": "Lacerta",
+      "Cam": "Camelopardalis",
+      "CVn": "Canes Venatici",
+      "Com": "Coma Berenices",
+      "LMi": "Leo Minor",
+      "Sex": "Sextans",
+      "Crt": "Crater",
+      "Mon": "Monoceros",
+      "Pyx": "Pyxis",
+      "Ant": "Antlia"
     }
   }
 }

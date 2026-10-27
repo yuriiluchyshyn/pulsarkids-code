@@ -26,7 +26,7 @@ const rulesChecked = new Set();
 
 /** The holes a board fills its script with, by the kind of picture it is drawn on — and nothing else. */
 const BOARD_HOLES = {
-  divisible: ['n', 'times', 'left', 'mark', 'off', 'parted', 'whole'],
+  divisible: ['n', 'times', 'left', 'mark', 'off', 'parted', 'small', 'whole'],
   alphabet: ['next', 'N', 'prev', 'P', 'nextId', 'started'],
 };
 /** What a help may make blink, by the start of its id. */
@@ -35,11 +35,12 @@ const STRIP_STAGES = ['first', 'second', 'cut', 'move', 'total', 'reduced'];
 const TONES = ['hour', 'minute', 'day', 'sum'];
 
 /** Every id a part of this task's board answers to, by kind — what a beat may name. */
-function partsOf(p) {
+function partsOf(p, scene) {
   const pieces = [...(p.pieces ?? []), ...(p.stimulus?.pieces ?? [])].map((x) => x.id);
   const bubbles = [...(p.bubbles ?? []), ...(p.extras ?? [])].map((x) => x.id);
   return {
-    slice: p.stimulus?.pie ? p.stimulus.pie.denom : 0,
+    // a pie on the board, or the one the hint panel draws
+    slice: p.stimulus?.pie ? p.stimulus.pie.denom : scene?.kind === 'pie' ? scene.denom : 0,
     glyph: p.stimulus?.glyphs ? p.stimulus.glyphs.length : 0,
     piece: new Set(pieces),
     bubble: new Set(bubbles),
@@ -56,7 +57,7 @@ function checkScript(script, p, what, fillScript) {
   const scene = script.scene;
   const allowed = board ? BOARD_HOLES[scene?.kind] : [];
   assert.ok(!board || allowed, `${what}: a board's script must be drawn on a picture the board knows how to fill`);
-  const parts = partsOf(p);
+  const parts = partsOf(p, scene);
   const letters = scene?.kind === 'alphabet' ? new Set(scene.letters) : null;
 
   for (const b of script.beats) {
@@ -173,6 +174,9 @@ function checkScene(scene, p, what) {
       for (const b of p.bubbles ?? []) assert.ok(scene.letters.includes(b.label), `${what}: the bubble «${b.label}» is not in the alphabet strip`);
       break;
     }
+    case 'day':
+      assert.ok(Number.isInteger(scene.hour24) && scene.hour24 >= 0 && scene.hour24 <= 23, `${what}: an hour of the day at ${scene.hour24}`);
+      break;
     case 'clock': {
       const { h, m } = scene.time;
       assert.ok(h >= 1 && h <= 12 && m >= 0 && m < 60 && m % 5 === 0, `${what}: a clock at ${h}:${m}`);
@@ -241,7 +245,12 @@ function checkHelp(task, fillScript, written) {
   }
   if (p.hints) {
     // A ladder of hints: every rung its own sentence, the earlier ones never giving the answer away by blinking it.
-    checkScript({ beats: p.hints }, p, 'hints', fillScript);
+    checkScript({ beats: p.hints, ...(p.hintsScene ? { scene: p.hintsScene } : {}) }, p, 'hints', fillScript);
+    if (p.hintsScene && ['clock', 'day'].includes(p.hintsScene.kind)) checkScene(p.hintsScene, p, `hints/${p.hintsScene.kind}`);
+    if (p.hintsTrim) {
+      assert.equal(p.hintsTrim.length, p.hints.length, 'hints: a trim to every rung');
+      assert.ok(p.template === 'UI_GRID_CHOICE', 'hints: only a tap-the-answer board takes answers off');
+    }
     assert.equal(new Set(p.hints.map((b) => written(b.text))).size, p.hints.length, 'hints: two rungs say the same');
     assert.ok(p.hints.slice(0, -1).every((b) => !(b.focus ?? []).includes(`choice:${p.correctId}`)), 'hints: only the last rung may light the answer');
     assert.ok(!p.help, 'hints: a task has a ladder or a help script, not both');
@@ -365,7 +374,8 @@ function checkPayload(p, validate) {
     case 'UI_STAR_PATH': {
       const byId = new Map(p.stars.map((s) => [s.id, s]));
       assert.equal(byId.size, p.stars.length, 'two stars share an id');
-      assert.ok(p.path.length >= 4, `a star path of ${p.path.length} stars`);
+      // a path is a constellation's shape — the smallest (Sagitta, Triangulum Australe…) have three stars
+      assert.ok(p.path.length >= 3, `a star path of ${p.path.length} stars`);
       for (let i = 0; i + 1 < p.path.length; i += 1) {
         const from = p.path[i];
         const out = p.rays.filter((r) => r.from === from).map((r) => r.to);

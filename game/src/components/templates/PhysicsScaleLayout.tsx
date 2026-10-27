@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useT } from '@/core/translator';
 import { useSound } from '@/core/audio/useSound';
 import { blinkProps, useHintFocus } from '@/components/hints/HintStage';
@@ -16,8 +16,16 @@ const TILT_DEG = 9;
 /** How far it nods towards the heavier pan on the last rung of a «which way» hint. */
 const NOD_DEG = 3;
 const SWING = { type: 'spring', stiffness: 90, damping: 9 } as const;
-/** A line longer than this (about, in characters) does not fit a pan: it stands on a plaque above the scales. */
-const PAN_LINE = 10;
+/** A line longer than this (about, in characters) does not fit a pan even made smaller: it stands on a plaque above the scales. */
+const PAN_LINE = 16;
+/** How many characters a pan holds at full size, and a plaque. Longer lines are drawn smaller to fit (TRS 2.4). */
+const PAN_ROOM = 7;
+const PLAQUE_ROOM = 16;
+/** The size a line is drawn at so it fits its room: full size up to `room` characters, then smaller, never below 0.5. */
+const fit = (glyphs: Glyph[], room: number): CSSProperties | undefined => {
+  const length = lengthOf(glyphs);
+  return length > room ? { fontSize: `${Math.max(0.5, room / length).toFixed(2)}em` } : undefined;
+};
 /** The three answers of «which way»: the beam as `scaleTilt` says it. */
 const SIDES = [
   { id: 'L', tilt: -1, words: 'left' },
@@ -67,7 +75,9 @@ function MiniScale({ tilt }: { tilt: -1 | 0 | 1 }) {
  * gap of its own line, when it has one) and the beam physically tilts. Balanced → a green lamp and a "ding". With
  * `tilt` both pans hold a line and the child picks which way the beam goes. The ladder of hints is drawn on the
  * board: the pan to look at blinks, then what the pans weigh is written under them (or dots to tap and count, `CountDots`), then the
- * shadow of the right weight lies in the gap — or the beam nods towards the heavier pan.
+ * shadow of the right weight lies in the gap — or the beam nods towards the heavier pan. A long line is drawn smaller so it
+ * stays inside its pan (`fit`), and once the answer is right the sign of the comparison — `>`, `<` or `=` — springs up
+ * between the pans.
  */
 export function PhysicsScaleLayout({ payload, callbacks, hintRung = -1 }: LayoutProps<BalanceScalePayload>) {
   const t = useT();
@@ -132,14 +142,20 @@ export function PhysicsScaleLayout({ payload, callbacks, hintRung = -1 }: Layout
 
   const leftLine = (
     <button type="button" className={styles.panLoad} onClick={callbacks.speakPrompt}>
-      <Glyphs glyphs={left.glyphs} />
+      <span style={fit(left.glyphs, leftOnPlaque ? PLAQUE_ROOM : PAN_ROOM)}>
+        <Glyphs glyphs={left.glyphs} />
+      </span>
     </button>
   );
   const rightText = rightLine && (
     <span className={styles.panLoad}>
-      <Glyphs glyphs={rightLine} />
+      <span style={fit(rightLine, rightOnPlaque ? PLAQUE_ROOM : PAN_ROOM)}>
+        <Glyphs glyphs={rightLine} />
+      </span>
     </span>
   );
+  // Once answered, the sign of the comparison stands between the pans (TRS 2.4): «=» when they balance, else which is heavier.
+  const result = !solved ? null : choosing ? (asked === -1 ? '>' : asked === 1 ? '<' : '=') : '=';
 
   return (
     <div className="stack">
@@ -156,6 +172,20 @@ export function PhysicsScaleLayout({ payload, callbacks, hintRung = -1 }: Layout
 
       <div className={styles.scale}>
         <span className={cn(styles.scaleLamp, solved && styles.scaleLampOn)} aria-hidden />
+        <AnimatePresence>
+          {result && (
+            <motion.span
+              key={result}
+              className={styles.scaleSign}
+              aria-hidden
+              initial={{ scale: 0.2, opacity: 0, x: '-50%' }}
+              animate={{ scale: [0.2, 1.35, 1], opacity: 1, x: '-50%' }}
+              transition={{ duration: 0.6, ease: 'easeOut', delay: 0.25 }}
+            >
+              {result}
+            </motion.span>
+          )}
+        </AnimatePresence>
         <div className={styles.scaleStand} aria-hidden />
         <motion.div className={styles.beam} animate={{ rotate: tilt * TILT_DEG }} transition={SWING}>
           {/* Pans counter-rotate so they hang level while the beam leans. */}

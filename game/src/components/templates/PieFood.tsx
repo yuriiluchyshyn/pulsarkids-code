@@ -35,18 +35,30 @@ export function sliceMiddle(index: number, denom: number, radius = 0.62): { x: n
   return { x: PIE_CENTER + PIE_R * radius * Math.cos(angle), y: PIE_CENTER + PIE_R * radius * Math.sin(angle) };
 }
 
-/** One slice; it blinks while a hint's beat names it (`slice:<i>`), in the order the beat counts them. */
+/**
+ * One slice; it blinks while a hint's beat names it (`slice:<i>`), in the order the beat counts them — and its number
+ * comes out on it at the same moment, so a hint that names every slice numbers them round the pie, 1, 2, 3… (TRS 2.5).
+ */
 function Slice({ index, denom, filled, quiet }: { index: number; denom: number; filled: boolean; quiet: boolean }) {
-  const lit = blinkProps(useHintFocus(quiet ? undefined : `slice:${index}`));
+  const order = useHintFocus(quiet ? undefined : `slice:${index}`);
+  const lit = blinkProps(order);
+  const at = sliceMiddle(index, denom);
   return (
-    <motion.path
-      d={wedge(index, denom)}
-      className={cn(filled ? styles.filled : styles.empty, lit.className)}
-      initial={{ opacity: 0, scale: 0.6 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: quiet ? 0 : index * 0.05, type: 'spring', stiffness: 300, damping: 20 }}
-      style={{ transformOrigin: `${PIE_CENTER}px ${PIE_CENTER}px`, ...lit.style }}
-    />
+    <>
+      <motion.path
+        d={wedge(index, denom)}
+        className={cn(filled ? styles.filled : styles.empty, lit.className)}
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: quiet ? 0 : index * 0.05, type: 'spring', stiffness: 300, damping: 20 }}
+        style={{ transformOrigin: `${PIE_CENTER}px ${PIE_CENTER}px`, ...lit.style }}
+      />
+      {order !== null && (
+        <text x={at.x} y={at.y} className={styles.sliceNumber} style={{ animationDelay: `${order * 0.22}s` }} textAnchor="middle" dominantBaseline="central">
+          {index + 1}
+        </text>
+      )}
+    </>
   );
 }
 

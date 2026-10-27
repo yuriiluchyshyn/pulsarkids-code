@@ -15,6 +15,21 @@
       "permanent": true
     },
     {
+      "source": "/pl/games/math/clock/:rest*",
+      "destination": "/pl/games/logic/clock/",
+      "permanent": true
+    },
+    {
+      "source": "/en/games/math/clock/:rest*",
+      "destination": "/en/games/logic/clock/",
+      "permanent": true
+    },
+    {
+      "source": "/games/math/clock/:rest*",
+      "destination": "/games/logic/clock/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {

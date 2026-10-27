@@ -1799,7 +1799,7 @@
       "cards": [
        {
         "glyphs": [
-         "0"
+         "4"
         ]
        },
        {
@@ -1817,14 +1817,26 @@
         "glyphs": [
          "3"
         ]
+       },
+       {
+        "glyphs": [
+         "0"
+        ]
+       },
+       {
+        "glyphs": [
+         "5"
+        ]
        }
       ],
       "right": "1",
       "answers": [
-       "0",
+       "4",
        "1",
        "2",
-       "3"
+       "3",
+       "0",
+       "5"
       ]
      },
      {
@@ -1913,121 +1925,110 @@
     "samples": [
      {
       "step": 1,
-      "prompt": "Step only on numbers that can be divided by 2",
+      "prompt": "Run only on the problems that make 13",
       "picture": {
        "grid": {
         "cols": 4,
         "cells": [
-         "8",
-         "9",
-         "11",
-         "1",
-         "18",
-         "2",
-         "14",
-         "9",
-         "1",
-         "17",
-         "24",
-         "19",
-         "11",
+         "13",
+         "13",
+         "23",
          "23",
          "16",
-         "22"
+         "13",
+         "13",
+         "13",
+         "12",
+         "18",
+         "16",
+         "13",
+         "3",
+         "3",
+         "11",
+         "13"
         ]
        }
       }
      },
      {
       "step": 100,
-      "prompt": "Run only on the problems that make 16",
+      "prompt": "Run only on fractions equal to 1/3",
       "picture": {
        "grid": {
-        "cols": 6,
+        "cols": 5,
         "cells": [
-         "16",
-         "15",
-         "14",
-         "26",
-         "15",
-         "15",
-         "16",
-         "16",
-         "14",
-         "16",
-         "18",
-         "26",
-         "6",
-         "16",
-         "18",
-         "16",
-         "18",
-         "18",
-         "15",
-         "16",
-         "16",
-         "16",
-         "16",
-         "16",
-         "16",
-         "16",
-         "18",
-         "14",
-         "26",
-         "16",
-         "26",
-         "15",
-         "14",
-         "6",
-         "26",
-         "16"
+         "0.3333333333333333",
+         "0.6666666666666666",
+         "0.16666666666666666",
+         "0.16666666666666666",
+         "0.9166666666666666",
+         "0.3333333333333333",
+         "0.3333333333333333",
+         "0.16666666666666666",
+         "0.3333333333333333",
+         "0.2857142857142857",
+         "0.7",
+         "0.3333333333333333",
+         "0.16666666666666666",
+         "0.3333333333333333",
+         "0.4444444444444444",
+         "0.2",
+         "0.3333333333333333",
+         "0.3333333333333333",
+         "0.3333333333333333",
+         "0.6666666666666666",
+         "0.5",
+         "0.6666666666666666",
+         "0.4444444444444444",
+         "0.3333333333333333",
+         "0.3333333333333333"
         ]
        }
       }
      },
      {
       "step": 200,
-      "prompt": "Step only on numbers that can be divided by 10",
+      "prompt": "Run only on the problems that make 33",
       "picture": {
        "grid": {
         "cols": 6,
         "cells": [
-         "60",
-         "70",
+         "33",
+         "31",
+         "34",
+         "33",
+         "33",
+         "34",
+         "33",
+         "33",
+         "33",
+         "33",
+         "34",
+         "35",
+         "33",
+         "35",
+         "23",
+         "33",
+         "33",
+         "36",
+         "33",
+         "32",
+         "32",
+         "23",
+         "33",
+         "33",
+         "23",
+         "35",
+         "34",
+         "35",
+         "35",
+         "33",
+         "31",
+         "43",
          "30",
-         "38",
-         "20",
-         "120",
-         "101",
-         "24",
-         "70",
-         "40",
-         "100",
-         "34",
-         "18",
-         "6",
-         "90",
-         "52",
-         "80",
-         "50",
-         "54",
-         "110",
-         "50",
-         "66",
-         "34",
-         "10",
          "28",
-         "7",
-         "4",
-         "84",
-         "14",
-         "20",
-         "28",
-         "62",
-         "116",
-         "34",
-         "82",
-         "110"
+         "32",
+         "33"
         ]
        }
       }
@@ -2047,7 +2048,7 @@
     ],
     "kind": "path",
     "steps": 200,
-    "tasksPerLevel": 5,
+    "tasksPerLevel": 10,
     "mechanics": [
      "UI_STAR_PATH"
     ],
@@ -2060,99 +2061,81 @@
         {
          "x": 10,
          "y": 10,
-         "label": "4"
+         "label": "9"
         },
         {
-         "x": 36.6,
-         "y": 23.5,
-         "label": "5"
+         "x": 28.9,
+         "y": 41.6,
+         "label": "10"
         },
         {
-         "x": 51.9,
-         "y": 46.3,
-         "label": "6"
+         "x": 50,
+         "y": 17.4,
+         "label": "11"
         },
         {
-         "x": 81.3,
-         "y": 53.6,
-         "label": "7"
+         "x": 71.1,
+         "y": 44.7,
+         "label": "12"
         },
         {
          "x": 90,
-         "y": 80.4,
-         "label": "8"
+         "y": 13.2,
+         "label": "13"
         }
        ]
       },
       "board": [
-       "6",
-       "7",
-       "13",
-       "8",
-       "4",
-       "5"
+       "31",
+       "10",
+       "11",
+       "22",
+       "19",
+       "9",
+       "12",
+       "13"
       ]
      },
      {
       "step": 100,
-      "prompt": "Run only on the problems that make 10",
+      "prompt": "Run only on the problems that make 19",
       "picture": {
        "stars": [
         {
-         "x": 49.2,
-         "y": 90,
-         "label": "5+5"
-        },
-        {
-         "x": 72.1,
-         "y": 86.4,
-         "label": "16−6"
-        },
-        {
-         "x": 88.8,
-         "y": 66.5,
-         "label": "12−2"
-        },
-        {
-         "x": 79.8,
-         "y": 41.9,
-         "label": "15−5"
-        },
-        {
-         "x": 63.6,
-         "y": 29.3,
-         "label": "1+9"
-        },
-        {
-         "x": 48.6,
-         "y": 15.3,
-         "label": "3+7"
-        },
-        {
-         "x": 27.5,
-         "y": 10,
-         "label": "6+4"
-        },
-        {
          "x": 10,
-         "y": 25.2,
-         "label": "4+6"
+         "y": 48.9,
+         "label": "6+13"
+        },
+        {
+         "x": 42.4,
+         "y": 27.3,
+         "label": "9+10"
+        },
+        {
+         "x": 70.5,
+         "y": 33.8,
+         "label": "20−1"
+        },
+        {
+         "x": 90,
+         "y": 10,
+         "label": "8+11"
         }
        ]
       },
       "board": [
-       "2,+,3",
-       "2,+,11",
-       "4,+,6",
-       "1,+,9",
-       "16,−,6",
-       "10,−,1",
-       "7,+,8",
-       "6,+,4",
-       "5,+,5",
-       "1,+,4",
-       "14,−,9",
-       "5,+,3"
+       "8,+,11",
+       "6,+,13",
+       "13,+,5",
+       "20,−,4",
+       "20,+,9",
+       "20,−,1",
+       "9,+,10",
+       "20,−,2",
+       "19,−,1",
+       "8,+,6",
+       "17,−,1",
+       "8,+,16"
       ]
      },
      {
@@ -2161,80 +2144,45 @@
       "picture": {
        "stars": [
         {
-         "x": 19.7,
-         "y": 10,
-         "label": "3"
-        },
-        {
-         "x": 14,
-         "y": 18.9,
-         "label": "9"
-        },
-        {
          "x": 10,
-         "y": 31.9,
-         "label": "27"
+         "y": 24.5,
+         "label": "2"
         },
         {
-         "x": 18.2,
-         "y": 41.7,
-         "label": "81"
+         "x": 36.7,
+         "y": 14.8,
+         "label": "6"
         },
         {
-         "x": 31.6,
-         "y": 38.6,
-         "label": "243"
+         "x": 63.3,
+         "y": 24.5,
+         "label": "18"
         },
         {
-         "x": 39.4,
-         "y": 46.8,
-         "label": "729"
+         "x": 90,
+         "y": 10,
+         "label": "54"
         },
         {
-         "x": 42.4,
-         "y": 57.9,
-         "label": "2187"
-        },
-        {
-         "x": 50.9,
-         "y": 64.3,
-         "label": "6561"
-        },
-        {
-         "x": 61.6,
-         "y": 66.2,
-         "label": "19683"
-        },
-        {
-         "x": 71,
-         "y": 75.6,
-         "label": "59049"
-        },
-        {
-         "x": 79,
-         "y": 84.8,
-         "label": "177147"
-        },
-        {
-         "x": 88.4,
-         "y": 90,
-         "label": "531441"
+         "x": 80.3,
+         "y": 53.6,
+         "label": "162"
         }
        ]
       },
       "board": [
-       "10",
-       "36",
-       "29",
-       "17",
-       "708588",
-       "88",
-       "263",
-       "13",
-       "9",
-       "2197",
-       "972",
-       "4374"
+       "61",
+       "5",
+       "21",
+       "12",
+       "22",
+       "26",
+       "216",
+       "72",
+       "6",
+       "8",
+       "3",
+       "64"
       ]
      }
     ]
@@ -2250,8 +2198,8 @@
      1,
      3
     ],
-    "kind": "free",
-    "steps": 1,
+    "kind": "path",
+    "steps": 50,
     "tasksPerLevel": 8,
     "mechanics": [
      "UI_CASH_TRAY",
@@ -2260,10 +2208,10 @@
     "samples": [
      {
       "step": 1,
-      "prompt": "The bunch of grapes costs 32 dollars. Put exactly that much on the tray.",
+      "prompt": "The apple costs 13 dollars. Put exactly that much on the tray.",
       "picture": {
-       "emoji": "🍇",
-       "caption": "32 $"
+       "emoji": "🍎",
+       "caption": "13 $"
       },
       "cards": [
        {
@@ -2297,57 +2245,11 @@
       ]
      },
      {
-      "step": 1,
-      "prompt": "How much do you pay for 4 toy foxes?",
-      "cards": [
-       {
-        "glyphs": [
-         "61 $"
-        ]
-       },
-       {
-        "glyphs": [
-         "58 $"
-        ]
-       },
-       {
-        "glyphs": [
-         "59 $"
-        ]
-       },
-       {
-        "glyphs": [
-         "50 $"
-        ]
-       },
-       {
-        "glyphs": [
-         "60 $"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "64 $"
-        ]
-       }
-      ],
-      "right": "60 $",
-      "answers": [
-       "61 $",
-       "58 $",
-       "59 $",
-       "50 $",
-       "60 $",
-       "64 $"
-      ]
-     },
-     {
-      "step": 1,
-      "prompt": "The toy owl costs 80 dollars 15 cents. Put exactly that much on the tray.",
+      "step": 25,
+      "prompt": "The trumpet costs 110 dollars 30 cents. Put exactly that much on the tray.",
       "picture": {
-       "emoji": "🦉",
-       "caption": "8015 $"
+       "emoji": "🎺",
+       "caption": "11030 $"
       },
       "cards": [
        {
@@ -2355,7 +2257,7 @@
         "money": "note"
        },
        {
-        "label": "10 $",
+        "label": "25 $",
         "money": "note"
        },
        {
@@ -2381,54 +2283,52 @@
       ]
      },
      {
-      "step": 1,
-      "prompt": "The pair of ballet shoes costs 69 dollars 45 cents. You pay 100 dollars. How much change do you get?",
+      "step": 50,
+      "prompt": "You buy 3 bicycles at 62 dollars each. You pay 200 dollars. How much change do you get?",
       "picture": {
-       "emoji": "🩰",
-       "image": "/shop/1fa70.webp",
-       "caption": "100 $ − 69 $ 45 ¢"
+       "caption": "200 $"
       },
       "cards": [
        {
         "glyphs": [
-         "30 $ 5 ¢"
+         "12 $"
         ]
        },
        {
         "glyphs": [
-         "30 $ 60 ¢"
+         "13 $"
         ]
        },
        {
         "glyphs": [
-         "30 $ 55 ¢"
+         "4 $"
+        ]
+       },
+       {
+        "glyphs": [
+         "14 $"
         ],
         "right": true
        },
        {
         "glyphs": [
-         "30 $ 45 ¢"
+         "15 $"
         ]
        },
        {
         "glyphs": [
-         "30 $ 65 ¢"
-        ]
-       },
-       {
-        "glyphs": [
-         "30 $ 85 ¢"
+         "16 $"
         ]
        }
       ],
-      "right": "30 $ 55 ¢",
+      "right": "14 $",
       "answers": [
-       "30 $ 5 ¢",
-       "30 $ 60 ¢",
-       "30 $ 55 ¢",
-       "30 $ 45 ¢",
-       "30 $ 65 ¢",
-       "30 $ 85 ¢"
+       "12 $",
+       "13 $",
+       "4 $",
+       "14 $",
+       "15 $",
+       "16 $"
       ]
      }
     ]
@@ -2575,154 +2475,6 @@
        "equal",
        "greater",
        "greater or equal"
-      ]
-     }
-    ]
-   },
-   {
-    "id": "math:clock",
-    "sub": "clock",
-    "icon": "🕰️",
-    "title": "What Time Is It?",
-    "blurb": "Learning to read a clock with hands",
-    "intro": "",
-    "stars": [
-     1,
-     3
-    ],
-    "kind": "path",
-    "steps": 16,
-    "tasksPerLevel": 5,
-    "mechanics": [
-     "UI_GRID_CHOICE"
-    ],
-    "samples": [
-     {
-      "step": 1,
-      "prompt": "What time is it on the clock?",
-      "picture": {
-       "clock": {
-        "h": 11,
-        "m": 0
-       }
-      },
-      "cards": [
-       {
-        "label": "10:00"
-       },
-       {
-        "label": "3:00"
-       },
-       {
-        "label": "12:00"
-       },
-       {
-        "label": "8:00"
-       },
-       {
-        "label": "11:00",
-        "right": true
-       },
-       {
-        "label": "1:00"
-       }
-      ],
-      "right": "11:00",
-      "answers": [
-       "10:00",
-       "3:00",
-       "12:00",
-       "8:00",
-       "11:00",
-       "1:00"
-      ]
-     },
-     {
-      "step": 8,
-      "prompt": "What time is it on the clock?",
-      "picture": {
-       "clock": {
-        "h": 4,
-        "m": 10
-       }
-      },
-      "cards": [
-       {
-        "label": "3:10"
-       },
-       {
-        "label": "2:20"
-       },
-       {
-        "label": "4:15"
-       },
-       {
-        "label": "5:10"
-       },
-       {
-        "label": "4:10",
-        "right": true
-       },
-       {
-        "label": "4:30"
-       }
-      ],
-      "right": "4:10",
-      "answers": [
-       "3:10",
-       "2:20",
-       "4:15",
-       "5:10",
-       "4:10",
-       "4:30"
-      ]
-     },
-     {
-      "step": 16,
-      "prompt": "Find the clock that shows 17:05.",
-      "picture": {
-       "glyphs": [
-        "17:05"
-       ]
-      },
-      "cards": [
-       {
-        "clock": {
-         "h": 4,
-         "m": 5
-        }
-       },
-       {
-        "clock": {
-         "h": 6,
-         "m": 5
-        }
-       },
-       {
-        "clock": {
-         "h": 1,
-         "m": 5
-        }
-       },
-       {
-        "clock": {
-         "h": 1,
-         "m": 25
-        }
-       },
-       {
-        "clock": {
-         "h": 7,
-         "m": 5
-        }
-       },
-       {
-        "clock": {
-         "h": 5,
-         "m": 5
-        },
-        "right": true
-       }
       ]
      }
     ]
@@ -8391,6 +8143,149 @@
       ]
      }
     ]
+   },
+   {
+    "id": "logic:clock",
+    "sub": "clock",
+    "icon": "🕰️",
+    "title": "What Time Is It?",
+    "blurb": "Learning to read clocks with hands and digital ones: hours, minutes, “half past five” and 17:00",
+    "intro": "Look at the clock: the short hand shows the hours, the long one the minutes. First whole hours, then minutes, words like “half past five”, and at the end morning, evening and the 24-hour time.",
+    "stars": [
+     1,
+     3
+    ],
+    "kind": "path",
+    "steps": 50,
+    "tasksPerLevel": 5,
+    "mechanics": [
+     "UI_GRID_CHOICE"
+    ],
+    "samples": [
+     {
+      "step": 1,
+      "prompt": "What time is it on the clock?",
+      "picture": {
+       "clock": {
+        "h": 3,
+        "m": 0
+       }
+      },
+      "cards": [
+       {
+        "label": "8:00"
+       },
+       {
+        "label": "7:00"
+       },
+       {
+        "label": "4:00"
+       },
+       {
+        "label": "2:00"
+       },
+       {
+        "label": "3:00",
+        "right": true
+       },
+       {
+        "label": "10:00"
+       }
+      ],
+      "right": "3:00",
+      "answers": [
+       "8:00",
+       "7:00",
+       "4:00",
+       "2:00",
+       "3:00",
+       "10:00"
+      ]
+     },
+     {
+      "step": 25,
+      "prompt": "How do people say this time?",
+      "picture": {
+       "clock": {
+        "h": 9,
+        "m": 15
+       }
+      },
+      "cards": [
+       {
+        "label": "half past nine"
+       },
+       {
+        "label": "quarter past ten"
+       },
+       {
+        "label": "nine o’clock"
+       },
+       {
+        "label": "quarter past nine",
+        "right": true
+       },
+       {
+        "label": "half past four"
+       },
+       {
+        "label": "half past three"
+       }
+      ],
+      "right": "quarter past nine",
+      "answers": [
+       "half past nine",
+       "quarter past ten",
+       "nine o’clock",
+       "quarter past nine",
+       "half past four",
+       "half past three"
+      ]
+     },
+     {
+      "step": 50,
+      "prompt": "Find the clock that shows “ten past two”.",
+      "cards": [
+       {
+        "clock": {
+         "h": 2,
+         "m": 10
+        },
+        "right": true
+       },
+       {
+        "clock": {
+         "h": 3,
+         "m": 10
+        }
+       },
+       {
+        "clock": {
+         "h": 1,
+         "m": 10
+        }
+       },
+       {
+        "clock": {
+         "h": 2,
+         "m": 15
+        }
+       },
+       {
+        "clock": {
+         "h": 12,
+         "m": 10
+        }
+       },
+       {
+        "clock": {
+         "h": 10,
+         "m": 10
+        }
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -8916,12 +8811,13 @@
      },
      {
       "step": 25,
-      "prompt": "Mix arctic blue paint.",
+      "prompt": "Mix black paint with rainbow glitter.",
       "picture": {
        "swatch": {
-        "color": "#25AFE0"
+        "color": "#1C1C1C",
+        "shine": true
        },
-       "caption": "Arctic blue"
+       "caption": "Black with rainbow glitter"
       },
       "cards": [
        {
@@ -8946,27 +8842,20 @@
         "swatch": {
          "color": "#FFFFFF"
         },
-        "label": "White",
-        "right": true
+        "label": "White"
        },
        {
         "swatch": {
          "color": "#1C1C1C"
         },
-        "label": "Black"
-       },
-       {
-        "swatch": {
-         "color": "#659E3F"
-        },
-        "label": "Green"
-       },
-       {
-        "swatch": {
-         "color": "#0098D4"
-        },
-        "label": "Cyan",
+        "label": "Black",
         "right": true
+       },
+       {
+        "swatch": {
+         "color": "#784B38"
+        },
+        "label": "Brown"
        }
       ]
      },

@@ -6,7 +6,7 @@ import {
   type VoiceChannel,
   type VoiceChannelState,
 } from '@/core/audio/voiceChannels';
-import { clampStep, pathKey } from '@/core/child/progress/path';
+import { clampStep, doneKey, pathKey } from '@/core/child/progress/path';
 import { playsKey } from '@/core/child/progress/plays';
 import { refillIfRested } from '@/core/child/time/refill';
 import { balanceOf, itemCost, lossKey, ownedKey, sellPrice, stationCost, stationKey } from '@/core/child/world/world';
@@ -506,6 +506,28 @@ function migrateTreasures(keys: string[]): string[] {
 }
 
 /** Validate + fill a raw child object (from the server) over fresh defaults. */
+/**
+ * Games that moved to another galaxy, under their old key: the new key, and where on the new path a step of the
+ * old one lands. «Котра година?» left Math for Logic on 27 October 2026 and grew from 16 steps to 50 — its 12 steps
+ * of the ordinary clock are the new 1–20, its four of 24 hours the new 36–48.
+ */
+const MOVED_GAMES: Record<string, { to: string; step: (old: number) => number }> = {
+  'math:clock': { to: 'logic:clock', step: (old) => (old <= 12 ? Math.ceil((old * 20) / 12) : Math.min(48, 36 + (old - 13) * 4)) },
+};
+
+/** A child's progress with the keys of moved games renamed (steps, plays, a walked path); old picture cues are let go. */
+function migrateProgress(progress: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [key, value] of Object.entries(progress)) {
+    const [game, rest] = [key.split('#')[0], key.includes('#') ? key.slice(key.indexOf('#')) : ''];
+    const moved = MOVED_GAMES[game];
+    if (!moved) out[key] = Math.max(out[key] ?? 0, value);
+    else if (rest === '') out[moved.to] = Math.max(out[moved.to] ?? 0, moved.step(value));
+    else if (!rest.startsWith('#cue:')) out[moved.to + rest] = (out[moved.to + rest] ?? 0) + value;
+  }
+  return out;
+}
+
 function migrateChild(raw: Record<string, unknown>): ChildState {
   const base = createChildState();
   const r = raw as Partial<ChildState> & Record<string, unknown>;
@@ -517,7 +539,7 @@ function migrateChild(raw: Record<string, unknown>): ChildState {
     artifacts: typeof r.artifacts === 'number' ? r.artifacts : 0,
     tasksCompleted: typeof r.tasksCompleted === 'number' ? r.tasksCompleted : 0,
     hintsSurfaced: typeof r.hintsSurfaced === 'number' ? r.hintsSurfaced : 0,
-    progress: r.progress && typeof r.progress === 'object' ? (r.progress as Record<string, number>) : {},
+    progress: r.progress && typeof r.progress === 'object' ? migrateProgress(r.progress as Record<string, number>) : {},
     treasures:
       Array.isArray(r.treasures) && r.treasures.every((t) => typeof t === 'string')
         ? migrateTreasures(r.treasures as string[])
@@ -535,7 +557,7 @@ function migrateChild(raw: Record<string, unknown>): ChildState {
       currencyChosen: typeof settings.currencyChosen === 'boolean' ? settings.currencyChosen : isCurrency(settings.currency) && settings.currency !== DEFAULT_CURRENCY,
       gameLang: isLang(settings.gameLang) ? settings.gameLang : null,
       voiceLang: isLang(settings.voiceLang) ? settings.voiceLang : null,
-      hiddenGames: Array.isArray(settings.hiddenGames) ? settings.hiddenGames.filter((g): g is string => typeof g === 'string') : [],
+      hiddenGames: Array.isArray(settings.hiddenGames) ? settings.hiddenGames.filter((g): g is string => typeof g === 'string').map((g) => MOVED_GAMES[g]?.to ?? g) : [],
       voice: { ...base.settings.voice, ...(settings.voice ?? {}) },
       timeControl: { ...base.settings.timeControl, ...(settings.timeControl ?? {}) },
     },
@@ -757,7 +779,9 @@ export const useGameStore = create<GameState>()((set) => ({
         const current = c.progress[key] ?? 1;
         // Only the frontier advances; replaying an older step changes nothing.
         const next = Math.max(current, Math.min(maxSteps, playedStep + 1));
-        return { ...c, progress: { ...c.progress, [key]: clampStep(next, maxSteps) } };
+        // The last step finished: the path is walked, and its end becomes the endless mode.
+        const done = playedStep >= maxSteps ? { [doneKey(moduleId, subCategoryId)]: 1 } : {};
+        return { ...c, progress: { ...c.progress, [key]: clampStep(next, maxSteps), ...done } };
       }),
     ),
 

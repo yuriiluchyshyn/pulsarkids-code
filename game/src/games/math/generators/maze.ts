@@ -11,17 +11,21 @@ import { rewardForStep } from '../difficulty';
 
 /**
  * «Числовий лабіринт»: run across the grid stepping only on cells that fit the rule. 200 steps
- * (`Docs/games/not_implemented/числовий_лабіринт`), the rule changing block by block:
+ * (`Docs/games/implemented/числовий_лабіринт`), the rule changing block by block — the grid of difficulty of the
+ * TRS of 27 October 2026 (§2.2): one-step sums within 20 first, the times table next, both signs in one line
+ * after that, and brackets and numbers past 100 only at the very top:
  *
- *   A   1–30   multiples of 2…9 (and the table in order), 4×4 → 6×6, dead ends from 13
- *   B  31–45   even, odd, between two numbers
- *   C  46–65   multiples of 11, 12, 15, 20, 25, 50, 100
- *   D  66–100  problems that make N: + −, × ÷, mixed, two operations, brackets
- *   E 101–120  fractions equal to 1/2, 1/3, 1/4, 3/4 — and decimals
- *   F 121–140  two rules at once: divides by both; by one but not the other
- *   G 141–155  negative numbers: multiples, a range around zero, problems below zero
- *   H 156–175  squares and primes
- *   I 176–200  every rule in turn, the hardest numbers
+ *   A   1–15   problems that make N: one step, + and −, within 20; 4×4 → 5×5
+ *   B  16–40   multiples of 2, 5, 10, 3, 4 … 9 (and the table in order); dead ends from 25
+ *   C  41–55   even, odd, between two numbers (up to 100)
+ *   D  56–75   problems: the times table, × and ÷ (56–65); + and − up to 100 (66–75)
+ *   E  76–95   both kinds in one line: + − × ÷ cells (76–85), then «2 + 3 × 4» (86–95)
+ *   F  96–115  fractions equal to 1/2, 1/3, 1/4, 3/4 — and decimals
+ *   G 116–135  two rules at once: divides by both; by one but not the other
+ *   H 136–150  negative numbers: multiples, a range around zero, problems below zero
+ *   I 151–165  squares and primes
+ *   J 166–180  big numbers: multiples of 11, 12, 15, 20, 25, 50, 100; even, odd and ranges past 100
+ *   K 181–200  the top: problems with brackets (181–188), with numbers past 100 (189–194), then both in turn
  *
  * A wall (a cell that does not fit) grows more like the rule along a block: for «divides by 4» the walls become
  * multiples of 2. The help climbs a ladder drawn on the board (`NumberMazeLayout`): the rule with samples, then a
@@ -35,9 +39,9 @@ const BIG = [11, 12, 15, 20, 25, 50, 100];
 const PAIRS: [number, number][] = [[2, 3], [2, 5], [3, 4], [4, 6], [3, 5]];
 const BUT_NOT: [number, number][] = [[3, 2], [5, 2], [4, 3], [2, 5], [6, 4]];
 /** The steps a block of rules begins on — and is introduced on. */
-const BLOCKS = [1, 31, 46, 66, 101, 121, 141, 156, 176];
+const BLOCKS = [1, 16, 41, 56, 76, 96, 116, 136, 151, 166, 181];
 
-export type Sum = 'add20' | 'add100' | 'muldiv' | 'mixed' | 'two' | 'brackets' | 'negative';
+export type Sum = 'add20' | 'add100' | 'muldiv' | 'mixed' | 'two' | 'brackets' | 'big' | 'negative';
 
 export interface Plan {
   rule: MazeRule;
@@ -58,68 +62,111 @@ export interface Plan {
 
 const along = (step: number, from: number, to: number): number => (to > from ? (step - from) / (to - from) : 0);
 
+/** What a problem of each kind makes: N for «Біжи по прикладах, у яких виходить N». */
+function targetOf(sum: Sum): number {
+  switch (sum) {
+    case 'add20':
+      return randInt(8, 20);
+    case 'add100':
+      return randInt(25, 95);
+    case 'muldiv':
+      return pick([12, 16, 18, 20, 24, 30, 36, 40]);
+    case 'mixed':
+      return pick([12, 15, 18, 20, 24, 30]);
+    // Brackets multiply: their answers need small divisors (a prime cannot come out of «(a + b) × c»).
+    case 'brackets':
+      return pick([12, 14, 15, 16, 18, 20, 21, 24, 27, 28, 30, 32, 35, 36, 40]);
+    case 'big':
+      return randInt(15, 90) * 10;
+    case 'negative':
+      return pick([-8, -6, -5, -4, -3, -2, 2, 3, 4, 5]);
+    default:
+      return randInt(14, 40);
+  }
+}
+
+/** A plan of problems that make N. */
+const sums = (sum: Sum, size: number, dead: number, close: number, negative = false): Plan => ({
+  rule: { kind: 'equals', n: targetOf(sum) },
+  size,
+  dead,
+  inOrder: false,
+  max: sum === 'big' ? 1000 : negative ? 20 : 100,
+  negative,
+  sum,
+  close,
+});
+
 /** The plan of a step. */
 export function mazePlan(step: number): Plan {
   const s = Math.max(1, Math.min(MAZE_STEPS, Math.round(step)));
-  if (s <= 30) {
-    const k = DIVISORS[(s - 1) % DIVISORS.length];
-    const size = s <= 8 ? 4 : s <= 16 ? 5 : 6;
-    return { rule: { kind: 'multiple', k }, size, dead: s >= 13 ? (size >= 6 ? 2 : 1) : 0, inOrder: s > 6 && s <= 24 && s % 2 === 0, max: k * 12, negative: false, close: along(s, 1, 30) };
+  // A: one-step sums within 20 — the simplest numbers there are.
+  if (s <= 15) return sums('add20', s <= 7 ? 4 : 5, s >= 11 ? 1 : 0, along(s, 1, 15));
+  if (s <= 40) {
+    const k = DIVISORS[(s - 16) % DIVISORS.length];
+    const size = s <= 22 ? 4 : s <= 31 ? 5 : 6;
+    return { rule: { kind: 'multiple', k }, size, dead: s >= 25 ? (size >= 6 ? 2 : 1) : 0, inOrder: s > 20 && s <= 34 && s % 2 === 0, max: k * 12, negative: false, close: along(s, 16, 40) };
   }
-  if (s <= 45) {
-    const big = s >= 41;
-    const max = big ? 1000 : 100;
-    const close = along(s, 31, 45);
-    if (s <= 35 || (big && s % 3 !== 0)) return { rule: { kind: s % 2 ? 'odd' : 'even' }, size: big ? 6 : 5, dead: big ? 2 : 1, inOrder: false, max, negative: false, close };
-    const width = big ? randInt(150, 300) : randInt(15, 30);
-    const from = randInt(big ? 100 : 10, max - width - (big ? 100 : 10));
-    return { rule: { kind: 'range', from, to: from + width }, size: s <= 40 ? 5 : 6, dead: 1, inOrder: false, max, negative: false, close };
+  if (s <= 55) {
+    const close = along(s, 41, 55);
+    if (s <= 48) return { rule: { kind: s % 2 ? 'odd' : 'even' }, size: 5, dead: 1, inOrder: false, max: 100, negative: false, close };
+    const width = randInt(15, 30);
+    const from = randInt(10, 100 - width - 10);
+    return { rule: { kind: 'range', from, to: from + width }, size: s <= 51 ? 5 : 6, dead: 1, inOrder: false, max: 100, negative: false, close };
   }
-  if (s <= 65) {
-    const k = BIG[(s - 46) % BIG.length];
-    return { rule: { kind: 'multiple', k }, size: 6, dead: s >= 53 ? 3 : 2, inOrder: false, max: Math.max(1000, k * 20), negative: false, close: along(s, 46, 65) };
+  // D: the times table first (× and ÷, no brackets), then two-digit + and −.
+  if (s <= 75) return s <= 65 ? sums('muldiv', s <= 60 ? 5 : 6, s >= 61 ? 2 : 1, along(s, 56, 65)) : sums('add100', 6, 2, along(s, 66, 75));
+  // E: both kinds in one maze, then in one line — the order of operations.
+  if (s <= 95) return s <= 85 ? sums('mixed', 6, 2, along(s, 76, 85)) : sums('two', 6, 2, along(s, 86, 95));
+  if (s <= 115) {
+    const [n, d] = s <= 99 ? [1, 2] : s <= 103 ? [1, 3] : s <= 107 ? [1, 4] : s <= 111 ? [3, 4] : pick([[1, 2], [1, 4], [3, 4]] as const);
+    return { rule: { kind: 'fraction', n, d }, size: s <= 105 ? 5 : 6, dead: s <= 105 ? 1 : 2, inOrder: false, max: 1, negative: false, decimals: s >= 112, close: along(s, 96, 115) };
   }
-  if (s <= 100) {
-    const sum: Sum = s <= 72 ? 'add20' : s <= 79 ? 'add100' : s <= 86 ? 'muldiv' : s <= 93 ? 'mixed' : s <= 97 ? 'two' : 'brackets';
-    // Brackets multiply: their answers need small divisors (a prime cannot come out of «(a + b) × c»).
-    const n = sum === 'add20' ? randInt(8, 20) : sum === 'add100' ? randInt(25, 95) : sum === 'muldiv' ? pick([12, 16, 18, 20, 24, 30, 36, 40]) : sum === 'mixed' ? pick([12, 15, 18, 20, 24, 30]) : sum === 'brackets' ? pick([12, 14, 15, 16, 18, 20, 21, 24, 27, 28, 30, 32, 35, 36, 40]) : randInt(14, 40);
-    return { rule: { kind: 'equals', n }, size: s <= 79 ? 5 : 6, dead: s >= 80 ? 2 : 0, inOrder: false, max: 100, negative: false, sum, close: along(s, 66, 100) };
+  if (s <= 135) {
+    const both = s <= 125 || s % 2 === 0;
+    const [a, b] = both ? PAIRS[(s - 116) % PAIRS.length] : BUT_NOT[(s - 116) % BUT_NOT.length];
+    return { rule: both ? { kind: 'both', a, b } : { kind: 'butNot', a, b }, size: 6, dead: 3, inOrder: false, max: s <= 125 ? 120 : 200, negative: false, close: along(s, 116, 135) };
   }
-  if (s <= 120) {
-    const [n, d] = s <= 104 ? [1, 2] : s <= 108 ? [1, 3] : s <= 112 ? [1, 4] : s <= 116 ? [3, 4] : pick([[1, 2], [1, 4], [3, 4]] as const);
-    return { rule: { kind: 'fraction', n, d }, size: s <= 110 ? 5 : 6, dead: s <= 110 ? 1 : 2, inOrder: false, max: 1, negative: false, decimals: s >= 117, close: along(s, 101, 120) };
-  }
-  if (s <= 140) {
-    const both = s <= 130 || s % 2 === 0;
-    const [a, b] = both ? PAIRS[(s - 121) % PAIRS.length] : BUT_NOT[(s - 121) % BUT_NOT.length];
-    return { rule: both ? { kind: 'both', a, b } : { kind: 'butNot', a, b }, size: 6, dead: 3, inOrder: false, max: s <= 130 ? 120 : 200, negative: false, close: along(s, 121, 140) };
-  }
-  if (s <= 155) {
-    const close = along(s, 141, 155);
-    if (s <= 145) return { rule: { kind: 'multiple', k: [3, 4, 5, 6, 7][s - 141] }, size: 6, dead: 2, inOrder: false, max: 60, negative: true, close };
-    if (s <= 150) {
+  if (s <= 150) {
+    const close = along(s, 136, 150);
+    if (s <= 140) return { rule: { kind: 'multiple', k: [3, 4, 5, 6, 7][s - 136] }, size: 6, dead: 2, inOrder: false, max: 60, negative: true, close };
+    if (s <= 145) {
       const from = -randInt(10, 30);
       return { rule: { kind: 'range', from, to: from + randInt(20, 40) }, size: 6, dead: 2, inOrder: false, max: 60, negative: true, close };
     }
-    return { rule: { kind: 'equals', n: pick([-8, -6, -5, -4, -3, -2, 2, 3, 4, 5]) }, size: 6, dead: 2, inOrder: false, max: 20, negative: true, sum: 'negative', close };
+    return sums('negative', 6, 2, close, true);
   }
-  if (s <= 175) {
-    const close = along(s, 156, 175);
-    if (s <= 165) return { rule: { kind: 'square' }, size: 6, dead: 2, inOrder: false, max: s <= 160 ? 100 : 400, negative: false, close };
-    return { rule: { kind: 'prime' }, size: 6, dead: 2, inOrder: false, max: s <= 170 ? 60 : 100, negative: false, close };
+  if (s <= 165) {
+    const close = along(s, 151, 165);
+    if (s <= 158) return { rule: { kind: 'square' }, size: 6, dead: 2, inOrder: false, max: s <= 154 ? 100 : 400, negative: false, close };
+    return { rule: { kind: 'prime' }, size: 6, dead: 2, inOrder: false, max: s <= 161 ? 60 : 100, negative: false, close };
   }
-  // I: every block in turn, at the far end of its own range.
-  const from = [30, 45, 65, 100, 120, 140, 155, 175][(s - 176) % 8];
-  const plan = mazePlan(from);
-  return { ...plan, inOrder: false, dead: Math.max(plan.dead, 3), size: 6, close: 1 };
+  // J: numbers past 100 — big divisors, and even, odd and ranges up to 1000.
+  if (s <= 180) {
+    const close = along(s, 166, 180);
+    if (s <= 172) {
+      const k = BIG[(s - 166) % BIG.length];
+      return { rule: { kind: 'multiple', k }, size: 6, dead: 3, inOrder: false, max: Math.max(1000, k * 20), negative: false, close };
+    }
+    if (s % 2) return { rule: { kind: s % 4 === 1 ? 'odd' : 'even' }, size: 6, dead: 2, inOrder: false, max: 1000, negative: false, close };
+    const width = randInt(150, 300);
+    const from = randInt(100, 1000 - width - 100);
+    return { rule: { kind: 'range', from, to: from + width }, size: 6, dead: 2, inOrder: false, max: 1000, negative: false, close };
+  }
+  // K: the top — brackets, numbers past 100, and then the two in turn with the order of operations.
+  const close = along(s, 181, 200);
+  if (s <= 188) return sums('brackets', 6, 3, close);
+  if (s <= 194) return sums('big', 6, 3, close);
+  return sums((['brackets', 'big', 'two'] as const)[(s - 195) % 3], 6, 3, 1);
 }
 
 /** The intro of the block a step is in, said when the path reaches it. */
 export function mazeIntro(step: number, base: string | undefined, lang?: LangCode): string | undefined {
   const T = mathTexts(lang).maze;
   const block = [...BLOCKS].reverse().find((b) => b <= step) ?? 1;
-  if (block === 1) return step >= 13 ? `${base}${T.deadEnds}` : base;
-  return T.introAt(block) ?? base;
+  const intro = T.introAt(block) ?? base;
+  // Dead ends come in on the way through the first rules — and are said once they do.
+  return (block === 1 && step >= 11) || (block === 16 && step >= 25) ? `${intro}${T.deadEnds}` : intro;
 }
 
 /**
@@ -231,10 +278,22 @@ function byK(v: number, k: number): string {
 
 /** A sum of the kind `kind` that makes `t`, or null when none comes out. */
 function sumFor(t: number, kind: Sum): { tokens: string[]; v: number } | null {
-  const tries = kind === 'muldiv' ? ['*', '/'] : kind === 'add20' || kind === 'add100' || kind === 'negative' ? ['+', '-'] : kind === 'mixed' ? ['+', '-', '*', '/'] : kind === 'two' ? ['a+b*c', 'a*b-c', 'a*b+c', 'a-b*c'] : ['(a+b)*c', 'a*(b-c)', '(a-b)*c'];
+  const tries = kind === 'muldiv' ? ['*', '/'] : kind === 'add20' || kind === 'add100' || kind === 'negative' || kind === 'big' ? ['+', '-'] : kind === 'mixed' ? ['+', '-', '*', '/'] : kind === 'two' ? ['a+b*c', 'a*b-c', 'a*b+c', 'a-b*c'] : ['(a+b)*c', 'a*(b-c)', '(a-b)*c'];
   for (let guard = 0; guard < 40; guard += 1) {
     const shape = pick(tries);
-    const cap = kind === 'add20' ? 20 : 100;
+    const cap = kind === 'add20' ? 20 : kind === 'big' ? 999 : 100;
+    if (shape === '+' && kind === 'big') {
+      // Past 100: both numbers three-digit or one of them round — «250 + 135», «480 + 70».
+      const a = randInt(10, Math.floor(t / 10) - 2) * 10 + (Math.random() < 0.5 ? randInt(1, 9) : 0);
+      const b = t - a;
+      if (b < 10 || a < 100) continue;
+      return { tokens: [String(a), '+', String(b)], v: t };
+    }
+    if (shape === '-' && kind === 'big') {
+      const b = randInt(2, 40) * 5;
+      if (t + b > cap) continue;
+      return { tokens: [String(t + b), MINUS, String(b)], v: t };
+    }
     if (shape === '+') {
       const a = kind === 'negative' ? randInt(-12, 12) : randInt(1, Math.max(1, t - 1));
       const b = t - a;
@@ -556,7 +615,7 @@ export function generateMaze(config: TaskConfig): TaskInstance<NumberMazePayload
     rule.kind === 'multiple'
       ? (() => {
           const tell = divisibleRule(rule.k);
-          return { by: 'board' as const, scene: { kind: 'divisible' as const, by: rule.k, ...tell }, beats: T.divisibleBeats(rule.k, tell.how, tell.marks) };
+          return { by: 'board' as const, scene: { kind: 'divisible' as const, by: rule.k, ...tell }, beats: T.divisibleBeats(rule.k) };
         })()
       : undefined;
 
@@ -575,7 +634,8 @@ export function generateMaze(config: TaskConfig): TaskInstance<NumberMazePayload
       open,
       rule,
       ...(divisor ? { divisor } : {}),
-      card: { text: words.card, sample: sample.glyphs },
+      // On a «divides by k» maze the card says the rule of divisibility itself: «На 2 діляться числа, що закінчуються на 0, 2, 4, 6 або 8.»
+      card: { text: rule.kind === 'multiple' && !plan.inOrder ? T.divisibleRule(rule.k, divisibleRule(rule.k).how, divisibleRule(rule.k).marks) : words.card, sample: sample.glyphs },
       checks: cells.map((c) => c.check),
       ladder: { checks: T.checks, next: T.next },
       hint: words.card,

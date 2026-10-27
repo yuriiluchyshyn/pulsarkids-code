@@ -24,6 +24,20 @@ export function pathKey(moduleId: string, subCategoryId: string): string {
   return `${moduleId}:${subCategoryId}`;
 }
 
+/**
+ * Storage key of «the whole path is walked»: set once the last step's level is
+ * finished. From then on the last step plays the endless mode — tasks of every
+ * step, shuffled (`useGameSession`, `TRS` 1.2) — and the path never just ends.
+ */
+export function doneKey(moduleId: string, subCategoryId: string): string {
+  return `${pathKey(moduleId, subCategoryId)}#done`;
+}
+
+/** The path is walked to its end, and its last step plays the endless mode. */
+export function pathDone(progress: Record<string, number>, moduleId: string, subCategoryId: string): boolean {
+  return (progress[doneKey(moduleId, subCategoryId)] ?? 0) > 0;
+}
+
 export function clampStep(step: number, max: number = MAX_STEPS): number {
   return Math.min(max, Math.max(1, Math.round(step || 1)));
 }

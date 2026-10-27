@@ -1,5 +1,5 @@
 import type { ModuleTexts } from '@/core/game/kernel/types';
-import type { ClockTime, Glyph } from '@/core/game/templates/types';
+import type { Glyph } from '@/core/game/templates/types';
 import type { ExprStep, Piece } from '../arithmetic/expr';
 import type { HintKind } from '../arithmetic/facts';
 import type { Op, Sum, Term } from '../arithmetic/number';
@@ -101,20 +101,6 @@ export interface MathTexts {
   /** «Додавання», «Віднімання», «Множення», «Ділення» — their tasks come from content packs (`content/<game>.ts`). */
   arith: ArithTexts;
 
-  clock: {
-    say(time: ClockTime): string;
-    /** A time in the 24-hour format, said: «п’ятнадцята година», «fifteen thirty». */
-    say24(hour24: number, m: number): string;
-    intro: { hours: string; half: string; quarter: string; minutes: string; h24: string; h24minutes: string };
-    /** How to read this clock, beat by beat (with `say` marks), each blinking its hand; `hour24` on a 24-hour step. */
-    explain(time: ClockTime, told: string, hour24?: number): HintBeat[];
-    yes(time: string): string;
-    find(time: string): string;
-    read: string;
-    /** «Котра година? Зараз вечір…» — a clock read in the 24-hour format. */
-    read24(hour24: number): string;
-  };
-
   maze: {
     negatives: string;
     deadEnds: string;
@@ -126,7 +112,10 @@ export interface MathTexts {
      * number is not one of `k`'s, and the rule. The beats keep their `{holes}`
      * (`{n}`, `{times}`, `{left}`, `{mark}`): the number is not known yet.
      */
-    divisibleBeats(k: number, how: DivisibleRule, marks: number[]): HintBeat[];
+    /** The first hint of a wrong step on a «divides by k» maze: what is left over (a board's script with `{holes}`). */
+    divisibleBeats(k: number): HintBeat[];
+    /** The rule that tells a multiple of `k` at a glance — the second hint, on the rule card. */
+    divisibleRule(k: number, how: DivisibleRule, marks: number[]): string;
     /** The prompt of a rule other than «divides by» (`maze.rules`). */
     rule(kind: string, holes: Record<string, string | number>): string;
     /** The rule card of the ladder's first rung: the rule, said with its samples (`maze.card`). */
@@ -258,13 +247,20 @@ export interface ArithTexts {
  * «Магазин»: the sentences of its five kinds of task and the words of their hints. A thing is named by its id
  * (`content/shop.ts`); a price is a marked sum («37 гривень»), made by `money(id).sum`.
  */
+/** One line of a basket as a sentence names it: the thing, how many, and — said with it — what one of it costs. */
+export type ShopLine = { id: string; count: number; price?: string };
+
 export interface ShopTexts {
   pay(id: string, price: string): string;
-  basket(lines: readonly { id: string; count: number }[]): string;
-  basketPay(lines: readonly { id: string; count: number }[]): string;
+  basket(lines: readonly ShopLine[]): string;
+  basketPay(lines: readonly ShopLine[]): string;
   change(id: string, price: string, paid: string): string;
   changeTray(id: string, price: string, paid: string): string;
-  basketChange(lines: readonly { id: string; count: number }[], paid: string): string;
+  basketChange(lines: readonly ShopLine[], paid: string): string;
+  /** «Копійка — це дрібна частина гривні. 100 копійок — це 1 гривня.» — for the parent's currency. */
+  minorWhat(currency: string): string;
+  /** What a stage of the path brings (1–5). */
+  introAt(stage: number): string | undefined;
   hints: {
     payBox(price: string): string;
     payBoxMinor(whole: string, small: string): string;
@@ -272,6 +268,8 @@ export interface ShopTexts {
     payGhost: string;
     basketRow: string;
     basketHops(from: string, hops: readonly string[]): string;
+    /** A basket with small change: the big money first, then the small. */
+    basketMinor(whole: string, small: string): string;
     basketDone: string;
     changeNote(paid: string, price: string): string;
     changeHops(price: string, paid: string, hops: readonly string[]): string;
@@ -291,6 +289,8 @@ export interface StarTexts {
   next: string;
   found(name: string): string;
   introAt(step: number): string | undefined;
+  /** A constellation's name, by its IAU abbreviation. */
+  sky(id: string): string;
 }
 
 /** «Геометричний Конструктор» past its figures: shapes and solids by name, the questions, the help, the intros. */

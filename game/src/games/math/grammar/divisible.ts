@@ -2,10 +2,9 @@ import { fill } from '@/core/language/fill';
 import type { DivisibleRule, HintBeat } from '@/core/game/hints/types';
 
 /**
- * The number maze's help, beat by beat, put together the same way in every
- * language: how many of the divisor fit into the number the child stepped on
- * and what is left over, why that number is not one of the rule's, and the
- * rule itself.
+ * The number maze's help, put together the same way in every language: how
+ * many of the divisor fit into the number the child stepped on and what is
+ * left over, and — said as the next hint, on the rule card — the rule itself.
  *
  * It is a board's script: the beats keep their `{holes}` — `{n}` the number
  * stepped on, `{times}`, `{left}`, `{mark}` (the thing the rule looks at) —
@@ -29,11 +28,10 @@ export interface DivisibleJson {
   count: string;
   /** «{n} — це {times} по {k}, і ще {left} залишається.» */
   left: string;
+  /** «{n} менше за {k}…» — not even one group. */
+  small: string;
   /** «{n} — це рівно {times} по {k}.» */
   exact: string;
-  /** Why this number is not a multiple, for a rule that looks at a digit — or at all of them. */
-  whyEnding: string;
-  whyDigits: string;
   /** What stands before the last of a list of digits: « або ». */
   or: string;
 }
@@ -44,27 +42,27 @@ function listed(marks: number[], or: string): string {
   return marks.length > 1 ? all.replace(/, ([^,]+)$/, `${or}$1`) : all;
 }
 
-export function divisibleBeats(J: DivisibleJson, k: number, how: DivisibleRule, marks: number[]): HintBeat[] {
+/** The rule that tells a multiple of `k` at a glance: «На 2 діляться числа, що закінчуються на 0, 2, 4, 6 або 8.» */
+export function divisibleRuleText(J: DivisibleJson, k: number, how: DivisibleRule, marks: number[]): string {
   const list = listed(marks, J.or);
-  const rule =
-    how === 'ending'
-      ? fill(J.ending, { k, marks: list })
-      : how === 'digits'
-        ? fill(J.digits, { k })
-        : how === 'twice'
-          ? fill(J.twice[String(marks.length)] ?? J.twice['2'], { k })
-          : how === 'pair'
-            ? fill(J.pair, { k, a: marks[0], b: marks[1] })
-            : fill(J.count, { k, k2: k * 2, k3: k * 3 });
-  // What the rule turns on lights while the rule is said: the endings allowed, the sum of the digits, the numbers to try.
-  const ruleFocus = how === 'digits' ? ['div:mark'] : how === 'count' ? ['div:groups'] : ['div:marks'];
-  const why = how === 'ending' ? J.whyEnding : how === 'digits' ? J.whyDigits : undefined;
+  if (how === 'ending') return fill(J.ending, { k, marks: list });
+  if (how === 'digits') return fill(J.digits, { k });
+  if (how === 'twice') return fill(J.twice[String(marks.length)] ?? J.twice['2'], { k });
+  if (how === 'pair') return fill(J.pair, { k, a: marks[0], b: marks[1] });
+  return fill(J.count, { k, k2: k * 2, k3: k * 3 });
+}
+
+/**
+ * The first hint of a wrong step (TRS 2.2): what is left over when the number stepped on is shared into groups of
+ * `k` — «11 — це 5 по 2, і ще 1 в остачі» — or that it is shared exactly. The rule itself is the second hint (the
+ * rule card, `divisibleRuleText`), the next step lit the third; nothing here says what a number «ends in».
+ */
+export function divisibleBeats(J: DivisibleJson, k: number): HintBeat[] {
   return [
     // The groups first, and then what will not make one: that is what a remainder is.
-    // (A number smaller than `k` makes no group at all — «1 — це 0 по 2» says nothing; it goes straight to why.)
     { text: fill(J.left, { k }), focus: ['div:groups', 'div:left'], if: 'parted' },
     { text: fill(J.exact, { k }), focus: ['div:groups'], if: 'whole' },
-    ...(why ? [{ text: fill(why, { k, marks: list }), focus: ['div:mark'], if: 'off' }] : []),
-    { text: rule, focus: ruleFocus },
+    // A number smaller than `k` makes no group at all — then its remainder is the number itself.
+    { text: fill(J.small, { k }), focus: ['div:left'], if: 'small' },
   ];
 }

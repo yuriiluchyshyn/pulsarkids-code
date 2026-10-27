@@ -12,22 +12,47 @@ import { addHops, countUp, hopsOf, payWith, placeParts } from '../arithmetic/mon
 import { buildNumberOptions } from './options';
 
 /**
- * «Магазин» — free play, no levels: an endless round of five kinds of task (`Docs/games/not_implemented/магазин`):
+ * «Магазин» — a path of 50 steps in five stages (`Docs/games/implemented/магазин`, TRS of 27 October 2026 §2.6),
+ * then the endless mode:
  *
- *   whole          pay a price exactly with coins and notes (cash tray)
- *   minor          the same with kopecks / cents: the till counts in small change
- *   basket         what a basket of two to four things costs — chosen on the board, or paid on the tray
- *   change         what is left of the note after paying — chosen on the board, or counted out on the tray
- *   basketChange   a basket paid with one note: the change
+ *   1   1–10  buying with whole money, small sums: pay a price (whole), what a basket costs (basket)
+ *   2  11–20  the same with kopecks / cents, small sums (minor, basketMinor)
+ *   3  21–30  kopecks with big sums — from 100 up (minor, basketMinor)
+ *   4  31–40  the change from a note, whole and simple (change)
+ *   5  41–50  story problems on change: several of one thing at a price each, big sums (basketChange, change)
+ *
+ * Every task says what one thing costs («Ти купуєш 3 пінгвіни по 25 гривень. Ти даєш 100 гривень. Скільки
+ * здачі?»), and a task with small change first says what it is («Копійка — це дрібна частина гривні…»).
  *
  * The goods are `content/shop.ts`, each sold within its own range of prices; their names are the language's. Every
  * hint is a picture on the board — the money box and the coins on the tray, the basket's prices in a row, the note
  * as a bar, the count up from the price in hops — with a sentence that says it; only the last rung blinks.
  */
-type Kind = 'whole' | 'minor' | 'basket' | 'change' | 'basketChange';
+type Kind = 'whole' | 'minor' | 'basket' | 'basketMinor' | 'change' | 'basketChange';
 
-/** One round of a game of eight: every kind at least once, the busier ones twice. */
-const ROUND: Kind[] = ['whole', 'basket', 'minor', 'change', 'whole', 'basketChange', 'basket', 'change'];
+/** The length of the path. */
+export const SHOP_STEPS = 50;
+
+/** What a step asks: its kinds of task (taken in turn), the biggest whole sum, and — for big sums — the smallest. */
+export interface ShopPlan {
+  stage: 1 | 2 | 3 | 4 | 5;
+  kinds: Kind[];
+  cap: number;
+  from?: number;
+}
+
+/** The plan of a step: sums grow inside a stage, each stage brings in one new thing. */
+export function shopPlan(step: number): ShopPlan {
+  const s = Math.max(1, Math.min(SHOP_STEPS, Math.round(step)));
+  if (s <= 10) return { stage: 1, kinds: ['whole', 'basket'], cap: 15 + (s - 1) * 5 };
+  if (s <= 20) return { stage: 2, kinds: ['minor', 'basketMinor'], cap: 5 + (s - 11) * 2 };
+  if (s <= 30) return { stage: 3, kinds: ['minor', 'basketMinor'], cap: 120 + (s - 21) * 7, from: 100 };
+  if (s <= 40) return { stage: 4, kinds: ['change'], cap: Math.min(100, 20 + (s - 31) * 9) };
+  return { stage: 5, kinds: ['basketChange', 'basketChange', 'change'], cap: MOST, from: 50 + (s - 41) * 10 };
+}
+
+/** Which stage a step is in, for its intro. */
+export const shopStage = (step: number): ShopPlan['stage'] => shopPlan(step).stage;
 
 /** Small change of each currency: the coins, and the step its prices go in. */
 const SMALL: Record<CurrencyId, { coins: number[]; step: number }> = {
@@ -121,18 +146,28 @@ function payLadder(T: MathTexts, money: Money, amount: number, minor: boolean) {
   };
 }
 
-/** Pay for one thing — in whole money, or with small change. */
-function payTask(T: MathTexts, money: Money, minor: boolean): TaskInstance<CashTrayPayload> {
-  const item = pick(SHOP_ITEMS);
+/** A whole sum from `from` to `cap` that distinct coins and notes can pay. */
+function sumBetween(from: number, cap: number, values: readonly number[]): number {
+  for (let i = 0; i < 60; i += 1) {
+    const n = randInt(from, cap);
+    if (payWith(n, values)) return n;
+  }
+  return from;
+}
+
+/** Pay for one thing — in whole money, or with small change — no dearer than the plan's sums. */
+function payTask(T: MathTexts, money: Money, minor: boolean, plan: ShopPlan): TaskInstance<CashTrayPayload> {
+  // Big sums are paid for the dearer things; small ones for those that can be had for so little.
+  const item = pick(plan.from ? SHOP_ITEMS.filter((i) => i.max >= (plan.from ?? 0)) : cheaperThan(plan.cap));
   const small = SMALL[money.id];
   let amount: number;
   let coins: number[];
   if (!minor) {
-    amount = priceOf(item, money.values);
+    amount = priceOf(item, money.values, plan.cap);
     coins = payWith(amount, money.values) ?? [amount];
   } else {
     // A whole part and a part in small change, each paid with its own coins — every coin a different one.
-    const whole = priceOf(item, money.values, 99);
+    const whole = plan.from ? sumBetween(plan.from, plan.cap, money.values) : priceOf(item, money.values, plan.cap);
     let cents = small.step;
     for (let i = 0; i < 40; i += 1) {
       const c = randInt(1, Math.floor(99 / small.step)) * small.step;
@@ -147,6 +182,8 @@ function payTask(T: MathTexts, money: Money, minor: boolean): TaskInstance<CashT
   const all = minor ? [...money.values.filter((v) => v <= 100).map((v) => v * 100), ...small.coins] : money.values;
   const purse = purseFor(coins, all, amount);
   const ladder = payLadder(T, money, amount, minor);
+  // Where small change comes in, the first hint says what it is (TRS 2.6).
+  const hints = minor ? [beat(T.shop.minorWhat(money.id)), ...ladder.hints] : ladder.hints;
   return {
     id: uid('sh'),
     key: `${minor ? 'minor' : 'whole'}:${item.id}:${amount}`,
@@ -161,32 +198,34 @@ function payTask(T: MathTexts, money: Money, minor: boolean): TaskInstance<CashT
       ...(minor ? { minor: true, tag: money.tag(amount, true) } : {}),
       parts: ladder.parts,
       exact: purse.exact,
-      hint: written(ladder.hints[0].text),
-      hints: ladder.hints,
+      hint: written(hints[0].text),
+      hints,
     },
   };
 }
 
-/** A basket of two to four different things, or two to five of one. */
-function basketOf(money: Money): { lines: { item: ShopItem; count: number; price: number }[]; total: number } {
-  for (let guard = 0; guard < 50; guard += 1) {
-    const same = Math.random() < 0.35;
-    const lines = same
+/**
+ * A basket of two to four different things, or two to five of one, costing `from` to `most` in all. `same` — how
+ * often it is several of one thing at a price each (the story problems of the last stage).
+ */
+function basketOf(money: Money, most = MOST, from = 3, same = 0.35): { lines: { item: ShopItem; count: number; price: number }[]; total: number } {
+  for (let guard = 0; guard < 80; guard += 1) {
+    const lines = Math.random() < same
       ? (() => {
-          const count = randInt(2, 5);
-          const cap = Math.floor(MOST / count / 2);
+          const count = randInt(2, most < 40 ? 3 : 5);
+          const cap = Math.max(2, Math.floor(most / count));
           const item = pick(cheaperThan(cap).filter((i) => i.countable !== false));
           return [{ item, count, price: priceOf(item, money.values, cap) }];
         })()
       : (() => {
-          const n = randInt(2, 4);
-          const cap = Math.floor(MOST / n);
+          const n = randInt(2, most < 40 ? 2 : 4);
+          const cap = Math.max(2, Math.floor(most / n));
           return shuffle(cheaperThan(cap))
             .slice(0, n)
             .map((item) => ({ item, count: 1, price: priceOf(item, money.values, cap) }));
         })();
     const total = lines.reduce((s, l) => s + l.price * l.count, 0);
-    if (total <= MOST && total >= 3) return { lines, total };
+    if (lines.length && total <= most && total >= from) return { lines, total };
   }
   const item = SHOP_ITEMS[0];
   return { lines: [{ item, count: 2, price: 4 }], total: 8 };
@@ -218,11 +257,14 @@ function sumCards(answer: number, money: Money, minor = false) {
   return options.map((n) => ({ id: `s${n}`, glyphs: [money.tag(n, minor)], speak: spoken(money.say(n, minor)) }));
 }
 
+/** The lines of a basket as a sentence names them: each with what one of it costs. */
+const named = (lines: { item: ShopItem; count: number; price: number }[], money: Money, minor = false) => lines.map((l) => ({ id: l.item.id, count: l.count, price: money.say(l.price, minor) }));
+
 /** What a basket costs: chosen on the board, or paid on the tray. */
-function basketTask(T: MathTexts, money: Money): TaskInstance<TemplatePayload> {
-  const { lines, total } = basketOf(money);
+function basketTask(T: MathTexts, money: Money, plan: ShopPlan): TaskInstance<TemplatePayload> {
+  const { lines, total } = basketOf(money, plan.cap, Math.min(10, plan.cap));
   const H = T.shop.hints;
-  const ids = lines.map((l) => ({ id: l.item.id, count: l.count }));
+  const ids = named(lines, money);
   const hops = basketHops(lines);
   const scene: ShopScene = {
     kind: 'shop',
@@ -278,22 +320,22 @@ const noteFor = (price: number, minor: boolean): number => {
 };
 
 /** The change from a note: chosen on the board, or counted out on the tray; a third of the time with small change. */
-function changeTask(T: MathTexts, money: Money, fromBasket: boolean): TaskInstance<TemplatePayload> {
+function changeTask(T: MathTexts, money: Money, fromBasket: boolean, plan: ShopPlan): TaskInstance<TemplatePayload> {
   const H = T.shop.hints;
-  const minor = !fromBasket && Math.random() < 0.33;
+  // The change is counted in whole money (TRS 2.6: simple sums first, then big ones and several things).
+  const minor = false;
   const small = SMALL[money.id];
   let price: number;
-  let item = pick(SHOP_ITEMS);
+  let item = pick(cheaperThan(plan.cap));
   let lines: { item: ShopItem; count: number; price: number }[] = [];
   if (fromBasket) {
-    const basket = basketOf(money);
+    // Mostly several of one thing at a price each — «3 пінгвіни по 25 гривень».
+    const basket = basketOf(money, Math.min(190, plan.cap), plan.from ?? 3, 0.7);
     lines = basket.lines;
     price = basket.total;
     item = lines[0].item;
-  } else if (minor) {
-    price = randInt(item.min, Math.min(item.max, 99)) * 100 + randInt(1, Math.floor(99 / small.step)) * small.step;
   } else {
-    price = randInt(item.min, Math.min(item.max, 190));
+    price = randInt(Math.max(item.min, plan.from ?? 1), Math.max(Math.max(item.min, plan.from ?? 1), Math.min(item.max, plan.cap, 190)));
   }
   const paid = noteFor(price, minor);
   const change = paid - price;
@@ -314,10 +356,7 @@ function changeTask(T: MathTexts, money: Money, fromBasket: boolean): TaskInstan
   const second = beat(H.changeHops(money.say(price, minor), money.say(paid, minor), hops.map((h) => money.say(h, minor))), undefined, { show: 'hops' });
   const key = `${fromBasket ? `bchange:${lines.map((l) => `${l.item.id}x${l.count}@${l.price}`).join('+')}` : `change:${item.id}:${price}`}:${paid}`;
   const prompt = fromBasket
-    ? T.shop.basketChange(
-        lines.map((l) => ({ id: l.item.id, count: l.count })),
-        money.say(paid),
-      )
+    ? T.shop.basketChange(named(lines, money), money.say(paid))
     : T.shop.change(item.id, money.say(price, minor), money.say(paid, minor));
 
   // Counted out on the tray: the seller's side of the till.
@@ -357,24 +396,61 @@ function changeTask(T: MathTexts, money: Money, fromBasket: boolean): TaskInstan
   return { id: uid('sc'), key, ...texts(prompt), reward: fromBasket ? 3 : 2, payload };
 }
 
+/** What a basket with small change costs (stages 2 and 3): the big money added up, then the small, on the board. */
+function basketMinorTask(T: MathTexts, money: Money, plan: ShopPlan): TaskInstance<TemplatePayload> {
+  const H = T.shop.hints;
+  const small = SMALL[money.id];
+  const n = plan.from ? 2 : randInt(2, plan.cap < 10 ? 2 : 3);
+  const items = shuffle(plan.from ? SHOP_ITEMS.filter((i) => i.max >= 40) : cheaperThan(plan.cap)).slice(0, n);
+  // Each price a whole part and a part in small change; with big sums the whole parts make 100 or more together.
+  const lines = items.map((item) => {
+    const whole = plan.from ? randInt(Math.ceil(plan.from / n), Math.floor(plan.cap / n)) : randInt(1, Math.max(1, Math.floor(plan.cap / n)));
+    return { item, count: 1, price: whole * 100 + randInt(1, Math.floor(99 / small.step)) * small.step };
+  });
+  const total = lines.reduce((sum, l) => sum + l.price, 0);
+  const wholes = lines.reduce((sum, l) => sum + Math.floor(l.price / 100), 0);
+  const cents = lines.reduce((sum, l) => sum + (l.price % 100), 0);
+  const scene: ShopScene = { kind: 'shop', row: lines.map((l) => ({ emoji: l.item.emoji, text: money.tag(l.price, true) })) };
+  const payload: GridChoicePayload = {
+    template: Mechanics.GridChoice,
+    cols: 3,
+    stimulus: { basket: lines.map((l) => ({ item: card(l.item), count: 1, tag: money.tag(l.price, true) })) },
+    options: sumCards(total, money, true),
+    correctId: `s${total}`,
+    hint: written(T.shop.minorWhat(money.id)),
+    hints: [beat(T.shop.minorWhat(money.id)), beat(H.basketMinor(money.say(wholes), money.say(cents, true)), undefined, { show: 'row' }), beat(H.basketDone, [`choice:s${total}`])],
+    hintsScene: scene,
+  };
+  return {
+    id: uid('sm'),
+    key: `basketMinor:${lines.map((l) => `${l.item.id}@${l.price}`).join('+')}`,
+    ...texts(T.shop.basket(named(lines, money, true))),
+    reward: 2,
+    payload,
+  };
+}
+
 /**
- * «Магазин»: one task of the endless round. `index` is the task's place in the game the shell is making, so a game of
- * eight goes through every kind (`ROUND`).
+ * «Магазин»: one task of a step of the path. `index` is the task's place in the level the shell is making, so a level
+ * takes the step's kinds in turn.
  */
 export function generateShop(config: TaskConfig): TaskInstance<TemplatePayload> {
   const T = mathTexts(config.lang);
   const money = moneyOf(T, config.currency);
-  const kind = ROUND[(config.index ?? randInt(0, ROUND.length - 1)) % ROUND.length];
+  const plan = shopPlan(config.step);
+  const kind = plan.kinds[(config.index ?? randInt(0, plan.kinds.length - 1)) % plan.kinds.length];
   switch (kind) {
     case 'whole':
-      return payTask(T, money, false);
+      return payTask(T, money, false, plan);
     case 'minor':
-      return payTask(T, money, true);
+      return payTask(T, money, true, plan);
     case 'basket':
-      return basketTask(T, money);
+      return basketTask(T, money, plan);
+    case 'basketMinor':
+      return basketMinorTask(T, money, plan);
     case 'change':
-      return changeTask(T, money, false);
+      return changeTask(T, money, false, plan);
     case 'basketChange':
-      return changeTask(T, money, true);
+      return changeTask(T, money, true, plan);
   }
 }

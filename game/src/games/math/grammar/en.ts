@@ -1,10 +1,9 @@
 import { LANGUAGES } from '@/core/language';
 import { num, numberWords } from '@/core/language/en';
 import { say } from '@/core/language/marks';
-import { clockExplain, partOfDay } from './clockExplain';
 import type { CurrencyId } from '@/core/game/content/currency';
 import type { MathTexts, MeasureWords, Shape } from '@/games/math/grammar/types';
-import { divisibleBeats } from './divisible';
+import { divisibleBeats, divisibleRuleText } from './divisible';
 import { fractionsHelp } from './helps';
 import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
@@ -94,24 +93,6 @@ export const en: MathTexts = {
     decimal: (whole, scaled, places) => `${whole} ${J.arith.say.point} ${String(scaled).padStart(places, '0').split('').join(' ')}`,
   }),
 
-  clock: {
-    say: ({ h, m }) => {
-      const next = numberWords((h % 12) + 1);
-      if (m === 0) return fill(J.clock.say[1], { h: numberWords(h) });
-      if (m === 30) return fill(J.clock.say[2], { h: numberWords(h) });
-      if (m === 15) return fill(J.clock.say[3], { h: numberWords(h) });
-      if (m === 45) return fill(J.clock.say[4], { next });
-      return `${numberWords(h)} ${m < 10 ? fill(J.clock.say[5], { m: numberWords(m) }) : numberWords(m)}`;
-    },
-    intro: J.clock.intro,
-    say24: (hour24, m) => (m === 0 ? fill(J.clock.say24[1], { h: numberWords(hour24) }) : fill(J.clock.say24[2], { h: numberWords(hour24), m: m < 10 ? fill(J.clock.say[5], { m: numberWords(m) }) : numberWords(m) })),
-    explain: (time, told, hour24) => clockExplain(J.clock, time, told, hour24),
-    yes: (time) => fill(J.clock.yes, { time }),
-    find: (time) => fill(J.clock.find, { time }),
-    read: J.clock.read,
-    read24: (hour24) => fill(J.clock.read24, { part: J.clock.parts[partOfDay(hour24)] }),
-  },
-
   maze: {
     negatives: J.maze.negatives,
     deadEnds: J.maze.deadEnds,
@@ -121,7 +102,8 @@ export const en: MathTexts = {
       fill(J.maze.hint[1], { k }) +
       (deadEnds ? J.maze.hint[2] : '') +
       (negative ? J.maze.hint[3] : ''),
-    divisibleBeats: (k, how, marks) => divisibleBeats(J.maze.rule, k, how, marks),
+    divisibleBeats: (k) => divisibleBeats(J.maze.rule, k),
+    divisibleRule: (k, how, marks) => divisibleRuleText(J.maze.rule, k, how, marks),
     rule: (kind, holes) => fill((J.maze.rules as Record<string, string>)[kind], holes),
     card: (kind, holes) => fill((J.maze.card as Record<string, string>)[kind], holes),
     why: (kind, holes) => fill((J.maze.why as Record<string, string>)[kind], holes),

@@ -175,13 +175,31 @@ function buildTask(figure: Figure, reward: number, T: MathTexts['geometry']): Ta
   };
 }
 
-/** Look at the finished figure and count one kind of shape in it. */
+/** The shape of a piece as the geometry pictures name it (`GeoArt`). */
+const PLANE: Record<TangramPiece['shape'], PlaneShape> = {
+  circle: 'circle',
+  triangle: 'triangle',
+  square: 'square',
+  rect: 'rectangle',
+  oval: 'oval',
+  rhombus: 'rhombus',
+  trapezoid: 'trapezoid',
+  pentagon: 'pentagon',
+  hexagon: 'hexagon',
+  semicircle: 'semicircle',
+};
+
+/**
+ * Look at the finished figure and count one kind of shape in it. Six answers (TRS 2.3), and a ladder of three: a
+ * sample of the shape in the panel, then every such piece of the picture lit, then half the answers hidden.
+ */
 function countTask(figure: Figure, reward: number, T: MathTexts['geometry']): TaskInstance<TemplatePayload> {
   const at = FIGURES.indexOf(figure);
   const [name, say] = T.figures[at];
   const shape = pick([...new Set(figure.pieces.map((p) => p.shape))]);
   const count = figure.pieces.filter((p) => p.shape === shape).length;
-  const options = [...new Set([count, count + 1, Math.max(0, count - 1), count + 2])].slice(0, 4).sort((x, y) => x - y);
+  const options = numberCards(count, 6, 0);
+  const same = figure.pieces.flatMap((p, i) => (p.shape === shape ? [`piece:p${i}`] : []));
   return {
     id: uid('tc'),
     key: `count:${at}:${shape}`,
@@ -190,11 +208,14 @@ function countTask(figure: Figure, reward: number, T: MathTexts['geometry']): Ta
     outro: say,
     payload: {
       template: Mechanics.GridChoice,
-      cols: 2,
+      cols: 3,
       stimulus: { pieces: withIds(figure.pieces) },
-      options: options.map((n) => ({ id: `n${n}`, glyphs: [String(n)] })),
+      options,
       correctId: `n${count}`,
       hint: T.countHint(shape),
+      hints: [beat(T.words.h('countSample'), undefined, { show: 'what' }), beat(T.countHint(shape), same), beat(T.words.h('half'))],
+      hintsScene: { kind: 'geo', art: { kind: 'shape', shape: PLANE[shape] } },
+      hintsTrim: [null, null, 'half'],
       told: toldAbout(figure, T),
     },
   };
@@ -224,7 +245,9 @@ function ask(
     cols?: 1 | 2 | 3;
   },
 ): TaskInstance<TemplatePayload> {
-  const hints = [beat(o.what, undefined, { show: 'what' }), beat(o.how, undefined, { show: 'how' }), beat(W.h('almost'), [`choice:${o.correctId}`])];
+  // Four cards or more: the third rung takes half the others off (TRS 2.3); fewer: it lights the answer.
+  const trim = o.options.length >= 4;
+  const hints = [beat(o.what, undefined, { show: 'what' }), beat(o.how, undefined, { show: 'how' }), trim ? beat(W.h('half')) : beat(W.h('almost'), [`choice:${o.correctId}`])];
   return {
     id: uid('gq'),
     key: o.key,
@@ -240,6 +263,7 @@ function ask(
       correctId: o.correctId,
       hint: written(o.what),
       hints,
+      ...(trim ? { hintsTrim: [null, null, 'half'] as const } : {}),
       ...(o.art ? { hintsScene: { kind: 'geo' as const, art: o.art } } : {}),
       // Three cards or fewer: little is left to guess from — help after one slip.
       ...(o.options.length <= 3 ? { hintsAfter: 1 } : {}),
@@ -438,8 +462,9 @@ function sameFenceTask(reward: number, T: MathTexts['geometry']): TaskInstance<T
 
 /** The figures a step of block B knows: four at first, all of them at its end. */
 const NAMED: PlaneShape[][] = [
-  ['circle', 'square', 'triangle', 'rectangle'],
+  // Six from the first block on (TRS 2.3: six answers, not four).
   ['circle', 'square', 'triangle', 'rectangle', 'oval', 'semicircle'],
+  ['circle', 'square', 'triangle', 'rectangle', 'oval', 'semicircle', 'rhombus'],
   ['circle', 'square', 'triangle', 'rectangle', 'oval', 'semicircle', 'rhombus', 'trapezoid', 'parallelogram'],
   ['circle', 'square', 'triangle', 'rectangle', 'oval', 'semicircle', 'rhombus', 'trapezoid', 'parallelogram', 'pentagon', 'hexagon', 'octagon', 'star'],
 ];

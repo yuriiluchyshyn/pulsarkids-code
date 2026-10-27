@@ -5,10 +5,10 @@ import type { Theme } from '@/core/theme/theme.types';
 import { fractionsIntro } from './generators/fractions';
 import { GEOMETRY_STEPS, geometryIntro } from './generators/geometry';
 import { MAZE_STEPS, mazeIntro } from './generators/maze';
-import { CLOCK_STEPS, clockIntro } from './generators/clock';
 import { COMPARE_STEPS } from './generators/compare';
 import { BALANCE_STEPS, balanceIntro } from './generators/balance';
 import { STAR_STEPS, starIntro } from './generators/star';
+import { SHOP_STEPS, shopStage } from './generators/shop';
 import { WORD_PROBLEM_STEPS } from './generators/wordProblems';
 import { arithmeticIntro, arithmeticSteps, FRACTIONS_STEPS } from './generators/arithmetic';
 import type { SubjectDef } from '../shared/templateModule';
@@ -33,7 +33,7 @@ export const SUBJECT: SubjectDef = {
  */
 /** Publication date of the PRD v4.0 game pack (drives the "NEW" badge). */
 const V4_RELEASE = '2026-10-06T00:00:00Z';
-/** «Більше, менше, дорівнює» and «Котра година?». */
+/** «Більше, менше, дорівнює» (and «Котра година?», now of the Logic galaxy). */
 const COMPARE_CLOCK_RELEASE = '2026-10-06T00:00:00Z';
 /** «Зоряна Стежка». */
 const STAR_PATH_RELEASE = '2026-10-26T00:00:00Z';
@@ -168,8 +168,8 @@ const CARDS: SubCategory[] = [
     steps: STAR_STEPS,
     difficulty: [1, 3],
     publishDate: STAR_PATH_RELEASE,
-    // One path is a dozen choices of its own — five make a full level.
-    tasksPerLevel: 5,
+    // Ten constellations to a level (TRS 2.1): five new paths and one from each of the five steps behind.
+    tasksPerLevel: 10,
     mechanics: Mechanics.StarPath,
     hasText: true,
   },
@@ -180,8 +180,8 @@ const CARDS: SubCategory[] = [
     icon: '🛒',
     blurb: J.CARDS[9].blurb,
     intro: J.CARDS[9].intro,
-    // Free play: an endless round of paying, small change, baskets and change (`generators/shop.ts`).
-    progression: 'free',
+    // Five stages on a path of 50 (TRS 2.6): whole money → small change → big sums with it → change → story problems.
+    steps: SHOP_STEPS,
     difficulty: [1, 3],
     publishDate: V4_RELEASE,
     tasksPerLevel: 8,
@@ -200,21 +200,6 @@ const CARDS: SubCategory[] = [
     difficulty: [1, 3],
     publishDate: COMPARE_CLOCK_RELEASE,
     tasksPerLevel: 10,
-    mechanics: Mechanics.GridChoice,
-    hasText: true,
-  },
-  {
-    id: MATH_SUB.clock,
-    gameId: 'math_clock',
-    label: J.CARDS[11].label,
-    icon: '🕰️',
-    blurb: J.CARDS[11].blurb,
-    // 12 steps of the ordinary clock, then 4 of the 24-hour format («15:30»).
-    steps: CLOCK_STEPS,
-    difficulty: [1, 3],
-    publishDate: COMPARE_CLOCK_RELEASE,
-    // Six clocks to study on every task: five to a level.
-    tasksPerLevel: 5,
     mechanics: Mechanics.GridChoice,
     hasText: true,
   },
@@ -252,8 +237,6 @@ export function getIntro(subCategoryId: string, _theme: Theme, step: number, lan
       return fractionsIntro(step, lang) ?? T.intro.fractions;
     case MATH_SUB.geometry:
       return geometryIntro(step, lang);
-    case MATH_SUB.clock:
-      return clockIntro(step, lang);
     case MATH_SUB.maze:
       return mazeIntro(step, own, lang);
     case MATH_SUB.starPath:
@@ -261,6 +244,8 @@ export function getIntro(subCategoryId: string, _theme: Theme, step: number, lan
     case MATH_SUB.balance:
       return balanceIntro(step, lang) ?? own;
     case MATH_SUB.shop:
+      // The game's own intro opens the path; every stage after it says what it brings.
+      return shopStage(step) === 1 ? own : (T.shop.introAt(shopStage(step)) ?? own);
     case MATH_SUB.compare:
     case MATH_SUB.wordProblems:
       return own;

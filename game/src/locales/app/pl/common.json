@@ -756,6 +756,9 @@
     "intro": {
       "close": "Zamknij i zacznij",
       "start": "Zaczynamy!"
+    },
+    "endless": {
+      "intro": "Cała ścieżka za tobą — teraz jesteś Mistrzem! Gra trwa dalej: zadania ze wszystkich poziomów pojawiają się na zmianę. Graj, ile chcesz!"
     }
   },
   "world": {
@@ -999,7 +1002,16 @@
     },
     "shop": {
       "box": "Skarbonka: {have} z {need}",
-      "left": "Jeszcze {left}"
+      "left": "Jeszcze {left}",
+      "notes": "Banknoty",
+      "coins": "Monety"
+    },
+    "day": {
+      "night": "noc",
+      "morning": "rano",
+      "day": "popołudnie",
+      "evening": "wieczór",
+      "label": "Pasek doby"
     }
   },
   "map": {

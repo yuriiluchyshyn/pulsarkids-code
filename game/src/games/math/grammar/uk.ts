@@ -1,16 +1,15 @@
-import { counted, countWord, fractionWords, num, numberWords, ordinalWords, say } from '@/core/language/uk';
+import { counted, countWord, fractionWords, num, numberWords, say } from '@/core/language/uk';
 import { arithTexts } from './arith';
 import { balanceTexts } from './balance';
 import { shopTexts } from './shop';
 import { geoTexts } from './geo';
 import { starTexts } from './star';
-import { clockExplain, partOfDay } from './clockExplain';
 import { CURRENCIES } from '@/core/game/content/currency';
 import { LANGUAGES } from '@/core/language';
 import type { MathTexts, MeasureWords } from '@/games/math/grammar/types';
 import type { MathOp } from '@/games/math/ids';
 import { chainTexts } from './expr';
-import { divisibleBeats } from './divisible';
+import { divisibleBeats, divisibleRuleText } from './divisible';
 import { fractionsHelp } from './helps';
 import { compareTexts } from './compare';
 import { fill } from '@/core/language/fill';
@@ -38,10 +37,6 @@ const measure = (big: string, bigForms: readonly string[], small: string, smallM
   rule,
 });
 
-const HOUR = J.HOUR;
-/** «пів на третю», «чверть на п’яту» — the hour being headed for. */
-const HOUR_TO = J.HOUR_TO;
-const nextHour = (h: number) => (h % 12) + 1;
 const NUMBER_WORDS = J.NUMBER_WORDS;
 const CELLS = [J.CELLS[0], J.CELLS[1], J.CELLS[2]] as const;
 const SHAPES = J.SHAPES;
@@ -112,23 +107,6 @@ export const uk: MathTexts = {
     },
   }),
 
-  clock: {
-    say: ({ h, m }) => {
-      if (m === 0) return fill(J.clock.say[1], { h: HOUR[h] });
-      if (m === 30) return fill(J.clock.say[2], { h: HOUR_TO[nextHour(h)] });
-      if (m === 15) return fill(J.clock.say[3], { h: HOUR_TO[nextHour(h)] });
-      if (m === 45) return fill(J.clock.say[4], { h: HOUR[nextHour(h)] });
-      return fill(J.clock.say[5], { h: HOUR[h], m });
-    },
-    intro: J.clock.intro,
-    say24: (hour24, m) => (m === 0 ? fill(J.clock.say24[1], { h: ordinalWords(hour24, 'f') }) : fill(J.clock.say24[2], { h: ordinalWords(hour24, 'f'), m })),
-    explain: (time, told, hour24) => clockExplain(J.clock, time, told, hour24),
-    yes: (time) => fill(J.clock.yes, { time }),
-    find: (time) => fill(J.clock.find, { time }),
-    read: J.clock.read,
-    read24: (hour24) => fill(J.clock.read24, { part: J.clock.parts[partOfDay(hour24)] }),
-  },
-
   maze: {
     negatives: J.maze.negatives,
     deadEnds: J.maze.deadEnds,
@@ -138,7 +116,8 @@ export const uk: MathTexts = {
       fill(J.maze.hint[1], { k }) +
       (deadEnds ? J.maze.hint[2] : '') +
       (negative ? J.maze.hint[3] : ''),
-    divisibleBeats: (k, how, marks) => divisibleBeats(J.maze.rule, k, how, marks),
+    divisibleBeats: (k) => divisibleBeats(J.maze.rule, k),
+    divisibleRule: (k, how, marks) => divisibleRuleText(J.maze.rule, k, how, marks),
     rule: (kind, holes) => fill((J.maze.rules as Record<string, string>)[kind], holes),
     card: (kind, holes) => fill((J.maze.card as Record<string, string>)[kind], holes),
     why: (kind, holes) => fill((J.maze.why as Record<string, string>)[kind], holes),

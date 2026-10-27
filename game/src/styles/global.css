@@ -243,6 +243,21 @@ span.loop-breathe {
   animation: hint-blink 0.9s ease-in-out var(--blink-delay, 0s) infinite;
 }
 
+.piece-glow {
+  animation: piece-glow 0.8s ease-in-out var(--blink-delay, 0s) infinite;
+}
+
+/* A piece of a figure named by the voice: a bright copy behind it breathes in and out. */
+@keyframes piece-glow {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
 @keyframes hint-blink {
   0%,
   100% {

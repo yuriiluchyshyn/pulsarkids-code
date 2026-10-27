@@ -11,7 +11,7 @@ import { ClockFace } from './ClockFace';
 import { ColorSwatch } from './ColorSwatch';
 import { PieFood } from './PieFood';
 import { PlanetArt, hasPlanetArt } from './PlanetArt';
-import { PieceShape } from './TangramLayout';
+import { PieceGlow, PieceShape } from './TangramLayout';
 import { GeoArt } from './GeoArt';
 import { SpeakButton } from './SpeakButton';
 import { useCuesHidden } from './CueContext';
@@ -74,12 +74,13 @@ export function Glyphs({ glyphs, className, answer, hints = false }: { glyphs: G
   );
 }
 
-/** A figure's piece on the task's own picture; it blinks while a beat names it (`piece:<id>`). */
+/** A figure's piece on the task's own picture; it glows while a beat names it (`piece:<id>`). */
 function FigurePiece({ piece }: { piece: TangramPiece & { id?: string } }) {
-  const lit = blinkProps(useHintFocus(piece.id ? `piece:${piece.id}` : undefined));
+  const lit = useHintFocus(piece.id ? `piece:${piece.id}` : undefined);
   return (
     <g transform={`translate(${piece.x} ${piece.y}) rotate(${piece.rotate ?? 0})`}>
-      <PieceShape piece={piece} fill={piece.color} className={lit.className} style={lit.style} />
+      {lit !== null && <PieceGlow piece={piece} order={lit} />}
+      <PieceShape piece={piece} fill={piece.color} />
     </g>
   );
 }

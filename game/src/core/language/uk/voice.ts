@@ -57,6 +57,15 @@ export function voiceNumbers(text: string): string {
   if (!/\d|[А-ЯІЇЄҐ]/.test(text)) return text;
   let out = text;
 
+  // Money written short, read in full (TRS 2.6): «50 коп.» → «50 копійок», «3 грн» → «3 гривні» — the form the number asks for.
+  const form = (n: number, forms: readonly [string, string, string]) => {
+    const [ten, hundred] = [n % 10, n % 100];
+    return ten === 1 && hundred !== 11 ? forms[0] : ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14) ? forms[1] : forms[2];
+  };
+  out = out.replace(new RegExp(`(?<![\\d,.])(\\d+)\\s(коп|грн)\\.?(?![${WORD}])`, 'g'), (_, n: string, short: string) =>
+    `${n} ${form(Number(n), short === 'коп' ? ['копійка', 'копійки', 'копійок'] : ['гривня', 'гривні', 'гривень'])}`,
+  );
+
   // Clock times.
   out = out.replace(/(^|\s)(о|об)\s(\d{1,2}):00(?!\d)/gi, (_, lead: string, at: string, h: string) => `${lead}${at} ${hourAt(Number(h))}`);
   out = out.replace(/(?<!\d)(\d{1,2}):(\d{2})(?!\d)/g, (_, h: string, m: string) => {

@@ -26,14 +26,15 @@ export function markOf(scene: Pick<Scene, 'how'>, n: number): number {
  * The holes a board fills the maze's script with, for the number `n` the
  * child stepped on: how many of `by` fit into it, what is left over, and
  * what the rule looks at — and which beats fit it: `off` (something is left
- * over), `parted` (some groups, and something over), `whole` (nothing over).
+ * over), `parted` (some groups, and something over), `small` (not one group:
+ * the number is less than `by`), `whole` (nothing over).
  */
 export function divisibleHoles(scene: Pick<Scene, 'by' | 'how'>, n: number): Record<string, string | number> {
   const value = Math.abs(n);
   const left = value % scene.by;
   const times = Math.floor(value / scene.by);
   const yes = (fact: boolean) => (fact ? 1 : '');
-  return { n: show(n), times, left, mark: markOf(scene, n), off: yes(left > 0), parted: yes(left > 0 && times > 0), whole: yes(left === 0) };
+  return { n: show(n), times, left, mark: markOf(scene, n), off: yes(left > 0), parted: yes(left > 0 && times > 0), small: yes(left > 0 && times === 0), whole: yes(left === 0) };
 }
 
 /** The number laid out in groups of `by`, whatever will not make a whole group standing apart. */

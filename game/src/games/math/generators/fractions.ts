@@ -146,8 +146,10 @@ function generatePick(config: TaskConfig): TaskInstance<GridChoicePayload> {
       options,
       correctId: idOf(answer),
       hint: written(hints[0]),
-      // The fraction blinks; then a way to look (how many slices); then the right picture, and only then.
-      hints: [beat(hints[0], ['glyph:0']), beat(hints[1]), beat(hints[2], [`choice:${idOf(answer)}`])],
+      // The fraction blinks and a pie of as many slices is counted round, numbered 1 … N (TRS 2.5); then a way to look
+      // (how many slices); then the right picture, and only then.
+      hints: [beat(hints[0], ['glyph:0', ...ids('slice', answer.d)]), beat(hints[1]), beat(hints[2], [`choice:${idOf(answer)}`])],
+      hintsScene: { kind: 'pie', food, denom: answer.d },
       // Six cards: two wrong taps and little is left to choose — help comes after one.
       hintsAfter: 1,
     },

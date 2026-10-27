@@ -1788,10 +1788,6 @@
         "blurb": "Wstawiamy znak między liczby: całkowite, ujemne, ułamki i działania",
         "intro": "Porównujmy! Znak „większe” i „mniejsze” wygląda jak dziobek ptaszka: zawsze jest otwarty w stronę większej liczby. A jeśli po obu stronach jest tyle samo, stawiamy „równa się”. Dalej na ścieżce czekają znaki „większe lub równe” i „mniejsze lub równe”, liczby ujemne, ułamki dziesiętne i zwykłe."
       },
-      "clock": {
-        "label": "Która godzina?",
-        "blurb": "Uczymy się odczytywać zegar ze wskazówkami"
-      },
       "star_path": {
         "label": "Gwiezdna Ścieżka",
         "blurb": "Od gwiazdy do gwiazdy: wybieraj promień z właściwą liczbą i układaj ścieżkę po niebie",
@@ -1910,7 +1906,7 @@
     },
     "pick": "Znajdź obrazek, na którym zamalowano {a}.",
     "pickHints": [
-      "Dolna liczba mówi, na ile części podzielono: {d}.",
+      "Dolna liczba (mianownik) pokazuje, na ile równych części podzielono całość.",
       "Szukaj obrazka, na którym jest {d} części.",
       "Górna liczba mówi, ile jest zamalowanych: {n}. Oto właściwy obrazek."
     ],
@@ -7027,46 +7023,6 @@
       }
     }
   },
-  "clock": {
-    "say": {
-      "1": "godzina {h}",
-      "2": "wpół do {next}",
-      "3": "kwadrans po {h}",
-      "4": "za kwadrans {next}",
-      "5": "zero "
-    },
-    "intro": {
-      "hours": "Zegar ma dwie wskazówki. Krótka pokazuje godziny. Kiedy długa wskazówka patrzy prosto w górę, na dwunastkę, jest równa godzina. Zobacz, na co pokazuje krótka!",
-      "half": "Kiedy długa wskazówka patrzy w dół, na szóstkę, minęło pół godziny. Krótka wskazówka stoi wtedy między dwiema liczbami.",
-      "quarter": "Długa wskazówka na trójce — minął kwadrans. A jeśli jest na dziewiątce, do nowej godziny został kwadrans.",
-      "minutes": "Długa wskazówka pokazuje minuty. Każda liczba na zegarze to kolejne pięć minut: jeden — pięć, dwa — dziesięć, trzy — piętnaście.",
-      "h24": "Po południu zegar elektroniczny liczy godziny dalej: 13, 14, 15… aż do 23. Żeby znaleźć taką godzinę na zwykłym zegarze, odejmij 12: 15 minus 12 to 3, więc 15:00 to trzecia po południu.",
-      "h24minutes": "Teraz w zapisie 24-godzinnym są też minuty. Najpierw znajdź godzinę — krótką wskazówkę, a potem minuty — długą."
-    },
-    "yes": "Tak, to {time}!",
-    "find": "Znajdź zegar, który pokazuje: {time}.",
-    "read": "Która godzina jest na zegarze?",
-    "say24": {
-      "1": "godzina {h}",
-      "2": "{h} {m}"
-    },
-    "read24": "Która godzina? Teraz jest {part}. Wybierz czas taki, jak na zegarze elektronicznym.",
-    "parts": {
-      "morning": "rano",
-      "day": "popołudnie",
-      "evening": "wieczór"
-    },
-    "explain": {
-      "hourOn": "Krótka wskazówka to godziny. Pokazuje na {h}.",
-      "hourPast": "Krótka wskazówka to godziny. Minęła {h}: godzina {h}.",
-      "minuteTop": "Długa wskazówka to minuty. Pokazuje na 12: równo.",
-      "minuteCount": "Długa wskazówka to minuty. Licz co pięć: {count}.",
-      "minuteTimes": "Długa wskazówka to minuty. Pokazuje na {n}: to {m} minut.",
-      "afternoon": "Po południu: 12 i jeszcze {h} to {H}.",
-      "morning": "Przed południem godzina jest ta sama — {H}.",
-      "so": "Czyli jest {time}."
-    }
-  },
   "maze": {
     "negatives": " Teraz są tu też liczby ujemne — ze znakiem minus. Dzielą się tak samo: minus dwanaście dzieli się przez trzy, bo dwanaście dzieli się przez trzy.",
     "deadEnds": " Labirynt urósł i ma ślepe zaułki: jeśli dalej nie ma drogi, wróć i spróbuj inaczej.",
@@ -7087,9 +7043,8 @@
       "pair": "Przez {k} dzielą się liczby, które dzielą się i przez {a}, i przez {b}.",
       "count": "Dla {k} licz co {k}: {k}, {k2}, {k3} i dalej.",
       "left": "{n} to {times} razy {k} i jeszcze {left} zostaje.",
+      "small": "{n} to mniej niż {k}: ani razu po {k}, więc całe {n} zostaje.",
       "exact": "{n} to dokładnie {times} razy {k}.",
-      "whyEnding": "A {n} kończy się na {mark}.",
-      "whyDigits": "Suma cyfr {n} to {mark}, a {mark} nie dzieli się przez {k}.",
       "or": " lub "
     },
     "rules": {
@@ -7131,25 +7086,30 @@
       "prime": "{v} = {x} × {y}, więc nie jest pierwsza."
     },
     "intros": {
-      "31": "Nowe reguły: liczby parzyste i nieparzyste, a potem liczby między dwiema granicami.",
-      "46": "Teraz dzielimy przez duże liczby: 11, 12, 15, 20, 25, 50 i 100.",
-      "66": "Teraz w kratkach są przykłady! Stawaj na tych, w których wychodzi potrzebna liczba.",
-      "101": "Teraz w kratkach są ułamki. Stawaj na tych, które są równe potrzebnemu.",
-      "121": "Teraz są dwie reguły naraz: liczba musi pasować do obu.",
-      "141": "Teraz są też liczby ujemne: patrz i na znak, i na samą liczbę.",
-      "156": "Nowe reguły: kwadraty liczb i liczby pierwsze.",
-      "176": "Teraz wszystkie reguły razem — każdy labirynt ma swoją."
+      "1": "Od startu do mety prowadzi tylko jedna ścieżka. W kratkach są przykłady na dodawanie i odejmowanie do 20 — stawaj tylko na tych, w których wychodzi potrzebna liczba.",
+      "16": "Nowa reguła: stawaj na liczbach, które dzielą się przez daną liczbę bez reszty — 2, 5, 10, a potem 3, 4 i aż do 9.",
+      "41": "Nowe reguły: liczby parzyste i nieparzyste, a potem liczby między dwiema granicami.",
+      "56": "Znowu przykłady, teraz na mnożenie i dzielenie z tabliczki, a potem dodawanie i odejmowanie do 100.",
+      "76": "Teraz w labiryncie jest i dodawanie, i mnożenie razem. A potem w jednym przykładzie dwa działania: najpierw mnożenie, potem dodawanie.",
+      "96": "Teraz w kratkach są ułamki. Stawaj na tych, które są równe potrzebnemu.",
+      "116": "Teraz są dwie reguły naraz: liczba musi pasować do obu.",
+      "136": "Teraz są też liczby ujemne: patrz i na znak, i na samą liczbę.",
+      "151": "Nowe reguły: kwadraty liczb i liczby pierwsze.",
+      "166": "Teraz duże liczby — ponad 100: dzielimy przez 11, 12, 15, 20, 25, 50 i 100, szukamy parzystych, nieparzystych i liczb między granicami.",
+      "181": "Najwyższy poziom: przykłady z nawiasami — najpierw to, co w nawiasie — i przykłady z liczbami ponad 100."
     },
     "point": ","
   },
   "shop": {
     "pay": "{item} kosztuje {price}. Połóż na tacy dokładnie tyle.",
-    "basket": "Ile trzeba zapłacić za {list}?",
-    "basketPay": "Zapłać za {list}. Połóż na tacy tyle, ile kosztuje wszystko razem.",
+    "basket": "Kupujesz {list}. Ile trzeba zapłacić za wszystko?",
+    "basketPay": "Kupujesz {list}. Połóż na tacy tyle, ile kosztuje wszystko razem.",
     "change": "{item} kosztuje {price}. Dajesz {paid}. Ile dostaniesz reszty?",
     "changeTray": "{item} kosztuje {price}, a klient daje {paid}. Połóż na tacy resztę.",
     "basketChange": "Kupujesz {list}. Dajesz {paid}. Ile dostaniesz reszty?",
     "and": "i",
+    "each": "{count} po {price}",
+    "for": "{item} za {price}",
     "hints": {
       "payBox": "Napełnij skarbonkę dokładnie do kreski. Przy kresce jest {price}.",
       "payBoxMinor": "Napełnij obie skarbonki: do pierwszej {whole}, do drugiej {small}.",
@@ -7162,7 +7122,8 @@
       "changeHops": "Cena to {price}, banknot to {paid}. Licz w górę: {hops}.",
       "changeDone": "Oto reszta.",
       "basketChangeRow": "Najpierw dodaj ceny zakupów. Potem policz resztę: dano {paid}.",
-      "more": "jeszcze {n}"
+      "more": "jeszcze {n}",
+      "basketMinor": "Najpierw dodaj duże pieniądze: {whole}. Potem drobne: {small}."
     },
     "items": {
       "car": {
@@ -7627,6 +7588,19 @@
         "many": "pand",
         "g": "f"
       }
+    },
+    "minorWhat": {
+      "UAH": "Kopiejka to drobna część hrywny. 100 kopiejek to 1 hrywna.",
+      "EUR": "Cent to drobna część euro. 100 centów to 1 euro.",
+      "USD": "Cent to drobna część dolara. 100 centów to 1 dolar.",
+      "GBP": "Pens to drobna część funta. 100 pensów to 1 funt.",
+      "PLN": "Grosz to drobna część złotego. 100 groszy to 1 złoty."
+    },
+    "intros": {
+      "2": "Teraz są też drobne. Drobna moneta to część dużych pieniędzy: 100 drobnych to 1 cała.",
+      "3": "Teraz duże zakupy — od 100 w górę, znowu z drobnymi.",
+      "4": "Teraz jesteś sprzedawcą: kupujący daje banknot, a ty liczysz resztę.",
+      "5": "Najtrudniejsze: kilka takich samych rzeczy po tej samej cenie, duże sumy i reszta."
     }
   },
   "geometry": {
@@ -8472,7 +8446,9 @@
       "viewWhat": "Z góry widać tylko wierzch każdego słupka sześcianików.",
       "penHow": "Plansza liczy za ciebie: patrz na pole i obwód, kiedy kolorujesz.",
       "almost": "Oto właściwa odpowiedź.",
-      "halfHow": "Dwie połówki to jedna cała kratka."
+      "halfHow": "Dwie połówki to jedna cała kratka.",
+      "countSample": "Spójrz na wzór — właśnie takiej figury szukasz na obrazku.",
+      "half": "Połowa odpowiedzi jest schowana — wybierz spośród tych, które zostały."
     },
     "intros": {
       "21": "Teraz poznamy nazwy figur: romb, trapez, sześciokąt i ich przyjaciele.",
@@ -8836,6 +8812,79 @@
       "151": "Ścieżka schodzi poniżej zera: teraz są też liczby ujemne.",
       "166": "Teraz są trzy kroki i idą w kółko.",
       "186": "Teraz wszystkie reguły razem i aż sześć promieni."
+    },
+    "sky": {
+      "Tau": "Byk",
+      "Cyg": "Łabędź",
+      "Lep": "Zając",
+      "Peg": "Pegaz",
+      "Aql": "Orzeł",
+      "Aur": "Woźnica",
+      "Lib": "Waga",
+      "Her": "Herkules",
+      "Boo": "Wolarz",
+      "Tri": "Trójkąt",
+      "Cnc": "Rak",
+      "Lyn": "Ryś",
+      "Vir": "Panna",
+      "Equ": "Źrebię",
+      "Per": "Perseusz",
+      "Psc": "Ryby",
+      "CMi": "Mały Pies",
+      "CMa": "Wielki Pies",
+      "Col": "Gołąb",
+      "Cap": "Koziorożec",
+      "Aqr": "Wodnik",
+      "Sgr": "Strzelec",
+      "Oph": "Wężownik",
+      "Ser": "Wąż",
+      "And": "Andromeda",
+      "Cet": "Wieloryb",
+      "Eri": "Erydan",
+      "Cen": "Centaur",
+      "Car": "Kil",
+      "Vel": "Żagiel",
+      "Pup": "Rufa",
+      "Gru": "Żuraw",
+      "Phe": "Feniks",
+      "Pav": "Paw",
+      "Tuc": "Tukan",
+      "Ind": "Indianin",
+      "PsA": "Ryba Południowa",
+      "Scl": "Rzeźbiarz",
+      "For": "Piec",
+      "Hor": "Zegar",
+      "Ret": "Sieć",
+      "Dor": "Złota Ryba",
+      "Pic": "Malarz",
+      "Cae": "Rylec",
+      "Men": "Góra Stołowa",
+      "Vol": "Ryba Latająca",
+      "Cha": "Kameleon",
+      "Mus": "Mucha",
+      "Aps": "Ptak Rajski",
+      "Oct": "Oktant",
+      "Hyi": "Wąż Wodny Mały",
+      "TrA": "Trójkąt Południowy",
+      "Cir": "Cyrkiel",
+      "Nor": "Węgielnica",
+      "Ara": "Ołtarz",
+      "Tel": "Luneta",
+      "CrA": "Korona Południowa",
+      "Lup": "Wilk",
+      "Mic": "Mikroskop",
+      "Sct": "Tarcza",
+      "Vul": "Lisek",
+      "Lac": "Jaszczurka",
+      "Cam": "Żyrafa",
+      "CVn": "Psy Gończe",
+      "Com": "Warkocz Bereniki",
+      "LMi": "Mały Lew",
+      "Sex": "Sekstant",
+      "Crt": "Puchar",
+      "Mon": "Jednorożec",
+      "Pyx": "Kompas",
+      "Ant": "Pompa"
     }
   }
 }

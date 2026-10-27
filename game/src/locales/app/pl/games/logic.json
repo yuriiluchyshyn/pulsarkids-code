@@ -1196,6 +1196,11 @@
         "label": "Zagadki logiczne",
         "blurb": "Małe historyjki, w których trzeba nie liczyć, tylko pomyśleć",
         "intro": "Posłuchaj krótkiej historyjki i pomyśl. Tu nie trzeba długo liczyć — trzeba się domyślić! Jeśli chcesz, naciśnij głośnik, a przeczytam zagadkę jeszcze raz."
+      },
+      "clock": {
+        "label": "Która godzina?",
+        "blurb": "Zegar ze wskazówkami i elektroniczny: godziny, minuty, „wpół do szóstej” i 17:00",
+        "intro": "Spójrz na zegar: krótka wskazówka pokazuje godziny, długa — minuty. Najpierw pełne godziny, potem minuty, słowa takie jak „wpół do szóstej”, a na końcu rano, wieczór i czas 24-godzinny."
       }
     }
   },
@@ -1244,5 +1249,82 @@
       "Robot",
       "Klucz"
     ]
+  },
+  "clock": {
+    "say": {
+      "1": "godzina {h}",
+      "2": "wpół do {next}",
+      "3": "kwadrans po {h}",
+      "4": "za kwadrans {next}",
+      "5": "zero "
+    },
+    "say24": {
+      "1": "godzina {h}",
+      "2": "{h} {m}"
+    },
+    "phrase": {
+      "hour": "godzina {h}",
+      "half": "wpół do {to}",
+      "past": "{m} po {at}",
+      "to": "za {m} {h}",
+      "quarter": "kwadrans"
+    },
+    "ampm": {
+      "shown": "{time} {part}",
+      "said": "{time} {part}"
+    },
+    "partsOf": {
+      "night": "w nocy",
+      "morning": "rano",
+      "day": "po południu",
+      "evening": "wieczorem"
+    },
+    "parts": {
+      "night": "noc",
+      "morning": "rano",
+      "day": "popołudnie",
+      "evening": "wieczór"
+    },
+    "read": "Która godzina jest na zegarze?",
+    "find": "Znajdź zegar, który pokazuje {time}.",
+    "read24": "Która godzina? Teraz jest {part}. Wybierz czas taki, jak na zegarze elektronicznym.",
+    "phraseFind": "Znajdź zegar, na którym jest „{phrase}”.",
+    "phraseRead": "Jak się mówi, która to godzina?",
+    "phraseDigital": "„{phrase}” — jak to zapisać cyframi?",
+    "from24": "Zegar pokazuje {time}. Jaka to pora dnia?",
+    "to24": "Jest {time}. Jak to zapisać w formacie 24-godzinnym?",
+    "yes": "Tak, to {time}!",
+    "intro": {
+      "hours": "Zegar ma dwie wskazówki. Krótka pokazuje godziny. Kiedy długa wskazówka patrzy prosto w górę, na dwunastkę, jest równa godzina. Zobacz, na co pokazuje krótka!",
+      "half": "Kiedy długa wskazówka patrzy w dół, na szóstkę, minęło pół godziny. Krótka wskazówka stoi wtedy między dwiema liczbami.",
+      "quarter": "Długa wskazówka na trójce — minęło piętnaście minut. A jeśli jest na dziewiątce, minęło czterdzieści pięć minut i do nowej godziny zostało piętnaście.",
+      "minutes": "Długa wskazówka pokazuje minuty. Każda liczba na zegarze to kolejne pięć minut: jeden — pięć, dwa — dziesięć, trzy — piętnaście.",
+      "phraseHalf": "Często mówimy o czasie słowami. „Wpół do szóstej” to wtedy, gdy minęło pół godziny po piątej, czyli 5:30.",
+      "phrasePast": "„Kwadrans po piątej” to piętnaście minut po piątej, czyli 5:15. A „dziesięć po siódmej” to 7:10.",
+      "phraseTo": "„Za kwadrans piąta” — do piątej zostało piętnaście minut, czyli 4:45. A „za dziesięć ósma” to 7:50.",
+      "h24": "Po południu zegar elektroniczny liczy godziny dalej: 13, 14, 15… aż do 23. Żeby znaleźć taką godzinę na zwykłym zegarze, odejmij 12: 17 minus 12 to 5, więc 17:00 to piąta wieczorem.",
+      "to24": "A teraz odwrotnie: po południu do godziny dodajemy 12. Piąta wieczorem to 5 + 12 = 17, czyli 17:00.",
+      "face24": "Teraz wskazówki i zegar elektroniczny razem. Spójrz na wskazówki i na porę dnia — rano, popołudnie, wieczór czy noc.",
+      "master": "Teraz wszystko na zmianę: godziny, minuty, rano i wieczór. Nie spiesz się — najpierw krótka wskazówka, potem długa."
+    },
+    "hint": {
+      "hour": "Krótka wskazówka pokazuje godziny. Wskazuje na {h}.",
+      "fewer": "Teraz odpowiedzi jest mniej. Spójrz jeszcze raz na krótką wskazówkę.",
+      "answer": "Oto odpowiedź: {time}. Dotknij jej!",
+      "hourMinute": "Krótka wskazówka pokazuje godziny: {h}. Długa wskazówka minutowa pokazuje na {n}, to {m} minut.",
+      "hourTop": "Krótka wskazówka pokazuje godziny: {h}. Długa wskazówka na 12 to równo, 0 minut.",
+      "labels": "Przy każdej liczbie są napisane minuty: 5, 10, 15… Długa wskazówka na {n} — czyli {m} minut.",
+      "half": "Połowa odpowiedzi jest schowana — wybierz spośród tych, które zostały.",
+      "phraseHalf": "„{phrase}” znaczy, że minęło pół godziny po {after}, czyli {time}.",
+      "phrasePast": "„{phrase}” znaczy, że minęło {m} minut po {after}, czyli {time}.",
+      "phraseTo": "„{phrase}” znaczy, że do {before} zostało {m} minut, czyli {time}.",
+      "phraseHour": "„{phrase}” to równo {time}: długa wskazówka jest na 12.",
+      "move": "Patrz: długa wskazówka idzie od {from} do {to}.",
+      "plus12": "Po 12:00 w południe do godziny dodajemy 12: {h} + 12 = {H}. Czyli {twelve} {part} to {time}.",
+      "minus12": "Po południu od godziny odejmujemy 12: {H} − 12 = {h}. Czyli {time} to {twelve} {part}.",
+      "morning": "Przed południem godzina jest ta sama: {twelve} {part} to {time}.",
+      "midnight": "O północy zegar elektroniczny pokazuje 00:00, a w południe 12:00.",
+      "day": "Spójrz na pasek doby: noc, rano, popołudnie, wieczór. {H} to {part}."
+    }
   }
 }

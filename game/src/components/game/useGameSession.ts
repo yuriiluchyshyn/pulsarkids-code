@@ -9,7 +9,8 @@ import { composeLevel, oneFromEach, recallSteps } from '@/core/game/engine/recal
 import { LevelEngine, taskKey } from '@/core/game/engine/LevelEngine';
 import type { AnswerResult } from '@/core/game/engine/BaseGameEngine';
 import { useGameStore } from '@/core/child/store/useGameStore';
-import { subSteps } from '@/core/child/progress/path';
+import { pathDone, subSteps } from '@/core/child/progress/path';
+import { randInt } from '@/core/utils/random';
 import type { CurrencyId } from '@/core/game/content/currency';
 import { helpAfter, hintRung } from '@/core/game/hints/script';
 import { cueKey, cuesHidden, hasCues, nextKnown } from '@/core/game/cues/cues';
@@ -58,6 +59,11 @@ export interface GameSession {
   cuesHidden: boolean;
   /** This showing is the one repeat of a task the child missed earlier. */
   isRepeat: boolean;
+  /**
+   * The whole path is walked and this is its last step: the level is the endless mode («Майстер»), tasks of
+   * every step of the path shuffled (TRS 1.2).
+   */
+  endless: boolean;
   /** True when the just-answered task was correct (brief, before advancing). */
   justSolved: boolean;
   finished: boolean;
@@ -84,6 +90,15 @@ export interface GameSession {
 }
 
 /**
+ * One task of the endless mode: made at a step drawn at random from the whole path — by the game's own level
+ * builder when it has one (a content pack knows its step's tasks only that way), else by its generator.
+ */
+function endlessTask(module: LearningModule, base: { subCategoryId: string; choicesCount: number; currency?: CurrencyId; lang: ContentLangs['shown'] }, steps: number, index: number): TaskInstance {
+  const step = randInt(1, steps);
+  return module.buildLevel?.({ ...base, step }, 1)?.[0] ?? module.generateTask({ ...base, step, index });
+}
+
+/**
  * Candidate tasks for one level: the module's own picker, or repeated draws.
  * A generated path game (the math ladders) gets the same shape as a content
  * one: half the level at the current step, half recalled from the steps just
@@ -95,10 +110,13 @@ export function drawCandidates(
   count: number,
   recall = true,
   langs: ContentLangs = { shown: DEFAULT_LANG, said: DEFAULT_LANG },
+  /** The path's length, when the level is its endless mode: every task from a step of the whole path. */
+  endless?: number,
 ): TaskInstance[] {
   // Made in the language on the screen, and once more in the voice's when that is another.
   return inLanguages(langs, (lang) => {
     const inLang = { ...base, lang };
+    if (endless) return Array.from({ length: count * 2 }, (_, index) => endlessTask(module, inLang, endless, index));
     const own = module.buildLevel?.(inLang, count);
     if (own) return own;
     const draw = (step: number, length: number) => Array.from({ length }, (_, index) => module.generateTask({ ...inLang, step, index }));
@@ -140,6 +158,8 @@ export function useGameSession(config: GameSessionConfig): GameSession {
   const advanceStep = useGameStore((s) => s.advanceStep);
   const recordLevelComplete = useGameStore((s) => s.recordLevelComplete);
   const setCueCount = useGameStore((s) => s.setCueCount);
+  // The path walked to its end: its last step is the endless mode. Read once — finishing this level must not turn it into another.
+  const [endless] = useState(() => !free && step >= maxSteps && pathDone(useGameStore.getState().progress, moduleId, subCategoryId));
 
   // One engine per level. Rebuilt only when the level itself changes.
   const engine = useMemo(() => {
@@ -147,9 +167,9 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     const base = { subCategoryId, step, choicesCount: gridSize, currency };
     return new LevelEngine<TaskInstance>({
       steps_count_default: levelSize,
-      tasks: drawCandidates(module, base, levelSize, !free, langs),
+      tasks: drawCandidates(module, base, levelSize, !free, langs, endless ? maxSteps : undefined),
     });
-  }, [module, subCategoryId, step, gridSize, levelSize, free, langs]);
+  }, [module, subCategoryId, step, gridSize, levelSize, free, langs, endless, maxSteps]);
 
   // The engine is mutable; `tick` re-renders after each transition.
   const [, setTick] = useState(0);
@@ -225,12 +245,13 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     if (!engine || !module) return false;
     const base = { subCategoryId, step, choicesCount: gridSize, currency };
     for (let attempt = 0; attempt < 8; attempt += 1) {
-      const [extra] = inLanguages(langs, (lang) => [module.generateTask({ ...base, lang, index: engine.total + attempt })]);
+      const index = engine.total + attempt;
+      const [extra] = inLanguages(langs, (lang) => [endless ? endlessTask(module, { ...base, lang }, maxSteps, index) : module.generateTask({ ...base, lang, index })]);
       if (engine.includesKey(taskKey(extra))) continue;
       return engine.extend(extra);
     }
     return false;
-  }, [engine, module, subCategoryId, step, gridSize, currency, langs]);
+  }, [engine, module, subCategoryId, step, gridSize, currency, langs, endless, maxSteps]);
 
   const extendForIdle = useCallback((): boolean => {
     if (!engine || engine.isFinished || advancingRef.current) return false;
@@ -336,6 +357,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     hintRung: hintActive && rungs > 0 ? Math.max(0, hintRung(mistakes, threshold, rungs)) : -1,
     cuesHidden: cue !== null && cuesHidden({ known: cue.known, mistakes, solved: justSolved }),
     isRepeat,
+    endless,
     justSolved,
     finished: over,
     earned,

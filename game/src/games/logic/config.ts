@@ -2,6 +2,7 @@ import { Mechanics } from '@/core/game/kernel/mechanics';
 import { V6_RELEASE, type GameCard, type SubjectDef } from '../shared/templateModule';
 import { MIRROR_STEPS, PATTERN_STEPS, SHADOW_STEPS } from './content/data';
 import { RIDDLE_STEPS } from './content/riddles';
+import { CLOCK_STEPS, clockIntro } from './clock';
 import { logicTexts } from './grammar';
 import TEXTS from '@/locales/app/uk/games/logic.json';
 
@@ -9,6 +10,8 @@ const J = TEXTS.config;
 
 /** Publication date of «Логічні задачі» (drives the 60-day "NEW" badge). */
 const RIDDLES_RELEASE = '2026-10-08T00:00:00Z';
+/** «Котра година?» made anew: 50 steps, moved here from Math (TRS of 27 October 2026). */
+const CLOCK_RELEASE = '2026-10-27T00:00:00Z';
 
 /** The subject as the hub shows it. */
 export const SUBJECT: SubjectDef = {
@@ -86,6 +89,25 @@ export const GAMES: GameCard[] = [
     difficulty: 3,
     publishDate: RIDDLES_RELEASE,
     // Five, not ten: a riddle takes a good think.
+    tasksPerLevel: 5,
+    mechanics: Mechanics.GridChoice,
+    hasText: true,
+  },
+  {
+    // Telling the time is more than counting — space, everyday life, the words for it — so it lives with logic,
+    // not with arithmetic (TRS «Котра година?» §2). Whole hours → minutes → «пів на шосту» → 12 / 24 hours.
+    id: 'clock',
+    gameId: 'logic_clock',
+    label: J.GAMES.clock.label,
+    icon: '🕰️',
+    blurb: J.GAMES.clock.blurb,
+    intro: J.GAMES.clock.intro,
+    introFor: (step, lang) => clockIntro(step, lang),
+    langs: logicTexts.langs,
+    steps: CLOCK_STEPS,
+    difficulty: [1, 3],
+    publishDate: CLOCK_RELEASE,
+    // Six clocks to study on every task: five to a level.
     tasksPerLevel: 5,
     mechanics: Mechanics.GridChoice,
     hasText: true,

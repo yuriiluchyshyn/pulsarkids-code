@@ -88,7 +88,7 @@ export const helpAfter = (payload: unknown, fallback: number): number =>
 /** Does the shell open this task's help after a long while with no answer? */
 export const helpOnIdle = (payload: unknown): boolean => {
   const help = helpOf(payload);
-  return Boolean(help && help.by !== 'board' && help.after?.idle);
+  return Boolean((help && help.by !== 'board' && help.after?.idle) || (payload as { hintsOnIdle?: boolean } | null | undefined)?.hintsOnIdle);
 };
 
 /**

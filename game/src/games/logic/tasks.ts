@@ -8,6 +8,7 @@ import { composeLevel, oneFromEach, recallSteps } from '@/core/game/engine/recal
 import { taskKey } from '@/core/game/engine/LevelEngine';
 import { buildNumberOptions } from '../math/generators/options';
 import { logicTexts } from './grammar';
+import { clockLevel, generateClock } from './clock';
 import { RIDDLE_KINDS, RIDDLE_STEPS, RIDDLES_PER_STEP, type RiddleKind } from './content/riddles';
 import { CHOICES, DRAWN, MIRROR_STEPS, PATTERN_STEPS, PER_STEP, SETS, SHADOW_STEPS, SHADOW_WORLD, type Half } from './content/data';
 
@@ -308,4 +309,6 @@ export const TASKS: Record<string, GameTasks> = {
   shadows: { pool: shadows },
   mirror: { pool: mirrors },
   riddles: { pool: riddles, level: riddleLevel },
+  // Made one at a time like the math games; a level is the step's own tasks and one from each of the five behind.
+  clock: { pool: (step, config) => Array.from({ length: 12 }, () => generateClock({ ...config, step })), level: clockLevel },
 };
