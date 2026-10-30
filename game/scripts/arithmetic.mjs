@@ -1,5 +1,5 @@
 // A pack of an arithmetic game (add, sub, mul, div) — the JSON the planning scripts write
-// (`Docs/games/not_implemented/арифметика/pack/<game>.json`: levels of five new sums and their five twins) —
+// (`Docs/games/implemented/арифметика/pack/<game>.json`: levels of five new sums and their five twins) —
 // carried into the code.
 //
 //   node scripts/arithmetic.mjs import <pack.json> --subject math

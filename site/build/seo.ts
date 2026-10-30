@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { PRICING_SLUG, fetchCatalog } from './pricing.ts';
 import type { Dict } from '@pulsar/i18n';
 import { CONTACT_EMAIL, TRIAL_PATH, type PublicUrls } from '@pulsar/platform';
 import type { Plugin } from 'vite';
@@ -134,15 +136,30 @@ export function robotsTxt(site: string): string {
  * naming its other languages. A page of a game that is not to be listed
  * (`GamesPage.index`) is not here.
  */
-export function sitemapXml(urls: PublicUrls, dictionaries: Dictionaries = loadDictionaries()): string {
+/** The day the last of these files (from the repository's root) was committed; today where git cannot tell. */
+function changedOn(...paths: string[]): string {
+  try {
+    const day = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...paths], { cwd: new URL('../..', import.meta.url), encoding: 'utf8' }).trim();
+    if (day) return day;
+  } catch {
+    /* no git where this is built */
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function sitemapXml(urls: PublicUrls, dictionaries: Dictionaries = loadDictionaries(), priced = false): string {
   const { site } = urls;
-  const today = new Date().toISOString().slice(0, 10);
+  // A page is as new as what it is made of: the date of the build would say every page changes with every deploy.
+  const changed = (lang: SiteLang): string => changedOn(`site/index.html`, `site/games.html`, `site/src/locales/${lang}.json`, `site/src/locales/seo/${lang}.json`, `packages/catalog/src/${lang}.json`);
+  const pricingLinks = [...SITE_LANGS.map((lang) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${site}/${sitePath(lang)}${PRICING_SLUG}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${site}/${PRICING_SLUG}"/>`].join('');
   const alternates = [...SITE_LANGS.map((lang) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${site}/${sitePath(lang)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${site}/"/>`].join('');
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     // The page in each language, every one naming the others.
-    ...SITE_LANGS.map((lang) => `  <url><loc>${site}/${sitePath(lang)}</loc>${alternates}<lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`),
+    ...SITE_LANGS.map((lang) => `  <url><loc>${site}/${sitePath(lang)}</loc>${alternates}<lastmod>${changed(lang)}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`),
+    // The prices are offered once the build could read them (the paid mode is on).
+    ...(priced ? SITE_LANGS.map((lang) => `  <url><loc>${site}/${sitePath(lang)}${PRICING_SLUG}</loc>${pricingLinks}<lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><priority>0.8</priority></url>`) : []),
     // The legal texts: changed when their text changes (`LEGAL_UPDATED`), not with every build.
     ...LEGAL_DOCS.flatMap((doc) => {
       const others = [...SITE_LANGS.map((lang) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${site}/${legalPath(lang, doc)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${site}/${doc}/"/>`].join('');
@@ -152,7 +169,7 @@ export function sitemapXml(urls: PublicUrls, dictionaries: Dictionaries = loadDi
     ...SITE_LANGS.flatMap((lang) =>
       gamesPages(lang, urls, dictionaries).filter((page) => page.index).map((page) => {
         const others = [...page.langs.map((code) => `<xhtml:link rel="alternate" hreflang="${code}" href="${site}/${sitePath(code)}${page.slug}"/>`), ...(page.langs.includes(DEFAULT_LANG) ? [`<xhtml:link rel="alternate" hreflang="x-default" href="${site}/${page.slug}"/>`] : [])].join('');
-        return `  <url><loc>${site}/${sitePath(lang)}${page.slug}</loc>${others}<lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>${page.kind === 'game' ? '0.7' : '0.8'}</priority></url>`;
+        return `  <url><loc>${site}/${sitePath(lang)}${page.slug}</loc>${others}<lastmod>${changed(lang)}</lastmod><changefreq>monthly</changefreq><priority>${page.kind === 'game' ? '0.7' : '0.8'}</priority></url>`;
       }),
     ),
     '</urlset>',
@@ -192,8 +209,12 @@ export function seo(urls: PublicUrls): Plugin {
       });
     },
 
-    generateBundle() {
-      for (const [path, [, body]] of Object.entries(served)) this.emitFile({ type: 'asset', fileName: path.slice(1), source: body });
+    async generateBundle() {
+      const priced = (await fetchCatalog(urls)) !== null;
+      const lastly: Record<string, string> = priced
+        ? { '/sitemap.xml': sitemapXml(urls, dictionaries, true), '/llms.txt': `${served['/llms.txt'][1].trimEnd()}\n\n## Prices\n\n- [Prices](${site}/${sitePath(LLMS_LANG)}${PRICING_SLUG})\n` }
+        : {};
+      for (const [path, [, body]] of Object.entries(served)) this.emitFile({ type: 'asset', fileName: path.slice(1), source: lastly[path] ?? body });
     },
   };
 }

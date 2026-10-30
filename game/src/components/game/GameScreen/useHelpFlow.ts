@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { useSayT } from '@/core/audio/useSpeech';
 import { saidOf } from '@/core/game/kernel/types';
 import { helpOf, ladderOf, toldOf } from '@/core/game/hints/script';
 import type { HintScript } from '@/core/game/hints/types';
 import type { LangCode } from '@/core/language';
+import { useT } from '@/core/translator';
 import { prefetchScript, type HintStage } from '@/components/hints/HintStage';
 import type { GameSession, Phase } from './types';
+import { useSaidAloud } from './useSaidAloud';
 
 /**
  * When help is due, it is given — in one of two ways:
@@ -24,7 +25,9 @@ import type { GameSession, Phase } from './types';
 export function useHelpFlow({ phase, session, taskLang, stage, bringIntoSight }: { phase: Phase; session: GameSession; taskLang: LangCode; stage: HintStage; bringIntoSight: () => void }) {
   const { module, task } = session;
   // A hint's «how» is a piece of the task: the whole phrase is said in the language the task is read in.
-  const sayHint = useSayT('hint', taskLang);
+  const t = useT(taskLang);
+  const howTo = useSaidAloud('hint');
+  const sayHint = (key: 'game.hint.with' | 'game.hint.plain', params?: { how: string }) => howTo.say(t(key, params), taskLang);
 
   useEffect(() => {
     if (phase !== 'play' || !task) return;
@@ -82,5 +85,5 @@ export function useHelpFlow({ phase, session, taskLang, stage, bringIntoSight }:
     if (stage.play?.kind === 'help') stage.replay();
     else sayHowTo();
   };
-  return { sayAgain };
+  return { sayAgain, saying: howTo.saying };
 }

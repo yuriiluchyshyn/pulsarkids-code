@@ -4,15 +4,15 @@
     "navLabel": "Sekcje strony"
   },
   "hero": {
-    "eyebrow": "Gry edukacyjne · 4–10 lat",
+    "eyebrow": "Gry edukacyjne online · 4–10 lat",
     "title": "Nauka, która wciąga jak <span>przygoda</span>",
-    "lead": "Pulsar Kids zamienia matematykę, geografię, historię i ekologię w gry, do których dziecko samo chce wracać. Bez reklam, bez przegranych i bez stresujących stoperów — za to z radością z każdej dobrej odpowiedzi. A Ty spokojnie decydujesz o czasie przed ekranem.",
+    "lead": "Pulsar Kids zamienia matematykę, geografię, historię i ekologię w gry online, które uczą. Bez reklam, bez przegranych i bez stresujących stoperów — za to z radością z każdej dobrej odpowiedzi. A Ty spokojnie decydujesz o czasie przed ekranem.",
     "systemLabel": "Układ Słoneczny: Słońce i osiem planet, po których podróżuje dziecko",
     "tryNote": "Bez rejestracji — po prostu graj"
   },
   "about": {
     "title": "Po co jest Pulsar Kids",
-    "sub": "Celem Pulsar Kids jest to, żeby dziecko samo chciało się uczyć. Najsilniejszą motywacją do nauki jest zrozumieć coś samemu. Dlatego do każdej odpowiedzi dziecko dochodzi własną głową: zadanie jest dobrane tak, żeby było dość trudne, by nad nim pomyśleć, a wciąż w jego zasięgu — i dziecko sobie z nim radzi. A potem widzi, czego się nauczyło: wczoraj nie umiało dodać 7 i 8, dziś umie. Właśnie dlatego samo pyta, co będzie dalej.",
+    "sub": "Celem Pulsar Kids jest to, żeby dziecko samo chciało się uczyć. Najsilniejszą motywacją do nauki jest zrozumieć coś samemu. Dlatego do każdej odpowiedzi dziecko dochodzi własną głową: zadanie jest dobrane tak, żeby było dość trudne, by nad nim pomyśleć, a wciąż w jego zasięgu — i dziecko sobie z nim radzi. A potem widzi, czego się nauczyło: wczoraj nie umiało dodać 7 i 8, dziś umie. Właśnie to sprawia, że nauka jest ciekawa.",
     "hint": {
       "title": "Błąd to podpowiedź",
       "text": "Tu nikt nie przegrywa. Po błędzie pojawia się obrazkowa podpowiedź, a zadanie, które się nie udało, wraca jeszcze raz pod koniec poziomu — żeby utrwalić, a nie ukarać."
@@ -191,6 +191,10 @@
       "title": "Jakie dane o dziecku zbiera Pulsar Kids?",
       "text": "Tylko to, co wpisze rodzic: imię lub nick, PIN, rok i miesiąc urodzenia — oraz to, jak dziecko radzi sobie w grach. W grze nie ma reklam ani trackerów reklamowych, a dane dziecka nie są sprzedawane ani przekazywane reklamodawcom. Rodzic może w każdej chwili pobrać lub usunąć wszystko w panelu rodzica."
     },
+    "cost": {
+      "title": "Ile kosztuje Pulsar Kids?",
+      "text": "Teraz gra jest bezpłatna i bez reklam. Od 11 listopada bezpłatne pozostaną gra próbna i plan do 15 minut dziennie na rodzinę, a więcej czasu da subskrypcja Family."
+    },
     "try": {
       "title": "Czy można wypróbować grę bez rejestracji?",
       "text": "Tak. Przycisk „Wypróbuj grę teraz” otwiera pierwszy poziom prawdziwej gry bez konta i bez płatności — bez pośpiechu i bez stopera. To, co dziecko zbierze w grze próbnej, nie zapisuje się — do tego rodzic zakłada konto na adres e-mail."
@@ -368,6 +372,38 @@
       },
       "language": {
         "bubbles": "Trzy gry w jednej, wszystkie o ukraińskich literach. Najpierw dziecko przebija bańki z literami w takiej kolejności, w jakiej stoją w alfabecie. Potem układa słowa z sylab — „по-мі-дор”, „по-не-ді-лок”. Na końcu drogi słucha słowa i samo układa je z liter. Pięćdziesiąt kroków, w każdym poziomie pięć zadań."
+      }
+    },
+    "grades": "Pasuje do",
+    "gradesValue": "klasy {from}–{to}",
+    "gradeZero": "0",
+    "seoTitle": {
+      "math": {
+        "add": "Dodawanie dla dzieci — gra online",
+        "sub": "Odejmowanie dla dzieci — gra online",
+        "mul": "Tabliczka mnożenia — gra online dla dzieci",
+        "div": "Dzielenie dla dzieci — gra online",
+        "fractions": "Ułamki dla dzieci — gra online",
+        "compare": "Większe, mniejsze, równe — gra dla dzieci",
+        "mixed": "Rachunek pamięciowy — gra online dla dzieci",
+        "word_problems": "Zadania tekstowe z matematyki — gra online"
+      },
+      "geography": {
+        "flags": "Flagi państw — gra online dla dzieci",
+        "capitals": "Stolice świata — gra online dla dzieci",
+        "continents": "Kontynenty na mapie — gra dla dzieci"
+      },
+      "logic": {
+        "clock": "Nauka zegara — gra online dla dzieci"
+      },
+      "astronomy": {
+        "planets": "Planety Układu Słonecznego — gra dla dzieci"
+      },
+      "history": {
+        "dinosaurs": "Dinozaury — gra online dla dzieci"
+      },
+      "nature": {
+        "seasons": "Pory roku i miesiące — gra dla dzieci"
       }
     }
   },

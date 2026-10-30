@@ -68,11 +68,10 @@ test('a ladder of hints opens a rung with every mistake from the threshold on, a
   assert.equal(hintRung(5, 2, 0), -1);
 });
 
-test('a ladder is played without holding the board, and its own threshold is the game\'s rule', () => {
+test('a ladder is a script like any help, and its own threshold is the game\'s rule', () => {
   const payload = { hints: [{ text: 'Порахуй.' }, { text: 'Порівняй.' }, { text: 'Обирай >.', focus: ['choice:gt'] }], hintsAfter: 1 };
   assert.equal(hasLadder(payload), true);
   assert.equal(hasLadder({ hint: 'old' }), false);
-  assert.equal(ladderOf(payload)?.lock, false);
   assert.equal(ladderOf(payload)?.beats.length, 3);
   assert.equal(helpAfter(payload, 2), 1);
   // A help script's own rule still wins over the ladder's.

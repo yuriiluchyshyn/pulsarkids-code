@@ -3,6 +3,7 @@ package com.pulsarkids.api.service;
 import com.pulsarkids.api.core.Analytics;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.RateWindow;
 import com.pulsarkids.api.core.Vars;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -29,6 +30,11 @@ public class AnalyticsService {
   private static final String JSON_TYPE = "application/json";
   private static final Duration TIMEOUT = Duration.ofSeconds(3);
   private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+  /** A game sends a batch at most every 1.5 s; this leaves room for a family behind one address. */
+  private static final int REQUESTS_A_MINUTE = 120;
+  private static final long MINUTE_MS = 60_000;
+
+  private final RateWindow window = new RateWindow(REQUESTS_A_MINUTE, MINUTE_MS);
 
   private static String setting(String name) {
     String value = Env.get(name, "").strip();
@@ -37,6 +43,10 @@ public class AnalyticsService {
 
   public boolean ready() {
     return setting(Vars.GA_MEASUREMENT_ID) != null && setting(Vars.GA_API_SECRET) != null;
+  }
+
+  public boolean allowed(String address) {
+    return window.allow(address, System.currentTimeMillis());
   }
 
   public void forward(Analytics.Batch batch, String country) {

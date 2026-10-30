@@ -10,7 +10,7 @@
  *
  * Deliberately free of React and of `@/` imports so it runs under `node --test`.
  */
-import { spoken } from '../marks.ts';
+import { paused, spoken } from '../marks.ts';
 import { letterName } from './letters.ts';
 import { hourAt, numberWords, ordinalWords, type NumCase } from './numbers.ts';
 import type { Gender } from './phrase.ts';
@@ -107,4 +107,4 @@ export function voiceNumbers(text: string): string {
 }
 
 /** What the speech engine is handed for a Ukrainian text: marked numbers as their author said them, the rest read off the context. */
-export const voiced = (text: string): string => voiceNumbers(spoken(text));
+export const voiced = (text: string): string => voiceNumbers(paused(spoken(text))).replace(/Pulsar Kids/g, 'Пульсар Кідс');

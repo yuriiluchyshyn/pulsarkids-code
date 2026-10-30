@@ -16,7 +16,7 @@ import type { BalanceKind } from '../grammar/types';
 
 /**
  * «Математичні ваги» (UI_BALANCE_SCALE): the tasks are the pack's (`content/balance.ts`, made by `scripts/balance.mjs`
- * from `Docs/games/not_implemented/математичні_ваги/pack/`). 240 levels on the path of «Усний рахунок» — whole numbers →
+ * from `Docs/games/implemented/математичні_ваги/pack/`). 240 levels on the path of «Усний рахунок» — whole numbers →
  * below zero (balloons) → decimals → fractions → all of them → lines with brackets — and four kinds of task:
  *
  *   find  the left pan holds a line, the child puts on the weight that balances it;

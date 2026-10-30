@@ -137,7 +137,7 @@ test('every text of the dictionary is used — by the page, or by the form’s s
         const asked = `${prefix}${key}`.replace(PLURAL, '').slice('catalog.'.length);
         // A paragraph about a game is asked for by the game's id — and there must be such a game.
         if (asked.startsWith('about.')) assert.ok(gamesPages(DEFAULT_LANG, URLS, dictionaries).some((page) => page.slug === `${GAMES_SLUG}${asked.slice('about.'.length).replace('.', '/').replaceAll('_', '-')}/`), `catalog.${asked}: no such game`);
-        else if (!/^(mechanics|langNames)\./.test(asked) && !games.includes(`'${asked}'`) && !inPage.has(`catalog.${asked}`)) unused.push(`catalog.${asked}`);
+        else if (!/^(mechanics|langNames|seoTitle)\./.test(asked) && !games.includes(`'${asked}'`) && !inPage.has(`catalog.${asked}`)) unused.push(`catalog.${asked}`);
       } else if (prefix.startsWith('pricing.') || prefix === 'pricingMeta.') {
         if (!askedByPricing(`${prefix}${key}`) && !inPage.has(`${prefix}${key}`)) unused.push(`${prefix}${key}`);
       } else if (prefix === 'legalMeta.') assert.ok(LEGAL_DOCS.some((doc) => doc === key), `legalMeta.${key} is a legal text`);

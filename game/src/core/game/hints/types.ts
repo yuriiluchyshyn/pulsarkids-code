@@ -60,8 +60,6 @@ export interface HintScript {
   beats: HintBeat[];
   by?: 'board';
   after?: HintWhen;
-  /** Hold the board still while the beats are being said (default: yes) — there is nothing to guess at yet. */
-  lock?: boolean;
 }
 
 // ------------------------------------------------------------------ Scenes —

@@ -197,6 +197,10 @@ jobs:
       HOST: ${{ vars.DEPLOY_HOST }}
       SITE_URL: ${{ needs.plan.outputs.site_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+          sparse-checkout: site/scripts
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -234,6 +238,8 @@ jobs:
           rsync -az --delete --rsync-path="sudo rsync" out/site/ "ubuntu@$HOST:$SRV/site/"
           mark site
           echo "✓  site → $SITE_URL"
+          # Bing, and through it Copilot and ChatGPT, hear of the pages at once. Never holds up a deploy.
+          [ "$SITE_URL" = https://pulsarkids.com ] && node repo/site/scripts/indexnow.mjs "$SITE_URL" || true
       - name: Game
         if: needs.plan.outputs.game == 'true'
         run: |

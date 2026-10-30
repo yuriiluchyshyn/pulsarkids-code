@@ -14,7 +14,7 @@ const weigh = (text: string): Ratio => {
   assert.ok(solved, `«${text}» cannot be worked out`);
   return solved.answer.q;
 };
-/** The first level each kind of task is met on (`Docs/games/not_implemented/математичні_ваги`, «Як складається рівень»). */
+/** The first level each kind of task is met on (`Docs/games/implemented/математичні_ваги`, «Як складається рівень»). */
 const OPENS = { find: 1, fill: 6, tilt: 11, both: 16 } as const;
 /** The first levels of the groups of numbers: only `find` there. */
 const GROUP_STARTS = [1, 51, 81, 111, 126, 156, 171, 191, 201];

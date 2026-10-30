@@ -78,7 +78,6 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   const [helpSet, setHelpSet] = useState<{ key: string; how: 'folded' | 'closed' } | null>(null);
   // The one player of hint scripts (`components/hints`): the help, and what is read out over a solved board.
   const stage = useHintStageState();
-  const coaching = coachingTip || lessonOpen || stage.locked;
 
   // A help said to its end folds itself to the bar: the board is the child's again.
   const helpSaid = useRef(false);
@@ -95,11 +94,15 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
 
   const rest = useScreenRest({ phase, session, onPlayAgain });
   const { blocked } = rest;
-  const sayTask = useTaskVoice({ phase, session, taskLang, introSpeech, blocked });
-  const { progress, markActivity } = useCompanionPace(session, phase !== 'play' || blocked || coaching);
-  useIdleExplain(session, phase !== 'play' || blocked || coaching);
+  const { sayTask, reading } = useTaskVoice({ phase, session, taskLang, introSpeech, blocked });
   const attention = useHelpAttention();
   const help = useHelpFlow({ phase, session, taskLang, stage, bringIntoSight: attention.bringIntoSight });
+  // While the task or a help is being read, nothing can be answered: the child hears the question first.
+  const helpHeld = stage.locked || help.saying;
+  const held = helpHeld || reading;
+  const coaching = coachingTip || lessonOpen || held;
+  const { progress, markActivity } = useCompanionPace(session, phase !== 'play' || blocked || coaching);
+  useIdleExplain(session, phase !== 'play' || blocked || coaching);
   const outro = useOutro({ session, taskLang, stage });
   const end = useLevelEnd({ config, sub, session, blocked });
   useRestAfterLevel(rest, end.seen);
@@ -198,7 +201,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
               task is asked without its association pictures (`core/game/cues`). */}
           <CuesHiddenProvider value={session.cuesHidden}>
             <PauseProvider value={setLessonOpen}>
-              <HeldBoard held={stage.locked} onHeldTap={attention.nudge}>
+              <HeldBoard held={held} onHeldTap={helpHeld ? attention.nudge : attention.listen}>
                 <GameView key={session.index} task={task} callbacks={callbacks} hintActive={session.hintActive} hintRung={session.hintRung} />
               </HeldBoard>
             </PauseProvider>

@@ -1,7 +1,7 @@
 import type { PackArithmetic } from '@/core/game/content/pack';
 
 /**
- * «fractions», steps 23–120 of «Смачні Дроби» — made by Docs/games/not_implemented/смачні_дроби/build/pack.mjs; do not edit by hand.
+ * «fractions», steps 23–120 of «Смачні Дроби» — made by Docs/games/implemented/смачні_дроби/build/pack.mjs; do not edit by hand.
  * Level 1 of this pack is step 23 of the game (`FRACTIONS_PACK_FROM` in generators/arithmetic.ts); the intros are the game's own (`fractions.intros`).
  */
 export const PACK: PackArithmetic = {

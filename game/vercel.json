@@ -96,7 +96,7 @@
       "destination": "/parent-login.html"
     },
     {
-      "source": "/((?!api/|_vercel/).*)",
+      "source": "/((?!api/|_vercel/|u/).*)",
       "destination": "/index.html"
     }
   ],

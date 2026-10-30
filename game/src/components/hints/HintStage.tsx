@@ -49,7 +49,7 @@ export interface HintStageState {
   playing: boolean;
   /** Bumped by `replay`, so what is drawn can start over. */
   round: number;
-  /** Only the beat `at` is being said again (`say`): every beat stays shown, and the board is not held. */
+  /** Only the beat `at` is being said again (`say`): every beat stays shown. */
   single?: boolean;
 }
 
@@ -63,7 +63,7 @@ export interface HintStage extends HintStageState {
   say(beat: number): void;
   /** Nothing on the stage any more (a new task, the help is no longer due). */
   clear(): void;
-  /** The board is held still: a help script is being said and asks for it. */
+  /** The board is held still: a help is being said — the whole of it, a rung or one line again. */
   locked: boolean;
 }
 
@@ -166,7 +166,7 @@ export function useHintStageState(): HintStage {
     [],
   );
 
-  const locked = Boolean(playing && !single && play?.kind === 'help' && play.shown.lock !== false);
+  const locked = Boolean(playing && play?.kind === 'help');
   // One object per change of the stage: every part that asks whether it blinks re-reads it only then.
   return useMemo(() => ({ ...state, start, stop, replay, say, clear, locked }), [state, start, stop, replay, say, clear, locked]);
 }

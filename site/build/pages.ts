@@ -213,11 +213,13 @@ export function renderGamesPage(template: string, lang: SiteLang, page: GamesPag
 /** The page of prices in `lang`, from `pricing.html`, with the plans the API had (`null` — without prices; the browser fills them in). */
 export function renderPricingPage(template: string, lang: SiteLang, urls: PublicUrls, catalog: Catalog | null, dictionaries: Dictionaries = loadDictionaries()): string {
   const page = pricingPage(lang, urls, dictionaries, catalog);
-  return renderPage(template, lang, urls.site, dictionaries, {
+  const html = renderPage(template, lang, urls.site, dictionaries, {
     slug: PRICING_SLUG,
     facts: { pageBody: page.body, ld: page.ld },
     texts: { pageTitle: page.title, pageDescription: page.description },
   });
+  // Without prices the page has nothing to offer a search engine yet.
+  return catalog ? html : html.replace('content="index, follow"', 'content="noindex, follow"');
 }
 
 const isLegalDoc = (name: string | undefined): name is LegalDoc => LEGAL_DOCS.some((doc) => doc === name);

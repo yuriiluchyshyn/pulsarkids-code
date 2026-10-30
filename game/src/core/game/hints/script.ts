@@ -61,14 +61,13 @@ export const hasLadder = (payload: unknown): boolean => rungsOf(payload) !== und
 /**
  * The ladder as a script for the hint stage: every rung is a beat. The stage
  * says only the rung just opened (`HintPlay.from`); those above it stay shown.
- * The board is not held still while a rung is said — a hint is something to
- * think with while choosing.
+ * Like every help, the board is held still while a rung is said.
  */
 export const ladderOf = (payload: unknown): HintScript | undefined => {
   const beats = rungsOf(payload);
   // A ladder may have a picture under it, its parts coming out with the rungs (`show`).
   const scene = (payload as { hintsScene?: HintScript['scene'] } | null | undefined)?.hintsScene;
-  return beats ? { beats, lock: false, ...(scene ? { scene } : {}) } : undefined;
+  return beats ? { beats, ...(scene ? { scene } : {}) } : undefined;
 };
 
 /**

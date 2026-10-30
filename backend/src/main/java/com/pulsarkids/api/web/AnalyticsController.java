@@ -22,7 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
  * on as a keyed hash; only the events and details on the lists pass
  * (`Analytics`). The body is read whatever its type: a closing page sends it
  * as plain text (`navigator.sendBeacon`). No session is asked — the trial game
- * is counted too — and the answer is always empty: nothing to wait for.
+ * is counted too — so one address is held to a limit (`AnalyticsService.allowed`).
+ * The answer is always empty: nothing to wait for.
  */
 @RestController
 @RequiredArgsConstructor
@@ -32,6 +33,7 @@ public class AnalyticsController extends ApiController {
 
   @PostMapping(consumes = MediaType.ALL_VALUE)
   public ResponseEntity<Void> collect(HttpServletRequest request, @RequestBody(required = false) String body) {
+    if (!analytics.allowed(Requests.clientIp(request))) return ResponseEntity.noContent().build();
     JsonNode json;
     try {
       json = Json.parse(body == null ? "" : body);

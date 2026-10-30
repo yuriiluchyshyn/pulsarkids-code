@@ -73,7 +73,8 @@
             "url": "__SITE_URL__/",
             "email": "{{@email}}",
             "contactPoint": { "@type": "ContactPoint", "contactType": "customer support", "email": "{{@email}}", "availableLanguage": [{{@langList}}] },
-            "logo": { "@type": "ImageObject", "url": "__SITE_URL__/apple-touch-icon.png", "width": 180, "height": 180 }
+            "logo": { "@type": "ImageObject", "url": "__SITE_URL__/apple-touch-icon.png", "width": 180, "height": 180 },
+            "sameAs": ["https://www.instagram.com/pulsarkids.ua/", "https://www.instagram.com/pulsarkids.pl/", "https://www.instagram.com/pulsarkids.en/", "https://www.facebook.com/1476861398833449", "https://www.facebook.com/1408039472387465", "https://www.facebook.com/1355888407616094"]
           },
           {
             "@type": "WebApplication",
@@ -107,6 +108,7 @@
               { "@type": "Question", "name": "{{faq.time.title}}", "acceptedAnswer": { "@type": "Answer", "text": "{{faq.time.text}}" } },
               { "@type": "Question", "name": "{{faq.ads.title}}", "acceptedAnswer": { "@type": "Answer", "text": "{{faq.ads.text}}" } },
               { "@type": "Question", "name": "{{faq.privacy.title}}", "acceptedAnswer": { "@type": "Answer", "text": "{{faq.privacy.text}}" } },
+              { "@type": "Question", "name": "{{faq.cost.title}}", "acceptedAnswer": { "@type": "Answer", "text": "{{faq.cost.text}}" } },
               { "@type": "Question", "name": "{{faq.try.title}}", "acceptedAnswer": { "@type": "Answer", "text": "{{faq.try.text}}" } }
             ]
           }
@@ -482,6 +484,10 @@
               <p>{{faq.privacy.text}} <a href="/{{@home}}privacy/">{{footer.privacy}}</a></p>
             </article>
             <article class="card">
+              <div class="icon emoji" aria-hidden="true">🚀</div>
+              <h3>{{faq.cost.title}}</h3>
+              <p>{{faq.cost.text}}</p>
+            </article>
               <div class="icon emoji" aria-hidden="true">🚀</div>
               <h3>{{faq.try.title}}</h3>
               <p>{{faq.try.text}}</p>

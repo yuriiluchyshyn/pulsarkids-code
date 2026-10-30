@@ -6,7 +6,8 @@ import { useSound } from '@/core/audio/useSound';
  * Where the child's eyes are led when there is help to look at: the help is
  * brought into sight, and — after a tap on the board while it is being said —
  * a soft «listen» and a little nudge of the help, so the child sees where to
- * look. Never the sound of a mistake: nothing was answered.
+ * look. A tap while the task itself is being read gets only the «listen».
+ * Never the sound of a mistake: nothing was answered.
  */
 export function useHelpAttention() {
   const { play } = useSound();
@@ -20,15 +21,25 @@ export function useHelpAttention() {
     helperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, []);
 
-  const nudge = useCallback(() => {
+  /** False when one tap already had its answer. */
+  const once = useCallback(() => {
     const now = Date.now();
     // One tap is a pointerdown and a click, a held key repeats: one nudge for each.
-    if (now - lastNudge.current < 500) return;
+    if (now - lastNudge.current < 500) return false;
     lastNudge.current = now;
     play('listen');
+    return true;
+  }, [play]);
+
+  const nudge = useCallback(() => {
+    if (!once()) return;
     bringIntoSight();
     if (attentionRef.current) animate(attentionRef.current, { scale: [1, 1.04, 1] }, { duration: 0.45, ease: 'easeOut' });
-  }, [play, bringIntoSight]);
+  }, [once, bringIntoSight]);
 
-  return { helperRef, attentionRef, bringIntoSight, nudge };
+  const listen = useCallback(() => {
+    once();
+  }, [once]);
+
+  return { helperRef, attentionRef, bringIntoSight, nudge, listen };
 }

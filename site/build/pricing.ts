@@ -13,7 +13,8 @@ import type { Dictionaries } from './pages.ts';
  * `src/scripts/pricing.ts` asks again and draws the visitor's region — an
  * edit in Stripe shows without a new build — and «Розпочати пригоду» opens
  * the window of paying (`src/scripts/pricing/flow.ts`). When the build cannot reach the
- * API the page is built without prices and the browser fills them in.
+ * API the page is built without prices and the browser fills them in — and
+ * such a page is `noindex` and out of `sitemap.xml`: it has nothing to offer yet.
  *
  * Whether the page is offered at all is the owner's switch (`/admin/settings`,
  * read from `GET /api/health`): off, the script sends a visitor to the main page.

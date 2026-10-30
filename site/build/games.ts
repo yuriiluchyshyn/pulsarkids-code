@@ -28,6 +28,9 @@ import type { Dictionaries } from './pages.ts';
  * A page exists in a language only when the game is written in it, and names
  * as its other languages only those that have it too.
  */
+/** The age a first grade subtracts: a child of 6 is in the first grade here, of 7 in Poland. */
+const GRADE_ONE_AGE: Record<SiteLang, number> = { uk: 5, en: 5, pl: 6 };
+
 export const GAMES_SLUG = 'games/';
 
 const BRAND = ' — Pulsar Kids';
@@ -242,6 +245,16 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
   const ages = (games: CatalogGame[]): [number, number] => [Math.min(...games.map((game) => agesOf(game)[0])), Math.max(...games.map((game) => agesOf(game)[1]))];
   const size = (game: CatalogGame): string => (game.kind === 'path' ? t('sizePath', { steps: game.steps }) : game.tasks ? t('sizeFree', { tasks: game.tasks }) : t('sizeFreePlain'));
   /** A search result shows about sixty characters of a title: the name closes it while it fits, and gives way when it does not. */
+  /** What a parent types for a game, where it differs from the game's name (`catalog.seoTitle.<module>.<sub>`). */
+  const searched = (game: CatalogGame): string | null => {
+    const key = `seoTitle.${game.id.replace(':', '.')}`;
+    return known.has(`catalog.${key}`) ? t(key) : null;
+  };
+  /** The grades an age suits: said as «suits», never as a promise about any school's programme. */
+  const grades = (from: number, to: number): string => {
+    const grade = (age: number): string => (age - GRADE_ONE_AGE[lang] < 1 ? t('gradeZero') : String(age - GRADE_ONE_AGE[lang]));
+    return t('gradesValue', { from: grade(from), to: grade(to) });
+  };
   const titled = (title: string): string => (title.length + BRAND.length <= TITLE_ROOM ? title + BRAND : title);
 
   /**
@@ -338,6 +351,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     const shownAs: Record<string, string> = { [t('difficulty')]: starsHtml };
     const facts: [string, string][] = [
       [t('ages'), t('agesValue', { from, to })],
+      [t('grades'), grades(from, to)],
       [t('difficulty'), stars],
       [t('size'), size(game)],
       [t('level'), t('levelValue', { count: game.tasksPerLevel })],
@@ -390,7 +404,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       kind: 'game',
       slug,
       langs,
-      title: titled(t('gameMetaTitle', { game: game.title, galaxy: galaxy.title, from, to })),
+      title: titled(searched(game) ?? t('gameMetaTitle', { game: game.title, galaxy: galaxy.title, from, to })),
       description,
       body,
       markdown,
@@ -409,7 +423,9 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
           learningResourceType: 'Game',
           interactivityType: 'active',
           typicalAgeRange: `${from}-${to}`,
-          teaches: galaxy.title,
+          about: { '@type': 'Thing', name: galaxy.title },
+          teaches: sentence(game.blurb),
+          educationalLevel: grades(from, to),
           isFamilyFriendly: true,
           audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
           image: `${urls.site}/og-image.png`,

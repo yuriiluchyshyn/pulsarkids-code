@@ -4,15 +4,15 @@
     "navLabel": "Page sections"
   },
   "hero": {
-    "eyebrow": "Learning games · ages 4–10",
+    "eyebrow": "Online learning games · ages 4–10",
     "title": "Learning that feels like an <span>adventure</span>",
-    "lead": "Pulsar Kids turns math, geography, history and ecology into games your child will ask to play. No ads, no losing, no scary timers — just the joy of getting it right. And you stay calmly in charge of screen time.",
+    "lead": "Pulsar Kids turns math, geography, history and ecology into online games that teach. No ads, no losing, no scary timers — just the joy of getting it right. And you stay calmly in charge of screen time.",
     "systemLabel": "The Solar System: the Sun and the eight planets your child travels through",
     "tryNote": "No sign-up — just tap and play"
   },
   "about": {
     "title": "Why Pulsar Kids",
-    "sub": "The goal of Pulsar Kids is for children to want to learn — all by themselves. The strongest reason to learn is working something out yourself. So a child reaches every answer with their own head: each task is pitched to be hard enough to think about and still within reach — and the child manages it. Afterwards they can see what they have learned: yesterday they could not add 7 and 8, today they can. That is why they are the ones asking what comes next.",
+    "sub": "The goal of Pulsar Kids is for children to want to learn — all by themselves. The strongest reason to learn is working something out yourself. So a child reaches every answer with their own head: each task is pitched to be hard enough to think about and still within reach — and the child manages it. Afterwards they can see what they have learned: yesterday they could not add 7 and 8, today they can. Seeing that progress is what makes learning interesting.",
     "hint": {
       "title": "A mistake is a hint",
       "text": "Nobody loses here. After a mistake a visual hint appears, and the task that didn’t work out comes back once more at the end of the level — to make it stick, not to punish."
@@ -191,6 +191,10 @@
       "title": "What data does Pulsar Kids collect about a child?",
       "text": "Only what a parent enters — a name or nickname, a PIN, a year and month of birth — and how the child gets on in the games. There are no ads and no advertising trackers, and a child’s data is never sold or passed to advertisers. Parents can download or delete everything in the parents’ area at any time."
     },
+    "cost": {
+      "title": "How much does Pulsar Kids cost?",
+      "text": "Right now the game is free and has no ads. From November 11, the trial game and a free plan of up to 15 minutes a day per family stay free, and more time comes with the Family subscription."
+    },
     "try": {
       "title": "Can you try it without signing up?",
       "text": "Yes. The “Try the game now” button opens the first level of the real game with no account and no payment — at the child’s own pace, with no timer. What is collected in a trial game is not saved — for that, a parent creates an account with an email address."
@@ -362,6 +366,38 @@
       },
       "language": {
         "bubbles": "Three games in one, all about Ukrainian letters. First the child pops bubbles with letters in the order they stand in the alphabet. Then words are put together from syllables — “по-мі-дор”, “по-не-ді-лок”. At the end of the path the child hears a word and spells it from letters. Fifty steps, five tasks in every level."
+      }
+    },
+    "grades": "Suits",
+    "gradesValue": "Grades {from}–{to}",
+    "gradeZero": "K",
+    "seoTitle": {
+      "math": {
+        "add": "Addition game for kids — play online",
+        "sub": "Subtraction game for kids — play online",
+        "mul": "Times tables game for kids — play online",
+        "div": "Division game for kids — play online",
+        "fractions": "Fractions game for kids — play online",
+        "compare": "Greater than, less than game for kids",
+        "mixed": "Mental math game for kids — play online",
+        "word_problems": "Math word problems game for kids"
+      },
+      "geography": {
+        "flags": "Flags of the world game for kids",
+        "capitals": "World capitals game for kids",
+        "continents": "Continents map game for kids"
+      },
+      "logic": {
+        "clock": "Learn to tell time — clock game for kids"
+      },
+      "astronomy": {
+        "planets": "Solar System planets game for kids"
+      },
+      "history": {
+        "dinosaurs": "Dinosaur game for kids — play online"
+      },
+      "nature": {
+        "seasons": "Seasons and months game for kids"
       }
     }
   },

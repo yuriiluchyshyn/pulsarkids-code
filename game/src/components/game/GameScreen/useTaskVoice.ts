@@ -3,15 +3,18 @@ import { useVoiceSpeak } from '@/core/audio/useSpeech';
 import { saidOf, spokenPrompt } from '@/core/game/kernel/types';
 import type { LangCode } from '@/core/language';
 import type { GameSession, Phase } from './types';
+import { useSaidAloud } from './useSaidAloud';
 
 /**
  * Voice-First: the intro is read once when its screen opens, and every task
  * is read out when it appears — keyed by its place in the level, not its id,
  * so the repeat of a missed task is read again like any other. Nothing is
- * said while the rest screen covers the game (`blocked`).
+ * said while the rest screen covers the game (`blocked`). `reading` — the
+ * task is being read: the shell holds the board, nothing is answered before
+ * the child has heard the question.
  */
 export function useTaskVoice({ phase, session, taskLang, introSpeech, blocked }: { phase: Phase; session: GameSession; taskLang: LangCode; introSpeech?: string; blocked: boolean }) {
-  const speakPrompt = useVoiceSpeak('taskPrompt');
+  const prompt = useSaidAloud('taskPrompt');
   const speakIntro = useVoiceSpeak('taskIntro');
   const { task } = session;
 
@@ -20,11 +23,12 @@ export function useTaskVoice({ phase, session, taskLang, introSpeech, blocked }:
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (phase === 'play' && task && !session.finished && !blocked) speakPrompt(spokenPrompt(saidOf(task)), taskLang);
+    if (phase === 'play' && task && !session.finished && !blocked) prompt.say(spokenPrompt(saidOf(task)), taskLang);
   }, [session.index, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** The task read out again (its speaker, a tap on its picture). */
-  return () => {
-    if (task) speakPrompt(spokenPrompt(saidOf(task)), taskLang);
+  const sayTask = () => {
+    if (task) prompt.say(spokenPrompt(saidOf(task)), taskLang);
   };
+  return { sayTask, reading: prompt.saying };
 }

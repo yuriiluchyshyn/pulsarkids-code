@@ -177,7 +177,9 @@ test('3 · every game’s card says enough, and its page carries what a search r
       assert.ok(page, `${name}: no page`);
       const html = renderGamesPage(gamesTemplate, lang, page, URLS.site, dictionaries);
       assert.ok(!html.includes('{{') && !/undefined|\[object/.test(page.body), `${name}: a hole in its page`);
-      assert.ok(page.title.includes(game.title) && page.title.length <= 70, `${name}: its title «${page.title}» (${page.title.length}) must name the game and fit a search result`);
+      // A game may be titled by what a parent types (`catalog.seoTitle`) instead of its own name.
+      const searched = ((words(lang).catalog.seoTitle ?? {}) as Record<string, Record<string, string>>)[galaxy.id]?.[game.sub];
+      assert.ok(page.title.includes(searched ?? game.title) && page.title.length <= 70, `${name}: its title «${page.title}» (${page.title.length}) must name the game and fit a search result`);
       assert.ok(page.description.length >= 60 && page.description.length <= 180, `${name}: a description of ${page.description.length} characters — a search result shows about 160`);
       assert.ok(!titles.has(page.title) && !descriptions.has(page.description), `${name}: another game has the same title or description`);
       titles.add(page.title);
@@ -198,8 +200,8 @@ test('3 · every game’s card says enough, and its page carries what a search r
       const resource = graph.find((node) => node['@type'] === 'LearningResource');
       assert.ok(resource, `${name}: no LearningResource in its structured data`);
       assert.deepEqual(
-        { name: resource.name, url: resource.url, inLanguage: resource.inLanguage, typicalAgeRange: resource.typicalAgeRange, teaches: resource.teaches },
-        { name: game.title, url: address(lang, page.slug), inLanguage: lang, typicalAgeRange: `${from}-${to}`, teaches: galaxy.title },
+        { name: resource.name, url: resource.url, inLanguage: resource.inLanguage, typicalAgeRange: resource.typicalAgeRange, about: (resource.about as { name?: string }).name, teaches: resource.teaches },
+        { name: game.title, url: address(lang, page.slug), inLanguage: lang, typicalAgeRange: `${from}-${to}`, about: galaxy.title, teaches: resource.description },
         `${name}: its structured data`,
       );
       assert.ok(String(resource.description).length >= 10, `${name}: its structured data has no description`);

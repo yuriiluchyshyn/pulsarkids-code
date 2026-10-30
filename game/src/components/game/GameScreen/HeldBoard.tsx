@@ -1,8 +1,8 @@
 import type { KeyboardEvent, PointerEvent, ReactNode, SyntheticEvent } from 'react';
 
 /**
- * The board, held still while a help is being said: there is nothing to guess
- * at yet. A tap on it then is caught before any answer sees it (in the capture
+ * The board, held still while the task or a help is being read: the child
+ * answers only once they have heard it. A tap on it then is caught before any answer sees it (in the capture
  * phase — every board starts its actions from a press or a click), and handed
  * to `onHeldTap` instead.
  */

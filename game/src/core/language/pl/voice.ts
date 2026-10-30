@@ -8,7 +8,7 @@
  *
  * Deliberately free of React and of `@/` imports so it runs under `node --test`.
  */
-import { spoken } from '../marks.ts';
+import { paused, spoken } from '../marks.ts';
 import { roman } from '../roman.ts';
 import { letterName } from './letters.ts';
 import { collectiveWords, numberWords, ordinalWords, type Gender, type NumCase, type OrdinalForm } from './numbers.ts';
@@ -182,4 +182,4 @@ export function voiceNumbers(text: string): string {
 }
 
 /** What the speech engine is handed for a Polish text. */
-export const voiced = (text: string): string => voiceNumbers(spoken(text));
+export const voiced = (text: string): string => voiceNumbers(paused(spoken(text)));

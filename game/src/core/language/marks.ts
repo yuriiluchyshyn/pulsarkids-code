@@ -30,6 +30,13 @@ export const written = (text: string): string => text.replace(TOKEN, '$1').repla
 /** The text as the voice reads it. */
 export const spoken = (text: string): string => text.replace(TOKEN, '$2').replace(OWN_MARKS, '');
 /**
+ * A dash between words as the voice should take it. A speech engine runs on
+ * over «Гра — українською», so the dash is handed over as the comma it reads as
+ * a pause. A dash between digits («4–10») is left to the numbers.
+ */
+export const paused = (text: string): string =>
+  text.replace(/^\s*[—–]\s+/, '').replace(/([,.!?:;…]?)\s+[—–]\s+/g, (_, mark: string) => `${mark || ','} `);
+/**
  * Marks a text — a whole fact, or a sentence of one — as this language's own
  * story rather than a translation: `own('Найвища гора України — Говерла.')`,
  * or `'Зубр живе в старих лісах Європи.' + own(' Є він і в Україні.')`.
