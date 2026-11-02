@@ -13,6 +13,8 @@ export const AnalyticsEvent = {
   SiteVisit: 'site_visit',
   /** A button on the site that opens the trial game was pressed. */
   TrialClick: 'trial_click',
+  /** A sheet was sent to the printer from the site. */
+  SheetPrint: 'sheet_print',
   /** The trial game began (`/try`). */
   TrialStart: 'trial_start',
   /** The trial game's one level was played to the end. */
@@ -42,7 +44,7 @@ export const AnalyticsParam = {
   Portal: 'portal',
   /** `1` while the trial game is played. */
   Trial: 'trial',
-  /** How the trial game was reached: `link`, `site`, `page`. */
+  /** How the trial game was reached: `link`, `site`, `page`, `sheet`. */
   Via: 'via',
   /** The code of the owner's link that led here. */
   Link: 'link',

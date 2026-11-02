@@ -92,6 +92,14 @@
 
 ## Як запустити продакшн (справжні гроші)
 
+**Спершу тексти.** Дата запуску оплати внутрішня: доки платний режим вимкнено, усі публічні тексти кажуть, що Pulsar Kids повністю безкоштовний, і не згадують ні дати, ні планів. Перемикач цих текстів не міняє, тому до кроку 5 їх треба переписати (усі три мови):
+
+- `site/src/locales/<lang>.json`: `hero.lead`, `hero.tryNote`, `about.ads`, `faq.cost`, `final.sub`, `catalog.galaxyDescription`; `site/src/locales/seo/<lang>.json`: `meta.*`, `ld.siteDescription`, `ld.offer`; `game/src/locales/seo/<lang>.json`: `shell.description`.
+- `site/index.html`: `isAccessibleForFree` і `offers` у JSON-LD.
+- Умови (`site/src/legal/<lang>/terms.md`): §2 — що безкоштовне, що платне, автопродовження, скасування; у розділі про зміни повернути появу платних планів.
+- Політика приватності (`privacy.md`) — повернути прибране 2 листопада 2026 з `git log -p`: рядок про оплату підписки, cookie Stripe, Stripe серед одержувачів, рахунки в рядку Resend, опис `pulsar-offer-v1`.
+- `LEGAL_UPDATED`, і лист батькам **щонайменше за 14 днів** до набрання чинності: цього вимагають самі умови.
+
 1. **Активувати акаунт у Stripe** — лише власник, у Dashboard: перемкнутися з sandbox на бойовий акаунт → **Activate payments**: дані фірми (польська фірма, NIP), особа-представник з документом, банківський рахунок для виплат, опис діяльності («освітні ігри для дітей 4–10, підписка»), сайт `https://pulsarkids.com`, сторінки політики й умов. Settings → Business → **Public details**: *Public business name* `Pulsar Kids`, statement descriptor `PULSARKIDS`, адреса підтримки.
 2. **Ключі:** Developers → API keys (бойовий режим) → публічний `pk_live_…` і секретний (краще обмежений `rk_live_…` з правами на Products, Prices, Coupons, Promotion codes, Customers, Checkout Sessions, Subscriptions, Invoices, Payment methods, Setup intents, Customer portal, Webhook endpoints, Payment method domains, Tax — читання/запис). Поклади секретний у `game/.env.local` як `STRIPE_LIVE_SECRET_KEY` (для скрипта) і обидва — у Vercel `pulsarkids-api`.
 3. **Каталог, вебхук, домени:** `node scripts/stripe-setup.mjs --live --copy-test` (з теки `WonderKids`) — копіює плани й ціни з sandbox такими, як вони є зараз, створює купони, портал клієнта, вебхук на `https://api.pulsarkids.com/api/billing/webhook` і домен `parents.pulsarkids.com` для Apple Pay / Google Pay. **Секрет вебхука скрипт друкує один раз** — поклади його у Vercel як `STRIPE_LIVE_WEBHOOK_SECRET` і передеплой API.

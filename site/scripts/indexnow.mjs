@@ -11,3 +11,5 @@ const response = await fetch('https://api.indexnow.org/indexnow', {
   body: JSON.stringify({ host: new URL(site).host, key: KEY, keyLocation: `${site}/${KEY}.txt`, urlList }),
 });
 console.log(`IndexNow: ${urlList.length} addresses, answer ${response.status}`);
+// 200 and 202 mean accepted; anything else must not pass for a success.
+if (![200, 202].includes(response.status)) process.exitCode = 1;

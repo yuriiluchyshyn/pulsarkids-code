@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { DEFAULT_LANG, LANGUAGES, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { LEGAL_DOCS, LEGAL_UPDATED, legalPath, type LegalDoc } from '../src/legal.ts';
+import { changedOn } from './dates.ts';
+import { extraPages } from './extras.ts';
 import { catalogNumbers, gamesPages, type GamesPage } from './games.ts';
 import { legalText } from './legal.ts';
 import { PRICING_SLUG, fetchCatalog, pricingPage } from './pricing.ts';
@@ -72,10 +74,10 @@ export type Dictionaries = Record<SiteLang, Dict>;
 export function loadDictionaries(): Dictionaries {
   const read = (file: string): Dict => JSON.parse(readFileSync(new URL(`../src/locales/${file}.json`, import.meta.url), 'utf8')) as Dict;
   const of = (lang: SiteLang): Dict => {
-    const [page, seo] = [read(lang), read(`seo/${lang}`)];
-    const twice = Object.keys(seo).filter((section) => section in page);
-    if (twice.length > 0) throw new Error(`src/locales/${lang}.json and src/locales/seo/${lang}.json both have «${twice.join('», «')}»`);
-    return { ...seo, ...page };
+    const [page, seo, more] = [read(lang), read(`seo/${lang}`), read(`pages/${lang}`)];
+    const twice = Object.keys({ ...seo, ...more }).filter((section) => section in page);
+    if (twice.length > 0) throw new Error(`src/locales/${lang}.json and its seo/ or pages/ file both have «${twice.join('», «')}»`);
+    return { ...seo, ...more, ...page };
   };
   return Object.fromEntries(SITE_LANGS.map((lang) => [lang, of(lang)])) as Dictionaries;
 }
@@ -84,7 +86,12 @@ const html = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g,
 /** The inside of a JSON string — and never a way out of the `<script>` it stands in. */
 const jsonString = (text: string): string => JSON.stringify(text).slice(1, -1).replace(/</g, '\\u003c');
 
-const BUILT = new Date();
+/** Every page the games' template stands: the games' own, the page about us, the guides and the sheets. */
+export const sitePages = (lang: SiteLang, urls: PublicUrls, dictionaries: Dictionaries = loadDictionaries()): GamesPage[] => [...gamesPages(lang, urls, dictionaries), ...extraPages(lang, urls, dictionaries)];
+
+const TODAY = new Date().toISOString().slice(0, 10);
+/** When the main page of a language last said something new: its template and its words, as git knows them. */
+const homeChanged = (lang: SiteLang): string => changedOn('site/index.html', `site/src/locales/${lang}.json`, `site/src/locales/seo/${lang}.json`) ?? TODAY;
 
 /**
  * What the game's catalogue counts, in `lang` — so that no number of games is
@@ -162,9 +169,9 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     langList: SITE_LANGS.map((code) => JSON.stringify(code)).join(', '),
     // The words of the window of prices, which every page can open (`src/scripts/pricing/flow.ts`).
     pricingWords: JSON.stringify(dictionaries[lang].pricing ?? dictionaries[DEFAULT_LANG].pricing).replace(/</g, '\\u003c'),
-    // When the page was last built — it is rebuilt only when it changed (`vercel.json`'s `ignoreCommand`).
-    updatedIso: BUILT.toISOString().slice(0, 10),
-    updated: html(new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(BUILT)),
+    // When the page last changed, from git: a date that moved with every deploy would tell a reader and a search engine nothing.
+    updatedIso: homeChanged(lang),
+    updated: html(new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${homeChanged(lang)}T12:00:00Z`))),
     langLinks: links.join('\n            '),
     // Every page names all of its languages, itself included; `/` is where a visitor with no language yet lands.
     alternates: [...there.map((code) => `<link rel="alternate" hreflang="${code}" href="${site}/${sitePath(code)}${slug}" />`), ...(there.includes(DEFAULT_LANG) ? [`<link rel="alternate" hreflang="x-default" href="${site}/${slug}" />`] : [])].join('\n    '),
@@ -205,7 +212,14 @@ export function renderGamesPage(template: string, lang: SiteLang, page: GamesPag
   return renderPage(template, lang, site, dictionaries, {
     slug: page.slug,
     langs: page.langs,
-    facts: { pageBody: page.body, ld, pageRobots: page.index ? 'index, follow, max-image-preview:large' : 'noindex, follow' },
+    facts: {
+      pageBody: page.body,
+      ld,
+      pageRobots: page.index ? 'index, follow, max-image-preview:large' : 'noindex, follow',
+      ogImage: page.ogImage ?? `${site}/og-image.jpg`,
+      ogType: page.kind === 'game' || page.kind === 'guide' ? 'article' : 'website',
+      pageDates: page.modified ? `\n    <meta property="article:modified_time" content="${page.modified}" />` : '',
+    },
     texts: { pageTitle: page.title, pageDescription: page.description },
   });
 }
@@ -256,7 +270,7 @@ export function pages(urls: PublicUrls): Plugin {
         const pricing = /^\/(?:(\w{2})\/)?pricing\/?(?:\?.*)?$/.exec(req.url ?? '');
         if (pricing && (pricing[1] === undefined || isSiteLang(pricing[1]))) req.url = `/pricing.html?lang=${pricing[1] ?? DEFAULT_LANG}`;
         // `/games/`, `/pl/games/math/add/` are a page of games.
-        const games = /^\/(?:(\w{2})\/)?games(?:\/[\w-]+){0,2}\/?(?:\?.*)?$/.exec(req.url ?? '');
+        const games = /^\/(?:(\w{2})\/)?(?:games(?:\/[\w-]+){0,2}|about|guides\/[\w-]+|worksheets(?:\/[\w-]+)?)\/?(?:\?.*)?$/.exec(req.url ?? '');
         if (games && (games[1] === undefined || isSiteLang(games[1]))) req.url = '/games.html';
         next();
       });
@@ -271,8 +285,8 @@ export function pages(urls: PublicUrls): Plugin {
       if (ctx.path.endsWith('/pricing.html')) return renderPricingPage(source, langOfUrl(asked), urls, null);
       if (ctx.path.endsWith('/games.html')) {
         const lang = langOfUrl(asked);
-        const all = gamesPages(lang, urls, loadDictionaries());
-        const slug = asked.replace(/\?.*$/, '').replace(/^\/(?:\w{2}\/)?(?=games)/, '').replace(/\/?$/, '/');
+        const all = sitePages(lang, urls);
+        const slug = asked.replace(/\?.*$/, '').replace(/^\/(?:\w{2}\/)?(?=games|about|guides|worksheets)/, '').replace(/\/?$/, '/');
         return renderGamesPage(source, lang, all.find((page) => page.slug === slug) ?? all[0], site);
       }
       return renderPage(source, langOfUrl(asked), site);
@@ -313,7 +327,7 @@ export function pages(urls: PublicUrls): Plugin {
       const games = bundle['games.html'];
       if (!games || games.type !== 'asset') return;
       for (const lang of SITE_LANGS) {
-        for (const page of gamesPages(lang, urls, dictionaries)) {
+        for (const page of sitePages(lang, urls, dictionaries)) {
           this.emitFile({ type: 'asset', fileName: `${sitePath(lang)}${page.slug}index.html`, source: renderGamesPage(String(games.source), lang, page, site, dictionaries) });
           this.emitFile({ type: 'asset', fileName: `${sitePath(lang)}${page.slug}index.md`, source: page.markdown });
         }

@@ -13,6 +13,7 @@
 //   node scripts/catalog.mjs --check   fail if they would change
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
+import { buildSheets } from './sheets.mjs';
 
 const LANGS = ['uk', 'en', 'pl'];
 /** Sample tasks are drawn under a fixed seed: the same catalogue every run. */
@@ -246,7 +247,7 @@ export async function buildCatalog() {
       }
       catalogs[lang] = galaxies;
     }
-    return { catalogs, art: Object.fromEntries(Object.entries(art).sort(([a], [b]) => a.localeCompare(b))) };
+    return { catalogs, art: Object.fromEntries(Object.entries(art).sort(([a], [b]) => a.localeCompare(b))), sheets: buildSheets(seeded, SEED) };
   } finally {
     await server.close();
   }
@@ -255,8 +256,8 @@ export async function buildCatalog() {
 const text = (catalog) => `${JSON.stringify(catalog, null, 1)}\n`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { catalogs, art } = await buildCatalog();
-  const files = { ...catalogs, [ART]: art };
+  const { catalogs, art, sheets } = await buildCatalog();
+  const files = { ...catalogs, [ART]: art, sheets };
   const stale = Object.keys(files).filter((name) => {
     try {
       return readFileSync(out(name), 'utf8') !== text(files[name]);

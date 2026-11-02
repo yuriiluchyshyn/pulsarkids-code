@@ -13,9 +13,9 @@ Contact, including the single point of contact for users and authorities under t
 ## 2. What the service is
 
 - Pulsar Kids is a set of learning games for children aged 4–10, played in a web browser.
-- A trial game can be played for a few minutes without an account; nothing collected in it is saved.
+- The trial game is one level, played without an account; nothing collected in it is saved.
 - With an account a parent adds profiles for their children, sets screen time and follows progress; a child's progress is saved.
-- At present no payment is taken for the service. If paid plans are introduced, their price and terms will be shown before anything is ordered, and nothing becomes payable without the parent's explicit order.
+- Pulsar Kids is completely free of charge: all games, the parents’ account, children’s profiles and saved progress, with no payment, no subscription, no in-app purchases and no third-party advertising.
 
 ## 3. What is needed to use it
 
@@ -64,7 +64,7 @@ How personal data is processed is described in the [privacy policy]({{privacy}})
 
 ## 11. Changes to the terms
 
-The terms may change for an important reason: a change in the law, in how the service works, or the introduction of paid plans. Parents with an account are told by email or in the parents' area at least 14 days before a change takes effect; a parent who does not accept it can delete the account.
+The terms may change for an important reason: a change in the law or in how the service works. Parents with an account are told by email or in the parents' area at least 14 days before a change takes effect; a parent who does not accept it can delete the account.
 
 ## 12. Law and courts
 

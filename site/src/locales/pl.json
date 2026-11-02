@@ -6,9 +6,9 @@
   "hero": {
     "eyebrow": "Gry edukacyjne online · 4–10 lat",
     "title": "Nauka, która wciąga jak <span>przygoda</span>",
-    "lead": "Pulsar Kids zamienia matematykę, geografię, historię i ekologię w gry online, które uczą. Bez reklam, bez przegranych i bez stresujących stoperów — za to z radością z każdej dobrej odpowiedzi. A Ty spokojnie decydujesz o czasie przed ekranem.",
+    "lead": "Pulsar Kids to gra w przeglądarce, która zamienia matematykę, geografię, historię i ekologię w naukę przez zabawę, we własnym tempie. Całkowicie bezpłatnie, bez reklam, bez przegranych i bez stresujących stoperów — za to z radością z każdej dobrej odpowiedzi. A Ty spokojnie decydujesz o czasie przed ekranem.",
     "systemLabel": "Układ Słoneczny: Słońce i osiem planet, po których podróżuje dziecko",
-    "tryNote": "Bez rejestracji — po prostu graj"
+    "tryNote": "Bezpłatnie, bez rejestracji — po prostu graj"
   },
   "about": {
     "title": "Po co jest Pulsar Kids",
@@ -26,8 +26,8 @@
       "text": "Każda gra to ścieżka z kroków: następny jest odrobinę trudniejszy od poprzedniego. Gwiazdki na karcie podpowiadają, dla jakiego wieku jest gra."
     },
     "ads": {
-      "title": "Bez reklam",
-      "text": "W grze nie ma obcych reklam. Dziecko widzi tylko zadania, swój świat i swoje osiągnięcia."
+      "title": "Bezpłatnie i bez reklam",
+      "text": "Wszystkie gry są całkowicie bezpłatne, a obcych reklam w grze nie ma. Dziecko widzi tylko zadania, swój świat i swoje osiągnięcia."
     }
   },
   "games": {
@@ -142,6 +142,22 @@
       "text": "Dźwięk, lektor, podpisy, przyciski czytania na głos, liczba odpowiedzi do wyboru, krok w każdej grze."
     }
   },
+  "healthy": {
+    "title": "Zdrowa grywalizacja: jak Pulsar Kids chroni przed uzależnieniem",
+    "sub": "Poziomy, nagrody i własna planeta są tu po to, by dziecku chciało się uczyć. Granice są wbudowane w samą grę, więc rodzice nie muszą odrywać dziecka od ekranu siłą.",
+    "window": {
+      "title": "Bez nieskończonych sesji",
+      "text": "Nie ma nieskończonego strumienia treści: gra toczy się w sesjach, a ich długość, przerwę i dzienny limit ustawiają rodzice. Czas liczy serwer, więc na innym urządzeniu nie zaczyna się od nowa."
+    },
+    "errors": {
+      "title": "Pomyłka niczego nie zabiera",
+      "text": "Bez kar, „żyć” i utraty postępów: za pomyłkę nie znikają ani kryształy, ani stopnie. Zadanie wraca na końcu poziomu, a obrazkowa podpowiedź pomaga je rozwiązać."
+    },
+    "exit": {
+      "title": "Łagodne zakończenie",
+      "text": "Bez syren i blokujących stoperów: dziecko zawsze kończy zaczęty poziom, a potem bohater przyjaźnie mówi, że idzie odpocząć, i proponuje bieganie albo łyk wody."
+    }
+  },
   "start": {
     "title": "Jak zacząć",
     "open": {
@@ -161,7 +177,11 @@
     "title": "Najczęstsze pytania o Pulsar Kids",
     "what": {
       "title": "Czym jest Pulsar Kids?",
-      "text": "Pulsar Kids to gry edukacyjne dla dzieci w wieku 4–10 lat, w które gra się w przeglądarce na telefonie, tablecie lub komputerze. W {games} grach dziecko ćwiczy matematykę, język, logikę, geografię, historię, astronomię, ekologię, przyrodę i sztukę, a rodzice ustawiają czas przed ekranem."
+      "text": "Pulsar Kids to edukacyjna gra w przeglądarce dla dzieci w wieku 4–10 lat: na telefonie, tablecie lub komputerze dziecko przechodzi ją samodzielnie, we własnym tempie. W {games} grach dziecko ćwiczy matematykę, język, logikę, geografię, historię, astronomię, ekologię, przyrodę i sztukę, a rodzice ustawiają czas przed ekranem."
+    },
+    "school": {
+      "title": "Czy Pulsar Kids to szkoła online albo kurs?",
+      "text": "Nie. To gra w przeglądarce do samodzielnego przechodzenia: bez webinarów, nauczycieli na żywo, korepetytorów i planu zajęć. Pulsar Kids nie ma związku ze szkołami olimpijskimi ani kółkami, które mają w nazwie słowo „Pulsar”."
     },
     "age": {
       "title": "Dla jakiego wieku jest Pulsar Kids?",
@@ -183,6 +203,10 @@
       "title": "Jak rodzice kontrolują czas przed ekranem?",
       "text": "W panelu rodzica ustawia się długość sesji, przerwę i dzienny limit. Czas liczy serwer, więc jest taki sam na każdym urządzeniu dziecka. Dziecko nie widzi odliczania — tylko klepsydry, które powoli znikają — i zawsze kończy rozpoczęty poziom."
     },
+    "habit": {
+      "title": "Czy gra może uzależniać?",
+      "text": "Jest zbudowana tak, by tego unikać: nie ma nieskończonego strumienia treści, kar za pomyłki ani stoperów, które poganiają. Długość sesji, przerwę i dzienny limit ustawiają rodzice, a gdy czas się skończy, dziecko kończy poziom, a bohater spokojnie idzie odpocząć."
+    },
     "ads": {
       "title": "Czy w grze są reklamy?",
       "text": "Nie, w grze nie ma reklam innych firm. Dziecko widzi tylko zadania, swoją planetę i swoje osiągnięcia."
@@ -193,7 +217,7 @@
     },
     "cost": {
       "title": "Ile kosztuje Pulsar Kids?",
-      "text": "Teraz gra jest bezpłatna i bez reklam. Od 11 listopada bezpłatne pozostaną gra próbna i plan do 15 minut dziennie na rodzinę, a więcej czasu da subskrypcja Family."
+      "text": "Nic: Pulsar Kids jest całkowicie bezpłatny. Wszystkie gry, konto rodzica i zapisywanie postępów są bez opłat, subskrypcji i zakupów w grze, a reklam nie ma."
     },
     "try": {
       "title": "Czy można wypróbować grę bez rejestracji?",
@@ -206,7 +230,7 @@
   },
   "final": {
     "title": "Gotowi na przygodę?",
-    "sub": "Gra próbna — bez rejestracji i bez płatności."
+    "sub": "Wszystkie gry są bezpłatne, a gra próbna nie wymaga rejestracji."
   },
   "letter": {
     "about": "Czego dotyczy wiadomość?",
@@ -287,7 +311,7 @@
     "indexTitle": "Wszystkie gry edukacyjne Pulsar Kids dla dzieci w wieku 4–10 lat",
     "indexMetaTitle": "Wszystkie gry edukacyjne dla dzieci 4–10 lat",
     "indexLead": "Pulsar Kids to {games} — galaktyka po galaktyce. Każda gra ma własną stronę z prawdziwymi zadaniami i przycisk, który otwiera właśnie tę grę bez rejestracji.",
-    "indexDescription": "Wszystkie gry edukacyjne Pulsar Kids według przedmiotów: matematyka, język, logika, geografia, historia, astronomia, ekologia, przyroda i sztuka. Bez rejestracji.",
+    "indexDescription": "Gry edukacyjne Pulsar Kids według przedmiotów: matematyka, język, logika, geografia, historia, astronomia, ekologia, przyroda, sztuka. Bez rejestracji.",
     "galaxyTitle": "{galaxy}: gry edukacyjne dla dzieci w wieku {from}–{to} lat",
     "galaxyMetaTitle": "{galaxy} — gry dla dzieci {from}–{to} lat",
     "galaxyLead": {
@@ -296,7 +320,7 @@
       "many": "{count} gier w galaktyce „{galaxy}”. Każda ma własną stronę z prawdziwymi zadaniami — i otwiera się bez rejestracji.",
       "other": "{count} gry w galaktyce „{galaxy}”. Każda ma własną stronę z prawdziwymi zadaniami — i otwiera się bez rejestracji."
     },
-    "galaxyDescription": "{galaxy} — gry dla dzieci {from}–{to} lat: {games}. Bez reklam i przegrywania, próba bez rejestracji.",
+    "galaxyDescription": "{galaxy} — gry dla dzieci {from}–{to} lat: {games}. Bezpłatnie, bez reklam i przegrywania.",
     "gameMetaTitle": "{game} · {galaxy} · gra dla dzieci {from}–{to} lat",
     "gameEyebrow": "{galaxy} · gra edukacyjna dla dzieci w wieku {from}–{to} lat",
     "gameDescription": "„{game}” — {blurb}. {galaxy}, gra dla dzieci {from}–{to} lat; wypróbuj bez rejestracji.",
@@ -405,6 +429,17 @@
       "nature": {
         "seasons": "Pory roku i miesiące — gra dla dzieci"
       }
+    },
+    "focus": {
+      "math": "Interaktywna matematyka online dla dzieci w wieku {from}–{to} lat: dodawanie i odejmowanie, tabliczka mnożenia, dzielenie, ułamki, geometria i zadania tekstowe w formie gry.",
+      "language": "Język online dla dzieci w wieku {from}–{to} lat: alfabet, pierwsze słowa, rymy i zdania po polsku, angielsku i ukraińsku, w formie gry z lektorem.",
+      "logic": "Gry logiczne online dla dzieci w wieku {from}–{to} lat: wzory, cienie, symetria lustrzana, zadania logiczne i zegar.",
+      "geography": "Geografia online dla dzieci w wieku {from}–{to} lat: flagi, stolice, kontynenty, oceany na mapie świata i strefy przyrodnicze w formie gry.",
+      "history": "Historia online dla dzieci w wieku {from}–{to} lat: co było wcześniej, dinozaury oraz wielkie postacie i wynalazki świata, Polski i Ukrainy.",
+      "astronomy": "Astronomia online dla dzieci w wieku {from}–{to} lat: planety Układu Słonecznego i gwiazdozbiory na nocnym niebie w formie gry.",
+      "ecology": "Ekologia online dla dzieci w wieku {from}–{to} lat: sortowanie śmieci, co powstaje z recyklingu oraz powietrze, woda, klimat i zwierzęta.",
+      "nature": "Przyroda online dla dzieci w wieku {from}–{to} lat: pory roku i dwanaście miesięcy po kolei w formie gry.",
+      "art": "Kolory i sztuka online dla dzieci w wieku {from}–{to} lat: nazwy kolorów i mieszanie farb w formie gry."
     }
   },
   "pricing": {

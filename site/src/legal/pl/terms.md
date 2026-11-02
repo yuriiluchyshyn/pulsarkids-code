@@ -13,9 +13,9 @@ Kontakt, w tym punkt kontaktowy dla użytkowników i organów zgodnie z unijnym 
 ## 2. Czym jest usługa
 
 - Pulsar Kids to zestaw gier edukacyjnych dla dzieci w wieku 4–10 lat, w które gra się w przeglądarce internetowej.
-- W grę próbną można zagrać przez kilka minut bez konta; nic, co w niej zebrano, nie jest zapisywane.
+- Gra próbna to jeden poziom bez konta; nic, co w niej zebrano, nie jest zapisywane.
 - Mając konto, rodzic dodaje profile dzieci, ustawia czas przed ekranem i śledzi postępy; postępy dziecka są zapisywane.
-- Obecnie za usługę nie jest pobierana żadna opłata. Jeśli pojawią się plany płatne, ich cena i warunki zostaną pokazane przed złożeniem zamówienia, a obowiązek zapłaty powstanie wyłącznie po wyraźnym zamówieniu rodzica.
+- Pulsar Kids jest całkowicie bezpłatny: wszystkie gry, konto rodzica, profile dzieci i zapisywanie postępów — bez opłat, subskrypcji, zakupów w grze i reklam podmiotów trzecich.
 
 ## 3. Wymagania techniczne
 
@@ -64,7 +64,7 @@ Zasady przetwarzania danych osobowych opisuje [polityka prywatności]({{privacy}
 
 ## 11. Zmiany regulaminu
 
-Regulamin może zostać zmieniony z ważnej przyczyny: zmiany przepisów, sposobu działania usługi albo wprowadzenia planów płatnych. Rodzice mający konto są o tym informowani e-mailem lub w panelu rodzica co najmniej 14 dni przed wejściem zmiany w życie; rodzic, który jej nie akceptuje, może usunąć konto.
+Regulamin może zostać zmieniony z ważnej przyczyny: zmiany przepisów albo sposobu działania usługi. Rodzice mający konto są o tym informowani e-mailem lub w panelu rodzica co najmniej 14 dni przed wejściem zmiany w życie; rodzic, który jej nie akceptuje, może usunąć konto.
 
 ## 12. Prawo i sądy
 

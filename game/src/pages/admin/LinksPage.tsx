@@ -24,7 +24,7 @@ const dayOf = (iso: string) => {
 };
 const dayName = (day: string) => day.split('-').reverse().join('.');
 
-const VIA_NAME: Record<MarketingVisit['via'], string> = { link: 'за посиланням', site: 'кнопка на сайті', page: 'сторінка гри' };
+const VIA_NAME: Record<MarketingVisit['via'], string> = { link: 'за посиланням', site: 'кнопка на сайті', page: 'сторінка гри', sheet: 'QR з аркуша' };
 const DEVICE_NAME: Record<string, string> = { mobile: '📱 телефон', tablet: '📱 планшет', desktop: '💻 комп’ютер' };
 
 const linkLabel = (visit: MarketingVisit) => (visit.link === null ? '— без посилання' : visit.linkName ? `${visit.linkName} (${visit.link})` : `${visit.link} (видалене)`);

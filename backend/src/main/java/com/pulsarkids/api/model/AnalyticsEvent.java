@@ -16,6 +16,7 @@ public enum AnalyticsEvent implements Wire {
   SITE_VISIT("site_visit"),
   TRIAL_CLICK("trial_click"),
   TRIAL_START("trial_start"),
+  SHEET_PRINT("sheet_print"),
   TRIAL_END("trial_end"),
   TRIAL_SIGNUP("trial_signup"),
   PARENT_OPEN("parent_open"),

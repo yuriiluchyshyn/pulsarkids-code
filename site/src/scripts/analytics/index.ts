@@ -8,6 +8,9 @@ import { SITE_TRACKERS } from './trackers.ts';
 
 const analytics = createAnalytics(() => ({ [AnalyticsParam.Lang]: document.documentElement.lang }));
 
+/** A sheet was sent to the printer; `game` is the game of its topic. */
+export const countSheetPrint = (game: string): void => analytics.track(AnalyticsEvent.SheetPrint, { [AnalyticsParam.Game]: game });
+
 export function wireAnalytics(): void {
   analytics.install(SITE_TRACKERS);
   analytics.track(AnalyticsEvent.SiteVisit, { [AnalyticsParam.PagePath]: window.location.pathname });

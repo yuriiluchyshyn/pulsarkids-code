@@ -115,6 +115,20 @@ export function loadArt(): Record<string, string> {
   return JSON.parse(readFileSync(new URL('./art.json', import.meta.url), 'utf8')) as Record<string, string>;
 }
 
+/** A sheet to print: rows of sums made by `game/scripts/sheets.mjs`. Numbers need no language, so one file serves all three. */
+export interface CatalogSheet {
+  id: string;
+  /** The game its QR code and its button lead to. */
+  game: string;
+  ages: [number, number];
+  /** The same sheet with other numbers: each a list of rows and their answers. */
+  variants: { q: string; a: string }[][];
+}
+
+export function loadSheets(): CatalogSheet[] {
+  return JSON.parse(readFileSync(new URL('./sheets.json', import.meta.url), 'utf8')) as CatalogSheet[];
+}
+
 /** The years a game is for, read off its stars. */
 export function agesOf(game: Pick<CatalogGame, 'stars'>): [number, number] {
   return [2 + 2 * game.stars[0], 4 + 2 * game.stars[1]];

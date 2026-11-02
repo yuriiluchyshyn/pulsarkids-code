@@ -1,0 +1,161 @@
+/* The questions of parents, the prose of the guides, and a sheet to print: on the screen a white page under the sky; on paper the page alone. */
+.games-page .qa {
+  margin-top: 28px;
+}
+.games-page .qa > div {
+  margin-top: 14px;
+}
+.games-page .qa h3 {
+  font-size: 1.05rem;
+  margin: 0 0 4px;
+}
+.games-page .qa p,
+.games-page .prose p {
+  color: var(--soft);
+  margin: 0;
+}
+.games-page .prose {
+  margin-top: 24px;
+}
+.games-page .page-date,
+.games-page .sheet-link {
+  color: var(--soft);
+  margin-top: 22px;
+}
+.sheet-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0;
+}
+.sheet-tools .btn {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.paper {
+  display: grid;
+  gap: 18px;
+}
+.games-page .paper-page {
+  background: #fff;
+  border-radius: 14px;
+  color: #111;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 20px;
+  text-align: left;
+}
+.paper-page h2 {
+  color: #111;
+  font-size: 1.25rem;
+  margin: 0;
+}
+.paper-name {
+  color: #111;
+  margin: 0;
+}
+.paper .rows {
+  columns: 2;
+  column-gap: 28px;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 2.3;
+  margin: 0;
+  padding-left: 1.7em;
+}
+.paper .rows li {
+  break-inside: avoid;
+  white-space: nowrap;
+}
+.paper .blank {
+  border-bottom: 1.5px solid #333;
+  display: inline-block;
+  width: 3em;
+}
+.paper .blank.long {
+  width: 12em;
+}
+.paper-foot {
+  align-items: center;
+  border-top: 1px solid #ccc;
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.paper-foot > div {
+  flex: 0 0 72px;
+  height: 72px;
+  width: 72px;
+}
+.paper-foot svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.paper-foot p {
+  color: #333;
+  text-align: left;
+  font-size: 0.85rem;
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .paper .rows {
+    font-size: 1rem;
+  }
+  .paper .blank {
+    width: 2em;
+  }
+}
+
+/* On paper: A4, the rows on the first page, the answers on the second, and nothing of the site around them. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .paper,
+  .paper * {
+    visibility: visible;
+  }
+  header,
+  footer:not(.paper-foot),
+  .sky,
+  .consent {
+    display: none !important;
+  }
+  .paper {
+    display: block;
+    left: 0;
+    position: absolute;
+    top: 0;
+    width: 100%;
+  }
+  .games-page .paper-page {
+    border-radius: 0;
+    min-height: 262mm;
+    padding: 0;
+  }
+  .paper-answers {
+    break-before: page;
+    font-size: 0.9rem;
+  }
+  .paper .rows {
+    font-size: 15pt;
+    line-height: 2.6;
+  }
+  .paper-answers .rows {
+    font-size: 12pt;
+    line-height: 2;
+  }
+}

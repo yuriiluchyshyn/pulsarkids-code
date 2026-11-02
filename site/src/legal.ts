@@ -16,8 +16,8 @@ export { LEGAL_DOCS, type LegalDoc };
  * language at once.
  */
 export const LEGAL_UPDATED: Record<LegalDoc, string> = {
-  privacy: '2026-10-21',
-  terms: '2026-10-12',
+  privacy: '2026-11-02',
+  terms: '2026-11-02',
 };
 
 /** The address of a legal page under the site root: `'privacy/'`, `'en/terms/'`. */

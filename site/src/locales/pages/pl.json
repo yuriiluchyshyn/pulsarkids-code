@@ -1,0 +1,110 @@
+{
+  "qa": {
+    "title": "Pytania rodziców",
+    "updated": "Aktualizacja",
+    "sheet": "Karta pracy do druku z tego tematu",
+    "gameMetaShort": "{game}: gra dla dzieci {from}–{to} lat",
+    "ageQ": "Dla jakiego wieku jest gra „{game}”?",
+    "ageA": "„{game}” to gra dla dzieci w wieku {from}–{to} lat. Orientacyjnie {grades}.",
+    "growQ": "Jak rośnie trudność w grze „{game}”?",
+    "growPath": "Gra ma {steps} kroków, a każdy jest trochę trudniejszy od poprzedniego. Jeden poziom to {level}.",
+    "growFree": "„{game}” to swobodna gra: zadania są dostępne od razu, w dowolnej kolejności. Jeden poziom to {level}.",
+    "mistakeQ": "Co się dzieje, gdy dziecko pomyli się w grze „{game}”?",
+    "mistakeA": "Nie ma przegrywania. Dziecko dostaje obrazkową podpowiedź, a zadanie, które się nie udało, wraca pod koniec poziomu.",
+    "tryQ": "Czy można wypróbować grę „{game}” bez rejestracji?",
+    "tryA": "Tak. Przycisk na tej stronie otwiera pierwszy poziom gry „{game}” w przeglądarce, bez rejestracji i instalacji. Aby zapisywać postępy, rodzic zakłada konto.",
+    "galaxyWhatQ": "Jakie gry są w galaktyce „{galaxy}”?",
+    "galaxyAgeQ": "Dla jakiego wieku są gry z galaktyki „{galaxy}”?",
+    "galaxyAgeA": "Dla dzieci w wieku {from}–{to} lat. Przy każdej grze podany jest jej wiek, a trudność rośnie krok po kroku.",
+    "startQ": "Jak zacząć grać w gry z galaktyki „{galaxy}”?",
+    "indexStartQ": "Jak zacząć grać?",
+    "startA": "Otwórz stronę gry i naciśnij przycisk: gra uruchomi się w przeglądarce telefonu, tabletu lub komputera. Nie trzeba niczego instalować.",
+    "chooseQ": "Jak wybrać grę dla dziecka?",
+    "chooseA": "Zacznij od tematu, który dziecko lubi, i sprawdź wiek przy grze. Na stronie każdej gry są prawdziwe zadania, więc od razu widać, czy są na jego poziomie."
+  },
+  "aboutPage": {
+    "link": "O nas",
+    "metaTitle": "O Pulsar Kids: kto tworzy te gry edukacyjne",
+    "description": "Kto tworzy Pulsar Kids i po co, jak działają gry i co dzieje się z danymi rodziny. Gry edukacyjne dla dzieci w wieku 4–10 lat w trzech językach.",
+    "title": "O Pulsar Kids",
+    "lead": "Pulsar Kids to gry edukacyjne dla dzieci w wieku 4–10 lat w ich własnym języku: błąd daje podpowiedź, nie ma reklam, a czas gry ustalają rodzice.",
+    "sections": {
+      "who": { "title": "Kto to tworzy", "text": "Pulsar Kids tworzy jedna osoba: {operator}, przedsiębiorca z Krakowa. Produkt, kod, teksty i zadania powstają ręcznie, a serwis działa zgodnie z polskim prawem i RODO. Dane operatora są w polityce prywatności." },
+      "why": { "title": "Po co to robimy", "text": "Rodzice chcą, by czas przed ekranem był pożyteczny, a wciąż trafiają na gry pełne reklam, zakupów, liczników czasu i czerwonych krzyżyków. Dobrych treści w języku dziecka też jest mało, zwłaszcza po polsku i ukraińsku. Pulsar Kids powstał jesienią 2026 roku, by dać dziecku grę edukacyjną, w której może spokojnie pomyśleć." },
+      "how": { "title": "Jak działają gry", "text": "Pulsar Kids to {games} w dziewięciu galaktykach, od matematyki i języka po geografię i astronomię. Każda gra to ścieżka kroków, a każdy kolejny jest trochę trudniejszy. Nie ma przegrywania: po błędzie dziecko dostaje podpowiedź, a zadanie wraca pod koniec poziomu. Zadania są czytane na głos, więc można grać jeszcze przed nauką czytania." },
+      "parents": { "title": "O czym decydują rodzice", "text": "W panelu rodzica ustawiasz długość sesji, przerwę i dzienny limit. Czas liczy serwer, a gra kończy się łagodnie, nigdy w połowie poziomu. Tam też wybierasz język gry i lektora oraz widzisz postępy każdego dziecka." },
+      "data": { "title": "Dane rodziny", "text": "W grze dziecka nie ma reklam ani zewnętrznych trackerów. Rodzice mogą pobrać wszystkie dane rodziny lub usunąć konto bezpośrednio z panelu. Szczegóły opisuje polityka prywatności." },
+      "contact": { "title": "Kontakt", "text": "Napisz na {email}: listy czyta osoba, która tworzy grę." }
+    }
+  },
+  "guides": {
+    "gamesTitle": "Od czego zacząć",
+    "no-ads-no-install": {
+      "metaTitle": "Gry edukacyjne po polsku bez reklam i instalacji",
+      "description": "Gry edukacyjne dla dzieci w wieku 4–10 lat, które otwierają się w przeglądarce: bez reklam, bez instalacji, a pierwszy poziom bez rejestracji.",
+      "title": "Gry edukacyjne po polsku bez reklam i instalacji",
+      "lead": "Pulsar Kids otwiera się w przeglądarce telefonu, tabletu lub komputera. W grze nie ma reklam, a zadania, podpowiedzi i lektor są napisane po polsku.",
+      "sections": {
+        "ads": { "title": "Czy w grach są reklamy?", "text": "Nie. W grze dziecka nie ma zewnętrznych reklam ani trackerów. Dziecko widzi tylko zadania, swój świat i swoje osiągnięcia." },
+        "install": { "title": "Czy trzeba coś instalować?", "text": "Nie. Pulsar Kids działa w nowoczesnej przeglądarce, a stronę gry można dodać do ekranu głównego. Nie ma go w sklepach z aplikacjami." },
+        "language": { "title": "Czy dziecko, które jeszcze nie czyta, może grać?", "text": "Tak. Zadania i odpowiedzi są czytane na głos, a przy tekście jest przycisk głośnika. Gdy dziecko już czyta, można wyłączyć lektora." },
+        "age": { "title": "Dla jakiego wieku są te gry?", "text": "Dla dzieci w wieku 4–10 lat. Przy każdej grze podany jest wiek, a trudność rośnie krok po kroku. Łącznie Pulsar Kids to {games}." },
+        "try": { "title": "Jak wypróbować bez rejestracji?", "text": "Naciśnij przycisk na tej stronie lub na stronie dowolnej gry: pierwszy poziom otworzy się od razu. Aby zapisywać postępy, rodzic zakłada konto." }
+      }
+    },
+    "three-languages": {
+      "metaTitle": "Gry edukacyjne po polsku, ukraińsku i angielsku",
+      "description": "Te same gry edukacyjne dla dzieci w wieku 4–10 lat po polsku, ukraińsku i angielsku. Język ekranu i lektora rodzice wybierają osobno.",
+      "title": "Gry edukacyjne w trzech językach: po polsku, ukraińsku i angielsku",
+      "lead": "Każda gra Pulsar Kids jest napisana w trzech językach, a osobne zestawy uczą alfabetu, słów i zdań każdego z nich. To wygodne dla rodzin, które w domu mówią jednym językiem, a w szkole drugim.",
+      "sections": {
+        "same": { "title": "Czy to te same gry w każdym języku?", "text": "Tak. Matematyka, logika, geografia i pozostałe galaktyki są dostępne po polsku, ukraińsku i angielsku. Zadania, podpowiedzi i lektor są napisane dla każdego języka osobno." },
+        "voice": { "title": "Czy lektor może mówić w innym języku niż ekran?", "text": "Tak. Rodzice osobno wybierają język gry i język lektora. Tekst może być na przykład po polsku, a lektor po ukraińsku." },
+        "language": { "title": "Jak dziecko uczy się samego języka?", "text": "W galaktyce języka są osobne zestawy dla polskiego, ukraińskiego i angielskiego: alfabet, bańki z głoskami, łańcuch słów, rymy, zdania i wyszukiwanie słów." },
+        "switch": { "title": "Czy można później zmienić język?", "text": "Tak, w panelu rodzica. Tam widać też postępy każdego dziecka." }
+      }
+    },
+    "harder-math": {
+      "metaTitle": "Trudniejsza matematyka online dla dzieci 8–10 lat",
+      "description": "Ułamki, mnożenie dużych liczb, wagi, geometria i labirynty liczbowe: gry matematyczne online dla dzieci w wieku 8–10 lat z rosnącą trudnością.",
+      "title": "Trudniejsza matematyka online dla dzieci w wieku 8–10 lat",
+      "lead": "Gry matematyczne Pulsar Kids mają setki kroków, a każdy jest trochę trudniejszy od poprzedniego, więc dziecko może iść dalej we własnym tempie.",
+      "sections": {
+        "what": { "title": "Co jest w tych grach?", "text": "Ułamki, mnożenie i dzielenie, liczby dziesiętne i poniżej zera, wagi matematyczne, pole i obwód, labirynty liczbowe oraz zadania tekstowe." },
+        "grow": { "title": "Jak rośnie trudność?", "text": "Każda gra to ścieżka kroków. Działania stają się dłuższe, a liczby większe; później dochodzą kolejność działań i nawiasy. To, czego dziecko się nauczyło, wraca do powtórki." },
+        "stuck": { "title": "A jeśli zadanie jest za trudne?", "text": "Nie ma przegrywania. Dziecko dostaje obrazkową podpowiedź, a zadanie wraca pod koniec poziomu, więc trudniejsze rzeczy można próbować bez strachu przed błędem." },
+        "english": { "title": "Czy potrzebny jest do tego angielski?", "text": "Nie. Gry matematyczne, podpowiedzi i lektor są dostępne po polsku, ukraińsku i angielsku." }
+      }
+    }
+  },
+  "sheets": {
+    "all": "Karty pracy do druku",
+    "metaTitle": "Karty pracy z matematyki do druku — Pulsar Kids",
+    "title": "Karty pracy z matematyki do druku",
+    "description": "Karty pracy do druku: dodawanie, odejmowanie, mnożenie, dzielenie i porównywanie liczb. Na każdej karcie 20 zadań, odpowiedzi na drugiej stronie.",
+    "lead": "Wybierz temat, wydrukuj kartę lub wstaw nowe działania. Odpowiedzi są zawsze na drugiej stronie, a kod QR na dole otwiera grę na ten sam temat.",
+    "print": "Drukuj",
+    "new": "Nowe działania",
+    "name": "Imię",
+    "answers": "Odpowiedzi",
+    "qr": "Zeskanuj i zagraj w ten temat",
+    "qaTitle": "Pytania rodziców",
+    "printQ": "Jak wydrukować tę kartę?",
+    "printA": "Naciśnij „Drukuj”. Na pierwszej stronie jest {tasks} zadań, a na drugiej odpowiedzi, więc drugą stronę możesz zostawić dla siebie.",
+    "ageQ": "Dla jakiego wieku jest karta „{sheet}”?",
+    "ageA": "Orientacyjnie dla dzieci w wieku {from}–{to} lat. Ważniejsze od wieku jest to, co dziecko już umie: jeśli zadania są łatwe, wybierz kolejny temat.",
+    "newQ": "Czy można dostać inne działania?",
+    "newA": "Tak. Przycisk „Nowe działania” wstawia inną wersję karty. Wersji jest {variants}.",
+    "topics": {
+      "add-10": { "title": "Dodawanie do 10", "metaTitle": "Dodawanie do 10: karta pracy do druku — Pulsar Kids", "description": "Karta pracy do druku: 20 działań na dodawanie w zakresie 10, z odpowiedziami. Dla dzieci, które zaczynają liczyć.", "lead": "{tasks} działań na dodawanie w zakresie 10. Liczenie na palcach lub przedmiotach to normalny etap." },
+      "add-20": { "title": "Dodawanie do 20", "metaTitle": "Dodawanie do 20: karta pracy do druku — Pulsar Kids", "description": "Karta pracy do druku: 20 działań na dodawanie w zakresie 20, z odpowiedziami. Część z przekroczeniem dziesiątki.", "lead": "{tasks} działań na dodawanie w zakresie 20, także z przekroczeniem dziesiątki." },
+      "add-100": { "title": "Dodawanie do 100", "metaTitle": "Dodawanie do 100: karta pracy do druku — Pulsar Kids", "description": "Karta pracy do druku: 20 działań na dodawanie liczb dwucyfrowych w zakresie 100, z odpowiedziami na drugiej stronie.", "lead": "{tasks} działań na dodawanie w zakresie 100, pisemnie lub w pamięci." },
+      "sub-10": { "title": "Odejmowanie do 10", "metaTitle": "Odejmowanie do 10: karta pracy do druku — Pulsar Kids", "description": "Karta pracy do druku: 20 działań na odejmowanie w zakresie 10, z odpowiedziami. Dla dzieci, które zaczynają liczyć.", "lead": "{tasks} działań na odejmowanie w zakresie 10. Wynik nigdy nie jest mniejszy od zera." },
+      "sub-20": { "title": "Odejmowanie do 20", "metaTitle": "Odejmowanie do 20: karta pracy do druku — Pulsar Kids", "description": "Karta pracy do druku: 20 działań na odejmowanie w zakresie 20, z odpowiedziami. Część z przekroczeniem dziesiątki.", "lead": "{tasks} działań na odejmowanie w zakresie 20, także z przekroczeniem dziesiątki." },
+      "sub-100": { "title": "Odejmowanie do 100", "metaTitle": "Odejmowanie do 100: karta pracy do druku — Pulsar Kids", "description": "Karta pracy do druku: 20 działań na odejmowanie liczb dwucyfrowych w zakresie 100, z odpowiedziami na drugiej stronie.", "lead": "{tasks} działań na odejmowanie w zakresie 100, pisemnie lub w pamięci." },
+      "mul": { "title": "Tabliczka mnożenia", "metaTitle": "Tabliczka mnożenia: karta pracy do druku — Pulsar Kids", "description": "Karta pracy do druku: 20 działań z tabliczki mnożenia od 2 do 9 w losowej kolejności, z odpowiedziami na drugiej stronie.", "lead": "{tasks} działań z tabliczki mnożenia od 2 do 9, wymieszanych." },
+      "div": { "title": "Dzielenie", "metaTitle": "Dzielenie: karta pracy do druku — Pulsar Kids", "description": "Karta pracy do druku: 20 działań na dzielenie w zakresie tabliczki mnożenia, bez reszty, z odpowiedziami na drugiej stronie.", "lead": "{tasks} działań na dzielenie w zakresie tabliczki mnożenia. Wszystkie dzielą się bez reszty." },
+      "compare": { "title": "Większe, mniejsze, równe", "metaTitle": "Porównywanie liczb do 100: karta pracy do druku", "description": "Karta pracy do druku: 20 zadań na porównywanie liczb do 100 ze znakami większe, mniejsze, równe. Odpowiedzi na drugiej stronie.", "lead": "{tasks} par liczb do 100. Dziecko wpisuje w kółko znak >, < lub =." }
+    }
+  }
+}

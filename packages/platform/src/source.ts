@@ -29,7 +29,7 @@ export const TRIAL_PATH = '/try';
 /** Set on the way from the public site into the trial game: `?via=site` — the site's own button, `?via=page` — the button on a game's page. */
 export const VIA_PARAM = 'via';
 /** How a visitor got into the trial game. */
-export const VISIT_VIAS = ['link', 'site', 'page'] as const;
+export const VISIT_VIAS = ['link', 'site', 'page', 'sheet'] as const;
 export type VisitVia = (typeof VISIT_VIAS)[number];
 /** What `?via=` says, or `link` when it says nothing we know. */
 export const viaOfQuery = (search: string): VisitVia => VISIT_VIAS.find((via) => via === new URLSearchParams(search).get(VIA_PARAM)) ?? 'link';

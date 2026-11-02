@@ -1,13 +1,14 @@
-import { execFileSync } from 'node:child_process';
 import { PRICING_SLUG, fetchCatalog } from './pricing.ts';
 import type { Dict } from '@pulsar/i18n';
 import { CONTACT_EMAIL, TRIAL_PATH, type PublicUrls } from '@pulsar/platform';
 import type { Plugin } from 'vite';
 import { DEFAULT_LANG, LANGUAGES, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { LEGAL_DOCS, LEGAL_UPDATED, legalPath } from '../src/legal.ts';
+import { changedOn } from './dates.ts';
+import { extraPages } from './extras.ts';
 import { GAMES_SLUG, gamesPages } from './games.ts';
 import { legalText } from './legal.ts';
-import { countedWords, loadDictionaries, type Dictionaries } from './pages.ts';
+import { countedWords, loadDictionaries, sitePages, type Dictionaries } from './pages.ts';
 
 /** The language `llms.txt` is written in: the one an assistant of any country reads. */
 const LLMS_LANG: SiteLang = 'en';
@@ -28,7 +29,7 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
   const text = (of: Dict, key: string): string => numbers(String(of[key]).replace(/<[^>]+>/g, ''));
   /** The cards of a section — each a `title` and a `text` —, as a list. */
   const cards = (of: Dict): string[] => Object.values(of).flatMap((card) => (typeof card === 'string' ? [] : [`- **${text(card, 'title')}**: ${text(card, 'text')}`]));
-  const [meta, hero, about, games, world, parents, start, faq, cta] = ['meta', 'hero', 'about', 'games', 'world', 'parents', 'start', 'faq', 'cta'].map(group);
+  const [meta, ld, hero, about, games, world, parents, healthy, start, faq, cta] = ['meta', 'ld', 'hero', 'about', 'games', 'world', 'parents', 'healthy', 'start', 'faq', 'cta'].map(group);
   /** Questions with their answers: a heading each, so one can be quoted whole. */
   const answers = Object.values(faq).flatMap((pair) => (typeof pair === 'string' ? [] : ['', `### ${text(pair, 'title')}`, '', text(pair, 'text')]));
 
@@ -46,6 +47,9 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
     `> ${text(meta, 'description')}`,
     '',
     text(hero, 'lead'),
+    '',
+    // What Pulsar Kids is not: the assistants took it for the online schools of the same name.
+    text(ld, 'disambiguation'),
     '',
     `## ${text(about, 'title')}`,
     '',
@@ -70,6 +74,12 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
     '',
     ...cards(parents),
     '',
+    `## ${text(healthy, 'title')}`,
+    '',
+    text(healthy, 'sub'),
+    '',
+    ...cards(healthy),
+    '',
     `## ${text(start, 'title')}`,
     '',
     ...cards(start),
@@ -87,6 +97,8 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
     ...SITE_LANGS.map((lang) => `- [${text(dictionaries[lang].meta as Dict, 'title')}](${urls.site}/${sitePath(lang)}) — ${LANGUAGES[lang].name}`),
     `- [${text(cta, 'try')}](${urls.play}${TRIAL_PATH}): ${text(hero, 'tryNote')}`,
     `- [${text(group('catalog'), 'all')}](${urls.site}/${sitePath(lang)}${GAMES_SLUG})`,
+    // Who makes it, the guides that answer a parent's question, and the sheets to print.
+    ...extraPages(lang, urls, dictionaries).filter((page) => page.kind !== 'sheet').map((page) => `- [${page.name}](${urls.site}/${sitePath(lang)}${page.slug}): ${page.line}`),
     `- [${text(cta, 'parents')}](${urls.parents}/)`,
     // What is done with a family's data, and the rules of the service — in this language.
     ...LEGAL_DOCS.map((doc) => `- [${legalText(lang, doc, urls).title}](${urls.site}/${legalPath(lang, doc)})`),
@@ -136,21 +148,11 @@ export function robotsTxt(site: string): string {
  * naming its other languages. A page of a game that is not to be listed
  * (`GamesPage.index`) is not here.
  */
-/** The day the last of these files (from the repository's root) was committed; today where git cannot tell. */
-function changedOn(...paths: string[]): string {
-  try {
-    const day = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...paths], { cwd: new URL('../..', import.meta.url), encoding: 'utf8' }).trim();
-    if (day) return day;
-  } catch {
-    /* no git where this is built */
-  }
-  return new Date().toISOString().slice(0, 10);
-}
-
 export function sitemapXml(urls: PublicUrls, dictionaries: Dictionaries = loadDictionaries(), priced = false): string {
   const { site } = urls;
+  const today = new Date().toISOString().slice(0, 10);
   // A page is as new as what it is made of: the date of the build would say every page changes with every deploy.
-  const changed = (lang: SiteLang): string => changedOn(`site/index.html`, `site/games.html`, `site/src/locales/${lang}.json`, `site/src/locales/seo/${lang}.json`, `packages/catalog/src/${lang}.json`);
+  const changed = (lang: SiteLang): string => changedOn(`site/index.html`, `site/src/locales/${lang}.json`, `site/src/locales/seo/${lang}.json`) ?? today;
   const pricingLinks = [...SITE_LANGS.map((lang) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${site}/${sitePath(lang)}${PRICING_SLUG}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${site}/${PRICING_SLUG}"/>`].join('');
   const alternates = [...SITE_LANGS.map((lang) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${site}/${sitePath(lang)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${site}/"/>`].join('');
   return [
@@ -167,9 +169,9 @@ export function sitemapXml(urls: PublicUrls, dictionaries: Dictionaries = loadDi
     }),
     // The pages of games: each names only the languages the game is written in.
     ...SITE_LANGS.flatMap((lang) =>
-      gamesPages(lang, urls, dictionaries).filter((page) => page.index).map((page) => {
+      sitePages(lang, urls, dictionaries).filter((page) => page.index).map((page) => {
         const others = [...page.langs.map((code) => `<xhtml:link rel="alternate" hreflang="${code}" href="${site}/${sitePath(code)}${page.slug}"/>`), ...(page.langs.includes(DEFAULT_LANG) ? [`<xhtml:link rel="alternate" hreflang="x-default" href="${site}/${page.slug}"/>`] : [])].join('');
-        return `  <url><loc>${site}/${sitePath(lang)}${page.slug}</loc>${others}<lastmod>${changed(lang)}</lastmod><changefreq>monthly</changefreq><priority>${page.kind === 'game' ? '0.7' : '0.8'}</priority></url>`;
+        return `  <url><loc>${site}/${sitePath(lang)}${page.slug}</loc>${others}<lastmod>${page.modified ?? changed(lang)}</lastmod><changefreq>monthly</changefreq><priority>${page.kind === 'game' ? '0.7' : '0.8'}</priority></url>`;
       }),
     ),
     '</urlset>',

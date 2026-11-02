@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { ALIKE_LIMIT, GAMES_SLUG, alikeness, catalogNumbers, gamesPages, trialOfGame } from '../build/games.ts';
 import { legalText } from '../build/legal.ts';
 import { markdownToHtml } from '../build/markdown.ts';
-import { countedWords, loadDictionaries, renderGamesPage, renderLegalPage, renderPage, renderPricingPage } from '../build/pages.ts';
+import { countedWords, loadDictionaries, renderGamesPage, renderLegalPage, renderPage, renderPricingPage, sitePages } from '../build/pages.ts';
 import { PRICING_SLUG } from '../build/pricing.ts';
 import { AI_CRAWLERS, llmsTxt, robotsTxt } from '../build/seo.ts';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
@@ -137,9 +137,11 @@ test('every text of the dictionary is used — by the page, or by the form’s s
         const asked = `${prefix}${key}`.replace(PLURAL, '').slice('catalog.'.length);
         // A paragraph about a game is asked for by the game's id — and there must be such a game.
         if (asked.startsWith('about.')) assert.ok(gamesPages(DEFAULT_LANG, URLS, dictionaries).some((page) => page.slug === `${GAMES_SLUG}${asked.slice('about.'.length).replace('.', '/').replaceAll('_', '-')}/`), `catalog.${asked}: no such game`);
-        else if (!/^(mechanics|langNames|seoTitle)\./.test(asked) && !games.includes(`'${asked}'`) && !inPage.has(`catalog.${asked}`)) unused.push(`catalog.${asked}`);
+        else if (!/^(mechanics|langNames|seoTitle|focus)\./.test(asked) && !games.includes(`'${asked}'`) && !inPage.has(`catalog.${asked}`)) unused.push(`catalog.${asked}`);
       } else if (prefix.startsWith('pricing.') || prefix === 'pricingMeta.') {
         if (!askedByPricing(`${prefix}${key}`) && !inPage.has(`${prefix}${key}`)) unused.push(`${prefix}${key}`);
+      } else if (/^(qa|aboutPage|guides|sheets)\./.test(prefix)) {
+        // The pages beside the games (`build/extras.ts`) ask for their sections by name; `{{sheets.all}}` and the like stand in the footers too.
       } else if (prefix === 'legalMeta.') assert.ok(LEGAL_DOCS.some((doc) => doc === key), `legalMeta.${key} is a legal text`);
       else if (prefix === 'js.' ? !scripts.includes(`words.${key}`) : !inPage.has(`${prefix}${key}`)) unused.push(`${prefix}${key}`);
     }
@@ -183,6 +185,7 @@ test('the legal texts are a page each, in every language, and say the same', () 
 test('every game has a page of its own, with real tasks from it and a way straight into it', () => {
   for (const lang of SITE_LANGS) {
     const pages = gamesPages(lang, URLS, dictionaries);
+    const built = new Set(sitePages(lang, URLS, dictionaries).map((other) => `/${sitePath(lang)}${other.slug}`));
     const numbers = catalogNumbers(lang);
     assert.equal(pages.length, 1 + numbers.galaxies + numbers.games, `${lang}: a page for all games, for every galaxy and for every game`);
     assert.equal(new Set(pages.map((page) => page.slug)).size, pages.length, `${lang}: every page has an address of its own`);
@@ -197,10 +200,10 @@ test('every game has a page of its own, with real tasks from it and a way straig
       assert.equal(html.match(/<h1[\s>]/g)?.length, 1, `${name}: one main heading`);
       assert.ok(page.title.length <= 70 && page.description.length >= 60 && page.description.length <= 180, `${name}: a title of ${page.title.length} and a description of ${page.description.length} characters fit a search result`);
       const graph = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '')['@graph'] as { '@type': string }[];
-      assert.deepEqual(graph.map((node) => node['@type']), [page.kind === 'game' ? 'LearningResource' : 'CollectionPage', 'BreadcrumbList']);
+      assert.deepEqual(graph.map((node) => node['@type']), [page.kind === 'game' ? 'LearningResource' : 'CollectionPage', 'BreadcrumbList', 'FAQPage']);
       assert.ok(!/undefined|\[object/.test(page.body + page.markdown), `${name}: every line is filled`);
       // Every address a page of games leads to inside the site is a page that is built.
-      for (const [, href] of page.body.matchAll(/href="(\/[^"]*)"/g)) assert.ok(href === `/${sitePath(lang)}` || pages.some((other) => `/${sitePath(lang)}${other.slug}` === href), `${name}: ${href} leads nowhere`);
+      for (const [, href] of page.body.matchAll(/href="(\/[^"]*)"/g)) assert.ok(href === `/${sitePath(lang)}` || built.has(href), `${name}: ${href} leads nowhere`);
     }
 
     // A game's page opens THAT game, with no account: the link says which, and that a page sent the visitor.

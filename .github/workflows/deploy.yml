@@ -129,7 +129,10 @@ jobs:
     if: needs.plan.outputs.site == 'true' || needs.plan.outputs.game == 'true'
     runs-on: ubuntu-latest
     steps:
+      # The pages' dates are read from git (`site/build/dates.ts`): a shallow copy would date every page by its last commit.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -239,7 +242,9 @@ jobs:
           mark site
           echo "✓  site → $SITE_URL"
           # Bing, and through it Copilot and ChatGPT, hear of the pages at once. Never holds up a deploy.
-          [ "$SITE_URL" = https://pulsarkids.com ] && node repo/site/scripts/indexnow.mjs "$SITE_URL" || true
+          if [ "$SITE_URL" = https://pulsarkids.com ]; then
+            node repo/site/scripts/indexnow.mjs "$SITE_URL" || echo "::warning::IndexNow did not accept the addresses; the deploy goes on"
+          fi
       - name: Game
         if: needs.plan.outputs.game == 'true'
         run: |

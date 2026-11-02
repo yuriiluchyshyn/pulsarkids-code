@@ -6,9 +6,9 @@
   "hero": {
     "eyebrow": "Online learning games · ages 4–10",
     "title": "Learning that feels like an <span>adventure</span>",
-    "lead": "Pulsar Kids turns math, geography, history and ecology into online games that teach. No ads, no losing, no scary timers — just the joy of getting it right. And you stay calmly in charge of screen time.",
+    "lead": "Pulsar Kids is a browser game that turns math, geography, history and ecology into self-paced play that teaches. Completely free, with no ads, no losing and no scary timers — just the joy of getting it right. And you stay calmly in charge of screen time.",
     "systemLabel": "The Solar System: the Sun and the eight planets your child travels through",
-    "tryNote": "No sign-up — just tap and play"
+    "tryNote": "Free, no sign-up — just tap and play"
   },
   "about": {
     "title": "Why Pulsar Kids",
@@ -26,8 +26,8 @@
       "text": "Every game is a path of steps, each a little harder than the one before. The stars on a card tell you what age the game is for."
     },
     "ads": {
-      "title": "No ads",
-      "text": "No third-party ads. Your child sees only the tasks, their own world and their own achievements."
+      "title": "Free, with no ads",
+      "text": "All the games are completely free, and there are no third-party ads. Your child sees only the tasks, their own world and their own achievements."
     }
   },
   "games": {
@@ -142,6 +142,22 @@
       "text": "Sound, voice, labels, read-aloud buttons, the number of answer options, the step in every game."
     }
   },
+  "healthy": {
+    "title": "Healthy gamification: how Pulsar Kids guards against addiction",
+    "sub": "Levels, rewards and a planet of their own are here to make a child want to learn. The limits are built into the game itself, so parents never have to pull a child away from the screen.",
+    "window": {
+      "title": "No endless sessions",
+      "text": "There is no endless feed: play comes in sessions, and parents set their length, the break and the daily limit. The server keeps the time, so it does not start over on another device."
+    },
+    "errors": {
+      "title": "A mistake takes nothing away",
+      "text": "No penalties, no “lives”, no lost progress: a mistake costs neither crystals nor steps. The task comes back at the end of the level, and a visual hint helps to solve it."
+    },
+    "exit": {
+      "title": "A gentle ending",
+      "text": "No sirens and no blocking timers: a child always finishes the level already started, then the hero says in a friendly way that it is going for a rest and suggests a run around or a drink of water."
+    }
+  },
   "start": {
     "title": "How to start",
     "open": {
@@ -161,7 +177,11 @@
     "title": "Questions parents ask about Pulsar Kids",
     "what": {
       "title": "What is Pulsar Kids?",
-      "text": "Pulsar Kids is a set of learning games for kids aged 4–10, played in a browser on a phone, tablet or computer. Across {games} games children practice math, language, logic, geography, history, astronomy, ecology, nature and art, while parents set the screen time."
+      "text": "Pulsar Kids is a browser learning game for kids aged 4–10: a child plays it alone, at their own pace, on a phone, tablet or computer. Across {games} games children practice math, language, logic, geography, history, astronomy, ecology, nature and art, while parents set the screen time."
+    },
+    "school": {
+      "title": "Is Pulsar Kids an online school or a course?",
+      "text": "No. It is a self-paced browser game: no webinars, live teachers, tutors or class timetable. Pulsar Kids has no connection with olympiad schools or clubs that have “Pulsar” in their name."
     },
     "age": {
       "title": "What ages is Pulsar Kids for?",
@@ -183,6 +203,10 @@
       "title": "How do parents control screen time?",
       "text": "In the parents’ area you set the session length, the break and the daily limit. The time is counted on the server, so it is the same on every device the child uses. The child sees no countdown — just hourglasses that slowly disappear — and always finishes a level already started."
     },
+    "habit": {
+      "title": "Can the game become addictive?",
+      "text": "It is built to avoid that: there is no endless feed, no penalty for mistakes and no timer pushing a child on. Parents set the session length, the break and the daily limit, and when the time is up the child finishes the level and the hero calmly goes for a rest."
+    },
     "ads": {
       "title": "Are there ads in the game?",
       "text": "No, there are no third-party ads. A child sees only the tasks, their own planet and their own achievements."
@@ -193,7 +217,7 @@
     },
     "cost": {
       "title": "How much does Pulsar Kids cost?",
-      "text": "Right now the game is free and has no ads. From November 11, the trial game and a free plan of up to 15 minutes a day per family stay free, and more time comes with the Family subscription."
+      "text": "Nothing: Pulsar Kids is completely free. All the games, the parents’ account and saved progress come with no payment, no subscription and no in-app purchases, and there are no ads."
     },
     "try": {
       "title": "Can you try it without signing up?",
@@ -206,7 +230,7 @@
   },
   "final": {
     "title": "Ready for the adventure?",
-    "sub": "The trial game needs no sign-up and no payment."
+    "sub": "All games are free, and the trial game needs no sign-up."
   },
   "letter": {
     "about": "What is it about?",
@@ -294,7 +318,7 @@
       "one": "{count} game in the {galaxy} galaxy. It has a page of its own with real tasks — and it opens with no sign-up.",
       "other": "{count} games in the {galaxy} galaxy. Each has a page of its own with real tasks — and opens with no sign-up."
     },
-    "galaxyDescription": "{galaxy} games for kids aged {from}–{to}: {games}. No ads, no losing, no sign-up to try.",
+    "galaxyDescription": "{galaxy} games for kids aged {from}–{to}: {games}. Free, with no ads and no losing.",
     "gameMetaTitle": "{game} · {galaxy} game for kids aged {from}–{to}",
     "gameEyebrow": "{galaxy} · a learning game for ages {from}–{to}",
     "gameDescription": "{game} — {blurb}. A {galaxy} game for ages {from}–{to}; play with no sign-up.",
@@ -399,6 +423,17 @@
       "nature": {
         "seasons": "Seasons and months game for kids"
       }
+    },
+    "focus": {
+      "math": "Interactive online math for kids aged {from}–{to}: addition and subtraction, times tables, division, fractions, geometry and story problems, all as a game.",
+      "language": "Online language games for kids aged {from}–{to}: the alphabet, first words, rhymes and sentences in English, Ukrainian and Polish, with every word read aloud.",
+      "logic": "Online logic games for kids aged {from}–{to}: patterns, shadows, mirror symmetry, logic puzzles and telling the time.",
+      "geography": "Online geography for kids aged {from}–{to}: flags, capitals, continents, oceans on the world map and natural zones, all as a game.",
+      "history": "Online history for kids aged {from}–{to}: what came first, dinosaurs, and the great people and inventions of the world, Ukraine and Poland.",
+      "astronomy": "Online astronomy for kids aged {from}–{to}: the planets of the Solar System and the constellations of the night sky, all as a game.",
+      "ecology": "Online ecology for kids aged {from}–{to}: sorting rubbish, what recycling makes, and questions about air, water, climate and animals.",
+      "nature": "Online nature games for kids aged {from}–{to}: the seasons and the twelve months in order, all as a game.",
+      "art": "Online colour and art games for kids aged {from}–{to}: naming colours and mixing paints, all as a game."
     }
   },
   "pricing": {

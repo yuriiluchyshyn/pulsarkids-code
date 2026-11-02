@@ -22,8 +22,8 @@ import { LEGAL_DOCS, gameOfId, publicUrls } from '@pulsar/platform';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ALIKE_LIMIT, GAMES_SLUG, galaxySlug, gamePageSlug, gamesPages, trialOfGame, type GamesPage } from '../build/games.ts';
-import { countedWords, loadDictionaries, renderGamesPage, renderPage } from '../build/pages.ts';
+import { ALIKE_LIMIT, GAMES_SLUG, galaxySlug, gamePageSlug, trialOfGame, type GamesPage } from '../build/games.ts';
+import { countedWords, loadDictionaries, renderGamesPage, renderPage, sitePages } from '../build/pages.ts';
 import { PRICING_SLUG } from '../build/pricing.ts';
 import { AI_CRAWLERS, llmsTxt, robotsTxt, sitemapXml } from '../build/seo.ts';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
@@ -36,7 +36,7 @@ const homeTemplate = read('../index.html');
 const gamesTemplate = read('../games.html');
 
 const CATALOG = Object.fromEntries(CATALOG_LANGS.map((lang) => [lang, loadCatalog(lang)])) as Record<SiteLang, CatalogGalaxy[]>;
-const PAGES = Object.fromEntries(SITE_LANGS.map((lang) => [lang, gamesPages(lang, URLS, dictionaries)])) as Record<SiteLang, GamesPage[]>;
+const PAGES = Object.fromEntries(SITE_LANGS.map((lang) => [lang, sitePages(lang, URLS, dictionaries)])) as Record<SiteLang, GamesPage[]>;
 
 /** Every game of a language, with its galaxy and the page made for it. */
 function* everyGame(lang: SiteLang): Generator<{ galaxy: CatalogGalaxy; game: CatalogGame; page: GamesPage | undefined; name: string }> {
@@ -300,5 +300,34 @@ test('6 · the button on a game’s page is understood by the game, and its word
       const about = JSON.stringify((words(lang).catalog as Record<string, unknown>).about ?? {});
       assert.ok(!/[А-Яа-яІіЇїЄєҐґ]/.test(flat.replace(about, '')), `${lang}: Ukrainian left in catalog.* of site/src/locales/${lang}.json`);
     }
+  }
+});
+
+test('7 · every page offered to search says when it changed, who made it and answers a parent directly', () => {
+  for (const lang of SITE_LANGS) {
+    for (const page of PAGES[lang]) {
+      const name = `${lang}/${page.slug}`;
+      // A date is true or it is not said: git knows every game (`build/dates.ts`), and it is never the day of the build.
+      assert.match(page.modified ?? '', /^\d{4}-\d{2}-\d{2}$/, `${name}: no date of change`);
+      assert.ok(JSON.stringify(page.ld).includes('"dateModified"'), `${name}: its structured data has no date`);
+      assert.ok(page.body.includes(`<time datetime="${page.modified}">`), `${name}: a reader does not see the date`);
+      assert.ok(page.title.length <= 65, `${name}: a title of ${page.title.length} characters is cut in a search result`);
+      assert.ok(page.description.length <= 160, `${name}: a description of ${page.description.length} characters is cut in a search result`);
+      if (['game', 'galaxy', 'index', 'sheet', 'guide'].includes(page.kind)) assert.match(page.body, /<h[23][^>]*>[^<]*\?<\/h[23]>/, `${name}: no question in a heading`);
+    }
+  }
+});
+
+test('8 · the pages beside the games lead into the games, and a sheet keeps its promises', () => {
+  for (const lang of SITE_LANGS) {
+    const sheets = PAGES[lang].filter((page) => page.kind === 'sheet');
+    assert.ok(sheets.length > 0, `${lang}: no sheets`);
+    for (const page of sheets) {
+      assert.ok(page.body.includes('data-sheet-print') && page.body.includes('data-sheet-new') && page.body.includes('id="sheet-variants"'), `${lang}/${page.slug}: a sheet is printed and renewed from its own page`);
+      assert.ok(page.body.includes('<svg') && page.body.includes('data-trial'), `${lang}/${page.slug}: no way into the game`);
+    }
+    for (const page of PAGES[lang].filter((other) => other.kind === 'guide')) assert.ok((page.body.match(/class="card card-game"/g)?.length ?? 0) >= 4, `${lang}/${page.slug}: a guide leads to real games`);
+    // No page beside the games states a price: those texts must not change with the paid mode.
+    assert.doesNotMatch(JSON.stringify([dictionaries[lang].qa, dictionaries[lang].aboutPage, dictionaries[lang].guides, dictionaries[lang].sheets]), /безкоштовн|bezpłatn|za darmo|(?<!-)\bfree\b/i, `${lang}: src/locales/pages says something about money`);
   }
 });

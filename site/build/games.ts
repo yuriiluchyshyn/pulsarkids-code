@@ -2,6 +2,7 @@ import { CATALOG_LANGS, agesOf, gameSlug, loadArt, loadCatalog, type CatalogFace
 import { createTranslator, type Params } from '@pulsar/i18n';
 import { GAME_PARAM, TRIAL_PATH, VIA_PARAM, type PublicUrls, type VisitVia } from '@pulsar/platform';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
+import { PAGES_REWRITTEN, gameDates, later, publicHas } from './dates.ts';
 import type { Dictionaries } from './pages.ts';
 
 /**
@@ -35,12 +36,14 @@ export const GAMES_SLUG = 'games/';
 
 const BRAND = ' — Pulsar Kids';
 const TITLE_ROOM = 64;
+/** The sheet to print that a game's page leads to: where a game has several, the one its youngest players start with. */
+const SHEET_OF_GAME: Record<string, string> = { 'math:add': 'add-10', 'math:sub': 'sub-10', 'math:mul': 'mul', 'math:div': 'div', 'math:compare': 'compare' };
 /** How many other games of its galaxy a game's page leads to. */
 const NEIGHBOURS = 4;
 /** A card's word longer than this is a sentence: such cards stand one to a row, as the game lists them. */
 const MAX_TILE_LABEL = 24;
 
-export type GamesPageKind = 'index' | 'galaxy' | 'game';
+export type GamesPageKind = 'index' | 'galaxy' | 'game' | 'about' | 'guide' | 'sheets' | 'sheet';
 
 export interface GamesPage {
   kind: GamesPageKind;
@@ -70,7 +73,36 @@ export interface GamesPage {
   index: boolean;
   /** The share of what the page says that the next game's page says too: 0…1. */
   alike: number;
+  /** When the page was published and last changed (`dates.ts`). Unknown ones are not said. */
+  published?: string | null;
+  modified?: string | null;
+  /** The picture a link to it shows: its own where one was made (`scripts/og-images.ts`), or the site's. */
+  ogImage?: string;
+  /** A game's id, its card for other pages, and its first board for its picture. */
+  id?: string;
+  card?: string;
+  board?: string;
 }
+
+/** A description a search result shows whole. */
+export const MAX_DESCRIPTION = 158;
+/** A title a search result shows whole. */
+export const MAX_TITLE = 64;
+
+/** A question of parents on a page, with an answer that stands on its own. */
+export interface Question {
+  q: string;
+  a: string;
+}
+export const questionsHtml = (title: string, list: Question[]): string =>
+  `<section class="qa"><h2>${esc(title)}</h2>${list.map(({ q, a }) => `<div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('')}</section>`;
+export const questionsLd = (id: string, list: Question[]): object => ({ '@type': 'FAQPage', '@id': `${id}#questions`, mainEntity: list.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+export const questionsMd = (title: string, list: Question[]): string[] => [`## ${title}`, '', ...list.flatMap(({ q, a }) => [`### ${q}`, '', a, ''])];
+/** The dates of a page, as the structured data says them. */
+export const datesLd = ({ published, modified }: Pick<GamesPage, 'published' | 'modified'>): object => ({ ...(published ? { datePublished: published } : {}), ...(modified ? { dateModified: modified } : {}) });
+/** The date of a page, as a reader sees it. */
+export const updatedHtml = (word: string, lang: SiteLang, day: string | null | undefined): string =>
+  day ? `<p class="page-date">${esc(word)}: <time datetime="${day}">${esc(new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`)))}</time></p>` : '';
 
 /** A game's page must be its own for more than this share of its text. */
 export const ALIKE_LIMIT = 0.6;
@@ -95,7 +127,7 @@ export function alikeness(page: string, other: string): number {
 export const galaxySlug = (galaxy: string): string => `${GAMES_SLUG}${gameSlug(galaxy)}/`;
 export const gamePageSlug = (galaxy: string, sub: string): string => `${galaxySlug(galaxy)}${gameSlug(sub)}/`;
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** A card's line ends like a sentence. */
 const sentence = (text: string): string => (/[.!?…]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 
@@ -226,6 +258,9 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     if (!known.has(`catalog.${key}`)) throw new Error(`build/games.ts asks for «catalog.${key}», which the site's dictionary does not have`);
     return translate(lang, `catalog.${key}`, params);
   };
+  /** The words of the questions of parents. */
+  const ask = (key: string, params?: Params): string => translate(lang, `qa.${key}`, params);
+  const dates = gameDates(lang);
   const galaxies = CATALOGS[lang];
   const home = `/${sitePath(lang)}`;
   const at = (slug: string): string => `${home}${slug}`;
@@ -256,6 +291,19 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     return t('gradesValue', { from: grade(from), to: grade(to) });
   };
   const titled = (title: string): string => (title.length + BRAND.length <= TITLE_ROOM ? title + BRAND : title);
+  /** A blurb cut at a pause, then at a word, so the whole description fits (`build` keeps the sentence around it). */
+  const fitted = (make: (blurb: string) => string, blurb: string): string => {
+    const room = MAX_DESCRIPTION - make('').length;
+    if (blurb.length <= room) return make(blurb);
+    const cut = blurb.slice(0, room);
+    const pause = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(';'), cut.lastIndexOf(':'), cut.lastIndexOf(' — '));
+    return make((pause > room / 2 ? cut.slice(0, pause) : cut.slice(0, cut.lastIndexOf(' '))).trimEnd());
+  };
+  /** The picture of a game's page: its own, in the page's language, where it was made. */
+  const pictureOf = (slug: string): string => {
+    const file = `og/${lang}/${slug.replace(GAMES_SLUG, '').replace(/\/$/, '').replaceAll('/', '-')}.jpg`;
+    return `${urls.site}/${publicHas(file) ? file : 'og-image.jpg'}`;
+  };
 
   /**
    * A game as a card: where it is listed — on its galaxy's page, on the page of all games, beside
@@ -367,7 +415,17 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     // What a parent is told about the game beyond its card — written for the site (`catalog.about.<module>.<sub>`), where a game has it.
     const aboutKey = `about.${game.id.replace(':', '.')}`;
     const about = known.has(`catalog.${aboutKey}`) ? t(aboutKey) : '';
-    const description = t('gameDescription', { game: game.title, galaxy: galaxy.title, from, to, blurb: blurb.charAt(0).toLocaleLowerCase(lang) + blurb.slice(1) });
+    const description = fitted((part) => t('gameDescription', { game: game.title, galaxy: galaxy.title, from, to, blurb: part }), blurb.charAt(0).toLocaleLowerCase(lang) + blurb.slice(1));
+    const level = t('levelValue', { count: game.tasksPerLevel });
+    const questions: Question[] = [
+      { q: ask('ageQ', { game: game.title }), a: ask('ageA', { game: game.title, from, to, grades: grades(from, to) }) },
+      { q: ask('growQ', { game: game.title }), a: game.kind === 'path' ? ask('growPath', { steps: game.steps, level }) : ask('growFree', { game: game.title, level }) },
+      { q: ask('mistakeQ', { game: game.title }), a: ask('mistakeA') },
+      { q: ask('tryQ', { game: game.title }), a: ask('tryA', { game: game.title }) },
+    ];
+    const stamp = { published: dates[game.id]?.published ?? null, modified: later(dates[game.id]?.modified, PAGES_REWRITTEN) };
+    const picture = pictureOf(slug);
+    const sheet = SHEET_OF_GAME[game.id];
     const body = [
       trail.html,
       `<h1><small class="eyebrow">${esc(t('gameEyebrow', { galaxy: galaxy.title, from, to }))}</small> <span class="emoji" aria-hidden="true">${esc(game.icon)}</span> ${esc(game.title)}</h1>`,
@@ -377,6 +435,9 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       `<section><h2>${esc(t('samples'))}</h2><p class="sub">${esc(t('samplesLead'))}</p>${artSymbols(game.samples.flatMap(artsOf))}<div class="grid">${game.samples.map((task) => sampleCard(task)).join('')}</div></section>`,
       game.intro ? `<section><h2>${esc(t('tells'))}</h2><blockquote class="tells">${esc(game.intro)}</blockquote></section>` : '',
       `<section><h2>${esc(t('facts'))}</h2><dl class="facts">${facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${shownAs[name] ?? esc(value)}</dd></div>`).join('')}</dl></section>`,
+      questionsHtml(ask('title'), questions),
+      sheet ? `<p class="sheet-link"><a href="${at(`worksheets/${sheet}/`)}">${esc(ask('sheet'))}</a></p>` : '',
+      updatedHtml(ask('updated'), lang, stamp.modified),
       // Every other game of the galaxy is built into the page; a visitor's script shows a few of them, drawn anew each visit (`inner.ts`).
       others.length > 0 ? `<section class="more"><h2>${esc(t('more', { galaxy: galaxy.title }))}</h2><div class="grid" data-shuffle="${NEIGHBOURS}">${others.map((other, i) => card(galaxy, other, i >= NEIGHBOURS)).join('')}</div></section>` : '',
     ].join('\n');
@@ -397,6 +458,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       '',
       ...game.samples.map((task) => `- ${task.prompt}${task.right ? ` — ${t('right')}: ${task.right}` : task.board ? ` — ${t('board')}: ${task.board.join(', ')}` : ''}`),
       '',
+      ...questionsMd(ask('title'), questions),
       `[${t('try')}](${trialOfGame(urls.play, game.id)}) — ${t('tryNote')}`,
       '',
     ].join('\n');
@@ -404,7 +466,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       kind: 'game',
       slug,
       langs,
-      title: titled(searched(game) ?? t('gameMetaTitle', { game: game.title, galaxy: galaxy.title, from, to })),
+      title: titled(searched(game) ?? [t('gameMetaTitle', { game: game.title, galaxy: galaxy.title, from, to }), ask('gameMetaShort', { game: game.title, from, to })].find((title) => title.length <= MAX_TITLE) ?? game.title),
       description,
       body,
       markdown,
@@ -412,6 +474,11 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       line: sentence(game.blurb),
       index: true,
       alike: 0,
+      ...stamp,
+      ogImage: picture,
+      id: game.id,
+      card: card(galaxy, game),
+      board: `${artSymbols(game.samples.flatMap(artsOf))}${game.samples.map(boardHtml).find(Boolean) ?? ''}`,
       ld: [
         {
           '@type': 'LearningResource',
@@ -428,11 +495,14 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
           educationalLevel: grades(from, to),
           isFamilyFriendly: true,
           audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
-          image: `${urls.site}/og-image.png`,
+          image: picture,
           isPartOf: website,
           provider: organization,
+          author: organization,
+          ...datesLd(stamp),
         },
         trail.ld,
+        questionsLd(absolute(slug), questions),
       ],
     };
   };
@@ -443,11 +513,25 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     const trail = crumbs([[t('all'), GAMES_SLUG], [galaxy.title, null]]);
     const others = galaxies.filter((other) => other.id !== galaxy.id);
     const lead = t('galaxyLead', { count: galaxy.games.length, galaxy: galaxy.title });
+    // The words a parent searches for: this page is what answers «math for kids online».
+    const focusKey = `focus.${galaxy.id}`;
+    const focus = known.has(`catalog.${focusKey}`) ? t(focusKey, { from, to }) : '';
+    const titles = [...new Set(galaxy.games.map((game) => game.title))];
+    const questions: Question[] = [
+      { q: ask('galaxyWhatQ', { galaxy: galaxy.title }), a: `${t('gamesCount', { count: galaxy.games.length })}: ${titles.slice(0, 8).join(', ')}.` },
+      { q: ask('galaxyAgeQ', { galaxy: galaxy.title }), a: ask('galaxyAgeA', { from, to }) },
+      { q: ask('startQ', { galaxy: galaxy.title }), a: ask('startA') },
+    ];
+    const modified = later(galaxy.games.map((game) => dates[game.id]?.modified ?? '').sort().at(-1), PAGES_REWRITTEN);
+    const stamp = { published: galaxy.games.map((game) => dates[game.id]?.published ?? '').filter(Boolean).sort()[0] ?? null, modified };
     const body = [
       trail.html,
       `<h1><span class="emoji" aria-hidden="true">${esc(galaxy.icon)}</span> ${esc(t('galaxyTitle', { galaxy: galaxy.title, from, to }))}</h1>`,
+      focus ? `<p class="lead">${esc(focus)}</p>` : '',
       `<p class="lead">${esc(lead)}</p>`,
       `<section><div class="grid">${galaxy.games.map((game) => card(galaxy, game)).join('')}</div></section>`,
+      questionsHtml(ask('title'), questions),
+      updatedHtml(ask('updated'), lang, stamp.modified),
       `<section class="more"><h2>${esc(t('otherGalaxies'))}</h2><p class="galaxies">${others.map((other) => `<a href="${at(galaxySlug(other.id))}"><span class="emoji" aria-hidden="true">${esc(other.icon)}</span> ${esc(other.title)}</a>`).join(' ')}</p></section>`,
     ].join('\n');
     return {
@@ -457,11 +541,12 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       title: titled(t('galaxyMetaTitle', { galaxy: galaxy.title, from, to })),
       description: t('galaxyDescription', { galaxy: galaxy.title, from, to, games: galaxy.games.slice(0, 4).map((game) => game.title).join(', ') }),
       body,
-      markdown: [`# ${t('galaxyTitle', { galaxy: galaxy.title, from, to })}`, '', lead, '', ...galaxy.games.map((game) => `- [${game.title}](${absolute(gamePageSlug(galaxy.id, game.sub))}): ${sentence(game.blurb)}`), ''].join('\n'),
+      markdown: [`# ${t('galaxyTitle', { galaxy: galaxy.title, from, to })}`, '', ...(focus ? [focus, ''] : []), lead, '', ...galaxy.games.map((game) => `- [${game.title}](${absolute(gamePageSlug(galaxy.id, game.sub))}): ${sentence(game.blurb)}`), '', ...questionsMd(ask('title'), questions)].join('\n'),
       name: galaxy.title,
       line: t('gamesCount', { count: galaxy.games.length }),
       index: true,
       alike: 0,
+      ...stamp,
       ld: [
         {
           '@type': 'CollectionPage',
@@ -470,9 +555,11 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
           url: absolute(slug),
           inLanguage: lang,
           isPartOf: website,
+          ...datesLd(stamp),
           mainEntity: { '@type': 'ItemList', itemListElement: galaxy.games.map((game, i) => ({ '@type': 'ListItem', position: i + 1, name: game.title, url: absolute(gamePageSlug(galaxy.id, game.sub)) })) },
         },
         trail.ld,
+        questionsLd(absolute(slug), questions),
       ],
     };
   };
@@ -481,12 +568,16 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     const count = galaxies.reduce((sum, galaxy) => sum + galaxy.games.length, 0);
     const trail = crumbs([[t('all'), null]]);
     const lead = t('indexLead', { games: t('gamesCount', { count }) });
+    const questions: Question[] = [{ q: ask('chooseQ'), a: ask('chooseA') }, { q: ask('indexStartQ'), a: ask('startA') }];
+    const stamp = { published: Object.values(dates).map((date) => date.published).sort()[0] ?? null, modified: later(Object.values(dates).map((date) => date.modified).sort().at(-1), PAGES_REWRITTEN) };
     const body = [
       trail.html,
       `<h1>${esc(t('indexTitle'))}</h1>`,
       `<p class="lead">${esc(lead)}</p>`,
       // A galaxy at a time; its heading stays under the bar while its games scroll by (`games.css`, `.galaxy > h2`).
       ...galaxies.map((galaxy) => `<section class="galaxy"><h2><span class="emoji" aria-hidden="true">${esc(galaxy.icon)}</span> <a href="${at(galaxySlug(galaxy.id))}">${esc(galaxy.title)}</a> <small>${esc(t('gamesCount', { count: galaxy.games.length }))}</small></h2><div class="grid">${galaxy.games.map((game) => card(galaxy, game)).join('')}</div></section>`),
+      questionsHtml(ask('title'), questions),
+      updatedHtml(ask('updated'), lang, stamp.modified),
     ].join('\n');
     return {
       kind: 'index',
@@ -495,11 +586,12 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       title: titled(t('indexMetaTitle')),
       description: t('indexDescription'),
       body,
-      markdown: [`# ${t('indexTitle')}`, '', lead, ...galaxies.flatMap((galaxy) => ['', `## ${galaxy.title}`, '', ...galaxy.games.map((game) => `- [${game.title}](${absolute(gamePageSlug(galaxy.id, game.sub))}): ${sentence(game.blurb)}`)]), ''].join('\n'),
+      markdown: [`# ${t('indexTitle')}`, '', lead, ...galaxies.flatMap((galaxy) => ['', `## ${galaxy.title}`, '', ...galaxy.games.map((game) => `- [${game.title}](${absolute(gamePageSlug(galaxy.id, game.sub))}): ${sentence(game.blurb)}`)]), '', ...questionsMd(ask('title'), questions)].join('\n'),
       name: t('all'),
       line: t('gamesCount', { count }),
       index: true,
       alike: 0,
+      ...stamp,
       ld: [
         {
           '@type': 'CollectionPage',
@@ -508,9 +600,11 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
           url: absolute(GAMES_SLUG),
           inLanguage: lang,
           isPartOf: website,
+          ...datesLd(stamp),
           mainEntity: { '@type': 'ItemList', itemListElement: galaxies.map((galaxy, i) => ({ '@type': 'ListItem', position: i + 1, name: galaxy.title, url: absolute(galaxySlug(galaxy.id)) })) },
         },
         trail.ld,
+        questionsLd(absolute(GAMES_SLUG), questions),
       ],
     };
   };
