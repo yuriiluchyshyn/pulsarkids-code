@@ -27,9 +27,9 @@
       property="og:description"
       content="{{meta.ogDescription}}"
     />
-    <meta property="og:image" content="__SITE_URL__/og-image.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image" content="{{@ogImage}}" />
+    <meta property="og:image:width" content="{{@ogImageWidth}}" />
+    <meta property="og:image:height" content="{{@ogImageHeight}}" />
     <meta property="og:image:alt" content="{{meta.ogImageAlt}}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{{meta.ogTitle}}" />
@@ -37,7 +37,7 @@
       name="twitter:description"
       content="{{meta.twitterDescription}}"
     />
-    <meta name="twitter:image" content="__SITE_URL__/og-image.jpg" />
+    <meta name="twitter:image" content="{{@ogImage}}" />
 
     <script type="application/ld+json">
       {
@@ -53,7 +53,7 @@
             "dateModified": "{{@updatedIso}}",
             "isPartOf": { "@id": "__SITE_URL__/#website" },
             "about": { "@id": "__SITE_URL__/#app" },
-            "primaryImageOfPage": { "@type": "ImageObject", "url": "__SITE_URL__/og-image.jpg", "width": 1200, "height": 630 }
+            "primaryImageOfPage": { "@type": "ImageObject", "url": "{{@ogImage}}", "width": {{@ogImageWidth}}, "height": {{@ogImageHeight}} }
           },
           {
             "@type": "WebSite",
@@ -95,7 +95,7 @@
             "audience": { "@type": "EducationalAudience", "educationalRole": "student", "audienceType": "{{ld.audience}}" },
             "educationalUse": "{{ld.use}}",
             "about": ["{{games.math.title}}", "{{games.language.title}}", "{{games.logic.title}}", "{{games.geography.title}}", "{{games.history.title}}", "{{games.astronomy.title}}", "{{games.ecology.title}}", "{{games.nature.title}}", "{{games.art.title}}", "{{games.observation.title}}"],
-            "image": "__SITE_URL__/og-image.jpg",
+            "image": "{{@ogImage}}",
             "publisher": { "@id": "__SITE_URL__/#organization" }
           }
         ]

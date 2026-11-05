@@ -4,7 +4,7 @@ import { sitePath, type SiteLang } from './languages.ts';
 /**
  * The site's legal pages: the privacy policy and the terms, each written per
  * language in `src/legal/<lang>/<doc>.md` and built into a page of its own
- * (`build/legal.ts`): `/privacy/`, `/en/privacy/`, `/pl/terms/`…
+ * (`build/legal.ts`): `/privacy/`, `/uk/privacy/`, `/pl/terms/`…
  *
  * No DOM here: the build plugins and the tests read it too.
  */
@@ -20,5 +20,5 @@ export const LEGAL_UPDATED: Record<LegalDoc, string> = {
   terms: '2026-11-02',
 };
 
-/** The address of a legal page under the site root: `'privacy/'`, `'en/terms/'`. */
+/** The address of a legal page under the site root: `'privacy/'`, `'uk/terms/'`. */
 export const legalPath = (lang: SiteLang, doc: LegalDoc): string => `${sitePath(lang)}${doc}/`;

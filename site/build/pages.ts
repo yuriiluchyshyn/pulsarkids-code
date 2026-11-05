@@ -7,6 +7,7 @@ import { DEFAULT_LANG, LANGUAGES, SITE_LANGS, sitePath, type SiteLang } from '..
 import { LEGAL_DOCS, LEGAL_UPDATED, legalPath, type LegalDoc } from '../src/legal.ts';
 import { changedOn } from './dates.ts';
 import { extraPages } from './extras.ts';
+import { SITE_IMAGE, siteImage } from './images.ts';
 import { catalogNumbers, gamesPages, type GamesPage } from './games.ts';
 import { legalText } from './legal.ts';
 import { PRICING_SLUG, fetchCatalog, pricingPage } from './pricing.ts';
@@ -20,17 +21,17 @@ import type { Catalog } from '../src/plans.ts';
  * static page per language, so crawlers get real content at an address of its
  * own:
  *
- *   /      Ukrainian  (dist/index.html)
- *   /en/   English    (dist/en/index.html)
+ *   /      English    (dist/index.html)
+ *   /uk/   Ukrainian  (dist/uk/index.html)
  *   /pl/   Polish     (dist/pl/index.html)
  *
  * `legal.html` is the second template — the page a legal text stands in. The
- * build fills it once per text and language (`/privacy/`, `/en/terms/`…; the
+ * build fills it once per text and language (`/privacy/`, `/uk/terms/`…; the
  * texts are `src/legal/<lang>/<doc>.md`, see `legal.ts`) and puts the text
  * beside it as Markdown (`index.md`). `games.html` is the third: the page of
  * a game, of a galaxy, and of all the games (`games.ts` — made from the game's
  * own catalogue: `/games/`, `/games/math/`, `/games/math/add/`…). `pricing.html`
- * is the fourth: the page of prices (`pricing.ts` — `/pricing/`, `/en/pricing/`…),
+ * is the fourth: the page of prices (`pricing.ts` — `/pricing/`, `/uk/pricing/`…),
  * which the owner shows or hides from the admin panel.
  *
  * What the template may say:
@@ -56,7 +57,7 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@alternates}} {{@ogAlternates}} {{@langLinks}}            links to its other languages
  *
  * A key the dictionary does not have fails the build. In dev the same pages
- * are served at `/` (`?lang=pl`), `/en/` and `/pl/`.
+ * are served at `/` (`?lang=pl`), `/uk/` and `/pl/`.
  *
  * Which language a visitor is sent to at `/` is decided by `vercel.json`.
  */
@@ -165,6 +166,9 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     // And how many games each galaxy has, in its language's words: `{{@countMath}}` → «14 ігор».
     ...counted.perGalaxy,
     ogLocale: LANGUAGES[lang].ogLocale,
+    ogImage: siteImage(site, lang),
+    ogImageWidth: String(SITE_IMAGE.width),
+    ogImageHeight: String(SITE_IMAGE.height),
     langShort: html(LANGUAGES[lang].short),
     langList: SITE_LANGS.map((code) => JSON.stringify(code)).join(', '),
     // The words of the window of prices, which every page can open (`src/scripts/pricing/flow.ts`).
@@ -216,7 +220,8 @@ export function renderGamesPage(template: string, lang: SiteLang, page: GamesPag
       pageBody: page.body,
       ld,
       pageRobots: page.index ? 'index, follow, max-image-preview:large' : 'noindex, follow',
-      ogImage: page.ogImage ?? `${site}/og-image.jpg`,
+      // A game's own picture (`scripts/og-images.ts`) is as big as the site's.
+      ...(page.ogImage ? { ogImage: page.ogImage } : {}),
       ogType: page.kind === 'game' || page.kind === 'guide' ? 'article' : 'website',
       pageDates: page.modified ? `\n    <meta property="article:modified_time" content="${page.modified}" />` : '',
     },
@@ -240,7 +245,7 @@ const isLegalDoc = (name: string | undefined): name is LegalDoc => LEGAL_DOCS.so
 
 const isSiteLang = (code: string | undefined): code is SiteLang => SITE_LANGS.some((lang) => lang === code);
 
-/** The language a dev request asks for: `/en/`, `/pl/…`, or `?lang=`. */
+/** The language a dev request asks for: `/uk/`, `/pl/…`, or `?lang=`. */
 function langOfUrl(url: string | undefined): SiteLang {
   const asked = /^\/(\w{2})(?:\/|$)/.exec(url ?? '')?.[1] ?? /[?&]lang=(\w{2})/.exec(url ?? '')?.[1];
   return isSiteLang(asked) ? asked : DEFAULT_LANG;
@@ -259,7 +264,7 @@ export function pages(urls: PublicUrls): Plugin {
     enforce: 'post',
 
     configureServer(server) {
-      // `/en/` and `/pl/` are the page in that language (as the built files are).
+      // `/uk/` and `/pl/` are the page in that language (as the built files are).
       server.middlewares.use((req, _res, next) => {
         const lang = /^\/(\w{2})\/?(?:\?.*)?$/.exec(req.url ?? '')?.[1];
         if (isSiteLang(lang) && lang !== DEFAULT_LANG) req.url = `/index.html?lang=${lang}`;

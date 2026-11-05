@@ -3,6 +3,7 @@ import { createTranslator, type Params } from '@pulsar/i18n';
 import { GAME_PARAM, TRIAL_PATH, VIA_PARAM, type PublicUrls, type VisitVia } from '@pulsar/platform';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { PAGES_REWRITTEN, gameDates, later, publicHas } from './dates.ts';
+import { siteImage } from './images.ts';
 import type { Dictionaries } from './pages.ts';
 
 /**
@@ -17,7 +18,7 @@ import type { Dictionaries } from './pages.ts';
  *   /games/math/            the games of one galaxy
  *   /games/math/add/        one game
  *
- * and the same under `/en/` and `/pl/`. Nothing here is written by hand: the
+ * and the same under `/uk/` and `/pl/`. Nothing here is written by hand: the
  * games come from `@pulsar/catalog` — the game's own catalogue, with three
  * real tasks of every game (from the first, the middle and the last step), which is
  * what makes one page unlike another — and the words around them from the
@@ -300,9 +301,9 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     return make((pause > room / 2 ? cut.slice(0, pause) : cut.slice(0, cut.lastIndexOf(' '))).trimEnd());
   };
   /** The picture of a game's page: its own, in the page's language, where it was made. */
-  const pictureOf = (slug: string): string => {
-    const file = `og/${lang}/${slug.replace(GAMES_SLUG, '').replace(/\/$/, '').replaceAll('/', '-')}.jpg`;
-    return `${urls.site}/${publicHas(file) ? file : 'og-image.jpg'}`;
+  const pictureOf = (slug: string): string | undefined => {
+    const file = `og/${lang}/games/${slug.replace(GAMES_SLUG, '').replace(/\/$/, '').replaceAll('/', '-')}.jpg`;
+    return publicHas(file) ? `${urls.site}/${file}` : undefined;
   };
 
   /**
@@ -505,7 +506,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
           educationalLevel: grades(from, to),
           isFamilyFriendly: true,
           audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
-          image: picture,
+          image: picture ?? siteImage(urls.site, lang),
           isPartOf: website,
           provider: organization,
           author: organization,

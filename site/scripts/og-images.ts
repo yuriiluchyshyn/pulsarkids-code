@@ -1,6 +1,6 @@
 /**
  * The picture a link to a game's page shows: the game's name beside a real task of it, one JPEG per game and language in
- * `public/og/<lang>/<galaxy>-<game>.jpg`. Pictures are made here by hand and committed, like the catalogue: run this after
+ * `public/og/<lang>/games/<galaxy>-<game>.jpg` (2400×1260: the page is drawn at twice its pixels). Pictures are made here by hand and committed, like the catalogue: run this after
  * `npm run build` when games or their first tasks change; a page without a picture of its own shows the site's (`pictureOf`).
  *
  *   npm run build && node scripts/og-images.ts          every picture
@@ -42,7 +42,7 @@ html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:linear-g
 let made = 0;
 for (const lang of SITE_LANGS) {
   if (onlyLang && onlyLang !== lang) continue;
-  const folder = here(`../public/og/${lang}/`);
+  const folder = here(`../public/og/${lang}/games/`);
   mkdirSync(folder, { recursive: true });
   for (const game of gamesPages(lang, urls, dictionaries).filter((one) => one.kind === 'game')) {
     const name = game.slug.replace(GAMES_SLUG, '').replace(/\/$/, '').replaceAll('/', '-');
@@ -50,9 +50,12 @@ for (const lang of SITE_LANGS) {
     const html = `${work}${lang}-${name}.html`;
     const png = `${work}${lang}-${name}.png`;
     writeFileSync(html, page(game.name, /<small class="eyebrow">([^<]*)/.exec(game.body)?.[1] ?? '', game.board ?? ''));
-    execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1200,630', '--virtual-time-budget=3000', `--screenshot=${png}`, `file://${html}`], { stdio: 'ignore', timeout: 60_000 });
+    // Headless Chrome now and then exits without a picture: it is asked again, up to three times.
+    for (let attempt = 0; attempt < 3 && !existsSync(png); attempt += 1) {
+      execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=2', '--window-size=1200,630', '--virtual-time-budget=3000', `--screenshot=${png}`, `file://${html}`], { stdio: 'ignore', timeout: 60_000 });
+    }
     if (!existsSync(png)) throw new Error(`no picture was made for ${lang}/${name}`);
-    execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '78', png, '--out', `${folder}${name}.jpg`], { stdio: 'ignore' });
+    execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '90', png, '--out', `${folder}${name}.jpg`], { stdio: 'ignore' });
     made += 1;
   }
 }

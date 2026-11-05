@@ -181,7 +181,7 @@ export function seo(urls: PublicUrls): Plugin {
     '/llms.txt': ['text/plain; charset=utf-8', llmsTxt(urls)],
     // Everything, in every language, in one request.
     '/llms-full.txt': ['text/plain; charset=utf-8', SITE_LANGS.map((lang) => llmsTxt(urls, undefined, lang)).join('\n---\n\n')],
-    // Each page as Markdown, beside it: `/index.md`, `/en/index.md` (the page names it in a `<link>` and a `Link` header).
+    // Each page as Markdown, beside it: `/index.md`, `/uk/index.md` (the page names it in a `<link>` and a `Link` header).
     ...Object.fromEntries(SITE_LANGS.map((lang) => [`/${sitePath(lang)}index.md`, ['text/markdown; charset=utf-8', llmsTxt(urls, undefined, lang)] as [string, string]])),
   };
 

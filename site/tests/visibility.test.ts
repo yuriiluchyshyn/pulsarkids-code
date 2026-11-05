@@ -290,12 +290,12 @@ test('6 · the button on a game’s page is understood by the game, and its word
 
       // A page in English or Polish with Ukrainian left in it was not translated to the end. The games of the
       // Language galaxy are the exception: a pack's name and words are in the pack's own language by design.
-      if (lang === DEFAULT_LANG || game.set) continue;
+      if (lang === 'uk' || game.set) continue;
       const own = [game.title, game.blurb, game.intro, page.title, page.description, ...game.samples.map((task) => task.prompt)];
       for (const text of own) assert.ok(!/[А-Яа-яІіЇїЄєҐґ]/.test(text), `${name}: Ukrainian left in its ${lang} words: «${text.slice(0, 80)}»`);
     }
     // The words around the games — the site's own — are in the page's language too.
-    if (lang !== DEFAULT_LANG) {
+    if (lang !== 'uk') {
       const flat = JSON.stringify(words(lang).catalog);
       const about = JSON.stringify((words(lang).catalog as Record<string, unknown>).about ?? {});
       assert.ok(!/[А-Яа-яІіЇїЄєҐґ]/.test(flat.replace(about, '')), `${lang}: Ukrainian left in catalog.* of site/src/locales/${lang}.json`);

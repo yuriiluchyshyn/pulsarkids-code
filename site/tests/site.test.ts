@@ -368,7 +368,7 @@ test('vercel.json speaks of the same cookie, languages and portals as the code',
   // `(.*)`, not `:path*`: the named wildcard does not match a trailing slash, so `/uk/terms/` was a 404.
   assert.equal(toPortal(`/${DEFAULT_LANG}/:path(.*)`), '/:path');
   assert.equal(legalUrl(URLS.site, 'pl', 'terms'), `${URLS.site}/${legalPath('pl', 'terms')}`);
-  // Crawlers and the assistants' fetchers are never sent away from «/»: it is the Ukrainian page for them.
+  // Crawlers and the assistants' fetchers are never sent away from «/»: it is the English page for them.
   const crawlers = new Set(redirects.flatMap((rule) => rule.missing ?? []).filter((when) => when.key === 'user-agent').map((when) => (when as { value?: string }).value));
   assert.equal(crawlers.size, 1, 'one list of crawlers in every rule');
   const crawler = new RegExp(`^${[...crawlers][0]}$`);

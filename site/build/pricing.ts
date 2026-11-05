@@ -5,7 +5,7 @@ import { firstView, pricingLd, renderPlans, say, type Catalog, type Words } from
 import type { Dictionaries } from './pages.ts';
 
 /**
- * The page of prices, `/pricing/` (and `/en/pricing/`, `/pl/pricing/`). The
+ * The page of prices, `/pricing/` (and `/uk/pricing/`, `/pl/pricing/`). The
  * plans, prices and «what is included» are Stripe's: the build asks the API
  * for them (`GET /api/billing/plans`) and draws them into the page with
  * `src/plans.ts`, so a crawler reads every price of the language's region in
