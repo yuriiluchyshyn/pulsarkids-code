@@ -28,6 +28,7 @@ export const GALAXIES: Galaxy[] = [
   { id: 'astronomy', icon: '🔭', moduleId: 'astronomy', motif: ['🔭', '🪐', '⭐', '🌙', '☄️'] },
   { id: 'art', icon: '🎨', moduleId: 'art', motif: ['🎨', '🖌️', '🌈', '✏️', '🖍️'] },
   { id: 'science', icon: '🌿', moduleId: 'nature', motif: ['🌿', '❄️', '🌷', '☀️', '🍂'] },
+  { id: 'observation', icon: '🔍', moduleId: 'observation', motif: ['🌦️', '🌡️', '☀️', '🌧️', '❄️', '🌙'] },
   { id: 'music', icon: '🎵', comingSoon: true, motif: ['🎵', '🎶', '🎹', '🥁', '🎺'] },
 ];
 

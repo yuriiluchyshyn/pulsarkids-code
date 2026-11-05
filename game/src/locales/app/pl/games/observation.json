@@ -1,0 +1,124 @@
+{
+  "weather": {
+    "steps": {
+      "time": {
+        "ask": "Która jest teraz godzina? Spójrz na zegar i ustaw wskazówki tak samo.",
+        "note": "Krótka wskazówka pokazuje godziny, długa — minuty. Przesuń je palcem."
+      },
+      "sky": {
+        "ask": "Wyjrzyj przez okno. Co widać na niebie?",
+        "note": "Wybierz jeden obrazek."
+      },
+      "fall": {
+        "ask": "Czy coś spada z nieba?",
+        "note": "Można wybrać kilka: czasem pada i deszcz, i śnieg."
+      },
+      "temp": {
+        "ask": "Jaka jest temperatura na dworze? Spójrz na termometr za oknem.",
+        "note": "Przesuń suwak albo naciskaj minus i plus."
+      }
+    },
+    "phase": {
+      "night": "Jeszcze noc — na niebie księżyc",
+      "dawn": "Świt — słoneczko wschodzi",
+      "day": "Już rano — słoneczko na niebie"
+    },
+    "polar": {
+      "night": "Dziś słońce nie wzejdzie — to noc polarna",
+      "day": "Dziś słońce nie zachodzi — to dzień polarny"
+    },
+    "sky": {
+      "clear": { "label": "Jasne słoneczko", "night": "Czyste niebo, widać księżyc", "say": "pogodnie", "sayNight": "niebo jest czyste" },
+      "partly": { "label": "Słoneczko i chmurki", "night": "Księżyc i chmurki", "say": "słoneczko wygląda zza chmurek", "sayNight": "na niebie księżyc i chmurki" },
+      "cloudy": { "label": "Same chmury, nie widać słońca", "night": "Same chmury", "say": "pochmurno", "sayNight": "pochmurno" }
+    },
+    "fall": {
+      "rain": { "label": "Deszcz", "say": "deszcz" },
+      "snow": { "label": "Śnieg", "say": "śnieg" },
+      "hail": { "label": "Grad", "say": "grad" },
+      "none": { "label": "Nic nie pada", "say": "" }
+    },
+    "band": {
+      "bitter": "siarczysty mróz",
+      "freezing": "mroźno",
+      "frosty": "lekki mrozik",
+      "cold": "zimno",
+      "chilly": "chłodno",
+      "cool": "rześko",
+      "mild": "przyjemnie ciepło",
+      "warm": "ciepło",
+      "hot": "upalnie"
+    },
+    "headline": "Dziś {band}, {sky}.",
+    "headlineFalls": "Dziś {band}, {sky}, pada {falls}.",
+    "and": "i",
+    "title": "Co dziś założyć?",
+    "pastTitle": "Jak się ubrać w taki dzień",
+    "items": {
+      "thermal": { "label": "Bielizna termiczna", "why": ["Cienka warstwa pod ubraniem trzyma ciepło przy ciele.", "Ciepła bielizna pod sweterkiem i mróz nie straszny."] },
+      "winterJacket": { "label": "Ciepła zimowa kurtka albo kombinezon", "why": ["Żeby mróz się do ciebie nie dostał.", "Zapnij ją aż pod brodę."] },
+      "warmJacket": { "label": "Ciepła kurtka", "why": ["Rano jest zimno — ciepła kurtka ogrzeje.", "Zapnij się, żeby wiatr nie wiał pod spód."] },
+      "jacket": { "label": "Kurtka", "why": ["Jest chłodno — bez kurtki zmarzniesz.", "Kurtka chroni przed wiatrem."] },
+      "lightJacket": { "label": "Lekka kurtka albo bluza z kapturem", "why": ["Rano rześko, a w ciągu dnia można zdjąć.", "Gdy zrobi się ciepło, zawiąż ją w pasie."] },
+      "raincoat": { "label": "Peleryna przeciwdeszczowa", "why": ["Deszcz spłynie, a ubranie zostanie suche.", "Z kapturem krople nie są straszne."] },
+      "sweater": { "label": "Ciepły sweter", "why": ["Jeszcze jedna ciepła warstwa pod kurtką.", "W swetrze ciepło jak w gniazdku."] },
+      "longSleeve": { "label": "Bluzka z długim rękawem", "why": ["Rączki w cieple.", "Ani za zimno, ani za gorąco."] },
+      "tshirt": { "label": "Koszulka", "why": ["Jest ciepło — koszulka wystarczy.", "Lekka koszulka, żeby nie było za gorąco."] },
+      "snowPants": { "label": "Nieprzemakalne spodnie", "why": ["Można upaść w śnieg i się bawić — spodnie nie przemokną.", "Śnieg się nie przyklei i nie przemoczy."] },
+      "warmTrousers": { "label": "Ciepłe spodnie", "why": ["Nóżki też marzną — potrzebują ciepłych spodni.", "Spodnie z ciepłą podszewką."] },
+      "trousers": { "label": "Spodnie", "why": ["Długie spodnie, żeby nóżki nie zmarzły.", "Spodnie chronią nóżki przed wiatrem."] },
+      "shorts": { "label": "Krótkie spodenki albo lekkie spodnie", "why": ["W upale nóżkom lekko.", "Jest ciepło — można w krótkich spodenkach."] },
+      "warmHat": { "label": "Ciepła czapka zakrywająca uszy", "why": ["Uszy na mrozie marzną pierwsze.", "Naciągnij czapkę na uszy."] },
+      "hat": { "label": "Czapka", "why": ["Jest zimno — głowa potrzebuje czapki.", "Czapka trzyma ciepło."] },
+      "lightHat": { "label": "Cienka czapeczka", "why": ["Pochmurno i chłodno — czapeczka się przyda.", "Cienka czapeczka od wiaterku."] },
+      "cap": { "label": "Czapka z daszkiem albo kapelusik", "why": ["Żeby słońce nie przygrzało głowy.", "Daszek osłoni oczy przed słońcem."] },
+      "mask": { "label": "Kominiarka albo osłona na twarz", "why": ["Żeby mróz nie szczypał w nosek i policzki.", "Zakryj nosek i policzki przed mrozem."] },
+      "scarf": { "label": "Szalik", "why": ["Szyja też lubi ciepło.", "Szalik nie wpuści zimna pod kurtkę."] },
+      "mittens": { "label": "Ciepłe rękawiczki z jednym palcem", "why": ["Paluszki razem w rękawiczce grzeją się nawzajem.", "Żeby paluszki nie zmarzły."] },
+      "gloves": { "label": "Rękawiczki", "why": ["Rano rączki marzną.", "Rękawiczki i dłonie są ciepłe."] },
+      "warmSocks": { "label": "Ciepłe skarpetki", "why": ["Ciepłe stopy — i tobie ciepło.", "Wełniane skarpetki grzeją najlepiej."] },
+      "winterBoots": { "label": "Ciepłe zimowe buty", "why": ["Żeby stopy nie zmarzły na śniegu.", "Zimowe buty z ciepłą wyściółką."] },
+      "warmBoots": { "label": "Ciepłe pełne buty", "why": ["Jest zimno — stopy potrzebują ciepłych butów.", "Pełne buty nie wpuszczą zimna."] },
+      "waterproofBoots": { "label": "Buty, które nie przemakają", "why": ["Woda i mokry śnieg nie dostaną się do stóp.", "Żeby skarpetki zostały suche."] },
+      "rainBoots": { "label": "Kalosze", "why": ["Można nawet skakać po kałużach!", "W kaloszach stopy są suche."] },
+      "closedShoes": { "label": "Pełne buty", "why": ["Jest chłodno — palce potrzebują pełnych butów.", "Buty, żeby stopy nie zmarzły."] },
+      "sneakers": { "label": "Adidasy", "why": ["Wygodnie biegać i się bawić.", "Lekkie i wygodne."] },
+      "sandals": { "label": "Lekkie buty albo sandały", "why": ["W upale stopy muszą oddychać.", "Lekkie buty, żeby stopy się nie spociły."] },
+      "umbrella": { "label": "Parasolka", "why": ["Rozłóż ją nad sobą i deszcz nie straszny.", "Weź parasolkę, żeby nie zmoknąć."] },
+      "sunglasses": { "label": "Okulary przeciwsłoneczne", "why": ["Słońce jest jasne — oczy potrzebują ochrony.", "Żeby nie mrużyć oczu od słońca."] },
+      "sunscreen": { "label": "Krem z filtrem", "why": ["Żeby słońce nie poparzyło skóry.", "Poproś dorosłych, żeby posmarowali ci nosek i ramiona."] },
+      "water": { "label": "Butelka wody", "why": ["W upale trzeba częściej pić.", "Łyk wody i znów są siły."] },
+      "reflector": { "label": "Odblask", "why": ["Jest jeszcze ciemno — tak kierowcy cię zobaczą.", "Świeci w światłach samochodów."] }
+    },
+    "notes": {
+      "frost": "Siarczysty mróz: na dworze bądź krótko i pilnuj, żeby nosek i policzki były zakryte.",
+      "hailWait": "Grad boleśnie uderza. Poczekaj w domu — szybko mija.",
+      "slippery": "Deszcz przy zerze zamarza — na chodnikach będzie ślisko. Idź powoli.",
+      "dark": "Na dworze jest jeszcze ciemno. Idź z dorosłymi i trzymaj się chodnika.",
+      "shade": "Słońce mocno grzeje: w południe baw się w cieniu.",
+      "layers": "Ubierz się na cebulkę: gdy zrobi się ciepło, jedną warstwę można zdjąć.",
+      "wetSnow": "Śnieg jest mokry — skarpetki i rękawiczki szybko przemakają. Weź zapasowe.",
+      "puddles": "Po deszczu będą kałuże — wybierz buty, które nie przemakają."
+    },
+    "stats": {
+      "coldest": "Najzimniej",
+      "warmest": "Najcieplej",
+      "clear": "Słonecznych poranków",
+      "partly": "Z chmurkami",
+      "cloudy": "Pochmurnych",
+      "rain": "Z deszczem",
+      "snow": "Ze śniegiem",
+      "hail": "Z gradem"
+    }
+  },
+  "cards": {
+    "title": "Obserwacje",
+    "games": {
+      "weather": {
+        "label": "Pogoda",
+        "blurb": "Co rano wyjrzyj przez okno: która godzina, czy świeci słońce, czy pada deszcz albo śnieg i ile stopni pokazuje termometr — i dowiedz się, co założyć.",
+        "intro": "Obserwujemy pogodę jak prawdziwi badacze! Co rano, przed jedenastą, spójrz na zegar, przez okno i na termometr i zapisz, co widzisz. Podpowiem, co założyć, i zachowam twoje obserwacje — potem zobaczysz, jak pogoda zmienia się dzień po dniu."
+      }
+    }
+  }
+}

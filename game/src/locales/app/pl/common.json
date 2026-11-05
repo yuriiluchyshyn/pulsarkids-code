@@ -321,7 +321,16 @@
       "soonLabel": "{name}: wkrótce",
       "playLabel": "Graj: {name}",
       "pathLabel": "Otwórz ścieżkę: {name}",
-      "myPath": "Moja ścieżka"
+      "myPath": "Moja ścieżka",
+      "journal": "Zapisuj co rano",
+      "journalDays": {
+        "one": "{count} dzień obserwacji",
+        "few": "{count} dni obserwacji",
+        "many": "{count} dni obserwacji",
+        "other": "{count} dnia obserwacji"
+      },
+      "observe": "Obserwuj",
+      "observeLabel": "Obserwuj: {name}"
     },
     "profile": {
       "open": "Otwórz profil i cele",
@@ -372,7 +381,37 @@
     "astronomy": "Astronomia",
     "art": "Sztuka",
     "science": "Przyroda",
+    "observation": "Obserwacje",
     "music": "Muzyka"
+  },
+  "journal": {
+    "add": "Dodaj obserwację",
+    "edit": "Zmień dzisiejszą",
+    "doneToday": "Dzisiejsza obserwacja jest już zapisana!",
+    "closed": "Obserwacje robimy rano, przed {hour}:00. Wróć jutro rano!",
+    "next": "Dalej",
+    "back": "Wstecz",
+    "cancel": "Nie teraz",
+    "finish": "Gotowe",
+    "stepOf": "Krok {n} z {total}",
+    "history": "Moje obserwacje",
+    "observed": "Dni obserwacji",
+    "streak": "Dni z rzędu",
+    "chart": "Temperatura w ostatnich dniach",
+    "today": "Dziś",
+    "reward": "Za obserwację:",
+    "toJournal": "Do moich obserwacji",
+    "typeValue": "Wpisz liczbę",
+    "less": "Mniej",
+    "more": "Więcej",
+    "sign": "Plus albo minus",
+    "clock": "Zegar pokazuje {time}",
+    "hours": "Godziny",
+    "minutes": "Minuty",
+    "hourLess": "Godzinę wstecz",
+    "hourMore": "Godzinę naprzód",
+    "minuteLess": "Minuty wstecz",
+    "minuteMore": "Minuty naprzód"
   },
   "path": {
     "caption": "To twoja ścieżka — dotknij kroku, który masz już za sobą, żeby go powtórzyć. {chests} kryją skarby, a na krokach z {key} czeka klucz wiedzy!",

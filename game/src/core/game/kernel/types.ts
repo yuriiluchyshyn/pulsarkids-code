@@ -3,6 +3,7 @@ import type { CurrencyId } from '../content/currency';
 import type { ComponentType } from 'react';
 import type { Theme } from '@/core/theme/theme.types';
 import { Mechanics } from './mechanics';
+import type { JournalGame } from '../journal/types';
 
 /**
  * Core kernel contracts for the Pulsar Kids micro-kernel plugin architecture.
@@ -253,6 +254,14 @@ export interface SubCategory {
    * tap-to-hear speaker buttons and the first-run guide pointing at them.
    */
   hasText?: boolean;
+  /**
+   * A journal game (`core/game/journal`, `docs/journal-games.md`): no tasks, no levels, no
+   * path — the child notes what they see, a day at a time, and looks back at the days before.
+   * Such a game is `progression: 'free'`, opens on the shared journal screen instead of the
+   * game shell, and is left out of everything that plays tasks (`check:content`, the catalogue
+   * of the site's pages). `isJournal(sub)`.
+   */
+  journal?: JournalGame;
 }
 
 /**

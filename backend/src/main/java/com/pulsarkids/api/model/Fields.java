@@ -128,6 +128,7 @@ public final class Fields {
   public static final String ID = "id";
   public static final String IS_DEFAULT = "isDefault";
   public static final String INVOICES = "invoices";
+  public static final String JOURNALS = "journals";
   public static final String HOSTED_URL = "hostedUrl";
   public static final String PDF_URL = "pdfUrl";
   public static final String NUMBER = "number";

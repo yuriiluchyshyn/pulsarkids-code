@@ -7,7 +7,8 @@ import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { useVoiceSpeak } from '@/core/audio/useSpeech';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { subSteps, pathKey } from '@/core/child/progress/path';
-import { difficultyRange, gameStatus, isFreePlay } from '@/core/game/kernel/gameConfig';
+import { difficultyRange, gameStatus, isFreePlay, isJournal } from '@/core/game/kernel/gameConfig';
+import { journalKey } from '@/core/game/journal/journal';
 import { gameState, useAvailability } from '@/core/app/availability';
 import { DIFFICULTY_AGES } from '@/core/game/kernel/types';
 import { Button } from '@/components/ui/Button';
@@ -47,6 +48,9 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
   // Free play: no ladder to show — the card opens straight into the game.
   const free = isFreePlay(sub);
   const taskCount = free ? (module.taskCount?.(sub.id) ?? 0) : 0;
+  // A journal: how many days the child has noted.
+  const journal = isJournal(sub);
+  const daysNoted = useGameStore((s) => Object.keys(s.journals[journalKey(module.id, sub.id)] ?? {}).length);
   const [minStars, maxStars] = difficultyRange(sub);
   const ages =
     t('ages.range', { from: DIFFICULTY_AGES[minStars][0], to: DIFFICULTY_AGES[maxStars][1] });
@@ -121,7 +125,15 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
         {showText && <span className={styles.ages}>{ages}</span>}
       </div>
 
-      {free ? (
+      {journal ? (
+        <p className={styles.freeNote}>
+          <span className="emoji" aria-hidden>
+            📒
+          </span>
+          {showText && ` ${daysNoted > 0 ? t('hub.card.journalDays', { count: daysNoted }) : t('hub.card.journal')}`}
+          {!showText && daysNoted > 0 && ` ${daysNoted}`}
+        </p>
+      ) : free ? (
         <p className={styles.freeNote}>
           <span className="emoji" aria-hidden>
             ♾️
@@ -149,12 +161,12 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
         </Button>
       ) : (
         <Button
-          icon={free ? '▶️' : '🗺️'}
+          icon={journal ? '🔍' : free ? '▶️' : '🗺️'}
           block
           onClick={start}
-          ariaLabel={free ? t('hub.card.playLabel', { name: sub.label }) : t('hub.card.pathLabel', { name: sub.label })}
+          ariaLabel={journal ? t('hub.card.observeLabel', { name: sub.label }) : free ? t('hub.card.playLabel', { name: sub.label }) : t('hub.card.pathLabel', { name: sub.label })}
         >
-          {showText ? (free ? t('common.play') : t('hub.card.myPath')) : ''}
+          {showText ? (journal ? t('hub.card.observe') : free ? t('common.play') : t('hub.card.myPath')) : ''}
         </Button>
       )}
     </motion.article>

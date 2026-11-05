@@ -301,7 +301,14 @@
       "soonLabel": "{name}: coming soon",
       "playLabel": "Play: {name}",
       "pathLabel": "Open the path: {name}",
-      "myPath": "My path"
+      "myPath": "My path",
+      "journal": "Note it every morning",
+      "journalDays": {
+        "one": "{count} day observed",
+        "other": "{count} days observed"
+      },
+      "observe": "Observe",
+      "observeLabel": "Observe: {name}"
     },
     "profile": {
       "open": "Open your profile and goals",
@@ -350,7 +357,37 @@
     "astronomy": "Astronomy",
     "art": "Art",
     "science": "Nature",
+    "observation": "Observation",
     "music": "Music"
+  },
+  "journal": {
+    "add": "Add an observation",
+    "edit": "Change today’s",
+    "doneToday": "Today’s observation is in!",
+    "closed": "Observations are made in the morning, before {hour}:00. Come back tomorrow morning!",
+    "next": "Next",
+    "back": "Back",
+    "cancel": "Not now",
+    "finish": "Done",
+    "stepOf": "Step {n} of {total}",
+    "history": "My observations",
+    "observed": "Days observed",
+    "streak": "Days in a row",
+    "chart": "Temperature over the last days",
+    "today": "Today",
+    "reward": "For your observation:",
+    "toJournal": "To my observations",
+    "typeValue": "Type a number",
+    "less": "Less",
+    "more": "More",
+    "sign": "Plus or minus",
+    "clock": "The clock shows {time}",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "hourLess": "An hour back",
+    "hourMore": "An hour forward",
+    "minuteLess": "Minutes back",
+    "minuteMore": "Minutes forward"
   },
   "path": {
     "caption": "This is your path — tap a step you have passed to play it again. The {chests} hide treasures, and a step with {key} holds a key of knowledge!",

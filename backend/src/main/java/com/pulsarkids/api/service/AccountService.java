@@ -7,7 +7,9 @@ import com.pulsarkids.api.core.Emails;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.ScreenTime;
 import com.pulsarkids.api.core.Source;
+import com.pulsarkids.api.core.Journal;
 import com.pulsarkids.api.data.entity.Child;
+import com.pulsarkids.api.data.entity.ChildJournal;
 import com.pulsarkids.api.data.entity.ChildProgress;
 import com.pulsarkids.api.data.entity.ChildSettings;
 import com.pulsarkids.api.data.entity.ChildStats;
@@ -15,6 +17,7 @@ import com.pulsarkids.api.data.entity.ChildTreasure;
 import com.pulsarkids.api.data.entity.Milestone;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.entity.ScreenTimeRow;
+import com.pulsarkids.api.data.repo.ChildJournalRepository;
 import com.pulsarkids.api.data.repo.ChildProgressRepository;
 import com.pulsarkids.api.data.repo.ChildRepository;
 import com.pulsarkids.api.data.repo.ChildSettingsRepository;
@@ -64,6 +67,7 @@ public class AccountService {
   private final ChildStatsRepository statsRepo;
   private final ChildProgressRepository progressRepo;
   private final ChildTreasureRepository treasureRepo;
+  private final ChildJournalRepository journalRepo;
   private final MilestoneRepository milestoneRepo;
   private final ScreenTimeRepository screenRepo;
   private final Messages messages;
@@ -151,7 +155,7 @@ public class AccountService {
   }
 
   private Map<String, Object> assembleChild(
-      Child row, ChildSettings s, ChildStats st, ScreenTimeRow sc, List<ChildProgress> progressRows, List<ChildTreasure> treasureRows, List<Milestone> milestoneRows, int tzOffsetMin, SubscriptionService.Allowance allowance) {
+      Child row, ChildSettings s, ChildStats st, ScreenTimeRow sc, List<ChildProgress> progressRows, List<ChildTreasure> treasureRows, List<Milestone> milestoneRows, ChildJournal journal, int tzOffsetMin, SubscriptionService.Allowance allowance) {
     // Where the parents may not set the screen time, the child plays by the plan's — and is shown it.
     ScreenTime.Limits limits = allowance.limits(new ScreenTime.Limits(s.getSessionDurationMin(), s.getCooldownMin(), s.getMaxDailyMin()));
     if (s == null) s = new ChildSettings();
@@ -220,6 +224,7 @@ public class AccountService {
         Fields.TREASURES, treasures,
         Fields.MILESTONES, milestones,
         Fields.SETTINGS, settings,
+        Fields.JOURNALS, journal != null && journal.getJournals() != null && journal.getJournals().isObject() ? journal.getJournals() : Json.object(),
         Fields.SCREEN_TIME, Json.map(
             Fields.DAY_KEY, rested.dayKey(),
             Fields.MINUTES_USED_TODAY, Json.tidy(rested.minutesUsedToday()),
@@ -256,6 +261,8 @@ public class AccountService {
       Map<String, List<ChildProgress>> progress = grouped(progressRepo.findOf(ids), (p) -> p.getId().childId());
       Map<String, List<ChildTreasure>> treasures = grouped(treasureRepo.findOf(ids), (t) -> t.getId().childId());
       Map<String, List<Milestone>> milestones = grouped(milestoneRepo.findOf(ids), (m) -> m.getId().childId());
+      Map<String, ChildJournal> journals = new HashMap<>();
+      for (ChildJournal j : journalRepo.findAllById(ids)) journals.put(j.getChildId(), j);
 
       for (Child row : rows) {
         assembled.add(assembleChild(
@@ -266,6 +273,7 @@ public class AccountService {
             progress.getOrDefault(row.getId(), List.of()),
             treasures.getOrDefault(row.getId(), List.of()),
             milestones.getOrDefault(row.getId(), List.of()),
+            journals.get(row.getId()),
             tzOffsetMin,
             allowance));
       }
@@ -457,6 +465,20 @@ public class AccountService {
         }
       }
       treasureRepo.saveAll(treasureKeys.stream().map((key) -> new ChildTreasure(id, key)).toList());
+
+      // The journals: written only when they changed, as most saves are of something else. A save
+      // without the field is from a game older than the journals, and must not wipe them.
+      JsonNode journals = Journal.sanitize(c.get(Fields.JOURNALS));
+      ChildJournal journal = c.has(Fields.JOURNALS) ? journalRepo.findById(id).orElse(null) : null;
+      if (c.has(Fields.JOURNALS) && (journal == null ? !journals.isEmpty() : !journals.equals(journal.getJournals()))) {
+        if (journal == null) {
+          journal = new ChildJournal();
+          journal.setChildId(id);
+        }
+        journal.setJournals(journals);
+        journal.setUpdatedAt(Instant.now());
+        journalRepo.save(journal);
+      }
 
       // The family's goals are the parents' to set only where the plan gives them that; otherwise the goals stay as they were.
       if (allowance.goals()) {

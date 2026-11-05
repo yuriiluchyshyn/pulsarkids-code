@@ -3,6 +3,7 @@ import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { GameScreen } from '@/components/game/GameScreen';
+import { JournalScreen } from '@/components/journal/JournalScreen';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { clampStep, pathKey, subSteps } from '@/core/child/progress/path';
@@ -66,6 +67,15 @@ export function GamePage() {
             🏠
           </button>
         </div>
+      </div>
+    );
+  }
+
+  // A journal game has no tasks to play: it opens on the shared journal screen.
+  if (sub.journal) {
+    return (
+      <div className="page">
+        <JournalScreen module={module} sub={{ ...sub, journal: sub.journal }} onExit={backToHub} />
       </div>
     );
   }

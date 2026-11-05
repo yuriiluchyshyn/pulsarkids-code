@@ -12,3 +12,4 @@ import './language';
 import './logic';
 import './astronomy';
 import './art';
+import './observation';

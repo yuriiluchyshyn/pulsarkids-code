@@ -498,6 +498,8 @@ try {
       const config = toGameConfig(module, sub);
       assert.ok(!gameIds.has(config.game_id), `duplicate game_id ${config.game_id}`);
       gameIds.add(config.game_id);
+      // A journal game (`sub.journal`, the Observation galaxy) asks no tasks: nothing to play here.
+      if (sub.journal) continue;
       const size = tasksPerLevel(sub);
       // Each game sets its own level length: 5–10 on a path, 5–8 in free play.
       const [minSize, maxSize] = config.progression === 'free' ? [5, 8] : [5, 10];

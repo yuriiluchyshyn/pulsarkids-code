@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
  *   wk_child_stats      artifacts / tasks / hints counters
  *   wk_child_progress   path step per (module, sub)
  *   wk_child_treasures  collected treasure keys
+ *   wk_child_journal    what the child noted in the journal games (core/Journal)
  *   wk_milestones       family goals
  *   wk_screen_time      play-time bookkeeping — server-owned, see ScreenTime
  *   wk_tts_keys         Google Speech keys (+ wk_tts_cache — phrases already spoken)

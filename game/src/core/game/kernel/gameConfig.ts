@@ -38,6 +38,11 @@ export function isFreePlay(sub: Pick<SubCategory, 'progression'>): boolean {
   return sub.progression === 'free';
 }
 
+/** A journal game (`SubCategory.journal`): the child notes what they see — no tasks to play. */
+export function isJournal(sub: Pick<SubCategory, 'journal'>): boolean {
+  return Boolean(sub.journal);
+}
+
 /**
  * Tasks in one level — every game's own `tasksPerLevel` (required in its
  * config). Clamped to the 5–10 the level engine is designed for.

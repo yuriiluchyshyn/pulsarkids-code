@@ -1,0 +1,55 @@
+/* The clock a child sets with a finger (`ClockDial.tsx`). */
+.dial {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* A finger on the face turns the hands, never the page. */
+.live {
+  touch-action: none;
+  cursor: grab;
+}
+
+.holding {
+  cursor: grabbing;
+}
+
+/* A hand is drawn pointing at 12 and turned round the centre of the face. */
+.hand {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  transition: transform 0.18s ease-out;
+}
+
+/* Held: it follows the finger at once. */
+.handHeld {
+  transition: none;
+}
+
+.knobHour,
+.knobMinute {
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.knobHour {
+  fill: #0f172a;
+}
+
+.knobMinute {
+  fill: #ef4444;
+}
+
+.handHeld .knobHour,
+.handHeld .knobMinute {
+  stroke: #fbbf24;
+  stroke-width: 2.2;
+}
+
+.marker {
+  pointer-events: none;
+}

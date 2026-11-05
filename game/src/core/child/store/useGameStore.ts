@@ -15,6 +15,8 @@ import { DEFAULT_CURRENCY, isCurrency, type CurrencyId } from '@/core/game/conte
 import { tApp } from '@/core/translator/app';
 import { DEFAULT_LANG, isLang, type LangCode } from '@/core/language';
 import { uid } from '@/core/utils/random';
+import { journalKey, sanitizeJournals, withEntry } from '@/core/game/journal/journal';
+import type { JournalEntry, Journals } from '@/core/game/journal/types';
 // Note: no DEFAULT_THEME_ID import — a child's theme is `null` until chosen;
 // useActiveTheme resolves null → the neutral galaxy skin.
 
@@ -191,6 +193,8 @@ export interface ChildState {
   milestones: Milestone[];
   settings: Settings;
   screenTime: ScreenTimeState;
+  /** What the child noted in the journal games, by game and day (`core/game/journal`). */
+  journals: Journals;
 }
 
 /**
@@ -209,6 +213,7 @@ export interface ActiveChildView {
   milestones: Milestone[];
   settings: Settings;
   screenTime: ScreenTimeState;
+  journals: Journals;
 }
 
 /**
@@ -260,6 +265,12 @@ export interface GameState extends ActiveChildView, PersistableState {
   advanceStep: (moduleId: string, subCategoryId: string, playedStep: number, maxSteps: number) => void;
   /** Count a finished level of a game (feeds the world the child builds). */
   recordLevelComplete: (moduleId: string, subCategoryId: string) => void;
+  /**
+   * A day of a journal game noted — or noted again, which replaces it. The day's first
+   * entry brings `reward` artifacts and counts as a level played (the keys of knowledge
+   * of a free game). Returns whether it was the day's first.
+   */
+  saveJournalEntry: (moduleId: string, subCategoryId: string, day: string, entry: JournalEntry, reward: number) => boolean;
   /** How well a task with picture cues is known (`core/game/cues`), under its `cueKey`. */
   setCueCount: (key: string, count: number) => void;
   setStep: (moduleId: string, subCategoryId: string, step: number, maxSteps: number) => void;
@@ -462,6 +473,7 @@ function createChildState(input?: AddChildInput): ChildState {
       timeControl: { ...DEFAULT_SETTINGS.timeControl, ...(settings.timeControl ?? {}) },
     },
     screenTime: createScreenTime(),
+    journals: {},
   };
 }
 
@@ -562,6 +574,7 @@ function migrateChild(raw: Record<string, unknown>): ChildState {
       timeControl: { ...base.settings.timeControl, ...(settings.timeControl ?? {}) },
     },
     screenTime: migrateScreenTime(r.screenTime, base.screenTime),
+    journals: sanitizeJournals(r.journals),
   };
 }
 
@@ -604,6 +617,7 @@ function viewOf(child: ChildState): ActiveChildView {
     milestones: child.milestones,
     settings: child.settings,
     screenTime: child.screenTime,
+    journals: child.journals,
   };
 }
 
@@ -792,6 +806,26 @@ export const useGameStore = create<GameState>()((set) => ({
         return { ...c, progress: { ...c.progress, [key]: (c.progress[key] ?? 0) + 1 } };
       }),
     ),
+
+  saveJournalEntry: (moduleId, subCategoryId, day, entry, reward) => {
+    let first = false;
+    set((s) =>
+      patchActive(s, (c) => {
+        const key = journalKey(moduleId, subCategoryId);
+        first = !c.journals[key]?.[day];
+        const journals = withEntry(c.journals, key, day, entry);
+        if (!first) return { ...c, journals };
+        const plays = playsKey(moduleId, subCategoryId);
+        return {
+          ...c,
+          journals,
+          artifacts: c.artifacts + Math.max(0, reward),
+          progress: { ...c.progress, [plays]: (c.progress[plays] ?? 0) + 1 },
+        };
+      }),
+    );
+    return first;
+  },
 
   setCueCount: (key, count) =>
     set((s) => patchActive(s, (c) => ({ ...c, progress: { ...c.progress, [key]: count } }))),

@@ -218,8 +218,10 @@ export async function buildCatalog() {
       for (const galaxy of GALAXIES) {
         const module = galaxy.moduleId ? moduleRegistry.get(galaxy.moduleId, lang) : undefined;
         if (!module) continue;
+        // A journal game (the Observation galaxy) has no tasks to put on a page: it is left out until the
+        // site learns a page of its own kind for it (`docs/journal-games.md`).
         const games = module.subCategories
-          .filter((sub) => speaks(sub, lang))
+          .filter((sub) => speaks(sub, lang) && !sub.journal)
           .map((sub) => {
             const free = isFreePlay(sub);
             const steps = free ? 1 : (sub.steps ?? 30);

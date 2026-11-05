@@ -95,6 +95,8 @@ Two words that are easy to confuse:
 
 **Spaced recall** (`core/game/engine/recall.ts`, written up for content authors in `docs/level-design.md` — read it before adding a game): a path level is five tasks new at the current step plus five recalled from the previous five steps — **one from each of those five steps**, never several from one (`../Docs/games/implemented/ПРАВИЛА_ІГОР.md`, rule 1; the base rules of every game) — alternating. `composeLevel` does the split; generated games (math) get it in `drawCandidates`, template games through `recallLevel` (new/recalled worked out from how `pool(step)` grows), and ranked content (flags, famous people) composes its own `level` with `introSteps`.
 
+**Journal games** (`docs/journal-games.md` — read it before touching `core/game/journal` or `games/observation`) are a third kind next to path and free games: no tasks, no levels — the child notes what they see, one entry a day (the galaxy «Спостереження», game «Погода»: the clock, the sky, what falls, the temperature → what to wear). A card with `SubCategory.journal` (a `JournalGame`, pure data + pure functions) is registered by `defineJournalSubject`, opens on the shared `components/journal/JournalScreen` instead of `GameScreen`, and is skipped by `check:content` and by the site's catalogue. Entries live in the child's `journals` (store, `sanitizeJournals`) and in `wk_child_journal` (`core/Journal.java` keeps the same limits). The draggable clock is `components/clock/ClockDial` — reuse it wherever a time is set.
+
 Two kinds of games (`SubCategory.progression`):
 
 - **`path`** (default) — every next step is harder; the card opens the path modal.

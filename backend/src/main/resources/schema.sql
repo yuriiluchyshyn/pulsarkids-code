@@ -307,6 +307,13 @@ CREATE TABLE IF NOT EXISTS wk_quick_access (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS wk_quick_access_device ON wk_quick_access (parent_id, audience, device_id, COALESCE(child_id, ''));
+-- What a child noted in the journal games (the Observation galaxy: the weather each morning), by game and day:
+-- {"observation:weather": {"2026-11-05": {"at": "…", "answers": {…}}}}. Cleaned and capped by core/Journal.
+CREATE TABLE IF NOT EXISTS wk_child_journal (
+  child_id   TEXT PRIMARY KEY REFERENCES wk_children(id) ON DELETE CASCADE,
+  journals   JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 DELETE FROM wk_visits WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_feedback WHERE created_at < now() - INTERVAL '24 months';
