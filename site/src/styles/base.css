@@ -5,6 +5,8 @@
 }
 html {
   scroll-behavior: smooth;
+  /* A link to a section (#parents) stops below the sticky header, not under it. */
+  scroll-padding-top: var(--bar-h);
   /* The sky's colours: soft clouds over a gradient that stays put while the page scrolls. */
   background:
     radial-gradient(46% 40% at 80% 14%, rgba(168, 85, 247, 0.42), transparent 70%) fixed,
