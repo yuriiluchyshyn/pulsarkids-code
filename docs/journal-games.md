@@ -24,7 +24,7 @@ The first journal game is «Погода» (`observation:weather`) in the galaxy
 2. `GamePage` sees `sub.journal` and shows `JournalScreen` instead of the task shell.
 3. Before `opensUntil` (11:00 for the weather) the screen offers «Додати спостереження». After that hour it says to come back tomorrow morning. Today's entry can be changed while the window is open.
 4. The wizard asks `game.steps(lang, draft, now)` one at a time and reads each question aloud in the voice's language. A step can depend on earlier answers: the sky shows the Moon when the clock says it is still night.
-5. On «Готово», `game.complete` adds derived answers (the part of the day), and the store's `saveJournalEntry` writes the day. The day's **first** entry gives `reward` artifacts and counts as one level played, so a free game's keys of knowledge are earned. Changing the entry later gives nothing more.
+5. On «Готово», `game.complete` adds derived answers (the part of the day), and the store's `saveJournalEntry` writes the day. The day's **first** entry gives `reward` artifacts. It gives **no keys of knowledge**: an observation is not a game played, so it is not counted as a level and `gamesProgress` (`core/child/world/games.ts`) leaves journal games out. Changing the entry later gives nothing more.
 6. The result is `game.outcome(entry)`: a headline, the things to wear with a reason for each, and notes. It is shown and read aloud. Earlier days open it again from the list.
 
 ## Where the child is (sunrise)
@@ -34,7 +34,16 @@ The game's pages turn geolocation off (`Permissions-Policy: geolocation=()`), an
 ## What is left out on purpose
 
 - **`check:content`** skips journal games, since there are no tasks to play.
-- **The catalogue of the site** (`scripts/catalog.mjs`) leaves journal games out, so they have no page on pulsarkids.com yet. A galaxy with no game in the catalogue is not listed on the site either. A page for a journal needs a page template of its own: a sample entry, the steps and an example of the advice.
+- **The catalogue of games** (`packages/catalog/src/<lang>.json`) leaves journal games out: they are not games, so they are not counted among the games or galaxies on the site.
+
+## On the site: a section of its own
+
+`npm run catalog` (`scripts/catalog.mjs`, `buildObservations`) writes `packages/catalog/src/observations.json`: for each language, every journal game's card, its steps (the questions and the cards to choose from) and one fixed example morning with what the game says about it, plus the drawings they name (`art`). `game/tests/catalog.test.mjs` fails when it is stale. The site reads it with `loadObservations` / `loadObservationArt` and builds, in `site/build/extras.ts`:
+
+- `/observations/` (and `/en/`, `/pl/`) — what observations are and the list of them;
+- `/observations/<id>/` — one observation: its steps, the example morning, what it tells a child, facts, parents' questions and the button into the trial (`?game=observation:weather&via=page`).
+
+The words are `observations.*` in `site/src/locales/pages/<lang>.json`. The main page has a section `#observations` and a link in the header, and every footer links to `/observations/`. The pages are in `sitemap.xml` and `llms.txt` like the other pages beside the games.
 - **The admin «Ігри» report** shows the game with 0 tasks.
 
 ## Adding a journal game

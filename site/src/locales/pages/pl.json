@@ -106,5 +106,62 @@
       "div": { "title": "Dzielenie", "metaTitle": "Dzielenie: karta pracy do druku — Pulsar Kids", "description": "Karta pracy do druku: 20 działań na dzielenie w zakresie tabliczki mnożenia, bez reszty, z odpowiedziami na drugiej stronie.", "lead": "{tasks} działań na dzielenie w zakresie tabliczki mnożenia. Wszystkie dzielą się bez reszty." },
       "compare": { "title": "Większe, mniejsze, równe", "metaTitle": "Porównywanie liczb do 100: karta pracy do druku", "description": "Karta pracy do druku: 20 zadań na porównywanie liczb do 100 ze znakami większe, mniejsze, równe. Odpowiedzi na drugiej stronie.", "lead": "{tasks} par liczb do 100. Dziecko wpisuje w kółko znak >, < lub =." }
     }
+  },
+  "observations": {
+    "all": "Obserwacje",
+    "metaTitle": "Obserwacje dla dzieci: pogoda każdego ranka — Pulsar Kids",
+    "description": "Nie gra, a dzienniczek: dziecko co rano patrzy na zegar, niebo i termometr, zapisuje pogodę i dowiaduje się, co założyć.",
+    "title": "Obserwacje",
+    "lead": "Nie ma tu dobrych odpowiedzi, poziomów ani kroków. Dziecko rozgląda się i zapisuje, co widzi, a Pulsar Kids przechowuje te zapiski dzień po dniu.",
+    "sections": {
+      "what": {
+        "title": "Czym obserwacje różnią się od gier?",
+        "text": "W grze są zadania z dobrą odpowiedzią i ścieżka z kroków. W obserwacji odpowiedź daje sama przyroda za oknem: dziecko tylko uważnie patrzy i zapisuje. Nie da się tu pomylić."
+      },
+      "why": {
+        "title": "Po co to dziecku?",
+        "text": "Co rano dziecko odczytuje zegar ze wskazówkami, patrzy na termometr i na niebo. Uczy się zauważać, porównywać dni między sobą i łączyć pogodę z tym, co założyć."
+      },
+      "how": {
+        "title": "Jak to działa?",
+        "text": "Obserwacje otwiera się z galaktyki „Obserwacje” w grze. Każde pytanie jest czytane na głos, a dziecko odpowiada, dotykając obrazka. Zapiski są w profilu dziecka i można je obejrzeć na każdym urządzeniu."
+      }
+    },
+    "listTitle": "Co można obserwować",
+    "eyebrow": "Obserwacja · {from}–{to} lat",
+    "metaPage": "{name}: poranna obserwacja dla dzieci — Pulsar Kids",
+    "metaShort": "{name}: obserwacja dla dzieci — Pulsar Kids",
+    "pageDescription": "{name} — obserwacja dla dzieci w wieku {from}–{to} lat: {blurb}",
+    "stepsTitle": "Jak mija poranek",
+    "stepsLead": "Każde pytanie jest czytane na głos. Dziecko odpowiada dotykiem.",
+    "clockStep": "Dziecko ustawia wskazówki dużego zegara. Jego obręcz pokazuje, kiedy jest jeszcze noc, a kiedy wschodzi słońce.",
+    "numberStep": "Od {min} do {max} {unit}, co {step}: termometr przesuwany palcem w górę lub w dół, przyciski plus i minus albo wpisanie liczby.",
+    "exampleTitle": "Przykładowy poranek",
+    "tells": "Co gra mówi dziecku przed pierwszym zapiskiem",
+    "facts": "W skrócie",
+    "factAges": "Wiek",
+    "factWhen": "Kiedy",
+    "whenValue": "co rano, przed {hour}:00",
+    "whenAny": "o każdej porze dnia",
+    "factReward": "Nagroda",
+    "rewardValue": "artefakty do świata dziecka za pierwszą obserwację dnia",
+    "factPlace": "Lokalizacja",
+    "placeValue": "niepotrzebna: godzinę wschodu słońca liczy się ze strefy czasowej urządzenia",
+    "factHistory": "Historia",
+    "historyValue": "wszystkie zapisane dni z temperaturą, słonecznymi i deszczowymi porankami",
+    "qaTitle": "Pytania rodziców",
+    "gameQ": "Czy „{name}” to gra?",
+    "gameA": "Nie. W „{name}” nie ma dobrych ani złych odpowiedzi, poziomów ani punktów. Dziecko zapisuje to, co samo widzi, a potem może przejrzeć poprzednie dni.",
+    "hourQ": "Dlaczego obserwację trzeba zrobić przed {hour}:00?",
+    "hourA": "To poranna obserwacja: pogoda, którą dziecko widzi przed wyjściem z domu, podpowiada, co założyć właśnie dziś.",
+    "placeQ": "Czy Pulsar Kids wie, gdzie mieszkamy?",
+    "placeA": "Nie. Lokalizacja nie jest pobierana ani przechowywana. Godzinę wschodu słońca liczy samo urządzenie ze swojej strefy czasowej.",
+    "wearQ": "Skąd porady, co założyć?",
+    "wearA": "Z powszechnych porad dla rodziców: dziecko potrzebuje o jedną warstwę więcej niż dorosły, a deszcz i mokry śnieg sprawiają, że dzień wydaje się znacznie zimniejszy. Ostatnie słowo zawsze należy do dorosłych.",
+    "home": {
+      "title": "Obserwacje",
+      "text": "Osobno od gier: co rano dziecko patrzy na zegar, przez okno i na termometr, zapisuje pogodę, a Pulsar Kids podpowiada, co założyć.",
+      "link": "O obserwacjach"
+    }
   }
 }

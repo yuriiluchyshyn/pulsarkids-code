@@ -270,7 +270,7 @@ export function pages(urls: PublicUrls): Plugin {
         const pricing = /^\/(?:(\w{2})\/)?pricing\/?(?:\?.*)?$/.exec(req.url ?? '');
         if (pricing && (pricing[1] === undefined || isSiteLang(pricing[1]))) req.url = `/pricing.html?lang=${pricing[1] ?? DEFAULT_LANG}`;
         // `/games/`, `/pl/games/math/add/` are a page of games.
-        const games = /^\/(?:(\w{2})\/)?(?:games(?:\/[\w-]+){0,2}|about|guides\/[\w-]+|worksheets(?:\/[\w-]+)?)\/?(?:\?.*)?$/.exec(req.url ?? '');
+        const games = /^\/(?:(\w{2})\/)?(?:games(?:\/[\w-]+){0,2}|about|guides\/[\w-]+|worksheets(?:\/[\w-]+)?|observations(?:\/[\w-]+)?)\/?(?:\?.*)?$/.exec(req.url ?? '');
         if (games && (games[1] === undefined || isSiteLang(games[1]))) req.url = '/games.html';
         next();
       });
@@ -286,7 +286,7 @@ export function pages(urls: PublicUrls): Plugin {
       if (ctx.path.endsWith('/games.html')) {
         const lang = langOfUrl(asked);
         const all = sitePages(lang, urls);
-        const slug = asked.replace(/\?.*$/, '').replace(/^\/(?:\w{2}\/)?(?=games|about|guides|worksheets)/, '').replace(/\/?$/, '/');
+        const slug = asked.replace(/\?.*$/, '').replace(/^\/(?:\w{2}\/)?(?=games|about|guides|worksheets|observations)/, '').replace(/\/?$/, '/');
         return renderGamesPage(source, lang, all.find((page) => page.slug === slug) ?? all[0], site);
       }
       return renderPage(source, langOfUrl(asked), site);

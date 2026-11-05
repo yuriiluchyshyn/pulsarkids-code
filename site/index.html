@@ -140,6 +140,7 @@
         <nav aria-label="{{header.navLabel}}">
           <a href="#about">{{nav.about}}</a>
           <a href="#games">{{nav.games}}</a>
+          <a href="#observations">{{observations.all}}</a>
           <a href="#world">{{nav.world}}</a>
           <a href="#parents">{{nav.parents}}</a>
           <!-- Shown only while the owner offers the page of prices (`src/scripts/health.ts`). -->
@@ -351,6 +352,15 @@
               <div><b>10</b><span>{{numbers.themes}}</span></div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Observations are not games: a section of their own (`build/extras.ts`, `observations.*`). -->
+      <section id="observations">
+        <div class="wrap">
+          <h2><span class="emoji" aria-hidden="true">🔍</span> {{observations.home.title}}</h2>
+          <p class="sub">{{observations.home.text}}</p>
+          <p class="all-games"><a class="btn btn-parent" href="/{{@home}}observations/">{{observations.home.link}} →</a></p>
         </div>
       </section>
 
@@ -621,7 +631,7 @@
         <p>© <span id="year">2026</span> Pulsar Kids. {{footer.tagline}} · {{footer.updated}}: <time datetime="{{@updatedIso}}">{{@updated}}</time></p>
         <!-- What the law asks to be said, and where to write. -->
         <p>
-          <a href="/{{@home}}games/">{{catalog.all}}</a>·<a href="/{{@home}}worksheets/">{{sheets.all}}</a>·<a href="/{{@home}}about/">{{aboutPage.link}}</a>·<span data-pricing-link hidden><a href="/{{@home}}pricing/">{{nav.pricing}}</a>·</span><a href="/{{@home}}privacy/">{{footer.privacy}}</a>·<a href="/{{@home}}terms/">{{footer.terms}}</a>·<a href="mailto:{{@email}}">{{@email}}</a><span data-consent-open hidden>·<a href="#consent">{{footer.cookies}}</a></span>
+          <a href="/{{@home}}games/">{{catalog.all}}</a>·<a href="/{{@home}}worksheets/">{{sheets.all}}</a>·<a href="/{{@home}}observations/">{{observations.all}}</a>·<a href="/{{@home}}about/">{{aboutPage.link}}</a>·<span data-pricing-link hidden><a href="/{{@home}}pricing/">{{nav.pricing}}</a>·</span><a href="/{{@home}}privacy/">{{footer.privacy}}</a>·<a href="/{{@home}}terms/">{{footer.terms}}</a>·<a href="mailto:{{@email}}">{{@email}}</a><span data-consent-open hidden>·<a href="#consent">{{footer.cookies}}</a></span>
         </p>
       </div>
     </footer>

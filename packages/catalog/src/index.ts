@@ -129,6 +129,52 @@ export function loadSheets(): CatalogSheet[] {
   return JSON.parse(readFileSync(new URL('./sheets.json', import.meta.url), 'utf8')) as CatalogSheet[];
 }
 
+/**
+ * An observation — a journal game of the game (`game/docs/journal-games.md`): the child notes what they see each
+ * morning, and the game says what it means. Not a game with tasks, so not in the catalogue of games: the site gives
+ * it a section of its own. A picture is an emoji, or `art:<id>` — a drawing of `ObservationsFile.art`.
+ */
+export interface CatalogObservation {
+  /** As the game names it, and as the trial game is asked for it: `observation:weather`. */
+  id: string;
+  sub: string;
+  icon: string;
+  title: string;
+  blurb: string;
+  intro: string;
+  stars: [number, number];
+  /** Notes are made before this hour of the morning (11 — before 11:00); null — at any time. */
+  opensUntil: number | null;
+  /** Artifacts for the day's first note. */
+  reward: number;
+  /** What the child is asked, in order: a choice of cards, a number, a clock. */
+  steps: { kind: 'choice' | 'number' | 'clock'; ask: string; note?: string; options?: { icon: string; label: string }[]; min?: number; max?: number; step?: number; unit?: string }[];
+  /** One example morning, and what the game says about it. */
+  example: {
+    time: { h: number; m: number };
+    timeText: string;
+    icons: string[];
+    value?: { text: string; color?: string };
+    headline: string;
+    title: string;
+    lines: { icon: string; text: string; why?: string }[];
+    notes: { icon: string; text: string }[];
+  };
+}
+
+type ObservationsFile = { art: Record<string, string> } & Record<CatalogLang, CatalogObservation[]>;
+const observationsFile = (): ObservationsFile => JSON.parse(readFileSync(new URL('./observations.json', import.meta.url), 'utf8')) as ObservationsFile;
+
+/** The observations written in a language. */
+export function loadObservations(lang: CatalogLang): CatalogObservation[] {
+  return observationsFile()[lang];
+}
+
+/** The drawings the observations name (`art:<id>` → an `<svg>`). */
+export function loadObservationArt(): Record<string, string> {
+  return observationsFile().art;
+}
+
 /** The years a game is for, read off its stars. */
 export function agesOf(game: Pick<CatalogGame, 'stars'>): [number, number] {
   return [2 + 2 * game.stars[0], 4 + 2 * game.stars[1]];

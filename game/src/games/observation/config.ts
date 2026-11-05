@@ -31,7 +31,8 @@ export const GAMES: JournalCard[] = [
     blurb: J.GAMES.weather.blurb,
     intro: J.GAMES.weather.intro,
     langs: observationTexts.langs,
-    difficulty: 1,
+    // Ages 6–10: reading a clock with hands and a thermometer is for school age.
+    difficulty: [2, 3],
     publishDate: RELEASE,
     // The contract asks for it; a journal has no levels, so nothing reads it.
     tasksPerLevel: 6,

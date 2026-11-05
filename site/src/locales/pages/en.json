@@ -106,5 +106,62 @@
       "div": { "title": "Division", "metaTitle": "Division worksheet, printable — Pulsar Kids", "description": "A printable worksheet: 20 division sums within the times tables, with no remainders and answers on the second page.", "lead": "{tasks} division sums within the times tables. All of them divide with no remainder." },
       "compare": { "title": "Greater, less, equal", "metaTitle": "Comparing numbers to 100 worksheet — Pulsar Kids", "description": "A printable worksheet: 20 tasks comparing numbers to 100 with the greater, less and equal signs. Answers on the second page.", "lead": "{tasks} pairs of numbers to 100. The child writes >, < or = in the circle." }
     }
+  },
+  "observations": {
+    "all": "Observations",
+    "metaTitle": "Observations for kids: the weather every morning — Pulsar Kids",
+    "description": "Not a game but a diary: every morning a child looks at the clock, the sky and the thermometer, notes the weather and learns what to wear.",
+    "title": "Observations",
+    "lead": "There are no right answers, levels or steps here. A child looks around and notes what they see, and Pulsar Kids keeps the notes day after day.",
+    "sections": {
+      "what": {
+        "title": "How are observations different from games?",
+        "text": "A game has tasks with a right answer and a path of steps. In an observation the answer is whatever is outside the window: the child only looks closely and notes it down. There is no way to get it wrong."
+      },
+      "why": {
+        "title": "What does a child get from it?",
+        "text": "Every morning the child reads a clock with hands, looks at the thermometer and at the sky. They learn to notice things, to compare one day with another and to link the weather with what to wear."
+      },
+      "how": {
+        "title": "How does it work?",
+        "text": "Observations open from the Observation galaxy in the game. Every question is read aloud, and the child answers by tapping a picture. The notes are kept in the child’s profile and can be looked at on any device."
+      }
+    },
+    "listTitle": "What there is to observe",
+    "eyebrow": "Observation · ages {from}–{to}",
+    "metaPage": "{name}: a morning observation for kids — Pulsar Kids",
+    "metaShort": "{name}: an observation for kids — Pulsar Kids",
+    "pageDescription": "{name}, an observation for kids aged {from}–{to}: {blurb}",
+    "stepsTitle": "How a morning goes",
+    "stepsLead": "Every question is read aloud. The child answers with a tap.",
+    "clockStep": "The child sets the hands of a big clock. Its rim shows when it is still night and when the Sun rises.",
+    "numberStep": "From {min} to {max} {unit}, in steps of {step}: a thermometer to drag up or down, plus and minus buttons, or typing the number.",
+    "exampleTitle": "An example morning",
+    "tells": "What the game tells a child before the first note",
+    "facts": "In short",
+    "factAges": "Ages",
+    "factWhen": "When",
+    "whenValue": "every morning, before {hour}:00",
+    "whenAny": "at any time of the day",
+    "factReward": "Reward",
+    "rewardValue": "artifacts for the child’s world for the first observation of the day",
+    "factPlace": "Location",
+    "placeValue": "not needed: the time of sunrise is worked out from the device’s time zone",
+    "factHistory": "History",
+    "historyValue": "every day noted, with temperatures and sunny and rainy mornings",
+    "qaTitle": "Questions from parents",
+    "gameQ": "Is “{name}” a game?",
+    "gameA": "No. “{name}” has no right or wrong answers, no levels and no score. The child notes what they see for themselves and can look back at the days before.",
+    "hourQ": "Why does the observation have to be made before {hour}:00?",
+    "hourA": "It is a morning observation: the weather a child sees before leaving home tells them what to wear today.",
+    "placeQ": "Does Pulsar Kids know where we live?",
+    "placeA": "No. The location is neither asked for nor kept. The time of sunrise is worked out on the device itself from its time zone.",
+    "wearQ": "Where does the advice on what to wear come from?",
+    "wearA": "From common advice for parents: a child needs one more layer than an adult, and rain and wet snow make a day feel much colder. The final word is always the grown-ups’.",
+    "home": {
+      "title": "Observations",
+      "text": "Apart from the games: every morning a child looks at the clock, out of the window and at the thermometer, notes the weather, and Pulsar Kids suggests what to wear.",
+      "link": "About observations"
+    }
   }
 }

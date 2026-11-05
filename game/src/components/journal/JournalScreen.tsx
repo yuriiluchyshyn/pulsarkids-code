@@ -16,6 +16,7 @@ import { JournalWizard } from './JournalWizard';
 import { JournalHistory, dayName } from './JournalHistory';
 import { JournalOutcomeView } from './JournalOutcomeView';
 import { JournalPicture } from './JournalPicture';
+import { cn } from '@/core/utils/cn';
 import header from '@/components/game/GameScreen/GameHeader.module.css';
 import styles from './Journal.module.css';
 
@@ -30,7 +31,7 @@ type View = { kind: 'home' } | { kind: 'wizard' } | { kind: 'done'; day: string;
 /** What an outcome says aloud: its headline, its title and the things to wear. */
 function spokenOutcome(game: JournalGame, entry: JournalEntry, lang: Parameters<JournalGame['outcome']>[1], day: string): string {
   const outcome = game.outcome(entry, lang, day);
-  return [outcome.headline, outcome.title, ...outcome.lines.map((l) => l.text)].filter(Boolean).join(' ');
+  return outcome.speech ?? [outcome.headline, outcome.title, ...outcome.lines.map((l) => l.text)].filter(Boolean).join(' ');
 }
 
 /**
@@ -91,7 +92,7 @@ export function JournalScreen({ module, sub, onExit }: Props) {
   };
 
   return (
-    <div className={styles.screen}>
+    <div className={cn(styles.screen, view.kind === 'wizard' && styles.screenFit)}>
       <div className={header.header}>
         <button className={header.back} onClick={onExit} aria-label={t('game.back')} data-tip="home">
           🏠

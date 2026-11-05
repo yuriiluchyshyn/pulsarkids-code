@@ -3,7 +3,7 @@
     "steps": {
       "time": {
         "ask": "Która jest teraz godzina? Spójrz na zegar i ustaw wskazówki tak samo.",
-        "note": "Krótka wskazówka pokazuje godziny, długa — minuty. Przesuń je palcem."
+        "note": "Krótka wskazówka — godziny, długa — minuty."
       },
       "sky": {
         "ask": "Wyjrzyj przez okno. Co widać na niebie?",
@@ -15,7 +15,7 @@
       },
       "temp": {
         "ask": "Jaka jest temperatura na dworze? Spójrz na termometr za oknem.",
-        "note": "Przesuń suwak albo naciskaj minus i plus."
+        "note": "Przesuń termometr palcem w górę lub w dół albo naciskaj plus i minus."
       }
     },
     "phase": {
@@ -28,15 +28,42 @@
       "day": "Dziś słońce nie zachodzi — to dzień polarny"
     },
     "sky": {
-      "clear": { "label": "Jasne słoneczko", "night": "Czyste niebo, widać księżyc", "say": "pogodnie", "sayNight": "niebo jest czyste" },
-      "partly": { "label": "Słoneczko i chmurki", "night": "Księżyc i chmurki", "say": "słoneczko wygląda zza chmurek", "sayNight": "na niebie księżyc i chmurki" },
-      "cloudy": { "label": "Same chmury, nie widać słońca", "night": "Same chmury", "say": "pochmurno", "sayNight": "pochmurno" }
+      "clear": {
+        "label": "Jasne słoneczko",
+        "night": "Czyste niebo, widać księżyc",
+        "say": "pogodnie",
+        "sayNight": "niebo jest czyste"
+      },
+      "partly": {
+        "label": "Słoneczko i chmurki",
+        "night": "Księżyc i chmurki",
+        "say": "słoneczko wygląda zza chmurek",
+        "sayNight": "na niebie księżyc i chmurki"
+      },
+      "cloudy": {
+        "label": "Same chmury, nie widać słońca",
+        "night": "Same chmury",
+        "say": "pochmurno",
+        "sayNight": "pochmurno"
+      }
     },
     "fall": {
-      "rain": { "label": "Deszcz", "say": "deszcz" },
-      "snow": { "label": "Śnieg", "say": "śnieg" },
-      "hail": { "label": "Grad", "say": "grad" },
-      "none": { "label": "Nic nie pada", "say": "" }
+      "rain": {
+        "label": "Deszcz",
+        "say": "deszcz"
+      },
+      "snow": {
+        "label": "Śnieg",
+        "say": "śnieg"
+      },
+      "hail": {
+        "label": "Grad",
+        "say": "grad"
+      },
+      "none": {
+        "label": "Nic nie pada",
+        "say": ""
+      }
     },
     "band": {
       "bitter": "siarczysty mróz",
@@ -55,40 +82,286 @@
     "title": "Co dziś założyć?",
     "pastTitle": "Jak się ubrać w taki dzień",
     "items": {
-      "thermal": { "label": "Bielizna termiczna", "why": ["Cienka warstwa pod ubraniem trzyma ciepło przy ciele.", "Ciepła bielizna pod sweterkiem i mróz nie straszny."] },
-      "winterJacket": { "label": "Ciepła zimowa kurtka albo kombinezon", "why": ["Żeby mróz się do ciebie nie dostał.", "Zapnij ją aż pod brodę."] },
-      "warmJacket": { "label": "Ciepła kurtka", "why": ["Rano jest zimno — ciepła kurtka ogrzeje.", "Zapnij się, żeby wiatr nie wiał pod spód."] },
-      "jacket": { "label": "Kurtka", "why": ["Jest chłodno — bez kurtki zmarzniesz.", "Kurtka chroni przed wiatrem."] },
-      "lightJacket": { "label": "Lekka kurtka albo bluza z kapturem", "why": ["Rano rześko, a w ciągu dnia można zdjąć.", "Gdy zrobi się ciepło, zawiąż ją w pasie."] },
-      "raincoat": { "label": "Peleryna przeciwdeszczowa", "why": ["Deszcz spłynie, a ubranie zostanie suche.", "Z kapturem krople nie są straszne."] },
-      "sweater": { "label": "Ciepły sweter", "why": ["Jeszcze jedna ciepła warstwa pod kurtką.", "W swetrze ciepło jak w gniazdku."] },
-      "longSleeve": { "label": "Bluzka z długim rękawem", "why": ["Rączki w cieple.", "Ani za zimno, ani za gorąco."] },
-      "tshirt": { "label": "Koszulka", "why": ["Jest ciepło — koszulka wystarczy.", "Lekka koszulka, żeby nie było za gorąco."] },
-      "snowPants": { "label": "Nieprzemakalne spodnie", "why": ["Można upaść w śnieg i się bawić — spodnie nie przemokną.", "Śnieg się nie przyklei i nie przemoczy."] },
-      "warmTrousers": { "label": "Ciepłe spodnie", "why": ["Nóżki też marzną — potrzebują ciepłych spodni.", "Spodnie z ciepłą podszewką."] },
-      "trousers": { "label": "Spodnie", "why": ["Długie spodnie, żeby nóżki nie zmarzły.", "Spodnie chronią nóżki przed wiatrem."] },
-      "shorts": { "label": "Krótkie spodenki albo lekkie spodnie", "why": ["W upale nóżkom lekko.", "Jest ciepło — można w krótkich spodenkach."] },
-      "warmHat": { "label": "Ciepła czapka zakrywająca uszy", "why": ["Uszy na mrozie marzną pierwsze.", "Naciągnij czapkę na uszy."] },
-      "hat": { "label": "Czapka", "why": ["Jest zimno — głowa potrzebuje czapki.", "Czapka trzyma ciepło."] },
-      "lightHat": { "label": "Cienka czapeczka", "why": ["Pochmurno i chłodno — czapeczka się przyda.", "Cienka czapeczka od wiaterku."] },
-      "cap": { "label": "Czapka z daszkiem albo kapelusik", "why": ["Żeby słońce nie przygrzało głowy.", "Daszek osłoni oczy przed słońcem."] },
-      "mask": { "label": "Kominiarka albo osłona na twarz", "why": ["Żeby mróz nie szczypał w nosek i policzki.", "Zakryj nosek i policzki przed mrozem."] },
-      "scarf": { "label": "Szalik", "why": ["Szyja też lubi ciepło.", "Szalik nie wpuści zimna pod kurtkę."] },
-      "mittens": { "label": "Ciepłe rękawiczki z jednym palcem", "why": ["Paluszki razem w rękawiczce grzeją się nawzajem.", "Żeby paluszki nie zmarzły."] },
-      "gloves": { "label": "Rękawiczki", "why": ["Rano rączki marzną.", "Rękawiczki i dłonie są ciepłe."] },
-      "warmSocks": { "label": "Ciepłe skarpetki", "why": ["Ciepłe stopy — i tobie ciepło.", "Wełniane skarpetki grzeją najlepiej."] },
-      "winterBoots": { "label": "Ciepłe zimowe buty", "why": ["Żeby stopy nie zmarzły na śniegu.", "Zimowe buty z ciepłą wyściółką."] },
-      "warmBoots": { "label": "Ciepłe pełne buty", "why": ["Jest zimno — stopy potrzebują ciepłych butów.", "Pełne buty nie wpuszczą zimna."] },
-      "waterproofBoots": { "label": "Buty, które nie przemakają", "why": ["Woda i mokry śnieg nie dostaną się do stóp.", "Żeby skarpetki zostały suche."] },
-      "rainBoots": { "label": "Kalosze", "why": ["Można nawet skakać po kałużach!", "W kaloszach stopy są suche."] },
-      "closedShoes": { "label": "Pełne buty", "why": ["Jest chłodno — palce potrzebują pełnych butów.", "Buty, żeby stopy nie zmarzły."] },
-      "sneakers": { "label": "Adidasy", "why": ["Wygodnie biegać i się bawić.", "Lekkie i wygodne."] },
-      "sandals": { "label": "Lekkie buty albo sandały", "why": ["W upale stopy muszą oddychać.", "Lekkie buty, żeby stopy się nie spociły."] },
-      "umbrella": { "label": "Parasolka", "why": ["Rozłóż ją nad sobą i deszcz nie straszny.", "Weź parasolkę, żeby nie zmoknąć."] },
-      "sunglasses": { "label": "Okulary przeciwsłoneczne", "why": ["Słońce jest jasne — oczy potrzebują ochrony.", "Żeby nie mrużyć oczu od słońca."] },
-      "sunscreen": { "label": "Krem z filtrem", "why": ["Żeby słońce nie poparzyło skóry.", "Poproś dorosłych, żeby posmarowali ci nosek i ramiona."] },
-      "water": { "label": "Butelka wody", "why": ["W upale trzeba częściej pić.", "Łyk wody i znów są siły."] },
-      "reflector": { "label": "Odblask", "why": ["Jest jeszcze ciemno — tak kierowcy cię zobaczą.", "Świeci w światłach samochodów."] }
+      "thermal": {
+        "label": "Bielizna termiczna",
+        "say": "bieliznę termiczną",
+        "why": [
+          "Cienka warstwa pod ubraniem trzyma ciepło przy ciele.",
+          "Ciepła bielizna pod sweterkiem i mróz nie straszny."
+        ]
+      },
+      "winterJacket": {
+        "label": "Ciepła zimowa kurtka albo kombinezon",
+        "say": "ciepłą zimową kurtkę",
+        "why": [
+          "Żeby mróz się do ciebie nie dostał.",
+          "Zapnij ją aż pod brodę."
+        ]
+      },
+      "warmJacket": {
+        "label": "Ciepła kurtka",
+        "say": "ciepłą kurtkę",
+        "why": [
+          "Rano jest zimno — ciepła kurtka ogrzeje.",
+          "Zapnij się, żeby wiatr nie wiał pod spód."
+        ]
+      },
+      "jacket": {
+        "label": "Kurtka",
+        "say": "kurtkę",
+        "why": [
+          "Jest chłodno — bez kurtki zmarzniesz.",
+          "Kurtka chroni przed wiatrem."
+        ]
+      },
+      "lightJacket": {
+        "label": "Lekka kurtka albo bluza z kapturem",
+        "say": "lekką kurtkę",
+        "why": [
+          "Rano rześko, a w ciągu dnia można zdjąć.",
+          "Gdy zrobi się ciepło, zawiąż ją w pasie."
+        ]
+      },
+      "raincoat": {
+        "label": "Peleryna przeciwdeszczowa",
+        "say": "pelerynę przeciwdeszczową",
+        "why": [
+          "Deszcz spłynie, a ubranie zostanie suche.",
+          "Z kapturem krople nie są straszne."
+        ]
+      },
+      "sweater": {
+        "label": "Ciepły sweter",
+        "say": "ciepły sweter",
+        "why": [
+          "Jeszcze jedna ciepła warstwa pod kurtką.",
+          "W swetrze ciepło jak w gniazdku."
+        ]
+      },
+      "longSleeve": {
+        "label": "Bluzka z długim rękawem",
+        "say": "bluzkę z długim rękawem",
+        "why": [
+          "Rączki w cieple.",
+          "Ani za zimno, ani za gorąco."
+        ]
+      },
+      "tshirt": {
+        "label": "Koszulka",
+        "say": "koszulkę",
+        "why": [
+          "Jest ciepło — koszulka wystarczy.",
+          "Lekka koszulka, żeby nie było za gorąco."
+        ]
+      },
+      "snowPants": {
+        "label": "Nieprzemakalne spodnie",
+        "say": "nieprzemakalne spodnie",
+        "why": [
+          "Można upaść w śnieg i się bawić — spodnie nie przemokną.",
+          "Śnieg się nie przyklei i nie przemoczy."
+        ]
+      },
+      "warmTrousers": {
+        "label": "Ciepłe spodnie",
+        "say": "ciepłe spodnie",
+        "why": [
+          "Nóżki też marzną — potrzebują ciepłych spodni.",
+          "Spodnie z ciepłą podszewką."
+        ]
+      },
+      "trousers": {
+        "label": "Spodnie",
+        "say": "spodnie",
+        "why": [
+          "Długie spodnie, żeby nóżki nie zmarzły.",
+          "Spodnie chronią nóżki przed wiatrem."
+        ]
+      },
+      "shorts": {
+        "label": "Krótkie spodenki albo lekkie spodnie",
+        "say": "krótkie spodenki",
+        "why": [
+          "W upale nóżkom lekko.",
+          "Jest ciepło — można w krótkich spodenkach."
+        ]
+      },
+      "warmHat": {
+        "label": "Ciepła czapka zakrywająca uszy",
+        "say": "ciepłą czapkę na uszy",
+        "why": [
+          "Uszy na mrozie marzną pierwsze.",
+          "Naciągnij czapkę na uszy."
+        ]
+      },
+      "hat": {
+        "label": "Czapka",
+        "say": "czapkę",
+        "why": [
+          "Jest zimno — głowa potrzebuje czapki.",
+          "Czapka trzyma ciepło."
+        ]
+      },
+      "lightHat": {
+        "label": "Cienka czapeczka",
+        "say": "cienką czapeczkę",
+        "why": [
+          "Pochmurno i chłodno — czapeczka się przyda.",
+          "Cienka czapeczka od wiaterku."
+        ]
+      },
+      "cap": {
+        "label": "Czapka z daszkiem albo kapelusik",
+        "say": "czapkę z daszkiem",
+        "why": [
+          "Żeby słońce nie przygrzało głowy.",
+          "Daszek osłoni oczy przed słońcem."
+        ]
+      },
+      "mask": {
+        "label": "Kominiarka albo osłona na twarz",
+        "say": "kominiarkę",
+        "why": [
+          "Żeby mróz nie szczypał w nosek i policzki.",
+          "Zakryj nosek i policzki przed mrozem."
+        ]
+      },
+      "scarf": {
+        "label": "Szalik",
+        "say": "szalik",
+        "why": [
+          "Szyja też lubi ciepło.",
+          "Szalik nie wpuści zimna pod kurtkę."
+        ]
+      },
+      "mittens": {
+        "label": "Ciepłe rękawiczki z jednym palcem",
+        "say": "ciepłe rękawiczki",
+        "why": [
+          "Paluszki razem w rękawiczce grzeją się nawzajem.",
+          "Żeby paluszki nie zmarzły."
+        ]
+      },
+      "gloves": {
+        "label": "Rękawiczki",
+        "say": "rękawiczki",
+        "why": [
+          "Rano rączki marzną.",
+          "Rękawiczki i dłonie są ciepłe."
+        ]
+      },
+      "warmSocks": {
+        "label": "Ciepłe skarpetki",
+        "say": "ciepłe skarpetki",
+        "why": [
+          "Ciepłe stopy — i tobie ciepło.",
+          "Wełniane skarpetki grzeją najlepiej."
+        ]
+      },
+      "winterBoots": {
+        "label": "Ciepłe zimowe buty",
+        "say": "ciepłe zimowe buty",
+        "why": [
+          "Żeby stopy nie zmarzły na śniegu.",
+          "Zimowe buty z ciepłą wyściółką."
+        ]
+      },
+      "warmBoots": {
+        "label": "Ciepłe pełne buty",
+        "say": "ciepłe pełne buty",
+        "why": [
+          "Jest zimno — stopy potrzebują ciepłych butów.",
+          "Pełne buty nie wpuszczą zimna."
+        ]
+      },
+      "waterproofBoots": {
+        "label": "Buty, które nie przemakają",
+        "say": "buty, które nie przemakają",
+        "why": [
+          "Woda i mokry śnieg nie dostaną się do stóp.",
+          "Żeby skarpetki zostały suche."
+        ]
+      },
+      "rainBoots": {
+        "label": "Kalosze",
+        "say": "kalosze",
+        "why": [
+          "Można nawet skakać po kałużach!",
+          "W kaloszach stopy są suche."
+        ]
+      },
+      "closedShoes": {
+        "label": "Pełne buty",
+        "say": "pełne buty",
+        "why": [
+          "Jest chłodno — palce potrzebują pełnych butów.",
+          "Buty, żeby stopy nie zmarzły."
+        ]
+      },
+      "sneakers": {
+        "label": "Adidasy",
+        "say": "adidasy",
+        "why": [
+          "Wygodnie biegać i się bawić.",
+          "Lekkie i wygodne."
+        ]
+      },
+      "sandals": {
+        "label": "Lekkie buty albo sandały",
+        "say": "lekkie buty",
+        "why": [
+          "W upale stopy muszą oddychać.",
+          "Lekkie buty, żeby stopy się nie spociły."
+        ]
+      },
+      "umbrella": {
+        "label": "Parasolka",
+        "say": "parasolkę",
+        "why": [
+          "Rozłóż ją nad sobą i deszcz nie straszny.",
+          "Weź parasolkę, żeby nie zmoknąć."
+        ]
+      },
+      "sunglasses": {
+        "label": "Okulary przeciwsłoneczne",
+        "say": "okulary przeciwsłoneczne",
+        "why": [
+          "Słońce jest jasne — oczy potrzebują ochrony.",
+          "Żeby nie mrużyć oczu od słońca."
+        ]
+      },
+      "sunscreen": {
+        "label": "Krem z filtrem",
+        "say": "krem z filtrem",
+        "why": [
+          "Żeby słońce nie poparzyło skóry.",
+          "Poproś dorosłych, żeby posmarowali ci nosek i ramiona."
+        ]
+      },
+      "water": {
+        "label": "Butelka wody",
+        "say": "butelkę wody",
+        "why": [
+          "W upale trzeba częściej pić.",
+          "Łyk wody i znów są siły."
+        ]
+      },
+      "reflector": {
+        "label": "Odblask",
+        "say": "odblask",
+        "why": [
+          "Jest jeszcze ciemno — tak kierowcy cię zobaczą.",
+          "Świeci w światłach samochodów."
+        ]
+      }
+    },
+    "speech": {
+      "wear": "Załóż {list}.",
+      "head": "Na głowę — {list}.",
+      "neck": "Na szyję — {list}.",
+      "hands": "Na ręce — {list}.",
+      "feet": "Na nogi — {list}.",
+      "take": "Weź ze sobą {list}."
     },
     "notes": {
       "frost": "Siarczysty mróz: na dworze bądź krótko i pilnuj, żeby nosek i policzki były zakryte.",

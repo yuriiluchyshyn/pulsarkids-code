@@ -2,7 +2,7 @@ import type { LangCode } from '@/core/language';
 import { fill } from '@/core/language/fill';
 import type { ClockAnswer, Journal, JournalAnswer, JournalGame, JournalOutcome, JournalStep } from '@/core/game/journal/types';
 import { observationTexts } from '../grammar';
-import { adviseFor, ITEM_ICONS, NOTE_ICONS } from './advice';
+import { adviseFor, bandOf, ITEM_ICONS, NOTE_ICONS, SLOT_OF, SLOTS } from './advice';
 import { devicePlace } from './place';
 import { sunDay } from './sun';
 import {
@@ -128,12 +128,19 @@ export const weatherJournal: JournalGame = {
     const night = weather.phase === 'night';
     const sky = night ? w.sky[weather.sky].sayNight : w.sky[weather.sky].say;
     const falls = weather.falls.map((f) => w.fall[f].say);
-    const headline = falls.length
-      ? fill(w.headlineFalls, { band: w.band[advice.band], sky, falls: joined(falls, w.and) })
-      : fill(w.headline, { band: w.band[advice.band], sky });
+    // The headline tells the thermometer's day («+3° — холодно»); the clothes are for how it feels (wet is colder).
+    const band = w.band[bandOf(weather.temp)];
+    const headline = falls.length ? fill(w.headlineFalls, { band, sky, falls: joined(falls, w.and) }) : fill(w.headline, { band, sky });
+    // Said aloud as sentences, a slot each: «Вдягни футболку і шорти. На голову — кепку. На ноги — легке взуття.»
+    const said = SLOTS.flatMap((slot) => {
+      const things = advice.items.filter((item) => SLOT_OF[item] === slot).map((item) => w.items[item].say);
+      return things.length ? [fill(w.speech[slot], { list: joined(things, w.and) })] : [];
+    });
+    const speech = [headline, ...said, ...advice.notes.map((note) => w.notes[note])].join(' ');
     return {
       title: w.title,
       pastTitle: w.pastTitle,
+      speech,
       headline,
       lines: advice.items.map((item) => ({ icon: ITEM_ICONS[item], text: w.items[item].label, why: pickFor(day, item, w.items[item].why) })),
       notes: advice.notes.map((note) => ({ icon: NOTE_ICONS[note], text: w.notes[note] })),

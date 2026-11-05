@@ -542,3 +542,148 @@
 .board .faces li.note {
   background: linear-gradient(135deg, #bbf7d0, #4ade80);
 }
+/* An observation's page (`build/extras.ts`, `observationPage`): its steps, and one example morning on the game's light board. */
+.obs-steps {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: obs;
+}
+.obs-steps > li {
+  position: relative;
+  padding: 16px 16px 16px 58px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  counter-increment: obs;
+}
+.obs-steps > li::before {
+  content: counter(obs);
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 800;
+  line-height: 30px;
+  text-align: center;
+}
+.obs-steps h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+.obs-steps p {
+  margin: 0;
+  color: var(--soft);
+}
+.obs-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.obs-options figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 112px;
+  margin: 0;
+  padding: 10px 6px;
+  border-radius: 18px;
+  background: #f5f3ff;
+  color: #1e1b4b;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.obs-clock {
+  width: 150px;
+  margin-top: 12px;
+}
+.obs-clock svg,
+.obs-clock-small svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.obs-pic {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+}
+span.obs-pic {
+  font-size: 2.4rem;
+  line-height: 52px;
+  text-align: center;
+}
+.obs-example {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  background: #f5f3ff;
+  color: #1e1b4b;
+}
+.obs-example h3 {
+  margin: 14px 0 8px;
+}
+.obs-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.obs-clock-small {
+  width: 64px;
+}
+.obs-temp {
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: #0f172a;
+  font-weight: 800;
+}
+.obs-time {
+  font-weight: 700;
+}
+.obs-headline {
+  margin: 12px 0 0;
+  font-weight: 700;
+}
+.obs-wear,
+.obs-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.obs-notes {
+  margin-top: 10px;
+  grid-template-columns: 1fr;
+}
+.obs-wear li,
+.obs-notes li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #fff;
+}
+.obs-notes li {
+  background: #fef3c7;
+}
+.obs-wear li span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.obs-wear small {
+  color: #4c4a7a;
+}

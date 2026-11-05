@@ -1,13 +1,14 @@
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
-import { isFreePlay } from '@/core/game/kernel/gameConfig';
+import { isFreePlay, isJournal } from '@/core/game/kernel/gameConfig';
 import { pathKey, subSteps } from '@/core/child/progress/path';
 import { playsKey } from '@/core/child/progress/plays';
 import { keyBalance, keysEarned, type GameProgress } from './world';
 
 /** How far the child is in every game of the catalog — what the world's rules are fed with. */
 export function gamesProgress(progress: Record<string, number>): GameProgress[] {
+  // Observations (journal games) are not games played: they bring artifacts, never keys of knowledge.
   return moduleRegistry.getAll().flatMap((module) =>
-    module.subCategories.map((sub) => ({
+    module.subCategories.filter((sub) => !isJournal(sub)).map((sub) => ({
       id: pathKey(module.id, sub.id),
       free: isFreePlay(sub),
       steps: subSteps(sub),

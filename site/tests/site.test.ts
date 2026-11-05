@@ -140,7 +140,7 @@ test('every text of the dictionary is used — by the page, or by the form’s s
         else if (!/^(mechanics|langNames|seoTitle|focus)\./.test(asked) && !games.includes(`'${asked}'`) && !inPage.has(`catalog.${asked}`)) unused.push(`catalog.${asked}`);
       } else if (prefix.startsWith('pricing.') || prefix === 'pricingMeta.') {
         if (!askedByPricing(`${prefix}${key}`) && !inPage.has(`${prefix}${key}`)) unused.push(`${prefix}${key}`);
-      } else if (/^(qa|aboutPage|guides|sheets)\./.test(prefix)) {
+      } else if (/^(qa|aboutPage|guides|sheets|observations)\./.test(prefix)) {
         // The pages beside the games (`build/extras.ts`) ask for their sections by name; `{{sheets.all}}` and the like stand in the footers too.
       } else if (prefix === 'legalMeta.') assert.ok(LEGAL_DOCS.some((doc) => doc === key), `legalMeta.${key} is a legal text`);
       else if (prefix === 'js.' ? !scripts.includes(`words.${key}`) : !inPage.has(`${prefix}${key}`)) unused.push(`${prefix}${key}`);

@@ -3,7 +3,7 @@
     "steps": {
       "time": {
         "ask": "What time is it now? Look at a clock and set the hands the same way.",
-        "note": "The short hand shows the hours, the long hand the minutes. Move them with your finger."
+        "note": "Short hand — hours, long hand — minutes."
       },
       "sky": {
         "ask": "Look out of the window. What do you see in the sky?",
@@ -15,7 +15,7 @@
       },
       "temp": {
         "ask": "What is the temperature outside? Look at the thermometer by the window.",
-        "note": "Move the slider or tap minus and plus."
+        "note": "Slide the thermometer up or down with your finger, or tap plus and minus."
       }
     },
     "phase": {
@@ -28,15 +28,42 @@
       "day": "The Sun does not set today — it is the polar day"
     },
     "sky": {
-      "clear": { "label": "Bright sunshine", "night": "Clear sky, the Moon is out", "say": "clear", "sayNight": "the sky is clear" },
-      "partly": { "label": "Sun and clouds", "night": "The Moon and clouds", "say": "the Sun peeks out from behind the clouds", "sayNight": "there are the Moon and some clouds" },
-      "cloudy": { "label": "Only clouds, no Sun", "night": "Only clouds", "say": "cloudy", "sayNight": "cloudy" }
+      "clear": {
+        "label": "Bright sunshine",
+        "night": "Clear sky, the Moon is out",
+        "say": "clear",
+        "sayNight": "the sky is clear"
+      },
+      "partly": {
+        "label": "Sun and clouds",
+        "night": "The Moon and clouds",
+        "say": "the Sun peeks out from behind the clouds",
+        "sayNight": "there are the Moon and some clouds"
+      },
+      "cloudy": {
+        "label": "Only clouds, no Sun",
+        "night": "Only clouds",
+        "say": "cloudy",
+        "sayNight": "cloudy"
+      }
     },
     "fall": {
-      "rain": { "label": "Rain", "say": "rain" },
-      "snow": { "label": "Snow", "say": "snow" },
-      "hail": { "label": "Hail", "say": "hail" },
-      "none": { "label": "Nothing is falling", "say": "" }
+      "rain": {
+        "label": "Rain",
+        "say": "rain"
+      },
+      "snow": {
+        "label": "Snow",
+        "say": "snow"
+      },
+      "hail": {
+        "label": "Hail",
+        "say": "hail"
+      },
+      "none": {
+        "label": "Nothing is falling",
+        "say": ""
+      }
     },
     "band": {
       "bitter": "bitterly cold",
@@ -55,40 +82,286 @@
     "title": "What to wear today?",
     "pastTitle": "How to dress on a day like that",
     "items": {
-      "thermal": { "label": "Thermal underwear", "why": ["A thin layer under your clothes keeps the warmth close.", "Warm underwear under your jumper, and the frost is nothing."] },
-      "winterJacket": { "label": "A warm winter coat or snowsuit", "why": ["So the frost cannot get to you.", "Zip it all the way up to your chin."] },
-      "warmJacket": { "label": "A warm jacket", "why": ["It is cold this morning — a warm jacket helps.", "Zip up so the wind stays out."] },
-      "jacket": { "label": "A jacket", "why": ["It is chilly — you would be cold without one.", "A jacket keeps the wind off."] },
-      "lightJacket": { "label": "A light jacket or a hoodie", "why": ["Fresh in the morning, and you can take it off later.", "When it gets warm, tie it round your waist."] },
-      "raincoat": { "label": "A raincoat", "why": ["The rain runs off and your clothes stay dry.", "With the hood up the drops cannot reach you."] },
-      "sweater": { "label": "A warm jumper", "why": ["One more warm layer under your coat.", "Cosy as a nest."] },
-      "longSleeve": { "label": "A long-sleeved top", "why": ["Arms stay warm.", "Not too cold, not too hot."] },
-      "tshirt": { "label": "A T-shirt", "why": ["It is warm — a T-shirt is enough.", "Something light, so you do not get too hot."] },
-      "snowPants": { "label": "Waterproof trousers", "why": ["Fall in the snow and play — they will not get wet.", "Snow will not stick or soak through."] },
-      "warmTrousers": { "label": "Warm trousers", "why": ["Legs get cold too — give them warm trousers.", "Trousers with a warm lining."] },
-      "trousers": { "label": "Trousers", "why": ["Long trousers keep your legs warm.", "Trousers keep the wind off your legs."] },
-      "shorts": { "label": "Shorts or light trousers", "why": ["Legs feel light in the heat.", "It is warm — shorts are fine."] },
-      "warmHat": { "label": "A warm hat that covers your ears", "why": ["Ears feel the frost first.", "Pull the hat down over your ears."] },
-      "hat": { "label": "A hat", "why": ["It is cold — your head needs a hat.", "A hat keeps the warmth in."] },
-      "lightHat": { "label": "A light hat", "why": ["Grey and chilly — a little hat helps.", "A thin hat against the breeze."] },
-      "cap": { "label": "A cap or sun hat", "why": ["So the Sun does not get too hot on your head.", "The peak shades your eyes."] },
-      "mask": { "label": "A face mask or balaclava", "why": ["So the frost does not nip your nose and cheeks.", "Cover your nose and cheeks from the frost."] },
-      "scarf": { "label": "A scarf", "why": ["Your neck likes to be warm too.", "A scarf keeps the cold out of your coat."] },
-      "mittens": { "label": "Warm mittens", "why": ["Fingers together in a mitten keep each other warm.", "So your fingers do not get cold."] },
-      "gloves": { "label": "Gloves", "why": ["Hands get cold in the morning.", "Gloves on, and your palms stay warm."] },
-      "warmSocks": { "label": "Warm socks", "why": ["Warm feet, warm you.", "Woolly socks are the warmest."] },
-      "winterBoots": { "label": "Warm winter boots", "why": ["So your feet do not freeze in the snow.", "Winter boots with a warm lining."] },
-      "warmBoots": { "label": "Warm closed shoes", "why": ["It is cold — your feet need warm shoes.", "Closed shoes keep the cold out."] },
-      "waterproofBoots": { "label": "Shoes that keep water out", "why": ["Water and wet snow cannot get to your feet.", "So your socks stay dry."] },
-      "rainBoots": { "label": "Rubber boots", "why": ["You can even jump in puddles!", "Feet stay dry in wellies."] },
-      "closedShoes": { "label": "Closed shoes", "why": ["It is chilly — toes need closed shoes.", "Shoes that keep your feet warm."] },
-      "sneakers": { "label": "Trainers", "why": ["Good for running and playing.", "Light and comfy."] },
-      "sandals": { "label": "Light shoes or sandals", "why": ["In the heat feet need air.", "Light shoes so your feet do not get sweaty."] },
-      "umbrella": { "label": "An umbrella", "why": ["Open it over you and the rain is nothing.", "Take an umbrella so you do not get wet."] },
-      "sunglasses": { "label": "Sunglasses", "why": ["The Sun is bright — your eyes need shade.", "So you do not have to squint."] },
-      "sunscreen": { "label": "Sun cream", "why": ["So the Sun does not burn your skin.", "Ask a grown-up to put some on your nose and shoulders."] },
-      "water": { "label": "A bottle of water", "why": ["In the heat you need to drink more often.", "A sip of water and you are full of energy again."] },
-      "reflector": { "label": "A reflector", "why": ["It is still dark — this way drivers can see you.", "It shines in the headlights."] }
+      "thermal": {
+        "label": "Thermal underwear",
+        "say": "thermal underwear",
+        "why": [
+          "A thin layer under your clothes keeps the warmth close.",
+          "Warm underwear under your jumper, and the frost is nothing."
+        ]
+      },
+      "winterJacket": {
+        "label": "A warm winter coat or snowsuit",
+        "say": "a warm winter coat",
+        "why": [
+          "So the frost cannot get to you.",
+          "Zip it all the way up to your chin."
+        ]
+      },
+      "warmJacket": {
+        "label": "A warm jacket",
+        "say": "a warm jacket",
+        "why": [
+          "It is cold this morning — a warm jacket helps.",
+          "Zip up so the wind stays out."
+        ]
+      },
+      "jacket": {
+        "label": "A jacket",
+        "say": "a jacket",
+        "why": [
+          "It is chilly — you would be cold without one.",
+          "A jacket keeps the wind off."
+        ]
+      },
+      "lightJacket": {
+        "label": "A light jacket or a hoodie",
+        "say": "a light jacket",
+        "why": [
+          "Fresh in the morning, and you can take it off later.",
+          "When it gets warm, tie it round your waist."
+        ]
+      },
+      "raincoat": {
+        "label": "A raincoat",
+        "say": "a raincoat",
+        "why": [
+          "The rain runs off and your clothes stay dry.",
+          "With the hood up the drops cannot reach you."
+        ]
+      },
+      "sweater": {
+        "label": "A warm jumper",
+        "say": "a warm jumper",
+        "why": [
+          "One more warm layer under your coat.",
+          "Cosy as a nest."
+        ]
+      },
+      "longSleeve": {
+        "label": "A long-sleeved top",
+        "say": "a long-sleeved top",
+        "why": [
+          "Arms stay warm.",
+          "Not too cold, not too hot."
+        ]
+      },
+      "tshirt": {
+        "label": "A T-shirt",
+        "say": "a T-shirt",
+        "why": [
+          "It is warm — a T-shirt is enough.",
+          "Something light, so you do not get too hot."
+        ]
+      },
+      "snowPants": {
+        "label": "Waterproof trousers",
+        "say": "waterproof trousers",
+        "why": [
+          "Fall in the snow and play — they will not get wet.",
+          "Snow will not stick or soak through."
+        ]
+      },
+      "warmTrousers": {
+        "label": "Warm trousers",
+        "say": "warm trousers",
+        "why": [
+          "Legs get cold too — give them warm trousers.",
+          "Trousers with a warm lining."
+        ]
+      },
+      "trousers": {
+        "label": "Trousers",
+        "say": "trousers",
+        "why": [
+          "Long trousers keep your legs warm.",
+          "Trousers keep the wind off your legs."
+        ]
+      },
+      "shorts": {
+        "label": "Shorts or light trousers",
+        "say": "shorts",
+        "why": [
+          "Legs feel light in the heat.",
+          "It is warm — shorts are fine."
+        ]
+      },
+      "warmHat": {
+        "label": "A warm hat that covers your ears",
+        "say": "a warm hat over your ears",
+        "why": [
+          "Ears feel the frost first.",
+          "Pull the hat down over your ears."
+        ]
+      },
+      "hat": {
+        "label": "A hat",
+        "say": "a hat",
+        "why": [
+          "It is cold — your head needs a hat.",
+          "A hat keeps the warmth in."
+        ]
+      },
+      "lightHat": {
+        "label": "A light hat",
+        "say": "a light hat",
+        "why": [
+          "Grey and chilly — a little hat helps.",
+          "A thin hat against the breeze."
+        ]
+      },
+      "cap": {
+        "label": "A cap or sun hat",
+        "say": "a cap",
+        "why": [
+          "So the Sun does not get too hot on your head.",
+          "The peak shades your eyes."
+        ]
+      },
+      "mask": {
+        "label": "A face mask or balaclava",
+        "say": "a face mask",
+        "why": [
+          "So the frost does not nip your nose and cheeks.",
+          "Cover your nose and cheeks from the frost."
+        ]
+      },
+      "scarf": {
+        "label": "A scarf",
+        "say": "a scarf",
+        "why": [
+          "Your neck likes to be warm too.",
+          "A scarf keeps the cold out of your coat."
+        ]
+      },
+      "mittens": {
+        "label": "Warm mittens",
+        "say": "warm mittens",
+        "why": [
+          "Fingers together in a mitten keep each other warm.",
+          "So your fingers do not get cold."
+        ]
+      },
+      "gloves": {
+        "label": "Gloves",
+        "say": "gloves",
+        "why": [
+          "Hands get cold in the morning.",
+          "Gloves on, and your palms stay warm."
+        ]
+      },
+      "warmSocks": {
+        "label": "Warm socks",
+        "say": "warm socks",
+        "why": [
+          "Warm feet, warm you.",
+          "Woolly socks are the warmest."
+        ]
+      },
+      "winterBoots": {
+        "label": "Warm winter boots",
+        "say": "warm winter boots",
+        "why": [
+          "So your feet do not freeze in the snow.",
+          "Winter boots with a warm lining."
+        ]
+      },
+      "warmBoots": {
+        "label": "Warm closed shoes",
+        "say": "warm closed shoes",
+        "why": [
+          "It is cold — your feet need warm shoes.",
+          "Closed shoes keep the cold out."
+        ]
+      },
+      "waterproofBoots": {
+        "label": "Shoes that keep water out",
+        "say": "shoes that keep water out",
+        "why": [
+          "Water and wet snow cannot get to your feet.",
+          "So your socks stay dry."
+        ]
+      },
+      "rainBoots": {
+        "label": "Rubber boots",
+        "say": "rubber boots",
+        "why": [
+          "You can even jump in puddles!",
+          "Feet stay dry in wellies."
+        ]
+      },
+      "closedShoes": {
+        "label": "Closed shoes",
+        "say": "closed shoes",
+        "why": [
+          "It is chilly — toes need closed shoes.",
+          "Shoes that keep your feet warm."
+        ]
+      },
+      "sneakers": {
+        "label": "Trainers",
+        "say": "trainers",
+        "why": [
+          "Good for running and playing.",
+          "Light and comfy."
+        ]
+      },
+      "sandals": {
+        "label": "Light shoes or sandals",
+        "say": "light shoes",
+        "why": [
+          "In the heat feet need air.",
+          "Light shoes so your feet do not get sweaty."
+        ]
+      },
+      "umbrella": {
+        "label": "An umbrella",
+        "say": "an umbrella",
+        "why": [
+          "Open it over you and the rain is nothing.",
+          "Take an umbrella so you do not get wet."
+        ]
+      },
+      "sunglasses": {
+        "label": "Sunglasses",
+        "say": "sunglasses",
+        "why": [
+          "The Sun is bright — your eyes need shade.",
+          "So you do not have to squint."
+        ]
+      },
+      "sunscreen": {
+        "label": "Sun cream",
+        "say": "sun cream",
+        "why": [
+          "So the Sun does not burn your skin.",
+          "Ask a grown-up to put some on your nose and shoulders."
+        ]
+      },
+      "water": {
+        "label": "A bottle of water",
+        "say": "a bottle of water",
+        "why": [
+          "In the heat you need to drink more often.",
+          "A sip of water and you are full of energy again."
+        ]
+      },
+      "reflector": {
+        "label": "A reflector",
+        "say": "a reflector",
+        "why": [
+          "It is still dark — this way drivers can see you.",
+          "It shines in the headlights."
+        ]
+      }
+    },
+    "speech": {
+      "wear": "Put on {list}.",
+      "head": "On your head, {list}.",
+      "neck": "Round your neck, {list}.",
+      "hands": "On your hands, {list}.",
+      "feet": "On your feet, {list}.",
+      "take": "Don’t forget to take {list}."
     },
     "notes": {
       "frost": "A hard frost: stay outside only a short while and keep your nose and cheeks covered.",

@@ -45,8 +45,9 @@ export function JournalWizard({ game, shown, said, initial, onCancel, onDone }: 
   const last = at >= steps.length - 1;
   const say = (text: string) => voice.say(text, 'selections', said);
 
-  // Each question is read as it comes.
+  // Each question is read as it comes, on a screen that starts at its top.
   useEffect(() => {
+    window.scrollTo({ top: 0 });
     voice.say(twin.speak ?? twin.ask, 'taskPrompt', said);
   }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -67,16 +68,18 @@ export function JournalWizard({ game, shown, said, initial, onCancel, onDone }: 
   };
 
   return (
-    <section className={styles.wizard} aria-label={t('journal.stepOf', { n: at + 1, total: steps.length })}>
-      <div className={styles.dots} aria-hidden>
+    <>
+      {/* The steps, under the game's name — outside the card, so the card keeps its room for the board. */}
+      <div className={styles.dots} role="img" aria-label={t('journal.stepOf', { n: at + 1, total: steps.length })}>
         {steps.map((s, i) => (
           <span key={s.id} className={cn(styles.dot, i < at && styles.dotDone, i === at && styles.dotNow)} />
         ))}
       </div>
-      <p className={styles.stepCount}>{t('journal.stepOf', { n: at + 1, total: steps.length })}</p>
-      <h2 className={styles.ask}>
-        {step.ask} <SpeakButton text={twin.speak ?? twin.ask} lang={said} size="md" />
-      </h2>
+    <section className={styles.wizard}>
+      <div className={styles.askRow}>
+        <h2 className={styles.ask}>{step.ask}</h2>
+        <SpeakButton text={twin.speak ?? twin.ask} lang={said} />
+      </div>
       {step.note && <p className={styles.note}>{step.note}</p>}
 
       <div className={styles.board} key={step.id}>
@@ -94,5 +97,6 @@ export function JournalWizard({ game, shown, said, initial, onCancel, onDone }: 
         </Button>
       </div>
     </section>
+    </>
   );
 }

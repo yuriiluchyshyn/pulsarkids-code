@@ -43,7 +43,7 @@ const NEIGHBOURS = 4;
 /** A card's word longer than this is a sentence: such cards stand one to a row, as the game lists them. */
 const MAX_TILE_LABEL = 24;
 
-export type GamesPageKind = 'index' | 'galaxy' | 'game' | 'about' | 'guide' | 'sheets' | 'sheet';
+export type GamesPageKind = 'index' | 'galaxy' | 'game' | 'about' | 'guide' | 'sheets' | 'sheet' | 'observations' | 'observation';
 
 export interface GamesPage {
   kind: GamesPageKind;
@@ -166,7 +166,7 @@ const polar = (angle: number, length: number, at = 50): [string, string] => {
 };
 
 /** The game's analogue clock (`ClockFace`): twelve numbers, the short black hand and the long red one. */
-const clockSvg = ({ h, m }: { h: number; m: number }): string => {
+export const clockSvg = ({ h, m }: { h: number; m: number }): string => {
   const ticks = Array.from({ length: 60 }, (_, i) => {
     const big = i % 5 === 0;
     const [x1, y1] = polar(i * 6, big ? 39.5 : 42);

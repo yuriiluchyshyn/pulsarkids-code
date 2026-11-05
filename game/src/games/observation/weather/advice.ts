@@ -59,6 +59,46 @@ export const ITEMS = [
 ] as const;
 export type Item = (typeof ITEMS)[number];
 
+/** Where a thing goes, for the advice said aloud: «Вдягни …. На голову — …. На ноги — …. Не забудь узяти …». */
+export const SLOTS = ['wear', 'head', 'neck', 'hands', 'feet', 'take'] as const;
+export type Slot = (typeof SLOTS)[number];
+export const SLOT_OF: Record<Item, Slot> = {
+  thermal: 'wear',
+  winterJacket: 'wear',
+  warmJacket: 'wear',
+  jacket: 'wear',
+  lightJacket: 'wear',
+  raincoat: 'wear',
+  sweater: 'wear',
+  longSleeve: 'wear',
+  tshirt: 'wear',
+  snowPants: 'wear',
+  warmTrousers: 'wear',
+  trousers: 'wear',
+  shorts: 'wear',
+  warmHat: 'head',
+  hat: 'head',
+  lightHat: 'head',
+  cap: 'head',
+  mask: 'head',
+  scarf: 'neck',
+  mittens: 'hands',
+  gloves: 'hands',
+  warmSocks: 'feet',
+  winterBoots: 'feet',
+  warmBoots: 'feet',
+  waterproofBoots: 'feet',
+  rainBoots: 'feet',
+  closedShoes: 'feet',
+  sneakers: 'feet',
+  sandals: 'feet',
+  umbrella: 'take',
+  sunglasses: 'take',
+  sunscreen: 'take',
+  water: 'take',
+  reflector: 'take',
+};
+
 export const NOTES = ['frost', 'hailWait', 'slippery', 'dark', 'shade', 'layers', 'wetSnow', 'puddles'] as const;
 export type Note = (typeof NOTES)[number];
 

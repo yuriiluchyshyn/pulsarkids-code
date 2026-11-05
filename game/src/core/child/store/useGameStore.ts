@@ -267,8 +267,8 @@ export interface GameState extends ActiveChildView, PersistableState {
   recordLevelComplete: (moduleId: string, subCategoryId: string) => void;
   /**
    * A day of a journal game noted — or noted again, which replaces it. The day's first
-   * entry brings `reward` artifacts and counts as a level played (the keys of knowledge
-   * of a free game). Returns whether it was the day's first.
+   * entry brings `reward` artifacts — and no keys of knowledge: an observation is not a
+   * game played. Returns whether it was the day's first.
    */
   saveJournalEntry: (moduleId: string, subCategoryId: string, day: string, entry: JournalEntry, reward: number) => boolean;
   /** How well a task with picture cues is known (`core/game/cues`), under its `cueKey`. */
@@ -814,14 +814,8 @@ export const useGameStore = create<GameState>()((set) => ({
         const key = journalKey(moduleId, subCategoryId);
         first = !c.journals[key]?.[day];
         const journals = withEntry(c.journals, key, day, entry);
-        if (!first) return { ...c, journals };
-        const plays = playsKey(moduleId, subCategoryId);
-        return {
-          ...c,
-          journals,
-          artifacts: c.artifacts + Math.max(0, reward),
-          progress: { ...c.progress, [plays]: (c.progress[plays] ?? 0) + 1 },
-        };
+        // Artifacts, but no level played: an observation is not a game, and brings no keys of knowledge.
+        return first ? { ...c, journals, artifacts: c.artifacts + Math.max(0, reward) } : { ...c, journals };
       }),
     );
     return first;

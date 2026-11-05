@@ -52,6 +52,7 @@ export function ClockStepView({ step, value, onChange, lang }: Props) {
     <div className={styles.clock}>
       <div className={styles.clockFace}>
         <ClockDial
+          className={styles.dialFit}
           value={{ h: time.h % 12, m: time.m }}
           onChange={(next) => onChange(toAnswer(next.h, next.m))}
           arcs={arcs}
@@ -69,21 +70,22 @@ export function ClockStepView({ step, value, onChange, lang }: Props) {
         )}
       </div>
       <div className={styles.clockButtons}>
+        {/* Hours and minutes in one row: − name + · − name +. */}
         <span className={styles.clockButtonPair}>
-          <button type="button" className={styles.roundSmall} onClick={() => shift(-60)} aria-label={t('journal.hourLess')}>
+          <button type="button" className={styles.roundTiny} onClick={() => shift(-60)} aria-label={t('journal.hourLess')}>
             −
           </button>
           <span className={styles.clockButtonName}>{t('journal.hours')}</span>
-          <button type="button" className={styles.roundSmall} onClick={() => shift(60)} aria-label={t('journal.hourMore')}>
+          <button type="button" className={styles.roundTiny} onClick={() => shift(60)} aria-label={t('journal.hourMore')}>
             +
           </button>
         </span>
         <span className={styles.clockButtonPair}>
-          <button type="button" className={styles.roundSmall} onClick={() => shift(-step.minuteStep)} aria-label={t('journal.minuteLess')}>
+          <button type="button" className={styles.roundTiny} onClick={() => shift(-step.minuteStep)} aria-label={t('journal.minuteLess')}>
             −
           </button>
           <span className={styles.clockButtonName}>{t('journal.minutes')}</span>
-          <button type="button" className={styles.roundSmall} onClick={() => shift(step.minuteStep)} aria-label={t('journal.minuteMore')}>
+          <button type="button" className={styles.roundTiny} onClick={() => shift(step.minuteStep)} aria-label={t('journal.minuteMore')}>
             +
           </button>
         </span>

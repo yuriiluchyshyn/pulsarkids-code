@@ -1,5 +1,5 @@
 import type { ModuleTexts } from '@/core/game/kernel/types';
-import type { Band, Item, Note } from '../weather/advice';
+import type { Band, Item, Note, Slot } from '../weather/advice';
 import type { Fall, Phase, Sky } from '../weather/weather';
 
 interface Ask {
@@ -25,8 +25,13 @@ export interface WeatherWords {
   and: string;
   title: string;
   pastTitle: string;
-  /** What to wear: its name, and a pool of reasons (one is told, by the day). */
-  items: Record<Item, { label: string; why: string[] }>;
+  /**
+   * What to wear: its name on the screen («Кепка або панамка»), how a sentence says it («кепку» — one thing, in the
+   * case the sentence needs, never «або»), and a pool of reasons (one is told, by the day).
+   */
+  items: Record<Item, { label: string; say: string; why: string[] }>;
+  /** The sentences of the advice said aloud, a slot each: «Вдягни {list}.», «На ноги — {list}.». */
+  speech: Record<Slot, string>;
   notes: Record<Note, string>;
   stats: Record<'coldest' | 'warmest' | Sky | Fall, string>;
 }

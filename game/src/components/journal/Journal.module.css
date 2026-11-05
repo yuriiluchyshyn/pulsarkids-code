@@ -84,21 +84,19 @@
   font-size: 1.4rem;
 }
 
-/* ---- The wizard ---- */
-.wizard {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow);
+/* ---- The wizard: the whole of a step fits one phone screen, nothing scrolls ---- */
+/* While an entry is made the screen is exactly as tall as the window (the page's own padding taken off). */
+.screenFit {
+  height: calc(100dvh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height: 420px;
+  gap: 8px;
 }
 
 .dots {
   display: flex;
   gap: 6px;
+  padding: 0 4px;
+  flex: none;
 }
 
 .dot {
@@ -116,40 +114,64 @@
   background: var(--primary);
 }
 
-.stepCount {
-  margin: 0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  opacity: 0.7;
+.wizard {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--surface-ink);
+  box-shadow: var(--shadow);
+}
+
+/* The question and its speaker share one line: the speaker never takes a row of its own. */
+.askRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: none;
 }
 
 .ask {
+  flex: 1 1 auto;
   margin: 0;
-  font-size: clamp(1.15rem, 4.6vw, 1.45rem);
-  line-height: 1.3;
+  font-size: clamp(1rem, 4.3vw, 1.3rem);
+  line-height: 1.25;
 }
 
 .note {
   margin: 0;
-  font-size: 0.95rem;
+  flex: none;
+  font-size: 0.85rem;
+  line-height: 1.3;
   opacity: 0.8;
 }
 
+/* The board takes what is left between the question and the buttons. */
 .board {
-  padding: 6px 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 0;
 }
 
 .wizardNav {
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  flex: none;
 }
 
 /* ---- Choice cards ---- */
 .choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .choicesFour {
@@ -161,8 +183,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 14px 8px;
+  gap: 6px;
+  padding: 10px 6px;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--surface-ink) 5%, var(--surface));
   color: var(--surface-ink);
@@ -185,19 +207,20 @@
   opacity: 0.85;
 }
 
+/* Pictures as big as the screen allows: the width of a column, and a share of the height. */
 .choicePicture {
-  width: clamp(64px, 20vw, 92px);
-  height: clamp(64px, 20vw, 92px);
+  width: clamp(44px, min(20vw, 11dvh), 92px);
+  height: clamp(44px, min(20vw, 11dvh), 92px);
 }
 
 .choicePicture.emojiPicture {
-  font-size: clamp(3rem, 14vw, 4.2rem);
-  line-height: clamp(64px, 20vw, 92px);
+  font-size: clamp(2.2rem, min(13vw, 7dvh), 4.2rem);
+  line-height: clamp(44px, min(20vw, 11dvh), 92px);
 }
 
 .choiceLabel {
-  font-size: 0.95rem;
-  line-height: 1.25;
+  font-size: 0.9rem;
+  line-height: 1.2;
   text-align: center;
 }
 
@@ -205,39 +228,32 @@
   position: absolute;
   top: 6px;
   right: 8px;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--primary);
   color: var(--primary-ink);
   font-weight: 900;
-  line-height: 26px;
+  line-height: 24px;
   text-align: center;
 }
 
-/* ---- A number (the thermometer) ---- */
+/* ---- A number: the value and its buttons on the left, the thermometer to drag on the right ---- */
 .number {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+}
+
+.numberSide {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  align-items: stretch;
-}
-
-.numberTop {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 18px;
-}
-
-.thermometer {
-  width: 64px;
-  height: auto;
-}
-
-/* Only the colour glides; the column moves at once (nothing here animates a size). */
-.mercury {
-  transition: fill 0.2s;
+  align-items: center;
+  gap: 14px;
 }
 
 .numberValue {
@@ -248,13 +264,13 @@
 }
 
 .numberInput {
-  width: 5.2ch;
+  width: 4.6ch;
   border: none;
   border-bottom: 4px solid var(--value-color);
   background: transparent;
   color: var(--value-color);
   font: inherit;
-  font-size: clamp(2.8rem, 13vw, 4rem);
+  font-size: clamp(2.4rem, min(12vw, 7dvh), 3.6rem);
   font-weight: 900;
   text-align: center;
   -webkit-text-stroke: 1px rgba(15, 23, 42, 0.15);
@@ -266,92 +282,128 @@
 }
 
 .numberUnit {
-  font-size: 1.6rem;
+  font-size: 1.4rem;
   font-weight: 800;
 }
 
-.slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--track, color-mix(in srgb, var(--primary) 30%, var(--surface)));
-  touch-action: none;
-}
-
-.slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #fff;
-  border: 4px solid #334155;
-  box-shadow: var(--shadow-sm);
-}
-
-.slider::-moz-range-thumb {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #fff;
-  border: 4px solid #334155;
-}
-
-.numberButtons,
-.clockButtons {
+.numberButtons {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 10px;
+}
+
+.thermometer {
+  height: 100%;
+  width: auto;
+  max-width: 46%;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.thermometer:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* Only the colour glides; the column moves at once (nothing here animates a size). */
+.mercury {
+  transition: fill 0.2s;
+}
+
+.tick,
+.tickZero {
+  font-size: 13px;
+  font-weight: 700;
+  fill: currentColor;
+  opacity: 0.75;
+}
+
+.tickZero {
+  font-weight: 900;
+  opacity: 1;
+}
+
+.tickValue {
+  font-size: 17px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
 }
 
 .round,
-.roundSmall {
+.roundSmall,
+.roundTiny {
   border-radius: 50%;
   background: color-mix(in srgb, var(--primary) 18%, var(--surface));
   color: var(--surface-ink);
   font-weight: 900;
   box-shadow: var(--shadow-sm);
+  flex: none;
 }
 
 .round {
-  width: 64px;
-  height: 64px;
-  font-size: 2rem;
+  width: 58px;
+  height: 58px;
+  font-size: 1.9rem;
 }
 
 .roundSmall {
-  width: 46px;
-  height: 46px;
-  font-size: 1.5rem;
+  width: 44px;
+  height: 44px;
+  font-size: 1.4rem;
+}
+
+.roundTiny {
+  width: 40px;
+  height: 40px;
+  font-size: 1.3rem;
 }
 
 .roundSmall:disabled {
   opacity: 0.4;
 }
 
-/* ---- The clock ---- */
+/* ---- The clock: the face takes the height that is left, the time and the buttons a row each ---- */
 .clock {
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .clockFace {
-  width: min(100%, 340px);
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.clockFace .dialFit {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
 }
 
 .clockRead {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 4px 10px;
+  flex: none;
 }
 
 .clockDigits {
-  font-size: 2.2rem;
+  font-size: 1.7rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -360,38 +412,43 @@
 .clockPhase {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 14px 4px 6px;
+  gap: 6px;
+  padding: 2px 12px 2px 4px;
   border-radius: 999px;
   border: 3px solid var(--phase, var(--ring));
+  font-size: 0.85rem;
   font-weight: 700;
 }
 
 .phasePicture {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
 }
 
 .phasePicture.emojiPicture {
-  font-size: 1.6rem;
-  line-height: 34px;
+  font-size: 1.3rem;
+  line-height: 28px;
 }
 
 .clockButtons {
-  flex-wrap: wrap;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  flex: none;
 }
 
 .clockButtonPair {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .clockButtonName {
-  min-width: 4.5em;
   text-align: center;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 /* ---- What a day means ---- */

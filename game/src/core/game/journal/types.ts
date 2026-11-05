@@ -119,6 +119,8 @@ export interface JournalOutcome {
   lines: OutcomeLine[];
   /** Small notes at the end: «Ще темно — світловідбивач допоможе тебе побачити». */
   notes: OutcomeLine[];
+  /** How the voice tells it, in whole sentences (a list read out line by line sounds like a list). Without it the lines are read. */
+  speech?: string;
 }
 
 /** How a day looks in the list of days: its pictures and its one number. */
