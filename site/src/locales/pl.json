@@ -32,7 +32,7 @@
   },
   "games": {
     "title": "{games} gier w dziewięciu galaktykach",
-    "sub": "Przedmioty to tutaj galaktyki, a gry — planety. Oto, co na nich czeka.",
+    "sub": "Przedmioty to tutaj galaktyki, a gry — planety. Oto, co na nich czeka. A z każdym ukończonym zadaniem dziecko zbiera kryształy i rozbudowuje za nie własną planetę.",
     "math": {
       "1": "Dodawanie, odejmowanie, mnożenie, dzielenie",
       "2": "Ułamki na pizzy i tortach oraz działania na ułamkach",
@@ -108,26 +108,6 @@
     "themes": "motywów graficznych",
     "languages": "języki aplikacji"
   },
-  "world": {
-    "title": "Własna planeta, która rośnie",
-    "sub": "Za każde zadanie dziecko dostaje kryształy. Co z nimi zrobi, decyduje samo — i to też jest mała lekcja.",
-    "build": {
-      "title": "Budować swój świat",
-      "text": "Kryształy można wymienić na budynki i ozdoby dla własnej planety. Najważniejsza budowla — „zamek marzeń” — odblokowuje się na końcu."
-    },
-    "goal": {
-      "title": "Albo zbierać na rodzinny cel",
-      "text": "Rodzice umawiają się z dzieckiem na prawdziwą nagrodę: „zbierzesz 500 kryształów — pieczemy razem ciasteczka”. Wydać teraz czy zbierać dalej — wybiera dziecko."
-    },
-    "stations": {
-      "title": "Stacje wiedzy",
-      "text": "Co kilka kroków w dowolnej grze na dziecko czeka klucz wiedzy. Kluczami otwiera na swojej planecie stacje: obserwatorium, bibliotekę, laboratorium liczb."
-    },
-    "theme": {
-      "title": "Ulubiony motyw",
-      "text": "Jednorożce, kosmos, dinozaury, podwodny świat, klocki, las, zima… Motyw zmienia kolory, bohatera, kryształy i to, jakie miasto wyrośnie na planecie."
-    }
-  },
   "parents": {
     "sub": "Osobne wejście dla dorosłych. Dziecko tu nie trafi — w grze po prostu go nie ma.",
     "time": {
@@ -148,7 +128,7 @@
     }
   },
   "healthy": {
-    "title": "Zdrowa grywalizacja: jak Pulsar Kids chroni przed uzależnieniem",
+    "title": "Zdrowa gra: jak Pulsar Kids pomaga dziecku w porę odpocząć",
     "sub": "Poziomy, nagrody i własna planeta są tu po to, by dziecku chciało się uczyć. Granice są wbudowane w samą grę, więc rodzice nie muszą odrywać dziecka od ekranu siłą.",
     "window": {
       "title": "Bez nieskończonych sesji",
@@ -209,7 +189,7 @@
       "text": "W panelu rodzica ustawia się długość sesji, przerwę i dzienny limit. Czas liczy serwer, więc jest taki sam na każdym urządzeniu dziecka. Dziecko nie widzi odliczania — tylko klepsydry, które powoli znikają — i zawsze kończy rozpoczęty poziom."
     },
     "habit": {
-      "title": "Czy gra może uzależniać?",
+      "title": "Czy dziecko nie spędzi przy grze zbyt dużo czasu?",
       "text": "Jest zbudowana tak, by tego unikać: nie ma nieskończonego strumienia treści, kar za pomyłki ani stoperów, które poganiają. Długość sesji, przerwę i dzienny limit ustawiają rodzice, a gdy czas się skończy, dziecko kończy poziom, a bohater spokojnie idzie odpocząć."
     },
     "ads": {
@@ -274,7 +254,6 @@
   "nav": {
     "about": "Po co",
     "games": "Gry",
-    "world": "Planeta",
     "parents": "Dla rodziców",
     "write": "Napisz wiadomość",
     "pricing": "Cennik"

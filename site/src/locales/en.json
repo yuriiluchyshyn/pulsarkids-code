@@ -32,7 +32,7 @@
   },
   "games": {
     "title": "{games} games across nine galaxies",
-    "sub": "Here subjects are galaxies and games are planets. This is what awaits on them.",
+    "sub": "Here subjects are galaxies and games are planets. This is what awaits on them. And with every task they finish, children collect crystals and use them to build up a planet of their own.",
     "math": {
       "1": "Addition, subtraction, multiplication, division",
       "2": "Fractions on pizzas and cakes, and sums with fractions",
@@ -108,26 +108,6 @@
     "themes": "visual themes",
     "languages": "app languages"
   },
-  "world": {
-    "title": "A planet of their own that keeps growing",
-    "sub": "Every task earns crystals. What to do with them is your child’s own decision — and that is a little lesson too.",
-    "build": {
-      "title": "Build a world",
-      "text": "Crystals can be traded for buildings and decorations for their own planet. The grandest of all — the “dream castle” — unlocks last."
-    },
-    "goal": {
-      "title": "Or save up for a family goal",
-      "text": "You agree on a real-life reward together: “collect 500 crystals and we bake cookies”. Spend now or keep saving — the choice is your child’s."
-    },
-    "stations": {
-      "title": "Stations of knowledge",
-      "text": "Every few steps of any game, a key of knowledge waits for the child. The keys open stations on the planet: an observatory, a library, a laboratory of numbers."
-    },
-    "theme": {
-      "title": "A favorite theme",
-      "text": "Unicorns, space, dinosaurs, the underwater world, bricks, the forest, winter… A theme changes the colors, the hero, the crystals and the city that grows on the planet."
-    }
-  },
   "parents": {
     "sub": "A separate entrance for grown-ups. Your child can’t wander in — the game simply has no door to it.",
     "time": {
@@ -148,7 +128,7 @@
     }
   },
   "healthy": {
-    "title": "Healthy gamification: how Pulsar Kids guards against addiction",
+    "title": "Healthy play: how Pulsar Kids helps a child take breaks on time",
     "sub": "Levels, rewards and a planet of their own are here to make a child want to learn. The limits are built into the game itself, so parents never have to pull a child away from the screen.",
     "window": {
       "title": "No endless sessions",
@@ -209,7 +189,7 @@
       "text": "In the parents’ area you set the session length, the break and the daily limit. The time is counted on the server, so it is the same on every device the child uses. The child sees no countdown — just hourglasses that slowly disappear — and always finishes a level already started."
     },
     "habit": {
-      "title": "Can the game become addictive?",
+      "title": "Will my child sit at the game for too long?",
       "text": "It is built to avoid that: there is no endless feed, no penalty for mistakes and no timer pushing a child on. Parents set the session length, the break and the daily limit, and when the time is up the child finishes the level and the hero calmly goes for a rest."
     },
     "ads": {
@@ -274,7 +254,6 @@
   "nav": {
     "about": "Why",
     "games": "Games",
-    "world": "Planet",
     "parents": "For parents",
     "write": "Send a message",
     "pricing": "Pricing"

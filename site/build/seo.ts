@@ -29,7 +29,7 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
   const text = (of: Dict, key: string): string => numbers(String(of[key]).replace(/<[^>]+>/g, ''));
   /** The cards of a section — each a `title` and a `text` —, as a list. */
   const cards = (of: Dict): string[] => Object.values(of).flatMap((card) => (typeof card === 'string' ? [] : [`- **${text(card, 'title')}**: ${text(card, 'text')}`]));
-  const [meta, ld, hero, about, games, world, parents, healthy, start, faq, cta] = ['meta', 'ld', 'hero', 'about', 'games', 'world', 'parents', 'healthy', 'start', 'faq', 'cta'].map(group);
+  const [meta, ld, hero, about, games, parents, healthy, start, faq, cta] = ['meta', 'ld', 'hero', 'about', 'games', 'parents', 'healthy', 'start', 'faq', 'cta'].map(group);
   /** Questions with their answers: a heading each, so one can be quoted whole. */
   const answers = Object.values(faq).flatMap((pair) => (typeof pair === 'string' ? [] : ['', `### ${text(pair, 'title')}`, '', text(pair, 'text')]));
 
@@ -61,12 +61,6 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
     '',
     text(games, 'sub'),
     ...subjects,
-    '',
-    `## ${text(world, 'title')}`,
-    '',
-    text(world, 'sub'),
-    '',
-    ...cards(world),
     '',
     `## ${text(cta, 'parents')}`,
     '',

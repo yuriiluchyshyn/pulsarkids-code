@@ -120,7 +120,6 @@
         <nav aria-label="{{header.navLabel}}">
           <a href="#about">{{nav.about}}</a>
           <a href="#games">{{nav.games}}</a>
-          <a href="#world">{{nav.world}}</a>
           <a href="#parents">{{nav.parents}}</a>
           <!-- Shown only while the owner offers the page of prices (`src/scripts/health.ts`). -->
           <a href="/{{@home}}pricing/" data-pricing-link hidden>{{nav.pricing}}</a>
@@ -339,45 +338,6 @@
               <div><b>3</b><span>{{numbers.languages}}</span></div>
               <div><b>10</b><span>{{numbers.themes}}</span></div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="world">
-        <div class="wrap">
-          <h2>{{world.title}}</h2>
-          <p class="sub">
-            {{world.sub}}
-          </p>
-          <div class="grid">
-            <article class="card">
-              <div class="icon emoji" aria-hidden="true">🏗️</div>
-              <h3>{{world.build.title}}</h3>
-              <p>
-                {{world.build.text}}
-              </p>
-            </article>
-            <article class="card">
-              <div class="icon emoji" aria-hidden="true">🎯</div>
-              <h3>{{world.goal.title}}</h3>
-              <p>
-                {{world.goal.text}}
-              </p>
-            </article>
-            <article class="card">
-              <div class="icon emoji" aria-hidden="true">🛰️</div>
-              <h3>{{world.stations.title}}</h3>
-              <p>
-                {{world.stations.text}}
-              </p>
-            </article>
-            <article class="card">
-              <div class="icon emoji" aria-hidden="true">🎨</div>
-              <h3>{{world.theme.title}}</h3>
-              <p>
-                {{world.theme.text}}
-              </p>
-            </article>
           </div>
         </div>
       </section>
