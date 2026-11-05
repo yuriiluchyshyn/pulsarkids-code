@@ -385,6 +385,12 @@
     "music": "Muzyka"
   },
   "journal": {
+    "view": "Zobacz obserwacje",
+    "start": "Zacznij obserwację",
+    "delete": "Usuń",
+    "deleteOf": "Usuń obserwację: {day}",
+    "swipeHint": "Żeby usunąć obserwację, przesuń ją palcem w lewo.",
+    "notedAt": "Zapisano: {when}",
     "add": "Dodaj obserwację",
     "edit": "Zmień dzisiejszą",
     "doneToday": "Dzisiejsza obserwacja jest już zapisana!",

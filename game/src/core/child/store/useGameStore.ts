@@ -15,7 +15,7 @@ import { DEFAULT_CURRENCY, isCurrency, type CurrencyId } from '@/core/game/conte
 import { tApp } from '@/core/translator/app';
 import { DEFAULT_LANG, isLang, type LangCode } from '@/core/language';
 import { uid } from '@/core/utils/random';
-import { journalKey, sanitizeJournals, withEntry } from '@/core/game/journal/journal';
+import { journalKey, sanitizeJournals, withEntry, withoutEntry } from '@/core/game/journal/journal';
 import type { JournalEntry, Journals } from '@/core/game/journal/types';
 // Note: no DEFAULT_THEME_ID import — a child's theme is `null` until chosen;
 // useActiveTheme resolves null → the neutral galaxy skin.
@@ -271,6 +271,11 @@ export interface GameState extends ActiveChildView, PersistableState {
    * game played. Returns whether it was the day's first.
    */
   saveJournalEntry: (moduleId: string, subCategoryId: string, day: string, entry: JournalEntry, reward: number) => boolean;
+  /**
+   * A day of a journal game taken out. The `reward` its first entry brought goes back
+   * (as far as the child still has it), or deleting and noting the day again would mint artifacts.
+   */
+  deleteJournalEntry: (moduleId: string, subCategoryId: string, day: string, reward: number) => void;
   /** How well a task with picture cues is known (`core/game/cues`), under its `cueKey`. */
   setCueCount: (key: string, count: number) => void;
   setStep: (moduleId: string, subCategoryId: string, step: number, maxSteps: number) => void;
@@ -820,6 +825,15 @@ export const useGameStore = create<GameState>()((set) => ({
     );
     return first;
   },
+
+  deleteJournalEntry: (moduleId, subCategoryId, day, reward) =>
+    set((s) =>
+      patchActive(s, (c) => {
+        const key = journalKey(moduleId, subCategoryId);
+        if (!c.journals[key]?.[day]) return c;
+        return { ...c, journals: withoutEntry(c.journals, key, day), artifacts: Math.max(0, c.artifacts - Math.max(0, reward)) };
+      }),
+    ),
 
   setCueCount: (key, count) =>
     set((s) => patchActive(s, (c) => ({ ...c, progress: { ...c.progress, [key]: count } }))),

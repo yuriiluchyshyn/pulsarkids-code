@@ -99,6 +99,15 @@ export function withEntry(journals: Journals, key: string, day: string, entry: J
   return { ...journals, [key]: trimmed({ ...(journals[key] ?? {}), [day]: entry }) };
 }
 
+/** The journals with one day's entry taken out; a journal left with no days goes too. */
+export function withoutEntry(journals: Journals, key: string, day: string): Journals {
+  const journal = journals[key];
+  if (!journal?.[day]) return journals;
+  const rest = Object.fromEntries(Object.entries(journal).filter(([d]) => d !== day));
+  const others = Object.fromEntries(Object.entries(journals).filter(([k]) => k !== key));
+  return Object.keys(rest).length > 0 ? { ...others, [key]: rest } : others;
+}
+
 /** The days of a journal, newest first. */
 export const daysNewestFirst = (journal: Journal | undefined): string[] => Object.keys(journal ?? {}).sort().reverse();
 

@@ -703,3 +703,71 @@
   font-size: 1.6rem;
   line-height: 36px;
 }
+
+/* ---- The home of a journal: two ways in ---- */
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--surface-ink);
+  box-shadow: var(--shadow);
+}
+
+/* When an entry was noted: the device's clock at «Done». */
+.notedAt {
+  margin: 0 0 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  align-self: flex-start;
+  display: inline-block;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* ---- A day swiped to the left shows «delete» ---- */
+.swipeHint {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+  color: var(--text);
+}
+
+.swipeRow {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.swipeContent {
+  position: relative;
+  /* Up and down stay the page's; left and right are the row's. */
+  touch-action: pan-y;
+}
+
+.swipeDelete {
+  z-index: 1;
+  transition: transform 0.2s ease;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: var(--radius);
+  background: #e5484d;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+/* While the finger is on the row «delete» follows it with no delay. */
+.swiping {
+  transition: none;
+}

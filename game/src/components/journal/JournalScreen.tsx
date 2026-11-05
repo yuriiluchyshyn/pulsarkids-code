@@ -3,7 +3,7 @@ import type { LearningModule, SubCategory } from '@/core/game/kernel/types';
 import type { JournalAnswer, JournalEntry, JournalGame } from '@/core/game/journal/types';
 import { dayKey, isOpen, journalKey, streakOf } from '@/core/game/journal/journal';
 import { speaks } from '@/core/game/kernel/types';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { TIP_PREFIX, useGameStore } from '@/core/child/store/useGameStore';
 import { useLang, useT, useVoiceLang } from '@/core/translator';
 import { voice, useVoiceStopsOnLeave } from '@/core/audio/voice';
 import { useSound } from '@/core/audio/useSound';
@@ -15,7 +15,6 @@ import { SpeakButton } from '@/components/templates/SpeakButton';
 import { JournalWizard } from './JournalWizard';
 import { JournalHistory, dayName } from './JournalHistory';
 import { JournalOutcomeView } from './JournalOutcomeView';
-import { JournalPicture } from './JournalPicture';
 import { cn } from '@/core/utils/cn';
 import header from '@/components/game/GameScreen/GameHeader.module.css';
 import styles from './Journal.module.css';
@@ -26,7 +25,7 @@ interface Props {
   onExit: () => void;
 }
 
-type View = { kind: 'home' } | { kind: 'wizard' } | { kind: 'done'; day: string; reward: number };
+type View = { kind: 'home' } | { kind: 'intro' } | { kind: 'wizard' } | { kind: 'done'; day: string; reward: number } | { kind: 'history' };
 
 /** What an outcome says aloud: its headline, its title and the things to wear. */
 function spokenOutcome(game: JournalGame, entry: JournalEntry, lang: Parameters<JournalGame['outcome']>[1], day: string): string {
@@ -34,11 +33,18 @@ function spokenOutcome(game: JournalGame, entry: JournalEntry, lang: Parameters<
   return outcome.speech ?? [outcome.headline, outcome.title, ...outcome.lines.map((l) => l.text)].filter(Boolean).join(' ');
 }
 
+/** «Записано: четвер, 5 листопада, 08:14» — when an entry was made, by the device's clock. */
+const notedAt = (at: string, lang: string): string => {
+  const when = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(at));
+  return when.charAt(0).toLocaleUpperCase(lang) + when.slice(1);
+};
+
 /**
- * The screen of every journal game (`core/game/journal`): today — the button that starts
- * an entry, or what today's entry says — and below it the days noted before. An entry is
- * made step by step (`JournalWizard`), then its meaning is shown and read aloud. Opens
- * instead of the task shell for a game with `journal` (`GamePage`).
+ * The screen of every journal game (`core/game/journal`): two ways in — «add an observation»
+ * and «view the observations». The first add tells what the game is (read aloud, once per
+ * child: a `tip:` key, so a parent's «show the tips again» brings it back); after that it goes
+ * straight to the steps (`JournalWizard`). An entry's meaning is shown and read aloud; a day
+ * of the list can be swiped away. Opens instead of the task shell for a game with `journal` (`GamePage`).
  */
 export function JournalScreen({ module, sub, onExit }: Props) {
   const t = useT();
@@ -50,6 +56,10 @@ export function JournalScreen({ module, sub, onExit }: Props) {
   const key = journalKey(module.id, sub.id);
   const journal = useGameStore((s) => s.journals[key]) ?? {};
   const saveEntry = useGameStore((s) => s.saveJournalEntry);
+  const deleteEntry = useGameStore((s) => s.deleteJournalEntry);
+  const introTip = `journal-intro:${key}`;
+  const introSeen = useGameStore((s) => s.treasures.includes(`${TIP_PREFIX}${introTip}`));
+  const markTipSeen = useGameStore((s) => s.markTipSeen);
   const theme = useActiveTheme();
   const { play } = useSound();
   useVoiceStopsOnLeave();
@@ -70,10 +80,22 @@ export function JournalScreen({ module, sub, onExit }: Props) {
   const streak = streakOf(journal, today);
   const empty = Object.keys(journal).length === 0;
 
-  // A first visit: what this game is, read aloud.
-  useEffect(() => {
-    if (empty && sub.intro) voice.say(sub.intro, 'taskIntro', shown);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // What this game is is told before the first entry only: a child who has noted a day already knows.
+  const add = () => {
+    if (sub.intro && !introSeen && empty) {
+      markTipSeen(introTip);
+      setView({ kind: 'intro' });
+      voice.say(sub.intro, 'taskIntro', shown);
+      return;
+    }
+    voice.stop();
+    setView({ kind: 'wizard' });
+  };
+
+  const home = () => {
+    voice.stop();
+    setView({ kind: 'home' });
+  };
 
   const finish = (answers: Record<string, JournalAnswer>) => {
     const at = new Date();
@@ -110,10 +132,7 @@ export function JournalScreen({ module, sub, onExit }: Props) {
           shown={shown}
           said={said}
           initial={todays?.answers}
-          onCancel={() => {
-            voice.stop();
-            setView({ kind: 'home' });
-          }}
+          onCancel={home}
           onDone={finish}
         />
       )}
@@ -129,61 +148,66 @@ export function JournalScreen({ module, sub, onExit }: Props) {
               </strong>
             </p>
           )}
-          <Button block icon="📒" onClick={() => setView({ kind: 'home' })}>
+          <Button block icon="📒" onClick={() => setView({ kind: 'history' })}>
             {t('journal.toJournal')}
           </Button>
         </section>
       )}
 
+      {view.kind === 'intro' && (
+        <section className={styles.home}>
+          {sub.intro && (
+            <p className={styles.intro}>
+              {sub.intro} <SpeakButton text={sub.intro} lang={shown} />
+            </p>
+          )}
+          <Button block size="lg" icon="➕" onClick={() => setView({ kind: 'wizard' })}>
+            {t('journal.start')}
+          </Button>
+          <Button variant="ghost" block onClick={home}>
+            {t('journal.back')}
+          </Button>
+        </section>
+      )}
+
       {view.kind === 'home' && (
+        <section className={styles.home}>
+          {todays && <p className={styles.todayTitle}>{t('journal.doneToday')}</p>}
+          {open ? (
+            <Button block size="lg" icon={todays ? '✏️' : '➕'} onClick={add}>
+              {todays ? t('journal.edit') : t('journal.add')}
+            </Button>
+          ) : (
+            <p className={styles.closed}>
+              <span className="emoji" aria-hidden>
+                🌙
+              </span>{' '}
+              {t('journal.closed', { hour: game.opensUntil ?? 0 })}
+            </p>
+          )}
+          {/* Closed before the first entry: what the game is, to read now and do tomorrow morning. */}
+          {!open && empty && sub.intro && <p className={styles.intro}>{sub.intro}</p>}
+          <Button variant="accent" block size="lg" icon="📒" disabled={empty} onClick={() => setView({ kind: 'history' })}>
+            {t('journal.view')}
+          </Button>
+        </section>
+      )}
+
+      {view.kind === 'history' && (
         <>
-          <section className={styles.today}>
-            {todays ? (
-              <>
-                <p className={styles.todayTitle}>{t('journal.doneToday')}</p>
-                <button type="button" className={styles.todayCard} onClick={() => openDay(today)}>
-                  <span className={styles.dayIcons}>
-                    {game.summary(todays, shown).icons.map((icon, i) => (
-                      <JournalPicture key={`${icon}-${i}`} icon={icon} className={styles.todayIcon} />
-                    ))}
-                  </span>
-                  <span className={styles.todayWhat}>{game.outcome(todays, shown, today).title}</span>
-                  <span className="emoji" aria-hidden>
-                    👉
-                  </span>
-                </button>
-                {open && (
-                  <Button variant="ghost" block icon="✏️" onClick={() => setView({ kind: 'wizard' })}>
-                    {t('journal.edit')}
-                  </Button>
-                )}
-              </>
-            ) : open ? (
-              <>
-                {empty && sub.intro && (
-                  <p className={styles.intro}>
-                    {sub.intro} <SpeakButton text={sub.intro} lang={shown} />
-                  </p>
-                )}
-                <Button block size="lg" icon="➕" onClick={() => setView({ kind: 'wizard' })}>
-                  {t('journal.add')}
-                </Button>
-              </>
-            ) : (
-              <p className={styles.closed}>
-                <span className="emoji" aria-hidden>
-                  🌙
-                </span>{' '}
-                {t('journal.closed', { hour: game.opensUntil ?? 0 })}
-              </p>
-            )}
-          </section>
-          {empty && !open && sub.intro && <p className={styles.intro}>{sub.intro}</p>}
-          <JournalHistory game={game} journal={journal} lang={shown} today={today} streak={streak} onOpen={openDay} />
+          <Button variant="ghost" block icon="⬅️" onClick={home}>
+            {t('journal.back')}
+          </Button>
+          <JournalHistory game={game} journal={journal} lang={shown} today={today} streak={streak} onOpen={openDay} onDelete={(day) => {
+              deleteEntry(module.id, sub.id, day, game.reward);
+              // The last day gone: nothing is left to look at.
+              if (Object.keys(journal).length <= 1) home();
+            }} />
         </>
       )}
 
       <Modal open={opened !== null && Boolean(journal[opened ?? ''])} onClose={() => setOpened(null)} title={opened ? (opened === today ? t('journal.today') : dayName(opened, shown)) : ''} icon={sub.icon}>
+        {opened && journal[opened] && <p className={styles.notedAt}>🕒 {t('journal.notedAt', { when: notedAt(journal[opened].at, shown) })}</p>}
         {opened && journal[opened] && (
           <JournalOutcomeView
             outcome={game.outcome(journal[opened], shown, opened)}

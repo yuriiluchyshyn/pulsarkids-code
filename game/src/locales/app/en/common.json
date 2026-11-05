@@ -361,6 +361,12 @@
     "music": "Music"
   },
   "journal": {
+    "view": "View observations",
+    "start": "Start observing",
+    "delete": "Delete",
+    "deleteOf": "Delete the observation: {day}",
+    "swipeHint": "To delete an observation, swipe it to the left.",
+    "notedAt": "Noted: {when}",
     "add": "Add an observation",
     "edit": "Change today’s",
     "doneToday": "Today’s observation is in!",
