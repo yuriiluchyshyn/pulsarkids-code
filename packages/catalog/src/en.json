@@ -9193,5 +9193,101 @@
     ]
    }
   ]
+ },
+ {
+  "id": "observation",
+  "icon": "🔍",
+  "title": "Observation",
+  "games": [
+   {
+    "id": "observation:weather",
+    "sub": "weather",
+    "icon": "🌦️",
+    "title": "Weather",
+    "blurb": "Every morning look out of the window: what time it is, whether the Sun is shining, whether rain or snow is falling and how many degrees the thermometer shows — and find out what to wear.",
+    "intro": "You are a real weather watcher! Every morning, before eleven, look at the clock, out of the window and at the thermometer, and note what you see. I will tell you what to wear and keep your notes, so later you can see how the weather changes day after day.",
+    "stars": [
+     2,
+     3
+    ],
+    "kind": "free",
+    "steps": 1,
+    "tasksPerLevel": 6,
+    "mechanics": [
+     "UI_JOURNAL"
+    ],
+    "samples": [
+     {
+      "step": 1,
+      "prompt": "What time is it now? Look at a clock and set the hands the same way.",
+      "picture": {
+       "clock": {
+        "h": 7,
+        "m": 40
+       }
+      }
+     },
+     {
+      "step": 1,
+      "prompt": "Look out of the window. What do you see in the sky?",
+      "cards": [
+       {
+        "art": "journal:sun",
+        "label": "Bright sunshine"
+       },
+       {
+        "art": "journal:sunCloud",
+        "label": "Sun and clouds"
+       },
+       {
+        "art": "journal:cloud",
+        "label": "Only clouds, no Sun"
+       }
+      ],
+      "answers": [
+       "Bright sunshine",
+       "Sun and clouds",
+       "Only clouds, no Sun"
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "Is anything falling from the sky?",
+      "cards": [
+       {
+        "art": "journal:rain",
+        "label": "Rain"
+       },
+       {
+        "art": "journal:snow",
+        "label": "Snow"
+       },
+       {
+        "art": "journal:hail",
+        "label": "Hail"
+       },
+       {
+        "art": "journal:noFall",
+        "label": "Nothing is falling"
+       }
+      ],
+      "answers": [
+       "Rain",
+       "Snow",
+       "Hail",
+       "Nothing is falling"
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "What is the temperature outside? Look at the thermometer by the window.",
+      "picture": {
+       "emoji": "🌡️",
+       "label": "-40…+45 °C"
+      }
+     }
+    ]
+   }
+  ]
  }
 ]

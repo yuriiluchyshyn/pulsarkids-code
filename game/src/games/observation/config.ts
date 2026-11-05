@@ -1,3 +1,4 @@
+import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { SubjectDef } from '../shared/templateModule';
 import type { JournalCard } from '../shared/journalModule';
 import { observationTexts } from './grammar';
@@ -36,6 +37,7 @@ export const GAMES: JournalCard[] = [
     publishDate: RELEASE,
     // The contract asks for it; a journal has no levels, so nothing reads it.
     tasksPerLevel: 6,
+    mechanics: Mechanics.Journal,
     hasText: true,
     journal: weatherJournal,
   },

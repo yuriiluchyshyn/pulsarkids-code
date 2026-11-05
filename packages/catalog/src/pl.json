@@ -9193,5 +9193,101 @@
     ]
    }
   ]
+ },
+ {
+  "id": "observation",
+  "icon": "🔍",
+  "title": "Obserwacje",
+  "games": [
+   {
+    "id": "observation:weather",
+    "sub": "weather",
+    "icon": "🌦️",
+    "title": "Pogoda",
+    "blurb": "Co rano wyjrzyj przez okno: która godzina, czy świeci słońce, czy pada deszcz albo śnieg i ile stopni pokazuje termometr — i dowiedz się, co założyć.",
+    "intro": "Obserwujemy pogodę jak prawdziwi badacze! Co rano, przed jedenastą, spójrz na zegar, przez okno i na termometr i zapisz, co widzisz. Podpowiem, co założyć, i zachowam twoje obserwacje — potem zobaczysz, jak pogoda zmienia się dzień po dniu.",
+    "stars": [
+     2,
+     3
+    ],
+    "kind": "free",
+    "steps": 1,
+    "tasksPerLevel": 6,
+    "mechanics": [
+     "UI_JOURNAL"
+    ],
+    "samples": [
+     {
+      "step": 1,
+      "prompt": "Która jest teraz godzina? Spójrz na zegar i ustaw wskazówki tak samo.",
+      "picture": {
+       "clock": {
+        "h": 7,
+        "m": 40
+       }
+      }
+     },
+     {
+      "step": 1,
+      "prompt": "Wyjrzyj przez okno. Co widać na niebie?",
+      "cards": [
+       {
+        "art": "journal:sun",
+        "label": "Jasne słoneczko"
+       },
+       {
+        "art": "journal:sunCloud",
+        "label": "Słoneczko i chmurki"
+       },
+       {
+        "art": "journal:cloud",
+        "label": "Same chmury, nie widać słońca"
+       }
+      ],
+      "answers": [
+       "Jasne słoneczko",
+       "Słoneczko i chmurki",
+       "Same chmury, nie widać słońca"
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "Czy coś spada z nieba?",
+      "cards": [
+       {
+        "art": "journal:rain",
+        "label": "Deszcz"
+       },
+       {
+        "art": "journal:snow",
+        "label": "Śnieg"
+       },
+       {
+        "art": "journal:hail",
+        "label": "Grad"
+       },
+       {
+        "art": "journal:noFall",
+        "label": "Nic nie pada"
+       }
+      ],
+      "answers": [
+       "Deszcz",
+       "Śnieg",
+       "Grad",
+       "Nic nie pada"
+      ]
+     },
+     {
+      "step": 1,
+      "prompt": "Jaka jest temperatura na dworze? Spójrz na termometr za oknem.",
+      "picture": {
+       "emoji": "🌡️",
+       "label": "-40…+45 °C"
+      }
+     }
+    ]
+   }
+  ]
  }
 ]

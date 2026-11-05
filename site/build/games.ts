@@ -43,7 +43,7 @@ const NEIGHBOURS = 4;
 /** A card's word longer than this is a sentence: such cards stand one to a row, as the game lists them. */
 const MAX_TILE_LABEL = 24;
 
-export type GamesPageKind = 'index' | 'galaxy' | 'game' | 'about' | 'guide' | 'sheets' | 'sheet' | 'observations' | 'observation';
+export type GamesPageKind = 'index' | 'galaxy' | 'game' | 'about' | 'guide' | 'sheets' | 'sheet' | 'faq';
 
 export interface GamesPage {
   kind: GamesPageKind;
@@ -390,6 +390,8 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
 
   const gamePage = (galaxy: CatalogGalaxy, game: CatalogGame): GamesPage => {
     const [from, to] = agesOf(game);
+    // A journal (the Observation galaxy): questions about one morning, no levels and no right answers.
+    const journal = game.mechanics.includes('UI_JOURNAL');
     const slug = gamePageSlug(galaxy.id, game.sub);
     const langs = langsOf((all) => all.some((other) => other.games.some((candidate) => candidate.id === game.id)));
     const trail = crumbs([[t('all'), GAMES_SLUG], [galaxy.title, galaxySlug(galaxy.id)], [game.title, null]]);
@@ -402,7 +404,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       [t('grades'), grades(from, to)],
       [t('difficulty'), stars],
       [t('size'), size(game)],
-      [t('level'), t('levelValue', { count: game.tasksPerLevel })],
+      journal ? [t('level'), t('journalLevel', { count: game.samples.length })] : [t('level'), t('levelValue', { count: game.tasksPerLevel })],
       [t('how'), game.mechanics.map((id) => t(`mechanics.${id}`)).join('; ')],
       ...(game.set ? [[t('set'), game.set] as [string, string]] : []),
       [t('langs'), langs.map((code) => t(`langNames.${code}`)).join(', ')],
@@ -417,7 +419,15 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     const about = known.has(`catalog.${aboutKey}`) ? t(aboutKey) : '';
     const description = fitted((part) => t('gameDescription', { game: game.title, galaxy: galaxy.title, from, to, blurb: part }), blurb.charAt(0).toLocaleLowerCase(lang) + blurb.slice(1));
     const level = t('levelValue', { count: game.tasksPerLevel });
-    const questions: Question[] = [
+    const questions: Question[] = journal
+      ? [
+          { q: ask('ageQ', { game: game.title }), a: ask('ageA', { game: game.title, from, to, grades: grades(from, to) }) },
+          { q: ask('journalQ', { game: game.title }), a: ask('journalA', { game: game.title }) },
+          { q: ask('placeQ'), a: ask('placeA') },
+          { q: ask('wearQ'), a: ask('wearA') },
+          { q: ask('tryQ', { game: game.title }), a: ask('tryA', { game: game.title }) },
+        ]
+      : [
       { q: ask('ageQ', { game: game.title }), a: ask('ageA', { game: game.title, from, to, grades: grades(from, to) }) },
       { q: ask('growQ', { game: game.title }), a: game.kind === 'path' ? ask('growPath', { steps: game.steps, level }) : ask('growFree', { game: game.title, level }) },
       { q: ask('mistakeQ', { game: game.title }), a: ask('mistakeA') },

@@ -34,17 +34,15 @@ The game's pages turn geolocation off (`Permissions-Policy: geolocation=()`), an
 ## What is left out on purpose
 
 - **`check:content`** skips journal games, since there are no tasks to play.
-- **The catalogue of games** (`packages/catalog/src/<lang>.json`) leaves journal games out: they are not games, so they are not counted among the games or galaxies on the site.
+## On the site: a galaxy of games like the others
 
-## On the site: a section of its own
+A journal game is in the catalogue of games (`packages/catalog/src/<lang>.json`) like any game, and is counted with them: the main page's numbers of games and galaxies, its galaxy card («Спостереження», `games.observation.*` in `site/src/locales/<lang>.json`) and the game's own page `/games/observation/weather/`. What differs is only what is true of a journal:
 
-`npm run catalog` (`scripts/catalog.mjs`, `buildObservations`) writes `packages/catalog/src/observations.json`: for each language, every journal game's card, its steps (the questions and the cards to choose from) and one fixed example morning with what the game says about it, plus the drawings they name (`art`). `game/tests/catalog.test.mjs` fails when it is stale. The site reads it with `loadObservations` / `loadObservationArt` and builds, in `site/build/extras.ts`:
+- its samples (`journalSamples` in `scripts/catalog.mjs`) are the questions of one morning — the clock, the cards of the sky and of what falls (the drawings go into `art.json` as `journal:<id>`), the thermometer;
+- its board is `Mechanics.Journal` (`UI_JOURNAL`, phrase `catalog.mechanics.UI_JOURNAL`);
+- its page (`site/build/games.ts`, `journal`) says «N questions every morning» instead of a level's tasks, and asks the journal's own questions (`qa.journalQ`, `placeQ`, `wearQ`) instead of «what if my child makes a mistake».
 
-- `/observations/` (and `/en/`, `/pl/`) — what observations are and the list of them;
-- `/observations/<id>/` — one observation: its steps, the example morning, what it tells a child, facts, parents' questions and the button into the trial (`?game=observation:weather&via=page`).
-
-The words are `observations.*` in `site/src/locales/pages/<lang>.json`. The main page has a section `#observations` and a link in the header, and every footer links to `/observations/`. The pages are in `sitemap.xml` and `llms.txt` like the other pages beside the games.
-- **The admin «Ігри» report** shows the game with 0 tasks.
+The section `/observations/` it had for a day (5 November 2026) redirects to `/games/observation/` (`site/vercel.json`, `../scripts/aws/Caddyfile`).
 
 ## Adding a journal game
 

@@ -22,4 +22,6 @@ export enum Mechanics {
   LetterGrid = 'UI_LETTER_GRID',
   WordSearch = 'UI_WORD_SEARCH',
   StarPath = 'UI_STAR_PATH',
+  /** A journal game's steps (`components/journal`): note what you see — no right answer. */
+  Journal = 'UI_JOURNAL',
 }

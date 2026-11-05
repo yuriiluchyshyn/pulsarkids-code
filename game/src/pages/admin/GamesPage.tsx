@@ -29,6 +29,7 @@ const MECHANICS: Record<MechanicsType, string> = {
   [Mechanics.ColorMix]: 'Змішування фарб',
   [Mechanics.LetterGrid]: 'Таблиця літер',
   [Mechanics.WordSearch]: 'Пошук слів',
+  [Mechanics.Journal]: 'Щоденник спостережень',
 };
 
 /** Draws per step when a game can only be counted by playing its generator. */

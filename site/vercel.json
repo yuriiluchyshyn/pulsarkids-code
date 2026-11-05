@@ -15,6 +15,26 @@
       "permanent": true
     },
     {
+      "source": "/:lang(en|pl)/observations/weather/:rest*",
+      "destination": "/:lang/games/observation/weather/",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|pl)/observations/:rest*",
+      "destination": "/:lang/games/observation/",
+      "permanent": true
+    },
+    {
+      "source": "/observations/weather/:rest*",
+      "destination": "/games/observation/weather/",
+      "permanent": true
+    },
+    {
+      "source": "/observations/:rest*",
+      "destination": "/games/observation/",
+      "permanent": true
+    },
+    {
       "source": "/pl/games/math/clock/:rest*",
       "destination": "/pl/games/logic/clock/",
       "permanent": true

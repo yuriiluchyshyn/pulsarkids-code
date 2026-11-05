@@ -3,7 +3,7 @@ import { CONTACT_EMAIL, LANG_COOKIE, TRIAL_PATH, legalUrl, publicUrls } from '@p
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ALIKE_LIMIT, GAMES_SLUG, alikeness, catalogNumbers, gamesPages, trialOfGame } from '../build/games.ts';
+import { ALIKE_LIMIT, GAMES_SLUG, alikeness, catalogNumbers, esc, gamesPages, trialOfGame } from '../build/games.ts';
 import { legalText } from '../build/legal.ts';
 import { markdownToHtml } from '../build/markdown.ts';
 import { countedWords, loadDictionaries, renderGamesPage, renderLegalPage, renderPage, renderPricingPage, sitePages } from '../build/pages.ts';
@@ -49,16 +49,19 @@ test('the page is made from one template for every language', () => {
     const graph = JSON.parse(ld)['@graph'] as { '@type': string; '@id': string; inLanguage?: string | string[]; about?: string[] }[];
     assert.equal(graph[0].inLanguage, lang);
     // The page is its own; the site, its publisher and the game are the same things on every page.
-    assert.deepEqual(graph.map((node) => node['@type']), ['WebPage', 'WebSite', 'Organization', 'WebApplication', 'FAQPage']);
-    // The questions in the structured data are the ones a reader sees on the page.
-    const asked = (graph[4] as unknown as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] }).mainEntity;
+    assert.deepEqual(graph.map((node) => node['@type']), ['WebPage', 'WebSite', 'Organization', 'WebApplication']);
+    // Every question is on the page of questions, and its structured data lists them as a reader sees them there.
+    const faqPage = sitePages(lang, URLS, dictionaries).find((p) => p.slug === 'faq/');
+    const asked = (faqPage?.ld.find((node) => (node as { '@type': string })['@type'] === 'FAQPage') as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] } | undefined)?.mainEntity ?? [];
     const faq = Object.values(dictionaries[lang].faq as Dict).filter((pair): pair is Dict => typeof pair !== 'string');
     assert.deepEqual(asked.map((q) => [q.name, q.acceptedAnswer.text]), faq.map((pair) => [pair.title, filled(lang, pair.text)]));
+    for (const pair of faq) assert.ok(faqPage?.body.includes(esc(filled(lang, pair.text))), `${lang}: «${pair.title}» is answered on /faq/`);
+    assert.ok(page.includes(`href="/${sitePath(lang)}faq/"`), `${lang}: the main page leads to the questions`);
     for (const pair of faq) assert.ok(filled(lang, pair.text).length <= 420, `${lang}: «${pair.title}» is answered briefly`);
     assert.ok(graph[0]['@id'].startsWith(`__SITE_URL__/${sitePath(lang)}#`));
     for (const node of graph.slice(1, 4)) assert.ok(node['@id'].startsWith('__SITE_URL__/#'), `${lang}: ${node['@type']} has one id for every language`);
     assert.deepEqual(graph[1].inLanguage, [...SITE_LANGS]);
-    assert.equal(graph[3].about?.length, 9);
+    assert.equal(graph[3].about?.length, 10);
     // The form's words reach its script whole.
     const words = JSON.parse(/<script type="application\/json" id="letter-words">(.*)<\/script>/.exec(page)?.[1] ?? '{}');
     assert.ok(words.send && words.tooBig.includes('{name}'));
@@ -140,7 +143,7 @@ test('every text of the dictionary is used — by the page, or by the form’s s
         else if (!/^(mechanics|langNames|seoTitle|focus)\./.test(asked) && !games.includes(`'${asked}'`) && !inPage.has(`catalog.${asked}`)) unused.push(`catalog.${asked}`);
       } else if (prefix.startsWith('pricing.') || prefix === 'pricingMeta.') {
         if (!askedByPricing(`${prefix}${key}`) && !inPage.has(`${prefix}${key}`)) unused.push(`${prefix}${key}`);
-      } else if (/^(qa|aboutPage|guides|sheets|observations)\./.test(prefix)) {
+      } else if (/^(qa|aboutPage|faqPage|guides|sheets|faq)\./.test(prefix)) {
         // The pages beside the games (`build/extras.ts`) ask for their sections by name; `{{sheets.all}}` and the like stand in the footers too.
       } else if (prefix === 'legalMeta.') assert.ok(LEGAL_DOCS.some((doc) => doc === key), `legalMeta.${key} is a legal text`);
       else if (prefix === 'js.' ? !scripts.includes(`words.${key}`) : !inPage.has(`${prefix}${key}`)) unused.push(`${prefix}${key}`);

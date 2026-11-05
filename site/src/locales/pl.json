@@ -93,6 +93,11 @@
       "1": "Pory roku: co i kiedy dzieje się w przyrodzie",
       "2": "Dwanaście miesięcy po kolei",
       "title": "Przyroda"
+    },
+    "observation": {
+      "1": "Pogoda: zegar, niebo i termometr co rano",
+      "2": "Co dziś założyć",
+      "title": "Obserwacje"
     }
   },
   "numbers": {
@@ -372,7 +377,8 @@
       "UI_PIE_PAINT": "zamalować właściwą część pizzy",
       "UI_COLOR_MIX": "kapać farby do miski, aż będzie w kolorze wzoru",
       "UI_CASH_TRAY": "położyć na tacy dokładnie tyle monet, ile kosztuje zakup",
-      "UI_STAR_PATH": "wybierać promień do gwiazdy z właściwą liczbą i układać ścieżkę po niebie"
+      "UI_STAR_PATH": "wybierać promień do gwiazdy z właściwą liczbą i układać ścieżkę po niebie",
+      "UI_JOURNAL": "co rano odpowiedzieć na kilka pytań o to, co widać za oknem: zegar, niebo, termometr"
     },
     "langNames": {
       "uk": "ukraiński",
@@ -440,6 +446,12 @@
       "ecology": "Ekologia online dla dzieci w wieku {from}–{to} lat: sortowanie śmieci, co powstaje z recyklingu oraz powietrze, woda, klimat i zwierzęta.",
       "nature": "Przyroda online dla dzieci w wieku {from}–{to} lat: pory roku i dwanaście miesięcy po kolei w formie gry.",
       "art": "Kolory i sztuka online dla dzieci w wieku {from}–{to} lat: nazwy kolorów i mieszanie farb w formie gry."
+    },
+    "journalLevel": {
+      "one": "{count} pytanie co rano",
+      "few": "{count} pytania co rano",
+      "many": "{count} pytań co rano",
+      "other": "{count} pytania co rano"
     }
   },
   "pricing": {

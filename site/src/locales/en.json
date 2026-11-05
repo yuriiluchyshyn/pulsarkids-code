@@ -93,6 +93,11 @@
       "1": "The seasons: what happens in nature and when",
       "2": "The twelve months in order",
       "title": "Nature"
+    },
+    "observation": {
+      "1": "Weather: the clock, the sky and the thermometer every morning",
+      "2": "What to wear today",
+      "title": "Observation"
     }
   },
   "numbers": {
@@ -366,7 +371,8 @@
       "UI_PIE_PAINT": "colour the right part of a pizza",
       "UI_COLOR_MIX": "drip paints into a bowl until it is the color of the sample",
       "UI_CASH_TRAY": "put exactly as many coins on the tray as the thing costs",
-      "UI_STAR_PATH": "pick the ray to the star with the right number and lay a path across the sky"
+      "UI_STAR_PATH": "pick the ray to the star with the right number and lay a path across the sky",
+      "UI_JOURNAL": "answer a few questions every morning about what is outside the window: the clock, the sky, the thermometer"
     },
     "langNames": {
       "uk": "Ukrainian",
@@ -434,6 +440,10 @@
       "ecology": "Online ecology for kids aged {from}–{to}: sorting rubbish, what recycling makes, and questions about air, water, climate and animals.",
       "nature": "Online nature games for kids aged {from}–{to}: the seasons and the twelve months in order, all as a game.",
       "art": "Online colour and art games for kids aged {from}–{to}: naming colours and mixing paints, all as a game."
+    },
+    "journalLevel": {
+      "one": "{count} question every morning",
+      "other": "{count} questions every morning"
     }
   },
   "pricing": {

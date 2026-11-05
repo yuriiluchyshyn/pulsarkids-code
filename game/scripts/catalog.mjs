@@ -212,16 +212,32 @@ export async function buildCatalog() {
       return entry;
     };
 
+    const { JournalArt, hasJournalArt } = await server.ssrLoadModule('/src/components/journal/art/JournalArt.tsx');
+    /** A picture of a journal game as a card's face: a drawing of its own (`journal:<id>` in art.json), or an emoji. */
+    const journalFace = (icon, label) => {
+      const id = icon.startsWith('art:') ? icon.slice(4) : null;
+      if (!id || !hasJournalArt(id)) return { emoji: icon, label };
+      const name = drawOnce(`journal:${id}`, () => renderToStaticMarkup(createElement(JournalArt, { id })).replace(/ class="[^"]*"/g, ''));
+      return { art: name, label };
+    };
+    /** The questions of one morning, each as a task: its cards, the clock, the thermometer. Nothing read from the clock or the place. */
+    const journalSamples = (sub, lang) =>
+      sub.journal.steps(lang, {}, new Date(2026, 10, 5, 12)).map((step) => ({
+        step: 1,
+        prompt: written(step.ask),
+        ...(step.kind === 'choice' ? { cards: step.options.map((o) => journalFace(o.icon, o.label)), answers: step.options.map((o) => o.label) } : {}),
+        ...(step.kind === 'clock' ? { picture: { clock: { h: 7, m: 40 } } } : {}),
+        ...(step.kind === 'number' ? { picture: { emoji: '🌡️', label: `${step.min}…+${step.max} ${step.unit}` } } : {}),
+      }));
+
     const catalogs = {};
     for (const lang of LANGS) {
       const galaxies = [];
       for (const galaxy of GALAXIES) {
         const module = galaxy.moduleId ? moduleRegistry.get(galaxy.moduleId, lang) : undefined;
         if (!module) continue;
-        // A journal game (the Observation galaxy) has no tasks to put on a page: it is left out until the
-        // site learns a page of its own kind for it (`docs/journal-games.md`).
         const games = module.subCategories
-          .filter((sub) => speaks(sub, lang) && !sub.journal)
+          .filter((sub) => speaks(sub, lang))
           .map((sub) => {
             const free = isFreePlay(sub);
             const steps = free ? 1 : (sub.steps ?? 30);
@@ -242,7 +258,8 @@ export async function buildCatalog() {
               tasksPerLevel: tasksPerLevel(sub),
               mechanics,
               ...(free && module.taskCount ? { tasks: module.taskCount(sub.id) } : {}),
-              samples: at.flatMap((step) => samples(module, sub, step, lang, free ? PER_FREE_GAME : PER_STEP)),
+              // A journal game (the Observation galaxy) asks no tasks: its page shows the questions of one morning.
+              samples: sub.journal ? journalSamples(sub, lang) : at.flatMap((step) => samples(module, sub, step, lang, free ? PER_FREE_GAME : PER_STEP)),
             };
           });
         if (games.length > 0) galaxies.push({ id: module.id, icon: galaxy.icon, title: module.title, games });
@@ -253,86 +270,17 @@ export async function buildCatalog() {
       catalogs,
       art: Object.fromEntries(Object.entries(art).sort(([a], [b]) => a.localeCompare(b))),
       sheets: buildSheets(seeded, SEED),
-      observations: await buildObservations({ server, GALAXIES, moduleRegistry, speaks, difficultyRange, createElement, renderToStaticMarkup }),
     };
   } finally {
     await server.close();
   }
 }
 
-/**
- * The observations (journal games, `docs/journal-games.md`) — not games, so not in the catalogue of games: their own
- * file, `observations.json`, for the site's section «Спостереження». Each tells its steps (the questions and the
- * cards to choose from) and one example morning with what the game says about it. The drawings they name (`art:<id>`)
- * are written once, under `art`.
- */
-/** The example morning: the same in every language and on every machine (no clock, no time zone is read). */
-const EXAMPLE_DAY = '2026-11-05';
-const EXAMPLE = { at: '2026-11-05T06:40:00.000Z', answers: { time: { h: 7, m: 40 }, sky: 'partly', fall: ['rain'], temp: 6, phase: 'day' } };
-
-async function buildObservations({ server, GALAXIES, moduleRegistry, speaks, difficultyRange, createElement, renderToStaticMarkup }) {
-  const { JournalArt, hasJournalArt } = await server.ssrLoadModule('/src/components/journal/art/JournalArt.tsx');
-  const drawings = {};
-  /** A picture as a page can show it: an emoji as it is, a drawing by its id (written once into `art`). */
-  const picture = (icon) => {
-    if (!icon.startsWith('art:')) return icon;
-    const id = icon.slice(4);
-    if (hasJournalArt(id)) drawings[id] ??= renderToStaticMarkup(createElement(JournalArt, { id })).replace(/ class="[^"]*"/g, '');
-    return icon;
-  };
-  // Noon of the example day; the steps are made with nothing answered, so no step reads the clock or the time zone.
-  const day = new Date(2026, 10, 5, 12);
-  const out = { art: drawings };
-  for (const lang of LANGS) {
-    out[lang] = GALAXIES.flatMap((galaxy) => {
-      const module = galaxy.moduleId ? moduleRegistry.get(galaxy.moduleId, lang) : undefined;
-      if (!module) return [];
-      return module.subCategories
-        .filter((sub) => sub.journal && speaks(sub, lang))
-        .map((sub) => {
-          const game = sub.journal;
-          const outcome = game.outcome(EXAMPLE, lang, EXAMPLE_DAY);
-          const summary = game.summary(EXAMPLE, lang);
-          return {
-            id: `${module.id}:${sub.id}`,
-            sub: sub.id,
-            icon: sub.icon,
-            title: sub.label,
-            blurb: sub.blurb,
-            intro: sub.intro ?? '',
-            stars: difficultyRange(sub),
-            opensUntil: game.opensUntil ?? null,
-            reward: game.reward,
-            steps: game.steps(lang, {}, day).map((step) => ({
-              kind: step.kind,
-              ask: step.ask,
-              ...(step.note ? { note: step.note } : {}),
-              ...(step.kind === 'choice' ? { options: step.options.map((o) => ({ icon: picture(o.icon), label: o.label })) } : {}),
-              ...(step.kind === 'number' ? { min: step.min, max: step.max, step: step.step, unit: step.unit } : {}),
-            })),
-            example: {
-              time: EXAMPLE.answers.time,
-              timeText: summary.time ?? '',
-              icons: summary.icons.map(picture),
-              ...(summary.value ? { value: summary.value } : {}),
-              headline: outcome.headline,
-              title: outcome.title,
-              lines: outcome.lines.map((line) => ({ icon: picture(line.icon), text: line.text, ...(line.why ? { why: line.why } : {}) })),
-              notes: outcome.notes.map((note) => ({ icon: picture(note.icon), text: note.text })),
-            },
-          };
-        });
-    });
-  }
-  out.art = Object.fromEntries(Object.entries(drawings).sort(([a], [b]) => a.localeCompare(b)));
-  return out;
-}
-
 const text = (catalog) => `${JSON.stringify(catalog, null, 1)}\n`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { catalogs, art, sheets, observations } = await buildCatalog();
-  const files = { ...catalogs, [ART]: art, sheets, observations };
+  const { catalogs, art, sheets } = await buildCatalog();
+  const files = { ...catalogs, [ART]: art, sheets };
   const stale = Object.keys(files).filter((name) => {
     try {
       return readFileSync(out(name), 'utf8') !== text(files[name]);

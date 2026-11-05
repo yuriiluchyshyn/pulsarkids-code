@@ -328,6 +328,6 @@ test('8 · the pages beside the games lead into the games, and a sheet keeps its
     }
     for (const page of PAGES[lang].filter((other) => other.kind === 'guide')) assert.ok((page.body.match(/class="card card-game"/g)?.length ?? 0) >= 4, `${lang}/${page.slug}: a guide leads to real games`);
     // No page beside the games states a price: those texts must not change with the paid mode.
-    assert.doesNotMatch(JSON.stringify([dictionaries[lang].qa, dictionaries[lang].aboutPage, dictionaries[lang].guides, dictionaries[lang].sheets, dictionaries[lang].observations]), /безкоштовн|bezpłatn|za darmo|(?<!-)\bfree\b/i, `${lang}: src/locales/pages says something about money`);
+    assert.doesNotMatch(JSON.stringify([dictionaries[lang].qa, dictionaries[lang].aboutPage, dictionaries[lang].guides, dictionaries[lang].sheets]), /безкоштовн|bezpłatn|za darmo|(?<!-)\bfree\b/i, `${lang}: src/locales/pages says something about money`);
   }
 });
