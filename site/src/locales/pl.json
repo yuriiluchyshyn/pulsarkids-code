@@ -12,10 +12,10 @@
   },
   "about": {
     "title": "Po co jest Pulsar Kids",
-    "sub": "Celem Pulsar Kids jest to, żeby dziecko samo chciało się uczyć. Najsilniejszą motywacją do nauki jest zrozumieć coś samemu. Dlatego do każdej odpowiedzi dziecko dochodzi własną głową: zadanie jest dobrane tak, żeby było dość trudne, by nad nim pomyśleć, a wciąż w jego zasięgu — i dziecko sobie z nim radzi. A potem widzi, czego się nauczyło: wczoraj nie umiało dodać 7 i 8, dziś umie. Właśnie to sprawia, że nauka jest ciekawa.",
+    "sub": "Celem Pulsar Kids jest to, żeby dziecko samo chciało się uczyć. Najsilniejszą motywacją do nauki jest zrozumieć coś samemu. Dlatego do każdej odpowiedzi dziecko dochodzi własną głową: zadanie jest dobrane tak, żeby było dość trudne, by nad nim pomyśleć, a wciąż w jego zasięgu — i dziecko sobie z nim radzi. A potem widzi, czego się nauczyło: wczoraj nie umiało dodać 7 i 8, dziś umie. Właśnie to sprawia, że nauka jest ciekawa. To zdrowa gra: granice są wbudowane w nią samą, więc rodzice nie muszą odrywać dziecka od ekranu siłą.",
     "hint": {
       "title": "Błąd to podpowiedź",
-      "text": "Tu nikt nie przegrywa. Po błędzie pojawia się obrazkowa podpowiedź, a zadanie, które się nie udało, wraca jeszcze raz pod koniec poziomu — żeby utrwalić, a nie ukarać."
+      "text": "Tu nikt nie przegrywa: nie ma „żyć” ani kar, a za pomyłkę nie znikają ani kryształy, ani stopnie. Po błędzie pojawia się obrazkowa podpowiedź, a zadanie, które się nie udało, wraca jeszcze raz pod koniec poziomu — żeby utrwalić, a nie ukarać."
     },
     "voice": {
       "title": "Można grać, zanim nauczy się czytać",
@@ -28,6 +28,14 @@
     "ads": {
       "title": "Bezpłatnie i bez reklam",
       "text": "Wszystkie gry są całkowicie bezpłatne, a obcych reklam w grze nie ma. Dziecko widzi tylko zadania, swój świat i swoje osiągnięcia."
+    },
+    "window": {
+      "title": "Bez nieskończonych sesji",
+      "text": "Nie ma nieskończonego strumienia treści: gra toczy się w sesjach, a ich długość, przerwę i dzienny limit ustawiają rodzice. Czas liczy serwer, więc na innym urządzeniu nie zaczyna się od nowa."
+    },
+    "exit": {
+      "title": "Łagodne zakończenie",
+      "text": "Bez syren i blokujących stoperów: dziecko zawsze kończy zaczęty poziom, a potem bohater przyjaźnie mówi, że idzie odpocząć, i proponuje bieganie albo łyk wody."
     }
   },
   "games": {
@@ -125,22 +133,6 @@
     "settings": {
       "title": "Ustawienia dopasowane do dziecka",
       "text": "Dźwięk, lektor, podpisy, przyciski czytania na głos, liczba odpowiedzi do wyboru, krok w każdej grze."
-    }
-  },
-  "healthy": {
-    "title": "Zdrowa gra: jak Pulsar Kids pomaga dziecku w porę odpocząć",
-    "sub": "Poziomy, nagrody i własna planeta są tu po to, by dziecku chciało się uczyć. Granice są wbudowane w samą grę, więc rodzice nie muszą odrywać dziecka od ekranu siłą.",
-    "window": {
-      "title": "Bez nieskończonych sesji",
-      "text": "Nie ma nieskończonego strumienia treści: gra toczy się w sesjach, a ich długość, przerwę i dzienny limit ustawiają rodzice. Czas liczy serwer, więc na innym urządzeniu nie zaczyna się od nowa."
-    },
-    "errors": {
-      "title": "Pomyłka niczego nie zabiera",
-      "text": "Bez kar, „żyć” i utraty postępów: za pomyłkę nie znikają ani kryształy, ani stopnie. Zadanie wraca na końcu poziomu, a obrazkowa podpowiedź pomaga je rozwiązać."
-    },
-    "exit": {
-      "title": "Łagodne zakończenie",
-      "text": "Bez syren i blokujących stoperów: dziecko zawsze kończy zaczęty poziom, a potem bohater przyjaźnie mówi, że idzie odpocząć, i proponuje bieganie albo łyk wody."
     }
   },
   "start": {

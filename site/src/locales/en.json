@@ -12,10 +12,10 @@
   },
   "about": {
     "title": "Why Pulsar Kids",
-    "sub": "The goal of Pulsar Kids is for children to want to learn — all by themselves. The strongest reason to learn is working something out yourself. So a child reaches every answer with their own head: each task is pitched to be hard enough to think about and still within reach — and the child manages it. Afterwards they can see what they have learned: yesterday they could not add 7 and 8, today they can. Seeing that progress is what makes learning interesting.",
+    "sub": "The goal of Pulsar Kids is for children to want to learn — all by themselves. The strongest reason to learn is working something out yourself. So a child reaches every answer with their own head: each task is pitched to be hard enough to think about and still within reach — and the child manages it. Afterwards they can see what they have learned: yesterday they could not add 7 and 8, today they can. Seeing that progress is what makes learning interesting. And it is healthy play: the limits are built into the game itself, so parents never have to pull a child away from the screen.",
     "hint": {
       "title": "A mistake is a hint",
-      "text": "Nobody loses here. After a mistake a visual hint appears, and the task that didn’t work out comes back once more at the end of the level — to make it stick, not to punish."
+      "text": "Nobody loses here: no “lives”, no penalties, and a mistake costs neither crystals nor steps. After a mistake a visual hint appears, and the task that didn’t work out comes back once more at the end of the level — to make it stick, not to punish."
     },
     "voice": {
       "title": "Play before you can read",
@@ -28,6 +28,14 @@
     "ads": {
       "title": "Free, with no ads",
       "text": "All the games are completely free, and there are no third-party ads. Your child sees only the tasks, their own world and their own achievements."
+    },
+    "window": {
+      "title": "No endless sessions",
+      "text": "There is no endless feed: play comes in sessions, and parents set their length, the break and the daily limit. The server keeps the time, so it does not start over on another device."
+    },
+    "exit": {
+      "title": "A gentle ending",
+      "text": "No sirens and no blocking timers: a child always finishes the level already started, then the hero says in a friendly way that it is going for a rest and suggests a run around or a drink of water."
     }
   },
   "games": {
@@ -125,22 +133,6 @@
     "settings": {
       "title": "Settings that fit your child",
       "text": "Sound, voice, labels, read-aloud buttons, the number of answer options, the step in every game."
-    }
-  },
-  "healthy": {
-    "title": "Healthy play: how Pulsar Kids helps a child take breaks on time",
-    "sub": "Levels, rewards and a planet of their own are here to make a child want to learn. The limits are built into the game itself, so parents never have to pull a child away from the screen.",
-    "window": {
-      "title": "No endless sessions",
-      "text": "There is no endless feed: play comes in sessions, and parents set their length, the break and the daily limit. The server keeps the time, so it does not start over on another device."
-    },
-    "errors": {
-      "title": "A mistake takes nothing away",
-      "text": "No penalties, no “lives”, no lost progress: a mistake costs neither crystals nor steps. The task comes back at the end of the level, and a visual hint helps to solve it."
-    },
-    "exit": {
-      "title": "A gentle ending",
-      "text": "No sirens and no blocking timers: a child always finishes the level already started, then the hero says in a friendly way that it is going for a rest and suggests a run around or a drink of water."
     }
   },
   "start": {

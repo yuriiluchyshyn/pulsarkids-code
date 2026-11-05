@@ -17,6 +17,10 @@ h2 {
   margin-top: 26px;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
+/* Six cards: at most three in a row, so the second row is as full as the first. */
+.grid-three {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
 .card {
   padding: 22px;
   border: 1px solid var(--line);
