@@ -7,6 +7,7 @@ import { wireLanguageMenu } from './language.ts';
 import { wirePricingLinks } from './pricing-links.ts';
 import { wirePortalLinks } from './portals.ts';
 import { wireSheet } from './sheets.ts';
+import { wireFaq } from './faq.ts';
 
 wirePortalLinks();
 wireAnalytics();
@@ -15,6 +16,7 @@ void showPricingLinks();
 void wireConsent();
 wirePricingLinks();
 wireSheet();
+wireFaq();
 
 // Going back to the main page, the reader stays in the language of the page: without
 // this «/» would send them by their country (`vercel.json`) — from a Ukrainian page to the Polish one.

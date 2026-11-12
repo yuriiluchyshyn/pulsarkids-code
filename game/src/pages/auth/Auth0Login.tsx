@@ -1,4 +1,4 @@
-import { useT } from '@/core/translator';
+import { useLang, useT } from '@/core/translator';
 import { useEffect, useRef, useState } from 'react';
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
 import { SIGNUP_PARAM } from '@pulsar/platform';
@@ -149,7 +149,15 @@ function Auth0Form() {
   );
 }
 
+/**
+ * The language Auth0's Universal Login opens in: the one on the screen, as a
+ * two-letter ISO 639-1 code (`en-US` → `en`). A language the tenant has no
+ * pack for falls back to the tenant's default on Auth0's side — no error.
+ */
+export const auth0Locale = (lang: string): string => lang.split('-')[0].toLowerCase() || 'uk';
+
 export function Auth0Login() {
+  const lang = useLang();
   return (
     <Auth0Provider
       domain={AUTH0_DOMAIN}
@@ -158,7 +166,7 @@ export function Auth0Login() {
       // for weeks, so nothing is lost — and a parent who backs out of an
       // unfinished sign-in (the two-factor set-up has no way back) gets the
       // form again, where they can pick another account or register.
-      authorizationParams={{ redirect_uri: auth0ReturnUrl(), ui_locales: 'uk', prompt: 'login' }}
+      authorizationParams={{ redirect_uri: auth0ReturnUrl(), ui_locales: auth0Locale(lang), prompt: 'login' }}
     >
       <Auth0Form />
     </Auth0Provider>

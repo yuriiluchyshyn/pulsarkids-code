@@ -5,7 +5,7 @@ import qrcode from 'qrcode-generator';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { OPERATOR } from '../src/operator.ts';
 import { changedOn, firstOn, later, PAGES_REWRITTEN } from './dates.ts';
-import { catalogNumbers, datesLd, esc, gamesPages, questionsHtml, questionsLd, questionsMd, trialOfGame, updatedHtml, type GamesPage, type Question } from './games.ts';
+import { catalogNumbers, datesLd, esc, gamesPages, questionsHtml, questionsLd, questionsMd, trialOfGame, type GamesPage, type Question } from './games.ts';
 import type { Dictionaries } from './pages.ts';
 
 /**
@@ -69,7 +69,6 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
   const base = { langs: [...SITE_LANGS], index: true, alike: 0 };
   const madeOn = changedOn(PAGES_SOURCE(lang));
   const stamp = { published: firstOn(PAGES_SOURCE(lang)) ?? PAGES_REWRITTEN, modified: later(madeOn, PAGES_REWRITTEN) };
-  const updated = updatedHtml(say('qa.updated'), lang, stamp.modified);
   const tryButton = (id: string): string => `<div class="try"><a class="btn btn-try" data-portal="play" data-trial href="${esc(trialOfGame(urls.play, id))}"><span class="emoji" aria-hidden="true">🚀</span> ${esc(translate(lang, 'catalog.try'))}</a><p class="try-note"><span class="emoji" aria-hidden="true">✅</span> ${esc(translate(lang, 'catalog.tryNote'))}</p></div>`;
 
   const about = (): GamesPage => {
@@ -85,7 +84,7 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       description: say('aboutPage.description'),
       name: say('aboutPage.link'),
       line: say('aboutPage.description'),
-      body: [trail.html, `<h1>${esc(say('aboutPage.title'))}</h1>`, `<p class="lead">${esc(say('aboutPage.lead'))}</p>`, sectionsHtml(sections), `<p class="sheet-link"><a href="${at('privacy/')}">${esc(translate(lang, 'footer.privacy'))}</a> · <a href="${at('terms/')}">${esc(translate(lang, 'footer.terms'))}</a> · <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a></p>`, updated].join('\n'),
+      body: [trail.html, `<h1>${esc(say('aboutPage.title'))}</h1>`, `<p class="lead">${esc(say('aboutPage.lead'))}</p>`, sectionsHtml(sections), `<p class="sheet-link"><a href="${at('privacy/')}">${esc(translate(lang, 'footer.privacy'))}</a> · <a href="${at('terms/')}">${esc(translate(lang, 'footer.terms'))}</a> · <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a></p>`].join('\n'),
       markdown: [`# ${say('aboutPage.title')}`, '', say('aboutPage.lead'), '', ...sectionsMd(sections)].join('\n'),
       ld: [
         { '@type': 'AboutPage', '@id': `${absolute(slug)}#webpage`, name: say('aboutPage.title'), url: absolute(slug), inLanguage: lang, isPartOf: website, about: organization, ...datesLd(stamp) },
@@ -119,7 +118,6 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
         sectionsHtml(sections),
         `<section><h2>${esc(say('guides.gamesTitle'))}</h2><div class="grid">${picked.map((page) => page.card).join('')}</div></section>`,
         `<p class="sheet-link"><a href="${at('games/')}">${esc(translate(lang, 'catalog.all'))}</a></p>`,
-        updated,
       ].join('\n'),
       markdown: [`# ${say(`${key}.title`)}`, '', say(`${key}.lead`), '', ...sectionsMd(sections), `## ${say('guides.gamesTitle')}`, '', ...picked.map((page) => `- [${page.name}](${absolute(page.slug)}): ${page.line}`), ''].join('\n'),
       ld: [
@@ -165,7 +163,6 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
         tryButton(topic.game),
         questionsHtml(say('sheets.qaTitle'), questions),
         `<p class="sheet-link"><a href="${at('worksheets/')}">${esc(say('sheets.all'))}</a></p>`,
-        updated,
       ].join('\n'),
       markdown: [`# ${sheetTitle(topic)}`, '', lead, '', ...first.map((row, i) => `${i + 1}. ${row.q}`), '', ...questionsMd(say('sheets.qaTitle'), questions)].join('\n'),
       ld: [
@@ -189,10 +186,27 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       description: say('sheets.description'),
       name: say('sheets.all'),
       line: say('sheets.description'),
-      body: [trail.html, `<h1>${esc(say('sheets.title'))}</h1>`, `<p class="lead">${esc(say('sheets.lead'))}</p>`, `<section><div class="grid">${list.join('')}</div></section>`, updated].join('\n'),
+      body: [trail.html, `<h1>${esc(say('sheets.title'))}</h1>`, `<p class="lead">${esc(say('sheets.lead'))}</p>`, `<section><div class="grid">${list.join('')}</div></section>`].join('\n'),
       markdown: [`# ${say('sheets.title')}`, '', say('sheets.lead'), '', ...SHEETS.map((topic) => `- [${sheetTitle(topic)}](${absolute(`worksheets/${topic.id}/`)}): ${say(`sheets.topics.${topic.id}.description`)}`), ''].join('\n'),
       ld: [{ '@type': 'CollectionPage', '@id': `${absolute(slug)}#webpage`, name: say('sheets.title'), url: absolute(slug), inLanguage: lang, isPartOf: website, ...datesLd(stamp), mainEntity: { '@type': 'ItemList', itemListElement: SHEETS.map((topic, i) => ({ '@type': 'ListItem', position: i + 1, name: sheetTitle(topic), url: absolute(`worksheets/${topic.id}/`) })) } }, trail.ld],
     };
+  };
+
+  /** The topics the questions page sorts its questions into (PRD v4.1 §4.2): payment, safety, screen time, method. */
+  const FAQ_TOPICS = ['all', 'payment', 'safety', 'screen', 'method'] as const;
+  const FAQ_TOPIC: Record<string, (typeof FAQ_TOPICS)[number]> = {
+    what: 'method',
+    school: 'method',
+    age: 'method',
+    langs: 'method',
+    install: 'method',
+    mistake: 'method',
+    try: 'method',
+    time: 'screen',
+    habit: 'screen',
+    ads: 'safety',
+    privacy: 'safety',
+    cost: 'payment',
   };
 
   /**
@@ -221,10 +235,11 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
         trail.html,
         `<h1>${esc(filled('faq.title'))}</h1>`,
         `<p class="lead">${esc(say('faqPage.lead'))}</p>`,
-        `<div class="faq-list">${ids.map((id, i) => `<details class="faq-item"${i === 0 ? ' open' : ''}><summary>${esc(questions[i].q)}</summary><p>${esc(questions[i].a)}${extra(id)}</p></details>`).join('')}</div>`,
+        // Topics and a search box over the questions (PRD v4.1 §4.2) — `src/scripts/faq.ts`.
+        `<div class="faq-tools" data-faq-tools><input class="faq-search" type="search" placeholder="${esc(say('faqPage.search'))}" aria-label="${esc(say('faqPage.search'))}" /><div class="faq-topics">${FAQ_TOPICS.map((topic) => `<button type="button" data-topic-chip="${topic}" aria-pressed="${topic === 'all'}">${esc(say(`faqPage.topics.${topic}`))}</button>`).join('')}</div></div>`,
+        `<div class="faq-list">${ids.map((id, i) => `<details class="faq-item" data-topic="${FAQ_TOPIC[id] ?? 'method'}"${i === 0 ? ' open' : ''}><summary>${esc(questions[i].q)}</summary><p>${esc(questions[i].a)}${extra(id)}</p></details>`).join('')}</div>`,
+        `<p class="faq-empty" data-faq-empty hidden>${esc(say('faqPage.empty'))}</p>`,
         tryButton(LETTERS[lang]),
-        `<p class="sheet-link"><a href="${at('games/')}">${esc(translate(lang, 'catalog.all'))}</a> · <a href="${at('about/')}">${esc(say('aboutPage.link'))}</a></p>`,
-        updatedHtml(say('qa.updated'), lang, stamp.modified),
       ].join('\n'),
       markdown: [`# ${filled('faq.title')}`, '', say('faqPage.lead'), '', ...questions.flatMap(({ q, a }) => [`## ${q}`, '', a, ''])].join('\n'),
       ld: [{ '@type': 'WebPage', '@id': `${absolute(slug)}#webpage`, name: filled('faq.title'), url: absolute(slug), inLanguage: lang, isPartOf: website, ...datesLd(stamp) }, trail.ld, questionsLd(absolute(slug), questions)],

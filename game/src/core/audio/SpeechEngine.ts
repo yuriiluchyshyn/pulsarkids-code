@@ -271,6 +271,11 @@ export class SpeechEngine {
     }, START_TIMEOUT_MS);
   }
 
+  /** A phrase is in progress (asked for and not yet over). */
+  get busy(): boolean {
+    return this.pendingEnd !== null;
+  }
+
   /** Stops whatever is being said. The phrase's `onEnd` still fires (cut off). */
   cancel(): void {
     const cut = this.pendingEnd;

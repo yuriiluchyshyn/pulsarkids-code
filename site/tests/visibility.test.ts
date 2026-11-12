@@ -310,7 +310,8 @@ test('7 · every page offered to search says when it changed, who made it and an
       // A date is true or it is not said: git knows every game (`build/dates.ts`), and it is never the day of the build.
       assert.match(page.modified ?? '', /^\d{4}-\d{2}-\d{2}$/, `${name}: no date of change`);
       assert.ok(JSON.stringify(page.ld).includes('"dateModified"'), `${name}: its structured data has no date`);
-      assert.ok(page.body.includes(`<time datetime="${page.modified}">`), `${name}: a reader does not see the date`);
+      // A reader sees no date of an update on the page itself (PRD v4.1 §4.3): the release and its day are in the footer only.
+      assert.ok(!page.body.includes('<time'), `${name}: a date of an update is shown in the page — it belongs in the footer only`);
       assert.ok(page.title.length <= 65, `${name}: a title of ${page.title.length} characters is cut in a search result`);
       assert.ok(page.description.length <= 160, `${name}: a description of ${page.description.length} characters is cut in a search result`);
       if (['game', 'galaxy', 'index', 'sheet', 'guide'].includes(page.kind)) assert.match(page.body, /<h[23][^>]*>[^<]*\?<\/h[23]>/, `${name}: no question in a heading`);

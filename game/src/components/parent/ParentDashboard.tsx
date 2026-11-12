@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   useGameStore,
   selectPersistable,
-  TIP_PREFIX,
   type CompanionSpeed,
   type Gender,
   type Milestone,
@@ -30,18 +29,17 @@ import { uid } from '@/core/utils/random';
 import { Chip } from '@/components/ui/Chip';
 import { cn } from '@/core/utils/cn';
 import { Button } from '@/components/ui/Button';
-import { ThemeGrid } from '@/components/settings/ThemeGrid';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { BillingSection } from '@/components/paywall/BillingSection';
 import { PlanLock } from '@/components/paywall/PlanLock';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
-import { CabinetFooter, FamilyData } from './FamilyData';
+import { CabinetFooter } from './FamilyData';
+import { AccountSettingsModal } from './AccountSettingsModal';
 import { GoalRow } from './GoalRow';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useOpenChildGame } from './useOpenChildGame';
-import { auth0Enabled, auth0SendPasswordReset } from '@/core/account/auth/auth0';
 import styles from './Parent.module.css';
 
 /**
@@ -99,8 +97,14 @@ function LangChips({ value, onPick }: { value: LangCode; onPick: (lang: LangCode
   );
 }
 
-/** Main settings (PRD §10): profile, look & feel, pacing, goals. Audio lives
- *  on its own sub-page so the many sound options stay out of the way. */
+/**
+ * The parents' cabinet (Spec v2.6): no page header — it opens on the account
+ * (with its settings in a window), then the children (with «+ Додати дитину»
+ * in their header), then ONE card holding everything of the chosen child, in
+ * three groups: learning and play, screen time and rest, the companion and
+ * sound. The world's theme is chosen by the child in the game's drawer; the
+ * button tips are off (`BUTTON_TIPS_ENABLED`); progress is not reset here.
+ */
 export function ParentDashboard() {
   const t = useT();
   const lang = useLang();
@@ -130,9 +134,6 @@ export function ParentDashboard() {
   const setMilestones = useGameStore((s) => s.setMilestones);
   const progress = useGameStore((s) => s.progress);
   const setStep = useGameStore((s) => s.setStep);
-  const resetProgress = useGameStore((s) => s.resetProgress);
-  const tipsSeen = useGameStore((s) => s.treasures.filter((t) => t.startsWith(TIP_PREFIX)).length);
-  const resetTips = useGameStore((s) => s.resetTips);
   const email = useAuthStore((s) => s.user?.email);
   const token = useAuthStore((s) => s.token);
   const logout = useAuthStore((s) => s.logout);
@@ -147,8 +148,6 @@ export function ParentDashboard() {
   // children's settings differ from it.
   const [savedJson, setSavedJson] = useState(() => settingsJson(useGameStore.getState()));
   const dirty = useGameStore((s) => settingsJson(s)) !== savedJson;
-  // Only a password account has a password to change here.
-  const hasPassword = useAuthStore((s) => s.user?.provider) === 'auth0';
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -262,13 +261,6 @@ export function ParentDashboard() {
     .filter((g) => g.subs.length > 0)
     .sort((a, b) => a.order - b.order);
 
-  // «Змінити пароль»: Auth0 emails the link; nothing about passwords lives here.
-  const [reset, setReset] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
-  const sendPasswordReset = async () => {
-    if (!email || reset === 'sending') return;
-    setReset('sending');
-    setReset((await auth0SendPasswordReset(email)) ? 'sent' : 'failed');
-  };
 
   // «Відкрити гру»: the child's game in a new tab, signed in as that child.
   const { open: openChildGame, failed: openGameError } = useOpenChildGame();
@@ -292,28 +284,20 @@ export function ParentDashboard() {
   const years = Array.from({ length: 12 }, (_, i) => currentYear - 3 - i); // ages ~3–14
   const age = computeAge(profile.birthYear, profile.birthMonth);
 
-  // Languages: the cabinet's own, and — for the chosen child — the game's and
-  // the voice's. Below the child's profile when a child is chosen.
-  const languages = (
-    <section className={styles.section}>
-      <h3 className={styles.sectionTitle}>{t('parent.lang.title')}</h3>
-      <p className={styles.hint}>{t('parent.lang.hint')}</p>
+  // The cabinet's own language: in the account's settings window.
+  const parentLanguage = (
+    <>
+      <h4 className={styles.groupTitle}>{t('parent.lang.title')}</h4>
       <label className={styles.fieldLabel}>{t('parent.lang.parent')}</label>
       <LangChips value={parentLang} onPick={pickParentLang} />
-      {activeChildId && (
-        <>
-          <label className={styles.fieldLabel}>{t('parent.lang.game')}</label>
-          <LangChips value={gameLang} onPick={(lang) => updateSettings({ gameLang: lang })} />
-          <label className={styles.fieldLabel}>{t('parent.lang.voice')}</label>
-          <LangChips value={voiceLang} onPick={(lang) => updateSettings({ voiceLang: lang })} />
-        </>
-      )}
-    </section>
+    </>
   );
+  const [accountOpen, setAccountOpen] = useState(false);
 
   return (
     <div className="stack">
-      {/* ---- The account: who is signed in, «Вийти», and the plan of the account (paid mode only) ---- */}
+      {/* ---- The account — the first thing on the page (no page header above it, Spec v2.6 §2):
+          who is signed in, «⚙️ Налаштування акаунта», «Вийти», and the plan (paid mode only) ---- */}
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>
           <span className="emoji" aria-hidden>👤</span> {t('parent.account.title')}
@@ -322,29 +306,19 @@ export function ParentDashboard() {
           <span className={styles.accountWho}>
             {email ? <Rich k="parent.signedInAs" name="email" value={email} /> : t('parentLogin.title')}
           </span>
-          <button type="button" className={styles.barButton} onClick={logout}>
-            {t('parent.logoutBar')}
-          </button>
+          <span className={styles.accountButtons}>
+            <button type="button" className={styles.barButton} onClick={() => setAccountOpen(true)}>
+              <span className="emoji" aria-hidden>⚙️</span> {t('parent.account.settings')}
+            </button>
+            <button type="button" className={styles.barButton} onClick={logout}>
+              {t('parent.logoutBar')}
+            </button>
+          </span>
         </div>
         <BillingSection />
       </section>
 
-      {/* ---- Quick access: the cabinet and the child's game on the home screen ---- */}
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>
-          <span className="emoji" aria-hidden>📲</span> {t('quick.section.title')}
-        </h3>
-        <p className={styles.hint}>{t('quick.section.hint')}</p>
-        <div className={styles.buttonRow}>
-          <Button block size="sm" icon="⚙️" onClick={() => askQuickAccess('parent')}>
-            {t('quick.section.parent')}
-          </Button>
-          <Button block size="sm" variant="accent" icon="🎮" onClick={addGameQuickAccess}>
-            {t('quick.section.kid')}
-          </Button>
-        </div>
-        <p className={styles.hint} style={{ margin: '10px 0 0' }}>{t('quick.section.kidHint')}</p>
-      </section>
+      <AccountSettingsModal open={accountOpen} onClose={() => setAccountOpen(false)} languages={parentLanguage} onAddGame={addGameQuickAccess} />
 
       {/* More children than the plan has room for: the children's accounts are paused — the way to settle it is one tap away. */}
       <OverLimitNotice compact />
@@ -365,10 +339,23 @@ export function ParentDashboard() {
       />
 
       {activeChildId ? (
-        <>
-      {/* ---- Child profile ---- */}
+      /* ---- ONE card with everything of the chosen child (Spec v2.6 §6) ---- */
       <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('parent.profile.title')}</h3>
+        <div className={styles.sectionHead}>
+          <h3 className={styles.sectionTitle}>
+            {t('parent.profile.cardTitle', { name: profile.name || '…' })}
+            {profile.nickname && <span className={styles.childNick}> @{profile.nickname}</span>}
+          </h3>
+          {/* The way into this child's game — a child's action, so it is here and nowhere above. */}
+          <Button size="sm" icon="🎮" onClick={() => openChildGame()}>
+            {t('parent.profile.openGame')}
+          </Button>
+        </div>
+        <p className={styles.hint}>{openGameError ? t('parent.profile.openFailed') : t('parent.profile.openHint')}</p>
+
+        {/* ---- Profile ---- */}
+        <div className={styles.group}>
+        <h4 className={styles.groupTitle}>{t('parent.profile.title')}</h4>
         <div className={styles.profileGrid}>
         <div>
         <label className={styles.fieldLabel}>{t('parent.profile.name')}</label>
@@ -382,7 +369,6 @@ export function ParentDashboard() {
         </div>
 
         <div>
-
         <label className={styles.fieldLabel}>{t('parent.profile.nick')}</label>
         <input
           className={styles.textInput}
@@ -396,7 +382,6 @@ export function ParentDashboard() {
         </div>
 
         <div>
-
         <label className={styles.fieldLabel}>{t('parent.profile.pin')}</label>
         <input
           className={styles.textInput}
@@ -411,7 +396,6 @@ export function ParentDashboard() {
         </div>
 
         <div>
-
         <label className={styles.fieldLabel}>{t('parent.profile.birth')}</label>
         <div className={styles.inline}>
           <select
@@ -443,7 +427,6 @@ export function ParentDashboard() {
         </div>
 
         <div>
-
         <label className={styles.fieldLabel}>{t('parent.profile.gender')}</label>
         <div className={styles.chipRow}>
           {GENDER_OPTIONS.map((g) => (
@@ -452,66 +435,20 @@ export function ParentDashboard() {
         </div>
         </div>
         </div>
-
-        {/* After the profile, apart from its fields: the way into this child's game. */}
-        <div className={styles.openGame}>
-          <Button size="sm" icon="🎮" onClick={() => openChildGame()}>
-            {t('parent.profile.openGame')}
-          </Button>
-          <p className={styles.hint}>
-            {openGameError
-              ? t('parent.profile.openFailed')
-              : t('parent.profile.openHint')}
-          </p>
         </div>
-      </section>
 
-      {languages}
+        {/* ---- Group 1: learning and play ---- */}
+        <div className={styles.group}>
+        <h4 className={styles.groupTitle}>{t('parent.group.learning')}</h4>
 
-      {/* ---- Audio link (hidden sub-page) ---- */}
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('parent.audio.title')}</h3>
-        <p className={styles.hint}>{t('parent.audio.hint')}</p>
-        <div className={styles.actions}>
-          <Button size="sm" icon="🎚️" onClick={() => navigate('/parent/audio')}>
-            {t('parent.audio.open')}
-          </Button>
-        </div>
-      </section>
+        <h5 className={styles.subTitle}>{t('parent.lang.title')}</h5>
+        <p className={styles.hint}>{t('parent.lang.hint')}</p>
+        <label className={styles.fieldLabel}>{t('parent.lang.game')}</label>
+        <LangChips value={gameLang} onPick={(lang) => updateSettings({ gameLang: lang })} />
+        <label className={styles.fieldLabel}>{t('parent.lang.voice')}</label>
+        <LangChips value={voiceLang} onPick={(lang) => updateSettings({ voiceLang: lang })} />
 
-      {/* ---- Appearance ---- */}
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('parent.theme.title')}</h3>
-        <ThemeGrid />
-      </section>
-
-      {/* ---- Companion ---- */}
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('parent.rollback.title')}</h3>
-        <p className={styles.hint}>
-          {t('parent.rollback.hint')}
-        </p>
-        <div className={styles.chipRow}>
-          {SPEED_OPTIONS.map((o) => (
-            <Chip key={o.id} icon={o.icon} label={t(`speed.${o.id}`)} active={settings.companionSpeed === o.id} onClick={() => updateSettings({ companionSpeed: o.id })} />
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('parent.tips.title')}</h3>
-        <p className={styles.hint}>
-          {t('parent.tips.hint', { count: tipsSeen })}
-        </p>
-        <div className={styles.actions}>
-          <Button size="sm" variant="ghost" icon="🔄" disabled={tipsSeen === 0} onClick={resetTips}>
-            {t('parent.tips.reset')}
-          </Button>
-        </div>
-      </section>
-
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('parent.money.title')}</h3>
+        <h5 className={styles.subTitle}>{t('parent.money.title')}</h5>
         <p className={styles.hint}>
           {t('parent.money.hint')} {settings.currencyChosen ? t('parent.money.chosen') : t('parent.money.auto')}
         </p>
@@ -520,129 +457,8 @@ export function ParentDashboard() {
             <Chip key={c.id} icon={c.flag} label={`${t(`currency.${c.id}`)}, ${c.sign}`} active={currency === c.id} onClick={() => updateSettings({ currency: c.id, currencyChosen: true })} />
           ))}
         </div>
-      </section>
 
-      {/* ---- Screen time / fuel ---- */}
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('parent.time.title')}</h3>
-        <p className={styles.hint}>
-          {t('parent.time.hint')}
-        </p>
-
-        {restricted ? (
-          <PlanLock perk="time" />
-        ) : (
-        <>
-        <label className={styles.fieldLabel}>{t('parent.time.session')}</label>
-        <select
-          className={styles.textInput}
-          value={settings.timeControl.sessionDurationMinutes}
-          onChange={(e) => updateTimeControl({ sessionDurationMinutes: Number(e.target.value) })}
-          aria-label={t('parent.time.sessionLabel')}
-        >
-          {SESSION_MIN_OPTIONS.map((n) => (
-            <option key={n} value={n}>
-              {t('parent.time.minutes', { n })}
-            </option>
-          ))}
-        </select>
-
-        <label className={styles.fieldLabel}>{t('parent.time.cooldown')}</label>
-        <select
-          className={styles.textInput}
-          value={settings.timeControl.cooldownMinutes}
-          onChange={(e) => updateTimeControl({ cooldownMinutes: Number(e.target.value) })}
-          aria-label={t('parent.time.cooldownLabel')}
-        >
-          {COOLDOWN_MIN_OPTIONS.map((n) => (
-            <option key={n} value={n}>
-              {t('parent.time.minutes', { n })}
-            </option>
-          ))}
-        </select>
-
-        <label className={styles.fieldLabel}>{t('parent.time.daily')}</label>
-        <select
-          className={styles.textInput}
-          value={settings.timeControl.maxDailyMinutes}
-          onChange={(e) => updateTimeControl({ maxDailyMinutes: Number(e.target.value) })}
-          aria-label={t('parent.time.dailyLabel')}
-        >
-          {DAILY_MIN_OPTIONS.map((n) => (
-            <option key={n} value={n}>
-              {t('parent.time.minutes', { n })}
-            </option>
-          ))}
-        </select>
-
-        <label className={styles.fieldLabel}>{t('parent.time.refill')}</label>
-        <p className={styles.hint}>
-          {t('parent.time.refillHint')}
-        </p>
-        {/* The real numbers live here, for the parent — the child's own screens never show a countdown. */}
-        <div className="stack" role="status">
-          {budget.inCooldown ? (
-            <p className="muted">{t('parent.time.resting', clock(budget.cooldownRemainingSec))}</p>
-          ) : (
-            <>
-              <p className="muted">{t('parent.time.available', clock(budget.availableSec))}</p>
-              {budget.dailyRemainingSec !== null && (
-                <p className="muted">{t(budget.dailyLimited ? 'parent.time.dailyLimited' : 'parent.time.dailyLeft', clock(budget.dailyRemainingSec))}</p>
-              )}
-              <p className="muted">
-                {budget.fullRestoreSec > 0 ? t('parent.time.fullIn', clock(budget.fullRestoreSec)) : t('parent.time.full')}
-                {budget.playing && budget.fullRestoreSec > 0 ? ` ${t('parent.time.playingNow')}` : ''}
-              </p>
-            </>
-          )}
-        </div>
-        {timeError && (
-          <p className="muted" role="alert">
-            {t('parent.time.refillFailed')}
-          </p>
-        )}
-        <div className={styles.actions}>
-          <Button size="sm" icon={timeReset ? '✅' : '⛽'} onClick={resetTimeNow}>
-            {timeReset ? t('parent.time.refilled') : t('parent.time.refillButton')}
-          </Button>
-        </div>
-        </>
-        )}
-      </section>
-
-      {/* ---- Milestone goals on the path ---- */}
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('parent.goals.title')}</h3>
-        <p className={styles.hint}>
-          {t('parent.goals.hint')}
-        </p>
-        {restricted ? (
-          <PlanLock perk="goals" />
-        ) : (
-          <>
-        <div className="stack">
-          {milestones.map((m) => (
-            <GoalRow
-              key={m.id}
-              goal={m}
-              artifact={theme.artifact.emoji}
-              onChange={(patch) => patchMilestone(m.id, patch)}
-              onRemove={() => removeMilestone(m.id)}
-            />
-          ))}
-        </div>
-        <div className={styles.actions} style={{ marginTop: 14 }}>
-          <Button size="sm" variant="ghost" icon="➕" onClick={addMilestone}>
-            {t('parent.goals.add')}
-          </Button>
-        </div>
-          </>
-        )}
-      </section>
-
-      {/* ---- Per-task step control ---- */}
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('parent.games.title')}</h3>
+        <h5 className={styles.subTitle}>{t('parent.games.title')}</h5>
         <p className={styles.hint}>
           {t('parent.games.hint')}
         </p>
@@ -731,48 +547,158 @@ export function ParentDashboard() {
             </details>
           ))}
         </div>
-      </section>
 
-      <section className={styles.section}>
-        <div className={styles.actions}>
-          <Button size="sm" variant="ghost" icon="♻️" onClick={resetProgress}>
-            {t('parent.games.reset')}
+        {/* «Аркуші для друку» with this child's steps as the preset (PRD v4.1 §4.5). */}
+        <div className={styles.actions} style={{ marginTop: 14 }}>
+          <Button size="sm" variant="ghost" icon="🖨" onClick={() => navigate(`/printables?child=${activeChildId}`)}>
+            {t('printables.link')}
           </Button>
         </div>
-      </section>
-        </>
-      ) : (
+
+        {/* ---- Milestone goals on the path ---- */}
+        <h5 className={styles.subTitle}>{t('parent.goals.title')}</h5>
+        <p className={styles.hint}>
+          {t('parent.goals.hint')}
+        </p>
+        {restricted ? (
+          <PlanLock perk="goals" />
+        ) : (
+          <>
+        <div className="stack">
+          {milestones.map((m) => (
+            <GoalRow
+              key={m.id}
+              goal={m}
+              artifact={theme.artifact.emoji}
+              onChange={(patch) => patchMilestone(m.id, patch)}
+              onRemove={() => removeMilestone(m.id)}
+            />
+          ))}
+        </div>
+        <div className={styles.actions} style={{ marginTop: 14 }}>
+          <Button size="sm" variant="ghost" icon="➕" onClick={addMilestone}>
+            {t('parent.goals.add')}
+          </Button>
+        </div>
+          </>
+        )}
+        </div>
+
+        {/* ---- Group 2: screen time and rest ---- */}
+        <div className={styles.group}>
+        <h4 className={styles.groupTitle}>{t('parent.group.time')}</h4>
+        <p className={styles.hint}>
+          {t('parent.time.hint')}
+        </p>
+
+        {restricted ? (
+          <PlanLock perk="time" />
+        ) : (
         <>
-        {languages}
+        <label className={styles.fieldLabel}>{t('parent.time.daily')}</label>
+        <select
+          className={styles.textInput}
+          value={settings.timeControl.maxDailyMinutes}
+          onChange={(e) => updateTimeControl({ maxDailyMinutes: Number(e.target.value) })}
+          aria-label={t('parent.time.dailyLabel')}
+        >
+          {DAILY_MIN_OPTIONS.map((n) => (
+            <option key={n} value={n}>
+              {t('parent.time.minutes', { n })}
+            </option>
+          ))}
+        </select>
+
+        <label className={styles.fieldLabel}>{t('parent.time.session')}</label>
+        <select
+          className={styles.textInput}
+          value={settings.timeControl.sessionDurationMinutes}
+          onChange={(e) => updateTimeControl({ sessionDurationMinutes: Number(e.target.value) })}
+          aria-label={t('parent.time.sessionLabel')}
+        >
+          {SESSION_MIN_OPTIONS.map((n) => (
+            <option key={n} value={n}>
+              {t('parent.time.minutes', { n })}
+            </option>
+          ))}
+        </select>
+
+        <label className={styles.fieldLabel}>{t('parent.time.cooldown')}</label>
+        <select
+          className={styles.textInput}
+          value={settings.timeControl.cooldownMinutes}
+          onChange={(e) => updateTimeControl({ cooldownMinutes: Number(e.target.value) })}
+          aria-label={t('parent.time.cooldownLabel')}
+        >
+          {COOLDOWN_MIN_OPTIONS.map((n) => (
+            <option key={n} value={n}>
+              {t('parent.time.minutes', { n })}
+            </option>
+          ))}
+        </select>
+
+        <label className={styles.fieldLabel}>{t('parent.time.refill')}</label>
+        <p className={styles.hint}>
+          {t('parent.time.refillHint')}
+        </p>
+        {/* The real numbers live here, for the parent — the child's own screens never show a countdown. */}
+        <div className="stack" role="status">
+          {budget.inCooldown ? (
+            <p className="muted">{t('parent.time.resting', clock(budget.cooldownRemainingSec))}</p>
+          ) : (
+            <>
+              <p className="muted">{t('parent.time.available', clock(budget.availableSec))}</p>
+              {budget.dailyRemainingSec !== null && (
+                <p className="muted">{t(budget.dailyLimited ? 'parent.time.dailyLimited' : 'parent.time.dailyLeft', clock(budget.dailyRemainingSec))}</p>
+              )}
+              <p className="muted">
+                {budget.fullRestoreSec > 0 ? t('parent.time.fullIn', clock(budget.fullRestoreSec)) : t('parent.time.full')}
+                {budget.playing && budget.fullRestoreSec > 0 ? ` ${t('parent.time.playingNow')}` : ''}
+              </p>
+            </>
+          )}
+        </div>
+        {timeError && (
+          <p className="muted" role="alert">
+            {t('parent.time.refillFailed')}
+          </p>
+        )}
+        <div className={styles.actions}>
+          <Button size="sm" icon={timeReset ? '✅' : '⛽'} onClick={resetTimeNow}>
+            {timeReset ? t('parent.time.refilled') : t('parent.time.refillButton')}
+          </Button>
+        </div>
+        </>
+        )}
+        </div>
+
+        {/* ---- Group 3: the companion and sound ---- */}
+        <div className={styles.group}>
+        <h4 className={styles.groupTitle}>{t('parent.group.companion')}</h4>
+        <h5 className={styles.subTitle}>{t('parent.rollback.title')}</h5>
+        <p className={styles.hint}>
+          {t('parent.rollback.hint')}
+        </p>
+        <div className={styles.chipRow}>
+          {SPEED_OPTIONS.map((o) => (
+            <Chip key={o.id} icon={o.icon} label={t(`speed.${o.id}`)} active={settings.companionSpeed === o.id} onClick={() => updateSettings({ companionSpeed: o.id })} />
+          ))}
+        </div>
+        <p className={styles.hint} style={{ marginTop: 14 }}>{t('parent.audio.hint')}</p>
+        <div className={styles.actions}>
+          <Button size="sm" icon="🎚️" onClick={() => navigate('/parent/audio')}>
+            {t('parent.audio.open')}
+          </Button>
+        </div>
+        </div>
+      </section>
+      ) : (
         <section className={styles.section}>
           <p className={styles.hint} style={{ margin: 0, textAlign: 'center' }}>
             {t('parent.pickChild')}
           </p>
         </section>
-        </>
       )}
-
-      {/* ---- Password ---- */}
-      {auth0Enabled && email && hasPassword && (
-        <section className={styles.section}>
-          <h3 className={styles.sectionTitle}>{t('parent.password.title')}</h3>
-          <p className={styles.hint}>
-            {reset === 'sent'
-              ? t('parent.password.sent', { email })
-              : reset === 'failed'
-                ? t('parent.password.failed')
-                : t('parent.password.hint', { email })}
-          </p>
-          <div className={styles.actions}>
-            <Button size="sm" variant="ghost" icon="✉️" onClick={sendPasswordReset} disabled={reset === 'sending'}>
-              {reset === 'sending' ? t('parent.password.sending') : reset === 'sent' ? t('parent.password.again') : t('parent.password.change')}
-            </Button>
-          </div>
-        </section>
-      )}
-
-      {/* ---- The family's data: a copy of it ---- */}
-      <FamilyData />
 
       {/* ---- Small print: the privacy policy, the terms, deleting the account ---- */}
       <CabinetFooter />

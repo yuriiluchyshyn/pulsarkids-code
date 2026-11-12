@@ -417,3 +417,12 @@ span.loop-breathe {
 :root[data-theme='minecraft'] body {
   padding-bottom: 72px; /* room for the grass strip */
 }
+
+/* Tap-to-Read (PRD v4.1 §1.1, core/audio/tapToRead.ts): the text being read wears a soft golden ring. */
+.tap-reading {
+  outline: 2px solid #fcd34d;
+  outline-offset: 3px;
+  border-radius: 6px;
+  transform: scale(1.02);
+  transition: transform 0.15s ease-out;
+}

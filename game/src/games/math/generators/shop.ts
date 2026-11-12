@@ -12,14 +12,20 @@ import { addHops, countUp, hopsOf, payWith, placeParts } from '../arithmetic/mon
 import { buildNumberOptions } from './options';
 
 /**
- * «Магазин» — a path of 50 steps in five stages (`Docs/games/implemented/магазин`, TRS of 27 October 2026 §2.6),
- * then the endless mode:
+ * «Магазин» — a path of 60 steps in six stages (`Docs/games/implemented/магазин`, TRS of 27 October 2026 §2.6;
+ * the sixth from PRD v4.1 §2.3), then the endless mode:
  *
  *   1   1–10  buying with whole money, small sums: pay a price (whole), what a basket costs (basket)
  *   2  11–20  the same with kopecks / cents, small sums (minor, basketMinor)
  *   3  21–30  kopecks with big sums — from 100 up (minor, basketMinor)
  *   4  31–40  the change from a note, whole and simple (change)
  *   5  41–50  story problems on change: several of one thing at a price each, big sums (basketChange, change)
+ *   6  51–60  the smallest coins — 1, 2, 5 — in exact payments («3 грн 08 коп»: notes 2 + 1, coins 5 + 2 + 1) (fine),
+ *             and a whole price made up partly of coins: 100 kopecks are 1 hryvnia («16 грн»: notes 10 + 5 and
+ *             coins 50 + 50, no 1 note in the purse) (aggregate)
+ *
+ * Whole money is always a paper note and small change always a round coin (PRD v4.1 §2.2): the till draws a value
+ * under 100 of a `minor` task as a coin and everything else as a note.
  *
  * Every task says what one thing costs («Ти купуєш 3 пінгвіни по 25 гривень. Ти даєш 100 гривень. Скільки
  * здачі?»), and a task with small change first says what it is («Копійка — це дрібна частина гривні…»).
@@ -28,14 +34,14 @@ import { buildNumberOptions } from './options';
  * hint is a picture on the board — the money box and the coins on the tray, the basket's prices in a row, the note
  * as a bar, the count up from the price in hops — with a sentence that says it; only the last rung blinks.
  */
-type Kind = 'whole' | 'minor' | 'basket' | 'basketMinor' | 'change' | 'basketChange';
+type Kind = 'whole' | 'minor' | 'basket' | 'basketMinor' | 'change' | 'basketChange' | 'fine' | 'aggregate';
 
 /** The length of the path. */
-export const SHOP_STEPS = 50;
+export const SHOP_STEPS = 60;
 
 /** What a step asks: its kinds of task (taken in turn), the biggest whole sum, and — for big sums — the smallest. */
 export interface ShopPlan {
-  stage: 1 | 2 | 3 | 4 | 5;
+  stage: 1 | 2 | 3 | 4 | 5 | 6;
   kinds: Kind[];
   cap: number;
   from?: number;
@@ -48,15 +54,18 @@ export function shopPlan(step: number): ShopPlan {
   if (s <= 20) return { stage: 2, kinds: ['minor', 'basketMinor'], cap: 5 + (s - 11) * 2 };
   if (s <= 30) return { stage: 3, kinds: ['minor', 'basketMinor'], cap: 120 + (s - 21) * 7, from: 100 };
   if (s <= 40) return { stage: 4, kinds: ['change'], cap: Math.min(100, 20 + (s - 31) * 9) };
-  return { stage: 5, kinds: ['basketChange', 'basketChange', 'change'], cap: MOST, from: 50 + (s - 41) * 10 };
+  if (s <= 50) return { stage: 5, kinds: ['basketChange', 'basketChange', 'change'], cap: MOST, from: 50 + (s - 41) * 10 };
+  // The whole part of a fine price grows 9 → 27; a price gathered with coins 5 → 50.
+  return { stage: 6, kinds: ['fine', 'aggregate'], cap: 9 + (s - 51) * 2, from: 5 + (s - 51) * 5 };
 }
 
 /** Which stage a step is in, for its intro. */
 export const shopStage = (step: number): ShopPlan['stage'] => shopPlan(step).stage;
 
-/** Small change of each currency: the coins, and the step its prices go in. */
+/** Small change of each currency: the coins, and the step its prices go in (stages 2–3; stage 6 goes down to 1). */
 const SMALL: Record<CurrencyId, { coins: number[]; step: number }> = {
-  UAH: { coins: [10, 50], step: 10 },
+  // The kopecks of PRD v4.1 §2.2: 1, 2, 5, 10, 25, 50.
+  UAH: { coins: [1, 2, 5, 10, 25, 50], step: 10 },
   EUR: { coins: [1, 2, 5, 10, 20, 50], step: 5 },
   USD: { coins: [1, 5, 10, 25], step: 5 },
   GBP: { coins: [1, 2, 5, 10, 20, 50], step: 5 },
@@ -84,6 +93,9 @@ interface Money {
   say(amount: number, minor?: boolean): string;
   /** «37 грн», «10 грн 50 коп» — as a tag. */
   tag(amount: number, minor?: boolean): string;
+  /** Small change counted as such, never turned into wholes: «100 копійок» (said), «100 коп» (shown). */
+  saySmall(n: number): string;
+  tagSmall(n: number): string;
 }
 
 function moneyOf(T: MathTexts, id: CurrencyId | undefined): Money {
@@ -105,6 +117,8 @@ function moneyOf(T: MathTexts, id: CurrencyId | undefined): Money {
       const [w, c] = [Math.floor(amount / 100), amount % 100];
       return [w ? `${w} ${words.short}` : '', c ? `${c} ${small}` : ''].filter(Boolean).join(' ');
     },
+    saySmall: (n) => words.measure.smallSaid(n),
+    tagSmall: (n) => `${n} ${small}`,
   };
 }
 
@@ -139,7 +153,8 @@ function purseFor(exact: number[], all: readonly number[], amount: number): { wa
 function payLadder(T: MathTexts, money: Money, amount: number, minor: boolean) {
   const H = T.shop.hints;
   const parts = placeParts(amount, minor);
-  const first = minor && amount % 100 && amount >= 100 ? H.payBoxMinor(money.say(amount - (amount % 100), true), money.say(amount % 100, true)) : H.payBox(money.say(amount, minor));
+  // One bar for the whole sum (PRD v4.1 §2.4), whatever it is made of.
+  const first = H.payBox(money.say(amount, minor));
   return {
     parts: parts.map((p) => money.tag(p, minor)),
     hints: [beat(first), beat(H.payParts(parts.map((p) => money.say(p, minor)))), beat(H.payGhost)],
@@ -155,8 +170,21 @@ function sumBetween(from: number, cap: number, values: readonly number[]): numbe
   return from;
 }
 
-/** Pay for one thing — in whole money, or with small change — no dearer than the plan's sums. */
-function payTask(T: MathTexts, money: Money, minor: boolean, plan: ShopPlan): TaskInstance<CashTrayPayload> {
+/** Small change no coarser than `step`, paid with different coins; `fine` — it needs a 1, 2 or 5 (PRD v4.1 §2.3). */
+function centsOf(coins: readonly number[], step: number, fine: boolean): number {
+  for (let i = 0; i < 60; i += 1) {
+    const c = fine ? randInt(1, 99) : randInt(1, Math.floor(99 / step)) * step;
+    if (fine && c % 5 === 0) continue;
+    if (payWith(c, coins)) return c;
+  }
+  return fine ? coins.find((c) => c < 5) ?? step : step;
+}
+
+/**
+ * Pay for one thing — in whole money, or with small change — no dearer than the plan's sums. `fine`: the small change
+ * asks for the smallest coins, 1, 2 and 5, and the whole part is a few notes («3 грн 08 коп»).
+ */
+function payTask(T: MathTexts, money: Money, minor: boolean, plan: ShopPlan, fine = false): TaskInstance<CashTrayPayload> {
   // Big sums are paid for the dearer things; small ones for those that can be had for so little.
   const item = pick(plan.from ? SHOP_ITEMS.filter((i) => i.max >= (plan.from ?? 0)) : cheaperThan(plan.cap));
   const small = SMALL[money.id];
@@ -167,15 +195,8 @@ function payTask(T: MathTexts, money: Money, minor: boolean, plan: ShopPlan): Ta
     coins = payWith(amount, money.values) ?? [amount];
   } else {
     // A whole part and a part in small change, each paid with its own coins — every coin a different one.
-    const whole = plan.from ? sumBetween(plan.from, plan.cap, money.values) : priceOf(item, money.values, plan.cap);
-    let cents = small.step;
-    for (let i = 0; i < 40; i += 1) {
-      const c = randInt(1, Math.floor(99 / small.step)) * small.step;
-      if (payWith(c, small.coins)) {
-        cents = c;
-        break;
-      }
-    }
+    const whole = fine ? sumBetween(1, plan.cap, money.values) : plan.from ? sumBetween(plan.from, plan.cap, money.values) : priceOf(item, money.values, plan.cap);
+    const cents = centsOf(small.coins, small.step, fine);
     amount = whole * 100 + cents;
     coins = [...(payWith(whole, money.values) ?? []).map((v) => v * 100), ...(payWith(cents, small.coins) ?? [])];
   }
@@ -186,7 +207,7 @@ function payTask(T: MathTexts, money: Money, minor: boolean, plan: ShopPlan): Ta
   const hints = minor ? [beat(T.shop.minorWhat(money.id)), ...ladder.hints] : ladder.hints;
   return {
     id: uid('sh'),
-    key: `${minor ? 'minor' : 'whole'}:${item.id}:${amount}`,
+    key: `${fine ? 'fine' : minor ? 'minor' : 'whole'}:${item.id}:${amount}`,
     ...texts(T.shop.pay(item.id, money.say(amount, minor))),
     reward: minor ? 2 : 1,
     payload: {
@@ -430,6 +451,80 @@ function basketMinorTask(T: MathTexts, money: Money, plan: ShopPlan): TaskInstan
   };
 }
 
+/** Ways to lay one whole in coins (100 of small change), with repeats: 50 + 50, four 25s… */
+const WHOLE_IN_COINS: readonly (readonly number[])[] = [
+  [50, 50],
+  [25, 25, 25, 25],
+  [50, 25, 25],
+  [50, 20, 20, 10],
+  [20, 20, 20, 20, 20],
+];
+
+/** The notes of a purse cannot make `sum` by themselves. */
+function notesCannot(sum: number, notes: readonly number[]): boolean {
+  let can = new Set([0]);
+  for (const v of notes) can = new Set([...can, ...[...can].map((c) => c + v).filter((c) => c <= sum)]);
+  return !can.has(sum);
+}
+
+/**
+ * A whole price paid partly in coins (PRD v4.1 §2.3, the hardest kind): «16 грн» with notes 10 + 5 and coins 50 + 50.
+ * The purse has no note that would close the sum, so the child must see that 100 kopecks are 1 hryvnia. The one
+ * place a purse holds two coins alike: they are the point.
+ */
+function aggregateTask(T: MathTexts, money: Money, plan: ShopPlan): TaskInstance<CashTrayPayload> {
+  const H = T.shop.hints;
+  const small = SMALL[money.id];
+  const ways = WHOLE_IN_COINS.filter((way) => way.every((c) => small.coins.includes(c)));
+  for (let guard = 0; guard < 80 && ways.length; guard += 1) {
+    const total = randInt(3, Math.max(4, plan.from ?? 5));
+    // One whole in coins; from 6 up, sometimes two.
+    const k = total >= 6 && Math.random() < 0.3 ? 2 : 1;
+    const coins = Array.from({ length: k }, () => pick(ways)).flat();
+    const notes = payWith(total - k, money.values.filter((v) => v !== 1));
+    if (!notes) continue;
+    // A couple of other notes (never a 1) and two loose coins that do not help on their own.
+    const extraNotes = shuffle(money.values.filter((v) => v !== 1 && !notes.includes(v) && v <= total * 3)).slice(0, 2);
+    if (!notesCannot(total, [...notes, ...extraNotes])) continue;
+    const looseCoins = shuffle(small.coins.filter((c) => c < 20 && !coins.includes(c))).slice(0, 2);
+    const amount = total * 100;
+    const all = shuffle([
+      ...notes.map((v) => ({ v: v * 100, mine: true })),
+      ...coins.map((v) => ({ v, mine: true })),
+      ...extraNotes.map((v) => ({ v: v * 100, mine: false })),
+      ...looseCoins.map((v) => ({ v, mine: false })),
+    ]);
+    const items = SHOP_ITEMS.filter((i) => i.min <= total && i.max >= total);
+    const item = pick(items.length ? items : cheaperThan(total));
+    const hints = [
+      beat(T.shop.minorWhat(money.id)),
+      beat(H.payBox(money.say(amount, true))),
+      beat(H.payParts([money.say((total - k) * 100, true), money.saySmall(k * 100)])),
+      beat(H.payGhost),
+    ];
+    return {
+      id: uid('sa'),
+      key: `aggregate:${item.id}:${total}:${coins.join('.')}`,
+      ...texts(T.shop.pay(item.id, money.say(amount, true))),
+      reward: 3,
+      payload: {
+        template: Mechanics.CashTray,
+        item: card(item),
+        price: amount,
+        wallet: all.map((w) => w.v),
+        currency: money.id,
+        minor: true,
+        tag: money.tag(amount, true),
+        parts: [money.tag((total - k) * 100, true), money.tagSmall(k * 100)],
+        exact: all.flatMap((w, i) => (w.mine ? [i] : [])),
+        hint: written(hints[0].text),
+        hints,
+      },
+    };
+  }
+  return payTask(T, money, true, plan, true);
+}
+
 /**
  * «Магазин»: one task of a step of the path. `index` is the task's place in the level the shell is making, so a level
  * takes the step's kinds in turn.
@@ -452,5 +547,9 @@ export function generateShop(config: TaskConfig): TaskInstance<TemplatePayload> 
       return changeTask(T, money, false, plan);
     case 'basketChange':
       return changeTask(T, money, true, plan);
+    case 'fine':
+      return payTask(T, money, true, plan, true);
+    case 'aggregate':
+      return aggregateTask(T, money, plan);
   }
 }

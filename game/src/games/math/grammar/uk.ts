@@ -29,11 +29,12 @@ const STRIP_SPEECH = {
   count: (n: number) => num(n),
 };
 const plural = (n: number, forms: readonly string[]) => (n === 1 ? forms[0] : n >= 2 && n <= 4 ? forms[1] : forms[2]);
-const measure = (big: string, bigForms: readonly string[], small: string, smallMany: string, rule: string): MeasureWords => ({
+const measure = (big: string, bigForms: readonly string[], small: string, smallMany: string, rule: string, smallForms?: readonly string[], smallGender: 'm' | 'f' = 'f'): MeasureWords => ({
   big,
   bigSaid: (n) => `${n} ${plural(n, bigForms)}`,
   small,
-  smallSaid: (n) => `${n} ${smallMany}`,
+  // «31 копійка», «3 копійки», «8 копійок» — the number agreeing with the coin.
+  smallSaid: (n) => (smallForms ? `${num(n, smallGender)} ${countWord(n, smallForms as [string, string, string])}` : `${n} ${smallMany}`),
   rule,
 });
 
@@ -165,7 +166,7 @@ export const uk: MathTexts = {
     return {
       short: m.short,
       sum: (n) => `${num(n, m.gender)} ${countWord(n, m.counted)}`,
-      measure: measure(m.short, m.counted, m.minor.short, m.minor.many, m.minor.rule),
+      measure: measure(m.short, m.counted, m.minor.short, m.minor.many, m.minor.rule, m.minor.forms && [m.minor.forms[0], m.minor.forms[1], m.minor.forms[2]], m.minor.gender === 'm' ? 'm' : 'f'),
     };
   },
 };

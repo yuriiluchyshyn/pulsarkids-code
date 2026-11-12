@@ -11,20 +11,42 @@ import { useDragDrop } from './useDragDrop';
 import styles from './Templates.module.css';
 
 /** The colour (hue) of a paper note by its value — like real notes, each is its own. */
-const NOTE_HUE: Record<number, number> = { 5: 205, 10: 350, 20: 140, 50: 275, 100: 75, 200: 325 };
-/** How much of the money box is the price: the rest is room to see an overflow. */
-const BOX_ROOM = 1.25;
+const NOTE_HUE: Record<number, number> = { 1: 30, 2: 185, 5: 205, 10: 350, 20: 140, 50: 275, 100: 75, 200: 325 };
+/** How much of the cash bar is the price: the rest is room to see an overflow. */
+const BAR_ROOM = 1.25;
+/** A coin's metal and size by its value in small change (PRD v4.1 §2.2): copper, steel, brass, growing. */
+const COIN: Record<number, { metal: 'copper' | 'steel' | 'brass'; size: number }> = {
+  1: { metal: 'copper', size: 42 },
+  2: { metal: 'copper', size: 46 },
+  5: { metal: 'steel', size: 50 },
+  10: { metal: 'steel', size: 54 },
+  20: { metal: 'brass', size: 56 },
+  25: { metal: 'brass', size: 58 },
+  50: { metal: 'brass', size: 62 },
+};
+
+/** Can some of `values` (each used once) add up to exactly `sum`? */
+function reachable(sum: number, values: readonly number[]): boolean {
+  if (sum === 0) return true;
+  let can = new Set([0]);
+  for (const v of values) can = new Set([...can, ...[...can].map((c) => c + v).filter((c) => c <= sum)]);
+  return can.has(sum);
+}
 
 /**
  * Cash tray (UI_DRAG_MATCH family) — a thing (or a basket of things) with a price tag; drag or tap coins and notes
  * onto the till tray until they add up exactly. Going over is not a failure: the till just asks to take a little back.
- * Small change is round metal coins; everything bigger is a paper note in the colour of its value. With `minor` the
- * sums are in kopecks / cents, and the little coins are labelled in them. With `ask` what is laid is the change.
+ * With `ask` what is laid is the change.
  *
- * The ladder of hints is drawn on the board (`hintRung`): first a money box under the tray, filling with every coin
- * up to the price's mark (two boxes, wholes and small change, for a price with kopecks); then the sum taken apart the
- * way it is paid («30 + 7») and the purse lined up from the biggest coin, those too big for what is left faded; at last
- * the outlines of the coins that make the sum on the tray, those coins blinking in the purse.
+ * The money (PRD v4.1 §2.2): whole money is ALWAYS a paper note (1, 2, 5 … 200), small change ALWAYS a round coin
+ * (1, 2, 5, 10, 25, 50 — copper, steel, brass, bigger as they are worth more) — a child tells them apart by shape
+ * alone, so there are no round wholes. One purse, no «notes» / «coins» headings, the money in it in order of value.
+ *
+ * The ladder of hints is drawn on the board (`hintRung`): first the Smart Cash Bar under the tray (§2.4) — one bar
+ * filling up to the price's notch, blue below it, green on the dot, red past it — and the kind of money still
+ * missing pulses in the purse (§2.5: coins when small change is missing, notes when whole money is); then the sum
+ * taken apart the way it is paid («30 + 7»), those too big for what is left faded; at last the outlines of the coins
+ * that make the sum on the tray, those coins blinking in the purse.
  */
 export function CashTrayLayout({ payload, callbacks, hintActive, hintRung = -1 }: LayoutProps<CashTrayPayload>) {
   const t = useT();
@@ -42,7 +64,7 @@ export function CashTrayLayout({ payload, callbacks, hintActive, hintRung = -1 }
     const [w, c] = [Math.floor(value / 100), value % 100];
     return [w ? `${w} ${short}` : '', c ? `${c} ${small}` : ''].filter(Boolean).join(' ') || `0 ${short}`;
   };
-  const isNote = (value: number) => !isSmall(value) && !money.coins.includes(whole(value));
+  const isNote = (value: number) => !isSmall(value);
   const { playCode, chime } = useSound();
   const say = useSayT('hint');
   // Indices into `wallet` that currently sit on the tray.
@@ -52,7 +74,7 @@ export function CashTrayLayout({ payload, callbacks, hintActive, hintRung = -1 }
   const sum = onTray.reduce((s, i) => s + wallet[i], 0);
   const over = sum > price;
   const left = Math.max(0, price - sum);
-  const boxed = hintRung >= 0 && !solved;
+  const boxed = hintRung >= 0;
   const sorted = hintRung >= 1 && !solved;
   const traced = hintRung >= 2 && !solved;
 
@@ -92,23 +114,21 @@ export function CashTrayLayout({ payload, callbacks, hintActive, hintRung = -1 }
         <i aria-hidden>{whole(value)}</i>
       </span>
     ) : (
-      <span className={cn(styles.money, styles.coin, (isSmall(value) ? value >= 10 : whole(value) >= 5) && styles.coinGold)}>
-        {isSmall(value) ? value : whole(value)}
-        <small>{isSmall(value) ? small : money.sign}</small>
+      // A round metal coin of small change: its size and metal tell its value, the number is struck big.
+      <span className={cn(styles.money, styles.coin, styles[`coin_${COIN[value]?.metal ?? 'brass'}`])} style={{ '--coin': `${COIN[value]?.size ?? 56}px` } as CSSProperties}>
+        {value}
+        <small>{small}</small>
       </span>
     );
 
-  // The money box: one for the whole sum, or two — wholes and small change — for a price with kopecks.
-  const boxes =
-    minor && price % 100 && price >= 100
-      ? [
-          { need: price - (price % 100), have: onTray.filter((i) => !isSmall(wallet[i])).reduce((s, i) => s + wallet[i], 0) },
-          { need: price % 100, have: onTray.filter((i) => isSmall(wallet[i])).reduce((s, i) => s + wallet[i], 0) },
-        ]
-      : [{ need: price, have: sum }];
-  // The purse, lined up from the biggest on the second rung; what is bigger than what is still missing fades.
-  const order = wallet.map((_, i) => i);
-  if (sorted) order.sort((a, b) => wallet[b] - wallet[a]);
+  // The kind of money still missing pulses in the purse while the first rung is up (§2.5): small change when what
+  // is left cannot be laid in notes (a part under a whole, or no notes left that make it), notes otherwise.
+  const inPurse = wallet.map((_, i) => i).filter((i) => !onTray.includes(i));
+  const notesLeft = inPurse.map((i) => wallet[i]).filter(isNote);
+  const missing: 'notes' | 'coins' | null =
+    !boxed || solved || traced || left === 0 ? null : !minor || (left % 100 === 0 && reachable(left, notesLeft)) ? 'notes' : 'coins';
+  // The purse in order of value, the biggest first; on the second rung what is bigger than what is still missing fades.
+  const order = wallet.map((_, i) => i).sort((a, b) => wallet[b] - wallet[a] || a - b);
   const outlines = traced ? exact.filter((i) => !onTray.includes(i)) : [];
 
   return (
@@ -157,18 +177,21 @@ export function CashTrayLayout({ payload, callbacks, hintActive, hintRung = -1 }
       </motion.div>
       <AnimatePresence>{over && !solved && <Bubble>{t('tpl.tooMuch')}</Bubble>}</AnimatePresence>
 
+      {/* The Smart Cash Bar (§2.4): the price is the notch; blue on the way, green on the dot, the part past it red. */}
       {boxed && (
-        <div className={styles.boxes}>
-          {boxes.map((box, i) => (
-            <div key={i} className={styles.box} aria-label={t('tpl.shop.box', { have: written(box.have), need: written(box.need) })}>
-              <div className={styles.boxTrack}>
-                <span className={cn(styles.boxFill, box.have > box.need && styles.boxOver)} style={{ transform: `scaleX(${Math.min(1, box.have / (box.need * BOX_ROOM))})` }} />
-                <span className={styles.boxMark} style={{ left: `${100 / BOX_ROOM}%` }} />
-              </div>
-              <span className={styles.boxNeed}>{written(box.need)}</span>
-            </div>
-          ))}
-          {left > 0 && sum > 0 && <span className={styles.boxLeft}>{t('tpl.shop.left', { left: written(left) })}</span>}
+        <div className={styles.cashBar} aria-label={t('tpl.shop.box', { have: written(sum), need: written(price) })}>
+          <div className={cn(styles.cashTrack, sum === price && styles.cashExact)}>
+            <span className={styles.cashFill} style={{ transform: `scaleX(${Math.min(sum, price) / (price * BAR_ROOM)})` }} />
+            {over && (
+              <span
+                className={styles.cashOver}
+                style={{ left: `${100 / BAR_ROOM}%`, transform: `scaleX(${Math.min(sum - price, price * (BAR_ROOM - 1)) / (price * (BAR_ROOM - 1))})` }}
+              />
+            )}
+            <span className={styles.cashNotch} style={{ left: `${100 / BAR_ROOM}%` }} />
+          </div>
+          {/* What lies on the tray now, «12 грн 50 коп» — read aloud at a tap like any label. */}
+          <span className={styles.cashSum}>{written(sum)}</span>
         </div>
       )}
       {sorted && parts && parts.length > 1 && (
@@ -182,39 +205,31 @@ export function CashTrayLayout({ payload, callbacks, hintActive, hintRung = -1 }
         </div>
       )}
 
-      {/* The purse in two parts (TRS 2.6): paper notes in one, coins in the other — each kind of money in its own place. */}
+      {/* ONE purse (§2.2): notes and coins together, in order of value — no headings; the shape tells which is which. */}
       <div className={styles.purse}>
-        {(['notes', 'coins'] as const).map((zone) => {
-          const here = order.filter((index) => !onTray.includes(index) && isNote(wallet[index]) === (zone === 'notes'));
-          if (here.length === 0) return null;
-          return (
-            <div key={zone} className={cn(styles.purseZone, zone === 'notes' ? styles.purseNotes : styles.purseCoins)} role="group" aria-label={t(`tpl.shop.${zone}`)}>
-              <span className={styles.purseLabel} aria-hidden>
-                {t(`tpl.shop.${zone}`)}
-              </span>
-              <div className={styles.tray}>
-                {here.map((index) => {
-                  const value = wallet[index];
-                  const tooBig = sorted && value > left;
-                  const lit = traced && exact.includes(index);
-                  return (
-                    <div
-                      key={index}
-                      className={cn(styles.moneyBtn, tooBig && styles.moneyFaded, lit && 'hint-blink')}
-                      style={dnd.styleFor(String(index))}
-                      {...dnd.bind(String(index))}
-                      onClick={() => add(index)}
-                      role="button"
-                      aria-label={sumOf(value)}
-                    >
-                      {face(value)}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
+        <div className={styles.tray} role="group">
+          {order
+            .filter((index) => !onTray.includes(index))
+            .map((index) => {
+              const value = wallet[index];
+              const tooBig = sorted && value > left;
+              const lit = traced && exact.includes(index);
+              const pulse = missing !== null && (missing === 'notes') === isNote(value);
+              return (
+                <div
+                  key={index}
+                  className={cn(styles.moneyBtn, tooBig && styles.moneyFaded, lit && 'hint-blink', pulse && styles.moneyPulse)}
+                  style={dnd.styleFor(String(index))}
+                  {...dnd.bind(String(index))}
+                  onClick={() => add(index)}
+                  role="button"
+                  aria-label={sumOf(value)}
+                >
+                  {face(value)}
+                </div>
+              );
+            })}
+        </div>
       </div>
     </div>
   );

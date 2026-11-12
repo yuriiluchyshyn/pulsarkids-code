@@ -30,7 +30,8 @@ export interface CurrencyDef {
   counted: readonly [one: string, few: string, many: string];
   gender: 'm' | 'f' | 'n';
   /** The small change: «коп», «копійок», and the rule the helper reminds of — «В одній гривні — сто копійок.» */
-  minor: { short: string; many: string; rule: string };
+  /** …and `forms` (one, few, many) with `gender`, so a count agrees: «31 копійка», «3 копійки». */
+  minor: { short: string; many: string; rule: string; forms?: Record<string, string>; gender?: string };
   /** Values that are coins; every other value of `values` is a paper note. */
   coins: readonly number[];
   /** Coins and notes a wallet may hold, biggest first. */

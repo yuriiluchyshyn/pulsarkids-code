@@ -1,7 +1,8 @@
 {
   "header": {
     "logoLabel": "Pulsar Kids — на головну",
-    "navLabel": "Розділи сторінки"
+    "navLabel": "Розділи сторінки",
+    "printables": "Аркуші для друку"
   },
   "hero": {
     "title": "Навчання, схоже на <span>пригоду</span>",
@@ -229,11 +230,13 @@
   },
   "footer": {
     "tagline": "Навчання, схоже на пригоду.",
-    "updated": "Оновлено",
     "privacy": "Політика конфіденційності",
     "terms": "Умови користування",
     "home": "На головну",
-    "cookies": "Налаштування cookie"
+    "cookies": "Налаштування cookie",
+    "gamesLabel": "Ігри",
+    "legalLabel": "Правова інформація",
+    "released": "Останнє оновлення"
   },
   "consent": {
     "title": "Файли cookie",

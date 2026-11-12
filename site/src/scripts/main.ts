@@ -8,6 +8,7 @@ import { wireLetterForm } from './letter/index.ts';
 import { wirePortalLinks } from './portals.ts';
 import { animateOnScroll } from './reveal.ts';
 import { countArrival } from './visit.ts';
+import { wireFaq } from './faq.ts';
 
 wirePortalLinks();
 countArrival();
@@ -18,6 +19,7 @@ void wireConsent();
 wirePricingLinks();
 animateOnScroll();
 wireLetterForm();
+wireFaq();
 
 const year = document.getElementById('year');
 if (year) year.textContent = String(new Date().getFullYear());

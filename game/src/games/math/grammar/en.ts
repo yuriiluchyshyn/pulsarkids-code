@@ -27,11 +27,11 @@ const STRIP_SPEECH = {
   count: (n: number) => num(n),
 };
 const s = (n: number, one: string, many = fill(J.s, { one })) => `${n} ${n === 1 ? one : many}`;
-const measure = (big: string, bigOne: string, small: string, smallMany: string, rule: string, bigMany = fill(J.measure, { bigOne })): MeasureWords => ({
+const measure = (big: string, bigOne: string, small: string, smallMany: string, rule: string, bigMany = fill(J.measure, { bigOne }), smallOne?: string): MeasureWords => ({
   big,
   bigSaid: (n) => s(n, bigOne, bigMany),
   small,
-  smallSaid: (n) => `${n} ${smallMany}`,
+  smallSaid: (n) => (n === 1 && smallOne ? `1 ${smallOne}` : `${n} ${smallMany}`),
   rule,
 });
 
@@ -41,7 +41,7 @@ const OPS = J.OPS;
 const heaps = (n: number): string => (n === 1 ? J.heaps[1] : fill(J.heaps[2], { n }));
 
 /** What each currency is called, its price tag, its small change. */
-export const MONEY: Record<CurrencyId, { short: string; one: string; many: string; small: string; smallMany: string; rule: string }> = J.MONEY;
+export const MONEY: Record<CurrencyId, { short: string; one: string; many: string; small: string; smallMany: string; smallOne: string; rule: string }> = J.MONEY;
 
 export const en: MathTexts = {
   cards: J.cards,
@@ -147,6 +147,6 @@ export const en: MathTexts = {
 
   money: (id) => {
     const m = MONEY[id];
-    return { short: m.short, sum: (n) => s(n, m.one, m.many), measure: measure(m.short, m.one, m.small, m.smallMany, m.rule, m.many) };
+    return { short: m.short, sum: (n) => s(n, m.one, m.many), measure: measure(m.short, m.one, m.small, m.smallMany, m.rule, m.many, m.smallOne) };
   },
 };

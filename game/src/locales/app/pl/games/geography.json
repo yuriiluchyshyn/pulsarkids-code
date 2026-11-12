@@ -53,6 +53,68 @@
       "8": "Jest! To flaga {id}.",
       "9": "Dokładnie! {id}. Zapamiętaj kolory tej flagi.",
       "10": "Tak! Jeśli zobaczysz tę flagę na zawodach — to {id}."
+    },
+    "design": {
+      "colours": "Kolory tej flagi to {list}.",
+      "and": "i",
+      "colour": {
+        "r": [
+          "czerwony",
+          "czerwony"
+        ],
+        "w": [
+          "biały",
+          "biały"
+        ],
+        "b": [
+          "niebieski",
+          "niebieski"
+        ],
+        "l": [
+          "błękitny",
+          "błękitny"
+        ],
+        "y": [
+          "żółty",
+          "żółty"
+        ],
+        "g": [
+          "zielony",
+          "zielony"
+        ],
+        "k": [
+          "czarny",
+          "czarny"
+        ],
+        "o": [
+          "pomarańczowy",
+          "pomarańczowy"
+        ],
+        "m": [
+          "bordowy",
+          "bordowy"
+        ]
+      },
+      "layout": {
+        "h": "Zwróć uwagę: jej pasy leżą poziomo — {list}.",
+        "v": "Zwróć uwagę: jej pasy stoją pionowo — {list}.",
+        "n": "Zwróć uwagę: ma krzyż przesunięty trochę w stronę drzewca.",
+        "c": "Zwróć uwagę: w rogu ma osobny prostokąt.",
+        "t": "Zwróć uwagę: przy drzewcu ma trójkąt.",
+        "d": "Zwróć uwagę: na ukos przecina ją szeroki pas.",
+        "p": "Zwróć uwagę: jest prawie cała w jednym kolorze.",
+        "q": ""
+      },
+      "symbol": {
+        "s": "Jest na niej gwiazda.",
+        "u": "Jest na niej słońce.",
+        "c": "Jest na niej koło.",
+        "n": "Jest na niej półksiężyc.",
+        "x": "Jest na niej krzyż.",
+        "l": "Jest na niej liść klonu.",
+        "e": "Jest na niej herb albo rysunek."
+      },
+      "two": "Popatrz, teraz wybrać jest dużo łatwiej! Która z tych dwóch?"
     }
   },
   "map": {

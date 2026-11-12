@@ -6,8 +6,8 @@ import { DEFAULT_THEME_ID } from './themes';
 import type { Theme } from './theme.types';
 import { useActiveTheme } from './useActiveTheme';
 
-/** The grown-ups' pages: the parents' cabinet, its sign-in, the admin panel. */
-const GROWN_UP_PATHS = ['/parent', '/admin'];
+/** The grown-ups' pages: the parents' cabinet, its sign-in, the admin panel, the sheets to print. */
+const GROWN_UP_PATHS = ['/parent', '/admin', '/printables'];
 
 /** Is this screen for the grown-ups? The whole parents' portal is; on the dev host — its paths. */
 export function useGrownUpScreen(): boolean {

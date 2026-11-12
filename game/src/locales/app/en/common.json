@@ -606,7 +606,8 @@
       "birthMonth": "Month of birth",
       "birthYear": "Year of birth",
       "age": "The age is worked out automatically: {age}",
-      "gender": "Gender"
+      "gender": "Gender",
+      "cardTitle": "Child profile: {name}"
     },
     "audio": {
       "title": "🔊 Sound, voice and labels",
@@ -693,10 +694,17 @@
       "confirmYes": "Yes, delete everything",
       "confirmNo": "Keep the account",
       "deleting": "Deleting…",
-      "deleteFailed": "The account could not be deleted. Please try again, or write to {contact}."
+      "deleteFailed": "The account could not be deleted. Please try again, or write to {contact}.",
+      "copyTitle": "📥 A copy of your family’s data"
     },
     "account": {
-      "title": "Account"
+      "title": "Account",
+      "settings": "Account settings"
+    },
+    "group": {
+      "learning": "🎓 Learning and play",
+      "time": "⏳ Screen time and rest",
+      "companion": "🎧 Companion and sound"
     }
   },
   "cm": {
@@ -1001,9 +1009,7 @@
     },
     "shop": {
       "box": "Money box: {have} of {need}",
-      "left": "{left} more",
-      "notes": "Notes",
-      "coins": "Coins"
+      "left": "{left} more"
     },
     "day": {
       "night": "night",
@@ -1347,5 +1353,53 @@
     "never": "Don’t show this again",
     "copy": "Copy the link",
     "copied": "Copied!"
+  },
+  "printables": {
+    "title": "Printable worksheets",
+    "lead": "Choose the operations and the level — the sheet on the right updates at once. The sums are the ones the Pulsar Kids games ask at that level.",
+    "subject": "Subject",
+    "subjects": {
+      "math": "Maths",
+      "shop": "The shop",
+      "flags": "Flags",
+      "ecology": "Eco patrol",
+      "history": "Time machine"
+    },
+    "soon": "soon",
+    "preset": "Level",
+    "byLevel": "By level",
+    "presetHint": "Sums from the steps {name} is at in the game now.",
+    "operations": "Operations",
+    "op": {
+      "add": "Addition",
+      "sub": "Subtraction",
+      "mul": "Multiplication",
+      "div": "Division"
+    },
+    "difficulty": "Difficulty",
+    "level": {
+      "1": "Ages 6–7: within 20, no crossing a ten",
+      "2": "Ages 7–8: within 100, crossing tens, tables of 2–5",
+      "3": "Ages 9–10: within 1000, the whole times table"
+    },
+    "format": "Layout",
+    "formatRow": "In a row",
+    "formatColumn": "In columns",
+    "pages": "Pages",
+    "perPage": "Sums per page",
+    "answers": "With an answer page for parents",
+    "fields": "“Name”, “Date”, “Time” lines",
+    "print": "Print the worksheet",
+    "pdf": "Save as PDF",
+    "pdfHint": "To save a PDF, choose “Save as PDF” in the print window.",
+    "again": "New sums",
+    "sheet": {
+      "title": "Maths",
+      "answers": "Answers",
+      "name": "Name:",
+      "date": "Date:",
+      "time": "Time:"
+    },
+    "link": "Printable worksheets"
   }
 }

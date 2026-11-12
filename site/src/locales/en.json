@@ -1,7 +1,8 @@
 {
   "header": {
     "logoLabel": "Pulsar Kids — home",
-    "navLabel": "Page sections"
+    "navLabel": "Page sections",
+    "printables": "Printables"
   },
   "hero": {
     "title": "Learning that feels like an <span>adventure</span>",
@@ -229,11 +230,13 @@
   },
   "footer": {
     "tagline": "Learning that feels like an adventure.",
-    "updated": "Updated",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
     "home": "Home",
-    "cookies": "Cookie settings"
+    "cookies": "Cookie settings",
+    "gamesLabel": "Games",
+    "legalLabel": "Legal",
+    "released": "Last updated"
   },
   "consent": {
     "title": "Cookies",

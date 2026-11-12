@@ -22,7 +22,9 @@ import { CAPITAL_FACTS, LANDMARK_FACTS, OCEAN_POOLS } from '@/games/geography/co
 import { ANIMAL_CLUES, MORE_ANIMAL_FACTS, MORE_BIOME_ANIMALS, MORE_SIGNS } from '@/games/geography/content/moreAnimals';
 import { MORE_OCEAN_PLACES, MORE_OCEAN_RIDDLES, MORE_SEAS, RIDDLE_FACTS, RIVERS } from '@/games/geography/content/moreOceans';
 import type { GeographyTexts } from '@/games/geography/grammar/types';
+import { flagDesign } from '@/games/geography/content/flagDesign';
 import { fill } from '@/core/language/fill';
+import { flagHelp } from '@/games/geography/grammar/shared';
 import J from '@/locales/app/uk/games/geography.json';
 
 /** The Geography galaxy in Ukrainian: the words of `content/`, put into sentences. */
@@ -58,6 +60,7 @@ export const uk: GeographyTexts = {
   flags: {
     ask: (id) => fill(J.flags.ask, { of: country(id).of }),
     hint: (id) => country(id).look ?? fill(J.flags.hint, { name: country(id).name, continentName: country(id).continentName }),
+    help: (id) => flagHelp(J.flags.design, flagDesign(id), country(id).look, fill(J.flags.hint, { name: country(id).name, continentName: country(id).continentName })),
     stories: (id) => {
       const c = country(id);
       const n = c.name;

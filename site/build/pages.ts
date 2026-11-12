@@ -1,6 +1,7 @@
 import { createTranslator, type Dict, type Params } from '@pulsar/i18n';
 import { backArrowSvg, childSvg, parentsSvg } from '@pulsar/brand/icons';
 import { CONTACT_EMAIL, type PublicUrls } from '@pulsar/platform';
+import { RELEASE } from '../src/release.ts';
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { DEFAULT_LANG, LANGUAGES, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
@@ -52,7 +53,8 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@docTitle}} {{@docDescription}} {{@docBody}} {{@docUpdatedIso}}   `legal.html` only: the text it holds
  *   {{@pageTitle}} {{@pageDescription}} {{@pageBody}} {{@ld}}           `games.html` and `pricing.html` only: the page it holds
  *   {{@pricingWords}}                                           the words of the window of prices (every page can open it)
- *   {{@updated}} {{@updatedIso}}                                when the page was built, for a reader and for a machine
+ *   {{@updatedIso}}                                             when the page last changed (structured data only)
+ *   {{@version}} {{@release}} {{@releaseIso}}                    the release, shown in the footer only (`src/release.ts`)
  *   {{@langList}}                                               every language of the site, as the items of a JSON list
  *   {{@alternates}} {{@ogAlternates}} {{@langLinks}}            links to its other languages
  *
@@ -176,6 +178,10 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     // When the page last changed, from git: a date that moved with every deploy would tell a reader and a search engine nothing.
     updatedIso: homeChanged(lang),
     updated: html(new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${homeChanged(lang)}T12:00:00Z`))),
+    // The release, in the footer only (PRD v4.1 §4.3): «v4.1 • 12.11.2026».
+    version: RELEASE.version,
+    releaseIso: RELEASE.date,
+    release: html(new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${RELEASE.date}T12:00:00Z`))),
     langLinks: links.join('\n            '),
     // Every page names all of its languages, itself included; `/` is where a visitor with no language yet lands.
     alternates: [...there.map((code) => `<link rel="alternate" hreflang="${code}" href="${site}/${sitePath(code)}${slug}" />`), ...(there.includes(DEFAULT_LANG) ? [`<link rel="alternate" hreflang="x-default" href="${site}/${slug}" />`] : [])].join('\n    '),

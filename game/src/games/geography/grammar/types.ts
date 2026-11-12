@@ -15,6 +15,8 @@ export interface GeographyTexts {
   flags: {
     ask(country: string): string;
     hint(country: string): string;
+    /** The three steps of help (PRD v4.1 §3.2): the colours, the stripes and symbol, «which of these two?». */
+    help(country: string): [string, string, string];
     stories(country: string): (string | undefined)[];
   };
   map: {

@@ -32,11 +32,18 @@ export function GridChoiceLayout({ task, payload, callbacks, hintActive, hintRun
   const [landed, setLanded] = useState<string | undefined>(undefined);
 
   // The rungs opened so far that take answers off the board (`hintsTrim`): the strongest of them.
-  const trim = payload.hintsTrim?.slice(0, hintRung + 1).reduce<HintTrim>((most, t) => (t === 'answer' || most === 'answer' ? 'answer' : t ?? most), null) ?? null;
+  const strength: Record<NonNullable<HintTrim>, number> = { half: 1, two: 2, answer: 3 };
+  const trim =
+    payload.hintsTrim?.slice(0, hintRung + 1).reduce<HintTrim>((most, t) => (t && (!most || strength[t] > strength[most]) ? t : most), null) ?? null;
   const kept = useMemo(() => {
     if (payload.hintsTrim) {
       if (!hintActive || !trim) return null;
       if (trim === 'answer') return new Set([correctId]);
+      if (trim === 'two') {
+        // The right one and one other — one not tried yet, so the choice is still a real one.
+        const other = options.find((o) => o.id !== correctId && !tried.includes(o.id)) ?? options.find((o) => o.id !== correctId);
+        return new Set([correctId, other?.id]);
+      }
       // Half of the others go — the ones already tried first, so what stays is still a choice to make.
       const others = options.filter((o) => o.id !== correctId);
       const ordered = [...others.filter((o) => !tried.includes(o.id)), ...others.filter((o) => tried.includes(o.id))];

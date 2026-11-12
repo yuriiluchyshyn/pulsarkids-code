@@ -25,12 +25,13 @@ const form = (n: number, forms: readonly [one: string, few: string, many: string
 /** A count with its thing: shown «2 kratki», said «dwie kratki». */
 const counted = (n: number, forms: readonly [string, string, string], gender: Gender): string => `${num(n, gender)} ${form(n, forms)}`;
 
-const measure = (big: string, bigForms: readonly [string, string, string], small: string, smallMany: string, rule: string): MeasureWords => ({
+const measure = (big: string, bigForms: readonly [string, string, string], small: string, smallMany: string, rule: string, smallForms?: readonly [string, string, string]): MeasureWords => ({
   big,
   // Plain digits: this stands inside a prompt that is shown as it is said, and the voice knows «dwie godziny» (`core/language/pl/voice.ts`).
   bigSaid: (n) => `${n} ${form(n, bigForms)}`,
   small,
-  smallSaid: (n) => `${n} ${smallMany}`,
+  // «1 kopiejka», «3 grosze», «31 groszy» — the noun in the form the number asks for (the small coins: feminine kopiejka, else masculine).
+  smallSaid: (n) => (smallForms ? counted(n, smallForms, smallForms[0].endsWith('a') ? 'f' : 'm') : `${n} ${smallMany}`),
   rule,
 });
 
@@ -48,12 +49,12 @@ const OPS = J.OPS;
 
 const heaps = (n: number): string => `${num(n, 'f')} ${form(n, [J.heaps[0], J.heaps[1], J.heaps[2]])}`;
 
-export const MONEY: Record<CurrencyId, { short: string; forms: readonly [string, string, string]; gender: Gender; small: string; smallMany: string; rule: string }> = {
-  UAH: { short: J.MONEY.UAH.short, forms: [J.MONEY.UAH.forms[0], J.MONEY.UAH.forms[1], J.MONEY.UAH.forms[2]], gender: 'f', small: J.MONEY.UAH.small, smallMany: J.MONEY.UAH.smallMany, rule: J.MONEY.UAH.rule },
-  EUR: { short: '€', forms: [J.MONEY.EUR.forms[0], J.MONEY.EUR.forms[1], J.MONEY.EUR.forms[2]], gender: 'n', small: J.MONEY.EUR.small, smallMany: J.MONEY.EUR.smallMany, rule: J.MONEY.EUR.rule },
-  USD: { short: '$', forms: [J.MONEY.USD.forms[0], J.MONEY.USD.forms[1], J.MONEY.USD.forms[2]], gender: 'm', small: '¢', smallMany: J.MONEY.USD.smallMany, rule: J.MONEY.USD.rule },
-  GBP: { short: '£', forms: [J.MONEY.GBP.forms[0], J.MONEY.GBP.forms[1], J.MONEY.GBP.forms[2]], gender: 'm', small: J.MONEY.GBP.small, smallMany: J.MONEY.GBP.smallMany, rule: J.MONEY.GBP.rule },
-  PLN: { short: J.MONEY.PLN.short, forms: [J.MONEY.PLN.forms[0], J.MONEY.PLN.forms[1], J.MONEY.PLN.forms[2]], gender: 'm', small: J.MONEY.PLN.small, smallMany: J.MONEY.PLN.smallMany, rule: J.MONEY.PLN.rule },
+export const MONEY: Record<CurrencyId, { short: string; forms: readonly [string, string, string]; gender: Gender; small: string; smallMany: string; smallForms: readonly [string, string, string]; rule: string }> = {
+  UAH: { short: J.MONEY.UAH.short, forms: [J.MONEY.UAH.forms[0], J.MONEY.UAH.forms[1], J.MONEY.UAH.forms[2]], gender: 'f', small: J.MONEY.UAH.small, smallMany: J.MONEY.UAH.smallMany, smallForms: [J.MONEY.UAH.smallForms[0], J.MONEY.UAH.smallForms[1], J.MONEY.UAH.smallForms[2]], rule: J.MONEY.UAH.rule },
+  EUR: { short: '€', forms: [J.MONEY.EUR.forms[0], J.MONEY.EUR.forms[1], J.MONEY.EUR.forms[2]], gender: 'n', small: J.MONEY.EUR.small, smallMany: J.MONEY.EUR.smallMany, smallForms: [J.MONEY.EUR.smallForms[0], J.MONEY.EUR.smallForms[1], J.MONEY.EUR.smallForms[2]], rule: J.MONEY.EUR.rule },
+  USD: { short: '$', forms: [J.MONEY.USD.forms[0], J.MONEY.USD.forms[1], J.MONEY.USD.forms[2]], gender: 'm', small: '¢', smallMany: J.MONEY.USD.smallMany, smallForms: [J.MONEY.USD.smallForms[0], J.MONEY.USD.smallForms[1], J.MONEY.USD.smallForms[2]], rule: J.MONEY.USD.rule },
+  GBP: { short: '£', forms: [J.MONEY.GBP.forms[0], J.MONEY.GBP.forms[1], J.MONEY.GBP.forms[2]], gender: 'm', small: J.MONEY.GBP.small, smallMany: J.MONEY.GBP.smallMany, smallForms: [J.MONEY.GBP.smallForms[0], J.MONEY.GBP.smallForms[1], J.MONEY.GBP.smallForms[2]], rule: J.MONEY.GBP.rule },
+  PLN: { short: J.MONEY.PLN.short, forms: [J.MONEY.PLN.forms[0], J.MONEY.PLN.forms[1], J.MONEY.PLN.forms[2]], gender: 'm', small: J.MONEY.PLN.small, smallMany: J.MONEY.PLN.smallMany, smallForms: [J.MONEY.PLN.smallForms[0], J.MONEY.PLN.smallForms[1], J.MONEY.PLN.smallForms[2]], rule: J.MONEY.PLN.rule },
 };
 
 export const pl: MathTexts = {
@@ -165,6 +166,6 @@ export const pl: MathTexts = {
 
   money: (id) => {
     const m = MONEY[id];
-    return { short: m.short, sum: (n) => counted(n, m.forms, m.gender), measure: measure(m.short, m.forms, m.small, m.smallMany, m.rule) };
+    return { short: m.short, sum: (n) => counted(n, m.forms, m.gender), measure: measure(m.short, m.forms, m.small, m.smallMany, m.rule, m.smallForms) };
   },
 };

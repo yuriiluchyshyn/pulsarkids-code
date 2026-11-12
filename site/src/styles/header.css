@@ -53,3 +53,13 @@ nav a:hover {
     gap: 28px;
   }
 }
+
+/* «Аркуші для друку» in the bar: icon and words; on a narrow phone the icon alone (its name is its aria-label). */
+.print-link {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .print-text {
+    display: none;
+  }
+}

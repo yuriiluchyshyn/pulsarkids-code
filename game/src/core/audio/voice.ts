@@ -75,6 +75,11 @@ export const voice = {
     speechEngine.setLanguage(lang);
   },
 
+  /** Something is being said right now. */
+  get busy(): boolean {
+    return speechEngine.busy;
+  },
+
   /** Silence, now. Safe to call when nothing is sounding. */
   stop(): void {
     speechEngine.cancel();

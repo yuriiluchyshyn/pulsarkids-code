@@ -2199,7 +2199,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 60,
     "tasksPerLevel": 8,
     "mechanics": [
      "UI_CASH_TRAY",
@@ -2245,19 +2245,23 @@
       ]
      },
      {
-      "step": 25,
-      "prompt": "The trumpet costs 110 dollars 30 cents. Put exactly that much on the tray.",
+      "step": 30,
+      "prompt": "The cake costs 182 dollars 25 cents. Put exactly that much on the tray.",
       "picture": {
-       "emoji": "🎺",
-       "caption": "11030 $"
+       "emoji": "🎂",
+       "caption": "18225 $"
       },
       "cards": [
        {
-        "label": "5 $",
+        "label": "25 $",
         "money": "note"
        },
        {
-        "label": "25 $",
+        "label": "100 $",
+        "money": "note"
+       },
+       {
+        "label": "200 $",
         "money": "note"
        },
        {
@@ -2283,52 +2287,45 @@
       ]
      },
      {
-      "step": 50,
-      "prompt": "You buy 3 bicycles at 62 dollars each. You pay 200 dollars. How much change do you get?",
+      "step": 60,
+      "prompt": "The toy owl costs 12 dollars 41 cents. Put exactly that much on the tray.",
       "picture": {
-       "caption": "200 $"
+       "emoji": "🦉",
+       "caption": "1241 $"
       },
       "cards": [
        {
-        "glyphs": [
-         "12 $"
-        ]
+        "label": "1 $",
+        "money": "coin"
        },
        {
-        "glyphs": [
-         "13 $"
-        ]
+        "label": "5 $",
+        "money": "note"
        },
        {
-        "glyphs": [
-         "4 $"
-        ]
+        "label": "10 $",
+        "money": "note"
        },
        {
-        "glyphs": [
-         "14 $"
-        ],
-        "right": true
+        "label": "25 $",
+        "money": "note"
        },
        {
-        "glyphs": [
-         "15 $"
-        ]
+        "label": "200 $",
+        "money": "note"
        },
        {
-        "glyphs": [
-         "16 $"
-        ]
+        "label": "500 $",
+        "money": "note"
+       },
+       {
+        "label": "1000 $",
+        "money": "note"
+       },
+       {
+        "label": "2000 $",
+        "money": "note"
        }
-      ],
-      "right": "14 $",
-      "answers": [
-       "12 $",
-       "13 $",
-       "4 $",
-       "14 $",
-       "15 $",
-       "16 $"
       ]
      }
     ]

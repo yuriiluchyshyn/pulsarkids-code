@@ -1,3 +1,4 @@
+import { beat } from '@/core/game/hints/script';
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { TemplatePayload } from '@/core/game/templates/types';
@@ -36,6 +37,11 @@ function flagTask(country: Country, known: readonly Country[], step: number, T: 
       options: withDistractors(country, known, 6, byId).map((c) => card(c.id, c.flag, undefined, T.country(c.id))),
       correctId: country.id,
       hint: T.flags.hint(country.id),
+      // Three steps of help (PRD v4.1 §3.2), one more with every slip: the colours, then the stripes and symbol — every
+      // flag still on the board — and only on the third two flags are left.
+      hints: T.flags.help(country.id).map((text) => beat(text)),
+      hintsAfter: 1,
+      hintsTrim: [null, null, 'two'],
     },
     step,
     factPool(...T.flags.stories(country.id)),

@@ -1,7 +1,8 @@
 import { LangProvider, useGameLang, useParentLang, useT } from '@/core/translator';
 import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { VoiceGuard } from '@/core/audio/voice';
+import { useTapToRead } from '@/core/audio/tapToRead';
 import { AnalyticsPages } from '@/core/app/analytics';
 import { ThemeProvider } from '@/core/theme/ThemeProvider';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -33,6 +34,7 @@ import { QuickAccess } from '@/components/quick/QuickAccess';
 
 // Loaded on demand: the admin tool is never part of what a child downloads.
 const AdminPage = lazy(() => import('@/pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+const PrintablesPage = lazy(() => import('@/pages/printables/PrintablesPage').then((m) => ({ default: m.PrintablesPage })));
 
 const splashBtn: CSSProperties = {
   minHeight: 48,
@@ -233,6 +235,17 @@ function ToParentLogin() {
 }
 
 /** Root application: theme side-effects + client routing + auth gate. */
+/**
+ * Tap-to-Read on the child's screens (PRD v4.1 §1.1): any plain text there is
+ * read aloud at a tap. Not on the grown-ups' pages (the cabinet, the admin, the logins).
+ */
+function TapToRead(): null {
+  const { pathname } = useLocation();
+  const grownUps = getPortal() === 'parent' || /^\/(parent|admin|login|parent-login|printables)(\/|$)/.test(pathname);
+  useTapToRead(!grownUps);
+  return null;
+}
+
 export function App() {
   // `/login` is the CHILD credential login; the parents.* portal has no child
   // login, so there it is one more name of the parent login and leads to it
@@ -246,6 +259,7 @@ export function App() {
       {/* Inside the router: the grown-ups' pages wear the default theme, whichever child is chosen. */}
       <ThemeProvider>
         <VoiceGuard />
+        <TapToRead />
         <AnalyticsPages />
         <div className="app-shell">
           <ThemeDecor />
@@ -267,6 +281,19 @@ export function App() {
                   <Suspense fallback={null}>
                     <AdminPage />
                   </Suspense>
+                }
+              />
+            )}
+            {/* «Аркуші для друку» (PRD v4.1 §4.5): open to every visitor, no sign-in — not on the child's portal. */}
+            {getPortal() !== 'kid' && (
+              <Route
+                path="/printables"
+                element={
+                  <InLang of="parent">
+                    <Suspense fallback={null}>
+                      <PrintablesPage />
+                    </Suspense>
+                  </InLang>
                 }
               />
             )}

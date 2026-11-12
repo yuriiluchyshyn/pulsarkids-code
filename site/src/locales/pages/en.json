@@ -1,7 +1,6 @@
 {
   "qa": {
     "title": "Questions from parents",
-    "updated": "Updated",
     "sheet": "A printable worksheet on this topic",
     "gameMetaShort": "{game}: a game for ages {from}–{to}",
     "ageQ": "What age is {game} for?",
@@ -35,12 +34,30 @@
     "title": "About Pulsar Kids",
     "lead": "Pulsar Kids is a set of learning games for kids aged 4–10 in their own language: a mistake brings a hint, there are no ads, and parents decide how long to play.",
     "sections": {
-      "who": { "title": "Who makes it", "text": "Pulsar Kids is made by one person: {operator}, a sole trader in Kraków, Poland. The product, the code, the texts and the tasks are all made by hand, and the service follows Polish law and the GDPR. The operator's details are in the privacy policy." },
-      "why": { "title": "Why we make it", "text": "Parents want screen time to be useful, yet they keep meeting games full of ads, in-app purchases, timers and red crosses. Good content in a child's own language is rare too, especially in Ukrainian and Polish. Pulsar Kids started in autumn 2026 to give children a learning game where they can think in peace." },
-      "how": { "title": "How the games work", "text": "Pulsar Kids has {games} in nine galaxies, from math and language to geography and astronomy. Each game is a path of steps, and each step is a little harder than the last. There is no losing: after a mistake the child gets a hint, and the task returns at the end of the level. Tasks are read aloud, so a child can play before learning to read." },
-      "parents": { "title": "What parents decide", "text": "In the parents' area you set the session length, the break and the daily limit. The server keeps the time, and the game ends gently, never in the middle of a level. There you also choose the languages of the game and the voice, and see each child's progress." },
-      "data": { "title": "A family's data", "text": "The child's game has no ads and no third-party trackers. Parents can download all of the family's data or delete the account right from the parents' area. The privacy policy explains this in detail." },
-      "contact": { "title": "How to reach us", "text": "Write to {email}: the person who makes the game reads the letters." }
+      "who": {
+        "title": "Who makes it",
+        "text": "Pulsar Kids is made by one person: {operator}, a sole trader in Kraków, Poland. The product, the code, the texts and the tasks are all made by hand, and the service follows Polish law and the GDPR. The operator's details are in the privacy policy."
+      },
+      "why": {
+        "title": "Why we make it",
+        "text": "Parents want screen time to be useful, yet they keep meeting games full of ads, in-app purchases, timers and red crosses. Good content in a child's own language is rare too, especially in Ukrainian and Polish. Pulsar Kids started in autumn 2026 to give children a learning game where they can think in peace."
+      },
+      "how": {
+        "title": "How the games work",
+        "text": "Pulsar Kids has {games} in nine galaxies, from math and language to geography and astronomy. Each game is a path of steps, and each step is a little harder than the last. There is no losing: after a mistake the child gets a hint, and the task returns at the end of the level. Tasks are read aloud, so a child can play before learning to read."
+      },
+      "parents": {
+        "title": "What parents decide",
+        "text": "In the parents' area you set the session length, the break and the daily limit. The server keeps the time, and the game ends gently, never in the middle of a level. There you also choose the languages of the game and the voice, and see each child's progress."
+      },
+      "data": {
+        "title": "A family's data",
+        "text": "The child's game has no ads and no third-party trackers. Parents can download all of the family's data or delete the account right from the parents' area. The privacy policy explains this in detail."
+      },
+      "contact": {
+        "title": "How to reach us",
+        "text": "Write to {email}: the person who makes the game reads the letters."
+      }
     }
   },
   "guides": {
@@ -51,11 +68,26 @@
       "title": "Ad-free learning games with no download",
       "lead": "Pulsar Kids opens in the browser of a phone, tablet or computer. There are no ads in the game, and tasks, hints and voice are written for each language.",
       "sections": {
-        "ads": { "title": "Are there ads in the games?", "text": "No. The child's game has no third-party ads and no third-party trackers. The child sees only the tasks, their own world and what they have achieved." },
-        "install": { "title": "Is there anything to install?", "text": "No. Pulsar Kids runs in a modern browser, and you can add the game's page to the home screen. It is not in the app stores." },
-        "language": { "title": "Can a child who cannot read yet play?", "text": "Yes. Tasks and answers are read aloud, and there is a speaker button beside the text. Once your child reads, you can turn the voice off." },
-        "age": { "title": "What age are these games for?", "text": "For children aged 4–10. Each game shows its age, and the difficulty grows step by step. Pulsar Kids has {games} in all." },
-        "try": { "title": "How can we try it with no sign-up?", "text": "Press the button on this page, or on any game's page: the first level opens straight away. To keep progress, a parent creates an account." }
+        "ads": {
+          "title": "Are there ads in the games?",
+          "text": "No. The child's game has no third-party ads and no third-party trackers. The child sees only the tasks, their own world and what they have achieved."
+        },
+        "install": {
+          "title": "Is there anything to install?",
+          "text": "No. Pulsar Kids runs in a modern browser, and you can add the game's page to the home screen. It is not in the app stores."
+        },
+        "language": {
+          "title": "Can a child who cannot read yet play?",
+          "text": "Yes. Tasks and answers are read aloud, and there is a speaker button beside the text. Once your child reads, you can turn the voice off."
+        },
+        "age": {
+          "title": "What age are these games for?",
+          "text": "For children aged 4–10. Each game shows its age, and the difficulty grows step by step. Pulsar Kids has {games} in all."
+        },
+        "try": {
+          "title": "How can we try it with no sign-up?",
+          "text": "Press the button on this page, or on any game's page: the first level opens straight away. To keep progress, a parent creates an account."
+        }
       }
     },
     "three-languages": {
@@ -64,10 +96,22 @@
       "title": "Learning games in three languages: English, Ukrainian and Polish",
       "lead": "Every Pulsar Kids game is written in three languages, and separate sets teach the alphabet, words and sentences of each. That suits families who speak one language at home and another at school.",
       "sections": {
-        "same": { "title": "Are they the same games in each language?", "text": "Yes. Math, logic, geography and the other galaxies are available in English, Ukrainian and Polish. Tasks, hints and voice are written for each language." },
-        "voice": { "title": "Can the voice speak a different language from the screen?", "text": "Yes. Parents choose the language of the game and of the voice separately. The text can be in English, for example, and the voice in Ukrainian." },
-        "language": { "title": "How does a child learn the language itself?", "text": "The Language galaxy has separate sets for English, Ukrainian and Polish: the alphabet, sound bubbles, word chains, rhymes, sentences and word search." },
-        "switch": { "title": "Can we change the language later?", "text": "Yes, in the parents' area. It also shows each child's progress." }
+        "same": {
+          "title": "Are they the same games in each language?",
+          "text": "Yes. Math, logic, geography and the other galaxies are available in English, Ukrainian and Polish. Tasks, hints and voice are written for each language."
+        },
+        "voice": {
+          "title": "Can the voice speak a different language from the screen?",
+          "text": "Yes. Parents choose the language of the game and of the voice separately. The text can be in English, for example, and the voice in Ukrainian."
+        },
+        "language": {
+          "title": "How does a child learn the language itself?",
+          "text": "The Language galaxy has separate sets for English, Ukrainian and Polish: the alphabet, sound bubbles, word chains, rhymes, sentences and word search."
+        },
+        "switch": {
+          "title": "Can we change the language later?",
+          "text": "Yes, in the parents' area. It also shows each child's progress."
+        }
       }
     },
     "harder-math": {
@@ -76,10 +120,22 @@
       "title": "Harder online math for kids aged 8–10",
       "lead": "The math games of Pulsar Kids have hundreds of steps, each a little harder than the last, so a child can keep moving on at their own pace.",
       "sections": {
-        "what": { "title": "What is in these games?", "text": "Fractions, multiplication and division, decimals and numbers below zero, balance scales, area and perimeter, number mazes, and story problems." },
-        "grow": { "title": "How does the difficulty grow?", "text": "Each game is a path of steps. Sums get longer and numbers bigger; later come the order of operations and brackets. What was learned comes back for review." },
-        "stuck": { "title": "What if a task feels too hard?", "text": "There is no losing. The child gets a visual hint, and the task returns at the end of the level, so harder things can be tried with no fear of mistakes." },
-        "english": { "title": "Does it have to be in English?", "text": "No. The math games, hints and voice are available in English, Ukrainian and Polish." }
+        "what": {
+          "title": "What is in these games?",
+          "text": "Fractions, multiplication and division, decimals and numbers below zero, balance scales, area and perimeter, number mazes, and story problems."
+        },
+        "grow": {
+          "title": "How does the difficulty grow?",
+          "text": "Each game is a path of steps. Sums get longer and numbers bigger; later come the order of operations and brackets. What was learned comes back for review."
+        },
+        "stuck": {
+          "title": "What if a task feels too hard?",
+          "text": "There is no losing. The child gets a visual hint, and the task returns at the end of the level, so harder things can be tried with no fear of mistakes."
+        },
+        "english": {
+          "title": "Does it have to be in English?",
+          "text": "No. The math games, hints and voice are available in English, Ukrainian and Polish."
+        }
       }
     }
   },
@@ -102,15 +158,60 @@
     "newQ": "Can we get different sums?",
     "newA": "Yes. The New sums button swaps in another version of the sheet. There are {variants} versions.",
     "topics": {
-      "add-10": { "title": "Addition to 10", "metaTitle": "Addition to 10 worksheet, printable — Pulsar Kids", "description": "A printable worksheet: 20 addition sums within 10, with answers. For children who are starting to count.", "lead": "{tasks} addition sums within 10. Counting on fingers or objects is a normal stage." },
-      "add-20": { "title": "Addition to 20", "metaTitle": "Addition to 20 worksheet, printable — Pulsar Kids", "description": "A printable worksheet: 20 addition sums within 20, with answers. Some sums cross ten.", "lead": "{tasks} addition sums within 20, some of them crossing ten." },
-      "add-100": { "title": "Addition to 100", "metaTitle": "Addition to 100 worksheet, printable — Pulsar Kids", "description": "A printable worksheet: 20 addition sums with two-digit numbers within 100, with answers on the second page.", "lead": "{tasks} addition sums within 100, to solve in columns or in your head." },
-      "sub-10": { "title": "Subtraction to 10", "metaTitle": "Subtraction to 10 worksheet, printable — Pulsar Kids", "description": "A printable worksheet: 20 subtraction sums within 10, with answers. For children who are starting to count.", "lead": "{tasks} subtraction sums within 10. The result is never below zero." },
-      "sub-20": { "title": "Subtraction to 20", "metaTitle": "Subtraction to 20 worksheet, printable — Pulsar Kids", "description": "A printable worksheet: 20 subtraction sums within 20, with answers. Some sums cross ten.", "lead": "{tasks} subtraction sums within 20, some of them crossing ten." },
-      "sub-100": { "title": "Subtraction to 100", "metaTitle": "Subtraction to 100 worksheet, printable — Pulsar Kids", "description": "A printable worksheet: 20 subtraction sums with two-digit numbers within 100, with answers on the second page.", "lead": "{tasks} subtraction sums within 100, to solve in columns or in your head." },
-      "mul": { "title": "Times tables", "metaTitle": "Times tables worksheet, printable — Pulsar Kids", "description": "A printable worksheet: 20 times table sums from 2 to 9 in mixed order, with answers on the second page.", "lead": "{tasks} times table sums from 2 to 9, mixed up." },
-      "div": { "title": "Division", "metaTitle": "Division worksheet, printable — Pulsar Kids", "description": "A printable worksheet: 20 division sums within the times tables, with no remainders and answers on the second page.", "lead": "{tasks} division sums within the times tables. All of them divide with no remainder." },
-      "compare": { "title": "Greater, less, equal", "metaTitle": "Comparing numbers to 100 worksheet — Pulsar Kids", "description": "A printable worksheet: 20 tasks comparing numbers to 100 with the greater, less and equal signs. Answers on the second page.", "lead": "{tasks} pairs of numbers to 100. The child writes >, < or = in the circle." }
+      "add-10": {
+        "title": "Addition to 10",
+        "metaTitle": "Addition to 10 worksheet, printable — Pulsar Kids",
+        "description": "A printable worksheet: 20 addition sums within 10, with answers. For children who are starting to count.",
+        "lead": "{tasks} addition sums within 10. Counting on fingers or objects is a normal stage."
+      },
+      "add-20": {
+        "title": "Addition to 20",
+        "metaTitle": "Addition to 20 worksheet, printable — Pulsar Kids",
+        "description": "A printable worksheet: 20 addition sums within 20, with answers. Some sums cross ten.",
+        "lead": "{tasks} addition sums within 20, some of them crossing ten."
+      },
+      "add-100": {
+        "title": "Addition to 100",
+        "metaTitle": "Addition to 100 worksheet, printable — Pulsar Kids",
+        "description": "A printable worksheet: 20 addition sums with two-digit numbers within 100, with answers on the second page.",
+        "lead": "{tasks} addition sums within 100, to solve in columns or in your head."
+      },
+      "sub-10": {
+        "title": "Subtraction to 10",
+        "metaTitle": "Subtraction to 10 worksheet, printable — Pulsar Kids",
+        "description": "A printable worksheet: 20 subtraction sums within 10, with answers. For children who are starting to count.",
+        "lead": "{tasks} subtraction sums within 10. The result is never below zero."
+      },
+      "sub-20": {
+        "title": "Subtraction to 20",
+        "metaTitle": "Subtraction to 20 worksheet, printable — Pulsar Kids",
+        "description": "A printable worksheet: 20 subtraction sums within 20, with answers. Some sums cross ten.",
+        "lead": "{tasks} subtraction sums within 20, some of them crossing ten."
+      },
+      "sub-100": {
+        "title": "Subtraction to 100",
+        "metaTitle": "Subtraction to 100 worksheet, printable — Pulsar Kids",
+        "description": "A printable worksheet: 20 subtraction sums with two-digit numbers within 100, with answers on the second page.",
+        "lead": "{tasks} subtraction sums within 100, to solve in columns or in your head."
+      },
+      "mul": {
+        "title": "Times tables",
+        "metaTitle": "Times tables worksheet, printable — Pulsar Kids",
+        "description": "A printable worksheet: 20 times table sums from 2 to 9 in mixed order, with answers on the second page.",
+        "lead": "{tasks} times table sums from 2 to 9, mixed up."
+      },
+      "div": {
+        "title": "Division",
+        "metaTitle": "Division worksheet, printable — Pulsar Kids",
+        "description": "A printable worksheet: 20 division sums within the times tables, with no remainders and answers on the second page.",
+        "lead": "{tasks} division sums within the times tables. All of them divide with no remainder."
+      },
+      "compare": {
+        "title": "Greater, less, equal",
+        "metaTitle": "Comparing numbers to 100 worksheet — Pulsar Kids",
+        "description": "A printable worksheet: 20 tasks comparing numbers to 100 with the greater, less and equal signs. Answers on the second page.",
+        "lead": "{tasks} pairs of numbers to 100. The child writes >, < or = in the circle."
+      }
     }
   },
   "faqPage": {
@@ -118,6 +219,15 @@
     "metaTitle": "Questions parents ask about Pulsar Kids — answers",
     "description": "Answers to what parents often ask about Pulsar Kids: what ages it is for, which languages, whether there is an app, screen time and safety.",
     "lead": "Everything parents ask most often about Pulsar Kids, in one place. Tap a question to see its answer.",
-    "all": "All questions from parents"
+    "all": "All questions from parents",
+    "search": "Search the questions",
+    "empty": "No questions like that. Try another word.",
+    "topics": {
+      "all": "All",
+      "payment": "Payment",
+      "safety": "Safety",
+      "screen": "Screen time",
+      "method": "How it teaches"
+    }
   }
 }

@@ -26,9 +26,9 @@ export interface ShopJson {
   for: string;
   /** «Копійка — це дрібна частина гривні…», by currency: the first hint where small change comes in. */
   minorWhat: Record<string, string>;
-  /** What each stage of the path brings, by stage (1–5). */
+  /** What each stage of the path brings, by stage (1–6). */
   intros: Record<string, string>;
-  hints: Record<'payBox' | 'payBoxMinor' | 'payParts' | 'payGhost' | 'basketRow' | 'basketHops' | 'basketMinor' | 'basketDone' | 'changeNote' | 'changeHops' | 'changeDone' | 'basketChangeRow' | 'more', string>;
+  hints: Record<'payBox' | 'payParts' | 'payGhost' | 'basketRow' | 'basketHops' | 'basketMinor' | 'basketDone' | 'changeNote' | 'changeHops' | 'changeDone' | 'basketChangeRow' | 'more', string>;
   items: Record<string, ShopItemWords>;
 }
 
@@ -69,7 +69,6 @@ export function shopTexts(J: ShopJson, how: ShopLanguage): ShopTexts {
     introAt: (stage) => J.intros[String(stage)],
     hints: {
       payBox: (price) => fill(H.payBox, { price }),
-      payBoxMinor: (whole, small) => fill(H.payBoxMinor, { whole, small }),
       payParts: (parts) => upper(fill(H.payParts, { parts: parts.join(` ${J.and} `) })),
       payGhost: H.payGhost,
       basketRow: H.basketRow,

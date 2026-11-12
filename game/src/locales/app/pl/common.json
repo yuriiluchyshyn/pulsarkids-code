@@ -640,7 +640,8 @@
       "birthMonth": "Miesiąc urodzenia",
       "birthYear": "Rok urodzenia",
       "age": "Wiek liczony jest automatycznie: {age} l.",
-      "gender": "Płeć"
+      "gender": "Płeć",
+      "cardTitle": "Profil dziecka: {name}"
     },
     "audio": {
       "title": "🔊 Dźwięk, głos i podpisy",
@@ -727,10 +728,17 @@
       "confirmYes": "Tak, usuń wszystko",
       "confirmNo": "Zostaw konto",
       "deleting": "Usuwanie…",
-      "deleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie albo napisz na {contact}."
+      "deleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie albo napisz na {contact}.",
+      "copyTitle": "📥 Kopia danych rodziny"
     },
     "account": {
-      "title": "Konto"
+      "title": "Konto",
+      "settings": "Ustawienia konta"
+    },
+    "group": {
+      "learning": "🎓 Nauka i gra",
+      "time": "⏳ Czas przed ekranem i odpoczynek",
+      "companion": "🎧 Towarzysz i dźwięk"
     }
   },
   "cm": {
@@ -1047,9 +1055,7 @@
     },
     "shop": {
       "box": "Skarbonka: {have} z {need}",
-      "left": "Jeszcze {left}",
-      "notes": "Banknoty",
-      "coins": "Monety"
+      "left": "Jeszcze {left}"
     },
     "day": {
       "night": "noc",
@@ -1399,5 +1405,53 @@
     "never": "Nie pokazuj więcej",
     "copy": "Skopiuj link",
     "copied": "Skopiowano!"
+  },
+  "printables": {
+    "title": "Karty do druku",
+    "lead": "Wybierz działania i poziom — karta po prawej zmienia się od razu. To te same przykłady, które gry Pulsar Kids dają na tym poziomie.",
+    "subject": "Przedmiot",
+    "subjects": {
+      "math": "Matematyka",
+      "shop": "Sklep",
+      "flags": "Flagi",
+      "ecology": "Eko-patrol",
+      "history": "Wehikuł czasu"
+    },
+    "soon": "wkrótce",
+    "preset": "Poziom",
+    "byLevel": "Według poziomu",
+    "presetHint": "Przykłady z kroków, na których jest teraz w grze: {name}.",
+    "operations": "Działania",
+    "op": {
+      "add": "Dodawanie",
+      "sub": "Odejmowanie",
+      "mul": "Mnożenie",
+      "div": "Dzielenie"
+    },
+    "difficulty": "Poziom trudności",
+    "level": {
+      "1": "6–7 lat: do 20, bez przekraczania progu dziesiątkowego",
+      "2": "7–8 lat: do 100, z przekraczaniem progu, tabliczka do 5",
+      "3": "9–10 lat: do 1000, cała tabliczka mnożenia"
+    },
+    "format": "Zapis",
+    "formatRow": "W rzędzie",
+    "formatColumn": "W słupku",
+    "pages": "Stron",
+    "perPage": "Przykładów na stronie",
+    "answers": "Ze stroną odpowiedzi dla rodziców",
+    "fields": "Pola „Imię”, „Data”, „Czas”",
+    "print": "Drukuj kartę",
+    "pdf": "Zapisz jako PDF",
+    "pdfHint": "Aby zapisać PDF, w oknie drukowania wybierz „Zapisz jako PDF”.",
+    "again": "Nowe przykłady",
+    "sheet": {
+      "title": "Matematyka",
+      "answers": "Odpowiedzi",
+      "name": "Imię:",
+      "date": "Data:",
+      "time": "Czas:"
+    },
+    "link": "Karty do druku"
   }
 }

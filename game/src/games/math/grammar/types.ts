@@ -259,11 +259,10 @@ export interface ShopTexts {
   basketChange(lines: readonly ShopLine[], paid: string): string;
   /** «Копійка — це дрібна частина гривні. 100 копійок — це 1 гривня.» — for the parent's currency. */
   minorWhat(currency: string): string;
-  /** What a stage of the path brings (1–5). */
+  /** What a stage of the path brings (1–6). */
   introAt(stage: number): string | undefined;
   hints: {
     payBox(price: string): string;
-    payBoxMinor(whole: string, small: string): string;
     payParts(parts: readonly string[]): string;
     payGhost: string;
     basketRow: string;

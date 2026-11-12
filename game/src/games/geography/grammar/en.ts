@@ -1,7 +1,8 @@
 import { COUNTRIES as LIST } from '@/games/geography/content/countries';
 import { BIOME_ANIMALS, CONTINENT_ANIMALS, DAY_NIGHT as DAY_NIGHT_LIST, TIME_SHIFTS } from '@/games/geography/content/data';
-import { cap } from '@/games/geography/grammar/shared';
+import { cap, flagHelp } from '@/games/geography/grammar/shared';
 import type { GeographyTexts } from '@/games/geography/grammar/types';
+import { flagDesign } from '@/games/geography/content/flagDesign';
 import { fill } from '@/core/language/fill';
 import J from '@/locales/app/en/games/geography.json';
 
@@ -66,6 +67,7 @@ export const en: GeographyTexts = {
   flags: {
     ask: (id) => fill(J.flags.ask, { id: the(id) }),
     hint: (id) => LOOKS[id] ?? fill(J.flags.hint, { id: cap(the(id)), id2: partOf(id) }),
+    help: (id) => flagHelp(J.flags.design, flagDesign(id), LOOKS[id], fill(J.flags.hint, { id: cap(the(id)), id2: partOf(id) })),
     stories: (id) => [
       fill(J.flags.stories[0], { id: the(id) }),
       LOOKS[id],

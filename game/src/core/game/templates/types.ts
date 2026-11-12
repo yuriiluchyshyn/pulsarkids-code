@@ -53,7 +53,7 @@ export type Counting =
 
 /** A time shown on an analogue clock face (`h` 1–12, `m` 0–59). */
 /** What a rung of a ladder of hints does to the answers on the board (`TemplateBase.hintsTrim`). */
-export type HintTrim = 'half' | 'answer' | null;
+export type HintTrim = 'half' | 'two' | 'answer' | null;
 
 export interface ClockTime {
   h: number;
@@ -184,7 +184,7 @@ interface TemplateBase {
   hintsAfter?: number;
   /**
    * Which rung of the ladder takes answers off a tap-the-answer board, by the rung's place: `half` hides half of
-   * the others, `answer` leaves only the right one, lit. A ladder without it keeps every answer on the board.
+   * the others, `two` leaves the right one and one other, `answer` leaves only the right one, lit. A ladder without it keeps every answer on the board.
    */
   hintsTrim?: HintTrim[];
   /** The ladder's first rung also opens after a long while with no answer (`EXPLAIN_IDLE_MS`), counted as no mistake. */

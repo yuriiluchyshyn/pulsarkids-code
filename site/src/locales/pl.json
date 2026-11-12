@@ -1,7 +1,8 @@
 {
   "header": {
     "logoLabel": "Pulsar Kids — strona główna",
-    "navLabel": "Sekcje strony"
+    "navLabel": "Sekcje strony",
+    "printables": "Karty do druku"
   },
   "hero": {
     "title": "Nauka, która wciąga jak <span>przygoda</span>",
@@ -229,11 +230,13 @@
   },
   "footer": {
     "tagline": "Nauka, która wciąga jak przygoda.",
-    "updated": "Zaktualizowano",
     "privacy": "Polityka prywatności",
     "terms": "Regulamin",
     "home": "Strona główna",
-    "cookies": "Ustawienia cookie"
+    "cookies": "Ustawienia cookie",
+    "gamesLabel": "Gry",
+    "legalLabel": "Informacje prawne",
+    "released": "Ostatnia aktualizacja"
   },
   "consent": {
     "title": "Pliki cookie",

@@ -1306,7 +1306,8 @@
       "many": "hryvnias",
       "small": "kop.",
       "smallMany": "kopiykas",
-      "rule": "One hryvnia is one hundred kopiykas."
+      "rule": "One hryvnia is one hundred kopiykas.",
+      "smallOne": "kopiyka"
     },
     "EUR": {
       "short": "€",
@@ -1314,7 +1315,8 @@
       "many": "euros",
       "small": "ct",
       "smallMany": "cents",
-      "rule": "One euro is one hundred cents."
+      "rule": "One euro is one hundred cents.",
+      "smallOne": "cent"
     },
     "USD": {
       "short": "$",
@@ -1322,7 +1324,8 @@
       "many": "dollars",
       "small": "¢",
       "smallMany": "cents",
-      "rule": "One dollar is one hundred cents."
+      "rule": "One dollar is one hundred cents.",
+      "smallOne": "cent"
     },
     "GBP": {
       "short": "£",
@@ -1330,7 +1333,8 @@
       "many": "pounds",
       "small": "p",
       "smallMany": "pence",
-      "rule": "One pound is one hundred pence."
+      "rule": "One pound is one hundred pence.",
+      "smallOne": "penny"
     },
     "PLN": {
       "short": "zł",
@@ -1338,7 +1342,8 @@
       "many": "zlotys",
       "small": "gr",
       "smallMany": "groszy",
-      "rule": "One zloty is one hundred groszy."
+      "rule": "One zloty is one hundred groszy.",
+      "smallOne": "grosz"
     }
   },
   "cards": {
@@ -6725,7 +6730,6 @@
     "for": "{item} for {price}",
     "hints": {
       "payBox": "Fill the money box exactly up to the line. The line says {price}.",
-      "payBoxMinor": "Fill both money boxes: {whole} in the first, {small} in the second.",
       "payParts": "{parts}. Start with the biggest coins that fit.",
       "payGhost": "Put these coins in their places.",
       "basketRow": "Add up the prices of everything.",
@@ -7015,7 +7019,8 @@
       "2": "Now there is small change too. A small coin is a part of the big money: 100 of them make 1.",
       "3": "Now big purchases — 100 and more, with small change again.",
       "4": "Now you are the seller: the buyer gives a note, and you count the change.",
-      "5": "The hardest: several of the same thing at a price each, big sums and change."
+      "5": "The hardest: several of the same thing at a price each, big sums and change.",
+      "6": "Now the smallest coins — 1, 2 and 5. And a whole can be paid in coins too: 100 small ones make 1 whole, like 50 and 50."
     }
   },
   "geometry": {

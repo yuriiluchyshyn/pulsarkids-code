@@ -52,6 +52,68 @@
       "8": "Got it! This is the flag of {id}.",
       "9": "Exactly! {id}. Remember the colors of this flag.",
       "10": "Yes! If you see this flag at a sports contest — it is {id}."
+    },
+    "design": {
+      "colours": "The colours of this flag are {list}.",
+      "and": "and",
+      "colour": {
+        "r": [
+          "red",
+          "red"
+        ],
+        "w": [
+          "white",
+          "white"
+        ],
+        "b": [
+          "blue",
+          "blue"
+        ],
+        "l": [
+          "light blue",
+          "light blue"
+        ],
+        "y": [
+          "yellow",
+          "yellow"
+        ],
+        "g": [
+          "green",
+          "green"
+        ],
+        "k": [
+          "black",
+          "black"
+        ],
+        "o": [
+          "orange",
+          "orange"
+        ],
+        "m": [
+          "maroon",
+          "maroon"
+        ]
+      },
+      "layout": {
+        "h": "Look closely: its stripes lie flat — {list}.",
+        "v": "Look closely: its stripes stand up — {list}.",
+        "n": "Look closely: it has a cross, pushed a little towards the pole.",
+        "c": "Look closely: it has a rectangle of its own in the corner.",
+        "t": "Look closely: it has a triangle by the pole.",
+        "d": "Look closely: a wide band crosses it on a slant.",
+        "p": "Look closely: it is nearly all one colour.",
+        "q": ""
+      },
+      "symbol": {
+        "s": "There is a star on it.",
+        "u": "There is a sun on it.",
+        "c": "There is a circle on it.",
+        "n": "There is a crescent moon on it.",
+        "x": "There is a cross on it.",
+        "l": "There is a maple leaf on it.",
+        "e": "There is a coat of arms or a picture on it."
+      },
+      "two": "Look, now it is much easier! Which of these two?"
     }
   },
   "map": {

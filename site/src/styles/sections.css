@@ -120,13 +120,42 @@ h2 {
   justify-content: center;
 }
 footer {
-  padding: 30px 0 44px;
-  text-align: center;
+  padding: 34px 0 40px;
   color: var(--soft);
   font-size: 0.95rem;
 }
-footer a {
-  margin: 0 8px;
+/* The footer (PRD v4.1 §4.4): the mission, the galaxies, the small print — side by side on a wide screen. */
+.footer-grid {
+  display: grid;
+  gap: 22px;
+}
+@media (min-width: 760px) {
+  .footer-grid {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+}
+.footer-brand p {
+  margin: 8px 0 0;
+}
+.footer-col {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.footer-head {
+  margin: 0 0 2px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.footer-col a {
+  color: var(--soft);
+}
+/* The release: small, quiet, the last line of every page. */
+.footer-release {
+  margin-top: 26px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  text-align: center;
 }
 /* Parents' questions — on the main page (the first few) and on /faq/ (all): one style, a question that opens to its answer. */
 .faq-list {
@@ -152,21 +181,94 @@ footer a {
   display: none;
 }
 .faq-item summary::after {
-  content: '+';
+  content: '';
   position: absolute;
   top: 50%;
-  right: 20px;
-  transform: translateY(-50%);
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--brand-light);
+  right: 22px;
+  width: 10px;
+  height: 10px;
+  margin-top: -7px;
+  border-right: 2.5px solid var(--brand-light);
+  border-bottom: 2.5px solid var(--brand-light);
+  transform: rotate(45deg);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
+/* The chevron turns over as the answer opens (PRD v4.1 §4.1). */
 .faq-item[open] summary::after {
-  content: '−';
+  transform: rotate(225deg);
+}
+/* The answer slides open: its height where the browser can animate it (interpolate-size), its opacity everywhere. */
+.faq-item {
+  interpolate-size: allow-keywords;
+}
+.faq-item::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    content-visibility 0.28s allow-discrete;
+}
+.faq-item[open]::details-content {
+  block-size: auto;
+}
+.faq-item p {
+  opacity: 0;
+  transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.faq-item[open] p {
+  opacity: 1;
+}
+/* The questions page: a search box and chips of topics over the list. */
+.faq-tools {
+  display: grid;
+  gap: 12px;
+  max-width: 820px;
+  margin: 18px 0 0;
+}
+.faq-search {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.faq-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.faq-topics button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.faq-topics button[aria-pressed='true'] {
+  background: var(--brand-light);
+  border-color: var(--brand-light);
+  color: var(--bg-1);
+}
+.faq-empty {
+  color: var(--soft);
 }
 .faq-item p {
   margin: 0;
   padding: 0 20px 18px;
   color: var(--soft);
   line-height: 1.6;
+}
+
+/* An answer being read aloud at a tap (PRD v4.1 §1.1). */
+.tap-reading {
+  outline: 2px solid #fcd34d;
+  outline-offset: 2px;
+  border-radius: 8px;
 }

@@ -1,0 +1,264 @@
+/* «Аркуші для друку»: the configurator on the left, the A4 pages on the right; one column on a phone. */
+.layout {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    max-width: 1280px;
+  }
+}
+
+.config {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--surface-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.title {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.label {
+  font-size: 0.95rem;
+  margin: 8px 0 0;
+}
+
+.hint {
+  font-size: 0.9rem;
+  color: var(--text-soft);
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.soon {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--tile-edge);
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+}
+
+.slider {
+  width: 100%;
+  min-height: 44px;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ---- The preview ---- */
+.preview {
+  min-width: 0;
+}
+
+.sheets {
+  display: grid;
+  gap: 16px;
+}
+
+/* A page's place on screen: the scaled size of an A4 page. */
+.frame {
+  width: calc(794px * var(--k, 0.5));
+  height: calc(1123px * var(--k, 0.5));
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* The page itself: real A4 pixels, black on white (ink is the parents'), scaled down to fit. */
+.a4 {
+  display: flex;
+  flex-direction: column;
+  width: 794px;
+  height: 1123px;
+  padding: 48px 56px 36px;
+  background: #fff;
+  color: #111;
+  font-family: inherit;
+  transform: scale(var(--k, 0.5));
+  transform-origin: 0 0;
+}
+
+.sheetHead {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid #111;
+}
+
+.sheetTitle {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.sheetStars {
+  filter: grayscale(1);
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  font-size: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 40px;
+  align-content: start;
+  flex: 1;
+  font-size: 22px;
+}
+
+.gridColumns {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px 24px;
+}
+
+.gridAnswers {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px 20px;
+  font-size: 14px;
+}
+
+.rowTask {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.index {
+  min-width: 2.2em;
+  font-size: 0.7em;
+  color: #555;
+}
+
+.blank {
+  display: inline-block;
+  width: 3.2em;
+  border-bottom: 1.5px solid #111;
+}
+
+/* A sum in a column: the places lined up in a box of squares, the answer under the line. */
+.columnTask {
+  display: flex;
+  gap: 6px;
+}
+
+.columnBody {
+  display: grid;
+  justify-items: end;
+  width: var(--w);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  background-image:
+    linear-gradient(#ccc 1px, transparent 1px),
+    linear-gradient(90deg, #ccc 1px, transparent 1px);
+  background-size: 1ch 1.3em;
+  line-height: 1.3em;
+}
+
+.columnBody b {
+  margin-right: 0.3em;
+  font-weight: 600;
+}
+
+.columnAnswer {
+  width: 100%;
+  text-align: right;
+  border-top: 2px solid #111;
+}
+
+.sheetFoot {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #555;
+  text-align: right;
+}
+
+/* Printing: only the sheets, full size (PRD v4.1 §6.5). */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  :global(body *) {
+    visibility: hidden;
+  }
+
+  :global(#printable-sheet-area),
+  :global(#printable-sheet-area *) {
+    visibility: visible;
+  }
+
+  :global(#printable-sheet-area) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    gap: 0;
+  }
+
+  .frame {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .a4 {
+    width: 100%;
+    height: calc(297mm - 24mm);
+    padding: 0;
+    transform: none;
+  }
+
+  :global(.page-break) {
+    page-break-after: always;
+    break-after: page;
+  }
+}

@@ -560,3 +560,44 @@
     grid-template-areas: 'reward amount remove';
   }
 }
+
+/* ---- A section's header: its title on the left, its one action on the right (Spec v2.6 §3, §4) ---- */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.sectionHead > .sectionTitle {
+  margin-bottom: 0;
+}
+
+/* ---- One group of the child's card (and of the account's window) ---- */
+.group {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border, rgba(127, 127, 127, 0.25));
+}
+
+.groupTitle {
+  font-size: 1.05rem;
+  margin: 0 0 10px;
+}
+
+.subTitle {
+  font-size: 0.95rem;
+  margin: 18px 0 8px;
+}
+
+.groupTitle + .subTitle {
+  margin-top: 4px;
+}
+
+.accountButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

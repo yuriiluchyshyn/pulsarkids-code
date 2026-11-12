@@ -315,7 +315,9 @@ function checkPayload(p, validate) {
       for (const coin of p.wallet) for (const s of [...reachable]) reachable.add(s + coin);
       assert.ok(reachable.has(p.price), `wallet ${p.wallet} cannot make ${p.price}`);
       // Five slots must be five different coins, not a 2 and four 5s.
-      unique(p.wallet, 'wallet');
+      // Every coin of a purse is a different one — except the coins of a whole price gathered in small change
+      // (PRD v4.1 §2.3: «16 грн» = notes 10 + 5 and coins 50 + 50), where two alike are the point. Notes stay unique.
+      unique(p.minor && p.price % 100 === 0 ? p.wallet.filter((v) => v >= 100) : p.wallet, 'wallet');
       assert.ok(p.wallet.length >= 4, `wallet has only ${p.wallet.length} coins`);
       break;
     }

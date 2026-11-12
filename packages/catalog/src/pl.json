@@ -2199,7 +2199,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 60,
     "tasksPerLevel": 8,
     "mechanics": [
      "UI_CASH_TRAY",
@@ -2245,19 +2245,23 @@
       ]
      },
      {
-      "step": 25,
-      "prompt": "Trąbka kosztuje 110 złotych 30 groszy. Połóż na tacy dokładnie tyle.",
+      "step": 30,
+      "prompt": "Tort kosztuje 182 złote 50 groszy. Połóż na tacy dokładnie tyle.",
       "picture": {
-       "emoji": "🎺",
-       "caption": "11030 zł"
+       "emoji": "🎂",
+       "caption": "18250 zł"
       },
       "cards": [
        {
-        "label": "10 zł",
+        "label": "5 zł",
+        "money": "coin"
+       },
+       {
+        "label": "50 zł",
         "money": "note"
        },
        {
-        "label": "20 zł",
+        "label": "200 zł",
         "money": "note"
        },
        {
@@ -2283,52 +2287,49 @@
       ]
      },
      {
-      "step": 50,
-      "prompt": "Kupujesz 3 rowery po 62 złote. Dajesz 200 złotych. Ile dostaniesz reszty?",
+      "step": 60,
+      "prompt": "Sowa kosztuje 12 złotych 38 groszy. Połóż na tacy dokładnie tyle.",
       "picture": {
-       "caption": "200 zł"
+       "emoji": "🦉",
+       "caption": "1238 zł"
       },
       "cards": [
        {
-        "glyphs": [
-         "12 zł"
-        ]
+        "label": "1 zł",
+        "money": "coin"
        },
        {
-        "glyphs": [
-         "13 zł"
-        ]
+        "label": "2 zł",
+        "money": "coin"
        },
        {
-        "glyphs": [
-         "4 zł"
-        ]
+        "label": "5 zł",
+        "money": "coin"
        },
        {
-        "glyphs": [
-         "14 zł"
-        ],
-        "right": true
+        "label": "10 zł",
+        "money": "note"
        },
        {
-        "glyphs": [
-         "15 zł"
-        ]
+        "label": "20 zł",
+        "money": "note"
        },
        {
-        "glyphs": [
-         "16 zł"
-        ]
+        "label": "100 zł",
+        "money": "note"
+       },
+       {
+        "label": "200 zł",
+        "money": "note"
+       },
+       {
+        "label": "500 zł",
+        "money": "note"
+       },
+       {
+        "label": "1000 zł",
+        "money": "note"
        }
-      ],
-      "right": "14 zł",
-      "answers": [
-       "12 zł",
-       "13 zł",
-       "4 zł",
-       "14 zł",
-       "15 zł",
-       "16 zł"
       ]
      }
     ]

@@ -101,9 +101,6 @@ export const questionsLd = (id: string, list: Question[]): object => ({ '@type':
 export const questionsMd = (title: string, list: Question[]): string[] => [`## ${title}`, '', ...list.flatMap(({ q, a }) => [`### ${q}`, '', a, ''])];
 /** The dates of a page, as the structured data says them. */
 export const datesLd = ({ published, modified }: Pick<GamesPage, 'published' | 'modified'>): object => ({ ...(published ? { datePublished: published } : {}), ...(modified ? { dateModified: modified } : {}) });
-/** The date of a page, as a reader sees it. */
-export const updatedHtml = (word: string, lang: SiteLang, day: string | null | undefined): string =>
-  day ? `<p class="page-date">${esc(word)}: <time datetime="${day}">${esc(new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`)))}</time></p>` : '';
 
 /** A game's page must be its own for more than this share of its text. */
 export const ALIKE_LIMIT = 0.6;
@@ -448,7 +445,6 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       `<section><h2>${esc(t('facts'))}</h2><dl class="facts">${facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${shownAs[name] ?? esc(value)}</dd></div>`).join('')}</dl></section>`,
       questionsHtml(ask('title'), questions),
       sheet ? `<p class="sheet-link"><a href="${at(`worksheets/${sheet}/`)}">${esc(ask('sheet'))}</a></p>` : '',
-      updatedHtml(ask('updated'), lang, stamp.modified),
       // Every other game of the galaxy is built into the page; a visitor's script shows a few of them, drawn anew each visit (`inner.ts`).
       others.length > 0 ? `<section class="more"><h2>${esc(t('more', { galaxy: galaxy.title }))}</h2><div class="grid" data-shuffle="${NEIGHBOURS}">${others.map((other, i) => card(galaxy, other, i >= NEIGHBOURS)).join('')}</div></section>` : '',
     ].join('\n');
@@ -542,7 +538,6 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       `<p class="lead">${esc(lead)}</p>`,
       `<section><div class="grid">${galaxy.games.map((game) => card(galaxy, game)).join('')}</div></section>`,
       questionsHtml(ask('title'), questions),
-      updatedHtml(ask('updated'), lang, stamp.modified),
       `<section class="more"><h2>${esc(t('otherGalaxies'))}</h2><p class="galaxies">${others.map((other) => `<a href="${at(galaxySlug(other.id))}"><span class="emoji" aria-hidden="true">${esc(other.icon)}</span> ${esc(other.title)}</a>`).join(' ')}</p></section>`,
     ].join('\n');
     return {
@@ -588,7 +583,6 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       // A galaxy at a time; its heading stays under the bar while its games scroll by (`games.css`, `.galaxy > h2`).
       ...galaxies.map((galaxy) => `<section class="galaxy"><h2><span class="emoji" aria-hidden="true">${esc(galaxy.icon)}</span> <a href="${at(galaxySlug(galaxy.id))}">${esc(galaxy.title)}</a> <small>${esc(t('gamesCount', { count: galaxy.games.length }))}</small></h2><div class="grid">${galaxy.games.map((game) => card(galaxy, game)).join('')}</div></section>`),
       questionsHtml(ask('title'), questions),
-      updatedHtml(ask('updated'), lang, stamp.modified),
     ].join('\n');
     return {
       kind: 'index',

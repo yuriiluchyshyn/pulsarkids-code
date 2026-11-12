@@ -1686,7 +1686,12 @@
       },
       "small": "kop.",
       "smallMany": "kopiejek",
-      "rule": "Jedna hrywna to sto kopiejek."
+      "rule": "Jedna hrywna to sto kopiejek.",
+      "smallForms": {
+        "0": "kopiejka",
+        "1": "kopiejki",
+        "2": "kopiejek"
+      }
     },
     "EUR": {
       "forms": {
@@ -1696,7 +1701,12 @@
       },
       "small": "ct",
       "smallMany": "centów",
-      "rule": "Jedno euro to sto centów."
+      "rule": "Jedno euro to sto centów.",
+      "smallForms": {
+        "0": "cent",
+        "1": "centy",
+        "2": "centów"
+      }
     },
     "USD": {
       "forms": {
@@ -1705,7 +1715,12 @@
         "2": "dolarów"
       },
       "smallMany": "centów",
-      "rule": "Jeden dolar to sto centów."
+      "rule": "Jeden dolar to sto centów.",
+      "smallForms": {
+        "0": "cent",
+        "1": "centy",
+        "2": "centów"
+      }
     },
     "GBP": {
       "forms": {
@@ -1715,7 +1730,12 @@
       },
       "small": "p",
       "smallMany": "pensów",
-      "rule": "Jeden funt to sto pensów."
+      "rule": "Jeden funt to sto pensów.",
+      "smallForms": {
+        "0": "pens",
+        "1": "pensy",
+        "2": "pensów"
+      }
     },
     "PLN": {
       "short": "zł",
@@ -1726,7 +1746,12 @@
       },
       "small": "gr",
       "smallMany": "groszy",
-      "rule": "Jeden złoty to sto groszy."
+      "rule": "Jeden złoty to sto groszy.",
+      "smallForms": {
+        "0": "grosz",
+        "1": "grosze",
+        "2": "groszy"
+      }
     }
   },
   "cards": {
@@ -7112,7 +7137,6 @@
     "for": "{item} za {price}",
     "hints": {
       "payBox": "Napełnij skarbonkę dokładnie do kreski. Przy kresce jest {price}.",
-      "payBoxMinor": "Napełnij obie skarbonki: do pierwszej {whole}, do drugiej {small}.",
       "payParts": "{parts}. Zacznij od największych monet, które się mieszczą.",
       "payGhost": "Połóż te monety na ich miejsca.",
       "basketRow": "Dodaj ceny wszystkich zakupów.",
@@ -7600,7 +7624,8 @@
       "2": "Teraz są też drobne. Drobna moneta to część dużych pieniędzy: 100 drobnych to 1 cała.",
       "3": "Teraz duże zakupy — od 100 w górę, znowu z drobnymi.",
       "4": "Teraz jesteś sprzedawcą: kupujący daje banknot, a ty liczysz resztę.",
-      "5": "Najtrudniejsze: kilka takich samych rzeczy po tej samej cenie, duże sumy i reszta."
+      "5": "Najtrudniejsze: kilka takich samych rzeczy po tej samej cenie, duże sumy i reszta.",
+      "6": "Teraz najmniejsze monety — 1, 2 i 5. A całość można też zapłacić monetami: 100 drobnych to 1 cała, na przykład 50 i 50."
     }
   },
   "geometry": {

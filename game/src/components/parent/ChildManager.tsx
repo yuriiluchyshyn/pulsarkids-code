@@ -41,8 +41,8 @@ const BLANK: NewChild = {
 };
 
 /**
- * Multi-child management (Tech Spec v2.1 US-1): the family roster with a central
- * "+ Додати дитину" CTA. Each child has a unique nickname (validated live
+ * Multi-child management (Tech Spec v2.1 US-1): the family roster with
+ * "+ Додати дитину" in its header (Spec v2.6 §3). Each child has a unique nickname (validated live
  * against the whole platform) and a simple PIN. Tapping a child selects it so
  * the settings below edit that child.
  */
@@ -182,9 +182,15 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
 
   return (
     <section className={styles.section}>
-      <h3 className={styles.sectionTitle}>
-        <ParentsIcon /> {t('cm.title')}
-      </h3>
+      {/* The section's own header: its title, and «+ Додати дитину» at its right (Spec v2.6 §3). */}
+      <div className={styles.sectionHead}>
+        <h3 className={styles.sectionTitle}>
+          <ParentsIcon /> {t('cm.title')}
+        </h3>
+        <Button size="sm" icon="➕" onClick={openAdd}>
+          {t('cm.add')}
+        </Button>
+      </div>
       <p className={styles.hint}>
         {t('cm.hint')}
       </p>
@@ -218,12 +224,6 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
             </button>
           </div>
         ))}
-      </div>
-
-      <div className={styles.actions}>
-        <Button size="sm" icon="➕" onClick={openAdd}>
-          {t('cm.add')}
-        </Button>
       </div>
 
       {/* ---- Family, every place taken: how many more children? (then the amount due, then the payment) ---- */}
