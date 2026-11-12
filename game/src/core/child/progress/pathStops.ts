@@ -1,18 +1,16 @@
 /**
  * What waits on a step of a path, and what makes a step plain.
  *
- * A path carries three different things, and each used to work out for itself
- * which steps were its own:
+ * A path carries four different things, and ONE step holds at most one of them:
  *
  *   a progression gift   every 5th step (🎀), every 10th (🎁), the last (🏆)
  *   a treasure chest     every 3rd step that is not a gift step
- *   a key of knowledge   every 3–5 steps, drawn from the game's id (`keySteps`)
+ *   a key of knowledge   about one step in 7, drawn from the game's id (`pathRewards`)
+ *   a resident           about one step in 7, a draw of its own (`pathRewards`)
  *
- * The first two are drawn on the step itself; a key is a badge pinned to its
- * corner. When a key fell on a gift or a chest the two pictures sat on top of
- * one another and neither could be made out — so keys are laid out on the
- * plain steps only (`keyStepsOnPath`), and this is where all three agree on
- * what a step holds.
+ * The first two have fixed steps; keys and residents are laid out on the
+ * plain steps that are left, never two on one step — this is where all four
+ * agree on what a step holds.
  *
  * Pure (no imports) so it runs under `node --test`.
  */

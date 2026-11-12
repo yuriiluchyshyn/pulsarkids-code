@@ -1,8 +1,10 @@
-import { useT } from '@/core/translator';
+import { useGameLang, useT } from '@/core/translator';
 import { motion } from 'framer-motion';
 import type { GiftTier } from '@/core/child/progress/pathStops';
 import { KEY } from '@/core/child/world/stations';
-import { useWorld } from '@/core/child/world/useWorld';
+import { planetName, planetResidents, WORLD_PLANETS } from '@/core/child/world/world';
+import type { Arrival } from '@/core/child/store/useGameStore';
+import { CreatureArt } from '@/components/world/art/WorldArt';
 import { finishDemo } from '@/core/app/demo';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import type { Treasure } from '@/core/theme/theme.types';
@@ -22,6 +24,8 @@ interface WinSummaryProps {
   gift: GiftTier;
   earned: number;
   keysWon: number;
+  /** The resident this level brought to the child's world. */
+  arrived: Arrival | null;
   reveal: { treasure: Treasure; isNew: boolean } | null;
   tasks: number;
   trial: boolean;
@@ -38,10 +42,11 @@ interface WinSummaryProps {
  * the next level, or once the path is done, the same one again. The trial is
  * one level: what follows it is the way to an account.
  */
-export function WinSummary({ open, title, gift, earned, keysWon, reveal, tasks, trial, hasNext, onContinue, onPlayAgain, onExit }: WinSummaryProps) {
+export function WinSummary({ open, title, gift, earned, keysWon, arrived, reveal, tasks, trial, hasNext, onContinue, onPlayAgain, onExit }: WinSummaryProps) {
   const t = useT();
   const theme = useActiveTheme();
-  const { newestResident } = useWorld();
+  const lang = useGameLang();
+  const resident = arrived ? planetResidents(arrived.planet, lang).find((r) => r.kind === arrived.kind) : undefined;
   return (
     <Modal open={open} dismissible={false} title={title} icon="🏆">
       <div className={styles.summary}>
@@ -56,19 +61,18 @@ export function WinSummary({ open, title, gift, earned, keysWon, reveal, tasks, 
               {GIFT_META[gift].emoji}
             </span>
             <p className={styles.giftLabel}>{t(`game.gift.${gift}`)}</p>
-            {/* The gift is a new resident of the child's world. */}
-            {newestResident && (
-              <p className={styles.residentLine}>
-                {t('game.win.resident')}{' '}
-                <span className="emoji" aria-hidden>
-                  {newestResident.emoji}
-                </span>{' '}
-                <strong>{newestResident.name}</strong>
-              </p>
-            )}
           </motion.div>
         ) : (
           <div className={`${styles.summaryArt} emoji`}>{theme.mascot.emoji}</div>
+        )}
+        {/* Every level finished brings a resident to the planet the child is on. */}
+        {arrived && resident && (
+          <motion.p className={styles.residentLine} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.4, type: 'spring', stiffness: 220, damping: 12 }}>
+            <CreatureArt look={resident.look} big={arrived.big} className={styles.residentArt} />
+            <span>
+              {t(arrived.big ? 'game.win.residentBig' : 'game.win.resident', { planet: planetName(WORLD_PLANETS[arrived.planet - 1], lang) })} <strong>{resident.name}</strong>
+            </span>
+          </motion.p>
         )}
         <p className={styles.summaryBig}>
           {t('game.win.earned', { n: earned, emoji: theme.artifact.emoji })}

@@ -425,7 +425,9 @@
     "current": " (obecny)",
     "chest": " (ukryty skarb)",
     "locked": " (zamknięty)",
-    "key": " (klucz wiedzy)"
+    "key": " (klucz wiedzy)",
+    "resident": " (tu czeka mieszkaniec: {name})",
+    "residentCaption": "Gdzie na stopniu stoi mieszkaniec, przeprowadzi się na twoją planetę, gdy przejdziesz ten stopień pierwszy raz."
   },
   "drawer": {
     "label": "Profil i skarbonka",
@@ -790,12 +792,13 @@
       "collectedWithKeys": "Zebrano: {amount} i {keys} wiedzy.",
       "great": "Świetna robota!",
       "earned": "Zebrano +{n} {emoji}",
-      "resident": "W twoim świecie zamieszkał nowy mieszkaniec:",
+      "resident": "Nowy mieszkaniec planety {planet}:",
       "newTreasure": "Nowy skarb w kolekcji: ",
       "treasure": "Skarb: ",
       "next": "Następny poziom!",
       "again": "Jeszcze raz!",
-      "exit": "Do przygód"
+      "exit": "Do przygód",
+      "residentBig": "Dorosły mieszkaniec planety {planet}, z koroną:"
     },
     "moduleNotFound": "Nie znaleziono modułu 🙈",
     "back": "Wróć do przygód",
@@ -831,22 +834,26 @@
     },
     "stations": {
       "title": "Stacje wiedzy",
-      "hint": "Stacje otwiera się kluczami wiedzy {key}. Klucz czeka na ścieżce każdej gry co 3–5 kroków — widać go na ścieżce. Żeby polecieć dalej z planety {planet}, otwórz co najmniej {need}.",
+      "hint": "Stacje otwiera się kluczami wiedzy {key}. Klucz czeka na ścieżce każdej gry mniej więcej co 7 kroków — widać go na ścieżce. Żeby polecieć dalej z planety {planet}, otwórz co najmniej {need}.",
       "closed": "Planeta {planet} jest jeszcze zamknięta — jej stacje otworzą się, gdy tu dolecisz. Na razie otwieraj stacje na planecie {frontier}."
     },
     "keys": {
       "label": "Klucze wiedzy: {count}",
       "about": {
-        "one": "Masz {count} klucz wiedzy. Klucze czekają na ścieżce każdej gry co 3–5 kroków. Kluczami otwiera się stacje wiedzy.",
-        "few": "Masz {count} klucze wiedzy. Klucze czekają na ścieżce każdej gry co 3–5 kroków. Kluczami otwiera się stacje wiedzy.",
-        "many": "Masz {count} kluczy wiedzy. Klucze czekają na ścieżce każdej gry co 3–5 kroków. Kluczami otwiera się stacje wiedzy.",
-        "other": "Masz {count} klucza wiedzy. Klucze czekają na ścieżce każdej gry co 3–5 kroków. Kluczami otwiera się stacje wiedzy."
+        "one": "Masz {count} klucz wiedzy. Klucze czekają na ścieżce każdej gry mniej więcej co 7 kroków. Kluczami otwiera się stacje wiedzy.",
+        "few": "Masz {count} klucze wiedzy. Klucze czekają na ścieżce każdej gry mniej więcej co 7 kroków. Kluczami otwiera się stacje wiedzy.",
+        "many": "Masz {count} kluczy wiedzy. Klucze czekają na ścieżce każdej gry mniej więcej co 7 kroków. Kluczami otwiera się stacje wiedzy.",
+        "other": "Masz {count} klucza wiedzy. Klucze czekają na ścieżce każdej gry mniej więcej co 7 kroków. Kluczami otwiera się stacje wiedzy."
       }
     },
     "residents": {
       "title": "Mieszkańcy",
       "coming": "Ktoś jeszcze jest w drodze",
-      "comingSay": "Ktoś jeszcze jest w drodze do ciebie. To niespodzianka!"
+      "comingSay": "Ktoś jeszcze jest w drodze do ciebie. To niespodzianka!",
+      "hint": "Mieszkańcy czekają na ścieżce każdej gry, mniej więcej co 7 kroków, i na ścieżce widać, kto gdzie. Przejdź taki krok pierwszy raz, a mieszkaniec przeprowadzi się tutaj. Kto przyjdzie, zależy od gry, a z wysokich kroków przychodzą dorośli, z koroną.",
+      "closed": "Na planecie {planet} jeszcze nikt nie mieszka: mieszkańcy przychodzą tam, gdzie teraz budujesz.",
+      "say": "{name}. Mieszka tu: {count}.",
+      "sayBig": "{name} z koroną. Mieszka tu: {count}."
     },
     "system": {
       "label": "Układ Słoneczny",
@@ -893,12 +900,12 @@
       },
       "stations": {
         "text": "Stacje wiedzy",
-        "how": "Otwórz stacje wiedzy na planecie {planet}: jest już {have} z {need}. Otwiera się je kluczami wiedzy 🗝️ — klucz czeka na ścieżce każdej gry co 3–5 kroków.",
+        "how": "Otwórz stacje wiedzy na planecie {planet}: jest już {have} z {need}. Otwiera się je kluczami wiedzy 🗝️ — klucz czeka na ścieżce każdej gry mniej więcej co 7 kroków.",
         "go": "Do stacji"
       },
       "residents": {
         "text": "Mieszkańcy",
-        "how": "Mieszkańcy przychodzą z prezentami. Prezent czeka na co piątym stopniu ścieżki w każdej grze. Jest już {have} z {need}."
+        "how": "Mieszkańcy czekają na ścieżce każdej gry mniej więcej co 7 kroków: przejdź taki krok pierwszy raz, a mieszkaniec przeprowadzi się na planetę, na której teraz jesteś. Masz {have} z {need}."
       },
       "treasures": {
         "text": "Skarby",

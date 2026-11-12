@@ -8,7 +8,7 @@ import { isFreePlay, tasksPerLevel } from '@/core/game/kernel/gameConfig';
 import { composeLevel, oneFromEach, recallSteps } from '@/core/game/engine/recall';
 import { LevelEngine, taskKey } from '@/core/game/engine/LevelEngine';
 import type { AnswerResult } from '@/core/game/engine/BaseGameEngine';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { useGameStore, type Arrival } from '@/core/child/store/useGameStore';
 import { pathDone, subSteps } from '@/core/child/progress/path';
 import { randInt } from '@/core/utils/random';
 import type { CurrencyId } from '@/core/game/content/currency';
@@ -67,6 +67,8 @@ export interface GameSession {
   /** True when the just-answered task was correct (brief, before advancing). */
   justSolved: boolean;
   finished: boolean;
+  /** The resident the finished level brought to the child's world (null until then, and in a level that brought none). */
+  arrived: Arrival | null;
   earned: number;
   hintUsedThisSession: boolean;
   registerSuccess: () => void;
@@ -179,6 +181,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
   const [solvedCount, setSolvedCount] = useState(0);
   const [justSolved, setJustSolved] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [arrived, setArrived] = useState<Arrival | null>(null);
   const [earned, setEarned] = useState(0);
   const [hintUsedThisSession, setHintUsedThisSession] = useState(false);
   const [awaitingOutro, setAwaitingOutro] = useState(false);
@@ -198,6 +201,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     setSolvedCount(0);
     setJustSolved(false);
     setFinished(false);
+    setArrived(null);
     setEarned(0);
     setHintUsedThisSession(false);
     setAwaitingOutro(false);
@@ -303,8 +307,9 @@ export function useGameSession(config: GameSessionConfig): GameSession {
       engine.advance();
       if (engine.isFinished) {
         // Level complete → climb the learning path (frontier only).
+        // First the resident (it tells a first pass by the frontier), then the climb.
+        setArrived(recordLevelComplete(moduleId, subCategoryId, step, maxSteps, free));
         advanceStep(moduleId, subCategoryId, step, maxSteps);
-        recordLevelComplete(moduleId, subCategoryId);
         setFinished(true);
       } else {
         mistakesRef.current = 0;
@@ -324,7 +329,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     } else {
       window.setTimeout(advance, ADVANCE_DELAY_MS);
     }
-  }, [engine, step, maxSteps, awardArtifacts, recordTaskComplete, recordCue, advanceStep, recordLevelComplete, moduleId, subCategoryId, rerender]);
+  }, [engine, step, maxSteps, free, awardArtifacts, recordTaskComplete, recordCue, advanceStep, recordLevelComplete, moduleId, subCategoryId, rerender]);
 
   const outroDone = useCallback(() => advanceRef.current?.(), []);
 
@@ -360,6 +365,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     endless,
     justSolved,
     finished: over,
+    arrived,
     earned,
     hintUsedThisSession,
     registerSuccess,

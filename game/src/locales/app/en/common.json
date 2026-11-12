@@ -401,7 +401,9 @@
     "current": " (current)",
     "chest": " (hidden treasure)",
     "locked": " (locked)",
-    "key": " (a key of knowledge)"
+    "key": " (a key of knowledge)",
+    "resident": " (a resident waits here: {name})",
+    "residentCaption": "Where a resident stands on a step, it moves to your planet when you pass that step for the first time."
   },
   "drawer": {
     "label": "Profile and treasure box",
@@ -754,12 +756,13 @@
       "collectedWithKeys": "You collected {amount} and {keys} of knowledge.",
       "great": "Great job!",
       "earned": "Collected +{n} {emoji}",
-      "resident": "A new friend has moved into your world:",
+      "resident": "A new resident of {planet}:",
       "newTreasure": "A new treasure in your collection: ",
       "treasure": "Treasure: ",
       "next": "Next level!",
       "again": "Once more!",
-      "exit": "To the adventures"
+      "exit": "To the adventures",
+      "residentBig": "A grown-up resident of {planet}, with a crown:"
     },
     "moduleNotFound": "Module not found 🙈",
     "back": "Back to the adventures",
@@ -791,20 +794,24 @@
     },
     "stations": {
       "title": "Stations of Knowledge",
-      "hint": "Stations are opened with keys of knowledge {key}. A key waits on the path of every game every 3–5 steps — the path shows where. To fly on from the planet {planet}, open at least {need}.",
+      "hint": "Stations are opened with keys of knowledge {key}. A key waits on the path of every game about once in 7 steps — the path shows where. To fly on from the planet {planet}, open at least {need}.",
       "closed": "The planet {planet} is still closed — its stations will open when you fly here. For now, open the stations on the planet {frontier}."
     },
     "keys": {
       "label": "Keys of knowledge: {count}",
       "about": {
-        "one": "You have {count} key of knowledge. A key waits on the path of every game every 3–5 steps — the path shows where. Keys open the stations of knowledge.",
-        "other": "You have {count} keys of knowledge. A key waits on the path of every game every 3–5 steps — the path shows where. Keys open the stations of knowledge."
+        "one": "You have {count} key of knowledge. A key waits on the path of every game about once in 7 steps — the path shows where. Keys open the stations of knowledge.",
+        "other": "You have {count} keys of knowledge. A key waits on the path of every game about once in 7 steps — the path shows where. Keys open the stations of knowledge."
       }
     },
     "residents": {
       "title": "Residents",
       "coming": "Someone else is on the way",
-      "comingSay": "Someone else is on the way to you. It’s a surprise!"
+      "comingSay": "Someone else is on the way to you. It’s a surprise!",
+      "hint": "Residents wait on the path of every game, about once in 7 steps, and the path shows who is where. Pass such a step for the first time and the resident moves here. Who comes depends on the game, and steps high up a path bring grown-ups with a crown.",
+      "closed": "Nobody lives on {planet} yet: residents come to the planet where you are building now.",
+      "say": "{name}. Living here: {count}.",
+      "sayBig": "{name} with a crown. Living here: {count}."
     },
     "system": {
       "label": "The Solar System",
@@ -851,12 +858,12 @@
       },
       "stations": {
         "text": "Stations of Knowledge",
-        "how": "Open the stations of knowledge on the planet {planet}: {have} of {need} are open already. They are opened with keys of knowledge 🗝️ — a key waits on the path of every game every 3–5 steps.",
+        "how": "Open the stations of knowledge on the planet {planet}: {have} of {need} are open already. They are opened with keys of knowledge 🗝️ — a key waits on the path of every game about once in 7 steps.",
         "go": "To the stations"
       },
       "residents": {
         "text": "Residents",
-        "how": "Residents come with presents. A present waits on every fifth step of the path in any game. {have} of {need} are here already."
+        "how": "Residents wait on the path of every game, about once in 7 steps: pass such a step for the first time and the resident moves to the planet where you are now. You have {have} of {need}."
       },
       "treasures": {
         "text": "Treasures",

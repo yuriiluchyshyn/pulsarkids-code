@@ -240,6 +240,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
           gift={end.gift}
           earned={session.earned}
           keysWon={end.keysWon}
+          arrived={session.arrived}
           reveal={end.reveal}
           tasks={session.total}
           trial={end.trial}

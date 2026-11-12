@@ -1,22 +1,27 @@
 /**
- * Where on a game's path the keys of knowledge lie. Not on every step: a key
- * waits every 3–5 steps, the gaps drawn at random — but from the game's own
- * id, so a path keeps its keys where they were across sessions, reloads and
- * devices, and the path modal can show them in advance.
+ * Where on a game's path the keys of knowledge and the residents wait. Not on
+ * every step: each comes about once in seven steps (`REWARD_GAP`), the gaps
+ * drawn at random — but from the game's own id, so a path keeps them where
+ * they were across sessions, reloads and devices, and the path modal can show
+ * them in advance.
  *
- * A path also carries gifts and treasure chests, and a key is a badge pinned
- * to the corner of its step — so a key drawn onto a gift or a chest covered
- * it. On a path the drawn keys are therefore laid out on the plain steps:
- * each key that lands on a gift or a chest steps back, or forward, to the
- * nearest step with nothing on it (`keyStepsOnPath`). No key is ever dropped,
- * so a path gives exactly as many keys as it drew.
+ * ONE step carries at most ONE reward. Gifts and treasure chests have their
+ * fixed steps (`pathStops.ts`); keys and then residents are laid out on the
+ * plain steps that are left — each one that was drawn onto a taken step moves
+ * to the nearest free one (`pathRewards`). A reward that finds no free step
+ * near its own is dropped rather than doubled up.
+ *
+ * A free-play game (no path) hands out its keys and residents over the levels
+ * played, by the same draw — never both on the same level either.
  *
  * Pure (`pathStops.ts` is too) so it runs under `node --test`.
  */
 import { isPlainStep } from './pathStops.ts';
 
-/** The shortest and the longest walk from one key to the next. */
-export const KEY_GAP = { min: 3, max: 5 } as const;
+/** The shortest and the longest walk from one key (or one resident) to the next: about one in seven. */
+export const REWARD_GAP = { min: 5, max: 9 } as const;
+/** Kept under its old name: the keys walk the same gaps. */
+export const KEY_GAP = REWARD_GAP;
 
 /** FNV-1a: a game's id turned into a seed. */
 function hash(text: string): number {
@@ -42,62 +47,88 @@ function chance(seed: number): () => number {
 
 const cache = new Map<string, number[]>();
 
-/**
- * The steps of a path that carry a key, ascending — a key is earned when its
- * step is passed for the first time. `game` is the game's path key
- * (`module:sub`); `until` the last step that may carry one. The final step of
- * a path is never passed (the frontier stays on it), so a path asks for keys
- * up to `steps - 1`.
- */
-export function keySteps(game: string, until: number): number[] {
-  const id = `${game}#${until}`;
+/** Steps 1…`until` drawn for `seed`, one every `REWARD_GAP` steps. */
+function draw(seed: string, until: number): number[] {
+  const id = `${seed}#${until}`;
   const known = cache.get(id);
   if (known) return known;
-  const next = chance(hash(game));
-  const gap = () => KEY_GAP.min + Math.floor(next() * (KEY_GAP.max - KEY_GAP.min + 1));
+  const next = chance(hash(seed));
+  const gap = () => REWARD_GAP.min + Math.floor(next() * (REWARD_GAP.max - REWARD_GAP.min + 1));
   const out: number[] = [];
   for (let step = gap(); step <= until; step += gap()) out.push(step);
   cache.set(id, out);
   return out;
 }
 
-/** How far a key may step aside to find a step with nothing drawn on it: back one, forward one, then two. */
-const ASIDE = [0, -1, 1, -2, 2] as const;
+/** The steps drawn for keys of game `game` (its path key, `module:sub`), up to `until`. */
+export const keySteps = (game: string, until: number): number[] => draw(game, until);
+/** The steps drawn for residents of game `game`, up to `until` — a draw of its own. */
+export const residentDraw = (game: string, until: number): number[] => draw(`${game}#resident`, until);
 
-const laid = new Map<string, number[]>();
+/** How far a reward may step aside to find a free step: back one, forward one, then two, then three. */
+const ASIDE = [0, -1, 1, -2, 2, -3, 3] as const;
+
+export interface PathRewards {
+  keys: number[];
+  residents: number[];
+}
+
+const laid = new Map<string, PathRewards>();
 
 /**
- * The key steps of a path of `total` steps: the draw of `keySteps`, with every
- * key that landed on a gift or a chest moved to the nearest plain step — back
- * first, then forward. Two keys never share a step, and a key that finds
- * nowhere free keeps its own, so the count is the draw's count.
+ * The keys and residents of a path of `total` steps: each on a plain step (no
+ * gift, no chest), never two on one step. The last step of a path is never
+ * passed (the frontier stays on it), so it carries neither.
  */
-export function keyStepsOnPath(game: string, total: number): number[] {
+export function pathRewards(game: string, total: number): PathRewards {
   const id = `${game}#path#${total}`;
   const known = laid.get(id);
   if (known) return known;
-  // The last step of a path is never passed, so it never carries a key.
   const until = total - 1;
   const taken = new Set<number>();
-  const out: number[] = [];
-  for (const step of keySteps(game, until)) {
-    const free = ASIDE.map((by) => step + by).find((at) => at >= 1 && at <= until && !taken.has(at) && isPlainStep(at, total));
-    const at = free ?? step;
-    taken.add(at);
-    out.push(at);
-  }
-  out.sort((a, b) => a - b);
-  laid.set(id, out);
-  return out;
+  const place = (drawn: readonly number[]) => {
+    const out: number[] = [];
+    for (const step of drawn) {
+      const at = ASIDE.map((by) => step + by).find((s) => s >= 1 && s <= until && !taken.has(s) && isPlainStep(s, total));
+      if (at === undefined) continue;
+      taken.add(at);
+      out.push(at);
+    }
+    return out.sort((a, b) => a - b);
+  };
+  const keys = place(keySteps(game, until));
+  const residents = place(residentDraw(game, until));
+  const rewards = { keys, residents };
+  laid.set(id, rewards);
+  return rewards;
 }
+
+export const keyStepsOnPath = (game: string, total: number): number[] => pathRewards(game, total).keys;
+export const residentStepsOnPath = (game: string, total: number): number[] => pathRewards(game, total).residents;
 
 /** Does this step of a path of `total` steps carry a key? */
 export function hasKey(game: string, step: number, total: number): boolean {
   return keyStepsOnPath(game, total).includes(step);
 }
 
+/** Does this step of a path of `total` steps bring a resident? */
+export function hasResident(game: string, step: number, total: number): boolean {
+  return residentStepsOnPath(game, total).includes(step);
+}
+
 /** How many keys a path has given: its key steps below the frontier. */
 export function keysOnPath(game: string, frontier: number, total: number): number {
   const passed = Math.min(total, frontier) - 1;
   return keyStepsOnPath(game, total).filter((s) => s <= passed).length;
+}
+
+/** The levels of a free-play game (1-based count of levels played) that bring a key: the first `limit` of the draw. */
+export function freeKeyPlays(game: string, limit: number): number[] {
+  return keySteps(game, limit * REWARD_GAP.max).slice(0, limit);
+}
+
+/** Does the `play`-th level of a free-play game bring a resident? Never one that brings a key. */
+export function freeResidentAt(game: string, play: number, keyLimit: number): boolean {
+  // Drawn a hundred levels at a time, so the draw is not made anew for every level.
+  return residentDraw(game, Math.ceil(play / 100) * 100).includes(play) && !freeKeyPlays(game, keyLimit).includes(play);
 }

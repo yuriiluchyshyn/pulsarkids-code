@@ -10,6 +10,7 @@ import { cn } from '@/core/utils/cn';
 import { useT, type T } from '@/core/translator';
 import { useTell } from './useTell';
 import { useSound } from '@/core/audio/useSound';
+import { CreatureArt, ThingArt } from './art/WorldArt';
 import styles from './WorldView.module.css';
 
 /**
@@ -92,9 +93,7 @@ function Stations({ world }: { world: World }) {
           return (
             <li key={station.id} className={cn(styles.station, status === 'open' && styles.built, status !== 'open' && !ready && styles.locked, ready && styles.ready)}>
               <button type="button" className={styles.stationFace} aria-label={station.name} onClick={() => select(state)}>
-                <span className={cn(styles.stationEmoji, 'emoji')} aria-hidden>
-                  {station.emoji}
-                </span>
+                <ThingArt shape="station" planet={station.planet} glyph={station.glyph} className={styles.stationEmoji} />
                 {showText && <span className={styles.stationName}>{station.name}</span>}
                 <span className={styles.stationPrice}>{status === 'open' ? '✓' : !world.open ? '🔒' : `${cost} ${KEY}`}</span>
               </button>
@@ -112,10 +111,10 @@ function Stations({ world }: { world: World }) {
 }
 
 /**
- * «Мій світ» — the world the child builds by learning: the theme's planet
- * (artifacts exchanged for buildings, ending in the dream build), the stations
- * of knowledge (opened with keys of knowledge, earned in any game) and the
- * residents that gifts bring.
+ * «Мій світ» — the world the child builds by learning: the planet (artifacts
+ * exchanged for its own buildings, ending in its grand build), the stations of
+ * knowledge (opened with keys of knowledge, earned in any game) and the
+ * residents every finished level brings.
  */
 export function WorldView() {
   useVoiceStopsOnLeave();
@@ -123,7 +122,7 @@ export function WorldView() {
   // The planet being looked at; by default the furthest one reached.
   const [planet, setPlanet] = useState<number | undefined>(undefined);
   const world = useWorld(planet);
-  const { def, residents } = world;
+  const { residents, residentKinds } = world;
   const t = useT();
   const { tell } = useTell(world.planet);
   const { play } = useSound();
@@ -132,6 +131,7 @@ export function WorldView() {
     play('tap');
     tell(make);
   };
+  const missingKinds = residentKinds.filter((kind) => !residents.some((group) => group.resident.kind === kind.kind)).length;
 
   return (
     <div className="stack">
@@ -141,27 +141,33 @@ export function WorldView() {
       {/* ---- Stations of knowledge: exchange keys of knowledge ---- */}
       <Stations world={world} />
 
-      {/* ---- Residents ---- */}
+      {/* ---- Residents: one for every level finished ---- */}
       <section className={styles.card}>
         <h2 className={styles.title}>
           <span className="emoji" aria-hidden>
-            🎁
+            🏡
           </span>{' '}
           {t('world.residents.title')}
-          <span className={styles.count}>{residents.length}</span>
+          <span className={styles.count}>{world.residentCount}</span>
         </h2>
-        {/* Who comes next, when and how many there are is a surprise: only
-            those who already moved in are shown, plus one mystery guest. */}
+        {showText && <p className={styles.hint}>{t(world.open ? 'world.residents.hint' : 'world.residents.closed', { planet: world.planetName })}</p>}
         <ul className={styles.residents}>
-          {residents.map((r) => (
-            <li key={r.id} className={styles.resident} aria-label={r.name} role="button" tabIndex={0} onClick={say((_, said) => said.residents.find((other) => other.id === r.id)?.name ?? r.name)}>
-              <span className={cn(styles.residentEmoji, 'emoji')} aria-hidden>
-                {r.emoji}
-              </span>
-              {showText && <span className={styles.residentName}>{r.name}</span>}
-            </li>
-          ))}
-          {residents.length < def.residents.length && (
+          {residents.map((group) => {
+            const id = `${group.resident.kind}${group.big ? ':big' : ''}`;
+            const named = (vt: T, said: World) => {
+              const name = said.residents.find((other) => other.resident.kind === group.resident.kind)?.resident.name ?? group.resident.name;
+              return vt(group.big ? 'world.residents.sayBig' : 'world.residents.say', { name, count: group.count });
+            };
+            return (
+              <li key={id} className={styles.resident} aria-label={named(t, world)} role="button" tabIndex={0} onClick={say(named)}>
+                <CreatureArt look={group.resident.look} big={group.big} className={styles.residentEmoji} />
+                <span className={styles.residentCount}>×{group.count}</span>
+                {showText && <span className={styles.residentName}>{group.resident.name}</span>}
+              </li>
+            );
+          })}
+          {/* Who else may come is a surprise: one mystery guest stands for every kind not here yet. */}
+          {missingKinds > 0 && (
             <li
               className={cn(styles.resident, styles.locked)}
               aria-label={t('world.residents.coming')}

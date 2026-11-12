@@ -349,394 +349,6 @@
       }
     }
   },
-  "themes": {
-    "galaxy": {
-      "name": "Gwiezdne miasto",
-      "buildings": [
-        "Gwiezdna latarnia",
-        "Baza księżycowa",
-        "Stacja komet",
-        "Obserwatorium",
-        "Planeta-dom",
-        "Dok statków gwiezdnych",
-        "Antena łączności",
-        "Park mgławic",
-        "Fabryka gwiazd"
-      ],
-      "decor": [
-        "Deszcz gwiazd",
-        "Asteroida",
-        "Księżyc",
-        "Flaga odkrywcy",
-        "Światełko",
-        "Kosmiczny kaktus",
-        "Gwiezdny łuk",
-        "Fajerwerki"
-      ],
-      "residents": [
-        "Kosmita",
-        "Robot",
-        "Kosmonauta",
-        "Pikselowy gość",
-        "Kosmopies",
-        "Latający talerz",
-        "Gwiezdny kot",
-        "Uczona",
-        "Kosmiczny smok",
-        "Gwiezdny jednorożec"
-      ]
-    },
-    "unicorns": {
-      "name": "Bajkowe królestwo",
-      "buildings": [
-        "Tęczowy mostek",
-        "Czarodziejska fontanna",
-        "Domek wróżki",
-        "Cukiernia",
-        "Karuzela",
-        "Sklepik z cudami",
-        "Wieża czarodzieja",
-        "Diabelski młyn",
-        "Arena jednorożców"
-      ],
-      "decor": [
-        "Tulipany",
-        "Czarodziejski grzyb",
-        "Kwitnące drzewo",
-        "Flaming",
-        "Gwiazdka życzeń",
-        "Kokarda",
-        "Czarodziejska różdżka",
-        "Fajerwerki"
-      ],
-      "residents": [
-        "Jednorożec",
-        "Biały koń",
-        "Wróżka",
-        "Motyl",
-        "Zajączek",
-        "Łabędź",
-        "Czarodziejka",
-        "Smoczek",
-        "Księżniczka",
-        "Mądra sowa"
-      ]
-    },
-    "cars": {
-      "name": "Miasto rajdowców",
-      "buildings": [
-        "Stacja paliw",
-        "Warsztat",
-        "Parking",
-        "Skrzyżowanie",
-        "Sklep z częściami",
-        "Myjnia",
-        "Most",
-        "Fabryka samochodów",
-        "Tor wyścigowy"
-      ],
-      "decor": [
-        "Barierka",
-        "Stos opon",
-        "Sygnalizator",
-        "Flaga mety",
-        "Palma",
-        "Beczka paliwa",
-        "Puchar",
-        "Fajerwerki"
-      ],
-      "residents": [
-        "Radiowóz",
-        "Wóz strażacki",
-        "Taksówka",
-        "Traktor",
-        "Autobus",
-        "Motocykl",
-        "Ciężarówka",
-        "Mechanik",
-        "Śmigłowiec",
-        "Karetka"
-      ]
-    },
-    "dinos": {
-      "name": "Dolina dinozaurów",
-      "buildings": [
-        "Gniazdo",
-        "Gaj palmowy",
-        "Jaskinia",
-        "Wulkan",
-        "Muzeum kości",
-        "Obóz badaczy",
-        "Most z lian",
-        "Wodospad",
-        "Kamienna brama"
-      ],
-      "decor": [
-        "Paproć",
-        "Głaz",
-        "Wielka kość",
-        "Palma",
-        "Kokos",
-        "Tropikalny kwiat",
-        "Olbrzymi motyl",
-        "Obiad dinozaura"
-      ],
-      "residents": [
-        "Diplodok",
-        "Tyranozaur",
-        "Krokodyl",
-        "Jaszczurka",
-        "Żółw",
-        "Pterodaktyl",
-        "Mamut",
-        "Wąż",
-        "Dodo",
-        "Paleontolog"
-      ]
-    },
-    "underwater": {
-      "name": "Podwodne miasto",
-      "buildings": [
-        "Domek z muszli",
-        "Koralowy ogród",
-        "Fabryka bąbelków",
-        "Zatopiona kotwica",
-        "Wyspa",
-        "Sklep z perłami",
-        "Świątynia Neptuna",
-        "Latarnia morska",
-        "Szkoła nurków"
-      ],
-      "decor": [
-        "Wodorosty",
-        "Muszla",
-        "Meduza",
-        "Fala",
-        "Rafa",
-        "Perła",
-        "Piracka skrzynia",
-        "Fontanna bąbelków"
-      ],
-      "residents": [
-        "Błazenek",
-        "Ośmiornica",
-        "Delfin",
-        "Żółw morski",
-        "Krabik",
-        "Wieloryb",
-        "Rekin",
-        "Syrenka",
-        "Kałamarnica",
-        "Rozdymka"
-      ]
-    },
-    "forest": {
-      "name": "Leśne miasteczko",
-      "buildings": [
-        "Grzybowa chatka",
-        "Drewutnia",
-        "Szałas",
-        "Kwietnik",
-        "Pasieka",
-        "Mostek nad strumykiem",
-        "Obóz",
-        "Leśne źródło",
-        "Dąb olbrzym"
-      ],
-      "decor": [
-        "Stokrotki",
-        "Choinka",
-        "Kamień",
-        "Poziomki",
-        "Drzewo",
-        "Gniazdo",
-        "Motyle",
-        "Ognisko"
-      ],
-      "residents": [
-        "Lisek",
-        "Niedźwiedź",
-        "Sowa",
-        "Wiewiórka",
-        "Jeżyk",
-        "Jeleń",
-        "Zajączek",
-        "Wilk",
-        "Borsuk",
-        "Pszczółka"
-      ]
-    },
-    "lego": {
-      "name": "Miasto z klocków",
-      "buildings": [
-        "Pierwsza ściana",
-        "Domek",
-        "Remiza strażacka",
-        "Komisariat",
-        "Sklep",
-        "Szpital",
-        "Dworzec",
-        "Wesołe miasteczko",
-        "Drapacze chmur"
-      ],
-      "decor": [
-        "Kwiatek z klocków",
-        "Płot",
-        "Drzewko z klocków",
-        "Sygnalizator",
-        "Przystanek",
-        "Ławka",
-        "Fontanna",
-        "Fajerwerki"
-      ],
-      "residents": [
-        "Budowniczy",
-        "Policjant",
-        "Strażak",
-        "Lekarka",
-        "Kucharz",
-        "Kosmonauta",
-        "Robot",
-        "Pirat",
-        "Rycerz",
-        "Piesek"
-      ]
-    },
-    "frozen": {
-      "name": "Lodowe królestwo",
-      "buildings": [
-        "Bałwan",
-        "Górka saneczkowa",
-        "Igloo",
-        "Lodowisko",
-        "Lodowa rzeźba",
-        "Trasa narciarska",
-        "Zimowy las",
-        "Górska wieża",
-        "Fabryka płatków śniegu"
-      ],
-      "decor": [
-        "Wielki płatek śniegu",
-        "Ośnieżona choinka",
-        "Bałwanek",
-        "Ciepły szalik",
-        "Ognisko",
-        "Prezent",
-        "Zorza polarna",
-        "Fajerwerki"
-      ],
-      "residents": [
-        "Pingwin",
-        "Niedźwiedź polarny",
-        "Renifer",
-        "Foka",
-        "Lis polarny",
-        "Śnieżny wilk",
-        "Lodowa elfka",
-        "Sowa śnieżna",
-        "Biały zając",
-        "Żywy bałwan"
-      ]
-    },
-    "minecraft": {
-      "name": "Świat bloków",
-      "buildings": [
-        "Ziemianka",
-        "Pierwszy dom",
-        "Kopalnia",
-        "Farma",
-        "Kuźnia",
-        "Zagroda dla zwierząt",
-        "Most",
-        "Wieża strażnicza",
-        "Portal"
-      ],
-      "decor": [
-        "Słonecznik",
-        "Pochodnia",
-        "Dąb",
-        "Kłoda",
-        "Kaktus",
-        "Dynia",
-        "Źródło",
-        "Fajerwerki"
-      ],
-      "residents": [
-        "Świnka",
-        "Owca",
-        "Kura",
-        "Krowa",
-        "Oswojony wilk",
-        "Kot",
-        "Koń",
-        "Wieśniak",
-        "Pszczoła",
-        "Papuga"
-      ]
-    }
-  },
-  "visitors": [
-    "Piesek",
-    "Kotek",
-    "Chomik",
-    "Królik",
-    "Papuga",
-    "Żółw",
-    "Jeżyk",
-    "Wiewiórka",
-    "Lisek",
-    "Panda",
-    "Koala",
-    "Lew",
-    "Tygrys",
-    "Słoń",
-    "Żyrafa",
-    "Zebra",
-    "Kangur",
-    "Małpka",
-    "Leniwiec",
-    "Wydra",
-    "Bóbr",
-    "Pingwin",
-    "Flaming",
-    "Paw",
-    "Łabędź",
-    "Kaczka",
-    "Kogucik",
-    "Sowa",
-    "Orzeł",
-    "Delfin",
-    "Wieloryb",
-    "Ośmiornica",
-    "Krab",
-    "Rybka",
-    "Rekin",
-    "Żabka",
-    "Jaszczurka",
-    "Pszczółka",
-    "Motyl",
-    "Biedronka",
-    "Ślimak",
-    "Dinozaurek",
-    "Ogrodniczka",
-    "Kucharz",
-    "Malarka",
-    "Strażak",
-    "Lekarka",
-    "Nauczyciel",
-    "Majster",
-    "Pilot",
-    "Uczona",
-    "Piosenkarka",
-    "Żongler",
-    "Czarodziej",
-    "Wróżka",
-    "Syrenka",
-    "Superbohaterka",
-    "Robot pomocnik",
-    "Gość z kosmosu",
-    "Smoczek"
-  ],
   "facts": {
     "FACTS": {
       "neptune": [
@@ -921,6 +533,221 @@
         "18": "Grawitacja na Merkurym jest prawie trzy razy słabsza niż na Ziemi. Piłka rzucona w górę poleciałaby tam trzy razy wyżej.",
         "19": "Czasem Merkury przechodzi dokładnie między Ziemią a Słońcem. Wtedy przez teleskop z filtrem ochronnym widać, jak maleńka czarna kropka pełznie po tarczy Słońca; następnym razem zdarzy się to w 2032 roku."
       }
+    }
+  },
+  "planetWorlds": {
+    "neptune": {
+      "buildings": [
+        "Domek pionierów",
+        "Wiatrak burz",
+        "Niebieska latarnia",
+        "Farma wodorostów",
+        "Podwodna kopuła",
+        "Wieża wiatrów",
+        "Most nad falami",
+        "Pałac Trytona"
+      ],
+      "decor": [
+        "Niebieski kryształ",
+        "Latarenka",
+        "Chorągiewka",
+        "Muszla",
+        "Wiatraczek",
+        "Gejzer"
+      ],
+      "residents": [
+        "Falka",
+        "Muszelek",
+        "Meduzka",
+        "Wietrzyk"
+      ]
+    },
+    "uranus": {
+      "buildings": [
+        "Igloo",
+        "Lodowa chatka",
+        "Stacja sań",
+        "Wieża z sopli",
+        "Lodowy most",
+        "Obserwatorium zorzy",
+        "Pałac Oberona"
+      ],
+      "decor": [
+        "Bałwanek",
+        "Sopel",
+        "Choinka",
+        "Latarnia",
+        "Chorągiewka",
+        "Bryła lodu",
+        "Lodowy łuk"
+      ],
+      "residents": [
+        "Śnieżek",
+        "Sopelek",
+        "Puszek",
+        "Zorzyk"
+      ]
+    },
+    "saturn": {
+      "buildings": [
+        "Dom z pierścieniem",
+        "Wieża pierścieni",
+        "Hotel-balon",
+        "Złoty młyn",
+        "Złota kopuła",
+        "Spichlerz",
+        "Wieża zegarowa",
+        "Diabelski młyn",
+        "Pałac Tytana"
+      ],
+      "decor": [
+        "Łuk-pierścień",
+        "Snopek",
+        "Latarnia",
+        "Wiatrowskaz",
+        "Bursztyn",
+        "Fontanna"
+      ],
+      "residents": [
+        "Pierścieniek",
+        "Piaskuś",
+        "Kłosek",
+        "Tytanek"
+      ]
+    },
+    "jupiter": {
+      "buildings": [
+        "Wieża burz",
+        "Kopuła błyskawic",
+        "Piorunochron",
+        "Fabryka pasków",
+        "Arena siłaczy",
+        "Latarnia Czerwonej Plamy",
+        "Obserwatorium Galileusza",
+        "Czerwona Cytadela"
+      ],
+      "decor": [
+        "Słup błyskawic",
+        "Wir",
+        "Meteoryt",
+        "Sztandar",
+        "Pomarańczowy kryształ",
+        "Latawiec",
+        "Posąg Jowisza",
+        "Fontanna"
+      ],
+      "residents": [
+        "Burzyk",
+        "Paskuś",
+        "Grzmotek",
+        "Plamek"
+      ]
+    },
+    "mars": {
+      "buildings": [
+        "Moduł mieszkalny",
+        "Szklarnia",
+        "Garaż łazików",
+        "Kopalnia",
+        "Farma słoneczna",
+        "Antena do Ziemi",
+        "Wieża Olimpu",
+        "Warsztat",
+        "Obserwatorium Fobosa",
+        "Miasto pod kopułą"
+      ],
+      "decor": [
+        "Łazik",
+        "Czerwony kamień",
+        "Flaga",
+        "Panel słoneczny",
+        "Kryształ lodu"
+      ],
+      "residents": [
+        "Rdzawek",
+        "Kraterek",
+        "Pyłek",
+        "Fobosek"
+      ]
+    },
+    "earth": {
+      "buildings": [
+        "Chatka",
+        "Wiatrak",
+        "Latarnia morska",
+        "Farma",
+        "Most nad rzeką",
+        "Obserwatorium",
+        "Dzwonnica",
+        "Miasto-ogród"
+      ],
+      "decor": [
+        "Drzewo",
+        "Kwiaty",
+        "Fontanna",
+        "Latarnia",
+        "Kamień",
+        "Chorągiewka",
+        "Grzyb",
+        "Ul"
+      ],
+      "residents": [
+        "Listek",
+        "Kropelka",
+        "Lisek",
+        "Księżyczek"
+      ]
+    },
+    "venus": {
+      "buildings": [
+        "Chmurkowy domek",
+        "Sterowiec",
+        "Wieża-parasol",
+        "Stacja ciepła",
+        "Lustrzana kopuła",
+        "Ogród-oranżeria",
+        "Pałac Gwiazdy Porannej"
+      ],
+      "decor": [
+        "Kwiatek",
+        "Wulkanik",
+        "Latarnia",
+        "Żółty kryształ",
+        "Chorągiewka",
+        "Chmurka"
+      ],
+      "residents": [
+        "Chmurka",
+        "Iskierka",
+        "Gwiazdka",
+        "Kwiatek"
+      ]
+    },
+    "mercury": {
+      "buildings": [
+        "Bunkier cienia",
+        "Wieża słońca",
+        "Farma słoneczna",
+        "Baza w kraterze",
+        "Poczta posłańców",
+        "Warsztat mechaników",
+        "Miedziana latarnia",
+        "Wieża zegarowa",
+        "Słoneczna Korona"
+      ],
+      "decor": [
+        "Panel słoneczny",
+        "Kamień",
+        "Flaga",
+        "Latarnia",
+        "Miedziany kryształ"
+      ],
+      "residents": [
+        "Śmigacz",
+        "Cieniek",
+        "Miedziak",
+        "Słonko"
+      ]
     }
   }
 }

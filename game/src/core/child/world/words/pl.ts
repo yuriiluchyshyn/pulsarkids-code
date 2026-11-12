@@ -106,6 +106,4 @@ export const pl: WorldWords = {
       [J.stations.mercury[9][0], J.stations.mercury[9][1]],
     ],
   },
-  themes: J.themes,
-  visitors: J.visitors,
 };

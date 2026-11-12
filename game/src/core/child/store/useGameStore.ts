@@ -9,8 +9,25 @@ import {
 import { clampStep, doneKey, pathKey } from '@/core/child/progress/path';
 import { playsKey } from '@/core/child/progress/plays';
 import { refillIfRested } from '@/core/child/time/refill';
-import { balanceOf, itemCost, lossKey, ownedKey, sellPrice, stationCost, stationKey } from '@/core/child/world/world';
-import { keysOf } from '@/core/child/world/games';
+import {
+  RESIDENTS_SEEDED_KEY,
+  balanceOf,
+  isResidentKey,
+  isRetiredWorldKey,
+  itemCost,
+  lossKey,
+  ownedKey,
+  residentKey,
+  residentKindOf,
+  residentOfLevel,
+  residentsOfGame,
+  sellPrice,
+  stationCost,
+  stationKey,
+  type ResidentKind,
+} from '@/core/child/world/world';
+import { systemOf } from '@/core/child/world/system';
+import { gamesProgress, keysOf } from '@/core/child/world/games';
 import { DEFAULT_CURRENCY, isCurrency, type CurrencyId } from '@/core/game/content/currency';
 import { tApp } from '@/core/translator/app';
 import { DEFAULT_LANG, isLang, type LangCode } from '@/core/language';
@@ -38,6 +55,13 @@ export type CelebrationStyle =
   | 'candy';
 
 export type Gender = 'girl' | 'boy';
+
+/** A resident who came to the child's world with a finished level. */
+export interface Arrival {
+  planet: number;
+  kind: ResidentKind;
+  big: boolean;
+}
 
 /** Child profile (PRD §10 / Tech Spec v2.1 §6.1). Age is derived from the birth month/year. */
 export interface ChildProfile {
@@ -242,12 +266,12 @@ export interface GameState extends ActiveChildView, PersistableState {
    * (`useBalance`). So a purchase really does set the goals back.
    * Returns false when it cannot be afforded or is already owned.
    */
-  buyWorldItem: (themeId: string, id: string, planet?: number) => boolean;
+  buyWorldItem: (id: string, planet?: number) => boolean;
   /**
    * Sell a built item back. Only `sellPrice` returns to the purse — the
    * difference is remembered as a loss. Returns what was refunded (0 = not owned).
    */
-  sellWorldItem: (themeId: string, id: string, planet?: number) => number;
+  sellWorldItem: (id: string, planet?: number) => number;
   /**
    * Exchange keys of knowledge for a station on `planet`. Returns false when
    * there are too few keys or the station is already open.
@@ -263,8 +287,15 @@ export interface GameState extends ActiveChildView, PersistableState {
   resetTips: () => void;
   recordTaskComplete: (opts: { hintUsed: boolean }) => void;
   advanceStep: (moduleId: string, subCategoryId: string, playedStep: number, maxSteps: number) => void;
-  /** Count a finished level of a game (feeds the world the child builds). */
-  recordLevelComplete: (moduleId: string, subCategoryId: string) => void;
+  /**
+   * Count a finished level of a game (feeds the world the child builds). When
+   * the level's step carries a resident (`residentOfLevel` — about one step in
+   * seven, shown on the path) and is passed for the first time, the resident
+   * moves to the planet the child is on: its kind follows the game's galaxy,
+   * and from step `GROWN_FROM_STEP` it is a grown one. Call it BEFORE
+   * `advanceStep`: it tells a first pass by the frontier. Returns who came.
+   */
+  recordLevelComplete: (moduleId: string, subCategoryId: string, playedStep: number, maxSteps: number, free: boolean) => Arrival | null;
   /**
    * A day of a journal game noted — or noted again, which replaces it. The day's first
    * entry brings `reward` artifacts — and no keys of knowledge: an observation is not a
@@ -468,7 +499,8 @@ function createChildState(input?: AddChildInput): ChildState {
     artifacts: 0,
     tasksCompleted: 0,
     hintsSurfaced: 0,
-    progress: {},
+    // A new child has no levels from before residents came with levels.
+    progress: { [RESIDENTS_SEEDED_KEY]: 1 },
     treasures: [],
     milestones: defaultMilestones(input?.lang ?? DEFAULT_LANG),
     settings: {
@@ -496,19 +528,21 @@ function migrateThemeId(raw: unknown): ThemeId | null {
 }
 
 /**
- * The treasures of a retired theme move to its heir: what was built there
- * (`world:space:…`) stands in the heir's world, a chest find the heir also
- * has is the heir's. What the heir already has is dropped — a duplicate
- * purchase so goes back to the purse — and so is a find the heir does not know.
+ * The treasures of a retired theme move to its heir: a chest find the heir
+ * also has is the heir's; what the heir already has is dropped, and so is a
+ * find the heir does not know. Purchases of the old theme worlds
+ * (`world:…`, `worldloss:…`) are dropped too: the artifacts spent on them are
+ * back in the purse (every planet has had its own things since 12 November 2026).
  */
 function migrateTreasures(keys: string[]): string[] {
   const have = new Set(keys);
   const out: string[] = [];
   for (const key of keys) {
+    // What was built in the old theme worlds went back to the purse when every planet got its own things.
+    if (isRetiredWorldKey(key)) continue;
     let moved = key;
     for (const [old, heir] of Object.entries(RETIRED_THEMES)) {
-      if (key.startsWith(`world:${old}:`)) moved = `world:${heir}:${key.slice(`world:${old}:`.length)}`;
-      else if (key.startsWith(`${old}:`)) {
+      if (key.startsWith(`${old}:`)) {
         const id = key.slice(old.length + 1);
         moved = THEMES[heir].treasures.some((t) => t.id === id) ? `${heir}:${id}` : '';
       }
@@ -541,6 +575,26 @@ function migrateProgress(progress: Record<string, number>): Record<string, numbe
     if (!moved) out[key] = Math.max(out[key] ?? 0, value);
     else if (rest === '') out[moved.to] = Math.max(out[moved.to] ?? 0, moved.step(value));
     else if (!rest.startsWith('#cue:')) out[moved.to + rest] = (out[moved.to + rest] ?? 0) + value;
+  }
+  return seedResidents(out);
+}
+
+/**
+ * Residents wait on the path now (about one step in seven). A child who played
+ * before finds on the first planet the residents of every resident step they
+ * had already passed, by the same rule (`residentsOfGame`). Done once; what an
+ * earlier draft of this rule had put there is counted anew.
+ */
+function seedResidents(progress: Record<string, number>): Record<string, number> {
+  if (progress[RESIDENTS_SEEDED_KEY]) return progress;
+  const out: Record<string, number> = { [RESIDENTS_SEEDED_KEY]: 1 };
+  for (const [key, value] of Object.entries(progress)) if (!isResidentKey(key)) out[key] = value;
+  for (const game of gamesProgress(progress)) {
+    const kind = residentKindOf(game.id.split(':')[0]);
+    for (const { big } of residentsOfGame(game)) {
+      const home = residentKey(1, kind, big);
+      out[home] = (out[home] ?? 0) + 1;
+    }
   }
   return out;
 }
@@ -724,11 +778,11 @@ export const useGameStore = create<GameState>()((set) => ({
       ),
     ),
 
-  buyWorldItem: (themeId, id, planet = 1) => {
+  buyWorldItem: (id, planet = 1) => {
     let bought = false;
     set((s) =>
       patchActive(s, (c) => {
-        const key = ownedKey(themeId, id, planet);
+        const key = ownedKey(id, planet);
         const cost = itemCost(id, planet);
         // The purse is checked here, not in the UI: nothing is ever overdrawn.
         if (cost <= 0 || c.treasures.includes(key) || balanceOf(c.artifacts, c.treasures) < cost) return c;
@@ -739,11 +793,11 @@ export const useGameStore = create<GameState>()((set) => ({
     return bought;
   },
 
-  sellWorldItem: (themeId, id, planet = 1) => {
+  sellWorldItem: (id, planet = 1) => {
     let refund = 0;
     set((s) =>
       patchActive(s, (c) => {
-        const key = ownedKey(themeId, id, planet);
+        const key = ownedKey(id, planet);
         if (!c.treasures.includes(key)) return c;
         refund = sellPrice(id, planet);
         const loss = itemCost(id, planet) - refund;
@@ -804,13 +858,25 @@ export const useGameStore = create<GameState>()((set) => ({
       }),
     ),
 
-  recordLevelComplete: (moduleId, subCategoryId) =>
+  recordLevelComplete: (moduleId, subCategoryId, playedStep, maxSteps, free) => {
+    let arrival: Arrival | null = null;
     set((s) =>
       patchActive(s, (c) => {
         const key = playsKey(moduleId, subCategoryId);
-        return { ...c, progress: { ...c.progress, [key]: (c.progress[key] ?? 0) + 1 } };
+        const plays = (c.progress[key] ?? 0) + 1;
+        const game = pathKey(moduleId, subCategoryId);
+        const comes = residentOfLevel({ game, free, steps: maxSteps, playedStep, frontier: c.progress[game] ?? 1, plays });
+        if (!comes) return { ...c, progress: { ...c.progress, [key]: plays } };
+        // The resident lands where the child is: the furthest planet reached.
+        const { frontier } = systemOf(c);
+        const kind = residentKindOf(moduleId);
+        const home = residentKey(frontier, kind, comes.big);
+        arrival = { planet: frontier, kind, big: comes.big };
+        return { ...c, progress: { ...c.progress, [key]: plays, [home]: (c.progress[home] ?? 0) + 1 } };
       }),
-    ),
+    );
+    return arrival;
+  },
 
   saveJournalEntry: (moduleId, subCategoryId, day, entry, reward) => {
     let first = false;

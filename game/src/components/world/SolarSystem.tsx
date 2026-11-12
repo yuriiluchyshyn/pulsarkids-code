@@ -248,7 +248,7 @@ export function SolarSystem({ world, onClose }: SolarSystemProps) {
                   yaw={frame.spin * 0.3 + p.ring}
                   pitch={TILT}
                   items={p.items}
-                  residents={p.open ? world.residents : []}
+                  residents={p.open ? p.residents : []}
                   level={p.planet}
                   locked={!p.open}
                   detail={p.radius >= DETAIL_RADIUS}

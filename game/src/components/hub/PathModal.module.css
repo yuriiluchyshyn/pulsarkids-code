@@ -171,3 +171,9 @@
 :global(:root[data-perf='lite']) .key {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
 }
+
+/* The resident a step brings: drawn where a key would be pinned (a step never carries both). */
+.resident {
+  font-size: 1.2rem;
+  overflow: hidden;
+}

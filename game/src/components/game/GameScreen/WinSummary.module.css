@@ -48,7 +48,16 @@
 
 /* Who moved into the child's world with this gift. */
 .residentLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 4px 0 0;
   font-size: 1rem;
   font-weight: 600;
+}
+
+.residentArt {
+  flex: none;
+  font-size: 3rem;
 }

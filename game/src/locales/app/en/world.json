@@ -349,394 +349,6 @@
       }
     }
   },
-  "themes": {
-    "galaxy": {
-      "name": "Star City",
-      "buildings": [
-        "Star Lantern",
-        "Moon Base",
-        "Comet Station",
-        "Observatory",
-        "Planet Home",
-        "Starship Dock",
-        "Radio Antenna",
-        "Nebula Park",
-        "Star Factory"
-      ],
-      "decor": [
-        "Shooting Stars",
-        "Asteroid",
-        "Little Moon",
-        "Pioneer’s Flag",
-        "Beacon",
-        "Space Cactus",
-        "Star Arch",
-        "Fireworks"
-      ],
-      "residents": [
-        "Alien",
-        "Robot",
-        "Astronaut",
-        "Pixel Guest",
-        "Space Dog",
-        "Flying Saucer",
-        "Star Cat",
-        "Scientist",
-        "Space Dragon",
-        "Star Unicorn"
-      ]
-    },
-    "unicorns": {
-      "name": "Fairy-Tale Kingdom",
-      "buildings": [
-        "Rainbow Bridge",
-        "Magic Fountain",
-        "Fairy’s Cottage",
-        "Sweet Bakery",
-        "Merry-Go-Round",
-        "Little Shop of Wonders",
-        "Wizard’s Tower",
-        "Ferris Wheel",
-        "Unicorn Arena"
-      ],
-      "decor": [
-        "Tulips",
-        "Magic Mushroom",
-        "Blossoming Tree",
-        "Flamingo",
-        "Wishing Star",
-        "Bow",
-        "Magic Wand",
-        "Fireworks"
-      ],
-      "residents": [
-        "Unicorn",
-        "White Horse",
-        "Fairy",
-        "Butterfly",
-        "Bunny",
-        "Swan",
-        "Sorceress",
-        "Little Dragon",
-        "Princess",
-        "Wise Owl"
-      ]
-    },
-    "cars": {
-      "name": "Racers’ City",
-      "buildings": [
-        "Gas Station",
-        "Repair Shop",
-        "Parking Lot",
-        "Crossroads",
-        "Parts Store",
-        "Car Wash",
-        "Bridge",
-        "Car Factory",
-        "Racetrack"
-      ],
-      "decor": [
-        "Barrier",
-        "Stack of Tires",
-        "Traffic Light",
-        "Finish Flag",
-        "Palm Tree",
-        "Fuel Barrel",
-        "Trophy",
-        "Fireworks"
-      ],
-      "residents": [
-        "Police Car",
-        "Fire Truck",
-        "Taxi",
-        "Tractor",
-        "Bus",
-        "Motorcycle",
-        "Truck",
-        "Mechanic",
-        "Helicopter",
-        "Ambulance"
-      ]
-    },
-    "dinos": {
-      "name": "Dinosaur Valley",
-      "buildings": [
-        "Nest",
-        "Palm Grove",
-        "Cave",
-        "Volcano",
-        "Museum of Bones",
-        "Explorers’ Camp",
-        "Vine Bridge",
-        "Waterfall",
-        "Stone Gate"
-      ],
-      "decor": [
-        "Fern",
-        "Boulder",
-        "Big Bone",
-        "Palm Tree",
-        "Coconut",
-        "Tropical Flower",
-        "Giant Butterfly",
-        "Dinosaur’s Dinner"
-      ],
-      "residents": [
-        "Diplodocus",
-        "Tyrannosaurus",
-        "Crocodile",
-        "Lizard",
-        "Turtle",
-        "Pterodactyl",
-        "Mammoth",
-        "Snake",
-        "Dodo",
-        "Fossil Hunter"
-      ]
-    },
-    "underwater": {
-      "name": "Underwater City",
-      "buildings": [
-        "Seashell Cottage",
-        "Coral Garden",
-        "Bubble Factory",
-        "Sunken Anchor",
-        "Island",
-        "Pearl Shop",
-        "Neptune’s Temple",
-        "Lighthouse",
-        "Divers’ School"
-      ],
-      "decor": [
-        "Seaweed",
-        "Seashell",
-        "Jellyfish",
-        "Wave",
-        "Reef",
-        "Pearl",
-        "Pirate Chest",
-        "Bubble Fountain"
-      ],
-      "residents": [
-        "Clownfish",
-        "Octopus",
-        "Dolphin",
-        "Sea Turtle",
-        "Little Crab",
-        "Whale",
-        "Shark",
-        "Mermaid",
-        "Squid",
-        "Pufferfish"
-      ]
-    },
-    "forest": {
-      "name": "Forest Town",
-      "buildings": [
-        "Mushroom Hut",
-        "Woodshed",
-        "Shelter of Branches",
-        "Flower Bed",
-        "Beehives",
-        "Bridge over the Brook",
-        "Camp",
-        "Forest Spring",
-        "Giant Oak"
-      ],
-      "decor": [
-        "Daisies",
-        "Fir Tree",
-        "Stone",
-        "Wild Strawberries",
-        "Tree",
-        "Nest",
-        "Butterflies",
-        "Campfire"
-      ],
-      "residents": [
-        "Fox",
-        "Bear",
-        "Owl",
-        "Squirrel",
-        "Hedgehog",
-        "Deer",
-        "Bunny",
-        "Wolf",
-        "Badger",
-        "Little Bee"
-      ]
-    },
-    "lego": {
-      "name": "Brick City",
-      "buildings": [
-        "First Wall",
-        "Little House",
-        "Fire Station",
-        "Police Station",
-        "Store",
-        "Hospital",
-        "Train Station",
-        "Amusement Park",
-        "Skyscrapers"
-      ],
-      "decor": [
-        "Brick Flower",
-        "Fence",
-        "Brick Tree",
-        "Traffic Light",
-        "Bus Stop",
-        "Bench",
-        "Fountain",
-        "Fireworks"
-      ],
-      "residents": [
-        "Builder",
-        "Police Officer",
-        "Firefighter",
-        "Doctor",
-        "Cook",
-        "Astronaut",
-        "Robot",
-        "Pirate",
-        "Knight",
-        "Puppy"
-      ]
-    },
-    "frozen": {
-      "name": "Ice Kingdom",
-      "buildings": [
-        "Snowman",
-        "Sledding Hill",
-        "Igloo",
-        "Skating Rink",
-        "Ice Sculpture",
-        "Ski Run",
-        "Winter Forest",
-        "Mountain Tower",
-        "Snowflake Factory"
-      ],
-      "decor": [
-        "Big Snowflake",
-        "Snowy Fir Tree",
-        "Little Snowman",
-        "Warm Scarf",
-        "Bonfire",
-        "Present",
-        "Northern Lights",
-        "Fireworks"
-      ],
-      "residents": [
-        "Penguin",
-        "Polar Bear",
-        "Reindeer",
-        "Seal",
-        "Arctic Fox",
-        "Snow Wolf",
-        "Ice Elf",
-        "Snowy Owl",
-        "White Hare",
-        "Living Snowman"
-      ]
-    },
-    "minecraft": {
-      "name": "World of Blocks",
-      "buildings": [
-        "Dugout",
-        "First House",
-        "Mine",
-        "Farm",
-        "Forge",
-        "Animal Pen",
-        "Bridge",
-        "Watchtower",
-        "Portal"
-      ],
-      "decor": [
-        "Sunflower",
-        "Torch",
-        "Oak",
-        "Log",
-        "Cactus",
-        "Pumpkin",
-        "Spring",
-        "Fireworks"
-      ],
-      "residents": [
-        "Piggy",
-        "Sheep",
-        "Hen",
-        "Cow",
-        "Tame Wolf",
-        "Cat",
-        "Horse",
-        "Villager",
-        "Bee",
-        "Parrot"
-      ]
-    }
-  },
-  "visitors": [
-    "Puppy",
-    "Kitten",
-    "Hamster",
-    "Rabbit",
-    "Parrot",
-    "Turtle",
-    "Hedgehog",
-    "Squirrel",
-    "Fox",
-    "Panda",
-    "Koala",
-    "Lion",
-    "Tiger",
-    "Elephant",
-    "Giraffe",
-    "Zebra",
-    "Kangaroo",
-    "Little Monkey",
-    "Sloth",
-    "Otter",
-    "Beaver",
-    "Penguin",
-    "Flamingo",
-    "Peacock",
-    "Swan",
-    "Duck",
-    "Rooster",
-    "Owl",
-    "Eagle",
-    "Dolphin",
-    "Whale",
-    "Octopus",
-    "Crab",
-    "Little Fish",
-    "Shark",
-    "Froggy",
-    "Lizard",
-    "Little Bee",
-    "Butterfly",
-    "Ladybug",
-    "Snail",
-    "Little Dinosaur",
-    "Gardener",
-    "Cook",
-    "Artist",
-    "Firefighter",
-    "Doctor",
-    "Teacher",
-    "Handyman",
-    "Pilot",
-    "Scientist",
-    "Singer",
-    "Juggler",
-    "Wizard",
-    "Fairy",
-    "Mermaid",
-    "Superhero",
-    "Robot Helper",
-    "Guest from Space",
-    "Little Dragon"
-  ],
   "facts": {
     "FACTS": {
       "neptune": [
@@ -921,6 +533,221 @@
         "18": "Gravity on Mercury is almost three times weaker than on Earth. A ball thrown up there would fly three times as high.",
         "19": "Sometimes Mercury passes right between the Earth and the Sun. Then, through a telescope with a safety filter, a tiny black dot can be seen creeping across the Sun’s disk; the next time this will happen is in 2032."
       }
+    }
+  },
+  "planetWorlds": {
+    "neptune": {
+      "buildings": [
+        "Pioneers' Cottage",
+        "Storm Windmill",
+        "Blue Lighthouse",
+        "Seaweed Farm",
+        "Underwater Dome",
+        "Tower of Winds",
+        "Bridge over the Waves",
+        "Triton's Palace"
+      ],
+      "decor": [
+        "Blue Crystal",
+        "Little Lantern",
+        "Little Flag",
+        "Seashell",
+        "Pinwheel",
+        "Geyser"
+      ],
+      "residents": [
+        "Wavelet",
+        "Shelly",
+        "Jellybell",
+        "Breezy"
+      ]
+    },
+    "uranus": {
+      "buildings": [
+        "Igloo",
+        "Ice Cottage",
+        "Sledge Station",
+        "Icicle Tower",
+        "Ice Bridge",
+        "Aurora Observatory",
+        "Oberon's Palace"
+      ],
+      "decor": [
+        "Snowman",
+        "Icicle",
+        "Fir Tree",
+        "Lantern",
+        "Little Flag",
+        "Ice Block",
+        "Ice Arch"
+      ],
+      "residents": [
+        "Snowby",
+        "Icicle",
+        "Fluffpaw",
+        "Glimmer"
+      ]
+    },
+    "saturn": {
+      "buildings": [
+        "Ringed House",
+        "Tower of Rings",
+        "Balloon Hotel",
+        "Golden Mill",
+        "Golden Dome",
+        "Harvest Barn",
+        "Clock Tower",
+        "Big Wheel",
+        "Titan's Palace"
+      ],
+      "decor": [
+        "Ring Arch",
+        "Sheaf of Wheat",
+        "Lantern",
+        "Weather Vane",
+        "Amber Stone",
+        "Fountain"
+      ],
+      "residents": [
+        "Ringo",
+        "Sandy",
+        "Wheatling",
+        "Titie"
+      ]
+    },
+    "jupiter": {
+      "buildings": [
+        "Storm Tower",
+        "Lightning Dome",
+        "Lightning Rod",
+        "Stripe Factory",
+        "Strongmen's Arena",
+        "Red Spot Lighthouse",
+        "Galileo Observatory",
+        "Red Citadel"
+      ],
+      "decor": [
+        "Lightning Post",
+        "Whirlwind",
+        "Meteorite",
+        "Banner",
+        "Orange Crystal",
+        "Kite",
+        "Statue of Jupiter",
+        "Fountain"
+      ],
+      "residents": [
+        "Stormy",
+        "Stripey",
+        "Thunder",
+        "Spotty"
+      ]
+    },
+    "mars": {
+      "buildings": [
+        "Living Module",
+        "Greenhouse",
+        "Rover Garage",
+        "Mine",
+        "Solar Farm",
+        "Antenna to Earth",
+        "Olympus Tower",
+        "Workshop",
+        "Phobos Observatory",
+        "City under a Dome"
+      ],
+      "decor": [
+        "Rover",
+        "Red Rock",
+        "Flag",
+        "Solar Panel",
+        "Ice Crystal"
+      ],
+      "residents": [
+        "Rusty",
+        "Cratery",
+        "Dusty",
+        "Phobie"
+      ]
+    },
+    "earth": {
+      "buildings": [
+        "Cottage",
+        "Windmill",
+        "Lighthouse",
+        "Farm",
+        "Bridge over the River",
+        "Observatory",
+        "Bell Tower",
+        "Garden City"
+      ],
+      "decor": [
+        "Tree",
+        "Flowers",
+        "Fountain",
+        "Lantern",
+        "Stone",
+        "Little Flag",
+        "Mushroom",
+        "Beehive"
+      ],
+      "residents": [
+        "Leafy",
+        "Droplet",
+        "Foxy",
+        "Moonie"
+      ]
+    },
+    "venus": {
+      "buildings": [
+        "Cloud Cottage",
+        "Airship",
+        "Umbrella Tower",
+        "Heat Station",
+        "Mirror Dome",
+        "Garden Conservatory",
+        "Palace of the Morning Star"
+      ],
+      "decor": [
+        "Flower",
+        "Little Volcano",
+        "Lantern",
+        "Yellow Crystal",
+        "Little Flag",
+        "Little Cloud"
+      ],
+      "residents": [
+        "Cloudy",
+        "Ember",
+        "Starlet",
+        "Blossom"
+      ]
+    },
+    "mercury": {
+      "buildings": [
+        "Shadow Bunker",
+        "Sun Tower",
+        "Solar Farm",
+        "Crater Base",
+        "Messengers' Post",
+        "Mechanics' Workshop",
+        "Copper Lighthouse",
+        "Clock Tower",
+        "Sun Crown"
+      ],
+      "decor": [
+        "Solar Panel",
+        "Stone",
+        "Flag",
+        "Lantern",
+        "Copper Crystal"
+      ],
+      "residents": [
+        "Zippy",
+        "Shady",
+        "Copper",
+        "Sunny"
+      ]
     }
   }
 }

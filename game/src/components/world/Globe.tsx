@@ -3,7 +3,8 @@ import type { CSSProperties } from 'react';
 import { useT } from '@/core/translator';
 import { PlanetArt } from '@/components/templates/PlanetArt';
 import { cn } from '@/core/utils/cn';
-import type { Inhabitant, ItemState, WorldPlanetId } from '@/core/child/world/world';
+import type { ItemState, ResidentGroup, WorldPlanetId } from '@/core/child/world/world';
+import { CreatureArt, ThingArt } from './art/WorldArt';
 import { RESIDENTS_SHOWN, itemPlace, project, residentPlace, type Place } from './places';
 import styles from './Globe.module.css';
 
@@ -19,7 +20,24 @@ export const placedAt = (x: number, y: number, shift = '-50%, -50%'): CSSPropert
 /** How big things stand, as a share of the planet's radius — so zooming in makes them bigger too. */
 const BUILDING_SIZE = 0.34;
 const DECOR_SIZE = 0.2;
-const RESIDENT_SIZE = 0.16;
+const RESIDENT_SIZE = 0.15;
+
+/**
+ * The residents walking about: every kind gets its turn, so a planet with forty
+ * of one kind and two of another still shows both — never more than fit.
+ */
+function walkers(groups: readonly ResidentGroup[]) {
+  const left = groups.map((g) => g.count);
+  const out: { key: string; group: ResidentGroup }[] = [];
+  for (let round = 0; out.length < RESIDENTS_SHOWN && left.some((n) => n > 0); round += 1) {
+    groups.forEach((group, i) => {
+      if (left[i] <= 0 || out.length >= RESIDENTS_SHOWN) return;
+      left[i] -= 1;
+      out.push({ key: `${group.resident.kind}${group.big ? '+' : ''}${round}`, group });
+    });
+  }
+  return out;
+}
 
 interface GlobeProps {
   planetId: WorldPlanetId;
@@ -31,7 +49,7 @@ interface GlobeProps {
   pitch: number;
   /** Everything that can stand here; what is not built yet is drawn dimmed. */
   items: readonly ItemState[];
-  residents: readonly Inhabitant[];
+  residents: readonly ResidentGroup[];
   /** The planet's number on the way to the Sun: the level of its buildings. */
   level: number;
   /** The child cannot build here yet. */
@@ -65,17 +83,17 @@ export function Globe({ planetId, cx, cy, radius, yaw, pitch, items, residents, 
       <PlanetArt id={planetId} turned={yaw / (2 * Math.PI)} dim={locked} className={cn(styles.art, locked && styles.artLocked)} style={{ ...placedAt(cx, cy), width: radius * 3.36 }} />
 
       {detail &&
-        residents.slice(0, RESIDENTS_SHOWN).map((resident, i) => {
+        walkers(residents).map(({ key, group }, i) => {
           const p = seen(residentPlace(i));
           if (!p.visible) return null;
           return (
             <span
-              key={resident.id}
-              className={cn(styles.walker, 'emoji')}
-              style={{ ...placedAt(p.left, p.top, '-50%, -85%'), fontSize: radius * RESIDENT_SIZE * p.scale, zIndex: Math.round(p.depth * 100) }}
+              key={key}
+              className={styles.walker}
+              style={{ ...placedAt(p.left, p.top, '-50%, -85%'), fontSize: radius * RESIDENT_SIZE * (group.big ? 1.35 : 1) * p.scale, zIndex: Math.round(p.depth * 100) }}
               aria-hidden
             >
-              {resident.emoji}
+              <CreatureArt look={group.resident.look} big={group.big} />
             </span>
           );
         })}
@@ -101,12 +119,12 @@ export function Globe({ planetId, cx, cy, radius, yaw, pitch, items, residents, 
               aria-label={t(built ? 'world.item.ariaBuilt' : 'world.item.ariaNotBuilt', { name: item.name })}
             >
               <motion.span
-                className={cn(styles.thing, 'emoji')}
+                className={styles.thing}
                 initial={justBuilt === item.id ? { scale: 0, y: -70, rotate: -25 } : false}
                 animate={{ scale: 1, y: 0, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 170, damping: 9 }}
               >
-                {item.emoji}
+                <ThingArt shape={item.shape} planet={item.planet} />
                 {built && level > 1 && <span className={styles.level}>{level}</span>}
               </motion.span>
             </button>

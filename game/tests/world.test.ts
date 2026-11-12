@@ -1,115 +1,126 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BUILDING_COSTS,
-  DECOR_COSTS,
+  GRAND_ID,
+  PLANET_COUNT,
+  SPACEPORT_COST,
+  SPACEPORT_ID,
   balanceOf,
+  isRetiredWorldKey,
   itemCost,
-  itemId,
   lossKey,
   ownedKey,
+  parseOwned,
+  planetItems,
+  planetResidents,
+  residentCount,
+  residentKey,
+  residentKindOf,
+  residentsNeeded,
+  residentsOn,
   sellPrice,
   shopState,
+  solarSystem,
   spentOn,
-  giftsEarned,
-  residentForGift,
-  residents,
 } from '../src/core/child/world/world.ts';
 
-const items = [
-  ...BUILDING_COSTS.map((cost, i) => ({ id: itemId('building', i), name: `B${i}`, emoji: '🏠', kind: 'building' as const, cost })),
-  ...DECOR_COSTS.map((cost, i) => ({ id: itemId('decor', i), name: `D${i}`, emoji: '🌷', kind: 'decor' as const, cost })),
-];
 const statusOf = (state: ReturnType<typeof shopState>, id: string) => state.find((s) => s.item.id === id)!;
+const LANGS = ['uk', 'en', 'pl'] as const;
 
-test('prices follow the item id, whatever the theme', () => {
-  assert.equal(itemCost('b0'), 30);
-  assert.equal(itemCost('b9'), 800);
-  assert.equal(itemCost('d0'), 10);
-  assert.equal(itemCost('b99'), 0);
-  assert.equal(itemCost('x1'), 0);
+test('every planet has its own things, in its own number, named in every language', () => {
+  const shapes = new Set<string>();
+  const lengths = new Set<number>();
+  for (let planet = 1; planet <= PLANET_COUNT; planet += 1) {
+    const items = planetItems(planet);
+    lengths.add(items.length);
+    shapes.add(items.map((i) => i.shape).join());
+    assert.equal(new Set(items.map((i) => i.id)).size, items.length, `planet ${planet}: two things share an id`);
+    assert.ok(items.some((i) => i.id === SPACEPORT_ID) && items.some((i) => i.id === GRAND_ID), `planet ${planet}: the spaceport and the grand build`);
+    assert.ok(items.filter((i) => i.kind === 'decor').length >= 5, `planet ${planet}: too few decorations`);
+    for (const lang of LANGS) {
+      const named = planetItems(planet, lang);
+      assert.ok(named.every((i) => i.name.trim()), `planet ${planet} (${lang}): a thing has no name`);
+      assert.equal(new Set(named.map((i) => i.name)).size, named.length, `planet ${planet} (${lang}): two things share a name`);
+      assert.ok(planetResidents(planet, lang).every((r) => r.name.trim()), `planet ${planet} (${lang}): a resident has no name`);
+    }
+  }
+  assert.equal(shapes.size, PLANET_COUNT, 'two planets are built of the same things');
+  assert.ok(lengths.size > 1, 'every planet has as many things as the others');
 });
 
-test('the balance is everything earned minus everything spent, in any theme', () => {
-  const owned = [ownedKey('unicorns', 'b0'), ownedKey('lego', 'd1'), 'unicorns:crown'];
-  assert.equal(spentOn(owned), 30 + 15, 'ordinary treasures cost nothing');
-  assert.equal(balanceOf(542, owned), 542 - 45);
-  assert.equal(balanceOf(10, owned), 0, 'never negative');
+test('prices grow along a planet and from planet to planet', () => {
+  assert.equal(itemCost('b0', 1), 30);
+  assert.equal(itemCost(GRAND_ID, 1), 800);
+  assert.equal(itemCost(SPACEPORT_ID, 1), SPACEPORT_COST);
+  assert.equal(itemCost('d0', 1), 10);
+  assert.equal(itemCost('b0', 5), 60, 'a quarter dearer on every next planet');
+  assert.equal(itemCost('b99', 1), 0);
+  assert.equal(itemCost('x1', 1), 0);
+  for (let planet = 1; planet <= PLANET_COUNT; planet += 1) {
+    const total = planetItems(planet).reduce((sum, i) => sum + i.cost, 0);
+    assert.ok(total >= 2800, `planet ${planet}: the whole planet is a long project, but costs only ${total}`);
+  }
 });
 
-test('items are affordable, being saved for, or owned', () => {
+test('a purchase names its planet and no theme', () => {
+  assert.equal(ownedKey('b3', 3), 'build:p3:b3');
+  assert.deepEqual(parseOwned('build:p3:b3'), { planet: 3, id: 'b3' });
+  assert.equal(parseOwned('lego:crown'), null);
+  assert.equal(parseOwned('world:lego:b3'), null, 'the old theme worlds count for nothing');
+  assert.ok(isRetiredWorldKey('world:lego:p3:b3') && isRetiredWorldKey('worldloss:40:x') && !isRetiredWorldKey('build:p1:b0'));
+  assert.equal(spentOn([ownedKey('b0', 1), ownedKey('b0', 5), 'unicorns:crown', 'world:lego:b9']), 30 + 60);
+  assert.equal(balanceOf(10, [ownedKey('b0', 1)]), 0, 'never negative');
+});
+
+test('items are affordable, being saved for, or owned; the grand build waits for everything else', () => {
+  const items = planetItems(1);
   const state = shopState(items, new Set(['b0']), 60);
   assert.equal(statusOf(state, 'b0').status, 'owned');
-  assert.equal(statusOf(state, 'b1').status, 'affordable');
-  assert.deepEqual([statusOf(state, 'b2').status, statusOf(state, 'b2').missing], ['saving', 20]);
   assert.equal(statusOf(state, 'd0').status, 'affordable');
-});
-
-test('the dream build stays locked until every other building stands', () => {
-  const allButDream = new Set(BUILDING_COSTS.slice(0, -1).map((_, i) => itemId('building', i)));
-  assert.equal(statusOf(shopState(items, new Set(['b0']), 5000), 'b9').status, 'locked');
-  assert.equal(statusOf(shopState(items, allButDream, 5000), 'b9').status, 'affordable');
-  assert.equal(statusOf(shopState(items, allButDream, 100), 'b9').status, 'saving');
-});
-
-test('the whole planet is a long project: thousands of artifacts', () => {
-  const total = items.reduce((sum, i) => sum + i.cost, 0);
-  assert.ok(total >= 2800, `only ${total}`);
-});
-
-test('every 5th path step is a gift that brings one resident', () => {
-  const games = [
-    { id: 'a', free: false, steps: 40, step: 11, plays: 10 }, // steps 5 and 10 passed
-    { id: 'b', free: false, steps: 10, step: 6, plays: 5 }, // step 5 passed
-    { id: 'c', free: true, steps: 1, step: 1, plays: 30 }, // free play gives no gifts
-  ];
-  assert.equal(giftsEarned(games), 3);
-  const all = ['a', 'b', 'c', 'd'];
-  assert.deepEqual(residents(all, 3), ['a', 'b', 'c']);
-  assert.deepEqual(residents(all, 9), all);
-  assert.equal(residentForGift(all, 3), 'c');
-  assert.equal(residentForGift(all, 5), 'a');
-  assert.equal(residentForGift(all, 0), undefined);
+  assert.equal(statusOf(state, 'b3').status, 'saving');
+  const others = new Set(items.filter((i) => i.kind === 'building' && i.id !== GRAND_ID).map((i) => i.id));
+  assert.equal(statusOf(shopState(items, new Set(['b0']), 9999), GRAND_ID).status, 'locked');
+  others.delete(SPACEPORT_ID);
+  assert.equal(statusOf(shopState(items, others, 9999), GRAND_ID).status, 'locked', 'the spaceport too');
+  assert.equal(statusOf(shopState(items, new Set([...others, SPACEPORT_ID]), 9999), GRAND_ID).status, 'affordable');
 });
 
 test('selling returns 80% of the price and the rest is lost for good', () => {
-  const key = ownedKey('lego', 'b3');
-  const cost = itemCost('b3');
-  assert.equal(sellPrice('b3'), Math.floor(cost * 0.8));
-  assert.equal(balanceOf(1000, [key]), 1000 - cost);
-  // Sold: the item is gone, the loss stays on the books.
-  const loss = cost - sellPrice('b3');
+  const cost = itemCost('b3', 1);
+  assert.equal(sellPrice('b3', 1), Math.floor(cost * 0.8));
+  assert.equal(balanceOf(1000, [ownedKey('b3', 1)]), 1000 - cost);
+  const loss = cost - sellPrice('b3', 1);
   assert.equal(balanceOf(1000, [lossKey(loss, 'a')]), 1000 - loss);
-  // Buying and selling twice loses twice.
   assert.equal(balanceOf(1000, [lossKey(loss, 'a'), lossKey(loss, 'b')]), 1000 - 2 * loss);
 });
 
-// ---------------------------------------------------------- The solar system —
-
-test('the first planet keeps the keys children already have; later planets add their number', async () => {
-  const { parseOwned, SPACEPORT_ID, SPACEPORT_COST } = await import('../src/core/child/world/world.ts');
-  assert.equal(ownedKey('lego', 'b3'), 'world:lego:b3');
-  assert.equal(ownedKey('lego', 'b3', 3), 'world:lego:p3:b3');
-  assert.deepEqual(parseOwned('world:lego:b3'), { themeId: 'lego', planet: 1, id: 'b3' });
-  assert.deepEqual(parseOwned('world:lego:p3:b3'), { themeId: 'lego', planet: 3, id: 'b3' });
-  assert.equal(parseOwned('lego:crown'), null);
-  assert.equal(itemCost(SPACEPORT_ID), SPACEPORT_COST);
-  // Every next planet is dearer, and the purse knows it.
-  assert.equal(itemCost('b0', 1), 30);
-  assert.equal(itemCost('b0', 5), 60);
-  assert.equal(spentOn([ownedKey('lego', 'b0'), ownedKey('lego', 'b0', 5)]), 90);
-  assert.equal(sellPrice('b0', 5), 48);
+test('residents: a few kinds a planet, many of each, the grown ones apart', () => {
+  assert.equal(residentKindOf('math'), 'num');
+  assert.equal(residentKindOf('language'), 'word');
+  assert.equal(residentKindOf('geography'), 'nature');
+  assert.equal(residentKindOf('a-galaxy-to-come'), 'star', 'a new galaxy joins a group, it needs no resident of its own');
+  const progress = { [residentKey(2, 'num')]: 7, [residentKey(2, 'num', true)]: 2, [residentKey(2, 'star')]: 1, [residentKey(1, 'word')]: 4, 'math:add': 30 };
+  assert.equal(residentCount(progress, 2), 10);
+  assert.equal(residentCount(progress, 1), 4);
+  assert.deepEqual(residentsOn(progress, 2).map((g) => [g.resident.kind, g.big, g.count]), [['num', false, 7], ['num', true, 2], ['star', false, 1]]);
+  for (let planet = 1; planet <= PLANET_COUNT; planet += 1) assert.equal(planetResidents(planet).length, 4);
+  assert.equal(residentsNeeded(1), 3);
+  assert.equal(residentsNeeded(8), 10);
 });
 
-test('the dream build waits for the spaceport too', async () => {
-  const { SPACEPORT_ID, SPACEPORT_COST } = await import('../src/core/child/world/world.ts');
-  const withPort = [...items, { id: SPACEPORT_ID, name: 'Port', emoji: '🚀', kind: 'building' as const, cost: SPACEPORT_COST }];
-  const allButDream = new Set(BUILDING_COSTS.slice(0, -1).map((_, i) => itemId('building', i)));
-  assert.equal(statusOf(shopState(withPort, allButDream, 5000), 'b9').status, 'locked');
-  assert.equal(statusOf(shopState(withPort, new Set([...allButDream, SPACEPORT_ID]), 5000), 'b9').status, 'affordable');
+test('how far the child has flown comes from the save alone, and residents keep a planet open', () => {
+  const system = (treasures: string[], progress: Record<string, number> = {}) =>
+    solarSystem({ treasures, progress, treasuresFound: 8, treasuresTotal: 8, itemsOf: (planet) => planetItems(planet) });
+  assert.equal(system([]).frontier, 1);
+  const stations = Array.from({ length: 6 }, (_, i) => `know:p1:k${i}`);
+  const planet1 = [...planetItems(1).map((i) => ownedKey(i.id, 1)), ...stations];
+  assert.equal(system(planet1).frontier, 1, 'no residents yet');
+  assert.equal(system(planet1, { [residentKey(1, 'num')]: 3 }).frontier, 2);
+  assert.equal(system([], { [residentKey(3, 'word')]: 1 }).frontier, 1, 'a planet further on opens only after the ones before it');
+  assert.equal(system([], { [residentKey(2, 'word')]: 1 }).frontier, 2, 'somebody already lives on planet 2');
 });
 
-test('keys lie on a path every 3–5 steps, always on the same steps of a game', async () => {
+test('keys lie on a path about once in 7 steps, always on the same steps of a game', async () => {
   const { keySteps, keyStepsOnPath, hasKey, keysOnPath, KEY_GAP } = await import('../src/core/child/progress/keySteps.ts');
   const { isPlainStep } = await import('../src/core/child/progress/pathStops.ts');
   for (const game of ['math:clock', 'art:mixer', 'language:uk-words', 'geography:flags']) {
@@ -125,11 +136,11 @@ test('keys lie on a path every 3–5 steps, always on the same steps of a game',
     // On a path the drawn keys step aside onto the plain steps: a key's badge never covers a gift or a chest.
     const laid = keyStepsOnPath(game, 200);
     assert.deepEqual(keyStepsOnPath(game, 200), laid, `${game}: the same path, the same key steps`);
-    assert.equal(laid.length, at.length, `${game}: as many keys as were drawn — none is dropped`);
+    assert.ok(laid.length >= at.length - 1, `${game}: hardly a key is dropped (${laid.length} of ${at.length})`);
     assert.equal(new Set(laid).size, laid.length, `${game}: no two keys on one step`);
     assert.ok(laid.every((s) => isPlainStep(s, 200)), `${game}: every key stands on a step with nothing drawn on it`);
-    // And none has wandered off: a key moves by two steps at most.
-    at.forEach((drawn, i) => assert.ok(Math.abs(laid[i] - drawn) <= 2, `${game}: a key drawn on ${drawn} ended up on ${laid[i]}`));
+    // And none has wandered off: a key moves by three steps at most.
+    laid.forEach((step) => assert.ok(at.some((drawn) => Math.abs(step - drawn) <= 3), `${game}: a key on ${step} is far from every drawn one`));
     assert.ok(laid.every((s) => hasKey(game, s, 200)));
     // Passing a key's step earns it; standing on it does not yet.
     assert.equal(keysOnPath(game, laid[0], 200), 0);
@@ -156,16 +167,19 @@ test('what waits on a step is said in one place', async () => {
 });
 
 test('a key of knowledge is earned on the key steps of any game, and stations are opened with them', async () => {
+  const keyStepsOnPath30 = () => keysLaid('math:clock', 30);
+  const { keyStepsOnPath: keysLaid } = await import('../src/core/child/progress/keySteps.ts');
   const { keysEarned, keyBalance, keysSpent, stationCost, stationKey, parseStation, KEYS_PER_FREE_GAME } = await import('../src/core/child/world/world.ts');
   const { keySteps } = await import('../src/core/child/progress/keySteps.ts');
   const path = (step: number, steps = 30) => ({ id: 'math:clock', free: false, steps, step, plays: 99 });
   const keys = keySteps('math:clock', 29);
   // Never opened and still on the first step: nothing yet; replays earn nothing.
   assert.equal(keysEarned([path(0), path(1)]), 0);
-  assert.equal(keysEarned([path(11)]), keys.filter((s) => s <= 10).length);
+  assert.equal(keysEarned([path(11)]), keyStepsOnPath30().filter((s) => s <= 10).length);
   // The frontier never passes the end of a path, whose last step carries no key.
-  assert.equal(keysEarned([path(40, 30)]), keys.length);
-  assert.ok(keys.length >= 29 / 5 && keys.length <= 29 / 3);
+  const { keyStepsOnPath } = await import('../src/core/child/progress/keySteps.ts');
+  assert.equal(keysEarned([path(40, 30)]), keyStepsOnPath('math:clock', 30).length);
+  assert.ok(keys.length >= 29 / 9 && keys.length <= 29 / 5);
   // A free-play game hands keys out over its levels the same way, up to its limit.
   const free = (plays: number) => ({ id: 'ecology:sort', free: true, steps: 1, step: 1, plays });
   assert.equal(keysEarned([free(2)]), 0);
@@ -174,13 +188,13 @@ test('a key of knowledge is earned on the key steps of any game, and stations ar
 
   assert.equal(stationKey('k2', 3), 'know:p3:k2');
   assert.deepEqual(parseStation('know:p3:k2'), { planet: 3, id: 'k2' });
-  assert.equal(parseStation('world:lego:b3'), null);
+  assert.equal(parseStation('build:p1:b3'), null);
   assert.equal(stationCost('k0'), 1);
   assert.equal(stationCost('k9'), 4);
   assert.equal(stationCost('k0', 5), 2);
   assert.equal(stationCost('b0'), 0);
   // Stations take keys, never artifacts — and the other way round.
-  const owned = [stationKey('k0'), stationKey('k1', 5), ownedKey('lego', 'b0')];
+  const owned = [stationKey('k0'), stationKey('k1', 5), ownedKey('b0', 1)];
   assert.equal(keysSpent(owned), 1 + 2);
   assert.equal(keyBalance(20, owned), 17);
   assert.equal(keyBalance(2, owned), 0);
@@ -189,12 +203,12 @@ test('a key of knowledge is earned on the key steps of any game, and stations ar
 
 test('a planet lets the child fly on only when nearly everything on it is done', async () => {
   const { planetNeeds, frontierPlanet } = await import('../src/core/child/world/world.ts');
-  const base = { planet: 2, itemsOwned: 19, itemsTotal: 19, spaceport: true, stationsOpen: 6, gifts: 8, treasuresFound: 8, treasuresTotal: 12 };
+  const base = { planet: 2, itemsOwned: 19, itemsTotal: 19, spaceport: true, stationsOpen: 6, residents: 4, treasuresFound: 8, treasuresTotal: 12 };
   assert.equal(planetNeeds(base).done, true);
   assert.equal(planetNeeds({ ...base, spaceport: false }).done, false, 'no spaceport');
   assert.equal(planetNeeds({ ...base, itemsOwned: 18 }).done, false, 'something not built');
   assert.equal(planetNeeds({ ...base, stationsOpen: 5 }).done, false, 'too few stations of knowledge');
-  assert.equal(planetNeeds({ ...base, gifts: 7 }).done, false, 'too few residents');
+  assert.equal(planetNeeds({ ...base, residents: 3 }).done, false, 'too few residents');
   assert.equal(planetNeeds({ ...base, treasuresFound: 7 }).done, false, 'too few treasures');
   const none = Array(8).fill(false);
   assert.equal(frontierPlanet(none, none), 1);
@@ -211,10 +225,40 @@ test('every planet has its own ten stations of knowledge', async () => {
     const stations = stationsOf(planet);
     assert.equal(stations.length, STATION_COUNT);
     assert.deepEqual(stations.map((s) => s.id), Array.from({ length: STATION_COUNT }, (_, i) => `k${i}`));
-    assert.equal(new Set(stations.map((s) => s.emoji)).size, STATION_COUNT, `planet ${planet} repeats a picture`);
+    assert.equal(new Set(stations.map((s) => s.glyph)).size, STATION_COUNT, `planet ${planet} repeats an emblem`);
     for (const s of stations) {
       assert.ok(!names.has(s.name), `«${s.name}» stands on two planets`);
       names.add(s.name);
     }
   }
+});
+
+test('one reward a step: a gift, a chest, a key or a resident — never two', async () => {
+  const { pathRewards } = await import('../src/core/child/progress/keySteps.ts');
+  const { isPlainStep } = await import('../src/core/child/progress/pathStops.ts');
+  for (const game of ['math:add', 'logic:clock', 'language:uk-words', 'geography:flags', 'art:mixer']) {
+    for (const total of [30, 50, 100, 240]) {
+      const { keys, residents } = pathRewards(game, total);
+      const all = [...keys, ...residents];
+      assert.equal(new Set(all).size, all.length, `${game}/${total}: a key and a resident share a step`);
+      assert.ok(all.every((s) => isPlainStep(s, total) && s < total), `${game}/${total}: a reward on a gift, a chest or the last step`);
+      // About one in seven each.
+      for (const list of [keys, residents]) assert.ok(list.length >= total / 10 && list.length <= total / 5, `${game}/${total}: ${list.length} rewards`);
+    }
+  }
+});
+
+test('a resident comes once, with the first pass of its step', async () => {
+  const { residentOfLevel, residentsOfGame } = await import('../src/core/child/world/world.ts');
+  const { residentStepsOnPath } = await import('../src/core/child/progress/keySteps.ts');
+  const [first, , later] = residentStepsOnPath('math:add', 100);
+  const level = (playedStep: number, frontier: number) => residentOfLevel({ game: 'math:add', free: false, steps: 100, playedStep, frontier, plays: 1 });
+  assert.deepEqual(level(first, first), { big: first >= 10 });
+  assert.equal(level(first, first + 1), null, 'a replay brings nobody');
+  assert.equal(level(first + 1, first + 1), null, 'a step without a resident');
+  assert.deepEqual(level(later, later), { big: true });
+  // What a save from before gets: one resident per resident step passed.
+  assert.equal(residentsOfGame({ id: 'math:add', free: false, steps: 100, step: later + 1, plays: 0 }).length, 3);
+  const free = residentsOfGame({ id: 'ecology:sort', free: true, steps: 1, step: 1, plays: 70 }).length;
+  assert.ok(free >= 5 && free <= 12, `a free game: ${free} residents in 70 levels`);
 });

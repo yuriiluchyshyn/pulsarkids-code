@@ -11,9 +11,10 @@ import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { cn } from '@/core/utils/cn';
 import type { World } from '@/core/child/world/useWorld';
-import { DREAM_ID, PLANET_COUNT, SPACEPORT_ID, galaxyName, sellPrice, type ItemState, type Need } from '@/core/child/world/world';
+import { GRAND_ID, PLANET_COUNT, SPACEPORT_ID, galaxyName, sellPrice, type ItemState, type Need } from '@/core/child/world/world';
 import { PlanetArt } from '@/components/templates/PlanetArt';
 import { Globe } from './Globe';
+import { ThingArt } from './art/WorldArt';
 import { SolarSystem } from './SolarSystem';
 import { RAD, itemPlace, type Place } from './places';
 import { useGestures } from './useGestures';
@@ -198,21 +199,21 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
     tell((vt) => vt('world.item.sellWarn', { back, cost: state.item.cost }));
   };
   const confirmSell = (state: ItemState) => {
-    if (sell(theme.id, state.item.id, world.planet) <= 0) return;
+    if (sell(state.item.id, world.planet) <= 0) return;
     voice.stop();
     play('pop');
     deselect();
   };
 
   const build = (state: ItemState) => {
-    if (!buy(theme.id, state.item.id, world.planet)) return;
+    if (!buy(state.item.id, world.planet)) return;
     // Whatever was being said about the price is no longer true.
     voice.stop();
     setJustBuilt(state.item.id);
     deselect();
     turnTo(placeOf(state));
     play('chestOpen');
-    window.setTimeout(() => play(state.item.id === DREAM_ID || state.item.id === SPACEPORT_ID ? 'fanfare' : 'treasure'), 420);
+    window.setTimeout(() => play(state.item.id === GRAND_ID || state.item.id === SPACEPORT_ID ? 'fanfare' : 'treasure'), 420);
     window.setTimeout(() => tell((vt, said) => vt('world.item.built', { name: saidName(said, state) })), 700);
     confetti({ particleCount: 70, spread: 75, origin: { y: 0.42 }, scalar: 0.9 });
   };
@@ -345,10 +346,8 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
           <span className="emoji" aria-hidden>
             {theme.icon}
           </span>{' '}
-          {world.def.name}
-          <small className={styles.where}>
-            {t('world.where', { planet: world.planetName, galaxy: galaxyName(gameLang) })}
-          </small>
+          {world.planetName}
+          <small className={styles.where}>{galaxyName(gameLang)}</small>
         </h2>
         <span className={styles.purse} aria-label={t('world.purse', { balance })}>
           <span className="emoji" aria-hidden>
@@ -486,7 +485,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                 select(suggestion);
               }}
             >
-              {suggestion.item.emoji} {suggestion.item.name}
+              <ThingArt shape={suggestion.item.shape} planet={suggestion.item.planet} className={styles.inlineArt} /> {suggestion.item.name}
             </button>
           </>
         ) : (
@@ -586,9 +585,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             // Tap the bar to hear it again.
             onClick={() => tell(describe(selected))}
           >
-            <span className={cn(styles.sheetEmoji, 'emoji')} aria-hidden>
-              {selected.item.emoji}
-            </span>
+            <ThingArt shape={selected.item.shape} planet={selected.item.planet} className={styles.sheetEmoji} />
             <div className={styles.sheetText}>
               <strong>{selected.item.name}</strong>
               <span>
@@ -684,9 +681,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                     )}
                     onClick={() => select(state)}
                   >
-                    <span className={cn(styles.itemEmoji, 'emoji')} aria-hidden>
-                      {state.item.emoji}
-                    </span>
+                    <ThingArt shape={state.item.shape} planet={state.item.planet} className={styles.itemEmoji} />
                     {showText && <span className={styles.itemName}>{state.item.name}</span>}
                     <span className={styles.itemPrice}>
                       {state.status === 'owned' ? '✓' : state.status === 'locked' || !world.open ? '🔒' : `${state.item.cost} ${theme.artifact.emoji}`}

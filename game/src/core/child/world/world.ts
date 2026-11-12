@@ -1,52 +1,50 @@
 /**
- * The child's WORLD — a place that grows as they learn. Three things live in
- * it. Residents are derived from progress; whatever the child exchanged
- * something for is remembered as a key beside the treasures — so no schema
- * change was needed:
+ * The child's WORLD — a solar system that grows as they learn. Every planet
+ * has its OWN things (`planetWorlds.ts`); a theme only dresses the screen.
+ * Four things live in it, all remembered in the child's save with no schema
+ * change:
  *
- *  1. The theme's planet: buildings and decorations the child CHOOSES to
- *     exchange artifacts for, ending in the theme's "dream build".
- *  2. Stations of knowledge: the same few stations on every planet, opened
- *     with KEYS OF KNOWLEDGE — a second currency, earned in any game. No
- *     station belongs to a game, so the catalog can grow freely.
- *  3. Inhabitants: each path gift (every 5th step) brings a new resident.
+ *  1. Buildings and decorations the child CHOOSES to exchange artifacts for,
+ *     ending in the planet's grand build — keys `build:p<N>:<id>` in `treasures`.
+ *  2. Stations of knowledge, opened with KEYS OF KNOWLEDGE — a second currency,
+ *     earned in any game — keys `know:p<N>:<id>` in `treasures`.
+ *  3. Residents: every level finished brings one to the planet the child is
+ *     on; its kind comes from the galaxy of the game, a level high on a path
+ *     brings a grown one — counters `res:p<N>:<kind>[:big]` in `progress`.
+ *  4. How far the child has flown: derived, never stored (`frontierPlanet`).
  *
  * Pure functions only (no React, no value imports) so it runs under `node --test`.
  */
 import type { LangCode } from '../../language/types.ts';
 import { worldWords } from './words/index.ts';
-import { KEY_GAP, keySteps, keysOnPath } from '../progress/keySteps.ts';
+import { freeKeyPlays, freeResidentAt, hasResident, keysOnPath, residentStepsOnPath } from '../progress/keySteps.ts';
+import {
+  GRAND_ID,
+  PLANET_IDS,
+  RESIDENT_KINDS,
+  SPACEPORT_ID,
+  clampPlanet,
+  itemCost,
+  planetFactor,
+  planetResidents,
+  type PlanetId,
+  type ResidentDef,
+  type ResidentKind,
+  type ShopItem,
+} from './planetWorlds.ts';
 import TEXTS from '../../../locales/app/uk/world.json' with { type: 'json' };
+
+export { GRAND_ID, SPACEPORT_ID, SPACEPORT_COST, itemCost, planetFactor, planetItems, planetResidents, residentKindOf } from './planetWorlds.ts';
+export type { ArtShape, CreatureLook, ItemKind, PlanetId, ResidentDef, ResidentKind, ShopItem } from './planetWorlds.ts';
 
 const J = TEXTS.world;
 
-export interface BuildingDef {
-  id: string;
-  name: string;
-  emoji: string;
-}
-
-export interface Inhabitant {
-  id: string;
-  name: string;
-  emoji: string;
-}
-
-/** What the ten town buildings cost, in order — a long, rising curve. */
-export const BUILDING_COSTS = [30, 50, 80, 120, 160, 220, 300, 400, 500, 800] as const;
-/** What the eight small decorations cost. */
-export const DECOR_COSTS = [10, 15, 20, 25, 30, 40, 50, 60] as const;
-
-export type ItemKind = 'building' | 'decor';
-
 /**
- * The child's world is a solar system: eight planets, travelled from the
- * outermost inwards — the goal is the Sun. (Ours is the Milky Way; another
- * galaxy may open beyond the Sun one day.) Every planet has the same things to
- * build, one level higher and dearer than on the planet before.
+ * Eight planets, travelled from the outermost inwards — the goal is the Sun.
+ * (Ours is the Milky Way; another galaxy may open beyond the Sun one day.)
  */
-export const WORLD_PLANETS = ['neptune', 'uranus', 'saturn', 'jupiter', 'mars', 'earth', 'venus', 'mercury'] as const;
-export type WorldPlanetId = (typeof WORLD_PLANETS)[number];
+export const WORLD_PLANETS = PLANET_IDS;
+export type WorldPlanetId = PlanetId;
 export const PLANET_COUNT = WORLD_PLANETS.length;
 export const PLANET_NAMES: Record<WorldPlanetId, string> = J.PLANET_NAMES;
 export const GALAXY_NAME = J.GALAXY_NAME;
@@ -56,56 +54,31 @@ export const planetName = (id: WorldPlanetId, lang?: LangCode): string => worldW
 /** The galaxy the journey goes through, named in `lang`. */
 export const galaxyName = (lang?: LangCode): string => worldWords(lang)?.galaxy ?? GALAXY_NAME;
 
-/** The spaceport: the building that opens the way to the next planet. Not the dream build — that stays the very last. */
-export const SPACEPORT_ID = 'sp';
-export const SPACEPORT_COST = 650;
-/** The theme's dream build: the final building of a planet. */
-export const DREAM_ID = 'b9';
+// ---------------------------------------------------- Building and selling —
 
-/** How much dearer everything is on planet `planet` (1-based) than on the first. */
-export function planetFactor(planet: number): number {
-  return 1 + 0.25 * (Math.max(1, Math.min(PLANET_COUNT, Math.floor(planet))) - 1);
+const OWNED_PREFIX = 'build:';
+
+/** Key under which a thing built on planet `planet` is remembered (beside the treasures). No theme in it. */
+export function ownedKey(id: string, planet = 1): string {
+  return `${OWNED_PREFIX}p${clampPlanet(planet)}:${id}`;
 }
 
-/**
- * Item ids encode kind + position (`b3`, `d5`), and the price depends only on
- * that — never on the theme. So what a child has spent can be worked out from
- * the ids they own, without loading any theme's catalog.
- */
-export function itemId(kind: ItemKind, index: number): string {
-  return `${kind === 'building' ? 'b' : 'd'}${index}`;
-}
-
-export function itemCost(id: string, planet = 1): number {
-  const scaled = (base: number) => Math.round(base * planetFactor(planet));
-  if (id === SPACEPORT_ID) return scaled(SPACEPORT_COST);
-  const index = Number(id.slice(1));
-  if (!Number.isInteger(index) || index < 0) return 0;
-  if (id[0] === 'b') return scaled(BUILDING_COSTS[index] ?? 0);
-  if (id[0] === 'd') return scaled(DECOR_COSTS[index] ?? 0);
-  return 0;
-}
-
-const OWNED_PREFIX = 'world:';
-
-/**
- * Key under which a bought item is remembered (lives beside the treasures).
- * The first planet keeps the short form every child already has saved:
- * `world:<theme>:<id>`; further planets add their number — `world:<theme>:p3:<id>`.
- */
-export function ownedKey(themeId: string, id: string, planet = 1): string {
-  return planet <= 1 ? `${OWNED_PREFIX}${themeId}:${id}` : `${OWNED_PREFIX}${themeId}:p${planet}:${id}`;
-}
-
-/** What a saved key says was bought, or null when it is not a purchase. */
-export function parseOwned(key: string): { themeId: string; planet: number; id: string } | null {
+/** What a saved key says was built, or null when it is not a purchase. */
+export function parseOwned(key: string): { planet: number; id: string } | null {
   if (!key.startsWith(OWNED_PREFIX)) return null;
-  const parts = key.slice(OWNED_PREFIX.length).split(':');
-  if (parts.length === 2) return { themeId: parts[0], planet: 1, id: parts[1] };
-  const planet = Number(parts[1]?.slice(1));
-  if (parts.length !== 3 || parts[1][0] !== 'p' || !Number.isInteger(planet)) return null;
-  return { themeId: parts[0], planet, id: parts[2] };
+  const [where, id, ...rest] = key.slice(OWNED_PREFIX.length).split(':');
+  const planet = Number(where?.slice(1));
+  if (rest.length > 0 || where?.[0] !== 'p' || !Number.isInteger(planet) || !id) return null;
+  return { planet, id };
 }
+
+/**
+ * The keys the world used before every planet had its own things
+ * (`world:<theme>:…`, and what selling them lost, `worldloss:…`). They count
+ * for nothing: what was spent on them went back to the purse when the planets
+ * got their own buildings (12 November 2026). `migrateChild` drops them.
+ */
+export const isRetiredWorldKey = (key: string): boolean => key.startsWith('world:') || key.startsWith('worldloss:');
 
 /**
  * Selling gives back less than the item cost: this share of the price returns
@@ -119,7 +92,7 @@ export function sellPrice(id: string, planet = 1): number {
   return Math.floor(itemCost(id, planet) * SELL_REFUND);
 }
 
-const LOSS_PREFIX = 'worldloss:';
+const LOSS_PREFIX = 'buildloss:';
 
 /**
  * Key remembering the artifacts lost in one sale (kept beside the treasures,
@@ -144,18 +117,13 @@ export function balanceOf(artifacts: number, ownedKeys: readonly string[]): numb
   return Math.max(0, Math.floor(artifacts) - spentOn(ownedKeys));
 }
 
-export interface ShopItem extends BuildingDef {
-  kind: ItemKind;
-  cost: number;
-}
-
 export type ItemStatus =
   | 'owned'
   /** Enough artifacts — can be built right now. */
   | 'affordable'
   /** Not enough artifacts yet. */
   | 'saving'
-  /** The dream build: every other building has to stand first. */
+  /** The grand build: every other building has to stand first. */
   | 'locked';
 
 export interface ItemState {
@@ -166,18 +134,18 @@ export interface ItemState {
 }
 
 /**
- * The state of every item of one planet. The dream build (`DREAM_ID`) unlocks
+ * The state of every item of one planet. The grand build (`GRAND_ID`) unlocks
  * only when all the other buildings — the spaceport among them — are owned:
  * it is the finale.
  */
 export function shopState(items: readonly ShopItem[], owned: ReadonlySet<string>, balance: number): ItemState[] {
   const buildings = items.filter((i) => i.kind === 'building');
-  const dream = buildings.find((b) => b.id === DREAM_ID) ?? buildings[buildings.length - 1];
-  const othersBuilt = buildings.every((b) => b === dream || owned.has(b.id));
+  const grand = buildings.find((b) => b.id === GRAND_ID) ?? buildings[buildings.length - 1];
+  const othersBuilt = buildings.every((b) => b === grand || owned.has(b.id));
 
   return items.map((item) => {
     if (owned.has(item.id)) return { item, status: 'owned', missing: 0 };
-    if (item === dream && !othersBuilt) return { item, status: 'locked', missing: 0 };
+    if (item === grand && !othersBuilt) return { item, status: 'locked', missing: 0 };
     if (balance >= item.cost) return { item, status: 'affordable', missing: 0 };
     return { item, status: 'saving', missing: item.cost - balance };
   });
@@ -205,16 +173,14 @@ export interface GameProgress {
  * (`keySteps`; the path shows them) — and is earned when its step is passed
  * for the first time. A free-play game hands them out the same way over its
  * first levels. Keys do not know which game they came from: thirty new games
- * are simply thirty more places to earn them, and what they open (stations,
- * later further planets and galaxies, or a share in something a group of
- * children opens together) never has to follow the catalog.
+ * are simply thirty more places to earn them, and what they open never has to
+ * follow the catalog.
  */
 export const KEYS_PER_FREE_GAME = 20;
 
 /** Keys a free-play game gives for this many levels played. */
 function keysOfFreeGame(id: string, plays: number): number {
-  const at = keySteps(id, KEYS_PER_FREE_GAME * KEY_GAP.max);
-  return Math.min(KEYS_PER_FREE_GAME, at.filter((s) => s <= plays).length);
+  return freeKeyPlays(id, KEYS_PER_FREE_GAME).filter((s) => s <= plays).length;
 }
 
 /** Every key the child has earned so far. Replaying a step that is already passed earns none. */
@@ -272,25 +238,86 @@ export function keyBalance(earned: number, ownedKeys: readonly string[]): number
   return Math.max(0, Math.floor(earned) - keysSpent(ownedKeys));
 }
 
-/** A gift (and with it a new inhabitant) every 5th step of a path. */
-export const GIFT_EVERY_STEPS = 5;
+/** Stations of planet `planet` the child has opened. */
+export function stationsOpenOn(treasures: readonly string[], planet: number): number {
+  return Array.from({ length: STATION_COUNT }, (_, i) => stationKey(stationId(i), planet)).filter((key) => treasures.includes(key)).length;
+}
 
-export function giftsEarned(games: readonly GameProgress[]): number {
-  return games.reduce(
-    (sum, g) => (g.free ? sum : sum + Math.floor(Math.max(0, Math.min(g.steps, g.step) - 1) / GIFT_EVERY_STEPS)),
-    0,
+// --------------------------------------------------------------- Residents —
+
+/**
+ * A resident waits on about one step in seven of every path (`residentStepsOnPath`,
+ * shown on the path like a key — never on a step with another reward) and
+ * moves, when that step is passed for the first time, to the planet the child
+ * is on. A free game brings one about every seventh level. A planet has only four kinds (one per group of galaxies, `RESIDENT_KINDS`),
+ * so its folk are a few kinds, many of each. A level played from this step of
+ * a path on brings a GROWN resident — bigger, with a little crown; so does a
+ * free game once played this many times.
+ */
+export const GROWN_FROM_STEP = 10;
+
+const RESIDENT_PREFIX = 'res:';
+
+/** The counter (in `progress`) of residents of one kind on one planet; `big` for the grown ones. */
+export function residentKey(planet: number, kind: ResidentKind, big = false): string {
+  return `${RESIDENT_PREFIX}p${clampPlanet(planet)}:${kind}${big ? ':big' : ''}`;
+}
+
+/**
+ * Marks that the residents a child earned before residents lay on the path
+ * (by the same rule: one per resident step already passed) were brought over.
+ */
+export const RESIDENTS_SEEDED_KEY = `${RESIDENT_PREFIX}v2`;
+
+export const isResidentKey = (key: string): boolean => key.startsWith(RESIDENT_PREFIX);
+
+/** One kind of resident on a planet and how many of it live there. */
+export interface ResidentGroup {
+  resident: ResidentDef;
+  big: boolean;
+  count: number;
+}
+
+/** Who lives on planet `planet`: every kind with at least one resident, the grown ones apart. */
+export function residentsOn(progress: Readonly<Record<string, number>>, planet: number, lang?: LangCode): ResidentGroup[] {
+  return planetResidents(planet, lang).flatMap((resident) =>
+    [false, true]
+      .map((big) => ({ resident, big, count: Math.max(0, Math.floor(progress[residentKey(planet, resident.kind, big)] ?? 0)) }))
+      .filter((group) => group.count > 0),
   );
 }
 
-/** The residents who have moved in so far (each of the theme's list, once). */
-export function residents<T>(all: readonly T[], gifts: number): T[] {
-  return all.slice(0, Math.max(0, Math.min(all.length, gifts)));
+/** How many residents live on planet `planet`. */
+export function residentCount(progress: Readonly<Record<string, number>>, planet: number): number {
+  return RESIDENT_KINDS.reduce((sum, kind) => sum + Math.max(0, progress[residentKey(planet, kind)] ?? 0) + Math.max(0, progress[residentKey(planet, kind, true)] ?? 0), 0);
 }
 
-/** The resident a given gift brings (cycles once the whole list has moved in). */
-export function residentForGift<T>(all: readonly T[], giftNumber: number): T | undefined {
-  if (all.length === 0 || giftNumber <= 0) return undefined;
-  return all[(giftNumber - 1) % all.length];
+/** Residents a planet asks for before the child may fly on: 3 on the first, one more on every next one. */
+export const residentsNeeded = (planet: number): number => 2 + clampPlanet(planet);
+
+/**
+ * Whether finishing a level brings a resident, and a grown one. On a path: the
+ * level of a step that carries one, played while that step is the frontier
+ * (a replay brings nobody). In a free game: the `plays`-th level, if the draw
+ * gives it one.
+ */
+export function residentOfLevel(input: { game: string; free: boolean; steps: number; playedStep: number; frontier: number; plays: number }): { big: boolean } | null {
+  if (input.free) return freeResidentAt(input.game, input.plays, KEYS_PER_FREE_GAME) ? { big: input.plays >= GROWN_FROM_STEP } : null;
+  if (input.playedStep !== input.frontier || !hasResident(input.game, input.playedStep, input.steps)) return null;
+  return { big: input.playedStep >= GROWN_FROM_STEP };
+}
+
+/** The residents a game has brought so far by the rules above: one per resident step passed (or level played). */
+export function residentsOfGame(g: GameProgress): { big: boolean }[] {
+  if (g.free) {
+    return Array.from({ length: Math.max(0, g.plays) }, (_, i) => i + 1)
+      .filter((play) => freeResidentAt(g.id, play, KEYS_PER_FREE_GAME))
+      .map((play) => ({ big: play >= GROWN_FROM_STEP }));
+  }
+  const passed = Math.min(g.steps, Math.max(0, g.step)) - 1;
+  return residentStepsOnPath(g.id, g.steps)
+    .filter((s) => s <= passed)
+    .map((s) => ({ big: s >= GROWN_FROM_STEP }));
 }
 
 // ------------------------------------------------------------ The solar system —
@@ -304,8 +331,6 @@ export const STATIONS_SHARE = 0.6;
  * collection from the fifth on.
  */
 export const TREASURES_SHARE = [3 / 8, 5 / 8, 6 / 8, 7 / 8, 1, 1, 1, 1] as const;
-/** Residents (gifts earned) a planet asks for, per planet travelled. */
-export const RESIDENTS_PER_PLANET = 4;
 
 /** One line of the "before you fly on" list: how much there is and how much is needed. */
 export interface Need {
@@ -315,11 +340,12 @@ export interface Need {
 }
 
 export interface PlanetNeeds {
-  /** Everything of the planet built: buildings, the dream build, decorations. */
+  /** Everything of the planet built: buildings, the grand build, decorations. */
   built: Need;
   spaceport: boolean;
   /** Stations of knowledge opened on this planet. */
   stations: Need;
+  /** Residents living on this planet. */
   residents: Need;
   treasures: Need;
   /** All of it — the next planet (or, from the last one, the Sun) is open. */
@@ -340,15 +366,16 @@ export function planetNeeds(input: {
   spaceport: boolean;
   /** Stations of knowledge opened on this planet. */
   stationsOpen: number;
-  gifts: number;
+  /** Residents living on this planet. */
+  residents: number;
   treasuresFound: number;
   treasuresTotal: number;
 }): PlanetNeeds {
   const { planet } = input;
   const built = need(input.itemsOwned, input.itemsTotal);
   const stations = need(input.stationsOpen, Math.ceil(STATION_COUNT * STATIONS_SHARE));
-  const residentsNeed = need(input.gifts, planet * RESIDENTS_PER_PLANET);
-  const treasures = need(input.treasuresFound, Math.ceil(input.treasuresTotal * TREASURES_SHARE[Math.max(1, Math.min(PLANET_COUNT, planet)) - 1]));
+  const residentsNeed = need(input.residents, residentsNeeded(planet));
+  const treasures = need(input.treasuresFound, Math.ceil(input.treasuresTotal * TREASURES_SHARE[clampPlanet(planet) - 1]));
   return {
     built,
     spaceport: input.spaceport,
@@ -371,4 +398,48 @@ export function frontierPlanet(done: readonly boolean[], started: readonly boole
     else break;
   }
   return frontier;
+}
+
+/** One planet of the system as the rules see it: what stands on it and what it still asks for. */
+export interface PlanetProgress {
+  planet: number;
+  items: ShopItem[];
+  owned: Set<string>;
+  needs: PlanetNeeds;
+}
+
+/**
+ * Every planet of the child's system and how far they have flown — from the
+ * save alone, the same in the store and on the screen. `treasures` is the
+ * best share of a theme's collection the child has found (whichever theme it
+ * was found in: treasures, like everything else, do not tie a planet to a theme).
+ */
+export function solarSystem(input: {
+  treasures: readonly string[];
+  progress: Readonly<Record<string, number>>;
+  treasuresFound: number;
+  treasuresTotal: number;
+  itemsOf: (planet: number) => ShopItem[];
+}): { planets: PlanetProgress[]; frontier: number; sunReached: boolean } {
+  const planets = WORLD_PLANETS.map((_, i): PlanetProgress => {
+    const planet = i + 1;
+    const items = input.itemsOf(planet);
+    const owned = new Set(items.filter((item) => input.treasures.includes(ownedKey(item.id, planet))).map((item) => item.id));
+    const needs = planetNeeds({
+      planet,
+      itemsOwned: owned.size,
+      itemsTotal: items.length,
+      spaceport: owned.has(SPACEPORT_ID),
+      stationsOpen: stationsOpenOn(input.treasures, planet),
+      residents: residentCount(input.progress, planet),
+      treasuresFound: input.treasuresFound,
+      treasuresTotal: input.treasuresTotal,
+    });
+    return { planet, items, owned, needs };
+  });
+  const frontier = frontierPlanet(
+    planets.map((p) => p.needs.done),
+    planets.map((p) => p.owned.size > 0 || residentCount(input.progress, p.planet) > 0),
+  );
+  return { planets, frontier, sunReached: planets[PLANET_COUNT - 1].needs.done };
 }

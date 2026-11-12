@@ -103,8 +103,8 @@
 }
 
 .stationEmoji {
-  font-size: 2.4rem;
-  line-height: 1.15;
+  font-size: 3rem;
+  line-height: 1;
 }
 
 .stationName {
@@ -146,6 +146,7 @@
 }
 
 .resident {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -154,8 +155,14 @@
 }
 
 .residentEmoji {
-  font-size: 2rem;
-  line-height: 1.15;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+/* How many of this kind live here. */
+.residentCount {
+  font-size: 0.8rem;
+  font-weight: 800;
 }
 
 .residentName {

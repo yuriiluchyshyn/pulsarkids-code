@@ -1,4 +1,4 @@
-import { useT } from '@/core/translator';
+import { useGameLang, useT } from '@/core/translator';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Modal } from '@/components/ui/Modal';
@@ -8,7 +8,10 @@ import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useSound } from '@/core/audio/useSound';
 import { subSteps, pathKey } from '@/core/child/progress/path';
 import { giftTierOf, hasChest, type GiftTier } from '@/core/child/progress/pathStops';
-import { hasKey } from '@/core/child/progress/keySteps';
+import { hasKey, hasResident } from '@/core/child/progress/keySteps';
+import { GROWN_FROM_STEP, planetResidents, residentKindOf } from '@/core/child/world/world';
+import { systemOf } from '@/core/child/world/system';
+import { CreatureArt } from '@/components/world/art/WorldArt';
 import { KEY } from '@/core/child/world/stations';
 import type { CatalogEntry } from './catalog';
 import styles from './PathModal.module.css';
@@ -40,6 +43,16 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
   const current = useGameStore((s) =>
     entry ? (s.progress[pathKey(entry.module.id, entry.sub.id)] ?? 1) : 1,
   );
+
+  // The resident a step would bring: of the game's kind, from the planet the child is on now.
+  const lang = useGameLang();
+  const progress = useGameStore((s) => s.progress);
+  const treasures = useGameStore((s) => s.treasures);
+  const resident = useMemo(() => {
+    if (!entry) return undefined;
+    const { frontier } = systemOf({ progress, treasures });
+    return planetResidents(frontier, lang).find((r) => r.kind === residentKindOf(entry.module.id));
+  }, [entry, progress, treasures, lang]);
 
   const [selected, setSelected] = useState(current);
   const currentRef = useRef<HTMLDivElement>(null);
@@ -81,7 +94,7 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
       {entry && (
         <>
           <p className={styles.caption}>
-            {t('path.caption', { chests: theme.chest.closed, key: KEY })}
+            {t('path.caption', { chests: theme.chest.closed, key: KEY })} {t('path.residentCaption')}
           </p>
 
           <div className={styles.path} ref={pathRef}>
@@ -94,6 +107,8 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
               const chest = hasChest(n, totalSteps);
               // A key of knowledge waits on this step — always a plain one, so its badge covers no gift and no chest.
               const key = hasKey(game, n, totalSteps);
+              // A resident waits here — on a plain step too, and never where a key is.
+              const comes = resident && hasResident(game, n, totalSteps) ? resident : undefined;
               const fruit = theme.pathIcons[n % theme.pathIcons.length];
               const content = isCurrent
                 ? theme.mascot.emoji
@@ -124,7 +139,7 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
                     disabled={!unlocked}
                     whileTap={unlocked ? { scale: 0.9, transition: { duration: 0.1 } } : undefined}
                     onClick={() => selectStep(n)}
-                    aria-label={`${t('path.step', { n })}${isCurrent ? t('path.current') : chest ? t('path.chest') : unlocked ? '' : t('path.locked')}${key ? t('path.key') : ''}`}
+                    aria-label={`${t('path.step', { n })}${isCurrent ? t('path.current') : chest ? t('path.chest') : unlocked ? '' : t('path.locked')}${key ? t('path.key') : ''}${comes ? t('path.resident', { name: comes.name }) : ''}`}
                   >
                     <span className="emoji" aria-hidden>
                       {content}
@@ -133,6 +148,11 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
                     {key && (
                       <span className={[styles.key, n < current ? styles.keyTaken : ''].join(' ')} aria-hidden>
                         {KEY}
+                      </span>
+                    )}
+                    {comes && (
+                      <span className={[styles.key, styles.resident, n < current ? styles.keyTaken : ''].join(' ')} aria-hidden>
+                        <CreatureArt look={comes.look} big={n >= GROWN_FROM_STEP} />
                       </span>
                     )}
                   </motion.button>
