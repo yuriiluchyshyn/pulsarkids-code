@@ -142,7 +142,7 @@
   "sheets": {
     "all": "Printable worksheets",
     "metaTitle": "Printable math worksheets for kids — Pulsar Kids",
-    "title": "Printable math worksheets",
+    "title": "Printable worksheets: maths and flags",
     "description": "Printable addition, subtraction, multiplication, division and number comparison worksheets. 20 tasks on each sheet, answers on the second page.",
     "lead": "Choose a topic, print the sheet or swap in new sums. The answers are always on the second page, and the QR code at the bottom opens a game on the same topic.",
     "print": "Print",
@@ -212,6 +212,56 @@
         "description": "A printable worksheet: 20 tasks comparing numbers to 100 with the greater, less and equal signs. Answers on the second page.",
         "lead": "{tasks} pairs of numbers to 100. The child writes >, < or = in the circle."
       }
+    },
+    "maker": {
+      "lead": "Choose the subject, the age and the number of pages — the sheet on the right updates at once. The sums and flags are the ones the Pulsar Kids games ask.",
+      "ready": "Ready-made sheets by topic",
+      "subject": "Subject",
+      "subjects": {
+        "math": "Maths",
+        "flags": "Flags"
+      },
+      "operations": "Operations",
+      "op": {
+        "add": "Addition (+)",
+        "sub": "Subtraction (−)",
+        "mul": "Multiplication (×)",
+        "div": "Division (÷)"
+      },
+      "difficulty": "Difficulty",
+      "age": "Age {age}",
+      "level": {
+        "math": {
+          "1": "Adding and taking away within 10",
+          "2": "Within 20, no crossing a ten",
+          "3": "Within 20 crossing a ten, round tens, tables of 2–5",
+          "4": "Within 100 and the whole times table",
+          "5": "Within 1000 and beyond the times table"
+        },
+        "flags": {
+          "1": "The 15 best-known flags",
+          "2": "30 well-known flags",
+          "3": "60 flags",
+          "4": "110 flags",
+          "5": "All 192 flags of the world"
+        }
+      },
+      "format": "Layout",
+      "formatRow": "In a row",
+      "formatColumn": "In columns",
+      "pages": "Pages",
+      "pagesHint": "From 1 to {max} pages.",
+      "withAnswers": "With an answer page for parents",
+      "fields": "“Name”, “Date”, “Time” lines",
+      "pdf": "Save as PDF",
+      "pdfHint": "To save a PDF, choose “Save as PDF” in the print window.",
+      "againFlags": "Other flags",
+      "mathTitle": "Maths",
+      "flagsTitle": "Flags of the world",
+      "flagsAsk": "Write the country's name under each flag.",
+      "date": "Date:",
+      "time": "Time:",
+      "scan": "Scan the QR code to sign up for the parents' area"
     }
   },
   "faqPage": {

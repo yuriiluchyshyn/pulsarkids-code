@@ -718,18 +718,12 @@
       "change": "Zmień hasło"
     },
     "data": {
-      "title": "🔒 Dane Twojej rodziny",
-      "hint": "Wszystko, co Pulsar Kids przechowuje o Twojej rodzinie, jest na tym koncie. Możesz pobrać kopię albo usunąć wszystko.",
-      "export": "Pobierz dane",
-      "exporting": "Przygotowywanie pliku…",
-      "exportFailed": "Nie udało się przygotować pliku. Spróbuj ponownie.",
       "delete": "Usuń konto",
       "confirm": "Konto {email}, profile wszystkich dzieci i wszystkie postępy zostaną trwale usunięte. Tego nie da się cofnąć.",
       "confirmYes": "Tak, usuń wszystko",
       "confirmNo": "Zostaw konto",
       "deleting": "Usuwanie…",
-      "deleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie albo napisz na {contact}.",
-      "copyTitle": "📥 Kopia danych rodziny"
+      "deleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie albo napisz na {contact}."
     },
     "account": {
       "title": "Konto",
@@ -1407,51 +1401,6 @@
     "copied": "Skopiowano!"
   },
   "printables": {
-    "title": "Karty do druku",
-    "lead": "Wybierz działania i poziom — karta po prawej zmienia się od razu. To te same przykłady, które gry Pulsar Kids dają na tym poziomie.",
-    "subject": "Przedmiot",
-    "subjects": {
-      "math": "Matematyka",
-      "shop": "Sklep",
-      "flags": "Flagi",
-      "ecology": "Eko-patrol",
-      "history": "Wehikuł czasu"
-    },
-    "soon": "wkrótce",
-    "preset": "Poziom",
-    "byLevel": "Według poziomu",
-    "presetHint": "Przykłady z kroków, na których jest teraz w grze: {name}.",
-    "operations": "Działania",
-    "op": {
-      "add": "Dodawanie",
-      "sub": "Odejmowanie",
-      "mul": "Mnożenie",
-      "div": "Dzielenie"
-    },
-    "difficulty": "Poziom trudności",
-    "level": {
-      "1": "6–7 lat: do 20, bez przekraczania progu dziesiątkowego",
-      "2": "7–8 lat: do 100, z przekraczaniem progu, tabliczka do 5",
-      "3": "9–10 lat: do 1000, cała tabliczka mnożenia"
-    },
-    "format": "Zapis",
-    "formatRow": "W rzędzie",
-    "formatColumn": "W słupku",
-    "pages": "Stron",
-    "perPage": "Przykładów na stronie",
-    "answers": "Ze stroną odpowiedzi dla rodziców",
-    "fields": "Pola „Imię”, „Data”, „Czas”",
-    "print": "Drukuj kartę",
-    "pdf": "Zapisz jako PDF",
-    "pdfHint": "Aby zapisać PDF, w oknie drukowania wybierz „Zapisz jako PDF”.",
-    "again": "Nowe przykłady",
-    "sheet": {
-      "title": "Matematyka",
-      "answers": "Odpowiedzi",
-      "name": "Imię:",
-      "date": "Data:",
-      "time": "Czas:"
-    },
     "link": "Karty do druku"
   }
 }

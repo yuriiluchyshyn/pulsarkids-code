@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import type { CatalogPrintables } from './printables.ts';
 
 /**
  * The catalogue of games — what the public site knows about them.
@@ -136,3 +137,10 @@ export function agesOf(game: Pick<CatalogGame, 'stars'>): [number, number] {
 
 /** A game's piece of an address: `word_problems` → `word-problems`. */
 export const gameSlug = (sub: string): string => sub.replaceAll('_', '-');
+
+export type { CatalogPrintables, PrintableDifficulty, PrintableOp } from './printables.ts';
+
+/** What the site's sheet maker prints (`printables.ts`), read on Node at build time. */
+export function loadPrintables(): CatalogPrintables {
+  return JSON.parse(readFileSync(new URL('./printables.json', import.meta.url), 'utf8')) as CatalogPrintables;
+}

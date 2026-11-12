@@ -13,6 +13,9 @@
 import { paused, spoken } from '../marks.ts';
 import { letterName } from './letters.ts';
 import { hourAt, numberWords, ordinalWords, type NumCase } from './numbers.ts';
+
+/** Prepositions after which an hour is in the genitive: «до одинадцятої години», «після сьомої години». */
+const HOUR_GEN = 'до|після|від|з|із|зі|близько|біля|коло|опісля';
 import type { Gender } from './phrase.ts';
 
 /** Feminine words a number is often said with: singular, plural. Everything else is taken for masculine — the usual case. */
@@ -66,8 +69,16 @@ export function voiceNumbers(text: string): string {
     `${n} ${form(Number(n), short === 'коп' ? ['копійка', 'копійки', 'копійок'] : ['гривня', 'гривні', 'гривень'])}`,
   );
 
-  // Clock times.
+  // Clock times. A preposition decides the case of the hour: «до 11:00» → «до одинадцятої години», «на 7:00» → «на
+  // сьому годину», «о 7:30» → «о сьомій тридцять»; without one it is the nominative «одинадцята година».
   out = out.replace(/(^|\s)(о|об)\s(\d{1,2}):00(?!\d)/gi, (_, lead: string, at: string, h: string) => `${lead}${at} ${hourAt(Number(h))}`);
+  out = out.replace(/(^|\s)(о|об)\s(\d{1,2}):(\d{2})(?!\d)/gi, (_, lead: string, at: string, h: string, m: string) => `${lead}${at} ${ordinalWords(Number(h), 'f-loc')} ${numberWords(Number(m), 'f')}`);
+  out = out.replace(new RegExp(`(^|\\s)(${HOUR_GEN})\\s(\\d{1,2}):(\\d{2})(?!\\d)`, 'gi'), (_, lead: string, pre: string, h: string, m: string) =>
+    `${lead}${pre} ${ordinalWords(Number(h), 'f-gen')} години${Number(m) === 0 ? '' : ` ${numberWords(Number(m), 'f')} ${minutesWord(Number(m))}`}`,
+  );
+  out = out.replace(/(^|\s)(на)\s(\d{1,2}):(\d{2})(?!\d)/gi, (_, lead: string, pre: string, h: string, m: string) =>
+    `${lead}${pre} ${ordinalWords(Number(h), 'f-acc')} годину${Number(m) === 0 ? '' : ` ${numberWords(Number(m), 'f')} ${minutesWord(Number(m))}`}`,
+  );
   out = out.replace(/(?<!\d)(\d{1,2}):(\d{2})(?!\d)/g, (_, h: string, m: string) => {
     const hour = `${ordinalWords(Number(h), 'f')} година`;
     return Number(m) === 0 ? hour : `${hour} ${numberWords(Number(m), 'f')} ${minutesWord(Number(m))}`;

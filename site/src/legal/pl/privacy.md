@@ -43,7 +43,7 @@ Teksty czytane na głos — zadania, podpowiedzi oraz rodzinne cele wpisane prze
 - Dzieciom nic się nie reklamuje i nie tworzy się profili reklamowych dziecka: piksel Meta i skrypt Google Analytics są tylko na stronie dla rodziców, nigdy w grze ani w grze próbnej. Ze statystyk gry (punkt 3) nie widać, kto grał. Nie ma czatu, publicznych profili ani kontaktu między graczami.
 - Gra bierze pod uwagę odpowiedzi dziecka tylko po to, żeby dobrać kolejne zadania i podpowiedzi. Nie zapadają automatycznie żadne decyzje wywołujące skutki prawne lub podobnie istotne.
 - Gra próbna nie wymaga konta i nie pyta o imię. Zapisywane jest tylko wejście opisane w punkcie 3.
-- Rodzic może przejrzeć, pobrać lub usunąć dane dziecka w panelu rodzica, a dalsze zbieranie danych zatrzymać, usuwając profil — albo pisząc na adres [{{operator.email}}](mailto:{{operator.email}}). Dotyczy to także rodzin w Stanach Zjednoczonych (COPPA).
+- Rodzic może przejrzeć lub usunąć dane dziecka w panelu rodzica, otrzymać ich kopię jako plik na prośbę wysłaną na adres [{{operator.email}}](mailto:{{operator.email}}), a dalsze zbieranie danych zatrzymać, usuwając profil — albo pisząc na adres [{{operator.email}}](mailto:{{operator.email}}). Dotyczy to także rodzin w Stanach Zjednoczonych (COPPA).
 
 Jeśli uważasz, że dziecko przekazało Pulsar Kids dane osobowe bez udziału rodzica, napisz na powyższy adres — zostaną usunięte.
 
@@ -94,7 +94,7 @@ Usunięcie profilu dziecka albo całego konta w panelu rodzica od razu usuwa dan
 
 Masz prawo dostępu do danych swoich i dziecka, ich sprostowania, usunięcia, ograniczenia przetwarzania, otrzymania ich w formacie nadającym się do odczytu maszynowego oraz wniesienia sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie.
 
-- W panelu rodzica można zmienić profil, pobrać wszystkie dane rodziny jako plik, usunąć profil dziecka i usunąć konto.
+- W panelu rodzica można zmienić profil, usunąć profil dziecka i usunąć konto. Kopia wszystkich danych rodziny jako plik jest wysyłana na prośbę przesłaną na adres [{{operator.email}}](mailto:{{operator.email}}).
 - W pozostałych sprawach napisz na adres [{{operator.email}}](mailto:{{operator.email}}). Odpowiedź przychodzi w ciągu miesiąca.
 
 Możesz też wnieść skargę do organu nadzorczego — w Polsce jest nim Prezes Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, [uodo.gov.pl](https://uodo.gov.pl)) — albo do organu w kraju UE, w którym mieszkasz.

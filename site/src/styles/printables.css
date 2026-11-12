@@ -1,0 +1,385 @@
+/* The sheet maker of /worksheets/ (src/scripts/printables/page.ts): the controls on the left, the A4 pages on the right; one column on a phone. */
+.pm {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  margin-top: 18px;
+  text-align: left;
+}
+@media (min-width: 900px) {
+  .pm {
+    grid-template-columns: minmax(280px, 360px) 1fr;
+  }
+}
+.pm-config {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.games-page .pm-label {
+  margin: 6px 0 0;
+  font-size: 1rem;
+}
+.pm-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+.pm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pm-chip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pm-chip[aria-pressed='true'] {
+  border-color: var(--brand-light);
+  background: var(--brand);
+}
+.pm-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+.pm-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.pm-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brand-light);
+}
+.pm-slider {
+  width: 100%;
+  min-height: 40px;
+  accent-color: var(--brand-light);
+}
+/* The ages under the slider, one under each stop. */
+.pm-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -8px;
+}
+.pm-tick {
+  min-width: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.pm-tick.on {
+  color: var(--ink);
+  font-weight: 800;
+}
+.pm-age-line {
+  margin: 0;
+  font-weight: 800;
+}
+/* «1 ▲▼»: the page count, typed or stepped. */
+.pm-stepper {
+  display: inline-flex;
+  width: 140px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+}
+.pm-stepper input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.pm-stepper input::-webkit-inner-spin-button,
+.pm-stepper input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.pm-arrows {
+  display: grid;
+  border-left: 2px solid var(--line);
+}
+.pm-arrows button {
+  width: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pm-arrows button + button {
+  border-top: 2px solid var(--line);
+}
+.pm-arrows button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.pm-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pm-actions .btn {
+  justify-content: center;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---- The pages: real A4 pixels, black on white, scaled to the panel ---- */
+.pm-preview {
+  min-width: 0;
+}
+.pm-sheets {
+  display: grid;
+  gap: 16px;
+}
+.pm-frame {
+  width: calc(794px * var(--k, 0.5));
+  height: calc(1123px * var(--k, 0.5));
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.pm-a4 {
+  display: flex;
+  flex-direction: column;
+  width: 794px;
+  height: 1123px;
+  padding: 48px 56px 36px;
+  background: #fff;
+  color: #111;
+  text-align: left;
+  transform: scale(var(--k, 0.5));
+  transform-origin: 0 0;
+}
+.pm-head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #111;
+}
+.pm-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 22px;
+  font-weight: 800;
+}
+.pm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.pm-age {
+  font-size: 16px;
+  color: #333;
+}
+.pm-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  font-size: 15px;
+}
+.pm-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 40px;
+  align-content: start;
+  font-size: 22px;
+}
+.pm-grid-cols {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px 24px;
+}
+.pm-grid-answers {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px 20px;
+  font-size: 14px;
+}
+.pm-grid-flag-answers {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 20px;
+  font-size: 14px;
+}
+.pm-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+.pm-i {
+  min-width: 2.2em;
+  font-size: 0.7em;
+  color: #555;
+}
+.pm-blank {
+  display: inline-block;
+  width: 3.2em;
+  border-bottom: 1.5px solid #111;
+}
+/* A sum in a column: the places lined up in a box of squares, the answer under the line. */
+.pm-col {
+  display: flex;
+  gap: 6px;
+}
+.pm-col-body {
+  display: grid;
+  justify-items: end;
+  width: var(--w);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  line-height: 1.3em;
+  background-image: linear-gradient(#ccc 1px, transparent 1px), linear-gradient(90deg, #ccc 1px, transparent 1px);
+  background-size: 1ch 1.3em;
+}
+.pm-col-body b {
+  margin-right: 0.3em;
+  font-weight: 600;
+}
+.pm-col-line {
+  width: 100%;
+  border-top: 2px solid #111;
+}
+/* Flags: three to a row, a line under each for the country's name. */
+.pm-ask {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111;
+}
+.pm-flags {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px 32px;
+  align-content: start;
+}
+.pm-flag {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 8px;
+}
+.pm-flag-pic {
+  justify-self: center;
+  font-size: 84px;
+  line-height: 1;
+}
+.pm-flag-line {
+  grid-column: 1 / -1;
+  height: 30px;
+  border-bottom: 1.5px solid #111;
+}
+/* The foot of every page: the logo, the parents' portal and a QR code to sign up there. */
+.pm-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #bbb;
+  font-size: 12px;
+  color: #444;
+}
+.pm-foot-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+.pm-foot-text b,
+.pm-host {
+  color: #111;
+  font-weight: 700;
+}
+.pm-num {
+  color: #555;
+}
+.pm-qr {
+  width: 84px;
+  height: 84px;
+  flex: none;
+}
+.pm-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* On paper: only the pages, full size (PRD v4.1 §6.5). `sheets.css` hides the rest of the site. */
+@media print {
+  /* Only the pages are left in the flow: everything else of the page is taken out, not just hidden — a hidden block
+     still takes room and adds an empty page at the end. */
+  body:has(.pm) > :not(main),
+  .games-page:has(.pm) > :not(.pm),
+  .pm-config {
+    display: none !important;
+  }
+  body:has(.pm),
+  body:has(.pm) main,
+  .games-page:has(.pm),
+  .pm,
+  .pm-preview {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .pm-sheets,
+  .pm-sheets * {
+    visibility: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pm-sheets {
+    display: block;
+  }
+  .pm-frame {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .pm-a4 {
+    width: 100%;
+    height: calc(297mm - 28mm - 2mm);
+    padding: 0;
+    transform: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .pm-frame:last-child .pm-a4 {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

@@ -39,3 +39,9 @@ export function portalUrl(portal: 'kid' | 'parent', path = '/'): string {
 export function siteOrigin(): string {
   return getPortal() === 'dev' ? DEFAULT_SITE_URL : `https://${rootHost(window.location.hostname)}`;
 }
+
+/**
+ * The sheet maker of the public site (`/worksheets/`, PRD v4.1 §6) in a language — it is the site's, open to
+ * everyone, not a page of the parents' portal (`/en/…` is redirected by the site to its root).
+ */
+export const worksheetsUrl = (lang: string): string => `${siteOrigin()}/${lang}/worksheets/`;

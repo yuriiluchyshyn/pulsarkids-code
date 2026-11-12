@@ -601,3 +601,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* «Вийти» at the very bottom of the cabinet. */
+.logoutRow {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}

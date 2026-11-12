@@ -1,3 +1,4 @@
+import { galaxyIconOf, galaxyIconSvg } from '@pulsar/brand/galaxies';
 import { CATALOG_LANGS, agesOf, gameSlug, loadArt, loadCatalog, type CatalogFace, type CatalogGalaxy, type CatalogGame, type CatalogGlyph, type CatalogPicture, type CatalogSample } from '@pulsar/catalog';
 import { createTranslator, type Params } from '@pulsar/i18n';
 import { GAME_PARAM, TRIAL_PATH, VIA_PARAM, type PublicUrls, type VisitVia } from '@pulsar/platform';
@@ -5,6 +6,12 @@ import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/langua
 import { PAGES_REWRITTEN, gameDates, later, publicHas } from './dates.ts';
 import { siteImage } from './images.ts';
 import type { Dictionaries } from './pages.ts';
+
+/** A galaxy's drawn planet (`@pulsar/brand/galaxies`, as in the game), or its emoji when it has no drawing. */
+function galaxyMark(galaxy: { id: string; icon: string }): string {
+  const drawn = galaxyIconOf(galaxy.id);
+  return drawn ? galaxyIconSvg(drawn) : `<span class="emoji" aria-hidden="true">${esc(galaxy.icon)}</span>`;
+}
 
 /**
  * A page for every game — and for every galaxy, and one that lists them all.
@@ -533,12 +540,12 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     const stamp = { published: galaxy.games.map((game) => dates[game.id]?.published ?? '').filter(Boolean).sort()[0] ?? null, modified };
     const body = [
       trail.html,
-      `<h1><span class="emoji" aria-hidden="true">${esc(galaxy.icon)}</span> ${esc(t('galaxyTitle', { galaxy: galaxy.title, from, to }))}</h1>`,
+      `<h1>${galaxyMark(galaxy)} ${esc(t('galaxyTitle', { galaxy: galaxy.title, from, to }))}</h1>`,
       focus ? `<p class="lead">${esc(focus)}</p>` : '',
       `<p class="lead">${esc(lead)}</p>`,
       `<section><div class="grid">${galaxy.games.map((game) => card(galaxy, game)).join('')}</div></section>`,
       questionsHtml(ask('title'), questions),
-      `<section class="more"><h2>${esc(t('otherGalaxies'))}</h2><p class="galaxies">${others.map((other) => `<a href="${at(galaxySlug(other.id))}"><span class="emoji" aria-hidden="true">${esc(other.icon)}</span> ${esc(other.title)}</a>`).join(' ')}</p></section>`,
+      `<section class="more"><h2>${esc(t('otherGalaxies'))}</h2><p class="galaxies">${others.map((other) => `<a href="${at(galaxySlug(other.id))}">${galaxyMark(other)} ${esc(other.title)}</a>`).join(' ')}</p></section>`,
     ].join('\n');
     return {
       kind: 'galaxy',
@@ -581,7 +588,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       `<h1>${esc(t('indexTitle'))}</h1>`,
       `<p class="lead">${esc(lead)}</p>`,
       // A galaxy at a time; its heading stays under the bar while its games scroll by (`games.css`, `.galaxy > h2`).
-      ...galaxies.map((galaxy) => `<section class="galaxy"><h2><span class="emoji" aria-hidden="true">${esc(galaxy.icon)}</span> <a href="${at(galaxySlug(galaxy.id))}">${esc(galaxy.title)}</a> <small>${esc(t('gamesCount', { count: galaxy.games.length }))}</small></h2><div class="grid">${galaxy.games.map((game) => card(galaxy, game)).join('')}</div></section>`),
+      ...galaxies.map((galaxy) => `<section class="galaxy"><h2>${galaxyMark(galaxy)} <a href="${at(galaxySlug(galaxy.id))}">${esc(galaxy.title)}</a> <small>${esc(t('gamesCount', { count: galaxy.games.length }))}</small></h2><div class="grid">${galaxy.games.map((game) => card(galaxy, game)).join('')}</div></section>`),
       questionsHtml(ask('title'), questions),
     ].join('\n');
     return {

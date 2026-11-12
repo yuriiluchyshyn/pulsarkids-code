@@ -272,3 +272,13 @@ footer {
   outline-offset: 2px;
   border-radius: 8px;
 }
+
+/* A galaxy's drawn planet (`@pulsar/brand/galaxies`): its ring reaches the edges, so it is drawn a little bigger than an emoji. */
+.icon-galaxy {
+  width: 1.35em;
+  height: 1.35em;
+  vertical-align: middle;
+}
+.card .icon .icon-galaxy {
+  display: block;
+}

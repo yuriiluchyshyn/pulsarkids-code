@@ -1,4 +1,4 @@
-import { LangProvider, useGameLang, useParentLang, useT } from '@/core/translator';
+import { LangProvider, useGameLang, useLang, useParentLang, useT } from '@/core/translator';
 import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { VoiceGuard } from '@/core/audio/voice';
@@ -8,7 +8,7 @@ import { ThemeProvider } from '@/core/theme/ThemeProvider';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useRemoteSync } from '@/core/account/sync/useRemoteSync';
-import { getPortal, portalUrl } from '@/core/app/portal';
+import { getPortal, portalUrl, worksheetsUrl } from '@/core/app/portal';
 import { seatGuest, useDemo, useTrialVoice } from '@/core/app/demo';
 import { signupSource } from '@/core/app/attribution';
 import { SIGNUP_PARAM, queryOfSource } from '@pulsar/platform';
@@ -34,7 +34,6 @@ import { QuickAccess } from '@/components/quick/QuickAccess';
 
 // Loaded on demand: the admin tool is never part of what a child downloads.
 const AdminPage = lazy(() => import('@/pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
-const PrintablesPage = lazy(() => import('@/pages/printables/PrintablesPage').then((m) => ({ default: m.PrintablesPage })));
 
 const splashBtn: CSSProperties = {
   minHeight: 48,
@@ -234,6 +233,13 @@ function ToParentLogin() {
   return null;
 }
 
+/** The old address of the sheets to print: they are the public site's now, in the visitor's language. */
+function ToWorksheets() {
+  const lang = useLang();
+  useEffect(() => window.location.replace(worksheetsUrl(lang)), [lang]);
+  return null;
+}
+
 /** Root application: theme side-effects + client routing + auth gate. */
 /**
  * Tap-to-Read on the child's screens (PRD v4.1 §1.1): any plain text there is
@@ -284,19 +290,8 @@ export function App() {
                 }
               />
             )}
-            {/* «Аркуші для друку» (PRD v4.1 §4.5): open to every visitor, no sign-in — not on the child's portal. */}
-            {getPortal() !== 'kid' && (
-              <Route
-                path="/printables"
-                element={
-                  <InLang of="parent">
-                    <Suspense fallback={null}>
-                      <PrintablesPage />
-                    </Suspense>
-                  </InLang>
-                }
-              />
-            )}
+            {/* «Аркуші для друку» moved to the public site (`/worksheets/`): an old link is passed on there, in the visitor's language. */}
+            <Route path="/printables" element={<ToWorksheets />} />
             <Route path="/*" element={<ProtectedApp />} />
           </Routes>
         </div>

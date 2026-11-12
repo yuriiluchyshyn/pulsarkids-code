@@ -1,4 +1,5 @@
 import { useLang, useT } from '@/core/translator';
+import { GalaxyIcon } from '@/components/ui/GalaxyIcon';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { StarFilter } from '@/components/hub/StarFilter';
@@ -174,11 +175,11 @@ export function HubPage() {
           animate={{ opacity: 1, scale: 1 }}
         >
           <span
-            className={`${styles.comingSoonIcon} emoji loop-bob`}
+            className={`${styles.comingSoonIcon} loop-bob`}
             style={{ '--loop': '2.4s', '--loop-y': '-8px' } as CSSProperties}
             aria-hidden
           >
-            {galaxy.icon}
+            <GalaxyIcon id={galaxy.id} emoji={galaxy.icon} />
           </span>
           <h2 className={styles.comingSoonTitle}>{t('hub.galaxyTitle', { name: t(galaxyKey(galaxy.id)) })}</h2>
           <p className={styles.comingSoonText}>{t('hub.galaxySoon')}</p>

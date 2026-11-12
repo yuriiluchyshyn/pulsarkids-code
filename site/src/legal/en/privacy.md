@@ -43,7 +43,7 @@ Texts the game reads aloud — tasks, hints, and the family goals a parent typed
 - Nothing is advertised to children and no advertising profile of a child is built: the Meta pixel and the Google Analytics script are only on the site for parents, never in the game or the trial game. The game's statistics (section 3) do not show who played. There is no chat, no public profile and no contact between players.
 - The game looks at a child's answers only to choose the next tasks and hints. No decision with a legal or similarly significant effect is made automatically.
 - The trial game needs no account and asks for no name. Only the arrival described in section 3 is recorded.
-- A parent can look through, download or delete a child's data in the parents' area, and can stop any further collection by deleting the profile — or by writing to [{{operator.email}}](mailto:{{operator.email}}). This applies to families in the United States too (COPPA).
+- A parent can look through or delete a child's data in the parents' area, get a copy of it as a file on request to [{{operator.email}}](mailto:{{operator.email}}), and can stop any further collection by deleting the profile — or by writing to [{{operator.email}}](mailto:{{operator.email}}). This applies to families in the United States too (COPPA).
 
 If you believe a child has given Pulsar Kids personal data without a parent, write to the address above and it will be deleted.
 
@@ -94,7 +94,7 @@ Deleting a child's profile or the whole account in the parents' area removes the
 
 You have the right to access your data and your child's, to have it corrected or deleted, to restrict its processing, to receive it in a machine-readable form, and to object to processing based on legitimate interest.
 
-- In the parents' area you can change a profile, download all of the family's data as a file, delete a child's profile and delete the account.
+- In the parents' area you can change a profile, delete a child's profile and delete the account. A copy of all of the family's data as a file is sent on request to [{{operator.email}}](mailto:{{operator.email}}).
 - Anything else: write to [{{operator.email}}](mailto:{{operator.email}}). A reply comes within one month.
 
 You may also complain to a supervisory authority — in Poland the President of the Personal Data Protection Office (Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa, [uodo.gov.pl](https://uodo.gov.pl)) — or to the authority of the EU country where you live.

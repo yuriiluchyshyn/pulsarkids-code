@@ -17,6 +17,8 @@ void wireConsent();
 wirePricingLinks();
 wireSheet();
 wireFaq();
+// The sheet maker is only on `/worksheets/`: its code is fetched there alone.
+if (document.querySelector('[data-printables]')) void import('./printables/page.ts').then(({ wirePrintables }) => wirePrintables());
 
 // Going back to the main page, the reader stays in the language of the page: without
 // this «/» would send them by their country (`vercel.json`) — from a Ukrainian page to the Polish one.

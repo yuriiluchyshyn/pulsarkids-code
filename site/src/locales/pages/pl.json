@@ -142,7 +142,7 @@
   "sheets": {
     "all": "Karty pracy do druku",
     "metaTitle": "Karty pracy z matematyki do druku — Pulsar Kids",
-    "title": "Karty pracy z matematyki do druku",
+    "title": "Karty pracy do druku: matematyka i flagi",
     "description": "Karty pracy do druku: dodawanie, odejmowanie, mnożenie, dzielenie i porównywanie liczb. Na każdej karcie 20 zadań, odpowiedzi na drugiej stronie.",
     "lead": "Wybierz temat, wydrukuj kartę lub wstaw nowe działania. Odpowiedzi są zawsze na drugiej stronie, a kod QR na dole otwiera grę na ten sam temat.",
     "print": "Drukuj",
@@ -212,6 +212,56 @@
         "description": "Karta pracy do druku: 20 zadań na porównywanie liczb do 100 ze znakami większe, mniejsze, równe. Odpowiedzi na drugiej stronie.",
         "lead": "{tasks} par liczb do 100. Dziecko wpisuje w kółko znak >, < lub =."
       }
+    },
+    "maker": {
+      "lead": "Wybierz temat, wiek i liczbę stron — arkusz po prawej zmienia się od razu. Działania i flagi są te same, co w grach Pulsar Kids.",
+      "ready": "Gotowe arkusze według tematów",
+      "subject": "Temat",
+      "subjects": {
+        "math": "Matematyka",
+        "flags": "Flagi"
+      },
+      "operations": "Działania",
+      "op": {
+        "add": "Dodawanie (+)",
+        "sub": "Odejmowanie (−)",
+        "mul": "Mnożenie (×)",
+        "div": "Dzielenie (÷)"
+      },
+      "difficulty": "Poziom",
+      "age": "Wiek {age}",
+      "level": {
+        "math": {
+          "1": "Dodawanie i odejmowanie do 10",
+          "2": "Do 20 bez przekraczania dziesiątki",
+          "3": "Do 20 z przekraczaniem, pełne dziesiątki, tabliczka do 5",
+          "4": "Do 100 i cała tabliczka mnożenia",
+          "5": "Do 1000 i poza tabliczką mnożenia"
+        },
+        "flags": {
+          "1": "15 najbardziej znanych flag",
+          "2": "30 znanych flag",
+          "3": "60 flag",
+          "4": "110 flag",
+          "5": "Wszystkie 192 flagi świata"
+        }
+      },
+      "format": "Układ",
+      "formatRow": "W wierszu",
+      "formatColumn": "W słupku",
+      "pages": "Strony",
+      "pagesHint": "Od 1 do {max} stron.",
+      "withAnswers": "Ze stroną odpowiedzi dla rodziców",
+      "fields": "Linie „Imię”, „Data”, „Czas”",
+      "pdf": "Zapisz jako PDF",
+      "pdfHint": "Aby zapisać PDF, wybierz „Zapisz jako PDF” w oknie drukowania.",
+      "againFlags": "Inne flagi",
+      "mathTitle": "Matematyka",
+      "flagsTitle": "Flagi świata",
+      "flagsAsk": "Pod każdą flagą napisz nazwę kraju.",
+      "date": "Data:",
+      "time": "Czas:",
+      "scan": "Zeskanuj kod QR, aby założyć konto w panelu rodzica"
     }
   },
   "faqPage": {

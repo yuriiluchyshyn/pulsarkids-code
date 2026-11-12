@@ -46,6 +46,7 @@ export async function buildCatalog() {
     const { panValue } = await server.ssrLoadModule('/src/core/game/templates/validate.ts');
     const { PlanetArt, hasPlanetArt } = await server.ssrLoadModule('/src/components/templates/PlanetArt.tsx');
     const { CONTINENTS, OCEANS } = await server.ssrLoadModule('/src/core/game/templates/worldMap.ts');
+    const { printablesData } = await server.ssrLoadModule('/src/core/printables/data.ts');
     const { createElement } = await import('react');
     const { renderToStaticMarkup } = await import('react-dom/server');
 
@@ -270,6 +271,7 @@ export async function buildCatalog() {
       catalogs,
       art: Object.fromEntries(Object.entries(art).sort(([a], [b]) => a.localeCompare(b))),
       sheets: buildSheets(seeded, SEED),
+      printables: printablesData(),
     };
   } finally {
     await server.close();
@@ -279,8 +281,8 @@ export async function buildCatalog() {
 const text = (catalog) => `${JSON.stringify(catalog, null, 1)}\n`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { catalogs, art, sheets } = await buildCatalog();
-  const files = { ...catalogs, [ART]: art, sheets };
+  const { catalogs, art, sheets, printables } = await buildCatalog();
+  const files = { ...catalogs, [ART]: art, sheets, printables };
   const stale = Object.keys(files).filter((name) => {
     try {
       return readFileSync(out(name), 'utf8') !== text(files[name]);

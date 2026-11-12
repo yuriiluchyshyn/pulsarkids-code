@@ -128,7 +128,7 @@
              the game's bare address would send a visitor without a session to the parents' login. -->
         <div class="bar-actions">
           <!-- The sheets to print (PRD v4.1 §4.5): always in the bar, on a phone too; the sheets are made by the game, free for everyone. -->
-          <a class="btn btn-parent btn-small print-link" data-portal="parents" href="__PARENTS_URL__/printables" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printables}}</span></a>
+          <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printables}}</span></a>
           <!-- The two doors are one button: «Sign in» → the parent's account or the child's. -->
           <details class="signin">
             <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
@@ -231,7 +231,7 @@
           <p class="sub">{{games.sub}}</p>
           <div class="grid">
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🧮</div>
+              <div class="icon" aria-hidden="true">{{@iconMath}}</div>
               <h3><a href="/{{@home}}games/math/">{{games.math.title}}</a></h3>
               <ul>
                 <li>{{games.math.1}}</li>
@@ -245,7 +245,7 @@
               <span class="tag">{{@countMath}}</span>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🔤</div>
+              <div class="icon" aria-hidden="true">{{@iconLanguage}}</div>
               <h3><a href="/{{@home}}games/language/">{{games.language.title}}</a></h3>
               <ul>
                 <li>{{games.language.1}}</li>
@@ -256,7 +256,7 @@
               <span class="tag">{{@countLanguage}}</span>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🧩</div>
+              <div class="icon" aria-hidden="true">{{@iconLogic}}</div>
               <h3><a href="/{{@home}}games/logic/">{{games.logic.title}}</a></h3>
               <ul>
                 <li>{{games.logic.1}}</li>
@@ -267,7 +267,7 @@
               <span class="tag">{{@countLogic}}</span>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🔭</div>
+              <div class="icon" aria-hidden="true">{{@iconAstronomy}}</div>
               <h3><a href="/{{@home}}games/astronomy/">{{games.astronomy.title}}</a></h3>
               <ul>
                 <li>{{games.astronomy.1}}</li>
@@ -276,7 +276,7 @@
               <span class="tag">{{@countAstronomy}}</span>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🎨</div>
+              <div class="icon" aria-hidden="true">{{@iconArt}}</div>
               <h3><a href="/{{@home}}games/art/">{{games.art.title}}</a></h3>
               <ul>
                 <li>{{games.art.1}}</li>
@@ -285,7 +285,7 @@
               <span class="tag">{{@countArt}}</span>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🌍</div>
+              <div class="icon" aria-hidden="true">{{@iconGeography}}</div>
               <h3><a href="/{{@home}}games/geography/">{{games.geography.title}}</a></h3>
               <ul>
                 <li>{{games.geography.1}}</li>
@@ -298,7 +298,7 @@
               <span class="tag">{{@countGeography}}</span>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🏛️</div>
+              <div class="icon" aria-hidden="true">{{@iconHistory}}</div>
               <h3><a href="/{{@home}}games/history/">{{games.history.title}}</a></h3>
               <ul>
                 <li>{{games.history.1}}</li>
@@ -309,7 +309,7 @@
               <span class="tag">{{@countHistory}}</span>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">♻️</div>
+              <div class="icon" aria-hidden="true">{{@iconEcology}}</div>
               <h3><a href="/{{@home}}games/ecology/">{{games.ecology.title}}</a></h3>
               <ul>
                 <li>{{games.ecology.1}}</li>
@@ -319,7 +319,7 @@
               <span class="tag">{{@countEcology}}</span>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🌿</div>
+              <div class="icon" aria-hidden="true">{{@iconScience}}</div>
               <h3><a href="/{{@home}}games/nature/">{{games.nature.title}}</a></h3>
               <ul>
                 <li>{{games.nature.1}}</li>
@@ -328,7 +328,7 @@
               <span class="tag">{{@countNature}}</span>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🔍</div>
+              <div class="icon" aria-hidden="true">{{@iconObservation}}</div>
               <h3><a href="/{{@home}}games/observation/">{{games.observation.title}}</a></h3>
               <ul>
                 <li>{{games.observation.1}}</li>

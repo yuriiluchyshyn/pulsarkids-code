@@ -70,8 +70,11 @@ const ORDINAL_ONES = ['', 'перший', 'другий', 'третій', 'че�
 const ORDINAL_TENS = ['', '', 'двадцятий', 'тридцятий', 'сороковий', 'п’ятдесятий', 'шістдесятий', 'сімдесятий', 'вісімдесятий', 'дев’яностий'];
 const ORDINAL_HUNDREDS = ['', 'сотий', 'двохсотий', 'трьохсотий', 'чотирьохсотий', 'п’ятисотий', 'шестисотий', 'семисотий', 'восьмисотий', 'дев’ятисотий'];
 
-/** The forms an ordinal is said in here: «перший», «перша», «першого» (року, серпня), «першому» (році), «першій» (годині). */
-export type OrdinalForm = 'm' | 'f' | 'gen' | 'loc' | 'f-loc';
+/**
+ * The forms an ordinal is said in here: «перший», «перша», «першого» (року, серпня), «першому» (році), «першій» (годині),
+ * «першої» (до години), «першу» (на годину).
+ */
+export type OrdinalForm = 'm' | 'f' | 'gen' | 'loc' | 'f-loc' | 'f-gen' | 'f-acc';
 
 function bend(ordinal: string, form: OrdinalForm): string {
   const soft = ordinal.endsWith('ій');
@@ -80,6 +83,8 @@ function bend(ordinal: string, form: OrdinalForm): string {
   if (form === 'f') return `${stem}${soft ? 'я' : 'а'}`;
   if (form === 'gen') return `${stem}${soft ? 'ього' : 'ого'}`;
   if (form === 'loc') return `${stem}${soft ? 'ьому' : 'ому'}`;
+  if (form === 'f-gen') return `${stem}${soft ? 'ьої' : 'ої'}`;
+  if (form === 'f-acc') return `${stem}${soft ? 'ю' : 'у'}`;
   return `${stem}ій`;
 }
 

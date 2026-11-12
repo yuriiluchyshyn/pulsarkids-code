@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import { buildCatalog } from '../scripts/catalog.mjs';
 
 test('packages/catalog is what the game says today', async () => {
-  const { catalogs, art, sheets } = await buildCatalog();
+  const { catalogs, art, sheets, printables } = await buildCatalog();
+  assert.deepEqual(JSON.parse(readFileSync(new URL('../../packages/catalog/src/printables.json', import.meta.url), 'utf8')), printables, 'packages/catalog/src/printables.json is stale — run «npm run catalog» in game/ and commit it');
   assert.deepEqual(JSON.parse(readFileSync(new URL('../../packages/catalog/src/sheets.json', import.meta.url), 'utf8')), sheets, 'packages/catalog/src/sheets.json is stale — run «npm run catalog» in game/ and commit it');
   assert.deepEqual(JSON.parse(readFileSync(new URL('../../packages/catalog/src/art.json', import.meta.url), 'utf8')), art, 'packages/catalog/src/art.json is stale — run «npm run catalog» in game/ and commit it');
   for (const [lang, galaxies] of Object.entries(catalogs)) {

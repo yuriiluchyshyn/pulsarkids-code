@@ -23,7 +23,7 @@ import { setsOf } from '@/core/game/kernel/sets';
 import { language, type LangCode } from '@/core/language';
 import { galaxyState, gameState, useAvailability, useGameLangChoices } from '@/core/app/availability';
 import { CURRENCIES } from '@/core/game/content/currency';
-import { getPortal } from '@/core/app/portal';
+import { getPortal, worksheetsUrl } from '@/core/app/portal';
 import { askQuickAccess, QUICK_QUERY } from '@/core/app/quickAccess';
 import { uid } from '@/core/utils/random';
 import { Chip } from '@/components/ui/Chip';
@@ -310,9 +310,6 @@ export function ParentDashboard() {
             <button type="button" className={styles.barButton} onClick={() => setAccountOpen(true)}>
               <span className="emoji" aria-hidden>⚙️</span> {t('parent.account.settings')}
             </button>
-            <button type="button" className={styles.barButton} onClick={logout}>
-              {t('parent.logoutBar')}
-            </button>
           </span>
         </div>
         <BillingSection />
@@ -437,6 +434,36 @@ export function ParentDashboard() {
         </div>
         </div>
 
+        {/* ---- Family goals: a group of their own, before learning and play ---- */}
+        <div className={styles.group}>
+        <h4 className={styles.groupTitle}>{t('parent.goals.title')}</h4>
+        <p className={styles.hint}>
+          {t('parent.goals.hint')}
+        </p>
+        {restricted ? (
+          <PlanLock perk="goals" />
+        ) : (
+          <>
+        <div className="stack">
+          {milestones.map((m) => (
+            <GoalRow
+              key={m.id}
+              goal={m}
+              artifact={theme.artifact.emoji}
+              onChange={(patch) => patchMilestone(m.id, patch)}
+              onRemove={() => removeMilestone(m.id)}
+            />
+          ))}
+        </div>
+        <div className={styles.actions} style={{ marginTop: 14 }}>
+          <Button size="sm" variant="ghost" icon="➕" onClick={addMilestone}>
+            {t('parent.goals.add')}
+          </Button>
+        </div>
+          </>
+        )}
+        </div>
+
         {/* ---- Group 1: learning and play ---- */}
         <div className={styles.group}>
         <h4 className={styles.groupTitle}>{t('parent.group.learning')}</h4>
@@ -452,11 +479,18 @@ export function ParentDashboard() {
         <p className={styles.hint}>
           {t('parent.money.hint')} {settings.currencyChosen ? t('parent.money.chosen') : t('parent.money.auto')}
         </p>
-        <div className={styles.chipRow}>
+        <select
+          className={styles.textInput}
+          value={currency}
+          onChange={(e) => updateSettings({ currency: e.target.value as typeof currency, currencyChosen: true })}
+          aria-label={t('parent.money.title')}
+        >
           {Object.values(CURRENCIES).map((c) => (
-            <Chip key={c.id} icon={c.flag} label={`${t(`currency.${c.id}`)}, ${c.sign}`} active={currency === c.id} onClick={() => updateSettings({ currency: c.id, currencyChosen: true })} />
+            <option key={c.id} value={c.id}>
+              {c.flag} {t(`currency.${c.id}`)}, {c.sign}
+            </option>
           ))}
-        </div>
+        </select>
 
         <h5 className={styles.subTitle}>{t('parent.games.title')}</h5>
         <p className={styles.hint}>
@@ -548,40 +582,13 @@ export function ParentDashboard() {
           ))}
         </div>
 
-        {/* «Аркуші для друку» with this child's steps as the preset (PRD v4.1 §4.5). */}
+        {/* «Аркуші для друку» — the public site's sheet maker, in the cabinet's language (PRD v4.1 §4.5). */}
         <div className={styles.actions} style={{ marginTop: 14 }}>
-          <Button size="sm" variant="ghost" icon="🖨" onClick={() => navigate(`/printables?child=${activeChildId}`)}>
+          <Button size="sm" variant="ghost" icon="🖨" onClick={() => window.open(worksheetsUrl(lang), '_blank', 'noopener')}>
             {t('printables.link')}
           </Button>
         </div>
 
-        {/* ---- Milestone goals on the path ---- */}
-        <h5 className={styles.subTitle}>{t('parent.goals.title')}</h5>
-        <p className={styles.hint}>
-          {t('parent.goals.hint')}
-        </p>
-        {restricted ? (
-          <PlanLock perk="goals" />
-        ) : (
-          <>
-        <div className="stack">
-          {milestones.map((m) => (
-            <GoalRow
-              key={m.id}
-              goal={m}
-              artifact={theme.artifact.emoji}
-              onChange={(patch) => patchMilestone(m.id, patch)}
-              onRemove={() => removeMilestone(m.id)}
-            />
-          ))}
-        </div>
-        <div className={styles.actions} style={{ marginTop: 14 }}>
-          <Button size="sm" variant="ghost" icon="➕" onClick={addMilestone}>
-            {t('parent.goals.add')}
-          </Button>
-        </div>
-          </>
-        )}
         </div>
 
         {/* ---- Group 2: screen time and rest ---- */}
@@ -699,6 +706,13 @@ export function ParentDashboard() {
           </p>
         </section>
       )}
+
+      {/* ---- «Вийти» — the last thing of the cabinet, apart from everything else ---- */}
+      <div className={styles.logoutRow}>
+        <button type="button" className={styles.barButton} onClick={logout}>
+          {t('parent.logoutBar')}
+        </button>
+      </div>
 
       {/* ---- Small print: the privacy policy, the terms, deleting the account ---- */}
       <CabinetFooter />

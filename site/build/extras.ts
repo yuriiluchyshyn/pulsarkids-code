@@ -1,6 +1,6 @@
-import { loadSheets, type CatalogSheet } from '@pulsar/catalog';
+import { loadPrintables, loadSheets, type CatalogSheet } from '@pulsar/catalog';
 import { createTranslator, type Dict, type Params } from '@pulsar/i18n';
-import { CONTACT_EMAIL, GAME_PARAM, TRIAL_PATH, VIA_PARAM, type PublicUrls, type VisitVia } from '@pulsar/platform';
+import { CONTACT_EMAIL, GAME_PARAM, queryOfSource, SIGNUP_PARAM, TRIAL_PATH, VIA_PARAM, type PublicUrls, type VisitVia } from '@pulsar/platform';
 import qrcode from 'qrcode-generator';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { OPERATOR } from '../src/operator.ts';
@@ -31,6 +31,9 @@ const GUIDES: { id: string; games: (lang: SiteLang) => string[] }[] = [
 ];
 
 const SHEETS = loadSheets();
+const PRINTABLES = loadPrintables();
+/** JSON inside a `<script>`: nothing in it may close the tag. */
+const scriptJson = (value: unknown): string => JSON.stringify(value).replace(/</g, '\\u003c');
 
 /** The print-out's way back: a QR code of the game of the sheet, drawn at build time as plain SVG. */
 const qrSvg = (url: string): string => {
@@ -173,6 +176,59 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     };
   };
 
+  /**
+   * The sheet maker (PRD v4.1 §6): maths or flags, an age, 1–10 pages — drawn by `src/scripts/printables/page.ts`
+   * from the game's own sums and flags; every page carries the logo, the parents' portal and a QR code to sign up.
+   * The sheets of one topic each follow it, as before.
+   */
+  const maker = (): string => {
+    const m = (key: string, params?: Params): string => say(`sheets.maker.${key}`, params);
+    const ages = PRINTABLES.ages;
+    const signup = `${urls.parents}/parent-login${queryOfSource({ source: 'printable', medium: 'print' })}&${SIGNUP_PARAM}=1`;
+    const words = {
+      age: m('age'),
+      level: { math: Object.fromEntries([1, 2, 3, 4, 5].map((d) => [d, m(`level.math.${d}`)])), flags: Object.fromEntries([1, 2, 3, 4, 5].map((d) => [d, m(`level.flags.${d}`)])) },
+      title: { math: m('mathTitle'), flags: m('flagsTitle') },
+      flagsAsk: m('flagsAsk'),
+      answers: say('sheets.answers'),
+      name: `${say('sheets.name')}:`,
+      date: m('date'),
+      time: m('time'),
+      scan: m('scan'),
+      again: { math: say('sheets.new'), flags: m('againFlags') },
+    };
+    const label = (text: string): string => `<h2 class="pm-label">${esc(text)}</h2>`;
+    const subjects = (['math', 'flags'] as const).map((id) => `<button type="button" class="pm-chip" data-pm-subject="${id}" aria-pressed="${id === 'math'}"><span class="emoji" aria-hidden="true">${id === 'math' ? '➕' : '🏳️'}</span> ${esc(m(`subjects.${id}`))}</button>`).join('');
+    const ops = (['add', 'sub', 'mul', 'div'] as const).map((op, i) => `<label class="pm-check"><input type="checkbox" data-pm-op="${op}"${i < 2 ? ' checked' : ''} /> ${esc(m(`op.${op}`))}</label>`).join('');
+    const ticks = ([1, 2, 3, 4, 5] as const).map((d) => `<button type="button" class="pm-tick${d === 2 ? ' on' : ''}" data-pm-age="${d}" tabindex="-1">${esc(ages[d])}</button>`).join('');
+    return [
+      `<div class="pm" data-printables data-host="${esc(urls.parents.replace(/^https?:\/\//, ''))}">`,
+      `<aside class="pm-config">`,
+      label(m('subject')),
+      `<div class="pm-chips">${subjects}</div>`,
+      `<div data-pm-only="math">${label(m('operations'))}<div class="pm-checks">${ops}</div></div>`,
+      label(m('difficulty')),
+      `<input class="pm-slider" type="range" min="1" max="5" step="1" value="2" data-pm-difficulty aria-label="${esc(m('difficulty'))}" />`,
+      `<div class="pm-ticks" aria-hidden="true">${ticks}</div>`,
+      `<p class="pm-age-line" data-pm-age-line>${esc(m('age', { age: ages[2] }))}</p>`,
+      `<p class="pm-hint" data-pm-level>${esc(m('level.math.2'))}</p>`,
+      `<div data-pm-only="math">${label(m('format'))}<div class="pm-chips"><button type="button" class="pm-chip" data-pm-format="row" aria-pressed="true">${esc(m('formatRow'))}</button><button type="button" class="pm-chip" data-pm-format="column" aria-pressed="false">${esc(m('formatColumn'))}</button></div></div>`,
+      label(m('pages')),
+      `<div class="pm-stepper"><input type="number" inputmode="numeric" min="1" max="10" step="1" value="1" data-pm-pages aria-label="${esc(m('pages'))}" /><div class="pm-arrows"><button type="button" data-pm-step="1" aria-label="+1">▲</button><button type="button" data-pm-step="-1" aria-label="−1" disabled>▼</button></div></div>`,
+      `<p class="pm-hint">${esc(m('pagesHint', { max: 10 }))}</p>`,
+      `<label class="pm-check"><input type="checkbox" data-pm-answers checked /> ${esc(m('withAnswers'))}</label>`,
+      `<label class="pm-check"><input type="checkbox" data-pm-fields checked /> ${esc(m('fields'))}</label>`,
+      `<div class="pm-actions"><button class="btn btn-try" type="button" data-pm-print><span class="emoji" aria-hidden="true">🖨</span> ${esc(say('sheets.print'))}</button><button class="btn btn-parent" type="button" data-pm-print><span class="emoji" aria-hidden="true">📄</span> ${esc(m('pdf'))}</button><button class="btn btn-parent" type="button" data-pm-again><span class="emoji" aria-hidden="true">🔄</span> <span>${esc(say('sheets.new'))}</span></button></div>`,
+      `<p class="pm-hint">${esc(m('pdfHint'))}</p>`,
+      `</aside>`,
+      `<div class="pm-preview"><div id="printable-sheet-area" class="pm-sheets"></div></div>`,
+      `</div>`,
+      `<template id="printables-qr">${qrSvg(signup)}</template>`,
+      `<script type="application/json" id="printables-data">${scriptJson(PRINTABLES)}</script>`,
+      `<script type="application/json" id="printables-words">${scriptJson(words)}</script>`,
+    ].join('');
+  };
+
   const sheets = (): GamesPage => {
     const slug = 'worksheets/';
     const trail = crumbs([[say('sheets.all'), null]]);
@@ -186,8 +242,14 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       description: say('sheets.description'),
       name: say('sheets.all'),
       line: say('sheets.description'),
-      body: [trail.html, `<h1>${esc(say('sheets.title'))}</h1>`, `<p class="lead">${esc(say('sheets.lead'))}</p>`, `<section><div class="grid">${list.join('')}</div></section>`].join('\n'),
-      markdown: [`# ${say('sheets.title')}`, '', say('sheets.lead'), '', ...SHEETS.map((topic) => `- [${sheetTitle(topic)}](${absolute(`worksheets/${topic.id}/`)}): ${say(`sheets.topics.${topic.id}.description`)}`), ''].join('\n'),
+      body: [
+        trail.html,
+        `<h1>${esc(say('sheets.title'))}</h1>`,
+        `<p class="lead">${esc(say('sheets.maker.lead'))}</p>`,
+        maker(),
+        `<section><h2>${esc(say('sheets.maker.ready'))}</h2><p class="lead">${esc(say('sheets.lead'))}</p><div class="grid">${list.join('')}</div></section>`,
+      ].join('\n'),
+      markdown: [`# ${say('sheets.title')}`, '', say('sheets.maker.lead'), '', `## ${say('sheets.maker.ready')}`, '', say('sheets.lead'), '', ...SHEETS.map((topic) => `- [${sheetTitle(topic)}](${absolute(`worksheets/${topic.id}/`)}): ${say(`sheets.topics.${topic.id}.description`)}`), ''].join('\n'),
       ld: [{ '@type': 'CollectionPage', '@id': `${absolute(slug)}#webpage`, name: say('sheets.title'), url: absolute(slug), inLanguage: lang, isPartOf: website, ...datesLd(stamp), mainEntity: { '@type': 'ItemList', itemListElement: SHEETS.map((topic, i) => ({ '@type': 'ListItem', position: i + 1, name: sheetTitle(topic), url: absolute(`worksheets/${topic.id}/`) })) } }, trail.ld],
     };
   };

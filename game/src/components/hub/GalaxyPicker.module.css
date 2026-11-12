@@ -12,8 +12,10 @@
 }
 
 .triggerIcon {
-  font-size: 1.5rem;
+  /* The drawn planet has its ring around it, so it is a little bigger than an emoji was. */
+  font-size: 2rem;
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .triggerText {
@@ -78,8 +80,9 @@
 }
 
 .itemIcon {
-  font-size: 1.8rem;
+  font-size: 2.4rem;
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .itemName {

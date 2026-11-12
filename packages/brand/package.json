@@ -6,6 +6,7 @@
   "description": "The look Pulsar Kids is known by, shared by the site and the game: its icons, its typefaces and the colours of its night sky.",
   "exports": {
     "./icons": "./icons.ts",
+    "./galaxies": "./galaxies.ts",
     "./space-loader": "./spaceLoader.ts",
     "./space-loader.css": "./space-loader.css",
     "./vite": "./vite.ts",

@@ -1,5 +1,6 @@
 import { createTranslator, type Dict, type Params } from '@pulsar/i18n';
 import { backArrowSvg, childSvg, parentsSvg } from '@pulsar/brand/icons';
+import { GALAXY_ICON_IDS, galaxyIconSvg } from '@pulsar/brand/galaxies';
 import { CONTACT_EMAIL, type PublicUrls } from '@pulsar/platform';
 import { RELEASE } from '../src/release.ts';
 import { readFileSync } from 'node:fs';
@@ -43,6 +44,7 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@email}}                                                  where to write
  *   {{@backIcon}}                                               the drawn «back» arrow (`@pulsar/brand/icons`) — never an emoji or «←»
  *   {{@parentsIcon}} {{@childIcon}}                             the drawn «parents» (a grown-up and a child) and «child» — never 👨‍👩‍👧
+ *   {{@iconMath}} {{@iconLanguage}} …                            a galaxy's drawn planet (`@pulsar/brand/galaxies`) — never its emoji
  *   {{@gamesCount}} {{@levelsCount}} {{@galaxiesCount}}         how many games, steps and galaxies the language has (`@pulsar/catalog`)
  *   {{@countMath}} {{@countArt}} …                              how many games a galaxy has, in words («14 ігор»), one fact per galaxy of the catalogue
  *
@@ -161,6 +163,8 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     backIcon: backArrowSvg(),
     parentsIcon: parentsSvg(),
     childIcon: childSvg(),
+    // Each galaxy's drawn planet: `{{@iconMath}}`, `{{@iconScience}}` …
+    ...Object.fromEntries(GALAXY_ICON_IDS.map((id) => [`icon${id[0].toUpperCase()}${id.slice(1)}`, galaxyIconSvg(id)])),
     // How many games, steps and galaxies there are — counted from the game's own catalogue, never typed: they change with the game.
     gamesCount: String(counted.params.games),
     levelsCount: String(counted.params.levels),

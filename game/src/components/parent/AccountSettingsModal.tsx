@@ -5,7 +5,6 @@ import { Modal } from '@/components/ui/Modal';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { auth0Enabled, auth0SendPasswordReset } from '@/core/account/auth/auth0';
 import { askQuickAccess } from '@/core/app/quickAccess';
-import { FamilyData } from './FamilyData';
 import styles from './Parent.module.css';
 
 /**
@@ -80,9 +79,6 @@ export function AccountSettingsModal({
             </div>
           </div>
         )}
-
-        {/* ---- A copy of everything kept for the account (GDPR art. 15, 20) ---- */}
-        <FamilyData bare />
       </div>
     </Modal>
   );

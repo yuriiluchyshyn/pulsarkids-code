@@ -6,6 +6,7 @@ import { useGalaxies } from '@/core/app/availability';
 import { useSound } from '@/core/audio/useSound';
 import { useSayT } from '@/core/audio/useSpeech';
 import { Modal } from '@/components/ui/Modal';
+import { GalaxyIcon } from '@/components/ui/GalaxyIcon';
 import styles from './GalaxyPicker.module.css';
 
 interface GalaxyPickerProps {
@@ -46,9 +47,7 @@ export function GalaxyPicker({ galaxyId, onChange }: GalaxyPickerProps) {
         }}
         aria-label={t('hub.galaxy.label', { name: t(galaxyKey(current.id)) })}
       >
-        <span className={`${styles.triggerIcon} emoji`} aria-hidden>
-          {current.icon}
-        </span>
+        <GalaxyIcon id={current.id} emoji={current.icon} className={styles.triggerIcon} />
         <span className={styles.triggerText}>
           <span className={styles.triggerKicker}>{t('hub.galaxy.kicker')}</span>
           <span className={styles.triggerName}>{t(galaxyKey(current.id))}</span>
@@ -70,9 +69,7 @@ export function GalaxyPicker({ galaxyId, onChange }: GalaxyPickerProps) {
               whileTap={{ scale: 0.96 }}
               onClick={() => pick(g.id)}
             >
-              <span className={`${styles.itemIcon} emoji`} aria-hidden>
-                {g.icon}
-              </span>
+              <GalaxyIcon id={g.id} emoji={g.icon} className={styles.itemIcon} />
               <span className={styles.itemName}>{t(galaxyKey(g.id))}</span>
               {g.comingSoon && <span className={styles.soonTag}>{t('hub.galaxy.soon')}</span>}
               {g.id === galaxyId && !g.comingSoon && (
