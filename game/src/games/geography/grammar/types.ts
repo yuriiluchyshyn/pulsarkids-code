@@ -19,6 +19,8 @@ export interface GeographyTexts {
     help(country: string): [string, string, string];
     stories(country: string): (string | undefined)[];
   };
+  /** A task of «Склади Карту» as the pack wrote it: the prompt, the pieces' names, three hints, three facts. */
+  puzzle(task: string): { prompt: string; pieces: Record<string, string>; hints: string[]; facts: string[] };
   map: {
     animalAsk(animal: string): string;
     animalHint(animal: string): string;

@@ -12,14 +12,12 @@ import { clampPages, flagSheet, mathSheet, MAX_PAGES, PRINTABLE_OPS, SIGNS, type
 /** The words a sheet prints (`sheets.maker.*` of the page's dictionary). */
 interface Words {
   age: string;
-  level: Record<PrintableSubject, Record<PrintableDifficulty, string>>;
   title: Record<PrintableSubject, string>;
   flagsAsk: string;
   answers: string;
   name: string;
   date: string;
   time: string;
-  scan: string;
   again: Record<PrintableSubject, string>;
 }
 
@@ -76,22 +74,17 @@ export function wirePrintables(): void {
     `<div class="pm-head"><div class="pm-title"><span class="pm-brand"><img src="/favicon.svg" alt="" width="36" height="36" />${escaped(heading)}</span><span class="pm-age">${escaped(fill(words.age, { age: data.ages[config.difficulty] }))}</span></div>` +
     (config.fields && number === 1 ? `<div class="pm-fields"><span>${escaped(words.name)} ____________________</span><span>${escaped(words.date)} __________</span><span>${escaped(words.time)} ______</span></div>` : '') +
     `</div>${body}` +
-    `<div class="pm-foot"><img src="/favicon.svg" alt="" width="40" height="40" /><div class="pm-foot-text"><b>Pulsar Kids</b><span>${escaped(words.scan)}</span><span class="pm-host">${escaped(host)}</span></div><span class="pm-num">${number}/${total}</span><div class="pm-qr">${qr}</div></div>` +
+    `<div class="pm-foot"><img src="/favicon.svg" alt="" width="40" height="40" /><div class="pm-foot-text"><b>Pulsar Kids</b><span class="pm-host">${escaped(host)}</span></div><span class="pm-num">${number}/${total}</span><div class="pm-qr">${qr}</div></div>` +
     `</div></div>`;
 
   const draw = (): void => {
     // The controls follow the choice.
     all<HTMLButtonElement>('[data-pm-subject]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pmSubject === config.subject)));
-    all<HTMLButtonElement>('[data-pm-format]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pmFormat === config.format)));
     all<HTMLButtonElement>('[data-pm-age]').forEach((b) => b.classList.toggle('on', Number(b.dataset.pmAge) === config.difficulty));
     all<HTMLElement>('[data-pm-only]').forEach((el) => (el.hidden = el.dataset.pmOnly !== config.subject));
     if (slider) slider.value = String(config.difficulty);
     if (pages) pages.value = String(config.pageCount);
     all<HTMLButtonElement>('[data-pm-step]').forEach((b) => (b.disabled = Number(b.dataset.pmStep) > 0 ? config.pageCount >= MAX_PAGES : config.pageCount <= 1));
-    const ageLine = root.querySelector('[data-pm-age-line]');
-    if (ageLine) ageLine.textContent = fill(words.age, { age: data.ages[config.difficulty] });
-    const levelLine = root.querySelector('[data-pm-level]');
-    if (levelLine) levelLine.textContent = words.level[config.subject][config.difficulty];
     const again = root.querySelector('[data-pm-again] span:last-child');
     if (again) again.textContent = words.again[config.subject];
 
@@ -138,12 +131,6 @@ export function wirePrintables(): void {
   all<HTMLButtonElement>('[data-pm-age]').forEach((b) =>
     b.addEventListener('click', () => {
       config.difficulty = Number(b.dataset.pmAge) as PrintableDifficulty;
-      draw();
-    }),
-  );
-  all<HTMLButtonElement>('[data-pm-format]').forEach((b) =>
-    b.addEventListener('click', () => {
-      config.format = b.dataset.pmFormat === 'column' ? 'column' : 'row';
       draw();
     }),
   );

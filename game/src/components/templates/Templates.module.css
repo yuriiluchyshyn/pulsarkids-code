@@ -120,11 +120,19 @@
 }
 
 .faceLabel {
-  font-size: clamp(0.78rem, 3.3vw, 0.95rem);
+  font-size: clamp(0.88rem, 3.8vw, 1.08rem);
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Two answers to a row (capitals, portraits) or one: the name is the answer, so it is read at a glance. */
+.cols2 .faceLabel,
+.cols1 .faceLabel {
+  font-size: clamp(1.12rem, 5.2vw, 1.45rem);
+  font-weight: 800;
 }
 
 /* A card's speaker sits in the card's top-right corner, out of the flow, so it
@@ -1996,6 +2004,32 @@
 
 .skyMiss {
   fill: #f87171;
+}
+
+/* A star tapped out of turn shakes on its own place (`DotToDotLayout`, «Знайди сузір’я»). */
+.skyStarShake {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skyStarShake 0.42s ease;
+}
+
+@keyframes skyStarShake {
+  0%,
+  100% {
+    transform: translateX(0) scale(1.4);
+  }
+  20% {
+    transform: translateX(-35%) scale(1.4);
+  }
+  40% {
+    transform: translateX(35%) scale(1.4);
+  }
+  60% {
+    transform: translateX(-25%) scale(1.4);
+  }
+  80% {
+    transform: translateX(25%) scale(1.4);
+  }
 }
 
 .moneyPulse:has(.note)::after {

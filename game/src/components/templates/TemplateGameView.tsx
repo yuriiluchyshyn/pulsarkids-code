@@ -17,6 +17,7 @@ import { TangramLayout } from './TangramLayout';
 import { BubblePopLayout } from './BubblePopLayout';
 import { DotToDotLayout } from './DotToDotLayout';
 import { ColorMixLayout } from './ColorMixLayout';
+import { MapOutlineLayout } from './MapOutlineLayout';
 import { LetterGridLayout } from './LetterGridLayout';
 import { WordSearchLayout } from './WordSearchLayout';
 import { SpeakButton } from './SpeakButton';
@@ -39,6 +40,7 @@ const LAYOUTS: Record<TemplatePayload['template'], ComponentType<any>> = {
   [Mechanics.BubblePop]: BubblePopLayout,
   [Mechanics.DotToDot]: DotToDotLayout,
   [Mechanics.ColorMix]: ColorMixLayout,
+  [Mechanics.MapOutlinePuzzle]: MapOutlineLayout,
   [Mechanics.LetterGrid]: LetterGridLayout,
   [Mechanics.WordSearch]: WordSearchLayout,
 };

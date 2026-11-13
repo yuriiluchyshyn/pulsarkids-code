@@ -6,8 +6,12 @@ import { OCEANS } from '@/core/game/templates/worldMap';
 import { common } from '@/core/language/marks';
 import { shuffle } from '@/core/utils/random';
 import { card, templateTask, unlocked, withDistractors, type GameTasks } from '../shared/templateModule';
-import { COUNTRIES, MAP_COUNTRIES, type Country } from './content/countries';
-import { BIOMES, BIOME_ANIMALS, CAPITAL_OF, CONTINENT_ANIMALS, DAY_NIGHT, LANDMARKS, OCEAN_PLACES, SEAS, TIME_SHIFTS, type Biome, type BiomeAnimal, type BiomeId, type OceanPart } from './content/data';
+import { COUNTRIES, type Country } from './content/countries';
+import type { PackMapPuzzle } from '@/core/game/content/pack';
+import { own } from '@/core/language/marks';
+import { TASKS as PUZZLES } from './content/continents';
+import { paintOf } from './content/mapLooks';
+import { BIOMES, BIOME_ANIMALS, CAPITAL_OF, LANDMARKS, OCEAN_PLACES, SEAS, type Biome, type BiomeAnimal, type BiomeId, type OceanPart } from './content/data';
 import { MORE_OCEAN_PLACES, MORE_SEAS, RIVERS, SHORES } from './content/moreOceans';
 import { MORE_BIOME_ANIMALS } from './content/moreAnimals';
 import { RECALL_WINDOW, composeLevel, oneFromEach } from '@/core/game/engine/recall';
@@ -34,7 +38,8 @@ function flagTask(country: Country, known: readonly Country[], step: number, T: 
     {
       template: Mechanics.GridChoice,
       cols: 3,
-      options: withDistractors(country, known, 6, byId).map((c) => card(c.id, c.flag, undefined, T.country(c.id))),
+      // No name and no speaker on a flag: saying it would give the answer away.
+      options: withDistractors(country, known, 6, byId).map((c) => card(c.id, c.flag)),
       correctId: country.id,
       hint: T.flags.hint(country.id),
       // Three steps of help (PRD v4.1 §3.2), one more with every slip: the colours, then the stripes and symbol — every
@@ -73,41 +78,46 @@ function flags(step: number, config: Config): Tasks {
   return known.map((country) => flagTask(country, known, step, T));
 }
 
+/** «Склади Карту» by the path step a task is new on. */
+const PUZZLES_BY_STEP = new Map<number, PackMapPuzzle[]>();
+for (const task of PUZZLES) PUZZLES_BY_STEP.set(task.level, [...(PUZZLES_BY_STEP.get(task.level) ?? []), task]);
+
+/** The puzzle's path: as long as its content pack. */
+export const PUZZLE_STEPS = Math.max(...PUZZLES_BY_STEP.keys());
+
+/** The first step of each of the path's nine stages — the drawings are loaded a stage at a time (`mapArt/s<n>.json`). */
+const PUZZLE_STAGES = [1, 4, 11, 16, 21, 26, 31, 41, 47];
+const stageOf = (level: number) => PUZZLE_STAGES.filter((first) => level >= first).length;
+
+/**
+ * «Склади Карту» (UI_MAP_OUTLINE_PUZZLE): the content pack's 300 maps (`content/continents.ts`,
+ * 50 steps in nine stages — the globe and the poles, continents, oceans and seas, islands, mountains
+ * and rivers, natural wonders, countries in their flags, capitals, the great atlases), 2 to 8 pieces
+ * each. The pool of a step is every map opened so far; the shell splits it into new and recalled.
+ * Each task brings its ladder of three hints, each also a picture on the board, and three facts.
+ */
 function continents(step: number, config: Config): Tasks {
   const T = geographyTexts(config.lang);
-  const animals: Tasks = CONTINENT_ANIMALS.map((a) =>
-    templateTask(
-      `home:${a.id}`,
-      T.map.animalAsk(a.id),
+  return PUZZLES.filter((task) => task.level <= step).map((task) => {
+    const words = T.puzzle(task.id);
+    return templateTask(
+      task.key,
+      task.own ? own(words.prompt) : words.prompt,
       {
-        template: Mechanics.MapPuzzle,
-        layer: 'continents',
-        mode: 'drag',
-        marker: card(a.id, a.emoji),
-        targetId: a.home,
-        hint: T.map.animalHint(a.id),
+        template: Mechanics.MapOutlinePuzzle,
+        outline: task.outline,
+        stage: stageOf(task.level),
+        // The tray's order is shuffled; the board keeps every outline where the map has it.
+        pieces: shuffle(task.pieces.map(([id, look]) => ({ id, label: words.pieces[id], paint: paintOf(look) }))),
+        boards: task.board,
+        hint: words.hints[0],
+        // The board draws each rung itself (`boards`, by `hintRung`): the outline glows, an arrow, the ghosts.
+        hints: words.hints.map((text) => beat(text)),
       },
       step,
-      T.map.animalFacts(a.id),
-    ),
-  );
-  const countries: Tasks = unlocked(MAP_COUNTRIES.slice(0, 60), step, 12, 0).map((c) =>
-    templateTask(
-      `where:${c.id}`,
-      T.map.countryAsk(c.id),
-      {
-        template: Mechanics.MapPuzzle,
-        layer: 'continents',
-        mode: 'drag',
-        marker: card(c.id, c.flag),
-        targetId: c.continent,
-        hint: T.map.countryHint(c.id),
-      },
-      step,
-      T.map.countryYes(c.id),
-    ),
-  );
-  return step <= 3 ? animals : [...animals, ...countries];
+      words.facts.map((fact, i) => (task.ownFacts?.includes(i) ? own(fact) : fact)),
+    );
+  });
 }
 
 const cap = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
@@ -403,68 +413,10 @@ function capitals(step: number, config: Config): Tasks {
   return [...landmarkTasks, ...capitalOf, ...countryOf];
 }
 
-/** Path length of «День і ніч та різниця в часі»: first day and night, then the clocks. */
-export const TIME_STEPS = 10;
-/** Steps given to day and night before the first clock. */
-const DAY_NIGHT_STEPS = 4;
-
-/**
- * «День і ніч та різниця в часі»: when it is day in Kyiv, is it day or night
- * in another city (steps 1–4, all of them by step 4), then what the clock
- * shows there — two more cities on every step from 5 to 10.
- */
-function time(step: number, config: Config): Tasks {
-  const C = geographyTexts(config.lang).capitals;
-  const dayNight: Tasks = unlocked(DAY_NIGHT, step, DAY_NIGHT_STEPS, 8).map((q) => {
-    const words = C.dayNight(q.id);
-    return templateTask(
-      `time:${q.id}`,
-      words.ask,
-      {
-        template: Mechanics.GridChoice,
-        cols: 2,
-        stimulus: { emoji: q.kyiv === 'day' ? '🌍☀️' : '🌍🌙', caption: words.caption },
-        options: shuffle([card('day', '☀️', C.day), card('night', '🌙', C.night)]),
-        correctId: q.answer,
-        hint: C.dayNightHint,
-      },
-      step,
-      words.why,
-    );
-  });
-
-  const shifts = TIME_SHIFTS.slice(0, Math.max(0, step - DAY_NIGHT_STEPS) * 2);
-  const clock: Tasks = shifts.flatMap((t) =>
-    t.kyiv.map((hour) => {
-      const there = hour + t.shift;
-      const words = C.clock(t.id, hour);
-      const hours = [...new Set([there, hour, hour - t.shift, there + 1, there - 1, there + 2])].filter((h) => h >= 0 && h <= 23);
-      const offered = shuffle([there, ...shuffle(hours.filter((h) => h !== there)).slice(0, 3)]);
-      return templateTask(
-        `time:clock:${t.id}:${hour}`,
-        words.ask,
-        {
-          template: Mechanics.GridChoice,
-          cols: 2,
-          stimulus: { emoji: '🕰️', caption: words.caption },
-          options: offered.map((h) => ({ id: String(h), glyphs: [`${h}:00`], speak: C.hourSay(h) })),
-          correctId: String(there),
-          hint: words.hint,
-        },
-        step,
-        words.yes,
-      );
-    }),
-  );
-
-  return [...dayNight, ...clock];
-}
-
 export const TASKS: Record<string, GameTasks> = {
   flags: { pool: flags, level: flagsLevel },
   continents: { pool: continents },
   biomes: { pool: biomes },
   oceans: { pool: oceans },
   capitals: { pool: capitals },
-  time: { pool: time },
 };

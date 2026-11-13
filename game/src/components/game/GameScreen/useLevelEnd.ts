@@ -82,7 +82,7 @@ export function useLevelEnd({ config, sub, session, blocked }: { config: GameSes
       return;
     }
     // Let the victory jingle ring first.
-    const t = window.setTimeout(() => voice.speak(summarySpeech, () => setSummarySaid(true), voiceLang), 900);
+    const t = window.setTimeout(() => voice.speak(summarySpeech, () => setSummarySaid(true), voiceLang, { firm: true }), 900);
     return () => window.clearTimeout(t);
   }, [winShown]); // eslint-disable-line react-hooks/exhaustive-deps
 

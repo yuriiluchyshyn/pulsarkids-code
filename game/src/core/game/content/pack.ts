@@ -84,3 +84,23 @@ export interface PackColorMix {
   /** Which of its facts are told differently in each language. */
   ownFacts?: number[];
 }
+
+/**
+ * A task of «Склади Карту» (UI_MAP_OUTLINE_PUZZLE): the child lays the coloured
+ * pieces of a map into their outlines. The map's drawing is `outline` in
+ * `games/geography/content/mapArt` (made from Natural Earth); the words
+ * (`prompt`, the pieces' names, the hints, the facts) are under `<game>.tasks.<id>`.
+ */
+export interface PackMapPuzzle {
+  id: string;
+  key: string;
+  level: number;
+  /** The map it is laid on. */
+  outline: string;
+  /** Its pieces: [id, look] — the look (`map_relief`, `flag_ua`, `monument_eiffel`…) paints the piece. */
+  pieces: [string, string][];
+  /** What each rung of the ladder does on the board: `pulse:<piece>`, `arrow:<piece>-><slot>`, `ghost:answer`. */
+  board: string[];
+  own?: boolean;
+  ownFacts?: number[];
+}

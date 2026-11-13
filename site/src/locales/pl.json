@@ -2,7 +2,9 @@
   "header": {
     "logoLabel": "Pulsar Kids — strona główna",
     "navLabel": "Sekcje strony",
-    "printables": "Karty do druku"
+    "printables": "Karty do druku",
+    "printablesShort": "Karty",
+    "menu": "Menu"
   },
   "hero": {
     "title": "Nauka, która wciąga jak <span>przygoda</span>",
@@ -342,6 +344,7 @@
       "UI_DRAG_MATCH": "przeciągnąć każdą rzecz do jej pary",
       "UI_BALANCE_SCALE": "położyć na wadze właściwy odważnik",
       "UI_MAP_PUZZLE": "znaleźć miejsce na mapie świata",
+      "UI_MAP_OUTLINE_PUZZLE": "ułożyć prawdziwą mapę z kolorowych elementów, kładąc każdy na jego konturze",
       "UI_SORTER_BINS": "posortować rzeczy do właściwych pojemników",
       "UI_CHRONO_SEQUENCE": "ułożyć karty we właściwej kolejności",
       "UI_LETTER_GRID": "ustawić litery na swoich miejscach w tabeli",

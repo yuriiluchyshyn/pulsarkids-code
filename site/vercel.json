@@ -50,6 +50,16 @@
       "permanent": true
     },
     {
+      "source": "/:lang(uk|pl)/games/geography/time/:rest*",
+      "destination": "/:lang/games/geography/",
+      "permanent": true
+    },
+    {
+      "source": "/games/geography/time/:rest*",
+      "destination": "/games/geography/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {

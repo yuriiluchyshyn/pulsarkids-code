@@ -29,7 +29,8 @@ export function useSaidAloud(channel: VoiceChannel) {
       setSaying(true);
       window.clearTimeout(ceiling.current);
       ceiling.current = window.setTimeout(() => over(mine), beatCeilingMs(text));
-      voice.speak(text, () => over(mine), lang);
+      // A help line is not cut by a tap on a word (Tap-to-Read); a prompt is.
+      voice.speak(text, () => over(mine), lang, { firm: channel === 'hint' });
     },
     [channel, over],
   );

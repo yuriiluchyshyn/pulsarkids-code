@@ -392,8 +392,8 @@
     "swipeHint": "Żeby usunąć obserwację, przesuń ją palcem w lewo.",
     "notedAt": "Zapisano: {when}",
     "add": "Dodaj obserwację",
-    "edit": "Zmień dzisiejszą",
     "doneToday": "Dzisiejsza obserwacja jest już zapisana!",
+    "tomorrow": "Nową obserwację zapiszesz jutro rano.",
     "closed": "Obserwacje robimy rano, przed {hour}:00. Wróć jutro rano!",
     "next": "Dalej",
     "back": "Wstecz",
@@ -1064,7 +1064,8 @@
       "day": "popołudnie",
       "evening": "wieczór",
       "label": "Pasek doby"
-    }
+    },
+    "mapBoard": "Mapa z konturami na elementy"
   },
   "map": {
     "north_america": "Ameryka Północna",

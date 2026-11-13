@@ -2,7 +2,9 @@
   "header": {
     "logoLabel": "Pulsar Kids — home",
     "navLabel": "Page sections",
-    "printables": "Printables"
+    "printables": "Printables",
+    "printablesShort": "Printables",
+    "menu": "Menu"
   },
   "hero": {
     "title": "Learning that feels like an <span>adventure</span>",
@@ -336,6 +338,7 @@
       "UI_DRAG_MATCH": "drag each thing to its pair",
       "UI_BALANCE_SCALE": "put the right weight on the scales",
       "UI_MAP_PUZZLE": "find the place on a map of the world",
+      "UI_MAP_OUTLINE_PUZZLE": "put a real map together from coloured pieces, laying each on its outline",
       "UI_SORTER_BINS": "sort things into the right bins",
       "UI_CHRONO_SEQUENCE": "put the cards in the right order",
       "UI_LETTER_GRID": "put letters in their places in a table",

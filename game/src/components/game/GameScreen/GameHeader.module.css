@@ -84,15 +84,33 @@
   gap: 5px;
 }
 
-/* Always one line: a long name shrinks to fit (`--chars` is its length),
-   and only then is cut short. */
+/* As big as the room between the house and the purse allows: the name may
+   wrap onto a second line (`--chars` is its longest line), and only a name too
+   long for two lines is cut short. The galaxy's drawn planet stands before it. */
 .title {
-  overflow: hidden;
-  font-size: clamp(0.85rem, calc((100vw - 200px) / var(--chars, 16) * 1.7), 1.15rem);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: clamp(1rem, calc((100vw - 190px) / var(--chars, 12) * 1.75), 1.55rem);
   font-weight: 800;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.1;
   color: var(--text);
+}
+
+.titleIcon {
+  flex: none;
+  font-size: 1.6em;
+}
+
+.titleText {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 /* One row of task segments along the bottom of the race track (its road):

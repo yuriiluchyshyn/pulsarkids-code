@@ -518,6 +518,25 @@
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
 }
 
+/* A part of the outcome that reads itself when tapped. */
+.sayable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.sayable:active {
+  transform: scale(0.98);
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
+}
+
+.sayable:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .item,
 .noteLine {
   display: flex;

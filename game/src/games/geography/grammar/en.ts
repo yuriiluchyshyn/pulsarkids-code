@@ -39,6 +39,7 @@ const shiftOf = Object.fromEntries(TIME_SHIFTS.map((t) => [t.id, t]));
 const hours = (n: number) => `${n} ${n === 1 ? J.hours[1] : J.hours[2]}`;
 
 export const en: GeographyTexts = {
+  puzzle: (task) => (J.continents.tasks as unknown as Record<string, ReturnType<GeographyTexts['puzzle']>>)[task],
   cards: {
     title: J.cards.title,
     games: {

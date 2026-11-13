@@ -55,6 +55,7 @@ const hoursWord = (n: number) => (n === 1 ? J.hoursWord[1] : n >= 2 && n <= 4 ? 
 const capitalOf = (id: string) => CAPITAL_OF[id];
 
 export const uk: GeographyTexts = {
+  puzzle: (task) => (J.continents.tasks as unknown as Record<string, ReturnType<GeographyTexts['puzzle']>>)[task],
   country: (id) => country(id).name,
   region: regionName,
   flags: {

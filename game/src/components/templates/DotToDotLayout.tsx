@@ -26,8 +26,11 @@ const STAR_R = 2.1;
  *  - «Знайди сузір’я» (`payload.find`): no labels, and the figure is lost
  *    among other stars — only a little bigger than they are. The child finds
  *    its stars and joins them with a finger, sliding from one to the next or
- *    tapping them in any order; a line appears between two neighbours of the
- *    figure once both are found. Helper: the stars still to find pulse.
+ *    tapping them: the first may be any star of the figure, every next one
+ *    must continue the line from one of its two ends, and the line is drawn
+ *    to it at once. A tapped star that does not continue the line (or is not
+ *    of the figure at all) is not lit: it shakes, and the mistake is heard.
+ *    Helper: the stars that would continue the line pulse.
  * The finished line reveals what the constellation is.
  */
 export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<DotToDotPayload>) {
@@ -37,6 +40,8 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
   const [joined, setJoined] = useState(0);
   const [found, setFound] = useState<ReadonlySet<number>>(() => new Set());
   const [miss, setMiss] = useState<number | null>(null);
+  // A star of the figure tapped out of turn: it shakes and stays dark.
+  const [missStar, setMissStar] = useState<number | null>(null);
   const [shake, setShake] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
   const pressed = useRef(false);
@@ -82,18 +87,36 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
     });
     return best;
   };
-  const light = (index: number) => {
+  // The found stars are always one unbroken piece of the figure's line; these continue it.
+  const nextOf = (have: ReadonlySet<number>): number[] => {
+    if (have.size === 0) return stars.map((_, i) => i);
+    const lo = Math.min(...have);
+    const hi = Math.max(...have);
+    return [lo - 1, hi + 1].filter((i) => i >= 0 && i < stars.length);
+  };
+  const light = (index: number, pressedNow: boolean) => {
     if (found.has(index)) return;
+    if (!nextOf(found).includes(index)) {
+      // A finger sliding along may pass over a star of the figure; only a tap on one out of turn is a mistake.
+      if (pressedNow) slip(index);
+      return;
+    }
     const next = new Set(found).add(index);
     chime(found.size);
     setFound(next);
     if (next.size === stars.length) callbacks.onSuccess();
   };
+  const slip = (figureStar: number | null, decoy: number | null = null) => {
+    setMissStar(figureStar);
+    setMiss(decoy);
+    setShake(true);
+    callbacks.onMistake();
+  };
   const touch = (e: PointerEvent, pressedNow: boolean) => {
     if (!find || done) return;
     const star = nearest(stars, e);
     if (star >= 0) {
-      light(star);
+      light(star, pressedNow);
       return;
     }
     // A star that is not of the figure counts only when it is tapped — a
@@ -101,9 +124,7 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
     if (!pressedNow) return;
     const decoy = nearest(find.decoys, e);
     if (decoy < 0) return;
-    setMiss(decoy);
-    setShake(true);
-    callbacks.onMistake();
+    slip(null, decoy);
   };
 
   // ---- By labels: tap the next star, or draw the line to it ----
@@ -140,9 +161,11 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
       <Stimulus payload={payload} onSpeak={callbacks.speakPrompt} />
       <motion.div
         className={styles.sky}
-        animate={shake ? SHAKE : { x: 0 }}
+        // In «find the constellation» the star itself shakes, not the sky.
+        animate={shake && !find ? SHAKE : { x: 0 }}
         transition={SHAKE_TRANSITION}
         onAnimationComplete={() => {
+          if (find) return;
           setShake(false);
           setMiss(null);
         }}
@@ -175,7 +198,17 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
           {find ? (
             <>
               {find.decoys.map((d, i) => (
-                <circle key={`d${i}`} cx={d.x} cy={d.y} r={DECOY_R} className={cn(styles.skyDecoy, miss === i && styles.skyMiss)} />
+                <circle
+                  key={`d${i}`}
+                  cx={d.x}
+                  cy={d.y}
+                  r={DECOY_R}
+                  className={cn(styles.skyDecoy, miss === i && styles.skyMiss, miss === i && shake && styles.skyStarShake)}
+                  onAnimationEnd={() => {
+                    setShake(false);
+                    setMiss(null);
+                  }}
+                />
               ))}
               {/* A line between two neighbours of the figure, once both are found. */}
               {stars.slice(1).map((s, i) =>
@@ -187,7 +220,19 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
                   cx={star.x}
                   cy={star.y}
                   r={DECOY_R * find.ratio}
-                  className={cn(styles.skyDot, found.has(i) && styles.skyDotOn, hintActive && !found.has(i) && styles.skyDotNext)}
+                  className={cn(
+                    styles.skyDot,
+                    found.has(i) && styles.skyDotOn,
+                    hintActive && !found.has(i) && nextOf(found).includes(i) && styles.skyDotNext,
+                    missStar === i && styles.skyMiss,
+                    missStar === i && shake && styles.skyStarShake,
+                  )}
+                  onAnimationEnd={(e) => {
+                    if (e.animationName.includes('skyStarShake')) {
+                      setShake(false);
+                      setMissStar(null);
+                    }
+                  }}
                 />
               ))}
             </>

@@ -12,6 +12,7 @@ import { useScreenTime } from '@/components/game/useScreenTime';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { SpeakButton } from '@/components/templates/SpeakButton';
+import { GalaxyIcon } from '@/components/ui/GalaxyIcon';
 import { JournalWizard } from './JournalWizard';
 import { JournalHistory, dayName } from './JournalHistory';
 import { JournalOutcomeView } from './JournalOutcomeView';
@@ -107,6 +108,10 @@ export function JournalScreen({ module, sub, onExit }: Props) {
     voice.say(spokenOutcome(game, entry, said, day), 'taskPrompt', said);
   };
 
+  // A tap on one part of what a day means reads that part alone. The words are shown in the
+  // screen's language, so they are read in it.
+  const sayPart = (text: string) => voice.say(text, 'taskPrompt', shown);
+
   const openDay = (day: string) => {
     setOpened(day);
     const entry = journal[day];
@@ -120,8 +125,9 @@ export function JournalScreen({ module, sub, onExit }: Props) {
           🏠
         </button>
         <div className={header.headerMain}>
-          <div className={header.title} style={{ '--chars': sub.label.length + 3 } as CSSProperties}>
-            {sub.icon} {sub.label}
+          <div className={header.title} style={{ '--chars': Math.max(...sub.label.split(/\s+/).map((w) => w.length)) + 2 } as CSSProperties}>
+            <GalaxyIcon id={module.id} emoji={sub.icon} className={header.titleIcon} />
+            <span className={header.titleText}>{sub.label}</span>
           </div>
         </div>
       </div>
@@ -131,7 +137,6 @@ export function JournalScreen({ module, sub, onExit }: Props) {
           game={game}
           shown={shown}
           said={said}
-          initial={todays?.answers}
           onCancel={home}
           onDone={finish}
         />
@@ -139,7 +144,7 @@ export function JournalScreen({ module, sub, onExit }: Props) {
 
       {view.kind === 'done' && journal[view.day] && (
         <section className={styles.today}>
-          <JournalOutcomeView outcome={game.outcome(journal[view.day], shown, view.day)} summary={game.summary(journal[view.day], shown)} />
+          <JournalOutcomeView outcome={game.outcome(journal[view.day], shown, view.day)} summary={game.summary(journal[view.day], shown)} onSay={sayPart} />
           {view.reward > 0 && (
             <p className={styles.reward}>
               {t('journal.reward')}{' '}
@@ -172,10 +177,20 @@ export function JournalScreen({ module, sub, onExit }: Props) {
 
       {view.kind === 'home' && (
         <section className={styles.home}>
-          {todays && <p className={styles.todayTitle}>{t('journal.doneToday')}</p>}
-          {open ? (
-            <Button block size="lg" icon={todays ? '✏️' : '➕'} onClick={add}>
-              {todays ? t('journal.edit') : t('journal.add')}
+          {/* One observation a day: once today's is noted, it stays as it is until tomorrow. */}
+          {todays ? (
+            <>
+              <p className={styles.todayTitle}>{t('journal.doneToday')}</p>
+              <p className={styles.closed}>
+                <span className="emoji" aria-hidden>
+                  🌅
+                </span>{' '}
+                {t('journal.tomorrow')}
+              </p>
+            </>
+          ) : open ? (
+            <Button block size="lg" icon="➕" onClick={add}>
+              {t('journal.add')}
             </Button>
           ) : (
             <p className={styles.closed}>
@@ -213,6 +228,7 @@ export function JournalScreen({ module, sub, onExit }: Props) {
             outcome={game.outcome(journal[opened], shown, opened)}
             summary={game.summary(journal[opened], shown)}
             title={opened === today ? undefined : game.outcome(journal[opened], shown, opened).pastTitle}
+            onSay={sayPart}
           />
         )}
       </Modal>

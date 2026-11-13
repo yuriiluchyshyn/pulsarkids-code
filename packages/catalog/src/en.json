@@ -2816,42 +2816,49 @@
     "sub": "continents",
     "icon": "🗺️",
     "title": "Put the Map Together",
-    "blurb": "Put animals and flags on the continents",
-    "intro": "There are seven continents on Earth. Drag the animal or the flag onto the continent where it belongs.",
+    "blurb": "Build real maps from coloured pieces: hemispheres and poles, continents, oceans and seas, islands, mountains and rivers, natural wonders, countries in their flag colours and capitals with their landmarks — 300 puzzles of 2 to 8 pieces",
+    "intro": "Here is a map of outlines, and the coloured pieces wait below. Drag each piece onto its outline and the map comes together! Tap a piece to hear its name.",
     "stars": [
-     2,
-     2
+     1,
+     3
     ],
     "kind": "path",
-    "steps": 12,
+    "steps": 50,
     "tasksPerLevel": 10,
     "mechanics": [
-     "UI_MAP_PUZZLE"
+     "UI_MAP_OUTLINE_PUZZLE"
     ],
     "samples": [
      {
       "step": 1,
-      "prompt": "Where does the lion live? Drag it onto the map.",
-      "picture": {
-       "emoji": "🦁",
-       "art": "map:continents"
-      }
+      "prompt": "Assemble the map of Ukraine from the Right and Left banks of the Dnipro.",
+      "board": [
+       "Right Bank",
+       "Left Bank"
+      ]
      },
      {
-      "step": 6,
-      "prompt": "Which continent is Czechia on? Drag the flag.",
-      "picture": {
-       "emoji": "🇨🇿",
-       "art": "map:continents"
-      }
+      "step": 25,
+      "prompt": "Assemble East Africa's great lakes: Turkana, Victoria, Tanganyika, and Nyasa (Malawi).",
+      "board": [
+       "Lake Turkana",
+       "Lake Victoria (Oval)",
+       "Lake Tanganyika",
+       "Lake Nyasa (Malawi)"
+      ]
      },
      {
-      "step": 12,
-      "prompt": "Which continent is Pakistan on? Drag the flag.",
-      "picture": {
-       "emoji": "🇵🇰",
-       "art": "map:continents"
-      }
+      "step": 50,
+      "prompt": "Congratulations on reaching the finale! Assemble the Master Explorer's Globe from eight signature pieces across all continents and oceans!",
+      "board": [
+       "Antarctica (South Pole)",
+       "North America",
+       "Asia (Everest & Great Wall)",
+       "South America",
+       "Africa (Sahara & Nile)",
+       "Australia & Oceania",
+       "World Ocean (5 Oceans)"
+      ]
      }
     ]
    },
@@ -3148,126 +3155,6 @@
        "🇦🇷 Argentina",
        "🇪🇹 Ethiopia",
        "🇪🇸 Spain"
-      ]
-     }
-    ]
-   },
-   {
-    "id": "geography:time",
-    "sub": "time",
-    "icon": "🌐",
-    "title": "Day, Night and Time Difference",
-    "blurb": "Why it is day in some cities when it is night in others, and what time it is there",
-    "intro": "The Earth turns, and the Sun lights up first one side of it, then the other. So when it is day here, somewhere far away it is night. Let’s find out where it is day and where it is night, and what time it is in cities around the world!",
-    "stars": [
-     2,
-     3
-    ],
-    "kind": "path",
-    "steps": 10,
-    "tasksPerLevel": 10,
-    "mechanics": [
-     "UI_GRID_CHOICE"
-    ],
-    "samples": [
-     {
-      "step": 1,
-      "prompt": "It is night in Kyiv now. What about Los Angeles?",
-      "picture": {
-       "emoji": "🌍🌙",
-       "caption": "Kyiv: night"
-      },
-      "cards": [
-       {
-        "emoji": "☀️",
-        "label": "Day",
-        "right": true
-       },
-       {
-        "emoji": "🌙",
-        "label": "Night"
-       }
-      ],
-      "right": "☀️ Day",
-      "answers": [
-       "☀️ Day",
-       "🌙 Night"
-      ]
-     },
-     {
-      "step": 5,
-      "prompt": "It is 14:00 in Kyiv. It is 1 hour earlier in Warsaw than in Kyiv. What time is it in Warsaw?",
-      "picture": {
-       "emoji": "🕰️",
-       "caption": "Kyiv — 14:00"
-      },
-      "cards": [
-       {
-        "glyphs": [
-         "12:00"
-        ]
-       },
-       {
-        "glyphs": [
-         "15:00"
-        ]
-       },
-       {
-        "glyphs": [
-         "13:00"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "14:00"
-        ]
-       }
-      ],
-      "right": "13:00",
-      "answers": [
-       "12:00",
-       "15:00",
-       "13:00",
-       "14:00"
-      ]
-     },
-     {
-      "step": 10,
-      "prompt": "It is 7:00 in Kyiv. In winter it is 7 hours later in Tokyo than in Kyiv. What time is it in Tokyo?",
-      "picture": {
-       "emoji": "🕰️",
-       "caption": "Kyiv — 7:00"
-      },
-      "cards": [
-       {
-        "glyphs": [
-         "7:00"
-        ]
-       },
-       {
-        "glyphs": [
-         "14:00"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "15:00"
-        ]
-       },
-       {
-        "glyphs": [
-         "0:00"
-        ]
-       }
-      ],
-      "right": "14:00",
-      "answers": [
-       "7:00",
-       "14:00",
-       "15:00",
-       "0:00"
       ]
      }
     ]

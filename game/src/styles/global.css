@@ -426,3 +426,10 @@ span.loop-breathe {
   transform: scale(1.02);
   transition: transform 0.15s ease-out;
 }
+
+/* A word drawn in an SVG (a clock's numbers): no outline or scale there — it turns golden. */
+text.tap-reading {
+  outline: none;
+  transform: none;
+  fill: #fcd34d;
+}

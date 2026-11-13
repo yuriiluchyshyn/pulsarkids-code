@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { useBalance } from '@/core/child/world/useBalance';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { cn } from '@/core/utils/cn';
+import { GalaxyIcon } from '@/components/ui/GalaxyIcon';
 import { Companion } from '../Companion';
 import type { GameSession, Phase } from './types';
 import styles from './GameHeader.module.css';
@@ -12,20 +13,24 @@ import styles from './GameHeader.module.css';
  * the race track, whose road is one segment per task under the flying mascot.
  * A task added while idling adds a segment, and all of them narrow to fit.
  */
-export function GameHeader({ phase, icon, label, session, progress, onExit }: { phase: Phase; icon: string; label: string; session: GameSession; progress: number; onExit: () => void }) {
+export function GameHeader({ phase, galaxy, icon, label, session, progress, onExit }: { phase: Phase; galaxy: string; icon: string; label: string; session: GameSession; progress: number; onExit: () => void }) {
   const t = useT();
   const theme = useActiveTheme();
   // What is in the purse now (earned − spent on the planet).
   const artifacts = useBalance();
   const playing = phase === 'play';
+  // The title may take two lines: it is sized by its longest line (a word, or half the name).
+  const words = label.split(/\s+/);
+  const chars = Math.max(...words.map((w) => w.length), words.length > 1 ? Math.ceil(label.length / 2) : label.length);
   return (
     <div className={cn(styles.header, playing && styles.headerPlay)}>
       <button className={styles.back} onClick={onExit} aria-label={t('game.back')} data-tip="home">
         🏠
       </button>
       <div className={styles.headerMain}>
-        <div className={styles.title} style={{ '--chars': label.length + 3 } as CSSProperties}>
-          {icon} {label}
+        <div className={styles.title} style={{ '--chars': chars + 2 } as CSSProperties}>
+          <GalaxyIcon id={galaxy} emoji={icon} className={styles.titleIcon} />
+          <span className={styles.titleText}>{label}</span>
         </div>
         {playing && (
           <div className={styles.track}>

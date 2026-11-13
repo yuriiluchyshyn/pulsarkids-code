@@ -1,0 +1,180 @@
+/* «Склади Карту» (`MapOutlineLayout.tsx`): the map with its outlines, and the tray of coloured pieces. */
+.puzzle {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.loading {
+  min-height: 240px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, #7cc4ef 30%, var(--surface));
+}
+
+/* The sea is the board's own colour; the land lies on it. */
+.board {
+  display: block;
+  width: 100%;
+  max-height: 52dvh;
+  border-radius: var(--radius);
+  background: #cfeaf9;
+  touch-action: manipulation;
+}
+
+/* A drawing that is not a map (the Earth cut open, a volcano): warm paper. */
+.scene {
+  background: #f6efe0;
+}
+
+.land {
+  fill: #ece4cd;
+  stroke: #b8ab8a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.rivers {
+  fill: none;
+  stroke: #7cb6e3;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* An outline still empty: grey and dashed, clearly a hole to fill. */
+.slot {
+  stroke: #3f3a33;
+  stroke-width: 3;
+  stroke-dasharray: 10 6;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill 0.2s ease;
+}
+
+.slot:not(.placed) {
+  fill: rgba(255, 255, 255, 0.55);
+}
+
+/* A river's slot is its line. */
+g.slot {
+  fill: none !important;
+  stroke: none;
+}
+g.slot path:last-child {
+  stroke-dasharray: 18 12;
+}
+
+.over:not(g) {
+  fill: color-mix(in srgb, var(--primary) 35%, white) !important;
+}
+
+.placed {
+  stroke-dasharray: none;
+  stroke-width: 3;
+  animation: piece-in 0.35s var(--ease-bounce, ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes piece-in {
+  from {
+    transform: scale(1.12);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* The third rung: the empty outline shows its piece faintly. */
+.ghost {
+  opacity: 0.45;
+}
+
+.strokeless {
+  stroke: none;
+}
+
+.name {
+  font: 800 30px var(--font-body, system-ui);
+  fill: #1f1b16;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 7px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.ghostName {
+  opacity: 0.7;
+}
+
+.icon {
+  font-size: 46px;
+  pointer-events: none;
+}
+
+.arrow line {
+  stroke: var(--primary);
+  stroke-width: 10;
+  stroke-dasharray: 20 14;
+}
+.arrow path {
+  fill: var(--primary);
+}
+
+/* The tray: the pieces still to lay, each its own shape with its name. */
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  min-height: 12px;
+}
+
+.piece {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: clamp(92px, 28vw, 128px);
+  padding: 8px 6px 6px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--surface-ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lifted {
+  outline: 3px solid var(--primary);
+}
+
+.pieceArt {
+  width: 100%;
+  height: 64px;
+}
+
+.trayShape {
+  stroke: #3f3a33;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.pieceName {
+  font-size: clamp(0.85rem, 3.6vw, 1rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.pieceSpeak {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}

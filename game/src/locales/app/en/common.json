@@ -368,8 +368,8 @@
     "swipeHint": "To delete an observation, swipe it to the left.",
     "notedAt": "Noted: {when}",
     "add": "Add an observation",
-    "edit": "Change today’s",
     "doneToday": "Today’s observation is in!",
+    "tomorrow": "A new observation can be noted tomorrow morning.",
     "closed": "Observations are made in the morning, before {hour}:00. Come back tomorrow morning!",
     "next": "Next",
     "back": "Back",
@@ -1018,7 +1018,8 @@
       "day": "afternoon",
       "evening": "evening",
       "label": "The strip of the day"
-    }
+    },
+    "mapBoard": "A map with outlines for the pieces"
   },
   "map": {
     "north_america": "North America",

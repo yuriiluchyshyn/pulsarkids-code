@@ -22,10 +22,10 @@ The first journal game is «Погода» (`observation:weather`) in the galaxy
 
 1. The hub shows a journal card with the number of days noted and a «Спостерігати» button. Tapping it opens `/play/<module>/<sub>` directly, like any free game.
 2. `GamePage` sees `sub.journal` and shows `JournalScreen` instead of the task shell.
-3. Before `opensUntil` (11:00 for the weather) the screen offers «Додати спостереження». After that hour it says to come back tomorrow morning. Today's entry can be changed while the window is open.
+3. Before `opensUntil` (11:00 for the weather) the screen offers «Додати спостереження». After that hour it says to come back tomorrow morning. **One entry a day**: once today's is noted it cannot be changed — the screen says so and that a new one can be noted tomorrow morning (`journal.tomorrow`).
 4. The wizard asks `game.steps(lang, draft, now)` one at a time and reads each question aloud in the voice's language. A step can depend on earlier answers: the sky shows the Moon when the clock says it is still night.
 5. On «Готово», `game.complete` adds derived answers (the part of the day), and the store's `saveJournalEntry` writes the day. The day's **first** entry gives `reward` artifacts. It gives **no keys of knowledge**: an observation is not a game played, so it is not counted as a level and `gamesProgress` (`core/child/world/games.ts`) leaves journal games out. Changing the entry later gives nothing more.
-6. The result is `game.outcome(entry)`: a headline, the things to wear with a reason for each, and notes. It is shown and read aloud. Earlier days open it again from the list.
+6. The result is `game.outcome(entry)`: a headline, the things to wear with a reason for each, and notes. It is shown and read aloud. Earlier days open it again from the list. Every part of it (the headline, the title, each thing to wear with its reason, each note) is a button that reads that part alone (`JournalOutcomeView` `onSay`), so a child who cannot read taps «шапка» and hears why.
 
 ## Where the child is (sunrise)
 

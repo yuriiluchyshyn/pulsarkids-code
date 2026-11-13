@@ -300,6 +300,35 @@ export interface MapPuzzlePayload extends TemplateBase {
   targetId: string;
 }
 
+/** How a piece of «Склади Карту» is painted: one colour, or the stripes of a flag. */
+export interface PiecePaint {
+  fill: string;
+  /** A flag's stripes, top to bottom (`h`) or left to right (`v`). */
+  stripes?: string[];
+  dir?: 'h' | 'v';
+  /** What stands on a round piece (a capital's landmark, a peak, a waterfall). */
+  icon?: string;
+}
+
+/**
+ * UI_MAP_OUTLINE_PUZZLE — «Склади Карту»: the coloured pieces of a real map (or of a drawing:
+ * the Earth cut open, a volcano) are laid into their grey outlines. The drawing is `outline`
+ * in `core/game/templates/mapArt` (stage file `stage`); every piece is a slot there.
+ */
+export interface MapOutlinePayload extends TemplateBase {
+  template: Mechanics.MapOutlinePuzzle;
+  outline: string;
+  /** Which file of `mapArt` holds the drawing (`s<stage>.json`): only one stage is loaded at a time. */
+  stage: number;
+  pieces: { id: string; label: string; speak?: string; lang?: SpeechLang; paint: PiecePaint }[];
+  /**
+   * What each rung of the ladder does on the board (by `hintRung`): `pulse:<piece>` — its outline
+   * glows; `arrow:<piece>-><slot>` — an arrow from the piece to its outline; `ghost:answer` — every
+   * outline still empty shows its piece faintly.
+   */
+  boards: string[];
+}
+
 /**
  * What already stands on the right pan of the scales: a line with a gap (`4 + ?`, `20 − ?`, `? × 3`) the weight
  * goes into, or a whole line (`9 − 2`) when the child only says which way the beam tips.
@@ -583,6 +612,7 @@ export type TemplatePayload =
   | DragMatchPayload
   | SequencePayload
   | MapPuzzlePayload
+  | MapOutlinePayload
   | BalanceScalePayload
   | SorterBinsPayload
   | CashTrayPayload

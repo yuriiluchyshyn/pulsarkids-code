@@ -142,7 +142,8 @@ export function useHintStageState(): HintStage {
     };
     const channel = play.channel ?? 'hint';
     if (voice.allowed(channel) && voice.supported && !document.hidden) {
-      voice.speak(spoken(said.text), onward, play.lang);
+      // A help, or a fact told part by part: a tap on a text does not cut it (Tap-to-Read).
+      voice.speak(spoken(said.text), onward, play.lang, { firm: true });
       timers.push(window.setTimeout(onward, beatCeilingMs(said.text)));
     } else {
       timers.push(window.setTimeout(onward, readingMs(written(shown.text), play.kind)));

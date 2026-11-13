@@ -59,7 +59,7 @@ export function useOutro({ session, taskLang, stage }: { session: GameSession; t
       return () => window.clearTimeout(start);
     }
     if (outroVoice && voice.supported) {
-      const start = window.setTimeout(() => voice.speak(outroSpeech ?? outro, next, outroLang), AFTER_SUCCESS_MS);
+      const start = window.setTimeout(() => voice.speak(outroSpeech ?? outro, next, outroLang, { firm: true }), AFTER_SUCCESS_MS);
       return () => window.clearTimeout(start);
     }
     const reading = window.setTimeout(outroDone, Math.max(2200, outro.length * 60));

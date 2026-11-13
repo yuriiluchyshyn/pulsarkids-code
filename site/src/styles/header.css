@@ -54,12 +54,7 @@ nav a:hover {
   }
 }
 
-/* «Аркуші для друку» in the bar: icon and words; on a narrow phone the icon alone (its name is its aria-label). */
+/* «Аркуші» in the bar: an icon and one short word (its full name is its aria-label); on a phone it is in ☰ (`menu.css`). */
 .print-link {
   white-space: nowrap;
-}
-@media (max-width: 480px) {
-  .print-text {
-    display: none;
-  }
 }

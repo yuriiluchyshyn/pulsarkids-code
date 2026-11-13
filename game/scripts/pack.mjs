@@ -189,7 +189,7 @@ export function checkPack({ passport, tasks, problems }, { sides = false } = {})
     }
   }
   for (const t of tasks) {
-    const texts = [['prompt', t.prompt], ...(t.payload?.target?.name ? [['target name', t.payload.target.name]] : []), ...(t.payload?.options ?? []).map((o) => [`option ${o.id}`, o.text]), ...(t.hints ?? []).map((h) => [`hint ${h.n}`, h.text]), ...(t.facts ?? []).map((f, i) => [`fact ${i + 1}`, f.text])];
+    const texts = [['prompt', t.prompt], ...(t.payload?.target?.name ? [['target name', t.payload.target.name]] : []), ...(t.payload?.options ?? []).map((o) => [`option ${o.id}`, o.text]), ...(t.mechanic === 'UI_MAP_OUTLINE_PUZZLE' ? (t.payload?.items ?? []).map((it) => [`piece ${it.id}`, it.label]) : []), ...(t.hints ?? []).map((h) => [`hint ${h.n}`, h.text]), ...(t.facts ?? []).map((f, i) => [`fact ${i + 1}`, f.text])];
     for (const [what, text] of texts) {
       for (const lang of langs) {
         const s = text?.[lang];
@@ -206,6 +206,18 @@ export function checkPack({ passport, tasks, problems }, { sides = false } = {})
       const drops = Object.values(recipe).reduce((a, b) => a + b, 0);
       if (!drops || drops > maxDrops) say(t.id, `recipe has ${drops} drops, the bowl holds ${maxDrops}`);
       if (!/^#[0-9A-F]{6}$/i.test(t.payload?.target?.hex ?? '')) say(t.id, 'target has no hex');
+    } else if (t.mechanic === 'UI_MAP_OUTLINE_PUZZLE') {
+      // every piece has its slot, and the hints' boards name pieces of this map
+      const { slots = [], items = [], outline } = t.payload ?? {};
+      if (!outline) say(t.id, 'no outline');
+      const ids = items.map((it) => it.id);
+      if (ids.length < 2) say(t.id, `${ids.length} pieces, needs at least 2`);
+      if (new Set(ids).size !== ids.length) say(t.id, 'two pieces share an id');
+      if (slots.length !== ids.length || slots.some((sl) => !ids.includes(sl))) say(t.id, 'slots and pieces differ');
+      for (const h of t.hints ?? []) {
+        const named = h.board?.match(/^(?:pulse:|arrow:)([^-]+)/)?.[1];
+        if (named && !ids.includes(named)) say(t.id, `hint ${h.n} names ${named}, not a piece`);
+      }
     } else if (!t.payload?.options?.some((o) => o.id === t.payload.correctId)) say(t.id, `correctId ${t.payload?.correctId} is not an option`);
     const hints = t.hints ?? [];
     if (hints.length !== 3) say(t.id, `${hints.length} hints, needs 3`);
@@ -266,12 +278,29 @@ function mixRow(t) {
   return row;
 }
 
+/**
+ * A task of the map puzzle (UI_MAP_OUTLINE_PUZZLE) in the code: the map it is
+ * laid on (`outline` — its drawing is made apart, from Natural Earth), its
+ * pieces with their looks (`style`), and what each hint does on the board
+ * (`pulse:<piece>`, `arrow:<piece>-><slot>`, `ghost:answer`).
+ */
+function puzzleRow(t) {
+  const row = { id: t.id, key: t.key, level: t.level, outline: t.payload.outline, pieces: t.payload.items.map((it) => [it.id, it.style]) };
+  row.board = t.hints.map((h) => h.board);
+  if (t.own) row.own = true;
+  const ownFacts = ownFactsOf(t);
+  if (ownFacts.length) row.ownFacts = ownFacts;
+  return row;
+}
+
 function importPack(pack, { subject, game, sides }) {
   const { passport, tasks } = pack;
   const title = readFileSync(process.argv[3], 'utf8').match(/^# (.+)$/m)?.[1] ?? game;
   const mixer = tasks.every((t) => t.mechanic === 'UI_COLOR_MIX');
+  const puzzle = tasks.every((t) => t.mechanic === 'UI_MAP_OUTLINE_PUZZLE');
   const rows = tasks.map((t) => {
     if (mixer) return `  ${literal(mixRow(t))},`;
+    if (puzzle) return `  ${literal(puzzleRow(t))},`;
     const options = t.payload.options.map((o) => (LETTERLESS.test(o.text[passport.main]) ? { id: o.id, glyph: o.text[passport.main] } : { id: o.id, ...(o.emoji ? { emoji: o.emoji } : {}) }));
     const board = t.hints.map((h) => (h.board === `pulse:${t.payload.correctId}` || h.board === 'pulse:answer' ? 'pulse' : h.board === 'narrow' ? 'narrow' : null));
     const row = { id: t.id, key: t.key, level: t.level, options, correctId: t.payload.correctId, board };
@@ -285,10 +314,10 @@ function importPack(pack, { subject, game, sides }) {
     if (ownFacts.length) row.ownFacts = ownFacts;
     return `  ${literal(row)},`;
   });
-  const type = mixer ? 'PackColorMix' : sides ? 'PackComparison' : 'PackTask';
+  const type = mixer ? 'PackColorMix' : puzzle ? 'PackMapPuzzle' : sides ? 'PackComparison' : 'PackTask';
   const ts = `import type { ${type} } from '@/core/game/content/pack';
 
-/** «${title.replace(/^\p{Extended_Pictographic}\s*/u, '')}» — made by scripts/pack.mjs from its content pack; do not edit by hand. */
+/** «${title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]*/u, '')}» — made by scripts/pack.mjs from its content pack; do not edit by hand. */
 export const TASKS: ${type}[] = [
 ${rows.join('\n')}
 ];
@@ -304,6 +333,7 @@ ${rows.join('\n')}
     for (const t of tasks) {
       const entry = { prompt: localNumbers(t.prompt[lang], lang) };
       if (t.payload.target?.name) entry.name = t.payload.target.name[lang];
+      if (puzzle) entry.pieces = Object.fromEntries(t.payload.items.map((it) => [it.id, localNumbers(it.label[lang], lang)]));
       const options = Object.fromEntries((t.payload.options ?? []).filter((o) => !LETTERLESS.test(o.text[passport.main])).map((o) => [o.id, localNumbers(o.text[lang], lang)]));
       if (Object.keys(options).length) entry.options = options;
       entry.hints = t.hints.map((h) => localNumbers(h.text[lang], lang));

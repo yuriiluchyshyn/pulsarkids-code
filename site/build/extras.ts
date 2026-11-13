@@ -187,14 +187,12 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     const signup = `${urls.parents}/parent-login${queryOfSource({ source: 'printable', medium: 'print' })}&${SIGNUP_PARAM}=1`;
     const words = {
       age: m('age'),
-      level: { math: Object.fromEntries([1, 2, 3, 4, 5].map((d) => [d, m(`level.math.${d}`)])), flags: Object.fromEntries([1, 2, 3, 4, 5].map((d) => [d, m(`level.flags.${d}`)])) },
       title: { math: m('mathTitle'), flags: m('flagsTitle') },
       flagsAsk: m('flagsAsk'),
       answers: say('sheets.answers'),
       name: `${say('sheets.name')}:`,
       date: m('date'),
       time: m('time'),
-      scan: m('scan'),
       again: { math: say('sheets.new'), flags: m('againFlags') },
     };
     const label = (text: string): string => `<h2 class="pm-label">${esc(text)}</h2>`;
@@ -210,9 +208,6 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       label(m('difficulty')),
       `<input class="pm-slider" type="range" min="1" max="5" step="1" value="2" data-pm-difficulty aria-label="${esc(m('difficulty'))}" />`,
       `<div class="pm-ticks" aria-hidden="true">${ticks}</div>`,
-      `<p class="pm-age-line" data-pm-age-line>${esc(m('age', { age: ages[2] }))}</p>`,
-      `<p class="pm-hint" data-pm-level>${esc(m('level.math.2'))}</p>`,
-      `<div data-pm-only="math">${label(m('format'))}<div class="pm-chips"><button type="button" class="pm-chip" data-pm-format="row" aria-pressed="true">${esc(m('formatRow'))}</button><button type="button" class="pm-chip" data-pm-format="column" aria-pressed="false">${esc(m('formatColumn'))}</button></div></div>`,
       label(m('pages')),
       `<div class="pm-stepper"><input type="number" inputmode="numeric" min="1" max="10" step="1" value="1" data-pm-pages aria-label="${esc(m('pages'))}" /><div class="pm-arrows"><button type="button" data-pm-step="1" aria-label="+1">▲</button><button type="button" data-pm-step="-1" aria-label="−1" disabled>▼</button></div></div>`,
       `<p class="pm-hint">${esc(m('pagesHint', { max: 10 }))}</p>`,
@@ -232,7 +227,6 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
   const sheets = (): GamesPage => {
     const slug = 'worksheets/';
     const trail = crumbs([[say('sheets.all'), null]]);
-    const list = SHEETS.map((topic) => `<article class="card card-game"><div class="icon emoji" aria-hidden="true">📝</div><div class="card-body"><h3><a href="${at(`worksheets/${topic.id}/`)}">${esc(sheetTitle(topic))}</a></h3><p>${esc(say(`sheets.topics.${topic.id}.description`))}</p><span class="tag">${esc(translate(lang, 'catalog.agesValue', { from: topic.ages[0], to: topic.ages[1] }))}</span></div></article>`);
     return {
       ...base,
       ...stamp,
@@ -247,9 +241,8 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
         `<h1>${esc(say('sheets.title'))}</h1>`,
         `<p class="lead">${esc(say('sheets.maker.lead'))}</p>`,
         maker(),
-        `<section><h2>${esc(say('sheets.maker.ready'))}</h2><p class="lead">${esc(say('sheets.lead'))}</p><div class="grid">${list.join('')}</div></section>`,
       ].join('\n'),
-      markdown: [`# ${say('sheets.title')}`, '', say('sheets.maker.lead'), '', `## ${say('sheets.maker.ready')}`, '', say('sheets.lead'), '', ...SHEETS.map((topic) => `- [${sheetTitle(topic)}](${absolute(`worksheets/${topic.id}/`)}): ${say(`sheets.topics.${topic.id}.description`)}`), ''].join('\n'),
+      markdown: [`# ${say('sheets.title')}`, '', say('sheets.maker.lead'), '', ...SHEETS.map((topic) => `- [${sheetTitle(topic)}](${absolute(`worksheets/${topic.id}/`)}): ${say(`sheets.topics.${topic.id}.description`)}`), ''].join('\n'),
       ld: [{ '@type': 'CollectionPage', '@id': `${absolute(slug)}#webpage`, name: say('sheets.title'), url: absolute(slug), inLanguage: lang, isPartOf: website, ...datesLd(stamp), mainEntity: { '@type': 'ItemList', itemListElement: SHEETS.map((topic, i) => ({ '@type': 'ListItem', position: i + 1, name: sheetTitle(topic), url: absolute(`worksheets/${topic.id}/`) })) } }, trail.ld],
     };
   };

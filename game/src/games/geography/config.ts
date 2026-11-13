@@ -1,7 +1,7 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import { V4_RELEASE, type GameCard, type SubjectDef } from '../shared/templateModule';
 import { COUNTRIES } from './content/countries';
-import { FLAG_STEPS, BIOME_STEPS, OCEAN_STEPS, CAPITALS, CAPITAL_STEPS, TIME_STEPS, ZONE_ANIMALS } from './tasks';
+import { FLAG_STEPS, PUZZLE_STEPS, BIOME_STEPS, OCEAN_STEPS, CAPITALS, CAPITAL_STEPS, ZONE_ANIMALS } from './tasks';
 import { geographyTexts } from './grammar';
 import { fill } from '@/core/language/fill';
 import TEXTS from '@/locales/app/uk/games/geography.json';
@@ -45,11 +45,13 @@ export const GAMES: GameCard[] = [
     icon: '🗺️',
     blurb: J.GAMES.continents.blurb,
     intro: J.GAMES.continents.intro,
-    steps: 12,
-    difficulty: 2,
+    // The content pack «Склади Карту» (`content/continents.ts`): 50 steps, 300 maps.
+    steps: PUZZLE_STEPS,
+    difficulty: [1, 3],
     publishDate: V4_RELEASE,
     tasksPerLevel: 10,
-    mechanics: Mechanics.MapPuzzle,
+    mechanics: Mechanics.MapOutlinePuzzle,
+    hasText: true,
   },
   {
     id: 'biomes',
@@ -89,21 +91,6 @@ export const GAMES: GameCard[] = [
     blurb: fill(J.GAMES.capitals.blurb, { length: CAPITALS.length }),
     intro: J.GAMES.capitals.intro,
     steps: CAPITAL_STEPS,
-    difficulty: [2, 3],
-    publishDate: V4_RELEASE,
-    tasksPerLevel: 10,
-    mechanics: Mechanics.GridChoice,
-    hasText: true,
-  },
-  {
-    id: 'time',
-    langs: geographyTexts.langs,
-    gameId: 'geo_day_night_time',
-    label: J.GAMES.time.label,
-    icon: '🌐',
-    blurb: J.GAMES.time.blurb,
-    intro: J.GAMES.time.intro,
-    steps: TIME_STEPS,
     difficulty: [2, 3],
     publishDate: V4_RELEASE,
     tasksPerLevel: 10,

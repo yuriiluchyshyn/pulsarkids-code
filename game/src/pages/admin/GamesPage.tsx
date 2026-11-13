@@ -29,6 +29,7 @@ const MECHANICS: Record<MechanicsType, string> = {
   [Mechanics.ColorMix]: 'Змішування фарб',
   [Mechanics.LetterGrid]: 'Таблиця літер',
   [Mechanics.WordSearch]: 'Пошук слів',
+  [Mechanics.MapOutlinePuzzle]: 'Пазл карти',
   [Mechanics.Journal]: 'Щоденник спостережень',
 };
 

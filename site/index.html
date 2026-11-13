@@ -128,7 +128,7 @@
              the game's bare address would send a visitor without a session to the parents' login. -->
         <div class="bar-actions">
           <!-- The sheets to print (PRD v4.1 §4.5): always in the bar, on a phone too; the sheets are made by the game, free for everyone. -->
-          <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printables}}</span></a>
+          <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printablesShort}}</span></a>
           <!-- The two doors are one button: «Sign in» → the parent's account or the child's. -->
           <details class="signin">
             <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
@@ -142,6 +142,24 @@
             <ul>
               {{@langLinks}}
             </ul>
+          </details>
+          <!-- On a phone the bar keeps the logo and «Sign in»; everything else is behind ☰ (src/styles/menu.css). -->
+          <details class="menu">
+            <summary class="menu-btn" aria-label="{{header.menu}}"><span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span></summary>
+            <div class="menu-panel">
+              <a class="menu-item" href="#about">{{nav.about}}</a>
+              <a class="menu-item" href="#games">{{nav.games}}</a>
+              <a class="menu-item" href="#parents">{{nav.parents}}</a>
+              <a class="menu-item" href="/{{@home}}pricing/" data-pricing-link hidden>{{nav.pricing}}</a>
+              <hr />
+              <a class="menu-item" href="/{{@home}}worksheets/"><span class="emoji" aria-hidden="true">🖨</span> {{header.printables}}</a>
+              <a class="menu-item" href="/{{@home}}games/"><span class="emoji" aria-hidden="true">🎮</span> {{catalog.all}}</a>
+              <a class="menu-item" href="/{{@home}}faq/"><span class="emoji" aria-hidden="true">💬</span> {{faqPage.link}}</a>
+              <p class="menu-head">{{lang.label}}</p>
+              <ul class="menu-langs">
+                {{@langLinks}}
+              </ul>
+            </div>
           </details>
         </div>
       </div>
@@ -186,38 +204,38 @@
           </p>
           <div class="grid grid-three">
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🤗</div>
+              <div class="icon" aria-hidden="true">{{@featHint}}</div>
               <h3>{{about.hint.title}}</h3>
               <p>
                 {{about.hint.text}}
               </p>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🔊</div>
+              <div class="icon" aria-hidden="true">{{@featVoice}}</div>
               <h3>{{about.voice.title}}</h3>
               <p>
                 {{about.voice.text}}
               </p>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🪜</div>
+              <div class="icon" aria-hidden="true">{{@featSteps}}</div>
               <h3>{{about.steps.title}}</h3>
               <p>
                 {{about.steps.text}}
               </p>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🛡️</div>
+              <div class="icon" aria-hidden="true">{{@featFree}}</div>
               <h3>{{about.ads.title}}</h3>
               <p>{{about.ads.text}}</p>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🌙</div>
+              <div class="icon" aria-hidden="true">{{@featSessions}}</div>
               <h3>{{about.window.title}}</h3>
               <p>{{about.window.text}}</p>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">😴</div>
+              <div class="icon" aria-hidden="true">{{@featRest}}</div>
               <h3>{{about.exit.title}}</h3>
               <p>{{about.exit.text}}</p>
             </article>
@@ -360,24 +378,24 @@
           <p class="sub">{{parents.sub}}</p>
           <div class="grid">
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">⏳</div>
+              <div class="icon" aria-hidden="true">{{@featTime}}</div>
               <h3>{{parents.time.title}}</h3>
               <p>
                 {{parents.time.text}}
               </p>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">👧</div>
+              <div class="icon" aria-hidden="true">{{@featChildren}}</div>
               <h3>{{parents.children.title}}</h3>
               <p>{{parents.children.text}}</p>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🎁</div>
+              <div class="icon" aria-hidden="true">{{@featGoals}}</div>
               <h3>{{parents.goals.title}}</h3>
               <p>{{parents.goals.text}}</p>
             </article>
             <article class="card">
-              <div class="icon emoji" aria-hidden="true">🔧</div>
+              <div class="icon" aria-hidden="true">{{@featSettings}}</div>
               <h3>{{parents.settings.title}}</h3>
               <p>{{parents.settings.text}}</p>
             </article>

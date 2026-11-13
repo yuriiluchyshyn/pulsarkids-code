@@ -133,7 +133,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
 
   // The rest screen: when the tank just ran dry, or the child arrived during a cooldown.
   const restOverlay = blocked ? <Cutscene playScene={rest.open} ready={rest.screen.ready} onResume={rest.resume} onExit={onExit} /> : null;
-  const header = <GameHeader phase={phase} icon={module.icon} label={subLabel} session={session} progress={progress} onExit={onExit} />;
+  const header = <GameHeader phase={phase} galaxy={module.id} icon={module.icon} label={subLabel} session={session} progress={progress} onExit={onExit} />;
 
   if (phase === 'intro') {
     const startGame = () => {

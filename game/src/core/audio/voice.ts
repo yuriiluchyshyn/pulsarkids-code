@@ -25,10 +25,40 @@ import type { VoiceChannel } from './voiceChannels';
  * - **The parent's switches are checked here.** `say` looks at the master
  *   switch and the channel itself.
  *
+ * - **A tap on a text cuts the game's phrase — unless it is firm.** The child
+ *   asked to hear something (Tap-to-Read), so a task being read out, an intro,
+ *   a name gives way. A help and a fact are said to their end: their callers
+ *   mark them `{ firm: true }` (a phrase on the `hint` channel is firm by itself).
+ *
  * A phrase's `onEnd` fires exactly once however it ends — spoken to the end,
  * cut off by any of the above, or never started — so a screen that waits for
  * it cannot get stuck.
  */
+
+/** How a phrase is said. */
+export interface SayOptions {
+  /** A tap on a text must not cut it (a help, a fact the level waits for). */
+  firm?: boolean;
+}
+
+/** The phrase in progress: its number and whether it is firm. */
+let phrase = 0;
+let firmPhrase = 0;
+
+/** Starts a phrase through the engine, remembering whether it is firm until it is over. */
+function start(text: string, onEnd: (() => void) | undefined, lang: SpeechLang | undefined, firm: boolean): void {
+  const mine = ++phrase;
+  firmPhrase = firm ? mine : 0;
+  speechEngine.speak(
+    text,
+    () => {
+      if (firmPhrase === mine) firmPhrase = 0;
+      onEnd?.();
+    },
+    lang,
+  );
+}
+
 export const voice = {
   get supported(): boolean {
     return speechEngine.supported;
@@ -45,7 +75,7 @@ export const voice = {
    * sounding. `lang` — the language the text is in, when it is not the voice's own.
    */
   say(text: string, channel?: VoiceChannel, lang?: SpeechLang): void {
-    if (voice.allowed(channel)) speechEngine.speak(text, undefined, lang);
+    if (voice.allowed(channel)) start(text, undefined, lang, channel === 'hint');
   },
 
   /**
@@ -53,8 +83,8 @@ export const voice = {
    * the switches itself and waits for the last word (a fact, the win screen,
    * a card read in another language).
    */
-  speak(text: string, onEnd?: () => void, lang?: SpeechLang): void {
-    speechEngine.speak(text, onEnd, lang);
+  speak(text: string, onEnd?: () => void, lang?: SpeechLang, options?: SayOptions): void {
+    start(text, onEnd, lang, options?.firm ?? false);
   },
 
   /**
@@ -78,6 +108,11 @@ export const voice = {
   /** Something is being said right now. */
   get busy(): boolean {
     return speechEngine.busy;
+  },
+
+  /** What is being said now must be let finish: a help, a fact (see `SayOptions.firm`). */
+  get firm(): boolean {
+    return firmPhrase !== 0 && speechEngine.busy;
   },
 
   /** Silence, now. Safe to call when nothing is sounding. */

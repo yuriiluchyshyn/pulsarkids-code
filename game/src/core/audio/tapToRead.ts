@@ -12,9 +12,17 @@ import { voice } from './voice';
  *   does its own job. `data-no-read` opts a piece of text out.
  * - **What is said** is the element's `data-read` when it has one (a spoken form
  *   that differs from the written one), else its visible text.
- * - **A new tap cuts the phrase of the tap before** (`voice.speak` cancels).
- *   A phrase the GAME is saying (a task, a help) is left to its end — the
- *   product's rule «a help that has started being said is said to its end».
+ * - **What is read is what is under the finger** — also a word drawn in an SVG
+ *   (a clock's numbers, a label on a picture), and a text that lets taps pass
+ *   through it (`pointer-events: none`, so the tap lands on what is behind it).
+ * - **A tap is a finger put down and lifted in place** (`pointerdown` →
+ *   `pointerup`, not `click`): iOS Safari sends no `click` for a tap on plain
+ *   text unless something on the way listens to it, so text in a sheet portalled
+ *   to `<body>` stayed silent; a scroll or a drag is not a tap.
+ * - **A new tap cuts whatever is being said** — the phrase of the tap before, a
+ *   task being read out, an intro, a name. Only a firm phrase is left to its end
+ *   (`voice.firm`: a help, a fact — «a help that has started being said is said
+ *   to its end»); a tap meanwhile reads nothing.
  * - **Feedback**: the text gets a soft golden ring while it is read
  *   (`.tap-reading` in `styles/global.css`).
  *
@@ -54,6 +62,13 @@ const TEXTS = 'h1,h2,h3,h4,h5,h6,p,label,li,dt,dd,figcaption,caption,th,td,[data
 /** Longer than this is not a label but a page — not read by a tap. */
 const MAX_CHARS = 600;
 
+/** A finger that moved further than this (px) or stayed longer than this (ms) did not tap. */
+const TAP_SLOP_PX = 12;
+const TAP_MAX_MS = 900;
+
+/** How many text nodes are looked through for the one under the finger. */
+const MAX_NODES = 400;
+
 const READING_CLASS = 'tap-reading';
 
 /** The control a tap on `target` belongs to, if any (pure of React; exported for tests in a DOM). */
@@ -65,18 +80,42 @@ export function controlOf(target: Element): Element | null {
   return cursor === 'pointer' || cursor === 'grab' || cursor === 'grabbing' ? target : null;
 }
 
-/** The text element a tap on `target` reads, if any. */
-export function readableOf(target: Element): HTMLElement | null {
-  const text = target.closest<HTMLElement>(TEXTS);
-  if (text) return text;
-  // A bare `<span>` / `<div>` with words of its own (a badge, a number).
-  const own = Array.from(target.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
-  return own && target instanceof HTMLElement ? target : null;
+/** `el` has words of its own, not only in its children (a badge, a number). */
+function hasOwnWords(el: Element): boolean {
+  return Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+}
+
+/** The text element `target` is a part of, if any. */
+function textOf(target: Element): Element | null {
+  return target.closest(TEXTS) ?? target.closest('text') ?? (hasOwnWords(target) ? target : null);
+}
+
+/**
+ * The words lying under the point (x, y) inside `box` — for a text that lets taps
+ * through (`pointer-events: none`), whose tap lands on the box behind it.
+ */
+function textUnder(box: Element, x: number, y: number): Element | null {
+  const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walker.nextNode(), seen = 0; n && seen < MAX_NODES; n = walker.nextNode(), seen++) {
+    if (!n.textContent?.trim()) continue;
+    range.selectNodeContents(n);
+    const hit = Array.from(range.getClientRects()).some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+    if (hit && n.parentElement) return textOf(n.parentElement) ?? n.parentElement;
+  }
+  return null;
+}
+
+/** The text element a tap on `target` at (x, y) reads, if any. */
+export function readableOf(target: Element, x?: number, y?: number): Element | null {
+  return textOf(target) ?? (x !== undefined && y !== undefined ? textUnder(target, x, y) : null);
 }
 
 /** What is said for `el`: its spoken form, else what is seen. */
-export function wordsOf(el: HTMLElement): string {
-  return (el.dataset.read ?? el.innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
+export function wordsOf(el: Element): string {
+  const said = (el as HTMLElement | SVGElement).dataset?.read;
+  const seen = el instanceof HTMLElement ? el.innerText : el.textContent;
+  return (said ?? seen ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
 /** The language a piece of text is in: its own `lang`, else the page's. */
@@ -85,9 +124,7 @@ function langOf(el: Element): LangCode {
   return isLang(code) ? code : DEFAULT_LANG;
 }
 
-let lit: HTMLElement | null = null;
-/** The phrase of the latest tap, while it sounds (0 — none). */
-let reading = 0;
+let lit: Element | null = null;
 let taps = 0;
 
 function unlight(): void {
@@ -95,19 +132,18 @@ function unlight(): void {
   lit = null;
 }
 
-function onTap(event: MouseEvent): void {
-  const target = event.target;
-  if (!(target instanceof Element) || event.button !== 0) return;
+/** Reads the text under a tap on `target` at (x, y), if there is one to read. */
+function readAt(target: Element, x: number, y: number): void {
   // Text being selected is not a tap.
   if (window.getSelection()?.toString()) return;
   if (controlOf(target)) return;
-  const el = readableOf(target);
+  const el = readableOf(target, x, y);
   if (!el || el.closest(CONTROLS)) return;
   const words = wordsOf(el);
   if (!words || words.length > MAX_CHARS || !/\p{L}|\p{N}/u.test(words)) return;
   if (!voice.allowed()) return;
-  // The game's own phrase (a task, a help) is said to its end; a phrase of an earlier tap is cut.
-  if (voice.busy && reading === 0) return;
+  // A help or a fact is said to its end; anything else gives way to what the child asked to hear.
+  if (voice.firm) return;
   unlight();
   lit = el;
   el.classList.add(READING_CLASS);
@@ -116,22 +152,46 @@ function onTap(event: MouseEvent): void {
     words,
     () => {
       // A cut phrase reports its end when the next one starts: only the latest tap's end counts.
-      if (tap !== taps) return;
-      reading = 0;
-      if (lit === el) unlight();
+      if (tap === taps && lit === el) unlight();
     },
     langOf(el),
   );
-  if (tap === taps && voice.busy) reading = tap;
+}
+
+/** Where the finger went down — a tap only if it is lifted near there, soon. */
+let down: { id: number; target: Element; x: number; y: number; at: number } | null = null;
+
+function onDown(event: PointerEvent): void {
+  down = null;
+  if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+  if (!(event.target instanceof Element)) return;
+  down = { id: event.pointerId, target: event.target, x: event.clientX, y: event.clientY, at: event.timeStamp };
+}
+
+function onUp(event: PointerEvent): void {
+  const tap = down;
+  down = null;
+  if (!tap || tap.id !== event.pointerId || !tap.target.isConnected) return;
+  if (Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > TAP_SLOP_PX || event.timeStamp - tap.at > TAP_MAX_MS) return;
+  readAt(tap.target, tap.x, tap.y);
+}
+
+function onCancel(): void {
+  down = null;
 }
 
 /** Turns tap-to-read on while `enabled` (the child's screens). */
 export function useTapToRead(enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return;
-    document.addEventListener('click', onTap);
+    document.addEventListener('pointerdown', onDown, { passive: true });
+    document.addEventListener('pointerup', onUp, { passive: true });
+    document.addEventListener('pointercancel', onCancel, { passive: true });
     return () => {
-      document.removeEventListener('click', onTap);
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onCancel);
+      down = null;
       unlight();
     };
   }, [enabled]);

@@ -2820,42 +2820,50 @@
     "sub": "continents",
     "icon": "🗺️",
     "title": "Ułóż mapę",
-    "blurb": "Rozstaw zwierzęta i flagi na kontynentach",
-    "intro": "Na Ziemi jest siedem kontynentów. Przeciągnij zwierzątko albo flagę na ten kontynent, na którym jest ich dom.",
+    "blurb": "Układaj prawdziwe mapy z kolorowych elementów: półkule i bieguny, kontynenty, oceany i morza, wyspy, góry i rzeki, cuda przyrody, kraje w barwach flag i stolice z ich zabytkami — 300 układanek od 2 do 8 elementów",
+    "intro": "Przed tobą mapa z konturami, a na dole czekają kolorowe elementy. Przeciągnij każdy element na jego kontur, a mapa się złoży! Dotknij elementu, żeby usłyszeć jego nazwę.",
     "stars": [
-     2,
-     2
+     1,
+     3
     ],
     "kind": "path",
-    "steps": 12,
+    "steps": 50,
     "tasksPerLevel": 10,
     "mechanics": [
-     "UI_MAP_PUZZLE"
+     "UI_MAP_OUTLINE_PUZZLE"
     ],
     "samples": [
      {
       "step": 1,
-      "prompt": "Gdzie mieszka lew? Przeciągnij na mapę.",
-      "picture": {
-       "emoji": "🦁",
-       "art": "map:continents"
-      }
+      "prompt": "Złóż mapę Ukrainy z prawego i lewego brzegu Dniepru.",
+      "board": [
+       "Prawobrzeże",
+       "Lewobrzeże"
+      ]
      },
      {
-      "step": 6,
-      "prompt": "Czechy — na którym to kontynencie? Przeciągnij flagę.",
-      "picture": {
-       "emoji": "🇨🇿",
-       "art": "map:continents"
-      }
+      "step": 25,
+      "prompt": "Złóż wielkie jeziora Afryki Wschodniej: Turkana, Wiktorii, Tanganika i Niasa (Malawi).",
+      "board": [
+       "Jezioro Turkana",
+       "Jezioro Wiktorii (Owalne)",
+       "Jezioro Tanganika",
+       "Jezioro Niasa (Malawi)"
+      ]
      },
      {
-      "step": 12,
-      "prompt": "Pakistan — na którym to kontynencie? Przeciągnij flagę.",
-      "picture": {
-       "emoji": "🇵🇰",
-       "art": "map:continents"
-      }
+      "step": 50,
+      "prompt": "Gratulacje na mecie! Złóż Główny Globus Odkrywcy z ośmiu najważniejszych symboli wszystkich kontynentów i oceanów!",
+      "board": [
+       "Antarktyda (Biegun)",
+       "Ameryka Północna",
+       "Azja (Everest i Wielki Mur)",
+       "Ameryka Południowa",
+       "Afryka (Sahara i Nil)",
+       "Europa (Kijów, Paryż, Karpaty)",
+       "Australia i Oceania",
+       "Wszechocean (5 oceanów)"
+      ]
      }
     ]
    },
@@ -3152,126 +3160,6 @@
        "🇦🇷 Argentyna",
        "🇪🇹 Etiopia",
        "🇪🇸 Hiszpania"
-      ]
-     }
-    ]
-   },
-   {
-    "id": "geography:time",
-    "sub": "time",
-    "icon": "🌐",
-    "title": "Dzień, noc i różnica czasu",
-    "blurb": "Dlaczego w jednych miastach jest dzień, kiedy w innych noc, i która jest tam godzina",
-    "intro": "Ziemia się obraca, a Słońce oświetla raz jedną jej stronę, raz drugą. Dlatego kiedy u nas jest dzień, gdzieś daleko jest noc. Sprawdźmy, gdzie teraz jest dzień, a gdzie noc, i która godzina jest w różnych miastach świata!",
-    "stars": [
-     2,
-     3
-    ],
-    "kind": "path",
-    "steps": 10,
-    "tasksPerLevel": 10,
-    "mechanics": [
-     "UI_GRID_CHOICE"
-    ],
-    "samples": [
-     {
-      "step": 1,
-      "prompt": "W Kijowie jest teraz noc. A co w Los Angeles?",
-      "picture": {
-       "emoji": "🌍🌙",
-       "caption": "Kijów: noc"
-      },
-      "cards": [
-       {
-        "emoji": "☀️",
-        "label": "Dzień",
-        "right": true
-       },
-       {
-        "emoji": "🌙",
-        "label": "Noc"
-       }
-      ],
-      "right": "☀️ Dzień",
-      "answers": [
-       "☀️ Dzień",
-       "🌙 Noc"
-      ]
-     },
-     {
-      "step": 5,
-      "prompt": "W Kijowie jest 14:00. W Warszawie jest o 1 godzinę wcześniej niż w Kijowie. Która godzina jest w Warszawie?",
-      "picture": {
-       "emoji": "🕰️",
-       "caption": "Kijów — 14:00"
-      },
-      "cards": [
-       {
-        "glyphs": [
-         "12:00"
-        ]
-       },
-       {
-        "glyphs": [
-         "15:00"
-        ]
-       },
-       {
-        "glyphs": [
-         "13:00"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "14:00"
-        ]
-       }
-      ],
-      "right": "13:00",
-      "answers": [
-       "12:00",
-       "15:00",
-       "13:00",
-       "14:00"
-      ]
-     },
-     {
-      "step": 10,
-      "prompt": "W Kijowie jest 7:00. Zimą w Tokio jest o 7 godzin później niż w Kijowie. Która godzina jest w Tokio?",
-      "picture": {
-       "emoji": "🕰️",
-       "caption": "Kijów — 7:00"
-      },
-      "cards": [
-       {
-        "glyphs": [
-         "7:00"
-        ]
-       },
-       {
-        "glyphs": [
-         "14:00"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "15:00"
-        ]
-       },
-       {
-        "glyphs": [
-         "0:00"
-        ]
-       }
-      ],
-      "right": "14:00",
-      "answers": [
-       "7:00",
-       "14:00",
-       "15:00",
-       "0:00"
       ]
      }
     ]

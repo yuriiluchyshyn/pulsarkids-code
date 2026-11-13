@@ -4,6 +4,14 @@
 //
 //   npm run check:content
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+/** The drawings of «Склади Карту», a stage at a time (`core/game/templates/mapArt`). */
+const mapStages = new Map();
+const mapStage = (stage) => {
+  if (!mapStages.has(stage)) mapStages.set(stage, JSON.parse(readFileSync(new URL(`../src/core/game/templates/mapArt/s${stage}.json`, import.meta.url), 'utf8')));
+  return mapStages.get(stage);
+};
 import { createServer } from 'vite';
 
 const server = await createServer({
@@ -434,6 +442,18 @@ function checkPayload(p, validate) {
       assert.ok(validate.isMixed({ drops: p.recipe, glitter: p.target.glitter ?? null }, { recipe: p.recipe, color: p.target.color, glitter: p.target.glitter ?? null }, tubes), 'the recipe does not make the sample');
       assert.equal(p.boards.length, (p.hints ?? []).length, 'a hint has no picture on the board');
       assert.ok(p.target.name && p.target.emoji, 'the sample has no name or picture');
+      break;
+    }
+    case 'UI_MAP_OUTLINE_PUZZLE': {
+      const ids = p.pieces.map((x) => x.id);
+      unique(ids, 'pieces');
+      assert.ok(ids.length >= 2 && ids.length <= 8, `bad piece count ${ids.length}`);
+      for (const piece of p.pieces) assert.ok(piece.label && /^#[0-9a-f]{6}$/i.test(piece.paint.fill), `piece ${piece.id} has no name or colour`);
+      // Its drawing is in the stage's file, with an outline for every piece.
+      const drawing = mapStage(p.stage)[p.outline];
+      assert.ok(drawing, `no drawing ${p.outline} in mapArt/s${p.stage}.json`);
+      for (const id of ids) assert.ok(drawing.pieces[id], `${p.outline} has no outline for ${id}`);
+      assert.equal(p.boards.length, (p.hints ?? []).length, 'a hint has no picture on the board');
       break;
     }
     case 'UI_WORD_SEARCH': {

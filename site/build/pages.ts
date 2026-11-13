@@ -1,4 +1,5 @@
 import { createTranslator, type Dict, type Params } from '@pulsar/i18n';
+import { FEATURE_ICON_IDS, featureIconSvg } from './featureIcons.ts';
 import { backArrowSvg, childSvg, parentsSvg } from '@pulsar/brand/icons';
 import { GALAXY_ICON_IDS, galaxyIconSvg } from '@pulsar/brand/galaxies';
 import { CONTACT_EMAIL, type PublicUrls } from '@pulsar/platform';
@@ -45,6 +46,7 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@backIcon}}                                               the drawn «back» arrow (`@pulsar/brand/icons`) — never an emoji or «←»
  *   {{@parentsIcon}} {{@childIcon}}                             the drawn «parents» (a grown-up and a child) and «child» — never 👨‍👩‍👧
  *   {{@iconMath}} {{@iconLanguage}} …                            a galaxy's drawn planet (`@pulsar/brand/galaxies`) — never its emoji
+ *   {{@featHint}} {{@featTime}} …                               the drawn icon of a card of the main page (`featureIcons.ts`) — never an emoji
  *   {{@gamesCount}} {{@levelsCount}} {{@galaxiesCount}}         how many games, steps and galaxies the language has (`@pulsar/catalog`)
  *   {{@countMath}} {{@countArt}} …                              how many games a galaxy has, in words («14 ігор»), one fact per galaxy of the catalogue
  *
@@ -54,6 +56,7 @@ import type { Catalog } from '../src/plans.ts';
  * changes what the site says about it (`build/games.ts`, `catalogNumbers`).
  *   {{@docTitle}} {{@docDescription}} {{@docBody}} {{@docUpdatedIso}}   `legal.html` only: the text it holds
  *   {{@pageTitle}} {{@pageDescription}} {{@pageBody}} {{@ld}}           `games.html` and `pricing.html` only: the page it holds
+ *   {{@pageKind}}                                               `games.html` only: what kind of page it is (`GamesPageKind`)
  *   {{@pricingWords}}                                           the words of the window of prices (every page can open it)
  *   {{@updatedIso}}                                             when the page last changed (structured data only)
  *   {{@version}} {{@release}} {{@releaseIso}}                    the release, shown in the footer only (`src/release.ts`)
@@ -165,6 +168,8 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     childIcon: childSvg(),
     // Each galaxy's drawn planet: `{{@iconMath}}`, `{{@iconScience}}` …
     ...Object.fromEntries(GALAXY_ICON_IDS.map((id) => [`icon${id[0].toUpperCase()}${id.slice(1)}`, galaxyIconSvg(id)])),
+    // The drawn icons of the main page's cards: `{{@featHint}}`, `{{@featTime}}` … (`featureIcons.ts`).
+    ...Object.fromEntries(FEATURE_ICON_IDS.map((id) => [`feat${id[0].toUpperCase()}${id.slice(1)}`, featureIconSvg(id)])),
     // How many games, steps and galaxies there are — counted from the game's own catalogue, never typed: they change with the game.
     gamesCount: String(counted.params.games),
     levelsCount: String(counted.params.levels),
@@ -228,6 +233,8 @@ export function renderGamesPage(template: string, lang: SiteLang, page: GamesPag
     langs: page.langs,
     facts: {
       pageBody: page.body,
+      // What kind of page it is, for what differs by kind in the template (the questions page has a short footer).
+      pageKind: page.kind,
       ld,
       pageRobots: page.index ? 'index, follow, max-image-preview:large' : 'noindex, follow',
       // A game's own picture (`scripts/og-images.ts`) is as big as the site's.

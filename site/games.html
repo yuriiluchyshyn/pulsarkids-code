@@ -42,7 +42,7 @@
         </a>
         <div class="bar-actions">
           <!-- The sheets to print (PRD v4.1 §4.5): always in the bar, on a phone too; the sheets are made by the game, free for everyone. -->
-          <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printables}}</span></a>
+          <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printablesShort}}</span></a>
           <!-- The two doors are one button: «Sign in» → the parent's account or the child's. -->
           <details class="signin">
             <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
@@ -56,6 +56,19 @@
             <ul>
               {{@langLinks}}
             </ul>
+          </details>
+          <!-- On a phone the bar keeps the logo and «Sign in»; everything else is behind ☰ (src/styles/menu.css). -->
+          <details class="menu">
+            <summary class="menu-btn" aria-label="{{header.menu}}"><span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span></summary>
+            <div class="menu-panel">
+              <a class="menu-item" href="/{{@home}}worksheets/"><span class="emoji" aria-hidden="true">🖨</span> {{header.printables}}</a>
+              <a class="menu-item" href="/{{@home}}games/"><span class="emoji" aria-hidden="true">🎮</span> {{catalog.all}}</a>
+              <a class="menu-item" href="/{{@home}}faq/"><span class="emoji" aria-hidden="true">💬</span> {{faqPage.link}}</a>
+              <p class="menu-head">{{lang.label}}</p>
+              <ul class="menu-langs">
+                {{@langLinks}}
+              </ul>
+            </div>
           </details>
         </div>
       </div>
@@ -78,7 +91,8 @@
     </section>
 
     <!-- One footer on every page (PRD v4.1 §4.4): the mission, the galaxies, the small print, and the release — the only place a date of an update is shown. -->
-    <footer>
+    <!-- The questions page (`data-page="faq"`) leaves out the logo and the galaxies: it is a page to read answers on. -->
+    <footer data-page="{{@pageKind}}">
       <div class="wrap footer-grid">
         <div class="footer-brand">
           <a class="logo" href="/{{@home}}" data-home><span class="emoji" aria-hidden="true">🪐</span> Pulsar Kids</a>

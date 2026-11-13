@@ -3,6 +3,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  /* Room for the toast pinned at the bottom (`BoardDock`), so the board's end scrolls above it. */
+  padding-bottom: var(--dock-h, 0px);
 }
 
 .board {

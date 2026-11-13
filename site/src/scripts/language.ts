@@ -27,7 +27,7 @@ async function offerOnlyWhatIsHere(): Promise<void> {
       (link.closest('li') ?? link).toggleAttribute('hidden', !stays);
       if (stays) left.add(lang);
     }
-    document.querySelector('.langs')?.toggleAttribute('hidden', left.size < 2);
+    document.querySelectorAll('.langs, .menu-head, .menu-langs').forEach((el) => el.toggleAttribute('hidden', left.size < 2));
   } catch {
     /* offline, or the game is down: every language stays */
   }
@@ -40,11 +40,15 @@ export function wireLanguageMenu(): void {
 
   void offerOnlyWhatIsHere();
 
-  // The bar's menus (the languages, «Sign in» on a phone) close on a tap outside them.
-  const menus = document.querySelectorAll<HTMLDetailsElement>('.langs, .signin');
+  // The bar's menus (the languages, «Sign in», ☰ on a phone) close on a tap outside them; ☰ also on a tap on one of its links.
+  const menus = [...document.querySelectorAll<HTMLDetailsElement>('.langs, .signin, .menu')];
   document.addEventListener('click', (e) => {
+    const target = e.target as Element;
     menus.forEach((menu) => {
-      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+      if (menu.open && (!menu.contains(target) || (menu.classList.contains('menu') && target.closest('a')))) menu.open = false;
     });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') menus.forEach((menu) => (menu.open = false));
   });
 }
