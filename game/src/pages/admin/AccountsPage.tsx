@@ -5,7 +5,7 @@ import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
 import { subSteps } from '@/core/child/progress/path';
 import { playsKey } from '@/core/child/progress/plays';
-import { isResidentKey } from '@/core/child/world/world';
+import { isKeyLedgerKey, isResidentKey } from '@/core/child/world/world';
 import type { ThemeId } from '@/core/theme/theme.types';
 import { computeAge } from '@/core/utils/age';
 import { errorText, formatDate, formatMoment, lookalikes, speechStatus, timeAgo } from './shared';
@@ -62,7 +62,7 @@ function ChildRow({ child }: { child: AdminChild }) {
   const [open, setOpen] = useState(false);
   const age = child.birthYear ? computeAge(child.birthYear, child.birthMonth ?? 6) : null;
   const theme = child.themeId ? themeOf(child.themeId as ThemeId, 'uk') : undefined;
-  const gamesStarted = Object.keys(child.progress).filter((k) => !k.includes('#') && !isResidentKey(k)).length;
+  const gamesStarted = Object.keys(child.progress).filter((k) => !k.includes('#') && !isResidentKey(k) && !isKeyLedgerKey(k)).length;
 
   return (
     <div className={styles.child}>

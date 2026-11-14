@@ -233,6 +233,30 @@ export function keysSpent(ownedKeys: readonly string[]): number {
   }, 0);
 }
 
+/**
+ * Keys are not stored but counted from the paths walked, so a change to where
+ * keys lie (12 November 2026: every 3–5 steps → about one in 7) counts fewer
+ * keys for the same paths. A child who had already opened stations with the old
+ * keys would then owe keys: the balance stayed at 0 and every new key quietly
+ * paid off that debt — the key on the path seemed never to come.
+ *
+ * So whatever the stations opened cost beyond what the current rules count is
+ * given once as a credit (`KEY_CREDIT_KEY` in `progress`), and the rules'
+ * version is marked (`KEY_RULES_KEY`). **Whoever changes where keys lie or what
+ * stations cost bumps `KEY_RULES_VERSION`**, and the credit is counted anew.
+ * The credit is written only when above 0 (the server stores a 0 as 1).
+ */
+export const KEY_RULES_VERSION = 2;
+export const KEY_RULES_KEY = 'keys:rules';
+export const KEY_CREDIT_KEY = 'keys:credit';
+/** The two entries above, which sit in `progress` beside the games' steps. */
+export const isKeyLedgerKey = (key: string): boolean => key === KEY_RULES_KEY || key === KEY_CREDIT_KEY;
+
+/** The credit to give `earned` keys (by the current rules) against what the stations opened cost: never below 0. */
+export function keyCredit(earned: number, ownedKeys: readonly string[]): number {
+  return Math.max(0, keysSpent(ownedKeys) - Math.floor(earned));
+}
+
 /** Keys the child can still exchange. */
 export function keyBalance(earned: number, ownedKeys: readonly string[]): number {
   return Math.max(0, Math.floor(earned) - keysSpent(ownedKeys));
@@ -297,13 +321,15 @@ export const residentsNeeded = (planet: number): number => 2 + clampPlanet(plane
 
 /**
  * Whether finishing a level brings a resident, and a grown one. On a path: the
- * level of a step that carries one, played while that step is the frontier
- * (a replay brings nobody). In a free game: the `plays`-th level, if the draw
- * gives it one.
+ * level of a step that carries one, played while that step is the frontier and
+ * was never passed before (`reached` — the furthest step ever reached: a replay,
+ * or the same step again after a parent moved the frontier back, brings nobody).
+ * In a free game: the `plays`-th level, if the draw gives it one.
  */
-export function residentOfLevel(input: { game: string; free: boolean; steps: number; playedStep: number; frontier: number; plays: number }): { big: boolean } | null {
+export function residentOfLevel(input: { game: string; free: boolean; steps: number; playedStep: number; frontier: number; reached?: number; plays: number }): { big: boolean } | null {
   if (input.free) return freeResidentAt(input.game, input.plays, KEYS_PER_FREE_GAME) ? { big: input.plays >= GROWN_FROM_STEP } : null;
-  if (input.playedStep !== input.frontier || !hasResident(input.game, input.playedStep, input.steps)) return null;
+  if (input.playedStep !== input.frontier || input.playedStep < (input.reached ?? input.frontier)) return null;
+  if (!hasResident(input.game, input.playedStep, input.steps)) return null;
   return { big: input.playedStep >= GROWN_FROM_STEP };
 }
 

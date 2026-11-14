@@ -262,3 +262,36 @@ test('a resident comes once, with the first pass of its step', async () => {
   const free = residentsOfGame({ id: 'ecology:sort', free: true, steps: 1, step: 1, plays: 70 }).length;
   assert.ok(free >= 5 && free <= 12, `a free game: ${free} residents in 70 levels`);
 });
+
+test('keys spent under older key rules are credited, so the next key on a path is not swallowed by a debt', async () => {
+  const { keyCredit, keyBalance, keysSpent, stationKey } = await import('../src/core/child/world/world.ts');
+  // Six stations of planet 1 opened with the old, more frequent keys: 1+1+1+2+2+2 = 9 keys.
+  const owned = ['k0', 'k1', 'k2', 'k3', 'k4', 'k5'].map((id) => stationKey(id, 1));
+  assert.equal(keysSpent(owned), 9);
+  // The current rules count only 5 for the same paths: 4 are credited, never a negative credit.
+  const credit = keyCredit(5, owned);
+  assert.equal(credit, 4);
+  assert.equal(keyCredit(12, owned), 0);
+  // Without the credit a new key left the balance at 0 (the bug); with it the key shows at once.
+  assert.equal(keyBalance(5 + 1, owned), 0);
+  assert.equal(keyBalance(5 + credit, owned), 0);
+  assert.equal(keyBalance(5 + 1 + credit, owned), 1);
+});
+
+test('a key or a resident of a step is handed out once, even if the frontier was moved back', async () => {
+  const { residentOfLevel, keysEarned } = await import('../src/core/child/world/world.ts');
+  const { residentStepsOnPath, keyStepsOnPath } = await import('../src/core/child/progress/keySteps.ts');
+  const game = 'math:add';
+  const at = residentStepsOnPath(game, 50)[0];
+  const base = { game, free: false, steps: 50, plays: 1 };
+  // First pass of the resident step at the frontier: the resident comes.
+  assert.ok(residentOfLevel({ ...base, playedStep: at, frontier: at, reached: at }));
+  // A replay below the frontier: nobody.
+  assert.equal(residentOfLevel({ ...base, playedStep: at, frontier: at + 3, reached: at + 3 }), null);
+  // A parent moved the frontier back onto that step: it was passed before, so nobody comes again.
+  assert.equal(residentOfLevel({ ...base, playedStep: at, frontier: at, reached: at + 3 }), null);
+  // Keys are counted from the furthest step reached: moving back neither takes a key away nor gives it twice.
+  const key = keyStepsOnPath(game, 50)[0];
+  const earned = keysEarned([{ id: game, free: false, steps: 50, step: key + 1, plays: 0 }]);
+  assert.equal(earned, keyStepsOnPath(game, 50).filter((s) => s <= key).length);
+});

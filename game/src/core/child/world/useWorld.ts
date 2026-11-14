@@ -2,15 +2,13 @@ import { useMemo } from 'react';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useGameLang } from '@/core/translator';
 import type { LangCode } from '@/core/language';
-import { gamesProgress } from './games';
+import { keysOf } from './games';
 import { stationsOf, type StationDef } from './stations';
 import { systemOf } from './system';
 import {
   PLANET_COUNT,
   planetName,
   WORLD_PLANETS,
-  keyBalance,
-  keysEarned,
   balanceOf,
   planetResidents,
   residentCount,
@@ -105,7 +103,7 @@ export function useWorld(viewPlanet?: number, lang?: LangCode): World {
 
   return useMemo(() => {
     const balance = balanceOf(artifacts, treasures);
-    const keys = keyBalance(keysEarned(gamesProgress(progress)), treasures);
+    const keys = keysOf(progress, treasures);
     const stationsOn = (planet: number): StationState[] =>
       stationsOf(planet, words).map((station) => {
         const cost = stationCost(station.id, planet);

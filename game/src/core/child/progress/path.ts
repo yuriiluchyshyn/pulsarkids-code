@@ -38,6 +38,21 @@ export function pathDone(progress: Record<string, number>, moduleId: string, sub
   return (progress[doneKey(moduleId, subCategoryId)] ?? 0) > 0;
 }
 
+/**
+ * Storage key of the furthest step of a path ever reached. The frontier itself
+ * can go back (a parent sets the step lower in the cabinet); this never does.
+ * A key or a resident of a step below it was already handed out, so walking
+ * that step again — after a parent moved the frontier back — brings neither again.
+ */
+export function bestKey(moduleId: string, subCategoryId: string): string {
+  return `${pathKey(moduleId, subCategoryId)}#best`;
+}
+
+/** The furthest step ever reached on a path: the frontier, or further if it was moved back. */
+export function reachedStep(progress: Readonly<Record<string, number>>, moduleId: string, subCategoryId: string): number {
+  return Math.max(progress[pathKey(moduleId, subCategoryId)] ?? 1, progress[bestKey(moduleId, subCategoryId)] ?? 0);
+}
+
 export function clampStep(step: number, max: number = MAX_STEPS): number {
   return Math.min(max, Math.max(1, Math.round(step || 1)));
 }

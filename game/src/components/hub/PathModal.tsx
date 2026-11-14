@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useSound } from '@/core/audio/useSound';
-import { subSteps, pathKey } from '@/core/child/progress/path';
+import { subSteps, pathKey, reachedStep } from '@/core/child/progress/path';
 import { giftTierOf, hasChest, type GiftTier } from '@/core/child/progress/pathStops';
 import { hasKey, hasResident } from '@/core/child/progress/keySteps';
 import { GROWN_FROM_STEP, planetResidents, residentKindOf } from '@/core/child/world/world';
@@ -43,6 +43,9 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
   const current = useGameStore((s) =>
     entry ? (s.progress[pathKey(entry.module.id, entry.sub.id)] ?? 1) : 1,
   );
+
+  // Rewards below the furthest step ever reached are picked up — even if the frontier was moved back.
+  const reached = useGameStore((s) => (entry ? reachedStep(s.progress, entry.module.id, entry.sub.id) : 1));
 
   // The resident a step would bring: of the game's kind, from the planet the child is on now.
   const lang = useGameLang();
@@ -146,12 +149,12 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
                     </span>
                     {!isCurrent && <span className={styles.badge}>{n}</span>}
                     {key && (
-                      <span className={[styles.key, n < current ? styles.keyTaken : ''].join(' ')} aria-hidden>
+                      <span className={[styles.key, n < reached ? styles.keyTaken : ''].join(' ')} aria-hidden>
                         {KEY}
                       </span>
                     )}
                     {comes && (
-                      <span className={[styles.key, styles.resident, n < current ? styles.keyTaken : ''].join(' ')} aria-hidden>
+                      <span className={[styles.key, styles.resident, n < reached ? styles.keyTaken : ''].join(' ')} aria-hidden>
                         <CreatureArt look={comes.look} big={n >= GROWN_FROM_STEP} />
                       </span>
                     )}

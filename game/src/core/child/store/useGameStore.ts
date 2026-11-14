@@ -6,12 +6,17 @@ import {
   type VoiceChannel,
   type VoiceChannelState,
 } from '@/core/audio/voiceChannels';
-import { clampStep, doneKey, pathKey } from '@/core/child/progress/path';
+import { bestKey, clampStep, doneKey, pathKey, reachedStep } from '@/core/child/progress/path';
 import { playsKey } from '@/core/child/progress/plays';
 import { refillIfRested } from '@/core/child/time/refill';
 import {
+  KEY_CREDIT_KEY,
+  KEY_RULES_KEY,
+  KEY_RULES_VERSION,
   RESIDENTS_SEEDED_KEY,
   balanceOf,
+  keyCredit,
+  keysEarned,
   isResidentKey,
   isRetiredWorldKey,
   itemCost,
@@ -500,7 +505,7 @@ function createChildState(input?: AddChildInput): ChildState {
     tasksCompleted: 0,
     hintsSurfaced: 0,
     // A new child has no levels from before residents came with levels.
-    progress: { [RESIDENTS_SEEDED_KEY]: 1 },
+    progress: { [RESIDENTS_SEEDED_KEY]: 1, [KEY_RULES_KEY]: KEY_RULES_VERSION },
     treasures: [],
     milestones: defaultMilestones(input?.lang ?? DEFAULT_LANG),
     settings: {
@@ -573,7 +578,7 @@ function migrateProgress(progress: Record<string, number>): Record<string, numbe
     const [game, rest] = [key.split('#')[0], key.includes('#') ? key.slice(key.indexOf('#')) : ''];
     const moved = MOVED_GAMES[game];
     if (!moved) out[key] = Math.max(out[key] ?? 0, value);
-    else if (rest === '') out[moved.to] = Math.max(out[moved.to] ?? 0, moved.step(value));
+    else if (rest === '' || rest === '#best') out[moved.to + rest] = Math.max(out[moved.to + rest] ?? 0, moved.step(value));
     else if (!rest.startsWith('#cue:')) out[moved.to + rest] = (out[moved.to + rest] ?? 0) + value;
   }
   return seedResidents(out);
@@ -599,10 +604,26 @@ function seedResidents(progress: Record<string, number>): Record<string, number>
   return out;
 }
 
+/**
+ * Keys spent on stations under older key rules are not owed back (`keyCredit` in
+ * `world.ts`): once per version of the rules, what the opened stations cost beyond
+ * what the current rules count becomes a credit, so the next key on a path is the
+ * child's at once.
+ */
+function creditKeys(progress: Record<string, number>, treasures: readonly string[]): Record<string, number> {
+  if ((progress[KEY_RULES_KEY] ?? 0) >= KEY_RULES_VERSION) return progress;
+  const { [KEY_CREDIT_KEY]: _old, ...rest } = progress;
+  const credit = keyCredit(keysEarned(gamesProgress(rest)), treasures);
+  return { ...rest, [KEY_RULES_KEY]: KEY_RULES_VERSION, ...(credit > 0 ? { [KEY_CREDIT_KEY]: credit } : {}) };
+}
+
 function migrateChild(raw: Record<string, unknown>): ChildState {
   const base = createChildState();
   const r = raw as Partial<ChildState> & Record<string, unknown>;
   const settings = (r.settings ?? {}) as Partial<Settings>;
+  const treasures =
+    Array.isArray(r.treasures) && r.treasures.every((t) => typeof t === 'string') ? migrateTreasures(r.treasures as string[]) : [];
+  const progress = creditKeys(r.progress && typeof r.progress === 'object' ? migrateProgress(r.progress as Record<string, number>) : {}, treasures);
   return {
     id: typeof r.id === 'string' ? r.id : base.id,
     profile: sanitizeProfile({ ...base.profile, ...((r.profile as Partial<ChildProfile>) ?? {}) }),
@@ -610,11 +631,8 @@ function migrateChild(raw: Record<string, unknown>): ChildState {
     artifacts: typeof r.artifacts === 'number' ? r.artifacts : 0,
     tasksCompleted: typeof r.tasksCompleted === 'number' ? r.tasksCompleted : 0,
     hintsSurfaced: typeof r.hintsSurfaced === 'number' ? r.hintsSurfaced : 0,
-    progress: r.progress && typeof r.progress === 'object' ? migrateProgress(r.progress as Record<string, number>) : {},
-    treasures:
-      Array.isArray(r.treasures) && r.treasures.every((t) => typeof t === 'string')
-        ? migrateTreasures(r.treasures as string[])
-        : [],
+    progress,
+    treasures,
     milestones:
       Array.isArray(r.milestones) &&
       r.milestones.every((m) => m && typeof (m as Milestone).amount === 'number')
@@ -854,7 +872,9 @@ export const useGameStore = create<GameState>()((set) => ({
         const next = Math.max(current, Math.min(maxSteps, playedStep + 1));
         // The last step finished: the path is walked, and its end becomes the endless mode.
         const done = playedStep >= maxSteps ? { [doneKey(moduleId, subCategoryId)]: 1 } : {};
-        return { ...c, progress: { ...c.progress, [key]: clampStep(next, maxSteps), ...done } };
+        // The furthest step ever reached — what was handed out below it is never handed out again.
+        const best = Math.max(reachedStep(c.progress, moduleId, subCategoryId), clampStep(next, maxSteps));
+        return { ...c, progress: { ...c.progress, [key]: clampStep(next, maxSteps), [bestKey(moduleId, subCategoryId)]: best, ...done } };
       }),
     ),
 
@@ -865,7 +885,7 @@ export const useGameStore = create<GameState>()((set) => ({
         const key = playsKey(moduleId, subCategoryId);
         const plays = (c.progress[key] ?? 0) + 1;
         const game = pathKey(moduleId, subCategoryId);
-        const comes = residentOfLevel({ game, free, steps: maxSteps, playedStep, frontier: c.progress[game] ?? 1, plays });
+        const comes = residentOfLevel({ game, free, steps: maxSteps, playedStep, frontier: c.progress[game] ?? 1, reached: reachedStep(c.progress, moduleId, subCategoryId), plays });
         if (!comes) return { ...c, progress: { ...c.progress, [key]: plays } };
         // The resident lands where the child is: the furthest planet reached.
         const { frontier } = systemOf(c);
@@ -906,10 +926,12 @@ export const useGameStore = create<GameState>()((set) => ({
 
   setStep: (moduleId, subCategoryId, step, maxSteps) =>
     set((s) =>
-      patchActive(s, (c) => ({
-        ...c,
-        progress: { ...c.progress, [pathKey(moduleId, subCategoryId)]: clampStep(step, maxSteps) },
-      })),
+      patchActive(s, (c) => {
+        const to = clampStep(step, maxSteps);
+        // Moving the frontier back never takes the furthest step reached with it: its keys and residents stay handed out.
+        const best = Math.max(reachedStep(c.progress, moduleId, subCategoryId), to);
+        return { ...c, progress: { ...c.progress, [pathKey(moduleId, subCategoryId)]: to, [bestKey(moduleId, subCategoryId)]: best } };
+      }),
     ),
 
   setMilestones: (milestones) =>
