@@ -6,9 +6,14 @@ import type { GameSession, Phase } from './types';
 
 /**
  * Screen time (Tech Spec FR-TIME): the tank of play time, and the rest that
- * follows it. A level in progress is never interrupted — out of time takes
- * effect once the child has finished the level they are on and seen its
- * reward (`useRestAfterLevel`); but a NEW level never starts on an empty tank.
+ * follows it. **A level in progress is never interrupted by anything automatic**
+ * (`Docs/games/implemented/ПРАВИЛА_ІГОР.md`, rule 9) — out of time takes effect
+ * once the child has finished the level they are on and seen its reward
+ * (`useRestAfterLevel`); but a NEW level never starts on an empty tank.
+ *
+ * A level is "in progress" from the moment it began playing with time left in
+ * the tank — not from its first answer: a tank that runs dry while the child is
+ * still on the first task must not take the game away either.
  */
 export function useScreenRest({ phase, session, onPlayAgain }: { phase: Phase; session: GameSession; onPlayAgain: () => void }) {
   const startPlaySession = useGameStore((s) => s.startPlaySession);
@@ -32,7 +37,18 @@ export function useScreenRest({ phase, session, onPlayAgain }: { phase: Phase; s
     onPlayAgain();
   }, [startPlaySession, onPlayAgain]);
 
-  const midLevel = phase === 'play' && !session.finished && session.solvedCount + session.index > 0;
+  // Every level is a fresh mount of the game screen (GamePage keys it), so this is per level.
+  // Set once and never cleared: the level began with time left, so it is played to its end.
+  const [started, setStarted] = useState(false);
+  const gaugeEmpty = screen.synced && (screen.fuelPct <= 0 || screen.inCooldown);
+  const anyAnswer = session.solvedCount + session.index > 0;
+  useEffect(() => {
+    if (started || phase !== 'play') return;
+    // Time left when play began (as the server confirmed it) — or the child is already answering
+    // (the server's answer was slow to come): either way this level is the child's to finish.
+    if ((screen.synced && !gaugeEmpty) || anyAnswer) setStarted(true);
+  }, [started, phase, screen.synced, gaugeEmpty, anyAnswer]);
+  const midLevel = (started || (phase === 'play' && anyAnswer)) && !session.finished;
   // The gauge is empty and the rest has not started yet. Read from the gauge itself, not from
   // "a session is running": the daily limit empties it too. Only once the server has confirmed it.
   const outOfTime = screen.synced && screen.fuelPct <= 0 && !screen.inCooldown;
