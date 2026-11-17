@@ -90,7 +90,16 @@ class Tab {
  * closed as a child would close it, so the picture is of play.
  */
 const BOARD = `(() => {
+  // A stage's own intro inside the board (the shop) waits for «▶️ Почнемо!»: tapped as the child would.
+  const start = [...document.querySelectorAll('button')].find((button) => button.textContent?.includes('▶'));
+  if (start) {
+    start.click();
+    return false;
+  }
   if (document.querySelector('[data-tip="board"]')) return true;
+  // A journal (the Observation galaxy) has no board: its first question is the picture — «add an entry» is tapped.
+  if (document.querySelector('[class*="_screenFit_"]')) return true;
+  document.querySelector('[class*="_home_"] button')?.click();
   document.querySelector('[class*="introCloseBtn"]')?.click();
   return false;
 })()`;

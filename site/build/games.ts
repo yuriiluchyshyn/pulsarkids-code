@@ -503,9 +503,9 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
             .map((shot) => {
               const task = game.samples.find((sample) => sample.step === shot.step) ?? game.samples[0];
               const caption = game.kind === 'path' ? t('shotStep', { step: shot.step, steps: game.steps }) : t('shotFree');
-              return `<figure class="shot"><img src="${shot.src}" width="393" height="852" loading="lazy" decoding="async" alt="${esc(`${game.title}: ${task?.prompt ?? caption}`)}"><figcaption>${esc(caption)}</figcaption></figure>`;
+              return `<figure class="shot"><img src="${shot.src}" width="393" height="852" decoding="async" alt="${esc(`${game.title}: ${task?.prompt ?? caption}`)}"><figcaption>${esc(caption)}</figcaption></figure>`;
             })
-            .join('')}</div><ul class="shot-tasks">${game.samples.map((task) => `<li>${esc(task.prompt)}</li>`).join('')}</ul></section>`
+            .join('')}</div><ul class="shot-tasks">${[...new Set(game.samples.map((task) => task.prompt))].map((prompt) => `<li>${esc(prompt)}</li>`).join('')}</ul></section>`
         : `<section><h2>${esc(t('samples'))}</h2><p class="sub">${esc(t('samplesLead'))}</p>${artSymbols(game.samples.flatMap(artsOf))}<div class="grid">${game.samples.map((task) => sampleCard(task)).join('')}</div></section>`,
       game.intro ? `<section><h2>${esc(t('tells'))}</h2><blockquote class="tells">${esc(game.intro)}</blockquote></section>` : '',
       `<section><h2>${esc(t('facts'))}</h2><dl class="facts">${facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${shownAs[name] ?? esc(value)}</dd></div>`).join('')}</dl></section>`,
