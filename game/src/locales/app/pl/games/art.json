@@ -138,6 +138,7 @@
   },
   "cards": {
     "title": "Sztuka",
+    "description": "Kolory i ich mieszanie — jak z kilku farb powstają setki odcieni.",
     "games": {
       "mixer": {
         "label": "Mieszalnik Kolorów",

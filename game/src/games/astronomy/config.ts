@@ -13,6 +13,7 @@ export const SUBJECT: SubjectDef = {
   id: 'astronomy',
   texts: { en: astronomyTexts('en').cards, pl: astronomyTexts('pl').cards },
   title: J.SUBJECT.title,
+  description: J.SUBJECT.description,
   icon: '🔭',
   accent: '#6366f1',
 };

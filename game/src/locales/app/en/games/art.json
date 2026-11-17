@@ -48,6 +48,7 @@
   },
   "cards": {
     "title": "Art",
+    "description": "Colours and colour mixing — how a few paints make hundreds of shades.",
     "games": {
       "mixer": {
         "label": "Color Mixer",

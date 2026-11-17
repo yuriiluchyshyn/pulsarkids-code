@@ -233,6 +233,7 @@
   },
   "cards": {
     "title": "Nature",
+    "description": "Seasons and months — how nature changes through the year and what each season brings.",
     "games": {
       "seasons": {
         "label": "Seasons and Months",

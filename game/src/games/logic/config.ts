@@ -18,6 +18,7 @@ export const SUBJECT: SubjectDef = {
   id: 'logic',
   texts: { en: logicTexts('en').cards, pl: logicTexts('pl').cards },
   title: J.SUBJECT.title,
+  description: J.SUBJECT.description,
   icon: '🧩',
   accent: '#8b5cf6',
 };

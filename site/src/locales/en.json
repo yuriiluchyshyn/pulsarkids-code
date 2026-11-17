@@ -195,12 +195,10 @@
     "send": "Send"
   },
   "footer": {
-    "tagline": "Learning that feels like an adventure.",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
     "home": "Home",
     "cookies": "Cookie settings",
-    "gamesLabel": "Games",
     "legalLabel": "Legal",
     "released": "Last updated"
   },
@@ -273,11 +271,9 @@
     "difficulty": "Difficulty",
     "difficultyValue": "{stars} of 3 stars",
     "difficultyRange": "from {from} to {to} of 3 stars",
-    "size": "Length",
-    "sizePath": "{steps} steps, each a little harder than the one before",
-    "sizeFree": "{tasks} different tasks, free play in any order",
-    "sizeFreePlain": "free play, every task from the start",
-    "level": "One level",
+    "unique": "Unique tasks",
+    "uniqueValue": "{count}",
+    "uniqueAtLeast": "more than {count}",
     "levelValue": {
       "one": "{count} task",
       "other": "{count} tasks"
@@ -338,7 +334,6 @@
         "bubbles": "Three games in one, all about Ukrainian letters. First the child pops bubbles with letters in the order they stand in the alphabet. Then words are put together from syllables — “по-мі-дор”, “по-не-ді-лок”. At the end of the path the child hears a word and spells it from letters. Fifty steps, five tasks in every level."
       }
     },
-    "grades": "Suits",
     "gradesValue": "Grades {from}–{to}",
     "gradeZero": "K",
     "seoTitle": {
@@ -380,10 +375,6 @@
       "ecology": "Online ecology for kids aged {from}–{to}: sorting rubbish, what recycling makes, and questions about air, water, climate and animals.",
       "nature": "Online nature games for kids aged {from}–{to}: the seasons and the twelve months in order, all as a game.",
       "art": "Online colour and art games for kids aged {from}–{to}: naming colours and mixing paints, all as a game."
-    },
-    "journalLevel": {
-      "one": "{count} question every morning",
-      "other": "{count} questions every morning"
     }
   },
   "pricing": {

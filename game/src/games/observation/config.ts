@@ -15,6 +15,7 @@ export const SUBJECT: SubjectDef = {
   texts: { en: observationTexts('en').cards, pl: observationTexts('pl').cards },
   id: 'observation',
   title: J.SUBJECT.title,
+  description: J.SUBJECT.description,
   icon: '🔍',
   accent: '#0ea5e9',
 };

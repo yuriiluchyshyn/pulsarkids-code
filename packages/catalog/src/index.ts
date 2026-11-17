@@ -93,6 +93,10 @@ export interface CatalogGame {
   kind: 'path' | 'free';
   steps: number;
   tasksPerLevel: number;
+  /** How many different tasks the game has, over its whole path (none for a journal). */
+  uniqueTasks?: number;
+  /** The count was made by drawing tasks of a game that makes them as it goes: a floor, said as «more than». */
+  uniqueAtLeast?: boolean;
   mechanics: string[];
   /** How many different tasks a free-play game has. */
   tasks?: number;
@@ -104,6 +108,8 @@ export interface CatalogGalaxy {
   id: string;
   icon: string;
   title: string;
+  /** What the galaxy is about and what kind of games it holds — what its card on the main page says (`LearningModule.description`). */
+  description: string;
   games: CatalogGame[];
 }
 

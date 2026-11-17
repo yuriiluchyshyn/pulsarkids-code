@@ -13,6 +13,7 @@ export const SUBJECT: SubjectDef = {
   id: 'geography',
   texts: { en: geographyTexts('en').cards, pl: geographyTexts('pl').cards },
   title: J.SUBJECT.title,
+  description: J.SUBJECT.description,
   icon: '🌍',
   accent: '#0ea5e9',
 };

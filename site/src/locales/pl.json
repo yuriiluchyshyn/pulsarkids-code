@@ -195,12 +195,10 @@
     "send": "Wyślij"
   },
   "footer": {
-    "tagline": "Nauka, która wciąga jak przygoda.",
     "privacy": "Polityka prywatności",
     "terms": "Regulamin",
     "home": "Strona główna",
     "cookies": "Ustawienia cookie",
-    "gamesLabel": "Gry",
     "legalLabel": "Informacje prawne",
     "released": "Ostatnia aktualizacja"
   },
@@ -275,11 +273,9 @@
     "difficulty": "Trudność",
     "difficultyValue": "{stars} z 3 gwiazdek",
     "difficultyRange": "od {from} do {to} z 3 gwiazdek",
-    "size": "Długość",
-    "sizePath": "{steps} kroków, każdy trochę trudniejszy od poprzedniego",
-    "sizeFree": "{tasks} różnych zadań, swobodna gra w dowolnej kolejności",
-    "sizeFreePlain": "swobodna gra, wszystkie zadania dostępne od razu",
-    "level": "Jeden poziom",
+    "unique": "Unikalnych zadań",
+    "uniqueValue": "{count}",
+    "uniqueAtLeast": "ponad {count}",
     "levelValue": {
       "one": "{count} zadanie",
       "few": "{count} zadania",
@@ -344,7 +340,6 @@
         "bubbles": "Trzy gry w jednej, wszystkie o ukraińskich literach. Najpierw dziecko przebija bańki z literami w takiej kolejności, w jakiej stoją w alfabecie. Potem układa słowa z sylab — „по-мі-дор”, „по-не-ді-лок”. Na końcu drogi słucha słowa i samo układa je z liter. Pięćdziesiąt kroków, w każdym poziomie pięć zadań."
       }
     },
-    "grades": "Pasuje do",
     "gradesValue": "klasy {from}–{to}",
     "gradeZero": "0",
     "seoTitle": {
@@ -386,12 +381,6 @@
       "ecology": "Ekologia online dla dzieci w wieku {from}–{to} lat: sortowanie śmieci, co powstaje z recyklingu oraz powietrze, woda, klimat i zwierzęta.",
       "nature": "Przyroda online dla dzieci w wieku {from}–{to} lat: pory roku i dwanaście miesięcy po kolei w formie gry.",
       "art": "Kolory i sztuka online dla dzieci w wieku {from}–{to} lat: nazwy kolorów i mieszanie farb w formie gry."
-    },
-    "journalLevel": {
-      "one": "{count} pytanie co rano",
-      "few": "{count} pytania co rano",
-      "many": "{count} pytań co rano",
-      "other": "{count} pytania co rano"
     }
   },
   "pricing": {

@@ -39,6 +39,7 @@ const other = (name: string): Record<GameKind, { blurb: string; intro: string }>
 
 export const en: LanguageTexts = {
   title: J.title,
+  description: J.description,
   packName: (lang) => NAME[lang],
   card: (p, kind) => (p.native ? OWN[kind] : other(NAME[p.lang])[kind]),
   stage: (at, p) => {

@@ -113,6 +113,44 @@ h2 {
   font-weight: 800;
   font-size: 1.3rem;
 }
+/* The end of the main page (docs/site-structure.md «Ритм низу сторінки»): the questions, the letter and the last
+   call share one width — the wrap's — so their edges line up; nothing narrower floats left of a centred button. */
+#faq .faq-list {
+  max-width: none;
+}
+#faq,
+#feedback {
+  padding-bottom: 22px;
+}
+.feedback-card {
+  display: grid;
+  gap: 18px;
+  align-items: center;
+  padding: 28px 26px;
+  border: 1px solid var(--line);
+  border-radius: 36px;
+  background: var(--surface);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+}
+.feedback-card h2 {
+  font-size: clamp(1.45rem, 3.6vw, 2rem);
+}
+.feedback-card .sub {
+  margin-bottom: 0;
+}
+.feedback-card .btn {
+  justify-self: start;
+}
+@media (min-width: 760px) {
+  .feedback-card {
+    grid-template-columns: 1fr auto;
+    gap: 28px;
+    padding: 30px 36px;
+  }
+  .feedback-card .btn {
+    justify-self: end;
+  }
+}
 .final {
   text-align: center;
 }
@@ -124,45 +162,43 @@ footer {
   color: var(--soft);
   font-size: 0.95rem;
 }
-/* The footer (PRD v4.1 §4.4): the mission, the galaxies, the small print — side by side on a wide screen. */
-.footer-grid {
-  display: grid;
-  gap: 22px;
+/* The footer (docs/site-structure.md): the legal links in ONE line — a heading and the links, parted by dots; it wraps only on a narrow screen. */
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 0;
+  text-align: center;
 }
-@media (min-width: 760px) {
-  .footer-grid {
-    grid-template-columns: 1.4fr 1fr 1fr;
-  }
+.footer-legal > * + *:not([hidden])::before {
+  content: '·';
+  margin: 0 10px;
+  color: var(--soft);
+  opacity: 0.6;
 }
-.footer-brand p {
-  margin: 8px 0 0;
-}
-/* The questions page: only the small print and the release (`games.html`). */
-footer[data-page='faq'] .footer-brand,
-footer[data-page='faq'] nav.footer-col {
-  display: none;
-}
-@media (min-width: 760px) {
-  footer[data-page='faq'] .footer-grid {
-    grid-template-columns: 1fr;
-  }
-}
-.footer-col {
-  display: grid;
-  gap: 6px;
-  align-content: start;
+.footer-legal > span:not([hidden]) {
+  display: inline;
 }
 .footer-head {
-  margin: 0 0 2px;
   font-weight: 700;
   color: var(--ink);
+  margin-right: 8px;
 }
-.footer-col a {
+.footer-head::after {
+  content: ':';
+}
+.footer-head + *::before {
+  content: none !important;
+}
+.footer-legal a {
   color: var(--soft);
+  font-weight: 400;
+  font-family: inherit;
 }
 /* The release: small, quiet, the last line of every page. */
 .footer-release {
-  margin-top: 26px;
+  margin-top: 14px;
   font-size: 0.75rem;
   color: #94a3b8;
   text-align: center;
@@ -290,5 +326,14 @@ footer[data-page='faq'] nav.footer-col {
   vertical-align: middle;
 }
 .card .icon .icon-galaxy {
+  display: block;
+}
+/* A card's drawn thing of space (`build/featureIcons.ts`) — never a planet: those are the galaxies'. */
+.icon-feature {
+  width: 1.7em;
+  height: 1.7em;
+  vertical-align: middle;
+}
+.card .icon .icon-feature {
   display: block;
 }

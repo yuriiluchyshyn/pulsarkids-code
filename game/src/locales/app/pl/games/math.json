@@ -1756,6 +1756,7 @@
   },
   "cards": {
     "title": "Matematyka",
+    "description": "Liczenie i działania na liczbach, ułamki, geometria, pieniądze i zadania z życia — od pierwszych przykładów do pewnego liczenia w pamięci.",
     "games": {
       "add": {
         "label": "Dodawanie",

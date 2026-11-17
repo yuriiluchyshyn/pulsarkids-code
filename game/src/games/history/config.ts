@@ -16,6 +16,7 @@ export const SUBJECT: SubjectDef = {
   id: 'history',
   texts: { en: historyTexts('en').cards, pl: historyTexts('pl').cards },
   title: J.SUBJECT.title,
+  description: J.SUBJECT.description,
   icon: '🏛️',
   accent: '#f59e0b',
 };

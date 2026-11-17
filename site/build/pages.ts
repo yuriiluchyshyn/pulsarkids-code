@@ -11,7 +11,7 @@ import { LEGAL_DOCS, LEGAL_UPDATED, legalPath, type LegalDoc } from '../src/lega
 import { changedOn } from './dates.ts';
 import { extraPages } from './extras.ts';
 import { SITE_IMAGE, siteImage } from './images.ts';
-import { catalogNumbers, galaxyListHtml, gamesPages, type GamesPage } from './games.ts';
+import { catalogNumbers, galaxyAboutHtml, gamesPages, type GamesPage } from './games.ts';
 import { AVAILABILITY_FILE, galaxiesOffSite, siteVisibility } from './visibility.ts';
 import { legalText } from './legal.ts';
 import { PRICING_SLUG, fetchCatalog, pricingPage } from './pricing.ts';
@@ -50,7 +50,7 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@featHint}} {{@featTime}} …                               the drawn icon of a card of the main page (`featureIcons.ts`) — never an emoji
  *   {{@gamesCount}} {{@levelsCount}} {{@galaxiesCount}}         how many games, steps and galaxies the language has (`@pulsar/catalog`)
  *   {{@countMath}} {{@countArt}} …                              how many games a galaxy has, in words («14 ігор»), one fact per galaxy of the catalogue
- *   {{@listMath}} {{@listArt}} …                                the `<ul>` of a galaxy's card: its games by title, from the catalogue (`galaxyListHtml`)
+ *   {{@aboutMath}} {{@aboutArt}} …                              what a galaxy's card says: what it is about, from the catalogue (`galaxyAboutHtml`)
  *
  * How many games there are is never typed into a text either: every text of
  * the dictionary may say `{games}`, `{levels}` or `{galaxies}`, and the build
@@ -61,7 +61,7 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@pageKind}}                                               `games.html` only: what kind of page it is (`GamesPageKind`)
  *   {{@pricingWords}}                                           the words of the window of prices (every page can open it)
  *   {{@updatedIso}}                                             when the page last changed (structured data only)
- *   {{@version}} {{@release}} {{@releaseIso}}                    the release, shown in the footer only (`src/release.ts`)
+ *   {{@release}} {{@releaseIso}}                                 the day of the last update, shown in the footer only (`src/release.ts`)
  *   {{@langList}}                                               every language of the site, as the items of a JSON list
  *   {{@alternates}} {{@ogAlternates}} {{@langLinks}}            links to its other languages
  *
@@ -178,8 +178,8 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     galaxiesCount: String(counted.params.galaxies),
     // And how many games each galaxy has, in its language's words: `{{@countMath}}` → «14 ігор».
     ...counted.perGalaxy,
-    // And which games: the list of a galaxy's card, from the catalogue (`{{@listMath}}`) — never typed.
-    ...Object.fromEntries(Object.keys(catalogNumbers(lang).perGalaxy).map((id) => [`list${id.charAt(0).toUpperCase()}${id.slice(1)}`, galaxyListHtml(id, lang, dictionaries)])),
+    // And what each galaxy is about: its description, from the catalogue (`{{@aboutMath}}`) — never typed here.
+    ...Object.fromEntries(Object.keys(catalogNumbers(lang).perGalaxy).map((id) => [`about${id.charAt(0).toUpperCase()}${id.slice(1)}`, galaxyAboutHtml(id, lang)])),
     ogLocale: LANGUAGES[lang].ogLocale,
     ogImage: siteImage(site, lang),
     ogImageWidth: String(SITE_IMAGE.width),
@@ -191,8 +191,7 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     // When the page last changed, from git: a date that moved with every deploy would tell a reader and a search engine nothing.
     updatedIso: homeChanged(lang),
     updated: html(new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${homeChanged(lang)}T12:00:00Z`))),
-    // The release, in the footer only (PRD v4.1 §4.3): «v4.1 • 12.11.2026».
-    version: RELEASE.version,
+    // The day of the last update, in the footer only: «Останнє оновлення: 12.11.2026» — no version number (docs/site-structure.md).
     releaseIso: RELEASE.date,
     release: html(new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${RELEASE.date}T12:00:00Z`))),
     langLinks: links.join('\n            '),
@@ -221,13 +220,13 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
 
 const GALAXY_CARD = /[ \t]*<article class="card">((?:(?!<\/article>)[\s\S])*)<\/article>\n?/g;
 
-/** A plain link to a galaxy's page (the footer's list): `<a href="/uk/games/art/">…</a>` on a line of its own. */
+/** A plain link to a galaxy's page on a line of its own: `<a href="/uk/games/art/">…</a>`. */
 const GALAXY_LINK = /[ \t]*<a href="[^"]*\/games\/([\w-]+)\/">[^<]*<\/a>\n?/g;
 
 /**
  * A page without what leads to galaxies the site does not show now
  * (`visibility.ts`): the main page's card of the galaxy (known by its link to
- * `games/<galaxy>/`) and the footer's link to it.
+ * `games/<galaxy>/`) and any plain link to it on a line of its own.
  */
 export function withoutGalaxies(page: string, off: readonly string[]): string {
   if (off.length === 0) return page;

@@ -1176,6 +1176,7 @@
   ],
   "cards": {
     "title": "Logika",
+    "description": "Wzory, cienie, lustra, zegar i zagadki logiczne — gry, które uczą dostrzegać prawidłowości i myśleć krok po kroku.",
     "games": {
       "patterns": {
         "label": "Rytm i wzory",

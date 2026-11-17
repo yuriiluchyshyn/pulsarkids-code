@@ -5,6 +5,7 @@
   },
   "cards": {
     "title": "Geography",
+    "description": "Countries, flags, capitals, continents and oceans, natural zones and their animals — a journey across the world map.",
     "games": {
       "flags": {
         "label": "Guess the Flag",

@@ -988,6 +988,7 @@
   ],
   "cards": {
     "title": "Logic",
+    "description": "Patterns, shadows, mirrors, clocks and logic puzzles — games that teach spotting rules and thinking step by step.",
     "games": {
       "patterns": {
         "label": "Rhythm and Patterns",

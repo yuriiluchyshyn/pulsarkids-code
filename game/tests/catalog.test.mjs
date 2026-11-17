@@ -17,3 +17,19 @@ test('packages/catalog is what the game says today', async () => {
     for (const galaxy of galaxies) for (const game of galaxy.games) assert.ok(game.samples.length > 0 && game.samples.every((task) => task.prompt), `${lang} ${game.id}: a page needs real tasks to show`);
   }
 });
+
+// A galaxy's card on the main page says what the galaxy is about — its own
+// `description`, in the card's language (`LearningModule.description`):
+// `config.SUBJECT.description` in the Ukrainian JSON, `cards.description` in the others.
+test('every galaxy says what it is about, in each language of its own', async () => {
+  const { catalogs } = await buildCatalog();
+  const uk = Object.fromEntries(catalogs.uk.map((galaxy) => [galaxy.id, galaxy.description]));
+  for (const [lang, galaxies] of Object.entries(catalogs)) {
+    for (const galaxy of galaxies) {
+      const text = galaxy.description?.trim() ?? '';
+      assert.ok(text.length >= 30 && text.length <= 180, `${lang} ${galaxy.id}: description must be one or two short sentences (30–180 characters), got ${text.length}`);
+      assert.notEqual(text, galaxy.title, `${lang} ${galaxy.id}: description repeats the title`);
+      if (lang !== 'uk') assert.notEqual(text, uk[galaxy.id], `${lang} ${galaxy.id}: description is still Ukrainian — add «description» to cards in locales/app/${lang}/games/${galaxy.id}.json`);
+    }
+  }
+});

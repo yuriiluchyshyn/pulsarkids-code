@@ -25,6 +25,8 @@ export type Stage = 'abcPlain' | 'abcLong' | 'abcSpot' | 'abcWhole' | 'parts' | 
 /** Everything the Language galaxy says about its packs, in one language of the screen. */
 export interface LanguageTexts {
   title: string;
+  /** What the galaxy is about (`LearningModule.description`). */
+  description: string;
   /** The name of a pack: «Англійська мова». */
   packName(lang: LangCode): string;
   /** A card of the hub. Ukrainian keeps the words written in the pack itself and returns nothing. */

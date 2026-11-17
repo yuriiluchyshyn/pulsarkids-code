@@ -43,10 +43,9 @@ test('a game put away or not open yet has no page and is not counted', () => {
     const home = renderPage(template, 'uk', urls.site, dictionaries);
     assert.ok(!home.includes(`games/${galaxy.id}/"`), 'the galaxy card is taken off the main page');
     assert.ok(home.includes(`games/${first.id}/"`));
-    // The galaxy's card lists its games from the catalogue: the hidden one is not named, the others are.
-    assert.ok(!home.includes(`/games/${first.id}/${game.sub.replace(/_/g, '-')}/"`), 'the hidden game is still listed on its galaxy card');
-    const kept = first.games.find((g) => g.id !== game.id && g.id !== soon.id);
-    if (kept) assert.ok(home.includes(`/games/${first.id}/${kept.sub.replace(/_/g, '-')}/"`) || home.includes(`/games/${first.id}/">+ `), 'the galaxy card lists the games that stay');
+    // The galaxy's card says what the galaxy is about (its `description`), and names no game — the hidden one included.
+    assert.ok(!home.includes(`/games/${first.id}/${game.sub.replace(/_/g, '-')}/"`), 'the hidden game is named on the main page');
+    assert.ok(home.includes(first.description), 'the galaxy card says what the galaxy is about');
     assert.ok(home.includes(String(after.games)));
   } finally {
     setSiteVisibility(null);

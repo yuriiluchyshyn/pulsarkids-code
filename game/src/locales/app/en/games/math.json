@@ -1348,6 +1348,7 @@
   },
   "cards": {
     "title": "Math",
+    "description": "Counting and number operations, fractions, geometry, money and real-life problems — from first sums to confident mental math.",
     "games": {
       "add": {
         "label": "Addition",

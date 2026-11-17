@@ -542,6 +542,7 @@
   },
   "cards": {
     "title": "Astronomia",
+    "description": "Planety, gwiazdy i gwiazdozbiory — poznajemy Układ Słoneczny i niebo nad głową.",
     "games": {
       "planets": {
         "label": "Parada planet",

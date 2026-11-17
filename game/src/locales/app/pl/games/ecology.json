@@ -298,6 +298,7 @@
   },
   "cards": {
     "title": "Ekologia",
+    "description": "Jak dbać o przyrodę: segregacja śmieci, dobre nawyki i odpowiedzi na dziecięce „dlaczego?” o środowisku.",
     "games": {
       "recycling": {
         "label": "Eko-patrol",

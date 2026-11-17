@@ -525,6 +525,7 @@
   },
   "cards": {
     "title": "Astronomy",
+    "description": "Planets, stars and constellations — getting to know the Solar System and the sky above us.",
     "games": {
       "planets": {
         "label": "Parade of Planets",

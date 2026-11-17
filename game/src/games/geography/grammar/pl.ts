@@ -42,6 +42,7 @@ export const pl: GeographyTexts = {
   puzzle: (task) => (J.continents.tasks as unknown as Record<string, ReturnType<GeographyTexts['puzzle']>>)[task],
   cards: {
     title: J.cards.title,
+    description: J.cards.description,
     games: {
       flags: {
         label: J.cards.games.flags.label,

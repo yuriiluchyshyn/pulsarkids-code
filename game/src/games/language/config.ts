@@ -24,6 +24,7 @@ const textsIn = (lang: LangCode): ModuleTexts => {
   const T = languageTexts(lang);
   return {
     title: T.title,
+    description: T.description,
     games: Object.fromEntries(
       PACKS.flatMap((pack) => [
         ...GAME_KINDS.map((kind) => [`${pack.prefix}${kind}`, { blurb: pack.cards[kind].blurb, ...T.card(view(pack, lang), kind), label: pack.cards[kind].label }]),
@@ -39,6 +40,7 @@ export const SUBJECT: SubjectDef = {
   id: 'language',
   texts: { en: textsIn('en'), pl: textsIn('pl') },
   title: J.SUBJECT.title,
+  description: J.SUBJECT.description,
   icon: '🔤',
   accent: '#f59e0b',
 };

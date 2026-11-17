@@ -3,6 +3,7 @@
   "id": "math",
   "icon": "🧮",
   "title": "Matematyka",
+  "description": "Liczenie i działania na liczbach, ułamki, geometria, pieniądze i zadania z życia — od pierwszych przykładów do pewnego liczenia w pamięci.",
   "games": [
    {
     "id": "math:add",
@@ -21,6 +22,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 2000,
     "samples": [
      {
       "step": 1,
@@ -284,6 +286,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 2000,
     "samples": [
      {
       "step": 1,
@@ -543,6 +546,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 1180,
     "samples": [
      {
       "step": 1,
@@ -800,6 +804,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 1180,
     "samples": [
      {
       "step": 1,
@@ -1057,6 +1062,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 2400,
     "samples": [
      {
       "step": 1,
@@ -1333,6 +1339,8 @@
      "UI_GRID_CHOICE",
      "UI_PIE_PAINT"
     ],
+    "uniqueTasks": 889,
+    "uniqueAtLeast": true,
     "samples": [
      {
       "step": 1,
@@ -1630,6 +1638,7 @@
     "mechanics": [
      "UI_BALANCE_SCALE"
     ],
+    "uniqueTasks": 2400,
     "samples": [
      {
       "step": 1,
@@ -1774,6 +1783,8 @@
     "mechanics": [
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 2700,
+    "uniqueAtLeast": true,
     "samples": [
      {
       "step": 1,
@@ -1922,6 +1933,8 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 6000,
+    "uniqueAtLeast": true,
     "samples": [
      {
       "step": 1,
@@ -2052,6 +2065,8 @@
     "mechanics": [
      "UI_STAR_PATH"
     ],
+    "uniqueTasks": 88,
+    "uniqueAtLeast": true,
     "samples": [
      {
       "step": 1,
@@ -2205,6 +2220,8 @@
      "UI_CASH_TRAY",
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 1760,
+    "uniqueAtLeast": true,
     "samples": [
      {
       "step": 1,
@@ -2351,6 +2368,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 630,
     "samples": [
      {
       "step": 1,
@@ -2497,6 +2515,8 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 1327,
+    "uniqueAtLeast": true,
     "samples": [
      {
       "step": 1,
@@ -2692,6 +2712,7 @@
   "id": "geography",
   "icon": "🌍",
   "title": "Geografia",
+  "description": "Kraje, flagi, stolice, kontynenty i oceany, strefy przyrody i ich zwierzęta — podróż po mapie świata.",
   "games": [
    {
     "id": "geography:flags",
@@ -2710,6 +2731,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 192,
     "samples": [
      {
       "step": 1,
@@ -2832,6 +2854,7 @@
     "mechanics": [
      "UI_MAP_OUTLINE_PUZZLE"
     ],
+    "uniqueTasks": 300,
     "samples": [
      {
       "step": 1,
@@ -2885,6 +2908,7 @@
      "UI_SORTER_BINS",
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 370,
     "samples": [
      {
       "step": 1,
@@ -3027,6 +3051,7 @@
     "mechanics": [
      "UI_MAP_PUZZLE"
     ],
+    "uniqueTasks": 204,
     "samples": [
      {
       "step": 1,
@@ -3071,6 +3096,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 172,
     "samples": [
      {
       "step": 1,
@@ -3170,6 +3196,7 @@
   "id": "ecology",
   "icon": "♻️",
   "title": "Ekologia",
+  "description": "Jak dbać o przyrodę: segregacja śmieci, dobre nawyki i odpowiedzi na dziecięce „dlaczego?” o środowisku.",
   "games": [
    {
     "id": "ecology:recycling",
@@ -3189,6 +3216,7 @@
      "UI_SORTER_BINS"
     ],
     "tasks": 101,
+    "uniqueTasks": 101,
     "samples": [
      {
       "step": 1,
@@ -3361,6 +3389,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 250,
     "samples": [
      {
       "step": 1,
@@ -3484,6 +3513,7 @@
   "id": "history",
   "icon": "🏛️",
   "title": "Historia",
+  "description": "Od dinozaurów do dziś: epoki, wybitni ludzie i wynalazki Polski, Ukrainy i świata.",
   "games": [
    {
     "id": "history:dinosaurs",
@@ -3504,6 +3534,7 @@
      "UI_SORTER_BINS"
     ],
     "tasks": 100,
+    "uniqueTasks": 100,
     "samples": [
      {
       "step": 1,
@@ -3648,6 +3679,7 @@
      "UI_SORTER_BINS"
     ],
     "tasks": 100,
+    "uniqueTasks": 100,
     "samples": [
      {
       "step": 1,
@@ -3784,6 +3816,7 @@
      "UI_DRAG_MATCH",
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 64,
     "samples": [
      {
       "step": 1,
@@ -3922,6 +3955,7 @@
      "UI_DRAG_MATCH",
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 26,
     "samples": [
      {
       "step": 1,
@@ -4057,6 +4091,7 @@
      "UI_GRID_CHOICE",
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 20,
     "samples": [
      {
       "step": 1,
@@ -4196,6 +4231,7 @@
      "UI_GRID_CHOICE",
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 20,
     "samples": [
      {
       "step": 1,
@@ -4313,6 +4349,7 @@
      "UI_DRAG_MATCH",
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 32,
     "samples": [
      {
       "step": 1,
@@ -4451,6 +4488,7 @@
      "UI_GRID_CHOICE",
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 20,
     "samples": [
      {
       "step": 1,
@@ -4577,6 +4615,7 @@
   "id": "language",
   "icon": "🔤",
   "title": "Język",
+  "description": "Litery, głoski, słowa i zdania w trzech językach — ukraińskim, angielskim i polskim: czytanie, rymy i układanie zdań.",
   "games": [
    {
     "id": "language:alphabet",
@@ -4596,6 +4635,7 @@
     "mechanics": [
      "UI_LETTER_GRID"
     ],
+    "uniqueTasks": 1250,
     "samples": [
      {
       "step": 1,
@@ -4745,6 +4785,7 @@
     "mechanics": [
      "UI_BUBBLE_POP"
     ],
+    "uniqueTasks": 1080,
     "samples": [
      {
       "step": 1,
@@ -4845,6 +4886,7 @@
     "mechanics": [
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 780,
     "samples": [
      {
       "step": 1,
@@ -4977,6 +5019,7 @@
     "mechanics": [
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 594,
     "samples": [
      {
       "step": 1,
@@ -5108,6 +5151,7 @@
     "mechanics": [
      "UI_CHRONO_SEQUENCE"
     ],
+    "uniqueTasks": 1250,
     "samples": [
      {
       "step": 1,
@@ -5202,6 +5246,7 @@
     "mechanics": [
      "UI_WORD_SEARCH"
     ],
+    "uniqueTasks": 598,
     "samples": [
      {
       "step": 1,
@@ -5456,6 +5501,7 @@
     "mechanics": [
      "UI_LETTER_GRID"
     ],
+    "uniqueTasks": 1250,
     "samples": [
      {
       "step": 1,
@@ -5598,6 +5644,7 @@
     "mechanics": [
      "UI_BUBBLE_POP"
     ],
+    "uniqueTasks": 675,
     "samples": [
      {
       "step": 1,
@@ -5694,6 +5741,7 @@
     "mechanics": [
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 565,
     "samples": [
      {
       "step": 1,
@@ -5829,6 +5877,7 @@
     "mechanics": [
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 270,
     "samples": [
      {
       "step": 1,
@@ -5960,6 +6009,7 @@
     "mechanics": [
      "UI_CHRONO_SEQUENCE"
     ],
+    "uniqueTasks": 1075,
     "samples": [
      {
       "step": 1,
@@ -6054,6 +6104,7 @@
     "mechanics": [
      "UI_WORD_SEARCH"
     ],
+    "uniqueTasks": 599,
     "samples": [
      {
       "step": 1,
@@ -6308,6 +6359,7 @@
     "mechanics": [
      "UI_LETTER_GRID"
     ],
+    "uniqueTasks": 1250,
     "samples": [
      {
       "step": 1,
@@ -6456,6 +6508,7 @@
     "mechanics": [
      "UI_BUBBLE_POP"
     ],
+    "uniqueTasks": 441,
     "samples": [
      {
       "step": 1,
@@ -6552,6 +6605,7 @@
     "mechanics": [
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 561,
     "samples": [
      {
       "step": 1,
@@ -6687,6 +6741,7 @@
     "mechanics": [
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 195,
     "samples": [
      {
       "step": 1,
@@ -6819,6 +6874,7 @@
     "mechanics": [
      "UI_CHRONO_SEQUENCE"
     ],
+    "uniqueTasks": 1050,
     "samples": [
      {
       "step": 1,
@@ -6913,6 +6969,7 @@
     "mechanics": [
      "UI_WORD_SEARCH"
     ],
+    "uniqueTasks": 597,
     "samples": [
      {
       "step": 1,
@@ -7155,6 +7212,7 @@
   "id": "logic",
   "icon": "🧩",
   "title": "Logika",
+  "description": "Wzory, cienie, lustra, zegar i zagadki logiczne — gry, które uczą dostrzegać prawidłowości i myśleć krok po kroku.",
   "games": [
    {
     "id": "logic:patterns",
@@ -7173,6 +7231,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 250,
     "samples": [
      {
       "step": 1,
@@ -7352,6 +7411,7 @@
     "mechanics": [
      "UI_DRAG_MATCH"
     ],
+    "uniqueTasks": 1616,
     "samples": [
      {
       "step": 1,
@@ -7498,6 +7558,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 250,
     "samples": [
      {
       "step": 1,
@@ -7928,6 +7989,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 1749,
     "samples": [
      {
       "step": 1,
@@ -8050,6 +8112,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 375,
     "samples": [
      {
       "step": 1,
@@ -8182,6 +8245,7 @@
   "id": "astronomy",
   "icon": "🔭",
   "title": "Astronomia",
+  "description": "Planety, gwiazdy i gwiazdozbiory — poznajemy Układ Słoneczny i niebo nad głową.",
   "games": [
    {
     "id": "astronomy:planets",
@@ -8202,6 +8266,7 @@
      "UI_DRAG_MATCH",
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 154,
     "samples": [
      {
       "step": 1,
@@ -8346,6 +8411,7 @@
     "mechanics": [
      "UI_CHRONO_SEQUENCE"
     ],
+    "uniqueTasks": 96,
     "samples": [
      {
       "step": 1,
@@ -8636,6 +8702,7 @@
   "id": "art",
   "icon": "🎨",
   "title": "Sztuka",
+  "description": "Kolory i ich mieszanie — jak z kilku farb powstają setki odcieni.",
   "games": [
    {
     "id": "art:mixer",
@@ -8654,6 +8721,7 @@
     "mechanics": [
      "UI_COLOR_MIX"
     ],
+    "uniqueTasks": 300,
     "samples": [
      {
       "step": 1,
@@ -8830,6 +8898,7 @@
     "mechanics": [
      "UI_GRID_CHOICE"
     ],
+    "uniqueTasks": 90,
     "samples": [
      {
       "step": 1,
@@ -8957,6 +9026,7 @@
   "id": "nature",
   "icon": "🌿",
   "title": "Przyroda",
+  "description": "Pory roku i miesiące — jak zmienia się przyroda w ciągu roku i co przynosi każda pora.",
   "games": [
    {
     "id": "nature:seasons",
@@ -8977,6 +9047,7 @@
      "UI_GRID_CHOICE",
      "UI_CHRONO_SEQUENCE"
     ],
+    "uniqueTasks": 94,
     "samples": [
      {
       "step": 1,
@@ -9087,6 +9158,7 @@
   "id": "observation",
   "icon": "🔍",
   "title": "Obserwacje",
+  "description": "Gry-dzienniki: dziecko codziennie wygląda przez okno, zapisuje pogodę i uczy się dostrzegać zmiany wokół.",
   "games": [
    {
     "id": "observation:weather",

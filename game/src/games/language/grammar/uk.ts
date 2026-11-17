@@ -19,6 +19,7 @@ const whole = (p: PackView) => (p.syllables ? J.whole[1] : J.whole[2]);
 
 export const uk: LanguageTexts = {
   title: J.title,
+  description: J.config.SUBJECT.description,
   packName: (lang) => (J.packName)[lang],
   card: () => undefined,
   stage: (at, p) => {

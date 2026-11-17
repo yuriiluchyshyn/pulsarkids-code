@@ -386,6 +386,7 @@
   },
   "cards": {
     "title": "Obserwacje",
+    "description": "Gry-dzienniki: dziecko codziennie wygląda przez okno, zapisuje pogodę i uczy się dostrzegać zmiany wokół.",
     "games": {
       "weather": {
         "label": "Pogoda",

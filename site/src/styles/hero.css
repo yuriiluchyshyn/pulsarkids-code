@@ -104,14 +104,30 @@ h1 span {
   }
 }
 
-/* The Solar System the child travels through in the game: the Sun and
-   eight planets, each on its own orbit — the nearer, the faster. */
+/* The Solar System the child travels through in the game, seen at an angle: the plane of the orbits is tipped
+   back (`rotateX`) and turned a little (`rotate`), so every round orbit reads as an ellipse; the nearer a planet,
+   the faster it goes. Each planet always faces us (it turns back by as much as its orbit carries it and undoes the
+   tilt), turns on its own axis (its surface slides across the ball while the light stays), and the larger ones
+   have moons going round them — behind the planet on the far side, in front on the near one.
+   The tilt is said twice — on `.plane` and in `face` / `.sun` — keep them the same: 54deg back, 10deg turned.
+   A planet's own tilt (Saturn's, Uranus's) is on its ball and rings, never on `i`: there it would undo the facing. */
 .system {
   position: relative;
-  width: min(84vw, 420px);
-  aspect-ratio: 1;
+  width: min(84vw, 480px);
+  aspect-ratio: 1 / 0.8;
   margin: 0 auto;
   container-type: inline-size;
+  perspective: 1500px;
+}
+.plane {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-top: -50%;
+  transform-style: preserve-3d;
+  transform: rotate(-10deg) rotateX(54deg);
 }
 /* On a narrow screen it would take a whole screen of its own under the buttons:
    there it is the sky behind the heading instead — faint, half off the right edge, out of the way of taps. */
@@ -126,17 +142,18 @@ h1 span {
   .system {
     position: absolute;
     z-index: 0;
-    top: -30px;
+    top: -10px;
     right: -42vw;
-    width: 92vw;
+    width: 96vw;
     opacity: 0.42;
     pointer-events: none;
   }
 }
 .sun {
   position: absolute;
-  inset: 43.5%;
+  inset: 43%;
   border-radius: 50%;
+  transform: rotateX(-54deg) rotate(10deg);
   background: radial-gradient(circle at 40% 36%, #fff7c2, var(--sun) 38%, #f59e0b 78%, #ea580c);
   box-shadow:
     0 0 24px 8px rgba(253, 224, 71, 0.55),
@@ -145,11 +162,18 @@ h1 span {
 .orbit {
   position: absolute;
   inset: calc(50% - var(--d) / 2);
-  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border: 1.5px dashed rgba(255, 255, 255, 0.22);
   border-radius: 50%;
+  transform-style: preserve-3d;
   animation: orbit var(--t) linear var(--from) infinite;
 }
-/* A planet turns against its orbit, so it stays upright all the way round. */
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* A planet: always facing us (`face`), its ball drawn by `::before` — the surface, sliding round as it turns on its
+   axis — and `::after` — the light of the Sun, which stays put. */
 .orbit i {
   position: absolute;
   top: 0;
@@ -157,71 +181,191 @@ h1 span {
   width: var(--s);
   height: var(--s);
   margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  border-radius: 50%;
-  box-shadow: inset calc(var(--s) * -0.16) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(0, 0, 0, 0.5);
-  animation: orbit var(--t) linear var(--from) infinite reverse;
+  animation: face var(--t) linear var(--from) infinite;
 }
-@keyframes orbit {
+@keyframes face {
+  from {
+    transform: rotate(0deg) rotateX(-54deg) rotate(10deg);
+  }
   to {
-    transform: rotate(360deg);
+    transform: rotate(-360deg) rotateX(-54deg) rotate(10deg);
+  }
+}
+.orbit i::before,
+.orbit i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.orbit i::before {
+  background: var(--surface);
+  background-size: 200% 100%;
+  animation: spin var(--spin, 12s) linear infinite var(--spin-dir, normal);
+}
+.orbit i::after {
+  background:
+    var(--cap, linear-gradient(transparent, transparent)),
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.32), transparent 42%);
+  box-shadow: inset calc(var(--s) * -0.17) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(0, 0, 0, 0.55);
+}
+/* The surface is twice as wide as the ball and slides one whole width round: the planet turns. */
+@keyframes spin {
+  to {
+    background-position: -200% 0;
   }
 }
 .mercury {
   --s: 3.2cqw;
-  background: radial-gradient(circle at 35% 30%, #d6d3d1, #8f8a86 65%, #57534e);
+  --spin: 30s;
+  --surface: radial-gradient(ellipse 6% 12% at 18% 40%, #6b6560 0 80%, transparent 100%),
+    radial-gradient(ellipse 8% 16% at 62% 66%, #78716c 0 80%, transparent 100%),
+    radial-gradient(ellipse 4% 8% at 84% 26%, #57534e 0 80%, transparent 100%),
+    radial-gradient(ellipse 5% 10% at 40% 78%, #8f8a86 0 80%, transparent 100%), #a8a29e;
 }
+/* Venus turns the other way round, and very slowly. */
 .venus {
   --s: 4.6cqw;
-  background: radial-gradient(circle at 35% 30%, #fff1c2, #e9c46a 60%, #b98a2e);
+  --spin: 40s;
+  --spin-dir: reverse;
+  --surface: radial-gradient(ellipse 30% 14% at 22% 34%, #fbe7b0 0 60%, transparent 100%),
+    radial-gradient(ellipse 34% 12% at 70% 66%, #c99a43 0 60%, transparent 100%),
+    radial-gradient(ellipse 20% 10% at 88% 30%, #f5d58a 0 60%, transparent 100%), #e5bd62;
 }
 .earth {
   --s: 5cqw;
-  background:
-    radial-gradient(circle at 30% 36%, #4ade80 0 18%, transparent 19%),
-    radial-gradient(circle at 66% 62%, #22c55e 0 22%, transparent 23%),
-    radial-gradient(circle at 70% 22%, #86efac 0 10%, transparent 11%),
-    radial-gradient(circle at 35% 30%, #60a5fa, #2563eb 70%);
+  --spin: 10s;
+  --surface: radial-gradient(ellipse 9% 20% at 12% 36%, #4ade80 0 85%, transparent 100%),
+    radial-gradient(ellipse 7% 16% at 22% 66%, #22c55e 0 85%, transparent 100%),
+    radial-gradient(ellipse 12% 14% at 52% 30%, #16a34a 0 85%, transparent 100%),
+    radial-gradient(ellipse 6% 22% at 60% 66%, #4ade80 0 85%, transparent 100%),
+    radial-gradient(ellipse 10% 12% at 84% 50%, #86efac 0 85%, transparent 100%), #2563eb;
+  --cap: radial-gradient(ellipse 34% 14% at 50% 2%, #f8fafc 0 80%, transparent 100%);
 }
 .mars {
   --s: 4cqw;
-  background:
-    radial-gradient(circle at 50% 6%, #fff 0 10%, transparent 11%),
-    radial-gradient(circle at 62% 60%, #9a3412 0 20%, transparent 21%),
-    radial-gradient(circle at 35% 30%, #fb923c, #dc4a12 70%);
+  --spin: 11s;
+  --surface: radial-gradient(ellipse 10% 20% at 30% 60%, #9a3412 0 80%, transparent 100%),
+    radial-gradient(ellipse 7% 12% at 72% 38%, #7c2d12 0 80%, transparent 100%),
+    radial-gradient(ellipse 14% 8% at 56% 76%, #c2410c 0 80%, transparent 100%), #e2581c;
+  --cap: radial-gradient(ellipse 30% 12% at 50% 3%, #fff 0 80%, transparent 100%);
 }
 .jupiter {
   --s: 9cqw;
-  background:
-    radial-gradient(ellipse 14% 9% at 68% 61%, #c2410c 0 96%, transparent 100%),
+  --spin: 6s;
+  --surface: radial-gradient(ellipse 7% 9% at 30% 61%, #c2410c 0 90%, transparent 100%),
+    radial-gradient(ellipse 4% 4% at 76% 34%, #fff7ed 0 80%, transparent 100%),
     linear-gradient(180deg, #d6a574 0 14%, #f1dcc0 14% 26%, #c98b5a 26% 40%, #f3e3cc 40% 52%, #b9764a 52% 66%, #ecd3b0 66% 80%, #c79465 80%);
 }
-/* Saturn's box is as wide as its rings: half a ring in front, the ball, the whole ring behind. */
-.orbit .saturn {
+/* Saturn's rings are two pieces: the far half behind the ball, the near half in front of it. */
+.saturn {
   --s: 7cqw;
+  --spin: 7s;
   --ring: rgba(232, 210, 158, 0.95);
   --ring-out: rgba(200, 180, 132, 0.75);
-  width: calc(var(--s) * 2.3);
-  margin-left: calc(var(--s) * -1.15);
-  border-radius: 0;
-  box-shadow: none;
+  --surface: radial-gradient(ellipse 6% 7% at 64% 40%, #fdf4dc 0 80%, transparent 100%),
+    linear-gradient(180deg, #e9d29a 0 22%, #f6e4b4 22% 40%, #d8b46a 40% 58%, #f1dba5 58% 76%, #c9a45c 76%);
+}
+.saturn::before,
+.saturn::after,
+.saturn .ring {
   rotate: -16deg;
-  background:
-    radial-gradient(ellipse 50% 60% at 50% 0, transparent 60%, var(--ring) 62%, var(--ring) 80%, transparent 82%, transparent 86%, var(--ring-out) 88%, var(--ring-out) 97%, transparent 99%) 0 100% / 100% 50% no-repeat,
-    radial-gradient(circle closest-side, #f6e4b4, #dcb96f 62%, #9c7a38 99%, transparent 100%),
-    radial-gradient(ellipse 50% 30% at 50% 50%, transparent 60%, var(--ring) 62%, var(--ring) 80%, transparent 82%, transparent 86%, var(--ring-out) 88%, var(--ring-out) 97%, transparent 99%);
+}
+.saturn .ring {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--s) * 2.3);
+  height: var(--s);
+  margin-left: calc(var(--s) * -1.15);
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 30% at 50% 50%, transparent 60%, var(--ring) 62%, var(--ring) 80%, transparent 82%, transparent 86%, var(--ring-out) 88%, var(--ring-out) 97%, transparent 99%);
+}
+.saturn .ring.front {
+  z-index: 1;
+  background: radial-gradient(ellipse 50% 60% at 50% 0, transparent 60%, var(--ring) 62%, var(--ring) 80%, transparent 82%, transparent 86%, var(--ring-out) 88%, var(--ring-out) 97%, transparent 99%) 0 100% / 100% 50% no-repeat;
+}
+/* Uranus lies on its side: it rolls, so its surface turns top over bottom. */
+.uranus::before {
+  rotate: 82deg;
 }
 .uranus {
   --s: 5.8cqw;
-  background: radial-gradient(circle at 35% 30%, #c8f4f1, #67d2d3 60%, #3aa9b3);
+  --spin: 9s;
+  --surface: radial-gradient(ellipse 18% 9% at 30% 40%, #e0fbf9 0 70%, transparent 100%),
+    radial-gradient(ellipse 22% 7% at 72% 64%, #4fbcc2 0 70%, transparent 100%), #7ad8d8;
 }
 .neptune {
   --s: 5.6cqw;
-  background: radial-gradient(circle at 35% 30%, #7aa7ff, #2f5fe0 60%, #1e3a9a);
+  --spin: 8s;
+  --surface: radial-gradient(ellipse 7% 9% at 36% 44%, #1e3a8a 0 85%, transparent 100%),
+    radial-gradient(ellipse 12% 3% at 40% 30%, #dbeafe 0 70%, transparent 100%),
+    radial-gradient(ellipse 16% 4% at 80% 64%, #93c5fd 0 70%, transparent 100%), #3b6ef0;
+}
+/* A moon: its orbit is a flat ring round the planet (`.moon`, squashed into an ellipse), the moon itself the dot
+   carried round it, kept round (`moon-face`); on the far half it is behind the planet, on the near half in front. */
+.moon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--s) * var(--r));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: rotate(-12deg) scaleY(0.36);
+  animation: moon-depth var(--mt) linear var(--mfrom, 0s) infinite;
+}
+.moon > span {
+  position: absolute;
+  inset: 0;
+  animation: orbit var(--mt) linear var(--mfrom, 0s) infinite;
+}
+.moon > span::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--ms);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fafaf9, #d6d3d1 55%, #78716c);
+  animation: moon-face var(--mt) linear var(--mfrom, 0s) infinite;
+}
+.moon.back > span,
+.moon.back > span::after {
+  animation-direction: reverse;
+}
+@keyframes moon-face {
+  from {
+    transform: rotate(0deg) scaleY(2.78) rotate(12deg);
+  }
+  to {
+    transform: rotate(-360deg) scaleY(2.78) rotate(12deg);
+  }
+}
+/* The moon starts at the top of its ring — the far side: behind the planet for the first and last quarter. */
+@keyframes moon-depth {
+  0%,
+  24.9% {
+    z-index: -1;
+  }
+  25%,
+  74.9% {
+    z-index: 2;
+  }
+  75%,
+  100% {
+    z-index: -1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   /* Paused, not removed: every planet keeps its own place on the orbit. */
   .orbit,
-  .orbit i {
+  .orbit i,
+  .orbit i::before,
+  .moon,
+  .moon > span,
+  .moon > span::after {
     animation-play-state: paused;
   }
   .sky::before,

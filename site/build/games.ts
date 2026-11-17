@@ -260,15 +260,11 @@ export const catalogNumbers = (lang: SiteLang): { games: number; galaxies: numbe
   return { games: games.length, galaxies: galaxies.length, steps: games.reduce((sum, game) => sum + game.steps, 0), perGalaxy };
 };
 
-/** How many games a galaxy's card on the main page names one by one; the rest are one link to the galaxy's page. */
-const CARD_GAMES = 7;
-
 /**
- * What a galaxy's card on the main page lists — made from the game's own
- * catalogue, never written by hand, so a game put away (`visibility.ts`) or a
- * new one shows here by itself: each game by its title, a link to its page;
- * a galaxy whose games come in sets (a language, a country) — one line per
- * set.
+ * The games of a galaxy, each by its title and a link to its page — made from
+ * the game's own catalogue, never written by hand, so a game put away
+ * (`visibility.ts`) or a new one shows by itself; a galaxy whose games come in
+ * sets (a language, a country) — one line per set. `llms.txt` lists them so.
  */
 export function galaxyListLines(galaxy: CatalogGalaxy): { set?: string; games: { title: string; slug: string }[] }[] {
   const games = galaxy.games.map((game) => ({ title: game.title, slug: gamePageSlug(galaxy.id, game.sub), set: game.set }));
@@ -277,25 +273,15 @@ export function galaxyListLines(galaxy: CatalogGalaxy): { set?: string; games: {
   return [{ games }];
 }
 
-/** The `<ul>` of a galaxy's card on the main page (`{{@listMath}}` …), and its lines for `llms.txt`. */
-export function galaxyListHtml(galaxyId: string, lang: SiteLang, dictionaries: Dictionaries): string {
+/**
+ * What a galaxy's card on the main page says (`{{@aboutMath}}` …): what the
+ * galaxy is about and what kind of games it holds, in the card's language —
+ * the galaxy's own `description` from the catalogue (`LearningModule.description`),
+ * not a list of its games: those live on the galaxy's page, one click away.
+ */
+export function galaxyAboutHtml(galaxyId: string, lang: SiteLang): string {
   const galaxy = siteCatalog(lang).find((g) => g.id === galaxyId);
-  if (!galaxy) return '';
-  const t = createTranslator<string, SiteLang>(dictionaries, DEFAULT_LANG);
-  const at = (slug: string): string => `/${sitePath(lang)}${slug}`;
-  const link = (game: { title: string; slug: string }): string => `<a href="${at(game.slug)}">${esc(game.title)}</a>`;
-  const lines = galaxyListLines(galaxy);
-  const items =
-    lines.length > 1
-      ? lines.map((line) => `<li><b>${esc(line.set ?? '')}:</b> ${line.games.map(link).join(' · ')}</li>`)
-      : (() => {
-          const all = lines[0].games;
-          // A long list names the first ones and leads to the galaxy's page for the rest.
-          const named = all.length > CARD_GAMES ? all.slice(0, CARD_GAMES - 1) : all;
-          const rest = all.length - named.length;
-          return [...named.map((game) => `<li>${link(game)}</li>`), ...(rest > 0 ? [`<li><a href="${at(galaxySlug(galaxy.id))}">+ ${esc(t(lang, 'catalog.gamesCount', { count: rest }))}</a></li>`] : [])];
-        })();
-  return `<ul>\n${items.map((item) => `                ${item}`).join('\n')}\n              </ul>`;
+  return galaxy ? `<p>${esc(galaxy.description)}</p>` : '';
 }
 
 /** Every page of games in `lang`. */
@@ -326,7 +312,12 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
   };
 
   const ages = (games: CatalogGame[]): [number, number] => [Math.min(...games.map((game) => agesOf(game)[0])), Math.max(...games.map((game) => agesOf(game)[1]))];
-  const size = (game: CatalogGame): string => (game.kind === 'path' ? t('sizePath', { steps: game.steps }) : game.tasks ? t('sizeFree', { tasks: game.tasks }) : t('sizeFreePlain'));
+  /** How many different tasks a game has (`CatalogGame.uniqueTasks`): exact, or «more than» where it was counted by drawing tasks. */
+  const unique = (game: CatalogGame): string | null => {
+    if (!game.uniqueTasks) return null;
+    const count = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang).format(game.uniqueTasks);
+    return t(game.uniqueAtLeast ? 'uniqueAtLeast' : 'uniqueValue', { count });
+  };
   /** A search result shows about sixty characters of a title: the name closes it while it fits, and gives way when it does not. */
   /** What a parent types for a game, where it differs from the game's name (`catalog.seoTitle.<module>.<sub>`). */
   const searched = (game: CatalogGame): string | null => {
@@ -449,10 +440,8 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     const shownAs: Record<string, string> = { [t('difficulty')]: starsHtml };
     const facts: [string, string][] = [
       [t('ages'), t('agesValue', { from, to })],
-      [t('grades'), grades(from, to)],
       [t('difficulty'), stars],
-      [t('size'), size(game)],
-      journal ? [t('level'), t('journalLevel', { count: game.samples.length })] : [t('level'), t('levelValue', { count: game.tasksPerLevel })],
+      ...(unique(game) ? [[t('unique'), unique(game)] as [string, string]] : []),
       [t('how'), game.mechanics.map((id) => t(`mechanics.${id}`)).join('; ')],
       ...(game.set ? [[t('set'), game.set] as [string, string]] : []),
       [t('langs'), langs.map((code) => t(`langNames.${code}`)).join(', ')],

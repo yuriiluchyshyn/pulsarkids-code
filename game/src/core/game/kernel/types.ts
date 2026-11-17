@@ -181,6 +181,8 @@ export interface GameTexts {
 /** The words of a module's cards in a language: `texts.en`, `texts.pl`. */
 export interface ModuleTexts {
   title: string;
+  /** What the galaxy is about, in one or two sentences — its card on the site says this instead of listing its games. */
+  description: string;
   games: Record<string, GameTexts>;
   /** The names of the sets its games come in, by group id. */
   groups?: Record<string, string>;
@@ -271,6 +273,13 @@ export interface SubCategory {
 export interface LearningModule {
   id: string;
   title: string;
+  /**
+   * What the galaxy is about and what kind of games it holds — one or two
+   * sentences for parents, never a list of the games (those change). Its words
+   * live beside the title: `config.SUBJECT.description` in the Ukrainian JSON
+   * of the subject, `cards.description` in the others (`texts[lang]`).
+   */
+  description: string;
   icon: string;
   /** Accent colour used by catalog cards for this subject. */
   accent: string;
@@ -305,6 +314,13 @@ export interface LearningModule {
    * it the admin summary estimates by sampling `generateTask`.
    */
   tasksAt?: (subCategoryId: string, step: number) => number;
+  /**
+   * Optional: the keys of the tasks open at `step`. Their union over the whole
+   * path is how many different tasks the game has (the site's «Про гру») — a
+   * pool that is not cumulative (a clock's times, a table of letters per step)
+   * is counted right that way, where `tasksAt` of the last step is not.
+   */
+  taskKeysAt?: (subCategoryId: string, step: number) => string[];
   /**
    * Whether `VisualHelper` has something to show for this task. Defaults to
    * true; lets one module mix games with and without a separate helper panel.

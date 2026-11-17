@@ -43,7 +43,7 @@
 }
 @keyframes sun-pulse {
   to {
-    transform: scale(1.07);
+    scale: 1.07;
     box-shadow:
       0 0 34px 12px rgba(253, 224, 71, 0.7),
       0 0 90px 34px rgba(245, 158, 11, 0.38);
@@ -114,6 +114,9 @@
 }
 .btn .emoji {
   display: inline-block;
+  /* An emoji's box sits higher than Baloo's letters, which the button lowers by 0.14em: lower it the same. */
+  line-height: 1;
+  margin-top: 0.14em;
   animation: bob 2.8s ease-in-out infinite;
 }
 .steps .card::before {

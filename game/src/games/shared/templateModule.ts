@@ -123,6 +123,8 @@ export interface SubjectDef {
   /** The words of the cards in the languages other than Ukrainian (`LearningModule.texts`). */
   texts?: LearningModule['texts'];
   title: string;
+  /** What the galaxy is about (`LearningModule.description`): `J.SUBJECT.description`. */
+  description: string;
   icon: string;
   accent: string;
 }
@@ -165,6 +167,7 @@ export function defineTemplateModule(def: TemplateModuleDef): LearningModule {
   const module: LearningModule = {
     id: def.id,
     title: def.title,
+    description: def.description,
     icon: def.icon,
     accent: def.accent,
     subCategories: def.games,
@@ -189,6 +192,10 @@ export function defineTemplateModule(def: TemplateModuleDef): LearningModule {
     tasksAt: (subId, step) => {
       const g = game(subId);
       return g ? new Set(g.pool(step, { subCategoryId: subId, step }).map(taskKey)).size : 0;
+    },
+    taskKeysAt: (subId, step) => {
+      const g = game(subId);
+      return g ? g.pool(step, { subCategoryId: subId, step }).map(taskKey) : [];
     },
     getIntro: (subId, _theme, step, lang) => {
       const g = game(subId);

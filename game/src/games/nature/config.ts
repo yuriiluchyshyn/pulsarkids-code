@@ -11,6 +11,7 @@ export const SUBJECT: SubjectDef = {
   texts: { en: natureTexts('en').cards, pl: natureTexts('pl').cards },
   id: 'nature',
   title: J.SUBJECT.title,
+  description: J.SUBJECT.description,
   icon: '🌿',
   accent: '#16a34a',
 };

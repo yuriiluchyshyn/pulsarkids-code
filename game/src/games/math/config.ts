@@ -22,6 +22,7 @@ const J = WORDS.config;
 export const SUBJECT: SubjectDef = {
   id: 'math',
   title: J.SUBJECT.title,
+  description: J.SUBJECT.description,
   icon: '🧮',
   accent: '#a855f7',
 };

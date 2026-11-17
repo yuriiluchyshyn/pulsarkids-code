@@ -90,31 +90,18 @@
       </div>
     </section>
 
-    <!-- One footer on every page (PRD v4.1 §4.4): the mission, the galaxies, the small print, and the release — the only place a date of an update is shown. -->
+    <!-- One footer on every page (docs/site-structure.md): the legal links in one line, and the day of the last update — the only place a date of an update is shown. -->
     <!-- The questions page (`data-page="faq"`) leaves out the logo and the galaxies: it is a page to read answers on. -->
     <footer data-page="{{@pageKind}}">
-      <div class="wrap footer-grid">
-        <div class="footer-brand">
-          <a class="logo" href="/{{@home}}" data-home><span class="emoji" aria-hidden="true">🪐</span> Pulsar Kids</a>
-          <p>{{footer.tagline}}</p>
-        </div>
-        <nav class="footer-col" aria-label="{{footer.gamesLabel}}">
-          <p class="footer-head">{{footer.gamesLabel}}</p>
-          <a href="/{{@home}}games/math/">{{games.math.title}}</a>
-          <a href="/{{@home}}games/geography/">{{games.geography.title}}</a>
-          <a href="/{{@home}}games/history/">{{games.history.title}}</a>
-          <a href="/{{@home}}games/ecology/">{{games.ecology.title}}</a>
-        </nav>
-        <div class="footer-col">
-          <p class="footer-head">{{footer.legalLabel}}</p>
-          <a href="/{{@home}}privacy/">{{footer.privacy}}</a>
-          <a href="/{{@home}}terms/">{{footer.terms}}</a>
-          <a href="mailto:{{@email}}">{{@email}}</a>
-          <span data-pricing-link hidden><a href="/{{@home}}pricing/">{{nav.pricing}}</a></span>
-          <span data-consent-open hidden><a href="#consent">{{footer.cookies}}</a></span>
-        </div>
-      </div>
-      <p class="wrap footer-release">© <span id="year">2026</span> · Pulsar Kids v{{@version}} • {{footer.released}}: <time datetime="{{@releaseIso}}">{{@release}}</time></p>
+      <nav class="wrap footer-legal" aria-label="{{footer.legalLabel}}">
+        <span class="footer-head">{{footer.legalLabel}}</span>
+        <a href="/{{@home}}privacy/">{{footer.privacy}}</a>
+        <a href="/{{@home}}terms/">{{footer.terms}}</a>
+        <a href="mailto:{{@email}}">{{@email}}</a>
+        <span data-pricing-link hidden><a href="/{{@home}}pricing/">{{nav.pricing}}</a></span>
+        <span data-consent-open hidden><a href="#consent">{{footer.cookies}}</a></span>
+      </nav>
+      <p class="wrap footer-release">© <span id="year">2026</span> · {{footer.released}}: <time datetime="{{@releaseIso}}">{{@release}}</time></p>
     </footer>
 
     <!-- The words of the window of prices (src/scripts/pricing/flow.ts). -->

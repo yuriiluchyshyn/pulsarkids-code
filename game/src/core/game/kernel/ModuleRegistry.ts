@@ -13,6 +13,7 @@ function inLang(module: LearningModule, lang: LangCode): LearningModule {
   return {
     ...module,
     title: texts?.title ?? module.title,
+    description: texts?.description ?? module.description,
     subCategories: module.subCategories.map((sub) => {
       const words = texts?.games[sub.id];
       const group = sub.group && texts?.groups?.[sub.group.id] ? { ...sub.group, label: texts.groups[sub.group.id] } : sub.group;

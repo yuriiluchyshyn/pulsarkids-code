@@ -34,7 +34,7 @@ function list() {
   const games = catalog.reduce((sum, galaxy) => sum + galaxy.games.length, 0);
   const lines = [`Розділів (галактик): ${catalog.length}, ігор: ${games}. Мова назв — українська.`];
   for (const galaxy of catalog) {
-    lines.push('', `**${galaxy.icon} ${galaxy.title}** (\`${galaxy.id}\`, ігор: ${galaxy.games.length})`, '');
+    lines.push('', `**${galaxy.icon} ${galaxy.title}** (\`${galaxy.id}\`, ігор: ${galaxy.games.length}) — ${galaxy.description}`, '');
     lines.push('| Гра | id | Вид | Рівнів | ★ | Дошки | Про що |', '| --- | --- | --- | --- | --- | --- | --- |');
     for (const game of galaxy.games) {
       const path = game.kind === 'path';

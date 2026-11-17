@@ -6,6 +6,7 @@
   },
   "cards": {
     "title": "Geografia",
+    "description": "Kraje, flagi, stolice, kontynenty i oceany, strefy przyrody i ich zwierzęta — podróż po mapie świata.",
     "games": {
       "flags": {
         "label": "Zgadnij flagę",

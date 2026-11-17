@@ -25,6 +25,8 @@ const MAX_BOARD = 12;
 /** How many different tasks a page shows from each step it samples — and from a game with no steps. */
 const PER_STEP = 1;
 const PER_FREE_GAME = 4;
+/** A game that makes its tasks as it goes is counted by drawing this many tasks a step: the count is a floor, said as «more than». */
+const UNIQUE_SAMPLES_PER_STEP = 30;
 
 const out = (name) => new URL(`../../packages/catalog/src/${name}.json`, import.meta.url);
 /** The drawings the pages share — the world map, the planets — written once, beside the languages, and named from a card by `art`. */
@@ -47,6 +49,11 @@ export async function buildCatalog() {
     const { PlanetArt, hasPlanetArt } = await server.ssrLoadModule('/src/components/templates/PlanetArt.tsx');
     const { CONTINENTS, OCEANS } = await server.ssrLoadModule('/src/core/game/templates/worldMap.ts');
     const { printablesData } = await server.ssrLoadModule('/src/core/printables/data.ts');
+    const { taskKey } = await server.ssrLoadModule('/src/core/game/engine/LevelEngine.ts');
+    /** The packs of sums of the Math galaxy, by game: every row is a task of its own (`content/<game>.ts`). */
+    const MATH_PACKS = {};
+    for (const game of ['add', 'sub', 'mul', 'div', 'mixed', 'balance']) MATH_PACKS[`math:${game}`] = (await server.ssrLoadModule(`/src/games/math/content/${game}.ts`)).PACK;
+    const { TASKS: COMPARE_TASKS } = await server.ssrLoadModule('/src/games/math/content/compare.ts');
     const { createElement } = await import('react');
     const { renderToStaticMarkup } = await import('react-dom/server');
 
@@ -231,6 +238,33 @@ export async function buildCatalog() {
         ...(step.kind === 'number' ? { picture: { emoji: '🌡️', label: `${step.min}…+${step.max} ${step.unit}` } } : {}),
       }));
 
+    /**
+     * How many different tasks a game has — the same in every language (a task is made of numbers and ids, its words
+     * are added after), so counted once, in Ukrainian. Exact where the game knows its pool (`taskKeysAt` over the whole path, a pack of
+     * sums); a game that makes its tasks as it goes is sampled under the fixed seed, and the count is only a floor
+     * (`uniqueAtLeast`). A journal asks no tasks and has none.
+     */
+    const uniqueCounts = new Map();
+    const uniqueOf = (module, sub, steps) => {
+      const id = `${module.id}:${sub.id}`;
+      if (uniqueCounts.has(id)) return uniqueCounts.get(id);
+      let made;
+      if (sub.journal) made = {};
+      else if (module.taskKeysAt) made = { uniqueTasks: seeded(SEED, () => new Set(Array.from({ length: steps }, (_, i) => module.taskKeysAt(sub.id, i + 1)).flat()).size) };
+      else if (MATH_PACKS[id]) made = { uniqueTasks: new Set(MATH_PACKS[id].levels.flatMap((level) => [...level.new, ...level.side])).size };
+      else if (id === 'math:compare') made = { uniqueTasks: new Set(COMPARE_TASKS.map((task) => task.key)).size };
+      else {
+        const keys = new Set();
+        seeded(SEED, () => {
+          for (let step = 1; step <= steps; step += 1)
+            for (let index = 0; index < UNIQUE_SAMPLES_PER_STEP; index += 1) keys.add(taskKey(module.generateTask({ subCategoryId: sub.id, step, index, choicesCount: 9, currency: language('uk').currency, lang: 'uk' })));
+        });
+        made = { uniqueTasks: keys.size, uniqueAtLeast: true };
+      }
+      uniqueCounts.set(id, made);
+      return made;
+    };
+
     const catalogs = {};
     for (const lang of LANGS) {
       const galaxies = [];
@@ -259,11 +293,12 @@ export async function buildCatalog() {
               tasksPerLevel: tasksPerLevel(sub),
               mechanics,
               ...(free && module.taskCount ? { tasks: module.taskCount(sub.id) } : {}),
+              ...uniqueOf(module, sub, steps),
               // A journal game (the Observation galaxy) asks no tasks: its page shows the questions of one morning.
               samples: sub.journal ? journalSamples(sub, lang) : at.flatMap((step) => samples(module, sub, step, lang, free ? PER_FREE_GAME : PER_STEP)),
             };
           });
-        if (games.length > 0) galaxies.push({ id: module.id, icon: galaxy.icon, title: module.title, games });
+        if (games.length > 0) galaxies.push({ id: module.id, icon: galaxy.icon, title: module.title, description: module.description, games });
       }
       catalogs[lang] = galaxies;
     }

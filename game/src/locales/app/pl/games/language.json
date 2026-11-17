@@ -76,6 +76,7 @@
     }
   },
   "title": "Język",
+  "description": "Litery, głoski, słowa i zdania w trzech językach — ukraińskim, angielskim i polskim: czytanie, rymy i układanie zdań.",
   "packName": {
     "uk": "Język ukraiński",
     "en": "Język angielski",

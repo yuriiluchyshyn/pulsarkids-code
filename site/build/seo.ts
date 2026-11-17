@@ -38,7 +38,7 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
   const subjects = Object.entries(games).flatMap(([galaxy, subject]) => {
     // A galaxy the site does not show now is not told of either (`visibility.ts`).
     if (typeof subject === 'string' || off.includes(galaxy)) return [];
-    // Its games, from the catalogue — as the card on the page lists them (`galaxyListLines`).
+    // Its games, from the catalogue, one line per set (`galaxyListLines`).
     const shown = siteCatalog(lang).find((g) => g.id === galaxy);
     const lines = shown ? galaxyListLines(shown).map((line) => `- ${line.set ? `${line.set}: ` : ''}${line.games.map((game) => game.title).join(' · ')}`) : [];
     // How many games the galaxy has, from the catalogue — the same words its card on the page shows.

@@ -386,6 +386,7 @@
   },
   "cards": {
     "title": "Observation",
+    "description": "Journal games: each day the child looks outside, records the weather and learns to notice the changes around.",
     "games": {
       "weather": {
         "label": "Weather",

@@ -183,16 +183,19 @@
           </div>
         </div>
 
+        <!-- The Solar System seen at an angle (src/styles/hero.css): elliptic orbits, every planet turning on its own axis, the larger ones with their moons. -->
         <div class="system" role="img" aria-label="{{hero.systemLabel}}">
-          <div class="sun"></div>
-          <div class="orbit" style="--d: 25%; --t: 12s; --from: -3s"><i class="mercury"></i></div>
-          <div class="orbit" style="--d: 33%; --t: 17s; --from: -21s"><i class="venus"></i></div>
-          <div class="orbit" style="--d: 42%; --t: 23s; --from: -9s"><i class="earth"></i></div>
-          <div class="orbit" style="--d: 50%; --t: 30s; --from: -40s"><i class="mars"></i></div>
-          <div class="orbit" style="--d: 63%; --t: 48s; --from: -70s"><i class="jupiter"></i></div>
-          <div class="orbit" style="--d: 78%; --t: 68s; --from: -25s"><i class="saturn"></i></div>
-          <div class="orbit" style="--d: 88%; --t: 93s; --from: -120s"><i class="uranus"></i></div>
-          <div class="orbit" style="--d: 96%; --t: 120s; --from: -60s"><i class="neptune"></i></div>
+          <div class="plane">
+            <div class="sun"></div>
+            <div class="orbit" style="--d: 25%; --t: 12s; --from: -3s"><i class="mercury"></i></div>
+            <div class="orbit" style="--d: 33%; --t: 17s; --from: -21s"><i class="venus"></i></div>
+            <div class="orbit" style="--d: 42%; --t: 23s; --from: -9s"><i class="earth"><span class="moon" style="--r: 2.3; --mt: 5s; --ms: 1.4cqw; --mfrom: 0s"><span></span></span></i></div>
+            <div class="orbit" style="--d: 50%; --t: 30s; --from: -40s"><i class="mars"><span class="moon" style="--r: 1.9; --mt: 2.6s; --ms: 0.8cqw; --mfrom: 0s"><span></span></span><span class="moon" style="--r: 2.6; --mt: 4.4s; --ms: 0.6cqw; --mfrom: -2s"><span></span></span></i></div>
+            <div class="orbit" style="--d: 63%; --t: 48s; --from: -70s"><i class="jupiter"><span class="moon" style="--r: 1.5; --mt: 3s; --ms: 0.9cqw; --mfrom: 0s"><span></span></span><span class="moon" style="--r: 1.8; --mt: 4.2s; --ms: 0.8cqw; --mfrom: -1s"><span></span></span><span class="moon" style="--r: 2.15; --mt: 6s; --ms: 1.1cqw; --mfrom: -4s"><span></span></span><span class="moon" style="--r: 2.5; --mt: 9s; --ms: 1cqw; --mfrom: -2s"><span></span></span></i></div>
+            <div class="orbit" style="--d: 78%; --t: 68s; --from: -25s"><i class="saturn"><span class="ring"></span><span class="ring front"></span><span class="moon" style="--r: 3; --mt: 8s; --ms: 1.1cqw; --mfrom: -3s"><span></span></span></i></div>
+            <div class="orbit" style="--d: 88%; --t: 93s; --from: -120s"><i class="uranus"><span class="moon" style="--r: 2.1; --mt: 5s; --ms: 0.8cqw; --mfrom: -1s"><span></span></span></i></div>
+            <div class="orbit" style="--d: 96%; --t: 120s; --from: -60s"><i class="neptune"><span class="moon back" style="--r: 2.2; --mt: 6s; --ms: 0.9cqw; --mfrom: -2s"><span></span></span></i></div>
+          </div>
         </div>
       </div>
 
@@ -251,61 +254,61 @@
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconMath}}</div>
               <h3><a href="/{{@home}}games/math/">{{games.math.title}}</a></h3>
-              {{@listMath}}
+              {{@aboutMath}}
               <span class="tag">{{@countMath}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconLanguage}}</div>
               <h3><a href="/{{@home}}games/language/">{{games.language.title}}</a></h3>
-              {{@listLanguage}}
+              {{@aboutLanguage}}
               <span class="tag">{{@countLanguage}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconLogic}}</div>
               <h3><a href="/{{@home}}games/logic/">{{games.logic.title}}</a></h3>
-              {{@listLogic}}
+              {{@aboutLogic}}
               <span class="tag">{{@countLogic}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconAstronomy}}</div>
               <h3><a href="/{{@home}}games/astronomy/">{{games.astronomy.title}}</a></h3>
-              {{@listAstronomy}}
+              {{@aboutAstronomy}}
               <span class="tag">{{@countAstronomy}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconArt}}</div>
               <h3><a href="/{{@home}}games/art/">{{games.art.title}}</a></h3>
-              {{@listArt}}
+              {{@aboutArt}}
               <span class="tag">{{@countArt}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconGeography}}</div>
               <h3><a href="/{{@home}}games/geography/">{{games.geography.title}}</a></h3>
-              {{@listGeography}}
+              {{@aboutGeography}}
               <span class="tag">{{@countGeography}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconHistory}}</div>
               <h3><a href="/{{@home}}games/history/">{{games.history.title}}</a></h3>
-              {{@listHistory}}
+              {{@aboutHistory}}
               <span class="tag">{{@countHistory}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconEcology}}</div>
               <h3><a href="/{{@home}}games/ecology/">{{games.ecology.title}}</a></h3>
-              {{@listEcology}}
+              {{@aboutEcology}}
               <span class="tag">{{@countEcology}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconScience}}</div>
               <h3><a href="/{{@home}}games/nature/">{{games.nature.title}}</a></h3>
-              {{@listNature}}
+              {{@aboutNature}}
               <span class="tag">{{@countNature}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconObservation}}</div>
               <h3><a href="/{{@home}}games/observation/">{{games.observation.title}}</a></h3>
-              {{@listObservation}}
+              {{@aboutObservation}}
               <span class="tag">{{@countObservation}}</span>
             </article>
           </div>
@@ -401,11 +404,11 @@
       </section>
 
       <section id="feedback">
-        <div class="wrap">
-          <h2>{{feedback.title}}</h2>
-          <p class="sub">
-            {{feedback.sub}}
-          </p>
+        <div class="wrap feedback-card">
+          <div>
+            <h2>{{feedback.title}}</h2>
+            <p class="sub">{{feedback.sub}}</p>
+          </div>
           <button class="btn btn-play letter-open" type="button" data-letter-open>
             <span class="emoji" aria-hidden="true">✉️</span> {{nav.write}}
           </button>
@@ -482,30 +485,17 @@
       </div>
     </section>
 
-    <!-- One footer on every page (PRD v4.1 §4.4): the mission, the galaxies, the small print, and the release — the only place a date of an update is shown. -->
+    <!-- One footer on every page (docs/site-structure.md): the legal links in one line, and the day of the last update — the only place a date of an update is shown. -->
     <footer>
-      <div class="wrap footer-grid">
-        <div class="footer-brand">
-          <a class="logo" href="/{{@home}}" data-home><span class="emoji" aria-hidden="true">🪐</span> Pulsar Kids</a>
-          <p>{{footer.tagline}}</p>
-        </div>
-        <nav class="footer-col" aria-label="{{footer.gamesLabel}}">
-          <p class="footer-head">{{footer.gamesLabel}}</p>
-          <a href="/{{@home}}games/math/">{{games.math.title}}</a>
-          <a href="/{{@home}}games/geography/">{{games.geography.title}}</a>
-          <a href="/{{@home}}games/history/">{{games.history.title}}</a>
-          <a href="/{{@home}}games/ecology/">{{games.ecology.title}}</a>
-        </nav>
-        <div class="footer-col">
-          <p class="footer-head">{{footer.legalLabel}}</p>
-          <a href="/{{@home}}privacy/">{{footer.privacy}}</a>
-          <a href="/{{@home}}terms/">{{footer.terms}}</a>
-          <a href="mailto:{{@email}}">{{@email}}</a>
-          <span data-pricing-link hidden><a href="/{{@home}}pricing/">{{nav.pricing}}</a></span>
-          <span data-consent-open hidden><a href="#consent">{{footer.cookies}}</a></span>
-        </div>
-      </div>
-      <p class="wrap footer-release">© <span id="year">2026</span> · Pulsar Kids v{{@version}} • {{footer.released}}: <time datetime="{{@releaseIso}}">{{@release}}</time></p>
+      <nav class="wrap footer-legal" aria-label="{{footer.legalLabel}}">
+        <span class="footer-head">{{footer.legalLabel}}</span>
+        <a href="/{{@home}}privacy/">{{footer.privacy}}</a>
+        <a href="/{{@home}}terms/">{{footer.terms}}</a>
+        <a href="mailto:{{@email}}">{{@email}}</a>
+        <span data-pricing-link hidden><a href="/{{@home}}pricing/">{{nav.pricing}}</a></span>
+        <span data-consent-open hidden><a href="#consent">{{footer.cookies}}</a></span>
+      </nav>
+      <p class="wrap footer-release">© <span id="year">2026</span> · {{footer.released}}: <time datetime="{{@releaseIso}}">{{@release}}</time></p>
     </footer>
 
     <!-- The words of the form's script, in the language of the page (src/scripts/letter/words.ts). -->
