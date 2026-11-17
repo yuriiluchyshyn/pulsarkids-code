@@ -304,6 +304,7 @@
     "hello": "Привіт, {name}! Обери планету",
     "galaxyTitle": "Галактика «{name}»",
     "galaxySoon": "Незабаром тут з'являться планети! 🚀",
+    "galaxyOpens": "Планети тут відкриються {date}! 🚀",
     "card": {
       "comingSoon": "{name}. Ця гра з’явиться скоро",
       "newLabel": "Нова гра",
@@ -319,6 +320,9 @@
       "free": "Грай скільки хочеш",
       "step": "Сходинка {step} / {total}",
       "soonLabel": "{name}: скоро",
+      "opens": "Відкриється {date}",
+      "opensLabel": "{name}: відкриється {date}",
+      "comingOn": "{name}. Ця гра відкриється {date}",
       "playLabel": "Грати: {name}",
       "pathLabel": "Відкрити шлях: {name}",
       "myPath": "Мій шлях",
@@ -360,7 +364,8 @@
       "label": "Галактика: {name}. Обрати іншу",
       "kicker": "Галактика",
       "pick": "Обери галактику",
-      "soon": "скоро"
+      "soon": "скоро",
+      "opens": "з {date}"
     },
     "groups": {
       "title": "Які ігри показати?",

@@ -26,6 +26,8 @@ public final class Routes {
   public static final String EVENTS = "/api/events";
   public static final String FEEDBACK = "/api/feedback";
   public static final String HEALTH = "/api/health";
+  /** Under `HEALTH`: what the public site is built from. */
+  public static final String HEALTH_SITE = "/site";
   public static final String NICKNAME = "/api/nickname";
   public static final String QUICK_ACCESS = "/api/quick-access";
   public static final String STATE = "/api/state";

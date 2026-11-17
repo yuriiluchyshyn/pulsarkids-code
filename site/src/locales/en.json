@@ -44,69 +44,33 @@
     "title": "{games} games across nine galaxies",
     "sub": "Here subjects are galaxies and games are planets. This is what awaits on them. And with every task they finish, children collect crystals and use them to build up a planet of their own.",
     "math": {
-      "1": "Addition, subtraction, multiplication, division",
-      "2": "Fractions on pizzas and cakes, and sums with fractions",
-      "3": "A balance scale for numbers and a number maze",
-      "4": "Tangram, area and perimeter",
-      "5": "The shop: counting money and change",
-      "6": "Greater, less, equal: numbers, fractions and measures",
-      "7": "Story problems: the shop, friends, the road",
       "title": "Math"
     },
     "language": {
-      "1": "The alphabet: put the letters in their places in the table",
-      "2": "Letter bubbles, word chains, rhymes and sentences",
-      "3": "Five games in English, and the same five in Ukrainian and in Polish — each with a voice of its own",
-      "4": "50 steps in every game",
       "title": "Language"
     },
     "logic": {
-      "1": "Rhythm and patterns: what comes next",
-      "2": "Shadow lotto: find the shadow of the thing",
-      "3": "Mirror symmetry: the other half of the picture",
-      "4": "Logic riddles and the clock: what time it is, “half past five” and 17:00",
       "title": "Logic"
     },
     "astronomy": {
-      "1": "Parade of planets: their order from the Sun, their sizes and a hundred questions about them",
-      "2": "Constellations: join the stars by numbers and letters, then find them in the night sky",
       "title": "Astronomy"
     },
     "art": {
-      "1": "Color mixer: drip paints into a bowl and mix 300 colors — with glitter or without",
-      "2": "Learning colors: find the right color among six",
       "title": "Art"
     },
     "geography": {
-      "1": "The flags of every country in the world — starting with the best known",
-      "2": "Continents: who lives where",
-      "3": "The oceans on a map of the world",
-      "4": "Natural zones and the animals that live there",
-      "5": "Capitals of the world and fun facts about them",
-      "6": "Why it is day in one place and night in another, and what time it is there",
       "title": "Geography"
     },
     "history": {
-      "1": "“Time Machine”: 100 tasks about what came first",
-      "2": "50 dinosaurs: what to feed them and how to tell them apart",
-      "3": "Great people of the world, of Ukraine and of Poland",
-      "4": "Inventions of the world, of Ukraine and of Poland",
       "title": "History"
     },
     "ecology": {
-      "1": "“Eco Patrol”: sorting glass, paper and plastic",
-      "2": "Finding out what they will be turned into",
-      "3": "“Why is that?”: air, water, climate, animals, energy",
       "title": "Ecology"
     },
     "nature": {
-      "1": "The seasons: what happens in nature and when",
-      "2": "The twelve months in order",
       "title": "Nature"
     },
     "observation": {
-      "1": "Weather: the clock, the sky and the thermometer every morning",
-      "2": "What to wear today",
       "title": "Observation"
     }
   },

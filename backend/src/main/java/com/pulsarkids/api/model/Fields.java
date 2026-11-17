@@ -33,6 +33,7 @@ public final class Fields {
   public static final String AVAILABLE = "available";
   public static final String B = "b";
   public static final String BADGE = "badge";
+  public static final String BEFORE = "before";
   public static final String BILLING = "billing";
   public static final String BIRTH_MONTH = "birthMonth";
   public static final String BIRTH_YEAR = "birthYear";
@@ -188,6 +189,7 @@ public final class Fields {
   public static final String O = "o";
   public static final String OK = "ok";
   public static final String ONLINE = "online";
+  public static final String OPENS = "opens";
   public static final String P = "p";
   public static final String PAID = "paid";
   public static final String PAID_MODE = "paidMode";
@@ -240,6 +242,7 @@ public final class Fields {
   public static final String SHOW_TEXT = "showText";
   public static final String SIGNUP = "signup";
   public static final String SITE = "site";
+  public static final String SITE_BUILD = "siteBuild";
   public static final String SIZE = "size";
   public static final String SOUND_ON = "soundOn";
   public static final String SOURCE = "source";

@@ -52,6 +52,14 @@ public final class Vars {
   public static final String RESEND_ENDPOINT = "RESEND_ENDPOINT";
   /** Encrypts stored Google keys; never changes once keys are saved. */
   public static final String SECRETS_KEY = "SECRETS_KEY";
+  /** A fine-grained GitHub token of the repository («Actions: read and write» only): lets a save of what is offered order the public site built anew (`SiteBuild`). Without it the site waits for its nightly build. */
+  public static final String SITE_BUILD_TOKEN = "SITE_BUILD_TOKEN";
+  /** The repository the site is built from: owner/name. */
+  public static final String SITE_BUILD_REPO = "SITE_BUILD_REPO";
+  /** Which environment this API serves, for the build it orders: prod (the default) or dev. */
+  public static final String SITE_BUILD_ENV = "SITE_BUILD_ENV";
+  /** The branch GitHub reads the build's workflow from (main). */
+  public static final String SITE_BUILD_REF = "SITE_BUILD_REF";
   /** Stripe's secret (or restricted) key — sk_test_/rk_test_ in the sandbox, sk_live_/rk_live_ in production. Without it billing is off. */
   public static final String STRIPE_SECRET_KEY = "STRIPE_SECRET_KEY";
   /** Stripe's publishable key (pk_test_/pk_live_) — handed to the page that shows Checkout. `VITE_STRIPE_PUBLISHABLE_KEY` is read when it is not set. */

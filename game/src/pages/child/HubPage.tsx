@@ -18,7 +18,7 @@ import { ThemeBrand, hasOwnScenery } from '@/components/theme/ThemeDecor';
 import { PathModal } from '@/components/hub/PathModal';
 import { buildCatalog, filterCatalog, type CatalogEntry } from '@/components/hub/catalog';
 import { galaxyKey } from '@/core/game/galaxies';
-import { gameState, useAvailability, useGalaxies } from '@/core/app/availability';
+import { gameState, openingDay, useAvailability, useGalaxies } from '@/core/app/availability';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useGameStore } from '@/core/child/store/useGameStore';
@@ -182,7 +182,7 @@ export function HubPage() {
             <GalaxyIcon id={galaxy.id} emoji={galaxy.icon} />
           </span>
           <h2 className={styles.comingSoonTitle}>{t('hub.galaxyTitle', { name: t(galaxyKey(galaxy.id)) })}</h2>
-          <p className={styles.comingSoonText}>{t('hub.galaxySoon')}</p>
+          <p className={styles.comingSoonText}>{galaxy.opens ? t('hub.galaxyOpens', { date: openingDay(galaxy.opens, lang) }) : t('hub.galaxySoon')}</p>
         </motion.div>
       ) : (
         <>

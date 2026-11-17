@@ -41,6 +41,8 @@ concurrency:
 
 permissions:
   contents: read
+  # The deploy may start site-availability.yml (the site built before its API was up).
+  actions: write
 
 jobs:
   plan:
@@ -143,6 +145,10 @@ jobs:
         if: needs.plan.outputs.site == 'true'
         env:
           VITE_SITE_URL: ${{ needs.plan.outputs.site_url }}
+          # Which games have pages is the owner's (site/build/visibility.ts): without the API's answer the site is not
+          # built — unless the API goes out in this same run and may not have the endpoint yet; then the whole
+          # catalogue is built, and the deploy orders site-availability.yml once the API is up.
+          SITE_AVAILABILITY: ${{ needs.plan.outputs.api == 'true' && 'ask' || 'required' }}
         run: npm run build:site
       - name: Build the game
         if: needs.plan.outputs.game == 'true'
@@ -237,9 +243,19 @@ jobs:
           exit 1
       - name: Site
         if: needs.plan.outputs.site == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          rsync -az --delete --rsync-path="sudo rsync" out/site/ "ubuntu@$HOST:$SRV/site/"
+          rsync -az --delete --exclude .availability.json --rsync-path="sudo rsync" out/site/ "ubuntu@$HOST:$SRV/site/"
           mark site
+          # The owner's rules the pages were built with (site/build/visibility.ts), kept beside the record of the commit.
+          if [ -f out/site/.availability.json ]; then
+            ssh "ubuntu@$HOST" "sudo tee $SRV/.deployed/site-availability.json >/dev/null" < out/site/.availability.json
+          else
+            ssh "ubuntu@$HOST" "echo none | sudo tee $SRV/.deployed/site-availability.json >/dev/null"
+            echo "::warning::the site was built without the owner's rules — site-availability.yml builds it again"
+            gh workflow run site-availability.yml --repo "$GITHUB_REPOSITORY" --ref main -f environment="${{ needs.plan.outputs.env }}" || echo "::warning::site-availability.yml was not started: the nightly run will catch it"
+          fi
           echo "✓  site → $SITE_URL"
           # Bing, and through it Copilot and ChatGPT, hear of the pages at once. Never holds up a deploy.
           if [ "$SITE_URL" = https://pulsarkids.com ]; then

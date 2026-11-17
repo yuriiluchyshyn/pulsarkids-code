@@ -304,6 +304,7 @@
     "hello": "Cześć, {name}! Wybierz planetę",
     "galaxyTitle": "Galaktyka „{name}”",
     "galaxySoon": "Już niedługo pojawią się tu planety! 🚀",
+    "galaxyOpens": "Planety otworzą się tutaj {date}! 🚀",
     "card": {
       "comingSoon": "{name}. Ta gra pojawi się już niedługo",
       "newLabel": "Nowa gra",
@@ -319,6 +320,9 @@
       "free": "Graj, ile chcesz",
       "step": "Krok {step} / {total}",
       "soonLabel": "{name}: wkrótce",
+      "opens": "Otwarcie {date}",
+      "opensLabel": "{name}: otwarcie {date}",
+      "comingOn": "{name}. Ta gra otworzy się {date}",
       "playLabel": "Graj: {name}",
       "pathLabel": "Otwórz ścieżkę: {name}",
       "myPath": "Moja ścieżka",
@@ -360,7 +364,8 @@
       "label": "Galaktyka: {name}. Wybierz inną",
       "kicker": "Galaktyka",
       "pick": "Wybierz galaktykę",
-      "soon": "wkrótce"
+      "soon": "wkrótce",
+      "opens": "od {date}"
     },
     "groups": {
       "title": "Które gry pokazać?",

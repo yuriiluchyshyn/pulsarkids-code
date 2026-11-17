@@ -6,7 +6,8 @@ import { DEFAULT_LANG, LANGUAGES, SITE_LANGS, sitePath, type SiteLang } from '..
 import { LEGAL_DOCS, LEGAL_UPDATED, legalPath } from '../src/legal.ts';
 import { changedOn } from './dates.ts';
 import { extraPages } from './extras.ts';
-import { GAMES_SLUG, gamesPages } from './games.ts';
+import { GAMES_SLUG, galaxyListLines, gamesPages } from './games.ts';
+import { galaxiesOffSite, siteCatalog } from './visibility.ts';
 import { legalText } from './legal.ts';
 import { countedWords, loadDictionaries, sitePages, type Dictionaries } from './pages.ts';
 
@@ -33,9 +34,13 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
   /** Questions with their answers: a heading each, so one can be quoted whole. */
   const answers = Object.values(faq).flatMap((pair) => (typeof pair === 'string' ? [] : ['', `### ${text(pair, 'title')}`, '', text(pair, 'text')]));
 
+  const off = galaxiesOffSite(lang);
   const subjects = Object.entries(games).flatMap(([galaxy, subject]) => {
-    if (typeof subject === 'string') return [];
-    const lines = Object.entries(subject).flatMap(([key, line]) => (/^\d+$/.test(key) ? [`- ${numbers(String(line))}`] : []));
+    // A galaxy the site does not show now is not told of either (`visibility.ts`).
+    if (typeof subject === 'string' || off.includes(galaxy)) return [];
+    // Its games, from the catalogue — as the card on the page lists them (`galaxyListLines`).
+    const shown = siteCatalog(lang).find((g) => g.id === galaxy);
+    const lines = shown ? galaxyListLines(shown).map((line) => `- ${line.set ? `${line.set}: ` : ''}${line.games.map((game) => game.title).join(' · ')}`) : [];
     // How many games the galaxy has, from the catalogue — the same words its card on the page shows.
     const count = counted.perGalaxy[`count${galaxy.charAt(0).toUpperCase()}${galaxy.slice(1)}`];
     return ['', `### ${text(subject, 'title')}${count ? ` (${count})` : ''}`, '', ...lines];

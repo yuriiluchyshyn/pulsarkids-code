@@ -19,6 +19,7 @@ import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.LinkMode;
 import com.pulsarkids.api.model.VisitVia;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -402,7 +403,45 @@ class RulesTest {
       assertEquals(List.of(), listed(there, "galaxies", "soon"));
     }
     assertEquals(
-        "{\"langs\":{\"site\":null,\"game\":null},\"games\":{\"hidden\":[],\"soon\":[]},\"galaxies\":{\"hidden\":[],\"soon\":[]}}",
+        "{\"langs\":{\"site\":null,\"game\":null},\"games\":{\"hidden\":[],\"soon\":[],\"opens\":{}},\"galaxies\":{\"hidden\":[],\"soon\":[],\"opens\":{}}}",
         Json.write(Availability.forCountry(Availability.empty(), "US")));
+  }
+
+  private static final ObjectNode DATED = Availability.clean(json("""
+      {
+        'regions': [],
+        'langRules': [],
+        'items': {
+          'game:math:shop': { 'status': 'on', 'opens': '2026-12-01', 'before': 'hidden' },
+          'game:math:add': { 'status': 'on', 'opens': '2026-12-01', 'before': 'soon' },
+          'game:math:sub': { 'status': 'on', 'opens': '2026-12-01', 'before': 'on' },
+          'game:math:mul': { 'status': 'on', 'opens': '2026-12-01' },
+          'galaxy:art': { 'status': 'on', 'opens': '2026-12-01', 'before': 'soon' },
+          'game:math:div': { 'status': 'on', 'opens': 'not a day', 'before': 'hidden' },
+          'game:math:mixed': { 'status': 'hidden', 'opens': '2026-12-01', 'before': 'soon' }
+        }
+      }"""));
+
+  @Test
+  void aDayToOpenOnIsKeptOnlyWhereItMeansSomething() {
+    assertEquals(json("{'status':'on','scope':'all','where':[],'opens':'2026-12-01','before':'soon'}"), DATED.at("/items/game:math:mul"));
+    assertFalse(DATED.get("items").has("game:math:div"));
+    assertEquals(json("{'status':'hidden','scope':'all','where':[]}"), DATED.at("/items/game:math:mixed"));
+    assertEquals(DATED, Availability.clean(DATED));
+  }
+
+  @Test
+  void beforeItsDayAGameIsWhatTheOwnerChoseAndFromItOpen() {
+    Map<String, Object> before = Availability.forCountry(DATED, "UA", LocalDate.parse("2026-11-30"));
+    assertEquals(List.of("math:mixed", "math:shop"), listed(before, "games", "hidden"));
+    assertEquals(List.of("math:add", "math:mul"), listed(before, "games", "soon"));
+    assertEquals(Map.of("math:add", "2026-12-01", "math:mul", "2026-12-01"), ((Map<?, ?>) before.get("games")).get("opens"));
+    assertEquals(List.of("art"), listed(before, "galaxies", "soon"));
+
+    Map<String, Object> on = Availability.forCountry(DATED, "UA", LocalDate.parse("2026-12-01"));
+    assertEquals(List.of("math:mixed"), listed(on, "games", "hidden"));
+    assertEquals(List.of(), listed(on, "games", "soon"));
+    assertEquals(Map.of(), ((Map<?, ?>) on.get("games")).get("opens"));
+    assertEquals(List.of(), listed(on, "galaxies", "soon"));
   }
 }

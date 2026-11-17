@@ -286,6 +286,7 @@
     "hello": "Hi, {name}! Pick a planet",
     "galaxyTitle": "The {name} galaxy",
     "galaxySoon": "Planets are coming here soon! 🚀",
+    "galaxyOpens": "Planets will open here on {date}! 🚀",
     "card": {
       "comingSoon": "{name}. This game is coming soon",
       "newLabel": "New game",
@@ -299,6 +300,9 @@
       "free": "Play as much as you like",
       "step": "Step {step} / {total}",
       "soonLabel": "{name}: coming soon",
+      "opens": "Opens {date}",
+      "opensLabel": "{name}: opens {date}",
+      "comingOn": "{name}. This game opens {date}",
       "playLabel": "Play: {name}",
       "pathLabel": "Open the path: {name}",
       "myPath": "My path",
@@ -336,7 +340,8 @@
       "label": "Galaxy: {name}. Pick another",
       "kicker": "Galaxy",
       "pick": "Pick a galaxy",
-      "soon": "soon"
+      "soon": "soon",
+      "opens": "from {date}"
     },
     "groups": {
       "title": "Which games to show?",

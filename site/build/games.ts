@@ -1,5 +1,6 @@
 import { galaxyIconOf, galaxyIconSvg } from '@pulsar/brand/galaxies';
-import { CATALOG_LANGS, agesOf, gameSlug, loadArt, loadCatalog, type CatalogFace, type CatalogGalaxy, type CatalogGame, type CatalogGlyph, type CatalogPicture, type CatalogSample } from '@pulsar/catalog';
+import { fullCatalog, siteCatalog } from './visibility.ts';
+import { agesOf, gameSlug, loadArt, type CatalogFace, type CatalogGalaxy, type CatalogGame, type CatalogGlyph, type CatalogPicture, type CatalogSample } from '@pulsar/catalog';
 import { createTranslator, type Params } from '@pulsar/i18n';
 import { GAME_PARAM, TRIAL_PATH, VIA_PARAM, type PublicUrls, type VisitVia } from '@pulsar/platform';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
@@ -243,17 +244,59 @@ const gridHtml = ({ cols, cells }: { cols: number; cells: string[] }): string =>
 
 const swatchHtml = (swatch: { color: string; shine?: boolean }, big = false): string => `<span class="swatch${big ? ' big' : ''}${swatch.shine ? ' shine' : ''}" style="background-color:${esc(swatch.color)}" aria-hidden="true"></span>`;
 
-const CATALOGS = Object.fromEntries(CATALOG_LANGS.map((lang) => [lang, loadCatalog(lang)])) as Record<SiteLang, CatalogGalaxy[]>;
+/** The languages a game — or a galaxy — is written in (and shown on the site in). */
+const langsOf = (has: (galaxies: CatalogGalaxy[]) => boolean): SiteLang[] => SITE_LANGS.filter((lang) => has(siteCatalog(lang)));
 
-/** The languages a game — or a galaxy — is written in. */
-const langsOf = (has: (galaxies: CatalogGalaxy[]) => boolean): SiteLang[] => SITE_LANGS.filter((lang) => has(CATALOGS[lang]));
-
-/** How many games a language has — what the site's own numbers must agree with. */
+/**
+ * How many games a language has on the site — what every number the site says
+ * is made of. Only what the owner offers counts (`visibility.ts`); a galaxy
+ * that is off the site counts 0, so its card can still be asked for and is
+ * then taken off the page (`pages.ts`).
+ */
 export const catalogNumbers = (lang: SiteLang): { games: number; galaxies: number; steps: number; perGalaxy: Record<string, number> } => {
-  const galaxies = CATALOGS[lang];
+  const galaxies = siteCatalog(lang);
   const games = galaxies.flatMap((galaxy) => galaxy.games);
-  return { games: games.length, galaxies: galaxies.length, steps: games.reduce((sum, game) => sum + game.steps, 0), perGalaxy: Object.fromEntries(galaxies.map((galaxy) => [galaxy.id, galaxy.games.length])) };
+  const perGalaxy = Object.fromEntries([...fullCatalog(lang).map((galaxy) => [galaxy.id, 0] as const), ...galaxies.map((galaxy) => [galaxy.id, galaxy.games.length] as const)]);
+  return { games: games.length, galaxies: galaxies.length, steps: games.reduce((sum, game) => sum + game.steps, 0), perGalaxy };
 };
+
+/** How many games a galaxy's card on the main page names one by one; the rest are one link to the galaxy's page. */
+const CARD_GAMES = 7;
+
+/**
+ * What a galaxy's card on the main page lists — made from the game's own
+ * catalogue, never written by hand, so a game put away (`visibility.ts`) or a
+ * new one shows here by itself: each game by its title, a link to its page;
+ * a galaxy whose games come in sets (a language, a country) — one line per
+ * set.
+ */
+export function galaxyListLines(galaxy: CatalogGalaxy): { set?: string; games: { title: string; slug: string }[] }[] {
+  const games = galaxy.games.map((game) => ({ title: game.title, slug: gamePageSlug(galaxy.id, game.sub), set: game.set }));
+  const sets = [...new Set(games.map((game) => game.set).filter((set): set is string => !!set))];
+  if (sets.length >= 2) return sets.map((set) => ({ set, games: games.filter((game) => game.set === set) }));
+  return [{ games }];
+}
+
+/** The `<ul>` of a galaxy's card on the main page (`{{@listMath}}` …), and its lines for `llms.txt`. */
+export function galaxyListHtml(galaxyId: string, lang: SiteLang, dictionaries: Dictionaries): string {
+  const galaxy = siteCatalog(lang).find((g) => g.id === galaxyId);
+  if (!galaxy) return '';
+  const t = createTranslator<string, SiteLang>(dictionaries, DEFAULT_LANG);
+  const at = (slug: string): string => `/${sitePath(lang)}${slug}`;
+  const link = (game: { title: string; slug: string }): string => `<a href="${at(game.slug)}">${esc(game.title)}</a>`;
+  const lines = galaxyListLines(galaxy);
+  const items =
+    lines.length > 1
+      ? lines.map((line) => `<li><b>${esc(line.set ?? '')}:</b> ${line.games.map(link).join(' · ')}</li>`)
+      : (() => {
+          const all = lines[0].games;
+          // A long list names the first ones and leads to the galaxy's page for the rest.
+          const named = all.length > CARD_GAMES ? all.slice(0, CARD_GAMES - 1) : all;
+          const rest = all.length - named.length;
+          return [...named.map((game) => `<li>${link(game)}</li>`), ...(rest > 0 ? [`<li><a href="${at(galaxySlug(galaxy.id))}">+ ${esc(t(lang, 'catalog.gamesCount', { count: rest }))}</a></li>`] : [])];
+        })();
+  return `<ul>\n${items.map((item) => `                ${item}`).join('\n')}\n              </ul>`;
+}
 
 /** Every page of games in `lang`. */
 export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dictionaries): GamesPage[] {
@@ -266,7 +309,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
   /** The words of the questions of parents. */
   const ask = (key: string, params?: Params): string => translate(lang, `qa.${key}`, params);
   const dates = gameDates(lang);
-  const galaxies = CATALOGS[lang];
+  const galaxies = siteCatalog(lang);
   const home = `/${sitePath(lang)}`;
   const at = (slug: string): string => `${home}${slug}`;
   const absolute = (slug: string): string => `${urls.site}${at(slug)}`;

@@ -6,12 +6,14 @@ import com.pulsarkids.api.core.Availability;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Marketing;
 import com.pulsarkids.api.core.Secrets;
+import com.pulsarkids.api.core.SiteBuild;
 import com.pulsarkids.api.core.Tts;
 import com.pulsarkids.api.model.AdminPart;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.model.SiteBuildState;
 import com.pulsarkids.api.model.SpeechAudience;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.AccountService;
@@ -61,7 +63,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   PUT    ?part=links     { id, name, note? }             rename one
  *   DELETE ?part=links&id=…                                its visits stay
  *   GET    ?part=availability                    → { availability }   what is offered where
- *   PUT    ?part=availability  { availability }  → { availability }   as it was kept (cleaned)
+ *   PUT    ?part=availability  { availability }  → { availability, siteBuild }   as it was kept (cleaned); siteBuild — was the public site ordered built anew (`SiteBuildState`)
  *
  * (The parts share this address because the Node API they came from could not
  * afford an endpoint each; the admin panel still asks here.)
@@ -285,7 +287,13 @@ public class AdminUsersController extends ApiController {
     if (method == RequestMethod.PUT) {
       JsonNode raw = Json.at(body, Fields.AVAILABILITY);
       if (!raw.isObject()) return refuse(ApiError.INVALID_AVAILABILITY);
+      marketing.forgetAvailabilityRules();
+      Map<String, Object> before = marketing.siteAvailability();
       marketing.setSetting(MarketingService.AVAILABILITY_KEY, Availability.clean(raw));
+      marketing.forgetAvailabilityRules();
+      // The site is static: when what it shows changed, it is built anew (`SiteBuild`).
+      SiteBuildState built = SiteBuild.orderIfChanged(before, marketing.siteAvailability());
+      return ok(Fields.AVAILABILITY, marketing.availabilityRules(), Fields.SITE_BUILD, built.wire());
     } else if (method != RequestMethod.GET) {
       return notAllowed(RequestMethod.GET, RequestMethod.PUT);
     }

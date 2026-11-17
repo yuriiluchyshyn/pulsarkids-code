@@ -564,8 +564,15 @@ export interface AvailabilityRules {
   regions: { id: string; name: string; countries: string[] }[];
   /** In these places only these languages are offered; an empty list leaves that side alone. */
   langRules: { where: Place[]; site: string[]; game: string[] }[];
-  items: Record<string, { status: 'on' | 'soon' | 'hidden'; scope: 'all' | 'only' | 'except'; where: Place[] }>;
+  /**
+   * `opens` — the day (`YYYY-MM-DD`, Kyiv time) it opens on; before it the item
+   * is `before` (`hidden`, `soon` with the day told, or `on` already), from it — `status`.
+   */
+  items: Record<string, { status: 'on' | 'soon' | 'hidden'; scope: 'all' | 'only' | 'except'; where: Place[]; opens?: string; before?: 'on' | 'soon' | 'hidden' }>;
 }
+
+/** What became of the public site after a save of what is offered (`SiteBuildState.java`). */
+export type SiteBuildState = 'started' | 'unchanged' | 'off' | 'failed';
 
 interface LinksPage {
   links: MarketingLink[];
@@ -715,7 +722,7 @@ export const adminApi = {
 
   /** Answers with the rules as they were kept — cleaned of anything that says nothing. */
   saveAvailability(adminKey: string, availability: AvailabilityRules) {
-    return request<{ availability: AvailabilityRules }>('/api/admin/users?part=availability', { method: 'PUT', adminKey, body: { availability } });
+    return request<{ availability: AvailabilityRules; siteBuild?: SiteBuildState }>('/api/admin/users?part=availability', { method: 'PUT', adminKey, body: { availability } });
   },
 
   /** The owner's links and the arrivals of the last `days` days (0 — all time). */

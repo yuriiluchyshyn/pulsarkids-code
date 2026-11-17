@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { adminApi, type AvailabilityRules, type Place } from '@/core/account/api/client';
+import { adminApi, type AvailabilityRules, type Place, type SiteBuildState } from '@/core/account/api/client';
 import { GALAXIES, galaxyKey } from '@/core/game/galaxies';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { setsOf } from '@/core/game/kernel/sets';
@@ -18,6 +18,39 @@ const ON: Item = { status: 'on', scope: 'all', where: [] };
 
 const STATUS_NAME: Record<Item['status'], string> = { on: '✅ Увімкнено', soon: '⏳ Незабаром', hidden: '🚫 Сховано' };
 const SCOPE_NAME: Record<Item['scope'], string> = { all: 'Усюди', only: 'Тільки в…', except: 'Усюди, крім…' };
+
+/** What the status list offers: the three states, or «from a day». */
+type Mode = Item['status'] | 'dated';
+const MODE_NAME: Record<Mode, string> = { ...STATUS_NAME, dated: '📅 З дати…' };
+/** What a game waiting for its day is until then. */
+const BEFORE_NAME: Record<NonNullable<Item['before']>, string> = {
+  hidden: '🚫 Не показувати до цього дня',
+  soon: '⏳ Показувати замкненою з написом «Відкриється …»',
+  on: '✅ Показувати й відкрити вже зараз',
+};
+
+/** What the public site does after a save (`SiteBuild.java`). */
+const SITE_BUILD_NOTE: Record<SiteBuildState, string> = {
+  started: '🌐 Сайт pulsarkids.com перезбирається з новими правилами — сторінки ігор і всі числа оновляться за 3–5 хвилин.',
+  unchanged: '🌐 На сайті pulsarkids.com нічого не змінилося: ті самі ігри, ті самі числа.',
+  off: '🌐 Сайт pulsarkids.com оновиться сам сьогодні о 00:05 за Києвом (цей сервер не налаштовано запускати перезбірку одразу).',
+  failed: '🌐 Не вдалося запустити перезбірку сайту pulsarkids.com — він оновиться сам о 00:05 за Києвом.',
+};
+
+const modeOf = (item: Item): Mode => (item.opens !== undefined ? 'dated' : item.status);
+/** `YYYY-MM-DD` of a day from today, on this computer's calendar. */
+function dayFromToday(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+const shortDay = (day: string) => day.split('-').reverse().join('.');
+/** What a row's rule says, in a few words — for the folded galaxy's title. */
+function ruleText(item: Item): string {
+  const what = item.opens !== undefined ? `📅 з ${shortDay(item.opens)}` : STATUS_NAME[item.status];
+  return item.scope !== 'all' && item.status !== 'hidden' ? `${what}, ${SCOPE_NAME[item.scope].toLowerCase()}` : what;
+}
+const isSet = (item: Item) => item.status !== 'on' || item.scope !== 'all' || item.opens !== undefined;
 
 /** «us, ca; pl» → ['US', 'CA', 'PL'] — whatever is not two letters is dropped. */
 const parseCountries = (text: string): string[] => [...new Set(text.toUpperCase().split(/[^A-Z]+/).filter((code) => code.length === 2))];
@@ -192,10 +225,19 @@ function ItemRow({ name, hint, item, regions, onChange, strong }: { name: string
         {strong ? <strong>{name}</strong> : name}
         {hint && <span className={styles.gamesId}>{hint}</span>}
       </div>
-      <select className={styles.select} value={item.status} aria-label={`Статус: ${name}`} onChange={(e) => onChange({ ...item, status: e.target.value as Item['status'] })}>
-        {(Object.keys(STATUS_NAME) as Item['status'][]).map((status) => (
-          <option key={status} value={status}>
-            {STATUS_NAME[status]}
+      <select
+        className={styles.select}
+        value={modeOf(item)}
+        aria-label={`Статус: ${name}`}
+        onChange={(e) => {
+          const mode = e.target.value as Mode;
+          const { opens, before, ...plain } = item;
+          onChange(mode === 'dated' ? { ...plain, status: 'on', opens: opens ?? dayFromToday(7), before: before ?? 'soon' } : { ...plain, status: mode });
+        }}
+      >
+        {(Object.keys(MODE_NAME) as Mode[]).map((mode) => (
+          <option key={mode} value={mode}>
+            {MODE_NAME[mode]}
           </option>
         ))}
       </select>
@@ -212,6 +254,25 @@ function ItemRow({ name, hint, item, regions, onChange, strong }: { name: string
           </option>
         ))}
       </select>
+      {item.opens !== undefined && (
+        <div className={`${styles.itemWhere} ${styles.fields}`}>
+          <label className={styles.field}>
+            Відкрити з дня (за київським часом)
+            <input type="date" value={item.opens} min={dayFromToday(0)} onChange={(e) => onChange({ ...item, opens: e.target.value })} />
+          </label>
+          <label className={styles.field}>
+            До цього дня
+            <select className={styles.select} value={item.before ?? 'soon'} onChange={(e) => onChange({ ...item, before: e.target.value as Item['before'] })}>
+              {(Object.keys(BEFORE_NAME) as NonNullable<Item['before']>[]).map((before) => (
+                <option key={before} value={before}>
+                  {BEFORE_NAME[before]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {item.opens && item.opens < dayFromToday(0) && <span className={styles.meta}>Цей день уже минув — зараз відкрито.</span>}
+        </div>
+      )}
       {item.scope !== 'all' && item.status !== 'hidden' && (
         <div className={styles.itemWhere}>
           <WherePicker value={item.where} regions={regions} onChange={(where) => onChange({ ...item, where })} />
@@ -248,7 +309,7 @@ function Games({ items, regions, onChange }: { items: AvailabilityRules['items']
     [],
   );
   const set = (key: string, item: Item) => onChange({ ...items, [key]: item });
-  const changed = Object.values(items).filter((item) => item.status !== 'on' || item.scope !== 'all').length;
+  const changed = Object.values(items).filter(isSet).length;
 
   return (
     <section className={styles.gamesSection}>
@@ -259,20 +320,24 @@ function Games({ items, regions, onChange }: { items: AvailabilityRules['items']
       <p className={styles.meta}>
         Статус діє всюди: «Незабаром» — картка видна, але замкнена; «Сховано» — гри чи розділу немає зовсім. Другий
         список — де це взагалі доступно: всюди, тільки в певних країнах чи регіонах, або всюди, крім них. Сховати чи
-        притримати розділ — означає сховати всі його ігри.
+        притримати розділ — означає сховати всі його ігри. «📅 З дати…» — гра (чи розділ) відкривається сама в
+        обраний день о 00:00 за Києвом, а до того дня — як ти обереш: не показується, показується замкненою з
+        написом «Відкриється 1 грудня» або вже відкрита. Розділ, у якому не лишилося жодної видимої гри, дітям не
+        показується зовсім.
       </p>
       {galaxies.map(({ galaxy, name, games, sets }) => {
         const own = items[`galaxy:${galaxy.id}`] ?? ON;
         return (
           <Group
             key={galaxy.id}
-            startOpen={own !== ON || games.some((game) => items[game.key])}
+            startOpen={isSet(own) || games.some((game) => items[game.key] && isSet(items[game.key]))}
             title={
               <>
                 {name}
                 <span className={styles.gamesCount}>
                   {galaxy.comingSoon ? 'ще не відкрито в коді' : `ігор: ${games.length}`}
-                  {own.status !== 'on' || own.scope !== 'all' ? ` · ${STATUS_NAME[own.status]}${own.scope !== 'all' && own.status !== 'hidden' ? `, ${SCOPE_NAME[own.scope].toLowerCase()}` : ''}` : ''}
+                  {isSet(own) ? ` · ${ruleText(own)}` : ''}
+                  {!galaxy.comingSoon && games.length > 0 && isSet(own) === false && games.every((game) => (items[game.key] ?? ON).status === 'hidden') ? ' · 🚫 усі ігри сховано — розділ не видно' : ''}
                 </span>
               </>
             }
@@ -314,15 +379,17 @@ export function AvailabilityPage({ adminKey }: { adminKey: string }) {
   const [kept, setKept] = useState<AvailabilityRules>(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [siteBuild, setSiteBuild] = useState<SiteBuildState | null>(null);
   const [busy, setBusy] = useState(true);
 
-  const run = useCallback(async (call: () => Promise<{ availability: AvailabilityRules }>) => {
+  const run = useCallback(async (call: () => Promise<{ availability: AvailabilityRules; siteBuild?: SiteBuildState }>) => {
     setBusy(true);
     setError(null);
     try {
-      const { availability } = await call();
+      const { availability, siteBuild: built } = await call();
       setRules(availability);
       setKept(availability);
+      setSiteBuild(built ?? null);
       return true;
     } catch (err) {
       setError(errorText(err));
@@ -342,7 +409,7 @@ export function AvailabilityPage({ adminKey }: { adminKey: string }) {
   };
   const dirty = JSON.stringify(rules) !== JSON.stringify(kept);
   // A rule that is not finished would be dropped on saving — say so before it is.
-  const unfinished = rules.langRules.some((rule) => rule.where.length === 0 || (rule.site.length === 0 && rule.game.length === 0)) || Object.values(rules.items).some((item) => item.status !== 'hidden' && item.scope !== 'all' && item.where.length === 0);
+  const unfinished = rules.langRules.some((rule) => rule.where.length === 0 || (rule.site.length === 0 && rule.game.length === 0)) || Object.values(rules.items).some((item) => (item.status !== 'hidden' && item.scope !== 'all' && item.where.length === 0) || item.opens === '');
 
   const save = async () => {
     if (await run(() => adminApi.saveAvailability(adminKey, rules))) setSaved(true);
@@ -362,14 +429,18 @@ export function AvailabilityPage({ adminKey }: { adminKey: string }) {
       </header>
 
       {error && <p className={styles.noteErr}>{error}</p>}
-      {saved && !dirty && <p className={styles.noteOk}>✓ Збережено. Відвідувачі побачать зміни протягом хвилини.</p>}
+      {saved && !dirty && <p className={styles.noteOk}>✓ Збережено. У грі відвідувачі побачать зміни протягом хвилини.</p>}
+      {saved && !dirty && siteBuild && <p className={siteBuild === 'failed' ? styles.warn : styles.gamesNote}>{SITE_BUILD_NOTE[siteBuild]}</p>}
       {dirty && unfinished && (
         <p className={styles.warn}>
-          Є незавершені правила: без місця або без жодної мови; гра «тільки в…» чи «крім…» без країн. Під час збереження
-          такі правила не зберігаються.
+          Є незавершені правила: без місця або без жодної мови; гра «тільки в…» чи «крім…» без країн; «З дати…» без дати.
+          Під час збереження такі правила не зберігаються.
         </p>
       )}
       <p className={styles.gamesNote}>
+        Публічний сайт pulsarkids.com показує лише ігри, відкриті хоча б десь: сховані чи ще не відкриті (з датою в
+        майбутньому) не мають сторінки, не потрапляють у списки й не рахуються в жодному числі на сайті; розділ без
+        ігор зникає разом із карткою на головній. Сайт перезбирається сам після «Зберегти» і щоночі о 00:05 за Києвом.
         Країну відвідувача визначає сервер за його адресою в мережі. Якщо країну визначити не вдалося, мовні правила до
         нього не застосовуються, а те, що доступне «тільки в…», йому не показується.
       </p>

@@ -44,69 +44,33 @@
     "title": "{games} gier w dziewięciu galaktykach",
     "sub": "Przedmioty to tutaj galaktyki, a gry — planety. Oto, co na nich czeka. A z każdym ukończonym zadaniem dziecko zbiera kryształy i rozbudowuje za nie własną planetę.",
     "math": {
-      "1": "Dodawanie, odejmowanie, mnożenie, dzielenie",
-      "2": "Ułamki na pizzy i tortach oraz działania na ułamkach",
-      "3": "Matematyczna waga i liczbowy labirynt",
-      "4": "Tangram, pole i obwód",
-      "5": "Sklep: liczenie pieniędzy i reszty",
-      "6": "Większe, mniejsze, równe: liczby, ułamki i miary",
-      "7": "Zadania z treścią: sklep, przyjaciele, droga",
       "title": "Matematyka"
     },
     "language": {
-      "1": "Alfabet: ustaw litery na swoich miejscach w tabeli",
-      "2": "Bańki z literami, łańcuszek słów, rymy i zdania",
-      "3": "Pięć gier po polsku i te same pięć po angielsku i po ukraińsku — każda z własnym lektorem",
-      "4": "50 kroków w każdej grze",
       "title": "Język"
     },
     "logic": {
-      "1": "Rytm i wzory: co będzie dalej",
-      "2": "Lotto z cieniami: znajdź cień przedmiotu",
-      "3": "Lustrzana symetria: druga połówka obrazka",
-      "4": "Zagadki logiczne i zegar: która godzina, „wpół do szóstej” i 17:00",
       "title": "Logika"
     },
     "astronomy": {
-      "1": "Parada planet: kolejność od Słońca, rozmiary i sto pytań o planety",
-      "2": "Gwiazdozbiory: łącz gwiazdy według liczb i alfabetu, a potem szukaj ich na nocnym niebie",
       "title": "Astronomia"
     },
     "art": {
-      "1": "Mieszalnik kolorów: kapnij farby do miski i zmieszaj 300 kolorów — z brokatem i bez",
-      "2": "Poznajemy kolory: znajdź właściwy kolor spośród sześciu",
       "title": "Sztuka"
     },
     "geography": {
-      "1": "Flagi wszystkich państw świata — od najbardziej znanych",
-      "2": "Kontynenty: kto gdzie mieszka",
-      "3": "Oceany na mapie świata",
-      "4": "Strefy przyrodnicze i ich mieszkańcy",
-      "5": "Stolice świata i ciekawostki o nich",
-      "6": "Dlaczego gdzieś jest dzień, a gdzieś noc, i która jest tam godzina",
       "title": "Geografia"
     },
     "history": {
-      "1": "„Wehikuł czasu”: 100 zadań o tym, co było wcześniej",
-      "2": "50 dinozaurów: czym je karmić i jak je rozpoznać",
-      "3": "Wybitne postacie świata, Polski i Ukrainy",
-      "4": "Wynalazki świata, Polski i Ukrainy",
       "title": "Historia"
     },
     "ecology": {
-      "1": "„Eko-patrol”: segregowanie szkła, papieru i plastiku",
-      "2": "Co z nich potem powstanie",
-      "3": "„Dlaczego tak?”: powietrze, woda, klimat, zwierzęta, energia",
       "title": "Ekologia"
     },
     "nature": {
-      "1": "Pory roku: co i kiedy dzieje się w przyrodzie",
-      "2": "Dwanaście miesięcy po kolei",
       "title": "Przyroda"
     },
     "observation": {
-      "1": "Pogoda: zegar, niebo i termometr co rano",
-      "2": "Co dziś założyć",
       "title": "Obserwacje"
     }
   },

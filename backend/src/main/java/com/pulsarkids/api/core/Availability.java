@@ -7,6 +7,9 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.ItemScope;
 import com.pulsarkids.api.model.ItemStatus;
 import com.pulsarkids.api.model.Wire;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -15,6 +18,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
@@ -33,7 +37,10 @@ import lombok.NoArgsConstructor;
  *   items      a game (`game:<module>:<sub>`) or a whole galaxy (`galaxy:<id>`):
  *              its status everywhere (`on` / `soon` / `hidden`) and where it is
  *              there at all (`all`, `only` in the places listed, or everywhere
- *              `except` them).
+ *              `except` them). It may also have a day it opens on (`opens`,
+ *              `YYYY-MM-DD`, Kyiv time): before that day it is `before`
+ *              instead (`hidden` — not there; `soon` — locked, with the day
+ *              told; `on` — open already), from that day on — its `status`.
  *
  * A place is a country (`US`, ISO 3166-1 alpha-2) or a region (`@north-america`).
  * A visitor whose country is not known is in no place: no language rule
@@ -50,6 +57,20 @@ public final class Availability {
   private static final Pattern REGION_ID = Pattern.compile("^[a-z0-9][a-z0-9_-]{1,29}$");
   private static final Pattern LANG = Pattern.compile("^[a-z]{2}$");
   private static final Pattern ITEM = Pattern.compile("^(game:[\\w-]{1,40}:[\\w-]{1,60}|galaxy:[\\w-]{1,40})$");
+  private static final Pattern DAY = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
+
+  /** Whose midnight opens a game on its day: the owner's. */
+  public static final ZoneId OPENING_ZONE = ZoneId.of("Europe/Kyiv");
+
+  /** `YYYY-MM-DD` as a day, or null for anything else. */
+  private static LocalDate day(JsonNode node) {
+    if (node == null || !node.isTextual() || !DAY.matcher(node.textValue()).matches()) return null;
+    try {
+      return LocalDate.parse(node.textValue());
+    } catch (DateTimeParseException err) {
+      return null;
+    }
+  }
 
   /** No rules at all. */
   public static ObjectNode empty() {
@@ -146,12 +167,19 @@ public final class Availability {
         ArrayNode where = places(item.get(Fields.WHERE), regionIds);
         // «Only» or «except» with no place listed is «everywhere».
         ItemScope scope = where.isEmpty() ? ItemScope.ALL : Wire.of(ItemScope.class, item.get(Fields.SCOPE), ItemScope.ALL);
+        // A day to open on means something only for what is not put away.
+        LocalDate opens = status == ItemStatus.HIDDEN ? null : day(item.get(Fields.OPENS));
+        ItemStatus before = Wire.of(ItemStatus.class, item.get(Fields.BEFORE), ItemStatus.SOON);
         // What is as it would be without a rule is not written down.
-        if (status == ItemStatus.ON && scope == ItemScope.ALL) continue;
+        if (status == ItemStatus.ON && scope == ItemScope.ALL && opens == null) continue;
         ObjectNode kept = items.putObject(entry.getKey());
         kept.put(Fields.STATUS, status.wire());
         kept.put(Fields.SCOPE, scope.wire());
         kept.set(Fields.WHERE, scope == ItemScope.ALL ? Json.array() : where);
+        if (opens != null) {
+          kept.put(Fields.OPENS, opens.toString());
+          kept.put(Fields.BEFORE, before.wire());
+        }
       }
     }
     return out;
@@ -183,9 +211,34 @@ public final class Availability {
    * game are told (`GET /api/health`):
    *
    *   langs.site / langs.game   the languages offered, or null — all of them
-   *   games / galaxies          the keys that are `hidden`, and those that are `soon`
+   *   games / galaxies          the keys that are `hidden`, those that are `soon`,
+   *                             and `opens` — the day each `soon` one opens on, where it has one
    */
   public static Map<String, Object> forCountry(JsonNode config, String country) {
+    return forCountry(config, country, LocalDate.now(OPENING_ZONE));
+  }
+
+  /** The same, on the day `today`. */
+  public static Map<String, Object> forCountry(JsonNode config, String country, LocalDate today) {
+    return resolve(config, country, today, false);
+  }
+
+  /**
+   * What the public site is built from (`GET /api/health/site`): the same
+   * lists, with no country — a game offered in any place is on the site, so
+   * only what is put away everywhere, or not open yet, is left off it.
+   */
+  public static Map<String, Object> forSite(JsonNode config, LocalDate today) {
+    Map<String, Object> resolved = resolve(config, null, today, true);
+    resolved.remove(Fields.LANGS);
+    return resolved;
+  }
+
+  public static Map<String, Object> forSite(JsonNode config) {
+    return forSite(config, LocalDate.now(OPENING_ZONE));
+  }
+
+  private static Map<String, Object> resolve(JsonNode config, String country, LocalDate today, boolean anywhere) {
     Map<String, List<String>> regions = new HashMap<>();
     for (JsonNode region : config.get(Fields.REGIONS)) regions.put(region.get(Fields.ID).asText(), list(region.get(Fields.COUNTRIES)));
 
@@ -200,27 +253,34 @@ public final class Availability {
 
     Map<ItemStatus, List<String>> games = new EnumMap<>(Map.of(ItemStatus.HIDDEN, new ArrayList<>(), ItemStatus.SOON, new ArrayList<>()));
     Map<ItemStatus, List<String>> galaxies = new EnumMap<>(Map.of(ItemStatus.HIDDEN, new ArrayList<>(), ItemStatus.SOON, new ArrayList<>()));
+    Map<String, String> gamesOpen = new TreeMap<>();
+    Map<String, String> galaxiesOpen = new TreeMap<>();
     for (Map.Entry<String, JsonNode> entry : config.get(Fields.ITEMS).properties()) {
       JsonNode item = entry.getValue();
       ItemScope scope = Wire.of(ItemScope.class, item.get(Fields.SCOPE), ItemScope.ALL);
       boolean inside = isIn(country, item.get(Fields.WHERE), regions);
-      boolean here = scope == ItemScope.ALL || (scope == ItemScope.ONLY ? inside : !inside);
+      boolean here = anywhere || scope == ItemScope.ALL || (scope == ItemScope.ONLY ? inside : !inside);
       ItemStatus status = Wire.of(ItemStatus.class, item.get(Fields.STATUS), ItemStatus.ON);
+      LocalDate opens = day(item.get(Fields.OPENS));
+      boolean waiting = opens != null && today.isBefore(opens);
+      if (waiting) status = Wire.of(ItemStatus.class, item.get(Fields.BEFORE), ItemStatus.SOON);
       ItemStatus state = here ? status : ItemStatus.HIDDEN;
       if (state == ItemStatus.ON) continue;
       int colon = entry.getKey().indexOf(':');
-      String kind = entry.getKey().substring(0, colon);
-      (kind.equals(GALAXY) ? galaxies : games).get(state).add(entry.getKey().substring(colon + 1));
+      boolean galaxy = entry.getKey().substring(0, colon).equals(GALAXY);
+      String key = entry.getKey().substring(colon + 1);
+      (galaxy ? galaxies : games).get(state).add(key);
+      if (waiting && state == ItemStatus.SOON) (galaxy ? galaxiesOpen : gamesOpen).put(key, opens.toString());
     }
 
     return Json.map(
         Fields.LANGS, Json.map(Fields.SITE, site, Fields.GAME, game),
-        Fields.GAMES, listed(games),
-        Fields.GALAXIES, listed(galaxies));
+        Fields.GAMES, listed(games, gamesOpen),
+        Fields.GALAXIES, listed(galaxies, galaxiesOpen));
   }
 
-  /** `{ hidden: […], soon: […] }`. */
-  private static Map<String, Object> listed(Map<ItemStatus, List<String>> keys) {
-    return Json.map(ItemStatus.HIDDEN.wire(), keys.get(ItemStatus.HIDDEN), ItemStatus.SOON.wire(), keys.get(ItemStatus.SOON));
+  /** `{ hidden: […], soon: […], opens: { key: day } }`. */
+  private static Map<String, Object> listed(Map<ItemStatus, List<String>> keys, Map<String, String> opens) {
+    return Json.map(ItemStatus.HIDDEN.wire(), keys.get(ItemStatus.HIDDEN), ItemStatus.SOON.wire(), keys.get(ItemStatus.SOON), Fields.OPENS, opens);
   }
 }

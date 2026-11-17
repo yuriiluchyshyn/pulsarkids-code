@@ -117,7 +117,8 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
         trail.html,
         `<h1>${esc(say(`${key}.title`))}</h1>`,
         `<p class="lead">${esc(say(`${key}.lead`))}</p>`,
-        tryButton(ids(lang)[0]),
+        // The first of its games the site shows now — a game put away has no page and its trial opens nothing.
+        tryButton(picked[0]?.id ?? ids(lang)[0]),
         sectionsHtml(sections),
         `<section><h2>${esc(say('guides.gamesTitle'))}</h2><div class="grid">${picked.map((page) => page.card).join('')}</div></section>`,
         `<p class="sheet-link"><a href="${at('games/')}">${esc(translate(lang, 'catalog.all'))}</a></p>`,

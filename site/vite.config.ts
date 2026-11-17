@@ -4,13 +4,16 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import { pages } from './build/pages.ts';
 import { seo } from './build/seo.ts';
+import { loadSiteVisibility } from './build/visibility.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
 // The public site: one static page per language, no framework. https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, root, 'VITE_');
   const urls = publicUrls(env.VITE_SITE_URL, { play: env.VITE_PLAY_URL, parents: env.VITE_PARENTS_URL, api: env.VITE_API_URL });
+  // What the owner offers (`/admin/settings/availability`): which games have pages, and every number of games the site says.
+  await loadSiteVisibility(urls);
 
   return {
     plugins: [brandAssets(), seo(urls), pages(urls)],
@@ -21,7 +24,7 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: { input: { index: `${root}index.html`, legal: `${root}legal.html`, games: `${root}games.html`, pricing: `${root}pricing.html` } },
       // A font is a file of its own, never text inside the stylesheet: a browser then fetches only the subsets a page uses.
-      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+      assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
     },
   };
 });

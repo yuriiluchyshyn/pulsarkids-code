@@ -1,8 +1,8 @@
-import { useT, useVoiceLang } from '@/core/translator';
+import { useLang, useT, useVoiceLang } from '@/core/translator';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { galaxyKey } from '@/core/game/galaxies';
-import { useGalaxies } from '@/core/app/availability';
+import { openingDay, useGalaxies } from '@/core/app/availability';
 import { useSound } from '@/core/audio/useSound';
 import { useSayT } from '@/core/audio/useSpeech';
 import { Modal } from '@/components/ui/Modal';
@@ -21,6 +21,7 @@ interface GalaxyPickerProps {
  */
 export function GalaxyPicker({ galaxyId, onChange }: GalaxyPickerProps) {
   const t = useT();
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const { play } = useSound();
   const say = useSayT('selections');
@@ -71,7 +72,7 @@ export function GalaxyPicker({ galaxyId, onChange }: GalaxyPickerProps) {
             >
               <GalaxyIcon id={g.id} emoji={g.icon} className={styles.itemIcon} />
               <span className={styles.itemName}>{t(galaxyKey(g.id))}</span>
-              {g.comingSoon && <span className={styles.soonTag}>{t('hub.galaxy.soon')}</span>}
+              {g.comingSoon && <span className={styles.soonTag}>{g.opens ? t('hub.galaxy.opens', { date: openingDay(g.opens, lang) }) : t('hub.galaxy.soon')}</span>}
               {g.id === galaxyId && !g.comingSoon && (
                 <span className={styles.check} aria-hidden>
                   ✓

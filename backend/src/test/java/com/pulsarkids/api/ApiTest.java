@@ -160,7 +160,7 @@ class ApiTest {
     assertEquals(200, health.status());
     assertTrue(health.body().get("ok").asBoolean());
     assertEquals("PL", health.text("country"));
-    assertEquals(json("{'langs':{'site':null,'game':null},'games':{'hidden':[],'soon':[]},'galaxies':{'hidden':[],'soon':[]}}"), health.body().get("availability"));
+    assertEquals(json("{'langs':{'site':null,'game':null},'games':{'hidden':[],'soon':[],'opens':{}},'galaxies':{'hidden':[],'soon':[],'opens':{}}}"), health.body().get("availability"));
     assertEquals("no-store", health.raw().headers().firstValue("Cache-Control").orElse(""));
     assertTrue(call("GET", "/api/health", null).body().get("country").isNull());
 
@@ -586,17 +586,27 @@ class ApiTest {
         {'availability': {
           'regions': [{ 'id': 'north-america', 'name': 'Північна Америка', 'countries': ['us', 'ca'] }],
           'langRules': [{ 'where': ['@north-america'], 'site': ['en'], 'game': ['en'] }],
-          'items': { 'galaxy:art': { 'status': 'soon' }, 'game:math:shop': { 'status': 'on', 'scope': 'only', 'where': ['PL'] }, 'junk': {} } } }"""));
+          'items': { 'galaxy:art': { 'status': 'soon' }, 'game:math:shop': { 'status': 'on', 'scope': 'only', 'where': ['PL'] },
+                     'game:math:add': { 'status': 'on', 'opens': '2999-01-01', 'before': 'soon' },
+                     'game:math:sub': { 'status': 'on', 'opens': '2999-01-01', 'before': 'hidden' },
+                     'game:math:mul': { 'status': 'on', 'opens': '2000-01-01', 'before': 'hidden' }, 'junk': {} } } }"""));
     assertEquals(200, kept.status(), kept.body().toString());
+    // No GitHub token here: what the site shows changed, but no build can be ordered.
+    assertEquals("off", kept.body().get("siteBuild").asText());
     assertEquals(json("['US','CA']"), kept.body().at("/availability/regions/0/countries"));
     assertFalse(kept.body().at("/availability/items").has("junk"));
-    assertEquals(kept.body(), asAdmin("GET", "/api/admin/users?part=availability", null).body());
+    assertEquals(kept.body().get("availability"), asAdmin("GET", "/api/admin/users?part=availability", null).body().get("availability"));
 
     JsonNode us = call("GET", "/api/health", null, "x-forwarded-for", US_ADDRESS).body().get("availability");
     assertEquals(json("{'site':['en'],'game':['en']}"), us.get("langs"));
-    assertEquals(json("{'hidden':['math:shop'],'soon':[]}"), us.get("games"));
-    assertEquals(json("{'hidden':[],'soon':['art']}"), us.get("galaxies"));
-    assertEquals(json("{'hidden':[],'soon':[]}"), call("GET", "/api/health", null, "x-forwarded-for", PL_ADDRESS).body().at("/availability/games"));
+    assertEquals(json("{'hidden':['math:sub','math:shop'],'soon':['math:add'],'opens':{'math:add':'2999-01-01'}}"), us.get("games"));
+    assertEquals(json("{'hidden':[],'soon':['art'],'opens':{}}"), us.get("galaxies"));
+    assertEquals(json("{'hidden':['math:sub'],'soon':['math:add'],'opens':{'math:add':'2999-01-01'}}"), call("GET", "/api/health", null, "x-forwarded-for", PL_ADDRESS).body().at("/availability/games"));
+    // The site is built from what is offered anywhere: «only in PL» has its page, what waits for its day has none.
+    JsonNode site = call("GET", "/api/health/site", null).body();
+    assertEquals(json("{'hidden':['math:sub'],'soon':['math:add'],'opens':{'math:add':'2999-01-01'}}"), site.get("games"));
+    assertEquals(json("{'hidden':[],'soon':['art'],'opens':{}}"), site.get("galaxies"));
+    assertFalse(site.has("langs"));
   }
 
   @Test

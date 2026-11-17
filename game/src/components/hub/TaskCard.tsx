@@ -9,7 +9,7 @@ import { useGameStore } from '@/core/child/store/useGameStore';
 import { subSteps, pathKey } from '@/core/child/progress/path';
 import { difficultyRange, gameStatus, isFreePlay, isJournal } from '@/core/game/kernel/gameConfig';
 import { journalKey } from '@/core/game/journal/journal';
-import { gameState, useAvailability } from '@/core/app/availability';
+import { gameOpens, gameState, openingDay, useAvailability } from '@/core/app/availability';
 import { DIFFICULTY_AGES } from '@/core/game/kernel/types';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -43,6 +43,9 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
   // Publication status comes from the game's publish date (PRD v4.0 §1.2) —
   // unless the owner has marked the game «soon» here (`/admin/settings/availability`).
   const heldBack = useAvailability((a) => gameState(a, module.id, sub.id) === 'soon');
+  // …and when the owner set the day it opens on, the card says which.
+  const opensOn = useAvailability((a) => gameOpens(a, module.id, sub.id));
+  const opensText = opensOn ? openingDay(opensOn, lang) : null;
   const status = heldBack ? 'soon' : gameStatus(sub);
   const locked = status === 'soon';
   // Free play: no ladder to show — the card opens straight into the game.
@@ -57,7 +60,8 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
 
   const start = () => {
     if (locked) {
-      say('hub.card.comingSoon', { name: sub.label });
+      if (opensText) say('hub.card.comingOn', { name: sub.label, date: opensText });
+      else say('hub.card.comingSoon', { name: sub.label });
       return;
     }
     // The title on the card is in the screen's language, and is read in it.
@@ -86,7 +90,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
           {t('hub.card.new')}
         </span>
       )}
-      {locked && <span className={styles.badgeSoon}>{t('common.soon')}</span>}
+      {locked && <span className={styles.badgeSoon}>{opensText ? t('hub.card.opens', { date: opensText }) : t('common.soon')}</span>}
 
       <div className={styles.top}>
         {/* A card under a filter (locked, toned down) keeps its pictogram
@@ -156,8 +160,14 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
       )}
 
       {locked ? (
-        <Button icon="🔒" variant="ghost" block onClick={start} ariaLabel={t('hub.card.soonLabel', { name: sub.label })}>
-          {showText ? t('common.soon') : ''}
+        <Button
+          icon={opensText ? '📅' : '🔒'}
+          variant="ghost"
+          block
+          onClick={start}
+          ariaLabel={opensText ? t('hub.card.opensLabel', { name: sub.label, date: opensText }) : t('hub.card.soonLabel', { name: sub.label })}
+        >
+          {showText ? (opensText ?? t('common.soon')) : ''}
         </Button>
       ) : (
         <Button

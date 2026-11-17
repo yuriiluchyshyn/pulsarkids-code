@@ -1,0 +1,99 @@
+# Builds the public site anew when what the owner offers has changed what it shows — the games and galaxies
+# put away or not open yet have no pages and are not counted (site/build/visibility.ts, GET /api/health/site).
+#
+#   «Зберегти» on /admin/settings/availability → the API orders this run (SiteBuild.java, SITE_BUILD_TOKEN)
+#   every night at 00:05 in Kyiv                → a game set to open on a day gets its page on that day
+#   «Run workflow»                              → by hand, for prod or dev
+#
+# Nothing else changes: the site is built from the commit it was last deployed from (/srv/pulsar[-dev]/.deployed/site),
+# so code waiting in main does not go out with it. When the rules are the ones the site was built with
+# (.deployed/site-availability.json), the run stops at once. It shares deploy.yml's queue, so the two never overlap.
+name: Site availability
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Куди
+        type: choice
+        options: [prod, dev]
+        default: prod
+  schedule:
+    - cron: '5 21 * * *' # 00:05 in Kyiv in summer (UTC+3)
+    - cron: '5 22 * * *' # 00:05 in Kyiv in winter (UTC+2)
+
+concurrency:
+  group: deploy-${{ inputs.environment || 'prod' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    env:
+      ENV_NAME: ${{ inputs.environment || 'prod' }}
+      HOST: ${{ vars.DEPLOY_HOST }}
+    steps:
+      - name: SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$HOST" ] && [ -n "$KNOWN_HOSTS" ] || { echo "::error::DEPLOY_SSH_KEY, DEPLOY_HOST or DEPLOY_KNOWN_HOSTS is not set"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          case "$ENV_NAME" in
+            prod) echo "SITE_URL=https://pulsarkids.com SRV=/srv/pulsar BRANCH=main" ;;
+            dev)  echo "SITE_URL=https://dev.pulsarkids.com SRV=/srv/pulsar-dev BRANCH=development" ;;
+            *)    echo "::error::unknown environment $ENV_NAME"; exit 1 ;;
+          esac | tr ' ' '\n' >> "$GITHUB_ENV"
+
+      - name: Has anything changed?
+        id: check
+        run: |
+          api="${SITE_URL/:\/\//://api.}"
+          now="$(curl -fsS -m 20 "$api/api/health/site" | jq -S -c .)" || { echo "::error::$api/api/health/site did not answer"; exit 1; }
+          was="$(ssh "ubuntu@$HOST" "cat $SRV/.deployed/site-availability.json 2>/dev/null" | jq -S -c . 2>/dev/null || true)"
+          commit="$(ssh "ubuntu@$HOST" "cat $SRV/.deployed/site 2>/dev/null" || true)"
+          if [ "$now" = "$was" ]; then
+            echo "The site of $ENV_NAME already shows what is offered — nothing to build."
+            echo "build=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then ref="$commit"; else
+            ref="$BRANCH"; echo "::warning::the site of $ENV_NAME was deployed from a working tree («${commit:-nothing recorded}»): built from $BRANCH instead"
+          fi
+          echo "What the site shows changes: building $ENV_NAME from $ref"
+          { echo "build=true"; echo "ref=$ref"; } >> "$GITHUB_OUTPUT"
+
+      # The pages' dates are read from git (site/build/dates.ts): a shallow copy would date every page by its last commit.
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.build == 'true'
+        with:
+          ref: ${{ steps.check.outputs.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.build == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.check.outputs.build == 'true'
+        run: npm ci
+      - name: Build the site
+        if: steps.check.outputs.build == 'true'
+        env:
+          VITE_SITE_URL: ${{ env.SITE_URL }}
+          SITE_AVAILABILITY: required
+        run: npm run build:site
+      - name: Deploy it
+        if: steps.check.outputs.build == 'true'
+        run: |
+          rules=site/dist/.availability.json
+          rsync -az --delete --exclude .availability.json --rsync-path="sudo rsync" site/dist/ "ubuntu@$HOST:$SRV/site/"
+          ssh "ubuntu@$HOST" "sudo mkdir -p $SRV/.deployed && sudo tee $SRV/.deployed/site-availability.json >/dev/null" < "$rules"
+          echo "✓  site → $SITE_URL" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$SITE_URL" = https://pulsarkids.com ]; then
+            node site/scripts/indexnow.mjs "$SITE_URL" || echo "::warning::IndexNow did not accept the addresses"
+          fi

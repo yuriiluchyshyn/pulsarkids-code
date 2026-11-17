@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
  * arrivals. Open to any origin: the public site asks here too.
  *
  *   GET  /api/health  → { ok, country, availability, features: { paid } }
+ *   GET  /api/health/site → { games, galaxies }   what the public site is built from
  *   POST /api/health  { link?, mode, via?, lang?, referrer? }  an arrival by one of the
  *                     owner's links, or into the trial game → { ok, demoMinutes, visit?, token? }
  *   PUT  /api/health  { visit, token, event }                  how that trial game ended
@@ -69,6 +70,12 @@ public class HealthController extends ApiController {
     String country = Requests.country(request);
     return fresh(Fields.OK, true, Fields.COUNTRY, country, Fields.AVAILABILITY, marketing.availabilityOf(country),
         Fields.FEATURES, Json.map(Fields.PAID, marketing.paidModeOn()));
+  }
+
+  /** What the public site is built from: the games and galaxies left off it everywhere, and those not open yet (`Availability.forSite`). */
+  @GetMapping(Routes.HEALTH_SITE)
+  public ResponseEntity<Object> site() {
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(marketing.siteAvailability());
   }
 
   /**

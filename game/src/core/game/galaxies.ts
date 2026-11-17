@@ -14,6 +14,8 @@ export interface Galaxy {
   /** Registered learning-module id when the galaxy is live; absent = soon. */
   moduleId?: string;
   comingSoon?: boolean;
+  /** A «soon» galaxy the owner opens on a day (`YYYY-MM-DD`, `/admin/settings/availability`). */
+  opens?: string;
   /** Icons that float in the galactic background for this galaxy. */
   motif: string[];
 }

@@ -11,7 +11,8 @@ import { LEGAL_DOCS, LEGAL_UPDATED, legalPath, type LegalDoc } from '../src/lega
 import { changedOn } from './dates.ts';
 import { extraPages } from './extras.ts';
 import { SITE_IMAGE, siteImage } from './images.ts';
-import { catalogNumbers, gamesPages, type GamesPage } from './games.ts';
+import { catalogNumbers, galaxyListHtml, gamesPages, type GamesPage } from './games.ts';
+import { AVAILABILITY_FILE, galaxiesOffSite, siteVisibility } from './visibility.ts';
 import { legalText } from './legal.ts';
 import { PRICING_SLUG, fetchCatalog, pricingPage } from './pricing.ts';
 import type { Catalog } from '../src/plans.ts';
@@ -49,6 +50,7 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@featHint}} {{@featTime}} …                               the drawn icon of a card of the main page (`featureIcons.ts`) — never an emoji
  *   {{@gamesCount}} {{@levelsCount}} {{@galaxiesCount}}         how many games, steps and galaxies the language has (`@pulsar/catalog`)
  *   {{@countMath}} {{@countArt}} …                              how many games a galaxy has, in words («14 ігор»), one fact per galaxy of the catalogue
+ *   {{@listMath}} {{@listArt}} …                                the `<ul>` of a galaxy's card: its games by title, from the catalogue (`galaxyListHtml`)
  *
  * How many games there are is never typed into a text either: every text of
  * the dictionary may say `{games}`, `{levels}` or `{galaxies}`, and the build
@@ -176,6 +178,8 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     galaxiesCount: String(counted.params.galaxies),
     // And how many games each galaxy has, in its language's words: `{{@countMath}}` → «14 ігор».
     ...counted.perGalaxy,
+    // And which games: the list of a galaxy's card, from the catalogue (`{{@listMath}}`) — never typed.
+    ...Object.fromEntries(Object.keys(catalogNumbers(lang).perGalaxy).map((id) => [`list${id.charAt(0).toUpperCase()}${id.slice(1)}`, galaxyListHtml(id, lang, dictionaries)])),
     ogLocale: LANGUAGES[lang].ogLocale,
     ogImage: siteImage(site, lang),
     ogImageWidth: String(SITE_IMAGE.width),
@@ -211,7 +215,25 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
       return key ? escape(text(key)) : all;
     });
   // JSON-LD is not HTML: an entity there would be read as it is written.
-  return template.split(JSON_LD).map((part, i) => (i % 4 === 2 ? fill(part, jsonString) : fill(part, html))).join('');
+  const filled = template.split(JSON_LD).map((part, i) => (i % 4 === 2 ? fill(part, jsonString) : fill(part, html))).join('');
+  return withoutGalaxies(filled, galaxiesOffSite(lang));
+}
+
+const GALAXY_CARD = /[ \t]*<article class="card">((?:(?!<\/article>)[\s\S])*)<\/article>\n?/g;
+
+/** A plain link to a galaxy's page (the footer's list): `<a href="/uk/games/art/">…</a>` on a line of its own. */
+const GALAXY_LINK = /[ \t]*<a href="[^"]*\/games\/([\w-]+)\/">[^<]*<\/a>\n?/g;
+
+/**
+ * A page without what leads to galaxies the site does not show now
+ * (`visibility.ts`): the main page's card of the galaxy (known by its link to
+ * `games/<galaxy>/`) and the footer's link to it.
+ */
+export function withoutGalaxies(page: string, off: readonly string[]): string {
+  if (off.length === 0) return page;
+  return page
+    .replace(GALAXY_CARD, (card, inside: string) => (off.some((id) => inside.includes(`games/${id}/"`)) ? '' : card))
+    .replace(GALAXY_LINK, (link, id: string) => (off.includes(id) ? '' : link));
 }
 
 /** The page of a legal text in `lang`, from `legal.html`. */
@@ -317,6 +339,10 @@ export function pages(urls: PublicUrls): Plugin {
     async generateBundle(_options, bundle) {
       const page = bundle['index.html'];
       if (!page || page.type !== 'asset') return;
+      // The rules the pages were built with, for the deploy to keep beside the site (never served):
+      // the nightly build compares them with the API's to know whether to build again.
+      const rules = siteVisibility();
+      if (rules) this.emitFile({ type: 'asset', fileName: AVAILABILITY_FILE, source: `${JSON.stringify(rules)}\n` });
       const template = String(page.source);
       const dictionaries = loadDictionaries();
       for (const lang of SITE_LANGS) {
