@@ -20,7 +20,11 @@ public enum AnalyticsParam implements Wire {
   LINK("link"),
   GALAXY("galaxy"),
   GAME("game"),
-  PAGE_PATH("page_path");
+  PAGE_PATH("page_path"),
+  LABEL("label"),
+  TARGET("target"),
+  SECTION("section"),
+  PERCENT("percent");
 
   private final String wire;
 }

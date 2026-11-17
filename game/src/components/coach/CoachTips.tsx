@@ -1,3 +1,4 @@
+import { shotsMode } from '@/core/app/shots';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
@@ -67,7 +68,7 @@ export function CoachTips({ tips, enabled = true, startDelayMs = 700, onOpenChan
     const seen = new Set(treasures);
     return tips.filter((tip) => !seen.has(`${TIP_PREFIX}${tip.id}`));
   }, [tips, treasures]);
-  const active = enabled && hasChild && pending.length > 0;
+  const active = enabled && !shotsMode() && hasChild && pending.length > 0;
   // The search below must not restart on every render of the host screen
   // (it would never get past its start delay), only when the list changes.
   const pendingRef = useRef(pending);

@@ -1,9 +1,10 @@
 /**
- * What the site counts (`docs/analytics.md`): a visit to a page and a press of a button that
- * opens the trial game. Where it goes is `trackers.ts`; the names are `@pulsar/analytics`'s.
+ * What the site counts (`docs/analytics.md`): a visit to a page, a press of a button that
+ * opens the trial game, and what a visitor does on the page (`interactions.ts`). Where it goes is `trackers.ts`; the names are `@pulsar/analytics`'s.
  */
 import { AnalyticsEvent, AnalyticsParam, createAnalytics } from '@pulsar/analytics';
 import { GAME_PARAM } from '@pulsar/platform';
+import { trackInteractions } from './interactions.ts';
 import { SITE_TRACKERS } from './trackers.ts';
 
 const analytics = createAnalytics(() => ({ [AnalyticsParam.Lang]: document.documentElement.lang }));
@@ -19,4 +20,5 @@ export function wireAnalytics(): void {
       analytics.track(AnalyticsEvent.TrialClick, { [AnalyticsParam.Game]: new URL(link.href).searchParams.get(GAME_PARAM) ?? '' }),
     );
   });
+  trackInteractions((event, params) => analytics.track(event, params));
 }

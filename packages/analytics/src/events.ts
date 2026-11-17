@@ -15,6 +15,12 @@ export const AnalyticsEvent = {
   TrialClick: 'trial_click',
   /** A sheet was sent to the printer from the site. */
   SheetPrint: 'sheet_print',
+  /** Any link or button on the site was pressed (`label`, `target`, `section`). */
+  SiteClick: 'site_click',
+  /** The site's page was scrolled past 25, 50, 75 or 90 % (`percent`), once each a page. */
+  ScrollDepth: 'scroll_depth',
+  /** A part of the site's page (`section`: about, games, faq…) was on screen, once a page. */
+  SectionView: 'section_view',
   /** The trial game began (`/try`). */
   TrialStart: 'trial_start',
   /** The trial game's one level was played to the end. */
@@ -54,6 +60,14 @@ export const AnalyticsParam = {
   Game: 'game',
   /** The path of a screen, with no query (`/play/math/add`). */
   PagePath: 'page_path',
+  /** What a pressed link or button says (its text, cut short) — never what a visitor typed. */
+  Label: 'label',
+  /** Where a pressed link leads: a path on the site, or another site's host. */
+  Target: 'target',
+  /** The part of the site's page an event happened in (`about`, `games`, `faq`, `header`…). */
+  Section: 'section',
+  /** How far the page was scrolled, in %. */
+  Percent: 'percent',
 } as const;
 
 export type AnalyticsParamName = (typeof AnalyticsParam)[keyof typeof AnalyticsParam];

@@ -542,3 +542,43 @@
 .board .faces li.note {
   background: linear-gradient(135deg, #bbf7d0, #4ade80);
 }
+
+/* The game's real screens on a phone (`shotsOf`): side by side, each in a phone's rounded frame; a row to swipe on a phone. */
+.games-page .shots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(200px, 260px);
+  gap: 18px;
+  margin-top: 18px;
+  padding: 4px 2px 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.games-page .shot {
+  margin: 0;
+  scroll-snap-align: start;
+  text-align: center;
+}
+.games-page .shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+  border: 6px solid #0f0a2a;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.18), 0 14px 34px rgba(0, 0, 0, 0.45);
+  background: #0f0a2a;
+}
+.games-page .shot figcaption {
+  margin-top: 10px;
+  color: var(--soft);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+/* Under the screens, what the game asks there, as text: a reader (and a search engine) reads the tasks. */
+.games-page .shot-tasks {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding-left: 1.2em;
+  color: var(--soft);
+}

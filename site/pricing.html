@@ -38,11 +38,18 @@
   </head>
   <body data-api="__API_URL__/api/site">
     <div class="sky" aria-hidden="true"><i></i><i></i></div>
-    <header>
+    <header data-page="pricing">
       <div class="wrap bar">
         <a class="logo" href="/{{@home}}" data-home aria-label="{{header.logoLabel}}">
           <span class="emoji" aria-hidden="true">🪐</span> Pulsar Kids
         </a>
+        <!-- The main page's sections, on every page (docs/site-structure.md §2); the one the page belongs to is lit (`header.css`). -->
+        <nav aria-label="{{header.navLabel}}">
+          <a href="/{{@home}}#about" data-nav="about">{{nav.about}}</a>
+          <a href="/{{@home}}games/" data-nav="games">{{nav.games}}</a>
+          <a href="/{{@home}}#parents" data-nav="parents">{{nav.parents}}</a>
+          <a href="/{{@home}}pricing/" data-nav="pricing" data-pricing-link hidden>{{nav.pricing}}</a>
+        </nav>
         <div class="bar-actions">
           <!-- The sheets to print (PRD v4.1 §4.5): always in the bar, on a phone too; the sheets are made by the game, free for everyone. -->
           <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printablesShort}}</span></a>
@@ -64,6 +71,11 @@
           <details class="menu">
             <summary class="menu-btn" aria-label="{{header.menu}}"><span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span></summary>
             <div class="menu-panel">
+              <a class="menu-item" href="/{{@home}}#about">{{nav.about}}</a>
+              <a class="menu-item" href="/{{@home}}games/">{{nav.games}}</a>
+              <a class="menu-item" href="/{{@home}}#parents">{{nav.parents}}</a>
+              <a class="menu-item" href="/{{@home}}pricing/" data-pricing-link hidden>{{nav.pricing}}</a>
+              <hr />
               <a class="menu-item" href="/{{@home}}worksheets/"><span class="emoji" aria-hidden="true">🖨</span> {{header.printables}}</a>
               <a class="menu-item" href="/{{@home}}games/"><span class="emoji" aria-hidden="true">🎮</span> {{catalog.all}}</a>
               <a class="menu-item" href="/{{@home}}faq/"><span class="emoji" aria-hidden="true">💬</span> {{faqPage.link}}</a>

@@ -7,6 +7,8 @@ import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/langua
 import { PAGES_REWRITTEN, gameDates, later, publicHas } from './dates.ts';
 import { siteImage } from './images.ts';
 import type { Dictionaries } from './pages.ts';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 /** A galaxy's drawn planet (`@pulsar/brand/galaxies`, as in the game), or its emoji when it has no drawing. */
 function galaxyMark(galaxy: { id: string; icon: string }): string {
@@ -260,6 +262,21 @@ export const catalogNumbers = (lang: SiteLang): { games: number; galaxies: numbe
   return { games: games.length, galaxies: galaxies.length, steps: games.reduce((sum, game) => sum + game.steps, 0), perGalaxy };
 };
 
+/** The steps a game's page shows the game on: the first, the middle and the last of a path; a free game — its one. */
+export const shotSteps = (game: CatalogGame): number[] => (game.kind === 'path' ? [...new Set([1, Math.ceil(game.steps / 2), game.steps])] : [1]);
+
+/**
+ * The real pictures of a game in `lang` (`scripts/game-shots.ts` → `public/shots/<lang>/<galaxy>-<game>-<n>.webp`):
+ * the address of each one there is, with the step it shows. None — the page draws the tasks itself.
+ */
+export function shotsOf(lang: SiteLang, galaxy: string, game: CatalogGame): { src: string; step: number }[] {
+  const name = `${galaxy}-${game.sub.replace(/_/g, '-')}`;
+  return shotSteps(game)
+    .map((step, i) => ({ step, file: `shots/${lang}/${name}-${i + 1}.webp` }))
+    .filter(({ file }) => existsSync(fileURLToPath(new URL(`../public/${file}`, import.meta.url))))
+    .map(({ step, file }) => ({ step, src: `/${file}` }));
+}
+
 /**
  * The games of a galaxy, each by its title and a link to its page — made from
  * the game's own catalogue, never written by hand, so a game put away
@@ -429,6 +446,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
 
   const gamePage = (galaxy: CatalogGalaxy, game: CatalogGame): GamesPage => {
     const [from, to] = agesOf(game);
+    const shots = shotsOf(lang, galaxy.id, game);
     // A journal (the Observation galaxy): questions about one morning, no levels and no right answers.
     const journal = game.mechanics.includes('UI_JOURNAL');
     const slug = gamePageSlug(galaxy.id, game.sub);
@@ -479,7 +497,16 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       `<p class="lead">${esc(sentence(game.blurb))}</p>`,
       about ? `<p class="about">${esc(about)}</p>` : '',
       tryButton(game.id),
-      `<section><h2>${esc(t('samples'))}</h2><p class="sub">${esc(t('samplesLead'))}</p>${artSymbols(game.samples.flatMap(artsOf))}<div class="grid">${game.samples.map((task) => sampleCard(task)).join('')}</div></section>`,
+      // The game as it is on a phone — its real screens; where none were taken yet, its tasks drawn by the page.
+      shots.length > 0
+        ? `<section><h2>${esc(t('samples'))}</h2><p class="sub">${esc(t(shots.length > 1 ? 'shotsLead' : 'shotLead'))}</p><div class="shots">${shots
+            .map((shot) => {
+              const task = game.samples.find((sample) => sample.step === shot.step) ?? game.samples[0];
+              const caption = game.kind === 'path' ? t('shotStep', { step: shot.step, steps: game.steps }) : t('shotFree');
+              return `<figure class="shot"><img src="${shot.src}" width="393" height="852" loading="lazy" decoding="async" alt="${esc(`${game.title}: ${task?.prompt ?? caption}`)}"><figcaption>${esc(caption)}</figcaption></figure>`;
+            })
+            .join('')}</div><ul class="shot-tasks">${game.samples.map((task) => `<li>${esc(task.prompt)}</li>`).join('')}</ul></section>`
+        : `<section><h2>${esc(t('samples'))}</h2><p class="sub">${esc(t('samplesLead'))}</p>${artSymbols(game.samples.flatMap(artsOf))}<div class="grid">${game.samples.map((task) => sampleCard(task)).join('')}</div></section>`,
       game.intro ? `<section><h2>${esc(t('tells'))}</h2><blockquote class="tells">${esc(game.intro)}</blockquote></section>` : '',
       `<section><h2>${esc(t('facts'))}</h2><dl class="facts">${facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${shownAs[name] ?? esc(value)}</dd></div>`).join('')}</dl></section>`,
       questionsHtml(ask('title'), questions),

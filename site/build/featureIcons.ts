@@ -4,8 +4,8 @@
  *
  * **They are never planets.** A planet stands for a galaxy of games (`@pulsar/brand/galaxies`), so it is drawn only
  * where there are games (the galaxies' cards, the hub). These cards tell what the product does for a child and for a
- * parent, so each is another thing of space — a comet, a rocket, a satellite dish, a helmet, the moon, a telescope,
- * a constellation — on a soft glow of its colour, with the mark's four-pointed star beside it, so the set still reads
+ * parent, so each is a plain picture of what the card says (a bulb, a speaker, steps, a shield, a gear…), drawn in the
+ * night sky's way — stars in it, on a soft glow of its colour, with the mark's four-pointed star beside it, so the set still reads
  * as one (docs/site-structure.md). The site alone uses them, so they live here, not in `packages/`. The template
  * names them `{{@featHint}}`, …
  */
@@ -31,49 +31,43 @@ const DRAWINGS: Record<FeatureIconId, Drawing> = {
   hint: {
     from: '#fde68a',
     to: '#d97706',
-    art: `<path d="M12 90C30 74 44 58 54 34l16 16C46 60 30 74 12 90Z" fill="%" opacity="0.85"/>
-    <path d="M22 86c14-10 26-22 34-38" stroke="${W}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.7"/>
-    <circle cx="64" cy="40" r="13" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="2"/>
-    <circle cx="60" cy="36" r="4.5" fill="${W}" opacity="0.75"/>`,
-    star: [86, 14],
+    art: `<path d="M50 14a24 24 0 0 0-14 43.5c3 2.3 5 5.6 5 9.5v3h18v-3c0-3.9 2-7.2 5-9.5A24 24 0 0 0 50 14Z" fill="%"/>
+    <path d="M50 26l3.6 8.4 8.4 3.6-8.4 3.6L50 50l-3.6-8.4L38 38l8.4-3.6Z" fill="${W}"/>
+    <path d="M41 76h18M43 84h14" stroke="$" stroke-width="5" stroke-linecap="round"/>
+    <path d="M40 22a20 20 0 0 0-6 10" stroke="${W}" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6"/>`,
+    star: [84, 18],
   },
+
   // Played before reading: a satellite dish and its signal.
   voice: {
     from: '#c4b5fd',
     to: '#7c3aed',
-    art: `<path d="M24 42A26 26 0 0 0 60 78Z" fill="${W}"/>
-    <path d="M24 42A26 26 0 0 0 60 78" stroke="%" stroke-width="4" fill="none"/>
-    <path d="M42 60l14-14" stroke="$" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="57" cy="45" r="4" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.2"/>
-    <path d="M64 33a11 11 0 0 1 11 11M66 22a22 22 0 0 1 20 20" stroke="${W}" stroke-width="4" stroke-linecap="round" fill="none"/>
-    <path d="M38 72l-6 14h24l-6-12" stroke="$" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
-    star: [16, 18],
+    art: `<path d="M18 40h12l18-15v50L30 60H18Z" fill="${W}" stroke="${W}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30 40v20" stroke="%" stroke-width="3"/>
+    <path d="M60 40a14 14 0 0 1 0 20M69 31a26 26 0 0 1 0 38" stroke="%" stroke-width="6" stroke-linecap="round" fill="none"/>`,
+    star: [84, 16],
   },
+
   // A path of steps: a rocket on its way up.
   steps: {
     from: '#86efac',
     to: '#15803d',
-    art: `<g transform="rotate(32 50 52)">
-    <path d="M43 66Q50 92 57 66Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M40 54L28 70l13-3ZM60 54l12 16-13-3Z" fill="%"/>
-    <path d="M50 14c11 10 13 28 10 52H40c-3-24-1-42 10-52Z" fill="${W}"/>
-    <path d="M50 14c5 4 8 10 9.5 17h-19C42 24 45 18 50 14Z" fill="%"/>
-    <circle cx="50" cy="44" r="6.5" fill="%" stroke="$" stroke-width="2"/>
-    <circle cx="48" cy="42" r="2" fill="${W}" opacity="0.8"/>
-    </g>`,
-    star: [16, 22],
+    art: `<path d="M14 84h18V68h18V52h18V36h18" stroke="${W}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M14 84h18V68h18V52h18V36h18" stroke="%" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M77 12l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1-7.2-3.8-7.2 3.8 1.4-8.1-5.9-5.7 8.1-1.2Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    star: [20, 30],
   },
+
   // Free and with no ads, safe: an astronaut's helmet.
   free: {
     from: '#5eead4',
     to: '#0f766e',
-    art: `<circle cx="50" cy="48" r="28" fill="${W}"/>
-    <rect x="30" y="34" width="40" height="27" rx="13.5" fill="%"/>
-    <path d="M37 42c3-3 7-4 11-4" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
-    <rect x="32" y="72" width="36" height="10" rx="5" fill="%"/>
-    <circle cx="74" cy="44" r="3.5" fill="$"/>`,
-    star: [84, 16],
+    art: `<path d="M50 14l28 10v20c0 18-12 31-28 38-16-7-28-20-28-38V24Z" fill="%"/>
+    <path d="M50 22l20 7v15c0 13-8.5 23-20 28-11.5-5-20-15-20-28V29Z" fill="${W}" opacity="0.18"/>
+    <path d="M37 47l9 9 17-18" stroke="${W}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    star: [86, 14],
   },
+
   // Play in sessions: the moon in its phases, one after another.
   sessions: {
     from: '#93c5fd',
@@ -90,12 +84,13 @@ const DRAWINGS: Record<FeatureIconId, Drawing> = {
   rest: {
     from: '#a5b4fc',
     to: '#4338ca',
-    art: `<path d="M54 18a34 34 0 1 0 28 50A27 27 0 0 1 54 18Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M40 54q5 5 10 0" stroke="#92400e" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-    <circle cx="38" cy="64" r="3.5" fill="#fb923c" opacity="0.55"/>
-    <path d="M66 30h9l-9 10h9M80 16h6l-6 7h6" stroke="${W}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
-    star: [86, 46],
+    art: `<rect x="14" y="52" width="72" height="30" rx="15" fill="${W}"/>
+    <path d="M22 60c18 6 38 6 56 0" stroke="%" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6"/>
+    <path d="M44 22a16 16 0 1 0 18 24 13 13 0 0 1-18-24Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M66 18h8l-8 9h8" stroke="${W}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    star: [84, 40],
   },
+
   // Screen time with no tears: the hourglass the child sees, with stars for sand.
   time: {
     from: '#fdba74',
@@ -111,15 +106,12 @@ const DRAWINGS: Record<FeatureIconId, Drawing> = {
   children: {
     from: '#f9a8d4',
     to: '#be185d',
-    art: `<circle cx="64" cy="44" r="17" fill="${W}" opacity="0.9"/>
-    <rect x="52" y="36" width="24" height="16" rx="8" fill="%" opacity="0.85"/>
-    <rect x="54" y="62" width="20" height="6" rx="3" fill="%" opacity="0.85"/>
-    <circle cx="38" cy="56" r="21" fill="${W}"/>
-    <rect x="23" y="46" width="30" height="20" rx="10" fill="%"/>
-    <path d="M28 52c2-2 5-3 8-3" stroke="${W}" stroke-width="2.6" stroke-linecap="round" opacity="0.7"/>
-    <rect x="25" y="80" width="26" height="7" rx="3.5" fill="%"/>`,
-    star: [86, 16],
+    art: `<circle cx="64" cy="38" r="11" fill="%" opacity="0.85"/><path d="M46 80c0-12 8-20 18-20s18 8 18 20Z" fill="%" opacity="0.85"/>
+    <circle cx="38" cy="44" r="13" fill="${W}"/><path d="M17 86c0-14 9-23 21-23s21 9 21 23Z" fill="${W}"/>
+    <path d="M38 69l2 4.6 5 .7-3.6 3.5.9 5-4.3-2.4-4.3 2.4.9-5-3.6-3.5 5-.7Z" fill="${SUN}"/>`,
+    star: [86, 14],
   },
+
   // Family goals: a constellation — points joined into one picture, the brightest at its end.
   goals: {
     from: '#fda4af',
@@ -133,15 +125,12 @@ const DRAWINGS: Record<FeatureIconId, Drawing> = {
   settings: {
     from: '#67e8f9',
     to: '#0e7490',
-    art: `<g transform="rotate(-28 48 48)">
-    <rect x="20" y="40" width="50" height="16" rx="6" fill="${W}"/>
-    <rect x="66" y="36" width="12" height="24" rx="4" fill="%"/>
-    <rect x="13" y="43" width="9" height="10" rx="2.5" fill="%"/>
-    <rect x="40" y="38" width="6" height="20" rx="2" fill="$"/>
-    </g>
-    <path d="M47 58l-12 28M49 58v28M51 58l12 28" stroke="$" stroke-width="3.6" stroke-linecap="round"/>`,
-    star: [86, 12],
+    art: `<path d="M44 12h12l2 9 7 3 8-5 8 8-5 8 3 7 9 2v12l-9 2-3 7 5 8-8 8-8-5-7 3-2 9H44l-2-9-7-3-8 5-8-8 5-8-3-7-9-2V44l9-2 3-7-5-8 8-8 8 5 7-3Z" fill="%"/>
+    <circle cx="50" cy="50" r="17" fill="${W}"/>
+    <path d="M50 39l3 7.5 7.5 3-7.5 3L50 60l-3-7.5-7.5-3 7.5-3Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.2" stroke-linejoin="round"/>`,
+    star: [88, 12],
   },
+
 };
 
 /** The four-pointed star of the Pulsar Kids mark, drawn at (0, 0) — the same as on the galaxies. */

@@ -97,6 +97,61 @@ function LangChips({ value, onPick }: { value: LangCode; onPick: (lang: LangCode
   );
 }
 
+function LangSelect({ value, label, onPick }: { value: LangCode; label: string; onPick: (lang: LangCode) => void }) {
+  const choices = useGameLangChoices(value);
+  return (
+    <select className={styles.textInput} value={value} aria-label={label} onChange={(e) => onPick(e.target.value as LangCode)}>
+      {choices.map((code) => (
+        <option key={code} value={code}>
+          {language(code).flag} {language(code).name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/**
+ * The step a path game is on: the parent may empty it and type anew. Only a whole number from 1 to the path's
+ * length reaches the store; anything else stays in the field, marked, and tells the cabinet the form cannot be saved.
+ */
+function StepInput({ step, max, label, onStep, onValid }: { step: number; max: number; label: string; onStep: (step: number) => void; onValid: (ok: boolean) => void }) {
+  const [draft, setDraft] = useState(String(step));
+  const typing = useRef(false);
+  // A step changed elsewhere (another device, a reset) shows here unless the parent is typing in this field.
+  useEffect(() => {
+    if (!typing.current) setDraft(String(step));
+  }, [step]);
+  const valid = /^\d+$/.test(draft) && Number(draft) >= 1 && Number(draft) <= max;
+  useEffect(() => onValid(valid), [valid]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <input
+      className={cn(styles.textInput, !valid && styles.inputInvalid)}
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      value={draft}
+      aria-invalid={!valid}
+      aria-label={label}
+      onFocus={() => (typing.current = true)}
+      onBlur={() => (typing.current = false)}
+      onChange={(e) => {
+        const next = e.target.value.replace(/\D/g, '').slice(0, 4);
+        setDraft(next);
+        if (/^\d+$/.test(next) && Number(next) >= 1 && Number(next) <= max) onStep(Number(next));
+      }}
+    />
+  );
+}
+
+/** A small «i» beside a field's label: its explanation, shown while it is pointed at, focused or tapped — never a line under the field. */
+function InfoTip({ text }: { text: string }) {
+  return (
+    <span className={styles.infoTip} tabIndex={0} role="note" aria-label={text} data-tip={text}>
+      i
+    </span>
+  );
+}
+
 /**
  * The parents' cabinet (Spec v2.6): no page header — it opens on the account
  * (with its settings in a window), then the children (with «+ Додати дитину»
@@ -134,6 +189,17 @@ export function ParentDashboard() {
   const setMilestones = useGameStore((s) => s.setMilestones);
   const progress = useGameStore((s) => s.progress);
   const setStep = useGameStore((s) => s.setStep);
+  // Step fields the parent has emptied or typed something wrong into: «Зберегти» stays in sight but cannot be pressed.
+  const [badSteps, setBadSteps] = useState<ReadonlySet<string>>(new Set());
+  const markStepValid = (key: string, ok: boolean) =>
+    setBadSteps((was) => {
+      if (ok !== was.has(key)) return was;
+      const next = new Set(was);
+      if (ok) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const stepsInvalid = badSteps.size > 0;
   const email = useAuthStore((s) => s.user?.email);
   const token = useAuthStore((s) => s.token);
   const logout = useAuthStore((s) => s.logout);
@@ -348,7 +414,7 @@ export function ParentDashboard() {
             {t('parent.profile.openGame')}
           </Button>
         </div>
-        <p className={styles.hint}>{openGameError ? t('parent.profile.openFailed') : t('parent.profile.openHint')}</p>
+        {openGameError && <p className={styles.hint}>{t('parent.profile.openFailed')}</p>}
 
         {/* ---- Profile ---- */}
         <div className={styles.group}>
@@ -366,7 +432,9 @@ export function ParentDashboard() {
         </div>
 
         <div>
-        <label className={styles.fieldLabel}>{t('parent.profile.nick')}</label>
+        <label className={styles.fieldLabel}>
+          {t('parent.profile.nick')} <InfoTip text={t('parent.profile.nickHint')} />
+        </label>
         <input
           className={styles.textInput}
           value={profile.nickname}
@@ -375,11 +443,12 @@ export function ParentDashboard() {
           onChange={(e) => setProfile({ nickname: e.target.value })}
           aria-label={t('parent.profile.nickLabel')}
         />
-        <p className={styles.hint}>{t('parent.profile.nickHint')}</p>
         </div>
 
         <div>
-        <label className={styles.fieldLabel}>{t('parent.profile.pin')}</label>
+        <label className={styles.fieldLabel}>
+          {t('parent.profile.pin')} <InfoTip text={t('parent.profile.pinHint')} />
+        </label>
         <input
           className={styles.textInput}
           value={profile.pin}
@@ -389,11 +458,12 @@ export function ParentDashboard() {
           onChange={(e) => setProfile({ pin: e.target.value })}
           aria-label={t('parent.profile.pinLabel')}
         />
-        <p className={styles.hint}>{t('parent.profile.pinHint')}</p>
         </div>
 
         <div>
-        <label className={styles.fieldLabel}>{t('parent.profile.birth')}</label>
+        <label className={styles.fieldLabel}>
+          {t('parent.profile.birth')} <span className={styles.labelNote}>· {t('parent.profile.age', { age })}</span>
+        </label>
         <div className={styles.inline}>
           <select
             className={styles.textInput}
@@ -420,7 +490,6 @@ export function ParentDashboard() {
             ))}
           </select>
         </div>
-        <p className={styles.hint}>{t('parent.profile.age', { age })}</p>
         </div>
 
         <div>
@@ -470,10 +539,17 @@ export function ParentDashboard() {
 
         <h5 className={styles.subTitle}>{t('parent.lang.title')}</h5>
         <p className={styles.hint}>{t('parent.lang.hint')}</p>
-        <label className={styles.fieldLabel}>{t('parent.lang.game')}</label>
-        <LangChips value={gameLang} onPick={(lang) => updateSettings({ gameLang: lang })} />
-        <label className={styles.fieldLabel}>{t('parent.lang.voice')}</label>
-        <LangChips value={voiceLang} onPick={(lang) => updateSettings({ voiceLang: lang })} />
+        {/* The two languages of the child side by side, one drop-down each. */}
+        <div className={styles.fieldRow}>
+          <div>
+            <label className={styles.fieldLabel}>{t('parent.lang.game')}</label>
+            <LangSelect value={gameLang} label={t('parent.lang.game')} onPick={(lang) => updateSettings({ gameLang: lang })} />
+          </div>
+          <div>
+            <label className={styles.fieldLabel}>{t('parent.lang.voice')}</label>
+            <LangSelect value={voiceLang} label={t('parent.lang.voice')} onPick={(lang) => updateSettings({ voiceLang: lang })} />
+          </div>
+        </div>
 
         <h5 className={styles.subTitle}>{t('parent.money.title')}</h5>
         <p className={styles.hint}>
@@ -559,15 +635,12 @@ export function ParentDashboard() {
                               {sub.label}
                             </label>
                             {!isFreePlay(sub) && (
-                              <input
-                                className={styles.textInput}
-                                type="number"
-                                inputMode="numeric"
-                                min={1}
+                              <StepInput
+                                step={step}
                                 max={maxSteps}
-                                value={step}
-                                onChange={(e) => setStep(group.moduleId, sub.id, Number(e.target.value), maxSteps)}
-                                aria-label={t('parent.games.stepLabel', { name: sub.label, max: maxSteps })}
+                                label={t('parent.games.stepLabel', { name: sub.label, max: maxSteps })}
+                                onStep={(next) => setStep(group.moduleId, sub.id, next, maxSteps)}
+                                onValid={(ok) => markStepValid(key, ok)}
                               />
                             )}
                           </div>
@@ -602,7 +675,10 @@ export function ParentDashboard() {
           <PlanLock perk="time" />
         ) : (
         <>
-        <label className={styles.fieldLabel}>{t('parent.time.daily')}</label>
+        {/* The three numbers of play time in one row (three columns on a wide screen). */}
+        <div className={cn(styles.fieldRow, styles.fieldRow3)}>
+          <div>
+          <label className={styles.fieldLabel}>{t('parent.time.daily')}</label>
         <select
           className={styles.textInput}
           value={settings.timeControl.maxDailyMinutes}
@@ -615,8 +691,9 @@ export function ParentDashboard() {
             </option>
           ))}
         </select>
-
-        <label className={styles.fieldLabel}>{t('parent.time.session')}</label>
+          </div>
+          <div>
+          <label className={styles.fieldLabel}>{t('parent.time.session')}</label>
         <select
           className={styles.textInput}
           value={settings.timeControl.sessionDurationMinutes}
@@ -629,8 +706,9 @@ export function ParentDashboard() {
             </option>
           ))}
         </select>
-
-        <label className={styles.fieldLabel}>{t('parent.time.cooldown')}</label>
+          </div>
+          <div>
+          <label className={styles.fieldLabel}>{t('parent.time.cooldown')}</label>
         <select
           className={styles.textInput}
           value={settings.timeControl.cooldownMinutes}
@@ -643,11 +721,9 @@ export function ParentDashboard() {
             </option>
           ))}
         </select>
+          </div>
+        </div>
 
-        <label className={styles.fieldLabel}>{t('parent.time.refill')}</label>
-        <p className={styles.hint}>
-          {t('parent.time.refillHint')}
-        </p>
         {/* The real numbers live here, for the parent — the child's own screens never show a countdown. */}
         <div className="stack" role="status">
           {budget.inCooldown ? (
@@ -658,10 +734,12 @@ export function ParentDashboard() {
               {budget.dailyRemainingSec !== null && (
                 <p className="muted">{t(budget.dailyLimited ? 'parent.time.dailyLimited' : 'parent.time.dailyLeft', clock(budget.dailyRemainingSec))}</p>
               )}
-              <p className="muted">
-                {budget.fullRestoreSec > 0 ? t('parent.time.fullIn', clock(budget.fullRestoreSec)) : t('parent.time.full')}
-                {budget.playing && budget.fullRestoreSec > 0 ? ` ${t('parent.time.playingNow')}` : ''}
-              </p>
+              {budget.fullRestoreSec > 0 && (
+                <p className="muted">
+                  {t('parent.time.fullIn', clock(budget.fullRestoreSec))}
+                  {budget.playing ? ` ${t('parent.time.playingNow')}` : ''}
+                </p>
+              )}
             </>
           )}
         </div>
@@ -720,7 +798,7 @@ export function ParentDashboard() {
       {/* ---- Explicit save (no live auto-save in the parent cabinet): a round button in the bottom
           right corner, there only once something was changed, and gone a moment after it is saved. ---- */}
       <AnimatePresence>
-        {(dirty || saving || justSaved) && (
+        {(dirty || saving || justSaved || stepsInvalid) && (
           <motion.button
             type="button"
             className={styles.saveFloat}
@@ -729,7 +807,7 @@ export function ParentDashboard() {
             exit={{ opacity: 0, y: 24, scale: 0.9 }}
             whileTap={{ scale: 0.95 }}
             onClick={saveChanges}
-            disabled={saving || !dirty}
+            disabled={saving || !dirty || stepsInvalid}
           >
             <span className="emoji" aria-hidden>
               {justSaved && !dirty ? '✅' : '💾'}

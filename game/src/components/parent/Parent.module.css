@@ -115,6 +115,76 @@
   gap: 10px;
 }
 
+/* Fields side by side: two (the child's languages) or three (play time) in a row on a wide screen, one under another on a phone. */
+.fieldRow {
+  display: grid;
+  gap: 4px 20px;
+  align-items: end;
+}
+@media (min-width: 640px) {
+  .fieldRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fieldRow3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* A note beside a label (the child's age next to «date of birth»). */
+.labelNote {
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+/* The «i» beside a label: its explanation floats above it while pointed at, focused or tapped. */
+.infoTip {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-soft);
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1;
+  vertical-align: 1px;
+  cursor: help;
+}
+.infoTip::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  width: max-content;
+  max-width: min(260px, 70vw);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #1e1b4b;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  font-size: 0.82rem;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  translate: -50% 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s, translate 0.15s;
+}
+.infoTip:hover::after,
+.infoTip:focus::after,
+.infoTip:focus-visible::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+
 .inline {
   display: flex;
   gap: 10px;
@@ -607,4 +677,10 @@
   display: flex;
   justify-content: center;
   padding-top: 8px;
+}
+
+/* A field holding what cannot be saved (an empty step, a step past the path's end). */
+.inputInvalid {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.25);
 }

@@ -240,7 +240,6 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       body: [
         trail.html,
         `<h1>${esc(say('sheets.title'))}</h1>`,
-        `<p class="lead">${esc(say('sheets.maker.lead'))}</p>`,
         maker(),
       ].join('\n'),
       markdown: [`# ${say('sheets.title')}`, '', say('sheets.maker.lead'), '', ...SHEETS.map((topic) => `- [${sheetTitle(topic)}](${absolute(`worksheets/${topic.id}/`)}): ${say(`sheets.topics.${topic.id}.description`)}`), ''].join('\n'),

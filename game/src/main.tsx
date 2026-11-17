@@ -7,6 +7,7 @@ import { adoptChildHandoff, dropStaleSession, watchSession } from '@/core/accoun
 import { rememberSource } from '@/core/app/attribution';
 import { rememberOffer } from '@/core/app/offer';
 import { beginDemo } from '@/core/app/demo';
+import { startShots } from '@/core/app/shots';
 import { installAnalytics } from '@/core/app/analytics';
 import { loadAvailability } from '@/core/app/availability';
 import { markPlatform } from '@/core/app/platform';
@@ -47,6 +48,9 @@ rememberOffer();
 // What is counted goes to the trackers listed in `core/app/analytics/trackers.ts`
 // (Google Analytics through our API — never a script of Google's in the game).
 installAnalytics();
+
+// Pictures of the game for the site (a dev server only, `core/app/shots.ts`) — before the trial strips the address.
+startShots();
 
 // The trial game: an address that asks for it (`/try`), or a tab already in one.
 beginDemo();
