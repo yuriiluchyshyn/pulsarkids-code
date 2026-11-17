@@ -108,7 +108,7 @@
     </script>
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
-  <body data-visits-api="__API_URL__/api/health">
+  <body data-api="__API_URL__/api/site">
     <div class="sky" aria-hidden="true"><i></i><i></i></div>
     <div class="comets" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
     <header>
@@ -121,7 +121,7 @@
           <a href="#about">{{nav.about}}</a>
           <a href="#games">{{nav.games}}</a>
           <a href="#parents">{{nav.parents}}</a>
-          <!-- Shown only while the owner offers the page of prices (`src/scripts/health.ts`). -->
+          <!-- Shown only while the owner offers the page of prices (`src/scripts/visitor.ts`). -->
           <a href="/{{@home}}pricing/" data-pricing-link hidden>{{nav.pricing}}</a>
         </nav>
         <!-- «Sign in», top right; the language last of all. The child's door is their login (a child already signed in goes straight on to the hub):
@@ -428,7 +428,7 @@
         <h2 id="letter-title">{{nav.write}}</h2>
         <button class="letter-close" type="button" aria-label="{{letter.close}}">✕</button>
       </div>
-    <form class="letter" id="letter" data-api="__API_URL__/api/feedback" novalidate>
+    <form class="letter" id="letter" data-api="__API_URL__/api/site/letters" novalidate>
       <fieldset>
         <legend>{{letter.about}}</legend>
         <div class="kinds">

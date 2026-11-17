@@ -2,11 +2,11 @@
  * The question about the Meta pixel (`#consent`, in every template) and the footer's «cookie
  * settings» that asks it again. Who is asked first and when the pixel may count is decided by
  * `../consent.ts`; the choice is kept in local storage (`CONSENT_KEY`). The country comes from
- * the API (`health.ts`), so a visitor whose choice is unknown waits for that answer.
+ * the API (`visitor.ts`), so a visitor whose choice is unknown waits for that answer.
  */
 import { isLocalHost } from '@pulsar/platform';
 import { CONSENT_KEY, asksFirst, pixelAllowed, type ConsentChoice } from '../consent.ts';
-import { health } from './health.ts';
+import { visitor } from './visitor.ts';
 import { startPixel, stopPixel } from './pixel.ts';
 import { startGoogleAnalytics, stopGoogleAnalytics } from './analytics/google.ts';
 
@@ -81,7 +81,7 @@ export async function wireConsent(): Promise<void> {
     else stopCounting();
     return;
   }
-  const country = (await health())?.country;
+  const country = (await visitor())?.country;
   if (pixelAllowed(null, country, gpc)) startCounting();
   else if (asksFirst(country) && !gpc) ask(banner);
   else stopCounting();

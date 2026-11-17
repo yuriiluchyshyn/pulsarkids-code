@@ -234,6 +234,11 @@ public final class Availability {
     return resolved;
   }
 
+  /** What the site is told about its reader (`GET /api/site/visitor`): their country, the site's languages offered there (null — all), the paid mode. */
+  public static Map<String, Object> visitor(String country, Object siteLangs, boolean paid) {
+    return Json.map(Fields.COUNTRY, country, Fields.LANGS, siteLangs, Fields.PAID, paid);
+  }
+
   public static Map<String, Object> forSite(JsonNode config) {
     return forSite(config, LocalDate.now(OPENING_ZONE));
   }

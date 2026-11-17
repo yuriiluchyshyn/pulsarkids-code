@@ -36,7 +36,7 @@
 
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
-  <body data-visits-api="__API_URL__/api/health">
+  <body data-api="__API_URL__/api/site">
     <div class="sky" aria-hidden="true"><i></i><i></i></div>
     <header>
       <div class="wrap bar">
@@ -77,7 +77,7 @@
       </div>
     </header>
 
-    <!-- The plans are Stripe's (`GET /api/billing/plans`): drawn here at build time and again by the page's script, which also opens the window of paying. -->
+    <!-- The plans are Stripe's (`GET /api/site/plans`): drawn here at build time and again by the page's script, which also opens the window of paying. -->
     <main class="pricing" data-home-url="/{{@home}}">
       {{@pageBody}}
     </main>

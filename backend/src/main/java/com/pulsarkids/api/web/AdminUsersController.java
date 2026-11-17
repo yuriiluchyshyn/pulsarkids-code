@@ -6,7 +6,6 @@ import com.pulsarkids.api.core.Availability;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Marketing;
 import com.pulsarkids.api.core.Secrets;
-import com.pulsarkids.api.core.SiteBuild;
 import com.pulsarkids.api.core.Tts;
 import com.pulsarkids.api.model.AdminPart;
 import com.pulsarkids.api.model.ApiError;
@@ -22,6 +21,7 @@ import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.service.SpeechService;
 import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.site.service.SiteBuildService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -78,6 +78,7 @@ public class AdminUsersController extends ApiController {
   private final SchemaService schema;
   private final SubscriptionService subscriptions;
   private final BillingService billing;
+  private final SiteBuildService siteBuild;
 
   private ResponseEntity<Object> notAllowed(RequestMethod... allowed) {
     String allow = Arrays.stream(allowed).map(Enum::name).collect(Collectors.joining(", "));
@@ -287,12 +288,8 @@ public class AdminUsersController extends ApiController {
     if (method == RequestMethod.PUT) {
       JsonNode raw = Json.at(body, Fields.AVAILABILITY);
       if (!raw.isObject()) return refuse(ApiError.INVALID_AVAILABILITY);
-      marketing.forgetAvailabilityRules();
-      Map<String, Object> before = marketing.siteAvailability();
-      marketing.setSetting(MarketingService.AVAILABILITY_KEY, Availability.clean(raw));
-      marketing.forgetAvailabilityRules();
-      // The site is static: when what it shows changed, it is built anew (`SiteBuild`).
-      SiteBuildState built = SiteBuild.orderIfChanged(before, marketing.siteAvailability());
+      // The site is static: when what it shows changed, it is built anew (`site/`, `SiteBuildService`).
+      SiteBuildState built = siteBuild.saveAndBuild(() -> marketing.setSetting(MarketingService.AVAILABILITY_KEY, Availability.clean(raw)));
       return ok(Fields.AVAILABILITY, marketing.availabilityRules(), Fields.SITE_BUILD, built.wire());
     } else if (method != RequestMethod.GET) {
       return notAllowed(RequestMethod.GET, RequestMethod.PUT);

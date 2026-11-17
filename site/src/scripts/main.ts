@@ -1,7 +1,7 @@
 /** Everything the public page does once it is read. Each part minds one thing and knows nothing of the others. */
 import { wireAnalytics } from './analytics/index.ts';
 import { wireConsent } from './consent.ts';
-import { showPricingLinks } from './health.ts';
+import { showPricingLinks } from './visitor.ts';
 import { wireLanguageMenu } from './language.ts';
 import { wirePricingLinks } from './pricing-links.ts';
 import { wireLetterForm } from './letter/index.ts';

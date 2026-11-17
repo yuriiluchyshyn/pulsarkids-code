@@ -219,11 +219,6 @@ public class MarketingService {
     }
   }
 
-  /** What the public site is built from now (`Availability.forSite`); with the rules out of reach it throws, so a build fails rather than shows what is put away. */
-  public Map<String, Object> siteAvailability() {
-    return Availability.forSite(availabilityRules());
-  }
-
   // ---------------------------------------------------------------------------
   // Links and visits
   // ---------------------------------------------------------------------------

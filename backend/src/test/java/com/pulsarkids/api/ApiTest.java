@@ -449,17 +449,20 @@ class ApiTest {
     assertEquals("The trial game lasts a whole number of minutes, from 1 to 60.", tooLong.text("message"), "the limits in a text are the rule's own");
     assertEquals(8, asAdmin("PUT", "/api/admin/users?part=settings", Map.of("demoMinutes", 8)).body().at("/settings/demoMinutes").asInt());
 
-    // The paid mode is off until the owner switches it on; the switch reaches the site and the game through /api/health.
+    // The paid mode is off until the owner switches it on; the switch reaches the game through /api/health, the site through /api/site/visitor.
     assertFalse(call("GET", "/api/health", null).body().at("/features/paid").asBoolean());
+    assertFalse(call("GET", "/api/site/visitor", null).body().get("paid").asBoolean());
     assertEquals("invalid_enabled", asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", "yes")).text("error"));
     assertTrue(asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", true)).body().at("/settings/paidMode").asBoolean());
     assertTrue(call("GET", "/api/health", null).body().at("/features/paid").asBoolean());
+    assertTrue(call("GET", "/api/site/visitor", null).body().get("paid").asBoolean());
     assertEquals(8, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/demoMinutes").asInt(), "the switch leaves the rest alone");
     assertFalse(asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", false)).body().at("/settings/paidMode").asBoolean());
     // Without STRIPE_SECRET_KEY billing is off, and says so; the owner's side only.
     assertFalse(asAdmin("GET", "/api/admin/billing", null).body().get("configured").asBoolean());
     assertEquals(401, call("GET", "/api/admin/billing", null).status());
     assertEquals("billing_off", call("GET", "/api/billing/plans", null).text("error"));
+    assertEquals("billing_off", call("GET", "/api/site/plans", null).text("error"));
     // Paying is a signed-in parent's business, and it is off without Stripe.
     assertEquals(401, call("POST", "/api/billing/checkout", Map.of("plan", "pulsar_family_pro", "period", "year", "children", 2)).status());
     assertEquals("billing_off", asParent("POST", "/api/billing/checkout", Map.of("plan", "pulsar_family_pro", "period", "year", "children", 2)).text("error"));
@@ -544,8 +547,9 @@ class ApiTest {
     assertEquals("instahram-bio", made.body().at("/links/0/code").asText());
     assertEquals("code_taken", asAdmin("POST", "/api/admin/users?part=links", Map.of("name", "x", "mode", "site", "code", "instahram-bio")).text("error"));
 
-    // The site is counted only by a link that exists; the trial game always.
-    assertFalse(call("POST", "/api/health", Map.of("mode", "site", "link", "no-such-link")).body().has("visit"));
+    // The site is counted only by a link that exists, at its own address; the trial game always, at the game's.
+    assertEquals(json("{'ok':true}"), call("POST", "/api/site/visits", Map.of("link", "no-such-link")).body());
+    assertFalse(call("POST", "/api/health", Map.of("mode", "site", "link", "instahram-bio")).body().has("visit"), "the game's address does not count the site");
     Answer arrival = call("POST", "/api/health", Map.of("mode", "demo", "link", "instahram-bio", "lang", "uk", "referrer", "l.instagram.com"),
         "user-agent", "Mozilla/5.0 (iPhone) Mobile", "x-forwarded-for", UA_ADDRESS + ", 10.0.0.1");
     assertEquals(8, arrival.body().get("demoMinutes").asInt());
@@ -602,8 +606,12 @@ class ApiTest {
     assertEquals(json("{'hidden':['math:sub','math:shop'],'soon':['math:add'],'opens':{'math:add':'2999-01-01'}}"), us.get("games"));
     assertEquals(json("{'hidden':[],'soon':['art'],'opens':{}}"), us.get("galaxies"));
     assertEquals(json("{'hidden':['math:sub'],'soon':['math:add'],'opens':{'math:add':'2999-01-01'}}"), call("GET", "/api/health", null, "x-forwarded-for", PL_ADDRESS).body().at("/availability/games"));
+    // The site is told only what it needs of its reader: the country, the site's languages, the paid mode.
+    assertEquals(json("{'country':'US','langs':['en'],'paid':false}"), call("GET", "/api/site/visitor", null, "x-forwarded-for", US_ADDRESS).body());
+    assertEquals(json("{'country':'PL','langs':null,'paid':false}"), call("GET", "/api/site/visitor", null, "x-forwarded-for", PL_ADDRESS).body());
     // The site is built from what is offered anywhere: «only in PL» has its page, what waits for its day has none.
-    JsonNode site = call("GET", "/api/health/site", null).body();
+    assertEquals(404, call("GET", "/api/health/site", null).status(), "the site's build asks the site's own address");
+    JsonNode site = call("GET", "/api/site/build", null).body();
     assertEquals(json("{'hidden':['math:sub'],'soon':['math:add'],'opens':{'math:add':'2999-01-01'}}"), site.get("games"));
     assertEquals(json("{'hidden':[],'soon':['art'],'opens':{}}"), site.get("galaxies"));
     assertFalse(site.has("langs"));
@@ -682,11 +690,11 @@ class ApiTest {
   @Test
   @Order(12)
   void aLetterFromTheSiteIsKeptAndForwardedWithItsFiles() throws Exception {
-    assertEquals("message_too_short", call("POST", "/api/feedback", Map.of("message", "hi")).text("error"));
-    assertEquals(200, call("POST", "/api/feedback", Map.of("message", "I am a robot", "trap", "x")).status());
+    assertEquals("message_too_short", call("POST", "/api/site/letters", Map.of("message", "hi")).text("error"));
+    assertEquals(200, call("POST", "/api/site/letters", Map.of("message", "I am a robot", "trap", "x")).status());
     assertEquals(0, mailed.size());
 
-    Answer plain = call("POST", "/api/feedback", Map.of("kind", "idea", "message", "Додайте гру про космос", "email", "mama@example.com"), "x-forwarded-host", "play.pulsarkids.com", "Accept-Language", "pl");
+    Answer plain = call("POST", "/api/site/letters", Map.of("kind", "idea", "message", "Додайте гру про космос", "email", "mama@example.com"), "x-forwarded-host", "play.pulsarkids.com", "Accept-Language", "pl");
     assertEquals(json("{'ok':true}"), plain.body());
     assertEquals(1, mailed.size());
     JsonNode mail = mailed.get(0);
@@ -698,23 +706,26 @@ class ApiTest {
 
     byte[] picture = new byte[2000];
     for (int i = 0; i < picture.length; i += 1) picture[i] = (byte) i;
-    Answer open = call("POST", "/api/feedback", json("{'kind':'bug','message':'Кнопка не працює','files':[{'name':'../знімок.png','type':'image/png','size':2000}]}"));
+    Answer open = call("POST", "/api/site/letters", json("{'kind':'bug','message':'Кнопка не працює','files':[{'name':'../знімок.png','type':'image/png','size':2000}]}"));
     int id = open.body().get("id").asInt();
     String token = open.text("token");
     assertEquals(1, mailed.size(), "a letter with files waits for them");
     String data = Base64.getEncoder().encodeToString(picture);
-    assertEquals(403, call("PUT", "/api/feedback", Map.of("id", id, "token", "forged", "file", 0, "part", 0, "data", data)).status());
-    assertEquals("invalid_part", call("PUT", "/api/feedback", Map.of("id", id, "token", token, "file", 0, "part", 1, "data", data)).text("error"));
-    assertEquals(200, call("PUT", "/api/feedback", Map.of("id", id, "token", token, "file", 0, "part", 0, "data", data)).status());
+    assertEquals(403, call("PUT", "/api/site/letters", Map.of("id", id, "token", "forged", "file", 0, "part", 0, "data", data)).status());
+    assertEquals("invalid_part", call("PUT", "/api/site/letters", Map.of("id", id, "token", token, "file", 0, "part", 1, "data", data)).text("error"));
+    assertEquals(200, call("PUT", "/api/site/letters", Map.of("id", id, "token", token, "file", 0, "part", 0, "data", data)).status());
     assertEquals(1, FeedbackRules.partCount(2000));
-    assertEquals(200, call("POST", "/api/feedback", Map.of("id", id, "token", token, "finish", true)).status());
+    assertEquals(200, call("POST", "/api/site/letters", Map.of("id", id, "token", token, "finish", true)).status());
     assertEquals(2, mailed.size());
     assertEquals(json("[{'filename':'знімок.png','content':'" + data + "'}]"), mailed.get(1).get("attachments"));
-    assertEquals("invalid_part", call("PUT", "/api/feedback", Map.of("id", id, "token", token, "file", 0, "part", 0, "data", data)).text("error"), "a closed letter takes no more files");
+    assertEquals("invalid_part", call("PUT", "/api/site/letters", Map.of("id", id, "token", token, "file", 0, "part", 0, "data", data)).text("error"), "a closed letter takes no more files");
 
     // The owner's side needs the key.
-    assertEquals(401, call("GET", "/api/feedback", null).status());
-    JsonNode list = asAdmin("GET", "/api/feedback", null).body();
+    assertEquals(401, call("GET", "/api/admin/feedback", null).status());
+    // The letters have two sides now: the site's (`/api/site/letters`) and the owner's; the old address is gone.
+    assertEquals(404, call("POST", "/api/feedback", Map.of("kind", "idea", "message", "Стара адреса листів")).status());
+    assertEquals(401, call("PUT", "/api/admin/feedback", Map.of("id", 1, "status", "done")).status());
+    JsonNode list = asAdmin("GET", "/api/admin/feedback", null).body();
     assertTrue(list.get("mailReady").asBoolean());
     assertEquals(2, list.get("letters").size());
     JsonNode bug = list.at("/letters/0");
@@ -722,10 +733,10 @@ class ApiTest {
     assertEquals(json("[{'name':'знімок.png','type':'image/png','size':2000}]"), bug.get("files"));
     assertFalse(bug.get("mailedAt").isNull());
     assertFalse(bug.get("filesWaiting").asBoolean(), "the files are gone once the letter has left");
-    assertEquals("no_reply_address", asAdmin("PUT", "/api/feedback", Map.of("id", id, "reply", "Дякуємо!")).text("error"));
+    assertEquals("no_reply_address", asAdmin("PUT", "/api/admin/feedback", Map.of("id", id, "reply", "Дякуємо!")).text("error"));
 
     int ideaId = list.at("/letters/1/id").asInt();
-    JsonNode answered = asAdmin("PUT", "/api/feedback", Map.of("id", ideaId, "reply", " Дякуємо, зробимо! ")).body();
+    JsonNode answered = asAdmin("PUT", "/api/admin/feedback", Map.of("id", ideaId, "reply", " Дякуємо, зробимо! ")).body();
     assertEquals("answered", answered.at("/letters/1/status").asText());
     assertEquals("Дякуємо, зробимо!", answered.at("/letters/1/replies/0/body").asText());
     assertEquals(json("['mama@example.com']"), mailed.get(2).get("to"));
@@ -734,12 +745,12 @@ class ApiTest {
     assertTrue(mail.get("text").asText().contains("Тип: Ідея"), mail.get("text").asText());
     assertEquals("Odpowiedź od Pulsar Kids", mailed.get(2).get("subject").asText());
     assertTrue(mailed.get(2).get("text").asText().contains("napisano:"), mailed.get(2).get("text").asText());
-    assertEquals("done", asAdmin("PUT", "/api/feedback", Map.of("id", ideaId, "status", "done")).body().at("/letters/1/status").asText());
-    assertEquals("invalid_request", asAdmin("PUT", "/api/feedback", Map.of("id", ideaId, "status", "lost")).text("error"));
-    assertEquals(200, asAdmin("PUT", "/api/feedback", Map.of("id", ideaId, "resend", true)).status());
+    assertEquals("done", asAdmin("PUT", "/api/admin/feedback", Map.of("id", ideaId, "status", "done")).body().at("/letters/1/status").asText());
+    assertEquals("invalid_request", asAdmin("PUT", "/api/admin/feedback", Map.of("id", ideaId, "status", "lost")).text("error"));
+    assertEquals(200, asAdmin("PUT", "/api/admin/feedback", Map.of("id", ideaId, "resend", true)).status());
     assertEquals(4, mailed.size());
-    assertEquals(1, asAdmin("DELETE", "/api/feedback?id=" + ideaId, null).body().get("letters").size());
-    assertEquals(404, asAdmin("DELETE", "/api/feedback?id=" + ideaId, null).status());
+    assertEquals(1, asAdmin("DELETE", "/api/admin/feedback?id=" + ideaId, null).body().get("letters").size());
+    assertEquals(404, asAdmin("DELETE", "/api/admin/feedback?id=" + ideaId, null).status());
   }
 
   @Test
@@ -753,7 +764,7 @@ class ApiTest {
 
     Answer foreign = call("OPTIONS", "/api/state", null, "Origin", "https://evil-pulsarkids.com");
     assertNull(foreign.raw().headers().firstValue("Access-Control-Allow-Origin").orElse(null));
-    Answer open = call("OPTIONS", "/api/feedback", null, "Origin", "https://example.org");
+    Answer open = call("OPTIONS", "/api/site/letters", null, "Origin", "https://example.org");
     assertEquals("*", open.raw().headers().firstValue("Access-Control-Allow-Origin").orElse(null));
     assertEquals("Content-Type", open.raw().headers().firstValue("Access-Control-Allow-Headers").orElse(null));
   }

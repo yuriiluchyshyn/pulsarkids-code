@@ -744,16 +744,16 @@ export const adminApi = {
   },
 
   listFeedback(adminKey: string) {
-    return request<FeedbackList>('/api/feedback', { adminKey });
+    return request<FeedbackList>('/api/admin/feedback', { adminKey });
   },
 
   /** Answer a letter by email, file it (`status`) or forward it to the mailbox again (`resend`). */
   updateFeedback(adminKey: string, id: number, change: { reply: string } | { status: FeedbackStatus } | { resend: true }) {
-    return request<FeedbackList>('/api/feedback', { method: 'PUT', adminKey, body: { id, ...change } });
+    return request<FeedbackList>('/api/admin/feedback', { method: 'PUT', adminKey, body: { id, ...change } });
   },
 
   deleteFeedback(adminKey: string, id: number) {
-    return request<FeedbackList>(`/api/feedback?id=${id}`, { method: 'DELETE', adminKey });
+    return request<FeedbackList>(`/api/admin/feedback?id=${id}`, { method: 'DELETE', adminKey });
   },
 };
 

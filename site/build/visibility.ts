@@ -4,7 +4,7 @@ import type { SiteLang } from '../src/languages.ts';
 
 /**
  * What the owner offers, as the public site is built from it — set on
- * `/admin/settings/availability` and told by `GET /api/health/site`
+ * `/admin/settings/availability` and told by `GET /api/site/build`
  * (`Availability.forSite`): the games and galaxies put away everywhere, and
  * those not open yet. Such a game has no page, is in no list, no
  * `sitemap.xml`, no `llms.txt`, and is not counted in any number the site
@@ -87,7 +87,7 @@ function listed(value: unknown): Listed {
 }
 
 /** The address the rules are asked at. */
-export const visibilityUrl = (urls: PublicUrls): string => `${urls.api}/api/health/site`;
+export const visibilityUrl = (urls: PublicUrls): string => `${urls.api}/api/site/build`;
 
 const FETCH_WAIT_MS = 10000;
 

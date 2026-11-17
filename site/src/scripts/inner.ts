@@ -2,7 +2,7 @@
 import { rememberLangChoice } from '@pulsar/platform/browser';
 import { wireAnalytics } from './analytics/index.ts';
 import { wireConsent } from './consent.ts';
-import { showPricingLinks } from './health.ts';
+import { showPricingLinks } from './visitor.ts';
 import { wireLanguageMenu } from './language.ts';
 import { wirePricingLinks } from './pricing-links.ts';
 import { wirePortalLinks } from './portals.ts';

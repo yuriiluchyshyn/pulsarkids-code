@@ -4,11 +4,11 @@
  * can be chosen (period, children), and «Розпочати пригоду» opens the window
  * at the payment (`pricing/flow.ts`).
  *
- * The page exists only in the paid mode (`/admin/settings` → `features.paid` of
- * `GET /api/health`): while it is off, a visitor is sent to the main page. With
+ * The page exists only in the paid mode (`/admin/settings` → `paid` of
+ * `GET /api/site/visitor`): while it is off, a visitor is sent to the main page. With
  * the API out of reach the page is shown — it is only prices.
  */
-import { health } from './health.ts';
+import { visitor } from './visitor.ts';
 import { pricingFlow } from './pricing/flow.ts';
 
 /** How long the page waits for the API before it shows itself anyway. */
@@ -19,9 +19,9 @@ const main = document.querySelector<HTMLElement>('main.pricing');
 const reveal = (): void => document.documentElement.removeAttribute('data-gate');
 const waited = window.setTimeout(reveal, GATE_WAIT_MS);
 
-void health().then((answer) => {
+void visitor().then((answer) => {
   window.clearTimeout(waited);
-  if (answer?.features?.paid === false) {
+  if (answer?.paid === false) {
     window.location.replace(main?.dataset.homeUrl ?? '/');
     return;
   }

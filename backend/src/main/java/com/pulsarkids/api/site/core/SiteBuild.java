@@ -1,5 +1,8 @@
-package com.pulsarkids.api.core;
+package com.pulsarkids.api.site.core;
 
+import com.pulsarkids.api.core.Env;
+import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.Vars;
 import com.pulsarkids.api.model.SiteBuildState;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -16,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
  * Orders the public site built anew — through GitHub Actions, the only place
  * that builds it (`.github/workflows/site-availability.yml`). The site is
  * static: which games have a page, and every number of games it says, are
- * fixed when it is built from `GET /api/health/site`. So when the owner saves
+ * fixed when it is built from `GET /api/site/build`. So when the owner saves
  * what is offered and that changes what the site shows, the API asks GitHub to
  * run the workflow (`workflow_dispatch`); a day a game opens on is caught by
  * the same workflow's nightly run.

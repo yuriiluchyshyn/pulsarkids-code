@@ -1,7 +1,7 @@
 /**
  * The plans, drawn from what Stripe keeps. The site holds no plan, price or
  * «what is included» of its own: the API reads them from Stripe
- * (`GET /api/billing/plans`, `backend/…/core/Catalog.java`) and this turns its
+ * (`GET /api/site/plans`, `backend/…/core/Catalog.java`) and this turns its
  * answer into HTML — for the page of prices at build time (so a crawler reads
  * the prices) and in the browser, in the window of prices every page opens.
  *

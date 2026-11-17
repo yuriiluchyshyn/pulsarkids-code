@@ -211,7 +211,7 @@ TXT-запис `google-site-verification` підтверджує володін�
 
 ### Лист із сайту
 
-1. Форма на посадковій надсилає текст (`POST /api/feedback`) і файли шматками по 1,5 МБ (`PUT`).
+1. Форма на посадковій надсилає текст (`POST /api/site/letters`) і файли шматками по 1,5 МБ (`PUT /api/site/letters`).
 2. Текст лягає в `wk_feedback`, шматки — у `wk_feedback_parts`.
 3. Крок `finish` збирає лист, надсилає його через Resend на `FEEDBACK_TO` і видаляє шматки.
 4. Власник відповідає з `/admin/feedback`; відповідь зберігається в `wk_feedback_replies`.

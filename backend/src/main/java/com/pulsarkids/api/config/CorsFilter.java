@@ -2,6 +2,7 @@ package com.pulsarkids.api.config;
 
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Vars;
+import com.pulsarkids.api.site.SiteRoutes;
 import com.pulsarkids.api.web.Headers;
 import com.pulsarkids.api.web.Routes;
 import jakarta.servlet.FilterChain;
@@ -26,8 +27,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *
  *  - OUR OWN pages — the site, the portals of the game, a developer's machine —
  *    may send everything, the session token and the admin key included;
- *  - ANY page may use the PUBLIC endpoints (what is offered where, counting an
- *    arrival, sending a letter, the plans and their prices): no session, no cookie, and only
+ *  - ANY page may use the PUBLIC endpoints (every address of the site's API —
+ *    `/api/site/*` —, and the game's `/api/health` and `/api/billing/plans`): no session, no cookie, and only
  *    `Content-Type` as a header — so the owner's side of those addresses stays
  *    out of reach of a foreign page, because `x-admin-key` is not a header it
  *    is allowed to send.
@@ -39,7 +40,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class CorsFilter extends OncePerRequestFilter {
   private static final String DEFAULT_ORIGINS = "pulsarkids.com,wonderkids.yluch.app";
-  private static final Set<String> PUBLIC_PATHS = Set.of(Routes.HEALTH, Routes.FEEDBACK, Routes.BILLING_PLANS);
+  /** The game's public addresses; every address of the site (`SiteRoutes.ROOT`) is public too. */
+  private static final Set<String> PUBLIC_PATHS = Set.of(Routes.HEALTH, Routes.BILLING_PLANS);
+  private static final String SITE_PREFIX = SiteRoutes.ROOT + "/";
   private static final String ANY_ORIGIN = "*";
   private static final String OUR_METHODS = "GET, POST, PUT, DELETE, OPTIONS";
   private static final String PUBLIC_METHODS = "GET, POST, PUT, OPTIONS";
@@ -71,7 +74,8 @@ public class CorsFilter extends OncePerRequestFilter {
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
     String origin = request.getHeader(Headers.ORIGIN);
-    boolean open = PUBLIC_PATHS.contains(request.getRequestURI());
+    String path = request.getRequestURI();
+    boolean open = PUBLIC_PATHS.contains(path) || path.startsWith(SITE_PREFIX);
 
     if (origin != null && isOurs(origin)) {
       response.setHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin);

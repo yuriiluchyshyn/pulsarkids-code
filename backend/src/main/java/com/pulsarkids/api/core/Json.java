@@ -49,6 +49,15 @@ public final class Json {
     return node != null && !node.isMissingNode() && !node.isNull();
   }
 
+  /** JavaScript's idea of «set»: not missing, null, false, 0 or an empty string. */
+  public static boolean truthy(JsonNode node) {
+    if (!present(node)) return false;
+    if (node.isBoolean()) return node.booleanValue();
+    if (node.isNumber()) return node.doubleValue() != 0;
+    if (node.isTextual()) return !node.textValue().isEmpty();
+    return true;
+  }
+
   /** The text of a string node, or null for anything else. */
   public static String text(JsonNode node) {
     return node != null && node.isTextual() ? node.textValue() : null;

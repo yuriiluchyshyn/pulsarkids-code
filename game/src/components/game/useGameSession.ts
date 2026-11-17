@@ -9,6 +9,7 @@ import { composeLevel, oneFromEach, recallSteps } from '@/core/game/engine/recal
 import { LevelEngine, taskKey } from '@/core/game/engine/LevelEngine';
 import type { AnswerResult } from '@/core/game/engine/BaseGameEngine';
 import { useGameStore, type Arrival } from '@/core/child/store/useGameStore';
+import { keysOf } from '@/core/child/world/games';
 import { pathDone, subSteps } from '@/core/child/progress/path';
 import { randInt } from '@/core/utils/random';
 import type { CurrencyId } from '@/core/game/content/currency';
@@ -69,6 +70,13 @@ export interface GameSession {
   finished: boolean;
   /** The resident the finished level brought to the child's world (null until then, and in a level that brought none). */
   arrived: Arrival | null;
+  /**
+   * Keys of knowledge the finished level brought (0 until then). Counted in the
+   * very step that climbs the path — never from what a screen saw render before
+   * and after: the store's update renders before the level's own state, so a
+   * screen comparing the two saw the key already in «before» and showed none.
+   */
+  keysWon: number;
   earned: number;
   hintUsedThisSession: boolean;
   registerSuccess: () => void;
@@ -182,6 +190,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
   const [justSolved, setJustSolved] = useState(false);
   const [finished, setFinished] = useState(false);
   const [arrived, setArrived] = useState<Arrival | null>(null);
+  const [keysWon, setKeysWon] = useState(0);
   const [earned, setEarned] = useState(0);
   const [hintUsedThisSession, setHintUsedThisSession] = useState(false);
   const [awaitingOutro, setAwaitingOutro] = useState(false);
@@ -202,6 +211,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     setJustSolved(false);
     setFinished(false);
     setArrived(null);
+    setKeysWon(0);
     setEarned(0);
     setHintUsedThisSession(false);
     setAwaitingOutro(false);
@@ -308,8 +318,11 @@ export function useGameSession(config: GameSessionConfig): GameSession {
       if (engine.isFinished) {
         // Level complete → climb the learning path (frontier only).
         // First the resident (it tells a first pass by the frontier), then the climb.
+        const keysBefore = keysOf(useGameStore.getState().progress, useGameStore.getState().treasures);
         setArrived(recordLevelComplete(moduleId, subCategoryId, step, maxSteps, free));
         advanceStep(moduleId, subCategoryId, step, maxSteps);
+        const after = useGameStore.getState();
+        setKeysWon(Math.max(0, keysOf(after.progress, after.treasures) - keysBefore));
         setFinished(true);
       } else {
         mistakesRef.current = 0;
@@ -366,6 +379,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     justSolved,
     finished: over,
     arrived,
+    keysWon,
     earned,
     hintUsedThisSession,
     registerSuccess,

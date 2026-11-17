@@ -606,14 +606,18 @@ function seedResidents(progress: Record<string, number>): Record<string, number>
 
 /**
  * Keys spent on stations under older key rules are not owed back (`keyCredit` in
- * `world.ts`): once per version of the rules, what the opened stations cost beyond
- * what the current rules count becomes a credit, so the next key on a path is the
- * child's at once.
+ * `world.ts`): what the opened stations cost beyond what the current rules count
+ * is a credit, so the next key on a path is the child's at once.
+ *
+ * Topped up on EVERY load, never lowered — not once per version of the rules: a
+ * credit computed once was lost whenever a save without it came back (an old tab
+ * still open), or fell short when the count of keys moved again, and every new
+ * key on a path quietly paid the debt off («the key on the path never came»).
+ * Topping up only covers a debt, so a key earned since is never taken.
  */
 function creditKeys(progress: Record<string, number>, treasures: readonly string[]): Record<string, number> {
-  if ((progress[KEY_RULES_KEY] ?? 0) >= KEY_RULES_VERSION) return progress;
-  const { [KEY_CREDIT_KEY]: _old, ...rest } = progress;
-  const credit = keyCredit(keysEarned(gamesProgress(rest)), treasures);
+  const { [KEY_CREDIT_KEY]: old = 0, ...rest } = progress;
+  const credit = Math.max(Math.floor(old), keyCredit(keysEarned(gamesProgress(rest)), treasures));
   return { ...rest, [KEY_RULES_KEY]: KEY_RULES_VERSION, ...(credit > 0 ? { [KEY_CREDIT_KEY]: credit } : {}) };
 }
 

@@ -7,7 +7,7 @@ import type { Dictionaries } from './pages.ts';
 /**
  * The page of prices, `/pricing/` (and `/uk/pricing/`, `/pl/pricing/`). The
  * plans, prices and «what is included» are Stripe's: the build asks the API
- * for them (`GET /api/billing/plans`) and draws them into the page with
+ * for them (`GET /api/site/plans`) and draws them into the page with
  * `src/plans.ts`, so a crawler reads every price of the language's region in
  * the HTML (and every region's in the JSON-LD); in the browser
  * `src/scripts/pricing.ts` asks again and draws the visitor's region — an
@@ -17,12 +17,12 @@ import type { Dictionaries } from './pages.ts';
  * such a page is `noindex` and out of `sitemap.xml`: it has nothing to offer yet.
  *
  * Whether the page is offered at all is the owner's switch (`/admin/settings`,
- * read from `GET /api/health`): off, the script sends a visitor to the main page.
+ * read from `GET /api/site/visitor`): off, the script sends a visitor to the main page.
  */
 export const PRICING_SLUG = 'pricing/';
 
 /** The address the plans are asked at. */
-export const plansUrl = (urls: PublicUrls): string => `${urls.api}/api/billing/plans`;
+export const plansUrl = (urls: PublicUrls): string => `${urls.api}/api/site/plans`;
 
 /** How long the build waits for the API before it builds the page without prices. */
 const FETCH_WAIT_MS = 8000;

@@ -2,7 +2,7 @@
  * The window of prices. Every page opens it from its «Ціни» links
  * (`src/scripts/pricing-links.ts`); the page of prices also draws the plans in
  * itself. It shows the two plans with the visitor's region's prices (Stripe's,
- * by `GET /api/billing/plans`), the period and how many children.
+ * by `GET /api/site/plans`), the period and how many children.
  *
  * Paying is not done here: «Розпочати пригоду» leads to the parents' sign-in
  * with the choice in the link (`queryOfOffer` of `@pulsar/platform` — and a
@@ -11,15 +11,9 @@
  */
 import { OFFER_PARAMS, queryOfOffer } from '@pulsar/platform';
 import { firstView, MAX_CHILDREN, childrenIncluded, paidPlan, renderGrid, renderPlans, say, type Catalog, type Period, type View, type Words } from '../../plans.ts';
-import { apiAddress } from '../health.ts';
+import { siteApi } from '../visitor.ts';
 
 const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-/** An address of the API, from the one every page is built with (`data-visits-api` → `/api/health`). */
-function api(path: string): string | null {
-  const built = document.body.dataset.visitsApi;
-  return built ? apiAddress(new URL(path, built).href) : null;
-}
 
 class PricingFlow {
   private readonly lang = document.documentElement.lang;
@@ -33,7 +27,7 @@ class PricingFlow {
   /** The plans from the API, once per page. */
   load(): Promise<void> {
     this.loading ??= (async () => {
-      const url = api('/api/billing/plans');
+      const url = siteApi('/plans');
       if (!url) return;
       try {
         const response = await fetch(url);

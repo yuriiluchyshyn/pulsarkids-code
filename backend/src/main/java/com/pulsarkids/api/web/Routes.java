@@ -3,10 +3,15 @@ package com.pulsarkids.api.web;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-/** The addresses of the API. The clients know them by heart (`game/src/core/account/api/client.ts`), so one is never renamed — a new one is added. */
+/**
+ * The addresses of the game's API (and the admin panel's). The clients know them by heart
+ * (`game/src/core/account/api/client.ts`), so one is never renamed — a new one is added.
+ * The public site's addresses are its own: `site/SiteRoutes`.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Routes {
   public static final String ADMIN_BILLING = "/api/admin/billing";
+  public static final String ADMIN_FEEDBACK = "/api/admin/feedback";
   public static final String ADMIN_OFFERS = "/api/admin/offers";
   public static final String ADMIN_SPEECH = "/api/admin/speech";
   public static final String ADMIN_USERS = "/api/admin/users";
@@ -24,10 +29,7 @@ public final class Routes {
   public static final String BILLING_PLANS = "/api/billing/plans";
   public static final String BILLING_WEBHOOK = "/api/billing/webhook";
   public static final String EVENTS = "/api/events";
-  public static final String FEEDBACK = "/api/feedback";
   public static final String HEALTH = "/api/health";
-  /** Under `HEALTH`: what the public site is built from. */
-  public static final String HEALTH_SITE = "/site";
   public static final String NICKNAME = "/api/nickname";
   public static final String QUICK_ACCESS = "/api/quick-access";
   public static final String STATE = "/api/state";

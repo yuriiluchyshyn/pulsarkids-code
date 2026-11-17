@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSound } from '@/core/audio/useSound';
 import { voice } from '@/core/audio/voice';
 import { finishDemo, useDemo } from '@/core/app/demo';
@@ -6,7 +6,6 @@ import { pickChestTreasure, treasureKey } from '@/core/child/progress/treasures'
 import { giftTierOf, hasChest } from '@/core/child/progress/pathStops';
 import { subSteps } from '@/core/child/progress/path';
 import { useGameStore } from '@/core/child/store/useGameStore';
-import { keysOf } from '@/core/child/world/games';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
 import type { SubCategory } from '@/core/game/kernel/types';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
@@ -50,11 +49,8 @@ export function useLevelEnd({ config, sub, session, blocked }: { config: GameSes
   const [revealDone, setRevealDone] = useState(false);
   const [summarySaid, setSummarySaid] = useState(false);
 
-  // Keys of knowledge this level brought, counted against what there was before the win.
-  const keys = useGameStore((s) => keysOf(s.progress, s.treasures));
-  const keysBefore = useRef(keys);
-  if (!session.finished) keysBefore.current = keys;
-  const keysWon = Math.max(0, keys - keysBefore.current);
+  // Keys of knowledge this level brought — counted by the session when the level ended.
+  const keysWon = session.finished ? session.keysWon : 0;
   const winTitle = `game.win.title.${gender === 'boy' ? 'boy' : 'girl'}` as const;
   const summarySpeech = [
     sayT(winTitle),

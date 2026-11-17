@@ -241,10 +241,11 @@ export function keysSpent(ownedKeys: readonly string[]): number {
  * paid off that debt — the key on the path seemed never to come.
  *
  * So whatever the stations opened cost beyond what the current rules count is
- * given once as a credit (`KEY_CREDIT_KEY` in `progress`), and the rules'
- * version is marked (`KEY_RULES_KEY`). **Whoever changes where keys lie or what
- * stations cost bumps `KEY_RULES_VERSION`**, and the credit is counted anew.
- * The credit is written only when above 0 (the server stores a 0 as 1).
+ * a credit (`KEY_CREDIT_KEY` in `progress`), topped up on every load and never
+ * lowered (`creditKeys` in the store) — a debt can never sit under new keys
+ * again, whatever changes where keys lie. `KEY_RULES_KEY` only marks the rules'
+ * version the save was last checked by. The credit is written only when above 0
+ * (the server stores a 0 as 1).
  */
 export const KEY_RULES_VERSION = 2;
 export const KEY_RULES_KEY = 'keys:rules';

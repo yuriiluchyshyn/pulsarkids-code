@@ -1,6 +1,6 @@
 /**
  * The «Ціни» links of every page (`[data-pricing-link]`, shown only in the paid
- * mode — `health.ts`) open the window of prices instead of leaving the page.
+ * mode — `visitor.ts`) open the window of prices instead of leaving the page.
  * The window's code is fetched at the first tap, so a page that is only read
  * carries none of it. Without scripts the link leads to the page of prices.
  */

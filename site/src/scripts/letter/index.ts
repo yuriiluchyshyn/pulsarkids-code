@@ -18,7 +18,7 @@ interface LetterFields extends HTMLFormControlsCollection {
 
 /** Where letters go: the address the page was built with, or the game's dev server beside this one. */
 function endpointOf(form: HTMLFormElement): string {
-  const built = new URL(form.dataset.api ?? '/api/feedback', window.location.href);
+  const built = new URL(form.dataset.api ?? '/api/site/letters', window.location.href);
   const local = localGameOrigin();
   return local ? local + built.pathname : built.href;
 }

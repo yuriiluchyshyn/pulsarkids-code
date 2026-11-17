@@ -2,7 +2,7 @@
  * What the owner puts away (`/admin/settings/availability`) is off the public
  * site: no page, in no list, not counted — and a galaxy left with no game
  * goes too (`build/visibility.ts`). The rules are set here by hand, as the
- * build sets them from `GET /api/health/site`.
+ * build sets them from `GET /api/site/build`.
  */
 import { publicUrls } from '@pulsar/platform';
 import assert from 'node:assert/strict';

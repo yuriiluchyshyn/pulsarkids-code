@@ -1,5 +1,5 @@
 # Builds the public site anew when what the owner offers has changed what it shows — the games and galaxies
-# put away or not open yet have no pages and are not counted (site/build/visibility.ts, GET /api/health/site).
+# put away or not open yet have no pages and are not counted (site/build/visibility.ts, GET /api/site/build).
 #
 #   «Зберегти» on /admin/settings/availability → the API orders this run (SiteBuild.java, SITE_BUILD_TOKEN)
 #   every night at 00:05 in Kyiv                → a game set to open on a day gets its page on that day
@@ -55,7 +55,7 @@ jobs:
         id: check
         run: |
           api="${SITE_URL/:\/\//://api.}"
-          now="$(curl -fsS -m 20 "$api/api/health/site" | jq -S -c .)" || { echo "::error::$api/api/health/site did not answer"; exit 1; }
+          now="$(curl -fsS -m 20 "$api/api/site/build" | jq -S -c .)" || { echo "::error::$api/api/site/build did not answer"; exit 1; }
           was="$(ssh "ubuntu@$HOST" "cat $SRV/.deployed/site-availability.json 2>/dev/null" | jq -S -c . 2>/dev/null || true)"
           commit="$(ssh "ubuntu@$HOST" "cat $SRV/.deployed/site 2>/dev/null" || true)"
           if [ "$now" = "$was" ]; then

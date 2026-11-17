@@ -4,18 +4,18 @@
  * to their language (`vercel.json`).
  */
 import { rememberLangChoice } from '@pulsar/platform/browser';
-import { health } from './health.ts';
+import { visitor } from './visitor.ts';
 
 /**
  * The owner may offer only some languages in a country (the admin panel's
- * «Доступність»; the API's `GET /api/health` tells which). The others leave
+ * «Доступність»; the site's API, `GET /api/site/visitor`, tells which). The others leave
  * the menu — never the language of the page being read, and nobody is sent
  * anywhere: a page opened by its address stays, for a reader and a crawler alike.
  * With one language left there is nothing to choose, and the menu goes too.
  */
 async function offerOnlyWhatIsHere(): Promise<void> {
   try {
-    const offered = (await health())?.availability?.langs?.site;
+    const offered = (await visitor())?.langs;
     const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lang]')];
     // A rule that names none of this site's languages says nothing here.
     if (!Array.isArray(offered) || !links.some((link) => offered.includes(link.dataset.lang ?? ''))) return;
