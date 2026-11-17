@@ -26,6 +26,12 @@ public final class Vars {
   public static final String GA_API_SECRET = "GA_API_SECRET";
   /** Another address for Google Analytics' Measurement Protocol (tests; its debug address checks a payload). */
   public static final String GA_ENDPOINT = "GA_ENDPOINT";
+  /** Meta Conversions API: the pixel that hears a new parent account (`CompleteRegistration`). With META_CAPI_TOKEN the API tells Meta; without them nothing is sent. */
+  public static final String META_PIXEL_ID = "META_PIXEL_ID";
+  /** Meta Conversions API: the access token made in Events Manager → the pixel → Settings → Conversions API. */
+  public static final String META_CAPI_TOKEN = "META_CAPI_TOKEN";
+  /** Another address for the Conversions API (tests). */
+  public static final String META_CAPI_ENDPOINT = "META_CAPI_ENDPOINT";
   /** A country-level .mmdb file (DB-IP «IP to Country Lite») — the visitor's country where no edge sends it. */
   public static final String GEOIP_DB = "GEOIP_DB";
   /** Another address for Google Speech (tests). */

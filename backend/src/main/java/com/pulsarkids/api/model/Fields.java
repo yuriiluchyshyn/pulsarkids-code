@@ -246,6 +246,10 @@ public final class Fields {
   public static final String SIZE = "size";
   public static final String SOUND_ON = "soundOn";
   public static final String SOURCE = "source";
+  /** The Meta pixel's browser and click ids (`_fbp`, `_fbc` cookies of the site), sent with a parent's sign-in: `{ fbp?, fbc? }`. */
+  public static final String META = "meta";
+  public static final String FBP = "fbp";
+  public static final String FBC = "fbc";
   public static final String SPEECH_ENABLED = "speechEnabled";
   public static final String SPEECH_KEY_ID = "speechKeyId";
   public static final String SPEECH_OFF = "speechOff";

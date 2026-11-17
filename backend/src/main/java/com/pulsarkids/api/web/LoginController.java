@@ -5,12 +5,15 @@ import com.pulsarkids.api.core.Auth0;
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Emails;
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.MetaConversions;
 import com.pulsarkids.api.core.Source;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.AccountService;
+import com.pulsarkids.api.service.ConversionsService;
 import com.pulsarkids.api.service.SchemaService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +48,10 @@ import org.springframework.web.bind.annotation.RestController;
  * labels of the link that brought the parent. It is saved only when this call
  * creates the account, and shown in the admin's «Джерела» page.
  *
+ * Both may also carry `meta` — `{ fbp?, fbc? }`, the Meta pixel's cookies from the public site. When this
+ * call creates the account and they are there, Meta's Conversions API hears a `CompleteRegistration`
+ * (`core/MetaConversions` — no cookies, nothing sent).
+ *
  * An account the owner switched off answers 403 `account_disabled`.
  */
 @RestController
@@ -53,14 +60,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class LoginController extends ApiController {
   private final AccountService accounts;
   private final SchemaService schema;
+  private final ConversionsService conversions;
+  private final HttpServletRequest request;
 
   @Override
   protected ApiError failure() {
     return ApiError.LOGIN_FAILED;
   }
 
-  private ResponseEntity<Object> session(Parent user, boolean created) {
+  private ResponseEntity<Object> session(Parent user, boolean created, JsonNode body) {
     if (user.isDisabled()) throw new HttpError(ApiError.ACCOUNT_DISABLED);
+    if (created) {
+      String host = Requests.host(request);
+      conversions.registered(user.getId(), user.getEmail(), MetaConversions.clean(Json.at(body, Fields.META)),
+          Requests.clientIp(request), Requests.userAgent(request), Requests.country(request),
+          host.isBlank() ? null : "https://" + host + MetaConversions.SIGNUP_PAGE);
+    }
     // Counted for the plan: from the second sign-in on a parent with no plan is asked to choose one.
     accounts.countLogin(user.getId());
     return ok(Fields.TOKEN, Auth.signToken(user.getId(), user.getEmail()), Fields.USER, Json.map(Fields.ID, user.getId(), Fields.EMAIL, user.getEmail()), Fields.CREATED, created);
@@ -75,7 +90,7 @@ public class LoginController extends ApiController {
 
     schema.ensure();
     Parent user = accounts.findParentByEmail(email);
-    if (user != null) return session(user, false);
+    if (user != null) return session(user, false, body);
 
     JsonNode create = Json.at(body, Fields.CREATE);
     if (!(create.isBoolean() && create.booleanValue())) {
@@ -86,7 +101,7 @@ public class LoginController extends ApiController {
           // Lets the UI say "you probably meant X — that account exists".
           Fields.SUGGESTION_EXISTS, suggestion != null && accounts.findParentByEmail(suggestion) != null));
     }
-    return session(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), true);
+    return session(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), true, body);
   }
 
   private ResponseEntity<Object> auth0Login(JsonNode body) {
@@ -114,6 +129,6 @@ public class LoginController extends ApiController {
     Parent user = accounts.findParentByEmail(email);
     boolean created = user == null;
     if (created) user = accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE)));
-    return session(user, created);
+    return session(user, created, body);
   }
 }

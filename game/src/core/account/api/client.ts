@@ -9,7 +9,7 @@
  */
 
 import type { VisitVia } from '@pulsar/platform';
-import type { SignupSource } from '@/core/app/attribution';
+import type { MetaIds, SignupSource } from '@/core/app/attribution';
 import type { LangCode } from '@/core/language';
 
 import type { Catalog, Period } from '@pulsar/plans';
@@ -154,21 +154,22 @@ export const api = {
    * Email-only PARENT login. An unknown address fails with `account_not_found`
    * (see `ApiError.data` for a typo suggestion); pass `create` to register it.
    */
-  login(email: string, create = false, source?: SignupSource) {
+  login(email: string, create = false, source?: SignupSource, meta?: MetaIds) {
     return request<{ token: string; user: AuthUser; created: boolean }>('/api/auth/login', {
       method: 'POST',
-      body: create ? { email, create: true, source } : { email },
+      body: create ? { email, create: true, source, meta } : { email },
     });
   },
 
   /**
    * PARENT login with the ID token from Auth0 Universal Login. `source` — where
-   * the visitor came from — is saved only if this sign-in creates the account.
+   * the visitor came from — is saved only if this sign-in creates the account;
+   * `meta` (the site's Meta pixel cookies) then tells Meta of the new account.
    */
-  auth0Login(idToken: string, source?: SignupSource) {
+  auth0Login(idToken: string, source?: SignupSource, meta?: MetaIds) {
     return request<{ token: string; user: AuthUser; created: boolean }>('/api/auth/login', {
       method: 'POST',
-      body: { idToken, source },
+      body: { idToken, source, meta },
     });
   },
 

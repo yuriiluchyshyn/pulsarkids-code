@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { api, ApiError, type AuthUser } from '@/core/account/api/client';
 import { useGameStore } from '@/core/child/store/useGameStore';
-import { signupSource } from '@/core/app/attribution';
+import { metaIds, signupSource } from '@/core/app/attribution';
 import { auth0Enabled, auth0Logout } from './auth0';
 import { isStale, markAuth, wipeDevice } from './wipe';
 
@@ -85,7 +85,7 @@ export const useAuthStore = create<AuthState>()(
       login: async (email, create = false) => {
         set({ pending: true, error: null });
         try {
-          const { token, user } = await api.login(email, create, signupSource());
+          const { token, user } = await api.login(email, create, signupSource(), metaIds());
           // Parent session → no child auto-selected.
           startSession(user.id);
           set({ token, user, childId: null, since: Date.now(), pending: false, error: null });
@@ -113,7 +113,7 @@ export const useAuthStore = create<AuthState>()(
       loginWithAuth0: async (idToken) => {
         set({ pending: true, error: null });
         try {
-          const { token, user } = await api.auth0Login(idToken, signupSource());
+          const { token, user } = await api.auth0Login(idToken, signupSource(), metaIds());
           startSession(user.id);
           set({ token, user: { ...user, provider: auth0Provider(idToken) }, childId: null, since: Date.now(), pending: false, error: null });
           return null;
