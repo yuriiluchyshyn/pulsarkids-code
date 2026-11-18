@@ -11,6 +11,51 @@ const RECHECK_MS = 6000;
 const RECHECK_LIMIT = 100;
 
 /**
+ * «Confirm your email» belongs to one sign-in, not to the device: it is shown
+ * only right after Auth0 sent the parent back, and for at most this long
+ * after that (a reload in between keeps it). Leaving the page ends it — the
+ * next visit, and «Create a parent account» always, starts on Auth0's own
+ * sign-in or sign-up form, whatever unconfirmed session Auth0 still holds.
+ */
+const WAITING_KEY = 'pk.auth0.waitingUntil';
+const WAITING_MS = RECHECK_MS * RECHECK_LIMIT;
+
+function waitingUntil(): number {
+  try {
+    return Number(sessionStorage.getItem(WAITING_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+function setWaitingUntil(until: number | null): void {
+  try {
+    if (until) sessionStorage.setItem(WAITING_KEY, String(until));
+    else sessionStorage.removeItem(WAITING_KEY);
+  } catch {
+    /* storage off — the box then simply lasts as long as this page */
+  }
+}
+
+/**
+ * Whether this visit may use the Auth0 session it finds: only when Auth0 has
+ * just sent the parent back here (`code` + `state` in the address — read
+ * before the SDK strips them), or while a «confirm your email» is still in
+ * time. Otherwise that session is a leftover (typically an unconfirmed sign-up)
+ * and the parent goes to the form instead.
+ */
+function freshVisit(): boolean {
+  const q = new URLSearchParams(window.location.search);
+  if (q.has(SIGNUP_PARAM)) {
+    setWaitingUntil(null);
+    return false;
+  }
+  if ((q.has('code') || q.has('error')) && q.has('state')) return true;
+  if (waitingUntil() > Date.now()) return true;
+  setWaitingUntil(null);
+  return false;
+}
+
+/**
  * The Auth0 half of the parent login. There is nothing to press: a parent
  * without a session is sent straight to Auth0 Universal Login, and — once
  * Auth0 sends them back — its ID token is exchanged for our own session
@@ -24,7 +69,7 @@ const RECHECK_LIMIT = 100;
  * Loaded on demand and mounted only here, so the Auth0 SDK is never part of
  * what a child downloads.
  */
-function Auth0Form() {
+function Auth0Form({ fresh }: { fresh: boolean }) {
   const t = useT();
   const { isLoading, isAuthenticated, error: auth0Error, loginWithRedirect, getIdTokenClaims, getAccessTokenSilently } = useAuth0();
   const loginWithAuth0 = useAuthStore((s) => s.loginWithAuth0);
@@ -37,7 +82,7 @@ function Auth0Form() {
   const exchanged = useRef(false);
 
   useEffect(() => {
-    if (!isAuthenticated || exchanged.current) return;
+    if (!fresh || !isAuthenticated || exchanged.current) return;
     exchanged.current = true;
     void (async () => {
       const claims = await getIdTokenClaims();
@@ -55,10 +100,11 @@ function Auth0Form() {
       openUrl: (url) => window.location.replace(url),
     });
 
-  // No session anywhere and nothing went wrong → off to Auth0.
+  // No session we may use and nothing went wrong → off to Auth0. A leftover
+  // session (not `fresh`) counts as none: `prompt: 'login'` shows the form.
   const leaving = useRef(false);
   useEffect(() => {
-    if (isLoading || isAuthenticated || auth0Error || leaving.current || auth0LoggingOut()) return;
+    if (isLoading || (fresh && isAuthenticated) || auth0Error || leaving.current || auth0LoggingOut()) return;
     leaving.current = true;
     signIn(new URLSearchParams(window.location.search).has(SIGNUP_PARAM));
   }, [isLoading, isAuthenticated, auth0Error]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -80,6 +126,14 @@ function Auth0Form() {
     return code === null ? 'in' : 'refused';
   };
   const waiting = refused === 'email_not_verified';
+
+  // The waiting box has a deadline (kept across a reload) and ends with the page.
+  useEffect(() => {
+    if (!waiting) return;
+    if (waitingUntil() <= Date.now()) setWaitingUntil(Date.now() + WAITING_MS);
+  }, [waiting]);
+  useEffect(() => () => setWaitingUntil(null), []);
+
   useEffect(() => {
     if (!waiting) return;
     let tries = 0;
@@ -158,6 +212,8 @@ export const auth0Locale = (lang: string): string => lang.split('-')[0].toLowerC
 
 export function Auth0Login() {
   const lang = useLang();
+  // Decided once, before Auth0Provider handles the callback and cleans the address.
+  const [fresh] = useState(freshVisit);
   return (
     <Auth0Provider
       domain={AUTH0_DOMAIN}
@@ -170,7 +226,7 @@ export function Auth0Login() {
       // (`scripts/auth0/login-page.liquid` takes only our own portals).
       authorizationParams={{ redirect_uri: auth0ReturnUrl(), ui_locales: auth0Locale(lang), prompt: 'login', 'ext-return': window.location.origin }}
     >
-      <Auth0Form />
+      <Auth0Form fresh={fresh} />
     </Auth0Provider>
   );
 }
