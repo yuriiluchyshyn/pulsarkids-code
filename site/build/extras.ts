@@ -132,6 +132,34 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     };
   };
 
+  /**
+   * The window that asks for an address before a sheet is printed or saved (`src/scripts/sheet-gate.ts`): only the
+   * address, or the way to an account and the game. Shown once a device; until then a print-out carries only `.sheet-locked-note`.
+   */
+  const gate = (): string => {
+    const g = (key: string): string => say(`sheets.gate.${key}`);
+    const signup = `${urls.parents}/parent-login${queryOfSource({ source: 'worksheets', medium: 'gate' })}&${SIGNUP_PARAM}=1`;
+    return [
+      `<dialog class="sheet-gate" data-sheet-gate aria-labelledby="sheet-gate-title">`,
+      `<form method="dialog" class="sheet-gate-box" novalidate>`,
+      `<button class="sheet-gate-close" type="button" data-gate-close aria-label="${esc(g('close'))}">✕</button>`,
+      `<h2 id="sheet-gate-title">${esc(g('title'))}</h2>`,
+      `<p>${esc(g('lead'))}</p>`,
+      `<label class="sheet-gate-label" for="sheet-gate-email">${esc(g('email'))}</label>`,
+      `<input id="sheet-gate-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="${esc(g('placeholder'))}" />`,
+      `<input class="sheet-gate-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />`,
+      `<p class="sheet-gate-error" data-gate-error role="alert" hidden></p>`,
+      `<button class="btn btn-try" type="submit" data-gate-submit>${esc(g('submit'))}</button>`,
+      `<p class="sheet-gate-note">${esc(g('note'))}</p>`,
+      `<p class="sheet-gate-or"><span>${esc(g('or'))}</span></p>`,
+      `<a class="btn btn-parent" href="${esc(signup)}" data-gate-signup>${esc(g('signup'))}</a>`,
+      `</form>`,
+      `</dialog>`,
+      `<p class="sheet-locked-note">${esc(g('printLocked'))} ${esc(urls.site.replace(/^https?:\/\//, ''))}</p>`,
+      `<script type="application/json" id="sheet-gate-words">${scriptJson({ invalid: g('invalid'), failed: g('failed'), sending: g('sending') })}</script>`,
+    ].join('');
+  };
+
   const sheetTitle = (topic: CatalogSheet): string => say(`sheets.topics.${topic.id}.title`);
 
   const sheet = (topic: CatalogSheet): GamesPage => {
@@ -164,6 +192,7 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
         `<div class="sheet-tools"><button class="btn btn-try" type="button" data-sheet-print>${esc(say('sheets.print'))}</button><button class="btn btn-parent" type="button" data-sheet-new>${esc(say('sheets.new'))}</button></div>`,
         `<div class="paper" data-sheet="${esc(topic.game)}"><section class="paper-page"><h2>${esc(sheetTitle(topic))}</h2><p class="paper-name">${esc(say('sheets.name'))}: <span class="blank long"></span></p><ol class="rows" data-sheet-rows>${sheetRows(first, 'q')}</ol><footer class="paper-foot"><div>${qrSvg(onPaper)}</div><p><b>Pulsar Kids</b><br>${esc(say('sheets.qr'))}<br>${esc(urls.site.replace(/^https?:\/\//, ''))}</p></footer></section><section class="paper-page paper-answers"><h2>${esc(say('sheets.answers'))}: ${esc(sheetTitle(topic))}</h2><ol class="rows" data-sheet-answers>${sheetRows(first, 'a')}</ol></section></div>`,
         `<script type="application/json" id="sheet-variants">${JSON.stringify(topic.variants).replace(/</g, '\\u003c')}</script>`,
+        gate(),
         tryButton(topic.game),
         questionsHtml(say('sheets.qaTitle'), questions),
         `<p class="sheet-link"><a href="${at('worksheets/')}">${esc(say('sheets.all'))}</a></p>`,
@@ -241,6 +270,7 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
         trail.html,
         `<h1>${esc(say('sheets.title'))}</h1>`,
         maker(),
+        gate(),
       ].join('\n'),
       markdown: [`# ${say('sheets.title')}`, '', say('sheets.maker.lead'), '', ...SHEETS.map((topic) => `- [${sheetTitle(topic)}](${absolute(`worksheets/${topic.id}/`)}): ${say(`sheets.topics.${topic.id}.description`)}`), ''].join('\n'),
       ld: [{ '@type': 'CollectionPage', '@id': `${absolute(slug)}#webpage`, name: say('sheets.title'), url: absolute(slug), inLanguage: lang, isPartOf: website, ...datesLd(stamp), mainEntity: { '@type': 'ItemList', itemListElement: SHEETS.map((topic, i) => ({ '@type': 'ListItem', position: i + 1, name: sheetTitle(topic), url: absolute(`worksheets/${topic.id}/`) })) } }, trail.ld],

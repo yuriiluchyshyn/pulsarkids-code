@@ -558,6 +558,17 @@ class ApiTest {
     assertEquals("invalid_event", call("PUT", "/api/health", Map.of("visit", visit, "token", arrival.text("token"), "event", "won")).text("error"));
     assertEquals(200, call("PUT", "/api/health", Map.of("visit", visit, "token", arrival.text("token"), "event", "cta")).status());
 
+    // A worksheet address: refused when it is not one, kept once per mailbox, a robot's field keeps nothing.
+    assertEquals("invalid_email", call("POST", "/api/site/leads", Map.of("email", "not-an-address")).text("error"));
+    assertEquals(json("{'ok':true}"), call("POST", "/api/site/leads", Map.of("email", "Mom.Sheets@Gmail.com", "lang", "en", "page", "/worksheets/", "link", "instahram-bio")).body());
+    call("POST", "/api/site/leads", Map.of("email", "momsheets@gmail.com", "page", "/uk/worksheets/"));
+    call("POST", "/api/site/leads", Map.of("email", "robot@example.com", "trap", "x"));
+    JsonNode leads = asAdmin("GET", "/api/admin/users?part=leads", null).body().get("leads");
+    assertEquals(1, leads.size());
+    assertEquals("/worksheets/", leads.at("/0/page").asText());
+    assertEquals("instahram-bio", leads.at("/0/link").asText());
+    assertEquals(401, call("GET", "/api/admin/users?part=leads", null).status());
+
     JsonNode page = asAdmin("GET", "/api/admin/users?part=links&days=0", null).body();
     JsonNode link = page.at("/links/0");
     assertEquals(1, link.get("visits").asInt());

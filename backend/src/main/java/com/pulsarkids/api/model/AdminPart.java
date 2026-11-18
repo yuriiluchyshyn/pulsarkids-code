@@ -11,7 +11,8 @@ import lombok.experimental.Accessors;
 public enum AdminPart implements Wire {
   SETTINGS("settings"),
   LINKS("links"),
-  AVAILABILITY("availability");
+  AVAILABILITY("availability"),
+  LEADS("leads");
 
   private final String wire;
 }

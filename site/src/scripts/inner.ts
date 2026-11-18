@@ -7,6 +7,7 @@ import { wireLanguageMenu } from './language.ts';
 import { wirePricingLinks } from './pricing-links.ts';
 import { wirePortalLinks } from './portals.ts';
 import { wireSheet } from './sheets.ts';
+import { wireSheetGate } from './sheet-gate.ts';
 import { wireFaq } from './faq.ts';
 
 wirePortalLinks();
@@ -15,6 +16,7 @@ wireLanguageMenu();
 void showPricingLinks();
 void wireConsent();
 wirePricingLinks();
+wireSheetGate();
 wireSheet();
 wireFaq();
 // The sheet maker is only on `/worksheets/`: its code is fetched there alone.

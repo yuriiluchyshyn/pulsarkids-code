@@ -7,6 +7,7 @@
  */
 import type { CatalogPrintables, PrintableDifficulty, PrintableLang, PrintableOp } from '@pulsar/catalog/printables';
 import { countSheetPrint } from '../analytics/index.ts';
+import { gated } from '../sheet-gate.ts';
 import { clampPages, flagSheet, mathSheet, MAX_PAGES, PRINTABLE_OPS, SIGNS, type MathTask, type PrintableSubject, type SheetConfig } from './engine.ts';
 
 /** The words a sheet prints (`sheets.maker.*` of the page's dictionary). */
@@ -158,8 +159,10 @@ export function wirePrintables(): void {
   });
   all<HTMLButtonElement>('[data-pm-print]').forEach((b) =>
     b.addEventListener('click', () => {
-      countSheetPrint(`printables:${config.subject}`);
-      window.print();
+      gated(() => {
+        countSheetPrint(`printables:${config.subject}`);
+        window.print();
+      });
     }),
   );
 

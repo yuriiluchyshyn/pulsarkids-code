@@ -240,6 +240,21 @@
       "flagsAsk": "Write the country's name under each flag.",
       "date": "Date:",
       "time": "Time:"
+    },
+    "gate": {
+      "title": "Print the worksheets",
+      "lead": "Enter your email to print and save worksheets on this device. You will only be asked once.",
+      "email": "Your email",
+      "placeholder": "name@example.com",
+      "submit": "Continue to print",
+      "note": "Pulsar Kids may send you new worksheets now and then. Unsubscribe in one click from any email.",
+      "or": "or",
+      "signup": "Create an account and start playing",
+      "close": "Close",
+      "invalid": "Please enter a valid email address.",
+      "failed": "Something went wrong. Please try again.",
+      "sending": "Sending…",
+      "printLocked": "To print this worksheet, enter your email on"
     }
   },
   "faqPage": {

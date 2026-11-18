@@ -17,6 +17,8 @@ public final class SiteRoutes {
   public static final String VISITS = ROOT + "/visits";
   /** «Написати нам»: a letter and its files. */
   public static final String LETTERS = ROOT + "/letters";
+  /** A parent's address, left to print the worksheets. */
+  public static final String LEADS = ROOT + "/leads";
   /** The plans and their prices (the page of prices, and its build). */
   public static final String PLANS = ROOT + "/plans";
   /** What the site is built from: the games and galaxies left off it. */

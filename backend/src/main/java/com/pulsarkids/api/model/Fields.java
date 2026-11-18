@@ -248,6 +248,9 @@ public final class Fields {
   public static final String SOURCE = "source";
   /** The Meta pixel's browser and click ids (`_fbp`, `_fbc` cookies of the site), sent with a parent's sign-in: `{ fbp?, fbc? }`. */
   public static final String META = "meta";
+  /** The site page a worksheet address was left on, and the list of those addresses. */
+  public static final String PAGE = "page";
+  public static final String LEADS = "leads";
   public static final String FBP = "fbp";
   public static final String FBC = "fbc";
   public static final String SPEECH_ENABLED = "speechEnabled";

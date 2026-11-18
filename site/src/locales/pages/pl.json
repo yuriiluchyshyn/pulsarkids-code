@@ -240,6 +240,21 @@
       "flagsAsk": "Pod każdą flagą napisz nazwę kraju.",
       "date": "Data:",
       "time": "Czas:"
+    },
+    "gate": {
+      "title": "Drukuj karty pracy",
+      "lead": "Wpisz swój e-mail, aby drukować i zapisywać karty pracy na tym urządzeniu. Zapytamy tylko raz.",
+      "email": "Twój e-mail",
+      "placeholder": "imie@example.com",
+      "submit": "Przejdź do drukowania",
+      "note": "Pulsar Kids może czasem wysyłać nowe karty pracy. Wypisać się można jednym kliknięciem w każdej wiadomości.",
+      "or": "lub",
+      "signup": "Załóż konto i zacznij grać",
+      "close": "Zamknij",
+      "invalid": "Wpisz poprawny adres e-mail.",
+      "failed": "Coś poszło nie tak. Spróbuj ponownie.",
+      "sending": "Wysyłanie…",
+      "printLocked": "Aby wydrukować tę kartę, wpisz swój e-mail na"
     }
   },
   "faqPage": {

@@ -149,6 +149,18 @@ const sessionBody = (childId: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+/** An address left on the site to print the worksheets (`/api/site/leads`). */
+export interface SheetLead {
+  id: number;
+  email: string;
+  lang: string | null;
+  country: string | null;
+  page: string | null;
+  source: string | null;
+  link: string | null;
+  createdAt: string;
+}
+
 export const api = {
   /**
    * Email-only PARENT login. An unknown address fails with `account_not_found`
@@ -724,6 +736,11 @@ export const adminApi = {
   /** Answers with the rules as they were kept — cleaned of anything that says nothing. */
   saveAvailability(adminKey: string, availability: AvailabilityRules) {
     return request<{ availability: AvailabilityRules; siteBuild?: SiteBuildState }>('/api/admin/users?part=availability', { method: 'PUT', adminKey, body: { availability } });
+  },
+
+  /** The addresses parents left on the site to print the worksheets, newest first. */
+  listSheetLeads(adminKey: string) {
+    return request<{ leads: SheetLead[] }>('/api/admin/users?part=leads', { adminKey });
   },
 
   /** The owner's links and the arrivals of the last `days` days (0 — all time). */

@@ -1,5 +1,6 @@
 /** A sheet to print (`build/extras.ts`): «Print» opens the browser's window, «New sums» puts the next variant of the page's in its place. */
 import { countSheetPrint } from './analytics/index.ts';
+import { gated } from './sheet-gate.ts';
 
 type Row = { q: string; a: string };
 
@@ -14,8 +15,10 @@ export function wireSheet(): void {
   let shown = 0;
 
   document.querySelector('[data-sheet-print]')?.addEventListener('click', () => {
-    countSheetPrint(paper.dataset.sheet ?? '');
-    window.print();
+    gated(() => {
+      countSheetPrint(paper.dataset.sheet ?? '');
+      window.print();
+    });
   });
   document.querySelector('[data-sheet-new]')?.addEventListener('click', () => {
     if (!rows || !answers || variants.length < 2) return;

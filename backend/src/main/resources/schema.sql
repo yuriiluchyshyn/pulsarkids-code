@@ -218,6 +218,19 @@ CREATE TABLE IF NOT EXISTS wk_settings (
 ALTER TABLE wk_feedback ADD COLUMN IF NOT EXISTS lang TEXT;
 -- The game a trial was opened in — a game's page on the site leads straight into it.
 ALTER TABLE wk_visits ADD COLUMN IF NOT EXISTS game TEXT;
+-- A parent's address left on the site to print the worksheets (`/api/site/leads`): one row per mailbox.
+CREATE TABLE IF NOT EXISTS wk_sheet_leads (
+  id         BIGSERIAL PRIMARY KEY,
+  email      TEXT NOT NULL,
+  email_key  TEXT NOT NULL UNIQUE,
+  lang       TEXT,
+  country    TEXT,
+  page       TEXT,
+  source     TEXT,
+  link_code  TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS wk_sheet_leads_created_at ON wk_sheet_leads (created_at DESC);
 -- What is kept only for a while — the privacy policy on the site promises it:
 -- arrivals and the letters from the site (with their replies), two years.
 -- Every paid invoice of a subscription, as Stripe sent it (`invoice.paid`), and whether its letter went.
@@ -317,3 +330,4 @@ CREATE TABLE IF NOT EXISTS wk_child_journal (
 
 DELETE FROM wk_visits WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_feedback WHERE created_at < now() - INTERVAL '24 months';
+DELETE FROM wk_sheet_leads WHERE created_at < now() - INTERVAL '24 months';

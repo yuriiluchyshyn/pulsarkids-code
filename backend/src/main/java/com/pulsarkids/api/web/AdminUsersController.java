@@ -15,6 +15,7 @@ import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.SiteBuildState;
 import com.pulsarkids.api.model.SpeechAudience;
 import com.pulsarkids.api.model.Wire;
+import com.pulsarkids.api.site.service.SheetLeadService;
 import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.MarketingService;
@@ -79,6 +80,7 @@ public class AdminUsersController extends ApiController {
   private final SubscriptionService subscriptions;
   private final BillingService billing;
   private final SiteBuildService siteBuild;
+  private final SheetLeadService sheetLeads;
 
   private ResponseEntity<Object> notAllowed(RequestMethod... allowed) {
     String allow = Arrays.stream(allowed).map(Enum::name).collect(Collectors.joining(", "));
@@ -109,6 +111,7 @@ public class AdminUsersController extends ApiController {
         case SETTINGS -> settings(method, body);
         case LINKS -> links(method, body, rawId, rawDays);
         case AVAILABILITY -> availability(method, body);
+        case LEADS -> method == RequestMethod.GET ? ok(Fields.LEADS, sheetLeads.list()) : notAllowed(RequestMethod.GET);
       };
     }
 
