@@ -208,7 +208,8 @@
     "soon": "Soon",
     "all": "All",
     "done": "Done!",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "language": "Language"
   },
   "app": {
     "loading": "Loading your adventure",

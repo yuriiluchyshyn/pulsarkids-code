@@ -299,3 +299,42 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Top-left: the language of the login pages (`LoginLangSwitch`), across from «Для батьків». */
+.langSwitch {
+  position: absolute;
+  z-index: 2;
+  top: calc(14px + env(safe-area-inset-top));
+  left: calc(14px + env(safe-area-inset-left));
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--login-line);
+  border-radius: 999px;
+  background: rgba(24, 33, 63, 0.86);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.langOption {
+  min-width: 48px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--login-soft);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.langOption[aria-pressed='true'] {
+  color: var(--login-bg-1);
+  background: linear-gradient(135deg, var(--login-brand), var(--login-accent));
+}
+
+.langOption:focus-visible {
+  outline: 2px solid var(--login-accent);
+  outline-offset: 2px;
+}

@@ -166,7 +166,9 @@ export function Auth0Login() {
       // for weeks, so nothing is lost — and a parent who backs out of an
       // unfinished sign-in (the two-factor set-up has no way back) gets the
       // form again, where they can pick another account or register.
-      authorizationParams={{ redirect_uri: auth0ReturnUrl(), ui_locales: auth0Locale(lang), prompt: 'login' }}
+      // `ext-return`: where the language links under Auth0's form come back to
+      // (`scripts/auth0/login-page.liquid` takes only our own portals).
+      authorizationParams={{ redirect_uri: auth0ReturnUrl(), ui_locales: auth0Locale(lang), prompt: 'login', 'ext-return': window.location.origin }}
     >
       <Auth0Form />
     </Auth0Provider>

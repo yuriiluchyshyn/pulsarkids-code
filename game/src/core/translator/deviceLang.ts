@@ -16,7 +16,19 @@ import { isLang, offeredLang, type LangCode } from '@/core/language';
  * read it (`@pulsar/platform`). The site keeps a list of languages of its own:
  * a choice made there that the game does not speak is no choice here.
  */
+/**
+ * `?lang=pl` in the address is a choice too: the language links under Auth0's
+ * sign-in form (`../scripts/auth0/universal-login.html`) come back to
+ * `/parent-login` with it, and Auth0 is then opened again in that language.
+ */
+export const LANG_PARAM = 'lang';
+
 function readChoice(): LangCode | null {
+  const asked = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get(LANG_PARAM);
+  if (isLang(asked)) {
+    rememberLangChoice(asked);
+    return asked;
+  }
   const choice = readLangChoice();
   return isLang(choice) ? choice : null;
 }
