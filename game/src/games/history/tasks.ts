@@ -93,6 +93,7 @@ function timeMachine(step: number, config: Config): Tasks {
         cards: cards.map(([emoji], c) => card(`c${c}`, emoji, words.labels[c])),
         initial: scramble(cards.map((_, c) => `c${c}`)),
         orientation: 'horizontal',
+        timelineTheme: 'history_portal',
         hint: T.sequenceHint,
       },
       step,

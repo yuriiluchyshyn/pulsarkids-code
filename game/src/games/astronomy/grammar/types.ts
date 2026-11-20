@@ -33,5 +33,6 @@ export interface AstronomyTexts {
     hint(first: string, nextThree: string): string;
     is(at: number): string;
   };
-  find: { ask(at: number): string; hint(at: number, stars: number): string };
+  /** «Знайди сузір’я»: the prompt, the help, and ten facts about the stars every constellation shares (after its own). */
+  find: { ask(at: number): string; hint(at: number, stars: number): string; facts: string[] };
 }

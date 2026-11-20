@@ -61,6 +61,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class AccountService {
+  private static final java.util.regex.Pattern COUNTRY_CODE = java.util.regex.Pattern.compile("^[a-z]{2}$");
   private final ParentRepository parents;
   private final ChildRepository children;
   private final ChildSettingsRepository settingsRepo;
@@ -98,6 +99,25 @@ public class AccountService {
         source == null ? null : source.campaign(),
         source == null ? null : source.link());
     return parents.findByMailbox(Emails.key(email), Emails.normalise(email)).orElse(null);
+  }
+
+  /**
+   * The country the parent signs up from (`GeoIp`): kept once — the first sign-in after it was unknown — and never
+   * changed by later trips. A child's country is this one until the parent chooses another in the cabinet.
+   */
+  @Transactional
+  public void rememberCountry(Parent parent, String country) {
+    String code = countryCode(country == null ? null : Json.MAPPER.getNodeFactory().textNode(country));
+    if (parent == null || parent.getCountry() != null || code == null) return;
+    parent.setCountry(code);
+    parents.save(parent);
+  }
+
+  /** A country code as stored: two latin letters, lower case; anything else — null. */
+  static String countryCode(com.fasterxml.jackson.databind.JsonNode node) {
+    if (node == null || !node.isTextual()) return null;
+    String code = node.asText().strip().toLowerCase(java.util.Locale.ROOT);
+    return COUNTRY_CODE.matcher(code).matches() ? code : null;
   }
 
   /** Admin: remove an account with all its children and their data. False for an unknown account. */
@@ -196,6 +216,7 @@ public class AccountService {
         Fields.MIN_TASKS_PER_LEVEL, s.getMinTasksPerLevel(),
         Fields.CHOICES_GRID_SIZE, s.getChoicesGridSize(),
         Fields.TTS_BUTTONS, s.isTtsButtons(),
+        Fields.COUNTRY, s.getCountry(),
         Fields.FUN_FACTS, s.isFunFacts(),
         Fields.CURRENCY, s.getCurrency() == null ? Currency.DEFAULT.wire() : s.getCurrency());
     if (s.getCurrencyChosen() != null) settings.put(Fields.CURRENCY_CHOSEN, s.getCurrencyChosen());
@@ -278,7 +299,10 @@ public class AccountService {
             allowance));
       }
     }
-    return Json.map(Fields.CHILDREN, assembled, Fields.ACTIVE_CHILD_ID, parent.getActiveChildId(), Fields.PARENT_LANG, parent.getLang());
+    Map<String, Object> state = Json.map(Fields.CHILDREN, assembled, Fields.ACTIVE_CHILD_ID, parent.getActiveChildId(), Fields.PARENT_LANG, parent.getLang());
+    // Where the account signed up from — only when known: the save keeps its shape otherwise.
+    if (parent.getCountry() != null) state.put(Fields.PARENT_COUNTRY, parent.getCountry());
+    return state;
   }
 
   // ---------------------------------------------------------------------------
@@ -413,6 +437,7 @@ public class AccountService {
       settings.setCooldownMin(asked.cooldownMin());
       settings.setMaxDailyMin(asked.maxDailyMin());
       settings.setTtsButtons(bool(s.get(Fields.TTS_BUTTONS), true));
+      settings.setCountry(countryCode(s.get(Fields.COUNTRY)));
       settings.setFunFacts(bool(s.get(Fields.FUN_FACTS), true));
       settings.setCurrency(Wire.of(Currency.class, s.get(Fields.CURRENCY), Currency.DEFAULT).wire());
       settings.setGameLang(langCode(s.get(Fields.GAME_LANG)));

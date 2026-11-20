@@ -35,6 +35,8 @@ public class Parent {
   private boolean disabled;
   /** The cabinet's language; NULL — not chosen. */
   private String lang;
+  /** The country the account signed up from (`GeoIp`, ISO alpha-2, lower case); NULL — unknown. */
+  private String country;
 
   /** Where the account came from (see `Source`); NULL — registered without a label. */
   private String signupSource;

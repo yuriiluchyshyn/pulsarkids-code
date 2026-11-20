@@ -28,8 +28,12 @@ export const uk: AstronomyTexts = {
       if (step === 11) return J.introFor.constellations[3];
       if (step === 13) return J.introFor.constellations[4];
       if (step === sky + 1) return J.introFor.constellations[5];
-      if (step === sky + 7) return J.introFor.constellations[6];
-      if (step === sky + 13) return J.introFor.constellations[7];
+      if (step === sky + 13) return J.introFor.constellations[6];
+      // The skies of the search (Bugfix & Game Spec v2.0 §2): small dim stars, pulsars, nebulae, then the hardest.
+      if (step === 41) return J.introFor.constellations[8];
+      if (step === 91) return J.introFor.constellations[9];
+      if (step === 141) return J.introFor.constellations[10];
+      if (step === 171) return J.introFor.constellations[7];
       return undefined;
     },
   },
@@ -68,6 +72,7 @@ export const uk: AstronomyTexts = {
     is: (at) => fill(J.sky.is, { name: FIGURES[at].name }),
   },
   find: {
+    facts: J.find.facts,
     ask: (at) => fill(J.find.ask, { name: FIGURES[at].name }),
     hint: (at, stars) => fill(J.find.hint, { name: FIGURES[at].name, stars }),
   },

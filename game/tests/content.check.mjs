@@ -21,6 +21,12 @@ const server = await createServer({
   plugins: [],
 });
 
+/** The waters drawn on the globe of «Моря та океани». */
+const GLOBE_WATERS = JSON.parse(readFileSync(new URL('../src/core/game/templates/globeArt/water.json', import.meta.url), 'utf8'));
+
+/** Streaks as a child who has reached them all has them: any id, far past the unlock. */
+const EVERY_STREAK = new Proxy({}, { get: () => 9 });
+
 let tasksChecked = 0;
 const problems = [];
 
@@ -456,6 +462,30 @@ function checkPayload(p, validate) {
       assert.equal(p.boards.length, (p.hints ?? []).length, 'a hint has no picture on the board');
       break;
     }
+    case 'UI_GLOBE_EXPLORER': {
+      // «Моря та океани»: a target that is drawn on the globe, a place to turn to, names for what is lit, three rungs.
+      assert.ok(GLOBE_WATERS[p.targetId], `no water ${p.targetId} on the globe`);
+      for (const id of p.near) assert.ok(GLOBE_WATERS[id], `no near water ${id} on the globe`);
+      assert.ok(Math.abs(p.focus[0]) <= 180 && Math.abs(p.focus[1]) <= 90, `bad focus ${p.focus}`);
+      assert.ok(p.zoom >= 1 && p.zoom <= 3.2, `bad zoom ${p.zoom}`);
+      for (const id of [p.targetId, ...p.near]) assert.ok(p.names[id], `no name for ${id}`);
+      assert.equal(p.hints?.length, 3, 'globe: a ladder of three hints');
+      break;
+    }
+    case 'UI_VOICE_READ': {
+      // «Читайко»: something to read, what it is checked against, the start the help lights, and the board's words.
+      assert.ok(['letter', 'sound', 'syllable', 'word_2', 'word_3', 'word_4', 'sentence'].includes(p.stage), `bad reading stage ${p.stage}`);
+      assert.ok(p.display && p.expected, 'nothing to read');
+      assert.ok(p.hintPrefix && p.display.replace(/-/g, '').toLowerCase().startsWith(p.hintPrefix.replace(/-/g, '').toLowerCase()), `the help lights «${p.hintPrefix}», not the start of «${p.display}»`);
+      if (p.stage.startsWith('word')) {
+        assert.equal(p.syllables.length, Number(p.stage.slice(-1)), `${p.display}: ${p.syllables.length} syllables for ${p.stage}`);
+        assert.equal(p.syllables.join('').toLowerCase(), p.expected, `${p.display}: the syllables do not make the word`);
+      }
+      if (p.stage === 'letter' || p.stage === 'sound') assert.ok(p.accepted?.length, `${p.display}: no spoken forms`);
+      assert.equal(p.hints?.length, 1, 'reading: one hint, the start');
+      for (const key of ['correct', 'word', 'wordShort', 'sentence', 'again', 'failed']) assert.ok(p.said?.[key], `reading: no «${key}» to say`);
+      break;
+    }
     case 'UI_WORD_SEARCH': {
       const cells = p.cols * p.cols;
       assert.equal(p.letters.length, cells, 'the table is not square');
@@ -537,9 +567,11 @@ try {
       const game = `${config.game_id}${langs.length > 1 ? ` [${shown}]` : ''}`;
       let twinless = 0;
       for (let step = 1; step <= steps; step += 1) {
-        const base = { subCategoryId: sub.id, step, choicesCount: 9 };
-        // Three independent draws per step to shake out random edge cases.
+        // Three independent draws per step to shake out random edge cases; the last as for a child who has reached
+        // every streak (`core/game/engine/streak.ts`), so the tasks a streak opens are checked too; the second and the third as
+        // a child of Ukraine and of Poland, whose own waters open sooner (`TaskConfig.country`).
         for (let round = 0; round < 3; round += 1) {
+          const base = { subCategoryId: sub.id, step, choicesCount: 9, streaks: round === 2 ? EVERY_STREAK : undefined, country: round === 1 ? 'ua' : round === 2 ? 'pl' : undefined };
           const candidates = drawCandidates(module, base, size, config.progression !== 'free', { shown, said });
           const engine = new LevelEngine({ steps_count_default: size, tasks: candidates });
           minLevel = Math.min(minLevel, engine.total);

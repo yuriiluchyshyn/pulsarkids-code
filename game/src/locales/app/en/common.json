@@ -428,7 +428,10 @@
     "voiceIsOff": "Voice is off",
     "hideTts": "Hide the speaker buttons",
     "ttsHidden": "Speaker buttons are hidden",
-    "switchPlayer": "Switch player"
+    "switchPlayer": "Switch player",
+    "avatar": "Choose your hero",
+    "avatarPick": "Choose this hero",
+    "avatarChange": "Change the avatar"
   },
   "goal": {
     "reached": "Reached! 🎁",
@@ -463,7 +466,7 @@
     "how": {
       "UI_GRID_CHOICE": "To answer, tap the right card.",
       "UI_DRAG_MATCH": "Drag each card to its place. Or tap a card, and then the place for it.",
-      "UI_CHRONO_SEQUENCE": "Tap two cards to swap them. When everything is in order, tap “Done”.",
+      "UI_CHRONO_SEQUENCE": "Drag a card to its place on the timeline — or tap the card, then the place. Start with the very first!",
       "UI_MAP_PUZZLE": "Drag it onto the map, or simply tap the right place on it.",
       "UI_BALANCE_SCALE": "Drag a weight onto the right pan of the scales.",
       "UI_SORTER_BINS": "Drag the thing to the right place — or simply tap that place.",
@@ -477,7 +480,9 @@
       "UI_COLOR_MIX": "Tap a tube — a drop falls into the bowl, and the bowl shows the mix at once. Tap the bowl to take the last drop out, or a drop under it to take that one.",
       "UI_LETTER_GRID": "Drag each letter to its place in the table. Or tap a letter, and then an empty square.",
       "UI_WORD_SEARCH": "Slide your finger over a word, from its first letter to its last. Or tap the first letter and then the last one.",
-      "UI_STAR_PATH": "Tap the star at the end of a ray to go on."
+      "UI_STAR_PATH": "Tap the star at the end of a ray to go on.",
+      "UI_VOICE_READ": "Tap the microphone and read aloud what is written. When you finish, tap “Done” or just stay quiet.",
+      "UI_GLOBE_EXPLORER": "Turn the globe with a finger, zoom in with two and tap the water you need."
     },
     "game": {
       "tts": "Not sure what it says here? Tap the speaker and I will read it to you!",
@@ -703,6 +708,26 @@
       "learning": "🎓 Learning and play",
       "time": "⏳ Screen time and rest",
       "companion": "🎧 Companion and sound"
+    },
+    "interfaceTips": {
+      "title": "💡 Interface tips",
+      "hint": "Pop-up tips on “what to tap where” during the first games. Off by default. The help after mistakes in a task always works.",
+      "off": "Off",
+      "on": "Show"
+    },
+    "access": {
+      "title": "♿ Accessibility",
+      "mic": {
+        "title": "🎙️ Microphone",
+        "hint": "Lets the reading-aloud games («Read Aloud») hear your child’s voice. The recording is sent to check the pronunciation and deleted at once — it is never stored. Without permission the game asks the child to come to you.",
+        "off": "Not allowed",
+        "on": "Allowed"
+      }
+    },
+    "country": {
+      "title": "🌍 Child’s country",
+      "hint": "Games show the seas, rivers and places of this country sooner.",
+      "auto": "As the parent’s: {name}"
     }
   },
   "cm": {
@@ -764,7 +789,8 @@
       "next": "Next level!",
       "again": "Once more!",
       "exit": "To the adventures",
-      "residentBig": "A grown-up resident of {planet}, with a crown:"
+      "residentBig": "A grown-up resident of {planet}, with a crown:",
+      "replay": "Great practice! The treasures of this level are already yours — let’s go on to new levels!"
     },
     "moduleNotFound": "Module not found 🙈",
     "back": "Back to the adventures",
@@ -964,7 +990,6 @@
     "oldest": "oldest",
     "newest": "newest",
     "seqGuide": "Hint: the whole sequence in order",
-    "checkOrder": "Check the order",
     "silhouette": "Silhouette: {figure}",
     "shape": "Shape",
     "fuel": "Fuel {pct}%",
@@ -1021,7 +1046,11 @@
       "evening": "evening",
       "label": "The strip of the day"
     },
-    "mapBoard": "A map with outlines for the pieces"
+    "mapBoard": "A map with outlines for the pieces",
+    "place": "Place {n} on the timeline",
+    "tray": "Cards still to place",
+    "globe": "Globe: turn it with a finger, zoom with two",
+    "globeReset": "🔍 Normal size"
   },
   "map": {
     "north_america": "North America",
@@ -1360,5 +1389,25 @@
   },
   "printables": {
     "link": "Printable worksheets"
+  },
+  "voiceRead": {
+    "record": "Read",
+    "done": "Done",
+    "listening": "Listening…",
+    "checking": "Checking…",
+    "micBlocked": "The browser does not give the microphone. Ask a grown-up to allow the microphone for this page in the phone’s settings.",
+    "gate": {
+      "title": "Call a parent",
+      "child": "To read aloud you need the microphone. Go to your mum or dad — only they can allow it.",
+      "parentsTitle": "For parents",
+      "parents": {
+        "step1": "Open the parents’ cabinet (parents.pulsarkids.com) or tap “For parents” in the game menu.",
+        "step2": "Choose your child and find the “♿ Accessibility” section.",
+        "step3": "Under “🎙️ Microphone” tap “Allowed” and save.",
+        "step4": "Come back to the game — when the phone asks for the microphone, allow it."
+      },
+      "privacy": "The recording is sent only to check the pronunciation and deleted at once — it is never stored.",
+      "back": "Got it"
+    }
   }
 }

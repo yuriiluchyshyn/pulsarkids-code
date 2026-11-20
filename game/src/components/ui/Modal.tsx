@@ -20,6 +20,8 @@ interface ModalProps {
    * Avoids a scroll inside a scroll.
    */
   fit?: boolean;
+  /** Opened over another layer that stands above the usual sheets (the child's drawer): drawn on top of it. */
+  raised?: boolean;
 }
 
 /**
@@ -59,7 +61,7 @@ function useRestingPage(open: boolean): void {
 }
 
 /** Spring-animated bottom-safe modal sheet. */
-export function Modal({ open, onClose, title, icon, children, dismissible = true, fit = false }: ModalProps) {
+export function Modal({ open, onClose, title, icon, children, dismissible = true, fit = false, raised = false }: ModalProps) {
   const t = useT();
   // The page rests until the sheet is gone — not from the moment it starts to
   // leave: everything under it waking up while it still fades out made the
@@ -85,7 +87,7 @@ export function Modal({ open, onClose, title, icon, children, dismissible = true
     <AnimatePresence onExitComplete={() => setLeaving(false)}>
       {open && (
         <motion.div
-          className={`${styles.overlay} modal-layer`}
+          className={`${styles.overlay} ${raised ? styles.raised : ''} modal-layer`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

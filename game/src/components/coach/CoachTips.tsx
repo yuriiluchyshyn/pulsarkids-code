@@ -2,7 +2,7 @@ import { shotsMode } from '@/core/app/shots';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { TIP_PREFIX, useGameStore } from '@/core/child/store/useGameStore';
+import { TIP_PREFIX, TIPS_ON, useGameStore } from '@/core/child/store/useGameStore';
 import { useSayT } from '@/core/audio/useSpeech';
 import { useT, type AppKey } from '@/core/translator';
 import { useVoiceStopsOnLeave, voice } from '@/core/audio/voice';
@@ -53,7 +53,8 @@ function visibleRect(selector: string): DOMRect | null {
  * First-run guide to the buttons on a screen: one tip at a time, each pointing
  * at its control and read aloud. A tip stays until the child closes it, and a
  * closed tip never comes back — until a parent resets the tips in the cabinet
- * (they are stored with the child's save, see `store.markTipSeen`).
+ * (they are stored with the child's save, see `store.markTipSeen`). Shown only
+ * when a parent turned the interface tips on (`TIPS_ON`); off by default.
  */
 export function CoachTips({ tips, enabled = true, startDelayMs = 700, onOpenChange }: CoachTipsProps) {
   const t = useT();
@@ -68,7 +69,9 @@ export function CoachTips({ tips, enabled = true, startDelayMs = 700, onOpenChan
     const seen = new Set(treasures);
     return tips.filter((tip) => !seen.has(`${TIP_PREFIX}${tip.id}`));
   }, [tips, treasures]);
-  const active = enabled && !shotsMode() && hasChild && pending.length > 0;
+  // Off unless a parent turned the interface tips on in the cabinet (CR v5.6 §7).
+  const tipsOn = treasures.includes(TIPS_ON);
+  const active = enabled && tipsOn && !shotsMode() && hasChild && pending.length > 0;
   // The search below must not restart on every render of the host screen
   // (it would never get past its start delay), only when the list changes.
   const pendingRef = useRef(pending);

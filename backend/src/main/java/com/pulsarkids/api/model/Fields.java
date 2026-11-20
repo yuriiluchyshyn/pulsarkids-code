@@ -50,6 +50,14 @@ public final class Fields {
   public static final String CHILDREN = "children";
   public static final String CHILDREN_AFTER = "childrenAfter";
   public static final String CHILD_ID = "childId";
+  public static final String PARENT_COUNTRY = "parentCountry";
+  public static final String TRANSCRIPT = "transcript";
+  public static final String SYLLABLES = "syllables";
+  public static final String STAGE = "stage";
+  public static final String SEGMENTS = "segments";
+  public static final String HEARD = "heard";
+  public static final String CORRECT = "correct";
+  public static final String ACCEPTED = "accepted";
   public static final String CHOICE = "choice";
   public static final String CHILD_PROFILE_ID = "child_profile_id";
   public static final String CHOICES_GRID_SIZE = "choicesGridSize";

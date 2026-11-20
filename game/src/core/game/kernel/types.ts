@@ -47,6 +47,17 @@ export interface TaskConfig {
    * more in that (`core/game/kernel/languages.ts`). Default: Ukrainian.
    */
   lang?: LangCode;
+  /**
+   * How many times in a row each streak of this game was answered right the first time, on different steps — by the
+   * id the game gave it (`TaskInstance.streak`; `core/game/engine/streak.ts`). Read from the child's save once per
+   * level; missing for a game that marks no streaks.
+   */
+  streaks?: Readonly<Record<string, number>>;
+  /**
+   * The child's country (ISO alpha-2, lower case): the parent's choice, or where the account signed up from. Games
+   * open the child's own waters, rivers… sooner (`levelOverrides`). The same in every language of a task.
+   */
+  country?: string;
 }
 
 /**
@@ -96,6 +107,11 @@ export interface TaskInstance<TPayload = unknown> {
   voice?: TaskInstance<TPayload>;
   /** The language this task's words are in. Set by the shell. */
   lang?: LangCode;
+  /**
+   * What this task asks, when the game counts how well it is known in a row (`core/game/engine/streak.ts`): a right
+   * answer the first time on a new step grows the streak, a mistake puts it back (until it is reached for good).
+   */
+  streak?: string;
 }
 
 /** The task as the voice knows it: its twin in the voice's language, or the task itself. */

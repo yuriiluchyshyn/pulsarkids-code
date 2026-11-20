@@ -1,18 +1,21 @@
-import { useEffect, useState } from 'react';
-import { useSound } from '@/core/audio/useSound';
-import { voice } from '@/core/audio/voice';
-import { finishDemo, useDemo } from '@/core/app/demo';
-import { pickChestTreasure, treasureKey } from '@/core/child/progress/treasures';
-import { giftTierOf, hasChest } from '@/core/child/progress/pathStops';
-import { subSteps } from '@/core/child/progress/path';
-import { useGameStore } from '@/core/child/store/useGameStore';
-import { isFreePlay } from '@/core/game/kernel/gameConfig';
-import type { SubCategory } from '@/core/game/kernel/types';
-import { useActiveTheme } from '@/core/theme/useActiveTheme';
-import type { Treasure } from '@/core/theme/theme.types';
-import { useT, useVoiceLang } from '@/core/translator';
-import type { GameSessionConfig } from '../useGameSession';
-import type { GameSession } from './types';
+import { useEffect, useState } from "react";
+import { useSound } from "@/core/audio/useSound";
+import { voice } from "@/core/audio/voice";
+import { finishDemo, useDemo } from "@/core/app/demo";
+import {
+  pickChestTreasure,
+  treasureKey,
+} from "@/core/child/progress/treasures";
+import { giftTierOf, hasChest } from "@/core/child/progress/pathStops";
+import { subSteps } from "@/core/child/progress/path";
+import { useGameStore } from "@/core/child/store/useGameStore";
+import { isFreePlay } from "@/core/game/kernel/gameConfig";
+import type { SubCategory } from "@/core/game/kernel/types";
+import { useActiveTheme } from "@/core/theme/useActiveTheme";
+import type { Treasure } from "@/core/theme/theme.types";
+import { useT, useVoiceLang } from "@/core/translator";
+import type { GameSessionConfig } from "../useGameSession";
+import type { GameSession } from "./types";
 
 /** How long the trial's win screen stays, after it has been read out, before the way to an account. */
 const TRIAL_OVER_MS = 2500;
@@ -27,7 +30,17 @@ const TRIAL_OVER_MS = 2500;
  *
  * `seen` — the win screen has been shown and read out (what a rest waits for).
  */
-export function useLevelEnd({ config, sub, session, blocked }: { config: GameSessionConfig; sub?: SubCategory; session: GameSession; blocked: boolean }) {
+export function useLevelEnd({
+  config,
+  sub,
+  session,
+  blocked,
+}: {
+  config: GameSessionConfig;
+  sub?: SubCategory;
+  session: GameSession;
+  blocked: boolean;
+}) {
   const { play } = useSound();
   const theme = useActiveTheme();
   const voiceLang = useVoiceLang();
@@ -41,31 +54,44 @@ export function useLevelEnd({ config, sub, session, blocked }: { config: GameSes
   // A gift pops at every 5th / 10th / final step; some steps hide a chest. Free play has no ladder.
   const maxSteps = sub ? subSteps(sub) : 0;
   const free = sub ? isFreePlay(sub) : false;
-  const gift = free ? null : giftTierOf(config.step, maxSteps);
-  const chest = !free && hasChest(config.step, maxSteps);
+  // A step passed before keeps its gift and chest to itself: they were handed out the first time.
+  const gift =
+    free || session.replay ? null : giftTierOf(config.step, maxSteps);
+  const chest = !free && !session.replay && hasChest(config.step, maxSteps);
 
   // The chest's treasure (none until the level ends on a chest step); the win screen waits for it.
-  const [reveal, setReveal] = useState<{ treasure: Treasure; isNew: boolean } | null>(null);
+  const [reveal, setReveal] = useState<{
+    treasure: Treasure;
+    isNew: boolean;
+  } | null>(null);
   const [revealDone, setRevealDone] = useState(false);
   const [summarySaid, setSummarySaid] = useState(false);
 
   // Keys of knowledge this level brought — counted by the session when the level ended.
   const keysWon = session.finished ? session.keysWon : 0;
-  const winTitle = `game.win.title.${gender === 'boy' ? 'boy' : 'girl'}` as const;
+  const winTitle =
+    `game.win.title.${gender === "boy" ? "boy" : "girl"}` as const;
   const summarySpeech = [
     sayT(winTitle),
-    keysWon > 0
-      ? sayT('game.win.collectedWithKeys', { amount: voiceTheme.artifact.count(session.earned), keys: sayT('world.keyCount', { count: keysWon }) })
-      : sayT('game.win.collected', { amount: voiceTheme.artifact.count(session.earned) }),
-    sayT('game.tasksDone', { count: session.total }),
-    sayT('game.win.great'),
-  ].join(' ');
+    session.replay
+      ? sayT("game.win.replay")
+      : keysWon > 0
+        ? sayT("game.win.collectedWithKeys", {
+            amount: voiceTheme.artifact.count(session.earned),
+            keys: sayT("world.keyCount", { count: keysWon }),
+          })
+        : sayT("game.win.collected", {
+            amount: voiceTheme.artifact.count(session.earned),
+          }),
+    sayT("game.tasksDone", { count: session.total }),
+    sayT("game.win.great"),
+  ].join(" ");
   const winShown = session.finished && revealDone;
 
   useEffect(() => {
     if (!session.finished) return;
     voice.stop();
-    play('crunch');
+    play("crunch");
   }, [session.finished]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -78,15 +104,21 @@ export function useLevelEnd({ config, sub, session, blocked }: { config: GameSes
       return;
     }
     // Let the victory jingle ring first.
-    const t = window.setTimeout(() => voice.speak(summarySpeech, () => setSummarySaid(true), voiceLang, { firm: true }), 900);
+    const t = window.setTimeout(
+      () =>
+        voice.speak(summarySpeech, () => setSummarySaid(true), voiceLang, {
+          firm: true,
+        }),
+      900,
+    );
     return () => window.clearTimeout(t);
   }, [winShown]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The win screen is never silent: a clear victory sound the moment it appears.
   useEffect(() => {
     if (!winShown) return;
-    play('win');
-    const t = window.setTimeout(() => play('fanfare'), 480);
+    play("win");
+    const t = window.setTimeout(() => play("fanfare"), 480);
     return () => window.clearTimeout(t);
   }, [winShown]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -108,7 +140,8 @@ export function useLevelEnd({ config, sub, session, blocked }: { config: GameSes
     }
     setReveal(picked);
     setRevealDone(false);
-    if (picked.isNew) collectTreasure(treasureKey(theme.id, picked.treasure.id));
+    if (picked.isNew)
+      collectTreasure(treasureKey(theme.id, picked.treasure.id));
   }, [session.finished]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seen = winShown && summarySaid;
@@ -118,5 +151,16 @@ export function useLevelEnd({ config, sub, session, blocked }: { config: GameSes
     return () => window.clearTimeout(id);
   }, [trial, seen]);
 
-  return { gift, maxSteps, reveal, revealDone, setRevealDone, winShown, seen, keysWon, winTitle, trial };
+  return {
+    gift,
+    maxSteps,
+    reveal,
+    revealDone,
+    setRevealDone,
+    winShown,
+    seen,
+    keysWon,
+    winTitle,
+    trial,
+  };
 }

@@ -2715,14 +2715,14 @@
     "sub": "flags",
     "icon": "🚩",
     "title": "Guess the Flag",
-    "blurb": "All 192 flags of the world — starting with the best known",
-    "intro": "Every country has a flag of its own. Listen to the name of the country and find its flag among six! On every step there are five new flags, and the ones you know come back so that you don’t forget them.",
+    "blurb": "Recognise the flags, capitals and countries of the whole world",
+    "intro": "Every country has its own flag, capital and language! First find flags by country names. When you recognise a flag right the first time three times in a row on different steps, a new task opens: guess the country by its flag!",
     "stars": [
      1,
-     1
+     2
     ],
     "kind": "path",
-    "steps": 39,
+    "steps": 210,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -2731,104 +2731,104 @@
     "samples": [
      {
       "step": 1,
-      "prompt": "Find the flag of the United States.",
+      "prompt": "Find the flag of Ukraine.",
       "cards": [
        {
         "emoji": "🇬🇧"
        },
        {
-        "emoji": "🇺🇸",
+        "emoji": "🇩🇪"
+       },
+       {
+        "emoji": "🇫🇷"
+       },
+       {
+        "emoji": "🇺🇸"
+       },
+       {
+        "emoji": "🇺🇦",
         "right": true
        },
        {
-        "emoji": "🇨🇳"
+        "emoji": "🇮🇹"
+       }
+      ],
+      "right": "🇺🇦",
+      "answers": [
+       "🇬🇧",
+       "🇩🇪",
+       "🇫🇷",
+       "🇺🇸",
+       "🇺🇦",
+       "🇮🇹"
+      ]
+     },
+     {
+      "step": 105,
+      "prompt": "Find the flag of Cambodia.",
+      "cards": [
+       {
+        "emoji": "🇭🇳"
+       },
+       {
+        "emoji": "🇰🇭",
+        "right": true
+       },
+       {
+        "emoji": "🇩🇪"
+       },
+       {
+        "emoji": "🇲🇽"
+       },
+       {
+        "emoji": "🇩🇴"
+       },
+       {
+        "emoji": "🇺🇿"
+       }
+      ],
+      "right": "🇰🇭",
+      "answers": [
+       "🇭🇳",
+       "🇰🇭",
+       "🇩🇪",
+       "🇲🇽",
+       "🇩🇴",
+       "🇺🇿"
+      ]
+     },
+     {
+      "step": 210,
+      "prompt": "Find the flag of Niger.",
+      "cards": [
+       {
+        "emoji": "🇮🇪"
+       },
+       {
+        "emoji": "🇨🇮"
        },
        {
         "emoji": "🇮🇹"
        },
        {
-        "emoji": "🇨🇦"
+        "emoji": "🇰🇪"
        },
        {
-        "emoji": "🇩🇪"
+        "emoji": "🇳🇪",
+        "right": true
+       },
+       {
+        "emoji": "🇮🇳"
        }
       ],
-      "right": "🇺🇸",
+      "right": "🇳🇪",
       "answers": [
-       "🇬🇧",
-       "🇺🇸",
-       "🇨🇳",
+       "🇮🇪",
+       "🇨🇮",
        "🇮🇹",
-       "🇨🇦",
-       "🇩🇪"
-      ]
-     },
-     {
-      "step": 20,
-      "prompt": "Find the flag of North Macedonia.",
-      "cards": [
-       {
-        "emoji": "🇱🇹"
-       },
-       {
-        "emoji": "🇪🇬"
-       },
-       {
-        "emoji": "🇲🇰",
-        "right": true
-       },
-       {
-        "emoji": "🇨🇳"
-       },
-       {
-        "emoji": "🇱🇻"
-       },
-       {
-        "emoji": "🇦🇹"
-       }
-      ],
-      "right": "🇲🇰",
-      "answers": [
-       "🇱🇹",
-       "🇪🇬",
-       "🇲🇰",
-       "🇨🇳",
-       "🇱🇻",
-       "🇦🇹"
-      ]
-     },
-     {
-      "step": 39,
-      "prompt": "Find the flag of the Marshall Islands.",
-      "cards": [
-       {
-        "emoji": "🇵🇪"
-       },
-       {
-        "emoji": "🇨🇻"
-       },
-       {
-        "emoji": "🇮🇶"
-       },
-       {
-        "emoji": "🇲🇭",
-        "right": true
-       },
-       {
-        "emoji": "🇻🇪"
-       },
-       {
-        "emoji": "🇲🇳"
-       }
-      ],
-      "right": "🇲🇭",
-      "answers": [
-       "🇵🇪",
-       "🇨🇻",
-       "🇮🇶",
-       "🇲🇭",
-       "🇻🇪",
-       "🇲🇳"
+       "🇰🇪",
+       "🇳🇪",
+       "🇮🇳"
       ]
      }
     ]
@@ -3034,42 +3034,42 @@
     "sub": "oceans",
     "icon": "⛵",
     "title": "Seas and Oceans",
-    "blurb": "Five oceans, half a hundred seas and gulfs, islands, countries and rivers",
-    "intro": "There are five oceans on our planet. Listen to where to sail, and tap the right ocean on the map! Farther along the way there are riddles about oceans, seas and gulfs, islands, countries and rivers.",
+    "blurb": "Oceans, seas, straits, gulfs and rivers on a real 3D globe, and the great sailors’ stories",
+    "intro": "Here is a globe! Turn it with a finger, zoom in with two and tap oceans, seas and rivers. First the five oceans, then the sailors, seas, rivers, straits and gulfs of the whole world.",
     "stars": [
      2,
-     2
+     3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 200,
     "tasksPerLevel": 10,
     "mechanics": [
-     "UI_MAP_PUZZLE"
+     "UI_GLOBE_EXPLORER"
     ],
-    "uniqueTasks": 204,
+    "uniqueTasks": 1229,
     "samples": [
      {
       "step": 1,
-      "prompt": "Sail to the Indian Ocean!",
+      "prompt": "Find the smallest and coldest ocean.",
       "picture": {
-       "emoji": "⛵",
-       "art": "map:oceans"
+       "emoji": "🌍",
+       "caption": "the Arctic Ocean"
       }
      },
      {
-      "step": 25,
-      "prompt": "Around which ocean does the “Ring of Fire” of volcanoes run? Sail there!",
+      "step": 100,
+      "prompt": "Find on the globe: the Gulf of Carpentaria.",
       "picture": {
-       "emoji": "⛵",
-       "art": "map:oceans"
+       "emoji": "🌍",
+       "caption": "the Gulf of Carpentaria"
       }
      },
      {
-      "step": 50,
-      "prompt": "Which ocean washes the shores of Somalia? Sail there!",
+      "step": 200,
+      "prompt": "Find the ocean that washes this country: Benin.",
       "picture": {
-       "emoji": "⛵",
-       "art": "map:oceans"
+       "emoji": "🌍",
+       "caption": "the Atlantic Ocean"
       }
      }
     ]
@@ -8398,15 +8398,15 @@
     "intro": "In the sky the stars make pictures — constellations. Tap the stars in order, starting from the smallest number, and see what comes out!",
     "stars": [
      1,
-     2
+     3
     ],
     "kind": "path",
-    "steps": 32,
+    "steps": 200,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_CHRONO_SEQUENCE"
     ],
-    "uniqueTasks": 96,
+    "uniqueTasks": 600,
     "samples": [
      {
       "step": 1,
@@ -8443,236 +8443,125 @@
       ]
      },
      {
-      "step": 16,
-      "prompt": "Find Cassiopeia in the sky. Its stars are a little bigger than the others — join them with your finger.",
+      "step": 100,
+      "prompt": "Find Aquarius in the sky. Its stars are a little bigger than the others — join them with your finger.",
       "picture": {
        "stars": [
         {
-         "x": 12,
-         "y": 35
+         "x": 14,
+         "y": 30
         },
         {
-         "x": 30,
-         "y": 65
+         "x": 32,
+         "y": 22
         },
         {
          "x": 50,
-         "y": 42
-        },
-        {
-         "x": 70,
-         "y": 68
-        },
-        {
-         "x": 88,
-         "y": 38
-        },
-        {
-         "x": 30.1,
-         "y": 12.8
-        },
-        {
-         "x": 26.8,
-         "y": 28.7
-        },
-        {
-         "x": 8.8,
-         "y": 19.2
-        },
-        {
-         "x": 19.6,
-         "y": 50.6
-        },
-        {
-         "x": 81.1,
-         "y": 19.6
-        },
-        {
-         "x": 38.5,
-         "y": 24.6
-        },
-        {
-         "x": 19.6,
-         "y": 69.9
-        },
-        {
-         "x": 55.6,
-         "y": 75.2
-        },
-        {
-         "x": 55.3,
-         "y": 18
-        },
-        {
-         "x": 41.2,
-         "y": 16.7
-        }
-       ]
-      },
-      "board": [
-       "1",
-       "2",
-       "3",
-       "4",
-       "5"
-      ]
-     },
-     {
-      "step": 32,
-      "prompt": "Find Leo in the sky. Its stars are a little bigger than the others — join them with your finger.",
-      "picture": {
-       "stars": [
-        {
-         "x": 18,
          "y": 34
         },
         {
-         "x": 26,
-         "y": 18
-        },
-        {
-         "x": 42,
-         "y": 12
-        },
-        {
-         "x": 54,
-         "y": 24
-        },
-        {
          "x": 46,
-         "y": 40
+         "y": 56
         },
         {
          "x": 62,
-         "y": 52
+         "y": 72
         },
         {
          "x": 80,
-         "y": 48
-        },
-        {
-         "x": 90,
          "y": 62
         },
         {
-         "x": 72,
-         "y": 70
+         "x": 88,
+         "y": 84
         },
         {
-         "x": 50,
-         "y": 68
+         "x": 74.5,
+         "y": 18.1
         },
         {
-         "x": 12,
-         "y": 50.8
+         "x": 77.5,
+         "y": 48.1
         },
         {
-         "x": 14.9,
-         "y": 81.1
+         "x": 16.5,
+         "y": 7.7
         },
         {
-         "x": 54.4,
-         "y": 92.7
+         "x": 85.9,
+         "y": 47.1
         },
         {
-         "x": 11.3,
-         "y": 66.3
+         "x": 26.2,
+         "y": 76.2
         },
         {
-         "x": 8.4,
-         "y": 41.6
+         "x": 28.2,
+         "y": 93.8
         },
         {
-         "x": 29.4,
-         "y": 45
+         "x": 83.1,
+         "y": 24.5
         },
         {
-         "x": 69.5,
-         "y": 11
+         "x": 71.6,
+         "y": 32.6
         },
         {
-         "x": 41.3,
-         "y": 28.2
+         "x": 13.9,
+         "y": 16
         },
         {
-         "x": 57.2,
-         "y": 76.9
+         "x": 24.5,
+         "y": 10.6
         },
         {
-         "x": 30.9,
-         "y": 31.6
+         "x": 23.8,
+         "y": 39.6
         },
         {
-         "x": 60.5,
-         "y": 13.1
+         "x": 39.7,
+         "y": 76.1
         },
         {
-         "x": 49.5,
-         "y": 82.8
+         "x": 87.2,
+         "y": 13.4
         },
         {
-         "x": 92.8,
-         "y": 41.4
+         "x": 29.3,
+         "y": 85.7
         },
         {
-         "x": 46.2,
-         "y": 57.4
+         "x": 60.3,
+         "y": 47.2
         },
         {
-         "x": 66.9,
-         "y": 93.2
+         "x": 60,
+         "y": 16.7
         },
         {
-         "x": 80.7,
-         "y": 24.1
+         "x": 28.6,
+         "y": 48
         },
         {
-         "x": 88.7,
-         "y": 86.7
+         "x": 8.9,
+         "y": 47.5
         },
         {
-         "x": 72.3,
-         "y": 82.6
+         "x": 39.8,
+         "y": 43.3
         },
         {
-         "x": 77.6,
-         "y": 93.5
+         "x": 38,
+         "y": 65.6
         },
         {
-         "x": 67.7,
-         "y": 20.2
+         "x": 15.8,
+         "y": 81
         },
         {
-         "x": 38.5,
-         "y": 71
-        },
-        {
-         "x": 61.9,
-         "y": 64.7
-        },
-        {
-         "x": 25.6,
-         "y": 52.4
-        },
-        {
-         "x": 89.2,
-         "y": 25.7
-        },
-        {
-         "x": 6.2,
-         "y": 8.9
-        },
-        {
-         "x": 38.1,
-         "y": 92.8
-        },
-        {
-         "x": 82.4,
-         "y": 75.9
-        },
-        {
-         "x": 7,
-         "y": 26.1
+         "x": 71.2,
+         "y": 83.6
         }
        ]
       },
@@ -8683,10 +8572,181 @@
        "4",
        "5",
        "6",
-       "7",
-       "8",
-       "9",
-       "10"
+       "7"
+      ]
+     },
+     {
+      "step": 200,
+      "prompt": "Find the Southern Cross in the sky. Its stars are a little bigger than the others — join them with your finger.",
+      "picture": {
+       "stars": [
+        {
+         "x": 50,
+         "y": 14
+        },
+        {
+         "x": 50,
+         "y": 86
+        },
+        {
+         "x": 22,
+         "y": 46
+        },
+        {
+         "x": 80,
+         "y": 50
+        },
+        {
+         "x": 21.3,
+         "y": 70.3
+        },
+        {
+         "x": 31.7,
+         "y": 51.4
+        },
+        {
+         "x": 75.6,
+         "y": 76.2
+        },
+        {
+         "x": 42,
+         "y": 62
+        },
+        {
+         "x": 73,
+         "y": 41
+        },
+        {
+         "x": 6.4,
+         "y": 28.3
+        },
+        {
+         "x": 38.7,
+         "y": 26.9
+        },
+        {
+         "x": 21,
+         "y": 28.6
+        },
+        {
+         "x": 90,
+         "y": 79.2
+        },
+        {
+         "x": 12.3,
+         "y": 80.3
+        },
+        {
+         "x": 10.6,
+         "y": 91.2
+        },
+        {
+         "x": 36.5,
+         "y": 76.6
+        },
+        {
+         "x": 57.8,
+         "y": 71
+        },
+        {
+         "x": 79.6,
+         "y": 8.6
+        },
+        {
+         "x": 39,
+         "y": 86.4
+        },
+        {
+         "x": 28.8,
+         "y": 10.2
+        },
+        {
+         "x": 25.4,
+         "y": 91.6
+        },
+        {
+         "x": 89.3,
+         "y": 63.7
+        },
+        {
+         "x": 67.3,
+         "y": 90
+        },
+        {
+         "x": 86.5,
+         "y": 89.6
+        },
+        {
+         "x": 92.3,
+         "y": 42.1
+        },
+        {
+         "x": 88.8,
+         "y": 34.1
+        },
+        {
+         "x": 64.1,
+         "y": 13.3
+        },
+        {
+         "x": 62.1,
+         "y": 53.5
+        },
+        {
+         "x": 32.7,
+         "y": 19.2
+        },
+        {
+         "x": 76.9,
+         "y": 31.8
+        },
+        {
+         "x": 72.7,
+         "y": 15.4
+        },
+        {
+         "x": 24.8,
+         "y": 79.8
+        },
+        {
+         "x": 83.8,
+         "y": 21.7
+        },
+        {
+         "x": 60.2,
+         "y": 35.9
+        },
+        {
+         "x": 73.7,
+         "y": 85.1
+        },
+        {
+         "x": 61.9,
+         "y": 25.7
+        },
+        {
+         "x": 77.8,
+         "y": 68.1
+        },
+        {
+         "x": 11.5,
+         "y": 13.6
+        },
+        {
+         "x": 11.3,
+         "y": 49.2
+        },
+        {
+         "x": 46.9,
+         "y": 45.5
+        }
+       ]
+      },
+      "board": [
+       "1",
+       "2",
+       "3",
+       "4"
       ]
      }
     ]

@@ -670,5 +670,27 @@
     "earlier": "{next} comes first — pop it.",
     "after": "After {prev} comes {next}.",
     "pop": "Pop {next}."
+  },
+  "reading": {
+    "label": {
+      "uk": "Читайко",
+      "pl": "Czytajek"
+    },
+    "own": {
+      "blurb": "Read letters, syllables, words and sentences aloud into the magic microphone",
+      "intro": "Hi! Tap the big microphone button, read what is written loud and clear, then tap “Done”. If it is hard, I will tell you how it starts!"
+    },
+    "other": {
+      "blurb": "{name}: read letters, syllables, words and sentences aloud",
+      "intro": "{name}! Tap the microphone button, read aloud what is written and tap “Done”."
+    },
+    "stage": {
+      "sound": "Now sounds written with two letters or said softly. Read carefully!",
+      "syllable": "Now syllables: two or three letters together. Join the sounds!",
+      "word_2": "Now words of two syllables. At first they are split with a dash.",
+      "word_3": "The words are longer — three syllables!",
+      "word_4": "Long words — four syllables. Read them syllable by syllable!",
+      "sentence": "Now whole sentences! Read word by word."
+    }
   }
 }

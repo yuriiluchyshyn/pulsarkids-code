@@ -1,21 +1,28 @@
-import { useGameLang, useT } from '@/core/translator';
-import { motion } from 'framer-motion';
-import type { GiftTier } from '@/core/child/progress/pathStops';
-import { KEY } from '@/core/child/world/stations';
-import { planetName, planetResidents, WORLD_PLANETS } from '@/core/child/world/world';
-import type { Arrival } from '@/core/child/store/useGameStore';
-import { CreatureArt } from '@/components/world/art/WorldArt';
-import { finishDemo } from '@/core/app/demo';
-import { useActiveTheme } from '@/core/theme/useActiveTheme';
-import type { Treasure } from '@/core/theme/theme.types';
-import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
-import styles from './WinSummary.module.css';
+import { useGameLang, useT } from "@/core/translator";
+import { motion } from "framer-motion";
+import type { GiftTier } from "@/core/child/progress/pathStops";
+import { KEY } from "@/core/child/world/stations";
+import {
+  planetName,
+  planetResidents,
+  WORLD_PLANETS,
+} from "@/core/child/world/world";
+import type { Arrival } from "@/core/child/store/useGameStore";
+import { CreatureArt } from "@/components/world/art/WorldArt";
+import { finishDemo } from "@/core/app/demo";
+import { useActiveTheme } from "@/core/theme/useActiveTheme";
+import type { Treasure } from "@/core/theme/theme.types";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import styles from "./WinSummary.module.css";
 
-const GIFT_META: Record<Exclude<GiftTier, null>, { emoji: string; size: string }> = {
-  small: { emoji: '🎀', size: '3.6rem' },
-  big: { emoji: '🎁', size: '4.4rem' },
-  biggest: { emoji: '🏆', size: '5.4rem' },
+const GIFT_META: Record<
+  Exclude<GiftTier, null>,
+  { emoji: string; size: string }
+> = {
+  small: { emoji: "🎀", size: "3.6rem" },
+  big: { emoji: "🎁", size: "4.4rem" },
+  biggest: { emoji: "🏆", size: "5.4rem" },
 };
 
 interface WinSummaryProps {
@@ -24,6 +31,8 @@ interface WinSummaryProps {
   gift: GiftTier;
   earned: number;
   keysWon: number;
+  /** A step passed before: nothing was handed out, and the screen says so calmly. */
+  replay: boolean;
   /** The resident this level brought to the child's world. */
   arrived: Arrival | null;
   reveal: { treasure: Treasure; isNew: boolean } | null;
@@ -42,11 +51,28 @@ interface WinSummaryProps {
  * the next level, or once the path is done, the same one again. The trial is
  * one level: what follows it is the way to an account.
  */
-export function WinSummary({ open, title, gift, earned, keysWon, arrived, reveal, tasks, trial, hasNext, onContinue, onPlayAgain, onExit }: WinSummaryProps) {
+export function WinSummary({
+  open,
+  title,
+  gift,
+  earned,
+  keysWon,
+  replay,
+  arrived,
+  reveal,
+  tasks,
+  trial,
+  hasNext,
+  onContinue,
+  onPlayAgain,
+  onExit,
+}: WinSummaryProps) {
   const t = useT();
   const theme = useActiveTheme();
   const lang = useGameLang();
-  const resident = arrived ? planetResidents(arrived.planet, lang).find((r) => r.kind === arrived.kind) : undefined;
+  const resident = arrived
+    ? planetResidents(arrived.planet, lang).find((r) => r.kind === arrived.kind)
+    : undefined;
   return (
     <Modal open={open} dismissible={false} title={title} icon="🏆">
       <div className={styles.summary}>
@@ -55,63 +81,90 @@ export function WinSummary({ open, title, gift, earned, keysWon, arrived, reveal
             className={styles.giftWrap}
             initial={{ scale: 0, rotate: -25 }}
             animate={{ scale: 1, rotate: [0, -10, 10, -6, 6, 0] }}
-            transition={{ type: 'spring', stiffness: 240, damping: 11 }}
+            transition={{ type: "spring", stiffness: 240, damping: 11 }}
           >
-            <span className="emoji" style={{ fontSize: GIFT_META[gift].size }} aria-hidden>
+            <span
+              className="emoji"
+              style={{ fontSize: GIFT_META[gift].size }}
+              aria-hidden
+            >
               {GIFT_META[gift].emoji}
             </span>
             <p className={styles.giftLabel}>{t(`game.gift.${gift}`)}</p>
           </motion.div>
         ) : (
-          <div className={`${styles.summaryArt} emoji`}>{theme.mascot.emoji}</div>
+          <div className={`${styles.summaryArt} emoji`}>
+            {theme.mascot.emoji}
+          </div>
         )}
         {/* Every level finished brings a resident to the planet the child is on. */}
         {arrived && resident && (
-          <motion.p className={styles.residentLine} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.4, type: 'spring', stiffness: 220, damping: 12 }}>
-            <CreatureArt look={resident.look} big={arrived.big} className={styles.residentArt} />
+          <motion.p
+            className={styles.residentLine}
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{
+              delay: 0.4,
+              type: "spring",
+              stiffness: 220,
+              damping: 12,
+            }}
+          >
+            <CreatureArt
+              look={resident.look}
+              big={arrived.big}
+              className={styles.residentArt}
+            />
             <span>
-              {t(arrived.big ? 'game.win.residentBig' : 'game.win.resident', { planet: planetName(WORLD_PLANETS[arrived.planet - 1], lang) })} <strong>{resident.name}</strong>
+              {t(arrived.big ? "game.win.residentBig" : "game.win.resident", {
+                planet: planetName(WORLD_PLANETS[arrived.planet - 1], lang),
+              })}{" "}
+              <strong>{resident.name}</strong>
             </span>
           </motion.p>
         )}
-        <p className={styles.summaryBig}>
-          {t('game.win.earned', { n: earned, emoji: theme.artifact.emoji })}
-          {keysWon > 0 && (
-            <>
-              {' '}
-              +{keysWon} {KEY}
-            </>
-          )}
-        </p>
+        {replay ? (
+          <p className={styles.summaryBig}>{t("game.win.replay")}</p>
+        ) : (
+          <p className={styles.summaryBig}>
+            {t("game.win.earned", { n: earned, emoji: theme.artifact.emoji })}
+            {keysWon > 0 && (
+              <>
+                {" "}
+                +{keysWon} {KEY}
+              </>
+            )}
+          </p>
+        )}
         {reveal && (
           <p className={styles.treasureLine}>
-            {reveal.isNew ? t('game.win.newTreasure') : t('game.win.treasure')}
+            {reveal.isNew ? t("game.win.newTreasure") : t("game.win.treasure")}
             <span className="emoji" aria-hidden>
               {reveal.treasure.emoji}
-            </span>{' '}
+            </span>{" "}
             {reveal.treasure.name}
           </p>
         )}
         <p className="muted">
-          {t('game.tasksDone', { count: tasks })} {t('game.win.great')}
+          {t("game.tasksDone", { count: tasks })} {t("game.win.great")}
         </p>
         <div className={styles.summaryActions}>
           {trial ? (
             <Button size="lg" icon="▶️" block onClick={finishDemo}>
-              {t('demo.next')}
+              {t("demo.next")}
             </Button>
           ) : hasNext ? (
             <Button size="lg" icon="▶️" block onClick={onContinue}>
-              {t('game.win.next')}
+              {t("game.win.next")}
             </Button>
           ) : (
             <Button size="lg" icon="🔁" block onClick={onPlayAgain}>
-              {t('game.win.again')}
+              {t("game.win.again")}
             </Button>
           )}
           {!trial && (
             <Button size="lg" variant="ghost" icon="🏠" block onClick={onExit}>
-              {t('game.win.exit')}
+              {t("game.win.exit")}
             </Button>
           )}
         </div>

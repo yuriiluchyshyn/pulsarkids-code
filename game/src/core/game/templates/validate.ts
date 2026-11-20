@@ -209,3 +209,8 @@ export function fitsRule(rule: MazeRule, v: number): boolean {
     }
   }
 }
+
+/** How a timeline is checked: as the task says, else at once for three cards or fewer and as a whole line for more. */
+export function sequenceCheckMode(payload: { cards: readonly unknown[]; validationMode?: 'instant_slot' | 'full_timeline' }): 'instant_slot' | 'full_timeline' {
+  return payload.validationMode ?? (payload.cards.length <= 3 ? 'instant_slot' : 'full_timeline');
+}

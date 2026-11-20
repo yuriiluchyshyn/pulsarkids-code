@@ -1,0 +1,167 @@
+/* UI_VOICE_READ — «Читайко» (`VoiceReadLayout.tsx`). */
+
+.text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.15em 0.35em;
+  min-height: 140px;
+  padding: 18px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--tile);
+  color: var(--surface-ink);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* A letter or a sound: as big as a card allows; a word smaller; a sentence smaller still. */
+.text[data-stage='letter'],
+.text[data-stage='sound'] {
+  font-size: clamp(4rem, 22vw, 6rem);
+}
+
+.text[data-stage='syllable'],
+.text[data-stage^='word'] {
+  /* The syllables of a word stand close, joined by their dashes. */
+  gap: 0;
+  font-size: clamp(2.4rem, 12vw, 3.6rem);
+}
+
+.text[data-stage='sentence'] {
+  font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+  gap: 0.2em 0.4em;
+}
+
+.part {
+  padding: 0 0.08em;
+  border-radius: 0.2em;
+  transition: color 0.2s;
+}
+
+.dash {
+  opacity: 0.45;
+}
+
+.right {
+  color: #16a34a;
+}
+
+/* Read otherwise: an amber frame, never red. */
+.off {
+  color: #c2410c;
+  outline: 3px solid #fb923c;
+  outline-offset: 2px;
+}
+
+/* The help: the start, lit. */
+.hint {
+  background: color-mix(in srgb, #fde047 55%, transparent);
+}
+
+.note {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+.noteRight {
+  color: #16a34a;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.mic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 220px;
+  min-height: 72px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.mic:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.micLocked {
+  background: color-mix(in srgb, var(--primary) 55%, var(--tile));
+}
+
+.micIcon {
+  font-size: 2rem;
+}
+
+/* The sound wave while the child reads. */
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+}
+
+.wave span {
+  width: 10px;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--primary);
+  transform-origin: center;
+  transition: transform 0.08s linear;
+}
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gateChild {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.gateParents {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  font-size: 0.92rem;
+}
+
+.gateParents h4 {
+  margin: 0 0 6px;
+}
+
+.gateParents ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.gateParents li + li {
+  margin-top: 4px;
+}
+
+.gatePrivacy {
+  margin: 8px 0 0;
+  opacity: 0.8;
+  font-size: 0.85rem;
+}

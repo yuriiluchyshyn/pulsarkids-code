@@ -377,71 +377,6 @@
 }
 
 /* ---- UI_CHRONO_SEQUENCE ---- */
-.sequence {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-@media (min-width: 560px) {
-  .sequence {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.sequenceVertical {
-  grid-template-columns: 1fr;
-}
-
-.seqCell {
-  position: relative;
-  display: flex;
-}
-
-.seqIndex {
-  position: absolute;
-  top: -6px;
-  left: -4px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--primary-ink);
-  font-size: 0.85rem;
-  font-weight: 800;
-}
-
-.seqCard {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  min-height: 92px;
-  padding: 10px 8px;
-  border: 3px solid color-mix(in srgb, var(--primary) 30%, transparent);
-  border-radius: var(--radius);
-  background: var(--tile);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow-sm);
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.seqRight {
-  border-color: #16a34a;
-  background: color-mix(in srgb, #22c55e 20%, var(--tile));
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, #22c55e 35%, transparent),
-    0 0 16px color-mix(in srgb, #22c55e 55%, transparent);
-}
-
-/* Hint gradient tints are pastel — switch to dark ink on them. */
-.seqTinted {
-  color: #1f2937;
-}
-
 /* ---- UI_SORTER_BINS ---- */
 .conveyor {
   display: flex;
@@ -1444,25 +1379,6 @@
   stroke-width: 1.6;
 }
 
-.seqOver .seqCard {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 22%, var(--tile));
-}
-
-/* "oldest" / "newest" tags on the first and last place of a sequence. */
-.seqEnd {
-  position: absolute;
-  top: -8px;
-  right: 6px;
-  z-index: 2;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--primary-ink);
-  font-size: 0.68rem;
-  font-weight: 800;
-}
-
 /* ---- Analogue clock (ClockFace) ---- */
 .stimulusClock {
   width: clamp(110px, 32vw, 160px);
@@ -2034,4 +1950,80 @@
 
 .moneyPulse:has(.note)::after {
   border-radius: 10px;
+}
+
+/* «Знайди сузір’я» in the skies of the search (Bugfix & Game Spec v2.0 §4). */
+.skyDim {
+  opacity: 0.55;
+}
+
+/* Every star pulses slowly — never a strobe; the figure's stars pulse brighter. */
+.skyPulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skyPulse 2.1s ease-in-out infinite;
+}
+
+.skyPulseBright {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skyPulseBright 2.1s ease-in-out infinite;
+}
+
+@keyframes skyPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes skyPulseBright {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+/* A nebula drifts across the sky, slowly, and comes in again from the other side. */
+.nebula {
+  pointer-events: none;
+  animation: nebulaDrift 24s linear infinite;
+}
+
+.nebulaSecond {
+  animation-duration: 31s;
+  animation-delay: -14s;
+}
+
+@keyframes nebulaDrift {
+  from {
+    transform: translate(-40px, 0);
+  }
+  50% {
+    transform: translate(60px, 6px);
+  }
+  to {
+    transform: translate(150px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skyPulse,
+  .skyPulseBright {
+    animation: none;
+  }
+
+  .nebula {
+    animation-duration: 60s;
+  }
 }

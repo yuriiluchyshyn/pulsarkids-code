@@ -6,6 +6,8 @@ import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.InvoiceService;
+import com.pulsarkids.api.service.AnalyticsService;
+import com.pulsarkids.api.service.ConversionsService;
 import com.pulsarkids.api.service.SubscriptionService;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Subscription;
@@ -51,6 +53,8 @@ public class StripeWebhookController extends ApiController {
   private static final Set<String> SUBSCRIPTION_EVENTS = Set.of("customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted");
 
   private final InvoiceService invoices;
+  private final ConversionsService conversions;
+  private final AnalyticsService analytics;
   private final SubscriptionService subscriptions;
 
   @PostMapping
@@ -74,7 +78,14 @@ public class StripeWebhookController extends ApiController {
     }
     StripeObject object = objectOf(event);
     try {
-      if (INVOICE_PAID.equals(event.getType()) && object instanceof Invoice invoice) invoices.paid(invoice);
+      if (INVOICE_PAID.equals(event.getType()) && object instanceof Invoice invoice) {
+        invoices.paid(invoice);
+        // A real payment (not a test one) is a purchase for Meta and Google Analytics (audit 2026-11-12, §1–2).
+        if (Boolean.TRUE.equals(invoice.getLivemode()) && invoice.getAmountPaid() != null && invoice.getAmountPaid() > 0) {
+          conversions.purchased(invoice.getId(), invoice.getCustomerEmail(), invoice.getAmountPaid(), invoice.getCurrency());
+          analytics.purchased(invoice.getId(), invoice.getCustomerEmail(), invoice.getAmountPaid(), invoice.getCurrency());
+        }
+      }
       else if (CHECKOUT_COMPLETED.equals(event.getType()) && object instanceof Session session) subscriptions.checkoutCompleted(session);
       else if (SUBSCRIPTION_EVENTS.contains(event.getType()) && object instanceof Subscription subscription) subscriptions.sync(subscription);
     } catch (StripeException err) {

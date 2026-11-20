@@ -1,3 +1,4 @@
+import { ChildAvatar } from '@/components/avatar/ChildAvatar';
 import { useT } from '@/core/translator';
 import { useBalance } from '@/core/child/world/useBalance';
 import { useState } from 'react';
@@ -13,7 +14,6 @@ import { useNavigate } from 'react-router-dom';
 import { ChildDrawer } from './ChildDrawer';
 import styles from './ProfileBar.module.css';
 
-const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 
 type HeaderModal = 'treasures' | null;
 
@@ -65,9 +65,7 @@ export function ProfileBar() {
         aria-label={t('hub.profile.open')}
         data-tip="profile"
       >
-        <span className={`${styles.avatar} emoji`} aria-hidden>
-          {AVATAR[profile.gender] ?? AVATAR.girl}
-        </span>
+        <ChildAvatar size={44} />
         {showText && <span className={styles.name}>{profile.name}</span>}
         <span className={styles.caret} aria-hidden>
           ▾

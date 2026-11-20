@@ -54,6 +54,10 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
   const [finger, setFinger] = useState<{ x: number; y: number } | null>(null);
 
   const done = find ? found.size === stars.length : joined === stars.length;
+  // The sky of the search: smaller, dimmer, pulsing stars, nebulae (Bugfix & Game Spec v2.0 §4).
+  const look = find?.look;
+  const scale = look?.scale ?? 1;
+  const dim = scale < 1;
 
   const join = () => {
     const at = joinedNow.current;
@@ -202,8 +206,9 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
                   key={`d${i}`}
                   cx={d.x}
                   cy={d.y}
-                  r={DECOY_R}
-                  className={cn(styles.skyDecoy, miss === i && styles.skyMiss, miss === i && shake && styles.skyStarShake)}
+                  r={DECOY_R * scale}
+                  className={cn(styles.skyDecoy, look?.pulse && styles.skyPulse, dim && styles.skyDim, miss === i && styles.skyMiss, miss === i && shake && styles.skyStarShake)}
+                  style={look?.pulse ? { animationDelay: `${-((i * 0.37) % 2.1)}s` } : undefined}
                   onAnimationEnd={() => {
                     setShake(false);
                     setMiss(null);
@@ -219,9 +224,13 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
                   key={i}
                   cx={star.x}
                   cy={star.y}
-                  r={DECOY_R * find.ratio}
+                  r={DECOY_R * find.ratio * scale}
+                  style={look?.pulse ? { animationDelay: `${-((i * 0.53) % 2.1)}s` } : undefined}
                   className={cn(
                     styles.skyDot,
+                    // The help's blinking star stops pulsing, so the blink is seen.
+                    look?.pulse && !(hintActive && !found.has(i) && nextOf(found).includes(i)) && styles.skyPulseBright,
+                    dim && !found.has(i) && styles.skyDim,
                     found.has(i) && styles.skyDotOn,
                     hintActive && !found.has(i) && nextOf(found).includes(i) && styles.skyDotNext,
                     missStar === i && styles.skyMiss,
@@ -235,6 +244,26 @@ export function DotToDotLayout({ payload, callbacks, hintActive }: LayoutProps<D
                   }}
                 />
               ))}
+              {/* Nebulae drift over the stars and hide them; a finger still finds a star under one. */}
+              {Array.from({ length: look?.clouds ?? 0 }, (_, c) => (
+                <ellipse key={`n${c}`} cx={0} cy={c === 0 ? 38 : 68} rx={c === 0 ? 30 : 22} ry={c === 0 ? 20 : 15} className={cn(styles.nebula, c === 1 && styles.nebulaSecond)} fill="url(#pk-nebula)" />
+              ))}
+              {(look?.clouds ?? 0) > 0 && (
+                <>
+                  <defs>
+                    <radialGradient id="pk-nebula">
+                      <stop offset="0%" stopColor="#3b2a6b" stopOpacity="0.94" />
+                      <stop offset="60%" stopColor="#2b2357" stopOpacity="0.82" />
+                      <stop offset="100%" stopColor="#1e1b4b" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  {/* What is found shines through the cloud: the joined line and its stars stay the child's. */}
+                  {stars.slice(1).map((s, i) =>
+                    found.has(i) && found.has(i + 1) ? <line key={`L${i}`} x1={stars[i].x} y1={stars[i].y} x2={s.x} y2={s.y} className={cn(styles.skyLine, done && styles.skyLineDone)} /> : null,
+                  )}
+                  {stars.map((star, i) => (found.has(i) ? <circle key={`F${i}`} cx={star.x} cy={star.y} r={DECOY_R * find.ratio * scale} className={cn(styles.skyDot, styles.skyDotOn)} /> : null))}
+                </>
+              )}
             </>
           ) : (
             <>

@@ -45,6 +45,7 @@
 | `game_select` | гра | відкрито гру | `galaxy`, `game` |
 | `world_open` | гра | відкрито «Мій світ» (планети) | — |
 | `page_view` | гра | будь-який екран гри | `page_path` |
+| `purchase` | API | Stripe повідомив про оплачений рахунок (`invoice.paid`, лише бойовий режим) — шле сервер (`AnalyticsService.purchased`, Measurement Protocol), тож подія не губиться, коли платник закрив вкладку | `transaction_id` (рахунок Stripe — подвійні не рахуються), `value`, `currency`, `items` (`subscription`); `client_id` — хеш адреси, без самої адреси |
 
 **Гра рахує лише людей.** `apiRelay.ts` тримає події в черзі до першого дотику, кліку чи клавіші. Сторінка, яку відкрили й закрили, нічого не торкнувшись, не рахується: так скрипти у справжньому браузері не потрапляють у звіти. Наслідок для воронки: `trial_start` тепер означає «почав і торкнувся». API приймає зі своєї адреси до 120 запитів на хвилину (`AnalyticsService`), а Caddy відповідає 404 на адреси Auth0 `/u/*`. З 22.10 до деплою цього виправлення звіти GA4 засмічені такими сесіями (2026-10-30: близько 270 тис.). Для того періоду дивитись лише сегмент із `customEvent:page_path`, що не починається з `/u/`, і країну не США, або брати Search Console.
 
@@ -76,3 +77,12 @@
 3. `pipx` (`brew install pipx`), потім:
    `claude mcp add analytics-mcp --scope user -e GOOGLE_CLOUD_PROJECT=<проєкт> -- pipx run analytics-mcp`
 4. Перезапустити Claude Code. `/mcp` має показати `analytics-mcp`.
+
+## Meta: Conversions API
+
+Сервер сам повідомляє Meta (`ConversionsService`, `core/MetaConversions.java`; потрібні `META_PIXEL_ID` і `META_CAPI_TOKEN` у змінних API):
+
+- `CompleteRegistration` — створено акаунт батьків, якщо браузер приніс `fbp`/`fbc` пікселя; `event_id` `reg-<id>`.
+- `Purchase` — оплачений рахунок Stripe (`invoice.paid`, бойовий режим): сума й валюта (`custom_data`), хеш адреси платника; `event_id` `pay-<рахунок>`, тож повтор вебхука рахується раз.
+
+Піксель на сайті шле `PageView`, `ViewContent` (сторінки ігор і цін) і `StartTrial` (кнопка пробної гри) — лише після згоди на cookie. Після того як `CompleteRegistration` і `Purchase` видно в Events Manager → Test Events, нові кампанії варто ставити на оптимізацію за реєстрацією, а не за кліками (рішення власника, `scripts/ads/campaigns.json`).

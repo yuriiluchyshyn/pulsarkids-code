@@ -120,6 +120,361 @@
       "0": "Hydra",
       "1": "Hydrę",
       "2": "Hydra to najdłuższy gwiazdozbiór na całym niebie."
+    },
+    "17": {
+      "0": "Łabędź",
+      "1": "Łabędzia",
+      "2": "Łabędź leci wzdłuż Drogi Mlecznej, a jego gwiazdy tworzą wielki krzyż."
+    },
+    "18": {
+      "0": "Pegaz",
+      "1": "Pegaza",
+      "2": "Cztery gwiazdy Pegaza tworzą na jesiennym niebie wielki kwadrat."
+    },
+    "19": {
+      "0": "Andromeda",
+      "1": "Andromedę",
+      "2": "W Andromedzie widać sąsiednią galaktykę, nawet bez teleskopu."
+    },
+    "20": {
+      "0": "Perseusz",
+      "1": "Perseusza",
+      "2": "Co roku w sierpniu z Perseusza zdają się wylatywać spadające gwiazdy — Perseidy."
+    },
+    "21": {
+      "0": "Byk",
+      "1": "Byka",
+      "2": "W Byku świeci jasna czerwonawa gwiazda Aldebaran — „oko byka”."
+    },
+    "22": {
+      "0": "Rak",
+      "1": "Raka",
+      "2": "Rak to jeden z najsłabiej widocznych gwiazdozbiorów zodiaku, ale jest w nim gromada gwiazd Żłóbek."
+    },
+    "23": {
+      "0": "Panna",
+      "1": "Pannę",
+      "2": "Najjaśniejsza gwiazda Panny nazywa się Spika, czyli „kłos”."
+    },
+    "24": {
+      "0": "Waga",
+      "1": "Wagę",
+      "2": "Waga to jedyny gwiazdozbiór zodiaku, który przedstawia przedmiot, a nie zwierzę czy człowieka."
+    },
+    "25": {
+      "0": "Strzelec",
+      "1": "Strzelca",
+      "2": "Gwiazdy Strzelca przypominają czajnik, a za nim kryje się środek naszej Galaktyki."
+    },
+    "26": {
+      "0": "Koziorożec",
+      "1": "Koziorożca",
+      "2": "Koziorożec to w starych mitach pół koza, pół ryba."
+    },
+    "27": {
+      "0": "Wodnik",
+      "1": "Wodnika",
+      "2": "Wodnik wylewa wodę z dzbana, a z tej części nieba lecą meteory Akwarydy."
+    },
+    "28": {
+      "0": "Ryby",
+      "1": "Ryby",
+      "2": "Dwie rybki związane długą wstążką — tak wygląda gwiazdozbiór Ryb."
+    },
+    "29": {
+      "0": "Herkules",
+      "1": "Herkulesa",
+      "2": "W Herkulesie jest ogromna kula setek tysięcy gwiazd — gromada gwiazd."
+    },
+    "30": {
+      "0": "Woźnica",
+      "1": "Woźnicę",
+      "2": "Najjaśniejsza gwiazda Woźnicy, Kapella, zimą świeci prawie nad głową."
+    },
+    "31": {
+      "0": "Wolarz",
+      "1": "Wolarza",
+      "2": "Wolarz przypomina latawiec, a u dołu świeci jasny Arktur."
+    },
+    "32": {
+      "0": "Orzeł",
+      "1": "Orła",
+      "2": "Gwiazda Altair w Orle to jedna z najbliższych nam jasnych gwiazd."
+    },
+    "33": {
+      "0": "Wielki Pies",
+      "1": "Wielkiego Psa",
+      "2": "W Wielkim Psie świeci Syriusz — najjaśniejsza gwiazda nocnego nieba."
+    },
+    "34": {
+      "0": "Centaur",
+      "1": "Centaura",
+      "2": "W Centaurze jest najbliższa Słońcu gwiazda — Proxima."
+    },
+    "35": {
+      "0": "Wieloryb",
+      "1": "Wieloryba",
+      "2": "Wieloryb to jeden z największych gwiazdozbiorów; jego gwiazda Mira to jaśnieje, to słabnie."
+    },
+    "36": {
+      "0": "Erydan",
+      "1": "Erydan",
+      "2": "Erydan to gwiezdna rzeka, która wije się po niebie daleko na południe."
+    },
+    "37": {
+      "0": "Zając",
+      "1": "Zająca",
+      "2": "Zając chowa się tuż pod stopami myśliwego Oriona."
+    },
+    "38": {
+      "0": "Gołąb",
+      "1": "Gołębia",
+      "2": "Gołąb niesie w dziobie gałązkę — tak wyobrażali go sobie dawni żeglarze."
+    },
+    "39": {
+      "0": "Feniks",
+      "1": "Feniksa",
+      "2": "Feniks to czarodziejski ptak odradzający się z ognia; widać go tylko z południa."
+    },
+    "40": {
+      "0": "Paw",
+      "1": "Pawia",
+      "2": "Pawia widać tylko z południowej połowy Ziemi."
+    },
+    "41": {
+      "0": "Tukan",
+      "1": "Tukana",
+      "2": "Obok Tukana widać Mały Obłok Magellana — małą galaktykę."
+    },
+    "42": {
+      "0": "Kameleon",
+      "1": "Kameleona",
+      "2": "Kameleon to mały gwiazdozbiór tuż przy południowym biegunie nieba."
+    },
+    "43": {
+      "0": "Ptak Rajski",
+      "1": "Ptaka Rajskiego",
+      "2": "Ptaka Rajskiego nazwano od kolorowych ptaków z dalekich wysp."
+    },
+    "44": {
+      "0": "Puchar",
+      "1": "Puchar",
+      "2": "Puchar stoi na grzbiecie długiej Hydry, obok Kruka."
+    },
+    "45": {
+      "0": "Żagiel",
+      "1": "Żagiel",
+      "2": "Żagiel był kiedyś częścią ogromnego gwiezdnego statku Argo."
+    },
+    "46": {
+      "0": "Kil",
+      "1": "Kil",
+      "2": "W Kilu świeci Kanopus — druga co do jasności gwiazda nocnego nieba."
+    },
+    "47": {
+      "0": "Rufa",
+      "1": "Rufę",
+      "2": "Rufa to tylna część gwiezdnego statku Argo, który płynął po południowym niebie."
+    },
+    "48": {
+      "0": "Pompa",
+      "1": "Pompę",
+      "2": "Pompę nazwano od pompy powietrznej, której używano w dawnych doświadczeniach."
+    },
+    "49": {
+      "0": "Ołtarz",
+      "1": "Ołtarz",
+      "2": "Ołtarz leży na południowym niebie pod ogonem Skorpiona."
+    },
+    "50": {
+      "0": "Rylec",
+      "1": "Rylca",
+      "2": "Rylec to jeden z najsłabszych gwiazdozbiorów, nazwany od dłuta rzeźbiarza."
+    },
+    "51": {
+      "0": "Żyrafa",
+      "1": "Żyrafę",
+      "2": "Żyrafa jest duża, ale jej gwiazdy są tak słabe, że trudno ją znaleźć."
+    },
+    "52": {
+      "0": "Psy Gończe",
+      "1": "Psy Gończe",
+      "2": "Psy Gończe biegną z Wolarzem za Wielką Niedźwiedzicą."
+    },
+    "53": {
+      "0": "Mały Pies",
+      "1": "Małego Psa",
+      "2": "W Małym Psie świeci jasna gwiazda Procjon."
+    },
+    "54": {
+      "0": "Cyrkiel",
+      "1": "Cyrkiel",
+      "2": "Cyrkiel to mały południowy gwiazdozbiór obok Centaura."
+    },
+    "55": {
+      "0": "Warkocz Bereniki",
+      "1": "Warkocz Bereniki",
+      "2": "Warkocz Bereniki nazwano od warkocza królowej, który oddała bogom."
+    },
+    "56": {
+      "0": "Korona Południowa",
+      "1": "Koronę Południową",
+      "2": "Korona Południowa to południowa siostra Korony Północnej."
+    },
+    "57": {
+      "0": "Złota Ryba",
+      "1": "Złotą Rybę",
+      "2": "W Złotej Rybie widać Wielki Obłok Magellana — sąsiednią galaktykę."
+    },
+    "58": {
+      "0": "Źrebię",
+      "1": "Źrebię",
+      "2": "Źrebię to drugi najmniejszy gwiazdozbiór nieba."
+    },
+    "59": {
+      "0": "Piec",
+      "1": "Piec",
+      "2": "Piec nazwano od pieca chemika."
+    },
+    "60": {
+      "0": "Żuraw",
+      "1": "Żurawia",
+      "2": "Żuraw stoi na południowym niebie z wyciągniętą szyją."
+    },
+    "61": {
+      "0": "Zegar",
+      "1": "Zegar",
+      "2": "Zegar nazwano od zegara wahadłowego."
+    },
+    "62": {
+      "0": "Wąż Wodny",
+      "1": "Węża Wodnego",
+      "2": "Wąż Wodny to mały wąż przy południowym biegunie nieba."
+    },
+    "63": {
+      "0": "Indianin",
+      "1": "Indianina",
+      "2": "Indianina nazwali żeglarze, którzy pierwsi pływali po południowych morzach."
+    },
+    "64": {
+      "0": "Jaszczurka",
+      "1": "Jaszczurkę",
+      "2": "Jaszczurka wije się między Łabędziem a Andromedą."
+    },
+    "65": {
+      "0": "Mały Lew",
+      "1": "Małego Lwa",
+      "2": "Mały Lew przycupnął nad głową Lwa."
+    },
+    "66": {
+      "0": "Wilk",
+      "1": "Wilka",
+      "2": "Wilk chowa się między Centaurem a Skorpionem."
+    },
+    "67": {
+      "0": "Ryś",
+      "1": "Rysia",
+      "2": "Mówi się, że Ryś ma taką nazwę, bo trzeba mieć wzrok rysia, żeby go zobaczyć."
+    },
+    "68": {
+      "0": "Góra Stołowa",
+      "1": "Górę Stołową",
+      "2": "Górę Stołową nazwano od płaskiej góry przy Kapsztadzie."
+    },
+    "69": {
+      "0": "Mikroskop",
+      "1": "Mikroskop",
+      "2": "Mikroskop to słaby gwiazdozbiór nazwany od przyrządu naukowców."
+    },
+    "70": {
+      "0": "Jednorożec",
+      "1": "Jednorożca",
+      "2": "Jednorożec biegnie po Drodze Mlecznej między Orionem a Małym Psem."
+    },
+    "71": {
+      "0": "Mucha",
+      "1": "Muchę",
+      "2": "Mucha to jedyny owad wśród gwiazdozbiorów."
+    },
+    "72": {
+      "0": "Węgielnica",
+      "1": "Węgielnicę",
+      "2": "Węgielnicę nazwano od kątownika do rysowania kątów prostych."
+    },
+    "73": {
+      "0": "Oktant",
+      "1": "Oktant",
+      "2": "W Oktancie leży południowy biegun nieba."
+    },
+    "74": {
+      "0": "Wężownik",
+      "1": "Wężownika",
+      "2": "Wężownik trzyma w rękach wielkiego węża — gwiazdozbiór Węża."
+    },
+    "75": {
+      "0": "Malarz",
+      "1": "Malarza",
+      "2": "Malarza nazwano od sztalugi artysty."
+    },
+    "76": {
+      "0": "Ryba Południowa",
+      "1": "Rybę Południową",
+      "2": "W Rybie Południowej świeci jasna gwiazda Fomalhaut."
+    },
+    "77": {
+      "0": "Kompas",
+      "1": "Kompas",
+      "2": "Kompas był kiedyś częścią gwiezdnego statku Argo."
+    },
+    "78": {
+      "0": "Sieć",
+      "1": "Sieć",
+      "2": "Sieć nazwano od siateczki w okularze teleskopu."
+    },
+    "79": {
+      "0": "Rzeźbiarz",
+      "1": "Rzeźbiarza",
+      "2": "W Rzeźbiarzu leży południowy biegun naszej Galaktyki."
+    },
+    "80": {
+      "0": "Tarcza",
+      "1": "Tarczę",
+      "2": "Tarcza to mały gwiazdozbiór na tle jasnej Drogi Mlecznej."
+    },
+    "81": {
+      "0": "Wąż",
+      "1": "Węża",
+      "2": "Wąż to jedyny gwiazdozbiór podzielony na dwie części."
+    },
+    "82": {
+      "0": "Sekstant",
+      "1": "Sekstant",
+      "2": "Sekstant nazwano od przyrządu, którym żeglarze mierzyli wysokość gwiazd."
+    },
+    "83": {
+      "0": "Luneta",
+      "1": "Lunetę",
+      "2": "Lunetę nazwano od najważniejszego przyrządu astronomów."
+    },
+    "84": {
+      "0": "Trójkąt",
+      "1": "Trójkąt",
+      "2": "W Trójkącie jest galaktyka, którą w bardzo ciemną noc widać bez teleskopu."
+    },
+    "85": {
+      "0": "Trójkąt Południowy",
+      "1": "Trójkąt Południowy",
+      "2": "Trójkąt Południowy jest jaśniejszy od swojego północnego brata."
+    },
+    "86": {
+      "0": "Ryba Latająca",
+      "1": "Rybę Latającą",
+      "2": "Ryba Latająca wyskakuje z wody na południowym niebie."
+    },
+    "87": {
+      "0": "Lisek",
+      "1": "Liska",
+      "2": "W Lisku jest mgławica w kształcie hantli."
     }
   },
   "QUIZ": {
@@ -570,7 +925,10 @@
       "4": "A teraz dziesiątkami: dziesięć, dwadzieścia, trzydzieści…",
       "5": "Teraz na niebie jest dużo gwiazd i nie ma na nich liczb. Gwiazdy gwiazdozbioru są trochę większe od pozostałych. Znajdź je i połącz palcem!",
       "6": "Gwiazd na niebie jest więcej, a gwiazdy gwiazdozbioru nie są już takie duże. Patrz uważnie!",
-      "7": "Najtrudniejsze niebo: gwiazdy gwiazdozbioru są tylko odrobinę większe od pozostałych."
+      "7": "Najtrudniejsze niebo: gwiazdy gwiazdozbioru są tylko odrobinę większe od pozostałych.",
+      "8": "Statek leci w głęboki kosmos! Teraz gwiazdy są mniejsze i słabsze — przyglądaj się uważniej.",
+      "9": "Uwaga na radary! Wszystkie gwiazdy wokół migoczą, ale gwiazdy twojego gwiazdozbioru pulsują trochę jaśniej niż inne.",
+      "10": "Przed nami kosmiczne mgławice! Powolne chmurki płyną po niebie i chowają część gwiazd — poczekaj, aż się przejaśni, albo zgadnij, gdzie jest gwiazda."
     }
   },
   "sun": "Słońce",
@@ -621,6 +979,18 @@
       "1": "W tym gwiazdozbiorze {stars}. Migoczą — dotknij każdej.",
       "2": "są {stars} gwiazdy",
       "3": "jest {stars} gwiazd"
-    }
+    },
+    "facts": [
+      "Światło Słońca leci do Ziemi około ośmiu minut.",
+      "Gwiazda Polarna prawie nie porusza się po niebie, dlatego od dawna wskazywała północ.",
+      "Rok świetlny to odległość, którą światło pokonuje w rok, a nie czas.",
+      "Gwiazdy migoczą, bo ich światło przechodzi przez niespokojne powietrze Ziemi.",
+      "Nasze Słońce to też gwiazda — po prostu jest bardzo blisko nas.",
+      "Mgławice to ogromne chmury gazu i pyłu, w których rodzą się nowe gwiazdy.",
+      "Kolor gwiazdy mówi, jak jest gorąca: niebieskie są gorętsze od czerwonych.",
+      "Droga Mleczna to nasza Galaktyka, są w niej setki miliardów gwiazd.",
+      "W ciemną noc bez teleskopu można zobaczyć kilka tysięcy gwiazd.",
+      "Astronomowie umówili się, że na całym niebie jest 88 gwiazdozbiorów."
+    ]
   }
 }

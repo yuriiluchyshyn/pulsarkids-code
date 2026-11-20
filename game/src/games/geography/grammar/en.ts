@@ -1,6 +1,6 @@
 import { COUNTRIES as LIST } from '@/games/geography/content/countries';
 import { BIOME_ANIMALS, CONTINENT_ANIMALS, DAY_NIGHT as DAY_NIGHT_LIST, TIME_SHIFTS } from '@/games/geography/content/data';
-import { cap, flagHelp } from '@/games/geography/grammar/shared';
+import { cap, flagHelp, worldTexts } from '@/games/geography/grammar/shared';
 import type { GeographyTexts } from '@/games/geography/grammar/types';
 import { flagDesign } from '@/games/geography/content/flagDesign';
 import { fill } from '@/core/language/fill';
@@ -38,7 +38,13 @@ const kyivAt = Object.fromEntries(DAY_NIGHT_LIST.map((q) => [q.id, q.kyiv]));
 const shiftOf = Object.fromEntries(TIME_SHIFTS.map((t) => [t.id, t]));
 const hours = (n: number) => `${n} ${n === 1 ? J.hours[1] : J.hours[2]}`;
 
+
+/** «Вгадай прапор»: a country's capital, language and place in the world, with the flag's look in words. */
+const world = (id: string) =>
+  worldTexts(J.flags.world, id, { name: the(id), where: partOf(id), look: flagHelp(J.flags.design, flagDesign(id), LOOKS[id], fill(J.flags.hint, { id: cap(the(id)), id2: partOf(id) }))[1] });
+
 export const en: GeographyTexts = {
+  globe: { name: (id) => (J.globe.names as Record<string, string>)[id] ?? id, task: (key) => (J.globe.tasks as Record<string, { prompt: string; hints: string[]; facts: string[] }>)[key] },
   puzzle: (task) => (J.continents.tasks as unknown as Record<string, ReturnType<GeographyTexts['puzzle']>>)[task],
   cards: {
     title: J.cards.title,
@@ -70,6 +76,16 @@ export const en: GeographyTexts = {
     ask: (id) => fill(J.flags.ask, { id: the(id) }),
     hint: (id) => LOOKS[id] ?? fill(J.flags.hint, { id: cap(the(id)), id2: partOf(id) }),
     help: (id) => flagHelp(J.flags.design, flagDesign(id), LOOKS[id], fill(J.flags.hint, { id: cap(the(id)), id2: partOf(id) })),
+    capital: (id) => world(id).capital,
+    worldHelp: (id) => {
+      const [first, second] = world(id).help;
+      return [first, second, J.flags.design.two];
+    },
+    backAsk: J.flags.world.back,
+    backHelp: (id) => world(id).backHelp,
+    worldStories: (id) => world(id).stories,
+    introFirst: J.flags.world.first,
+    introExpert: J.flags.world.expert,
     stories: (id) => [
       fill(J.flags.stories[0], { id: the(id) }),
       LOOKS[id],

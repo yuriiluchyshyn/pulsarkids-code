@@ -21,6 +21,8 @@ export enum Mechanics {
   ColorMix = 'UI_COLOR_MIX',
   LetterGrid = 'UI_LETTER_GRID',
   WordSearch = 'UI_WORD_SEARCH',
+  VoiceRead = 'UI_VOICE_READ',
+  GlobeExplorer = 'UI_GLOBE_EXPLORER',
   StarPath = 'UI_STAR_PATH',
   /** «Склади Карту»: coloured pieces of a real map laid into their outlines. */
   MapOutlinePuzzle = 'UI_MAP_OUTLINE_PUZZLE',

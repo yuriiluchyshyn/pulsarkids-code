@@ -148,6 +148,10 @@ export async function buildCatalog() {
           return { ...own, grid: { cols: board.cols, cells: board.cells.map((cell, i) => (board.gaps.includes(i) ? '' : cell.label)) } };
         case 'UI_WORD_SEARCH':
           return { ...own, grid: { cols: board.cols, cells: board.letters } };
+        case 'UI_VOICE_READ':
+          return { ...own, caption: board.display };
+        case 'UI_GLOBE_EXPLORER':
+          return { ...own, emoji: '🌍', caption: board.names[board.targetId] };
         case 'UI_NUMBER_MAZE':
           return { ...own, grid: { cols: board.cols, cells: board.cells.map(String) } };
         case 'UI_STAR_PATH': {

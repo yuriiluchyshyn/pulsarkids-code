@@ -58,4 +58,14 @@ class AnalyticsTest {
     assertEquals(1, params.get("engagement_time_msec"));
     assertNull(Analytics.payload(batch, null).get("user_location"));
   }
+
+  @org.junit.jupiter.api.Test
+  void aPaidInvoiceIsAPurchaseWithNoOnesAddress() {
+    java.util.Map<String, Object> body = Analytics.purchase("in_9", "mum@example.com", 4500, "pln");
+    String json = Json.write(body);
+    assertTrue(json.contains("\"transaction_id\":\"in_9\""));
+    assertTrue(json.contains("\"value\":45.0") && json.contains("\"currency\":\"PLN\"") && json.contains("\"name\":\"purchase\""));
+    assertFalse(json.contains("mum@example.com"));
+    assertEquals(body.get("client_id"), Analytics.purchase("in_10", "MUM@example.com", 100, "pln").get("client_id"));
+  }
 }

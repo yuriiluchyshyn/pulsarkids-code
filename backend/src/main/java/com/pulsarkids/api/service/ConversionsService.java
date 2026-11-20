@@ -48,6 +48,13 @@ public class ConversionsService {
     Thread.ofVirtual().start(() -> send(body));
   }
 
+  /** A paid invoice: tell Meta (`Purchase`), when the API is configured. */
+  public void purchased(String invoiceId, String email, long amountMinor, String currency) {
+    if (invoiceId == null || !ready()) return;
+    Map<String, Object> body = MetaConversions.purchase(invoiceId, email, amountMinor, currency, System.currentTimeMillis() / 1000);
+    Thread.ofVirtual().start(() -> send(body));
+  }
+
   private void send(Map<String, Object> body) {
     String endpoint = setting(Vars.META_CAPI_ENDPOINT);
     String url = (endpoint == null ? GRAPH + setting(Vars.META_PIXEL_ID) + EVENTS : endpoint)
@@ -59,7 +66,7 @@ public class ConversionsService {
           .POST(HttpRequest.BodyPublishers.ofString(Json.write(body), StandardCharsets.UTF_8))
           .build();
       HttpResponse<String> res = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
-      if (res.statusCode() / 100 != 2) log.warn("Meta Conversions API refused CompleteRegistration: {} {}", res.statusCode(), res.body());
+      if (res.statusCode() / 100 != 2) log.warn("Meta Conversions API refused an event: {} {}", res.statusCode(), res.body());
     } catch (InterruptedException err) {
       Thread.currentThread().interrupt();
     } catch (Exception err) {

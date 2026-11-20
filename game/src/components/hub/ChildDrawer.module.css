@@ -41,11 +41,6 @@
   padding-right: 44px;
 }
 
-.avatar {
-  font-size: 3rem;
-  line-height: 1;
-}
-
 .identity {
   min-width: 0;
 }
@@ -158,4 +153,48 @@
   flex-direction: column;
   gap: 10px;
   margin-top: auto;
+}
+
+/* The six avatars to choose from (`ChildDrawer`). */
+.avatars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  justify-items: center;
+}
+
+.avatarChoice {
+  padding: 4px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.avatarChosen {
+  border-color: var(--accent);
+}
+
+/* The avatar at the top of the drawer: a button with a little pencil — it opens the avatar window. */
+.avatarButton {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.avatarEdit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.8rem;
 }

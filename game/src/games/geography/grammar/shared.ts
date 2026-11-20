@@ -1,5 +1,6 @@
 import { fill } from '@/core/language/fill';
 import { coloursOf, type FlagDesign } from '@/games/geography/content/flagDesign';
+import { landOf, sizeOf, type Land, type Size } from '@/games/geography/content/countryGeo';
 
 /** Small helpers for the per-language geography data, which is written as «a|b|c» strings. */
 
@@ -38,4 +39,47 @@ export function flagHelp(W: FlagHelpWords, design: FlagDesign | undefined, look:
   const stripes = design.layout === 'h' || design.layout === 'v' ? list(design.main.map((c) => W.colour[c][1])) : '';
   const made = [fill(W.layout[design.layout] ?? '', { list: stripes }), design.symbol ? W.symbol[design.symbol] : ''].filter(Boolean).join(' ');
   return [first, look ?? (made || fallback), W.two];
+}
+
+/** The words of «Вгадай прапор» about a country's place in the world (`flags.world` of each `geography.json`). */
+export interface WorldWords {
+  capital: string;
+  kind: Record<Land, string>;
+  where: string;
+  size: Record<Size, string>;
+  lang: string;
+  letter: string;
+  look: string;
+  back: string;
+  backTwo: string;
+  capitalStory: string;
+  langStory: string;
+  pool: string[];
+  backUnlocked: string;
+  first: string;
+  expert: string;
+  /** Every country: «capital|language (as the `lang` sentence wants it)|a fact about the capital». */
+  atlas: Record<string, string>;
+}
+
+/**
+ * What «Вгадай прапор» says of one country (PRD & Game Spec v2.5 §6–7), built the same way in every language:
+ * the three rungs of help for finding its flag (the capital; the land, the continent, the size and the language,
+ * with what the flag looks like; two flags left), the three for naming the country of a shown flag (the same, with
+ * the first letter of its name instead of the flag), and its facts — its capital first, then its language.
+ * `name` — as it stands in a sentence; `where` — the continent as `where` wants it; `look` — the flag's stripes and
+ * symbol in words (the second rung of `flagHelp`).
+ */
+export function worldTexts(W: WorldWords, id: string, c: { name: string; where: string; look: string }) {
+  const [capital, lang, fact] = (W.atlas[id] ?? '||').split('|');
+  const where = fill(W.where, { kind: W.kind[landOf(id)], where: c.where, size: W.size[sizeOf(id)] });
+  const speaks = fill(W.lang, { lang });
+  const letter = fill(W.letter, { letter: cap(c.name.replace(/^the /, ''))[0] });
+  const first = capital ? fill(W.capital, { capital }) : where;
+  return {
+    capital,
+    help: [first, `${where} ${speaks} ${fill(W.look, { look: c.look })}`.trim(), ''] as [string, string, string],
+    backHelp: [first, `${where} ${speaks} ${letter}`, W.backTwo] as [string, string, string],
+    stories: [fill(W.capitalStory, { name: c.name, capital, fact }).trim(), fill(W.langStory, { lang }), ...W.pool],
+  };
 }

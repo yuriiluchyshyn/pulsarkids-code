@@ -452,7 +452,10 @@
     "voiceIsOff": "Głos wyłączony",
     "hideTts": "Ukryj przyciski głośnika",
     "ttsHidden": "Przyciski głośnika ukryte",
-    "switchPlayer": "Zmień gracza"
+    "switchPlayer": "Zmień gracza",
+    "avatar": "Wybierz swojego bohatera",
+    "avatarPick": "Wybierz tego bohatera",
+    "avatarChange": "Zmień awatar"
   },
   "goal": {
     "reached": "Osiągnięty! 🎁",
@@ -487,7 +490,7 @@
     "how": {
       "UI_GRID_CHOICE": "Żeby odpowiedzieć, dotknij właściwej karty.",
       "UI_DRAG_MATCH": "Przeciągnij każdą kartę na jej miejsce. Albo dotknij karty, a potem miejsca dla niej.",
-      "UI_CHRONO_SEQUENCE": "Dotknij dwóch kart, żeby zamienić je miejscami. Kiedy wszystko jest po kolei, naciśnij „Gotowe”.",
+      "UI_CHRONO_SEQUENCE": "Przeciągnij kartę na jej miejsce na osi czasu — albo dotknij karty, a potem miejsca. Zacznij od pierwszej!",
       "UI_MAP_PUZZLE": "Przeciągnij na mapę albo po prostu dotknij właściwego miejsca na niej.",
       "UI_BALANCE_SCALE": "Przeciągnij odważnik na prawą szalkę wagi.",
       "UI_SORTER_BINS": "Przeciągnij przedmiot we właściwe miejsce — albo po prostu dotknij tego miejsca.",
@@ -501,7 +504,9 @@
       "UI_COLOR_MIX": "Dotknij tubki — do miski spadnie kropla, a miska od razu pokaże, co wyszło. Dotknij miski, żeby zabrać ostatnią kroplę, albo kropli pod nią, żeby zabrać właśnie tę.",
       "UI_LETTER_GRID": "Przeciągnij każdą literę na jej miejsce w tabeli. Albo dotknij litery, a potem pustej kratki.",
       "UI_WORD_SEARCH": "Przesuń palcem po słowie — od pierwszej litery do ostatniej. Albo dotknij pierwszej litery, a potem ostatniej.",
-      "UI_STAR_PATH": "Dotknij gwiazdy na końcu promienia, żeby iść dalej."
+      "UI_STAR_PATH": "Dotknij gwiazdy na końcu promienia, żeby iść dalej.",
+      "UI_VOICE_READ": "Dotknij mikrofonu i przeczytaj na głos, co jest napisane. Gdy skończysz, dotknij „Gotowe” albo po prostu pomilcz.",
+      "UI_GLOBE_EXPLORER": "Obróć globus palcem, przybliż dwoma i dotknij właściwej wody."
     },
     "game": {
       "tts": "Nie wiesz, co tu jest napisane? Dotknij głośnika, a przeczytam!",
@@ -737,6 +742,26 @@
       "learning": "🎓 Nauka i gra",
       "time": "⏳ Czas przed ekranem i odpoczynek",
       "companion": "🎧 Towarzysz i dźwięk"
+    },
+    "interfaceTips": {
+      "title": "💡 Podpowiedzi interfejsu",
+      "hint": "Wyskakujące podpowiedzi „co gdzie nacisnąć” podczas pierwszych gier. Domyślnie wyłączone. Pomoc po błędach w zadaniu działa zawsze.",
+      "off": "Wyłączone",
+      "on": "Pokazuj"
+    },
+    "access": {
+      "title": "♿ Dostępność",
+      "mic": {
+        "title": "🎙️ Mikrofon",
+        "hint": "Pozwala grom w czytanie na głos («Czytajek») słyszeć głos dziecka. Nagranie trafia do sprawdzenia wymowy i jest od razu usuwane — nigdzie się go nie przechowuje. Bez zgody gra poprosi dziecko, by przyszło do ciebie.",
+        "off": "Zabronione",
+        "on": "Dozwolone"
+      }
+    },
+    "country": {
+      "title": "🌍 Kraj dziecka",
+      "hint": "Gry wcześniej pokazują „swoje” morza, rzeki i miejsca tego kraju.",
+      "auto": "Jak u rodzica: {name}"
     }
   },
   "cm": {
@@ -800,7 +825,8 @@
       "next": "Następny poziom!",
       "again": "Jeszcze raz!",
       "exit": "Do przygód",
-      "residentBig": "Dorosły mieszkaniec planety {planet}, z koroną:"
+      "residentBig": "Dorosły mieszkaniec planety {planet}, z koroną:",
+      "replay": "Świetny trening! Skarby tego poziomu są już twoje — ruszajmy dalej, do nowych poziomów!"
     },
     "moduleNotFound": "Nie znaleziono modułu 🙈",
     "back": "Wróć do przygód",
@@ -1008,7 +1034,6 @@
     "oldest": "najdawniejsze",
     "newest": "najnowsze",
     "seqGuide": "Podpowiedź: cała kolejność po kolei",
-    "checkOrder": "Sprawdź kolejność",
     "silhouette": "Sylwetka: {figure}",
     "shape": "Figura",
     "fuel": "Paliwo {pct}%",
@@ -1067,7 +1092,11 @@
       "evening": "wieczór",
       "label": "Pasek doby"
     },
-    "mapBoard": "Mapa z konturami na elementy"
+    "mapBoard": "Mapa z konturami na elementy",
+    "place": "Miejsce {n} na osi czasu",
+    "tray": "Karty do ułożenia",
+    "globe": "Globus: obracaj palcem, przybliżaj dwoma",
+    "globeReset": "🔍 Zwykły rozmiar"
   },
   "map": {
     "north_america": "Ameryka Północna",
@@ -1412,5 +1441,25 @@
   },
   "printables": {
     "link": "Karty do druku"
+  },
+  "voiceRead": {
+    "record": "Czytaj",
+    "done": "Gotowe",
+    "listening": "Słucham…",
+    "checking": "Sprawdzam…",
+    "micBlocked": "Przeglądarka nie daje mikrofonu. Poproś dorosłego, by zezwolił na mikrofon dla tej strony w ustawieniach telefonu.",
+    "gate": {
+      "title": "Zawołaj rodzica",
+      "child": "Żeby czytać na głos, potrzebny jest mikrofon. Podejdź do mamy albo taty — tylko oni mogą na niego zezwolić.",
+      "parentsTitle": "Dla rodziców",
+      "parents": {
+        "step1": "Otwórz panel rodzica (parents.pulsarkids.com) albo dotknij „Dla rodziców” w menu gry.",
+        "step2": "Wybierz dziecko i znajdź sekcję „♿ Dostępność”.",
+        "step3": "W punkcie „🎙️ Mikrofon” dotknij „Dozwolone” i zapisz.",
+        "step4": "Wróć do gry — gdy telefon zapyta o mikrofon, zezwól."
+      },
+      "privacy": "Nagranie trafia tylko do sprawdzenia wymowy i jest od razu usuwane — nigdzie się go nie przechowuje.",
+      "back": "Rozumiem"
+    }
   }
 }

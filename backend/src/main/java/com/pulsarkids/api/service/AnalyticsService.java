@@ -12,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -51,6 +52,17 @@ public class AnalyticsService {
 
   public void forward(Analytics.Batch batch, String country) {
     if (batch.empty() || !ready()) return;
+    post(Analytics.payload(batch, country));
+  }
+
+  /** A paid invoice, from Stripe's webhook (`purchase`). */
+  public void purchased(String invoiceId, String email, long amountMinor, String currency) {
+    if (invoiceId == null || !ready()) return;
+    Map<String, Object> body = Analytics.purchase(invoiceId, email, amountMinor, currency);
+    Thread.ofVirtual().start(() -> post(body));
+  }
+
+  private void post(Map<String, Object> body) {
     String endpoint = setting(Vars.GA_ENDPOINT);
     String url = (endpoint == null ? COLLECT_URL : endpoint)
         + "?" + MEASUREMENT_ID + "=" + URLEncoder.encode(setting(Vars.GA_MEASUREMENT_ID), StandardCharsets.UTF_8)
@@ -59,7 +71,7 @@ public class AnalyticsService {
       HttpRequest request = HttpRequest.newBuilder(URI.create(url))
           .timeout(TIMEOUT)
           .header(CONTENT_TYPE, JSON_TYPE)
-          .POST(HttpRequest.BodyPublishers.ofString(Json.write(Analytics.payload(batch, country)), StandardCharsets.UTF_8))
+          .POST(HttpRequest.BodyPublishers.ofString(Json.write(body), StandardCharsets.UTF_8))
           .build();
       HttpResponse<Void> res = HTTP.send(request, HttpResponse.BodyHandlers.discarding());
       if (res.statusCode() / 100 != 2) log.warn("Google Analytics refused events: {}", res.statusCode());

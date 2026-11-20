@@ -1,0 +1,21 @@
+/* The child's avatar (`ChildAvatar.tsx`): a round plate in the theme's colour, the child standing in it. */
+.plate {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--primary) 35%, #fff), var(--primary));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 50%, #fff);
+}
+
+.img {
+  position: absolute;
+  bottom: -4%;
+  left: 50%;
+  width: 104%;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}

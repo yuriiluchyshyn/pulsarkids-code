@@ -179,6 +179,10 @@ CREATE TABLE IF NOT EXISTS wk_feedback_replies (
 -- Where a new account came from: the utm_* labels of the link that
 -- brought the parent (see source.js). NULL = registered without one.
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS signup_source TEXT;
+-- The country the parent signed up from (GeoIp, ISO 3166-1 alpha-2): what a child's country is until chosen.
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS country TEXT;
+-- The child's country, chosen by the parent (ISO alpha-2); NULL — the parent's. The games make its waters, rivers… come sooner.
+ALTER TABLE wk_child_settings ADD COLUMN IF NOT EXISTS country TEXT;
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS signup_medium TEXT;
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS signup_campaign TEXT;
 -- The owner's own links and the visits by them (see marketing.js).

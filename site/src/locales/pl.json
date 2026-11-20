@@ -313,6 +313,8 @@
       "UI_CHRONO_SEQUENCE": "ułożyć karty we właściwej kolejności",
       "UI_LETTER_GRID": "ustawić litery na swoich miejscach w tabeli",
       "UI_WORD_SEARCH": "znaleźć słowa ukryte w tabeli liter",
+      "UI_VOICE_READ": "przeczytać na głos litery, sylaby, słowa i zdania do mikrofonu",
+      "UI_GLOBE_EXPLORER": "znaleźć oceany, morza, cieśniny i rzeki na globusie 3D",
       "UI_BUBBLE_POP": "przebijać bańki we właściwej kolejności",
       "UI_PIE_PAINT": "zamalować właściwą część pizzy",
       "UI_COLOR_MIX": "kapać farby do miski, aż będzie w kolorze wzoru",

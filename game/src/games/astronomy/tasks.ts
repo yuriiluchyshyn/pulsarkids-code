@@ -1,10 +1,12 @@
+import { RECALL_WINDOW, composeLevel, oneFromEach } from '@/core/game/engine/recall';
+import { taskKey } from '@/core/game/engine/LevelEngine';
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { Card, DotStar, TemplatePayload } from '@/core/game/templates/types';
 import { shuffle } from '@/core/utils/random';
 import { factPool } from '../shared/facts';
 import { card, templateTask, withDistractors, type GameTasks } from '../shared/templateModule';
-import { type Planet, PLANETS, LINE_UPS, BY_SIZE, FEATURES, FEATURES_PER_STEP, planet, type Figure, type Labels, SKY_STEPS, FIND_STEPS, FIND_TIERS, FIGURES } from './content/data';
+import { type Planet, PLANETS, LINE_UPS, BY_SIZE, FEATURES, FEATURES_PER_STEP, planet, type Figure, type Labels, SKY_STEPS, FIGURES, findAt, type FindTask } from './content/data';
 import { PLANET_QUIZ, QUIZ_PER_STEP } from './content/planetQuiz';
 import { astronomyTexts } from './grammar';
 import type { AstronomyTexts } from './grammar/types';
@@ -45,6 +47,7 @@ function lineUp(kind: 'sun' | 'size', order: Planet[], places: number[], step: n
       initial: scramble(row.map((p) => p.id)),
       orientation: 'horizontal',
       ends: words.ends,
+      timelineTheme: 'space_orbit',
       // The help: the whole row, each planet in its own colours — the Sun first when counting from it.
       guide: kind === 'sun' ? [card('sun', '☀️', T.sun), ...PLANETS.map((p) => planetCard(p, T))] : BY_SIZE.map((p) => planetCard(p, T)),
       hint: kind === 'sun' ? T.lineUp.sun.hint(name(row[0]), PLANETS.map(name).join(', ')) : T.lineUp.size.hint(name(row[0]), name(row[row.length - 1])),
@@ -142,8 +145,8 @@ function skyTask(figure: Figure, labels: Labels, step: number, T: Texts) {
           : T.sky.hint(text[0], text.slice(1, 4).join(', ')),
     },
     step,
-    // About this very constellation — never a general fact about the sky.
-    factPool(T.sky.is(at), T.figure(at).fact),
+    // About this very constellation first, then what is true of every star (Bugfix & Game Spec v2.0 §6).
+    factPool(T.sky.is(at), T.figure(at).fact, T.find.facts),
   );
 }
 
@@ -170,39 +173,66 @@ function decoysFor(figure: Figure, count: number, seed: number): { x: number; y:
   return out;
 }
 
-/** «Знайди сузір’я»: the figure without labels, among other stars. */
-function findTask(figure: Figure, tier: number, step: number, T: Texts) {
+/** The stars around a figure in one sky are always the same: worked out once. */
+const DECOYS = new Map<string, { x: number; y: number }[]>();
+function decoysOf(task: FindTask): { x: number; y: number }[] {
+  const key = `${task.figure.name}:${task.tier}`;
+  let out = DECOYS.get(key);
+  if (!out) {
+    const at = FIGURES.indexOf(task.figure);
+    out = decoysFor(task.figure, task.decoys, (at + 1) * 97 + [...task.tier].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7));
+    DECOYS.set(key, out);
+  }
+  return out;
+}
+
+/** «Знайди сузір’я»: the figure without labels, among other stars, in the sky of its sector. */
+function findTask(task: FindTask, step: number, T: Texts) {
+  const { figure, ratio, look } = task;
   const at = FIGURES.indexOf(figure);
-  const { decoys, ratio } = FIND_TIERS[tier];
   return templateTask(
-    `find:${figure.name}:${tier}`,
+    `find:${figure.name}:${task.tier}`,
     T.find.ask(at),
     {
       template: Mechanics.DotToDot,
       stars: figure.stars.map(([x, y], i) => ({ x, y, label: String(i + 1) })),
       figure: { name: T.figure(at).name, emoji: figure.emoji },
-      find: { decoys: decoysFor(figure, decoys, (FIGURES.indexOf(figure) + 1) * 97 + tier * 13), ratio },
+      find: { decoys: decoysOf(task), ratio, look },
       hint: T.find.hint(at, figure.stars.length),
     },
     step,
-    factPool(T.sky.is(at), T.figure(at).fact),
+    factPool(T.sky.is(at), T.figure(at).fact, T.find.facts),
   );
+}
+
+/** The tasks a step opens: three labelled constellations on the first steps, three to find after them. */
+function openedAt(step: number, T: Texts): Tasks {
+  if (step < 1) return [];
+  if (step <= SKY_STEPS.length) return SKY_STEPS[step - 1].map(([figure, labels]) => skyTask(figure, labels, step, T));
+  return findAt(step).map((task) => findTask(task, step, T));
 }
 
 /**
  * «Космічний Навігатор»: every step draws three new constellations — first by
  * the labels on their stars, then (after the last labelled step) by finding
- * them in a sky full of other stars.
+ * them in a sky full of other stars, sector after sector (Bugfix & Game Spec v2.0).
+ * A level: what this step opens, and one from each of the five steps behind (ПРАВИЛА_ІГОР.md, rule 1).
  */
+function skyLevel(step: number, count: number, config: Config): Tasks {
+  const T = astronomyTexts(config.lang);
+  const behind = Array.from({ length: RECALL_WINDOW }, (_, i) => shuffle(openedAt(step - 1 - i, T))).filter((list) => list.length > 0);
+  const older = shuffle(Array.from({ length: Math.max(0, step - 1 - RECALL_WINDOW) }, (_, i) => step - 1 - RECALL_WINDOW - i).slice(0, 4).flatMap((s) => openedAt(s, T)));
+  return composeLevel(shuffle(openedAt(step, T)), [...oneFromEach(behind, taskKey, count - Math.ceil(count / 2)), ...older], count, taskKey);
+}
+
+/** What a step can ask: its own tasks and those of the five steps behind — what extra tasks and the endless mode draw from. */
 function sky(step: number, config: Config): Tasks {
   const T = astronomyTexts(config.lang);
-  const labelled = SKY_STEPS.slice(0, step).flatMap((tasks) => tasks.map(([figure, labels]) => skyTask(figure, labels, step, T)));
-  const found = FIND_STEPS.slice(0, Math.max(0, step - SKY_STEPS.length)).flatMap((tasks) => tasks.map(([figure, tier]) => findTask(figure, tier, step, T)));
-  return [...labelled, ...found];
+  return Array.from({ length: RECALL_WINDOW + 1 }, (_, i) => openedAt(step - i, T)).flat();
 }
 
 /** Task generators of every game, by game id (the cards are in `config.ts`). */
 export const TASKS: Record<string, GameTasks> = {
   planets: { pool: planets },
-  constellations: { pool: sky },
+  constellations: { pool: sky, level: skyLevel },
 };

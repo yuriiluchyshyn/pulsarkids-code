@@ -1,6 +1,6 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import { V6_RELEASE, type GameCard, type SubjectDef } from '../shared/templateModule';
-import { FIND_STEPS, SKY_STEPS } from './content/data';
+import { SKY_LAST_STEP, SKY_STEPS } from './content/data';
 import { QUIZ_STEPS } from './content/planetQuiz';
 import { QUIZ_FROM } from './tasks';
 import { astronomyTexts } from './grammar';
@@ -48,8 +48,9 @@ export const GAMES: GameCard[] = [
     intro: J.GAMES.constellations.intro,
     introFor: (step, lang) => astronomyTexts(lang).introFor.constellations(step, SKY_STEPS.length),
     langs: astronomyTexts.langs,
-    steps: SKY_STEPS.length + FIND_STEPS.length,
-    difficulty: [1, 2],
+    // 15 labelled steps, then the search in four skies up to step 200 (Bugfix & Game Spec v2.0 §3).
+    steps: SKY_LAST_STEP,
+    difficulty: [1, 3],
     publishDate: V6_RELEASE,
     tasksPerLevel: 5,
     mechanics: Mechanics.ChronoSequence,

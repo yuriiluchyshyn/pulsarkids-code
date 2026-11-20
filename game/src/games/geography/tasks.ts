@@ -2,8 +2,6 @@ import { beat } from '@/core/game/hints/script';
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { TemplatePayload } from '@/core/game/templates/types';
-import { OCEANS } from '@/core/game/templates/worldMap';
-import { common } from '@/core/language/marks';
 import { shuffle } from '@/core/utils/random';
 import { card, templateTask, unlocked, withDistractors, type GameTasks } from '../shared/templateModule';
 import { COUNTRIES, type Country } from './content/countries';
@@ -11,71 +9,141 @@ import type { PackMapPuzzle } from '@/core/game/content/pack';
 import { own } from '@/core/language/marks';
 import { TASKS as PUZZLES } from './content/continents';
 import { paintOf } from './content/mapLooks';
-import { BIOMES, BIOME_ANIMALS, CAPITAL_OF, LANDMARKS, OCEAN_PLACES, SEAS, type Biome, type BiomeAnimal, type BiomeId, type OceanPart } from './content/data';
-import { MORE_OCEAN_PLACES, MORE_SEAS, RIVERS, SHORES } from './content/moreOceans';
+import { BIOMES, BIOME_ANIMALS, CAPITAL_OF, LANDMARKS, type Biome, type BiomeAnimal, type BiomeId } from './content/data';
 import { MORE_BIOME_ANIMALS } from './content/moreAnimals';
 import { RECALL_WINDOW, composeLevel, oneFromEach } from '@/core/game/engine/recall';
+import { STREAK_UNLOCK } from '@/core/game/engine/streak';
 import { taskKey } from '@/core/game/engine/LevelEngine';
 import { asCue } from '@/core/game/cues/cues';
 import { factPool } from '../shared/facts';
+import { GLOBE_TASKS, type GlobeTask } from './content/globe';
 import { geographyTexts } from './grammar';
 import type { GeographyTexts } from './grammar/types';
 
-type Config = Pick<TaskConfig, 'lang'>;
+type Config = Pick<TaskConfig, 'lang' | 'country'>;
 type Tasks = TaskInstance<TemplatePayload>[];
 const byId = <T extends { id: string }>(a: T, b: T) => a.id === b.id;
 
-/** New flags introduced on each path step — the "new" half of a level. */
-const FLAGS_PER_STEP = 5;
+/** «Вгадай прапор» (PRD & Game Spec v2.5 §8): six flags are met on the first step, one more on every next one. */
+const FIRST_FLAGS = 6;
+/** The step on which the last flag is met. */
+const LAST_NEW_STEP = COUNTRIES.length - FIRST_FLAGS + 1;
+/** The marathon at the end of the path: every flag met, the look-alikes asked side by side. */
+const EXPERT_STEPS = 23;
+export const FLAG_STEPS = LAST_NEW_STEP + EXPERT_STEPS;
+/** The first step of the marathon. */
+export const FLAG_EXPERT_FROM = LAST_NEW_STEP + 1;
 
-/** Ten ways to confirm a flag, so a familiar one is not always met the same way. */
-export const FLAG_STEPS = Math.ceil(COUNTRIES.length / FLAGS_PER_STEP);
+/** Flags easy to take for one another — asked together in the marathon, and offered side by side there. */
+// prettier-ignore
+const LOOKALIKES: string[][] = [
+  ['ro', 'td', 'ad', 'md'], ['id', 'mc', 'pl', 'sg'], ['ie', 'ci', 'it', 'ne', 'in'], ['no', 'is', 'dk', 'fi', 'se'],
+  ['nl', 'lu', 'fr', 'py', 'hr'], ['au', 'nz', 'tv', 'fj'], ['ve', 'ec', 'co'], ['sn', 'ml', 'gn', 'cm'], ['ht', 'li'],
+  ['ae', 'kw', 'jo', 'sd'], ['qa', 'bh'], ['ye', 'eg', 'sy', 'iq'], ['ni', 'hn', 'sv', 'gt', 'ar'], ['cz', 'ph', 'bs', 'cu'],
+  ['my', 'us', 'lr'], ['gh', 'bo', 'et', 'gw'], ['sk', 'si', 'rs'], ['be', 'de'], ['tr', 'tn'], ['lt', 'mm'],
+];
+const lookalikesOf = (id: string) => LOOKALIKES.find((group) => group.includes(id)) ?? [];
 
+/** How many flags are met by a step. */
+const metBy = (step: number) => Math.min(COUNTRIES.length, FIRST_FLAGS + Math.max(0, step - 1));
+/** The flags a step meets for the first time: six on the first, one on every next, none in the marathon. */
+const newAt = (step: number): Country[] =>
+  step < 1 ? [] : step === 1 ? COUNTRIES.slice(0, FIRST_FLAGS) : step <= LAST_NEW_STEP ? [COUNTRIES[FIRST_FLAGS + step - 2]] : [];
+
+type FlagConfig = Pick<TaskConfig, 'lang' | 'streaks'>;
+/** Countries whose flag was found three times in a row, on three steps — their flag can be asked the other way round. */
+const backOpen = (config: FlagConfig) => (country: Country) => (config.streaks?.[country.id] ?? 0) >= STREAK_UNLOCK;
+
+/** Six answers: the right one, then (in the marathon) its look-alikes, then any others met so far. */
+function sixOf(country: Country, known: readonly Country[], step: number): Country[] {
+  const alike = step >= FLAG_EXPERT_FROM ? shuffle(known.filter((c) => c.id !== country.id && lookalikesOf(country.id).includes(c.id))) : [];
+  const rest = shuffle(known.filter((c) => c.id !== country.id && !alike.includes(c)));
+  return shuffle([country, ...[...alike, ...rest].slice(0, 5)]);
+}
+
+/** Type A (§6.1): the name is said, the child finds its flag among six. Its answer counts towards the streak. */
 function flagTask(country: Country, known: readonly Country[], step: number, T: GeographyTexts): TaskInstance<TemplatePayload> {
-  return templateTask(
+  const task = templateTask(
     `flag:${country.id}`,
     T.flags.ask(country.id),
     {
       template: Mechanics.GridChoice,
       cols: 3,
       // No name and no speaker on a flag: saying it would give the answer away.
-      options: withDistractors(country, known, 6, byId).map((c) => card(c.id, c.flag)),
+      options: sixOf(country, known, step).map((c) => card(c.id, c.flag)),
       correctId: country.id,
       hint: T.flags.hint(country.id),
-      // Three steps of help (PRD v4.1 §3.2), one more with every slip: the colours, then the stripes and symbol — every
-      // flag still on the board — and only on the third two flags are left.
-      hints: T.flags.help(country.id).map((text) => beat(text)),
+      // Three rungs, one more with every slip: the capital, then the land, the continent, the language and the
+      // flag's look — every flag still on the board — and only on the third two flags are left.
+      hints: T.flags.worldHelp(country.id).map((text) => beat(text)),
       hintsAfter: 1,
       hintsTrim: [null, null, 'two'],
     },
     step,
-    factPool(...T.flags.stories(country.id)),
+    factPool(T.flags.worldStories(country.id)),
+  );
+  return { ...task, streak: country.id };
+}
+
+/** Type B (§6.2): a flag is shown, the child picks its country among six names, each with its own speaker. */
+function backTask(country: Country, known: readonly Country[], step: number, T: GeographyTexts): TaskInstance<TemplatePayload> {
+  return templateTask(
+    `flagback:${country.id}`,
+    T.flags.backAsk,
+    {
+      template: Mechanics.GridChoice,
+      cols: 2,
+      stimulus: { emoji: country.flag },
+      options: sixOf(country, known, step).map((c) => card(c.id, undefined, T.country(c.id))),
+      correctId: country.id,
+      hints: T.flags.backHelp(country.id).map((text) => beat(text)),
+      hintsAfter: 1,
+      hintsTrim: [null, null, 'two'],
+    },
+    step,
+    factPool(T.flags.worldStories(country.id)),
   );
 }
 
-/** By the last step every flag is in play; the first steps still offer a full board. */
-const flagsKnownAt = (step: number) => COUNTRIES.slice(0, Math.max(12, step * FLAGS_PER_STEP));
+/** By the last steps every flag is in play; the first steps still offer a full board. */
+const flagsKnownAt = (step: number) => COUNTRIES.slice(0, Math.max(FIRST_FLAGS, metBy(step)));
 
-function flagsLevel(step: number, count: number, config: Config): Tasks {
+/**
+ * One level of «Вгадай прапор» (§8): half new — the flag this step meets, the other way round for flags whose streak
+ * was just reached, the flags of the two steps before —, half recalled — one flag met on each of the five steps
+ * behind, asked the other way round now and then where it may be. In the marathon the new half is a group of
+ * look-alike flags. Every direct answer counts towards its flag's streak; until it is reached, a flag is asked
+ * directly, so the child can win it on a new step.
+ */
+function flagsLevel(step: number, count: number, config: FlagConfig): Tasks {
   const T = geographyTexts(config.lang);
-  const start = (step - 1) * FLAGS_PER_STEP;
-  const windowStart = Math.max(0, start - RECALL_WINDOW * FLAGS_PER_STEP);
   const known = flagsKnownAt(step);
-  const tasks = (list: readonly Country[]) => shuffle(list).map((country) => flagTask(country, known, step, T));
+  const open = backOpen(config);
+  const direct = (c: Country) => flagTask(c, known, step, T);
+  const back = (c: Country) => backTask(c, known, step, T);
+  /** Either way round for a flag whose streak is reached, else directly. */
+  const anyWay = (c: Country) => (open(c) && Math.random() < 0.5 ? back(c) : direct(c));
+  const opened = shuffle(known.filter(open));
+
+  let fresh: Tasks;
+  if (step >= FLAG_EXPERT_FROM) {
+    const group = LOOKALIKES[(step - FLAG_EXPERT_FROM) % LOOKALIKES.length].map((id) => COUNTRIES.find((c) => c.id === id)).filter((c): c is Country => Boolean(c));
+    fresh = shuffle([...group.map(direct), ...group.filter(open).map(back)]);
+  } else {
+    fresh = [...newAt(step).map(direct), ...opened.slice(0, 2).map(back), ...newAt(step - 1).map(direct), ...newAt(step - 2).map(direct)];
+  }
   // One flag from each of the steps behind, the nearest first (ПРАВИЛА_ІГОР.md, rule 1); older ones only to top up.
-  const behind = Array.from({ length: (start - windowStart) / FLAGS_PER_STEP }, (_, i) => tasks(COUNTRIES.slice(start - (i + 1) * FLAGS_PER_STEP, start - i * FLAGS_PER_STEP)));
-  return composeLevel(
-    tasks(COUNTRIES.slice(start, start + FLAGS_PER_STEP)),
-    [...oneFromEach(behind, taskKey, count - Math.ceil(count / 2)), ...tasks(COUNTRIES.slice(0, windowStart))],
-    count,
-    taskKey,
-  );
+  const behind = Array.from({ length: RECALL_WINDOW }, (_, i) => newAt(step - 1 - i).map(anyWay)).filter((list) => list.length > 0);
+  const older = shuffle(known.filter((c) => !newAt(step).includes(c))).map(anyWay);
+  return composeLevel(fresh, [...oneFromEach(behind, taskKey, count - Math.ceil(count / 2)), ...older], count, taskKey);
 }
 
-function flags(step: number, config: Config): Tasks {
+/** Every task a step can ask — what the extra tasks of a level and the endless mode draw from. */
+function flags(step: number, config: FlagConfig): Tasks {
   const T = geographyTexts(config.lang);
   const known = flagsKnownAt(step);
-  return known.map((country) => flagTask(country, known, step, T));
+  const open = backOpen(config);
+  return [...known.map((c) => flagTask(c, known, step, T)), ...known.filter(open).map((c) => backTask(c, known, step, T))];
 }
 
 /** «Склади Карту» by the path step a task is new on. */
@@ -124,7 +192,8 @@ const cap = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
 
 /** Path lengths of the three games below — also what their unlocking is paced by. */
 export const BIOME_STEPS = 50;
-export const OCEAN_STEPS = 50;
+/** «Моря та океани»: the length of its path on the globe. */
+export const OCEAN_STEPS = 200;
 export const CAPITAL_STEPS = 50;
 
 /** Every dweller of the zones, in the order the path meets them. */
@@ -272,70 +341,69 @@ function biomes(step: number, config: Config): Tasks {
   return [...whereLives, ...whoLives, ...riddles, ...oddOnes, ...whichZone];
 }
 
-/** «Пливи до …» needs the ocean's name in the genitive. */
-const RIDDLE_STEPS = [1, 2, 3, 6, 9, 12, 15, 18];
-/** What a list has opened by `step`, arriving evenly from its first step to its last. */
-function arriving<T>(items: readonly T[], step: number, from: number, to: number): T[] {
-  if (step < from) return [];
-  return items.slice(0, Math.ceil((items.length * (Math.min(step, to) - from + 1)) / (to - from + 1)));
+/** The step a globe task opens on: sooner where the water is home. */
+const globeStep = (task: GlobeTask, home: string) => task.levelOverrides[home] ?? task.level;
+
+/** The pack's tasks by the step they open on, for each language (home waters move). */
+const GLOBE_BY_STEP = new Map<string, GlobeTask[][]>();
+/**
+ * The child's country (`TaskConfig.country`) — the parent's choice or where the account signed up — opens its own
+ * waters sooner. Not the language: a task is made in the language of the screen and once more in the voice's, and
+ * both must be the same task.
+ */
+function globeSteps(country: string | undefined): GlobeTask[][] {
+  const code = (country ?? '').toUpperCase();
+  let steps = GLOBE_BY_STEP.get(code);
+  if (!steps) {
+    steps = Array.from({ length: OCEAN_STEPS + 1 }, () => []);
+    for (const t of GLOBE_TASKS) steps[Math.min(OCEAN_STEPS, globeStep(t, code))].push(t);
+    GLOBE_BY_STEP.set(code, steps);
+  }
+  return steps;
 }
-/** Countries with one ocean at their shores, best-known first, with that ocean. */
-const SHORE_COUNTRIES = COUNTRIES.flatMap((c) => {
-  const ocean = Object.keys(SHORES).find((o) => SHORES[o].includes(c.id));
-  return ocean ? [{ country: c, ocean }] : [];
-});
+
+function globeTask(task: GlobeTask, step: number, T: GeographyTexts): TaskInstance<TemplatePayload> {
+  const words = T.globe.task(task.key);
+  const names = Object.fromEntries([task.target, ...task.near].map((id) => [id, T.globe.name(id)]));
+  return templateTask(
+    task.key,
+    words.prompt,
+    {
+      template: Mechanics.GlobeExplorer,
+      mode: task.mode,
+      targetId: task.target,
+      focus: task.focus,
+      zoom: task.zoom,
+      near: task.near,
+      names,
+      hints: words.hints.map((text) => beat(text)),
+      hintsAfter: 1,
+    },
+    step,
+    factPool(words.facts),
+  );
+}
 
 /**
- * Game 10 — «Моря та Океани Світу»: sail the ship to the right ocean. The map
- * stays the same; what is asked grows over fifty steps:
- *   1       the ocean by its name
- *   1–18    eight riddles about each ocean («до найбільшого океану»)
- *   4–50    seas and gulfs: which ocean is this a part of
- *   7–50    famous places: in which ocean is it
- *   10–50   countries: which ocean washes its shores
- *   20–50   rivers: which ocean does its water run to
- * What is told afterwards is always about the very thing that was asked.
+ * «Моря та океани» on the 3D globe (`content/globe.ts`, the pack `Docs/games/implemented/моря_та_океани/`):
+ * 200 steps — the five oceans, the history of their discovery, the famous seas, rivers and where they flow, straits
+ * and gulfs, the far seas, the little-known waters; which ocean a sea is part of, whose shores a water washes,
+ * which of two is bigger. A level: what this step opens, and one from each of the five steps behind.
  */
+function oceansLevel(step: number, count: number, config: Config): Tasks {
+  const T = geographyTexts(config.lang);
+  const steps = globeSteps(config.country);
+  const at = (s: number) => (s >= 1 ? shuffle(steps[s] ?? []).map((t) => globeTask(t, step, T)) : []);
+  const behind = Array.from({ length: RECALL_WINDOW }, (_, i) => at(step - 1 - i)).filter((list) => list.length > 0);
+  const older = Array.from({ length: Math.min(6, Math.max(0, step - 1 - RECALL_WINDOW)) }, (_, i) => at(step - 1 - RECALL_WINDOW - i)).flat();
+  return composeLevel(at(step), [...oneFromEach(behind, taskKey, count - Math.ceil(count / 2)), ...older], count, taskKey);
+}
+
+/** What a step can ask: its own and the five steps' behind — for the extra tasks of a level and the endless mode. */
 function oceans(step: number, config: Config): Tasks {
   const T = geographyTexts(config.lang);
-  const sail = (key: string, prompt: string, oceanId: string, facts: string | string[], clue?: string) =>
-    templateTask(
-      key,
-      prompt,
-      {
-        template: Mechanics.MapPuzzle,
-        layer: 'oceans',
-        mode: 'tap',
-        marker: card('ship', '⛵'),
-        targetId: oceanId,
-        hint: T.seas.hint(clue ?? T.ocean(oceanId).fact),
-      },
-      step,
-      facts,
-    );
-
-  const tasks: Tasks = OCEANS.map((o) => sail(`ocean:${o.id}`, T.seas.sailTo(o.id), o.id, T.ocean(o.id).pool));
-
-  for (const o of OCEANS) {
-    T.ocean(o.id).riddles.forEach((_, i) => {
-      if (step >= RIDDLE_STEPS[i]) tasks.push(sail(`ocean:riddle:${o.id}:${i}`, T.seas.riddleAsk(o.id, i), o.id, T.ocean(o.id).riddleFacts[i], T.seas.itIs(o.id)));
-    });
-  }
-
-  const part = (kind: 'sea' | 'place' | 'river') => (p: OceanPart) => {
-    const words = T.seas[kind](p.id);
-    // The hint is what every language says of the place; a sentence of one language's own stays in the fact.
-    return sail(`ocean:${kind}:${p.id}`, words.ask, p.ocean, words.fact, common(words.fact));
-  };
-  tasks.push(...arriving([...SEAS, ...MORE_SEAS], step, 4, OCEAN_STEPS).map(part('sea')));
-  tasks.push(...arriving([...OCEAN_PLACES, ...MORE_OCEAN_PLACES], step, 7, OCEAN_STEPS).map(part('place')));
-  tasks.push(
-    ...arriving(SHORE_COUNTRIES, step, 10, OCEAN_STEPS).map(({ country, ocean }) =>
-      sail(`ocean:shore:${country.id}`, T.seas.shoreAsk(country.id), ocean, T.seas.shoreYes(country.id, ocean), T.seas.itIs(ocean)),
-    ),
-  );
-  tasks.push(...arriving(RIVERS, step, 20, OCEAN_STEPS).map(part('river')));
-  return tasks;
+  const steps = globeSteps(config.country);
+  return Array.from({ length: RECALL_WINDOW + 1 }, (_, i) => steps[step - i] ?? []).flat().map((t) => globeTask(t, step, T));
 }
 
 /** The countries whose capital is asked about, in the order of the flags. */
@@ -417,6 +485,6 @@ export const TASKS: Record<string, GameTasks> = {
   flags: { pool: flags, level: flagsLevel },
   continents: { pool: continents },
   biomes: { pool: biomes },
-  oceans: { pool: oceans },
+  oceans: { pool: oceans, level: oceansLevel },
   capitals: { pool: capitals },
 };

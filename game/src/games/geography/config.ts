@@ -1,7 +1,7 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import { V4_RELEASE, type GameCard, type SubjectDef } from '../shared/templateModule';
 import { COUNTRIES } from './content/countries';
-import { FLAG_STEPS, PUZZLE_STEPS, BIOME_STEPS, OCEAN_STEPS, CAPITALS, CAPITAL_STEPS, ZONE_ANIMALS } from './tasks';
+import { FLAG_EXPERT_FROM, FLAG_STEPS, PUZZLE_STEPS, BIOME_STEPS, OCEAN_STEPS, CAPITALS, CAPITAL_STEPS, ZONE_ANIMALS } from './tasks';
 import { geographyTexts } from './grammar';
 import { fill } from '@/core/language/fill';
 import TEXTS from '@/locales/app/uk/games/geography.json';
@@ -31,12 +31,20 @@ export const GAMES: GameCard[] = [
     icon: '🚩',
     blurb: fill(J.GAMES.flags.blurb, { length: COUNTRIES.length }),
     intro: J.GAMES.flags.intro,
-    // One step per five flags: the whole world, best-known first.
+    introFor: (step, lang) => {
+      if (step === 1) return geographyTexts(lang ?? 'uk').flags.introFirst;
+      if (step === FLAG_EXPERT_FROM) return geographyTexts(lang ?? 'uk').flags.introExpert;
+      return undefined;
+    },
+    // Six flags on the first step, one more on every next, best-known first; the last steps are look-alike flags
+    // (PRD & Game Spec v2.5 §8). A flag found three times in a row on three steps is also asked the other way round.
     steps: FLAG_STEPS,
-    difficulty: 1,
+    difficulty: [1, 2],
     publishDate: V4_RELEASE,
     tasksPerLevel: 10,
     mechanics: Mechanics.GridChoice,
+    // The names of the countries, asked the other way round, carry a speaker each.
+    hasText: true,
   },
   {
     id: 'continents',
@@ -77,11 +85,13 @@ export const GAMES: GameCard[] = [
     icon: '⛵',
     blurb: J.GAMES.oceans.blurb,
     intro: J.GAMES.oceans.intro,
+    // 200 steps on the 3D globe (CR v5.6 §4, pack `Docs/games/implemented/моря_та_океани/`).
     steps: OCEAN_STEPS,
-    difficulty: 2,
+    difficulty: [2, 3],
     publishDate: V4_RELEASE,
     tasksPerLevel: 10,
-    mechanics: Mechanics.MapPuzzle,
+    mechanics: Mechanics.GlobeExplorer,
+    hasText: true,
   },
   {
     id: 'capitals',

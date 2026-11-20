@@ -1,3 +1,8 @@
+import { useState } from 'react';
+import { Modal } from '@/components/ui/Modal';
+import { cn } from '@/core/utils/cn';
+import { ChildAvatar } from '@/components/avatar/ChildAvatar';
+import { AVATARS, avatarOf } from '@/core/child/avatars';
 import { useT, useVoiceLang } from '@/core/translator';
 import { useBalance } from '@/core/child/world/useBalance';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -18,7 +23,6 @@ import { endDemo, goCreateAccount, useDemo } from '@/core/app/demo';
 import styles from './ChildDrawer.module.css';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
 
-const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 
 interface ChildDrawerProps {
   open: boolean;
@@ -38,6 +42,9 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
   const t = useT();
   const navigate = useNavigate();
   const profile = useGameStore((s) => s.profile);
+  const avatar = useGameStore((s) => avatarOf(s.treasures, s.profile.gender === 'boy' ? 'boy' : 'girl'));
+  const setAvatar = useGameStore((s) => s.setAvatar);
+  const [picking, setPicking] = useState(false);
   // What is in the purse now (earned − spent on the planet).
   const artifacts = useBalance();
   const milestones = useGameStore((s) => s.milestones);
@@ -79,6 +86,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
   // Portalled to <body>: the hub page is its own stacking context, so an
   // in-place drawer would slide UNDER the sticky play-time header.
   return createPortal(
+    <>
     <AnimatePresence>
       {open && (
         <motion.div
@@ -104,9 +112,21 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
             </button>
 
             <div className={styles.head}>
-              <span className={`${styles.avatar} emoji`} aria-hidden>
-                {AVATAR[profile.gender] ?? AVATAR.girl}
-              </span>
+              {/* The avatar is a button: it opens the window where the child picks who they are in the game. */}
+              <button
+                type="button"
+                className={styles.avatarButton}
+                onClick={() => {
+                  play('tap');
+                  setPicking(true);
+                }}
+                aria-label={t('drawer.avatarChange')}
+              >
+                <ChildAvatar size={72} />
+                <span className={styles.avatarEdit} aria-hidden>
+                  ✏️
+                </span>
+              </button>
               <div className={styles.identity}>
                 <div className={styles.name}>{profile.name}</div>
                 {profile.nickname && <div className={styles.nick}>@{profile.nickname}</div>}
@@ -214,7 +234,29 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
           </motion.aside>
         </motion.div>
       )}
-    </AnimatePresence>,
+    </AnimatePresence>
+      {/* Who the child is in the game: six cartoon children of the child's gender (the parent set it). */}
+      <Modal open={picking} onClose={() => setPicking(false)} title={t('drawer.avatar')} icon="🧒" raised>
+        <div className={styles.avatars}>
+          {AVATARS[profile.gender === 'boy' ? 'boy' : 'girl'].map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={cn(styles.avatarChoice, id === avatar && styles.avatarChosen)}
+              onClick={() => {
+                play('tap');
+                setAvatar(id);
+                setPicking(false);
+              }}
+              aria-label={t('drawer.avatarPick')}
+              aria-pressed={id === avatar}
+            >
+              <ChildAvatar id={id} size={88} />
+            </button>
+          ))}
+        </div>
+      </Modal>
+    </>,
     document.body,
   );
 }

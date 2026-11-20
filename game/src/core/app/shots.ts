@@ -40,6 +40,10 @@ export function startShots(): void {
         useGameStore.getState().setStep(module, sub, step, steps);
         setTimeout(() => go(`/play/${module}/${sub}`), 50);
       },
+      /** Put a counter of the guest's `progress` (a streak, a cue) — to show a game as a child who has played it sees it. */
+      progress(key: string, value: number) {
+        useGameStore.getState().setCueCount(key, value);
+      },
     },
   });
 }

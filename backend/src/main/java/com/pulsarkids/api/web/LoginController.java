@@ -70,6 +70,7 @@ public class LoginController extends ApiController {
 
   private ResponseEntity<Object> session(Parent user, boolean created, JsonNode body) {
     if (user.isDisabled()) throw new HttpError(ApiError.ACCOUNT_DISABLED);
+    accounts.rememberCountry(user, Requests.country(request));
     if (created) {
       String host = Requests.host(request);
       conversions.registered(user.getId(), user.getEmail(), MetaConversions.clean(Json.at(body, Fields.META)),

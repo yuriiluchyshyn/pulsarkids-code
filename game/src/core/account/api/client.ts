@@ -63,11 +63,20 @@ export interface QuickAccessTarget {
 
 export type QuickChoice = 'added' | 'declined';
 
+/** The server's word on one reading aloud: how it went, what was heard, and each syllable or word. */
+export interface ReadingVerdict {
+  status: 'CORRECT' | 'PARTIAL_ERROR' | 'RETRY_AUDIO';
+  transcript: string;
+  segments: { text: string; correct: boolean; heard: string }[];
+}
+
 async function request<T>(
   path: string,
-  { method = 'GET', body, token, keepalive, adminKey }: {
+  { method = 'GET', body, form, token, keepalive, adminKey }: {
     method?: string;
     body?: unknown;
+    /** A multipart body (a recording with its fields) instead of JSON. */
+    form?: FormData;
     token?: string | null;
     /** Admin panel calls authenticate with the shared admin key instead. */
     adminKey?: string;
@@ -85,7 +94,7 @@ async function request<T>(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(adminKey ? { 'x-admin-key': adminKey } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
       keepalive,
     });
   } catch {
@@ -216,6 +225,22 @@ export const api = {
       body: lang === 'uk' ? { text } : { text, lang },
     });
     return audio;
+  },
+
+  /**
+   * «Читайко»: how the child read `expected` aloud. `pcm` — 16 kHz mono 16-bit PCM; it is heard on the server and
+   * dropped there. 403 `mic_not_allowed` — no parent's permission for this child.
+   */
+  evaluateReading(token: string, reading: { pcm: Blob; expected: string; stage: string; syllables?: string[]; accepted?: string[]; lang: LangCode; childId?: string | null }) {
+    const form = new FormData();
+    form.append('audio', reading.pcm, 'reading.pcm');
+    form.append('expected', reading.expected);
+    form.append('stage', reading.stage);
+    if (reading.syllables?.length) form.append('syllables', JSON.stringify(reading.syllables));
+    if (reading.accepted?.length) form.append('accepted', JSON.stringify(reading.accepted));
+    form.append('lang', reading.lang);
+    if (reading.childId) form.append('childId', reading.childId);
+    return request<ReadingVerdict>('/api/v1/speech/evaluate-reading', { method: 'POST', token, form });
   },
 
   /** Whether the trial game speaks with the natural cloud voice (the owner's switch and key for it). */

@@ -10,11 +10,12 @@ import { LevelEngine, taskKey } from '@/core/game/engine/LevelEngine';
 import type { AnswerResult } from '@/core/game/engine/BaseGameEngine';
 import { useGameStore, type Arrival } from '@/core/child/store/useGameStore';
 import { keysOf } from '@/core/child/world/games';
-import { pathDone, subSteps } from '@/core/child/progress/path';
+import { pathDone, reachedStep, subSteps } from '@/core/child/progress/path';
 import { randInt } from '@/core/utils/random';
 import type { CurrencyId } from '@/core/game/content/currency';
 import { helpAfter, hintRung } from '@/core/game/hints/script';
 import { cueKey, cuesHidden, hasCues, nextKnown } from '@/core/game/cues/cues';
+import { nextStreak, streakKey, streaksOf } from '@/core/game/engine/streak';
 
 /**
  * Mistakes on a task before the helper appears (PRD §5). The helper is ONLY
@@ -78,6 +79,12 @@ export interface GameSession {
    */
   keysWon: number;
   earned: number;
+  /**
+   * The level replays a step passed before (or walked again after a parent moved the frontier back): it brings no
+   * artifacts, no gift and no chest — a reward of a step is handed out once (PRD & Game Spec v2.5 §3.2). The endless
+   * mode after a walked path is not a replay.
+   */
+  replay: boolean;
   hintUsedThisSession: boolean;
   registerSuccess: () => void;
   /** Reports a wrong attempt; the result says which sound/animation to play. */
@@ -116,7 +123,7 @@ function endlessTask(module: LearningModule, base: { subCategoryId: string; choi
  */
 export function drawCandidates(
   module: LearningModule,
-  base: { subCategoryId: string; step: number; choicesCount: number; currency?: CurrencyId },
+  base: { subCategoryId: string; step: number; choicesCount: number; currency?: CurrencyId; streaks?: Readonly<Record<string, number>>; country?: string },
   count: number,
   recall = true,
   langs: ContentLangs = { shown: DEFAULT_LANG, said: DEFAULT_LANG },
@@ -174,12 +181,26 @@ export function useGameSession(config: GameSessionConfig): GameSession {
   // One engine per level. Rebuilt only when the level itself changes.
   const engine = useMemo(() => {
     if (!module) return null;
-    const base = { subCategoryId, step, choicesCount: gridSize, currency };
+    // How well each streak of the game is known — read once, when the level is made (`core/game/engine/streak.ts`).
+    const streaks = streaksOf(useGameStore.getState().progress, moduleId, subCategoryId);
+    const state = useGameStore.getState();
+    const country = state.settings.country ?? state.parentCountry ?? undefined;
+    const base = { subCategoryId, step, choicesCount: gridSize, currency, streaks, country };
     return new LevelEngine<TaskInstance>({
       steps_count_default: levelSize,
       tasks: drawCandidates(module, base, levelSize, !free, langs, endless ? maxSteps : undefined),
     });
-  }, [module, subCategoryId, step, gridSize, levelSize, free, langs, endless, maxSteps]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the streaks are read once per level
+  }, [module, moduleId, subCategoryId, step, gridSize, levelSize, free, langs, endless, maxSteps]);
+
+  // Read when the level is made: has this step been passed already? (`reachedStep` — the furthest step ever reached.)
+  const replay = useMemo(
+    () => !free && !endless && step < reachedStep(useGameStore.getState().progress, moduleId, subCategoryId),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per level
+    [engine],
+  );
+  const replayRef = useRef(replay);
+  replayRef.current = replay;
 
   // The engine is mutable; `tick` re-renders after each transition.
   const [, setTick] = useState(0);
@@ -254,10 +275,26 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     [setCueCount],
   );
 
+  /**
+   * Remember how this showing of a streak task went: right the first time on a new step grows its streak, a first
+   * mistake puts it back. The repeat of a task missed earlier in the level counts for nothing.
+   */
+  const recordStreak = useCallback(
+    (clean: boolean) => {
+      const current = engine?.currentTask;
+      if (!current?.streak || engine?.isRepeatShowing) return;
+      const key = streakKey(moduleId, subCategoryId, current.streak);
+      const next = nextStreak(useGameStore.getState().progress[key], { clean, step });
+      if (next !== null) setCueCount(key, next);
+    },
+    [engine, moduleId, subCategoryId, step, setCueCount],
+  );
+
   /** Append one question the level does not ask yet. False once capped. */
   const appendFresh = useCallback((): boolean => {
     if (!engine || !module) return false;
-    const base = { subCategoryId, step, choicesCount: gridSize, currency };
+    const state = useGameStore.getState();
+    const base = { subCategoryId, step, choicesCount: gridSize, currency, country: state.settings.country ?? state.parentCountry ?? undefined };
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const index = engine.total + attempt;
       const [extra] = inLanguages(langs, (lang) => [endless ? endlessTask(module, { ...base, lang }, maxSteps, index) : module.generateTask({ ...base, lang, index })]);
@@ -279,6 +316,8 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     const current = engine.currentTask;
     if (!current || advancingRef.current) return null;
 
+    // Only the first slip on a task touches its streak.
+    if (mistakesRef.current === 0) recordStreak(false);
     const result = engine.submitAnswer(current.id, false);
     recordCue(false);
     const next = mistakesRef.current + 1;
@@ -292,7 +331,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     if (next > HINT_THRESHOLD) appendFresh();
     rerender();
     return result;
-  }, [engine, module, appendFresh, rerender, recordCue]);
+  }, [engine, module, appendFresh, rerender, recordCue, recordStreak]);
 
   const registerSuccess = useCallback(() => {
     if (!engine) return;
@@ -300,11 +339,14 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     if (advancingRef.current || !current) return;
     advancingRef.current = true;
 
+    recordStreak(mistakesRef.current === 0);
     engine.submitAnswer(current.id, true);
     setJustSolved(true);
     setSolvedCount((c) => c + 1);
-    setEarned((e) => e + current.reward);
-    awardArtifacts(current.reward);
+    // A step passed before is played for practice: its artifacts were handed out the first time.
+    const reward = replayRef.current ? 0 : current.reward;
+    setEarned((e) => e + reward);
+    awardArtifacts(reward);
     recordTaskComplete({ hintUsed: mistakesRef.current >= HINT_THRESHOLD });
     recordCue(mistakesRef.current === 0);
 
@@ -342,7 +384,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     } else {
       window.setTimeout(advance, ADVANCE_DELAY_MS);
     }
-  }, [engine, step, maxSteps, free, awardArtifacts, recordTaskComplete, recordCue, advanceStep, recordLevelComplete, moduleId, subCategoryId, rerender]);
+  }, [engine, step, maxSteps, free, awardArtifacts, recordTaskComplete, recordCue, recordStreak, advanceStep, recordLevelComplete, moduleId, subCategoryId, rerender]);
 
   const outroDone = useCallback(() => advanceRef.current?.(), []);
 
@@ -381,6 +423,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     arrived,
     keysWon,
     earned,
+    replay,
     hintUsedThisSession,
     registerSuccess,
     registerMistake,

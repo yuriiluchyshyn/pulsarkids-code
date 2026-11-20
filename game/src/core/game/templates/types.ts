@@ -287,6 +287,16 @@ export interface SequencePayload extends TemplateBase {
    * eight planets, for three planets to arrange).
    */
   guide?: Card[];
+  /**
+   * How the timeline is checked (UI Template & UX Spec v2.0 §3.3): `instant_slot` — every place takes only its own
+   * card, fixed at once; `full_timeline` — the whole line is filled, then read from its start. Default: instant for
+   * three cards or fewer, the whole line for more (`sequenceCheckMode`).
+   */
+  validationMode?: 'instant_slot' | 'full_timeline';
+  /** What each place of the axis is called, shown with the help (`Давнина` → `Наші дні`, `Крок 1: ґрунт`). */
+  nodes?: { slotLabel?: string }[];
+  /** How the axis is dressed: a portal of history, a cycle of nature, an orbit. Default: plain. */
+  timelineTheme?: 'history_portal' | 'nature_cycle' | 'space_orbit';
 }
 
 /** UI_MAP_PUZZLE — tap a region, or drag a marker onto it. */
@@ -543,7 +553,16 @@ export interface DotToDotPayload extends TemplateBase {
    * other stars of the sky. The child finds the figure by its slightly bigger
    * stars (`ratio` times a decoy's size) and joins them, in any order.
    */
-  find?: { decoys: { x: number; y: number }[]; ratio: number };
+  find?: {
+    decoys: { x: number; y: number }[];
+    ratio: number;
+    /**
+     * How the sky looks (Bugfix & Game Spec v2.0 §4): `scale` — every star drawn smaller (what a finger can touch
+     * stays as big), `pulse` — every star pulses, the figure's brighter, `clouds` — slow nebulae drift over the
+     * stars and hide them (a star under one can still be touched).
+     */
+    look?: { scale: number; pulse: boolean; clouds: 0 | 1 | 2 };
+  };
 }
 
 /** A tube of paint on the mixer's table. */
@@ -625,7 +644,9 @@ export type TemplatePayload =
   | ColorMixPayload
   | LetterGridPayload
   | WordSearchPayload
-  | StarPathPayload;
+  | StarPathPayload
+  | VoiceReadPayload
+  | GlobeExplorerPayload;
 
 /** One word hidden in a word-search table. */
 export interface HiddenWord {
@@ -665,4 +686,52 @@ export function cardSpeech(card: Card): string {
 export function glyphSpeech(g: Glyph, lang: LangCode = DEFAULT_LANG): string {
   if (typeof g !== 'string') return 'text' in g ? g.text : language(lang).fraction(g.n, g.d);
   return language(lang).sign(g);
+}
+
+/** What a task of «Читайко» asks to read (Game Spec & Speech Architecture v1.0 §3). */
+export type ReadingStage = 'letter' | 'sound' | 'syllable' | 'word_2' | 'word_3' | 'word_4' | 'sentence';
+
+/**
+ * UI_VOICE_READ — «Читайко»: a letter, a sound, a syllable, a word or a sentence shown big; the child reads it aloud
+ * into the microphone and the server says how it went (`POST /api/v1/speech/evaluate-reading`). Only with a parent's
+ * permission for the microphone (`MIC_ON`). No fact after a right answer — the rhythm of reading is kept.
+ */
+export interface VoiceReadPayload extends TemplateBase {
+  template: Mechanics.VoiceRead;
+  stage: ReadingStage;
+  /** As shown: «МА-ШИ-НА» (cut into syllables on the first half of a stage), «МАШИНА», a sentence. */
+  display: string;
+  /** What is to be read, for the check: «машина». */
+  expected: string;
+  /** The word cut into syllables — where a slip is marked. */
+  syllables?: string[];
+  /** Other spoken forms of a letter or a sound: «ем», «м». */
+  accepted?: string[];
+  /** What the help lights up: the first syllable(s) of a word, the first word of a sentence, the letter itself. */
+  hintPrefix: string;
+  /** The language read in — the pack's own. */
+  readLang: LangCode;
+  /**
+   * What the board tells the child after a reading, in that language: `{heard}` / `{want}` — a syllable or a word
+   * heard otherwise and the one that should be there. Never the word «wrong».
+   */
+  said: { correct: string; word: string; wordShort: string; sentence: string; again: string; failed: string };
+}
+
+/**
+ * UI_GLOBE_EXPLORER — «Моря та океани» on a 3D globe the child turns with a finger and zooms with two: tap the water
+ * (or the river) asked for. The drawing is `globeArt/land.json` + `water.json` (`Docs/games/implemented/моря_та_океани/`).
+ * The ladder of hints (`hints`) is a picture too: the first rung turns the globe to `focus`, the second zooms in to
+ * `zoom` and lights the `near` waters with their names, the third makes the target glow.
+ */
+export interface GlobeExplorerPayload extends TemplateBase {
+  template: Mechanics.GlobeExplorer;
+  mode: 'globe_tap';
+  targetId: string;
+  /** Where the first hint turns the globe: [longitude, latitude]. */
+  focus: [number, number];
+  zoom: number;
+  near: string[];
+  /** The names of the target and the near waters, in the task's language — shown on the globe when lit. */
+  names: Record<string, string>;
 }

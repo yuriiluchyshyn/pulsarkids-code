@@ -55,4 +55,15 @@ class MetaConversionsTest {
     assertFalse(user.containsKey("client_ip_address"));
     assertFalse(user.containsKey("client_user_agent"));
   }
+
+  @org.junit.jupiter.api.Test
+  void aPaidInvoiceIsAPurchaseCountedOnce() {
+    java.util.Map<String, Object> body = MetaConversions.purchase("in_123", "Mum@Example.com ", 9900, "uah", 1_800_000_000L);
+    @SuppressWarnings("unchecked")
+    java.util.Map<String, Object> event = ((java.util.List<java.util.Map<String, Object>>) body.get("data")).get(0);
+    org.junit.jupiter.api.Assertions.assertEquals("Purchase", event.get("event_name"));
+    org.junit.jupiter.api.Assertions.assertEquals("pay-in_123", event.get("event_id"));
+    org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of("value", 99.0, "currency", "UAH"), event.get("custom_data"));
+    org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of("em", java.util.List.of(MetaConversions.hashedEmail("mum@example.com"))), event.get("user_data"));
+  }
 }

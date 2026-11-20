@@ -24,7 +24,7 @@ import { MORE_OCEAN_PLACES, MORE_OCEAN_RIDDLES, MORE_SEAS, RIDDLE_FACTS, RIVERS 
 import type { GeographyTexts } from '@/games/geography/grammar/types';
 import { flagDesign } from '@/games/geography/content/flagDesign';
 import { fill } from '@/core/language/fill';
-import { flagHelp } from '@/games/geography/grammar/shared';
+import { flagHelp, worldTexts } from '@/games/geography/grammar/shared';
 import J from '@/locales/app/uk/games/geography.json';
 
 /** The Geography galaxy in Ukrainian: the words of `content/`, put into sentences. */
@@ -54,7 +54,13 @@ const OCEAN_TO: Record<string, string> = J.OCEAN_TO;
 const hoursWord = (n: number) => (n === 1 ? J.hoursWord[1] : n >= 2 && n <= 4 ? J.hoursWord[2] : J.hoursWord[3]);
 const capitalOf = (id: string) => CAPITAL_OF[id];
 
+
+/** «Вгадай прапор»: a country's capital, language and place in the world, with the flag's look in words. */
+const world = (id: string) =>
+  worldTexts(J.flags.world, id, { name: country(id).name, where: country(id).continentName, look: flagHelp(J.flags.design, flagDesign(id), country(id).look, fill(J.flags.hint, { name: country(id).name, continentName: country(id).continentName }))[1] });
+
 export const uk: GeographyTexts = {
+  globe: { name: (id) => (J.globe.names as Record<string, string>)[id] ?? id, task: (key) => (J.globe.tasks as Record<string, { prompt: string; hints: string[]; facts: string[] }>)[key] },
   puzzle: (task) => (J.continents.tasks as unknown as Record<string, ReturnType<GeographyTexts['puzzle']>>)[task],
   country: (id) => country(id).name,
   region: regionName,
@@ -62,6 +68,16 @@ export const uk: GeographyTexts = {
     ask: (id) => fill(J.flags.ask, { of: country(id).of }),
     hint: (id) => country(id).look ?? fill(J.flags.hint, { name: country(id).name, continentName: country(id).continentName }),
     help: (id) => flagHelp(J.flags.design, flagDesign(id), country(id).look, fill(J.flags.hint, { name: country(id).name, continentName: country(id).continentName })),
+    capital: (id) => world(id).capital,
+    worldHelp: (id) => {
+      const [first, second] = world(id).help;
+      return [first, second, J.flags.design.two];
+    },
+    backAsk: J.flags.world.back,
+    backHelp: (id) => world(id).backHelp,
+    worldStories: (id) => world(id).stories,
+    introFirst: J.flags.world.first,
+    introExpert: J.flags.world.expert,
     stories: (id) => {
       const c = country(id);
       const n = c.name;

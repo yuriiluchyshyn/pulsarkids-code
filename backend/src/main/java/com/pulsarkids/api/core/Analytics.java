@@ -116,4 +116,32 @@ public final class Analytics {
     body.put(EVENTS, events);
     return body;
   }
+
+  private static final String PURCHASE = "purchase";
+  private static final String TRANSACTION_ID = "transaction_id";
+  private static final String VALUE = "value";
+  private static final String CURRENCY = "currency";
+  private static final String ITEMS = "items";
+  private static final String ITEM_ID = "item_id";
+  private static final String ITEM_NAME = "item_name";
+  private static final String SUBSCRIPTION = "subscription";
+  private static final String PRODUCT = "Pulsar Kids";
+  private static final String SERVER_CLIENT = "srv.";
+  private static final int CLIENT_HASH_LENGTH = 16;
+  private static final double MINOR = 100.0;
+
+  /**
+   * A paid invoice for GA4's Measurement Protocol (`purchase`), sent by the server from Stripe's webhook so it is not
+   * lost when the payer closes the tab. `transaction_id` — the invoice — keeps it from counting twice. The client id
+   * is a hash of the payer's address: no one's own id or address leaves for Google.
+   */
+  public static Map<String, Object> purchase(String invoiceId, String email, long amountMinor, String currency) {
+    String client = SERVER_CLIENT + Secrets.sha256Hex(email == null ? invoiceId : email.strip().toLowerCase(java.util.Locale.ROOT)).substring(0, CLIENT_HASH_LENGTH);
+    Map<String, Object> params = Json.map(
+        TRANSACTION_ID, invoiceId,
+        VALUE, amountMinor / MINOR,
+        CURRENCY, currency == null ? null : currency.toUpperCase(java.util.Locale.ROOT),
+        ITEMS, List.of(Json.map(ITEM_ID, SUBSCRIPTION, ITEM_NAME, PRODUCT)));
+    return Json.map(CLIENT_ID, client, EVENTS, List.of(Json.map(NAME, PURCHASE, PARAMS, params)));
+  }
 }

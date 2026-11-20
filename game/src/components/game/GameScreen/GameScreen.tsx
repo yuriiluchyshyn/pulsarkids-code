@@ -122,6 +122,23 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   const hasText = Boolean(sub?.hasText);
   const tips = useMemo(() => gameTips({ template, hasText }), [template, hasText]);
   const boardRef = useRef<HTMLDivElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  // Every new task starts in sight (CR v5.6 §6): when the board is not whole on the screen — the page was left
+  // scrolled down by the task before, or a phone is small — the screen glides back so the prompt, the board and its
+  // answers are seen together, as far as they fit above the toast pinned at the bottom.
+  useEffect(() => {
+    if (phase !== 'play') return;
+    const screen = screenRef.current;
+    const board = boardRef.current;
+    if (!screen || !board) return;
+    const frame = window.requestAnimationFrame(() => {
+      const dock = parseFloat(getComputedStyle(screen).paddingBottom) || 0;
+      const top = screen.getBoundingClientRect().top;
+      const { bottom } = board.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight - dock) screen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [session.index, phase]);
 
   if (!module || !task) {
     return (
@@ -144,7 +161,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
       setPhase('play');
     };
     return (
-      <div className={styles.screen}>
+      <div className={styles.screen} ref={screenRef}>
         {header}
         <IntroCard demo={sub?.demo} text={introText} onStart={startGame} />
         {restOverlay}
@@ -185,7 +202,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
 
         <div className={styles.board} ref={boardRef} data-tip="board">
           <AnimatePresence>
-            {session.justSolved && (
+            {session.justSolved && !session.replay && (
               <motion.div
                 className={`${styles.floatReward} emoji`}
                 initial={{ opacity: 0, y: 10, scale: 0.6 }}
@@ -240,6 +257,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
           gift={end.gift}
           earned={session.earned}
           keysWon={end.keysWon}
+          replay={session.replay}
           arrived={session.arrived}
           reveal={end.reveal}
           tasks={session.total}

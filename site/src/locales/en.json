@@ -307,6 +307,8 @@
       "UI_CHRONO_SEQUENCE": "put the cards in the right order",
       "UI_LETTER_GRID": "put letters in their places in a table",
       "UI_WORD_SEARCH": "find words hidden in a table of letters",
+      "UI_VOICE_READ": "read letters, syllables, words and sentences aloud into the microphone",
+      "UI_GLOBE_EXPLORER": "find oceans, seas, straits and rivers on a 3D globe",
       "UI_BUBBLE_POP": "pop the bubbles in the right order",
       "UI_PIE_PAINT": "colour the right part of a pizza",
       "UI_COLOR_MIX": "drip paints into a bowl until it is the color of the sample",

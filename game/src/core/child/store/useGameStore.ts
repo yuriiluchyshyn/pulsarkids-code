@@ -1,3 +1,4 @@
+import { AVATAR_PREFIX } from '@/core/child/avatars';
 import { create } from 'zustand';
 import type { ThemeId } from '@/core/theme/theme.types';
 import { THEMES } from '@/core/theme/themes';
@@ -50,6 +51,17 @@ export type CompanionSpeed = 'off' | 'verySlow' | 'slow' | 'medium' | 'fast';
 
 /** Prefix of the "this tip has been read" keys kept in `treasures`. */
 export const TIP_PREFIX = 'tip:';
+/**
+ * The parent turned the interface tips on (`treasures`, so it syncs with no schema change). Without it no first-run
+ * tip is shown — they are off by default for every child (CR v5.6 §7); the help after mistakes is not a tip.
+ */
+export const TIPS_ON = 'tips:on';
+/**
+ * A parent allowed the child's microphone (`treasures`, synced with the save). Without it no game records the child's
+ * voice: «Читайко» asks the child to go to a parent instead. The child's voice is personal data (GDPR-K, COPPA) — only a
+ * parent may allow it, in the cabinet's «Доступність».
+ */
+export const MIC_ON = 'mic:on';
 
 /** Winning celebration styles (PRD §4.1 — 5 режимів святкування). */
 export type CelebrationStyle =
@@ -159,6 +171,11 @@ export interface Settings {
    */
   currencyChosen: boolean;
   /**
+   * The child's country (ISO alpha-2, lower case), chosen by the parent in the cabinet; `null` — the parent's
+   * (`parentCountry`, where the account signed up from). Games make the child's own waters, rivers… come sooner.
+   */
+  country: string | null;
+  /**
    * The language of the child's game — its texts. `null` — not chosen: the
    * language offered to this device is used (`core/translator`).
    */
@@ -255,6 +272,8 @@ export interface PersistableState {
   activeChildId: string | null;
   /** The language of the parents' cabinet. `null` — not chosen: the one offered to this device. */
   parentLang: LangCode | null;
+  /** The country the account signed up from (the server knows it, by `GeoIp`); `null` — unknown. Read only. */
+  parentCountry?: string | null;
 }
 
 export interface GameState extends ActiveChildView, PersistableState {
@@ -290,6 +309,12 @@ export interface GameState extends ActiveChildView, PersistableState {
   markTipSeen: (tipId: string) => void;
   /** Parent: show every onboarding tip to the active child again. */
   resetTips: () => void;
+  /** Parent: show the interface tips to the active child (from the start again) or keep them away. */
+  setInterfaceTips: (on: boolean) => void;
+  /** Parent: allow the active child's microphone (the reading games) or take it back. */
+  setMicAllowed: (on: boolean) => void;
+  /** The child chose who they are in the game (`core/child/avatars.ts`). */
+  setAvatar: (id: string) => void;
   recordTaskComplete: (opts: { hintUsed: boolean }) => void;
   advanceStep: (moduleId: string, subCategoryId: string, playedStep: number, maxSteps: number) => void;
   /**
@@ -417,6 +442,7 @@ const DEFAULT_SETTINGS: Settings = {
   ttsButtons: true,
   currency: DEFAULT_CURRENCY,
   currencyChosen: false,
+  country: null,
   gameLang: null,
   voiceLang: null,
   hiddenGames: [],
@@ -752,7 +778,7 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
       typeof d.activeChildId === 'string' && ids.has(d.activeChildId)
         ? d.activeChildId
         : (children[0]?.id ?? null);
-    return { children, activeChildId, parentLang: isLang(d.parentLang) ? d.parentLang : null };
+    return { children, activeChildId, parentLang: isLang(d.parentLang) ? d.parentLang : null, parentCountry: typeof d.parentCountry === 'string' ? d.parentCountry : null };
   }
 
   // Legacy single-child blob → wrap into one child, keep it active.
@@ -766,7 +792,7 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
 
 /** Extract just the persistable save from the live store (for syncing). */
 export function selectPersistable(s: GameState): PersistableState {
-  return { children: s.children, activeChildId: s.activeChildId, parentLang: s.parentLang };
+  return { children: s.children, activeChildId: s.activeChildId, parentLang: s.parentLang, parentCountry: s.parentCountry ?? null };
 }
 
 /** Is a nickname already used by another child in THIS account? */
@@ -852,6 +878,21 @@ export const useGameStore = create<GameState>()((set) => ({
       patchActive(s, (c) => {
         const key = `${TIP_PREFIX}${tipId}`;
         return c.treasures.includes(key) ? c : { ...c, treasures: [...c.treasures, key] };
+      }),
+    ),
+
+  setAvatar: (id) =>
+    set((s) => patchActive(s, (c) => ({ ...c, treasures: [...c.treasures.filter((t) => !t.startsWith(AVATAR_PREFIX)), `${AVATAR_PREFIX}${id}`] }))),
+
+  setMicAllowed: (on) =>
+    set((s) => patchActive(s, (c) => ({ ...c, treasures: on ? [...c.treasures.filter((t) => t !== MIC_ON), MIC_ON] : c.treasures.filter((t) => t !== MIC_ON) }))),
+
+  setInterfaceTips: (on) =>
+    set((s) =>
+      patchActive(s, (c) => {
+        const rest = c.treasures.filter((t) => t !== TIPS_ON && !t.startsWith(TIP_PREFIX));
+        // Turned on, every tip is shown again from the first; turned off, the ones read stay read.
+        return { ...c, treasures: on ? [...rest, TIPS_ON] : c.treasures.filter((t) => t !== TIPS_ON) };
       }),
     ),
 

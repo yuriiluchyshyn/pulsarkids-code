@@ -3,6 +3,7 @@ import { useTimeBudget } from '@/core/child/time/screenTime';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { COUNTRY_CODES, countryName } from '@/core/app/countries';
 import {
   useGameStore,
   selectPersistable,
@@ -10,6 +11,8 @@ import {
   type Gender,
   type Milestone,
   type PersistableState,
+  TIPS_ON,
+  MIC_ON,
 } from '@/core/child/store/useGameStore';
 import { api, ApiError } from '@/core/account/api/client';
 import { useSyncControl } from '@/core/account/sync/syncControl';
@@ -183,7 +186,12 @@ export function ParentDashboard() {
   const theme = useActiveTheme();
   const setProfile = useGameStore((s) => s.setProfile);
   const settings = useGameStore((s) => s.settings);
+  const parentCountry = useGameStore((s) => s.parentCountry ?? null);
   const updateSettings = useGameStore((s) => s.updateSettings);
+  const tipsOn = useGameStore((s) => s.treasures.includes(TIPS_ON));
+  const setInterfaceTips = useGameStore((s) => s.setInterfaceTips);
+  const micOn = useGameStore((s) => s.treasures.includes(MIC_ON));
+  const setMicAllowed = useGameStore((s) => s.setMicAllowed);
   const updateTimeControl = useGameStore((s) => s.updateTimeControl);
   const milestones = useGameStore((s) => s.milestones);
   const setMilestones = useGameStore((s) => s.setMilestones);
@@ -551,6 +559,22 @@ export function ParentDashboard() {
           </div>
         </div>
 
+        <h5 className={styles.subTitle}>{t('parent.country.title')}</h5>
+        <p className={styles.hint}>{t('parent.country.hint')}</p>
+        <select
+          className={styles.textInput}
+          value={settings.country ?? ''}
+          onChange={(e) => updateSettings({ country: e.target.value || null })}
+          aria-label={t('parent.country.title')}
+        >
+          <option value="">{t('parent.country.auto', { name: parentCountry ? countryName(parentCountry, lang) : '—' })}</option>
+          {[...COUNTRY_CODES].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang)).map((code) => (
+            <option key={code} value={code}>
+              {countryName(code, lang)}
+            </option>
+          ))}
+        </select>
+
         <h5 className={styles.subTitle}>{t('parent.money.title')}</h5>
         <p className={styles.hint}>
           {t('parent.money.hint')} {settings.currencyChosen ? t('parent.money.chosen') : t('parent.money.auto')}
@@ -774,6 +798,23 @@ export function ParentDashboard() {
           <Button size="sm" icon="🎚️" onClick={() => navigate('/parent/audio')}>
             {t('parent.audio.open')}
           </Button>
+        </div>
+        </div>
+
+        {/* ---- Group 4: accessibility — what the child may use, and the tips of the interface ---- */}
+        <div className={styles.group} id="access">
+        <h4 className={styles.groupTitle}>{t('parent.access.title')}</h4>
+        <h5 className={styles.subTitle}>{t('parent.access.mic.title')}</h5>
+        <p className={styles.hint}>{t('parent.access.mic.hint')}</p>
+        <div className={styles.chipRow}>
+          <Chip icon="🔇" label={t('parent.access.mic.off')} active={!micOn} onClick={() => setMicAllowed(false)} />
+          <Chip icon="🎙️" label={t('parent.access.mic.on')} active={micOn} onClick={() => setMicAllowed(true)} />
+        </div>
+        <h5 className={styles.subTitle}>{t('parent.interfaceTips.title')}</h5>
+        <p className={styles.hint}>{t('parent.interfaceTips.hint')}</p>
+        <div className={styles.chipRow}>
+          <Chip icon="🙈" label={t('parent.interfaceTips.off')} active={!tipsOn} onClick={() => setInterfaceTips(false)} />
+          <Chip icon="💡" label={t('parent.interfaceTips.on')} active={tipsOn} onClick={() => setInterfaceTips(true)} />
         </div>
         </div>
       </section>

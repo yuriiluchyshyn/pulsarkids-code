@@ -25,6 +25,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MetaConversions {
   public static final String COMPLETE_REGISTRATION = "CompleteRegistration";
+  public static final String PURCHASE = "Purchase";
+  private static final String PURCHASE_PREFIX = "pay-";
+  private static final String CUSTOM_DATA = "custom_data";
+  private static final String VALUE = "value";
+  private static final String CURRENCY = "currency";
+  /** Minor units (cents, kopecks, groszy) in a whole unit of the currencies we sell in. */
+  private static final double MINOR = 100.0;
   private static final String WEBSITE = "website";
   private static final String EVENT_PREFIX = "reg-";
 
@@ -93,6 +100,23 @@ public final class MetaConversions {
     event.put(ACTION_SOURCE, WEBSITE);
     if (pageUrl != null) event.put(EVENT_SOURCE_URL, pageUrl);
     event.put(USER_DATA, user);
+    return Json.map(DATA, List.of(event));
+  }
+
+  /**
+   * The body for a paid invoice (`Purchase`): its amount and currency, the payer's hashed address. `event_id` is the
+   * invoice's id, so a webhook delivered twice — or the pixel telling the same — counts once.
+   */
+  public static Map<String, Object> purchase(String invoiceId, String email, long amountMinor, String currency, long epochSeconds) {
+    Map<String, Object> user = new LinkedHashMap<>();
+    if (email != null && !email.isBlank()) user.put(EM, List.of(hashedEmail(email)));
+    Map<String, Object> event = new LinkedHashMap<>();
+    event.put(EVENT_NAME, PURCHASE);
+    event.put(EVENT_TIME, epochSeconds);
+    event.put(EVENT_ID, PURCHASE_PREFIX + invoiceId);
+    event.put(ACTION_SOURCE, WEBSITE);
+    event.put(USER_DATA, user);
+    event.put(CUSTOM_DATA, Json.map(VALUE, amountMinor / MINOR, CURRENCY, currency == null ? null : currency.toUpperCase(java.util.Locale.ROOT)));
     return Json.map(DATA, List.of(event));
   }
 }

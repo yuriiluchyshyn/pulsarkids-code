@@ -37,6 +37,8 @@ public class ChildSettings {
   private int cooldownMin = Defaults.COOLDOWN_MINUTES;
   private int maxDailyMin = Defaults.MAX_DAILY_MINUTES;
   private boolean ttsButtons = true;
+  /** The child's country (ISO alpha-2, lower case), chosen by the parent; NULL — the parent's (`Parent.country`). */
+  private String country;
   private boolean funFacts = true;
   private String currency = Currency.DEFAULT.wire();
   /** The parent picked the money themselves; NULL — a save from before the flag. */

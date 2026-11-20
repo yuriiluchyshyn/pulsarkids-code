@@ -20,6 +20,8 @@ import { ColorMixLayout } from './ColorMixLayout';
 import { MapOutlineLayout } from './MapOutlineLayout';
 import { LetterGridLayout } from './LetterGridLayout';
 import { WordSearchLayout } from './WordSearchLayout';
+import { VoiceReadLayout } from './VoiceReadLayout';
+import { GlobeExplorerLayout } from './GlobeExplorerLayout';
 import { SpeakButton } from './SpeakButton';
 import styles from './Templates.module.css';
 
@@ -43,6 +45,8 @@ const LAYOUTS: Record<TemplatePayload['template'], ComponentType<any>> = {
   [Mechanics.MapOutlinePuzzle]: MapOutlineLayout,
   [Mechanics.LetterGrid]: LetterGridLayout,
   [Mechanics.WordSearch]: WordSearchLayout,
+  [Mechanics.VoiceRead]: VoiceReadLayout,
+  [Mechanics.GlobeExplorer]: GlobeExplorerLayout,
 };
 
 /**

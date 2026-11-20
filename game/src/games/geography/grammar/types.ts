@@ -18,7 +18,22 @@ export interface GeographyTexts {
     /** The three steps of help (PRD v4.1 §3.2): the colours, the stripes and symbol, «which of these two?». */
     help(country: string): [string, string, string];
     stories(country: string): (string | undefined)[];
+    /** The capital of a country, as a sentence names it. */
+    capital(country: string): string;
+    /** Finding a flag (PRD & Game Spec v2.5 §6.1): the capital; land, continent, size, language and the flag's look; two left. */
+    worldHelp(country: string): [string, string, string];
+    /** The other way round (§6.2): «Which country does this flag belong to?» */
+    backAsk: string;
+    /** Its help: the capital; land, continent, size, language and the first letter; two names left. */
+    backHelp(country: string): [string, string, string];
+    /** The facts after a right answer (§7.2): the capital, the language, then the pool shared by every country. */
+    worldStories(country: string): string[];
+    /** What the path says on its first step and on the first of its last, hardest steps. */
+    introFirst: string;
+    introExpert: string;
   };
+  /** «Моря та океани» on the globe: a water's name, and a task as the pack wrote it (`globe` of `geography.json`). */
+  globe: { name(id: string): string; task(key: string): { prompt: string; hints: string[]; facts: string[] } };
   /** A task of «Склади Карту» as the pack wrote it: the prompt, the pieces' names, three hints, three facts. */
   puzzle(task: string): { prompt: string; pieces: Record<string, string>; hints: string[]; facts: string[] };
   map: {

@@ -36,6 +36,8 @@ public final class Routes {
   public static final String TTS = "/api/tts";
   public static final String TRIAL = "/trial";
   public static final String V1_SESSION = "/api/v1/session";
+  public static final String V1_SPEECH = "/api/v1/speech";
+  public static final String EVALUATE_READING = "/evaluate-reading";
   public static final String HEARTBEAT = "/heartbeat";
   public static final String RESET = "/reset";
   public static final String START = "/start";

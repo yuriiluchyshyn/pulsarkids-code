@@ -10,25 +10,7 @@ const PLANETS: Record<string, string> = J.PLANETS;
 const FEATURES: Record<string, string> = J.FEATURES;
 
 /** The constellations, in the order of `FIGURES`: the name, the accusative («Znajdź … Strzałę») and what is told about it. */
-const FIGURES: [name: string, whom: string, fact: string][] = [
-  [J.FIGURES[0][0], J.FIGURES[0][1], J.FIGURES[0][2]],
-  [J.FIGURES[1][0], J.FIGURES[1][1], J.FIGURES[1][2]],
-  [J.FIGURES[2][0], J.FIGURES[2][1], J.FIGURES[2][2]],
-  [J.FIGURES[3][0], J.FIGURES[3][1], J.FIGURES[3][2]],
-  [J.FIGURES[4][0], J.FIGURES[4][1], J.FIGURES[4][2]],
-  [J.FIGURES[5][0], J.FIGURES[5][1], J.FIGURES[5][2]],
-  [J.FIGURES[6][0], J.FIGURES[6][1], J.FIGURES[6][2]],
-  [J.FIGURES[7][0], J.FIGURES[7][1], J.FIGURES[7][2]],
-  [J.FIGURES[8][0], J.FIGURES[8][1], J.FIGURES[8][2]],
-  [J.FIGURES[9][0], J.FIGURES[9][1], J.FIGURES[9][2]],
-  [J.FIGURES[10][0], J.FIGURES[10][1], J.FIGURES[10][2]],
-  [J.FIGURES[11][0], J.FIGURES[11][1], J.FIGURES[11][2]],
-  [J.FIGURES[12][0], J.FIGURES[12][1], J.FIGURES[12][2]],
-  [J.FIGURES[13][0], J.FIGURES[13][1], J.FIGURES[13][2]],
-  [J.FIGURES[14][0], J.FIGURES[14][1], J.FIGURES[14][2]],
-  [J.FIGURES[15][0], J.FIGURES[15][1], J.FIGURES[15][2]],
-  [J.FIGURES[16][0], J.FIGURES[16][1], J.FIGURES[16][2]],
-];
+const FIGURES: [name: string, whom: string, fact: string][] = Object.values(J.FIGURES).map((f): [string, string, string] => [f[0], f[1], f[2]]);
 
 type Row = [question: string, fact: string];
 /** The hundred questions of the planet quiz, in the order of `content/planetQuiz.ts`. */
@@ -167,8 +149,12 @@ export const pl: AstronomyTexts = {
       if (step === 11) return J.introFor.constellations[3];
       if (step === 13) return J.introFor.constellations[4];
       if (step === sky + 1) return J.introFor.constellations[5];
-      if (step === sky + 7) return J.introFor.constellations[6];
-      if (step === sky + 13) return J.introFor.constellations[7];
+      if (step === sky + 13) return J.introFor.constellations[6];
+      // The skies of the search (Bugfix & Game Spec v2.0 §2): small dim stars, pulsars, nebulae, then the hardest.
+      if (step === 41) return J.introFor.constellations[8];
+      if (step === 91) return J.introFor.constellations[9];
+      if (step === 141) return J.introFor.constellations[10];
+      if (step === 171) return J.introFor.constellations[7];
       return undefined;
     },
   },
@@ -211,6 +197,7 @@ export const pl: AstronomyTexts = {
     is: (at) => fill(J.sky.is, { at: FIGURES[at][0] }),
   },
   find: {
+    facts: J.find.facts,
     ask: (at) => fill(J.find.ask, { at: FIGURES[at][1] }),
     hint: (_at, stars) => fill(J.find.hint[1], { stars: stars >= 2 && stars <= 4 ? fill(J.find.hint[2], { stars }) : fill(J.find.hint[3], { stars }) }),
   },

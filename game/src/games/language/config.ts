@@ -10,10 +10,27 @@ import type { PackView, Stage } from './grammar/types';
 import { GAME_KINDS, LANGUAGE_STEPS, STAGE, type GameKind, type LangPack } from './tasks';
 import { WORD_SEARCH, WORD_SEARCH_STAGE, WORD_SEARCH_STEPS } from './wordSearch';
 import TEXTS from '@/locales/app/uk/games/language.json';
+import TEXTS_EN from '@/locales/app/en/games/language.json';
+import TEXTS_PL from '@/locales/app/pl/games/language.json';
+import { fill } from '@/core/language/fill';
+import { READING, READING_LANGS, READING_STAGES, READING_STEPS, stageStart } from './reading';
 
 const J = TEXTS.config;
 /** «Пошук слів»: its name in each pack's own language. */
 const J_WS = TEXTS.wordSearch;
+/** «Читайко»: its card and the words of its stages, in each language of the screen. */
+const J_READ: Record<LangCode, Omit<typeof TEXTS.reading, 'content'>> = { uk: TEXTS.reading, en: TEXTS_EN.reading, pl: TEXTS_PL.reading };
+
+/** «Читайко» of a pack as the card says it in `lang`: in the pack's own words, or naming the pack. */
+const readingCardText = (pack: LangPack, lang: LangCode) => {
+  const R = J_READ[lang];
+  const own = pack.lang === lang;
+  return {
+    label: R.label[pack.lang as 'uk' | 'pl'],
+    blurb: own ? R.own.blurb : fill(R.other.blurb, { name: languageTexts(lang).packName(pack.lang) }),
+    intro: own ? R.own.intro : fill(R.other.intro, { name: languageTexts(lang).packName(pack.lang) }),
+  };
+};
 
 export const PACKS: LangPack[] = [UK, EN, PL];
 
@@ -29,6 +46,7 @@ const textsIn = (lang: LangCode): ModuleTexts => {
       PACKS.flatMap((pack) => [
         ...GAME_KINDS.map((kind) => [`${pack.prefix}${kind}`, { blurb: pack.cards[kind].blurb, ...T.card(view(pack, lang), kind), label: pack.cards[kind].label }]),
         [`${pack.prefix}${WORD_SEARCH}`, { ...T.wordSearch.card(view(pack, lang)), label: J_WS.label[pack.lang] }],
+        ...(READING_LANGS.includes(pack.lang) ? [[`${pack.prefix}${READING}`, readingCardText(pack, lang)]] : []),
       ]),
     ),
     groups: Object.fromEntries(PACKS.map((pack) => [pack.lang, T.packName(pack.lang)])),
@@ -113,4 +131,31 @@ function wordSearchCard(pack: LangPack): GameCard {
   };
 }
 
-export const GAMES: GameCard[] = PACKS.flatMap((pack) => [...cardsOf(pack), wordSearchCard(pack)]);
+/** «Читайко» came out on 20 November 2026. */
+const READING_RELEASE = '2026-11-20T00:00:00Z';
+
+/** «Читайко» of a pack: read aloud into the microphone (Game Spec & Speech Architecture v1.0). */
+function readingCard(pack: LangPack): GameCard {
+  return {
+    id: `${pack.prefix}${READING}`,
+    // Read, asked and helped in the pack's own language only.
+    langs: [pack.lang],
+    gameId: `language_${pack.lang}_${READING}`,
+    ...readingCardText(pack, 'uk'),
+    icon: '🎙️',
+    difficulty: [1, 3],
+    mechanics: Mechanics.VoiceRead,
+    // Four new and four recalled: reading aloud is slow work (§1).
+    tasksPerLevel: 8,
+    introFor: (step: number, lang?: LangCode) => {
+      const stage = READING_STAGES.find((s) => s !== 'letter' && stageStart(s) === step);
+      return stage && (J_READ[lang ?? pack.lang].stage as Record<string, string>)[stage];
+    },
+    steps: READING_STEPS,
+    group: { id: pack.lang, icon: pack.flag, label: pack.name },
+    publishDate: READING_RELEASE,
+    hasText: true,
+  };
+}
+
+export const GAMES: GameCard[] = PACKS.flatMap((pack) => [...cardsOf(pack), wordSearchCard(pack), ...(READING_LANGS.includes(pack.lang) ? [readingCard(pack)] : [])]);

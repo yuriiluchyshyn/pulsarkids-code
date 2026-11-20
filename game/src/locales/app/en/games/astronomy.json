@@ -103,6 +103,290 @@
     "16": {
       "0": "Hydra",
       "1": "Hydra is the longest constellation in the whole sky."
+    },
+    "17": {
+      "0": "Cygnus",
+      "1": "Cygnus, the Swan, flies along the Milky Way, and its stars make a big cross."
+    },
+    "18": {
+      "0": "Pegasus",
+      "1": "Four stars of Pegasus make a big square in the autumn sky."
+    },
+    "19": {
+      "0": "Andromeda",
+      "1": "In Andromeda you can see a neighbouring galaxy, even without a telescope."
+    },
+    "20": {
+      "0": "Perseus",
+      "1": "Every August shooting stars, the Perseids, seem to fly out of Perseus."
+    },
+    "21": {
+      "0": "Taurus",
+      "1": "Taurus has the bright reddish star Aldebaran, the bull's eye."
+    },
+    "22": {
+      "0": "Cancer",
+      "1": "Cancer is one of the faintest constellations of the zodiac, but it holds the Beehive star cluster."
+    },
+    "23": {
+      "0": "Virgo",
+      "1": "The brightest star of Virgo is called Spica, which means “ear of wheat”."
+    },
+    "24": {
+      "0": "Libra",
+      "1": "Libra is the only zodiac constellation that shows a thing, not an animal or a person."
+    },
+    "25": {
+      "0": "Sagittarius",
+      "1": "The stars of Sagittarius look like a teapot, and the centre of our Galaxy lies behind it."
+    },
+    "26": {
+      "0": "Capricornus",
+      "1": "Capricornus is half goat, half fish, from ancient myths."
+    },
+    "27": {
+      "0": "Aquarius",
+      "1": "Aquarius pours water from a jar, and the Aquarid shooting stars come from that part of the sky."
+    },
+    "28": {
+      "0": "Pisces",
+      "1": "Two fish tied together by a long ribbon — that is the constellation Pisces."
+    },
+    "29": {
+      "0": "Hercules",
+      "1": "Hercules holds a huge ball of hundreds of thousands of stars, a star cluster."
+    },
+    "30": {
+      "0": "Auriga",
+      "1": "The brightest star of Auriga, Capella, shines almost overhead in winter."
+    },
+    "31": {
+      "0": "Boötes",
+      "1": "Boötes looks like a kite, with bright Arcturus shining at its bottom."
+    },
+    "32": {
+      "0": "Aquila",
+      "1": "The star Altair in Aquila is one of the nearest bright stars to us."
+    },
+    "33": {
+      "0": "Canis Major",
+      "1": "Canis Major holds Sirius, the brightest star of the night sky."
+    },
+    "34": {
+      "0": "Centaurus",
+      "1": "Centaurus holds the nearest star to the Sun, Proxima."
+    },
+    "35": {
+      "0": "Cetus",
+      "1": "Cetus is one of the largest constellations; its star Mira grows brighter and dimmer."
+    },
+    "36": {
+      "0": "Eridanus",
+      "1": "Eridanus is a river of stars that winds far to the south across the sky."
+    },
+    "37": {
+      "0": "Lepus",
+      "1": "Lepus, the Hare, hides right under the feet of Orion the hunter."
+    },
+    "38": {
+      "0": "Columba",
+      "1": "Columba, the Dove, carries a twig in its beak, as old sailors imagined it."
+    },
+    "39": {
+      "0": "Phoenix",
+      "1": "Phoenix is the magic bird reborn from fire; it is seen only from the south."
+    },
+    "40": {
+      "0": "Pavo",
+      "1": "Pavo, the Peacock, can be seen only from the southern half of the Earth."
+    },
+    "41": {
+      "0": "Tucana",
+      "1": "Next to Tucana you can see the Small Magellanic Cloud, a small galaxy."
+    },
+    "42": {
+      "0": "Chamaeleon",
+      "1": "Chamaeleon is a small constellation near the south pole of the sky."
+    },
+    "43": {
+      "0": "Apus",
+      "1": "Apus, the Bird of Paradise, is named after bright birds from faraway islands."
+    },
+    "44": {
+      "0": "Crater",
+      "1": "Crater, the Cup, stands on the back of long Hydra, next to Corvus."
+    },
+    "45": {
+      "0": "Vela",
+      "1": "Vela, the Sails, were once part of the huge star ship Argo."
+    },
+    "46": {
+      "0": "Carina",
+      "1": "Carina holds Canopus, the second brightest star of the night sky."
+    },
+    "47": {
+      "0": "Puppis",
+      "1": "Puppis is the stern of the star ship Argo, sailing across the southern sky."
+    },
+    "48": {
+      "0": "Antlia",
+      "1": "Antlia is named after an air pump used in old experiments."
+    },
+    "49": {
+      "0": "Ara",
+      "1": "Ara, the Altar, lies in the southern sky below the tail of Scorpius."
+    },
+    "50": {
+      "0": "Caelum",
+      "1": "Caelum, the Chisel, is one of the faintest constellations, named after a sculptor's tool."
+    },
+    "51": {
+      "0": "Camelopardalis",
+      "1": "Camelopardalis, the Giraffe, is big but its stars are so faint it is hard to find."
+    },
+    "52": {
+      "0": "Canes Venatici",
+      "1": "Canes Venatici, the Hunting Dogs, run with Boötes after the Great Bear."
+    },
+    "53": {
+      "0": "Canis Minor",
+      "1": "Canis Minor holds the bright star Procyon."
+    },
+    "54": {
+      "0": "Circinus",
+      "1": "Circinus, the Compass, is a small southern constellation next to Centaurus."
+    },
+    "55": {
+      "0": "Coma Berenices",
+      "1": "Coma Berenices is named after the hair of a queen who gave it to the gods."
+    },
+    "56": {
+      "0": "Corona Australis",
+      "1": "Corona Australis is the southern sister of the Northern Crown."
+    },
+    "57": {
+      "0": "Dorado",
+      "1": "Dorado holds the Large Magellanic Cloud, a neighbouring galaxy."
+    },
+    "58": {
+      "0": "Equuleus",
+      "1": "Equuleus, the Little Horse, is the second smallest constellation."
+    },
+    "59": {
+      "0": "Fornax",
+      "1": "Fornax is named after a chemist's furnace."
+    },
+    "60": {
+      "0": "Grus",
+      "1": "Grus, the Crane, stands in the southern sky with its long neck stretched out."
+    },
+    "61": {
+      "0": "Horologium",
+      "1": "Horologium is named after a pendulum clock."
+    },
+    "62": {
+      "0": "Hydrus",
+      "1": "Hydrus, the little water snake, lies near the south pole of the sky."
+    },
+    "63": {
+      "0": "Indus",
+      "1": "Indus, the Indian, was named by sailors who first crossed the southern seas."
+    },
+    "64": {
+      "0": "Lacerta",
+      "1": "Lacerta, the Lizard, wriggles between Cygnus and Andromeda."
+    },
+    "65": {
+      "0": "Leo Minor",
+      "1": "Leo Minor sits just above the head of Leo."
+    },
+    "66": {
+      "0": "Lupus",
+      "1": "Lupus, the Wolf, hides between Centaurus and Scorpius."
+    },
+    "67": {
+      "0": "Lynx",
+      "1": "They say Lynx got its name because you need a lynx's sharp eyes to see it."
+    },
+    "68": {
+      "0": "Mensa",
+      "1": "Mensa is named after Table Mountain near Cape Town."
+    },
+    "69": {
+      "0": "Microscopium",
+      "1": "Microscopium is a faint constellation named after the scientists' instrument."
+    },
+    "70": {
+      "0": "Monoceros",
+      "1": "Monoceros, the Unicorn, runs along the Milky Way between Orion and Canis Minor."
+    },
+    "71": {
+      "0": "Musca",
+      "1": "Musca, the Fly, is the only insect among the constellations."
+    },
+    "72": {
+      "0": "Norma",
+      "1": "Norma is named after a carpenter's square for drawing right angles."
+    },
+    "73": {
+      "0": "Octans",
+      "1": "The south pole of the sky lies in Octans."
+    },
+    "74": {
+      "0": "Ophiuchus",
+      "1": "Ophiuchus holds a great serpent — the constellation Serpens."
+    },
+    "75": {
+      "0": "Pictor",
+      "1": "Pictor is named after a painter's easel."
+    },
+    "76": {
+      "0": "Piscis Austrinus",
+      "1": "Piscis Austrinus holds the bright star Fomalhaut."
+    },
+    "77": {
+      "0": "Pyxis",
+      "1": "Pyxis, the ship's compass, was once part of the star ship Argo."
+    },
+    "78": {
+      "0": "Reticulum",
+      "1": "Reticulum is named after the little net in a telescope's eyepiece."
+    },
+    "79": {
+      "0": "Sculptor",
+      "1": "The south pole of our Galaxy lies in Sculptor."
+    },
+    "80": {
+      "0": "Scutum",
+      "1": "Scutum, the Shield, is small and sits on the bright Milky Way."
+    },
+    "81": {
+      "0": "Serpens",
+      "1": "Serpens is the only constellation split into two parts."
+    },
+    "82": {
+      "0": "Sextans",
+      "1": "Sextans is named after the instrument sailors used to measure the stars."
+    },
+    "83": {
+      "0": "Telescopium",
+      "1": "Telescopium is named after the astronomer's most important tool."
+    },
+    "84": {
+      "0": "Triangulum",
+      "1": "Triangulum holds a galaxy you can see without a telescope on a very dark night."
+    },
+    "85": {
+      "0": "Triangulum Australe",
+      "1": "Triangulum Australe is brighter than its northern brother."
+    },
+    "86": {
+      "0": "Volans",
+      "1": "Volans, the Flying Fish, leaps out of the water in the southern sky."
+    },
+    "87": {
+      "0": "Vulpecula",
+      "1": "Vulpecula, the Little Fox, holds a nebula shaped like a dumbbell."
     }
   },
   "QUIZ": {
@@ -553,7 +837,10 @@
       "4": "And now in tens: ten, twenty, thirty…",
       "5": "Now there are many stars in the sky, and they have no numbers. The stars of the constellation are a little bigger than the others. Find them and join them with your finger!",
       "6": "There are more stars in the sky now, and the constellation’s stars are not so big any more. Look closely!",
-      "7": "The hardest sky: the stars of the constellation are only slightly bigger than the others."
+      "7": "The hardest sky: the stars of the constellation are only slightly bigger than the others.",
+      "8": "The ship flies into deep space! Now the stars are smaller and dimmer — look more closely.",
+      "9": "Watch the radar! All the stars around are twinkling, but the stars of your constellation pulse a little brighter than the others.",
+      "10": "Space nebulae ahead! Slow clouds drift across the sky and hide some stars — wait for a gap or guess where the star is."
     }
   },
   "sun": "The Sun",
@@ -600,6 +887,18 @@
   },
   "find": {
     "ask": "Find {at} in the sky. Its stars are a little bigger than the others — join them with your finger.",
-    "hint": "{at} has {stars} stars. They twinkle — tap each one."
+    "hint": "{at} has {stars} stars. They twinkle — tap each one.",
+    "facts": [
+      "Sunlight takes about eight minutes to reach the Earth.",
+      "The North Star hardly moves across the sky, so people have long used it to find north.",
+      "A light year is the distance light travels in a year, not a time.",
+      "Stars twinkle because their light passes through the Earth’s restless air.",
+      "Our Sun is a star too — it is just very close to us.",
+      "Nebulae are huge clouds of gas and dust where new stars are born.",
+      "A star’s colour tells how hot it is: blue stars are hotter than red ones.",
+      "The Milky Way is our Galaxy, with hundreds of billions of stars.",
+      "On a dark night you can see a few thousand stars without a telescope.",
+      "Astronomers agreed to count 88 constellations in the whole sky."
+    ]
   }
 }

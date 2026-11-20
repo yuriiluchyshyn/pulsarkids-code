@@ -65,3 +65,8 @@
   color: var(--surface-ink);
   z-index: 2;
 }
+
+/* Over the child's drawer (z-index 55). */
+.raised {
+  z-index: 60;
+}
