@@ -332,6 +332,134 @@ CREATE TABLE IF NOT EXISTS wk_child_journal (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- The mail module (`mail/`, Docs/architecture/emails.md): what a parent agreed to receive, the outbox every
+-- letter of ours waits in until the dispatcher hands it to Resend, and the weekly digest's bookkeeping.
+-- Both switches are on by default — for accounts made before them too (owner's decision 2026-11-20).
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS digest_emails BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS marketing_emails BOOLEAN NOT NULL DEFAULT TRUE;
+-- The parent's IANA time zone (`Europe/Kyiv`), told by the browser; NULL — not known yet (the digest assumes Europe/Warsaw).
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS time_zone TEXT;
+CREATE TABLE IF NOT EXISTS wk_mail_outbox (
+  id              BIGSERIAL PRIMARY KEY,
+  kind            TEXT NOT NULL,
+  parent_id       INTEGER REFERENCES wk_parents(id) ON DELETE CASCADE,
+  to_email        TEXT NOT NULL,
+  lang            TEXT NOT NULL,
+  subject         TEXT NOT NULL,
+  body_text       TEXT NOT NULL,
+  body_html       TEXT,
+  unsubscribe_url TEXT,
+  status          TEXT NOT NULL DEFAULT 'pending',
+  attempts        INTEGER NOT NULL DEFAULT 0,
+  last_error      TEXT,
+  due_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  sent_at         TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS wk_mail_outbox_due ON wk_mail_outbox (status, due_at);
+-- What a child had when the last digest was made: the next one tells what was done since.
+CREATE TABLE IF NOT EXISTS wk_digest_base (
+  child_id        TEXT PRIMARY KEY REFERENCES wk_children(id) ON DELETE CASCADE,
+  taken_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  tasks_completed INTEGER NOT NULL DEFAULT 0,
+  artifacts       INTEGER NOT NULL DEFAULT 0,
+  steps           JSONB NOT NULL DEFAULT '{}'::jsonb
+);
+-- One digest a week per account: the week is the ISO week in the parent's time zone (`2026-W47`).
+CREATE TABLE IF NOT EXISTS wk_digest_log (
+  parent_id INTEGER NOT NULL REFERENCES wk_parents(id) ON DELETE CASCADE,
+  week_key  TEXT NOT NULL,
+  sent_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (parent_id, week_key)
+);
+
+-- Every letter of ours and every letter to hello@ (Resend Inbound): the admin's «Пошта», one conversation per address.
+-- `direction` out | in, `kind` — MailKind, `address` — the other side (lower case), `ours` — our address.
+CREATE TABLE IF NOT EXISTS wk_mail_log (
+  id          BIGSERIAL PRIMARY KEY,
+  direction   TEXT NOT NULL,
+  kind        TEXT NOT NULL,
+  address     TEXT NOT NULL,
+  ours        TEXT,
+  parent_id   INTEGER REFERENCES wk_parents(id) ON DELETE SET NULL,
+  subject     TEXT NOT NULL DEFAULT '',
+  body_text   TEXT,
+  body_html   TEXT,
+  attachments JSONB,
+  resend_id   TEXT,
+  status      TEXT NOT NULL,
+  error       TEXT,
+  read_at     TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS wk_mail_log_address ON wk_mail_log (address, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS wk_mail_log_received ON wk_mail_log (resend_id) WHERE direction = 'in';
+
+-- «Подарунки друзів» (referral/, Docs/architecture/referrals.md): three gifts on every planet of a child's world, each
+-- opened when a family the parents invited signs up and makes a child's profile. One row per invitation; a new one for
+-- the same gift expires the one before (`superseded_by_id`). Statuses: sent → clicked → completed → claimed | expired.
+CREATE TABLE IF NOT EXISTS wk_referrals (
+  id                SERIAL PRIMARY KEY,
+  token             TEXT NOT NULL UNIQUE,
+  inviter_parent_id INTEGER NOT NULL REFERENCES wk_parents(id) ON DELETE CASCADE,
+  inviter_child_id  TEXT NOT NULL REFERENCES wk_children(id) ON DELETE CASCADE,
+  reward_type       TEXT NOT NULL DEFAULT 'planet_landmark_unlock',
+  planet            INTEGER NOT NULL,
+  slot              INTEGER NOT NULL CHECK (slot BETWEEN 1 AND 3),
+  recipient_name    TEXT,
+  recipient_email   TEXT,
+  channel           TEXT NOT NULL,
+  locale            TEXT NOT NULL,
+  status            TEXT NOT NULL DEFAULT 'sent',
+  expired_at        TIMESTAMPTZ,
+  superseded_by_id  INTEGER REFERENCES wk_referrals(id) ON DELETE SET NULL,
+  invited_parent_id INTEGER REFERENCES wk_parents(id) ON DELETE SET NULL,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  clicked_at        TIMESTAMPTZ,
+  completed_at      TIMESTAMPTZ,
+  claimed_at        TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS wk_referrals_slot ON wk_referrals (inviter_child_id, planet, slot, status);
+CREATE INDEX IF NOT EXISTS wk_referrals_invited ON wk_referrals (invited_parent_id);
+-- Addresses that asked never to get our letters again (an invited family that is not a client): checked before sending.
+CREATE TABLE IF NOT EXISTS wk_mail_suppressed (
+  address    TEXT PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Promo codes and partners' links (/admin/promocodes, Docs/architecture/promo-codes.md): the owner's own codes,
+-- apart from Stripe's. A lifetime VIP code makes the account's Family a gift for ever (`gift = 'vip:<code id>'`
+-- on both sides of Stripe); the other kinds are remembered for attribution and may name a Stripe promotion code
+-- (`offer_code`) the link hands on to the paywall.
+CREATE TABLE IF NOT EXISTS wk_promo_codes (
+  id               SERIAL PRIMARY KEY,
+  code             TEXT NOT NULL,
+  audience         TEXT NOT NULL,
+  reward           TEXT NOT NULL,
+  discount_percent INTEGER,
+  trial_days       INTEGER,
+  offer_code       TEXT,
+  max_uses         INTEGER,
+  used_count       INTEGER NOT NULL DEFAULT 0,
+  note             TEXT NOT NULL DEFAULT '',
+  active           BOOLEAN NOT NULL DEFAULT TRUE,
+  expires_at       TIMESTAMPTZ,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS wk_promo_codes_code ON wk_promo_codes (upper(code));
+CREATE TABLE IF NOT EXISTS wk_promo_redemptions (
+  promo_id    INTEGER NOT NULL REFERENCES wk_promo_codes(id) ON DELETE RESTRICT,
+  parent_id   INTEGER NOT NULL REFERENCES wk_parents(id) ON DELETE CASCADE,
+  context     TEXT NOT NULL,
+  redeemed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (promo_id, parent_id)
+);
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS lifetime_vip BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS vip_promo_id INTEGER REFERENCES wk_promo_codes(id) ON DELETE SET NULL;
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS promo_id INTEGER REFERENCES wk_promo_codes(id) ON DELETE SET NULL;
+
 DELETE FROM wk_visits WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_feedback WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_sheet_leads WHERE created_at < now() - INTERVAL '24 months';
+DELETE FROM wk_mail_outbox WHERE created_at < now() - INTERVAL '90 days';
+DELETE FROM wk_mail_log WHERE created_at < now() - INTERVAL '24 months';

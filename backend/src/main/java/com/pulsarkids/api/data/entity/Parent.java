@@ -49,4 +49,18 @@ public class Parent {
 
   /** How many times the parent signed in (`POST /api/auth/login`); the plan is asked for from the second on. */
   private int logins;
+
+  /** The weekly digest of the children's progress (the cabinet's «Розсилка»); on by default. */
+  private boolean digestEmails = true;
+  /** News, new games and offers; on by default. */
+  private boolean marketingEmails = true;
+  /** The parent's IANA time zone as the browser tells it; NULL — not known yet. */
+  private String timeZone;
+
+  /** Family for ever, whatever the plan (a partner's VIP promo code); see `promo/`. */
+  private boolean lifetimeVip;
+  /** The promo code that made the account a lifetime VIP. */
+  private Integer vipPromoId;
+  /** The promo code the account came with (attribution); NULL — none. */
+  private Integer promoId;
 }

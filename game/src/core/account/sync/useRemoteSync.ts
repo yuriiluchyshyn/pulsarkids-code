@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ApiError, api } from '@/core/account/api/client';
+import { ApiError, api, mailApi } from '@/core/account/api/client';
 import { speechEngine } from '@/core/audio/SpeechEngine';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useLimits } from '@/core/account/billing/useLimits';
@@ -52,6 +52,9 @@ export function useRemoteSync(): SyncStatus {
         const childId = useAuthStore.getState().childId;
         if (childId) useGameStore.getState().setActiveChild(childId);
         setStatus('ready');
+        // The weekly digest comes on Friday evening where the family is: the browser tells its zone (backend `mail/`).
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (zone) void mailApi.tellTimeZone(token, zone).catch(() => undefined);
       })
       .catch((err: unknown) => {
         if (!active) return;

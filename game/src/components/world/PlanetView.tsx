@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSound } from '@/core/audio/useSound';
 import { useGameLang, useT, type T } from '@/core/translator';
 import { useTell } from './useTell';
+import { SpeakButton } from '@/components/templates/SpeakButton';
 import { useVoiceStopsOnLeave, voice } from '@/core/audio/voice';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
@@ -623,11 +624,13 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
               {selected.status === 'affordable' && (
                 <motion.button type="button" className={styles.buy} whileTap={{ scale: 0.93 }} onClick={() => build(selected)}>
                   🔨 {showText ? t('world.bar.build') : ''} {selected.item.cost} {theme.artifact.emoji}
+                  {showText && <SpeakButton text={t('world.bar.build')} />}
                 </motion.button>
               )}
               {selected.status === 'saving' && (
                 <button type="button" className={styles.buy} onClick={() => navigate('/')}>
                   🎮 {showText ? t('world.bar.play') : ''} {theme.artifact.emoji}
+                  {showText && <SpeakButton text={t('world.bar.play')} />}
                 </button>
               )}
               {selected.status === 'owned' &&
@@ -635,14 +638,17 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                   <>
                     <button type="button" className={styles.sellYes} onClick={() => confirmSell(selected)}>
                       {t('world.bar.sellYes')}
+                      <SpeakButton text={t('world.bar.sellYes')} />
                     </button>
                     <button type="button" className={styles.sellNo} onClick={() => setSelling(null)}>
                       {t('world.bar.sellNo')}
+                      <SpeakButton text={t('world.bar.sellNo')} />
                     </button>
                   </>
                 ) : (
                   <button type="button" className={styles.sellAsk} onClick={() => askToSell(selected)}>
                     💱 {showText ? t('world.bar.sellFor') : ''} {sellPrice(selected.item.id, world.planet)} {theme.artifact.emoji}
+                    {showText && <SpeakButton text={t('world.bar.sellFor')} />}
                   </button>
                 ))}
               <button

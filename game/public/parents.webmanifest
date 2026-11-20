@@ -1,35 +1,35 @@
 {
-  "id": "/parent",
+  "id": "/parents/parent",
   "name": "Pulsar Kids — кабінет батьків",
   "short_name": "Pulsar Батьки",
   "lang": "uk",
-  "start_url": "/parent",
-  "scope": "/",
+  "start_url": "/parents/parent",
+  "scope": "/parents/",
   "display": "standalone",
   "background_color": "#fdf2ff",
   "theme_color": "#0f766e",
   "description": "Кабінет батьків Pulsar Kids: діти, час гри, мови, підписка.",
   "icons": [
     {
-      "src": "/parents-icon-192.png",
+      "src": "/app/parents-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/parents-icon-512.png",
+      "src": "/app/parents-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/parents-icon-maskable-512.png",
+      "src": "/app/parents-icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/parents-favicon.svg",
+      "src": "/app/parents-favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

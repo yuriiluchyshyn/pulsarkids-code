@@ -80,3 +80,8 @@
 .disabled:hover {
   filter: grayscale(0.3);
 }
+
+/* The 🔊 beside a button's words on a child's screen (TTS standard): small, apart from the label. */
+.speaker {
+  margin-left: 4px;
+}

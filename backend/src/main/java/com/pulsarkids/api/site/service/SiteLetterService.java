@@ -1,5 +1,7 @@
 package com.pulsarkids.api.site.service;
 
+import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.service.MailSender;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.FeedbackRules;
 import com.pulsarkids.api.core.Mail;
@@ -49,6 +51,7 @@ public class SiteLetterService {
 
   private final FeedbackService feedback;
   private final Messages messages;
+  private final MailSender mailer;
 
   /** Lets the sender of a letter — and nobody else — add its files. */
   public static String uploadToken(long id) {
@@ -66,7 +69,7 @@ public class SiteLetterService {
     if (!own.isEmpty()) return own + ADMIN_PAGE;
     // A developer's machine: the game's dev server holds both portals.
     if (host.isEmpty() || LOCAL.matcher(host).find()) return "http://" + (host.isEmpty() ? "localhost" : host.replaceFirst(":\\d+$", "")) + ":4321/admin/feedback";
-    return "https://parents." + host.replaceFirst("^(www|play|parents|api)\\.", "") + ADMIN_PAGE;
+    return com.pulsarkids.api.core.Portals.parentsOf("https://" + host) + ADMIN_PAGE;
   }
 
   /** The language the owner reads their mail in (`OWNER_LANG`; Ukrainian unless said otherwise). */
@@ -119,12 +122,10 @@ public class SiteLetterService {
       lines.add(messages.of(Text.MAIL_LETTER_BROWSER, lang, letter.getUserAgent() == null || letter.getUserAgent().isEmpty() ? RULE : letter.getUserAgent()));
       lines.add(messages.of(Text.MAIL_LETTER_ANSWER_AT, lang, adminUrl(host)));
 
-      Mail.send(
-          Mail.ownerMailbox(),
+      // Recorded in the conversation of the person who wrote (the admin's «Пошта»), files by name only.
+      mailer.send(new MailSender.Outgoing(MailKind.FEEDBACK, Mail.ownerFrom(), Mail.ownerMailbox(), noAddress ? Mail.ownerMailbox() : letter.getEmail(),
           messages.of(Text.MAIL_LETTER_SUBJECT, lang, kindName, String.valueOf(letter.getId())),
-          String.join("\n", lines),
-          noAddress ? null : letter.getEmail(),
-          attachments);
+          String.join("\n", lines), null, noAddress ? null : letter.getEmail(), attachments, java.util.Map.of()));
       feedback.markMailed(letter.getId(), null);
       return true;
     } catch (Exception err) {
@@ -143,12 +144,8 @@ public class SiteLetterService {
     Lang lang = langOf(letter);
     StringBuilder quoted = new StringBuilder();
     for (String line : letter.getMessage().split("\n", -1)) quoted.append(quoted.isEmpty() ? "" : "\n").append(QUOTE).append(line);
-    String owner = Mail.ownerMailbox();
-    Mail.send(
-        letter.getEmail(),
+    mailer.send(MailSender.Outgoing.toFamily(MailKind.REPLY, letter.getEmail(),
         messages.of(Text.MAIL_REPLY_SUBJECT, lang),
-        reply + "\n\n" + SIGNATURE + "\n\n" + messages.of(Text.MAIL_REPLY_YOU_WROTE, lang, DAY.format(letter.getCreatedAt())) + "\n" + quoted,
-        owner.isEmpty() ? null : owner,
-        List.of());
+        reply + "\n\n" + SIGNATURE + "\n\n" + messages.of(Text.MAIL_REPLY_YOU_WROTE, lang, DAY.format(letter.getCreatedAt())) + "\n" + quoted));
   }
 }

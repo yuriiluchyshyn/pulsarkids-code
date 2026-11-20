@@ -12,14 +12,14 @@ Pulsar Kids (кодова назва WonderKids) працює на одинад�
 - **API** — окремий сервіс на Java (Spring Boot, Spring Data JPA + Hibernate) у `app/backend`; на Vercel це власний проєкт, зібраний у контейнерний образ (`Dockerfile.vercel`) — одна функція на весь API, тож ліміту на кількість ендпоінтів немає. Локально його запускає `scripts/dev.sh` на порту 4323, гра передає на нього свій `/api`.
 - **Допоміжні скрипти** — окремий репозиторій `scripts/` (запуск, деплой, реклама в Meta).
 
-Один деплой обслуговує чотири «обличчя» за іменем хоста: `pulsarkids.com` (посадкова), `play.pulsarkids.com` (дитячий хаб), `parents.pulsarkids.com` (кабінет батьків та адмінка) і localhost / `*.vercel.app` (усе разом).
+Один деплой обслуговує чотири «обличчя» за іменем хоста: `pulsarkids.com` (посадкова), `pulsarkids.com/play` (дитячий хаб), `pulsarkids.com/parents` (кабінет батьків та адмінка) і localhost / `*.vercel.app` (усе разом).
 
 Браузер ніколи не звертається до Neon, Google Cloud TTS чи Resend напряму — лише через `/api`. Напряму з браузера йдуть тільки Auth0 (вхід) і Vercel Analytics; шрифти — власні файли (`@pulsar/brand/fonts.css`), до Google Fonts ніхто не звертається.
 
 ```mermaid
 flowchart TD
   Meta["Meta Ads: реклама"] -- трафік --> Browser
-  Browser["Браузер<br/>pulsarkids.com: посадкова<br/>play.pulsarkids.com: дитячий хаб<br/>parents.pulsarkids.com: кабінет батьків, адмінка"]
+  Browser["Браузер<br/>pulsarkids.com: посадкова<br/>pulsarkids.com/play: дитячий хаб<br/>pulsarkids.com/parents: кабінет батьків, адмінка"]
   Browser --> Auth0["Auth0: вхід батьків"]
   Browser -- HTTPS --> Vercel
   GitHub["GitHub: пуш у main"] -- деплой --> Vercel
@@ -99,7 +99,7 @@ Auth0 лише підтверджує, що людина володіє пошт
 - **Перевірка на сервері.** `Auth0.java` бере ключі з `https://<домен>/.well-known/jwks.json` і перевіряє підпис RS256, видавця й аудиторію; адреса має бути `email_verified`.
 - **Домен.** У продакшні це `auth.pulsarkids.com` — власний домен окремого тенанта Pulsar Kids. Токени видаються під цим ім'ям, тому в змінній має стояти саме він, а не `*.auth0.com`.
 - **Вихід і пароль.** Вихід закриває і сесію Auth0 (`/v2/logout`); скидання пароля йде на `/dbconnections/change_password`.
-- **Налаштування в панелі Auth0.** Кожен origin потребує `<origin>/parent-login` у Allowed Callback URLs, а `https://play.pulsarkids.com/login` — в Allowed Logout URLs.
+- **Налаштування в панелі Auth0.** Кожен origin потребує `<origin>/parent-login` у Allowed Callback URLs, а `https://pulsarkids.com/play/login` — в Allowed Logout URLs.
 - **Без Auth0.** Якщо змінні не задані, батьки входять лише за адресою пошти. Діти завжди входять за нікнеймом і PIN, без Auth0.
 
 ### Google Cloud Text-to-Speech
@@ -191,14 +191,14 @@ TXT-запис `google-site-verification` підтверджує володін�
 
 ### Вхід батьків
 
-1. Браузер на `parents.pulsarkids.com` переходить на Auth0 Universal Login (`auth.pulsarkids.com`).
+1. Браузер на `pulsarkids.com/parents` переходить на Auth0 Universal Login (`auth.pulsarkids.com`).
 2. Auth0 повертає на `/parent-login` з ID-токеном.
 3. `POST /api/auth/login` перевіряє токен за ключами JWKS і шукає акаунт у Neon за `email_key`.
 4. API видає власний JWT (30 днів за замовчуванням); далі Auth0 не бере участі.
 
 ### Гра дитини
 
-1. Дитина входить на `play.pulsarkids.com` за нікнеймом і PIN (`POST /api/auth/child-login`).
+1. Дитина входить на `pulsarkids.com/play` за нікнеймом і PIN (`POST /api/auth/child-login`).
 2. `GET /api/state` завантажує стан із Neon; зміни зберігаються через `PUT /api/state` із затримкою 700 мс.
 3. Під час гри `PUT /api/v1/session/heartbeat` кожні 30 с списує екранний час; бюджет веде сервер.
 

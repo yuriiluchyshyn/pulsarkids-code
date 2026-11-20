@@ -1,13 +1,12 @@
-import { LINK_PARAM, TRIAL_PATH, rootHost } from '@pulsar/platform';
+import { LINK_PARAM, TRIAL_PATH } from '@pulsar/platform';
 import type { LinkMode } from '@/core/account/api/client';
-import { getPortal, siteOrigin } from '@/core/app/portal';
+import { portalUrl, siteOrigin } from '@/core/app/portal';
 
 export { siteOrigin };
 
 /** The address of the trial game — on the child's portal, or on this origin where there are no portals. */
 export function trialUrl(): string {
-  const play = getPortal() === 'dev' ? window.location.origin : `https://play.${rootHost(window.location.hostname)}`;
-  return `${play}${TRIAL_PATH}`;
+  return new URL(portalUrl('kid', TRIAL_PATH), window.location.origin).href;
 }
 
 /** The address to hand out for a link with this code. */

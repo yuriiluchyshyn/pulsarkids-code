@@ -14,12 +14,13 @@ export const AUTH0_CLIENT_ID = (import.meta.env.VITE_AUTH0_CLIENT_ID ?? '').trim
 export const auth0Enabled = Boolean(AUTH0_DOMAIN && AUTH0_CLIENT_ID);
 
 /**
- * Where Auth0 sends the parent back after signing in. The route exists on
- * every portal; this exact URL must be listed in the Auth0 application's
- * Allowed Callback URLs.
+ * Where Auth0 sends the parent back after signing in: the parents' portal's
+ * sign-in (`https://pulsarkids.com/parents/parent-login`; on a developer's
+ * machine `…/parent-login`). This exact URL must be listed in the Auth0
+ * application's Allowed Callback URLs.
  */
 export function auth0ReturnUrl(): string {
-  return `${window.location.origin}/parent-login`;
+  return new URL(portalUrl('parent', '/parent-login'), window.location.origin).href;
 }
 
 /**

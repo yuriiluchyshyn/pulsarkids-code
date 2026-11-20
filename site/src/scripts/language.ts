@@ -1,7 +1,7 @@
 /**
  * The language menu. A language picked here is a choice to keep: it is
  * remembered where the game reads it too, and «/» sends a returning visitor
- * to their language (`vercel.json`).
+ * to their language (`scripts/aws/Caddyfile`).
  */
 import { rememberLangChoice } from '@pulsar/platform/browser';
 import { visitor } from './visitor.ts';

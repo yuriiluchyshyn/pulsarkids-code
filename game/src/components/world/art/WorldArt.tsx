@@ -3,6 +3,8 @@ import type { ArtShape, CreatureLook, PlanetId } from '@/core/child/world/world'
 import type { StationGlyph } from '@/core/child/world/stations';
 import { PLANET_STYLES } from './planetStyles';
 import { drawShape } from './shapes';
+import { drawGift } from './giftShapes';
+import type { GiftShape } from '@/core/child/world/friendGifts';
 import { Glyph } from './glyphs';
 
 interface ArtProps {
@@ -162,4 +164,9 @@ export function CreatureArt({ look, big = false, size, className, style }: ArtPr
       )}
     </svg>
   );
+}
+
+/** A gift of «Подарунки друзів» of planet `planet`, drawn in that planet's style (`giftShapes.tsx`). */
+export function GiftArt({ shape, planet, size, className, style }: ArtProps & { shape: GiftShape; planet: PlanetId }) {
+  return <svg {...svgProps(size, className, style)}>{drawGift(shape, PLANET_STYLES[planet])}</svg>;
 }

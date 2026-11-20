@@ -1,35 +1,35 @@
 {
-  "id": "/",
+  "id": "/play/",
   "name": "Pulsar Kids — навчальні ігри",
   "short_name": "Pulsar Kids",
   "lang": "uk",
-  "start_url": "/login",
-  "scope": "/",
+  "start_url": "/play/login",
+  "scope": "/play/",
   "display": "standalone",
   "background_color": "#fdf2ff",
   "theme_color": "#7c3aed",
   "description": "Навчальні ігри для дітей 4–10 років українською: математика, географія, історія, екологія.",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/app/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/app/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable-512.png",
+      "src": "/app/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/favicon.svg",
+      "src": "/app/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

@@ -10,6 +10,11 @@ import com.pulsarkids.api.core.Source;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.promo.PromoFields;
+import com.pulsarkids.api.promo.model.PromoReward;
+import com.pulsarkids.api.promo.service.PromoService;
+import com.pulsarkids.api.referral.ReferralFields;
+import com.pulsarkids.api.referral.service.ReferralService;
 import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.ConversionsService;
 import com.pulsarkids.api.service.SchemaService;
@@ -52,6 +57,14 @@ import org.springframework.web.bind.annotation.RestController;
  * call creates the account and they are there, Meta's Conversions API hears a `CompleteRegistration`
  * (`core/MetaConversions` — no cookies, nothing sent).
  *
+ * Both may carry `promo` — a promo code of the owner's (`?promo=CODE` of a partner's link, or typed on the sign-in
+ * page; see `promo/`). An account that has taken no code takes it (a lifetime VIP code makes Family a gift for
+ * ever); the answer says what it gave as `promo` (null — nothing). A code that cannot be taken never stops a sign-in.
+ *
+ * Both may carry `ref` — the token of a friend's invitation («Подарунки друзів», `referral/`): a NEW account made
+ * with it is the invited family (the inviter's gift is ready once it has a child's profile); the answer says whether
+ * it counted as `referral`.
+ *
  * An account the owner switched off answers 403 `account_disabled`.
  */
 @RestController
@@ -61,6 +74,8 @@ public class LoginController extends ApiController {
   private final AccountService accounts;
   private final SchemaService schema;
   private final ConversionsService conversions;
+  private final PromoService promos;
+  private final ReferralService referrals;
   private final HttpServletRequest request;
 
   @Override
@@ -79,7 +94,23 @@ public class LoginController extends ApiController {
     }
     // Counted for the plan: from the second sign-in on a parent with no plan is asked to choose one.
     accounts.countLogin(user.getId());
-    return ok(Fields.TOKEN, Auth.signToken(user.getId(), user.getEmail()), Fields.USER, Json.map(Fields.ID, user.getId(), Fields.EMAIL, user.getEmail()), Fields.CREATED, created);
+    PromoReward promo = null;
+    String code = Json.text(Json.at(body, PromoFields.PROMO));
+    if (code != null && !code.isBlank()) {
+      try {
+        promo = promos.redeem(user.getId(), code, created);
+      } catch (RuntimeException err) {
+        log.error("[login] promo code {} not taken for account {}: {}", code, user.getId(), err.getMessage());
+      }
+    }
+    boolean invited = false;
+    try {
+      invited = referrals.joined(Json.text(Json.at(body, ReferralFields.REF)), user.getId(), created);
+    } catch (RuntimeException err) {
+      log.error("[login] invitation not taken for account {}: {}", user.getId(), err.getMessage());
+    }
+    return ok(Fields.TOKEN, Auth.signToken(user.getId(), user.getEmail()), Fields.USER, Json.map(Fields.ID, user.getId(), Fields.EMAIL, user.getEmail()), Fields.CREATED, created,
+        PromoFields.PROMO, promo == null ? null : promo.wire(), ReferralFields.REFERRAL, invited);
   }
 
   @PostMapping

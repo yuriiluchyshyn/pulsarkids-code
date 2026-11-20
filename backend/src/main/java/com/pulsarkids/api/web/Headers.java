@@ -13,7 +13,7 @@ public final class Headers {
   public static final String ORIGIN = "Origin";
   public static final String USER_AGENT = "User-Agent";
   public static final String HOST = "Host";
-  /** The visitor's address, as Vercel's edge saw it (the first of the list). */
+  /** The visitor's address, as Caddy saw it (the first of the list). */
   public static final String FORWARDED_FOR = "x-forwarded-for";
   /** The host the browser asked, when the request came through the game's `/api` rewrite. */
   public static final String FORWARDED_HOST = "x-forwarded-host";

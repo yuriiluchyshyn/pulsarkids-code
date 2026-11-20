@@ -276,7 +276,7 @@ function InvoiceEmails({ adminKey, settings, onSaved }: { adminKey: string; sett
   );
 }
 
-/** The environment variables of each side of Stripe on the server (`pulsarkids-api` in Vercel). */
+/** The environment variables of each side of Stripe on the server (`.secrets/aws/api.env`, uploaded by `scripts/deploy.sh prod env`). */
 const SIDE_VARS: Record<StripeMode, { secret: string; publishable: string; webhook: string }> = {
   test: { secret: 'STRIPE_SECRET_KEY', publishable: 'STRIPE_PUBLISHABLE_KEY', webhook: 'STRIPE_WEBHOOK_SECRET' },
   live: { secret: 'STRIPE_LIVE_SECRET_KEY', publishable: 'STRIPE_LIVE_PUBLISHABLE_KEY', webhook: 'STRIPE_LIVE_WEBHOOK_SECRET' },
@@ -362,7 +362,7 @@ function StripeStatus({ adminKey }: { adminKey: string }) {
       )}
       <p className={styles.meta}>
         Плани, ціни й «що входить» живуть у Stripe, окремо в кожному режимі — сторінка цін і гра беруть їх із вибраного (за 5 хвилин після зміни).
-        Ключі задаються на сервері (Vercel → <code>pulsarkids-api</code> → Environment Variables), сюди вони не потрапляють.
+        Ключі задаються на сервері (<code>.secrets/aws/api.env</code> → <code>./scripts/deploy.sh prod env</code>), сюди вони не потрапляють.
       </p>
       <div className={styles.actions}>
         <button type="button" className={styles.btn} onClick={() => void load()}>

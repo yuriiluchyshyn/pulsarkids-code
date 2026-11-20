@@ -49,6 +49,7 @@ class ApiTest {
   private static final String US_ADDRESS = "192.0.2.1";
   private static final String WEBHOOK_SECRET = "whsec_test_secret";
   private static final String LIVE_WEBHOOK_SECRET = "whsec_live_e2e";
+  private static final String INBOUND_SECRET = "whsec_" + Base64.getEncoder().encodeToString("inbound-secret-for-tests".getBytes(StandardCharsets.UTF_8));
   private static final HttpClient HTTP = HttpClient.newHttpClient();
 
   private static EmbeddedPostgres postgres;
@@ -90,6 +91,16 @@ class ApiTest {
       exchange.getResponseBody().write(answer);
       exchange.close();
     });
+    outside.createContext("/receiving", (exchange) -> {
+      String id = exchange.getRequestURI().getPath().replaceFirst(".*/", "");
+      byte[] answer = ("{\"object\":\"email\",\"id\":\"" + id + "\",\"from\":\"mama@example.com\",\"to\":[\"hello@pulsarkids.com\"],"
+          + "\"subject\":\"Питання про звіт\",\"text\":\"Дякуємо за звіт! А можна щодня?\",\"html\":\"<p>Дякуємо</p>\","
+          + "\"headers\":{\"from\":\"Mama <Mama@Example.com>\"},\"attachments\":[{\"id\":\"a1\",\"filename\":\"photo.jpg\",\"content_type\":\"image/jpeg\",\"size\":1200}]}")
+          .getBytes(StandardCharsets.UTF_8);
+      exchange.sendResponseHeaders(200, answer.length);
+      exchange.getResponseBody().write(answer);
+      exchange.close();
+    });
     outside.start();
     String there = "http://127.0.0.1:" + outside.getAddress().getPort();
 
@@ -102,6 +113,8 @@ class ApiTest {
     Env.set("GOOGLE_VOICES_ENDPOINT", there + "/voices");
     Env.set("RESEND_ENDPOINT", there + "/mail");
     Env.set("RESEND_API_KEY", "re_test");
+    Env.set("RESEND_RECEIVING_ENDPOINT", there + "/receiving");
+    Env.set("RESEND_INBOUND_SECRET", INBOUND_SECRET);
     Env.set("FEEDBACK_TO", "owner@example.com");
     Env.set("FEEDBACK_FROM", "");
     Env.set("PARENTS_URL", "");
@@ -712,7 +725,7 @@ class ApiTest {
     assertEquals(json("['owner@example.com']"), mail.get("to"));
     assertEquals("mama@example.com", mail.get("reply_to").asText());
     assertTrue(mail.get("subject").asText().startsWith("Pulsar Kids · Ідея №"));
-    assertTrue(mail.get("text").asText().contains("Відповісти: https://parents.pulsarkids.com/admin/feedback"), mail.get("text").asText());
+    assertTrue(mail.get("text").asText().contains("Відповісти: https://pulsarkids.com/parents/admin/feedback"), mail.get("text").asText());
     assertFalse(mail.has("attachments"));
 
     byte[] picture = new byte[2000];
@@ -912,5 +925,265 @@ class ApiTest {
     assertEquals(200, stripeEvent("customer.subscription.updated", subscription.replace("'parent_id':'" + payerId + "'", "'parent_id':'999999'").replace("\"parent_id\":\"" + payerId + "\"", "\"parent_id\":\"999999\""), WEBHOOK_SECRET).status());
     // Other events are acknowledged and left alone.
     assertEquals(200, stripeEvent("customer.created", "{\"id\":\"cus_2\",\"object\":\"customer\"}", WEBHOOK_SECRET).status());
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired
+  com.pulsarkids.api.mail.service.DigestService digests;
+
+  @org.springframework.beans.factory.annotation.Autowired
+  com.pulsarkids.api.mail.service.MailOutbox outbox;
+
+  private static String familySave(int tasks, int artifacts, String progress) {
+    return ("{'state': {'activeChildId': 'mail-kid', 'parentLang': 'uk', 'children': [{ 'id': 'mail-kid', 'profile': { 'name': 'Софійка', 'gender': 'girl' },"
+        + " 'artifacts': " + artifacts + ", 'tasksCompleted': " + tasks + ", 'progress': " + progress + ","
+        + " 'milestones': [{ 'id': 'g1', 'amount': 300, 'reward': 'Похід у кіно' }] }] } }").replace('\'', '"');
+  }
+
+  @Test
+  @Order(30)
+  void theWeeklyDigestTellsTheWeekOnFridayEveningOnceAndCanBeSwitchedOff() throws Exception {
+    Answer login = call("POST", "/api/auth/login", Map.of("email", "digest@example.com", "create", true));
+    String token = login.text("token");
+    long id = login.body().at("/user/id").asLong();
+    String[] auth = {"Authorization", "Bearer " + token};
+
+    // Both switches are on for a new account; the browser tells the time zone.
+    assertEquals(json("{'email':'digest@example.com','digest':true,'marketing':true,'timeZone':null}"), call("GET", "/api/mail/subscriptions", null, auth).body());
+    JsonNode set = call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Europe/Kyiv", "marketing", false), auth).body();
+    assertEquals("Europe/Kyiv", set.get("timeZone").asText());
+    assertFalse(set.get("marketing").asBoolean());
+    assertEquals("Europe/Kyiv", call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Mars/Olympus"), auth).body().get("timeZone").asText(), "a zone nobody knows is not kept");
+
+    // A letter's link opens the switches with no session — the address masked — and nothing else.
+    String link = com.pulsarkids.api.mail.core.MailTokens.sign(id);
+    assertEquals("d•••@example.com", call("GET", "/api/mail/subscriptions?t=" + link, null).text("email"));
+    assertEquals(401, call("GET", "/api/mail/subscriptions?t=" + id + ".AAAAAAAAAAAAAAAAAAAAAA", null).status());
+    assertEquals(401, call("GET", "/api/state", null, "Authorization", "Bearer " + link).status(), "the link's token is not a session");
+
+    // What the child had when the module first looked is the base; the week is what came after.
+    assertEquals(200, call("PUT", "/api/state", familySave(10, 40, "{'math:add': 3}"), auth).status());
+    digests.ensureBases();
+    assertEquals(200, call("PUT", "/api/state", familySave(52, 160, "{'math:add': 7, 'math:add#plays': 9, 'geography:flags': 3}"), auth).status());
+
+    java.time.Instant thursday = java.time.Instant.parse("2026-11-19T17:30:00Z");
+    java.time.Instant fridayAfternoon = java.time.Instant.parse("2026-11-20T15:00:00Z");
+    java.time.Instant fridayEvening = java.time.Instant.parse("2026-11-20T17:00:00Z"); // 19:00 in Kyiv
+    digests.pass(thursday);
+    digests.pass(fridayAfternoon);
+    assertTrue(mailedOrQueued("digest@example.com").isEmpty(), "not before Friday 18:30 where the parent is");
+    digests.pass(fridayEvening);
+    digests.pass(fridayEvening.plusSeconds(1200));
+    assertEquals(1, mailedOrQueued("digest@example.com").size(), "one digest a week");
+
+    outbox.dispatch(java.time.Instant.now());
+    JsonNode letter = mailed.stream().filter((m) -> m.at("/to/0").asText().equals("digest@example.com")).findFirst().orElseThrow();
+    assertEquals("Тиждень у Pulsar Kids: Софійка", letter.get("subject").asText(), "in the cabinet's language");
+    String text = letter.get("text").asText();
+    assertTrue(text.contains("Виконано завдань: 42"), text);
+    assertTrue(text.contains("Зароблено нагород: 120"), text);
+    assertTrue(text.contains("Математика — пройдено кроків: 4") && text.contains("Географія — пройдено кроків: 2"), text);
+    assertTrue(text.contains("Розпочато нових ігор: 1") && text.contains("«Похід у кіно»"), text);
+    assertTrue(letter.get("html").asText().contains("Софійка"));
+    assertTrue(letter.at("/headers/List-Unsubscribe").asText().contains("/api/mail/unsubscribe?t="), letter.toString());
+    assertEquals("List-Unsubscribe=One-Click", letter.at("/headers/List-Unsubscribe-Post").asText());
+
+    // The one-click unsubscribe of the header switches the digest off; the next Friday brings nothing.
+    assertEquals(200, call("POST", "/api/mail/unsubscribe?t=" + java.net.URLEncoder.encode(link, StandardCharsets.UTF_8) + "&kind=digest", "List-Unsubscribe=One-Click").status());
+    assertFalse(call("GET", "/api/mail/subscriptions", null, auth).body().get("digest").asBoolean());
+    digests.pass(fridayEvening.plus(java.time.Duration.ofDays(7)));
+    assertEquals(1, mailedOrQueued("digest@example.com").size());
+
+    // The owner sees the outbox and may look at an account's digest in their own mailbox.
+    JsonNode admin = asAdmin("GET", "/api/admin/mail", null).body();
+    assertFalse(admin.get("sending").asBoolean(), "tests never send by the clock");
+    assertTrue(admin.at("/counts/sent").asInt() >= 1);
+    assertTrue(asAdmin("POST", "/api/admin/mail", Map.of("action", "preview", "parentId", id)).body().get("queued").asBoolean());
+    assertEquals(401, call("GET", "/api/admin/mail", null).status());
+  }
+
+  /** The letters of the outbox to one address, whatever their state. */
+  private List<JsonNode> mailedOrQueued(String to) throws Exception {
+    List<JsonNode> out = new ArrayList<>();
+    asAdmin("GET", "/api/admin/mail", null).body().get("letters").forEach((l) -> {
+      if (l.get("to").asText().equals(to) && l.get("kind").asText().equals("digest")) out.add(l);
+    });
+    return out;
+  }
+
+  @Test
+  @Order(31)
+  void aPartnersLifetimeVipCodeMakesFamilyAGiftForEverAndIsTakenOnlyAsOftenAsAllowed() throws Exception {
+    assertEquals("invalid_promo", asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "x", "audience", "blogger", "reward", "lifetime_vip")).text("error"));
+    assertEquals("invalid_promo", asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "HALF", "audience", "blogger", "reward", "percent_discount")).text("error"), "a discount needs its percent");
+    JsonNode made = asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "olena_vip", "audience", "blogger", "reward", "lifetime_vip", "maxUses", 1, "note", "Олена, Instagram")).body();
+    assertEquals("OLENA_VIP", made.at("/codes/0/code").asText());
+    assertTrue(made.get("suggestion").asText().matches("[A-Z2-9]{8}"));
+    assertEquals("promo_taken", asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "Olena_VIP", "audience", "blogger", "reward", "lifetime_vip")).text("error"));
+
+    assertEquals(json("{'code':'OLENA_VIP','valid':true,'reward':'lifetime_vip'}"), call("GET", "/api/promo?code=olena_vip", null).body());
+    assertFalse(call("GET", "/api/promo?code=NOPE", null).body().get("valid").asBoolean());
+
+    Answer blogger = call("POST", "/api/auth/login", Map.of("email", "olena@example.com", "create", true, "promo", "olena_vip"));
+    assertEquals("lifetime_vip", blogger.text("promo"));
+    // The code was for one: the next account takes nothing — and still signs in.
+    Answer second = call("POST", "/api/auth/login", Map.of("email", "friend-of-olena@example.com", "create", true, "promo", "OLENA_VIP"));
+    assertEquals(200, second.status());
+    assertTrue(second.body().get("promo").isNull());
+    assertFalse(call("GET", "/api/promo?code=OLENA_VIP", null).body().get("valid").asBoolean(), "used up");
+
+    // With paying switched on, the blogger has Family as a gift that comes from the code and has no end.
+    asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", true));
+    try {
+      JsonNode me = call("GET", "/api/billing/me", null, "Authorization", "Bearer " + blogger.text("token")).body();
+      assertEquals("gift", me.get("access").asText());
+      assertEquals("vip", me.at("/gift/source").asText());
+      assertTrue(me.at("/gift/until").isNull());
+      assertFalse(me.get("mustChoose").asBoolean(), "the paywall never asks a lifetime VIP");
+      assertEquals("none", call("GET", "/api/billing/me", null, "Authorization", "Bearer " + second.text("token")).body().get("access").asText());
+    } finally {
+      asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", false));
+    }
+
+    // A code for a blogger's followers is remembered on the account (who brought whom), and the owner sees the accounts.
+    asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "MARIA_KIDS", "audience", "subscriber_promo", "reward", "percent_discount", "discountPercent", 20, "offerCode", "MARIA20"));
+    assertEquals("percent_discount", call("POST", "/api/auth/login", Map.of("email", "follower@example.com", "create", true, "promo", "maria_kids")).text("promo"));
+    JsonNode codes = asAdmin("GET", "/api/admin/promocodes", null).body().get("codes");
+    JsonNode olena = null;
+    for (JsonNode c : codes) if (c.get("code").asText().equals("OLENA_VIP")) olena = c;
+    assertNotNull(olena);
+    assertEquals(1, olena.get("used").asInt());
+    assertEquals("olena@example.com", olena.at("/accounts/0/email").asText());
+    assertEquals("registration", olena.at("/accounts/0/context").asText());
+
+    // Switched off, a code is taken no more.
+    asAdmin("PATCH", "/api/admin/promocodes", Map.of("id", codes.get(0).get("id").asInt(), "active", false));
+    assertFalse(call("GET", "/api/promo?code=MARIA_KIDS", null).body().get("valid").asBoolean());
+  }
+
+  @Test
+  @Order(32)
+  void aLetterToHelloIsKeptInItsConversationAndTheOwnerAnswersFromHello() throws Exception {
+    String event = "{\"type\":\"email.received\",\"created_at\":\"2026-11-20T18:00:00Z\",\"data\":{\"email_id\":\"rcv_1\",\"from\":\"mama@example.com\",\"to\":[\"hello@pulsarkids.com\"],\"subject\":\"Питання про звіт\"}}";
+    String id = "msg_1";
+    String ts = String.valueOf(System.currentTimeMillis() / 1000);
+    // Unsigned, wrongly signed or stale: refused.
+    assertEquals(400, call("POST", "/api/mail/inbound", event).status());
+    assertEquals(400, call("POST", "/api/mail/inbound", event, "svix-id", id, "svix-timestamp", ts, "svix-signature", "v1,AAAA").status());
+    String stale = String.valueOf(System.currentTimeMillis() / 1000 - 3600);
+    assertEquals(400, call("POST", "/api/mail/inbound", event, "svix-id", id, "svix-timestamp", stale,
+        "svix-signature", com.pulsarkids.api.mail.core.WebhookSignature.sign(INBOUND_SECRET, id, stale, event)).status());
+
+    String signature = "v0,ignored " + com.pulsarkids.api.mail.core.WebhookSignature.sign(INBOUND_SECRET, id, ts, event);
+    Answer kept = call("POST", "/api/mail/inbound", event, "svix-id", id, "svix-timestamp", ts, "svix-signature", signature);
+    assertEquals(200, kept.status(), kept.body().toString());
+    assertTrue(kept.body().get("kept").asBoolean());
+    assertFalse(call("POST", "/api/mail/inbound", event, "svix-id", id, "svix-timestamp", ts, "svix-signature", signature).body().get("kept").asBoolean(), "told twice, kept once");
+
+    JsonNode threads = asAdmin("GET", "/api/admin/mail?part=threads", null).body();
+    assertTrue(threads.get("unread").asInt() >= 1);
+    JsonNode mama = null;
+    for (JsonNode t : threads.get("threads")) if (t.get("address").asText().equals("mama@example.com")) mama = t;
+    assertNotNull(mama, threads.toString());
+    assertEquals(1, mama.get("in").asInt());
+    assertEquals(1, mama.get("unread").asInt());
+
+    // The conversation also holds what this person wrote earlier through the site's form (forwarded to the owner).
+    JsonNode letters = asAdmin("GET", "/api/admin/mail?address=Mama@Example.com", null).body().get("conversation");
+    JsonNode received = null;
+    for (JsonNode l : letters) if (l.get("direction").asText().equals("in")) received = l;
+    assertNotNull(received, letters.toString());
+    assertEquals("Дякуємо за звіт! А можна щодня?", received.get("text").asText());
+    assertEquals("photo.jpg", received.at("/attachments/0/filename").asText());
+    int before = letters.size();
+
+    // The owner answers from «Пошта»: from hello@, recorded in the same conversation, the letter read.
+    assertTrue(asAdmin("POST", "/api/admin/mail", Map.of("action", "answer", "address", "mama@example.com", "subject", "Питання про звіт", "text", "Поки що раз на тиждень 🙂")).body().get("queued").asBoolean());
+    JsonNode sent = mailed.get(mailed.size() - 1);
+    assertEquals("mama@example.com", sent.at("/to/0").asText());
+    assertEquals("Pulsar Kids <hello@pulsarkids.com>", sent.get("from").asText());
+    assertEquals("Re: Питання про звіт", sent.get("subject").asText());
+    letters = asAdmin("GET", "/api/admin/mail?address=mama@example.com", null).body().get("conversation");
+    assertEquals(before + 1, letters.size());
+    JsonNode answer = letters.get(letters.size() - 1);
+    assertEquals("out", answer.get("direction").asText());
+    assertEquals("answer", answer.get("kind").asText());
+    for (JsonNode l : letters) if (l.get("direction").asText().equals("in")) assertFalse(l.get("readAt").isNull(), "answered — read");
+
+    // Every letter of ours is in the journal too: the digest sent earlier sits in its family's conversation.
+    JsonNode digest = asAdmin("GET", "/api/admin/mail?address=digest@example.com", null).body().get("conversation");
+    assertTrue(digest.size() >= 1);
+    assertEquals("digest", digest.get(0).get("kind").asText());
+    assertEquals("hello@pulsarkids.com", digest.get(0).get("ours").asText());
+  }
+
+  private static String kidSave(String id, String name) {
+    return ("{'state': {'activeChildId': '" + id + "', 'children': [{ 'id': '" + id + "', 'profile': { 'name': '" + name + "', 'gender': 'boy' } }] } }").replace('\'', '"');
+  }
+
+  @Test
+  @Order(33)
+  void aFriendsGiftOpensWhenTheInvitedFamilyMakesAChildsProfile() throws Exception {
+    Answer inviter = call("POST", "/api/auth/login", Map.of("email", "vasyl-mama@example.com", "create", true));
+    String[] auth = {"Authorization", "Bearer " + inviter.text("token")};
+    assertEquals(200, call("PUT", "/api/state", kidSave("vasyl", "Василько"), auth).status());
+    assertEquals(0, call("GET", "/api/v1/play/referrals?childId=vasyl", null, auth).body().get("gifts").size(), "every gift locked");
+    assertEquals("child_not_found", call("GET", "/api/v1/play/referrals?childId=somebody-else", null, auth).text("error"));
+    assertEquals("invalid_referral", call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 9, "slot", 1, "channel", "copy_link"), auth).text("error"));
+    assertEquals("invalid_referral", call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 1, "slot", 2, "channel", "email", "recipientEmail", "nope"), auth).text("error"));
+
+    // By email: the letter waits in the outbox, written in the child's language, with a way out for a family that is no client.
+    Answer byMail = call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 1, "slot", 2, "channel", "email", "recipientName", "Степанко",
+        "recipientEmail", "Friend@Example.com", "giftName", "Вітрова арфа", "lang", "uk"), auth);
+    assertEquals(200, byMail.status(), byMail.body().toString());
+    String first = byMail.text("token");
+    assertTrue(byMail.text("url").endsWith("/parent-login?ref=" + first));
+    outbox.dispatch(java.time.Instant.now());
+    JsonNode invitation = mailed.stream().filter((m) -> m.at("/to/0").asText().equals("friend@example.com")).findFirst().orElseThrow();
+    assertEquals("🚀 Василько запрошує вас у Pulsar Kids — допоможіть відкрити «Вітрова арфа»!", invitation.get("subject").asText());
+    assertTrue(invitation.get("text").asText().contains("ref=" + first));
+    assertTrue(invitation.at("/headers/List-Unsubscribe").asText().contains("?e=friend%40example.com&s="));
+    assertEquals(json("[{'planet':1,'slot':2,'state':'invite_sent','recipientName':'Степанко'}]"), call("GET", "/api/v1/play/referrals?childId=vasyl", null, auth).body().get("gifts"));
+
+    // «Надіслати ще раз»: a new link; the old one no longer counts (signing up by it is still allowed).
+    String second = call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 1, "slot", 2, "channel", "copy_link", "lang", "uk"), auth).text("token");
+    assertEquals(json("{'valid':false,'expired':true,'childName':'Василько'}"), call("GET", "/api/referrals/invite?ref=" + first, null).body());
+    assertEquals(json("{'valid':true,'expired':false,'childName':'Василько'}"), call("GET", "/api/referrals/invite?ref=" + second, null).body());
+    Answer late = call("POST", "/api/auth/login", Map.of("email", "late@example.com", "create", true, "ref", first));
+    assertEquals(200, late.status());
+    assertFalse(late.body().get("referral").asBoolean());
+
+    // The invited family signs up by the new link: counted, but the gift waits for a child's profile.
+    Answer friend = call("POST", "/api/auth/login", Map.of("email", "stepan-tato@example.com", "create", true, "ref", second));
+    assertTrue(friend.body().get("referral").asBoolean());
+    assertEquals("invite_sent", call("GET", "/api/v1/play/referrals?childId=vasyl", null, auth).body().at("/gifts/0/state").asText());
+    assertEquals("referral_not_ready", call("POST", "/api/v1/play/referrals/claim", Map.of("childId", "vasyl", "planet", 1, "slot", 2), auth).text("error"));
+    call("PUT", "/api/state", kidSave("stepan", "Степанко"), "Authorization", "Bearer " + friend.text("token"));
+    assertEquals("ready", call("GET", "/api/v1/play/referrals?childId=vasyl", null, auth).body().at("/gifts/0/state").asText());
+
+    // The child opens it — from the child's own session too.
+    String childToken = call("POST", "/api/auth/child-login", Map.of("childId", "vasyl"), auth).text("token");
+    JsonNode opened = call("POST", "/api/v1/play/referrals/claim", Map.of("planet", 1, "slot", 2), "Authorization", "Bearer " + childToken).body();
+    assertEquals("placed", opened.at("/gifts/0/state").asText(), opened.toString());
+
+    JsonNode admin = asAdmin("GET", "/api/admin/referrals", null).body();
+    assertEquals(2, admin.at("/counts/total").asInt());
+    assertEquals(1, admin.at("/counts/claimed").asInt());
+    assertEquals(1, admin.at("/counts/expired").asInt());
+    assertEquals("stepan-tato@example.com", admin.at("/referrals/0/invitedEmail").asText());
+    assertEquals("vasyl-mama@example.com", admin.at("/referrals/0/inviterEmail").asText());
+
+    // The friend asks for no more letters: the next invitation to that address is not mailed.
+    String stop = com.pulsarkids.api.mail.core.MailTokens.signAddress("friend@example.com");
+    assertEquals(401, call("POST", "/api/mail/unsubscribe?e=friend%40example.com&s=AAAA", "").status());
+    assertTrue(call("POST", "/api/mail/unsubscribe?e=friend%40example.com&s=" + java.net.URLEncoder.encode(stop, StandardCharsets.UTF_8), "").body().get("stopped").asBoolean());
+    long before = mailedOrQueuedAll("friend@example.com");
+    call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 2, "slot", 1, "channel", "email", "recipientEmail", "friend@example.com", "giftName", "x", "lang", "uk"), auth);
+    assertEquals(before, mailedOrQueuedAll("friend@example.com"));
+  }
+
+  private long mailedOrQueuedAll(String to) throws Exception {
+    long n = 0;
+    for (JsonNode l : asAdmin("GET", "/api/admin/mail", null).body().get("letters")) if (l.get("to").asText().equals(to)) n++;
+    return n;
   }
 }

@@ -2,7 +2,7 @@
  * The languages of the public site — its own list: a page is written per
  * language (`src/locales/<code>.json`), and the game's languages are the
  * game's business. A new language of the site is a line here, its dictionary,
- * its redirects at `/` and its slash rules in `vercel.json`.
+ * its redirects at `/` and its slash rules in `scripts/aws/Caddyfile`.
  *
  * No DOM here: the build plugins and the tests read it too.
  */
@@ -12,7 +12,7 @@ export type SiteLang = (typeof SITE_LANGS)[number];
 /**
  * The language at the root, and the one every other falls back to: `/`, `/pricing/`, `/games/…` are English, the others
  * live under their code (`/uk/`, `/pl/`). A link preview, a crawler and a visitor from anywhere else get the root;
- * `vercel.json` sends a person from Ukraine or Poland at `/` on to their page, and `/en/…` back to the root.
+ * `scripts/aws/Caddyfile` sends a person from Ukraine or Poland at `/` on to their page, and `/en/…` back to the root.
  */
 export const DEFAULT_LANG: SiteLang = 'en';
 

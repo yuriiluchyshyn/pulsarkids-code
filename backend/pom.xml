@@ -56,7 +56,7 @@
       <artifactId>stripe-java</artifactId>
       <version>33.4.0</version>
     </dependency>
-    <!-- The visitor's country by address off Vercel (core/GeoIp: a DB-IP country .mmdb). -->
+    <!-- The visitor's country by address (core/GeoIp: a DB-IP country .mmdb). -->
     <dependency>
       <groupId>com.maxmind.geoip2</groupId>
       <artifactId>geoip2</artifactId>

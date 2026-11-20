@@ -24,7 +24,7 @@ import lombok.NoArgsConstructor;
  * public site or straight into the trial game:
  *
  *   site   https://pulsarkids.com/?l=<code>
- *   demo   https://play.pulsarkids.com/try?l=<code>
+ *   demo   https://pulsarkids.com/play/try?l=<code>
  *
  * A VISIT is one arrival: when, by which link, into which mode, from which
  * country. The trial game is counted with or without a link; the site only by

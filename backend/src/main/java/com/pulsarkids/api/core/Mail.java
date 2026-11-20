@@ -28,6 +28,8 @@ public final class Mail {
   private static final String TO = "to";
   private static final String SUBJECT = "subject";
   private static final String TEXT = "text";
+  private static final String HTML = "html";
+  private static final String HEADERS = "headers";
   private static final String REPLY_TO = "reply_to";
   private static final String ATTACHMENTS = "attachments";
   private static final String REASON = "message";
@@ -35,7 +37,13 @@ public final class Mail {
   private static final String CONTENT_TYPE = "Content-Type";
   private static final String JSON_TYPE = "application/json";
 
+  private static final String ID = "id";
+  private static final String RECEIVING_URL = "https://api.resend.com/emails/receiving";
+  /** Who forwards letters to the owner (the site's form): `FEEDBACK_FROM`. */
   private static final String DEFAULT_FROM = "Pulsar Kids <feedback@pulsarkids.com>";
+  /** Who writes to families (digests, news, invoices, answers): `MAIL_FROM` — the address their replies come back to. */
+  private static final String DEFAULT_FAMILY_FROM = "Pulsar Kids <hello@pulsarkids.com>";
+  private static final java.util.regex.Pattern ADDRESS = java.util.regex.Pattern.compile("<([^<>\\s]+@[^<>\\s]+)>|([^\\s<>\",;]+@[^\\s<>\",;]+)");
   private static final Duration TIMEOUT = Duration.ofSeconds(60);
   private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
@@ -57,19 +65,48 @@ public final class Mail {
     return key != null && !key.isEmpty() && !ownerMailbox().isEmpty();
   }
 
+  /** The sender of letters forwarded to the owner. */
+  public static String ownerFrom() {
+    String from = Env.get(Vars.FEEDBACK_FROM, "").strip();
+    return from.isEmpty() ? DEFAULT_FROM : from;
+  }
+
+  /** The sender of letters to families — `hello@`, whose replies reach the owner (ImprovMX) and the admin's «Пошта». */
+  public static String familyFrom() {
+    String from = Env.get(Vars.MAIL_FROM, "").strip();
+    return from.isEmpty() ? DEFAULT_FAMILY_FROM : from;
+  }
+
+  /** The bare address of `Name <a@b.c>` (lower case), or null. */
+  public static String addressOf(String header) {
+    if (header == null) return null;
+    java.util.regex.Matcher m = ADDRESS.matcher(header);
+    if (!m.find()) return null;
+    return (m.group(1) != null ? m.group(1) : m.group(2)).toLowerCase(java.util.Locale.ROOT);
+  }
+
   /**
-   * Send one plain-text email. Throws an exception whose message says why it
+   * Send one plain-text email from the owner's forwarding address. Throws an exception whose message says why it
    * did not go. `replyTo` may be null.
    */
-  public static void send(String to, String subject, String text, String replyTo, List<Attachment> attachments) {
+  public static String send(String to, String subject, String text, String replyTo, List<Attachment> attachments) {
+    return send(ownerFrom(), to, subject, text, null, replyTo, attachments, Map.of());
+  }
+
+  /**
+   * Send one email: `from` (`ownerFrom` / `familyFrom`), an HTML body beside the text (`html` may be null) and
+   * headers of its own (`List-Unsubscribe`). Answers Resend's id of the letter.
+   */
+  public static String send(String from, String to, String subject, String text, String html, String replyTo, List<Attachment> attachments, Map<String, String> headers) {
     String apiKey = Env.get(Vars.RESEND_API_KEY);
     if (apiKey == null || apiKey.isEmpty()) throw new IllegalStateException("mail_not_configured");
     if (to == null || to.isEmpty()) throw new IllegalStateException("no_recipient");
 
-    String from = Env.get(Vars.FEEDBACK_FROM, "").strip();
-    Map<String, Object> mail = Json.map(FROM, from.isEmpty() ? DEFAULT_FROM : from, TO, List.of(to), SUBJECT, subject, TEXT, text);
+    Map<String, Object> mail = Json.map(FROM, from, TO, List.of(to), SUBJECT, subject, TEXT, text);
     if (replyTo != null && !replyTo.isEmpty()) mail.put(REPLY_TO, replyTo);
     if (!attachments.isEmpty()) mail.put(ATTACHMENTS, attachments);
+    if (html != null && !html.isEmpty()) mail.put(HTML, html);
+    if (!headers.isEmpty()) mail.put(HEADERS, headers);
 
     HttpResponse<String> res;
     try {
@@ -95,6 +132,33 @@ public final class Mail {
         // not JSON: no details
       }
       throw new IllegalStateException("mail_rejected (" + res.statusCode() + "): " + (detail == null ? "no details" : detail));
+    }
+    try {
+      return Json.text(Json.at(Json.MAPPER.readTree(res.body()), ID));
+    } catch (Exception err) {
+      return null;
+    }
+  }
+
+  /**
+   * A letter Resend received (Resend Inbound, `GET /emails/receiving/{id}`): `from`, `to`, `subject`, `text`, `html`,
+   * `headers`, `attachments`, … Throws when it cannot be read.
+   */
+  public static JsonNode received(String id) {
+    String apiKey = Env.get(Vars.RESEND_API_KEY);
+    if (apiKey == null || apiKey.isEmpty()) throw new IllegalStateException("mail_not_configured");
+    String base = Env.get(Vars.RESEND_RECEIVING_ENDPOINT, RECEIVING_URL).strip().replaceFirst("/+$", "");
+    try {
+      HttpRequest request = HttpRequest.newBuilder(URI.create(base + "/" + java.net.URLEncoder.encode(id, StandardCharsets.UTF_8)))
+          .timeout(TIMEOUT).header(AUTHORIZATION, BEARER + apiKey).GET().build();
+      HttpResponse<String> res = HTTP.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+      if (res.statusCode() / 100 != 2) throw new IllegalStateException("received_unreadable (" + res.statusCode() + ")");
+      return Json.MAPPER.readTree(res.body());
+    } catch (InterruptedException err) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("received_unreachable: " + err.getMessage());
+    } catch (java.io.IOException err) {
+      throw new IllegalStateException("received_unreachable: " + err.getMessage());
     }
   }
 }

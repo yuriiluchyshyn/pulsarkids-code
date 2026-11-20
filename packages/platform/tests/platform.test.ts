@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameOfId, gameOfQuery, linkOfQuery, viaOfQuery, isLocalHost, isPreviewHost, portalHost, portalOfHost, publicUrls, queryOfSource, rootHost, sharedCookieDomain, sourceOfQuery } from '../src/index.ts';
+import { gameOfId, gameOfQuery, linkOfQuery, viaOfQuery, isLocalHost, portalHost, portalOfHost, portalOfPath, publicUrls, queryOfSource, rootHost, sharedCookieDomain, sourceOfQuery } from '../src/index.ts';
 
 test('hosts: the root domain, its portals, and where there are none', () => {
   assert.equal(rootHost('Play.PulsarKids.com'), 'pulsarkids.com');
@@ -9,8 +9,7 @@ test('hosts: the root domain, its portals, and where there are none', () => {
   assert.equal(portalOfHost('pulsarkids.com'), null);
   assert.equal(portalHost('play', 'parents.pulsarkids.com'), 'play.pulsarkids.com');
   for (const host of ['localhost', '127.0.0.1', '192.168.1.20', '10.0.0.4', '172.20.1.1', 'mac.local']) assert.ok(isLocalHost(host), host);
-  for (const host of ['pulsarkids.com', '172.40.1.1', 'site-abc.vercel.app']) assert.ok(!isLocalHost(host), host);
-  assert.ok(isPreviewHost('site-abc.vercel.app'));
+  for (const host of ['pulsarkids.com', '172.40.1.1']) assert.ok(!isLocalHost(host), host);
 });
 
 test('the cookie of a choice is shared by the site and the portals — where a domain can be', () => {
@@ -20,10 +19,15 @@ test('the cookie of a choice is shared by the site and the portals — where a d
   assert.equal(sharedCookieDomain('192.168.1.20'), null);
 });
 
-test('public addresses: the portals are subdomains of the site unless given their own', () => {
-  assert.deepEqual(publicUrls(), { site: 'https://pulsarkids.com', play: 'https://play.pulsarkids.com', parents: 'https://parents.pulsarkids.com', api: 'https://api.pulsarkids.com' });
-  assert.deepEqual(publicUrls('https://example.org/'), { site: 'https://example.org', play: 'https://play.example.org', parents: 'https://parents.example.org', api: 'https://api.example.org' });
-  assert.deepEqual(publicUrls('', { play: 'http://localhost:4321/' }), { site: 'https://pulsarkids.com', play: 'http://localhost:4321', parents: 'https://parents.pulsarkids.com', api: 'https://api.pulsarkids.com' });
+test('public addresses: the portals are paths of the site, the files of the game under /app, the API its subdomain', () => {
+  assert.deepEqual(publicUrls(), { site: 'https://pulsarkids.com', play: 'https://pulsarkids.com/play', parents: 'https://pulsarkids.com/parents', game: 'https://pulsarkids.com/app', api: 'https://api.pulsarkids.com' });
+  assert.deepEqual(publicUrls('https://example.org/'), { site: 'https://example.org', play: 'https://example.org/play', parents: 'https://example.org/parents', game: 'https://example.org/app', api: 'https://api.example.org' });
+  assert.deepEqual(publicUrls('', { play: 'http://localhost:4321/' }), { site: 'https://pulsarkids.com', play: 'http://localhost:4321', parents: 'https://pulsarkids.com/parents', game: 'http://localhost:4321', api: 'https://api.pulsarkids.com' });
+  assert.equal(portalOfPath('/parents/parent-login'), 'parents');
+  assert.equal(portalOfPath('/play'), 'play');
+  assert.equal(portalOfPath('/play/play/math/add'), 'play');
+  assert.equal(portalOfPath('/playground'), null);
+  assert.equal(portalOfPath('/games/math/'), null);
   assert.equal(publicUrls('', { api: 'http://localhost:4323/' }).api, 'http://localhost:4323');
 });
 

@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { SourcesPage } from './SourcesPage';
 import { GamesPage } from './GamesPage';
 import { LeadsPage } from './LeadsPage';
@@ -12,7 +12,7 @@ const TABS = [
 
 /**
  * `/admin/reports/*` — what is only read, a tab each: where the accounts come
- * from, the summary of every game, and the addresses left on the site to print the worksheets.
+ * from, the summary of every game, the addresses left on the site to print the worksheets. (The outbox of our letters moved to «📬 Пошта».)
  */
 export function ReportsPage({ adminKey }: { adminKey: string }) {
   return (
@@ -22,6 +22,7 @@ export function ReportsPage({ adminKey }: { adminKey: string }) {
         <Route index element={<SourcesPage adminKey={adminKey} />} />
         <Route path="games" element={<GamesPage />} />
         <Route path="leads" element={<LeadsPage adminKey={adminKey} />} />
+        <Route path="mail" element={<Navigate to="/admin/mail/outbox" replace />} />
       </Routes>
     </>
   );

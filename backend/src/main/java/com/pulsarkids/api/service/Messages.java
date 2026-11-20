@@ -56,6 +56,11 @@ public class Messages {
     return source.getMessage(text.getKey(), holes, lang.locale());
   }
 
+  /** A text by its key — for the modules that keep their own enum of keys (`mail/model/MailText`). */
+  public String text(String key, Lang lang, Object... holes) {
+    return source.getMessage(key, holes, lang.locale());
+  }
+
   /** The name of a kind of letter. */
   public String of(FeedbackKind kind, Lang lang) {
     return source.getMessage(Text.keyOf(kind), null, lang.locale());

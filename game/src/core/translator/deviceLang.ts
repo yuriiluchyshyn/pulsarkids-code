@@ -8,7 +8,7 @@ import { isLang, offeredLang, type LangCode } from '@/core/language';
  *
  * It is offered, in this order: what the visitor chose (on the landing page
  * or in the cabinet) → the language of the country the request came from
- * (`GET /api/health`, read from Vercel's `x-vercel-ip-country`) → the
+ * (`GET /api/health`, by the visitor's address, `core/GeoIp`) → the
  * browser's own language → English — within the languages the owner offers
  * in that country (`offerDeviceLang`).
  *

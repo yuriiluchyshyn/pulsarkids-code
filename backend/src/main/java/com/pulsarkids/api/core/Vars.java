@@ -46,6 +46,16 @@ public final class Vars {
   public static final String JWT_SECRET = "JWT_SECRET";
   /** The language the owner reads forwarded letters in (uk). */
   public static final String OWNER_LANG = "OWNER_LANG";
+  /** `on` — the mail module's scheduler hands the outbox to Resend and makes the weekly digests; anything else — letters only wait (dev, tests). */
+  public static final String MAIL_SENDING = "MAIL_SENDING";
+  /** How many letters of the outbox may leave in 24 hours (100 — Resend's free plan a day). */
+  public static final String MAIL_DAILY_LIMIT = "MAIL_DAILY_LIMIT";
+  /** The sender of letters to families (digests, news, invoices, answers): `Pulsar Kids <hello@pulsarkids.com>` when unset. */
+  public static final String MAIL_FROM = "MAIL_FROM";
+  /** The signing secret (`whsec_…`) of the Resend webhook that tells of received letters (`email.received`). */
+  public static final String RESEND_INBOUND_SECRET = "RESEND_INBOUND_SECRET";
+  /** Another address for Resend's received letters (tests). */
+  public static final String RESEND_RECEIVING_ENDPOINT = "RESEND_RECEIVING_ENDPOINT";
   /** Where a forwarded letter says the owner answers. */
   public static final String PARENTS_URL = "PARENTS_URL";
   /** `true` forces TLS to the database. */
@@ -79,8 +89,8 @@ public final class Vars {
   public static final String STRIPE_LIVE_SECRET_KEY = "STRIPE_LIVE_SECRET_KEY";
   public static final String STRIPE_LIVE_PUBLISHABLE_KEY = "STRIPE_LIVE_PUBLISHABLE_KEY";
   public static final String STRIPE_LIVE_WEBHOOK_SECRET = "STRIPE_LIVE_WEBHOOK_SECRET";
-  /** Set by Vercel: the service is deployed, not on a developer's machine. */
-  public static final String VERCEL = "VERCEL";
+  /** Set by systemd for every service it runs: the API is on the server, not a developer's machine. */
+  public static final String INVOCATION_ID = "INVOCATION_ID";
   /** Auth0's client id — the same public value the game is built with. */
   public static final String VITE_AUTH0_CLIENT_ID = "VITE_AUTH0_CLIENT_ID";
   /** Auth0's domain — the same public value the game is built with. */

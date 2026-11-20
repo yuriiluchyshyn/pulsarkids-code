@@ -7,7 +7,7 @@ import type { Plugin } from 'vite';
  * a session and personal; these two are the doors.
  */
 export interface PublicPage {
-  /** The shell built for it; `vercel.json` serves it at `path` on the page's portal. */
+  /** The shell built for it; `scripts/aws/Caddyfile` serves it at `path` under the page's portal. */
   file: string;
   /** The portal it belongs to, and its address there. */
   portal: 'play' | 'parents';

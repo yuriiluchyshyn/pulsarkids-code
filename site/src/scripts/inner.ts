@@ -23,7 +23,7 @@ wireFaq();
 if (document.querySelector('[data-printables]')) void import('./printables/page.ts').then(({ wirePrintables }) => wirePrintables());
 
 // Going back to the main page, the reader stays in the language of the page: without
-// this «/» would send them by their country (`vercel.json`) — from a Ukrainian page to the Polish one.
+// this «/» would send them by their country (`scripts/aws/Caddyfile`) — from a Ukrainian page to the Polish one.
 document.querySelectorAll<HTMLAnchorElement>('a[data-home]').forEach((link) => {
   link.addEventListener('click', () => rememberLangChoice(document.documentElement.lang));
 });

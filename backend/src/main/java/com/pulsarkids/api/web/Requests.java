@@ -43,7 +43,7 @@ public final class Requests {
     if (!Secrets.safeEqual(request.getHeader(Headers.ADMIN_KEY), configured)) throw new HttpError(ApiError.INVALID_ADMIN_KEY);
   }
 
-  /** Where the request came from, as Vercel's edge saw it — the first address of `x-forwarded-for`. */
+  /** Where the request came from, as Caddy saw it — the first address of `x-forwarded-for`. */
   public static String clientIp(HttpServletRequest request) {
     String forwarded = request.getHeader(Headers.FORWARDED_FOR);
     String ip = forwarded == null ? "" : forwarded.split(",")[0].strip();

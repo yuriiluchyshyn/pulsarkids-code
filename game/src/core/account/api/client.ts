@@ -5,7 +5,7 @@
  * calls it at its own address (`VITE_API_URL`, filled in by vite.config.ts).
  * Everywhere else the base URL is empty and requests go to `/api/...` on the
  * page's own origin, which passes them on: the Vite dev server to the backend
- * on this machine, a preview deployment through the rewrite in vercel.json.
+ * on this machine.
  */
 
 import type { VisitVia } from '@pulsar/platform';
@@ -175,10 +175,10 @@ export const api = {
    * Email-only PARENT login. An unknown address fails with `account_not_found`
    * (see `ApiError.data` for a typo suggestion); pass `create` to register it.
    */
-  login(email: string, create = false, source?: SignupSource, meta?: MetaIds) {
-    return request<{ token: string; user: AuthUser; created: boolean }>('/api/auth/login', {
+  login(email: string, create = false, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null) {
+    return request<{ token: string; user: AuthUser; created: boolean; promo: PromoReward | null; referral?: boolean }>('/api/auth/login', {
       method: 'POST',
-      body: create ? { email, create: true, source, meta } : { email },
+      body: create ? { email, create: true, source, meta, promo: promo ?? undefined, ref: ref ?? undefined } : { email, promo: promo ?? undefined, ref: ref ?? undefined },
     });
   },
 
@@ -187,10 +187,10 @@ export const api = {
    * the visitor came from — is saved only if this sign-in creates the account;
    * `meta` (the site's Meta pixel cookies) then tells Meta of the new account.
    */
-  auth0Login(idToken: string, source?: SignupSource, meta?: MetaIds) {
-    return request<{ token: string; user: AuthUser; created: boolean }>('/api/auth/login', {
+  auth0Login(idToken: string, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null) {
+    return request<{ token: string; user: AuthUser; created: boolean; promo: PromoReward | null; referral?: boolean }>('/api/auth/login', {
       method: 'POST',
-      body: { idToken, source, meta },
+      body: { idToken, source, meta, promo: promo ?? undefined, ref: ref ?? undefined },
     });
   },
 
@@ -392,7 +392,7 @@ export interface AdminAccount {
     periodEnd: string | null;
     trialEnd: string | null;
     cancelAtPeriodEnd: boolean;
-    gift: 'admin' | 'promo' | null;
+    gift: 'admin' | 'promo' | 'vip' | null;
     giftCode: string | null;
     /** How many children a gift of an offer gives; null — any. */
     giftChildren?: number | null;
@@ -829,7 +829,7 @@ export interface PlanState {
     cancelAtPeriodEnd: boolean;
   } | null;
   gift: {
-    source: 'admin' | 'promo' | null;
+    source: 'admin' | 'promo' | 'vip' | null;
     code: string | null;
     /** How many children the gift gives (an offer's); null — any number. */
     children?: number | null;
@@ -938,5 +938,234 @@ export const billingApi = {
   /** Take a card off the account → the details anew. */
   removeCard(token: string, id: string) {
     return request<BillingDetails>(`/api/billing/cards?id=${encodeURIComponent(id)}`, { method: 'DELETE', token });
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Mail (backend `mail/`): the parent's switches, and the owner's outbox
+// ---------------------------------------------------------------------------
+
+/** The cabinet's «Розсилка»: `GET|PUT /api/mail/subscriptions`. */
+export interface MailSwitches {
+  /** Masked (`m•••@gmail.com`) when the page was opened by a letter's link. */
+  email: string;
+  digest: boolean;
+  marketing: boolean;
+  timeZone: string | null;
+}
+
+/** Who asks for the switches: a session, or the token of a letter's «unsubscribe» link. */
+export type MailAsker = { token: string } | { link: string };
+
+const mailPath = (asker: MailAsker) => '/api/mail/subscriptions' + ('link' in asker ? `?t=${encodeURIComponent(asker.link)}` : '');
+
+export const mailApi = {
+  read(asker: MailAsker) {
+    return request<MailSwitches>(mailPath(asker), { token: 'token' in asker ? asker.token : null });
+  },
+  save(asker: MailAsker, change: Partial<Pick<MailSwitches, 'digest' | 'marketing'>>) {
+    return request<MailSwitches>(mailPath(asker), { method: 'PUT', body: change, token: 'token' in asker ? asker.token : null });
+  },
+  /** An address that is no account (an invited family) stops our letters: `?e=&s=` of the letter's link. */
+  stop(address: string, signature: string) {
+    return request<{ stopped: boolean }>(`/api/mail/unsubscribe?e=${encodeURIComponent(address)}&s=${encodeURIComponent(signature)}`, { method: 'POST', body: {} });
+  },
+  /** The browser's time zone, told once a session (the digest comes on Friday evening where the parent is). */
+  tellTimeZone(token: string, timeZone: string) {
+    return request<{ timeZone: string | null }>('/api/mail/subscriptions', { method: 'PUT', body: { timeZone }, token });
+  },
+};
+
+export type MailKind = 'digest' | 'marketing' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
+export type MailStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'received';
+
+export interface AdminMailLetter {
+  id: number;
+  kind: MailKind;
+  parentId: number | null;
+  to: string;
+  lang: string;
+  subject: string;
+  status: MailStatus;
+  attempts: number;
+  error: string | null;
+  createdAt: string;
+  dueAt: string;
+  sentAt: string | null;
+}
+
+export interface AdminMailOverview {
+  /** This server sends by the clock (`MAIL_SENDING=on`). */
+  sending: boolean;
+  /** Who letters to families come from (`MAIL_FROM`). */
+  from: string;
+  /** Resend Inbound is connected (`RESEND_INBOUND_SECRET`). */
+  receiving: boolean;
+  dailyLimit: number;
+  counts: Record<MailStatus, number>;
+  letters: AdminMailLetter[];
+}
+
+/** One conversation of «Пошта»: every letter with one address. */
+export interface MailThread {
+  address: string;
+  parentId: number | null;
+  subject: string;
+  lastAt: string;
+  out: number;
+  in: number;
+  unread: number;
+  lastDirection: 'in' | 'out';
+}
+
+export interface MailLetter {
+  id: number;
+  direction: 'in' | 'out';
+  kind: MailKind;
+  ours: string | null;
+  subject: string;
+  text: string | null;
+  html: string | null;
+  attachments: { filename: string; contentType?: string; size?: number }[] | null;
+  status: MailStatus;
+  error: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export const adminMailApi = {
+  overview(adminKey: string) {
+    return request<AdminMailOverview>('/api/admin/mail', { adminKey });
+  },
+  threads(adminKey: string) {
+    return request<{ threads: MailThread[]; unread: number }>('/api/admin/mail?part=threads', { adminKey });
+  },
+  conversation(adminKey: string, address: string) {
+    return request<{ conversation: MailLetter[] }>(`/api/admin/mail?address=${encodeURIComponent(address)}`, { adminKey });
+  },
+  answer(adminKey: string, address: string, subject: string, text: string) {
+    return request<{ queued: boolean }>('/api/admin/mail', { method: 'POST', adminKey, body: { action: 'answer', address, subject, text } });
+  },
+  markRead(adminKey: string, address: string) {
+    return request<{ queued: boolean }>('/api/admin/mail', { method: 'POST', adminKey, body: { action: 'read', address } });
+  },
+  preview(adminKey: string, parentId: number) {
+    return request<{ queued: boolean }>('/api/admin/mail', { method: 'POST', adminKey, body: { action: 'preview', parentId } });
+  },
+  retry(adminKey: string, id: number) {
+    return request<{ queued: boolean }>('/api/admin/mail', { method: 'POST', adminKey, body: { action: 'retry', id } });
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Promo codes (backend `promo/`)
+// ---------------------------------------------------------------------------
+
+export type PromoReward = 'lifetime_vip' | 'zero_price_checkout' | 'percent_discount' | 'extended_trial';
+export type PromoAudience = 'blogger' | 'expert_partner' | 'subscriber_promo' | 'friends_family';
+
+export interface PromoCodeView {
+  id: number;
+  code: string;
+  audience: PromoAudience;
+  reward: PromoReward;
+  discountPercent: number | null;
+  trialDays: number | null;
+  offerCode: string | null;
+  maxUses: number | null;
+  used: number;
+  note: string;
+  active: boolean;
+  expiresAt: string | null;
+  createdAt: string;
+  accounts: { id: number; email: string; registeredAt: string | null; context: 'registration' | 'login'; redeemedAt: string | null; children: number }[];
+}
+
+export interface PromoDraft {
+  id?: number;
+  code: string;
+  audience: PromoAudience;
+  reward: PromoReward;
+  discountPercent?: number | null;
+  trialDays?: number | null;
+  offerCode?: string | null;
+  maxUses?: number | null;
+  note?: string;
+  expiresAt?: string | null;
+}
+
+export const promoApi = {
+  /** Can this code be taken now (the sign-in page's banner)? */
+  check(code: string) {
+    return request<{ code: string | null; valid: boolean; reward: PromoReward | null }>(`/api/promo?code=${encodeURIComponent(code)}`);
+  },
+  /** A parent takes a code typed in the cabinet; `promo` null — it could not be taken. */
+  take(token: string, code: string) {
+    return request<{ promo: PromoReward | null }>('/api/promo', { method: 'POST', token, body: { code } });
+  },
+  list(adminKey: string) {
+    return request<{ codes: PromoCodeView[]; suggestion: string }>('/api/admin/promocodes', { adminKey });
+  },
+  save(adminKey: string, draft: PromoDraft) {
+    return request<{ codes: PromoCodeView[]; suggestion: string }>('/api/admin/promocodes', { method: 'PUT', adminKey, body: draft });
+  },
+  setActive(adminKey: string, id: number, active: boolean) {
+    return request<{ codes: PromoCodeView[]; suggestion: string }>('/api/admin/promocodes', { method: 'PATCH', adminKey, body: { id, active } });
+  },
+};
+
+// ---------------------------------------------------------------------------
+// «Подарунки друзів» (backend `referral/`)
+// ---------------------------------------------------------------------------
+
+export type ReferralChannel = 'email' | 'sms_native' | 'copy_link' | 'messenger_share' | 'qr';
+export type ReferralStatus = 'sent' | 'clicked' | 'completed' | 'claimed' | 'expired';
+
+/** A gift that is not locked: an invitation on its way, ready to open, or standing on the planet. */
+export interface GiftView {
+  planet: number;
+  slot: 1 | 2 | 3;
+  state: 'invite_sent' | 'ready' | 'placed';
+  recipientName: string | null;
+}
+
+export interface AdminReferral {
+  id: number;
+  createdAt: string;
+  expiredAt: string | null;
+  inviterParentId: number;
+  inviterEmail: string | null;
+  childName: string | null;
+  childNickname: string | null;
+  planet: number;
+  slot: number;
+  rewardType: string;
+  channel: ReferralChannel;
+  recipientName: string | null;
+  recipientEmail: string | null;
+  locale: string;
+  status: ReferralStatus;
+  invitedEmail: string | null;
+  invitedAt: string | null;
+  completedAt: string | null;
+  claimedAt: string | null;
+}
+
+export const referralApi = {
+  gifts(token: string, childId: string) {
+    return request<{ gifts: GiftView[] }>(`/api/v1/play/referrals?childId=${encodeURIComponent(childId)}`, { token });
+  },
+  send(token: string, body: { childId: string; planet: number; slot: number; channel: ReferralChannel; recipientName?: string; recipientEmail?: string; giftName: string; lang: string }) {
+    return request<{ token: string; url: string }>('/api/v1/play/referrals/send', { method: 'POST', token, body });
+  },
+  claim(token: string, childId: string, planet: number, slot: number) {
+    return request<{ gifts: GiftView[] }>('/api/v1/play/referrals/claim', { method: 'POST', token, body: { childId, planet, slot } });
+  },
+  /** What an invitation link says — for the sign-in page's banner. */
+  invite(ref: string) {
+    return request<{ valid: boolean; expired: boolean; childName: string | null }>(`/api/referrals/invite?ref=${encodeURIComponent(ref)}`);
+  },
+  admin(adminKey: string) {
+    return request<{ counts: Record<'total' | ReferralStatus | 'conversion', number>; referrals: AdminReferral[] }>('/api/admin/referrals', { adminKey });
   },
 };

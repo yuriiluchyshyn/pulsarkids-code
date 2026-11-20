@@ -5,13 +5,17 @@ import { Modal } from '@/components/ui/Modal';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { auth0Enabled, auth0SendPasswordReset } from '@/core/account/auth/auth0';
 import { askQuickAccess } from '@/core/app/quickAccess';
+import { promoApi } from '@/core/account/api/client';
+import { cleanPromo } from '@/core/app/promo';
+import { useNavigate } from 'react-router-dom';
 import styles from './Parent.module.css';
 
 /**
  * «⚙️ Налаштування акаунта» (Spec v2.6 §5) — what concerns the parent's account
  * rather than a child, kept off the cabinet's main canvas: quick access (the
  * cabinet and the child's game on the home screen), the cabinet's language,
- * the password and a copy of the family's data (the privacy policy promises it).
+ * the password and a copy of the family's data (the privacy policy promises it),
+ * the mail switches («Розсилка», `/parent/mail`) and a promo code typed by hand.
  */
 export function AccountSettingsModal({
   open,
@@ -33,6 +37,23 @@ export function AccountSettingsModal({
 
   // «Змінити пароль»: Auth0 emails the link; nothing about passwords lives here.
   const [reset, setReset] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const navigate = useNavigate();
+  const token = useAuthStore((s) => s.token);
+
+  // «Маєте промокод?» — a partner's code typed by hand (spec v2.0 §3.3); an account takes one code, once.
+  const [code, setCode] = useState('');
+  const [promo, setPromo] = useState<'idle' | 'busy' | 'vip' | 'ok' | 'failed'>('idle');
+  const takePromo = async () => {
+    const clean = cleanPromo(code);
+    if (!token || !clean || promo === 'busy') return setPromo(clean ? promo : 'failed');
+    setPromo('busy');
+    try {
+      const { promo: reward } = await promoApi.take(token, clean);
+      setPromo(reward === 'lifetime_vip' ? 'vip' : reward ? 'ok' : 'failed');
+    } catch {
+      setPromo('failed');
+    }
+  };
   const sendPasswordReset = async () => {
     if (!email || reset === 'sending') return;
     setReset('sending');
@@ -60,6 +81,44 @@ export function AccountSettingsModal({
         </div>
 
         <div className={styles.group}>{languages}</div>
+
+        {/* ---- «Розсилка»: the weekly digest and the news ---- */}
+        <div className={styles.group}>
+          <h4 className={styles.groupTitle}>{t('parent.mail.title')}</h4>
+          <p className={styles.hint}>{t('parent.mail.hint')}</p>
+          <div className={styles.actions}>
+            <Button size="sm" variant="ghost" icon="✉️" onClick={() => navigate('/parent/mail')}>
+              {t('parent.mail.open')}
+            </Button>
+          </div>
+        </div>
+
+        {/* ---- A promo code typed by hand ---- */}
+        <div className={styles.group}>
+          <h4 className={styles.groupTitle}>{t('parent.promo.title')}</h4>
+          <p className={styles.hint}>
+            {promo === 'vip' ? t('parent.promo.vip') : promo === 'ok' ? t('parent.promo.ok') : promo === 'failed' ? t('parent.promo.failed') : t('parent.promo.hint')}
+          </p>
+          {promo !== 'vip' && promo !== 'ok' && (
+            <div className={styles.buttonRow}>
+              <input
+                className={styles.textInput}
+                value={code}
+                maxLength={40}
+                autoCapitalize="characters"
+                placeholder={t('parent.promo.placeholder')}
+                aria-label={t('parent.promo.title')}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  if (promo === 'failed') setPromo('idle');
+                }}
+              />
+              <Button size="sm" icon="🎟️" onClick={() => void takePromo()} disabled={promo === 'busy' || !code.trim()}>
+                {t('parent.promo.apply')}
+              </Button>
+            </div>
+          )}
+        </div>
 
         {/* ---- Password ---- */}
         {auth0Enabled && email && hasPassword && (

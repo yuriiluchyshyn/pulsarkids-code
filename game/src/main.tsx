@@ -2,10 +2,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';
 import { App } from './App';
-import { inject } from '@vercel/analytics';
 import { adoptChildHandoff, dropStaleSession, watchSession } from '@/core/account/auth/useAuthStore';
 import { rememberSource } from '@/core/app/attribution';
 import { rememberOffer } from '@/core/app/offer';
+import { rememberPromo } from '@/core/app/promo';
+import { rememberRef } from '@/core/app/referral';
 import { beginDemo } from '@/core/app/demo';
 import { startShots } from '@/core/app/shots';
 import { installAnalytics } from '@/core/app/analytics';
@@ -44,6 +45,8 @@ rememberSource();
 // The plan a link offered (the site's window of prices, an owner's link with a promotion code), kept for the
 // paywall once the parent has signed in.
 rememberOffer();
+rememberPromo();
+rememberRef();
 
 // What is counted goes to the trackers listed in `core/app/analytics/trackers.ts`
 // (Google Analytics through our API — never a script of Google's in the game).
@@ -59,10 +62,6 @@ beginDemo();
 // the language of that country — unless they have chosen one.
 void loadAvailability((import.meta.env.VITE_API_URL ?? '').replace(/\/$/, ''));
 
-// Vercel Web Analytics: anonymous page views, no cookies (a no-op outside a
-// Vercel deployment). Only the path is reported — a query string can carry a
-// sign-in code on its way back from Auth0.
-inject({ beforeSend: (event) => ({ ...event, url: event.url.split('?')[0] }) });
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Root element #root not found');

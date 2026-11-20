@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { KEY } from '@/core/child/world/stations';
 import { PlanetView } from './PlanetView';
+import { FriendGifts } from './FriendGifts';
 import { useWorld, type StationState, type World } from '@/core/child/world/useWorld';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useVoiceStopsOnLeave, voice } from '@/core/audio/voice';
 import { cn } from '@/core/utils/cn';
 import { useT, type T } from '@/core/translator';
 import { useTell } from './useTell';
+import { SpeakButton } from '@/components/templates/SpeakButton';
 import { useSound } from '@/core/audio/useSound';
 import { CreatureArt, ThingArt } from './art/WorldArt';
 import styles from './WorldView.module.css';
@@ -100,6 +102,7 @@ function Stations({ world }: { world: World }) {
               {ready && selectedId === station.id && (
                 <button type="button" className={styles.stationOpen} onClick={() => unlock(state)}>
                   🔓 {showText ? t('world.station.unlock') : ''} {cost} {KEY}
+                  {showText && <SpeakButton text={t('world.station.unlock')} />}
                 </button>
               )}
             </li>
@@ -137,6 +140,9 @@ export function WorldView() {
     <div className="stack">
       {/* ---- The planet: exchange artifacts for buildings and decorations ---- */}
       <PlanetView world={world} onPlanet={setPlanet} />
+
+      {/* ---- «Подарунки друзів»: three gifts of the planet, opened by invitations — right under the planet ---- */}
+      <FriendGifts world={world} />
 
       {/* ---- Stations of knowledge: exchange keys of knowledge ---- */}
       <Stations world={world} />

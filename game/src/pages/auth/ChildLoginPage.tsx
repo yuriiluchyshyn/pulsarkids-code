@@ -1,3 +1,4 @@
+import { portalUrl } from '@/core/app/portal';
 import { SIGNUP_PARAM } from '@pulsar/platform';
 import { useT } from '@/core/translator';
 import { usePublicPageMeta } from '@/core/app/seo/usePageMeta';
@@ -148,7 +149,7 @@ export function ChildLoginPage() {
           {t('childLogin.noAccount')}{' '}
           {/* For the grown-up who has no account yet: straight to its sign-up form. */}
           <a
-            href={`/parent-login?${SIGNUP_PARAM}=1`}
+            href={`${portalUrl('parent', '/parent-login')}?${SIGNUP_PARAM}=1`}
             className={styles.parentLink}
             onClick={(e) => {
               e.preventDefault();

@@ -749,5 +749,47 @@
         "Sunny"
       ]
     }
+  },
+  "friendGifts": {
+    "neptune": [
+      "Seahorse Fountain",
+      "Storm-Wind Harp",
+      "Pearl Shell Throne"
+    ],
+    "uranus": [
+      "Aurora Gate",
+      "Ice Lantern Castle",
+      "Star Sled"
+    ],
+    "saturn": [
+      "Ring Carousel",
+      "Hourglass of Time",
+      "Golden Harvest Cart"
+    ],
+    "jupiter": [
+      "Great Red Spot Globe",
+      "Thunder Drum",
+      "Cloud Airship"
+    ],
+    "mars": [
+      "Pioneer Rocket",
+      "Robo-Dog Rover",
+      "Dune Sand Yacht"
+    ],
+    "earth": [
+      "Treehouse",
+      "Rainbow Bridge",
+      "Dragon Kite"
+    ],
+    "venus": [
+      "Cloud Swing",
+      "Mirror Flower",
+      "Morning Star Lantern"
+    ],
+    "mercury": [
+      "Sundial",
+      "Sun Lens",
+      "Winged Mail Carrier"
+    ]
   }
 }

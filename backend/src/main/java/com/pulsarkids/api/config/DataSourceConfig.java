@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * The connection pool, made from `DATABASE_URL` as every Postgres host hands it
  * out (`postgres://user:password@host/db?sslmode=require`) — the same variable
- * the Node API read, so the Vercel project's settings carry over as they are.
+ * the Node API read.
  */
 @Configuration
 public class DataSourceConfig {
@@ -40,7 +40,7 @@ public class DataSourceConfig {
   public DataSource dataSource() {
     String url = Env.get(Vars.DATABASE_URL);
     // A developer without one gets the Docker database of the workspace's docker-compose.yml.
-    if ((url == null || url.isEmpty()) && !Env.onVercel()) url = Env.LOCAL_DATABASE_URL;
+    if ((url == null || url.isEmpty()) && !Env.onServer()) url = Env.LOCAL_DATABASE_URL;
     if (url == null || url.isEmpty()) throw new IllegalStateException("DATABASE_URL is not set");
 
     URI uri = URI.create(url.replaceFirst("^postgres(ql)?://", "http://"));

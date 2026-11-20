@@ -18,4 +18,4 @@ export function avatarOf(treasures: readonly string[], gender: Gender): string {
   return chosen && AVATARS[gender].includes(chosen) ? chosen : AVATARS[gender][0];
 }
 
-export const avatarUrl = (id: string) => `/assets/avatars/${id}.webp`;
+export const avatarUrl = (id: string) => `${import.meta.env?.BASE_URL ?? "/"}assets/avatars/${id}.webp`;

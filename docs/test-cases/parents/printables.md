@@ -71,7 +71,7 @@
 - **Кроки:**
   1. Відсканувати QR-код з аркуша телефоном.
 - **Очікування:**
-  - Відкривається `parents.pulsarkids.com/parent-login?utm_source=printable&utm_medium=print&signup=1` — форма реєстрації; новий акаунт рахується з джерелом `printable`.
+  - Відкривається `pulsarkids.com/parents/parent-login?utm_source=printable&utm_medium=print&signup=1` — форма реєстрації; новий акаунт рахується з джерелом `printable`.
 - **Автоматизація:** немає
 
 ## Історія змін

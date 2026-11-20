@@ -10,8 +10,8 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * The service's settings. On Vercel they are the project's environment
- * variables; on a developer's machine the same names are also read from
+ * The service's settings. On the server they are the systemd unit's
+ * environment (`/etc/pulsar/api*.env`, `scripts/aws/`); on a developer's machine the same names are also read from
  * `.env.local` — the backend's own, or the game's (`../game/.env.local`, where
  * they have always been kept). A variable set in the shell wins over the files.
  */
@@ -25,9 +25,9 @@ public final class Env {
   public static final String LOCAL_DATABASE_URL = "postgres://wonderkids:wonderkids@localhost:54329/wonderkids";
   public static final String DEV_SECRET = "dev-only-change-me";
 
-  /** Read the developer's `.env.local` files. Never on Vercel: there the project's variables are the whole truth. */
+  /** Read the developer's `.env.local` files. Never on the server: there the unit's variables are the whole truth. */
   public static void loadLocalFiles() {
-    if (onVercel()) return;
+    if (onServer()) return;
     String named = System.getenv(Vars.ENV_FILE);
     for (String file : named != null ? new String[] {named} : new String[] {".env.local", "../game/.env.local"}) {
       Path path = Path.of(file);
@@ -51,8 +51,9 @@ public final class Env {
     }
   }
 
-  public static boolean onVercel() {
-    return System.getenv(Vars.VERCEL) != null;
+  /** Running as the server's systemd service (`pulsar-api`, `pulsar-api-dev`): systemd sets `INVOCATION_ID`. */
+  public static boolean onServer() {
+    return System.getenv(Vars.INVOCATION_ID) != null;
   }
 
   /** The variable, or null when it is not set (an empty one counts as set, as in Node). */

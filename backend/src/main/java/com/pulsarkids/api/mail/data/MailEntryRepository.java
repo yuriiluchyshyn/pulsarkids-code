@@ -1,0 +1,32 @@
+package com.pulsarkids.api.mail.data;
+
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface MailEntryRepository extends JpaRepository<MailEntry, Long> {
+  boolean existsByResendIdAndDirection(String resendId, String direction);
+
+  List<MailEntry> findByAddressOrderByCreatedAtAsc(String address);
+
+  /**
+   * One row per conversation, newest first: [address, parent id, last subject, last at, letters out, letters in,
+   * unread received, last direction].
+   */
+  @Query(value = """
+      SELECT l.address, MAX(l.parent_id), (ARRAY_AGG(l.subject ORDER BY l.created_at DESC))[1], MAX(l.created_at),
+             COUNT(*) FILTER (WHERE l.direction = 'out'), COUNT(*) FILTER (WHERE l.direction = 'in'),
+             COUNT(*) FILTER (WHERE l.direction = 'in' AND l.read_at IS NULL),
+             (ARRAY_AGG(l.direction ORDER BY l.created_at DESC))[1]
+      FROM wk_mail_log l GROUP BY l.address ORDER BY MAX(l.created_at) DESC LIMIT 500""", nativeQuery = true)
+  List<Object[]> threads();
+
+  @Modifying
+  @Query(value = "UPDATE wk_mail_log SET read_at = now() WHERE address = :address AND direction = 'in' AND read_at IS NULL", nativeQuery = true)
+  int markRead(@Param("address") String address);
+
+  @Query(value = "SELECT COUNT(*) FROM wk_mail_log WHERE direction = 'in' AND read_at IS NULL", nativeQuery = true)
+  long unread();
+}

@@ -375,7 +375,7 @@ export function gamesPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     `<div class="try"><a class="btn btn-try" data-portal="play" data-trial href="${esc(trialOfGame(urls.play, id))}"><span class="emoji" aria-hidden="true">🚀</span> ${esc(t('try'))}</a><p class="try-note"><span class="emoji" aria-hidden="true">✅</span> ${esc(t('tryNote'))}</p></div>`;
 
   /** A real picture of the game (a portrait, an invention): served by the child's portal, where the game keeps it. */
-  const imageHtml = (src: string, big = false): string => `<img class="photo${big ? ' big' : ''}" src="${esc(`${urls.play}${src}`)}" alt="" loading="lazy" decoding="async" width="${big ? 128 : 72}" height="${big ? 128 : 72}">`;
+  const imageHtml = (src: string, big = false): string => `<img class="photo${big ? ' big' : ''}" src="${esc(`${urls.game}${src}`)}" alt="" loading="lazy" decoding="async" width="${big ? 128 : 72}" height="${big ? 128 : 72}">`;
 
   /** A card of the board as the game draws it (`CardFace`): its picture, then its word. */
   const faceHtml = (face: CatalogFace): string => {

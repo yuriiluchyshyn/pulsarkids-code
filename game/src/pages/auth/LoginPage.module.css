@@ -338,3 +338,16 @@
   outline: 2px solid var(--login-accent);
   outline-offset: 2px;
 }
+
+/* A partner's link: what it gives, above the way in (PromoBanner). */
+.promo {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 214, 102, 0.14);
+  border: 1px solid rgba(255, 214, 102, 0.45);
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}

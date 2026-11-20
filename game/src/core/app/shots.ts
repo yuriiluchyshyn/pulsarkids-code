@@ -1,3 +1,4 @@
+import { addressOf } from '@/core/app/portal';
 import { useGameStore } from '@/core/child/store/useGameStore';
 
 /**
@@ -29,7 +30,7 @@ export function startShots(): void {
   if (!shotsMode()) return;
   /** Go somewhere in the app without loading the page again: the guest lives in memory. */
   const go = (path: string) => {
-    window.history.pushState(null, '', path);
+    window.history.pushState(null, '', addressOf(path));
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
   Object.assign(window, {

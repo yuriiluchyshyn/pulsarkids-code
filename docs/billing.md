@@ -102,7 +102,7 @@
 
 1. **Активувати акаунт у Stripe** — лише власник, у Dashboard: перемкнутися з sandbox на бойовий акаунт → **Activate payments**: дані фірми (польська фірма, NIP), особа-представник з документом, банківський рахунок для виплат, опис діяльності («освітні ігри для дітей 4–10, підписка»), сайт `https://pulsarkids.com`, сторінки політики й умов. Settings → Business → **Public details**: *Public business name* `Pulsar Kids`, statement descriptor `PULSARKIDS`, адреса підтримки.
 2. **Ключі:** Developers → API keys (бойовий режим) → публічний `pk_live_…` і секретний (краще обмежений `rk_live_…` з правами на Products, Prices, Coupons, Promotion codes, Customers, Checkout Sessions, Subscriptions, Invoices, Payment methods, Setup intents, Customer portal, Webhook endpoints, Payment method domains, Tax — читання/запис). Поклади секретний у `game/.env.local` як `STRIPE_LIVE_SECRET_KEY` (для скрипта) і обидва — у Vercel `pulsarkids-api`.
-3. **Каталог, вебхук, домени:** `node scripts/stripe-setup.mjs --live --copy-test` (з теки `WonderKids`) — копіює плани й ціни з sandbox такими, як вони є зараз, створює купони, портал клієнта, вебхук на `https://api.pulsarkids.com/api/billing/webhook` і домен `parents.pulsarkids.com` для Apple Pay / Google Pay. **Секрет вебхука скрипт друкує один раз** — поклади його у Vercel як `STRIPE_LIVE_WEBHOOK_SECRET` і передеплой API.
+3. **Каталог, вебхук, домени:** `node scripts/stripe-setup.mjs --live --copy-test` (з теки `WonderKids`) — копіює плани й ціни з sandbox такими, як вони є зараз, створює купони, портал клієнта, вебхук на `https://api.pulsarkids.com/api/billing/webhook` і домен `pulsarkids.com/parents` для Apple Pay / Google Pay. **Секрет вебхука скрипт друкує один раз** — поклади його у Vercel як `STRIPE_LIVE_WEBHOOK_SECRET` і передеплой API.
 4. **Вручну в бойовому Dashboard** — те саме, що й у тестовому (розділи вище): retention coupon у порталі, розклад повторних спроб, **вимкнути** власні листи Stripe про успішні платежі, Tax → Registrations (коли настане обов'язок).
 5. Адмінка → «Налаштування» → картка «🔌 Stripe»: у стовпці «Продакшн» усе ✓ → **💳 Білінг → 💰 Продакшн → Зберегти**.
 6. Перевірка: справжня картка на малу суму (наприклад, місячний план із промокодом −90 %), потім повернення коштів у Stripe → Payments → Refund.
@@ -110,7 +110,7 @@
 ## Шлях сім'ї до оплати
 
 1. Сайт → «Ціни» → вікно з двома планами (ціни регіону відвідувача, рік / місяць, кількість дітей) → **«Розпочати пригоду»**.
-2. Перехід на вхід у кабінет батьків з диплінком: `https://parents.pulsarkids.com/parent-login?plan=family&period=year&children=3` (+ `&offer=КОД`, якщо відвідувач прийшов із промокодом).
+2. Перехід на вхід у кабінет батьків з диплінком: `https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3` (+ `&offer=КОД`, якщо відвідувач прийшов із промокодом).
 3. Після входу (чи реєстрації) пейвол у кабінеті одразу відкриває **оплату**: зліва — платіжна адреса й картка (поля Stripe; лише картка, Apple Pay і Google Pay — без Link), справа — підсумок: план, діти, «7 днів безкоштовно», до сплати сьогодні, наступне списання, поле промокоду.
 4. Після оплати — «Пригоду розпочато», план Family на акаунті (вебхук Stripe), лист із рахунком на пошту після першого списання.
 
@@ -127,9 +127,15 @@
 
 Промокод створюється в Stripe: Product catalog → Coupons → купон → **+ Add promotion code**.
 - Знижковий купон (−30 %, −50 % на N місяців…) — застосовується в оплаті, видно в підсумку.
-- Купон **−100 % назавжди** (як `VIP_100_FOREVER`) — Family **у подарунок**: жодної форми оплати, жодних обмежень. Приклад посилання: `https://parents.pulsarkids.com/parent-login?offer=FRIENDS`.
+- Купон **−100 % назавжди** (як `VIP_100_FOREVER`) — Family **у подарунок**: жодної форми оплати, жодних обмежень. Приклад посилання: `https://pulsarkids.com/parents/parent-login?offer=FRIENDS`.
 - **Забрати подарунок:** деактивуй промокод у Stripe (promotion code → Archive / Deactivate) — за ≤ 5 хвилин подарунок знімається, і сім'я бачить пейвол (або свій попередній план). Або в адмінці → «Акаунти» → кнопка 🎁 (подарунок від власника, вмикається й вимикається там само).
 - Недійсний чи вичерпаний код: «На жаль, ваш оффер не є активний», і оплата відкривається без знижки.
+
+### Власні промокоди власника й довічний VIP
+
+Окремо від промокодів Stripe є власні коди власника (`/admin/promocodes`, бекенд `promo/`, [`Docs/architecture/promo-codes.md`](../../Docs/architecture/promo-codes.md)). Посилання: `https://pulsarkids.com/parents/parent-login?promo=OLENA_VIP` (код береться при вході; або вводиться в кабінеті).
+- **`lifetime_vip`** — подарунок `vip:<id коду>` на рядках акаунта для **обох** сторін Stripe (`SubscriptionService.grantVip`): Family назавжди, пейвол ніколи, без ліміту дітей і часу. Stripe його не перевіряє; 🎁 в адмінці його не знімає (`load` повертає VIP на будь-який рядок). Забрати можна лише вручну в базі (`wk_parents.lifetime_vip`).
+- Інші види коду (`zero_price_checkout`, `percent_discount`, `extended_trial`) нічого не дарують самі: вони запам'ятовують партнера, а знижку дає промокод Stripe з поля «Промокод Stripe» — посилання коду несе його як `&offer=…`, і все йде, як описано вище.
 
 ## Керування підпискою в кабінеті
 

@@ -1,4 +1,5 @@
 import { useLang, useT } from '@/core/translator';
+import { gameFile } from '@/core/app/portal';
 import { motion } from 'framer-motion';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { GameViewProps } from '@/core/game/kernel/types';
@@ -103,7 +104,8 @@ function Picture({ src, emoji, className }: { src: string; emoji?: string; class
       </span>
     ) : null;
   }
-  return <img className={cn(styles.picture, className)} src={src} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setBroken(true)} />;
+  // A picture of the game's own (`/people/…`, `/shop/…`) is a file under the build's base (`/app/` in production).
+  return <img className={cn(styles.picture, className)} src={src.startsWith('/') ? gameFile(src) : src} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setBroken(true)} />;
 }
 
 /** The face of a card: pictogram, then math or a label with its speaker. */

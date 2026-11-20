@@ -1,6 +1,6 @@
 import { LangProvider, useGameLang, useLang, useParentLang, useT } from '@/core/translator';
 import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { VoiceGuard } from '@/core/audio/voice';
 import { useTapToRead } from '@/core/audio/tapToRead';
 import { AnalyticsPages } from '@/core/app/analytics';
@@ -8,9 +8,12 @@ import { ThemeProvider } from '@/core/theme/ThemeProvider';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useRemoteSync } from '@/core/account/sync/useRemoteSync';
-import { getPortal, portalUrl, worksheetsUrl } from '@/core/app/portal';
+import { getPortal, portalBase, portalUrl, worksheetsUrl } from '@/core/app/portal';
 import { seatGuest, useDemo, useTrialVoice } from '@/core/app/demo';
 import { signupSource } from '@/core/app/attribution';
+import { pendingPromo } from '@/core/app/promo';
+import { pendingRef } from '@/core/app/referral';
+import { useChildScreen } from '@/core/app/childScreen';
 import { SIGNUP_PARAM, queryOfSource } from '@pulsar/platform';
 import { DemoOver } from '@/components/demo/DemoOver';
 import { LoginPage } from '@/pages/auth/LoginPage';
@@ -23,6 +26,7 @@ import { ParentPage } from '@/pages/parent/ParentPage';
 import { SubscriptionPage } from '@/pages/parent/SubscriptionPage';
 import { ChangePlanPage } from '@/pages/parent/ChangePlanPage';
 import { AudioPage } from '@/pages/child/AudioPage';
+import { MailPage } from '@/pages/parent/MailPage';
 import { ChildSelectPage } from '@/pages/auth/ChildSelectPage';
 import { TimeHeader } from '@/components/layout/TimeHeader';
 import { AccountClock } from '@/components/layout/AccountClock';
@@ -227,6 +231,11 @@ function ToParentLogin() {
     const query = new URLSearchParams(source ? queryOfSource(source) : '');
     // «Create a parent account» on the child's login goes on to the sign-up form.
     if (new URLSearchParams(window.location.search).has(SIGNUP_PARAM)) query.set(SIGNUP_PARAM, '1');
+    // A partner's promo code goes along: what the device kept here is not seen on the parents' portal.
+    const promo = pendingPromo();
+    if (promo) query.set('promo', promo);
+    const ref = pendingRef();
+    if (ref) query.set('ref', ref);
     const search = query.toString();
     window.location.replace(portalUrl('parent', '/parent-login') + (search ? `?${search}` : ''));
   }, []);
@@ -246,9 +255,7 @@ function ToWorksheets() {
  * read aloud at a tap. Not on the grown-ups' pages (the cabinet, the admin, the logins).
  */
 function TapToRead(): null {
-  const { pathname } = useLocation();
-  const grownUps = getPortal() === 'parent' || /^\/(parent|admin|login|parent-login|printables)(\/|$)/.test(pathname);
-  useTapToRead(!grownUps);
+  useTapToRead(useChildScreen());
   return null;
 }
 
@@ -261,7 +268,8 @@ export function App() {
   const loginElement = getPortal() === 'parent' ? <Navigate to="/parent-login" replace /> : <ChildLoginPage />;
 
   return (
-    <BrowserRouter>
+    // A portal's router runs under its path (`/play`, `/parents`); on a developer's machine at the root.
+    <BrowserRouter basename={portalBase()}>
       {/* Inside the router: the grown-ups' pages wear the default theme, whichever child is chosen. */}
       <ThemeProvider>
         <VoiceGuard />
@@ -292,6 +300,10 @@ export function App() {
             )}
             {/* «Аркуші для друку» moved to the public site (`/worksheets/`): an old link is passed on there, in the visitor's language. */}
             <Route path="/printables" element={<ToWorksheets />} />
+            {/* «Розсилка»: every letter's «unsubscribe» lands here with its own token, signed in or not. */}
+            {getPortal() !== 'kid' && <Route path="/parent/mail" element={<MailPage />} />}
+            {/* A partner's old-style link (spec v2.0 §3.2) — the parents' sign-in, its promo code kept. */}
+            <Route path="/register" element={<Navigate to={`/parent-login${window.location.search}`} replace />} />
             <Route path="/*" element={<ProtectedApp />} />
           </Routes>
         </div>

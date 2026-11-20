@@ -1495,3 +1495,44 @@ a.btn {
   color: #b91c1c;
   font-weight: 800;
 }
+
+/* «📬 Пошта»: the letters of a conversation — received on the left, ours on the right. */
+.mailIn,
+.mailOut {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+  max-width: 92%;
+}
+
+.mailIn {
+  align-self: flex-start;
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.mailOut {
+  align-self: flex-end;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.mailText {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+
+.mailFrame {
+  width: 100%;
+  min-height: 420px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.rowOn {
+  outline: 2px solid var(--accent, #6c4cf1);
+}

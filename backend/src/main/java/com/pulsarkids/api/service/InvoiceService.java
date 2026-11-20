@@ -1,5 +1,7 @@
 package com.pulsarkids.api.service;
 
+import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.service.MailSender;
 import com.pulsarkids.api.core.Billing;
 import com.pulsarkids.api.core.Mail;
 import com.pulsarkids.api.data.entity.BillingInvoice;
@@ -34,6 +36,7 @@ public class InvoiceService {
   private final SchemaService schema;
   private final Messages messages;
   private final TransactionTemplate tx;
+  private final MailSender mailer;
 
   /** What became of a paid invoice: kept (or seen before), and whether a letter went now. */
   public record Outcome(boolean kept, boolean mailed) {}
@@ -63,11 +66,9 @@ public class InvoiceService {
     String number = row.getNumber() == null ? "" : row.getNumber();
     String error = null;
     try {
-      Mail.send(row.getEmail(),
+      mailer.send(MailSender.Outgoing.toFamily(MailKind.INVOICE, row.getEmail(),
           messages.of(Text.MAIL_INVOICE_SUBJECT, lang, number),
-          messages.of(Text.MAIL_INVOICE_BODY, lang, Billing.formatAmount(row.getAmountPaid(), row.getCurrency(), lang), number, nullToDash(row.getHostedUrl()), nullToDash(row.getPdfUrl())),
-          Mail.ownerMailbox().isEmpty() ? null : Mail.ownerMailbox(),
-          List.of());
+          messages.of(Text.MAIL_INVOICE_BODY, lang, Billing.formatAmount(row.getAmountPaid(), row.getCurrency(), lang), number, nullToDash(row.getHostedUrl()), nullToDash(row.getPdfUrl()))));
     } catch (Exception err) {
       error = err.getMessage();
       log.error("[billing] invoice {} not mailed: {}", row.getStripeInvoiceId(), error);

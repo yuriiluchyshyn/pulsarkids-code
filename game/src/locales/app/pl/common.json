@@ -264,7 +264,17 @@
     "otherEmail": "Zaloguj się innym adresem e-mail",
     "notFinished": "Logowanie nie zostało ukończone. Spróbuj jeszcze raz.",
     "signInOrUp": "Zaloguj się lub zarejestruj",
-    "redirecting": "Przechodzimy na stronę logowania…"
+    "redirecting": "Przechodzimy na stronę logowania…",
+    "promo": {
+      "vip": "✨ Aktywowano zaproszenie partnerskie {code} — bezpłatna rejestracja i dożywotni dostęp VIP!",
+      "code": "🎟️ Kod promocyjny {code} zostanie przypisany do Twojego konta przy rejestracji.",
+      "invalid": "Kod promocyjny {code} nie jest już aktywny — ale możesz zarejestrować się jak zwykle.",
+      "continue": "Dalej"
+    },
+    "invite": {
+      "valid": "🎁 Wasza rodzina została zaproszona do Pulsar Kids! Zarejestrujcie się i utwórzcie profil dziecka — tak pomożecie dziecku o imieniu {child} otworzyć prezent na jego planecie.",
+      "expired": "To zaproszenie nie jest już aktywne, ale można zarejestrować się jak zwykle."
+    }
   },
   "auth": {
     "error": {
@@ -762,6 +772,20 @@
       "title": "🌍 Kraj dziecka",
       "hint": "Gry wcześniej pokazują „swoje” morza, rzeki i miejsca tego kraju.",
       "auto": "Jak u rodzica: {name}"
+    },
+    "promo": {
+      "title": "🎟️ Kod promocyjny",
+      "hint": "Masz kod promocyjny od partnera Pulsar Kids? Wpisz go tutaj, a zostanie przypisany do Twojego konta.",
+      "placeholder": "KOD",
+      "apply": "Zastosuj",
+      "vip": "✨ Gotowe! Twoje konto ma teraz dożywotni dostęp VIP.",
+      "ok": "✅ Kod promocyjny zastosowany.",
+      "failed": "Ten kod nie zadziałał: jest nieaktywny lub wykorzystany albo konto ma już kod promocyjny."
+    },
+    "mail": {
+      "title": "✉️ Powiadomienia",
+      "hint": "Cotygodniowy raport o postępach dzieci i nowości Pulsar Kids — co wysyłać na Twoją skrzynkę.",
+      "open": "Ustawienia powiadomień"
     }
   },
   "cm": {
@@ -1453,7 +1477,7 @@
       "child": "Żeby czytać na głos, potrzebny jest mikrofon. Podejdź do mamy albo taty — tylko oni mogą na niego zezwolić.",
       "parentsTitle": "Dla rodziców",
       "parents": {
-        "step1": "Otwórz panel rodzica (parents.pulsarkids.com) albo dotknij „Dla rodziców” w menu gry.",
+        "step1": "Otwórz panel rodzica (pulsarkids.com/parents) albo dotknij „Dla rodziców” w menu gry.",
         "step2": "Wybierz dziecko i znajdź sekcję „♿ Dostępność”.",
         "step3": "W punkcie „🎙️ Mikrofon” dotknij „Dozwolone” i zapisz.",
         "step4": "Wróć do gry — gdy telefon zapyta o mikrofon, zezwól."
@@ -1461,5 +1485,72 @@
       "privacy": "Nagranie trafia tylko do sprawdzenia wymowy i jest od razu usuwane — nigdzie się go nie przechowuje.",
       "back": "Rozumiem"
     }
+  },
+  "mail": {
+    "title": "Powiadomienia",
+    "intro": "Wybierz, jakie wiadomości wysyłać na {email}.",
+    "digest": {
+      "label": "Raport o postępach dziecka",
+      "hint": "Cotygodniowy raport w każdy piątek: wykonane zadania, nowe słowa i flagi oraz postęp w drodze do rodzinnego celu."
+    },
+    "marketing": {
+      "label": "Nowości i aktualizacje",
+      "hint": "Zapowiedzi nowych gier edukacyjnych, tematycznych planet, porady dla rodziców i oferty specjalne."
+    },
+    "saved": "✅ Zapisano",
+    "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "badLink": "Link z wiadomości jest nieaktualny lub uszkodzony. Zaloguj się do panelu rodzica, aby zarządzać powiadomieniami.",
+    "signIn": "Zaloguj się",
+    "back": "Do panelu rodzica",
+    "loading": "Ładowanie…",
+    "stop": {
+      "title": "Zaproszenia",
+      "text": "Nie wysyłać więcej wiadomości Pulsar Kids na {email}?",
+      "button": "Nie wysyłaj więcej",
+      "done": "Gotowe: na ten adres nie przyjdą już wiadomości."
+    }
+  },
+  "gifts": {
+    "title": "Prezenty od przyjaciół",
+    "hint": "Każdy prezent otwiera się, gdy rodzice zaproszą inną rodzinę, a ta zarejestruje się z profilem dziecka. To bonus — ścieżka i planety otwierają się jak zawsze i bez niego.",
+    "state": {
+      "locked": "Zamknięte",
+      "invite_sent": "Zaproszenie w drodze",
+      "ready": "Gotowe!",
+      "placed": "Na planecie"
+    },
+    "ask": "Aby to odblokować, poproś rodziców, aby podzielili się grą ze znajomymi!",
+    "share": "Podziel się grą",
+    "gate": {
+      "title": "Dla dorosłych",
+      "ask": "Poproś dorosłego: ile to jest {a} × {b}?",
+      "again": "Inny przykład — spróbujcie jeszcze raz."
+    },
+    "parent": {
+      "lead": "{child} bardzo chce odblokować „{gift}”. Prezent otworzy się, gdy zaproszona rodzina zarejestruje się w Pulsar Kids i utworzy profil dziecka.",
+      "name": "Imię odbiorcy lub jego dziecka (opcjonalnie)",
+      "email": "E-mail odbiorcy",
+      "send": "Wyślij zaproszenie",
+      "sent": "Zaproszenie poleciało! ✈️",
+      "or": "— albo udostępnij szybko —",
+      "copy": "📋 Kopiuj",
+      "copied": "✓ Skopiowano",
+      "share": "💬 Udostępnij",
+      "sms": "📱 Wyślij SMS",
+      "qr": "📷 Kod QR",
+      "qrHint": "Skieruj aparat telefonu na kod",
+      "failed": "Nie udało się. Spróbuj ponownie.",
+      "back": "Wstecz"
+    },
+    "message": "Cześć! 👋 {child} rozbudowuje swoją magiczną planetę w grze Pulsar Kids i bardzo chce odblokować „{gift}”! Pomóżcie nam — zarejestrujcie się przez ten link, a dostaniecie gry edukacyjne z matematyki, geografii, logiki i historii: {url} 🚀",
+    "waiting": {
+      "named": "Zaproszenie dla „{name}” jest już w drodze. Poczekaj, aż rodzina się zarejestruje, lub wyślij zaproszenie ponownie!",
+      "plain": "Zaproszenie już wysłano! Poczekaj, aż rodzice się zarejestrują, lub wyślij zaproszenie ponownie!"
+    },
+    "again": "Wyślij ponownie",
+    "ready": "Hurra! Przyjaciele dołączyli! Otwórz prezent „{gift}”!",
+    "open": "Otwórz prezent",
+    "opened": "„{gift}” stoi teraz na twojej planecie!",
+    "placed": "To „{gift}” — prezent od przyjaciół."
   }
 }

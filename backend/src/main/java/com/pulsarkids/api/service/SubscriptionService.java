@@ -1,5 +1,7 @@
 package com.pulsarkids.api.service;
 
+import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.service.MailSender;
 import com.pulsarkids.api.core.Billing;
 import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Json;
@@ -96,6 +98,7 @@ public class SubscriptionService {
   private final SchemaService schema;
   private final Messages messages;
   private final TransactionTemplate tx;
+  private final MailSender mailer;
 
   private record GiftCheck(boolean valid, long at) {}
 
@@ -114,8 +117,34 @@ public class SubscriptionService {
     schema.ensure();
     return tx.execute((status) -> {
       accounts.insertIfAbsent(parentId, mode.wire());
-      return accounts.findById(new BillingAccount.Key(parentId, mode.wire())).orElseThrow();
+      BillingAccount account = accounts.findById(new BillingAccount.Key(parentId, mode.wire())).orElseThrow();
+      // A lifetime VIP keeps Family as a gift on every side of Stripe, whatever happened to the row.
+      Parent parent = parents.findById(parentId).orElse(null);
+      if (parent != null && parent.isLifetimeVip() && Plans.giftSource(account.getGift()) != GiftSource.VIP) {
+        applyVip(account, parent.getVipPromoId(), null);
+        account.setUpdatedAt(Instant.now());
+        account = accounts.save(account);
+      }
+      return account;
     });
+  }
+
+  private static void applyVip(BillingAccount account, Integer promoId, String code) {
+    clearGift(account);
+    account.setGift(Plans.gift(GiftSource.VIP, promoId == null ? null : String.valueOf(promoId)));
+    account.setGiftCode(code);
+  }
+
+  /**
+   * A lifetime VIP promo code was redeemed (`promo/PromoService`): Family becomes a gift for ever on both sides of
+   * Stripe — no paywall, no limits, nothing to pay — whatever the paid mode (it shows once paying is switched on).
+   */
+  public void grantVip(int parentId, int promoId, String code) {
+    for (BillingMode mode : BillingMode.values()) {
+      BillingAccount account = load(parentId, mode);
+      applyVip(account, promoId, code);
+      save(account);
+    }
   }
 
   /** The side of Stripe an object of it belongs to. */
@@ -180,6 +209,8 @@ public class SubscriptionService {
       if (codeId == null || !giftStillValid(codeId)) gift = null;
     }
     Access access = account == null ? Access.NONE : Plans.accessOf(account.getPlan(), account.getStatus(), gift);
+    // A lifetime VIP with no row on this side yet is Family all the same.
+    if (account == null && Boolean.TRUE.equals(tx.execute((status) -> parents.findById(parentId).map(Parent::isLifetimeVip).orElse(false)))) return Allowance.UNLIMITED;
     return switch (access) {
       case NONE, FREE -> new Allowance(1, false, false, freeDailyMinutes());
       // A gift of an offer has the offer's children; the owner's own gift (and an old code's) has no limits.
@@ -605,7 +636,7 @@ public class SubscriptionService {
       String body = charged > 0
           ? messages.of(Text.MAIL_CHILDREN_BODY, lang, String.valueOf(add), children, Billing.formatAmount(charged, currency, lang), link, date)
           : messages.of(Text.MAIL_CHILDREN_BODY_TRIAL, lang, String.valueOf(add), children, "", "", date);
-      Mail.send(parent.getEmail(), subject, body, Mail.ownerMailbox().isEmpty() ? null : Mail.ownerMailbox(), List.of());
+      mailer.send(MailSender.Outgoing.toFamily(MailKind.BILLING, parent.getEmail(), subject, body));
     } catch (Exception err) {
       log.error("[billing] letter about the children of account {} not sent: {}", parentId, err.getMessage());
     }

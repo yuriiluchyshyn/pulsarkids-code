@@ -1,0 +1,133 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useT } from '@/core/translator';
+import { usePageMeta } from '@/core/app/seo/usePageMeta';
+import { useAuthStore } from '@/core/account/auth/useAuthStore';
+import { mailApi, type MailAsker, type MailSwitches } from '@/core/account/api/client';
+import { portalUrl } from '@/core/app/portal';
+import { SubPageHeader } from '@/components/layout/SubPageHeader';
+import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import styles from './MailPage.module.css';
+
+const LINK_PARAM = 't';
+
+/**
+ * «Розсилка» (spec v2.0 §1.3) — which letters the parent gets: the weekly digest of the children's progress and the
+ * news. Every letter's «Відписатися» leads here with its own token (`?t=…`), so the page opens with no sign-in and
+ * shows only these switches (the address masked); a signed-in parent reaches it from the cabinet. Each switch is
+ * saved at once (backend `mail/`, `Docs/architecture/emails.md`).
+ */
+export function MailPage() {
+  const query = useMemo(() => new URLSearchParams(window.location.search), []);
+  const address = query.get('e');
+  const signature = query.get('s');
+  if (address && signature) return <StopPage address={address} signature={signature} />;
+  return <Switches />;
+}
+
+/**
+ * A letter to an address that is no account (an invitation from a friend's family) leads here with `?e=&s=`: one
+ * button, and Pulsar Kids writes to that address no more.
+ */
+function StopPage({ address, signature }: { address: string; signature: string }) {
+  const t = useT();
+  usePageMeta({ title: t('mail.stop.title') });
+  const [state, setState] = useState<'ask' | 'done' | 'bad'>('ask');
+  const stop = async () => {
+    try {
+      await mailApi.stop(address, signature);
+      setState('done');
+    } catch {
+      setState('bad');
+    }
+  };
+  return (
+    <div className="page stack">
+      <SubPageHeader title={t('mail.stop.title')} icon="✉️" backTo={null} />
+      <div className={styles.card}>
+        {state === 'done' ? (
+          <p>{t('mail.stop.done')}</p>
+        ) : state === 'bad' ? (
+          <p>{t('mail.badLink')}</p>
+        ) : (
+          <>
+            <p className={styles.intro}>{t('mail.stop.text', { email: address })}</p>
+            <button type="button" className={styles.button} onClick={() => void stop()}>
+              {t('mail.stop.button')}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Switches() {
+  const t = useT();
+  usePageMeta({ title: t('mail.title') });
+  const token = useAuthStore((s) => s.token);
+  const isChild = useAuthStore((s) => s.childId) !== null;
+  const link = useMemo(() => new URLSearchParams(window.location.search).get(LINK_PARAM), []);
+  const asker: MailAsker | null = link ? { link } : token && !isChild ? { token } : null;
+
+  const [switches, setSwitches] = useState<MailSwitches | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'bad' | 'saved' | 'failed'>('loading');
+
+  useEffect(() => {
+    if (!asker) return;
+    mailApi
+      .read(asker)
+      .then((answer) => {
+        setSwitches(answer);
+        setState('ready');
+      })
+      .catch(() => setState('bad'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [link, token]);
+
+  if (!asker) return <Navigate to="/parent-login" replace />;
+
+  const change = async (field: 'digest' | 'marketing', on: boolean) => {
+    if (!switches) return;
+    setSwitches({ ...switches, [field]: on });
+    try {
+      setSwitches(await mailApi.save(asker, { [field]: on }));
+      setState('saved');
+    } catch {
+      setSwitches(switches);
+      setState('failed');
+    }
+  };
+
+  return (
+    <div className="page stack">
+      <SubPageHeader title={t('mail.title')} icon="✉️" backTo={token && !isChild ? '/parent' : null} backLabel={t('mail.back')} />
+      {state === 'loading' && <SpaceLoader />}
+      {state === 'bad' && (
+        <div className={styles.card}>
+          <p>{t('mail.badLink')}</p>
+          <a className={styles.button} href={portalUrl('parent', '/parent-login')}>
+            {t('mail.signIn')}
+          </a>
+        </div>
+      )}
+      {switches && state !== 'bad' && (
+        <div className={styles.card}>
+          <p className={styles.intro}>{t('mail.intro', { email: switches.email })}</p>
+          {(['digest', 'marketing'] as const).map((field) => (
+            <label key={field} className={styles.row}>
+              <input type="checkbox" checked={switches[field]} onChange={(e) => void change(field, e.target.checked)} />
+              <span>
+                <strong>{t(`mail.${field}.label`)}</strong>
+                <small>{t(`mail.${field}.hint`)}</small>
+              </span>
+            </label>
+          ))}
+          <p className={styles.status} role="status">
+            {state === 'saved' ? t('mail.saved') : state === 'failed' ? t('mail.failed') : ''}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

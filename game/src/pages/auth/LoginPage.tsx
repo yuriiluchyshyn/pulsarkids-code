@@ -7,6 +7,9 @@ import { auth0Enabled } from '@/core/account/auth/auth0';
 import { getPortal } from '@/core/app/portal';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import { LoginLangSwitch } from './LoginLangSwitch';
+import { InviteBanner, PromoBanner, promoOfAddress } from './PromoBanner';
+import { refOfAddress } from '@/core/app/referral';
+import { SIGNUP_PARAM } from '@pulsar/platform';
 import styles from './LoginPage.module.css';
 
 // Loaded on demand: the Auth0 SDK is never part of what a child downloads.
@@ -55,6 +58,19 @@ export function LoginPage() {
   const t = useT();
   usePublicPageMeta('parentLogin');
   const token = useAuthStore((s) => s.token);
+  // A partner's link: its promise is shown first, and Auth0's form waits for «Продовжити».
+  const [promo] = useState(promoOfAddress);
+  // A friend's invitation too: its banner first; the family is new, so Auth0 opens on its sign-up form.
+  const [invite] = useState(refOfAddress);
+  const [held, setHeld] = useState(Boolean(promo || invite));
+  const goOn = () => {
+    if (invite) {
+      const url = new URL(window.location.href);
+      url.searchParams.set(SIGNUP_PARAM, '1');
+      window.history.replaceState(null, '', url);
+    }
+    setHeld(false);
+  };
 
   // This is the PARENT cabinet login. Parents land here; children use the
   // credential login on the child portal.
@@ -95,7 +111,16 @@ export function LoginPage() {
         <h1 className={styles.title}>Pulsar Kids</h1>
         <p className={styles.sub}>{t('parentLogin.title')}</p>
 
-        {auth0Enabled ? (
+        {promo && <PromoBanner code={promo} />}
+        {invite && <InviteBanner token={invite} />}
+
+        {auth0Enabled && held ? (
+          <div className={styles.form}>
+            <button className={styles.submit} type="button" onClick={goOn}>
+              {t('parentLogin.promo.continue')}
+            </button>
+          </div>
+        ) : auth0Enabled ? (
           <Suspense fallback={null}>
             <Auth0Login />
           </Suspense>

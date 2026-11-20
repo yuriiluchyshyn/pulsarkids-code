@@ -234,12 +234,6 @@ test('4 · every game’s page is open to search engines — none is noindex', (
     for (const page of PAGES[lang].filter((other) => other.kind !== 'game')) assert.ok(page.index && sitemap.includes(`<loc>${address(lang, page.slug)}</loc>`), `${lang}: ${page.slug} is closed to search engines`);
   }
   assert.deepEqual(closed, [], 'these games are hidden from search engines. Give each more of its own to say — a fuller blurb or an intro in the game, or catalog.about.<galaxy>.<game> in the site’s dictionary — and run «npm run catalog»; do not raise the limit');
-
-  // Nothing shuts the pages of games out at the door either: no rule of robots.txt, no header of vercel.json.
-  const { headers } = JSON.parse(read('../vercel.json')) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
-  for (const rule of headers.filter((candidate) => candidate.headers.some((header) => header.key === 'X-Robots-Tag' && /noindex/.test(header.value)))) {
-    assert.ok(!new RegExp(`^${rule.source}$`).test(`/${GAMES_SLUG}math/add/`), `vercel.json: the rule «${rule.source}» marks the pages of games noindex`);
-  }
 });
 
 test('5 · sitemap.xml and llms.txt lead only to pages that are built, and the pages only to one another', () => {
@@ -261,7 +255,8 @@ test('5 · sitemap.xml and llms.txt lead only to pages that are built, and the p
   for (const lang of SITE_LANGS) {
     // An assistant follows the links of llms.txt: those into the site must be pages.
     for (const [, url] of llmsTxt(URLS, dictionaries, lang).matchAll(/\]\((https?:[^)]+)\)/g)) {
-      if (url.startsWith(`${URLS.site}/`)) assert.ok(built.has(url), `${lang}: llms.txt leads to ${url}, which the build does not make`);
+      // The game's portals are paths of the same domain (`/play`, `/parents`): they are the game's, not pages of the site.
+      if (url.startsWith(`${URLS.site}/`) && !url.startsWith(`${URLS.play}/`) && !url.startsWith(`${URLS.parents}/`)) assert.ok(built.has(url), `${lang}: llms.txt leads to ${url}, which the build does not make`);
     }
     // A reader — and a crawler — follows the links of a page: each leads to a page of this language.
     for (const page of PAGES[lang]) {

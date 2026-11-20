@@ -3,10 +3,10 @@ import { DEVICE_STORAGE_KEY, QUICK_STORAGE_KEY } from '@/core/app/device';
 
 /**
  * Signing out — and signing in as someone else — must leave nothing of the
- * previous account behind, on this portal or the other one. The two portals
- * (`play.` and `parents.`) are separate origins: each keeps its own storage,
- * and neither can clear the other's. What they share is a cookie on the root
- * domain, so a sign-out or a sign-in leaves a mark there:
+ * previous account behind, on this portal or the other one. Since 20.11.2026
+ * the two portals (`/play`, `/parents`) share one origin and so one storage (each
+ * keeps its session under a key of its own, `useAuthStore`); the mark below
+ * still tells a tab of the other portal, already open, that the account changed:
  *
  *   wk-auth=<time>.<account id>    (account id 0 — signed out)
  *
@@ -41,7 +41,7 @@ export function markAuth(user: number): void {
   const value = `${Date.now()}.${user}`;
   const domain = sharedCookieDomain(window.location.hostname);
   if (domain) setCookie(MARK_COOKIE, value, MARK_MAX_AGE, domain);
-  // A public suffix (`*.vercel.app`) refuses the domain cookie: fall back to this host.
+  // A host that refuses the domain cookie (a public suffix): fall back to this host.
   if (readAuthMark()?.at !== Number(value.split('.')[0])) setCookie(MARK_COOKIE, value, MARK_MAX_AGE, null);
 }
 

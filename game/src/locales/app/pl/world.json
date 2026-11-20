@@ -749,5 +749,47 @@
         "Słonko"
       ]
     }
+  },
+  "friendGifts": {
+    "neptune": [
+      "Fontanna konika morskiego",
+      "Harfa burzowych wiatrów",
+      "Perłowy tron z muszli"
+    ],
+    "uranus": [
+      "Brama zorzy polarnej",
+      "Lodowy zamek-latarnia",
+      "Gwiezdne sanie"
+    ],
+    "saturn": [
+      "Karuzela pierścieni",
+      "Klepsydra czasu",
+      "Wóz złotych zbiorów"
+    ],
+    "jupiter": [
+      "Kula Wielkiej Czerwonej Plamy",
+      "Bęben gromów",
+      "Chmurowy sterowiec"
+    ],
+    "mars": [
+      "Rakieta pionierów",
+      "Robopies-łazik",
+      "Jacht piaskowych wydm"
+    ],
+    "earth": [
+      "Domek na drzewie",
+      "Tęczowy mostek",
+      "Latawiec-smok"
+    ],
+    "venus": [
+      "Huśtawka w chmurach",
+      "Lustrzany kwiat",
+      "Latarnia Gwiazdy Porannej"
+    ],
+    "mercury": [
+      "Zegar słoneczny",
+      "Soczewka słoneczna",
+      "Skrzydlaty listonosz"
+    ]
   }
 }

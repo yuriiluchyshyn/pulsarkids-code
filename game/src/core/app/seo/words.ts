@@ -9,7 +9,7 @@ import uk from '@/locales/seo/uk.json';
  * `shell` is the head of the app shell (filled at build time by
  * `seo-plugin.ts`), every other section a public page's `title` and
  * `description`. A new public page is a section in each file, a line in the
- * plugin's `PUBLIC_PAGES` and its rewrite in `vercel.json`.
+ * plugin's `PUBLIC_PAGES` and its rewrite in `scripts/aws/Caddyfile`.
  */
 export type SeoWords = typeof uk;
 export type PublicPageId = Exclude<keyof SeoWords, 'shell'>;

@@ -68,7 +68,7 @@ import type { Catalog } from '../src/plans.ts';
  * A key the dictionary does not have fails the build. In dev the same pages
  * are served at `/` (`?lang=pl`), `/uk/` and `/pl/`.
  *
- * Which language a visitor is sent to at `/` is decided by `vercel.json`.
+ * Which language a visitor is sent to at `/` is decided by `scripts/aws/Caddyfile`.
  */
 
 export type Dictionaries = Record<SiteLang, Dict>;

@@ -2,6 +2,7 @@ package com.pulsarkids.api.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.config.CorsFilter;
+import com.pulsarkids.api.core.Portals;
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Env;
@@ -51,7 +52,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class CheckoutController extends ApiController {
   /** What a Checkout Session's id looks like. */
   private static final Pattern SESSION_ID = Pattern.compile("^cs_(test|live)_[A-Za-z0-9]{10,200}$");
-  private static final String DEFAULT_PARENTS = "https://parents.pulsarkids.com";
   /** Where Stripe brings a parent back after a payment that had to leave the page (3-D Secure, a bank's app). */
   private static final String RETURN_PATH = "/parent?checkout={CHECKOUT_SESSION_ID}";
 
@@ -69,12 +69,11 @@ public class CheckoutController extends ApiController {
     if (!billing.configured() || !marketing.paidModeOn()) throw new HttpError(ApiError.BILLING_OFF);
   }
 
-  /** Our own page the request came from (its origin), else the parents' portal. */
+  /** The parents' portal of our own page the request came from (`…/parents`), else the configured one. */
   static String parentsOrigin(HttpServletRequest request) {
     String origin = request.getHeader(Headers.ORIGIN);
-    if (origin != null && CorsFilter.isOurs(origin)) return origin.replaceFirst("/+$", "");
-    String own = Env.get(Vars.PARENTS_URL, "").strip().replaceFirst("/+$", "");
-    return own.isEmpty() ? DEFAULT_PARENTS : own;
+    if (origin != null && CorsFilter.isOurs(origin)) return Portals.parentsOf(origin);
+    return Portals.parents();
   }
 
   @PostMapping

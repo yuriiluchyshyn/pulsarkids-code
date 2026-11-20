@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
 import { SIGNUP_PARAM } from '@pulsar/platform';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
+import { portalUrl } from '@/core/app/portal';
 import { AUTH0_CLIENT_ID, AUTH0_DOMAIN, auth0LoggingOut, auth0Logout, auth0ReturnUrl } from '@/core/account/auth/auth0';
 import styles from './LoginPage.module.css';
 
@@ -224,7 +225,7 @@ export function Auth0Login() {
       // form again, where they can pick another account or register.
       // `ext-return`: where the language links under Auth0's form come back to
       // (`scripts/auth0/login-page.liquid` takes only our own portals).
-      authorizationParams={{ redirect_uri: auth0ReturnUrl(), ui_locales: auth0Locale(lang), prompt: 'login', 'ext-return': window.location.origin }}
+      authorizationParams={{ redirect_uri: auth0ReturnUrl(), ui_locales: auth0Locale(lang), prompt: 'login', 'ext-return': new URL(portalUrl('parent', ''), window.location.origin).href.replace(/\/+$/, '') }}
     >
       <Auth0Form fresh={fresh} />
     </Auth0Provider>

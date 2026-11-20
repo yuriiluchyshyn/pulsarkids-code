@@ -1,5 +1,5 @@
 import { dictionaryProblems, type Dict } from '@pulsar/i18n';
-import { CONTACT_EMAIL, LANG_COOKIE, TRIAL_PATH, legalUrl, publicUrls } from '@pulsar/platform';
+import { CONTACT_EMAIL, LANG_COOKIE, TRIAL_PATH, publicUrls } from '@pulsar/platform';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -101,16 +101,11 @@ test('llms.txt tells the page in plain words, with the page’s own numbers', ()
   }
 });
 
-test('robots.txt lets the assistants in by name, and vercel.json points each page at its Markdown', () => {
+test('robots.txt lets the assistants in by name, and each page names its Markdown', () => {
   const robots = robotsTxt(URLS.site);
   for (const agent of Object.values(AI_CRAWLERS).flat()) assert.ok(robots.includes(`User-agent: ${agent}\n`), `${agent} is named`);
   assert.ok(!robots.includes('Disallow') && robots.includes(`Sitemap: ${URLS.site}/sitemap.xml`));
-  const { headers } = JSON.parse(read('../vercel.json')) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
-  for (const lang of SITE_LANGS) {
-    const link = headers.find((rule) => rule.source === `/${sitePath(lang)}`)?.headers.find((header) => header.key === 'Link')?.value;
-    assert.equal(link, `</${sitePath(lang)}index.md>; rel="alternate"; type="text/markdown"`);
-    assert.ok(template.includes('type="text/markdown" href="__SITE_URL__/{{@path}}index.md"'));
-  }
+  assert.ok(template.includes('type="text/markdown" href="__SITE_URL__/{{@path}}index.md"'));
 });
 
 test('every text of the dictionary is used — by the page, or by the form’s script', () => {
@@ -322,9 +317,6 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   assert.equal(formatPrice(1499, 'PLN', 'pl'), '14,99 zł');
   assert.equal(formatPrice(699, 'USD', 'en'), '$6.99');
   assert.equal(formatPrice(899, 'CAD', 'en'), 'CA$8.99');
-  // The page has one address, with the slash.
-  const { redirects } = JSON.parse(read('../vercel.json')) as { redirects: { source: string; destination: string }[] };
-  assert.equal(redirects.find((rule) => rule.source === '/pricing')?.destination, `/${PRICING_SLUG}`);
 });
 
 test('the operator is named before the legal pages go out', () => {
@@ -341,48 +333,3 @@ test('nothing is fetched from another company’s servers when the page opens', 
   }
 });
 
-test('vercel.json speaks of the same cookie, languages and portals as the code', () => {
-  interface Rule {
-    source: string;
-    destination: string;
-    has?: { type: string; key?: string; value?: string }[];
-    missing?: { type: string; key?: string }[];
-  }
-  const { redirects } = JSON.parse(read('../vercel.json')) as { redirects: Rule[] };
-
-  // A visitor's choice of language is read from the cookie the site and the game write.
-  const cookies = redirects.flatMap((rule) => [...(rule.has ?? []), ...(rule.missing ?? [])]).filter((when) => when.type === 'cookie');
-  assert.ok(cookies.length > 0);
-  for (const cookie of cookies) assert.equal(cookie.key, LANG_COOKIE);
-
-  const toPortal = (path: string): string | undefined => redirects.find((rule) => rule.source === path)?.destination;
-
-  // «/» only ever sends to a page that is built, and every language but the default has its way in.
-  const sent = redirects.filter((rule) => rule.source === '/' && rule.destination.startsWith('/')).map((rule) => rule.destination);
-  const built = SITE_LANGS.filter((lang) => lang !== DEFAULT_LANG).map((lang) => `/${sitePath(lang)}`);
-  assert.deepEqual([...new Set(sent)].sort(), [...built].sort());
-  // A language's page has one address — the one with the slash.
-  for (const path of built) assert.equal(toPortal(path.replace(/\/$/, '')), path);
-  // A legal text has one address too; and the game, which does not know which language sits at the root, may name any (`legalUrl`).
-  for (const doc of LEGAL_DOCS) assert.equal(toPortal(`/${doc}`), `/${doc}/`);
-  // `(.*)`, not `:path*`: the named wildcard does not match a trailing slash, so `/uk/terms/` was a 404.
-  assert.equal(toPortal(`/${DEFAULT_LANG}/:path(.*)`), '/:path');
-  assert.equal(legalUrl(URLS.site, 'pl', 'terms'), `${URLS.site}/${legalPath('pl', 'terms')}`);
-  // Crawlers and the assistants' fetchers are never sent away from «/»: it is the English page for them.
-  const crawlers = new Set(redirects.flatMap((rule) => rule.missing ?? []).filter((when) => when.key === 'user-agent').map((when) => (when as { value?: string }).value));
-  assert.equal(crawlers.size, 1, 'one list of crawlers in every rule');
-  const crawler = new RegExp(`^${[...crawlers][0]}$`);
-  for (const agent of ['Googlebot/2.1', 'bingbot/2.0', 'Google-InspectionTool/1.0', 'OAI-SearchBot/1.0', 'ChatGPT-User/1.0', 'ClaudeBot/1.0', 'Claude-User/1.0', 'PerplexityBot/1.0', 'Perplexity-User/1.0', 'facebookexternalhit/1.1', 'TelegramBot (like TwitterBot)']) assert.ok(crawler.test(`Mozilla/5.0 (compatible; ${agent})`), `${agent} is a crawler`);
-  assert.ok(!crawler.test('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'));
-
-  // The game's paths opened on the site go to the portal that serves them.
-  assert.equal(toPortal('/login'), `${URLS.play}/login`);
-  // «Play» is the child's door — the child's login, never the game's bare address (which sends a newcomer to the parents').
-  const doors = [...template.matchAll(/data-portal="play"(?: data-trial)? href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(doors)].sort(), ['__PLAY_URL__/login', `__PLAY_URL__${TRIAL_PATH}`]);
-  // The trial game is the child portal's; the page's own button leads there too.
-  assert.equal(toPortal(TRIAL_PATH), `${URLS.play}${TRIAL_PATH}`);
-  assert.ok(template.includes(`data-trial href="__PLAY_URL__${TRIAL_PATH}"`));
-  assert.equal(toPortal('/parent-login'), `${URLS.parents}/parent-login`);
-  assert.equal(toPortal('/admin/:path*'), `${URLS.parents}/admin/:path*`);
-});

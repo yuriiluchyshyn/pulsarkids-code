@@ -34,8 +34,8 @@ import org.springframework.web.bind.annotation.RestController;
  *                     → { ok, demoMinutes, visit?, token? }   (`mode: site` is the site's: not counted here)
  *   PUT  /api/health  { visit, token, event }                  how that trial game ended
  *
- * `country` (ISO 3166-1 alpha-2, or null off Vercel) is where the request came
- * from, as Vercel's edge saw it: the app offers the language of that country
+ * `country` (ISO 3166-1 alpha-2, or null when unknown) is where the request came
+ * from, by its address (`core/GeoIp`): the app offers the language of that country
  * to a visitor who has not chosen one. `availability` is what the owner offers
  * there (`Availability`) — never the rules themselves. `features.paid` says
  * whether the paid mode is on (the owner's switch in `/admin/settings`): off,

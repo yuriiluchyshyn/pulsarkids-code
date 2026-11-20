@@ -31,7 +31,7 @@ import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { signupSource } from '@/core/app/attribution';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { speaks } from '@/core/game/kernel/types';
-import { portalUrl } from '@/core/app/portal';
+import { addressOf, appPath, portalUrl } from '@/core/app/portal';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { tApp, useDeviceLang } from '@/core/translator';
 
@@ -89,7 +89,7 @@ export const useDemo = create<DemoState>(() => ({
   session: null,
 }));
 
-const isTrialPath = (pathname: string): boolean => pathname.replace(/\/+$/, '') === TRIAL_PATH;
+const isTrialPath = (pathname: string): boolean => appPath(pathname).replace(/\/+$/, '') === TRIAL_PATH;
 
 /**
  * Called once at start-up, before the first render. An address that asks for
@@ -112,7 +112,7 @@ export function beginDemo(): void {
       ticket: null,
     };
     // The address has done its job: a reload must not count again. The hub lives at «/»; a game asked for by name — at its own address.
-    window.history.replaceState(null, '', game ? `/play/${game.module}/${game.sub}` : '/');
+    window.history.replaceState(null, '', addressOf(game ? `/play/${game.module}/${game.sub}` : '/'));
     writeSession(fresh);
     useDemo.setState({ active: true, session: fresh });
     track(AnalyticsEvent.TrialStart, {
@@ -137,7 +137,7 @@ export function beginDemo(): void {
 
   // Asking for a login — the site's «Sign in» — means leaving any trial this tab was in:
   // a signed-in visitor would be sent on to «/», where the trial would take over again.
-  if (pathname === '/login' || pathname === '/parent-login') {
+  if (appPath(pathname) === '/login' || appPath(pathname) === '/parent-login') {
     writeSession(null);
     return;
   }

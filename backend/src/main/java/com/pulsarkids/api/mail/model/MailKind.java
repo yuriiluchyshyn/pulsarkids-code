@@ -1,0 +1,29 @@
+package com.pulsarkids.api.mail.model;
+
+import com.pulsarkids.api.model.Wire;
+
+/**
+ * What a letter is. In the outbox it says which of the parent's switches may stop it: the weekly digest
+ * (`digest_emails`), news and offers (`marketing_emails`); a preview the owner asked for answers to no switch. In the
+ * journal (`wk_mail_log`) it also names the letters sent past the outbox — a letter of the site's form forwarded to
+ * the owner, the owner's answer to it, an invoice, a change of plan — the owner's answer from «Пошта», and a letter
+ * received.
+ */
+public enum MailKind implements Wire {
+  DIGEST,
+  MARKETING,
+  PREVIEW,
+  FEEDBACK,
+  REPLY,
+  INVOICE,
+  BILLING,
+  ANSWER,
+  INBOUND,
+  /** An invitation a family sends a friend («Подарунки друзів»), to an address that may be no client's: it answers to the suppression list. */
+  REFERRAL;
+
+  @Override
+  public String wire() {
+    return name().toLowerCase();
+  }
+}

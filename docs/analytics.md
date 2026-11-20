@@ -64,7 +64,7 @@
 5. **Виміри, ключові події, зберігання 14 міс.** Скрипт `../scripts/ga-setup.mjs` (див. його шапку про `gcloud auth application-default login`): `GA_PROPERTY_ID=<номер ресурсу> node scripts/ga-setup.mjs`. Або руками: Адміністратор → Спеціальні визначення → вимір події для кожного з `lang, portal, trial, via, link, galaxy, game, page_path`; Ключові події → `trial_click, trial_start, trial_end, trial_signup`; Зберігання даних → 14 місяців.
 6. **API (гра).** У Vercel-проєкті `pulsarkids-api` → Environment Variables (Production): `GA_MEASUREMENT_ID=G-…`, `GA_API_SECRET=…` → redeploy API.
 7. **Сайт.** `GA_MEASUREMENT_ID` у `site/src/consent.ts` (публічний, як id пікселя) → деплой сайту.
-8. **Перевірка.** GA → Звіти → «У реальному часі»: відкрити `play.pulsarkids.com/try` і сайт (погодитися на cookie). Поки щось не так, локально в `game/.env.local` можна поставити `GA_ENDPOINT=https://www.google-analytics.com/debug/mp/collect`. Тоді Google перевіряє payload і нічого не рахує.
+8. **Перевірка.** GA → Звіти → «У реальному часі»: відкрити `pulsarkids.com/play/try` і сайт (погодитися на cookie). Поки щось не так, локально в `game/.env.local` можна поставити `GA_ENDPOINT=https://www.google-analytics.com/debug/mp/collect`. Тоді Google перевіряє payload і нічого не рахує.
 
 ## Доступ для Claude (MCP)
 

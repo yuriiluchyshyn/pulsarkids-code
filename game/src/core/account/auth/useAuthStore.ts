@@ -1,13 +1,36 @@
 import { tApp, useDeviceLang, type AppKey } from '@/core/translator';
+import { getPortal } from '@/core/app/portal';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { api, ApiError, type AuthUser } from '@/core/account/api/client';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { metaIds, signupSource } from '@/core/app/attribution';
+import { dropPromo, pendingPromo } from '@/core/app/promo';
+import { dropRef, pendingRef } from '@/core/app/referral';
 import { auth0Enabled, auth0Logout } from './auth0';
 import { isStale, markAuth, wipeDevice } from './wipe';
 
-const AUTH_STORAGE_KEY = 'wonderkids-auth-v1';
+/**
+ * Where the session is kept on the device. The two portals share one origin since 20.11.2026 (`/play`, `/parents`),
+ * so the child's portal keeps its own: a parent signed in to the cabinet and a child playing in the next tab must not
+ * overwrite each other (the cabinet's «Відкрити гру дитини» hands a child's session to the game's tab).
+ */
+const AUTH_STORAGE_KEYS = { kid: 'wonderkids-auth-kid-v1', other: 'wonderkids-auth-v1' } as const;
+const AUTH_STORAGE_KEY = getPortal() === 'kid' ? AUTH_STORAGE_KEYS.kid : AUTH_STORAGE_KEYS.other;
+
+/** The accounts whose sessions this device keeps — of either portal (they share one origin). */
+function storedAccounts(): number[] {
+  const out: number[] = [];
+  for (const key of Object.values(AUTH_STORAGE_KEYS)) {
+    try {
+      const id = JSON.parse(localStorage.getItem(key) ?? 'null')?.state?.user?.id;
+      if (typeof id === 'number') out.push(id);
+    } catch {
+      /* nothing readable */
+    }
+  }
+  return out;
+}
 
 /** The error codes the API can return on login that have a message of their own (`auth.error.<code>`). */
 const LOGIN_ERRORS = new Set(['invalid_email', 'invalid_pin', 'invalid_credentials', 'child_not_found', 'network_error', 'login_failed', 'invalid_token', 'email_missing', 'email_not_verified', 'auth0_required', 'account_disabled']);
@@ -85,7 +108,9 @@ export const useAuthStore = create<AuthState>()(
       login: async (email, create = false) => {
         set({ pending: true, error: null });
         try {
-          const { token, user } = await api.login(email, create, signupSource(), metaIds());
+          const { token, user } = await api.login(email, create, signupSource(), metaIds(), pendingPromo(), pendingRef());
+          dropPromo();
+          dropRef();
           // Parent session → no child auto-selected.
           startSession(user.id);
           set({ token, user, childId: null, since: Date.now(), pending: false, error: null });
@@ -113,7 +138,9 @@ export const useAuthStore = create<AuthState>()(
       loginWithAuth0: async (idToken) => {
         set({ pending: true, error: null });
         try {
-          const { token, user } = await api.auth0Login(idToken, signupSource(), metaIds());
+          const { token, user } = await api.auth0Login(idToken, signupSource(), metaIds(), pendingPromo(), pendingRef());
+          dropPromo();
+          dropRef();
           startSession(user.id);
           set({ token, user: { ...user, provider: auth0Provider(idToken) }, childId: null, since: Date.now(), pending: false, error: null });
           return null;
@@ -242,8 +269,9 @@ export function adoptChildHandoff(): void {
     const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
     if (typeof payload.childId !== 'string') return;
     const user = Number(payload.sub);
-    // Another account's leftovers on this device go before the child comes in.
-    if (useAuthStore.getState().user?.id !== user) wipeDevice();
+    // Another account's leftovers on this device go before the child comes in — never the parents' own session
+    // of the same account, kept by the cabinet in its own key on the same origin.
+    if (storedAccounts().some((id) => id !== user)) wipeDevice();
     useGameStore.getState().resetAll();
     useAuthStore.setState({ token, user: { id: user }, childId: payload.childId, since: Date.now(), error: null });
   } catch {

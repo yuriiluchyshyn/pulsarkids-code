@@ -1,5 +1,5 @@
 import { brandAssets } from '@pulsar/brand/vite';
-import { DEV_PORT, publicUrls } from '@pulsar/platform';
+import { DEV_PORT, GAME_BASE, publicUrls } from '@pulsar/platform';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
@@ -8,16 +8,19 @@ import { seo } from './seo-plugin';
 const root = fileURLToPath(new URL('.', import.meta.url));
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, root, 'VITE_');
   const urls = publicUrls(env.VITE_SITE_URL, { play: env.VITE_PLAY_URL, parents: env.VITE_PARENTS_URL, api: env.VITE_API_URL });
   const { api } = urls;
-  // The API is a deployment of its own (`../backend`). The production build
-  // calls it at its own address; every other build (a preview, `vite preview`)
-  // asks its own origin's `/api`, which `vercel.json` passes on to the API.
-  if (process.env.VERCEL_ENV === 'production') process.env.VITE_API_URL ??= api;
+  // The API is a service of its own (`../backend`) on `api.` — the portals' paths have no `/api`: a build for a
+  // domain (`VITE_SITE_URL`, given by `scripts/aws/deploy.sh` and CI) calls it there unless told another address;
+  // the dev server passes its own `/api` on (below).
+  if (command === 'build' && env.VITE_SITE_URL) process.env.VITE_API_URL ??= api;
 
   return {
+    // A built game is served from the site's domain under /app/ (its portals are /play and /parents —
+    // `@pulsar/platform`); the dev server keeps everything at its root.
+    base: command === 'build' ? GAME_BASE : '/',
     // A font is a file of its own, never text inside the stylesheet: a browser then fetches only the subsets a screen uses.
     build: { assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined) },
     plugins: [react(), brandAssets(), seo(urls)],

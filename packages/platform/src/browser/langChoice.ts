@@ -1,8 +1,8 @@
 /**
  * The language a visitor chose — on the public site or in the game — kept
  * where both can read it: a cookie on the root domain (the site's redirects
- * at `/` read it on the server, see `site/vercel.json`) and `localStorage`
- * for hosts where such a cookie cannot be set (localhost, `*.vercel.app`).
+ * at `/` read it on the server, see `scripts/aws/Caddyfile`) and `localStorage`
+ * for hosts where such a cookie cannot be set (localhost, an IP address).
  *
  * It is only a code, as it was written. Whether that is a language of the
  * reader's own list is the reader's to decide: the site and the game each
