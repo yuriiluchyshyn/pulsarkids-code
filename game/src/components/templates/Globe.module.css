@@ -1,4 +1,4 @@
-/* UI_GLOBE_EXPLORER — «Моря та океани» (`GlobeExplorerLayout.tsx`). */
+/* UI_GLOBE_EXPLORER — «Водойми» (`GlobeExplorerLayout.tsx`). */
 
 /* As big as the board allows: the whole width, and at most two thirds of the screen's height (CR v5.6 §1.2). */
 .globe {
@@ -23,16 +23,4 @@
   display: grid;
   place-items: center;
   font-size: 4rem;
-}
-
-.reset {
-  align-self: center;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 15%, transparent);
-  color: var(--surface-ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
 }

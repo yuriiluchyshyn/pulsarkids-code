@@ -1,5 +1,5 @@
 /**
- * The globe of «Моря та океани» (UI_GLOBE_EXPLORER) — plain maths, no library: an orthographic view of the Earth
+ * The globe of «Водойми» (UI_GLOBE_EXPLORER) — plain maths, no library: an orthographic view of the Earth
  * turned to `view.lon` / `view.lat`, a tap turned back into a longitude and a latitude, and which water it fell
  * into. Pure and React-free: tested on plain Node (`tests/globe.test.ts`).
  */
@@ -13,20 +13,92 @@ export interface GlobeView {
 
 const RAD = Math.PI / 180;
 
-/**
- * Where a point of the Earth is on the disc of radius 1 (x right, y up), and whether it is on the near side.
- * A point on the far side is pushed to the rim: a sea half hidden behind the globe is drawn up to its edge.
- */
-export function project([lon, lat]: LonLat, view: GlobeView): { x: number; y: number; near: boolean } {
+/** A point of the Earth turned to the view: x right, y up, z towards the eye (z < 0 — the far side). */
+export function turned([lon, lat]: LonLat, view: GlobeView): [number, number, number] {
   const l = (lon - view.lon) * RAD;
   const p = lat * RAD;
   const p0 = view.lat * RAD;
-  const x = Math.cos(p) * Math.sin(l);
-  const y = Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l);
-  const z = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+  return [
+    Math.cos(p) * Math.sin(l),
+    Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l),
+    Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l),
+  ];
+}
+
+/**
+ * Where a point of the Earth is on the disc of radius 1 (x right, y up), and whether it is on the near side.
+ * A point on the far side is pushed to the rim — use it for single points (a name, a river's end), never to draw a
+ * shape: a shape is cut at the horizon by `clipRing`.
+ */
+export function project(point: LonLat, view: GlobeView): { x: number; y: number; near: boolean } {
+  const [x, y, z] = turned(point, view);
   if (z >= 0) return { x, y, near: true };
   const r = Math.hypot(x, y) || 1;
   return { x: x / r, y: y / r, near: false };
+}
+
+/** Degrees between two rim points walked along the rim: the step of an arc. */
+const ARC_STEP = 4 * RAD;
+
+/**
+ * The part of a ring (a sea, a piece of land, a mountain range) on the near side of the globe, as points of the disc
+ * — or null when all of it is behind. Where the ring goes behind the globe it is cut at the horizon and closed along
+ * the rim, the way round its hidden part went. (Pushing the hidden points to the rim, as before, drew chords
+ * across the disc and let the far side show through when the globe was turned.)
+ */
+export function clipRing(ring: readonly LonLat[], view: GlobeView): [number, number][] | null {
+  const n = ring.length;
+  if (n < 3) return null;
+  const pts = ring.map((p) => turned(p, view));
+  const first = pts.findIndex((p) => p[2] >= 0);
+  if (first < 0) return null;
+  if (pts.every((p) => p[2] >= 0)) return pts.map(([x, y]) => [x, y]);
+  const out: [number, number][] = [];
+  const wrap = (d: number) => {
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return d;
+  };
+  const rim = (a: [number, number, number], b: [number, number, number]): number => {
+    const t = a[2] / (a[2] - b[2]);
+    return Math.atan2(a[1] + (b[1] - a[1]) * t, a[0] + (b[0] - a[0]) * t);
+  };
+  // Behind the globe the ring is followed by the direction its hidden points lie in, seen from the middle of the disc:
+  // the rim is walked the same way round and as far — a small island just over the horizon closes with a short arc,
+  // a continent wrapping round the back with a long one.
+  let exit = 0;
+  let last = 0;
+  let turn = 0;
+  out.push([pts[first][0], pts[first][1]]);
+  for (let k = 0; k < n; k += 1) {
+    const a = pts[(first + k) % n];
+    const b = pts[(first + k + 1) % n];
+    const aNear = a[2] >= 0;
+    const bNear = b[2] >= 0;
+    if (aNear && bNear) out.push([b[0], b[1]]);
+    else if (aNear && !bNear) {
+      exit = rim(a, b);
+      last = exit;
+      turn = 0;
+      const ang = Math.atan2(b[1], b[0]);
+      turn += wrap(ang - last);
+      last = ang;
+    } else if (!aNear && !bNear) {
+      const ang = Math.atan2(b[1], b[0]);
+      turn += wrap(ang - last);
+      last = ang;
+    } else {
+      const entry = rim(a, b);
+      turn += wrap(entry - last);
+      const steps = Math.max(1, Math.ceil(Math.abs(turn) / ARC_STEP));
+      for (let i = 0; i <= steps; i += 1) {
+        const ang = exit + (turn * i) / steps;
+        out.push([Math.cos(ang), Math.sin(ang)]);
+      }
+      out.push([b[0], b[1]]);
+    }
+  }
+  return out;
 }
 
 /** The point of the Earth under a point of the disc (radius 1), or null off the disc. */
@@ -69,19 +141,47 @@ export function segmentGap(px: number, py: number, ax: number, ay: number, bx: n
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
-/** A water on the globe: a sea's rings, or a river's lines. */
+/** A water on the globe: a sea's or a lake's rings, a river's lines, or a lake too small for the map — a dot. */
 export interface GlobeWater {
-  kind: 'ocean' | 'sea' | 'gulf' | 'strait' | 'river';
+  kind: 'ocean' | 'sea' | 'gulf' | 'strait' | 'river' | 'lake';
   rings?: LonLat[][];
   lines?: LonLat[][];
+  /** Where its name stands (a river's: the middle of its longest line). */
   at?: LonLat;
+  /** A lake drawn as a dot of this many km across its radius (Svitiaz, Morskie Oko). */
+  dot?: number;
+  /** The ocean a sea, a gulf or a strait belongs to. */
+  ocean?: string;
+  /** An ocean's places for its name, spread round the globe: the one nearest the middle of the view is used. */
+  marks?: LonLat[];
+  /** An ocean's borders to draw (its outline without the seam at ±180°). */
+  edges?: LonLat[][];
 }
+
+/** Kilometres in one unit of the disc's radius: the Earth's radius. */
+export const EARTH_KM = 6371;
 
 /**
  * Which water a tap at disc point (x, y) means: a river close to the finger (within `reach` of the disc's radius)
- * first, then the smallest water whose rings hold the point under the finger. Null: land, or off the globe.
+ * first, then a lake's dot under it (within `reach` too, so a tiny lake can be hit), then the smallest water whose
+ * rings hold the point under the finger. On a question about oceans (`oceans`) a sea counts as its ocean. Null:
+ * land, or off the globe.
  */
-export function waterAt(x: number, y: number, view: GlobeView, waters: Readonly<Record<string, GlobeWater>>, reach = 0.035): string | null {
+export function waterAt(
+  x: number,
+  y: number,
+  view: GlobeView,
+  waters: Readonly<Record<string, GlobeWater>>,
+  reach = 0.035,
+  oceans = false,
+): string | null {
+  const hit = anyWaterAt(x, y, view, waters, reach);
+  if (!oceans || !hit) return hit;
+  const w = waters[hit];
+  return w.kind === 'ocean' ? hit : (w.ocean ?? hit);
+}
+
+function anyWaterAt(x: number, y: number, view: GlobeView, waters: Readonly<Record<string, GlobeWater>>, reach: number): string | null {
   let river: string | null = null;
   let gap = reach;
   for (const [id, w] of Object.entries(waters)) {
@@ -100,6 +200,19 @@ export function waterAt(x: number, y: number, view: GlobeView, waters: Readonly<
     }
   }
   if (river) return river;
+  let dot: string | null = null;
+  let dotGap = Infinity;
+  for (const [id, w] of Object.entries(waters)) {
+    if (!w.dot || !w.at) continue;
+    const c = project(w.at, view);
+    if (!c.near) continue;
+    const g = Math.hypot(x - c.x, y - c.y);
+    if (g < Math.max(reach, w.dot / EARTH_KM) && g < dotGap) {
+      dotGap = g;
+      dot = id;
+    }
+  }
+  if (dot) return dot;
   const point = unproject(x, y, view);
   if (!point) return null;
   let best: string | null = null;

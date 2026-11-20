@@ -3038,9 +3038,9 @@
     "id": "geography:oceans",
     "sub": "oceans",
     "icon": "⛵",
-    "title": "Morza i oceany",
-    "blurb": "Oceany, morza, cieśniny, zatoki i rzeki na prawdziwym globusie 3D oraz historie żeglarzy",
-    "intro": "Oto globus! Obracaj go palcem, przybliżaj dwoma i dotykaj oceanów, mórz i rzek. Najpierw pięć oceanów, potem żeglarze, morza, rzeki, cieśniny i zatoki całego świata.",
+    "title": "Wody świata",
+    "blurb": "Oceany, morza, jeziora i rzeki na prawdziwym globusie 3D z górami i nizinami, cieśniny, zatoki i historie żeglarzy",
+    "intro": "Oto globus! Obracaj go palcem, przybliżaj dwoma i dotykaj oceanów, mórz, jezior i rzek. Najpierw pięć oceanów, potem żeglarze, morza, rzeki, jeziora, cieśniny i zatoki całego świata — a także rzeki i jeziora twojego kraju.",
     "stars": [
      2,
      3
@@ -3051,7 +3051,7 @@
     "mechanics": [
      "UI_GLOBE_EXPLORER"
     ],
-    "uniqueTasks": 1229,
+    "uniqueTasks": 1217,
     "samples": [
      {
       "step": 1,
@@ -3063,18 +3063,18 @@
      },
      {
       "step": 100,
-      "prompt": "Znajdź na globusie: Zatoka Karpentaria.",
+      "prompt": "Znajdź na globusie: Zatoka Omańska.",
       "picture": {
        "emoji": "🌍",
-       "caption": "Zatoka Karpentaria"
+       "caption": "Zatoka Omańska"
       }
      },
      {
       "step": 200,
-      "prompt": "Znajdź ocean, który obmywa ten kraj: Benin.",
+      "prompt": "Znajdź ocean, który obmywa kraj Tanzania.",
       "picture": {
        "emoji": "🌍",
-       "caption": "Ocean Atlantycki"
+       "caption": "Ocean Indyjski"
       }
      }
     ]

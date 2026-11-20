@@ -356,7 +356,11 @@ function globeSteps(country: string | undefined): GlobeTask[][] {
   let steps = GLOBE_BY_STEP.get(code);
   if (!steps) {
     steps = Array.from({ length: OCEAN_STEPS + 1 }, () => []);
-    for (const t of GLOBE_TASKS) steps[Math.min(OCEAN_STEPS, globeStep(t, code))].push(t);
+    for (const t of GLOBE_TASKS) {
+      // A water of one country (the Southern Bug, Svitiaz, Śniardwy) is asked only of a child from there.
+      if (t.only && !t.only.includes(code)) continue;
+      steps[Math.min(OCEAN_STEPS, globeStep(t, code))].push(t);
+    }
     GLOBE_BY_STEP.set(code, steps);
   }
   return steps;
@@ -364,7 +368,7 @@ function globeSteps(country: string | undefined): GlobeTask[][] {
 
 function globeTask(task: GlobeTask, step: number, T: GeographyTexts): TaskInstance<TemplatePayload> {
   const words = T.globe.task(task.key);
-  const names = Object.fromEntries([task.target, ...task.near].map((id) => [id, T.globe.name(id)]));
+  const names = Object.fromEntries([task.target, ...task.near, ...task.labels].map((id) => [id, T.globe.name(id)]));
   return templateTask(
     task.key,
     words.prompt,
@@ -375,6 +379,9 @@ function globeTask(task: GlobeTask, step: number, T: GeographyTexts): TaskInstan
       focus: task.focus,
       zoom: task.zoom,
       near: task.near,
+      layer: task.layer,
+      labels: task.labels,
+      start: task.start,
       names,
       hints: words.hints.map((text) => beat(text)),
       hintsAfter: 1,
@@ -385,10 +392,10 @@ function globeTask(task: GlobeTask, step: number, T: GeographyTexts): TaskInstan
 }
 
 /**
- * «Моря та океани» on the 3D globe (`content/globe.ts`, the pack `Docs/games/implemented/моря_та_океани/`):
- * 200 steps — the five oceans, the history of their discovery, the famous seas, rivers and where they flow, straits
- * and gulfs, the far seas, the little-known waters; which ocean a sea is part of, whose shores a water washes,
- * which of two is bigger. A level: what this step opens, and one from each of the five steps behind.
+ * «Водойми» (formerly «Моря та океани») on the 3D globe (`content/globe.ts`, the pack `Docs/games/implemented/моря_та_океани/`):
+ * 200 steps — the five oceans, the history of their discovery, the famous seas, rivers and lakes and where they flow,
+ * straits and gulfs, the far seas, the little-known waters; which ocean a sea is part of, whose shores a water washes,
+ * which of two is bigger. The waters of one country — its small rivers and lakes — only for a child from there. A level: what this step opens, and one from each of the five steps behind.
  */
 function oceansLevel(step: number, count: number, config: Config): Tasks {
   const T = geographyTexts(config.lang);

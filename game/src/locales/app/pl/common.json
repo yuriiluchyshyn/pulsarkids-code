@@ -1119,8 +1119,7 @@
     "mapBoard": "Mapa z konturami na elementy",
     "place": "Miejsce {n} na osi czasu",
     "tray": "Karty do ułożenia",
-    "globe": "Globus: obracaj palcem, przybliżaj dwoma",
-    "globeReset": "🔍 Zwykły rozmiar"
+    "globe": "Globus: obracaj palcem, przybliżaj dwoma"
   },
   "map": {
     "north_america": "Ameryka Północna",

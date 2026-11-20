@@ -21,7 +21,7 @@ const server = await createServer({
   plugins: [],
 });
 
-/** The waters drawn on the globe of «Моря та океани». */
+/** The waters drawn on the globe of «Водойми». */
 const GLOBE_WATERS = JSON.parse(readFileSync(new URL('../src/core/game/templates/globeArt/water.json', import.meta.url), 'utf8'));
 
 /** Streaks as a child who has reached them all has them: any id, far past the unlock. */
@@ -463,12 +463,14 @@ function checkPayload(p, validate) {
       break;
     }
     case 'UI_GLOBE_EXPLORER': {
-      // «Моря та океани»: a target that is drawn on the globe, a place to turn to, names for what is lit, three rungs.
+      // «Водойми»: a target that is drawn on the globe, a place to turn to, a layer, names for all it shows, three rungs.
       assert.ok(GLOBE_WATERS[p.targetId], `no water ${p.targetId} on the globe`);
-      for (const id of p.near) assert.ok(GLOBE_WATERS[id], `no near water ${id} on the globe`);
+      for (const id of [...p.near, ...p.labels]) assert.ok(GLOBE_WATERS[id], `no water ${id} on the globe`);
       assert.ok(Math.abs(p.focus[0]) <= 180 && Math.abs(p.focus[1]) <= 90, `bad focus ${p.focus}`);
-      assert.ok(p.zoom >= 1 && p.zoom <= 3.2, `bad zoom ${p.zoom}`);
-      for (const id of [p.targetId, ...p.near]) assert.ok(p.names[id], `no name for ${id}`);
+      assert.ok(p.zoom >= 1 && p.zoom <= 12, `bad zoom ${p.zoom}`);
+      assert.ok(['oceans', 'seas', 'rivers', 'lakes'].includes(p.layer), `bad layer ${p.layer}`);
+      if (p.start) assert.ok(p.start.zoom >= 1 && p.start.zoom <= 12, `bad start ${JSON.stringify(p.start)}`);
+      for (const id of [p.targetId, ...p.near, ...p.labels]) assert.ok(p.names[id], `no name for ${id}`);
       assert.equal(p.hints?.length, 3, 'globe: a ladder of three hints');
       break;
     }

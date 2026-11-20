@@ -1073,8 +1073,7 @@
     "mapBoard": "A map with outlines for the pieces",
     "place": "Place {n} on the timeline",
     "tray": "Cards still to place",
-    "globe": "Globe: turn it with a finger, zoom with two",
-    "globeReset": "🔍 Normal size"
+    "globe": "Globe: turn it with a finger, zoom with two"
   },
   "map": {
     "north_america": "North America",

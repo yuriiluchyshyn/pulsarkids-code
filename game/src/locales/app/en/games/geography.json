@@ -23,9 +23,9 @@
         "intro": "Every animal loves its own home. Some are happy among the ice, and some in the hot desert. Help them get home! Farther along the way there are new animals, “Who is it?” riddles and “Who is the odd one out?” puzzles."
       },
       "oceans": {
-        "label": "Seas and Oceans",
-        "blurb": "Oceans, seas, straits, gulfs and rivers on a real 3D globe, and the great sailors’ stories",
-        "intro": "Here is a globe! Turn it with a finger, zoom in with two and tap oceans, seas and rivers. First the five oceans, then the sailors, seas, rivers, straits and gulfs of the whole world."
+        "label": "Bodies of Water",
+        "blurb": "Oceans, seas, lakes and rivers on a real 3D globe with mountains and plains, straits, gulfs and the great sailors’ stories",
+        "intro": "Here is a globe! Turn it with a finger, zoom in with two and tap oceans, seas, lakes and rivers. First the five oceans, then the sailors, seas, rivers, lakes, straits and gulfs of the whole world — and the rivers and lakes of your own country."
       },
       "capitals": {
         "label": "Capitals",
@@ -9288,7 +9288,50 @@
       "missouri": "the Missouri",
       "ohio": "the Ohio",
       "madeira": "the Madeira",
-      "irtysh": "the Irtysh"
+      "irtysh": "the Irtysh",
+      "pripyat": "the Pripyat",
+      "donets": "the Siverskyi Donets",
+      "prut": "the Prut",
+      "seym": "the Seym",
+      "westernbug": "the Bug",
+      "warta": "the Warta",
+      "tennessee": "the Tennessee",
+      "arkansas": "the Arkansas",
+      "snake": "the Snake River",
+      "potomac": "the Potomac",
+      "baikal": "Lake Baikal",
+      "superior": "Lake Superior",
+      "michigan": "Lake Michigan",
+      "huron": "Lake Huron",
+      "victoria": "Lake Victoria",
+      "tanganyika": "Lake Tanganyika",
+      "titicaca": "Lake Titicaca",
+      "ladoga": "Lake Ladoga",
+      "erie": "Lake Erie",
+      "ontario": "Lake Ontario",
+      "malawi": "Lake Malawi",
+      "greatbear": "Great Bear Lake",
+      "chad": "Lake Chad",
+      "balkhash": "Lake Balkhash",
+      "issykkul": "Issyk-Kul",
+      "onega": "Lake Onega",
+      "geneva": "Lake Geneva",
+      "balaton": "Lake Balaton",
+      "vanern": "Lake Vänern",
+      "deadsea": "the Dead Sea",
+      "kyivres": "the Kyiv Reservoir",
+      "kremenchukres": "the Kremenchuk Reservoir",
+      "svitiaz": "Lake Svitiaz",
+      "yalpuh": "Lake Yalpuh",
+      "synevyr": "Lake Synevyr",
+      "sniardwy": "Lake Śniardwy",
+      "mamry": "Lake Mamry",
+      "morskieoko": "Morskie Oko",
+      "hancza": "Lake Hańcza",
+      "greatsalt": "the Great Salt Lake",
+      "okeechobee": "Lake Okeechobee",
+      "tahoe": "Lake Tahoe",
+      "crater": "Crater Lake"
     },
     "tasks": {
       "find:pacific": {
@@ -19144,6 +19187,829 @@
           "The Irtysh carries its water into the Ob."
         ]
       },
+      "river:pripyat": {
+        "prompt": "Find the river the Pripyat on the globe.",
+        "hints": [
+          "This river flows through: Ukraine.",
+          "The river flows into the Dnipro.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Pripyat flows through Polissia, a land of forests and marshes, and into the Dnipro.",
+          "The Pripyat flows through: Ukraine.",
+          "The Pripyat carries its water into the Dnipro."
+        ]
+      },
+      "mouth:pripyat": {
+        "prompt": "Where does the river the Pripyat flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a river.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Pripyat carries its water into the Dnipro.",
+          "The Pripyat flows through: Ukraine.",
+          "The Pripyat flows through Polissia, a land of forests and marshes, and into the Dnipro."
+        ]
+      },
+      "river:donets": {
+        "prompt": "Find the river the Siverskyi Donets on the globe.",
+        "hints": [
+          "This river flows through: Ukraine.",
+          "The river flows into the Don.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Siverskyi Donets is the largest river of eastern Ukraine; it flows into the Don.",
+          "The Siverskyi Donets flows through: Ukraine.",
+          "The Siverskyi Donets carries its water into the Don."
+        ]
+      },
+      "mouth:donets": {
+        "prompt": "Where does the river the Siverskyi Donets flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a river.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Siverskyi Donets carries its water into the Don.",
+          "The Siverskyi Donets flows through: Ukraine.",
+          "The Siverskyi Donets is the largest river of eastern Ukraine; it flows into the Don."
+        ]
+      },
+      "river:prut": {
+        "prompt": "Find the river the Prut on the globe.",
+        "hints": [
+          "This river flows through: Moldova, Romania and Ukraine.",
+          "The river flows into the Danube.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Prut begins in the Ukrainian Carpathians, near Hoverla, and flows into the Danube.",
+          "The Prut flows through: Moldova, Romania and Ukraine.",
+          "The Prut carries its water into the Danube."
+        ]
+      },
+      "mouth:prut": {
+        "prompt": "Where does the river the Prut flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a river.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Prut carries its water into the Danube.",
+          "The Prut flows through: Moldova, Romania and Ukraine.",
+          "The Prut begins in the Ukrainian Carpathians, near Hoverla, and flows into the Danube."
+        ]
+      },
+      "through:prut": {
+        "prompt": "Find the river that flows through: Moldova, Romania and Ukraine.",
+        "hints": [
+          "The river flows into the Danube.",
+          "Its name starts with the letter “P”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Prut flows through: Moldova, Romania and Ukraine.",
+          "The Prut carries its water into the Danube.",
+          "The Prut begins in the Ukrainian Carpathians, near Hoverla, and flows into the Danube."
+        ]
+      },
+      "river:seym": {
+        "prompt": "Find the river the Seym on the globe.",
+        "hints": [
+          "This river flows through: Ukraine.",
+          "The river flows into the Desna.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Seym flows into the Desna, and the Desna into the Dnipro.",
+          "The Seym flows through: Ukraine.",
+          "The Seym carries its water into the Desna."
+        ]
+      },
+      "mouth:seym": {
+        "prompt": "Where does the river the Seym flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a river.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Seym carries its water into the Desna.",
+          "The Seym flows through: Ukraine.",
+          "The Seym flows into the Desna, and the Desna into the Dnipro."
+        ]
+      },
+      "river:westernbug": {
+        "prompt": "Find the river the Bug on the globe.",
+        "hints": [
+          "This river flows through: Poland and Ukraine.",
+          "The river flows into the Vistula.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "For a long way the Bug flows along the border of Ukraine, Poland and Belarus.",
+          "The Bug flows through: Poland and Ukraine.",
+          "The Bug carries its water into the Vistula."
+        ]
+      },
+      "mouth:westernbug": {
+        "prompt": "Where does the river the Bug flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a river.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Bug carries its water into the Vistula.",
+          "The Bug flows through: Poland and Ukraine.",
+          "For a long way the Bug flows along the border of Ukraine, Poland and Belarus."
+        ]
+      },
+      "through:westernbug": {
+        "prompt": "Find the river that flows through: Poland and Ukraine.",
+        "hints": [
+          "The river flows into the Vistula.",
+          "Its name starts with the letter “B”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Bug flows through: Poland and Ukraine.",
+          "The Bug carries its water into the Vistula.",
+          "For a long way the Bug flows along the border of Ukraine, Poland and Belarus."
+        ]
+      },
+      "river:warta": {
+        "prompt": "Find the river the Warta on the globe.",
+        "hints": [
+          "This river flows through: Poland.",
+          "The river flows into the Oder.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Warta flows through Poznań and into the Oder.",
+          "The Warta flows through: Poland.",
+          "The Warta carries its water into the Oder."
+        ]
+      },
+      "mouth:warta": {
+        "prompt": "Where does the river the Warta flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a river.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Warta carries its water into the Oder.",
+          "The Warta flows through: Poland.",
+          "The Warta flows through Poznań and into the Oder."
+        ]
+      },
+      "river:tennessee": {
+        "prompt": "Find the river the Tennessee on the globe.",
+        "hints": [
+          "This river flows through: United States.",
+          "The river flows into the Ohio.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Tennessee flows into the Ohio, and the Ohio into the Mississippi.",
+          "The Tennessee flows through: United States.",
+          "The Tennessee carries its water into the Ohio."
+        ]
+      },
+      "mouth:tennessee": {
+        "prompt": "Where does the river the Tennessee flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a river.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Tennessee carries its water into the Ohio.",
+          "The Tennessee flows through: United States.",
+          "The Tennessee flows into the Ohio, and the Ohio into the Mississippi."
+        ]
+      },
+      "river:arkansas": {
+        "prompt": "Find the river the Arkansas on the globe.",
+        "hints": [
+          "This river flows through: United States.",
+          "The river flows into the Mississippi.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Arkansas starts in the Rocky Mountains and flows into the Mississippi.",
+          "The Arkansas flows through: United States.",
+          "The Arkansas carries its water into the Mississippi."
+        ]
+      },
+      "mouth:arkansas": {
+        "prompt": "Where does the river the Arkansas flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a river.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Arkansas carries its water into the Mississippi.",
+          "The Arkansas flows through: United States.",
+          "The Arkansas starts in the Rocky Mountains and flows into the Mississippi."
+        ]
+      },
+      "river:snake": {
+        "prompt": "Find the river the Snake River on the globe.",
+        "hints": [
+          "This river flows through: United States.",
+          "The river flows into the Columbia.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Snake River is named for the way it winds like a snake.",
+          "The Snake River flows through: United States.",
+          "The Snake River carries its water into the Columbia."
+        ]
+      },
+      "mouth:snake": {
+        "prompt": "Where does the river the Snake River flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a river.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Snake River carries its water into the Columbia.",
+          "The Snake River flows through: United States.",
+          "The Snake River is named for the way it winds like a snake."
+        ]
+      },
+      "river:potomac": {
+        "prompt": "Find the river the Potomac on the globe.",
+        "hints": [
+          "This river flows through: United States.",
+          "The river flows into Chesapeake Bay.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Potomac flows through Washington, the capital of the United States.",
+          "The Potomac flows through: United States.",
+          "The Potomac carries its water into Chesapeake Bay."
+        ]
+      },
+      "mouth:potomac": {
+        "prompt": "Where does the river the Potomac flow to? Tap the water it flows into.",
+        "hints": [
+          "Follow the river with your finger to its very end.",
+          "It is a gulf.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Potomac carries its water into Chesapeake Bay.",
+          "The Potomac flows through: United States.",
+          "The Potomac flows through Washington, the capital of the United States."
+        ]
+      },
+      "find:baikal": {
+        "prompt": "Find on the globe: Lake Baikal.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “B”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Baikal is the deepest lake on Earth; it holds a fifth of the fresh lake water of the planet."
+        ]
+      },
+      "find:superior": {
+        "prompt": "Find on the globe: Lake Superior.",
+        "hints": [
+          "Look in these countries: Canada and United States.",
+          "Its name starts with the letter “S”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Superior is the largest freshwater lake in the world by area.",
+          "Lake Superior lies in these countries: Canada and United States."
+        ]
+      },
+      "land:superior": {
+        "prompt": "Find the lake shared by these countries: Canada and United States.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “S”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Superior lies in these countries: Canada and United States.",
+          "Lake Superior is the largest freshwater lake in the world by area."
+        ]
+      },
+      "find:michigan": {
+        "prompt": "Find on the globe: Lake Michigan.",
+        "hints": [
+          "Look in United States.",
+          "Its name starts with the letter “M”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Michigan is the only one of the Great Lakes wholly inside the United States.",
+          "Lake Michigan lies in United States."
+        ]
+      },
+      "find:huron": {
+        "prompt": "Find on the globe: Lake Huron.",
+        "hints": [
+          "Look in these countries: Canada and United States.",
+          "Its name starts with the letter “H”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Huron has the largest island in a lake in the world, Manitoulin.",
+          "Lake Huron lies in these countries: Canada and United States."
+        ]
+      },
+      "land:huron": {
+        "prompt": "Find the lake shared by these countries: Canada and United States.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “H”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Huron lies in these countries: Canada and United States.",
+          "Lake Huron has the largest island in a lake in the world, Manitoulin."
+        ]
+      },
+      "find:victoria": {
+        "prompt": "Find on the globe: Lake Victoria.",
+        "hints": [
+          "Look in these countries: Kenya, Tanzania and Uganda.",
+          "Its name starts with the letter “V”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Nile flows out of Lake Victoria, one of the longest rivers in the world.",
+          "Lake Victoria lies in these countries: Kenya, Tanzania and Uganda."
+        ]
+      },
+      "land:victoria": {
+        "prompt": "Find the lake shared by these countries: Kenya, Tanzania and Uganda.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “V”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Victoria lies in these countries: Kenya, Tanzania and Uganda.",
+          "The Nile flows out of Lake Victoria, one of the longest rivers in the world."
+        ]
+      },
+      "find:tanganyika": {
+        "prompt": "Find on the globe: Lake Tanganyika.",
+        "hints": [
+          "Look in these countries: Burundi, Democratic Republic of the Congo and Tanzania.",
+          "Its name starts with the letter “T”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Tanganyika is the longest freshwater lake in the world.",
+          "Lake Tanganyika lies in these countries: Burundi, Democratic Republic of the Congo, Tanzania and Zambia."
+        ]
+      },
+      "land:tanganyika": {
+        "prompt": "Find the lake shared by these countries: Burundi, Democratic Republic of the Congo and Tanzania.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “T”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Tanganyika lies in these countries: Burundi, Democratic Republic of the Congo, Tanzania and Zambia.",
+          "Lake Tanganyika is the longest freshwater lake in the world."
+        ]
+      },
+      "find:titicaca": {
+        "prompt": "Find on the globe: Lake Titicaca.",
+        "hints": [
+          "Look in these countries: Bolivia and Peru.",
+          "Its name starts with the letter “T”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Titicaca lies high in the Andes, and boats sail on it.",
+          "Lake Titicaca lies in these countries: Bolivia and Peru."
+        ]
+      },
+      "land:titicaca": {
+        "prompt": "Find the lake shared by these countries: Bolivia and Peru.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “T”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Titicaca lies in these countries: Bolivia and Peru.",
+          "Lake Titicaca lies high in the Andes, and boats sail on it."
+        ]
+      },
+      "find:ladoga": {
+        "prompt": "Find on the globe: Lake Ladoga.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “L”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Ladoga is the largest lake in Europe."
+        ]
+      },
+      "find:erie": {
+        "prompt": "Find on the globe: Lake Erie.",
+        "hints": [
+          "Look in these countries: Canada and United States.",
+          "Its name starts with the letter “E”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Water from Lake Erie falls over Niagara Falls into Lake Ontario.",
+          "Lake Erie lies in these countries: Canada and United States."
+        ]
+      },
+      "land:erie": {
+        "prompt": "Find the lake shared by these countries: Canada and United States.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “E”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Erie lies in these countries: Canada and United States.",
+          "Water from Lake Erie falls over Niagara Falls into Lake Ontario."
+        ]
+      },
+      "find:ontario": {
+        "prompt": "Find on the globe: Lake Ontario.",
+        "hints": [
+          "Look in these countries: Canada and United States.",
+          "Its name starts with the letter “O”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Ontario is the smallest of the Great Lakes of North America.",
+          "Lake Ontario lies in these countries: Canada and United States."
+        ]
+      },
+      "land:ontario": {
+        "prompt": "Find the lake shared by these countries: Canada and United States.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “O”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Ontario lies in these countries: Canada and United States.",
+          "Lake Ontario is the smallest of the Great Lakes of North America."
+        ]
+      },
+      "find:malawi": {
+        "prompt": "Find on the globe: Lake Malawi.",
+        "hints": [
+          "Look in these countries: Malawi, Mozambique and Tanzania.",
+          "Its name starts with the letter “M”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Malawi has more kinds of fish than any other lake in the world.",
+          "Lake Malawi lies in these countries: Malawi, Mozambique and Tanzania."
+        ]
+      },
+      "land:malawi": {
+        "prompt": "Find the lake shared by these countries: Malawi, Mozambique and Tanzania.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “M”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Malawi lies in these countries: Malawi, Mozambique and Tanzania.",
+          "Lake Malawi has more kinds of fish than any other lake in the world."
+        ]
+      },
+      "find:greatbear": {
+        "prompt": "Find on the globe: Great Bear Lake.",
+        "hints": [
+          "Look in Canada.",
+          "Its name starts with the letter “G”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Great Bear Lake lies in northern Canada and is covered with ice for most of the year.",
+          "Great Bear Lake lies in Canada."
+        ]
+      },
+      "find:chad": {
+        "prompt": "Find on the globe: Lake Chad.",
+        "hints": [
+          "Look in these countries: Cameroon and Chad.",
+          "Its name starts with the letter “C”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Chad is very shallow, and it has shrunk a lot in recent years.",
+          "Lake Chad lies in these countries: Cameroon and Chad."
+        ]
+      },
+      "land:chad": {
+        "prompt": "Find the lake shared by these countries: Cameroon and Chad.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “C”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Chad lies in these countries: Cameroon and Chad.",
+          "Lake Chad is very shallow, and it has shrunk a lot in recent years."
+        ]
+      },
+      "find:balkhash": {
+        "prompt": "Find on the globe: Lake Balkhash.",
+        "hints": [
+          "Look in Kazakhstan.",
+          "Its name starts with the letter “B”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "One half of Lake Balkhash is fresh water, the other half is salty.",
+          "Lake Balkhash lies in Kazakhstan."
+        ]
+      },
+      "find:issykkul": {
+        "prompt": "Find on the globe: Issyk-Kul.",
+        "hints": [
+          "Look in Kyrgyzstan.",
+          "Its name starts with the letter “I”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Issyk-Kul lies in the mountains and does not freeze in winter.",
+          "Issyk-Kul lies in Kyrgyzstan."
+        ]
+      },
+      "find:onega": {
+        "prompt": "Find on the globe: Lake Onega.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “O”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Onega is the second largest lake in Europe after Ladoga."
+        ]
+      },
+      "find:geneva": {
+        "prompt": "Find on the globe: Lake Geneva.",
+        "hints": [
+          "Look in these countries: Switzerland and France.",
+          "Its name starts with the letter “G”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Geneva lies between Switzerland and France, near the Alps.",
+          "Lake Geneva lies in these countries: Switzerland and France."
+        ]
+      },
+      "land:geneva": {
+        "prompt": "Find the lake shared by these countries: Switzerland and France.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “G”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Geneva lies in these countries: Switzerland and France.",
+          "Lake Geneva lies between Switzerland and France, near the Alps."
+        ]
+      },
+      "find:balaton": {
+        "prompt": "Find on the globe: Lake Balaton.",
+        "hints": [
+          "Look in Hungary.",
+          "Its name starts with the letter “B”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Balaton is the largest lake in Central Europe; it is called the “Hungarian Sea”.",
+          "Lake Balaton lies in Hungary."
+        ]
+      },
+      "find:vanern": {
+        "prompt": "Find on the globe: Lake Vänern.",
+        "hints": [
+          "Look in Sweden.",
+          "Its name starts with the letter “V”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Vänern is the largest lake in Sweden.",
+          "Lake Vänern lies in Sweden."
+        ]
+      },
+      "find:deadsea": {
+        "prompt": "Find on the globe: the Dead Sea.",
+        "hints": [
+          "Look in these countries: Israel and Jordan.",
+          "Its name starts with the letter “D”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Dead Sea is so salty that a person can lie on the water without sinking.",
+          "The Dead Sea lies in these countries: Israel and Jordan."
+        ]
+      },
+      "land:deadsea": {
+        "prompt": "Find the lake shared by these countries: Israel and Jordan.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “D”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Dead Sea lies in these countries: Israel and Jordan.",
+          "The Dead Sea is so salty that a person can lie on the water without sinking."
+        ]
+      },
+      "find:kyivres": {
+        "prompt": "Find on the globe: the Kyiv Reservoir.",
+        "hints": [
+          "Look in Ukraine.",
+          "Its name starts with the letter “K”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Kyiv Reservoir was made on the Dnipro above Kyiv; people call it the “Kyiv Sea”.",
+          "The Kyiv Reservoir lies in Ukraine."
+        ]
+      },
+      "find:kremenchukres": {
+        "prompt": "Find on the globe: the Kremenchuk Reservoir.",
+        "hints": [
+          "Look in Ukraine.",
+          "Its name starts with the letter “K”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Kremenchuk Reservoir is the largest reservoir on the Dnipro.",
+          "The Kremenchuk Reservoir lies in Ukraine."
+        ]
+      },
+      "find:svitiaz": {
+        "prompt": "Find on the globe: Lake Svitiaz.",
+        "hints": [
+          "Look in Ukraine.",
+          "Its name starts with the letter “S”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Svitiaz is the largest natural lake of Ukraine; it is in Volhynia.",
+          "Lake Svitiaz lies in Ukraine."
+        ]
+      },
+      "find:yalpuh": {
+        "prompt": "Find on the globe: Lake Yalpuh.",
+        "hints": [
+          "Look in Ukraine.",
+          "Its name starts with the letter “Y”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Yalpuh is the largest freshwater lake of Ukraine; it lies near the Danube.",
+          "Lake Yalpuh lies in Ukraine."
+        ]
+      },
+      "find:synevyr": {
+        "prompt": "Find on the globe: Lake Synevyr.",
+        "hints": [
+          "Look in Ukraine.",
+          "Its name starts with the letter “S”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Synevyr is a mountain lake in the Carpathians, called the “Sea Eye”.",
+          "Lake Synevyr lies in Ukraine."
+        ]
+      },
+      "find:sniardwy": {
+        "prompt": "Find on the globe: Lake Śniardwy.",
+        "hints": [
+          "Look in Poland.",
+          "Its name starts with the letter “Ś”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Śniardwy is the largest lake in Poland, in Masuria.",
+          "Lake Śniardwy lies in Poland."
+        ]
+      },
+      "find:mamry": {
+        "prompt": "Find on the globe: Lake Mamry.",
+        "hints": [
+          "Look in Poland.",
+          "Its name starts with the letter “M”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Mamry is the second largest lake in Poland.",
+          "Lake Mamry lies in Poland."
+        ]
+      },
+      "find:morskieoko": {
+        "prompt": "Find on the globe: Morskie Oko.",
+        "hints": [
+          "Look in these countries: Poland and Slovakia.",
+          "Its name starts with the letter “M”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Morskie Oko lies in the Tatras, under the highest mountains of Poland.",
+          "Morskie Oko lies in these countries: Poland and Slovakia."
+        ]
+      },
+      "land:morskieoko": {
+        "prompt": "Find the lake shared by these countries: Poland and Slovakia.",
+        "hints": [
+          "It is a lake.",
+          "Its name starts with the letter “M”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Morskie Oko lies in these countries: Poland and Slovakia.",
+          "Morskie Oko lies in the Tatras, under the highest mountains of Poland."
+        ]
+      },
+      "find:hancza": {
+        "prompt": "Find on the globe: Lake Hańcza.",
+        "hints": [
+          "Look in Poland.",
+          "Its name starts with the letter “H”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Hańcza is the deepest lake in Poland.",
+          "Lake Hańcza lies in Poland."
+        ]
+      },
+      "find:greatsalt": {
+        "prompt": "Find on the globe: the Great Salt Lake.",
+        "hints": [
+          "Look in United States.",
+          "Its name starts with the letter “G”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Great Salt Lake in Utah is saltier than the sea.",
+          "The Great Salt Lake lies in United States."
+        ]
+      },
+      "find:okeechobee": {
+        "prompt": "Find on the globe: Lake Okeechobee.",
+        "hints": [
+          "Look in United States.",
+          "Its name starts with the letter “O”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Okeechobee is the largest lake in Florida, and alligators live around it.",
+          "Lake Okeechobee lies in United States."
+        ]
+      },
+      "find:tahoe": {
+        "prompt": "Find on the globe: Lake Tahoe.",
+        "hints": [
+          "Look in United States.",
+          "Its name starts with the letter “T”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Tahoe in the mountains is so clear you can see many metres down.",
+          "Lake Tahoe lies in United States."
+        ]
+      },
+      "find:crater": {
+        "prompt": "Find on the globe: Crater Lake.",
+        "hints": [
+          "Look in United States.",
+          "Its name starts with the letter “C”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Crater Lake lies in the crater of an old volcano; it is the deepest lake in the USA.",
+          "Crater Lake lies in United States."
+        ]
+      },
       "compare:adriatic:azov": {
         "prompt": "Which is bigger: the Adriatic Sea or the Sea of Azov? Tap the bigger one.",
         "hints": [
@@ -22180,6 +23046,366 @@
           "The Wrigley Gulf washes the shores of: Antarctica."
         ]
       },
+      "compare:huron:ladoga": {
+        "prompt": "Which is bigger: Lake Huron or Lake Ladoga? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Huron and Lake Ladoga.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Huron is about 3 times bigger than Lake Ladoga.",
+          "Lake Huron has the largest island in a lake in the world, Manitoulin."
+        ]
+      },
+      "compare:titicaca:huron": {
+        "prompt": "Which is bigger: Lake Titicaca or Lake Huron? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Titicaca and Lake Huron.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Huron is about 7 times bigger than Lake Titicaca.",
+          "Lake Huron has the largest island in a lake in the world, Manitoulin."
+        ]
+      },
+      "compare:ladoga:titicaca": {
+        "prompt": "Which is bigger: Lake Ladoga or Lake Titicaca? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Ladoga and Lake Titicaca.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Ladoga is about 2 times bigger than Lake Titicaca.",
+          "Lake Ladoga is the largest lake in Europe."
+        ]
+      },
+      "compare:ladoga:michigan": {
+        "prompt": "Which is bigger: Lake Ladoga or Lake Michigan? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Ladoga and Lake Michigan.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Michigan is about 3 times bigger than Lake Ladoga.",
+          "Lake Michigan is the only one of the Great Lakes wholly inside the United States."
+        ]
+      },
+      "compare:michigan:titicaca": {
+        "prompt": "Which is bigger: Lake Michigan or Lake Titicaca? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Michigan and Lake Titicaca.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Michigan is about 7 times bigger than Lake Titicaca.",
+          "Lake Michigan is the only one of the Great Lakes wholly inside the United States."
+        ]
+      },
+      "compare:baikal:superior": {
+        "prompt": "Which is bigger: Lake Baikal or Lake Superior? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Baikal and Lake Superior.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Superior is about 3 times bigger than Lake Baikal.",
+          "Lake Superior is the largest freshwater lake in the world by area."
+        ]
+      },
+      "compare:superior:tanganyika": {
+        "prompt": "Which is bigger: Lake Superior or Lake Tanganyika? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Superior and Lake Tanganyika.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Superior is about 2 times bigger than Lake Tanganyika.",
+          "Lake Superior is the largest freshwater lake in the world by area."
+        ]
+      },
+      "compare:baikal:victoria": {
+        "prompt": "Which is bigger: Lake Baikal or Lake Victoria? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Baikal and Lake Victoria.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Victoria is about 2 times bigger than Lake Baikal.",
+          "The Nile flows out of Lake Victoria, one of the longest rivers in the world."
+        ]
+      },
+      "compare:victoria:ladoga": {
+        "prompt": "Which is bigger: Lake Victoria or Lake Ladoga? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Victoria and Lake Ladoga.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Victoria is about 4 times bigger than Lake Ladoga.",
+          "The Nile flows out of Lake Victoria, one of the longest rivers in the world."
+        ]
+      },
+      "compare:victoria:titicaca": {
+        "prompt": "Which is bigger: Lake Victoria or Lake Titicaca? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Victoria and Lake Titicaca.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Victoria is about 8 times bigger than Lake Titicaca.",
+          "The Nile flows out of Lake Victoria, one of the longest rivers in the world."
+        ]
+      },
+      "compare:chad:balkhash": {
+        "prompt": "Which is bigger: Lake Chad or Lake Balkhash? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Chad and Lake Balkhash.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Balkhash is about 14 times bigger than Lake Chad.",
+          "One half of Lake Balkhash is fresh water, the other half is salty."
+        ]
+      },
+      "compare:geneva:balkhash": {
+        "prompt": "Which is bigger: Lake Geneva or Lake Balkhash? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Geneva and Lake Balkhash.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Balkhash is about 33 times bigger than Lake Geneva.",
+          "One half of Lake Balkhash is fresh water, the other half is salty."
+        ]
+      },
+      "compare:issykkul:balkhash": {
+        "prompt": "Which is bigger: Issyk-Kul or Lake Balkhash? Tap the bigger one.",
+        "hints": [
+          "Look at both: Issyk-Kul and Lake Balkhash.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Balkhash is about 3 times bigger than Issyk-Kul.",
+          "One half of Lake Balkhash is fresh water, the other half is salty."
+        ]
+      },
+      "compare:chad:geneva": {
+        "prompt": "Which is bigger: Lake Chad or Lake Geneva? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Chad and Lake Geneva.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Chad is about 2 times bigger than Lake Geneva.",
+          "Lake Chad is very shallow, and it has shrunk a lot in recent years."
+        ]
+      },
+      "compare:chad:erie": {
+        "prompt": "Which is bigger: Lake Chad or Lake Erie? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Chad and Lake Erie.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Erie is about 20 times bigger than Lake Chad.",
+          "Water from Lake Erie falls over Niagara Falls into Lake Ontario."
+        ]
+      },
+      "compare:erie:issykkul": {
+        "prompt": "Which is bigger: Lake Erie or Issyk-Kul? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Erie and Issyk-Kul.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Erie is about 4 times bigger than Issyk-Kul.",
+          "Water from Lake Erie falls over Niagara Falls into Lake Ontario."
+        ]
+      },
+      "compare:greatbear:chad": {
+        "prompt": "Which is bigger: Great Bear Lake or Lake Chad? Tap the bigger one.",
+        "hints": [
+          "Look at both: Great Bear Lake and Lake Chad.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Great Bear Lake is about 24 times bigger than Lake Chad.",
+          "Great Bear Lake lies in northern Canada and is covered with ice for most of the year."
+        ]
+      },
+      "compare:greatbear:deadsea": {
+        "prompt": "Which is bigger: Great Bear Lake or the Dead Sea? Tap the bigger one.",
+        "hints": [
+          "Look at both: Great Bear Lake and the Dead Sea.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Great Bear Lake is about 36 times bigger than the Dead Sea.",
+          "Great Bear Lake lies in northern Canada and is covered with ice for most of the year."
+        ]
+      },
+      "compare:chad:malawi": {
+        "prompt": "Which is bigger: Lake Chad or Lake Malawi? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Chad and Lake Malawi.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Malawi is about 22 times bigger than Lake Chad.",
+          "Lake Malawi has more kinds of fish than any other lake in the world."
+        ]
+      },
+      "compare:deadsea:malawi": {
+        "prompt": "Which is bigger: the Dead Sea or Lake Malawi? Tap the bigger one.",
+        "hints": [
+          "Look at both: the Dead Sea and Lake Malawi.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Malawi is about 34 times bigger than the Dead Sea.",
+          "Lake Malawi has more kinds of fish than any other lake in the world."
+        ]
+      },
+      "compare:vanern:malawi": {
+        "prompt": "Which is bigger: Lake Vänern or Lake Malawi? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Vänern and Lake Malawi.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Malawi is about 5 times bigger than Lake Vänern.",
+          "Lake Malawi has more kinds of fish than any other lake in the world."
+        ]
+      },
+      "compare:balaton:onega": {
+        "prompt": "Which is bigger: Lake Balaton or Lake Onega? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Balaton and Lake Onega.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Onega is about 18 times bigger than Lake Balaton.",
+          "Lake Onega is the second largest lake in Europe after Ladoga."
+        ]
+      },
+      "compare:deadsea:onega": {
+        "prompt": "Which is bigger: the Dead Sea or Lake Onega? Tap the bigger one.",
+        "hints": [
+          "Look at both: the Dead Sea and Lake Onega.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Onega is about 12 times bigger than the Dead Sea.",
+          "Lake Onega is the second largest lake in Europe after Ladoga."
+        ]
+      },
+      "compare:onega:geneva": {
+        "prompt": "Which is bigger: Lake Onega or Lake Geneva? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Onega and Lake Geneva.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Onega is about 18 times bigger than Lake Geneva.",
+          "Lake Onega is the second largest lake in Europe after Ladoga."
+        ]
+      },
+      "compare:ontario:chad": {
+        "prompt": "Which is bigger: Lake Ontario or Lake Chad? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Ontario and Lake Chad.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Ontario is about 15 times bigger than Lake Chad.",
+          "Lake Ontario is the smallest of the Great Lakes of North America."
+        ]
+      },
+      "compare:deadsea:ontario": {
+        "prompt": "Which is bigger: the Dead Sea or Lake Ontario? Tap the bigger one.",
+        "hints": [
+          "Look at both: the Dead Sea and Lake Ontario.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Ontario is about 23 times bigger than the Dead Sea.",
+          "Lake Ontario is the smallest of the Great Lakes of North America."
+        ]
+      },
+      "compare:ontario:geneva": {
+        "prompt": "Which is bigger: Lake Ontario or Lake Geneva? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Ontario and Lake Geneva.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Ontario is about 36 times bigger than Lake Geneva.",
+          "Lake Ontario is the smallest of the Great Lakes of North America."
+        ]
+      },
+      "compare:ontario:issykkul": {
+        "prompt": "Which is bigger: Lake Ontario or Issyk-Kul? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Ontario and Issyk-Kul.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Ontario is about 3 times bigger than Issyk-Kul.",
+          "Lake Ontario is the smallest of the Great Lakes of North America."
+        ]
+      },
+      "compare:balaton:vanern": {
+        "prompt": "Which is bigger: Lake Balaton or Lake Vänern? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Balaton and Lake Vänern.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Vänern is about 11 times bigger than Lake Balaton.",
+          "Vänern is the largest lake in Sweden."
+        ]
+      },
+      "compare:vanern:deadsea": {
+        "prompt": "Which is bigger: Lake Vänern or the Dead Sea? Tap the bigger one.",
+        "hints": [
+          "Look at both: Lake Vänern and the Dead Sea.",
+          "The bigger one takes up more room on the globe.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "Lake Vänern is about 7 times bigger than the Dead Sea.",
+          "Vänern is the largest lake in Sweden."
+        ]
+      },
       "between:bosporus": {
         "prompt": "Find the strait between the Black Sea and the Sea of Marmara.",
         "hints": [
@@ -22399,19 +23625,6 @@
           "M’Clure Strait washes the shores of: Canada.",
           "M’Clure Strait belongs to the Arctic Ocean.",
           "Next to M’Clure Strait lies the Beaufort Sea."
-        ]
-      },
-      "into:desna": {
-        "prompt": "Find the river that flows into the Dnipro.",
-        "hints": [
-          "This river flows through: Ukraine.",
-          "Its name starts with the letter “D”.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Desna is the longest tributary of the Dnipro.",
-          "The Desna flows through: Ukraine.",
-          "The Desna carries its water into the Dnipro."
         ]
       },
       "into:seine": {
@@ -22777,8 +23990,112 @@
           "The Irtysh carries its water into the Ob."
         ]
       },
+      "into:donets": {
+        "prompt": "Find the river that flows into the Don.",
+        "hints": [
+          "This river flows through: Ukraine.",
+          "Its name starts with the letter “S”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Siverskyi Donets is the largest river of eastern Ukraine; it flows into the Don.",
+          "The Siverskyi Donets flows through: Ukraine.",
+          "The Siverskyi Donets carries its water into the Don."
+        ]
+      },
+      "into:prut": {
+        "prompt": "Find the river that flows into the Danube.",
+        "hints": [
+          "This river flows through: Moldova, Romania and Ukraine.",
+          "Its name starts with the letter “P”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Prut begins in the Ukrainian Carpathians, near Hoverla, and flows into the Danube.",
+          "The Prut flows through: Moldova, Romania and Ukraine.",
+          "The Prut carries its water into the Danube."
+        ]
+      },
+      "into:seym": {
+        "prompt": "Find the river that flows into the Desna.",
+        "hints": [
+          "This river flows through: Ukraine.",
+          "Its name starts with the letter “S”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Seym flows into the Desna, and the Desna into the Dnipro.",
+          "The Seym flows through: Ukraine.",
+          "The Seym carries its water into the Desna."
+        ]
+      },
+      "into:westernbug": {
+        "prompt": "Find the river that flows into the Vistula.",
+        "hints": [
+          "This river flows through: Poland and Ukraine.",
+          "Its name starts with the letter “B”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "For a long way the Bug flows along the border of Ukraine, Poland and Belarus.",
+          "The Bug flows through: Poland and Ukraine.",
+          "The Bug carries its water into the Vistula."
+        ]
+      },
+      "into:warta": {
+        "prompt": "Find the river that flows into the Oder.",
+        "hints": [
+          "This river flows through: Poland.",
+          "Its name starts with the letter “W”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Warta flows through Poznań and into the Oder.",
+          "The Warta flows through: Poland.",
+          "The Warta carries its water into the Oder."
+        ]
+      },
+      "into:tennessee": {
+        "prompt": "Find the river that flows into the Ohio.",
+        "hints": [
+          "This river flows through: United States.",
+          "Its name starts with the letter “T”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Tennessee flows into the Ohio, and the Ohio into the Mississippi.",
+          "The Tennessee flows through: United States.",
+          "The Tennessee carries its water into the Ohio."
+        ]
+      },
+      "into:snake": {
+        "prompt": "Find the river that flows into the Columbia.",
+        "hints": [
+          "This river flows through: United States.",
+          "Its name starts with the letter “S”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Snake River is named for the way it winds like a snake.",
+          "The Snake River flows through: United States.",
+          "The Snake River carries its water into the Columbia."
+        ]
+      },
+      "into:potomac": {
+        "prompt": "Find the river that flows into Chesapeake Bay.",
+        "hints": [
+          "This river flows through: United States.",
+          "Its name starts with the letter “P”.",
+          "Tap the place that glows."
+        ],
+        "facts": [
+          "The Potomac flows through Washington, the capital of the United States.",
+          "The Potomac flows through: United States.",
+          "The Potomac carries its water into Chesapeake Bay."
+        ]
+      },
       "oceanOf:ec": {
-        "prompt": "Find the ocean that washes this country: Ecuador.",
+        "prompt": "Find the ocean that washes Ecuador.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22789,7 +24106,7 @@
         ]
       },
       "oceanOf:fj": {
-        "prompt": "Find the ocean that washes this country: Fiji.",
+        "prompt": "Find the ocean that washes Fiji.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22800,7 +24117,7 @@
         ]
       },
       "oceanOf:fm": {
-        "prompt": "Find the ocean that washes this country: Micronesia.",
+        "prompt": "Find the ocean that washes Micronesia.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22811,7 +24128,7 @@
         ]
       },
       "oceanOf:jp": {
-        "prompt": "Find the ocean that washes this country: Japan.",
+        "prompt": "Find the ocean that washes Japan.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22822,7 +24139,7 @@
         ]
       },
       "oceanOf:ki": {
-        "prompt": "Find the ocean that washes this country: Kiribati.",
+        "prompt": "Find the ocean that washes Kiribati.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22833,7 +24150,7 @@
         ]
       },
       "oceanOf:mh": {
-        "prompt": "Find the ocean that washes this country: Marshall Islands.",
+        "prompt": "Find the ocean that washes Marshall Islands.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22844,7 +24161,7 @@
         ]
       },
       "oceanOf:nr": {
-        "prompt": "Find the ocean that washes this country: Nauru.",
+        "prompt": "Find the ocean that washes Nauru.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22855,7 +24172,7 @@
         ]
       },
       "oceanOf:pe": {
-        "prompt": "Find the ocean that washes this country: Peru.",
+        "prompt": "Find the ocean that washes Peru.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22866,7 +24183,7 @@
         ]
       },
       "oceanOf:pg": {
-        "prompt": "Find the ocean that washes this country: Papua New Guinea.",
+        "prompt": "Find the ocean that washes Papua New Guinea.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22877,7 +24194,7 @@
         ]
       },
       "oceanOf:pw": {
-        "prompt": "Find the ocean that washes this country: Palau.",
+        "prompt": "Find the ocean that washes Palau.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22888,7 +24205,7 @@
         ]
       },
       "oceanOf:sb": {
-        "prompt": "Find the ocean that washes this country: Solomon Islands.",
+        "prompt": "Find the ocean that washes Solomon Islands.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22899,7 +24216,7 @@
         ]
       },
       "oceanOf:sv": {
-        "prompt": "Find the ocean that washes this country: El Salvador.",
+        "prompt": "Find the ocean that washes El Salvador.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22910,7 +24227,7 @@
         ]
       },
       "oceanOf:to": {
-        "prompt": "Find the ocean that washes this country: Tonga.",
+        "prompt": "Find the ocean that washes Tonga.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22921,7 +24238,7 @@
         ]
       },
       "oceanOf:tv": {
-        "prompt": "Find the ocean that washes this country: Tuvalu.",
+        "prompt": "Find the ocean that washes Tuvalu.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22932,7 +24249,7 @@
         ]
       },
       "oceanOf:vu": {
-        "prompt": "Find the ocean that washes this country: Vanuatu.",
+        "prompt": "Find the ocean that washes Vanuatu.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22943,7 +24260,7 @@
         ]
       },
       "oceanOf:ws": {
-        "prompt": "Find the ocean that washes this country: Samoa.",
+        "prompt": "Find the ocean that washes Samoa.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Argentina, Canada and Chile.",
@@ -22954,7 +24271,7 @@
         ]
       },
       "oceanOf:ag": {
-        "prompt": "Find the ocean that washes this country: Antigua and Barbuda.",
+        "prompt": "Find the ocean that washes Antigua and Barbuda.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -22965,7 +24282,7 @@
         ]
       },
       "oceanOf:ao": {
-        "prompt": "Find the ocean that washes this country: Angola.",
+        "prompt": "Find the ocean that washes Angola.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -22976,7 +24293,7 @@
         ]
       },
       "oceanOf:bb": {
-        "prompt": "Find the ocean that washes this country: Barbados.",
+        "prompt": "Find the ocean that washes Barbados.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -22987,7 +24304,7 @@
         ]
       },
       "oceanOf:br": {
-        "prompt": "Find the ocean that washes this country: Brazil.",
+        "prompt": "Find the ocean that washes Brazil.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -22998,7 +24315,7 @@
         ]
       },
       "oceanOf:bs": {
-        "prompt": "Find the ocean that washes this country: Bahamas.",
+        "prompt": "Find the ocean that washes Bahamas.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23009,7 +24326,7 @@
         ]
       },
       "oceanOf:cd": {
-        "prompt": "Find the ocean that washes this country: Democratic Republic of the Congo.",
+        "prompt": "Find the ocean that washes Democratic Republic of the Congo.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23020,7 +24337,7 @@
         ]
       },
       "oceanOf:cg": {
-        "prompt": "Find the ocean that washes this country: Republic of the Congo.",
+        "prompt": "Find the ocean that washes Republic of the Congo.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23031,7 +24348,7 @@
         ]
       },
       "oceanOf:ci": {
-        "prompt": "Find the ocean that washes this country: Côte d’Ivoire.",
+        "prompt": "Find the ocean that washes Côte d’Ivoire.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23042,7 +24359,7 @@
         ]
       },
       "oceanOf:cu": {
-        "prompt": "Find the ocean that washes this country: Cuba.",
+        "prompt": "Find the ocean that washes Cuba.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23053,7 +24370,7 @@
         ]
       },
       "oceanOf:cv": {
-        "prompt": "Find the ocean that washes this country: Cape Verde.",
+        "prompt": "Find the ocean that washes Cape Verde.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23064,7 +24381,7 @@
         ]
       },
       "oceanOf:do": {
-        "prompt": "Find the ocean that washes this country: Dominican Republic.",
+        "prompt": "Find the ocean that washes Dominican Republic.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23075,7 +24392,7 @@
         ]
       },
       "oceanOf:es": {
-        "prompt": "Find the ocean that washes this country: Spain.",
+        "prompt": "Find the ocean that washes Spain.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23086,7 +24403,7 @@
         ]
       },
       "oceanOf:ga": {
-        "prompt": "Find the ocean that washes this country: Gabon.",
+        "prompt": "Find the ocean that washes Gabon.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23097,7 +24414,7 @@
         ]
       },
       "oceanOf:gb": {
-        "prompt": "Find the ocean that washes this country: United Kingdom.",
+        "prompt": "Find the ocean that washes United Kingdom.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23108,7 +24425,7 @@
         ]
       },
       "oceanOf:gm": {
-        "prompt": "Find the ocean that washes this country: Gambia.",
+        "prompt": "Find the ocean that washes Gambia.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23119,7 +24436,7 @@
         ]
       },
       "oceanOf:gn": {
-        "prompt": "Find the ocean that washes this country: Guinea.",
+        "prompt": "Find the ocean that washes Guinea.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23130,7 +24447,7 @@
         ]
       },
       "oceanOf:gw": {
-        "prompt": "Find the ocean that washes this country: Guinea-Bissau.",
+        "prompt": "Find the ocean that washes Guinea-Bissau.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23141,7 +24458,7 @@
         ]
       },
       "oceanOf:gy": {
-        "prompt": "Find the ocean that washes this country: Guyana.",
+        "prompt": "Find the ocean that washes Guyana.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23152,7 +24469,7 @@
         ]
       },
       "oceanOf:ht": {
-        "prompt": "Find the ocean that washes this country: Haiti.",
+        "prompt": "Find the ocean that washes Haiti.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23163,7 +24480,7 @@
         ]
       },
       "oceanOf:ie": {
-        "prompt": "Find the ocean that washes this country: Ireland.",
+        "prompt": "Find the ocean that washes Ireland.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23174,7 +24491,7 @@
         ]
       },
       "oceanOf:lr": {
-        "prompt": "Find the ocean that washes this country: Liberia.",
+        "prompt": "Find the ocean that washes Liberia.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23185,7 +24502,7 @@
         ]
       },
       "oceanOf:ma": {
-        "prompt": "Find the ocean that washes this country: Morocco.",
+        "prompt": "Find the ocean that washes Morocco.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23196,7 +24513,7 @@
         ]
       },
       "oceanOf:mr": {
-        "prompt": "Find the ocean that washes this country: Mauritania.",
+        "prompt": "Find the ocean that washes Mauritania.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23207,7 +24524,7 @@
         ]
       },
       "oceanOf:na": {
-        "prompt": "Find the ocean that washes this country: Namibia.",
+        "prompt": "Find the ocean that washes Namibia.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23218,7 +24535,7 @@
         ]
       },
       "oceanOf:pt": {
-        "prompt": "Find the ocean that washes this country: Portugal.",
+        "prompt": "Find the ocean that washes Portugal.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23229,7 +24546,7 @@
         ]
       },
       "oceanOf:sl": {
-        "prompt": "Find the ocean that washes this country: Sierra Leone.",
+        "prompt": "Find the ocean that washes Sierra Leone.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23240,7 +24557,7 @@
         ]
       },
       "oceanOf:sn": {
-        "prompt": "Find the ocean that washes this country: Senegal.",
+        "prompt": "Find the ocean that washes Senegal.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23251,7 +24568,7 @@
         ]
       },
       "oceanOf:sr": {
-        "prompt": "Find the ocean that washes this country: Suriname.",
+        "prompt": "Find the ocean that washes Suriname.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23262,7 +24579,7 @@
         ]
       },
       "oceanOf:st": {
-        "prompt": "Find the ocean that washes this country: São Tomé and Príncipe.",
+        "prompt": "Find the ocean that washes São Tomé and Príncipe.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23273,7 +24590,7 @@
         ]
       },
       "oceanOf:tt": {
-        "prompt": "Find the ocean that washes this country: Trinidad and Tobago.",
+        "prompt": "Find the ocean that washes Trinidad and Tobago.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23284,7 +24601,7 @@
         ]
       },
       "oceanOf:uy": {
-        "prompt": "Find the ocean that washes this country: Uruguay.",
+        "prompt": "Find the ocean that washes Uruguay.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23295,7 +24612,7 @@
         ]
       },
       "oceanOf:ve": {
-        "prompt": "Find the ocean that washes this country: Venezuela.",
+        "prompt": "Find the ocean that washes Venezuela.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
@@ -23306,7 +24623,7 @@
         ]
       },
       "oceanOf:ke": {
-        "prompt": "Find the ocean that washes this country: Kenya.",
+        "prompt": "Find the ocean that washes Kenya.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Australia, France and Indonesia.",
@@ -23317,7 +24634,7 @@
         ]
       },
       "oceanOf:km": {
-        "prompt": "Find the ocean that washes this country: Comoros.",
+        "prompt": "Find the ocean that washes Comoros.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Australia, France and Indonesia.",
@@ -23328,7 +24645,7 @@
         ]
       },
       "oceanOf:lk": {
-        "prompt": "Find the ocean that washes this country: Sri Lanka.",
+        "prompt": "Find the ocean that washes Sri Lanka.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Australia, France and Indonesia.",
@@ -23339,7 +24656,7 @@
         ]
       },
       "oceanOf:mg": {
-        "prompt": "Find the ocean that washes this country: Madagascar.",
+        "prompt": "Find the ocean that washes Madagascar.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Australia, France and Indonesia.",
@@ -23350,7 +24667,7 @@
         ]
       },
       "oceanOf:mu": {
-        "prompt": "Find the ocean that washes this country: Mauritius.",
+        "prompt": "Find the ocean that washes Mauritius.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Australia, France and Indonesia.",
@@ -23361,7 +24678,7 @@
         ]
       },
       "oceanOf:mz": {
-        "prompt": "Find the ocean that washes this country: Mozambique.",
+        "prompt": "Find the ocean that washes Mozambique.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Australia, France and Indonesia.",
@@ -23372,7 +24689,7 @@
         ]
       },
       "oceanOf:sc": {
-        "prompt": "Find the ocean that washes this country: Seychelles.",
+        "prompt": "Find the ocean that washes Seychelles.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Australia, France and Indonesia.",
@@ -23383,7 +24700,7 @@
         ]
       },
       "oceanOf:so": {
-        "prompt": "Find the ocean that washes this country: Somalia.",
+        "prompt": "Find the ocean that washes Somalia.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Australia, France and Indonesia.",
@@ -23394,7 +24711,7 @@
         ]
       },
       "oceanOf:tz": {
-        "prompt": "Find the ocean that washes this country: Tanzania.",
+        "prompt": "Find the ocean that washes Tanzania.",
         "hints": [
           "Turn the globe — the water you need is right in front of you.",
           "The shores here belong to: Australia, France and Indonesia.",
@@ -23402,758 +24719,10 @@
         ],
         "facts": [
           "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:bg": {
-        "prompt": "Find the ocean that washes this country: Bulgaria.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:ge": {
-        "prompt": "Find the ocean that washes this country: Georgia.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:ro": {
-        "prompt": "Find the ocean that washes this country: Romania.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:tr": {
-        "prompt": "Find the ocean that washes this country: Turkey.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:ua": {
-        "prompt": "Find the ocean that washes this country: Ukraine.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:cy": {
-        "prompt": "Find the ocean that washes this country: Cyprus.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:dz": {
-        "prompt": "Find the ocean that washes this country: Algeria.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:gr": {
-        "prompt": "Find the ocean that washes this country: Greece.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:il": {
-        "prompt": "Find the ocean that washes this country: Israel.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:it": {
-        "prompt": "Find the ocean that washes this country: Italy.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:lb": {
-        "prompt": "Find the ocean that washes this country: Lebanon.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:ly": {
-        "prompt": "Find the ocean that washes this country: Libya.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:mc": {
-        "prompt": "Find the ocean that washes this country: Monaco.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:mt": {
-        "prompt": "Find the ocean that washes this country: Malta.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:sy": {
-        "prompt": "Find the ocean that washes this country: Syria.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:tn": {
-        "prompt": "Find the ocean that washes this country: Tunisia.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:dj": {
-        "prompt": "Find the ocean that washes this country: Djibouti.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:er": {
-        "prompt": "Find the ocean that washes this country: Eritrea.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:sa": {
-        "prompt": "Find the ocean that washes this country: Saudi Arabia.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:sd": {
-        "prompt": "Find the ocean that washes this country: Sudan.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:ye": {
-        "prompt": "Find the ocean that washes this country: Yemen.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:de": {
-        "prompt": "Find the ocean that washes this country: Germany.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:dk": {
-        "prompt": "Find the ocean that washes this country: Denmark.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:ee": {
-        "prompt": "Find the ocean that washes this country: Estonia.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:lt": {
-        "prompt": "Find the ocean that washes this country: Lithuania.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:lv": {
-        "prompt": "Find the ocean that washes this country: Latvia.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:pl": {
-        "prompt": "Find the ocean that washes this country: Poland.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:se": {
-        "prompt": "Find the ocean that washes this country: Sweden.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:be": {
-        "prompt": "Find the ocean that washes this country: Belgium.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:nl": {
-        "prompt": "Find the ocean that washes this country: Netherlands.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:bz": {
-        "prompt": "Find the ocean that washes this country: Belize.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:dm": {
-        "prompt": "Find the ocean that washes this country: Dominica.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:gd": {
-        "prompt": "Find the ocean that washes this country: Grenada.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:jm": {
-        "prompt": "Find the ocean that washes this country: Jamaica.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:kn": {
-        "prompt": "Find the ocean that washes this country: Saint Kitts and Nevis.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:lc": {
-        "prompt": "Find the ocean that washes this country: Saint Lucia.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:vc": {
-        "prompt": "Find the ocean that washes this country: Saint Vincent and the Grenadines.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:cn": {
-        "prompt": "Find the ocean that washes this country: China.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Argentina, Canada and Chile.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Pacific is the largest and deepest ocean: it is bigger than all the land on Earth put together."
-        ]
-      },
-      "oceanOf:kp": {
-        "prompt": "Find the ocean that washes this country: North Korea.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Argentina, Canada and Chile.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Pacific is the largest and deepest ocean: it is bigger than all the land on Earth put together."
-        ]
-      },
-      "oceanOf:kr": {
-        "prompt": "Find the ocean that washes this country: South Korea.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Argentina, Canada and Chile.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Pacific is the largest and deepest ocean: it is bigger than all the land on Earth put together."
-        ]
-      },
-      "oceanOf:al": {
-        "prompt": "Find the ocean that washes this country: Albania.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:ba": {
-        "prompt": "Find the ocean that washes this country: Bosnia and Herzegovina.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:hr": {
-        "prompt": "Find the ocean that washes this country: Croatia.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:me": {
-        "prompt": "Find the ocean that washes this country: Montenegro.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:si": {
-        "prompt": "Find the ocean that washes this country: Slovenia.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:sm": {
-        "prompt": "Find the ocean that washes this country: San Marino.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:in": {
-        "prompt": "Find the ocean that washes this country: India.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:ir": {
-        "prompt": "Find the ocean that washes this country: Iran.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:om": {
-        "prompt": "Find the ocean that washes this country: Oman.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:pk": {
-        "prompt": "Find the ocean that washes this country: Pakistan.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:bn": {
-        "prompt": "Find the ocean that washes this country: Brunei.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Argentina, Canada and Chile.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Pacific is the largest and deepest ocean: it is bigger than all the land on Earth put together."
-        ]
-      },
-      "oceanOf:ph": {
-        "prompt": "Find the ocean that washes this country: Philippines.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Argentina, Canada and Chile.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Pacific is the largest and deepest ocean: it is bigger than all the land on Earth put together."
-        ]
-      },
-      "oceanOf:vn": {
-        "prompt": "Find the ocean that washes this country: Vietnam.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Argentina, Canada and Chile.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Pacific is the largest and deepest ocean: it is bigger than all the land on Earth put together."
-        ]
-      },
-      "oceanOf:va": {
-        "prompt": "Find the ocean that washes this country: Vatican City.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:mv": {
-        "prompt": "Find the ocean that washes this country: Maldives.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:ae": {
-        "prompt": "Find the ocean that washes this country: United Arab Emirates.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:bh": {
-        "prompt": "Find the ocean that washes this country: Bahrain.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:iq": {
-        "prompt": "Find the ocean that washes this country: Iraq.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:kw": {
-        "prompt": "Find the ocean that washes this country: Kuwait.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:qa": {
-        "prompt": "Find the ocean that washes this country: Qatar.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:cm": {
-        "prompt": "Find the ocean that washes this country: Cameroon.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:gh": {
-        "prompt": "Find the ocean that washes this country: Ghana.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:gq": {
-        "prompt": "Find the ocean that washes this country: Equatorial Guinea.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:ng": {
-        "prompt": "Find the ocean that washes this country: Nigeria.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:tg": {
-        "prompt": "Find the ocean that washes this country: Togo.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
-        ]
-      },
-      "oceanOf:kh": {
-        "prompt": "Find the ocean that washes this country: Cambodia.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Argentina, Canada and Chile.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Pacific is the largest and deepest ocean: it is bigger than all the land on Earth put together."
-        ]
-      },
-      "oceanOf:bd": {
-        "prompt": "Find the ocean that washes this country: Bangladesh.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Australia, France and Indonesia.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Indian Ocean is the warmest ocean on the planet."
-        ]
-      },
-      "oceanOf:bj": {
-        "prompt": "Find the ocean that washes this country: Benin.",
-        "hints": [
-          "Turn the globe — the water you need is right in front of you.",
-          "The shores here belong to: Antigua and Barbuda, Angola and Antarctica.",
-          "Tap the place that glows."
-        ],
-        "facts": [
-          "The Atlantic Ocean grows wider by about 2–3 centimetres every year."
         ]
       },
       "seaOf:ge": {
-        "prompt": "Find the sea that washes this country: Georgia.",
+        "prompt": "Find the sea that washes Georgia.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Sea of Azov.",
@@ -24167,7 +24736,7 @@
         ]
       },
       "seaOf:ro": {
-        "prompt": "Find the sea that washes this country: Romania.",
+        "prompt": "Find the sea that washes Romania.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Sea of Azov.",
@@ -24181,7 +24750,7 @@
         ]
       },
       "seaOf:cy": {
-        "prompt": "Find the sea that washes this country: Cyprus.",
+        "prompt": "Find the sea that washes Cyprus.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Alboran Sea.",
@@ -24195,7 +24764,7 @@
         ]
       },
       "seaOf:il": {
-        "prompt": "Find the sea that washes this country: Israel.",
+        "prompt": "Find the sea that washes Israel.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Alboran Sea.",
@@ -24209,7 +24778,7 @@
         ]
       },
       "seaOf:lb": {
-        "prompt": "Find the sea that washes this country: Lebanon.",
+        "prompt": "Find the sea that washes Lebanon.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Alboran Sea.",
@@ -24223,7 +24792,7 @@
         ]
       },
       "seaOf:ly": {
-        "prompt": "Find the sea that washes this country: Libya.",
+        "prompt": "Find the sea that washes Libya.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Alboran Sea.",
@@ -24237,7 +24806,7 @@
         ]
       },
       "seaOf:mc": {
-        "prompt": "Find the sea that washes this country: Monaco.",
+        "prompt": "Find the sea that washes Monaco.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Alboran Sea.",
@@ -24251,7 +24820,7 @@
         ]
       },
       "seaOf:mt": {
-        "prompt": "Find the sea that washes this country: Malta.",
+        "prompt": "Find the sea that washes Malta.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Alboran Sea.",
@@ -24265,7 +24834,7 @@
         ]
       },
       "seaOf:sy": {
-        "prompt": "Find the sea that washes this country: Syria.",
+        "prompt": "Find the sea that washes Syria.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Alboran Sea.",
@@ -24279,7 +24848,7 @@
         ]
       },
       "seaOf:tn": {
-        "prompt": "Find the sea that washes this country: Tunisia.",
+        "prompt": "Find the sea that washes Tunisia.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Alboran Sea.",
@@ -24293,7 +24862,7 @@
         ]
       },
       "seaOf:dj": {
-        "prompt": "Find the sea that washes this country: Djibouti.",
+        "prompt": "Find the sea that washes Djibouti.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Gulf of Aden.",
@@ -24307,7 +24876,7 @@
         ]
       },
       "seaOf:er": {
-        "prompt": "Find the sea that washes this country: Eritrea.",
+        "prompt": "Find the sea that washes Eritrea.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Gulf of Aden.",
@@ -24321,7 +24890,7 @@
         ]
       },
       "seaOf:sa": {
-        "prompt": "Find the sea that washes this country: Saudi Arabia.",
+        "prompt": "Find the sea that washes Saudi Arabia.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Gulf of Aden.",
@@ -24335,7 +24904,7 @@
         ]
       },
       "seaOf:sd": {
-        "prompt": "Find the sea that washes this country: Sudan.",
+        "prompt": "Find the sea that washes Sudan.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Gulf of Aden.",
@@ -24349,7 +24918,7 @@
         ]
       },
       "seaOf:ee": {
-        "prompt": "Find the sea that washes this country: Estonia.",
+        "prompt": "Find the sea that washes Estonia.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Bothnia.",
@@ -24363,7 +24932,7 @@
         ]
       },
       "seaOf:lt": {
-        "prompt": "Find the sea that washes this country: Lithuania.",
+        "prompt": "Find the sea that washes Lithuania.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Bothnia.",
@@ -24377,7 +24946,7 @@
         ]
       },
       "seaOf:lv": {
-        "prompt": "Find the sea that washes this country: Latvia.",
+        "prompt": "Find the sea that washes Latvia.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Bothnia.",
@@ -24391,7 +24960,7 @@
         ]
       },
       "seaOf:pl": {
-        "prompt": "Find the sea that washes this country: Poland.",
+        "prompt": "Find the sea that washes Poland.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Bothnia.",
@@ -24405,7 +24974,7 @@
         ]
       },
       "seaOf:be": {
-        "prompt": "Find the sea that washes this country: Belgium.",
+        "prompt": "Find the sea that washes Belgium.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the English Channel.",
@@ -24419,7 +24988,7 @@
         ]
       },
       "seaOf:ag": {
-        "prompt": "Find the sea that washes this country: Antigua and Barbuda.",
+        "prompt": "Find the sea that washes Antigua and Barbuda.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24433,7 +25002,7 @@
         ]
       },
       "seaOf:bb": {
-        "prompt": "Find the sea that washes this country: Barbados.",
+        "prompt": "Find the sea that washes Barbados.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24447,7 +25016,7 @@
         ]
       },
       "seaOf:bz": {
-        "prompt": "Find the sea that washes this country: Belize.",
+        "prompt": "Find the sea that washes Belize.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24461,7 +25030,7 @@
         ]
       },
       "seaOf:co": {
-        "prompt": "Find the sea that washes this country: Colombia.",
+        "prompt": "Find the sea that washes Colombia.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24475,7 +25044,7 @@
         ]
       },
       "seaOf:cr": {
-        "prompt": "Find the sea that washes this country: Costa Rica.",
+        "prompt": "Find the sea that washes Costa Rica.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24489,7 +25058,7 @@
         ]
       },
       "seaOf:cu": {
-        "prompt": "Find the sea that washes this country: Cuba.",
+        "prompt": "Find the sea that washes Cuba.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24503,7 +25072,7 @@
         ]
       },
       "seaOf:dm": {
-        "prompt": "Find the sea that washes this country: Dominica.",
+        "prompt": "Find the sea that washes Dominica.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24517,7 +25086,7 @@
         ]
       },
       "seaOf:do": {
-        "prompt": "Find the sea that washes this country: Dominican Republic.",
+        "prompt": "Find the sea that washes Dominican Republic.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24531,7 +25100,7 @@
         ]
       },
       "seaOf:gd": {
-        "prompt": "Find the sea that washes this country: Grenada.",
+        "prompt": "Find the sea that washes Grenada.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24545,7 +25114,7 @@
         ]
       },
       "seaOf:hn": {
-        "prompt": "Find the sea that washes this country: Honduras.",
+        "prompt": "Find the sea that washes Honduras.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24559,7 +25128,7 @@
         ]
       },
       "seaOf:ht": {
-        "prompt": "Find the sea that washes this country: Haiti.",
+        "prompt": "Find the sea that washes Haiti.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24573,7 +25142,7 @@
         ]
       },
       "seaOf:jm": {
-        "prompt": "Find the sea that washes this country: Jamaica.",
+        "prompt": "Find the sea that washes Jamaica.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24587,7 +25156,7 @@
         ]
       },
       "seaOf:kn": {
-        "prompt": "Find the sea that washes this country: Saint Kitts and Nevis.",
+        "prompt": "Find the sea that washes Saint Kitts and Nevis.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24601,7 +25170,7 @@
         ]
       },
       "seaOf:lc": {
-        "prompt": "Find the sea that washes this country: Saint Lucia.",
+        "prompt": "Find the sea that washes Saint Lucia.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24615,7 +25184,7 @@
         ]
       },
       "seaOf:mx": {
-        "prompt": "Find the sea that washes this country: Mexico.",
+        "prompt": "Find the sea that washes Mexico.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24629,7 +25198,7 @@
         ]
       },
       "seaOf:ni": {
-        "prompt": "Find the sea that washes this country: Nicaragua.",
+        "prompt": "Find the sea that washes Nicaragua.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24643,7 +25212,7 @@
         ]
       },
       "seaOf:pa": {
-        "prompt": "Find the sea that washes this country: Panama.",
+        "prompt": "Find the sea that washes Panama.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24657,7 +25226,7 @@
         ]
       },
       "seaOf:tt": {
-        "prompt": "Find the sea that washes this country: Trinidad and Tobago.",
+        "prompt": "Find the sea that washes Trinidad and Tobago.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24671,7 +25240,7 @@
         ]
       },
       "seaOf:vc": {
-        "prompt": "Find the sea that washes this country: Saint Vincent and the Grenadines.",
+        "prompt": "Find the sea that washes Saint Vincent and the Grenadines.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24685,7 +25254,7 @@
         ]
       },
       "seaOf:ve": {
-        "prompt": "Find the sea that washes this country: Venezuela.",
+        "prompt": "Find the sea that washes Venezuela.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Gulf of Honduras.",
@@ -24699,7 +25268,7 @@
         ]
       },
       "seaOf:ba": {
-        "prompt": "Find the sea that washes this country: Bosnia and Herzegovina.",
+        "prompt": "Find the sea that washes Bosnia and Herzegovina.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Ionian Sea.",
@@ -24713,7 +25282,7 @@
         ]
       },
       "seaOf:hr": {
-        "prompt": "Find the sea that washes this country: Croatia.",
+        "prompt": "Find the sea that washes Croatia.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Ionian Sea.",
@@ -24727,7 +25296,7 @@
         ]
       },
       "seaOf:me": {
-        "prompt": "Find the sea that washes this country: Montenegro.",
+        "prompt": "Find the sea that washes Montenegro.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Ionian Sea.",
@@ -24741,7 +25310,7 @@
         ]
       },
       "seaOf:si": {
-        "prompt": "Find the sea that washes this country: Slovenia.",
+        "prompt": "Find the sea that washes Slovenia.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Ionian Sea.",
@@ -24755,7 +25324,7 @@
         ]
       },
       "seaOf:sm": {
-        "prompt": "Find the sea that washes this country: San Marino.",
+        "prompt": "Find the sea that washes San Marino.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Ionian Sea.",
@@ -24769,7 +25338,7 @@
         ]
       },
       "seaOf:ie": {
-        "prompt": "Find the sea that washes this country: Ireland.",
+        "prompt": "Find the sea that washes Ireland.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Bristol Channel.",
@@ -24783,7 +25352,7 @@
         ]
       },
       "seaOf:ir": {
-        "prompt": "Find the sea that washes this country: Iran.",
+        "prompt": "Find the sea that washes Iran.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Gulf of Aden.",
@@ -24797,7 +25366,7 @@
         ]
       },
       "seaOf:om": {
-        "prompt": "Find the sea that washes this country: Oman.",
+        "prompt": "Find the sea that washes Oman.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Gulf of Aden.",
@@ -24811,7 +25380,7 @@
         ]
       },
       "seaOf:pk": {
-        "prompt": "Find the sea that washes this country: Pakistan.",
+        "prompt": "Find the sea that washes Pakistan.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Gulf of Aden.",
@@ -24825,7 +25394,7 @@
         ]
       },
       "seaOf:so": {
-        "prompt": "Find the sea that washes this country: Somalia.",
+        "prompt": "Find the sea that washes Somalia.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Gulf of Aden.",
@@ -24839,7 +25408,7 @@
         ]
       },
       "seaOf:bn": {
-        "prompt": "Find the sea that washes this country: Brunei.",
+        "prompt": "Find the sea that washes Brunei.",
         "hints": [
           "Look in this ocean: the Pacific Ocean.",
           "Next to it lies the Java Sea.",
@@ -24853,7 +25422,7 @@
         ]
       },
       "seaOf:sg": {
-        "prompt": "Find the sea that washes this country: Singapore.",
+        "prompt": "Find the sea that washes Singapore.",
         "hints": [
           "Look in this ocean: the Pacific Ocean.",
           "Next to it lies the Java Sea.",
@@ -24867,7 +25436,7 @@
         ]
       },
       "seaOf:vn": {
-        "prompt": "Find the sea that washes this country: Vietnam.",
+        "prompt": "Find the sea that washes Vietnam.",
         "hints": [
           "Look in this ocean: the Pacific Ocean.",
           "Next to it lies the Java Sea.",
@@ -24881,7 +25450,7 @@
         ]
       },
       "seaOf:nz": {
-        "prompt": "Find the sea that washes this country: New Zealand.",
+        "prompt": "Find the sea that washes New Zealand.",
         "hints": [
           "Look in this ocean: the Pacific Ocean.",
           "Next to it lies the Bass Strait.",
@@ -24895,7 +25464,7 @@
         ]
       },
       "seaOf:vu": {
-        "prompt": "Find the sea that washes this country: Vanuatu.",
+        "prompt": "Find the sea that washes Vanuatu.",
         "hints": [
           "Look in this ocean: the Pacific Ocean.",
           "Next to it lies the Gulf of Papua.",
@@ -24909,7 +25478,7 @@
         ]
       },
       "seaOf:fm": {
-        "prompt": "Find the sea that washes this country: Micronesia.",
+        "prompt": "Find the sea that washes Micronesia.",
         "hints": [
           "Look in this ocean: the Pacific Ocean.",
           "Next to it lies the Celebes Sea.",
@@ -24923,7 +25492,7 @@
         ]
       },
       "seaOf:pw": {
-        "prompt": "Find the sea that washes this country: Palau.",
+        "prompt": "Find the sea that washes Palau.",
         "hints": [
           "Look in this ocean: the Pacific Ocean.",
           "Next to it lies the Celebes Sea.",
@@ -24937,7 +25506,7 @@
         ]
       },
       "seaOf:va": {
-        "prompt": "Find the sea that washes this country: Vatican City.",
+        "prompt": "Find the sea that washes Vatican City.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Ionian Sea.",
@@ -24951,7 +25520,7 @@
         ]
       },
       "seaOf:ma": {
-        "prompt": "Find the sea that washes this country: Morocco.",
+        "prompt": "Find the sea that washes Morocco.",
         "hints": [
           "Look in this ocean: the Atlantic Ocean.",
           "Next to it lies the Strait of Gibraltar.",
@@ -24965,7 +25534,7 @@
         ]
       },
       "seaOf:mm": {
-        "prompt": "Find the sea that washes this country: Myanmar.",
+        "prompt": "Find the sea that washes Myanmar.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Bay of Bengal.",
@@ -24979,7 +25548,7 @@
         ]
       },
       "seaOf:lk": {
-        "prompt": "Find the sea that washes this country: Sri Lanka.",
+        "prompt": "Find the sea that washes Sri Lanka.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Arabian Sea.",
@@ -24993,7 +25562,7 @@
         ]
       },
       "seaOf:mv": {
-        "prompt": "Find the sea that washes this country: Maldives.",
+        "prompt": "Find the sea that washes Maldives.",
         "hints": [
           "Look in this ocean: the Indian Ocean.",
           "Next to it lies the Arabian Sea.",

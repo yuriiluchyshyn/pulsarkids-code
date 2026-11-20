@@ -3033,9 +3033,9 @@
     "id": "geography:oceans",
     "sub": "oceans",
     "icon": "⛵",
-    "title": "Seas and Oceans",
-    "blurb": "Oceans, seas, straits, gulfs and rivers on a real 3D globe, and the great sailors’ stories",
-    "intro": "Here is a globe! Turn it with a finger, zoom in with two and tap oceans, seas and rivers. First the five oceans, then the sailors, seas, rivers, straits and gulfs of the whole world.",
+    "title": "Bodies of Water",
+    "blurb": "Oceans, seas, lakes and rivers on a real 3D globe with mountains and plains, straits, gulfs and the great sailors’ stories",
+    "intro": "Here is a globe! Turn it with a finger, zoom in with two and tap oceans, seas, lakes and rivers. First the five oceans, then the sailors, seas, rivers, lakes, straits and gulfs of the whole world — and the rivers and lakes of your own country.",
     "stars": [
      2,
      3
@@ -3046,7 +3046,7 @@
     "mechanics": [
      "UI_GLOBE_EXPLORER"
     ],
-    "uniqueTasks": 1229,
+    "uniqueTasks": 1217,
     "samples": [
      {
       "step": 1,
@@ -3058,18 +3058,18 @@
      },
      {
       "step": 100,
-      "prompt": "Find on the globe: the Gulf of Carpentaria.",
+      "prompt": "Find on the globe: the Gulf of Oman.",
       "picture": {
        "emoji": "🌍",
-       "caption": "the Gulf of Carpentaria"
+       "caption": "the Gulf of Oman"
       }
      },
      {
       "step": 200,
-      "prompt": "Find the ocean that washes this country: Benin.",
+      "prompt": "Find the ocean that washes Tanzania.",
       "picture": {
        "emoji": "🌍",
-       "caption": "the Atlantic Ocean"
+       "caption": "the Indian Ocean"
       }
      }
     ]

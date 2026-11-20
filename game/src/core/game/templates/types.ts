@@ -732,6 +732,12 @@ export interface GlobeExplorerPayload extends TemplateBase {
   focus: [number, number];
   zoom: number;
   near: string[];
-  /** The names of the target and the near waters, in the task's language — shown on the globe when lit. */
+  /** What the globe draws as borders and names: the oceans, the seas, the rivers or the lakes of the question. */
+  layer: 'oceans' | 'seas' | 'rivers' | 'lakes';
+  /** The waters the globe names by itself, most important first (a name that would cover another is left out). */
+  labels: string[];
+  /** Where the globe opens: a river or a lake close up; null — turned away, the whole Earth. */
+  start: { focus: [number, number]; zoom: number } | null;
+  /** The names of every water the globe may name, in the task's language. */
   names: Record<string, string>;
 }

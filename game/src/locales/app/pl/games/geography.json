@@ -24,9 +24,9 @@
         "intro": "Każde zwierzątko lubi swój dom. Jednym jest dobrze wśród lodu, a innym — na gorącej pustyni. Pomóż im wrócić do domu! Dalej na drodze czekają nowe zwierzęta, zagadki „Kto to?” i zadania „Kto tu nie pasuje?”."
       },
       "oceans": {
-        "label": "Morza i oceany",
-        "blurb": "Oceany, morza, cieśniny, zatoki i rzeki na prawdziwym globusie 3D oraz historie żeglarzy",
-        "intro": "Oto globus! Obracaj go palcem, przybliżaj dwoma i dotykaj oceanów, mórz i rzek. Najpierw pięć oceanów, potem żeglarze, morza, rzeki, cieśniny i zatoki całego świata."
+        "label": "Wody świata",
+        "blurb": "Oceany, morza, jeziora i rzeki na prawdziwym globusie 3D z górami i nizinami, cieśniny, zatoki i historie żeglarzy",
+        "intro": "Oto globus! Obracaj go palcem, przybliżaj dwoma i dotykaj oceanów, mórz, jezior i rzek. Najpierw pięć oceanów, potem żeglarze, morza, rzeki, jeziora, cieśniny i zatoki całego świata — a także rzeki i jeziora twojego kraju."
       },
       "capitals": {
         "label": "Stolice",
@@ -9345,7 +9345,50 @@
       "missouri": "Missouri",
       "ohio": "Ohio",
       "madeira": "Madeira",
-      "irtysh": "Irtysz"
+      "irtysh": "Irtysz",
+      "pripyat": "Prypeć",
+      "donets": "Doniec",
+      "prut": "Prut",
+      "seym": "Sejm",
+      "westernbug": "Bug",
+      "warta": "Warta",
+      "tennessee": "Tennessee",
+      "arkansas": "Arkansas",
+      "snake": "Snake",
+      "potomac": "Potomak",
+      "baikal": "Bajkał",
+      "superior": "Jezioro Górne",
+      "michigan": "Jezioro Michigan",
+      "huron": "Jezioro Huron",
+      "victoria": "Jezioro Wiktorii",
+      "tanganyika": "Jezioro Tanganika",
+      "titicaca": "Jezioro Titicaca",
+      "ladoga": "Jezioro Ładoga",
+      "erie": "Jezioro Erie",
+      "ontario": "Jezioro Ontario",
+      "malawi": "Jezioro Malawi",
+      "greatbear": "Wielkie Jezioro Niedźwiedzie",
+      "chad": "Jezioro Czad",
+      "balkhash": "Bałchasz",
+      "issykkul": "Issyk-Kul",
+      "onega": "Jezioro Onega",
+      "geneva": "Jezioro Genewskie",
+      "balaton": "Balaton",
+      "vanern": "Wener",
+      "deadsea": "Morze Martwe",
+      "kyivres": "Zbiornik Kijowski",
+      "kremenchukres": "Zbiornik Krzemieńczucki",
+      "svitiaz": "Jezioro Świteź",
+      "yalpuh": "Jezioro Jałpuh",
+      "synevyr": "Jezioro Synewyr",
+      "sniardwy": "Śniardwy",
+      "mamry": "Mamry",
+      "morskieoko": "Morskie Oko",
+      "hancza": "Hańcza",
+      "greatsalt": "Wielkie Jezioro Słone",
+      "okeechobee": "Jezioro Okeechobee",
+      "tahoe": "Jezioro Tahoe",
+      "crater": "Jezioro Kraterowe"
     },
     "tasks": {
       "find:pacific": {
@@ -19201,6 +19244,829 @@
           "Irtysz niesie swoją wodę tutaj: Ob."
         ]
       },
+      "river:pripyat": {
+        "prompt": "Znajdź na globusie rzekę Prypeć.",
+        "hints": [
+          "Ta rzeka płynie przez: Ukraina.",
+          "Rzeka wpada tutaj: Dniepr.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Prypeć płynie przez Polesie — krainę lasów i bagien — i wpada do Dniepru.",
+          "Prypeć płynie przez kraje: Ukraina.",
+          "Prypeć niesie swoją wodę tutaj: Dniepr."
+        ]
+      },
+      "mouth:pripyat": {
+        "prompt": "Dokąd wpada rzeka Prypeć? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest rzeka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Prypeć niesie swoją wodę tutaj: Dniepr.",
+          "Prypeć płynie przez kraje: Ukraina.",
+          "Prypeć płynie przez Polesie — krainę lasów i bagien — i wpada do Dniepru."
+        ]
+      },
+      "river:donets": {
+        "prompt": "Znajdź na globusie rzekę Doniec.",
+        "hints": [
+          "Ta rzeka płynie przez: Ukraina.",
+          "Rzeka wpada tutaj: Don.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Doniec jest największą rzeką wschodniej Ukrainy; wpada do Donu.",
+          "Doniec płynie przez kraje: Ukraina.",
+          "Doniec niesie swoją wodę tutaj: Don."
+        ]
+      },
+      "mouth:donets": {
+        "prompt": "Dokąd wpada rzeka Doniec? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest rzeka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Doniec niesie swoją wodę tutaj: Don.",
+          "Doniec płynie przez kraje: Ukraina.",
+          "Doniec jest największą rzeką wschodniej Ukrainy; wpada do Donu."
+        ]
+      },
+      "river:prut": {
+        "prompt": "Znajdź na globusie rzekę Prut.",
+        "hints": [
+          "Ta rzeka płynie przez: Mołdawia, Rumunia i Ukraina.",
+          "Rzeka wpada tutaj: Dunaj.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Prut zaczyna się w ukraińskich Karpatach, koło Howerli, i wpada do Dunaju.",
+          "Prut płynie przez kraje: Mołdawia, Rumunia i Ukraina.",
+          "Prut niesie swoją wodę tutaj: Dunaj."
+        ]
+      },
+      "mouth:prut": {
+        "prompt": "Dokąd wpada rzeka Prut? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest rzeka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Prut niesie swoją wodę tutaj: Dunaj.",
+          "Prut płynie przez kraje: Mołdawia, Rumunia i Ukraina.",
+          "Prut zaczyna się w ukraińskich Karpatach, koło Howerli, i wpada do Dunaju."
+        ]
+      },
+      "through:prut": {
+        "prompt": "Znajdź rzekę, która płynie przez kraje: Mołdawia, Rumunia i Ukraina.",
+        "hints": [
+          "Rzeka wpada tutaj: Dunaj.",
+          "Nazwa zaczyna się na literę „P”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Prut płynie przez kraje: Mołdawia, Rumunia i Ukraina.",
+          "Prut niesie swoją wodę tutaj: Dunaj.",
+          "Prut zaczyna się w ukraińskich Karpatach, koło Howerli, i wpada do Dunaju."
+        ]
+      },
+      "river:seym": {
+        "prompt": "Znajdź na globusie rzekę Sejm.",
+        "hints": [
+          "Ta rzeka płynie przez: Ukraina.",
+          "Rzeka wpada tutaj: Desna.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Sejm wpada do Desny, a Desna do Dniepru.",
+          "Sejm płynie przez kraje: Ukraina.",
+          "Sejm niesie swoją wodę tutaj: Desna."
+        ]
+      },
+      "mouth:seym": {
+        "prompt": "Dokąd wpada rzeka Sejm? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest rzeka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Sejm niesie swoją wodę tutaj: Desna.",
+          "Sejm płynie przez kraje: Ukraina.",
+          "Sejm wpada do Desny, a Desna do Dniepru."
+        ]
+      },
+      "river:westernbug": {
+        "prompt": "Znajdź na globusie rzekę Bug.",
+        "hints": [
+          "Ta rzeka płynie przez: Polska i Ukraina.",
+          "Rzeka wpada tutaj: Wisła.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Bug przez długi odcinek płynie granicą Polski, Ukrainy i Białorusi.",
+          "Bug płynie przez kraje: Polska i Ukraina.",
+          "Bug niesie swoją wodę tutaj: Wisła."
+        ]
+      },
+      "mouth:westernbug": {
+        "prompt": "Dokąd wpada rzeka Bug? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest rzeka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Bug niesie swoją wodę tutaj: Wisła.",
+          "Bug płynie przez kraje: Polska i Ukraina.",
+          "Bug przez długi odcinek płynie granicą Polski, Ukrainy i Białorusi."
+        ]
+      },
+      "through:westernbug": {
+        "prompt": "Znajdź rzekę, która płynie przez kraje: Polska i Ukraina.",
+        "hints": [
+          "Rzeka wpada tutaj: Wisła.",
+          "Nazwa zaczyna się na literę „B”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Bug płynie przez kraje: Polska i Ukraina.",
+          "Bug niesie swoją wodę tutaj: Wisła.",
+          "Bug przez długi odcinek płynie granicą Polski, Ukrainy i Białorusi."
+        ]
+      },
+      "river:warta": {
+        "prompt": "Znajdź na globusie rzekę Warta.",
+        "hints": [
+          "Ta rzeka płynie przez: Polska.",
+          "Rzeka wpada tutaj: Odra.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Warta przepływa przez Poznań i wpada do Odry.",
+          "Warta płynie przez kraje: Polska.",
+          "Warta niesie swoją wodę tutaj: Odra."
+        ]
+      },
+      "mouth:warta": {
+        "prompt": "Dokąd wpada rzeka Warta? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest rzeka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Warta niesie swoją wodę tutaj: Odra.",
+          "Warta płynie przez kraje: Polska.",
+          "Warta przepływa przez Poznań i wpada do Odry."
+        ]
+      },
+      "river:tennessee": {
+        "prompt": "Znajdź na globusie rzekę Tennessee.",
+        "hints": [
+          "Ta rzeka płynie przez: Stany Zjednoczone.",
+          "Rzeka wpada tutaj: Ohio.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Tennessee wpada do Ohio, a Ohio do Missisipi.",
+          "Tennessee płynie przez kraje: Stany Zjednoczone.",
+          "Tennessee niesie swoją wodę tutaj: Ohio."
+        ]
+      },
+      "mouth:tennessee": {
+        "prompt": "Dokąd wpada rzeka Tennessee? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest rzeka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Tennessee niesie swoją wodę tutaj: Ohio.",
+          "Tennessee płynie przez kraje: Stany Zjednoczone.",
+          "Tennessee wpada do Ohio, a Ohio do Missisipi."
+        ]
+      },
+      "river:arkansas": {
+        "prompt": "Znajdź na globusie rzekę Arkansas.",
+        "hints": [
+          "Ta rzeka płynie przez: Stany Zjednoczone.",
+          "Rzeka wpada tutaj: Missisipi.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Arkansas zaczyna się w Górach Skalistych i wpada do Missisipi.",
+          "Arkansas płynie przez kraje: Stany Zjednoczone.",
+          "Arkansas niesie swoją wodę tutaj: Missisipi."
+        ]
+      },
+      "mouth:arkansas": {
+        "prompt": "Dokąd wpada rzeka Arkansas? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest rzeka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Arkansas niesie swoją wodę tutaj: Missisipi.",
+          "Arkansas płynie przez kraje: Stany Zjednoczone.",
+          "Arkansas zaczyna się w Górach Skalistych i wpada do Missisipi."
+        ]
+      },
+      "river:snake": {
+        "prompt": "Znajdź na globusie rzekę Snake.",
+        "hints": [
+          "Ta rzeka płynie przez: Stany Zjednoczone.",
+          "Rzeka wpada tutaj: Kolumbia.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Nazwa rzeki Snake znaczy „wąż” — tak bardzo się wije.",
+          "Snake płynie przez kraje: Stany Zjednoczone.",
+          "Snake niesie swoją wodę tutaj: Kolumbia."
+        ]
+      },
+      "mouth:snake": {
+        "prompt": "Dokąd wpada rzeka Snake? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest rzeka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Snake niesie swoją wodę tutaj: Kolumbia.",
+          "Snake płynie przez kraje: Stany Zjednoczone.",
+          "Nazwa rzeki Snake znaczy „wąż” — tak bardzo się wije."
+        ]
+      },
+      "river:potomac": {
+        "prompt": "Znajdź na globusie rzekę Potomak.",
+        "hints": [
+          "Ta rzeka płynie przez: Stany Zjednoczone.",
+          "Rzeka wpada tutaj: Zatoka Chesapeake.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Potomak płynie przez Waszyngton, stolicę USA.",
+          "Potomak płynie przez kraje: Stany Zjednoczone.",
+          "Potomak niesie swoją wodę tutaj: Zatoka Chesapeake."
+        ]
+      },
+      "mouth:potomac": {
+        "prompt": "Dokąd wpada rzeka Potomak? Dotknij miejsca, do którego wpada.",
+        "hints": [
+          "Prowadź palcem wzdłuż rzeki aż do jej końca.",
+          "To jest zatoka.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Potomak niesie swoją wodę tutaj: Zatoka Chesapeake.",
+          "Potomak płynie przez kraje: Stany Zjednoczone.",
+          "Potomak płynie przez Waszyngton, stolicę USA."
+        ]
+      },
+      "find:baikal": {
+        "prompt": "Znajdź na globusie: Bajkał.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „B”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Bajkał jest najgłębszym jeziorem na Ziemi; mieści piątą część słodkiej wody jezior planety."
+        ]
+      },
+      "find:superior": {
+        "prompt": "Znajdź na globusie: Jezioro Górne.",
+        "hints": [
+          "Szukaj w tych krajach: Kanada i Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „G”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Górne jest największym słodkowodnym jeziorem świata pod względem powierzchni.",
+          "Jezioro Górne leży na ziemiach tych krajów: Kanada i Stany Zjednoczone."
+        ]
+      },
+      "land:superior": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Kanada i Stany Zjednoczone.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „G”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Górne leży na ziemiach tych krajów: Kanada i Stany Zjednoczone.",
+          "Jezioro Górne jest największym słodkowodnym jeziorem świata pod względem powierzchni."
+        ]
+      },
+      "find:michigan": {
+        "prompt": "Znajdź na globusie: Jezioro Michigan.",
+        "hints": [
+          "Szukaj w kraju Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „M”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Michigan to jedyne z Wielkich Jezior leżące w całości w USA.",
+          "Jezioro Michigan leży w kraju Stany Zjednoczone."
+        ]
+      },
+      "find:huron": {
+        "prompt": "Znajdź na globusie: Jezioro Huron.",
+        "hints": [
+          "Szukaj w tych krajach: Kanada i Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „H”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Na jeziorze Huron leży największa na świecie wyspa jeziorna — Manitoulin.",
+          "Jezioro Huron leży na ziemiach tych krajów: Kanada i Stany Zjednoczone."
+        ]
+      },
+      "land:huron": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Kanada i Stany Zjednoczone.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „H”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Huron leży na ziemiach tych krajów: Kanada i Stany Zjednoczone.",
+          "Na jeziorze Huron leży największa na świecie wyspa jeziorna — Manitoulin."
+        ]
+      },
+      "find:victoria": {
+        "prompt": "Znajdź na globusie: Jezioro Wiktorii.",
+        "hints": [
+          "Szukaj w tych krajach: Kenia, Tanzania i Uganda.",
+          "Nazwa zaczyna się na literę „W”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Z Jeziora Wiktorii wypływa Nil, jedna z najdłuższych rzek świata.",
+          "Jezioro Wiktorii leży na ziemiach tych krajów: Kenia, Tanzania i Uganda."
+        ]
+      },
+      "land:victoria": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Kenia, Tanzania i Uganda.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „W”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Wiktorii leży na ziemiach tych krajów: Kenia, Tanzania i Uganda.",
+          "Z Jeziora Wiktorii wypływa Nil, jedna z najdłuższych rzek świata."
+        ]
+      },
+      "find:tanganyika": {
+        "prompt": "Znajdź na globusie: Jezioro Tanganika.",
+        "hints": [
+          "Szukaj w tych krajach: Burundi, Demokratyczna Republika Konga i Tanzania.",
+          "Nazwa zaczyna się na literę „T”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Tanganika to najdłuższe słodkowodne jezioro świata.",
+          "Jezioro Tanganika leży na ziemiach tych krajów: Burundi, Demokratyczna Republika Konga, Tanzania i Zambia."
+        ]
+      },
+      "land:tanganyika": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Burundi, Demokratyczna Republika Konga i Tanzania.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „T”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Tanganika leży na ziemiach tych krajów: Burundi, Demokratyczna Republika Konga, Tanzania i Zambia.",
+          "Tanganika to najdłuższe słodkowodne jezioro świata."
+        ]
+      },
+      "find:titicaca": {
+        "prompt": "Znajdź na globusie: Jezioro Titicaca.",
+        "hints": [
+          "Szukaj w tych krajach: Boliwia i Peru.",
+          "Nazwa zaczyna się na literę „T”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Titicaca leży wysoko w Andach i pływają po nim statki.",
+          "Jezioro Titicaca leży na ziemiach tych krajów: Boliwia i Peru."
+        ]
+      },
+      "land:titicaca": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Boliwia i Peru.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „T”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Titicaca leży na ziemiach tych krajów: Boliwia i Peru.",
+          "Titicaca leży wysoko w Andach i pływają po nim statki."
+        ]
+      },
+      "find:ladoga": {
+        "prompt": "Znajdź na globusie: Jezioro Ładoga.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „Ł”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Ładoga jest największym jeziorem Europy."
+        ]
+      },
+      "find:erie": {
+        "prompt": "Znajdź na globusie: Jezioro Erie.",
+        "hints": [
+          "Szukaj w tych krajach: Kanada i Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „E”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Woda z jeziora Erie spada wodospadem Niagara do jeziora Ontario.",
+          "Jezioro Erie leży na ziemiach tych krajów: Kanada i Stany Zjednoczone."
+        ]
+      },
+      "land:erie": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Kanada i Stany Zjednoczone.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „E”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Erie leży na ziemiach tych krajów: Kanada i Stany Zjednoczone.",
+          "Woda z jeziora Erie spada wodospadem Niagara do jeziora Ontario."
+        ]
+      },
+      "find:ontario": {
+        "prompt": "Znajdź na globusie: Jezioro Ontario.",
+        "hints": [
+          "Szukaj w tych krajach: Kanada i Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „O”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Ontario jest najmniejszym z Wielkich Jezior Ameryki Północnej.",
+          "Jezioro Ontario leży na ziemiach tych krajów: Kanada i Stany Zjednoczone."
+        ]
+      },
+      "land:ontario": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Kanada i Stany Zjednoczone.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „O”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Ontario leży na ziemiach tych krajów: Kanada i Stany Zjednoczone.",
+          "Ontario jest najmniejszym z Wielkich Jezior Ameryki Północnej."
+        ]
+      },
+      "find:malawi": {
+        "prompt": "Znajdź na globusie: Jezioro Malawi.",
+        "hints": [
+          "Szukaj w tych krajach: Malawi, Mozambik i Tanzania.",
+          "Nazwa zaczyna się na literę „M”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "W jeziorze Malawi żyje więcej gatunków ryb niż w jakimkolwiek innym jeziorze świata.",
+          "Jezioro Malawi leży na ziemiach tych krajów: Malawi, Mozambik i Tanzania."
+        ]
+      },
+      "land:malawi": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Malawi, Mozambik i Tanzania.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „M”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Malawi leży na ziemiach tych krajów: Malawi, Mozambik i Tanzania.",
+          "W jeziorze Malawi żyje więcej gatunków ryb niż w jakimkolwiek innym jeziorze świata."
+        ]
+      },
+      "find:greatbear": {
+        "prompt": "Znajdź na globusie: Wielkie Jezioro Niedźwiedzie.",
+        "hints": [
+          "Szukaj w kraju Kanada.",
+          "Nazwa zaczyna się na literę „W”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Wielkie Jezioro Niedźwiedzie leży na północy Kanady i przez większość roku jest skute lodem.",
+          "Wielkie Jezioro Niedźwiedzie leży w kraju Kanada."
+        ]
+      },
+      "find:chad": {
+        "prompt": "Znajdź na globusie: Jezioro Czad.",
+        "hints": [
+          "Szukaj w tych krajach: Kamerun i Czad.",
+          "Nazwa zaczyna się na literę „C”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Czad jest bardzo płytkie i w ostatnich latach bardzo się zmniejszyło.",
+          "Jezioro Czad leży na ziemiach tych krajów: Kamerun i Czad."
+        ]
+      },
+      "land:chad": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Kamerun i Czad.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „C”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Czad leży na ziemiach tych krajów: Kamerun i Czad.",
+          "Jezioro Czad jest bardzo płytkie i w ostatnich latach bardzo się zmniejszyło."
+        ]
+      },
+      "find:balkhash": {
+        "prompt": "Znajdź na globusie: Bałchasz.",
+        "hints": [
+          "Szukaj w kraju Kazachstan.",
+          "Nazwa zaczyna się na literę „B”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jedna połowa Bałchaszu ma wodę słodką, a druga słoną.",
+          "Bałchasz leży w kraju Kazachstan."
+        ]
+      },
+      "find:issykkul": {
+        "prompt": "Znajdź na globusie: Issyk-Kul.",
+        "hints": [
+          "Szukaj w kraju Kirgistan.",
+          "Nazwa zaczyna się na literę „I”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Issyk-Kul leży w górach i zimą nie zamarza.",
+          "Issyk-Kul leży w kraju Kirgistan."
+        ]
+      },
+      "find:onega": {
+        "prompt": "Znajdź na globusie: Jezioro Onega.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „O”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Onega jest drugim co do wielkości jeziorem Europy po Ładodze."
+        ]
+      },
+      "find:geneva": {
+        "prompt": "Znajdź na globusie: Jezioro Genewskie.",
+        "hints": [
+          "Szukaj w tych krajach: Szwajcaria i Francja.",
+          "Nazwa zaczyna się na literę „G”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Genewskie leży między Szwajcarią a Francją, u stóp Alp.",
+          "Jezioro Genewskie leży na ziemiach tych krajów: Szwajcaria i Francja."
+        ]
+      },
+      "land:geneva": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Szwajcaria i Francja.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „G”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Genewskie leży na ziemiach tych krajów: Szwajcaria i Francja.",
+          "Jezioro Genewskie leży między Szwajcarią a Francją, u stóp Alp."
+        ]
+      },
+      "find:balaton": {
+        "prompt": "Znajdź na globusie: Balaton.",
+        "hints": [
+          "Szukaj w kraju Węgry.",
+          "Nazwa zaczyna się na literę „B”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Balaton jest największym jeziorem Europy Środkowej; nazywa się go „węgierskim morzem”.",
+          "Balaton leży w kraju Węgry."
+        ]
+      },
+      "find:vanern": {
+        "prompt": "Znajdź na globusie: Wener.",
+        "hints": [
+          "Szukaj w kraju Szwecja.",
+          "Nazwa zaczyna się na literę „W”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Wener jest największym jeziorem Szwecji.",
+          "Wener leży w kraju Szwecja."
+        ]
+      },
+      "find:deadsea": {
+        "prompt": "Znajdź na globusie: Morze Martwe.",
+        "hints": [
+          "Szukaj w tych krajach: Izrael i Jordania.",
+          "Nazwa zaczyna się na literę „M”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Morze Martwe jest tak słone, że człowiek leży na wodzie i nie tonie.",
+          "Morze Martwe leży na ziemiach tych krajów: Izrael i Jordania."
+        ]
+      },
+      "land:deadsea": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Izrael i Jordania.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „M”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Morze Martwe leży na ziemiach tych krajów: Izrael i Jordania.",
+          "Morze Martwe jest tak słone, że człowiek leży na wodzie i nie tonie."
+        ]
+      },
+      "find:kyivres": {
+        "prompt": "Znajdź na globusie: Zbiornik Kijowski.",
+        "hints": [
+          "Szukaj w kraju Ukraina.",
+          "Nazwa zaczyna się na literę „Z”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Zbiornik Kijowski powstał na Dnieprze powyżej Kijowa; nazywa się go „Morzem Kijowskim”.",
+          "Zbiornik Kijowski leży w kraju Ukraina."
+        ]
+      },
+      "find:kremenchukres": {
+        "prompt": "Znajdź na globusie: Zbiornik Krzemieńczucki.",
+        "hints": [
+          "Szukaj w kraju Ukraina.",
+          "Nazwa zaczyna się na literę „Z”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Zbiornik Krzemieńczucki jest największym zbiornikiem na Dnieprze.",
+          "Zbiornik Krzemieńczucki leży w kraju Ukraina."
+        ]
+      },
+      "find:svitiaz": {
+        "prompt": "Znajdź na globusie: Jezioro Świteź.",
+        "hints": [
+          "Szukaj w kraju Ukraina.",
+          "Nazwa zaczyna się na literę „Ś”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Świteź jest największym naturalnym jeziorem Ukrainy, leży na Wołyniu.",
+          "Jezioro Świteź leży w kraju Ukraina."
+        ]
+      },
+      "find:yalpuh": {
+        "prompt": "Znajdź na globusie: Jezioro Jałpuh.",
+        "hints": [
+          "Szukaj w kraju Ukraina.",
+          "Nazwa zaczyna się na literę „J”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jałpuh jest największym słodkowodnym jeziorem Ukrainy, leży koło Dunaju.",
+          "Jezioro Jałpuh leży w kraju Ukraina."
+        ]
+      },
+      "find:synevyr": {
+        "prompt": "Znajdź na globusie: Jezioro Synewyr.",
+        "hints": [
+          "Szukaj w kraju Ukraina.",
+          "Nazwa zaczyna się na literę „S”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Synewyr to górskie jezioro w Karpatach, zwane „Morskim Okiem”.",
+          "Jezioro Synewyr leży w kraju Ukraina."
+        ]
+      },
+      "find:sniardwy": {
+        "prompt": "Znajdź na globusie: Śniardwy.",
+        "hints": [
+          "Szukaj w kraju Polska.",
+          "Nazwa zaczyna się na literę „Ś”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Śniardwy to największe jezioro w Polsce, na Mazurach.",
+          "Śniardwy leży w kraju Polska."
+        ]
+      },
+      "find:mamry": {
+        "prompt": "Znajdź na globusie: Mamry.",
+        "hints": [
+          "Szukaj w kraju Polska.",
+          "Nazwa zaczyna się na literę „M”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Mamry to drugie co do wielkości jezioro w Polsce.",
+          "Mamry leży w kraju Polska."
+        ]
+      },
+      "find:morskieoko": {
+        "prompt": "Znajdź na globusie: Morskie Oko.",
+        "hints": [
+          "Szukaj w tych krajach: Polska i Słowacja.",
+          "Nazwa zaczyna się na literę „M”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Morskie Oko leży w Tatrach, pod najwyższymi szczytami Polski.",
+          "Morskie Oko leży na ziemiach tych krajów: Polska i Słowacja."
+        ]
+      },
+      "land:morskieoko": {
+        "prompt": "Znajdź jezioro na ziemiach tych krajów: Polska i Słowacja.",
+        "hints": [
+          "To jest jezioro.",
+          "Nazwa zaczyna się na literę „M”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Morskie Oko leży na ziemiach tych krajów: Polska i Słowacja.",
+          "Morskie Oko leży w Tatrach, pod najwyższymi szczytami Polski."
+        ]
+      },
+      "find:hancza": {
+        "prompt": "Znajdź na globusie: Hańcza.",
+        "hints": [
+          "Szukaj w kraju Polska.",
+          "Nazwa zaczyna się na literę „H”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Hańcza jest najgłębszym jeziorem w Polsce.",
+          "Hańcza leży w kraju Polska."
+        ]
+      },
+      "find:greatsalt": {
+        "prompt": "Znajdź na globusie: Wielkie Jezioro Słone.",
+        "hints": [
+          "Szukaj w kraju Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „W”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Wielkie Jezioro Słone w stanie Utah jest bardziej słone niż morze.",
+          "Wielkie Jezioro Słone leży w kraju Stany Zjednoczone."
+        ]
+      },
+      "find:okeechobee": {
+        "prompt": "Znajdź na globusie: Jezioro Okeechobee.",
+        "hints": [
+          "Szukaj w kraju Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „O”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Okeechobee to największe jezioro Florydy, żyją przy nim aligatory.",
+          "Jezioro Okeechobee leży w kraju Stany Zjednoczone."
+        ]
+      },
+      "find:tahoe": {
+        "prompt": "Znajdź na globusie: Jezioro Tahoe.",
+        "hints": [
+          "Szukaj w kraju Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „T”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Tahoe w górach jest tak przejrzyste, że widać dno na wiele metrów.",
+          "Jezioro Tahoe leży w kraju Stany Zjednoczone."
+        ]
+      },
+      "find:crater": {
+        "prompt": "Znajdź na globusie: Jezioro Kraterowe.",
+        "hints": [
+          "Szukaj w kraju Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „K”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Kraterowe leży w kraterze dawnego wulkanu — to najgłębsze jezioro USA.",
+          "Jezioro Kraterowe leży w kraju Stany Zjednoczone."
+        ]
+      },
       "compare:adriatic:azov": {
         "prompt": "Co jest większe: Morze Adriatyckie czy Morze Azowskie? Dotknij większego.",
         "hints": [
@@ -22237,6 +23103,366 @@
           "Zatoka Wrigleya obmywa brzegi krajów: Antarktyda."
         ]
       },
+      "compare:huron:ladoga": {
+        "prompt": "Co jest większe: Jezioro Huron czy Jezioro Ładoga? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Huron i Jezioro Ładoga.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Huron jest około 3 razy większe niż Jezioro Ładoga.",
+          "Na jeziorze Huron leży największa na świecie wyspa jeziorna — Manitoulin."
+        ]
+      },
+      "compare:titicaca:huron": {
+        "prompt": "Co jest większe: Jezioro Titicaca czy Jezioro Huron? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Titicaca i Jezioro Huron.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Huron jest około 7 razy większe niż Jezioro Titicaca.",
+          "Na jeziorze Huron leży największa na świecie wyspa jeziorna — Manitoulin."
+        ]
+      },
+      "compare:ladoga:titicaca": {
+        "prompt": "Co jest większe: Jezioro Ładoga czy Jezioro Titicaca? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Ładoga i Jezioro Titicaca.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Ładoga jest około 2 razy większe niż Jezioro Titicaca.",
+          "Ładoga jest największym jeziorem Europy."
+        ]
+      },
+      "compare:ladoga:michigan": {
+        "prompt": "Co jest większe: Jezioro Ładoga czy Jezioro Michigan? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Ładoga i Jezioro Michigan.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Michigan jest około 3 razy większe niż Jezioro Ładoga.",
+          "Michigan to jedyne z Wielkich Jezior leżące w całości w USA."
+        ]
+      },
+      "compare:michigan:titicaca": {
+        "prompt": "Co jest większe: Jezioro Michigan czy Jezioro Titicaca? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Michigan i Jezioro Titicaca.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Michigan jest około 7 razy większe niż Jezioro Titicaca.",
+          "Michigan to jedyne z Wielkich Jezior leżące w całości w USA."
+        ]
+      },
+      "compare:baikal:superior": {
+        "prompt": "Co jest większe: Bajkał czy Jezioro Górne? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Bajkał i Jezioro Górne.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Górne jest około 3 razy większe niż Bajkał.",
+          "Jezioro Górne jest największym słodkowodnym jeziorem świata pod względem powierzchni."
+        ]
+      },
+      "compare:superior:tanganyika": {
+        "prompt": "Co jest większe: Jezioro Górne czy Jezioro Tanganika? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Górne i Jezioro Tanganika.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Górne jest około 2 razy większe niż Jezioro Tanganika.",
+          "Jezioro Górne jest największym słodkowodnym jeziorem świata pod względem powierzchni."
+        ]
+      },
+      "compare:baikal:victoria": {
+        "prompt": "Co jest większe: Bajkał czy Jezioro Wiktorii? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Bajkał i Jezioro Wiktorii.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Wiktorii jest około 2 razy większe niż Bajkał.",
+          "Z Jeziora Wiktorii wypływa Nil, jedna z najdłuższych rzek świata."
+        ]
+      },
+      "compare:victoria:ladoga": {
+        "prompt": "Co jest większe: Jezioro Wiktorii czy Jezioro Ładoga? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Wiktorii i Jezioro Ładoga.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Wiktorii jest około 4 razy większe niż Jezioro Ładoga.",
+          "Z Jeziora Wiktorii wypływa Nil, jedna z najdłuższych rzek świata."
+        ]
+      },
+      "compare:victoria:titicaca": {
+        "prompt": "Co jest większe: Jezioro Wiktorii czy Jezioro Titicaca? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Wiktorii i Jezioro Titicaca.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Wiktorii jest około 8 razy większe niż Jezioro Titicaca.",
+          "Z Jeziora Wiktorii wypływa Nil, jedna z najdłuższych rzek świata."
+        ]
+      },
+      "compare:chad:balkhash": {
+        "prompt": "Co jest większe: Jezioro Czad czy Bałchasz? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Czad i Bałchasz.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Bałchasz jest około 14 razy większe niż Jezioro Czad.",
+          "Jedna połowa Bałchaszu ma wodę słodką, a druga słoną."
+        ]
+      },
+      "compare:geneva:balkhash": {
+        "prompt": "Co jest większe: Jezioro Genewskie czy Bałchasz? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Genewskie i Bałchasz.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Bałchasz jest około 33 razy większe niż Jezioro Genewskie.",
+          "Jedna połowa Bałchaszu ma wodę słodką, a druga słoną."
+        ]
+      },
+      "compare:issykkul:balkhash": {
+        "prompt": "Co jest większe: Issyk-Kul czy Bałchasz? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Issyk-Kul i Bałchasz.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Bałchasz jest około 3 razy większe niż Issyk-Kul.",
+          "Jedna połowa Bałchaszu ma wodę słodką, a druga słoną."
+        ]
+      },
+      "compare:chad:geneva": {
+        "prompt": "Co jest większe: Jezioro Czad czy Jezioro Genewskie? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Czad i Jezioro Genewskie.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Czad jest około 2 razy większe niż Jezioro Genewskie.",
+          "Jezioro Czad jest bardzo płytkie i w ostatnich latach bardzo się zmniejszyło."
+        ]
+      },
+      "compare:chad:erie": {
+        "prompt": "Co jest większe: Jezioro Czad czy Jezioro Erie? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Czad i Jezioro Erie.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Erie jest około 20 razy większe niż Jezioro Czad.",
+          "Woda z jeziora Erie spada wodospadem Niagara do jeziora Ontario."
+        ]
+      },
+      "compare:erie:issykkul": {
+        "prompt": "Co jest większe: Jezioro Erie czy Issyk-Kul? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Erie i Issyk-Kul.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Erie jest około 4 razy większe niż Issyk-Kul.",
+          "Woda z jeziora Erie spada wodospadem Niagara do jeziora Ontario."
+        ]
+      },
+      "compare:greatbear:chad": {
+        "prompt": "Co jest większe: Wielkie Jezioro Niedźwiedzie czy Jezioro Czad? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Wielkie Jezioro Niedźwiedzie i Jezioro Czad.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Wielkie Jezioro Niedźwiedzie jest około 24 razy większe niż Jezioro Czad.",
+          "Wielkie Jezioro Niedźwiedzie leży na północy Kanady i przez większość roku jest skute lodem."
+        ]
+      },
+      "compare:greatbear:deadsea": {
+        "prompt": "Co jest większe: Wielkie Jezioro Niedźwiedzie czy Morze Martwe? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Wielkie Jezioro Niedźwiedzie i Morze Martwe.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Wielkie Jezioro Niedźwiedzie jest około 36 razy większe niż Morze Martwe.",
+          "Wielkie Jezioro Niedźwiedzie leży na północy Kanady i przez większość roku jest skute lodem."
+        ]
+      },
+      "compare:chad:malawi": {
+        "prompt": "Co jest większe: Jezioro Czad czy Jezioro Malawi? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Czad i Jezioro Malawi.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Malawi jest około 22 razy większe niż Jezioro Czad.",
+          "W jeziorze Malawi żyje więcej gatunków ryb niż w jakimkolwiek innym jeziorze świata."
+        ]
+      },
+      "compare:deadsea:malawi": {
+        "prompt": "Co jest większe: Morze Martwe czy Jezioro Malawi? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Morze Martwe i Jezioro Malawi.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Malawi jest około 34 razy większe niż Morze Martwe.",
+          "W jeziorze Malawi żyje więcej gatunków ryb niż w jakimkolwiek innym jeziorze świata."
+        ]
+      },
+      "compare:vanern:malawi": {
+        "prompt": "Co jest większe: Wener czy Jezioro Malawi? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Wener i Jezioro Malawi.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Malawi jest około 5 razy większe niż Wener.",
+          "W jeziorze Malawi żyje więcej gatunków ryb niż w jakimkolwiek innym jeziorze świata."
+        ]
+      },
+      "compare:balaton:onega": {
+        "prompt": "Co jest większe: Balaton czy Jezioro Onega? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Balaton i Jezioro Onega.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Onega jest około 18 razy większe niż Balaton.",
+          "Onega jest drugim co do wielkości jeziorem Europy po Ładodze."
+        ]
+      },
+      "compare:deadsea:onega": {
+        "prompt": "Co jest większe: Morze Martwe czy Jezioro Onega? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Morze Martwe i Jezioro Onega.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Onega jest około 12 razy większe niż Morze Martwe.",
+          "Onega jest drugim co do wielkości jeziorem Europy po Ładodze."
+        ]
+      },
+      "compare:onega:geneva": {
+        "prompt": "Co jest większe: Jezioro Onega czy Jezioro Genewskie? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Onega i Jezioro Genewskie.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Onega jest około 18 razy większe niż Jezioro Genewskie.",
+          "Onega jest drugim co do wielkości jeziorem Europy po Ładodze."
+        ]
+      },
+      "compare:ontario:chad": {
+        "prompt": "Co jest większe: Jezioro Ontario czy Jezioro Czad? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Ontario i Jezioro Czad.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Ontario jest około 15 razy większe niż Jezioro Czad.",
+          "Ontario jest najmniejszym z Wielkich Jezior Ameryki Północnej."
+        ]
+      },
+      "compare:deadsea:ontario": {
+        "prompt": "Co jest większe: Morze Martwe czy Jezioro Ontario? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Morze Martwe i Jezioro Ontario.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Ontario jest około 23 razy większe niż Morze Martwe.",
+          "Ontario jest najmniejszym z Wielkich Jezior Ameryki Północnej."
+        ]
+      },
+      "compare:ontario:geneva": {
+        "prompt": "Co jest większe: Jezioro Ontario czy Jezioro Genewskie? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Ontario i Jezioro Genewskie.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Ontario jest około 36 razy większe niż Jezioro Genewskie.",
+          "Ontario jest najmniejszym z Wielkich Jezior Ameryki Północnej."
+        ]
+      },
+      "compare:ontario:issykkul": {
+        "prompt": "Co jest większe: Jezioro Ontario czy Issyk-Kul? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Jezioro Ontario i Issyk-Kul.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Jezioro Ontario jest około 3 razy większe niż Issyk-Kul.",
+          "Ontario jest najmniejszym z Wielkich Jezior Ameryki Północnej."
+        ]
+      },
+      "compare:balaton:vanern": {
+        "prompt": "Co jest większe: Balaton czy Wener? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Balaton i Wener.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Wener jest około 11 razy większe niż Balaton.",
+          "Wener jest największym jeziorem Szwecji."
+        ]
+      },
+      "compare:vanern:deadsea": {
+        "prompt": "Co jest większe: Wener czy Morze Martwe? Dotknij większego.",
+        "hints": [
+          "Popatrz na oba: Wener i Morze Martwe.",
+          "Większe jest to, co zajmuje więcej miejsca na globusie.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Wener jest około 7 razy większe niż Morze Martwe.",
+          "Wener jest największym jeziorem Szwecji."
+        ]
+      },
       "between:bosporus": {
         "prompt": "Znajdź cieśninę między: Morze Czarne i Morze Marmara.",
         "hints": [
@@ -22456,19 +23682,6 @@
           "Cieśnina M’Clure’a obmywa brzegi krajów: Kanada.",
           "Cieśnina M’Clure’a należy do oceanu: Ocean Arktyczny.",
           "Obok miejsca Cieśnina M’Clure’a leży: Morze Beauforta."
-        ]
-      },
-      "into:desna": {
-        "prompt": "Znajdź rzekę, która wpada tutaj: Dniepr.",
-        "hints": [
-          "Ta rzeka płynie przez: Ukraina.",
-          "Nazwa zaczyna się na literę „D”.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Desna jest najdłuższym dopływem Dniepru.",
-          "Desna płynie przez kraje: Ukraina.",
-          "Desna niesie swoją wodę tutaj: Dniepr."
         ]
       },
       "into:seine": {
@@ -22834,8 +24047,112 @@
           "Irtysz niesie swoją wodę tutaj: Ob."
         ]
       },
+      "into:donets": {
+        "prompt": "Znajdź rzekę, która wpada tutaj: Don.",
+        "hints": [
+          "Ta rzeka płynie przez: Ukraina.",
+          "Nazwa zaczyna się na literę „D”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Doniec jest największą rzeką wschodniej Ukrainy; wpada do Donu.",
+          "Doniec płynie przez kraje: Ukraina.",
+          "Doniec niesie swoją wodę tutaj: Don."
+        ]
+      },
+      "into:prut": {
+        "prompt": "Znajdź rzekę, która wpada tutaj: Dunaj.",
+        "hints": [
+          "Ta rzeka płynie przez: Mołdawia, Rumunia i Ukraina.",
+          "Nazwa zaczyna się na literę „P”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Prut zaczyna się w ukraińskich Karpatach, koło Howerli, i wpada do Dunaju.",
+          "Prut płynie przez kraje: Mołdawia, Rumunia i Ukraina.",
+          "Prut niesie swoją wodę tutaj: Dunaj."
+        ]
+      },
+      "into:seym": {
+        "prompt": "Znajdź rzekę, która wpada tutaj: Desna.",
+        "hints": [
+          "Ta rzeka płynie przez: Ukraina.",
+          "Nazwa zaczyna się na literę „S”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Sejm wpada do Desny, a Desna do Dniepru.",
+          "Sejm płynie przez kraje: Ukraina.",
+          "Sejm niesie swoją wodę tutaj: Desna."
+        ]
+      },
+      "into:westernbug": {
+        "prompt": "Znajdź rzekę, która wpada tutaj: Wisła.",
+        "hints": [
+          "Ta rzeka płynie przez: Polska i Ukraina.",
+          "Nazwa zaczyna się na literę „B”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Bug przez długi odcinek płynie granicą Polski, Ukrainy i Białorusi.",
+          "Bug płynie przez kraje: Polska i Ukraina.",
+          "Bug niesie swoją wodę tutaj: Wisła."
+        ]
+      },
+      "into:warta": {
+        "prompt": "Znajdź rzekę, która wpada tutaj: Odra.",
+        "hints": [
+          "Ta rzeka płynie przez: Polska.",
+          "Nazwa zaczyna się na literę „W”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Warta przepływa przez Poznań i wpada do Odry.",
+          "Warta płynie przez kraje: Polska.",
+          "Warta niesie swoją wodę tutaj: Odra."
+        ]
+      },
+      "into:tennessee": {
+        "prompt": "Znajdź rzekę, która wpada tutaj: Ohio.",
+        "hints": [
+          "Ta rzeka płynie przez: Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „T”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Tennessee wpada do Ohio, a Ohio do Missisipi.",
+          "Tennessee płynie przez kraje: Stany Zjednoczone.",
+          "Tennessee niesie swoją wodę tutaj: Ohio."
+        ]
+      },
+      "into:snake": {
+        "prompt": "Znajdź rzekę, która wpada tutaj: Kolumbia.",
+        "hints": [
+          "Ta rzeka płynie przez: Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „S”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Nazwa rzeki Snake znaczy „wąż” — tak bardzo się wije.",
+          "Snake płynie przez kraje: Stany Zjednoczone.",
+          "Snake niesie swoją wodę tutaj: Kolumbia."
+        ]
+      },
+      "into:potomac": {
+        "prompt": "Znajdź rzekę, która wpada tutaj: Zatoka Chesapeake.",
+        "hints": [
+          "Ta rzeka płynie przez: Stany Zjednoczone.",
+          "Nazwa zaczyna się na literę „P”.",
+          "Dotknij miejsca, które świeci."
+        ],
+        "facts": [
+          "Potomak płynie przez Waszyngton, stolicę USA.",
+          "Potomak płynie przez kraje: Stany Zjednoczone.",
+          "Potomak niesie swoją wodę tutaj: Zatoka Chesapeake."
+        ]
+      },
       "oceanOf:ec": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Ekwador.",
+        "prompt": "Znajdź ocean, który obmywa kraj Ekwador.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22846,7 +24163,7 @@
         ]
       },
       "oceanOf:fj": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Fidżi.",
+        "prompt": "Znajdź ocean, który obmywa kraj Fidżi.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22857,7 +24174,7 @@
         ]
       },
       "oceanOf:fm": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Mikronezja.",
+        "prompt": "Znajdź ocean, który obmywa kraj Mikronezja.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22868,7 +24185,7 @@
         ]
       },
       "oceanOf:jp": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Japonia.",
+        "prompt": "Znajdź ocean, który obmywa kraj Japonia.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22879,7 +24196,7 @@
         ]
       },
       "oceanOf:ki": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Kiribati.",
+        "prompt": "Znajdź ocean, który obmywa kraj Kiribati.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22890,7 +24207,7 @@
         ]
       },
       "oceanOf:mh": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Wyspy Marshalla.",
+        "prompt": "Znajdź ocean, który obmywa kraj Wyspy Marshalla.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22901,7 +24218,7 @@
         ]
       },
       "oceanOf:nr": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Nauru.",
+        "prompt": "Znajdź ocean, który obmywa kraj Nauru.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22912,7 +24229,7 @@
         ]
       },
       "oceanOf:pe": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Peru.",
+        "prompt": "Znajdź ocean, który obmywa kraj Peru.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22923,7 +24240,7 @@
         ]
       },
       "oceanOf:pg": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Papua-Nowa Gwinea.",
+        "prompt": "Znajdź ocean, który obmywa kraj Papua-Nowa Gwinea.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22934,7 +24251,7 @@
         ]
       },
       "oceanOf:pw": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Palau.",
+        "prompt": "Znajdź ocean, który obmywa kraj Palau.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22945,7 +24262,7 @@
         ]
       },
       "oceanOf:sb": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Wyspy Salomona.",
+        "prompt": "Znajdź ocean, który obmywa kraj Wyspy Salomona.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22956,7 +24273,7 @@
         ]
       },
       "oceanOf:sv": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Salwador.",
+        "prompt": "Znajdź ocean, który obmywa kraj Salwador.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22967,7 +24284,7 @@
         ]
       },
       "oceanOf:to": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Tonga.",
+        "prompt": "Znajdź ocean, który obmywa kraj Tonga.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22978,7 +24295,7 @@
         ]
       },
       "oceanOf:tv": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Tuvalu.",
+        "prompt": "Znajdź ocean, który obmywa kraj Tuvalu.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -22989,7 +24306,7 @@
         ]
       },
       "oceanOf:vu": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Vanuatu.",
+        "prompt": "Znajdź ocean, który obmywa kraj Vanuatu.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -23000,7 +24317,7 @@
         ]
       },
       "oceanOf:ws": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Samoa.",
+        "prompt": "Znajdź ocean, który obmywa kraj Samoa.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
@@ -23011,7 +24328,7 @@
         ]
       },
       "oceanOf:ag": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Antigua i Barbuda.",
+        "prompt": "Znajdź ocean, który obmywa kraj Antigua i Barbuda.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23022,7 +24339,7 @@
         ]
       },
       "oceanOf:ao": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Angola.",
+        "prompt": "Znajdź ocean, który obmywa kraj Angola.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23033,7 +24350,7 @@
         ]
       },
       "oceanOf:bb": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Barbados.",
+        "prompt": "Znajdź ocean, który obmywa kraj Barbados.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23044,7 +24361,7 @@
         ]
       },
       "oceanOf:br": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Brazylia.",
+        "prompt": "Znajdź ocean, który obmywa kraj Brazylia.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23055,7 +24372,7 @@
         ]
       },
       "oceanOf:bs": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Bahamy.",
+        "prompt": "Znajdź ocean, który obmywa kraj Bahamy.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23066,7 +24383,7 @@
         ]
       },
       "oceanOf:cd": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Demokratyczna Republika Konga.",
+        "prompt": "Znajdź ocean, który obmywa kraj Demokratyczna Republika Konga.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23077,7 +24394,7 @@
         ]
       },
       "oceanOf:cg": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Republika Konga.",
+        "prompt": "Znajdź ocean, który obmywa kraj Republika Konga.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23088,7 +24405,7 @@
         ]
       },
       "oceanOf:ci": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Wybrzeże Kości Słoniowej.",
+        "prompt": "Znajdź ocean, który obmywa kraj Wybrzeże Kości Słoniowej.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23099,7 +24416,7 @@
         ]
       },
       "oceanOf:cu": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Kuba.",
+        "prompt": "Znajdź ocean, który obmywa kraj Kuba.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23110,7 +24427,7 @@
         ]
       },
       "oceanOf:cv": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Republika Zielonego Przylądka.",
+        "prompt": "Znajdź ocean, który obmywa kraj Republika Zielonego Przylądka.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23121,7 +24438,7 @@
         ]
       },
       "oceanOf:do": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Dominikana.",
+        "prompt": "Znajdź ocean, który obmywa kraj Dominikana.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23132,7 +24449,7 @@
         ]
       },
       "oceanOf:es": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Hiszpania.",
+        "prompt": "Znajdź ocean, który obmywa kraj Hiszpania.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23143,7 +24460,7 @@
         ]
       },
       "oceanOf:ga": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Gabon.",
+        "prompt": "Znajdź ocean, który obmywa kraj Gabon.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23154,7 +24471,7 @@
         ]
       },
       "oceanOf:gb": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Wielka Brytania.",
+        "prompt": "Znajdź ocean, który obmywa kraj Wielka Brytania.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23165,7 +24482,7 @@
         ]
       },
       "oceanOf:gm": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Gambia.",
+        "prompt": "Znajdź ocean, który obmywa kraj Gambia.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23176,7 +24493,7 @@
         ]
       },
       "oceanOf:gn": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Gwinea.",
+        "prompt": "Znajdź ocean, który obmywa kraj Gwinea.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23187,7 +24504,7 @@
         ]
       },
       "oceanOf:gw": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Gwinea Bissau.",
+        "prompt": "Znajdź ocean, który obmywa kraj Gwinea Bissau.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23198,7 +24515,7 @@
         ]
       },
       "oceanOf:gy": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Gujana.",
+        "prompt": "Znajdź ocean, który obmywa kraj Gujana.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23209,7 +24526,7 @@
         ]
       },
       "oceanOf:ht": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Haiti.",
+        "prompt": "Znajdź ocean, który obmywa kraj Haiti.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23220,7 +24537,7 @@
         ]
       },
       "oceanOf:ie": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Irlandia.",
+        "prompt": "Znajdź ocean, który obmywa kraj Irlandia.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23231,7 +24548,7 @@
         ]
       },
       "oceanOf:lr": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Liberia.",
+        "prompt": "Znajdź ocean, który obmywa kraj Liberia.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23242,7 +24559,7 @@
         ]
       },
       "oceanOf:ma": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Maroko.",
+        "prompt": "Znajdź ocean, który obmywa kraj Maroko.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23253,7 +24570,7 @@
         ]
       },
       "oceanOf:mr": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Mauretania.",
+        "prompt": "Znajdź ocean, który obmywa kraj Mauretania.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23264,7 +24581,7 @@
         ]
       },
       "oceanOf:na": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Namibia.",
+        "prompt": "Znajdź ocean, który obmywa kraj Namibia.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23275,7 +24592,7 @@
         ]
       },
       "oceanOf:pt": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Portugalia.",
+        "prompt": "Znajdź ocean, który obmywa kraj Portugalia.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23286,7 +24603,7 @@
         ]
       },
       "oceanOf:sl": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Sierra Leone.",
+        "prompt": "Znajdź ocean, który obmywa kraj Sierra Leone.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23297,7 +24614,7 @@
         ]
       },
       "oceanOf:sn": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Senegal.",
+        "prompt": "Znajdź ocean, który obmywa kraj Senegal.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23308,7 +24625,7 @@
         ]
       },
       "oceanOf:sr": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Surinam.",
+        "prompt": "Znajdź ocean, który obmywa kraj Surinam.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23319,7 +24636,7 @@
         ]
       },
       "oceanOf:st": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Wyspy Świętego Tomasza i Książęca.",
+        "prompt": "Znajdź ocean, który obmywa kraj Wyspy Świętego Tomasza i Książęca.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23330,7 +24647,7 @@
         ]
       },
       "oceanOf:tt": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Trynidad i Tobago.",
+        "prompt": "Znajdź ocean, który obmywa kraj Trynidad i Tobago.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23341,7 +24658,7 @@
         ]
       },
       "oceanOf:uy": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Urugwaj.",
+        "prompt": "Znajdź ocean, który obmywa kraj Urugwaj.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23352,7 +24669,7 @@
         ]
       },
       "oceanOf:ve": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Wenezuela.",
+        "prompt": "Znajdź ocean, który obmywa kraj Wenezuela.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
@@ -23363,7 +24680,7 @@
         ]
       },
       "oceanOf:ke": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Kenia.",
+        "prompt": "Znajdź ocean, który obmywa kraj Kenia.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Australia, Francja i Indonezja.",
@@ -23374,7 +24691,7 @@
         ]
       },
       "oceanOf:km": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Komory.",
+        "prompt": "Znajdź ocean, który obmywa kraj Komory.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Australia, Francja i Indonezja.",
@@ -23385,7 +24702,7 @@
         ]
       },
       "oceanOf:lk": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Sri Lanka.",
+        "prompt": "Znajdź ocean, który obmywa kraj Sri Lanka.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Australia, Francja i Indonezja.",
@@ -23396,7 +24713,7 @@
         ]
       },
       "oceanOf:mg": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Madagaskar.",
+        "prompt": "Znajdź ocean, który obmywa kraj Madagaskar.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Australia, Francja i Indonezja.",
@@ -23407,7 +24724,7 @@
         ]
       },
       "oceanOf:mu": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Mauritius.",
+        "prompt": "Znajdź ocean, który obmywa kraj Mauritius.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Australia, Francja i Indonezja.",
@@ -23418,7 +24735,7 @@
         ]
       },
       "oceanOf:mz": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Mozambik.",
+        "prompt": "Znajdź ocean, który obmywa kraj Mozambik.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Australia, Francja i Indonezja.",
@@ -23429,7 +24746,7 @@
         ]
       },
       "oceanOf:sc": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Seszele.",
+        "prompt": "Znajdź ocean, który obmywa kraj Seszele.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Australia, Francja i Indonezja.",
@@ -23440,7 +24757,7 @@
         ]
       },
       "oceanOf:so": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Somalia.",
+        "prompt": "Znajdź ocean, który obmywa kraj Somalia.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Australia, Francja i Indonezja.",
@@ -23451,7 +24768,7 @@
         ]
       },
       "oceanOf:tz": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Tanzania.",
+        "prompt": "Znajdź ocean, który obmywa kraj Tanzania.",
         "hints": [
           "Obróć globus — potrzebna woda jest już przed tobą.",
           "Tu są brzegi krajów: Australia, Francja i Indonezja.",
@@ -23459,758 +24776,10 @@
         ],
         "facts": [
           "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:bg": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Bułgaria.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:ge": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Gruzja.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:ro": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Rumunia.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:tr": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Turcja.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:ua": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Ukraina.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:cy": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Cypr.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:dz": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Algieria.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:gr": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Grecja.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:il": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Izrael.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:it": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Włochy.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:lb": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Liban.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:ly": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Libia.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:mc": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Monako.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:mt": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Malta.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:sy": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Syria.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:tn": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Tunezja.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:dj": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Dżibuti.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:er": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Erytrea.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:sa": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Arabia Saudyjska.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:sd": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Sudan.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:ye": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Jemen.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:de": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Niemcy.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:dk": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Dania.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:ee": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Estonia.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:lt": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Litwa.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:lv": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Łotwa.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:pl": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Polska.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:se": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Szwecja.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:be": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Belgia.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:nl": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Holandia.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:bz": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Belize.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:dm": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Dominika.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:gd": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Grenada.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:jm": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Jamajka.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:kn": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Saint Kitts i Nevis.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:lc": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Saint Lucia.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:vc": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Saint Vincent i Grenadyny.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:cn": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Chiny.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Pacyfik jest największy i najgłębszy: jest większy niż cały ląd Ziemi razem."
-        ]
-      },
-      "oceanOf:kp": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Korea Północna.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Pacyfik jest największy i najgłębszy: jest większy niż cały ląd Ziemi razem."
-        ]
-      },
-      "oceanOf:kr": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Korea Południowa.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Pacyfik jest największy i najgłębszy: jest większy niż cały ląd Ziemi razem."
-        ]
-      },
-      "oceanOf:al": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Albania.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:ba": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Bośnia i Hercegowina.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:hr": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Chorwacja.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:me": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Czarnogóra.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:si": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Słowenia.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:sm": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: San Marino.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:in": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Indie.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:ir": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Iran.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:om": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Oman.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:pk": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Pakistan.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:bn": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Brunei.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Pacyfik jest największy i najgłębszy: jest większy niż cały ląd Ziemi razem."
-        ]
-      },
-      "oceanOf:ph": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Filipiny.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Pacyfik jest największy i najgłębszy: jest większy niż cały ląd Ziemi razem."
-        ]
-      },
-      "oceanOf:vn": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Wietnam.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Pacyfik jest największy i najgłębszy: jest większy niż cały ląd Ziemi razem."
-        ]
-      },
-      "oceanOf:va": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Watykan.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:mv": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Malediwy.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:ae": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Zjednoczone Emiraty Arabskie.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:bh": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Bahrajn.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:iq": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Irak.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:kw": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Kuwejt.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:qa": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Katar.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:cm": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Kamerun.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:gh": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Ghana.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:gq": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Gwinea Równikowa.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:ng": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Nigeria.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:tg": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Togo.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
-        ]
-      },
-      "oceanOf:kh": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Kambodża.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Argentyna, Kanada i Chile.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Pacyfik jest największy i najgłębszy: jest większy niż cały ląd Ziemi razem."
-        ]
-      },
-      "oceanOf:bd": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Bangladesz.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Australia, Francja i Indonezja.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Indyjski jest najcieplejszym oceanem na Ziemi."
-        ]
-      },
-      "oceanOf:bj": {
-        "prompt": "Znajdź ocean, który obmywa ten kraj: Benin.",
-        "hints": [
-          "Obróć globus — potrzebna woda jest już przed tobą.",
-          "Tu są brzegi krajów: Antigua i Barbuda, Angola i Antarktyda.",
-          "Dotknij miejsca, które świeci."
-        ],
-        "facts": [
-          "Ocean Atlantycki co roku poszerza się o około 2–3 centymetry."
         ]
       },
       "seaOf:ge": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Gruzja.",
+        "prompt": "Znajdź morze, które obmywa kraj Gruzja.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Azowskie.",
@@ -24224,7 +24793,7 @@
         ]
       },
       "seaOf:ro": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Rumunia.",
+        "prompt": "Znajdź morze, które obmywa kraj Rumunia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Azowskie.",
@@ -24238,7 +24807,7 @@
         ]
       },
       "seaOf:cy": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Cypr.",
+        "prompt": "Znajdź morze, które obmywa kraj Cypr.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Alborańskie.",
@@ -24252,7 +24821,7 @@
         ]
       },
       "seaOf:il": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Izrael.",
+        "prompt": "Znajdź morze, które obmywa kraj Izrael.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Alborańskie.",
@@ -24266,7 +24835,7 @@
         ]
       },
       "seaOf:lb": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Liban.",
+        "prompt": "Znajdź morze, które obmywa kraj Liban.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Alborańskie.",
@@ -24280,7 +24849,7 @@
         ]
       },
       "seaOf:ly": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Libia.",
+        "prompt": "Znajdź morze, które obmywa kraj Libia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Alborańskie.",
@@ -24294,7 +24863,7 @@
         ]
       },
       "seaOf:mc": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Monako.",
+        "prompt": "Znajdź morze, które obmywa kraj Monako.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Alborańskie.",
@@ -24308,7 +24877,7 @@
         ]
       },
       "seaOf:mt": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Malta.",
+        "prompt": "Znajdź morze, które obmywa kraj Malta.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Alborańskie.",
@@ -24322,7 +24891,7 @@
         ]
       },
       "seaOf:sy": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Syria.",
+        "prompt": "Znajdź morze, które obmywa kraj Syria.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Alborańskie.",
@@ -24336,7 +24905,7 @@
         ]
       },
       "seaOf:tn": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Tunezja.",
+        "prompt": "Znajdź morze, które obmywa kraj Tunezja.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Alborańskie.",
@@ -24350,7 +24919,7 @@
         ]
       },
       "seaOf:dj": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Dżibuti.",
+        "prompt": "Znajdź morze, które obmywa kraj Dżibuti.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Zatoka Adeńska.",
@@ -24364,7 +24933,7 @@
         ]
       },
       "seaOf:er": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Erytrea.",
+        "prompt": "Znajdź morze, które obmywa kraj Erytrea.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Zatoka Adeńska.",
@@ -24378,7 +24947,7 @@
         ]
       },
       "seaOf:sa": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Arabia Saudyjska.",
+        "prompt": "Znajdź morze, które obmywa kraj Arabia Saudyjska.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Zatoka Adeńska.",
@@ -24392,7 +24961,7 @@
         ]
       },
       "seaOf:sd": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Sudan.",
+        "prompt": "Znajdź morze, które obmywa kraj Sudan.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Zatoka Adeńska.",
@@ -24406,7 +24975,7 @@
         ]
       },
       "seaOf:ee": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Estonia.",
+        "prompt": "Znajdź morze, które obmywa kraj Estonia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Botnicka.",
@@ -24420,7 +24989,7 @@
         ]
       },
       "seaOf:lt": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Litwa.",
+        "prompt": "Znajdź morze, które obmywa kraj Litwa.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Botnicka.",
@@ -24434,7 +25003,7 @@
         ]
       },
       "seaOf:lv": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Łotwa.",
+        "prompt": "Znajdź morze, które obmywa kraj Łotwa.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Botnicka.",
@@ -24448,7 +25017,7 @@
         ]
       },
       "seaOf:pl": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Polska.",
+        "prompt": "Znajdź morze, które obmywa kraj Polska.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Botnicka.",
@@ -24462,7 +25031,7 @@
         ]
       },
       "seaOf:be": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Belgia.",
+        "prompt": "Znajdź morze, które obmywa kraj Belgia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: kanał La Manche.",
@@ -24476,7 +25045,7 @@
         ]
       },
       "seaOf:ag": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Antigua i Barbuda.",
+        "prompt": "Znajdź morze, które obmywa kraj Antigua i Barbuda.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24490,7 +25059,7 @@
         ]
       },
       "seaOf:bb": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Barbados.",
+        "prompt": "Znajdź morze, które obmywa kraj Barbados.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24504,7 +25073,7 @@
         ]
       },
       "seaOf:bz": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Belize.",
+        "prompt": "Znajdź morze, które obmywa kraj Belize.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24518,7 +25087,7 @@
         ]
       },
       "seaOf:co": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Kolumbia.",
+        "prompt": "Znajdź morze, które obmywa kraj Kolumbia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24532,7 +25101,7 @@
         ]
       },
       "seaOf:cr": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Kostaryka.",
+        "prompt": "Znajdź morze, które obmywa kraj Kostaryka.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24546,7 +25115,7 @@
         ]
       },
       "seaOf:cu": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Kuba.",
+        "prompt": "Znajdź morze, które obmywa kraj Kuba.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24560,7 +25129,7 @@
         ]
       },
       "seaOf:dm": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Dominika.",
+        "prompt": "Znajdź morze, które obmywa kraj Dominika.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24574,7 +25143,7 @@
         ]
       },
       "seaOf:do": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Dominikana.",
+        "prompt": "Znajdź morze, które obmywa kraj Dominikana.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24588,7 +25157,7 @@
         ]
       },
       "seaOf:gd": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Grenada.",
+        "prompt": "Znajdź morze, które obmywa kraj Grenada.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24602,7 +25171,7 @@
         ]
       },
       "seaOf:hn": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Honduras.",
+        "prompt": "Znajdź morze, które obmywa kraj Honduras.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24616,7 +25185,7 @@
         ]
       },
       "seaOf:ht": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Haiti.",
+        "prompt": "Znajdź morze, które obmywa kraj Haiti.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24630,7 +25199,7 @@
         ]
       },
       "seaOf:jm": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Jamajka.",
+        "prompt": "Znajdź morze, które obmywa kraj Jamajka.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24644,7 +25213,7 @@
         ]
       },
       "seaOf:kn": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Saint Kitts i Nevis.",
+        "prompt": "Znajdź morze, które obmywa kraj Saint Kitts i Nevis.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24658,7 +25227,7 @@
         ]
       },
       "seaOf:lc": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Saint Lucia.",
+        "prompt": "Znajdź morze, które obmywa kraj Saint Lucia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24672,7 +25241,7 @@
         ]
       },
       "seaOf:mx": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Meksyk.",
+        "prompt": "Znajdź morze, które obmywa kraj Meksyk.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24686,7 +25255,7 @@
         ]
       },
       "seaOf:ni": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Nikaragua.",
+        "prompt": "Znajdź morze, które obmywa kraj Nikaragua.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24700,7 +25269,7 @@
         ]
       },
       "seaOf:pa": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Panama.",
+        "prompt": "Znajdź morze, które obmywa kraj Panama.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24714,7 +25283,7 @@
         ]
       },
       "seaOf:tt": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Trynidad i Tobago.",
+        "prompt": "Znajdź morze, które obmywa kraj Trynidad i Tobago.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24728,7 +25297,7 @@
         ]
       },
       "seaOf:vc": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Saint Vincent i Grenadyny.",
+        "prompt": "Znajdź morze, które obmywa kraj Saint Vincent i Grenadyny.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24742,7 +25311,7 @@
         ]
       },
       "seaOf:ve": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Wenezuela.",
+        "prompt": "Znajdź morze, które obmywa kraj Wenezuela.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Zatoka Honduraska.",
@@ -24756,7 +25325,7 @@
         ]
       },
       "seaOf:ba": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Bośnia i Hercegowina.",
+        "prompt": "Znajdź morze, które obmywa kraj Bośnia i Hercegowina.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Jońskie.",
@@ -24770,7 +25339,7 @@
         ]
       },
       "seaOf:hr": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Chorwacja.",
+        "prompt": "Znajdź morze, które obmywa kraj Chorwacja.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Jońskie.",
@@ -24784,7 +25353,7 @@
         ]
       },
       "seaOf:me": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Czarnogóra.",
+        "prompt": "Znajdź morze, które obmywa kraj Czarnogóra.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Jońskie.",
@@ -24798,7 +25367,7 @@
         ]
       },
       "seaOf:si": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Słowenia.",
+        "prompt": "Znajdź morze, które obmywa kraj Słowenia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Jońskie.",
@@ -24812,7 +25381,7 @@
         ]
       },
       "seaOf:sm": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: San Marino.",
+        "prompt": "Znajdź morze, które obmywa kraj San Marino.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Jońskie.",
@@ -24826,7 +25395,7 @@
         ]
       },
       "seaOf:ie": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Irlandia.",
+        "prompt": "Znajdź morze, które obmywa kraj Irlandia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Kanał Bristolski.",
@@ -24840,7 +25409,7 @@
         ]
       },
       "seaOf:ir": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Iran.",
+        "prompt": "Znajdź morze, które obmywa kraj Iran.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Zatoka Adeńska.",
@@ -24854,7 +25423,7 @@
         ]
       },
       "seaOf:om": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Oman.",
+        "prompt": "Znajdź morze, które obmywa kraj Oman.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Zatoka Adeńska.",
@@ -24868,7 +25437,7 @@
         ]
       },
       "seaOf:pk": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Pakistan.",
+        "prompt": "Znajdź morze, które obmywa kraj Pakistan.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Zatoka Adeńska.",
@@ -24882,7 +25451,7 @@
         ]
       },
       "seaOf:so": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Somalia.",
+        "prompt": "Znajdź morze, które obmywa kraj Somalia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Zatoka Adeńska.",
@@ -24896,7 +25465,7 @@
         ]
       },
       "seaOf:bn": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Brunei.",
+        "prompt": "Znajdź morze, które obmywa kraj Brunei.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Spokojny.",
           "Obok leży: Morze Jawajskie.",
@@ -24910,7 +25479,7 @@
         ]
       },
       "seaOf:sg": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Singapur.",
+        "prompt": "Znajdź morze, które obmywa kraj Singapur.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Spokojny.",
           "Obok leży: Morze Jawajskie.",
@@ -24924,7 +25493,7 @@
         ]
       },
       "seaOf:vn": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Wietnam.",
+        "prompt": "Znajdź morze, które obmywa kraj Wietnam.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Spokojny.",
           "Obok leży: Morze Jawajskie.",
@@ -24938,7 +25507,7 @@
         ]
       },
       "seaOf:nz": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Nowa Zelandia.",
+        "prompt": "Znajdź morze, które obmywa kraj Nowa Zelandia.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Spokojny.",
           "Obok leży: Cieśnina Bassa.",
@@ -24952,7 +25521,7 @@
         ]
       },
       "seaOf:vu": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Vanuatu.",
+        "prompt": "Znajdź morze, które obmywa kraj Vanuatu.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Spokojny.",
           "Obok leży: Zatoka Papuańska.",
@@ -24966,7 +25535,7 @@
         ]
       },
       "seaOf:fm": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Mikronezja.",
+        "prompt": "Znajdź morze, które obmywa kraj Mikronezja.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Spokojny.",
           "Obok leży: Morze Celebes.",
@@ -24980,7 +25549,7 @@
         ]
       },
       "seaOf:pw": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Palau.",
+        "prompt": "Znajdź morze, które obmywa kraj Palau.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Spokojny.",
           "Obok leży: Morze Celebes.",
@@ -24994,7 +25563,7 @@
         ]
       },
       "seaOf:va": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Watykan.",
+        "prompt": "Znajdź morze, które obmywa kraj Watykan.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Morze Jońskie.",
@@ -25008,7 +25577,7 @@
         ]
       },
       "seaOf:ma": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Maroko.",
+        "prompt": "Znajdź morze, które obmywa kraj Maroko.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Atlantycki.",
           "Obok leży: Cieśnina Gibraltarska.",
@@ -25022,7 +25591,7 @@
         ]
       },
       "seaOf:mm": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Mjanma.",
+        "prompt": "Znajdź morze, które obmywa kraj Mjanma.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Zatoka Bengalska.",
@@ -25036,7 +25605,7 @@
         ]
       },
       "seaOf:lk": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Sri Lanka.",
+        "prompt": "Znajdź morze, które obmywa kraj Sri Lanka.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Morze Arabskie.",
@@ -25050,7 +25619,7 @@
         ]
       },
       "seaOf:mv": {
-        "prompt": "Znajdź morze, które obmywa ten kraj: Malediwy.",
+        "prompt": "Znajdź morze, które obmywa kraj Malediwy.",
         "hints": [
           "Szukaj w tym oceanie: Ocean Indyjski.",
           "Obok leży: Morze Arabskie.",
