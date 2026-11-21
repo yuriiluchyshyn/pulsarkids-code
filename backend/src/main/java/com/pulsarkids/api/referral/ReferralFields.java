@@ -12,6 +12,8 @@ public final class ReferralFields {
   public static final String STATE = "state";
   public static final String CHANNEL = "channel";
   public static final String RECIPIENT_NAME = "recipientName";
+  /** The friend's name as the letter calls them — the vocative, made by the game's language module («Якове», «Kubo»). */
+  public static final String RECIPIENT_CALL = "recipientCall";
   public static final String RECIPIENT_EMAIL = "recipientEmail";
   public static final String GIFT_NAME = "giftName";
   public static final String LANG = "lang";

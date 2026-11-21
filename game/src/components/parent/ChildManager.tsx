@@ -8,6 +8,7 @@ import {
 } from '@/core/child/store/useGameStore';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { api, ApiError } from '@/core/account/api/client';
+import { ChildIcon } from '@/components/ui/ChildIcon';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Modal } from '@/components/ui/Modal';
@@ -245,7 +246,7 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
       )}
 
       {/* ---- Add child ---- */}
-      <Modal open={adding} onClose={() => setAdding(false)} title={t('cm.new')} icon="🧒">
+      <Modal open={adding} onClose={() => setAdding(false)} title={t('cm.new')} icon={<ChildIcon />}>
         <div className="stack">
           <div>
             <label className={styles.fieldLabel}>{t('parent.profile.name')}</label>

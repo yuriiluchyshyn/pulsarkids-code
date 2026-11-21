@@ -98,11 +98,12 @@ public class ReferralService {
    * The parents invite a family for one gift. Refuses 400 `invalid_referral`, 429 `referral_limit`. An email goes
    * through the outbox (unless the address asked for no letters); the other ways are the browser's, given the link.
    */
-  public Sent send(int parentId, String childId, int planet, int slot, ReferralChannel channel, String recipientName, String recipientEmail, String giftName, Lang lang) {
+  public Sent send(int parentId, String childId, int planet, int slot, ReferralChannel channel, String recipientName, String recipientCall, String recipientEmail, String giftName, Lang lang) {
     if (!ReferralRules.validSlot(planet, slot) || channel == null) throw new HttpError(ApiError.INVALID_REFERRAL);
     String email = recipientEmail == null ? null : Emails.normalise(recipientEmail);
     if (channel == ReferralChannel.EMAIL && !Emails.isValid(email)) throw new HttpError(ApiError.INVALID_REFERRAL);
     String name = ReferralRules.cleanName(recipientName);
+    String call = name == null ? null : ReferralRules.cleanName(recipientCall);
     String gift = ReferralRules.cleanName(giftName);
     schema.ensure();
     Referral made = tx.execute((status) -> {
@@ -135,16 +136,16 @@ public class ReferralService {
     String url = MailLinks.invite(made.getToken());
     if (channel == ReferralChannel.EMAIL && !subscriptions.isSuppressed(email)) {
       String childName = children.findById(childId).map(Child::getName).orElse("");
-      outbox.queue(letter(email, childName, gift == null ? "" : gift, url, lang));
+      outbox.queue(letter(email, childName, call != null ? call : name, gift == null ? "" : gift, url, lang));
     }
     return new Sent(made.getToken(), url);
   }
 
-  private MailOutbox.Letter letter(String to, String child, String gift, String url, Lang lang) {
+  private MailOutbox.Letter letter(String to, String child, String friend, String gift, String url, Lang lang) {
     String subject = messages.text(MailText.REFERRAL_SUBJECT.getKey(), lang, child, gift);
     List<MailHtml.Block> blocks = List.of(
         new MailHtml.Heading(messages.text(MailText.REFERRAL_TITLE.getKey(), lang, child)),
-        new MailHtml.Para(messages.text(MailText.REFERRAL_HELLO.getKey(), lang)),
+        new MailHtml.Para(friend == null ? messages.text(MailText.REFERRAL_HELLO.getKey(), lang) : messages.text(MailText.REFERRAL_HELLO_NAMED.getKey(), lang, friend)),
         new MailHtml.Para(messages.text(MailText.REFERRAL_BODY.getKey(), lang, child, gift)),
         new MailHtml.Para(messages.text(MailText.REFERRAL_HOW.getKey(), lang, child)),
         new MailHtml.Button(messages.text(MailText.REFERRAL_CTA.getKey(), lang, child), url),

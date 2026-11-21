@@ -1123,7 +1123,7 @@ export const referralApi = {
   gifts(token: string, childId: string) {
     return request<{ gifts: GiftView[] }>(`/api/v1/play/referrals?childId=${encodeURIComponent(childId)}`, { token });
   },
-  send(token: string, body: { childId: string; planet: number; slot: number; channel: ReferralChannel; recipientName?: string; recipientEmail?: string; giftName: string; lang: string }) {
+  send(token: string, body: { childId: string; planet: number; slot: number; channel: ReferralChannel; recipientName?: string; recipientCall?: string; recipientEmail?: string; giftName: string; lang: string }) {
     return request<{ token: string; url: string }>('/api/v1/play/referrals/send', { method: 'POST', token, body });
   },
   claim(token: string, childId: string, planet: number, slot: number) {

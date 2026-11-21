@@ -41,4 +41,6 @@ export interface Language extends LanguageConfig {
   sign(sign: string): string;
   /** A fraction as it is said: 3/4 → «3 з 4» / «three quarters» / «trzy czwarte». */
   fraction(n: number, d: number): string;
+  /** A first name as one calls the person («кличний відмінок», «wołacz»): «Яків» → «Якове», «Kuba» → «Kubo», «Jacob» → «Jacob». */
+  vocative(name: string): string;
 }

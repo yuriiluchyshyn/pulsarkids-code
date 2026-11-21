@@ -44,7 +44,7 @@ const world = (id: string) =>
   worldTexts(J.flags.world, id, { name: name(id), where: partOf(id), look: flagHelp(J.flags.design, flagDesign(id), LOOKS[id], fill(J.flags.hint, { id: name(id), id2: partOf(id) }))[1] });
 
 export const pl: GeographyTexts = {
-  globe: { name: (id) => (J.globe.names as Record<string, string>)[id] ?? id, task: (key) => (J.globe.tasks as Record<string, { prompt: string; hints: string[]; facts: string[] }>)[key] },
+  globe: { names: () => J.globe.names as Record<string, string>, name: (id) => (J.globe.names as Record<string, string>)[id] ?? id, task: (key) => (J.globe.tasks as Record<string, { prompt: string; hints: string[]; facts: string[] }>)[key] },
   puzzle: (task) => (J.continents.tasks as unknown as Record<string, ReturnType<GeographyTexts['puzzle']>>)[task],
   cards: {
     title: J.cards.title,

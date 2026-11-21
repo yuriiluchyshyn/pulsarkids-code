@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { adj, agree, clause, conjugate, counted, inflect, list, noun, phrase, verb } from '../src/core/language/uk/index.ts';
+import { language } from '../src/core/language/index.ts';
 
 test('nouns decline by rule', () => {
   const brick = noun('цеглинка', 'f');
@@ -262,4 +263,20 @@ test('every language makes a text ready for its own voice', async () => {
   assert.deepEqual([LANGUAGES.uk.letterName('ж'), LANGUAGES.en.letterName('w'), LANGUAGES.pl.letterName('ż')], ['же', 'double-you', 'żet']);
   assert.deepEqual([langOfCountry('UA'), langOfCountry('pl'), langOfCountry('DE'), langOfCountry(null)], ['uk', 'pl', 'en', 'en']);
   assert.equal(isLang('pl') && !isLang('de'), true);
+});
+
+test('a first name is called in the vocative of its language', () => {
+  const uk: Record<string, string> = {
+    Яків: 'Якове', Іван: 'Іване', Петро: 'Петре', Марко: 'Марку', Андрій: 'Андрію', Василь: 'Василю', Олег: 'Олеже',
+    Микита: 'Микито', Ілля: 'Ілле', Марія: 'Маріє', Анна: 'Анно', Оля: 'Олю', Сашко: 'Сашку', Тарас: 'Тарасе', Нікі: 'Нікі',
+    'Анна Марія': 'Анна Марія', Jacob: 'Jacob',
+  };
+  for (const [name, call] of Object.entries(uk)) assert.equal(language('uk').vocative(name), call, name);
+  const pl: Record<string, string> = {
+    Kuba: 'Kubo', Anna: 'Anno', Kasia: 'Kasiu', Julia: 'Julio', Ola: 'Olu', Jan: 'Janie', Piotr: 'Piotrze', Paweł: 'Pawle',
+    Marek: 'Marku', Tomasz: 'Tomaszu', Michał: 'Michale', Staś: 'Stasiu', Dawid: 'Dawidzie', Robert: 'Robercie', Igor: 'Igorze',
+    Antoni: 'Antoni', Karol: 'Karolu', Яків: 'Яків',
+  };
+  for (const [name, call] of Object.entries(pl)) assert.equal(language('pl').vocative(name), call, name);
+  assert.equal(language('en').vocative(' Jacob '), 'Jacob');
 });

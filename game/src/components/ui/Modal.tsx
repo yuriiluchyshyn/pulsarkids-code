@@ -10,7 +10,8 @@ interface ModalProps {
   open: boolean;
   onClose?: () => void;
   title?: ReactNode;
-  icon?: string;
+  /** An emoji, or a drawing of the brand (`ChildIcon`, `ParentsIcon`). */
+  icon?: ReactNode;
   children: ReactNode;
   /** Hide the close button (e.g. a gate the child must pass or cancel). */
   dismissible?: boolean;
@@ -107,7 +108,7 @@ export function Modal({ open, onClose, title, icon, children, dismissible = true
               {title && (
                 <h2 className={styles.title}>
                   {icon && (
-                    <span className="emoji" aria-hidden>
+                    <span className={typeof icon === 'string' ? 'emoji' : undefined} aria-hidden>
                       {icon}
                     </span>
                   )}

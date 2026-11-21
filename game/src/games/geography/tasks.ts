@@ -368,7 +368,6 @@ function globeSteps(country: string | undefined): GlobeTask[][] {
 
 function globeTask(task: GlobeTask, step: number, T: GeographyTexts): TaskInstance<TemplatePayload> {
   const words = T.globe.task(task.key);
-  const names = Object.fromEntries([task.target, ...task.near, ...task.labels].map((id) => [id, T.globe.name(id)]));
   return templateTask(
     task.key,
     words.prompt,
@@ -382,9 +381,11 @@ function globeTask(task: GlobeTask, step: number, T: GeographyTexts): TaskInstan
       layer: task.layer,
       labels: task.labels,
       start: task.start,
-      names,
+      // Every water's name (one shared object): a water tapped by mistake is named on the globe and aloud.
+      names: T.globe.names(),
       hints: words.hints.map((text) => beat(text)),
-      hintsAfter: 1,
+      // The owner, 2026-11-21: the help opens after the third wrong tap, not the first.
+      hintsAfter: 3,
     },
     step,
     factPool(words.facts),

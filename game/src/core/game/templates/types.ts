@@ -738,6 +738,6 @@ export interface GlobeExplorerPayload extends TemplateBase {
   labels: string[];
   /** Where the globe opens: a river or a lake close up; null — turned away, the whole Earth. */
   start: { focus: [number, number]; zoom: number } | null;
-  /** The names of every water the globe may name, in the task's language. */
+  /** The names of every water, in the task's language — what the globe writes, and what is said of a water tapped by mistake. */
   names: Record<string, string>;
 }

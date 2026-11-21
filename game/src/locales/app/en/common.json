@@ -804,6 +804,7 @@
       "big": "A big gift!",
       "biggest": "The biggest gift!"
     },
+    "chosen": "That is {name}. Let's keep looking!",
     "hint": {
       "with": "Here is a hint! {how}",
       "plain": "Here is a hint! Let’s look together.",
@@ -1492,17 +1493,20 @@
       "email": "Email of your friend or their parents",
       "send": "Send the invitation",
       "sent": "The invitation is on its way! ✈️",
-      "or": "— or share quickly —",
+      "how": "Choose how to send the invitation:",
       "copy": "📋 Copy",
       "copied": "✓ Copied",
       "share": "💬 Share",
       "sms": "📱 Send an SMS",
       "qr": "📷 QR code",
+      "mail": "✉️ Email",
       "qrHint": "Point a phone camera at the code",
       "failed": "That did not work. Try again.",
       "back": "Back"
     },
-    "message": "Hi! 👋 {child} is building a magical planet in Pulsar Kids and would love to unlock “{gift}”! Help us out — sign up with this link and get learning games in maths, geography, logic and history: {url} 🚀",
+    "hello": "Hi!",
+    "helloNamed": "Hi, {name}!",
+    "message": "{hello} 👋 {child} is building a magical planet in Pulsar Kids and would love to unlock “{gift}”! Help us out — sign up with this link and get access to learning games: {url} 🚀",
     "waiting": {
       "named": "The invitation for “{name}” is on its way. Wait until their family signs up, or send the invitation again!",
       "plain": "The invitation has been sent! Please wait until the parents sign up, or send the invitation again!"

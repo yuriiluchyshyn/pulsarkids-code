@@ -25,6 +25,7 @@ public enum MailText {
   REFERRAL_SUBJECT("mail.referral.subject"),
   REFERRAL_TITLE("mail.referral.title"),
   REFERRAL_HELLO("mail.referral.hello"),
+  REFERRAL_HELLO_NAMED("mail.referral.helloNamed"),
   REFERRAL_BODY("mail.referral.body"),
   REFERRAL_HOW("mail.referral.how"),
   REFERRAL_CTA("mail.referral.cta"),

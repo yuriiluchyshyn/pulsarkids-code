@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { voice } from '@/core/audio/voice';
 import { saidOf } from '@/core/game/kernel/types';
 import { helpOf, ladderOf, toldOf } from '@/core/game/hints/script';
 import type { HintScript } from '@/core/game/hints/types';
@@ -33,12 +34,13 @@ export function useHelpFlow({ phase, session, taskLang, stage, bringIntoSight }:
     if (phase !== 'play' || !task) return;
     const help = helpOf(task.payload);
     const ladder = ladderOf(task.payload);
+    // What the child chose is named first (a lead phrase); the help it opened is said once that is over.
     if (session.hintActive && ladder && session.hintRung >= 0) {
       // A ladder of hints: the rungs opened so far stand, and only the newest is said.
       const upTo = (script: HintScript | undefined) => script && { ...script, beats: script.beats.slice(0, session.hintRung + 1) };
-      stage.start({ shown: upTo(ladder)!, said: upTo(ladderOf(saidOf(task).payload)), lang: taskLang, kind: 'help', from: session.hintRung });
+      return voice.afterLead(() => stage.start({ shown: upTo(ladder)!, said: upTo(ladderOf(saidOf(task).payload)), lang: taskLang, kind: 'help', from: session.hintRung }));
     } else if (session.hintActive && help && help.by !== 'board') {
-      stage.start({ shown: help, said: helpOf(saidOf(task).payload), lang: taskLang, kind: 'help' });
+      return voice.afterLead(() => stage.start({ shown: help, said: helpOf(saidOf(task).payload), lang: taskLang, kind: 'help' }));
     } else if (!session.hintActive && stage.play?.kind === 'help' && stage.play.shown.by !== 'board') {
       stage.clear();
     }

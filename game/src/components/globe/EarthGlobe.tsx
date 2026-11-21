@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { loadGlobeArt, type GlobeArt } from '@/core/game/templates/globeArt';
-import { EARTH_KM, clipRing, project, viewOn, waterAt, type GlobeView, type LonLat } from '@/core/game/templates/globeMath';
+import { EARTH_KM, clipRing, project, viewOn, waterAt, type GlobeView, type GlobeWater, type LonLat } from '@/core/game/templates/globeMath';
 import styles from './EarthGlobe.module.css';
 
 const MIN_ZOOM = 1;
@@ -15,12 +15,15 @@ const DOT_MIN = 4;
 /** How long a flight to a place takes. */
 const FLIGHT_MS = 700;
 
-/** The relief (the owner, 2026-11-20: the map shows relief, not climate zones): lowlands, plateaus, mountains. */
+/** The relief (the owner, 2026-11-20: the map shows relief, not climate zones): lowlands, plateaus, mountains; the cold
+ * lands (Antarctica, Greenland) white with ice (the owner, 2026-11-21). */
 const LOWLAND = '#7fbf69';
 const PLATEAU = '#d2bd85';
 const MOUNTAIN = '#a5774b';
 const MOUNTAIN_EDGE = 'rgba(92, 58, 28, 0.55)';
 const LAKE = '#38bdf8';
+/** Ice caps: white, with no outline — Antarctica's ring runs to the pole along 180°, and an outline would draw that seam. */
+const ICE = '#f8fafc';
 
 /** What the globe outlines and names by itself: the borders of the oceans, the seas, the rivers bolder, the lakes — or nothing. */
 export type GlobeLayer = 'oceans' | 'seas' | 'rivers' | 'lakes' | 'none';
@@ -84,6 +87,8 @@ export interface EarthGlobeProps {
   onTap?: (water: string | null, at: { x: number; y: number }) => void;
   /** A tap on a sea counts as its ocean (a question about oceans). */
   oceansOnly?: boolean;
+  /** The only waters a tap can mean (others are passed over); all when not given. */
+  tappable?: readonly GlobeWater['kind'][];
   /** Draws on top of the Earth, under the names: whatever a page needs. */
   overlay?: (pen: GlobePen) => void;
   /** Keep drawing every frame (an overlay that moves). */
@@ -112,6 +117,7 @@ export function EarthGlobe({
   flight,
   onTap,
   oceansOnly = false,
+  tappable,
   overlay,
   animate = false,
   label,
@@ -158,11 +164,11 @@ export function EarthGlobe({
     const shape = (rings: readonly LonLat[][]) => {
       let any = false;
       for (const ring of rings) {
-        const pts = clipRing(ring, v);
-        if (!pts) continue;
-        any = true;
-        pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(cx + x * r, cy - y * r) : ctx.lineTo(cx + x * r, cy - y * r)));
-        ctx.closePath();
+        for (const pts of clipRing(ring, v) ?? []) {
+          any = true;
+          pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(cx + x * r, cy - y * r) : ctx.lineTo(cx + x * r, cy - y * r)));
+          ctx.closePath();
+        }
       }
       return any;
     };
@@ -227,6 +233,7 @@ export function EarthGlobe({
     }
     // The land and its relief.
     fillShape(art.land, LOWLAND);
+    fillShape(art.ice, ICE);
     fillShape(art.relief.plateaus, PLATEAU);
     fillShape(art.relief.mountains, MOUNTAIN, MOUNTAIN_EDGE, 0.8);
     // The borders of what the question is about.
@@ -421,7 +428,7 @@ export function EarthGlobe({
     const y = e.clientY - box.top;
     const size = box.width;
     const r = (size / 2 - 6) * zoom.current;
-    onTap(waterAt((x - size / 2) / r, (size / 2 - y) / r, view.current, art.waters, TAP_REACH / r, oceansOnly), { x, y });
+    onTap(waterAt((x - size / 2) / r, (size / 2 - y) / r, view.current, art.waters, TAP_REACH / r, oceansOnly, tappable), { x, y });
   };
 
   return (

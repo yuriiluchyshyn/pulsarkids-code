@@ -1108,7 +1108,7 @@ class ApiTest {
 
     // By email: the letter waits in the outbox, written in the child's language, with a way out for a family that is no client.
     Answer byMail = call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 1, "slot", 2, "channel", "email", "recipientName", "Степанко",
-        "recipientEmail", "Friend@Example.com", "giftName", "Вітрова арфа", "lang", "uk"), auth);
+        "recipientCall", "Степанку", "recipientEmail", "Friend@Example.com", "giftName", "Вітрова арфа", "lang", "uk"), auth);
     assertEquals(200, byMail.status(), byMail.body().toString());
     String first = byMail.text("token");
     assertTrue(byMail.text("url").endsWith("/parent-login?ref=" + first));
@@ -1116,6 +1116,7 @@ class ApiTest {
     JsonNode invitation = mailed.stream().filter((m) -> m.at("/to/0").asText().equals("friend@example.com")).findFirst().orElseThrow();
     assertEquals("🚀 Василько запрошує вас у Pulsar Kids — допоможіть відкрити «Вітрова арфа»!", invitation.get("subject").asText());
     assertTrue(invitation.get("text").asText().contains("ref=" + first));
+    assertTrue(invitation.get("text").asText().contains("Привіт, Степанку!"));
     assertTrue(invitation.at("/headers/List-Unsubscribe").asText().contains("?e=friend%40example.com&s="));
     assertEquals(json("[{'planet':1,'slot':2,'state':'invite_sent','recipientName':'Степанко'}]"), call("GET", "/api/v1/play/referrals?childId=vasyl", null, auth).body().get("gifts"));
 

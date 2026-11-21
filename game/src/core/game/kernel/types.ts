@@ -128,9 +128,12 @@ export interface TaskCallbacks {
    * Child produced a wrong answer. Zero-aggression: this never penalises, it
    * only lets the shell count attempts and raise a scaffolding hint. `quiet`:
    * a slip a board counts for the hints alone (a paint the recipe has not
-   * got) — no sound of a mistake.
+   * got) — no sound of a mistake. `chosen`: what the child picked, in the words
+   * the task is SAID in (the voice twin's) — the shell names it first («Це
+   * Тихий океан. Шукаймо далі!») and only then says a help that opened (the
+   * owner, 2026-11-21: every game reads the chosen answer out first; never «не»).
    */
-  onMistake: (how?: { quiet?: boolean }) => void;
+  onMistake: (how?: { quiet?: boolean; chosen?: string }) => void;
   /** Ask the shell to (re)speak the current prompt. */
   speakPrompt: () => void;
 }

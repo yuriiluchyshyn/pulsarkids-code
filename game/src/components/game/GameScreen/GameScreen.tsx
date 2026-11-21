@@ -113,7 +113,12 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
     const id = window.setTimeout(() => offerQuickAccess('kid'), QUICK_AFTER_WIN_MS);
     return () => window.clearTimeout(id);
   }, [end.seen, end.trial, blocked, rest.armed]);
-  const callbacks = useTaskCallbacks({ session, markActivity, sayTask });
+  // A wrong pick is named in the task's spoken language before any help: «Це Тихий океан. Шукаймо далі!»
+  const tSaid = useT(taskLang);
+  const sayChosen = (name: string) => {
+    if (voice.allowed('selections')) voice.speak(tSaid('game.chosen', { name }), undefined, taskLang, { firm: true, lead: true });
+  };
+  const callbacks = useTaskCallbacks({ session, markActivity, sayTask, sayChosen });
   // Leaving the game takes its voice along.
   useVoiceStopsOnLeave();
 

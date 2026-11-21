@@ -844,6 +844,7 @@
       "big": "Duży prezent!",
       "biggest": "Największy prezent!"
     },
+    "chosen": "To {name}. Szukamy dalej!",
     "hint": {
       "with": "Oto podpowiedź! {how}",
       "plain": "Oto podpowiedź! Popatrzmy razem.",
@@ -1550,17 +1551,20 @@
       "email": "E-mail kolegi albo jego rodziców",
       "send": "Wyślij zaproszenie",
       "sent": "Zaproszenie poleciało! ✈️",
-      "or": "— albo udostępnij szybko —",
+      "how": "Wybierz, jak wysłać zaproszenie:",
       "copy": "📋 Kopiuj",
       "copied": "✓ Skopiowano",
       "share": "💬 Udostępnij",
       "sms": "📱 Wyślij SMS",
       "qr": "📷 Kod QR",
+      "mail": "✉️ E-mail",
       "qrHint": "Skieruj aparat telefonu na kod",
       "failed": "Nie udało się. Spróbuj jeszcze raz.",
       "back": "Wstecz"
     },
-    "message": "Cześć! 👋 {child} rozbudowuje swoją magiczną planetę w grze Pulsar Kids i bardzo chce odblokować „{gift}”! Pomóżcie nam — zarejestrujcie się przez ten link, a dostaniecie gry edukacyjne z matematyki, geografii, logiki i historii: {url} 🚀",
+    "hello": "Cześć!",
+    "helloNamed": "Cześć, {name}!",
+    "message": "{hello} 👋 {child} rozbudowuje swoją magiczną planetę w grze Pulsar Kids i bardzo chce odblokować „{gift}”! Pomóżcie nam — zarejestrujcie się przez ten link, a dostaniecie dostęp do gier edukacyjnych: {url} 🚀",
     "waiting": {
       "named": "Zaproszenie dla „{name}” jest już w drodze. Poczekaj, aż rodzina się zarejestruje, lub wyślij zaproszenie ponownie!",
       "plain": "Zaproszenie już wysłano! Poczekaj, aż rodzice się zarejestrują, lub wyślij zaproszenie ponownie!"

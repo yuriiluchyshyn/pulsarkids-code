@@ -3,6 +3,7 @@ import { config } from './config.ts';
 import { letterName } from './letters.ts';
 import { fraction, sign } from './math.ts';
 import { stress } from './stress.ts';
+import { vocative } from './names.ts';
 import { voiced } from './voice.ts';
 
 export * from '../marks.ts';
@@ -12,4 +13,4 @@ export * from './phrase.ts';
 export * from './voice.ts';
 export { fractionWords } from './math.ts';
 
-export const uk: Language = { ...config, voiced, stress, letterName, sign, fraction };
+export const uk: Language = { ...config, voiced, stress, letterName, sign, fraction, vocative };

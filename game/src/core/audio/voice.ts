@@ -39,20 +39,37 @@ import type { VoiceChannel } from './voiceChannels';
 export interface SayOptions {
   /** A tap on a text must not cut it (a help, a fact the level waits for). */
   firm?: boolean;
+  /**
+   * Said before anything that comes of the same moment: a help waits for it to end (`voice.afterLead`). What the
+   * child chose is named first, the help comes after (the owner, 2026-11-21).
+   */
+  lead?: boolean;
 }
 
 /** The phrase in progress: its number and whether it is firm. */
 let phrase = 0;
 let firmPhrase = 0;
+/** The lead phrase in progress (0 — none), and what waits for it to end. */
+let leadPhrase = 0;
+let afterLead: (() => void)[] = [];
 
-/** Starts a phrase through the engine, remembering whether it is firm until it is over. */
-function start(text: string, onEnd: (() => void) | undefined, lang: SpeechLang | undefined, firm: boolean): void {
+function leadOver(): void {
+  leadPhrase = 0;
+  const waiting = afterLead;
+  afterLead = [];
+  waiting.forEach((fn) => fn());
+}
+
+/** Starts a phrase through the engine, remembering whether it is firm (and a lead) until it is over. */
+function start(text: string, onEnd: (() => void) | undefined, lang: SpeechLang | undefined, firm: boolean, lead = false): void {
   const mine = ++phrase;
   firmPhrase = firm ? mine : 0;
+  if (lead) leadPhrase = mine;
   speechEngine.speak(
     text,
     () => {
       if (firmPhrase === mine) firmPhrase = 0;
+      if (leadPhrase === mine) leadOver();
       onEnd?.();
     },
     lang,
@@ -84,7 +101,23 @@ export const voice = {
    * a card read in another language).
    */
   speak(text: string, onEnd?: () => void, lang?: SpeechLang, options?: SayOptions): void {
-    start(text, onEnd, lang, options?.firm ?? false);
+    start(text, onEnd, lang, options?.firm ?? false, options?.lead ?? false);
+  },
+
+  /**
+   * Runs `fn` once the lead phrase being said (`SayOptions.lead`) is over — at once when there is none. Returns a
+   * cancel. The engine ends every phrase exactly once (said, cut off or refused), so nothing waits for ever.
+   */
+  afterLead(fn: () => void): () => void {
+    if (leadPhrase === 0) {
+      fn();
+      return () => {};
+    }
+    let live = true;
+    afterLead.push(() => live && fn());
+    return () => {
+      live = false;
+    };
   },
 
   /**

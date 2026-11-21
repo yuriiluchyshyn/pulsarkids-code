@@ -60,7 +60,7 @@ const world = (id: string) =>
   worldTexts(J.flags.world, id, { name: country(id).name, where: country(id).continentName, look: flagHelp(J.flags.design, flagDesign(id), country(id).look, fill(J.flags.hint, { name: country(id).name, continentName: country(id).continentName }))[1] });
 
 export const uk: GeographyTexts = {
-  globe: { name: (id) => (J.globe.names as Record<string, string>)[id] ?? id, task: (key) => (J.globe.tasks as Record<string, { prompt: string; hints: string[]; facts: string[] }>)[key] },
+  globe: { names: () => J.globe.names as Record<string, string>, name: (id) => (J.globe.names as Record<string, string>)[id] ?? id, task: (key) => (J.globe.tasks as Record<string, { prompt: string; hints: string[]; facts: string[] }>)[key] },
   puzzle: (task) => (J.continents.tasks as unknown as Record<string, ReturnType<GeographyTexts['puzzle']>>)[task],
   country: (id) => country(id).name,
   region: regionName,

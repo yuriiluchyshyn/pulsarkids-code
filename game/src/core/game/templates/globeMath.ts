@@ -39,64 +39,146 @@ export function project(point: LonLat, view: GlobeView): { x: number; y: number;
 
 /** Degrees between two rim points walked along the rim: the step of an arc. */
 const ARC_STEP = 4 * RAD;
+const TURN = 2 * Math.PI;
+/** A run no deeper than this in front of the horizon is under half a pixel from the rim even at the closest zoom. */
+const GRAZE = 0.02;
+/** A run whose two ends on the rim are closer than this (radians), holding less than `NEEDLE_AREA` of the disc, is a needle. */
+const NEEDLE = 1e-3;
+const NEEDLE_AREA = 1e-4;
+/** How close two places on the rim may be and still count as one (rounding of the cut). */
+const SAME = 1e-3;
+
+/** A run of a ring on the near side: where it came out from behind the rim, its points, where it went back. */
+interface Run {
+  entry: number;
+  exit: number;
+  /** How far in front its deepest point is (z). */
+  depth: number;
+  pts: [number, number][];
+}
 
 /**
- * The part of a ring (a sea, a piece of land, a mountain range) on the near side of the globe, as points of the disc
- * — or null when all of it is behind. Where the ring goes behind the globe it is cut at the horizon and closed along
- * the rim, the way round its hidden part went. (Pushing the hidden points to the rim, as before, drew chords
- * across the disc and let the far side show through when the globe was turned.)
+ * The part of a ring (a sea, a piece of land, a mountain range) on the near side of the globe, as closed outlines of
+ * the disc — or null when none of it is in front. Where the ring goes behind the globe it is cut at the horizon, and
+ * the runs left in front are joined along the rim — always by the arc of the rim that lies INSIDE the ring (its middle
+ * is tested on the Earth), whichever way the ring is drawn and however it wraps round the back. (Guessing the way
+ * round from the hidden points, as before, failed for a ring that passes behind the middle of the disc — Antarctica
+ * seen from South America — and the whole disc turned to land.)
  */
-export function clipRing(ring: readonly LonLat[], view: GlobeView): [number, number][] | null {
+export function clipRing(ring: readonly LonLat[], view: GlobeView): [number, number][][] | null {
   const n = ring.length;
   if (n < 3) return null;
   const pts = ring.map((p) => turned(p, view));
-  const first = pts.findIndex((p) => p[2] >= 0);
-  if (first < 0) return null;
-  if (pts.every((p) => p[2] >= 0)) return pts.map(([x, y]) => [x, y]);
-  const out: [number, number][] = [];
-  const wrap = (d: number) => {
-    while (d > Math.PI) d -= 2 * Math.PI;
-    while (d < -Math.PI) d += 2 * Math.PI;
-    return d;
-  };
+  const front = (p: [number, number, number]) => p[2] >= 0;
+  if (pts.every(front)) return [pts.map(([x, y]) => [x, y])];
+  if (!pts.some(front)) return null;
   const rim = (a: [number, number, number], b: [number, number, number]): number => {
     const t = a[2] / (a[2] - b[2]);
     return Math.atan2(a[1] + (b[1] - a[1]) * t, a[0] + (b[0] - a[0]) * t);
   };
-  // Behind the globe the ring is followed by the direction its hidden points lie in, seen from the middle of the disc:
-  // the rim is walked the same way round and as far — a small island just over the horizon closes with a short arc,
-  // a continent wrapping round the back with a long one.
-  let exit = 0;
-  let last = 0;
-  let turn = 0;
-  out.push([pts[first][0], pts[first][1]]);
+  /** A run that goes in and comes out at one place of the rim and holds next to nothing: a needle, narrower than a pixel. */
+  const needle = (r: Run) => {
+    const span = Math.abs(Math.atan2(Math.sin(r.exit - r.entry), Math.cos(r.exit - r.entry)));
+    if (span >= NEEDLE) return false;
+    let area = 0;
+    for (let i = 0, j = r.pts.length - 1; i < r.pts.length; j = i, i += 1) area += (r.pts[j][0] + r.pts[i][0]) * (r.pts[j][1] - r.pts[i][1]);
+    return Math.abs(area / 2) < NEEDLE_AREA;
+  };
+  // Start right after the ring has come out from behind, and cut it into runs in front.
+  const start = pts.findIndex((p, i) => front(p) && !front(pts[(i - 1 + n) % n]));
+  const runs: Run[] = [];
+  let run: Run | null = null;
   for (let k = 0; k < n; k += 1) {
-    const a = pts[(first + k) % n];
-    const b = pts[(first + k + 1) % n];
-    const aNear = a[2] >= 0;
-    const bNear = b[2] >= 0;
-    if (aNear && bNear) out.push([b[0], b[1]]);
-    else if (aNear && !bNear) {
-      exit = rim(a, b);
-      last = exit;
-      turn = 0;
-      const ang = Math.atan2(b[1], b[0]);
-      turn += wrap(ang - last);
-      last = ang;
-    } else if (!aNear && !bNear) {
-      const ang = Math.atan2(b[1], b[0]);
-      turn += wrap(ang - last);
-      last = ang;
-    } else {
+    const a = pts[(start - 1 + k + n) % n];
+    const b = pts[(start + k) % n];
+    if (!front(a) && front(b)) {
       const entry = rim(a, b);
-      turn += wrap(entry - last);
-      const steps = Math.max(1, Math.ceil(Math.abs(turn) / ARC_STEP));
-      for (let i = 0; i <= steps; i += 1) {
-        const ang = exit + (turn * i) / steps;
-        out.push([Math.cos(ang), Math.sin(ang)]);
-      }
-      out.push([b[0], b[1]]);
+      run = { entry, exit: entry, depth: 0, pts: [[Math.cos(entry), Math.sin(entry)]] };
     }
+    if (front(b) && run) run.pts.push([b[0], b[1]]);
+    const c = pts[(start + k + 1) % n];
+    if (front(b) && run) run.depth = Math.max(run.depth, b[2]);
+    if (front(b) && !front(c) && run) {
+      run.exit = rim(b, c);
+      run.pts.push([Math.cos(run.exit), Math.sin(run.exit)]);
+      // A run that only grazes the horizon is narrower than a pixel even close up, and rounding may swap its two
+      // ends — it is left out, as if it stayed behind.
+      if (run.depth >= GRAZE && !needle(run)) runs.push(run);
+      run = null;
+    }
+  }
+  if (runs.length === 0) return null;
+  const norm = (d: number) => ((d % TURN) + TURN) % TURN;
+  /** Is the rim at this angle inside the ring? */
+  const insideAt = (angle: number) => {
+    const p = unproject(Math.cos(angle) * 0.999999, Math.sin(angle) * 0.999999, view);
+    return !!p && inRing(p, ring);
+  };
+  /** How far round the rim from `from` going `way` (+1 anticlockwise, −1 clockwise) to `to`; 0 — the same place. */
+  const along = (from: number, to: number, way: 1 | -1) => {
+    const d = norm(way * (to - from));
+    return d < 1e-9 || d > TURN - 1e-9 ? 0 : d;
+  };
+  /** The run whose entry comes first from `from` going `way`, and how far. */
+  const nextOf = (from: number, way: 1 | -1) => {
+    let best = 0;
+    let gap = Infinity;
+    runs.forEach((r, i) => {
+      const d = along(from, r.entry, way);
+      if (d < gap) {
+        gap = d;
+        best = i;
+      }
+    });
+    return { index: best, gap };
+  };
+  /** How far `way` from `from` to the nearest place the ring crosses the rim (into the globe or out of it). */
+  const crossing = (from: number, way: 1 | -1) =>
+    Math.min(TURN, ...runs.flatMap((r) => [r.entry, r.exit]).map((a) => along(from, a, way)).filter((d) => d > 0));
+  // Which way round the rim the ring's inside lies after it goes behind: the same for every run of one ring (the
+  // projection keeps the ring's sense of turning), so the runs vote — a run that only grazes the horizon cannot tell.
+  let vote = 0;
+  for (const r of runs) {
+    const upIn = insideAt(r.exit + crossing(r.exit, 1) / 2);
+    const downIn = insideAt(r.exit - crossing(r.exit, -1) / 2);
+    if (upIn !== downIn) vote += (upIn ? 1 : -1) * crossing(r.exit, upIn ? 1 : -1);
+  }
+  // A ring smaller than a hemisphere lies in a cap round its middle, and so does every arc of the rim it needs: that
+  // settles the way for an island grazing the horizon, where the test on the Earth is lost in rounding.
+  const mid = pts.reduce((m, p) => [m[0] + p[0], m[1] + p[1], m[2] + p[2]], [0, 0, 0]);
+  const len = Math.hypot(mid[0], mid[1], mid[2]) || 1;
+  const centre = mid.map((c) => c / len);
+  const reach = Math.min(...pts.map((p) => p[0] * centre[0] + p[1] * centre[1] + p[2] * centre[2]));
+  const inCap = (angle: number) => reach > 0 && Math.cos(angle) * centre[0] + Math.sin(angle) * centre[1] >= reach - 1e-6;
+  const out: [number, number][][] = [];
+  const used = new Set<number>();
+  for (let first = 0; first < runs.length; first += 1) {
+    if (used.has(first)) continue;
+    const path: [number, number][] = [];
+    let i = first;
+    while (!used.has(i)) {
+      used.add(i);
+      const r = runs[i];
+      path.push(...r.pts);
+      const up = nextOf(r.exit, 1);
+      const down = nextOf(r.exit, -1);
+      const upCap = inCap(r.exit + up.gap / 2);
+      const downCap = inCap(r.exit - down.gap / 2);
+      let way: 1 | -1 =
+        reach > 0 && upCap !== downCap ? (upCap ? 1 : -1) : reach <= 0 && vote !== 0 ? (vote > 0 ? 1 : -1) : up.gap <= down.gap ? 1 : -1;
+      // The arc runs to the very next place the ring crosses the rim, and that must be a way back in: an arc passing
+      // another way out is the wrong way round (a run grazing the horizon, its two ends swapped by rounding).
+      const clear = (w: 1 | -1) => (w === 1 ? up : down).gap <= crossing(r.exit, w) + SAME;
+      if (!clear(way) && clear(way === 1 ? -1 : 1)) way = way === 1 ? -1 : 1;
+      const next = way === 1 ? up : down;
+      const steps = Math.max(1, Math.ceil(next.gap / ARC_STEP));
+      for (let s = 1; s < steps; s += 1) {
+        const ang = r.exit + (way * next.gap * s) / steps;
+        path.push([Math.cos(ang), Math.sin(ang)]);
+      }
+      i = next.index;
+    }
+    out.push(path);
   }
   return out;
 }
@@ -164,8 +246,9 @@ export const EARTH_KM = 6371;
 /**
  * Which water a tap at disc point (x, y) means: a river close to the finger (within `reach` of the disc's radius)
  * first, then a lake's dot under it (within `reach` too, so a tiny lake can be hit), then the smallest water whose
- * rings hold the point under the finger. On a question about oceans (`oceans`) a sea counts as its ocean. Null:
- * land, or off the globe.
+ * rings hold the point under the finger. On a question about oceans (`oceans`) a sea counts as its ocean. `kinds` —
+ * the only waters a tap can mean (on a question about oceans a river or a lake is passed over, the owner 2026-11-21).
+ * Null: land, or off the globe.
  */
 export function waterAt(
   x: number,
@@ -174,14 +257,23 @@ export function waterAt(
   waters: Readonly<Record<string, GlobeWater>>,
   reach = 0.035,
   oceans = false,
+  kinds?: readonly GlobeWater['kind'][],
 ): string | null {
-  const hit = anyWaterAt(x, y, view, waters, reach);
+  const hit = anyWaterAt(x, y, view, waters, reach, kinds);
   if (!oceans || !hit) return hit;
   const w = waters[hit];
   return w.kind === 'ocean' ? hit : (w.ocean ?? hit);
 }
 
-function anyWaterAt(x: number, y: number, view: GlobeView, waters: Readonly<Record<string, GlobeWater>>, reach: number): string | null {
+function anyWaterAt(
+  x: number,
+  y: number,
+  view: GlobeView,
+  all: Readonly<Record<string, GlobeWater>>,
+  reach: number,
+  kinds?: readonly GlobeWater['kind'][],
+): string | null {
+  const waters = kinds ? Object.fromEntries(Object.entries(all).filter(([, w]) => kinds.includes(w.kind))) : all;
   let river: string | null = null;
   let gap = reach;
   for (const [id, w] of Object.entries(waters)) {

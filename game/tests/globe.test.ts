@@ -48,13 +48,13 @@ test('a tap means the smallest water under the finger, and a river near it first
 test('a shape behind the globe is not drawn, a shape in front is drawn whole', () => {
   const square: LonLat[] = [[-10, -10], [10, -10], [10, 10], [-10, 10], [-10, -10]];
   assert.equal(clipRing(square, { lon: 180, lat: 0 }), null);
-  assert.equal(clipRing(square, { lon: 0, lat: 0 })?.length, square.length);
+  assert.equal(clipRing(square, { lon: 0, lat: 0 })?.[0].length, square.length);
 });
 
 test('a shape across the horizon is cut there and closed along the rim — never drawn across the disc', () => {
   // A band from the middle of the view to well behind its right edge.
   const band: LonLat[] = [[0, -20], [150, -20], [150, 20], [0, 20], [0, -20]];
-  const pts = clipRing(band, { lon: 0, lat: 0 })!;
+  const pts = clipRing(band, { lon: 0, lat: 0 })!.flat();
   assert.ok(pts.length > 4);
   for (const [x, y] of pts) assert.ok(Math.hypot(x, y) <= 1 + 1e-9, 'inside the disc');
   // Nothing of it lies on the left half of the disc: the hidden part is not smeared over the near side.
@@ -78,4 +78,41 @@ test('on a question about oceans a sea counts as its ocean', () => {
   const view = { lon: 0, lat: 0 };
   assert.equal(waterAt(0, 0, view, waters), 'med');
   assert.equal(waterAt(0, 0, view, waters, 0.035, true), 'atlantic');
+});
+
+test('a ring round the pole seen from the side never floods the disc (Antarctica from South America)', () => {
+  // The coast at 70° S all the way round, closed through the pole like Natural Earth's Antarctica.
+  const coast: LonLat[] = [];
+  for (let lon = -180; lon <= 180; lon += 5) coast.push([lon, -70]);
+  const ring: LonLat[] = [...coast, [180, -90], [-180, -90], [-180, -70]];
+  const inPaths = (x: number, y: number, paths: [number, number][][]) => {
+    let inside = false;
+    for (const p of paths) {
+      for (let i = 0, j = p.length - 1; i < p.length; j = i, i += 1) {
+        const [xi, yi] = p[i];
+        const [xj, yj] = p[j];
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+    }
+    return inside;
+  };
+  for (const view of [{ lon: -60, lat: -30 }, { lon: -60, lat: 10 }, { lon: 120, lat: -45 }, { lon: 0, lat: -5 }]) {
+    const paths = clipRing(ring, view)!;
+    assert.ok(paths, `${view.lon},${view.lat}: something shows`);
+    assert.equal(inPaths(0, 0, paths), false, `${view.lon},${view.lat}: the middle of the disc stays sea`);
+    const pole = project([0, -89], view);
+    if (pole.near) assert.equal(inPaths(pole.x * 0.99, pole.y * 0.99, paths), true, `${view.lon},${view.lat}: the pole is land`);
+  }
+});
+
+test('on a question about oceans a river or a lake under the finger is passed over', () => {
+  const waters: Record<string, GlobeWater> = {
+    atlantic: { kind: 'ocean', rings: [[[-40, -40], [40, -40], [40, 40], [-40, 40], [-40, -40]]] },
+    nile: { kind: 'river', lines: [[[-1, 0], [1, 0]]] },
+    lake: { kind: 'lake', at: [0, 0], dot: 3 },
+  };
+  const view = { lon: 0, lat: 0 };
+  assert.equal(waterAt(0, 0, view, waters), 'nile');
+  assert.equal(waterAt(0, 0, view, waters, 0.035, true, ['ocean', 'sea', 'gulf', 'strait']), 'atlantic');
+  assert.equal(waterAt(0, 0, view, waters, 0.035, false, ['lake']), 'lake');
 });

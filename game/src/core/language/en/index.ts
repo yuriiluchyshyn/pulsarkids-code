@@ -10,4 +10,4 @@ export * from './numbers.ts';
 export * from './voice.ts';
 
 /** English voices stress English well enough: no dictionary (yet). A `stress.json` here and `stressOf` would add one. */
-export const en: Language = { ...config, voiced, stress: NO_STRESS, letterName, sign, fraction };
+export const en: Language = { ...config, voiced, stress: NO_STRESS, letterName, sign, fraction, vocative: (name: string) => name.trim() };

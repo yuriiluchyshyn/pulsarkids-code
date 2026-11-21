@@ -32,8 +32,8 @@ export interface GeographyTexts {
     introFirst: string;
     introExpert: string;
   };
-  /** «Моря та океани» on the globe: a water's name, and a task as the pack wrote it (`globe` of `geography.json`). */
-  globe: { name(id: string): string; task(key: string): { prompt: string; hints: string[]; facts: string[] } };
+  /** «Водойми» on the globe: every water's name, one water's name, and a task as the pack wrote it (`globe` of `geography.json`). */
+  globe: { names(): Record<string, string>; name(id: string): string; task(key: string): { prompt: string; hints: string[]; facts: string[] } };
   /** A task of «Склади Карту» as the pack wrote it: the prompt, the pieces' names, three hints, three facts. */
   puzzle(task: string): { prompt: string; pieces: Record<string, string>; hints: string[]; facts: string[] };
   map: {

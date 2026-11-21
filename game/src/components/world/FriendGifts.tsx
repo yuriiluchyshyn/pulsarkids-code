@@ -1,7 +1,8 @@
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import qrcode from 'qrcode-generator';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { language } from '@/core/language';
 import { useGameLang, useT, useVoiceLang } from '@/core/translator';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
@@ -20,14 +21,21 @@ import styles from './FriendGifts.module.css';
 
 const BADGE: Record<GiftState, string> = { locked: '🔒✨', invite_sent: '🕊️✉️', ready: '🎁✨', placed: '' };
 
+/** The ways of sending, in the order the owner set (2026-11-21): the share sheet, SMS, a QR code, email, copy. */
+type Way = 'share' | 'sms' | 'qr' | 'mail' | 'copy';
+
 /**
- * The step of sending: an email, or quick ways — copy, a messenger, an SMS from the phone, a QR code. A child who
- * can (an eight-year-old with a phone of their own) sends it alone; one who cannot asks a parent — no check for
- * grown-ups stands before it (the owner, 2026-11-21: the multiplication gate was taken away).
+ * The step of sending. The friend's name stands on top, always: every way greets the friend by it, called in the
+ * vocative of the child's language («Привіт, Якове!», `Language.vocative`). Below it, the ways to send; a tap on one
+ * either does it at once (the share sheet, SMS, copy) or opens what it needs (the email field, the QR code).
+ * A child who can (an eight-year-old with a phone of their own) sends it alone; one who cannot asks a parent — no
+ * check for grown-ups stands before it (the owner, 2026-11-21: the multiplication gate was taken away).
  */
 function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; childName: string; childId: string; onSent: () => void }) {
   const t = useT();
   const lang = useGameLang();
+  // The invitation speaks the language of the child's game, whatever the screen shows.
+  const tg = useT(lang);
   const voiceLang = useVoiceLang();
   const vt = useT(voiceLang);
   const speak = useVoiceSpeak('selections');
@@ -37,8 +45,11 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
     speak(vt('gifts.parent.lead', { gift: giftsOf(gift.planet, voiceLang)[gift.slot - 1].name }), voiceLang);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const nameId = useId();
+  const emailId = useId();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [way, setWay] = useState<Way | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   /** The link of the quick ways: made once, on the first of them used. */
@@ -46,14 +57,20 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const send = async (channel: ReferralChannel, extra: { recipientName?: string; recipientEmail?: string } = {}) => {
+  const friend = name.trim();
+  /** The friend's name as one calls them; none when no name was written. */
+  const call = friend ? language(lang).vocative(friend) : undefined;
+  const who = () => ({ recipientName: friend || undefined, recipientCall: call });
+
+  const send = async (channel: ReferralChannel, extra: { recipientEmail?: string } = {}) => {
     if (!token) throw new Error('no_session');
-    const { url } = await referralApi.send(token, { childId, planet: gift.planet, slot: gift.slot, channel, giftName: gift.name, lang, ...extra });
+    const { url } = await referralApi.send(token, { childId, planet: gift.planet, slot: gift.slot, channel, giftName: gift.name, lang, ...who(), ...extra });
     onSent();
     return url;
   };
   const failed = (err: unknown) => setNote({ ok: false, text: err instanceof ApiError && err.text ? err.text : t('gifts.parent.failed') });
-  const message = (url: string) => t('gifts.message', { child: childName, gift: gift.name, url });
+  const message = (url: string) =>
+    tg('gifts.message', { hello: call ? tg('gifts.helloNamed', { name: call }) : tg('gifts.hello'), child: childName, gift: gift.name, url });
   const quickLink = async (channel: ReferralChannel) => {
     if (link) return link;
     const url = await send(channel);
@@ -65,7 +82,7 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
     setBusy(true);
     setNote(null);
     try {
-      await send('email', { recipientName: name.trim() || undefined, recipientEmail: email.trim() });
+      await send('email', { recipientEmail: email.trim() });
       setNote({ ok: true, text: t('gifts.parent.sent') });
       setEmail('');
     } catch (err) {
@@ -75,7 +92,7 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
     }
   };
 
-  const quick = (channel: ReferralChannel, act: (url: string) => void | Promise<void>) => async () => {
+  const quick = async (channel: ReferralChannel, act: (url: string) => void | Promise<void>) => {
     try {
       await act(await quickLink(channel));
     } catch (err) {
@@ -83,56 +100,84 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
     }
   };
 
+  const choose = (next: Way) => {
+    setWay(next);
+    setNote(null);
+    if (next === 'share') void quick('messenger_share', (url) => navigator.share({ title: 'Pulsar Kids', text: message(url) }));
+    if (next === 'sms')
+      void quick('sms_native', (url) => {
+        // From the family's own phone: its messages app opens with the text in it (no SMS gateway of ours).
+        window.location.href = `sms:?&body=${encodeURIComponent(message(url))}`;
+      });
+    if (next === 'qr')
+      void quick('qr', (url) => {
+        const code = qrcode(0, 'M');
+        code.addData(url);
+        code.make();
+        setQr(code.createSvgTag({ cellSize: 5, margin: 2, scalable: true }));
+      });
+    if (next === 'copy')
+      void quick('copy_link', async (url) => {
+        await navigator.clipboard.writeText(message(url));
+        setCopied(true);
+      });
+  };
+
+  const ways: { id: Way; label: string }[] = [
+    ...(typeof navigator.share === 'function' ? [{ id: 'share' as const, label: t('gifts.parent.share') }] : []),
+    { id: 'sms', label: t('gifts.parent.sms') },
+    { id: 'qr', label: t('gifts.parent.qr') },
+    { id: 'mail', label: t('gifts.parent.mail') },
+    { id: 'copy', label: copied ? t('gifts.parent.copied') : t('gifts.parent.copy') },
+  ];
+
   return (
     <div className={styles.step}>
       <p className={styles.lead}>{t('gifts.parent.lead', { gift: gift.name })}</p>
-      <label className={styles.field}>
-        {t('gifts.parent.name')}
-        <input value={name} maxLength={60} autoComplete="off" onChange={(e) => setName(e.target.value)} />
-      </label>
-      <label className={styles.field}>
-        {t('gifts.parent.email')}
-        <input type="email" inputMode="email" value={email} maxLength={200} autoComplete="off" onChange={(e) => setEmail(e.target.value)} />
-      </label>
-      <Button block icon="✉️" disabled={busy || !email.includes('@')} onClick={() => void byEmail()}>
-        {t('gifts.parent.send')}
-      </Button>
-      {note && <p className={note.ok ? styles.ok : styles.note}>{note.text}</p>}
-      <p className={styles.or}>{t('gifts.parent.or')}</p>
-      <div className={styles.quick}>
-        <Button size="sm" variant="ghost" speak={false} onClick={quick('copy_link', async (url) => {
-          await navigator.clipboard.writeText(message(url));
-          setCopied(true);
-        })}>
-          {copied ? t('gifts.parent.copied') : t('gifts.parent.copy')}
-        </Button>
-        {typeof navigator.share === 'function' && (
-          <Button size="sm" variant="ghost" speak={false} onClick={quick('messenger_share', (url) => navigator.share({ title: 'Pulsar Kids', text: message(url) }))}>
-            {t('gifts.parent.share')}
-          </Button>
-        )}
-        <Button size="sm" variant="ghost" speak={false} onClick={quick('sms_native', (url) => {
-          // From the parents' own phone: its messages app opens with the text in it (no SMS gateway of ours).
-          window.location.href = `sms:?&body=${encodeURIComponent(message(url))}`;
-        })}>
-          {t('gifts.parent.sms')}
-        </Button>
-        <Button size="sm" variant="ghost" speak={false} onClick={quick('qr', (url) => {
-          const code = qrcode(0, 'M');
-          code.addData(url);
-          code.make();
-          setQr(code.createSvgTag({ cellSize: 5, margin: 2, scalable: true }));
-        })}>
-          {t('gifts.parent.qr')}
-        </Button>
+      {/* The title is a text of its own, not a <label> around the field: Tap-to-Read reads it (a label holding a field is a control). */}
+      <div className={styles.field}>
+        <span id={nameId} className={styles.label}>
+          {t('gifts.parent.name')}
+        </span>
+        <input aria-labelledby={nameId} value={name} maxLength={60} autoComplete="off" onChange={(e) => setName(e.target.value)} />
       </div>
-      {qr && (
+      <p className={styles.how}>{t('gifts.parent.how')}</p>
+      <div className={styles.ways}>
+        {ways.map((w) => (
+          <Button key={w.id} size="sm" variant={way === w.id ? 'primary' : 'ghost'} speak={false} onClick={() => choose(w.id)}>
+            {w.label}
+          </Button>
+        ))}
+      </div>
+      {way === 'mail' && (
+        <>
+          <div className={styles.field}>
+            <span id={emailId} className={styles.label}>
+              {t('gifts.parent.email')}
+            </span>
+            <input
+              aria-labelledby={emailId}
+              type="email"
+              inputMode="email"
+              value={email}
+              maxLength={200}
+              autoComplete="off"
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+          <Button block icon="✉️" disabled={busy || !email.includes('@')} onClick={() => void byEmail()}>
+            {t('gifts.parent.send')}
+          </Button>
+        </>
+      )}
+      {way === 'qr' && qr && (
         <figure className={styles.qr}>
           {/* The SVG is made here from our own link; nothing of anyone else's goes into it. */}
           <div className={styles.qrCode} dangerouslySetInnerHTML={{ __html: qr }} />
           <figcaption>{t('gifts.parent.qrHint')}</figcaption>
         </figure>
       )}
+      {note && <p className={note.ok ? styles.ok : styles.note}>{note.text}</p>}
     </div>
   );
 }

@@ -12,6 +12,7 @@
 //
 //   npm run stress               lists the words the dictionary does not know
 //   npm run stress -- <file>     and writes them to <file>, one per line
+//   npm run stress -- --texts <file>   every phrase the app says, as the voice gets it (stress marked)
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -118,10 +119,35 @@ export async function missingStress(server, texts) {
   return [...missing].sort((a, b) => a.localeCompare(b, 'uk'));
 }
 
+/**
+ * Every phrase as the cloud voice gets it — numbers in words, stress marked — one per line,
+ * sorted; a phrase whose reading differs from what is shown is written as «shown ⇒ said».
+ * The file to read through for words that could be stressed two ways.
+ */
+export async function readingLines(server, texts) {
+  const { uk } = await server.ssrLoadModule('/src/core/language/uk/index.ts');
+  const { spoken } = await server.ssrLoadModule('/src/core/language/marks.ts');
+  const lines = new Set();
+  for (const text of texts) {
+    const shown = spoken(text).replace(/\s+/g, ' ').trim();
+    if (!shown) continue;
+    const said = await uk.stress.stressed(uk.voiced(shown));
+    lines.add(said);
+  }
+  return [...lines].sort((a, b) => a.localeCompare(b, 'uk'));
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const server = await createServer({ root: GAME, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const texts = await saidTexts(server);
+    //   npm run stress -- --texts <file>   writes every phrase as the voice reads it
+    if (process.argv[2] === '--texts') {
+      const lines = await readingLines(server, texts);
+      writeFileSync(process.argv[3], lines.join('\n') + '\n');
+      console.log(`${lines.length} phrases as the voice reads them → ${relative(process.cwd(), process.argv[3])}`);
+      process.exit(0);
+    }
     const missing = await missingStress(server, texts);
     const out = process.argv[2];
     if (out) writeFileSync(out, missing.join('\n') + '\n');

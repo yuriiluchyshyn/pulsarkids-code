@@ -1,7 +1,7 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { Card, DragMatchPayload, LetterGridPayload, SpeechLang, TemplatePayload } from '@/core/game/templates/types';
-import { DEFAULT_LANG, language } from '@/core/language';
+import { DEFAULT_LANG, language, unmarked } from '@/core/language';
 import { own, say } from '@/core/language/marks';
 import { shuffle } from '@/core/utils/random';
 import { templateTask, type GameTasks, type TemplateGame } from '../shared/templateModule';
@@ -235,7 +235,9 @@ export function languageTasks(pack: LangPack): Record<string, GameTasks> {
   const upper = (s: string) => s.toLocaleUpperCase(lang);
 
   /** A text card read aloud in the pack's language. */
-  const word = (id: string, label: string, emoji?: string): Card => ({ id, label, emoji, speak: label, lang });
+  // A pack may write a word's stress where only the meaning settles it («замо́к» 🔒, not «за́мок» 🏰):
+  // the screen shows the word without the mark, the voice gets it (`core/language/stress.ts`).
+  const word = (id: string, label: string, emoji?: string): Card => ({ id: unmarked(id), label: unmarked(label), emoji, speak: label, lang });
   // A lone letter is read unpredictably: the voice gets its name in the pack's language («же», «ay», «żet»).
   const letterCard = (id: string, letter: string): Card => ({ id, label: upper(letter), speak: language(lang).letterName(letter), lang });
   /**
@@ -467,11 +469,11 @@ export function languageTasks(pack: LangPack): Record<string, GameTasks> {
       const set = withOthers(lead, assocs, 3, (a) => a.group);
       tasks.push(
         templateTask(
-          `assoc:${lead.a}|${lead.b}`,
+          unmarked(`assoc:${lead.a}|${lead.b}`),
           T.assocAsk(p),
           match(
             set.map((a) => ({ item: word(`a:${a.a}`, a.a, a.ea), slot: word(`b:${a.b}`, a.b, a.eb) })),
-            T.assocHint(p, lead.a, lead.b),
+            T.assocHint(p, unmarked(lead.a), unmarked(lead.b)),
           ),
           step,
         ),
