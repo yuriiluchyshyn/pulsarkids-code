@@ -8630,6 +8630,16 @@
         "Najpierw {step1}.",
         "Teraz {step2}, a dalej tak samo."
       ],
+      "walk": {
+        "one": "Zacznij od {a}.",
+        "up": "Dodać {b}: liczymy w górę o {by}.",
+        "downAdd": "Dodać {b} to liczyć w dół o {by}.",
+        "downSub": "Odjąć {b}: liczymy w dół o {by}.",
+        "upSub": "Odjąć {b} to liczyć w górę o {by}.",
+        "cross": "Przechodzimy przez zero i stajemy powyżej zera.",
+        "stay": "Cały czas jesteśmy powyżej zera.",
+        "reach": "Policz wszystkie kroki — gdzie się zatrzymasz?"
+      },
       "lift": {
         "one": "Winda stoi na piętrze {a}.",
         "up": "Dodać {b}: jedziemy w górę o {by}.",
@@ -8637,27 +8647,35 @@
         "downSub": "Odjąć {b}: jedziemy w dół o {by}.",
         "upSub": "Odjąć {b} to zabrać zjazd, więc jedziemy w górę o {by}.",
         "cross": "Winda minie wejście, czyli zero, i zatrzyma się {side}.",
-        "stay": "Winda nie minie wejścia i zatrzyma się {side}.",
+        "stay": "Winda cały czas zostaje {side}.",
         "where": "Gdzie zatrzyma się winda? Znajdź to piętro wśród kart.",
         "above": "nad ziemią",
-        "below": "pod ziemią"
+        "below": "pod ziemią",
+        "rides": "Jedziemy po kolei: {list}.",
+        "rideUp": "w górę o {by}",
+        "rideDown": "w dół o {by}"
       },
       "chainScene": {
         "first": "Zaczynamy od {a}.",
         "next": "Teraz {expr}, wychodzi {r}.",
-        "last": "Na koniec {expr}. Znajdź, co wyjdzie."
+        "last": "Na koniec {expr}. Znajdź, co wyjdzie.",
+        "steps": "Dalej po kolei: {list}."
+      },
+      "exprLook": {
+        "brackets": "Nawiasy mówią: to, co w nich, liczymy najpierw.",
+        "order": "Tu jest mnożenie albo dzielenie: liczymy je najpierw."
       },
       "signs": {
         "lines": [
           "Najpierw liczymy bez minusów: {line}.",
           "Minusów w przykładzie: {count}. {rule}",
-          "Zatem wynik jest {result}."
+          "Policz {line} i szukaj takiej karty {result}."
         ],
         "rules": {
           "even": "Parzysta liczba minusów — wynik jest dodatni.",
           "odd": "Nieparzysta — wynik jest ujemny.",
-          "plus": "dodatni",
-          "minus": "ujemny"
+          "plus": "bez minusa",
+          "minus": "z minusem"
         }
       },
       "decAdd": [

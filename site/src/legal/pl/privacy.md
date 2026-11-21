@@ -62,7 +62,7 @@ Gra nie używa reklamowych ani analitycznych plików cookie. Publiczna strona us
 | _fbp, _fbc | Cookie, pulsarkids.com | Piksel Meta: identyfikator przeglądarki i kliknięcie reklamy, z którego przyszedł odwiedzający; ustawiane tylko, gdy piksel jest dozwolony, i usuwane po jego wyłączeniu | 90 dni |
 | _ga, _ga_… | Cookie, pulsarkids.com | Google Analytics: identyfikator przeglądarki i jej sesja; ustawiane tylko, gdy jest to dozwolone, i usuwane po wyłączeniu | Do 13 miesięcy |
 | pulsar-consent-v1 | Pamięć lokalna, strona | Odpowiedź na pytanie o piksel Meta i Google Analytics | Do zmiany lub wyczyszczenia |
-| pulsar-sheets-unlocked-v1 | Pamięć lokalna, strona | Że na tym urządzeniu już zostawiono e-mail do kart pracy (lub poszło się zakładać konto), żeby nie pytać ponownie | Do wyczyszczenia |
+| pulsar-sheets-unlocked-v1 | Pamięć lokalna, strona | Że na tym urządzeniu już zostawiono e-mail do kart pracy, żeby nie pytać ponownie (wystarczy też zalogowane konto) | Do wyczyszczenia |
 | pulsar-device-v1, pulsar-analytics-session-v1 | Pamięć lokalna i pamięć sesji, gra | Losowy identyfikator urządzenia (żeby pamiętać szybki dostęp i liczyć statystyki gry) i numer bieżącej sesji statystyk | Identyfikator do wyczyszczenia w przeglądarce; sesja do zamknięcia karty |
 | wonderkids-auth-v1 | Pamięć lokalna, gra | Utrzymuje zalogowanie rodzica lub dziecka | Do wylogowania, najdłużej 30 dni |
 | pulsar-lang-v1, pulsar-availability-v1, wk-last-theme-v1, wk-outro-v1 | Pamięć lokalna, gra i strona | Wybrany język, gry dostępne w danym kraju, ostatni motyw (na ekran ładowania), ostatnio opowiedziana ciekawostka | Do wyczyszczenia w przeglądarce; wszystko poza językiem także przy wylogowaniu |

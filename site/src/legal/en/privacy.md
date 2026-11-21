@@ -62,7 +62,7 @@ The game uses no advertising and no analytics cookies. The public site sets adve
 | _fbp, _fbc | Cookies, pulsarkids.com | The Meta pixel: the browser's identifier and the ad click it came from; set only while the pixel is allowed, removed when it is turned off | 90 days |
 | _ga, _ga_… | Cookies, pulsarkids.com | Google Analytics: the browser's identifier and its session; set only while allowed, removed when turned off | Up to 13 months |
 | pulsar-consent-v1 | Local storage, site | The answer to the question about the Meta pixel and Google Analytics | Until changed or cleared |
-| pulsar-sheets-unlocked-v1 | Local storage, site | That an email for the worksheets was already left on this device (or the visitor went to make an account), so as not to ask again | Until cleared |
+| pulsar-sheets-unlocked-v1 | Local storage, site | That an email for the worksheets was already left on this device, so as not to ask again (a signed-in account is enough too) | Until cleared |
 | pulsar-device-v1, pulsar-analytics-session-v1 | Local storage and session storage, game | A random identifier of the device (to remember quick access and to count the game's statistics) and the number of the current statistics session | The identifier until cleared in the browser; the session until the tab is closed |
 | wonderkids-auth-v1 | Local storage, game | Keeps the parent or the child signed in | Until sign-out, 30 days at most |
 | pulsar-lang-v1, pulsar-availability-v1, wk-last-theme-v1, wk-outro-v1 | Local storage, game and site | The chosen language, which games are offered in the country, the last theme (for the loading screen), which fact was told last | Until cleared in the browser; all but the language also at sign-out |

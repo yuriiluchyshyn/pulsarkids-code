@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { adminApi } from '@/core/account/api/client';
 import { AccountsPage } from './AccountsPage';
 import { FeedbackPage } from './FeedbackPage';
+import { LeadsPage } from './LeadsPage';
 import { LinksPage } from './LinksPage';
 import { OffersPage } from './OffersPage';
 import { PromoCodesPage } from './PromoCodesPage';
@@ -93,6 +94,7 @@ export function AdminPage() {
       <Routes>
         <Route index element={<AccountsPage adminKey={adminKey} />} />
         <Route path="feedback" element={<FeedbackPage adminKey={adminKey} />} />
+        <Route path="leads" element={<LeadsPage adminKey={adminKey} />} />
         <Route path="links" element={<LinksPage adminKey={adminKey} />} />
         <Route path="offers" element={<OffersPage adminKey={adminKey} />} />
         <Route path="promocodes" element={<PromoCodesPage adminKey={adminKey} />} />

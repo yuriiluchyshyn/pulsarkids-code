@@ -54,6 +54,8 @@ const CARDS: SubCategory[] = [
     steps: arithmeticSteps('add'),
     difficulty: [1, 3],
     tasksPerLevel: 10,
+    /** The last rung of hints leaves four answers of nine (the owner, 2026-11-21). */
+    hintAnswersLeft: 4,
     mechanics: Mechanics.GridChoice,
   },
   {
@@ -65,6 +67,8 @@ const CARDS: SubCategory[] = [
     steps: arithmeticSteps('sub'),
     difficulty: [1, 3],
     tasksPerLevel: 10,
+    /** The last rung of hints leaves four answers of nine (the owner, 2026-11-21). */
+    hintAnswersLeft: 4,
     mechanics: Mechanics.GridChoice,
   },
   {
@@ -76,6 +80,8 @@ const CARDS: SubCategory[] = [
     steps: arithmeticSteps('mul'),
     difficulty: [2, 3],
     tasksPerLevel: 10,
+    /** The last rung of hints leaves four answers of nine (the owner, 2026-11-21). */
+    hintAnswersLeft: 4,
     mechanics: Mechanics.GridChoice,
   },
   {
@@ -87,6 +93,8 @@ const CARDS: SubCategory[] = [
     steps: arithmeticSteps('div'),
     difficulty: [2, 3],
     tasksPerLevel: 10,
+    /** The last rung of hints leaves four answers of nine (the owner, 2026-11-21). */
+    hintAnswersLeft: 4,
     mechanics: Mechanics.GridChoice,
   },
   {
@@ -98,6 +106,8 @@ const CARDS: SubCategory[] = [
     steps: arithmeticSteps('mixed'),
     difficulty: [1, 3],
     tasksPerLevel: 10,
+    /** The last rung of hints leaves four answers of nine (the owner, 2026-11-21). */
+    hintAnswersLeft: 4,
     mechanics: Mechanics.GridChoice,
   },
   {
@@ -113,6 +123,8 @@ const CARDS: SubCategory[] = [
     // Fractions start at school age and go on to negative ones: 6–10 (★★–★★★).
     difficulty: [2, 3],
     tasksPerLevel: 10,
+    /** The last rung of hints leaves four answers of nine (the owner, 2026-11-21). */
+    hintAnswersLeft: 4,
     mechanics: [Mechanics.GridChoice, Mechanics.PiePaint],
     hasText: true,
   },

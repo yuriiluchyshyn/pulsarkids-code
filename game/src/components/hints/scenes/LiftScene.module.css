@@ -1,6 +1,6 @@
 /* The elevator of the negative numbers, drawn in SVG (`LiftScene.tsx`). */
 .lift {
-  width: clamp(190px, 62vw, 260px);
+  width: clamp(240px, 78vw, 320px);
   height: auto;
   overflow: visible;
 }
@@ -20,8 +20,8 @@
 }
 
 .floor {
-  stroke: color-mix(in srgb, var(--surface-ink) 22%, transparent);
-  stroke-width: 1;
+  stroke: color-mix(in srgb, var(--surface-ink) 40%, transparent);
+  stroke-width: 1.5;
 }
 
 /* The entrance — zero — is the one floor drawn in green. */
@@ -31,13 +31,13 @@
 }
 
 .number {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   fill: var(--surface-ink);
 }
 
 .zero {
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 900;
   fill: #15803d;
 }
@@ -49,7 +49,7 @@
 }
 
 .passenger {
-  font-size: 16px;
+  font-size: 18px;
 }
 
 /* A ride up is warm, a ride down is cool — and the arrow's own shape says it as well, so colour is never the only sign. */
@@ -86,7 +86,7 @@
 
 .upText,
 .downText {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 900;
 }
 

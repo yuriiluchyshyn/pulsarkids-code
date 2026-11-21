@@ -15,13 +15,14 @@ import { CardRows } from './CardRows';
  * unless the task brings a counting model (`payload.counting`), a picture
  * of its clues (`payload.clue`) or a ladder of hints (`payload.hints`): then
  * every answer stays, and the card a rung names blinks while it is said — unless the ladder says which rung
- * takes answers off (`hintsTrim`: half of the others, then all but the right one).
+ * takes answers off (`hintsTrim`: half of the others, then all but the right one) or the game's config says how many
+ * answers its last rung leaves (`answersLeft` ← `SubCategory.hintAnswersLeft`).
  * When the task has an unknown drawn in it (the «?» of a sum, the ❓ of a word
  * problem) and the answers are plain numbers, the right one flies into it.
  * A task that stands on a rule (`payload.lesson`: the order of operations,
  * brackets) teaches it the first time, and again when its trap is tapped.
  */
-export function GridChoiceLayout({ task, payload, callbacks, hintActive, hintRung = -1 }: LayoutProps<GridChoicePayload>) {
+export function GridChoiceLayout({ task, payload, callbacks, hintActive, hintRung = -1, answersLeft }: LayoutProps<GridChoicePayload>) {
   const { options, correctId, cols } = payload;
   const lesson = useRuleLesson(task, callbacks);
   const [solved, setSolved] = useState(false);
@@ -36,25 +37,27 @@ export function GridChoiceLayout({ task, payload, callbacks, hintActive, hintRun
   const strength: Record<NonNullable<HintTrim>, number> = { half: 1, two: 2, answer: 3 };
   const trim =
     payload.hintsTrim?.slice(0, hintRung + 1).reduce<HintTrim>((most, t) => (t && (!most || strength[t] > strength[most]) ? t : most), null) ?? null;
+  // The right one and `n − 1` others — those not tried yet first, so what stays is still a choice to make.
+  const keep = (n: number): Set<string | undefined> => {
+    const others = options.filter((o) => o.id !== correctId);
+    const ordered = [...others.filter((o) => !tried.includes(o.id)), ...others.filter((o) => tried.includes(o.id))];
+    return new Set([correctId, ...ordered.slice(0, Math.max(0, n - 1)).map((o) => o.id)]);
+  };
+  const lastRung = Boolean(payload.hints?.length) && hintRung >= (payload.hints?.length ?? 0) - 1;
   const kept = useMemo(() => {
     if (payload.hintsTrim) {
       if (!hintActive || !trim) return null;
       if (trim === 'answer') return new Set([correctId]);
-      if (trim === 'two') {
-        // The right one and one other — one not tried yet, so the choice is still a real one.
-        const other = options.find((o) => o.id !== correctId && !tried.includes(o.id)) ?? options.find((o) => o.id !== correctId);
-        return new Set([correctId, other?.id]);
-      }
-      // Half of the others go — the ones already tried first, so what stays is still a choice to make.
-      const others = options.filter((o) => o.id !== correctId);
-      const ordered = [...others.filter((o) => !tried.includes(o.id)), ...others.filter((o) => tried.includes(o.id))];
-      return new Set([correctId, ...ordered.slice(0, Math.floor(others.length / 2)).map((o) => o.id)]);
+      if (trim === 'two') return keep(2);
+      // Half of the others go.
+      return keep(1 + Math.floor((options.length - 1) / 2));
     }
-    // A task with something to count, a clue picture or a ladder of hints keeps every answer: that is the help.
-    if (!hintActive || payload.counting || payload.clue || payload.hints?.length) return null;
-    const other = options.find((o) => o.id !== correctId && !tried.includes(o.id)) ?? options.find((o) => o.id !== correctId);
-    return new Set([correctId, other?.id]);
-  }, [hintActive, trim]); // eslint-disable-line react-hooks/exhaustive-deps
+    // The game's config says how many answers its last rung leaves (`SubCategory.hintAnswersLeft`); the rungs before keep all.
+    if (payload.hints?.length) return hintActive && lastRung && answersLeft && answersLeft < options.length ? keep(answersLeft) : null;
+    // A task with something to count or a clue picture keeps every answer: that is the help.
+    if (!hintActive || payload.counting || payload.clue) return null;
+    return keep(2);
+  }, [hintActive, trim, lastRung, answersLeft]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (id: string, button: HTMLElement) => {
     if (solved) return;

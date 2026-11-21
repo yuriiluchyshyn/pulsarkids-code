@@ -25,6 +25,8 @@ export interface GameConfig {
   publish_date: string | null;
   steps_count_default: number;
   mechanics_type: MechanicsType | null;
+  /** Answers left on a tap-the-answer board when the last rung of hints is open; null — all stay. */
+  hint_answers_left: number | null;
   assets: { icon: string };
 }
 
@@ -69,6 +71,7 @@ export function toGameConfig(module: LearningModule, sub: SubCategory): GameConf
     publish_date: sub.publishDate ?? null,
     steps_count_default: tasksPerLevel(sub),
     mechanics_type: mechanics ?? null,
+    hint_answers_left: sub.hintAnswersLeft ?? null,
     assets: { icon: sub.icon },
   };
 }

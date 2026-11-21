@@ -132,7 +132,16 @@ function valueOfCard(id) {
  * The pictures a help is drawn on are read by a child as the truth, so each is
  * measured against the task's own answer and against arithmetic.
  */
-function checkScene(scene, p, what) {
+function checkScene(scene, p, what, beats = p.help?.beats ?? p.hints ?? []) {
+  // A ladder folds the beats in between into one rung: its stages are those of the beats, in order, from the first to the last.
+  const inOrder = (stages, msg) => {
+    // A rung that only says where to look brings out no stage of its own.
+    const shows = beats.map((b) => b.show).filter(Boolean);
+    if (shows.length === stages.length) return assert.deepEqual(shows, stages, msg);
+    const at = shows.map((x) => stages.indexOf(x));
+    // A first rung with no stage of its own leaves the scene on its first stage.
+    assert.ok((at[0] === 0 || !beats[0]?.show) && at[at.length - 1] === stages.length - 1 && at.every((i, k) => i >= 0 && (k === 0 || i > at[k - 1])), msg);
+  };
   switch (scene.kind) {
     case 'strips': {
       const [one, two] = scene.same ? [scene.same.a, scene.same.b] : [scene.a, scene.b];
@@ -149,8 +158,7 @@ function checkScene(scene, p, what) {
       // The strips end on the answer the board asks for, and on no simpler one of their own.
       const end = scene.reduced ?? scene.total;
       assert.ok(Math.abs(end.n / end.d - valueOfCard(p.correctId)) < 1e-6, `${what}: the strips end on ${end.n}/${end.d}, and the board wants ${p.correctId}`);
-      const shows = p.help.beats.map((b) => b.show);
-      assert.deepEqual(shows, STRIP_STAGES.filter((s) => (s !== 'cut' || scene.same) && (s !== 'reduced' || scene.reduced)), `${what}: a beat to every stage of the strips, in order`);
+      inOrder(STRIP_STAGES.filter((s) => (s !== 'cut' || scene.same) && (s !== 'reduced' || scene.reduced)), `${what}: a beat to every stage of the strips, in order`);
       break;
     }
     case 'divisible': {
@@ -203,13 +211,13 @@ function checkScene(scene, p, what) {
       assert.equal(end, valueOfCard(p.correctId), `${what}: the lift ends on ${end}, and the board wants ${p.correctId}`);
       assert.ok(scene.moves.length >= 1 && scene.moves.every((m) => m !== 0), `${what}: a ride of no floors`);
       assert.ok(Number.isInteger(scene.den) && scene.den >= 1, `${what}: floors cut into ${scene.den}`);
-      assert.deepEqual(p.help.beats.map((b) => b.show), ['start', ...scene.moves.map((_, i) => `move${i + 1}`), 'end'], `${what}: a beat to every stage of the lift, in order`);
+      inOrder(['start', ...scene.moves.map((_, i) => `move${i + 1}`), 'end'], `${what}: a beat to every stage of the lift, in order`);
       break;
     }
     case 'chain': {
       assert.ok(scene.steps.length >= 2, `${what}: stepping stones for fewer than three numbers`);
       assert.deepEqual(scene.steps.map((s) => s.to === '?'), scene.steps.map((_, i) => i === scene.steps.length - 1), `${what}: only the last stone is a question`);
-      assert.deepEqual(p.help.beats.map((b) => b.show), ['start', ...scene.steps.map((_, i) => `step${i + 1}`)], `${what}: a beat to every stone, in order`);
+      inOrder(['start', ...scene.steps.map((_, i) => `step${i + 1}`)], `${what}: a beat to every stone, in order`);
       break;
     }
     case 'columns': {
@@ -229,19 +237,19 @@ function checkScene(scene, p, what) {
         pass = next;
       }
       assert.equal(pass, 0, `${what}: a carry out of the last column`);
-      assert.deepEqual(p.help.beats.map((b) => b.show), ['numbers', 'place', 'all'], `${what}: a beat to every stage of the columns, in order`);
+      inOrder(['numbers', 'place', 'all'], `${what}: a beat to every stage of the columns, in order`);
       break;
     }
     case 'rows': {
-      assert.ok(scene.rows.length === p.help.beats.length && scene.rows.length >= 2, `${what}: a line to every beat`);
-      assert.deepEqual(p.help.beats.map((b) => b.show), scene.rows.map((_, i) => `row${i + 1}`), `${what}: a beat to every line, in order`);
+      assert.ok(scene.rows.length >= 2 && scene.rows.length >= beats.filter((b) => b.show).length, `${what}: a line to every beat`);
+      inOrder(scene.rows.map((_, i) => `row${i + 1}`), `${what}: a beat to every line, in order`);
       assert.ok(scene.rows.every((row) => row.length > 0 && row.every((piece) => piece.text !== '')), `${what}: an empty line or piece`);
       break;
     }
     case 'signs': {
       // The sign the badges end on is the sign of the answer on the board.
       assert.equal(scene.aNegative !== scene.bNegative, p.correctId.startsWith('-'), `${what}: the badges make a sign other than the answer's ${p.correctId}`);
-      assert.deepEqual(p.help.beats.map((b) => b.show), ['numbers', 'rule', 'sign'], `${what}: a beat to every stage of the signs, in order`);
+      inOrder(['numbers', 'rule', 'sign'], `${what}: a beat to every stage of the signs, in order`);
       break;
     }
     default:
@@ -260,7 +268,9 @@ function checkHelp(task, fillScript, written) {
   if (p.hints) {
     // A ladder of hints: every rung its own sentence, the earlier ones never giving the answer away by blinking it.
     checkScript({ beats: p.hints, ...(p.hintsScene ? { scene: p.hintsScene } : {}) }, p, 'hints', fillScript);
-    if (p.hintsScene && ['clock', 'day'].includes(p.hintsScene.kind)) checkScene(p.hintsScene, p, `hints/${p.hintsScene.kind}`);
+    if (p.hintsScene && ['clock', 'day', 'strips', 'lift', 'chain', 'columns', 'rows', 'signs'].includes(p.hintsScene.kind)) checkScene(p.hintsScene, p, `hints/${p.hintsScene.kind}`, p.hints);
+    // The elevator is for an answer below zero only (the owner, 2026-11-21).
+    if (p.hintsScene?.kind === 'lift') assert.ok(valueOfCard(p.correctId) < 0, `hints/lift: the answer ${p.correctId} is at or above zero`);
     if (p.hintsTrim) {
       assert.equal(p.hintsTrim.length, p.hints.length, 'hints: a trim to every rung');
       assert.ok(p.template === 'UI_GRID_CHOICE', 'hints: only a tap-the-answer board takes answers off');

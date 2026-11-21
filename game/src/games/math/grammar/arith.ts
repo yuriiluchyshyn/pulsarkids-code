@@ -5,7 +5,7 @@ import { say } from '@/core/language/marks';
 import { borrowPlace, carryPlace, digitsUp, isPowerOfTen, lcm, partsOf, quotientParts, stripped, trailingZeros, type HintKind } from '../arithmetic/facts';
 import { abs, placesOf, steps, termOf, value, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
 import type { Game } from '../arithmetic/options';
-import type { RowPiece } from '@/core/game/hints/types';
+import type { HintScene, RowPiece } from '@/core/game/hints/types';
 import { columnsOf } from '../arithmetic/columns';
 import type { ExprStep, Piece } from '../arithmetic/expr';
 import type { ArithTexts, ExprBoard, SceneScript } from './types';
@@ -193,7 +193,10 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
           });
         }
         const q = Math.abs(answer.q.n);
-        return rungs(kind, game, { ...common, parts: quotientParts(q).map((v) => v * B).join(' + ') });
+        const cut = quotientParts(q);
+        // A one-digit share has no handy parts to cut into: it is shared out into equal groups instead.
+        if (cut.length < 2) return rungs('groups', game, common);
+        return rungs(kind, game, { ...common, parts: cut.map((v) => v * B).join(' + ') });
       }
       case 'share':
         return rungs(kind, game, common);
@@ -205,6 +208,14 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         const step1 = `${word(x)} ${SIGN[first.op]} ${first.next.n < 0 ? `(${word(sum.terms[1])})` : word(sum.terms[1])} = ${word(asTerm(first.after, like))}`;
         const step2 = `${word(asTerm(second.before, like))} ${SIGN[second.op]} ${second.next.n < 0 ? `(${word(sum.terms[2])})` : word(sum.terms[2])}`;
         return rungs(kind, game, { ...common, step1, step2 });
+      }
+      case 'walk': {
+        // A minus that ends at or above zero: steps up and down, said in words (no picture).
+        const walk = J.hints.walk as Record<string, string>;
+        const goes = game === 'add' ? (y.q.n >= 0 ? 'up' : 'downAdd') : y.q.n >= 0 ? 'downSub' : 'upSub';
+        const holes = { a: word(x), b: word(y), by: word(asTerm(abs(y.q), y.kind)) };
+        const last = answer.q.n === 0 ? 'reach' : x.q.n < 0 ? 'cross' : 'stay';
+        return [fill(walk.one, holes), fill(walk[goes], holes), walk[last]];
       }
       case 'lift': {
         const lift = J.hints.lift as Record<string, string>;
@@ -307,6 +318,8 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
     ];
 
     const J2 = J.hints.chainScene as Record<string, string>;
+    // The first rung only says where to look: the brackets, or the × and ÷ that go first.
+    const look = (J.hints.exprLook as Record<string, string>)[pieces.some((p) => p.kind === 'open') ? 'brackets' : 'order'];
     const operand = (t: Term): string => (t.q.n < 0 ? say(`(${shown(t)})`, spoken(t)) : word(t));
     const beats = steps.map((s, i) => {
       const expr = `${word(s.left)} ${SIGN[s.op]} ${operand(s.right)}`;
@@ -324,7 +337,8 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         return t.kind === 'frac' && t.q.n > 0 ? fraction(t.q.n, t.q.d, tone) : piece(numText(t, after(s.row, i)), tone);
       }),
     );
-    return { prompt, glyphs: board, scene: { kind: 'rows', rows }, beats, shows: steps.map((_, i) => `row${i + 1}`) };
+    // The look rung brings out no line of its own: the first line stands from the start ('' — no stage).
+    return { prompt, glyphs: board, scene: { kind: 'rows', rows }, beats: [look, ...beats], shows: ['', ...steps.map((_, i) => `row${i + 1}`)] };
   }
 
   /** A fraction piece of a line: the top over the bottom, as school writes it. */
@@ -482,8 +496,8 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
 
   /**
    * The picture that explains a sum, with a line to say for each of its stages (`shows`, one per line): the elevator
-   * for what is added and taken away below zero and for a long line of adding, stepping stones for a long line of
-   * multiplying and sharing, the badges of the signs for a product or a share with a minus. Others have none.
+   * for what is added and taken away when the answer is below zero (a short sum or a long line), stepping stones for
+   * any other long line, the badges of the signs for a product or a share with a minus. Others have none.
    */
   function scene(game: Game, kind: HintKind, sum: Sum, answer: Term): SceneScript | undefined {
     const { terms, ops } = sum;
@@ -504,7 +518,9 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         shows: ['numbers', 'rule', 'sign'],
       };
     }
-    if (kind === 'lift' || (kind === 'chain' && addLike)) {
+    // The elevator only for an answer below zero (the owner, 2026-11-21): any other line of adding walks the
+    // stepping stones, where every step and every number in between is written out.
+    if (kind === 'lift' || (kind === 'chain' && addLike && answer.q.n < 0)) {
       const lift = J.hints.lift as Record<string, string>;
       // Floors in fractions, unless a decimal is among the numbers: then in decimals (a fraction with a short decimal is told so).
       const decimals = terms.some((t) => t.kind === 'dec');
@@ -521,8 +537,21 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         return fill(lift[goes(op, t)], { b: word(t), by: word(asTerm(abs(t.q), t.kind)) });
       });
       const last = kind === 'lift' ? fill(lift[crosses ? 'cross' : 'stay'], { side }) : lift.where;
+      const scene: HintScene = { kind: 'lift', start: value(x.q), moves, den, fractions, comma: how.comma };
+      // Three rides or more are one short line — up so much, down so much — not a sentence each.
+      if (moves.length >= 3) {
+        const list = ops.map((_, i) => {
+          const t = terms[i + 1];
+          return fill(lift[moves[i] > 0 ? 'rideUp' : 'rideDown'], { by: word(asTerm(abs(t.q), t.kind)) });
+        });
+        return {
+          scene,
+          beats: [fill(lift.one, { a: word(x) }), fill(lift.rides, { list: list.join(', ') }), last].map(withSigns),
+          shows: ['start', `move${moves.length}`, 'end'],
+        };
+      }
       return {
-        scene: { kind: 'lift', start: value(x.q), moves, den, fractions, comma: how.comma },
+        scene,
         beats: [fill(lift.one, { a: word(x) }), ...rides, last].map(withSigns),
         shows: ['start', ...ops.map((_, i) => `move${i + 1}`), 'end'],
       };
@@ -536,13 +565,23 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
       const all = steps(sum);
       const bracketed = (t: Term): string => (t.q.n < 0 ? `(${shown(t)})` : shown(t));
       const stones = all.map((s, i) => ({ sign: SIGN[s.op], by: bracketed(terms[i + 1]), to: i === all.length - 1 ? '?' : shown(asTerm(s.after, like)) }));
-      const says = all.map((s, i) => {
+      const exprOf = (s: (typeof all)[number], i: number): string => {
         const t = terms[i + 1];
-        const expr = `${word(asTerm(s.before, like))} ${SIGN[s.op]} ${t.q.n < 0 ? `(${word(t)})` : word(t)}`;
-        return fill(J2[i === all.length - 1 ? 'last' : 'next'], { expr, r: word(asTerm(s.after, like)) });
-      });
+        return `${word(asTerm(s.before, like))} ${SIGN[s.op]} ${t.q.n < 0 ? `(${word(t)})` : word(t)}`;
+      };
+      const says = all.map((s, i) => fill(J2[i === all.length - 1 ? 'last' : 'next'], { expr: exprOf(s, i), r: word(asTerm(s.after, like)) }));
+      const scene: HintScene = { kind: 'chain', start: shown(x), steps: stones };
+      // Two steps or more before the last are one short line of sums, not a sentence each.
+      if (all.length >= 3) {
+        const between = all.slice(0, -1).map((s, i) => `${exprOf(s, i)} = ${word(asTerm(s.after, like))}`);
+        return {
+          scene,
+          beats: [fill(J2.first, { a: word(x) }), fill(J2.steps, { list: between.join('; ') }), says[says.length - 1]].map(withSigns),
+          shows: ['start', `step${all.length - 1}`, `step${all.length}`],
+        };
+      }
       return {
-        scene: { kind: 'chain', start: shown(x), steps: stones },
+        scene,
         beats: [fill(J2.first, { a: word(x) }), ...says].map(withSigns),
         shows: ['start', ...all.map((_, i) => `step${i + 1}`)],
       };

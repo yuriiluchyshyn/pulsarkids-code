@@ -8028,6 +8028,16 @@
         "First {step1}.",
         "Now {step2}, and carry on the same way."
       ],
+      "walk": {
+        "one": "Start at {a}.",
+        "up": "Add {b}: count up {by}.",
+        "downAdd": "Adding {b} means counting down {by}.",
+        "downSub": "Subtract {b}: count down {by}.",
+        "upSub": "Subtracting {b} means counting up {by}.",
+        "cross": "We step over zero and stop above it.",
+        "stay": "We stay above zero all the way.",
+        "reach": "Count every step — where do you stop?"
+      },
       "lift": {
         "one": "The elevator is on floor {a}.",
         "up": "Add {b}: go up {by} floors.",
@@ -8035,27 +8045,35 @@
         "downSub": "Subtract {b}: go down {by} floors.",
         "upSub": "Subtracting {b} takes a ride down away, so go up {by} floors.",
         "cross": "The elevator passes the entrance, zero, and stops {side}.",
-        "stay": "The elevator does not cross the entrance and stops {side}.",
+        "stay": "The elevator stays {side} all the way.",
         "where": "Where will the elevator stop? Find that floor among the cards.",
         "above": "above ground",
-        "below": "below ground"
+        "below": "below ground",
+        "rides": "Ride in turn: {list}.",
+        "rideUp": "up {by}",
+        "rideDown": "down {by}"
       },
       "chainScene": {
         "first": "We start with {a}.",
         "next": "Now {expr}, which gives {r}.",
-        "last": "Finally {expr}. Find what comes out."
+        "last": "Finally {expr}. Find what comes out.",
+        "steps": "Then in turn: {list}."
+      },
+      "exprLook": {
+        "brackets": "Brackets say: work out what is inside them first.",
+        "order": "There is times or divided by here: that comes first."
       },
       "signs": {
         "lines": [
           "First work it out without the minuses: {line}.",
           "There are {count} minus signs in this sum. {rule}",
-          "So the answer is {result}."
+          "Work out {line} and find that card {result}."
         ],
         "rules": {
           "even": "An even number of minuses makes the answer positive.",
           "odd": "An odd number makes it negative.",
-          "plus": "positive",
-          "minus": "negative"
+          "plus": "with no minus",
+          "minus": "with a minus"
         }
       },
       "decAdd": [

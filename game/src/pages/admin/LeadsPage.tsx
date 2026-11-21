@@ -11,7 +11,7 @@ function csvOf(leads: SheetLead[]): string {
 }
 
 /**
- * `/admin/reports/leads` — the addresses parents left on the site to print the worksheets
+ * `/admin/leads` («📩 Аркуші: пошта», a section of its own) — the addresses parents left on the site to print the worksheets
  * (`site/src/scripts/sheet-gate.ts`), newest first, with where they were left and where the visitor came from.
  */
 export function LeadsPage({ adminKey }: { adminKey: string }) {

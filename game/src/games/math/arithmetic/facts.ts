@@ -19,6 +19,7 @@ export type HintKind =
   | 'share'
   | 'chain'
   | 'lift'
+  | 'walk'
   | 'signs'
   | 'decAdd'
   | 'decMul'
@@ -84,7 +85,7 @@ export function partsOf(n: number): { place: number; digit: number; value: numbe
 
 const whole = (t: Term): number | null => (isInt(t.q) ? Math.abs(t.q.n) : null);
 
-/** Does the sum, as the child sees it, ever go below zero? Then the lift helps. */
+/** Is there a number below zero in the sum or its answer? (The lift itself is only for an answer below zero.) */
 export const hasNegatives = (sum: Sum, answer: Ratio): boolean => sum.terms.some((t) => t.q.n < 0) || answer.n < 0;
 
 /**
@@ -96,7 +97,9 @@ export function classify(game: Game, sum: Sum, answer: Term): HintKind {
   if (terms.length > 2) return 'chain';
   const [x, y] = terms;
   const addLike = game === 'add' || game === 'sub';
-  if (hasNegatives(sum, answer.q)) return addLike ? 'lift' : 'signs';
+  // The elevator only when the answer is below zero (the owner, 2026-11-21); a minus that ends at or above zero is
+  // told in steps up and down, with no picture.
+  if (hasNegatives(sum, answer.q)) return addLike ? (answer.q.n < 0 ? 'lift' : 'walk') : 'signs';
   const dec = terms.some((t) => t.kind === 'dec');
   const frac = terms.some((t) => t.kind === 'frac' || t.kind === 'mixed');
   if (dec && frac) return 'convert';

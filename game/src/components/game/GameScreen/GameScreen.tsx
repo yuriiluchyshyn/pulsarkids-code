@@ -224,7 +224,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
           <CuesHiddenProvider value={session.cuesHidden}>
             <PauseProvider value={setLessonOpen}>
               <HeldBoard held={held} onHeldTap={helpHeld ? attention.nudge : attention.listen}>
-                <GameView key={session.index} task={task} callbacks={callbacks} hintActive={session.hintActive} hintRung={session.hintRung} />
+                <GameView key={session.index} task={task} callbacks={callbacks} hintActive={session.hintActive} hintRung={session.hintRung} answersLeft={sub?.hintAnswersLeft} />
               </HeldBoard>
             </PauseProvider>
           </CuesHiddenProvider>

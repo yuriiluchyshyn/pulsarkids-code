@@ -12,6 +12,7 @@ export const SECTIONS: { path: string; icon: string; label: string }[] = [
   { path: '/admin', icon: '👨‍👩‍👧', label: 'Акаунти' },
   { path: '/admin/feedback', icon: '✉️', label: 'Звернення' },
   { path: '/admin/mail', icon: '📬', label: 'Пошта' },
+  { path: '/admin/leads', icon: '📩', label: 'Аркуші: пошта' },
   { path: '/admin/links', icon: '🔗', label: 'Посилання' },
   { path: '/admin/offers', icon: '🎟️', label: 'Офери' },
   { path: '/admin/promocodes', icon: '🎫', label: 'Промокоди' },

@@ -149,6 +149,8 @@ export interface GameViewProps<TPayload = unknown> {
   hintActive: boolean;
   /** Which rung of the task's ladder of hints is open (`payload.hints`): −1 — none yet. */
   hintRung?: number;
+  /** The game's `hintAnswersLeft`: how many answers the board keeps once the last rung is open. */
+  answersLeft?: number;
 }
 
 /** `path`: steps of rising difficulty. `free`: open play, no levels. */
@@ -270,6 +272,12 @@ export interface SubCategory {
   tasksPerLevel: number;
   /** UI template(s) the game is built on. */
   mechanics?: MechanicsType | MechanicsType[];
+  /**
+   * How many answers a tap-the-answer board leaves on the LAST rung of a task's ladder of hints (the right one among
+   * them) — the earlier rungs never take any away (`ПРАВИЛА_ІГОР.md` §4). Absent: every answer stays. A task that
+   * brings its own `hintsTrim` follows that instead. The board reads it from the shell (`GameViewProps.answersLeft`).
+   */
+  hintAnswersLeft?: number;
   /**
    * The game shows text a child has to read (tasks or answers). Enables the
    * tap-to-hear speaker buttons and the first-run guide pointing at them.

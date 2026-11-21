@@ -1,13 +1,13 @@
 import { composeLevel } from '@/core/game/engine/recall';
 import { beat } from '@/core/game/hints/script';
-import type { HintScript } from '@/core/game/hints/types';
+import type { HintBeat, HintScript } from '@/core/game/hints/types';
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { Card, Counting, Glyph, GridChoicePayload } from '@/core/game/templates/types';
 import type { LangCode } from '@/core/language';
 import { spoken, written } from '@/core/language/marks';
 import { uid } from '@/core/utils/random';
-import { classify } from '../arithmetic/facts';
+import { classify, type HintKind } from '../arithmetic/facts';
 import { leftToRight, needsOrder, parseExpr, solveExpr, withoutBrackets, type Piece } from '../arithmetic/expr';
 import { isImproperFraction, parseSum, parseTerm, termOf, token, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
 import { buildOptions, type Game } from '../arithmetic/options';
@@ -100,6 +100,29 @@ function stripsHelp(game: Game, sum: Sum, answer: Term, lang: LangCode | undefin
   return script && { ...script, beats: script.beats.map((b, i) => (i === script.beats.length - 1 ? { ...b, focus: [`choice:${token(answer)}`] } : b)) };
 }
 
+/** How many rungs a sum's help has: look, do, almost the answer (`дошка_і_підказки.md` §3, `ПРАВИЛА_ІГОР.md` §4). */
+const RUNGS = 3;
+
+/**
+ * A help told beat by beat, folded into a ladder of at most three rungs: the first beat (where to look), every beat in
+ * between as one rung (what to do — its picture shows as far as the last of them), the last beat (almost the answer,
+ * the right card blinking). Each mistake opens one more rung; how many answers the last one leaves is the game's
+ * config (`hintAnswersLeft` in `games/math/config.ts`), the earlier ones keep all.
+ */
+function ladderOf(script: HintScript): Pick<GridChoicePayload, 'hints' | 'hintsScene'> {
+  const all = script.beats;
+  const merge = (part: HintBeat[]): HintBeat => {
+    const focus = part.flatMap((b) => b.focus ?? []);
+    const show = [...part].reverse().find((b) => b.show)?.show;
+    return { text: part.map((b) => b.text).join(' '), ...(focus.length ? { focus } : {}), ...(show ? { show } : {}) };
+  };
+  const hints = all.length <= RUNGS ? all : [all[0], merge(all.slice(1, -1)), all[all.length - 1]];
+  return { hints, ...(script.scene ? { hintsScene: script.scene } : {}) };
+}
+
+/** The kind of words a sum counted out with cubes or dots is told in — the picture's, whatever the size of the numbers. */
+const countedKind = (counting: Counting): HintKind => (counting.kind === 'towers' ? 'towers' : 'groups');
+
 /** The game a sum of one kind of sign belongs to — by its first sign, which tells what is done with the numbers. */
 const gameOfSign = (op: Op): Game => (op === '+' ? 'add' : op === '-' ? 'sub' : op === '*' ? 'mul' : 'div');
 
@@ -120,19 +143,18 @@ function sumTaskOf(game: Game, owner: string, row: PackRow, lang: LangCode | und
       ? T.count(game === 'sub' ? 'sub' : 'div', first, second)
       : mathTexts(lang).mental.hint(first, second, SIGNS[sum.ops[0]]);
 
-  // What a child cannot count out is drawn: the elevator for the numbers below zero and for a line of adding, stepping
-  // stones for a line of multiplying or sharing, the badges of the signs, columns, lines of zeros and parts, strips of
-  // fractions. One help that plays its beats through on the picture — not a ladder of rungs — and ends by pointing at
-  // the right card.
+  // What a child cannot count out is drawn: the elevator for the numbers below zero, stepping stones for a long line,
+  // the badges of the signs, columns, lines of zeros and parts, strips of fractions. Its beats become a ladder of three
+  // rungs (`ladderOf`): one more with every mistake, the last pointing at the right card.
   const drawn = counting ? undefined : T.scene(game, kind, sum, answer);
-  const help: HintScript | undefined = counting
-    ? undefined
+  const pointed = (texts: string[], shows?: string[]): HintScript['beats'] =>
+    texts.map((text, i) => beat(text, i === texts.length - 1 ? [`choice:${correctId}`] : undefined, shows ? { show: shows[i] } : undefined));
+  // Cubes or dots to count stay under the board (`counting`), and the ladder tells how to count them.
+  const script: HintScript | undefined = counting
+    ? { beats: pointed(T.hints(game, countedKind(counting), sum, answer)) }
     : drawn
-      ? {
-          scene: drawn.scene,
-          beats: drawn.beats.map((text, i) => beat(text, i === drawn.beats.length - 1 ? [`choice:${correctId}`] : undefined, { show: drawn.shows[i] })),
-        }
-      : stripsHelp(game, sum, answer, lang);
+      ? { scene: drawn.scene, beats: pointed(drawn.beats, drawn.shows) }
+      : (stripsHelp(game, sum, answer, lang) ?? { beats: pointed(rungs) });
 
   // The numbers of a small sum wear the colours of the cubes the helper counts.
   const toned = sum.terms.length === 2 && sum.terms.every((t) => t.kind === 'int' || t.kind === 'dec');
@@ -161,7 +183,7 @@ function sumTaskOf(game: Game, owner: string, row: PackRow, lang: LangCode | und
       correctId,
       counting,
       hint,
-      ...(help ? { help } : {}),
+      ...ladderOf(script),
     },
   };
 }
@@ -210,10 +232,10 @@ function exprTaskOf(row: PackRow, pieces: Piece[], lang: LangCode | undefined, o
       options,
       correctId,
       hint: board.beats.join(' '),
-      help: {
+      ...ladderOf({
         scene: board.scene,
-        beats: board.beats.map((text, i) => beat(text, i === board.beats.length - 1 ? [`choice:${correctId}`] : undefined, { show: board.shows[i] })),
-      },
+        beats: board.beats.map((text, i) => beat(text, i === board.beats.length - 1 ? [`choice:${correctId}`] : undefined, board.shows[i] ? { show: board.shows[i] } : undefined)),
+      }),
       ...(lesson ? { lesson } : {}),
     },
   };
