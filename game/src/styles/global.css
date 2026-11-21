@@ -126,6 +126,11 @@ h3 {
   flex: 1;
 }
 
+/* Under the play-time bar (TimeHeader) the notch's room is the bar's: the page keeps only its own gap. */
+:root[data-time-bar='on'] .page {
+  padding-top: 16px;
+}
+
 .stack {
   display: flex;
   flex-direction: column;

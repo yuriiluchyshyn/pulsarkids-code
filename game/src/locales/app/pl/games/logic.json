@@ -1180,27 +1180,27 @@
     "games": {
       "patterns": {
         "label": "Rytm i wzory",
-        "blurb": "Odgadnij zasadę i dokończ wzór",
+        "blurb": "Odgadnij zasadę i dokończ wzór!",
         "intro": "Obrazki stoją w rzędzie według zasady i powtarzają się. Odgadnij tę zasadę i powiedz, co powinno być w miejscu znaku zapytania!"
       },
       "shadows": {
         "label": "Lotto z cieniami",
-        "blurb": "Znajdź cień każdego obrazka",
+        "blurb": "Znajdź cień każdego obrazka!",
         "intro": "Każdy przedmiot ma cień — czarny kształt dokładnie taki sam jak on. Przeciągnij każdy obrazek na jego cień!"
       },
       "mirror": {
         "label": "Lustro",
-        "blurb": "Dorysuj drugą połówkę — jak w lustrze",
+        "blurb": "Dorysuj drugą połówkę jak w lustrze!",
         "intro": "Narysowana jest tu tylko lewa połówka obrazka. Prawa ma być taka sama, tylko odbita jak w lustrze. Znajdź ją!"
       },
       "riddles": {
         "label": "Zagadki logiczne",
-        "blurb": "Małe historyjki, w których trzeba nie liczyć, tylko pomyśleć",
+        "blurb": "Myśl jak prawdziwy detektyw i rozwiązuj historyjki!",
         "intro": "Posłuchaj krótkiej historyjki i pomyśl. Tu nie trzeba długo liczyć — trzeba się domyślić! Jeśli chcesz, naciśnij głośnik, a przeczytam zagadkę jeszcze raz."
       },
       "clock": {
         "label": "Która godzina?",
-        "blurb": "Zegar ze wskazówkami i elektroniczny: godziny, minuty, „wpół do szóstej” i 17:00",
+        "blurb": "Naucz się odczytywać czas z każdego zegara!",
         "intro": "Spójrz na zegar: krótka wskazówka pokazuje godziny, długa — minuty. Najpierw pełne godziny, potem minuty, słowa takie jak „wpół do szóstej”, a na końcu rano, wieczór i czas 24-godzinny."
       }
     }

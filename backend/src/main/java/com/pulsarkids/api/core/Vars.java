@@ -36,8 +36,6 @@ public final class Vars {
   public static final String GEOIP_DB = "GEOIP_DB";
   /** Another address for Google Speech (tests). */
   public static final String GOOGLE_TTS_ENDPOINT = "GOOGLE_TTS_ENDPOINT";
-  /** Another address for Google's list of voices (tests). */
-  public static final String GOOGLE_VOICES_ENDPOINT = "GOOGLE_VOICES_ENDPOINT";
   /** Another address for Google Speech-to-Text (tests). */
   public static final String GOOGLE_STT_ENDPOINT = "GOOGLE_STT_ENDPOINT";
   /** How long a session lasts: 30d (the default), 12h, 3600. */

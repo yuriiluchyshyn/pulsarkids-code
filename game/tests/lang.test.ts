@@ -99,18 +99,21 @@ test('numbers are said as words in the gender and case the sentence asks for', a
 
 test('a plain text with digits is read out in words, by the words around each number', async () => {
   const { voiced, ordinalWords, num } = await import('../src/core/language/uk/index.ts');
+  const { paused } = await import('../src/core/language/marks.ts');
   assert.equal(ordinalWords(1863, 'gen'), 'тисяча вісімсот шістдесят третього');
   assert.equal(ordinalWords(2000, 'gen'), 'двохтисячного');
   assert.equal(ordinalWords(2011, 'gen'), 'дві тисячі одинадцятого');
   assert.equal(ordinalWords(1991, 'loc'), 'тисяча дев’ятсот дев’яносто першому');
   assert.equal(ordinalWords(3, 'f'), 'третя');
   const says = (text: string, heard: string) => assert.equal(voiced(text), heard);
-  says('Гра — українською.', 'Гра, українською.');
-  says('Так, — сказав він.', 'Так, сказав він.');
-  says('— Привіт!', 'Привіт!');
+  // A dash stays for the cloud voice (the server makes it a pause); the browser's voice gets a comma.
+  says('Гра — українською.', 'Гра — українською.');
+  assert.equal(paused('Гра — українською.'), 'Гра, українською.');
+  assert.equal(paused('Так, — сказав він.'), 'Так, сказав він.');
+  assert.equal(paused('— Привіт!'), 'Привіт!');
   says('Це Pulsar Kids.', 'Це Пульсар Кідс.');
   says('Скільки буде 2 плюс 4?', 'Скільки буде два плюс чотири?');
-  says('На столі лежать 2 машинки, а в кошику — ще 4.', 'На столі лежать дві машинки, а в кошику, ще чотири.');
+  says('На столі лежать 2 машинки, а в кошику — ще 4.', 'На столі лежать дві машинки, а в кошику — ще чотири.');
   says('У кошику 1 яблуко і 2 груші.', 'У кошику одне яблуко і дві груші.');
   says('Це 2 однакові купки, у кожній по 5.', 'Це дві однакові купки, у кожній по п’ять.');
   says('Обчисли: 3 з 4 плюс 1 з 4', 'Обчисли: три з чотирьох плюс один з чотирьох');
@@ -132,7 +135,7 @@ test('a plain text with digits is read out in words, by the words around each nu
   // Letters: named in a sentence — by their names; a sentence that begins with «У», «З», «А» is left alone.
   says('Назва починається на літеру «Л».', 'Назва починається на літеру «ел».');
   says('З’єднай зорі за абеткою: від И до П.', 'З’єднай зорі за абеткою: від и до пе.');
-  says('У лісі живе білка. А в горах — орел. З неба падає дощ.', 'У лісі живе білка. А в горах, орел. З неба падає дощ.');
+  says('У лісі живе білка. А в горах — орел. З неба падає дощ.', 'У лісі живе білка. А в горах — орел. З неба падає дощ.');
   // What the author marked is said as marked.
   says(`Скільки ${num(2, 'n')} та ${num(2, 'f')}?`, 'Скільки два та дві?');
   says('без чисел', 'без чисел');

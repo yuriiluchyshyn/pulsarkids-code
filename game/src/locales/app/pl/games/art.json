@@ -142,12 +142,12 @@
     "games": {
       "mixer": {
         "label": "Mieszalnik Kolorów",
-        "blurb": "Kapnij farby do miski i zmieszaj 300 kolorów — od zielonego po cynober, z brokatem i bez",
+        "blurb": "Mieszaj farby i odkrywaj, jak rodzi się każdy kolor!",
         "intro": "Spójrz na wzór i kapnij farby do miski. Od razu zobaczysz, co wyszło: jaśniej, ciemniej czy w sam raz!"
       },
       "colors": {
         "label": "Poznajemy kolory",
-        "blurb": "Znajdź właściwy kolor spośród sześciu",
+        "blurb": "Ucz się kolorów i znajdź ten właściwy!",
         "intro": "Ile jest kolorów na świecie! Posłuchaj, jaki kolor trzeba znaleźć, i dotknij go. A potem powiedz, jaki kolor ma obrazek."
       }
     }

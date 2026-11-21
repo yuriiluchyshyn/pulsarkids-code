@@ -7,7 +7,6 @@ import { SpeechPage } from './SpeechPage';
 import { AvailabilityPage } from './AvailabilityPage';
 import { Tabs } from './Table';
 import { StressTester } from './StressTester';
-import { VoicePicker } from './VoicePicker';
 import styles from './Admin.module.css';
 
 /**
@@ -376,7 +375,8 @@ function StripeStatus({ adminKey }: { adminKey: string }) {
 /**
  * `/admin/settings` — the main settings, kept in the database (`wk_settings`):
  * the paid mode (one switch for everything about paying) and the connection to Stripe,
- * the voice each language is read in, and the trial game — how long it lasts and its voice.
+ * and the trial game — how long it lasts and its voice. (No voice is chosen here: each language
+ * is read by its own, `Lang.cloudVoice` on the server.)
  */
 function MainSettings({ adminKey }: { adminKey: string }) {
   const [settings, setSettings] = useState<ProductSettings | null>(null);
@@ -446,12 +446,6 @@ function MainSettings({ adminKey }: { adminKey: string }) {
       <section className={styles.gamesSection}>
         <StripeStatus key={settings ? `${settings.paidMode}:${settings.stripeMode}` : ''} adminKey={adminKey} />
       </section>
-
-      {settings && (
-        <section className={styles.gamesSection}>
-          <VoicePicker adminKey={adminKey} settings={settings} onSaved={show} />
-        </section>
-      )}
 
       <section className={styles.gamesSection}>
         <form className={styles.editor} onSubmit={save}>

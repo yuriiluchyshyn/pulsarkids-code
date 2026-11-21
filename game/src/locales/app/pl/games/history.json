@@ -19,42 +19,42 @@
     "games": {
       "dinosaurs": {
         "label": "Dinozaury",
-        "blurb": "Pięćdziesiąt dinozaurów: czym je karmić i jak je rozpoznać",
+        "blurb": "Poznaj dinozaury i dowiedz się, co jadły!",
         "intro": "Poznaj dinozaury! Nakarm każdego tym, co jadł — mięsem albo roślinami — i rozpoznaj dinozaura po jego znaku szczególnym."
       },
       "epochs": {
         "label": "Wehikuł czasu",
-        "blurb": "Losowe zadania o czasie: co było wcześniej, a co później",
+        "blurb": "Podróżuj w czasie i układaj wydarzenia po kolei!",
         "intro": "Wsiadamy do wehikułu czasu! Za każdym razem przywozi nowe zadania: ustaw wydarzenia po kolei, zgadnij, co pojawiło się wcześniej, i dowiedz się, kiedy to było. Po każdym zadaniu czeka krótka opowieść."
       },
       "world_figures": {
         "label": "Wybitne postaci świata",
-        "blurb": "Kto z czego zasłynął",
+        "blurb": "Dowiedz się, z czego zasłynęli wielcy ludzie świata!",
         "intro": "Poznaj ludzi, którzy zmienili świat: uczonych, artystów i podróżników. Na każdym stopniu czekają nowe postaci, a znajome wracają, żeby nie wyleciały ci z głowy."
       },
       "ua_figures": {
         "label": "Wybitne postaci Ukrainy",
-        "blurb": "Ukraińcy, z których można być dumnym",
+        "blurb": "Poznaj Ukraińców, z których można być dumnym!",
         "intro": "Ukraina ma wielu wybitnych ludzi: poetów, książąt, uczonych i kosmonautów. Dowiedz się, z czego zasłynęli!"
       },
       "inventions": {
         "label": "Wielkie wynalazki świata",
-        "blurb": "Kto co wynalazł",
+        "blurb": "Dowiedz się, kto co wynalazł dla całego świata!",
         "intro": "Żarówka, telefon, samolot — wszystko to ktoś kiedyś wymyślił po raz pierwszy. Znajdź wynalazcę!"
       },
       "ua_inventions": {
         "label": "Wielkie wynalazki Ukrainy",
-        "blurb": "Co Ukraińcy podarowali światu",
+        "blurb": "Odkryj, co ukraińscy wynalazcy podarowali światu!",
         "intro": "Śmigłowiec, lampa naftowa, największy samolot świata — to wszystko wymyślono w Ukrainie. Poznaj te wynalazki!"
       },
       "pl_figures": {
         "label": "Wybitne postaci Polski",
-        "blurb": "Królowie, uczeni i artyści, z których jesteśmy dumni",
+        "blurb": "Poznaj królów, uczonych i artystów Polski!",
         "intro": "Polska ma wielu wybitnych ludzi: królów i rycerzy, uczonych, poetów i muzyków. Dowiedz się, z czego zasłynęli!"
       },
       "pl_inventions": {
         "label": "Wielkie wynalazki Polski",
-        "blurb": "Co Polacy podarowali światu",
+        "blurb": "Odkryj, co polscy wynalazcy podarowali światu!",
         "intro": "Lampa naftowa, witaminy, krótkofalówka, pojazd księżycowy — to wszystko wymyślili Polacy. Znajdź wynalazcę!"
       }
     }

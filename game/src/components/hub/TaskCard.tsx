@@ -138,7 +138,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
           {!showText && daysNoted > 0 && ` ${daysNoted}`}
         </p>
       ) : free ? (
-        <p className={styles.freeNote}>
+        <p className={styles.freeNote} data-read={taskCount > 0 ? t('hub.card.freeCountSaid', { count: taskCount }) : undefined}>
           <span className="emoji" aria-hidden>
             ♾️
           </span>
@@ -154,6 +154,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
           <ProgressBar
             value={step / totalSteps}
             label={showText ? t('hub.card.step', { step, total: totalSteps }) : undefined}
+            said={step > 1 ? t('hub.card.stepSaid', { count: step - 1, total: totalSteps }) : t('hub.card.stepSaidStart', { total: totalSteps })}
           />
         </div>
       </div>

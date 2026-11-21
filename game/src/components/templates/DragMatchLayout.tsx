@@ -7,6 +7,7 @@ import { cn } from '@/core/utils/cn';
 import { CardFace, PULSE, SHAKE, SHAKE_TRANSITION, Stimulus, type LayoutProps } from './parts';
 import { useDragDrop } from './useDragDrop';
 import styles from './Templates.module.css';
+import { CardRows } from './CardRows';
 
 /**
  * UI_DRAG_MATCH — drag each item from the top tray onto its slot below (or tap
@@ -66,7 +67,7 @@ export function DragMatchLayout({ payload, callbacks, hintActive }: LayoutProps<
         ))}
       </div>
 
-      <div className={styles.slots}>
+      <CardRows count={slots.length}>
         {slots.map((slot) => {
           const here = items.filter((item) => placed[item.id] === slot.id);
           return (
@@ -95,7 +96,7 @@ export function DragMatchLayout({ payload, callbacks, hintActive }: LayoutProps<
             </motion.div>
           );
         })}
-      </div>
+      </CardRows>
     </div>
   );
 }

@@ -1,14 +1,14 @@
 import { motion } from 'framer-motion';
-import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useT } from '@/core/translator';
 import { useSound } from '@/core/audio/useSound';
 import { mapStage, PLACE_R, type MapDrawing, type MapPiece } from '@/core/game/templates/mapArt';
 import type { MapOutlinePayload, PiecePaint } from '@/core/game/templates/types';
 import { cn } from '@/core/utils/cn';
-import { rowColumns } from '@/core/utils/rows';
 import { SHAKE, SHAKE_TRANSITION, type LayoutProps } from './parts';
 import { SpeakButton } from './SpeakButton';
 import { useDragDrop } from './useDragDrop';
+import { CardRows } from './CardRows';
 import styles from './MapOutline.module.css';
 
 type Piece = MapOutlinePayload['pieces'][number];
@@ -149,11 +149,11 @@ export function MapOutlineLayout({ payload, callbacks, hintActive, hintRung = -1
 
       {/* Up to three pieces in one row; more — even rows, the short one centred (`rowColumns`). Counted from all
           the pieces, so a row does not change its width while the child places them. */}
-      <div className={styles.tray} style={{ '--cols': rowColumns(payload.pieces.length) } as CSSProperties}>
+      <CardRows count={payload.pieces.length} gap={8} className={styles.tray}>
         {left.map((p) => (
           <TrayPiece key={p.id} piece={p} shape={drawing.pieces[p.id]} gradient={grad(p.id)} shaking={shake === p.id} lit={help.arrow === p.id} dnd={dnd} onShaken={() => setShake(null)} />
         ))}
-      </div>
+      </CardRows>
     </div>
   );
 }

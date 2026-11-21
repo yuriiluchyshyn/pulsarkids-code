@@ -390,7 +390,7 @@
     "games": {
       "weather": {
         "label": "Weather",
-        "blurb": "Every morning look out of the window: what time it is, whether the Sun is shining, whether rain or snow is falling and how many degrees the thermometer shows — and find out what to wear.",
+        "blurb": "Watch the weather every morning and find out what to wear!",
         "intro": "You are a real weather watcher! Every morning, before eleven, look at the clock, out of the window and at the thermometer, and note what you see. I will tell you what to wear and keep your notes, so later you can see how the weather changes day after day."
       }
     }

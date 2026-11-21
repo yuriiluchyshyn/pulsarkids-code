@@ -901,12 +901,12 @@
     "games": {
       "planets": {
         "label": "Parada planet",
-        "blurb": "Ustaw planety od Słońca i według wielkości, a o każdej poznaj mnóstwo ciekawostek",
+        "blurb": "Wyrusz w podróż po Układzie Słonecznym i poznaj każdą planetę!",
         "intro": "Wokół Słońca krąży osiem planet. Ustaw je po kolei: najpierw tę, która jest najbliżej Słońca!"
       },
       "constellations": {
         "label": "Kosmiczny nawigator",
-        "blurb": "Łącz gwiazdy po kolei, rysuj gwiazdozbiory i szukaj ich na gwiaździstym niebie",
+        "blurb": "Łącz gwiazdy i odnajduj gwiazdozbiory na nocnym niebie!",
         "intro": "Gwiazdy na niebie układają się w obrazki — gwiazdozbiory. Dotykaj gwiazd po kolei, od najmniejszej liczby, a zobaczysz, co powstanie!"
       }
     }

@@ -78,7 +78,7 @@ export function StressTester({ adminKey, trialReady }: { adminKey: string; trial
             </option>
             {keys.map((k) => (
               <option key={k.id} value={k.id}>
-                {k.label || k.keyHint} — {k.voice}
+                {k.label || k.keyHint}
               </option>
             ))}
           </select>

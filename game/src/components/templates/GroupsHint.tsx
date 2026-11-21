@@ -21,7 +21,7 @@ export function GroupsHint({ rows, cols }: GroupsHintProps) {
 
   return (
     <div>
-      <p className={styles.caption}>
+      <p className={styles.caption} data-read={t('tpl.rowsSaid', { count: rows, cols })}>
         {t('tpl.rows', { count: rows, cols })}
       </p>
 

@@ -1,13 +1,13 @@
 import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
-import { useCallback, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useCallback, useState, type MouseEvent } from 'react';
 import { useSound } from '@/core/audio/useSound';
 import type { SequencePayload } from '@/core/game/templates/types';
 import { sequenceCheckMode } from '@/core/game/templates/validate';
 import { cn } from '@/core/utils/cn';
-import { rowColumns } from '@/core/utils/rows';
 import { CardFace, SHAKE, SHAKE_TRANSITION, Stimulus, type LayoutProps } from './parts';
 import { useDragDrop } from './useDragDrop';
+import { CardRows } from './CardRows';
 import styles from './Timeline.module.css';
 import tpl from './Templates.module.css';
 
@@ -172,14 +172,9 @@ export function SequenceLayout({ payload, callbacks, hintActive }: LayoutProps<S
 
       {/* The tray: the cards not on the line yet. A card dropped here leaves the line. */}
       {!solved && (
-        <div
-          className={cn(styles.tray, dnd.over === TRAY && styles.trayOver)}
-          style={{ '--cols': rowColumns(initial.length) } as CSSProperties}
-          aria-label={t('tpl.tray')}
-          {...dropZone(TRAY)}
-        >
+        <CardRows count={initial.length} className={cn(styles.tray, dnd.over === TRAY && styles.trayOver)} aria-label={t('tpl.tray')} {...dropZone(TRAY)}>
           {tray.map((id) => cardView(id, 'tray'))}
-        </div>
+        </CardRows>
       )}
 
       {/* The whole row these cards belong to — the help for a child who is stuck. */}

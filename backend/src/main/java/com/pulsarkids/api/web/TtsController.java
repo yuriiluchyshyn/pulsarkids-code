@@ -8,7 +8,6 @@ import com.pulsarkids.api.core.Tts;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.SpeechAudience;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.service.SpeechService;
@@ -68,8 +67,7 @@ public class TtsController extends ApiController {
     if (apiKey == null || apiKey.isEmpty()) throw new HttpError(ApiError.TTS_DISABLED);
 
     Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), Lang.DEFAULT);
-    String voice = Tts.voiceFor(lang, speech.chosenVoice(SpeechAudience.ACCOUNTS, lang), config.voice());
-    return ok(Fields.AUDIO, speechOf(apiKey, voice, text, null));
+    return ok(Fields.AUDIO, speechOf(apiKey, lang.getCloudVoice(), text, null));
   }
 
   @GetMapping(Routes.TRIAL)
@@ -87,8 +85,7 @@ public class TtsController extends ApiController {
     if (apiKey == null || apiKey.isEmpty()) throw new HttpError(ApiError.TTS_DISABLED);
 
     Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), Lang.DEFAULT);
-    String voice = Tts.voiceFor(lang, speech.chosenVoice(SpeechAudience.TRIAL, lang), null);
-    return ok(Fields.AUDIO, speechOf(apiKey, voice, text, Requests.clientIp(request)));
+    return ok(Fields.AUDIO, speechOf(apiKey, lang.getCloudVoice(), text, Requests.clientIp(request)));
   }
 
   /** The phrase asked for, its spaces tidied; refused when empty or too long. */

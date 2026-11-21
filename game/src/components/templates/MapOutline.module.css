@@ -124,13 +124,8 @@ g.slot path:last-child {
 
 /* The tray: the pieces still to lay, each its own shape with its name. */
 .tray {
-  --cols: 3;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+  /* The rows are `CardRows`; here: no wider than three pieces of 128 px, centred. */
   min-height: 12px;
-  /* Exactly `--cols` pieces fit a row (`rowColumns`): three stay in one row on a phone, and a short last row is centred. */
   width: 100%;
   max-width: calc(var(--cols) * 128px + (var(--cols) - 1) * 8px);
   margin-inline: auto;
@@ -142,8 +137,6 @@ g.slot path:last-child {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: calc((100% - (var(--cols) - 1) * 8px) / var(--cols) - 0.5px);
-  min-width: 0;
   padding: 8px 6px 6px;
   border-radius: var(--radius);
   background: var(--surface);

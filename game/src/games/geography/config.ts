@@ -1,9 +1,7 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import { V4_RELEASE, type GameCard, type SubjectDef } from '../shared/templateModule';
-import { COUNTRIES } from './content/countries';
-import { FLAG_EXPERT_FROM, FLAG_STEPS, PUZZLE_STEPS, BIOME_STEPS, OCEAN_STEPS, CAPITALS, CAPITAL_STEPS, ZONE_ANIMALS } from './tasks';
+import { FLAG_EXPERT_FROM, FLAG_STEPS, PUZZLE_STEPS, BIOME_STEPS, OCEAN_STEPS, CAPITAL_STEPS } from './tasks';
 import { geographyTexts } from './grammar';
-import { fill } from '@/core/language/fill';
 import TEXTS from '@/locales/app/uk/games/geography.json';
 
 const J = TEXTS.config;
@@ -29,7 +27,7 @@ export const GAMES: GameCard[] = [
     gameId: 'geo_flags_quiz',
     label: J.GAMES.flags.label,
     icon: '🚩',
-    blurb: fill(J.GAMES.flags.blurb, { length: COUNTRIES.length }),
+    blurb: J.GAMES.flags.blurb,
     intro: J.GAMES.flags.intro,
     introFor: (step, lang) => {
       if (step === 1) return geographyTexts(lang ?? 'uk').flags.introFirst;
@@ -68,7 +66,7 @@ export const GAMES: GameCard[] = [
     gameId: 'geo_biomes_sorter',
     label: J.GAMES.biomes.label,
     icon: '🐧',
-    blurb: fill(J.GAMES.biomes.blurb, { length: ZONE_ANIMALS.length }),
+    blurb: J.GAMES.biomes.blurb,
     intro: J.GAMES.biomes.intro,
     steps: BIOME_STEPS,
     difficulty: [1, 2],
@@ -99,7 +97,7 @@ export const GAMES: GameCard[] = [
     gameId: 'geo_capitals',
     label: J.GAMES.capitals.label,
     icon: '🏛️',
-    blurb: fill(J.GAMES.capitals.blurb, { length: CAPITALS.length }),
+    blurb: J.GAMES.capitals.blurb,
     intro: J.GAMES.capitals.intro,
     steps: CAPITAL_STEPS,
     difficulty: [2, 3],

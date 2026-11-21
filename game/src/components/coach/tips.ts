@@ -23,7 +23,7 @@ export function hubTips(): CoachTip[] {
     { id: 'hub.galaxy', anchor: '[data-tip="galaxy"]' },
     { id: 'hub.stars', anchor: '[data-tip="stars"]' },
     { id: 'hub.artifacts', anchor: '[data-tip="artifacts"]' },
-    { id: 'hub.treasures', anchor: '[data-tip="treasures"]' },
+    { id: 'hub.keys', anchor: '[data-tip="keys"]' },
     { id: 'hub.profile', anchor: '[data-tip="profile"]' },
     { id: 'hub.time', anchor: '[data-tip="time"]' },
   ]);

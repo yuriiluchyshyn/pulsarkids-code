@@ -52,12 +52,12 @@
     "games": {
       "mixer": {
         "label": "Color Mixer",
-        "blurb": "Drip paints into a bowl and mix 300 colors — from green to vermilion, with glitter or without",
+        "blurb": "Mix paints and discover how every colour is born!",
         "intro": "Look at the sample and drip paints into the bowl. It shows at once what you made: lighter, darker or just right!"
       },
       "colors": {
         "label": "Learning colors",
-        "blurb": "Find the right color among six",
+        "blurb": "Learn your colours and find the right one!",
         "intro": "There are so many colors in the world! Listen to which color to find and tap it. Then tell which color the picture is."
       }
     }

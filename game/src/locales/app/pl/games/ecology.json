@@ -302,12 +302,12 @@
     "games": {
       "recycling": {
         "label": "Eko-patrol",
-        "blurb": "Segregujemy śmieci: sto rzeczy — szkło, papier, plastik, metal i bio",
+        "blurb": "Segreguj śmieci właściwie i pomóż planecie!",
         "intro": "Polanę trzeba posprzątać! Szkło, papier, plastik, metal i resztki jedzenia wrzucamy do różnych pojemników — wtedy powstaną z nich nowe rzeczy."
       },
       "why": {
         "label": "Dlaczego tak?",
-        "blurb": "Dlaczego topnieją lodowce i dlaczego nie wolno palić liści",
+        "blurb": "Dowiedz się, jak wszystko w przyrodzie jest połączone, i dbaj o nią!",
         "intro": "Przyroda potrzebuje naszej pomocy. Posłuchaj pytania i wybierz odpowiedź — a ja opowiem, dlaczego to ważne: o powietrzu, wodzie, zwierzętach, śmieciach i cieple na planecie."
       }
     }

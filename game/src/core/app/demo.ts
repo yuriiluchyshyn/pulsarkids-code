@@ -42,7 +42,7 @@ const STORAGE_KEY = 'pulsar-demo-v1';
  * every button would eat the trial. What stays is what play cannot do without —
  * how to start a game and how to answer on each board.
  */
-const TIPS_SKIPPED = ['hub.galaxy', 'hub.stars', 'hub.artifacts', 'hub.treasures', 'hub.profile', 'hub.time', 'game.tts', 'game.track', 'game.dots', 'game.home'];
+const TIPS_SKIPPED = ['hub.galaxy', 'hub.stars', 'hub.artifacts', 'hub.keys', 'hub.profile', 'hub.time', 'game.tts', 'game.track', 'game.dots', 'game.home'];
 
 /** The guest never meets the game's own rest screen: the trial is one level, and that is all its limit. */
 const GUEST_TIME = { sessionDurationMinutes: 120, cooldownMinutes: 0, maxDailyMinutes: 240 };

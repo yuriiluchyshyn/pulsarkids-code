@@ -52,19 +52,19 @@ export const pl: GeographyTexts = {
     games: {
       flags: {
         label: J.cards.games.flags.label,
-        blurb: fill(J.cards.games.flags.blurb, { length: LIST.length }),
+        blurb: J.cards.games.flags.blurb,
         intro: J.cards.games.flags.intro,
       },
       continents: J.cards.games.continents,
       biomes: {
         label: J.cards.games.biomes.label,
-        blurb: fill(J.cards.games.biomes.blurb, { length: Object.keys(ANIMALS).length }),
+        blurb: J.cards.games.biomes.blurb,
         intro: J.cards.games.biomes.intro,
       },
       oceans: J.cards.games.oceans,
       capitals: {
         label: J.cards.games.capitals.label,
-        blurb: fill(J.cards.games.capitals.blurb, { length: Object.keys(CAPITALS).length }),
+        blurb: J.cards.games.capitals.blurb,
         intro: J.cards.games.capitals.intro,
       },
       time: J.cards.games.time,

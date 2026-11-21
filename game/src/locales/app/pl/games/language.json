@@ -33,45 +33,45 @@
   },
   "OWN": {
     "alphabet": {
-      "blurb": "Postaw litery na swoich miejscach w alfabecie — aż do wszystkich trzydziestu dwóch",
+      "blurb": "Ustaw litery na miejscach i poznaj cały alfabet!",
       "intro": "Litery w alfabecie stoją jedna za drugą, zawsze w tej samej kolejności. Kilka liter się zgubiło! Przeciągnij każdą na jej miejsce."
     },
     "bubbles": {
-      "blurb": "Przebijaj bańki po kolei: alfabet, sylaby i słowa",
+      "blurb": "Przebijaj bańki po kolei — od liter do słów!",
       "intro": "W bańkach mydlanych schowały się litery! Przebijaj je po kolei — tak, jak stoją w alfabecie."
     },
     "chain": {
-      "blurb": "Łącz słowa: pierwsza litera, połówki słowa, znaczenie",
+      "blurb": "Buduj łańcuchy słów i baw się literami!",
       "intro": "Każde słowo zaczyna się na jakąś literę. Połącz słowo z jego pierwszą literą!"
     },
     "rhymes": {
-      "blurb": "Znajduj słowa, które brzmią podobnie: kot — płot",
+      "blurb": "Szukaj słów, które brzmią podobnie: kot — płot!",
       "intro": "Niektóre słowa kończą się tak samo, jakby śpiewały razem: kot — płot. To rym! Znajdź rym dla każdego słowa."
     },
     "sentences": {
-      "blurb": "Ułóż zdanie ze słów — od dwóch do pięciu",
+      "blurb": "Układaj zdania ze słów jak prawdziwy pisarz!",
       "intro": "Słowa się rozsypały! Ustaw je po kolei, żeby powstało zdanie. Pierwsze słowo pisze się wielką literą, a na końcu stoi kropka."
     }
   },
   "other": {
     "alphabet": {
-      "blurb": "{name}: postaw litery na swoich miejscach w alfabecie",
+      "blurb": "{name}: ustaw litery na miejscach w alfabecie!",
       "intro": "Uczymy się {ofOne} alfabetu! Litery stoją w nim jedna za drugą, zawsze w tej samej kolejności. Kilka liter się zgubiło — przeciągnij każdą na jej miejsce."
     },
     "bubbles": {
-      "blurb": "{name}: przebijaj bańki — alfabet i słowa",
+      "blurb": "{name}: przebijaj bańki z literami i słowami!",
       "intro": "Uczymy się {ofOne}! W bańkach są {some} litery. Przebijaj je po kolei, jak w {inAbc} alfabecie. Naciśnij głośnik, żeby usłyszeć literę."
     },
     "chain": {
-      "blurb": "{name}: łącz słowa z literami i ze sobą",
+      "blurb": "{name}: buduj łańcuchy słów!",
       "intro": "Uczymy się {ofMany} słów! Połącz każde słowo z literą, na którą się zaczyna. Naciśnij głośnik, żeby usłyszeć słowo."
     },
     "rhymes": {
-      "blurb": "{name}: znajduj słowa, które się rymują",
+      "blurb": "{name}: szukaj słów, które się rymują!",
       "intro": "W języku {inAbc} też są rymy — słowa, które brzmią podobnie na końcu. Naciskaj głośniki, słuchaj słów i łącz te, które się rymują."
     },
     "sentences": {
-      "blurb": "{name}: ułóż zdanie ze słów",
+      "blurb": "{name}: układaj zdania ze słów!",
       "intro": "Układamy zdania {way}! Ustaw słowa po kolei. Pierwsze słowo pisze się wielką literą, a na końcu stoi kropka."
     }
   },
@@ -600,27 +600,27 @@
       "cards": {
         "alphabet": {
           "label": "Alfabet",
-          "blurb": "Польська: постав літери на свої місця в абетці",
+          "blurb": "Польська: розстав літери по місцях в абетці!",
           "intro": "Вчимо польську абетку! Літери в ній стоять одна за одною, завжди в тому самому порядку. Кілька літер загубилося — перетягни кожну на її місце."
         },
         "bubbles": {
           "label": "Bańki mydlane",
-          "blurb": "Польська: лопай бульбашки — абетка, склади і слова",
+          "blurb": "Польська: лопай бульбашки з літерами й словами!",
           "intro": "Вчимо польську! У бульбашках — польські літери. Лопай їх по порядку, як у польській абетці. Натисни на динамік, щоб почути літеру."
         },
         "chain": {
           "label": "Łańcuszek słów",
-          "blurb": "Польська: з’єднуй слова з літерами та між собою",
+          "blurb": "Польська: будуй ланцюжки слів!",
           "intro": "Вчимо польські слова! З’єднай кожне слово з літерою, на яку воно починається. Натисни на динамік, щоб почути слово."
         },
         "rhymes": {
           "label": "Szukamy rymów",
-          "blurb": "Польська: знаходь слова, що римуються",
+          "blurb": "Польська: шукай слова, що римуються!",
           "intro": "У польській мові теж є рими — слова, які звучать схоже наприкінці. Натискай на динаміки, слухай слова і з’єднуй ті, що римуються."
         },
         "sentences": {
           "label": "Budujemy zdania",
-          "blurb": "Польська: склади речення зі слів",
+          "blurb": "Польська: складай речення зі слів!",
           "intro": "Складаємо речення польською! Постав слова по порядку. Перше слово пишеться з великої літери, а в кінці стоїть крапка."
         }
       }
@@ -628,11 +628,11 @@
   },
   "wordSearch": {
     "own": {
-      "blurb": "Znajdź słowa ukryte w tabeli liter",
+      "blurb": "Szukaj słów ukrytych w tabeli liter!",
       "intro": "W tabeli liter ukryły się słowa! Znajdź każde i przesuń po nim palcem — od pierwszej litery do ostatniej. Możesz też dotknąć pierwszej litery, a potem ostatniej."
     },
     "other": {
-      "blurb": "{name}: znajdź słowa ukryte w tabeli liter",
+      "blurb": "{name}: szukaj słów ukrytych w tabeli liter!",
       "intro": "{name}! W tabeli liter ukryły się słowa z obrazków. Znajdź każde i przesuń po nim palcem — od pierwszej litery do ostatniej. Naciśnij głośnik, żeby usłyszeć słowo."
     },
     "ask": "Znajdź w tabeli wszystkie słowa i przesuń po nich palcem.",
@@ -875,11 +875,11 @@
       "pl": "Czytajek"
     },
     "own": {
-      "blurb": "Czytaj na głos litery, sylaby, słowa i zdania do czarodziejskiego mikrofonu",
+      "blurb": "Czytaj na głos, a czarodziejski mikrofon cię usłyszy!",
       "intro": "Cześć! Dotknij dużego przycisku mikrofonu, przeczytaj głośno i wyraźnie, co jest napisane, a potem dotknij „Gotowe”. Jeśli będzie trudno — podpowiem początek!"
     },
     "other": {
-      "blurb": "{name}: czytaj na głos litery, sylaby, słowa i zdania",
+      "blurb": "{name}: czytaj na głos, a mikrofon cię usłyszy!",
       "intro": "{name}! Dotknij przycisku mikrofonu, przeczytaj na głos, co jest napisane, i dotknij „Gotowe”."
     },
     "stage": {

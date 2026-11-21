@@ -813,12 +813,12 @@
     "games": {
       "planets": {
         "label": "Parade of Planets",
-        "blurb": "Line up the planets from the Sun and by size, and learn a hundred curious things about them",
+        "blurb": "Travel through the Solar System and get to know every planet!",
         "intro": "Eight planets circle the Sun. Line them up in order: first the one nearest the Sun!"
       },
       "constellations": {
         "label": "Space Navigator",
-        "blurb": "Join the stars in order, draw constellations and find them in the starry sky",
+        "blurb": "Join the stars and find constellations in the night sky!",
         "intro": "In the sky the stars make pictures — constellations. Tap the stars in order, starting from the smallest number, and see what comes out!"
       }
     }

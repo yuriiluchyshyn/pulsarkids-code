@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useT } from '@/core/translator';
 import { useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -28,10 +29,20 @@ export function TimeHeader() {
 
   // Only for a signed-in child with an active save, on child-facing screens.
   // The guest of the trial game has no clock — even on a signed-in device: the trial is one level.
-  if (!token || trial) return null;
-  if (getPortal() === 'parent') return null;
-  if (HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
-  if (!children.some((c) => c.id === activeChildId)) return null;
+  const shown =
+    !!token && !trial && getPortal() !== 'parent' && !HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`)) && children.some((c) => c.id === activeChildId);
+
+  // The bar already keeps the notch's room (safe-area-inset-top): the page under it must not keep it a second
+  // time — on an icon of the home screen (standalone, the inset is ~50 px) that left a big empty band.
+  useEffect(() => {
+    if (!shown) return;
+    document.documentElement.dataset.timeBar = 'on';
+    return () => {
+      delete document.documentElement.dataset.timeBar;
+    };
+  }, [shown]);
+
+  if (!shown) return null;
 
   return (
     <div className={styles.bar} aria-label={t('time.label')} data-tip="time">

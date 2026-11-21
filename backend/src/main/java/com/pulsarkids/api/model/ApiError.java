@@ -90,7 +90,6 @@ public enum ApiError {
   INVALID_AVAILABILITY(400, "invalid_availability"),
   INVALID_ID(400, "invalid_id"),
   INVALID_KEY(400, "invalid_key"),
-  INVALID_VOICE(400, "invalid_voice"),
   INVALID_SCOPE(400, "invalid_scope"),
   INVALID_ACCOUNT_IDS(400, "invalid_account_ids"),
   KEY_NOT_FOUND(404, "key_not_found"),

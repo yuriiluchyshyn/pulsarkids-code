@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.model.Lang;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -111,9 +110,11 @@ class TokensTest {
 
   @Test
   void aPhraseHasTheCacheKeyTheNodeApiGaveIt() {
-    assertEquals("4bbb17b3d54fcd839f9eb3b22c10f73c6ec75208b6bf36779712833224e39802", Tts.hash("uk-UA-Wavenet-A", "Привіт, світе!"));
-    assertEquals("pl-PL-Wavenet-A", Tts.voiceFor(Lang.PL, "uk-UA-Wavenet-B"));
-    assertEquals("uk-UA-Wavenet-B", Tts.voiceFor(Lang.UK, "uk-UA-Wavenet-B"));
+    // The Node API's formula, taken of what Google is handed: a phrase that goes out as it was keeps its key…
+    assertEquals(Secrets.sha256Hex("uk-UA-Chirp3-HD-Kore|0.95|Привіт світе"), Tts.hash("uk-UA-Chirp3-HD-Kore", "Привіт світе"));
+    // …and one that now carries its pauses (`Pauses`) is spoken anew.
+    assertEquals(Secrets.sha256Hex("uk-UA-Wavenet-A|0.95|" + Tts.said("uk-UA-Wavenet-A", "Привіт, світе!")), Tts.hash("uk-UA-Wavenet-A", "Привіт, світе!"));
+    assertNotEquals("4bbb17b3d54fcd839f9eb3b22c10f73c6ec75208b6bf36779712833224e39802", Tts.hash("uk-UA-Wavenet-A", "Привіт, світе!"));
     assertTrue(Secrets.safeEqual("abc", "abc"));
     assertFalse(Secrets.safeEqual("abc", null));
   }

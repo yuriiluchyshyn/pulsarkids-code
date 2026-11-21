@@ -11,7 +11,7 @@ import lombok.Getter;
  */
 @Getter
 public enum Lang implements Wire {
-  UK("uk", "uk-UA-Chirp3-HD-Kore", "uk-UA"),
+  UK("uk", "uk-UA-Wavenet-B", "uk-UA"),
   EN("en", "en-US-Wavenet-F", "en-US", "en-GB"),
   PL("pl", "pl-PL-Wavenet-A", "pl-PL");
 

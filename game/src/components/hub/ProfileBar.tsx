@@ -7,40 +7,29 @@ import { useGameStore } from '@/core/child/store/useGameStore';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { useSound } from '@/core/audio/useSound';
-import { treasureKey } from '@/core/child/progress/treasures';
-import { Modal } from '@/components/ui/Modal';
-import { TreasureCollection } from '@/components/reward/TreasureCollection';
+import { keysOf } from '@/core/child/world/games';
+import { KEY } from '@/core/child/world/stations';
 import { useNavigate } from 'react-router-dom';
 import { ChildDrawer } from './ChildDrawer';
 import styles from './ProfileBar.module.css';
 
-
-type HeaderModal = 'treasures' | null;
-
 /**
- * Status row: the child's name (tap → profile + goals drawer), the
- * treasure-collection badge (opens its modal) and the artifact purse, which
- * opens «Мій світ», where artifacts are spent on buildings and decorations.
+ * Status row: the child's name (tap → profile + goals drawer), the keys of knowledge (tap → the stations of
+ * «Мій світ», where keys open them) and the artifact purse, which opens «Мій світ», where artifacts are spent
+ * on buildings and decorations. (The treasure basket «0/8» stood where the keys are until 2026-11-21 — the
+ * owner had it taken away: the keys are what a child earns on the path and spends.)
  */
 export function ProfileBar() {
   const t = useT();
   const profile = useGameStore((s) => s.profile);
   // What is in the purse now (earned − spent on the planet).
   const artifacts = useBalance();
-  const collected = useGameStore((s) => s.treasures);
+  const keys = useGameStore((s) => keysOf(s.progress, s.treasures));
   const theme = useActiveTheme();
   const showText = useShowText();
   const { play } = useSound();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [modal, setModal] = useState<HeaderModal>(null);
-
-  const owned = new Set(collected);
-  const treasuresFound = theme.treasures.reduce(
-    (n, t) => (owned.has(treasureKey(theme.id, t.id)) ? n + 1 : n),
-    0,
-  );
-  const treasuresTotal = theme.treasures.length;
   const navigate = useNavigate();
 
   const openDrawer = () => {
@@ -51,9 +40,9 @@ export function ProfileBar() {
     play('tap');
     navigate('/world');
   };
-  const openModal = (m: Exclude<HeaderModal, null>) => {
+  const openStations = () => {
     play('tap');
-    setModal(m);
+    navigate('/world', { state: { scrollTo: 'world-stations' } });
   };
 
   return (
@@ -75,20 +64,18 @@ export function ProfileBar() {
       <div className="spacer" />
 
       <div className={styles.badges}>
-        {/* Treasure collection */}
+        {/* Keys of knowledge — what opens the stations of «Мій світ». */}
         <motion.button
           className={styles.badge}
           whileTap={{ scale: 0.9 }}
-          onClick={() => openModal('treasures')}
-          aria-label={t('hub.profile.treasures', { found: treasuresFound, total: treasuresTotal })}
-          data-tip="treasures"
+          onClick={openStations}
+          aria-label={t('hub.profile.keys', { count: keys })}
+          data-tip="keys"
         >
           <span className={`${styles.badgeIcon} emoji`} aria-hidden>
-            {theme.chest.closed}
+            {KEY}
           </span>
-          <span className={styles.badgeCount}>
-            {treasuresFound}/{treasuresTotal}
-          </span>
+          <span className={styles.badgeCount}>{keys}</span>
         </motion.button>
 
         {/* The purse — the one way into «Мій світ», where artifacts buy buildings
@@ -107,10 +94,6 @@ export function ProfileBar() {
           <strong className={styles.badgeCount}>{artifacts}</strong>
         </motion.button>
       </div>
-
-      <Modal open={modal === 'treasures'} onClose={() => setModal(null)}>
-        <TreasureCollection />
-      </Modal>
 
       <ChildDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </div>

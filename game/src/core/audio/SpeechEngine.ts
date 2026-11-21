@@ -1,4 +1,5 @@
 import { DEFAULT_LANG, language, stressed, type LangCode } from '@/core/language';
+import { paused } from '@/core/language/marks';
 
 /** Language of a phrase — one of the languages of the app (`core/language`). */
 export type SpeechLang = LangCode;
@@ -248,7 +249,9 @@ export class SpeechEngine {
       return;
     }
     this.synth.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
+    // The cloud voice gets its pauses from the server (`Pauses.java`); the browser's
+    // runs on over a dash, so it is handed the comma it reads as a pause.
+    const utter = new SpeechSynthesisUtterance(paused(text));
     utter.lang = language(lang).locale;
     const voice = this.pickVoice(lang);
     if (voice) utter.voice = voice;

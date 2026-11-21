@@ -992,27 +992,27 @@
     "games": {
       "patterns": {
         "label": "Rhythm and Patterns",
-        "blurb": "Work out the rule and carry the pattern on",
+        "blurb": "Work out the rule and carry the pattern on!",
         "intro": "The pictures stand in a row by a rule, and they repeat. Work out the rule and say what should stand in place of the question mark!"
       },
       "shadows": {
         "label": "Shadow Lotto",
-        "blurb": "Find the shadow of each picture",
+        "blurb": "Find the shadow of every picture!",
         "intro": "Every thing has a shadow — a black outline of the very same shape. Drag each picture onto its shadow!"
       },
       "mirror": {
         "label": "The Mirror",
-        "blurb": "Finish the other half — as in a mirror",
+        "blurb": "Finish the other half, just like in a mirror!",
         "intro": "Only the left half of a picture is drawn here. The right half must be the same, only mirrored. Find it!"
       },
       "riddles": {
         "label": "Logic Riddles",
-        "blurb": "Little stories where you have to think, not count",
+        "blurb": "Think like a real detective and solve little stories!",
         "intro": "Listen to a short story and think. There is no need to count for long here — you have to work it out! If you need to, tap the speaker and I will read the riddle again."
       },
       "clock": {
         "label": "What Time Is It?",
-        "blurb": "Learning to read clocks with hands and digital ones: hours, minutes, “half past five” and 17:00",
+        "blurb": "Learn to tell the time on any clock!",
         "intro": "Look at the clock: the short hand shows the hours, the long one the minutes. First whole hours, then minutes, words like “half past five”, and at the end morning, evening and the 24-hour time."
       }
     }

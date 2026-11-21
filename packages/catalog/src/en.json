@@ -10,7 +10,7 @@
     "sub": "add",
     "icon": "➕",
     "title": "Addition",
-    "blurb": "Put it all together: whole numbers up to a million, decimals, fractions, and even numbers below zero — on an elevator",
+    "blurb": "Add numbers and become a counting master!",
     "intro": "",
     "stars": [
      1,
@@ -274,7 +274,7 @@
     "sub": "sub",
     "icon": "➖",
     "title": "Subtraction",
-    "blurb": "Take away bit by bit: from small numbers to a million, decimals, fractions and numbers below zero — on an elevator",
+    "blurb": "Take numbers away with confidence!",
     "intro": "",
     "stars": [
      1,
@@ -534,7 +534,7 @@
     "sub": "mul",
     "icon": "✖️",
     "title": "Multiplication",
-    "blurb": "Equal groups: from the times table to decimals, fractions and negative numbers",
+    "blurb": "Multiply and conquer the times table!",
     "intro": "",
     "stars": [
      2,
@@ -792,7 +792,7 @@
     "sub": "div",
     "icon": "➗",
     "title": "Division",
-    "blurb": "Sharing equally: from the times table to decimals, fractions and negative numbers",
+    "blurb": "Share equally, quickly and without mistakes!",
     "intro": "",
     "stars": [
      2,
@@ -1050,7 +1050,7 @@
     "sub": "mixed",
     "icon": "🧮",
     "title": "Mental Math",
-    "blurb": "All together: +, −, ×, ÷",
+    "blurb": "Count in your head with all the signs together!",
     "intro": "",
     "stars": [
      1,
@@ -1326,7 +1326,7 @@
     "sub": "fractions",
     "icon": "🍕",
     "title": "Tasty Fractions",
-    "blurb": "From a slice of pizza to fractions below zero: read, color, add, subtract, multiply and divide",
+    "blurb": "From a slice of pizza to real fractions!",
     "intro": "",
     "stars": [
      2,
@@ -1626,7 +1626,7 @@
     "sub": "balance",
     "icon": "⚖️",
     "title": "Math Scales",
-    "blurb": "Count in your head and balance the scales: weights, balloons, fractions",
+    "blurb": "Balance the scales by counting in your head!",
     "intro": "The scales are level when both pans hold the same. Work out the left pan and find what goes on the right, then say which way the scales tip.",
     "stars": [
      1,
@@ -1771,7 +1771,7 @@
     "sub": "geometry",
     "icon": "📐",
     "title": "Shape Builder",
-    "blurb": "Build figures, spot a rhombus and a pyramid, count area, perimeter and cubes",
+    "blurb": "Build shapes and discover the secrets of geometry!",
     "intro": "Shapes can be flat or solid. Build them, name them and count — cells, fences and cubes.",
     "stars": [
      1,
@@ -1921,7 +1921,7 @@
     "sub": "maze",
     "icon": "🧭",
     "title": "Number Maze",
-    "blurb": "Run the maze on the right numbers: multiples, problems, equal fractions, primes",
+    "blurb": "Find your way through a maze of the right numbers!",
     "intro": "Only one path leads from start to finish. Step only on the cells that fit the rule.",
     "stars": [
      2,
@@ -2053,7 +2053,7 @@
     "sub": "star_path",
     "icon": "✨",
     "title": "Star Path",
-    "blurb": "From star to star: pick the ray with the right number and lay a path across the sky",
+    "blurb": "Lay a starry path with the right numbers!",
     "intro": "Rays run from every star. Pick the one that leads to the right number — and new ones light up. Sometimes the path turns out to be a real constellation!",
     "stars": [
      1,
@@ -2207,7 +2207,7 @@
     "sub": "shop",
     "icon": "🛒",
     "title": "The Shop",
-    "blurb": "Buy toys and treats: pay with coins, count cents, the basket and the change",
+    "blurb": "Buy, pay and count your change like a real shopper!",
     "intro": "Everything in the shop is real: the price, the purse and the change. Put on the tray as much as it costs.",
     "stars": [
      1,
@@ -2352,7 +2352,7 @@
     "sub": "compare",
     "icon": "🐥",
     "title": "Greater, Less, Equal",
-    "blurb": "Put the right sign between two numbers: whole numbers, negatives, decimals, fractions and sums",
+    "blurb": "Compare numbers and put the right sign between them!",
     "intro": "Let’s compare! The “greater than” and “less than” sign looks like a bird’s beak: it is always open toward the bigger number. And if both sides are the same, we put “equals”. Further along the path come “greater than or equal to” and “less than or equal to”, negative numbers, decimals and fractions.",
     "stars": [
      1,
@@ -2499,7 +2499,7 @@
     "sub": "word_problems",
     "icon": "📖",
     "title": "Story Problems",
-    "blurb": "Stories from life: the shop, friends, the road",
+    "blurb": "Solve problems from real life — at the shop, with friends, on the road!",
     "intro": "Listen to a little story and answer the question. The pictures show what we know and what is asked. If you need to, tap the speaker and I will read the problem again.",
     "stars": [
      1,
@@ -2715,7 +2715,7 @@
     "sub": "flags",
     "icon": "🚩",
     "title": "Guess the Flag",
-    "blurb": "Recognise the flags, capitals and countries of the whole world",
+    "blurb": "Recognise the flags of countries all over the world!",
     "intro": "Every country has its own flag, capital and language! First find flags by country names. When you recognise a flag right the first time three times in a row on different steps, a new task opens: guess the country by its flag!",
     "stars": [
      1,
@@ -2838,7 +2838,7 @@
     "sub": "continents",
     "icon": "🗺️",
     "title": "Put the Map Together",
-    "blurb": "Build real maps from coloured pieces: hemispheres and poles, continents, oceans and seas, islands, mountains and rivers, natural wonders, countries in their flag colours and capitals with their landmarks — 300 puzzles of 2 to 8 pieces",
+    "blurb": "Build real maps of the world from colourful pieces!",
     "intro": "Here is a map of outlines, and the coloured pieces wait below. Drag each piece onto its outline and the map comes together! Tap a piece to hear its name.",
     "stars": [
      1,
@@ -2890,7 +2890,7 @@
     "sub": "biomes",
     "icon": "🐧",
     "title": "Animals and Natural Zones",
-    "blurb": "82 animals and seven natural zones — from the Arctic to the savanna",
+    "blurb": "Travel through nature’s zones and meet their animals!",
     "intro": "Every animal loves its own home. Some are happy among the ice, and some in the hot desert. Help them get home! Farther along the way there are new animals, “Who is it?” riddles and “Who is the odd one out?” puzzles.",
     "stars": [
      1,
@@ -3034,7 +3034,7 @@
     "sub": "oceans",
     "icon": "⛵",
     "title": "Bodies of Water",
-    "blurb": "Oceans, seas, lakes and rivers on a real 3D globe with mountains and plains, straits, gulfs and the great sailors’ stories",
+    "blurb": "Find oceans, seas, rivers and lakes on a real globe!",
     "intro": "Here is a globe! Turn it with a finger, zoom in with two and tap oceans, seas, lakes and rivers. First the five oceans, then the sailors, seas, rivers, lakes, straits and gulfs of the whole world — and the rivers and lakes of your own country.",
     "stars": [
      2,
@@ -3050,26 +3050,26 @@
     "samples": [
      {
       "step": 1,
-      "prompt": "Find the smallest and coldest ocean.",
+      "prompt": "Find on the globe: the Indian Ocean.",
       "picture": {
        "emoji": "🌍",
-       "caption": "the Arctic Ocean"
+       "caption": "the Indian Ocean"
       }
      },
      {
       "step": 100,
-      "prompt": "Find on the globe: the Gulf of Oman.",
+      "prompt": "Find on the globe: the Gulf of Honduras.",
       "picture": {
        "emoji": "🌍",
-       "caption": "the Gulf of Oman"
+       "caption": "the Gulf of Honduras"
       }
      },
      {
       "step": 200,
-      "prompt": "Find the ocean that washes Tanzania.",
+      "prompt": "Find the ocean that washes Trinidad and Tobago.",
       "picture": {
        "emoji": "🌍",
-       "caption": "the Indian Ocean"
+       "caption": "the Atlantic Ocean"
       }
      }
     ]
@@ -3079,7 +3079,7 @@
     "sub": "capitals",
     "icon": "🏛️",
     "title": "Capitals",
-    "blurb": "80 capitals of the world, their famous buildings and fun facts",
+    "blurb": "Visit the world’s capitals and their amazing buildings!",
     "intro": "Know a capital by its most famous building and by the name of its country. Every step brings new capitals, and the ones you know come back so that you don’t forget them!",
     "stars": [
      2,
@@ -3198,7 +3198,7 @@
     "sub": "recycling",
     "icon": "♻️",
     "title": "Eco Patrol",
-    "blurb": "Sorting rubbish: a hundred things — glass, paper, plastic, metal and compost",
+    "blurb": "Sort the rubbish the right way and help the planet!",
     "intro": "The clearing needs tidying up! Glass, paper, plastic, metal and leftover food go into different bins — then new things will be made from them.",
     "stars": [
      1,
@@ -3372,7 +3372,7 @@
     "sub": "why",
     "icon": "🌍",
     "title": "Why Is That?",
-    "blurb": "Why glaciers melt and why fallen leaves must not be burned",
+    "blurb": "Find out how everything in nature is connected, and take care of it!",
     "intro": "Nature needs our help. Listen to the question and choose the answer — and I will tell you why it matters: about air, water, animals, rubbish and warmth on the planet.",
     "stars": [
      2,
@@ -3515,7 +3515,7 @@
     "sub": "dinosaurs",
     "icon": "🦖",
     "title": "Dinosaurs",
-    "blurb": "Fifty dinosaurs: what to feed them and how to tell them apart",
+    "blurb": "Meet the dinosaurs and find out what they ate!",
     "intro": "Meet the dinosaurs! Feed each one what it ate — meat or plants — and know a dinosaur by its special mark.",
     "set": "🌍 World",
     "stars": [
@@ -3658,7 +3658,7 @@
     "sub": "epochs",
     "icon": "⏳",
     "title": "Time Machine",
-    "blurb": "Surprise tasks about time: what came earlier and what came later",
+    "blurb": "Travel through time and put events in order!",
     "intro": "Let’s climb into the time machine! Every time it brings new tasks: put events in order, guess what appeared earlier, and find out when it was. After every task there is a short story.",
     "set": "🌍 World",
     "stars": [
@@ -3797,7 +3797,7 @@
     "sub": "world_figures",
     "icon": "🌟",
     "title": "Great People of the World",
-    "blurb": "Who is famous for what",
+    "blurb": "Find out what the world’s great people are famous for!",
     "intro": "Meet the people who changed the world: scientists, artists and explorers. On every step there are new people, and the ones you know come back so that you don’t forget them.",
     "set": "🌍 World",
     "stars": [
@@ -3936,7 +3936,7 @@
     "sub": "ua_figures",
     "icon": "🇺🇦",
     "title": "Great People of Ukraine",
-    "blurb": "Ukrainians to be proud of",
+    "blurb": "Meet Ukrainians we are proud of!",
     "intro": "Ukraine has many great people: poets, princes, scientists and astronauts. Find out what they are famous for!",
     "set": "🇺🇦 Ukraine",
     "stars": [
@@ -4072,7 +4072,7 @@
     "sub": "inventions",
     "icon": "💡",
     "title": "Great Inventions of the World",
-    "blurb": "Who invented what",
+    "blurb": "Find out who invented what for the whole world!",
     "intro": "The light bulb, the telephone, the airplane — someone once thought up each of them for the very first time. Find the inventor!",
     "set": "🌍 World",
     "stars": [
@@ -4212,7 +4212,7 @@
     "sub": "ua_inventions",
     "icon": "🚁",
     "title": "Great Inventions of Ukraine",
-    "blurb": "What Ukrainians gave the world",
+    "blurb": "Discover what Ukrainian inventors gave the world!",
     "intro": "The helicopter, the kerosene lamp, the biggest airplane in the world — all of these were thought up in Ukraine. Meet these inventions!",
     "set": "🇺🇦 Ukraine",
     "stars": [
@@ -4330,7 +4330,7 @@
     "sub": "pl_figures",
     "icon": "🇵🇱",
     "title": "Great People of Poland",
-    "blurb": "Kings, scientists and artists of Poland",
+    "blurb": "Meet the kings, scientists and artists of Poland!",
     "intro": "Poland has many great people: kings and knights, scientists, poets and musicians. Find out what they are famous for!",
     "set": "🇵🇱 Poland",
     "stars": [
@@ -4469,7 +4469,7 @@
     "sub": "pl_inventions",
     "icon": "🪔",
     "title": "Great Inventions of Poland",
-    "blurb": "What Poles gave the world",
+    "blurb": "Discover what Polish inventors gave the world!",
     "intro": "The kerosene lamp, vitamins, the walkie-talkie, the Moon rover — Poles thought up all of these. Find the inventor!",
     "set": "🇵🇱 Poland",
     "stars": [
@@ -4617,7 +4617,7 @@
     "sub": "alphabet",
     "icon": "🔠",
     "title": "Абетка",
-    "blurb": "Ukrainian: put the letters in their places in the alphabet",
+    "blurb": "Ukrainian: put the letters in place in the alphabet!",
     "intro": "We are learning the Ukrainian alphabet! Its letters stand one after another, always in the same order. A few letters have gone missing — drag each one to its place.",
     "set": "🇺🇦 Ukrainian",
     "stars": [
@@ -4767,7 +4767,7 @@
     "sub": "bubbles",
     "icon": "🫧",
     "title": "Лопни Бульбашку",
-    "blurb": "Ukrainian: pop the bubbles — the alphabet and words",
+    "blurb": "Ukrainian: pop bubbles with letters and words!",
     "intro": "We are learning Ukrainian! There are Ukrainian letters in the bubbles. Pop them in order, as in the Ukrainian alphabet. Tap the speaker to hear a letter.",
     "set": "🇺🇦 Ukrainian",
     "stars": [
@@ -4868,7 +4868,7 @@
     "sub": "chain",
     "icon": "🔗",
     "title": "Ланцюжок Слів",
-    "blurb": "Ukrainian: join words with letters and with one another",
+    "blurb": "Ukrainian: build chains of words!",
     "intro": "We are learning Ukrainian words! Join every word with the letter it begins with. Tap the speaker to hear the word.",
     "set": "🇺🇦 Ukrainian",
     "stars": [
@@ -5001,7 +5001,7 @@
     "sub": "rhymes",
     "icon": "🎶",
     "title": "Шукач Рим",
-    "blurb": "Ukrainian: find the words that rhyme",
+    "blurb": "Ukrainian: find the words that rhyme!",
     "intro": "Ukrainian has rhymes too — words that sound alike at the end. Tap the speakers, listen to the words and join the ones that rhyme.",
     "set": "🇺🇦 Ukrainian",
     "stars": [
@@ -5133,7 +5133,7 @@
     "sub": "sentences",
     "icon": "🧱",
     "title": "Будівельник Речень",
-    "blurb": "Ukrainian: make a sentence out of words",
+    "blurb": "Ukrainian: build sentences from words!",
     "intro": "We are making sentences in Ukrainian! Put the words in order. The first word is written with a capital letter, and there is a period at the end.",
     "set": "🇺🇦 Ukrainian",
     "stars": [
@@ -5228,7 +5228,7 @@
     "sub": "wordsearch",
     "icon": "🔎",
     "title": "Пошук слів",
-    "blurb": "Ukrainian: find the words hidden in a table of letters",
+    "blurb": "Ukrainian: hunt for words hidden in a table of letters!",
     "intro": "Ukrainian! The words of the pictures are hiding in the table of letters. Find each one and slide your finger over it, from the first letter to the last. Tap the speaker to hear a word.",
     "set": "🇺🇦 Ukrainian",
     "stars": [
@@ -5483,7 +5483,7 @@
     "sub": "en_alphabet",
     "icon": "🔠",
     "title": "Alphabet",
-    "blurb": "Put the letters in their places in the alphabet — all twenty-six of them",
+    "blurb": "Put the letters in place and learn the whole alphabet!",
     "intro": "The letters of the alphabet stand one after another, always in the same order. A few letters have gone missing! Drag each one to its place.",
     "set": "🇬🇧 English",
     "stars": [
@@ -5626,7 +5626,7 @@
     "sub": "en_bubbles",
     "icon": "🫧",
     "title": "Bubble Pop",
-    "blurb": "Pop the bubbles in order: the alphabet and words",
+    "blurb": "Pop the bubbles in order — from letters to words!",
     "intro": "Letters are hiding in the soap bubbles! Pop them in order — the way they stand in the alphabet.",
     "set": "🇬🇧 English",
     "stars": [
@@ -5723,7 +5723,7 @@
     "sub": "en_chain",
     "icon": "🔗",
     "title": "Word Chain",
-    "blurb": "Join words: the first letter, halves of a word, meaning",
+    "blurb": "Build chains of words and play with letters!",
     "intro": "Every word begins with some letter. Join the word with its first letter!",
     "set": "🇬🇧 English",
     "stars": [
@@ -5859,7 +5859,7 @@
     "sub": "en_rhymes",
     "icon": "🎶",
     "title": "Rhyme Matcher",
-    "blurb": "Find words that sound alike: cat — hat",
+    "blurb": "Find words that sound alike: cat — hat!",
     "intro": "Some words end in the same way, as if they were singing together: cat — hat. That is a rhyme! Find the rhyme for every word.",
     "set": "🇬🇧 English",
     "stars": [
@@ -5991,7 +5991,7 @@
     "sub": "en_sentences",
     "icon": "🧱",
     "title": "Sentence Builder",
-    "blurb": "Make a sentence out of words — from two to five",
+    "blurb": "Build sentences from words like a real writer!",
     "intro": "The words have scattered! Put them in order to make a sentence. The first word is written with a capital letter, and there is a period at the end.",
     "set": "🇬🇧 English",
     "stars": [
@@ -6086,7 +6086,7 @@
     "sub": "en_wordsearch",
     "icon": "🔎",
     "title": "Word Search",
-    "blurb": "Find the words hidden in a table of letters",
+    "blurb": "Hunt for words hidden in a table of letters!",
     "intro": "Words are hiding in the table of letters! Find each one and slide your finger over it, from the first letter to the last. You can also tap the first letter and then the last one.",
     "set": "🇬🇧 English",
     "stars": [
@@ -6341,7 +6341,7 @@
     "sub": "pl_alphabet",
     "icon": "🔠",
     "title": "Alfabet",
-    "blurb": "Polish: put the letters in their places in the alphabet",
+    "blurb": "Polish: put the letters in place in the alphabet!",
     "intro": "We are learning the Polish alphabet! Its letters stand one after another, always in the same order. A few letters have gone missing — drag each one to its place.",
     "set": "🇵🇱 Polish",
     "stars": [
@@ -6490,7 +6490,7 @@
     "sub": "pl_bubbles",
     "icon": "🫧",
     "title": "Bańki mydlane",
-    "blurb": "Polish: pop the bubbles — the alphabet and words",
+    "blurb": "Polish: pop bubbles with letters and words!",
     "intro": "We are learning Polish! There are Polish letters in the bubbles. Pop them in order, as in the Polish alphabet. Tap the speaker to hear a letter.",
     "set": "🇵🇱 Polish",
     "stars": [
@@ -6587,7 +6587,7 @@
     "sub": "pl_chain",
     "icon": "🔗",
     "title": "Łańcuszek słów",
-    "blurb": "Polish: join words with letters and with one another",
+    "blurb": "Polish: build chains of words!",
     "intro": "We are learning Polish words! Join every word with the letter it begins with. Tap the speaker to hear the word.",
     "set": "🇵🇱 Polish",
     "stars": [
@@ -6723,7 +6723,7 @@
     "sub": "pl_rhymes",
     "icon": "🎶",
     "title": "Szukamy rymów",
-    "blurb": "Polish: find the words that rhyme",
+    "blurb": "Polish: find the words that rhyme!",
     "intro": "Polish has rhymes too — words that sound alike at the end. Tap the speakers, listen to the words and join the ones that rhyme.",
     "set": "🇵🇱 Polish",
     "stars": [
@@ -6856,7 +6856,7 @@
     "sub": "pl_sentences",
     "icon": "🧱",
     "title": "Budujemy zdania",
-    "blurb": "Polish: make a sentence out of words",
+    "blurb": "Polish: build sentences from words!",
     "intro": "We are making sentences in Polish! Put the words in order. The first word is written with a capital letter, and there is a period at the end.",
     "set": "🇵🇱 Polish",
     "stars": [
@@ -6951,7 +6951,7 @@
     "sub": "pl_wordsearch",
     "icon": "🔎",
     "title": "Szukanie słów",
-    "blurb": "Polish: find the words hidden in a table of letters",
+    "blurb": "Polish: hunt for words hidden in a table of letters!",
     "intro": "Polish! The words of the pictures are hiding in the table of letters. Find each one and slide your finger over it, from the first letter to the last. Tap the speaker to hear a word.",
     "set": "🇵🇱 Polish",
     "stars": [
@@ -7214,7 +7214,7 @@
     "sub": "patterns",
     "icon": "🔁",
     "title": "Rhythm and Patterns",
-    "blurb": "Work out the rule and carry the pattern on",
+    "blurb": "Work out the rule and carry the pattern on!",
     "intro": "The pictures stand in a row by a rule, and they repeat. Work out the rule and say what should stand in place of the question mark!",
     "stars": [
      1,
@@ -7394,7 +7394,7 @@
     "sub": "shadows",
     "icon": "👤",
     "title": "Shadow Lotto",
-    "blurb": "Find the shadow of each picture",
+    "blurb": "Find the shadow of every picture!",
     "intro": "Every thing has a shadow — a black outline of the very same shape. Drag each picture onto its shadow!",
     "stars": [
      1,
@@ -7541,7 +7541,7 @@
     "sub": "mirror",
     "icon": "🪞",
     "title": "The Mirror",
-    "blurb": "Finish the other half — as in a mirror",
+    "blurb": "Finish the other half, just like in a mirror!",
     "intro": "Only the left half of a picture is drawn here. The right half must be the same, only mirrored. Find it!",
     "stars": [
      1,
@@ -7972,7 +7972,7 @@
     "sub": "riddles",
     "icon": "🧠",
     "title": "Logic Riddles",
-    "blurb": "Little stories where you have to think, not count",
+    "blurb": "Think like a real detective and solve little stories!",
     "intro": "Listen to a short story and think. There is no need to count for long here — you have to work it out! If you need to, tap the speaker and I will read the riddle again.",
     "stars": [
      3,
@@ -8095,7 +8095,7 @@
     "sub": "clock",
     "icon": "🕰️",
     "title": "What Time Is It?",
-    "blurb": "Learning to read clocks with hands and digital ones: hours, minutes, “half past five” and 17:00",
+    "blurb": "Learn to tell the time on any clock!",
     "intro": "Look at the clock: the short hand shows the hours, the long one the minutes. First whole hours, then minutes, words like “half past five”, and at the end morning, evening and the 24-hour time.",
     "stars": [
      1,
@@ -8247,7 +8247,7 @@
     "sub": "planets",
     "icon": "🪐",
     "title": "Parade of Planets",
-    "blurb": "Line up the planets from the Sun and by size, and learn a hundred curious things about them",
+    "blurb": "Travel through the Solar System and get to know every planet!",
     "intro": "Eight planets circle the Sun. Line them up in order: first the one nearest the Sun!",
     "stars": [
      1,
@@ -8394,7 +8394,7 @@
     "sub": "constellations",
     "icon": "✨",
     "title": "Space Navigator",
-    "blurb": "Join the stars in order, draw constellations and find them in the starry sky",
+    "blurb": "Join the stars and find constellations in the night sky!",
     "intro": "In the sky the stars make pictures — constellations. Tap the stars in order, starting from the smallest number, and see what comes out!",
     "stars": [
      1,
@@ -8764,7 +8764,7 @@
     "sub": "mixer",
     "icon": "🎨",
     "title": "Color Mixer",
-    "blurb": "Drip paints into a bowl and mix 300 colors — from green to vermilion, with glitter or without",
+    "blurb": "Mix paints and discover how every colour is born!",
     "intro": "Look at the sample and drip paints into the bowl. It shows at once what you made: lighter, darker or just right!",
     "stars": [
      1,
@@ -8941,7 +8941,7 @@
     "sub": "colors",
     "icon": "🌈",
     "title": "Learning colors",
-    "blurb": "Find the right color among six",
+    "blurb": "Learn your colours and find the right one!",
     "intro": "There are so many colors in the world! Listen to which color to find and tap it. Then tell which color the picture is.",
     "stars": [
      1,
@@ -9088,7 +9088,7 @@
     "sub": "seasons",
     "icon": "🍂",
     "title": "Seasons and Months",
-    "blurb": "What happens in nature and when, and the twelve months in order",
+    "blurb": "Find out what happens in nature through the year!",
     "intro": "A year has four seasons: winter, spring, summer and fall, and each has three months. Look at the picture and show when this happens!",
     "stars": [
      1,
@@ -9220,7 +9220,7 @@
     "sub": "weather",
     "icon": "🌦️",
     "title": "Weather",
-    "blurb": "Every morning look out of the window: what time it is, whether the Sun is shining, whether rain or snow is falling and how many degrees the thermometer shows — and find out what to wear.",
+    "blurb": "Watch the weather every morning and find out what to wear!",
     "intro": "You are a real weather watcher! Every morning, before eleven, look at the clock, out of the window and at the thermometer, and note what you see. I will tell you what to wear and keep your notes, so later you can see how the weather changes day after day.",
     "stars": [
      2,

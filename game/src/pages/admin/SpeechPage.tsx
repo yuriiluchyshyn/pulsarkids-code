@@ -4,18 +4,7 @@ import { SpeechSwitch } from './SpeechSwitch';
 import { errorFor, errorText, speechStatus } from './shared';
 import styles from './Admin.module.css';
 
-/** Voices offered as suggestions; any valid Google voice name can be typed. */
-const VOICE_SUGGESTIONS = [
-  'uk-UA-Chirp3-HD-Kore',
-  'uk-UA-Chirp3-HD-Aoede',
-  'uk-UA-Wavenet-A',
-  'uk-UA-Chirp3-HD-Leda',
-  'uk-UA-Chirp3-HD-Puck',
-  'uk-UA-Chirp3-HD-Charon',
-  'uk-UA-Standard-A',
-];
-
-const emptyDraft = (voice: string): SpeechKeyDraft => ({ label: '', key: '', voice, scope: 'accounts', accountIds: [] });
+const emptyDraft = (): SpeechKeyDraft => ({ label: '', key: '', scope: 'accounts', accountIds: [] });
 
 function Guide() {
   return (
@@ -51,16 +40,12 @@ function Guide() {
           Обмеж ключ: <b>Edit API key → API restrictions → Restrict key → Cloud Text-to-Speech API</b>.
         </li>
         <li>
-          Тут натисни <b>＋ Додати ключ</b>, встав його, вибери голос і для кого він діє, збережи й натисни{' '}
+          Тут натисни <b>＋ Додати ключ</b>, встав його, вибери, для кого він діє, збережи й натисни{' '}
           <b>Перевірити</b> — має прозвучати фраза.
         </li>
       </ol>
       <p>
-        Голоси й приклади звучання —{' '}
-        <a href="https://cloud.google.com/text-to-speech/docs/list-voices-and-types" target="_blank" rel="noreferrer">
-          список голосів
-        </a>{' '}
-        (шукай <code>uk-UA</code>). Ціни й безкоштовний місячний ліміт —{' '}
+        Голос ключ не вибирає: кожна мова читається своїм голосом, заданим у коді (українська — <code>uk-UA-Wavenet-B</code>). Ціни й безкоштовний місячний ліміт —{' '}
         <a href="https://cloud.google.com/text-to-speech/pricing" target="_blank" rel="noreferrer">
           Pricing
         </a>
@@ -73,7 +58,6 @@ function Guide() {
 interface EditorProps {
   /** The key being edited, or null when adding a new one. */
   editing: SpeechKey | null;
-  defaultVoice: string;
   accounts: AdminAccount[];
   keys: SpeechKey[];
   busy: boolean;
@@ -82,17 +66,16 @@ interface EditorProps {
 }
 
 /** Add / edit form. In both cases you choose who the key is for. */
-function KeyEditor({ editing, defaultVoice, accounts, keys, busy, onSave, onCancel }: EditorProps) {
+function KeyEditor({ editing, accounts, keys, busy, onSave, onCancel }: EditorProps) {
   const [draft, setDraft] = useState<SpeechKeyDraft>(() =>
     editing
       ? {
           label: editing.label,
           key: '',
-          voice: editing.voice,
           scope: editing.isGlobal ? 'global' : 'accounts',
           accountIds: editing.accountIds,
         }
-      : emptyDraft(defaultVoice),
+      : emptyDraft(),
   );
   const [filter, setFilter] = useState('');
   const patch = (p: Partial<SpeechKeyDraft>) => setDraft((d) => ({ ...d, ...p }));
@@ -126,10 +109,6 @@ function KeyEditor({ editing, defaultVoice, accounts, keys, busy, onSave, onCanc
             placeholder={editing ? `збережено ${editing.keyHint} — введи новий, щоб замінити` : 'AIza…'}
             required={!editing}
           />
-        </label>
-        <label className={styles.field}>
-          <span>Голос (діє, доки в «Основне → Голоси озвучки» для мови не вибрано інший)</span>
-          <input list="wk-voices" value={draft.voice} onChange={(e) => patch({ voice: e.target.value })} spellCheck={false} />
         </label>
       </div>
 
@@ -209,7 +188,6 @@ function KeyEditor({ editing, defaultVoice, accounts, keys, busy, onSave, onCanc
 export function SpeechPage({ adminKey }: { adminKey: string }) {
   const [keys, setKeys] = useState<SpeechKey[]>([]);
   const [accounts, setAccounts] = useState<AdminAccount[]>([]);
-  const [defaultVoice, setDefaultVoice] = useState('uk-UA-Chirp3-HD-Kore');
   /** `null` = list; `'new'` = adding; a number = editing that key. */
   const [mode, setModeRaw] = useState<null | 'new' | number>(null);
   const [busy, setBusy] = useState(false);
@@ -225,7 +203,6 @@ export function SpeechPage({ adminKey }: { adminKey: string }) {
     try {
       const [speech, users] = await Promise.all([adminApi.listSpeechKeys(adminKey), adminApi.listAccounts(adminKey)]);
       setKeys(speech.keys);
-      setDefaultVoice(speech.defaultVoice);
       setAccounts(users.accounts);
     } catch (err) {
       setNote({ ok: false, text: errorText(err) });
@@ -284,12 +261,6 @@ export function SpeechPage({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.page}>
-      <datalist id="wk-voices">
-        {VOICE_SUGGESTIONS.map((v) => (
-          <option key={v} value={v} />
-        ))}
-      </datalist>
-
       <header className={styles.header}>
         <h1>🗣️ Google Speech</h1>
         <span className={styles.totals} />
@@ -307,7 +278,6 @@ export function SpeechPage({ adminKey }: { adminKey: string }) {
         <KeyEditor
           key={String(mode)}
           editing={editing}
-          defaultVoice={defaultVoice}
           accounts={accounts}
           keys={keys}
           busy={busy}
@@ -324,7 +294,6 @@ export function SpeechPage({ adminKey }: { adminKey: string }) {
                 <div className={styles.keyMain}>
                   <strong>{key.label || 'Без назви'}</strong>
                   <code>{key.readable ? key.keyHint : 'не читається — введи ключ заново'}</code>
-                  <span className={styles.meta}>{key.voice}</span>
                 </div>
                 <span className={key.isGlobal ? styles.pillOn : styles.pillOff}>
                   {key.isGlobal

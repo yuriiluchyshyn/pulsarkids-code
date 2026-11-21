@@ -400,10 +400,37 @@ function globeTask(task: GlobeTask, step: number, T: GeographyTexts): TaskInstan
 function oceansLevel(step: number, count: number, config: Config): Tasks {
   const T = geographyTexts(config.lang);
   const steps = globeSteps(config.country);
-  const at = (s: number) => (s >= 1 ? shuffle(steps[s] ?? []).map((t) => globeTask(t, step, T)) : []);
+  const at = (s: number) => (s >= 1 ? shuffle(steps[s] ?? []) : []);
   const behind = Array.from({ length: RECALL_WINDOW }, (_, i) => at(step - 1 - i)).filter((list) => list.length > 0);
-  const older = Array.from({ length: Math.min(6, Math.max(0, step - 1 - RECALL_WINDOW)) }, (_, i) => at(step - 1 - RECALL_WINDOW - i)).flat();
-  return composeLevel(at(step), [...oneFromEach(behind, taskKey, count - Math.ceil(count / 2)), ...older], count, taskKey);
+  // Every step further back, nearest first: where the steps behind ask about one water, the older ones bring others.
+  const older = Array.from({ length: Math.max(0, step - 1 - RECALL_WINDOW) }, (_, i) => at(step - 1 - RECALL_WINDOW - i)).flat();
+  const fresh = at(step);
+  const recall = [...oneFromEach(behind, answerOf, count - Math.ceil(count / 2)), ...older];
+  return levelOfDifferentAnswers(fresh, recall, count).map((t) => globeTask(t, step, T));
+}
+
+/** What a globe task is answered with — the water tapped. */
+const answerOf = (t: GlobeTask) => t.target;
+
+/**
+ * A level of the globe in which no water is the answer twice while there are others to ask (the owner, 2026-11-21:
+ * five tasks in a row were all «the Atlantic» — steps 4–9 each open one «which ocean washes …», and most of them are
+ * the Atlantic). First every answer once (`composeLevel` keyed by the water); only when the game has fewer waters
+ * than places, a water comes again — with another question, and never right after itself.
+ */
+function levelOfDifferentAnswers(fresh: readonly GlobeTask[], recall: readonly GlobeTask[], count: number): GlobeTask[] {
+  const level = composeLevel(fresh, recall, count, answerOf);
+  const taken = new Set(level.map((t) => t.key));
+  for (const t of [...fresh, ...recall]) {
+    if (level.length >= count) break;
+    if (taken.has(t.key) || level.filter((x) => x.target === t.target).length >= 2) continue;
+    // Put it where neither neighbour has the same answer.
+    const at = [...level.keys(), level.length].find((i) => level[i - 1]?.target !== t.target && level[i]?.target !== t.target);
+    if (at === undefined) continue;
+    level.splice(at, 0, t);
+    taken.add(t.key);
+  }
+  return level;
 }
 
 /** What a step can ask: its own and the five steps' behind — for the extra tasks of a level and the endless mode. */

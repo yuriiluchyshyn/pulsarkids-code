@@ -405,7 +405,6 @@ export interface AdminAccount {
 export interface SpeechKey {
   id: number;
   label: string;
-  voice: string;
   /** Serves every account that has no key of its own. */
   isGlobal: boolean;
   /** Accounts this key is assigned to (empty for a global key). */
@@ -420,7 +419,6 @@ export interface SpeechKeyDraft {
   label: string;
   /** Empty when editing = keep the stored secret. */
   key: string;
-  voice: string;
   scope: 'global' | 'accounts';
   accountIds: number[];
 }
@@ -481,10 +479,6 @@ export interface ProductSettings {
   demoMinutesMax: number;
   /** The trial game's own Google key: switched on or not, and the last characters of the key (never the key). */
   trialSpeech: { enabled: boolean; keyHint: string; readable: boolean };
-  /** The voice the owner chose for each language — for every account and for the trial game; '' — none, the default reads. */
-  voices: Record<SpeechAudience, Record<LangCode, string>>;
-  /** The voice of each language when none is chosen. */
-  defaultVoices: Record<LangCode, string>;
   /** The paid mode: off — Pulsar Kids is wholly free and nothing of paying is seen (no page of prices, no plans, no paywall). */
   paidMode: boolean;
   /** Whether a family gets a letter with its invoice after every payment (on by default). */
@@ -499,16 +493,6 @@ export interface ProductSettings {
 
 /** Stripe's two sides: the sandbox (test cards, no money) and production (real money). */
 export type StripeMode = 'test' | 'live';
-
-/** Who hears a voice chosen in the settings: every account, or whoever plays the trial game. */
-export type SpeechAudience = 'accounts' | 'trial';
-
-/** A voice Google offers. */
-export interface CloudVoice {
-  name: string;
-  /** `FEMALE`, `MALE` or `NEUTRAL`. */
-  gender: string | null;
-}
 
 /** One side of Stripe as the server sees it: `configured: false` — no secret key; `ok: false` — Stripe refused it (`detail`). */
 export interface StripeSideStatus {
@@ -583,8 +567,6 @@ export interface SettingsChange {
   demoMinutes?: number;
   /** An empty `key` keeps the stored one. */
   trialSpeech?: { enabled: boolean; key?: string };
-  /** Only the languages named change; '' goes back to the default voice. */
-  voices?: Partial<Record<SpeechAudience, Partial<Record<LangCode, string>>>>;
   paidMode?: boolean;
   stripeMode?: StripeMode;
   invoiceEmails?: boolean;
@@ -680,7 +662,7 @@ export const adminApi = {
   },
 
   listSpeechKeys(adminKey: string) {
-    return request<{ keys: SpeechKey[]; defaultVoice: string }>('/api/admin/speech', { adminKey });
+    return request<{ keys: SpeechKey[] }>('/api/admin/speech', { adminKey });
   },
 
   /** Create (`id` null) or update a key together with who it serves. */
@@ -705,20 +687,6 @@ export const adminApi = {
       method: 'POST',
       adminKey,
       body: { ...(key === 'trial' ? { trial: true } : { keyId: key }), ...text },
-    });
-  },
-
-  /** The voices Google offers for each of our languages (asked with whatever key is stored). */
-  listCloudVoices(adminKey: string) {
-    return request<{ ok: boolean; voices?: Record<LangCode, CloudVoice[]>; error?: string; detail?: string }>('/api/admin/speech?voices=1', { adminKey });
-  },
-
-  /** Hear a voice as `audience` would in `lang` — the chosen one, or `voice` before it is chosen — on a sample phrase. */
-  hearVoice(adminKey: string, audience: SpeechAudience, lang: LangCode, voice: string) {
-    return request<{ ok: boolean; audio?: string; error?: string; detail?: string }>('/api/admin/speech?test=1', {
-      method: 'POST',
-      adminKey,
-      body: { audience, lang, ...(voice ? { voice } : {}) },
     });
   },
 

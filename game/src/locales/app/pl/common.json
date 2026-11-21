@@ -312,7 +312,7 @@
   },
   "hub": {
     "title": "Wybierz planetę",
-    "hello": "Cześć, {name}! Wybierz planetę",
+    "hello": "Cześć, {name}! Dokąd dziś lecimy?",
     "galaxyTitle": "Galaktyka „{name}”",
     "galaxySoon": "Już niedługo pojawią się tu planety! 🚀",
     "galaxyOpens": "Planety otworzą się tutaj {date}! 🚀",
@@ -345,12 +345,25 @@
         "other": "{count} dnia obserwacji"
       },
       "observe": "Obserwuj",
-      "observeLabel": "Obserwuj: {name}"
+      "observeLabel": "Obserwuj: {name}",
+      "stepSaid": {
+        "one": "Za tobą {count} stopień z {total}",
+        "few": "Za tobą {count} stopnie z {total}",
+        "many": "Za tobą {count} stopni z {total}",
+        "other": "Za tobą {count} stopnia z {total}"
+      },
+      "stepSaidStart": "Ścieżka dopiero się zaczyna. Stopni na niej: {total}.",
+      "freeCountSaid": {
+        "one": "Tu jest {count} zadanie. Graj, ile chcesz!",
+        "few": "Tu są {count} zadania. Graj, ile chcesz!",
+        "many": "Tu jest {count} zadań. Graj, ile chcesz!",
+        "other": "Tu jest {count} zadania. Graj, ile chcesz!"
+      }
     },
     "profile": {
       "open": "Otwórz profil i cele",
-      "treasures": "Kolekcja skarbów: {found} z {total}",
-      "purse": "{name}: {count}. Otwórz sklep swojego świata"
+      "purse": "{name}: {count}. Otwórz sklep swojego świata",
+      "keys": "Klucze wiedzy: {count}. Otwórz stacje wiedzy"
     },
     "subjects": {
       "head": "📚 Przedmioty",
@@ -465,7 +478,8 @@
     "switchPlayer": "Zmień gracza",
     "avatar": "Wybierz swojego bohatera",
     "avatarPick": "Wybierz tego bohatera",
-    "avatarChange": "Zmień awatar"
+    "avatarChange": "Zmień awatar",
+    "goalLeftSaid": "Jeszcze {amount} i cel jest twój! Masz już {have} z {need}."
   },
   "goal": {
     "reached": "Osiągnięty! 🎁",
@@ -493,9 +507,9 @@
       "galaxy": "Tutaj możesz wybrać inny przedmiot: matematykę, język, logikę, geografię albo astronomię.",
       "stars": "Gwiazdki pokazują, jak trudna jest gra. Jedna gwiazdka to najłatwiejsze gry, trzy — najtrudniejsze.",
       "artifacts": "To twoja skarbonka: jest tu wszystko, co udało ci się zdobyć w grach. Dotknij jej, a trafisz do swojego świata — tam kupisz za to budynki i ozdoby.",
-      "treasures": "Tutaj leżą skarby, które znajdujesz w skrzyniach na swojej ścieżce.",
       "profile": "To ty! Dotknij, żeby zobaczyć swoje cele i zmienić motyw.",
-      "time": "To twój czas na zabawę. Kiedy się skończy, przyjdzie pora na odpoczynek."
+      "time": "To twój czas na zabawę. Kiedy się skończy, przyjdzie pora na odpoczynek.",
+      "keys": "To twoje klucze wiedzy. Znajdujesz je na ścieżce w grach, a otwierasz nimi stacje w swoim świecie."
     },
     "how": {
       "UI_GRID_CHOICE": "Żeby odpowiedzieć, dotknij właściwej karty.",
@@ -1123,7 +1137,13 @@
     "mapBoard": "Mapa z konturami na elementy",
     "place": "Miejsce {n} na osi czasu",
     "tray": "Karty do ułożenia",
-    "globe": "Globus: obracaj palcem, przybliżaj dwoma"
+    "globe": "Globus: obracaj palcem, przybliżaj dwoma",
+    "rowsSaid": {
+      "one": "{count} rząd, w nim {cols}",
+      "few": "{count} rzędy, po {cols} w każdym",
+      "many": "{count} rzędów, po {cols} w każdym",
+      "other": "{count} rzędu, po {cols} w każdym"
+    }
   },
   "map": {
     "north_america": "Ameryka Północna",

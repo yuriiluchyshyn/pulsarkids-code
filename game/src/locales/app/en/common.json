@@ -294,7 +294,7 @@
   },
   "hub": {
     "title": "Pick a planet",
-    "hello": "Hi, {name}! Pick a planet",
+    "hello": "Hi, {name}! Where shall we fly today?",
     "galaxyTitle": "The {name} galaxy",
     "galaxySoon": "Planets are coming here soon! 🚀",
     "galaxyOpens": "Planets will open here on {date}! 🚀",
@@ -323,12 +323,21 @@
         "other": "{count} days observed"
       },
       "observe": "Observe",
-      "observeLabel": "Observe: {name}"
+      "observeLabel": "Observe: {name}",
+      "stepSaid": {
+        "one": "{count} step of {total} done",
+        "other": "{count} steps of {total} done"
+      },
+      "stepSaidStart": "Your path is just beginning. It has {total} steps.",
+      "freeCountSaid": {
+        "one": "There is {count} task here. Play as much as you like!",
+        "other": "There are {count} tasks here. Play as much as you like!"
+      }
     },
     "profile": {
       "open": "Open your profile and goals",
-      "treasures": "Treasure collection: {found} of {total}",
-      "purse": "{name}: {count}. Open the shop of your world"
+      "purse": "{name}: {count}. Open the shop of your world",
+      "keys": "Keys of knowledge: {count}. Open the stations of knowledge"
     },
     "subjects": {
       "head": "📚 Subjects",
@@ -441,7 +450,8 @@
     "switchPlayer": "Switch player",
     "avatar": "Choose your hero",
     "avatarPick": "Choose this hero",
-    "avatarChange": "Change the avatar"
+    "avatarChange": "Change the avatar",
+    "goalLeftSaid": "{amount} more and the goal is yours! You have {have} of {need}."
   },
   "goal": {
     "reached": "Reached! 🎁",
@@ -469,9 +479,9 @@
       "galaxy": "Here you can pick another subject: math, language, logic, geography or astronomy.",
       "stars": "The stars show how hard a game is. One star means the easiest games, three stars the hardest.",
       "artifacts": "This is your treasure box: everything you have earned in the games is here. Tap it to visit your world — there you can buy buildings and decorations with it.",
-      "treasures": "Here are the treasures you find in the chests along your path.",
       "profile": "This is you! Tap to see your goals and change the theme.",
-      "time": "This is your time to play. When it runs out, it will be time for a rest."
+      "time": "This is your time to play. When it runs out, it will be time for a rest.",
+      "keys": "These are your keys of knowledge. You find them on your path in the games and open stations in your world with them."
     },
     "how": {
       "UI_GRID_CHOICE": "To answer, tap the right card.",
@@ -1077,7 +1087,11 @@
     "mapBoard": "A map with outlines for the pieces",
     "place": "Place {n} on the timeline",
     "tray": "Cards still to place",
-    "globe": "Globe: turn it with a finger, zoom with two"
+    "globe": "Globe: turn it with a finger, zoom with two",
+    "rowsSaid": {
+      "one": "{count} row with {cols} in it",
+      "other": "{count} rows with {cols} in each"
+    }
   },
   "map": {
     "north_america": "North America",

@@ -6,6 +6,7 @@ import { cn } from '@/core/utils/cn';
 import { CardFace, SHAKE, SHAKE_TRANSITION, Stimulus, type LayoutProps } from './parts';
 import { useRuleLesson } from './RuleLesson';
 import styles from './Templates.module.css';
+import { CardRows } from './CardRows';
 
 /**
  * UI_GRID_CHOICE — tap one card out of N (2 or 3 columns).
@@ -88,7 +89,8 @@ export function GridChoiceLayout({ task, payload, callbacks, hintActive, hintRun
           {flight.text}
         </motion.span>
       )}
-      <div className={cn(styles.grid, cols === 3 ? styles.cols3 : cols === 1 ? styles.cols1 : styles.cols2)}>
+      {/* The answers in even rows of `cols`, a short last row centred (`CardRows`). */}
+      <CardRows count={options.length} cols={cols === 3 ? 3 : cols === 1 ? 1 : 2} gap={cols === 1 ? 8 : 10} className={cols === 3 ? styles.cols3 : cols === 1 ? styles.cols1 : styles.cols2}>
         {options.map((option) => (
           <Choice
             key={option.id}
@@ -100,7 +102,7 @@ export function GridChoiceLayout({ task, payload, callbacks, hintActive, hintRun
             onShaken={() => setShake(null)}
           />
         ))}
-      </div>
+      </CardRows>
       {lesson.element}
     </div>
   );

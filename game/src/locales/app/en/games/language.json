@@ -10,45 +10,45 @@
   },
   "OWN": {
     "alphabet": {
-      "blurb": "Put the letters in their places in the alphabet — all twenty-six of them",
+      "blurb": "Put the letters in place and learn the whole alphabet!",
       "intro": "The letters of the alphabet stand one after another, always in the same order. A few letters have gone missing! Drag each one to its place."
     },
     "bubbles": {
-      "blurb": "Pop the bubbles in order: the alphabet and words",
+      "blurb": "Pop the bubbles in order — from letters to words!",
       "intro": "Letters are hiding in the soap bubbles! Pop them in order — the way they stand in the alphabet."
     },
     "chain": {
-      "blurb": "Join words: the first letter, halves of a word, meaning",
+      "blurb": "Build chains of words and play with letters!",
       "intro": "Every word begins with some letter. Join the word with its first letter!"
     },
     "rhymes": {
-      "blurb": "Find words that sound alike: cat — hat",
+      "blurb": "Find words that sound alike: cat — hat!",
       "intro": "Some words end in the same way, as if they were singing together: cat — hat. That is a rhyme! Find the rhyme for every word."
     },
     "sentences": {
-      "blurb": "Make a sentence out of words — from two to five",
+      "blurb": "Build sentences from words like a real writer!",
       "intro": "The words have scattered! Put them in order to make a sentence. The first word is written with a capital letter, and there is a period at the end."
     }
   },
   "other": {
     "alphabet": {
-      "blurb": "{name}: put the letters in their places in the alphabet",
+      "blurb": "{name}: put the letters in place in the alphabet!",
       "intro": "We are learning the {name} alphabet! Its letters stand one after another, always in the same order. A few letters have gone missing — drag each one to its place."
     },
     "bubbles": {
-      "blurb": "{name}: pop the bubbles — the alphabet and words",
+      "blurb": "{name}: pop bubbles with letters and words!",
       "intro": "We are learning {name}! There are {name} letters in the bubbles. Pop them in order, as in the {name} alphabet. Tap the speaker to hear a letter."
     },
     "chain": {
-      "blurb": "{name}: join words with letters and with one another",
+      "blurb": "{name}: build chains of words!",
       "intro": "We are learning {name} words! Join every word with the letter it begins with. Tap the speaker to hear the word."
     },
     "rhymes": {
-      "blurb": "{name}: find the words that rhyme",
+      "blurb": "{name}: find the words that rhyme!",
       "intro": "{name} has rhymes too — words that sound alike at the end. Tap the speakers, listen to the words and join the ones that rhyme."
     },
     "sentences": {
-      "blurb": "{name}: make a sentence out of words",
+      "blurb": "{name}: build sentences from words!",
       "intro": "We are making sentences in {name}! Put the words in order. The first word is written with a capital letter, and there is a period at the end."
     }
   },
@@ -617,27 +617,27 @@
       "cards": {
         "alphabet": {
           "label": "Alphabet",
-          "blurb": "Англійська: постав літери на свої місця в абетці",
+          "blurb": "Англійська: розстав літери по місцях в абетці!",
           "intro": "Вчимо англійську абетку! Літери в ній стоять одна за одною, завжди в тому самому порядку. Кілька літер загубилося — перетягни кожну на її місце."
         },
         "bubbles": {
           "label": "Bubble Pop",
-          "blurb": "Англійська: лопай бульбашки — абетка і слова з літер",
+          "blurb": "Англійська: лопай бульбашки з літерами й словами!",
           "intro": "Вчимо англійську! У бульбашках — англійські літери. Лопай їх по порядку, як в англійській абетці. Натисни на динамік, щоб почути літеру."
         },
         "chain": {
           "label": "Word Chain",
-          "blurb": "Англійська: з’єднуй слова з літерами та між собою",
+          "blurb": "Англійська: будуй ланцюжки слів!",
           "intro": "Вчимо англійські слова! З’єднай кожне слово з літерою, на яку воно починається. Натисни на динамік, щоб почути слово."
         },
         "rhymes": {
           "label": "Rhyme Matcher",
-          "blurb": "Англійська: знаходь слова, що римуються",
+          "blurb": "Англійська: шукай слова, що римуються!",
           "intro": "В англійській мові теж є рими — слова, які звучать схоже наприкінці. Натискай на динаміки, слухай слова і з’єднуй ті, що римуються."
         },
         "sentences": {
           "label": "Sentence Builder",
-          "blurb": "Англійська: склади речення зі слів",
+          "blurb": "Англійська: складай речення зі слів!",
           "intro": "Складаємо речення англійською! Постав слова по порядку. Перше слово пишеться з великої літери, а в кінці стоїть крапка."
         }
       }
@@ -645,11 +645,11 @@
   },
   "wordSearch": {
     "own": {
-      "blurb": "Find the words hidden in a table of letters",
+      "blurb": "Hunt for words hidden in a table of letters!",
       "intro": "Words are hiding in the table of letters! Find each one and slide your finger over it, from the first letter to the last. You can also tap the first letter and then the last one."
     },
     "other": {
-      "blurb": "{name}: find the words hidden in a table of letters",
+      "blurb": "{name}: hunt for words hidden in a table of letters!",
       "intro": "{name}! The words of the pictures are hiding in the table of letters. Find each one and slide your finger over it, from the first letter to the last. Tap the speaker to hear a word."
     },
     "ask": "Find all the words in the table and slide your finger over them.",
@@ -677,11 +677,11 @@
       "pl": "Czytajek"
     },
     "own": {
-      "blurb": "Read letters, syllables, words and sentences aloud into the magic microphone",
+      "blurb": "Read aloud and the magic microphone will hear you!",
       "intro": "Hi! Tap the big microphone button, read what is written loud and clear, then tap “Done”. If it is hard, I will tell you how it starts!"
     },
     "other": {
-      "blurb": "{name}: read letters, syllables, words and sentences aloud",
+      "blurb": "{name}: read aloud and the microphone will hear you!",
       "intro": "{name}! Tap the microphone button, read aloud what is written and tap “Done”."
     },
     "stage": {

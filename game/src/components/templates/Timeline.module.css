@@ -223,14 +223,7 @@
 
 /* The tray of cards still to place. */
 .tray {
-  /* Up to three cards in one row; more — even rows, a short last row centred, never left alone on the left
-     (`rowColumns`, `--cols` set by the layout from all the cards, so a row keeps its size while they leave it). */
-  --cols: 3;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-content: flex-start;
-  gap: 10px;
+  /* The rows themselves are `CardRows` (three to a row, a short row centred); here only the look of the tray. */
   min-height: 96px;
   padding: 10px;
   border-radius: var(--radius);
@@ -298,8 +291,4 @@
   .cardHint::after {
     animation: none;
   }
-}
-
-.tray > .card {
-  width: calc((100% - (var(--cols) - 1) * 10px) / var(--cols) - 0.5px);
 }

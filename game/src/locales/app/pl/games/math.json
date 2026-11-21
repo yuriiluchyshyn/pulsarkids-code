@@ -1760,63 +1760,63 @@
     "games": {
       "add": {
         "label": "Dodawanie",
-        "blurb": "Zbieraj razem: od małych liczb do miliona, z przecinkiem, ułamki i liczby poniżej zera — w windzie"
+        "blurb": "Dodawaj liczby i zostań mistrzem liczenia!"
       },
       "sub": {
         "label": "Odejmowanie",
-        "blurb": "Odejmuj po trochu: od małych liczb do miliona, z przecinkiem, ułamki i liczby poniżej zera"
+        "blurb": "Odejmuj liczby pewnie i łatwo!"
       },
       "mul": {
         "label": "Mnożenie",
-        "blurb": "Równe grupki: od tabliczki mnożenia do liczb z przecinkiem, ułamków i liczb ujemnych",
+        "blurb": "Mnóż i podbij tabliczkę mnożenia!",
         "demoCaption": "2 razy po 2"
       },
       "div": {
         "label": "Dzielenie",
-        "blurb": "Dzielimy po równo: od tabliczki do liczb z przecinkiem, ułamków i liczb ujemnych",
+        "blurb": "Dziel po równo, szybko i bez błędów!",
         "demoCaption": "4 po równo na 2"
       },
       "mixed": {
         "label": "Rachunek pamięciowy",
-        "blurb": "Wszystko razem: +, −, ×, ÷"
+        "blurb": "Licz w pamięci ze wszystkimi znakami naraz!"
       },
       "fractions": {
         "label": "Smaczne ułamki",
-        "blurb": "Od kawałka pizzy do ułamków poniżej zera: czytaj, koloruj, dodawaj, odejmuj, mnóż i dziel"
+        "blurb": "Od kawałka pizzy do prawdziwych ułamków!"
       },
       "balance": {
         "label": "Matematyczna waga",
-        "blurb": "Policz w pamięci i wyrównaj wagę: odważniki, baloniki, ułamki i nawiasy",
+        "blurb": "Wyrównaj wagę, licząc w pamięci!",
         "intro": "Waga stoi równo, gdy na obu szalkach jest tyle samo. Policz lewą szalkę i znajdź, co położyć po prawej, a potem powiedz, w którą stronę przechyli się waga."
       },
       "geometry": {
         "label": "Geometryczny konstruktor",
-        "blurb": "Składaj figury, rozpoznaj romb i ostrosłup, licz pole, obwód i sześciany",
+        "blurb": "Buduj figury i odkrywaj sekrety geometrii!",
         "intro": "Figury bywają płaskie i przestrzenne. Składaj je, nazywaj i licz — kratki, płoty i sześciany."
       },
       "maze": {
         "label": "Liczbowy labirynt",
-        "blurb": "Labirynt właściwych liczb: wielokrotności, przykłady, ułamki, liczby pierwsze",
+        "blurb": "Przejdź labirynt właściwych liczb!",
         "intro": "Od startu do mety prowadzi tylko jedna ścieżka. Stawaj tylko na kratkach, które pasują do reguły."
       },
       "shop": {
         "label": "Sklep",
-        "blurb": "Kupuj zabawki i smakołyki: płać monetami, licz grosze, koszyk i resztę",
+        "blurb": "Kupuj, płać i licz resztę jak prawdziwy klient!",
         "intro": "W sklepie wszystko jest prawdziwe: cena, portfel i reszta. Połóż na tacy tyle, ile kosztuje zakup."
       },
       "word_problems": {
         "label": "Zadania z treścią",
-        "blurb": "Historyjki z życia: sklep, przyjaciele, droga",
+        "blurb": "Rozwiązuj zadania z życia — w sklepie, z przyjaciółmi, w drodze!",
         "intro": "Posłuchaj krótkiej historyjki i odpowiedz na pytanie. Obrazki podpowiedzą, co wiemy i o co pytają. Jeśli chcesz — naciśnij głośnik, a przeczytam zadanie jeszcze raz."
       },
       "compare": {
         "label": "Większe, mniejsze, równe",
-        "blurb": "Wstawiamy znak między liczby: całkowite, ujemne, ułamki i działania",
+        "blurb": "Porównuj liczby i wstawiaj właściwy znak!",
         "intro": "Porównujmy! Znak „większe” i „mniejsze” wygląda jak dziobek ptaszka: zawsze jest otwarty w stronę większej liczby. A jeśli po obu stronach jest tyle samo, stawiamy „równa się”. Dalej na ścieżce czekają znaki „większe lub równe” i „mniejsze lub równe”, liczby ujemne, ułamki dziesiętne i zwykłe."
       },
       "star_path": {
         "label": "Gwiezdna Ścieżka",
-        "blurb": "Od gwiazdy do gwiazdy: wybieraj promień z właściwą liczbą i układaj ścieżkę po niebie",
+        "blurb": "Układaj gwiezdną ścieżkę z właściwych liczb!",
         "intro": "Od każdej gwiazdy biegną promienie. Wybierz ten, który prowadzi do właściwej liczby — i zaświecą nowe. Czasem ścieżka okaże się prawdziwym gwiazdozbiorem!"
       }
     }

@@ -10,7 +10,7 @@
     "sub": "add",
     "icon": "➕",
     "title": "Dodawanie",
-    "blurb": "Zbieraj razem: od małych liczb do miliona, z przecinkiem, ułamki i liczby poniżej zera — w windzie",
+    "blurb": "Dodawaj liczby i zostań mistrzem liczenia!",
     "intro": "",
     "stars": [
      1,
@@ -274,7 +274,7 @@
     "sub": "sub",
     "icon": "➖",
     "title": "Odejmowanie",
-    "blurb": "Odejmuj po trochu: od małych liczb do miliona, z przecinkiem, ułamki i liczby poniżej zera",
+    "blurb": "Odejmuj liczby pewnie i łatwo!",
     "intro": "",
     "stars": [
      1,
@@ -534,7 +534,7 @@
     "sub": "mul",
     "icon": "✖️",
     "title": "Mnożenie",
-    "blurb": "Równe grupki: od tabliczki mnożenia do liczb z przecinkiem, ułamków i liczb ujemnych",
+    "blurb": "Mnóż i podbij tabliczkę mnożenia!",
     "intro": "",
     "stars": [
      2,
@@ -792,7 +792,7 @@
     "sub": "div",
     "icon": "➗",
     "title": "Dzielenie",
-    "blurb": "Dzielimy po równo: od tabliczki do liczb z przecinkiem, ułamków i liczb ujemnych",
+    "blurb": "Dziel po równo, szybko i bez błędów!",
     "intro": "",
     "stars": [
      2,
@@ -1050,7 +1050,7 @@
     "sub": "mixed",
     "icon": "🧮",
     "title": "Rachunek pamięciowy",
-    "blurb": "Wszystko razem: +, −, ×, ÷",
+    "blurb": "Licz w pamięci ze wszystkimi znakami naraz!",
     "intro": "",
     "stars": [
      1,
@@ -1326,7 +1326,7 @@
     "sub": "fractions",
     "icon": "🍕",
     "title": "Smaczne ułamki",
-    "blurb": "Od kawałka pizzy do ułamków poniżej zera: czytaj, koloruj, dodawaj, odejmuj, mnóż i dziel",
+    "blurb": "Od kawałka pizzy do prawdziwych ułamków!",
     "intro": "",
     "stars": [
      2,
@@ -1626,7 +1626,7 @@
     "sub": "balance",
     "icon": "⚖️",
     "title": "Matematyczna waga",
-    "blurb": "Policz w pamięci i wyrównaj wagę: odważniki, baloniki, ułamki i nawiasy",
+    "blurb": "Wyrównaj wagę, licząc w pamięci!",
     "intro": "Waga stoi równo, gdy na obu szalkach jest tyle samo. Policz lewą szalkę i znajdź, co położyć po prawej, a potem powiedz, w którą stronę przechyli się waga.",
     "stars": [
      1,
@@ -1771,7 +1771,7 @@
     "sub": "geometry",
     "icon": "📐",
     "title": "Geometryczny konstruktor",
-    "blurb": "Składaj figury, rozpoznaj romb i ostrosłup, licz pole, obwód i sześciany",
+    "blurb": "Buduj figury i odkrywaj sekrety geometrii!",
     "intro": "Figury bywają płaskie i przestrzenne. Składaj je, nazywaj i licz — kratki, płoty i sześciany.",
     "stars": [
      1,
@@ -1921,7 +1921,7 @@
     "sub": "maze",
     "icon": "🧭",
     "title": "Liczbowy labirynt",
-    "blurb": "Labirynt właściwych liczb: wielokrotności, przykłady, ułamki, liczby pierwsze",
+    "blurb": "Przejdź labirynt właściwych liczb!",
     "intro": "Od startu do mety prowadzi tylko jedna ścieżka. Stawaj tylko na kratkach, które pasują do reguły.",
     "stars": [
      2,
@@ -2053,7 +2053,7 @@
     "sub": "star_path",
     "icon": "✨",
     "title": "Gwiezdna Ścieżka",
-    "blurb": "Od gwiazdy do gwiazdy: wybieraj promień z właściwą liczbą i układaj ścieżkę po niebie",
+    "blurb": "Układaj gwiezdną ścieżkę z właściwych liczb!",
     "intro": "Od każdej gwiazdy biegną promienie. Wybierz ten, który prowadzi do właściwej liczby — i zaświecą nowe. Czasem ścieżka okaże się prawdziwym gwiazdozbiorem!",
     "stars": [
      1,
@@ -2207,7 +2207,7 @@
     "sub": "shop",
     "icon": "🛒",
     "title": "Sklep",
-    "blurb": "Kupuj zabawki i smakołyki: płać monetami, licz grosze, koszyk i resztę",
+    "blurb": "Kupuj, płać i licz resztę jak prawdziwy klient!",
     "intro": "W sklepie wszystko jest prawdziwe: cena, portfel i reszta. Połóż na tacy tyle, ile kosztuje zakup.",
     "stars": [
      1,
@@ -2356,7 +2356,7 @@
     "sub": "compare",
     "icon": "🐥",
     "title": "Większe, mniejsze, równe",
-    "blurb": "Wstawiamy znak między liczby: całkowite, ujemne, ułamki i działania",
+    "blurb": "Porównuj liczby i wstawiaj właściwy znak!",
     "intro": "Porównujmy! Znak „większe” i „mniejsze” wygląda jak dziobek ptaszka: zawsze jest otwarty w stronę większej liczby. A jeśli po obu stronach jest tyle samo, stawiamy „równa się”. Dalej na ścieżce czekają znaki „większe lub równe” i „mniejsze lub równe”, liczby ujemne, ułamki dziesiętne i zwykłe.",
     "stars": [
      1,
@@ -2503,7 +2503,7 @@
     "sub": "word_problems",
     "icon": "📖",
     "title": "Zadania z treścią",
-    "blurb": "Historyjki z życia: sklep, przyjaciele, droga",
+    "blurb": "Rozwiązuj zadania z życia — w sklepie, z przyjaciółmi, w drodze!",
     "intro": "Posłuchaj krótkiej historyjki i odpowiedz na pytanie. Obrazki podpowiedzą, co wiemy i o co pytają. Jeśli chcesz — naciśnij głośnik, a przeczytam zadanie jeszcze raz.",
     "stars": [
      1,
@@ -2719,7 +2719,7 @@
     "sub": "flags",
     "icon": "🚩",
     "title": "Zgadnij flagę",
-    "blurb": "Rozpoznawaj flagi, stolice i kraje całego świata",
+    "blurb": "Rozpoznawaj flagi krajów z całego świata!",
     "intro": "Każdy kraj ma swoją flagę, stolicę i język! Najpierw znajduj flagi po nazwach krajów. Gdy trzy razy z rzędu za pierwszym razem rozpoznasz flagę na różnych stopniach, otworzy się nowe zadanie: zgadnij kraj po jego fladze!",
     "stars": [
      1,
@@ -2842,7 +2842,7 @@
     "sub": "continents",
     "icon": "🗺️",
     "title": "Ułóż mapę",
-    "blurb": "Układaj prawdziwe mapy z kolorowych elementów: półkule i bieguny, kontynenty, oceany i morza, wyspy, góry i rzeki, cuda przyrody, kraje w barwach flag i stolice z ich zabytkami — 300 układanek od 2 do 8 elementów",
+    "blurb": "Układaj prawdziwe mapy świata z kolorowych elementów!",
     "intro": "Przed tobą mapa z konturami, a na dole czekają kolorowe elementy. Przeciągnij każdy element na jego kontur, a mapa się złoży! Dotknij elementu, żeby usłyszeć jego nazwę.",
     "stars": [
      1,
@@ -2895,7 +2895,7 @@
     "sub": "biomes",
     "icon": "🐧",
     "title": "Zwierzęta i strefy przyrodnicze",
-    "blurb": "Zwierzęta z siedmiu stref przyrodniczych — od Arktyki po sawannę (jest ich 82)",
+    "blurb": "Wędruj przez strefy przyrody i poznawaj ich zwierzęta!",
     "intro": "Każde zwierzątko lubi swój dom. Jednym jest dobrze wśród lodu, a innym — na gorącej pustyni. Pomóż im wrócić do domu! Dalej na drodze czekają nowe zwierzęta, zagadki „Kto to?” i zadania „Kto tu nie pasuje?”.",
     "stars": [
      1,
@@ -3039,7 +3039,7 @@
     "sub": "oceans",
     "icon": "⛵",
     "title": "Wody świata",
-    "blurb": "Oceany, morza, jeziora i rzeki na prawdziwym globusie 3D z górami i nizinami, cieśniny, zatoki i historie żeglarzy",
+    "blurb": "Odnajduj oceany, morza, rzeki i jeziora na prawdziwym globusie!",
     "intro": "Oto globus! Obracaj go palcem, przybliżaj dwoma i dotykaj oceanów, mórz, jezior i rzek. Najpierw pięć oceanów, potem żeglarze, morza, rzeki, jeziora, cieśniny i zatoki całego świata — a także rzeki i jeziora twojego kraju.",
     "stars": [
      2,
@@ -3055,26 +3055,26 @@
     "samples": [
      {
       "step": 1,
-      "prompt": "Znajdź najmniejszy i najzimniejszy ocean.",
+      "prompt": "Znajdź na globusie: Ocean Indyjski.",
       "picture": {
        "emoji": "🌍",
-       "caption": "Ocean Arktyczny"
+       "caption": "Ocean Indyjski"
       }
      },
      {
       "step": 100,
-      "prompt": "Znajdź na globusie: Zatoka Omańska.",
+      "prompt": "Znajdź na globusie: Zatoka Honduraska.",
       "picture": {
        "emoji": "🌍",
-       "caption": "Zatoka Omańska"
+       "caption": "Zatoka Honduraska"
       }
      },
      {
       "step": 200,
-      "prompt": "Znajdź ocean, który obmywa kraj Tanzania.",
+      "prompt": "Znajdź ocean, który obmywa kraj Trynidad i Tobago.",
       "picture": {
        "emoji": "🌍",
-       "caption": "Ocean Indyjski"
+       "caption": "Ocean Atlantycki"
       }
      }
     ]
@@ -3084,7 +3084,7 @@
     "sub": "capitals",
     "icon": "🏛️",
     "title": "Stolice",
-    "blurb": "Stolice świata (jest ich 80), ich słynne budowle i ciekawostki",
+    "blurb": "Podróżuj po stolicach świata i ich niezwykłych budowlach!",
     "intro": "Rozpoznaj stolicę po jej najsłynniejszej budowli i po nazwie kraju. Na każdym stopniu czekają nowe stolice, a znajome wracają, żeby nie wyleciały ci z głowy!",
     "stars": [
      2,
@@ -3203,7 +3203,7 @@
     "sub": "recycling",
     "icon": "♻️",
     "title": "Eko-patrol",
-    "blurb": "Segregujemy śmieci: sto rzeczy — szkło, papier, plastik, metal i bio",
+    "blurb": "Segreguj śmieci właściwie i pomóż planecie!",
     "intro": "Polanę trzeba posprzątać! Szkło, papier, plastik, metal i resztki jedzenia wrzucamy do różnych pojemników — wtedy powstaną z nich nowe rzeczy.",
     "stars": [
      1,
@@ -3377,7 +3377,7 @@
     "sub": "why",
     "icon": "🌍",
     "title": "Dlaczego tak?",
-    "blurb": "Dlaczego topnieją lodowce i dlaczego nie wolno palić liści",
+    "blurb": "Dowiedz się, jak wszystko w przyrodzie jest połączone, i dbaj o nią!",
     "intro": "Przyroda potrzebuje naszej pomocy. Posłuchaj pytania i wybierz odpowiedź — a ja opowiem, dlaczego to ważne: o powietrzu, wodzie, zwierzętach, śmieciach i cieple na planecie.",
     "stars": [
      2,
@@ -3520,7 +3520,7 @@
     "sub": "dinosaurs",
     "icon": "🦖",
     "title": "Dinozaury",
-    "blurb": "Pięćdziesiąt dinozaurów: czym je karmić i jak je rozpoznać",
+    "blurb": "Poznaj dinozaury i dowiedz się, co jadły!",
     "intro": "Poznaj dinozaury! Nakarm każdego tym, co jadł — mięsem albo roślinami — i rozpoznaj dinozaura po jego znaku szczególnym.",
     "set": "🌍 Świat",
     "stars": [
@@ -3663,7 +3663,7 @@
     "sub": "epochs",
     "icon": "⏳",
     "title": "Wehikuł czasu",
-    "blurb": "Losowe zadania o czasie: co było wcześniej, a co później",
+    "blurb": "Podróżuj w czasie i układaj wydarzenia po kolei!",
     "intro": "Wsiadamy do wehikułu czasu! Za każdym razem przywozi nowe zadania: ustaw wydarzenia po kolei, zgadnij, co pojawiło się wcześniej, i dowiedz się, kiedy to było. Po każdym zadaniu czeka krótka opowieść.",
     "set": "🌍 Świat",
     "stars": [
@@ -3802,7 +3802,7 @@
     "sub": "world_figures",
     "icon": "🌟",
     "title": "Wybitne postaci świata",
-    "blurb": "Kto z czego zasłynął",
+    "blurb": "Dowiedz się, z czego zasłynęli wielcy ludzie świata!",
     "intro": "Poznaj ludzi, którzy zmienili świat: uczonych, artystów i podróżników. Na każdym stopniu czekają nowe postaci, a znajome wracają, żeby nie wyleciały ci z głowy.",
     "set": "🌍 Świat",
     "stars": [
@@ -3941,7 +3941,7 @@
     "sub": "ua_figures",
     "icon": "🇺🇦",
     "title": "Wybitne postaci Ukrainy",
-    "blurb": "Ukraińcy, z których można być dumnym",
+    "blurb": "Poznaj Ukraińców, z których można być dumnym!",
     "intro": "Ukraina ma wielu wybitnych ludzi: poetów, książąt, uczonych i kosmonautów. Dowiedz się, z czego zasłynęli!",
     "set": "🇺🇦 Ukraina",
     "stars": [
@@ -4077,7 +4077,7 @@
     "sub": "inventions",
     "icon": "💡",
     "title": "Wielkie wynalazki świata",
-    "blurb": "Kto co wynalazł",
+    "blurb": "Dowiedz się, kto co wynalazł dla całego świata!",
     "intro": "Żarówka, telefon, samolot — wszystko to ktoś kiedyś wymyślił po raz pierwszy. Znajdź wynalazcę!",
     "set": "🌍 Świat",
     "stars": [
@@ -4217,7 +4217,7 @@
     "sub": "ua_inventions",
     "icon": "🚁",
     "title": "Wielkie wynalazki Ukrainy",
-    "blurb": "Co Ukraińcy podarowali światu",
+    "blurb": "Odkryj, co ukraińscy wynalazcy podarowali światu!",
     "intro": "Śmigłowiec, lampa naftowa, największy samolot świata — to wszystko wymyślono w Ukrainie. Poznaj te wynalazki!",
     "set": "🇺🇦 Ukraina",
     "stars": [
@@ -4335,7 +4335,7 @@
     "sub": "pl_figures",
     "icon": "🇵🇱",
     "title": "Wybitne postaci Polski",
-    "blurb": "Królowie, uczeni i artyści, z których jesteśmy dumni",
+    "blurb": "Poznaj królów, uczonych i artystów Polski!",
     "intro": "Polska ma wielu wybitnych ludzi: królów i rycerzy, uczonych, poetów i muzyków. Dowiedz się, z czego zasłynęli!",
     "set": "🇵🇱 Polska",
     "stars": [
@@ -4474,7 +4474,7 @@
     "sub": "pl_inventions",
     "icon": "🪔",
     "title": "Wielkie wynalazki Polski",
-    "blurb": "Co Polacy podarowali światu",
+    "blurb": "Odkryj, co polscy wynalazcy podarowali światu!",
     "intro": "Lampa naftowa, witaminy, krótkofalówka, pojazd księżycowy — to wszystko wymyślili Polacy. Znajdź wynalazcę!",
     "set": "🇵🇱 Polska",
     "stars": [
@@ -4622,7 +4622,7 @@
     "sub": "alphabet",
     "icon": "🔠",
     "title": "Абетка",
-    "blurb": "Ukraiński: postaw litery na swoich miejscach w alfabecie",
+    "blurb": "Ukraiński: ustaw litery na miejscach w alfabecie!",
     "intro": "Uczymy się ukraińskiego alfabetu! Litery stoją w nim jedna za drugą, zawsze w tej samej kolejności. Kilka liter się zgubiło — przeciągnij każdą na jej miejsce.",
     "set": "🇺🇦 Język ukraiński",
     "stars": [
@@ -4772,7 +4772,7 @@
     "sub": "bubbles",
     "icon": "🫧",
     "title": "Лопни Бульбашку",
-    "blurb": "Ukraiński: przebijaj bańki — alfabet i słowa",
+    "blurb": "Ukraiński: przebijaj bańki z literami i słowami!",
     "intro": "Uczymy się ukraińskiego! W bańkach są ukraińskie litery. Przebijaj je po kolei, jak w ukraińskim alfabecie. Naciśnij głośnik, żeby usłyszeć literę.",
     "set": "🇺🇦 Język ukraiński",
     "stars": [
@@ -4873,7 +4873,7 @@
     "sub": "chain",
     "icon": "🔗",
     "title": "Ланцюжок Слів",
-    "blurb": "Ukraiński: łącz słowa z literami i ze sobą",
+    "blurb": "Ukraiński: buduj łańcuchy słów!",
     "intro": "Uczymy się ukraińskich słów! Połącz każde słowo z literą, na którą się zaczyna. Naciśnij głośnik, żeby usłyszeć słowo.",
     "set": "🇺🇦 Język ukraiński",
     "stars": [
@@ -5006,7 +5006,7 @@
     "sub": "rhymes",
     "icon": "🎶",
     "title": "Шукач Рим",
-    "blurb": "Ukraiński: znajduj słowa, które się rymują",
+    "blurb": "Ukraiński: szukaj słów, które się rymują!",
     "intro": "W języku ukraińskim też są rymy — słowa, które brzmią podobnie na końcu. Naciskaj głośniki, słuchaj słów i łącz te, które się rymują.",
     "set": "🇺🇦 Język ukraiński",
     "stars": [
@@ -5138,7 +5138,7 @@
     "sub": "sentences",
     "icon": "🧱",
     "title": "Будівельник Речень",
-    "blurb": "Ukraiński: ułóż zdanie ze słów",
+    "blurb": "Ukraiński: układaj zdania ze słów!",
     "intro": "Układamy zdania po ukraińsku! Ustaw słowa po kolei. Pierwsze słowo pisze się wielką literą, a na końcu stoi kropka.",
     "set": "🇺🇦 Język ukraiński",
     "stars": [
@@ -5233,7 +5233,7 @@
     "sub": "wordsearch",
     "icon": "🔎",
     "title": "Пошук слів",
-    "blurb": "Język ukraiński: znajdź słowa ukryte w tabeli liter",
+    "blurb": "Język ukraiński: szukaj słów ukrytych w tabeli liter!",
     "intro": "Język ukraiński! W tabeli liter ukryły się słowa z obrazków. Znajdź każde i przesuń po nim palcem — od pierwszej litery do ostatniej. Naciśnij głośnik, żeby usłyszeć słowo.",
     "set": "🇺🇦 Język ukraiński",
     "stars": [
@@ -5488,7 +5488,7 @@
     "sub": "en_alphabet",
     "icon": "🔠",
     "title": "Alphabet",
-    "blurb": "Angielski: postaw litery na swoich miejscach w alfabecie",
+    "blurb": "Angielski: ustaw litery na miejscach w alfabecie!",
     "intro": "Uczymy się angielskiego alfabetu! Litery stoją w nim jedna za drugą, zawsze w tej samej kolejności. Kilka liter się zgubiło — przeciągnij każdą na jej miejsce.",
     "set": "🇬🇧 Język angielski",
     "stars": [
@@ -5631,7 +5631,7 @@
     "sub": "en_bubbles",
     "icon": "🫧",
     "title": "Bubble Pop",
-    "blurb": "Angielski: przebijaj bańki — alfabet i słowa",
+    "blurb": "Angielski: przebijaj bańki z literami i słowami!",
     "intro": "Uczymy się angielskiego! W bańkach są angielskie litery. Przebijaj je po kolei, jak w angielskim alfabecie. Naciśnij głośnik, żeby usłyszeć literę.",
     "set": "🇬🇧 Język angielski",
     "stars": [
@@ -5728,7 +5728,7 @@
     "sub": "en_chain",
     "icon": "🔗",
     "title": "Word Chain",
-    "blurb": "Angielski: łącz słowa z literami i ze sobą",
+    "blurb": "Angielski: buduj łańcuchy słów!",
     "intro": "Uczymy się angielskich słów! Połącz każde słowo z literą, na którą się zaczyna. Naciśnij głośnik, żeby usłyszeć słowo.",
     "set": "🇬🇧 Język angielski",
     "stars": [
@@ -5864,7 +5864,7 @@
     "sub": "en_rhymes",
     "icon": "🎶",
     "title": "Rhyme Matcher",
-    "blurb": "Angielski: znajduj słowa, które się rymują",
+    "blurb": "Angielski: szukaj słów, które się rymują!",
     "intro": "W języku angielskim też są rymy — słowa, które brzmią podobnie na końcu. Naciskaj głośniki, słuchaj słów i łącz te, które się rymują.",
     "set": "🇬🇧 Język angielski",
     "stars": [
@@ -5996,7 +5996,7 @@
     "sub": "en_sentences",
     "icon": "🧱",
     "title": "Sentence Builder",
-    "blurb": "Angielski: ułóż zdanie ze słów",
+    "blurb": "Angielski: układaj zdania ze słów!",
     "intro": "Układamy zdania po angielsku! Ustaw słowa po kolei. Pierwsze słowo pisze się wielką literą, a na końcu stoi kropka.",
     "set": "🇬🇧 Język angielski",
     "stars": [
@@ -6091,7 +6091,7 @@
     "sub": "en_wordsearch",
     "icon": "🔎",
     "title": "Word Search",
-    "blurb": "Język angielski: znajdź słowa ukryte w tabeli liter",
+    "blurb": "Język angielski: szukaj słów ukrytych w tabeli liter!",
     "intro": "Język angielski! W tabeli liter ukryły się słowa z obrazków. Znajdź każde i przesuń po nim palcem — od pierwszej litery do ostatniej. Naciśnij głośnik, żeby usłyszeć słowo.",
     "set": "🇬🇧 Język angielski",
     "stars": [
@@ -6346,7 +6346,7 @@
     "sub": "pl_alphabet",
     "icon": "🔠",
     "title": "Alfabet",
-    "blurb": "Postaw litery na swoich miejscach w alfabecie — aż do wszystkich trzydziestu dwóch",
+    "blurb": "Ustaw litery na miejscach i poznaj cały alfabet!",
     "intro": "Litery w alfabecie stoją jedna za drugą, zawsze w tej samej kolejności. Kilka liter się zgubiło! Przeciągnij każdą na jej miejsce.",
     "set": "🇵🇱 Język polski",
     "stars": [
@@ -6495,7 +6495,7 @@
     "sub": "pl_bubbles",
     "icon": "🫧",
     "title": "Bańki mydlane",
-    "blurb": "Przebijaj bańki po kolei: alfabet, sylaby i słowa",
+    "blurb": "Przebijaj bańki po kolei — od liter do słów!",
     "intro": "W bańkach mydlanych schowały się litery! Przebijaj je po kolei — tak, jak stoją w alfabecie.",
     "set": "🇵🇱 Język polski",
     "stars": [
@@ -6592,7 +6592,7 @@
     "sub": "pl_chain",
     "icon": "🔗",
     "title": "Łańcuszek słów",
-    "blurb": "Łącz słowa: pierwsza litera, połówki słowa, znaczenie",
+    "blurb": "Buduj łańcuchy słów i baw się literami!",
     "intro": "Każde słowo zaczyna się na jakąś literę. Połącz słowo z jego pierwszą literą!",
     "set": "🇵🇱 Język polski",
     "stars": [
@@ -6728,7 +6728,7 @@
     "sub": "pl_rhymes",
     "icon": "🎶",
     "title": "Szukamy rymów",
-    "blurb": "Znajduj słowa, które brzmią podobnie: kot — płot",
+    "blurb": "Szukaj słów, które brzmią podobnie: kot — płot!",
     "intro": "Niektóre słowa kończą się tak samo, jakby śpiewały razem: kot — płot. To rym! Znajdź rym dla każdego słowa.",
     "set": "🇵🇱 Język polski",
     "stars": [
@@ -6861,7 +6861,7 @@
     "sub": "pl_sentences",
     "icon": "🧱",
     "title": "Budujemy zdania",
-    "blurb": "Ułóż zdanie ze słów — od dwóch do pięciu",
+    "blurb": "Układaj zdania ze słów jak prawdziwy pisarz!",
     "intro": "Słowa się rozsypały! Ustaw je po kolei, żeby powstało zdanie. Pierwsze słowo pisze się wielką literą, a na końcu stoi kropka.",
     "set": "🇵🇱 Język polski",
     "stars": [
@@ -6956,7 +6956,7 @@
     "sub": "pl_wordsearch",
     "icon": "🔎",
     "title": "Szukanie słów",
-    "blurb": "Znajdź słowa ukryte w tabeli liter",
+    "blurb": "Szukaj słów ukrytych w tabeli liter!",
     "intro": "W tabeli liter ukryły się słowa! Znajdź każde i przesuń po nim palcem — od pierwszej litery do ostatniej. Możesz też dotknąć pierwszej litery, a potem ostatniej.",
     "set": "🇵🇱 Język polski",
     "stars": [
@@ -7211,7 +7211,7 @@
     "sub": "pl_reading",
     "icon": "🎙️",
     "title": "Czytajek",
-    "blurb": "Czytaj na głos litery, sylaby, słowa i zdania do czarodziejskiego mikrofonu",
+    "blurb": "Czytaj na głos, a czarodziejski mikrofon cię usłyszy!",
     "intro": "Cześć! Dotknij dużego przycisku mikrofonu, przeczytaj głośno i wyraźnie, co jest napisane, a potem dotknij „Gotowe”. Jeśli będzie trudno — podpowiem początek!",
     "set": "🇵🇱 Język polski",
     "stars": [
@@ -7262,7 +7262,7 @@
     "sub": "patterns",
     "icon": "🔁",
     "title": "Rytm i wzory",
-    "blurb": "Odgadnij zasadę i dokończ wzór",
+    "blurb": "Odgadnij zasadę i dokończ wzór!",
     "intro": "Obrazki stoją w rzędzie według zasady i powtarzają się. Odgadnij tę zasadę i powiedz, co powinno być w miejscu znaku zapytania!",
     "stars": [
      1,
@@ -7442,7 +7442,7 @@
     "sub": "shadows",
     "icon": "👤",
     "title": "Lotto z cieniami",
-    "blurb": "Znajdź cień każdego obrazka",
+    "blurb": "Znajdź cień każdego obrazka!",
     "intro": "Każdy przedmiot ma cień — czarny kształt dokładnie taki sam jak on. Przeciągnij każdy obrazek na jego cień!",
     "stars": [
      1,
@@ -7589,7 +7589,7 @@
     "sub": "mirror",
     "icon": "🪞",
     "title": "Lustro",
-    "blurb": "Dorysuj drugą połówkę — jak w lustrze",
+    "blurb": "Dorysuj drugą połówkę jak w lustrze!",
     "intro": "Narysowana jest tu tylko lewa połówka obrazka. Prawa ma być taka sama, tylko odbita jak w lustrze. Znajdź ją!",
     "stars": [
      1,
@@ -8020,7 +8020,7 @@
     "sub": "riddles",
     "icon": "🧠",
     "title": "Zagadki logiczne",
-    "blurb": "Małe historyjki, w których trzeba nie liczyć, tylko pomyśleć",
+    "blurb": "Myśl jak prawdziwy detektyw i rozwiązuj historyjki!",
     "intro": "Posłuchaj krótkiej historyjki i pomyśl. Tu nie trzeba długo liczyć — trzeba się domyślić! Jeśli chcesz, naciśnij głośnik, a przeczytam zagadkę jeszcze raz.",
     "stars": [
      3,
@@ -8143,7 +8143,7 @@
     "sub": "clock",
     "icon": "🕰️",
     "title": "Która godzina?",
-    "blurb": "Zegar ze wskazówkami i elektroniczny: godziny, minuty, „wpół do szóstej” i 17:00",
+    "blurb": "Naucz się odczytywać czas z każdego zegara!",
     "intro": "Spójrz na zegar: krótka wskazówka pokazuje godziny, długa — minuty. Najpierw pełne godziny, potem minuty, słowa takie jak „wpół do szóstej”, a na końcu rano, wieczór i czas 24-godzinny.",
     "stars": [
      1,
@@ -8295,7 +8295,7 @@
     "sub": "planets",
     "icon": "🪐",
     "title": "Parada planet",
-    "blurb": "Ustaw planety od Słońca i według wielkości, a o każdej poznaj mnóstwo ciekawostek",
+    "blurb": "Wyrusz w podróż po Układzie Słonecznym i poznaj każdą planetę!",
     "intro": "Wokół Słońca krąży osiem planet. Ustaw je po kolei: najpierw tę, która jest najbliżej Słońca!",
     "stars": [
      1,
@@ -8442,7 +8442,7 @@
     "sub": "constellations",
     "icon": "✨",
     "title": "Kosmiczny nawigator",
-    "blurb": "Łącz gwiazdy po kolei, rysuj gwiazdozbiory i szukaj ich na gwiaździstym niebie",
+    "blurb": "Łącz gwiazdy i odnajduj gwiazdozbiory na nocnym niebie!",
     "intro": "Gwiazdy na niebie układają się w obrazki — gwiazdozbiory. Dotykaj gwiazd po kolei, od najmniejszej liczby, a zobaczysz, co powstanie!",
     "stars": [
      1,
@@ -8812,7 +8812,7 @@
     "sub": "mixer",
     "icon": "🎨",
     "title": "Mieszalnik Kolorów",
-    "blurb": "Kapnij farby do miski i zmieszaj 300 kolorów — od zielonego po cynober, z brokatem i bez",
+    "blurb": "Mieszaj farby i odkrywaj, jak rodzi się każdy kolor!",
     "intro": "Spójrz na wzór i kapnij farby do miski. Od razu zobaczysz, co wyszło: jaśniej, ciemniej czy w sam raz!",
     "stars": [
      1,
@@ -8989,7 +8989,7 @@
     "sub": "colors",
     "icon": "🌈",
     "title": "Poznajemy kolory",
-    "blurb": "Znajdź właściwy kolor spośród sześciu",
+    "blurb": "Ucz się kolorów i znajdź ten właściwy!",
     "intro": "Ile jest kolorów na świecie! Posłuchaj, jaki kolor trzeba znaleźć, i dotknij go. A potem powiedz, jaki kolor ma obrazek.",
     "stars": [
      1,
@@ -9136,7 +9136,7 @@
     "sub": "seasons",
     "icon": "🍂",
     "title": "Pory roku i miesiące",
-    "blurb": "Co i kiedy dzieje się w przyrodzie oraz dwanaście miesięcy po kolei",
+    "blurb": "Dowiedz się, co dzieje się w przyrodzie przez cały rok!",
     "intro": "Rok ma cztery pory: zimę, wiosnę, lato i jesień, a w każdej są trzy miesiące. Spójrz na obrazek i pokaż, kiedy to się dzieje!",
     "stars": [
      1,
@@ -9268,7 +9268,7 @@
     "sub": "weather",
     "icon": "🌦️",
     "title": "Pogoda",
-    "blurb": "Co rano wyjrzyj przez okno: która godzina, czy świeci słońce, czy pada deszcz albo śnieg i ile stopni pokazuje termometr — i dowiedz się, co założyć.",
+    "blurb": "Co rano obserwuj pogodę i dowiaduj się, co założyć!",
     "intro": "Obserwujemy pogodę jak prawdziwi badacze! Co rano, przed jedenastą, spójrz na zegar, przez okno i na termometr i zapisz, co widzisz. Podpowiem, co założyć, i zachowam twoje obserwacje — potem zobaczysz, jak pogoda zmienia się dzień po dniu.",
     "stars": [
      2,

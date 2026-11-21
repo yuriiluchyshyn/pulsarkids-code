@@ -34,7 +34,6 @@ public class Messages {
   private static Object[] holes(ApiError error) {
     return switch (error) {
       case INVALID_DEMO_MINUTES -> new Object[] {Marketing.DEMO_MINUTES_MIN, Marketing.DEMO_MINUTES_MAX};
-      case INVALID_VOICE -> new Object[] {Lang.DEFAULT.getCloudVoice()};
       case MESSAGE_TOO_LONG, INVALID_REPLY -> new Object[] {String.valueOf(FeedbackRules.MAX_MESSAGE)};
       case TOO_MANY_FILES -> new Object[] {FeedbackRules.MAX_FILES};
       case FILE_TOO_BIG -> new Object[] {FeedbackRules.MAX_FILE_BYTES / MEGABYTE};

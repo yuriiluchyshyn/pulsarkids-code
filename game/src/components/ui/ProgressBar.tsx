@@ -5,10 +5,15 @@ interface ProgressBarProps {
   /** 0..1 */
   value: number;
   label?: string;
+  /**
+   * How the label is said when tapped (Tap-to-Read reads `data-read`): «Сходинка 3 / 140» is shown,
+   * «Позаду 2 сходинки з 140» is heard. Every label made of numbers and signs needs one.
+   */
+  said?: string;
 }
 
 /** Animated, glossy progress bar used for goals and session progress. */
-export function ProgressBar({ value, label }: ProgressBarProps) {
+export function ProgressBar({ value, label, said }: ProgressBarProps) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
     <div>
@@ -30,7 +35,11 @@ export function ProgressBar({ value, label }: ProgressBarProps) {
           <div className={styles.shine} />
         </motion.div>
       </div>
-      {label && <div className={styles.label}>{label}</div>}
+      {label && (
+        <div className={styles.label} data-read={said}>
+          {label}
+        </div>
+      )}
     </div>
   );
 }

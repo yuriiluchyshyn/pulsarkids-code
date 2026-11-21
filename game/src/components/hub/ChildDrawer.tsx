@@ -182,6 +182,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
                             ? t('goal.reached')
                             : t('drawer.goalLeft', { left: remaining, emoji: theme.artifact.emoji, have: artifacts, need: m.amount })
                         }
+                        said={reached ? undefined : t('drawer.goalLeftSaid', { amount: theme.artifact.count(remaining), have: artifacts, need: m.amount })}
                       />
                     </div>
                   </div>

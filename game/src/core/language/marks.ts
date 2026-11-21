@@ -30,9 +30,11 @@ export const written = (text: string): string => text.replace(TOKEN, '$1').repla
 /** The text as the voice reads it. */
 export const spoken = (text: string): string => text.replace(TOKEN, '$2').replace(OWN_MARKS, '');
 /**
- * A dash between words as the voice should take it. A speech engine runs on
- * over «Гра — українською», so the dash is handed over as the comma it reads as
- * a pause. A dash between digits («4–10») is left to the numbers.
+ * A dash between words as the browser's voice should take it: it runs on over
+ * «Гра — українською», so the dash is handed over as the comma it reads as a
+ * pause. A dash between digits («4–10») is left to the numbers. The cloud voice
+ * keeps the dash: the server makes every mark a pause of its own length
+ * (`Pauses.java`, `Docs/product/voice-guide.md`).
  */
 export const paused = (text: string): string =>
   text.replace(/^\s*[—–]\s+/, '').replace(/([,.!?:;…]?)\s+[—–]\s+/g, (_, mark: string) => `${mark || ','} `);

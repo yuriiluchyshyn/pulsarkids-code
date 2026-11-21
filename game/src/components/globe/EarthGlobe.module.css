@@ -1,4 +1,4 @@
-/* UI_GLOBE_EXPLORER — «Водойми» (`GlobeExplorerLayout.tsx`). */
+/* The Earth as a globe (`EarthGlobe.tsx`) — shared by every board and page that shows it. */
 
 /* As big as the board allows: the whole width, and at most two thirds of the screen's height (CR v5.6 §1.2). */
 .globe {

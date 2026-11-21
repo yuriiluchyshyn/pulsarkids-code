@@ -147,10 +147,7 @@ export function HubPage() {
 
       <ThemeBrand />
 
-      <div data-tip="galaxy">
-        <GalaxyPicker galaxyId={galaxyId} onChange={setGalaxyId} />
-      </div>
-
+      {/* The greeting first — the adventure begins with it; then where to fly (the galaxy). */}
       <motion.header
         className={styles.hero}
         initial={{ opacity: 0, y: -8 }}
@@ -167,6 +164,11 @@ export function HubPage() {
           {showText ? t('hub.hello', { name: profile.name }) : t('hub.title')}
         </p>
       </motion.header>
+
+      <div data-tip="galaxy">
+        <GalaxyPicker galaxyId={galaxyId} onChange={setGalaxyId} />
+      </div>
+
 
       {galaxy.comingSoon ? (
         <motion.div

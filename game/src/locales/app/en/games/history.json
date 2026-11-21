@@ -11,42 +11,42 @@
     "games": {
       "dinosaurs": {
         "label": "Dinosaurs",
-        "blurb": "Fifty dinosaurs: what to feed them and how to tell them apart",
+        "blurb": "Meet the dinosaurs and find out what they ate!",
         "intro": "Meet the dinosaurs! Feed each one what it ate — meat or plants — and know a dinosaur by its special mark."
       },
       "epochs": {
         "label": "Time Machine",
-        "blurb": "Surprise tasks about time: what came earlier and what came later",
+        "blurb": "Travel through time and put events in order!",
         "intro": "Let’s climb into the time machine! Every time it brings new tasks: put events in order, guess what appeared earlier, and find out when it was. After every task there is a short story."
       },
       "world_figures": {
         "label": "Great People of the World",
-        "blurb": "Who is famous for what",
+        "blurb": "Find out what the world’s great people are famous for!",
         "intro": "Meet the people who changed the world: scientists, artists and explorers. On every step there are new people, and the ones you know come back so that you don’t forget them."
       },
       "ua_figures": {
         "label": "Great People of Ukraine",
-        "blurb": "Ukrainians to be proud of",
+        "blurb": "Meet Ukrainians we are proud of!",
         "intro": "Ukraine has many great people: poets, princes, scientists and astronauts. Find out what they are famous for!"
       },
       "inventions": {
         "label": "Great Inventions of the World",
-        "blurb": "Who invented what",
+        "blurb": "Find out who invented what for the whole world!",
         "intro": "The light bulb, the telephone, the airplane — someone once thought up each of them for the very first time. Find the inventor!"
       },
       "ua_inventions": {
         "label": "Great Inventions of Ukraine",
-        "blurb": "What Ukrainians gave the world",
+        "blurb": "Discover what Ukrainian inventors gave the world!",
         "intro": "The helicopter, the kerosene lamp, the biggest airplane in the world — all of these were thought up in Ukraine. Meet these inventions!"
       },
       "pl_figures": {
         "label": "Great People of Poland",
-        "blurb": "Kings, scientists and artists of Poland",
+        "blurb": "Meet the kings, scientists and artists of Poland!",
         "intro": "Poland has many great people: kings and knights, scientists, poets and musicians. Find out what they are famous for!"
       },
       "pl_inventions": {
         "label": "Great Inventions of Poland",
-        "blurb": "What Poles gave the world",
+        "blurb": "Discover what Polish inventors gave the world!",
         "intro": "The kerosene lamp, vitamins, the walkie-talkie, the Moon rover — Poles thought up all of these. Find the inventor!"
       }
     }

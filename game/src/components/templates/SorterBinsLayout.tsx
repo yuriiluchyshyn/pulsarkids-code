@@ -7,6 +7,7 @@ import { cn } from '@/core/utils/cn';
 import { Bubble, CardFace, PULSE, SHAKE, SHAKE_TRANSITION, type LayoutProps } from './parts';
 import { useDragDrop } from './useDragDrop';
 import styles from './Templates.module.css';
+import { CardRows } from './CardRows';
 
 /**
  * UI_SORTER_BINS — one object arrives on the conveyor; drag it (or tap it, then
@@ -62,7 +63,7 @@ export function SorterBinsLayout({ payload, callbacks, hintActive }: LayoutProps
         <AnimatePresence>{say && <Bubble>{say}</Bubble>}</AnimatePresence>
       </div>
 
-      <div className={cn(styles.bins, bins.length > 4 ? styles.bins6 : bins.length > 3 && styles.bins4)}>
+      <CardRows count={bins.length}>
         {bins.map((bin) => (
           <motion.div
             key={bin.id}
@@ -78,7 +79,7 @@ export function SorterBinsLayout({ payload, callbacks, hintActive }: LayoutProps
             <CardFace card={bin} />
           </motion.div>
         ))}
-      </div>
+      </CardRows>
     </div>
   );
 }

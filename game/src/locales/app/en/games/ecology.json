@@ -302,12 +302,12 @@
     "games": {
       "recycling": {
         "label": "Eco Patrol",
-        "blurb": "Sorting rubbish: a hundred things — glass, paper, plastic, metal and compost",
+        "blurb": "Sort the rubbish the right way and help the planet!",
         "intro": "The clearing needs tidying up! Glass, paper, plastic, metal and leftover food go into different bins — then new things will be made from them."
       },
       "why": {
         "label": "Why Is That?",
-        "blurb": "Why glaciers melt and why fallen leaves must not be burned",
+        "blurb": "Find out how everything in nature is connected, and take care of it!",
         "intro": "Nature needs our help. Listen to the question and choose the answer — and I will tell you why it matters: about air, water, animals, rubbish and warmth on the planet."
       }
     }

@@ -1352,63 +1352,63 @@
     "games": {
       "add": {
         "label": "Addition",
-        "blurb": "Put it all together: whole numbers up to a million, decimals, fractions, and even numbers below zero — on an elevator"
+        "blurb": "Add numbers and become a counting master!"
       },
       "sub": {
         "label": "Subtraction",
-        "blurb": "Take away bit by bit: from small numbers to a million, decimals, fractions and numbers below zero — on an elevator"
+        "blurb": "Take numbers away with confidence!"
       },
       "mul": {
         "label": "Multiplication",
-        "blurb": "Equal groups: from the times table to decimals, fractions and negative numbers",
+        "blurb": "Multiply and conquer the times table!",
         "demoCaption": "2 times 2"
       },
       "div": {
         "label": "Division",
-        "blurb": "Sharing equally: from the times table to decimals, fractions and negative numbers",
+        "blurb": "Share equally, quickly and without mistakes!",
         "demoCaption": "4 shared equally by 2"
       },
       "mixed": {
         "label": "Mental Math",
-        "blurb": "All together: +, −, ×, ÷"
+        "blurb": "Count in your head with all the signs together!"
       },
       "fractions": {
         "label": "Tasty Fractions",
-        "blurb": "From a slice of pizza to fractions below zero: read, color, add, subtract, multiply and divide"
+        "blurb": "From a slice of pizza to real fractions!"
       },
       "balance": {
         "label": "Math Scales",
-        "blurb": "Count in your head and balance the scales: weights, balloons, fractions",
+        "blurb": "Balance the scales by counting in your head!",
         "intro": "The scales are level when both pans hold the same. Work out the left pan and find what goes on the right, then say which way the scales tip."
       },
       "geometry": {
         "label": "Shape Builder",
-        "blurb": "Build figures, spot a rhombus and a pyramid, count area, perimeter and cubes",
+        "blurb": "Build shapes and discover the secrets of geometry!",
         "intro": "Shapes can be flat or solid. Build them, name them and count — cells, fences and cubes."
       },
       "maze": {
         "label": "Number Maze",
-        "blurb": "Run the maze on the right numbers: multiples, problems, equal fractions, primes",
+        "blurb": "Find your way through a maze of the right numbers!",
         "intro": "Only one path leads from start to finish. Step only on the cells that fit the rule."
       },
       "shop": {
         "label": "The Shop",
-        "blurb": "Buy toys and treats: pay with coins, count cents, the basket and the change",
+        "blurb": "Buy, pay and count your change like a real shopper!",
         "intro": "Everything in the shop is real: the price, the purse and the change. Put on the tray as much as it costs."
       },
       "word_problems": {
         "label": "Story Problems",
-        "blurb": "Stories from life: the shop, friends, the road",
+        "blurb": "Solve problems from real life — at the shop, with friends, on the road!",
         "intro": "Listen to a little story and answer the question. The pictures show what we know and what is asked. If you need to, tap the speaker and I will read the problem again."
       },
       "compare": {
         "label": "Greater, Less, Equal",
-        "blurb": "Put the right sign between two numbers: whole numbers, negatives, decimals, fractions and sums",
+        "blurb": "Compare numbers and put the right sign between them!",
         "intro": "Let’s compare! The “greater than” and “less than” sign looks like a bird’s beak: it is always open toward the bigger number. And if both sides are the same, we put “equals”. Further along the path come “greater than or equal to” and “less than or equal to”, negative numbers, decimals and fractions."
       },
       "star_path": {
         "label": "Star Path",
-        "blurb": "From star to star: pick the ray with the right number and lay a path across the sky",
+        "blurb": "Lay a starry path with the right numbers!",
         "intro": "Rays run from every star. Pick the one that leads to the right number — and new ones light up. Sometimes the path turns out to be a real constellation!"
       }
     }
