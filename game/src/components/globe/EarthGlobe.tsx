@@ -14,6 +14,9 @@ const TAP_REACH = 16;
 const DOT_MIN = 4;
 /** How long a flight to a place takes. */
 const FLIGHT_MS = 700;
+/** From this zoom on, a finger may also move the view up and down; below it the globe only spins about its own axis
+ * (the owner, 2026-11-21: a globe tumbling every way got lost). */
+const PAN_ZOOM = 1.5;
 
 /** The relief (the owner, 2026-11-20: the map shows relief, not climate zones): lowlands, plateaus, mountains; the cold
  * lands (Antarctica, Greenland) white with ice (the owner, 2026-11-21). */
@@ -414,7 +417,9 @@ export function EarthGlobe({
     const size = e.currentTarget.clientWidth;
     const r = (size / 2 - 6) * zoom.current;
     const v = view.current;
-    view.current = { lon: v.lon - ((e.clientX - prev.x) / r) * (180 / Math.PI), lat: Math.max(-80, Math.min(80, v.lat + ((e.clientY - prev.y) / r) * (180 / Math.PI))) };
+    // Sideways the globe spins about its axis; up and down only once zoomed in, to reach a place near the edge.
+    const lat = zoom.current >= PAN_ZOOM ? Math.max(-80, Math.min(80, v.lat + ((e.clientY - prev.y) / r) * (180 / Math.PI))) : v.lat;
+    view.current = { lon: v.lon - ((e.clientX - prev.x) / r) * (180 / Math.PI), lat };
     draw();
   };
   const onUp = (e: ReactPointerEvent<HTMLCanvasElement>) => {
