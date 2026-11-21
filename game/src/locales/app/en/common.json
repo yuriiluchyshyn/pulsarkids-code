@@ -508,7 +508,7 @@
       "tts": "Not sure what it says here? Tap the speaker and I will read it to you!",
       "track": "Your friend is running to the finish. Every right answer is a step forward!",
       "dots": "The dots show how many tasks there are in a level. The colored ones are those you have already done.",
-      "home": "The little house takes you back to all the games."
+      "home": "The back arrow takes you to all the games."
     }
   },
   "coach": {
@@ -1477,24 +1477,19 @@
   },
   "gifts": {
     "title": "Friends’ gifts",
-    "hint": "Each gift opens when the parents invite another family and that family signs up with a child’s profile. It is a bonus — the path and the planets open as always without it.",
+    "hint": "Each gift opens when a friend you invite signs up for the game with their parents. It is a bonus — the path and the planets open as always without it.",
     "state": {
       "locked": "Locked",
       "invite_sent": "Invitation on its way",
       "ready": "Ready!",
       "placed": "On the planet"
     },
-    "ask": "To unlock this wonder, ask your parents to share the game with friends!",
+    "ask": "Send your friends an invitation to the game — and the gift will open! Not sure how? Ask mum or dad to help.",
     "share": "Share the game",
-    "gate": {
-      "title": "For grown-ups",
-      "ask": "Ask a grown-up: what is {a} × {b}?",
-      "again": "Here is another one — try again."
-    },
     "parent": {
-      "lead": "{child} would love to unlock “{gift}”. The gift opens when the invited family signs up for Pulsar Kids and creates a child’s profile.",
-      "name": "Name of the recipient or their child (optional)",
-      "email": "Recipient’s email",
+      "lead": "Send a friend an invitation — and “{gift}” opens as soon as their family signs up for Pulsar Kids. Not sure how? Ask mum or dad to help.",
+      "name": "Your friend’s name (you can skip it)",
+      "email": "Email of your friend or their parents",
       "send": "Send the invitation",
       "sent": "The invitation is on its way! ✈️",
       "or": "— or share quickly —",
@@ -1504,7 +1499,7 @@
       "sms": "📱 Send an SMS",
       "qr": "📷 QR code",
       "qrHint": "Point a phone camera at the code",
-      "failed": "That did not work. Please try again.",
+      "failed": "That did not work. Try again.",
       "back": "Back"
     },
     "message": "Hi! 👋 {child} is building a magical planet in Pulsar Kids and would love to unlock “{gift}”! Help us out — sign up with this link and get learning games in maths, geography, logic and history: {url} 🚀",

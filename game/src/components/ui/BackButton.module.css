@@ -1,0 +1,15 @@
+/* The one «back» of the child's screens (`BackButton.tsx`). */
+.back {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 0 0 2px color-mix(in srgb, var(--primary) 30%, transparent);
+  flex: 0 0 auto;
+}

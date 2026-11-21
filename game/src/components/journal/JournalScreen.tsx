@@ -19,6 +19,7 @@ import { JournalOutcomeView } from './JournalOutcomeView';
 import { cn } from '@/core/utils/cn';
 import header from '@/components/game/GameScreen/GameHeader.module.css';
 import styles from './Journal.module.css';
+import { BackButton } from '@/components/ui/BackButton';
 
 interface Props {
   module: LearningModule;
@@ -121,9 +122,7 @@ export function JournalScreen({ module, sub, onExit }: Props) {
   return (
     <div className={cn(styles.screen, view.kind === 'wizard' && styles.screenFit)}>
       <div className={header.header}>
-        <button className={header.back} onClick={onExit} aria-label={t('game.back')} data-tip="home">
-          🏠
-        </button>
+        <BackButton className={header.back} onClick={onExit} label={t('game.back')} tip="home" />
         <div className={header.headerMain}>
           <div className={header.title} style={{ '--chars': Math.max(...sub.label.split(/\s+/).map((w) => w.length)) + 2 } as CSSProperties}>
             <GalaxyIcon id={module.id} emoji={sub.icon} className={header.titleIcon} />

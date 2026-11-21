@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { cn } from '@/core/utils/cn';
 import { ChildAvatar } from '@/components/avatar/ChildAvatar';
-import { AVATARS, avatarOf } from '@/core/child/avatars';
+import { avatarChoices, avatarOf } from '@/core/child/avatars';
 import { useT, useVoiceLang } from '@/core/translator';
 import { useBalance } from '@/core/child/world/useBalance';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -42,7 +42,9 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
   const t = useT();
   const navigate = useNavigate();
   const profile = useGameStore((s) => s.profile);
-  const avatar = useGameStore((s) => avatarOf(s.treasures, s.profile.gender === 'boy' ? 'boy' : 'girl'));
+  const demo = useDemo((s) => s.active);
+  const gender = profile.gender === 'boy' ? 'boy' : 'girl';
+  const avatar = useGameStore((s) => avatarOf(s.treasures, gender, demo));
   const setAvatar = useGameStore((s) => s.setAvatar);
   const [picking, setPicking] = useState(false);
   // What is in the purse now (earned − spent on the planet).
@@ -56,8 +58,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
   const sayT = useT(voiceLang);
   const voiceTheme = useActiveTheme(voiceLang);
   const logout = useAuthStore((s) => s.logout);
-  // The guest of the trial game has no account to leave and nobody to switch to.
-  const demo = useDemo((s) => s.active);
+  // The guest of the trial game has no account to leave and nobody to switch to (`demo` is read above).
   const soundOn = useGameStore((s) => s.settings.soundOn);
   const voiceOn = useGameStore((s) => s.settings.voiceOn);
   const ttsButtons = useGameStore((s) => s.settings.ttsButtons);
@@ -236,11 +237,11 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
         </motion.div>
       )}
     </AnimatePresence>
-      {/* Who the child is in the game: six cartoon children of the child's gender (the parent set it). */}
+      {/* Who the child is in the game: six cartoon children of the child's gender (the parent set it); the trial game — three girls and three boys. */}
       <Modal open={picking} onClose={() => setPicking(false)} title={t('drawer.avatar')} icon="🧒" raised>
         <div className={styles.avatars}>
           {/* They float gently, each in its own time; the chosen one floats higher and quicker (a CSS loop). */}
-          {AVATARS[profile.gender === 'boy' ? 'boy' : 'girl'].map((id, i) => (
+          {avatarChoices(gender, demo).map((id, i) => (
             <button
               key={id}
               type="button"

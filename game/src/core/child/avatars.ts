@@ -1,7 +1,8 @@
 import type { Gender } from '@/core/child/store/useGameStore';
 
 /**
- * The child's avatar: one of six cartoon children of the child's gender (as the parent set it), drawn in Kling and cut
+ * The child's avatar: one of six cartoon children of the child's gender (as the parent set it; the trial game mixes
+ * three girls and three boys), drawn in Kling and cut
  * by `Docs/games/implemented/аватари/slice.py` into `public/assets/avatars/<id>.webp`. The choice is a key
  * `avatar:<id>` in the child's `treasures` — it syncs with the save, no schema change.
  */
@@ -12,10 +13,18 @@ export const AVATARS: Record<Gender, readonly string[]> = {
   girl: ['girl_01', 'girl_02', 'girl_03', 'girl_04', 'girl_05', 'girl_06'],
 };
 
-/** The avatar shown: the one chosen, when it is of the child's gender; else the first of that gender. */
-export function avatarOf(treasures: readonly string[], gender: Gender): string {
+/** The trial game has no parent to set a gender: three girls and three boys (a row of each in the picker). */
+export const TRIAL_AVATARS: readonly string[] = [...AVATARS.girl.slice(0, 3), ...AVATARS.boy.slice(0, 3)];
+
+/** The heroes the child may pick: six of the child's gender, or the mixed six in the trial game. */
+export const avatarChoices = (gender: Gender, trial = false): readonly string[] =>
+  trial ? TRIAL_AVATARS : AVATARS[gender];
+
+/** The avatar shown: the one chosen, when it is among the child's choices; else the first of them. */
+export function avatarOf(treasures: readonly string[], gender: Gender, trial = false): string {
+  const choices = avatarChoices(gender, trial);
   const chosen = treasures.find((t) => t.startsWith(AVATAR_PREFIX))?.slice(AVATAR_PREFIX.length);
-  return chosen && AVATARS[gender].includes(chosen) ? chosen : AVATARS[gender][0];
+  return chosen && choices.includes(chosen) ? chosen : choices[0];
 }
 
 export const avatarUrl = (id: string) => `${import.meta.env?.BASE_URL ?? "/"}assets/avatars/${id}.webp`;

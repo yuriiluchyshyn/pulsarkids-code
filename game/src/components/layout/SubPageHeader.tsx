@@ -1,8 +1,7 @@
 import { useT } from '@/core/translator';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { BackIcon } from '@/components/ui/BackIcon';
+import { BackButton } from '@/components/ui/BackButton';
 import styles from './SubPageHeader.module.css';
 
 interface SubPageHeaderProps {
@@ -25,15 +24,7 @@ export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel, ac
   return (
     <div className={styles.header}>
       {backTo !== null && (
-        <motion.button
-          type="button"
-          className={styles.back}
-          whileTap={{ scale: 0.9 }}
-          onClick={() => (onBack ? onBack() : navigate(backTo))}
-          aria-label={backLabel ?? t('common.back')}
-        >
-          <BackIcon />
-        </motion.button>
+        <BackButton onClick={() => (onBack ? onBack() : navigate(backTo))} label={backLabel ?? t('common.back')} />
       )}
       <h1 className={styles.title}>
         <span className="emoji" aria-hidden>

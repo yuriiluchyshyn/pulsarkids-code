@@ -536,7 +536,7 @@
       "tts": "Nie wiesz, co tu jest napisane? Dotknij głośnika, a przeczytam!",
       "track": "Twój przyjaciel biegnie do mety. Każda dobra odpowiedź to krok naprzód!",
       "dots": "Kółeczka pokazują, ile zadań jest w poziomie. Zamalowane masz już za sobą.",
-      "home": "Domek prowadzi z powrotem do wszystkich gier."
+      "home": "Strzałka wstecz prowadzi do wszystkich gier."
     }
   },
   "coach": {
@@ -1535,24 +1535,19 @@
   },
   "gifts": {
     "title": "Prezenty od przyjaciół",
-    "hint": "Każdy prezent otwiera się, gdy rodzice zaproszą inną rodzinę, a ta zarejestruje się z profilem dziecka. To bonus — ścieżka i planety otwierają się jak zawsze i bez niego.",
+    "hint": "Każdy prezent otwiera się, gdy kolega, którego zaprosisz, zarejestruje się w grze razem z rodzicami. To bonus — ścieżka i planety otwierają się jak zawsze i bez niego.",
     "state": {
       "locked": "Zamknięte",
       "invite_sent": "Zaproszenie w drodze",
       "ready": "Gotowe!",
       "placed": "Na planecie"
     },
-    "ask": "Aby to odblokować, poproś rodziców, aby podzielili się grą ze znajomymi!",
+    "ask": "Wyślij znajomym zaproszenie do gry — a prezent się otworzy! Nie wiesz jak? Poproś mamę albo tatę o pomoc.",
     "share": "Podziel się grą",
-    "gate": {
-      "title": "Dla dorosłych",
-      "ask": "Poproś dorosłego: ile to jest {a} × {b}?",
-      "again": "Inny przykład — spróbujcie jeszcze raz."
-    },
     "parent": {
-      "lead": "{child} bardzo chce odblokować „{gift}”. Prezent otworzy się, gdy zaproszona rodzina zarejestruje się w Pulsar Kids i utworzy profil dziecka.",
-      "name": "Imię odbiorcy lub jego dziecka (opcjonalnie)",
-      "email": "E-mail odbiorcy",
+      "lead": "Wyślij koledze zaproszenie — a „{gift}” otworzy się, gdy tylko jego rodzina zarejestruje się w Pulsar Kids. Nie wiesz jak? Poproś mamę albo tatę o pomoc.",
+      "name": "Imię kolegi (nie musisz wpisywać)",
+      "email": "E-mail kolegi albo jego rodziców",
       "send": "Wyślij zaproszenie",
       "sent": "Zaproszenie poleciało! ✈️",
       "or": "— albo udostępnij szybko —",
@@ -1562,7 +1557,7 @@
       "sms": "📱 Wyślij SMS",
       "qr": "📷 Kod QR",
       "qrHint": "Skieruj aparat telefonu na kod",
-      "failed": "Nie udało się. Spróbuj ponownie.",
+      "failed": "Nie udało się. Spróbuj jeszcze raz.",
       "back": "Wstecz"
     },
     "message": "Cześć! 👋 {child} rozbudowuje swoją magiczną planetę w grze Pulsar Kids i bardzo chce odblokować „{gift}”! Pomóżcie nam — zarejestrujcie się przez ten link, a dostaniecie gry edukacyjne z matematyki, geografii, logiki i historii: {url} 🚀",

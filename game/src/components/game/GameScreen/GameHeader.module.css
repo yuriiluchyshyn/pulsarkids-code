@@ -65,15 +65,11 @@
   vertical-align: -0.12em;
 }
 
-.back {
+/* The look is `BackButton`'s; here only its size beside the game's name (`.header` first, so it wins whatever order the sheets load in). */
+.header .back {
   width: 48px;
   height: 48px;
-  border-radius: 50%;
   font-size: 1.5rem;
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow-sm);
-  flex: 0 0 auto;
 }
 
 .headerMain {

@@ -20,58 +20,23 @@ import styles from './FriendGifts.module.css';
 
 const BADGE: Record<GiftState, string> = { locked: '🔒✨', invite_sent: '🕊️✉️', ready: '🎁✨', placed: '' };
 
-/** A two-digit multiplication a grown-up does in a second and a child of 4–10 does not (the owner's choice, 2026-11-20). */
-function sum(): { a: number; b: number; options: number[] } {
-  const pick = () => 12 + Math.floor(Math.random() * 78);
-  let a = pick();
-  let b = pick();
-  while (a % 10 === 0) a = pick();
-  while (b % 10 === 0) b = pick();
-  const right = a * b;
-  const wrong = new Set<number>();
-  while (wrong.size < 2) {
-    const off = [10, 20, a, b, 100][Math.floor(Math.random() * 5)] * (Math.random() < 0.5 ? -1 : 1);
-    if (off !== 0 && right + off > 0) wrong.add(right + off);
-  }
-  const options = [right, ...wrong].sort(() => Math.random() - 0.5);
-  return { a, b, options };
-}
-
-/** «Для дорослих»: the step before anything is sent to anyone. A miss brings a new sum, never a word of blame. */
-function AdultGate({ onPass }: { onPass: () => void }) {
-  const t = useT();
-  const [task, setTask] = useState(sum);
-  const [missed, setMissed] = useState(false);
-  return (
-    <div className={styles.step} data-no-read>
-      <h3 className={styles.stepTitle}>🔐 {t('gifts.gate.title')}</h3>
-      <p className={styles.lead}>{t('gifts.gate.ask', { a: task.a, b: task.b })}</p>
-      <div className={styles.options}>
-        {task.options.map((n) => (
-          <button
-            key={`${task.a}-${n}`}
-            type="button"
-            className={styles.option}
-            onClick={() => {
-              if (n === task.a * task.b) return onPass();
-              setMissed(true);
-              setTask(sum());
-            }}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-      {missed && <p className={styles.note}>{t('gifts.gate.again')}</p>}
-    </div>
-  );
-}
-
-/** The grown-ups' step: an email, or quick ways — copy, a messenger, an SMS from their own phone, a QR code. */
-function ParentStep({ gift, childName, childId, onSent }: { gift: FriendGift; childName: string; childId: string; onSent: () => void }) {
+/**
+ * The step of sending: an email, or quick ways — copy, a messenger, an SMS from the phone, a QR code. A child who
+ * can (an eight-year-old with a phone of their own) sends it alone; one who cannot asks a parent — no check for
+ * grown-ups stands before it (the owner, 2026-11-21: the multiplication gate was taken away).
+ */
+function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; childName: string; childId: string; onSent: () => void }) {
   const t = useT();
   const lang = useGameLang();
+  const voiceLang = useVoiceLang();
+  const vt = useT(voiceLang);
+  const speak = useVoiceSpeak('selections');
   const token = useAuthStore((s) => s.token);
+  // Said when the step opens: what to do, and that a parent helps a child who does not know how.
+  useEffect(() => {
+    speak(vt('gifts.parent.lead', { gift: giftsOf(gift.planet, voiceLang)[gift.slot - 1].name }), voiceLang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -120,7 +85,7 @@ function ParentStep({ gift, childName, childId, onSent }: { gift: FriendGift; ch
 
   return (
     <div className={styles.step}>
-      <p className={styles.lead}>{t('gifts.parent.lead', { child: childName, gift: gift.name })}</p>
+      <p className={styles.lead}>{t('gifts.parent.lead', { gift: gift.name })}</p>
       <label className={styles.field}>
         {t('gifts.parent.name')}
         <input value={name} maxLength={60} autoComplete="off" onChange={(e) => setName(e.target.value)} />
@@ -172,9 +137,9 @@ function ParentStep({ gift, childName, childId, onSent }: { gift: FriendGift; ch
   );
 }
 
-type Step = 'child' | 'waiting' | 'gate' | 'parent' | 'ready';
+type Step = 'child' | 'waiting' | 'send' | 'ready';
 
-/** The window of one gift: what the child hears, then — past the grown-ups' check — what the parents do. */
+/** The window of one gift: what the child hears, then how the invitation is sent (by the child, or with a parent's help). */
 function GiftWindow({ gift, view, childName, childId, onClose, onChanged }: {
   gift: FriendGift;
   view: GiftView | undefined;
@@ -225,20 +190,20 @@ function GiftWindow({ gift, view, childName, childId, onClose, onChanged }: {
     }
   };
 
-  const grownUps = step === 'gate' || step === 'parent';
+  const sending = step === 'send';
   return (
     <Modal open onClose={onClose} title={t('gifts.title')} icon="🎁">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={grownUps ? step : 'child'}
+          key={sending ? step : 'child'}
           className={styles.slide}
-          // The parents' half slides in from the left (spec v3.0 §2.2): transform only.
-          initial={{ x: grownUps ? '-30%' : 0, opacity: 0 }}
+          // The sending half slides in from the left (spec v3.0 §2.2): transform only.
+          initial={{ x: sending ? '-30%' : 0, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: '30%', opacity: 0 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
         >
-          {!grownUps && (
+          {!sending && (
             <div className={styles.step}>
               <GiftArt shape={gift.shape} planet={gift.planetId} className={cn(styles.big, state !== 'ready' && state !== 'placed' && styles.dim)} />
               <p className={styles.giftName}>{gift.name}</p>
@@ -248,14 +213,13 @@ function GiftWindow({ gift, view, childName, childId, onClose, onChanged }: {
                   {t('gifts.open')}
                 </Button>
               ) : (
-                <Button size="lg" block icon={step === 'waiting' ? '🔄' : '💌'} onClick={() => setStep('gate')}>
+                <Button size="lg" block icon={step === 'waiting' ? '🔄' : '💌'} onClick={() => setStep('send')}>
                   {step === 'waiting' ? t('gifts.again') : t('gifts.share')}
                 </Button>
               )}
             </div>
           )}
-          {step === 'gate' && <AdultGate onPass={() => setStep('parent')} />}
-          {step === 'parent' && <ParentStep gift={gift} childName={childName} childId={childId} onSent={() => onChanged(null)} />}
+          {sending && <SendStep gift={gift} childName={childName} childId={childId} onSent={() => onChanged(null)} />}
         </motion.div>
       </AnimatePresence>
     </Modal>

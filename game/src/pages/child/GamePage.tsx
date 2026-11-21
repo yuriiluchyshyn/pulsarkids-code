@@ -12,6 +12,7 @@ import { GALAXIES } from '@/core/game/galaxies';
 import { useHubState } from '@/core/app/ui/useHubState';
 import { gameState, useAvailability } from '@/core/app/availability';
 import { AnalyticsEvent, AnalyticsParam, useTrackOpen } from '@/core/app/analytics';
+import { BackButton } from '@/components/ui/BackButton';
 
 /** Hosts a learning session at the step chosen on the path (?step=). */
 export function GamePage() {
@@ -63,9 +64,7 @@ export function GamePage() {
             🙈
           </span>
           <p>{t('page.gameNotFound')}</p>
-          <button className="emoji" onClick={() => navigate('/')} style={{ fontSize: '2rem' }}>
-            🏠
-          </button>
+          <BackButton onClick={() => navigate('/')} label={t('game.back')} />
         </div>
       </div>
     );

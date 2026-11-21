@@ -1,5 +1,6 @@
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { avatarOf, avatarUrl } from '@/core/child/avatars';
+import { useDemo } from '@/core/app/demo';
 import { cn } from '@/core/utils/cn';
 import styles from './ChildAvatar.module.css';
 
@@ -7,7 +8,8 @@ import styles from './ChildAvatar.module.css';
 export function ChildAvatar({ id, size = 48, className }: { id?: string; size?: number; className?: string }) {
   const treasures = useGameStore((s) => s.treasures);
   const gender = useGameStore((s) => s.profile.gender);
-  const shown = id ?? avatarOf(treasures, gender);
+  const demo = useDemo((s) => s.active);
+  const shown = id ?? avatarOf(treasures, gender, demo);
   return (
     <span className={cn(styles.plate, className)} style={{ width: size, height: size }} aria-hidden>
       <img className={styles.img} src={avatarUrl(shown)} alt="" draggable={false} />

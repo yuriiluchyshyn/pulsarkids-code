@@ -4,12 +4,13 @@ import { useBalance } from '@/core/child/world/useBalance';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { cn } from '@/core/utils/cn';
 import { GalaxyIcon } from '@/components/ui/GalaxyIcon';
+import { BackButton } from '@/components/ui/BackButton';
 import { Companion } from '../Companion';
 import type { GameSession, Phase } from './types';
 import styles from './GameHeader.module.css';
 
 /**
- * The top of the game: the way home, the game's name, the purse — and in play
+ * The top of the game: the way back (the same `BackButton` as every page), the game's name, the purse — and in play
  * the race track, whose road is one segment per task under the flying mascot.
  * A task added while idling adds a segment, and all of them narrow to fit.
  */
@@ -24,9 +25,7 @@ export function GameHeader({ phase, galaxy, icon, label, session, progress, onEx
   const chars = Math.max(...words.map((w) => w.length), words.length > 1 ? Math.ceil(label.length / 2) : label.length);
   return (
     <div className={cn(styles.header, playing && styles.headerPlay)}>
-      <button className={styles.back} onClick={onExit} aria-label={t('game.back')} data-tip="home">
-        🏠
-      </button>
+      <BackButton className={styles.back} onClick={onExit} label={t('game.back')} tip="home" />
       <div className={styles.headerMain}>
         <div className={styles.title} style={{ '--chars': chars + 2 } as CSSProperties}>
           <GalaxyIcon id={galaxy} emoji={icon} className={styles.titleIcon} />
