@@ -254,7 +254,7 @@
       "continue": "Continue"
     },
     "invite": {
-      "valid": "🎁 Your family has been invited to Pulsar Kids! Sign up and create a child’s profile — that helps {child} unlock a gift on their planet.",
+      "valid": "🎁 Your family has been invited to Pulsar Kids! Sign up — that helps {child} unlock a gift on their planet.",
       "expired": "This invitation is no longer active, but you can sign up as usual."
     }
   },
@@ -861,14 +861,14 @@
     },
     "stations": {
       "title": "Stations of Knowledge",
-      "hint": "Stations are opened with keys of knowledge {key}. A key waits on the path of every game about once in 7 steps — the path shows where. To fly on from the planet {planet}, open at least {need}.",
+      "hint": "Stations are opened with keys of knowledge {key}. A key waits on the path of every game once in 6 steps — the path shows where. To fly on from the planet {planet}, open at least {need}.",
       "closed": "The planet {planet} is still closed — its stations will open when you fly here. For now, open the stations on the planet {frontier}."
     },
     "keys": {
       "label": "Keys of knowledge: {count}",
       "about": {
-        "one": "You have {count} key of knowledge. A key waits on the path of every game about once in 7 steps — the path shows where. Keys open the stations of knowledge.",
-        "other": "You have {count} keys of knowledge. A key waits on the path of every game about once in 7 steps — the path shows where. Keys open the stations of knowledge."
+        "one": "You have {count} key of knowledge. A key waits on the path of every game once in 6 steps — the path shows where. Keys open the stations of knowledge.",
+        "other": "You have {count} keys of knowledge. A key waits on the path of every game once in 6 steps — the path shows where. Keys open the stations of knowledge."
       }
     },
     "residents": {
@@ -925,7 +925,7 @@
       },
       "stations": {
         "text": "Stations of Knowledge",
-        "how": "Open the stations of knowledge on the planet {planet}: {have} of {need} are open already. They are opened with keys of knowledge 🗝️ — a key waits on the path of every game about once in 7 steps.",
+        "how": "Open the stations of knowledge on the planet {planet}: {have} of {need} are open already. They are opened with keys of knowledge 🗝️ — a key waits on the path of every game once in 6 steps.",
         "go": "To the stations"
       },
       "residents": {

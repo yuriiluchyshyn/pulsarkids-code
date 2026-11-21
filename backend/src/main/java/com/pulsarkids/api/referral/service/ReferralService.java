@@ -42,7 +42,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * «Подарунки друзів» (spec v3.0): three gifts on every planet of a child's world. The parents invite a family (our
  * email, an SMS from their phone, the copied text, a messenger, a QR code); when that family signs up through the
- * link and makes a child's profile, the gift is ready, and the child opens it. A new invitation for the same gift
+ * link, the gift is ready, and the child opens it. A new invitation for the same gift
  * expires the one before — signing up by the old link is still allowed, it just does not count.
  */
 @Slf4j
@@ -60,12 +60,14 @@ public class ReferralService {
   private final SchemaService schema;
   private final TransactionTemplate tx;
 
-  /** The invitations whose family has signed up and made a child's profile since: the gift is ready. */
+  /**
+   * The invitations whose family has signed up since: the gift is ready. (Until 2026-11-21 the family also had to make
+   * a child's profile; the owner dropped that — signing up is enough.)
+   */
   private void completeWaiting(List<Referral> rows) {
     Instant now = Instant.now();
     for (Referral r : rows) {
       if (r.getInvitedParentId() == null || !ReferralRules.open(r.getStatus())) continue;
-      if (children.countByParentId(r.getInvitedParentId()) == 0) continue;
       r.setStatus(ReferralStatus.COMPLETED.wire());
       r.setCompletedAt(now);
       referrals.save(r);

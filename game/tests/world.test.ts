@@ -120,7 +120,7 @@ test('how far the child has flown comes from the save alone, and residents keep 
   assert.equal(system([], { [residentKey(2, 'word')]: 1 }).frontier, 2, 'somebody already lives on planet 2');
 });
 
-test('keys lie on a path every 5th step, always on the same steps of a game', async () => {
+test('keys lie on a path every 6th step, always on the same steps of a game', async () => {
   const { keySteps, keyStepsOnPath, hasKey, keysOnPath, KEY_GAP } = await import('../src/core/child/progress/keySteps.ts');
   const { isPlainStep } = await import('../src/core/child/progress/pathStops.ts');
   for (const game of ['math:clock', 'art:mixer', 'language:uk-words', 'geography:flags']) {
@@ -146,9 +146,9 @@ test('keys lie on a path every 5th step, always on the same steps of a game', as
     assert.equal(keysOnPath(game, laid[0], 200), 0);
     assert.equal(keysOnPath(game, laid[0] + 1, 200), 1);
   }
-  // Every fifth step: a path of 30 steps holds about six keys.
-  assert.deepEqual(keySteps('math:clock', 30), [5, 10, 15, 20, 25, 30]);
-  assert.ok(keyStepsOnPath('math:clock', 31).length >= 5);
+  // Every sixth step: a path of 30 steps holds five keys.
+  assert.deepEqual(keySteps('math:clock', 30), [6, 12, 18, 24, 30]);
+  assert.ok(keyStepsOnPath('math:clock', 31).length >= 4);
 });
 
 test('what waits on a step is said in one place', async () => {
@@ -180,7 +180,7 @@ test('a key of knowledge is earned on the key steps of any game, and stations ar
   // The frontier never passes the end of a path, whose last step carries no key.
   const { keyStepsOnPath } = await import('../src/core/child/progress/keySteps.ts');
   assert.equal(keysEarned([path(40, 30)]), keyStepsOnPath('math:clock', 30).length);
-  assert.equal(keys.length, Math.floor(29 / 5));
+  assert.equal(keys.length, Math.floor(29 / 6));
   // A free-play game hands keys out over its levels the same way, up to its limit.
   const free = (plays: number) => ({ id: 'ecology:sort', free: true, steps: 1, step: 1, plays });
   assert.equal(keysEarned([free(2)]), 0);
@@ -243,8 +243,8 @@ test('one reward a step: a gift, a chest, a key or a resident — never two', as
       const all = [...keys, ...residents];
       assert.equal(new Set(all).size, all.length, `${game}/${total}: a key and a resident share a step`);
       assert.ok(all.every((s) => isPlainStep(s, total) && s < total), `${game}/${total}: a reward on a gift, a chest or the last step`);
-      // A key about every fifth step, a resident about one in seven.
-      assert.ok(keys.length >= total / 6 && keys.length <= total / 5, `${game}/${total}: ${keys.length} keys`);
+      // A key about every sixth step (the last step carries none), a resident about one in seven.
+      assert.ok(keys.length >= total / 8 && keys.length <= total / 6, `${game}/${total}: ${keys.length} keys`);
       assert.ok(residents.length >= total / 10 && residents.length <= total / 5, `${game}/${total}: ${residents.length} residents`);
     }
   }

@@ -12,11 +12,18 @@ import { TitleWithInfo } from '@/components/ui/InfoTip';
 import styles from './Parent.module.css';
 
 /**
+ * The promo code field is hidden for now (the owner, 2026-11-21: no promo codes are
+ * handed out yet). Turn it back on here when they are.
+ */
+const PROMO_FIELD_SHOWN = false;
+
+/**
  * «⚙️ Налаштування акаунта» (Spec v2.6 §5) — what concerns the parent's account
  * rather than a child, kept off the cabinet's main canvas: quick access (the
  * cabinet and the child's game on the home screen), the cabinet's language,
  * the password and a copy of the family's data (the privacy policy promises it),
- * the mail switches («Розсилка», `/parent/mail`) and a promo code typed by hand.
+ * the mail switches («Розсилка», `/parent/mail`) and a promo code typed by hand
+ * (hidden while `PROMO_FIELD_SHOWN` is off).
  */
 export function AccountSettingsModal({
   open,
@@ -102,7 +109,8 @@ export function AccountSettingsModal({
           </div>
         </div>
 
-        {/* ---- A promo code typed by hand ---- */}
+        {/* ---- A promo code typed by hand (hidden for now) ---- */}
+        {PROMO_FIELD_SHOWN && (
         <div className={styles.group}>
           <h4 className={styles.groupTitle}>
             <TitleWithInfo info={t('parent.promo.hint')}>{t('parent.promo.title')}</TitleWithInfo>
@@ -133,6 +141,7 @@ export function AccountSettingsModal({
             </div>
           )}
         </div>
+        )}
 
         {/* ---- Password ---- */}
         {auth0Enabled && email && hasPassword && (

@@ -168,7 +168,7 @@ export interface GameProgress {
 
 /**
  * Keys of knowledge («ключі знань») are the world's second currency. A key
- * lies on every fifth step of every path (beside that step's gift, so the
+ * lies on every sixth step of every path (beside a gift or chest on it, so the
  * same steps across sessions and reloads — `keySteps`; the path shows them) — and is earned when its step is passed
  * for the first time. A free-play game hands them out the same way over its
  * first levels. Keys do not know which game they came from: thirty new games
@@ -190,7 +190,7 @@ export function keysEarned(games: readonly GameProgress[]): number {
   );
 }
 
-/** What the ten stations of a planet cost, in keys — a key comes every 5th step, not every step. */
+/** What the ten stations of a planet cost, in keys — a key comes every 6th step, not every step. */
 export const STATION_COSTS = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4] as const;
 export const STATION_COUNT = STATION_COSTS.length;
 
@@ -236,7 +236,8 @@ export function keysSpent(ownedKeys: readonly string[]): number {
  * Keys are not stored but counted from the paths walked, so a change to where
  * keys lie (12 November 2026: every 3–5 steps → about one in 7) counts fewer
  * keys for the same paths. (21 November 2026: one in 7 → every 5th step counts
- * more, so every child got the keys of the steps already passed at once.) A child who had already opened stations with the old
+ * more, so every child got the keys of the steps already passed at once. Later
+ * that day: every 5th → every 6th step, fewer again — the credit covers it.) A child who had already opened stations with the old
  * keys would then owe keys: the balance stayed at 0 and every new key quietly
  * paid off that debt — the key on the path seemed never to come.
  *
@@ -247,7 +248,7 @@ export function keysSpent(ownedKeys: readonly string[]): number {
  * version the save was last checked by. The credit is written only when above 0
  * (the server stores a 0 as 1).
  */
-export const KEY_RULES_VERSION = 3;
+export const KEY_RULES_VERSION = 4;
 export const KEY_RULES_KEY = 'keys:rules';
 export const KEY_CREDIT_KEY = 'keys:credit';
 /** The two entries above, which sit in `progress` beside the games' steps. */

@@ -1097,7 +1097,7 @@ class ApiTest {
 
   @Test
   @Order(33)
-  void aFriendsGiftOpensWhenTheInvitedFamilyMakesAChildsProfile() throws Exception {
+  void aFriendsGiftOpensWhenTheInvitedFamilySignsUp() throws Exception {
     Answer inviter = call("POST", "/api/auth/login", Map.of("email", "vasyl-mama@example.com", "create", true));
     String[] auth = {"Authorization", "Bearer " + inviter.text("token")};
     assertEquals(200, call("PUT", "/api/state", kidSave("vasyl", "Василько"), auth).status());
@@ -1128,12 +1128,11 @@ class ApiTest {
     assertEquals(200, late.status());
     assertFalse(late.body().get("referral").asBoolean());
 
-    // The invited family signs up by the new link: counted, but the gift waits for a child's profile.
+    // Before the invited family signs up, the gift cannot be opened.
+    assertEquals("referral_not_ready", call("POST", "/api/v1/play/referrals/claim", Map.of("childId", "vasyl", "planet", 1, "slot", 2), auth).text("error"));
+    // The invited family signs up by the new link: the gift is ready at once — no child's profile is needed (2026-11-21).
     Answer friend = call("POST", "/api/auth/login", Map.of("email", "stepan-tato@example.com", "create", true, "ref", second));
     assertTrue(friend.body().get("referral").asBoolean());
-    assertEquals("invite_sent", call("GET", "/api/v1/play/referrals?childId=vasyl", null, auth).body().at("/gifts/0/state").asText());
-    assertEquals("referral_not_ready", call("POST", "/api/v1/play/referrals/claim", Map.of("childId", "vasyl", "planet", 1, "slot", 2), auth).text("error"));
-    call("PUT", "/api/state", kidSave("stepan", "Степанко"), "Authorization", "Bearer " + friend.text("token"));
     assertEquals("ready", call("GET", "/api/v1/play/referrals?childId=vasyl", null, auth).body().at("/gifts/0/state").asText());
 
     // The child opens it — from the child's own session too.

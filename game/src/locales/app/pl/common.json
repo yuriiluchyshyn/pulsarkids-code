@@ -272,7 +272,7 @@
       "continue": "Dalej"
     },
     "invite": {
-      "valid": "🎁 Wasza rodzina została zaproszona do Pulsar Kids! Zarejestrujcie się i utwórzcie profil dziecka — tak pomożecie dziecku o imieniu {child} otworzyć prezent na jego planecie.",
+      "valid": "🎁 Wasza rodzina została zaproszona do Pulsar Kids! Zarejestrujcie się — tak pomożecie dziecku o imieniu {child} otworzyć prezent na jego planecie.",
       "expired": "To zaproszenie nie jest już aktywne, ale można zarejestrować się jak zwykle."
     }
   },
@@ -905,16 +905,16 @@
     },
     "stations": {
       "title": "Stacje wiedzy",
-      "hint": "Stacje otwiera się kluczami wiedzy {key}. Klucz czeka na ścieżce każdej gry mniej więcej co 7 kroków — widać go na ścieżce. Żeby polecieć dalej z planety {planet}, otwórz co najmniej {need}.",
+      "hint": "Stacje otwiera się kluczami wiedzy {key}. Klucz czeka na ścieżce każdej gry co 6 kroków — widać go na ścieżce. Żeby polecieć dalej z planety {planet}, otwórz co najmniej {need}.",
       "closed": "Planeta {planet} jest jeszcze zamknięta — jej stacje otworzą się, gdy tu dolecisz. Na razie otwieraj stacje na planecie {frontier}."
     },
     "keys": {
       "label": "Klucze wiedzy: {count}",
       "about": {
-        "one": "Masz {count} klucz wiedzy. Klucze czekają na ścieżce każdej gry mniej więcej co 7 kroków. Kluczami otwiera się stacje wiedzy.",
-        "few": "Masz {count} klucze wiedzy. Klucze czekają na ścieżce każdej gry mniej więcej co 7 kroków. Kluczami otwiera się stacje wiedzy.",
-        "many": "Masz {count} kluczy wiedzy. Klucze czekają na ścieżce każdej gry mniej więcej co 7 kroków. Kluczami otwiera się stacje wiedzy.",
-        "other": "Masz {count} klucza wiedzy. Klucze czekają na ścieżce każdej gry mniej więcej co 7 kroków. Kluczami otwiera się stacje wiedzy."
+        "one": "Masz {count} klucz wiedzy. Klucze czekają na ścieżce każdej gry co 6 kroków. Kluczami otwiera się stacje wiedzy.",
+        "few": "Masz {count} klucze wiedzy. Klucze czekają na ścieżce każdej gry co 6 kroków. Kluczami otwiera się stacje wiedzy.",
+        "many": "Masz {count} kluczy wiedzy. Klucze czekają na ścieżce każdej gry co 6 kroków. Kluczami otwiera się stacje wiedzy.",
+        "other": "Masz {count} klucza wiedzy. Klucze czekają na ścieżce każdej gry co 6 kroków. Kluczami otwiera się stacje wiedzy."
       }
     },
     "residents": {
@@ -971,7 +971,7 @@
       },
       "stations": {
         "text": "Stacje wiedzy",
-        "how": "Otwórz stacje wiedzy na planecie {planet}: jest już {have} z {need}. Otwiera się je kluczami wiedzy 🗝️ — klucz czeka na ścieżce każdej gry mniej więcej co 7 kroków.",
+        "how": "Otwórz stacje wiedzy na planecie {planet}: jest już {have} z {need}. Otwiera się je kluczami wiedzy 🗝️ — klucz czeka na ścieżce każdej gry co 6 kroków.",
         "go": "Do stacji"
       },
       "residents": {

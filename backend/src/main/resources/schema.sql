@@ -396,7 +396,7 @@ CREATE INDEX IF NOT EXISTS wk_mail_log_address ON wk_mail_log (address, created_
 CREATE UNIQUE INDEX IF NOT EXISTS wk_mail_log_received ON wk_mail_log (resend_id) WHERE direction = 'in';
 
 -- «Подарунки друзів» (referral/, Docs/architecture/referrals.md): three gifts on every planet of a child's world, each
--- opened when a family the parents invited signs up and makes a child's profile. One row per invitation; a new one for
+-- opened when a family the parents invited signs up. One row per invitation; a new one for
 -- the same gift expires the one before (`superseded_by_id`). Statuses: sent → clicked → completed → claimed | expired.
 CREATE TABLE IF NOT EXISTS wk_referrals (
   id                SERIAL PRIMARY KEY,
