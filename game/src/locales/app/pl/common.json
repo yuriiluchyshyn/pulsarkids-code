@@ -684,9 +684,7 @@
     },
     "money": {
       "title": "💰 Waluta w grach",
-      "hint": "Jakimi monetami i banknotami dziecko liczy i płaci w grach.",
-      "auto": "Dopóki nic nie wybierzesz, pieniądze odpowiadają językowi gry: hrywny, dolary albo złote.",
-      "chosen": "Pieniądze zostały wybrane ręcznie — zmiana języka już ich nie zmieni."
+      "hint": "Jakimi monetami i banknotami dziecko liczy i płaci w grach. Dopóki nic nie wybierzesz, pieniądze odpowiadają językowi gry: hrywny, dolary albo złote. Gdy wybierzesz sam(a), zmiana języka już ich nie zmieni."
     },
     "time": {
       "title": "⛽ Czas przed ekranem",
@@ -760,7 +758,7 @@
       "on": "Pokazuj"
     },
     "access": {
-      "title": "♿ Dostępność",
+      "title": "Zgody i podpowiedzi",
       "mic": {
         "title": "🎙️ Mikrofon",
         "hint": "Pozwala grom w czytanie na głos («Czytajek») słyszeć głos dziecka. Nagranie trafia do sprawdzenia wymowy i jest od razu usuwane — nigdzie się go nie przechowuje. Bez zgody gra poprosi dziecko, by przyszło do ciebie.",
@@ -770,8 +768,9 @@
     },
     "country": {
       "title": "🌍 Kraj dziecka",
-      "hint": "Gry wcześniej pokazują „swoje” morza, rzeki i miejsca tego kraju.",
-      "auto": "Jak u rodzica: {name}"
+      "hint": "Kraj, w którym mieszka dziecko. Gry o przyrodzie i geografii najpierw pokażą jego morza, rzeki, jeziora i miejsca, a dopiero potem resztę świata. Dopóki nic nie wybierzesz, obowiązuje kraj rodziny z „Ustawień konta”.",
+      "auto": "Jak u rodziny: {name}",
+      "none": "Jak u rodziny (jeszcze nie podano)"
     },
     "promo": {
       "title": "🎟️ Kod promocyjny",
@@ -786,6 +785,11 @@
       "title": "✉️ Powiadomienia",
       "hint": "Cotygodniowy raport o postępach dzieci i nowości Pulsar Kids — co wysyłać na Twoją skrzynkę.",
       "open": "Ustawienia powiadomień"
+    },
+    "familyCountry": {
+      "title": "🌍 Kraj rodziny",
+      "hint": "Kraj, w którym mieszkacie. Gry wcześniej pokazują jego „swoje” morza, rzeki i miejsca — każdemu dziecku, któremu w panelu nie wybrano innego kraju.",
+      "none": "Nie podano"
     }
   },
   "cm": {
@@ -1472,12 +1476,12 @@
     "checking": "Sprawdzam…",
     "micBlocked": "Przeglądarka nie daje mikrofonu. Poproś dorosłego, by zezwolił na mikrofon dla tej strony w ustawieniach telefonu.",
     "gate": {
-      "title": "Zawołaj rodzica",
-      "child": "Żeby czytać na głos, potrzebny jest mikrofon. Podejdź do mamy albo taty — tylko oni mogą na niego zezwolić.",
+      "title": "Zawołaj mamę albo tatę",
+      "child": "Żeby gra usłyszała, jak czytasz, potrzebny jest mikrofon. Zawołaj mamę albo tatę — oni go włączą i zaczynamy!",
       "parentsTitle": "Dla rodziców",
       "parents": {
         "step1": "Otwórz panel rodzica (pulsarkids.com/parents) albo dotknij „Dla rodziców” w menu gry.",
-        "step2": "Wybierz dziecko i znajdź sekcję „♿ Dostępność”.",
+        "step2": "Wybierz dziecko i znajdź sekcję „Zgody i podpowiedzi”.",
         "step3": "W punkcie „🎙️ Mikrofon” dotknij „Dozwolone” i zapisz.",
         "step4": "Wróć do gry — gdy telefon zapyta o mikrofon, zezwól."
       },
@@ -1551,5 +1555,9 @@
     "open": "Otwórz prezent",
     "opened": "„{gift}” stoi teraz na twojej planecie!",
     "placed": "To „{gift}” — prezent od przyjaciół."
+  },
+  "ui": {
+    "info": "Co to jest?",
+    "infoAbout": "Co to jest „{name}”?"
   }
 }

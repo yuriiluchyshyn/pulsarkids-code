@@ -650,9 +650,7 @@
     },
     "money": {
       "title": "💰 Currency in games",
-      "hint": "The coins and bills your child counts and pays with in the games.",
-      "auto": "Until you choose, the money follows the language of the game: hryvnias, dollars or zlotys.",
-      "chosen": "You chose the money yourself — changing the language will no longer change it."
+      "hint": "The coins and bills your child counts and pays with in the games. Until you choose, the money follows the language of the game: hryvnias, dollars or zlotys. Once you choose, changing the language no longer changes it."
     },
     "time": {
       "title": "⛽ Screen time",
@@ -726,7 +724,7 @@
       "on": "Show"
     },
     "access": {
-      "title": "♿ Accessibility",
+      "title": "Permissions & tips",
       "mic": {
         "title": "🎙️ Microphone",
         "hint": "Lets the reading-aloud games («Read Aloud») hear your child’s voice. The recording is sent to check the pronunciation and deleted at once — it is never stored. Without permission the game asks the child to come to you.",
@@ -736,8 +734,9 @@
     },
     "country": {
       "title": "🌍 Child’s country",
-      "hint": "Games show the seas, rivers and places of this country sooner.",
-      "auto": "As the parent’s: {name}"
+      "hint": "The country your child lives in. Nature and geography games show its seas, rivers, lakes and places first, and the rest of the world after. Until you choose, the family’s country from “Account settings” is used.",
+      "auto": "As the family’s: {name}",
+      "none": "As the family’s (not set yet)"
     },
     "promo": {
       "title": "🎟️ Promo code",
@@ -752,6 +751,11 @@
       "title": "✉️ Emails",
       "hint": "The weekly report on your children’s progress and Pulsar Kids news — what to send to your inbox.",
       "open": "Email settings"
+    },
+    "familyCountry": {
+      "title": "🌍 Family’s country",
+      "hint": "The country you live in. Games show its own seas, rivers and places sooner — for every child who has no other country chosen in the cabinet.",
+      "none": "Not set"
     }
   },
   "cm": {
@@ -1420,12 +1424,12 @@
     "checking": "Checking…",
     "micBlocked": "The browser does not give the microphone. Ask a grown-up to allow the microphone for this page in the phone’s settings.",
     "gate": {
-      "title": "Call a parent",
-      "child": "To read aloud you need the microphone. Go to your mum or dad — only they can allow it.",
+      "title": "Call mum or dad",
+      "child": "For the game to hear you read, it needs the microphone. Call mum or dad — they’ll switch it on, and off we go!",
       "parentsTitle": "For parents",
       "parents": {
         "step1": "Open the parents’ cabinet (pulsarkids.com/parents) or tap “For parents” in the game menu.",
-        "step2": "Choose your child and find the “♿ Accessibility” section.",
+        "step2": "Choose your child and find the “Permissions & tips” section.",
         "step3": "Under “🎙️ Microphone” tap “Allowed” and save.",
         "step4": "Come back to the game — when the phone asks for the microphone, allow it."
       },
@@ -1499,5 +1503,9 @@
     "open": "Open the gift",
     "opened": "“{gift}” is on your planet now!",
     "placed": "This is “{gift}” — a gift from friends."
+  },
+  "ui": {
+    "info": "What is this?",
+    "infoAbout": "What is “{name}”?"
   }
 }

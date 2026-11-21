@@ -40,6 +40,8 @@ import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
 import { CabinetFooter } from './FamilyData';
 import { AccountSettingsModal } from './AccountSettingsModal';
+import { TitleWithInfo } from '@/components/ui/InfoTip';
+import { PermissionsIcon } from '@/components/ui/PermissionsIcon';
 import { GoalRow } from './GoalRow';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useOpenChildGame } from './useOpenChildGame';
@@ -50,8 +52,8 @@ import styles from './Parent.module.css';
  * the last save. Play time is left out: the server owns it, and it moves by
  * itself (and with «Заправити»), which is not an edit to save.
  */
-function settingsJson({ children, parentLang }: Pick<PersistableState, 'children' | 'parentLang'>): string {
-  return JSON.stringify({ children, parentLang }, (key, value) => (key === 'screenTime' ? undefined : value));
+function settingsJson({ children, parentLang, parentCountry }: Pick<PersistableState, 'children' | 'parentLang' | 'parentCountry'>): string {
+  return JSON.stringify({ children, parentLang, parentCountry }, (key, value) => (key === 'screenTime' ? undefined : value));
 }
 
 const GENDER_OPTIONS: { id: Gender; icon: string }[] = [
@@ -187,6 +189,9 @@ export function ParentDashboard() {
   const setProfile = useGameStore((s) => s.setProfile);
   const settings = useGameStore((s) => s.settings);
   const parentCountry = useGameStore((s) => s.parentCountry ?? null);
+  const setParentCountry = useGameStore((s) => s.setParentCountry);
+  // Every country, by its name in the cabinet's language.
+  const countries = [...COUNTRY_CODES].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang));
   const updateSettings = useGameStore((s) => s.updateSettings);
   const tipsOn = useGameStore((s) => s.treasures.includes(TIPS_ON));
   const setInterfaceTips = useGameStore((s) => s.setInterfaceTips);
@@ -364,6 +369,22 @@ export function ParentDashboard() {
       <h4 className={styles.groupTitle}>{t('parent.lang.title')}</h4>
       <label className={styles.fieldLabel}>{t('parent.lang.parent')}</label>
       <LangChips value={parentLang} onPick={pickParentLang} />
+      <h5 className={styles.subTitle}>
+        <TitleWithInfo info={t('parent.familyCountry.hint')}>{t('parent.familyCountry.title')}</TitleWithInfo>
+      </h5>
+      <select
+        className={styles.textInput}
+        value={parentCountry ?? ''}
+        onChange={(e) => setParentCountry(e.target.value || null)}
+        aria-label={t('parent.familyCountry.title')}
+      >
+        {!parentCountry && <option value="">{t('parent.familyCountry.none')}</option>}
+        {countries.map((code) => (
+          <option key={code} value={code}>
+            {countryName(code, lang)}
+          </option>
+        ))}
+      </select>
     </>
   );
   const [accountOpen, setAccountOpen] = useState(false);
@@ -513,10 +534,9 @@ export function ParentDashboard() {
 
         {/* ---- Family goals: a group of their own, before learning and play ---- */}
         <div className={styles.group}>
-        <h4 className={styles.groupTitle}>{t('parent.goals.title')}</h4>
-        <p className={styles.hint}>
-          {t('parent.goals.hint')}
-        </p>
+        <h4 className={styles.groupTitle}>
+          <TitleWithInfo info={t('parent.goals.hint')}>{t('parent.goals.title')}</TitleWithInfo>
+        </h4>
         {restricted ? (
           <PlanLock perk="goals" />
         ) : (
@@ -545,8 +565,9 @@ export function ParentDashboard() {
         <div className={styles.group}>
         <h4 className={styles.groupTitle}>{t('parent.group.learning')}</h4>
 
-        <h5 className={styles.subTitle}>{t('parent.lang.title')}</h5>
-        <p className={styles.hint}>{t('parent.lang.hint')}</p>
+        <h5 className={styles.subTitle}>
+          <TitleWithInfo info={t('parent.lang.hint')}>{t('parent.lang.title')}</TitleWithInfo>
+        </h5>
         {/* The two languages of the child side by side, one drop-down each. */}
         <div className={styles.fieldRow}>
           <div>
@@ -559,43 +580,48 @@ export function ParentDashboard() {
           </div>
         </div>
 
-        <h5 className={styles.subTitle}>{t('parent.country.title')}</h5>
-        <p className={styles.hint}>{t('parent.country.hint')}</p>
-        <select
-          className={styles.textInput}
-          value={settings.country ?? ''}
-          onChange={(e) => updateSettings({ country: e.target.value || null })}
-          aria-label={t('parent.country.title')}
-        >
-          <option value="">{t('parent.country.auto', { name: parentCountry ? countryName(parentCountry, lang) : '—' })}</option>
-          {[...COUNTRY_CODES].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang)).map((code) => (
-            <option key={code} value={code}>
-              {countryName(code, lang)}
-            </option>
-          ))}
-        </select>
+        {/* The child's country and the money of the games: two fields side by side. */}
+        <div className={cn(styles.fieldRow, styles.fieldRowTop)}>
+          <div>
+            <h5 className={styles.subTitle}>
+              <TitleWithInfo info={t('parent.country.hint')}>{t('parent.country.title')}</TitleWithInfo>
+            </h5>
+            <select
+              className={styles.textInput}
+              value={settings.country ?? ''}
+              onChange={(e) => updateSettings({ country: e.target.value || null })}
+              aria-label={t('parent.country.title')}
+            >
+              <option value="">{parentCountry ? t('parent.country.auto', { name: countryName(parentCountry, lang) }) : t('parent.country.none')}</option>
+              {countries.map((code) => (
+                <option key={code} value={code}>
+                  {countryName(code, lang)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <h5 className={styles.subTitle}>
+              <TitleWithInfo info={t('parent.money.hint')}>{t('parent.money.title')}</TitleWithInfo>
+            </h5>
+            <select
+              className={styles.textInput}
+              value={currency}
+              onChange={(e) => updateSettings({ currency: e.target.value as typeof currency, currencyChosen: true })}
+              aria-label={t('parent.money.title')}
+            >
+              {Object.values(CURRENCIES).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.flag} {t(`currency.${c.id}`)}, {c.sign}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
-        <h5 className={styles.subTitle}>{t('parent.money.title')}</h5>
-        <p className={styles.hint}>
-          {t('parent.money.hint')} {settings.currencyChosen ? t('parent.money.chosen') : t('parent.money.auto')}
-        </p>
-        <select
-          className={styles.textInput}
-          value={currency}
-          onChange={(e) => updateSettings({ currency: e.target.value as typeof currency, currencyChosen: true })}
-          aria-label={t('parent.money.title')}
-        >
-          {Object.values(CURRENCIES).map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.flag} {t(`currency.${c.id}`)}, {c.sign}
-            </option>
-          ))}
-        </select>
-
-        <h5 className={styles.subTitle}>{t('parent.games.title')}</h5>
-        <p className={styles.hint}>
-          {t('parent.games.hint')}
-        </p>
+        <h5 className={styles.subTitle}>
+          <TitleWithInfo info={t('parent.games.hint')}>{t('parent.games.title')}</TitleWithInfo>
+        </h5>
         <div className="stack">
           {/* One galaxy at a time: all closed until the parent opens one. */}
           {stepGroups.map((group) => (
@@ -690,10 +716,9 @@ export function ParentDashboard() {
 
         {/* ---- Group 2: screen time and rest ---- */}
         <div className={styles.group}>
-        <h4 className={styles.groupTitle}>{t('parent.group.time')}</h4>
-        <p className={styles.hint}>
-          {t('parent.time.hint')}
-        </p>
+        <h4 className={styles.groupTitle}>
+          <TitleWithInfo info={t('parent.time.hint')}>{t('parent.group.time')}</TitleWithInfo>
+        </h4>
 
         {restricted ? (
           <PlanLock perk="time" />
@@ -784,16 +809,17 @@ export function ParentDashboard() {
         {/* ---- Group 3: the companion and sound ---- */}
         <div className={styles.group}>
         <h4 className={styles.groupTitle}>{t('parent.group.companion')}</h4>
-        <h5 className={styles.subTitle}>{t('parent.rollback.title')}</h5>
-        <p className={styles.hint}>
-          {t('parent.rollback.hint')}
-        </p>
+        <h5 className={styles.subTitle}>
+          <TitleWithInfo info={t('parent.rollback.hint')}>{t('parent.rollback.title')}</TitleWithInfo>
+        </h5>
         <div className={styles.chipRow}>
           {SPEED_OPTIONS.map((o) => (
             <Chip key={o.id} icon={o.icon} label={t(`speed.${o.id}`)} active={settings.companionSpeed === o.id} onClick={() => updateSettings({ companionSpeed: o.id })} />
           ))}
         </div>
-        <p className={styles.hint} style={{ marginTop: 14 }}>{t('parent.audio.hint')}</p>
+        <h5 className={styles.subTitle}>
+          <TitleWithInfo info={t('parent.audio.hint')}>{t('parent.audio.title')}</TitleWithInfo>
+        </h5>
         <div className={styles.actions}>
           <Button size="sm" icon="🎚️" onClick={() => navigate('/parent/audio')}>
             {t('parent.audio.open')}
@@ -803,15 +829,19 @@ export function ParentDashboard() {
 
         {/* ---- Group 4: accessibility — what the child may use, and the tips of the interface ---- */}
         <div className={styles.group} id="access">
-        <h4 className={styles.groupTitle}>{t('parent.access.title')}</h4>
-        <h5 className={styles.subTitle}>{t('parent.access.mic.title')}</h5>
-        <p className={styles.hint}>{t('parent.access.mic.hint')}</p>
+        <h4 className={styles.groupTitle}>
+          <PermissionsIcon /> {t('parent.access.title')}
+        </h4>
+        <h5 className={styles.subTitle}>
+          <TitleWithInfo info={t('parent.access.mic.hint')}>{t('parent.access.mic.title')}</TitleWithInfo>
+        </h5>
         <div className={styles.chipRow}>
           <Chip icon="🔇" label={t('parent.access.mic.off')} active={!micOn} onClick={() => setMicAllowed(false)} />
           <Chip icon="🎙️" label={t('parent.access.mic.on')} active={micOn} onClick={() => setMicAllowed(true)} />
         </div>
-        <h5 className={styles.subTitle}>{t('parent.interfaceTips.title')}</h5>
-        <p className={styles.hint}>{t('parent.interfaceTips.hint')}</p>
+        <h5 className={styles.subTitle}>
+          <TitleWithInfo info={t('parent.interfaceTips.hint')}>{t('parent.interfaceTips.title')}</TitleWithInfo>
+        </h5>
         <div className={styles.chipRow}>
           <Chip icon="🙈" label={t('parent.interfaceTips.off')} active={!tipsOn} onClick={() => setInterfaceTips(false)} />
           <Chip icon="💡" label={t('parent.interfaceTips.on')} active={tipsOn} onClick={() => setInterfaceTips(true)} />

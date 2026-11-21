@@ -8,6 +8,7 @@ import { askQuickAccess } from '@/core/app/quickAccess';
 import { promoApi } from '@/core/account/api/client';
 import { cleanPromo } from '@/core/app/promo';
 import { useNavigate } from 'react-router-dom';
+import { TitleWithInfo } from '@/components/ui/InfoTip';
 import styles from './Parent.module.css';
 
 /**
@@ -66,9 +67,17 @@ export function AccountSettingsModal({
         {/* ---- Quick access: the cabinet and the child's game on the home screen ---- */}
         <div className={styles.group}>
           <h4 className={styles.groupTitle}>
-            <span className="emoji" aria-hidden>📲</span> {t('quick.section.title')}
+            <TitleWithInfo
+              label={t('quick.section.title')}
+              info={
+                <>
+                  {t('quick.section.hint')} {t('quick.section.kidHint')}
+                </>
+              }
+            >
+              <span className="emoji" aria-hidden>📲</span> {t('quick.section.title')}
+            </TitleWithInfo>
           </h4>
-          <p className={styles.hint}>{t('quick.section.hint')}</p>
           <div className={styles.buttonRow}>
             <Button block size="sm" icon="⚙️" onClick={() => askQuickAccess('parent')}>
               {t('quick.section.parent')}
@@ -77,15 +86,15 @@ export function AccountSettingsModal({
               {t('quick.section.kid')}
             </Button>
           </div>
-          <p className={styles.hint} style={{ margin: '10px 0 0' }}>{t('quick.section.kidHint')}</p>
         </div>
 
         <div className={styles.group}>{languages}</div>
 
         {/* ---- «Розсилка»: the weekly digest and the news ---- */}
         <div className={styles.group}>
-          <h4 className={styles.groupTitle}>{t('parent.mail.title')}</h4>
-          <p className={styles.hint}>{t('parent.mail.hint')}</p>
+          <h4 className={styles.groupTitle}>
+            <TitleWithInfo info={t('parent.mail.hint')}>{t('parent.mail.title')}</TitleWithInfo>
+          </h4>
           <div className={styles.actions}>
             <Button size="sm" variant="ghost" icon="✉️" onClick={() => navigate('/parent/mail')}>
               {t('parent.mail.open')}
@@ -95,10 +104,15 @@ export function AccountSettingsModal({
 
         {/* ---- A promo code typed by hand ---- */}
         <div className={styles.group}>
-          <h4 className={styles.groupTitle}>{t('parent.promo.title')}</h4>
-          <p className={styles.hint}>
-            {promo === 'vip' ? t('parent.promo.vip') : promo === 'ok' ? t('parent.promo.ok') : promo === 'failed' ? t('parent.promo.failed') : t('parent.promo.hint')}
-          </p>
+          <h4 className={styles.groupTitle}>
+            <TitleWithInfo info={t('parent.promo.hint')}>{t('parent.promo.title')}</TitleWithInfo>
+          </h4>
+          {/* What happened to the code is said in sight; what the field is for is under the «?». */}
+          {promo !== 'idle' && promo !== 'busy' && (
+            <p className={styles.hint} role="status">
+              {promo === 'vip' ? t('parent.promo.vip') : promo === 'ok' ? t('parent.promo.ok') : t('parent.promo.failed')}
+            </p>
+          )}
           {promo !== 'vip' && promo !== 'ok' && (
             <div className={styles.buttonRow}>
               <input

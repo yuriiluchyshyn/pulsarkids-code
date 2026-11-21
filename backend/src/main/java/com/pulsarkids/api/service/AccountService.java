@@ -387,6 +387,9 @@ public class AccountService {
       // Not chosen yet (null) — the column keeps what it had.
       String parentLang = langCode(Json.at(state, Fields.PARENT_LANG));
       if (parentLang != null) parent.setLang(parentLang);
+      // The family's country, as the parent set it in the account's settings; absent — the column keeps what it had.
+      String parentCountry = countryCode(Json.at(state, Fields.PARENT_COUNTRY));
+      if (parentCountry != null) parent.setCountry(parentCountry);
     }
 
     int index = 0;

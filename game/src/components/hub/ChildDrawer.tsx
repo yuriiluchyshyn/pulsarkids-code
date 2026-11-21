@@ -238,11 +238,13 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
       {/* Who the child is in the game: six cartoon children of the child's gender (the parent set it). */}
       <Modal open={picking} onClose={() => setPicking(false)} title={t('drawer.avatar')} icon="🧒" raised>
         <div className={styles.avatars}>
-          {AVATARS[profile.gender === 'boy' ? 'boy' : 'girl'].map((id) => (
+          {/* They float gently, each in its own time; the chosen one floats higher and quicker (a CSS loop). */}
+          {AVATARS[profile.gender === 'boy' ? 'boy' : 'girl'].map((id, i) => (
             <button
               key={id}
               type="button"
-              className={cn(styles.avatarChoice, id === avatar && styles.avatarChosen)}
+              className={cn('loop-bob', styles.avatarChoice, id === avatar && styles.avatarChosen)}
+              style={{ '--loop-delay': `${-i * 0.45}s` } as CSSProperties}
               onClick={() => {
                 play('tap');
                 setAvatar(id);

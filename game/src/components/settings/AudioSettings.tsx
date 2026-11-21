@@ -1,4 +1,5 @@
 import { useT } from '@/core/translator';
+import { TitleWithInfo } from '@/components/ui/InfoTip';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { VOICE_CHANNELS } from '@/core/audio/voiceChannels';
 import { Chip } from '@/components/ui/Chip';
@@ -36,12 +37,11 @@ export function AudioSettings() {
       </section>
 
       <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('audio.sections')}</h3>
-        <p className={styles.hint}>
-          {settings.voiceOn
-            ? t('audio.sectionsHint')
-            : t('audio.sectionsOff')}
-        </p>
+        <h3 className={styles.sectionTitle}>
+          <TitleWithInfo info={t('audio.sectionsHint')}>{t('audio.sections')}</TitleWithInfo>
+        </h3>
+        {/* With the voice off this is not an explanation but what is going on: it stays in sight. */}
+        {!settings.voiceOn && <p className={styles.hint}>{t('audio.sectionsOff')}</p>}
         <ul className={styles.list}>
           {VOICE_CHANNELS.map((ch) => (
             <li key={ch.id} className={styles.row}>
@@ -58,10 +58,9 @@ export function AudioSettings() {
       </section>
 
       <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('audio.ttsButtons')}</h3>
-        <p className={styles.hint}>
-          {t('audio.ttsHint')}
-        </p>
+        <h3 className={styles.sectionTitle}>
+          <TitleWithInfo info={t('audio.ttsHint')}>{t('audio.ttsButtons')}</TitleWithInfo>
+        </h3>
         <div className={styles.chipRow}>
           <Chip
             icon={settings.ttsButtons ? '🔊' : '📖'}
@@ -73,8 +72,9 @@ export function AudioSettings() {
       </section>
 
       <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('audio.captions')}</h3>
-        <p className={styles.hint}>{t('audio.captionsHint')}</p>
+        <h3 className={styles.sectionTitle}>
+          <TitleWithInfo info={t('audio.captionsHint')}>{t('audio.captions')}</TitleWithInfo>
+        </h3>
         <div className={styles.chipRow}>
           <Chip
             icon={settings.showText ? '🔤' : '🙈'}

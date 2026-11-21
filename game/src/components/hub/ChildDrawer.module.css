@@ -164,6 +164,8 @@
 }
 
 .avatarChoice {
+  --loop: 3.4s;
+  --loop-y: -4px;
   padding: 4px;
   border: 3px solid transparent;
   border-radius: 50%;
@@ -172,6 +174,8 @@
 }
 
 .avatarChosen {
+  --loop: 2.4s;
+  --loop-y: -9px;
   border-color: var(--accent);
 }
 

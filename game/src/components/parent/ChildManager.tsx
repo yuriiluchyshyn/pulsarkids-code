@@ -15,6 +15,7 @@ import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
 import { usePlan, useAllowance } from '@/core/account/billing/usePlan';
 import styles from './Parent.module.css';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
+import { TitleWithInfo } from '@/components/ui/InfoTip';
 
 const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 const NICKNAME_RE = /^[a-z0-9_]{3,12}$/;
@@ -185,15 +186,14 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
       {/* The section's own header: its title, and «+ Додати дитину» at its right (Spec v2.6 §3). */}
       <div className={styles.sectionHead}>
         <h3 className={styles.sectionTitle}>
-          <ParentsIcon /> {t('cm.title')}
+          <TitleWithInfo label={t('cm.title')} info={t('cm.hint')}>
+            <ParentsIcon /> {t('cm.title')}
+          </TitleWithInfo>
         </h3>
         <Button size="sm" icon="➕" onClick={openAdd}>
           {t('cm.add')}
         </Button>
       </div>
-      <p className={styles.hint}>
-        {t('cm.hint')}
-      </p>
 
       <div className={styles.childrenGrid}>
         {children.map((c) => (

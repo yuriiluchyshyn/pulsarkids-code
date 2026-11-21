@@ -124,11 +124,16 @@ g.slot path:last-child {
 
 /* The tray: the pieces still to lay, each its own shape with its name. */
 .tray {
+  --cols: 3;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   min-height: 12px;
+  /* Exactly `--cols` pieces fit a row (`rowColumns`): three stay in one row on a phone, and a short last row is centred. */
+  width: 100%;
+  max-width: calc(var(--cols) * 128px + (var(--cols) - 1) * 8px);
+  margin-inline: auto;
 }
 
 .piece {
@@ -137,7 +142,8 @@ g.slot path:last-child {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: clamp(92px, 28vw, 128px);
+  width: calc((100% - (var(--cols) - 1) * 8px) / var(--cols) - 0.5px);
+  min-width: 0;
   padding: 8px 6px 6px;
   border-radius: var(--radius);
   background: var(--surface);
@@ -164,7 +170,11 @@ g.slot path:last-child {
 }
 
 .pieceName {
-  font-size: clamp(0.85rem, 3.6vw, 1rem);
+  /* Three pieces share a phone's row: a long name («Африканський берег») breaks between syllables, not out of the card. */
+  font-size: clamp(0.8rem, 3.3vw, 1rem);
+  hyphens: auto;
+  overflow-wrap: break-word;
+  max-width: 100%;
   font-weight: 800;
   line-height: 1.15;
   text-align: center;

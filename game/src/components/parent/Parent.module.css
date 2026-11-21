@@ -684,3 +684,16 @@
   border-color: #f87171 !important;
   box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.25);
 }
+
+/* Two fields side by side whose titles carry a «?» (the child's country and the money): tops lined up. */
+.fieldRowTop {
+  align-items: start;
+}
+.fieldRowTop .subTitle {
+  margin-top: 18px;
+}
+@media (min-width: 480px) {
+  .fieldRowTop {
+    grid-template-columns: 1fr 1fr;
+  }
+}

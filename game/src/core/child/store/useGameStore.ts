@@ -272,7 +272,7 @@ export interface PersistableState {
   activeChildId: string | null;
   /** The language of the parents' cabinet. `null` — not chosen: the one offered to this device. */
   parentLang: LangCode | null;
-  /** The country the account signed up from (the server knows it, by `GeoIp`); `null` — unknown. Read only. */
+  /** The family's country: where the account signed up from (`GeoIp`) until the parent sets it in the account's settings; `null` — unknown. */
   parentCountry?: string | null;
 }
 
@@ -378,6 +378,8 @@ export interface GameState extends ActiveChildView, PersistableState {
   setActiveChild: (id: string) => void;
   /** The language of the parents' cabinet. */
   setParentLang: (lang: LangCode) => void;
+  /** The family's country (ISO alpha-2, lower case), set in the account's settings; `null` — not set. */
+  setParentCountry: (country: string | null) => void;
 
   /** Replace the save with server-loaded data layered over defaults. */
   hydrate: (data: Partial<PersistableState> | Record<string, unknown>) => void;
@@ -1203,6 +1205,7 @@ export const useGameStore = create<GameState>()((set) => ({
     }),
 
   setParentLang: (lang) => set(() => ({ parentLang: lang })),
+  setParentCountry: (country) => set(() => ({ parentCountry: country })),
 
   hydrate: (data) =>
     set(() => {
