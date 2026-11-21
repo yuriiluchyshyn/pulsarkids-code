@@ -1,6 +1,6 @@
 /**
  * Where on a game's path the keys of knowledge and the residents wait. A key
- * comes every third step (`KEY_GAP`, since 21 November 2026 — before, about one
+ * comes every fifth step (`KEY_GAP`, since 21 November 2026 — before, about one
  * in seven); a resident about once in seven steps (`REWARD_GAP`), the gaps
  * drawn at random — but from the game's own id, so a path keeps them where
  * they were across sessions, reloads and devices, and the path modal can show
@@ -22,10 +22,10 @@ import { isPlainStep } from './pathStops.ts';
 /** The shortest and the longest walk from one resident to the next: about one in seven. */
 export const REWARD_GAP = { min: 5, max: 9 } as const;
 /**
- * The walk from one key to the next: every third step. A chest also sits on
- * every third step, so a key steps aside to a plain step next to it (`pathRewards`).
+ * The walk from one key to the next: every fifth step. A gift also sits on
+ * every fifth step, so a key steps aside to a plain step next to it (`pathRewards`).
  */
-export const KEY_GAP = { min: 3, max: 3 } as const;
+export const KEY_GAP = { min: 5, max: 5 } as const;
 
 type Gap = { readonly min: number; readonly max: number };
 
@@ -102,7 +102,7 @@ export function pathRewards(game: string, total: number): PathRewards {
     }
     return out.sort((a, b) => a - b);
   };
-  // Residents first: they are rarer and a planet waits for them; a key, every third step, finds a free step more easily.
+  // Residents first: they are rarer and a planet waits for them; a key, every fifth step, finds a free step more easily.
   const residents = place(residentDraw(game, until));
   const keys = place(keySteps(game, until));
   const rewards = { keys, residents };

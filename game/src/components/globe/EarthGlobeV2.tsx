@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import Globe, { type GlobeMethods } from 'react-globe.gl';
 import { AmbientLight, CanvasTexture, Color, DirectionalLight, MeshPhongMaterial, SRGBColorSpace, Vector3, type PerspectiveCamera, type WebGLRenderer } from 'three';
 import { loadGlobeArt, type GlobeArt } from '@/core/game/templates/globeArt';
@@ -10,8 +10,9 @@ import type { EarthGlobeProps, GlobePen } from './types';
 import styles from './EarthGlobe.module.css';
 
 const RAD = Math.PI / 180;
-/** The camera's height over the surface, in Earth radii, when the whole globe is in sight (zoom 1). */
-const ALT_WHOLE = 2.5;
+/** The camera's height over the surface, in Earth radii, when the whole globe is in sight (zoom 1): the globe then
+ * fills about nine tenths of its box, as big as version 1's disc, with a rim of stars around it. */
+const ALT_WHOLE = 1.6;
 /** Close enough for a lake of one country (Svitiaz, Morskie Oko) to be seen — as in version 1. */
 const MAX_ZOOM = 12;
 /** From this zoom on a finger may also move the view up and down; below it the globe only spins about its own axis
@@ -24,6 +25,12 @@ const POLAR_MAX = 170 * RAD;
 const TAP_REACH = 16;
 /** The smallest a lake's dot is drawn, in pixels. */
 const DOT_MIN = 4;
+/** A finger that moved less than this between down and up tapped; more — it turned the globe. */
+const TAP_SLOP = 8;
+/** How long a finger may stay down and still count as a tap. */
+const TAP_MS = 600;
+/** How long a globe waits for the browser to give WebGL back before it draws version 1 instead. */
+const LOST_WAIT_MS = 3000;
 /** How long a flight to a place takes. */
 const FLIGHT_MS = 900;
 
@@ -47,7 +54,7 @@ type Latest = Required<Pick<EarthGlobeProps, 'layer' | 'names' | 'labels' | 'lit
  *   orbit's polar angle is locked while zoomed out). Two fingers (or the wheel) zoom 1–12×. A flight unlocks the
  *   tilt while it lasts.
  * - **A tap** answers `onTap` with the water under the finger (`waterAt`, looked up around the point tapped).
- * - **WebGL lost** (the browser took it away) → `onFail`, and `EarthGlobe` draws version 1 instead. The renderer
+ * - **WebGL lost** (the browser took it away and did not give it back within `LOST_WAIT_MS`) → `onFail`, and `EarthGlobe` draws version 1 instead. The renderer
  *   is disposed of when the globe goes away: a level mounts a new board for every task, and a browser keeps only a
  *   handful of WebGL contexts.
  */
@@ -134,14 +141,27 @@ export function EarthGlobeV2({
     controls.enablePan = false;
     g.lights([new AmbientLight(0xffffff, 0.75 * Math.PI), new DirectionalLight(0xffffff, 0.55 * Math.PI)]);
     const renderer = g.renderer() as WebGLRenderer;
+    // The browser may take WebGL away for a moment (another tab, the phone asleep) and give it back: wait for it,
+    // and only when it does not come back draw version 1 instead.
+    let giveUp = 0;
     const lost = (e: Event) => {
       e.preventDefault();
-      failed.current();
+      window.clearTimeout(giveUp);
+      giveUp = window.setTimeout(() => {
+        console.warn('[globe] WebGL was taken away and not given back — drawing version 1');
+        failed.current();
+      }, LOST_WAIT_MS);
     };
+    const back = () => window.clearTimeout(giveUp);
     renderer.domElement.addEventListener('webglcontextlost', lost);
+    renderer.domElement.addEventListener('webglcontextrestored', back);
     lockTilt();
     setReady(true);
-    return () => renderer.domElement.removeEventListener('webglcontextlost', lost);
+    return () => {
+      window.clearTimeout(giveUp);
+      renderer.domElement.removeEventListener('webglcontextlost', lost);
+      renderer.domElement.removeEventListener('webglcontextrestored', back);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the globe first has a size
   }, [size]);
 
@@ -425,6 +445,33 @@ export function EarthGlobeV2({
     return () => cancelAnimationFrame(id);
   }, [ready, art]);
 
+  // A tap is caught here, not by react-globe.gl's `onGlobeClick`: that one answers only for the spot the mouse last
+  // hovered, so a finger that touches without moving first (a phone) was often not heard at all.
+  const fingers = useRef(new Map<number, { x: number; y: number; t: number }>());
+  const pinched = useRef(false);
+  const down = (e: ReactPointerEvent) => {
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+    if (fingers.current.size > 1) pinched.current = true;
+  };
+  const up = (e: ReactPointerEvent) => {
+    const from = fingers.current.get(e.pointerId);
+    fingers.current.delete(e.pointerId);
+    const wasPinch = pinched.current;
+    if (fingers.current.size === 0) pinched.current = false;
+    if (!from || wasPinch || e.button > 0) return;
+    if (Math.hypot(e.clientX - from.x, e.clientY - from.y) > TAP_SLOP || e.timeStamp - from.t > TAP_MS) return;
+    const g = globe.current;
+    const el = box.current;
+    if (!g || !el) return;
+    const where = el.getBoundingClientRect();
+    const coords = g.toGlobeCoords(e.clientX - where.left, e.clientY - where.top);
+    if (coords) tap(coords, e.nativeEvent);
+  };
+  const cancel = (e: ReactPointerEvent) => {
+    fingers.current.delete(e.pointerId);
+    if (fingers.current.size === 0) pinched.current = false;
+  };
+
   const tap = (coords: { lat: number; lng: number }, event: MouseEvent) => {
     const g = globe.current;
     const el = box.current;
@@ -439,7 +486,7 @@ export function EarthGlobeV2({
   };
 
   return (
-    <div ref={box} className={className ? `${styles.globe} ${styles.v2} ${className}` : `${styles.globe} ${styles.v2}`} role="img" aria-label={label}>
+    <div ref={box} className={className ? `${styles.globe} ${styles.v2} ${className}` : `${styles.globe} ${styles.v2}`} role="img" aria-label={label} onPointerDown={down} onPointerUp={up} onPointerCancel={cancel}>
       <canvas ref={starsCanvas} className={styles.stars} aria-hidden />
       {size > 0 && (
         <div className={styles.scene}>
@@ -454,7 +501,6 @@ export function EarthGlobeV2({
             showAtmosphere
             atmosphereColor="#7dd3fc"
             atmosphereAltitude={0.16}
-            onGlobeClick={tap}
             onZoom={lockTilt}
             showPointerCursor={false}
           />

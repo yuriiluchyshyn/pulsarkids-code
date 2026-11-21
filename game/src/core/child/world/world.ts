@@ -168,7 +168,7 @@ export interface GameProgress {
 
 /**
  * Keys of knowledge («ключі знань») are the world's second currency. A key
- * lies on every third step of every path (beside that step's chest, so the
+ * lies on every fifth step of every path (beside that step's gift, so the
  * same steps across sessions and reloads — `keySteps`; the path shows them) — and is earned when its step is passed
  * for the first time. A free-play game hands them out the same way over its
  * first levels. Keys do not know which game they came from: thirty new games
@@ -190,7 +190,7 @@ export function keysEarned(games: readonly GameProgress[]): number {
   );
 }
 
-/** What the ten stations of a planet cost, in keys — a key comes every 3rd step, not every step. */
+/** What the ten stations of a planet cost, in keys — a key comes every 5th step, not every step. */
 export const STATION_COSTS = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4] as const;
 export const STATION_COUNT = STATION_COSTS.length;
 
@@ -235,7 +235,7 @@ export function keysSpent(ownedKeys: readonly string[]): number {
 /**
  * Keys are not stored but counted from the paths walked, so a change to where
  * keys lie (12 November 2026: every 3–5 steps → about one in 7) counts fewer
- * keys for the same paths. (21 November 2026: one in 7 → every 3rd step counts
+ * keys for the same paths. (21 November 2026: one in 7 → every 5th step counts
  * more, so every child got the keys of the steps already passed at once.) A child who had already opened stations with the old
  * keys would then owe keys: the balance stayed at 0 and every new key quietly
  * paid off that debt — the key on the path seemed never to come.

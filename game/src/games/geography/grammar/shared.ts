@@ -54,7 +54,6 @@ export interface WorldWords {
   backTwo: string;
   capitalStory: string;
   langStory: string;
-  pool: string[];
   backUnlocked: string;
   first: string;
   expert: string;
@@ -66,7 +65,8 @@ export interface WorldWords {
  * What «Вгадай прапор» says of one country (PRD & Game Spec v2.5 §6–7), built the same way in every language:
  * the three rungs of help for finding its flag (the capital; the land, the continent, the size and the language,
  * with what the flag looks like; two flags left), the three for naming the country of a shown flag (the same, with
- * the first letter of its name instead of the flag), and its facts — its capital first, then its language.
+ * the first letter of its name instead of the flag), and its three facts — its name and capital, a fact of the capital,
+ * its place in the world and its language.
  * `name` — as it stands in a sentence; `where` — the continent as `where` wants it; `look` — the flag's stripes and
  * symbol in words (the second rung of `flagHelp`).
  */
@@ -80,6 +80,8 @@ export function worldTexts(W: WorldWords, id: string, c: { name: string; where: 
     capital,
     help: [first, `${where} ${speaks} ${fill(W.look, { look: c.look })}`.trim(), ''] as [string, string, string],
     backHelp: [first, `${where} ${speaks} ${letter}`, W.backTwo] as [string, string, string],
-    stories: [fill(W.capitalStory, { name: c.name, capital, fact }).trim(), fill(W.langStory, { lang }), ...W.pool],
+    // Three facts, every one of THIS country — never a general one about some other land (the owner, 2026-11-21):
+    // the solve tells one of them at random, the next solve another.
+    stories: [fill(W.capitalStory, { name: c.name, capital }), fact.trim(), `${where} ${fill(W.langStory, { lang })}`],
   };
 }

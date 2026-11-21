@@ -15,7 +15,8 @@ class FallBack extends Component<{ to: () => void; children: ReactNode }, { fail
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch() {
+  componentDidCatch(error: unknown) {
+    console.warn('[globe] version 2 failed — drawing version 1', error);
     this.props.to();
   }
   render() {

@@ -11,7 +11,7 @@
 > 1. **Gemini** reads this guide and produces a **Game Spec** — a filled-in
 >    copy of the template in [§12](#12-the-game-spec-template-gemini-fills-this)
 >    describing one concrete new game: its config, every task type, every piece
->    of content (prompts, options, correct answers, hints, 10+ reward facts).
+>    of content (prompts, options, correct answers, hints, three reward facts of the correct answer).
 > 2. **Kiro** reads that Game Spec and generates the actual TypeScript module
 >    code, wiring it into the micro-kernel exactly like the existing modules.
 >
@@ -35,7 +35,7 @@
 5. [Anti-guessing & how many options](#5-anti-guessing--how-many-options)
 6. [Difficulty, progression, levels & recall](#6-difficulty-progression-levels--recall)
 7. [Icons & illustrations](#7-icons--illustrations)
-8. [Hints and reward facts (the 10+ rule)](#8-hints-and-reward-facts)
+8. [Hints and reward facts (three facts of the answer)](#8-hints-and-reward-facts)
 9. [Content data file conventions](#9-content-data-file-conventions)
 10. [Hard rules & authoring checklist](#10-hard-rules--authoring-checklist)
 11. [How the code is wired (for Kiro / reference)](#11-how-the-code-is-wired)
@@ -587,21 +587,30 @@ mistakes), never as a nag. Point at the clue, don't give the answer away.
 
 ### `outro` (on the `TaskInstance`) — the reward fact after a correct answer
 
-A short fact shown and spoken on success. **Every task must have a pool of at
-least 10 different texts** (`outro: string[]`), so replaying is never boring.
-This is enforced by `npm run check:content`.
+A short fun fact shown and spoken on success. **Rule for every game (owner,
+2026-11-21):**
 
-Build the pool with the `factPool(...)` helper: **first the task's own fact,
-then at least nine more real facts about its category** (the material, the
-continent, the person's calling, the question's topic). Ten rephrasings of one
-fact do **not** count — they must be genuinely different facts.
+- **Every fact belongs to the correct answer of this task, and to nothing else.**
+  The child picked the flag of Japan — they hear about Japan (its capital, its
+  language, where it lies), never about Denmark, Nepal or "the most common flag
+  colour". General facts of the topic, the category or the whole game are
+  **never** added to the pool.
+- **Exactly three different facts per task (per correct answer)** —
+  `outro: string[]` of length 3. Three different things, not one fact
+  rephrased three times.
+- Each solve tells one of the three, starting at a random place
+  (`pickOutro`), so a replay sounds different.
 
 ```ts
 import { factPool } from '../shared/facts';
-// the item's own fact first, then the shared category pool:
-outro: factPool(animal.fact, ANIMAL_FACTS[animal.id]);
-outro: factPool(person.fact, CALLING_FACTS[person.calling]);
+// the answer's own three facts — and nothing more:
+outro: factPool(country.facts);   // three facts of THIS country
+outro: factPool(animal.facts);    // three facts of THIS animal
 ```
+
+If fewer than three true facts are known about the answer, one or two real ones
+beat borrowed ones. `npm run check:content` only checks that a pool is not empty
+and has no repeats — that every fact is about the answer is the author's job.
 
 **A fact of one language's own** (Ukraine's highest mountain in Ukrainian,
 Poland's in Polish; where a month's name comes from) is wrapped in `own(...)`
@@ -612,13 +621,8 @@ place (`tellFact`). A question that differs by language carries `own` in its
 prompt and has no voice twin. A fact only one language has can be appended
 as `own(...)` to that language's pool. See `docs/level-design.md` §6.
 
-Shared fact pools live in the subject's `content/` folder (`content/facts.ts`). A spec must therefore
-deliver, for every distinct task (or task category), **the own fact + ≥9
-category facts**.
-
-> **For Gemini:** this is the most content-heavy requirement. Budget for it:
-> every item needs its own one-line fact, and every *category* of items needs a
-> pool of at least 9 shared facts. See §13 for the shape.
+Fact pools live in the subject's `content/` folder. A spec must therefore deliver,
+for every distinct task, **three facts of its correct answer**.
 
 ### `intro` — the one-time "what is this game" explainer
 
@@ -639,7 +643,7 @@ src/games/<subject>/
   tasks.ts       ← the pool() / level() functions, exported as TASKS keyed by game id
   content/
     data.ts      ← the raw content arrays (ordered easy→hard where it matters)
-    facts.ts     ← the shared outro fact pools (≥9 per category)
+    facts.ts     ← the outro facts: three per correct answer
     questions.ts ← (optional) Q&A content, as in ecology
 ```
 
@@ -673,7 +677,7 @@ Conventions:
 1. Choose type: path (set `steps`) or free; set `tasksPerLevel` either way.
 2. Give each task a meaningful `key`.
 3. Pick the authoring method: growing `pool(step)` or ranked `level(step)`.
-4. Give each task a `hint` and a 10+ `outro` pool.
+4. Give each task a `hint` and an `outro` pool of three facts of its correct answer.
 5. If the game shows readable text → `hasText: true`.
 7. Verify: `npm test`, `npm run check:content`, `npm run build`.
 
@@ -728,7 +732,7 @@ templateTask(
     hint: `${country.name} — це країна в ${country.continentName}. Придивись до кольорів.`,
   },
   step,
-  flagStories(country),   // the 10+ outro pool
+  flagStories(country),   // three facts of this country only
 );
 ```
 
@@ -780,16 +784,16 @@ For EACH kind of task the game asks, specify:
 
 ## 3. Content
 Provide the raw data table(s). Order easy→hard / famous→obscure.
-| id | emoji/art | label (UA) | correct/category | own fact (UA, one line) |
-|----|-----------|------------|------------------|-------------------------|
-| …  | …         | …          | …                | …                       |
+| id | emoji/art | label (UA) | correct/category |
+|----|-----------|------------|------------------|
+| …  | …         | …          | …                |
 
-## 4. Reward facts (outro) — ≥10 per task
-For each category of task, give the shared fact pool (≥9 genuinely different
-facts in UA). Each task's pool = its own fact (from §3) + this category pool.
+## 4. Reward facts (outro) — exactly 3 per correct answer
+For every answer id from §3, three genuinely different facts (UA) about THAT
+answer only. No category or game-wide facts.
 
-### Category: <name>
-1. «…»  2. «…»  …  9. «…»   (minimum nine)
+### <id>
+1. «…»  2. «…»  3. «…»
 
 ## 5. Difficulty plan
 - how `pool(step)` grows (what unlocks at which step), OR
@@ -846,29 +850,26 @@ illustrative; the live game may differ.)
 - hint (UA):       «{name} — це {family}. {clue}»
 
 ## 3. Content
-| id      | emoji | label (UA)   | family   | own fact (UA)                                           |
-|---------|-------|--------------|----------|---------------------------------------------------------|
-| drum    | 🥁    | «Барабан»    | ударні   | «По барабану б’ють — і він гучно гуде.»                 |
-| guitar  | 🎸    | «Гітара»     | струнні  | «У гітари шість струн; їх перебирають пальцями.»        |
-| violin  | 🎻    | «Скрипка»    | струнні  | «На скрипці грають смичком, водячи ним по струнах.»     |
-| trumpet | 🎺    | «Труба»      | духові   | «У трубу дмуть — і вона співає гучно й яскраво.»         |
-| …       | …     | …            | …        | …                                                       |
+| id      | emoji | label (UA)   | family   |
+|---------|-------|--------------|----------|
+| drum    | 🥁    | «Барабан»    | ударні   |
+| guitar  | 🎸    | «Гітара»     | струнні  |
+| violin  | 🎻    | «Скрипка»    | струнні  |
+| trumpet | 🎺    | «Труба»      | духові   |
+| …       | …     | …            | …        |
 
-## 4. Reward facts (outro)
-### Category: струнні (≥9)
-1. «У струнних інструментів звук народжується, коли дрижить струна.»
-2. «Що товща струна, то нижчий звук.»
-3. «Арфа — найбільший струнний інструмент.»
-4. «Віолончель тримають між колінами.»
-… (9+ total)
+## 4. Reward facts (outro) — three of the answer itself
+### guitar
+1. «У гітари шість струн; їх перебирають пальцями.»
+2. «Гітару можна зробити з дерева, а в електрогітари звук підсилює колонка.»
+3. «Гітара — один з найпопулярніших інструментів у світі.»
 
-### Category: духові (≥9)
-1. «Духові звучать від струменя повітря.»
-… (9+ total)
+### violin
+1. «На скрипці грають смичком, водячи ним по струнах.»
+2. «У скрипки чотири струни.»
+3. «Скрипку тримають підборіддям біля плеча.»
 
-### Category: ударні (≥9)
-1. «Ударні задають ритм усьому оркестру.»
-… (9+ total)
+… (three for every instrument; never facts about strings, winds or drums in general)
 
 ## 5. Difficulty plan
 - Instruments ordered best-known first in data.ts.

@@ -5,7 +5,7 @@
  *
  *   a progression gift   every 5th step (🎀), every 10th (🎁), the last (🏆)
  *   a treasure chest     every 3rd step that is not a gift step
- *   a key of knowledge   every 3rd step, beside the chest (`pathRewards`)
+ *   a key of knowledge   every 5th step, beside the gift (`pathRewards`)
  *   a resident           about one step in 7, a draw of its own (`pathRewards`)
  *
  * The first two have fixed steps; keys and residents are laid out on the
