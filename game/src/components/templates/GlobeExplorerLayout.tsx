@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { GlobeExplorerPayload } from '@/core/game/templates/types';
 import { EarthGlobe, type GlobeGlow } from '@/components/globe/EarthGlobe';
 import { saidOf } from '@/core/game/kernel/types';
-import type { GlobeWater } from '@/core/game/templates/globeMath';
+import { openingView, type GlobeWater } from '@/core/game/templates/globeMath';
 import { SHAKE, SHAKE_TRANSITION, type LayoutProps } from './parts';
 
 /**
@@ -53,7 +53,7 @@ export function GlobeExplorerLayout({ task, payload, callbacks, hintRung = -1 }:
           labels={payload.labels}
           lit={showing ? payload.near : []}
           glows={glows}
-          start={payload.start ? { focus: payload.start.focus, zoom: payload.start.zoom } : { view: { lon: payload.focus[0] + 70, lat: 15 }, zoom: 1 }}
+          start={payload.start ? { focus: payload.start.focus, zoom: payload.start.zoom } : { view: openingView(payload.focus), zoom: 1 }}
           flight={hintRung >= SHOW_RUNG ? { key: hintRung, focus: payload.focus, zoom: payload.zoom } : null}
           oceansOnly={payload.layer === 'oceans'}
           tappable={TAPPABLE[payload.layer]}

@@ -324,3 +324,29 @@ function anyWaterAt(
 
 /** The view that brings `[lon, lat]` to the middle of the disc (the latitude kept off the poles). */
 export const viewOn = ([lon, lat]: LonLat): GlobeView => ({ lon, lat: Math.max(-70, Math.min(70, lat)) });
+
+/** How far the camera turns away from the target before a question (so the child looks for it), in degrees of longitude. */
+export const OPENING_TURN = 70;
+/** The tilt of a globe opened for a water of the middle latitudes: the equator a little below the middle. */
+export const OPENING_TILT = 15;
+/** From this latitude on (either way) a water is near a pole: the globe opens tilted towards that pole. */
+export const POLAR_FROM = 60;
+/** From this latitude on a water is in the high latitudes (the Baltic, Hudson Bay): tilted a little. */
+export const HIGH_FROM = 45;
+/** The tilt towards a pole for a polar water — the pole and the ice around it stay in sight as the globe spins
+ * (the owner, 2026-11-21: «якщо завдання стосується північного або південного полюсу, глобус має бути трохи
+ * нахилений, щоб при обороті було видно полюси»). */
+export const POLAR_TILT = 50;
+/** The tilt towards a pole for a water of the high latitudes. */
+export const HIGH_TILT = 30;
+
+/**
+ * Where a whole globe opens before a question about the water at `focus`: turned `OPENING_TURN` away from it, and
+ * tilted towards its pole when it lies far north or south. While zoomed out the tilt is kept (one finger only spins
+ * the globe about its axis), so the pole of the question stays in sight all round.
+ */
+export function openingView([lon, lat]: LonLat): GlobeView {
+  const far = Math.abs(lat);
+  const tilt = far >= POLAR_FROM ? POLAR_TILT : far >= HIGH_FROM ? HIGH_TILT : OPENING_TILT;
+  return { lon: lon + OPENING_TURN, lat: far >= HIGH_FROM ? Math.sign(lat) * tilt : tilt };
+}

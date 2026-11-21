@@ -116,3 +116,12 @@ test('on a question about oceans a river or a lake under the finger is passed ov
   assert.equal(waterAt(0, 0, view, waters, 0.035, true, ['ocean', 'sea', 'gulf', 'strait']), 'atlantic');
   assert.equal(waterAt(0, 0, view, waters, 0.035, false, ['lake']), 'lake');
 });
+
+test('a question about a polar water opens the globe tilted towards that pole', async () => {
+  const { openingView, POLAR_TILT, HIGH_TILT, OPENING_TILT, OPENING_TURN } = await import('../src/core/game/templates/globeMath.ts');
+  assert.deepEqual(openingView([0, 80.6]), { lon: OPENING_TURN, lat: POLAR_TILT });
+  assert.deepEqual(openingView([-60, -77.3]), { lon: -60 + OPENING_TURN, lat: -POLAR_TILT });
+  assert.deepEqual(openingView([20, 57]), { lon: 20 + OPENING_TURN, lat: HIGH_TILT });
+  assert.deepEqual(openingView([-130, 10]), { lon: -130 + OPENING_TURN, lat: OPENING_TILT });
+  assert.deepEqual(openingView([30, -20]), { lon: 30 + OPENING_TURN, lat: OPENING_TILT });
+});

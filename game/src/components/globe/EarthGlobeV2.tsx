@@ -11,7 +11,7 @@ import styles from './EarthGlobe.module.css';
 
 const RAD = Math.PI / 180;
 /** The camera's height over the surface, in Earth radii, when the whole globe is in sight (zoom 1): the globe then
- * fills about nine tenths of its box, as big as version 1's disc, with a rim of stars around it. */
+ * fills about nine tenths of its box, as big as version 1's disc; the stars show in the corners of the box. */
 const ALT_WHOLE = 1.6;
 /** Close enough for a lake of one country (Svitiaz, Morskie Oko) to be seen — as in version 1. */
 const MAX_ZOOM = 12;
@@ -123,7 +123,9 @@ export function EarthGlobeV2({
       controls.maxPolarAngle = POLAR_MAX;
       return;
     }
-    const polar = controls.getPolarAngle();
+    // The angle the camera stands at now: OrbitControls refresh `getPolarAngle` only in `update()`, so right after
+    // `pointOfView` it still told the angle before it — and the lock pulled every opening tilt back to the equator.
+    const polar = Math.acos(Math.max(-1, Math.min(1, g.camera().position.clone().normalize().y)));
     controls.minPolarAngle = polar;
     controls.maxPolarAngle = polar;
   };
