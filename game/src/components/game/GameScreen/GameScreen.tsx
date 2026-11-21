@@ -96,7 +96,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   const { blocked } = rest;
   const { sayTask, reading } = useTaskVoice({ phase, session, taskLang, introSpeech, blocked });
   const attention = useHelpAttention();
-  const help = useHelpFlow({ phase, session, taskLang, stage, bringIntoSight: attention.bringIntoSight });
+  const help = useHelpFlow({ phase, session, taskLang, stage, bringIntoSight: attention.bringIntoSight, answersLeft: sub?.hintAnswersLeft });
   // While the task or a help is being read, nothing can be answered: the child hears the question first.
   const helpHeld = stage.locked || help.saying;
   const held = helpHeld || reading;

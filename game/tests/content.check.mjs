@@ -214,6 +214,15 @@ function checkScene(scene, p, what, beats = p.help?.beats ?? p.hints ?? []) {
       inOrder(['start', ...scene.moves.map((_, i) => `move${i + 1}`), 'end'], `${what}: a beat to every stage of the lift, in order`);
       break;
     }
+    case 'line': {
+      // One hop, ending on the answer of the board — at or above zero (below zero is the elevator's).
+      const end = Math.round((scene.start + scene.moves.reduce((a, b) => a + b, 0)) * 1e6) / 1e6;
+      assert.equal(end, valueOfCard(p.correctId), `${what}: the hop lands on ${end}, and the board wants ${p.correctId}`);
+      assert.ok(end >= 0, `${what}: a number line for an answer below zero — that is the elevator's`);
+      assert.ok(scene.moves.length === 1 && scene.moves[0] !== 0, `${what}: a number line takes one hop`);
+      inOrder(['start', 'move1', 'end'], `${what}: a beat to every stage of the line, in order`);
+      break;
+    }
     case 'chain': {
       assert.ok(scene.steps.length >= 2, `${what}: stepping stones for fewer than three numbers`);
       assert.deepEqual(scene.steps.map((s) => s.to === '?'), scene.steps.map((_, i) => i === scene.steps.length - 1), `${what}: only the last stone is a question`);
@@ -268,7 +277,7 @@ function checkHelp(task, fillScript, written) {
   if (p.hints) {
     // A ladder of hints: every rung its own sentence, the earlier ones never giving the answer away by blinking it.
     checkScript({ beats: p.hints, ...(p.hintsScene ? { scene: p.hintsScene } : {}) }, p, 'hints', fillScript);
-    if (p.hintsScene && ['clock', 'day', 'strips', 'lift', 'chain', 'columns', 'rows', 'signs'].includes(p.hintsScene.kind)) checkScene(p.hintsScene, p, `hints/${p.hintsScene.kind}`, p.hints);
+    if (p.hintsScene && ['clock', 'day', 'strips', 'lift', 'line', 'chain', 'columns', 'rows', 'signs'].includes(p.hintsScene.kind)) checkScene(p.hintsScene, p, `hints/${p.hintsScene.kind}`, p.hints);
     // The elevator is for an answer below zero only (the owner, 2026-11-21).
     if (p.hintsScene?.kind === 'lift') assert.ok(valueOfCard(p.correctId) < 0, `hints/lift: the answer ${p.correctId} is at or above zero`);
     if (p.hintsTrim) {
@@ -295,6 +304,19 @@ function checkPayload(p, validate) {
       assert.ok(ids.includes(p.correctId), `correctId ${p.correctId} not among options`);
       assert.ok(p.options.length >= 2 && p.options.length <= 9, `bad option count ${p.options.length}`);
       for (const o of p.options) assert.ok(o.emoji || o.label || o.glyphs || o.shape || o.clock || o.swatch || o.pie || o.geo, 'option has no face');
+      // The dots to count come to the answer on the board: all the numbers added, or what is left once some are crossed out.
+      if (p.counting?.kind === 'towers' && /^\d+$/.test(p.correctId)) {
+        const { count, parts, crossed = 0 } = p.counting;
+        if (parts) assert.equal(parts.reduce((a, b) => a + b, 0), Number(p.correctId), `counting: the dots of ${parts.join(' + ')} are not the answer ${p.correctId}`);
+        else if (crossed) assert.equal(count - crossed, Number(p.correctId), `counting: ${count} dots with ${crossed} crossed out are not the answer ${p.correctId}`);
+      }
+      // Blocks: a product is all the rows; a share is one row, or the number of rows.
+      if (p.counting?.kind === 'blocks') {
+        const { rows, each, caption } = p.counting;
+        const r = Number(p.correctId);
+        assert.ok(rows >= 2 && rows <= 10 && each >= 1 && each <= 999, `counting: ${rows} rows of ${each} blocks will not fit`);
+        assert.ok(caption ? rows * each === r : each === r || rows === r, `counting: ${rows} rows of ${each} blocks are not the answer ${p.correctId}`);
+      }
       break;
     }
     case 'UI_DRAG_MATCH': {

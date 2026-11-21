@@ -7946,6 +7946,18 @@
           "Count what is left."
         ]
       },
+      "towersChain": {
+        "add": [
+          "Here is the first number: {a}.",
+          "Add the others in turn: {rest}.",
+          "Count all the dots together."
+        ],
+        "sub": [
+          "There were {a}.",
+          "Take away in turn: {rest}.",
+          "Count what is left."
+        ]
+      },
       "carry": {
         "add": [
           "{a} and {b} by places: {pa}; {pb}.",
@@ -7982,16 +7994,33 @@
           "Every group has the same amount. How many?"
         ]
       },
+      "blocks": {
+        "mul": [
+          "Here are {g} equal rows of {e}. A square is a hundred, a bar is a ten, a cube is a one.",
+          "Count across all the rows: hundreds first, then tens, then ones.",
+          "Put the hundreds, tens and ones together."
+        ],
+        "share": [
+          "Here is {a}, shared equally into {b} rows.",
+          "Count the blocks of one row: tens first, then ones.",
+          "How much is in one row? Find that number among the cards."
+        ],
+        "measure": [
+          "Here is {a}, laid out in rows of {b}.",
+          "A square is a hundred, a bar is a ten, a cube is a one. Each row is {b}.",
+          "Count the rows: how many times does {b} fit?"
+        ]
+      },
       "shift": {
         "mul": [
           "We multiply {big} by {p}.",
           "Add zeros to the right of {big}: as many as {p} has.",
-          "Add them and read the number."
+          "Add the zeros and find that number among the cards."
         ],
         "div": [
           "We divide {a} by {p}.",
           "Take away zeros from the right of {a}: as many as {p} has.",
-          "What is left? Read the number."
+          "What is left once the zeros are gone? Find that number among the cards."
         ]
       },
       "round": {

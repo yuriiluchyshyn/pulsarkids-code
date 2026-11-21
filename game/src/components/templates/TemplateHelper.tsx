@@ -1,5 +1,6 @@
 import type { GameViewProps } from '@/core/game/kernel/types';
 import type { TemplatePayload } from '@/core/game/templates/types';
+import { BlocksHint } from './BlocksHint';
 import { ClueHint } from './ClueHint';
 import { CountingTowers } from './CountingTowers';
 import { GroupsHint } from './GroupsHint';
@@ -36,10 +37,12 @@ export function TemplateHelper({ task }: GameViewProps) {
     <div className={styles.helper}>
       {counting.kind === 'groups' ? (
         <GroupsHint rows={counting.rows} cols={counting.cols} />
+      ) : counting.kind === 'blocks' ? (
+        <BlocksHint rows={counting.rows} each={counting.each} caption={counting.caption} />
       ) : counting.kind === 'share' ? (
         <SharePie total={counting.total} parts={counting.parts} />
       ) : (
-        <CountingTowers count={counting.count} split={counting.split} crossed={counting.crossed} />
+        <CountingTowers count={counting.count} parts={counting.parts} crossed={counting.crossed} />
       )}
     </div>
   );

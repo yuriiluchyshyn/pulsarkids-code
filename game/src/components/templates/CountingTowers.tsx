@@ -12,11 +12,11 @@ interface CountingTowersProps {
   /** How many dots to lay out, in rows of ten. */
   count: number;
   /**
-   * Optional addition split: the first `a` dots belong to operand A, the next
-   * `b` to operand B. They're colour-coded to match the equation ("6" + "1")
-   * and count in two distinct voices.
+   * Optional addition: the numbers added, in order — the first so-many dots belong to the first number, the next
+   * to the second… (`43 + 3 + 3`). They take turns in the two colours of the numbers in the equation and count in
+   * those two voices.
    */
-  split?: { a: number; b: number };
+  parts?: number[];
   /** The last this-many dots are crossed out: they are taken away (subtraction). */
   crossed?: number;
 }
@@ -49,17 +49,23 @@ function Brace({ size }: { size: number }) {
  * difference the dots taken away are crossed out and cannot be counted. Deliberately shows no running total —
  * counting aloud is the point.
  */
-export function CountingTowers({ count, split, crossed = 0 }: CountingTowersProps) {
-  const total = split ? split.a + split.b : count;
+export function CountingTowers({ count, parts, crossed = 0 }: CountingTowersProps) {
+  const total = parts ? parts.reduce((s, n) => s + n, 0) : count;
 
   const rows = Math.ceil(total / ROW);
   /** The dots that stay, to be counted. */
   const counted = total - crossed;
   const { lit, tap } = useCountTaps(counted);
   /** Two colours: the two numbers of a sum, or what stays and what goes. */
-  const tinted = Boolean(split) || crossed > 0;
+  const tinted = Boolean(parts) || crossed > 0;
+  /** Which number a dot belongs to, by its place: the first, the second… */
+  const partOf = (index: number): number => {
+    let end = 0;
+    for (const [i, n] of (parts ?? []).entries()) if (index < (end += n)) return i;
+    return 0;
+  };
 
-  const groupOf = (index: number): 'a' | 'b' => (split && index >= split.a ? 'b' : crossed > 0 && index >= counted ? 'b' : 'a');
+  const groupOf = (index: number): 'a' | 'b' => (parts ? (partOf(index) % 2 ? 'b' : 'a') : crossed > 0 && index >= counted ? 'b' : 'a');
 
   return (
     <div className={groups.grid}>

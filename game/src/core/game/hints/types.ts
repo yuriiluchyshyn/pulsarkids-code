@@ -161,6 +161,16 @@ export interface LiftScene {
 }
 
 /**
+ * The number line of a sum with a number below zero whose answer is at or above zero (`−5 + 8`, `2 − (−3)`): a dot on
+ * `start`, one hop of `moves[0]` to the right (more) or to the left (less), zero marked in green. The beats `show`
+ * `start` (the dot), `move1` (the hop, with its size written on it), `end` (a «?» where it lands, not yet named).
+ * The elevator is kept for an answer below zero (`LiftScene`).
+ */
+export interface LineScene extends Omit<LiftScene, 'kind'> {
+  kind: 'line';
+}
+
+/**
  * A line of sums done one after another: it starts from `start`, and every step turns the number into the next
  * (`sign` and `by` are the step as written, `to` the number it gives — `?` for the last, which the child finds).
  * The beats `show` `start`, `step1`, `step2` …, each laying one more step on the line.
@@ -267,4 +277,4 @@ export interface PieScene {
   denom: number;
 }
 
-export type HintScene = PieScene | RuleCardScene | GeoScene | ClockScene | DayScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene | ChainScene | SignsScene | ColumnsScene | RowsScene | ShopScene;
+export type HintScene = PieScene | RuleCardScene | GeoScene | ClockScene | DayScene | StripsScene | DivisibleScene | AlphabetScene | LiftScene | LineScene | ChainScene | SignsScene | ColumnsScene | RowsScene | ShopScene;

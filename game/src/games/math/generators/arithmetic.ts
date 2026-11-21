@@ -7,7 +7,7 @@ import type { Card, Counting, Glyph, GridChoicePayload } from '@/core/game/templ
 import type { LangCode } from '@/core/language';
 import { spoken, written } from '@/core/language/marks';
 import { uid } from '@/core/utils/random';
-import { classify, type HintKind } from '../arithmetic/facts';
+import { classify, isPowerOfTen, type HintKind } from '../arithmetic/facts';
 import { leftToRight, needsOrder, parseExpr, solveExpr, withoutBrackets, type Piece } from '../arithmetic/expr';
 import { isImproperFraction, parseSum, parseTerm, termOf, token, type Op, type Ratio, type Sum, type Term } from '../arithmetic/number';
 import { buildOptions, type Game } from '../arithmetic/options';
@@ -72,17 +72,46 @@ const SIGNS: Record<Op, MathOp> = { '+': '+', '-': '-', '*': '×', '/': '÷' };
  * game always had; it stands under the board in place of a ladder of hints.
  */
 function countingOf(game: Game, sum: Sum, answer: Term): Counting | undefined {
-  if (sum.terms.length !== 2 || !sum.terms.every((t) => t.kind === 'int' && t.q.n >= 0)) return undefined;
-  const a = sum.terms[0].q.n;
-  const b = sum.terms[1].q.n;
-  if (answer.q.n < 0) return undefined;
-  if (game === 'add') return a > 0 && b > 0 && a + b <= COUNT_MAX ? { kind: 'towers', count: a + b, split: { a, b } } : undefined;
+  if (!sum.terms.every((t) => t.kind === 'int' && t.q.n >= 0) || answer.q.n < 0) return undefined;
+  const nums = sum.terms.map((t) => t.q.n);
+  // A line of adding only (`43 + 3 + 3`) or of taking away only (`9 − 1 − 3`) is counted out the same way, number by number.
+  if (sum.terms.length > 2) {
+    if (sum.ops.every((o) => o === '+')) return nums.every((n) => n > 0) && answer.q.n <= COUNT_MAX ? { kind: 'towers', count: answer.q.n, parts: nums } : undefined;
+    if (sum.ops.every((o) => o === '-')) return nums[0] > 0 && nums[0] <= COUNT_MAX ? { kind: 'towers', count: nums[0], crossed: nums[0] - answer.q.n } : undefined;
+    return undefined;
+  }
+  const [a, b] = nums;
+  const blocks = blocksOf(game, a, b, answer);
+  if (blocks) return blocks;
+  if (game === 'add') return a > 0 && b > 0 && a + b <= COUNT_MAX ? { kind: 'towers', count: a + b, parts: [a, b] } : undefined;
   // All the dots there were, and the ones taken away crossed out — also when nothing is left.
   if (game === 'sub') return a > 0 && a <= COUNT_MAX ? { kind: 'towers', count: a, crossed: b } : undefined;
   if (game === 'mul') return a > 0 && b > 0 && a * b <= COUNT_MAX ? { kind: 'groups', rows: a, cols: b } : undefined;
   // A share: the whole group, cut into as many sectors as the divisor — a remainder cut up between them.
   if (a < 1 || b < 1 || a > COUNT_MAX) return undefined;
   return b === 1 ? { kind: 'groups', rows: 1, cols: a } : b <= SECTORS_MAX ? { kind: 'share', total: a, parts: b } : undefined;
+}
+
+/** The most rows of blocks, and the biggest number one row holds: more would not fit on a phone. */
+const BLOCK_ROWS = 10;
+const BLOCK_MAX = 999;
+
+/**
+ * A product or a share too big for dots, laid out in equal rows of base-ten blocks: `23 × 4` is four rows of 23,
+ * `96 ÷ 4` is 96 shared into four rows, `24 ÷ 12` is 24 in rows of 12. A ten, a hundred or a thousand among the
+ * numbers keeps its own way (the zeros are written on or taken off — `shift`), and so does a share with a remainder.
+ */
+function blocksOf(game: Game, a: number, b: number, answer: Term): Counting | undefined {
+  const fits = (rows: number, each: number) => rows >= 2 && rows <= BLOCK_ROWS && each >= 1 && each <= BLOCK_MAX;
+  if (game === 'mul') {
+    if (a * b <= COUNT_MAX || isPowerOfTen(a) || isPowerOfTen(b)) return undefined;
+    const [rows, each] = a <= b ? [a, b] : [b, a];
+    return fits(rows, each) ? { kind: 'blocks', rows, each, caption: true } : undefined;
+  }
+  if (game !== 'div' || answer.q.d !== 1 || isPowerOfTen(b) || (a <= COUNT_MAX && b <= SECTORS_MAX)) return undefined;
+  const q = answer.q.n;
+  if (fits(b, q)) return { kind: 'blocks', rows: b, each: q };
+  return fits(q, b) ? { kind: 'blocks', rows: q, each: b } : undefined;
 }
 
 /**
@@ -121,7 +150,7 @@ function ladderOf(script: HintScript): Pick<GridChoicePayload, 'hints' | 'hintsS
 }
 
 /** The kind of words a sum counted out with cubes or dots is told in — the picture's, whatever the size of the numbers. */
-const countedKind = (counting: Counting): HintKind => (counting.kind === 'towers' ? 'towers' : 'groups');
+const countedKind = (counting: Counting): HintKind => (counting.kind === 'towers' ? 'towers' : counting.kind === 'blocks' ? 'blocks' : 'groups');
 
 /** The game a sum of one kind of sign belongs to — by its first sign, which tells what is done with the numbers. */
 const gameOfSign = (op: Op): Game => (op === '+' ? 'add' : op === '-' ? 'sub' : op === '*' ? 'mul' : 'div');
@@ -139,6 +168,8 @@ function sumTaskOf(game: Game, owner: string, row: PackRow, lang: LangCode | und
   const [first, second] = [sum.terms[0].q.n, sum.terms[1].q.n];
   const hint = !counting
     ? rungs.join(' ')
+    : sum.terms.length > 2 || counting.kind === 'blocks'
+      ? T.hints(game, countedKind(counting), sum, answer).join(' ')
     : counting.kind === 'share' || (game === 'sub' && counting.kind === 'towers')
       ? T.count(game === 'sub' ? 'sub' : 'div', first, second)
       : mathTexts(lang).mental.hint(first, second, SIGNS[sum.ops[0]]);
@@ -157,7 +188,8 @@ function sumTaskOf(game: Game, owner: string, row: PackRow, lang: LangCode | und
       : (stripsHelp(game, sum, answer, lang) ?? { beats: pointed(rungs) });
 
   // The numbers of a small sum wear the colours of the cubes the helper counts.
-  const toned = sum.terms.length === 2 && sum.terms.every((t) => t.kind === 'int' || t.kind === 'dec');
+  const toned =
+    (sum.terms.length === 2 && sum.terms.every((t) => t.kind === 'int' || t.kind === 'dec')) || Boolean(counting?.kind === 'towers' && counting.parts);
   const glyphs: Glyph[] = sum.terms.flatMap((t, i): Glyph[] => {
     const own = T.glyphs(t, toned ? (i % 2 === 0 ? 'a' : 'b') : undefined);
     const shownTerm = t.q.n < 0 && i > 0 ? ['(', ...own, ')'] : own;

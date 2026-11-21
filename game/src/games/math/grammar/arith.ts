@@ -151,8 +151,21 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
 
     switch (kind) {
       case 'towers':
+        // A line of adding or taking away counted out with dots: the first number, then the others in turn.
+        if (sum.terms.length > 2) {
+          const lines = (J.hints.towersChain as Record<string, string[]>)[sum.ops[0] === '-' ? 'sub' : 'add'];
+          const rest = sum.terms.slice(1).map(word).join(', ');
+          return lines.map((t) => fill(t, { a: word(x), rest }));
+        }
+        return rungs(kind, game, common);
       case 'groups':
         return rungs(kind, game, common);
+      case 'blocks': {
+        // Rows of hundreds, tens and ones: a product (rows × what is in each), or a share into rows or by rows.
+        const lines = (J.hints.blocks as Record<string, string[]>)[game === 'mul' ? 'mul' : B <= 10 ? 'share' : 'measure'];
+        const [g, e] = A <= B ? [x, y] : [y, x];
+        return lines.map((t) => fill(t, { ...common, g: word(g), e: word(e) }));
+      }
       case 'carry': {
         const k = game === 'add' ? carryPlace(A, B) : borrowPlace(A, B);
         const dx = digitsUp(A)[k] ?? 0;
@@ -496,7 +509,8 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
 
   /**
    * The picture that explains a sum, with a line to say for each of its stages (`shows`, one per line): the elevator
-   * for what is added and taken away when the answer is below zero (a short sum or a long line), stepping stones for
+   * for what is added and taken away when the answer is below zero (a short sum or a long line), the number line for a
+   * minus that ends at or above zero, stepping stones for
    * any other long line, the badges of the signs for a product or a share with a minus. Others have none.
    */
   function scene(game: Game, kind: HintKind, sum: Sum, answer: Term): SceneScript | undefined {
@@ -520,7 +534,7 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
     }
     // The elevator only for an answer below zero (the owner, 2026-11-21): any other line of adding walks the
     // stepping stones, where every step and every number in between is written out.
-    if (kind === 'lift' || (kind === 'chain' && addLike && answer.q.n < 0)) {
+    if (kind === 'lift' || kind === 'walk' || (kind === 'chain' && addLike && answer.q.n < 0)) {
       const lift = J.hints.lift as Record<string, string>;
       // Floors in fractions, unless a decimal is among the numbers: then in decimals (a fraction with a short decimal is told so).
       const decimals = terms.some((t) => t.kind === 'dec');
@@ -529,6 +543,10 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         ? terms.reduce((all, t) => lcm(all, t.q.d), 1)
         : 10 ** Math.max(0, ...terms.map((t) => (t.kind === 'dec' ? t.places : t.kind === 'int' ? 0 : (placesOf(t.q) ?? 0))));
       const moves = ops.map((op, i) => (op === '+' ? 1 : -1) * value(terms[i + 1].q));
+      // A minus that ends at or above zero hops along the number line, its three rungs told in steps.
+      if (kind === 'walk') {
+        return { scene: { kind: 'line', start: value(x.q), moves, den, fractions, comma: how.comma }, beats: hints(game, kind, sum, answer), shows: ['start', 'move1', 'end'] };
+      }
       const goes = (op: Op, t: Term): string => (op === '+' ? (t.q.n >= 0 ? 'up' : 'downAdd') : t.q.n >= 0 ? 'downSub' : 'upSub');
       const crosses = x.q.n !== 0 && answer.q.n !== 0 && x.q.n > 0 !== answer.q.n > 0;
       const side = lift[answer.q.n > 0 ? 'above' : 'below'];

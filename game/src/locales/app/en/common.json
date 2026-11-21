@@ -811,7 +811,8 @@
       "label": "🧚 Hint",
       "open": "Open the hint",
       "fold": "Fold the hint away",
-      "again": "Say the hint again"
+      "again": "Say the hint again",
+      "trimmed": "Some of the extra cards are gone — look through the ones that are left."
     },
     "win": {
       "title": {
@@ -1092,6 +1093,11 @@
     "rowsSaid": {
       "one": "{count} row with {cols} in it",
       "other": "{count} rows with {cols} in each"
+    },
+    "blocks": {
+      "hundred": "hundred",
+      "ten": "ten",
+      "one": "one"
     }
   },
   "map": {

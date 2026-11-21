@@ -8548,6 +8548,18 @@
           "Policz, ile zostało."
         ]
       },
+      "towersChain": {
+        "add": [
+          "Oto pierwsza liczba: {a}.",
+          "Dodajemy po kolei: {rest}.",
+          "Policz wszystkie kółeczka razem."
+        ],
+        "sub": [
+          "Było {a}.",
+          "Zabieramy po kolei: {rest}.",
+          "Policz, co zostało."
+        ]
+      },
       "carry": {
         "add": [
           "{a} i {b} według rzędów: {pa}; {pb}.",
@@ -8584,16 +8596,33 @@
           "W każdej grupie tyle samo. Ile?"
         ]
       },
+      "blocks": {
+        "mul": [
+          "Jednakowych rzędów: {g}. W każdym — {e}. Kwadrat to setka, pasek to dziesiątka, kostka to jedność.",
+          "Policz we wszystkich rzędach: najpierw setki, potem dziesiątki, potem jedności.",
+          "Złóż razem setki, dziesiątki i jedności."
+        ],
+        "share": [
+          "Oto {a} rozłożone po równo. Rzędów: {b}.",
+          "Policz klocki jednego rzędu: najpierw dziesiątki, potem jedności.",
+          "Ile jest w jednym rzędzie? Znajdź tę liczbę wśród kart."
+        ],
+        "measure": [
+          "Oto {a} ułożone w rzędy po {b}.",
+          "Kwadrat to setka, pasek to dziesiątka, kostka to jedność. Każdy rząd to {b}.",
+          "Policz rzędy: ile razy zmieściło się {b}?"
+        ]
+      },
       "shift": {
         "mul": [
           "Mnożymy {big} przez {p}.",
           "Po prawej stronie {big} dopisujemy zera: tyle, ile ma {p}.",
-          "Dopisz je i przeczytaj liczbę."
+          "Dopisz zera i znajdź tę liczbę wśród kart."
         ],
         "div": [
           "Dzielimy {a} przez {p}.",
           "Z prawej strony {a} zabieramy tyle zer, ile ma {p}.",
-          "Co zostało? Przeczytaj liczbę."
+          "Co zostało, gdy zera zniknęły? Znajdź tę liczbę wśród kart."
         ]
       },
       "round": {

@@ -11,6 +11,7 @@ import { ColumnsScene } from './scenes/ColumnsScene';
 import { DayScene } from './scenes/DayScene';
 import { DivisibleScene } from './scenes/DivisibleScene';
 import { LiftScene } from './scenes/LiftScene';
+import { LineScene } from './scenes/LineScene';
 import { RowsScene } from './scenes/RowsScene';
 import { ShopScene } from './scenes/ShopScene';
 import { GeoArt } from '@/components/templates/GeoArt';
@@ -39,6 +40,8 @@ function Scene({ scene, holes, show, round }: { scene: HintScene; holes?: Record
       return <AlphabetScene scene={scene} />;
     case 'lift':
       return <LiftScene scene={scene} show={show} round={round} />;
+    case 'line':
+      return <LineScene scene={scene} show={show} round={round} />;
     case 'chain':
       return <ChainScene scene={scene} show={show} round={round} />;
     case 'signs':

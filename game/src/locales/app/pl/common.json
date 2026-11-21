@@ -851,7 +851,8 @@
       "label": "🧚 Podpowiedź",
       "open": "Otwórz podpowiedź",
       "fold": "Zwiń podpowiedź",
-      "again": "Powiedz podpowiedź jeszcze raz"
+      "again": "Powiedz podpowiedź jeszcze raz",
+      "trimmed": "Część zbędnych kart zniknęła — przejrzyj te, które zostały."
     },
     "win": {
       "title": {
@@ -1144,6 +1145,11 @@
       "few": "{count} rzędy, po {cols} w każdym",
       "many": "{count} rzędów, po {cols} w każdym",
       "other": "{count} rzędu, po {cols} w każdym"
+    },
+    "blocks": {
+      "hundred": "setka",
+      "ten": "dziesiątka",
+      "one": "jedność"
     }
   },
   "map": {

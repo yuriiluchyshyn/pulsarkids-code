@@ -23,10 +23,26 @@ import { useSaidAloud } from './useSaidAloud';
  * whatever is read out over a solved board (`payload.told`) is fetched as soon
  * as the task appears, so it is said at once when the answer is right.
  */
-export function useHelpFlow({ phase, session, taskLang, stage, bringIntoSight }: { phase: Phase; session: GameSession; taskLang: LangCode; stage: HintStage; bringIntoSight: () => void }) {
+export function useHelpFlow({
+  phase,
+  session,
+  taskLang,
+  stage,
+  bringIntoSight,
+  answersLeft,
+}: {
+  phase: Phase;
+  session: GameSession;
+  taskLang: LangCode;
+  stage: HintStage;
+  bringIntoSight: () => void;
+  /** The game's `hintAnswersLeft`: the board keeps this many answers once the last rung is open. */
+  answersLeft?: number;
+}) {
   const { module, task } = session;
   // A hint's «how» is a piece of the task: the whole phrase is said in the language the task is read in.
   const t = useT(taskLang);
+  const shownT = useT();
   const howTo = useSaidAloud('hint');
   const sayHint = (key: 'game.hint.with' | 'game.hint.plain', params?: { how: string }) => howTo.say(t(key, params), taskLang);
 
@@ -37,8 +53,21 @@ export function useHelpFlow({ phase, session, taskLang, stage, bringIntoSight }:
     // What the child chose is named first (a lead phrase); the help it opened is said once that is over.
     if (session.hintActive && ladder && session.hintRung >= 0) {
       // A ladder of hints: the rungs opened so far stand, and only the newest is said.
-      const upTo = (script: HintScript | undefined) => script && { ...script, beats: script.beats.slice(0, session.hintRung + 1) };
-      return voice.afterLead(() => stage.start({ shown: upTo(ladder)!, said: upTo(ladderOf(saidOf(task).payload)), lang: taskLang, kind: 'help', from: session.hintRung }));
+      // When the last rung takes cards off the board (the game's `hintAnswersLeft`), the child is told so after it.
+      const options = (task.payload as { options?: unknown[]; hintsTrim?: unknown } | null)?.options?.length ?? 0;
+      const trimmed =
+        Boolean(answersLeft) && session.hintRung >= ladder.beats.length - 1 && options > (answersLeft ?? 0) && !(task.payload as { hintsTrim?: unknown }).hintsTrim;
+      const upTo = (script: HintScript | undefined, line: string) =>
+        script && { ...script, beats: [...script.beats.slice(0, session.hintRung + 1), ...(trimmed ? [{ text: line }] : [])] };
+      return voice.afterLead(() =>
+        stage.start({
+          shown: upTo(ladder, shownT('game.hint.trimmed'))!,
+          said: upTo(ladderOf(saidOf(task).payload), t('game.hint.trimmed')),
+          lang: taskLang,
+          kind: 'help',
+          from: session.hintRung,
+        }),
+      );
     } else if (session.hintActive && help && help.by !== 'board') {
       return voice.afterLead(() => stage.start({ shown: help, said: helpOf(saidOf(task).payload), lang: taskLang, kind: 'help' }));
     } else if (!session.hintActive && stage.play?.kind === 'help' && stage.play.shown.by !== 'board') {

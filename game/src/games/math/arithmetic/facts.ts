@@ -13,6 +13,7 @@ export type HintKind =
   | 'carry'
   | 'places'
   | 'groups'
+  | 'blocks'
   | 'shift'
   | 'round'
   | 'parts'

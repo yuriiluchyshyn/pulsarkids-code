@@ -19,11 +19,11 @@ const CABIN = { w: 68, h: 28 };
 /** The rides stand side by side right of the shaft, each with its number («+3», «−8») beside it. */
 const LANE = 40;
 
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
-const round = (v: number): number => Math.round(v * 1e6) / 1e6;
+export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+export const round = (v: number): number => Math.round(v * 1e6) / 1e6;
 
 /** The distance between floors, in units of 1/`den`: 1, 2, 5, 10, 20, 50 … so that the whole ride fits on about eight floors. */
-function niceStep(range: number, den: number): number {
+export function niceStep(range: number, den: number): number {
   for (let e = 0; e <= 9; e += 1) {
     for (const m of [1, 2, 5]) {
       const units = m * 10 ** e;

@@ -47,9 +47,11 @@ export interface PieValue {
  * (division; what does not divide is cut up).
  */
 export type Counting =
-  | { kind: 'towers'; count: number; split?: { a: number; b: number }; crossed?: number }
+  | { kind: 'towers'; count: number; parts?: number[]; crossed?: number }
   | { kind: 'groups'; rows: number; cols: number }
-  | { kind: 'share'; total: number; parts: number };
+  | { kind: 'share'; total: number; parts: number }
+  /** Equal rows of base-ten blocks, for numbers too big for dots; `caption` says «rows · in each» (a product). */
+  | { kind: 'blocks'; rows: number; each: number; caption?: boolean };
 
 /** A time shown on an analogue clock face (`h` 1–12, `m` 0–59). */
 /** What a rung of a ladder of hints does to the answers on the board (`TemplateBase.hintsTrim`). */

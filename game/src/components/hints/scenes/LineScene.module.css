@@ -1,0 +1,89 @@
+/* The number line of a sum with a minus whose answer is at or above zero, drawn in SVG (`LineScene.tsx`). */
+.line {
+  width: clamp(260px, 86vw, 360px);
+  height: auto;
+  overflow: visible;
+}
+
+.axis {
+  stroke: color-mix(in srgb, var(--surface-ink) 70%, transparent);
+  stroke-width: 3;
+}
+
+.arrowHead {
+  fill: color-mix(in srgb, var(--surface-ink) 70%, transparent);
+}
+
+.tick {
+  stroke: color-mix(in srgb, var(--surface-ink) 60%, transparent);
+  stroke-width: 2;
+}
+
+/* Zero is the one mark drawn in green, like the elevator's entrance. */
+.zeroTick {
+  stroke: #16a34a;
+  stroke-width: 4;
+}
+
+.number {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--surface-ink);
+}
+
+.zero {
+  font-size: 18px;
+  font-weight: 900;
+  fill: #15803d;
+}
+
+.dot {
+  fill: #fbbf24;
+  stroke: #92400e;
+  stroke-width: 2;
+}
+
+/* More is warm, less is cool — and the hop's direction says it as well, so colour is never the only sign. */
+.hopMore,
+.hopLess {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.hopMore {
+  stroke: #ea580c;
+}
+
+.hopLess {
+  stroke: #2563eb;
+}
+
+.headMore,
+.textMore {
+  fill: #ea580c;
+}
+
+.headLess,
+.textLess {
+  fill: #2563eb;
+}
+
+.textMore,
+.textLess {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.ghost {
+  fill: color-mix(in srgb, #f97316 14%, transparent);
+  stroke: #f97316;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+}
+
+.question {
+  font-size: 20px;
+  font-weight: 900;
+  fill: #c2410c;
+}
