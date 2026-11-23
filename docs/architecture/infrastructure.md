@@ -27,6 +27,10 @@
 
 `infra/environments/drive/main.tf` (стан — `WonderKids/.secrets/terraform/drive.tfstate`): Drive API в проєкті GCP `pulsarkids-512310` і секрети репозиторію `GOOGLE_OAUTH_CLIENT`, `GOOGLE_DRIVE_REFRESH_TOKEN` (значення — з `WonderKids/.secrets/google`), якими входять у Диск `drive-intake.yml` і `docs-drive.yml`. Поза Terraform свідомо: OAuth-клієнт «Desktop app» (Google не дає для нього API) і папки на особистому Диску (немає провайдера; їх тримає `scripts/docs-sync.mjs`). Секрет `BACKUP_PASSPHRASE` (шифрування бекапів бази, `backups.md`) — теж тут. Запуск — `scripts/terraform.sh drive <команда>`; доступ — `WonderKids/.gcloud` (GCP) і `gh` акаунта `yuriiluchyshyn` (GitHub).
 
+## `ai.pulsarkids.com`: пульт Claude Code власника
+
+Не частина продукту. Окремий приватний репозиторій `claude-control-plane` (поруч, у `WonderKids/`): на цьому ж сервері працює relay без стану (systemd `claude-relay`, `127.0.0.1:8484`, 64 МБ), Caddy проксує на нього `ai.pulsarkids.com` (`scripts/aws/Caddyfile`), запис DNS — `infra/environments/prod/control-plane.tf`. Секрети — `WonderKids/.secrets/claude-relay.env` → `/etc/claude-relay.env`. Деплой — `claude-control-plane/deploy/deploy-relay.sh`. Сторінка `noindex`, вхід за секретом.
+
 ## Один раз: підтягнути наявне
 
 ```bash

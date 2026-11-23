@@ -51,6 +51,38 @@
 #
 set -euo pipefail
 
+# ---- how it looks: numbered blocks, colours, one line per outcome --------------------------------------------
+# ━━ [2/6] Block — what is being done now · ✓ done · • what happens · ⚠ worth a look · ✗ stopped here.
+# Colours only on a terminal (and never with NO_COLOR): a log or CI gets the plain text.
+if { [ -t 1 ] || [ -n "${FORCE_COLOR:-}" ]; } && [ -z "${NO_COLOR:-}" ]; then
+  C_B=$'\033[1m' C_DIM=$'\033[2m' C_RED=$'\033[31m' C_GRN=$'\033[32m' C_YEL=$'\033[33m' C_BLU=$'\033[34m' C_CYN=$'\033[36m' C_OFF=$'\033[0m'
+else
+  C_B='' C_DIM='' C_RED='' C_GRN='' C_YEL='' C_BLU='' C_CYN='' C_OFF=''
+fi
+T0=$SECONDS SEC_N=0 SEC_TOTAL=0 SEC_NAME="" SEC_T0=$SECONDS
+DONE_LINES=()
+took() { local s=$(( $1 )); if [ "$s" -lt 60 ]; then printf '%d с' "$s"; else printf '%d хв %02d с' $((s / 60)) $((s % 60)); fi; }
+section_end() {
+  [ -z "$SEC_NAME" ] || DONE_LINES+=("${C_GRN}✓${C_OFF} ${SEC_NAME} ${C_DIM}· $(took $((SECONDS - SEC_T0)))${C_OFF}")
+  SEC_NAME=""
+}
+section() { # title, [what — dim]
+  section_end
+  SEC_N=$((SEC_N + 1)); SEC_NAME="$1"; SEC_T0=$SECONDS
+  printf '\n%s━━ [%d/%d] %s%s%s%s%s\n' "$C_B$C_CYN" "$SEC_N" "$SEC_TOTAL" "$1" "$C_OFF" "$C_DIM" "${2:+  · $2}" "$C_OFF"
+}
+ok()   { printf '  %s✓%s %s\n' "$C_GRN" "$C_OFF" "$*"; }
+info() { printf '  %s•%s %s\n' "$C_BLU" "$C_OFF" "$*"; }
+note() { printf '  %s%s%s\n' "$C_DIM" "$*" "$C_OFF"; }
+warn() { printf '  %s⚠  %s%s\n' "$C_YEL" "$*" "$C_OFF"; }
+fail() { printf '  %s✗  %s%s\n' "$C_RED$C_B" "$*" "$C_OFF" >&2; }
+banner() { # colour, title, lines…
+  local c="$1" t="$2"; shift 2
+  printf '\n%s┏━━ %s%s\n' "$c$C_B" "$t" "$C_OFF"
+  local l; for l in "$@"; do printf '%s┃%s  %s\n' "$c" "$C_OFF" "$l"; done
+  printf '%s┗━━%s\n' "$c$C_B" "$C_OFF"
+}
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"   # pulsar-kids/ (the git repository)
 WS="$(cd "$ROOT/.." && pwd)"   # WonderKids/: secrets and credentials stay outside the repository
 APP="$ROOT"   # the npm workspaces root: website/, game/, packages/; the API is api/
@@ -128,7 +160,7 @@ checkbox_menu() {
 MSG="" NO_AI="${NO_AI:-0}" NO_COMMIT="${NO_COMMIT:-0}" SKIP_CHECKS="${SKIP_CHECKS:-0}" ASSUME_YES=0 ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    -m|--message) [ $# -ge 2 ] || { echo "❌  Після $1 потрібен текст повідомлення."; exit 1; }; MSG="$2"; shift ;;
+    -m|--message) [ $# -ge 2 ] || { printf "✗  Після %s потрібен текст повідомлення.\n" "$1" >&2; exit 1; }; MSG="$2"; shift ;;
     --no-ai)      NO_AI=1 ;;
     --no-commit)  NO_COMMIT=1 ;;
     --skip-checks) SKIP_CHECKS=1 ;;
@@ -187,17 +219,23 @@ steps_for() { # env → the steps this machine runs there
   echo "$s"
 }
 
-echo ""
+# The plan, block by block, in the order it will run — and how many blocks there are, for the [n/N] counter.
+PLAN_LINES=()
+plan_add() { PLAN_LINES+=("$1"); SEC_TOTAL=$((SEC_TOTAL + 1)); }
+if [ "$SKIP_CHECKS" != 1 ] && { [ -n "$CODE" ]; }; then plan_add "Перевірки: тести того, що йде ($CODE)"; fi
+if [ "$COMMIT" != 0 ] || has_step drive; then plan_add "Gemini-блокноти: перезібрати з docs/ і .claude/"; fi
+! has_step drive || plan_add "Документи → Google Диск: блокноти, docs/, .claude/ (лише змінене)"
+! has_step infra || plan_add "Інфраструктура: terraform plan (prod, drive), apply — лише якщо є зміни"
 for e in $ENVS_HERE; do
   s="$(steps_for "$e")"
-  [ -z "${s// /}" ] || echo "  → $e звідси:$s"
+  [ -z "${s// /}" ] || plan_add "Деплой у $e звідси:$s"
 done
-[ "$PROD_BY_GITHUB" = 0 ] || echo "  → ПРОДАКШН через GitHub Actions: $CODE — після пушу в main, коли чеки зелені"
-! has_step drive || echo "  → документи → Google Диск (Gemini-блокноти, docs/, .claude/), до деплою"
-! has_step infra || echo "  → інфраструктура: terraform plan (prod, drive), apply — лише якщо є зміни"
-[ "$COMMIT" = 0 ] || echo "  → чеки, потім коміт усього в pulsar-kids/ (app, docs, scripts) і пуш у $BRANCH"
+[ "$COMMIT" = 0 ] || plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"
+[ "$PROD_BY_GITHUB" = 0 ] || plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені"
+plan_show=(); i=0; for l in ${PLAN_LINES[@]+"${PLAN_LINES[@]}"}; do i=$((i + 1)); plan_show+=("${C_DIM}$i.${C_OFF} $l"); done
+banner "$C_CYN" "План: $WHERE" ${plan_show[@]+"${plan_show[@]}"}
 if [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$PROD_BY_GITHUB" = 0 ]; then
-  echo "  ⚠️  ПРОДАКШН звідси, з робочої теки ($([ "$COMMIT" = 0 ] && echo "--no-commit" || echo "гілка $BRANCH, не main"))"
+  warn "ПРОДАКШН звідси, з робочої теки ($([ "$COMMIT" = 0 ] && echo "--no-commit" || echo "гілка $BRANCH, не main"))"
 fi
 if [ "$ASSUME_YES" != 1 ] && [ -t 0 ]; then
   if [ "$COMMIT" = 1 ] && [ -z "$MSG" ]; then
@@ -218,39 +256,50 @@ use_env() {
   esac
   API_URL="${SITE_URL/:\/\//://api.}"
 }
-STATE="$(mktemp -d)"; trap 'rm -rf "$STATE"' EXIT
+STATE="$(mktemp -d)"
+on_exit() {
+  local code=$?
+  rm -rf "$STATE"
+  if [ "$code" -ne 0 ] && [ "$SEC_N" -gt 0 ]; then
+    banner "$C_RED" "ДЕПЛОЙ ЗУПИНЕНО на кроці [$SEC_N/$SEC_TOTAL] ${SEC_NAME:-}" \
+      "Причина — у виводі вище (рядок з ✗)." \
+      "Що вже зроблено:" "${DONE_LINES[@]+"${DONE_LINES[@]}"}" \
+      "${C_DIM}Минуло $(took $((SECONDS - T0)))${C_OFF}"
+  fi
+}
+trap on_exit EXIT
 
 # The server is the EC2 instance tagged Name=pulsarkids-1 (Lightsail is closed to this account).
 HOST="$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$INSTANCE" "Name=instance-state-name,Values=running" --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)"
-[ -n "$HOST" ] && [ "$HOST" != None ] || { echo "❌  No running instance $INSTANCE"; exit 1; }
+[ -n "$HOST" ] && [ "$HOST" != None ] || { fail "Сервер $INSTANCE не запущений"; exit 1; }
 SSH_OPTS=(-i "$KEY" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$WS/.aws/known_hosts" -o ConnectTimeout=15)
 remote() { ssh "${SSH_OPTS[@]}" "ubuntu@$HOST" "$@"; }
 push()   { rsync -az --delete -e "ssh ${SSH_OPTS[*]}" --rsync-path="sudo rsync" "$@"; }
 
 health() {
   for _ in $(seq 1 40); do
-    if remote "curl -fs -m 5 http://127.0.0.1:$(port)/api/health" >/dev/null 2>&1; then echo "✓  $SERVICE answers"; return 0; fi
+    if remote "curl -fs -m 5 http://127.0.0.1:$(port)/api/health" >/dev/null 2>&1; then ok "$SERVICE відповідає (/api/health)"; return 0; fi
     sleep 3
   done
-  echo "❌  $SERVICE did not answer:"; remote "sudo journalctl -u $SERVICE -n 40 --no-pager"; return 1
+  fail "$SERVICE не відповідає — останні рядки журналу:"; remote "sudo journalctl -u $SERVICE -n 40 --no-pager"; return 1
 }
 port() { [ "$TARGET" = prod ] && echo 8080 || echo 8081; }
 
 step_env() {
-  [ -f "$ENV_FILE" ] || { echo "❌  $ENV_FILE is missing (see scripts/aws/api.env.example)"; exit 1; }
-  if grep -q 'ВСТАВ' "$ENV_FILE"; then echo "❌  $ENV_FILE still has placeholders:"; grep 'ВСТАВ' "$ENV_FILE" | cut -d= -f1; exit 1; fi
+  [ -f "$ENV_FILE" ] || { fail "Немає $ENV_FILE (зразок — scripts/aws/api.env.example)"; exit 1; }
+  if grep -q 'ВСТАВ' "$ENV_FILE"; then fail "У $ENV_FILE лишилися заглушки:"; grep 'ВСТАВ' "$ENV_FILE" | cut -d= -f1; exit 1; fi
   remote 'sudo mkdir -p /etc/pulsar'
   # macOS's rsync (openrsync) has no --chmod; the mode is set on the server.
   push "$ENV_FILE" "ubuntu@$HOST:$REMOTE_ENV"
   remote "sudo chmod 640 $REMOTE_ENV && (sudo chown root:pulsar $REMOTE_ENV 2>/dev/null || true) && sudo systemctl enable $SERVICE >/dev/null 2>&1 || true"
-  echo "✓  variables → $REMOTE_ENV"
+  ok "змінні → $REMOTE_ENV"
 }
 
 step_caddy() {
   push "$ROOT/scripts/aws/Caddyfile" "ubuntu@$HOST:/tmp/pulsar-Caddyfile"
   # `caddy validate` runs as root and opens the access log: a log it creates is root's, and the reload (as caddy) then fails.
   remote 'sudo caddy validate --config /tmp/pulsar-Caddyfile --adapter caddyfile >/dev/null && sudo chown -R caddy:caddy /var/log/caddy && sudo install -m 644 /tmp/pulsar-Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy'
-  echo "✓  Caddyfile"
+  ok "Caddyfile перевірено й застосовано"
 }
 
 step_setup() {
@@ -281,14 +330,14 @@ step_site() {
   push --exclude .availability.json "$APP/website/dist/" "ubuntu@$HOST:$SRV/site/"
   mark site
   remote "sudo tee $SRV/.deployed/site-availability.json >/dev/null" < "$APP/website/dist/.availability.json"
-  echo "✓  site → $SITE_URL"
+  ok "сайт → $SITE_URL"
 }
 
 step_game() {
   (cd "$APP" && VITE_SITE_URL="$SITE_URL" VITE_API_URL="$API_URL" npm run build:game)
   push "$APP/game/dist/" "ubuntu@$HOST:$SRV/game/"
   mark game
-  echo "✓  game → ${SITE_URL/:\/\//://play.}"
+  ok "гра → $SITE_URL/play, /parents"
 }
 
 # ---- git: what went out is committed and pushed ------------------------------------------
@@ -335,14 +384,13 @@ commit_and_push() (
     cp "$(git rev-parse --git-path index)" "$tmp/index"
     staged() { GIT_INDEX_FILE="$tmp/index" git "$@"; }
     staged add -A
-    echo ""
-    echo "📦  Коміт у $branch:"
+    info "Коміт у $branch:"
     staged diff --cached --stat=100 | sed 's/^/    /'
     if [ -n "$MSG" ]; then
       printf '%s\n' "$MSG" > "$tmp/message"
     else
       if [ "$NO_AI" != 1 ] && command -v claude >/dev/null 2>&1; then
-        echo "✍️   Claude пише опис змін..."
+        note "Claude пише опис змін…"
         { staged diff --cached --stat=120; echo; staged diff --cached --no-color -- . ':(exclude)**/package-lock.json' ':(exclude)package-lock.json'; } \
           | head -c 150000 > "$tmp/diff" || true
         # shellcheck disable=SC2059
@@ -357,22 +405,22 @@ commit_and_push() (
     sed 's/^/    /' "$tmp/message"
     git add -A
     git -c user.name="$GIT_NAME" -c user.email="$GIT_EMAIL" commit -q -F "$tmp/message"
-    echo "✓  коміт $(git log -1 --format='%h %s')"
+    ok "коміт $(git log -1 --format='%h %s')"
   else
-    echo "✓  git: нових змін немає"
+    ok "git: нових змін немає"
   fi
   # Pushes whatever is not on GitHub yet; when GitHub has commits this machine lacks, they come first.
   before="$(git ls-remote origin "refs/heads/$branch" | cut -f1)"
   if ! git push -q origin "HEAD:$branch" 2>/dev/null; then
-    echo "↻  На GitHub є нові коміти — підтягую (rebase) і пушу ще раз..."
+    info "На GitHub є нові коміти — підтягую (rebase) і пушу ще раз…"
     if ! git pull -q --rebase --autostash origin "$branch"; then
       git rebase --abort 2>/dev/null || true
-      echo "❌  Конфлікт із GitHub: коміт лишився тут, не запушено. Розв’яжи вручну: cd pulsar-kids && git pull --rebase && git push"
+      fail "Конфлікт із GitHub: коміт лишився тут, не запушено. Розв’яжи вручну: cd pulsar-kids && git pull --rebase && git push"
       exit 1
     fi
-    git push -q origin "HEAD:$branch" || { echo "❌  git push не вдався (cd pulsar-kids && git push — щоб побачити чому)."; exit 1; }
+    git push -q origin "HEAD:$branch" || { fail "git push не вдався (cd pulsar-kids && git push — щоб побачити чому)"; exit 1; }
   fi
-  if [ "$before" = "$(git rev-parse HEAD)" ]; then echo "✓  GitHub уже має все"; else git rev-parse HEAD > "$STATE/pushed"; echo "✓  запушено в origin/$branch"; fi
+  if [ "$before" = "$(git rev-parse HEAD)" ]; then ok "GitHub уже має все"; else git rev-parse HEAD > "$STATE/pushed"; ok "запушено в origin/$branch"; fi
 )
 
 # ---- production through GitHub ---------------------------------------------------------------
@@ -380,31 +428,31 @@ commit_and_push() (
 REPO=yuriiluchyshyn/wonderkids
 follow_github() {
   local sha event start id="" _
-  if ! command -v gh >/dev/null 2>&1; then echo "ℹ️   Деплой у прод іде на GitHub: https://github.com/$REPO/actions"; return 0; fi
+  if ! command -v gh >/dev/null 2>&1; then info "Деплой у прод іде на GitHub: https://github.com/$REPO/actions"; return 0; fi
   GH_TOKEN="$(gh auth token --user yuriiluchyshyn 2>/dev/null || true)"; export GH_TOKEN
   sha="$(git -C "$APP" rev-parse HEAD)"
   start="$(date -u -v-2M +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '-2 min' +%Y-%m-%dT%H:%M:%SZ)"
   if [ -s "$STATE/pushed" ]; then
     event=push
   else
-    echo "↻  Нового коміту немає — запускаю деплой у прод на GitHub (Run workflow)..."
+    info "Нового коміту немає — запускаю деплой у прод на GitHub (Run workflow)…"
     start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     gh workflow run deploy.yml -R "$REPO" --ref main -f environment=prod >/dev/null
     event=workflow_dispatch
   fi
-  echo "👀  Чекаю на GitHub Actions..."
+  info "Чекаю на GitHub Actions…"
   for _ in $(seq 1 40); do
     id="$(gh run list -R "$REPO" --workflow deploy.yml --commit "$sha" --event "$event" --limit 5 --json databaseId,createdAt \
           --jq "[.[] | select(.createdAt >= \"$start\")][0].databaseId // empty" 2>/dev/null || true)"
     [ -z "$id" ] || break
     sleep 3
   done
-  [ -n "$id" ] || { echo "⚠️   Не бачу запуску — https://github.com/$REPO/actions"; return 1; }
-  echo "    https://github.com/$REPO/actions/runs/$id   (Ctrl+C — перестати стежити; деплой на GitHub піде далі)"
+  [ -n "$id" ] || { warn "Не бачу запуску — https://github.com/$REPO/actions"; return 1; }
+  note "https://github.com/$REPO/actions/runs/$id   (Ctrl+C — перестати стежити; деплой на GitHub піде далі)"
   if gh run watch "$id" -R "$REPO" --exit-status --interval 10 >/dev/null; then
-    echo "✅  ПРОДАКШН: GitHub перевірив і задеплоїв — https://pulsarkids.com"
+    ok "ПРОДАКШН: GitHub перевірив і задеплоїв — https://pulsarkids.com"
   else
-    echo "❌  GitHub: чеки або деплой не пройшли — https://github.com/$REPO/actions/runs/$id"
+    fail "GitHub: чеки або деплой не пройшли — https://github.com/$REPO/actions/runs/$id"
     return 1
   fi
 }
@@ -413,19 +461,21 @@ follow_github() {
 # The same as GitHub runs before production, here before the deploy: npm test when the site or the game goes
 # (their builds, in step_site / step_game, are the type-check), mvn test when the API does.
 checks() {
+  [ -n "$CODE" ] || return 0
+  section "Перевірки" "тести, як на GitHub перед продакшном"
   case "$STEPS_CHOSEN" in
     *" site "*|*" game "*)
       [ -d "$APP/node_modules" ] || (cd "$APP" && npm install)
-      echo "🔎  npm test..."
+      info "npm test (сайт, гра, спільні пакети)…"
       local log; log="$(mktemp)"
-      (cd "$APP" && npm test) >"$log" 2>&1 || { tail -60 "$log"; rm -f "$log"; echo "❌  Тести не пройшли — нічого не задеплоєно."; exit 1; }
-      rm -f "$log"; echo "✓  npm test" ;;
+      (cd "$APP" && npm test) >"$log" 2>&1 || { tail -60 "$log"; rm -f "$log"; fail "npm test не пройшов — нічого не задеплоєно"; exit 1; }
+      rm -f "$log"; ok "npm test" ;;
   esac
   case "$STEPS_CHOSEN" in
     *" api "*)
-      echo "🔎  mvn test..."
-      (cd "$APP/api" && mvn -q test) || { echo "❌  Тести API не пройшли — нічого не задеплоєно."; exit 1; }
-      echo "✓  mvn test" ;;
+      info "mvn test (API, бізнес-специфікації @api, ArchUnit)…"
+      (cd "$APP/api" && mvn -q test) || { fail "mvn test не пройшов — нічого не задеплоєно"; exit 1; }
+      ok "mvn test" ;;
   esac
 }
 [ "$SKIP_CHECKS" = 1 ] || checks
@@ -435,30 +485,33 @@ checks() {
 # .claude/ go to Drive when «Документи» is chosen (only what changed), so the commit carries the changelog's
 # «на Диску» mark. Any error stops the whole deploy here: nothing deployed, committed or pushed.
 if [ "$COMMIT" != 0 ] || has_step drive; then
-  echo ""; echo "── Gemini-блокноти"
-  node "$ROOT/scripts/docs-notebook.mjs" || { echo "❌  Gemini-блокноти не зібрано (вивід вище) — деплой зупинено, нічого не змінено"; exit 1; }
+  section "Gemini-блокноти" "з docs/ і .claude/ — docs-notebook.mjs"
+  node "$ROOT/scripts/docs-notebook.mjs" || { fail "Gemini-блокноти не зібрано (вивід вище) — нічого не задеплоєно й не закомічено"; exit 1; }
 fi
 if has_step drive; then
-  echo ""; echo "── Документи → Google Диск"
-  node "$ROOT/scripts/docs-sync.mjs" push || { echo "❌  Документи на Google Диск не надіслано (вивід вище) — деплой зупинено, нічого не змінено"; exit 1; }
+  section "Документи → Google Диск" "блокноти, docs/, .claude/ — лише змінене"
+  node "$ROOT/scripts/docs-sync.mjs" push || { fail "Документи на Google Диск не надіслано (вивід вище) — нічого не задеплоєно й не закомічено"; exit 1; }
 fi
 
 # The infrastructure (docs/architecture/infrastructure.md): for each Terraform environment a plan; only when it
 # changes something, exactly that plan is applied — chosen in the menu by the owner, so no second question. Before
 # the code goes out (a new piece of infrastructure the code may need). Any error stops the whole deploy.
 if has_step infra; then
+  section "Інфраструктура" "terraform: prod (AWS), drive (GCP, секрети GitHub)"
   for tf in prod drive; do
-    echo ""; echo "── Інфраструктура: $tf"
+    info "terraform plan — $tf"
     plan="${TMPDIR:-/tmp}/pulsar-$tf-$$.tfplan"
     set +e
     "$ROOT/scripts/terraform.sh" "$tf" plan -input=false -detailed-exitcode -out="$plan"
     code=$?
     set -e
     case "$code" in
-      0) echo "✓  $tf: без змін" ;;
-      2) "$ROOT/scripts/terraform.sh" "$tf" apply -input=false "$plan" \
-           || { echo "❌  terraform apply ($tf) не вдався (вивід вище) — деплой зупинено"; rm -f "$plan"; exit 1; } ;;
-      *) echo "❌  terraform plan ($tf) не вдався (вивід вище) — деплой зупинено"; rm -f "$plan"; exit 1 ;;
+      0) ok "$tf: без змін" ;;
+      2) info "$tf: є зміни — застосовую саме цей план"
+         "$ROOT/scripts/terraform.sh" "$tf" apply -input=false "$plan" \
+           || { fail "terraform apply ($tf) не вдався (вивід вище)"; rm -f "$plan"; exit 1; }
+         ok "$tf: застосовано" ;;
+      *) fail "terraform plan ($tf) не вдався (вивід вище)"; rm -f "$plan"; exit 1 ;;
     esac
     rm -f "$plan"
   done
@@ -470,7 +523,7 @@ for e in $ENVS_HERE; do
   here=" $(steps_for "$e") "
   [ -n "${here// /}" ] || continue
   use_env "$e"
-  echo ""; echo "── $e"
+  section "Деплой у $e" "$SITE_URL —$here"
   for step in setup env caddy api site game logs ssh; do
     case "$here" in *" $step "*) ;; *) continue ;; esac
     case "$step" in
@@ -484,7 +537,8 @@ for e in $ENVS_HERE; do
       ssh)   ssh "${SSH_OPTS[@]}" "ubuntu@$HOST" ;;
     esac
   done
-  echo "✓  ${e}:${here} — готово"
 done
-[ "$COMMIT" = 0 ] || commit_and_push
-[ "$PROD_BY_GITHUB" = 0 ] || follow_github
+if [ "$COMMIT" != 0 ]; then section "Коміт і пуш" "pulsar-kids → GitHub ($BRANCH)"; commit_and_push; fi
+if [ "$PROD_BY_GITHUB" != 0 ]; then section "Продакшн через GitHub Actions" "чеки й деплой на GitHub"; follow_github; fi
+section_end
+banner "$C_GRN" "ГОТОВО за $(took $((SECONDS - T0)))" "${DONE_LINES[@]+"${DONE_LINES[@]}"}"

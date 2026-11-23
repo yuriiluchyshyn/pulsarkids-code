@@ -234,6 +234,14 @@ parents.pulsarkids.com {
 	import oldportal pulsarkids.com parents 8080
 }
 
+# The owner's remote control of Claude Code on the Mac (a separate private repo, claude-control-plane): a
+# stateless relay on this server (systemd claude-relay, 127.0.0.1:8484, WebSockets pass through). Not for visitors.
+ai.pulsarkids.com {
+	import security
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy 127.0.0.1:8484
+}
+
 www.pulsarkids.com, wonderkids.yluch.app {
 	redir https://pulsarkids.com{uri} permanent
 }
