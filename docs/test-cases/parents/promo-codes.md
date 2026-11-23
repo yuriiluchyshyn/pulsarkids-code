@@ -1,8 +1,8 @@
 # Промокоди й партнерські посилання
 
 Область: parents
-Код: `backend/…/promo/` (`PromoService`, `AdminPromoController`, `PromoController`), `backend/…/service/SubscriptionService.java` (`grantVip`), `game/src/core/app/promo.ts`, `game/src/pages/auth/PromoBanner.tsx`, `game/src/pages/admin/PromoCodesPage.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`
-Опис: `Docs/architecture/promo-codes.md`, `app/docs/billing.md`
+Код: `api/…/promo/` (`PromoService`, `AdminPromoController`, `PromoController`), `api/…/service/SubscriptionService.java` (`grantVip`), `game/src/core/app/promo.ts`, `game/src/pages/auth/PromoBanner.tsx`, `game/src/pages/admin/PromoCodesPage.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`
+Опис: `docs/architecture/promo-codes.md`, `docs/architecture/api-code-implementation/billing.md`
 
 ## TC-PROMO-001 — власник створює код і бачить картку з посиланням і текстом для Direct
 
@@ -87,4 +87,4 @@
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
 | 2026-11-21 | TC-PROMO-004 | поле промокоду в налаштуваннях акаунта приховано | запит власника 2026-11-21 |
-| 2026-11-20 | TC-PROMO-001…006 | створено | `Docs/old/2026-11-20/ui_pulsar_kids_v2_0.md` ч. 3 |
+| 2026-11-20 | TC-PROMO-001…006 | створено | `docs/archive/2026-11-20/ui_pulsar_kids_v2_0.md` ч. 3 |

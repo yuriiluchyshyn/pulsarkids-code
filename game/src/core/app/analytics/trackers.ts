@@ -7,7 +7,7 @@
  * game reaches it from the next page load.
  *
  * Never add a tracker that loads another company's script into the page: the
- * game is where a child plays (COPPA, the GDPR — `site/tests/consent.test.ts`
+ * game is where a child plays (COPPA, the GDPR — `website/tests/consent.test.ts`
  * fails on a Meta pixel here). Send to our API and forward from the server,
  * as `apiRelay` does for Google Analytics.
  */

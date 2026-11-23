@@ -30,7 +30,7 @@ function setMeta(selector: string, attr: 'name' | 'property', key: string, conte
 /**
  * Per-page SEO for the single-page app: the document title, description,
  * robots directive, canonical URL and the matching Open Graph tags. (The
- * public site is a deployment of its own — `../site` — and carries its own.)
+ * public site is a deployment of its own — `../website` — and carries its own.)
  */
 export function usePageMeta({ title, description, index = false, whole = false }: PageMeta): void {
   useEffect(() => {

@@ -2,7 +2,7 @@
 
 Область: platform
 Код: `game/src/components/avatar/ChildAvatar.tsx`, `game/src/core/child/avatars.ts`, `game/src/components/hub/ChildDrawer.tsx`
-Опис: `Docs/architecture/child-avatar.md`
+Опис: `docs/architecture/child-avatar.md`
 
 ## TC-AVATAR-001 — шість героїв статі дитини, вибір одразу видно
 
@@ -61,6 +61,6 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-20 | TC-AVATAR-001, 002 | створено | `Docs/old/2026-11-20/mvp.md` (зі змінами власника) |
+| 2026-11-20 | TC-AVATAR-001, 002 | створено | `docs/archive/2026-11-20/mvp.md` (зі змінами власника) |
 | 2026-11-20 | TC-AVATAR-001, 002 | змінено: вибір — у вікні з аватара шторки, розділу немає | рішення власника 2026-11-20 |
 | 2026-11-21 | TC-AVATAR-003 | створено: аватарки плавають | запит власника (скриншоти, `improvements/20`) |

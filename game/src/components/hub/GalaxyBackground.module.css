@@ -178,7 +178,7 @@
   text-shadow: 0 6px 10px rgba(20, 10, 50, 0.18);
 }
 
-/* A weaker device (every Android phone — docs/browser-support.md): the sky
+/* A weaker device (every Android phone — ../docs/architecture/game-code-implementation/browser-support.md): the sky
    stands still. Each of these layers is as big as the screen; twinkling, each
    is a texture of its own in video memory, and the whole page above them has
    to become layers too — that is what flickered. Still, they are painted once

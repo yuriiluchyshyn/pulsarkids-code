@@ -1,0 +1,56 @@
+# The documents to the owner's Google Drive on every push to main that touches them (docs/architecture/docs-sync.md):
+# the Gemini notebooks (docs/docs-gemini-notebook*.md, .claude/skills-gemini-notebook*.md) as Google Docs, and the
+# mirror of docs/. The notebooks are sent as committed (scripts/deploy.sh rebuilds them before every commit).
+#
+# Secrets (once: scripts/docs-drive-ci-setup.sh, after `node scripts/docs-sync.mjs login` on the owner's Mac):
+#   GOOGLE_OAUTH_CLIENT          the OAuth client (WonderKids/.secrets/google/oauth-client.json)
+#   GOOGLE_DRIVE_REFRESH_TOKEN   the owner's Drive sign-in (WonderKids/.secrets/google/drive-token.json)
+# Without them the run says so and does nothing — a deploy is never held back by it.
+# scripts/deploy.sh sends the documents itself (its commits carry «Deploy:»), so those pushes are skipped here.
+name: Docs to Google Drive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.claude/**'
+      - 'scripts/docs-sync.mjs'
+      - 'scripts/docs-notebook.mjs'
+  workflow_dispatch:
+
+concurrency:
+  group: docs-drive
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Signed in?
+        id: auth
+        env:
+          GOOGLE_OAUTH_CLIENT: ${{ secrets.GOOGLE_OAUTH_CLIENT }}
+          GOOGLE_DRIVE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$GOOGLE_OAUTH_CLIENT" ] || [ -z "$GOOGLE_DRIVE_REFRESH_TOKEN" ]; then
+            echo "::warning::GOOGLE_OAUTH_CLIENT or GOOGLE_DRIVE_REFRESH_TOKEN is not set (scripts/docs-drive-ci-setup.sh) — nothing done"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      # A commit made by scripts/deploy.sh («Deploy: …» line) was already sent to Drive from the owner's Mac.
+      - name: Push to Google Drive
+        if: steps.auth.outputs.ok == 'true' && (github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'Deploy:'))
+        env:
+          GOOGLE_OAUTH_CLIENT: ${{ secrets.GOOGLE_OAUTH_CLIENT }}
+          GOOGLE_DRIVE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
+        run: node scripts/docs-sync.mjs push --prebuilt

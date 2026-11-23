@@ -1,0 +1,68 @@
+# The production database, every night, to the owner's Google Drive — encrypted (docs/architecture/backups.md).
+#
+#   1. pg_dump on the server, streamed here over SSH (the deploy's key) — it reads the database, changes nothing,
+#      and does not depend on the server's own backup timer
+#   2. checked: a PostgreSQL custom-format dump starts with «PGDMP» and is not tiny
+#   3. encrypted with the owner's passphrase (AES-256, PBKDF2) — the dump holds children's and parents' data
+#   4. into the private folder «Pulsar Kids Backups» (not the shared «Pulsar Kids»), copies older than 14 days removed
+#
+# A failed run fails loudly: GitHub e-mails the owner.
+#
+# Secrets: DEPLOY_SSH_KEY, BACKUP_PASSPHRASE, GOOGLE_OAUTH_CLIENT, GOOGLE_DRIVE_REFRESH_TOKEN (infra/environments/drive)
+# Variables: DEPLOY_HOST, DEPLOY_KNOWN_HOSTS
+name: Database backup
+
+on:
+  schedule:
+    - cron: '30 1 * * *' # 01:30 UTC, the quietest hour
+  workflow_dispatch:
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$HOST" ] && [ -n "$KNOWN_HOSTS" ] || { echo "::error::DEPLOY_SSH_KEY, DEPLOY_HOST or DEPLOY_KNOWN_HOSTS is not set"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Dump, check, encrypt
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "::error::BACKUP_PASSPHRASE is not set (infra/environments/drive)"; exit 1; }
+          file="pulsar-$(date -u +%F-%H%M).dump"
+          ssh -o ConnectTimeout=20 "ubuntu@$HOST" 'sudo -u postgres pg_dump -Fc pulsar' > "$file"
+          size=$(stat -c %s "$file")
+          [ "$(head -c 5 "$file")" = PGDMP ] || { echo "::error::not a PostgreSQL dump"; exit 1; }
+          [ "$size" -gt 1048576 ] || { echo "::error::the dump is only $size bytes"; exit 1; }
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSPHRASE -in "$file" -out "$file.enc"
+          shred -u "$file" 2>/dev/null || rm -f "$file"
+          echo "FILE=$file.enc" >> "$GITHUB_ENV"
+          echo "dump: $((size / 1048576)) MB" >> "$GITHUB_STEP_SUMMARY"
+      - name: To Google Drive
+        env:
+          GOOGLE_OAUTH_CLIENT: ${{ secrets.GOOGLE_OAUTH_CLIENT }}
+          GOOGLE_DRIVE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
+        run: node scripts/docs-sync.mjs backup-upload "$FILE" | tee -a "$GITHUB_STEP_SUMMARY"

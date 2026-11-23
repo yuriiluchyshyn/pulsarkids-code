@@ -34,7 +34,7 @@ export const spoken = (text: string): string => text.replace(TOKEN, '$2').replac
  * «Гра — українською», so the dash is handed over as the comma it reads as a
  * pause. A dash between digits («4–10») is left to the numbers. The cloud voice
  * keeps the dash: the server makes every mark a pause of its own length
- * (`Pauses.java`, `Docs/product/voice-guide.md`).
+ * (`Pauses.java`, `docs/product/voice-guide.md`).
  */
 export const paused = (text: string): string =>
   text.replace(/^\s*[—–]\s+/, '').replace(/([,.!?:;…]?)\s+[—–]\s+/g, (_, mark: string) => `${mark || ','} `);

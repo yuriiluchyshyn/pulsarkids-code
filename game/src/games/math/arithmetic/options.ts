@@ -1,7 +1,7 @@
 /**
  * The wrong answers of a sum. They are the slips a child really makes with this kind of sum — a forgotten carry, a
  * borrow not taken, the point in the wrong place, the tops and bottoms of fractions added to each other, a sign
- * dropped — not random numbers (`Docs/games/implemented/арифметика/дошка_і_підказки.md` §2). Rules:
+ * dropped — not random numbers (`docs/games/implemented/арифметика/дошка_і_підказки.md` §2). Rules:
  *
  *   - exactly one card is right; no wrong card is the right answer written another way (`2/4` beside `1/2`);
  *   - all the cards look alike: whole numbers with whole numbers, decimals with decimals, fractions with fractions;

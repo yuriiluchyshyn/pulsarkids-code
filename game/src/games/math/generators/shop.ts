@@ -12,7 +12,7 @@ import { addHops, countUp, hopsOf, payWith, placeParts } from '../arithmetic/mon
 import { buildNumberOptions } from './options';
 
 /**
- * «Магазин» — a path of 60 steps in six stages (`Docs/games/implemented/магазин`, TRS of 27 October 2026 §2.6;
+ * «Магазин» — a path of 60 steps in six stages (`docs/games/implemented/магазин`, TRS of 27 October 2026 §2.6;
  * the sixth from PRD v4.1 §2.3), then the endless mode:
  *
  *   1   1–10  buying with whole money, small sums: pay a price (whole), what a basket costs (basket)

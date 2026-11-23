@@ -1,5 +1,5 @@
 /**
- * «Подарунки друзів» (spec v3.0, `Docs/architecture/referrals.md`): three gifts on every planet of the child's
+ * «Подарунки друзів» (spec v3.0, `docs/architecture/referrals.md`): three gifts on every planet of the child's
  * world, each opened when a family the parents invited signs up and makes a child's profile. Like everything of the
  * world, a gift's FORM belongs to its planet (no gift stands on two planets) and the planet's style paints it — a
  * theme has no say. Names: `friendGifts.<planet>` of every language's `world.json`, in this order.

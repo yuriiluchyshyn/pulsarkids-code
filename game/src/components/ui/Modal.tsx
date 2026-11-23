@@ -29,7 +29,7 @@ interface ModalProps {
  * How a sheet comes and goes. A weaker device slides it without resizing it:
  * a sheet that changes size is drawn anew on every frame of the spring, and on
  * an Android phone the frames that are late show as holes in the sheet
- * (docs/browser-support.md). Nor does it fade on its own there: the dim
+ * (../docs/architecture/game-code-implementation/browser-support.md). Nor does it fade on its own there: the dim
  * around it already fades, and a fading layer inside a fading layer needs one
  * more full-screen picture in the phone's memory for every frame.
  */
@@ -83,7 +83,7 @@ export function Modal({ open, onClose, title, icon, children, dismissible = true
   // left in place is sorted among that page's cards — under the sticky
   // play-time bar, and between layers that move. On Android the order was
   // decided anew on every frame: parts of the page kept showing through the
-  // sheet (docs/browser-support.md).
+  // sheet (../docs/architecture/game-code-implementation/browser-support.md).
   return createPortal(
     <AnimatePresence onExitComplete={() => setLeaving(false)}>
       {open && (

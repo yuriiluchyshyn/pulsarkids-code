@@ -393,7 +393,7 @@ function globeTask(task: GlobeTask, step: number, T: GeographyTexts): TaskInstan
 }
 
 /**
- * «Водойми» (formerly «Моря та океани») on the 3D globe (`content/globe.ts`, the pack `Docs/games/implemented/моря_та_океани/`):
+ * «Водойми» (formerly «Моря та океани») on the 3D globe (`content/globe.ts`, the pack `docs/games/implemented/моря_та_океани/`):
  * 200 steps — the five oceans, the history of their discovery, the famous seas, rivers and lakes and where they flow,
  * straits and gulfs, the far seas, the little-known waters; which ocean a sea is part of, whose shores a water washes,
  * which of two is bigger. The waters of one country — its small rivers and lakes — only for a child from there. A level: what this step opens, and one from each of the five steps behind.

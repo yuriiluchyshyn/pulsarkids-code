@@ -1,3 +1,22 @@
+# pulsar-kids — one repository: app/ (site, game, API), docs/, scripts/.
+# app/ and scripts/ keep their own .gitignore for what is theirs.
+.DS_Store
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.local
+
+# Natural Earth source data the map builders read (public domain, 55 MB): download again from
+# github.com/nvkelso/natural-earth-vector (geojson/) into build/ne/ — see the game's build/README.md.
+docs/games/implemented/*/build/ne/
+
+# Server addresses and AWS account numbers: kept out of git on purpose (docs/README.md).
+docs/env-aws-prod/
+
+# --- from app/.gitignore (the code moved to the root on 2026-11-23) ---
 # dependencies
 node_modules/
 
@@ -26,3 +45,18 @@ yarn-error.log*
 
 # TypeScript incremental build cache (must never be committed)
 *.tsbuildinfo
+
+# Playwright-BDD (npm run e2e): generated tests and reports
+.features-gen/
+test-results/
+playwright-report/
+
+# Terraform (infra/): ids of real resources, providers cache, plans — never in git; the state lives in WonderKids/.secrets/terraform
+infra/**/ids.auto.tfvars
+infra/**/.terraform/
+infra/**/*.tfplan
+infra/**/*.tfstate*
+# …except the encrypted state, which travels in git on purpose (scripts/terraform.sh)
+!infra/state/*.tfstate.enc
+!infra/state/*.tfstate.sha256
+infra/**/imports.tf

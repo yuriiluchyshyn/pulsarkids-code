@@ -119,7 +119,7 @@ export const FIGURES: Figure[] = [
 
 /** The last path step that introduces a figure; everything else follows. */
 const FIGURE_STEPS = Math.max(...FIGURES.map((f) => f.level));
-/** Total path length (`Docs/games/implemented/геометричний_конструктор`). */
+/** Total path length (`docs/games/implemented/геометричний_конструктор`). */
 export const GEOMETRY_STEPS = 200;
 
 /** A random connected figure of `area` cells on a cols×rows grid. */
@@ -766,7 +766,7 @@ export function geometryIntro(step: number, lang?: LangCode): string {
 }
 
 /**
- * «Геометричний конструктор», 200 steps (`Docs/games/implemented/геометричний_конструктор`):
+ * «Геометричний конструктор», 200 steps (`docs/games/implemented/геометричний_конструктор`):
  *
  *   A   1–20   figures of pieces (two → nine, new pieces from 9): build them, count a kind of piece
  *   B  21–40   names of flat figures: find one among six, or name the one shown — turned and sized from 37

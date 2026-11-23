@@ -2,7 +2,7 @@
 
 Область: platform
 Код: `game/src/pages/child/HubPage.tsx`, `components/hub/ProfileBar.tsx`, `components/hub/TaskCard.tsx`, `components/layout/TimeHeader.tsx`, `components/templates/CardRows.tsx`
-Опис: `app/CLAUDE.md` («Conventions», «A page for every game»), `.claude/skills/pulsar-ui-rules/SKILL.md`
+Опис: `CLAUDE.md` («Conventions», «A page for every game»), `.claude/skills/pulsar-ui-rules/SKILL.md`
 
 ## TC-HUB-001 — у шапці ключі знань замість кошика скарбів
 

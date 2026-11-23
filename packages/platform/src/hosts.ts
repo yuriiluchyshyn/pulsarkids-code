@@ -6,7 +6,7 @@
  *   pulsarkids.com/play/…       the child's portal
  *   pulsarkids.com/parents/…    the parents' portal (and the admin panel)
  *   pulsarkids.com/app/…        the game's files (scripts, pictures, manifests): its build's `base`
- *   api.pulsarkids.com          the API — a deployment of its own (`backend/`), asked by the game and the site
+ *   api.pulsarkids.com          the API — a deployment of its own (`api/`), asked by the game and the site
  *
  * The old subdomains `play.` and `parents.` only redirect to the paths (`scripts/aws/Caddyfile`); nothing links
  * to them. Pure: no DOM, so the build plugins and `node --test` can use it too.

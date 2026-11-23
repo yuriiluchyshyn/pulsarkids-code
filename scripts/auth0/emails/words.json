@@ -1,0 +1,100 @@
+{
+  "verify_email": {
+    "subject": {
+      "uk": "Підтвердьте пошту для Pulsar Kids",
+      "en": "Confirm your email for Pulsar Kids",
+      "pl": "Potwierdź adres e-mail w Pulsar Kids"
+    },
+    "title": {
+      "uk": "Підтвердьте свою пошту",
+      "en": "Confirm your email",
+      "pl": "Potwierdź swój adres e-mail"
+    },
+    "before": {
+      "uk": "Дякуємо, що приєдналися до Pulsar Kids! Натисніть кнопку, щоб підтвердити адресу",
+      "en": "Thank you for joining Pulsar Kids! Press the button to confirm",
+      "pl": "Dziękujemy za dołączenie do Pulsar Kids! Kliknij przycisk, aby potwierdzić adres"
+    },
+    "after": {
+      "uk": " і відкрити кабінет батьків.",
+      "en": " and open the parents’ area.",
+      "pl": " i otworzyć panel rodzica."
+    },
+    "button": {
+      "uk": "Підтвердити пошту",
+      "en": "Confirm email",
+      "pl": "Potwierdź adres"
+    },
+    "note": {
+      "uk": "Посилання діє 5 днів. Якщо ви не реєструвалися в Pulsar Kids, просто не зважайте на цей лист.",
+      "en": "The link works for 5 days. If you did not sign up for Pulsar Kids, simply ignore this email.",
+      "pl": "Link działa przez 5 dni. Jeśli to nie Ty, po prostu zignoruj tę wiadomość."
+    }
+  },
+  "reset_email": {
+    "subject": {
+      "uk": "Зміна пароля в Pulsar Kids",
+      "en": "Change your Pulsar Kids password",
+      "pl": "Zmiana hasła w Pulsar Kids"
+    },
+    "title": {
+      "uk": "Зміна пароля",
+      "en": "Change your password",
+      "pl": "Zmiana hasła"
+    },
+    "before": {
+      "uk": "Ми отримали запит на зміну пароля для",
+      "en": "Someone asked to change the password for",
+      "pl": "Otrzymaliśmy prośbę o zmianę hasła dla"
+    },
+    "after": {
+      "uk": ". Натисніть кнопку й задайте новий пароль.",
+      "en": ". Press the button to set a new one.",
+      "pl": ". Kliknij przycisk i ustaw nowe hasło."
+    },
+    "button": {
+      "uk": "Задати новий пароль",
+      "en": "Set a new password",
+      "pl": "Ustaw nowe hasło"
+    },
+    "note": {
+      "uk": "Посилання діє 24 години. Якщо ви не просили змінювати пароль, не зважайте на цей лист — пароль залишиться тим самим.",
+      "en": "The link works for 24 hours. If you did not ask to change your password, ignore this email — it stays the same.",
+      "pl": "Link działa przez 24 godziny. Jeśli to nie Ty prosisz o zmianę hasła, zignoruj tę wiadomość — hasło pozostanie bez zmian."
+    }
+  },
+  "mfa_oob_code": {
+    "subject": {
+      "uk": "{{ code }} — ваш код для входу в Pulsar Kids",
+      "en": "{{ code }} — your Pulsar Kids sign-in code",
+      "pl": "{{ code }} — Twój kod logowania do Pulsar Kids"
+    },
+    "title": {
+      "uk": "Код для входу",
+      "en": "Your sign-in code",
+      "pl": "Kod logowania"
+    },
+    "lead": {
+      "uk": "Введіть цей код на сторінці входу до кабінету батьків Pulsar Kids:",
+      "en": "Enter this code on the Pulsar Kids parents’ sign-in page:",
+      "pl": "Wpisz ten kod na stronie logowania do panelu rodzica Pulsar Kids:"
+    },
+    "note": {
+      "uk": "Код діє кілька хвилин. Якщо ви зараз не входили в Pulsar Kids, не зважайте на цей лист і нікому не повідомляйте код.",
+      "en": "The code works for a few minutes. If you are not signing in to Pulsar Kids right now, ignore this email and do not share the code with anyone.",
+      "pl": "Kod działa kilka minut. Jeśli nie logujesz się teraz do Pulsar Kids, zignoruj tę wiadomość i nikomu nie podawaj kodu."
+    }
+  },
+  "common": {
+    "copy": {
+      "uk": "Кнопка не працює? Скопіюйте це посилання у браузер:",
+      "en": "Button not working? Copy this link into your browser:",
+      "pl": "Przycisk nie działa? Skopiuj ten link do przeglądarki:"
+    },
+    "site": {
+      "uk": "https://pulsarkids.com/uk/",
+      "en": "https://pulsarkids.com/",
+      "pl": "https://pulsarkids.com/pl/"
+    }
+  }
+}

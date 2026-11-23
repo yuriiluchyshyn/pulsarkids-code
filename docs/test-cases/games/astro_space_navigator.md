@@ -2,7 +2,7 @@
 
 Область: games
 Код: `game/src/components/templates/DotToDotLayout.tsx`, `game/src/games/astronomy/tasks.ts`, `game/src/games/astronomy/content/data.ts` (`SKY_SECTORS`, `findAt`)
-Опис: `Docs/games/implemented/космічний_навігатор/README.md`
+Опис: `docs/games/implemented/космічний_навігатор/README.md`
 
 ## TC-SKY-001 — «Знайди сузір'я»: зірки з'єднуються по порядку лінії
 
@@ -101,6 +101,6 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-13 | TC-SKY-001…003 | створено | `Docs/old/2026-11-13/1/` (скріншоти IMG_2445–2449) |
-| 2026-11-20 | TC-SKY-004…007 | створено: скидання підказки, сектори неба, 200 кроків, факти | `Docs/old/2026-11-20/bugfix_game_spec_v2_0_200.md` |
+| 2026-11-13 | TC-SKY-001…003 | створено | `docs/archive/2026-11-13/1/` (скріншоти IMG_2445–2449) |
+| 2026-11-20 | TC-SKY-004…007 | створено: скидання підказки, сектори неба, 200 кроків, факти | `docs/archive/2026-11-20/bugfix_game_spec_v2_0_200.md` |
 | 2026-11-20 | TC-SKY-006 | змінено: 88 сузір’їв | рішення власника 2026-11-20 |

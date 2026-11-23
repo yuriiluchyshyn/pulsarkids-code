@@ -1,6 +1,6 @@
 /**
  * The drawings of «Склади Карту» (`mapArt/s<stage>.json`), made by
- * `Docs/games/implemented/склади_карту/build/geometry.py` from Natural Earth (public domain) — never
+ * `docs/games/implemented/склади_карту/build/geometry.py` from Natural Earth (public domain) — never
  * edited by hand. A drawing is a 1000-wide board in its own units: the land and rivers behind the
  * slots, and every piece as an area (`a`, an SVG path), a river (`l`) or a round place (`d`).
  * A scene (`scene`) is a drawing of its own (the Earth cut open, a volcano), not a map.

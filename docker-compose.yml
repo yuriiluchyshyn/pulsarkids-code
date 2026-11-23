@@ -1,0 +1,48 @@
+# The local Postgres of the API (port 54329). `name: wonderkids` keeps the volume of the data it had
+# when this file lay in WonderKids/ (compose names volumes after the project).
+name: wonderkids
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: wonderkids-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wonderkids
+      POSTGRES_PASSWORD: wonderkids
+      POSTGRES_DB: wonderkids
+    ports:
+      # Host port 54329 to avoid clashing with other Postgres / tunnels on 5432.
+      - "54329:5432"
+    volumes:
+      - wonderkids_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wonderkids"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # The API (api, Java) in the very image Vercel runs — against the
+  # database above, never the production one:
+  #   docker compose up -d --build api      → http://localhost:4323/api/health
+  # The game's dev server passes its /api here (the same port `scripts/dev.sh`
+  # starts the backend on — run one or the other).
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.vercel
+    image: pulsar-api
+    container_name: wonderkids-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://wonderkids:wonderkids@db:5432/wonderkids
+      PGSSL: "false"
+      JWT_SECRET: dev-only-change-me
+      ADMIN_KEY: dev-admin-key
+    ports:
+      - "4323:80"
+
+volumes:
+  wonderkids_pgdata:

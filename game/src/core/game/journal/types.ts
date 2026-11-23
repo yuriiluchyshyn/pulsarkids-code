@@ -1,7 +1,7 @@
 import type { LangCode } from '../../language/types.ts';
 
 /**
- * Journal games — the second kind of game next to task games (`docs/journal-games.md`).
+ * Journal games — the second kind of game next to task games (`../docs/architecture/game-code-implementation/journal-games.md`).
  *
  * A task game asks questions that have right answers and climbs a path. A journal game
  * asks the child what they SEE today (the weather, the moon, a plant on the sill) — no

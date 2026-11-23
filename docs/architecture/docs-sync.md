@@ -1,0 +1,127 @@
+# Документи ↔ Google Диск ↔ Gemini
+
+Навіщо: власник працює з документацією в блокноті Gemini і там же створює нові документи (архітектура, ігри, продукт). Тож:
+
+- **Два зібрані джерела для блокнота Gemini.** `docs/docs-gemini-notebook.md` («Docs Gemini Notebook») — уся чинна документація проєкту; `.claude/skills-gemini-notebook.md` («Skills Gemini Notebook») — усі наші скіли, тобто як Claude Code робить роботу. На Диску кожен файл лежить окремим Google Doc.
+- **Розбиття на частини.** Якщо блокнот не вміщається в один Google Doc (понад 900 тис. символів; Google Doc тримає близько 1 млн), скрипт продовжує його у файлах `_2`, `_3`…: `docs-gemini-notebook_2.md` → Google Doc «Docs Gemini Notebook_2». Ріже між розділами або між документами, а не посеред документа. У кожній частині є свій заголовок («частина 2 з 2»), зайві частини видаляються. До блокнота Gemini треба підключити всі частини.
+- **Дзеркала `docs/` і `.claude/`.** Уся документація проєкту (разом з історією й планами) лежить копією на Диску, щоб Gemini міг відкрити будь-який документ окремо.
+- **Gemini → `docs/inbox/`.** Документ, який власник затвердив у Gemini, зберігається в папку Диска `inbox`. Скрипт забирає його в `docs/inbox/`, а далі все йде звичним процесом `inbox-processor` (розкладання → approve → імплементація → `docs/archive/<дата>/`).
+
+## Папка на Диску
+
+Усе лежить в одній папці власника — «Pulsar Kids», <https://drive.google.com/drive/folders/1J5ntE2C1pUOdKjh9zO65WhTQ7asHkIgM> (`DRIVE_ROOT` у скрипті; `GDRIVE_ROOT_FOLDER_ID` підміняє):
+
+| На Диску | Що | Звідки |
+|---|---|---|
+| `Docs Gemini Notebook` (+ `_2`, `_3`…) | Зібрана чинна документація | `docs/docs-gemini-notebook.md` (+ `_2.md`…) |
+| `Skills Gemini Notebook` (+ `_2`…) | Зібрані наші скіли | `.claude/skills-gemini-notebook.md` (+ `_2.md`…) |
+| `docs/` | Дзеркало `docs/`: `.md` (як Google Doc) і `.svg`, разом з `archive/` і `future/` | без `env-aws-prod/` (IP, номери акаунтів), `inbox/`, файлів блокнотів і службових папок (`.venv`, `node_modules`) |
+| `.claude/` | Дзеркало `pulsar-kids/.claude/`: скіли проєкту (`.md` як Google Doc, `.json`, `.txt`) | без файлу Skills Gemini Notebook (він окремим Google Doc) |
+| `inbox_NotebookLM/` (+ `taken/`) | Спільна вхідна папка другого акаунта (NotebookLM, Gemini) | шлюз копіює звідси в `inbox/` (розділ нижче) |
+| `inbox/` (+ `inbox/synced/`) | Приватна вхідна папка основного акаунта: копії з `inbox_NotebookLM` | → `docs/inbox/`; забране переноситься в `inbox/synced/` |
+
+## Що входить у блокноти
+
+Обидва збирає `scripts/docs-notebook.mjs` (Node, без залежностей). Перезбір без змін дає ті самі файли: дати в них немає, лише хеш вмісту.
+
+**Docs Gemini Notebook:**
+
+| Входить (чинне) | Не входить |
+|---|---|
+| `docs/README.md`, `product/`, `games/implemented/ПРАВИЛА_ІГОР.md` | `archive/`: історія |
+| `architecture/` (рішення) і `architecture/api-code-implementation/`, `game-code-implementation/`, `website-code-implementation/` | `inbox/`, `future/`: не опрацьоване, не погоджене |
+| `games/implemented/<гра>/…`: опис гри; з пакета завдань (`<!-- game-task-pack v1 -->`) лише паспорт | `env-aws-prod/`: IP сервера й номери акаунтів |
+| `test-cases/` | файли лише з JSON-завданнями, `build/`, `pack/`, `.venv`, історичні файли зі списку `HISTORICAL` у скрипті |
+
+**Skills Gemini Notebook** — наші скіли по рівнях (шляхи від `WonderKids/`): карта `WonderKids/.claude/skills/README.md`, загальні скіли робочої папки (справжні папки, якщо є), `pulsar-kids/.claude/skills/` (сайт і гра), `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/` (маркетинг) і `wonderkids-marketing-handoff/.claude/skills/` (портал: Автопілот, студія, `connect-project`). Від кожного скіла йдуть `SKILL.md` і решта його `.md`. Сторонні скіли (`npx skills`, `.agents/skills/`) не входять. Папки поза репозиторієм читаються, якщо вони є на машині, тож повний skills-блокнот збирається на комп'ютері власника.
+
+У кожному блокноті документи йдуть розділами із заголовком `📄 <шлях>`, а власні заголовки документа опущено на два рівні.
+
+## Коли збирається і як потрапляє на Диск
+
+- **Перед кожним комітом.** `scripts/deploy.sh` (і `scripts/autopush.sh`) запускає `docs-notebook.mjs` перед `git add`, тож у git і в продакшн-коміті блокноти завжди свіжі.
+- **На Диск** їх кладе `scripts/docs-sync.mjs push`: збирає заново й надсилає кожен файл окремим Google Doc, а зайві частини видаляє. `push` запускається у фоні на старті кожної сесії Claude Code (SessionStart hook `pull` + `push`) і в кінці прогону `inbox-processor`. Вручну: `node scripts/docs-sync.mjs push`.
+- `node scripts/docs-notebook.mjs --check` повертає помилку, якщо блокнот застарів: це готова перевірка для CI.
+
+**З GitHub Actions** (`.github/workflows/docs-drive.yml`): кожен push у `main`, що зачіпає `docs/` чи `.claude/`, кладе на Диск блокноти **як закомічені** (`push --prebuilt`: у CI немає папки маркетингу, тож Skills Notebook там не перезбирається) і дзеркало `docs/`. Потрібні два секрети репозиторію: `GOOGLE_OAUTH_CLIENT` і `GOOGLE_DRIVE_REFRESH_TOKEN`. Їх один раз кладе `scripts/docs-drive-ci-setup.sh` після `login` на Mac власника. Без секретів workflow лише попереджає й нічого не ламає. Токен має доступ до всього Диска власника; якщо репозиторій колись стане публічним, токен треба відкликати на <https://myaccount.google.com/permissions>.
+
+### Коли що синхронізується
+
+| Напрям | Коли |
+|---|---|
+| Репозиторій → Диск (блокноти, `docs/`, `.claude/`) | `deploy.sh` з пунктом «Документи» (до деплою); старт сесії Claude Code (у фоні); GitHub `docs-drive.yml` — push у `main`, якщо коміт не з `deploy.sh`; вручну `node scripts/docs-sync.mjs push` |
+| `inbox_NotebookLM` → `inbox` (копія від основного акаунта) | GitHub `drive-intake.yml`: кожен push у `main`, запит із Mac (старт сесії, `pull --fresh`), вручну в Actions |
+| Диск `inbox` → `docs/inbox/` | старт сесії Claude Code; `node scripts/docs-sync.mjs pull --fresh` (так починає скіл `inbox-processor`) |
+| База даних → «Pulsar Kids Backups» | щоночі GitHub `db-backup.yml` (`backups.md`) |
+
+### Журнал змін блокнотів
+
+Поруч із кожним блокнотом — його журнал: `docs/docs-gemini-notebook.changelog.md` і `.claude/skills-gemini-notebook.changelog.md`. Кожен рядок — нова версія: коли зібрано (UTC), версія (та сама, що «Версія вмісту» в заголовку блокнота), які документи додано / змінено / прибрано, і колонка **«На Диску»**: `—`, доки версію не надіслано, і `✓ <час>`, коли всі частини блокнота вже на Диску. Рядок пише `docs-notebook.mjs` (лише коли блокнот змінився), відмітку — `docs-sync.mjs push`. Журнали теж ідуть на Диск (у дзеркала `docs/` і `.claude/`), тож видно і там. Останні 300 версій.
+
+### Помилка зупиняє все
+
+`scripts/deploy.sh` збирає блокноти й надсилає документи на Диск **одразу після тестів, до будь-якого деплою й коміту**. Якщо блокнот не зібрався або хоч один файл не надіслано — деплой зупиняється, нічого не задеплоєно, не закомічено, не запушено. Так само `scripts/autopush.sh` не комітить, якщо блокнот не зібрався. Тому відмітка «✓ на Диску» потрапляє в той самий коміт.
+
+### Як виглядає заливка
+
+- Спершу блокноти, потім дзеркала `docs` і `.claude`. Для кожного — лічильник: `«docs» на Диск: 37/158 (23%) · лишилось ~1 хв 10 с` (на терміналі рядок оновлюється, у лозі GitHub Actions — раз на 10 с), наприкінці — підсумок «N нових, N змінених, N видалених».
+- Надсилається по 6 файлів паралельно; надіслане раніше й незмінене (md5) не повторюється.
+- Текст, довший за 900 тис. символів (цілий пакет завдань гри), іде звичайним файлом `.md`, а не Google Doc (Google Doc тримає близько 1 млн).
+- **Помилки** не зупиняють решту: наприкінці — список «⚠️ Не надіслано на Диск» з причиною кожного файла: «немає доступу (403)» (акаунт не має права на файл чи папку — поділіться нею як «Редактор» або увійдіть іншим акаунтом), «не знайдено (404)», «немає доступу до файла на диску» (локальний файл не читається). Тоді скрипт завершується з кодом 1. Прострочений вхід (401) зупиняє одразу: `node scripts/docs-sync.mjs login`.
+- **Під час деплою** — пункт меню `scripts/deploy.sh` **«Документи»** (увімкнений за замовчуванням; з командного рядка — `deploy.sh prod drive …`): одразу після тестів, до деплою й коміту, `push` усього, що змінилось; помилка зупиняє деплой. Без цього пункту блокноти все одно перезбираються перед комітом, але на Диск не йдуть. Коміти з рядком `Deploy:` GitHub (`docs-drive.yml`) пропускає, щоб файли не надсилались двічі одночасно.
+
+## Шлюз `inbox_NotebookLM` → `inbox` (захист від другого акаунта)
+
+NotebookLM і Gemini працюють під **другим** акаунтом. Він кладе документи в спільну папку `Pulsar Kids/inbox_NotebookLM` (там у нього права «Редактор»), а сам приватний `inbox` не бачить.
+
+- Файл, який поклав другий акаунт, **належить йому**: він може видалити його будь-коли й звідки завгодно, тож перенесення в іншу папку від цього не захищає.
+- Тому шлюз робить **копію від імені основного акаунта** в приватний `inbox`. Власник копії — основний акаунт; другий акаунт її не бачить і видалити не може. Основний акаунт може видаляти все.
+- Оригінал переноситься в `inbox_NotebookLM/taken/`, щоб другий акаунт бачив, що документ уже забрано. Якщо Диск цього не дозволить, оригінал лишається на місці: копія вже в безпеці. Повторно файл не копіюється, бо на копії записано ID оригіналу (`appProperties.pulsarSrc`).
+- **Копіює одне місце — GitHub Actions** (`.github/workflows/drive-intake.yml`, команда `docs-sync.mjs intake` від імені основного акаунта, секрети `GOOGLE_OAUTH_CLIENT`, `GOOGLE_DRIVE_REFRESH_TOKEN`). Його запускають:
+  - кожен push у `main`;
+  - старт сесії Claude Code на Mac (хук просить `gh workflow run`, сам не копіює);
+  - `node scripts/docs-sync.mjs pull --fresh` — просить запуск, чекає на нього, потім забирає `inbox` → `docs/inbox/` (так починає скіл `inbox-processor`);
+  - вручну: Actions → «Drive intake» → Run workflow.
+- Поки шлюз не відпрацював, файл лежить лише в `inbox_NotebookLM` і належить другому акаунту.
+- `node scripts/docs-sync.mjs share <email другого акаунта>`: читання всієї папки «Pulsar Kids» (блокноти, дзеркала) і запис лише в `inbox_NotebookLM`, ніколи в `inbox`.
+- Інфраструктура шлюзу в Terraform — `infra/environments/drive` (`infrastructure.md`): Drive API в GCP і секрети GitHub. Папки на Диску Terraform не описує (такого ресурсу немає): їх створює й тримає `docs-sync.mjs`.
+
+Чому не Cloud Run з ТЗ (`docs/archive/2026-11-23/google_drive_pulsar_kids (2).md`): функція працює від сервісного акаунта, а він на особистому Диску не може створювати файли, тобто зробити копію, а перенесення не міняє власника. Workload Identity Federation теж не діє від імені особистого Gmail. Деталі — `docs/future/architecture/drive-vault-cloud-run.md`.
+
+## Скрипт синхронізації
+
+`scripts/docs-sync.mjs` (Node 18+, без залежностей, Google Drive REST API v3):
+
+| Команда | Що робить |
+|---|---|
+| `login` | Один раз: вхід власним Google-акаунтом власника (відкривається браузер), токен → `WonderKids/.secrets/google/drive-token.json`. Створює `docs/` і `inbox/` у папці «Pulsar Kids» |
+| `pull` | Файли з кореня `inbox/` → `docs/inbox/`. Google Doc експортується в `.md`, Google Sheet — у `.csv`, звичайні файли завантажуються як є. Після збереження файл на Диску переноситься в `inbox/synced/`. Ім'я, що вже зайняте, отримує суфікс ` (2)` |
+| `push [--dry-run]` | Блокноти (зібрані заново, з частинами `_2`…) → Google Docs `Docs Gemini Notebook…`, `Skills Gemini Notebook…`; дзеркало `docs/` → `docs/`. Лише змінене (md5 у `appProperties`); видалене з `docs/` прибирається з Диска разом із порожніми папками |
+| `share <email>` | Інший Google-акаунт (якщо Gemini працює не під акаунтом власника): папка «Pulsar Kids» на читання, `inbox/` на запис |
+| `status` | Чи є вхід і посилання на папки |
+| `hook` | Для SessionStart hook (`WonderKids/.claude/settings.json`, таймаут 30 с): `pull`, потім `push` у фоні (вивід у `scripts/docs-sync.log`). Без входу мовчить, а помилка мережі дає один рядок |
+
+Вхід власника (OAuth), а не сервісний акаунт: сервісний акаунт не має місця на особистому Диску, і кожне його завантаження падає з помилкою `storageQuotaExceeded`.
+
+## Налаштування (один раз)
+
+Файли — у `WonderKids/.secrets/google/` (поза git):
+
+| Файл | Що |
+|---|---|
+| `oauth-client.json` | OAuth-клієнт «Desktop app» проєкту Google Cloud `pulsarkids-512310` (той самий, що для GA4) |
+| `drive-token.json` | Refresh-токен, який пише `login` |
+| `drive-docs.json` | ID папок `docs`, `inbox`, `synced` усередині «Pulsar Kids» (скрипт пише сам) |
+
+1. Увімкнути **Google Drive API**: <https://console.cloud.google.com/apis/library/drive.googleapis.com?project=pulsarkids-512310> (без нього скрипт покаже це посилання).
+2. **OAuth consent screen → Publishing status: «In production».** У режимі «Testing» Google відкликає токен через 7 днів. Верифікація для власного використання не потрібна: Google лише покаже «застосунок не перевірено» → «Продовжити».
+3. `node scripts/docs-sync.mjs login` — увійти акаунтом, який має право редагувати папку «Pulsar Kids».
+4. Якщо Gemini під іншим акаунтом: `node scripts/docs-sync.mjs share <email>`.
+5. `node scripts/docs-sync.mjs push` — перше заливання.
+6. У блокноті Gemini додати джерела → Google Диск → «Pulsar Kids» → `Docs Gemini Notebook` і `Skills Gemini Notebook` (з усіма частинами `_2`…). Нові документи з Gemini зберігати в `inbox/`.
+
+## Обмеження
+
+- Дзеркало й блокнот оновлюються лише в один бік: правки на Диску перезапишуться наступним `push`. Правити треба `docs/` (або через Gemini → `inbox/` → `docs/inbox/`).
+- Картинки, PDF і дані пакетів ігор на Диск не йдуть: Gemini потрібен текст.
+- Інші типи Google (Slides, Forms) `pull` пропускає з повідомленням.

@@ -1,0 +1,76 @@
+# Листи: черга, щотижневий дайджест, підписки
+
+Модуль листів API — `api/src/main/java/com/pulsarkids/api/mail/` — окремий пакет зі своїми адресами, правилами, таблицями й планувальником. **Кожен** лист Pulsar Kids іде через нього: дайджести й запрошення — через чергу, решта (рахунки, листи з сайту власнику, відповіді) — одразу через `MailSender`. Усі записуються в журнал листування, і разом із вхідними листами на `hello@` власник бачить їх в адмінці «📬 Пошта».
+
+## Відправник
+
+- Батькам і родинам — **`Pulsar Kids <hello@pulsarkids.com>`** (`MAIL_FROM`; рішення власника 2026-11-20). Окремо реєструвати адресу в Resend не треба: там підтверджено весь домен `pulsarkids.com` (Resend → Domains). Відповіді батьків ідуть на `hello@` → ImprovMX → Gmail власника і копія в Resend Inbound → «📬 Пошта».
+- Пересилання листів із форми сайту власнику — `FEEDBACK_FROM` (`feedback@`, як і раніше).
+
+## Як влаштовано
+
+```
+DigestService / будь-який модуль ──queue──► wk_mail_outbox (pending)
+                                                │  MailScheduler: щохвилини, лише MAIL_SENDING=on
+                                                ▼
+                                      MailOutbox.dispatch ──► Resend (core/Mail: text + html + List-Unsubscribe)
+                                                │
+                                   sent · failed (5 спроб) · skipped (батьки відписались)
+```
+
+- **Черга в базі, а не SQS/Lambda/SES.** Рішення власника від 2026-11-20: Resend уже налаштований на домені, а черга в Postgres дає те саме — лист переживає перезапуск, недоступний Resend пробується ще раз, запит батьків не чекає на пошту. Пам'яті сервера (2 GB) не додає. Перейти на SES — це замінити один виклик у `MailOutbox.dispatch`.
+- **`wk_mail_outbox`** — лист записано повністю (тема, текст, HTML, адреса відписки) до відправки. Статуси `MailStatus`: `pending` → `sent` | `failed` (після 5 спроб; пауза між спробами 5 · n² хв) | `skipped` (перед відправкою акаунт перевіряють ще раз: відписались або акаунт вимкнено). Зберігаються 90 днів.
+- **Ліміт** — `MAIL_DAILY_LIMIT` листів за 24 години (100 — безкоштовний план Resend на день); решта чекає.
+- **Планувальник** `MailScheduler` (Spring `@Scheduled`, не lazy) працює лише там, де `MAIL_SENDING=on` — у production. На dev (копія бази з реальними адресами) і в тестах листи тільки накопичуються. Перші запуски — через 2–3 хв після старту: старт API не торкається бази.
+- **Тексти** — `messages{,_uk,_pl}.properties`, ключі `mail.*` (`MailText`, `DigestSubject`), мовою кабінету батьків (`wk_parents.lang`), інакше країни (UA → uk, PL → pl), інакше англійською. HTML — одна вузька колонка з inline-стилями, без картинок (`MailHtml`), поруч текстова версія.
+
+## Журнал листування й вхідні листи («📬 Пошта»)
+
+- **`wk_mail_log`**: кожен лист, наш (`out`: тип `MailKind`, від кого, кому, тема, текст, HTML, назви вкладень, id Resend, `sent`/`failed`) і отриманий (`in`). `address` — інша сторона розмови: для пересланого листа з сайту — той, хто писав. Розмова — усі листи з однією адресою; акаунт знаходиться за поштою. Зберігається 24 місяці.
+- **Вхідні** (Resend Inbound): ImprovMX пересилає `hello@pulsarkids.com` у Gmail **і** на адресу отримання Resend (`…@<id>.resend.app`, DNS не потрібен). Resend кличе `POST /api/mail/inbound` (подія `email.received`, підпис Svix — `RESEND_INBOUND_SECRET`, `WebhookSignature`; старші за 5 хв і без підпису відкидаються). Сервер читає сам лист (`GET https://api.resend.com/emails/receiving/{id}`) і кладе його в журнал; той самий лист двічі не зберігається. Файли — лише назви: самі вони в Gmail і 30 днів у Resend. На безкоштовному плані Resend вхідні рахуються в 3000 листів на місяць.
+- **Адмінка «📬 Пошта»** (`/admin/mail`, `MailboxPage`): «💬 Листування» — розмови (адреса, акаунт, остання тема, надіслано/отримано, непрочитані — і лічильник біля розділу), розмова з текстами листів (HTML — у пісочниці `iframe sandbox`, без скриптів і завантажень) і відповідь, що йде з `hello@` і лягає в ту саму розмову; «📤 Черга» — черга дайджестів (колишні «Звіти → Листи»).
+
+### Як підключити вхідні (власнику, один раз)
+
+1. **Resend** → Emails → вкладка **Receiving** → ⋯ → **Receiving address**: скопіювати адресу виду `inbox@<id>.resend.app` (частину до `@` можна будь-яку).
+2. **ImprovMX** (app.improvmx.com → домен `pulsarkids.com` → Aliases): у псевдонімі `hello` поле «Forwards to» — твій Gmail **і** через кому адреса з п. 1. Зберегти. (Якщо тариф не дає двох адрес — написати, зробимо через піддомен.)
+3. **Resend** → **Webhooks** → Add endpoint: `https://api.pulsarkids.com/api/mail/inbound`, подія **email.received** → Create. Скопіювати **Signing secret** (`whsec_…`).
+4. Додати в `.secrets/aws/api.env` рядок `RESEND_INBOUND_SECRET=whsec_…` і задеплоїти змінні: `./scripts/deploy.sh prod env`.
+5. Перевірити: написати лист на `hello@pulsarkids.com` з особистої пошти → за хвилину він в адмінці «📬 Пошта» (і в Gmail, як раніше). У «📤 Черга» видно «📥 Вхідні листи підключено».
+
+## Щотижневий дайджест
+
+- **Коли:** п'ятниця від 18:30 за часовим поясом батьків (`wk_parents.time_zone`; гра передає `Intl…timeZone` після кожного завантаження стану; невідомий — `Europe/Warsaw`). Планувальник проходить кожні 10 хв; `wk_digest_log (parent_id, week_key)` — не більше одного листа за ISO-тиждень.
+- **Що:** блок на кожну дитину, яка колись грала: виконано завдань, зароблено нагород (артефактів), пройдено кроків по галактиках, розпочато нових ігор, перша сімейна ціль. Різниця між тим, що є зараз, і знімком `wk_digest_base` (завдання, артефакти, крок кожної гри), зробленим під час попереднього листа. Нова дитина отримує знімок протягом 10 хв після появи, тож перший лист розповідає справжній тиждень.
+- **Тихий тиждень** — спокійний лист «шлях чекає на продовження», без «маскот сумує» (правило власника про рекламу: без тиску й докорів). Діти, які не грали ніколи, у лист не потрапляють.
+- Правила без Spring — `mail/core/Digest` (коли, який тиждень, яка мова, різниця знімків), тест `mail/MailRulesTest`.
+
+## Підписки й відписка
+
+- `wk_parents.digest_emails`, `marketing_emails` — обидва `true` за замовчуванням, і для старих акаунтів теж (рішення власника 2026-11-20: реальних акаунтів, яких це зачепило б, немає).
+- **Кабінет:** «⚙️ Налаштування акаунта» → «✉️ Розсилка» → `/parents/parent/mail` (`MailPage`) — два перемикачі, кожен зберігається одразу.
+- **Посилання з листа:** `pulsarkids.com/parents/parent/mail?t=<token>` — відкриває ту саму сторінку без входу, адресу замасковано. Токен (`MailTokens`) — `<id>.<HMAC JWT_SECRET>` з окремою метою; він безстроковий і **не є сесією**: відкриває лише перемикачі, ніколи кабінет.
+- **Відписка одним кліком** (Gmail/Yahoo, RFC 8058): заголовки `List-Unsubscribe` / `List-Unsubscribe-Post` → `POST /api/mail/unsubscribe?t=…&kind=digest`.
+
+## Адреси
+
+| Адреса | Хто | Що |
+|---|---|---|
+| `GET/PUT /api/mail/subscriptions[?t=]` | сесія батьків або токен листа (дитяча сесія — лише `timeZone`) | `{ email, digest, marketing, timeZone }` |
+| `POST /api/mail/unsubscribe?t=&kind=` | поштовий клієнт | вимкнути цей вид листів |
+| `POST /api/mail/unsubscribe?e=&s=` | поштовий клієнт або сторінка `/parent/mail?e=&s=` | адреса, що не є акаунтом (запрошена родина), більше не отримує листів (`wk_mail_suppressed`) |
+| `POST /api/mail/inbound` | Resend (підпис Svix) | вхідний лист → журнал |
+| `GET/POST /api/admin/mail` | `x-admin-key` | черга (`GET`), розмови (`?part=threads`), розмова (`?address=`); `preview`, `retry`, `answer` (відповідь із `hello@`), `read` |
+
+Адмінка: «📬 Пошта» → «📤 Черга» (`MailOutboxPage`).
+
+## Змінні середовища
+
+`RESEND_API_KEY` (без нього листи чекають), `MAIL_FROM` (відправник листів родинам; без неї `Pulsar Kids <hello@pulsarkids.com>`), `RESEND_INBOUND_SECRET` (вхідні), `FEEDBACK_FROM` (пересилання власнику), `FEEDBACK_TO` (куди перегляд дайджесту й пересилання), `PARENTS_URL` (адреса кабінету в листах; без неї — `https://pulsarkids.com/parents`), **`MAIL_SENDING=on`** (лише production), `MAIL_DAILY_LIMIT` (100).
+
+## Що далі
+
+- Реферальні запрошення вже йдуть цією чергою (`MailKind.REFERRAL`, `referrals.md`).
+- Web-Push батькам — `docs/future/architecture/web-push.md`.
+
+Тест-кейси: `docs/test-cases/parents/mail.md` (TC-MAIL-001…010). Тести: `ApiTest.theWeeklyDigestTellsTheWeekOnFridayEveningOnceAndCanBeSwitchedOff`, `ApiTest.aLetterToHelloIsKeptInItsConversationAndTheOwnerAnswersFromHello`, `mail/MailRulesTest`.

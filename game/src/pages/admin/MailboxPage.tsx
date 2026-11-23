@@ -174,7 +174,7 @@ function Threads({ adminKey }: { adminKey: string }) {
 /**
  * «📬 Пошта» (`/admin/mail`): every letter of ours (the journal `wk_mail_log`, written by `MailSender`) and every letter
  * to hello@ (Resend Inbound), as conversations per address, with an answer from hello@; and the outbox of the
- * weekly digests. Backend `mail/`, `Docs/architecture/emails.md`.
+ * weekly digests. Backend `mail/`, `docs/architecture/emails.md`.
  */
 export function MailboxPage({ adminKey }: { adminKey: string }) {
   return (

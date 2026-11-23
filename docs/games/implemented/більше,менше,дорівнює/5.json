@@ -1,0 +1,681 @@
+## Рівень 4 — Двоцифрові числа від 20 до 100 (завдання T0023–T0028)
+
+[
+  {
+    "id": "T0023",
+    "key": "compare:2digit:45-32",
+    "level": 4,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй числа: 45 ___ 32",
+      "en": "Compare numbers: 45 ___ 32",
+      "pl": "Porównaj liczby: 45 ___ 32"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Спершу подивись на десятки: 4 десятки чи 3 десятки більше?",
+          "en": "Look at the tens first: is 4 tens or 3 tens larger?",
+          "pl": "Najpierw spójrz na dziesiątki: czy 4 dziesiątki czy 3 dziesiątki to więcej?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Оскільки 4 десятки більше за 3 десятки, то 45 більше за 32.",
+          "en": "Since 4 tens is greater than 3 tens, 45 is greater than 32.",
+          "pl": "Ponieważ 4 dziesiątki to więcej niż 3 dziesiątki, 45 jest większe niż 32."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "45 більше за 32, обирай знак >.",
+          "en": "45 is greater than 32, choose >.",
+          "pl": "45 jest większe niż 32, wybierz znak >."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0024",
+    "key": "compare:2digit:70-70",
+    "level": 4,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 70 ___ 70",
+      "en": "Compare: 70 ___ 70",
+      "pl": "Porównaj: 70 ___ 70"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Чи бачиш ти якусь різницю між цими числами?",
+          "en": "Do you see any difference between these numbers?",
+          "pl": "Czy widzisz jakąś różnicę między tymi liczbami?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Обидва числа — це сім десятків. Вони рівні.",
+          "en": "Both numbers are seven tens. They are equal.",
+          "pl": "Obie liczby to siedem dziesiątek. Są równe."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "70 дорівнює 70, тисни знак =.",
+          "en": "70 equals 70, press =.",
+          "pl": "70 równa się 70, naciśnij =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0025",
+    "key": "compare:2digit:89-91",
+    "level": 4,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Який знак треба поставити? 89 ___ 91",
+      "en": "Which sign should be placed? 89 ___ 91",
+      "pl": "Jaki znak należy postawić? 89 ___ 91"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "У числі 89 вісім десятків, а в 91 — дев'ять.",
+          "en": "There are eight tens in 89, and nine in 91.",
+          "pl": "W liczbie 89 jest osiem dziesiątek, a w 91 — dziewięć."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Оскільки 8 десятків менше за 9 десятків, 89 менше за 91.",
+          "en": "Since 8 tens is less than 9 tens, 89 is less than 91.",
+          "pl": "Ponieważ 8 dziesiątek to mniej niż 9 dziesiątek, 89 jest mniejsze niż 91."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lt",
+        "text": {
+          "uk": "89 менше за 91, вибирай знак <.",
+          "en": "89 is less than 91, choose <.",
+          "pl": "89 jest mniejsze niż 91, wybierz <."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0026",
+    "key": "compare:2digit:54-45",
+    "level": 4,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Уважно порівняй: 54 ___ 45",
+      "en": "Compare carefully: 54 ___ 45",
+      "pl": "Uważnie porównaj: 54 ___ 45"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Тут однакові цифри, але на різних місцях. Де більше десятків?",
+          "en": "These have the same digits but in different places. Which has more tens?",
+          "pl": "Mają te same cyfry, ale na różnych miejscach. Gdzie jest więcej dziesiątek?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "5 десятків більше за 4 десятки. Тому 54 більше за 45.",
+          "en": "5 tens is greater than 4 tens. Therefore, 54 is greater than 45.",
+          "pl": "5 dziesiątek to więcej niż 4 dziesiątki. Dlatego 54 jest większe niż 45."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "54 більше за 45, натисни >.",
+          "en": "54 is greater than 45, press >.",
+          "pl": "54 jest większe niż 45, naciśnij >."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0027",
+    "key": "compare:2digit:99-100",
+    "level": 4,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 99 ___ 100",
+      "en": "Compare: 99 ___ 100",
+      "pl": "Porównaj: 99 ___ 100"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Скільки цифр у кожному числі?",
+          "en": "How many digits are in each number?",
+          "pl": "Ile cyfr ma każda liczba?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "100 — це перше трицифрове число. Воно більше за будь-яке двоцифрове, як-от 99.",
+          "en": "100 is the first three-digit number. It's larger than any two-digit number like 99.",
+          "pl": "100 to pierwsza liczba trzycyfrowa. Jest większa niż jakakolwiek dwucyfrowa, np. 99."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lt",
+        "text": {
+          "uk": "99 менше за 100, обери знак <.",
+          "en": "99 is less than 100, choose <.",
+          "pl": "99 jest mniejsze niż 100, wybierz <."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0028",
+    "key": "compare:2digit:21-12",
+    "level": 4,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 21 ___ 12",
+      "en": "Compare: 21 ___ 12",
+      "pl": "Porównaj: 21 ___ 12"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Порівняй десятки в цих числах.",
+          "en": "Compare the tens in these numbers.",
+          "pl": "Porównaj dziesiątki w tych liczbach."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "У числі 21 є 2 десятки, а в 12 — лише 1 десяток.",
+          "en": "In the number 21 there are 2 tens, and in 12 there is only 1 ten.",
+          "pl": "W liczbie 21 są 2 dziesiątki, a w 12 tylko 1 dziesiątka."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "21 більше за 12, обирай >.",
+          "en": "21 is greater than 12, choose >.",
+          "pl": "21 jest większe niż 12, wybierz >."
+        }
+      }
+    ]
+  }
+]
+
+## Рівень 5 — Знайомство з нестрогими знаками (≥ та ≤) (завдання T0029–T0034)
+
+[
+  {
+    "id": "T0029",
+    "key": "compare:gte:intro:50-50",
+    "level": 5,
+    "category": "inequalities-intro",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Обери знак «більше або дорівнює» (≥) для цих чисел: 50 ___ 50",
+      "en": "Choose the 'greater than or equal to' sign (≥) for these numbers: 50 ___ 50",
+      "pl": "Wybierz znak 'większe lub równe' (≥) dla tych liczb: 50 ___ 50"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gte"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "У цьому завданні ми вчимося використовувати новий знак: ≥.",
+          "en": "In this task, we are learning to use a new sign: ≥.",
+          "pl": "W tym zadaniu uczymy się używać nowego znaku: ≥."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Знак ≥ містить лінію знизу, що означає «або дорівнює». Оскільки 50 дорівнює 50, цей знак підходить ідеально.",
+          "en": "The ≥ sign has a line underneath, meaning 'or equal'. Since 50 equals 50, this sign fits perfectly.",
+          "pl": "Znak ≥ ma pod spodem kreskę, co oznacza 'lub równe'. Ponieważ 50 równa się 50, ten znak idealnie pasuje."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gte",
+        "text": {
+          "uk": "Тисни знак ≥.",
+          "en": "Press the ≥ sign.",
+          "pl": "Naciśnij znak ≥."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0030",
+    "key": "compare:lte:intro:30-40",
+    "level": 5,
+    "category": "inequalities-intro",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Обери нестрогий знак «менше або дорівнює» (≤), якщо він підходить: 30 ___ 40",
+      "en": "Choose the non-strict sign 'less than or equal to' (≤) if it fits: 30 ___ 40",
+      "pl": "Wybierz znak 'mniejsze lub równe' (≤), jeśli pasuje: 30 ___ 40"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lte"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Згадай, що знак ≤ означає, що перше число може бути меншим за друге, або таким самим.",
+          "en": "Remember that the ≤ sign means the first number can be smaller than or equal to the second.",
+          "pl": "Pamiętaj, że znak ≤ oznacza, że pierwsza liczba może być mniejsza lub równa drugiej."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "30 менше за 40. Отже, умова «менше або дорівнює» виконується.",
+          "en": "30 is less than 40. Therefore, the 'less than or equal to' condition is met.",
+          "pl": "30 jest mniejsze niż 40. Zatem warunek 'mniejsze lub równe' jest spełniony."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lte",
+        "text": {
+          "uk": "30 ≤ 40 є правильним, обирай ≤.",
+          "en": "30 ≤ 40 is correct, choose ≤.",
+          "pl": "30 ≤ 40 jest poprawne, wybierz ≤."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0031",
+    "key": "compare:gte:intro:85-80",
+    "level": 5,
+    "category": "inequalities-intro",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Знайди знак «більше або дорівнює» для чисел: 85 ___ 80",
+      "en": "Find the 'greater than or equal to' sign for the numbers: 85 ___ 80",
+      "pl": "Znajdź znak 'większe lub równe' dla liczb: 85 ___ 80"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gte"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Чи є 85 більшим або таким самим, як 80?",
+          "en": "Is 85 greater than or equal to 80?",
+          "pl": "Czy 85 jest większe lub równe 80?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "85 більше за 80, отже твердження 85 ≥ 80 є абсолютно правильним.",
+          "en": "85 is greater than 80, so the statement 85 ≥ 80 is absolutely correct.",
+          "pl": "85 jest większe niż 80, więc stwierdzenie 85 ≥ 80 jest całkowicie poprawne."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gte",
+        "text": {
+          "uk": "Вибирай знак ≥.",
+          "en": "Select the ≥ sign.",
+          "pl": "Wybierz znak ≥."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0032",
+    "key": "compare:lte:intro:22-22",
+    "level": 5,
+    "category": "inequalities-intro",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Який знак означає «менше або дорівнює»? 22 ___ 22",
+      "en": "Which sign means 'less than or equal to'? 22 ___ 22",
+      "pl": "Który znak oznacza 'mniejsze lub równe'? 22 ___ 22"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lte"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Шукай знак < з рискою внизу.",
+          "en": "Look for the < sign with a line underneath.",
+          "pl": "Szukaj znaku < z kreską na dole."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Оскільки 22 дорівнює 22, знак ≤ підходить.",
+          "en": "Since 22 equals 22, the ≤ sign is appropriate.",
+          "pl": "Ponieważ 22 równa się 22, znak ≤ jest odpowiedni."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lte",
+        "text": {
+          "uk": "Обирай знак ≤.",
+          "en": "Choose the ≤ sign.",
+          "pl": "Wybierz znak ≤."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0033",
+    "key": "compare:lte:intro:75-90",
+    "level": 5,
+    "category": "inequalities-intro",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Постав нестрогий знак: 75 ___ 90",
+      "en": "Place the non-strict sign: 75 ___ 90",
+      "pl": "Wstaw znak nierówności: 75 ___ 90"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lte"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "75 менше за 90. Який знак із рискою підійде: ≥ чи ≤?",
+          "en": "75 is less than 90. Which sign with a line fits: ≥ or ≤?",
+          "pl": "75 to mniej niż 90. Który znak z kreską pasuje: ≥ czy ≤?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Знак ≤ означає «менше або дорівнює». Це правильно для 75 і 90.",
+          "en": "The ≤ sign means 'less than or equal to'. This is true for 75 and 90.",
+          "pl": "Znak ≤ oznacza 'mniejsze lub równe'. To prawda dla 75 i 90."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lte",
+        "text": {
+          "uk": "75 ≤ 90, обирай ≤.",
+          "en": "75 ≤ 90, choose ≤.",
+          "pl": "75 ≤ 90, wybierz ≤."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0034",
+    "key": "compare:gte:intro:60-60",
+    "level": 5,
+    "category": "inequalities-intro",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Постав знак «більше або дорівнює»: 60 ___ 60",
+      "en": "Place the 'greater than or equal to' sign: 60 ___ 60",
+      "pl": "Wstaw znak 'większe lub równe': 60 ___ 60"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gte"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Шукай знак > з рискою знизу.",
+          "en": "Look for the > sign with a line underneath.",
+          "pl": "Szukaj znaku > z kreską na dole."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Оскільки 60 дорівнює 60, твердження 60 ≥ 60 є правильним.",
+          "en": "Since 60 equals 60, the statement 60 ≥ 60 is true.",
+          "pl": "Ponieważ 60 równa się 60, stwierdzenie 60 ≥ 60 jest prawdziwe."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gte",
+        "text": {
+          "uk": "Обирай знак ≥.",
+          "en": "Choose the ≥ sign.",
+          "pl": "Wybierz znak ≥."
+        }
+      }
+    ]
+  }
+]

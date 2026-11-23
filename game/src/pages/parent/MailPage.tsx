@@ -15,7 +15,7 @@ const LINK_PARAM = 't';
  * «Розсилка» (spec v2.0 §1.3) — which letters the parent gets: the weekly digest of the children's progress and the
  * news. Every letter's «Відписатися» leads here with its own token (`?t=…`), so the page opens with no sign-in and
  * shows only these switches (the address masked); a signed-in parent reaches it from the cabinet. Each switch is
- * saved at once (backend `mail/`, `Docs/architecture/emails.md`).
+ * saved at once (backend `mail/`, `docs/architecture/emails.md`).
  */
 export function MailPage() {
   const query = useMemo(() => new URLSearchParams(window.location.search), []);

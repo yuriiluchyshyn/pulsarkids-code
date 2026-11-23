@@ -1,7 +1,7 @@
 /**
  * Thin fetch wrapper around the Pulsar Kids API.
  *
- * The API is a service of its own (`backend/`, Java). The production build
+ * The API is a service of its own (`api/`, Java). The production build
  * calls it at its own address (`VITE_API_URL`, filled in by vite.config.ts).
  * Everywhere else the base URL is empty and requests go to `/api/...` on the
  * page's own origin, which passes them on: the Vite dev server to the backend

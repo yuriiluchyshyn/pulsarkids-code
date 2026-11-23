@@ -1,6 +1,6 @@
 /**
  * Helpers for the pools of "what happens next" texts a task tells after it is
- * solved (`TaskInstance.outro`). Rule of thumb (docs/level-design.md): every
+ * solved (`TaskInstance.outro`). Rule of thumb (../docs/architecture/game-code-implementation/level-design.md): every
  * task should have at least ten, so replaying it brings a new story.
  */
 

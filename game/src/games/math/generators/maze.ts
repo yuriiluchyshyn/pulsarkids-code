@@ -11,7 +11,7 @@ import { rewardForStep } from '../difficulty';
 
 /**
  * «Числовий лабіринт»: run across the grid stepping only on cells that fit the rule. 200 steps
- * (`Docs/games/implemented/числовий_лабіринт`), the rule changing block by block — the grid of difficulty of the
+ * (`docs/games/implemented/числовий_лабіринт`), the rule changing block by block — the grid of difficulty of the
  * TRS of 27 October 2026 (§2.2): one-step sums within 20 first, the times table next, both signs in one line
  * after that, and brackets and numbers past 100 only at the very top:
  *

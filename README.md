@@ -24,7 +24,7 @@ cd app
 npm install
 npm run dev:game   # гра: http://localhost:4321 (host увімкнено)
 npm run dev:site   # сайт: http://localhost:4322
-npm run build      # продакшн-збірка обох (game/dist, site/dist)
+npm run build      # продакшн-збірка обох (game/dist, website/dist)
 npm test           # тести всіх частин
 ```
 
@@ -34,7 +34,7 @@ npm test           # тести всіх частин
 (`./scripts/deploy.sh` питає, що пушити):
 
 ```
-site/        публічний сайт (pulsarkids.com): свої стилі, скрипти, тексти й переклади
+website/        публічний сайт (pulsarkids.com): свої стилі, скрипти, тексти й переклади
 game/        гра: панель дитини, кабінет батьків, адмін-панель та API (play.* / parents.*)
 packages/    лише те, чим користуються обоє
   i18n/      рушій перекладів (без текстів і без переліку мов)
@@ -42,7 +42,7 @@ packages/    лише те, чим користуються обоє
   brand/     іконки й кольори нічного неба
 ```
 
-Подробиці — у `CLAUDE.md` та `docs/architecture.md`. Решта цього файла описує
+Подробиці — у `CLAUDE.md` та `../docs/architecture/game-code-implementation/game-architecture.md`. Решта цього файла описує
 ранній POC гри; шляхи `src/…` нижче — усередині `game/`.
 
 ### Перевірка на мобільному

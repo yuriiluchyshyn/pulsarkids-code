@@ -2,7 +2,7 @@
  * Every event the site and the game count, and every detail one may carry.
  * The API forwards the game's events to Google Analytics only when both the
  * name and each detail are on these lists — its own copy is
- * `backend/…/model/AnalyticsEvent.java` and `AnalyticsParam.java`; a new event
+ * `api/…/model/AnalyticsEvent.java` and `AnalyticsParam.java`; a new event
  * or detail is added in both places.
  *
  * Nothing here may name a person: no names, nicknames, e-mail addresses or ids

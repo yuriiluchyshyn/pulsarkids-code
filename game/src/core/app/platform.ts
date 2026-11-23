@@ -2,7 +2,7 @@
  * What the game runs on, found out once at start-up and written on `<html>`
  * (`data-os`, `data-browser`, `data-perf`) so a stylesheet can ask too.
  *
- * The rules of what to do with it are in `docs/browser-support.md`. In short:
+ * The rules of what to do with it are in `../docs/architecture/game-code-implementation/browser-support.md`. In short:
  * a rule that can hold for every device is written for every device; only what
  * a weaker device cannot afford — a sky that twinkles over the whole screen, a
  * blur behind a card, a crowd of particles — is keyed off `data-perf='lite'`.

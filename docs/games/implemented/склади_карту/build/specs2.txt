@@ -1,0 +1,423 @@
+# Stages 2–4 (tasks T0047–T0124). Format: see specs1.txt.
+
+= four_big_continents -170,-58,180,80
+north_america K:na
+south_america K:sa
+eurasia K:eurasia
+africa K:af
+
+= world_four_quadrants world
+quad_nw B:-180,0,-25,90
+quad_sw B:-180,-90,-25,0
+quad_ne B:-25,0,180,90
+quad_se B:-25,-90,180,0
+
+= four_continents_peaks -170,-58,180,80
+peak_denali P:-151,63.1
+peak_aconcagua P:-70,-32.7
+peak_everest P:86.9,28
+peak_kilimanjaro P:37.4,-3.1
+
+= four_continents_deserts -170,-58,180,80
+desert_mojave P:-116,35
+desert_atacama P:-69.5,-24
+desert_sahara G:SAHARA
+desert_gobi G:GOBI DESERT
+
+= four_continents_rivers -170,-58,180,80
+river_mississippi R:Mississippi
+river_amazon R:Amazonas
+river_nile R:Nile
+river_yangtze R:Chang Jiang
+
+= four_continents_with_islands -170,-58,180,84
+na_with_greenland U:K:na|C:GL
+sa_with_falklands K:sa
+eurasia_with_japan_uk K:eurasia
+africa_with_madagascar K:af
+
+= aus_tas_nz_three 110,-50,180,-8
+australia_main C:AU@134,-25
+tasmania_island C:AU@146.5,-42
+new_zealand_islands C:NZ
+
+= nz_cook_strait 164,-48,180,-34
+nz_north C:NZ@175.5,-38.5
+cook_strait W@174.6,-41.4
+nz_south C:NZ@170.5,-44
+
+= oceania_three_regions 125,-50,250,25
+micronesia_zone B:130,0,180,20
+melanesia_zone B:140,-25,180,0
+polynesia_triangle B:180,-45,250,22
+
+= torres_strait_map 135,-16,152,-2
+new_guinea_north A@143,-6
+torres_strait W@142.5,-10
+cape_york_south C:AU@142,-14
+
+= polynesia_trio_islands 175,-23,191,-12
+fiji_islands C:FJ
+samoa_islands C:WS
+tonga_islands C:TO
+
+= australia_two_oceans 90,-50,175,-5
+indian_west_aus W@100,-30
+australia_center C:AU
+pacific_east_aus W@165,-30
+
+= world_six_continents world
+north_america K:na
+south_america K:sa
+eurasia K:eurasia
+africa K:af
+australia C:AU
+antarctica K:an
+
+= pacific_centered_six world center=150
+eurasia K:eurasia
+africa K:af
+australia C:AU
+north_america K:na
+south_america K:sa
+antarctica K:an
+
+= pangaea_six_pieces world
+north_america K:na
+south_america K:sa
+eurasia K:eurasia
+africa K:af
+australia C:AU
+antarctica K:an
+
+= world_grid_six_continents world
+north_america K:na
+south_america K:sa
+eurasia K:eurasia
+africa K:af
+australia C:AU
+antarctica K:an
+
+= three_warm_oceans world center=-150
+pacific_ocean M:North Pacific Ocean|M:South Pacific Ocean
+atlantic_ocean M:North Atlantic Ocean|M:South Atlantic Ocean
+indian_ocean M:Indian Ocean
+
+= gulf_stream_route -100,10,20,72
+gulf_mexico_start M:Gulf of Mexico
+mid_atlantic_stream W@-50,40
+europe_north_drift W@-10,60
+
+= indian_ocean_parts 40,-45,110,28
+arabian_sea M:Arabian Sea
+bay_of_bengal M:Bay of Bengal
+indian_open W@75,-20
+
+= pacific_three_zones world center=-170
+pacific_west W@140,0
+pacific_center W@-170,0
+pacific_east W@-110,0
+
+= atlantic_floor_three -80,-50,20,60
+atlantic_west_basin W@-50,10
+mid_atlantic_ridge W@-28,10
+atlantic_east_basin W@-20,10
+
+= ocean_depth_layers scene
+sunlit_zone S@50,16
+twilight_zone S@50,50
+abyss_zone S@50,84
+
+= polar_oceans_with_atlantic world
+arctic_ocean_top M:Arctic Ocean
+atlantic_middle_belt M:North Atlantic Ocean|M:South Atlantic Ocean
+southern_ocean_bottom M:Southern Ocean
+
+= south_pole_ring scene
+antarctica_core ring:0,20
+iceberg_belt ring:20,31
+southern_ocean_ring ring:31,46
+
+= arctic_three_seas -170,62,70,86
+beaufort_sea M:Beaufort Sea
+greenland_sea M:Greenland Sea
+barents_sea M:Barents Sea
+
+= canada_arctic_waters -100,48,-40,80
+hudson_bay M:Hudson Bay
+baffin_bay M:Baffin Bay
+labrador_sea M:Labrador Sea
+
+= antarctica_two_seas -180,-90,180,-55
+weddell_sea M:Weddell Sea
+antarctica_land K:an
+ross_sea M:Ross Sea
+
+= arctic_route_three 0,62,190,84
+route_west_eu M:Barents Sea
+route_center_siberia M:Kara Sea|M:Laptev Sea
+route_east_bering M:East Siberian Sea|M:Chukchi Sea
+
+= europe_three_seas -12,28,45,68
+baltic_sea M:Baltic Sea
+mediterranean_sea M:Mediterranean Sea
+black_sea M:Black Sea
+
+= black_azov_ukraine 27,40,42,48
+black_sea_main M:Black Sea
+kerch_strait P:36.5,45.3
+azov_sea_small M:Sea of Azov
+
+= scandinavia_seas_three -12,50,32,72
+north_sea M:North Sea
+norwegian_sea M:Norwegian Sea
+baltic_sea_east M:Baltic Sea
+
+= italy_three_seas 6,36,21,46
+tyrrhenian_sea M:Tyrrhenian Sea
+adriatic_sea M:Adriatic Sea
+ionian_sea M:Ionian Sea
+
+= aegean_marmara_black_chain 22,35,34,44
+aegean_sea M:Aegean Sea
+marmara_sea M:Sea of Marmara
+black_sea_corner M:Black Sea
+
+= gibraltar_strait_water -9,34.5,-2,37.5
+atlantic_entry W@-7.5,36
+gibraltar_neck W@-5.6,35.95
+alboran_med W@-3.5,36
+
+= four_tropical_seas -100,-30,170,35
+caribbean_sea M:Caribbean Sea
+red_sea M:Red Sea
+persian_gulf M:Persian Gulf
+coral_sea M:Coral Sea
+
+= caribbean_basin_four -98,8,-60,31
+gulf_of_mexico M:Gulf of Mexico
+caribbean_basin M:Caribbean Sea
+yucatan_peninsula C:MX@-89,20
+cuba_island C:CU
+
+= se_asia_four_seas 88,-10,140,30
+andaman_sea M:Andaman Sea
+south_china_sea M:South China Sea
+java_sea M:Java Sea
+philippine_sea M:Philippine Sea
+
+= arabia_four_waters 30,8,62,32
+red_sea_west M:Red Sea
+gulf_of_aden M:Gulf of Aden
+arabian_sea_south M:Arabian Sea
+persian_gulf_east M:Persian Gulf
+
+= sargasso_sea_currents -90,10,-5,45
+sargasso_center M:Sargasso Sea
+gulf_stream_west W@-75,33
+north_equatorial_south W@-50,15
+canary_east W@-20,28
+
+= east_asia_four_seas 115,22,160,62
+okhotsk_sea M:Sea of Okhotsk
+sea_of_japan M:Sea of Japan
+yellow_sea M:Yellow Sea
+east_china_sea M:East China Sea
+
+= suez_canal_map 30.5,28.5,34.5,32.5
+med_port_said W@32.3,32
+suez_canal_line P:32.35,30.6
+red_sea_suez W@33.2,29
+
+= panama_canal_detail -80.2,8.8,-79.4,9.5
+atlantic_locks P:-79.92,9.27
+gatun_lake_center P:-79.85,9.15
+pacific_locks P:-79.6,8.98
+
+= kiel_canal_map 7,53,12.5,56
+north_sea_kiel M:North Sea
+kiel_canal_cut P:9.6,54.2
+baltic_sea_kiel M:Baltic Sea
+
+= corinth_canal_map 22,37.4,23.8,38.4
+ionian_gulf_west W@22.5,38.15
+corinth_cut P:22.96,37.93
+aegean_gulf_east W@23.4,37.7
+
+= malacca_strait_map 94,-3,106,9
+malay_peninsula A@101.5,5
+malacca_water M:Strait of Malacca
+sumatra_island A@100,0
+
+= magellan_strait_three -76,-56,-66,-51
+magellan_atlantic W@-68,-52.5
+magellan_middle P:-71.5,-53.6
+magellan_pacific W@-75,-53
+
+= three_famous_islands -75,-30,55,84
+greenland_slot C:GL
+britain_slot C:GB
+madagascar_slot C:MG
+
+= sunda_three_islands 94,-10,120,8
+sumatra_west C:ID@101,0
+borneo_north A@114,1
+java_south C:ID@110,-7.3
+
+= british_isles_three -11,50,2,59
+ireland_west C:IE
+irish_sea_mid W@-4.8,53.8
+great_britain_east C:GB@-1.5,53
+
+= canadian_arctic_three -125,60,-60,84
+victoria_island C:CA@-110,71
+ellesmere_island C:CA@-80,80
+baffin_island C:CA@-71,69
+
+= asia_three_coastal_islands 78,4,124,27
+sri_lanka C:LK
+hainan_island C:CN@109.7,19.2
+taiwan_island C:TW
+
+= med_three_islands 7.5,36.5,16,43.2
+corsica_north C:FR@9,42.1
+sardinia_west C:IT@9,40
+sicily_south C:IT@14.2,37.5
+
+= four_volcanic_islands world center=170
+hawaii_pacific P:-156,20
+iceland_atlantic C:IS
+japan_arc C:JP
+indonesia_arc C:ID
+
+= japan_four_islands 128,30,146,46
+hokkaido C:JP@143,43.3
+honshu C:JP@138,36.5
+shikoku C:JP@133.5,33.7
+kyushu C:JP@130.8,32.5
+
+= hawaii_four_islands -160.5,18.8,-154.6,22.4
+kauai C:US@-159.5,22.05
+oahu C:US@-158,21.45
+maui C:US@-156.3,20.8
+hawaii_big C:US@-155.5,19.6
+
+= galapagos_four_islands -92,-1.5,-89,0.6
+fernandina C:EC@-91.55,-0.37
+isabela C:EC@-91.1,-0.8
+santa_cruz C:EC@-90.35,-0.65
+san_cristobal C:EC@-89.45,-0.85
+
+= canary_four_islands -18.5,27.5,-13,29.5
+tenerife C:ES@-16.6,28.3
+gran_canaria C:ES@-15.6,27.95
+fuerteventura C:ES@-14,28.4
+lanzarote C:ES@-13.65,29.05
+
+= philippines_four_parts 116,5,127,19
+luzon_north C:PH@121,16
+palawan_west C:PH@118.5,9.6
+visayas_center C:PH@123.5,10.8
+mindanao_south C:PH@125,7.5
+
+= europe_four_peninsulas -11,35,32,71
+scandinavian A@15,64
+iberian A@-4,40
+apennine A@13,42.5
+balkan A@22,42
+
+= north_europe_peninsulas 4,53,42,71
+jutland_pen A@9.2,56
+scandinavia_pen A@16,63
+kola_pen A@36,67.8
+baltic_sea_slot M:Baltic Sea
+
+= crimea_peninsula_four 31.5,43.8,38,46.8
+crimea_steppe C:UA@34,45.6
+crimea_mountains C:UA@34.3,44.65
+black_sea_crimea M:Black Sea
+azov_sea_crimea M:Sea of Azov
+
+= greece_peloponnese_four 19.5,36,26,41
+mainland_greece C:GR@22,39.5
+peloponnese_hand C:GR@22.2,37.5
+ionian_left M:Ionian Sea
+aegean_right M:Aegean Sea
+
+= west_europe_peninsulas -11,35,6,50
+iberian_body A@-4,40
+pyrenees_neck G:PYRENEES
+brittany_nose A@-3,48.2
+biscay_bay M:Bay of Biscay
+
+= italy_boot_four_parts 6,36.5,19,47.2
+italy_alps C:IT@10,46.3
+italy_north C:IT@10.5,45
+italy_center C:IT@12.5,42.5
+italy_heel_toe C:IT@16.5,39.5
+
+= asia_three_peninsulas 33,0,110,33
+arabian_pen A@46,23
+hindustan_pen A@78,17
+indochina_pen A@103,15
+
+= korea_peninsula_three 118,32,136,43
+yellow_sea_left M:Yellow Sea
+korea_land U:C:KR|C:KP
+japan_sea_right M:Sea of Japan
+
+= anatolia_three_parts 25,33,45,44
+black_sea_top M:Black Sea
+anatolia_land C:TR
+med_sea_bottom M:Mediterranean Sea
+
+= kamchatka_three_parts 145,48,170,63
+okhotsk_left M:Sea of Okhotsk
+kamchatka_spine C:RU@159,56
+pacific_right W@166,52
+
+= indochina_malay_three 92,0,112,24
+indochina_body A@104,17
+gulf_thailand M:Gulf of Thailand
+malay_tail A@101.5,5
+
+= india_triangle_three 68,7,90,26
+western_ghats C:IN@74.5,16
+deccan_center C:IN@78,18
+eastern_ghats C:IN@81.5,17
+
+= greater_antilles_four -86,16,-64,24
+cuba_arc C:CU
+jamaica_arc C:JM
+hispaniola_arc U:C:HT|C:DO
+puerto_rico_arc C:PR
+
+= florida_bahamas_four -84,23.5,-76,28.5
+florida_pen C:US@-81.4,27.5
+grand_bahama C:BS@-78.4,26.6
+andros_island C:BS@-77.9,24.4
+nassau_island C:BS@-77.35,25.05
+
+= aleutian_arc_four -178,50,-156,58
+alaska_pen_east C:US@-158,57
+unimak_island C:US@-164.2,54.7
+unalaska_island C:US@-166.6,53.85
+adak_west C:US@-176.6,51.85
+
+= cyclades_four_islands 24.8,36.2,26,37.6
+delos_center P:25.27,37.4
+paros_west P:25.15,37.06
+naxos_east P:25.45,37.05
+santorini_south P:25.43,36.4
+
+= maldives_four_atolls 72,-1,74.5,7.5
+north_atoll P:73.1,6.5
+west_atoll_ring P:72.85,3.9
+male_atoll_east P:73.5,4.2
+south_addu_atoll P:73.15,-0.6
+
+= indian_west_four_islands 40,-23,60,-2
+seychelles_north P:55.5,-4.6
+comoros_channel P:43.5,-11.8
+reunion_south_west P:55.5,-21.1
+mauritius_south_east P:57.6,-20.2

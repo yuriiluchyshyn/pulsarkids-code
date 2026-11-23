@@ -1,5 +1,5 @@
 /**
- * What the game counts, and where it goes (`docs/analytics.md`).
+ * What the game counts, and where it goes (`../docs/architecture/website-code-implementation/analytics.md`).
  *
  * The code calls `track(AnalyticsEvent.X, { … })` wherever something happens;
  * which trackers hear it is decided in ONE file — `trackers.ts` — and they are

@@ -1,5 +1,5 @@
 // The pack of «Математичні ваги» — the JSON its planning script writes
-// (`Docs/games/implemented/математичні_ваги/pack/balance.json`: 240 levels of five new tasks and their five twins,
+// (`docs/games/implemented/математичні_ваги/pack/balance.json`: 240 levels of five new tasks and their five twins,
 // each a row `kind|left|right|answer`) — carried into the code.
 //
 //   node scripts/balance.mjs import <pack.json>

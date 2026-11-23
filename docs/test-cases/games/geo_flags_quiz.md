@@ -2,7 +2,7 @@
 
 Область: games
 Код: `game/src/games/geography/tasks.ts`, `game/src/games/geography/content/flagDesign.ts`, `game/src/components/templates/GridChoiceLayout.tsx`
-Опис: `Docs/games/implemented/вгадай_прапор/README.md`
+Опис: `docs/games/implemented/вгадай_прапор/README.md`
 
 ## TC-FLAGS-001 — перші дві підказки — столиця, потім материк і мова; усі 6 лишаються
 
@@ -131,7 +131,7 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-12 | TC-FLAGS-001…003 | створено | `Docs/old/2026-11-12/1/PRD Update v4.1_ Game Shop, Flags Loop & Global Tap-to-Read.md` |
-| 2026-11-13 | TC-FLAGS-004 | створено: прапор без озвучки | `Docs/old/2026-11-13/1/` (скріншоти IMG_2445–2449) |
-| 2026-11-20 | TC-FLAGS-001 | змінено: підказки — столиця, материк, мова | `Docs/old/2026-11-20/prd_game_spec_v2_5_wonderkids.md` |
-| 2026-11-20 | TC-FLAGS-005…009 | створено: зворотне завдання, серії, 210 кроків, факти про столиці | `Docs/old/2026-11-20/prd_game_spec_v2_5_wonderkids.md` |
+| 2026-11-12 | TC-FLAGS-001…003 | створено | `docs/archive/2026-11-12/1/PRD Update v4.1_ Game Shop, Flags Loop & Global Tap-to-Read.md` |
+| 2026-11-13 | TC-FLAGS-004 | створено: прапор без озвучки | `docs/archive/2026-11-13/1/` (скріншоти IMG_2445–2449) |
+| 2026-11-20 | TC-FLAGS-001 | змінено: підказки — столиця, материк, мова | `docs/archive/2026-11-20/prd_game_spec_v2_5_wonderkids.md` |
+| 2026-11-20 | TC-FLAGS-005…009 | створено: зворотне завдання, серії, 210 кроків, факти про столиці | `docs/archive/2026-11-20/prd_game_spec_v2_5_wonderkids.md` |

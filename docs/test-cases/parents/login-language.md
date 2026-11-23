@@ -2,7 +2,7 @@
 
 Область: parents
 Код: `game/src/pages/auth/LoginLangSwitch.tsx`, `game/src/core/translator/deviceLang.ts`, `game/src/pages/auth/Auth0Login.tsx`, `../scripts/auth0/emails/` (листи), `../scripts/auth0/actions/remember-lang.js`, `../scripts/auth0/login-page.liquid`
-Опис: `app/CLAUDE.md` → «Accounts», «Languages and texts»
+Опис: `CLAUDE.md` → «Accounts», «Languages and texts»
 
 ## TC-LOGINLANG-001 — мову сторінки входу дитини можна змінити
 

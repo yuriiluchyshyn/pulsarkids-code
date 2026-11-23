@@ -1,0 +1,349 @@
+# Stages 5–6 (tasks T0125–T0184). Format: see specs1.txt.
+
+= three_giant_ranges -170,-58,180,75
+cordilleras_na K:na@-115,48
+andes_sa K:sa@-70,-25
+himalayas_asia G:HIMALAYAS
+
+= roof_of_world_three 70,26,100,40
+karakoram_nw G:Karakoram
+tibet_plateau G:PLATEAU OF TIBET
+himalayas_south G:HIMALAYAS
+
+= na_three_ranges -128,28,-64,55
+coast_ranges_west C:US@-122,42
+rocky_mountains_mid G:ROCKY MOUNTAINS
+appalachians_east G:APPALACHIAN MOUNTAINS
+
+= africa_three_mountains
+atlas_north G:ATLAS MOUNTAINS
+ethiopian_east G:ETHIOPIAN HIGHLANDS
+drakensberg_south G:DRAKENSBERG
+
+= andes_three_parts -84,-56,-60,13
+andes_north K:sa@-76,4
+andes_central K:sa@-70,-18
+andes_south K:sa@-71,-42
+
+= oceania_three_ranges 125,-48,180,0
+new_guinea_peaks A@142,-5.5
+great_dividing_aus C:AU@147,-28
+southern_alps_nz C:NZ@170.5,-43.6
+
+= europe_four_mountains -10,36,52,52
+pyrenees_sw G:PYRENEES
+alps_center G:ALPS
+carpathians_east G:CARPATHIAN MOUNTAINS
+caucasus_se G:CAUCASUS MOUNTAINS
+
+= ua_carpathians_four scene
+beskids_nw S@22,28
+gorgany_mid S@46,44
+chornohora_hoverla S@64,60
+marmarosh_south S@80,80
+
+= alps_arc_four 5,43.5,16.5,48.5
+french_alps A@6.6,45.4
+swiss_alps A@8.3,46.6
+italian_alps A@11.8,46.4
+austrian_alps A@13.5,47.3
+
+= europe_other_four_ranges -10,36,70,71
+scandinavian_mtn A@14,64
+ural_mtn G:URAL MOUNTAINS
+apennine_mtn C:IT@13,42.5
+dinaric_mtn A@17.5,44
+
+= central_balkan_ranges_four 13,36,28,52
+sudetes_nw P:16,50.6
+tatras_north P:20,49.2
+balkan_east P:25,42.7
+pindus_south P:21.2,39.8
+
+= caucasus_four_parts 38,38,50,45
+greater_caucasus A@44,43
+transcaucasia_valley A@45,41.6
+lesser_caucasus A@44.8,40.6
+armenian_highlands A@43.5,39.3
+
+= four_famous_rivers_world -80,-20,50,55
+amazon_slot R:Amazonas
+danube_slot R:Danube
+dnipro_slot R:Dnipro
+nile_slot R:Nile
+
+= dnipro_four_sections 28,45.5,38,52.5
+kyiv_sea P:30.5,50.6
+middle_dnipro P:32,49.4
+zaporizhzhia_bend P:35,47.8
+dnipro_estuary P:32.6,46.6
+
+= nile_four_parts 22,-4,42,33
+white_nile_south R:White Nile|R:Bahr el Jebel
+blue_nile_east R:Blue Nile
+nile_valley_mid P:32.6,22
+nile_delta_north P:31,30.8
+
+= danube_four_parts 8,41,32,50
+danube_upper P:12.5,48.5
+danube_pannonian P:19.5,46
+danube_iron_gates P:22.5,44.6
+danube_delta_ua P:29.3,45.2
+
+= amazon_four_parts -80,-12,-46,6
+amazon_andes_west P:-74,-6
+rio_negro_north P:-63,-1.5
+amazon_main_stream P:-58,-3
+amazon_mouth_east P:-50,-0.5
+
+= ukraine_four_rivers 22,44,41,53
+dniester_west R:Dniester
+southern_bug R:Southern Bug
+dnipro_center R:Dnipro
+siverskyi_donets_east R:Donets
+
+= world_four_arteries -100,-15,125,50
+mississippi_na R:Mississippi
+congo_africa R:Congo
+ganges_india R:Ganges
+yangtze_china R:Chang Jiang
+
+= asia_four_rivers 75,8,125,42
+huang_he_north R:Huang
+yangtze_mid R:Chang Jiang
+mekong_se R:Mekong
+ganges_sw R:Ganges
+
+= na_four_rivers -150,22,-80,70
+yukon_nw R:Yukon
+mackenzie_north R:Mackenzie
+mississippi_center R:Mississippi
+rio_grande_south R:Rio Grande
+
+= sa_africa_four_rivers -75,-40,40,15
+orinoco_sa_north R:Orinoco
+parana_sa_south R:Paraná
+niger_africa_west R:Niger
+zambezi_africa_south R:Zambezi
+
+= west_central_eu_rivers -6,46,24,56
+thames_uk R:Thames
+seine_france R:Seine
+rhine_germany R:Rhine
+vistula_poland R:Vistula
+
+= river_anatomy_four scene
+river_source S@15,15
+river_meanders S@42,42
+river_tributary S@80,25
+river_mouth S@75,82
+
+= four_record_lakes -100,-10,115,60
+superior_na L:Lake Superior
+victoria_africa L:Lake Victoria
+caspian_eurasia L:Caspian Sea
+baikal_asia L:Lake Baikal
+
+= great_lakes_four_pieces -93,40.5,-75,50
+lake_superior L:Lake Superior
+lake_michigan L:Lake Michigan
+lake_huron L:Lake Huron
+erie_ontario_pair L:Lake Erie|L:Lake Ontario
+
+= africa_rift_four_lakes 26,-16,40,6
+turkana_north L:Lake Turkana
+victoria_center L:Lake Victoria
+tanganyika_west L:Lake Tanganyika
+nyasa_south L:Lake Malawi
+
+= ukraine_four_lakes 22,44,36,53
+svitiaz_nw P:23.85,51.5
+synevyr_carpathians P:23.7,48.6
+yalpuh_danube P:28.6,45.4
+syvash_crimea P:34.6,45.9
+
+= europe_four_lakes 4,44,32,63
+vanern_sweden L:Vänern
+saimaa_finland L:Saimaa
+geneva_alps L:Lake Geneva
+balaton_hungary L:Balaton
+
+= four_unusual_lakes -80,-35,145,50
+titicaca_andes L:Lago Titicaca|L:Titicaca
+dead_sea_levant P:35.5,31.5
+balkhash_asia L:Lake Balkhash
+eyre_australia L:Lake Eyre North|L:Lake Eyre South
+
+= world_four_ocean_wonders world center=-60
+bermuda_atlantic P:-70,26
+galapagos_east_pacific P:-90.5,-0.5
+mariana_west_pacific P:142.5,11.3
+barrier_reef_aus P:148,-18
+
+= barrier_reef_four_parts 138,-26,158,-9
+reef_north P:145,-13
+reef_central P:147.5,-18
+whitsunday_isl P:149,-20.3
+reef_south P:152,-23.5
+
+= bermuda_four_parts -86,15,-60,35
+bermuda_north P:-64.8,32.3
+miami_west C:US@-81.4,27.5
+puerto_rico_south C:PR
+triangle_waters W@-71,26
+
+= bay_of_fundy_four -68.5,43,-62,46.5
+new_brunswick_nw A@-66,45.8
+fundy_funnel P:-65.5,45
+nova_scotia_se A@-63.5,44.8
+atlantic_mouth W@-66.5,43.6
+
+= fjord_four_parts scene
+fjord_left_cliff S@20,50
+fjord_water_ribbon S@50,55
+fjord_right_cliff S@80,50
+fjord_waterfall dot:30,30
+
+= atoll_formation_four scene
+open_ocean_base ring:40,48
+submerged_volcano ring:30,40
+coral_ring_island ring:18,30
+inner_lagoon ring:0,18
+
+= world_four_deserts -80,-50,120,55
+atacama_sa P:-69.5,-24
+sahara_north_africa G:SAHARA
+kalahari_south_africa G:KALAHARI DESERT
+gobi_asia G:GOBI DESERT
+
+= sahara_four_parts -17,14,36,36
+west_erg_dunes A@-2,26
+ahaggar_rocks P:5.6,23.3
+oasis_palm_spot P:25.5,29.2
+east_nile_strip R:Nile
+
+= namib_four_parts 8,-30,22,-17
+atlantic_cold_west W@11,-24
+fog_coast_belt C:NA@14.4,-23
+red_dunes_namib P:15.4,-24.7
+inland_savanna_east C:NA@18,-21
+
+= australia_four_deserts 112,-38,155,-10
+great_sandy_nw P:124,-20.5
+gibson_west P:124.5,-24.5
+great_victoria_sw P:128.5,-29
+simpson_east P:137,-25
+
+= uyuni_four_parts scene
+tunupa_north S@50,15
+salt_white_plain S@24,55
+cactus_island_center dot:52,50
+mirror_lagoon_south S@60,85
+
+= oleshky_four_parts scene
+dnipro_river_north S@50,10
+pine_ring_border ring:30,46
+golden_dunes_center ring:0,18
+birch_oasis_groves ring:18,30
+
+= world_three_waterfalls -110,-35,45,55
+niagara_na P:-79.07,43.08
+angel_sa P:-62.53,5.97
+victoria_africa P:25.86,-17.92
+
+= niagara_three_parts scene
+horseshoe_falls S@22,50
+goat_island S@52,50
+american_falls S@80,50
+
+= iguazu_three_parts scene
+argentina_cascades S@25,62
+devils_throat_u S@55,25
+brazil_side S@80,65
+
+= angel_falls_three scene
+auyan_tepui_top S@50,14
+angel_water_stream S@50,50
+jungle_river_bottom S@50,86
+
+= ukraine_waterfalls_three 22,46,30,51
+shypit_carpathians P:23.33,48.68
+mountain_stream_link P:25,48.9
+dzhuryn_podillia P:25.65,48.75
+
+= victoria_falls_three scene
+zambezi_upper_wide S@50,16
+victoria_water_curtain S@50,48
+zigzag_gorge_lower S@50,82
+
+= world_three_forest_lungs -90,-25,150,70
+amazon_selva A@-62,-5
+congo_rainforest A@22,0
+boreal_taiga A@100,60
+
+= rainforest_three_layers scene
+emergent_tops S@50,14
+canopy_roof S@50,46
+forest_floor S@50,84
+
+= redwood_coast_three scene
+pacific_west_redwood S@14,50
+coastal_fog_strip S@44,50
+redwood_forest_belt S@80,50
+
+= bialowieza_three_parts scene
+west_oak_groves S@18,50
+wisent_heart_zone S@50,50
+east_forest_streams S@82,50
+
+= polissia_three_parts 23,50,34,52.5
+volyn_polissia C:UA@25.3,51.4
+zhytomyr_polissia C:UA@28.4,51
+chernihiv_polissia C:UA@32.2,51.5
+
+= mangrove_three_parts scene
+mangrove_canopy S@50,15
+stilt_roots_water S@50,50
+tidal_shallows S@50,85
+
+= ring_of_fire_five world center=170
+nz_indonesia_sw P:150,-15
+japan_kamchatka_nw P:145,45
+aleutians_north P:-170,53
+rockies_cascades_ne P:-120,40
+andes_ring_se P:-72,-25
+
+= volcano_cutaway_five scene
+magma_chamber S@50,88
+central_vent S@50,66
+volcano_cone S@24,58
+top_crater S@50,36
+ash_steam_plume S@50,10
+
+= yellowstone_five_parts -111.2,44.1,-109.9,45
+prismatic_spring_west P:-110.84,44.52
+old_faithful_sw P:-110.83,44.46
+yellowstone_lake_se L:Yellowstone Lake
+grand_canyon_ys P:-110.5,44.72
+lamar_bison_valley P:-110.2,44.88
+
+= fuji_five_parts scene
+fuji_snow_cone S@50,18
+aokigahara_forest S@50,46
+lake_kawaguchi dot:30,66
+lake_yamanaka dot:72,66
+sakura_foreground S@50,90
+
+= grand_canyon_five scene
+north_rim_forest S@12,22
+upper_limestone S@50,34
+redwall_cliffs S@50,62
+south_rim_plateau S@88,22
+colorado_river_bottom S@50,88
+
+= sunda_strait_five 104,-7.5,107.2,-4.8
+sumatra_nw A@104.8,-5.2
+java_se A@106.5,-6.6
+anak_krakatoa_center P:105.42,-6.1
+indian_ocean_sw W@104.8,-7
+java_sea_ne W@106.6,-5.3

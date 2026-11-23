@@ -36,7 +36,7 @@ function session(now: number): string {
  * `api.pulsarkids.com`, never to Google. The device is known by its own
  * random id (`device.ts`), which the API hashes before Google sees it.
  * Nothing leaves until the first gesture: a page opened and left untouched is
- * not counted (`docs/analytics.md`).
+ * not counted (`../docs/architecture/website-code-implementation/analytics.md`).
  */
 export function apiRelay(base: string): Tracker {
   const queue: Pending[] = [];

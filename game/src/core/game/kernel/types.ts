@@ -284,7 +284,7 @@ export interface SubCategory {
    */
   hasText?: boolean;
   /**
-   * A journal game (`core/game/journal`, `docs/journal-games.md`): no tasks, no levels, no
+   * A journal game (`core/game/journal`, `../docs/architecture/game-code-implementation/journal-games.md`): no tasks, no levels, no
    * path — the child notes what they see, a day at a time, and looks back at the days before.
    * Such a game is `progression: 'free'`, opens on the shared journal screen instead of the
    * game shell, and is left out of everything that plays tasks (`check:content`, the catalogue

@@ -1,8 +1,8 @@
 # «Подарунки друзів» — реферальні подарунки на планеті
 
 Область: platform
-Код: `game/src/components/world/FriendGifts.tsx`, `game/src/core/child/world/friendGifts.ts`, `game/src/components/world/art/giftShapes.tsx`, `backend/…/referral/`, `game/src/pages/admin/ReferralsPage.tsx`
-Опис: `Docs/architecture/referrals.md`
+Код: `game/src/components/world/FriendGifts.tsx`, `game/src/core/child/world/friendGifts.ts`, `game/src/components/world/art/giftShapes.tsx`, `api/…/referral/`, `game/src/pages/admin/ReferralsPage.tsx`
+Опис: `docs/architecture/referrals.md`
 
 ## TC-GIFT-001 — угорі планети три подарунки, закриті силуетами
 
@@ -108,4 +108,4 @@
 |---|---|---|---|
 | 2026-11-21 | TC-GIFT-005 | подарунок готовий одразу після реєстрації запрошеної родини — профіль дитини не потрібен | запит власника 2026-11-21 |
 | 2026-11-21 | TC-GIFT-002, 003, 007 | без перевірки для дорослих — дитина надсилає сама або з допомогою батьків; картки однакової висоти | запит власника (скриншоти, `improvements/21`) |
-| 2026-11-20 | TC-GIFT-001…007 | створено | `Docs/old/2026-11-20/pulsar_kids_v3_0.md` |
+| 2026-11-20 | TC-GIFT-001…007 | створено | `docs/archive/2026-11-20/pulsar_kids_v3_0.md` |

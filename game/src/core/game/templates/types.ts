@@ -722,7 +722,7 @@ export interface VoiceReadPayload extends TemplateBase {
 
 /**
  * UI_GLOBE_EXPLORER — «Моря та океани» on a 3D globe the child turns with a finger and zooms with two: tap the water
- * (or the river) asked for. The drawing is `globeArt/land.json` + `water.json` (`Docs/games/implemented/моря_та_океани/`).
+ * (or the river) asked for. The drawing is `globeArt/land.json` + `water.json` (`docs/games/implemented/моря_та_океани/`).
  * The ladder of hints (`hints`) is a picture too: the first rung turns the globe to `focus`, the second zooms in to
  * `zoom` and lights the `near` waters with their names, the third makes the target glow.
  */

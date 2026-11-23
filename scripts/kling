@@ -1,0 +1,8 @@
+#!/bin/sh
+# Kling AI's own CLI (npm @klingai/cli-global), kept inside the project: the package in
+# WonderKids/.tools/kling, its login (~/.kling/.credentials) under WonderKids/.secrets/kling-home —
+# never in the real home folder. Skill: wonderkids-marketing-handoff/.agents/skills/kling-cli.
+#   pulsar-kids/scripts/kling login | who_am_i | account | <command> …
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"   # WonderKids/ (pulsar-kids/scripts/kling)
+export HOME="$ROOT/.secrets/kling-home"
+exec node "$ROOT/.tools/kling/node_modules/@klingai/cli-global/dist/cli.js" "$@"

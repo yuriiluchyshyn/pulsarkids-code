@@ -1,8 +1,8 @@
 # Сайт — пошта перед друком аркушів
 
 Область: site
-Код: `site/build/extras.ts` (`gate()`), `site/src/scripts/sheet-gate.ts`, `site/src/styles/sheet-gate.css`, `backend/…/site/web/SiteLeadsController.java`, `site/service/SheetLeadService.java`, `game/src/pages/admin/LeadsPage.tsx`
-Опис: `docs/site-structure.md` (2026-11-18), `wonderkids-marketing-handoff/docs/new/claude_pulsar_kids_meta_ads — відповідь.md`
+Код: `website/build/extras.ts` (`gate()`), `website/src/scripts/sheet-gate.ts`, `website/src/styles/sheet-gate.css`, `api/…/site/web/SiteLeadsController.java`, `site/service/SheetLeadService.java`, `game/src/pages/admin/LeadsPage.tsx`
+Опис: `docs/architecture/website-code-implementation/site-structure.md` (2026-11-18), `wonderkids-marketing-handoff/docs/new/claude_pulsar_kids_meta_ads — відповідь.md`
 
 ## TC-SITE-GATE-001 — «Друк» на аркушах спершу просить пошту
 

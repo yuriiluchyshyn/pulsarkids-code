@@ -1,0 +1,47 @@
+# The ONE place where what the second account (NotebookLM, Gemini) put into the shared folder inbox_NotebookLM is
+# taken (docs/architecture/docs-sync.md, «Шлюз inbox_NotebookLM»): the owner's account copies each new file into its own
+# private inbox/ — the copy is the owner's, the second account can neither see nor delete it — and moves the original
+# into inbox_NotebookLM/taken/. A file already taken is never copied again.
+#
+# Started by:
+#   - every push to main;
+#   - the owner's Mac: Claude Code's session start and `node scripts/docs-sync.mjs pull --fresh` ask GitHub for a run
+#     (`gh workflow run drive-intake.yml`) — they never copy themselves;
+#   - by hand: Actions → «Drive intake» → Run workflow.
+# Secrets: GOOGLE_OAUTH_CLIENT, GOOGLE_DRIVE_REFRESH_TOKEN (scripts/docs-drive-ci-setup.sh) — the owner's sign-in.
+name: Drive intake
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One run at a time; a second one waits instead of being dropped (it may carry a file the first one did not see).
+concurrency:
+  group: drive-intake
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: inbox_NotebookLM → inbox
+        env:
+          GOOGLE_OAUTH_CLIENT: ${{ secrets.GOOGLE_OAUTH_CLIENT }}
+          GOOGLE_DRIVE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$GOOGLE_OAUTH_CLIENT" ] || [ -z "$GOOGLE_DRIVE_REFRESH_TOKEN" ]; then
+            echo "::error::GOOGLE_OAUTH_CLIENT or GOOGLE_DRIVE_REFRESH_TOKEN is not set (scripts/docs-drive-ci-setup.sh)"
+            exit 1
+          fi
+          node scripts/docs-sync.mjs intake

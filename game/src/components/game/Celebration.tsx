@@ -10,7 +10,7 @@ interface CelebrationProps {
   active: boolean;
 }
 
-/** As many as the device can carry (`docs/browser-support.md`). */
+/** As many as the device can carry (`../docs/architecture/game-code-implementation/browser-support.md`). */
 const PARTICLE_COUNT = perf.particles(16);
 
 /**

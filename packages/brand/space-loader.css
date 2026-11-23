@@ -1,6 +1,6 @@
 /*
  * The loading scene (`spaceLoader.ts`): the Sun and the eight planets as on
- * the site's front page (`site/src/styles/hero.css`). Pure CSS, transform
+ * the site's front page (`website/src/styles/hero.css`). Pure CSS, transform
  * only. The same on the site and in the game, in every theme — the orbits
  * take the colour of the text around them, so the scene reads on a dark
  * window and on a light one alike.

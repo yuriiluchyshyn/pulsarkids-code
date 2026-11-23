@@ -1,0 +1,8 @@
+#
+#Mon Nov 23 11:09:12 CET 2026
+no\ classes\ should\ access\ standard\ streams=f52ea03b-c3d5-4ce0-a436-7494f482f2a2
+no\ classes\ should\ use\ field\ injection,\ because\ field\ injection\ is\ considered\ harmful;\ use\ constructor\ injection\ or\ setter\ injection\ instead;\ see\ https\://stackoverflow.com/q/39890849\ for\ detailed\ explanations=95813e69-3328-4332-8954-05bf58711d87
+no\ classes\ that\ are\ annotated\ with\ @Service\ should\ depend\ on\ classes\ that\ are\ annotated\ with\ @RestController=5512c39a-0aae-4ef5-b10c-8a9fccb06b17
+no\ classes\ that\ reside\ in\ a\ package\ '..data..'\ should\ depend\ on\ classes\ that\ reside\ in\ any\ package\ ['..web..',\ '..service..']=d517ae1b-eb2e-43b5-8818-14044b09d919
+no\ classes\ that\ reside\ in\ a\ package\ '..model..'\ should\ depend\ on\ classes\ that\ reside\ in\ any\ package\ ['..web..',\ '..service..',\ '..data..']=8e7774cf-04b5-477e-8d8f-42632c28359f
+slices\ matching\ 'com.pulsarkids.api.(*)..'\ should\ be\ free\ of\ cycles=4d64b3c3-cbdd-4b22-a986-762d71f7588e

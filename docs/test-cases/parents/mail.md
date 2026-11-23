@@ -1,8 +1,8 @@
 # Розсилка — щотижневий дайджест і підписки
 
 Область: parents
-Код: `backend/…/mail/` (`MailOutbox`, `DigestService`, `MailSubscriptions`, `MailScheduler`, контролери), `game/src/pages/parent/MailPage.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`, `game/src/pages/admin/MailOutboxPage.tsx`
-Опис: `Docs/architecture/emails.md`
+Код: `api/…/mail/` (`MailOutbox`, `DigestService`, `MailSubscriptions`, `MailScheduler`, контролери), `game/src/pages/parent/MailPage.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`, `game/src/pages/admin/MailOutboxPage.tsx`
+Опис: `docs/architecture/emails.md`
 
 ## TC-MAIL-001 — у кабінеті є «Розсилка» з двома перемикачами, обидва увімкнені
 
@@ -15,7 +15,7 @@
 - **Очікування:**
   - Сторінка `/parent/mail`: адреса батьків повністю; «Розсилка про дитячий прогрес» і «Новини та оновлення» з поясненнями — обидві галочки стоять.
   - Зняти галочку → «✅ Збережено»; після перезавантаження сторінки галочка знята.
-- **Автоматизація:** `backend/…/ApiTest.theWeeklyDigestTellsTheWeekOnFridayEveningOnceAndCanBeSwitchedOff`
+- **Автоматизація:** `api/…/ApiTest.theWeeklyDigestTellsTheWeekOnFridayEveningOnceAndCanBeSwitchedOff`
 
 ## TC-MAIL-002 — дайджест приходить у п’ятницю після 18:30 за часом батьків, один на тиждень
 
@@ -109,7 +109,7 @@
 
 - **Пріоритет:** P1
 - **Тип:** e2e
-- **Передумови:** вхідні підключено (`Docs/architecture/emails.md` → «Як підключити вхідні»)
+- **Передумови:** вхідні підключено (`docs/architecture/emails.md` → «Як підключити вхідні»)
 - **Кроки:**
   1. Написати на `hello@pulsarkids.com` з будь-якої пошти, з фото.
   2. Відкрити адмінку.
@@ -134,4 +134,4 @@
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
 | 2026-11-20 | TC-MAIL-008…010 | відправник hello@, журнал листування, вхідні листи, відповідь з адмінки; TC-MAIL-006 — черга тепер у «📬 Пошта → 📤 Черга» | прохання власника 2026-11-20 |
-| 2026-11-20 | TC-MAIL-001…007 | створено | `Docs/old/2026-11-20/ui_pulsar_kids_v2_0.md` ч. 1 |
+| 2026-11-20 | TC-MAIL-001…007 | створено | `docs/archive/2026-11-20/ui_pulsar_kids_v2_0.md` ч. 1 |

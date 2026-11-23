@@ -2,7 +2,7 @@ import { addressOf } from '@/core/app/portal';
 import { useGameStore } from '@/core/child/store/useGameStore';
 
 /**
- * Pictures of the real game for the public site (`site/scripts/game-shots.ts`): a DEV server only, never a build.
+ * Pictures of the real game for the public site (`website/scripts/game-shots.ts`): a DEV server only, never a build.
  *
  * `?shots` on the first address of a tab turns it on for that tab: the first-run tips stay away (they would cover
  * the board), and the page gets `window.__pulsarShots` — to put the trial's guest on a step of a path and open a game

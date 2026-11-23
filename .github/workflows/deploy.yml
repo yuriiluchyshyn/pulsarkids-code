@@ -1,5 +1,5 @@
 # Checks and deploys Pulsar Kids to the AWS server (EC2 pulsarkids-1, eu-north-1) — the same thing
-# ../scripts/aws/deploy.sh does from the developer's machine, from what is in git instead of the working tree.
+# scripts/aws/deploy.sh does from the developer's machine, from what is in git instead of the working tree.
 #
 #   push to main         → tests and builds → only when all are green, deploy to PRODUCTION (pulsarkids.com)
 #   push to development  → the same, to dev (dev.pulsarkids.com)
@@ -8,7 +8,7 @@
 # What is deployed: every part that changed since the commit that part last went out with — recorded on the
 # server in /srv/pulsar[-dev]/.deployed/<part> after each deploy (a part with no record, or one deployed from a
 # working tree — «local» —, goes whole). So a push that was only checked never leaves production behind.
-# A push whose head commit says «Deploy: dev» (../scripts/deploy.sh, «dev» chosen) is only checked — what
+# A push whose head commit says «Deploy: dev» (scripts/deploy.sh, «dev» chosen) is only checked — what
 # changed in it — and deployed nowhere; «Deploy: prod» or «Deploy: dev, prod», or no such line, deploys.
 # A part is deployed only when its checks passed; the API goes first, so the front ends never call an endpoint
 # that is not there yet. The server's variables (/etc/pulsar/api*.env) and the Caddyfile are not touched here.
@@ -65,7 +65,7 @@ jobs:
           HOST: ${{ vars.DEPLOY_HOST }}
           KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
         run: |
-          [ -n "$KEY" ] && [ -n "$HOST" ] && [ -n "$KNOWN_HOSTS" ] || { echo "::error::DEPLOY_SSH_KEY, DEPLOY_HOST or DEPLOY_KNOWN_HOSTS is not set (../scripts/aws/github-ci-setup.sh)"; exit 1; }
+          [ -n "$KEY" ] && [ -n "$HOST" ] && [ -n "$KNOWN_HOSTS" ] || { echo "::error::DEPLOY_SSH_KEY, DEPLOY_HOST or DEPLOY_KNOWN_HOSTS is not set (scripts/aws/github-ci-setup.sh)"; exit 1; }
           install -d -m 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
@@ -82,11 +82,12 @@ jobs:
           changed_since() {
             local files out=" "
             if [ -z "$1" ] || [[ "$1" =~ ^0*$ ]] || ! git cat-file -e "$1^{commit}" 2>/dev/null; then echo " site game api "; return; fi
-            files="$(git diff --name-only "$1" HEAD)"
+            files="$(git diff --name-only "$1" HEAD)"   # docs/ and scripts/ deploy nothing
+            # The folders were renamed on 2026-11-23 (site/ → website/, backend/ → api/): both names count.
             shared='^(packages/|package\.json$|package-lock\.json$)'
-            if grep -qE "^site/|$shared" <<<"$files"; then out+="site "; fi
+            if grep -qE "^(website|site)/|$shared" <<<"$files"; then out+="site "; fi
             if grep -qE "^game/|$shared" <<<"$files"; then out+="game "; fi
-            if grep -qE '^backend/' <<<"$files"; then out+="api "; fi
+            if grep -qE '^(api|backend)/' <<<"$files"; then out+="api "; fi
             echo "$out"
           }
           if [ "$EVENT" = workflow_dispatch ]; then
@@ -162,7 +163,7 @@ jobs:
         if: needs.plan.outputs.site == 'true'
         with:
           name: site
-          path: site/dist/
+          path: website/dist/
           retention-days: 3
       - uses: actions/upload-artifact@v4
         if: needs.plan.outputs.game == 'true'
@@ -184,11 +185,11 @@ jobs:
           cache: maven
       # The tests start a PostgreSQL of their own (embedded), never a real database.
       - run: mvn -B -q verify
-        working-directory: backend
+        working-directory: api
       - uses: actions/upload-artifact@v4
         with:
           name: api
-          path: backend/target/pulsar-api.jar
+          path: api/target/pulsar-api.jar
           retention-days: 3
 
   deploy:
@@ -209,7 +210,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: repo
-          sparse-checkout: site/scripts
+          sparse-checkout: website/scripts
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -259,7 +260,7 @@ jobs:
           echo "✓  site → $SITE_URL"
           # Bing, and through it Copilot and ChatGPT, hear of the pages at once. Never holds up a deploy.
           if [ "$SITE_URL" = https://pulsarkids.com ]; then
-            node repo/site/scripts/indexnow.mjs "$SITE_URL" || echo "::warning::IndexNow did not accept the addresses; the deploy goes on"
+            node repo/website/scripts/indexnow.mjs "$SITE_URL" || echo "::warning::IndexNow did not accept the addresses; the deploy goes on"
           fi
       - name: Game
         if: needs.plan.outputs.game == 'true'

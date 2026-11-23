@@ -1,8 +1,8 @@
 # Видимість ігор і галактик
 
 Область: platform
-Код: `backend/…/core/Availability.java`, `game/src/core/app/availability.ts`, `game/src/pages/admin/AvailabilityPage.tsx`, `game/src/components/hub/TaskCard.tsx`
-Опис: `app/CLAUDE.md` → «What is offered where»
+Код: `api/…/core/Availability.java`, `game/src/core/app/availability.ts`, `game/src/pages/admin/AvailabilityPage.tsx`, `game/src/components/hub/TaskCard.tsx`
+Опис: `CLAUDE.md` → «What is offered where»
 
 ## TC-AVAIL-001 — Сховану в адмінці гру дитина не бачить
 
@@ -16,7 +16,7 @@
 - **Очікування:**
   - Картки «Магазин» у хабі немає.
   - Пряма адреса відповідає «гру не знайдено».
-- **Автоматизація:** `backend/src/test/java/com/pulsarkids/api/core/RulesTest.java`
+- **Автоматизація:** `api/src/test/java/com/pulsarkids/api/core/RulesTest.java`
 
 ## TC-AVAIL-002 — Гра з датою, «не показувати до дня»
 
@@ -88,7 +88,7 @@
   - В адмінці: «Сайт pulsarkids.com перезбирається…»; у GitHub — запуск «Site availability».
   - Сторінки гри немає (404), картки в списках немає, у `sitemap.xml` і `llms.txt` її немає.
   - Число ігор у заголовку, на головній і на картці «Математика» на одну менше.
-- **Автоматизація:** `site/tests/availability.test.ts`, `ApiTest.whatIsOfferedDependsOnTheCountry`
+- **Автоматизація:** `website/tests/availability.test.ts`, `ApiTest.whatIsOfferedDependsOnTheCountry`
 
 ## TC-AVAIL-008 — Розділ без ігор зникає з сайту
 
@@ -96,7 +96,7 @@
 - **Тип:** e2e
 - **Передумови:** усі ігри галактики сховано (або сама галактика), збережено, сайт перезібрався.
 - **Очікування:** немає сторінки `/games/<галактика>/`, картки галактики на головній і посилання на неї в підвалі; число галактик менше.
-- **Автоматизація:** `site/tests/availability.test.ts`
+- **Автоматизація:** `website/tests/availability.test.ts`
 
 ## TC-AVAIL-009 — Гра з датою з'являється на сайті в свій день
 

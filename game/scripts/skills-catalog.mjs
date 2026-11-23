@@ -1,7 +1,7 @@
 // The list of galaxies and games, written into the two content skills.
 //
 // `.claude/skills/game-task-pack` (making a new game's content) and
-// `.claude/skills/game-pack-import` (building the game from it) both carry the
+// `.claude/skills/game-implementation` (building the game from it) both carry the
 // list of what Pulsar Kids already has, so the author can place a new game
 // without repeating an old one. The list is GENERATED from the catalogue
 // (`packages/catalog/src/uk.json`, made by `scripts/catalog.mjs`) and from the
@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const START = '<!-- catalog:start -->';
 const END = '<!-- catalog:end -->';
-const SKILLS = ['game-task-pack', 'game-pack-import'].map((name) => new URL(`../../.claude/skills/${name}/SKILL.md`, import.meta.url));
+const SKILLS = ['game-task-pack', 'game-implementation'].map((name) => new URL(`../../.claude/skills/${name}/SKILL.md`, import.meta.url));
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const catalog = JSON.parse(read('../../packages/catalog/src/uk.json'));

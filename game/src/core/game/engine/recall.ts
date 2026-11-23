@@ -1,5 +1,5 @@
 /**
- * Spaced recall (see docs/level-design.md): a level of a path game is half new
+ * Spaced recall (see ../docs/architecture/game-code-implementation/level-design.md): a level of a path game is half new
  * material for the current step and half reminders of what the previous steps
  * taught, so nothing is learned once and then forgotten.
  *
@@ -19,7 +19,7 @@ export function recallSteps(step: number, window: number = RECALL_WINDOW): numbe
 }
 
 /**
- * The reminders of a level, one from each earlier step in turn (`Docs/games/implemented/ПРАВИЛА_ІГОР.md`, rule 1):
+ * The reminders of a level, one from each earlier step in turn (`docs/games/implemented/ПРАВИЛА_ІГОР.md`, rule 1):
  * `byStep` holds each step's candidates, the nearest step first; the result takes the first of every step, then the
  * second of every step, and so on — so the five reminders of a level come from five different steps, never several
  * from one. A question met already is skipped without breaking the turn. A level with fewer reminder places than

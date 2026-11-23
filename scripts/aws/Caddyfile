@@ -1,0 +1,266 @@
+# Pulsar Kids on one EC2 server, in Caddy — twice: production on pulsarkids.com and the developer's copy on
+# dev.pulsarkids.com. This file is the whole truth of addresses, redirects and headers (no Vercel any more).
+#
+# Since 20.11.2026 the site and the game share ONE origin (packages/platform/src/hosts.ts):
+#   /              the public site
+#   /play/…        the child's portal       (the game's index.html; the router runs under /play)
+#   /parents/…     the parents' portal      (the same index.html; the router runs under /parents)
+#   /app/…         the game's files         (Vite's base of a built game)
+#   api.…          the API
+# The old play. and parents. hosts only redirect there (their /api still answers, for tabs left open).
+#
+#              prod                          dev
+#   site       /srv/pulsar/site              /srv/pulsar-dev/site      website/dist
+#   game       /srv/pulsar/game              /srv/pulsar-dev/game      game/dist
+#   API        127.0.0.1:8080 (pulsar-api)   127.0.0.1:8081 (pulsar-api-dev)
+#
+# Caddy gets and renews the certificates itself (Let's Encrypt; the CAA records allow it).
+# It never trusts an X-Forwarded-For it is sent, so the API's first address is the visitor's.
+#
+# The snippets take: {args[0]} the site's domain, {args[1]} the folder, {args[2]} the API's port.
+
+{
+	email yura.lychushun@gmail.com
+}
+
+(security) {
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+		-Server
+	}
+}
+
+# Who came, for the search engines' and the assistants' visits: path, answer, user agent — no address, no query, no cookie.
+(access) {
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 20MiB
+			roll_keep 5
+			roll_keep_for 720h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>uri regexp "\?.*" ""
+				request>tls delete
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+				request>headers>Referer delete
+				request>headers>X-Forwarded-For delete
+				resp_headers delete
+				user_id delete
+			}
+		}
+	}
+}
+
+(static) {
+	encode zstd gzip
+	# Pictures change rarely and keep their names; a week, not for ever.
+	@pictures path *.png *.jpg *.webp *.svg
+	header @pictures Cache-Control "public, max-age=604800"
+	# Vite's hashed files never change (the site's and the game's); the pages always are asked again.
+	@hashed path /assets/* /app/assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@pages path / *.html */ /play /play/* /parents /parents/*
+	header @pages Cache-Control "public, max-age=0, must-revalidate"
+}
+
+# Nothing of the developer's copy is offered to search engines.
+(hidden) {
+	header X-Robots-Tag "noindex, nofollow"
+}
+
+(api) {
+	import security
+	encode zstd gzip
+	request_body {
+		max_size 6MB
+	}
+	reverse_proxy 127.0.0.1:{args[2]}
+}
+
+(site) {
+	import access
+	import security
+	import static
+	header X-Frame-Options DENY
+	root * {args[1]}/site
+
+	# `/` is English (DEFAULT_LANG of site/src/languages.ts). It sends on to the language chosen (cookie pk_lang),
+	# else the browser's: Polish → /pl/, Ukrainian or Russian → /uk/; everyone else stays on `/`.
+	# Crawlers, link previews and the assistants' fetchers are never redirected (one list, in every rule).
+	@chosePl {
+		path /
+		header Cookie *pk_lang=pl*
+	}
+	redir @chosePl /pl{uri} 302
+	@choseUk {
+		path /
+		header Cookie *pk_lang=uk*
+	}
+	redir @choseUk /uk{uri} 302
+	@browserPl {
+		path /
+		not header Cookie *pk_lang=*
+		not header_regexp User-Agent (?i).*(bot|crawl|spider|Slurp|facebookexternalhit|meta-external|WhatsApp|Viber|Lighthouse|preview|HeadlessChrome|Google-InspectionTool|GoogleOther|Google-Read-Aloud|Mediapartners|ChatGPT-User|Claude-User|Perplexity-User|MistralAI-User|cohere-ai|Iframely|Embedly).*
+		header_regexp Accept-Language ^pl
+	}
+	redir @browserPl /pl{uri} 302
+	@browserUk {
+		path /
+		not header Cookie *pk_lang=*
+		not header_regexp User-Agent (?i).*(bot|crawl|spider|Slurp|facebookexternalhit|meta-external|WhatsApp|Viber|Lighthouse|preview|HeadlessChrome|Google-InspectionTool|GoogleOther|Google-Read-Aloud|Mediapartners|ChatGPT-User|Claude-User|Perplexity-User|MistralAI-User|cohere-ai|Iframely|Embedly).*
+		header_regexp Accept-Language ^(uk|ru)
+	}
+	redir @browserUk /uk{uri} 302
+
+	# Addresses that moved. English was under /en/ until 5.11.2026; it is the root now.
+	redir /en / permanent
+	@enPath path_regexp en ^/en/(.*)$
+	redir @enPath /{re.en.1}{?query} permanent
+	redir /uk /uk/{?query} permanent
+	redir /pl /pl/{?query} permanent
+	@noSlash path_regexp noslash ^/((uk|pl)/)?(pricing|privacy|terms)$
+	redir @noSlash {path}/{?query} permanent
+	redir /landing.html / permanent
+	# The observations were a section of their own for a day (5.11.2026); they are a galaxy of games now.
+	@obsWeather path_regexp obsweather ^/((uk|pl)/)?observations/weather(/.*)?$
+	redir @obsWeather /{re.obsweather.1}games/observation/weather/ permanent
+	@obsMoved path_regexp obsmoved ^/((uk|pl)/)?observations(/.*)?$
+	redir @obsMoved /{re.obsmoved.1}games/observation/ permanent
+	# «Котра година?» moved from Mathematics to Logic (27.10.2026).
+	@clockMoved path_regexp clockmoved ^/((uk|pl)/)?games/math/clock(/.*)?$
+	redir @clockMoved /{re.clockmoved.1}games/logic/clock/ permanent
+	# «День і ніч та різниця в часі» was removed (13.11.2026): its page leads to its galaxy.
+	@geoTimeGone path_regexp geotimegone ^/((uk|pl)/)?games/geography/time(/.*)?$
+	redir @geoTimeGone /{re.geotimegone.1}games/geography/ permanent
+
+	# ---- The game: its portals are paths of this domain, its files are under /app/ ----
+	# Its old paths opened at the root (old links and bookmarks) go to their portal.
+	@toPlay path /login /try /world /vault /who
+	redir @toPlay /play{uri} 302
+	@toParents path /parent /parent/* /parent-login /admin /admin/* /register
+	redir @toParents /parents{uri} 302
+	# One parents' login, at one address.
+	redir /parents/login /parents/parent-login{?query} permanent
+	redir /play/parent-login /parents/parent-login{?query} 302
+	# What is personal says so in a header too; the two logins are the portals' public pages.
+	@gamePrivate path_regexp gamePrivate ^/(play/(play/.*|parent.*|admin.*|world|vault|who|try)|parents/(parent|parent/.*|admin.*))$
+	header @gamePrivate X-Robots-Tag "noindex, nofollow"
+	handle_path /app/* {
+		root * {args[1]}/game
+		header X-Frame-Options SAMEORIGIN
+		file_server
+	}
+	# Each portal's public page has a shell of its own (game/seo-plugin.ts).
+	handle /play/login {
+		root * {args[1]}/game
+		header X-Frame-Options SAMEORIGIN
+		rewrite * /login.html
+		file_server
+	}
+	handle /parents/parent-login {
+		root * {args[1]}/game
+		header X-Frame-Options SAMEORIGIN
+		rewrite * /parent-login.html
+		file_server
+	}
+	@portal path /play /play/* /parents /parents/*
+	handle @portal {
+		root * {args[1]}/game
+		header X-Frame-Options SAMEORIGIN
+		rewrite * /index.html
+		file_server
+	}
+
+	@text path /llms.txt /llms-full.txt
+	header @text {
+		Content-Type "text/plain; charset=utf-8"
+		X-Robots-Tag noindex
+	}
+	@markdown path *.md
+	header @markdown {
+		Content-Type "text/markdown; charset=utf-8"
+		X-Robots-Tag noindex
+	}
+	header / Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\""
+	header /uk/ Link "</uk/index.md>; rel=\"alternate\"; type=\"text/markdown\""
+	header /pl/ Link "</pl/index.md>; rel=\"alternate\"; type=\"text/markdown\""
+
+	file_server
+}
+
+# An old portal host (play. / parents.): everything goes to its path on the site's domain, for good; only /api still
+# answers there — a tab left open from before keeps working until it is reloaded.
+# {args[0]} the site's domain, {args[1]} the portal's path (play | parents), {args[2]} the API's port.
+(oldportal) {
+	import security
+	handle /api/* {
+		reverse_proxy 127.0.0.1:{args[2]}
+	}
+	# Links already carrying the portal's path (play.…/play/login, parents.…/parents/…: what the site's redirects
+	# to these hosts produced before 20.11.2026) keep it once, not twice. A game is /play/<galaxy>/<game> (two
+	# segments) — that one is a real route of the old host and still gets the prefix.
+	@dupPath path_regexp dup ^/({args[1]}(/[^/]*)?/?|parents/.*)$
+	handle @dupPath {
+		redir https://{args[0]}/{re.dup.1}{?query} permanent
+	}
+	handle {
+		redir https://{args[0]}/{args[1]}{uri} permanent
+	}
+}
+
+# ---- production -------------------------------------------------------------------
+api.pulsarkids.com {
+	import api pulsarkids.com /srv/pulsar 8080
+}
+
+pulsarkids.com {
+	import site pulsarkids.com /srv/pulsar 8080
+}
+
+play.pulsarkids.com {
+	import oldportal pulsarkids.com play 8080
+}
+
+parents.pulsarkids.com {
+	import oldportal pulsarkids.com parents 8080
+}
+
+www.pulsarkids.com, wonderkids.yluch.app {
+	redir https://pulsarkids.com{uri} permanent
+}
+play.wonderkids.yluch.app {
+	redir https://pulsarkids.com/play{uri} permanent
+}
+parents.wonderkids.yluch.app {
+	redir https://pulsarkids.com/parents{uri} permanent
+}
+
+# ---- the developer's copy (scripts/aws/deploy-dev.sh) -------------------------------
+api.dev.pulsarkids.com {
+	import hidden
+	import api dev.pulsarkids.com /srv/pulsar-dev 8081
+}
+
+dev.pulsarkids.com {
+	import hidden
+	import site dev.pulsarkids.com /srv/pulsar-dev 8081
+}
+
+play.dev.pulsarkids.com {
+	import hidden
+	import oldportal dev.pulsarkids.com play 8081
+}
+
+parents.dev.pulsarkids.com {
+	import hidden
+	import oldportal dev.pulsarkids.com parents 8081
+}

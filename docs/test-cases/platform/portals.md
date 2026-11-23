@@ -1,8 +1,8 @@
 # Адреси порталів на домені сайту
 
 Область: platform
-Код: `packages/platform/src/hosts.ts`, `game/src/core/app/portal.ts`, `game/src/core/account/auth/useAuthStore.ts`, `backend/…/core/Portals.java`, `scripts/aws/Caddyfile`
-Опис: `Docs/architecture/portals.md`
+Код: `packages/platform/src/hosts.ts`, `game/src/core/app/portal.ts`, `game/src/core/account/auth/useAuthStore.ts`, `api/…/core/Portals.java`, `scripts/aws/Caddyfile`
+Опис: `docs/architecture/portals.md`
 
 ## TC-PORTAL-001 — портали відкриваються на шляхах домену
 
@@ -44,7 +44,7 @@
   1. Отримати щотижневий звіт або запрошення.
 - **Очікування:**
   - Кнопки ведуть на `pulsarkids.com/parents/…`, відписка одним кліком — на `api.pulsarkids.com/api/mail/unsubscribe`.
-- **Автоматизація:** `backend/…/mail/MailRulesTest.thePortalsArePathsOfTheSitesDomainAndTheApiItsSubdomain`, `ApiTest`
+- **Автоматизація:** `api/…/mail/MailRulesTest.thePortalsArePathsOfTheSitesDomainAndTheApiItsSubdomain`, `ApiTest`
 
 ## Історія змін
 

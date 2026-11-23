@@ -71,7 +71,7 @@
   line-height: 1;
   opacity: 0.55;
   transform: rotate(var(--rot, 0deg));
-  /* A glow of a pictogram is a `text-shadow` (docs/browser-support.md). */
+  /* A glow of a pictogram is a `text-shadow` (../docs/architecture/game-code-implementation/browser-support.md). */
   text-shadow: 0 0 12px rgba(139, 124, 255, 0.45);
   animation: floaty 6s ease-in-out infinite;
 }

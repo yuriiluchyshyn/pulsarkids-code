@@ -79,7 +79,7 @@ export function publicShell(shell: string, page: PublicPage, urls: PublicUrls): 
  *    server, already saying `index`;
  *  - serves / emits `robots.txt`. Only the two login pages may be listed;
  *    everything behind a session is personal. (The sitemap is the public
- *    site's — `../site`.)
+ *    site's — `../website`.)
  */
 export function seo(urls: PublicUrls): Plugin {
   const robots = [

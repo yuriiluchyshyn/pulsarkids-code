@@ -1,0 +1,681 @@
+## Рівень 6 — Вирази на додавання та віднімання в межах 20 (завдання T0035–T0040)
+
+[
+  {
+    "id": "T0035",
+    "key": "compare:expr:10plus2-12",
+    "level": 6,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй вираз і число: 10 + 2 ___ 12",
+      "en": "Compare the expression and the number: 10 + 2 ___ 12",
+      "pl": "Porównaj wyrażenie i liczbę: 10 + 2 ___ 12"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Спочатку порахуй, скільки буде 10 + 2.",
+          "en": "First, calculate what 10 + 2 is.",
+          "pl": "Najpierw oblicz, ile to jest 10 + 2."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "10 + 2 = 12. Отже, ми порівнюємо 12 і 12.",
+          "en": "10 + 2 = 12. So we are comparing 12 and 12.",
+          "pl": "10 + 2 = 12. Zatem porównujemy 12 i 12."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "Значення однакові, вибирай знак =.",
+          "en": "The values are the same, choose the = sign.",
+          "pl": "Wartości są takie same, wybierz znak =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0036",
+    "key": "compare:expr:15minus5-8",
+    "level": 6,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 15 - 5 ___ 8",
+      "en": "Compare: 15 - 5 ___ 8",
+      "pl": "Porównaj: 15 - 5 ___ 8"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Скільки залишиться, якщо від 15 відняти 5?",
+          "en": "How much is left if you subtract 5 from 15?",
+          "pl": "Ile zostanie, jeśli od 15 odejmiesz 5?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "15 - 5 = 10. А 10 більше за 8.",
+          "en": "15 - 5 = 10. And 10 is greater than 8.",
+          "pl": "15 - 5 = 10. A 10 to więcej niż 8."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "10 більше за 8, тому натисни >.",
+          "en": "10 is greater than 8, so press >.",
+          "pl": "10 jest większe niż 8, więc naciśnij >."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0037",
+    "key": "compare:expr:9plus4-15",
+    "level": 6,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 9 + 4 ___ 15",
+      "en": "Compare: 9 + 4 ___ 15",
+      "pl": "Porównaj: 9 + 4 ___ 15"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Порахуй суму: 9 + 4.",
+          "en": "Calculate the sum: 9 + 4.",
+          "pl": "Oblicz sumę: 9 + 4."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "9 + 4 = 13. Число 13 менше за 15.",
+          "en": "9 + 4 = 13. The number 13 is less than 15.",
+          "pl": "9 + 4 = 13. Liczba 13 jest mniejsza niż 15."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lt",
+        "text": {
+          "uk": "13 менше за 15, обирай знак <.",
+          "en": "13 is less than 15, choose the < sign.",
+          "pl": "13 jest mniejsze niż 15, wybierz znak <."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0038",
+    "key": "compare:expr:18minus6-12",
+    "level": 6,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 18 - 6 ___ 12",
+      "en": "Compare: 18 - 6 ___ 12",
+      "pl": "Porównaj: 18 - 6 ___ 12"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Відніми 6 від 18.",
+          "en": "Subtract 6 from 18.",
+          "pl": "Odejmij 6 od 18."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "18 - 6 = 12. Праворуч теж стоїть 12.",
+          "en": "18 - 6 = 12. On the right is also 12.",
+          "pl": "18 - 6 = 12. Po prawej stronie też jest 12."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "12 дорівнює 12, тисни =.",
+          "en": "12 equals 12, press =.",
+          "pl": "12 równa się 12, naciśnij =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0039",
+    "key": "compare:expr:7plus7-13",
+    "level": 6,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 7 + 7 ___ 13",
+      "en": "Compare: 7 + 7 ___ 13",
+      "pl": "Porównaj: 7 + 7 ___ 13"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Дві сімки разом — це скільки?",
+          "en": "Two sevens together — how much is that?",
+          "pl": "Dwie siódemki razem — ile to jest?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "7 + 7 = 14. А 14 більше за 13.",
+          "en": "7 + 7 = 14. And 14 is greater than 13.",
+          "pl": "7 + 7 = 14. A 14 to więcej niż 13."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "14 більше за 13, обирай >.",
+          "en": "14 is greater than 13, choose >.",
+          "pl": "14 jest większe niż 13, wybierz >."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0040",
+    "key": "compare:expr:20minus4-16",
+    "level": 6,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 20 - 4 ___ 16",
+      "en": "Compare: 20 - 4 ___ 16",
+      "pl": "Porównaj: 20 - 4 ___ 16"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Відніми 4 від 20.",
+          "en": "Subtract 4 from 20.",
+          "pl": "Odejmij 4 od 20."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "20 - 4 = 16. Обидві сторони однакові.",
+          "en": "20 - 4 = 16. Both sides are the same.",
+          "pl": "20 - 4 = 16. Obie strony są takie same."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "16 дорівнює 16, ставимо знак =.",
+          "en": "16 equals 16, use the = sign.",
+          "pl": "16 równa się 16, stawiamy znak =."
+        }
+      }
+    ]
+  }
+]
+
+## Рівень 7 — Порівняння двох виразів у межах 20 (завдання T0041–T0046)
+
+[
+  {
+    "id": "T0041",
+    "key": "compare:two-expr:5plus5-6plus4",
+    "level": 7,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй два вирази: 5 + 5 ___ 6 + 4",
+      "en": "Compare two expressions: 5 + 5 ___ 6 + 4",
+      "pl": "Porównaj dwa wyrażenia: 5 + 5 ___ 6 + 4"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Порахуй кожен вираз окремо: скільки буде 5 + 5 і скільки 6 + 4?",
+          "en": "Calculate each expression separately: what is 5 + 5 and what is 6 + 4?",
+          "pl": "Oblicz każde wyrażenie osobno: ile to jest 5 + 5, a ile 6 + 4?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Обидва вирази дорівнюють 10.",
+          "en": "Both expressions equal 10.",
+          "pl": "Oba wyrażenia są równe 10."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "10 дорівнює 10, вибирай знак =.",
+          "en": "10 equals 10, choose the = sign.",
+          "pl": "10 równa się 10, wybierz znak =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0042",
+    "key": "compare:two-expr:10plus2-15minus2",
+    "level": 7,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 10 + 2 ___ 15 - 2",
+      "en": "Compare: 10 + 2 ___ 15 - 2",
+      "pl": "Porównaj: 10 + 2 ___ 15 - 2"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Порахуй ліву і праву частини.",
+          "en": "Calculate the left and right sides.",
+          "pl": "Oblicz lewą i prawą stronę."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "10 + 2 = 12, а 15 - 2 = 13. Отже, порівнюємо 12 і 13.",
+          "en": "10 + 2 = 12, and 15 - 2 = 13. So we compare 12 and 13.",
+          "pl": "10 + 2 = 12, a 15 - 2 = 13. Zatem porównujemy 12 i 13."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lt",
+        "text": {
+          "uk": "12 менше за 13, обирай <.",
+          "en": "12 is less than 13, choose <.",
+          "pl": "12 jest mniejsze niż 13, wybierz <."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0043",
+    "key": "compare:two-expr:8plus3-12minus1",
+    "level": 7,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 8 + 3 ___ 12 - 1",
+      "en": "Compare: 8 + 3 ___ 12 - 1",
+      "pl": "Porównaj: 8 + 3 ___ 12 - 1"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Скільки буде зліва і скільки справа?",
+          "en": "How much is on the left and how much on the right?",
+          "pl": "Ile będzie po lewej, a ile po prawej?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "8 + 3 = 11, і 12 - 1 теж дорівнює 11.",
+          "en": "8 + 3 = 11, and 12 - 1 also equals 11.",
+          "pl": "8 + 3 = 11, a 12 - 1 też równa się 11."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "Результати однакові, натисни =.",
+          "en": "The results are the same, press =.",
+          "pl": "Wyniki są takie same, naciśnij =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0044",
+    "key": "compare:two-expr:14minus4-5plus6",
+    "level": 7,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 14 - 4 ___ 5 + 6",
+      "en": "Compare: 14 - 4 ___ 5 + 6",
+      "pl": "Porównaj: 14 - 4 ___ 5 + 6"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Обчисли вирази. 14 - 4 дорівнює 10.",
+          "en": "Calculate the expressions. 14 - 4 equals 10.",
+          "pl": "Oblicz wyrażenia. 14 - 4 równa się 10."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "А 5 + 6 дорівнює 11. 10 менше за 11.",
+          "en": "And 5 + 6 equals 11. 10 is less than 11.",
+          "pl": "A 5 + 6 równa się 11. 10 jest mniejsze niż 11."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lt",
+        "text": {
+          "uk": "10 менше за 11, обери <.",
+          "en": "10 is less than 11, choose <.",
+          "pl": "10 jest mniejsze niż 11, wybierz <."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0045",
+    "key": "compare:two-expr:9plus9-20minus2",
+    "level": 7,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 9 + 9 ___ 20 - 2",
+      "en": "Compare: 9 + 9 ___ 20 - 2",
+      "pl": "Porównaj: 9 + 9 ___ 20 - 2"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Скільки буде 9 + 9?",
+          "en": "How much is 9 + 9?",
+          "pl": "Ile to jest 9 + 9?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Обидва вирази дорівнюють 18.",
+          "en": "Both expressions equal 18.",
+          "pl": "Oba wyrażenia są równe 18."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "Вони однакові, тисни =.",
+          "en": "They are the same, press =.",
+          "pl": "Są takie same, naciśnij =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0046",
+    "key": "compare:two-expr:16minus8-10minus3",
+    "level": 7,
+    "category": "small-numbers",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 16 - 8 ___ 10 - 3",
+      "en": "Compare: 16 - 8 ___ 10 - 3",
+      "pl": "Porównaj: 16 - 8 ___ 10 - 3"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Відніми числа в кожному виразі.",
+          "en": "Subtract the numbers in each expression.",
+          "pl": "Odejmij liczby w każdym wyrażeniu."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "16 - 8 = 8, а 10 - 3 = 7. Число 8 більше за 7.",
+          "en": "16 - 8 = 8, and 10 - 3 = 7. The number 8 is greater than 7.",
+          "pl": "16 - 8 = 8, a 10 - 3 = 7. Liczba 8 jest większa niż 7."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "8 більше за 7, обирай знак >.",
+          "en": "8 is greater than 7, choose the > sign.",
+          "pl": "8 jest większe niż 7, wybierz znak >."
+        }
+      }
+    ]
+  }
+]

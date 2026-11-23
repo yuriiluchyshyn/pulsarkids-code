@@ -1,6 +1,6 @@
 /**
  * «Моря та океани» — завдання на 3D-глобусі (UI_GLOBE_EXPLORER), без слів: слова — `globe.tasks` у `geography.json`.
- * Згенеровано `Docs/games/implemented/моря_та_океани/build/pack.py` — не правити вручну.
+ * Згенеровано `docs/games/implemented/моря_та_океани/build/pack.py` — не правити вручну.
  */
 export interface GlobeTask {
   key: string;

@@ -2,7 +2,7 @@
 
 Область: platform
 Код: `game/src/core/audio/tapToRead.ts`, `game/src/App.tsx` (`TapToRead`), `game/src/core/app/childScreen.ts`, `game/src/components/ui/Button.tsx`, `game/src/components/templates/SpeakButton.tsx`
-Опис: `app/CLAUDE.md` → «Voice», `Docs/architecture/voice-ui.md` (стандарт двох станів)
+Опис: `CLAUDE.md` → «Voice», `docs/architecture/voice-ui.md` (стандарт двох станів)
 
 ## TC-TTS-001 — тап по тексту читає його вголос
 
@@ -124,6 +124,6 @@
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
 | 2026-11-21 | TC-TTS-009 | показане і промовлене — два поля | запит власника (скриншоти, `improvements/20`) |
-| 2026-11-20 | TC-TTS-002 змінено, TC-TTS-006…008 нові | 🔊 біля кнопок дій із текстом на дитячих екранах; вимикачі батьків | `Docs/old/2026-11-20/ui_pulsar_kids_v2_0.md` ч. 2 |
+| 2026-11-20 | TC-TTS-002 змінено, TC-TTS-006…008 нові | 🔊 біля кнопок дій із текстом на дитячих екранах; вимикачі батьків | `docs/archive/2026-11-20/ui_pulsar_kids_v2_0.md` ч. 2 |
 | 2026-11-12 | TC-TTS-001, 004 | тап пальцем (pointer), текст під пальцем і в SVG; тап обриває промпт, але не підказку чи факт | прохання власника: «не всі місця, де є текст, озвучуються» |
-| 2026-11-12 | TC-TTS-001…005 | створено | `Docs/old/2026-11-12/1/PRD Update v4.1_ Game Shop, Flags Loop & Global Tap-to-Read.md` |
+| 2026-11-12 | TC-TTS-001…005 | створено | `docs/archive/2026-11-12/1/PRD Update v4.1_ Game Shop, Flags Loop & Global Tap-to-Read.md` |

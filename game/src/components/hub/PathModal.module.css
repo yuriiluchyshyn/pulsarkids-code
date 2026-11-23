@@ -147,7 +147,7 @@
 /* A weaker device: the steps keep their rings but lose their soft shadows. The
    list is forty steps tall and is drawn anew as it scrolls; forty blurred
    shadows (and their badges' and keys') made the phone late with it, and a
-   part not drawn in time shows as a hole in the sheet (docs/browser-support.md). */
+   part not drawn in time shows as a hole in the sheet (../docs/architecture/game-code-implementation/browser-support.md). */
 :global(:root[data-perf='lite']) .node,
 :global(:root[data-perf='lite']) .badge,
 :global(:root[data-perf='lite']) .key,

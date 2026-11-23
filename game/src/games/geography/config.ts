@@ -83,7 +83,7 @@ export const GAMES: GameCard[] = [
     icon: '⛵',
     blurb: J.GAMES.oceans.blurb,
     intro: J.GAMES.oceans.intro,
-    // 200 steps on the 3D globe (CR v5.6 §4, pack `Docs/games/implemented/моря_та_океани/`).
+    // 200 steps on the 3D globe (CR v5.6 §4, pack `docs/games/implemented/моря_та_океани/`).
     steps: OCEAN_STEPS,
     difficulty: [2, 3],
     publishDate: V4_RELEASE,

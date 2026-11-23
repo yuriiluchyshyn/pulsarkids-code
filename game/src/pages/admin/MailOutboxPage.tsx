@@ -7,7 +7,7 @@ const STATUS: Record<MailStatus, string> = { pending: '⏳ чекає', sent: '�
 const KIND: Record<string, string> = { digest: 'Дайджест', marketing: 'Новини', preview: 'Перегляд' };
 
 /**
- * `/admin/mail/outbox` — the outbox of the mail module (backend `mail/`, `Docs/architecture/emails.md`): whether this
+ * `/admin/mail/outbox` — the outbox of the mail module (backend `mail/`, `docs/architecture/emails.md`): whether this
  * server sends, the day's limit, the latest letters and their state; a failed one can be tried again, and the owner can
  * have any account's digest, as it would be now, mailed to their own mailbox.
  */

@@ -1,0 +1,422 @@
+# Stages 7–9 (tasks T0185–T0300). Format: see specs1.txt.
+# A flag piece with no line here is its whole country (style flag_xx → C:XX).
+
+= nordic_islands_four -25,54,24,67.5
+gotland_south C:SE@18.5,57.4
+
+= usa_three_parts_flag -180,15,-60,72
+alaska_stars C:US@-150,64
+usa_stripes_main C:US@-98,39
+hawaii_stars C:US@-157,20.5
+
+= canada_three_parts_flag
+canada_west_red C:CA@-122,57
+canada_center_leaf C:CA@-97,56
+canada_east_red C:CA@-70,50
+
+= guianas_five_flags
+french_guiana_slot C:FR@-53,4
+
+= brazil_five_regions_flag
+br_north C:BR@-60,-4
+br_northeast C:BR@-40,-8
+br_central_west C:BR@-53,-15
+br_southeast C:BR@-45,-20
+br_south C:BR@-52,-27
+
+= china_four_parts_flag
+cn_west_stars C:CN@88,35
+cn_northeast C:CN@125,45
+cn_east_coast C:CN@117,33
+cn_south_region C:CN@110,24
+
+= egypt_three_parts_flag
+egypt_west_desert C:EG@27.5,26
+egypt_nile_center C:EG@31.3,27
+egypt_sinai_east C:EG@33.8,29.5
+
+= australia_flag_three_parts
+aus_west_union C:AU@121,-26
+aus_center_star C:AU@134,-20
+aus_east_cross C:AU@147,-30
+
+= ukraine_six_regions_grand
+ua_west_carpathians C:UA@24.5,48.8
+ua_polissia_north C:UA@28,51.3
+ua_podillia_sw C:UA@27.5,48.5
+ua_dnipro_center C:UA@31.5,49.5
+ua_slobozhanshchyna_east C:UA@36.5,49.5
+ua_south_crimea C:UA@33,46.2
+
+= melanesia_three_flags
+new_caledonia_south C:NC
+
+= europe_capitals_five_1 -10,36,40,58
+london_slot P:-0.12,51.5
+paris_slot P:2.35,48.86
+warsaw_slot P:21.01,52.23
+kyiv_slot P:30.52,50.45
+rome_slot P:12.5,41.9
+
+= kyiv_city_five_landmarks 30.43,50.41,30.6,50.48
+golden_gate_nw P:30.513,50.449
+sophia_cathedral_center P:30.514,50.453
+pedestrian_bridge_river P:30.535,50.457
+lavra_belltower_south P:30.557,50.434
+founders_boat_east P:30.545,50.448
+
+= paris_city_five_landmarks 2.27,48.84,2.38,48.892
+arc_triomphe_nw P:2.295,48.874
+eiffel_tower_sw P:2.294,48.858
+montmartre_north P:2.343,48.887
+louvre_pyramid_center P:2.336,48.861
+notre_dame_island P:2.35,48.853
+
+= london_city_five_landmarks -0.16,51.49,-0.06,51.52
+buckingham_west P:-0.142,51.501
+big_ben_river P:-0.125,51.5
+london_eye_south P:-0.12,51.503
+st_pauls_center P:-0.098,51.514
+tower_bridge_east P:-0.075,51.505
+
+= rome_city_five_landmarks 12.44,41.88,12.5,41.91
+vatican_west P:12.453,41.902
+castel_angelo_river P:12.466,41.903
+pantheon_center P:12.477,41.899
+trevi_fountain_ne P:12.483,41.901
+colosseum_se P:12.492,41.89
+
+= warsaw_city_five_landmarks 20.98,52.2,21.05,52.26
+royal_castle_oldtown P:21.014,52.248
+mermaid_vistula P:21.013,52.25
+copernicus_river P:21.029,52.242
+palace_culture_center P:21.006,52.232
+lazienki_park_south P:21.035,52.215
+
+= europe_capitals_five_2 -6,36,26,55
+madrid_sw P:-3.7,40.42
+berlin_north P:13.4,52.52
+prague_mid P:14.42,50.09
+vienna_danube P:16.37,48.21
+athens_se P:23.73,37.98
+
+= nordic_capitals_five -25,52,28,66.5
+reykjavik_slot P:-21.9,64.15
+oslo_slot P:10.75,59.91
+stockholm_slot P:18.07,59.33
+helsinki_slot P:24.94,60.17
+copenhagen_slot P:12.57,55.68
+
+= west_eu_capitals_five -11,37,10,55
+dublin_slot P:-6.26,53.35
+amsterdam_slot P:4.9,52.37
+brussels_slot P:4.35,50.85
+bern_slot P:7.45,46.95
+lisbon_slot P:-9.14,38.72
+
+= danube_balkan_capitals_five 13,40,30,49
+budapest_slot P:19.04,47.5
+zagreb_slot P:15.98,45.81
+belgrade_slot P:20.46,44.82
+bucharest_slot P:26.1,44.43
+sofia_slot P:23.32,42.7
+
+= baltic_central_capitals_five 12,44,30,61
+tallinn_slot P:24.75,59.44
+riga_slot P:24.1,56.95
+vilnius_slot P:25.28,54.69
+bratislava_slot P:17.11,48.15
+ljubljana_slot P:14.51,46.05
+
+= berlin_prague_five 11.5,49.5,15.5,53
+brandenburg_berlin P:13.38,52.52
+tv_tower_berlin P:13.41,52.52
+prague_castle_hill P:14.4,50.09
+charles_bridge_vltava P:14.41,50.086
+astronomical_clock_oldtown P:14.42,50.087
+
+= americas_capitals_five -110,-40,-30,52
+ottawa_slot P:-75.7,45.42
+washington_slot P:-77.04,38.9
+mexico_city_slot P:-99.13,19.43
+brasilia_slot P:-47.88,-15.79
+buenos_aires_slot P:-58.38,-34.6
+
+= washington_city_five -77.06,38.88,-77.0,38.9
+lincoln_west P:-77.05,38.889
+white_house_north P:-77.037,38.898
+washington_obelisk_center P:-77.035,38.889
+air_space_museum_south P:-77.02,38.888
+capitol_dome_east P:-77.009,38.89
+
+= andean_capitals_five -85,-38,-60,8
+bogota_slot P:-74.07,4.71
+quito_slot P:-78.47,-0.18
+lima_slot P:-77.03,-12.05
+lapaz_slot P:-68.15,-16.5
+santiago_slot P:-70.65,-33.45
+
+= caribbean_capitals_five -88,6,-66,25
+havana_slot P:-82.37,23.13
+kingston_slot P:-76.79,17.99
+santodomingo_slot P:-69.93,18.47
+sanjose_slot P:-84.09,9.93
+panama_city_slot P:-79.52,8.98
+
+= southern_cone_cities_five -66,-38,-38,-18
+asuncion_nw P:-57.6,-25.3
+saopaulo_ne_inland P:-46.63,-23.55
+rio_coast_ne P:-43.2,-22.9
+buenos_aires_sw P:-58.38,-34.6
+montevideo_se P:-56.16,-34.9
+
+= na_famous_cities_five -128,28,-66,52
+vancouver_nw P:-123.12,49.28
+sanfrancisco_sw P:-122.42,37.77
+chicago_lakes P:-87.63,41.88
+toronto_north_lake P:-79.38,43.65
+newyork_atlantic P:-74,40.71
+
+= asia_capitals_five_1 68,8,145,46
+newdelhi_west P:77.21,28.61
+bangkok_south P:100.5,13.75
+beijing_north P:116.4,39.9
+seoul_peninsula P:126.98,37.57
+tokyo_island P:139.69,35.69
+
+= se_asia_capitals_five 94,-9,128,24
+hanoi_north P:105.85,21.03
+manila_east P:120.98,14.6
+kualalumpur_pen P:101.69,3.14
+singapore_tip P:103.82,1.35
+jakarta_java P:106.85,-6.2
+
+= central_caucasus_capitals_five 38,36,82,55
+tbilisi_caucasus P:44.79,41.72
+yerevan_caucasus P:44.51,40.18
+astana_north P:71.45,51.17
+tashkent_mid P:69.28,41.3
+bishkek_east P:74.6,42.87
+
+= asia_unique_capitals_five 68,0,112,52
+ulaanbaatar_north P:106.92,47.92
+kathmandu_nepal P:85.32,27.72
+thimphu_bhutan P:89.64,27.47
+colombo_srilanka P:79.86,6.93
+male_maldives P:73.51,4.18
+
+= tokyo_city_five 139.72,35.62,139.83,35.72
+imperial_palace_center P:139.753,35.685
+sensoji_temple_north P:139.797,35.715
+tokyo_skytree_ne P:139.811,35.71
+tokyo_tower_sw P:139.745,35.659
+rainbow_bridge_bay P:139.763,35.636
+
+= asia_five_wonders_map 30,-10,125,45
+petra_jordan P:35.44,30.33
+taj_mahal_india P:78.04,27.18
+great_wall_china P:116.57,40.43
+angkor_wat_cambodia P:103.87,13.41
+borobudur_java P:110.2,-7.61
+
+= mideast_africa_capitals_five -12,-5,52,42
+rabat_nw P:-6.84,34.02
+ankara_north P:32.85,39.93
+cairo_nile P:31.24,30.04
+riyadh_arabia P:46.72,24.71
+nairobi_east_africa P:36.82,-1.29
+
+= arabian_cities_five 34,20,60,33
+amman_nw P:35.93,31.95
+doha_qatar P:51.53,25.29
+abudhabi_uae P:54.37,24.45
+dubai_uae P:55.27,25.2
+muscat_oman P:58.4,23.59
+
+= southern_africa_capitals_five 10,-36,52,-14
+windhoek_namibia P:17.08,-22.56
+gaborone_botswana P:25.91,-24.65
+pretoria_sa_north P:28.19,-25.75
+capetown_sa_south P:18.42,-33.92
+antananarivo_madagascar P:47.52,-18.88
+
+= africa_five_more_capitals -20,0,45,40
+tunis_north P:10.18,36.8
+dakar_far_west P:-17.44,14.69
+accra_gulf P:-0.19,5.6
+abuja_nigeria P:7.49,9.06
+addisababa_ethiopia P:38.75,9.03
+
+= cairo_giza_five 31.1,29.95,31.3,30.08
+pyramids_sw P:31.13,29.977
+sphinx_giza P:31.138,29.975
+grand_museum_west P:31.117,29.995
+cairo_tower_island P:31.224,30.046
+citadel_east P:31.26,30.029
+
+= levant_mesopotamia_capitals_five 33,29,50,36
+beirut_coast P:35.5,33.89
+jerusalem_south P:35.23,31.77
+damascus_inland P:36.29,33.51
+baghdad_tigris P:44.36,33.31
+kuwait_gulf P:47.98,29.37
+
+= oceania_capitals_four 140,-48,180,-4
+portmoresby_north P:147.18,-9.44
+sydney_east_coast P:151.21,-33.87
+canberra_inland P:149.13,-35.28
+wellington_nz P:174.78,-41.29
+
+= sydney_harbour_four 151.19,-33.88,151.23,-33.85
+harbour_bridge_west P:151.211,-33.852
+opera_house_point P:151.215,-33.857
+botanic_garden_east P:151.217,-33.864
+sydney_tower_south P:151.209,-33.87
+
+= pacific_capitals_four 175,-23,-155,23
+honolulu_north P:-157.86,21.31
+suva_sw P:178.44,-18.14
+apia_mid_east P:-171.76,-13.83
+nukualofa_se P:-175.2,-21.14
+
+= aus_nz_cities_four 112,-45,178,-25
+perth_west P:115.86,-31.95
+melbourne_south P:144.96,-37.81
+brisbane_east P:153.03,-27.47
+auckland_nz_north P:174.76,-36.85
+
+= world_four_iconic_monuments world
+paris_world P:2.29,48.86
+cairo_world P:31.13,29.98
+tokyo_world P:139.75,35.66
+sydney_world P:151.21,-33.86
+
+= world_four_iconic_monuments_2 world
+newyork_world P:-74.04,40.69
+london_world P:-0.12,51.5
+kyiv_world P:30.51,50.45
+newdelhi_world P:77.23,28.61
+
+= europe_six_capitals_grand -10,36,40,58
+london_6 P:-0.12,51.5
+paris_6 P:2.35,48.86
+berlin_6 P:13.4,52.52
+rome_6 P:12.5,41.9
+warsaw_6 P:21.01,52.23
+kyiv_6 P:30.52,50.45
+
+= europe_nature_six_grand -12,34,45,66
+north_sea_6 M:North Sea
+baltic_sea_6 M:Baltic Sea
+alps_6 G:ALPS
+carpathians_6 G:CARPATHIAN MOUNTAINS
+med_sea_6 M:Mediterranean Sea
+black_sea_6 M:Black Sea
+
+= africa_six_biomes_grand
+af_med_top K:af@3,34
+af_sahara_belt K:af@12,24
+af_sahel_strip K:af@8,15
+af_congo_jungle K:af@20,0
+af_east_savanna K:af@36,-4
+af_south_tip K:af@24,-26
+
+= africa_six_landmarks_grand -20,-36,55,38
+atlas_6 G:ATLAS MOUNTAINS
+nile_6 R:Nile
+congo_6 R:Congo
+lake_victoria_6 L:Lake Victoria
+kilimanjaro_6 P:37.36,-3.07
+victoria_falls_6 P:25.86,-17.92
+
+= americas_six_grand
+canada_6 C:CA
+usa_6 C:US
+mexico_6 C:MX
+panama_canal_6 P:-79.7,9.1
+brazil_6 C:BR
+argentina_6 C:AR
+
+= africa_six_wonders_grand -20,-36,55,38
+suez_6 P:32.35,30.6
+giza_6 P:31.13,29.98
+sahara_6 G:SAHARA
+okavango_6 P:22.9,-19.3
+table_mtn_6 P:18.4,-33.96
+madagascar_6 C:MG
+
+= asia_seven_regions_grand 25,-11,150,78
+asia_north_7 K:as@100,62
+asia_mideast_7 K:as@45,28
+asia_central_7 K:as@68,45
+asia_tibet_7 K:as@88,33
+asia_south_7 K:as@78,20
+asia_east_7 K:as@118,38@138,36@142,43
+asia_islands_7 A@115,-2
+
+= asia_seven_wonders_grand 25,-11,150,50
+petra_7 P:35.44,30.33
+burj_7 P:55.27,25.2
+taj_7 P:78.04,27.18
+everest_7 P:86.93,27.99
+great_wall_7 P:116.57,40.43
+fuji_7 P:138.73,35.36
+angkor_7 P:103.87,13.41
+
+= world_seven_oceans_grand world center=-150
+arctic_7 M:Arctic Ocean
+north_atlantic_7 M:North Atlantic Ocean
+south_atlantic_7 M:South Atlantic Ocean
+indian_7 M:Indian Ocean
+west_pacific_7 W@150,0
+east_pacific_7 W@-120,0
+southern_7 M:Southern Ocean
+
+= asia_seven_nature_grand 45,-6,125,58
+caspian_7 L:Caspian Sea
+baikal_7 L:Lake Baikal
+gobi_7 G:GOBI DESERT
+himalayas_7 G:HIMALAYAS
+ganges_7 R:Ganges
+yangtze_7 R:Chang Jiang
+borneo_7 A@114,1
+
+= world_eight_pieces_atlas world
+arctic_8 M:Arctic Ocean
+north_america_8 K:na
+south_america_8 K:sa
+eurasia_8 K:eurasia
+africa_8 K:af
+australia_8 C:AU
+southern_ocean_8 M:Southern Ocean
+antarctica_8 K:an
+
+= world_eight_monuments_atlas world
+ny_8 P:-74.04,40.69
+london_8 P:-0.12,51.5
+paris_8 P:2.29,48.86
+kyiv_8 P:30.51,50.45
+cairo_8 P:31.13,29.98
+agra_8 P:78.04,27.18
+beijing_8 P:116.57,40.43
+sydney_8 P:151.21,-33.86
+
+= world_eight_nature_atlas world
+grand_canyon_8 P:-112.1,36.1
+amazon_8 R:Amazonas
+sahara_8 G:SAHARA
+nile_8 R:Nile
+baikal_8 L:Lake Baikal
+everest_8 P:86.93,27.99
+barrier_reef_8 P:148,-18
+antarctica_8n K:an
+
+= master_explorer_eight_finale world
+na_eagle_8 K:na
+sa_amazon_8 K:sa
+europe_kyiv_paris_8 K:eu
+africa_sahara_nile_8 K:af
+asia_everest_wall_8 K:as
+australia_reef_8 K:oc
+pacific_atlantic_8 W@-150,-20
+antarctica_penguins_8 K:an

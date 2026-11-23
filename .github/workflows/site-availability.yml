@@ -74,6 +74,10 @@ jobs:
         with:
           ref: ${{ steps.check.outputs.ref }}
           fetch-depth: 0
+      # The site's folder is website/ since 2026-11-23; a commit deployed before that has it as site/.
+      - id: dir
+        if: steps.check.outputs.build == 'true'
+        run: if [ -d website ]; then echo "site=website" >> "$GITHUB_OUTPUT"; else echo "site=site" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
         if: steps.check.outputs.build == 'true'
         with:
@@ -89,11 +93,13 @@ jobs:
         run: npm run build:site
       - name: Deploy it
         if: steps.check.outputs.build == 'true'
+        env:
+          SITE_DIR: ${{ steps.dir.outputs.site }}
         run: |
-          rules=site/dist/.availability.json
-          rsync -az --delete --exclude .availability.json --rsync-path="sudo rsync" site/dist/ "ubuntu@$HOST:$SRV/site/"
+          rules=$SITE_DIR/dist/.availability.json
+          rsync -az --delete --exclude .availability.json --rsync-path="sudo rsync" "$SITE_DIR/dist/" "ubuntu@$HOST:$SRV/site/"
           ssh "ubuntu@$HOST" "sudo mkdir -p $SRV/.deployed && sudo tee $SRV/.deployed/site-availability.json >/dev/null" < "$rules"
           echo "✓  site → $SITE_URL" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$SITE_URL" = https://pulsarkids.com ]; then
-            node site/scripts/indexnow.mjs "$SITE_URL" || echo "::warning::IndexNow did not accept the addresses"
+            node "$SITE_DIR/scripts/indexnow.mjs" "$SITE_URL" || echo "::warning::IndexNow did not accept the addresses"
           fi

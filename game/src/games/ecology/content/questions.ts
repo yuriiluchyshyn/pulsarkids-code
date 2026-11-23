@@ -91,7 +91,7 @@ export interface EcoQuestion {
 export type AnswerKind = 'why' | 'what' | 'how';
 const kindOf = (marked: string, question = written(marked)): AnswerKind => (/^(Чому|Навіщо)/.test(question) ? 'why' : /^(Як|Куди|Де|Звідки|Коли|Скільки)(\s|$)/.test(question) ? 'how' : 'what');
 
-/** Questions a path step opens — five new ones, as on every path (docs/level-design.md). */
+/** Questions a path step opens — five new ones, as on every path (../docs/architecture/game-code-implementation/level-design.md). */
 export const QUESTIONS_PER_STEP = 5;
 
 const HAND_MADE: Omit<EcoQuestion, 'level'>[] = Array.from({ length: QUESTIONS_PER_TOPIC }, (_, round) =>

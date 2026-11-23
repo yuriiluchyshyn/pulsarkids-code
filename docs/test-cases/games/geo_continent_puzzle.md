@@ -2,7 +2,7 @@
 
 Область: games
 Код: `game/src/games/geography/tasks.ts` (`continents`), `game/src/components/templates/MapOutlineLayout.tsx`, `game/src/core/game/templates/mapArt/`
-Опис: `Docs/games/implemented/склади_карту/README.md`
+Опис: `docs/games/implemented/склади_карту/README.md`
 
 ## TC-MAP-001 — деталь лягає на свій контур (перетягуванням і тапами)
 
@@ -92,5 +92,5 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-13 | TC-MAP-001…006 | створено: гра перебудована з пакета на 300 карт | `Docs/old/2026-11-13/Склади Карту/` |
+| 2026-11-13 | TC-MAP-001…006 | створено: гра перебудована з пакета на 300 карт | `docs/archive/2026-11-13/Склади Карту/` |
 | 2026-11-21 | TC-MAP-007 | створено: рівні ряди лотка (`rowColumns`) | запит власника (скриншоти, `improvements/20`) |

@@ -2,7 +2,7 @@
 
 Область: platform
 Код: `game/src/components/templates/SequenceLayout.tsx`, `Timeline.module.css`, `core/game/templates/validate.ts` (`sequenceCheckMode`)
-Опис: `Docs/architecture/timeline.md`
+Опис: `docs/architecture/timeline.md`
 
 ## TC-TIMELINE-001 — вісь часу з кінцями, номерами місць і лотком карток
 
@@ -85,5 +85,5 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-20 | TC-TIMELINE-001…005 | створено | `Docs/old/2026-11-20/ui_template_ux_spec_v2_0_ui_chrono_sequence.md` |
+| 2026-11-20 | TC-TIMELINE-001…005 | створено | `docs/archive/2026-11-20/ui_template_ux_spec_v2_0_ui_chrono_sequence.md` |
 | 2026-11-21 | TC-TIMELINE-006 | створено: рівні ряди лотка (`rowColumns`) | запит власника (скриншоти, `improvements/20`) |

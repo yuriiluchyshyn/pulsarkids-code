@@ -1,0 +1,228 @@
+# «Склади Карту» — where every piece of every map comes from (stages 1–3).
+# One block per outline:   = <outline> [view] [base=<spec>] [center=<lon>]
+#   view: lon0,lat0,lon1,lat1 | world | auto (default) | scene (a 100×100 drawing)
+# then one line per piece:  <item id>  <spec>
+#   C:UA            country (ISO alpha-2)            C:UA@lon,lat   its part (cells among siblings of the same base)
+#   K:af|eu|as|na|sa|an|au|oc|eurasia   continent    K:af@lon,lat   its part
+#   M:<name> marine area · L:<name> lake · R:<name> river · G:<name> region (Natural Earth names)
+#   P:lon,lat       a place (round slot)              B:lon0,lat0,lon1,lat1   a box of the map
+#   W@lon,lat       part of the water in view         A@lon,lat       part of the land in view
+#   U:<spec>|<spec> several together                  scene: S@x,y (cell of the frame) · ring:r0,r1 · dot:x,y · arrow:x,y,dir
+# Flag pieces (style flag_xx) default to C:XX; a line overrides.
+
+= globe_split_vertical world
+west_hemi B:-180,-90,0,90
+east_hemi B:0,-90,180,90
+
+= globe_split_horizontal world
+north_hemi B:-180,0,180,90
+south_hemi B:-180,-90,180,0
+
+= world_land_water world
+world_ocean W@0,0
+all_continents B:-180,-90,180,90
+
+= globe_day_night world
+day_side B:-90,-90,90,90
+night_side U:B:-180,-90,-90,90|B:90,-90,180,90
+
+= eurasia_africa_pair
+eurasia K:eurasia
+africa K:af
+
+= americas_pair
+north_america K:na
+south_america K:sa
+
+= australia_antarctica_pair 100,-90,170,-8
+australia C:AU
+antarctica K:an
+
+= two_big_oceans world center=-150
+pacific M:North Pacific Ocean|M:South Pacific Ocean
+atlantic M:North Atlantic Ocean|M:South Atlantic Ocean
+
+= ukraine_dnipro_split 21.5,44,40.5,53
+ua_right_bank C:UA@27.5,49
+ua_left_bank C:UA@35,49.5
+
+= compass_ns scene
+north_arrow arrow:50,26,n
+south_arrow arrow:50,74,s
+
+= globe_two_poles world
+arctic_cap B:-180,66.5,180,90
+antarctic_cap B:-180,-90,180,-66.5
+
+= arctic_top_view -180,55,180,90
+arctic_ocean_center M:Arctic Ocean
+north_america_edge K:na@-100,65
+eurasia_edge K:eurasia@90,65
+
+= antarctica_three_parts -180,-90,180,-60
+east_antarctica K:an@90,-75
+west_antarctica K:an@-110,-78
+antarctic_peninsula K:an@-62,-67
+
+= greenland_iceland_north -75,58,-10,84
+greenland C:GL
+iceland C:IS
+
+= aurora_oval_map scene
+polar_center ring:0,22
+aurora_ring ring:30,44
+
+= arctic_islands_three 8,73,70,83
+svalbard C:NO@16,78.5
+novaya_zemlya C:RU@56,74
+franz_josef C:RU@52,81
+
+= globe_three_belts world
+polar_zone U:B:-180,66.5,180,90|B:-180,-90,180,-66.5
+temperate_zone U:B:-180,23.5,180,66.5|B:-180,-66.5,180,-23.5
+tropical_zone B:-180,-23.5,180,23.5
+
+= globe_tropic_lines world
+tropic_north B:-180,21.5,180,25.5
+equator_line B:-180,-2,180,2
+tropic_south B:-180,-25.5,180,-21.5
+
+= equator_belt_lands -85,-25,145,25
+sa_equator K:sa
+africa_equator K:af
+indonesia_equator C:ID
+
+= earth_cutaway_three scene
+inner_core ring:0,14
+mantle_layer ring:14,36
+earth_crust ring:36,46
+
+= tectonic_three_pieces world
+eurasian_plate A@80,50
+african_plate A@20,0
+american_plate A@-80,20
+
+= compass_nwe scene
+dir_north arrow:50,24,n
+dir_west arrow:24,50,w
+dir_east arrow:76,50,e
+
+= old_world_three
+europe K:eu
+asia K:as
+africa K:af
+
+= mediterranean_basin -10,26,40,48
+south_europe A@14,44
+north_africa A@10,31
+levant_shore A@35,36
+
+= africa_three_zones
+africa_north_desert K:af@10,24
+africa_center_jungle K:af@20,2
+africa_south_savanna K:af@25,-22
+
+= asia_three_regions
+north_asia K:as@100,62
+south_asia K:as@75,22
+east_asia K:as@115,35
+
+= europe_three_regions -12,35,45,71
+north_europe K:eu@18,63
+west_europe K:eu@3,46
+east_europe K:eu@33,51
+
+= sinai_bridge_map 28,24,40,33
+egypt_africa C:EG@30.5,28
+sinai_triangle C:EG@33.8,29.5
+arabia_asia A@38,28
+
+= southern_three_continents 0,-90,160,0
+africa K:af
+australia C:AU
+antarctica K:an
+
+= australia_three_parts
+aus_west C:AU@120,-26
+aus_outback C:AU@134,-24
+aus_east C:AU@148,-25
+
+= south_africa_tip 5,-40,40,-20
+atlantic_side W@10,-30
+south_africa_land A@22,-30
+indian_side W@35,-34
+
+= madagascar_channel_map 30,-27,52,-10
+east_africa_coast A@35,-18
+mozambique_channel M:Mozambique Channel
+madagascar_island C:MG
+
+= drake_passage_map -80,-66,-50,-48
+patagonia_tip A@-70,-52
+drake_water M:Drake Passage
+antarctic_tip A@-60,-64
+
+= capricorn_three_continents -80,-40,155,0
+sa_capricorn K:sa
+africa_capricorn K:af
+aus_capricorn C:AU
+
+= americas_three_parts
+north_america K:na@-100,45
+central_america K:na@-87,14
+south_america K:sa
+
+= north_america_three
+na_north_canada K:na@-100,62
+na_central_usa K:na@-98,40
+na_south_mexico K:na@-102,22
+
+= south_america_three
+sa_amazon K:sa@-60,-5
+sa_andes K:sa@-71,-20
+sa_patagonia K:sa@-67,-45
+
+= bering_strait_map -185,58,-150,72
+chukotka_asia C:RU@-176,66
+bering_water W@-169,65.8
+alaska_america C:US@-160,65
+
+= panama_isthmus_map -86,4,-74,13
+pacific_west W@-82,6
+panama_land A@-80,8.5
+caribbean_east W@-78,11.5
+
+= atlantic_jig_fit -85,-40,25,15
+sa_left K:sa
+atlantic_middle M:South Atlantic Ocean
+africa_right K:af
+
+= eurasia_ural_border 20,40,90,70
+europe_west K:eu
+ural_border G:URAL MOUNTAINS
+asia_east K:as
+
+= caucasus_between_seas 26,38,56,48
+black_sea_left M:Black Sea
+caucasus_ridge G:CAUCASUS MOUNTAINS
+caspian_right L:Caspian Sea
+
+= bosporus_strait_map 28.6,40.8,29.4,41.4
+europe_bank A@28.8,41.15
+bosporus_water M:Bosporus
+asia_bank A@29.2,41.0
+
+= silk_road_eurasia 10,20,125,50
+med_end A@25,38
+central_asia_steppe A@68,42
+china_start C:CN
+
+= eurasia_three_coasts
+atlantic_coast_eu K:eurasia@0,48
+indian_coast_asia K:eurasia@70,20
+pacific_coast_asia K:eurasia@125,45
+
+= eurasia_biomes_three
+eurasia_tundra K:eurasia@100,72
+eurasia_taiga K:eurasia@100,60
+eurasia_steppe K:eurasia@70,45

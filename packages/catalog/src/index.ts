@@ -8,7 +8,7 @@ import type { CatalogPrintables } from './printables.ts';
  * down: `game/scripts/catalog.mjs` loads every registered module and makes
  * `src/<lang>.json`, one file per language, listing only the games written in
  * that language. The files are committed, and the game's `tests/catalog.test.ts`
- * fails when they are stale — the site's pages of games (`site/build/games.ts`)
+ * fails when they are stale — the site's pages of games (`website/build/games.ts`)
  * cannot drift from the game. Never edit the JSON by hand: change the game and
  * run `npm run catalog` in `game/`.
  *

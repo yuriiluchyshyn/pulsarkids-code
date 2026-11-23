@@ -50,7 +50,7 @@ export function withDistractors<T>(correct: T, pool: readonly T[], count: number
 type Tasks = TaskInstance<TemplatePayload>[];
 
 /**
- * A level of a path game from its step-by-step pool (docs/level-design.md):
+ * A level of a path game from its step-by-step pool (../docs/architecture/game-code-implementation/level-design.md):
  * the questions this step unlocked are the new half; the recall half is one
  * question unlocked on each of the previous `RECALL_WINDOW` steps in turn,
  * the nearest first (ПРАВИЛА_ІГОР.md, rule 1); anything older tops the level

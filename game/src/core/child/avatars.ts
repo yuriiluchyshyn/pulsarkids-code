@@ -3,7 +3,7 @@ import type { Gender } from '@/core/child/store/useGameStore';
 /**
  * The child's avatar: one of six cartoon children of the child's gender (as the parent set it; the trial game mixes
  * three girls and three boys), drawn in Kling and cut
- * by `Docs/games/implemented/аватари/slice.py` into `public/assets/avatars/<id>.webp`. The choice is a key
+ * by `docs/games/implemented/аватари/slice.py` into `public/assets/avatars/<id>.webp`. The choice is a key
  * `avatar:<id>` in the child's `treasures` — it syncs with the save, no schema change.
  */
 export const AVATAR_PREFIX = 'avatar:';

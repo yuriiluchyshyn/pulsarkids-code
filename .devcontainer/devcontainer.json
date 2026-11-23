@@ -1,0 +1,44 @@
+// The same tools for a developer and for an AI agent (docs/architecture/environment.md, «Dev container»):
+// Java 21 + Maven, Node 22 LTS, Terraform, AWS CLI, Docker, Playwright's Chromium.
+//
+// The whole workspace WonderKids/ is mounted (not only this repository), so every path the scripts use still works:
+// ../.aws and ../.secrets (credentials, never in git), ../wonderkids-marketing-handoff, ../.agents (general skills).
+{
+  "name": "Pulsar Kids",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "workspaceMount": "source=${localWorkspaceFolder}/..,target=/workspaces/WonderKids,type=bind",
+  "workspaceFolder": "/workspaces/WonderKids/pulsar-kids",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "jdkDistro": "tem", "installMaven": "true" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    // The version WonderKids/.tools/terraform has on the owner's Mac.
+    "ghcr.io/devcontainers/features/terraform:1": { "version": "1.17.1" },
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    // Docker inside: for docker-compose.yml (local Postgres) and anything that needs containers.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  // Only the public registries (WonderKids/.claude/settings.json says the same for Claude Code).
+  "containerEnv": {
+    "npm_config_registry": "https://registry.npmjs.org/",
+    "PIP_INDEX_URL": "https://pypi.org/simple"
+  },
+  "forwardPorts": [4321, 4322, 4323],
+  "portsAttributes": {
+    "4321": { "label": "game" },
+    "4322": { "label": "site" },
+    "4323": { "label": "api" }
+  },
+  "postCreateCommand": "npm ci && npx -w @pulsar/game playwright install --with-deps chromium && (cd api && mvn -q -DskipTests dependency:go-offline)",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-spring-boot",
+        "hashicorp.terraform",
+        "CucumberOpen.cucumber-official",
+        "ms-playwright.playwright",
+        "EditorConfig.EditorConfig"
+      ]
+    }
+  }
+}

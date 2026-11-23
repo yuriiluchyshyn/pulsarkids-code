@@ -11,7 +11,7 @@
  *   within 20 without crossing a ten; 3 (7–8) within 20 crossing a ten, within 100 without, the small tables (2–5);
  *   4 (8–9) within 100 and the whole table; 5 (9–10) within 1000 and beyond the table.
  *
- * Laying the sums out on pages is the site's (`site/src/scripts/printables/engine.ts`).
+ * Laying the sums out on pages is the site's (`website/src/scripts/printables/engine.ts`).
  * Pure and free of `@/` imports (only types), so it runs under `node --test`.
  */
 import { PACK as ADD } from '../../games/math/content/add.ts';

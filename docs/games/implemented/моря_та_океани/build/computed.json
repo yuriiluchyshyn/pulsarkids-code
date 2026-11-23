@@ -1,0 +1,3354 @@
+{
+ "pacific": {
+  "ocean": "pacific",
+  "shores": [
+   "ar",
+   "as",
+   "ca",
+   "ck",
+   "cl",
+   "co",
+   "cr",
+   "ec",
+   "fj",
+   "fm",
+   "gt",
+   "gu",
+   "hn",
+   "id",
+   "jp",
+   "ki",
+   "mh",
+   "mp",
+   "mx",
+   "nc",
+   "nf",
+   "ni",
+   "nr",
+   "nu",
+   "nz",
+   "pa",
+   "pe",
+   "pf",
+   "pg",
+   "pn",
+   "pw",
+   "ru",
+   "sb",
+   "sv",
+   "to",
+   "tv",
+   "us",
+   "vu",
+   "wf",
+   "ws"
+  ],
+  "near": [],
+  "area": 164005559,
+  "extent": 360.0
+ },
+ "atlantic": {
+  "ocean": "atlantic",
+  "shores": [
+   "ag",
+   "ai",
+   "ao",
+   "aq",
+   "ar",
+   "bb",
+   "br",
+   "bs",
+   "ca",
+   "cd",
+   "cg",
+   "ci",
+   "cl",
+   "cu",
+   "cv",
+   "do",
+   "eh",
+   "es",
+   "fk",
+   "fo",
+   "fr",
+   "ga",
+   "gb",
+   "gl",
+   "gm",
+   "gn",
+   "gs",
+   "gw",
+   "gy",
+   "ht",
+   "ie",
+   "is",
+   "lr",
+   "ma",
+   "mr",
+   "na",
+   "pm",
+   "pr",
+   "pt",
+   "sh",
+   "sl",
+   "sn",
+   "sr",
+   "st",
+   "tc",
+   "tt",
+   "us",
+   "uy",
+   "ve",
+   "vg",
+   "vi",
+   "za"
+  ],
+  "near": [],
+  "area": 89718949,
+  "extent": 128.97
+ },
+ "indian": {
+  "ocean": "indian",
+  "shores": [
+   "au",
+   "fr",
+   "hm",
+   "id",
+   "io",
+   "ke",
+   "km",
+   "lk",
+   "mg",
+   "mu",
+   "mz",
+   "nz",
+   "sc",
+   "so",
+   "tf",
+   "tz",
+   "za"
+  ],
+  "near": [],
+  "area": 69793667,
+  "extent": 146.45
+ },
+ "arctic": {
+  "ocean": "arctic",
+  "shores": [
+   "ca",
+   "gl",
+   "no",
+   "ru",
+   "us"
+  ],
+  "near": [],
+  "area": 7970070,
+  "extent": 360.0
+ },
+ "southern": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [],
+  "area": 16066351,
+  "extent": 360.0
+ },
+ "black": {
+  "ocean": "atlantic",
+  "shores": [
+   "bg",
+   "ge",
+   "ro",
+   "ru",
+   "tr",
+   "ua"
+  ],
+  "near": [
+   "azov",
+   "bosporus"
+  ],
+  "area": 416297,
+  "extent": 14.28
+ },
+ "azov": {
+  "ocean": "atlantic",
+  "shores": [
+   "ru",
+   "ua"
+  ],
+  "near": [
+   "black"
+  ],
+  "area": 37497,
+  "extent": 4.45
+ },
+ "mediterranean": {
+  "ocean": "atlantic",
+  "shores": [
+   "cy",
+   "dz",
+   "eg",
+   "es",
+   "fr",
+   "gr",
+   "il",
+   "it",
+   "lb",
+   "ly",
+   "mc",
+   "mt",
+   "ps",
+   "sy",
+   "tn",
+   "tr"
+  ],
+  "near": [
+   "alboran",
+   "balearic",
+   "crete",
+   "gabes",
+   "ionian",
+   "ligurian",
+   "lion",
+   "sidra",
+   "tyrrhenian"
+  ],
+  "area": 1539479,
+  "extent": 38.28
+ },
+ "red": {
+  "ocean": "indian",
+  "shores": [
+   "dj",
+   "eg",
+   "er",
+   "sa",
+   "sd",
+   "ye"
+  ],
+  "near": [
+   "aden"
+  ],
+  "area": 449406,
+  "extent": 15.67
+ },
+ "baltic": {
+  "ocean": "atlantic",
+  "shores": [
+   "ax",
+   "de",
+   "dk",
+   "ee",
+   "fi",
+   "lt",
+   "lv",
+   "pl",
+   "ru",
+   "se"
+  ],
+  "near": [
+   "bothnia",
+   "finland",
+   "riga"
+  ],
+  "area": 206261,
+  "extent": 11.42
+ },
+ "north": {
+  "ocean": "atlantic",
+  "shores": [
+   "be",
+   "de",
+   "dk",
+   "fr",
+   "gb",
+   "nl",
+   "no"
+  ],
+  "near": [
+   "englishchannel",
+   "norwegian"
+  ],
+  "area": 512374,
+  "extent": 13.92
+ },
+ "caribbean": {
+  "ocean": "atlantic",
+  "shores": [
+   "ag",
+   "ai",
+   "aw",
+   "bb",
+   "bl",
+   "bz",
+   "co",
+   "cr",
+   "cu",
+   "cw",
+   "dm",
+   "do",
+   "fr",
+   "gd",
+   "hn",
+   "ht",
+   "jm",
+   "kn",
+   "ky",
+   "lc",
+   "mf",
+   "ms",
+   "mx",
+   "ni",
+   "nl",
+   "pa",
+   "pr",
+   "sx",
+   "tt",
+   "vc",
+   "ve",
+   "vg",
+   "vi"
+  ],
+  "near": [
+   "honduras",
+   "mexico",
+   "yucatan"
+  ],
+  "area": 2845476,
+  "extent": 29.14
+ },
+ "japan": {
+  "ocean": "pacific",
+  "shores": [
+   "cn",
+   "jp",
+   "kp",
+   "kr",
+   "ru"
+  ],
+  "near": [
+   "eastkorea",
+   "korea",
+   "laperouse",
+   "okhotsk"
+  ],
+  "area": 934612,
+  "extent": 17.63
+ },
+ "barents": {
+  "ocean": "arctic",
+  "shores": [
+   "fi",
+   "no",
+   "ru"
+  ],
+  "near": [
+   "greenland",
+   "kara",
+   "norwegian",
+   "white"
+  ],
+  "area": 1464417,
+  "extent": 51.88
+ },
+ "adriatic": {
+  "ocean": "atlantic",
+  "shores": [
+   "al",
+   "ba",
+   "gr",
+   "hr",
+   "it",
+   "me",
+   "si",
+   "sm"
+  ],
+  "near": [
+   "ionian"
+  ],
+  "area": 141060,
+  "extent": 7.77
+ },
+ "aegean": {
+  "ocean": "atlantic",
+  "shores": [
+   "bg",
+   "gr",
+   "tr"
+  ],
+  "near": [
+   "crete"
+  ],
+  "area": 118847,
+  "extent": 5.67
+ },
+ "caspian": {
+  "ocean": "-",
+  "shores": [
+   "az",
+   "ir",
+   "kz",
+   "ru",
+   "tm"
+  ],
+  "near": [],
+  "area": 379666,
+  "extent": 10.5
+ },
+ "white": {
+  "ocean": "arctic",
+  "shores": [
+   "ru"
+  ],
+  "near": [
+   "barents"
+  ],
+  "area": 92073,
+  "extent": 12.59
+ },
+ "irish": {
+  "ocean": "atlantic",
+  "shores": [
+   "gb",
+   "ie",
+   "im"
+  ],
+  "near": [
+   "bristolchannel"
+  ],
+  "area": 50870,
+  "extent": 3.87
+ },
+ "arabian": {
+  "ocean": "indian",
+  "shores": [
+   "in",
+   "ir",
+   "om",
+   "pk",
+   "so",
+   "ye"
+  ],
+  "near": [
+   "aden",
+   "khambhat",
+   "kutch",
+   "laccadive",
+   "masira",
+   "oman"
+  ],
+  "area": 4188274,
+  "extent": 26.28
+ },
+ "southchina": {
+  "ocean": "pacific",
+  "shores": [
+   "bn",
+   "cn",
+   "hk",
+   "id",
+   "mo",
+   "my",
+   "ph",
+   "sg",
+   "th",
+   "tw",
+   "vn"
+  ],
+  "near": [
+   "java",
+   "malacca",
+   "philippine",
+   "singapore",
+   "sulu",
+   "taiwan",
+   "thailand",
+   "tonkin"
+  ],
+  "area": 3221102,
+  "extent": 26.98
+ },
+ "eastchina": {
+  "ocean": "pacific",
+  "shores": [
+   "cn",
+   "jp",
+   "kr",
+   "tw"
+  ],
+  "near": [
+   "hangzhou",
+   "korea",
+   "philippine",
+   "taiwan",
+   "yellow"
+  ],
+  "area": 733589,
+  "extent": 11.71
+ },
+ "yellow": {
+  "ocean": "pacific",
+  "shores": [
+   "cn",
+   "kp",
+   "kr"
+  ],
+  "near": [
+   "bohai",
+   "eastchina",
+   "korea"
+  ],
+  "area": 377268,
+  "extent": 8.05
+ },
+ "bering": {
+  "ocean": "pacific",
+  "shores": [
+   "ru",
+   "us"
+  ],
+  "near": [
+   "alaska",
+   "bristolbay",
+   "chukchi",
+   "karaginsky",
+   "norton"
+  ],
+  "area": 2247548,
+  "extent": 360.0
+ },
+ "okhotsk": {
+  "ocean": "pacific",
+  "shores": [
+   "jp",
+   "ru"
+  ],
+  "near": [
+   "japan",
+   "laperouse",
+   "sakhalin",
+   "shelikhov",
+   "uda"
+  ],
+  "area": 1500747,
+  "extent": 19.91
+ },
+ "norwegian": {
+  "ocean": "atlantic",
+  "shores": [
+   "fo",
+   "gb",
+   "is",
+   "no",
+   "se"
+  ],
+  "near": [
+   "barents",
+   "greenland",
+   "north"
+  ],
+  "area": 1548949,
+  "extent": 41.45
+ },
+ "greenland": {
+  "ocean": "arctic",
+  "shores": [
+   "gl",
+   "is",
+   "no"
+  ],
+  "near": [
+   "barents",
+   "norwegian"
+  ],
+  "area": 1269562,
+  "extent": 50.0
+ },
+ "tasman": {
+  "ocean": "pacific",
+  "shores": [
+   "au",
+   "nz"
+  ],
+  "near": [
+   "bass",
+   "coral"
+  ],
+  "area": 3330285,
+  "extent": 28.89
+ },
+ "coral": {
+  "ocean": "pacific",
+  "shores": [
+   "au",
+   "nc",
+   "pg",
+   "sb",
+   "vu"
+  ],
+  "near": [
+   "papua",
+   "solomon",
+   "tasman",
+   "torres"
+  ],
+  "area": 3979115,
+  "extent": 27.06
+ },
+ "philippine": {
+  "ocean": "pacific",
+  "shores": [
+   "fm",
+   "gu",
+   "id",
+   "jp",
+   "mp",
+   "ph",
+   "pw",
+   "tw"
+  ],
+  "near": [
+   "celebes",
+   "eastchina",
+   "luzon",
+   "molucca",
+   "southchina"
+  ],
+  "area": 5621187,
+  "extent": 32.5
+ },
+ "sargasso": {
+  "ocean": "atlantic",
+  "shores": [
+   "bm"
+  ],
+  "near": [],
+  "area": 3015778,
+  "extent": 20.03
+ },
+ "marmara": {
+  "ocean": "atlantic",
+  "shores": [
+   "tr"
+  ],
+  "near": [
+   "bosporus"
+  ],
+  "area": 11569,
+  "extent": 3.17
+ },
+ "ionian": {
+  "ocean": "atlantic",
+  "shores": [
+   "al",
+   "gr",
+   "it"
+  ],
+  "near": [
+   "adriatic",
+   "mediterranean",
+   "tyrrhenian"
+  ],
+  "area": 171204,
+  "extent": 8.08
+ },
+ "tyrrhenian": {
+  "ocean": "atlantic",
+  "shores": [
+   "fr",
+   "it",
+   "va"
+  ],
+  "near": [
+   "ionian",
+   "ligurian",
+   "mediterranean"
+  ],
+  "area": 215262,
+  "extent": 7.31
+ },
+ "ligurian": {
+  "ocean": "atlantic",
+  "shores": [
+   "fr",
+   "it"
+  ],
+  "near": [
+   "mediterranean",
+   "tyrrhenian"
+  ],
+  "area": 13283,
+  "extent": 1.94
+ },
+ "balearic": {
+  "ocean": "atlantic",
+  "shores": [
+   "es"
+  ],
+  "near": [
+   "lion",
+   "mediterranean"
+  ],
+  "area": 79265,
+  "extent": 4.61
+ },
+ "crete": {
+  "ocean": "atlantic",
+  "shores": [
+   "gr",
+   "tr"
+  ],
+  "near": [
+   "aegean",
+   "mediterranean"
+  ],
+  "area": 75084,
+  "extent": 5.41
+ },
+ "alboran": {
+  "ocean": "atlantic",
+  "shores": [
+   "dz",
+   "es",
+   "ma"
+  ],
+  "near": [
+   "gibraltar",
+   "mediterranean"
+  ],
+  "area": 54978,
+  "extent": 4.37
+ },
+ "kara": {
+  "ocean": "arctic",
+  "shores": [
+   "ru"
+  ],
+  "near": [
+   "barents",
+   "laptev",
+   "vilkitsky"
+  ],
+  "area": 894632,
+  "extent": 47.02
+ },
+ "laptev": {
+  "ocean": "arctic",
+  "shores": [
+   "ru"
+  ],
+  "near": [
+   "eastsiberian",
+   "kara",
+   "vilkitsky"
+  ],
+  "area": 437705,
+  "extent": 42.66
+ },
+ "eastsiberian": {
+  "ocean": "arctic",
+  "shores": [
+   "ru"
+  ],
+  "near": [
+   "chukchi",
+   "laptev"
+  ],
+  "area": 625136,
+  "extent": 40.69
+ },
+ "chukchi": {
+  "ocean": "arctic",
+  "shores": [
+   "ru",
+   "us"
+  ],
+  "near": [
+   "beaufort",
+   "bering",
+   "eastsiberian",
+   "kotzebue"
+  ],
+  "area": 352184,
+  "extent": 360.0
+ },
+ "beaufort": {
+  "ocean": "arctic",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [
+   "amundsengulf",
+   "chukchi",
+   "mackenziebay",
+   "mcclure"
+  ],
+  "area": 413469,
+  "extent": 34.06
+ },
+ "labrador": {
+  "ocean": "atlantic",
+  "shores": [
+   "ca",
+   "gl"
+  ],
+  "near": [
+   "davisstrait"
+  ],
+  "area": 932693,
+  "extent": 20.82
+ },
+ "weddell": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [],
+  "area": 1225610,
+  "extent": 72.82
+ },
+ "ross": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "amundsen",
+   "mcmurdo",
+   "sulzberger",
+   "wrigley"
+  ],
+  "area": 1474648,
+  "extent": 360.0
+ },
+ "amundsen": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "ross"
+  ],
+  "area": 96055,
+  "extent": 16.07
+ },
+ "bellingshausen": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "ronne"
+  ],
+  "area": 230254,
+  "extent": 25.99
+ },
+ "scotia": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "bransfield"
+  ],
+  "area": 468,
+  "extent": 1.22
+ },
+ "lincoln": {
+  "ocean": "arctic",
+  "shores": [
+   "ca",
+   "gl"
+  ],
+  "near": [],
+  "area": 36489,
+  "extent": 31.93
+ },
+ "davissea": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "vincennes"
+  ],
+  "area": 366348,
+  "extent": 29.23
+ },
+ "java": {
+  "ocean": "pacific",
+  "shores": [
+   "id"
+  ],
+  "near": [
+   "bali",
+   "flores",
+   "makassar",
+   "southchina"
+  ],
+  "area": 553142,
+  "extent": 14.86
+ },
+ "banda": {
+  "ocean": "pacific",
+  "shores": [
+   "id",
+   "tl"
+  ],
+  "near": [
+   "arafura",
+   "ceram",
+   "flores",
+   "molucca",
+   "savu",
+   "timor"
+  ],
+  "area": 737800,
+  "extent": 12.86
+ },
+ "celebes": {
+  "ocean": "pacific",
+  "shores": [
+   "id",
+   "my",
+   "ph"
+  ],
+  "near": [
+   "makassar",
+   "molucca",
+   "philippine",
+   "sulu"
+  ],
+  "area": 461794,
+  "extent": 8.58
+ },
+ "sulu": {
+  "ocean": "pacific",
+  "shores": [
+   "my",
+   "ph"
+  ],
+  "near": [
+   "celebes",
+   "southchina"
+  ],
+  "area": 328260,
+  "extent": 7.77
+ },
+ "timor": {
+  "ocean": "indian",
+  "shores": [
+   "au",
+   "id",
+   "tl"
+  ],
+  "near": [
+   "arafura",
+   "banda",
+   "bonaparte",
+   "savu"
+  ],
+  "area": 404896,
+  "extent": 9.81
+ },
+ "arafura": {
+  "ocean": "pacific",
+  "shores": [
+   "au",
+   "id",
+   "pg"
+  ],
+  "near": [
+   "banda",
+   "carpentaria",
+   "ceram",
+   "timor",
+   "torres"
+  ],
+  "area": 734252,
+  "extent": 11.39
+ },
+ "andaman": {
+  "ocean": "indian",
+  "shores": [
+   "id",
+   "in",
+   "mm",
+   "th"
+  ],
+  "near": [
+   "bengal",
+   "malacca",
+   "martaban"
+  ],
+  "area": 624091,
+  "extent": 10.94
+ },
+ "laccadive": {
+  "ocean": "indian",
+  "shores": [
+   "in",
+   "lk",
+   "mv"
+  ],
+  "near": [
+   "arabian",
+   "mannar"
+  ],
+  "area": 821622,
+  "extent": 15.24
+ },
+ "molucca": {
+  "ocean": "pacific",
+  "shores": [
+   "id"
+  ],
+  "near": [
+   "banda",
+   "celebes",
+   "ceram",
+   "halmahera",
+   "philippine"
+  ],
+  "area": 218693,
+  "extent": 6.12
+ },
+ "bismarck": {
+  "ocean": "pacific",
+  "shores": [
+   "pg"
+  ],
+  "near": [
+   "solomon"
+  ],
+  "area": 333208,
+  "extent": 10.72
+ },
+ "solomon": {
+  "ocean": "pacific",
+  "shores": [
+   "pg",
+   "sb"
+  ],
+  "near": [
+   "bismarck",
+   "coral"
+  ],
+  "area": 751123,
+  "extent": 15.17
+ },
+ "ceram": {
+  "ocean": "pacific",
+  "shores": [
+   "id"
+  ],
+  "near": [
+   "arafura",
+   "banda",
+   "halmahera",
+   "molucca"
+  ],
+  "area": 158215,
+  "extent": 8.03
+ },
+ "flores": {
+  "ocean": "pacific",
+  "shores": [
+   "id"
+  ],
+  "near": [
+   "bali",
+   "banda",
+   "java",
+   "savu"
+  ],
+  "area": 115418,
+  "extent": 5.91
+ },
+ "bali": {
+  "ocean": "pacific",
+  "shores": [
+   "id"
+  ],
+  "near": [
+   "flores",
+   "java"
+  ],
+  "area": 43666,
+  "extent": 2.85
+ },
+ "savu": {
+  "ocean": "indian",
+  "shores": [
+   "id",
+   "tl"
+  ],
+  "near": [
+   "banda",
+   "flores",
+   "timor"
+  ],
+  "area": 102599,
+  "extent": 6.64
+ },
+ "halmahera": {
+  "ocean": "pacific",
+  "shores": [
+   "id"
+  ],
+  "near": [
+   "ceram",
+   "molucca"
+  ],
+  "area": 42878,
+  "extent": 3.39
+ },
+ "bohai": {
+  "ocean": "pacific",
+  "shores": [
+   "cn"
+  ],
+  "near": [
+   "yellow"
+  ],
+  "area": 77957,
+  "extent": 4.72
+ },
+ "kattegat": {
+  "ocean": "atlantic",
+  "shores": [
+   "dk",
+   "se"
+  ],
+  "near": [],
+  "area": 23881,
+  "extent": 2.68
+ },
+ "salish": {
+  "ocean": "pacific",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [],
+  "area": 19236,
+  "extent": 3.26
+ },
+ "gibraltar": {
+  "ocean": "atlantic",
+  "shores": [
+   "es",
+   "ma"
+  ],
+  "near": [
+   "alboran"
+  ],
+  "area": 23,
+  "extent": 0.75
+ },
+ "bosporus": {
+  "ocean": "atlantic",
+  "shores": [
+   "tr"
+  ],
+  "near": [
+   "black",
+   "marmara"
+  ],
+  "area": 118,
+  "extent": 0.21
+ },
+ "englishchannel": {
+  "ocean": "atlantic",
+  "shores": [
+   "fr",
+   "gb",
+   "gg",
+   "je"
+  ],
+  "near": [
+   "biscay",
+   "bristolchannel",
+   "north"
+  ],
+  "area": 96509,
+  "extent": 8.28
+ },
+ "drake": {
+  "ocean": "southern",
+  "shores": [
+   "aq",
+   "cl"
+  ],
+  "near": [],
+  "area": 0,
+  "extent": 11.0
+ },
+ "mozambique": {
+  "ocean": "indian",
+  "shores": [
+   "fr",
+   "km",
+   "mg",
+   "mz",
+   "tz",
+   "za"
+  ],
+  "near": [
+   "maputo"
+  ],
+  "area": 1388944,
+  "extent": 16.67
+ },
+ "malacca": {
+  "ocean": "indian",
+  "shores": [
+   "id",
+   "my",
+   "sg",
+   "th"
+  ],
+  "near": [
+   "andaman",
+   "singapore",
+   "southchina"
+  ],
+  "area": 198438,
+  "extent": 8.05
+ },
+ "singapore": {
+  "ocean": "pacific",
+  "shores": [
+   "id",
+   "my",
+   "sg"
+  ],
+  "near": [
+   "malacca",
+   "southchina"
+  ],
+  "area": 3544,
+  "extent": 1.11
+ },
+ "florida": {
+  "ocean": "atlantic",
+  "shores": [
+   "bs",
+   "cu",
+   "us"
+  ],
+  "near": [
+   "mexico"
+  ],
+  "area": 85894,
+  "extent": 4.88
+ },
+ "taiwan": {
+  "ocean": "pacific",
+  "shores": [
+   "cn",
+   "tw"
+  ],
+  "near": [
+   "eastchina",
+   "southchina"
+  ],
+  "area": 49114,
+  "extent": 3.65
+ },
+ "korea": {
+  "ocean": "pacific",
+  "shores": [
+   "jp",
+   "kr"
+  ],
+  "near": [
+   "eastchina",
+   "japan",
+   "yellow"
+  ],
+  "area": 91051,
+  "extent": 4.58
+ },
+ "laperouse": {
+  "ocean": "pacific",
+  "shores": [
+   "jp",
+   "ru"
+  ],
+  "near": [
+   "japan",
+   "okhotsk"
+  ],
+  "area": 39,
+  "extent": 0.64
+ },
+ "bass": {
+  "ocean": "indian",
+  "shores": [
+   "au"
+  ],
+  "near": [
+   "australianbight",
+   "tasman"
+  ],
+  "area": 107842,
+  "extent": 5.89
+ },
+ "torres": {
+  "ocean": "pacific",
+  "shores": [
+   "au",
+   "id",
+   "pg"
+  ],
+  "near": [
+   "arafura",
+   "coral"
+  ],
+  "area": 26489,
+  "extent": 2.02
+ },
+ "davisstrait": {
+  "ocean": "atlantic",
+  "shores": [
+   "ca",
+   "gl"
+  ],
+  "near": [
+   "baffin",
+   "cumberland",
+   "disko",
+   "hudsonstrait",
+   "labrador"
+  ],
+  "area": 666012,
+  "extent": 24.6
+ },
+ "hudsonstrait": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "davisstrait",
+   "foxe",
+   "frobisher",
+   "hudson",
+   "ungava"
+  ],
+  "area": 162074,
+  "extent": 16.25
+ },
+ "luzon": {
+  "ocean": "pacific",
+  "shores": [
+   "tw"
+  ],
+  "near": [
+   "philippine"
+  ],
+  "area": 0,
+  "extent": 0.05
+ },
+ "makassar": {
+  "ocean": "pacific",
+  "shores": [
+   "id"
+  ],
+  "near": [
+   "celebes",
+   "java"
+  ],
+  "area": 188479,
+  "extent": 6.61
+ },
+ "yucatan": {
+  "ocean": "atlantic",
+  "shores": [
+   "cu",
+   "mx"
+  ],
+  "near": [
+   "caribbean",
+   "mexico"
+  ],
+  "area": 11,
+  "extent": 2.18
+ },
+ "bristolchannel": {
+  "ocean": "atlantic",
+  "shores": [
+   "gb"
+  ],
+  "near": [
+   "englishchannel",
+   "irish"
+  ],
+  "area": 21015,
+  "extent": 3.97
+ },
+ "bransfield": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "scotia"
+  ],
+  "area": 74166,
+  "extent": 9.62
+ },
+ "mexico": {
+  "ocean": "atlantic",
+  "shores": [
+   "cu",
+   "mx",
+   "us"
+  ],
+  "near": [
+   "campeche",
+   "caribbean",
+   "florida",
+   "yucatan"
+  ],
+  "area": 1407748,
+  "extent": 17.96
+ },
+ "persian": {
+  "ocean": "indian",
+  "shores": [
+   "ae",
+   "bh",
+   "iq",
+   "ir",
+   "kw",
+   "om",
+   "qa",
+   "sa"
+  ],
+  "near": [
+   "oman"
+  ],
+  "area": 243534,
+  "extent": 9.48
+ },
+ "guinea": {
+  "ocean": "atlantic",
+  "shores": [
+   "ci",
+   "cm",
+   "ga",
+   "gh",
+   "gq",
+   "lr",
+   "ng",
+   "st",
+   "tg"
+  ],
+  "near": [
+   "benin",
+   "biafra"
+  ],
+  "area": 644018,
+  "extent": 17.53
+ },
+ "alaska": {
+  "ocean": "pacific",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [
+   "bering",
+   "cookinlet"
+  ],
+  "area": 421663,
+  "extent": 26.78
+ },
+ "thailand": {
+  "ocean": "pacific",
+  "shores": [
+   "kh",
+   "mm",
+   "my",
+   "th",
+   "vn"
+  ],
+  "near": [
+   "southchina"
+  ],
+  "area": 300525,
+  "extent": 7.41
+ },
+ "california": {
+  "ocean": "pacific",
+  "shores": [
+   "mx"
+  ],
+  "near": [],
+  "area": 171822,
+  "extent": 8.64
+ },
+ "australianbight": {
+  "ocean": "indian",
+  "shores": [
+   "au"
+  ],
+  "near": [
+   "bass",
+   "stvincent"
+  ],
+  "area": 1226706,
+  "extent": 28.19
+ },
+ "aden": {
+  "ocean": "indian",
+  "shores": [
+   "dj",
+   "er",
+   "so",
+   "ye"
+  ],
+  "near": [
+   "arabian",
+   "red"
+  ],
+  "area": 259703,
+  "extent": 8.75
+ },
+ "bothnia": {
+  "ocean": "atlantic",
+  "shores": [
+   "ax",
+   "fi",
+   "se"
+  ],
+  "near": [
+   "baltic",
+   "finland"
+  ],
+  "area": 119053,
+  "extent": 8.24
+ },
+ "finland": {
+  "ocean": "atlantic",
+  "shores": [
+   "ee",
+   "fi",
+   "ru"
+  ],
+  "near": [
+   "baltic",
+   "bothnia",
+   "riga"
+  ],
+  "area": 30335,
+  "extent": 7.23
+ },
+ "riga": {
+  "ocean": "atlantic",
+  "shores": [
+   "ee",
+   "lv"
+  ],
+  "near": [
+   "baltic",
+   "finland"
+  ],
+  "area": 18094,
+  "extent": 2.81
+ },
+ "carpentaria": {
+  "ocean": "indian",
+  "shores": [
+   "au"
+  ],
+  "near": [
+   "arafura"
+  ],
+  "area": 291618,
+  "extent": 6.52
+ },
+ "oman": {
+  "ocean": "indian",
+  "shores": [
+   "ae",
+   "ir",
+   "om",
+   "pk"
+  ],
+  "near": [
+   "arabian",
+   "persian"
+  ],
+  "area": 109257,
+  "extent": 5.11
+ },
+ "honduras": {
+  "ocean": "atlantic",
+  "shores": [
+   "bz",
+   "gt",
+   "hn"
+  ],
+  "near": [
+   "caribbean"
+  ],
+  "area": 15260,
+  "extent": 2.0
+ },
+ "stlawrence": {
+  "ocean": "atlantic",
+  "shores": [
+   "ca",
+   "pm"
+  ],
+  "near": [],
+  "area": 241065,
+  "extent": 11.92
+ },
+ "tonkin": {
+  "ocean": "pacific",
+  "shores": [
+   "cn",
+   "vn"
+  ],
+  "near": [
+   "southchina"
+  ],
+  "area": 116014,
+  "extent": 4.47
+ },
+ "plata": {
+  "ocean": "atlantic",
+  "shores": [
+   "ar",
+   "uy"
+  ],
+  "near": [],
+  "area": 32620,
+  "extent": 3.88
+ },
+ "lion": {
+  "ocean": "atlantic",
+  "shores": [
+   "es",
+   "fr"
+  ],
+  "near": [
+   "balearic",
+   "mediterranean"
+  ],
+  "area": 17075,
+  "extent": 2.36
+ },
+ "maine": {
+  "ocean": "atlantic",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [
+   "fundy"
+  ],
+  "area": 71894,
+  "extent": 5.09
+ },
+ "sidra": {
+  "ocean": "atlantic",
+  "shores": [
+   "ly"
+  ],
+  "near": [
+   "mediterranean"
+  ],
+  "area": 58635,
+  "extent": 4.79
+ },
+ "gabes": {
+  "ocean": "atlantic",
+  "shores": [
+   "tn"
+  ],
+  "near": [
+   "mediterranean"
+  ],
+  "area": 8903,
+  "extent": 1.57
+ },
+ "papua": {
+  "ocean": "pacific",
+  "shores": [
+   "pg"
+  ],
+  "near": [
+   "coral"
+  ],
+  "area": 40743,
+  "extent": 4.42
+ },
+ "bengal": {
+  "ocean": "indian",
+  "shores": [
+   "bd",
+   "id",
+   "in",
+   "lk",
+   "mm"
+  ],
+  "near": [
+   "andaman"
+  ],
+  "area": 2045800,
+  "extent": 18.07
+ },
+ "biscay": {
+  "ocean": "atlantic",
+  "shores": [
+   "es",
+   "fr"
+  ],
+  "near": [
+   "englishchannel"
+  ],
+  "area": 214883,
+  "extent": 7.45
+ },
+ "hudson": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "foxe",
+   "hudsonstrait",
+   "james"
+  ],
+  "area": 753080,
+  "extent": 18.44
+ },
+ "baffin": {
+  "ocean": "arctic",
+  "shores": [
+   "ca",
+   "gl"
+  ],
+  "near": [
+   "davisstrait",
+   "disko",
+   "kane",
+   "melville"
+  ],
+  "area": 427766,
+  "extent": 27.81
+ },
+ "james": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "hudson"
+  ],
+  "area": 69338,
+  "extent": 4.08
+ },
+ "fundy": {
+  "ocean": "atlantic",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [
+   "maine"
+  ],
+  "area": 15550,
+  "extent": 3.82
+ },
+ "chesapeake": {
+  "ocean": "atlantic",
+  "shores": [
+   "us"
+  ],
+  "near": [],
+  "area": 11645,
+  "extent": 2.7
+ },
+ "bristolbay": {
+  "ocean": "pacific",
+  "shores": [
+   "us"
+  ],
+  "near": [
+   "bering"
+  ],
+  "area": 62466,
+  "extent": 5.32
+ },
+ "campeche": {
+  "ocean": "atlantic",
+  "shores": [
+   "mx"
+  ],
+  "near": [
+   "mexico"
+  ],
+  "area": 159506,
+  "extent": 6.84
+ },
+ "plenty": {
+  "ocean": "pacific",
+  "shores": [
+   "nz"
+  ],
+  "near": [],
+  "area": 13865,
+  "extent": 2.5
+ },
+ "sharkbay": {
+  "ocean": "indian",
+  "shores": [
+   "au"
+  ],
+  "near": [],
+  "area": 7727,
+  "extent": 2.14
+ },
+ "dnipro": {
+  "mouth": "black",
+  "countries": [
+   "by",
+   "ru",
+   "ua"
+  ],
+  "length_deg": 19.3,
+  "extent": 8.36
+ },
+ "dniester": {
+  "mouth": "black",
+  "countries": [
+   "md",
+   "ua"
+  ],
+  "length_deg": 13.2,
+  "extent": 7.65
+ },
+ "southernbug": {
+  "mouth": "black",
+  "countries": [
+   "ua"
+  ],
+  "length_deg": 7.6,
+  "extent": 5.27
+ },
+ "desna": {
+  "mouth": "dnipro",
+  "countries": [
+   "ru",
+   "ua"
+  ],
+  "length_deg": 8.4,
+  "extent": 3.98
+ },
+ "vistula": {
+  "mouth": "baltic",
+  "countries": [
+   "pl"
+  ],
+  "length_deg": 11.3,
+  "extent": 4.71
+ },
+ "oder": {
+  "mouth": "baltic",
+  "countries": [
+   "cz",
+   "de",
+   "pl"
+  ],
+  "length_deg": 8.7,
+  "extent": 4.23
+ },
+ "danube": {
+  "mouth": "black",
+  "countries": [
+   "at",
+   "bg",
+   "de",
+   "hr",
+   "hu",
+   "md",
+   "ro",
+   "rs",
+   "sk",
+   "ua"
+  ],
+  "length_deg": 29.8,
+  "extent": 20.57
+ },
+ "rhine": {
+  "mouth": "north",
+  "countries": [
+   "at",
+   "ch",
+   "de",
+   "li",
+   "nl"
+  ],
+  "length_deg": 9.1,
+  "extent": 5.28
+ },
+ "thames": {
+  "mouth": "north",
+  "countries": [
+   "gb"
+  ],
+  "length_deg": 3.3,
+  "extent": 2.44
+ },
+ "elbe": {
+  "mouth": "north",
+  "countries": [
+   "cz",
+   "de"
+  ],
+  "length_deg": 11.1,
+  "extent": 6.11
+ },
+ "seine": {
+  "mouth": "englishchannel",
+  "countries": [
+   "fr"
+  ],
+  "length_deg": 7.3,
+  "extent": 4.22
+ },
+ "po": {
+  "mouth": "adriatic",
+  "countries": [
+   "it"
+  ],
+  "length_deg": 6.7,
+  "extent": 5.43
+ },
+ "volga": {
+  "mouth": "caspian",
+  "countries": [
+   "ru"
+  ],
+  "length_deg": 42.2,
+  "extent": 17.58
+ },
+ "nile": {
+  "mouth": "mediterranean",
+  "countries": [
+   "eg",
+   "sd",
+   "ss",
+   "ug"
+  ],
+  "length_deg": 49.7,
+  "extent": 31.06
+ },
+ "congo": {
+  "mouth": "atlantic",
+  "countries": [
+   "ao",
+   "cd",
+   "cg"
+  ],
+  "length_deg": 20.4,
+  "extent": 13.9
+ },
+ "niger": {
+  "mouth": "benin",
+  "countries": [
+   "bj",
+   "gn",
+   "ml",
+   "ne",
+   "ng"
+  ],
+  "length_deg": 42.2,
+  "extent": 17.63
+ },
+ "zambezi": {
+  "mouth": "mozambique",
+  "countries": [
+   "ao",
+   "mz",
+   "na",
+   "zm",
+   "zw"
+  ],
+  "length_deg": 25.4,
+  "extent": 13.95
+ },
+ "limpopo": {
+  "mouth": "mozambique",
+  "countries": [
+   "bw",
+   "mz",
+   "za",
+   "zw"
+  ],
+  "length_deg": 10.2,
+  "extent": 6.7
+ },
+ "amazon": {
+  "mouth": "atlantic",
+  "countries": [
+   "br",
+   "co",
+   "pe"
+  ],
+  "length_deg": 28.3,
+  "extent": 20.78
+ },
+ "parana": {
+  "mouth": "plata",
+  "countries": [
+   "ar",
+   "bo",
+   "br",
+   "py"
+  ],
+  "length_deg": 47.3,
+  "extent": 19.76
+ },
+ "orinoco": {
+  "mouth": "caribbean",
+  "countries": [
+   "co",
+   "ve"
+  ],
+  "length_deg": 18.9,
+  "extent": 7.57
+ },
+ "mississippi": {
+  "mouth": "mexico",
+  "countries": [
+   "us"
+  ],
+  "length_deg": 34.0,
+  "extent": 18.57
+ },
+ "stlawrenceriver": {
+  "mouth": "stlawrence",
+  "countries": [
+   "ca",
+   "us"
+  ],
+  "length_deg": 1.2,
+  "extent": 1.08
+ },
+ "yukon": {
+  "mouth": "bering",
+  "countries": [
+   "ca",
+   "us"
+  ],
+  "length_deg": 43.0,
+  "extent": 30.05
+ },
+ "mackenzie": {
+  "mouth": "mackenziebay",
+  "countries": [
+   "au",
+   "ca"
+  ],
+  "length_deg": 34.6,
+  "extent": 285.28
+ },
+ "columbia": {
+  "mouth": "pacific",
+  "countries": [
+   "ca",
+   "us"
+  ],
+  "length_deg": 33.8,
+  "extent": 12.58
+ },
+ "riogrande": {
+  "mouth": "atlantic",
+  "countries": [
+   "bo",
+   "br"
+  ],
+  "length_deg": 19.5,
+  "extent": 22.27
+ },
+ "colorado": {
+  "mouth": "california",
+  "countries": [
+   "mx",
+   "us"
+  ],
+  "length_deg": 19.0,
+  "extent": 9.4
+ },
+ "yangtze": {
+  "mouth": "eastchina",
+  "countries": [
+   "cn"
+  ],
+  "length_deg": 24.2,
+  "extent": 15.76
+ },
+ "huang": {
+  "mouth": "bohai",
+  "countries": [
+   "cn"
+  ],
+  "length_deg": 49.0,
+  "extent": 22.87
+ },
+ "mekong": {
+  "mouth": "southchina",
+  "countries": [
+   "kh",
+   "la",
+   "th",
+   "vn"
+  ],
+  "length_deg": 17.2,
+  "extent": 8.44
+ },
+ "ganges": {
+  "mouth": "bengal",
+  "countries": [
+   "bd",
+   "in"
+  ],
+  "length_deg": 34.5,
+  "extent": 12.4
+ },
+ "indus": {
+  "mouth": "arabian",
+  "countries": [
+   "cn",
+   "in",
+   "pk"
+  ],
+  "length_deg": 27.3,
+  "extent": 12.2
+ },
+ "euphrates": {
+  "mouth": "persian",
+  "countries": [
+   "iq",
+   "ir",
+   "sy",
+   "tr"
+  ],
+  "length_deg": 27.1,
+  "extent": 10.69
+ },
+ "ob": {
+  "mouth": "kara",
+  "countries": [
+   "ru"
+  ],
+  "length_deg": 47.0,
+  "extent": 20.01
+ },
+ "yenisey": {
+  "mouth": "kara",
+  "countries": [
+   "ru"
+  ],
+  "length_deg": 24.3,
+  "extent": 11.98
+ },
+ "lena": {
+  "mouth": "laptev",
+  "countries": [
+   "ru"
+  ],
+  "length_deg": 55.3,
+  "extent": 25.01
+ },
+ "amur": {
+  "mouth": "sakhalin",
+  "countries": [
+   "cn",
+   "ru"
+  ],
+  "length_deg": 20.9,
+  "extent": 13.22
+ },
+ "murray": {
+  "mouth": "australianbight",
+  "countries": [
+   "au"
+  ],
+  "length_deg": 15.0,
+  "extent": 8.96
+ },
+ "amundsengulf": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "beaufort"
+  ],
+  "area": 74610,
+  "extent": 10.78
+ },
+ "sanjorge": {
+  "ocean": "atlantic",
+  "shores": [
+   "ar"
+  ],
+  "near": [],
+  "area": 26089,
+  "extent": 2.2
+ },
+ "panama": {
+  "ocean": "pacific",
+  "shores": [
+   "co",
+   "pa"
+  ],
+  "near": [],
+  "area": 30210,
+  "extent": 2.71
+ },
+ "kutch": {
+  "ocean": "indian",
+  "shores": [
+   "in"
+  ],
+  "near": [
+   "arabian"
+  ],
+  "area": 7023,
+  "extent": 1.71
+ },
+ "mannar": {
+  "ocean": "indian",
+  "shores": [
+   "in",
+   "lk"
+  ],
+  "near": [
+   "laccadive"
+  ],
+  "area": 34532,
+  "extent": 2.64
+ },
+ "shelikhov": {
+  "ocean": "pacific",
+  "shores": [
+   "ru"
+  ],
+  "near": [
+   "okhotsk"
+  ],
+  "area": 130604,
+  "extent": 11.27
+ },
+ "corcovado": {
+  "ocean": "pacific",
+  "shores": [
+   "ar",
+   "cl"
+  ],
+  "near": [],
+  "area": 24662,
+  "extent": 3.99
+ },
+ "sanmatias": {
+  "ocean": "atlantic",
+  "shores": [
+   "ar"
+  ],
+  "near": [],
+  "area": 17653,
+  "extent": 1.75
+ },
+ "guayaquil": {
+  "ocean": "pacific",
+  "shores": [
+   "ec",
+   "pe"
+  ],
+  "near": [],
+  "area": 11363,
+  "extent": 1.67
+ },
+ "penas": {
+  "ocean": "pacific",
+  "shores": [
+   "cl"
+  ],
+  "near": [],
+  "area": 8985,
+  "extent": 1.43
+ },
+ "tehuantepec": {
+  "ocean": "pacific",
+  "shores": [
+   "mx"
+  ],
+  "near": [],
+  "area": 17637,
+  "extent": 3.19
+ },
+ "stvincent": {
+  "ocean": "indian",
+  "shores": [
+   "au"
+  ],
+  "near": [
+   "australianbight"
+  ],
+  "area": 39814,
+  "extent": 3.31
+ },
+ "boothia": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [],
+  "area": 54509,
+  "extent": 8.03
+ },
+ "kamchatka": {
+  "ocean": "pacific",
+  "shores": [
+   "ru"
+  ],
+  "near": [],
+  "area": 7481,
+  "extent": 1.7
+ },
+ "khambhat": {
+  "ocean": "indian",
+  "shores": [
+   "in"
+  ],
+  "near": [
+   "arabian"
+  ],
+  "area": 23250,
+  "extent": 2.44
+ },
+ "martaban": {
+  "ocean": "indian",
+  "shores": [
+   "mm"
+  ],
+  "near": [
+   "andaman"
+  ],
+  "area": 30268,
+  "extent": 2.46
+ },
+ "masira": {
+  "ocean": "indian",
+  "shores": [
+   "om"
+  ],
+  "near": [
+   "arabian"
+  ],
+  "area": 8274,
+  "extent": 1.58
+ },
+ "sakhalin": {
+  "ocean": "pacific",
+  "shores": [
+   "ru"
+  ],
+  "near": [
+   "okhotsk"
+  ],
+  "area": 14143,
+  "extent": 2.95
+ },
+ "bonaparte": {
+  "ocean": "indian",
+  "shores": [
+   "au"
+  ],
+  "near": [
+   "timor"
+  ],
+  "area": 27706,
+  "extent": 2.81
+ },
+ "karaginsky": {
+  "ocean": "pacific",
+  "shores": [
+   "ru"
+  ],
+  "near": [
+   "bering"
+  ],
+  "area": 30246,
+  "extent": 4.39
+ },
+ "kronotsky": {
+  "ocean": "pacific",
+  "shores": [
+   "ru"
+  ],
+  "near": [],
+  "area": 7913,
+  "extent": 1.66
+ },
+ "wrigley": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "ross"
+  ],
+  "area": 25941,
+  "extent": 10.06
+ },
+ "cookinlet": {
+  "ocean": "pacific",
+  "shores": [
+   "us"
+  ],
+  "near": [
+   "alaska"
+  ],
+  "area": 19253,
+  "extent": 5.11
+ },
+ "melville": {
+  "ocean": "arctic",
+  "shores": [
+   "gl"
+  ],
+  "near": [
+   "baffin"
+  ],
+  "area": 29383,
+  "extent": 10.82
+ },
+ "ungava": {
+  "ocean": "atlantic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "hudsonstrait"
+  ],
+  "area": 49739,
+  "extent": 5.77
+ },
+ "bahiablanca": {
+  "ocean": "atlantic",
+  "shores": [
+   "ar"
+  ],
+  "near": [],
+  "area": 2787,
+  "extent": 0.97
+ },
+ "bahiagrande": {
+  "ocean": "atlantic",
+  "shores": [
+   "ar",
+   "cl"
+  ],
+  "near": [],
+  "area": 13698,
+  "extent": 2.55
+ },
+ "maputo": {
+  "ocean": "indian",
+  "shores": [
+   "mz"
+  ],
+  "near": [
+   "mozambique"
+  ],
+  "area": 64,
+  "extent": 0.82
+ },
+ "benin": {
+  "ocean": "atlantic",
+  "shores": [
+   "bj",
+   "gh",
+   "ng",
+   "tg"
+  ],
+  "near": [
+   "guinea"
+  ],
+  "area": 54183,
+  "extent": 4.64
+ },
+ "biafra": {
+  "ocean": "atlantic",
+  "shores": [
+   "cm",
+   "gq",
+   "ng"
+  ],
+  "near": [
+   "guinea"
+  ],
+  "area": 31838,
+  "extent": 3.33
+ },
+ "disko": {
+  "ocean": "atlantic",
+  "shores": [
+   "gl"
+  ],
+  "near": [
+   "baffin",
+   "davisstrait"
+  ],
+  "area": 12221,
+  "extent": 3.98
+ },
+ "eastkorea": {
+  "ocean": "pacific",
+  "shores": [
+   "kp",
+   "kr"
+  ],
+  "near": [
+   "japan"
+  ],
+  "area": 7556,
+  "extent": 1.35
+ },
+ "foxe": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "hudson",
+   "hudsonstrait"
+  ],
+  "area": 203215,
+  "extent": 14.53
+ },
+ "frobisher": {
+  "ocean": "atlantic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "hudsonstrait"
+  ],
+  "area": 9004,
+  "extent": 3.41
+ },
+ "geographe": {
+  "ocean": "indian",
+  "shores": [
+   "au"
+  ],
+  "near": [],
+  "area": 17463,
+  "extent": 3.34
+ },
+ "hangzhou": {
+  "ocean": "pacific",
+  "shores": [
+   "cn"
+  ],
+  "near": [
+   "eastchina"
+  ],
+  "area": 7884,
+  "extent": 1.82
+ },
+ "kane": {
+  "ocean": "arctic",
+  "shores": [
+   "ca",
+   "gl"
+  ],
+  "near": [
+   "baffin"
+  ],
+  "area": 28987,
+  "extent": 14.4
+ },
+ "lutzowholm": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [],
+  "area": 23271,
+  "extent": 6.88
+ },
+ "mackenziebay": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "beaufort"
+  ],
+  "area": 9906,
+  "extent": 4.72
+ },
+ "marguerite": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [],
+  "area": 24222,
+  "extent": 3.72
+ },
+ "prydz": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [],
+  "area": 103097,
+  "extent": 12.64
+ },
+ "sthelena": {
+  "ocean": "atlantic",
+  "shores": [
+   "za"
+  ],
+  "near": [],
+  "area": 68,
+  "extent": 1.2
+ },
+ "uchiura": {
+  "ocean": "pacific",
+  "shores": [
+   "jp"
+  ],
+  "near": [],
+  "area": 25973,
+  "extent": 2.93
+ },
+ "uda": {
+  "ocean": "pacific",
+  "shores": [
+   "ru"
+  ],
+  "near": [
+   "okhotsk"
+  ],
+  "area": 22956,
+  "extent": 3.0
+ },
+ "vincennes": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "davissea"
+  ],
+  "area": 14924,
+  "extent": 6.64
+ },
+ "sulzberger": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "ross"
+  ],
+  "area": 24118,
+  "extent": 12.49
+ },
+ "porpoise": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [],
+  "area": 9455,
+  "extent": 4.15
+ },
+ "vilkitsky": {
+  "ocean": "arctic",
+  "shores": [
+   "ru"
+  ],
+  "near": [
+   "kara",
+   "laptev"
+  ],
+  "area": 11025,
+  "extent": 5.82
+ },
+ "mcclure": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "beaufort",
+   "melvillesound"
+  ],
+  "area": 40956,
+  "extent": 10.34
+ },
+ "dixon": {
+  "ocean": "pacific",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [],
+  "area": 4905,
+  "extent": 1.37
+ },
+ "ronne": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "bellingshausen"
+  ],
+  "area": 4806,
+  "extent": 1.92
+ },
+ "melvillesound": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "mcclure"
+  ],
+  "area": 54956,
+  "extent": 10.57
+ },
+ "cumberland": {
+  "ocean": "arctic",
+  "shores": [
+   "ca"
+  ],
+  "near": [
+   "davisstrait"
+  ],
+  "area": 25545,
+  "extent": 5.12
+ },
+ "kotzebue": {
+  "ocean": "arctic",
+  "shores": [
+   "us"
+  ],
+  "near": [
+   "chukchi"
+  ],
+  "area": 11604,
+  "extent": 3.85
+ },
+ "mcmurdo": {
+  "ocean": "southern",
+  "shores": [
+   "aq"
+  ],
+  "near": [
+   "ross"
+  ],
+  "area": 82274,
+  "extent": 8.95
+ },
+ "norton": {
+  "ocean": "arctic",
+  "shores": [
+   "us"
+  ],
+  "near": [
+   "bering"
+  ],
+  "area": 26964,
+  "extent": 4.18
+ },
+ "don": {
+  "mouth": "azov",
+  "countries": [
+   "ru"
+  ],
+  "length_deg": 18.9,
+  "extent": 6.96
+ },
+ "neva": {
+  "mouth": "finland",
+  "countries": [
+   "ru"
+  ],
+  "length_deg": 1.4,
+  "extent": 1.19
+ },
+ "neman": {
+  "mouth": "baltic",
+  "countries": [
+   "lt",
+   "ru"
+  ],
+  "length_deg": 2.8,
+  "extent": 2.57
+ },
+ "daugava": {
+  "mouth": "riga",
+  "countries": [
+   "by",
+   "lv",
+   "ru"
+  ],
+  "length_deg": 11.7,
+  "extent": 8.27
+ },
+ "loire": {
+  "mouth": "biscay",
+  "countries": [
+   "fr"
+  ],
+  "length_deg": 9.2,
+  "extent": 6.0
+ },
+ "tejo": {
+  "mouth": "atlantic",
+  "countries": [
+   "es",
+   "pt"
+  ],
+  "length_deg": 1.9,
+  "extent": 1.65
+ },
+ "ebro": {
+  "mouth": "balearic",
+  "countries": [
+   "es"
+  ],
+  "length_deg": 7.3,
+  "extent": 5.18
+ },
+ "rhone": {
+  "mouth": "lion",
+  "countries": [
+   "ch",
+   "fr"
+  ],
+  "length_deg": 7.0,
+  "extent": 4.03
+ },
+ "shannon": {
+  "mouth": "atlantic",
+  "countries": [
+   "ie"
+  ],
+  "length_deg": 2.4,
+  "extent": 1.41
+ },
+ "orange": {
+  "mouth": "atlantic",
+  "countries": [
+   "ls",
+   "na",
+   "za"
+  ],
+  "length_deg": 19.1,
+  "extent": 12.57
+ },
+ "hudsonriver": {
+  "mouth": "atlantic",
+  "countries": [
+   "us"
+  ],
+  "length_deg": 3.6,
+  "extent": 2.79
+ },
+ "kolyma": {
+  "mouth": "eastsiberian",
+  "countries": [
+   "ru"
+  ],
+  "length_deg": 32.6,
+  "extent": 15.54
+ },
+ "indigirka": {
+  "mouth": "eastsiberian",
+  "countries": [
+   "ru"
+  ],
+  "length_deg": 24.3,
+  "extent": 8.71
+ },
+ "salween": {
+  "mouth": "martaban",
+  "countries": [
+   "mm",
+   "th"
+  ],
+  "length_deg": 6.0,
+  "extent": 4.4
+ },
+ "brahmaputra": {
+  "mouth": "bengal",
+  "countries": [
+   "bd",
+   "in"
+  ],
+  "length_deg": 11.5,
+  "extent": 5.86
+ },
+ "tigris": {
+  "mouth": "persian",
+  "countries": [
+   "iq"
+  ],
+  "length_deg": 11.4,
+  "extent": 6.04
+ },
+ "missouri": {
+  "mouth": "mississippi",
+  "countries": [
+   "us"
+  ],
+  "length_deg": 35.6,
+  "extent": 21.87
+ },
+ "ohio": {
+  "mouth": "mississippi",
+  "countries": [
+   "us"
+  ],
+  "length_deg": 15.3,
+  "extent": 9.19
+ },
+ "madeira": {
+  "mouth": "amazon",
+  "countries": [
+   "bo",
+   "br"
+  ],
+  "length_deg": 12.4,
+  "extent": 7.05
+ },
+ "irtysh": {
+  "mouth": "ob",
+  "countries": [
+   "ru"
+  ],
+  "length_deg": 22.1,
+  "extent": 7.14
+ },
+ "pripyat": {
+  "mouth": "dnipro",
+  "countries": [
+   "by",
+   "ua"
+  ],
+  "length_deg": 5.9,
+  "extent": 4.97
+ },
+ "donets": {
+  "mouth": "don",
+  "countries": [
+   "ru",
+   "ua"
+  ],
+  "length_deg": 9.8,
+  "extent": 4.75
+ },
+ "prut": {
+  "mouth": "danube",
+  "countries": [
+   "md",
+   "ro",
+   "ua"
+  ],
+  "length_deg": 7.0,
+  "extent": 3.69
+ },
+ "seym": {
+  "mouth": "desna",
+  "countries": [
+   "ru",
+   "ua"
+  ],
+  "length_deg": 5.9,
+  "extent": 4.75
+ },
+ "westernbug": {
+  "mouth": "vistula",
+  "countries": [
+   "by",
+   "pl",
+   "ua"
+  ],
+  "length_deg": 7.4,
+  "extent": 4.27
+ },
+ "warta": {
+  "mouth": "oder",
+  "countries": [
+   "pl"
+  ],
+  "length_deg": 8.3,
+  "extent": 4.88
+ },
+ "tennessee": {
+  "mouth": "ohio",
+  "countries": [
+   "us"
+  ],
+  "length_deg": 9.1,
+  "extent": 4.62
+ },
+ "arkansas": {
+  "mouth": "mississippi",
+  "countries": [
+   "us"
+  ],
+  "length_deg": 20.7,
+  "extent": 15.31
+ },
+ "snake": {
+  "mouth": "columbia",
+  "countries": [
+   "us"
+  ],
+  "length_deg": 0.7,
+  "extent": 2.43
+ },
+ "potomac": {
+  "mouth": "chesapeake",
+  "countries": [
+   "us"
+  ],
+  "length_deg": 2.0,
+  "extent": 1.26
+ },
+ "baikal": {
+  "ocean": "-",
+  "shores": [
+   "ru"
+  ],
+  "near": [],
+  "area": 31337,
+  "extent": 6.25
+ },
+ "superior": {
+  "ocean": "-",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [],
+  "area": 81977,
+  "extent": 7.76
+ },
+ "michigan": {
+  "ocean": "-",
+  "shores": [
+   "us"
+  ],
+  "near": [],
+  "area": 57706,
+  "extent": 4.49
+ },
+ "huron": {
+  "ocean": "-",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [],
+  "area": 60230,
+  "extent": 5.12
+ },
+ "victoria": {
+  "ocean": "-",
+  "shores": [
+   "ke",
+   "tz",
+   "ug"
+  ],
+  "near": [],
+  "area": 67485,
+  "extent": 3.51
+ },
+ "tanganyika": {
+  "ocean": "-",
+  "shores": [
+   "bi",
+   "cd",
+   "tz",
+   "zm"
+  ],
+  "near": [],
+  "area": 32989,
+  "extent": 5.47
+ },
+ "titicaca": {
+  "ocean": "-",
+  "shores": [
+   "bo",
+   "pe"
+  ],
+  "near": [],
+  "area": 8152,
+  "extent": 1.46
+ },
+ "ladoga": {
+  "ocean": "-",
+  "shores": [
+   "ru"
+  ],
+  "near": [],
+  "area": 17607,
+  "extent": 3.16
+ },
+ "erie": {
+  "ocean": "-",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [],
+  "area": 25718,
+  "extent": 4.6
+ },
+ "ontario": {
+  "ocean": "-",
+  "shores": [
+   "ca",
+   "us"
+  ],
+  "near": [],
+  "area": 19414,
+  "extent": 4.0
+ },
+ "malawi": {
+  "ocean": "-",
+  "shores": [
+   "mw",
+   "mz",
+   "tz"
+  ],
+  "near": [],
+  "area": 29026,
+  "extent": 4.92
+ },
+ "greatbear": {
+  "ocean": "-",
+  "shores": [
+   "ca"
+  ],
+  "near": [],
+  "area": 30833,
+  "extent": 7.66
+ },
+ "chad": {
+  "ocean": "-",
+  "shores": [
+   "cm",
+   "td"
+  ],
+  "near": [],
+  "area": 1296,
+  "extent": 0.52
+ },
+ "balkhash": {
+  "ocean": "-",
+  "shores": [
+   "kz"
+  ],
+  "near": [],
+  "area": 17713,
+  "extent": 5.84
+ },
+ "issykkul": {
+  "ocean": "-",
+  "shores": [
+   "kg"
+  ],
+  "near": [],
+  "area": 6266,
+  "extent": 2.13
+ },
+ "onega": {
+  "ocean": "-",
+  "shores": [
+   "ru"
+  ],
+  "near": [],
+  "area": 9879,
+  "extent": 2.53
+ },
+ "geneva": {
+  "ocean": "-",
+  "shores": [
+   "ch",
+   "fr"
+  ],
+  "near": [],
+  "area": 534,
+  "extent": 0.8
+ },
+ "balaton": {
+  "ocean": "-",
+  "shores": [
+   "hu"
+  ],
+  "near": [],
+  "area": 545,
+  "extent": 0.92
+ },
+ "vanern": {
+  "ocean": "-",
+  "shores": [
+   "se"
+  ],
+  "near": [],
+  "area": 5740,
+  "extent": 1.81
+ },
+ "deadsea": {
+  "ocean": "-",
+  "shores": [
+   "il",
+   "jo",
+   "ps"
+  ],
+  "near": [],
+  "area": 858,
+  "extent": 0.68
+ },
+ "kyivres": {
+  "ocean": "-",
+  "shores": [
+   "ua"
+  ],
+  "near": [],
+  "area": 648,
+  "extent": 0.62
+ },
+ "kremenchukres": {
+  "ocean": "-",
+  "shores": [
+   "ua"
+  ],
+  "near": [],
+  "area": 1902,
+  "extent": 1.32
+ },
+ "svitiaz": {
+  "ocean": "-",
+  "shores": [
+   "ua"
+  ],
+  "near": [],
+  "area": 28,
+  "extent": 0.05
+ },
+ "yalpuh": {
+  "ocean": "-",
+  "shores": [
+   "ua"
+  ],
+  "near": [],
+  "area": 201,
+  "extent": 0.14
+ },
+ "synevyr": {
+  "ocean": "-",
+  "shores": [
+   "ua"
+  ],
+  "near": [],
+  "area": 3,
+  "extent": 0.02
+ },
+ "sniardwy": {
+  "ocean": "-",
+  "shores": [
+   "pl"
+  ],
+  "near": [],
+  "area": 154,
+  "extent": 0.13
+ },
+ "mamry": {
+  "ocean": "-",
+  "shores": [
+   "pl"
+  ],
+  "near": [],
+  "area": 79,
+  "extent": 0.09
+ },
+ "morskieoko": {
+  "ocean": "-",
+  "shores": [
+   "pl",
+   "sk"
+  ],
+  "near": [],
+  "area": 3,
+  "extent": 0.02
+ },
+ "hancza": {
+  "ocean": "-",
+  "shores": [
+   "pl"
+  ],
+  "near": [],
+  "area": 13,
+  "extent": 0.04
+ },
+ "greatsalt": {
+  "ocean": "-",
+  "shores": [
+   "us"
+  ],
+  "near": [],
+  "area": 4119,
+  "extent": 1.09
+ },
+ "okeechobee": {
+  "ocean": "-",
+  "shores": [
+   "us"
+  ],
+  "near": [],
+  "area": 1591,
+  "extent": 0.51
+ },
+ "tahoe": {
+  "ocean": "-",
+  "shores": [
+   "us"
+  ],
+  "near": [],
+  "area": 486,
+  "extent": 0.32
+ },
+ "crater": {
+  "ocean": "-",
+  "shores": [
+   "us"
+  ],
+  "near": [],
+  "area": 79,
+  "extent": 0.09
+ }
+}

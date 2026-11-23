@@ -12,7 +12,7 @@ import { fitting, ruleWords, sampleOf, wall, type Plan, type Sum } from './maze'
 
 /**
  * «Зоряна Стежка» (UI_STAR_PATH): from the star the child stands on, rays run out to two to six stars; the child taps
- * the one the rule leads to, and new rays light from it. 200 steps (`Docs/games/implemented/зоряна_стежка`):
+ * the one the rule leads to, and new rays light from it. 200 steps (`docs/games/implemented/зоряна_стежка`):
  *
  *   A   1–20   each next star +1, +2, +5, +10                      2 → 3 rays
  *   B  21–40   down and up: −1, −2, +3, +4, −5, +10                 3 rays

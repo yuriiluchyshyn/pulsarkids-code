@@ -12,7 +12,7 @@ import { digitalTime, faceOf, partOfDay, type ClockIntro, type ClockTexts } from
 
 /**
  * «Котра година?» (UI_GRID_CHOICE) — 50 steps in four stages, then the endless mode
- * (`Docs/games/implemented/котра_година/Котра година.md`):
+ * (`docs/games/implemented/котра_година/Котра година.md`):
  *
  *   1   1–10  whole hours: read a face (3:00), from step 4 also find the face for a time
  *   2  11–20  minutes: half hours → quarters → five-minute steps

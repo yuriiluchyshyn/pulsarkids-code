@@ -219,7 +219,7 @@ h3 {
    Endless decorations: a mascot that bobs, a pictogram that sways, a button
    that breathes. Written here, in CSS, so they run on the compositor and cost
    the main thread nothing — never as a framer-motion `repeat: Infinity`
-   (docs/browser-support.md). Tune one with `--loop` (how long), `--loop-y` /
+   (../docs/architecture/game-code-implementation/browser-support.md). Tune one with `--loop` (how long), `--loop-y` /
    `--loop-rot` / `--loop-scale` (how far) and `--loop-delay`.
    ============================================================ */
 .loop-bob {

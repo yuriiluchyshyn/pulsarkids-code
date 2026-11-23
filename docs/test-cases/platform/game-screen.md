@@ -2,7 +2,7 @@
 
 Область: platform
 Код: `game/src/components/game/GameScreen/GameHeader.tsx`, `useScreenRest.ts`, `BoardDock.tsx`, `GameScreen.module.css`, `game/src/components/templates/Templates.module.css` (`.faceLabel`)
-Опис: `app/CLAUDE.md` → «Engine layer vs presentation layer»
+Опис: `CLAUDE.md` → «Engine layer vs presentation layer»
 
 ## TC-SCREEN-001 — у шапці гри намальована планета галактики і велика назва
 
@@ -87,6 +87,6 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-13 | TC-SCREEN-001…003 | створено | `Docs/old/2026-11-13/1/` (скріншоти IMG_2445–2449) |
+| 2026-11-13 | TC-SCREEN-001…003 | створено | `docs/archive/2026-11-13/1/` (скріншоти IMG_2445–2449) |
 | 2026-11-14 | TC-SCREEN-004, 005 | створено: гру ніщо автоматичне не перериває | запит власника 2026-11-14 |
-| 2026-11-20 | TC-SCREEN-006 | створено: автопрокрутка до нового завдання | `Docs/new/cr_v5_6_core_ux.md` (частина хвилі 1) |
+| 2026-11-20 | TC-SCREEN-006 | створено: автопрокрутка до нового завдання | `docs/new/cr_v5_6_core_ux.md` (частина хвилі 1) |

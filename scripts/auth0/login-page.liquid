@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+{%- comment -%}
+  The page Auth0 shows its forms in (Universal Login, every screen: sign-in, sign-up,
+  passwords, codes) on auth.pulsarkids.com. Auth0 draws the form ({%- auth0:widget -%});
+  this page adds a way out under it — back to the site, or to the child's login, which
+  a parent who came here by mistake would otherwise have no way to reach — and the
+  languages: Auth0 has no switch of its own, and a language is fixed for a sign-in once
+  it has begun (`ui_locales`). So a language here goes back to the parents' login with
+  `?lang=xx` (`LANG_PARAM` in game/src/core/translator/deviceLang.ts), which remembers
+  the choice and opens Auth0 again in it — on the sign-up form if the parent was there.
+  The portal to go back to is `ext-return` of the sign-in (`Auth0Login.tsx`), taken only
+  when it is one of ours, so this page can never send anyone elsewhere.
+  Uploaded by scripts/auth0/login-page.sh.
+{%- endcomment -%}
+<html lang="{{locale}}">
+  <head>
+    {%- auth0:head -%}
+    <style>
+      .pk-ways {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 28px;
+        margin: 22px auto 28px;
+        padding: 0 16px;
+        font-family: inherit;
+        font-size: 15px;
+      }
+      .pk-ways a {
+        color: #9fe7f2;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .pk-ways a:hover {
+        text-decoration: underline;
+      }
+      .pk-langs {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin: -12px auto 28px;
+        padding: 0 16px;
+        font-family: inherit;
+        font-size: 14px;
+      }
+      .pk-langs a,
+      .pk-langs span {
+        padding: 6px 12px;
+        border: 1px solid rgba(159, 231, 242, 0.35);
+        border-radius: 999px;
+        color: #9fe7f2;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .pk-langs span {
+        color: #0b1026;
+        background: #9fe7f2;
+      }
+    </style>
+  </head>
+  <body class="_widget-auto-layout">
+    <div>
+      {%- auth0:widget -%}
+      {%- assign lang = locale | slice: 0, 2 -%}
+      <nav class="pk-ways">
+        {%- if lang == "uk" -%}
+          <a href="https://pulsarkids.com/">← На головну</a>
+          <a href="https://pulsarkids.com/play/login">Вхід для дитини</a>
+        {%- elsif lang == "pl" -%}
+          <a href="https://pulsarkids.com/pl/">← Strona główna</a>
+          <a href="https://pulsarkids.com/play/login">Logowanie dziecka</a>
+        {%- else -%}
+          <a href="https://pulsarkids.com/en/">← Home</a>
+          <a href="https://pulsarkids.com/play/login">Child’s login</a>
+        {%- endif -%}
+      </nav>
+      {%- assign asked = transaction.params["ext-return"] -%}
+      {%- case asked -%}
+        {%- when "https://pulsarkids.com/parents", "https://dev.pulsarkids.com/parents", "http://localhost:4321" -%}
+          {%- assign back = asked -%}
+        {%- else -%}
+          {%- assign back = "https://pulsarkids.com/parents" -%}
+      {%- endcase -%}
+      {%- assign signup = "" -%}
+      {%- if prompt.name contains "signup" -%}{%- assign signup = "&signup=1" -%}{%- endif -%}
+      <nav class="pk-langs" aria-label="Мова · Language · Język">
+        {%- if lang == "uk" -%}<span lang="uk" aria-current="true">Українська</span>{%- else -%}<a lang="uk" href="{{ back }}/parent-login?lang=uk{{ signup }}">Українська</a>{%- endif -%}
+        {%- if lang == "en" -%}<span lang="en" aria-current="true">English</span>{%- else -%}<a lang="en" href="{{ back }}/parent-login?lang=en{{ signup }}">English</a>{%- endif -%}
+        {%- if lang == "pl" -%}<span lang="pl" aria-current="true">Polski</span>{%- else -%}<a lang="pl" href="{{ back }}/parent-login?lang=pl{{ signup }}">Polski</a>{%- endif -%}
+      </nav>
+    </div>
+  </body>
+</html>

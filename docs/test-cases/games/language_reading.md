@@ -1,8 +1,8 @@
 # Читайко (`language:reading`, `language:pl_reading`)
 
 Область: games
-Код: `game/src/games/language/reading.ts`, `game/src/components/templates/VoiceReadLayout.tsx`, `game/src/core/audio/voiceRecorder.ts`, `backend/…/web/SpeechController.java`, `core/Reading.java`, `core/Stt.java`
-Опис: `Docs/games/implemented/читайко/README.md`, `Docs/architecture/speech-reading.md`
+Код: `game/src/games/language/reading.ts`, `game/src/components/templates/VoiceReadLayout.tsx`, `game/src/core/audio/voiceRecorder.ts`, `api/…/web/SpeechController.java`, `core/Reading.java`, `core/Stt.java`
+Опис: `docs/games/implemented/читайко/README.md`, `docs/architecture/speech-reading.md`
 
 ## TC-READ-001 — без дозволу батьків — вікно «Поклич маму чи тата»
 
@@ -55,7 +55,7 @@
   1. Прочитати «молото».
 - **Очікування:**
   - «МО» і «ЛО» зеленим, «КО» у бурштиновій рамці; «Майже вийшло! Початок звучить чудово, але замість «ТО» має бути «КО». Спробуй ще раз!» (голосом); слова «неправильно» немає.
-- **Автоматизація:** `backend/src/test/java/com/pulsarkids/api/core/ReadingTest.java`
+- **Автоматизація:** `api/src/test/java/com/pulsarkids/api/core/ReadingTest.java`
 
 ## TC-READ-005 — тиша — «не розчув», не помилка
 
@@ -109,5 +109,5 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-20 | TC-READ-001…008 | створено | `Docs/new/game_spec_speech_architecture_v1_0.md` (після хвилі 3 — `Docs/old/<дата>/`) |
+| 2026-11-20 | TC-READ-001…008 | створено | `docs/new/game_spec_speech_architecture_v1_0.md` (після хвилі 3 — `docs/archive/<дата>/`) |
 | 2026-11-21 | TC-READ-001 | змінено: «Поклич маму чи тата», дитячий текст без заборони | запит власника (скриншоти, `improvements/20`) |

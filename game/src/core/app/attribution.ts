@@ -29,7 +29,7 @@ export interface MetaIds {
 
 /**
  * The pixel's cookies, if the site set them. The game runs no pixel: the parents' sign-in only passes these on, and
- * the API tells Meta of a NEW account with them (`backend/…/core/MetaConversions`). The site sets them only where
+ * the API tells Meta of a NEW account with them (`api/…/core/MetaConversions`). The site sets them only where
  * the visitor allowed the pixel and deletes them on a «no», so no cookies — nothing is sent.
  */
 export function metaIds(): MetaIds | undefined {

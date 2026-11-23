@@ -272,7 +272,7 @@ function GiftWindow({ gift, view, childName, childId, onClose, onChanged }: {
 }
 
 /**
- * «Подарунки друзів» (spec v3.0; backend `referral/`; `Docs/architecture/referrals.md`) — right under the planet
+ * «Подарунки друзів» (spec v3.0; backend `referral/`; `docs/architecture/referrals.md`) — right under the planet
  * (the owner's choice, 2026-11-20): its three gifts, each a silhouette until a family the parents invited signs up and makes a child's profile.
  * They are a bonus: nothing on the path or in the solar system waits for them. Not in the trial game (no account).
  */

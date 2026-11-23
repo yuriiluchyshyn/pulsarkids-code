@@ -236,7 +236,7 @@ function CodeForm({ adminKey, initial, suggestion, onSaved }: { adminKey: string
 /**
  * «Промокоди» (`/admin/promocodes`, spec v2.0 part 3): the owner's own codes and partners' links — a lifetime VIP for
  * a blogger or an expert, a code for their followers — the card of a code with its link and the message for Direct,
- * and who registered with each. Backend `promo/`, `Docs/architecture/promo-codes.md`.
+ * and who registered with each. Backend `promo/`, `docs/architecture/promo-codes.md`.
  */
 export function PromoCodesPage({ adminKey }: { adminKey: string }) {
   const [codes, setCodes] = useState<PromoCodeView[]>([]);

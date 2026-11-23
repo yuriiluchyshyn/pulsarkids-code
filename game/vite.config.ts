@@ -12,7 +12,7 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, root, 'VITE_');
   const urls = publicUrls(env.VITE_SITE_URL, { play: env.VITE_PLAY_URL, parents: env.VITE_PARENTS_URL, api: env.VITE_API_URL });
   const { api } = urls;
-  // The API is a service of its own (`../backend`) on `api.` — the portals' paths have no `/api`: a build for a
+  // The API is a service of its own (`../api`) on `api.` — the portals' paths have no `/api`: a build for a
   // domain (`VITE_SITE_URL`, given by `scripts/aws/deploy.sh` and CI) calls it there unless told another address;
   // the dev server passes its own `/api` on (below).
   if (command === 'build' && env.VITE_SITE_URL) process.env.VITE_API_URL ??= api;
@@ -33,7 +33,7 @@ export default defineConfig(({ command, mode }) => {
       // Avoid the commonly-occupied 5173; bind to LAN for phone/tablet testing.
       port: DEV_PORT.game,
       host: true,
-      // /api is the Java backend (`../backend`, started by `scripts/dev.sh`) on
+      // /api is the Java backend (`../api`, started by `scripts/dev.sh`) on
       // its own port. Set VITE_API_TARGET to ask another one instead (e.g. the
       // deployed API: VITE_API_TARGET=https://api.pulsarkids.com).
       proxy: { '/api': { target: process.env.VITE_API_TARGET ?? `http://localhost:${DEV_PORT.api}`, changeOrigin: Boolean(process.env.VITE_API_TARGET), xfwd: true } },

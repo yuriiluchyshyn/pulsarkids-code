@@ -2,7 +2,7 @@
 
 Область: games
 Код: `game/src/games/geography/tasks.ts` (`oceansLevel`), `content/globe.ts`, `game/src/components/templates/GlobeExplorerLayout.tsx`, `game/src/components/globe/` (`EarthGlobe` → `EarthGlobeV1` | `EarthGlobeV2`, `version.ts`), `game/src/core/game/templates/globeMath.ts`
-Опис: `Docs/games/implemented/моря_та_океани/README.md`, `Docs/architecture/globe.md`
+Опис: `docs/games/implemented/моря_та_океани/README.md`, `docs/architecture/globe.md`
 
 ## TC-OCEANS-001 — глобус крутиться пальцем навколо своєї осі й наближається двома
 
@@ -132,7 +132,7 @@
 - **Пріоритет:** P1
 - **Тип:** unit
 - **Мова:** усі
-- **Передумови:** пакет `Docs/games/implemented/моря_та_океани/pack/oceans.json`
+- **Передумови:** пакет `docs/games/implemented/моря_та_океани/pack/oceans.json`
 - **Кроки:**
   1. Переглянути завдання `oceanOf:*`.
 - **Очікування:**
@@ -191,4 +191,4 @@
 | 2026-11-21 | TC-OCEANS-001, 002, 003, 010 | лід білий; глобус не вивертається; підказка після 3-ї помилки; обрана вода називається вголос; на питання про океан річки й озера не відповідають | запит власника (`improvements/22`) |
 | 2026-11-21 | TC-OCEANS-003, 009 | підказки: дві словами, третя — глобус; рівень без повторів однієї відповіді | запит власника (скриншоти, `improvements/20`) |
 | 2026-11-21 | TC-OCEANS-001, 005…008 | рельєф замість клімату, без артефактів обертання і кнопки «Звичайний розмір»; шари й підписи за темою питання; озера; водойми своєї країни; океан країни — лише прямий | власник, 2026-11-20 |
-| 2026-11-20 | TC-OCEANS-001…005 | створено: гра на 3D-глобусі | `Docs/old/2026-11-20/cr_v5_6_core_ux.md` §1, §4; `Docs/old/2026-11-20/code_artifact (4).md` |
+| 2026-11-20 | TC-OCEANS-001…005 | створено: гра на 3D-глобусі | `docs/archive/2026-11-20/cr_v5_6_core_ux.md` §1, §4; `docs/archive/2026-11-20/code_artifact (4).md` |

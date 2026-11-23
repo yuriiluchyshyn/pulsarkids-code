@@ -1,0 +1,4 @@
+# The shape of ids.auto.tfvars (outside git) — scripts/terraform-ids.sh writes the real one, with imports.tf.
+aws_account_id = "000000000000"
+server_ip      = "192.0.2.10"
+alerts_email   = "owner@example.com"

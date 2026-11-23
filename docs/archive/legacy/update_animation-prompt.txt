@@ -1,0 +1,25 @@
+PROMPT FOR CLAUDE:
+
+I have a React kids game that was originally styled with pure CSS animations (@keyframes, transition, top/left, etc.). When rendered in mobile WebViews (especially Android), these CSS animations cause flickering, rendering artifacts, and frame drops.
+
+I need you to completely refactor the animation layer of my project from CSS animations to React-native animation libraries: Framer Motion and GSAP.
+
+Please follow these strict architectural guidelines:
+
+1. ANIMATION LIBRARIES & STACK:
+   - Use `framer-motion` for component mounting/unmounting, UI transitions, button scaling, gestures (drag, tap, hover), and layout animations.
+   - Use GSAP (`gsap` + `@gsap/react` hook) for complex timeline-based sequences, multi-step game animations, SVG paths, or synchronized board elements.
+
+2. HARDWARE ACCELERATION RULES (CRITICAL FOR ANDROID/MOBILE):
+   - Completely remove all CSS `@keyframes` and CSS `transition` definitions that animate non-composite properties (top, left, margin, padding, width, height, filter, box-shadow).
+   - ONLY animate GPU-accelerated properties: `transform` (x, y, scale, rotate) and `opacity`.
+   - If an element needs to move, use `x: ...` and `y: ...` (translate3d) instead of positioning properties (`top`/`left`).
+   - Add `willChange: "transform, opacity"` on active animated elements where necessary.
+
+3. REFACTORING STEPS:
+   - Step 1: Identify all CSS animation/transition rules in the project and list the files containing them.
+   - Step 2: Replace them in JSX components with `<motion.div>` (Framer Motion) or `useGSAP()` hooks.
+   - Step 3: Remove the old animation rules from CSS/SCSS/Tailwind files to prevent style conflicts.
+   - Step 4: Ensure smooth 60 FPS performance, touch responsiveness (`-webkit-tap-highlight-color: transparent`), and touch event compatibility.
+
+Please start by analyzing the current codebase/components I provide and rewrite them using Framer Motion or GSAP.

@@ -2,7 +2,7 @@
 
 Область: games
 Код: `game/src/components/journal/JournalScreen.tsx`, `JournalOutcomeView.tsx`, `game/src/games/observation/weather/`
-Опис: `app/docs/journal-games.md`
+Опис: `docs/architecture/game-code-implementation/journal-games.md`
 
 ## TC-WEATHER-001 — погоду записують один раз на день
 
@@ -38,4 +38,4 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-13 | TC-WEATHER-001…002 | створено | `Docs/old/2026-11-13/1/` (скріншоти IMG_2445–2449) |
+| 2026-11-13 | TC-WEATHER-001…002 | створено | `docs/archive/2026-11-13/1/` (скріншоти IMG_2445–2449) |

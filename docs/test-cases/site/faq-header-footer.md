@@ -1,8 +1,8 @@
 # Сайт — запитання, шапка, футер
 
 Область: site
-Код: `site/build/extras.ts` (`faqPage`), `site/build/games.ts`, `site/src/styles/hero.css`, `site/src/scripts/faq.ts`, `site/{index,games,legal,pricing}.html`, `site/src/styles/menu.css`, `site/src/scripts/language.ts`, `site/build/featureIcons.ts`, `site/src/release.ts`
-Опис: `docs/site-structure.md`, `app/CLAUDE.md` → «The public site»
+Код: `website/build/extras.ts` (`faqPage`), `website/build/games.ts`, `website/src/styles/hero.css`, `website/src/scripts/faq.ts`, `site/{index,games,legal,pricing}.html`, `website/src/styles/menu.css`, `website/src/scripts/language.ts`, `website/build/featureIcons.ts`, `website/src/release.ts`
+Опис: `docs/architecture/website-code-implementation/site-structure.md`, `CLAUDE.md` → «The public site»
 
 ## TC-SITE-FAQ-001 — запитання розгортається плавно, шеврон повертається
 
@@ -38,7 +38,7 @@
   - Немає логотипа з гаслом «Навчання, схоже на пригоду» і колонки «Ігри» з галактиками.
   - Останній дрібний сірий рядок — «© 2026 · Останнє оновлення: 12.11.2026», без «Pulsar Kids v4.1».
   - Ніде на сторінці, крім футера, немає дати оновлення.
-- **Автоматизація:** `site/tests/visibility.test.ts` (тест 7: дати немає в тілі сторінки)
+- **Автоматизація:** `website/tests/visibility.test.ts` (тест 7: дати немає в тілі сторінки)
 
 ## TC-SITE-HEAD-001 — «🖨 Аркуші» у шапці
 
@@ -88,7 +88,7 @@
 - **Очікування:**
   - Під назвою галактики — одне-два речення мовою сторінки про те, що в розділі і які в ньому ігри; назв ігор і «+ N ігор» немає.
   - Нижче — мітка «N ігор»; назва веде на сторінку галактики.
-- **Автоматизація:** `game/tests/catalog.test.mjs` (опис є всіма мовами), `site/tests/availability.test.ts`
+- **Автоматизація:** `game/tests/catalog.test.mjs` (опис є всіма мовами), `website/tests/availability.test.ts`
 
 ## TC-SITE-HOME-003 — Сонячна система в hero
 
@@ -171,8 +171,8 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-12 | TC-SITE-FAQ-001…002, TC-SITE-FOOT-001, TC-SITE-HEAD-001 | створено | `Docs/old/2026-11-12/1/PRD Update v4.1_ Game Shop, Flags Loop & Global Tap-to-Read.md` |
+| 2026-11-12 | TC-SITE-FAQ-001…002, TC-SITE-FOOT-001, TC-SITE-HEAD-001 | створено | `docs/archive/2026-11-12/1/PRD Update v4.1_ Game Shop, Flags Loop & Global Tap-to-Read.md` |
 | 2026-11-12 | TC-SITE-HEAD-001 | аркуші — сторінка сайту `/worksheets/` мовою сторінки, не кабінет батьків | запит власника |
-| 2026-11-13 | TC-SITE-HEAD-001…002, TC-SITE-FOOT-001, TC-SITE-HOME-001, TC-SITE-LANG-001 | коротка кнопка «Аркуші», меню ☰ на телефоні, футер запитань без місії й ігор, іконки карток, Auth0 мовою сайту | `Docs/new/2` (скриншоти власника) |
-| 2026-11-17 | TC-SITE-FOOT-001, TC-SITE-HOME-001…004, TC-SITE-GAME-001 | футер в один рядок без логотипа й ігор, дата без версії; іконки — космос без планет; опис галактики на картці; система під кутом із супутниками; рівний низ головної; «Про гру» з унікальними завданнями | запит власника (скриншоти), `docs/site-structure.md` |
+| 2026-11-13 | TC-SITE-HEAD-001…002, TC-SITE-FOOT-001, TC-SITE-HOME-001, TC-SITE-LANG-001 | коротка кнопка «Аркуші», меню ☰ на телефоні, футер запитань без місії й ігор, іконки карток, Auth0 мовою сайту | `docs/new/2` (скриншоти власника) |
+| 2026-11-17 | TC-SITE-FOOT-001, TC-SITE-HOME-001…004, TC-SITE-GAME-001 | футер в один рядок без логотипа й ігор, дата без версії; іконки — космос без планет; опис галактики на картці; система під кутом із супутниками; рівний низ головної; «Про гру» з унікальними завданнями | запит власника (скриншоти), `docs/architecture/website-code-implementation/site-structure.md` |
 | 2026-11-17 | TC-SITE-HOME-001, TC-SITE-GAME-002, TC-SITE-HEAD-003 | іконки — прямий образ змісту; справжні скріни гри; шапка з розділами й підсвіткою на всіх сторінках; без підзаголовка аркушів | запит власника (скриншоти) |

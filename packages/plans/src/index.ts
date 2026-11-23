@@ -1,6 +1,6 @@
 /**
  * The plans of Pulsar Kids as the API reads them from Stripe
- * (`GET /api/billing/plans`, `backend/…/core/Catalog.java`), and what both
+ * (`GET /api/billing/plans`, `api/…/core/Catalog.java`), and what both
  * front ends make of them — the site's window of prices and the game's
  * paywall: whose prices a visitor pays, what a choice of period and children
  * costs, what a year saves. Stripe is the one place plans are written; nothing

@@ -1,0 +1,681 @@
+## Рівень 8 — Порівняння арифметичних виразів на додавання в межах 100 (завдання T0047–T0052)
+
+[
+  {
+    "id": "T0047",
+    "key": "compare:expr:two-digit:40plus10-50",
+    "level": 8,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 40 + 10 ___ 50",
+      "en": "Compare: 40 + 10 ___ 50",
+      "pl": "Porównaj: 40 + 10 ___ 50"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Скільки десятків буде, якщо до 4 додати 1?",
+          "en": "How many tens will there be if you add 1 to 4?",
+          "pl": "Ile będzie dziesiątek, jeśli do 4 dodasz 1?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "40 + 10 = 50. З обох боків у нас однакове число.",
+          "en": "40 + 10 = 50. We have the same number on both sides.",
+          "pl": "40 + 10 = 50. Z obu stron mamy tę samą liczbę."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "50 дорівнює 50, тисни =.",
+          "en": "50 equals 50, press =.",
+          "pl": "50 równa się 50, naciśnij =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0048",
+    "key": "compare:expr:two-digit:25plus5-20",
+    "level": 8,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 25 + 5 ___ 20",
+      "en": "Compare: 25 + 5 ___ 20",
+      "pl": "Porównaj: 25 + 5 ___ 20"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Порахуй суму ліворуч.",
+          "en": "Calculate the sum on the left.",
+          "pl": "Oblicz sumę po lewej stronie."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "25 + 5 = 30. Число 30 більше за 20.",
+          "en": "25 + 5 = 30. The number 30 is greater than 20.",
+          "pl": "25 + 5 = 30. Liczba 30 jest większa niż 20."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "30 більше за 20, обирай знак >.",
+          "en": "30 is greater than 20, choose >.",
+          "pl": "30 jest większe niż 20, wybierz >."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0049",
+    "key": "compare:expr:two-digit:60plus15-80",
+    "level": 8,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 60 + 15 ___ 80",
+      "en": "Compare: 60 + 15 ___ 80",
+      "pl": "Porównaj: 60 + 15 ___ 80"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Скільки буде, якщо до 60 додати 15?",
+          "en": "How much is it if you add 15 to 60?",
+          "pl": "Ile to będzie, jeśli do 60 dodasz 15?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "60 + 15 = 75. 75 менше за 80.",
+          "en": "60 + 15 = 75. 75 is less than 80.",
+          "pl": "60 + 15 = 75. 75 jest mniejsze niż 80."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lt",
+        "text": {
+          "uk": "75 менше за 80, обирай <.",
+          "en": "75 is less than 80, choose <.",
+          "pl": "75 jest mniejsze niż 80, wybierz <."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0050",
+    "key": "compare:expr:two-digit:33plus33-66",
+    "level": 8,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 33 + 33 ___ 66",
+      "en": "Compare: 33 + 33 ___ 66",
+      "pl": "Porównaj: 33 + 33 ___ 66"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Спробуй додати десятки до десятків, а одиниці до одиниць.",
+          "en": "Try adding tens to tens, and units to units.",
+          "pl": "Spróbuj dodać dziesiątki do dziesiątek, a jedności do jedności."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "30 + 30 = 60, 3 + 3 = 6. Разом 66. Значення однакові.",
+          "en": "30 + 30 = 60, 3 + 3 = 6. Together 66. The values are the same.",
+          "pl": "30 + 30 = 60, 3 + 3 = 6. Razem 66. Wartości są takie same."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "66 дорівнює 66, став =.",
+          "en": "66 equals 66, use =.",
+          "pl": "66 równa się 66, wstaw =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0051",
+    "key": "compare:expr:two-digit:45plus8-50",
+    "level": 8,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 45 + 8 ___ 50",
+      "en": "Compare: 45 + 8 ___ 50",
+      "pl": "Porównaj: 45 + 8 ___ 50"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Додай 5 до 45, щоб отримати 50. Скільки ще залишиться від 8?",
+          "en": "Add 5 to 45 to get 50. How much is left from 8?",
+          "pl": "Dodaj 5 do 45, aby otrzymać 50. Ile jeszcze zostanie z 8?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "45 + 8 = 53. А 53 більше за 50.",
+          "en": "45 + 8 = 53. And 53 is greater than 50.",
+          "pl": "45 + 8 = 53. A 53 jest większe niż 50."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "53 більше за 50, вибирай >.",
+          "en": "53 is greater than 50, choose >.",
+          "pl": "53 jest większe niż 50, wybierz >."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0052",
+    "key": "compare:expr:two-digit:90plus9-100",
+    "level": 8,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 90 + 9 ___ 100",
+      "en": "Compare: 90 + 9 ___ 100",
+      "pl": "Porównaj: 90 + 9 ___ 100"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "9 десятків і 9 одиниць — це скільки?",
+          "en": "9 tens and 9 units — how much is that?",
+          "pl": "9 dziesiątek i 9 jedności — ile to jest?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "Це 99. А 99 на 1 менше, ніж 100.",
+          "en": "It's 99. And 99 is 1 less than 100.",
+          "pl": "To 99. A 99 to o 1 mniej niż 100."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lt",
+        "text": {
+          "uk": "99 менше за 100, натисни <.",
+          "en": "99 is less than 100, press <.",
+          "pl": "99 jest mniejsze niż 100, naciśnij <."
+        }
+      }
+    ]
+  }
+]
+
+## Рівень 9 — Порівняння виразів на віднімання в межах 100 (завдання T0053–T0058)
+
+[
+  {
+    "id": "T0053",
+    "key": "compare:expr:sub-twodigit:50minus10-40",
+    "level": 9,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 50 - 10 ___ 40",
+      "en": "Compare: 50 - 10 ___ 40",
+      "pl": "Porównaj: 50 - 10 ___ 40"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "5 десятків мінус 1 десяток.",
+          "en": "5 tens minus 1 ten.",
+          "pl": "5 dziesiątek minus 1 dziesiątka."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "50 - 10 = 40. Значення з обох боків однакові.",
+          "en": "50 - 10 = 40. The values on both sides are the same.",
+          "pl": "50 - 10 = 40. Wartości po obu stronach są takie same."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "40 дорівнює 40, тисни =.",
+          "en": "40 equals 40, press =.",
+          "pl": "40 równa się 40, naciśnij =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0054",
+    "key": "compare:expr:sub-twodigit:85minus5-90",
+    "level": 9,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 85 - 5 ___ 90",
+      "en": "Compare: 85 - 5 ___ 90",
+      "pl": "Porównaj: 85 - 5 ___ 90"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Порахуй ліву частину: відніми 5 від 85.",
+          "en": "Calculate the left side: subtract 5 from 85.",
+          "pl": "Oblicz lewą stronę: odejmij 5 od 85."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "85 - 5 = 80. А 80 менше за 90.",
+          "en": "85 - 5 = 80. And 80 is less than 90.",
+          "pl": "85 - 5 = 80. A 80 to mniej niż 90."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lt",
+        "text": {
+          "uk": "80 менше за 90, обирай <.",
+          "en": "80 is less than 90, choose <.",
+          "pl": "80 jest mniejsze niż 90, wybierz <."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0055",
+    "key": "compare:expr:sub-twodigit:100minus10-85",
+    "level": 9,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 100 - 10 ___ 85",
+      "en": "Compare: 100 - 10 ___ 85",
+      "pl": "Porównaj: 100 - 10 ___ 85"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Скільки буде, якщо від сотні відняти десяток?",
+          "en": "How much is it if you subtract a ten from a hundred?",
+          "pl": "Ile to będzie, jeśli od setki odejmiesz dziesiątkę?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "100 - 10 = 90. А 90 більше за 85.",
+          "en": "100 - 10 = 90. And 90 is greater than 85.",
+          "pl": "100 - 10 = 90. A 90 to więcej niż 85."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "90 більше за 85, тисни >.",
+          "en": "90 is greater than 85, press >.",
+          "pl": "90 jest większe niż 85, naciśnij >."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0056",
+    "key": "compare:expr:sub-twodigit:76minus6-70",
+    "level": 9,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 76 - 6 ___ 70",
+      "en": "Compare: 76 - 6 ___ 70",
+      "pl": "Porównaj: 76 - 6 ___ 70"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "eq"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Якщо від 76 забрати 6 одиниць, що залишиться?",
+          "en": "If you take 6 units away from 76, what is left?",
+          "pl": "Jeśli od 76 zabierzesz 6 jedności, co zostanie?"
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "76 - 6 = 70. Виходить точно таке саме число.",
+          "en": "76 - 6 = 70. It comes out to exactly the same number.",
+          "pl": "76 - 6 = 70. Wychodzi dokładnie taka sama liczba."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:eq",
+        "text": {
+          "uk": "70 дорівнює 70, вибирай =.",
+          "en": "70 equals 70, choose =.",
+          "pl": "70 równa się 70, wybierz =."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0057",
+    "key": "compare:expr:sub-twodigit:30minus5-28",
+    "level": 9,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 30 - 5 ___ 28",
+      "en": "Compare: 30 - 5 ___ 28",
+      "pl": "Porównaj: 30 - 5 ___ 28"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "lt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Відніми 5 від 30.",
+          "en": "Subtract 5 from 30.",
+          "pl": "Odejmij 5 od 30."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "30 - 5 = 25. Число 25 менше за 28.",
+          "en": "30 - 5 = 25. The number 25 is less than 28.",
+          "pl": "30 - 5 = 25. Liczba 25 jest mniejsza niż 28."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:lt",
+        "text": {
+          "uk": "25 менше за 28, обирай <.",
+          "en": "25 is less than 28, choose <.",
+          "pl": "25 jest mniejsze niż 28, wybierz <."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T0058",
+    "key": "compare:expr:sub-twodigit:64minus20-40",
+    "level": 9,
+    "category": "two-digit",
+    "mechanic": "UI_GRID_CHOICE",
+    "own": false,
+    "prompt": {
+      "uk": "Порівняй: 64 - 20 ___ 40",
+      "en": "Compare: 64 - 20 ___ 40",
+      "pl": "Porównaj: 64 - 20 ___ 40"
+    },
+    "payload": {
+      "options": [
+        { "id": "gt", "text": { "uk": ">", "en": ">", "pl": ">" } },
+        { "id": "lt", "text": { "uk": "<", "en": "<", "pl": "<" } },
+        { "id": "eq", "text": { "uk": "=", "en": "=", "pl": "=" } },
+        { "id": "gte", "text": { "uk": "≥", "en": "≥", "pl": "≥" } },
+        { "id": "lte", "text": { "uk": "≤", "en": "≤", "pl": "≤" } },
+        { "id": "neq", "text": { "uk": "≠", "en": "≠", "pl": "≠" } }
+      ],
+      "correctId": "gt"
+    },
+    "hints": [
+      {
+        "n": 1,
+        "kind": "nudge",
+        "board": null,
+        "text": {
+          "uk": "Відніми 2 десятки від 6 десятків у числі 64.",
+          "en": "Subtract 2 tens from 6 tens in the number 64.",
+          "pl": "Odejmij 2 dziesiątki od 6 dziesiątek w liczbie 64."
+        }
+      },
+      {
+        "n": 2,
+        "kind": "strategy",
+        "board": null,
+        "text": {
+          "uk": "64 - 20 = 44. А 44 більше за 40.",
+          "en": "64 - 20 = 44. And 44 is greater than 40.",
+          "pl": "64 - 20 = 44. A 44 jest większe niż 40."
+        }
+      },
+      {
+        "n": 3,
+        "kind": "almost",
+        "board": "pulse:gt",
+        "text": {
+          "uk": "44 більше за 40, тисни знак >.",
+          "en": "44 is greater than 40, press the > sign.",
+          "pl": "44 jest większe niż 40, naciśnij znak >."
+        }
+      }
+    ]
+  }
+]

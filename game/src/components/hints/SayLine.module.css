@@ -44,7 +44,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The line being said: its speaker lit and blinking (opacity only — `docs/browser-support.md`). */
+/* The line being said: its speaker lit and blinking (opacity only — `../docs/architecture/game-code-implementation/browser-support.md`). */
 .saying {
   background: var(--primary);
   color: var(--primary-ink);

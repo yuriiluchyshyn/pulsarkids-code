@@ -112,7 +112,7 @@ const CARDS: SubCategory[] = [
   },
   {
     // Seven stages: read a fraction off a pie → find or colour a pie for a fraction → + − × ÷ of two fractions →
-    // several → unlike bottoms → whole and mixed numbers → negative fractions (`Docs/games/implemented/смачні_дроби`).
+    // several → unlike bottoms → whole and mixed numbers → negative fractions (`docs/games/implemented/смачні_дроби`).
     id: MATH_SUB.fractions,
     demo: { kind: 'pie', food: '🍕', denom: 4, filled: 1 },
     gameId: 'math_tasty_fractions',

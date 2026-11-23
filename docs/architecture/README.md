@@ -1,0 +1,58 @@
+# docs/architecture — високорівнева архітектура
+
+Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
+
+| Документ | Про що |
+|---|---|
+| [`modules.md`](modules.md) | Модулі застосунку: гра, сайт, API, спільні пакети, скрипти, маркетинг — що робить кожен і як ним користуватися |
+| [`portals.md`](portals.md) | Адреси: сайт `/`, портали гри `/play` і `/parents`, файли гри `/app/` — один домен; старі піддомени переадресовують; без Vercel |
+| [`environment.md`](environment.md) | Середовища (prod, dev, локальне), сервер, зовнішні сервіси, деплой і як перевірити, що все працює |
+| [`progress-and-rewards.md`](progress-and-rewards.md) | Прогрес дитини: кроки, нагорода кроку — один раз (повтор без артефактів, подарунка й скрині), серії `streak` для завдань, відкритих знанням |
+| [`timeline.md`](timeline.md) | Часова лінія — дошка всіх завдань на порядок: вісь, місця, лоток, два режими перевірки |
+| [`game-screen.md`](game-screen.md) | Екран гри: підказки інтерфейсу (вимкнені, перемикач у кабінеті), нове завдання завжди в кадрі |
+| [`speech-reading.md`](speech-reading.md) | Читання вголос: запис голосу, розпізнавання Google, оцінка прочитаного, дозвіл батьків на мікрофон і приватність |
+| [`globe.md`](globe.md) | 3D-глобус: проєкція без бібліотек, дотик до води, підказки на глобусі, дані Natural Earth |
+| [`child-country.md`](child-country.md) | Країна дитини: з геолокації батьків або обрана в кабінеті; що від неї залежить у іграх |
+| [`child-avatar.md`](child-avatar.md) | Аватар дитини: шість намальованих героїв її статі, вибір у шторці профілю |
+| [`voice-ui.md`](voice-ui.md) | Озвучення інтерфейсу: текст без дії читається тапом, кнопка з текстом має 🔊; вимикачі батьків |
+| [`emails.md`](emails.md) | Модуль листів: черга в базі → Resend, щотижневий дайджест у п'ятницю ввечері, «Розсилка» й відписка |
+| [`referrals.md`](referrals.md) | «Подарунки друзів»: 3 подарунки на кожній планеті за запрошення іншої родини, перевірка для дорослого, листи, QR, SMS, адмінка запрошень |
+| [`testing.md`](testing.md) | Перевірки: бізнес-специфікації Gherkin (`docs/specs/features`) на двох рівнях — Cucumber (API) і Playwright-BDD (браузер), ArchUnit, PITest, цикл Spec-First |
+| [`backups.md`](backups.md) | Бекапи бази: щоночі GitHub Actions, `pg_dump` по SSH, шифрування паролем власника, приватна папка «Pulsar Kids Backups» на Google Диску, 14 днів; як відновити |
+| [`infrastructure.md`](infrastructure.md) | Terraform для того, що вже є в AWS: `import`, локальний стан поза git, `scripts/terraform.sh` |
+| [`docs-sync.md`](docs-sync.md) | Документи ↔ Google Диск ↔ Gemini: `docs-gemini-notebook.md` і `skills-gemini-notebook.md` (зібрані джерела, частини `_2`…), дзеркало `docs/` на Диску, затверджене в Gemini → `docs/inbox/`; `scripts/docs-notebook.mjs`, `scripts/docs-sync.mjs` |
+| [`promo-codes.md`](promo-codes.md) | Промокоди й партнерські посилання власника, довічний VIP (подарунок назавжди на обох сторонах Stripe) |
+
+Технічні рішення — по документу на тему (`<тема>.md`), опис **як є зараз** у коді. Нове рішення → новий документ і рядок у таблиці вище; зміна рішення → оновлення його документа. Детальні документи коду лежать у трьох папках: `api-code-implementation/`, `game-code-implementation/`, `website-code-implementation/` (таблиця нижче).
+
+Документи пише Claude, коли розкладає й реалізує документи з `docs/inbox/` (скіл `inbox-processor`).
+
+## Детальні документи коду
+
+**API — `api-code-implementation/`**
+
+| Документ | Про що |
+|---|---|
+| [`billing.md`](api-code-implementation/billing.md) | Оплата: Stripe і сторінка цін |
+| [`external-services.md`](api-code-implementation/external-services.md) | Зовнішні сервіси та інтеграції |
+
+**Гра — `game-code-implementation/`**
+
+| Документ | Про що |
+|---|---|
+| [`game-architecture.md`](game-code-implementation/game-architecture.md) | Як влаштовано застосунок гри (про API актуальніше `../../CLAUDE.md` і `modules.md`) |
+| [`game-authoring-guide.md`](game-code-implementation/game-authoring-guide.md) | Як реалізувати гру в коді: шаблони, `outro`, чекліст нової гри (читає скіл `game-implementation`) |
+| [`level-design.md`](game-code-implementation/level-design.md) | Рівні, складність, правило «5 нових + 5 на повторення» |
+| [`journal-games.md`](game-code-implementation/journal-games.md) | Ігри-журнали (галактика «Спостереження») |
+| [`world-roadmap.md`](game-code-implementation/world-roadmap.md) | «Мій світ»: Сонячна система |
+| [`browser-support.md`](game-code-implementation/browser-support.md) | Браузери, пристрої, правила анімацій (діють і для сайту) |
+
+**Сайт — `website-code-implementation/`**
+
+| Документ | Про що |
+|---|---|
+| [`site-structure.md`](website-code-implementation/site-structure.md) | Будова сайту pulsarkids.com |
+| [`analytics.md`](website-code-implementation/analytics.md) | Аналітика: що рахується і куди йде (сайт і гра) |
+| [`pulsar_kids_sso_gemini_adaptation.md`](website-code-implementation/pulsar_kids_sso_gemini_adaptation.md) | Аудит того, як LLM описують pulsarkids.com, і що виправити |
+
+Тест-кейси — у [`../test-cases/`](../test-cases/README.md).

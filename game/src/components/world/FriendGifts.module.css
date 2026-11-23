@@ -1,4 +1,4 @@
-/* «Подарунки друзів» — the top of the planet screen. Motion is transform / opacity only (docs/browser-support.md). */
+/* «Подарунки друзів» — the top of the planet screen. Motion is transform / opacity only (../docs/architecture/game-code-implementation/browser-support.md). */
 .card {
   padding: 16px;
   border-radius: var(--radius-lg);

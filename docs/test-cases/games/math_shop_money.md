@@ -2,7 +2,7 @@
 
 Область: games
 Код: `game/src/games/math/generators/shop.ts`, `game/src/components/templates/CashTrayLayout.tsx`
-Опис: `Docs/games/implemented/магазин/math_shop_money.md`
+Опис: `docs/games/implemented/магазин/math_shop_money.md`
 
 ## TC-SHOP-001 — гривні лише паперові купюри, копійки лише круглі монети
 
@@ -103,4 +103,4 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
-| 2026-11-12 | TC-SHOP-001…007 | створено | `Docs/old/2026-11-12/1/PRD Update v4.1_ Game Shop, Flags Loop & Global Tap-to-Read.md` |
+| 2026-11-12 | TC-SHOP-001…007 | створено | `docs/archive/2026-11-12/1/PRD Update v4.1_ Game Shop, Flags Loop & Global Tap-to-Read.md` |

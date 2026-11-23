@@ -2,7 +2,7 @@ import { inRing, type GlobeWater, type LonLat } from './globeMath';
 
 /**
  * The drawing of the globe of «Водойми»: the land, its relief (mountain ranges and plateaus) and every water of the
- * game, made by `Docs/games/implemented/моря_та_океани/build/geometry.py` from Natural Earth. About 300 KB, so it is
+ * game, made by `docs/games/implemented/моря_та_океани/build/geometry.py` from Natural Earth. About 300 KB, so it is
  * loaded only when a globe is first shown, and once.
  */
 export interface GlobeArt {

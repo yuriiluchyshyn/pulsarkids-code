@@ -38,7 +38,7 @@ test('Android always gets the lighter look, an iPhone never, a computer by its s
   assert.equal(perfOf({ userAgent: UA.macChrome }), 'full');
 });
 
-// ---- The rules of docs/browser-support.md that a machine can check ----
+// ---- The rules of ../docs/architecture/game-code-implementation/browser-support.md that a machine can check ----
 
 const SRC = new URL('../src', import.meta.url).pathname;
 

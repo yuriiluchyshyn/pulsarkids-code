@@ -7,7 +7,7 @@ import type { GameSession, Phase } from './types';
 /**
  * Screen time (Tech Spec FR-TIME): the tank of play time, and the rest that
  * follows it. **A level in progress is never interrupted by anything automatic**
- * (`Docs/games/implemented/ПРАВИЛА_ІГОР.md`, rule 9) — out of time takes effect
+ * (`docs/games/implemented/ПРАВИЛА_ІГОР.md`, rule 9) — out of time takes effect
  * once the child has finished the level they are on and seen its reward
  * (`useRestAfterLevel`); but a NEW level never starts on an empty tank.
  *

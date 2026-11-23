@@ -1,0 +1,368 @@
+{
+  "defaults": {
+    "link": "https://pulsarkids.com/",
+    "image": "versions/ua/v1-2026-10-launch/pulsar-kids-space.png",
+    "cta": "LEARN_MORE",
+    "objective": "OUTCOME_TRAFFIC",
+    "optimizationGoal": "LINK_CLICKS"
+  },
+  "campaigns": [
+    {
+      "name": "pulsar-parents-ua",
+      "skip": "built by hand in Ads Manager — see wonderkids-marketing-handoff/projects/pulsar-kids/docs/strategy/06-meta-ads.md",
+      "dailyBudget": 5,
+      "audiences": [
+        {
+          "name": "parents-25-45",
+          "countries": [
+            "UA"
+          ],
+          "ageMin": 25,
+          "ageMax": 45,
+          "genders": [],
+          "locales": [],
+          "platforms": [
+            "facebook",
+            "instagram"
+          ],
+          "criteria": []
+        }
+      ],
+      "ads": [
+        {
+          "name": "learn-by-playing",
+          "headline": "Pulsar Kids — навчальні ігри українською",
+          "message": "Навчальні ігри для дітей 4–10 років: математика, логіка, мови, географія, астрономія. Без програшів і таймерів — дитина вчиться у власному темпі, а екранним часом керуєте ви.",
+          "description": "Для дітей 4–10 років"
+        },
+        {
+          "name": "screen-time",
+          "headline": "Екранний час, який навчає",
+          "message": "Дитина все одно бере до рук телефон — нехай цей час буде корисним. Pulsar Kids: короткі ігри з математики, логіки та мов українською, а скільки грати на день, вирішуєте ви.",
+          "description": "Навчальні ігри українською"
+        }
+      ]
+    },
+    {
+      "name": "pulsar-parents-pl",
+      "utmCampaign": "parents-pl",
+      "lifetimeBudget": 70,
+      "days": 7,
+      "schedule": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "from": 17,
+          "to": 22
+        },
+        {
+          "days": [
+            0,
+            6
+          ],
+          "from": 0,
+          "to": 24
+        }
+      ],
+      "cta": "PLAY_GAME",
+      "audiences": [
+        {
+          "name": "rodzice-27-45-polska",
+          "countries": [
+            "PL"
+          ],
+          "ageMin": 27,
+          "ageMax": 45,
+          "genders": [],
+          "locales": [
+            "Polish"
+          ],
+          "platforms": [
+            "facebook",
+            "instagram"
+          ],
+          "criteria": [
+            "Parents with preschoolers (03-05 years)",
+            "Parents with early school-age children (06-08 years)",
+            "Parents with preteens (09-12 years)"
+          ]
+        }
+      ],
+      "ads": [
+        {
+          "name": "play",
+          "video": "versions/pl/v1-2026-10-launch/pulsar-kids-play-pl.mp4",
+          "videoFeed": "versions/pl/v1-2026-10-launch/pulsar-kids-play-pl-4x5.mp4",
+          "link": "https://play.pulsarkids.com/try?l=meta-pl-play",
+          "headline": "Wypróbuj demo za darmo — bez rejestracji",
+          "message": "Dziecko i tak sięgnie po telefon — niech te 20 minut będzie pożyteczne. Pulsar Kids: 52 krótkie gry edukacyjne po polsku, bez reklam. Kliknij „Graj” i wypróbuj demo od razu, za darmo.",
+          "description": "Dla dzieci w wieku 4–10 lat"
+        },
+        {
+          "name": "intro",
+          "video": "versions/pl/v1-2026-10-launch/pulsar-kids-ad-pl.mp4",
+          "videoFeed": "versions/pl/v1-2026-10-launch/pulsar-kids-ad-pl-4x5.mp4",
+          "link": "https://play.pulsarkids.com/try?l=meta-pl-intro",
+          "headline": "Czas przed ekranem, który uczy",
+          "message": "Gry edukacyjne dla dzieci w wieku 4–10 lat: matematyka, logika, język, geografia, astronomia. Bez przegranych i bez stoperów — dziecko uczy się we własnym tempie, a czas przed ekranem ustalasz Ty. Wypróbuj demo za darmo, bez rejestracji.",
+          "description": "Dla dzieci w wieku 4–10 lat"
+        },
+        {
+          "name": "image",
+          "image": "versions/pl/v1-2026-10-launch/pulsar-kids-space-pl.png",
+          "link": "https://play.pulsarkids.com/try?l=meta-pl-image",
+          "headline": "Wypróbuj demo za darmo — bez rejestracji",
+          "message": "Gry edukacyjne dla dzieci w wieku 4–10 lat: matematyka, logika, język, geografia, astronomia. Bez przegranych i bez stoperów — dziecko uczy się we własnym tempie, a czas przed ekranem ustalasz Ty. Wypróbuj demo za darmo, bez rejestracji.",
+          "description": "Dla dzieci w wieku 4–10 lat"
+        }
+      ]
+    },
+    {
+      "name": "pulsar-parents-us",
+      "utmCampaign": "parents-us",
+      "lifetimeBudget": 140,
+      "days": 7,
+      "schedule": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "from": 17,
+          "to": 22
+        },
+        {
+          "days": [
+            0,
+            6
+          ],
+          "from": 0,
+          "to": 24
+        }
+      ],
+      "cta": "PLAY_GAME",
+      "audiences": [
+        {
+          "name": "parents-27-45-us-cities",
+          "countries": [],
+          "ageMin": 27,
+          "ageMax": 45,
+          "genders": [],
+          "locales": [
+            "English (All)"
+          ],
+          "platforms": [
+            "facebook",
+            "instagram"
+          ],
+          "criteria": [
+            "Parents with preschoolers (03-05 years)",
+            "Parents with early school-age children (06-08 years)",
+            "Parents with preteens (09-12 years)"
+          ],
+          "places": [
+            {
+              "name": "Houston, TX",
+              "lat": 29.7604,
+              "lon": -95.3698,
+              "radiusMiles": 25
+            },
+            {
+              "name": "Dallas–Fort Worth, TX",
+              "lat": 32.78,
+              "lon": -97.06,
+              "radiusMiles": 30
+            },
+            {
+              "name": "San Antonio, TX",
+              "lat": 29.4241,
+              "lon": -98.4936,
+              "radiusMiles": 25
+            },
+            {
+              "name": "Austin, TX",
+              "lat": 30.2672,
+              "lon": -97.7431,
+              "radiusMiles": 25
+            },
+            {
+              "name": "Phoenix, AZ",
+              "lat": 33.4484,
+              "lon": -112.074,
+              "radiusMiles": 25
+            },
+            {
+              "name": "Salt Lake City, UT",
+              "lat": 40.7608,
+              "lon": -111.891,
+              "radiusMiles": 20
+            },
+            {
+              "name": "Provo, UT",
+              "lat": 40.2338,
+              "lon": -111.6585,
+              "radiusMiles": 17
+            },
+            {
+              "name": "Atlanta, GA",
+              "lat": 33.749,
+              "lon": -84.388,
+              "radiusMiles": 25
+            },
+            {
+              "name": "Charlotte, NC",
+              "lat": 35.2271,
+              "lon": -80.8431,
+              "radiusMiles": 25
+            },
+            {
+              "name": "Raleigh–Durham, NC",
+              "lat": 35.87,
+              "lon": -78.79,
+              "radiusMiles": 25
+            },
+            {
+              "name": "Orlando, FL",
+              "lat": 28.5383,
+              "lon": -81.3792,
+              "radiusMiles": 25
+            },
+            {
+              "name": "Tampa, FL",
+              "lat": 27.9506,
+              "lon": -82.4572,
+              "radiusMiles": 25
+            },
+            {
+              "name": "Columbus, OH",
+              "lat": 39.9612,
+              "lon": -82.9988,
+              "radiusMiles": 25
+            }
+          ]
+        }
+      ],
+      "ads": [
+        {
+          "name": "play",
+          "video": "versions/en/v1-2026-10-launch/pulsar-kids-play-en.mp4",
+          "videoFeed": "versions/en/v1-2026-10-launch/pulsar-kids-play-en-4x5.mp4",
+          "link": "https://play.pulsarkids.com/try?l=meta-us-play",
+          "headline": "Try the free demo — no sign-up",
+          "message": "They're going to pick up the phone anyway — make those 20 minutes count. Pulsar Kids: 50 short learning games, no ads. Tap Play and try the demo right now, for free.",
+          "description": "For kids aged 4–10"
+        },
+        {
+          "name": "intro",
+          "video": "versions/en/v1-2026-10-launch/pulsar-kids-ad-en.mp4",
+          "videoFeed": "versions/en/v1-2026-10-launch/pulsar-kids-ad-en-4x5.mp4",
+          "link": "https://play.pulsarkids.com/try?l=meta-us-intro",
+          "headline": "Screen time that teaches",
+          "message": "Learning games for kids aged 4–10: math, logic, language, geography, astronomy. No losing and no timers — your child learns at their own pace, and you set the screen time. Try the demo free, no sign-up.",
+          "description": "For kids aged 4–10"
+        },
+        {
+          "name": "image",
+          "image": "versions/en/v1-2026-10-launch/pulsar-kids-space-en.png",
+          "link": "https://play.pulsarkids.com/try?l=meta-us-image",
+          "headline": "Try the free demo — no sign-up",
+          "message": "Learning games for kids aged 4–10: math, logic, language, geography, astronomy. No losing and no timers — your child learns at their own pace, and you set the screen time. Try the demo free, no sign-up.",
+          "description": "For kids aged 4–10"
+        }
+      ]
+    },
+    {
+      "name": "pulsar-parents-ca",
+      "utmCampaign": "parents-ca",
+      "lifetimeBudget": 100,
+      "days": 7,
+      "schedule": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "from": 17,
+          "to": 22
+        },
+        {
+          "days": [
+            0,
+            6
+          ],
+          "from": 0,
+          "to": 24
+        }
+      ],
+      "cta": "PLAY_GAME",
+      "audiences": [
+        {
+          "name": "parents-27-45-canada",
+          "countries": [
+            "CA"
+          ],
+          "ageMin": 27,
+          "ageMax": 45,
+          "genders": [],
+          "locales": [
+            "English (All)"
+          ],
+          "platforms": [
+            "facebook",
+            "instagram"
+          ],
+          "criteria": [
+            "Parents with preschoolers (03-05 years)",
+            "Parents with early school-age children (06-08 years)",
+            "Parents with preteens (09-12 years)"
+          ],
+          "excludedRegions": [
+            {
+              "country": "CA",
+              "name": "Quebec"
+            }
+          ]
+        }
+      ],
+      "ads": [
+        {
+          "name": "play",
+          "video": "versions/en/v1-2026-10-launch/pulsar-kids-play-en.mp4",
+          "videoFeed": "versions/en/v1-2026-10-launch/pulsar-kids-play-en-4x5.mp4",
+          "link": "https://play.pulsarkids.com/try?l=meta-ca-play",
+          "headline": "Try the free demo — no sign-up",
+          "message": "They're going to pick up the phone anyway — make those 20 minutes count. Pulsar Kids: 50 short learning games, no ads. Tap Play and try the demo right now, for free.",
+          "description": "For kids aged 4–10"
+        },
+        {
+          "name": "intro",
+          "video": "versions/en/v1-2026-10-launch/pulsar-kids-ad-en.mp4",
+          "videoFeed": "versions/en/v1-2026-10-launch/pulsar-kids-ad-en-4x5.mp4",
+          "link": "https://play.pulsarkids.com/try?l=meta-ca-intro",
+          "headline": "Screen time that teaches",
+          "message": "Learning games for kids aged 4–10: math, logic, language, geography, astronomy. No losing and no timers — your child learns at their own pace, and you set the screen time. Try the demo free, no sign-up.",
+          "description": "For kids aged 4–10"
+        },
+        {
+          "name": "image",
+          "image": "versions/en/v1-2026-10-launch/pulsar-kids-space-en.png",
+          "link": "https://play.pulsarkids.com/try?l=meta-ca-image",
+          "headline": "Try the free demo — no sign-up",
+          "message": "Learning games for kids aged 4–10: math, logic, language, geography, astronomy. No losing and no timers — your child learns at their own pace, and you set the screen time. Try the demo free, no sign-up.",
+          "description": "For kids aged 4–10"
+        }
+      ]
+    }
+  ]
+}
