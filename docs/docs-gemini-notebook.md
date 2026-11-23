@@ -7,7 +7,7 @@
 - Тут лише те, за чим проєкт працює зараз. Поза ним лишаються історія (`docs/archive/`), неопрацьовані й відкладені документи (`docs/inbox/`, `docs/future/`) і дані сервера (`docs/env-aws-prod/`).
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `new`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
-- Версія вмісту: `e6d8fe777d54`.
+- Версія вмісту: `b36387b8fa38`.
 - Документ розбито на 2 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини.
 
 ## Зміст
@@ -1730,7 +1730,45 @@ NotebookLM і Gemini працюють під **другим** акаунтом. 
 #### Відправник
 
 - Батькам і родинам — **`Pulsar Kids <hello@pulsarkids.com>`** (`MAIL_FROM`; рішення власника 2026-11-20). Окремо реєструвати адресу в Resend не треба: там підтверджено весь домен `pulsarkids.com` (Resend → Domains). Відповіді батьків ідуть на `hello@` → ImprovMX → Gmail власника і копія в Resend Inbound → «📬 Пошта».
-- Пересилання листів із форми сайту власнику — `FEEDBACK_FROM` (`feedback@`, як і раніше).
+- Пересилання листів із форми сайту власнику — `FEEDBACK_FROM` = `Pulsar Kids <feedback@pulsarkids.com>` (з 2026-11-23; до того стояла тестова `onboarding@resend.dev`, яка доходить лише до власника акаунта Resend).
+
+#### Домен і листи з Gmail (SPF, DKIM, DMARC)
+
+Великі поштовики (Yahoo, Gmail, Outlook) приймають лист від `@pulsarkids.com` лише з підписом **DKIM нашого домену**; SPF сам по собі не рахується. Тому **кожен** лист від `@pulsarkids.com` має виходити через Resend — і з сервера, і з Gmail власника.
+
+| Запис (Route 53, зона `Z0968984125QT640LUNFP`) | Значення | Навіщо |
+|---|---|---|
+| `pulsarkids.com` MX | `mx1/mx2.improvmx.com` | вхідна пошта → ImprovMX → Gmail власника + Resend Inbound |
+| `pulsarkids.com` TXT | `v=spf1 include:spf.improvmx.com include:_spf.google.com ~all` | SPF кореня (пересилання ImprovMX) |
+| `resend._domainkey.pulsarkids.com` TXT | `p=MIGf…` (ключ Resend) | **DKIM** — підпис усіх листів, що йдуть через Resend |
+| `send.pulsarkids.com` MX + TXT | `feedback-smtp.eu-west-1.amazonses.com`, `v=spf1 include:amazonses.com ~all` | адреса повернень Resend (SPF для неї) |
+| `_dmarc.pulsarkids.com` TXT | `v=DMARC1; p=none; rua=mailto:hello@pulsarkids.com` | DMARC (з 2026-11-23): нічого не блокує, звіти на `hello@`; вимога Gmail/Yahoo для розсилок |
+
+`_dmarc` додано напряму через API Route 53 — у `infra/` (Terraform, лише `import`) його ще треба імпортувати. Коли звіти покажуть, що чужих відправників немає, `p=none` можна підняти до `p=quarantine`.
+
+##### Чому повертався лист із Gmail (2026-11-23)
+
+Gmail власника надсилав від `hello@pulsarkids.com` («Надсилати як») своїми серверами (`209.85.x.x`) з підписом DKIM `gmail.com`. Yahoo відповів `550 5.7.9 … Yahoo requires this sender to authenticate with DKIM. SPF alone is not sufficient`. Рішення — Gmail надсилає `hello@` через SMTP Resend, і лист отримує DKIM `pulsarkids.com`.
+
+##### Як налаштувати Gmail (власнику, один раз)
+
+Ключі API Claude у форми не вводить — це кроки власника.
+
+1. **Resend** → [API Keys](https://resend.com/api-keys) → **Create API key**: назва `gmail-hello`, Permission **Sending access**, Domain **pulsarkids.com**. Скопіювати `re_…` (показується один раз). Ключ сервера (`RESEND_API_KEY` у `.secrets/aws/api.env`) **не чіпати й не використовувати** для Gmail — окремий ключ можна відкликати, не зупиняючи листи сервера.
+2. **Gmail** → ⚙️ → Усі налаштування → **Облікові записи та імпорт** → «Надсилати пошту як» → біля `hello@pulsarkids.com` **змінити дані** → Далі:
+   - SMTP-сервер `smtp.resend.com`, порт `465`, **SSL**;
+   - ім'я користувача `resend`, пароль — ключ `re_…`.
+   Зберегти зміни. (Якщо `hello@` там ще немає — «Додати іншу адресу», ті самі поля; Gmail надішле код підтвердження на `hello@`, він прийде через ImprovMX у той самий Gmail.)
+3. **Перевірити**: надіслати з Gmail від `hello@` лист на будь-яку адресу Yahoo чи Outlook → у отриманому листі «Показати оригінал» має бути `DKIM: PASS` з доменом `pulsarkids.com` і `DMARC: PASS`. Лист піде й через ліміт Resend (100 на день на безкоштовному плані — спільний із сервером, `MAIL_DAILY_LIMIT`).
+
+##### Перевірка DNS
+
+```bash
+for n in pulsarkids.com _dmarc.pulsarkids.com resend._domainkey.pulsarkids.com send.pulsarkids.com; do
+  echo "== $n"; dig @ns-411.awsdns-51.com +short TXT $n; done
+```
+
+Питати авторитетний сервер (`ns-411.awsdns-51.com`): локальний DNS може тримати стару порожню відповідь.
 
 #### Як влаштовано
 

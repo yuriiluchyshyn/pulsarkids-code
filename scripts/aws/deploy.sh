@@ -449,12 +449,24 @@ follow_github() {
   done
   [ -n "$id" ] || { warn "Не бачу запуску — https://github.com/$REPO/actions"; return 1; }
   note "https://github.com/$REPO/actions/runs/$id   (Ctrl+C — перестати стежити; деплой на GitHub піде далі)"
-  if gh run watch "$id" -R "$REPO" --exit-status --interval 10 >/dev/null; then
-    ok "ПРОДАКШН: GitHub перевірив і задеплоїв — https://pulsarkids.com"
-  else
-    fail "GitHub: чеки або деплой не пройшли — https://github.com/$REPO/actions/runs/$id"
-    return 1
-  fi
+  # `gh run watch` also fails when GitHub's API stumbles (HTTP 500 on …/jobs) while the run goes on —
+  # so a failed watch is only a question: the run's own conclusion is the answer.
+  local state tries=0
+  while :; do
+    gh run watch "$id" -R "$REPO" --exit-status --interval 10 >/dev/null 2>&1 && state="completed success" \
+      || state="$(gh run view "$id" -R "$REPO" --json status,conclusion --jq '.status + " " + .conclusion' 2>/dev/null || true)"
+    case "$state" in
+      "completed success") ok "ПРОДАКШН: GitHub перевірив і задеплоїв — https://pulsarkids.com"; return 0 ;;
+      completed\ *) fail "GitHub: чеки або деплой не пройшли (${state#completed }) — https://github.com/$REPO/actions/runs/$id"; return 1 ;;
+    esac
+    tries=$((tries + 1))
+    if [ "$tries" -ge 6 ]; then
+      warn "GitHub API не відповідає — не знаю, чим скінчилось; гляньте самі: https://github.com/$REPO/actions/runs/$id"
+      return 1
+    fi
+    note "GitHub API тимчасово не відповів — стежу далі…"
+    sleep 10
+  done
 }
 
 # ---- checks: nothing red goes out ----------------------------------------------------------
