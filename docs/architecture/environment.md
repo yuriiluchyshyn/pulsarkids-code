@@ -48,7 +48,7 @@
 |---|---|---|
 | AWS (акаунт PulsarKids, лише `eu-north-1`) | Сервер, DNS Route 53, CloudWatch, S3 для медіа маркетингу | `.aws/`, `infra-aws.md` |
 | Auth0 (власний тенант Pulsar Kids, `auth.pulsarkids.com`) | Вхід батьків; видалення користувачів разом з акаунтом (Management API, [`account-erasure.md`](account-erasure.md)) | `scripts/auth0/`, `VITE_AUTH0_*`, `AUTH0_MGMT_*` (`scripts/auth0/mgmt-app.sh`) |
-| Stripe | Підписки й оплата (режими off/test/live) | `docs/architecture/api-code-implementation/billing.md`, `scripts/stripe-setup.mjs` |
+| Stripe | Усе про плани й оплати (у нашій базі — лише id клієнта); дві сторони — пісочниця й продакшн; зміни лише в пісочниці, у продакшн — `scripts/stripe-promote.mjs` після апруву власника | `docs/architecture/api-code-implementation/billing.md`, `scripts/stripe-setup.mjs`, `scripts/stripe-promote.mjs`, скіл `.claude/skills/stripe-changes` |
 | Google Cloud TTS | Голос у грі (кеш фраз у `wk_tts_cache`) | адмінка → ключі голосу |
 | Resend + ImprovMX | Листи з сайту, листи батькам (черга модуля `mail/`, дайджест) і пересилання пошти; безкоштовний план — 100 листів на день; відправник листів родинам — `hello@pulsarkids.com`; приймає копії листів на `hello@` (Resend Inbound → адмінка «📬 Пошта») | `RESEND_API_KEY`, `MAIL_SENDING=on` лише на prod, `MAIL_DAILY_LIMIT`, `MAIL_FROM`, `RESEND_INBOUND_SECRET` + вебхук `email.received`, псевдонім `hello` в ImprovMX з двома адресами; [`emails.md`](emails.md) |
 | GA4 (`G-F5BL2J4FQP`) | Аналітика сайту й гри | `docs/architecture/website-code-implementation/analytics.md`, `scripts/ga-setup.mjs` |

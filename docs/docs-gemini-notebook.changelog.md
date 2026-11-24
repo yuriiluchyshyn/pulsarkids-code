@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-24 21:43 | `a9f266123ffd` | змінено 5: `architecture/account-erasure.md`, `architecture/emails.md`, `architecture/environment.md`, `architecture/testing.md`, `specs/README.md` | ✓ 2026-11-24 21:44 |
 | 2026-11-24 21:42 | `793b72d9b96e` | змінено 9: `architecture/README.md`, `architecture/modules.md`, `architecture/promo-codes.md`, `architecture/api-code-implementation/billing.md`, `specs/features/founders.feature` та ще 4 | — |
 | 2026-11-24 17:25 | `1873cd0a1a8a` | +2: `architecture/account-erasure.md`, `test-cases/parents/account-erasure.md`; змінено 7: `architecture/README.md`, `architecture/environment.md`, `architecture/api-code-implementation/billing.md`, `architecture/api-code-implementation/external-services.md`, `architecture/website-code-implementation/site-structure.md` та ще 2 | ✓ 2026-11-24 17:28 |
 | 2026-11-24 15:04 | `1d53cd9c22b2` | змінено 3: `product/00-business-overview.md`, `architecture/website-code-implementation/site-structure.md`, `specs/features/first-child-wizard.feature` | ✓ 2026-11-24 15:07 |

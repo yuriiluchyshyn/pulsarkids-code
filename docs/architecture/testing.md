@@ -11,10 +11,10 @@
 ## Gherkin: `docs/specs/features/`
 
 - Мова — українська (`# language: uk`: `Функціонал`, `Rule`, `Сценарій`, `Структура сценарію`, `Приклади`, `Припустимо`, `Коли`, `Тоді`, `І`).
-- Кожен сценарій має тег рівня: `@api` — виконує Cucumber, `@ui` — Playwright-BDD; обидва теги — обидва рівні.
+- Кожен сценарій має тег рівня: `@api` — виконує Cucumber, `@ui` — Playwright-BDD; обидва теги — обидва рівні. Тег `@stripe` — сценарій оплати: плани живуть лише в Stripe (власник, 2026-11-24), тож він іде проти **пісочниці Stripe** і пропускається, коли її ключа немає (нижче).
 - Мова бізнесу: ні SQL, ні JSON, ні CSS-селекторів, ні HTTP-кодів. Граничні значення — `Структура сценарію` + `Приклади`.
 - «Припустимо …» описує стан (його кроки ідемпотентні), «Коли» — дію, «Тоді» — результат.
-- Перший файл — `promo-codes.feature` (промокоди партнерів: 7 сценаріїв `@api`, 3 `@ui`). Формат і правила — `docs/specs/README.md`.
+- Перший файл — `promo-codes.feature` (промокоди партнерів — промокоди Stripe). Формат і правила — `docs/specs/README.md`.
 
 ## Рівень API: Cucumber (`api/`)
 
@@ -26,6 +26,16 @@
 | База | `support/TestEnv`: PostgreSQL із jar (`embedded-postgres`), без Docker і ніколи не продакшн; зовнішні сервіси вимкнено |
 | Версії | Cucumber 7.34 (8.x вимагає JUnit 6), JUnit 5.14 (`junit-jupiter.version` у `pom.xml`: Cucumber 7.34 потребує Platform 1.13+) |
 
+**Сценарії й тести оплати — на пісочниці Stripe.** Ключ — `support/StripeSandbox`:
+- береться змінна `STRIPE_SANDBOX_KEY`, а якщо її немає — `STRIPE_SECRET_KEY` з `game/.env.local`;
+- приймається лише ключ пісочниці (`sk_test_` / `rk_test_`).
+
+Як це влаштовано:
+- **BDD:** хук `bdd/StripeHooks` для `@stripe` дає сервісу цей ключ. Без ключа він пропускає сценарій через assumption — це не помилка.
+- **`ApiTest`:** тести оплати (`paying…`, `aCodeFreeForEver…`, `aFounder…`) працюють так само через `inSandbox`.
+- **Прибирання:** усе, що тест створив у Stripe, він прибирає. Акаунти видаляються через видалення акаунта, а з ними клієнти й підписки. Коди вимикаються, тимчасові купони видаляються.
+- **CI:** ключа немає, тож ці тести там пропускаються. Локально вони йдуть із ключем із `game/.env.local`.
+
 Відхилення від RFC: замість Testcontainers — вбудований PostgreSQL, як у наявних тестах. Ефект той самий (справжня база для кожного прогону), а Docker не потрібен ні локально, ні в CI.
 
 ## Рівень браузера: Playwright-BDD (`game/`)
@@ -33,10 +43,10 @@
 | Що | Де |
 |---|---|
 | Запуск | `npm run e2e -w @pulsar/game` (з `pulsar-kids/`); у CI — `.github/workflows/quality.yml` |
-| Конфіг | `game/playwright.config.ts`: фічі з `../docs/specs/features`, фільтр `@ui`, телефон (Pixel 7) |
+| Конфіг | `game/playwright.config.ts`: фічі з `../docs/specs/features`, фільтр `@ui` (`@ui and not @stripe`, доки не дано `STRIPE_SANDBOX_KEY` — тоді й `E2eServer` бере цей ключ), телефон (Pixel 7) |
 | Сервери | сам піднімає **справжній** API на одноразовому PostgreSQL (`mvn -Pe2e test-compile exec:java` → `api/…/support/E2eServer`, порт 4390) і dev-сервер гри (4391, `/api` → 4390). Нічого не підмінюється |
 | Page Object Model | `game/e2e/pages/` — сторінки, знайдені лише за роллю й текстом (`getByRole`, `getByLabel`, `getByTestId`) |
-| Кроки | `game/e2e/steps/*.steps.ts`; фікстури — `game/e2e/fixtures.ts`; «Припустимо» власника — `e2e/support/OwnerApi.ts` (через API, не через екран) |
+| Кроки | `game/e2e/steps/*.steps.ts`; фікстури — `game/e2e/fixtures.ts`; «Припустимо» власника — `e2e/support/OwnerApi.ts` (через API, не через екран; промокоди — прямо в пісочниці Stripe) |
 | Згенероване | `.features-gen/`, `test-results/`, `playwright-report/` — поза git |
 | Версії | `@playwright/test` 1.65.0, `playwright-bdd` 9.2.1; браузер — `npm run e2e:install -w @pulsar/game` |
 

@@ -7,7 +7,7 @@
 - Тут лише те, за чим проєкт працює зараз. Поза ним лишаються історія (`docs/archive/`), неопрацьовані й відкладені документи (`docs/inbox/`, `docs/future/`) і дані сервера (`docs/env-aws-prod/`).
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `new`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
-- Версія вмісту: `793b72d9b96e`.
+- Версія вмісту: `a9f266123ffd`.
 - Документ розбито на 2 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини.
 
 ## Зміст
@@ -1548,7 +1548,7 @@ public class SubscriptionSyncService {
 | 6 | `invitations` | `wk_referrals` | Запрошення, які інші родини надіслали на цю адресу, лишаються (це подарунок того, хто запросив), але без адреси й імені |
 | 7 | `account` | `wk_parents` і каскад | Видаляє акаунт, а з ним дітей і їхні дані, листи в черзі (`wk_mail_outbox`), дайджести (`wk_digest_log`) |
 
-**Що лишається свідомо:** оплачені рахунки (`wk_billing_invoices`) — цього вимагає податкове право, так написано в політиці приватності; листи, написані через сайт («Звернення»), — 24 місяці.
+**Що лишається свідомо:** оплачені рахунки — їх зберігає Stripe і з видаленим клієнтом (у нашій базі рахунків немає), цього вимагає податкове право, так написано в політиці приватності; листи, написані через сайт («Звернення»), — 24 місяці.
 
 #### Стан кроку
 
@@ -1933,6 +1933,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 
 - **Коли:** п'ятниця від 18:30 за часовим поясом батьків (`wk_parents.time_zone`; гра передає `Intl…timeZone` після кожного завантаження стану; невідомий — `Europe/Warsaw`). Планувальник проходить кожні 10 хв; `wk_digest_log (parent_id, week_key)` — не більше одного листа за ISO-тиждень.
 - **Що:** блок на кожну дитину, яка колись грала: виконано завдань, зароблено нагород (артефактів), пройдено кроків по галактиках, розпочато нових ігор, перша сімейна ціль. Різниця між тим, що є зараз, і знімком `wk_digest_base` (завдання, артефакти, крок кожної гри), зробленим під час попереднього листа. Нова дитина отримує знімок протягом 10 хв після появи, тож перший лист розповідає справжній тиждень.
+- **Лише для Family** (власник, 2026-11-24): поки платний режим увімкнено, дайджест іде лише тим, чий план показує прогрес — Family, подарунок, засновник (`SubscriptionService.Allowance.progress` через `core/PlanPerks`). Базовий і акаунт без плану листа не отримують, але тиждень закривається, тож після переходу на Family перший лист розповідає лише свій тиждень. З вимкненим платним режимом дайджест іде всім. У «Розсилці» Базовий бачить 🔒 біля перемикача.
 - **Тихий тиждень** — спокійний лист «шлях чекає на продовження», без «маскот сумує» (правило власника про рекламу: без тиску й докорів). Діти, які не грали ніколи, у лист не потрапляють.
 - Правила без Spring — `mail/core/Digest` (коли, який тиждень, яка мова, різниця знімків), тест `mail/MailRulesTest`.
 
@@ -2020,7 +2021,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 |---|---|---|
 | AWS (акаунт PulsarKids, лише `eu-north-1`) | Сервер, DNS Route 53, CloudWatch, S3 для медіа маркетингу | `.aws/`, `infra-aws.md` |
 | Auth0 (власний тенант Pulsar Kids, `auth.pulsarkids.com`) | Вхід батьків; видалення користувачів разом з акаунтом (Management API, [`account-erasure.md`](account-erasure.md)) | `scripts/auth0/`, `VITE_AUTH0_*`, `AUTH0_MGMT_*` (`scripts/auth0/mgmt-app.sh`) |
-| Stripe | Підписки й оплата (режими off/test/live) | `docs/architecture/api-code-implementation/billing.md`, `scripts/stripe-setup.mjs` |
+| Stripe | Усе про плани й оплати (у нашій базі — лише id клієнта); дві сторони — пісочниця й продакшн; зміни лише в пісочниці, у продакшн — `scripts/stripe-promote.mjs` після апруву власника | `docs/architecture/api-code-implementation/billing.md`, `scripts/stripe-setup.mjs`, `scripts/stripe-promote.mjs`, скіл `.claude/skills/stripe-changes` |
 | Google Cloud TTS | Голос у грі (кеш фраз у `wk_tts_cache`) | адмінка → ключі голосу |
 | Resend + ImprovMX | Листи з сайту, листи батькам (черга модуля `mail/`, дайджест) і пересилання пошти; безкоштовний план — 100 листів на день; відправник листів родинам — `hello@pulsarkids.com`; приймає копії листів на `hello@` (Resend Inbound → адмінка «📬 Пошта») | `RESEND_API_KEY`, `MAIL_SENDING=on` лише на prod, `MAIL_DAILY_LIMIT`, `MAIL_FROM`, `RESEND_INBOUND_SECRET` + вебхук `email.received`, псевдонім `hello` в ImprovMX з двома адресами; [`emails.md`](emails.md) |
 | GA4 (`G-F5BL2J4FQP`) | Аналітика сайту й гри | `docs/architecture/website-code-implementation/analytics.md`, `scripts/ga-setup.mjs` |
@@ -2521,10 +2522,10 @@ Stripe → промокод → **Archive / Deactivate**: нових викор�
 #### Gherkin: `docs/specs/features/`
 
 - Мова — українська (`# language: uk`: `Функціонал`, `Rule`, `Сценарій`, `Структура сценарію`, `Приклади`, `Припустимо`, `Коли`, `Тоді`, `І`).
-- Кожен сценарій має тег рівня: `@api` — виконує Cucumber, `@ui` — Playwright-BDD; обидва теги — обидва рівні.
+- Кожен сценарій має тег рівня: `@api` — виконує Cucumber, `@ui` — Playwright-BDD; обидва теги — обидва рівні. Тег `@stripe` — сценарій оплати: плани живуть лише в Stripe (власник, 2026-11-24), тож він іде проти **пісочниці Stripe** і пропускається, коли її ключа немає (нижче).
 - Мова бізнесу: ні SQL, ні JSON, ні CSS-селекторів, ні HTTP-кодів. Граничні значення — `Структура сценарію` + `Приклади`.
 - «Припустимо …» описує стан (його кроки ідемпотентні), «Коли» — дію, «Тоді» — результат.
-- Перший файл — `promo-codes.feature` (промокоди партнерів: 7 сценаріїв `@api`, 3 `@ui`). Формат і правила — `docs/specs/README.md`.
+- Перший файл — `promo-codes.feature` (промокоди партнерів — промокоди Stripe). Формат і правила — `docs/specs/README.md`.
 
 #### Рівень API: Cucumber (`api/`)
 
@@ -2536,6 +2537,16 @@ Stripe → промокод → **Archive / Deactivate**: нових викор�
 | База | `support/TestEnv`: PostgreSQL із jar (`embedded-postgres`), без Docker і ніколи не продакшн; зовнішні сервіси вимкнено |
 | Версії | Cucumber 7.34 (8.x вимагає JUnit 6), JUnit 5.14 (`junit-jupiter.version` у `pom.xml`: Cucumber 7.34 потребує Platform 1.13+) |
 
+**Сценарії й тести оплати — на пісочниці Stripe.** Ключ — `support/StripeSandbox`:
+- береться змінна `STRIPE_SANDBOX_KEY`, а якщо її немає — `STRIPE_SECRET_KEY` з `game/.env.local`;
+- приймається лише ключ пісочниці (`sk_test_` / `rk_test_`).
+
+Як це влаштовано:
+- **BDD:** хук `bdd/StripeHooks` для `@stripe` дає сервісу цей ключ. Без ключа він пропускає сценарій через assumption — це не помилка.
+- **`ApiTest`:** тести оплати (`paying…`, `aCodeFreeForEver…`, `aFounder…`) працюють так само через `inSandbox`.
+- **Прибирання:** усе, що тест створив у Stripe, він прибирає. Акаунти видаляються через видалення акаунта, а з ними клієнти й підписки. Коди вимикаються, тимчасові купони видаляються.
+- **CI:** ключа немає, тож ці тести там пропускаються. Локально вони йдуть із ключем із `game/.env.local`.
+
 Відхилення від RFC: замість Testcontainers — вбудований PostgreSQL, як у наявних тестах. Ефект той самий (справжня база для кожного прогону), а Docker не потрібен ні локально, ні в CI.
 
 #### Рівень браузера: Playwright-BDD (`game/`)
@@ -2543,10 +2554,10 @@ Stripe → промокод → **Archive / Deactivate**: нових викор�
 | Що | Де |
 |---|---|
 | Запуск | `npm run e2e -w @pulsar/game` (з `pulsar-kids/`); у CI — `.github/workflows/quality.yml` |
-| Конфіг | `game/playwright.config.ts`: фічі з `../docs/specs/features`, фільтр `@ui`, телефон (Pixel 7) |
+| Конфіг | `game/playwright.config.ts`: фічі з `../docs/specs/features`, фільтр `@ui` (`@ui and not @stripe`, доки не дано `STRIPE_SANDBOX_KEY` — тоді й `E2eServer` бере цей ключ), телефон (Pixel 7) |
 | Сервери | сам піднімає **справжній** API на одноразовому PostgreSQL (`mvn -Pe2e test-compile exec:java` → `api/…/support/E2eServer`, порт 4390) і dev-сервер гри (4391, `/api` → 4390). Нічого не підмінюється |
 | Page Object Model | `game/e2e/pages/` — сторінки, знайдені лише за роллю й текстом (`getByRole`, `getByLabel`, `getByTestId`) |
-| Кроки | `game/e2e/steps/*.steps.ts`; фікстури — `game/e2e/fixtures.ts`; «Припустимо» власника — `e2e/support/OwnerApi.ts` (через API, не через екран) |
+| Кроки | `game/e2e/steps/*.steps.ts`; фікстури — `game/e2e/fixtures.ts`; «Припустимо» власника — `e2e/support/OwnerApi.ts` (через API, не через екран; промокоди — прямо в пісочниці Stripe) |
 | Згенероване | `.features-gen/`, `test-results/`, `playwright-report/` — поза git |
 | Версії | `@playwright/test` 1.65.0, `playwright-bdd` 9.2.1; браузер — `npm run e2e:install -w @pulsar/game` |
 
