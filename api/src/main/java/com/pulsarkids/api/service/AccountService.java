@@ -73,10 +73,17 @@ public class AccountService {
   private final ScreenTimeRepository screenRepo;
   private final Messages messages;
   private final SubscriptionService subscriptions;
+  private final MarketingService marketing;
 
   // ---------------------------------------------------------------------------
   // Accounts
   // ---------------------------------------------------------------------------
+
+  /** An account's address, or null for one that is not there. */
+  @Transactional(readOnly = true)
+  public String emailOf(int parentId) {
+    return parents.findById(parentId).map(Parent::getEmail).orElse(null);
+  }
 
   /** The account that owns this mailbox, however the address was typed (or null). */
   @Transactional(readOnly = true)
@@ -110,6 +117,17 @@ public class AccountService {
     String code = countryCode(country == null ? null : Json.MAPPER.getNodeFactory().textNode(country));
     if (parent == null || parent.getCountry() != null || code == null) return;
     parent.setCountry(code);
+    parents.save(parent);
+  }
+
+  /**
+   * The language of a new account — the one the parent signed up in — so the cabinet, the digests and the letters
+   * speak it from the start, on any device. Kept only while none is set: a choice made in the cabinet wins.
+   */
+  @Transactional
+  public void rememberLang(Parent parent, com.pulsarkids.api.model.Lang lang) {
+    if (parent == null || lang == null || parent.getLang() != null) return;
+    parent.setLang(lang.wire());
     parents.save(parent);
   }
 
@@ -302,6 +320,8 @@ public class AccountService {
     Map<String, Object> state = Json.map(Fields.CHILDREN, assembled, Fields.ACTIVE_CHILD_ID, parent.getActiveChildId(), Fields.PARENT_LANG, parent.getLang());
     // Where the account signed up from — only when known: the save keeps its shape otherwise.
     if (parent.getCountry() != null) state.put(Fields.PARENT_COUNTRY, parent.getCountry());
+    state.put(Fields.CHILD_WIZARD_OFF, parent.isChildWizardOff());
+    state.put(Fields.LOGINS, parent.getLogins());
     return state;
   }
 
@@ -540,6 +560,12 @@ public class AccountService {
   @Transactional
   public void countLogin(int parentId) {
     parents.countLogin(parentId);
+  }
+
+  /** The parent's «never show again» of the first child's wizard; kept with the account, on every device. */
+  @Transactional
+  public void setChildWizardOff(int parentId, boolean off) {
+    parents.findById(parentId).ifPresent(parent -> parent.setChildWizardOff(off));
   }
 
   /** The account was just seen — its game or cabinet loaded or saved its state (`Activity`). */

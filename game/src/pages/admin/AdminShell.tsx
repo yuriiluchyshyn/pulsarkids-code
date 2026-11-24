@@ -14,8 +14,6 @@ export const SECTIONS: { path: string; icon: string; label: string }[] = [
   { path: '/admin/mail', icon: '📬', label: 'Пошта' },
   { path: '/admin/leads', icon: '📩', label: 'Аркуші: пошта' },
   { path: '/admin/links', icon: '🔗', label: 'Посилання' },
-  { path: '/admin/offers', icon: '🎟️', label: 'Офери' },
-  { path: '/admin/promocodes', icon: '🎫', label: 'Промокоди' },
   { path: '/admin/referrals', icon: '🎁', label: 'Запрошення' },
   { path: '/admin/reports', icon: '📊', label: 'Звіти' },
   { path: '/admin/settings', icon: '⚙️', label: 'Налаштування' },

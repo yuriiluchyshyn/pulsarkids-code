@@ -54,7 +54,7 @@ WonderKids/                         (не git — робоча папка: се�
 | `website/` | API публічного сайту (`/api/site/*`) — окремий модуль |
 | `mail/` | Модуль листів: черга `wk_mail_outbox` → Resend, щотижневий дайджест, підписки й відписка, планувальник (`MAIL_SENDING=on`) — [`emails.md`](emails.md) |
 | `referral/` | «Подарунки друзів»: запрошення, стани подарунків, зарахування нової родини — [`referrals.md`](referrals.md) |
-| `promo/` | Промокоди й партнерські посилання власника, довічний VIP — [`promo-codes.md`](promo-codes.md) |
+| `promo/` | Перевірка й прийняття промокоду партнера — промокоду Stripe (банер входу, код у кабінеті) — [`promo-codes.md`](promo-codes.md) |
 
 Тексти для людей — `messages_{,uk,pl}.properties`. Нове збережене поле дитини зачіпає: стор і `migrateChild` у грі, `schema.sql`, entity, `saveState`/`getState`.
 

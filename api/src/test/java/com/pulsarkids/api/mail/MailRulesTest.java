@@ -9,8 +9,6 @@ import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.model.DigestSubject;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.promo.core.PromoRules;
-import com.pulsarkids.api.promo.model.PromoReward;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
@@ -63,22 +61,6 @@ class MailRulesTest {
     String html = MailHtml.page("uk", "t", blocks);
     assertTrue(html.contains("&lt;Марко &amp; Оля&gt;") && html.contains("a=1&amp;b=2"));
     assertTrue(MailHtml.text(blocks).contains("<Марко & Оля>"));
-  }
-
-  @Test
-  void aPromoCodeIsShortPlainAndTakenWhileItMayBe() {
-    assertEquals("OLENA_VIP", PromoRules.normalise(" olena_vip "));
-    assertNull(PromoRules.normalise("no spaces"));
-    assertNull(PromoRules.normalise("ab"));
-    Instant now = Instant.parse("2026-11-20T12:00:00Z");
-    assertTrue(PromoRules.takeable(true, null, null, 500, now));
-    assertFalse(PromoRules.takeable(true, now, null, 0, now), "past its date");
-    assertFalse(PromoRules.takeable(true, null, 1, 1, now), "used up");
-    assertFalse(PromoRules.takeable(false, null, null, 0, now), "switched off");
-    assertTrue(PromoRules.fits(PromoReward.LIFETIME_VIP, null, null, null));
-    assertFalse(PromoRules.fits(PromoReward.PERCENT_DISCOUNT, 0, null, null));
-    assertFalse(PromoRules.fits(PromoReward.EXTENDED_TRIAL, null, 400, null));
-    assertFalse(PromoRules.fits(PromoReward.LIFETIME_VIP, null, null, 0), "a limit of none is no code");
   }
 
   @Test

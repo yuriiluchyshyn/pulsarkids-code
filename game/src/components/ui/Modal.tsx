@@ -15,6 +15,8 @@ interface ModalProps {
   children: ReactNode;
   /** Hide the close button (e.g. a gate the child must pass or cancel). */
   dismissible?: boolean;
+  /** A wider sheet (640 px) for a window that has more to say. */
+  wide?: boolean;
   /**
    * The sheet itself never scrolls: it is a column that fits the screen, and
    * the content picks one part to scroll (`flex: 1; min-height: 0; overflow-y: auto`).
@@ -62,7 +64,7 @@ function useRestingPage(open: boolean): void {
 }
 
 /** Spring-animated bottom-safe modal sheet. */
-export function Modal({ open, onClose, title, icon, children, dismissible = true, fit = false, raised = false }: ModalProps) {
+export function Modal({ open, onClose, title, icon, children, dismissible = true, fit = false, raised = false, wide = false }: ModalProps) {
   const t = useT();
   // The page rests until the sheet is gone — not from the moment it starts to
   // leave: everything under it waking up while it still fades out made the
@@ -74,6 +76,17 @@ export function Modal({ open, onClose, title, icon, children, dismissible = true
     setLeaving(!open);
   }
   useRestingPage(open || leaving);
+  // Escape puts a sheet away as ✕ does — only one that can be put away.
+  useEffect(() => {
+    if (!open || !dismissible || !onClose) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      voice.stop();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, dismissible, onClose]);
   // Put away by the child (✕ or a tap beside it): whatever was being read out in it stops.
   const dismiss = () => {
     voice.stop();
@@ -95,7 +108,7 @@ export function Modal({ open, onClose, title, icon, children, dismissible = true
           onClick={() => dismissible && dismiss()}
         >
           <motion.div
-            className={fit ? `${styles.sheet} ${styles.fit}` : styles.sheet}
+            className={[styles.sheet, fit ? styles.fit : '', wide ? styles.wide : ''].filter(Boolean).join(' ')}
             role="dialog"
             aria-modal="true"
             initial={SHEET.from}

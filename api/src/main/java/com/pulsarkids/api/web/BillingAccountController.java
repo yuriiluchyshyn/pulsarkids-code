@@ -73,10 +73,10 @@ public class BillingAccountController extends ApiController {
   @PostMapping(Routes.BILLING_CHOOSE)
   public ResponseEntity<Object> choose(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = CheckoutController.requireParent(request);
-    // The free plan needs no Stripe — only the paid mode, in which plans are chosen at all.
-    if (!marketing.paidModeOn()) throw new HttpError(ApiError.BILLING_OFF);
+    // Basic is a subscription of nothing in Stripe, in the region of the parent's country.
+    requireOn();
     if (Wire.of(PlanChoice.class, Json.at(body, Fields.PLAN)) != PlanChoice.FREE) throw new HttpError(ApiError.INVALID_PLAN);
-    subscriptions.chooseFree((int) user.id());
+    subscriptions.chooseFree((int) user.id(), user.email(), Requests.country(request), messages.lang());
     return CheckoutController.fresh(subscriptions.stateOf((int) user.id()));
   }
 
@@ -206,7 +206,7 @@ public class BillingAccountController extends ApiController {
     // `flow: "card"` opens the portal straight at changing the card, and brings the parent back to the subscription's page.
     boolean card = "card".equals(Json.text(Json.at(body, Fields.FLOW)));
     try {
-      return CheckoutController.fresh(Json.map(Fields.URL, subscriptions.portal((int) user.id(), CheckoutController.parentsOrigin(request) + (card ? CABINET_SUBSCRIPTION : CABINET), card)));
+      return CheckoutController.fresh(Json.map(Fields.URL, subscriptions.portal((int) user.id(), CheckoutController.parentsOrigin(request) + (card ? CABINET_SUBSCRIPTION : CABINET), card, com.pulsarkids.api.model.Lang.firstOf(request.getLocales()))));
     } catch (StripeException err) {
       log.error("[billing] portal not opened: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);

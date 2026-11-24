@@ -2,83 +2,97 @@ package com.pulsarkids.api.bdd;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.PromoReward;
 import com.pulsarkids.api.promo.PromoFields;
 import com.pulsarkids.api.promo.PromoRoutes;
-import com.pulsarkids.api.promo.model.PromoAudience;
-import com.pulsarkids.api.promo.model.PromoReward;
+import com.pulsarkids.api.support.StripeSandbox;
 import com.pulsarkids.api.support.TestEnv;
 import com.pulsarkids.api.web.Headers;
 import com.pulsarkids.api.web.Routes;
+import com.stripe.StripeClient;
+import com.stripe.model.Coupon;
+import com.stripe.model.PromotionCode;
+import com.stripe.param.CouponCreateParams;
+import com.stripe.param.PromotionCodeCreateParams;
+import com.stripe.param.PromotionCodeListParams;
+import com.stripe.param.PromotionCodeUpdateParams;
+import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 /**
- * The steps of docs/specs/features/promo-codes.feature (@api): the owner's promo codes, said in the words of the
- * business and done through the service's own addresses — never its insides.
+ * The steps of docs/specs/features/promo-codes.feature (@api @stripe): a partner's code is a promotion code of Stripe,
+ * made in Stripe's sandbox here as the owner makes it in the Dashboard; the families sign in through the service's own
+ * addresses. What a scenario made — codes, coupons, accounts (and their Stripe customers) — goes after it.
  */
 public class PromoSteps {
   private static final HttpClient HTTP = HttpClient.newHttpClient();
   /** The rewards as the specification names them. */
-  private static final Map<String, PromoReward> REWARDS = Map.of("довічний VIP", PromoReward.LIFETIME_VIP, "знижка", PromoReward.PERCENT_DISCOUNT);
+  private static final Map<String, PromoReward> REWARDS = Map.of("безкоштовно назавжди", PromoReward.LIFETIME_FREE, "знижка", PromoReward.PERCENT_DISCOUNT);
+  private static final String FREE_FOREVER = "FREE_100_FOREVER";
 
   @LocalServerPort
   int port;
 
   /** What the last step was answered: a check of a code, or a family's sign-up. */
   private JsonNode answer;
+  private final List<String> codes = new ArrayList<>();
+  private final List<String> coupons = new ArrayList<>();
+  private final List<Long> accounts = new ArrayList<>();
 
-  @Given("власник створив промокод {string} з нагородою {string}")
+  private static StripeClient stripe() {
+    return new StripeClient(StripeSandbox.key());
+  }
+
+  @After(value = "@stripe", order = 100)
+  public void cleanUp() throws Exception {
+    for (String id : codes) stripe().v1().promotionCodes().update(id, PromotionCodeUpdateParams.builder().setActive(false).build());
+    for (String id : coupons) stripe().v1().coupons().delete(id);
+    for (long id : accounts) send("DELETE", Routes.ADMIN_USERS + "?id=" + id, null, true);
+    codes.clear();
+    coupons.clear();
+    accounts.clear();
+  }
+
+  @Given("власник створив у Stripe промокод {string} з нагородою {string}")
   public void ownerMadeReward(String code, String reward) throws Exception {
-    save(Map.of(PromoFields.CODE, code, PromoFields.AUDIENCE, PromoAudience.BLOGGER.wire(), PromoFields.REWARD, reward(reward).wire()));
+    make(code, couponOf(reward), null);
   }
 
-  @Given("власник створив промокод {string} з нагородою {string} на {int} використання")
+  @Given("власник створив у Stripe промокод {string} з нагородою {string} на {int} використання")
   public void ownerMadeLimited(String code, String reward, int uses) throws Exception {
-    save(Map.of(PromoFields.CODE, code, PromoFields.AUDIENCE, PromoAudience.BLOGGER.wire(), PromoFields.REWARD, reward(reward).wire(), PromoFields.MAX_USES, uses));
+    make(code, couponOf(reward), (long) uses);
   }
 
-  @Given("власник створив промокод {string} зі знижкою {int}%")
+  @Given("власник створив у Stripe промокод {string} зі знижкою {int}%")
   public void ownerMadeDiscount(String code, int percent) throws Exception {
-    save(Map.of(PromoFields.CODE, code, PromoFields.AUDIENCE, PromoAudience.SUBSCRIBER_PROMO.wire(), PromoFields.REWARD, PromoReward.PERCENT_DISCOUNT.wire(), PromoFields.DISCOUNT_PERCENT, percent));
+    Coupon coupon = stripe().v1().coupons().create(CouponCreateParams.builder().setPercentOff(BigDecimal.valueOf(percent)).setDuration(CouponCreateParams.Duration.ONCE).build());
+    coupons.add(coupon.getId());
+    make(code, coupon.getId(), null);
   }
 
-  @Given("власник вимкнув промокод {string}")
+  @Given("власник вимкнув у Stripe промокод {string}")
   public void ownerSwitchedOff(String code) throws Exception {
-    JsonNode codes = send("GET", PromoRoutes.ADMIN, null, true).get(PromoFields.CODES);
-    for (JsonNode one : codes) {
-      if (one.get(PromoFields.CODE).asText().equalsIgnoreCase(code)) {
-        send("PATCH", PromoRoutes.ADMIN, Map.of(PromoFields.ID, one.get(PromoFields.ID).asInt(), PromoFields.ACTIVE, false), true);
-        return;
-      }
+    for (PromotionCode found : stripe().v1().promotionCodes().list(PromotionCodeListParams.builder().setCode(code).setActive(true).build()).getData()) {
+      stripe().v1().promotionCodes().update(found.getId(), PromotionCodeUpdateParams.builder().setActive(false).build());
     }
-    throw new AssertionError("no promo code " + code);
-  }
-
-  @When("власник створює промокод {string} зі знижкою без відсотка")
-  public void ownerMakesDiscountWithoutPercent(String code) throws Exception {
-    answer = send("PUT", PromoRoutes.ADMIN, Map.of(PromoFields.CODE, code, PromoFields.AUDIENCE, PromoAudience.BLOGGER.wire(), PromoFields.REWARD, PromoReward.PERCENT_DISCOUNT.wire()), true);
-  }
-
-  @Then("власник бачить відмову {string}")
-  public void ownerIsRefused(String error) {
-    assertEquals(error, answer.path(Fields.ERROR).asText(null));
   }
 
   @When("батьки перевіряють код {string}")
@@ -100,7 +114,8 @@ public class PromoSteps {
   @When("родина {string} реєструється з кодом {string}")
   public void familySignsUp(String email, String code) throws Exception {
     answer = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true, Fields.PROMO, code), false);
-    assertNotNull(answer.get(Fields.PROMO), "the sign-in answers what the code gave");
+    assertTrue(answer.has(Fields.PROMO), "the sign-in answers what the code gave");
+    accounts.add(answer.at("/user/id").asLong());
   }
 
   @Then("родина отримує нагороду {string}")
@@ -119,11 +134,19 @@ public class PromoSteps {
     return reward;
   }
 
-  private void save(Map<String, ?> code) throws Exception {
-    JsonNode saved = send("PUT", PromoRoutes.ADMIN, new HashMap<String, Object>(code), true);
-    // «The owner made the code» is a state, not an act: a code an earlier example already made is that state too.
-    boolean there = saved.has(PromoFields.CODES) || ApiError.PROMO_TAKEN.getCode().equals(saved.path(Fields.ERROR).asText(null));
-    assertTrue(there, () -> "the owner's code was refused: " + saved);
+  private static String couponOf(String reward) {
+    if (reward(reward) != PromoReward.LIFETIME_FREE) throw new IllegalArgumentException("a reward with no coupon of its own: " + reward);
+    return FREE_FOREVER;
+  }
+
+  /** «The owner made the code» is a state: a code of that text still active from an earlier example is that state too. */
+  private void make(String code, String coupon, Long uses) throws Exception {
+    ownerSwitchedOff(code);
+    PromotionCodeCreateParams.Builder params = PromotionCodeCreateParams.builder()
+        .setPromotion(PromotionCodeCreateParams.Promotion.builder().setType(PromotionCodeCreateParams.Promotion.Type.COUPON).setCoupon(coupon).build())
+        .setCode(code);
+    if (uses != null) params.setMaxRedemptions(uses);
+    codes.add(stripe().v1().promotionCodes().create(params.build()).getId());
   }
 
   private JsonNode check(String code) throws Exception {

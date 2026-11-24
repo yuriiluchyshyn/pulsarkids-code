@@ -8,7 +8,8 @@
  * login page's language (`auth0Locale` in game/src/pages/auth/Auth0Login.tsx);
  * else the browser's. Bound to two triggers by scripts/auth0/emails.sh:
  *   pre-user-registration — before the first email (the confirmation) is sent;
- *   post-login            — a later change of language follows the parent.
+ *   post-login            — a later change of language follows the parent; the ID token carries
+ *                           the language as a claim, which the API gives a new account.
  */
 const LANGS = ['uk', 'en', 'pl'];
 
@@ -27,7 +28,15 @@ exports.onExecutePreUserRegistration = async (event, api) => {
   if (lang) api.user.setUserMetadata('lang', lang);
 };
 
+/** The ID token's claim the API reads to give a new account the language it was signed up in (`Fields.LANG_CLAIM`). */
+const LANG_CLAIM = 'https://pulsarkids.com/lang';
+
 exports.onExecutePostLogin = async (event, api) => {
-  const lang = asked(event);
-  if (lang && (event.user.user_metadata || {}).lang !== lang) api.user.setUserMetadata('lang', lang);
+  const asks = asked(event);
+  const kept = (event.user.user_metadata || {}).lang;
+  if (asks && kept !== asks) api.user.setUserMetadata('lang', asks);
+  // The language of the sign-up comes first: a parent who signed up in English and opens the
+  // confirmation on a phone in Ukrainian still gets an English cabinet.
+  const lang = (LANGS.includes(kept) && kept) || asks;
+  if (lang) api.idToken.setCustomClaim(LANG_CLAIM, lang);
 };

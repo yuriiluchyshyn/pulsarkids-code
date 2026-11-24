@@ -1,5 +1,5 @@
 import { createTranslator, type Dict, type Params } from '@pulsar/i18n';
-import { FEATURE_ICON_IDS, featureIconSvg } from './featureIcons.ts';
+import { FEATURE_ICON_IDS, featureIconSvg } from '@pulsar/brand/feature-icons';
 import { backArrowSvg, childSvg, parentsSvg } from '@pulsar/brand/icons';
 import { GALAXY_ICON_IDS, galaxyIconSvg } from '@pulsar/brand/galaxies';
 import { CONTACT_EMAIL, type PublicUrls } from '@pulsar/platform';
@@ -47,7 +47,7 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@backIcon}}                                               the drawn «back» arrow (`@pulsar/brand/icons`) — never an emoji or «←»
  *   {{@parentsIcon}} {{@childIcon}}                             the drawn «parents» (a grown-up and a child) and «child» — never 👨‍👩‍👧
  *   {{@iconMath}} {{@iconLanguage}} …                            a galaxy's drawn planet (`@pulsar/brand/galaxies`) — never its emoji
- *   {{@featHint}} {{@featTime}} …                               the drawn icon of a card of the main page (`featureIcons.ts`) — never an emoji
+ *   {{@featHint}} {{@featTime}} …                               the drawn icon of a card of the main page (`@pulsar/brand/feature-icons`) — never an emoji
  *   {{@gamesCount}} {{@levelsCount}} {{@galaxiesCount}}         how many games, steps and galaxies the language has (`@pulsar/catalog`)
  *   {{@countMath}} {{@countArt}} …                              how many games a galaxy has, in words («14 ігор»), one fact per galaxy of the catalogue
  *   {{@aboutMath}} {{@aboutArt}} …                              what a galaxy's card says: what it is about, from the catalogue (`galaxyAboutHtml`)
@@ -170,7 +170,7 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     childIcon: childSvg(),
     // Each galaxy's drawn planet: `{{@iconMath}}`, `{{@iconScience}}` …
     ...Object.fromEntries(GALAXY_ICON_IDS.map((id) => [`icon${id[0].toUpperCase()}${id.slice(1)}`, galaxyIconSvg(id)])),
-    // The drawn icons of the main page's cards: `{{@featHint}}`, `{{@featTime}}` … (`featureIcons.ts`).
+    // The drawn icons of the main page's cards: `{{@featHint}}`, `{{@featTime}}` … (`@pulsar/brand/feature-icons`).
     ...Object.fromEntries(FEATURE_ICON_IDS.map((id) => [`feat${id[0].toUpperCase()}${id.slice(1)}`, featureIconSvg(id)])),
     // How many games, steps and galaxies there are — counted from the game's own catalogue, never typed: they change with the game.
     gamesCount: String(counted.params.games),

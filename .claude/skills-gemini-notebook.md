@@ -7,13 +7,13 @@
 - Скіли — по рівнях: загальні для всіх проєктів (`WonderKids/`), скіли сайту й гри (`pulsar-kids/.claude/skills/`), маркетингу (`wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/`) і порталу. Шляхи нижче — від `WonderKids/`.
 - Сторонні скіли (встановлені `npx skills`, у `.agents/skills/`) сюди не входять: вони не наші.
 - Щоб змінити скіл, опишіть зміну в документі й покладіть його в `new` на Диску; скіли, що живуть в акаунті claude.ai, змінює власник там.
-- Версія вмісту: `64b08e539e79`.
+- Версія вмісту: `e6e86de5dfb3`.
 
 ## Зміст
 
 - **Карта скілів** — 1
   - `.claude/skills/README.md`
-- **Pulsar Kids: сайт, гра, документація** — 10
+- **Pulsar Kids: сайт, гра, документація** — 11
   - `pulsar-kids/.claude/skills/architecture-docs/SKILL.md`
   - `pulsar-kids/.claude/skills/architecture-docs/references/c4-mermaid.md`
   - `pulsar-kids/.claude/skills/architecture-docs/templates/decision.md`
@@ -24,6 +24,7 @@
   - `pulsar-kids/.claude/skills/inbox-processor/SKILL.md`
   - `pulsar-kids/.claude/skills/pulsar-ui-rules/SKILL.md`
   - `pulsar-kids/.claude/skills/pulsar-voice/SKILL.md`
+  - `pulsar-kids/.claude/skills/stripe-changes/SKILL.md`
 - **Pulsar Kids: маркетинг** — 113
   - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/SKILL.md`
   - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/README.md`
@@ -186,7 +187,7 @@
 | Результат | Куди скіл | Приклади |
 |---|---|---|
 | **Загальне вміння, не прив'язане до Pulsar Kids** (сторонні скіли: SEO, тексти, екрани, вимірювання, Stripe, React) | **Корінь** `WonderKids/.agents/skills/` | `seo-audit`, `schema`, `copywriting`, `paywalls` |
-| **Сайт і гра Pulsar Kids:** як зробити гру, імпорт контенту, правила коду й інтерфейсу, документація, голос | **Pulsar Kids** `pulsar-kids/.claude/skills/` (у git) | `game-task-pack`, `game-implementation`, `architecture-docs`, `pulsar-ui-rules`, `inbox-processor`, `pulsar-voice` |
+| **Сайт і гра Pulsar Kids:** як зробити гру, імпорт контенту, правила коду й інтерфейсу, документація, голос, зміни в Stripe | **Pulsar Kids** `pulsar-kids/.claude/skills/` (у git) | `game-task-pack`, `game-implementation`, `architecture-docs`, `pulsar-ui-rules`, `inbox-processor`, `pulsar-voice`, `stripe-changes` |
 | **Поза продукт:** пости, рілси, відео, картинки, реклама, тривалість і склад ролика, групи, хештеги, PR, просування | **Маркетинг** `wonderkids-marketing-handoff/` | `pulsar-video`, `facebook-page`, `ads`, `pulsar-playbook-meta` |
 
 **Потрібен і продукту, і маркетингу:** справжня папка — у проєкті, де він головний; ярлик у корені робить його видимим обом (студія постів бачить кореневі скіли). Назворот це не працює: сесія з кореня маркетингові скіли спершу не показує.
@@ -210,6 +211,7 @@
 
 **Pulsar Kids** (справжні папки в `pulsar-kids/.claude/skills/`, тут ярлики):
 - `pulsar-voice` — як голоси читають текст: паузи на кожному знаку й наголос (гра й ролики); модуль озвучки ставить їх сам, тексти не правлять
+- `stripe-changes` — будь-яка зміна в Stripe лише в пісочниці; у продакшн — тільки `scripts/stripe-promote.mjs` (сухий прогін → апрув власника → `--apply`); у нашій базі нічого про плани й оплати
 - `inbox-processor` — нові документи з `pulsar-kids/docs/inbox` → розкласти на ігрові й технічні частини → план і approve → імплементація → тест-кейси → частини в `docs/games` і `docs/architecture` → оригінали в `docs/archive/<дата>`, `docs/inbox` порожня
 - `game-task-pack`, `game-implementation` — вміст нової гри і її імпорт у застосунок (оновлює скрипт `skills-catalog.mjs`)
 - `pulsar-ui-rules` — правила інтерфейсу, які власник уже виправляв
@@ -1965,6 +1967,62 @@ description: Як голоси Pulsar Kids читають текст — пау�
 **Перевірка на слух.** Пробні записи роби через `gcloud` проєкту (`CLOUDSDK_CONFIG=WonderKids/.gcloud`, `gcloud auth application-default print-access-token`, заголовок `x-goog-user-project: pulsarkids-512310`), а не ключем із бази. Клади записи туди, де власник їх знайде (наприклад, на робочий стіл), а не в тимчасову папку. Тривалість пауз видно з `ffmpeg -i <файл> -af silencedetect=noise=-35dB:d=0.1 -f null -`. Наголос автоматика не перевіряє, вирішує вухо власника.
 
 **Нова мова.** Обери їй голос Wavenet/Standard, а не Chirp, якщо Chirp не тримає паузи для цієї мови. Додай мову в `Lang.java` і в `core/language/<код>/`. Паузи сервер поставить сам.
+
+
+## 📄 pulsar-kids/.claude/skills/stripe-changes/SKILL.md
+
+---
+name: stripe-changes
+description: Як Pulsar Kids змінює Stripe — будь-яка зміна (продукт, ціна, рядок «що входить», купон, промокод, портал, ціна Basic) робиться ЛИШЕ в пісочниці Stripe, а в продакшн-Stripe переноситься тільки скриптом scripts/stripe-promote.mjs — спершу сухий прогін, план показати власнику, `--apply` лише після його «так»; і все про плани й оплати живе в Stripe, а не в нашій базі. Використовуй перед будь-якою дією зі Stripe: створити чи змінити код, купон, ціну, план, тексти плану; запустити stripe-setup.mjs; підключити чи оновити продакшн-Stripe; додати щось «про оплату» в код чи базу.
+---
+
+### Зміни в Stripe: спершу пісочниця, у продакшн — лише після апруву
+
+Рішення власника 2026-11-24. Повний опис — `docs/architecture/api-code-implementation/billing.md`, розділ «Головні правила».
+
+#### 1. Де що живе
+
+- **Усе про плани й оплати — у Stripe.** Це:
+  - каталог, ціни, тексти «що входить»;
+  - план акаунта: Basic — підписка на ціну 0; Family; подарунок — Family з купоном 100 %;
+  - засновники (`FOUNDER_100_FOREVER`);
+  - промокоди й лічильники їх використань;
+  - картки, рахунки, згода перед оплатою (metadata);
+  - коди, з якими прийшла родина (metadata клієнта `signup_offer`, `signup_promo`).
+- **У нашій базі — лише id клієнта Stripe** (`wk_parents.stripe_customer_test` / `_live`) і перемикачі `paid_mode` / `stripe_mode` у `wk_settings`.
+- **Не додавай** у базу таблиць чи колонок про плани, коди, подарунки, рахунки, оплати, лічильники. Якщо щось треба знати — читай зі Stripe (`SubscriptionService.plan`, кеш у пам'яті), а не копіюй.
+- Наші в оплаті лише листи (у Stripe немає української), і вони нічого не зберігають (`core/Seen`).
+
+#### 2. Будь-яка зміна — лише в пісочниці
+
+- Ключ — `STRIPE_SECRET_KEY` (`sk_test_…`) з `game/.env.local` або змінних середовища.
+- Руками в Dashboard пісочниці, `node scripts/stripe-setup.mjs` (без `--live`) або прямими викликами API — **лише ключем пісочниці**.
+- Промокод, який має потрапити в продакшн, отримує metadata `app = pulsar-kids`. Без неї `stripe-promote.mjs` його не перенесе, і тестові коди не перенесуться.
+- Купон не змінюється після створення: інші умови — це новий купон з новим id.
+- Ціна не змінюється: нова сума — це нова Price з тим самим lookup key, а стара архівується (`stripe-setup.mjs --force` це вміє).
+
+#### 3. У продакшн — лише через `scripts/stripe-promote.mjs`, лише після апруву
+
+1. `node scripts/stripe-promote.mjs`: сухий прогін, нічого не змінює. Друкує план — що буде створено чи змінено в продакшні.
+2. **Покажи цей план власнику й дочекайся явного «так».** Апрув на одну зміну не поширюється на наступну.
+3. `node scripts/stripe-promote.mjs --apply` — тільки після «так».
+4. Вебхук і його секрет: `node scripts/stripe-setup.mjs --live --rotate-webhook --secret-to ../.secrets/aws/api.env`, потім `scripts/deploy.sh prod env`. Каталог `stripe-setup.mjs --live` не пише.
+
+**Ніколи:**
+- не створюй і не змінюй нічого в продакшн-Stripe руками, своїм кодом чи іншим скриптом;
+- не бери live-ключ (`sk_live_`/`rk_live_`) ні для чого, крім `stripe-promote.mjs --apply` після апруву і вебхука;
+- не вмикай сторону «💰 live» в адмінці — це робить власник.
+
+Клієнти, підписки й рахунки не переносяться: у кожної сторони свої родини.
+
+#### 4. Тести
+
+Платні тести йдуть на пісочниці:
+- `ApiTest.paying…`, `aCodeFreeForEver…`, `aFounder…`;
+- BDD `@stripe`;
+- e2e `@ui @stripe` з `STRIPE_SANDBOX_KEY`.
+
+Усе, що тест створив у Stripe, він прибирає за собою: видаляє акаунт (а з ним клієнта), вимикає коди, видаляє купони. Новий тест оплати робить так само.
 
 
 # Pulsar Kids: маркетинг

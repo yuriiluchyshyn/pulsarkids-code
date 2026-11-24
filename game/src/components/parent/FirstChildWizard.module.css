@@ -1,0 +1,36 @@
+/* The first child's wizard (`FirstChildWizard.tsx`). */
+.text {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.steps {
+  margin: 0;
+  padding-inline-start: 1.3em;
+  display: grid;
+  gap: 6px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+/* «Більше не показувати»: small, above the buttons. */
+.never {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.95rem;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.never input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}

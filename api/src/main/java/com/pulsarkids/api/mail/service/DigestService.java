@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Mail;
+import com.pulsarkids.api.core.PlanPerks;
 import com.pulsarkids.api.data.entity.Child;
 import com.pulsarkids.api.data.entity.ChildProgress;
 import com.pulsarkids.api.data.entity.ChildStats;
@@ -66,6 +67,7 @@ public class DigestService {
   private final Messages messages;
   private final SchemaService schema;
   private final TransactionTemplate tx;
+  private final PlanPerks perks;
 
   /** What children have now, by child id. */
   private Map<String, Digest.Snapshot> snapshots(Collection<String> childIds) {
@@ -194,7 +196,8 @@ public class DigestService {
         Boolean made = tx.execute((status) -> {
           if (logs.existsById(new DigestLog.Key(parent.getId(), week))) return null;
           List<ChildWeek> weeks = weeksOf(parent.getId());
-          Optional<MailOutbox.Letter> letter = compose(parent, weeks, parent.getEmail(), MailKind.DIGEST);
+          // The letter is Family's (Basic does not show progress): the week still closes, so a later upgrade tells only its own week.
+          Optional<MailOutbox.Letter> letter = perks.progress(parent.getId()) ? compose(parent, weeks, parent.getEmail(), MailKind.DIGEST) : Optional.empty();
           letter.ifPresent(outbox::queue);
           List<String> ids = weeks.stream().map((w) -> w.child().getId()).toList();
           snapshots(ids).forEach((id, snap) -> bases.save(baseOf(id, snap, now)));

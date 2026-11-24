@@ -32,12 +32,14 @@ import { uid } from '@/core/utils/random';
 import { Chip } from '@/components/ui/Chip';
 import { cn } from '@/core/utils/cn';
 import { Button } from '@/components/ui/Button';
+import { WantedGameBanner } from './WantedGameBanner';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { BillingSection } from '@/components/paywall/BillingSection';
 import { PlanLock } from '@/components/paywall/PlanLock';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
+import { FirstChildWizard } from './FirstChildWizard';
 import { CabinetFooter } from './FamilyData';
 import { AccountSettingsModal } from './AccountSettingsModal';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
@@ -230,6 +232,8 @@ export function ParentDashboard() {
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  /** Bumped by the first child's wizard: `ChildManager` opens its form of a new child. */
+  const [addSignal, setAddSignal] = useState(0);
   const [timeReset, setTimeReset] = useState(false);
   const [timeError, setTimeError] = useState(false);
 
@@ -421,8 +425,15 @@ export function ParentDashboard() {
         </p>
       )}
 
+      {/* The game chosen on the site before signing up: open it for the child, or make a profile first. */}
+      <WantedGameBanner onOpen={openChildGame} />
+
+      {/* No child yet: the window that tells how to make one (after the plan, when one must be chosen). */}
+      <FirstChildWizard onCreate={() => setAddSignal((n) => n + 1)} />
+
       {/* A new profile is saved on the server when it is made: the dashboard's «unsaved» mark starts from there. */}
       <ChildManager
+        addSignal={addSignal}
         onCreated={() => {
           const data = selectPersistable(useGameStore.getState());
           savedSnapshot.current = data;

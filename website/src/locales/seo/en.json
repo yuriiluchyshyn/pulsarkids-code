@@ -1,19 +1,19 @@
 {
   "meta": {
-    "title": "Free online learning games for kids 4–10 — Pulsar Kids",
-    "description": "{games} free learning games for kids aged 4–10: math, language, logic, geography, history and more. No ads, no tears, no timers. No sign-up to try.",
-    "ogDescription": "Math, language, logic, geography, astronomy, history and nature in {games} free games. Your child plays and builds a planet of their own, while you stay in charge of screen time.",
+    "title": "Online learning games for kids 4–10 — Pulsar Kids",
+    "description": "{games} learning games for kids aged 4–10: math, language, logic, geography, history and more. No ads, no tears, no timers. Free to start.",
+    "ogDescription": "Math, language, logic, geography, astronomy, history and nature in {games} games. Your child plays and builds a planet of their own, while you stay in charge of screen time.",
     "ogTitle": "Pulsar Kids — learning that feels like an adventure",
     "ogImageAlt": "Pulsar Kids — learning games for kids",
-    "twitterDescription": "{games} free learning games for kids aged 4–10. No ads, no tears, no timers."
+    "twitterDescription": "{games} learning games for kids aged 4–10. No ads, no tears, no timers. Free to start."
   },
   "ld": {
-    "siteDescription": "Free learning games for kids aged 4–10: math, language, logic, geography, astronomy, history, nature, ecology and art.",
+    "siteDescription": "Learning games for kids aged 4–10: math, language, logic, geography, astronomy, history, nature, ecology and art.",
     "browser": "A modern browser on a phone, tablet or computer",
     "audience": "Children aged 4–10",
     "use": "Practice, self-study",
     "disambiguation": "A self-paced browser learning game, not an online school: no webinars, live teachers, tutors or courses.",
-    "offer": "All games are completely free: no subscriptions, no in-app purchases and no ads."
+    "offer": "The Basic plan is free; Family is a subscription with a free trial. No ads and no in-app purchases."
   },
   "legalMeta": {
     "privacy": "What data Pulsar Kids collects about parents and children, why, where it is kept, who receives it, and how to download or delete it.",

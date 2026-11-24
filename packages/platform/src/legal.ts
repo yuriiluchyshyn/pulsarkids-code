@@ -6,6 +6,18 @@
 export const LEGAL_DOCS = ['privacy', 'terms'] as const;
 export type LegalDoc = (typeof LEGAL_DOCS)[number];
 
+/**
+ * The day each text last changed — what the site shows as «in force from», and
+ * the version of the terms a parent agrees to in the game's payment form (the
+ * API keeps it with the consent and on the subscription in Stripe). It is not
+ * the day of the build: change it together with the text, in every language at
+ * once.
+ */
+export const LEGAL_UPDATED: Record<LegalDoc, string> = {
+  privacy: '2026-11-24',
+  terms: '2026-12-08',
+};
+
 /** Where a parent writes about their data, a complaint or anything else. */
 export const CONTACT_EMAIL = 'hello@pulsarkids.com';
 

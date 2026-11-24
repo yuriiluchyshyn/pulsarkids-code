@@ -1,33 +1,39 @@
-# Промокоди, партнерські посилання й довічний VIP
+# Промокоди й партнерські посилання
 
-Власні коди власника — для блогерів, логопедів, освітян, друзів і підписників блогерів. Вони окремі від промокодів Stripe (`/admin/offers`), але можуть посилатися на них. Код — `api/src/main/java/com/pulsarkids/api/promo/`.
+**Промокод партнера — це промокод Stripe** (рішення власника 2026-11-24). Наша база кодів не має: ні таблиць кодів, ні лічильника використань, ні «довічного» подарунка. Код створюється в Stripe, і скільки разів його взято, рахує Stripe. Адмінка розділу «Промокоди» більше не має.
 
-## Як влаштовано
+## Як створити код для партнера
 
-- **`wk_promo_codes`** — код (3–40 символів `A–Z 0–9 _ -`, порівнюється без регістру), аудиторія (`PromoAudience`: blogger / expert_partner / subscriber_promo / friends_family), що дає (`PromoReward`), ліміт активацій, дата, до якої код можна взяти, примітка, увімкнено/вимкнено, лічильник. Код ніколи не видаляється — лише вимикається.
-- **`wk_promo_redemptions`** — хто й коли взяв код (`registration` чи `login`). Акаунт бере **один** код **один раз** (`wk_parents.promo_id`). Лічильник збільшується умовним `UPDATE`, тож дві реєстрації одночасно не візьмуть останню активацію двічі.
-- **Як код потрапляє до акаунта:** посилання `parents.…/parent-login?promo=CODE` (стара форма `…/register?promo=` веде туди ж; з `play.*` код передається на портал батьків) → гра зберігає код на пристрої (`core/app/promo.ts`, 7 днів, переживає Auth0) і показує плашку (`PromoBanner`, `GET /api/promo?code=`); Auth0 чекає на «Продовжити» → `POST /api/auth/login { promo }`. Або батьки вводять код у кабінеті («⚙️ Налаштування акаунта» → «🎟️ Промокод», `POST /api/promo`). Код, який не можна взяти, вхід ніколи не зупиняє.
+1. **Пісочниця Stripe** → Product catalog → Coupons → купон → **+ Add promotion code**:
+   - код (наприклад `OLENA_FREE`), ліміт використань (`Limit the number of times this code can be redeemed`);
+   - metadata: `app = pulsar-kids` (без неї `stripe-promote.mjs` код не перенесе) і, за бажання, `partner`, `audience`, `note`.
+2. Купон вирішує, що дає код:
 
-## Що дає код
-
-| `reward` | Зараз (платний режим вимкнено) | Коли оплату ввімкнено |
+| Купон | Нагорода (`reward`) | Що отримує родина |
 |---|---|---|
-| `lifetime_vip` | `wk_parents.lifetime_vip = true` + подарунок `vip:<id>` на обох сторонах Stripe | «Сімейний» назавжди: пейвол ніколи, ліміту дітей і часу немає, оплата 0 |
-| `zero_price_checkout`, `percent_discount`, `extended_trial` | запам'ятовує, хто кого привів | знижку дає промокод Stripe з поля `offer_code`: посилання несе `&offer=<код Stripe>`, і наявний пейвол застосовує його (100 % без картки — подарунок, інакше — оплата зі знижкою; див. `docs/architecture/api-code-implementation/billing.md`) |
+| `FREE_100_FOREVER` (−100 % назавжди) | `lifetime_free` | Family безкоштовно назавжди одразу при вході: підписка в Stripe на 0, без картки й пейволу (`SubscriptionService.freeSubscription`) |
+| −100 % на якийсь час | `zero_price_checkout` | оплата через форму з карткою, до сплати 0, поки діє знижка |
+| будь-яка знижка + metadata `trial_days` | `extended_trial` | довший тріал замість тріалу плану |
+| інша знижка | `percent_discount` | знижка в оплаті |
 
-**Довічний VIP у білінгу** (`SubscriptionService`): `GiftSource.VIP`, подарунок `vip:<id коду>`. `grantVip` записує його на рядки акаунта для `test` і `live`; `load` повертає його на будь-який рядок, де його немає (новий рядок, 🎁 в адмінці знято), тож VIP не губиться. Stripe його не перевіряє й не забирає. Дедлайн коду стосується лише того, до коли код можна взяти, — VIP лишається назавжди.
+3. Після апруву власника `node scripts/stripe-promote.mjs` → `--apply` переносить код у продакшн-Stripe (див. [`api-code-implementation/billing.md`](api-code-implementation/billing.md), «Головні правила»).
 
-## Адмінка `/admin/promocodes` («🎫 Промокоди»)
+## Посилання
 
-Форма (код або «🎲 Згенерувати», аудиторія, що дає, відсоток/дні, промокод Stripe, ліміт, дата, примітка). Картка коду: пряме посилання й код із «Копіювати», генератор тексту для Direct (ім'я + тематика → затверджений шаблон; кількість ігор рахується з каталогу гри). Таблиця: код, хто, тип, використано / ліміт, до, стан, вимкнути; розгорнутий рядок — акаунти (пошта, коли створено, коли взято код, скільки дітей). На `/admin` у колонці плану видно «👑 VIP назавжди».
+`https://pulsarkids.com/parents/parent-login?promo=OLENA_FREE` — або той самий `?promo=` на дитячому порталі чи старому `/register` (`game/src/core/app/promo.ts` тримає код на пристрої, доки батьки не ввійдуть).
 
-## Адреси
+- **Сторінка входу** показує банер (`PromoBanner`, `GET /api/promo?code=…` → `{ code, valid, reward }`): «✨ Активовано партнерське запрошення …», «Промокод … закріпиться за вашим акаунтом» або «… уже неактивний — але зареєструватися можна, як завжди». Код не залежить від регістру.
+- **Вхід** (`POST /api/auth/login`, поле `promo`) пише код на клієнта Stripe акаунта (metadata `signup_promo`, перший код). Код `lifetime_free` одразу дає Family: підписку на 0, яку погашає Stripe. Це відбувається незалежно від платного режиму: Family чекає на родину, коли оплату ввімкнуть.
+- **Кабінет** → «Налаштування акаунта» → «Промокод» (`POST /api/promo { code }`) — те саме для вже створеного акаунта.
+- **Оплата** сама підставляє партнерський код, якщо посилання не несе свого `?offer=`.
+- Код, якого Stripe не має, або вичерпаний чи вимкнений, ніколи не заважає зареєструватися.
 
-| Адреса | Хто | Що |
-|---|---|---|
-| `GET /api/promo?code=` | усі | `{ code, valid, reward }` — для плашки |
-| `POST /api/promo { code }` | сесія батьків | взяти код із кабінету → `{ promo }` |
-| `POST /api/auth/login { …, promo }` | вхід батьків | відповідь містить `promo` — що дав код (null — нічого) |
-| `GET/PUT/PATCH /api/admin/promocodes` | `x-admin-key` | список із акаунтами, створити/змінити, увімкнути/вимкнути |
+## Хто з чим прийшов
 
-Тест-кейси: `docs/test-cases/parents/promo-codes.md` (TC-PROMO-001…006). Тести: `ApiTest.aPartnersLifetimeVipCodeMakesFamilyAGiftForEverAndIsTakenOnlyAsOftenAsAllowed`, `mail/MailRulesTest.aPromoCodeIsShortPlainAndTakenWhileItMayBe`.
+Адмінка → «Акаунти»: під адресою 🎫 партнерський код і 🎟️ код посилання (`signup_offer`). Обидва — metadata клієнта Stripe. У розгорнутому рядку — «Відкрити в Stripe». У самому Stripe: Coupons → купон → промокод → **Redemptions**.
+
+## Як зупинити код
+
+Stripe → промокод → **Archive / Deactivate**: нових використань більше не буде. Family, уже даний кодом, — це підписка; щоб забрати й її, скасуйте підписку клієнта в Stripe.
+
+Тест-кейси: `docs/test-cases/parents/promo-codes.md`. Тести: `ApiTest.aCodeFreeForEverIsRedeemedAndCountedByStripeAndTheCodesAFamilyCameWithAreOnItsCustomer`, BDD `docs/specs/features/promo-codes.feature` (@api @stripe; @ui @stripe — e2e з `STRIPE_SANDBOX_KEY`).

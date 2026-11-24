@@ -8,36 +8,38 @@
   },
   "hero": {
     "title": "Nauka, która wciąga jak <span>przygoda</span>",
-    "lead": "Pulsar Kids to gra w przeglądarce, która zamienia matematykę, geografię, historię i ekologię w naukę przez zabawę, we własnym tempie. Całkowicie bezpłatnie, bez reklam, bez przegranych i bez stresujących stoperów — za to z radością z każdej dobrej odpowiedzi. A Ty spokojnie decydujesz o czasie przed ekranem.",
+    "lead": "Pulsar Kids to gra edukacyjna, w której czas przed ekranem mija z pożytkiem: zamiast przewijania bez końca dziecko we własnym tempie uczy się matematyki, języka, geografii i historii. Bez reklam, bez przegranych i bez stresujących stoperów, a zacząć można bezpłatnie. A Ty spokojnie decydujesz o czasie przed ekranem.",
     "systemLabel": "Układ Słoneczny: Słońce i osiem planet, po których podróżuje dziecko",
-    "tryNote": "Bezpłatnie, bez rejestracji — po prostu graj"
+    "tryAsk": "Gotowi, by zacząć?",
+    "tryFree": "Start za darmo",
+    "tryNote": "Karta nie jest potrzebna"
   },
   "about": {
-    "title": "Po co jest Pulsar Kids",
-    "sub": "Najlepsza motywacja to zrozumieć samemu: wczoraj nie wychodziło, dziś wychodzi. A granice są wbudowane w samą grę — to zdrowa gra.",
-    "hint": {
-      "title": "Błąd to podpowiedź",
-      "text": "Tu nikt nie przegrywa. Po błędzie pojawia się podpowiedź, a zadanie wraca pod koniec poziomu."
+    "title": "Czas przed ekranem bez wyrzutów sumienia",
+    "sub": "Drobne codzienne troski — i proste odpowiedzi.",
+    "worth": {
+      "title": "Gra, która uczy myśleć",
+      "text": "Matematyka, język, logika, astronomia, geografia, historia, przyroda — dziecko rozwiązuje samo i cieszy się, gdy się udaje."
+    },
+    "minutes": {
+      "title": "Wieczory bez „jeszcze pięć minut”",
+      "text": "Gra sama przyjaźnie się żegna, gdy poziom jest skończony. Nie musisz już być „złym policjantem”."
     },
     "voice": {
-      "title": "Można grać, zanim nauczy się czytać",
-      "text": "Zadania i odpowiedzi są czytane na głos, a obok tekstu jest przycisk z głośnikiem. Gdy dziecko już czyta, rodzice mogą wyłączyć lektora."
+      "title": "Samodzielnie, jeszcze przed czytaniem",
+      "text": "Gra czyta zadania na głos, więc dziecko gra bez Twojej pomocy, a Ty masz chwilę dla siebie."
     },
-    "steps": {
-      "title": "Poziom trudności rośnie razem z dzieckiem",
-      "text": "Każda gra to ścieżka z kroków: następny jest odrobinę trudniejszy od poprzedniego. Gwiazdki na karcie podpowiadają, dla jakiego wieku jest gra."
+    "battle": {
+      "title": "Nauka, o którą dziecko samo prosi",
+      "text": "Matematyka i czytanie stają się kosmiczną podróżą z nagrodami — i dziecko samo prosi, żeby zagrać."
+    },
+    "learned": {
+      "title": "Postępy, które widać",
+      "text": "W panelu rodzica widać, co dziecko już umie, a raz w tygodniu przychodzi list o jego sukcesach."
     },
     "ads": {
-      "title": "Bezpłatnie i bez reklam",
-      "text": "Wszystkie gry są całkowicie bezpłatne, a obcych reklam w grze nie ma. Dziecko widzi tylko zadania, swój świat i swoje osiągnięcia."
-    },
-    "window": {
-      "title": "Bez nieskończonych sesji",
-      "text": "Nie ma nieskończonego strumienia treści: gra toczy się w sesjach, a ich długość, przerwę i dzienny limit ustawiają rodzice. Czas liczy serwer, więc na innym urządzeniu nie zaczyna się od nowa."
-    },
-    "exit": {
-      "title": "Łagodne zakończenie",
-      "text": "Bez syren i blokujących stoperów: dziecko zawsze kończy zaczęty poziom, a potem bohater przyjaźnie mówi, że idzie odpocząć, i proponuje bieganie albo łyk wody."
+      "title": "Spokojna gra bez reklam",
+      "text": "Bez reklam, przegranych i stresujących liczników — po grze dziecko jest spokojne i zadowolone."
     }
   },
   "games": {
@@ -160,11 +162,11 @@
     },
     "cost": {
       "title": "Ile kosztuje Pulsar Kids?",
-      "text": "Nic: Pulsar Kids jest całkowicie bezpłatny. Wszystkie gry, konto rodzica i zapisywanie postępów są bez opłat, subskrypcji i zakupów w grze, a reklam nie ma."
+      "text": "Zacząć można bezpłatnie: plan Podstawowy nic nie kosztuje i jest bezterminowy. Family to subskrypcja z okresem próbnym: kilkoro dzieci, czas gry ustawiany przez rodziców i cele rodzinne. Cenę w Twoim kraju pokazuje strona cen, a subskrypcję można anulować w każdej chwili w panelu rodzica. Nie ma reklam ani zakupów w grze."
     },
     "try": {
-      "title": "Czy można wypróbować grę bez rejestracji?",
-      "text": "Tak. Przycisk „Wypróbuj grę teraz” otwiera pierwszy poziom prawdziwej gry bez konta i bez płatności — bez pośpiechu i bez stopera. To, co dziecko zbierze w grze próbnej, nie zapisuje się — do tego rodzic zakłada konto na adres e-mail."
+      "title": "Jak zacząć grać?",
+      "text": "Naciśnij „Zacznij za darmo”: rodzic zakłada konto na adres e-mail, bez karty i bez płatności. Potem dodaje profil dziecka i gra otwiera się od razu. Postępy dziecka zapisują się od pierwszego zadania."
     }
   },
   "feedback": {
@@ -173,7 +175,7 @@
   },
   "final": {
     "title": "Gotowi na przygodę?",
-    "sub": "Wszystkie gry są bezpłatne, a gra próbna nie wymaga rejestracji."
+    "sub": "Start jest bezpłatny, karta nie jest potrzebna."
   },
   "letter": {
     "about": "Czego dotyczy wiadomość?",
@@ -218,7 +220,7 @@
   },
   "cta": {
     "parents": "Panel rodzica",
-    "try": "Wypróbuj grę teraz",
+    "try": "Zacznij za darmo",
     "signup": "Załóż konto rodzica",
     "signin": "Zaloguj się",
     "signinParent": "Konto rodzica",
@@ -252,20 +254,20 @@
     "all": "Wszystkie gry",
     "indexTitle": "Wszystkie gry edukacyjne Pulsar Kids dla dzieci w wieku 4–10 lat",
     "indexMetaTitle": "Wszystkie gry edukacyjne dla dzieci 4–10 lat",
-    "indexLead": "Pulsar Kids to {games} — galaktyka po galaktyce. Każda gra ma własną stronę z prawdziwymi zadaniami i przycisk, który otwiera właśnie tę grę bez rejestracji.",
-    "indexDescription": "Gry edukacyjne Pulsar Kids według przedmiotów: matematyka, język, logika, geografia, historia, astronomia, ekologia, przyroda, sztuka. Bez rejestracji.",
+    "indexLead": "Pulsar Kids to {games} — galaktyka po galaktyce. Każda gra ma własną stronę z prawdziwymi zadaniami i przycisk, który po rejestracji otwiera właśnie tę grę.",
+    "indexDescription": "Gry edukacyjne Pulsar Kids według przedmiotów: matematyka, język, logika, geografia, historia, astronomia, ekologia, przyroda, sztuka. Start bezpłatny.",
     "galaxyTitle": "{galaxy}: gry edukacyjne dla dzieci w wieku {from}–{to} lat",
     "galaxyMetaTitle": "{galaxy} — gry dla dzieci {from}–{to} lat",
     "galaxyLead": {
-      "one": "{count} gra w galaktyce „{galaxy}”. Ma własną stronę z prawdziwymi zadaniami — i otwiera się bez rejestracji.",
-      "few": "{count} gry w galaktyce „{galaxy}”. Każda ma własną stronę z prawdziwymi zadaniami — i otwiera się bez rejestracji.",
-      "many": "{count} gier w galaktyce „{galaxy}”. Każda ma własną stronę z prawdziwymi zadaniami — i otwiera się bez rejestracji.",
-      "other": "{count} gry w galaktyce „{galaxy}”. Każda ma własną stronę z prawdziwymi zadaniami — i otwiera się bez rejestracji."
+      "one": "{count} gra w galaktyce „{galaxy}”. Ma własną stronę z prawdziwymi zadaniami — a start jest bezpłatny.",
+      "few": "{count} gry w galaktyce „{galaxy}”. Każda ma własną stronę z prawdziwymi zadaniami — a start jest bezpłatny.",
+      "many": "{count} gier w galaktyce „{galaxy}”. Każda ma własną stronę z prawdziwymi zadaniami — a start jest bezpłatny.",
+      "other": "{count} gry w galaktyce „{galaxy}”. Każda ma własną stronę z prawdziwymi zadaniami — a start jest bezpłatny."
     },
-    "galaxyDescription": "{galaxy} — gry dla dzieci {from}–{to} lat: {games}. Bezpłatnie, bez reklam i przegrywania.",
+    "galaxyDescription": "{galaxy} — gry dla dzieci {from}–{to} lat: {games}. Bez reklam i przegrywania, start bezpłatny.",
     "gameMetaTitle": "{game} · {galaxy} · gra dla dzieci {from}–{to} lat",
     "gameEyebrow": "{galaxy} · gra edukacyjna dla dzieci w wieku {from}–{to} lat",
-    "gameDescription": "„{game}” — {blurb}. {galaxy}, gra dla dzieci {from}–{to} lat; wypróbuj bez rejestracji.",
+    "gameDescription": "„{game}” — {blurb}. {galaxy}, gra dla dzieci {from}–{to} lat; start bezpłatny.",
     "tells": "Co gra mówi dziecku przed rozpoczęciem",
     "facts": "O grze",
     "ages": "Wiek",
@@ -293,8 +295,8 @@
     "shotFree": "Ekran gry",
     "answers": "Odpowiedzi na planszy",
     "right": "Poprawna odpowiedź",
-    "try": "Wypróbuj tę grę teraz",
-    "tryNote": "Bez rejestracji i bez płatności — gra otworzy się od razu.",
+    "try": "Zagraj w tę grę",
+    "tryNote": "Karta nie jest potrzebna.",
     "more": "Więcej gier z galaktyki „{galaxy}”",
     "otherGalaxies": "Inne galaktyki",
     "gamesCount": {
@@ -424,8 +426,8 @@
     },
     "final": {
       "title": "Najpierw wypróbuj",
-      "sub": "Gra próbna otwiera się bez rejestracji i bez płatności.",
-      "cta": "Wypróbuj grę teraz"
+      "sub": "Karta nie jest potrzebna: zacznij od bezpłatnego planu.",
+      "cta": "Zacznij za darmo"
     },
     "children": "Ile dzieci",
     "fewer": "Mniej dzieci",
@@ -436,6 +438,10 @@
     "taxExtra": "+ podatek od sprzedaży, jeśli obowiązuje w Twoim stanie",
     "yearPlan": "Plan roczny",
     "monthPlan": "Plan miesięczny",
-    "freeDays": "{days} za darmo"
+    "freeDays": "{days} za darmo",
+    "introFirst": "pierwszy miesiąc",
+    "introThen": "potem {price} miesięcznie",
+    "includes": "Co obejmuje",
+    "plus": "Wszystko z planu „{name}”, a także:"
   }
 }

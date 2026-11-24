@@ -5,6 +5,11 @@ public enum BillingMode implements Wire {
   TEST,
   LIVE;
 
+  /** The side a Stripe object belongs to, by its `livemode`. */
+  public static BillingMode ofLivemode(Boolean livemode) {
+    return Boolean.TRUE.equals(livemode) ? LIVE : TEST;
+  }
+
   @Override
   public String wire() {
     return name().toLowerCase();

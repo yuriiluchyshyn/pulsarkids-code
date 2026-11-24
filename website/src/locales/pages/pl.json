@@ -10,8 +10,8 @@
     "growFree": "„{game}” to swobodna gra: zadania są dostępne od razu, w dowolnej kolejności. Jeden poziom to {level}.",
     "mistakeQ": "Co się dzieje, gdy dziecko pomyli się w grze „{game}”?",
     "mistakeA": "Nie ma przegrywania. Dziecko dostaje obrazkową podpowiedź, a zadanie, które się nie udało, wraca pod koniec poziomu.",
-    "tryQ": "Czy można wypróbować grę „{game}” bez rejestracji?",
-    "tryA": "Tak. Przycisk na tej stronie otwiera pierwszy poziom gry „{game}” w przeglądarce, bez rejestracji i instalacji. Aby zapisywać postępy, rodzic zakłada konto.",
+    "tryQ": "Jak zacząć grać w „{game}”?",
+    "tryA": "Naciśnij przycisk na tej stronie: rodzic zakłada konto w minutę, bez karty, a gra „{game}” od razu otwiera się dla dziecka. Postępy zapisują się od pierwszego zadania.",
     "galaxyWhatQ": "Jakie gry są w galaktyce „{galaxy}”?",
     "galaxyAgeQ": "Dla jakiego wieku są gry z galaktyki „{galaxy}”?",
     "galaxyAgeA": "Dla dzieci w wieku {from}–{to} lat. Przy każdej grze podany jest jej wiek, a trudność rośnie krok po kroku.",
@@ -64,7 +64,7 @@
     "gamesTitle": "Od czego zacząć",
     "no-ads-no-install": {
       "metaTitle": "Gry edukacyjne po polsku bez reklam i instalacji",
-      "description": "Gry edukacyjne dla dzieci w wieku 4–10 lat, które otwierają się w przeglądarce: bez reklam, bez instalacji, a pierwszy poziom bez rejestracji.",
+      "description": "Gry edukacyjne dla dzieci w wieku 4–10 lat, które otwierają się w przeglądarce: bez reklam i instalacji; rejestracja w minutę.",
       "title": "Gry edukacyjne po polsku bez reklam i instalacji",
       "lead": "Pulsar Kids otwiera się w przeglądarce telefonu, tabletu lub komputera. W grze nie ma reklam, a zadania, podpowiedzi i lektor są napisane po polsku.",
       "sections": {
@@ -85,8 +85,8 @@
           "text": "Dla dzieci w wieku 4–10 lat. Przy każdej grze podany jest wiek, a trudność rośnie krok po kroku. Łącznie Pulsar Kids to {games}."
         },
         "try": {
-          "title": "Jak wypróbować bez rejestracji?",
-          "text": "Naciśnij przycisk na tej stronie lub na stronie dowolnej gry: pierwszy poziom otworzy się od razu. Aby zapisywać postępy, rodzic zakłada konto."
+          "title": "Jak zacząć?",
+          "text": "Naciśnij przycisk na tej stronie lub na stronie dowolnej gry: rodzic zakłada konto w minutę, bez karty, a gra otwiera się od razu. Postępy dziecka są zapisywane."
         }
       }
     },

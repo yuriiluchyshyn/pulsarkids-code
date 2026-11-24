@@ -28,13 +28,16 @@ export function auth0ReturnUrl(): string {
  * Auth0 by itself — would sign the same parent straight back in; on a tablet
  * shared with a child that is no sign-out at all.
  *
- * Auth0 then returns to the child login (not to the parent login, which would
- * bounce straight back to Auth0): the tablet goes back to the child. That URL
- * must be listed in the Auth0 application's Allowed Logout URLs.
+ * Each goes back to their own login: a child's sign-out to the child login
+ * (`to: 'kid'`), a parent's sign-out and «Sign in with another email» to the
+ * parent login (`to: 'parent'`) — with the Auth0 session gone, it opens Auth0's
+ * form at once (the owner, 2026-11-24).
+ * Both URLs must be listed in the Auth0 application's Allowed Logout URLs
+ * (`scripts/auth0/app-urls.sh`).
  */
-export function auth0Logout(): void {
+export function auth0Logout(to: 'kid' | 'parent' = 'kid'): void {
   leaving = true;
-  const returnTo = new URL(portalUrl('kid', '/login'), window.location.origin).href;
+  const returnTo = to === 'parent' ? auth0ReturnUrl() : new URL(portalUrl('kid', '/login'), window.location.origin).href;
   const params = new URLSearchParams({ client_id: AUTH0_CLIENT_ID, returnTo });
   window.location.assign(`https://${AUTH0_DOMAIN}/v2/logout?${params}`);
 }

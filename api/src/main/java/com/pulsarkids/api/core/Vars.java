@@ -93,4 +93,12 @@ public final class Vars {
   public static final String VITE_AUTH0_CLIENT_ID = "VITE_AUTH0_CLIENT_ID";
   /** Auth0's domain — the same public value the game is built with. */
   public static final String VITE_AUTH0_DOMAIN = "VITE_AUTH0_DOMAIN";
+  /**
+   * Auth0's Management API, used only to delete a parent's Auth0 user with the account (`Auth0Users`): the tenant's
+   * own `*.auth0.com` domain (the Management API does not answer on a custom domain), and a machine-to-machine
+   * application granted `read:users` + `delete:users` (`scripts/auth0/mgmt-app.sh`). Without them the Auth0 user stays.
+   */
+  public static final String AUTH0_MGMT_DOMAIN = "AUTH0_MGMT_DOMAIN";
+  public static final String AUTH0_MGMT_CLIENT_ID = "AUTH0_MGMT_CLIENT_ID";
+  public static final String AUTH0_MGMT_CLIENT_SECRET = "AUTH0_MGMT_CLIENT_SECRET";
 }

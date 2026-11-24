@@ -11,19 +11,22 @@
 // already there — unless --force, which writes the values below over Stripe's.
 //
 //   products  pulsar_basic        the free plan: one child profile, 15 minutes a day (no prices)
-//             pulsar_family_pro   Family (paid; two children included) — the id keeps its old name
+//             pulsar_family_pro   Family (paid; three children included) — the id keeps its old name
 //             pulsar_extra_child  a child beyond the included two
 //   prices    one per product × region × period, lookup key
-//             family_pro_<region>_<monthly|yearly> / extra_child_…; the price's metadata
+//             family_pro_<region>_<monthly|yearly> / extra_child_… / basic_<region>_monthly (0 — Basic is a
+//             subscription of nothing, so the plan chosen is Stripe's); the price's metadata
 //             says its region, the countries that pay it, and which page shows it first
 //   coupons   RETENTION_70_1M  −70 % for one month (offered when a parent cancels)
-//             VIP_100_FOREVER  −100 % for ever (friends, testers)
+//             FREE_100_FOREVER  −100 % for ever (the owner's FREE-… codes, partners' «free for ever» codes)
+//             FOUNDER_100_FOREVER −100 % for ever (the founders, given once when paying is first switched on)
+//             FIRST_MONTH_30   −30 % on the first month of a new monthly subscription (`intro_coupon_month`)
 //   portal    the default customer portal: cancel at the end of the paid period with
 //             a reason, change the card, see invoices
 //
 // A price is never changed in Stripe — a new amount is a new Price (the lookup key
 // moves to it, the old one is archived; subscriptions on it keep it). The 7-day
-// trial is not on the prices: Checkout takes it from the plan's `trial_days`.
+// trial (7 days) is not on the prices: Checkout takes it from the plan's `trial_days`.
 //
 // Also, on either side: the webhook endpoint the API listens on (its secret is
 // printed once, when it is made — put it on the server) and the domains the
@@ -35,22 +38,40 @@
 //
 //   node scripts/stripe-setup.mjs                  # seed what is missing (sandbox)
 //   node scripts/stripe-setup.mjs --force          # write everything below over Stripe's
-//   node scripts/stripe-setup.mjs --live           # production, once the account is activated
-//   node scripts/stripe-setup.mjs --live --copy-test
-//                                                  # production's catalogue copied from the sandbox as
-//                                                  # it is now (the owner's edits in the Dashboard included)
+//   node scripts/stripe-setup.mjs --live           # production: ONLY the webhook endpoint and the payment domains.
+//                                                  # Its catalogue (products, prices, coupons, codes, portal) is never
+//                                                  # written here: every change is made in the sandbox and carried over
+//                                                  # by scripts/stripe-promote.mjs after the owner's approval.
+//   node scripts/stripe-setup.mjs --rotate-webhook --secret-to ../.secrets/aws/api.env
+//                                                  # make the webhook endpoint anew (Stripe shows a secret
+//                                                  # only when it is made) and write its secret into the
+//                                                  # server's variables instead of printing it
+//   --webhook-url https://api.dev.pulsarkids.com/api/billing/webhook
+//                                                  # another environment's endpoint (default: production's)
 //
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const API = 'https://api.stripe.com/v1';
 const VERSION = '2026-08-26.dahlia';
 const FORCE = process.argv.includes('--force');
 const LIVE = process.argv.includes('--live');
-const COPY_TEST = process.argv.includes('--copy-test');
-/** Where Stripe sends its events, and what the API handles (`StripeWebhookController`). */
-const WEBHOOK_URL = 'https://api.pulsarkids.com/api/billing/webhook';
-const WEBHOOK_EVENTS = ['invoice.paid', 'checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'];
+const ROTATE_WEBHOOK = process.argv.includes('--rotate-webhook');
+/** The value given after a flag (`--secret-to <file>`), or null. */
+const argOf = (flag) => {
+  const at = process.argv.indexOf(flag);
+  return at > 0 && process.argv[at + 1] && !process.argv[at + 1].startsWith('--') ? process.argv[at + 1] : null;
+};
+const SECRET_TO = argOf('--secret-to');
+/** Where Stripe sends its events, and what the API handles (`StripeWebhookController` — keep the two lists equal). */
+const WEBHOOK_URL = argOf('--webhook-url') ?? 'https://api.pulsarkids.com/api/billing/webhook';
+const WEBHOOK_EVENTS = [
+  'checkout.session.completed',
+  'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted',
+  'customer.subscription.trial_will_end',
+  'invoice.paid', 'invoice.payment_failed', 'invoice.payment_action_required',
+  'charge.refunded', 'charge.dispute.created',
+];
 /** The pages the payment form is shown on — each must be registered for Apple Pay and Google Pay. */
 // The parents' portal is a path of the site's domain since 20.11.2026 (pulsarkids.com/parents): the payment form is there.
 const PAYMENT_DOMAINS = ['pulsarkids.com'];
@@ -63,12 +84,12 @@ const EU = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PT,RO,SK
 
 /** Whose prices a family pays: the price's metadata. Amounts in minor units. */
 const REGIONS = {
-  UA: { currency: 'uah', countries: 'UA', langs: 'uk', plan: { month: 7900, year: 59900 }, extraChild: { month: 1900, year: 13900 } },
-  PL: { currency: 'pln', countries: 'PL', langs: 'pl', plan: { month: 1499, year: 12999 }, extraChild: { month: 399, year: 3499 } },
+  UA: { currency: 'uah', free: { month: 0 }, countries: 'UA', langs: 'uk', plan: { month: 9900, year: 69900 }, extraChild: { month: 1900, year: 13900 } },
+  PL: { currency: 'pln', free: { month: 0 }, countries: 'PL', langs: 'pl', plan: { month: 2499, year: 17999 }, extraChild: { month: 399, year: 3499 } },
   // Sales tax in the US is added on top of the price (by state), as American shoppers expect; everywhere else the price is final.
-  US: { currency: 'usd', countries: 'US', langs: 'en', fallback: true, taxBehavior: 'exclusive', plan: { month: 699, year: 5999 }, extraChild: { month: 149, year: 1499 } },
-  CA: { currency: 'cad', countries: 'CA', plan: { month: 899, year: 7999 }, extraChild: { month: 199, year: 1999 } },
-  EU: { currency: 'eur', countries: EU, plan: { month: 699, year: 5999 }, extraChild: { month: 149, year: 1499 } },
+  US: { currency: 'usd', free: { month: 0 }, countries: 'US', langs: 'en', fallback: true, taxBehavior: 'exclusive', plan: { month: 899, year: 5999 }, extraChild: { month: 149, year: 1499 } },
+  CA: { currency: 'cad', free: { month: 0 }, countries: 'CA', plan: { month: 899, year: 5999 }, extraChild: { month: 199, year: 1999 } },
+  EU: { currency: 'eur', free: { month: 0 }, countries: EU, plan: { month: 999, year: 5999 }, extraChild: { month: 149, year: 1499 } },
 };
 const PERIOD_NAME = { month: 'monthly', year: 'yearly' };
 
@@ -81,7 +102,7 @@ const PRODUCTS = [
     id: 'pulsar_basic',
     name: 'Pulsar Kids Basic',
     description: 'One child profile and up to 15 minutes of learning games a day.',
-    features: ['One child profile', 'Up to 15 minutes of play a day', 'Every game and every step of the path', 'Progress, the planet and rewards are kept'],
+    features: ['One child profile', 'Up to 15 minutes of play a day', 'Every game and every step of the path', 'No ads and no losing'],
     metadata: {
       app: 'pulsar-kids',
       kind: 'free',
@@ -90,30 +111,36 @@ const PRODUCTS = [
       ...perLang('name', { uk: 'Базовий', en: 'Basic', pl: 'Podstawowy' }),
       ...perLang('tagline', { uk: 'Щоб познайомитися з грою і грати потроху щодня.', en: 'To get to know the game and play a little every day.', pl: 'Żeby poznać grę i grać po trochu każdego dnia.' }),
       ...featureKeys({
-        uk: ['Один профіль дитини', 'До 15 хвилин на день — рахується весь час, поки акаунт дитини відкритий', 'Усі ігри та всі сходинки шляху', 'Екранний час задано планом і не налаштовується', 'Прогрес, планета й нагороди зберігаються'],
-        en: ['One child profile', 'Up to 15 minutes a day — counted for as long as the child’s account is open', 'Every game and every step of the path', 'Screen time is set by the plan and cannot be changed', 'Progress, the planet and rewards are kept'],
-        pl: ['Jeden profil dziecka', 'Do 15 minut dziennie — liczy się cały czas, gdy konto dziecka jest otwarte', 'Wszystkie gry i wszystkie stopnie ścieżki', 'Czas ekranowy ustala plan i nie można go zmienić', 'Postępy, planeta i nagrody są zachowane'],
+        uk: ["Один профіль дитини", "15 хвилин на день: ліміт задано планом", "Усі ігри: математика, мова, логіка, географія та інші", "Без суперечок про час: гра сама прощається", "Без реклами й програшів", "Космічна пригода з нагородами"],
+        en: ["One child profile", "15 minutes a day: a fixed limit", "Every game: math, language, logic, geography and more", "No bedtime battles: the game says goodbye itself", "No ads, no losing", "A space adventure with rewards"],
+        pl: ["Jeden profil dziecka", "15 minut dziennie: stały limit", "Wszystkie gry: matematyka, język, logika, geografia i inne", "Bez kłótni o czas: gra sama się żegna", "Bez reklam i przegranych", "Kosmiczna przygoda z nagrodami"],
       }),
     },
+    // Basic is a subscription of a price of nothing (monthly), so the plan a family chose is Stripe's (`SubscriptionService`).
+    prices: 'free',
+    periods: ['month'],
+    lookup: 'basic',
   },
   {
     id: 'pulsar_family_pro',
     name: 'Pulsar Kids Family',
-    description: 'Learning games for kids 4–10 with no 15-minute daily cap; the parents set the time. Two children included.',
-    features: ['No 15-minute cap: you decide how long they play', '2 kids included; add more any time', 'Every game and every step of the path', 'All original themes', 'Difficulty matched to your child’s age'],
+    description: 'Learning games for kids 4–10 with no 15-minute daily cap; the parents set the time. Three children included.',
+    features: ['No 15-minute cap: you decide how long they play', '3 kids included; add more any time', 'A weekly letter about your child’s progress', 'Every game and every step of the path', 'All original themes', 'Difficulty matched to your child’s age'],
     metadata: {
       app: 'pulsar-kids',
       kind: 'paid',
       order: '2',
       trial_days: '7',
-      children_included: '2',
+      children_included: '3',
+      // A new monthly subscription starts with the first month −30 % (the coupon below); `intro_coupon_year` would do the same for the year.
+      intro_coupon_month: 'FIRST_MONTH_30',
       ...perLang('name', { uk: 'Сімейний', en: 'Family', pl: 'Rodzinny' }),
       ...perLang('tagline', { uk: 'Для сімей, у яких гра стала щоденною звичкою.', en: 'For families where the game has become a daily habit.', pl: 'Dla rodzin, w których gra stała się codziennym nawykiem.' }),
       ...perLang('badge', { uk: 'Для всієї сім’ї', en: 'For the whole family', pl: 'Dla całej rodziny' }),
       ...featureKeys({
-        uk: ['Без межі у 15 хвилин: екранний час налаштовуєте ви, рахується лише справжня гра', '2 дитини в пакеті, кожну наступну можна додати', 'Усі ігри та всі сходинки шляху', 'Усі власні теми: «Весела ферма», «Кубики», «Крижана казка», «Блоковий світ»', 'Складність під вік дитини в кабінеті батьків', 'Сімейні цілі: нагороди за зібране для кожної дитини'],
-        en: ['No 15-minute cap: you set the screen time, and only real play counts', '2 kids included; add more any time', 'Every game and every step of the path', 'All original themes: Happy Farm, Bricks, Icy Fairy Tale, Block World', 'Difficulty matched to your child’s age in the parents’ area', 'Family goals: a reward for what each child collects'],
-        pl: ['Bez limitu 15 minut: czas ekranowy ustawiasz Ty, liczy się tylko prawdziwa gra', 'Pakiet obejmuje 2 dzieci, kolejne można dodać', 'Wszystkie gry i wszystkie stopnie ścieżki', 'Wszystkie własne motywy: „Wesoła farma”, „Klocki”, „Lodowa baśń”, „Świat bloków”', 'Poziom trudności dopasowany do wieku dziecka w panelu rodzica', 'Rodzinne cele: nagrody za zebrane dla każdego dziecka'],
+        uk: ["Час гри задаєте ви: без межі у 15 хвилин", "3 дитини в пакеті: можна додати ще", "Усі ігри: математика, мова, логіка, географія та інші", "Без суперечок про час: гра сама прощається", "Без реклами й програшів", "Видно прогрес: кабінет і лист щотижня", "Космічна пригода з нагородами", "Усі власні теми: ферма, кубики, крижана казка, блоки", "Складність під вік дитини", "Сімейні цілі: нагороди для всіх дітей"],
+        en: ["You set the play time: no 15-minute cap", "3 kids included: add more any time", "Every game: math, language, logic, geography and more", "No bedtime battles: the game says goodbye itself", "No ads, no losing", "Progress you can see: your area and a weekly letter", "A space adventure with rewards", "All original themes: farm, bricks, ice tale, blocks", "Difficulty matched to age", "Family goals: rewards for all your kids"],
+        pl: ["Czas gry ustawiasz Ty: bez limitu 15 minut", "3 dzieci w pakiecie: można dodać więcej", "Wszystkie gry: matematyka, język, logika, geografia i inne", "Bez kłótni o czas: gra sama się żegna", "Bez reklam i przegranych", "Widać postępy: panel i list co tydzień", "Kosmiczna przygoda z nagrodami", "Wszystkie motywy: farma, klocki, lodowa baśń, bloki", "Poziom dopasowany do wieku", "Rodzinne cele: nagrody dla wszystkich dzieci"],
       }),
     },
     prices: 'plan',
@@ -132,7 +159,13 @@ const PRODUCTS = [
 
 const COUPONS = [
   { id: 'RETENTION_70_1M', name: 'Retention: −70% for 1 month', percent_off: 70, duration: 'repeating', duration_in_months: 1 },
-  { id: 'VIP_100_FOREVER', name: 'VIP: Family at no cost', percent_off: 100, duration: 'forever' },
+  // The owner's codes `FREE-…` and partners' «free for ever» codes: Family for nothing, each use counted by Stripe.
+  { id: 'FREE_100_FOREVER', name: 'Free: Family at no cost', percent_off: 100, duration: 'forever' },
+  // The founders — every account made before paying was first switched on (`SubscriptionService.grantFounders`).
+  { id: 'FOUNDER_100_FOREVER', name: 'Founder: Family at no cost', percent_off: 100, duration: 'forever' },
+  // The start discount of a monthly subscription (`intro_coupon_month` of Family). One month from the start of the
+  // subscription — after the 7-day trial it takes 30 % off the first monthly charge; `once` would be spent on the trial's 0.
+  { id: 'FIRST_MONTH_30', name: 'First month −30%', percent_off: 30, duration: 'repeating', duration_in_months: 1 },
 ];
 
 // ---------------------------------------------------------------------------
@@ -263,53 +296,11 @@ async function ensurePortal() {
   } else console.log(`✓ customer portal ${data[0].id}`);
 }
 
-/**
- * Production's catalogue as the sandbox has it now — products of Pulsar Kids with their metadata and features, and
- * their active prices with the same lookup keys, amounts, tax behaviour and metadata. What production has already is
- * kept (a price is never changed — with --force a different one is replaced, its lookup key moved).
- */
-async function copyFromTest() {
-  const testKey = secretKey('STRIPE_SECRET_KEY');
-  if (/_live_/.test(testKey)) throw new Error('STRIPE_SECRET_KEY is a live key — the sandbox cannot be read.');
-  const products = (await stripe('GET', '/products?active=true&limit=100', undefined, testKey)).data.filter((p) => p.metadata?.app === 'pulsar-kids');
-  for (const product of products) {
-    await ensureProduct({ id: product.id, name: product.name, description: product.description ?? undefined, features: (product.marketing_features ?? []).map((f) => f.name), metadata: product.metadata });
-  }
-  for (const product of products) {
-    const prices = (await stripe('GET', `/prices?product=${product.id}&active=true&type=recurring&limit=100`, undefined, testKey)).data;
-    for (const price of prices) {
-      if (!price.lookup_key) {
-        console.log(`! price ${price.id} of ${product.id} has no lookup key — not copied`);
-        continue;
-      }
-      const { data } = await stripe('GET', `/prices?lookup_keys[]=${price.lookup_key}&active=true`);
-      const current = data[0];
-      if (current && (!FORCE || (current.unit_amount === price.unit_amount && current.currency === price.currency))) {
-        console.log(`✓ price ${price.lookup_key}  ${current.unit_amount / 100} ${current.currency.toUpperCase()}`);
-        continue;
-      }
-      await stripe('POST', '/prices', {
-        product: product.id,
-        currency: price.currency,
-        unit_amount: price.unit_amount,
-        recurring: { interval: price.recurring.interval },
-        lookup_key: price.lookup_key,
-        tax_behavior: price.tax_behavior === 'unspecified' ? 'inclusive' : price.tax_behavior,
-        transfer_lookup_key: current ? true : undefined,
-        nickname: price.nickname ?? undefined,
-        metadata: price.metadata,
-      });
-      if (current) await stripe('POST', `/prices/${current.id}`, { active: false });
-      console.log(`${current ? '~' : '+'} price ${price.lookup_key}  ${price.unit_amount / 100} ${price.currency.toUpperCase()}`);
-    }
-  }
-}
-
 /** The endpoint the API takes Stripe's events at. Its secret is shown by Stripe only when it is made. */
 async function ensureWebhook() {
   const { data } = await stripe('GET', '/webhook_endpoints?limit=100');
   const found = data.find((endpoint) => endpoint.url === WEBHOOK_URL);
-  if (found) {
+  if (found && !ROTATE_WEBHOOK) {
     const missing = WEBHOOK_EVENTS.filter((event) => !found.enabled_events.includes(event) && !found.enabled_events.includes('*'));
     if (missing.length) {
       await stripe('POST', `/webhook_endpoints/${found.id}`, { enabled_events: [...new Set([...found.enabled_events, ...missing])] });
@@ -317,10 +308,30 @@ async function ensureWebhook() {
     } else console.log(`✓ webhook ${found.id} → ${WEBHOOK_URL}`);
     return;
   }
-  const made = await stripe('POST', '/webhook_endpoints', { url: WEBHOOK_URL, enabled_events: WEBHOOK_EVENTS, description: 'Pulsar Kids API' });
+  const made = await stripe('POST', '/webhook_endpoints', { url: WEBHOOK_URL, enabled_events: WEBHOOK_EVENTS, api_version: VERSION, description: 'Pulsar Kids API' });
   console.log(`+ webhook ${made.id} → ${WEBHOOK_URL}`);
-  console.log(`\n  ${LIVE ? 'STRIPE_LIVE_WEBHOOK_SECRET' : 'STRIPE_WEBHOOK_SECRET'}=${made.secret}`);
-  console.log('  ↑ Stripe shows this secret only now: put it in Vercel → pulsarkids-api → Environment Variables (Sensitive), then redeploy the API.\n');
+  // The old endpoint goes only once the new one exists: a secret nobody has is of no use.
+  if (found) {
+    await stripe('DELETE', `/webhook_endpoints/${found.id}`);
+    console.log(`- webhook ${found.id} (replaced)`);
+  }
+  const name = LIVE ? 'STRIPE_LIVE_WEBHOOK_SECRET' : 'STRIPE_WEBHOOK_SECRET';
+  if (SECRET_TO) {
+    writeEnv(SECRET_TO, name, made.secret);
+    console.log(`  ${name} written into ${SECRET_TO} — upload it: scripts/deploy.sh <env> env`);
+  } else {
+    console.log(`\n  ${name}=${made.secret}`);
+    console.log('  ↑ Stripe shows this secret only now: put it into ../.secrets/aws/api.env (or api.dev.env), then scripts/deploy.sh <env> env.\n');
+  }
+}
+
+/** Sets `name=value` in an env file: replaces the line that has it (empty or not), or appends one. */
+function writeEnv(file, name, value) {
+  const lines = readFileSync(file, 'utf8').split('\n');
+  const at = lines.findIndex((line) => line.startsWith(`${name}=`));
+  if (at >= 0) lines[at] = `${name}=${value}`;
+  else lines.splice(lines.at(-1) === '' ? lines.length - 1 : lines.length, 0, `${name}=${value}`);
+  writeFileSync(file, lines.join('\n'));
 }
 
 /** Apple Pay and Google Pay show only on a registered domain. */
@@ -338,13 +349,15 @@ async function ensureDomains() {
 const account = await stripe('GET', '/account');
 console.log(`Stripe account ${account.id} (${account.settings?.dashboard?.display_name ?? '—'}, ${account.country}), ${KEY.includes('_live_') ? 'LIVE' : 'test'} mode${FORCE ? ', --force' : ''}\n`);
 if (LIVE && !account.charges_enabled) console.log('! The account is not activated yet: Stripe will not take payments until it is (Dashboard → Activate payments).\n');
-if (COPY_TEST) await copyFromTest();
-else {
+if (LIVE) {
+  // Production's catalogue is the sandbox's, carried over by scripts/stripe-promote.mjs after the owner's approval.
+  console.log('Production: the catalogue is not written here — make the change in the sandbox, then node scripts/stripe-promote.mjs.\n');
+} else {
   for (const product of PRODUCTS) await ensureProduct(product);
-  for (const product of PRODUCTS.filter((p) => p.prices)) for (const region of Object.keys(REGIONS)) for (const period of ['year', 'month']) await ensurePrice(product, region, period);
+  for (const product of PRODUCTS.filter((p) => p.prices)) for (const region of Object.keys(REGIONS)) for (const period of product.periods ?? ['year', 'month']) await ensurePrice(product, region, period);
+  for (const coupon of COUPONS) await ensureCoupon(coupon);
+  await ensurePortal();
 }
-for (const coupon of COUPONS) await ensureCoupon(coupon);
-await ensurePortal();
 await ensureWebhook();
 await ensureDomains();
 console.log('\nBy hand in the Dashboard (see docs/architecture/api-code-implementation/billing.md): the retention coupon in the customer portal, and the retry schedule of failed payments.');

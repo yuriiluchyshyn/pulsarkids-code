@@ -51,6 +51,7 @@ class TokensTest {
   void reset() {
     for (String name : new String[] {"JWT_SECRET", "SECRETS_KEY", "JWT_EXPIRES_IN", "VITE_AUTH0_DOMAIN", "VITE_AUTH0_CLIENT_ID"}) Env.set(name, null);
     Auth0.useKeySource(null);
+    Auth0.useProfileSource(null);
   }
 
   // ---- our own sessions ------------------------------------------------------
@@ -192,6 +193,33 @@ class TokensTest {
     // A token "signed" with a shared secret must never pass as RS256.
     assertThrows(Exception.class, () -> Auth0.verifyIdToken(idToken(claims(), null, "key-1", "HS256")));
     assertThrows(Exception.class, () -> Auth0.verifyIdToken("not-a-token"));
+  }
+
+  @Test
+  void anAddressConfirmedAfterSignInIsAskedOfAuth0ItselfWithTheAccessToken() {
+    configure();
+    ObjectNode atSignIn = claims().put("email_verified", false);
+    // Auth0's /userinfo now says the same person confirmed the same address.
+    Auth0.useProfileSource((domain, token) -> {
+      assertEquals(DOMAIN, domain);
+      assertEquals("access-1", token);
+      return Json.object().put("sub", "auth0|1").put("email", "Mama@example.com").put("email_verified", true);
+    });
+    assertTrue(Auth0.confirmedNow(atSignIn, "access-1"));
+    // No access token — nothing to ask with.
+    assertFalse(Auth0.confirmedNow(atSignIn, null));
+    assertFalse(Auth0.confirmedNow(atSignIn, " "));
+    // Still unconfirmed; another person; another address; Auth0 out of reach.
+    Auth0.useProfileSource((domain, token) -> Json.object().put("sub", "auth0|1").put("email", "mama@example.com").put("email_verified", false));
+    assertFalse(Auth0.confirmedNow(atSignIn, "access-1"));
+    Auth0.useProfileSource((domain, token) -> Json.object().put("sub", "auth0|2").put("email", "mama@example.com").put("email_verified", true));
+    assertFalse(Auth0.confirmedNow(atSignIn, "access-1"));
+    Auth0.useProfileSource((domain, token) -> Json.object().put("sub", "auth0|1").put("email", "tata@example.com").put("email_verified", true));
+    assertFalse(Auth0.confirmedNow(atSignIn, "access-1"));
+    Auth0.useProfileSource((domain, token) -> {
+      throw new IllegalStateException("userinfo_http_401");
+    });
+    assertFalse(Auth0.confirmedNow(atSignIn, "access-1"));
   }
 
   @Test

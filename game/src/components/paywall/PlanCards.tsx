@@ -2,8 +2,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   MAX_CHILDREN,
   baseOf,
+  introOf,
   childrenIncluded,
   extraOf,
+  featureParts,
+  featuresOf,
   formatPrice,
   freePlan,
   isChildrenLine,
@@ -30,14 +33,12 @@ import styles from './Paywall.module.css';
  * «Змінити план») sees the other period offered on its card, and no children
  * to pick — those are added and removed on the subscription's page.
  */
-export function PlanCards({ catalog, view, access, currentPeriod, mustChoose, busy, onView, onFree, onPaid }: {
+export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, onFree, onPaid }: {
   catalog: Catalog;
   view: View;
   access: Access;
   /** How often Family is paid now, when the account has it. */
   currentPeriod?: Period | null;
-  /** The parent must answer: «stay on the free plan» is a choice too. */
-  mustChoose: boolean;
   busy: boolean;
   onView: (view: View) => void;
   onFree: () => void;
@@ -57,6 +58,7 @@ export function PlanCards({ catalog, view, access, currentPeriod, mustChoose, bu
           {(['year', 'month'] as const).map((period) => (
             <button key={period} type="button" aria-pressed={view.period === period} onClick={() => onView({ ...view, period })}>
               {t(period === 'year' ? 'billing.paywall.yearly' : 'billing.paywall.monthly')}
+              {/* Only the year carries a pill — what it saves; the month has none (the owner, 2026-11-24). */}
               {period === 'year' && saving ? <span className={styles.saveTag}>{t('billing.paywall.save', { percent: saving })}</span> : null}
             </button>
           ))}
@@ -65,12 +67,12 @@ export function PlanCards({ catalog, view, access, currentPeriod, mustChoose, bu
 
       <div className={styles.cards}>
         {free && (
-          // No plan chosen and the free plan are the same: either way this is the plan the parent has now.
-          <PlanCard plan={free} current={access === 'free' || (access === 'none' && !mustChoose)}>
+          // «Your current plan» only once the free plan is chosen — no plan is no plan (the owner, 2026-11-24).
+          <PlanCard plan={free} current={access === 'free'}>
             <p className={styles.price}>
               <b>{formatPrice(0, catalog.regions.find((r) => r.id === view.region)?.currency ?? 'USD', lang)}</b> <span>{t('billing.paywall.forever')}</span>
             </p>
-            <Features plan={free} lang={lang} />
+            <Features plan={free} lang={lang} heading={t('billing.paywall.includes')} />
             {access === 'free' ? (
               <button type="button" className={`${styles.secondary} ${styles.planButton}`} disabled>
                 {t('billing.paywall.current')}
@@ -91,7 +93,14 @@ export function PlanCards({ catalog, view, access, currentPeriod, mustChoose, bu
               </motion.div>
             </AnimatePresence>
             {!hasPaid && <ChildrenPick catalog={catalog} view={view} onView={onView} />}
-            <Features plan={paid} lang={lang} childrenNote={childrenNoteOf(catalog, view, lang, t('billing.paywall.perMonth'), t('billing.paywall.perYear'))} included={childrenIncluded(catalog)} />
+            <Features
+              plan={paid}
+              lang={lang}
+              heading={free ? t('billing.paywall.plus', { name: planName(free, lang) }) : t('billing.paywall.includes')}
+              base={free}
+              childrenNote={childrenNoteOf(catalog, view, lang, t('billing.paywall.perMonth'), t('billing.paywall.perYear'))}
+              included={childrenIncluded(catalog)}
+            />
             {access === 'gift' || (access === 'family' && view.period === currentPeriod) ? (
               <button type="button" className={`${styles.primary} ${styles.planButton}`} disabled>
                 {t('billing.paywall.current')}
@@ -128,16 +137,31 @@ function PlanCard({ plan, current, pro, children }: { plan: CatalogPlan; current
   );
 }
 
-/** `childrenNote` — what a child beyond those included costs; it is said in the line that speaks of the children the plan includes. */
-function Features({ plan, lang, childrenNote, included }: { plan: CatalogPlan; lang: string; childrenNote?: string; included?: number }) {
-  const lines = plan.features[lang] ?? plan.features.en ?? [];
+/**
+ * A plan's lines (Stripe's `feature_<n>_<lang>`) under a heading — «What's included» for Basic, «Everything in
+ * Basic, plus:» for Family, which then leaves out the lines Basic already says, so what is paid for stands apart.
+ * A line is read as its title and its detail («No 15-minute cap: you set the screen time…» → the title bold, the
+ * rest smaller beneath; `featuresOf` / `featureParts` of `@pulsar/plans`, the same as the site's). `childrenNote` — what a
+ * child beyond those included costs; it goes with the line of children.
+ */
+function Features({ plan, lang, heading, base, childrenNote, included }: { plan: CatalogPlan; lang: string; heading: string; base?: CatalogPlan; childrenNote?: string; included?: number }) {
+  const lines = featuresOf(plan, lang, base);
   const noted = childrenNote && included ? lines.findIndex((line) => isChildrenLine(line, included)) : -1;
   return lines.length ? (
-    <ul className={styles.features}>
-      {lines.map((line, i) => (
-        <li key={line}>{i === noted ? `${line}${childrenNote}` : line}</li>
-      ))}
-    </ul>
+    <div className={styles.featureBox}>
+      <p className={styles.featureHead}>{heading}</p>
+      <ul className={base ? `${styles.features} ${styles.featuresPlus}` : styles.features}>
+        {lines.map((line, i) => {
+          const [title, detail] = featureParts(i === noted ? `${line}${childrenNote}` : line);
+          return (
+            <li key={line}>
+              <b>{title}</b>
+              {detail && <span>{detail}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   ) : null;
 }
 
@@ -160,11 +184,13 @@ function PaidPrice({ catalog, view }: { catalog: Catalog; view: View }) {
   const full = monthly ? monthly.amount * 12 : 0;
   const year = monthly ? { saving: full > total.amount ? Math.round((1 - total.amount / full) * 100) : 0 } : null;
   const more = extraOf(catalog, view);
+  const intro = view.period === 'month' ? introOf(catalog, view) : null;
   return (
     <div className={styles.priceBlock}>
       <p className={styles.pricePlan}>
         {t(view.period === 'year' ? 'billing.paywall.yearPlan' : 'billing.paywall.monthPlan')}
         {year?.saving ? <span className={styles.savePill}>{t('billing.paywall.save', { percent: year.saving })}</span> : null}
+        {intro ? <span className={styles.savePill}>{t('billing.paywall.save', { percent: intro.percent })}</span> : null}
       </p>
       {view.period === 'year' ? (
         <>
@@ -178,9 +204,19 @@ function PaidPrice({ catalog, view }: { catalog: Catalog; view: View }) {
           </p>
         </>
       ) : (
-        <p className={styles.price}>
-          <b>{formatPrice(total.amount, total.currency, lang)}</b> <span>{t('billing.paywall.perMonth')}</span>
-        </p>
+        intro ? (
+          <>
+            {/* The start discount (a Stripe coupon) is what is paid first, so it is the big price; the usual month is said small beneath (the owner, 2026-11-24). */}
+            <p className={styles.price}>
+              <s>{formatPrice(total.amount, total.currency, lang)}</s> <b>{formatPrice(intro.amount, intro.currency, lang)}</b> <span>{t('billing.paywall.introFirst')}</span>
+            </p>
+            <p className={styles.real}>{t('billing.paywall.introThen', { price: formatPrice(total.amount, total.currency, lang) })}</p>
+          </>
+        ) : (
+          <p className={styles.price}>
+            <b>{formatPrice(total.amount, total.currency, lang)}</b> <span>{t('billing.paywall.perMonth')}</span>
+          </p>
+        )
       )}
       {/* «+ …» for the children chosen beyond those included — beside the plan's price, not in it. */}
       {more && (

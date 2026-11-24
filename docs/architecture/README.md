@@ -21,7 +21,8 @@
 | [`backups.md`](backups.md) | Бекапи бази: щоночі GitHub Actions, `pg_dump` по SSH, шифрування паролем власника, приватна папка «Pulsar Kids Backups» на Google Диску, 14 днів; як відновити |
 | [`infrastructure.md`](infrastructure.md) | Terraform для того, що вже є в AWS: `import`, локальний стан поза git, `scripts/terraform.sh` |
 | [`docs-sync.md`](docs-sync.md) | Документи ↔ Google Диск ↔ Gemini: `docs-gemini-notebook.md` і `skills-gemini-notebook.md` (зібрані джерела, частини `_2`…), дзеркало `docs/` на Диску, затверджене в Gemini → `docs/inbox/`; `scripts/docs-notebook.mjs`, `scripts/docs-sync.mjs` |
-| [`promo-codes.md`](promo-codes.md) | Промокоди й партнерські посилання власника, довічний VIP (подарунок назавжди на обох сторонах Stripe) |
+| [`account-erasure.md`](account-erasure.md) | Видалення акаунта: сім кроків (Stripe, Auth0, розсилки, база), стан читається наново, майстер в адмінці з повтором і ручними кроками, `eraseAll` для батьків |
+| [`promo-codes.md`](promo-codes.md) | Промокоди й посилання партнерів — це промокоди Stripe (у нашій базі кодів немає; використання рахує Stripe) |
 
 Технічні рішення — по документу на тему (`<тема>.md`), опис **як є зараз** у коді. Нове рішення → новий документ і рядок у таблиці вище; зміна рішення → оновлення його документа. Детальні документи коду лежать у трьох папках: `api-code-implementation/`, `game-code-implementation/`, `website-code-implementation/` (таблиця нижче).
 
@@ -33,7 +34,7 @@
 
 | Документ | Про що |
 |---|---|
-| [`billing.md`](api-code-implementation/billing.md) | Оплата: Stripe і сторінка цін |
+| [`billing.md`](api-code-implementation/billing.md) | Оплата: архітектура (схема й потоки), Stripe і сторінка цін, події вебхуків, згода перед оплатою, листи про оплату, невдале поновлення, ключі й запуск продакшну |
 | [`external-services.md`](api-code-implementation/external-services.md) | Зовнішні сервіси та інтеграції |
 
 **Гра — `game-code-implementation/`**

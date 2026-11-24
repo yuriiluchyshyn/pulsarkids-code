@@ -175,10 +175,10 @@ export const api = {
    * Email-only PARENT login. An unknown address fails with `account_not_found`
    * (see `ApiError.data` for a typo suggestion); pass `create` to register it.
    */
-  login(email: string, create = false, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null) {
+  login(email: string, create = false, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null, offer?: string | null) {
     return request<{ token: string; user: AuthUser; created: boolean; promo: PromoReward | null; referral?: boolean }>('/api/auth/login', {
       method: 'POST',
-      body: create ? { email, create: true, source, meta, promo: promo ?? undefined, ref: ref ?? undefined } : { email, promo: promo ?? undefined, ref: ref ?? undefined },
+      body: create ? { email, create: true, source, meta, promo: promo ?? undefined, ref: ref ?? undefined, offer: offer ?? undefined } : { email, promo: promo ?? undefined, ref: ref ?? undefined, offer: offer ?? undefined },
     });
   },
 
@@ -187,10 +187,11 @@ export const api = {
    * the visitor came from — is saved only if this sign-in creates the account;
    * `meta` (the site's Meta pixel cookies) then tells Meta of the new account.
    */
-  auth0Login(idToken: string, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null) {
+  auth0Login(idToken: string, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null, accessToken?: string, offer?: string | null) {
     return request<{ token: string; user: AuthUser; created: boolean; promo: PromoReward | null; referral?: boolean }>('/api/auth/login', {
       method: 'POST',
-      body: { idToken, source, meta, promo: promo ?? undefined, ref: ref ?? undefined },
+      // `accessToken` lets the API ask Auth0 whether an address unconfirmed at sign-in is confirmed by now.
+      body: { idToken, accessToken, source, meta, promo: promo ?? undefined, ref: ref ?? undefined, offer: offer ?? undefined },
     });
   },
 
@@ -267,6 +268,11 @@ export const api = {
     });
   },
 
+  /** The account's own settings (a parent's session): `childWizardOff` — the first child's wizard is never shown again. */
+  savePrefs(token: string, prefs: { childWizardOff?: boolean }) {
+    return request<{ ok: true }>('/api/state/prefs', { method: 'PUT', token, body: prefs });
+  },
+
   /** The parent deletes their own account — every child's profile and progress with it, for good. */
   deleteAccount(token: string) {
     return request<{ ok: true }>('/api/state', { method: 'DELETE', token });
@@ -308,8 +314,9 @@ export const api = {
    * long the trial lasts and, when the visit was counted, the ticket to report
    * later how it ended.
    */
-  visit(arrival: { link: string | null; mode: 'demo'; via: VisitVia; lang: string; referrer: string | null; game?: string | null }) {
-    return request<{ ok: true; demoMinutes: number; visit?: number; token?: string }>('/api/health', { method: 'POST', body: arrival });
+  /** An arrival by the trial's address; `keepalive` — the page leaves right after (it sends the visitor to the sign-up). */
+  visit(arrival: { link: string | null; mode: 'demo'; via: VisitVia; lang: string; referrer: string | null; game?: string | null }, keepalive = false) {
+    return request<{ ok: true; demoMinutes: number; visit?: number; token?: string }>('/api/health', { method: 'POST', body: arrival, keepalive });
   },
 
   /** What became of a counted trial game: its time ran out, or «create an account» was pressed. */
@@ -363,6 +370,33 @@ export interface AdminChild {
   progress: Record<string, number>;
 }
 
+/** The steps of deleting an account whole, in the order they are taken (`/api/admin/erasure`). */
+export type ErasureStepId = 'stripe_subscriptions' | 'stripe_customers' | 'auth0' | 'letters' | 'sheet_leads' | 'invitations' | 'account';
+/** pending — something is left; done — nothing is; failed — see `error`; off — the service is not set up on the server. */
+export type ErasureStatus = 'pending' | 'done' | 'failed' | 'off';
+
+/** A thing a step touches: a Stripe subscription or customer (`mode`, `id`, `status`), an Auth0 user (`id`), or the account. */
+export interface ErasureItem {
+  id?: string;
+  mode?: string;
+  status?: string | null;
+  error?: string | null;
+  email?: string;
+  children?: number;
+  letters?: number;
+  digests?: number;
+}
+
+export interface ErasureStepView {
+  step: ErasureStepId;
+  status: ErasureStatus;
+  items: ErasureItem[];
+  /** Rows of ours the step deletes (letters, the worksheets' list, invitations). */
+  count: number | null;
+  /** Why it failed, in the service's own words; `steps_left: …` — the account waits for these steps. */
+  error: string | null;
+}
+
 export interface AdminAccount {
   id: number;
   email: string;
@@ -383,7 +417,7 @@ export interface AdminAccount {
   speechKeyId: number | null;
   /** The channel that brought the account (utm_* labels); null when it had none. */
   signup: { source: string; medium: string | null; campaign: string | null; link?: string | null } | null;
-  /** The account's plan, as kept (null — never touched the plans). */
+  /** The account's plan as Stripe has it on the chosen side (null — no Stripe customer, or Stripe not asked). */
   billing: {
     access: Access;
     status: string | null;
@@ -392,11 +426,14 @@ export interface AdminAccount {
     periodEnd: string | null;
     trialEnd: string | null;
     cancelAtPeriodEnd: boolean;
-    gift: 'admin' | 'promo' | 'vip' | null;
+    /** Why Family costs nothing: a code's coupon 100 % off, or a founder's. */
+    gift: 'promo' | 'founder' | null;
     giftCode: string | null;
-    /** How many children a gift of an offer gives; null — any. */
-    giftChildren?: number | null;
-    giftUntil?: string | null;
+    /** The code of the link the parent first came by (`?offer=`) — the Stripe customer's metadata; null — none. */
+    offer?: string | null;
+    /** The partner's code the account came with (`?promo=`) — the Stripe customer's metadata; null — none. */
+    promoCode?: string | null;
+    stripeCustomerId?: string | null;
   } | null;
   children: AdminChild[];
 }
@@ -515,53 +552,6 @@ export interface BillingStatus extends StripeSideStatus {
   modes?: Record<StripeMode, StripeSideStatus>;
 }
 
-/** `GET /api/admin/offers?code=…`: a promotion code as Stripe has it, with its coupon. */
-export interface StripeCode {
-  promotionCodeId: string;
-  code: string;
-  /** The code and its coupon can be used now. */
-  active: boolean;
-  timesRedeemed: number | null;
-  maxRedemptions: number | null;
-  expiresAt: string | null;
-  couponId: string | null;
-  couponName: string | null;
-  percentOff: number | null;
-  /** In minor units of `currency`. */
-  amountOff: number | null;
-  currency: string | null;
-  /** Stripe's: `forever`, `repeating` (for `durationInMonths`) or `once`. */
-  duration: 'forever' | 'repeating' | 'once' | null;
-  durationInMonths: number | null;
-  /** The coupon takes the whole price off. */
-  fullDiscount: boolean;
-  /** A 100 % coupon for ever or for some months: it can be Family with no card at all. */
-  giftable: boolean;
-}
-
-/** One of the owner's offers (`GET /api/admin/offers`). */
-export interface AdminOffer {
-  code: string;
-  promotionCodeId: string;
-  fullDiscount: boolean;
-  cardRequired: boolean;
-  children: number | null;
-  period: Period | null;
-  note: string;
-  createdAt: string;
-  /** Accounts that hold Family as a gift of this code now. */
-  gifts: number;
-  /** The code as Stripe has it now; null — it is gone from Stripe. */
-  stripe: StripeCode | null;
-}
-
-export interface OfferDraft {
-  code: string;
-  cardRequired: boolean;
-  children: number;
-  period: Period;
-  note?: string;
-}
 
 export interface SettingsChange {
   demoMinutes?: number;
@@ -633,17 +623,22 @@ export const adminApi = {
     return request<{ accounts: AdminAccount[] }>('/api/admin/users', { adminKey });
   },
 
-  /** Remove an account together with its children and all their data. */
+  /** Remove an account whole in one go (every step of the erasure, stopping at the first that fails). */
   deleteAccount(adminKey: string, parentId: number) {
     return request<{ ok: true }>(`/api/admin/users?id=${parentId}`, { method: 'DELETE', adminKey });
   },
 
-  /** Switch a whole account off or back on; nothing of it is deleted. */
-  /** Family as a gift — no payment — or the gift taken back (billing spec §3.6). */
-  setGift(adminKey: string, parentId: number, gift: boolean) {
-    return request<{ ok: true; gift: boolean }>('/api/admin/users', { method: 'PUT', adminKey, body: { parentId, gift } });
+  /** Every step of deleting an account, each read afresh from Stripe, Auth0 and our tables. */
+  erasurePlan(adminKey: string, parentId: number) {
+    return request<{ email: string; steps: ErasureStepView[] }>(`/api/admin/erasure?id=${parentId}`, { adminKey });
   },
 
+  /** Take one step of deleting an account; `force` — the account even though other steps still have something. */
+  erasureStep(adminKey: string, parentId: number, step: ErasureStepId, force = false) {
+    return request<{ step: ErasureStepView; gone: boolean }>('/api/admin/erasure', { method: 'POST', adminKey, body: { parentId, step, force } });
+  },
+
+  /** Switch a whole account off or back on; nothing of it is deleted. */
   setAccountEnabled(adminKey: string, parentId: number, enabled: boolean) {
     return request<{ ok: true; disabled: boolean }>('/api/admin/users', {
       method: 'PUT',
@@ -703,23 +698,9 @@ export const adminApi = {
     return request<BillingStatus>('/api/admin/billing', { adminKey });
   },
 
-  /** The owner's offers, each with its code as Stripe has it now. */
-  listOffers(adminKey: string) {
-    return request<{ offers: AdminOffer[] }>('/api/admin/offers', { adminKey });
-  },
-
-  /** A promotion code as Stripe has it — 404 `offer_not_found` when it has none. */
-  checkOfferCode(adminKey: string, code: string) {
-    return request<StripeCode>(`/api/admin/offers?code=${encodeURIComponent(code)}`, { adminKey });
-  },
-
-  /** Makes an offer of a code (or changes it); answers every offer. */
-  saveOffer(adminKey: string, offer: OfferDraft) {
-    return request<{ offers: AdminOffer[] }>('/api/admin/offers', { method: 'PUT', adminKey, body: offer });
-  },
-
-  deleteOffer(adminKey: string, promotionCodeId: string) {
-    return request<{ offers: AdminOffer[] }>(`/api/admin/offers?id=${encodeURIComponent(promotionCodeId)}`, { method: 'DELETE', adminKey });
+  /** Where an account is in the dashboards: its Auth0 users and its Stripe customer on the chosen side. */
+  accountConsoles(adminKey: string, parentId: number) {
+    return request<{ auth0: string[]; stripe: string | null }>(`/api/admin/users?part=consoles&id=${parentId}`, { adminKey });
   },
 
   getAvailability(adminKey: string) {
@@ -797,11 +778,11 @@ export interface PlanState {
     cancelAtPeriodEnd: boolean;
   } | null;
   gift: {
-    source: 'admin' | 'promo' | 'vip' | null;
+    /** `founder` — the account was made before paying was switched on; `promo` — a code of a coupon 100 % off. */
+    source: 'promo' | 'founder' | null;
     code: string | null;
-    /** How many children the gift gives (an offer's); null — any number. */
+    /** The places of the Family it gives. */
     children?: number | null;
-    /** When a gift of some months ends; null — no end of its own. */
     until?: string | null;
   } | null;
 }
@@ -856,6 +837,8 @@ export interface BillingDetails {
 
 /** What beginning a payment answers: Stripe's session, or — for a code free for ever — a gift and nothing to pay. */
 export interface CheckoutBegun {
+  /** The plan's start discount (the first month −30 %) is on the session: no field for a code. */
+  intro?: boolean;
   sessionId?: string;
   clientSecret?: string;
   publishableKey?: string;
@@ -875,6 +858,10 @@ export const billingApi = {
   },
   checkout(token: string, body: { plan: string; period: Period; children: number; region: string; promo?: string; lang: string }) {
     return request<CheckoutBegun>('/api/billing/checkout', { method: 'POST', token, body });
+  },
+  /** The consent ticked in the payment form, told right before the payment is confirmed with Stripe. */
+  consent(token: string, body: { session: string; terms: string; lang: string }) {
+    return request<{ recorded: boolean }>('/api/billing/checkout/consent', { method: 'POST', token, body: { ...body, consent: true } });
   },
   change(token: string, body: { children?: number; period?: Period; cancel?: boolean }) {
     return request<PlanState>('/api/billing/subscription', { method: 'PUT', token, body });
@@ -1026,42 +1013,10 @@ export const adminMailApi = {
 };
 
 // ---------------------------------------------------------------------------
-// Promo codes (backend `promo/`)
+// Promo codes — promotion codes of Stripe, made there alone (backend `promo/` only checks and takes them)
 // ---------------------------------------------------------------------------
 
-export type PromoReward = 'lifetime_vip' | 'zero_price_checkout' | 'percent_discount' | 'extended_trial';
-export type PromoAudience = 'blogger' | 'expert_partner' | 'subscriber_promo' | 'friends_family';
-
-export interface PromoCodeView {
-  id: number;
-  code: string;
-  audience: PromoAudience;
-  reward: PromoReward;
-  discountPercent: number | null;
-  trialDays: number | null;
-  offerCode: string | null;
-  maxUses: number | null;
-  used: number;
-  note: string;
-  active: boolean;
-  expiresAt: string | null;
-  createdAt: string;
-  accounts: { id: number; email: string; registeredAt: string | null; context: 'registration' | 'login'; redeemedAt: string | null; children: number }[];
-}
-
-export interface PromoDraft {
-  id?: number;
-  code: string;
-  audience: PromoAudience;
-  reward: PromoReward;
-  discountPercent?: number | null;
-  trialDays?: number | null;
-  offerCode?: string | null;
-  maxUses?: number | null;
-  note?: string;
-  expiresAt?: string | null;
-}
-
+export type PromoReward = 'lifetime_free' | 'zero_price_checkout' | 'percent_discount' | 'extended_trial';
 export const promoApi = {
   /** Can this code be taken now (the sign-in page's banner)? */
   check(code: string) {
@@ -1070,15 +1025,6 @@ export const promoApi = {
   /** A parent takes a code typed in the cabinet; `promo` null — it could not be taken. */
   take(token: string, code: string) {
     return request<{ promo: PromoReward | null }>('/api/promo', { method: 'POST', token, body: { code } });
-  },
-  list(adminKey: string) {
-    return request<{ codes: PromoCodeView[]; suggestion: string }>('/api/admin/promocodes', { adminKey });
-  },
-  save(adminKey: string, draft: PromoDraft) {
-    return request<{ codes: PromoCodeView[]; suggestion: string }>('/api/admin/promocodes', { method: 'PUT', adminKey, body: draft });
-  },
-  setActive(adminKey: string, id: number, active: boolean) {
-    return request<{ codes: PromoCodeView[]; suggestion: string }>('/api/admin/promocodes', { method: 'PATCH', adminKey, body: { id, active } });
   },
 };
 

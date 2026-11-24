@@ -4,11 +4,11 @@ import { test } from '../fixtures';
 /** The steps of docs/specs/features/promo-codes.feature that run in the browser (@ui). */
 const { Given, When, Then } = createBdd(test);
 
-Given('власник створив промокод {string} з нагородою {string}', async ({ owner }, code: string, reward: string) => {
+Given('власник створив у Stripe промокод {string} з нагородою {string}', async ({ owner }, code: string, reward: string) => {
   await owner.makeReward(code, reward);
 });
 
-Given('власник створив промокод {string} зі знижкою {int}%', async ({ owner }, code: string, percent: number) => {
+Given('власник створив у Stripe промокод {string} зі знижкою {int}%', async ({ owner }, code: string, percent: number) => {
   await owner.makeDiscount(code, percent);
 });
 

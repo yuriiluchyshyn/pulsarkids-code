@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useT } from '@/core/translator';
+import { useLang, useT } from '@/core/translator';
+import { paidPlan, planName } from '@pulsar/plans';
+import { useAllowance, usePlan } from '@/core/account/billing/usePlan';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { mailApi, type MailAsker, type MailSwitches } from '@/core/account/api/client';
@@ -66,6 +68,14 @@ function Switches() {
   const t = useT();
   usePageMeta({ title: t('mail.title') });
   const token = useAuthStore((s) => s.token);
+  const lang = useLang();
+  // The weekly letter is Family's: a parent of Basic (signed in) is told so beside its switch — the server sends none.
+  const { restricted } = useAllowance();
+  const { state: plan, catalog, load } = usePlan();
+  useEffect(() => {
+    if (token && !plan) void load(token);
+  }, [token, plan, load]);
+  const paid = catalog ? paidPlan(catalog) : undefined;
   const isChild = useAuthStore((s) => s.childId) !== null;
   const link = useMemo(() => new URLSearchParams(window.location.search).get(LINK_PARAM), []);
   const asker: MailAsker | null = link ? { link } : token && !isChild ? { token } : null;
@@ -120,6 +130,7 @@ function Switches() {
               <span>
                 <strong>{t(`mail.${field}.label`)}</strong>
                 <small>{t(`mail.${field}.hint`)}</small>
+                {field === 'digest' && restricted && <small>🔒 {t('billing.lock.digest', { paid: paid ? planName(paid, lang) : '' })}</small>}
               </span>
             </label>
           ))}

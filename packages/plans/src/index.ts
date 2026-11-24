@@ -2,7 +2,7 @@
  * The plans of Pulsar Kids as the API reads them from Stripe
  * (`GET /api/billing/plans`, `api/…/core/Catalog.java`), and what both
  * front ends make of them — the site's window of prices and the game's
- * paywall: whose prices a visitor pays, what a choice of period and children
+ * paywall: whose prices a visitor pays (their country's, never their language's), what a choice of period and children
  * costs, what a year saves. Stripe is the one place plans are written; nothing
  * here holds a price, a name or a number of a plan.
  *
@@ -41,6 +41,8 @@ export interface CatalogPlan {
   badge: Record<string, string | null>;
   features: Record<string, string[]>;
   facts: { dailyMinutes?: number; trialDays?: number; childrenIncluded?: number };
+  /** The discount a NEW subscription of a period starts with (a Stripe coupon, `intro_coupon_<period>`): the first month −30 %. */
+  intro?: Partial<Record<Period, { percent: number; months: number | null }>>;
   prices: CatalogPrice[];
   extraChild: CatalogPrice[];
 }
@@ -77,7 +79,10 @@ export function formatPrice(minor: number, currency: string, lang: string): stri
     .replace(/\s/g, ' ');
 }
 
-/** Whose prices a page in `lang` shows before it knows the visitor: its language's region, else the fallback. */
+/**
+ * Whose prices a page in `lang` shows when NO visitor is there — only the site's pages built for crawlers
+ * (`website/build/pricing.ts`). Never for a person: their prices are their country's (`firstView`).
+ */
 export function regionOfLang(catalog: Catalog, lang: string): string | null {
   return (catalog.regions.find((region) => region.langs.includes(lang)) ?? catalog.regions.find((region) => region.fallback) ?? catalog.regions[0])?.id ?? null;
 }
@@ -94,10 +99,22 @@ export const childrenIncluded = (catalog: Catalog): number => paidPlan(catalog)?
 /** A plan's name in a language (English, else its id, when the language has none). */
 export const planName = (plan: CatalogPlan, lang: string): string => plan.name[lang] ?? plan.name.en ?? plan.id;
 
-/** What is chosen first: the visitor's region (or the page's language's), yearly, the children the plan includes. */
-export function firstView(catalog: Catalog, lang: string): View | null {
-  const region = catalog.region ?? regionOfLang(catalog, lang);
+/**
+ * Whose prices a visitor pays: their country's region (by address, `GeoIp` on the API), else the fallback region —
+ * NEVER the language of the screen. A parent switching the cabinet to Polish in Ukraine still sees hryvnias.
+ */
+export function visitorRegion(catalog: Catalog): string | null {
+  return catalog.region ?? (catalog.regions.find((region) => region.fallback) ?? catalog.regions[0])?.id ?? null;
+}
+
+/** A first choice in `region`: yearly, the children the plan includes. */
+export function viewIn(catalog: Catalog, region: string | null): View | null {
   return region ? { region, period: 'year', children: childrenIncluded(catalog) } : null;
+}
+
+/** What is chosen first: the visitor's region by their geolocation (`visitorRegion`), yearly, the children the plan includes. */
+export function firstView(catalog: Catalog): View | null {
+  return viewIn(catalog, visitorRegion(catalog));
 }
 
 export const priceOf = (prices: CatalogPrice[], region: string, period: Period): CatalogPrice | undefined => prices.find((price) => price.region === region && price.period === period);
@@ -137,6 +154,24 @@ export function extraOf(catalog: Catalog, view: View): { count: number; amount: 
 /** The line of «what is included» that speaks of the children the plan includes («2 дитини в пакеті…»): the one with that number in it. */
 export const isChildrenLine = (line: string, included: number): boolean => new RegExp(`(^|\\D)${included}(\\D|$)`).test(line);
 
+/**
+ * A plan's lines in a language, without those `base` already says — the paid plan is shown as «everything in
+ * Basic, plus:», so what is paid for stands apart (the owner, 2026-11-24). The same on the site and in the game.
+ */
+export function featuresOf(plan: CatalogPlan, lang: string, base?: CatalogPlan): string[] {
+  const own = (p: CatalogPlan): string[] => p.features[lang] ?? p.features.en ?? [];
+  const known = new Set((base ? own(base) : []).map((line) => line.trim().toLowerCase()));
+  return own(plan).filter((line) => !known.has(line.trim().toLowerCase()));
+}
+
+/** «No 15-minute cap: you set…» → [«No 15-minute cap», «You set…»] — a line's title and its detail, cut at the first «: », « — » or «; ». */
+export function featureParts(line: string): [string, string] {
+  const cut = /(: | — |; )/.exec(line);
+  if (!cut || cut.index < 3) return [line, ''];
+  const detail = line.slice(cut.index + cut[0].length).trim();
+  return [line.slice(0, cut.index), detail.charAt(0).toUpperCase() + detail.slice(1)];
+}
+
 /** A year against twelve months of the same choice: the twelve, and what the year saves in per cent (0 — nothing). */
 export function yearAgainstMonths(catalog: Catalog, view: View): { full: number; saving: number } | null {
   const year = totalOf(catalog, { ...view, period: 'year' });
@@ -144,4 +179,16 @@ export function yearAgainstMonths(catalog: Catalog, view: View): { full: number;
   if (!year || !month) return null;
   const full = month.amount * 12;
   return { full, saving: full > year.amount ? Math.round((1 - year.amount / full) * 100) : 0 };
+}
+
+/**
+ * The start discount of the paid plan for the chosen period, with what the plan's own price comes to while it lasts
+ * (the children beyond those included are said apart, as everywhere): `{ percent: 30, months: 1, amount: 2099 }`; null
+ * without one. The amount Stripe charges is Stripe's — this is what a card shows beside the price.
+ */
+export function introOf(catalog: Catalog, view: View): { percent: number; months: number | null; amount: number; currency: string } | null {
+  const intro = paidPlan(catalog)?.intro?.[view.period];
+  const base = baseOf(catalog, view);
+  if (!intro || !base || !(intro.percent > 0)) return null;
+  return { percent: Math.round(intro.percent), months: intro.months, amount: Math.round(base.amount * (1 - intro.percent / 100)), currency: base.currency };
 }

@@ -31,6 +31,10 @@
 }
 
 /* A sheet that fits the screen; one part of its content scrolls instead. */
+.wide {
+  max-width: 640px;
+}
+
 .fit {
   display: flex;
   flex-direction: column;

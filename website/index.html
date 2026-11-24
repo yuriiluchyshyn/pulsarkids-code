@@ -173,13 +173,15 @@
           <p class="lead">
             {{hero.lead}}
           </p>
-          <!-- One big way in: the trial game. Under it a new parent account; signing in is «Sign in» in the bar. -->
+          <!-- One big way in: a new parent account (a game is played only after signing up). A short question above it,
+               small labels under it (free to start, no card); signing in is «Sign in» in the bar. -->
           <div class="try">
-            <a class="btn btn-try" data-portal="play" data-trial href="__PLAY_URL__/try"><span class="emoji" aria-hidden="true">🚀</span> {{cta.try}}</a>
-            <p class="try-note">{{hero.tryNote}}</p>
-            <div class="try-more">
-              <a class="btn btn-parent" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
-            </div>
+            <p class="try-ask">{{hero.tryAsk}}</p>
+            <a class="btn btn-try" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
+            <ul class="try-notes">
+              <li>{{hero.tryFree}}</li>
+              <li>{{hero.tryNote}}</li>
+            </ul>
           </div>
         </div>
 
@@ -199,49 +201,46 @@
         </div>
       </div>
 
+      <!-- «Why Pulsar Kids»: each card is a worry parents know and what Pulsar Kids does about it (the owner, 2026-11-24:
+           the former «Sound familiar?» and «Why» sections rewritten as one), with the way to an account under it. -->
       <section id="about">
         <div class="wrap">
           <h2>{{about.title}}</h2>
-          <p class="sub">
-            {{about.sub}}
-          </p>
+          <p class="sub">{{about.sub}}</p>
           <div class="grid grid-three">
             <article class="card">
               <div class="icon" aria-hidden="true">{{@featHint}}</div>
-              <h3>{{about.hint.title}}</h3>
-              <p>
-                {{about.hint.text}}
-              </p>
+              <h3>{{about.worth.title}}</h3>
+              <p>{{about.worth.text}}</p>
+            </article>
+            <article class="card">
+              <div class="icon" aria-hidden="true">{{@featRest}}</div>
+              <h3>{{about.minutes.title}}</h3>
+              <p>{{about.minutes.text}}</p>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@featVoice}}</div>
               <h3>{{about.voice.title}}</h3>
-              <p>
-                {{about.voice.text}}
-              </p>
+              <p>{{about.voice.text}}</p>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@featSteps}}</div>
-              <h3>{{about.steps.title}}</h3>
-              <p>
-                {{about.steps.text}}
-              </p>
+              <h3>{{about.battle.title}}</h3>
+              <p>{{about.battle.text}}</p>
+            </article>
+            <article class="card">
+              <div class="icon" aria-hidden="true">{{@featGoals}}</div>
+              <h3>{{about.learned.title}}</h3>
+              <p>{{about.learned.text}}</p>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@featFree}}</div>
               <h3>{{about.ads.title}}</h3>
               <p>{{about.ads.text}}</p>
             </article>
-            <article class="card">
-              <div class="icon" aria-hidden="true">{{@featSessions}}</div>
-              <h3>{{about.window.title}}</h3>
-              <p>{{about.window.text}}</p>
-            </article>
-            <article class="card">
-              <div class="icon" aria-hidden="true">{{@featRest}}</div>
-              <h3>{{about.exit.title}}</h3>
-              <p>{{about.exit.text}}</p>
-            </article>
+          </div>
+          <div class="cta pains-cta">
+            <a class="btn btn-try" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
           </div>
         </div>
       </section>

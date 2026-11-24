@@ -43,6 +43,12 @@ public final class Auth0 {
   private static final String RSA_SHA256 = "SHA256withRSA";
   private static final String JWKS_PATH = "/.well-known/jwks.json";
   private static final String HTTPS = "https://";
+  private static final String USERINFO_PATH = "/userinfo";
+  private static final String BEARER = "Bearer ";
+  private static final String AUTHORIZATION = "Authorization";
+  private static final String SUB = "sub";
+  private static final String EMAIL = "email";
+  private static final String EMAIL_VERIFIED = "email_verified";
 
   private static final Base64.Decoder UNB64 = Base64.getUrlDecoder();
   private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
@@ -60,6 +66,53 @@ public final class Auth0 {
   };
 
   private static volatile KeySource keySource = NETWORK;
+
+  /** Where a person's profile as Auth0 holds it NOW is read from (`/userinfo`); tests put a stand-in here. */
+  public interface ProfileSource {
+    JsonNode userinfo(String domain, String accessToken) throws Exception;
+  }
+
+  private static final ProfileSource PROFILE_NETWORK = (domain, accessToken) -> {
+    HttpRequest request = HttpRequest.newBuilder(URI.create(HTTPS + domain + USERINFO_PATH))
+        .header(AUTHORIZATION, BEARER + accessToken)
+        .timeout(Duration.ofSeconds(10))
+        .build();
+    HttpResponse<byte[]> res = HTTP.send(request, HttpResponse.BodyHandlers.ofByteArray());
+    if (res.statusCode() / 100 != 2) throw new IllegalStateException("userinfo_http_" + res.statusCode());
+    return Json.MAPPER.readTree(res.body());
+  };
+
+  private static volatile ProfileSource profileSource = PROFILE_NETWORK;
+
+  /** For tests: read profiles from somewhere else (null — from the network again). */
+  public static void useProfileSource(ProfileSource source) {
+    profileSource = source == null ? PROFILE_NETWORK : source;
+  }
+
+  /**
+   * Whether Auth0 says NOW that the person of these (already verified) ID-token
+   * claims has confirmed their address. An ID token keeps `email_verified` as it
+   * was at sign-in, so a parent who confirms the link afterwards would need a new
+   * one — which the browser can only get from Auth0's session through a hidden
+   * frame, and that is blocked across sites (localhost) and by Safari. The access
+   * token the browser already holds asks `/userinfo` instead: same person
+   * (`sub`), same address, confirmed. Any failure answers false.
+   */
+  public static boolean confirmedNow(JsonNode claims, String accessToken) {
+    Config config = config();
+    if (config == null || accessToken == null || accessToken.isBlank() || claims == null) return false;
+    try {
+      JsonNode profile = profileSource.userinfo(config.domain(), accessToken);
+      String sub = Json.text(claims.get(SUB));
+      String email = Json.text(claims.get(EMAIL));
+      JsonNode verified = profile.get(EMAIL_VERIFIED);
+      return sub != null && sub.equals(Json.text(profile.get(SUB)))
+          && email != null && email.equalsIgnoreCase(Json.text(profile.get(EMAIL)))
+          && verified != null && verified.isBoolean() && verified.booleanValue();
+    } catch (Exception err) {
+      return false;
+    }
+  }
 
   /** Signing keys by `kid`, per tenant; refetched when a token names a new key. */
   private static final Map<String, PublicKey> KEYS = new ConcurrentHashMap<>();

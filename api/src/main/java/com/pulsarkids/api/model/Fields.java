@@ -99,6 +99,8 @@ public final class Fields {
   public static final String E = "e";
   public static final String EMAIL = "email";
   public static final String EMAIL_VERIFIED = "email_verified";
+  /** The ID token's claim of the language the parent signed up in (`scripts/auth0/actions/remember-lang.js`). */
+  public static final String LANG_CLAIM = "https://pulsarkids.com/lang";
   public static final String ENABLED = "enabled";
   public static final String ENCRYPTED_KEY = "encryptedKey";
   public static final String END = "end";
@@ -111,6 +113,9 @@ public final class Fields {
   public static final String EXTRA_CHILD = "extraChild";
   public static final String F = "f";
   public static final String FACTS = "facts";
+  public static final String INTRO = "intro";
+  public static final String PERCENT = "percent";
+  public static final String MONTHS = "months";
   public static final String FALLBACK = "fallback";
   public static final String FEATURES = "features";
   public static final String FILE = "file";
@@ -146,6 +151,8 @@ public final class Fields {
   public static final String FLOW = "flow";
   public static final String IDENTIFIER = "identifier";
   public static final String ID_TOKEN = "idToken";
+  /** The Auth0 access token the browser holds — asks Auth0 whether the address is confirmed by now. */
+  public static final String ACCESS_TOKEN = "accessToken";
   public static final String INVOICE_EMAILS = "invoiceEmails";
   public static final String IN_COOLDOWN = "in_cooldown";
   public static final String IS_GLOBAL = "isGlobal";
@@ -194,6 +201,15 @@ public final class Fields {
   public static final String NOTE = "note";
   public static final String O = "o";
   public static final String OK = "ok";
+  /** Deleting an account step by step (`/api/admin/erasure`, `AccountErasureService`). */
+  public static final String STEP = "step";
+  public static final String STEPS = "steps";
+  public static final String COUNT = "count";
+  public static final String FORCE = "force";
+  /** The account is gone: the last step was taken. */
+  public static final String GONE = "gone";
+  /** Weeks of digests an account was sent. */
+  public static final String DIGESTS = "digests";
   public static final String ONLINE = "online";
   public static final String OPENS = "opens";
   public static final String P = "p";
@@ -201,6 +217,10 @@ public final class Fields {
   public static final String PAID_MODE = "paidMode";
   public static final String PARENT_ID = "parentId";
   public static final String PARENT_LANG = "parentLang";
+  /** The account's «never show the first child's wizard again». */
+  public static final String CHILD_WIZARD_OFF = "childWizardOff";
+  /** How many times the parent has signed in (`wk_parents.logins`) — the cabinet's windows wait for the second. */
+  public static final String LOGINS = "logins";
   public static final String PART = "part";
   public static final String PASSWORD = "password";
   public static final String PERIOD = "period";
@@ -221,6 +241,11 @@ public final class Fields {
   public static final String R = "r";
   public static final String READABLE = "readable";
   public static final String RECEIVED = "received";
+  public static final String TERMS = "terms";
+  public static final String CONSENT = "consent";
+  public static final String PAID_SINCE = "paidSince";
+  public static final String FOUNDER = "founder";
+  public static final String RECORDED = "recorded";
   public static final String REFERRER = "referrer";
   public static final String REGION = "region";
   public static final String REGIONS = "regions";
@@ -325,6 +350,11 @@ public final class Fields {
   public static final String GIFTS = "gifts";
   public static final String MAX_REDEMPTIONS = "maxRedemptions";
   public static final String OFFERS = "offers";
+  /** The Stripe promotion code a link brought (`?offer=`), sent with the sign-in and kept on the account. */
+  public static final String OFFER = "offer";
+  public static final String PROMO_CODE = "promoCode";
+  public static final String AUTH0 = "auth0";
+  public static final String STRIPE_CUSTOMER_ID = "stripeCustomerId";
   public static final String PERCENT_OFF = "percentOff";
   public static final String PROMOTION_CODE_ID = "promotionCodeId";
   public static final String STRIPE = "stripe";

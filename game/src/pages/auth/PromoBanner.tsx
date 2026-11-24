@@ -10,7 +10,7 @@ export function promoOfAddress(): string | null {
 }
 
 /**
- * «✨ Партнерське запрошення …» — what a partner's link (`…/parent-login?promo=OLENA_VIP`) promises, said before the
+ * «✨ Партнерське запрошення …» — what a partner's link (`…/parent-login?promo=OLENA_FREE`) promises, said before the
  * parent goes on to sign up (spec v2.0 §3.3). The code itself is already kept on the device (`core/app/promo.ts`)
  * and goes with the sign-in; a code that can no longer be taken never stops anyone.
  */
@@ -30,7 +30,7 @@ export function PromoBanner({ code }: { code: string }) {
   }, [code]);
 
   if (!state) return null;
-  const text = !state.valid ? t('parentLogin.promo.invalid', { code }) : state.reward === 'lifetime_vip' ? t('parentLogin.promo.vip', { code }) : t('parentLogin.promo.code', { code });
+  const text = !state.valid ? t('parentLogin.promo.invalid', { code }) : state.reward === 'lifetime_free' ? t('parentLogin.promo.lifetime', { code }) : t('parentLogin.promo.code', { code });
   return (
     <p className={styles.promo} role="status">
       {text}

@@ -12,6 +12,7 @@ import { ChildIcon } from '@/components/ui/ChildIcon';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Modal } from '@/components/ui/Modal';
+import { NoPlanDialog } from './NoPlanDialog';
 import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
 import { usePlan, useAllowance } from '@/core/account/billing/usePlan';
 import styles from './Parent.module.css';
@@ -48,7 +49,15 @@ const BLANK: NewChild = {
  * against the whole platform) and a simple PIN. Tapping a child selects it so
  * the settings below edit that child.
  */
-export function ChildManager({ onCreated }: { /** The profile was made and saved on the server. */ onCreated?: () => void } = {}) {
+export function ChildManager({
+  onCreated,
+  addSignal = 0,
+}: {
+  /** The profile was made and saved on the server. */
+  onCreated?: () => void;
+  /** Each new value opens the form of a new child (the first child's wizard, `FirstChildWizard`). */
+  addSignal?: number;
+} = {}) {
   const lang = useLang();
   const t = useT();
   const children = useGameStore((s) => s.children);
@@ -83,7 +92,30 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
     setAdding(true);
   };
 
+  /** «Додати дитину» opened the plans first (no plan chosen yet): once one is theirs, on to the form. */
+  const [afterPlan, setAfterPlan] = useState(false);
+  const paywallOpen = usePlan((s) => s.paywall !== null);
+  useEffect(() => {
+    if (!afterPlan || paywallOpen) return;
+    setAfterPlan(false);
+    if (usePlan.getState().state?.access !== 'none') startAdd();
+  }, [afterPlan, paywallOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** «Спершу оберіть план»: no plan chosen yet — a window with one way on, which cannot be put away. */
+  const [noPlan, setNoPlan] = useState(false);
+  const choosePlan = () => {
+    setNoPlan(false);
+    // The plans (they close with ✕ or Escape); once one is theirs, on to the child's form.
+    openPaywall({ reason: 'upgrade', step: 'plans', view: null });
+    setAfterPlan(true);
+  };
+
   const openAdd = () => {
+    // No plan chosen yet (the first sign-in asks for none): first the window that says so (the owner, 2026-11-24).
+    if (plan?.paidMode && plan.access === 'none') {
+      setNoPlan(true);
+      return;
+    }
     if (room !== null && children.length >= room) {
       if (restricted) openPaywall({ reason: 'upgrade', step: 'plans', view: null, perk: 'children' });
       else if (plan?.plan) setToppingUp(plan.plan.children ?? room);
@@ -91,6 +123,10 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
     }
     startAdd();
   };
+
+  useEffect(() => {
+    if (addSignal > 0) openAdd();
+  }, [addSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Live nickname validation: charset → within-account → backend uniqueness.
   useEffect(() => {
@@ -244,6 +280,9 @@ export function ChildManager({ onCreated }: { /** The profile was made and saved
           onDone={(next) => setPlanState(next)}
         />
       )}
+
+      {/* ---- No plan chosen yet: what the family gets, one button, no ✕ ---- */}
+      <NoPlanDialog open={noPlan} onChoose={choosePlan} />
 
       {/* ---- Add child ---- */}
       <Modal open={adding} onClose={() => setAdding(false)} title={t('cm.new')} icon={<ChildIcon />}>

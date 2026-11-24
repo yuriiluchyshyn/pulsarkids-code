@@ -1536,3 +1536,125 @@ a.btn {
 .rowOn {
   outline: 2px solid var(--accent, #6c4cf1);
 }
+
+/* ---- A table that fits its box (`SortTable fit`): no scroll sideways, ever ---- */
+/* /admin «Акаунти» uses more of a wide screen than the other pages. */
+.wide .header,
+.wide .search,
+.wide .gamesSection,
+.wide > .noteOk,
+.wide > .noteErr,
+.wide .pageRow {
+  max-width: 1440px;
+}
+
+/* A row of the page's own column (the «online only» filter), not stuck to the left edge of the screen. */
+.pageRow {
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.fitBox {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.fitTable {
+  table-layout: fixed;
+}
+
+.fitTable th,
+.fitTable td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.fitTable td {
+  padding: 8px;
+}
+
+.fitTable .sortBtn,
+.fitTable .plainTh {
+  padding: 9px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.foldCol {
+  width: 30px;
+}
+
+.fitTable .foldCell {
+  width: auto;
+  padding: 8px 0 8px 4px;
+}
+
+.fitTable .rowActions {
+  gap: 4px;
+}
+
+.fitTable .iconBtn,
+.fitTable .iconBtnOn,
+.fitTable .iconBtnOff,
+.fitTable .iconBtnDanger {
+  width: 30px;
+  height: 30px;
+  font-size: 0.9rem;
+}
+
+/* A cell of two lines: the value, and a small grey line under it. */
+.cellStack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cellSub {
+  color: var(--soft);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.fitTable .cellStack .cellSub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* One line, cut with «…» (the full text is in the title). */
+.fitTable .cellCut {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fitTable .accountCell {
+  min-width: 0;
+}
+
+.fitTable .accountCell strong {
+  flex: 0 1 auto;
+}
+
+.showNarrow {
+  display: none;
+}
+
+/* A narrow screen keeps the account, its activity and the buttons; the rest moves under the address. */
+@media (max-width: 900px) {
+  .fitTable .hideNarrow {
+    display: none;
+  }
+
+  .showNarrow {
+    display: inline;
+  }
+}

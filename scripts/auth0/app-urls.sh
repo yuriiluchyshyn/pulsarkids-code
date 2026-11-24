@@ -7,9 +7,11 @@ TENANT="dev-7l08kilgmxhlt387.us.auth0.com"
 CLIENT_ID="${VITE_AUTH0_CLIENT_ID:-$(grep -h '^VITE_AUTH0_CLIENT_ID=' "$(dirname "$0")/../../game/.env.local" 2>/dev/null | cut -d= -f2)}"
 [ -n "$CLIENT_ID" ] || { echo "VITE_AUTH0_CLIENT_ID is not known"; exit 1; }
 
-NEW_CALLBACKS='["https://pulsarkids.com/parents/parent-login","https://dev.pulsarkids.com/parents/parent-login"]'
-NEW_LOGOUTS='["https://pulsarkids.com/play/login","https://dev.pulsarkids.com/play/login"]'
-NEW_ORIGINS='["https://pulsarkids.com","https://dev.pulsarkids.com"]'
+# The parent login is a logout URL too: «Sign in with another email» signs out of Auth0 and comes back there.
+# localhost:4321 — the game's dev server (scripts/dev.sh, scripts/dev-billing.sh), which signs in on the same tenant.
+NEW_CALLBACKS='["https://pulsarkids.com/parents/parent-login","https://dev.pulsarkids.com/parents/parent-login","http://localhost:4321/parent-login"]'
+NEW_LOGOUTS='["https://pulsarkids.com/play/login","https://dev.pulsarkids.com/play/login","http://localhost:4321/login","https://pulsarkids.com/parents/parent-login","https://dev.pulsarkids.com/parents/parent-login","http://localhost:4321/parent-login"]'
+NEW_ORIGINS='["https://pulsarkids.com","https://dev.pulsarkids.com","http://localhost:4321"]'
 
 current=$(auth0 api get "clients/$CLIENT_ID" --tenant "$TENANT" < /dev/null)
 body=$(echo "$current" | python3 -c '
@@ -23,4 +25,4 @@ print(json.dumps({
   "allowed_origins": add(c.get("allowed_origins"), json.loads(sys.argv[3])),
 }))' "$NEW_CALLBACKS" "$NEW_LOGOUTS" "$NEW_ORIGINS")
 echo "$body" | auth0 api patch "clients/$CLIENT_ID" --tenant "$TENANT" > /dev/null
-echo "✓ Auth0: callbacks, logout URLs and origins now include pulsarkids.com/parents and /play"
+echo "✓ Auth0: callbacks, logout URLs and origins now include pulsarkids.com/parents and /play, the parent login, localhost:4321"

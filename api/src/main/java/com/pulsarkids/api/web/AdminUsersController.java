@@ -2,6 +2,7 @@ package com.pulsarkids.api.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.IntNode;
+import com.pulsarkids.api.core.Auth0Users;
 import com.pulsarkids.api.core.Availability;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Marketing;
@@ -13,6 +14,7 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.SiteBuildState;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.site.service.SheetLeadService;
+import com.pulsarkids.api.service.AccountErasureService;
 import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.MarketingService;
@@ -37,7 +39,6 @@ import org.springframework.web.bind.annotation.RestController;
  * Admin: accounts →  GET    /api/admin/users
  *                    PUT    /api/admin/users  { parentId, speechEnabled }
  *                    PUT    /api/admin/users  { parentId, enabled }
- *                    PUT    /api/admin/users  { parentId, gift }   Family as a gift on/off
  *                    DELETE /api/admin/users?id=…   (with all children and their data)
  * The PUT switches Google Speech — or, with `enabled`, the whole account —
  * on/off for one account. Keys themselves are managed in /api/admin/speech.
@@ -62,6 +63,7 @@ import org.springframework.web.bind.annotation.RestController;
  * (The parts share this address because the Node API they came from could not
  * afford an endpoint each; the admin panel still asks here.)
  */
+@lombok.extern.slf4j.Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(Routes.ADMIN_USERS)
@@ -71,6 +73,7 @@ public class AdminUsersController extends ApiController {
   private final SpeechService speech;
   private final SchemaService schema;
   private final SubscriptionService subscriptions;
+  private final AccountErasureService erasure;
   private final BillingService billing;
   private final SiteBuildService siteBuild;
   private final SheetLeadService sheetLeads;
@@ -105,12 +108,13 @@ public class AdminUsersController extends ApiController {
         case LINKS -> links(method, body, rawId, rawDays);
         case AVAILABILITY -> availability(method, body);
         case LEADS -> method == RequestMethod.GET ? ok(Fields.LEADS, sheetLeads.list()) : notAllowed(RequestMethod.GET);
+        case CONSOLES -> method == RequestMethod.GET ? consoles(whole(rawId)) : notAllowed(RequestMethod.GET);
       };
     }
 
     switch (method) {
       case GET:
-        // Each account with its plan (the admin page's «План» column and the gift switch).
+        // Each account with its plan and the codes it came with — all read from Stripe (the admin page's «План» column).
         Map<Integer, Map<String, Object>> plans = subscriptions.adminViews();
         java.util.List<Map<String, Object>> list = accounts.listAccounts();
         for (Map<String, Object> account : list) account.put(Fields.BILLING, plans.get(((Number) account.get(Fields.ID)).intValue()));
@@ -119,13 +123,6 @@ public class AdminUsersController extends ApiController {
         JsonNode parentId = Json.at(body, Fields.PARENT_ID);
         JsonNode speechEnabled = Json.at(body, Fields.SPEECH_ENABLED);
         if (!Json.isInt(parentId)) return refuse(ApiError.INVALID_PARENT_ID);
-        JsonNode gift = Json.at(body, Fields.GIFT);
-        if (!gift.isMissingNode()) {
-          // Family as a gift, no payment (spec §3.6) — or the gift taken back.
-          if (!gift.isBoolean()) return refuse(ApiError.INVALID_ENABLED);
-          subscriptions.setAdminGift((int) Json.intOf(parentId), gift.booleanValue());
-          return ok(Fields.OK, true, Fields.PARENT_ID, Json.intOf(parentId), Fields.GIFT, gift.booleanValue());
-        }
         JsonNode enabled = Json.at(body, Fields.ENABLED);
         if (!enabled.isMissingNode()) {
           if (!enabled.isBoolean()) return refuse(ApiError.INVALID_ENABLED);
@@ -139,7 +136,13 @@ public class AdminUsersController extends ApiController {
       case DELETE: {
         Integer id = whole(rawId);
         if (id == null) return refuse(ApiError.INVALID_PARENT_ID);
-        if (!accounts.deleteParent(id)) return refuse(ApiError.PARENT_NOT_FOUND);
+        // Whole, every step in order (`AccountErasureService`); the admin page goes step by step (`AdminErasureController`).
+        try {
+          if (!erasure.eraseAll(id)) return refuse(ApiError.PARENT_NOT_FOUND);
+        } catch (AccountErasureService.Refused err) {
+          log.error("[erase] account {} not deleted: {}", id, err.getMessage());
+          return refuse(err.error());
+        }
         return ok(Fields.OK, true);
       }
       default:
@@ -155,6 +158,8 @@ public class AdminUsersController extends ApiController {
         Fields.DEMO_MINUTES_MAX, Marketing.DEMO_MINUTES_MAX,
         Fields.TRIAL_SPEECH, trialSpeechView(speech.trialSpeech()),
         Fields.PAID_MODE, marketing.paidModeStored(),
+        // From when on new accounts pay; those made before are founders: Family for nothing in Stripe, given on their first visit (`SubscriptionService.plan`).
+        Fields.PAID_SINCE, Json.iso(marketing.paidSince()),
         Fields.STRIPE_MODE, marketing.stripeModeStored().wire(),
         // Which side of Stripe could be chosen now: its keys are all set.
         Fields.MODES, Json.map(BillingMode.TEST.wire(), billing.ready(BillingMode.TEST), BillingMode.LIVE.wire(), billing.ready(BillingMode.LIVE)),
@@ -244,6 +249,23 @@ public class AdminUsersController extends ApiController {
         return notAllowed(RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE);
     }
     return ok(Fields.LINKS, marketing.listLinks(), Fields.VISITS, marketing.listVisits(days, 5000));
+  }
+
+  /**
+   * Where an account is in the dashboards: its Auth0 users (one per way of signing in) and its Stripe customer on the
+   * chosen side — `{ auth0: [url…], stripe: url|null }`. Auth0 out of reach leaves its list empty; it never fails the answer.
+   */
+  private ResponseEntity<Object> consoles(Integer parentId) {
+    if (parentId == null) return refuse(ApiError.INVALID_ID);
+    String email = accounts.emailOf(parentId);
+    if (email == null) return refuse(ApiError.ACCOUNT_NOT_FOUND);
+    java.util.List<String> auth0 = java.util.List.of();
+    try {
+      auth0 = Auth0Users.dashboardPages(email);
+    } catch (Exception err) {
+      log.error("[admin] Auth0 users of account {} not read: {}", parentId, err.getMessage());
+    }
+    return ok(Fields.AUTH0, auth0, Fields.STRIPE, subscriptions.stripeDashboardPage(parentId));
   }
 
   private ResponseEntity<Object> availability(RequestMethod method, JsonNode body) {

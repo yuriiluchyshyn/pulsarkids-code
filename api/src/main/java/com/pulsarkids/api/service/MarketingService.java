@@ -53,6 +53,12 @@ public class MarketingService {
   public static final String STRIPE_MODE_KEY = "stripe_mode";
   /** Whether a family gets a letter with its invoice after every payment — on unless the owner switched it off. */
   public static final String INVOICE_EMAILS_KEY = "invoice_emails";
+  /**
+   * When the paid mode was first switched on (ISO instant), written once and never moved by switching it off and on
+   * again: every account made before it is a founder and stays free for ever (`GiftSource.FOUNDER`). Unset — paying was
+   * never switched on, and every account is free anyway.
+   */
+  public static final String PAID_SINCE_KEY = "paid_since";
 
   /** The owner's rules are read at most this often by one running instance; a change shows within it. */
   private static final long RULES_TTL_MS = 30_000;
@@ -74,6 +80,8 @@ public class MarketingService {
   private volatile long rulesAt;
   private volatile Boolean paidMode;
   private volatile long paidModeAt;
+  private volatile Instant paidSinceKept;
+  private volatile long paidSinceAt;
   private volatile BillingMode stripeMode;
   private volatile long stripeModeAt;
 
@@ -181,10 +189,32 @@ public class MarketingService {
 
   /** The owner switched the paid mode on or off: this instance knows it at once, the others within `PAID_MODE_TTL_MS`. */
   public void setPaidMode(boolean on) {
+    if (on && paidSince() == null) setSetting(PAID_SINCE_KEY, TextNode.valueOf(Instant.now().toString()));
     setSetting(PAID_MODE_KEY, BooleanNode.valueOf(on));
     paidMode = on;
     paidModeAt = System.currentTimeMillis();
+    paidSinceAt = 0;
   }
+
+  /** When the paid mode was first switched on, or null (`PAID_SINCE_KEY`); read at most every `PAID_MODE_TTL_MS`. */
+  public Instant paidSince() {
+    if (paidSinceAt > 0 && System.currentTimeMillis() - paidSinceAt < PAID_MODE_TTL_MS) return paidSinceKept;
+    schema.ensure();
+    JsonNode value = tx.execute((status) -> settings.findById(PAID_SINCE_KEY).map((row) -> row.getValue()).orElse(null));
+    Instant since = null;
+    if (value != null && value.isTextual()) {
+      try {
+        since = Instant.parse(value.textValue());
+      } catch (RuntimeException err) {
+        log.error("[billing] paid_since is not an instant: {}", value.textValue());
+      }
+    }
+    paidSinceKept = since;
+    paidSinceAt = System.currentTimeMillis();
+    return since;
+  }
+
+
 
   // ---------------------------------------------------------------------------
   // What is offered to a visitor

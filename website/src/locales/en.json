@@ -8,36 +8,38 @@
   },
   "hero": {
     "title": "Learning that feels like an <span>adventure</span>",
-    "lead": "Pulsar Kids is a browser game that turns math, geography, history and ecology into self-paced play that teaches. Completely free, with no ads, no losing and no scary timers — just the joy of getting it right. And you stay calmly in charge of screen time.",
+    "lead": "Pulsar Kids is a learning game where screen time is time well spent: instead of an endless feed, your child learns math, language, geography and history at their own pace. No ads, no losing and no scary timers, and you can start for free. And you stay calmly in charge of screen time.",
     "systemLabel": "The Solar System: the Sun and the eight planets your child travels through",
-    "tryNote": "Free, no sign-up — just tap and play"
+    "tryAsk": "Ready to start?",
+    "tryFree": "Free to start",
+    "tryNote": "No card needed"
   },
   "about": {
-    "title": "Why Pulsar Kids",
-    "sub": "The best motivation is working it out yourself: yesterday it didn’t work, today it does. And the limits are built into the game — this is healthy play.",
-    "hint": {
-      "title": "A mistake is a hint",
-      "text": "Nobody loses. After a mistake a hint appears, and the task comes back at the end of the level."
+    "title": "Screen time you can feel good about",
+    "sub": "Small everyday worries — and simple answers.",
+    "worth": {
+      "title": "A game that teaches thinking",
+      "text": "Math, language, logic, astronomy, geography, history, nature — your child solves it on their own and lights up when it clicks."
+    },
+    "minutes": {
+      "title": "Evenings without “five more minutes”",
+      "text": "The game says a friendly goodbye once the level is done. You no longer have to be the bad guy."
     },
     "voice": {
-      "title": "Play before you can read",
-      "text": "Tasks and answers are read aloud, and every text has a speaker button next to it. Once your child reads confidently, you can switch the voice off."
+      "title": "On their own, even before reading",
+      "text": "The game reads tasks aloud, so your child plays without your help — and you get a few quiet minutes."
     },
-    "steps": {
-      "title": "Difficulty grows with your child",
-      "text": "Every game is a path of steps, each a little harder than the one before. The stars on a card tell you what age the game is for."
+    "battle": {
+      "title": "Learning they ask for",
+      "text": "Maths and reading become a space journey with rewards — and your child asks to play."
+    },
+    "learned": {
+      "title": "Progress you can see",
+      "text": "Your parents’ area shows what your child can already do, and a weekly letter sums up their wins."
     },
     "ads": {
-      "title": "Free, with no ads",
-      "text": "All the games are completely free, and there are no third-party ads. Your child sees only the tasks, their own world and their own achievements."
-    },
-    "window": {
-      "title": "No endless sessions",
-      "text": "There is no endless feed: play comes in sessions, and parents set their length, the break and the daily limit. The server keeps the time, so it does not start over on another device."
-    },
-    "exit": {
-      "title": "A gentle ending",
-      "text": "No sirens and no blocking timers: a child always finishes the level already started, then the hero says in a friendly way that it is going for a rest and suggests a run around or a drink of water."
+      "title": "Calm, ad-free play",
+      "text": "No ads, no losing, no pressure timers — your child comes away calm and happy."
     }
   },
   "games": {
@@ -160,11 +162,11 @@
     },
     "cost": {
       "title": "How much does Pulsar Kids cost?",
-      "text": "Nothing: Pulsar Kids is completely free. All the games, the parents’ account and saved progress come with no payment, no subscription and no in-app purchases, and there are no ads."
+      "text": "You can start for free: the Basic plan costs nothing and never runs out. Family is a subscription with a free trial: several kids, play time you set yourself and family goals. The price in your country is on the prices page, and you can cancel any time in the parents’ area. There are no ads and no in-app purchases."
     },
     "try": {
-      "title": "Can you try it without signing up?",
-      "text": "Yes. The “Try the game now” button opens the first level of the real game with no account and no payment — at the child’s own pace, with no timer. What is collected in a trial game is not saved — for that, a parent creates an account with an email address."
+      "title": "How do we start playing?",
+      "text": "Press “Start for free”: a parent creates an account with an email address, with no card and no payment. Then you add your child’s profile and the game opens straight away. Your child’s progress is saved from the very first task."
     }
   },
   "feedback": {
@@ -173,7 +175,7 @@
   },
   "final": {
     "title": "Ready for the adventure?",
-    "sub": "All games are free, and the trial game needs no sign-up."
+    "sub": "Free to start, no card needed."
   },
   "letter": {
     "about": "What is it about?",
@@ -218,7 +220,7 @@
   },
   "cta": {
     "parents": "Parents’ area",
-    "try": "Try the game now",
+    "try": "Start for free",
     "signup": "Create a parent account",
     "signin": "Sign in",
     "signinParent": "Parent account",
@@ -252,18 +254,18 @@
     "all": "All games",
     "indexTitle": "All Pulsar Kids learning games for kids aged 4–10",
     "indexMetaTitle": "All learning games for kids aged 4–10",
-    "indexLead": "Pulsar Kids has {games}, galaxy by galaxy. Each game has a page of its own with real tasks from it — and a button that opens that very game with no sign-up.",
-    "indexDescription": "All Pulsar Kids learning games by subject: math, language, logic, geography, history, astronomy, ecology, nature and art. Each opens with no sign-up.",
+    "indexLead": "Pulsar Kids has {games}, galaxy by galaxy. Each game has a page of its own with real tasks from it — and a button that opens that very game once you sign up.",
+    "indexDescription": "All Pulsar Kids learning games by subject: math, language, logic, geography, history, astronomy, ecology, nature and art. Free to start.",
     "galaxyTitle": "{galaxy}: learning games for kids aged {from}–{to}",
     "galaxyMetaTitle": "{galaxy} games for kids aged {from}–{to}",
     "galaxyLead": {
-      "one": "{count} game in the {galaxy} galaxy. It has a page of its own with real tasks — and it opens with no sign-up.",
-      "other": "{count} games in the {galaxy} galaxy. Each has a page of its own with real tasks — and opens with no sign-up."
+      "one": "{count} game in the {galaxy} galaxy. It has a page of its own with real tasks — and it is free to start.",
+      "other": "{count} games in the {galaxy} galaxy. Each has a page of its own with real tasks — and is free to start."
     },
-    "galaxyDescription": "{galaxy} games for kids aged {from}–{to}: {games}. Free, with no ads and no losing.",
+    "galaxyDescription": "{galaxy} games for kids aged {from}–{to}: {games}. No ads and no losing, free to start.",
     "gameMetaTitle": "{game} · {galaxy} game for kids aged {from}–{to}",
     "gameEyebrow": "{galaxy} · a learning game for ages {from}–{to}",
-    "gameDescription": "{game} — {blurb}. A {galaxy} game for ages {from}–{to}; play with no sign-up.",
+    "gameDescription": "{game} — {blurb}. A {galaxy} game for ages {from}–{to}; free to start.",
     "tells": "What the game tells a child before play",
     "facts": "About the game",
     "ages": "Age",
@@ -289,8 +291,8 @@
     "shotFree": "A screen of the game",
     "answers": "Answers on the board",
     "right": "Right answer",
-    "try": "Try this game now",
-    "tryNote": "No sign-up and no payment — the game opens straight away.",
+    "try": "Play this game",
+    "tryNote": "No card needed.",
     "more": "More games in the {galaxy} galaxy",
     "otherGalaxies": "Other galaxies",
     "gamesCount": {
@@ -412,8 +414,8 @@
     },
     "final": {
       "title": "Try it first",
-      "sub": "The trial game opens with no sign-up and no payment.",
-      "cta": "Try the game now"
+      "sub": "No card needed: start with the free plan.",
+      "cta": "Start for free"
     },
     "children": "How many kids",
     "fewer": "Fewer kids",
@@ -424,6 +426,10 @@
     "taxExtra": "+ sales tax where your state charges it",
     "yearPlan": "Yearly plan",
     "monthPlan": "Monthly plan",
-    "freeDays": "{days} free"
+    "freeDays": "{days} free",
+    "introFirst": "for the first month",
+    "introThen": "then {price} per month",
+    "includes": "What's included",
+    "plus": "Everything in {name}, plus:"
   }
 }

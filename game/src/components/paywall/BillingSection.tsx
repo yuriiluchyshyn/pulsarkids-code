@@ -51,6 +51,8 @@ export function BillingSection() {
           <p>
             <b>{t('billing.section.current', { name: freeName })}</b>
           </p>
+          {/* Why to switch, said beside the button (the owner, 2026-11-24). */}
+          <p className={pStyles.hint}>{t('billing.section.upgradeWhy', { name: paidName })}</p>
           <div className={pStyles.chipRow}>
             <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null })}>
               {t('billing.section.upgrade', { name: paidName })}
@@ -64,7 +66,7 @@ export function BillingSection() {
 
       {state.access === 'gift' && (
         <>
-          <p>{t('billing.section.gift', { name: paidName })}</p>
+          <p>{state.gift?.source === 'founder' ? t('billing.section.founder') : t('billing.section.gift', { name: paidName })}</p>
           {state.gift?.code && <p className={pStyles.hint}>{t('billing.section.giftCode', { code: state.gift.code })}</p>}
         </>
       )}

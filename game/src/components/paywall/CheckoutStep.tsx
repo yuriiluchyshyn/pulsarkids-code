@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { StripeCheckoutElementsSdk, StripeCheckoutLoadActionsSuccess, StripeCheckoutSession } from '@stripe/stripe-js';
 import { formatPrice, paidPlan, planName, type Catalog, type View } from '@pulsar/plans';
+import { LEGAL_UPDATED, legalUrl } from '@pulsar/platform';
+import { siteOrigin } from '@/core/app/portal';
 import { ApiError, billingApi, type CheckoutBegun } from '@/core/account/api/client';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { BackIcon } from '@/components/ui/BackIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { useLang, useT } from '@/core/translator';
-import { PAYMENT_ELEMENT_OPTIONS, STRIPE_OPTIONS, stripeAppearance } from './stripeLook';
+import { PAYMENT_ELEMENT_OPTIONS, STRIPE_OPTIONS, stripeAppearance, stripeOptions } from './stripeLook';
 import styles from './Paywall.module.css';
 
 /** Stripe.js from js.stripe.com — as PCI asks, never bundled — and only once per page. */
@@ -30,6 +32,12 @@ export function preloadStripe(): void {
  * A promotion code from the link is applied by the server; one typed here is
  * applied by Stripe. A code of a coupon 100 % off for ever makes the plan a
  * gift and there is nothing to pay (`onGift`).
+ *
+ * The order button stays shut until the parent ticks the consent (EU consumer
+ * law): the terms and the privacy policy, and that the service begins at once.
+ * The consent is told to the API (`billingApi.consent`, kept with the day of the
+ * terms shown) before the payment is confirmed with Stripe; the button says
+ * plainly that ordering means paying («Замовляю з обов'язком оплати»).
  */
 export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGift }: {
   token: string;
@@ -51,6 +59,10 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
   const [paying, setPaying] = useState(false);
   const [code, setCode] = useState('');
   const [codeNote, setCodeNote] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const sessionId = useRef<string | null>(null);
+  /** The plan's start discount is on the session: its line says so in our words, and no code can be typed. */
+  const [intro, setIntro] = useState(false);
   const plan = paidPlan(catalog);
   // The session is asked for once per opening of this step — React may run the effect below twice.
   const begun = useRef<Promise<CheckoutBegun> | null>(null);
@@ -72,8 +84,10 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
       const started = await begun.current;
       if (gone) return;
       if (started.gift) return onGift();
+      sessionId.current = started.sessionId ?? null;
+      setIntro(Boolean(started.intro));
       const { loadStripe } = await stripeModule();
-      const stripe = await loadStripe(started.publishableKey ?? '', STRIPE_OPTIONS);
+      const stripe = await loadStripe(started.publishableKey ?? '', stripeOptions(lang));
       if (!stripe || gone || !started.clientSecret) throw new Error('stripe');
       sdk = stripe.initCheckoutElementsSdk({
         clientSecret: started.clientSecret,
@@ -100,9 +114,17 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
 
   const pay = async (e: FormEvent) => {
     e.preventDefault();
-    if (!actions) return;
+    if (!actions || !agreed || !sessionId.current) return;
     setPaying(true);
     setError(null);
+    try {
+      // The evidence first: a payment the API was not told the consent of is never confirmed.
+      await billingApi.consent(token, { session: sessionId.current, terms: LEGAL_UPDATED.terms, lang });
+    } catch {
+      setPaying(false);
+      setError(t('billing.checkout.error'));
+      return;
+    }
     const result = await actions.confirm({ redirect: 'if_required' });
     setPaying(false);
     if (result.type === 'success') onDone();
@@ -121,6 +143,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
   const per = (interval: string | undefined) => t(interval === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth');
   const trial = session?.recurring?.trial;
   const discounts = session?.discountAmounts ?? [];
+  const introPercent = catalog.plans.find((p) => p.kind === 'paid')?.intro?.[view.period]?.percent;
   const loading = !actions && !error;
 
   return (
@@ -139,8 +162,18 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
           <div ref={paymentRef} className={styles.stripeField} />
           <h3>{t('billing.checkout.address')}</h3>
           <div ref={addressRef} className={styles.stripeField} />
+          <label className={styles.consent}>
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>
+              {t('billing.checkout.consentBefore')}
+              <a href={legalUrl(siteOrigin(), lang, 'terms')} target="_blank" rel="noopener">{t('billing.checkout.consentTerms')}</a>
+              {t('billing.checkout.consentAnd')}
+              <a href={legalUrl(siteOrigin(), lang, 'privacy')} target="_blank" rel="noopener">{t('billing.checkout.consentPrivacy')}</a>
+              {t('billing.checkout.consentAfter')}
+            </span>
+          </label>
           {error && <p className={styles.error}>{error}</p>}
-          <button type="submit" className={styles.primary} disabled={!actions || paying || session?.canConfirm === false}>
+          <button type="submit" className={styles.primary} disabled={!actions || !agreed || paying || session?.canConfirm === false}>
             {paying ? t('billing.checkout.paying') : t('billing.checkout.pay')}
           </button>
           <p className={styles.note}>{t('billing.checkout.authorize')}</p>
@@ -170,7 +203,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                 ))}
                 {discounts.map((discount) => (
                   <li key={discount.displayName} className={styles.discountLine}>
-                    <span>{discount.displayName}</span>
+                    <span>{intro ? t('billing.checkout.introLine', { percent: introPercent ?? '' }) : discount.displayName}</span>
                     <span>−{discount.amount}</span>
                   </li>
                 ))}
@@ -185,7 +218,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                 <span>{t('billing.checkout.todayDue')}</span>
                 <b>{session.total.total.amount}</b>
               </p>
-              {!promo && (
+              {!promo && !intro && (
                 <div className={styles.promo}>
                   {discounts.length ? (
                     <button type="button" className={styles.linkButton} onClick={() => void actions?.removePromotionCode()}>

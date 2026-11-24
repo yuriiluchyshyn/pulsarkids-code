@@ -47,7 +47,7 @@
 | Сервіс | Для чого | Де налаштовано |
 |---|---|---|
 | AWS (акаунт PulsarKids, лише `eu-north-1`) | Сервер, DNS Route 53, CloudWatch, S3 для медіа маркетингу | `.aws/`, `infra-aws.md` |
-| Auth0 (власний тенант Pulsar Kids, `auth.pulsarkids.com`) | Вхід батьків | `scripts/auth0/`, `VITE_AUTH0_*` |
+| Auth0 (власний тенант Pulsar Kids, `auth.pulsarkids.com`) | Вхід батьків; видалення користувачів разом з акаунтом (Management API, [`account-erasure.md`](account-erasure.md)) | `scripts/auth0/`, `VITE_AUTH0_*`, `AUTH0_MGMT_*` (`scripts/auth0/mgmt-app.sh`) |
 | Stripe | Підписки й оплата (режими off/test/live) | `docs/architecture/api-code-implementation/billing.md`, `scripts/stripe-setup.mjs` |
 | Google Cloud TTS | Голос у грі (кеш фраз у `wk_tts_cache`) | адмінка → ключі голосу |
 | Resend + ImprovMX | Листи з сайту, листи батькам (черга модуля `mail/`, дайджест) і пересилання пошти; безкоштовний план — 100 листів на день; відправник листів родинам — `hello@pulsarkids.com`; приймає копії листів на `hello@` (Resend Inbound → адмінка «📬 Пошта») | `RESEND_API_KEY`, `MAIL_SENDING=on` лише на prod, `MAIL_DAILY_LIMIT`, `MAIL_FROM`, `RESEND_INBOUND_SECRET` + вебхук `email.received`, псевдонім `hello` в ImprovMX з двома адресами; [`emails.md`](emails.md) |
@@ -71,6 +71,9 @@
 | Бекапи бази | GitHub → Actions → Database backup; `node scripts/docs-sync.mjs backup-list` ([`backups.md`](backups.md)) |
 | Результат деплою з Actions | GitHub → репозиторій `yuriiluchyshyn/wonderkids` (локально `pulsar-kids/`) → Actions → Deploy |
 | Оплата | Stripe Dashboard; адмінка → Billing (`GET /api/admin/billing`) |
+| Адмінка локально | `http://localhost:4321/admin` — адмінка є лише в грі (4321); сайт на 4322 на `/admin` віддає свою сторінку. Ключ — `ADMIN_KEY` з `api/.env.local` (його читає бекенд; ключ у `game/.env.local` інший і не підходить). Бекенд читає `.env.local` лише під час старту — після зміни ключа перезапустіть його. Локальний бекенд працює з локальною базою, тож там лише тестові акаунти; продові — у продовій адмінці `pulsarkids.com/parents/admin` |
+| Локально на базі продакшну | `scripts/dev-prod.sh`: SSH-тунель `localhost:54330` → PostgreSQL сервера і API на :4323 зі змінними продакшну (`../.secrets/aws/api.env` → `api.local-prod.env`, база через тунель, без `MAIL_SENDING` і `SITE_BUILD_*`, `PARENTS_URL` — localhost); адмінка `localhost:4321/admin` з продовим `ADMIN_KEY`. **Усе, що там зробити, змінює справжні дані**, а старт API застосовує локальний `schema.sql` до бази продакшну. `--check` — лише тунель і кількість акаунтів, `--build` — перезібрати jar, `--close` — закрити тунель |
+| Видалення акаунта | адмінка → «Акаунти» → 🗑️: майстер показує стан кожного кроку у Stripe, Auth0 і базі ([`account-erasure.md`](account-erasure.md)) |
 | Аналітика | GA4 Realtime |
 
 ## Обмеження
@@ -78,4 +81,5 @@
 - Один сервер на 2 GB: два JVM і Postgres. dev вимикайте, коли не потрібен (`sudo systemctl stop pulsar-api-dev`).
 - Бекапи бази лежать на тому самому диску — див. `aws-next-steps.md`.
 - Міграцій немає: схема — ідемпотентна `api/src/main/resources/schema.sql`.
+- Не перезбирайте `api/target/pulsar-api.jar`, поки з нього працює локальний бекенд: JVM довантажує класи з файла, і підмінений jar ламає запущений процес (запити зависають). Спершу зупиніть бекенд або збирайте в іншу папку.
 - Листи за розкладом (дайджест, черга) надсилає лише API з `MAIL_SENDING=on` — production. На dev база — копія з реальними адресами, тому там `MAIL_SENDING` не вмикати.

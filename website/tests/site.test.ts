@@ -8,11 +8,12 @@ import { legalText } from '../build/legal.ts';
 import { markdownToHtml } from '../build/markdown.ts';
 import { countedWords, loadDictionaries, renderGamesPage, renderLegalPage, renderPage, renderPricingPage, sitePages } from '../build/pages.ts';
 import { PRICING_SLUG } from '../build/pricing.ts';
+import { featureParts, featuresOf } from '@pulsar/plans';
 import { AI_CRAWLERS, llmsTxt, robotsTxt } from '../build/seo.ts';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { LEGAL_DOCS, LEGAL_UPDATED, legalPath } from '../src/legal.ts';
 import { OPERATOR, operatorGaps } from '../src/operator.ts';
-import { firstView, formatPrice, regionOfLang, renderPlans, totalOf, type Catalog, type Words } from '../src/plans.ts';
+import { firstView, formatPrice, regionOfLang, renderGrid, renderPlans, totalOf, type Catalog, type Words } from '../src/plans.ts';
 
 const read = (file: string): string => readFileSync(new URL(file, import.meta.url), 'utf8');
 const URLS = publicUrls();
@@ -259,7 +260,14 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
     assert.deepEqual(graph.map((node) => node['@type']), ['WebPage', 'Product', 'Product']);
     for (const price of paid.prices) assert.ok(graph[2].offers?.some((offer) => offer.price === (price.amount / 100).toFixed(2) && offer.priceCurrency === price.currency), `${lang}: an offer for ${price.region} ${price.period}`);
     // The plans' names and «what is included» are Stripe's, in the page's language.
-    for (const plan of PLANS.plans) for (const line of [plan.name[lang], ...plan.features[lang]]) assert.ok(page.includes(line.replace(/&/g, '&amp;').replace(/"/g, '&quot;')), `${lang}: «${line}» from Stripe`);
+    // Family shows only what it adds to Basic, each line cut into its title and detail (`featuresOf` / `featureParts`).
+    const shown = (text: string) => page.includes(text.replace(/&/g, '&amp;').replace(/"/g, '&quot;'));
+    for (const plan of PLANS.plans) {
+      assert.ok(shown(plan.name[lang]), `${lang}: «${plan.name[lang]}» from Stripe`);
+      for (const line of featuresOf(plan, lang, plan.kind === 'paid' ? PLANS.plans.find((p) => p.kind === 'free') : undefined)) {
+        for (const part of featureParts(line)) if (part) assert.ok(shown(part), `${lang}: «${part}» from Stripe`);
+      }
+    }
     // A way on under every plan — «start the adventure», the paid one to its payment, the free one to the sign-in; no «create an account», no «start the trial».
     assert.equal(drawn.match(/data-start="paid"/g)?.length, 1, `${lang}: the paid plan's start button`);
     assert.equal(drawn.match(/data-start="free"/g)?.length, PLANS.plans.filter((plan) => plan.kind === 'free').length, `${lang}: the free plan's start button`);
@@ -280,28 +288,42 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
 
   // Children: from those included up; every one beyond adds its slot to the total.
   const words = dictionaries.uk.pricing as Words;
-  const view = firstView({ ...PLANS, region: 'UA' }, 'uk')!;
+  const view = firstView({ ...PLANS, region: 'UA' })!;
   assert.deepEqual(view, { region: 'UA', period: 'year', children: 2 });
-  assert.equal(totalOf(PLANS, view)?.amount, 59900);
-  assert.equal(totalOf(PLANS, { ...view, children: 4 })?.amount, 59900 + 2 * 13900);
+  assert.equal(totalOf(PLANS, view)?.amount, 69900);
+  assert.equal(totalOf(PLANS, { ...view, children: 4 })?.amount, 69900 + 2 * 13900);
   const two = renderPlans(PLANS, view, 'uk', words);
   assert.ok(/data-children="-1"[^>]*disabled/.test(two), 'no fewer than the included two');
   // A child beyond those included is said apart from the plan's price — never added into it.
   const three = renderPlans(PLANS, { ...view, children: 3 }, 'uk', words);
   assert.ok(three.includes('class="price-more"') && three.includes(`${formatPrice(13900, 'UAH', 'uk')} на рік`), 'the extra child is said beside the price');
-  assert.ok(!three.includes(formatPrice(59900 + 13900, 'UAH', 'uk')), 'the plan’s price does not take the children in');
+  assert.ok(!three.includes(formatPrice(69900 + 13900, 'UAH', 'uk')), 'the plan’s price does not take the children in');
   assert.ok(!two.includes('class="price-more"'), 'nothing extra with the included children');
   // A year is shown against twelve months of the same: the twelve crossed out, the year's price, what it saves; the trial said big.
   const yearCard = renderPlans(PLANS, view, 'uk', words);
   // Three prices: the month on the monthly plan (crossed out), the month the year comes to, and the year's real price, small.
-  assert.ok(yearCard.includes(`<s>${formatPrice(7900, 'UAH', 'uk')}</s>`) && yearCard.includes(`<b>${formatPrice(Math.round(59900 / 12), 'UAH', 'uk')}</b>`) && yearCard.includes(`${formatPrice(59900, 'UAH', 'uk')} на рік`), 'the yearly price against the monthly plan');
-  assert.ok(yearCard.includes('Річний план') && yearCard.includes('−37%'), 'what the year saves');
+  assert.ok(yearCard.includes(`<s>${formatPrice(9900, 'UAH', 'uk')}</s>`) && yearCard.includes(`<b>${formatPrice(Math.round(69900 / 12), 'UAH', 'uk')}</b>`) && yearCard.includes(`${formatPrice(69900, 'UAH', 'uk')} на рік`), 'the yearly price against the monthly plan');
+  assert.ok(yearCard.includes('Річний план') && yearCard.includes('−41%'), 'what the year saves');
   assert.ok(yearCard.includes('class="trial-banner">7 днів безкоштовно<'), 'the trial, big');
-  assert.ok(!renderPlans(PLANS, { ...view, period: 'month' }, 'uk', words).includes('<s>'), 'nothing crossed out monthly');
+  const monthCard = renderPlans(PLANS, { ...view, period: 'month' }, 'uk', words);
+  // Monthly, only the start discount crosses the usual month out (below); with no coupon nothing is crossed out.
+  // The monthly plan's start discount (a Stripe coupon, `intro.month`): said under its price only — the switch carries no pill for the month (the owner, 2026-11-24); never on the year.
+  // The first month is the big price, the usual month crossed out beside it and said small beneath (the owner, 2026-11-24).
+  assert.ok(monthCard.includes('class="price price-intro"') && monthCard.includes(`<s>${formatPrice(9900, 'UAH', 'uk')}</s> <b>${formatPrice(Math.round(9900 * 0.7), 'UAH', 'uk')}</b> <span>перший місяць</span>`), 'the first month for less, big');
+  assert.ok(monthCard.includes(`далі ${formatPrice(9900, 'UAH', 'uk')} на місяць`), 'then the usual month, small');
+  // Family says only what it adds to Basic, under its own heading; the parents' worries are the plans' own lines, never a block above them (the owner, 2026-11-24).
+  assert.ok(monthCard.includes('class="plan-features-head">Що входить<') && monthCard.includes('plan-features-plus'), 'what Basic has, and what Family adds');
+  assert.ok(!monthCard.includes('class="pains"'), 'no block of worries above the plans');
+  assert.ok(!yearCard.includes('1-й міс.') && !monthCard.includes('1-й міс.') && !yearCard.includes('class="price-intro"'), 'no pill for the month on the switch; the year card says nothing of it');
+  const noIntro = structuredClone(PLANS);
+  delete noIntro.plans.find((plan) => plan.kind === 'paid')!.intro;
+  assert.ok(!renderPlans(noIntro, { ...view, period: 'month' }, 'uk', words).includes('price-intro'), 'no coupon in Stripe — nothing said');
+  assert.ok(!renderGrid(noIntro, { ...view, period: 'month' }, 'uk', words).includes('<s>'), 'nothing crossed out monthly with no coupon');
   // No lead and no «prices for» line any more.
   assert.ok(!yearCard.includes('region-note') && !yearCard.includes('class="lead"'));
-  // The visitor's own region wins over the page's language.
-  assert.equal(firstView({ ...PLANS, region: 'EU' }, 'uk')?.region, 'EU');
+  // The visitor's own region, never the page's language; an unknown country → the fallback region, not the language's.
+  assert.equal(firstView({ ...PLANS, region: 'EU' })?.region, 'EU');
+  assert.equal(firstView({ ...PLANS, region: null })?.region, PLANS.regions.find((region) => region.fallback)?.id);
   // A plan changed in Stripe changes the page: another trial, another price.
   const edited = structuredClone(PLANS);
   const paid = edited.plans.find((plan) => plan.kind === 'paid')!;

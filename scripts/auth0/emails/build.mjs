@@ -23,12 +23,27 @@ const WORDS = JSON.parse(readFileSync(join(HERE, 'words.json'), 'utf8'));
 const LANGS = ['uk', 'en', 'pl'];
 const FROM = 'Pulsar Kids <hello@pulsarkids.com>';
 const LOGO = 'https://pulsarkids.com/apple-touch-icon.png';
+// Where Auth0's «email confirmed» page sends the parent is NOT set here: a template's
+// `resultUrl` (Redirect To) is refused on this tenant (403 — Auth0 keeps it for Enterprise
+// tenants made after 5 May 2026). Its button goes to the application's Login URI instead,
+// `https://pulsarkids.com/parents/parent-login?verified=1` (Auth0 dashboard → Applications →
+// Pulsar Kids Parents → Application Login URI; `VERIFIED_PARAM` in game/src/pages/auth/Auth0Login.tsx).
 
 /** Sets `lang` to uk / en / pl. */
 const PICK_LANG =
   '{%- assign lang = user.user_metadata.lang | default: request_language | default: "uk" | downcase | slice: 0, 2 -%}' +
   '{%- case lang -%}{%- when "pl" -%}{%- assign lang = "pl" -%}{%- when "en" -%}{%- assign lang = "en" -%}' +
   '{%- when "uk", "ru", "be" -%}{%- assign lang = "uk" -%}{%- else -%}{%- assign lang = "en" -%}{%- endcase -%}';
+
+/**
+ * `link` — Auth0's `url` with the language in it. The page that link opens on
+ * auth.pulsarkids.com («email confirmed», «set a new password») is no sign-in
+ * of ours, so nothing else tells Auth0 the language and it would follow the
+ * browser: a parent who signed up in English read «Адресу перевірено». Auth0's
+ * `url` ends with `#`, so `ui_locales` goes before it.
+ */
+const LINK =
+  '{%- assign link_parts = url | split: "#" -%}{%- assign link = link_parts[0] | append: "&ui_locales=" | append: lang -%}';
 
 /** `{% assign t_<key> = "…" %}` for every word of the template, per language. */
 function assigns(words) {
@@ -50,10 +65,10 @@ const subjectOf = (texts) =>
 const FONT = 'font-family:Arial,Helvetica,sans-serif;';
 
 const button = `<tr><td align="center" style="padding:22px 28px 8px;">
-<a href="{{ url }}" style="display:inline-block;padding:16px 34px;border-radius:999px;background:#5fc8f0;color:#0b1026;${FONT}font-size:17px;font-weight:bold;text-decoration:none;">{{ t_button }}</a>
+<a href="{{ link }}" style="display:inline-block;padding:16px 34px;border-radius:999px;background:#5fc8f0;color:#0b1026;${FONT}font-size:17px;font-weight:bold;text-decoration:none;">{{ t_button }}</a>
 </td></tr>`;
 
-const linkNote = `<tr><td align="center" style="padding:14px 28px 30px;${FONT}font-size:13px;line-height:1.5;color:#8088b3;">{{ t_note }}<br><br>{{ t_copy }}<br><a href="{{ url }}" style="color:#35d6e8;word-break:break-all;">{{ url }}</a></td></tr>`;
+const linkNote = `<tr><td align="center" style="padding:14px 28px 30px;${FONT}font-size:13px;line-height:1.5;color:#8088b3;">{{ t_note }}<br><br>{{ t_copy }}<br><a href="{{ link }}" style="color:#35d6e8;word-break:break-all;">{{ link }}</a></td></tr>`;
 
 const withEmail = `<tr><td align="center" style="padding:12px 28px 4px;${FONT}font-size:16px;line-height:1.5;color:#aab2db;">{{ t_before }} <b style="color:#e8ecff;">{{ user.email }}</b>{{ t_after }}</td></tr>`;
 
@@ -71,7 +86,7 @@ function page(template) {
   const words = { ...WORDS[template], ...WORDS.common };
   for (const [key, texts] of Object.entries(words))
     for (const lang of LANGS) if (!texts[lang]) throw new Error(`${template}: ${key}.${lang} is missing`);
-  return `${PICK_LANG}${assigns(words)}<!DOCTYPE html>
+  return `${PICK_LANG}${LINK}${assigns(words)}<!DOCTYPE html>
 <html lang="{{ lang }}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ t_title }}</title></head>
 <body style="margin:0;padding:0;background:#0b1026;">

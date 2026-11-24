@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.core.Auth0Users;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.FeedbackRules;
 import com.pulsarkids.api.core.GeoIp;
@@ -231,7 +232,7 @@ class ApiTest {
   void theSaveIsTakenApartAndPutTogetherAgain() throws Exception {
     assertEquals(401, call("GET", "/api/state", null).status());
     Answer empty = asParent("GET", "/api/state", null);
-    assertEquals(json("{'children':[],'activeChildId':null,'parentLang':null}"), empty.body().get("state"));
+    assertEquals(json("{'children':[],'activeChildId':null,'parentLang':null,'childWizardOff':false,'logins':2}"), empty.body().get("state"));
     assertFalse(empty.body().at("/features/cloudTts").asBoolean());
     assertEquals("invalid_state", asParent("PUT", "/api/state", Map.of("state", List.of())).text("error"));
 
@@ -470,6 +471,10 @@ class ApiTest {
     // Paying is a signed-in parent's business, and it is off without Stripe.
     assertEquals(401, call("POST", "/api/billing/checkout", Map.of("plan", "pulsar_family_pro", "period", "year", "children", 2)).status());
     assertEquals("billing_off", asParent("POST", "/api/billing/checkout", Map.of("plan", "pulsar_family_pro", "period", "year", "children", 2)).text("error"));
+    // The consent of the payment form: a parent's alone, and off with the rest of paying.
+    Map<String, Object> consent = Map.of("session", "cs_test_a1B2c3D4e5F6g7H8", "terms", "2026-11-02", "consent", true);
+    assertEquals(401, call("POST", "/api/billing/checkout/consent", consent).status());
+    assertEquals("billing_off", asParent("POST", "/api/billing/checkout/consent", consent).text("error"));
 
     // The plan of the account: nothing chosen yet, nothing asked while the paid mode is off.
     JsonNode me = asParent("GET", "/api/billing/me", null).body();
@@ -477,64 +482,14 @@ class ApiTest {
     assertEquals("none", me.get("access").asText());
     assertFalse(me.get("mustChoose").asBoolean());
     assertEquals("billing_off", asParent("POST", "/api/billing/choose", Map.of("plan", "free")).text("error"));
-    // In the paid mode a parent who signed in more than once must choose; the free plan is chosen without Stripe.
+    // Plans live in Stripe alone (the owner, 2026-11-24): with the switch on but no Stripe, nothing of paying holds — no
+    // plan to choose, no limit. What the plans do is checked against the sandbox (`paying…` tests below).
     asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", true));
-    assertEquals("invalid_plan", asParent("POST", "/api/billing/choose", Map.of("plan", "paid")).text("error"));
-    JsonNode chosen = asParent("POST", "/api/billing/choose", Map.of("plan", "free")).body();
-    assertEquals("free", chosen.get("access").asText());
-    assertFalse(chosen.get("mustChoose").asBoolean());
-    // The owner gives Family as a gift — and takes it back; the admin page shows it.
-    asAdmin("PUT", "/api/admin/users", Map.of("parentId", parentId, "gift", true));
-    assertEquals("gift", asParent("GET", "/api/billing/me", null).body().get("access").asText());
-    JsonNode listed = asAdmin("GET", "/api/admin/users", null).body().get("accounts");
-    for (JsonNode account : listed) if (account.get("id").asLong() == parentId) assertEquals("gift", account.at("/billing/access").asText());
-    asAdmin("PUT", "/api/admin/users", Map.of("parentId", parentId, "gift", false));
-    assertEquals("free", asParent("GET", "/api/billing/me", null).body().get("access").asText(), "back to what was chosen");
-    // The free plan has room for one child: a save that adds a second is refused whole and changes nothing.
-    int before = asParent("GET", "/api/state", null).body().at("/state/children").size();
-    Answer crowded = asParent("PUT", "/api/state", json("{'state':{'children':[{'id':'kid-1','profile':{'name':'Марко'}},{'id':'kid-new-1','profile':{'name':'Нова'}},{'id':'kid-new-2','profile':{'name':'Ще'}}]}}"));
-    assertEquals(403, crowded.status());
-    assertEquals("child_limit", crowded.text("error"));
-    assertEquals(1, crowded.body().get("limit").asInt());
-    assertEquals(before, asParent("GET", "/api/state", null).body().at("/state/children").size(), "nothing of the refused save was kept");
-    // No plan and the free plan alike: the screen time is the plan's (15 minutes a day) whatever the parents send, their goals are not kept,
-    // and topping the tank up — their hand on the screen time — is refused.
-    Answer ruled = asParent("PUT", "/api/state", json("""
-        {'state': {'activeChildId': 'kid-1', 'children': [
-          { 'id': 'kid-1', 'profile': { 'name': 'Марко', 'nickname': 'marko_speed', 'pin': '1234' },
-            'settings': { 'timeControl': { 'sessionDurationMinutes': 30, 'cooldownMinutes': 15, 'maxDailyMinutes': 120 } },
-            'progress': { 'math:add': 5 }, 'treasures': ['tip:hub'], 'milestones': [ { 'id': 'g1', 'amount': 5, 'reward': 'x' } ] } ] } }"""));
-    assertEquals(200, ruled.status(), ruled.body().toString());
-    JsonNode rules = asParent("GET", "/api/state", null).body().at("/state/children/0");
-    assertEquals(15, rules.at("/settings/timeControl/maxDailyMinutes").asInt());
-    assertEquals(15, rules.at("/settings/timeControl/sessionDurationMinutes").asInt());
-    assertEquals(0, rules.get("milestones").size(), "goals are a plan's perk");
-    assertEquals("plan_required", asParent("POST", "/api/v1/session/reset", Map.of("child_profile_id", "kid-1", "tz_offset_min", 0)).text("error"));
-    // More children than the plan has room for (two saved while nothing limited them, then the paid mode came on): the children
-    // are paused — their saves and their play time are refused — and the state says why, until the parents remove the extra one.
+    assertEquals(json("{'paidMode':false,'access':'none','mustChoose':false,'plan':null,'gift':null}"), asParent("GET", "/api/billing/me", null).body());
+    assertEquals("billing_off", asParent("POST", "/api/billing/choose", Map.of("plan", "free")).text("error"));
+    assertTrue(asParent("GET", "/api/state", null).body().at("/limits/children").isNull(), "no Stripe — no limit");
     asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", false));
-    String two = """
-        {'state': {'activeChildId': 'kid-1', 'children': [
-          { 'id': 'kid-1', 'profile': { 'name': 'Марко', 'nickname': 'marko_speed', 'pin': '1234' } },
-          { 'id': 'kid-extra', 'profile': { 'name': 'Зайва' } } ] } }""";
-    assertEquals(200, asParent("PUT", "/api/state", json(two)).status());
-    asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", true));
-    JsonNode paused = asParent("GET", "/api/state", null).body().get("limits");
-    assertTrue(paused.get("blocked").asBoolean());
-    assertEquals(2, paused.get("profiles").asInt());
-    assertEquals(1, paused.get("children").asInt());
-    assertTrue(paused.get("openClock").asBoolean(), "on the free plan the time runs while the child's account is open");
-    assertEquals("children_blocked", call("PUT", "/api/state", json("{'state':{'children':[]}}"), "Authorization", "Bearer " + childToken).text("error"));
-    assertTrue(call("POST", "/api/v1/session/start", Map.of("tz_offset_min", 0), "Authorization", "Bearer " + childToken).body().get("blocked").asBoolean());
-    assertEquals(200, asParent("PUT", "/api/state", json("{'state':{'activeChildId':'kid-1','children':[{'id':'kid-1','profile':{'name':'Марко','nickname':'marko_speed','pin':'1234'}}]}}")).status(), "removing is never refused");
-    assertFalse(asParent("GET", "/api/state", null).body().at("/limits/blocked").asBoolean());
-    asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", false));
-    // The paid mode off: nothing of it holds, and the save goes back as it was.
-    asParent("PUT", "/api/state", json("""
-        {'state': {'activeChildId': 'kid-1', 'children': [
-          { 'id': 'kid-1', 'profile': { 'name': 'Марко', 'nickname': 'marko_speed', 'pin': '1234' },
-            'progress': { 'math:add': 5 }, 'treasures': ['tip:hub'], 'milestones': [] } ] } }"""));
-    // The paid mode off: every part of paying is off — even for an account that chose a plan.
+    // The paid mode off: every part of paying is off.
     assertEquals(json("{'paidMode':false,'access':'none','mustChoose':false,'plan':null,'gift':null}"), asParent("GET", "/api/billing/me", null).body());
     for (String[] off : new String[][] {{"POST", "/api/billing/choose"}, {"PUT", "/api/billing/subscription"}, {"POST", "/api/billing/portal"}, {"POST", "/api/billing/children"}, {"POST", "/api/billing/children/preview"}, {"GET", "/api/billing/details"}, {"POST", "/api/billing/checkout"}, {"GET", "/api/billing/plans"}})
       assertEquals("billing_off", asParent(off[0], off[1], off[0].equals("GET") ? null : Map.of("plan", "free", "children", 3)).text("error"), off[0] + " " + off[1]);
@@ -792,7 +747,54 @@ class ApiTest {
   @Test
   @Order(15)
   void anAccountIsRemovedWithEverythingOfIts() throws Exception {
-    assertEquals(200, asAdmin("DELETE", "/api/admin/users?id=" + parentId, null).status());
+    // Its address on the worksheets' mailing list (typed otherwise) and its two Auth0 users go with it — step by step.
+    call("POST", "/api/site/leads", Map.of("email", "mama.test@gmail.com", "page", "/worksheets/"));
+    List<String> auth0Users = new CopyOnWriteArrayList<>(List.of("auth0|1", "google-oauth2|2"));
+    boolean[] auth0Down = {true};
+    Auth0Users.useDirectory(new Auth0Users.Directory() {
+      @Override
+      public List<String> idsOf(Auth0Users.Config config, String email) {
+        assertEquals("mama.test+kids@gmail.com", email);
+        return List.copyOf(auth0Users);
+      }
+
+      @Override
+      public void delete(Auth0Users.Config config, String userId) {
+        if (auth0Down[0]) throw new IllegalStateException("Auth0 delete user: HTTP 429 — Too Many Requests");
+        auth0Users.remove(userId);
+      }
+    }, new Auth0Users.Config("tenant.example", "id", "secret"));
+    try {
+      JsonNode plan = asAdmin("GET", "/api/admin/erasure?id=" + parentId, null).body();
+      assertEquals("mama.test+kids@gmail.com", plan.get("email").asText());
+      assertEquals(List.of("stripe_subscriptions", "stripe_customers", "auth0", "letters", "sheet_leads", "invitations", "account"), plan.get("steps").findValuesAsText("step"));
+      assertEquals("done", plan.at("/steps/0/status").asText(), "no subscription — nothing to do");
+      assertEquals("pending", plan.at("/steps/2/status").asText());
+      assertEquals(2, plan.at("/steps/2/items").size());
+      assertEquals(1, plan.at("/steps/4/count").asInt());
+      assertEquals(1, plan.at("/steps/6/items/0/children").asInt());
+
+      // A step that fails says why, and nothing else is touched; the account waits for the others.
+      JsonNode failed = asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "auth0")).body().get("step");
+      assertEquals("failed", failed.get("status").asText());
+      assertTrue(failed.get("error").asText().contains("429"));
+      JsonNode blocked = asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "account")).body();
+      assertTrue(blocked.at("/step/error").asText().startsWith("steps_left: auth0, sheet_leads"));
+      assertFalse(blocked.get("gone").asBoolean());
+
+      // Taken again, one by one.
+      auth0Down[0] = false;
+      assertEquals("done", asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "auth0")).body().at("/step/status").asText());
+      assertEquals("done", asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "sheet_leads")).body().at("/step/status").asText());
+      assertEquals("invalid_step", asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "everything")).text("error"));
+      JsonNode gone = asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "account")).body();
+      assertTrue(gone.get("gone").asBoolean());
+    } finally {
+      Auth0Users.useDirectory(null, null);
+    }
+    assertTrue(auth0Users.isEmpty());
+    assertTrue(asAdmin("GET", "/api/admin/users?part=leads", null).body().findValuesAsText("email").stream().noneMatch((e) -> e.contains("mama")));
+    assertEquals(404, asAdmin("GET", "/api/admin/erasure?id=" + parentId, null).status());
     assertEquals(404, asAdmin("DELETE", "/api/admin/users?id=" + parentId, null).status());
     assertEquals(1, asAdmin("GET", "/api/admin/users", null).body().get("accounts").size());
     assertTrue(asParent("GET", "/api/state", null).body().get("state").isNull());
@@ -812,6 +814,13 @@ class ApiTest {
     assertEquals("parent_only", refused.text("error"));
     assertEquals(401, call("DELETE", "/api/state", null).status());
     assertEquals(200, call("POST", "/api/auth/child-login", Map.of("identifier", "ihor_fast", "pin", "4321")).status());
+
+    // «Never show the first child's wizard again» is the account's own setting: the parent's session only, kept on the server.
+    assertEquals("parent_only", call("PUT", "/api/state/prefs", Map.of("childWizardOff", true), "Authorization", "Bearer " + child).text("error"));
+    assertEquals(200, call("PUT", "/api/state/prefs", Map.of("childWizardOff", true), "Authorization", "Bearer " + token).status());
+    assertTrue(call("GET", "/api/state", null, "Authorization", "Bearer " + token).body().at("/state/childWizardOff").asBoolean());
+    assertEquals(200, call("PUT", "/api/state/prefs", Map.of(), "Authorization", "Bearer " + token).status());
+    assertTrue(call("GET", "/api/state", null, "Authorization", "Bearer " + token).body().at("/state/childWizardOff").asBoolean(), "absent — unchanged");
 
     // The parent's own does: the account, the child and the child's way in are gone at once.
     assertEquals(200, call("DELETE", "/api/state", null, "Authorization", "Bearer " + token).status());
@@ -856,54 +865,46 @@ class ApiTest {
     stripeEvent("invoice.paid", invoice("in_0", 0, "rodzic@example.com"), WEBHOOK_SECRET);
     assertEquals(before + 1, mailed.stream().filter((m) -> m.at("/to/0").asText().equals("rodzic@example.com")).count());
 
-    // The owner switched the letters off: a new invoice is kept, not mailed.
+    // The owner switched the letters off: a new invoice is not mailed.
     assertTrue(asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/invoiceEmails").asBoolean(), "on by default");
     assertFalse(asAdmin("PUT", "/api/admin/users?part=settings", Map.of("invoiceEmails", false)).body().at("/settings/invoiceEmails").asBoolean());
     stripeEvent("invoice.paid", invoice("in_2", 12999, "rodzic@example.com"), WEBHOOK_SECRET);
     assertEquals(before + 1, mailed.stream().filter((m) -> m.at("/to/0").asText().equals("rodzic@example.com")).count());
     asAdmin("PUT", "/api/admin/users?part=settings", Map.of("invoiceEmails", true));
-    // A subscription made in Stripe for an account: the account follows it — Family while it is in trial.
-    String payer = call("POST", "/api/auth/login", Map.of("email", "payer@example.com", "create", true)).text("token");
-    long payerId = call("GET", "/api/state", null, "Authorization", "Bearer " + payer).status() == 200 ? asAdminAccountId("payer@example.com") : -1;
+    // A subscription event of Stripe is taken whatever the paid mode: nothing of it is kept here — the plan is read from
+    // Stripe when it is asked (`SubscriptionService`), the event only drops what was kept of its customer.
     String subscription = json("{'id':'sub_e2e','object':'subscription','customer':'cus_e2e','status':'trialing','trial_end':1893456000,'cancel_at_period_end':false,"
-        + "'metadata':{'parent_id':'" + payerId + "'},'items':{'object':'list','data':[{'id':'si_1','object':'subscription_item','current_period_end':1893456000,'quantity':1,"
+        + "'metadata':{'parent_id':'999999'},'items':{'object':'list','data':[{'id':'si_1','object':'subscription_item','current_period_end':1893456000,'quantity':1,"
         + "'price':{'id':'price_x','object':'price','product':'pulsar_family_pro','recurring':{'interval':'year'}}}]}}").toString();
-    // Stripe's events are kept even while the paid mode is off (its subscriptions go on charging) — shown only with it on.
     assertEquals(200, stripeEvent("customer.subscription.created", subscription, WEBHOOK_SECRET).status());
-    assertEquals("none", call("GET", "/api/billing/me", null, "Authorization", "Bearer " + payer).body().get("access").asText(), "nothing of paying while the mode is off");
-    asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", true));
-    assertEquals(1, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/chargingSubscriptions/test").asInt(), "the owner is warned of what Stripe goes on charging");
-    assertEquals(0, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/chargingSubscriptions/live").asInt(), "the sandbox's subscription is not real money's");
     // Real money cannot be chosen before its keys are set.
     assertEquals("test", asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/stripeMode").asText());
     assertFalse(asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/modes/live").asBoolean());
     assertEquals("stripe_mode_not_ready", asAdmin("PUT", "/api/admin/users?part=settings", Map.of("stripeMode", "live")).body().get("error").asText());
-    // An event of real money is signed by its own endpoint and lands on the account's live side, leaving the sandbox's alone.
+    // An event of real money is signed by its own endpoint, and is taken too.
     Env.set("STRIPE_LIVE_WEBHOOK_SECRET", LIVE_WEBHOOK_SECRET);
     try {
-      String live = subscription.replace("'sub_e2e'", "'sub_live'").replace("\"sub_e2e\"", "\"sub_live\"").replace("\"object\":\"subscription\",", "\"object\":\"subscription\",\"livemode\":true,");
+      String live = subscription.replace("\"sub_e2e\"", "\"sub_live\"").replace("\"object\":\"subscription\",", "\"object\":\"subscription\",\"livemode\":true,");
       assertEquals(200, stripeEvent("customer.subscription.created", live, LIVE_WEBHOOK_SECRET).status());
-      assertEquals(1, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/chargingSubscriptions/live").asInt(), "the live subscription is counted on its side");
-      assertEquals(1, asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/chargingSubscriptions/test").asInt());
     } finally {
       Env.set("STRIPE_LIVE_WEBHOOK_SECRET", null);
     }
-    JsonNode paid = call("GET", "/api/billing/me", null, "Authorization", "Bearer " + payer).body();
-    assertEquals("family", paid.get("access").asText());
-    assertEquals("trialing", paid.at("/plan/status").asText());
-    assertTrue(paid.at("/plan/trialEnd").asText().startsWith("2030-01-01"));
-    // It ended (payments given up on, or cancelled and the period over): back to the free plan, nothing else lost.
-    assertEquals(200, stripeEvent("customer.subscription.deleted", subscription.replace("\"trialing\"", "\"canceled\""), WEBHOOK_SECRET).status());
-    assertEquals("free", call("GET", "/api/billing/me", null, "Authorization", "Bearer " + payer).body().get("access").asText());
-    asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", false));
-    // An account that is gone: the event is taken and nothing breaks.
-    assertEquals(200, stripeEvent("customer.subscription.updated", subscription.replace("'parent_id':'" + payerId + "'", "'parent_id':'999999'").replace("\"parent_id\":\"" + payerId + "\"", "\"parent_id\":\"999999\""), WEBHOOK_SECRET).status());
     // Other events are acknowledged and left alone.
     assertEquals(200, stripeEvent("customer.created", "{\"id\":\"cus_2\",\"object\":\"customer\"}", WEBHOOK_SECRET).status());
   }
 
   @org.springframework.beans.factory.annotation.Autowired
   com.pulsarkids.api.mail.service.DigestService digests;
+
+  @org.springframework.beans.factory.annotation.Autowired
+  com.pulsarkids.api.service.MarketingService marketingService;
+
+  /** As if paying had first been switched on at `at` (the switch itself is left as it is). */
+  private void paidSince(java.time.Instant at) {
+    marketingService.setSetting(com.pulsarkids.api.service.MarketingService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(at.toString()));
+    // Saving the switch makes the service read the day anew.
+    marketingService.setPaidMode(marketingService.paidModeStored());
+  }
 
   @org.springframework.beans.factory.annotation.Autowired
   com.pulsarkids.api.mail.service.MailOutbox outbox;
@@ -976,6 +977,147 @@ class ApiTest {
     assertEquals(401, call("GET", "/api/admin/mail", null).status());
   }
 
+
+
+  // ---------------------------------------------------------------------------
+  // Paying — against Stripe's sandbox: plans, codes and gifts are Stripe's alone (the owner, 2026-11-24)
+  // ---------------------------------------------------------------------------
+
+  @org.springframework.beans.factory.annotation.Autowired
+  com.pulsarkids.api.service.SubscriptionService subscriptionService;
+
+  @FunctionalInterface
+  private interface Sandboxed {
+    void run(List<Long> made) throws Exception;
+  }
+
+  /**
+   * A test of paying in Stripe's sandbox, with the paid mode on. Skipped with no sandbox key. Every account it makes is
+   * deleted after it — and with it its Stripe customer and subscriptions (the erasure's own steps).
+   */
+  private void inSandbox(Sandboxed body) throws Exception {
+    String key = com.pulsarkids.api.support.StripeSandbox.key();
+    org.junit.jupiter.api.Assumptions.assumeTrue(key != null, "no Stripe sandbox key: the tests of paying are skipped");
+    Env.set("STRIPE_SECRET_KEY", key);
+    asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", true));
+    List<Long> made = new ArrayList<>();
+    try {
+      body.run(made);
+    } finally {
+      asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", false));
+      for (long id : made) asAdmin("DELETE", "/api/admin/users?id=" + id, null);
+      Env.set("STRIPE_SECRET_KEY", null);
+    }
+  }
+
+  /** A new account in the sandbox's test: its sign-in's answer; its id goes into `made`. */
+  private Answer signUp(List<Long> made, String name, Map<String, Object> extra) throws Exception {
+    Map<String, Object> body = new java.util.HashMap<>(extra);
+    body.put("email", name + "-" + System.nanoTime() + "@example.com");
+    body.put("create", true);
+    Answer login = call("POST", "/api/auth/login", body);
+    made.add(login.body().at("/user/id").asLong());
+    return login;
+  }
+
+  private static com.stripe.StripeClient sandbox() {
+    return new com.stripe.StripeClient(com.pulsarkids.api.support.StripeSandbox.key());
+  }
+
+  @Test
+  void payingBasicIsAStripeSubscriptionOfNothingAndHoldsThePlansRules() throws Exception {
+    inSandbox((made) -> {
+      Answer login = signUp(made, "basic", Map.of());
+      String[] auth = {"Authorization", "Bearer " + login.text("token")};
+      long id = login.body().at("/user/id").asLong();
+      // The first sign-in asks nothing; from the second on a parent with no plan must choose.
+      assertFalse(call("GET", "/api/billing/me", null, auth).body().get("mustChoose").asBoolean());
+      call("POST", "/api/auth/login", Map.of("email", login.body().at("/user/email").asText()));
+      JsonNode none = call("GET", "/api/billing/me", null, auth).body();
+      assertEquals("none", none.get("access").asText());
+      assertTrue(none.get("mustChoose").asBoolean());
+      // Basic is chosen in Stripe: a subscription of nothing on the account's customer.
+      JsonNode chosen = call("POST", "/api/billing/choose", Map.of("plan", "free"), auth).body();
+      assertEquals("free", chosen.get("access").asText(), chosen.toString());
+      assertFalse(chosen.get("mustChoose").asBoolean());
+      String customer = subscriptionService.customerOf((int) id, com.pulsarkids.api.model.BillingMode.TEST);
+      assertNotNull(customer);
+      com.stripe.model.Subscription basic = sandbox().v1().subscriptions().list(com.stripe.param.SubscriptionListParams.builder().setCustomer(customer).build()).getData().get(0);
+      assertEquals(0L, basic.getItems().getData().get(0).getPrice().getUnitAmount());
+      assertTrue(asAdmin("GET", "/api/admin/users?part=consoles&id=" + id, null).body().get("stripe").asText().contains(customer));
+      // Basic has room for one child, its own screen time, no goals.
+      Answer crowded = call("PUT", "/api/state", json("{'state':{'children':[{'id':'b-1-" + id + "','profile':{'name':'Марко'}},{'id':'b-2-" + id + "','profile':{'name':'Нова'}}]}}"), auth);
+      assertEquals("child_limit", crowded.text("error"));
+      JsonNode limits = call("GET", "/api/state", null, auth).body().get("limits");
+      assertEquals(1, limits.get("children").asInt());
+      assertTrue(limits.get("openClock").asBoolean());
+      // Basic shows no progress: no weekly letter on Friday evening.
+      call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Europe/Kyiv"), auth);
+      assertEquals(200, call("PUT", "/api/state", familySave(10, 40, "{'math:add': 3}").replace("mail-kid", "basic-kid-" + id), auth).status());
+      digests.ensureBases();
+      assertEquals(200, call("PUT", "/api/state", familySave(20, 80, "{'math:add': 5}").replace("mail-kid", "basic-kid-" + id), auth).status());
+      digests.pass(java.time.Instant.parse("2026-11-27T17:00:00Z"));
+      assertTrue(mailedOrQueued(login.body().at("/user/email").asText()).isEmpty(), "Basic does not show progress: no weekly letter");
+      // The admin page reads the plan from Stripe.
+      for (JsonNode account : asAdmin("GET", "/api/admin/users", null).body().get("accounts"))
+        if (account.get("id").asLong() == id) assertEquals("free", account.at("/billing/access").asText());
+    });
+  }
+
+  @Test
+  void aCodeFreeForEverIsRedeemedAndCountedByStripeAndTheCodesAFamilyCameWithAreOnItsCustomer() throws Exception {
+    inSandbox((made) -> {
+      String text = "T" + Long.toString(System.nanoTime(), 36).toUpperCase();
+      com.stripe.model.PromotionCode code = sandbox().v1().promotionCodes().create(com.stripe.param.PromotionCodeCreateParams.builder()
+          .setPromotion(com.stripe.param.PromotionCodeCreateParams.Promotion.builder().setType(com.stripe.param.PromotionCodeCreateParams.Promotion.Type.COUPON).setCoupon("FREE_100_FOREVER").build())
+          .setCode(text).setMaxRedemptions(1L).build());
+      try {
+        // The sign-in page asks what the code gives — however it is typed.
+        assertEquals(json("{'code':'" + text + "','valid':true,'reward':'lifetime_free'}"), call("GET", "/api/promo?code=" + text.toLowerCase(), null).body());
+        assertFalse(call("GET", "/api/promo?code=NO_SUCH_CODE", null).body().get("valid").asBoolean());
+        // The first family takes it: Family for nothing, at once, and Stripe counts the use.
+        Answer first = signUp(made, "free-code", Map.of("promo", text, "offer", "SPRING-LINK"));
+        assertEquals("lifetime_free", first.text("promo"));
+        JsonNode gift = call("GET", "/api/billing/me", null, "Authorization", "Bearer " + first.text("token")).body();
+        assertEquals("gift", gift.get("access").asText(), gift.toString());
+        assertEquals("promo", gift.at("/gift/source").asText());
+        assertEquals(text, gift.at("/gift/code").asText());
+        assertEquals(1L, sandbox().v1().promotionCodes().retrieve(code.getId()).getTimesRedeemed());
+        // The codes the family came with are on its Stripe customer, and the owner sees them.
+        long id = first.body().at("/user/id").asLong();
+        for (JsonNode account : asAdmin("GET", "/api/admin/users", null).body().get("accounts")) {
+          if (account.get("id").asLong() != id) continue;
+          assertEquals("SPRING-LINK", account.at("/billing/offer").asText());
+          assertEquals(text, account.at("/billing/promoCode").asText());
+          assertEquals("gift", account.at("/billing/access").asText());
+        }
+        // The code was for one family: Stripe has spent it — the next takes nothing, and still signs in.
+        Answer second = signUp(made, "free-code-2", Map.of("promo", text));
+        assertEquals(200, second.status());
+        assertTrue(second.body().get("promo").isNull());
+        assertEquals("none", call("GET", "/api/billing/me", null, "Authorization", "Bearer " + second.text("token")).body().get("access").asText());
+        assertFalse(call("GET", "/api/promo?code=" + text, null).body().get("valid").asBoolean(), "used up, by Stripe's count");
+      } finally {
+        sandbox().v1().promotionCodes().update(code.getId(), com.stripe.param.PromotionCodeUpdateParams.builder().setActive(false).build());
+      }
+    });
+  }
+
+  @Test
+  void aFounderHasFamilyForNothingInStripe() throws Exception {
+    inSandbox((made) -> {
+      Answer login = signUp(made, "founder", Map.of());
+      long id = login.body().at("/user/id").asLong();
+      assertTrue(subscriptionService.grantFounder((int) id));
+      assertFalse(subscriptionService.grantFounder((int) id), "given once");
+      JsonNode me = call("GET", "/api/billing/me", null, "Authorization", "Bearer " + login.text("token")).body();
+      assertEquals("gift", me.get("access").asText(), me.toString());
+      assertEquals("founder", me.at("/gift/source").asText());
+      assertFalse(me.get("mustChoose").asBoolean());
+      assertTrue(call("GET", "/api/state", null, "Authorization", "Bearer " + login.text("token")).body().at("/limits/children").asInt() >= 1);
+    });
+  }
+
   /** The letters of the outbox to one address, whatever their state. */
   private List<JsonNode> mailedOrQueued(String to) throws Exception {
     List<JsonNode> out = new ArrayList<>();
@@ -985,55 +1127,6 @@ class ApiTest {
     return out;
   }
 
-  @Test
-  @Order(31)
-  void aPartnersLifetimeVipCodeMakesFamilyAGiftForEverAndIsTakenOnlyAsOftenAsAllowed() throws Exception {
-    assertEquals("invalid_promo", asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "x", "audience", "blogger", "reward", "lifetime_vip")).text("error"));
-    assertEquals("invalid_promo", asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "HALF", "audience", "blogger", "reward", "percent_discount")).text("error"), "a discount needs its percent");
-    JsonNode made = asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "olena_vip", "audience", "blogger", "reward", "lifetime_vip", "maxUses", 1, "note", "Олена, Instagram")).body();
-    assertEquals("OLENA_VIP", made.at("/codes/0/code").asText());
-    assertTrue(made.get("suggestion").asText().matches("[A-Z2-9]{8}"));
-    assertEquals("promo_taken", asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "Olena_VIP", "audience", "blogger", "reward", "lifetime_vip")).text("error"));
-
-    assertEquals(json("{'code':'OLENA_VIP','valid':true,'reward':'lifetime_vip'}"), call("GET", "/api/promo?code=olena_vip", null).body());
-    assertFalse(call("GET", "/api/promo?code=NOPE", null).body().get("valid").asBoolean());
-
-    Answer blogger = call("POST", "/api/auth/login", Map.of("email", "olena@example.com", "create", true, "promo", "olena_vip"));
-    assertEquals("lifetime_vip", blogger.text("promo"));
-    // The code was for one: the next account takes nothing — and still signs in.
-    Answer second = call("POST", "/api/auth/login", Map.of("email", "friend-of-olena@example.com", "create", true, "promo", "OLENA_VIP"));
-    assertEquals(200, second.status());
-    assertTrue(second.body().get("promo").isNull());
-    assertFalse(call("GET", "/api/promo?code=OLENA_VIP", null).body().get("valid").asBoolean(), "used up");
-
-    // With paying switched on, the blogger has Family as a gift that comes from the code and has no end.
-    asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", true));
-    try {
-      JsonNode me = call("GET", "/api/billing/me", null, "Authorization", "Bearer " + blogger.text("token")).body();
-      assertEquals("gift", me.get("access").asText());
-      assertEquals("vip", me.at("/gift/source").asText());
-      assertTrue(me.at("/gift/until").isNull());
-      assertFalse(me.get("mustChoose").asBoolean(), "the paywall never asks a lifetime VIP");
-      assertEquals("none", call("GET", "/api/billing/me", null, "Authorization", "Bearer " + second.text("token")).body().get("access").asText());
-    } finally {
-      asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", false));
-    }
-
-    // A code for a blogger's followers is remembered on the account (who brought whom), and the owner sees the accounts.
-    asAdmin("PUT", "/api/admin/promocodes", Map.of("code", "MARIA_KIDS", "audience", "subscriber_promo", "reward", "percent_discount", "discountPercent", 20, "offerCode", "MARIA20"));
-    assertEquals("percent_discount", call("POST", "/api/auth/login", Map.of("email", "follower@example.com", "create", true, "promo", "maria_kids")).text("promo"));
-    JsonNode codes = asAdmin("GET", "/api/admin/promocodes", null).body().get("codes");
-    JsonNode olena = null;
-    for (JsonNode c : codes) if (c.get("code").asText().equals("OLENA_VIP")) olena = c;
-    assertNotNull(olena);
-    assertEquals(1, olena.get("used").asInt());
-    assertEquals("olena@example.com", olena.at("/accounts/0/email").asText());
-    assertEquals("registration", olena.at("/accounts/0/context").asText());
-
-    // Switched off, a code is taken no more.
-    asAdmin("PATCH", "/api/admin/promocodes", Map.of("id", codes.get(0).get("id").asInt(), "active", false));
-    assertFalse(call("GET", "/api/promo?code=MARIA_KIDS", null).body().get("valid").asBoolean());
-  }
 
   @Test
   @Order(32)

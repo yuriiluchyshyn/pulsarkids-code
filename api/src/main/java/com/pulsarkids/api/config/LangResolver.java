@@ -3,7 +3,6 @@ package com.pulsarkids.api.config;
 import com.pulsarkids.api.model.Lang;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.Enumeration;
 import java.util.Locale;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
@@ -20,15 +19,15 @@ import org.springframework.web.servlet.LocaleResolver;
 public class LangResolver implements LocaleResolver {
   /** The language of a request (never null). */
   public static Lang langOf(HttpServletRequest request) {
-    if (request.getHeader(HttpHeaders.ACCEPT_LANGUAGE) != null) {
-      // In the order of the client's preference.
-      Enumeration<Locale> asked = request.getLocales();
-      while (asked.hasMoreElements()) {
-        Lang ours = Lang.of(asked.nextElement());
-        if (ours != null) return ours;
-      }
-    }
-    return Lang.FALLBACK;
+    // In the order of the client's preference.
+    Lang asked = askedOf(request);
+    return asked == null ? Lang.FALLBACK : asked;
+  }
+
+  /** The first of our languages a request names in `Accept-Language`, or null when it names none (no fallback). */
+  public static Lang askedOf(HttpServletRequest request) {
+    if (request.getHeader(HttpHeaders.ACCEPT_LANGUAGE) == null) return null;
+    return Lang.firstOf(request.getLocales());
   }
 
   @Override

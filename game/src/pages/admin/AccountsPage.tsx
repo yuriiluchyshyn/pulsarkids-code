@@ -1,6 +1,7 @@
 import { themeOf } from '@/core/theme/localTheme';
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { adminApi, type AdminAccount, type AdminChild, type SpeechKey } from '@/core/account/api/client';
+import { ErasureWizard } from './ErasureWizard';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
 import { subSteps } from '@/core/child/progress/path';
@@ -153,24 +154,28 @@ const tasksDone = (account: AdminAccount) => account.children.reduce((n, c) => n
 const PLAN_NAME: Record<string, string> = { none: '— не вибрано', free: 'Базовий', family: 'Family', gift: '🎁 Подарунок' };
 const planRank = (account: AdminAccount) => ({ gift: 3, family: 2, free: 1, none: 0 } as Record<string, number>)[account.billing?.access ?? 'none'] ?? 0;
 
-function PlanCell({ account }: { account: AdminAccount }) {
+/** Everything the plan cell has room only to hint at. */
+function planDetails(account: AdminAccount): string[] {
   const billing = account.billing;
   const access = billing?.access ?? 'none';
-  const details = [
+  return [
     billing?.status === 'trialing' && billing.trialEnd ? `тріал до ${formatDate(billing.trialEnd)}` : null,
     billing?.status && billing.status !== 'trialing' && access === 'family' ? billing.status : null,
     billing?.children ? `${billing.children} діт.` : null,
     billing?.period === 'year' ? 'рік' : billing?.period === 'month' ? 'місяць' : null,
     billing?.cancelAtPeriodEnd ? `→ Базовий ${formatDate(billing.periodEnd)}` : null,
     billing?.gift === 'promo' && billing.giftCode ? `код ${billing.giftCode}` : null,
-    billing?.gift === 'vip' ? `👑 VIP назавжди${billing.giftCode ? ` (${billing.giftCode})` : ''}` : null,
-    billing?.gift && billing.giftChildren ? `${billing.giftChildren} діт. у подарунку` : null,
-    billing?.gift && billing.giftUntil ? `до ${formatDate(billing.giftUntil)}` : null,
-  ].filter(Boolean);
+    billing?.gift === 'founder' ? '🌟 засновник: безкоштовно назавжди' : null,
+  ].filter((d): d is string => Boolean(d));
+}
+
+function PlanCell({ account }: { account: AdminAccount }) {
+  const access = account.billing?.access ?? 'none';
+  const details = planDetails(account);
   return (
-    <span title={details.join(' · ')}>
+    <span className={styles.cellStack} title={details.join(' · ')}>
       <span className={access === 'family' || access === 'gift' ? styles.pillOn : styles.pillOff}>{PLAN_NAME[access]}</span>
-      {details.length > 0 && <span className={styles.meta}> {details.join(' · ')}</span>}
+      {details.length > 0 && <span className={styles.cellSub}>{details.join(' · ')}</span>}
     </span>
   );
 }
@@ -191,6 +196,8 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
   /** The account a button is working on, so it cannot be pressed twice. */
   const [busyId, setBusyId] = useState<number | null>(null);
   const [onlineOnly, setOnlineOnly] = useState(false);
+  /** The account whose deletion wizard is open. */
+  const [erasing, setErasing] = useState<AdminAccount | null>(null);
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -240,16 +247,6 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
     }
   };
 
-  const toggleGift = (account: AdminAccount) => {
-    const on = account.billing?.gift !== 'admin';
-    if (on && !window.confirm(`Подарувати Family акаунту ${account.email}? Без оплати й без обмежень, доки не забереш подарунок.`)) return;
-    void act(account, async () => {
-      await adminApi.setGift(adminKey, account.id, on);
-      const billing = account.billing ?? { access: 'none' as const, status: null, period: null, children: null, periodEnd: null, trialEnd: null, cancelAtPeriodEnd: false, gift: null, giftCode: null };
-      return { ...account, billing: { ...billing, gift: on ? 'admin' : null, access: on ? 'gift' : billing.status && ['trialing', 'active', 'past_due'].includes(billing.status) ? 'family' : billing.access === 'gift' ? 'none' : billing.access } };
-    });
-  };
-
   const toggleSpeech = (account: AdminAccount) =>
     act(account, async () => ({ ...account, speechOff: (await adminApi.setSpeechEnabled(adminKey, account.id, account.speechOff)).speechOff }));
 
@@ -258,16 +255,10 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
     void act(account, async () => ({ ...account, disabled: (await adminApi.setAccountEnabled(adminKey, account.id, account.disabled)).disabled }));
   };
 
-  const remove = (account: AdminAccount) => {
-    const kids = account.children.length;
-    const warning = kids
-      ? `Разом із ним буде видалено дітей (${kids}) і весь їхній прогрес. Цього не можна скасувати.`
-      : 'У ньому немає дітей.';
-    if (!window.confirm(`Видалити акаунт ${account.email}? ${warning}`)) return;
-    void act(account, async () => {
-      await adminApi.deleteAccount(adminKey, account.id);
-      return null;
-    });
+  /** The wizard closed: a deleted account leaves the table. */
+  const closeErasure = (gone: boolean) => {
+    if (gone && erasing) setAccounts((list) => list.filter((a) => a.id !== erasing.id));
+    setErasing(null);
   };
 
   const childCount = accounts.reduce((n, a) => n + a.children.length, 0);
@@ -282,46 +273,43 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
       label: 'Акаунт',
       value: (a) => a.email,
       render: (a) => (
-        <span className={styles.accountCell}>
-          <strong>{a.email}</strong>
-          {a.disabled && <span className={styles.pillOff}>вимкнено</span>}
-          {(a.duplicateMailbox || lookalikes(a, accounts).length > 0) && <span title={a.duplicateMailbox ? 'Дублікат поштової скриньки' : 'Схожий на інший акаунт'}>⚠️</span>}
+        <span className={styles.cellStack}>
+          <span className={styles.accountCell}>
+            <strong className={styles.cellCut} title={a.email}>{a.email}</strong>
+            {a.disabled && <span className={styles.pillOff}>вимкнено</span>}
+            {(a.duplicateMailbox || lookalikes(a, accounts).length > 0) && <span title={a.duplicateMailbox ? 'Дублікат поштової скриньки' : 'Схожий на інший акаунт'}>⚠️</span>}
+          </span>
+          <span className={`${styles.cellSub} ${styles.cellCut}`}>
+            #{a.id} · {a.signup ? channelName(channelOf(a)) : 'без джерела'}
+            {a.billing?.offer && <span title="Офер (промокод Stripe) з посилання"> · 🎟️ {a.billing.offer}</span>}
+            {a.billing?.promoCode && <span title="Промокод партнера (Stripe)"> · 🎫 {a.billing.promoCode}</span>}
+            <span className={styles.showNarrow}> · {formatDate(a.createdAt)} · 🧒 {a.children.length} · ✅ {tasksDone(a)}</span>
+          </span>
         </span>
       ),
     },
-    { id: 'created', label: 'Створено', value: (a) => new Date(a.createdAt).getTime(), render: (a) => formatDate(a.createdAt) },
-    { id: 'children', label: 'Дітей', value: (a) => a.children.length },
-    { id: 'tasks', label: 'Завдань', value: tasksDone },
-    { id: 'activity', label: 'Активність', value: activityRank, render: (a) => <ActivityCell account={a} /> },
-    { id: 'plan', label: 'План', value: planRank, render: (a) => <PlanCell account={a} /> },
-    { id: 'source', label: 'Звідки', value: (a) => channelName(channelOf(a)), render: (a) => (a.signup ? channelName(channelOf(a)) : '—') },
-    {
-      id: 'voice',
-      label: 'Голос',
-      value: (a) => (speechStatus(a, keys).live ? 1 : 0),
-      render: (a) => {
-        const status = speechStatus(a, keys);
-        return (
-          <span className={status.live ? styles.pillOn : styles.pillOff} title={`Google Speech — ${status.text}`}>
-            {status.live ? 'Google' : status.key ? 'вимкнено' : 'браузер'}
-          </span>
-        );
-      },
-    },
+    { id: 'created', label: 'Створено', width: '7.5rem', className: styles.hideNarrow, value: (a) => new Date(a.createdAt).getTime(), render: (a) => formatDate(a.createdAt) },
+    { id: 'children', label: 'Діти', width: '4.5rem', className: styles.hideNarrow, value: (a) => a.children.length },
+    { id: 'tasks', label: 'Завд.', width: '4.75rem', className: styles.hideNarrow, value: tasksDone },
+    { id: 'activity', label: 'Активність', width: '10.5rem', value: activityRank, render: (a) => <ActivityCell account={a} /> },
+    { id: 'plan', label: 'План', width: '12rem', className: styles.hideNarrow, value: planRank, render: (a) => <PlanCell account={a} /> },
     {
       id: 'actions',
       label: 'Дії',
+      width: '9.75rem',
       sortable: false,
       value: () => 0,
-      render: (a) => (
-        // A button acts on the account; it must not also unfold the row.
-        <div className={styles.rowActions} onClick={(e: MouseEvent) => e.stopPropagation()}>
-          <RowButton icon="🎁" on={a.billing?.gift === 'admin'} busy={busyId === a.id} label={a.billing?.gift === 'admin' ? 'Family у подарунок — забрати' : 'Подарувати Family (без оплати)'} onClick={() => toggleGift(a)} />
-          <RowButton icon="🗣️" on={!a.speechOff} busy={busyId === a.id} label={a.speechOff ? 'Google Speech вимкнено — увімкнути' : 'Google Speech увімкнено — вимкнути'} onClick={() => void toggleSpeech(a)} />
-          <RowButton icon="⏻" on={!a.disabled} busy={busyId === a.id} label={a.disabled ? 'Акаунт вимкнено — увімкнути' : 'Акаунт увімкнено — вимкнути'} onClick={() => toggleAccount(a)} />
-          <RowButton icon="🗑️" danger busy={busyId === a.id} label="Видалити акаунт" onClick={() => remove(a)} />
-        </div>
-      ),
+      render: (a) => {
+        const voice = speechStatus(a, keys);
+        return (
+          // A button acts on the account; it must not also unfold the row.
+          <div className={styles.rowActions} onClick={(e: MouseEvent) => e.stopPropagation()}>
+            <RowButton icon="🗣️" on={!a.speechOff} busy={busyId === a.id} label={`Google Speech — ${voice.text}. ${a.speechOff ? 'Увімкнути' : 'Вимкнути'}`} onClick={() => void toggleSpeech(a)} />
+            <RowButton icon="⏻" on={!a.disabled} busy={busyId === a.id} label={a.disabled ? 'Акаунт вимкнено — увімкнути' : 'Акаунт увімкнено — вимкнути'} onClick={() => toggleAccount(a)} />
+            <RowButton icon="🗑️" danger busy={busyId === a.id} label="Видалити акаунт повністю (Stripe, Auth0, розсилки)" onClick={() => setErasing(a)} />
+          </div>
+        );
+      },
     },
   ];
 
@@ -336,6 +324,14 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
             ? ` · прийшов із: ${[channelName(channelOf(account)), signup.medium, signup.campaign].filter(Boolean).join(' · ')}${signup.link ? ` · посилання ${signup.link}` : ''}`
             : ' · без мітки джерела'}
           {` · 🗣️ Google Speech — ${speechStatus(account, keys).text}`}
+        </p>
+        <p className={styles.meta}>
+          🎟️ Офер: {account.billing?.offer ? <b>{account.billing.offer}</b> : '—'} · 🎫 Промокод: {account.billing?.promoCode ? <b>{account.billing.promoCode}</b> : '—'}
+        </p>
+        <ConsoleLinks adminKey={adminKey} parentId={account.id} />
+        <p className={styles.meta}>
+          План: {PLAN_NAME[account.billing?.access ?? 'none']}
+          {planDetails(account).length > 0 && ` · ${planDetails(account).join(' · ')}`}
         </p>
         {account.disabled && <p className={styles.warn}>⏻ Акаунт вимкнено: ні батьки, ні діти не можуть увійти. Усе, що в ньому є, збережено.</p>}
         {(account.duplicateMailbox || similar.length > 0) && (
@@ -357,7 +353,7 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
   };
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.wide}`}>
       <header className={styles.header}>
         <h1>👨‍👩‍👧 Акаунти</h1>
         <div className={styles.totals}>
@@ -381,11 +377,12 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
         placeholder="Пошук за email, іменем або ніком дитини"
         aria-label="Пошук"
       />
-      <label className={styles.radio}>
+      <label className={`${styles.radio} ${styles.pageRow}`}>
         <input type="checkbox" checked={onlineOnly} onChange={(e) => setOnlineOnly(e.target.checked)} />
         <span>Лише ті, хто зараз онлайн ({onlineNow})</span>
       </label>
       {error && <p className={styles.noteErr}>{error}</p>}
+      {erasing && <ErasureWizard adminKey={adminKey} parentId={erasing.id} email={erasing.email} onClose={closeErasure} />}
       {!loading && visible.length === 0 && <p className={styles.empty}>Нікого не знайдено.</p>}
 
       {visible.length > 0 && (
@@ -395,10 +392,53 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
             rows={visible}
             rowKey={(a) => a.id}
             initial={{ by: 'created', desc: true }}
+            fit
             detail={detail}
             rowClass={(a) => (a.disabled ? styles.rowOff : undefined)}
           />
         </section>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The two ways out to where the account lives besides here: its user in Auth0 (one per way of signing in) and its
+ * customer in Stripe on the chosen side. Asked when the row unfolds (`?part=consoles`); a dashboard that has nothing of
+ * the account says so on its button.
+ */
+function ConsoleLinks({ adminKey, parentId }: { adminKey: string; parentId: number }) {
+  const [pages, setPages] = useState<{ auth0: string[]; stripe: string | null } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    adminApi
+      .accountConsoles(adminKey, parentId)
+      .then((answer) => alive && setPages(answer))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [adminKey, parentId]);
+  if (failed) return <p className={styles.noteErr}>Посилання на Auth0 і Stripe не прочитано.</p>;
+  if (!pages) return <p className={styles.meta}>Шукаю в Auth0 і Stripe…</p>;
+  return (
+    <div className={styles.pageRow} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {pages.auth0.length === 0 ? (
+        <span className={styles.btn} aria-disabled="true" style={{ opacity: 0.5 }}>🔐 Auth0 — не знайдено</span>
+      ) : (
+        pages.auth0.map((url, i) => (
+          <a key={url} className={styles.btn} href={url} target="_blank" rel="noreferrer">
+            🔐 Відкрити в Auth0{pages.auth0.length > 1 ? ` (${i + 1})` : ''}
+          </a>
+        ))
+      )}
+      {pages.stripe ? (
+        <a className={styles.btn} href={pages.stripe} target="_blank" rel="noreferrer">
+          💳 Відкрити в Stripe
+        </a>
+      ) : (
+        <span className={styles.btn} aria-disabled="true" style={{ opacity: 0.5 }}>💳 Stripe — клієнта немає</span>
       )}
     </div>
   );

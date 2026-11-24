@@ -12,12 +12,15 @@ import lombok.NoArgsConstructor;
 public final class Routes {
   public static final String ADMIN_BILLING = "/api/admin/billing";
   public static final String ADMIN_FEEDBACK = "/api/admin/feedback";
-  public static final String ADMIN_OFFERS = "/api/admin/offers";
   public static final String ADMIN_SPEECH = "/api/admin/speech";
   public static final String ADMIN_USERS = "/api/admin/users";
+  /** Deleting an account step by step: GET ?id= — the steps and what each still has; POST { parentId, step, force? } — one step taken. */
+  public static final String ADMIN_ERASURE = "/api/admin/erasure";
   public static final String AUTH_CHILD_LOGIN = "/api/auth/child-login";
   public static final String AUTH_LOGIN = "/api/auth/login";
   public static final String BILLING_CHECKOUT = "/api/billing/checkout";
+  /** Under `BILLING_CHECKOUT`: the consent given in its payment form. */
+  public static final String CONSENT = "/consent";
   public static final String BILLING_CHOOSE = "/api/billing/choose";
   public static final String BILLING_CHILDREN = "/api/billing/children";
   public static final String BILLING_CHILDREN_PREVIEW = "/api/billing/children/preview";
@@ -33,6 +36,8 @@ public final class Routes {
   public static final String NICKNAME = "/api/nickname";
   public static final String QUICK_ACCESS = "/api/quick-access";
   public static final String STATE = "/api/state";
+  /** Under `STATE`: the account's own settings (`PUT { childWizardOff }`). */
+  public static final String PREFS = "/prefs";
   public static final String TTS = "/api/tts";
   public static final String TRIAL = "/trial";
   public static final String V1_SESSION = "/api/v1/session";

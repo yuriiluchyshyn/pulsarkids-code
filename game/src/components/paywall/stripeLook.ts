@@ -10,6 +10,16 @@ import type { StripeCheckoutPaymentElementOptions } from '@stripe/stripe-js';
 export const STRIPE_OPTIONS: StripeConstructorOptions = { developerTools: { assistant: { enabled: false } } };
 
 /**
+ * The same, in the language of the cabinet: Stripe's fields, their errors and
+ * 3-D Secure speak the parent's language, not the browser's. Stripe has no
+ * Ukrainian — there it is left to guess (`auto`) as before.
+ */
+export function stripeOptions(lang: string): StripeConstructorOptions {
+  const code = lang.slice(0, 2).toLowerCase();
+  return { ...STRIPE_OPTIONS, locale: code === 'en' || code === 'pl' ? code : 'auto' };
+}
+
+/**
  * The card field: the card alone. No Link — its «Optional · Save my
  * information for faster checkout» block asks a parent for a phone number
  * nobody needs —, and no Stripe's line of terms in English: the page says in

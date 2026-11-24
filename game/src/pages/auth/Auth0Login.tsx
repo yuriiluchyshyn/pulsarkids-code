@@ -1,4 +1,5 @@
-import { useLang, useT } from '@/core/translator';
+import { useDeviceLang, useLang, useT } from '@/core/translator';
+import { isLang } from '@/core/language';
 import { useEffect, useRef, useState } from 'react';
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
 import { SIGNUP_PARAM } from '@pulsar/platform';
@@ -19,6 +20,19 @@ const RECHECK_LIMIT = 100;
  * sign-in or sign-up form, whatever unconfirmed session Auth0 still holds.
  */
 const WAITING_KEY = 'pk.auth0.waitingUntil';
+
+/**
+ * `?verified=1` — Auth0's «email confirmed» page sent the parent here
+ * (the Auth0 application's Login URI — a template's `resultUrl` is refused on
+ * this tenant; see `scripts/auth0/emails/build.mjs`).
+ * Then Auth0 is asked WITHOUT `prompt: 'login'`: the session of the sign-up
+ * just confirmed comes straight back, and the cabinet opens with no password
+ * typed again. With no session in this browser Auth0 shows its form as usual;
+ * an address still unconfirmed gets the «confirm your email» box as usual.
+ */
+const VERIFIED_PARAM = 'verified';
+/** The ID token's claim of the sign-up's language (`scripts/auth0/actions/remember-lang.js`, `Fields.LANG_CLAIM` of the API). */
+const LANG_CLAIM = 'https://pulsarkids.com/lang';
 const WAITING_MS = RECHECK_MS * RECHECK_LIMIT;
 
 function waitingUntil(): number {
@@ -82,47 +96,70 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
   // One exchange per visit (StrictMode runs effects twice).
   const exchanged = useRef(false);
 
+  /**
+   * The tokens Auth0 handed this page, from the SDK's own memory only — never a
+   * hidden frame to Auth0: across sites (localhost) and in Safari that frame is
+   * refused, and the SDK then forgets the sign-in, which sent a parent waiting
+   * for the email straight back to the form. The access token lets the API ask
+   * Auth0 whether the address has been confirmed since (`Auth0.confirmedNow`).
+   */
+  const tokens = async (): Promise<{ idToken: string; accessToken?: string } | null> => {
+    const idToken = (await getIdTokenClaims())?.__raw;
+    if (!idToken) return null;
+    let accessToken: string | undefined;
+    try {
+      accessToken = (await getAccessTokenSilently({ cacheMode: 'cache-only' })) || undefined;
+    } catch {
+      accessToken = undefined;
+    }
+    return { idToken, accessToken };
+  };
+
   useEffect(() => {
     if (!fresh || !isAuthenticated || exchanged.current) return;
     exchanged.current = true;
     void (async () => {
-      const claims = await getIdTokenClaims();
-      setRefused(await loginWithAuth0(claims?.__raw ?? ''));
+      // The language the parent signed up in (the Action `remember-lang.js` puts it in the ID token): a device that has
+      // chosen none — a phone the confirmation was opened on — takes it, so the login and the cabinet speak it too.
+      // Auth0's «email confirmed» button cannot carry it: its address is one for everyone, and the Free plan has no page template.
+      const signedUpIn = (await getIdTokenClaims())?.[LANG_CLAIM];
+      if (isLang(signedUpIn) && !useDeviceLang.getState().chosen) useDeviceLang.getState().choose(signedUpIn);
+      const held = await tokens();
+      setRefused(await loginWithAuth0(held?.idToken ?? '', held?.accessToken));
     })();
-  }, [isAuthenticated, getIdTokenClaims, loginWithAuth0]);
+  }, [isAuthenticated, getIdTokenClaims, loginWithAuth0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // `replace`, not `assign`: this page only passes the parent on, so «Back»
   // on the Auth0 screen must return to where they came from, not to here
   // (which would send them straight to Auth0 again). `signup` opens Auth0 on
   // its sign-up form — the way in of «Create a parent account» (`?signup=1`).
-  const signIn = (signup = false) =>
+  // `reuse`: no `prompt: 'login'` — an Auth0 session of this browser signs in by itself.
+  const signIn = (signup = false, reuse = false) =>
     void loginWithRedirect({
-      authorizationParams: signup ? { screen_hint: 'signup' } : undefined,
+      authorizationParams: signup ? { screen_hint: 'signup' } : reuse ? { prompt: undefined } : undefined,
       openUrl: (url) => window.location.replace(url),
     });
 
   // No session we may use and nothing went wrong → off to Auth0. A leftover
   // session (not `fresh`) counts as none: `prompt: 'login'` shows the form.
   const leaving = useRef(false);
+  // Never while a refusal is shown (the «confirm your email» box waits there): leaving
+  // is the parent's own choice, by its buttons.
   useEffect(() => {
-    if (isLoading || (fresh && isAuthenticated) || auth0Error || leaving.current || auth0LoggingOut()) return;
+    if (isLoading || (fresh && isAuthenticated) || refused || auth0Error || leaving.current || auth0LoggingOut()) return;
     leaving.current = true;
-    signIn(new URLSearchParams(window.location.search).has(SIGNUP_PARAM));
-  }, [isLoading, isAuthenticated, auth0Error]); // eslint-disable-line react-hooks/exhaustive-deps
+    const q = new URLSearchParams(window.location.search);
+    signIn(q.has(SIGNUP_PARAM), q.has(VERIFIED_PARAM));
+  }, [isLoading, isAuthenticated, refused, auth0Error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Waiting for the parent to confirm their address (the link in the email
   // opens elsewhere): ask Auth0 again, quietly, whenever they come back to this
   // tab and every few seconds while it is in view — the cabinet then opens by
   // itself, with nothing to press and no password to type again.
   const recheck = async (): Promise<'in' | 'refused' | 'no-session'> => {
-    let idToken: string;
-    try {
-      await getAccessTokenSilently({ cacheMode: 'off' });
-      idToken = (await getIdTokenClaims())?.__raw ?? '';
-    } catch {
-      return 'no-session'; // nothing to ask Auth0 with — only signing in again helps
-    }
-    const code = await loginWithAuth0(idToken);
+    const held = await tokens();
+    if (!held?.accessToken) return 'no-session'; // nothing to ask Auth0 with — only signing in again helps
+    const code = await loginWithAuth0(held.idToken, held.accessToken);
     setRefused(code);
     return code === null ? 'in' : 'refused';
   };
@@ -175,8 +212,8 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
           >
             {waiting ? t('parentLogin.confirmed') : t('common.retry')}
           </button>
-          {/* Signs out of Auth0 first, or it would return the same account. */}
-          <button className={styles.secondary} type="button" onClick={auth0Logout}>
+          {/* Signs out of Auth0 first, or it would return the same account; back here, on Auth0's form. */}
+          <button className={styles.secondary} type="button" onClick={() => auth0Logout('parent')}>
             {t('parentLogin.otherEmail')}
           </button>
         </div>

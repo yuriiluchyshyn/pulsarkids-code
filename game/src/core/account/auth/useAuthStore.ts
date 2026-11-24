@@ -6,6 +6,7 @@ import { api, ApiError, type AuthUser } from '@/core/account/api/client';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { metaIds, signupSource } from '@/core/app/attribution';
 import { dropPromo, pendingPromo } from '@/core/app/promo';
+import { pendingOffer } from '@/core/app/offer';
 import { dropRef, pendingRef } from '@/core/app/referral';
 import { auth0Enabled, auth0Logout } from './auth0';
 import { isStale, markAuth, wipeDevice } from './wipe';
@@ -79,7 +80,7 @@ export interface AuthState {
    * Parent login through Auth0: trades the ID token for our own session. On
    * failure returns the error code (also shown through `error`), else null.
    */
-  loginWithAuth0: (idToken: string) => Promise<string | null>;
+  loginWithAuth0: (idToken: string, accessToken?: string) => Promise<string | null>;
   /** Child login by unique nickname + parent-set PIN. */
   childLogin: (identifier: string, pin: string) => Promise<boolean>;
   /**
@@ -108,7 +109,7 @@ export const useAuthStore = create<AuthState>()(
       login: async (email, create = false) => {
         set({ pending: true, error: null });
         try {
-          const { token, user } = await api.login(email, create, signupSource(), metaIds(), pendingPromo(), pendingRef());
+          const { token, user } = await api.login(email, create, signupSource(), metaIds(), pendingPromo(), pendingRef(), pendingOffer()?.promo ?? null);
           dropPromo();
           dropRef();
           // Parent session → no child auto-selected.
@@ -135,10 +136,10 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      loginWithAuth0: async (idToken) => {
+      loginWithAuth0: async (idToken, accessToken) => {
         set({ pending: true, error: null });
         try {
-          const { token, user } = await api.auth0Login(idToken, signupSource(), metaIds(), pendingPromo(), pendingRef());
+          const { token, user } = await api.auth0Login(idToken, signupSource(), metaIds(), pendingPromo(), pendingRef(), accessToken, pendingOffer()?.promo ?? null);
           dropPromo();
           dropRef();
           startSession(user.id);
@@ -175,8 +176,9 @@ export const useAuthStore = create<AuthState>()(
         // Before the session is cleared: the parent login it reveals must
         // already know we are leaving. A child session ends Auth0 too — on a
         // shared tablet the parent's Auth0 session would otherwise sign the
-        // same parent straight back in.
-        if (hadSession && auth0Enabled) auth0Logout();
+        // same parent straight back in. Each goes back to their own login:
+        // a child to the child's, a parent to the parents' (Auth0's form).
+        if (hadSession && auth0Enabled) auth0Logout(get().childId ? 'kid' : 'parent');
         // Drop the signed-in child's data so the next login starts clean.
         useGameStore.getState().resetAll();
         set({ token: null, user: null, childId: null, since: null, endedAsChild: Boolean(get().childId), error: null });

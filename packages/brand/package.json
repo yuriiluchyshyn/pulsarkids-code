@@ -11,7 +11,8 @@
     "./space-loader.css": "./space-loader.css",
     "./vite": "./vite.ts",
     "./night-sky.css": "./night-sky.css",
-    "./fonts.css": "./fonts.css"
+    "./fonts.css": "./fonts.css",
+    "./feature-icons": "./featureIcons.ts"
   },
   "peerDependencies": {
     "vite": "^5.4.11"

@@ -237,76 +237,6 @@ CREATE TABLE IF NOT EXISTS wk_sheet_leads (
 CREATE INDEX IF NOT EXISTS wk_sheet_leads_created_at ON wk_sheet_leads (created_at DESC);
 -- What is kept only for a while — the privacy policy on the site promises it:
 -- arrivals and the letters from the site (with their replies), two years.
--- Every paid invoice of a subscription, as Stripe sent it (`invoice.paid`), and whether its letter went.
--- Kept as long as tax law asks (5 years in Poland) — the privacy policy says so.
-CREATE TABLE IF NOT EXISTS wk_billing_invoices (
-  stripe_invoice_id  TEXT PRIMARY KEY,
-  stripe_customer_id TEXT,
-  email              TEXT,
-  number             TEXT,
-  amount_paid        BIGINT NOT NULL,
-  currency           TEXT NOT NULL,
-  hosted_url         TEXT,
-  pdf_url            TEXT,
-  lang               TEXT,
-  mailed_at          TIMESTAMPTZ,
-  mail_error         TEXT,
-  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-DELETE FROM wk_billing_invoices WHERE created_at < now() - INTERVAL '6 years';
-
--- The plan of each account (billing spec §6.2): chosen free, paid through Stripe (synced from its webhooks),
--- or Family as a gift — from the admin panel or a promotion code of a coupon that is free for ever.
-CREATE TABLE IF NOT EXISTS wk_billing_accounts (
-  parent_id              INTEGER PRIMARY KEY REFERENCES wk_parents(id) ON DELETE CASCADE,
-  plan                   TEXT,
-  stripe_customer_id     TEXT,
-  stripe_subscription_id TEXT,
-  status                 TEXT,
-  plan_id                TEXT,
-  period                 TEXT,
-  region                 TEXT,
-  children               INTEGER,
-  trial_end              TIMESTAMPTZ,
-  period_end             TIMESTAMPTZ,
-  cancel_at_period_end   BOOLEAN NOT NULL DEFAULT FALSE,
-  gift                   TEXT,
-  gift_code              TEXT,
-  chosen_at              TIMESTAMPTZ,
-  updated_at             TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS wk_billing_accounts_subscription ON wk_billing_accounts (stripe_subscription_id);
--- A gift of an offer is held to the offer's number of children (NULL — any) and, for a coupon of some months, to a date.
-ALTER TABLE wk_billing_accounts ADD COLUMN IF NOT EXISTS gift_children INTEGER;
-ALTER TABLE wk_billing_accounts ADD COLUMN IF NOT EXISTS gift_until TIMESTAMPTZ;
--- The owner's offers (/admin/offers): how a Stripe promotion code is taken from a link — whether a 100 % code still
--- asks for a card, and how many children it gives.
-CREATE TABLE IF NOT EXISTS wk_offers (
-  promotion_code_id TEXT PRIMARY KEY,
-  mode              TEXT NOT NULL DEFAULT 'test',
-  code              TEXT NOT NULL,
-  full_discount     BOOLEAN NOT NULL DEFAULT FALSE,
-  card_required     BOOLEAN NOT NULL DEFAULT FALSE,
-  children          INTEGER,
-  period            TEXT,
-  note              TEXT NOT NULL DEFAULT '',
-  created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE UNIQUE INDEX IF NOT EXISTS wk_offers_mode_code ON wk_offers (mode, lower(code));
--- Stripe's two sides share nothing (customers, subscriptions, promotion codes), so an account has a plan on each:
--- the sandbox's (`test` — every row made before the switch) and real money's (`live`).
-ALTER TABLE wk_billing_accounts ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'test';
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM information_schema.key_column_usage
-    WHERE table_name = 'wk_billing_accounts' AND constraint_name = 'wk_billing_accounts_pkey' AND column_name = 'mode'
-  ) THEN
-    ALTER TABLE wk_billing_accounts DROP CONSTRAINT IF EXISTS wk_billing_accounts_pkey;
-    ALTER TABLE wk_billing_accounts ADD PRIMARY KEY (parent_id, mode);
-  END IF;
-END $$;
-ALTER TABLE wk_billing_invoices ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'test';
 -- How many times the parent signed in: the plan is asked for from the second sign-in on.
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS logins INTEGER NOT NULL DEFAULT 0;
 
@@ -339,6 +269,8 @@ ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS digest_emails BOOLEAN NOT NULL D
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS marketing_emails BOOLEAN NOT NULL DEFAULT TRUE;
 -- The parent's IANA time zone (`Europe/Kyiv`), told by the browser; NULL — not known yet (the digest assumes Europe/Warsaw).
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS time_zone TEXT;
+-- «Більше не показувати» of the first child's wizard (the cabinet's window after a sign-in with no child).
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS child_wizard_off BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS wk_mail_outbox (
   id              BIGSERIAL PRIMARY KEY,
   kind            TEXT NOT NULL,
@@ -427,36 +359,40 @@ CREATE TABLE IF NOT EXISTS wk_mail_suppressed (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Promo codes and partners' links (/admin/promocodes, docs/architecture/promo-codes.md): the owner's own codes,
--- apart from Stripe's. A lifetime VIP code makes the account's Family a gift for ever (`gift = 'vip:<code id>'`
--- on both sides of Stripe); the other kinds are remembered for attribution and may name a Stripe promotion code
--- (`offer_code`) the link hands on to the paywall.
-CREATE TABLE IF NOT EXISTS wk_promo_codes (
-  id               SERIAL PRIMARY KEY,
-  code             TEXT NOT NULL,
-  audience         TEXT NOT NULL,
-  reward           TEXT NOT NULL,
-  discount_percent INTEGER,
-  trial_days       INTEGER,
-  offer_code       TEXT,
-  max_uses         INTEGER,
-  used_count       INTEGER NOT NULL DEFAULT 0,
-  note             TEXT NOT NULL DEFAULT '',
-  active           BOOLEAN NOT NULL DEFAULT TRUE,
-  expires_at       TIMESTAMPTZ,
-  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE UNIQUE INDEX IF NOT EXISTS wk_promo_codes_code ON wk_promo_codes (upper(code));
-CREATE TABLE IF NOT EXISTS wk_promo_redemptions (
-  promo_id    INTEGER NOT NULL REFERENCES wk_promo_codes(id) ON DELETE RESTRICT,
-  parent_id   INTEGER NOT NULL REFERENCES wk_parents(id) ON DELETE CASCADE,
-  context     TEXT NOT NULL,
-  redeemed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (promo_id, parent_id)
-);
-ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS lifetime_vip BOOLEAN NOT NULL DEFAULT FALSE;
-ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS vip_promo_id INTEGER REFERENCES wk_promo_codes(id) ON DELETE SET NULL;
-ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS promo_id INTEGER REFERENCES wk_promo_codes(id) ON DELETE SET NULL;
+
+
+-- 2026-11-24: nothing of plans and payments is kept here — promo codes, offers, gifts, invoices, consents, Stripe's
+-- events: it is all Stripe's (`SubscriptionService`). The one thing left is the account's Stripe customer on each
+-- side. An older database hands its customers over first; its tables are then put aside (below).
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS stripe_customer_test TEXT;
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS stripe_customer_live TEXT;
+DO $$
+BEGIN
+  IF to_regclass('wk_billing_accounts') IS NOT NULL THEN
+    UPDATE wk_parents p SET stripe_customer_test = b.stripe_customer_id FROM wk_billing_accounts b
+      WHERE b.parent_id = p.id AND b.mode = 'test' AND b.stripe_customer_id IS NOT NULL AND p.stripe_customer_test IS NULL;
+    UPDATE wk_parents p SET stripe_customer_live = b.stripe_customer_id FROM wk_billing_accounts b
+      WHERE b.parent_id = p.id AND b.mode = 'live' AND b.stripe_customer_id IS NOT NULL AND p.stripe_customer_live IS NULL;
+  END IF;
+END $$;
+-- The old tables are NOT dropped here: renamed to old_* and left unread, so nothing a production database held (a
+-- partner's code, a lifetime gift, an invoice) is lost before the owner has checked it is in Stripe. The old columns
+-- of wk_parents (promo_id, lifetime_*, vip_*) stay unread likewise. Dropping them is one statement, run by hand once
+-- the owner said so: DROP TABLE old_wk_…; ALTER TABLE wk_parents DROP COLUMN … (billing.md, «Що лишилось у базі»).
+ALTER TABLE wk_parents DROP COLUMN IF EXISTS signup_offer;
+DO $$
+DECLARE
+  t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['wk_billing_accounts', 'wk_billing_invoices', 'wk_billing_consents', 'wk_billing_events', 'wk_offers',
+      'wk_promo_redemptions', 'wk_promo_codes'] LOOP
+    IF to_regclass(t) IS NOT NULL AND to_regclass('old_' || t) IS NULL THEN
+      EXECUTE format('ALTER TABLE %I RENAME TO %I', t, 'old_' || t);
+    END IF;
+  END LOOP;
+END $$;
+CREATE INDEX IF NOT EXISTS wk_parents_stripe_customer_test ON wk_parents (stripe_customer_test);
+CREATE INDEX IF NOT EXISTS wk_parents_stripe_customer_live ON wk_parents (stripe_customer_live);
 
 DELETE FROM wk_visits WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_feedback WHERE created_at < now() - INTERVAL '24 months';

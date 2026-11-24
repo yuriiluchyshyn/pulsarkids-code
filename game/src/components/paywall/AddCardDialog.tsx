@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Stripe, StripeElements } from '@stripe/stripe-js';
 import { ApiError, billingApi, type BillingDetails } from '@/core/account/api/client';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
-import { useT } from '@/core/translator';
+import { useLang, useT } from '@/core/translator';
 import { stripeModule } from './CheckoutStep';
 import { Dialog } from './Dialog';
-import { PAYMENT_ELEMENT_OPTIONS, STRIPE_OPTIONS, stripeAppearance } from './stripeLook';
+import { PAYMENT_ELEMENT_OPTIONS, stripeAppearance, stripeOptions } from './stripeLook';
 import styles from './Paywall.module.css';
 
 /**
@@ -25,6 +25,7 @@ export function AddCardDialog({ token, first, onClose, onDone }: {
   onDone: (details: BillingDetails) => void;
 }) {
   const t = useT();
+  const lang = useLang();
   const fieldRef = useRef<HTMLDivElement>(null);
   const [stripe, setStripe] = useState<Stripe | null>(null);
   const [elements, setElements] = useState<StripeElements | null>(null);
@@ -38,7 +39,7 @@ export function AddCardDialog({ token, first, onClose, onDone }: {
     (async () => {
       const { clientSecret, publishableKey } = await billingApi.setupCard(token);
       const { loadStripe } = await stripeModule();
-      const loaded = await loadStripe(publishableKey ?? '', STRIPE_OPTIONS);
+      const loaded = await loadStripe(publishableKey ?? '', stripeOptions(lang));
       if (gone) return;
       if (!loaded || !fieldRef.current) throw new Error('stripe');
       const made = loaded.elements({ clientSecret, appearance: stripeAppearance() });

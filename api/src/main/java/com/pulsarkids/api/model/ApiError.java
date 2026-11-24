@@ -52,6 +52,10 @@ public enum ApiError {
   INVALID_ADMIN_KEY(401, "invalid_admin_key"),
   BILLING_OFF(503, "billing_off"),
   BILLING_UNREACHABLE(502, "billing_unreachable"),
+  /** A step of deleting an account failed (`AccountErasureService.eraseAll`): the account is still there. */
+  ERASURE_FAILED(502, "erasure_failed"),
+  /** `/api/admin/erasure`: no such step. */
+  INVALID_STEP(400, "invalid_step"),
   INVALID_PLAN(400, "invalid_plan"),
   INVALID_CHILDREN(400, "invalid_children"),
   INVALID_SESSION(400, "invalid_session"),
@@ -70,6 +74,7 @@ public enum ApiError {
   ALREADY_PAID(409, "already_paid"),
   PRICE_CHANGED(409, "price_changed"),
   PAYMENT_FAILED(402, "payment_failed"),
+  CONSENT_REQUIRED(400, "consent_required"),
   CHILDREN_IN_USE(409, "children_in_use"),
   CARD_NOT_FOUND(404, "card_not_found"),
   CARD_REQUIRED(409, "card_required"),

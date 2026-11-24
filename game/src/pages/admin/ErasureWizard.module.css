@@ -1,0 +1,268 @@
+/* The wizard of deleting an account (/admin «Акаунти» → 🗑️). */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: start center;
+  padding: 4vh 12px;
+  overflow-y: auto;
+  background: rgb(15 23 42 / 55%);
+}
+
+.dialog {
+  --ink: #1f2937;
+  --soft: #6b7280;
+  --line: #e5e7eb;
+  width: min(760px, 100%);
+  padding: 18px 20px 20px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.lead {
+  margin: 8px 0 14px;
+  color: var(--soft);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.stepStopped {
+  border-color: #fca5a5;
+  box-shadow: 0 0 0 3px #fee2e2;
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.stepTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.where {
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+.status {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statusPending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.statusDone {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.statusFailed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.statusOff {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.statusRunning {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.what {
+  margin: 6px 0 0 36px;
+  color: var(--soft);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.items {
+  margin: 6px 0 0 36px;
+  padding-left: 16px;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  margin: 6px 0 0 36px;
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+.live,
+.test {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.live {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.test {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.error {
+  margin: 8px 0 0 36px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.manual {
+  margin-top: 4px;
+  color: #7f1d1d;
+  opacity: 0.85;
+}
+
+.stepActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0 36px;
+}
+
+.force,
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.footButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.log {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.log h3 {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+
+.log ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.log time {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.logBad {
+  color: #b91c1c;
+}
+
+/* The admin page's fields are wide; a tick is a tick. */
+.force input,
+.agree input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 1px 0 0;
+  padding: 0;
+}
+
+.force span,
+.agree span {
+  flex: 1;
+  text-align: left;
+}

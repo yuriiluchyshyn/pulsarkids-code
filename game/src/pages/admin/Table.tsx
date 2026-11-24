@@ -10,6 +10,10 @@ export interface Column<Row> {
   render?: (row: Row) => ReactNode;
   /** A column of buttons has nothing to sort by. */
   sortable?: false;
+  /** With `fit`: the column's width (`7rem`, `12%`); none — it takes what is left. */
+  width?: string;
+  /** A class of its header and cells (e.g. hidden on a narrow screen). */
+  className?: string;
 }
 
 interface SortTableProps<Row> {
@@ -20,10 +24,12 @@ interface SortTableProps<Row> {
   /** With it a row opens on a tap and shows this below itself. */
   detail?: (row: Row) => ReactNode;
   rowClass?: (row: Row) => string | undefined;
+  /** The table fits its box: fixed columns, text wraps or is cut, never a scroll sideways. */
+  fit?: boolean;
 }
 
 /** A table whose every column sorts; with `detail`, one whose rows unfold. */
-export function SortTable<Row>({ columns, rows, rowKey, initial, detail, rowClass }: SortTableProps<Row>) {
+export function SortTable<Row>({ columns, rows, rowKey, initial, detail, rowClass, fit }: SortTableProps<Row>) {
   const [sort, setSort] = useState(initial);
   const [open, setOpen] = useState<ReadonlySet<string | number>>(new Set());
   const sorted = useMemo(() => {
@@ -44,18 +50,26 @@ export function SortTable<Row>({ columns, rows, rowKey, initial, detail, rowClas
     });
 
   return (
-    <div className={styles.gamesScroll}>
-      <table className={styles.dataTable}>
+    <div className={fit ? styles.fitBox : styles.gamesScroll}>
+      <table className={fit ? `${styles.dataTable} ${styles.fitTable}` : styles.dataTable}>
+        {fit && (
+          <colgroup>
+            {detail && <col className={styles.foldCol} />}
+            {columns.map((column) => (
+              <col key={column.id} className={column.className} style={column.width ? { width: column.width } : undefined} />
+            ))}
+          </colgroup>
+        )}
         <thead>
           <tr>
             {detail && <th aria-label="Розгорнути" />}
             {columns.map((column) =>
               column.sortable === false ? (
-                <th key={column.id} className={styles.plainTh}>
+                <th key={column.id} className={[styles.plainTh, column.className].filter(Boolean).join(' ')}>
                   {column.label}
                 </th>
               ) : (
-                <th key={column.id} aria-sort={sort.by === column.id ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
+                <th key={column.id} className={column.className} aria-sort={sort.by === column.id ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
                   <button type="button" className={styles.sortBtn} onClick={() => setSort((now) => ({ by: column.id, desc: now.by === column.id ? !now.desc : true }))}>
                     {column.label}
                     <span aria-hidden>{sort.by === column.id ? (sort.desc ? ' ▼' : ' ▲') : ''}</span>
@@ -82,7 +96,7 @@ export function SortTable<Row>({ columns, rows, rowKey, initial, detail, rowClas
                     </td>
                   )}
                   {columns.map((column) => (
-                    <td key={column.id}>{column.render ? column.render(row) : column.value(row)}</td>
+                    <td key={column.id} className={column.className}>{column.render ? column.render(row) : column.value(row)}</td>
                   ))}
                 </tr>
                 {shown && (

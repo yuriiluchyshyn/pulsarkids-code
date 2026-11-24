@@ -266,7 +266,7 @@
     "signInOrUp": "Zaloguj się lub zarejestruj",
     "redirecting": "Przechodzimy na stronę logowania…",
     "promo": {
-      "vip": "✨ Aktywowano zaproszenie partnerskie {code} — bezpłatna rejestracja i dożywotni dostęp VIP!",
+      "lifetime": "✨ Aktywowano zaproszenie partnerskie {code} — bezpłatna rejestracja i pełny dostęp, za darmo na zawsze!",
       "code": "🎟️ Kod promocyjny {code} zostanie przypisany do Twojego konta przy rejestracji.",
       "invalid": "Kod promocyjny {code} nie jest już aktywny — ale możesz zarejestrować się jak zwykle.",
       "continue": "Dalej"
@@ -791,7 +791,7 @@
       "hint": "Masz kod promocyjny od partnera Pulsar Kids? Wpisz go tutaj, a zostanie przypisany do Twojego konta.",
       "placeholder": "KOD",
       "apply": "Zastosuj",
-      "vip": "✨ Gotowe! Twoje konto ma teraz dożywotni dostęp VIP.",
+      "lifetime": "✨ Gotowe! Twoje konto jest teraz bezpłatne na zawsze.",
       "ok": "✅ Kod promocyjny zastosowany.",
       "failed": "Ten kod nie zadziałał: jest nieaktywny lub wykorzystany albo konto ma już kod promocyjny."
     },
@@ -804,6 +804,22 @@
       "title": "🌍 Kraj rodziny",
       "hint": "Kraj, w którym mieszkacie. Gry wcześniej pokazują jego „swoje” morza, rzeki i miejsca — każdemu dziecku, któremu w panelu nie wybrano innego kraju.",
       "none": "Nie podano"
+    },
+    "wanted": {
+      "ready": "Wybrano grę „{game}”. Otwórz ją dla dziecka — może od razu zacząć grać.",
+      "addChild": "Wybrano grę „{game}”. Utwórz poniżej profil dziecka, a gra od razu się otworzy.",
+      "open": "Otwórz grę",
+      "dismiss": "Nie teraz"
+    },
+    "wizard": {
+      "title": "Utwórzmy profil dziecka",
+      "text": "Aby dziecko mogło grać, utwórz dla niego profil: imię, nick do logowania i, jeśli chcesz, PIN. To zajmie minutę.",
+      "step1": "Imię dziecka — tak gra będzie się do niego zwracać.",
+      "step2": "Nick — nim dziecko loguje się do gry.",
+      "step3": "PIN — 3–4 cyfry, żeby nikt inny nie wszedł.",
+      "create": "Utwórz",
+      "skip": "Pomiń",
+      "never": "Nie pokazuj więcej"
     }
   },
   "cm": {
@@ -830,7 +846,28 @@
     "createFailed": "Profil nie został utworzony. Sprawdź połączenie i spróbuj ponownie.",
     "removeTitle": "Usunąć dziecko?",
     "removeHint": "Wszystkie postępy tego profilu zostaną utracone. Tej czynności nie można cofnąć.",
-    "removeYes": "Tak, usuń"
+    "removeYes": "Tak, usuń",
+    "noPlan": {
+      "title": "Jeszcze jeden krok — i przygoda dziecka się zaczyna",
+      "lead": "Wybierz plan — profil dziecka będzie gotowy w minutę.",
+      "familyTitle": {
+        "one": "{count} dziecko w jednym planie",
+        "few": "{count} dzieci w jednym planie",
+        "many": "{count} dzieci w jednym planie",
+        "other": "{count} dziecka w jednym planie"
+      },
+      "familyText": "Każde z własnym profilem i ścieżką, bez limitu 15 minut.",
+      "trial": {
+        "one": "{count} dzień za darmo",
+        "few": "{count} dni za darmo",
+        "many": "{count} dni za darmo",
+        "other": "{count} dnia za darmo"
+      },
+      "freeTitle": "Zacznij za darmo",
+      "freeText": "Jedno dziecko, kilka minut dziennie — i więcej, gdy gra stanie się nawykiem.",
+      "note": "Plan możesz zmienić lub anulować w każdej chwili w panelu rodzica.",
+      "button": "Wybierz plan"
+    }
   },
   "game": {
     "tasksDone": {
@@ -1220,7 +1257,11 @@
         "few": "{count} dni za darmo",
         "many": "{count} dni za darmo",
         "other": "{count} dnia za darmo"
-      }
+      },
+      "introFirst": "pierwszy miesiąc",
+      "introThen": "potem {price} miesięcznie",
+      "includes": "Co obejmuje",
+      "plus": "Wszystko z planu „{name}”, a także:"
     },
     "days": {
       "one": "{count} dzień",
@@ -1250,12 +1291,18 @@
       "promoApply": "Zastosuj",
       "promoRemove": "Usuń",
       "promoInvalid": "Niestety, Twoja oferta nie jest aktywna",
-      "pay": "Rozpocznij przygodę",
+      "pay": "Zamawiam z obowiązkiem zapłaty",
       "paying": "Przetwarzam płatność…",
       "secure": "🔒 Płatność przez Stripe: dane karty nie trafiają do Pulsar Kids. Anulować można w każdej chwili w panelu rodzica.",
       "loading": "Przygotowuję płatność…",
       "error": "Nie udało się teraz otworzyć płatności. Spróbuj ponownie za minutę.",
-      "authorize": "Zamawiając subskrypcję, pozwalasz Pulsar Kids obciążać tę kartę opłatą za wybrany plan, dopóki jej nie anulujesz."
+      "authorize": "Zamawiając subskrypcję, pozwalasz Pulsar Kids obciążać tę kartę opłatą za wybrany plan, dopóki jej nie anulujesz.",
+      "consentBefore": "Akceptuję ",
+      "consentTerms": "Regulamin",
+      "consentAnd": " i ",
+      "consentPrivacy": "Politykę prywatności",
+      "consentAfter": " oraz proszę o rozpoczęcie świadczenia usługi od razu. Rozumiem, że subskrypcja odnawia się automatycznie, dopóki jej nie anuluję, a w razie odstąpienia od umowy w ciągu 14 dni płacę tylko za czas, w którym usługa była już świadczona.",
+      "introLine": "Pierwszy miesiąc −{percent}%"
     },
     "done": {
       "title": "Przygoda się zaczęła! 🚀",
@@ -1278,6 +1325,7 @@
       "gift": "{name} działa jako prezent — bez płatności.",
       "giftCode": "Kod: {code}",
       "upgrade": "Przejdź na {name}",
+      "upgradeWhy": "Przejdź na plan {name} i zyskaj więcej dla siebie i dziecka: sam ustawiasz czas gry, więcej dzieci, rodzinne cele i cotygodniowy list o postępach.",
       "choose": "Wybierz plan",
       "addChild": "Dodaj dziecko",
       "period": "Płatność: {period}",
@@ -1286,7 +1334,8 @@
       "resume": "Wznów subskrypcję",
       "manage": "Zarządzaj subskrypcją",
       "saved": "✓ Zmieniono",
-      "confirmPeriod": "Zmienić częstotliwość płatności? Niewykorzystane dni Stripe uwzględni w następnej fakturze."
+      "confirmPeriod": "Zmienić częstotliwość płatności? Niewykorzystane dni Stripe uwzględni w następnej fakturze.",
+      "founder": "Jesteś z Pulsar Kids od samego początku, więc wszystko jest dla Ciebie bezpłatne na zawsze: każda gra, dowolna liczba dzieci, bez płatności i limitów. Dziękujemy!"
     },
     "dialog": {
       "cancel": "Anuluj"
@@ -1321,11 +1370,14 @@
     "lock": {
       "goals": "Rodzinne cele — nagrody za zebrane dla każdego dziecka — są w planie {paid}.",
       "time": "Czas ekranowy w Twoim planie jest ustalony: {minutes} dziennie. Można go zmienić w planie {paid}.",
-      "see": "Zobacz plany"
+      "see": "Zobacz plany",
+      "digest": "Cotygodniowy list o postępach dzieci jest w planie {paid}."
     },
     "manage": {
       "title": "Zarządzanie subskrypcją",
       "current": "Obecna subskrypcja",
+      "includes": "Co obejmuje plan",
+      "notIncluded": "Tylko w planie {name}",
       "kidsTitle": "Dzieci w planie",
       "kidsLine": "W planie: {places}; profili dzieci: {profiles}.",
       "removeChild": "Usuń dziecko",
@@ -1412,7 +1464,8 @@
       "removeButton": "Usuń",
       "remove": "Usunąć kartę {card}?",
       "removeDefault": "Usunąć kartę {card}? Subskrypcję będzie odtąd opłacać Twoja inna karta.",
-      "removeYes": "Tak, usuń"
+      "removeYes": "Tak, usuń",
+      "update": "Zaktualizuj kartę"
     },
     "now": {
       "status": {
@@ -1434,7 +1487,9 @@
       "perDay": "Gra dziennie",
       "noBilling": "Bez danych płatniczych — karta nie jest potrzebna.",
       "noneText": "Wybierz plan, aby otworzyć grę dla całej rodziny.",
-      "choose": "Wybierz plan"
+      "choose": "Wybierz plan",
+      "founderLabel": "Z nami od początku",
+      "founder": "Bezpłatnie na zawsze, bez limitów. Dziękujemy!"
     }
   },
   "quick": {

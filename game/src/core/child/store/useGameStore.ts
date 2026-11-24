@@ -274,6 +274,10 @@ export interface PersistableState {
   parentLang: LangCode | null;
   /** The family's country: where the account signed up from (`GeoIp`) until the parent sets it in the account's settings; `null` — unknown. */
   parentCountry?: string | null;
+  /** The parent ticked «never show again» in the first child's wizard — the account's own setting, kept by the server (`PUT /api/state/prefs`). */
+  childWizardOff?: boolean;
+  /** How many times the parent has signed in (the server's count; read only) — the cabinet's own windows wait for the second. */
+  logins?: number;
 }
 
 export interface GameState extends ActiveChildView, PersistableState {
@@ -380,6 +384,8 @@ export interface GameState extends ActiveChildView, PersistableState {
   setParentLang: (lang: LangCode) => void;
   /** The family's country (ISO alpha-2, lower case), set in the account's settings; `null` — not set. */
   setParentCountry: (country: string | null) => void;
+  /** The first child's wizard: «never show again» (the server is told by the wizard itself). */
+  setChildWizardOff: (off: boolean) => void;
 
   /** Replace the save with server-loaded data layered over defaults. */
   hydrate: (data: Partial<PersistableState> | Record<string, unknown>) => void;
@@ -780,7 +786,14 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
       typeof d.activeChildId === 'string' && ids.has(d.activeChildId)
         ? d.activeChildId
         : (children[0]?.id ?? null);
-    return { children, activeChildId, parentLang: isLang(d.parentLang) ? d.parentLang : null, parentCountry: typeof d.parentCountry === 'string' ? d.parentCountry : null };
+    return {
+      children,
+      activeChildId,
+      parentLang: isLang(d.parentLang) ? d.parentLang : null,
+      parentCountry: typeof d.parentCountry === 'string' ? d.parentCountry : null,
+      childWizardOff: d.childWizardOff === true,
+      logins: typeof d.logins === 'number' ? d.logins : 0,
+    };
   }
 
   // Legacy single-child blob → wrap into one child, keep it active.
@@ -794,7 +807,7 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
 
 /** Extract just the persistable save from the live store (for syncing). */
 export function selectPersistable(s: GameState): PersistableState {
-  return { children: s.children, activeChildId: s.activeChildId, parentLang: s.parentLang, parentCountry: s.parentCountry ?? null };
+  return { children: s.children, activeChildId: s.activeChildId, parentLang: s.parentLang, parentCountry: s.parentCountry ?? null, childWizardOff: s.childWizardOff === true };
 }
 
 /** Is a nickname already used by another child in THIS account? */
@@ -1206,6 +1219,7 @@ export const useGameStore = create<GameState>()((set) => ({
 
   setParentLang: (lang) => set(() => ({ parentLang: lang })),
   setParentCountry: (country) => set(() => ({ parentCountry: country })),
+  setChildWizardOff: (off) => set(() => ({ childWizardOff: off })),
 
   hydrate: (data) =>
     set(() => {

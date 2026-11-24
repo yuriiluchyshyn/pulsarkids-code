@@ -4,16 +4,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.model.ApiError;
+import com.pulsarkids.api.model.PromoReward;
 import com.pulsarkids.api.promo.PromoFields;
-import com.pulsarkids.api.promo.model.PromoReward;
+import com.pulsarkids.api.promo.PromoRoutes;
+import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.web.ApiController;
 import com.pulsarkids.api.web.HttpError;
 import com.pulsarkids.api.web.Requests;
 import jakarta.servlet.http.HttpServletRequest;
-import com.pulsarkids.api.promo.PromoRoutes;
-import com.pulsarkids.api.promo.data.PromoCode;
-import com.pulsarkids.api.promo.service.PromoService;
-import com.pulsarkids.api.web.ApiController;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,31 +22,33 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Public: can this promo code be taken now? → GET /api/promo?code=OLENA_VIP → { code, valid, reward }
- * The parents' sign-in page asks it to show its banner («✨ partner's invitation…»). It says nothing else of the
- * code (not who it is for, nor how many have taken it).
+ * A partner's code is a promotion code of Stripe (made there alone — the owner, 2026-11-24).
+ *
+ * Public: can this code be taken now? → GET /api/promo?code=OLENA_FREE → { code, valid, reward }
+ * The parents' sign-in page asks it to show its banner («✨ partner's invitation…»). It says nothing else of the code
+ * (not who it is for, nor how many have taken it — that is Stripe's count).
  *
  * A parent's session: take a code typed in the cabinet → POST /api/promo { code } → { promo: reward | null }
- * (null — the code cannot be taken, or the account has taken one already). 403 `parent_only` for a child's session.
+ * (null — Stripe has no such usable code). 403 `parent_only` for a child's session.
  */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(PromoRoutes.CHECK)
 public class PromoController extends ApiController {
-  private final PromoService promos;
+  private final SubscriptionService subscriptions;
   private final HttpServletRequest request;
 
   @GetMapping
   public ResponseEntity<Object> check(@RequestParam(name = PromoFields.CODE, required = false) String code) {
-    Optional<PromoCode> found = promos.takeable(code);
-    return ok(PromoFields.CODE, found.map(PromoCode::getCode).orElse(null), PromoFields.VALID, found.isPresent(), PromoFields.REWARD, found.map(PromoCode::getReward).orElse(null));
+    SubscriptionService.CodeView found = subscriptions.codeView(code);
+    return ok(PromoFields.CODE, found == null ? null : found.code(), PromoFields.VALID, found != null, PromoFields.REWARD, found == null ? null : found.reward().wire());
   }
 
   @PostMapping
   public ResponseEntity<Object> take(@RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
-    PromoReward reward = promos.redeem((int) user.id(), Json.text(Json.at(body, PromoFields.CODE)), false);
+    PromoReward reward = subscriptions.takeCode((int) user.id(), user.email(), Json.text(Json.at(body, PromoFields.CODE)), Requests.country(request), messages.lang());
     return ok(PromoFields.PROMO, reward == null ? null : reward.wire());
   }
 }

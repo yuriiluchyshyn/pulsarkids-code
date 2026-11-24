@@ -96,43 +96,49 @@ class RulesTest {
     assertEquals(Catalog.Refusal.NO_PRICE, Catalog.order(view, "pulsar_family_pro", "EU", BillingPeriod.YEAR, 3).refusal(), "no extra-child price in EU here");
     assertEquals(Catalog.Refusal.NO_PLAN, Catalog.order(view, "pulsar_basic", "UA", BillingPeriod.MONTH, 2).refusal(), "the free plan is not bought");
     assertEquals(Catalog.Refusal.NO_PLAN, Catalog.order(view, "other", "US", BillingPeriod.MONTH, 2).refusal(), "not ours");
+    assertNull(three.introCouponId(), "no start discount unless the product names one");
+  }
+
+  @Test
+  void aNewMonthlySubscriptionStartsWithThePlansDiscountWhenStripeHasItsCouponValid() {
+    Catalog.Product pro = new Catalog.Product("pulsar_family_pro", "Family", true,
+        Map.of("app", "pulsar-kids", "kind", "paid", "order", "2", "children_included", "2", "intro_coupon_month", "FIRST_MONTH_30"), List.of());
+    List<Catalog.Price> prices = List.of(
+        new Catalog.Price("m", "pulsar_family_pro", "pln", "month", 2999, true, Map.of("region", "PL", "countries", "PL"), "inclusive"),
+        new Catalog.Price("y", "pulsar_family_pro", "pln", "year", 29988, true, Map.of("region", "PL", "countries", "PL"), "inclusive"));
+    assertEquals(List.of("FIRST_MONTH_30"), Catalog.introCouponIds(List.of(pro)));
+
+    Catalog.View view = Catalog.build(List.of(pro), prices, Map.of("FIRST_MONTH_30", new Catalog.Coupon("FIRST_MONTH_30", 30, 1, true)));
+    assertEquals("FIRST_MONTH_30", Catalog.order(view, "pulsar_family_pro", "PL", BillingPeriod.MONTH, 2).order().introCouponId());
+    assertNull(Catalog.order(view, "pulsar_family_pro", "PL", BillingPeriod.YEAR, 2).order().introCouponId(), "the year has none");
+    assertEquals(Map.of("month", Map.of("percent", 30.0, "months", 1)), view.plans().get(0).get("intro"), "the cards are told it");
+
+    // A coupon the owner let run out (or deleted) is neither applied nor shown.
+    Catalog.View spent = Catalog.build(List.of(pro), prices, Map.of("FIRST_MONTH_30", new Catalog.Coupon("FIRST_MONTH_30", 30, 1, false)));
+    assertNull(Catalog.order(spent, "pulsar_family_pro", "PL", BillingPeriod.MONTH, 2).order().introCouponId());
+    assertEquals(Map.of(), spent.plans().get(0).get("intro"));
+    assertNull(Catalog.order(Catalog.build(List.of(pro), prices), "pulsar_family_pro", "PL", BillingPeriod.MONTH, 2).order().introCouponId(), "nor one Stripe does not have");
   }
 
   // ---- the plan of an account ------------------------------------------------
 
   @Test
-  void anAccountHasWhatItChoseWhatItPaysForOrWhatItWasGiven() {
-    assertEquals(Access.NONE, Plans.accessOf(null, null, null));
-    assertEquals(Access.FREE, Plans.accessOf("free", null, null));
-    assertEquals(Access.FAMILY, Plans.accessOf("paid", "trialing", null));
-    assertEquals(Access.FAMILY, Plans.accessOf("paid", "past_due", null), "a payment being retried keeps Family");
-    assertEquals(Access.FREE, Plans.accessOf("paid", "canceled", null), "an ended subscription falls back to the free plan");
-    assertEquals(Access.GIFT, Plans.accessOf(null, null, "admin"));
+  void aPlanIsAskedForAndACouponIsReadAsStripeSaysIt() {
     // The plan is asked for from the second sign-in, only in the paid mode, only of who has none.
     assertFalse(Plans.mustChoose(true, Access.NONE, 1));
     assertTrue(Plans.mustChoose(true, Access.NONE, 2));
     assertFalse(Plans.mustChoose(false, Access.NONE, 5));
     assertFalse(Plans.mustChoose(true, Access.FREE, 5));
-    // A coupon is a gift only when it takes everything, for ever.
+    // A coupon is Family for nothing for ever only when it takes everything, for ever.
     assertTrue(Plans.freeForever(new java.math.BigDecimal("100"), "forever"));
     assertFalse(Plans.freeForever(new java.math.BigDecimal("100"), "repeating"));
     assertFalse(Plans.freeForever(new java.math.BigDecimal("70"), "forever"));
-    assertEquals("promo:promo_123", Plans.gift(GiftSource.PROMO, "promo_123"));
-    assertEquals(GiftSource.PROMO, Plans.giftSource("promo:promo_123"));
-    assertEquals("promo_123", Plans.giftCodeId("promo:promo_123"));
-    assertEquals(GiftSource.ADMIN, Plans.giftSource("admin"));
-    assertNull(Plans.giftCodeId("admin"));
-    // An offer's 100 % code is a gift for as long as its coupon lasts; one of a single invoice cannot be.
     assertTrue(Plans.fullDiscount(new java.math.BigDecimal("100.0")));
     assertFalse(Plans.fullDiscount(new java.math.BigDecimal("99")));
-    java.time.Instant now = java.time.Instant.parse("2026-01-31T10:00:00Z");
-    assertEquals(java.time.Instant.MAX, Plans.giftEnd("forever", null, now));
-    assertEquals(java.time.Instant.parse("2026-04-30T10:00:00Z"), Plans.giftEnd("repeating", 3L, now));
-    assertNull(Plans.giftEnd("once", null, now));
-    assertNull(Plans.giftEnd("repeating", null, now));
-    assertFalse(Plans.giftEnded(null, now));
-    assertTrue(Plans.giftEnded(now, now));
-    assertFalse(Plans.giftEnded(now.plusSeconds(1), now));
+    // What a link carries is a code only when it looks like one.
+    assertTrue(Plans.isCode("FREE-QE6VY9"));
+    assertFalse(Plans.isCode("<script>"));
+    assertFalse(Plans.isCode("a"));
   }
 
   // ---- who is here now ---------------------------------------------------------

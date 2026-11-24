@@ -328,7 +328,7 @@ footer {
 .card .icon .icon-galaxy {
   display: block;
 }
-/* A card's drawn thing of space (`build/featureIcons.ts`) — never a planet: those are the galaxies'. */
+/* A card's drawn thing of space (`packages/brand/featureIcons.ts`) — never a planet: those are the galaxies'. */
 .icon-feature {
   width: 1.7em;
   height: 1.7em;
@@ -336,4 +336,10 @@ footer {
 }
 .card .icon .icon-feature {
   display: block;
+}
+
+/* «Знайомо?» (`#pains`): the way to an account right under the parents' worries. */
+.pains-cta {
+  justify-content: center;
+  margin-top: 28px;
 }

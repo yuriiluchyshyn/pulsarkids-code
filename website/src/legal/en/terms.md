@@ -15,7 +15,8 @@ Contact, including the single point of contact for users and authorities under t
 - Pulsar Kids is a set of learning games for children aged 4–10, played in a web browser.
 - The trial game is one level, played without an account; nothing collected in it is saved.
 - With an account a parent adds profiles for their children, sets screen time and follows progress; a child's progress is saved.
-- Pulsar Kids is completely free of charge: all games, the parents’ account, children’s profiles and saved progress, with no payment, no subscription, no in-app purchases and no third-party advertising.
+- The service has two plans: the free **Basic** plan and the paid **Family** plan (a subscription). What each plan gives and what Family costs in the parent's country are shown on the site's prices page and in the parents' area before paying. There are no in-app purchases and no third-party advertising.
+- Families whose account was created before Pulsar Kids introduced payments use the service free of charge and without plan limits for ever.
 
 ## 3. What is needed to use it
 
@@ -45,27 +46,41 @@ The games, texts, drawings, sounds and code belong to Pulsar Kids or are used un
 - Games and features may be added, changed or removed. A change that makes the service materially worse for a family is announced in advance.
 - Pulsar Kids is liable for damage it causes as the law provides. Nothing in these terms limits the rights a consumer has under mandatory law.
 
-## 8. Ending the contract
+## 8. Plans, subscription and payment
+
+- The **Basic plan** is free and has no end date. It has the limits stated on the prices page (including the number of children's profiles and the play time per day).
+- **Family** is a subscription that renews automatically every month or every year, depending on the period chosen, until the parent cancels it. The price, the tax and the date of the charge are shown before paying. The price may include VAT or (in the USA) sales tax added on top.
+- A first subscription may begin with a **free trial**. Its length is shown before paying, and nothing is charged until it ends. Pulsar Kids sends a reminder a few days before the first charge.
+- Payments are taken by Stripe. Card details are typed into Stripe's window and never reach Pulsar Kids. After each payment the parent receives an invoice by email.
+- Before paying, the parent confirms that they accept these terms and ask for the service to begin at once. Ordering with the button «Order with obligation to pay» means an obligation to pay.
+- The **subscription can be cancelled** at any time in the parents' area. It runs until the end of the paid period, after which the account moves to the Basic plan. Children's progress is kept.
+- The number of children in the plan and the billing period can be changed in the parents' area. A top-up for extra children is prorated to the days left and shown before it is confirmed.
+- If a renewal cannot be charged, Pulsar Kids says so by email. Stripe tries again, and Family keeps working meanwhile. If the payment never comes, the subscription ends and the account moves to the Basic plan.
+- **Right of withdrawal.** A consumer may withdraw from the subscription contract within 14 days of making it, without giving a reason, by writing to [{{operator.email}}](mailto:{{operator.email}}). Because the service began at once at the parent's request, what was paid is refunded less a part proportionate to the time the service was already provided. During a free trial nothing has been paid, so cancelling the subscription is enough.
+- Deleting the account cancels the subscription at once. Unused time is not refunded, except as described in the previous point.
+- Parents with a subscription are told of a price change by email at least 30 days before the next charge at the new price. A parent who does not accept it can cancel the subscription before that date.
+
+## 9. Ending the contract
 
 - A parent can end the contract at any time, with no reason and at no cost, by deleting the account in the parents' area or by writing to [{{operator.email}}](mailto:{{operator.email}}).
 - A consumer also has the statutory right to withdraw from a contract made at a distance within 14 days without giving a reason; deleting the account or sending a message to the address above is enough.
 - Pulsar Kids may suspend or close an account that seriously breaks section 5, after telling the parent why, unless the law or security requires acting at once.
 - If the service is closed, parents with an account are told by email at least 30 days ahead.
 
-## 9. Complaints
+## 10. Complaints
 
 A complaint about the service is sent to [{{operator.email}}](mailto:{{operator.email}}) with a description of the problem. It is answered within 14 days.
 
 A consumer may use out-of-court ways of settling a dispute — in Poland, for example, a municipal or district consumer ombudsman or mediation at the Trade Inspection (information: [uokik.gov.pl](https://uokik.gov.pl)). Pulsar Kids is not obliged to take part in such proceedings and decides case by case.
 
-## 10. Personal data
+## 11. Personal data
 
 How personal data is processed is described in the [privacy policy]({{privacy}}).
 
-## 11. Changes to the terms
+## 12. Changes to the terms
 
 The terms may change for an important reason: a change in the law or in how the service works. Parents with an account are told by email or in the parents' area at least 14 days before a change takes effect; a parent who does not accept it can delete the account.
 
-## 12. Law and courts
+## 13. Law and courts
 
 The contract is governed by Polish law. A consumer who lives in another country keeps the protection of the mandatory rules of that country, and may bring a case before the courts of their own place of residence.

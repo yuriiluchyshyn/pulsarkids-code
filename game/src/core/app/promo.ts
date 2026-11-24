@@ -1,6 +1,6 @@
 /**
  * The owner's promo code a parent came with — `?promo=CODE` of a partner's link
- * (`parents.…/parent-login?promo=OLENA_VIP`, or the old `/register?promo=…`), or
+ * (`parents.…/parent-login?promo=OLENA_FREE`, or the old `/register?promo=…`), or
  * typed on the sign-in page. Kept on the device past the trip to Auth0 (like the
  * offer and the source) and sent with the sign-in (`POST /api/auth/login { promo }`),
  * which takes it for an account that has none (backend `promo/`). Dropped once a

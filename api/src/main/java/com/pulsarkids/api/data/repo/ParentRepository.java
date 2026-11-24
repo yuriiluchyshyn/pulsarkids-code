@@ -10,6 +10,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ParentRepository extends JpaRepository<Parent, Integer> {
+  /** The account of a Stripe customer of the sandbox, or of real money. */
+  Optional<Parent> findFirstByStripeCustomerTest(String customerId);
+
+  Optional<Parent> findFirstByStripeCustomerLive(String customerId);
+
+  /** The accounts made before a moment — the founders, here before paying was first switched on. */
+  List<Parent> findAllByCreatedAtBefore(java.time.Instant at);
+
   /** The account that owns this mailbox, however the address was typed: by its key first, by the address as stored otherwise. */
   @Query(
       value = "SELECT * FROM wk_parents WHERE email_key = :key OR email = :email ORDER BY (email_key = :key) DESC, id LIMIT 1",
@@ -56,6 +64,47 @@ public interface ParentRepository extends JpaRepository<Parent, Integer> {
   @Modifying
   @Query("UPDATE Parent p SET p.logins = p.logins + 1 WHERE p.id = :id")
   int countLogin(@Param("id") Integer id);
+
+  // What of a deleted account the tables would keep after the cascade from wk_parents (`AccountService.deleteParent`):
+  // the account's letters and its address. Native SQL, so the data layer needs no module of mail or referrals.
+
+  /** The journal of letters («📬 Пошта»): every letter to or from the account or its address. */
+  @Modifying
+  @Query(value = "DELETE FROM wk_mail_log WHERE parent_id = :id OR address = :address", nativeQuery = true)
+  int forgetLetters(@Param("id") Integer id, @Param("address") String address);
+
+  /** The worksheets' mailing list («📩 Аркуші: пошта»): the mailbox, however its address was typed. */
+  @Modifying
+  @Query(value = "DELETE FROM wk_sheet_leads WHERE email_key = :key OR lower(email) = :address", nativeQuery = true)
+  int forgetSheetLead(@Param("key") String key, @Param("address") String address);
+
+  /** Invitations sent TO the account by other families keep their row (the inviter's gift), not the address and name. */
+  @Modifying
+  @Query(
+      value = "UPDATE wk_referrals SET recipient_email = NULL, recipient_name = NULL "
+          + "WHERE invited_parent_id = :id OR lower(recipient_email) = :address",
+      nativeQuery = true)
+  int forgetInvitations(@Param("id") Integer id, @Param("address") String address);
+
+  @Query(value = "SELECT COUNT(*) FROM wk_mail_log WHERE parent_id = :id OR address = :address", nativeQuery = true)
+  long countLetters(@Param("id") Integer id, @Param("address") String address);
+
+  @Query(value = "SELECT COUNT(*) FROM wk_sheet_leads WHERE email_key = :key OR lower(email) = :address", nativeQuery = true)
+  long countSheetLeads(@Param("key") String key, @Param("address") String address);
+
+  @Query(
+      value = "SELECT COUNT(*) FROM wk_referrals WHERE (invited_parent_id = :id OR lower(recipient_email) = :address) "
+          + "AND (recipient_email IS NOT NULL OR recipient_name IS NOT NULL)",
+      nativeQuery = true)
+  long countInvitations(@Param("id") Integer id, @Param("address") String address);
+
+  /** What goes with the account by the cascade: [children, letters waiting in the outbox, weeks of digests]. */
+  @Query(
+      value = "SELECT (SELECT COUNT(*) FROM wk_children WHERE parent_id = :id), "
+          + "(SELECT COUNT(*) FROM wk_mail_outbox WHERE parent_id = :id AND status = 'pending'), "
+          + "(SELECT COUNT(*) FROM wk_digest_log WHERE parent_id = :id)",
+      nativeQuery = true)
+  List<Object[]> cascadeOf(@Param("id") Integer id);
 
   /** Accounts each link has brought: [signup_link, count]. */
   @Query("SELECT p.signupLink, COUNT(p) FROM Parent p WHERE p.signupLink IS NOT NULL GROUP BY p.signupLink")

@@ -6,8 +6,6 @@ import { AccountsPage } from './AccountsPage';
 import { FeedbackPage } from './FeedbackPage';
 import { LeadsPage } from './LeadsPage';
 import { LinksPage } from './LinksPage';
-import { OffersPage } from './OffersPage';
-import { PromoCodesPage } from './PromoCodesPage';
 import { MailboxPage } from './MailboxPage';
 import { ReferralsPage } from './ReferralsPage';
 import { ReportsPage } from './ReportsPage';
@@ -24,8 +22,6 @@ import styles from './Admin.module.css';
  *   /admin           accounts, children and their progress
  *   /admin/feedback  letters from the public site, and the answers to them
  *   /admin/links     every link the owner hands out, and who came by them
- *   /admin/offers    Stripe promotion codes as offers: how many children, whether a card is asked, and their links
- *   /admin/promocodes the owner's own promo codes and partners' links (lifetime VIP), and who came with each
  *   /admin/referrals «Запрошення»: every invitation of «Подарунки друзів» and where it is now
  *   /admin/mail      «Пошта»: every letter sent and received, as conversations per address, with answers; `…/outbox` — the queue
  *   /admin/reports   what is only read: where accounts come from (campaigns); `…/games` — the summary of every game
@@ -96,8 +92,8 @@ export function AdminPage() {
         <Route path="feedback" element={<FeedbackPage adminKey={adminKey} />} />
         <Route path="leads" element={<LeadsPage adminKey={adminKey} />} />
         <Route path="links" element={<LinksPage adminKey={adminKey} />} />
-        <Route path="offers" element={<OffersPage adminKey={adminKey} />} />
-        <Route path="promocodes" element={<PromoCodesPage adminKey={adminKey} />} />
+        <Route path="offers" element={<Navigate to="/admin" replace />} />
+        <Route path="promocodes" element={<Navigate to="/admin" replace />} />
         <Route path="mail/*" element={<MailboxPage adminKey={adminKey} />} />
         <Route path="referrals" element={<ReferralsPage adminKey={adminKey} />} />
         <Route path="reports/*" element={<ReportsPage adminKey={adminKey} />} />

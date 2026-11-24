@@ -56,11 +56,13 @@ public class Parent {
   private boolean marketingEmails = true;
   /** The parent's IANA time zone as the browser tells it; NULL — not known yet. */
   private String timeZone;
+  /** The parent ticked «never show again» in the first child's wizard (`first-child-wizard.feature`). */
+  private boolean childWizardOff;
 
-  /** Family for ever, whatever the plan (a partner's VIP promo code); see `promo/`. */
-  private boolean lifetimeVip;
-  /** The promo code that made the account a lifetime VIP. */
-  private Integer vipPromoId;
-  /** The promo code the account came with (attribution); NULL — none. */
-  private Integer promoId;
+  /**
+   * The account's customer in Stripe on each side (the sandbox, real money) — the ONLY thing about paying kept here:
+   * the plan, the gifts, the codes, the cards and the invoices are Stripe's (`SubscriptionService`). NULL — none yet.
+   */
+  private String stripeCustomerTest;
+  private String stripeCustomerLive;
 }

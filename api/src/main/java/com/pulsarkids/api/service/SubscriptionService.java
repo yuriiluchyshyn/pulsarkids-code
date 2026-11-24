@@ -1,20 +1,17 @@
 package com.pulsarkids.api.service;
 
-import com.pulsarkids.api.mail.model.MailKind;
-import com.pulsarkids.api.mail.service.MailSender;
 import com.pulsarkids.api.core.Billing;
 import com.pulsarkids.api.core.Catalog;
+import com.pulsarkids.api.core.Consoles;
 import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Mail;
+import com.pulsarkids.api.core.PlanPerks;
 import com.pulsarkids.api.core.Plans;
 import com.pulsarkids.api.core.ScreenTime;
-import com.pulsarkids.api.data.entity.BillingAccount;
-import com.pulsarkids.api.data.entity.Offer;
 import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.BillingAccountRepository;
 import com.pulsarkids.api.data.repo.ChildRepository;
-import com.pulsarkids.api.data.repo.OfferRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.service.MailSender;
 import com.pulsarkids.api.model.Access;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingMode;
@@ -23,15 +20,17 @@ import com.pulsarkids.api.model.Defaults;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.GiftSource;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.PlanChoice;
 import com.pulsarkids.api.model.PlanKind;
+import com.pulsarkids.api.model.PromoReward;
 import com.pulsarkids.api.model.Text;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.web.HttpError;
 import com.stripe.exception.CardException;
+import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Coupon;
 import com.stripe.model.Customer;
+import com.stripe.model.Discount;
 import com.stripe.model.Invoice;
 import com.stripe.model.InvoiceLineItem;
 import com.stripe.model.PaymentMethod;
@@ -41,14 +40,18 @@ import com.stripe.model.Subscription;
 import com.stripe.model.SubscriptionItem;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.CustomerCreateParams;
+import com.stripe.param.CustomerListParams;
 import com.stripe.param.CustomerRetrieveParams;
 import com.stripe.param.CustomerUpdateParams;
 import com.stripe.param.InvoiceCreatePreviewParams;
 import com.stripe.param.InvoiceListParams;
+import com.stripe.param.InvoicePayParams;
 import com.stripe.param.PaymentMethodListParams;
-import com.stripe.param.SetupIntentCreateParams;
 import com.stripe.param.PromotionCodeListParams;
-import com.stripe.param.PromotionCodeRetrieveParams;
+import com.stripe.param.SetupIntentCreateParams;
+import com.stripe.param.SubscriptionCreateParams;
+import com.stripe.param.SubscriptionListParams;
+import com.stripe.param.SubscriptionRetrieveParams;
 import com.stripe.param.SubscriptionUpdateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import java.time.Instant;
@@ -57,8 +60,10 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,33 +71,58 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The plan of each account (billing spec §1.1, §3, §6): what the parent
- * chose, the Stripe subscription that pays for Family (kept in step by Stripe's
- * webhooks), and Family as a gift — from the admin panel, or from a promotion
- * code whose coupon is 100 % off for ever (no payment form at all; taken back
- * as soon as the code or its coupon stops being valid in Stripe).
+ * The plan of each account — and it is Stripe's alone (the owner, 2026-11-24: nothing of plans, payments, codes,
+ * gifts, invoices or cards is kept here). The only thing the database holds is the account's Stripe customer on each
+ * side (`wk_parents.stripe_customer_test|live`); everything else is read from Stripe:
  *
- * Stripe does the money: trials, invoices, retries, prorations. Here only the
- * state is kept, and the requests a parent makes are passed on.
+ * - **Basic** is a subscription of the free plan's price of 0 (`Catalog.freePrice`) — «chose Basic» is in Stripe;
+ * - **Family** is a subscription of the paid plan (Checkout, trial, start discount — as before);
+ * - **a gift** is a Family subscription with a coupon 100 % off: a code of the owner's (`FREE_100_FOREVER`, a partner's
+ *   code) or a founder's (`FOUNDER_100_FOREVER`, given once to an account made before paying was first switched on, on
+ *   its first visit after — `plan`);
+ * - **a code** is a promotion code of Stripe, used as many times as Stripe counts (`times_redeemed`, `max_redemptions`);
+ * - the code a family came with (`?offer=`, `?promo=`) is the customer's metadata (`signup_offer`, `signup_promo`).
+ *
+ * What a customer has is read from Stripe and kept in memory for a minute (`Plan`); Stripe's webhooks drop what was
+ * kept for their customer. Stripe does the money: trials, invoices, retries, prorations.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class SubscriptionService {
-  /** How long a promotion code's answer «still a gift» is trusted. */
-  private static final long GIFT_CHECK_TTL_MS = 5 * 60_000;
-  private static final String META_PARENT = "parent_id";
-  private static final String EXPAND_PROMO_COUPON = "promotion.coupon";
+public class SubscriptionService implements PlanPerks {
+  static final String META_PARENT = "parent_id";
+  /** The code of the link the parent came by (`?offer=`), and the partner's code (`?promo=`) — on the Stripe customer. */
+  public static final String META_SIGNUP_OFFER = "signup_offer";
+  public static final String META_SIGNUP_PROMO = "signup_promo";
+  /** A promotion code that gives more days of trial than the plan's: its metadata. */
+  private static final String META_TRIAL_DAYS = "trial_days";
+  /** The coupon of the founders: Family for nothing, for ever. */
+  public static final String FOUNDER_COUPON = "FOUNDER_100_FOREVER";
+  /** Stripe's statuses under which a subscription gives Family: in trial, paid, or a payment being retried. */
+  private static final Set<String> GIVING = Set.of("trialing", "active", "past_due");
+  /** A renewal that was not paid: the subscription waits for its invoice. */
+  private static final Set<String> OVERDUE = Set.of("past_due", "unpaid");
+  private static final String OPEN = "open";
+  private static final String TRIALING = "trialing";
+  /** A subscription that charges no more, or never began. */
+  private static final Set<String> ENDED = Set.of("canceled", "incomplete_expired", "incomplete");
   private static final String EXPAND_LIST_PROMO_COUPON = "data.promotion.coupon";
+  private static final String EXPAND_DISCOUNT_COUPON = "data.discounts.source.coupon";
+  private static final String EXPAND_DISCOUNT_CODE = "data.discounts.promotion_code";
   private static final String INTEGRATION = "pulsar_family_";
   private static final String EXPAND_LATEST_INVOICE = "latest_invoice";
   /** How long the moment a quote was worked out at may be used for the charge. */
   private static final long PRORATION_DATE_TTL_SECONDS = 30 * 60;
+  /** How long what Stripe said of a customer is trusted (a webhook drops it sooner). */
+  private static final long PLAN_TTL_MS = 60_000;
+  /** How long the admin's list of every customer and subscription is trusted. */
+  private static final long DIRECTORY_TTL_MS = 60_000;
+  /** How many subscriptions of one customer are read — a family has one or two, a few ended ones at most. */
+  private static final long SUBSCRIPTIONS_READ = 20;
+  private static final long PAGE = 100;
 
-  private final BillingAccountRepository accounts;
   private final ParentRepository parents;
   private final ChildRepository childProfiles;
-  private final OfferRepository offers;
   private final BillingService billing;
   private final MarketingService marketing;
   private final SchemaService schema;
@@ -100,95 +130,204 @@ public class SubscriptionService {
   private final TransactionTemplate tx;
   private final MailSender mailer;
 
-  private record GiftCheck(boolean valid, long at) {}
-
-  private final Map<String, GiftCheck> giftChecks = new ConcurrentHashMap<>();
-
   // ---------------------------------------------------------------------------
-  // What an account has
+  // What an account has — read from Stripe
   // ---------------------------------------------------------------------------
-
-  /** The account's row on the side of Stripe the families pay through now. */
-  private BillingAccount load(int parentId) {
-    return load(parentId, billing.mode());
-  }
-
-  private BillingAccount load(int parentId, BillingMode mode) {
-    schema.ensure();
-    return tx.execute((status) -> {
-      accounts.insertIfAbsent(parentId, mode.wire());
-      BillingAccount account = accounts.findById(new BillingAccount.Key(parentId, mode.wire())).orElseThrow();
-      // A lifetime VIP keeps Family as a gift on every side of Stripe, whatever happened to the row.
-      Parent parent = parents.findById(parentId).orElse(null);
-      if (parent != null && parent.isLifetimeVip() && Plans.giftSource(account.getGift()) != GiftSource.VIP) {
-        applyVip(account, parent.getVipPromoId(), null);
-        account.setUpdatedAt(Instant.now());
-        account = accounts.save(account);
-      }
-      return account;
-    });
-  }
-
-  private static void applyVip(BillingAccount account, Integer promoId, String code) {
-    clearGift(account);
-    account.setGift(Plans.gift(GiftSource.VIP, promoId == null ? null : String.valueOf(promoId)));
-    account.setGiftCode(code);
-  }
 
   /**
-   * A lifetime VIP promo code was redeemed (`promo/PromoService`): Family becomes a gift for ever on both sides of
-   * Stripe — no paywall, no limits, nothing to pay — whatever the paid mode (it shows once paying is switched on).
+   * What a customer has in Stripe now: its current subscription (Basic or Family; null — none), and what it gives.
+   * `children` — the places of Family (the included and the paid-for ones); `gift` — why Family costs nothing
+   * (a coupon 100 % off), with the code it came with.
    */
-  public void grantVip(int parentId, int promoId, String code) {
-    for (BillingMode mode : BillingMode.values()) {
-      BillingAccount account = load(parentId, mode);
-      applyVip(account, promoId, code);
-      save(account);
+  public record Plan(BillingMode mode, String customerId, String subscriptionId, Access access, String planId, String period, String region,
+      Integer children, String status, Instant trialEnd, Instant periodEnd, boolean cancelAtPeriodEnd, GiftSource gift, String giftCode) {
+    static Plan none(BillingMode mode, String customerId, boolean hadOne) {
+      return new Plan(mode, customerId, null, hadOne ? Access.FREE : Access.NONE, null, null, null, null, null, null, null, false, null, null);
+    }
+
+    boolean family() {
+      return access == Access.FAMILY || access == Access.GIFT;
     }
   }
 
-  /** The side of Stripe an object of it belongs to. */
-  private static BillingMode modeOf(Boolean livemode) {
-    return Boolean.TRUE.equals(livemode) ? BillingMode.LIVE : BillingMode.TEST;
+  private record Kept(Plan plan, long at) {}
+
+  private final Map<String, Kept> plans = new ConcurrentHashMap<>();
+
+  private static String key(BillingMode mode, String customerId) {
+    return mode.wire() + ":" + customerId;
   }
 
-  private BillingAccount save(BillingAccount account) {
-    account.setUpdatedAt(Instant.now());
-    return tx.execute((status) -> accounts.save(account));
+  /** What was kept of a customer is dropped: Stripe told that something changed, or a change was just made here. */
+  public void forget(String customerId) {
+    if (customerId == null) return;
+    for (BillingMode mode : BillingMode.values()) plans.remove(key(mode, customerId));
+    directories.clear();
   }
 
-  /** What an account has now, a gift of a code taken back in Stripe dropped on the way. */
-  public Access accessOf(int parentId) {
-    BillingAccount account = load(parentId);
-    dropTakenBackGift(account);
-    return Plans.accessOf(account.getPlan(), account.getStatus(), account.getGift());
+  /** The account's customer on a side of Stripe, or null. */
+  public String customerOf(int parentId, BillingMode mode) {
+    schema.ensure();
+    return tx.execute((status) -> parents.findById(parentId).map((p) -> customerOf(p, mode)).orElse(null));
+  }
+
+  private static String customerOf(Parent parent, BillingMode mode) {
+    return mode == BillingMode.LIVE ? parent.getStripeCustomerLive() : parent.getStripeCustomerTest();
+  }
+
+  private void keepCustomer(int parentId, BillingMode mode, String customerId) {
+    tx.executeWithoutResult((status) -> parents.findById(parentId).ifPresent((parent) -> {
+      if (mode == BillingMode.LIVE) parent.setStripeCustomerLive(customerId);
+      else parent.setStripeCustomerTest(customerId);
+      parents.save(parent);
+    }));
   }
 
   /**
-   * How many child profiles the account may have, or null for no limit. With the
-   * paid mode off there is none, and a gift has none ("no limits"); with no plan
-   * chosen, or the free plan, it is one; with Family it is the places in the plan
-   * (the children its package includes plus those paid for). If Stripe cannot say
-   * what a package includes, Family is not held to a number it cannot be told.
+   * What the account has on the side the families pay through now. A founder — made before paying was first switched
+   * on — who has no Family there yet is given it now, once (`grantFounder`): on their first visit after the switch, on
+   * the side the owner chose.
    */
-  public Integer childLimit(int parentId) {
-    return allowanceOf(parentId).children();
+  public Plan plan(int parentId) throws StripeException {
+    Plan plan = read(parentId);
+    if (!plan.family() && marketing.paidModeOn() && founder(parentId) && foundersTried.add(billing.mode().wire() + ":" + parentId) && grantFounder(parentId)) {
+      plan = read(parentId);
+    }
+    return plan;
+  }
+
+  /** The founders already tried on a side, so a failure is not tried on every request (a restart tries again). */
+  private final Set<String> foundersTried = ConcurrentHashMap.newKeySet();
+
+  /** Made before paying was first switched on (`MarketingService.paidSince`). */
+  private boolean founder(int parentId) {
+    Instant since = marketing.paidSince();
+    if (since == null) return false;
+    return Boolean.TRUE.equals(tx.execute((status) -> parents.findById(parentId).map((p) -> p.getCreatedAt() != null && p.getCreatedAt().isBefore(since)).orElse(false)));
+  }
+
+  private Plan read(int parentId) throws StripeException {
+    BillingMode mode = billing.mode();
+    String customer = customerOf(parentId, mode);
+    if (customer == null) return Plan.none(mode, null, false);
+    Kept kept = plans.get(key(mode, customer));
+    if (kept != null && System.currentTimeMillis() - kept.at() < PLAN_TTL_MS) return kept.plan();
+    Plan read = read(mode, customer);
+    plans.put(key(mode, customer), new Kept(read, System.currentTimeMillis()));
+    return read;
+  }
+
+  /** The last thing Stripe said of the account, however old — for when Stripe cannot be asked. */
+  private Plan lastKnown(int parentId) {
+    BillingMode mode = billing.mode();
+    String customer = customerOf(parentId, mode);
+    Kept kept = customer == null ? null : plans.get(key(mode, customer));
+    return kept == null ? null : kept.plan();
+  }
+
+  private Plan read(BillingMode mode, String customerId) throws StripeException {
+    List<Subscription> subscriptions = billing.client(mode).v1().subscriptions().list(SubscriptionListParams.builder()
+        .setCustomer(customerId)
+        .setStatus(SubscriptionListParams.Status.ALL)
+        .setLimit(SUBSCRIPTIONS_READ)
+        .addExpand(EXPAND_DISCOUNT_COUPON)
+        .addExpand(EXPAND_DISCOUNT_CODE)
+        .build()).getData();
+    return planOf(mode, customerId, subscriptions, billing.catalog(mode));
   }
 
   /**
-   * What an account's plan lets it do. No plan chosen and the free plan are the
-   * same: one child, no family goals of the parents' own, no setting of the screen
-   * time (the plan's `dailyMinutes` a day, with the default session and break).
-   * Family sets goals and screen time and has as many children as the plan has
-   * places; a gift has no limits; with the paid mode off nothing is limited.
+   * A customer's plan from its subscriptions: the current one (not ended) — Family before Basic —, and what it gives.
+   * With none current, a customer that had one has Basic (a Family that ended falls back to it; progress stays), and
+   * one that never had any has chosen nothing yet.
+   */
+  static Plan planOf(BillingMode mode, String customerId, List<Subscription> subscriptions, Catalog.View view) {
+    Subscription current = null;
+    boolean currentFamily = false;
+    for (Subscription subscription : subscriptions) {
+      if (ENDED.contains(subscription.getStatus())) continue;
+      boolean family = paidItem(subscription, view) != null;
+      if (current == null || (family && !currentFamily)) {
+        current = subscription;
+        currentFamily = family;
+      }
+    }
+    if (current == null) return Plan.none(mode, customerId, !subscriptions.isEmpty());
+    Instant trialEnd = current.getTrialEnd() == null ? null : Instant.ofEpochSecond(current.getTrialEnd());
+    boolean cancelling = Boolean.TRUE.equals(current.getCancelAtPeriodEnd()) || current.getCancelAt() != null;
+    long periodEnd = 0;
+    for (SubscriptionItem item : current.getItems().getData()) if (item.getCurrentPeriodEnd() != null) periodEnd = Math.max(periodEnd, item.getCurrentPeriodEnd());
+    Instant end = periodEnd > 0 ? Instant.ofEpochSecond(periodEnd) : null;
+    if (!currentFamily) {
+      return new Plan(mode, customerId, current.getId(), Access.FREE, null, null, null, 1, current.getStatus(), trialEnd, end, cancelling, null, null);
+    }
+    SubscriptionItem plan = paidItem(current, view);
+    int extra = 0;
+    for (SubscriptionItem item : current.getItems().getData()) {
+      if (Catalog.kindOf(view, item.getPrice().getProduct()) == PlanKind.EXTRA_CHILD && item.getQuantity() != null) extra += item.getQuantity().intValue();
+    }
+    String planId = plan.getPrice().getProduct();
+    Catalog.Price price = Catalog.priceById(view, plan.getPrice().getId());
+    String period = plan.getPrice().getRecurring() == null ? null : plan.getPrice().getRecurring().getInterval();
+    int children = Catalog.childrenIncluded(view, planId) + extra;
+    // A coupon 100 % off makes Family a gift: a founder's, or a code's (the owner's `FREE-…`, a partner's).
+    GiftSource gift = null;
+    String giftCode = null;
+    for (Discount discount : current.getDiscountObjects() == null ? List.<Discount>of() : current.getDiscountObjects()) {
+      Coupon coupon = discount.getSource() == null ? null : discount.getSource().getCouponObject();
+      if (coupon == null || !Plans.fullDiscount(coupon.getPercentOff())) continue;
+      gift = FOUNDER_COUPON.equals(coupon.getId()) ? GiftSource.FOUNDER : GiftSource.PROMO;
+      giftCode = discount.getPromotionCodeObject() != null ? discount.getPromotionCodeObject().getCode() : null;
+    }
+    Access access = !GIVING.contains(current.getStatus()) ? Access.FREE : gift != null ? Access.GIFT : Access.FAMILY;
+    return new Plan(mode, customerId, current.getId(), access, planId, period, price == null ? null : Catalog.regionOf(price), children,
+        current.getStatus(), trialEnd, end, cancelling, gift, giftCode);
+  }
+
+  /** The line of the paid plan in a subscription, or null (a subscription of Basic). */
+  private static SubscriptionItem paidItem(Subscription subscription, Catalog.View view) {
+    if (subscription.getItems() == null) return null;
+    for (SubscriptionItem item : subscription.getItems().getData()) {
+      if (item.getPrice() != null && Catalog.kindOf(view, item.getPrice().getProduct()) == PlanKind.PAID) return item;
+    }
+    return null;
+  }
+
+  /** The account's plan, or 502 `billing_unreachable` when Stripe cannot be asked. */
+  private Plan planOrFail(int parentId) {
+    try {
+      return plan(parentId);
+    } catch (StripeException err) {
+      log.error("[billing] plan of account {} not read: {}", parentId, err.getMessage());
+      throw new HttpError(ApiError.BILLING_UNREACHABLE);
+    }
+  }
+
+  /** The plan's Family subscription, or 409 `no_subscription`. */
+  private Plan familyOrFail(int parentId) {
+    Plan plan = planOrFail(parentId);
+    if (!plan.family() || plan.subscriptionId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    return plan;
+  }
+
+  // ---------------------------------------------------------------------------
+  // What the plan lets an account do
+  // ---------------------------------------------------------------------------
+
+  /**
+   * What an account's plan lets it do. No plan chosen and Basic are the same: one child, no family goals of the
+   * parents' own, no setting of the screen time (the plan's `dailyMinutes` a day, with the default session and break),
+   * no weekly letter. Family — and a gift of it — sets goals and screen time and has as many children as its places;
+   * with the paid mode off nothing is limited.
    *
    * @param children   child profiles allowed; null — any number
    * @param goals      the parents may set goals for the path
    * @param screenTime the parents may set the screen time (and top the tank up)
    * @param dailyMinutes the day's play when they may not
+   * @param progress   the parents are shown the children's progress — the weekly letter (Family only)
    */
-  public record Allowance(Integer children, boolean goals, boolean screenTime, int dailyMinutes) {
-    static final Allowance UNLIMITED = new Allowance(null, true, true, 0);
+  public record Allowance(Integer children, boolean goals, boolean screenTime, int dailyMinutes, boolean progress) {
+    static final Allowance UNLIMITED = new Allowance(null, true, true, 0, true);
 
     /** The limits a child plays by: the parents' own, or — where they may not set them — the plan's. */
     public ScreenTime.Limits limits(ScreenTime.Limits own) {
@@ -197,44 +336,33 @@ public class SubscriptionService {
   }
 
   public Allowance allowanceOf(int parentId) {
-    if (!marketing.paidModeOn()) return Allowance.UNLIMITED;
-    // Only read here (this runs inside read-only loads too): no row yet is an account that never chose.
-    BillingAccount account = tx.execute((status) -> accounts.findById(new BillingAccount.Key(parentId, billing.mode().wire())).orElse(null));
-    String gift = account == null ? null : account.getGift();
-    // A gift of a promotion code taken back in Stripe, or of an offer whose months are over, no longer counts
-    // (the row itself is cleaned up by `stateOf`).
-    if (gift != null && Plans.giftEnded(account.getGiftUntil(), Instant.now())) gift = null;
-    if (gift != null && Plans.giftSource(gift) == GiftSource.PROMO) {
-      String codeId = Plans.giftCodeId(gift);
-      if (codeId == null || !giftStillValid(codeId)) gift = null;
+    if (!marketing.paidModeOn() || !billing.configured()) return Allowance.UNLIMITED;
+    Plan plan;
+    try {
+      plan = plan(parentId);
+    } catch (StripeException err) {
+      // Stripe out of reach: what it said last, or no limits rather than a family held back by an outage.
+      log.error("[billing] plan of account {} not read: {}", parentId, err.getMessage());
+      plan = lastKnown(parentId);
+      if (plan == null) return Allowance.UNLIMITED;
     }
-    Access access = account == null ? Access.NONE : Plans.accessOf(account.getPlan(), account.getStatus(), gift);
-    // A lifetime VIP with no row on this side yet is Family all the same.
-    if (account == null && Boolean.TRUE.equals(tx.execute((status) -> parents.findById(parentId).map(Parent::isLifetimeVip).orElse(false)))) return Allowance.UNLIMITED;
-    return switch (access) {
-      case NONE, FREE -> new Allowance(1, false, false, freeDailyMinutes());
-      // A gift of an offer has the offer's children; the owner's own gift (and an old code's) has no limits.
-      case GIFT -> new Allowance(account.getGiftChildren(), true, true, 0);
-      case FAMILY -> {
-        Integer places = account.getChildren();
-        if (places == null && account.getPlanId() != null) {
-          try {
-            places = Catalog.childrenIncluded(billing.catalog(), account.getPlanId());
-          } catch (StripeException err) {
-            // Stripe out of reach: Family is not held to a number it cannot be told.
-            log.error("[billing] places of the plan not read for account {}: {}", parentId, err.getMessage());
-          }
-        }
-        yield new Allowance(places, true, true, 0);
-      }
-    };
+    return plan.family() ? new Allowance(plan.children(), true, true, 0, true) : new Allowance(1, false, false, freeDailyMinutes(), false);
+  }
+
+  @Override
+  public boolean progress(int parentId) {
+    return allowanceOf(parentId).progress();
+  }
+
+  /** How many child profiles the account may have, or null for no limit. */
+  public Integer childLimit(int parentId) {
+    return allowanceOf(parentId).children();
   }
 
   /**
-   * Whether there are more child profiles than the plan has room for — after a
-   * switch to Basic, a subscription that ended, a change the owner made. Then
-   * the children's accounts are paused until the parents add places in a plan or
-   * remove the children that do not fit.
+   * Whether there are more child profiles than the plan has room for — after a switch to Basic, a subscription that
+   * ended, a change the owner made in Stripe. Then the children's accounts are paused until the parents add places
+   * or remove the children that do not fit.
    */
   public boolean overLimit(int parentId) {
     Integer limit = allowanceOf(parentId).children();
@@ -258,7 +386,6 @@ public class SubscriptionService {
 
   /** A day's play on the free plan: Stripe's `daily_minutes`, else the default. */
   private int freeDailyMinutes() {
-    if (!billing.configured()) return Defaults.FREE_DAILY_MINUTES;
     try {
       return Catalog.dailyMinutes(billing.catalog(), Defaults.FREE_DAILY_MINUTES);
     } catch (StripeException err) {
@@ -267,174 +394,248 @@ public class SubscriptionService {
   }
 
   /**
-   * What the parent's game and cabinet are told: whether the paid mode is on,
-   * what the account has, whether it must choose a plan now, and its plan.
+   * What the parent's game and cabinet are told: whether the paid mode is on, what the account has, whether it must
+   * choose a plan now, its Family subscription, and a gift (why Family costs nothing).
    */
   public Map<String, Object> stateOf(int parentId) {
     // The paid mode off: nothing of paying exists for the clients — no plan, no gift, nothing to choose.
-    if (!marketing.paidModeOn()) return Json.map(Fields.PAID_MODE, false, Fields.ACCESS, Access.NONE.wire(), Fields.MUST_CHOOSE, false, Fields.PLAN, null, Fields.GIFT, null);
-    BillingAccount account = load(parentId);
-    dropTakenBackGift(account);
-    Access access = Plans.accessOf(account.getPlan(), account.getStatus(), account.getGift());
+    if (!marketing.paidModeOn() || !billing.configured()) return Json.map(Fields.PAID_MODE, false, Fields.ACCESS, Access.NONE.wire(), Fields.MUST_CHOOSE, false, Fields.PLAN, null, Fields.GIFT, null);
+    Plan plan = planOrFail(parentId);
     int logins = tx.execute((status) -> parents.findById(parentId).map(Parent::getLogins).orElse(0));
-    boolean paidMode = true;
     return Json.map(
-        Fields.PAID_MODE, paidMode,
+        Fields.PAID_MODE, true,
         // Stripe.js's key of the side the owner chose — the page loads it ahead of a payment.
         Fields.PUBLISHABLE_KEY, billing.publishableKey(),
-        Fields.ACCESS, access.wire(),
-        Fields.MUST_CHOOSE, Plans.mustChoose(paidMode, access, logins),
-        Fields.PLAN, account.getStripeSubscriptionId() == null ? null : Json.map(
-            Fields.PLAN_ID, account.getPlanId(),
-            Fields.PERIOD, account.getPeriod(),
-            Fields.REGION, account.getRegion(),
-            Fields.CHILDREN, account.getChildren(),
-            Fields.STATUS, account.getStatus(),
-            Fields.TRIAL_END, Json.iso(account.getTrialEnd()),
-            Fields.PERIOD_END, Json.iso(account.getPeriodEnd()),
-            Fields.CANCEL_AT_PERIOD_END, account.isCancelAtPeriodEnd()),
-        Fields.GIFT, account.getGift() == null ? null : Json.map(
-            Fields.SOURCE, Plans.giftSource(account.getGift()) == null ? null : Plans.giftSource(account.getGift()).wire(),
-            Fields.CODE, account.getGiftCode(),
-            Fields.CHILDREN, account.getGiftChildren(),
-            Fields.UNTIL, Json.iso(account.getGiftUntil())));
+        Fields.ACCESS, plan.access().wire(),
+        Fields.MUST_CHOOSE, Plans.mustChoose(true, plan.access(), logins),
+        Fields.PLAN, !plan.family() ? null : Json.map(
+            Fields.PLAN_ID, plan.planId(),
+            Fields.PERIOD, plan.period(),
+            Fields.REGION, plan.region(),
+            Fields.CHILDREN, plan.children(),
+            Fields.STATUS, plan.status(),
+            Fields.TRIAL_END, Json.iso(plan.trialEnd()),
+            Fields.PERIOD_END, Json.iso(plan.periodEnd()),
+            Fields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd()),
+        Fields.GIFT, plan.gift() == null ? null : Json.map(
+            Fields.SOURCE, plan.gift().wire(),
+            Fields.CODE, plan.giftCode(),
+            Fields.CHILDREN, plan.children(),
+            Fields.UNTIL, null));
   }
+
+  // ---------------------------------------------------------------------------
+  // The customer, and the codes a family came with
+  // ---------------------------------------------------------------------------
 
   /**
-   * A gift that came with a promotion code lasts while the code and its coupon are valid in Stripe — the owner takes
-   * it back there — and, for an offer of some months, until those months are over.
+   * The account's customer on a side of Stripe, made when it has none — with the parent's address (the invoices go
+   * there), the language they pay in, and the codes they came with as found on the other side's customer.
    */
-  private void dropTakenBackGift(BillingAccount account) {
-    if (Plans.giftSource(account.getGift()) != GiftSource.PROMO) return;
-    String codeId = Plans.giftCodeId(account.getGift());
-    if (codeId != null && giftStillValid(codeId) && !Plans.giftEnded(account.getGiftUntil(), Instant.now())) return;
-    log.info("[billing] gift of code {} taken back from account {}", account.getGiftCode(), account.getParentId());
-    clearGift(account);
-    save(account);
-  }
-
-  private static void clearGift(BillingAccount account) {
-    account.setGift(null);
-    account.setGiftCode(null);
-    account.setGiftChildren(null);
-    account.setGiftUntil(null);
-  }
-
-  private boolean giftStillValid(String promotionCodeId) {
-    GiftCheck kept = giftChecks.get(promotionCodeId);
-    if (kept != null && System.currentTimeMillis() - kept.at() < GIFT_CHECK_TTL_MS) return kept.valid();
-    boolean valid;
-    try {
-      PromotionCode code = billing.client().v1().promotionCodes().retrieve(promotionCodeId, PromotionCodeRetrieveParams.builder().addExpand(EXPAND_PROMO_COUPON).build());
-      valid = givesForever(code);
-    } catch (StripeException err) {
-      // Stripe out of reach: the gift stays rather than a family losing it by an outage.
-      log.error("[billing] promotion code {} not checked: {}", promotionCodeId, err.getMessage());
-      return true;
+  private String ensureCustomer(int parentId, String email, Lang lang, BillingMode mode) throws StripeException {
+    String id = customerOf(parentId, mode);
+    if (id != null) return id;
+    CustomerCreateParams.Builder params = CustomerCreateParams.builder()
+        .setEmail(email)
+        .addPreferredLocale(lang.wire())
+        .putMetadata(META_PARENT, String.valueOf(parentId));
+    // The codes the family came with go with it from the sandbox to real money.
+    BillingMode other = mode == BillingMode.LIVE ? BillingMode.TEST : BillingMode.LIVE;
+    String there = customerOf(parentId, other);
+    if (there != null && billing.configured(other)) {
+      try {
+        Customer was = billing.client(other).v1().customers().retrieve(there, CustomerRetrieveParams.builder().build());
+        if (was.getMetadata() != null) {
+          for (String key : List.of(META_SIGNUP_OFFER, META_SIGNUP_PROMO)) if (was.getMetadata().get(key) != null) params.putMetadata(key, was.getMetadata().get(key));
+        }
+      } catch (StripeException err) {
+        log.warn("[billing] codes of account {} not read on the {} side: {}", parentId, other.wire(), err.getMessage());
+      }
     }
-    giftChecks.put(promotionCodeId, new GiftCheck(valid, System.currentTimeMillis()));
-    return valid;
+    Customer customer = billing.client(mode).v1().customers().create(params.build());
+    keepCustomer(parentId, mode, customer.getId());
+    return customer.getId();
+  }
+
+  /** Stripe's invoices and receipts follow the language the parent pays in now, not the one of the first payment. */
+  private void speak(BillingMode mode, String customerId, Lang lang) throws StripeException {
+    billing.client(mode).v1().customers().update(customerId, CustomerUpdateParams.builder().addPreferredLocale(lang.wire()).build());
+  }
+
+  /** An active promotion code of Stripe by its text, with its coupon — or null for one Stripe has not, or has spent. */
+  private PromotionCode findCode(BillingMode mode, String text) throws StripeException {
+    if (text == null || text.isBlank() || !billing.configured(mode)) return null;
+    PromotionCode code = billing.client(mode).v1().promotionCodes().list(PromotionCodeListParams.builder()
+        .setCode(text.strip()).setActive(true).setLimit(1L).addExpand(EXPAND_LIST_PROMO_COUPON).build())
+        .getData().stream().findFirst().orElse(null);
+    Coupon coupon = code == null ? null : couponOf(code);
+    if (code == null || coupon == null || !Boolean.TRUE.equals(coupon.getValid())) return null;
+    // How many times a code was used is Stripe's count: a spent code is no code.
+    if (code.getMaxRedemptions() != null && code.getTimesRedeemed() != null && code.getTimesRedeemed() >= code.getMaxRedemptions()) return null;
+    return code;
   }
 
   private static Coupon couponOf(PromotionCode code) {
     return code.getPromotion() == null ? null : code.getPromotion().getCouponObject();
   }
 
-  private static boolean usable(PromotionCode code) {
+  /** What a code gives, read off its coupon and metadata (`PromoReward`). */
+  static PromoReward rewardOf(PromotionCode code) {
     Coupon coupon = couponOf(code);
-    return Boolean.TRUE.equals(code.getActive()) && coupon != null && Boolean.TRUE.equals(coupon.getValid());
+    if (coupon != null && Plans.freeForever(coupon.getPercentOff(), coupon.getDuration())) return PromoReward.LIFETIME_FREE;
+    if (coupon != null && Plans.fullDiscount(coupon.getPercentOff())) return PromoReward.ZERO_PRICE_CHECKOUT;
+    if (trialDaysOf(code) != null) return PromoReward.EXTENDED_TRIAL;
+    return PromoReward.PERCENT_DISCOUNT;
   }
 
-  /** Whether a gift of this code still stands: an offer's gift — while its 100 % code is usable; an old one — while it is 100 % for ever. */
-  private boolean givesForever(PromotionCode code) {
-    if (!usable(code)) return false;
-    Coupon coupon = couponOf(code);
-    boolean offered = tx.execute((status) -> offers.existsById(code.getId()));
-    return offered ? Plans.fullDiscount(coupon.getPercentOff()) : Plans.freeForever(coupon.getPercentOff(), coupon.getDuration());
+  private static Integer trialDaysOf(PromotionCode code) {
+    String days = code.getMetadata() == null ? null : code.getMetadata().get(META_TRIAL_DAYS);
+    try {
+      int value = days == null ? 0 : Integer.parseInt(days.strip());
+      return value > 0 ? value : null;
+    } catch (NumberFormatException err) {
+      return null;
+    }
   }
 
-  /** The owner's offer of a code a link carried, or null — a code typed by hand, or one the owner made no offer of. */
-  public Offer offerOf(String promo) {
-    if (promo == null || promo.isBlank()) return null;
-    schema.ensure();
-    return tx.execute((status) -> offers.findByCode(promo.strip(), billing.mode().wire()).orElse(null));
+  /** A code as the sign-in page may show it: its text and what it gives; null — Stripe has no such usable code. */
+  public record CodeView(String code, PromoReward reward) {}
+
+  public CodeView codeView(String text) {
+    try {
+      PromotionCode code = findCode(billing.mode(), text);
+      return code == null ? null : new CodeView(code.getCode(), rewardOf(code));
+    } catch (StripeException err) {
+      log.error("[billing] promotion code not checked: {}", err.getMessage());
+      return null;
+    }
+  }
+
+  /**
+   * A parent signed in, perhaps with the codes of the link they came by: `offer` (`?offer=`) and `promo` (a partner's
+   * `?promo=`). The first of each is written on their Stripe customer (made now when it is not there); a code free for
+   * ever makes Family theirs at once, whatever the paid mode (a subscription of nothing — Stripe counts the use). Answers
+   * what the partner's code gives, or null. Never stops a sign-in: Stripe out of reach is logged.
+   */
+  public PromoReward signedIn(int parentId, String email, String offer, String promo, String country, Lang lang) {
+    BillingMode mode = billing.mode();
+    if (!billing.configured(mode)) return null;
+    boolean codes = (offer != null && !offer.isBlank()) || (promo != null && !promo.isBlank());
+    try {
+      if (!codes && !marketing.paidModeOn()) return null;
+      String customer = ensureCustomer(parentId, email, lang, mode);
+      PromotionCode partner = findCode(mode, promo);
+      Map<String, String> was = billing.client(mode).v1().customers().retrieve(customer, CustomerRetrieveParams.builder().build()).getMetadata();
+      CustomerUpdateParams.Builder update = CustomerUpdateParams.builder();
+      boolean changed = false;
+      if (offer != null && Plans.isCode(offer) && (was == null || was.get(META_SIGNUP_OFFER) == null)) {
+        update.putMetadata(META_SIGNUP_OFFER, offer.strip());
+        changed = true;
+      }
+      if (partner != null && (was == null || was.get(META_SIGNUP_PROMO) == null)) {
+        update.putMetadata(META_SIGNUP_PROMO, partner.getCode());
+        changed = true;
+      }
+      if (changed) billing.client(mode).v1().customers().update(customer, update.build());
+      if (partner == null) return null;
+      PromoReward reward = rewardOf(partner);
+      // Redeemed in Stripe at once, whatever the paid mode — Stripe counts the use, and Family is theirs once paying is on.
+      if (reward == PromoReward.LIFETIME_FREE && !read(parentId).family()) {
+        freeSubscription(parentId, email, country, partner.getId(), lang);
+      }
+      return reward;
+    } catch (StripeException | HttpError err) {
+      log.error("[billing] codes of account {} not taken at sign-in: {}", parentId, err.getMessage());
+      return null;
+    }
+  }
+
+  /** A code typed in the cabinet: taken as if the parent had come with it. */
+  public PromoReward takeCode(int parentId, String email, String text, String country, Lang lang) {
+    return signedIn(parentId, email, null, text, country, lang);
   }
 
   // ---------------------------------------------------------------------------
   // What a parent does
   // ---------------------------------------------------------------------------
 
-  /** The parent chose the free plan. Not over a paid Family — that is cancelled through `setCancel`. */
-  public void chooseFree(int parentId) {
-    BillingAccount account = load(parentId);
-    if (Plans.accessOf(account.getPlan(), account.getStatus(), account.getGift()) == Access.FAMILY) throw new HttpError(ApiError.ALREADY_PAID);
-    account.setPlan(PlanChoice.FREE.wire());
-    account.setChosenAt(Instant.now());
-    save(account);
+  /** The region of a visitor's country, else the fallback region. */
+  private static String regionOf(Catalog.View view, String country) {
+    Catalog.Region region = Catalog.regionFor(view.regions(), country);
+    if (region == null) region = view.regions().stream().filter(Catalog.Region::fallback).findFirst().orElse(null);
+    return region == null ? null : region.id();
   }
 
-  /** What a checkout began with: Stripe's session for the page, or — for a code that is free for ever — a gift and no payment at all. */
-  public record Begun(String sessionId, String clientSecret, boolean gift) {}
+  /** The parent chose Basic: a subscription of its price of nothing, in their region. Not over Family — that is cancelled through `setCancel`. */
+  public void chooseFree(int parentId, String email, String country, Lang lang) {
+    Plan plan = planOrFail(parentId);
+    if (plan.family()) throw new HttpError(ApiError.ALREADY_PAID);
+    if (plan.subscriptionId() != null) return;
+    try {
+      BillingMode mode = billing.mode();
+      Catalog.View view = billing.catalog(mode);
+      Catalog.Price free = Catalog.freePrice(view, regionOf(view, country));
+      if (free == null) {
+        log.error("[billing] the free plan has no price of nothing in Stripe ({}): run scripts/stripe-setup.mjs", mode.wire());
+        throw new HttpError(ApiError.INVALID_PLAN);
+      }
+      String customer = ensureCustomer(parentId, email, lang, mode);
+      billing.client(mode).v1().subscriptions().create(SubscriptionCreateParams.builder()
+          .setCustomer(customer)
+          .addItem(SubscriptionCreateParams.Item.builder().setPrice(free.id()).setQuantity(1L).build())
+          .putMetadata(META_PARENT, String.valueOf(parentId))
+          .putMetadata(BillingService.META_LANG, lang.wire())
+          .build());
+      forget(customer);
+    } catch (StripeException err) {
+      log.error("[billing] Basic not made for account {}: {}", parentId, err.getMessage());
+      throw new HttpError(ApiError.BILLING_UNREACHABLE);
+    }
+  }
+
+  /** What a checkout began with: Stripe's session for the page, or — for a code that is free for ever — Family at once and no payment at all. */
+  /** `intro` — the plan's start discount is on the session (the page then shows no field for a code). */
+  public record Begun(String sessionId, String clientSecret, boolean gift, boolean intro) {}
 
   /**
-   * Begins paying for Family: Stripe's Checkout in `elements` mode — the page
-   * draws the summary itself and mounts Stripe's address and card fields beside it.
-   * `promo` — a code from the link the parent came by: applied if Stripe has it
-   * active, refused neutrally otherwise (`offer_inactive`, spec §3.5). A code
-   * of a coupon 100 % off makes Family a gift with no checkout — for as long as
-   * the coupon lasts, with the offer's children — unless the owner's offer of it
-   * asks for a card (`/admin/offers`): then it goes through the payment form like
-   * any other, and nothing is charged while the discount lasts. A 100 % code with
-   * no offer of the owner's is a gift only when it is for ever (as before offers).
+   * Begins paying for Family: Stripe's Checkout in `elements` mode — the page draws the summary itself and mounts
+   * Stripe's address and card fields beside it. `promo` — a code from the link the parent came by (or, with none, the
+   * partner's code the account came with): applied if Stripe has it usable, refused neutrally otherwise
+   * (`offer_inactive`, spec §3.5). A code of a coupon 100 % off for ever makes Family theirs with no checkout (a
+   * subscription of nothing — Stripe counts the use); a code with `trial_days` gives that trial instead of the plan's.
    */
   public Begun checkout(int parentId, String email, Catalog.Order order, String promo, Lang lang, String returnUrl) throws StripeException {
-    BillingAccount account = load(parentId);
-    if (Plans.accessOf(account.getPlan(), account.getStatus(), account.getGift()) == Access.FAMILY) throw new HttpError(ApiError.ALREADY_PAID);
+    Plan plan = planOrFail(parentId);
+    if (plan.family()) throw new HttpError(ApiError.ALREADY_PAID);
+    BillingMode mode = billing.mode();
+    String customer = ensureCustomer(parentId, email, lang, mode);
+    speak(mode, customer, lang);
 
-    String promotionCodeId = null;
-    boolean fullDiscount = false;
-    if (promo != null && !promo.isBlank()) {
-      PromotionCode code = billing.client().v1().promotionCodes().list(PromotionCodeListParams.builder().setCode(promo.strip()).setActive(true).setLimit(1L).addExpand(EXPAND_LIST_PROMO_COUPON).build())
-          .getData().stream().findFirst().orElse(null);
-      Coupon coupon = code == null ? null : couponOf(code);
-      if (code == null || coupon == null || !Boolean.TRUE.equals(coupon.getValid())) throw new HttpError(ApiError.OFFER_INACTIVE);
-      Offer offer = tx.execute((status) -> offers.findById(code.getId()).orElse(null));
-      Instant now = Instant.now();
-      Instant giftEnd = null;
-      if (offer != null) {
-        if (Plans.fullDiscount(coupon.getPercentOff()) && !offer.isCardRequired()) giftEnd = Plans.giftEnd(coupon.getDuration(), coupon.getDurationInMonths(), now);
-      } else if (Plans.freeForever(coupon.getPercentOff(), coupon.getDuration())) {
-        giftEnd = Instant.MAX;
-      }
-      if (giftEnd != null) {
-        account.setGift(Plans.gift(GiftSource.PROMO, code.getId()));
-        account.setGiftCode(code.getCode());
-        account.setGiftChildren(offer == null ? null : offer.getChildren());
-        account.setGiftUntil(giftEnd == Instant.MAX ? null : giftEnd);
-        save(account);
-        giftChecks.put(code.getId(), new GiftCheck(true, System.currentTimeMillis()));
-        return new Begun(null, null, true);
-      }
-      promotionCodeId = code.getId();
-      fullDiscount = Plans.fullDiscount(coupon.getPercentOff());
+    boolean given = promo != null && !promo.isBlank();
+    if (!given) {
+      // The partner's code the family came with is theirs at the payment too.
+      Map<String, String> meta = billing.client(mode).v1().customers().retrieve(customer, CustomerRetrieveParams.builder().build()).getMetadata();
+      promo = meta == null ? null : meta.get(META_SIGNUP_PROMO);
     }
-
-    // One Stripe customer per account, made with the parent's address: the invoices go there.
-    if (account.getStripeCustomerId() == null) {
-      Customer customer = billing.client().v1().customers().create(CustomerCreateParams.builder()
-          .setEmail(email)
-          .addPreferredLocale(lang.wire())
-          .putMetadata(META_PARENT, String.valueOf(parentId))
-          .build());
-      account.setStripeCustomerId(customer.getId());
-      save(account);
+    PromotionCode code = promo == null || promo.isBlank() ? null : findCode(mode, promo);
+    if (given && code == null) throw new HttpError(ApiError.OFFER_INACTIVE);
+    boolean fullDiscount = false;
+    Integer trialDays = order.trialDays();
+    if (code != null) {
+      PromoReward reward = rewardOf(code);
+      if (reward == PromoReward.LIFETIME_FREE) {
+        freeSubscription(parentId, email, order, code.getId(), lang);
+        return new Begun(null, null, true, false);
+      }
+      fullDiscount = reward == PromoReward.ZERO_PRICE_CHECKOUT;
+      if (trialDaysOf(code) != null) trialDays = trialDaysOf(code);
     }
 
     SessionCreateParams.Builder params = SessionCreateParams.builder()
         .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
         .setUiMode(SessionCreateParams.UiMode.ELEMENTS)
         .setReturnUrl(returnUrl)
-        .setCustomer(account.getStripeCustomerId())
+        .setCustomer(customer)
         .setCustomerUpdate(SessionCreateParams.CustomerUpdate.builder().setAddress(SessionCreateParams.CustomerUpdate.Address.AUTO).setName(SessionCreateParams.CustomerUpdate.Name.AUTO).build())
         .setClientReferenceId(String.valueOf(parentId))
         .setBillingAddressCollection(SessionCreateParams.BillingAddressCollection.REQUIRED)
@@ -448,37 +649,84 @@ public class SubscriptionService {
         .putMetadata(META_PARENT, String.valueOf(parentId))
         .putMetadata(BillingService.META_LANG, lang.wire());
     if (order.extraChildren() > 0) params.addLineItem(SessionCreateParams.LineItem.builder().setPrice(order.extraPriceId()).setQuantity((long) order.extraChildren()).build());
-    // Stripe takes one of the two: a code given already, or a field to type one into.
-    if (promotionCodeId != null) params.addDiscount(SessionCreateParams.Discount.builder().setPromotionCode(promotionCodeId).build());
+    // Stripe takes one discount: a code given already; else the plan's start discount (the first month −30 %), which
+    // shuts the field to type a code into; else that field.
+    boolean intro = code == null && order.introCouponId() != null;
+    if (code != null) params.addDiscount(SessionCreateParams.Discount.builder().setPromotionCode(code.getId()).build());
+    else if (intro) params.addDiscount(SessionCreateParams.Discount.builder().setCoupon(order.introCouponId()).build());
     else params.setAllowPromotionCodes(true);
     SessionCreateParams.SubscriptionData.Builder subscription = SessionCreateParams.SubscriptionData.builder()
         .putMetadata(META_PARENT, String.valueOf(parentId))
         .putMetadata(BillingService.META_LANG, lang.wire());
     // A trial on top of a whole price taken off says nothing but «0 today» twice.
-    if (order.trialDays() != null && !fullDiscount) subscription.setTrialPeriodDays((long) order.trialDays());
+    if (trialDays != null && !fullDiscount) subscription.setTrialPeriodDays((long) trialDays);
     params.setSubscriptionData(subscription.build());
-    Session session = billing.client().v1().checkout().sessions().create(params.build());
-    return new Begun(session.getId(), session.getClientSecret(), false);
+    Session session = billing.client(mode).v1().checkout().sessions().create(params.build());
+    return new Begun(session.getId(), session.getClientSecret(), false, intro);
+  }
+
+  /** Family for nothing by a code of a coupon free for ever, in the region of the parent's country, yearly, the children the plan includes. */
+  private void freeSubscription(int parentId, String email, String country, String promotionCodeId, Lang lang) throws StripeException {
+    Catalog.View view = billing.catalog();
+    String planId = Catalog.paidPlanId(view);
+    Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, regionOf(view, country), BillingPeriod.YEAR, Catalog.childrenIncluded(view, planId));
+    if (result == null || result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);
+    freeSubscription(parentId, email, result.order(), promotionCodeId, lang);
+  }
+
+  /**
+   * Family for nothing, for ever, by a promotion code of a coupon 100 % off for ever: a subscription made straight in
+   * Stripe with the code as its discount — no Checkout, no card (nothing is ever due), no trial. Stripe redeems the
+   * code: its `times_redeemed` grows and a code of `max_redemptions` is spent there (the owner's codes `FREE-…` are one
+   * family each). Stripe refusing the code (spent meanwhile, archived) is `offer_inactive`, as everywhere. The Basic
+   * subscription it replaces ends.
+   */
+  private void freeSubscription(int parentId, String email, Catalog.Order order, String promotionCodeId, Lang lang) throws StripeException {
+    BillingMode mode = billing.mode();
+    String customer = ensureCustomer(parentId, email, lang, mode);
+    SubscriptionCreateParams.Builder params = SubscriptionCreateParams.builder()
+        .setCustomer(customer)
+        .addItem(SubscriptionCreateParams.Item.builder().setPrice(order.planPriceId()).setQuantity(1L).build())
+        .addDiscount(SubscriptionCreateParams.Discount.builder().setPromotionCode(promotionCodeId).build())
+        .putMetadata(META_PARENT, String.valueOf(parentId))
+        .putMetadata(BillingService.META_LANG, lang.wire());
+    if (order.extraChildren() > 0) params.addItem(SubscriptionCreateParams.Item.builder().setPrice(order.extraPriceId()).setQuantity((long) order.extraChildren()).build());
+    Subscription made;
+    try {
+      made = billing.client(mode).v1().subscriptions().create(params.build());
+    } catch (InvalidRequestException err) {
+      log.info("[billing] promotion code {} refused by Stripe for account {}: {}", promotionCodeId, parentId, err.getMessage());
+      throw new HttpError(ApiError.OFFER_INACTIVE);
+    }
+    endOthers(mode, customer, made.getId());
+  }
+
+  /** Every other subscription of the customer that is still on ends — Basic once Family begins. */
+  private void endOthers(BillingMode mode, String customerId, String keep) throws StripeException {
+    for (Subscription other : billing.client(mode).v1().subscriptions().list(SubscriptionListParams.builder().setCustomer(customerId).setLimit(SUBSCRIPTIONS_READ).build()).getData()) {
+      if (other.getId().equals(keep) || ENDED.contains(other.getStatus())) continue;
+      billing.client(mode).v1().subscriptions().cancel(other.getId());
+      log.info("[billing] subscription {} of customer {} ended: {} replaces it", other.getId(), customerId, keep);
+    }
+    forget(customerId);
   }
 
   /** Change the paid plan: how many children, or the period. Stripe prorates. */
   public void change(int parentId, Integer children, BillingPeriod period) throws StripeException {
-    BillingAccount account = load(parentId);
-    if (account.getStripeSubscriptionId() == null || Plans.accessOf(account.getPlan(), account.getStatus(), account.getGift()) != Access.FAMILY) throw new HttpError(ApiError.NO_SUBSCRIPTION);
-    Subscription subscription = billing.client().v1().subscriptions().retrieve(account.getStripeSubscriptionId());
+    Plan plan = familyOrFail(parentId);
+    Subscription subscription = billing.client().v1().subscriptions().retrieve(plan.subscriptionId());
     Catalog.View view = billing.catalog();
-    BillingPeriod nextPeriod = period != null ? period : Wire.of(BillingPeriod.class, account.getPeriod());
-    int nextChildren = children != null ? children : (account.getChildren() == null ? Catalog.childrenIncluded(view, account.getPlanId()) : account.getChildren());
+    BillingPeriod nextPeriod = period != null ? period : Wire.of(BillingPeriod.class, plan.period());
+    int nextChildren = children != null ? children : plan.children() == null ? Catalog.childrenIncluded(view, plan.planId()) : plan.children();
     // A place in the plan cannot be given up while a child's profile is in it: the profile goes first.
     if (children != null && nextChildren < tx.execute((status) -> childProfiles.countByParentId(parentId))) throw new HttpError(ApiError.CHILDREN_IN_USE);
-    Catalog.OrderResult result = Catalog.order(view, account.getPlanId(), account.getRegion(), nextPeriod, nextChildren);
+    Catalog.OrderResult result = Catalog.order(view, plan.planId(), plan.region(), nextPeriod, nextChildren);
     if (result.refusal() == Catalog.Refusal.BAD_CHILDREN) throw new HttpError(ApiError.INVALID_CHILDREN);
     if (result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);
-    Catalog.Order order = result.order();
-
     SubscriptionUpdateParams.Builder update = SubscriptionUpdateParams.builder().setProrationBehavior(SubscriptionUpdateParams.ProrationBehavior.CREATE_PRORATIONS);
-    for (ItemChange change : itemChanges(subscription, view, order)) update.addItem(updateItem(change));
-    sync(billing.client().v1().subscriptions().update(subscription.getId(), update.build()));
+    for (ItemChange change : itemChanges(subscription, view, result.order())) update.addItem(updateItem(change));
+    billing.client().v1().subscriptions().update(subscription.getId(), update.build());
+    forget(plan.customerId());
   }
 
   // ---------------------------------------------------------------------------
@@ -524,25 +772,23 @@ public class SubscriptionService {
   }
 
   /**
-   * What adding `add` children costs now, as Stripe works it out: the extra
-   * children's price for the days left of the period, tax included where it is
-   * added on top. `prorationDate` fixes the moment the days are counted from —
-   * the same date is given to Stripe again when the parent approves, so what
-   * was shown is what is charged. A trial charges nothing now: the children
-   * are in the first charge after it.
+   * What adding `add` children costs now, as Stripe works it out: the extra children's price for the days left of the
+   * period, tax included where it is added on top. `prorationDate` fixes the moment the days are counted from — the
+   * same date is given to Stripe again when the parent approves, so what was shown is what is charged. A trial
+   * charges nothing now: the children are in the first charge after it.
    */
   public record ChildrenQuote(int add, int children, int childrenAfter, long amount, String currency, long prorationDate, boolean trialing, Instant nextCharge) {}
 
-  private record Quoted(ChildrenQuote quote, Subscription subscription, List<ItemChange> changes) {}
+  private record Quoted(ChildrenQuote quote, Subscription subscription, List<ItemChange> changes, Plan plan) {}
 
   private Quoted quote(int parentId, int add, Long givenDate) throws StripeException {
-    BillingAccount account = load(parentId);
-    if (account.getStripeSubscriptionId() == null || account.isCancelAtPeriodEnd() || Plans.accessOf(account.getPlan(), account.getStatus(), account.getGift()) != Access.FAMILY) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    Plan plan = familyOrFail(parentId);
+    if (plan.cancelAtPeriodEnd()) throw new HttpError(ApiError.NO_SUBSCRIPTION);
     if (add < 1) throw new HttpError(ApiError.INVALID_CHILDREN);
-    Subscription subscription = billing.client().v1().subscriptions().retrieve(account.getStripeSubscriptionId());
+    Subscription subscription = billing.client().v1().subscriptions().retrieve(plan.subscriptionId());
     Catalog.View view = billing.catalog();
-    int now = account.getChildren() == null ? Catalog.childrenIncluded(view, account.getPlanId()) : account.getChildren();
-    Catalog.OrderResult result = Catalog.order(view, account.getPlanId(), account.getRegion(), Wire.of(BillingPeriod.class, account.getPeriod()), now + add);
+    int now = plan.children() == null ? Catalog.childrenIncluded(view, plan.planId()) : plan.children();
+    Catalog.OrderResult result = Catalog.order(view, plan.planId(), plan.region(), Wire.of(BillingPeriod.class, plan.period()), now + add);
     if (result.refusal() == Catalog.Refusal.BAD_CHILDREN) throw new HttpError(ApiError.INVALID_CHILDREN);
     if (result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);
     List<ItemChange> changes = itemChanges(subscription, view, result.order());
@@ -558,7 +804,7 @@ public class SubscriptionService {
         .setSubscriptionDetails(details.build())
         .build());
 
-    boolean trialing = "trialing".equals(subscription.getStatus());
+    boolean trialing = TRIALING.equals(subscription.getStatus());
     long amount = 0;
     if (!trialing && preview.getLines() != null) {
       // Only the prorations are due now; the lines of the next renewal wait for it.
@@ -570,8 +816,8 @@ public class SubscriptionService {
         amount += due;
       }
     }
-    Instant next = trialing ? account.getTrialEnd() : account.getPeriodEnd();
-    return new Quoted(new ChildrenQuote(add, now, now + add, Math.max(0, amount), preview.getCurrency(), date, trialing, next), subscription, changes);
+    Instant next = trialing ? plan.trialEnd() : plan.periodEnd();
+    return new Quoted(new ChildrenQuote(add, now, now + add, Math.max(0, amount), preview.getCurrency(), date, trialing, next), subscription, changes, plan);
   }
 
   private static boolean isProration(InvoiceLineItem line) {
@@ -587,10 +833,9 @@ public class SubscriptionService {
   public record ChildrenAdded(long charged, String currency) {}
 
   /**
-   * The parent approved: the children are added and the amount shown is
-   * charged by Stripe at once (an invoice of the prorations, paid with the card
-   * on the subscription). If the amount is no longer what was shown, or the
-   * card is declined, nothing changes. The parent gets a letter about it.
+   * The parent approved: the children are added and the amount shown is charged by Stripe at once (an invoice of the
+   * prorations, paid with the card on the subscription). If the amount is no longer what was shown, or the card is
+   * declined, nothing changes. The parent gets a letter about it.
    */
   public ChildrenAdded addChildren(int parentId, int add, long prorationDate, long shownAmount, Lang lang) throws StripeException {
     long now = Instant.now().getEpochSecond();
@@ -615,26 +860,25 @@ public class SubscriptionService {
       if (err.getCode() != null && err.getCode().startsWith("subscription_payment_intent")) throw new HttpError(ApiError.PAYMENT_FAILED);
       throw err;
     }
-    sync(updated);
+    forget(quoted.plan().customerId());
     Invoice invoice = updated.getLatestInvoiceObject();
     long charged = quoted.quote().trialing() || invoice == null || invoice.getAmountPaid() == null ? 0 : invoice.getAmountPaid();
-    mailChildrenAdded(parentId, add, charged, quoted.quote().currency(), invoice, lang);
+    mailChildrenAdded(parentId, add, quoted.quote(), charged, invoice, lang);
     return new ChildrenAdded(charged, quoted.quote().currency());
   }
 
   /** The letter about the children added; a letter that cannot go never undoes the payment. */
-  private void mailChildrenAdded(int parentId, int add, long charged, String currency, Invoice invoice, Lang lang) {
+  private void mailChildrenAdded(int parentId, int add, ChildrenQuote quote, long charged, Invoice invoice, Lang lang) {
     try {
       Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
       if (parent == null || parent.getEmail() == null || parent.getEmail().isBlank()) return;
-      BillingAccount account = load(parentId);
-      Instant next = "trialing".equals(account.getStatus()) ? account.getTrialEnd() : account.getPeriodEnd();
+      Instant next = quote.nextCharge();
       String date = next == null ? "—" : DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(lang.locale()).withZone(ZoneOffset.UTC).format(next);
-      String children = String.valueOf(account.getChildren() == null ? "" : account.getChildren());
+      String children = String.valueOf(quote.childrenAfter());
       String link = invoice == null || invoice.getHostedInvoiceUrl() == null ? "—" : invoice.getHostedInvoiceUrl();
       String subject = messages.of(Text.MAIL_CHILDREN_SUBJECT, lang);
       String body = charged > 0
-          ? messages.of(Text.MAIL_CHILDREN_BODY, lang, String.valueOf(add), children, Billing.formatAmount(charged, currency, lang), link, date)
+          ? messages.of(Text.MAIL_CHILDREN_BODY, lang, String.valueOf(add), children, Billing.formatAmount(charged, quote.currency(), lang), link, date)
           : messages.of(Text.MAIL_CHILDREN_BODY_TRIAL, lang, String.valueOf(add), children, "", "", date);
       mailer.send(MailSender.Outgoing.toFamily(MailKind.BILLING, parent.getEmail(), subject, body));
     } catch (Exception err) {
@@ -642,19 +886,23 @@ public class SubscriptionService {
     }
   }
 
-  /** Go to the free plan at the end of the paid period (`cancel`), or keep Family after all. */
+  /** Go to Basic at the end of the paid period (`cancel`), or keep Family after all. */
   public void setCancel(int parentId, boolean cancel) throws StripeException {
-    BillingAccount account = load(parentId);
-    if (account.getStripeSubscriptionId() == null || Plans.accessOf(account.getPlan(), account.getStatus(), account.getGift()) != Access.FAMILY) throw new HttpError(ApiError.NO_SUBSCRIPTION);
-    sync(billing.client().v1().subscriptions().update(account.getStripeSubscriptionId(), SubscriptionUpdateParams.builder().setCancelAtPeriodEnd(cancel).build()));
+    Plan plan = familyOrFail(parentId);
+    billing.client().v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder().setCancelAtPeriodEnd(cancel).build());
+    forget(plan.customerId());
   }
 
   /** Stripe's customer portal: the card, the invoices. With `cardOnly` it opens straight at changing the card, and comes back to `returnUrl` when that is done. */
-  public String portal(int parentId, String returnUrl, boolean cardOnly) throws StripeException {
-    BillingAccount account = load(parentId);
-    if (account.getStripeCustomerId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+  public String portal(int parentId, String returnUrl, boolean cardOnly, Lang lang) throws StripeException {
+    String customer = customerOf(parentId, billing.mode());
+    if (customer == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
     com.stripe.param.billingportal.SessionCreateParams.Builder params = com.stripe.param.billingportal.SessionCreateParams.builder()
-        .setCustomer(account.getStripeCustomerId())
+        .setCustomer(customer)
+        // In the cabinet's language; Stripe has no Ukrainian — there it guesses by the browser.
+        .setLocale(lang == Lang.EN ? com.stripe.param.billingportal.SessionCreateParams.Locale.EN
+            : lang == Lang.PL ? com.stripe.param.billingportal.SessionCreateParams.Locale.PL
+            : com.stripe.param.billingportal.SessionCreateParams.Locale.AUTO)
         .setReturnUrl(returnUrl);
     if (cardOnly) {
       params.setFlowData(com.stripe.param.billingportal.SessionCreateParams.FlowData.builder()
@@ -672,18 +920,16 @@ public class SubscriptionService {
   private static final long INVOICES_SHOWN = 24;
 
   /**
-   * What the cabinet's «Підписка» shows besides the plan: the cards of the
-   * account (their brand, last four digits and expiry — never the number), the
-   * one the subscription is paid with marked `isDefault` and listed first, and
-   * the latest invoices, newest first, with their pages and PDFs. `card` is the
-   * default card alone.
+   * What the cabinet's «Підписка» shows besides the plan: the cards of the account (their brand, last four digits
+   * and expiry — never the number), the one the subscription is paid with marked `isDefault` and listed first, and the
+   * latest invoices, newest first, with their pages and PDFs — all Stripe's. `card` is the default card alone.
    */
   public Map<String, Object> details(int parentId) throws StripeException {
-    BillingAccount account = load(parentId);
-    if (account.getStripeCustomerId() == null) return Json.map(Fields.CARD, null, Fields.CARDS, List.of(), Fields.INVOICES, List.of());
+    Plan plan = plan(parentId);
+    if (plan.customerId() == null) return Json.map(Fields.CARD, null, Fields.CARDS, List.of(), Fields.INVOICES, List.of());
 
-    String chosen = defaultCardOf(account);
-    List<PaymentMethod> methods = new ArrayList<>(cardsOf(account));
+    String chosen = defaultCardOf(plan);
+    List<PaymentMethod> methods = new ArrayList<>(cardsOf(plan.customerId()));
     methods.sort(Comparator.comparing((PaymentMethod m) -> !m.getId().equals(chosen)).thenComparing(PaymentMethod::getCreated, Comparator.nullsLast(Comparator.reverseOrder())));
     List<Object> cards = new ArrayList<>();
     Object card = null;
@@ -700,9 +946,10 @@ public class SubscriptionService {
     }
 
     List<Object> invoices = new ArrayList<>();
-    for (Invoice invoice : billing.client().v1().invoices().list(InvoiceListParams.builder().setCustomer(account.getStripeCustomerId()).setLimit(INVOICES_SHOWN).build()).getData()) {
-      if ("draft".equals(invoice.getStatus())) continue;
-      long amount = "paid".equals(invoice.getStatus()) && invoice.getAmountPaid() != null ? invoice.getAmountPaid() : invoice.getTotal() == null ? 0 : invoice.getTotal();
+    for (Invoice invoice : billing.client().v1().invoices().list(InvoiceListParams.builder().setCustomer(plan.customerId()).setLimit(INVOICES_SHOWN).build()).getData()) {
+      // A draft is not one yet; an invoice of nothing (Basic, a gift, a trial's start) is no payment to show.
+      if ("draft".equals(invoice.getStatus()) || invoice.getTotal() == null || invoice.getTotal() == 0) continue;
+      long amount = "paid".equals(invoice.getStatus()) && invoice.getAmountPaid() != null ? invoice.getAmountPaid() : invoice.getTotal();
       invoices.add(Json.map(
           Fields.ID, invoice.getId(),
           Fields.NUMBER, invoice.getNumber(),
@@ -720,192 +967,350 @@ public class SubscriptionService {
   private static final long CARDS_READ = 20;
 
   /** The cards the customer keeps in Stripe. */
-  private List<PaymentMethod> cardsOf(BillingAccount account) throws StripeException {
+  private List<PaymentMethod> cardsOf(String customerId) throws StripeException {
     return billing.client().v1().paymentMethods().list(PaymentMethodListParams.builder()
-        .setCustomer(account.getStripeCustomerId())
+        .setCustomer(customerId)
         .setType(PaymentMethodListParams.Type.CARD)
         .setLimit(CARDS_READ)
         .build()).getData().stream().filter((method) -> method.getCard() != null).toList();
   }
 
   /** The id of the card the account pays with: the subscription's own, else the customer's default; null — none. */
-  private String defaultCardOf(BillingAccount account) throws StripeException {
-    if (account.getStripeSubscriptionId() != null) {
-      String own = billing.client().v1().subscriptions().retrieve(account.getStripeSubscriptionId()).getDefaultPaymentMethod();
+  private String defaultCardOf(Plan plan) throws StripeException {
+    if (plan.subscriptionId() != null) {
+      String own = billing.client().v1().subscriptions().retrieve(plan.subscriptionId()).getDefaultPaymentMethod();
       if (own != null) return own;
     }
-    Customer customer = billing.client().v1().customers().retrieve(account.getStripeCustomerId(), CustomerRetrieveParams.builder().build());
+    Customer customer = billing.client().v1().customers().retrieve(plan.customerId(), CustomerRetrieveParams.builder().build());
     return customer.getInvoiceSettings() == null ? null : customer.getInvoiceSettings().getDefaultPaymentMethod();
   }
 
   /** A card of this account's customer, or 404 `card_not_found` — never another customer's. */
-  private PaymentMethod ownCard(BillingAccount account, String id) throws StripeException {
+  private PaymentMethod ownCard(String customerId, String id) throws StripeException {
     if (id == null || id.isBlank()) throw new HttpError(ApiError.CARD_NOT_FOUND);
-    return cardsOf(account).stream().filter((method) -> method.getId().equals(id)).findFirst().orElseThrow(() -> new HttpError(ApiError.CARD_NOT_FOUND));
+    return cardsOf(customerId).stream().filter((method) -> method.getId().equals(id)).findFirst().orElseThrow(() -> new HttpError(ApiError.CARD_NOT_FOUND));
   }
 
   /**
-   * A new card is added in the cabinet with Stripe's own fields: a SetupIntent
-   * of the customer (off-session use — the subscription charges it later) whose
-   * secret the page confirms. The card number never reaches the API.
+   * A new card is added in the cabinet with Stripe's own fields: a SetupIntent of the customer (off-session use — the
+   * subscription charges it later) whose secret the page confirms. The card number never reaches the API.
    */
   public String setupCard(int parentId) throws StripeException {
-    BillingAccount account = load(parentId);
-    if (account.getStripeCustomerId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    String customer = customerOf(parentId, billing.mode());
+    if (customer == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
     SetupIntent intent = billing.client().v1().setupIntents().create(SetupIntentCreateParams.builder()
-        .setCustomer(account.getStripeCustomerId())
+        .setCustomer(customer)
         .addPaymentMethodType("card")
         .setUsage(SetupIntentCreateParams.Usage.OFF_SESSION)
         .build());
     return intent.getClientSecret();
   }
 
-  /** The card the subscription — and every invoice of the customer — is paid with from now on. */
+  /**
+   * The card the subscription — and every invoice of the customer — is paid with from now on. A subscription whose
+   * renewal was not paid (`past_due`, `unpaid`) pays its open invoice with it at once, instead of waiting for Stripe's
+   * next attempt; a card refused again leaves it as it was (the cabinet still shows the warning).
+   */
   public void makeDefaultCard(int parentId, String id) throws StripeException {
-    BillingAccount account = load(parentId);
-    if (account.getStripeCustomerId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
-    setDefault(account, ownCard(account, id).getId());
+    Plan plan = plan(parentId);
+    if (plan.customerId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    String card = ownCard(plan.customerId(), id).getId();
+    setDefault(plan, card);
+    if (plan.subscriptionId() != null && OVERDUE.contains(plan.status())) payOverdue(plan, card);
+    forget(plan.customerId());
   }
 
-  private void setDefault(BillingAccount account, String id) throws StripeException {
-    billing.client().v1().customers().update(account.getStripeCustomerId(), CustomerUpdateParams.builder()
+  private void payOverdue(Plan plan, String card) throws StripeException {
+    Subscription subscription = billing.client().v1().subscriptions().retrieve(plan.subscriptionId(),
+        SubscriptionRetrieveParams.builder().addExpand(EXPAND_LATEST_INVOICE).build());
+    Invoice invoice = subscription.getLatestInvoiceObject();
+    if (invoice == null || !OPEN.equals(invoice.getStatus())) return;
+    try {
+      billing.client().v1().invoices().pay(invoice.getId(), InvoicePayParams.builder().setPaymentMethod(card).build());
+    } catch (CardException err) {
+      log.warn("[billing] overdue invoice {} of customer {} refused again: {}", invoice.getId(), plan.customerId(), err.getMessage());
+    }
+  }
+
+  private void setDefault(Plan plan, String id) throws StripeException {
+    billing.client().v1().customers().update(plan.customerId(), CustomerUpdateParams.builder()
         .setInvoiceSettings(CustomerUpdateParams.InvoiceSettings.builder().setDefaultPaymentMethod(id).build())
         .build());
-    if (account.getStripeSubscriptionId() != null) {
-      billing.client().v1().subscriptions().update(account.getStripeSubscriptionId(), SubscriptionUpdateParams.builder().setDefaultPaymentMethod(id).build());
+    if (plan.subscriptionId() != null) {
+      billing.client().v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder().setDefaultPaymentMethod(id).build());
     }
   }
 
   /**
-   * A card taken off the account. The last one stays while there is a
-   * subscription to pay (409 `card_required`); taking off the card it is paid
-   * with makes the newest of the others the default first.
+   * A card taken off the account. The last one stays while there is a paid subscription to pay (409 `card_required`);
+   * taking off the card it is paid with makes the newest of the others the default first.
    */
   public void removeCard(int parentId, String id) throws StripeException {
-    BillingAccount account = load(parentId);
-    if (account.getStripeCustomerId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
-    PaymentMethod card = ownCard(account, id);
-    List<PaymentMethod> others = cardsOf(account).stream().filter((method) -> !method.getId().equals(card.getId())).toList();
-    if (others.isEmpty() && account.getStripeSubscriptionId() != null) throw new HttpError(ApiError.CARD_REQUIRED);
-    if (card.getId().equals(defaultCardOf(account)) && !others.isEmpty()) {
-      setDefault(account, others.stream().max(Comparator.comparing(PaymentMethod::getCreated, Comparator.nullsFirst(Comparator.naturalOrder()))).orElseThrow().getId());
+    Plan plan = plan(parentId);
+    if (plan.customerId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    PaymentMethod card = ownCard(plan.customerId(), id);
+    List<PaymentMethod> others = cardsOf(plan.customerId()).stream().filter((method) -> !method.getId().equals(card.getId())).toList();
+    if (others.isEmpty() && plan.access() == Access.FAMILY) throw new HttpError(ApiError.CARD_REQUIRED);
+    if (card.getId().equals(defaultCardOf(plan)) && !others.isEmpty()) {
+      setDefault(plan, others.stream().max(Comparator.comparing(PaymentMethod::getCreated, Comparator.nullsFirst(Comparator.naturalOrder()))).orElseThrow().getId());
     }
     billing.client().v1().paymentMethods().detach(card.getId());
   }
 
-  /** The owner gives Family as a gift, or takes the gift back (admin panel). */
-  public void setAdminGift(int parentId, boolean on) {
-    BillingAccount account = load(parentId);
-    clearGift(account);
-    if (on) account.setGift(Plans.gift(GiftSource.ADMIN, null));
-    save(account);
-    // The owner's gift is not Stripe's: the account's row on the other side follows it (a code's gift there stays).
-    for (BillingAccount other : tx.execute((status) -> accounts.findAllByParentId(parentId))) {
-      if (other.getMode().equals(account.getMode())) continue;
-      GiftSource source = Plans.giftSource(other.getGift());
-      if (on && other.getGift() == null) other.setGift(Plans.gift(GiftSource.ADMIN, null));
-      else if (!on && source == GiftSource.ADMIN) clearGift(other);
-      else continue;
-      save(other);
+  // ---------------------------------------------------------------------------
+  // An account deleted: its Stripe goes too
+  // ---------------------------------------------------------------------------
+
+  /** A subscription or customer of an account as Stripe holds it NOW; `error` — Stripe could not be asked about it. */
+  public record StripeThing(String mode, String id, String status, String error) {
+    /** Still charging, or still holding the card and the address. */
+    public boolean alive() {
+      return error == null && !ENDED.contains(status) && !GONE.equals(status) && !DELETED.equals(status);
     }
+  }
+
+  /** Stripe has no such object any more (`No such …`). */
+  private static final String GONE = "gone";
+  private static final String DELETED = "deleted";
+  private static final String ACTIVE = "active";
+  private static final String KEY_NOT_SET = "stripe_key_not_set";
+
+  /**
+   * Ends at once, on both sides of Stripe, every subscription the account still has — called before the account is
+   * deleted (by its parent or by the owner), or Stripe would go on charging a family that is no longer here. A side
+   * whose key is not set cannot be reached: logged for the owner, and the deletion goes on. Stripe out of reach throws,
+   * and the deletion is refused rather than leave a subscription with no account.
+   */
+  public void cancelAll(int parentId) throws StripeException {
+    for (BillingMode mode : BillingMode.values()) {
+      String customer = customerOf(parentId, mode);
+      if (customer == null) continue;
+      if (!billing.configured(mode)) {
+        log.error("[billing] account {} is deleted with customer {} on the {} side, whose key is not set: cancel its subscriptions in Stripe", parentId, customer, mode.wire());
+        continue;
+      }
+      for (Subscription subscription : billing.client(mode).v1().subscriptions().list(SubscriptionListParams.builder().setCustomer(customer).setLimit(SUBSCRIPTIONS_READ).build()).getData()) {
+        if (ENDED.contains(subscription.getStatus())) continue;
+        try {
+          billing.client(mode).v1().subscriptions().cancel(subscription.getId());
+          log.info("[billing] subscription {} of deleted account {} cancelled", subscription.getId(), parentId);
+        } catch (InvalidRequestException err) {
+          log.warn("[billing] subscription {} of account {} not cancelled: {}", subscription.getId(), parentId, err.getMessage());
+        }
+      }
+      forget(customer);
+    }
+  }
+
+  /** The account's subscriptions on both sides of Stripe, each asked of Stripe itself (an erasure's step shows them). */
+  public List<StripeThing> subscriptionsOf(int parentId) {
+    List<StripeThing> found = new ArrayList<>();
+    for (BillingMode mode : BillingMode.values()) {
+      String customer = customerOf(parentId, mode);
+      if (customer == null) continue;
+      if (!billing.configured(mode)) {
+        found.add(new StripeThing(mode.wire(), customer, null, KEY_NOT_SET));
+        continue;
+      }
+      try {
+        for (Subscription subscription : billing.client(mode).v1().subscriptions().list(SubscriptionListParams.builder().setCustomer(customer).setLimit(SUBSCRIPTIONS_READ).build()).getData()) {
+          found.add(new StripeThing(mode.wire(), subscription.getId(), subscription.getStatus(), null));
+        }
+      } catch (InvalidRequestException err) {
+        // The customer is gone: so are its subscriptions.
+      } catch (StripeException err) {
+        found.add(new StripeThing(mode.wire(), customer, null, err.getMessage()));
+      }
+    }
+    return found;
+  }
+
+  /** The account's customers on both sides of Stripe, each asked of Stripe itself. */
+  public List<StripeThing> customersOf(int parentId) {
+    List<StripeThing> found = new ArrayList<>();
+    for (BillingMode mode : BillingMode.values()) {
+      String id = customerOf(parentId, mode);
+      if (id == null) continue;
+      if (!billing.configured(mode)) {
+        found.add(new StripeThing(mode.wire(), id, null, KEY_NOT_SET));
+        continue;
+      }
+      try {
+        Customer customer = billing.client(mode).v1().customers().retrieve(id, CustomerRetrieveParams.builder().build());
+        found.add(new StripeThing(mode.wire(), id, Boolean.TRUE.equals(customer.getDeleted()) ? DELETED : ACTIVE, null));
+      } catch (InvalidRequestException err) {
+        found.add(new StripeThing(mode.wire(), id, GONE, null));
+      } catch (StripeException err) {
+        found.add(new StripeThing(mode.wire(), id, null, err.getMessage()));
+      }
+    }
+    return found;
   }
 
   /**
-   * How many accounts have a Stripe subscription that still charges (in trial, active, a payment retried) on a side
-   * of Stripe — Stripe goes on charging them whatever the paid mode, and whichever side the owner chose.
+   * An account is deleted: its Stripe customers go too, on each side of Stripe (the card, the address, the name).
+   * Stripe keeps the invoices of a deleted customer — tax law asks for them. Answers how many customers were deleted;
+   * a customer gone already counts as none.
    */
-  public long chargingSubscriptions(BillingMode mode) {
-    schema.ensure();
-    return tx.execute((status) -> accounts.findAllByMode(mode.wire()).stream().filter((a) -> a.getStripeSubscriptionId() != null && Plans.accessOf(a.getPlan(), a.getStatus(), null) == Access.FAMILY).count());
+  public int deleteCustomers(int parentId) throws StripeException {
+    int deleted = 0;
+    for (BillingMode mode : BillingMode.values()) {
+      String id = customerOf(parentId, mode);
+      if (id == null) continue;
+      if (!billing.configured(mode)) {
+        log.error("[billing] account {} is deleted with customer {} on the {} side, whose key is not set: delete it in Stripe", parentId, id, mode.wire());
+        continue;
+      }
+      try {
+        billing.client(mode).v1().customers().delete(id);
+        log.info("[billing] customer {} of deleted account {} deleted", id, parentId);
+        deleted++;
+      } catch (InvalidRequestException err) {
+        log.warn("[billing] customer {} of account {} not deleted: {}", id, parentId, err.getMessage());
+      }
+      forget(id);
+    }
+    return deleted;
   }
 
-  /** Every account's plan on the chosen side of Stripe for the admin page, by parent id — what was kept; Stripe is not asked. */
+  // ---------------------------------------------------------------------------
+  // The owner's side
+  // ---------------------------------------------------------------------------
+
+  /** Every customer and subscription of a side of Stripe, read at once for the admin page and kept a minute. */
+  private record Directory(Map<String, Customer> customers, Map<String, List<Subscription>> subscriptions, long at) {}
+
+  private final Map<BillingMode, Directory> directories = new ConcurrentHashMap<>();
+
+  private Directory directory(BillingMode mode) throws StripeException {
+    Directory kept = directories.get(mode);
+    if (kept != null && System.currentTimeMillis() - kept.at() < DIRECTORY_TTL_MS) return kept;
+    Map<String, Customer> customers = new HashMap<>();
+    for (Customer customer : billing.client(mode).v1().customers().list(CustomerListParams.builder().setLimit(PAGE).build()).autoPagingIterable()) {
+      customers.put(customer.getId(), customer);
+    }
+    Map<String, List<Subscription>> subscriptions = new HashMap<>();
+    for (Subscription subscription : billing.client(mode).v1().subscriptions().list(SubscriptionListParams.builder()
+        .setStatus(SubscriptionListParams.Status.ALL).setLimit(PAGE).addExpand(EXPAND_DISCOUNT_COUPON).addExpand(EXPAND_DISCOUNT_CODE).build()).autoPagingIterable()) {
+      subscriptions.computeIfAbsent(subscription.getCustomer(), (id) -> new ArrayList<>()).add(subscription);
+    }
+    Directory read = new Directory(customers, subscriptions, System.currentTimeMillis());
+    directories.put(mode, read);
+    return read;
+  }
+
+  /**
+   * Every account's plan on the chosen side of Stripe for the admin page, by parent id — and the codes it came with
+   * (the customer's metadata). Stripe out of reach: nothing (the page says no plan).
+   */
   public Map<Integer, Map<String, Object>> adminViews() {
-    schema.ensure();
-    Map<Integer, Map<String, Object>> out = new java.util.HashMap<>();
-    for (BillingAccount account : tx.execute((status) -> accounts.findAllByMode(billing.mode().wire()))) {
-      out.put(account.getParentId(), Json.map(
-          Fields.ACCESS, Plans.accessOf(account.getPlan(), account.getStatus(), account.getGift()).wire(),
-          Fields.STATUS, account.getStatus(),
-          Fields.PERIOD, account.getPeriod(),
-          Fields.CHILDREN, account.getChildren(),
-          Fields.PERIOD_END, Json.iso(account.getPeriodEnd()),
-          Fields.TRIAL_END, Json.iso(account.getTrialEnd()),
-          Fields.CANCEL_AT_PERIOD_END, account.isCancelAtPeriodEnd(),
-          Fields.GIFT, account.getGift() == null ? null : Plans.giftSource(account.getGift()).wire(),
-          Fields.GIFT_CODE, account.getGiftCode(),
-          Fields.GIFT_CHILDREN, account.getGiftChildren(),
-          Fields.GIFT_UNTIL, Json.iso(account.getGiftUntil())));
+    Map<Integer, Map<String, Object>> out = new HashMap<>();
+    BillingMode mode = billing.mode();
+    if (!billing.configured(mode)) return out;
+    try {
+      Directory directory = directory(mode);
+      Catalog.View view = billing.catalog(mode);
+      for (Parent parent : tx.execute((status) -> parents.findAll())) {
+        String customerId = customerOf(parent, mode);
+        if (customerId == null) continue;
+        Plan plan = planOf(mode, customerId, directory.subscriptions().getOrDefault(customerId, List.of()), view);
+        Customer customer = directory.customers().get(customerId);
+        Map<String, String> meta = customer == null || customer.getMetadata() == null ? Map.of() : customer.getMetadata();
+        out.put(parent.getId(), Json.map(
+            Fields.ACCESS, plan.access().wire(),
+            Fields.STATUS, plan.status(),
+            Fields.PERIOD, plan.period(),
+            Fields.CHILDREN, plan.children(),
+            Fields.PERIOD_END, Json.iso(plan.periodEnd()),
+            Fields.TRIAL_END, Json.iso(plan.trialEnd()),
+            Fields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd(),
+            Fields.GIFT, plan.gift() == null ? null : plan.gift().wire(),
+            Fields.GIFT_CODE, plan.giftCode(),
+            Fields.OFFER, meta.get(META_SIGNUP_OFFER),
+            Fields.PROMO_CODE, meta.get(META_SIGNUP_PROMO),
+            Fields.STRIPE_CUSTOMER_ID, customerId));
+      }
+    } catch (StripeException err) {
+      log.error("[billing] the admin's plans not read from Stripe ({}): {}", mode.wire(), err.getMessage());
     }
     return out;
+  }
+
+  /**
+   * How many subscriptions charge money on a side of Stripe (Family in trial, paid or retried, and not a gift) —
+   * Stripe goes on charging them whatever the paid mode, and whichever side the owner chose. -1 — Stripe not asked.
+   */
+  public long chargingSubscriptions(BillingMode mode) {
+    if (!billing.configured(mode)) return 0;
+    try {
+      Directory directory = directory(mode);
+      Catalog.View view = billing.catalog(mode);
+      return directory.subscriptions().entrySet().stream()
+          .map((entry) -> planOf(mode, entry.getKey(), entry.getValue(), view))
+          .filter((plan) -> plan.access() == Access.FAMILY)
+          .count();
+    } catch (StripeException err) {
+      log.error("[billing] subscriptions not counted ({}): {}", mode.wire(), err.getMessage());
+      return -1;
+    }
+  }
+
+  /** The account's page in Stripe's dashboard on the chosen side (`Consoles.stripeCustomer`); null — no customer there. */
+  public String stripeDashboardPage(int parentId) {
+    BillingMode mode = billing.mode();
+    String customer = customerOf(parentId, mode);
+    return customer == null ? null : Consoles.stripeCustomer(billing.accountId(mode), mode == BillingMode.TEST, customer);
+  }
+
+  /**
+   * One founder's Family for nothing — a subscription with `FOUNDER_100_FOREVER` in the region of their country,
+   * yearly, the children the plan includes; the Basic it replaces ends. Nothing when the account has Family already.
+   * Answers whether it was given.
+   */
+  public boolean grantFounder(int parentId) {
+    BillingMode mode = billing.mode();
+    Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
+    if (parent == null || !billing.configured(mode)) return false;
+    try {
+      if (read(parentId).family()) return false;
+      Catalog.View view = billing.catalog(mode);
+      String planId = Catalog.paidPlanId(view);
+      Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, regionOf(view, parent.getCountry()), BillingPeriod.YEAR, Catalog.childrenIncluded(view, planId));
+      if (result == null || result.order() == null) return false;
+      Lang lang = Wire.of(Lang.class, parent.getLang());
+      if (lang == null) lang = Lang.FALLBACK;
+      String customer = ensureCustomer(parentId, parent.getEmail(), lang, mode);
+      Subscription made = billing.client(mode).v1().subscriptions().create(SubscriptionCreateParams.builder()
+          .setCustomer(customer)
+          .addItem(SubscriptionCreateParams.Item.builder().setPrice(result.order().planPriceId()).setQuantity(1L).build())
+          .addDiscount(SubscriptionCreateParams.Discount.builder().setCoupon(FOUNDER_COUPON).build())
+          .putMetadata(META_PARENT, String.valueOf(parentId))
+          .putMetadata(BillingService.META_LANG, lang.wire())
+          .build());
+      endOthers(mode, customer, made.getId());
+      return true;
+    } catch (StripeException err) {
+      log.error("[billing] founder's Family not given to account {}: {}", parentId, err.getMessage());
+      return false;
+    }
   }
 
   // ---------------------------------------------------------------------------
   // What Stripe tells (webhooks)
   // ---------------------------------------------------------------------------
 
-  /** A checkout was completed: the subscription belongs to the account that began it. */
+  /** A checkout was completed: the customer is the account's, and the Basic subscription Family replaces ends. */
   public void checkoutCompleted(Session session) throws StripeException {
     Integer parentId = whole(session.getClientReferenceId());
-    if (parentId == null || session.getSubscription() == null || !Boolean.TRUE.equals(tx.execute((status) -> parents.existsById(parentId)))) return;
-    BillingAccount account = load(parentId, modeOf(session.getLivemode()));
-    account.setStripeCustomerId(session.getCustomer());
-    account.setStripeSubscriptionId(session.getSubscription());
-    account.setPlan(PlanChoice.PAID.wire());
-    account.setChosenAt(Instant.now());
-    save(account);
-    sync(billing.client(modeOf(session.getLivemode())).v1().subscriptions().retrieve(session.getSubscription()));
+    if (parentId == null || session.getSubscription() == null || session.getCustomer() == null) return;
+    BillingMode mode = BillingMode.ofLivemode(session.getLivemode());
+    if (customerOf(parentId, mode) == null && Boolean.TRUE.equals(tx.execute((status) -> parents.existsById(parentId)))) keepCustomer(parentId, mode, session.getCustomer());
+    endOthers(mode, session.getCustomer(), session.getSubscription());
   }
 
-  /** A subscription was made, changed or ended: the account follows it. */
+  /** A subscription was made, changed or ended: what was kept of its customer is dropped, and Stripe is asked anew. */
   public void sync(Subscription subscription) {
-    Integer parentId = subscription.getMetadata() == null ? null : whole(subscription.getMetadata().get(META_PARENT));
-    // An account deleted since: its subscription is Stripe's business alone now.
-    if (parentId != null && !Boolean.TRUE.equals(tx.execute((status) -> parents.existsById(parentId)))) {
-      log.warn("[billing] subscription {} names account {}, which is gone", subscription.getId(), parentId);
-      return;
-    }
-    // The subscription's own side — a webhook of the sandbox while the families pay for real, or the other way.
-    BillingMode mode = modeOf(subscription.getLivemode());
-    BillingAccount account = parentId != null
-        ? load(parentId, mode)
-        : tx.execute((status) -> accounts.findFirstByStripeSubscriptionId(subscription.getId()).orElse(null));
-    if (account == null) {
-      log.warn("[billing] subscription {} belongs to no account", subscription.getId());
-      return;
-    }
-    // The catalogue tells which item is the plan and which the extra children; without it the status alone is kept.
-    Catalog.View view = null;
-    if (billing.configured(mode)) {
-      try {
-        view = billing.catalog(mode);
-      } catch (StripeException err) {
-        log.error("[billing] catalogue not read for subscription {}: {}", subscription.getId(), err.getMessage());
-      }
-    }
-    account.setStripeSubscriptionId(subscription.getId());
-    account.setStripeCustomerId(subscription.getCustomer());
-    account.setPlan(PlanChoice.PAID.wire());
-    account.setStatus(subscription.getStatus());
-    account.setTrialEnd(subscription.getTrialEnd() == null ? null : Instant.ofEpochSecond(subscription.getTrialEnd()));
-    account.setCancelAtPeriodEnd(Boolean.TRUE.equals(subscription.getCancelAtPeriodEnd()) || subscription.getCancelAt() != null);
-    long periodEnd = 0;
-    int extra = 0;
-    for (SubscriptionItem item : subscription.getItems().getData()) {
-      if (item.getCurrentPeriodEnd() != null) periodEnd = Math.max(periodEnd, item.getCurrentPeriodEnd());
-      PlanKind kind = view == null ? null : Catalog.kindOf(view, item.getPrice().getProduct());
-      if (kind == PlanKind.PAID) {
-        account.setPlanId(item.getPrice().getProduct());
-        if (item.getPrice().getRecurring() != null) account.setPeriod(item.getPrice().getRecurring().getInterval());
-        Catalog.Price price = Catalog.priceById(view, item.getPrice().getId());
-        if (price != null) account.setRegion(Catalog.regionOf(price));
-      } else if (kind == PlanKind.EXTRA_CHILD && item.getQuantity() != null) {
-        extra += item.getQuantity().intValue();
-      }
-    }
-    account.setPeriodEnd(periodEnd > 0 ? Instant.ofEpochSecond(periodEnd) : null);
-    if (view != null && account.getPlanId() != null) account.setChildren(Catalog.childrenIncluded(view, account.getPlanId()) + extra);
-    save(account);
+    forget(subscription.getCustomer());
   }
 
   private static Integer whole(String text) {

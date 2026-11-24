@@ -17,7 +17,9 @@ const testDir = defineBddConfig({
   featuresRoot: '../docs/specs/features',
   features: '../docs/specs/features/**/*.feature',
   steps: ['e2e/fixtures.ts', 'e2e/steps/**/*.ts'],
-  tags: '@ui',
+  // A scenario of paying (@stripe) needs Stripe's sandbox — plans live in Stripe alone: it runs only with
+  // STRIPE_SANDBOX_KEY (a sk_test_ key), given to the API too.
+  tags: process.env.STRIPE_SANDBOX_KEY ? '@ui' : '@ui and not @stripe',
   outputDir: '.features-gen',
 });
 
@@ -40,7 +42,7 @@ export default defineConfig({
       command: 'mvn -q -Pe2e test-compile exec:java',
       cwd: '../api',
       url: `http://localhost:${API_PORT}/api/health`,
-      env: { PORT: String(API_PORT) },
+      env: { PORT: String(API_PORT), ...(process.env.STRIPE_SANDBOX_KEY ? { STRIPE_SANDBOX_KEY: process.env.STRIPE_SANDBOX_KEY } : {}) },
       timeout: 240_000,
       reuseExistingServer: !process.env.CI,
       stdout: 'ignore',

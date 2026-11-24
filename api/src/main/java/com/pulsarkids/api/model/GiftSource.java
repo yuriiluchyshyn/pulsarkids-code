@@ -1,13 +1,13 @@
 package com.pulsarkids.api.model;
 
 /**
- * Where a gift of Family came from: the owner (admin panel), a Stripe promotion code of a coupon free for ever, or
- * one of the owner's own lifetime VIP promo codes (`promo/`, `vip:<promo code id>` — for ever, on both sides of Stripe).
+ * Why Family costs a family nothing — read off the coupon of its Stripe subscription (`SubscriptionService.planOf`):
+ * a promotion code of a coupon 100 % off (the owner's `FREE-…`, a partner's code), or being a founder — an account
+ * made before the paid mode was first switched on, given `FOUNDER_100_FOREVER` once.
  */
 public enum GiftSource implements Wire {
-  ADMIN,
   PROMO,
-  VIP;
+  FOUNDER;
 
   @Override
   public String wire() {

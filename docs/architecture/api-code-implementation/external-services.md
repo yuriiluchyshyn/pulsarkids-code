@@ -101,6 +101,7 @@ Auth0 лише підтверджує, що людина володіє пошт
 - **Вихід і пароль.** Вихід закриває і сесію Auth0 (`/v2/logout`); скидання пароля йде на `/dbconnections/change_password`.
 - **Налаштування в панелі Auth0.** Кожен origin потребує `<origin>/parent-login` у Allowed Callback URLs, а `https://pulsarkids.com/play/login` — в Allowed Logout URLs.
 - **Без Auth0.** Якщо змінні не задані, батьки входять лише за адресою пошти. Діти завжди входять за нікнеймом і PIN, без Auth0.
+- **Видалення користувачів (Management API).** Коли акаунт видаляють, API знаходить користувачів Auth0 за адресою й видаляє їх (`core/Auth0Users.java`). Для цього є окремий M2M-застосунок «Pulsar Kids API (delete users)» з правами `read:users`, `delete:users` (`scripts/auth0/mgmt-app.sh`) і змінні `AUTH0_MGMT_DOMAIN` (сам тенант `*.auth0.com`, бо власний домен Management API не обслуговує), `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`. Без них крок Auth0 у майстрі видалення «⚪ не налаштовано», і користувача видаляють вручну в панелі Auth0. Докладно — [`../account-erasure.md`](../account-erasure.md).
 
 ### Google Cloud Text-to-Speech
 
@@ -236,6 +237,7 @@ TXT-запис `google-site-verification` підтверджує володін�
 | `SECRETS_KEY` | Google Cloud TTS | Шифрує ключі Google в базі; без неї береться `JWT_SECRET` | Так |
 | `GOOGLE_TTS_ENDPOINT` | Google Cloud TTS | Підміна адреси API для тестів | Ні |
 | `VITE_AUTH0_DOMAIN`, `VITE_AUTH0_CLIENT_ID` | Auth0 | Домен тенанта та id застосунку; потрібні і під час збірки, і в API | Ні (публічні) |
+| `AUTH0_MGMT_DOMAIN`, `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET` | Auth0 Management API | Видалення користувачів Auth0 разом з акаунтом | Так (секрет) |
 | `RESEND_API_KEY` | Resend | Ключ API | Так |
 | `FEEDBACK_TO`, `FEEDBACK_FROM` | Resend | Скринька власника та адреса відправника | Ні |
 | `RESEND_ENDPOINT` | Resend | Підміна адреси API для тестів | Ні |

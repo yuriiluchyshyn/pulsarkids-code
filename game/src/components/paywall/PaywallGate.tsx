@@ -4,7 +4,6 @@ import { billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { dropOffer, pendingOffer } from '@/core/app/offer';
-import { useLang } from '@/core/translator';
 import { Paywall } from './Paywall';
 
 /**
@@ -18,7 +17,10 @@ import { Paywall } from './Paywall';
  *    invited once to Family — the plans, which close with ✕. Once the free
  *    plan is theirs the account is no longer `none`, so it never comes again;
  *  - no plan chosen, and not the first sign-in (`mustChoose` from the server):
- *    the plans, which cannot be closed until one is chosen;
+ *    the plans, which cannot be closed until one is chosen — then the first
+ *    child's wizard (`FirstChildWizard`). On the first sign-in nothing opens by
+ *    itself: «Додати дитину» opens the plans, which close with ✕ or Escape
+ *    (the owner, 2026-11-24);
  *  - Stripe brought the parent back from a payment that had to leave the page
  *    (`?checkout=cs_…`): «done».
  *
@@ -27,7 +29,6 @@ import { Paywall } from './Paywall';
 export function PaywallGate() {
   const token = useAuthStore((s) => s.token);
   const childId = useAuthStore((s) => s.childId);
-  const lang = useLang();
   const { load, open, setState } = usePlan();
   const asked = useRef(false);
 
@@ -60,7 +61,7 @@ export function PaywallGate() {
           return;
         }
         if (catalog && (state.access === 'none' || state.access === 'free')) {
-          const first = firstView(catalog, lang);
+          const first = firstView(catalog);
           const least = childrenIncluded(catalog);
           const view: View | null = first && paidPlan(catalog) ? { ...first, period: offer.period ?? first.period, children: Math.max(least, offer.children ?? least) } : null;
           open({ reason: 'offer', step: 'checkout', view, promo: offer.promo });
@@ -70,7 +71,7 @@ export function PaywallGate() {
 
       if (state.mustChoose) open({ reason: 'mustChoose', step: 'plans', view: null });
     })();
-  }, [token, childId, lang, load, open, setState]);
+  }, [token, childId, load, open, setState]);
 
   // The owner may switch the paid mode while the cabinet is open: asked again whenever the page comes back into sight.
   useEffect(() => {

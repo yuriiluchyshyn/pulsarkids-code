@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { formatPrice, freePlan, MAX_CHILDREN, paidPlan, planName } from '@pulsar/plans';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { featureParts, featuresOf, formatPrice, freePlan, MAX_CHILDREN, paidPlan, planName, type Catalog, type CatalogPlan } from '@pulsar/plans';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { ApiError, billingApi, type BillingCard, type BillingDetails } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -10,6 +10,7 @@ import { useLang, useT } from '@/core/translator';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
 import { AddCardDialog } from '@/components/paywall/AddCardDialog';
 import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
+import { ChangePlanDialog } from '@/components/paywall/ChangePlanDialog';
 import { Dialog } from '@/components/paywall/Dialog';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
@@ -27,8 +28,9 @@ interface Question {
 
 /**
  * «Керувати підпискою»: the subscription on a page of its own, in the cabinet's
- * look — the children in the plan (add one, remove one), the plan (one button:
- * «Змінити план» opens the plans, `ChangePlanPage`), the cards it is paid with
+ * look — what the plan includes (and, struck through, what it does not), the
+ * children in the plan (add one, remove one), the plan (one button: «Змінити
+ * план» opens the plans in a window, `ChangePlanDialog`), the cards it is paid with
  * (add one; with more than one, choose the main one or remove one), and the
  * invoices. Money is Stripe's; what is asked here is asked in the cabinet's
  * own windows.
@@ -38,7 +40,10 @@ export function SubscriptionPage() {
   const lang = useLang();
   usePageMeta({ title: t('billing.manage.title') });
   const token = useAuthStore((s) => s.token);
-  const navigate = useNavigate();
+  // «Змінити план» is a window over this page; `?change=1` (the old address `/parent/subscription/plan`) opens it.
+  const [search, setSearch] = useSearchParams();
+  const changing = search.get('change') === '1';
+  const setChanging = (on: boolean) => setSearch(on ? { change: '1' } : {}, { replace: true });
   const { state, catalog, load, setState } = usePlan();
   const profiles = useGameStore((s) => s.children.length);
   const [details, setDetails] = useState<BillingDetails | null>(null);
@@ -70,6 +75,8 @@ export function SubscriptionPage() {
   const freeName = free ? planName(free, lang) : '';
   const date = (iso: string | null | undefined) => (iso ? new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(iso)) : '');
   const plan = state.plan;
+  /** A renewal was not paid: Stripe tries again, and a new card pays it now. */
+  const overdue = plan?.status === 'past_due' || plan?.status === 'unpaid';
   const kids = (count: number) => t('billing.kids', { count });
   const money = (minor: number, currency: string) => formatPrice(minor, currency.toUpperCase(), lang);
 
@@ -105,6 +112,8 @@ export function SubscriptionPage() {
       if (gift?.children) facts.push([t('billing.now.kids'), kids(gift.children)]);
       if (gift?.until) facts.push([t('billing.now.giftEnds'), date(gift.until)]);
       if (gift?.code) facts.push([t('billing.now.code'), gift.code]);
+      // Here before paying was switched on: free for ever, and thanked for it.
+      if (gift?.source === 'founder') return { tone: 'gift', icon: '🌟', name: paidName, status: 'gift', facts: [[t('billing.now.founderLabel'), t('billing.now.founder')]] };
       return { tone: 'gift', icon: '🎁', name: paidName, status: 'gift', facts };
     }
     if (state!.access === 'family' && plan) {
@@ -157,18 +166,28 @@ export function SubscriptionPage() {
             ))}
           </dl>
         )}
+        {catalog && <PlanIncludes catalog={catalog} access={state.access} />}
         {state.access === 'none' && (
           <>
             <p className={pStyles.hint}>{t('billing.now.noneText')}</p>
             <div className={pStyles.chipRow}>
-              <button type="button" className={styles.primary} onClick={() => navigate('/parent/subscription/plan')}>
+              <button type="button" className={styles.primary} onClick={() => setChanging(true)}>
                 {t('billing.now.choose')}
               </button>
             </div>
           </>
         )}
         {state.access === 'gift' && <p className={styles.planNowNote}>{t('billing.now.noBilling')}</p>}
-        {plan?.status === 'past_due' && <p className={styles.warn}>{t('billing.section.pastDue', { name: paidName })}</p>}
+        {overdue && (
+          <>
+            <p className={styles.warn}>{t('billing.section.pastDue', { name: paidName })}</p>
+            <div className={pStyles.chipRow}>
+              <button type="button" className={styles.primary} disabled={busy || details === null} onClick={() => setAddingCard(true)}>
+                {t('billing.card.update')}
+              </button>
+            </div>
+          </>
+        )}
         {state.access === 'family' && plan?.cancelAtPeriodEnd && <p className={styles.warn}>{t('billing.section.cancelled', { date: date(plan.periodEnd) })}</p>}
         {note && <p className={note.ok ? pStyles.hint : styles.error}>{note.text}</p>}
       </section>
@@ -204,7 +223,7 @@ export function SubscriptionPage() {
           </div>
         ) : (
           <div className={pStyles.chipRow}>
-            <button type="button" className={styles.primary} disabled={busy} onClick={() => navigate('/parent/subscription/plan')}>
+            <button type="button" className={styles.primary} disabled={busy} onClick={() => setChanging(true)}>
               {t('billing.manage.changePlan')}
             </button>
           </div>
@@ -309,14 +328,17 @@ export function SubscriptionPage() {
       {addingCard && (
         <AddCardDialog
           token={token}
-          first={cards.length === 0}
+          // A renewal left unpaid: the new card becomes the default at once, and the server pays the open invoice with it.
+          first={cards.length === 0 || overdue}
           onClose={() => setAddingCard(false)}
           onDone={(next) => {
             setDetails(next);
             setNote({ ok: true, text: t('billing.card.added') });
+            if (overdue) void billingApi.me(token).then(setState).catch(() => undefined);
           }}
         />
       )}
+      {changing && <ChangePlanDialog onClose={() => setChanging(false)} />}
       {asked && (
         <Dialog title={t('billing.manage.title')} onClose={() => setAsked(null)}>
           <p className={asked.danger ? styles.warn : styles.dialogText}>{asked.text}</p>
@@ -341,6 +363,49 @@ export function SubscriptionPage() {
 
       {/* The paywall, for whatever asks for it on this page (a link's offer). */}
       <PaywallGate />
+    </div>
+  );
+}
+
+/**
+ * What the plan of the account includes — each line its title and detail, as on the plan cards (`featuresOf` /
+ * `featureParts` of `@pulsar/plans`, Stripe's words) — and, struck through beneath, what the other plan has and this
+ * one does not (the owner, 2026-11-24). Family and a gift include everything; no plan chosen reads as Basic.
+ */
+function PlanIncludes({ catalog, access }: { catalog: Catalog; access: string }) {
+  const t = useT();
+  const lang = useLang();
+  const free = freePlan(catalog);
+  const paid = paidPlan(catalog);
+  const own: CatalogPlan | undefined = access === 'family' || access === 'gift' ? paid : free;
+  if (!own) return null;
+  const has = featuresOf(own, lang);
+  const lacks = own === free && paid ? featuresOf(paid, lang, free) : [];
+  if (has.length === 0) return null;
+  const line = (text: string, off: boolean) => {
+    const [title, detail] = featureParts(text);
+    return (
+      <li key={text} className={off ? styles.includesOff : undefined}>
+        <span className={styles.includesMark} aria-hidden>
+          {off ? '✕' : '✓'}
+        </span>
+        <span>
+          {off ? <s>{title}</s> : <b>{title}</b>}
+          {detail && <small>{off ? <s>{detail}</s> : detail}</small>}
+        </span>
+      </li>
+    );
+  };
+  return (
+    <div className={styles.includes}>
+      <p className={styles.includesHead}>{t('billing.manage.includes')}</p>
+      <ul>{has.map((text) => line(text, false))}</ul>
+      {lacks.length > 0 && (
+        <>
+          <p className={styles.includesHead}>{t('billing.manage.notIncluded', { name: paid ? planName(paid, lang) : '' })}</p>
+          <ul aria-label={t('billing.manage.notIncluded', { name: paid ? planName(paid, lang) : '' })}>{lacks.map((text) => line(text, true))}</ul>
+        </>
+      )}
     </div>
   );
 }

@@ -15,7 +15,8 @@ Kontakt, w tym punkt kontaktowy dla użytkowników i organów zgodnie z unijnym 
 - Pulsar Kids to zestaw gier edukacyjnych dla dzieci w wieku 4–10 lat, w które gra się w przeglądarce internetowej.
 - Gra próbna to jeden poziom bez konta; nic, co w niej zebrano, nie jest zapisywane.
 - Mając konto, rodzic dodaje profile dzieci, ustawia czas przed ekranem i śledzi postępy; postępy dziecka są zapisywane.
-- Pulsar Kids jest całkowicie bezpłatny: wszystkie gry, konto rodzica, profile dzieci i zapisywanie postępów — bez opłat, subskrypcji, zakupów w grze i reklam podmiotów trzecich.
+- Usługa ma dwa plany: bezpłatny plan **Podstawowy** i płatny plan **Family** (subskrypcja). Co daje każdy plan i ile kosztuje Family w kraju rodzica, pokazuje strona cen oraz panel rodzica przed płatnością. Nie ma zakupów w grze ani reklam podmiotów trzecich.
+- Rodziny, których konto założono, zanim w Pulsar Kids pojawiły się płatności, korzystają z usługi bezpłatnie i bez limitów planu na zawsze.
 
 ## 3. Wymagania techniczne
 
@@ -45,27 +46,41 @@ Gry, teksty, grafiki, dźwięki i kod należą do Pulsar Kids albo są używane 
 - Gry i funkcje mogą być dodawane, zmieniane lub usuwane. O zmianie, która istotnie pogarsza usługę dla rodziny, Pulsar Kids informuje z wyprzedzeniem.
 - Pulsar Kids odpowiada za wyrządzone szkody na zasadach określonych w przepisach. Żadne postanowienie regulaminu nie ogranicza praw przysługujących konsumentowi na mocy przepisów bezwzględnie obowiązujących.
 
-## 8. Zakończenie umowy
+## 8. Plany, subskrypcja i płatność
+
+- **Plan Podstawowy** jest bezpłatny i bezterminowy. Ma ograniczenia podane na stronie cen (m.in. liczbę profili dzieci i czas gry dziennie).
+- **Family** to subskrypcja odnawiana automatycznie co miesiąc albo co rok, zależnie od wybranego okresu, dopóki rodzic jej nie anuluje. Cenę, podatek i datę płatności pokazuje się przed płatnością. Cena może zawierać VAT albo (w USA) doliczany podatek od sprzedaży.
+- Pierwsza subskrypcja może zaczynać się od **okresu próbnego**. Jego długość jest podana przed płatnością i do jego końca nic nie jest pobierane. Pulsar Kids wysyła przypomnienie kilka dni przed pierwszą płatnością.
+- Płatności przyjmuje Stripe. Dane karty wpisuje się w okno Stripe i nie trafiają do Pulsar Kids. Po każdej płatności rodzic otrzymuje fakturę e-mailem.
+- Przed płatnością rodzic potwierdza, że akceptuje regulamin i prosi o rozpoczęcie świadczenia usługi od razu. Zamówienie przyciskiem „Zamawiam z obowiązkiem zapłaty” oznacza obowiązek zapłaty.
+- **Subskrypcję można anulować** w każdej chwili w panelu rodzica. Działa do końca opłaconego okresu, po czym konto przechodzi na plan Podstawowy. Postępy dzieci zostają zachowane.
+- Liczbę dzieci w planie i okres rozliczeniowy można zmienić w panelu rodzica. Dopłata za dodatkowe dzieci jest liczona proporcjonalnie do pozostałych dni i pokazywana przed potwierdzeniem.
+- Jeśli płatności za odnowienie nie uda się pobrać, Pulsar Kids informuje o tym e-mailem. Stripe ponawia próbę, a plan Family w tym czasie działa. Jeśli płatność nie wpłynie, subskrypcja się kończy, a konto przechodzi na plan Podstawowy.
+- **Prawo odstąpienia.** Konsument może odstąpić od umowy subskrypcji w ciągu 14 dni od jej zawarcia bez podania przyczyny, pisząc na adres [{{operator.email}}](mailto:{{operator.email}}). Ponieważ na prośbę rodzica świadczenie usługi rozpoczęło się od razu, zwracana jest zapłacona kwota pomniejszona o część proporcjonalną do czasu, w którym usługa była już świadczona. W okresie próbnym nic nie zapłacono, więc wystarczy anulować subskrypcję.
+- Usunięcie konta od razu anuluje subskrypcję. Za niewykorzystany czas pieniądze nie są zwracane, z wyjątkiem przypadku opisanego w poprzednim punkcie.
+- O zmianie ceny rodzice mający subskrypcję dowiadują się e-mailem co najmniej 30 dni przed następną płatnością według nowej ceny. Kto jej nie akceptuje, może anulować subskrypcję przed tą datą.
+
+## 9. Zakończenie umowy
 
 - Rodzic może rozwiązać umowę w każdej chwili, bez podania przyczyny i bez kosztów — usuwając konto w panelu rodzica albo pisząc na adres [{{operator.email}}](mailto:{{operator.email}}).
 - Konsument ma także ustawowe prawo odstąpienia od umowy zawartej na odległość w terminie 14 dni bez podania przyczyny; wystarczy usunąć konto albo wysłać wiadomość na powyższy adres.
 - Pulsar Kids może zawiesić lub zamknąć konto, które poważnie narusza punkt 5, po poinformowaniu rodzica o przyczynie — chyba że przepisy lub względy bezpieczeństwa wymagają natychmiastowego działania.
 - O zakończeniu świadczenia usługi rodzice mający konto zostaną poinformowani e-mailem co najmniej 30 dni wcześniej.
 
-## 9. Reklamacje
+## 10. Reklamacje
 
 Reklamację dotyczącą usługi należy wysłać na adres [{{operator.email}}](mailto:{{operator.email}}), opisując problem. Odpowiedź zostanie udzielona w ciągu 14 dni.
 
 Konsument może skorzystać z pozasądowych sposobów rozpatrywania reklamacji i dochodzenia roszczeń — na przykład z pomocy miejskiego lub powiatowego rzecznika konsumentów albo z mediacji przy wojewódzkim inspektoracie Inspekcji Handlowej (informacje: [uokik.gov.pl](https://uokik.gov.pl)). Pulsar Kids nie jest zobowiązany do udziału w takich postępowaniach i decyduje o tym każdorazowo.
 
-## 10. Dane osobowe
+## 11. Dane osobowe
 
 Zasady przetwarzania danych osobowych opisuje [polityka prywatności]({{privacy}}).
 
-## 11. Zmiany regulaminu
+## 12. Zmiany regulaminu
 
 Regulamin może zostać zmieniony z ważnej przyczyny: zmiany przepisów albo sposobu działania usługi. Rodzice mający konto są o tym informowani e-mailem lub w panelu rodzica co najmniej 14 dni przed wejściem zmiany w życie; rodzic, który jej nie akceptuje, może usunąć konto.
 
-## 12. Prawo i sądy
+## 13. Prawo i sądy
 
 Umowa podlega prawu polskiemu. Konsument mieszkający w innym kraju zachowuje ochronę wynikającą z bezwzględnie obowiązujących przepisów tego kraju i może wytoczyć powództwo przed sądem właściwym dla swojego miejsca zamieszkania.

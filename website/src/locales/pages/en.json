@@ -10,8 +10,8 @@
     "growFree": "In {game} the tasks are open from the start, in any order. One level is {level}.",
     "mistakeQ": "What happens when a child makes a mistake in {game}?",
     "mistakeA": "There is no losing. The child gets a visual hint, and a task that did not work out comes back at the end of the level.",
-    "tryQ": "Can we try {game} without signing up?",
-    "tryA": "Yes. The button on this page opens the first level of {game} in the browser, with no sign-up and no download. To keep progress, a parent creates an account.",
+    "tryQ": "How do we start playing {game}?",
+    "tryA": "Press the button on this page: a parent signs up in a minute, with no card, and {game} opens for the child straight away. Progress is saved from the first task.",
     "galaxyWhatQ": "Which games are in the {galaxy} galaxy?",
     "galaxyAgeQ": "What age are the {galaxy} games for?",
     "galaxyAgeA": "For children aged {from}–{to}. Each game shows its own age, and the difficulty grows step by step.",
@@ -64,7 +64,7 @@
     "gamesTitle": "Where to start",
     "no-ads-no-install": {
       "metaTitle": "Ad-free learning games with no download — Pulsar Kids",
-      "description": "Learning games for kids aged 4–10 that open in the browser: no ads, no download, and no sign-up for the first level of any game.",
+      "description": "Learning games for kids aged 4–10 that open in the browser: no ads and no download; sign up in a minute.",
       "title": "Ad-free learning games with no download",
       "lead": "Pulsar Kids opens in the browser of a phone, tablet or computer. There are no ads in the game, and tasks, hints and voice are written for each language.",
       "sections": {
@@ -85,8 +85,8 @@
           "text": "For children aged 4–10. Each game shows its age, and the difficulty grows step by step. Pulsar Kids has {games} in all."
         },
         "try": {
-          "title": "How can we try it with no sign-up?",
-          "text": "Press the button on this page, or on any game's page: the first level opens straight away. To keep progress, a parent creates an account."
+          "title": "How do we start?",
+          "text": "Press the button on this page, or on any game’s page: a parent signs up in a minute, with no card, and the game opens straight away. Your child’s progress is kept."
         }
       }
     },

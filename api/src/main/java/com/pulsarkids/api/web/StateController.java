@@ -6,6 +6,7 @@ import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.ScreenTime;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.service.AccountErasureService;
 import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
@@ -38,6 +39,7 @@ public class StateController extends ApiController {
   private final MarketingService marketing;
   private final SchemaService schema;
   private final SubscriptionService subscriptions;
+  private final AccountErasureService erasure;
 
   @GetMapping
   public ResponseEntity<Object> load(HttpServletRequest request, @RequestParam(name = Fields.TZ_OFFSET_MIN, required = false) String tzOffsetMin) {
@@ -70,15 +72,34 @@ public class StateController extends ApiController {
    * A parent deletes their own account: the children's profiles, progress and
    * play time go with it (the tables cascade), at once and for good. It is the
    * right to erasure without writing a letter — the privacy policy on the site
-   * promises it. A child's session cannot do this.
+   * promises it. Deleted whole by `AccountErasureService`: Stripe's subscriptions and customers, the Auth0 user, our
+   * letters to the address; with Stripe or Auth0 out of reach nothing is deleted (502 `billing_unreachable` /
+   * `erasure_failed`). A child's session cannot do this.
    */
+  /** The account's own settings — a parent's session only: `{ childWizardOff: true|false }` (absent — unchanged). */
+  @PutMapping(Routes.PREFS)
+  public ResponseEntity<Object> prefs(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+    Auth.User user = Requests.requireUser(request);
+    if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
+    schema.ensure();
+    JsonNode off = Json.at(body, Fields.CHILD_WIZARD_OFF);
+    if (off.isBoolean()) accounts.setChildWizardOff((int) user.id(), off.booleanValue());
+    return ok(Fields.OK, true);
+  }
+
   @DeleteMapping
   public ResponseEntity<Object> delete(HttpServletRequest request) {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
     schema.ensure();
     // No `requireEnabled`: an account the owner switched off is still its parent's to delete.
-    accounts.deleteParent((int) user.id());
+    // Whole, as the owner's 🗑️ does: Stripe, Auth0 and our letters, then the account (`AccountErasureService`).
+    try {
+      erasure.eraseAll((int) user.id());
+    } catch (AccountErasureService.Refused err) {
+      log.error("[erase] account {} not deleted: {}", user.id(), err.getMessage());
+      throw new HttpError(err.error());
+    }
     return ok(Fields.OK, true);
   }
 }

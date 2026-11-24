@@ -1,4 +1,4 @@
-import { LEGAL_DOCS, type LegalDoc } from '@pulsar/platform';
+import { LEGAL_DOCS, LEGAL_UPDATED, type LegalDoc } from '@pulsar/platform';
 import { sitePath, type SiteLang } from './languages.ts';
 
 /**
@@ -8,17 +8,8 @@ import { sitePath, type SiteLang } from './languages.ts';
  *
  * No DOM here: the build plugins and the tests read it too.
  */
-export { LEGAL_DOCS, type LegalDoc };
-
-/**
- * The day each text last changed — what the page shows as «in force from».
- * It is not the day of the build: change it together with the text, in every
- * language at once.
- */
-export const LEGAL_UPDATED: Record<LegalDoc, string> = {
-  privacy: '2026-11-21',
-  terms: '2026-11-02',
-};
+/** `LEGAL_UPDATED` — the day each text last changed — lives in `@pulsar/platform`: the game's payment form names it too. */
+export { LEGAL_DOCS, LEGAL_UPDATED, type LegalDoc };
 
 /** The address of a legal page under the site root: `'privacy/'`, `'uk/terms/'`. */
 export const legalPath = (lang: SiteLang, doc: LegalDoc): string => `${sitePath(lang)}${doc}/`;

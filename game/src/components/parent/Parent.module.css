@@ -697,3 +697,10 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* The game chosen on the site before signing up, waiting at the top of the cabinet. */
+.wanted {
+  display: grid;
+  gap: 10px;
+  border: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+}

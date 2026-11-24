@@ -50,14 +50,14 @@ export function AccountSettingsModal({
 
   // «Маєте промокод?» — a partner's code typed by hand (spec v2.0 §3.3); an account takes one code, once.
   const [code, setCode] = useState('');
-  const [promo, setPromo] = useState<'idle' | 'busy' | 'vip' | 'ok' | 'failed'>('idle');
+  const [promo, setPromo] = useState<'idle' | 'busy' | 'lifetime' | 'ok' | 'failed'>('idle');
   const takePromo = async () => {
     const clean = cleanPromo(code);
     if (!token || !clean || promo === 'busy') return setPromo(clean ? promo : 'failed');
     setPromo('busy');
     try {
       const { promo: reward } = await promoApi.take(token, clean);
-      setPromo(reward === 'lifetime_vip' ? 'vip' : reward ? 'ok' : 'failed');
+      setPromo(reward === 'lifetime_free' ? 'lifetime' : reward ? 'ok' : 'failed');
     } catch {
       setPromo('failed');
     }
@@ -118,10 +118,10 @@ export function AccountSettingsModal({
           {/* What happened to the code is said in sight; what the field is for is under the «?». */}
           {promo !== 'idle' && promo !== 'busy' && (
             <p className={styles.hint} role="status">
-              {promo === 'vip' ? t('parent.promo.vip') : promo === 'ok' ? t('parent.promo.ok') : t('parent.promo.failed')}
+              {promo === 'lifetime' ? t('parent.promo.lifetime') : promo === 'ok' ? t('parent.promo.ok') : t('parent.promo.failed')}
             </p>
           )}
-          {promo !== 'vip' && promo !== 'ok' && (
+          {promo !== 'lifetime' && promo !== 'ok' && (
             <div className={styles.buttonRow}>
               <input
                 className={styles.textInput}

@@ -1,5 +1,6 @@
 package com.pulsarkids.api.model;
 
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
 import lombok.Getter;
@@ -40,6 +41,15 @@ public enum Lang implements Wire {
 
   public Locale locale() {
     return Locale.forLanguageTag(code);
+  }
+
+  /** The first of ours among locales in the order of preference (`Accept-Language`), or null when none is. */
+  public static Lang firstOf(Enumeration<Locale> locales) {
+    while (locales.hasMoreElements()) {
+      Lang ours = of(locales.nextElement());
+      if (ours != null) return ours;
+    }
+    return null;
   }
 
   /** The language of a locale (`pl-PL` → PL), or null when it is not one of ours. */

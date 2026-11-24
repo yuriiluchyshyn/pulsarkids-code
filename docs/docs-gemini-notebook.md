@@ -7,7 +7,7 @@
 - Тут лише те, за чим проєкт працює зараз. Поза ним лишаються історія (`docs/archive/`), неопрацьовані й відкладені документи (`docs/inbox/`, `docs/future/`) і дані сервера (`docs/env-aws-prod/`).
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `new`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
-- Версія вмісту: `d57e780209bb`.
+- Версія вмісту: `793b72d9b96e`.
 - Документ розбито на 2 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини.
 
 ## Зміст
@@ -20,8 +20,9 @@
   - `docs/product/voice-guide.md`
 - **Правила всіх ігор** — 1
   - `docs/games/implemented/ПРАВИЛА_ІГОР.md`
-- **Архітектура: технічні рішення** — 19
+- **Архітектура: технічні рішення** — 20
   - `docs/architecture/README.md`
+  - `docs/architecture/account-erasure.md`
   - `docs/architecture/backups.md`
   - `docs/architecture/child-avatar.md`
   - `docs/architecture/child-country.md`
@@ -84,10 +85,14 @@
   - `docs/games/implemented/смачні_дроби/README.md`
   - `docs/games/implemented/числовий_лабіринт/math_number_maze.md`
   - `docs/games/implemented/читайко/README.md`
-- **Бізнес-специфікації (Gherkin)** — 2
+- **Бізнес-специфікації (Gherkin)** — 6
   - `docs/specs/README.md`
+  - `docs/specs/features/billing-notices.feature`
+  - `docs/specs/features/first-child-wizard.feature`
+  - `docs/specs/features/founders.feature`
   - `docs/specs/features/promo-codes.feature`
-- **Тест-кейси** — 25
+  - `docs/specs/features/trial-after-signup.feature`
+- **Тест-кейси** — 27
   - `docs/test-cases/README.md`
   - `docs/test-cases/games/astro_space_navigator.md`
   - `docs/test-cases/games/geo_continent_puzzle.md`
@@ -96,6 +101,8 @@
   - `docs/test-cases/games/language_reading.md`
   - `docs/test-cases/games/math_shop_money.md`
   - `docs/test-cases/games/observation_weather.md`
+  - `docs/test-cases/parents/account-erasure.md`
+  - `docs/test-cases/parents/billing.md`
   - `docs/test-cases/parents/cabinet.md`
   - `docs/test-cases/parents/login-language.md`
   - `docs/test-cases/parents/mail.md`
@@ -317,9 +324,10 @@ Freemium-підписка, оплата в вебі через Stripe, без м
 | Пробна гра без реєстрації | ✅ | ✅ |
 | Час | До **15 хвилин на день на всю сім'ю**; у цих межах час задають батьки | Без 15-хвилинної межі; тривалість сеансу, перерву й денний ліміт задають батьки |
 | Ігри | Усі | Усі |
-| Діти | 15 хвилин спільні на сім'ю | Платно від першої дитини; 2 дитини в базовому пакеті, кожна наступна — доплатою |
+| Діти | 15 хвилин спільні на сім'ю | Платно від першої дитини; 3 дитини в базовому пакеті, кожна наступна — доплатою (з 2026-11-24, раніше 2) |
 | Теми | Базові | Усі власні теми |
 | Пробний період | — | 7 днів (налаштовується в Stripe) |
+| Знижка на старт | — | Місячний план: перший місяць −30 % (купон `FIRST_MONTH_30` у Stripe) |
 
 **До 10.11.2026 включно** вся гра безкоштовна: реєстрація й гра без оплати.
 
@@ -327,13 +335,13 @@ Freemium-підписка, оплата в вебі через Stripe, без м
 
 | Регіон | Місяць | Рік | +1 дитина, міс. / рік |
 |---|---|---|---|
-| Україна | 79 ₴ | 599 ₴ | +19 ₴ / +139 ₴ |
-| Польща | 14,99 zł | 129,99 zł | +3,99 zł / +34,99 zł |
-| США | $6.99 | $59.99 | +$1.49 / +$14.99 |
-| Канада | CA$8.99 | CA$79.99 | +CA$1.99 / +CA$19.99 |
-| ЄС | €6.99 | €59.99 | +€1.49 / +€14.99 |
+| Україна | 99 ₴ | 699 ₴ | +19 ₴ / +139 ₴ |
+| Польща | 24,99 zł | 179,99 zł | +3,99 zł / +34,99 zł |
+| США | $8.99 | $59.99 | +$1.49 / +$14.99 |
+| Канада | CA$8.99 | CA$59.99 | +CA$1.99 / +CA$19.99 |
+| ЄС | €9.99 | €59.99 | +€1.49 / +€14.99 |
 
-Річний план показується першим. Україна має найнижчу ціну. Знижки для перших акаунтів немає. Для тих, хто скасовує підписку, — утримувальний купон −70 % на 1 місяць. Назви, ціни й «що входить» живуть у Stripe, а не в коді (`docs/architecture/api-code-implementation/billing.md`).
+Ціни змінено 2026-11-24 за аналізом ринку: на 15–25 % нижче медіани аналогів у кожному регіоні (док воронки, розділ «Ціни: ринок і рекомендація»). Річний план показується першим. Україна має найнижчу ціну. Місячний план — перший місяць −30 %. Акаунти, створені до першого ввімкнення оплати, — «засновники»: безкоштовно назавжди, без лімітів. Для тих, хто скасовує підписку, — утримувальний купон −70 % на 1 місяць. Назви, ціни й «що входить» живуть у Stripe, а не в коді (`docs/architecture/api-code-implementation/billing.md`).
 
 ##### 8.4. Юніт-економіка
 
@@ -1477,7 +1485,8 @@ public class SubscriptionSyncService {
 | [`backups.md`](backups.md) | Бекапи бази: щоночі GitHub Actions, `pg_dump` по SSH, шифрування паролем власника, приватна папка «Pulsar Kids Backups» на Google Диску, 14 днів; як відновити |
 | [`infrastructure.md`](infrastructure.md) | Terraform для того, що вже є в AWS: `import`, локальний стан поза git, `scripts/terraform.sh` |
 | [`docs-sync.md`](docs-sync.md) | Документи ↔ Google Диск ↔ Gemini: `docs-gemini-notebook.md` і `skills-gemini-notebook.md` (зібрані джерела, частини `_2`…), дзеркало `docs/` на Диску, затверджене в Gemini → `docs/inbox/`; `scripts/docs-notebook.mjs`, `scripts/docs-sync.mjs` |
-| [`promo-codes.md`](promo-codes.md) | Промокоди й партнерські посилання власника, довічний VIP (подарунок назавжди на обох сторонах Stripe) |
+| [`account-erasure.md`](account-erasure.md) | Видалення акаунта: сім кроків (Stripe, Auth0, розсилки, база), стан читається наново, майстер в адмінці з повтором і ручними кроками, `eraseAll` для батьків |
+| [`promo-codes.md`](promo-codes.md) | Промокоди й посилання партнерів — це промокоди Stripe (у нашій базі кодів немає; використання рахує Stripe) |
 
 Технічні рішення — по документу на тему (`<тема>.md`), опис **як є зараз** у коді. Нове рішення → новий документ і рядок у таблиці вище; зміна рішення → оновлення його документа. Детальні документи коду лежать у трьох папках: `api-code-implementation/`, `game-code-implementation/`, `website-code-implementation/` (таблиця нижче).
 
@@ -1489,7 +1498,7 @@ public class SubscriptionSyncService {
 
 | Документ | Про що |
 |---|---|
-| [`billing.md`](api-code-implementation/billing.md) | Оплата: Stripe і сторінка цін |
+| [`billing.md`](api-code-implementation/billing.md) | Оплата: архітектура (схема й потоки), Stripe і сторінка цін, події вебхуків, згода перед оплатою, листи про оплату, невдале поновлення, ключі й запуск продакшну |
 | [`external-services.md`](api-code-implementation/external-services.md) | Зовнішні сервіси та інтеграції |
 
 **Гра — `game-code-implementation/`**
@@ -1512,6 +1521,95 @@ public class SubscriptionSyncService {
 | [`pulsar_kids_sso_gemini_adaptation.md`](website-code-implementation/pulsar_kids_sso_gemini_adaptation.md) | Аудит того, як LLM описують pulsarkids.com, і що виправити |
 
 Тест-кейси — у [`../test-cases/`](../test-cases/README.md).
+
+
+## 📄 docs/architecture/account-erasure.md
+
+### Видалення акаунта
+
+Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
+
+- **Батьки самі** — кабінет → «Видалити акаунт» (`DELETE /api/state`).
+- **Власник в адмінці** — «Акаунти» → 🗑️ → **майстер видалення** (`ErasureWizard.tsx`, `/api/admin/erasure`). Старий `DELETE /api/admin/users` теж ще працює й робить те саме, що й батьки.
+
+Код: `api/…/service/AccountErasureService.java`, `core/Auth0Users.java`, `web/AdminErasureController.java`, `model/ErasureStep.java`, `model/ErasureStatus.java`; у грі `game/src/pages/admin/ErasureWizard.tsx`, `AccountsPage.tsx`.
+
+#### Кроки
+
+Кроки йдуть завжди в цьому порядку. Акаунт у базі видаляється останнім, бо після цього адреса пошти вже невідома й нічого іншого знайти не вдасться.
+
+| # | Крок (`step`) | Де | Що робиться |
+|---|---|---|---|
+| 1 | `stripe_subscriptions` | Stripe, обидва режими (test і live) | Одразу скасовує кожну незавершену підписку акаунта (не наприкінці періоду) |
+| 2 | `stripe_customers` | Stripe, обидва режими | Видаляє клієнтів Stripe акаунта; клієнт, якого вже немає, — не помилка |
+| 3 | `auth0` | Auth0 Management API | Знаходить користувачів за адресою (`users-by-email`, і пароль, і Google) і видаляє кожного; 404 — уже видалено |
+| 4 | `letters` | `wk_mail_log` («📬 Пошта») | Видаляє журнал листів акаунта та на його адресу |
+| 5 | `sheet_leads` | `wk_sheet_leads` («📩 Аркуші: пошта») | Видаляє адресу зі списку розсилки аркушів (за ключем адреси й за самою адресою) |
+| 6 | `invitations` | `wk_referrals` | Запрошення, які інші родини надіслали на цю адресу, лишаються (це подарунок того, хто запросив), але без адреси й імені |
+| 7 | `account` | `wk_parents` і каскад | Видаляє акаунт, а з ним дітей і їхні дані, листи в черзі (`wk_mail_outbox`), дайджести (`wk_digest_log`) |
+
+**Що лишається свідомо:** оплачені рахунки (`wk_billing_invoices`) — цього вимагає податкове право, так написано в політиці приватності; листи, написані через сайт («Звернення»), — 24 місяці.
+
+#### Стан кроку
+
+Стан нікуди не записується. Кожного разу його читають наново з того сервісу, який крок змінює (`AccountErasureService.check`). Тому крок можна:
+
+- повторити після помилки;
+- зробити вручну в панелі Stripe чи Auth0, а потім натиснути «Перевірити ще раз»;
+- продовжити після того, як сторінку закрили.
+
+| Статус | Що означає |
+|---|---|
+| ⏳ `pending` | Ще є що видаляти (видно, що саме: id у Stripe чи Auth0, кількість рядків у базі) |
+| ✅ `done` | Нічого не лишилось |
+| ❌ `failed` | Сервіс відмовив або недоступний; у `error` — його власні слова (наприклад, `Auth0 delete: HTTP 429 — …`) |
+| ⚪ `off` | Сервіс тут не налаштовано (Auth0 без `AUTH0_MGMT_*` → `auth0_mgmt_not_configured`) |
+
+Читання стану ніколи не падає: якщо сервіс не відповідає, крок показується як `failed` із причиною.
+
+#### Майстер в адмінці
+
+«Акаунти» → 🗑️ відкриває вікно з усіма сімома кроками: де, що саме і статус кожного.
+
+- **«▶ Видалити все по черзі»** — виконує кроки по порядку й зупиняється на першому, що впав. Під кроком видно «Причина» і підказку, як зробити це вручну (зі Stripe — посилання на об'єкт у панелі). Кнопка стає **«▶ Продовжити з кроку «…»»**.
+- **«▶ Виконати лише цей крок» / «↻ Повторити крок»** — один крок окремо.
+- **«🔄 Перевірити ще раз»** — перечитати всі кроки (наприклад, після ручного видалення в Stripe).
+- **Акаунт** видаляється, лише коли решта кроків ✅ і стоїть галочка «Розумію: видалене не повернути.». Якщо щось лишилось, сервер відповідає `steps_left: <кроки>`. Галочка «попри це» + «Видалити акаунт попри це» видаляє акаунт примусово; після цього майстер перелічує кроки, які треба доробити вручну (адресу вже не знайти за акаунтом).
+- **Журнал** унизу — що й коли зроблено.
+
+#### API
+
+`x-admin-key` обов'язковий.
+
+```
+GET  /api/admin/erasure?id=<parentId>              → { email, steps: [{ step, status, items, count, error }] }
+POST /api/admin/erasure { parentId, step, force? } → { step: { … }, gone }
+```
+
+- Крок, що впав, — це 200 зі `status: failed`, а не помилка HTTP, щоб сторінка показала причину.
+- 404 `parent_not_found` — акаунта вже немає; 400 `invalid_step` — невідомий крок.
+
+#### Видалення батьками (і `DELETE /api/admin/users`)
+
+`AccountErasureService.eraseAll` виконує всі кроки по черзі, з `force`. На першому кроці, що впав, зупиняється, і нічого після нього не робить:
+
+- впав Stripe → 502 `billing_unreachable`. Інакше лишилась би підписка, що списує гроші з родини, якої вже немає (Умови §8);
+- впало інше → 502 `erasure_failed`.
+
+Якщо Auth0 тут не налаштовано, крок пропускається з помилкою в журналі API. Тоді користувача в Auth0 треба видалити вручну.
+
+#### Налаштування Auth0
+
+Видаляти користувачів Auth0 може лише окремий M2M-застосунок тенанта Pulsar Kids «Pulsar Kids API (delete users)» з правами `read:users` і `delete:users`.
+
+- Змінні API: `AUTH0_MGMT_DOMAIN` (сам тенант `dev-7l08kilgmxhlt387.us.auth0.com`, не `auth.pulsarkids.com`: власний домен не обслуговує Management API), `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`.
+- Створити застосунок і записати змінні в `../.secrets/aws/api.env` та `api.dev.env`: `./scripts/auth0/mgmt-app.sh` (спершу `auth0 login --scopes read:clients,create:clients,read:client_grants,create:client_grants,update:client_grants,read:client_keys`). Скрипт повторно не створює застосунок, якщо він уже є.
+- Потім `scripts/deploy.sh prod env` і `dev env`.
+
+#### Перевірка
+
+- Автоматично: `ApiTest.anAccountIsRemovedWithEverythingOfIts` — план, порядок кроків, Auth0, що спершу відповідає 429, відмова `steps_left`, повтор, `invalid_step`, видалення й 404 після нього.
+- Вручну: `docs/test-cases/parents/account-erasure.md`.
 
 
 ## 📄 docs/architecture/backups.md
@@ -1921,7 +2019,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 | Сервіс | Для чого | Де налаштовано |
 |---|---|---|
 | AWS (акаунт PulsarKids, лише `eu-north-1`) | Сервер, DNS Route 53, CloudWatch, S3 для медіа маркетингу | `.aws/`, `infra-aws.md` |
-| Auth0 (власний тенант Pulsar Kids, `auth.pulsarkids.com`) | Вхід батьків | `scripts/auth0/`, `VITE_AUTH0_*` |
+| Auth0 (власний тенант Pulsar Kids, `auth.pulsarkids.com`) | Вхід батьків; видалення користувачів разом з акаунтом (Management API, [`account-erasure.md`](account-erasure.md)) | `scripts/auth0/`, `VITE_AUTH0_*`, `AUTH0_MGMT_*` (`scripts/auth0/mgmt-app.sh`) |
 | Stripe | Підписки й оплата (режими off/test/live) | `docs/architecture/api-code-implementation/billing.md`, `scripts/stripe-setup.mjs` |
 | Google Cloud TTS | Голос у грі (кеш фраз у `wk_tts_cache`) | адмінка → ключі голосу |
 | Resend + ImprovMX | Листи з сайту, листи батькам (черга модуля `mail/`, дайджест) і пересилання пошти; безкоштовний план — 100 листів на день; відправник листів родинам — `hello@pulsarkids.com`; приймає копії листів на `hello@` (Resend Inbound → адмінка «📬 Пошта») | `RESEND_API_KEY`, `MAIL_SENDING=on` лише на prod, `MAIL_DAILY_LIMIT`, `MAIL_FROM`, `RESEND_INBOUND_SECRET` + вебхук `email.received`, псевдонім `hello` в ImprovMX з двома адресами; [`emails.md`](emails.md) |
@@ -1945,6 +2043,9 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 | Бекапи бази | GitHub → Actions → Database backup; `node scripts/docs-sync.mjs backup-list` ([`backups.md`](backups.md)) |
 | Результат деплою з Actions | GitHub → репозиторій `yuriiluchyshyn/wonderkids` (локально `pulsar-kids/`) → Actions → Deploy |
 | Оплата | Stripe Dashboard; адмінка → Billing (`GET /api/admin/billing`) |
+| Адмінка локально | `http://localhost:4321/admin` — адмінка є лише в грі (4321); сайт на 4322 на `/admin` віддає свою сторінку. Ключ — `ADMIN_KEY` з `api/.env.local` (його читає бекенд; ключ у `game/.env.local` інший і не підходить). Бекенд читає `.env.local` лише під час старту — після зміни ключа перезапустіть його. Локальний бекенд працює з локальною базою, тож там лише тестові акаунти; продові — у продовій адмінці `pulsarkids.com/parents/admin` |
+| Локально на базі продакшну | `scripts/dev-prod.sh`: SSH-тунель `localhost:54330` → PostgreSQL сервера і API на :4323 зі змінними продакшну (`../.secrets/aws/api.env` → `api.local-prod.env`, база через тунель, без `MAIL_SENDING` і `SITE_BUILD_*`, `PARENTS_URL` — localhost); адмінка `localhost:4321/admin` з продовим `ADMIN_KEY`. **Усе, що там зробити, змінює справжні дані**, а старт API застосовує локальний `schema.sql` до бази продакшну. `--check` — лише тунель і кількість акаунтів, `--build` — перезібрати jar, `--close` — закрити тунель |
+| Видалення акаунта | адмінка → «Акаунти» → 🗑️: майстер показує стан кожного кроку у Stripe, Auth0 і базі ([`account-erasure.md`](account-erasure.md)) |
 | Аналітика | GA4 Realtime |
 
 #### Обмеження
@@ -1952,6 +2053,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 - Один сервер на 2 GB: два JVM і Postgres. dev вимикайте, коли не потрібен (`sudo systemctl stop pulsar-api-dev`).
 - Бекапи бази лежать на тому самому диску — див. `aws-next-steps.md`.
 - Міграцій немає: схема — ідемпотентна `api/src/main/resources/schema.sql`.
+- Не перезбирайте `api/target/pulsar-api.jar`, поки з нього працює локальний бекенд: JVM довантажує класи з файла, і підмінений jar ламає запущений процес (запити зависають). Спершу зупиніть бекенд або збирайте в іншу папку.
 - Листи за розкладом (дайджест, черга) надсилає лише API з `MAIL_SENDING=on` — production. На dev база — копія з реальними адресами, тому там `MAIL_SENDING` не вмикати.
 
 
@@ -2149,7 +2251,7 @@ WonderKids/                         (не git — робоча папка: се�
 | `website/` | API публічного сайту (`/api/site/*`) — окремий модуль |
 | `mail/` | Модуль листів: черга `wk_mail_outbox` → Resend, щотижневий дайджест, підписки й відписка, планувальник (`MAIL_SENDING=on`) — [`emails.md`](emails.md) |
 | `referral/` | «Подарунки друзів»: запрошення, стани подарунків, зарахування нової родини — [`referrals.md`](referrals.md) |
-| `promo/` | Промокоди й партнерські посилання власника, довічний VIP — [`promo-codes.md`](promo-codes.md) |
+| `promo/` | Перевірка й прийняття промокоду партнера — промокоду Stripe (банер входу, код у кабінеті) — [`promo-codes.md`](promo-codes.md) |
 
 Тексти для людей — `messages_{,uk,pl}.properties`. Нове збережене поле дитини зачіпає: стор і `migrateChild` у грі, `schema.sql`, entity, `saveState`/`getState`.
 
@@ -2260,39 +2362,45 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 
 ## 📄 docs/architecture/promo-codes.md
 
-### Промокоди, партнерські посилання й довічний VIP
+### Промокоди й партнерські посилання
 
-Власні коди власника — для блогерів, логопедів, освітян, друзів і підписників блогерів. Вони окремі від промокодів Stripe (`/admin/offers`), але можуть посилатися на них. Код — `api/src/main/java/com/pulsarkids/api/promo/`.
+**Промокод партнера — це промокод Stripe** (рішення власника 2026-11-24). Наша база кодів не має: ні таблиць кодів, ні лічильника використань, ні «довічного» подарунка. Код створюється в Stripe, і скільки разів його взято, рахує Stripe. Адмінка розділу «Промокоди» більше не має.
 
-#### Як влаштовано
+#### Як створити код для партнера
 
-- **`wk_promo_codes`** — код (3–40 символів `A–Z 0–9 _ -`, порівнюється без регістру), аудиторія (`PromoAudience`: blogger / expert_partner / subscriber_promo / friends_family), що дає (`PromoReward`), ліміт активацій, дата, до якої код можна взяти, примітка, увімкнено/вимкнено, лічильник. Код ніколи не видаляється — лише вимикається.
-- **`wk_promo_redemptions`** — хто й коли взяв код (`registration` чи `login`). Акаунт бере **один** код **один раз** (`wk_parents.promo_id`). Лічильник збільшується умовним `UPDATE`, тож дві реєстрації одночасно не візьмуть останню активацію двічі.
-- **Як код потрапляє до акаунта:** посилання `parents.…/parent-login?promo=CODE` (стара форма `…/register?promo=` веде туди ж; з `play.*` код передається на портал батьків) → гра зберігає код на пристрої (`core/app/promo.ts`, 7 днів, переживає Auth0) і показує плашку (`PromoBanner`, `GET /api/promo?code=`); Auth0 чекає на «Продовжити» → `POST /api/auth/login { promo }`. Або батьки вводять код у кабінеті («⚙️ Налаштування акаунта» → «🎟️ Промокод», `POST /api/promo`). Код, який не можна взяти, вхід ніколи не зупиняє.
+1. **Пісочниця Stripe** → Product catalog → Coupons → купон → **+ Add promotion code**:
+   - код (наприклад `OLENA_FREE`), ліміт використань (`Limit the number of times this code can be redeemed`);
+   - metadata: `app = pulsar-kids` (без неї `stripe-promote.mjs` код не перенесе) і, за бажання, `partner`, `audience`, `note`.
+2. Купон вирішує, що дає код:
 
-#### Що дає код
-
-| `reward` | Зараз (платний режим вимкнено) | Коли оплату ввімкнено |
+| Купон | Нагорода (`reward`) | Що отримує родина |
 |---|---|---|
-| `lifetime_vip` | `wk_parents.lifetime_vip = true` + подарунок `vip:<id>` на обох сторонах Stripe | «Сімейний» назавжди: пейвол ніколи, ліміту дітей і часу немає, оплата 0 |
-| `zero_price_checkout`, `percent_discount`, `extended_trial` | запам'ятовує, хто кого привів | знижку дає промокод Stripe з поля `offer_code`: посилання несе `&offer=<код Stripe>`, і наявний пейвол застосовує його (100 % без картки — подарунок, інакше — оплата зі знижкою; див. `docs/architecture/api-code-implementation/billing.md`) |
+| `FREE_100_FOREVER` (−100 % назавжди) | `lifetime_free` | Family безкоштовно назавжди одразу при вході: підписка в Stripe на 0, без картки й пейволу (`SubscriptionService.freeSubscription`) |
+| −100 % на якийсь час | `zero_price_checkout` | оплата через форму з карткою, до сплати 0, поки діє знижка |
+| будь-яка знижка + metadata `trial_days` | `extended_trial` | довший тріал замість тріалу плану |
+| інша знижка | `percent_discount` | знижка в оплаті |
 
-**Довічний VIP у білінгу** (`SubscriptionService`): `GiftSource.VIP`, подарунок `vip:<id коду>`. `grantVip` записує його на рядки акаунта для `test` і `live`; `load` повертає його на будь-який рядок, де його немає (новий рядок, 🎁 в адмінці знято), тож VIP не губиться. Stripe його не перевіряє й не забирає. Дедлайн коду стосується лише того, до коли код можна взяти, — VIP лишається назавжди.
+3. Після апруву власника `node scripts/stripe-promote.mjs` → `--apply` переносить код у продакшн-Stripe (див. [`api-code-implementation/billing.md`](api-code-implementation/billing.md), «Головні правила»).
 
-#### Адмінка `/admin/promocodes` («🎫 Промокоди»)
+#### Посилання
 
-Форма (код або «🎲 Згенерувати», аудиторія, що дає, відсоток/дні, промокод Stripe, ліміт, дата, примітка). Картка коду: пряме посилання й код із «Копіювати», генератор тексту для Direct (ім'я + тематика → затверджений шаблон; кількість ігор рахується з каталогу гри). Таблиця: код, хто, тип, використано / ліміт, до, стан, вимкнути; розгорнутий рядок — акаунти (пошта, коли створено, коли взято код, скільки дітей). На `/admin` у колонці плану видно «👑 VIP назавжди».
+`https://pulsarkids.com/parents/parent-login?promo=OLENA_FREE` — або той самий `?promo=` на дитячому порталі чи старому `/register` (`game/src/core/app/promo.ts` тримає код на пристрої, доки батьки не ввійдуть).
 
-#### Адреси
+- **Сторінка входу** показує банер (`PromoBanner`, `GET /api/promo?code=…` → `{ code, valid, reward }`): «✨ Активовано партнерське запрошення …», «Промокод … закріпиться за вашим акаунтом» або «… уже неактивний — але зареєструватися можна, як завжди». Код не залежить від регістру.
+- **Вхід** (`POST /api/auth/login`, поле `promo`) пише код на клієнта Stripe акаунта (metadata `signup_promo`, перший код). Код `lifetime_free` одразу дає Family: підписку на 0, яку погашає Stripe. Це відбувається незалежно від платного режиму: Family чекає на родину, коли оплату ввімкнуть.
+- **Кабінет** → «Налаштування акаунта» → «Промокод» (`POST /api/promo { code }`) — те саме для вже створеного акаунта.
+- **Оплата** сама підставляє партнерський код, якщо посилання не несе свого `?offer=`.
+- Код, якого Stripe не має, або вичерпаний чи вимкнений, ніколи не заважає зареєструватися.
 
-| Адреса | Хто | Що |
-|---|---|---|
-| `GET /api/promo?code=` | усі | `{ code, valid, reward }` — для плашки |
-| `POST /api/promo { code }` | сесія батьків | взяти код із кабінету → `{ promo }` |
-| `POST /api/auth/login { …, promo }` | вхід батьків | відповідь містить `promo` — що дав код (null — нічого) |
-| `GET/PUT/PATCH /api/admin/promocodes` | `x-admin-key` | список із акаунтами, створити/змінити, увімкнути/вимкнути |
+#### Хто з чим прийшов
 
-Тест-кейси: `docs/test-cases/parents/promo-codes.md` (TC-PROMO-001…006). Тести: `ApiTest.aPartnersLifetimeVipCodeMakesFamilyAGiftForEverAndIsTakenOnlyAsOftenAsAllowed`, `mail/MailRulesTest.aPromoCodeIsShortPlainAndTakenWhileItMayBe`.
+Адмінка → «Акаунти»: під адресою 🎫 партнерський код і 🎟️ код посилання (`signup_offer`). Обидва — metadata клієнта Stripe. У розгорнутому рядку — «Відкрити в Stripe». У самому Stripe: Coupons → купон → промокод → **Redemptions**.
+
+#### Як зупинити код
+
+Stripe → промокод → **Archive / Deactivate**: нових використань більше не буде. Family, уже даний кодом, — це підписка; щоб забрати й її, скасуйте підписку клієнта в Stripe.
+
+Тест-кейси: `docs/test-cases/parents/promo-codes.md`. Тести: `ApiTest.aCodeFreeForEverIsRedeemedAndCountedByStripeAndTheCodesAFamilyCameWithAreOnItsCustomer`, BDD `docs/specs/features/promo-codes.feature` (@api @stripe; @ui @stripe — e2e з `STRIPE_SANDBOX_KEY`).
 
 
 ## 📄 docs/architecture/referrals.md
@@ -2459,7 +2567,11 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 | `@Service` не залежить від контролерів | чисто, заморожене правило |
 | `..model..` не залежить від `..web..` / `..service..` / `..data..` | чисто, заморожене правило |
 
-`FreezingArchRule`: давні порушення записано в `api/src/test/resources/archunit_store/` (у git), падає лише **нове** порушення; виправлене старе зникає зі сховища саме. Правила шарів `domain`/`infrastructure` з RFC не взято: у API пакети за функціями (`mail`, `promo`, `referral`…), а не за шарами.
+`FreezingArchRule`: давні порушення записано в `api/src/test/resources/archunit_store/` (у git), падає лише **нове** порушення; виправлене старе зникає зі сховища саме.
+
+**Обережно з правилом циклів між модулями** (`modulesFreeOfCycles`). Цикл записано в сховище цілим текстом, разом з усіма залежностями. Тому нова залежність у звичному напрямку (`web → service`, `mail → service`) усередині вже записаного циклу змінює його текст. ArchUnit тоді вважає старий запис «виправленим» і видаляє його зі сховища (файл змінюється сам), а цикл називає «новим». Що робити:
+1. Порівняти **шляхи** циклів («Slice mail -> Slice service -> Slice mail») у звіті `target/surefire-reports/…ArchitectureTest.txt` і в сховищі з git. Новий шлях — це справжній новий цикл, його треба прибрати з коду (наприклад, подією Spring замість прямого виклику, як `BillingLetter`).
+2. Якщо нових шляхів немає: `git checkout -- api/src/test/resources/archunit_store`, потім один раз `mvn test -Dtest=ArchitectureTest -Darchunit.freeze.refreeze=true` і закомітити сховище разом із кодом. Правила шарів `domain`/`infrastructure` з RFC не взято: у API пакети за функціями (`mail`, `promo`, `referral`…), а не за шарами.
 
 #### PITest (мутаційне тестування)
 
@@ -2561,21 +2673,191 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 
 ## 📄 docs/architecture/api-code-implementation/billing.md
 
-### Оплата: Stripe і сторінка цін
+### Оплата: Stripe, сторінка цін, підписка
 
 Специфікація — `../../docs/product/Специфікація_ Paywall, Прайсинг, Stripe Native & Java Backend.md`.
 
+#### Головні правила (власник, 2026-11-24)
+
+1. **Усе про плани й оплати — у Stripe, у нашій базі нічого.** Немає таблиць планів, подарунків, оферів, промокодів, рахунків, згод чи подій Stripe. У базі лише id клієнта Stripe акаунта на кожній стороні: `wk_parents.stripe_customer_test` і `stripe_customer_live`. Плюс два перемикачі застосунку у `wk_settings`: `paid_mode` (і `paid_since`) та `stripe_mode`. Що має акаунт, сервер щоразу читає зі Stripe (`SubscriptionService.plan`), з кешем у пам'яті на хвилину, який скидає вебхук.
+2. **Два Stripe: пісочниця (`test`) і продакшн (`live`).** Вони нічого не ділять: ні клієнтів, ні підписок, ні кодів.
+3. **Спершу пісочниця, потім продакшн — і лише після апруву власника.** Будь-яку зміну в Stripe (продукт, ціну, рядок «що входить», купон, промокод, портал) робимо **лише в пісочниці**: руками в Dashboard, через `scripts/stripe-setup.mjs` чи агентом. У продакшн її переносить **тільки** `scripts/stripe-promote.mjs`:
+   - без прапорців він друкує план змін (сухий прогін), нічого не змінюючи;
+   - цей план показують власнику;
+   - `--apply` запускають лише після його «так».
+
+   Вручну в продакшн-Stripe нічого не створюють і не міняють. `stripe-setup.mjs --live` уміє лише вебхук і платіжні домени. Агентам це правило записано в скілі `.claude/skills/stripe-changes`.
+4. **Листи про оплати шле наш сервер**, бо листи Stripe не мають української (польська й англійська є). Сервер нічого про них не зберігає: дублі подій відсікаються в пам'яті (`core/Seen`). Повтор події після перезапуску може дати другий лист — це свідомий вибір власника.
+
+Що «Stripe через наш бек чи напряму з фронта» — окреме питання в `TODO.md`.
+
+#### Архітектура (коротко)
+
+```mermaid
+flowchart LR
+  subgraph Browser["Браузер батьків"]
+    Site["Сайт /pricing<br/>website/src/scripts/pricing"]
+    Paywall["Пейвол і кабінет<br/>game/src/components/paywall<br/>pages/parent/Subscription*"]
+    StripeJs["Stripe.js<br/>(картка, адреса, 3-D Secure)"]
+  end
+  subgraph API["API (Spring Boot, api.pulsarkids.com)"]
+    Plans["BillingController / SitePlansController<br/>каталог зі Stripe, кеш 5 хв"]
+    Checkout["CheckoutController<br/>сесія Checkout, згода"]
+    Account["BillingAccountController<br/>план, діти, картки, рахунки, портал"]
+    Webhook["StripeWebhookController<br/>/api/billing/webhook"]
+    Subs["SubscriptionService<br/>план акаунта, ліміти (allowanceOf)"]
+    Consent["ConsentService"]
+    Notices["BillingNoticeService"]
+    Invoices["InvoiceService"]
+    Sender["mail/BillingLetterSender<br/>(подія BillingLetter)"]
+  end
+  DB[("PostgreSQL<br/>лише wk_parents.stripe_customer_test / _live")]
+  Stripe[("Stripe<br/>sandbox / live")]
+  Resend["Resend (листи)"]
+
+  Site -->|GET plans| Plans
+  Site -->|«Розпочати пригоду» → /parents/parent-login?plan=…| Paywall
+  Paywall -->|POST checkout| Checkout
+  Paywall -->|POST checkout/consent| Checkout
+  Paywall --> StripeJs -->|confirm| Stripe
+  Paywall --> Account
+  Checkout --> Subs
+  Checkout --> Consent
+  Plans --> Stripe
+  Subs --> Stripe
+  Stripe -->|події, підписані секретом| Webhook
+  Webhook --> Subs & Consent & Invoices & Notices
+  Notices -->|publishEvent| Sender --> Resend
+  Invoices --> Resend
+  Subs --> DB
+```
+
+- **Stripe — єдине джерело правди** про каталог, ціни, плани (Basic — підписка на 0, Family, подарунки — підписка з купоном 100 %), промокоди й лічильники їх використань, картки, рахунки, згоду перед оплатою й коди, з якими прийшла родина (metadata клієнта). Сервер читає стан зі Stripe, коли його питають; вебхук лише скидає кеш свого клієнта.
+- **Що дозволяє план, вирішує сервер** (`SubscriptionService.allowanceOf`); гра й кабінет лише показують це заздалегідь.
+- **Сама оплата йде з браузера просто в Stripe** (Checkout у режимі `elements`): номер картки ніколи не проходить через API.
+- **Листи про оплату не залежать від поштового модуля.** `BillingNoticeService` публікує подію `BillingLetter`, а надсилає її `mail/service/BillingLetterSender`. Так модуль `service` не тягне за собою `mail`: ArchUnit забороняє нові цикли між модулями.
+
+##### Потік першої оплати
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as Батьки (пейвол)
+  participant A as API
+  participant S as Stripe
+  P->>A: POST /api/billing/checkout {plan, period, children, promo?, lang}
+  A->>S: Checkout Session (subscription, elements, тріал, промокод, податок)
+  A-->>P: {sessionId, clientSecret, publishableKey}
+  P->>S: Stripe.js монтує картку й адресу
+  Note over P: галочка згоди → кнопка «Замовляю з обов’язком оплати»
+  P->>A: POST /api/billing/checkout/consent {session, terms, consent:true}
+  A->>S: перевіряє, що сесія цього акаунта
+  A-->>P: {recorded:true} (metadata клієнта Stripe)
+  P->>S: actions.confirm() (3-D Secure, якщо треба)
+  S-->>A: checkout.session.completed
+  A->>S: Basic-підписку, яку замінює Family, скасовано; згода → metadata підписки
+  S-->>A: customer.subscription.created/updated → кеш клієнта скинуто
+  S-->>A: invoice.paid (після тріалу) → лист із рахунком
+```
+
+##### Події Stripe, які обробляє API
+
+Список має бути однаковим у `StripeWebhookController` і `WEBHOOK_EVENTS` скрипта `scripts/stripe-setup.mjs`. Скрипт додає в наявний endpoint події, яких бракує.
+
+| Подія | Що робить API |
+|---|---|
+| `checkout.session.completed` | клієнт стає клієнтом акаунта (`client_reference_id`), Basic-підписка, яку замінив Family, скасовується; згоду з metadata клієнта пишемо в metadata підписки (`terms_version`, `terms_accepted_at`) |
+| `customer.subscription.created / updated / deleted` | кеш клієнта скидається — наступне питання читає план зі Stripe; завершена Family → Базовий |
+| `customer.subscription.trial_will_end` | лист сім'ї за 3 дні до кінця тріалу: коли, скільки (попередній рахунок від Stripe з податком і знижкою), як скасувати. Скасованому тріалу листа немає |
+| `invoice.paid` | лист із рахунком (рахунок лишається в Stripe); справжній платіж → Purchase у Meta CAPI і GA4 |
+| `invoice.payment_failed` | **лише поновлення** (`billing_reason = subscription_cycle`): лист сім'ї з сумою, сторінкою рахунку для оплати, посиланням на кабінет і датою наступної спроби. Якщо спроб більше не буде — що станеться з планом |
+| `invoice.payment_action_required` | лише поновлення: банк просить 3-D Secure → лист із посиланням підтвердити |
+| `charge.refunded` | лист власнику (`FEEDBACK_TO`): сума, хто платив, посилання на платіж у Dashboard |
+| `charge.dispute.created` | лист власнику: сума, причина, до коли подати докази, посилання; нагадування, що згода — в metadata підписки |
+
+Невдала перша оплата чи невдала доплата за дітей листа не дає: батьки в цю мить на сторінці й бачать помилку там. Повторна доставка тієї самої події листа не дублює: id подій пам'ятаються в пам'яті (`core/Seen`, останні 10 000), у базі — нічого. Якщо Stripe недоступний, API відповідає 502, і Stripe надішле подію ще раз.
+
+#### Згода перед оплатою (споживче право ЄС і Польщі)
+
+- У формі оплати над кнопкою стоїть галочка: батьки приймають Умови й Політику приватності, просять почати послугу одразу, розуміють, що підписка продовжується автоматично, а при відмові протягом 14 днів платять лише за час, коли послуга вже надавалась. Обидва документи відкриваються посиланнями. **Текст має перевірити юрист.**
+- Без галочки кнопка неактивна. Кнопка називається **«Замовляю з обов'язком оплати»** / «Order with obligation to pay» / «Zamawiam z obowiązkiem zapłaty» (art. 17 ust. 3 ustawy o prawach konsumenta).
+- Перед `actions.confirm()` сторінка шле `POST /api/billing/checkout/consent { session, terms, consent: true, lang }`. `terms` — дата Умов (`LEGAL_UPDATED.terms` з `@pulsar/platform`, спільна для сайту й гри). API перевіряє, що сесія належить цьому акаунту, і записує згоду в metadata клієнта Stripe (`terms_version`, `terms_accepted_at`, `terms_lang`, `terms_session`), а не в нашу базу. Якщо API не відповів, оплата не підтверджується.
+- Після `checkout.session.completed` згода переходить у metadata підписки в Stripe. Звідти її беруть, коли треба відповісти на спір (chargeback).
+- **Відмова протягом 14 днів:** у тріал нічого не списано — досить скасувати. Після першого списання власник повертає гроші вручну, пропорційно невикористаним дням: Stripe → Payments → Refund. Власнику приходить лист про повернення.
+
+#### Невдала оплата поновлення
+
+1. Stripe не зміг списати оплату → підписка `past_due` → сім'я отримує лист: оплатити рахунок за посиланням або змінити картку в кабінеті.
+2. Доступ Family зберігається, доки Stripe повторює спроби (`Plans.GIVING` містить `past_due`). Розклад спроб задається в Dashboard (нижче, «Що робити, коли платіж не пройшов»).
+3. У кабінеті на сторінці «Підписка» — червоне попередження й кнопка **«Оновити картку»**. Нова картка одразу стає основною, а відкритий рахунок оплачується нею (`SubscriptionService.makeDefaultCard` → `payOverdue`), без очікування наступної спроби Stripe.
+4. Усі спроби не вдались → Stripe скасовує підписку → `customer.subscription.deleted` → Базовий план. Прогрес дітей зберігається, зайві діти блокуються, як описано нижче.
+
+#### Засновники: хто був до оплати, безкоштовний назавжди
+
+- Коли власник **уперше** вмикає платний режим, API запам'ятовує цю мить (`wk_settings.paid_since`, `MarketingService.paidSince`). Пізніші вимкнення й ввімкнення її не змінюють. Адмінка показує її в налаштуваннях (`paidSince`).
+- Кожен акаунт, створений **до** неї, — засновник. При першому зверненні після ввімкнення (`SubscriptionService.plan`) він отримує **в Stripe** підписку Family з купоном `FOUNDER_100_FOREVER`: річну, з дітьми пакета, у регіоні своєї країни (`grantFounder`). Basic-підписка, якщо була, закінчується. Так само відбувається на іншій стороні Stripe, коли власник її вибере. Позначки в нашій базі немає: засновника видно з купона підписки.
+- Засновник має Family безкоштовно: `access: gift`, `gift.source: founder`, без пейволу. Додати дітей можна, і це теж безкоштовно (купон 100 % діє на всю підписку).
+- Акаунти, створені **після** цієї миті, живуть за правилами планів.
+- У кабінеті засновник бачить 🌟 «З нами від початку — безкоштовно назавжди», в адмінці «Акаунти» — «🌟 засновник: безкоштовно назавжди».
+- Скинути цю мить (лише для тестів, ніколи на проді): `DELETE FROM wk_settings WHERE key = 'paid_since'`.
+- Специфікація: `docs/specs/features/founders.feature` (@api @stripe).
+
+#### Видалення акаунта скасовує підписку
+
+Видалення акаунта (самими батьками, `DELETE /api/state`, чи власником в адмінці) спершу одразу скасовує в Stripe кожну незавершену підписку акаунта на обох сторонах (`SubscriptionService.cancelAll`), а потім видаляє клієнтів Stripe (`deleteCustomers`). Якщо Stripe недоступний, акаунт не видаляється (502 `billing_unreachable`): інакше лишилась би підписка, що списує гроші з родини, якої вже немає. Так записано й в Умовах §8. В адмінці майстер видалення показує кожну підписку й клієнта зі статусом і посиланням у панель Stripe; якщо для сторони немає ключа, крок падає з `stripe_key_not_set`, і його роблять вручну в Stripe. Усі кроки видалення — [`../account-erasure.md`](../account-erasure.md).
+
+#### Локальна перевірка (тестовий Stripe на цій машині)
+
+`./scripts/dev-billing.sh` піднімає все разом:
+
+- **локальну базу в Docker** (порт 54329) — ніколи не стару базу Neon, на яку дивиться `game/.env.local`;
+- **`api/.env.local`** (у `.gitignore`; має пріоритет над `game/.env.local`): тестові ключі Stripe з `../.secrets/aws/api.env`, свій `ADMIN_KEY`, `PARENTS_URL=http://localhost:4321`, без Resend (листи не надсилаються, а лягають у «Пошту» адмінки) і з Auth0 як на проді (продовий тенант із того самого файла: реєстрація з листом підтвердження; акаунти лягають лише в локальну базу);
+- **`stripe listen`**: пересилає події sandbox на `localhost:4323/api/billing/webhook` і щоразу записує свіжий секрет у `api/.env.local`;
+- **`scripts/dev.sh all`**: гра — 4321, сайт — 4322, API — 4323.
+
+`--prepare` лише готує базу й `.env.local`, нічого не запускаючи. `--reset` робить `api/.env.local` наново (новий ключ адміна).
+
+Порядок перевірки:
+
+1. `http://localhost:4321/admin` (ключ адміна скрипт друкує) → «Налаштування» → «💳 Білінг» → 🧪 Тестовий → Зберегти. **Ця мить стає `paid_since`:** усі акаунти, що вже є в локальній базі, — засновники.
+2. Засновник: увійти старим акаунтом → «Підписка» показує 🌟, лімітів немає.
+3. Нова родина: `http://localhost:4322/pricing/` → Family → «Розпочати пригоду» → вхід **новою** адресою → форма оплати → без галочки кнопка неактивна → галочка → `4242 4242 4242 4242` → «Пригоду розпочато» → у кабінеті Family і тріал. У Stripe Dashboard (test) → підписка → Metadata: `terms_version`.
+4. Решта — `docs/test-cases/parents/billing.md` (3-D Secure, відмова, нагадування про тріал і невдале поновлення — через **Test clock** у Dashboard, повернення коштів, видалення акаунта).
+5. Листи — «Пошта» в адмінці (статус «не надіслано»: на цій машині немає ключа Resend).
+
+Stripe CLI 1.53 застарий для `stripe trigger` з версією API цього акаунта («payment_method_types is no longer supported»). Оновити: `brew upgrade stripe/stripe-cli/stripe`. Для `stripe listen` він годиться.
+
 #### Як змінити тріал, ціну чи текст плану
 
-Пробний період: Stripe Dashboard → **Product catalog** → **Pulsar Kids Family** → праворуч **Metadata** → `trial_days` (зараз `7`) → змінити число → Save. За ≤ 5 хвилин сайт показує нове число («7 днів безкоштовно»), а Checkout дає новий тріал кожній новій підписці (наявні підписки свого тріалу не змінюють). Порожнє значення або `0` — без тріалу.
+Пробний період: Stripe Dashboard → **Product catalog** → **Pulsar Kids Family** → праворуч **Metadata** → `trial_days` (зараз `7`; 3 → 7 змінено 2026-11-24 за аналізом ринку) → змінити число → Save. За ≤ 5 хвилин сайт показує нове число («7 днів безкоштовно»), а Checkout дає новий тріал кожній новій підписці (наявні підписки свого тріалу не змінюють). Порожнє значення або `0` — без тріалу.
 
 Так само в metadata продукту — назви (`name_uk` …), «для кого» (`tagline_uk` …), позначка (`badge_uk` …), рядки «що входить» (`feature_1_uk` …), хвилини безкоштовного плану (`daily_minutes`), діти в пакеті (`children_included`). Ціна — нова Price з тими самими metadata (стару архівувати).
+
+##### Як писати рядки «що входить» (рішення власника 2026-11-24)
+
+- **Рядок — це рішення турботи батьків**, а не опис функції: «Без суперечок про час: гра сама прощається», «Видно прогрес: кабінет і лист щотижня». Окремого блоку турбот («Знайомо?») над планами немає ні у вікні оплати, ні на сторінці цін.
+- **Коротко:** `Заголовок: пояснення` — до ~40 знаків разом, пояснення в кілька слів або без нього. `featureParts` (`@pulsar/plans`) ріже рядок на першому `: `, ` — ` чи `; `: заголовок — шрифтом Baloo 2, жирно; пояснення — дрібніше й приглушене під ним. Заголовки списків («Що входить», «Усе з «Базовий», а також:») — дрібні великі літери кольору акценту. Стилі однакові: `game/src/components/paywall/Paywall.module.css` (`.features`) і `website/src/styles/pricing.css` (`.plan-features`).
+- **Спільне — в Базовому, слово в слово однаково і в Family:** `featuresOf(paid, lang, free)` прибирає з Family рядки, які вже є в Базовому, тож у Family лишається лише те, за що доплачують.
+- **Лише правда для плану і реальні розділи гри** (математика, мова, логіка, географія… — назви галактик, ніяких вигаданих «зірок»). Рядок про дітей у Family має містити число `children_included` — до нього дописується ціна наступної дитини (`isChildrenLine`).
+- Зараз (sandbox, три мови; ті самі рядки — у `scripts/stripe-setup.mjs` і `website/tests/fixtures/plans.json`):
+  - **Базовий:** Один профіль дитини · 15 хвилин на день: ліміт задано планом · Усі ігри: математика, мова, логіка, географія та інші · Без суперечок про час: гра сама прощається · Без реклами й програшів · Видно прогрес: кабінет і лист щотижня · Космічна пригода з нагородами.
+  - **Family:** Час гри задаєте ви: без межі у 15 хвилин · 3 дитини в пакеті: можна додати ще · (п'ять спільних рядків Базового) · Усі власні теми: ферма, кубики, крижана казка, блоки · Складність під вік дитини · Сімейні цілі: нагороди для всіх дітей.
+- Змінено прямо в metadata продуктів sandbox (`POST /v1/products/<id>`); у продакшн їх переносить `stripe-promote.mjs` після апруву власника.
+
+#### Знижка на старт: перший місяць −30 %
+
+- **Що:** нова **місячна** підписка Family починається з купона `FIRST_MONTH_30` (−30 %, `repeating`, 1 місяць). Купон рахує місяць від старту підписки, тож після 7-денного тріалу знижка лягає на перше місячне списання, а друге вже повне. Купон `once` не годиться: він згорів би на нульовому рахунку тріалу.
+- **Де задано:** metadata продукту Family `intro_coupon_month = FIRST_MONTH_30` (для річного було б `intro_coupon_year`). API читає купон зі Stripe разом із каталогом (`BillingService.readCatalog` → `Catalog.Coupon`). Недійсний чи видалений купон не застосовується й не показується.
+- **Як вимкнути чи змінити:** прибрати ключ `intro_coupon_month` у metadata продукту або вказати інший купон. За ≤ 5 хвилин сайт і гра це підхоплять.
+- **Оформлення:** `SubscriptionService.checkout` кладе купон у `discounts` сесії, якщо промокоду немає. Stripe приймає одну знижку на сесію, тому промокод із посилання **замінює** знижку на старт. Поля для ручного промокоду при цьому немає (`intro: true` у відповіді, `CheckoutStep` його ховає), а рядок знижки підписано «Перший місяць −30%».
+- **Що бачать батьки:** на перемикачі періоду біля «Щомісяця» — «1-й міс. −30%», а на картці місячного плану під ціною — «перший місяць — 17,49 zł» (`introOf` у `@pulsar/plans`; тексти `pricing.introShort`/`introMonth` сайту, `billing.paywall.introShort`/`introMonth` гри).
+- Тести: `RulesTest.aNewMonthlySubscriptionStartsWithThePlansDiscountWhenStripeHasItsCouponValid`, `website/tests/site.test.ts` (картки).
 
 #### Де живуть плани
 
 **У Stripe.** Сайт і гра не мають власних цін, назв планів чи списку «що входить»: API читає каталог зі Stripe (`GET /api/billing/plans`, `api/…/core/Catalog.java`) і кешує його на 5 хвилин. Тому зміна в Stripe Dashboard з'являється на сторінці цін приблизно за 5 хвилин. Ціни, вписані в HTML під час збірки сайту (для пошуковиків), оновлюються з наступною збіркою.
 
-Перший варіант каталогу створив `node ../scripts/stripe-setup.mjs`. Повторний запуск нічого не перезаписує; `--force` записує значення зі скрипта поверх того, що є в Stripe.
+Перший варіант каталогу створив `node ../scripts/stripe-setup.mjs` (пісочниця). Повторний запуск нічого не перезаписує; `--force` записує значення зі скрипта поверх того, що є в Stripe. **Basic** має ціну 0 на кожен регіон (`basic_<регіон>_monthly`): вибір Basic — це підписка на неї. Будь-яка зміна — лише в пісочниці, у продакшн її переносить `scripts/stripe-promote.mjs` після апруву (див. «Головні правила»).
 
 ##### Продукт (Stripe → Product catalog → продукт → Metadata)
 
@@ -2592,6 +2874,7 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 | `daily_minutes` | хвилини на день у безкоштовному плані |
 | `trial_days` | днів пробного періоду платного плану |
 | `children_included` | скільки дітей у платному плані без доплати |
+| `intro_coupon_month`, `intro_coupon_year` | купон, з яким починається нова підписка цього періоду (зараз `intro_coupon_month = FIRST_MONTH_30`); див. «Знижка на старт» |
 
 ##### Ціна (продукт → Pricing → ціна → Metadata)
 
@@ -2600,7 +2883,11 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 | `region` | id регіону: `UA`, `PL`, `US`, `CA`, `EU` — по одній ціні на регіон і період |
 | `countries` | країни, що платять цю ціну: `AT,BE,DE,…` |
 | `fallback` | `true` — регіон для всіх країн, яких не названо (зараз US) |
-| `langs` | мови сайту, чия сторінка показує цей регіон першим (`uk`) |
+| `langs` | мови сайту, чия сторінка показує цей регіон у статичному HTML для пошукових роботів (`uk`); людині — ніколи |
+
+**Щотижневий лист про прогрес — лише Family** (власник, 2026-11-24): рядок «Видно прогрес: кабінет і лист щотижня» є тільки в Family. Basic і акаунт без плану листа не отримують: `DigestService` питає `core/PlanPerks.progress` (= `SubscriptionService.Allowance.progress`), тиждень при цьому закривається, тож після переходу на Family перший лист розповідає лише свій тиждень. У «Розсилці» біля перемикача Basic бачить 🔒 `billing.lock.digest`.
+
+**Ціни завжди за геолокацією, ніколи за мовою** (власник, 2026-11-24). Регіон відвідувача — за країною його адреси (`GeoIp`, `region` у відповіді `GET /api/billing/plans`); коли країна невідома — регіон `fallback`. Мова кабінету чи сторінки ціни й валюти не змінює (`firstView` / `visitorRegion` у `@pulsar/plans`). Сервер під час оплати бере той самий регіон за адресою, а не з тіла запиту. Чинна підписка лишається у своєму регіоні (`plan.region`).
 
 Нова ціна в Stripe — це нова Price (суму наявної змінити не можна). Створи нову ціну з тими ж metadata, а стару архівуй. Підписки на старій ціні лишаються на ній.
 
@@ -2633,7 +2920,7 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 
 Адмінка → «Налаштування» → **💳 Білінг** — один вибір для всього, що стосується оплати: **⏸️ Вимкнено** (за замовчуванням), **🧪 Тестовий** (sandbox Stripe, тестові картки, гроші не списуються) або **💰 Продакшн** (справжні гроші). Режим, для якого на сервері немає всіх трьох ключів, вибрати не можна; картка «🔌 Stripe» нижче показує обидва режими: які ключі є, акаунт, чи активовано його (продакшн), скільки планів у каталозі.
 
-**Дані режимів окремі.** Sandbox і продакшн у Stripe не мають спільних клієнтів, підписок і промокодів, тому план акаунта зберігається окремо для кожного режиму (`wk_billing_accounts` з ключем `parent_id + mode`), так само офери (`wk_offers.mode`) і рахунки (`wk_billing_invoices.mode`). При першому зверненні в новому режимі акаунт забирає з іншого лише те, що не належить Stripe: вибраний безкоштовний план і подарунок від власника (🎁). Тестові підписки й тестові офери в продакшн не переходять. Вебхуки обробляються в режимі самої події (`livemode`), тому бойові підписки оновлюються навіть тоді, коли вибрано тестовий режим.
+**Дані режимів окремі.** Пісочниця й продакшн у Stripe не мають спільних клієнтів, підписок і промокодів. Тому акаунт має окремого клієнта Stripe на кожній стороні (`wk_parents.stripe_customer_test` / `_live`), і план читається з того, що вибрано зараз. Коли акаунт уперше звертається до іншої сторони, новий клієнт отримує з клієнта першої сторони коди, з якими прийшла родина (`signup_offer`, `signup_promo`). Засновник отримує там свою підписку з купоном.
 
 - **Вимкнено:** Pulsar Kids повністю безкоштовний. Сторінки цін і посилань на неї немає, `/api/billing/plans` не віддає планів, у грі немає ліміту, пейволу й оплати.
 - **Увімкнено:** сторінка цін з планами зі Stripe, а коли їх буде зроблено, — Checkout, ліміт безкоштовного плану й пейвол.
@@ -2644,7 +2931,7 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 
 #### Ключі
 
-Усі на бекенді (Vercel-проєкт `pulsarkids-api`, Sensitive; локально — `game/.env.local`). Ключ, що не відповідає своєму режиму (`sk_live_` у тестовому чи навпаки), не береться.
+Усі на бекенді, у змінних сервера (поза git): `../.secrets/aws/api.env` (prod) і `../.secrets/aws/api.dev.env` (dev). Завантажує й перезапускає API `scripts/deploy.sh <prod|dev> env`. Локально ключі лежать у `game/.env.local`. Ключ, що не відповідає своєму режиму (`sk_live_` у тестовому чи навпаки), не береться.
 
 | Режим | Секретний ключ | Публічний ключ | Секрет вебхука |
 |---|---|---|---|
@@ -2655,17 +2942,17 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 
 #### Як запустити продакшн (справжні гроші)
 
-**Спершу тексти.** Дата запуску оплати внутрішня: доки платний режим вимкнено, усі публічні тексти кажуть, що Pulsar Kids повністю безкоштовний, і не згадують ні дати, ні планів. Перемикач цих текстів не міняє, тому до кроку 5 їх треба переписати (усі три мови):
+**Тексти вже переписано (2026-11-24, три мови, ще не на сайті).** Вони кажуть, що почати можна безкоштовно (Базовий план), що Family — підписка з пробним періодом і що реклами немає. Ціни в тексти не вписано: їх бере сторінка цін зі Stripe.
 
-- `website/src/locales/<lang>.json`: `hero.lead`, `hero.tryNote`, `about.ads`, `faq.cost`, `final.sub`, `catalog.galaxyDescription`; `website/src/locales/seo/<lang>.json`: `meta.*`, `ld.siteDescription`, `ld.offer`; `game/src/locales/seo/<lang>.json`: `shell.description`.
-- `website/index.html`: `isAccessibleForFree` і `offers` у JSON-LD.
-- Умови (`website/src/legal/<lang>/terms.md`): §2 — що безкоштовне, що платне, автопродовження, скасування; у розділі про зміни повернути появу платних планів.
-- Політика приватності (`privacy.md`) — повернути прибране 2 листопада 2026 з `git log -p`: рядок про оплату підписки, cookie Stripe, Stripe серед одержувачів, рахунки в рядку Resend, опис `pulsar-offer-v1`.
-- `LEGAL_UPDATED`, і лист батькам **щонайменше за 14 днів** до набрання чинності: цього вимагають самі умови.
+- `website/src/locales/<lang>.json`: `hero.lead`, `hero.tryNote`, `about.ads`, `faq.cost`, `final.sub`, `catalog.galaxyDescription`; `website/src/locales/seo/<lang>.json`: `meta.*`, `ld.siteDescription`, `ld.offer`; `game/src/locales/seo/<lang>.json`: `shell.description`. JSON-LD `website/index.html` лишається `isAccessibleForFree: true` з `Offer` за 0: Базовий план справді безкоштовний.
+- Умови (`terms.md`): §2 — два плани й засновники; новий **§8 «Плани, підписка й оплата»**: автопродовження, тріал і нагадування, Stripe, згода й кнопка «Замовляю з обов'язком оплати», скасування, діти й період, невдале поновлення, право на відмову (14 днів, повернення за вирахуванням використаного часу), видалення акаунта скасовує підписку, зміна ціни за 30 днів. Розділи 8–12 стали 9–13.
+- Політика приватності (`privacy.md`) — повернуто прибране 2 листопада: рядок про оплату підписки (тепер і зі згодою з умовами), cookie Stripe, Stripe серед одержувачів, `pulsar-offer-v1`; у рядку Resend — рахунки й листи про оплату.
+- `LEGAL_UPDATED` (`packages/platform/src/legal.ts`): privacy `2026-11-24`, terms **`2026-12-08`**. Це дата набрання чинності: умови вимагають листа батькам **щонайменше за 14 днів** до неї. Якщо лист піде пізніше 24.11, дату треба посунути. Вона ж — версія умов у згоді (`terms_version`).
+- **Юрист** має прочитати §2, §8 Умов, рядки Політики й текст згоди у формі оплати (`billing.checkout.consent*` у `game/src/locales/app/<lang>/common.json`).
 
 1. **Активувати акаунт у Stripe** — лише власник, у Dashboard: перемкнутися з sandbox на бойовий акаунт → **Activate payments**: дані фірми (польська фірма, NIP), особа-представник з документом, банківський рахунок для виплат, опис діяльності («освітні ігри для дітей 4–10, підписка»), сайт `https://pulsarkids.com`, сторінки політики й умов. Settings → Business → **Public details**: *Public business name* `Pulsar Kids`, statement descriptor `PULSARKIDS`, адреса підтримки.
-2. **Ключі:** Developers → API keys (бойовий режим) → публічний `pk_live_…` і секретний (краще обмежений `rk_live_…` з правами на Products, Prices, Coupons, Promotion codes, Customers, Checkout Sessions, Subscriptions, Invoices, Payment methods, Setup intents, Customer portal, Webhook endpoints, Payment method domains, Tax — читання/запис). Поклади секретний у `game/.env.local` як `STRIPE_LIVE_SECRET_KEY` (для скрипта) і обидва — у Vercel `pulsarkids-api`.
-3. **Каталог, вебхук, домени:** `node scripts/stripe-setup.mjs --live --copy-test` (з теки `WonderKids`) — копіює плани й ціни з sandbox такими, як вони є зараз, створює купони, портал клієнта, вебхук на `https://api.pulsarkids.com/api/billing/webhook` і домен `pulsarkids.com/parents` для Apple Pay / Google Pay. **Секрет вебхука скрипт друкує один раз** — поклади його у Vercel як `STRIPE_LIVE_WEBHOOK_SECRET` і передеплой API.
+2. **Ключі:** Developers → API keys (бойовий режим) → публічний `pk_live_…` і секретний (краще обмежений `rk_live_…` з правами на Products, Prices, Coupons, Promotion codes, Customers, Checkout Sessions, Subscriptions, Invoices, Payment methods, Setup intents, Customer portal, Webhook endpoints, Payment method domains, Tax — читання/запис). Поклади секретний у `game/.env.local` як `STRIPE_LIVE_SECRET_KEY` (для скрипта), а обидва — у `../.secrets/aws/api.env` (`STRIPE_LIVE_SECRET_KEY`, `STRIPE_LIVE_PUBLISHABLE_KEY`).
+3. **Каталог — лише з пісочниці, лише після апруву:** `node scripts/stripe-promote.mjs` (сухий прогін: план змін — продукти, ціни, купони, промокоди з `metadata.app = pulsar-kids`, портал) → показати власнику → після «так» `node scripts/stripe-promote.mjs --apply`. **Вебхук і домени:** `node scripts/stripe-setup.mjs --live --rotate-webhook --secret-to ../.secrets/aws/api.env` — вебхук на `https://api.pulsarkids.com/api/billing/webhook` з усіма подіями, секрет одразу в змінні сервера, домен `pulsarkids.com` для Apple Pay / Google Pay. Потім `scripts/deploy.sh prod env`.
 4. **Вручну в бойовому Dashboard** — те саме, що й у тестовому (розділи вище): retention coupon у порталі, розклад повторних спроб, **вимкнути** власні листи Stripe про успішні платежі, Tax → Registrations (коли настане обов'язок).
 5. Адмінка → «Налаштування» → картка «🔌 Stripe»: у стовпці «Продакшн» усе ✓ → **💳 Білінг → 💰 Продакшн → Зберегти**.
 6. Перевірка: справжня картка на малу суму (наприклад, місячний план із промокодом −90 %), потім повернення коштів у Stripe → Payments → Refund.
@@ -2674,7 +2961,7 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 
 1. Сайт → «Ціни» → вікно з двома планами (ціни регіону відвідувача, рік / місяць, кількість дітей) → **«Розпочати пригоду»**.
 2. Перехід на вхід у кабінет батьків з диплінком: `https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3` (+ `&offer=КОД`, якщо відвідувач прийшов із промокодом).
-3. Після входу (чи реєстрації) пейвол у кабінеті одразу відкриває **оплату**: зліва — платіжна адреса й картка (поля Stripe; лише картка, Apple Pay і Google Pay — без Link), справа — підсумок: план, діти, «7 днів безкоштовно», до сплати сьогодні, наступне списання, поле промокоду.
+3. Після входу (чи реєстрації) пейвол у кабінеті одразу відкриває **оплату**: зліва — платіжна адреса й картка (поля Stripe; лише картка, Apple Pay і Google Pay — без Link), справа — підсумок: план, діти, «7 днів безкоштовно», знижка першого місяця (місячний план), до сплати сьогодні, наступне списання, поле промокоду.
 4. Після оплати — «Пригоду розпочато», план Family на акаунті (вебхук Stripe), лист із рахунком на пошту після першого списання.
 
 Хто зареєструвався в грі напряму, без вибору плану: перший вхід — нічого; з другого входу — **обов'язковий** вибір плану (Базовий або Family), вікно не закривається.
@@ -2688,17 +2975,25 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 | `children` | кількість дітей (не менше, ніж у пакеті) |
 | `offer` | промокод зі Stripe |
 
-Промокод створюється в Stripe: Product catalog → Coupons → купон → **+ Add promotion code**.
-- Знижковий купон (−30 %, −50 % на N місяців…) — застосовується в оплаті, видно в підсумку.
-- Купон **−100 % назавжди** (як `VIP_100_FOREVER`) — Family **у подарунок**: жодної форми оплати, жодних обмежень. Приклад посилання: `https://pulsarkids.com/parents/parent-login?offer=FRIENDS`.
-- **Забрати подарунок:** деактивуй промокод у Stripe (promotion code → Archive / Deactivate) — за ≤ 5 хвилин подарунок знімається, і сім'я бачить пейвол (або свій попередній план). Або в адмінці → «Акаунти» → кнопка 🎁 (подарунок від власника, вмикається й вимикається там само).
+Промокод створюється **лише в Stripe** (пісочниця, потім `stripe-promote.mjs`): Product catalog → Coupons → купон → **+ Add promotion code**. Щоб `stripe-promote.mjs` переніс код у продакшн, у нього має бути metadata `app = pulsar-kids`. Скільки разів код узято, рахує Stripe (`times_redeemed`, ліміт — `max_redemptions`). Адмінка оферів і промокодів не має (прибрано 2026-11-24).
+- **Знижковий купон** (−30 %, −50 % на N місяців…) — застосовується в оплаті, видно в підсумку.
+- **Купон −100 % назавжди** (`FREE_100_FOREVER`) — Family безкоштовно. Сервер одразу створює в Stripe підписку Family з цим кодом (`SubscriptionService.freeSubscription`): без форми оплати, без картки, без тріалу, до сплати завжди 0. Stripe погашає код, а код із `max_redemptions` після останнього використання сам робить неактивним і відмовляє («This promotion code has been used up» → у нас `offer_inactive`). Перевірено в пісочниці 2026-11-24.
+- **Купон 100 % на якийсь час** — оплата через форму з карткою, до сплати 0, поки діє знижка.
+- **Код із довшим тріалом** — metadata промокоду `trial_days` (наприклад, 30) замінює тріал плану.
+- **Забрати Family, даний кодом:** скасувати підписку в Stripe (Customers → клієнт → підписка → Cancel). Вимкнути код — це лише заборонити нові використання.
 - Недійсний чи вичерпаний код: «На жаль, ваш оффер не є активний», і оплата відкривається без знижки.
+- **10 кодів «безкоштовно назавжди» власника** (пісочниця, 2026-11-24): `FREE-…` купона `FREE_100_FOREVER`, кожен на одну сім'ю, metadata `app = pulsar-kids`, `kind = owner_free_forever`. Посилання: `https://pulsarkids.com/parents/parent-login?offer=FREE-XXXXXX`. У продакшн їх переносить `stripe-promote.mjs` (там у них свій лічильник).
+- **Де видно, з чим прийшла людина:** адмінка → «Акаунти»: під адресою 🎟️ код посилання (`?offer=`) і 🎫 партнерський код (`?promo=`). Обидва — metadata клієнта Stripe (`signup_offer`, `signup_promo`), їх пише вхід. У розгорнутому рядку — «Відкрити в Auth0» і «Відкрити в Stripe».
 
-##### Власні промокоди власника й довічний VIP
+##### Промокоди партнерів — це промокоди Stripe
 
-Окремо від промокодів Stripe є власні коди власника (`/admin/promocodes`, бекенд `promo/`, [`docs/architecture/promo-codes.md`](../promo-codes.md)). Посилання: `https://pulsarkids.com/parents/parent-login?promo=OLENA_VIP` (код береться при вході; або вводиться в кабінеті).
-- **`lifetime_vip`** — подарунок `vip:<id коду>` на рядках акаунта для **обох** сторін Stripe (`SubscriptionService.grantVip`): Family назавжди, пейвол ніколи, без ліміту дітей і часу. Stripe його не перевіряє; 🎁 в адмінці його не знімає (`load` повертає VIP на будь-який рядок). Забрати можна лише вручну в базі (`wk_parents.lifetime_vip`).
-- Інші види коду (`zero_price_checkout`, `percent_discount`, `extended_trial`) нічого не дарують самі: вони запам'ятовують партнера, а знижку дає промокод Stripe з поля «Промокод Stripe» — посилання коду несе його як `&offer=…`, і все йде, як описано вище.
+Посилання партнера: `https://pulsarkids.com/parents/parent-login?promo=OLENA_FREE`. Сторінка входу показує банер (`GET /api/promo?code=`); код можна ввести й у кабінеті (`POST /api/promo`). Код — звичайний промокод Stripe, а нагорода залежить від його купона:
+- −100 % назавжди → `lifetime_free`: Family одразу, підписка на 0 (незалежно від платного режиму — Stripe рахує використання);
+- −100 % на якийсь час → `zero_price_checkout`;
+- metadata `trial_days` → `extended_trial`;
+- будь-яка інша знижка → `percent_discount`.
+
+Партнерський код записується на клієнта (`signup_promo`) і сам підставляється в оплату, якщо посилання не несе свого `?offer=`. Хто з чим прийшов, видно в адмінці «Акаунти» і в Stripe (клієнт → Metadata). Специфікація: `docs/specs/features/promo-codes.feature` (@api @stripe, @ui @stripe).
 
 #### Керування підпискою в кабінеті
 
@@ -2713,7 +3008,7 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 
 | | Без плану / Базовий | Family | Подарунок |
 |---|---|---|---|
-| Профілів дітей | 1 | стільки, скільки місць у плані (у пакеті + докуплені) | без ліміту |
+| Профілів дітей | 1 | стільки, скільки місць у плані (у пакеті + докуплені) | стільки, скільки місць у підписці; додати — безкоштовно (купон 100 % діє на всю підписку) |
 | Сімейні цілі (нагороди на шляху) | не ставляться | так | так |
 | Екранний час | задано планом: `daily_minutes` на день (зараз 15), сеанс і перерва за замовчуванням; батьки не змінюють, «Заправити» заборонено (`403 plan_required`) | налаштовують батьки | так |
 
@@ -2737,9 +3032,9 @@ Stripe пише в формі «By subscribing, you authorise **<назва ак
 
 #### Рахунки на пошту
 
-На кожну оплату Stripe створює рахунок (номер, PDF, сторінка рахунку). Stripe повідомляє API (`POST /api/billing/webhook`, подія `invoice.paid`), API зберігає рахунок у `wk_billing_invoices` і надсилає сім'ї лист мовою сторінки, на якій вона платила (через Resend). Пробний період (рахунок на 0) листа не дає; повторна подія не дає другого листа. Адмінка → «Налаштування» → **🧾 Рахунки на пошту** вимикає листи (за замовчуванням увімкнено).
+На кожну оплату Stripe створює рахунок (номер, PDF, сторінка рахунку) і зберігає його у себе, зокрема й для податкового права. Stripe повідомляє API (`POST /api/billing/webhook`, подія `invoice.paid`), і API надсилає сім'ї лист мовою сторінки, на якій вона платила (через Resend). Сам рахунок у нашій базі не зберігається. Пробний період (рахунок на 0) листа не дає; повторна подія не дає другого листа. Адмінка → «Налаштування» → **🧾 Рахунки на пошту** вимикає листи (за замовчуванням увімкнено).
 
-Вебхук зареєстровано в Stripe (тестовий режим) на `https://api.pulsarkids.com/api/billing/webhook`; його секрет — `STRIPE_WEBHOOK_SECRET` у Vercel. Власні листи Stripe про оплату (Settings → Customer emails → Successful payments) лиши **вимкненими**, інакше сім'я отримає два листи. Локально: `stripe listen --forward-to localhost:4323/api/billing/webhook`.
+Вебхук зареєстровано в Stripe (тестовий режим) на `https://api.pulsarkids.com/api/billing/webhook` (endpoint `we_1UfF7KBmkjXlW8dV…`, створено 2026-11-24 з усіма подіями таблиці вище). Його секрет — `STRIPE_WEBHOOK_SECRET` у `../.secrets/aws/api.env`. Новий endpoint, якщо секрет загубився: `STRIPE_SECRET_KEY=… node scripts/stripe-setup.mjs --rotate-webhook --secret-to ../.secrets/aws/api.env` — створює новий, видаляє старий, записує секрет. Для dev: `--webhook-url https://api.dev.pulsarkids.com/api/billing/webhook --secret-to ../.secrets/aws/api.dev.env`. Власні листи Stripe про оплату (Settings → Customer emails → Successful payments) лиши **вимкненими**, інакше сім'я отримає два листи. Локально: `stripe listen --forward-to localhost:4323/api/billing/webhook`.
 
 #### Податки
 
@@ -2755,9 +3050,47 @@ Stripe пише в формі «By subscribing, you authorise **<назва ак
 
 Stripe Tax → Monitoring сам показує, де наближаються пороги.
 
-#### Ще не зроблено (§6 специфікації)
+#### Тести
 
-Вебхуки (завершена оплата → Family Pro на акаунті батьків за email), сесія порталу, таблиці підписок, пейвол у грі.
+- **Без Stripe** (`ApiTest`, завжди): без ключа Stripe платного режиму немає навіть з перемикачем — ні плану, ні ліміту, `billing_off`. Підпис вебхука, листи-рахунки, обидві сторони Stripe.
+- **На пісочниці Stripe** (`ApiTest.paying…`, `aCodeFreeForEver…`, `aFounder…`; BDD-сценарії з тегом `@stripe`; e2e `@ui @stripe`): Basic — підписка на 0 з правилами плану, код «назавжди» погашає й рахує Stripe, засновник отримує Family. Ключ пісочниці — `STRIPE_SANDBOX_KEY`, інакше `STRIPE_SECRET_KEY` з `game/.env.local` (лише `sk_test_`/`rk_test_`). Без ключа ці тести пропускаються. Усе, що вони створили в Stripe, видаляють: акаунти — через видалення акаунта, коди вимикають, купони видаляють. Для e2e ключ дають змінною `STRIPE_SANDBOX_KEY`.
+- `PlanOfTest` — розбір плану з підписок Stripe (Basic, Family, подарунок коду й засновника, завершена підписка).
+- `docs/specs/features/billing-notices.feature` (@api, `bdd/BillingNoticeSteps`): наші листи про невдале поновлення, останню спробу, 3-D Secure, скасований тріал, повернення, спір; повторна доставка події.
+- Ручні кейси — `docs/test-cases/parents/billing.md`.
+
+#### Що лишилось у базі (після переходу 2026-11-24)
+
+Код більше не читає жодної таблиці про оплати. При першому запуску нової версії `schema.sql`:
+1. переносить id клієнтів Stripe зі старої `wk_billing_accounts` у `wk_parents.stripe_customer_test` / `_live`;
+2. **перейменовує** старі таблиці на `old_wk_billing_accounts`, `old_wk_billing_invoices`, `old_wk_billing_consents`, `old_wk_billing_events`, `old_wk_offers`, `old_wk_promo_codes`, `old_wk_promo_redemptions`. Старі колонки `wk_parents` (`promo_id`, `lifetime_vip`, `vip_promo_id`, `lifetime_free`, `lifetime_promo_id`) лишаються незачепленими.
+
+Це зроблено, щоб з продакшн-бази нічого не зникло до перевірки: партнерський код, «довічний» подарунок чи рахунок. **Перед деплоєм** (лише читання) варто подивитися, чи є там живі дані:
+
+```sql
+BEGIN READ ONLY;
+SELECT count(*) FILTER (WHERE gift IS NOT NULL) AS gifts, count(*) FILTER (WHERE stripe_subscription_id IS NOT NULL) AS subscriptions FROM wk_billing_accounts;
+SELECT code, reward, used_count FROM wk_promo_codes;
+SELECT count(*) FROM wk_parents WHERE lifetime_vip OR lifetime_free;
+ROLLBACK;
+```
+
+Що треба перенести, переноситься в Stripe так:
+- партнерський код — промокодом;
+- «довічний» подарунок — підпискою Family з `FREE_100_FOREVER`.
+
+Після підтвердження власника все старе видаляється одним запитом:
+
+```sql
+DROP TABLE IF EXISTS old_wk_billing_accounts, old_wk_billing_invoices, old_wk_billing_consents, old_wk_billing_events, old_wk_offers, old_wk_promo_redemptions, old_wk_promo_codes CASCADE;
+ALTER TABLE wk_parents DROP COLUMN IF EXISTS promo_id, DROP COLUMN IF EXISTS lifetime_vip, DROP COLUMN IF EXISTS vip_promo_id, DROP COLUMN IF EXISTS lifetime_free, DROP COLUMN IF EXISTS lifetime_promo_id;
+```
+
+#### Ще не зроблено
+
+- **Юридичне перед запуском:** тексти переписано, але юрист їх ще не читав. Лист батькам (і засновникам) про нові Умови — щонайменше за 14 днів до `LEGAL_UPDATED.terms`.
+- **Ручні налаштування Dashboard** (вище): retention coupon, розклад повторних спроб, вимкнені листи Stripe про платежі, Public business name. Окремо для sandbox і для live.
+- **Dev-середовище:** власний вебхук на `api.dev.pulsarkids.com` (команда вище) і ключі в `api.dev.env`.
+- **Продакшн-Stripe:** власник активує live-акаунт і кладе ключі `STRIPE_LIVE_SECRET_KEY` / `STRIPE_LIVE_PUBLISHABLE_KEY` (у `../.secrets/aws/api.env` і `game/.env.local`); далі `stripe-promote.mjs` (сухий прогін → апрув → `--apply`) і вебхук (`stripe-setup.mjs --live --rotate-webhook`), див. «Як запустити продакшн».
 
 
 ## 📄 docs/architecture/api-code-implementation/external-services.md
@@ -2865,6 +3198,7 @@ Auth0 лише підтверджує, що людина володіє пошт
 - **Вихід і пароль.** Вихід закриває і сесію Auth0 (`/v2/logout`); скидання пароля йде на `/dbconnections/change_password`.
 - **Налаштування в панелі Auth0.** Кожен origin потребує `<origin>/parent-login` у Allowed Callback URLs, а `https://pulsarkids.com/play/login` — в Allowed Logout URLs.
 - **Без Auth0.** Якщо змінні не задані, батьки входять лише за адресою пошти. Діти завжди входять за нікнеймом і PIN, без Auth0.
+- **Видалення користувачів (Management API).** Коли акаунт видаляють, API знаходить користувачів Auth0 за адресою й видаляє їх (`core/Auth0Users.java`). Для цього є окремий M2M-застосунок «Pulsar Kids API (delete users)» з правами `read:users`, `delete:users` (`scripts/auth0/mgmt-app.sh`) і змінні `AUTH0_MGMT_DOMAIN` (сам тенант `*.auth0.com`, бо власний домен Management API не обслуговує), `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`. Без них крок Auth0 у майстрі видалення «⚪ не налаштовано», і користувача видаляють вручну в панелі Auth0. Докладно — [`../account-erasure.md`](../account-erasure.md).
 
 ##### Google Cloud Text-to-Speech
 
@@ -3000,6 +3334,7 @@ TXT-запис `google-site-verification` підтверджує володін�
 | `SECRETS_KEY` | Google Cloud TTS | Шифрує ключі Google в базі; без неї береться `JWT_SECRET` | Так |
 | `GOOGLE_TTS_ENDPOINT` | Google Cloud TTS | Підміна адреси API для тестів | Ні |
 | `VITE_AUTH0_DOMAIN`, `VITE_AUTH0_CLIENT_ID` | Auth0 | Домен тенанта та id застосунку; потрібні і під час збірки, і в API | Ні (публічні) |
+| `AUTH0_MGMT_DOMAIN`, `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET` | Auth0 Management API | Видалення користувачів Auth0 разом з акаунтом | Так (секрет) |
 | `RESEND_API_KEY` | Resend | Ключ API | Так |
 | `FEEDBACK_TO`, `FEEDBACK_FROM` | Resend | Скринька власника та адреса відправника | Ні |
 | `RESEND_ENDPOINT` | Resend | Підміна адреси API для тестів | Ні |
@@ -4885,12 +5220,12 @@ factPool(animal.facts);            // три факти саме цієї тва
 | Подія | Де | Коли | Параметри |
 |---|---|---|---|
 | `site_visit` | сайт | відкрито сторінку | `page_path`, `lang` |
-| `trial_click` | сайт | натиснуто кнопку пробної гри | `game` (якщо зі сторінки гри) |
+| `trial_click` | сайт | натиснуто «Почати безкоштовно» / «Грати» (веде на реєстрацію) | `game` (якщо зі сторінки гри) |
 | `sheet_print` | сайт | аркуш надіслано на друк | `game` (гра теми аркуша), `link` не передається |
 | `site_click` | сайт | натиснуто будь-яке посилання чи кнопку (`interactions.ts`) | `label` (текст кнопки), `target` (шлях або чужий сайт, без query), `section` (блок сторінки), `page_path` |
 | `scroll_depth` | сайт | сторінку прокручено за 25 / 50 / 75 / 90 % (кожен поріг раз за сторінку) | `percent`, `page_path` |
 | `section_view` | сайт | блок сторінки (`about`, `games`, `parents`, `start`, `faq`, `feedback`) наполовину на екрані, раз за сторінку | `section`, `page_path` |
-| `trial_start` | гра | почалася пробна гра (`/try`) | `via`, `link`, `game` |
+| `trial_start` | гра | відкрито адресу пробної гри (`/try`); з 2026-11-24 вона одразу веде на реєстрацію батьків | `via`, `link`, `game` |
 | `trial_end` | гра | пробну гру дограно | `via` |
 | `trial_signup` | гра | «Створити акаунт» після пробної гри | — |
 | `parent_open` | гра | батьки відкрили кабінет (раз за завантаження) | — |
@@ -4939,7 +5274,7 @@ factPool(animal.facts);            // три факти саме цієї тва
 - `CompleteRegistration` — створено акаунт батьків, якщо браузер приніс `fbp`/`fbc` пікселя; `event_id` `reg-<id>`.
 - `Purchase` — оплачений рахунок Stripe (`invoice.paid`, бойовий режим): сума й валюта (`custom_data`), хеш адреси платника; `event_id` `pay-<рахунок>`, тож повтор вебхука рахується раз.
 
-Піксель на сайті шле `PageView`, `ViewContent` (сторінки ігор і цін) і `StartTrial` (кнопка пробної гри) — лише після згоди на cookie. Після того як `CompleteRegistration` і `Purchase` видно в Events Manager → Test Events, нові кампанії варто ставити на оптимізацію за реєстрацією, а не за кліками (рішення власника, `scripts/ads/campaigns.json`).
+Піксель на сайті шле `PageView`, `ViewContent` (сторінки ігор і цін) і `Lead` (кнопка «Почати безкоштовно» чи «Грати» на сторінці гри — з 2026-11-24 вона веде на реєстрацію батьків, пробної гри без акаунта більше немає; до того — `StartTrial`) — лише після згоди на cookie. Після того як `CompleteRegistration` і `Purchase` видно в Events Manager → Test Events, нові кампанії варто ставити на оптимізацію за реєстрацією, а не за кліками (рішення власника, `scripts/ads/campaigns.json`).
 
 
 ## 📄 docs/architecture/website-code-implementation/pulsar_kids_sso_gemini_adaptation.md
@@ -5133,10 +5468,10 @@ site» і «A page for every game». Перевірки поведінки — `
 
 | # | Розділ | Що в ньому | Звідки |
 |---|---|---|---|
-| 1 | Hero | Заголовок, опис, «Спробувати гру зараз», «Створити акаунт батьків»; праворуч — Сонячна система | `hero.*`; система — `src/styles/hero.css` |
-| 2 | `#about` «Для чого Pulsar Kids» | 6 карток з іконками | `about.*`; іконки — `build/featureIcons.ts` |
+| 1 | Hero | Заголовок, опис (`hero.lead`: «навчальна гра, де час за екраном минає з користю: замість безкінечної стрічки дитина вчить математику, мову, географію та історію» — без слова «браузерна», 2026-11-24); велика жовта кнопка «Створити акаунт батьків», під нею «Картка не потрібна», нижче менша «Почати безкоштовно» (теж веде на реєстрацію — пробної гри без акаунта немає; рішення власника 2026-11-24: кнопки помінялись місцями, «реєстрація за хвилину» прибрано з усіх текстів); праворуч — Сонячна система | `hero.*`; система — `src/styles/hero.css` |
+| 2 | `#about` «Екранний час, за який спокійно» | Одразу під першим екраном. Підзаголовок «Маленькі щоденні турботи — і прості відповіді на них»; 6 карток у такому порядку: «Гра, що вчить думати» (лампочка), «Вечори без «ще п’ять хвилин»» (подушка з місяцем), «Самостійно — ще до читання» (динамік), «Навчання, про яке просять самі» (сходинки), «Прогрес, який видно» (сузір’я), «Спокійна гра без реклами» (щит); у кожній — м’яко названа турбота і одне-два короткі речення, що це дає. Під картками — жовта «Створити акаунт батьків». Колишні «Знайомо?» і «Для чого Pulsar Kids» переписано в одну секцію (рішення власника 2026-11-24) | `about.<worth|minutes|voice|battle|learned|ads>.{title,text}` (порядок ключів = порядок у `llms.txt`); іконки — `packages/brand/featureIcons.ts` |
 | 3 | `#games` «Що можна робити» | Картка на кожну галактику: планета, назва, **опис розділу**, «N ігор»; кнопка «Усі ігри» і числа | опис — `LearningModule.description` з каталогу (`{{@aboutX}}`); число — `{{@countX}}` |
-| 4 | `#parents` «Кабінет батьків» | 4 картки з іконками | `parents.*`; іконки — `build/featureIcons.ts` |
+| 4 | `#parents` «Кабінет батьків» | 4 картки з іконками | `parents.*`; іконки — `packages/brand/featureIcons.ts` |
 | 5 | `#start` | Як почати | `start.*` |
 | 6 | `#faq` | 3 перші запитання + «Усі запитання батьків» | `faq.*` |
 | 7 | `#feedback` | Картка «Знайшли помилку чи маєте ідею?»: текст ліворуч, «Написати листа» праворуч | `feedback.*` |
@@ -5149,8 +5484,8 @@ site» і «A page for every game». Перевірки поведінки — `
 
 ##### Іконки: планета — лише там, де ігри
 - **Планета** (`@pulsar/brand/galaxies`) означає галактику ігор: картки галактик на головній, сторінки ігор, хаб гри.
-- **Картки «Для чого Pulsar Kids» і «Кабінет батьків»** — не планети, а **прямий образ того, про що картка**,
-  у стилі нічного неба (`build/featureIcons.ts`): помилка-підказка — лампочка із зіркою, озвучення — динамік,
+- **Картки «Екранний час, за який спокійно» (колишнє «Для чого Pulsar Kids») і «Кабінет батьків»** — не планети, а **прямий образ того, про що картка**,
+  у стилі нічного неба (`packages/brand/featureIcons.ts`): помилка-підказка — лампочка із зіркою, озвучення — динамік,
   складність росте — сходинки до зірки, безкоштовно й без реклами — щит із галочкою, сеанси — фази Місяця, м’яке
   завершення — подушка з місяцем, час за екраном — пісочний годинник, профіль кожної дитини — двоє дітей,
   сімейні цілі — сузір’я, налаштування — шестерня із зіркою. Кожна — на м’якому сяйві свого кольору, із
@@ -5197,13 +5532,16 @@ site» і «A page for every game». Перевірки поведінки — `
 | 2026-11-17 | Картка галактики на головній — короткий **опис розділу** замість переліку ігор; опис — частина конфігурації галактики (JSON мов), усіма мовами | `config.SUBJECT.description` / `cards.description`, `galaxyAboutHtml` |
 | 2026-11-17 | Футер: прибрано логотип із гаслом і колонку «Ігри»; «Правова інформація» — в один рядок; замість «Pulsar Kids v4.1 •» — лише «Останнє оновлення: дата» | `site/{index,games,legal,pricing}.html`, `sections.css`, `src/release.ts` |
 | 2026-11-17 | Низ головної (запитання, «Знайшли помилку…», «Готові до пригоди?») вирівняно: одна ширина, лист — картка з кнопкою праворуч | `index.html` `#feedback`, `sections.css` |
-| 2026-11-17 | У «Кабінеті батьків» і «Для чого Pulsar Kids» — не планети, а інші космічні іконки; планети — лише там, де ігри | `build/featureIcons.ts` |
+| 2026-11-17 | У «Кабінеті батьків» і «Для чого Pulsar Kids» — не планети, а інші космічні іконки; планети — лише там, де ігри | `packages/brand/featureIcons.ts` |
 | 2026-11-17 | Сонячна система: під кутом, еліптичні орбіти, обертання планет навколо осі, супутники | `index.html` `.system`, `src/styles/hero.css` |
 | 2026-11-17 | «Про гру»: прибрано «Підходить для», «Тривалість», «Один рівень»; додано «Унікальних завдань» | `build/games.ts`, `catalog.*` у словниках, `uniqueTasks` у каталозі |
 | 2026-11-17 | Шапка на всіх сторінках з розділами; поточна сторінка підсвічена (зокрема «Аркуші») | `games.html`, `legal.html`, `pricing.html`, `header.css` |
 | 2026-11-17 | На `/worksheets/` прибрано підзаголовок «Виберіть тему, вік…» | `build/extras.ts` |
-| 2026-11-17 | Іконки карток — прямий образ змісту (лампочка, динамік, сходинки, щит, подушка, шестерня, двоє дітей), бо комета, антена, ракета, шолом, місяць і телескоп не асоціювалися з розділами | `build/featureIcons.ts` |
+| 2026-11-17 | Іконки карток — прямий образ змісту (лампочка, динамік, сходинки, щит, подушка, шестерня, двоє дітей), бо комета, антена, ракета, шолом, місяць і телескоп не асоціювалися з розділами | `packages/brand/featureIcons.ts` |
 | 2026-11-17 | «Завдання з гри» — справжні скріни гри на телефоні замість намальованих завдань (ті вилазили за картку й ламалися) | `scripts/game-shots.ts`, `public/shots/`, `shotsOf` у `build/games.ts` |
 | 2026-11-18 | Аркуші закрито поштою: «Друк» / «PDF», Ctrl/⌘+P, Ctrl/⌘+S, PrintScreen відкривають блокувальне вікно — лише пошта (`POST /api/site/leads`) або «Створити акаунт і почати гру»; раз на пристрій (`pulsar-sheets-unlocked-v1`); друк через меню браузера до того показує лише примітку; піксель — `Lead` | `build/extras.ts` (`gate()`), `src/scripts/sheet-gate.ts`, `src/styles/sheet-gate.css`, `sheets.gate.*` у словниках |
 | 2026-11-21 | Аркуші: дотик до «Створити акаунт і почати гру» більше не знімає замок назавжди (телефон, де його колись торкнулися, вікна більше не бачив) — замок знімає лише залишена пошта або вхід в акаунт на цьому пристрої (сесія гри на тому ж домені); старі позначки `signup` не рахуються. Адреси — окремий розділ адмінки «📩 Аркуші: пошта» (`/admin/leads`) | `src/scripts/sheet-gate.ts`, `game/src/pages/admin/*` |
+| 2026-11-24 | «Знайомо?» і «Для чого Pulsar Kids» — одна секція `#about` «Екранний час, за який спокійно»: турботи батьків названо м’яко, без прямого «що болить»; короткі влучні фрази замість абзаців; порядок карток задано власником; справжні розділи гри замість вигаданих | `index.html` `#about`, `about.*` у словниках |
+| 2026-11-24 | Над планами (сторінка й вікно цін, вікно оплати в грі) блоку турбот немає — рішення стали рядками самих планів у Stripe; рядки короткі, «назва: пояснення», назва — Baloo 2, пояснення дрібне й приглушене | metadata `feature_<n>_<lang>`, `src/styles/pricing.css`, `game/…/Paywall.module.css` |
+| 2026-11-24 | Опис у hero без «браузерна»: акцент — час за екраном з користю замість безкінечної стрічки | `hero.lead` |
 

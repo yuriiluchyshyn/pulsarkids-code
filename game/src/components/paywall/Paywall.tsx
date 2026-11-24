@@ -30,8 +30,19 @@ export function Paywall() {
     if (paywall) preloadStripe();
   }, [paywall]);
 
+  // Opened by the parent (a button) — ✕ or Escape puts it away; the one that must be answered (`mustChoose`) stays.
+  const closable = Boolean(paywall) && !(paywall?.reason === 'mustChoose' && paywall.step !== 'done' && paywall.step !== 'gift');
+  useEffect(() => {
+    if (!closable) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [closable, close]);
+
   const mandatory = paywall?.reason === 'mustChoose' && paywall.step !== 'done' && paywall.step !== 'gift';
-  const view: View | null = paywall?.view ?? (catalog ? firstView(catalog, lang) : null);
+  const view: View | null = paywall?.view ?? (catalog ? firstView(catalog) : null);
   const paid = catalog ? paidPlan(catalog) : undefined;
   const free = catalog ? freePlan(catalog) : undefined;
   const freeName = free ? planName(free, lang) : '';
@@ -109,7 +120,6 @@ export function Paywall() {
                       catalog={catalog}
                       view={view}
                       access={state?.access ?? 'none'}
-                      mustChoose={mandatory}
                       busy={busy}
                       onView={(next) => update({ view: next })}
                       onFree={() => void chooseFree()}

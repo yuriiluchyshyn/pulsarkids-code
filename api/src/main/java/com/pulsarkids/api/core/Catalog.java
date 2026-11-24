@@ -36,6 +36,9 @@ import lombok.NoArgsConstructor;
  *   feature_<n>_<lang>   what it includes, line n = 1, 2, … (else the product's
  *                        marketing features, for a language with no lines of its own)
  *   daily_minutes, trial_days, children_included   its numbers (`PlanFact`)
+ *   intro_coupon_<period>  a Stripe coupon a NEW subscription of that period (month | year) starts with, unless a
+ *                        promotion code is given: `intro_coupon_month=FIRST_MONTH_30` — the first month −30 %. Shown on
+ *                        the cards as `intro.<period>` ({ percent, months }); a coupon Stripe has not valid is left out
  *
  * A price's metadata says whose it is:
  *
@@ -55,6 +58,7 @@ public final class Catalog {
   private static final String TAGLINE = "tagline_";
   private static final String BADGE = "badge_";
   private static final String FEATURE = "feature_";
+  private static final String INTRO_COUPON = "intro_coupon_";
   private static final String REGION = "region";
   private static final String COUNTRIES = "countries";
   private static final String FALLBACK = "fallback";
@@ -72,17 +76,20 @@ public final class Catalog {
   /** A Stripe price of a recurring plan. */
   public record Price(String id, String productId, String currency, String interval, long amount, boolean active, Map<String, String> metadata, String taxBehavior) {}
 
+  /** A coupon a new subscription starts with (`intro_coupon_<period>`), as Stripe has it: valid, its per cent and months. */
+  public record Coupon(String id, double percentOff, Integer months, boolean valid) {}
+
   /** A region whose prices a family pays. */
   public record Region(String id, String currency, List<String> countries, boolean fallback, List<String> langs) {}
 
   /** What the clients are sent: every region and every plan, in their order — and what it was made of, for an order. */
-  public record View(List<Region> regions, List<Map<String, Object>> plans, List<Product> products, List<Price> prices) {}
+  public record View(List<Region> regions, List<Map<String, Object>> plans, List<Product> products, List<Price> prices, Map<String, Coupon> coupons) {}
 
   /** The most children one order may name; a family with more writes to the owner. */
   public static final int MAX_CHILDREN = 20;
 
   /** What a checkout charges: the plan's price, and as many extra-child slots as there are children beyond those included. */
-  public record Order(String planId, String region, BillingPeriod period, int children, String planPriceId, String extraPriceId, int extraChildren, Integer trialDays) {}
+  public record Order(String planId, String region, BillingPeriod period, int children, String planPriceId, String extraPriceId, int extraChildren, Integer trialDays, String introCouponId) {}
 
   /** Why an order cannot be made. */
   public enum Refusal { NO_PLAN, NO_PRICE, BAD_CHILDREN }
@@ -112,7 +119,38 @@ public final class Catalog {
       extraPriceId = extraPrice.id();
     }
     Integer trial = facts.get(PlanFact.TRIAL_DAYS.wire()) instanceof Integer days && days > 0 ? days : null;
-    return new OrderResult(new Order(plan.id(), region, period, children, price.id(), extraPriceId, extra, trial), null);
+    Coupon intro = introOf(plan, period, view.coupons());
+    return new OrderResult(new Order(plan.id(), region, period, children, price.id(), extraPriceId, extra, trial, intro == null ? null : intro.id()), null);
+  }
+
+  /** The coupon ids a catalogue's products name for new subscriptions — `BillingService` reads them from Stripe. */
+  public static List<String> introCouponIds(List<Product> products) {
+    List<String> ids = new ArrayList<>();
+    for (Product product : products) {
+      if (product.metadata() == null) continue;
+      for (BillingPeriod period : BillingPeriod.values()) {
+        String id = product.metadata().get(INTRO_COUPON + period.wire());
+        if (id != null && !id.isBlank() && !ids.contains(id.strip())) ids.add(id.strip());
+      }
+    }
+    return ids;
+  }
+
+  /** The valid coupon a new subscription of this plan and period starts with, or null. */
+  private static Coupon introOf(Product plan, BillingPeriod period, Map<String, Coupon> coupons) {
+    String id = meta(plan, INTRO_COUPON + period.wire());
+    Coupon coupon = id == null || coupons == null ? null : coupons.get(id.strip());
+    return coupon != null && coupon.valid() && coupon.percentOff() > 0 ? coupon : null;
+  }
+
+  /** What the cards say of a plan's start discounts: `{ month: { percent, months } }`, empty without one. */
+  private static Map<String, Object> introView(Product plan, Map<String, Coupon> coupons) {
+    Map<String, Object> out = new LinkedHashMap<>();
+    for (BillingPeriod period : BillingPeriod.values()) {
+      Coupon coupon = introOf(plan, period, coupons);
+      if (coupon != null) out.put(period.wire(), Json.map(Fields.PERCENT, coupon.percentOff(), Fields.MONTHS, coupon.months()));
+    }
+    return out;
   }
 
   /** A price of the catalogue by its Stripe id, or null. */
@@ -139,6 +177,24 @@ public final class Catalog {
         .map((p) -> facts(p).get(PlanFact.DAILY_MINUTES.wire()) instanceof Integer n && n > 0 ? n : fallback)
         .orElse(fallback);
   }
+  /**
+   * The free plan's price of nothing in a region — Basic is a subscription of it in Stripe, so the plan an account chose
+   * is Stripe's too. Null when the catalogue has none for the region (then the fallback region's is asked).
+   */
+  public static Price freePrice(View view, String region) {
+    Product free = view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.FREE).findFirst().orElse(null);
+    if (free == null || region == null) return null;
+    Price own = priceFor(view.prices(), free.id(), region.toUpperCase(Locale.ROOT), BillingPeriod.MONTH);
+    if (own != null) return own;
+    String fallback = view.regions().stream().filter(Region::fallback).map(Region::id).findFirst().orElse(null);
+    return fallback == null ? null : priceFor(view.prices(), free.id(), fallback, BillingPeriod.MONTH);
+  }
+
+  /** The id of the paid plan of the catalogue (Family), or null. */
+  public static String paidPlanId(View view) {
+    return view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.PAID).map(Product::id).findFirst().orElse(null);
+  }
+
   /** The region a price is of (its metadata), or null. */
   public static String regionOf(Price price) {
     String region = price.metadata() == null ? null : price.metadata().get(REGION);
@@ -155,6 +211,10 @@ public final class Catalog {
   }
 
   public static View build(List<Product> products, List<Price> prices) {
+    return build(products, prices, Map.of());
+  }
+
+  public static View build(List<Product> products, List<Price> prices, Map<String, Coupon> coupons) {
     Map<String, Region> regions = new TreeMap<>();
     List<Product> ours = products.stream().filter(Product::active).filter(Catalog::isOurs).sorted(Comparator.comparingInt(Catalog::order)).toList();
 
@@ -170,6 +230,7 @@ public final class Catalog {
           Fields.BADGE, perLang((lang) -> text(product, BADGE, lang, null)),
           Fields.FEATURES, perLang((lang) -> features(product, lang)),
           Fields.FACTS, facts(product),
+          Fields.INTRO, introView(product, coupons),
           Fields.PRICES, pricesOf(product.id(), prices, regions),
           Fields.EXTRA_CHILD, ours.stream()
               .filter((extra) -> kindOf(extra) == PlanKind.EXTRA_CHILD && product.id().equals(meta(extra, PLAN)))
@@ -178,7 +239,7 @@ public final class Catalog {
               .orElse(List.of()));
       plans.add(plan);
     }
-    return new View(List.copyOf(regions.values()), plans, List.copyOf(products), List.copyOf(prices));
+    return new View(List.copyOf(regions.values()), plans, List.copyOf(products), List.copyOf(prices), Map.copyOf(coupons));
   }
 
   /**

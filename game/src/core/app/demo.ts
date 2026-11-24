@@ -1,5 +1,13 @@
 /**
- * The trial game: the first level of the real game, with no account.
+ * The trial game — SWITCHED OFF on 2026-11-24 (the owner: a game is tried only after signing up,
+ * `docs/specs/features/trial-after-signup.feature`). Its address `/try` still answers every link that leads there —
+ * the site's buttons, the pages of games, the sheets' QR codes, the owner's links and the ads —, and the arrival is
+ * still counted (`wk_visits`, mode `demo`), but `beginDemo` then sends the visitor to the parents' sign-up with the
+ * source in the address, and the game they chose is kept for the cabinet (`core/app/wantedGame.ts`). No guest plays:
+ * `useDemo` is never active, so `DemoRoutes`, `DemoOver` and `DemoBanner` are not reached (kept for a later test of
+ * the trial, task 9 of the sales-funnel doc).
+ *
+ * What the trial game was: the first level of the real game, with no account.
  *
  * It is opened by an address — `/try` on the child's portal, with the code of
  * the owner's link when it was reached by one (`/try?l=insta-bio`), or
@@ -31,9 +39,10 @@ import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { signupSource } from '@/core/app/attribution';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { speaks } from '@/core/game/kernel/types';
-import { addressOf, appPath, portalUrl } from '@/core/app/portal';
+import { appPath, portalUrl } from '@/core/app/portal';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { tApp, useDeviceLang } from '@/core/translator';
+import { rememberWantedGame } from '@/core/app/wantedGame';
 
 const STORAGE_KEY = 'pulsar-demo-v1';
 
@@ -106,44 +115,32 @@ export function beginDemo(): void {
 
   if (asked) {
     const game = playable(gameOfQuery(search));
-    const fresh: DemoSession = {
-      link: linkOfQuery(search) ?? null,
-      via: viaOfQuery(search),
-      ticket: null,
-    };
-    // The address has done its job: a reload must not count again. The hub lives at «/»; a game asked for by name — at its own address.
-    window.history.replaceState(null, '', addressOf(game ? `/play/${game.module}/${game.sub}` : '/'));
-    writeSession(fresh);
-    useDemo.setState({ active: true, session: fresh });
+    const link = linkOfQuery(search) ?? null;
+    const via = viaOfQuery(search);
+    if (game) rememberWantedGame(game);
     track(AnalyticsEvent.TrialStart, {
-      [AnalyticsParam.Via]: fresh.via,
-      [AnalyticsParam.Link]: fresh.link ?? '',
+      [AnalyticsParam.Via]: via,
+      [AnalyticsParam.Link]: link ?? '',
       [AnalyticsParam.Game]: game ? `${game.module}:${game.sub}` : '',
     });
-    api
-      .visit({ link: fresh.link, mode: 'demo', via: fresh.via, lang: useDeviceLang.getState().lang, referrer: referrerHost(), game: game ? `${game.module}:${game.sub}` : null })
-      .then(({ visit, token }) => {
-        const { active, session } = useDemo.getState();
-        if (!active || !session) return;
-        const counted: DemoSession = { ...session, ticket: visit && token ? { visit, token } : null };
-        writeSession(counted);
-        useDemo.setState({ session: counted });
-      })
-      .catch(() => {
-        /* offline or no API: the trial is played all the same, uncounted */
-      });
+    // Counted as before (the page is leaving: `keepalive` lets the request finish), then the sign-up.
+    api.visit({ link, mode: 'demo', via, lang: useDeviceLang.getState().lang, referrer: referrerHost(), game: game ? `${game.module}:${game.sub}` : null }, true).catch(() => {});
+    window.location.replace(signupUrl(link, via));
     return;
   }
 
-  // Asking for a login — the site's «Sign in» — means leaving any trial this tab was in:
-  // a signed-in visitor would be sent on to «/», where the trial would take over again.
-  if (appPath(pathname) === '/login' || appPath(pathname) === '/parent-login') {
-    writeSession(null);
-    return;
-  }
-  const session = readSession();
-  if (!session) return;
-  useDemo.setState({ active: true, expired: Boolean(session.over), session });
+  // A tab that was in a trial before it was switched off: the trial is over for it too.
+  if (readSession()) writeSession(null);
+}
+
+/**
+ * The parents' sign-up the trial's address leads to: the source the visitor came with (the labels kept on this
+ * device, else the owner's link, else how the address was reached) rides along, so the account is counted where it
+ * came from.
+ */
+function signupUrl(link: string | null, via: VisitVia): string {
+  const source = signupSource() ?? { source: link ?? via, medium: link ? 'link' : 'trial' };
+  return `${portalUrl('parent', '/parent-login')}${queryOfSource({ ...source, link: link ?? source.link })}&${SIGNUP_PARAM}=1`;
 }
 
 /**

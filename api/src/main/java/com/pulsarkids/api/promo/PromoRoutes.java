@@ -8,5 +8,4 @@ import lombok.NoArgsConstructor;
 public final class PromoRoutes {
   /** Public: is this code one that can be taken now, and what does it give (the sign-in page's banner). */
   public static final String CHECK = "/api/promo";
-  public static final String ADMIN = "/api/admin/promocodes";
 }

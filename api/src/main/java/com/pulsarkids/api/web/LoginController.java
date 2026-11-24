@@ -10,9 +10,11 @@ import com.pulsarkids.api.core.Source;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.promo.PromoFields;
-import com.pulsarkids.api.promo.model.PromoReward;
-import com.pulsarkids.api.promo.service.PromoService;
+import com.pulsarkids.api.model.PromoReward;
+import com.pulsarkids.api.service.SubscriptionService;
 import com.pulsarkids.api.referral.ReferralFields;
 import com.pulsarkids.api.referral.service.ReferralService;
 import com.pulsarkids.api.service.AccountService;
@@ -20,6 +22,7 @@ import com.pulsarkids.api.service.ConversionsService;
 import com.pulsarkids.api.service.SchemaService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -57,9 +60,11 @@ import org.springframework.web.bind.annotation.RestController;
  * call creates the account and they are there, Meta's Conversions API hears a `CompleteRegistration`
  * (`core/MetaConversions` — no cookies, nothing sent).
  *
- * Both may carry `promo` — a promo code of the owner's (`?promo=CODE` of a partner's link, or typed on the sign-in
- * page; see `promo/`). An account that has taken no code takes it (a lifetime VIP code makes Family a gift for
- * ever); the answer says what it gave as `promo` (null — nothing). A code that cannot be taken never stops a sign-in.
+ * Both may carry `promo` — a partner's code (`?promo=CODE`) — and `offer` — the code of the link the parent came by
+ * (`?offer=CODE`). Both are promotion codes of Stripe (made there alone); the first of each is written on the account's
+ * Stripe customer (`signup_promo`, `signup_offer`) and shown on /admin. A partner's code free for ever makes Family
+ * theirs at once while paying is on; any other is taken at the payment. The answer says what the partner's code
+ * gives as `promo` (null — nothing). A code that cannot be taken never stops a sign-in.
  *
  * Both may carry `ref` — the token of a friend's invitation («Подарунки друзів», `referral/`): a NEW account made
  * with it is the invited family (the inviter's gift is ready once it has a child's profile); the answer says whether
@@ -74,13 +79,24 @@ public class LoginController extends ApiController {
   private final AccountService accounts;
   private final SchemaService schema;
   private final ConversionsService conversions;
-  private final PromoService promos;
+  private final SubscriptionService subscriptions;
   private final ReferralService referrals;
   private final HttpServletRequest request;
 
   @Override
   protected ApiError failure() {
     return ApiError.LOGIN_FAILED;
+  }
+
+  /**
+   * A new account speaks the language it was signed up in: `signedUpIn` — what Auth0 says (the ID token's
+   * `LANG_CLAIM`), else null: then the language of the screen the sign-in came from (`Accept-Language`, which the game
+   * sets to it). Nothing named — nothing kept, and the cabinet asks the device as before.
+   */
+  private Parent created(Parent user, Lang signedUpIn) {
+    accounts.rememberLang(user, signedUpIn != null ? signedUpIn
+        : request.getHeader(HttpHeaders.ACCEPT_LANGUAGE) == null ? null : Lang.firstOf(request.getLocales()));
+    return user;
   }
 
   private ResponseEntity<Object> session(Parent user, boolean created, JsonNode body) {
@@ -94,15 +110,10 @@ public class LoginController extends ApiController {
     }
     // Counted for the plan: from the second sign-in on a parent with no plan is asked to choose one.
     accounts.countLogin(user.getId());
-    PromoReward promo = null;
-    String code = Json.text(Json.at(body, PromoFields.PROMO));
-    if (code != null && !code.isBlank()) {
-      try {
-        promo = promos.redeem(user.getId(), code, created);
-      } catch (RuntimeException err) {
-        log.error("[login] promo code {} not taken for account {}: {}", code, user.getId(), err.getMessage());
-      }
-    }
+    // The codes of the link the parent came by — `?offer=` and a partner's `?promo=` — are Stripe's: written on the
+    // account's Stripe customer; a code free for ever makes Family theirs (`SubscriptionService.signedIn`).
+    PromoReward promo = subscriptions.signedIn(user.getId(), user.getEmail(), Json.text(Json.at(body, Fields.OFFER)), Json.text(Json.at(body, PromoFields.PROMO)),
+        Requests.country(request), messages.lang());
     boolean invited = false;
     try {
       invited = referrals.joined(Json.text(Json.at(body, ReferralFields.REF)), user.getId(), created);
@@ -133,7 +144,7 @@ public class LoginController extends ApiController {
           // Lets the UI say "you probably meant X — that account exists".
           Fields.SUGGESTION_EXISTS, suggestion != null && accounts.findParentByEmail(suggestion) != null));
     }
-    return session(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), true, body);
+    return session(created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), null), true, body);
   }
 
   private ResponseEntity<Object> auth0Login(JsonNode body) {
@@ -153,14 +164,15 @@ public class LoginController extends ApiController {
     String email = Json.text(claims.get(Fields.EMAIL));
     if (!Emails.isValid(email)) throw new HttpError(ApiError.EMAIL_MISSING);
     JsonNode verified = claims.get(Fields.EMAIL_VERIFIED);
-    if (!(verified != null && verified.isBoolean() && verified.booleanValue())) {
-      throw new HttpError(ApiError.EMAIL_NOT_VERIFIED, Json.map(Fields.EMAIL, email));
-    }
+    boolean confirmed = verified != null && verified.isBoolean() && verified.booleanValue();
+    // The ID token says how it was at sign-in; a link confirmed since is asked of Auth0 itself.
+    if (!confirmed) confirmed = Auth0.confirmedNow(claims, Json.text(Json.at(body, Fields.ACCESS_TOKEN)));
+    if (!confirmed) throw new HttpError(ApiError.EMAIL_NOT_VERIFIED, Json.map(Fields.EMAIL, email));
 
     schema.ensure();
     Parent user = accounts.findParentByEmail(email);
     boolean created = user == null;
-    if (created) user = accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE)));
+    if (created) user = created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), Wire.of(Lang.class, Json.text(claims.get(Fields.LANG_CLAIM))));
     return session(user, created, body);
   }
 }

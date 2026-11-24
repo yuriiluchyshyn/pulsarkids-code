@@ -92,6 +92,24 @@ public class BillingService {
   }
 
   /** The chosen side's client, or null when it has no key. */
+  /** The Stripe account each side's key opens (`acct_…`), asked once — for the addresses of Stripe's dashboard. */
+  private final java.util.Map<BillingMode, String> accountIds = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** The id of the Stripe account of a side, or null when Stripe cannot be asked. */
+  public String accountId(BillingMode mode) {
+    if (!configured(mode)) return null;
+    String known = accountIds.get(mode);
+    if (known != null) return known;
+    try {
+      String id = client(mode).v1().accounts().retrieveCurrent().getId();
+      accountIds.put(mode, id);
+      return id;
+    } catch (StripeException err) {
+      log.error("[billing] Stripe account ({}) not read: {}", mode.wire(), err.getMessage());
+      return null;
+    }
+  }
+
   public StripeClient client() {
     return client(mode());
   }
@@ -152,7 +170,20 @@ public class BillingService {
       if (price.getUnitAmount() == null || price.getRecurring() == null) continue;
       prices.add(new Catalog.Price(price.getId(), price.getProduct(), price.getCurrency(), price.getRecurring().getInterval(), price.getUnitAmount(), Boolean.TRUE.equals(price.getActive()), price.getMetadata(), price.getTaxBehavior()));
     }
-    return Catalog.build(products, prices);
+    // The coupons new subscriptions start with (`intro_coupon_<period>`): read so the cards can say them, and so a
+    // coupon the owner deleted or let run out is never applied.
+    Map<String, Catalog.Coupon> coupons = new java.util.HashMap<>();
+    for (String id : Catalog.introCouponIds(products)) {
+      try {
+        com.stripe.model.Coupon coupon = client.v1().coupons().retrieve(id);
+        double percent = coupon.getPercentOff() == null ? 0 : coupon.getPercentOff().doubleValue();
+        Integer months = coupon.getDurationInMonths() == null ? null : coupon.getDurationInMonths().intValue();
+        coupons.put(id, new Catalog.Coupon(id, percent, months, Boolean.TRUE.equals(coupon.getValid())));
+      } catch (com.stripe.exception.InvalidRequestException err) {
+        log.error("[billing] coupon {} named by the catalogue is not in Stripe: {}", id, err.getMessage());
+      }
+    }
+    return Catalog.build(products, prices, coupons);
   }
 
   // ---------------------------------------------------------------------------
