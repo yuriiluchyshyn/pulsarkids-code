@@ -13,339 +13,339 @@
   "spaceport": "Kosmodrom",
   "stations": {
     "neptune": {
-      "0": {
-        "0": "Obserwatorium",
-        "1": "Stąd widać gwiazdy, komety i dalekie planety."
+      "k0": {
+        "name": "Obserwatorium",
+        "about": "Stąd widać gwiazdy, komety i dalekie planety."
       },
-      "1": {
-        "0": "Biblioteka",
-        "1": "Tu mieszkają litery, słowa i ciekawe opowieści."
+      "k1": {
+        "name": "Biblioteka",
+        "about": "Tu mieszkają litery, słowa i ciekawe opowieści."
       },
-      "2": {
-        "0": "Laboratorium liczb",
-        "1": "Tu się liczy, mierzy i rozwiązuje łamigłówki."
+      "k2": {
+        "name": "Laboratorium liczb",
+        "about": "Tu się liczy, mierzy i rozwiązuje łamigłówki."
       },
-      "3": {
-        "0": "Sala podróżników",
-        "1": "Tu przechowuje się mapy, flagi i opowieści o dalekich krajach."
+      "k3": {
+        "name": "Sala podróżników",
+        "about": "Tu przechowuje się mapy, flagi i opowieści o dalekich krajach."
       },
-      "4": {
-        "0": "Oranżeria",
-        "1": "Tu rosną rośliny z każdego zakątka świata i tu uczy się dbać o przyrodę."
+      "k4": {
+        "name": "Oranżeria",
+        "about": "Tu rosną rośliny z każdego zakątka świata i tu uczy się dbać o przyrodę."
       },
-      "5": {
-        "0": "Muzeum czasu",
-        "1": "Tu zebrano wszystko o dawnych czasach i wielkich wynalazkach."
+      "k5": {
+        "name": "Muzeum czasu",
+        "about": "Tu zebrano wszystko o dawnych czasach i wielkich wynalazkach."
       },
-      "6": {
-        "0": "Klub łamigłówek",
-        "1": "Tu rozwiązuje się zagadki, szuka prawidłowości i ćwiczy bystrość."
+      "k6": {
+        "name": "Klub łamigłówek",
+        "about": "Tu rozwiązuje się zagadki, szuka prawidłowości i ćwiczy bystrość."
       },
-      "7": {
-        "0": "Pracownia malarzy",
-        "1": "Tu miesza się farby, rysuje i wymyśla nowe rzeczy."
+      "k7": {
+        "name": "Pracownia malarzy",
+        "about": "Tu miesza się farby, rysuje i wymyśla nowe rzeczy."
       },
-      "8": {
-        "0": "Laboratorium doświadczeń",
-        "1": "Tu sprawdza się, jak wszystko działa: dlaczego topnieje lód i skąd bierze się tęcza."
+      "k8": {
+        "name": "Laboratorium doświadczeń",
+        "about": "Tu sprawdza się, jak wszystko działa: dlaczego topnieje lód i skąd bierze się tęcza."
       },
-      "9": {
-        "0": "Sala muzyczna",
-        "1": "Tu brzmią piosenki i melodie z całego świata."
+      "k9": {
+        "name": "Sala muzyczna",
+        "about": "Tu brzmią piosenki i melodie z całego świata."
       }
     },
     "uranus": {
-      "0": {
-        "0": "Lodowe laboratorium",
-        "1": "Tu bada się lód, śnieg i mróz: Uran to najzimniejsza planeta."
+      "k0": {
+        "name": "Lodowe laboratorium",
+        "about": "Tu bada się lód, śnieg i mróz: Uran to najzimniejsza planeta."
       },
-      "1": {
-        "0": "Teatr Szekspira",
-        "1": "Księżyce Urana noszą imiona bohaterów sztuk. Tu wystawia się przedstawienia i czyta wiersze."
+      "k1": {
+        "name": "Teatr Szekspira",
+        "about": "Księżyce Urana noszą imiona bohaterów sztuk. Tu wystawia się przedstawienia i czyta wiersze."
       },
-      "2": {
-        "0": "Szkoła równowagi",
-        "1": "Uran toczy się na boku. Tu uczy się utrzymywać równowagę i mierzyć kąty."
+      "k2": {
+        "name": "Szkoła równowagi",
+        "about": "Uran toczy się na boku. Tu uczy się utrzymywać równowagę i mierzyć kąty."
       },
-      "3": {
-        "0": "Wieża wiatrów",
-        "1": "Tu łapie się wiatr i sprawdza, skąd wieje."
+      "k3": {
+        "name": "Wieża wiatrów",
+        "about": "Tu łapie się wiatr i sprawdza, skąd wieje."
       },
-      "4": {
-        "0": "Skarbiec kryształów",
-        "1": "Tu zebrano kryształy i kamienie szlachetne we wszystkich kolorach i kształtach."
+      "k4": {
+        "name": "Skarbiec kryształów",
+        "about": "Tu zebrano kryształy i kamienie szlachetne we wszystkich kolorach i kształtach."
       },
-      "5": {
-        "0": "Stacja pogody",
-        "1": "Tu mierzy się ciepło i zimno i uczy przewidywać pogodę."
+      "k5": {
+        "name": "Stacja pogody",
+        "about": "Tu mierzy się ciepło i zimno i uczy przewidywać pogodę."
       },
-      "6": {
-        "0": "Szkoła polarników",
-        "1": "Tu przygotowuje się podróżników do najzimniejszych krain."
+      "k6": {
+        "name": "Szkoła polarników",
+        "about": "Tu przygotowuje się podróżników do najzimniejszych krain."
       },
-      "7": {
-        "0": "Czytelnia bajek",
-        "1": "Tu w długie polarne wieczory czyta się bajki z całego świata."
+      "k7": {
+        "name": "Czytelnia bajek",
+        "about": "Tu w długie polarne wieczory czyta się bajki z całego świata."
       },
-      "8": {
-        "0": "Lodowa filharmonia",
-        "1": "Tu gra się na dzwoneczkach z lodu i uczy nut."
+      "k8": {
+        "name": "Lodowa filharmonia",
+        "about": "Tu gra się na dzwoneczkach z lodu i uczy nut."
       },
-      "9": {
-        "0": "Gabinet mikroskopów",
-        "1": "Tu ogląda się płatki śniegu i wszystko, co najdrobniejsze i czego nie widać gołym okiem."
+      "k9": {
+        "name": "Gabinet mikroskopów",
+        "about": "Tu ogląda się płatki śniegu i wszystko, co najdrobniejsze i czego nie widać gołym okiem."
       }
     },
     "saturn": {
-      "0": {
-        "0": "Muzeum pierścieni",
-        "1": "Tu opowiada się, z czego zrobione są pierścienie Saturna, i uczy wszystkiego o kole."
+      "k0": {
+        "name": "Muzeum pierścieni",
+        "about": "Tu opowiada się, z czego zrobione są pierścienie Saturna, i uczy wszystkiego o kole."
       },
-      "1": {
-        "0": "Stacja księżyców",
-        "1": "Saturn ma ponad dwieście księżyców. Tu obserwuje się każdy z nich."
+      "k1": {
+        "name": "Stacja księżyców",
+        "about": "Saturn ma ponad dwieście księżyców. Tu obserwuje się każdy z nich."
       },
-      "2": {
-        "0": "Pracownia balonów",
-        "1": "Saturn jest lżejszy od wody. Tu można się dowiedzieć, dlaczego jedno pływa, a drugie tonie."
+      "k2": {
+        "name": "Pracownia balonów",
+        "about": "Saturn jest lżejszy od wody. Tu można się dowiedzieć, dlaczego jedno pływa, a drugie tonie."
       },
-      "3": {
-        "0": "Wieża czasu",
-        "1": "Saturn to bóg czasu. Tu uczy się godzin, dni, miesięcy i lat."
+      "k3": {
+        "name": "Wieża czasu",
+        "about": "Saturn to bóg czasu. Tu uczy się godzin, dni, miesięcy i lat."
       },
-      "4": {
-        "0": "Szkoła rolników",
-        "1": "Saturn to także bóg rolnictwa. Tu można się dowiedzieć, jak rośnie chleb."
+      "k4": {
+        "name": "Szkoła rolników",
+        "about": "Saturn to także bóg rolnictwa. Tu można się dowiedzieć, jak rośnie chleb."
       },
-      "5": {
-        "0": "Laboratorium magnesów",
-        "1": "Tu bada się, co się przyciąga, a co odpycha."
+      "k5": {
+        "name": "Laboratorium magnesów",
+        "about": "Tu bada się, co się przyciąga, a co odpycha."
       },
-      "6": {
-        "0": "Kreślarnia",
-        "1": "Tu rysuje się koła, trójkąty i kwadraty i się je mierzy."
+      "k6": {
+        "name": "Kreślarnia",
+        "about": "Tu rysuje się koła, trójkąty i kwadraty i się je mierzy."
       },
-      "7": {
-        "0": "Koło odkryć",
-        "1": "Stąd z wysoka widać cały pierścień — a każdy obrót przynosi nową ciekawostkę."
+      "k7": {
+        "name": "Koło odkryć",
+        "about": "Stąd z wysoka widać cały pierścień — a każdy obrót przynosi nową ciekawostkę."
       },
-      "8": {
-        "0": "Sala melodii",
-        "1": "Tu słucha się, jak brzmią struny, fujarki i bębny."
+      "k8": {
+        "name": "Sala melodii",
+        "about": "Tu słucha się, jak brzmią struny, fujarki i bębny."
       },
-      "9": {
-        "0": "Pokój tajemnic",
-        "1": "Tu przechowuje się zagadki, których jeszcze nikt nie rozwiązał."
+      "k9": {
+        "name": "Pokój tajemnic",
+        "about": "Tu przechowuje się zagadki, których jeszcze nikt nie rozwiązał."
       }
     },
     "jupiter": {
-      "0": {
-        "0": "Szkoła łowców burz",
-        "1": "Na Jowiszu szaleje burza starsza od wszystkich ludzi. Tu bada się wiatry i wiry."
+      "k0": {
+        "name": "Szkoła łowców burz",
+        "about": "Na Jowiszu szaleje burza starsza od wszystkich ludzi. Tu bada się wiatry i wiry."
       },
-      "1": {
-        "0": "Sala rekordów",
-        "1": "Jowisz to największa planeta. Tu zebrano wszystko, co „naj”: najwyższe, najszybsze, najdłuższe."
+      "k1": {
+        "name": "Sala rekordów",
+        "about": "Jowisz to największa planeta. Tu zebrano wszystko, co „naj”: najwyższe, najszybsze, najdłuższe."
       },
-      "2": {
-        "0": "Stacja piorunów",
-        "1": "Tu można się dowiedzieć, skąd bierze się piorun i prąd."
+      "k2": {
+        "name": "Stacja piorunów",
+        "about": "Tu można się dowiedzieć, skąd bierze się piorun i prąd."
       },
-      "3": {
-        "0": "Muzeum księżyców Galileusza",
-        "1": "Tu opowiada się o Io, Europie, Ganimedesie i Kallisto."
+      "k3": {
+        "name": "Muzeum księżyców Galileusza",
+        "about": "Tu opowiada się o Io, Europie, Ganimedesie i Kallisto."
       },
-      "4": {
-        "0": "Siłownia siłaczy",
-        "1": "Na Jowiszu wszystko waży dwa i pół raza więcej. Tu mierzy się wagę i siłę."
+      "k4": {
+        "name": "Siłownia siłaczy",
+        "about": "Na Jowiszu wszystko waży dwa i pół raza więcej. Tu mierzy się wagę i siłę."
       },
-      "5": {
-        "0": "Centrum obliczeniowe",
-        "1": "Tu liczy się wielkie liczby — aż do miliona."
+      "k5": {
+        "name": "Centrum obliczeniowe",
+        "about": "Tu liczy się wielkie liczby — aż do miliona."
       },
-      "6": {
-        "0": "Antena dalekiej łączności",
-        "1": "Stąd wysyła się wiadomości na inne planety."
+      "k6": {
+        "name": "Antena dalekiej łączności",
+        "about": "Stąd wysyła się wiadomości na inne planety."
       },
-      "7": {
-        "0": "Laboratorium światła",
-        "1": "Tu rozkłada się światło na kolory tęczy."
+      "k7": {
+        "name": "Laboratorium światła",
+        "about": "Tu rozkłada się światło na kolory tęczy."
       },
-      "8": {
-        "0": "Szkoła nawigatorów",
-        "1": "Tu uczy się wyznaczać drogę według gwiazd i map."
+      "k8": {
+        "name": "Szkoła nawigatorów",
+        "about": "Tu uczy się wyznaczać drogę według gwiazd i map."
       },
-      "9": {
-        "0": "Pracownia pasków",
-        "1": "Jowisz jest cały w paski. Tu rysuje się wzory i szuka w nich reguły."
+      "k9": {
+        "name": "Pracownia pasków",
+        "about": "Jowisz jest cały w paski. Tu rysuje się wzory i szuka w nich reguły."
       }
     },
     "mars": {
-      "0": {
-        "0": "Warsztat łazików",
-        "1": "Tu składa się roboty, które jeżdżą po czerwonej planecie."
+      "k0": {
+        "name": "Warsztat łazików",
+        "about": "Tu składa się roboty, które jeżdżą po czerwonej planecie."
       },
-      "1": {
-        "0": "Szkoła wulkanologów",
-        "1": "Na Marsie stoi najwyższa góra — wulkan Olympus Mons. Tu bada się wulkany."
+      "k1": {
+        "name": "Szkoła wulkanologów",
+        "about": "Na Marsie stoi najwyższa góra — wulkan Olympus Mons. Tu bada się wulkany."
       },
-      "2": {
-        "0": "Stacja pustyń",
-        "1": "Tu można się dowiedzieć, jak żyje się tam, gdzie prawie nie ma wody."
+      "k2": {
+        "name": "Stacja pustyń",
+        "about": "Tu można się dowiedzieć, jak żyje się tam, gdzie prawie nie ma wody."
       },
-      "3": {
-        "0": "Baza pierwszych osadników",
-        "1": "Tu przygotowuje się do życia na innej planecie."
+      "k3": {
+        "name": "Baza pierwszych osadników",
+        "about": "Tu przygotowuje się do życia na innej planecie."
       },
-      "4": {
-        "0": "Marsjańska szklarnia",
-        "1": "Tu uprawia się warzywa pod kopułą i uczy, czego potrzebuje roślina."
+      "k4": {
+        "name": "Marsjańska szklarnia",
+        "about": "Tu uprawia się warzywa pod kopułą i uczy, czego potrzebuje roślina."
       },
-      "5": {
-        "0": "Laboratorium wody",
-        "1": "Tu szuka się wody pod ziemią i bada, jaka potrafi być."
+      "k5": {
+        "name": "Laboratorium wody",
+        "about": "Tu szuka się wody pod ziemią i bada, jaka potrafi być."
       },
-      "6": {
-        "0": "Muzeum kamieni",
-        "1": "Tu zebrano kamienie, meteoryty i skamieniałości."
+      "k6": {
+        "name": "Muzeum kamieni",
+        "about": "Tu zebrano kamienie, meteoryty i skamieniałości."
       },
-      "7": {
-        "0": "Hangar śmigłowców",
-        "1": "Na Marsie pierwszy raz latał śmigłowiec z Ziemi. Tu uczy się, dlaczego maszyny latają."
+      "k7": {
+        "name": "Hangar śmigłowców",
+        "about": "Na Marsie pierwszy raz latał śmigłowiec z Ziemi. Tu uczy się, dlaczego maszyny latają."
       },
-      "8": {
-        "0": "Sala map",
-        "1": "Tu rysuje się mapy kanionów i kraterów."
+      "k8": {
+        "name": "Sala map",
+        "about": "Tu rysuje się mapy kanionów i kraterów."
       },
-      "9": {
-        "0": "Kuźnia wynalazców",
-        "1": "Tu wymyśla się i buduje nowe rzeczy — od koła po rakietę."
+      "k9": {
+        "name": "Kuźnia wynalazców",
+        "about": "Tu wymyśla się i buduje nowe rzeczy — od koła po rakietę."
       }
     },
     "earth": {
-      "0": {
-        "0": "Muzeum Ziemi",
-        "1": "Tu opowiada się o kontynentach, oceanach i o wszystkim, co jest na naszej planecie."
+      "k0": {
+        "name": "Muzeum Ziemi",
+        "about": "Tu opowiada się o kontynentach, oceanach i o wszystkim, co jest na naszej planecie."
       },
-      "1": {
-        "0": "Oceanarium",
-        "1": "Tu mieszkają ryby, meduzy i wieloryby ze wszystkich oceanów."
+      "k1": {
+        "name": "Oceanarium",
+        "about": "Tu mieszkają ryby, meduzy i wieloryby ze wszystkich oceanów."
       },
-      "2": {
-        "0": "Leśna szkoła",
-        "1": "Tu uczy się rozpoznawać drzewa, ptaki i ślady zwierząt."
+      "k2": {
+        "name": "Leśna szkoła",
+        "about": "Tu uczy się rozpoznawać drzewa, ptaki i ślady zwierząt."
       },
-      "3": {
-        "0": "Muzeum historii",
-        "1": "Tu zebrano wszystko o tym, jak ludzie żyli dawno temu i jak żyją teraz."
+      "k3": {
+        "name": "Muzeum historii",
+        "about": "Tu zebrano wszystko o tym, jak ludzie żyli dawno temu i jak żyją teraz."
       },
-      "4": {
-        "0": "Szkoła języków",
-        "1": "Na Ziemi są tysiące języków. Tu uczy się rozumieć siebie nawzajem."
+      "k4": {
+        "name": "Szkoła języków",
+        "about": "Na Ziemi są tysiące języków. Tu uczy się rozumieć siebie nawzajem."
       },
-      "5": {
-        "0": "Szkoła muzyczna",
-        "1": "Tu uczy się muzyki i słucha orkiestry."
+      "k5": {
+        "name": "Szkoła muzyczna",
+        "about": "Tu uczy się muzyki i słucha orkiestry."
       },
-      "6": {
-        "0": "Szkoła lekarzy",
-        "1": "Tu można się dowiedzieć, jak zbudowane jest ciało i jak być zdrowym."
+      "k6": {
+        "name": "Szkoła lekarzy",
+        "about": "Tu można się dowiedzieć, jak zbudowane jest ciało i jak być zdrowym."
       },
-      "7": {
-        "0": "Centrum ekologiczne",
-        "1": "Tu segreguje się śmieci i uczy dbać o przyrodę."
+      "k7": {
+        "name": "Centrum ekologiczne",
+        "about": "Tu segreguje się śmieci i uczy dbać o przyrodę."
       },
-      "8": {
-        "0": "Muzeum transportu",
-        "1": "Tu stoją parowozy, samoloty i statki ze wszystkich czasów."
+      "k8": {
+        "name": "Muzeum transportu",
+        "about": "Tu stoją parowozy, samoloty i statki ze wszystkich czasów."
       },
-      "9": {
-        "0": "Stadion",
-        "1": "Tu się biega, skacze i gra w gry zespołowe."
+      "k9": {
+        "name": "Stadion",
+        "about": "Tu się biega, skacze i gra w gry zespołowe."
       }
     },
     "venus": {
-      "0": {
-        "0": "Laboratorium ciepła",
-        "1": "Wenus to najgorętsza planeta. Tu bada się ogień, ciepło i upał."
+      "k0": {
+        "name": "Laboratorium ciepła",
+        "about": "Wenus to najgorętsza planeta. Tu bada się ogień, ciepło i upał."
       },
-      "1": {
-        "0": "Stacja chmur",
-        "1": "Wenus jest cała w chmurach. Tu można się dowiedzieć, z czego zrobione są chmury i deszcz."
+      "k1": {
+        "name": "Stacja chmur",
+        "about": "Wenus jest cała w chmurach. Tu można się dowiedzieć, z czego zrobione są chmury i deszcz."
       },
-      "2": {
-        "0": "Galeria piękna",
-        "1": "Wenus to bogini piękna. Tu zebrano najpiękniejsze obrazy świata."
+      "k2": {
+        "name": "Galeria piękna",
+        "about": "Wenus to bogini piękna. Tu zebrano najpiękniejsze obrazy świata."
       },
-      "3": {
-        "0": "Wieża Gwiazdy Porannej",
-        "1": "Wenus nazywa się Gwiazdą Poranną. Stąd wita się świt."
+      "k3": {
+        "name": "Wieża Gwiazdy Porannej",
+        "about": "Wenus nazywa się Gwiazdą Poranną. Stąd wita się świt."
       },
-      "4": {
-        "0": "Sala luster",
-        "1": "Tu bawi się odbiciem i uczy symetrii."
+      "k4": {
+        "name": "Sala luster",
+        "about": "Tu bawi się odbiciem i uczy symetrii."
       },
-      "5": {
-        "0": "Laboratorium chemiczne",
-        "1": "Tu miesza się substancje i patrzy, co z tego wyjdzie."
+      "k5": {
+        "name": "Laboratorium chemiczne",
+        "about": "Tu miesza się substancje i patrzy, co z tego wyjdzie."
       },
-      "6": {
-        "0": "Muzeum wulkanów",
-        "1": "Na Wenus jest więcej wulkanów niż na jakiejkolwiek innej planecie."
+      "k6": {
+        "name": "Muzeum wulkanów",
+        "about": "Na Wenus jest więcej wulkanów niż na jakiejkolwiek innej planecie."
       },
-      "7": {
-        "0": "Sala powolnego czasu",
-        "1": "Dzień na Wenus jest dłuższy niż rok. Tu uczy się mierzyć czas."
+      "k7": {
+        "name": "Sala powolnego czasu",
+        "about": "Dzień na Wenus jest dłuższy niż rok. Tu uczy się mierzyć czas."
       },
-      "8": {
-        "0": "Szkoła tańca",
-        "1": "Tu się tańczy i uczy czuć rytm."
+      "k8": {
+        "name": "Szkoła tańca",
+        "about": "Tu się tańczy i uczy czuć rytm."
       },
-      "9": {
-        "0": "Ogród zapachów",
-        "1": "Tu rosną kwiaty, a każdy można rozpoznać po zapachu."
+      "k9": {
+        "name": "Ogród zapachów",
+        "about": "Tu rosną kwiaty, a każdy można rozpoznać po zapachu."
       }
     },
     "mercury": {
-      "0": {
-        "0": "Obserwatorium słoneczne",
-        "1": "Merkury jest najbliżej Słońca. Stąd widać je najlepiej."
+      "k0": {
+        "name": "Obserwatorium słoneczne",
+        "about": "Merkury jest najbliżej Słońca. Stąd widać je najlepiej."
       },
-      "1": {
-        "0": "Szkoła biegaczy",
-        "1": "Merkury to najszybsza planeta. Tu uczy się mierzyć prędkość."
+      "k1": {
+        "name": "Szkoła biegaczy",
+        "about": "Merkury to najszybsza planeta. Tu uczy się mierzyć prędkość."
       },
-      "2": {
-        "0": "Poczta posłańców",
-        "1": "Merkury to bóg posłaniec. Tu pisze się listy i wysyła je na wszystkie planety."
+      "k2": {
+        "name": "Poczta posłańców",
+        "about": "Merkury to bóg posłaniec. Tu pisze się listy i wysyła je na wszystkie planety."
       },
-      "3": {
-        "0": "Elektrownia słoneczna",
-        "1": "Tu łapie się światło słońca i robi z niego prąd."
+      "k3": {
+        "name": "Elektrownia słoneczna",
+        "about": "Tu łapie się światło słońca i robi z niego prąd."
       },
-      "4": {
-        "0": "Muzeum kraterów",
-        "1": "Merkury jest cały w kraterach. Tu można się dowiedzieć, skąd się biorą."
+      "k4": {
+        "name": "Muzeum kraterów",
+        "about": "Merkury jest cały w kraterach. Tu można się dowiedzieć, skąd się biorą."
       },
-      "5": {
-        "0": "Warsztat mechaników",
-        "1": "Tu rozkłada się i składa maszyny, żeby zrozumieć, jak działają."
+      "k5": {
+        "name": "Warsztat mechaników",
+        "about": "Tu rozkłada się i składa maszyny, żeby zrozumieć, jak działają."
       },
-      "6": {
-        "0": "Lodowa jaskinia",
-        "1": "Nawet przy Słońcu jest lód — w kraterach, dokąd nie zagląda światło."
+      "k6": {
+        "name": "Lodowa jaskinia",
+        "about": "Nawet przy Słońcu jest lód — w kraterach, dokąd nie zagląda światło."
       },
-      "7": {
-        "0": "Akademia kosmiczna",
-        "1": "Tu szkoli się pilotów, którzy polecą do Słońca."
+      "k7": {
+        "name": "Akademia kosmiczna",
+        "about": "Tu szkoli się pilotów, którzy polecą do Słońca."
       },
-      "8": {
-        "0": "Laboratorium cieni",
-        "1": "Tu bada się światło i cień, dzień i noc."
+      "k8": {
+        "name": "Laboratorium cieni",
+        "about": "Tu bada się światło i cień, dzień i noc."
       },
-      "9": {
-        "0": "Wieża mety",
-        "1": "Ostatnia stacja podróży: dalej jest już tylko Słońce."
+      "k9": {
+        "name": "Wieża mety",
+        "about": "Ostatnia stacja podróży: dalej jest już tylko Słońce."
       }
     }
   },
@@ -537,217 +537,217 @@
   },
   "planetWorlds": {
     "neptune": {
-      "buildings": [
-        "Domek pionierów",
-        "Wiatrak burz",
-        "Niebieska latarnia",
-        "Farma wodorostów",
-        "Podwodna kopuła",
-        "Wieża wiatrów",
-        "Most nad falami",
-        "Pałac Trytona"
-      ],
-      "decor": [
-        "Niebieski kryształ",
-        "Latarenka",
-        "Chorągiewka",
-        "Muszla",
-        "Wiatraczek",
-        "Gejzer"
-      ],
-      "residents": [
-        "Falka",
-        "Muszelek",
-        "Meduzka",
-        "Wietrzyk"
-      ]
+      "buildings": {
+        "b0": "Domek pionierów",
+        "b1": "Wiatrak burz",
+        "b2": "Niebieska latarnia",
+        "b3": "Farma wodorostów",
+        "b4": "Podwodna kopuła",
+        "b5": "Wieża wiatrów",
+        "b6": "Most nad falami",
+        "gr": "Pałac Trytona"
+      },
+      "decor": {
+        "d0": "Niebieski kryształ",
+        "d1": "Latarenka",
+        "d2": "Chorągiewka",
+        "d3": "Muszla",
+        "d4": "Wiatraczek",
+        "d5": "Gejzer"
+      },
+      "residents": {
+        "num": "Falka",
+        "word": "Muszelek",
+        "nature": "Meduzka",
+        "star": "Wietrzyk"
+      }
     },
     "uranus": {
-      "buildings": [
-        "Igloo",
-        "Lodowa chatka",
-        "Stacja sań",
-        "Wieża z sopli",
-        "Lodowy most",
-        "Obserwatorium zorzy",
-        "Pałac Oberona"
-      ],
-      "decor": [
-        "Bałwanek",
-        "Sopel",
-        "Choinka",
-        "Latarnia",
-        "Chorągiewka",
-        "Bryła lodu",
-        "Lodowy łuk"
-      ],
-      "residents": [
-        "Śnieżek",
-        "Sopelek",
-        "Puszek",
-        "Zorzyk"
-      ]
+      "buildings": {
+        "b0": "Igloo",
+        "b1": "Lodowa chatka",
+        "b2": "Stacja sań",
+        "b3": "Wieża z sopli",
+        "b4": "Lodowy most",
+        "b5": "Obserwatorium zorzy",
+        "gr": "Pałac Oberona"
+      },
+      "decor": {
+        "d0": "Bałwanek",
+        "d1": "Sopel",
+        "d2": "Choinka",
+        "d3": "Latarnia",
+        "d4": "Chorągiewka",
+        "d5": "Bryła lodu",
+        "d6": "Lodowy łuk"
+      },
+      "residents": {
+        "num": "Śnieżek",
+        "word": "Sopelek",
+        "nature": "Puszek",
+        "star": "Zorzyk"
+      }
     },
     "saturn": {
-      "buildings": [
-        "Dom z pierścieniem",
-        "Wieża pierścieni",
-        "Hotel-balon",
-        "Złoty młyn",
-        "Złota kopuła",
-        "Spichlerz",
-        "Wieża zegarowa",
-        "Diabelski młyn",
-        "Pałac Tytana"
-      ],
-      "decor": [
-        "Łuk-pierścień",
-        "Snopek",
-        "Latarnia",
-        "Wiatrowskaz",
-        "Bursztyn",
-        "Fontanna"
-      ],
-      "residents": [
-        "Pierścieniek",
-        "Piaskuś",
-        "Kłosek",
-        "Tytanek"
-      ]
+      "buildings": {
+        "b0": "Dom z pierścieniem",
+        "b1": "Wieża pierścieni",
+        "b2": "Hotel-balon",
+        "b3": "Złoty młyn",
+        "b4": "Złota kopuła",
+        "b5": "Spichlerz",
+        "b6": "Wieża zegarowa",
+        "b7": "Diabelski młyn",
+        "gr": "Pałac Tytana"
+      },
+      "decor": {
+        "d0": "Łuk-pierścień",
+        "d1": "Snopek",
+        "d2": "Latarnia",
+        "d3": "Wiatrowskaz",
+        "d4": "Bursztyn",
+        "d5": "Fontanna"
+      },
+      "residents": {
+        "num": "Pierścieniek",
+        "word": "Piaskuś",
+        "nature": "Kłosek",
+        "star": "Tytanek"
+      }
     },
     "jupiter": {
-      "buildings": [
-        "Wieża burz",
-        "Kopuła błyskawic",
-        "Piorunochron",
-        "Fabryka pasków",
-        "Arena siłaczy",
-        "Latarnia Czerwonej Plamy",
-        "Obserwatorium Galileusza",
-        "Czerwona Cytadela"
-      ],
-      "decor": [
-        "Słup błyskawic",
-        "Wir",
-        "Meteoryt",
-        "Sztandar",
-        "Pomarańczowy kryształ",
-        "Latawiec",
-        "Posąg Jowisza",
-        "Fontanna"
-      ],
-      "residents": [
-        "Burzyk",
-        "Paskuś",
-        "Grzmotek",
-        "Plamek"
-      ]
+      "buildings": {
+        "b0": "Wieża burz",
+        "b1": "Kopuła błyskawic",
+        "b2": "Piorunochron",
+        "b3": "Fabryka pasków",
+        "b4": "Arena siłaczy",
+        "b5": "Latarnia Czerwonej Plamy",
+        "b6": "Obserwatorium Galileusza",
+        "gr": "Czerwona Cytadela"
+      },
+      "decor": {
+        "d0": "Słup błyskawic",
+        "d1": "Wir",
+        "d2": "Meteoryt",
+        "d3": "Sztandar",
+        "d4": "Pomarańczowy kryształ",
+        "d5": "Latawiec",
+        "d6": "Posąg Jowisza",
+        "d7": "Fontanna"
+      },
+      "residents": {
+        "num": "Burzyk",
+        "word": "Paskuś",
+        "nature": "Grzmotek",
+        "star": "Plamek"
+      }
     },
     "mars": {
-      "buildings": [
-        "Moduł mieszkalny",
-        "Szklarnia",
-        "Garaż łazików",
-        "Kopalnia",
-        "Farma słoneczna",
-        "Antena do Ziemi",
-        "Wieża Olimpu",
-        "Warsztat",
-        "Obserwatorium Fobosa",
-        "Miasto pod kopułą"
-      ],
-      "decor": [
-        "Łazik",
-        "Czerwony kamień",
-        "Flaga",
-        "Panel słoneczny",
-        "Kryształ lodu"
-      ],
-      "residents": [
-        "Rdzawek",
-        "Kraterek",
-        "Pyłek",
-        "Fobosek"
-      ]
+      "buildings": {
+        "b0": "Moduł mieszkalny",
+        "b1": "Szklarnia",
+        "b2": "Garaż łazików",
+        "b3": "Kopalnia",
+        "b4": "Farma słoneczna",
+        "b5": "Antena do Ziemi",
+        "b6": "Wieża Olimpu",
+        "b7": "Warsztat",
+        "b8": "Obserwatorium Fobosa",
+        "gr": "Miasto pod kopułą"
+      },
+      "decor": {
+        "d0": "Łazik",
+        "d1": "Czerwony kamień",
+        "d2": "Flaga",
+        "d3": "Panel słoneczny",
+        "d4": "Kryształ lodu"
+      },
+      "residents": {
+        "num": "Rdzawek",
+        "word": "Kraterek",
+        "nature": "Pyłek",
+        "star": "Fobosek"
+      }
     },
     "earth": {
-      "buildings": [
-        "Chatka",
-        "Wiatrak",
-        "Latarnia morska",
-        "Farma",
-        "Most nad rzeką",
-        "Obserwatorium",
-        "Dzwonnica",
-        "Miasto-ogród"
-      ],
-      "decor": [
-        "Drzewo",
-        "Kwiaty",
-        "Fontanna",
-        "Latarnia",
-        "Kamień",
-        "Chorągiewka",
-        "Grzyb",
-        "Ul"
-      ],
-      "residents": [
-        "Listek",
-        "Kropelka",
-        "Lisek",
-        "Księżyczek"
-      ]
+      "buildings": {
+        "b0": "Chatka",
+        "b1": "Wiatrak",
+        "b2": "Latarnia morska",
+        "b3": "Farma",
+        "b4": "Most nad rzeką",
+        "b5": "Obserwatorium",
+        "b6": "Dzwonnica",
+        "gr": "Miasto-ogród"
+      },
+      "decor": {
+        "d0": "Drzewo",
+        "d1": "Kwiaty",
+        "d2": "Fontanna",
+        "d3": "Latarnia",
+        "d4": "Kamień",
+        "d5": "Chorągiewka",
+        "d6": "Grzyb",
+        "d7": "Ul"
+      },
+      "residents": {
+        "num": "Listek",
+        "word": "Kropelka",
+        "nature": "Lisek",
+        "star": "Księżyczek"
+      }
     },
     "venus": {
-      "buildings": [
-        "Chmurkowy domek",
-        "Sterowiec",
-        "Wieża-parasol",
-        "Stacja ciepła",
-        "Lustrzana kopuła",
-        "Ogród-oranżeria",
-        "Pałac Gwiazdy Porannej"
-      ],
-      "decor": [
-        "Kwiatek",
-        "Wulkanik",
-        "Latarnia",
-        "Żółty kryształ",
-        "Chorągiewka",
-        "Chmurka"
-      ],
-      "residents": [
-        "Chmurka",
-        "Iskierka",
-        "Gwiazdka",
-        "Kwiatek"
-      ]
+      "buildings": {
+        "b0": "Chmurkowy domek",
+        "b1": "Sterowiec",
+        "b2": "Wieża-parasol",
+        "b3": "Stacja ciepła",
+        "b4": "Lustrzana kopuła",
+        "b5": "Ogród-oranżeria",
+        "gr": "Pałac Gwiazdy Porannej"
+      },
+      "decor": {
+        "d0": "Kwiatek",
+        "d1": "Wulkanik",
+        "d2": "Latarnia",
+        "d3": "Żółty kryształ",
+        "d4": "Chorągiewka",
+        "d5": "Chmurka"
+      },
+      "residents": {
+        "num": "Chmurka",
+        "word": "Iskierka",
+        "nature": "Gwiazdka",
+        "star": "Kwiatek"
+      }
     },
     "mercury": {
-      "buildings": [
-        "Bunkier cienia",
-        "Wieża słońca",
-        "Farma słoneczna",
-        "Baza w kraterze",
-        "Poczta posłańców",
-        "Warsztat mechaników",
-        "Miedziana latarnia",
-        "Wieża zegarowa",
-        "Słoneczna Korona"
-      ],
-      "decor": [
-        "Panel słoneczny",
-        "Kamień",
-        "Flaga",
-        "Latarnia",
-        "Miedziany kryształ"
-      ],
-      "residents": [
-        "Śmigacz",
-        "Cieniek",
-        "Miedziak",
-        "Słonko"
-      ]
+      "buildings": {
+        "b0": "Bunkier cienia",
+        "b1": "Wieża słońca",
+        "b2": "Farma słoneczna",
+        "b3": "Baza w kraterze",
+        "b4": "Poczta posłańców",
+        "b5": "Warsztat mechaników",
+        "b6": "Miedziana latarnia",
+        "b7": "Wieża zegarowa",
+        "gr": "Słoneczna Korona"
+      },
+      "decor": {
+        "d0": "Panel słoneczny",
+        "d1": "Kamień",
+        "d2": "Flaga",
+        "d3": "Latarnia",
+        "d4": "Miedziany kryształ"
+      },
+      "residents": {
+        "num": "Śmigacz",
+        "word": "Cieniek",
+        "nature": "Miedziak",
+        "star": "Słonko"
+      }
     }
   },
   "friendGifts": {

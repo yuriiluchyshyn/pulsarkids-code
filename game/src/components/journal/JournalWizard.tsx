@@ -4,7 +4,6 @@ import type { LangCode } from '@/core/language';
 import { useT } from '@/core/translator';
 import { voice } from '@/core/audio/voice';
 import { Button } from '@/components/ui/Button';
-import { SpeakButton } from '@/components/templates/SpeakButton';
 import { cn } from '@/core/utils/cn';
 import { ChoiceStepView } from './steps/ChoiceStepView';
 import { ClockStepView } from './steps/ClockStepView';
@@ -77,8 +76,10 @@ export function JournalWizard({ game, shown, said, initial, onCancel, onDone }: 
       </div>
     <section className={styles.wizard}>
       <div className={styles.askRow}>
-        <h2 className={styles.ask}>{step.ask}</h2>
-        <SpeakButton text={twin.speak ?? twin.ask} lang={said} />
+        {/* A question is text: no 🔊, a tap on it reads it (Tap-to-Read), in the voice's words. */}
+        <h2 className={styles.ask} data-read={twin.speak ?? twin.ask} data-read-lang={said}>
+          {step.ask}
+        </h2>
       </div>
       {step.note && <p className={styles.note}>{step.note}</p>}
 

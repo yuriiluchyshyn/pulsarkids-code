@@ -8,7 +8,7 @@ import { isFreePlay, tasksPerLevel } from '@/core/game/kernel/gameConfig';
 import { checkpointSteps, composeLevel, isCheckpointStep, oneFromEach, recallSteps } from '@/core/game/engine/recall';
 import { LevelEngine, taskKey } from '@/core/game/engine/LevelEngine';
 import type { AnswerResult } from '@/core/game/engine/BaseGameEngine';
-import { useGameStore, type Arrival } from '@/core/child/store/useGameStore';
+import { childCountryOf, useGameStore, type Arrival } from '@/core/child/store/useGameStore';
 import { keysOf } from '@/core/child/world/games';
 import { contentSteps, pathDone, reachedStep, subSteps, taskStepOf } from '@/core/child/progress/path';
 import { randInt } from '@/core/utils/random';
@@ -195,13 +195,15 @@ export function useGameSession(config: GameSessionConfig): GameSession {
   const langs = useMemo<ContentLangs>(() => ({ shown, said }), [shown, said]);
   const module = moduleRegistry.get(moduleId, shown);
   const sub = module?.subCategories.find((sc) => sc.id === subCategoryId);
-  const maxSteps = sub ? subSteps(sub) : 30;
+  // The path's length is the child's country's where the game's content differs by country (`SubCategory.stepsFor`).
+  const country = useGameStore(childCountryOf);
+  const maxSteps = sub ? subSteps(sub, country) : 30;
   const levelSize = sub ? tasksPerLevel(sub) : 0;
   const free = sub ? isFreePlay(sub) : false;
   // `step` is a level of the path; the game's generators know learning steps (a checkpoint after every four).
-  const learnSteps = sub ? contentSteps(sub) : 30;
+  const learnSteps = sub ? contentSteps(sub, country) : 30;
   const checkpoint = !free && isCheckpointStep(step);
-  const taskStep = sub ? taskStepOf(sub, step) : step;
+  const taskStep = sub ? taskStepOf(sub, step, country) : step;
   // How many answers a board has is each game's own (nine, or six for big cards), not a parent's setting.
   const gridSize = ANSWERS_DEFAULT;
   const currency = useCurrency();
@@ -218,15 +220,13 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     if (!module) return null;
     // How well each streak of the game is known — read once, when the level is made (`core/game/engine/streak.ts`).
     const streaks = streaksOf(useGameStore.getState().progress, moduleId, subCategoryId);
-    const state = useGameStore.getState();
-    const country = state.settings.country ?? state.parentCountry ?? undefined;
     const base = { subCategoryId, step: taskStep, choicesCount: gridSize, currency, streaks, country };
     return new LevelEngine<TaskInstance>({
       steps_count_default: levelSize,
       tasks: drawCandidates(module, base, levelSize, !free, langs, endless ? learnSteps : undefined, checkpoint && !endless ? step : undefined),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the streaks are read once per level
-  }, [module, moduleId, subCategoryId, step, taskStep, checkpoint, gridSize, levelSize, free, langs, endless, learnSteps]);
+  }, [module, moduleId, subCategoryId, step, taskStep, checkpoint, gridSize, levelSize, free, langs, endless, learnSteps, country]);
 
   // Read when the level is made: has this step been passed already? (`reachedStep` — the furthest step ever reached.)
   const replay = useMemo(
@@ -328,8 +328,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
   /** Append one question the level does not ask yet. False once capped. */
   const appendFresh = useCallback((): boolean => {
     if (!engine || !module) return false;
-    const state = useGameStore.getState();
-    const base = { subCategoryId, step: taskStep, choicesCount: gridSize, currency, country: state.settings.country ?? state.parentCountry ?? undefined };
+    const base = { subCategoryId, step: taskStep, choicesCount: gridSize, currency, country: childCountryOf(useGameStore.getState()) };
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const index = engine.total + attempt;
       // A checkpoint grows by reminders too: a task of a learning step behind it, never a new one.
@@ -398,11 +397,11 @@ export function useGameSession(config: GameSessionConfig): GameSession {
       if (engine.isFinished) {
         // Level complete → climb the learning path (frontier only).
         // First the resident (it tells a first pass by the frontier), then the climb.
-        const keysBefore = keysOf(useGameStore.getState().progress, useGameStore.getState().treasures);
+        const keysBefore = keysOf(useGameStore.getState().progress, useGameStore.getState().treasures, country);
         setArrived(recordLevelComplete(moduleId, subCategoryId, step, maxSteps, free));
         advanceStep(moduleId, subCategoryId, step, maxSteps);
         const after = useGameStore.getState();
-        setKeysWon(Math.max(0, keysOf(after.progress, after.treasures) - keysBefore));
+        setKeysWon(Math.max(0, keysOf(after.progress, after.treasures, country) - keysBefore));
         setFinished(true);
       } else {
         mistakesRef.current = 0;

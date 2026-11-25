@@ -7,9 +7,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { INVENTIONS as BASE, NEXT as BASE_NEXT, PICTURED, STEP1 } from './inventions_data.mjs';
 import { STAGE2_INVENTIONS, STAGE2_NEXT } from './inventions_stage2.mjs';
+import { STAGE3_INVENTIONS, STAGE3_NEXT } from './inventions_stage3.mjs';
 import { canonize } from './originals.mjs';
-const INVENTIONS = { ...BASE, ...STAGE2_INVENTIONS };
-const NEXT = [...BASE_NEXT, ...STAGE2_NEXT];
+import { FAMOUS, depthOf, extrasOf, layExtras } from './depth.mjs';
+import { RETIRED, kept } from './retired.mjs';
+for (const id of Object.keys(STAGE3_INVENTIONS)) if (BASE[id] || STAGE2_INVENTIONS[id]) throw new Error(`stage 3 repeats ${id}`);
+const INVENTIONS = { ...BASE, ...STAGE2_INVENTIONS, ...STAGE3_INVENTIONS };
+const NEXT = kept([...BASE_NEXT, ...STAGE2_NEXT, ...STAGE3_NEXT], RETIRED.inventions);
 
 const HERE = new URL('.', import.meta.url);
 const ORIGINAL = new URL('../../../../archive/2026-11-25/[PK] GAME_history_inventions_v1.md', HERE);
@@ -34,23 +38,25 @@ const BINS = [
   { id: 'talk', emoji: '📞', label: t('Зв’язок і знання', 'Communication and knowledge', 'Łączność i wiedza') },
   { id: 'see', emoji: '🔬', label: t('Наука й вимірювання', 'Science and measuring', 'Nauka i pomiary') },
   { id: 'home', emoji: '🏠', label: t('Дім і енергія', 'Home and energy', 'Dom i energia') },
+  { id: 'build', emoji: '🏛️', label: t('Споруди й чудеса', 'Buildings and wonders', 'Budowle i cuda') },
 ];
-const CATEGORY = { move: 'energy_transport', talk: 'communication_media', see: 'medicine_science_it', home: 'ancient_mechanics' };
+const CATEGORY = { move: 'energy_transport', talk: 'communication_media', see: 'medicine_science_it', home: 'ancient_mechanics', build: 'wonders_buildings' };
 
-const MYSTERY_ASK = t('Відкрий валізу винахідника: на який винахід указують ці три підказки?', 'Open the inventor’s case: which invention do these three clues point to?', 'Otwórz walizkę wynalazcy: na jaki wynalazek wskazują te trzy poszlaki?');
+// Слова завдань — для будь-якої картки гри: винаходу, відкриття, споруди чи рекорду (як у грі країни).
+const MYSTERY_ASK = t('Відкрий валізу дослідника: на що вказують ці три підказки?', 'Open the explorer’s case: what do these three clues point to?', 'Otwórz walizkę badacza: na co wskazują te trzy poszlaki?');
 const NARROW = t('Залишилося чотири картки — серед них {name}.', 'Four cards are left — {name} is among them.', 'Zostały cztery karty — jest wśród nich {name}.');
-const WHAT_ASK = t('Який винахід пов’язаний із цим: {known}?', 'Which invention goes with this: {known}?', 'Który wynalazek wiąże się z tym: {known}?');
-const MATCH_ASK = t('З’єднай кожен винахід із тим, хто чи де його придумав', 'Match each invention with who or where it was thought up', 'Połącz każdy wynalazek z tym, kto lub gdzie go wymyślił');
-const MATCH_H1 = t('Згадай, хто придумав кожну річ і в якій країні.', 'Think who thought up each thing and in which country.', 'Pomyśl, kto wymyślił każdą rzecz i w jakim kraju.');
+const WHAT_ASK = t('Що з цього пов’язане з цим: {known}?', 'Which of these goes with this: {known}?', 'Co z tego wiąże się z tym: {known}?');
+const MATCH_ASK = t('З’єднай кожну картку з тим, хто чи де її створив', 'Match each card with who made it or where it was made', 'Połącz każdą kartę z tym, kto lub gdzie ją stworzył');
+const MATCH_H1 = t('Згадай, хто створив кожну річ і в якій країні.', 'Think who made each thing and in which country.', 'Pomyśl, kto stworzył każdą rzecz i w jakim kraju.');
 const MATCH_H3 = t('Перша пара світиться: {name} — {known}.', 'The first pair is glowing: {name} — {known}.', 'Pierwsza para świeci: {name} — {known}.');
-const CHRONO_ASK = t('Розстав винаходи на часовій лінії: від найдавнішого до найновішого', 'Place the inventions on the timeline from the earliest to the latest', 'Ułóż wynalazki na osi czasu: od najdawniejszego do najnowszego');
+const CHRONO_ASK = t('Розстав скарби людства на часовій лінії: від найдавнішого до найновішого', 'Place the treasures of humankind on the timeline from the earliest to the latest', 'Ułóż skarby ludzkości na osi czasu: od najdawniejszego do najnowszego');
 const CHRONO_ENDS = { uk: ['Найдавніше', 'Найновіше'], en: ['Earliest', 'Latest'], pl: ['Najdawniej', 'Najnowsze'] };
 const CHRONO_H1 = t('Подумай, що з’явилося найдавніше, а що — найпізніше.', 'Think which came first and which came last.', 'Pomyśl, co pojawiło się najdawniej, a co najpóźniej.');
-const CHRONO_H2 = t('Роки винаходу: {years}.', 'Years of invention: {years}.', 'Lata wynalezienia: {years}.');
+const CHRONO_H2 = t('Роки появи: {years}.', 'Years they appeared: {years}.', 'Lata powstania: {years}.');
 const CHRONO_H3 = t('Перша картка на осі — {name}.', 'The first card on the timeline is {name}.', 'Pierwsza karta na osi to {name}.');
 const SORT_ASK = t('У яку скриньку покласти картку «{name}»?', 'Which box does the card “{name}” go in?', 'Do którego pudełka włożyć kartę „{name}”?');
-const SORT_H1 = t('Подумай, для чого цей винахід потрібен людям.', 'Think what people use this invention for.', 'Pomyśl, do czego ludzie używają tego wynalazku.');
-const SORT_H3 = t('Цей винахід — у скриньці «{bin}».', 'This invention goes in the box “{bin}”.', 'Ten wynalazek trafia do pudełka „{bin}”.');
+const SORT_H1 = t('Подумай, що показує картка і для чого це людям.', 'Think what the card shows and what people use it for.', 'Pomyśl, co pokazuje karta i do czego to służy ludziom.');
+const SORT_H3 = t('Ця картка — у скриньці «{bin}».', 'This card goes in the box “{bin}”.', 'Ta karta trafia do pudełka „{bin}”.');
 const yearOf = (y) => (y < 0 ? t(`${-y} р. до н. е.`, `${-y} BC`, `${-y} p.n.e.`) : t(`${y}`, `${y}`, `${y}`));
 const year = (id) => {
   const y = yearOf(I[id].year);
@@ -162,11 +168,19 @@ function trioAround(withId, step, used) {
 
 const used = new Set(['wheel_printing_press_airplane']);
 const tasks = { 1: [mystery('telephone', 1), mystery('steam_train', 1), match(['paper', 'internet', 'wheel'], 1), sorter('light_bulb', 1), chrono(trioAround('paper', 1, used), 1)] };
+// Глибина за відомістю (`depth.mjs`): про найвідоміші — до 10 різних питань, про менш відомі — основні 5.
+const ORDER = Object.keys(STEPS).map(Number).sort((a, b) => a - b).flatMap((s) => STEPS[s]);
+const RANK = new Map(ORDER.map((id, i) => [id, i]));
+const depth = (id) => depthOf(RANK.get(id), ORDER.length, I[id].depth ?? (FAMOUS.has(id) ? 10 : undefined));
+const baseCount = (id) => (stepOf(id) === 1 ? 1 : 5);
 for (let step = 2; step <= LAST_STEP; step += 1) {
   const [a] = STEPS[step];
   const [e1, e2] = shuffle(knownBy(step - 1));
-  tasks[step] = [mystery(a, step), what(a, step), match([a, e1, e2], step), chrono(trioAround(a, step, used), step), sorter(a, step)];
+  tasks[step] = baseCount(a) === 5 ? [mystery(a, step), what(a, step), match([a, e1, e2], step), chrono(trioAround(a, step, used), step), sorter(a, step)] : [mystery(a, step), what(a, step), sorter(a, step)];
 }
+const DEPTH_CTX = { P: I, kind: 'thing', shuffle, card, peers: (id, step) => knownBy(step).filter((x) => x !== id), base: (kind, id, step) => ({ key: `world_inv:${kind}_${id}`, level: step, category: CATEGORY[I[id].field] }) };
+for (const [s, list] of Object.entries(layExtras({ order: ORDER, stepOf, baseCount, depth, make: (id, at) => extrasOf(DEPTH_CTX, id, at) }))) tasks[s] = [...(tasks[s] ?? []), ...list];
+const PATH_LAST = Math.max(...Object.keys(tasks).map(Number));
 
 const original = readFileSync(ORIGINAL, 'utf8');
 const head = original.slice(0, original.indexOf('## Рівень 1'));
@@ -176,7 +190,7 @@ let n = first.length;
 const number = (task) => ({ id: `T${String(++n).padStart(4, '0')}`, ...task });
 const block = (list) => '```json\n' + JSON.stringify(list, null, 2) + '\n```\n';
 let out = head + '## Рівень 1 — Перші великі винаходи людства\n' + block([...first, ...tasks[1].map(number)]) + '\n';
-for (let step = 2; step <= LAST_STEP; step += 1) out += `## Рівень ${step} — ${I[STEPS[step][0]].name.uk}\n` + block(tasks[step].map(number)) + '\n';
+for (let step = 2; step <= PATH_LAST; step += 1) if (tasks[step]?.length) out += `## Рівень ${step} — ${STEPS[step] ? I[STEPS[step][0]].name.uk : 'глибші питання'}\n` + block(tasks[step].map(number)) + '\n';
 mkdirSync(new URL('.', OUT), { recursive: true });
 writeFileSync(OUT, out);
 console.log(`wrote ${decodeURIComponent(OUT.pathname)}: ${n} tasks, steps 1–${LAST_STEP}`);

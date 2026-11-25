@@ -6,7 +6,6 @@ import type { MysteryCasePayload, MysteryClue } from '@/core/game/templates/type
 import { cn } from '@/core/utils/cn';
 import { CardFace, SHAKE, SHAKE_TRANSITION, type LayoutProps } from './parts';
 import { CardRows } from './CardRows';
-import { SpeakButton } from './SpeakButton';
 import styles from './Templates.module.css';
 import own from './MysteryCase.module.css';
 
@@ -86,11 +85,13 @@ export function MysteryCaseLayout({ payload, callbacks, hintActive, hintRung = -
                 key={clue.id}
                 className={cn(own.clue, help.lit.has(clue.id) && 'hint-blink')}
                 data-clue={clue.id}
+                // A clue is shown, not chosen: no 🔊 on it — a tap on it says its name (Tap-to-Read).
+                data-read={clue.speak ?? clue.label ?? undefined}
+                data-read-lang={clue.lang}
                 initial={clue.sealed ? { rotateY: 90 } : false}
                 animate={{ rotateY: 0 }}
               >
                 <CardFace card={{ ...clue, speak: undefined }} speaker={false} />
-                <SpeakButton text={clue.speak ?? clue.label ?? ''} lang={clue.lang} className={own.clueSpeak} />
               </motion.div>
             ),
           )}

@@ -6,7 +6,7 @@ import { GameScreen } from '@/components/game/GameScreen';
 import { JournalScreen } from '@/components/journal/JournalScreen';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { titleFor } from '@/core/game/kernel/types';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { clampStep, pathKey, subSteps } from '@/core/child/progress/path';
 import { gameStatus } from '@/core/game/kernel/gameConfig';
 import { GALAXIES } from '@/core/game/galaxies';
@@ -25,7 +25,7 @@ export function GamePage() {
   const module = moduleRegistry.get(moduleId, useLang());
   const found = module?.subCategories.find((s) => s.id === subId);
   // Named for the child's country where the game is one country's (`countryTitle`); its address opens for any country.
-  const country = useGameStore((s) => s.settings.country ?? s.parentCountry ?? null);
+  const country = useGameStore(childCountryOf);
   const sub = found && { ...found, label: titleFor(found, country) };
   usePageMeta({ title: sub ? `${sub.label} · ${module?.title}` : t('page.game') });
   useTrackOpen(AnalyticsEvent.GameSelect, {
@@ -39,7 +39,7 @@ export function GamePage() {
   const storedStep = useGameStore((s) => s.progress[pathKey(moduleId, subId)] ?? 1);
 
   // The step chosen on the path (never above the frontier); falls back to it.
-  const maxSteps = sub ? subSteps(sub) : 30;
+  const maxSteps = sub ? subSteps(sub, country) : 30;
   // A path can get shorter between releases — never trust a stored step past its end.
   const liveStep = Math.min(storedStep, maxSteps);
   const requested = Number(search.get('step'));

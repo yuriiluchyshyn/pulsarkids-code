@@ -6,7 +6,6 @@ import type { WordSearchPayload } from '@/core/game/templates/types';
 import { lineCells, wordOnLine } from '@/core/game/templates/validate';
 import { cn } from '@/core/utils/cn';
 import { SHAKE, SHAKE_TRANSITION, type LayoutProps } from './parts';
-import { SpeakButton } from './SpeakButton';
 import styles from './WordSearch.module.css';
 
 /** How many marker colours the found words take turns with. */
@@ -131,8 +130,12 @@ export function WordSearchLayout({ payload, callbacks, hintActive }: LayoutProps
         {words.map((w) => {
           const got = found.includes(w.id);
           return (
+            // A word to find is a label, not a control: no 🔊 — a tap on it says the word (Tap-to-Read), even while its
+            // letters are still blanks.
             <li
               key={w.id}
+              data-read={w.word.toLocaleLowerCase(lang)}
+              data-read-lang={lang}
               className={cn(styles.word, got && styles.wordFound)}
               style={got ? ({ '--hue': found.indexOf(w.id) % HUES } as CSSProperties) : undefined}
             >
@@ -148,7 +151,6 @@ export function WordSearchLayout({ payload, callbacks, hintActive }: LayoutProps
                 </span>
               )}
               {got && <span aria-hidden>✓</span>}
-              <SpeakButton text={w.word.toLocaleLowerCase(lang)} lang={lang} className={styles.wordSpeak} />
             </li>
           );
         })}

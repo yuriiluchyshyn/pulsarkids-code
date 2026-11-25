@@ -13,7 +13,7 @@ import TEXTS from '@/locales/app/uk/games/language.json';
 import TEXTS_EN from '@/locales/app/en/games/language.json';
 import TEXTS_PL from '@/locales/app/pl/games/language.json';
 import { fill } from '@/core/language/fill';
-import { READING, READING_LANGS, READING_STAGES, READING_STEPS, stageStart } from './reading';
+import { READING, READING_LANGS, READING_STAGES, readingSteps, stageStart } from './reading';
 
 const J = TEXTS.config;
 /** «Пошук слів»: its name in each pack's own language. */
@@ -151,7 +151,7 @@ function readingCard(pack: LangPack): GameCard {
       const stage = READING_STAGES.find((s) => s !== 'letter' && stageStart(s) === step);
       return stage && (J_READ[lang ?? pack.lang].stage as Record<string, string>)[stage];
     },
-    steps: READING_STEPS,
+    steps: readingSteps(pack.lang),
     group: { id: pack.lang, icon: pack.flag, label: pack.name },
     publishDate: READING_RELEASE,
     hasText: true,

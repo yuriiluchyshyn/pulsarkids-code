@@ -27,11 +27,6 @@
   font-size: 0.82rem;
   line-height: 1.15;
 }
-.clueSpeak {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-}
 
 /* The third clue on the harder steps: an envelope with a question mark, opened by a tap or the first hint. */
 .sealed {

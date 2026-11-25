@@ -11,7 +11,6 @@ import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useScreenTime } from '@/components/game/useScreenTime';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { SpeakButton } from '@/components/templates/SpeakButton';
 import { GalaxyIcon } from '@/components/ui/GalaxyIcon';
 import { JournalWizard } from './JournalWizard';
 import { JournalHistory, dayName } from './JournalHistory';
@@ -161,8 +160,9 @@ export function JournalScreen({ module, sub, onExit }: Props) {
       {view.kind === 'intro' && (
         <section className={styles.home}>
           {sub.intro && (
-            <p className={styles.intro}>
-              {sub.intro} <SpeakButton text={sub.intro} lang={shown} />
+            // Text, not a control: no 🔊 — a tap on it reads it (Tap-to-Read).
+            <p className={styles.intro} data-read-lang={shown}>
+              {sub.intro}
             </p>
           )}
           <Button block size="lg" icon="➕" onClick={() => setView({ kind: 'wizard' })}>

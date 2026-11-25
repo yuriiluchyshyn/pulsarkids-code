@@ -44,6 +44,7 @@ import com.stripe.param.InvoiceCreatePreviewParams;
 import com.stripe.param.InvoiceListParams;
 import com.stripe.param.InvoicePayParams;
 import com.stripe.param.PaymentMethodListParams;
+import com.stripe.param.PaymentMethodUpdateParams;
 import com.stripe.param.PromotionCodeListParams;
 import com.stripe.param.SetupIntentCreateParams;
 import com.stripe.param.SubscriptionCancelParams;
@@ -642,6 +643,15 @@ public class SubscriptionService implements PlanPerks {
         .addPaymentMethodType(SessionCreateParams.PaymentMethodType.CARD)
         // Even when nothing is due — a code of 100 % — the card is taken: it pays once the discount is over.
         .setPaymentMethodCollection(SessionCreateParams.PaymentMethodCollection.ALWAYS)
+        // The cards the account already has are offered in Stripe's card field — every one, whatever way it was saved
+        // (a card added in the cabinet is `unspecified`) — beside «a new card» (the owner, 2026-11-26: a family that
+        // went down to Basic keeps its cards and chooses one of them coming back). They are removed in the cabinet only.
+        .setSavedPaymentMethodOptions(SessionCreateParams.SavedPaymentMethodOptions.builder()
+            .addAllowRedisplayFilter(SessionCreateParams.SavedPaymentMethodOptions.AllowRedisplayFilter.ALWAYS)
+            .addAllowRedisplayFilter(SessionCreateParams.SavedPaymentMethodOptions.AllowRedisplayFilter.LIMITED)
+            .addAllowRedisplayFilter(SessionCreateParams.SavedPaymentMethodOptions.AllowRedisplayFilter.UNSPECIFIED)
+            .setPaymentMethodRemove(SessionCreateParams.SavedPaymentMethodOptions.PaymentMethodRemove.DISABLED)
+            .build())
         .setAutomaticTax(SessionCreateParams.AutomaticTax.builder().setEnabled(billing.taxReady()).build())
         .setIntegrationIdentifier(INTEGRATION + BillingService.randomLetters(8))
         .addLineItem(SessionCreateParams.LineItem.builder().setPrice(order.planPriceId()).setQuantity(1L).build())
@@ -949,11 +959,12 @@ public class SubscriptionService implements PlanPerks {
   /**
    * What the cabinet's «Підписка» shows besides the plan: the cards of the account (their brand, last four digits
    * and expiry — never the number), the one the subscription is paid with marked `isDefault` and listed first, and the
-   * latest invoices, newest first, with their pages and PDFs — all Stripe's. `card` is the default card alone.
+   * latest invoices, newest first, with their pages and PDFs — all Stripe's. `card` is the default card alone;
+   * `address` — the billing address on the Stripe customer (the payment's form writes it there), or null.
    */
   public Map<String, Object> details(int parentId) throws StripeException {
     Plan plan = plan(parentId);
-    if (plan.customerId() == null) return Json.map(Fields.CARD, null, Fields.CARDS, List.of(), Fields.INVOICES, List.of());
+    if (plan.customerId() == null) return Json.map(Fields.CARD, null, Fields.CARDS, List.of(), Fields.INVOICES, List.of(), Fields.ADDRESS, null);
 
     String chosen = defaultCardOf(plan);
     List<PaymentMethod> methods = new ArrayList<>(cardsOf(plan.customerId()));
@@ -987,7 +998,63 @@ public class SubscriptionService implements PlanPerks {
           Fields.HOSTED_URL, invoice.getHostedInvoiceUrl(),
           Fields.PDF_URL, invoice.getInvoicePdf()));
     }
-    return Json.map(Fields.CARD, card, Fields.CARDS, cards, Fields.INVOICES, invoices);
+    Customer customer = billing.client().v1().customers().retrieve(plan.customerId(), CustomerRetrieveParams.builder().build());
+    return Json.map(Fields.CARD, card, Fields.CARDS, cards, Fields.INVOICES, invoices, Fields.ADDRESS, addressOf(customer));
+  }
+
+  /** The billing address of a customer as the cabinet shows it; null when Stripe has none (no line, no country). */
+  private static Map<String, Object> addressOf(Customer customer) {
+    com.stripe.model.Address address = customer.getAddress();
+    if (address == null || (address.getLine1() == null && address.getCountry() == null)) return null;
+    return Json.map(
+        Fields.NAME, customer.getName(),
+        Fields.LINE1, address.getLine1(),
+        Fields.LINE2, address.getLine2(),
+        Fields.CITY, address.getCity(),
+        Fields.STATE, address.getState(),
+        Fields.POSTAL_CODE, address.getPostalCode(),
+        Fields.COUNTRY, address.getCountry());
+  }
+
+  /** A billing address as the cabinet sends it (Stripe's own Address Element made it); `country` — ISO 3166-1 alpha-2. */
+  public record BillingAddress(String name, String line1, String line2, String city, String state, String postalCode, String country) {}
+
+  /**
+   * The billing address changed in the cabinet (the owner, 2026-11-26): on the Stripe customer — the next invoices and
+   * their tax are made with it — and on each of its cards, whose billing details carry the address too.
+   */
+  /** False — the account has no Stripe customer yet (no plan chosen): the caller refuses. */
+  public boolean setAddress(int parentId, BillingAddress address) throws StripeException {
+    Plan plan = plan(parentId);
+    if (plan.customerId() == null) return false;
+    billing.client().v1().customers().update(plan.customerId(), CustomerUpdateParams.builder()
+        .setName(address.name())
+        .setAddress(CustomerUpdateParams.Address.builder()
+            .setLine1(address.line1())
+            .setLine2(address.line2() == null ? "" : address.line2())
+            .setCity(address.city() == null ? "" : address.city())
+            .setState(address.state() == null ? "" : address.state())
+            .setPostalCode(address.postalCode() == null ? "" : address.postalCode())
+            .setCountry(address.country())
+            .build())
+        .build());
+    for (PaymentMethod method : cardsOf(plan.customerId())) {
+      billing.client().v1().paymentMethods().update(method.getId(), PaymentMethodUpdateParams.builder()
+          .setBillingDetails(PaymentMethodUpdateParams.BillingDetails.builder()
+              .setName(address.name())
+              .setAddress(PaymentMethodUpdateParams.BillingDetails.Address.builder()
+                  .setLine1(address.line1())
+                  .setLine2(address.line2() == null ? "" : address.line2())
+                  .setCity(address.city() == null ? "" : address.city())
+                  .setState(address.state() == null ? "" : address.state())
+                  .setPostalCode(address.postalCode() == null ? "" : address.postalCode())
+                  .setCountry(address.country())
+                  .build())
+              .build())
+          .build());
+    }
+    forget(plan.customerId());
+    return true;
   }
 
   /** How many cards of an account are read; a family keeps a few at most. */

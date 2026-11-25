@@ -26,7 +26,7 @@ export const READING_STAGES: ReadingStage[] = ['letter', 'sound', 'syllable', 'w
 export const STAGE_STEPS = 20;
 /** What the first step of a stage opens at once. */
 const FIRST_OPEN = 4;
-export const READING_STEPS = READING_STAGES.length * STAGE_STEPS;
+
 /** The first step of a stage. */
 export const stageStart = (stage: ReadingStage) => READING_STAGES.indexOf(stage) * STAGE_STEPS + 1;
 
@@ -88,6 +88,19 @@ function itemsOf(lang: LangCode): Item[] {
 }
 
 const ITEMS: Partial<Record<LangCode, Item[]>> = Object.fromEntries(READING_LANGS.map((lang) => [lang, itemsOf(lang)]));
+
+/**
+ * The path of a pack's «Читайко»: up to the last step that opens something new to read (`docs/architecture/path-length.md`).
+ * A word met twice counts where it is met first.
+ */
+export function readingSteps(lang: LangCode): number {
+  const first = new Map<string, number>();
+  for (const item of ITEMS[lang] ?? []) {
+    const key = `${item.stage}:${item.expected}`;
+    first.set(key, Math.min(first.get(key) ?? Infinity, item.step));
+  }
+  return Math.max(1, ...first.values());
+}
 
 const askOf = (C: ReadingContent, stage: ReadingStage) => (stage.startsWith('word') ? C.ask.word : C.ask[stage as keyof ReadingContent['ask']]);
 

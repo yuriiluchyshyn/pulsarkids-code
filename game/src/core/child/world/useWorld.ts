@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { useGameLang } from '@/core/translator';
 import type { LangCode } from '@/core/language';
 import { keysOf } from './games';
@@ -100,10 +100,11 @@ export function useWorld(viewPlanet?: number, lang?: LangCode): World {
   const artifacts = useGameStore((s) => s.artifacts);
   const progress = useGameStore((s) => s.progress);
   const treasures = useGameStore((s) => s.treasures);
+  const country = useGameStore(childCountryOf);
 
   return useMemo(() => {
     const balance = balanceOf(artifacts, treasures);
-    const keys = keysOf(progress, treasures);
+    const keys = keysOf(progress, treasures, country);
     const stationsOn = (planet: number): StationState[] =>
       stationsOf(planet, words).map((station) => {
         const cost = stationCost(station.id, planet);
@@ -146,5 +147,5 @@ export function useWorld(viewPlanet?: number, lang?: LangCode): World {
       residentCount: residentCount(progress, shown.planet),
       residentKinds: planetResidents(shown.planet, words),
     };
-  }, [artifacts, progress, treasures, viewPlanet, words]);
+  }, [artifacts, progress, treasures, viewPlanet, words, country]);
 }

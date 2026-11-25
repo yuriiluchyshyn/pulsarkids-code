@@ -1,82 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { adminApi, type BillingStatus, type ProductSettings, type SettingsChange, type StripeMode, type StripeSideStatus } from '@/core/account/api/client';
 import { errorText } from './shared';
-import { siteOrigin, trialUrl } from './links';
+import { siteOrigin } from './links';
 import { Route, Routes } from 'react-router-dom';
 import { SpeechPage } from './SpeechPage';
 import { AvailabilityPage } from './AvailabilityPage';
 import { Tabs } from './Table';
-import { StressTester } from './StressTester';
 import styles from './Admin.module.css';
-
-/**
- * The trial game's voice: its own Google key and a switch. On — whoever plays
- * the trial hears the natural voice, with the stresses of the dictionary; off —
- * the browser's own voice reads, and nothing is stressed.
- */
-function TrialVoice({ adminKey, settings, onSaved }: { adminKey: string; settings: ProductSettings; onSaved: (next: ProductSettings) => void }) {
-  const trial = settings.trialSpeech;
-  const [enabled, setEnabled] = useState(trial.enabled);
-  const [key, setKey] = useState('');
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const changed = enabled !== trial.enabled || key.trim() !== '';
-  const keyless = enabled && !trial.readable && key.trim() === '';
-
-  const save = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setNote(null);
-    try {
-      const next = (await adminApi.saveSettings(adminKey, { trialSpeech: { enabled, key: key.trim() } })).settings;
-      onSaved(next);
-      setEnabled(next.trialSpeech.enabled);
-      setKey('');
-      setNote({ ok: true, text: '✓ Збережено' });
-    } catch (err) {
-      setNote({ ok: false, text: errorText(err) });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <form className={styles.editor} onSubmit={save}>
-      <h2>🗣️ Голос пробної гри</h2>
-      <p className={styles.meta}>
-        Увімкнено — усі, хто грає пробну гру, чують природний голос Google з наголосами зі словника. Вимкнено — читає
-        голос браузера, і наголоси не враховуються. Кожну фразу сервер озвучує один раз і далі бере з кешу; один
-        відвідувач може замовити не більше кількох сотень нових фраз на годину.
-      </p>
-      <div className={styles.fields}>
-        <label className={styles.field}>
-          <span>API-ключ Google Cloud (Text-to-Speech)</span>
-          <input
-            type="password"
-            autoComplete="off"
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-            placeholder={trial.readable ? `збережено ${trial.keyHint} — введи новий, щоб замінити` : 'AIza…'}
-          />
-        </label>
-      </div>
-      <label className={styles.radio}>
-        <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-        <span>
-          <b>Увімкнути голос Google у пробній грі</b>
-        </span>
-      </label>
-      {keyless && <p className={styles.noteErr}>Щоб увімкнути, введи ключ.</p>}
-      <div className={styles.actions}>
-        <button type="submit" className={styles.btnPrimary} disabled={busy || !changed || keyless}>
-          {busy ? 'Зберігаю…' : 'Зберегти'}
-        </button>
-        {note && <span className={note.ok ? styles.noteOk : styles.noteErr}>{note.text}</span>}
-      </div>
-    </form>
-  );
-}
 
 /** Billing as the owner chooses it: off, or on — through the sandbox or with real money. */
 type Billing = 'off' | StripeMode;
@@ -304,27 +234,18 @@ function StripeStatus({ adminKey }: { adminKey: string }) {
 }
 
 /**
- * `/admin/settings` — the main settings, kept in the database (`wk_settings`):
- * the paid mode (one switch for everything about paying) and the connection to Stripe,
- * and the trial game — how long it lasts and its voice. (No voice is chosen here: each language
- * is read by its own, `Lang.cloudVoice` on the server.)
+ * `/admin/settings` — the main settings, kept in the database (`wk_settings`): the paid mode (one switch for
+ * everything about paying) and the connection to Stripe. The trial game's length, its voice and the stress tester
+ * were removed on 2026-11-26 (the owner): no guest plays since 2026-11-24.
  */
 function MainSettings({ adminKey }: { adminKey: string }) {
   const [settings, setSettings] = useState<ProductSettings | null>(null);
-  const [minutes, setMinutes] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const show = (next: ProductSettings) => {
-    setSettings(next);
-    setMinutes(String(next.demoMinutes));
-  };
 
   const load = useCallback(async () => {
     setError(null);
     try {
-      show((await adminApi.getSettings(adminKey)).settings);
+      setSettings((await adminApi.getSettings(adminKey)).settings);
     } catch (err) {
       setError(errorText(err));
     }
@@ -333,26 +254,6 @@ function MainSettings({ adminKey }: { adminKey: string }) {
   useEffect(() => {
     void load();
   }, [load]);
-
-  const value = Number(minutes);
-  const valid = settings !== null && Number.isInteger(value) && value >= settings.demoMinutesMin && value <= settings.demoMinutesMax;
-  const changed = settings !== null && value !== settings.demoMinutes;
-
-  const save = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!valid) return;
-    setBusy(true);
-    setError(null);
-    setSaved(false);
-    try {
-      show((await adminApi.saveSettings(adminKey, { demoMinutes: value })).settings);
-      setSaved(true);
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <div className={styles.page}>
@@ -364,71 +265,13 @@ function MainSettings({ adminKey }: { adminKey: string }) {
 
       {settings && (
         <section className={styles.gamesSection}>
-          <BillingSwitch adminKey={adminKey} settings={settings} onSaved={show} />
+          <BillingSwitch adminKey={adminKey} settings={settings} onSaved={setSettings} />
         </section>
       )}
 
       <section className={styles.gamesSection}>
         <StripeStatus key={settings ? `${settings.paidMode}:${settings.stripeMode}` : ''} adminKey={adminKey} />
       </section>
-
-      <section className={styles.gamesSection}>
-        <form className={styles.editor} onSubmit={save}>
-          <h2>🚀 Пробна гра</h2>
-          <p className={styles.meta}>
-            Гра без акаунта за адресою <code>{trialUrl()}</code>. Коли час спливає, гра зупиняється — навіть посеред
-            завдання — і дитину просять покликати батьків, щоб ті створили акаунт. Набране в пробній грі не
-            зберігається.
-          </p>
-          <div className={styles.fields}>
-            <label className={styles.field}>
-              Тривалість пробної гри, хвилин
-              <input
-                type="number"
-                inputMode="numeric"
-                min={settings?.demoMinutesMin ?? 1}
-                max={settings?.demoMinutesMax ?? 60}
-                step={1}
-                value={minutes}
-                disabled={settings === null}
-                onChange={(e) => {
-                  setMinutes(e.target.value);
-                  setSaved(false);
-                }}
-              />
-            </label>
-          </div>
-          {settings && (
-            <p className={styles.meta}>
-              Від {settings.demoMinutesMin} до {settings.demoMinutesMax} хвилин, за замовчуванням —{' '}
-              {settings.demoMinutesDefault}. Нове значення діє для тих, хто відкриє пробну гру після збереження.
-            </p>
-          )}
-          <div className={styles.actions}>
-            <button type="submit" className={styles.btnPrimary} disabled={busy || !valid || !changed}>
-              {busy ? 'Зберігаю…' : 'Зберегти'}
-            </button>
-            {settings && value !== settings.demoMinutesDefault && (
-              <button type="button" className={styles.btn} onClick={() => setMinutes(String(settings.demoMinutesDefault))}>
-                Повернути {settings.demoMinutesDefault} хв
-              </button>
-            )}
-            {saved && <span className={styles.noteOk}>✓ Збережено</span>}
-          </div>
-        </form>
-      </section>
-
-      {settings && (
-        <section className={styles.gamesSection}>
-          <TrialVoice adminKey={adminKey} settings={settings} onSaved={show} />
-        </section>
-      )}
-
-      {settings && (
-        <section className={styles.gamesSection}>
-          <StressTester adminKey={adminKey} trialReady={settings.trialSpeech.readable} />
-        </section>
-      )}
     </div>
   );
 }
@@ -441,7 +284,7 @@ const TABS = [
 
 /**
  * `/admin/settings/*` — everything the owner sets for the whole product, a tab
- * each: the main settings (voices, the trial game), the Google Speech keys, what is offered where.
+ * each: the main settings (paying and Stripe), the Google Speech keys, what is offered where.
  */
 export function SettingsPage({ adminKey }: { adminKey: string }) {
   return (

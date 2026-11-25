@@ -2915,7 +2915,7 @@
      2
     ],
     "kind": "path",
-    "steps": 62,
+    "steps": 61,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_SORTER_BINS",
@@ -3008,43 +3008,43 @@
       ]
      },
      {
-      "step": 62,
+      "step": 61,
       "prompt": "Kto tu nie pasuje? Wszyscy pozostali to sąsiedzi: mieszkają w tej samej strefie przyrodniczej.",
       "cards": [
        {
-        "emoji": "🐹",
-        "label": "Leming"
-       },
-       {
-        "emoji": "🦭",
-        "label": "Foka"
-       },
-       {
-        "emoji": "🐇",
-        "label": "Zając polarny"
-       },
-       {
-        "emoji": "🐻‍❄️",
-        "label": "Niedźwiedź polarny"
-       },
-       {
-        "emoji": "🪿",
-        "label": "Gęś śnieżna"
+        "emoji": "🦘",
+        "label": "Kangur"
        },
        {
         "emoji": "🐆",
         "label": "Pantera śnieżna",
         "right": true
+       },
+       {
+        "emoji": "🐃",
+        "label": "Bawół"
+       },
+       {
+        "emoji": "🦁",
+        "label": "Lew"
+       },
+       {
+        "emoji": "🦏",
+        "label": "Nosorożec"
+       },
+       {
+        "emoji": "🦩",
+        "label": "Flaming"
        }
       ],
       "right": "🐆 Pantera śnieżna",
       "answers": [
-       "🐹 Leming",
-       "🦭 Foka",
-       "🐇 Zając polarny",
-       "🐻‍❄️ Niedźwiedź polarny",
-       "🪿 Gęś śnieżna",
-       "🐆 Pantera śnieżna"
+       "🦘 Kangur",
+       "🐆 Pantera śnieżna",
+       "🐃 Bawół",
+       "🦁 Lew",
+       "🦏 Nosorożec",
+       "🦩 Flaming"
       ]
      }
     ]
@@ -3825,7 +3825,7 @@
      2
     ],
     "kind": "path",
-    "steps": 100,
+    "steps": 196,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
@@ -3834,7 +3834,7 @@
      "UI_DRAG_MATCH",
      "UI_CHRONO_SEQUENCE"
     ],
-    "uniqueTasks": 579,
+    "uniqueTasks": 1306,
     "samples": [
      {
       "step": 1,
@@ -3860,74 +3860,67 @@
       ]
      },
      {
-      "step": 50,
-      "prompt": "Do którego pudełka włożyć kartę „Rafael Santi”?",
-      "picture": {
-       "emoji": "👼",
-       "label": "Rafael Santi"
-      },
-      "cards": [
-       {
-        "emoji": "🔬",
-        "label": "Uczeni i wynalazcy"
-       },
-       {
-        "emoji": "🎨",
-        "label": "Artyści, muzycy i pisarze",
-        "right": true
-       },
-       {
-        "emoji": "🧭",
-        "label": "Podróżnicy i odkrywcy"
-       },
-       {
-        "emoji": "🏛️",
-        "label": "Władcy i myśliciele"
-       }
-      ],
-      "board": [
-       "🔬 Uczeni i wynalazcy",
-       "🎨 Artyści, muzycy i pisarze",
-       "🧭 Podróżnicy i odkrywcy",
-       "🏛️ Władcy i myśliciele"
-      ]
-     },
-     {
-      "step": 100,
-      "prompt": "Połącz każdą wybitną postać z tym, z czego zasłynęła",
+      "step": 98,
+      "prompt": "Ułóż te wybitne postaci na osi czasu: od najdawniejszej do najbliższej naszym czasom",
       "cards": [
        {
         "emoji": "🧸",
         "label": "Maria Montessori"
        },
        {
-        "emoji": "🌎",
-        "label": "Amerigo Vespucci"
+        "emoji": "🎭",
+        "label": "William Szekspir"
        },
        {
-        "emoji": "🏛️",
-        "label": "Juliusz Cezar"
-       }
-      ],
-      "targets": [
-       {
-        "emoji": "🌿",
-        "label": "władca starożytnego Rzymu"
-       },
-       {
-        "emoji": "🌎",
-        "label": "kontynent Ameryka, nazwany jego imieniem"
-       },
-       {
-        "emoji": "🧸",
-        "label": "szkoły, w których dzieci uczą się samodzielnie"
+        "emoji": "📜",
+        "label": "Arystoteles"
        }
       ],
       "board": [
-       "🧸 Maria Montessori",
-       "🌎 Amerigo Vespucci",
-       "🏛️ Juliusz Cezar",
-       "🌿 władca starożytnego Rzymu"
+       "📜 Arystoteles",
+       "🎭 William Szekspir",
+       "🧸 Maria Montessori"
+      ]
+     },
+     {
+      "step": 196,
+      "prompt": "Do kogo to należy: „Róża pod szklanym kloszem”?",
+      "cards": [
+       {
+        "emoji": "🎻",
+        "label": "Antonio Vivaldi"
+       },
+       {
+        "emoji": "🌹",
+        "label": "Antoine de Saint-Exupéry",
+        "right": true
+       },
+       {
+        "emoji": "🍯",
+        "label": "Alan Alexander Milne"
+       },
+       {
+        "emoji": "👑",
+        "label": "Królowa Wiktoria"
+       },
+       {
+        "emoji": "🎼",
+        "image": "/people/mozart.webp",
+        "label": "Wolfgang Amadeusz Mozart"
+       },
+       {
+        "emoji": "🦢",
+        "label": "Królowa Elżbieta I"
+       }
+      ],
+      "right": "🌹 Antoine de Saint-Exupéry",
+      "answers": [
+       "🎻 Antonio Vivaldi",
+       "🌹 Antoine de Saint-Exupéry",
+       "🍯 Alan Alexander Milne",
+       "👑 Królowa Wiktoria",
+       "🎼 Wolfgang Amadeusz Mozart",
+       "🦢 Królowa Elżbieta I"
       ]
      }
     ]
@@ -3945,7 +3938,7 @@
      2
     ],
     "kind": "path",
-    "steps": 76,
+    "steps": 143,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
@@ -3955,7 +3948,7 @@
      "UI_CHRONO_SEQUENCE",
      "UI_SORTER_BINS"
     ],
-    "uniqueTasks": 395,
+    "uniqueTasks": 818,
     "samples": [
      {
       "step": 1,
@@ -3992,43 +3985,83 @@
       ]
      },
      {
-      "step": 38,
-      "prompt": "Otwórz walizkę wynalazcy: na jaki wynalazek wskazują te trzy poszlaki?",
-      "board": [
-       "👆 Ekran posłuszny palcowi",
-       "📸 Aparat w kieszeni",
-       "🌾 Młyn wodny",
-       "🚜 Traktor",
-       "📱 Smartfon z ekranem dotykowym",
-       "⚙️ Maszyna parowa",
-       "🫧 Elektryczna pralka",
-       "🌦️ Barometr",
-       "🚇 Metro",
-       "🔋 Bateria",
-       "📠 Telegraf"
-      ]
-     },
-     {
-      "step": 76,
-      "prompt": "Ułóż wynalazki na osi czasu: od najdawniejszego do najnowszego",
+      "step": 72,
+      "prompt": "Na co wskazuje ta poszlaka: „Trzy wielkie piramidy”?",
       "cards": [
+       {
+        "emoji": "🔬",
+        "label": "Mikroskop"
+       },
+       {
+        "emoji": "🔺",
+        "label": "Piramidy w Gizie",
+        "right": true
+       },
+       {
+        "emoji": "🏺",
+        "label": "Koło garncarskie"
+       },
+       {
+        "emoji": "📷",
+        "label": "Fotografia"
+       },
+       {
+        "emoji": "📀",
+        "label": "Fonograf"
+       },
        {
         "emoji": "🧭",
         "label": "Kompas"
-       },
-       {
-        "emoji": "🍽️",
-        "label": "Zmywarka"
-       },
-       {
-        "emoji": "📜",
-        "label": "Papirus"
        }
       ],
-      "board": [
-       "📜 Papirus",
-       "🧭 Kompas",
-       "🍽️ Zmywarka"
+      "right": "🔺 Piramidy w Gizie",
+      "answers": [
+       "🔬 Mikroskop",
+       "🔺 Piramidy w Gizie",
+       "🏺 Koło garncarskie",
+       "📷 Fotografia",
+       "📀 Fonograf",
+       "🧭 Kompas"
+      ]
+     },
+     {
+      "step": 143,
+      "prompt": "Na co wskazuje ta poszlaka: „Głowa manekina przed kamerą”?",
+      "cards": [
+       {
+        "emoji": "🛥️",
+        "label": "Łódź podwodna"
+       },
+       {
+        "emoji": "🏺",
+        "label": "Porcelana"
+       },
+       {
+        "emoji": "🔴",
+        "label": "Laser"
+       },
+       {
+        "emoji": "☀️",
+        "label": "Ogniwo słoneczne"
+       },
+       {
+        "emoji": "📺",
+        "label": "Telewizja",
+        "right": true
+       },
+       {
+        "emoji": "🕌",
+        "label": "Tadż Mahal"
+       }
+      ],
+      "right": "📺 Telewizja",
+      "answers": [
+       "🛥️ Łódź podwodna",
+       "🏺 Porcelana",
+       "🔴 Laser",
+       "☀️ Ogniwo słoneczne",
+       "📺 Telewizja",
+       "🕌 Tadż Mahal"
       ]
      }
     ]
@@ -4046,7 +4079,7 @@
      2
     ],
     "kind": "path",
-    "steps": 26,
+    "steps": 96,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
@@ -4074,80 +4107,86 @@
       ]
      },
      {
-      "step": 13,
-      "prompt": "Otwórz walizkę podróżnika: do kogo należą te trzy rzeczy?",
-      "board": [
-       "✍️ Krótkie, mądre wiersze",
-       "🏅 Nagroda Nobla",
-       "🗞️ Pocztówki-kolaże",
-       "🎼 Stanisław Moniuszko",
-       "🃏 Jan Matejko",
-       "🗺️ Paweł Edmund Strzelecki",
-       "🤖 Stanisław Lem",
-       "🐘 Henryk Sienkiewicz",
-       "🍓 Juliusz Słowacki",
-       "🗞️ Wisława Szymborska",
-       "🎩 Ignacy Jan Paderewski",
-       "💍 Władysław II Jagiełło"
-      ]
-     },
-     {
-      "step": 26,
-      "prompt": "O kim to jest: witaminy?",
+      "step": 48,
+      "prompt": "Połącz każdą postać z tym, z czego zasłynęła",
       "cards": [
        {
-        "emoji": "🌙",
-        "label": "Jan Heweliusz"
+        "emoji": "📚",
+        "label": "Jan Długosz"
        },
        {
-        "emoji": "💬",
-        "image": "/people/zamenhof.webp",
-        "label": "Ludwik Zamenhof"
-       },
-       {
-        "emoji": "🌳",
-        "label": "Jan Kochanowski"
-       },
-       {
-        "emoji": "🦊",
-        "label": "Ignacy Krasicki"
-       },
-       {
-        "emoji": "🍊",
-        "image": "/people/funk.webp",
-        "label": "Kazimierz Funk",
-        "right": true
-       },
-       {
-        "emoji": "🎼",
-        "label": "Artur Rubinstein"
-       },
-       {
-        "emoji": "🪔",
-        "image": "/people/lukasiewicz.webp",
-        "label": "Ignacy Łukasiewicz"
-       },
-       {
-        "emoji": "🚀",
-        "image": "/people/hermaszewski.webp",
-        "label": "Mirosław Hermaszewski"
+        "emoji": "🏯",
+        "label": "Jan III Sobieski"
        },
        {
         "emoji": "☕",
         "label": "Stefan Banach"
        }
       ],
-      "right": "🍊 Kazimierz Funk",
+      "targets": [
+       {
+        "emoji": "☕",
+        "label": "wielki matematyk ze Lwowa"
+       },
+       {
+        "emoji": "📚",
+        "label": "wielka kronika dziejów Polski"
+       },
+       {
+        "emoji": "🏯",
+        "label": "król i pałac w Wilanowie"
+       }
+      ],
+      "board": [
+       "📚 Jan Długosz",
+       "🏯 Jan III Sobieski",
+       "☕ Stefan Banach",
+       "☕ wielki matematyk ze Lwowa",
+       "📚 wielka kronika dziejów Polski",
+       "🏯 król i pałac w Wilanowie"
+      ]
+     },
+     {
+      "step": 96,
+      "prompt": "Do kogo to należy: „Stocznia w Gdańsku”?",
+      "cards": [
+       {
+        "emoji": "✊",
+        "label": "Lech Wałęsa",
+        "right": true
+       },
+       {
+        "emoji": "🎶",
+        "label": "Krzysztof Penderecki"
+       },
+       {
+        "emoji": "🏰",
+        "image": "/people/kazimierz.webp",
+        "label": "Kazimierz III Wielki"
+       },
+       {
+        "emoji": "🗞️",
+        "image": "/people/szymborska.webp",
+        "label": "Wisława Szymborska"
+       },
+       {
+        "emoji": "🃏",
+        "image": "/people/matejko.webp",
+        "label": "Jan Matejko"
+       },
+       {
+        "emoji": "⛷️",
+        "label": "Adam Małysz"
+       }
+      ],
+      "right": "✊ Lech Wałęsa",
       "answers": [
-       "🌙 Jan Heweliusz",
-       "💬 Ludwik Zamenhof",
-       "🌳 Jan Kochanowski",
-       "🦊 Ignacy Krasicki",
-       "🍊 Kazimierz Funk",
-       "🎼 Artur Rubinstein",
-       "🪔 Ignacy Łukasiewicz",
-       "🚀 Mirosław Hermaszewski",
-       "☕ Stefan Banach"
+       "✊ Lech Wałęsa",
+       "🎶 Krzysztof Penderecki",
+       "🏰 Kazimierz III Wielki",
+       "🗞️ Wisława Szymborska",
+       "🃏 Jan Matejko",
+       "⛷️ Adam Małysz"
       ]
      }
     ]
@@ -4165,7 +4204,7 @@
      2
     ],
     "kind": "path",
-    "steps": 10,
+    "steps": 88,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
@@ -4189,72 +4228,78 @@
        "🌉 Pierwszy spawany most drogowy",
        "🛞 Łazik księżycowy",
        "📻 Krótkofalówka",
-       "❄️ Skroplone powietrze",
+       "💬 Język esperanto",
        "🧫 Szczepionka przeciw tyfusowi"
       ]
      },
      {
-      "step": 5,
-      "prompt": "Do którego pudełka włożyć kartę „Magnetofon Nagra”?",
-      "picture": {
-       "emoji": "🎙️",
-       "label": "Magnetofon Nagra"
-      },
+      "step": 44,
+      "prompt": "Co stworzył Ludwik Zamenhof?",
       "cards": [
        {
-        "emoji": "🚗",
-        "label": "Transport i podróże"
+        "emoji": "🪔",
+        "image": "/things/inv_pl_lamp.webp",
+        "label": "Lampa naftowa"
        },
        {
-        "emoji": "📞",
-        "label": "Łączność i wiedza",
+        "emoji": "🍊",
+        "image": "/things/inv_pl_vitamins.webp",
+        "label": "Witaminy"
+       },
+       {
+        "emoji": "💎",
+        "image": "/things/inv_pl_crystal.webp",
+        "label": "Kryształy do układów scalonych"
+       },
+       {
+        "emoji": "💬",
+        "image": "/things/inv_pl_esperanto.webp",
+        "label": "Język esperanto",
         "right": true
-       },
-       {
-        "emoji": "🔬",
-        "label": "Nauka i medycyna"
-       },
-       {
-        "emoji": "🏠",
-        "label": "Dom, życie codzienne i rozrywka"
        }
       ],
-      "board": [
-       "🚗 Transport i podróże",
-       "📞 Łączność i wiedza",
-       "🔬 Nauka i medycyna"
-      ]
+      "right": "💬 Język esperanto"
      },
      {
-      "step": 10,
-      "prompt": "Do którego pudełka włożyć kartę „Pierwszy spawany most drogowy”?",
-      "picture": {
-       "emoji": "🌉",
-       "label": "Pierwszy spawany most drogowy"
-      },
+      "step": 88,
+      "prompt": "Czego dotyczy ta wskazówka: „Stworzono go, by ludzie z różnych krajów łatwo się rozumieli.”",
       "cards": [
        {
-        "emoji": "🚗",
-        "label": "Transport i podróże",
+        "emoji": "🐉",
+        "label": "Zamek Królewski na Wawelu"
+       },
+       {
+        "emoji": "🏗️",
+        "label": "Żuraw w Gdańsku"
+       },
+       {
+        "emoji": "💬",
+        "image": "/things/inv_pl_esperanto.webp",
+        "label": "Język esperanto",
         "right": true
        },
        {
-        "emoji": "📞",
-        "label": "Łączność i wiedza"
+        "emoji": "🧫",
+        "image": "/things/inv_pl_vaccine.webp",
+        "label": "Szczepionka przeciw tyfusowi"
        },
        {
-        "emoji": "🔬",
-        "label": "Nauka i medycyna"
+        "emoji": "🚙",
+        "label": "Samochód Maluch"
        },
        {
-        "emoji": "🏠",
-        "label": "Dom, życie codzienne i rozrywka"
+        "emoji": "🏫",
+        "label": "Komisja Edukacji Narodowej"
        }
       ],
-      "board": [
-       "🚗 Transport i podróże",
-       "📞 Łączność i wiedza",
-       "🔬 Nauka i medycyna"
+      "right": "💬 Język esperanto",
+      "answers": [
+       "🐉 Zamek Królewski na Wawelu",
+       "🏗️ Żuraw w Gdańsku",
+       "💬 Język esperanto",
+       "🧫 Szczepionka przeciw tyfusowi",
+       "🚙 Samochód Maluch",
+       "🏫 Komisja Edukacji Narodowej"
       ]
      }
     ]
@@ -6874,7 +6919,7 @@
      3
     ],
     "kind": "path",
-    "steps": 175,
+    "steps": 172,
     "tasksPerLevel": 8,
     "mechanics": [
      "UI_VOICE_READ"
@@ -6889,14 +6934,14 @@
       }
      },
      {
-      "step": 88,
+      "step": 86,
       "prompt": "Przeczytaj na głos słowo.",
       "picture": {
-       "caption": "KOTY"
+       "caption": "KA-SZA"
       }
      },
      {
-      "step": 175,
+      "step": 172,
       "prompt": "Przeczytaj na głos zdanie.",
       "picture": {
        "caption": "Deszcz stuka w okno."

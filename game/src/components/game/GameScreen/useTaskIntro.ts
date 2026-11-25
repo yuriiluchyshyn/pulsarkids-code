@@ -2,6 +2,7 @@ import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useT } from '@/core/translator';
 import { taskStepOf } from '@/core/child/progress/path';
+import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import type { GameSessionConfig } from '../useGameSession';
 import type { GameSession } from './types';
 
@@ -18,7 +19,8 @@ export function useTaskIntro(config: GameSessionConfig, session: GameSession) {
   const { module } = session;
   const sub = module?.subCategories.find((s) => s.id === config.subCategoryId);
   // A game introduces its learning steps; the path has a checkpoint after every four of them.
-  const learnStep = sub ? taskStepOf(sub, config.step) : config.step;
+  const country = useGameStore(childCountryOf);
+  const learnStep = sub ? taskStepOf(sub, config.step, country) : config.step;
   const introText = module?.getIntro?.(config.subCategoryId, theme, learnStep) ?? sub?.intro;
   const saidModule = moduleRegistry.get(config.moduleId, session.langs.said);
   const saidTheme = useActiveTheme(session.langs.said);

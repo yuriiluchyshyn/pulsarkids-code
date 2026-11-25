@@ -27,8 +27,9 @@ interface BusyState {
 export const useBusy = create<BusyState>(() => ({ count: 0, label: null, inline: 0 }));
 
 /**
- * A window that shows its own Solar System while it waits (the payment, a child being removed) says so: the veil
- * still takes every tap, but draws no second loader over the first.
+ * A window that shows its own loader while it waits — a spinner on the pressed button (`components/ui/Spinner`), the
+ * payment's or a child's removal Solar System — says so: the veil still takes every tap, but neither dims the window
+ * nor draws a second loader over the first.
  */
 export function useOwnLoader(active: boolean): void {
   useEffect(() => {

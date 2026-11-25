@@ -54,7 +54,7 @@ export const UA = {
     clues: [clue('🌙', 'Політ до Місяця', 'A flight to the Moon', 'Lot na Księżyc'), clue('📐', 'Розрахунки на папері', 'Calculations on paper', 'Obliczenia na papierze'), clue('🛸', 'Маленький модуль для посадки', 'A small landing module', 'Mały lądownik')],
     h1: t('Цей самоук із Полтави розрахував шлях польоту до Місяця.', 'This self-taught man from Poltava worked out a route to the Moon.', 'Ten samouk z Połtawy obliczył drogę lotu na Księżyc.'),
     h2: t('Його ідею маленького модуля для посадки використали в польотах «Аполлона».', 'His idea of a small landing module was used in the Apollo flights.', 'Jego pomysł małego lądownika wykorzystano w lotach Apollo.') },
-  ruslan: { emoji: '🛬', field: 'move', year: 1982, name: t('Літак «Руслан»', 'The Ruslan aeroplane', 'Samolot Rusłan'), known: t('конструктори Антонова, Київ', 'the Antonov designers, Kyiv', 'konstruktorzy Antonowa, Kijów'),
+  ruslan: { emoji: '🛬', field: 'move', year: 1982, name: t('Літак «Руслан»', 'The Ruslan aeroplane', 'Samolot Rusłan'), known: t('вантажний велетень Антонова, 1982 рік', 'Antonov’s cargo giant of 1982', 'towarowy olbrzym Antonowa z 1982 roku'),
     clues: [clue('📦', 'Величезний вантажний відсік', 'A huge cargo hold', 'Ogromna ładownia'), clue('⚙️', 'Чотири двигуни', 'Four engines', 'Cztery silniki'), clue('🚪', 'Ніс, що піднімається', 'A nose that lifts up', 'Unoszący się nos')],
     h1: t('Цей великий вантажний літак збудували в Києві.', 'This big cargo aeroplane was built in Kyiv.', 'Ten duży samolot transportowy zbudowano w Kijowie.'),
     h2: t('Його ніс піднімається, щоб завантажити величезні речі.', 'Its nose lifts up so that huge things can be loaded.', 'Jego nos unosi się, by załadować ogromne rzeczy.') },

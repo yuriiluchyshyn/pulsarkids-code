@@ -65,18 +65,22 @@ export function Paywall() {
     }
   };
 
-  const finished = async () => {
-    if (!token) return;
-    // Stripe's webhook makes the account's plan; until it lands the state may still say «free» — ask again.
-    for (let i = 0; i < 6; i += 1) {
-      const next = await load(token);
-      if (next?.access === 'family') {
-        setTrialEnd(next.plan?.trialEnd ?? null);
-        break;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-    }
+  /**
+   * Stripe took the payment: «done» at once, with the end of the trial as Stripe's session told it (the owner,
+   * 2026-11-26: no seconds of an emptied form). The account's plan is made by Stripe's webhook; it is asked for in
+   * the background until it lands, so the cabinet behind the window shows Family when the parent closes it.
+   */
+  const finished = (trialEndSeconds: number | null) => {
+    setTrialEnd(trialEndSeconds ? new Date(trialEndSeconds * 1000).toISOString() : null);
     update({ step: 'done' });
+    if (!token) return;
+    void (async () => {
+      for (let i = 0; i < 6; i += 1) {
+        const next = await load(token).catch(() => null);
+        if (next?.access === 'family') return;
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+    })();
   };
 
   const gifted = async () => {
@@ -150,7 +154,7 @@ export function Paywall() {
                   view={view}
                   promo={paywall.promo}
                   onBack={fromLink ? undefined : () => update({ step: 'plans', promo: undefined })}
-                  onDone={() => void finished()}
+                  onDone={finished}
                   onGift={() => void gifted()}
                 />
               )}

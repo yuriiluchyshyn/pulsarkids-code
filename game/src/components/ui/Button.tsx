@@ -4,6 +4,7 @@ import { cn } from '@/core/utils/cn';
 import { useSound } from '@/core/audio/useSound';
 import { useChildScreen } from '@/core/app/childScreen';
 import { SpeakButton } from '@/components/templates/SpeakButton';
+import { Spinner } from './Spinner';
 import styles from './Button.module.css';
 
 type Variant = 'primary' | 'accent' | 'ghost';
@@ -28,6 +29,8 @@ interface ButtonProps {
    * on 🔊 reads, a tap on the button only acts). By default its own text, on a child's screen; `false` — no speaker.
    */
   speak?: string | false;
+  /** The server is answering this press: a spinner turns in the button (in place of its icon) and it takes no taps. */
+  loading?: boolean;
 }
 
 /**
@@ -48,13 +51,15 @@ export function Button({
   ariaLabel,
   type = 'button',
   speak,
+  loading = false,
 }: ButtonProps) {
   const { play } = useSound();
   const childScreen = useChildScreen();
   const said = speak === false || !childScreen ? null : (speak ?? (typeof children === 'string' ? children : null));
 
+  const off = disabled || loading;
   const handleClick = () => {
-    if (disabled) return;
+    if (off) return;
     if (!silent) play('tap');
     onClick?.();
   };
@@ -63,28 +68,30 @@ export function Button({
     <motion.button
       type={type}
       aria-label={ariaLabel}
-      aria-disabled={disabled}
-      disabled={disabled}
+      aria-disabled={off}
+      aria-busy={loading || undefined}
+      disabled={off}
       className={cn(
         styles.btn,
         styles[variant],
         size === 'lg' && styles.lg,
         size === 'sm' && styles.sm,
         block && styles.block,
-        disabled && styles.disabled,
+        disabled && !loading && styles.disabled,
       )}
-      whileTap={disabled ? undefined : { scale: 0.93 }}
-      whileHover={disabled ? undefined : { y: -2 }}
+      whileTap={off ? undefined : { scale: 0.93 }}
+      whileHover={off ? undefined : { y: -2 }}
       transition={{ type: 'spring', stiffness: 500, damping: 24 }}
       onClick={handleClick}
     >
-      {icon && (
+      {loading && <Spinner />}
+      {icon && !loading && (
         <span className={cn(styles.icon, 'emoji')} aria-hidden>
           {icon}
         </span>
       )}
       {children}
-      {said && !disabled && <SpeakButton text={said} className={styles.speaker} />}
+      {said && !off && <SpeakButton text={said} className={styles.speaker} />}
     </motion.button>
   );
 }

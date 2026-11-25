@@ -11,7 +11,8 @@ import { voice } from './voice';
  *   (`cursor: pointer` / `grab`, which every clickable card of ours has) — only
  *   does its own job. `data-no-read` opts a piece of text out.
  * - **What is said** is the element's `data-read` when it has one (a spoken form
- *   that differs from the written one), else its visible text.
+ *   that differs from the written one), else its visible text — in the language
+ *   of `data-read-lang` when the spoken form is in another one.
  * - **What is read is what is under the finger** — also a word drawn in an SVG
  *   (a clock's numbers, a label on a picture), and a text that lets taps pass
  *   through it (`pointer-events: none`, so the tap lands on what is behind it).
@@ -118,9 +119,13 @@ export function wordsOf(el: Element): string {
   return (said ?? seen ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
-/** The language a piece of text is in: its own `lang`, else the page's. */
+/**
+ * The language a piece of text is read in: the language of its spoken form (`data-read-lang` — a task shown in the
+ * game's language and said in the voice's), else its own `lang`, else the page's.
+ */
 function langOf(el: Element): LangCode {
-  const code = (el.closest('[lang]')?.getAttribute('lang') ?? document.documentElement.lang).split('-')[0].toLowerCase();
+  const said = (el as HTMLElement | SVGElement).dataset?.readLang;
+  const code = (said || el.closest('[lang]')?.getAttribute('lang') || document.documentElement.lang).split('-')[0].toLowerCase();
   return isLang(code) ? code : DEFAULT_LANG;
 }
 

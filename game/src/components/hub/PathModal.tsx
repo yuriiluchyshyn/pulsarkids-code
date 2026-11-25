@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useSound } from '@/core/audio/useSound';
 import { subSteps, pathKey, reachedStep } from '@/core/child/progress/path';
@@ -85,7 +85,8 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
 
   // Hardest at top → easiest (1) at bottom, so the child climbs. Length is
   // per-adventure.
-  const totalSteps = entry ? subSteps(entry.sub) : 0;
+  const country = useGameStore(childCountryOf);
+  const totalSteps = entry ? subSteps(entry.sub, country) : 0;
   const game = entry ? pathKey(entry.module.id, entry.sub.id) : '';
   const steps = useMemo(
     () => Array.from({ length: totalSteps }, (_, i) => totalSteps - i),

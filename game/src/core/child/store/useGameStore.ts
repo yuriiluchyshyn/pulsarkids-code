@@ -621,7 +621,7 @@ const MOVED_GAMES: Record<string, { to: string; step: (old: number) => number }>
 const GROWN_GAMES = ['history:world_figures', 'history:inventions', 'history:home_figures', 'history:home_inventions'];
 
 /** A child's progress with the keys of moved games renamed (steps, plays, a walked path); old picture cues are let go. */
-function migrateProgress(progress: Record<string, number>): Record<string, number> {
+function migrateProgress(progress: Record<string, number>, country?: string): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [key, value] of Object.entries(progress)) {
     const [game, rest] = [key.split('#')[0], key.includes('#') ? key.slice(key.indexOf('#')) : ''];
@@ -630,7 +630,7 @@ function migrateProgress(progress: Record<string, number>): Record<string, numbe
     else if (rest === '' || rest === '#best') out[moved.to + rest] = Math.max(out[moved.to + rest] ?? 0, moved.step(value));
     else if (!rest.startsWith('#cue:')) out[moved.to + rest] = (out[moved.to + rest] ?? 0) + value;
   }
-  return seedResidents(withCheckpoints(out));
+  return seedResidents(withCheckpoints(out, country), country);
 }
 
 /**
@@ -639,13 +639,13 @@ function migrateProgress(progress: Record<string, number>): Record<string, numbe
  * that plays the same learning step (`pathStepOfContent`: 12 → 14), so nothing learned comes back as new and nothing
  * new is skipped. A walked path stays walked — its frontier is the new last level. Done once per save.
  */
-function withCheckpoints(progress: Record<string, number>): Record<string, number> {
+function withCheckpoints(progress: Record<string, number>, country?: string): Record<string, number> {
   if (progress[CHECKPOINTS_KEY]) return progress;
   progress = { ...progress };
   for (const game of GROWN_GAMES) delete progress[`${game}#done`];
   const paths = new Map<string, number>();
   for (const module of moduleRegistry.getAll())
-    for (const sub of module.subCategories) if (!isFreePlay(sub) && !isJournal(sub)) paths.set(pathKey(module.id, sub.id), subSteps(sub));
+    for (const sub of module.subCategories) if (!isFreePlay(sub) && !isJournal(sub)) paths.set(pathKey(module.id, sub.id), subSteps(sub, country));
   const out: Record<string, number> = { ...progress, [CHECKPOINTS_KEY]: 1 };
   for (const [key, value] of Object.entries(progress)) {
     const game = key.split('#')[0];
@@ -663,11 +663,11 @@ function withCheckpoints(progress: Record<string, number>): Record<string, numbe
  * had already passed, by the same rule (`residentsOfGame`). Done once; what an
  * earlier draft of this rule had put there is counted anew.
  */
-function seedResidents(progress: Record<string, number>): Record<string, number> {
+function seedResidents(progress: Record<string, number>, country?: string): Record<string, number> {
   if (progress[RESIDENTS_SEEDED_KEY]) return progress;
   const out: Record<string, number> = { [RESIDENTS_SEEDED_KEY]: 1 };
   for (const [key, value] of Object.entries(progress)) if (!isResidentKey(key)) out[key] = value;
-  for (const game of gamesProgress(progress)) {
+  for (const game of gamesProgress(progress, country)) {
     const kind = residentKindOf(game.id.split(':')[0]);
     for (const { big } of residentsOfGame(game)) {
       const home = residentKey(1, kind, big);
@@ -688,19 +688,21 @@ function seedResidents(progress: Record<string, number>): Record<string, number>
  * key on a path quietly paid the debt off («the key on the path never came»).
  * Topping up only covers a debt, so a key earned since is never taken.
  */
-function creditKeys(progress: Record<string, number>, treasures: readonly string[]): Record<string, number> {
+function creditKeys(progress: Record<string, number>, treasures: readonly string[], country?: string): Record<string, number> {
   const { [KEY_CREDIT_KEY]: old = 0, ...rest } = progress;
-  const credit = Math.max(Math.floor(old), keyCredit(keysEarned(gamesProgress(rest)), treasures));
+  const credit = Math.max(Math.floor(old), keyCredit(keysEarned(gamesProgress(rest, country)), treasures));
   return { ...rest, [KEY_RULES_KEY]: KEY_RULES_VERSION, ...(credit > 0 ? { [KEY_CREDIT_KEY]: credit } : {}) };
 }
 
-function migrateChild(raw: Record<string, unknown>): ChildState {
+function migrateChild(raw: Record<string, unknown>, parentCountry: string | null = null): ChildState {
   const base = createChildState();
   const r = raw as Partial<ChildState> & Record<string, unknown>;
   const settings = (r.settings ?? {}) as Partial<Settings>;
   const treasures =
     Array.isArray(r.treasures) && r.treasures.every((t) => typeof t === 'string') ? migrateTreasures(r.treasures as string[]) : [];
-  const progress = creditKeys(r.progress && typeof r.progress === 'object' ? migrateProgress(r.progress as Record<string, number>) : {}, treasures);
+  // Paths whose length differs by country are the child's country's (`childCountryOf`).
+  const country = childCountryOf({ settings: { ...base.settings, country: typeof settings.country === 'string' ? settings.country : null }, parentCountry });
+  const progress = creditKeys(r.progress && typeof r.progress === 'object' ? migrateProgress(r.progress as Record<string, number>, country) : {}, treasures, country);
   return {
     id: typeof r.id === 'string' ? r.id : base.id,
     profile: sanitizeProfile({ ...base.profile, ...((r.profile as Partial<ChildProfile>) ?? {}) }),
@@ -819,7 +821,7 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
   if (Array.isArray(d.children)) {
     const children = (d.children as unknown[])
       .filter((c): c is Record<string, unknown> => Boolean(c) && typeof c === 'object')
-      .map(migrateChild);
+      .map((c) => migrateChild(c, typeof d.parentCountry === 'string' ? d.parentCountry : null));
     const ids = new Set(children.map((c) => c.id));
     const activeChildId =
       typeof d.activeChildId === 'string' && ids.has(d.activeChildId)
@@ -847,6 +849,14 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
 /** Extract just the persistable save from the live store (for syncing). */
 export function selectPersistable(s: GameState): PersistableState {
   return { children: s.children, activeChildId: s.activeChildId, parentLang: s.parentLang, parentCountry: s.parentCountry ?? null, childWizardOff: s.childWizardOff === true };
+}
+
+/**
+ * The active child's country as the games know it (lower case): the one the parent chose for the child, else the
+ * family's; undefined when neither is known. A game's name, its content and its path length follow it.
+ */
+export function childCountryOf(s: Pick<GameState, 'settings' | 'parentCountry'>): string | undefined {
+  return (s.settings.country ?? s.parentCountry ?? undefined)?.toLowerCase() || undefined;
 }
 
 /** Is a nickname already used by another child in THIS account? */
@@ -919,7 +929,7 @@ export const useGameStore = create<GameState>()((set) => ({
       patchActive(s, (c) => {
         const key = stationKey(id, planet);
         const cost = stationCost(id, planet);
-        if (cost <= 0 || c.treasures.includes(key) || keysOf(c.progress, c.treasures) < cost) return c;
+        if (cost <= 0 || c.treasures.includes(key) || keysOf(c.progress, c.treasures, childCountryOf({ settings: c.settings, parentCountry: s.parentCountry })) < cost) return c;
         opened = true;
         return { ...c, treasures: [...c.treasures, key] };
       }),

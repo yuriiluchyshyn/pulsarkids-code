@@ -846,6 +846,19 @@ export interface BillingDetails {
   /** Every card of the account, the default one first. */
   cards: BillingCard[];
   invoices: BillingInvoice[];
+  /** The billing address on the Stripe customer; null — none yet (the first payment asks for it). */
+  address?: BillingAddress | null;
+}
+
+/** A billing address as Stripe keeps it (`country` — two letters). */
+export interface BillingAddress {
+  name: string | null;
+  line1: string | null;
+  line2: string | null;
+  city: string | null;
+  state: string | null;
+  postalCode: string | null;
+  country: string | null;
 }
 
 /** What beginning a payment answers: Stripe's session, or — for a code free for ever — a gift and nothing to pay. */
@@ -918,6 +931,10 @@ export const billingApi = {
   /** Take a card off the account → the details anew. */
   removeCard(token: string, id: string) {
     return request<BillingDetails>(`/api/billing/cards?id=${encodeURIComponent(id)}`, { method: 'DELETE', token, blocking: true });
+  },
+  /** The billing address, on the Stripe customer and its cards → the details anew (the window shows its own spinner). */
+  setAddress(token: string, body: { name: string | null; address: Omit<BillingAddress, 'name'> }) {
+    return request<BillingDetails>('/api/billing/address', { method: 'PUT', token, body, blocking: true });
   },
 };
 

@@ -120,9 +120,16 @@
   white-space: nowrap;
 }
 
+/* Stays inside the card on the narrowest phone: the icon, the word and the 🔊 in a row that may shrink, the word wrapping if it must. */
 .stationOpen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
   min-height: 52px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: none;
   border-radius: var(--radius);
   background: var(--primary);
@@ -132,7 +139,11 @@
   font-weight: 800;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  white-space: nowrap;
+}
+.stationOpenText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 /* ---- Residents ---- */

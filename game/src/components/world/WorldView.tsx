@@ -100,9 +100,22 @@ function Stations({ world }: { world: World }) {
                 <span className={styles.stationPrice}>{status === 'open' ? '✓' : !world.open ? '🔒' : `${cost} ${KEY}`}</span>
               </button>
               {ready && selectedId === station.id && (
+                // The price is on the card just above: with words the button says only «Open» and its 🔊 (no 🗝 —
+                // it pushed the speaker out of the button on a phone); without words it is the price itself.
                 <button type="button" className={styles.stationOpen} onClick={() => unlock(state)}>
-                  🔓 {showText ? t('world.station.unlock') : ''} {cost} {KEY}
-                  {showText && <SpeakButton text={t('world.station.unlock')} />}
+                  <span className="emoji" aria-hidden>
+                    🔓
+                  </span>
+                  {showText ? (
+                    <>
+                      <span className={styles.stationOpenText}>{t('world.station.unlock')}</span>
+                      <SpeakButton text={t('world.station.unlock')} />
+                    </>
+                  ) : (
+                    <span>
+                      {cost} {KEY}
+                    </span>
+                  )}
                 </button>
               )}
             </li>

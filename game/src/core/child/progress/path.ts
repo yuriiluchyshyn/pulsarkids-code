@@ -14,26 +14,36 @@ export const DEFAULT_STEPS = 30;
 /** Absolute ceiling (used to clamp parent-entered milestone steps). */
 export const MAX_STEPS = 300;
 
-/** Learning steps of an adventure as its game is written (`SubCategory.steps`): what its task generators know. */
-export function contentSteps(sub: Pick<SubCategory, 'steps' | 'progression'>): number {
+/** What a path's length is read from: the game's steps, and its steps by the child's country where they differ. */
+type PathShape = Pick<SubCategory, 'steps' | 'stepsFor' | 'progression'>;
+/** The child's country as the games know it: lower case, or undefined when none is known. */
+type Country = string | null | undefined;
+
+/**
+ * Learning steps of an adventure as its content has them (`SubCategory.stepsFor` for the child's country, else
+ * `SubCategory.steps`): what its task generators know. `country` is the child's (`childCountryOf` in the store).
+ */
+export function contentSteps(sub: PathShape, country?: Country): number {
   if (sub.progression === 'free') return 1;
-  return sub.steps ?? DEFAULT_STEPS;
+  const code = country ? country.toLowerCase() : undefined;
+  return Math.max(1, sub.stepsFor?.(code) ?? sub.steps ?? DEFAULT_STEPS);
 }
 
 /**
  * Levels of an adventure's path: its learning steps with a checkpoint after every four (`core/game/engine/recall`,
  * `docs/architecture/checkpoint-review-levels.md`) — 200 learning steps are 250 levels. A free-play game has no
  * ladder — one "step". Every step stored, shown or handed around outside the task generators is a level of this path.
+ * A game whose content differs by country has a path of its own for each (`stepsFor`): pass the child's country.
  */
-export function subSteps(sub: Pick<SubCategory, 'steps' | 'progression'>): number {
+export function subSteps(sub: PathShape, country?: Country): number {
   if (sub.progression === 'free') return 1;
-  return pathLengthFor(contentSteps(sub));
+  return pathLengthFor(contentSteps(sub, country));
 }
 
 /** The learning step a level of the path plays (what `pool`, `generateTask` and `introFor` are given). */
-export function taskStepOf(sub: Pick<SubCategory, 'steps' | 'progression'>, step: number): number {
+export function taskStepOf(sub: PathShape, step: number, country?: Country): number {
   if (sub.progression === 'free') return step;
-  return Math.min(contentSteps(sub), contentStepFor(step));
+  return Math.min(contentSteps(sub, country), contentStepFor(step));
 }
 
 /** Storage key for a sub-category's path progress. */

@@ -75,12 +75,12 @@
 | `math:shop` | 60 | 75 |
 | 50-крокові ігри (мова, логіка, географія, `ecology:why`, `art:mixer`, `math:word_problems`) | 50 | 62 |
 | `astronomy:planets` | 30 | 37 |
-| `history:world_figures` | 80 | 100 |
-| `history:inventions` | 61 | 76 |
+| `history:world_figures` | 157 | 196 |
+| `history:inventions` | 115 | 143 |
 | `art:colors` | 20 | 25 |
-| `history:home_figures` | 21 | 26 |
+| `history:home_figures` | 71–77 за країною | 88–96 |
 | `logic:patterns`, `logic:shadows`, `logic:mirror`, `nature:seasons` | 10 | 12 |
-| `history:home_inventions` | 8 | 10 |
+| `history:home_inventions` | 67–71 за країною | 83–88 |
 
 ## Перевірки
 

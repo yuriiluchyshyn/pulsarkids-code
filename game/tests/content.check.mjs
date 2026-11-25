@@ -620,6 +620,29 @@ try {
       assert.ok(size >= minSize && size <= maxSize, `${config.game_id}: steps_count_default ${size} outside ${minSize}–${maxSize}`);
 
       const steps = config.progression === 'free' ? 1 : (sub.steps ?? 30);
+      // A game whose content differs by country has a path of its own for each (`SubCategory.stepsFor`).
+      const stepsOf = (country) => (config.progression === 'free' ? 1 : (sub.stepsFor?.(country) ?? steps));
+      if (sub.stepsFor) {
+        const longest = Math.max(...[undefined, 'ua', 'pl', 'us', 'ca'].map(stepsOf));
+        if (longest !== steps) problems.push(`${config.game_id}: steps ${steps} — the longest path of its countries is ${longest}`);
+      }
+      // The path ends where the content ends (`docs/architecture/path-length.md`): its last learning step brings new
+      // tasks (bar the review steps a game declares, `reviewSteps`), and — where the length is worked out per country —
+      // the step after it brings none. A length typed in by hand that drifted from the content fails here.
+      if (config.progression !== 'free' && !sub.journal && module.taskKeysAt) {
+        for (const country of sub.countries ?? (sub.stepsFor ? ['ua', 'pl', 'us', 'ca', undefined] : [undefined])) {
+          const learn = stepsOf(country);
+          const seen = new Set();
+          let lastNew = 0;
+          for (let s = 1; s <= learn + 1; s += 1) {
+            const fresh = module.taskKeysAt(sub.id, s, country).filter((k) => !seen.has(k));
+            for (const k of fresh) seen.add(k);
+            if (fresh.length && s <= learn) lastNew = s;
+            if (fresh.length && s === learn + 1 && sub.stepsFor) problems.push(`${config.game_id} [${country ?? 'no country'}]: the path ends at step ${learn}, but step ${learn + 1} still brings new tasks`);
+          }
+          if (lastNew < learn - (sub.reviewSteps ?? 0)) problems.push(`${config.game_id} [${country ?? 'no country'}]: the path has ${learn} learning steps, but the last new tasks come at step ${lastNew}`);
+        }
+      }
       let minLevel = Infinity;
       // Every language the game is written in is played; the voice speaks the next one of them,
       // so each task is also made a second time — and must come out the same task (its twin).
@@ -634,6 +657,8 @@ try {
         // a child of Ukraine and of Poland, whose own waters open sooner (`TaskConfig.country`).
         for (let round = 0; round < 3; round += 1) {
           const base = { subCategoryId: sub.id, step, choicesCount: 9, streaks: round === 2 ? EVERY_STREAK : undefined, country: round === 1 ? 'ua' : round === 2 ? 'pl' : [undefined, 'us', 'ca'][step % 3] };
+          // Past the end of this country's path there is nothing to play.
+          if (step > stepsOf(base.country)) continue;
           const candidates = drawCandidates(module, base, size, config.progression !== 'free', { shown, said });
           const engine = new LevelEngine({ steps_count_default: size, tasks: candidates });
           minLevel = Math.min(minLevel, engine.total);
@@ -682,7 +707,8 @@ try {
       if (config.progression !== 'free' && at === 0) {
         for (let level = CHECKPOINT_EVERY; level <= pathLengthFor(steps); level += CHECKPOINT_EVERY) {
           const country = ['ua', 'pl', 'us', 'ca', undefined][(level / CHECKPOINT_EVERY) % 5];
-          const learn = Math.min(steps, contentStepFor(level));
+          if (level > pathLengthFor(stepsOf(country))) continue;
+          const learn = Math.min(stepsOf(country), contentStepFor(level));
           const tasks = drawCandidates(module, { subCategoryId: sub.id, step: learn, choicesCount: 9, country }, size, true, { shown, said }, undefined, level);
           const keys = tasks.map(taskKey);
           if (new Set(keys).size !== keys.length) problems.push(`${game} checkpoint ${level}: a question twice`);

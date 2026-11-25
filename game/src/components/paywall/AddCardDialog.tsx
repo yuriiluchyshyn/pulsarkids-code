@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Stripe, StripeElements } from '@stripe/stripe-js';
 import { ApiError, billingApi, type BillingDetails } from '@/core/account/api/client';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import { Spinner } from '@/components/ui/Spinner';
 import { useLang, useT } from '@/core/translator';
 import { stripeModule } from './CheckoutStep';
 import { Dialog } from './Dialog';
@@ -93,7 +94,8 @@ export function AddCardDialog({ token, first, onClose, onDone }: {
             {t('billing.dialog.cancel')}
           </button>
           <button type="submit" className={styles.primary} disabled={!ready || saving}>
-            {saving ? t('billing.card.saving') : t('billing.card.save')}
+            {saving && <Spinner label={t('billing.card.saving')} />}
+            {t('billing.card.save')}
           </button>
         </div>
       </form>

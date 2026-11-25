@@ -6,7 +6,7 @@
 > кожну відповідь дописує в один файл гри й кладе в `inbox` на Диску. Claude переносить: `node scripts/pack.mjs check <файл> --partial`,
 > потім `import --partial --subject history --game pack_<гра>`.
 
-**Уже зроблено без Gemini (2026-11-25):** `pack_world_figures`, кроки 1–80 (T0001–T0405, ступені 1–2); `pack_inventions`, кроки 1–61 (T0001–T0310, ступені 1–2, `build/inventions.mjs`); `pack_home_figures` 🇺🇦🇵🇱 кроки 1–21, 🇺🇸🇨🇦 кроки 1–16 (T0001–T0375); `pack_home_inventions` 🇺🇦 1–6, 🇵🇱 1–8, 🇺🇸🇨🇦 1–6 (T0001–T0135) — `docs/games/implemented/історія/pack/pack_world_figures.md`, скрипт `build/world_figures.mjs`. Далі Claude продовжує так само, частинами по 10 кроків.
+**Уже зроблено без Gemini (2026-11-25):** `pack_world_figures`, кроки 1–160 (T0001–T0805, ступені 1–4); `pack_inventions`, кроки 1–101 (T0001–T0510, ступені 1–3, з кроку 62 — чудеса й відкриття, `build/inventions.mjs`); `pack_home_figures` 🇺🇦🇵🇱 кроки 1–21, 🇺🇸🇨🇦 кроки 1–16 (T0001–T0375); `pack_home_inventions` 🇺🇦 1–30, 🇵🇱 1–31, 🇺🇸 1–26, 🇨🇦 1–25 (T0001–T0565, з кроку 7 — споруди, відкриття й рекорди) — `docs/games/implemented/історія/pack/pack_world_figures.md`, скрипт `build/world_figures.mjs`. Далі Claude продовжує так само, частинами по 10 кроків.
 
 Нижче — сам промпт. Копіюй усе від лінії до кінця.
 

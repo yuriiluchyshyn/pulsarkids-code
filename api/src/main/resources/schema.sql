@@ -377,22 +377,16 @@ BEGIN
       WHERE b.parent_id = p.id AND b.mode = 'live' AND b.stripe_customer_id IS NOT NULL AND p.stripe_customer_live IS NULL;
   END IF;
 END $$;
--- The old tables are NOT dropped here: renamed to old_* and left unread, so nothing a production database held (a
--- partner's code, a lifetime gift, an invoice) is lost before the owner has checked it is in Stripe. The old columns
--- of wk_parents (promo_id, lifetime_*, vip_*) stay unread likewise. Dropping them is one statement, run by hand once
--- the owner said so: DROP TABLE old_wk_…; ALTER TABLE wk_parents DROP COLUMN … (billing.md, «Що лишилось у базі»).
+-- 2026-11-26 (the owner: «everything old that is not needed — delete»): the old tables of plans and payments and the
+-- old columns of wk_parents are gone — dropped from production by hand after a check that none of it was missing from
+-- Stripe (a dump of them is kept on the server: /var/backups/pulsar/before-old-billing-drop-2026-11-26*). Here they are
+-- dropped wherever they are left (a developer's database), under either name they had.
 ALTER TABLE wk_parents DROP COLUMN IF EXISTS signup_offer;
-DO $$
-DECLARE
-  t TEXT;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['wk_billing_accounts', 'wk_billing_invoices', 'wk_billing_consents', 'wk_billing_events', 'wk_offers',
-      'wk_promo_redemptions', 'wk_promo_codes'] LOOP
-    IF to_regclass(t) IS NOT NULL AND to_regclass('old_' || t) IS NULL THEN
-      EXECUTE format('ALTER TABLE %I RENAME TO %I', t, 'old_' || t);
-    END IF;
-  END LOOP;
-END $$;
+DROP TABLE IF EXISTS wk_billing_accounts, wk_billing_invoices, wk_billing_consents, wk_billing_events, wk_offers,
+  wk_promo_redemptions, wk_promo_codes, old_wk_billing_accounts, old_wk_billing_invoices, old_wk_billing_consents,
+  old_wk_billing_events, old_wk_offers, old_wk_promo_redemptions, old_wk_promo_codes CASCADE;
+ALTER TABLE wk_parents DROP COLUMN IF EXISTS promo_id, DROP COLUMN IF EXISTS lifetime_vip, DROP COLUMN IF EXISTS vip_promo_id,
+  DROP COLUMN IF EXISTS lifetime_free, DROP COLUMN IF EXISTS lifetime_promo_id;
 CREATE INDEX IF NOT EXISTS wk_parents_stripe_customer_test ON wk_parents (stripe_customer_test);
 CREATE INDEX IF NOT EXISTS wk_parents_stripe_customer_live ON wk_parents (stripe_customer_live);
 

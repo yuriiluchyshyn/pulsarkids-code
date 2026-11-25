@@ -48,7 +48,11 @@ import org.springframework.web.bind.annotation.RestController;
  *                                    the cards of the account (the one the subscription is paid with first) and the latest invoices (Stripe's)
  *   POST   /api/billing/cards        → { clientSecret, publishableKey }   a SetupIntent: the page adds a card with Stripe's own fields
  *   PUT    /api/billing/cards        { id }   the subscription is paid with this card from now on
- *   DELETE /api/billing/cards?id=…   the card taken off the account (409 `card_required` for the last one of a subscription)
+ *   DELETE /api/billing/cards?id=…   the card taken off the account (409 `card_required` for the last one of a paid
+ *                                    subscription; on Basic every card may go — the next payment asks for one)
+ *   PUT    /api/billing/address      { name?, address: { line1, line2?, city?, state?, postalCode?, country } } → the details
+ *                                    the billing address on the Stripe customer and its cards (400 `invalid_address`);
+ *                                    `details` carries it as `address` (null — none yet)
  *   POST /api/billing/portal         { flow?: "card" } → { url }   Stripe's portal: the card, the invoices; `card` — straight at changing the card
  *   (PUT subscription refuses with 409 `children_in_use` to give up a place a child's profile is in)
  *
@@ -224,6 +228,48 @@ public class BillingAccountController extends ApiController {
       return CheckoutController.fresh(subscriptions.details((int) user.id()));
     } catch (StripeException err) {
       log.error("[billing] card not removed: {}", err.getMessage());
+      throw new HttpError(ApiError.BILLING_UNREACHABLE);
+    }
+  }
+
+  /** The longest part of an address that is taken (Stripe's own limit is higher). */
+  private static final int ADDRESS_PART_MAX = 200;
+
+  /** A part of the address: trimmed, null when empty; 400 `invalid_address` when too long. */
+  private static String addressPart(JsonNode node) {
+    String text = Json.text(node);
+    if (text == null || text.isBlank()) return null;
+    String part = text.strip();
+    if (part.length() > ADDRESS_PART_MAX) throw new HttpError(ApiError.INVALID_ADDRESS);
+    return part;
+  }
+
+  @PutMapping(Routes.BILLING_ADDRESS)
+  public ResponseEntity<Object> address(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+    Auth.User user = CheckoutController.requireParent(request);
+    requireOn();
+    JsonNode address = Json.at(body, Fields.ADDRESS);
+    String line1 = addressPart(Json.at(address, Fields.LINE1));
+    String country = addressPart(Json.at(address, Fields.COUNTRY));
+    if (line1 == null || country == null || !country.matches("[A-Za-z]{2}")) throw new HttpError(ApiError.INVALID_ADDRESS);
+    SubscriptionService.BillingAddress given = new SubscriptionService.BillingAddress(
+        addressPart(Json.at(body, Fields.NAME)),
+        line1,
+        addressPart(Json.at(address, Fields.LINE2)),
+        addressPart(Json.at(address, Fields.CITY)),
+        addressPart(Json.at(address, Fields.STATE)),
+        addressPart(Json.at(address, Fields.POSTAL_CODE)),
+        country.toUpperCase(java.util.Locale.ROOT));
+    try {
+      if (!subscriptions.setAddress((int) user.id(), given)) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+      return CheckoutController.fresh(subscriptions.details((int) user.id()));
+    } catch (com.stripe.exception.InvalidRequestException err) {
+      // Stripe refused the address itself (a country it does not know, a postal code of the wrong shape).
+      // Only which field Stripe refused, never its words: they may repeat the address, which is Stripe's alone.
+      log.info("[billing] address of account {} refused by Stripe (param {})", user.id(), err.getParam());
+      throw new HttpError(ApiError.INVALID_ADDRESS);
+    } catch (StripeException err) {
+      log.error("[billing] address not saved: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
   }

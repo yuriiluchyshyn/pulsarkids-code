@@ -24,7 +24,6 @@ import { VoiceReadLayout } from './VoiceReadLayout';
 import { GlobeExplorerLayout } from './GlobeExplorerLayout';
 import { TilePuzzleLayout } from './TilePuzzleLayout';
 import { MysteryCaseLayout } from './MysteryCaseLayout';
-import { SpeakButton } from './SpeakButton';
 import styles from './Templates.module.css';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- each layout narrows `payload` itself */
@@ -66,10 +65,10 @@ export function TemplateGameView(props: GameViewProps) {
 
   return (
     <div className={styles.root}>
-      {/* The written task, with its tap-to-hear speaker (PRD v4.0 §2.4). */}
-      <p className={styles.prompt}>
+      {/* The written task. It is text, not a control: no 🔊 of its own (`docs/architecture/voice-ui.md`, state 1) — a tap
+          on it reads it (Tap-to-Read), in the voice's words and language. */}
+      <p className={styles.prompt} data-read={spokenPrompt(saidOf(props.task))} data-read-lang={saidOf(props.task).lang}>
         <span>{props.task.prompt}</span>
-        <SpeakButton text={spokenPrompt(saidOf(props.task))} size="md" lang={saidOf(props.task).lang} />
       </p>
       <Layout {...props} payload={payload} />
     </div>

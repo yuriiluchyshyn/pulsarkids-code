@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
   GRAND_ID,
   PLANET_COUNT,
-  SPACEPORT_COST,
   SPACEPORT_ID,
   balanceOf,
   isRetiredWorldKey,
@@ -39,9 +38,9 @@ test('every planet has its own things, in its own number, named in every languag
     assert.ok(items.filter((i) => i.kind === 'decor').length >= 5, `planet ${planet}: too few decorations`);
     for (const lang of LANGS) {
       const named = planetItems(planet, lang);
-      assert.ok(named.every((i) => i.name.trim()), `planet ${planet} (${lang}): a thing has no name`);
+      assert.ok(named.every((i) => i.name.trim() && i.name !== i.id), `planet ${planet} (${lang}): a thing has no name in world.json`);
       assert.equal(new Set(named.map((i) => i.name)).size, named.length, `planet ${planet} (${lang}): two things share a name`);
-      assert.ok(planetResidents(planet, lang).every((r) => r.name.trim()), `planet ${planet} (${lang}): a resident has no name`);
+      assert.ok(planetResidents(planet, lang).every((r) => r.name.trim() && r.name !== r.kind), `planet ${planet} (${lang}): a resident has no name`);
     }
   }
   assert.equal(shapes.size, PLANET_COUNT, 'two planets are built of the same things');
@@ -51,8 +50,8 @@ test('every planet has its own things, in its own number, named in every languag
 test('prices grow along a planet and from planet to planet', () => {
   assert.equal(itemCost('b0', 1), 30);
   assert.equal(itemCost(GRAND_ID, 1), 800);
-  assert.equal(itemCost(SPACEPORT_ID, 1), SPACEPORT_COST);
-  assert.equal(itemCost('d0', 1), 10);
+  assert.equal(itemCost(SPACEPORT_ID, 1), 650);
+  assert.equal(itemCost('d0', 1), 12);
   assert.equal(itemCost('b0', 5), 60, 'a quarter dearer on every next planet');
   assert.equal(itemCost('b99', 1), 0);
   assert.equal(itemCost('x1', 1), 0);
@@ -104,8 +103,8 @@ test('residents: a few kinds a planet, many of each, the grown ones apart', () =
   assert.equal(residentCount(progress, 1), 4);
   assert.deepEqual(residentsOn(progress, 2).map((g) => [g.resident.kind, g.big, g.count]), [['num', false, 7], ['num', true, 2], ['star', false, 1]]);
   for (let planet = 1; planet <= PLANET_COUNT; planet += 1) assert.equal(planetResidents(planet).length, 4);
-  assert.equal(residentsNeeded(1), 3);
-  assert.equal(residentsNeeded(8), 10);
+  assert.equal(residentsNeeded(1), 5);
+  assert.equal(residentsNeeded(8), 15);
 });
 
 test('how far the child has flown comes from the save alone, and residents keep a planet open', () => {
@@ -115,7 +114,7 @@ test('how far the child has flown comes from the save alone, and residents keep 
   const stations = Array.from({ length: 6 }, (_, i) => `know:p1:k${i}`);
   const planet1 = [...planetItems(1).map((i) => ownedKey(i.id, 1)), ...stations];
   assert.equal(system(planet1).frontier, 1, 'no residents yet');
-  assert.equal(system(planet1, { [residentKey(1, 'num')]: 3 }).frontier, 2);
+  assert.equal(system(planet1, { [residentKey(1, 'num')]: 5 }).frontier, 2);
   assert.equal(system([], { [residentKey(3, 'word')]: 1 }).frontier, 1, 'a planet further on opens only after the ones before it');
   assert.equal(system([], { [residentKey(2, 'word')]: 1 }).frontier, 2, 'somebody already lives on planet 2');
 });
@@ -190,26 +189,26 @@ test('a key of knowledge is earned on the key steps of any game, and stations ar
   assert.equal(stationKey('k2', 3), 'know:p3:k2');
   assert.deepEqual(parseStation('know:p3:k2'), { planet: 3, id: 'k2' });
   assert.equal(parseStation('build:p1:b3'), null);
-  assert.equal(stationCost('k0'), 1);
-  assert.equal(stationCost('k9'), 4);
-  assert.equal(stationCost('k0', 5), 2);
+  assert.equal(stationCost('k0'), 2);
+  assert.equal(stationCost('k9'), 6);
+  assert.equal(stationCost('k0', 5), 3);
   assert.equal(stationCost('b0'), 0);
   // Stations take keys, never artifacts — and the other way round.
   const owned = [stationKey('k0'), stationKey('k1', 5), ownedKey('b0', 1)];
-  assert.equal(keysSpent(owned), 1 + 2);
-  assert.equal(keyBalance(20, owned), 17);
+  assert.equal(keysSpent(owned), 2 + 3);
+  assert.equal(keyBalance(20, owned), 15);
   assert.equal(keyBalance(2, owned), 0);
   assert.equal(spentOn(owned), 30);
 });
 
 test('a planet lets the child fly on only when nearly everything on it is done', async () => {
   const { planetNeeds, frontierPlanet } = await import('../src/core/child/world/world.ts');
-  const base = { planet: 2, itemsOwned: 19, itemsTotal: 19, spaceport: true, stationsOpen: 6, residents: 4, treasuresFound: 8, treasuresTotal: 12 };
+  const base = { planet: 2, itemsOwned: 19, itemsTotal: 19, spaceport: true, stationsOpen: 6, residents: 6, treasuresFound: 8, treasuresTotal: 12 };
   assert.equal(planetNeeds(base).done, true);
   assert.equal(planetNeeds({ ...base, spaceport: false }).done, false, 'no spaceport');
   assert.equal(planetNeeds({ ...base, itemsOwned: 18 }).done, false, 'something not built');
   assert.equal(planetNeeds({ ...base, stationsOpen: 5 }).done, false, 'too few stations of knowledge');
-  assert.equal(planetNeeds({ ...base, residents: 3 }).done, false, 'too few residents');
+  assert.equal(planetNeeds({ ...base, residents: 5 }).done, false, 'too few residents');
   assert.equal(planetNeeds({ ...base, treasuresFound: 7 }).done, false, 'too few treasures');
   const none = Array(8).fill(false);
   assert.equal(frontierPlanet(none, none), 1);
@@ -218,19 +217,34 @@ test('a planet lets the child fly on only when nearly everything on it is done',
   assert.equal(frontierPlanet(none, [true, true, ...none.slice(2)]), 2);
 });
 
-test('every planet has its own ten stations of knowledge', async () => {
+test('every planet has its own stations of knowledge, named in every language', async () => {
   const { stationsOf } = await import('../src/core/child/world/stations.ts');
-  const { STATION_COUNT, PLANET_COUNT } = await import('../src/core/child/world/world.ts');
+  const { PLANET_COUNT, stationCost, stationsToOpen } = await import('../src/core/child/world/world.ts');
   const names = new Set<string>();
   for (let planet = 1; planet <= PLANET_COUNT; planet += 1) {
     const stations = stationsOf(planet);
-    assert.equal(stations.length, STATION_COUNT);
-    assert.deepEqual(stations.map((s) => s.id), Array.from({ length: STATION_COUNT }, (_, i) => `k${i}`));
-    assert.equal(new Set(stations.map((s) => s.glyph)).size, STATION_COUNT, `planet ${planet} repeats an emblem`);
+    assert.ok(stations.length >= stationsToOpen(planet), `planet ${planet}: fewer stations than it asks to open`);
+    assert.equal(new Set(stations.map((s) => s.id)).size, stations.length, `planet ${planet}: two stations share an id`);
+    assert.equal(new Set(stations.map((s) => s.glyph)).size, stations.length, `planet ${planet} repeats an emblem`);
+    assert.ok(stations.every((s) => stationCost(s.id, planet) > 0), `planet ${planet}: a station costs nothing`);
     for (const s of stations) {
       assert.ok(!names.has(s.name), `«${s.name}» stands on two planets`);
       names.add(s.name);
     }
+    for (const lang of LANGS) {
+      assert.ok(stationsOf(planet, lang).every((s) => s.name !== s.id && s.about.trim()), `planet ${planet} (${lang}): a station has no name in world.json`);
+    }
+  }
+});
+
+test('the galaxy config: every reward has an id of its own, a price, and the planet asks only for what it has', async () => {
+  const { GALAXY } = await import('../src/core/child/world/galaxies/index.ts');
+  for (const p of GALAXY.planets) {
+    const ids = [...p.buildings.map((b) => b.id), SPACEPORT_ID, GRAND_ID, ...p.decor.map((d) => d.id)];
+    assert.equal(new Set(ids).size, ids.length, `${p.id}: two things share an id`);
+    assert.ok([...p.buildings, ...p.decor, ...p.stations, p.grand].every((r) => Number.isFinite(r.cost) && r.cost > 0) && p.spaceport > 0, `${p.id}: a price is missing`);
+    assert.ok(p.needs.stations <= p.stations.length, `${p.id}: asks for more stations than stand on it`);
+    assert.ok(p.needs.residents > 0 && p.needs.treasures > 0 && p.needs.treasures <= 1, `${p.id}: odd needs`);
   }
 });
 
@@ -267,13 +281,13 @@ test('a resident comes once, with the first pass of its step', async () => {
 
 test('keys spent under older key rules are credited, so the next key on a path is not swallowed by a debt', async () => {
   const { keyCredit, keyBalance, keysSpent, stationKey } = await import('../src/core/child/world/world.ts');
-  // Six stations of planet 1 opened with the old, more frequent keys: 1+1+1+2+2+2 = 9 keys.
+  // Six stations of planet 1 opened with the old, more frequent keys: 2+2+2+3+3+3 = 15 keys.
   const owned = ['k0', 'k1', 'k2', 'k3', 'k4', 'k5'].map((id) => stationKey(id, 1));
-  assert.equal(keysSpent(owned), 9);
-  // The current rules count only 5 for the same paths: 4 are credited, never a negative credit.
+  assert.equal(keysSpent(owned), 15);
+  // The current rules count only 5 for the same paths: 10 are credited, never a negative credit.
   const credit = keyCredit(5, owned);
-  assert.equal(credit, 4);
-  assert.equal(keyCredit(12, owned), 0);
+  assert.equal(credit, 10);
+  assert.equal(keyCredit(20, owned), 0);
   // Without the credit a new key left the balance at 0 (the bug); with it the key shows at once.
   assert.equal(keyBalance(5 + 1, owned), 0);
   assert.equal(keyBalance(5 + credit, owned), 0);

@@ -17,8 +17,8 @@
 //             family_pro_<region>_<monthly|yearly> / extra_child_… / basic_<region>_monthly (0 — Basic is a
 //             subscription of nothing, so the plan chosen is Stripe's); the price's metadata
 //             says its region, the countries that pay it, and which page shows it first
-//   coupons   RETENTION_25_ONCE / RETENTION_20_ONCE  the next month −25 % / the next year −20 %, offered once to a
-//                                     family about to cancel (`retention_coupon_<period>` of Family)
+//   coupons   RETENTION_30_ONCE  the next payment −30 %, offered once to a family about to cancel
+//                                     (`retention_coupon_<period>` of Family; RETENTION_25_ONCE / _20_ONCE — old)
 //             RETENTION_70_1M  −70 % for one month (old, not offered)
 //             FREE_100_FOREVER  −100 % for ever (the owner's FREE-… codes, partners' «free for ever» codes)
 //             FOUNDER_100_FOREVER −100 % for ever (the founders, given once when paying is first switched on)
@@ -139,9 +139,9 @@ const PRODUCTS = [
       // A new monthly subscription starts with the first month −30 % (the coupon below); `intro_coupon_year` would do the same for the year.
       intro_coupon_month: 'FIRST_MONTH_30',
       // Offered once to a family about to cancel, instead of cancelling (`SubscriptionService.takeRetention`): the next
-      // month −25 %, or the next year −20 %.
-      retention_coupon_month: 'RETENTION_25_ONCE',
-      retention_coupon_year: 'RETENTION_20_ONCE',
+      // payment −30 %, month or year (the owner, 2026-11-26; until then −25 % / −20 %).
+      retention_coupon_month: 'RETENTION_30_ONCE',
+      retention_coupon_year: 'RETENTION_30_ONCE',
       ...perLang('name', { uk: 'Сімейний', en: 'Family', pl: 'Rodzinny' }),
       ...perLang('tagline', { uk: 'Для сімей, у яких гра стала щоденною звичкою.', en: 'For families where the game has become a daily habit.', pl: 'Dla rodzin, w których gra stała się codziennym nawykiem.' }),
       ...perLang('badge', { uk: 'Для всієї сім’ї', en: 'For the whole family', pl: 'Dla całej rodziny' }),
@@ -166,9 +166,11 @@ const PRODUCTS = [
 ];
 
 const COUPONS = [
-  // Offered to a family about to cancel (`retention_coupon_<period>` of Family): the next invoice only.
-  { id: 'RETENTION_25_ONCE', name: 'Stay: next month −25%', percent_off: 25, duration: 'once', metadata: { app: 'pulsar-kids' } },
-  { id: 'RETENTION_20_ONCE', name: 'Stay: next year −20%', percent_off: 20, duration: 'once', metadata: { app: 'pulsar-kids' } },
+  // Offered to a family about to cancel (`retention_coupon_<period>` of Family): the next invoice only, −30 % (the
+  // owner, 2026-11-26). The two before it stay in Stripe (a coupon is never changed), offered no more.
+  { id: 'RETENTION_30_ONCE', name: 'Stay: next payment −30%', percent_off: 30, duration: 'once', metadata: { app: 'pulsar-kids' } },
+  { id: 'RETENTION_25_ONCE', name: 'Stay: next month −25% (old, not offered)', percent_off: 25, duration: 'once', metadata: { app: 'pulsar-kids' } },
+  { id: 'RETENTION_20_ONCE', name: 'Stay: next year −20% (old, not offered)', percent_off: 20, duration: 'once', metadata: { app: 'pulsar-kids' } },
   { id: 'RETENTION_70_1M', name: 'Retention: −70% for 1 month (unused)', percent_off: 70, duration: 'repeating', duration_in_months: 1 },
   // The owner's codes `FREE-…` and partners' «free for ever» codes: Family for nothing, each use counted by Stripe.
   { id: 'FREE_100_FOREVER', name: 'Free: Family at no cost', percent_off: 100, duration: 'forever' },

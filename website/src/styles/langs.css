@@ -97,10 +97,33 @@ a[data-lang][hidden] {
   animation: menu-in 0.18s ease-out;
   transform-origin: top right;
 }
+.langs[open] ul {
+  animation: menu-in 0.18s ease-out;
+  transform-origin: top right;
+}
+/* Closing, a bar menu folds away before it shuts (`scripts/disclosure.ts`; ☰ — `menu.css`). */
+.signin.closing ul,
+.langs.closing ul {
+  animation: menu-out 0.16s ease-in forwards;
+}
 @keyframes menu-in {
   from {
     opacity: 0;
     transform: translateY(-6px) scale(0.96);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signin[open] ul,
+  .langs[open] ul,
+  .signin.closing ul,
+  .langs.closing ul {
+    animation: none;
   }
 }
 .signin a {

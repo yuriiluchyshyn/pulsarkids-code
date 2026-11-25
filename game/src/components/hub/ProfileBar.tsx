@@ -3,7 +3,7 @@ import { useT } from '@/core/translator';
 import { useBalance } from '@/core/child/world/useBalance';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { useSound } from '@/core/audio/useSound';
@@ -24,7 +24,7 @@ export function ProfileBar() {
   const profile = useGameStore((s) => s.profile);
   // What is in the purse now (earned − spent on the planet).
   const artifacts = useBalance();
-  const keys = useGameStore((s) => keysOf(s.progress, s.treasures));
+  const keys = useGameStore((s) => keysOf(s.progress, s.treasures, childCountryOf(s)));
   const theme = useActiveTheme();
   const showText = useShowText();
   const { play } = useSound();

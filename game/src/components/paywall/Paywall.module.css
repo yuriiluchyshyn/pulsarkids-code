@@ -773,17 +773,65 @@
   display: grid;
   gap: 18px;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  /* Stripe's fields on the left; on the right the summary and, under it, the order (the owner, 2026-11-26). */
+  grid-template-areas:
+    'form summary'
+    'form order';
+  grid-template-rows: auto 1fr;
   align-items: start;
+}
+.checkoutGrid > .formSide {
+  grid-area: form;
+}
+.checkoutGrid > .summary {
+  grid-area: summary;
+}
+.checkoutGrid > .orderBox {
+  grid-area: order;
 }
 
 @media (max-width: 760px) {
+  /* On a phone: what is paid for, then how, then the order. */
   .checkoutGrid {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      'summary'
+      'form'
+      'order';
+    grid-template-rows: auto;
   }
-  /* On a phone the summary comes first: what is paid for, then how. */
-  .summary {
-    order: -1;
-  }
+}
+/* The consent, the order button and the note on paying: right under the summary. */
+.orderBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--bg-1);
+  color: var(--text);
+}
+.orderBox .primary {
+  margin-top: 0;
+}
+/* The code a link brought, applied — a ticket of its own, nothing to type. */
+.promoApplied {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px dashed rgba(34, 197, 94, 0.6);
+  border-radius: var(--radius-sm);
+  color: #16a34a;
+  font-weight: 700;
+}
+.promoApplied > span:last-child {
+  margin-left: auto;
+}
+.promoAppliedIcon {
+  display: inline-flex;
+  font-size: 1.4rem;
 }
 
 /* Stripe's fields load out of sight (still laid out, so they measure themselves); the step shows when they are ready. */
@@ -1366,15 +1414,59 @@
   list-style: none;
 }
 
+/* A seat is a button: a free one adds a child, a taken one asks to delete that child (the owner, 2026-11-26). */
 .seat {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   min-height: 56px;
   padding: 10px 14px;
   border: 1.5px solid rgba(124, 58, 237, 0.45);
   border-radius: var(--radius);
   background: rgba(124, 58, 237, 0.12);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.seat:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .seat:hover {
+    transform: translateY(-2px);
+  }
+  .seatFree:hover {
+    color: var(--text);
+  }
+}
+.seatRemove {
+  margin-left: auto;
+  opacity: 0.45;
+  font-size: 0.9rem;
+  transition: opacity 0.15s ease;
+}
+@media (hover: hover) {
+  .seat:hover .seatRemove {
+    opacity: 1;
+  }
+}
+/* The billing address, as on an envelope. */
+.addressCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(127, 127, 127, 0.1);
+  font-style: normal;
+  line-height: 1.4;
+}
+.addressCard span:first-child {
+  font-weight: 700;
 }
 
 .seat .emoji {
@@ -1529,7 +1621,7 @@
   font-weight: 800;
 }
 
-/* The offer to stay: a big «−25%», the price struck through and the new one, then two answers. */
+/* The offer to stay: a big «−30%», the price struck through and the new one, then two answers. */
 .offerStep {
   justify-items: center;
   text-align: center;
@@ -1620,4 +1712,70 @@
 .chosenList span {
   color: #22c55e;
   font-weight: 800;
+}
+
+/* ---- Every button of the paywall, the plan's windows and the subscription's page answers the mouse (the owner,
+   2026-11-26): a small lift on hover and a press, by `transform` alone (browser-support.md); `:hover` only for a
+   pointer that hovers. ---- */
+.primary,
+.secondary,
+.danger,
+.close,
+.back,
+.linkButton,
+.stepper button,
+.seg button,
+.reason {
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+@media (hover: hover) {
+  .primary:not(:disabled):hover,
+  .secondary:not(:disabled):hover,
+  .danger:not(:disabled):hover,
+  .stepper button:not(:disabled):hover,
+  .reason:hover {
+    transform: translateY(-2px);
+  }
+  .close:hover {
+    transform: rotate(90deg);
+  }
+  .back:not(:disabled):hover,
+  .linkButton:not(:disabled):hover {
+    transform: translateX(2px);
+  }
+  .seg button:not([aria-pressed='true']):hover {
+    opacity: 0.8;
+  }
+}
+.primary:not(:disabled):active,
+.secondary:not(:disabled):active,
+.danger:not(:disabled):active,
+.stepper button:not(:disabled):active {
+  transform: scale(0.97);
+}
+/* A button the server is answering keeps its colours: only the spinner in it says «wait». */
+.primary:disabled:has(> [role='status']),
+.secondary:disabled:has(> [role='status']),
+.danger:disabled:has(> [role='status']),
+.linkButton:disabled:has(> [role='status']) {
+  opacity: 1;
+  cursor: progress;
+}
+.primary,
+.secondary,
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- A plan's lines in Ukrainian: Fredoka and Baloo 2 have no Cyrillic, so the words come from the system font while a
+   digit came from Fredoka — its flat-topped «3» read as «з» («3 дитини в пакеті», the owner, 2026-11-26). In a
+   Cyrillic language these lines are set in the system font whole, digits included. ---- */
+:global(:root:lang(uk)) .chosenList,
+:global(:root:lang(uk)) .features li,
+:global(:root:lang(uk)) .features li b,
+:global(:root:lang(uk)) .lostTiles,
+:global(:root:lang(uk)) .lostTiles b {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }

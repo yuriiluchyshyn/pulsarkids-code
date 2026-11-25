@@ -17,6 +17,7 @@
  */
 import type { LangCode } from '../../language/types.ts';
 import { worldWords } from './words/index.ts';
+import { GALAXY } from './galaxies/index.ts';
 import { freeKeyPlays, freeResidentAt, hasResident, keysOnPath, residentStepsOnPath } from '../progress/keySteps.ts';
 import {
   GRAND_ID,
@@ -25,7 +26,7 @@ import {
   SPACEPORT_ID,
   clampPlanet,
   itemCost,
-  planetFactor,
+  planetConfig,
   planetResidents,
   type PlanetId,
   type ResidentDef,
@@ -34,7 +35,7 @@ import {
 } from './planetWorlds.ts';
 import TEXTS from '../../../locales/app/uk/world.json' with { type: 'json' };
 
-export { GRAND_ID, SPACEPORT_ID, SPACEPORT_COST, itemCost, planetFactor, planetItems, planetResidents, residentKindOf } from './planetWorlds.ts';
+export { GRAND_ID, SPACEPORT_ID, itemCost, planetConfig, planetItems, planetResidents, residentKindOf } from './planetWorlds.ts';
 export type { ArtShape, CreatureLook, ItemKind, PlanetId, ResidentDef, ResidentKind, ShopItem } from './planetWorlds.ts';
 
 const J = TEXTS.world;
@@ -85,7 +86,7 @@ export const isRetiredWorldKey = (key: string): boolean => key.startsWith('world
  * to the purse, the rest is gone for good — so buying and selling over and
  * over slowly empties it. That is the lesson, and the child is told so.
  */
-export const SELL_REFUND = 0.8;
+export const SELL_REFUND = GALAXY.sellRefund;
 
 /** What selling an item puts back into the purse. */
 export function sellPrice(id: string, planet = 1): number {
@@ -190,19 +191,13 @@ export function keysEarned(games: readonly GameProgress[]): number {
   );
 }
 
-/** What the ten stations of a planet cost, in keys — a key comes every 6th step, not every step. */
-export const STATION_COSTS = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4] as const;
-export const STATION_COUNT = STATION_COSTS.length;
-
-export function stationId(index: number): string {
-  return `k${index}`;
-}
-
-/** Like buildings, a station is dearer on every next planet. */
+/**
+ * What station `id` of planet `planet` costs, in keys — its price in the
+ * galaxy's config (`galaxies/`); 0 when the planet has no such station. A key
+ * comes every 6th step, not every step.
+ */
 export function stationCost(id: string, planet = 1): number {
-  const index = Number(id.slice(1));
-  if (id[0] !== 'k' || !Number.isInteger(index)) return 0;
-  return Math.round((STATION_COSTS[index] ?? 0) * planetFactor(planet));
+  return planetConfig(planet).stations.find((s) => s.id === id)?.cost ?? 0;
 }
 
 const STATION_PREFIX = 'know:';
@@ -248,7 +243,8 @@ export function keysSpent(ownedKeys: readonly string[]): number {
  * version the save was last checked by. The credit is written only when above 0
  * (the server stores a 0 as 1).
  */
-export const KEY_RULES_VERSION = 4;
+/** 5: stations 50 % dearer (26 November 2026, `STATION_COSTS`). */
+export const KEY_RULES_VERSION = 5;
 export const KEY_RULES_KEY = 'keys:rules';
 export const KEY_CREDIT_KEY = 'keys:credit';
 /** The two entries above, which sit in `progress` beside the games' steps. */
@@ -266,7 +262,7 @@ export function keyBalance(earned: number, ownedKeys: readonly string[]): number
 
 /** Stations of planet `planet` the child has opened. */
 export function stationsOpenOn(treasures: readonly string[], planet: number): number {
-  return Array.from({ length: STATION_COUNT }, (_, i) => stationKey(stationId(i), planet)).filter((key) => treasures.includes(key)).length;
+  return planetConfig(planet).stations.filter((s) => treasures.includes(stationKey(s.id, planet))).length;
 }
 
 // --------------------------------------------------------------- Residents —
@@ -318,8 +314,8 @@ export function residentCount(progress: Readonly<Record<string, number>>, planet
   return RESIDENT_KINDS.reduce((sum, kind) => sum + Math.max(0, progress[residentKey(planet, kind)] ?? 0) + Math.max(0, progress[residentKey(planet, kind, true)] ?? 0), 0);
 }
 
-/** Residents a planet asks for before the child may fly on: 3 on the first, one more on every next one. */
-export const residentsNeeded = (planet: number): number => 2 + clampPlanet(planet);
+/** Residents planet `planet` asks for before the child may fly on (`galaxies/`). */
+export const residentsNeeded = (planet: number): number => planetConfig(planet).needs.residents;
 
 /**
  * Whether finishing a level brings a resident, and a grown one. On a path: the
@@ -350,15 +346,14 @@ export function residentsOfGame(g: GameProgress): { big: boolean }[] {
 
 // ------------------------------------------------------------ The solar system —
 
-/** Share of a planet's stations of knowledge that must be open before leaving it. */
-export const STATIONS_SHARE = 0.6;
+/** Stations of knowledge that must be open on planet `planet` before leaving it (`galaxies/`); never more than stand there. */
+export const stationsToOpen = (planet: number): number => Math.min(planetConfig(planet).stations.length, planetConfig(planet).needs.stations);
 /**
- * The share of the theme's treasure collection each planet asks for. A chest
- * waits on every third path step and always holds a treasure still missing,
- * so treasures come quickly: three of eight on the first planet, the whole
- * collection from the fifth on.
+ * The share of the theme's treasure collection planet `planet` asks for
+ * (`galaxies/`). A chest waits on every third path step and always holds a
+ * treasure still missing, so treasures come quickly.
  */
-export const TREASURES_SHARE = [3 / 8, 5 / 8, 6 / 8, 7 / 8, 1, 1, 1, 1] as const;
+export const treasuresShare = (planet: number): number => planetConfig(planet).needs.treasures;
 
 /** One line of the "before you fly on" list: how much there is and how much is needed. */
 export interface Need {
@@ -401,9 +396,9 @@ export function planetNeeds(input: {
 }): PlanetNeeds {
   const { planet } = input;
   const built = need(input.itemsOwned, input.itemsTotal);
-  const stations = need(input.stationsOpen, Math.ceil(STATION_COUNT * STATIONS_SHARE));
+  const stations = need(input.stationsOpen, stationsToOpen(planet));
   const residentsNeed = need(input.residents, residentsNeeded(planet));
-  const treasures = need(input.treasuresFound, Math.ceil(input.treasuresTotal * TREASURES_SHARE[clampPlanet(planet) - 1]));
+  const treasures = need(input.treasuresFound, Math.ceil(input.treasuresTotal * treasuresShare(planet)));
   return {
     built,
     spaceport: input.spaceport,

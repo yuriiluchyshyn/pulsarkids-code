@@ -411,7 +411,7 @@ Console та Bing Webmaster Tools.
 | --- | --- | --- | --- | --- | --- | --- |
 | 🚩 Вгадай Прапор | `flags` | шлях | 262 | 1–2 | GRID_CHOICE | Упізнавай прапори країн з усього світу! |
 | 🗺️ Склади Карту | `continents` | шлях | 62 | 1–3 | MAP_OUTLINE_PUZZLE | Складай справжні карти світу з кольорових деталей! |
-| 🐧 Тварини і Природні Зони | `biomes` | шлях | 62 | 1–2 | SORTER_BINS, GRID_CHOICE | Мандруй природними зонами й знайомся з їхніми тваринами! |
+| 🐧 Тварини і Природні Зони | `biomes` | шлях | 61 | 1–2 | SORTER_BINS, GRID_CHOICE | Мандруй природними зонами й знайомся з їхніми тваринами! |
 | ⛵ Водойми | `oceans` | шлях | 250 | 2–3 | GLOBE_EXPLORER | Знаходь океани, моря, річки й озера на справжньому глобусі! |
 | 🏛️ Столиці | `capitals` | шлях | 62 | 2–3 | GRID_CHOICE | Подорожуй столицями світу та їхніми чудовими спорудами! |
 
@@ -428,10 +428,10 @@ Console та Bing Webmaster Tools.
 | --- | --- | --- | --- | --- | --- | --- |
 | 🦖 Динозаври | `dinosaurs` | вільна | — | 1 | SORTER_BINS | Познайомся з динозаврами й дізнайся, чим вони живились! |
 | ⏳ Часова Машина | `epochs` | вільна | — | 2 | CHRONO_SEQUENCE, GRID_CHOICE, SORTER_BINS | Мандруй у часі й розкладай події по порядку! |
-| 🌟 Видатні Постаті Світу | `world_figures` | шлях | 100 | 2 | GRID_CHOICE, TILE_PUZZLE, MYSTERY_CASE, DRAG_MATCH, CHRONO_SEQUENCE | Дізнайся, чим прославилися великі люди світу, складай пазли та розгадуй загадки епох! |
-| 💡 Видатні Винаходи Світу | `inventions` | шлях | 76 | 2 | GRID_CHOICE, TILE_PUZZLE, MYSTERY_CASE, DRAG_MATCH, CHRONO_SEQUENCE, SORTER_BINS | Дізнайся, хто й що винайшов для всього світу, і склади винахід із пазлів! |
-| 🏠 Видатні Постаті Країни | `home_figures` | шлях | 26 | 2 | GRID_CHOICE, TILE_PUZZLE, MYSTERY_CASE, DRAG_MATCH, CHRONO_SEQUENCE, SORTER_BINS | Знайомся з видатними людьми своєї країни й складай пазли їхніх портретів! |
-| 🛠️ Видатні Винаходи Країни | `home_inventions` | шлях | 10 | 2 | GRID_CHOICE, TILE_PUZZLE, MYSTERY_CASE, DRAG_MATCH, CHRONO_SEQUENCE, SORTER_BINS | Відкрий, що подарували світу винахідники твоєї країни! |
+| 🌟 Видатні Постаті Світу | `world_figures` | шлях | 196 | 2 | GRID_CHOICE, TILE_PUZZLE, MYSTERY_CASE, DRAG_MATCH, CHRONO_SEQUENCE | Дізнайся, чим прославилися великі люди світу, складай пазли та розгадуй загадки епох! |
+| 💡 Видатні Винаходи Світу | `inventions` | шлях | 143 | 2 | GRID_CHOICE, TILE_PUZZLE, MYSTERY_CASE, DRAG_MATCH, CHRONO_SEQUENCE, SORTER_BINS | Дізнайся, хто й що винайшов для всього світу, і склади винахід із пазлів! |
+| 🏠 Видатні Постаті Країни | `home_figures` | шлях | 96 | 2 | GRID_CHOICE, TILE_PUZZLE, MYSTERY_CASE, DRAG_MATCH, CHRONO_SEQUENCE, SORTER_BINS | Знайомся з видатними людьми своєї країни й складай пазли їхніх портретів! |
+| 🛠️ Видатні Винаходи Країни | `home_inventions` | шлях | 88 | 2 | GRID_CHOICE, TILE_PUZZLE, MYSTERY_CASE, DRAG_MATCH, CHRONO_SEQUENCE, SORTER_BINS | Відкрий, що подарували світу винахідники твоєї країни! |
 
 **🔤 Мова** (`language`, ігор: 19) — Літери, звуки, слова й речення трьома мовами — українською, англійською та польською: читання, рими й побудова фраз.
 
@@ -443,7 +443,7 @@ Console та Bing Webmaster Tools.
 | 🎶 Шукач Рим | `rhymes` | шлях | 62 | 2–3 | DRAG_MATCH | Шукай слова, що звучать схоже: кіт — пліт! |
 | 🧱 Будівельник Речень | `sentences` | шлях | 62 | 3 | CHRONO_SEQUENCE | Складай речення зі слів, як справжній письменник! |
 | 🔎 Пошук слів | `wordsearch` | шлях | 62 | 1–3 | WORD_SEARCH | Шукай слова, сховані в таблиці літер! |
-| 🎙️ Читайко | `reading` | шлях | 175 | 1–3 | VOICE_READ | Читай уголос — і чарівний мікрофон тебе почує! |
+| 🎙️ Читайко | `reading` | шлях | 172 | 1–3 | VOICE_READ | Читай уголос — і чарівний мікрофон тебе почує! |
 | 🔠 Alphabet | `en_alphabet` | шлях | 62 | 1–2 | LETTER_GRID | Англійська: розстав літери по місцях в абетці! |
 | 🫧 Bubble Pop | `en_bubbles` | шлях | 62 | 1–2 | BUBBLE_POP | Англійська: лопай бульбашки з літерами й словами! |
 | 🔗 Word Chain | `en_chain` | шлях | 62 | 3 | DRAG_MATCH | Англійська: будуй ланцюжки слів! |

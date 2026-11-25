@@ -50,7 +50,18 @@ function flatten(dict: Dict, prefix = '', out = new Map<string, Entry>()): Map<s
   return out;
 }
 
-const fill = (text: string, params?: Params): string => (params ? text.replace(/\{(\w+)\}/g, (all, name: string) => (name in params ? String(params[name]) : all)) : text);
+/**
+ * `{name}` filled from `params`. A value that ends with a full stop where the sentence ends with its own — a Ukrainian
+ * date, «2 грудня 2026 р.», before «.» — gives one full stop, never «р..» (the owner, 2026-11-26).
+ */
+const fill = (text: string, params?: Params): string =>
+  params
+    ? text.replace(/\{(\w+)\}/g, (all, name: string, at: number) => {
+        if (!(name in params)) return all;
+        const value = String(params[name]);
+        return value.endsWith('.') && text[at + all.length] === '.' ? value.slice(0, -1) : value;
+      })
+    : text;
 
 export interface Translator<K extends string, L extends string = string> {
   /** The text of `key` in `lang`, with `{name}` filled from `params`. */

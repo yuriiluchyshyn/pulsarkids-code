@@ -79,7 +79,8 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
               </button>
             ) : (
               <button type="button" className={`${styles.secondary} ${styles.planButton}`} disabled={busy} onClick={onFree}>
-                {t('billing.paywall.start')}
+                {/* Going down from Family is a change of plan, not an adventure begun (the owner, 2026-11-26). */}
+                {hasPaid ? t('billing.change.toPlan', { name: planName(free, lang) }) : t('billing.paywall.start')}
               </button>
             )}
           </PlanCard>
@@ -89,7 +90,7 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
             {paid.facts.trialDays && !hasPaid ? <p className={styles.trialBanner}>{t('billing.paywall.freeDays', { count: paid.facts.trialDays })}</p> : null}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={`${view.period}:${view.children}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
-                <PaidPrice catalog={catalog} view={view} />
+                <PaidPrice catalog={catalog} view={view} newcomer={!hasPaid} />
               </motion.div>
             </AnimatePresence>
             {!hasPaid && <ChildrenPick catalog={catalog} view={view} onView={onView} />}
@@ -174,7 +175,12 @@ function childrenNoteOf(catalog: Catalog, view: View, lang: string, month: strin
     : ` — +${formatPrice(extra.amount, extra.currency, lang)} ${month}`;
 }
 
-function PaidPrice({ catalog, view }: { catalog: Catalog; view: View }) {
+/**
+ * The paid plan's price. `newcomer` — the account has no Family yet: only then is the start discount (the first month
+ * −30 %, Stripe's intro coupon) shown — a family already on Family that moves to monthly billing does not get it
+ * (the owner, 2026-11-26: «why does the monthly plan have −30 % for me?»).
+ */
+function PaidPrice({ catalog, view, newcomer }: { catalog: Catalog; view: View; newcomer: boolean }) {
   const t = useT();
   const lang = useLang();
   // The big price is the plan's own; the children beyond those included are said apart, never added into it.
@@ -184,7 +190,7 @@ function PaidPrice({ catalog, view }: { catalog: Catalog; view: View }) {
   const full = monthly ? monthly.amount * 12 : 0;
   const year = monthly ? { saving: full > total.amount ? Math.round((1 - total.amount / full) * 100) : 0 } : null;
   const more = extraOf(catalog, view);
-  const intro = view.period === 'month' ? introOf(catalog, view) : null;
+  const intro = view.period === 'month' && newcomer ? introOf(catalog, view) : null;
   return (
     <div className={styles.priceBlock}>
       <p className={styles.pricePlan}>

@@ -43,8 +43,10 @@ export function BusyOverlay() {
   }, [count]);
 
   if (count === 0) return null;
+  // A wait with a loader of its own (a spinner on the pressed button, a window's Solar System) is only blocked here:
+  // no dimming and no second loader, so the parent sees where the work is going on (the owner, 2026-11-26).
   return createPortal(
-    <div className={shown ? `${styles.veil} ${styles.shown}` : styles.veil} aria-busy="true">
+    <div className={shown && inline === 0 ? `${styles.veil} ${styles.shown}` : styles.veil} aria-busy="true">
       {shown && inline === 0 && (
         <div className={styles.card}>
           <SpaceLoader size="small" label={label ?? t('common.wait')} />

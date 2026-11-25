@@ -53,11 +53,14 @@ const BLANK: NewChild = {
 export function ChildManager({
   onCreated,
   addSignal = 0,
+  formOnly = false,
 }: {
   /** The profile was made and saved on the server. */
   onCreated?: () => void;
-  /** Each new value opens the form of a new child (the first child's wizard, `FirstChildWizard`). */
+  /** Each new value opens the form of a new child (the first child's wizard, `FirstChildWizard`; a free seat of the subscription's page). */
   addSignal?: number;
+  /** Only the windows (the new child's form and what may come before it), with no roster — the subscription's page. */
+  formOnly?: boolean;
 } = {}) {
   const lang = useLang();
   const t = useT();
@@ -220,8 +223,11 @@ export function ChildManager({
     error: t('cm.nick.error'),
   };
 
+  // The windows are portals: a roster-less mount draws nothing of its own on the page.
   return (
-    <section className={styles.section}>
+    <section className={formOnly ? undefined : styles.section}>
+      {!formOnly && (
+      <>
       {/* The section's own header: its title, and «+ Додати дитину» at its right (Spec v2.6 §3). */}
       <div className={styles.sectionHead}>
         <h3 className={styles.sectionTitle}>
@@ -264,6 +270,8 @@ export function ChildManager({
           </div>
         ))}
       </div>
+      </>
+      )}
 
       {/* ---- Family, every place taken: how many more children? (then the amount due, then the payment) ---- */}
       {toppingUp !== null && token && plan?.plan && (
@@ -364,7 +372,8 @@ export function ChildManager({
             </p>
           )}
 
-          <Button block size="lg" icon="✅" onClick={() => void save()} disabled={!canSave || creating}>
+          {/* The wait for the server turns on this button, not over the window (the owner, 2026-11-26). */}
+          <Button block size="lg" icon="✅" onClick={() => void save()} disabled={!canSave} loading={creating}>
             {creating ? t('cm.creating') : t('cm.create')}
           </Button>
         </div>

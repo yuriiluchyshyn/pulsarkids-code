@@ -29,7 +29,7 @@ const FIRST_FLAGS = 6;
 /** The step on which the last flag is met. */
 const LAST_NEW_STEP = COUNTRIES.length - FIRST_FLAGS + 1;
 /** The marathon at the end of the path: every flag met, the look-alikes asked side by side. */
-const EXPERT_STEPS = 23;
+export const EXPERT_STEPS = 23;
 export const FLAG_STEPS = LAST_NEW_STEP + EXPERT_STEPS;
 /** The first step of the marathon. */
 export const FLAG_EXPERT_FROM = LAST_NEW_STEP + 1;
@@ -190,8 +190,6 @@ function continents(step: number, config: Config): Tasks {
 
 const cap = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
 
-/** Path lengths of the three games below — also what their unlocking is paced by. */
-export const BIOME_STEPS = 50;
 /** «Моря та океани»: the length of its path on the globe. */
 export const OCEAN_STEPS = 200;
 export const CAPITAL_STEPS = 50;
@@ -211,6 +209,11 @@ const RIDDLE_AFTER = 6;
 const ODD_AFTER = 9;
 /** The step on which each of a zone's six descriptions opens. */
 const SIGN_STEPS = [5, 12, 19, 26, 33, 40];
+/**
+ * «Тварини та Природні Зони» ends where its content does (`docs/architecture/path-length.md`): the last animal arrives on
+ * `ALL_ANIMALS_BY`, and its last question opens `ODD_AFTER` steps later — or the last zone description, if later.
+ */
+export const BIOME_STEPS = Math.max(ALL_ANIMALS_BY + ODD_AFTER, ...SIGN_STEPS);
 
 /** Animals met up to this step. */
 const animalsAt = (step: number) => (step < 1 ? [] : unlocked(ZONE_ANIMALS, step, ALL_ANIMALS_BY, 12));

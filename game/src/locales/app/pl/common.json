@@ -21,7 +21,15 @@
         "rocket": "Rakieta",
         "satellite": "Satelita",
         "ufo": "UFO",
-        "galaxy": "Galaktyka"
+        "galaxy": "Galaktyka",
+        "telescope": "Teleskop",
+        "sun": "Słońce",
+        "shootingstar": "Spadająca gwiazda",
+        "earth": "Ziemia",
+        "alien": "Kosmita",
+        "fullmoon": "Pełnia",
+        "robot": "Robot",
+        "brightstar": "Jasna gwiazda"
       }
     },
     "unicorns": {
@@ -45,7 +53,15 @@
         "stardust": "Gwiezdny pył",
         "ring": "Czarodziejski pierścień",
         "fairy": "Wróżka",
-        "lolly": "Czarodziejski lizak"
+        "lolly": "Czarodziejski lizak",
+        "unicorn": "Jednorożec",
+        "castle": "Zamek",
+        "butterfly": "Motyl",
+        "cupcake": "Babeczka",
+        "blossom": "Kwiat",
+        "gem": "Klejnot",
+        "heart": "Serce",
+        "cloud": "Chmurka"
       }
     },
     "cars": {
@@ -69,7 +85,15 @@
         "tire": "Koło",
         "light": "Światła drogowe",
         "medal": "Medal",
-        "fuel": "Turbopaliwo"
+        "fuel": "Turbopaliwo",
+        "racecar": "Wyścigówka",
+        "truck": "Ciężarówka",
+        "bus": "Autobus",
+        "motorbike": "Motocykl",
+        "tractor": "Traktor",
+        "key": "Kluczyk",
+        "map": "Mapa",
+        "battery": "Bateria"
       }
     },
     "dinos": {
@@ -93,7 +117,15 @@
         "shell": "Prastara muszla",
         "volcano": "Wulkan",
         "fern": "Paproć",
-        "footprint": "Odcisk łapy"
+        "footprint": "Odcisk łapy",
+        "lizard": "Jaszczurka",
+        "crocodile": "Krokodyl",
+        "palm": "Palma",
+        "rock": "Kamień",
+        "tooth": "Ząb",
+        "feather": "Pióro",
+        "magnifier": "Lupa",
+        "meteorite": "Meteoryt"
       }
     },
     "underwater": {
@@ -117,7 +149,15 @@
         "shell": "Muszla",
         "turtle": "Żółwik",
         "treasure": "Piracki skarb",
-        "squid": "Kałamarnica"
+        "squid": "Kałamarnica",
+        "whale": "Wieloryb",
+        "shark": "Rekin",
+        "jellyfish": "Meduza",
+        "seal": "Foka",
+        "coral": "Koral",
+        "shrimp": "Krewetka",
+        "puffer": "Rozdymka",
+        "anchor": "Kotwica"
       }
     },
     "forest": {
@@ -141,7 +181,15 @@
         "owl": "Sówka",
         "pear": "Gruszka",
         "squirrel": "Wiewiórka",
-        "sunflower": "Słonecznik"
+        "sunflower": "Słonecznik",
+        "fox": "Lis",
+        "deer": "Jeleń",
+        "bear": "Miś",
+        "bunny": "Zajączek",
+        "maple": "Liść klonu",
+        "fir": "Choinka",
+        "strawberry": "Truskawka",
+        "ladybug": "Biedronka"
       }
     },
     "lego": {
@@ -165,7 +213,15 @@
         "green": "Zielona płytka bazowa",
         "wheel": "Koło",
         "builder": "Figurka budowniczego",
-        "crane": "Dźwig"
+        "crane": "Dźwig",
+        "orange": "Pomarańczowy klocek 1×2",
+        "purple": "Fioletowy klocek 1×1",
+        "robot": "Robot",
+        "house": "Domek",
+        "car": "Autko",
+        "rocket": "Rakieta",
+        "castle": "Zamek",
+        "toolbox": "Skrzynka z narzędziami"
       }
     },
     "frozen": {
@@ -189,7 +245,15 @@
         "heart": "Lodowe serduszko",
         "mountain": "Śnieżna góra",
         "deer": "Renifer",
-        "spark": "Lodowa iskierka"
+        "spark": "Lodowa iskierka",
+        "penguin": "Pingwin",
+        "mittens": "Rękawiczki",
+        "scarf": "Szalik",
+        "skate": "Łyżwa",
+        "sled": "Sanki",
+        "crown": "Korona",
+        "castle": "Lodowy zamek",
+        "snowcloud": "Śnieżna chmurka"
       }
     },
     "minecraft": {
@@ -213,7 +277,15 @@
         "torch": "Pochodnia",
         "apple": "Złote jabłko",
         "bed": "Łóżko",
-        "diamond": "Diament"
+        "diamond": "Diament",
+        "shield": "Tarcza",
+        "bow": "Łuk",
+        "potion": "Mikstura",
+        "map": "Mapa",
+        "bucket": "Wiadro",
+        "cake": "Tort",
+        "compass": "Kompas",
+        "pig": "Świnka"
       }
     }
   },
@@ -1293,24 +1365,19 @@
       "tax": "Podatek",
       "total": "Razem",
       "todayDue": "Do zapłaty dziś",
-      "trialTerms": "Okres próbny trwa {days}. Pierwsza płatność jest zaraz po nim; anulować można w dowolnym momencie przed nią.",
-      "nextCharge": "Następna płatność",
-      "nextChargeSum": "{amount} {per}",
-      "promo": "Kod promocyjny",
-      "promoApply": "Zastosuj",
-      "promoRemove": "Usuń",
+      "trialTerms": "Okres próbny trwa {days}. Pierwsza płatność: {date}; anulować można w dowolnym momencie przed tym dniem.",
+      "promoApplied": "Kod promocyjny {code}",
       "promoInvalid": "Niestety, Twoja oferta nie jest aktywna",
       "pay": "Zamawiam z obowiązkiem zapłaty",
       "paying": "Przetwarzam płatność…",
-      "secure": "🔒 Płatność przez Stripe: dane karty nie trafiają do Pulsar Kids. Anulować można w każdej chwili w panelu rodzica.",
       "loading": "Przygotowuję płatność…",
       "error": "Nie udało się teraz otworzyć płatności. Spróbuj ponownie za minutę.",
-      "authorize": "Zamawiając subskrypcję, pozwalasz Pulsar Kids obciążać tę kartę opłatą za wybrany plan, dopóki jej nie anulujesz.",
+      "authorize": "Subskrypcja odnawia się automatycznie: Pulsar Kids obciąża tę kartę opłatą za plan, dopóki jej nie anulujesz. 🔒 Dane karty przyjmuje Stripe — nie trafiają do Pulsar Kids.",
       "consentBefore": "Akceptuję ",
       "consentTerms": "Regulamin",
       "consentAnd": " i ",
       "consentPrivacy": "Politykę prywatności",
-      "consentAfter": " oraz proszę o rozpoczęcie świadczenia usługi od razu. Rozumiem, że subskrypcja odnawia się automatycznie, dopóki jej nie anuluję, a w razie odstąpienia od umowy w ciągu 14 dni płacę tylko za czas, w którym usługa była już świadczona.",
+      "consentAfter": " oraz proszę o rozpoczęcie świadczenia usługi od razu.",
       "introLine": "Pierwszy miesiąc −{percent}%",
       "title": "Zamówienie subskrypcji"
     },
@@ -1399,7 +1466,16 @@
       "noCard": "Nie znaleziono karty.",
       "loading": "Wczytuję…",
       "invoicesTitle": "Faktury",
-      "changePlan": "Zmień plan"
+      "noInvoices": "Nie ma jeszcze faktur. Pierwsza pojawi się tu po pierwszej płatności.",
+      "changePlan": "Zmień plan",
+      "addressTitle": "Adres rozliczeniowy",
+      "noAddress": "Adresu jeszcze nie podano. Zostanie podany przy pierwszej płatności.",
+      "addressEdit": "Zmień adres",
+      "addressAdd": "Dodaj adres",
+      "addressNote": "Adres trafia na faktury i decyduje o podatku. Przechowuje go Stripe.",
+      "addressSave": "Zapisz adres",
+      "addressSaved": "✓ Adres zapisany",
+      "addressError": "Nie udało się teraz zapisać adresu. Spróbuj ponownie za minutę."
     },
     "invoice": {
       "paid": "Opłacona",
@@ -1451,6 +1527,7 @@
     "change": {
       "title": "Zmień plan",
       "hint": "Wybierz plan: możesz przejść na wyższy albo niższy.",
+      "toPlan": "Przejdź na plan {name}",
       "downTitle": "Przejście na {name}",
       "downWhen": "{paid} działa do {date}. Potem konto przejdzie na {name}.",
       "downNow": "Konto przejdzie na {name}.",
@@ -1516,7 +1593,14 @@
       "free": "Wolne miejsce",
       "extra": "Każde dodatkowe miejsce: +{price}",
       "add": "＋ Dodaj miejsce",
-      "remove": "Usuń miejsce"
+      "remove": "Usuń miejsce",
+      "fill": "Dodaj dziecko na wolne miejsce",
+      "removeChild": "Usuń profil {name}",
+      "removeTitle": "Usunąć profil {name}?",
+      "removeText": "Profil i wszystko, co zebrano w grze, zostanie usunięte na zawsze. Miejsce w planie zostanie wolne — można na nie dodać inne dziecko.",
+      "removeYes": "Tak, usuń",
+      "keep": "Zostaw",
+      "removed": "Profil {name} usunięty"
     },
     "cancel": {
       "button": "Anuluj subskrypcję",

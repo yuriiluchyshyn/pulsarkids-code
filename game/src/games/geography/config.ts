@@ -1,6 +1,6 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
 import { V4_RELEASE, type GameCard, type SubjectDef } from '../shared/templateModule';
-import { FLAG_EXPERT_FROM, FLAG_STEPS, PUZZLE_STEPS, BIOME_STEPS, OCEAN_STEPS, CAPITAL_STEPS } from './tasks';
+import { EXPERT_STEPS, FLAG_EXPERT_FROM, FLAG_STEPS, PUZZLE_STEPS, BIOME_STEPS, OCEAN_STEPS, CAPITAL_STEPS } from './tasks';
 import { geographyTexts } from './grammar';
 import TEXTS from '@/locales/app/uk/games/geography.json';
 
@@ -37,6 +37,8 @@ export const GAMES: GameCard[] = [
     // Six flags on the first step, one more on every next, best-known first; the last steps are look-alike flags
     // (PRD & Game Spec v2.5 §8). A flag found three times in a row on three steps is also asked the other way round.
     steps: FLAG_STEPS,
+    // The look-alike marathon asks flags already met: review steps on purpose (`SubCategory.reviewSteps`).
+    reviewSteps: EXPERT_STEPS,
     difficulty: [1, 2],
     publishDate: V4_RELEASE,
     tasksPerLevel: 10,

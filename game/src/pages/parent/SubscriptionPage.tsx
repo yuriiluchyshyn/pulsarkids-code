@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { formatPrice, freePlan, MAX_CHILDREN, paidPlan, planName, totalOf } from '@pulsar/plans';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
-import { ApiError, billingApi, type BillingCard, type BillingDetails } from '@/core/account/api/client';
+import { api, ApiError, billingApi, type BillingAddress, type BillingCard, type BillingDetails } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { selectPersistable, useGameStore, type ChildState } from '@/core/child/store/useGameStore';
+import { blocking } from '@/core/app/busy';
 import { useLang, useT } from '@/core/translator';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
 import { AddCardDialog } from '@/components/paywall/AddCardDialog';
+import { AddressDialog } from '@/components/paywall/AddressDialog';
 import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
 import { ChangePlanDialog } from '@/components/paywall/ChangePlanDialog';
 import { Dialog } from '@/components/paywall/Dialog';
@@ -18,6 +20,8 @@ import { PlanBadge, type PlanTone } from '@/components/paywall/PlanBadge';
 import { RemoveChildDialog } from '@/components/paywall/RemoveChildDialog';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import { Spinner } from '@/components/ui/Spinner';
+import { ChildManager } from '@/components/parent/ChildManager';
 import pStyles from '@/components/parent/Parent.module.css';
 import styles from '@/components/paywall/Paywall.module.css';
 
@@ -30,9 +34,12 @@ const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
  *   message about it (a trial, an unpaid renewal, a plan that ends, what was just changed); its facts in a row —
  *   children, period, price, the next charge; and its ONE action in the card's corner: «Змінити план» (the plans in a
  *   window, `ChangePlanDialog`), or «Відновити підписку» for a plan set to end. No «what is included» list here.
- * - The children of the plan as seats — a profile in each taken one, the free ones dashed —, add a seat or remove one.
- * - The cards: the main one first and never removable; another can be made the main one or removed (asked first).
- * - The invoices, and at the very bottom «Скасувати підписку» — the same way down as going to Basic.
+ * - The children of the plan as seats — a profile in each taken one, the free ones dashed —, add a seat or remove one;
+ *   a free seat opens the new child's form, a taken one asks to delete that child's profile (the owner, 2026-11-26).
+ * - The cards — on Basic too: going down keeps them, and the next payment offers them (the owner, 2026-11-26). On
+ *   Family the main one comes first and is never removable; on Basic every card may go.
+ * - The billing address (Stripe's, on the customer and its cards), seen and changed here.
+ * - The invoices — always shown, empty until the first charge —, and at the very bottom «Скасувати підписку».
  *
  * Every wait for the server veils the window (`core/app/busy.ts`). Money is Stripe's.
  */
@@ -56,6 +63,12 @@ export function SubscriptionPage() {
   const [cancelling, setCancelling] = useState(false);
   const [resuming, setResuming] = useState(false);
   const [cardToRemove, setCardToRemove] = useState<BillingCard | null>(null);
+  const [editingAddress, setEditingAddress] = useState(false);
+  /** A free seat was tapped: each new value opens the new child's form (`ChildManager formOnly`). */
+  const [fillSeat, setFillSeat] = useState(0);
+  const [childToRemove, setChildToRemove] = useState<ChildState | null>(null);
+  const [removingChild, setRemovingChild] = useState(false);
+  const removeChildProfile = useGameStore((s) => s.removeChild);
 
   useEffect(() => {
     if (token && !state) void load(token);
@@ -98,6 +111,31 @@ export function SubscriptionPage() {
   };
   const cards = details?.cards ?? [];
   const mainCard = cards.find((card) => card.isDefault);
+  /** The cards and the address are the account's while it has a plan of Stripe's (Family or Basic); a gift pays nothing. */
+  const billed = state.access === 'family' || state.access === 'free';
+  /** On Family a card pays the subscription, so the main one stays; on Basic every card may go. */
+  const keepsMain = state.access === 'family';
+
+  /** A taken seat: that child's profile is deleted for good (the seat stays free); its button spins meanwhile. */
+  const deleteChild = async (child: ChildState) => {
+    setRemovingChild(true);
+    setNote(null);
+    // What the store had, to put back if the server refuses: the page must not show a child gone that is still there.
+    const { children: hadChildren, activeChildId: hadActive } = useGameStore.getState();
+    try {
+      await blocking(async () => {
+        removeChildProfile(child.id);
+        await api.putState(token, selectPersistable(useGameStore.getState()));
+      });
+      setNote({ ok: true, text: t('billing.seats.removed', { name: child.profile.name }) });
+    } catch (err) {
+      useGameStore.setState({ children: hadChildren, activeChildId: hadActive });
+      setNote({ ok: false, text: (err instanceof ApiError && err.text) || t('billing.checkout.error') });
+    } finally {
+      setRemovingChild(false);
+      setChildToRemove(null);
+    }
+  };
   const makeDefault = (card: BillingCard) => act(async () => setDetails(await billingApi.defaultCard(token, card.id)), t('billing.card.madeMain', { card: cardName(card) }));
 
   // ---- the plan card ----
@@ -219,17 +257,25 @@ export function SubscriptionPage() {
           <ul className={styles.seats}>
             {Array.from({ length: places }, (_, i) => {
               const child = children[i];
+              // A seat is a button (the owner, 2026-11-26): a free one opens the new child's form, a taken one asks to delete the child.
               return child ? (
-                <li key={child.id} className={styles.seat}>
-                  <span className="emoji" aria-hidden>
-                    {AVATAR[child.profile.gender] ?? AVATAR.girl}
-                  </span>
-                  <b>{child.profile.name}</b>
+                <li key={child.id}>
+                  <button type="button" className={styles.seat} aria-label={t('billing.seats.removeChild', { name: child.profile.name })} title={t('billing.seats.removeChild', { name: child.profile.name })} onClick={() => setChildToRemove(child)}>
+                    <span className="emoji" aria-hidden>
+                      {AVATAR[child.profile.gender] ?? AVATAR.girl}
+                    </span>
+                    <b>{child.profile.name}</b>
+                    <span className={styles.seatRemove} aria-hidden>
+                      ✕
+                    </span>
+                  </button>
                 </li>
               ) : (
-                <li key={`free-${i}`} className={`${styles.seat} ${styles.seatFree}`}>
-                  <span aria-hidden>＋</span>
-                  <span>{t('billing.seats.free')}</span>
+                <li key={`free-${i}`}>
+                  <button type="button" className={`${styles.seat} ${styles.seatFree}`} aria-label={t('billing.seats.fill')} title={t('billing.seats.fill')} onClick={() => setFillSeat((n) => n + 1)}>
+                    <span aria-hidden>＋</span>
+                    <span>{t('billing.seats.free')}</span>
+                  </button>
                 </li>
               );
             })}
@@ -248,8 +294,8 @@ export function SubscriptionPage() {
         </section>
       )}
 
-      {/* ---- The cards: the main one first, never removable; another can be made the main one or removed ---- */}
-      {state.access === 'family' && (
+      {/* ---- The cards: the main one first, never removable on Family; another can be made the main one or removed ---- */}
+      {billed && (
         <section className={pStyles.section}>
           <h3 className={pStyles.sectionTitle}>{t('billing.manage.cardTitle')}</h3>
           {details === null ? (
@@ -268,12 +314,15 @@ export function SubscriptionPage() {
                     <small>{t('billing.card.expires', { date: expiry(card) })}</small>
                   </span>
                   {card.isDefault && <span className={styles.cardMainTag}>{t('billing.card.main')}</span>}
-                  {/* The main card pays the subscription: it is never removed here — another is made the main one first. */}
-                  {!card.isDefault && (
+                  {/* On Family the main card pays the subscription: it is never removed here — another is made the main one
+                      first. On Basic nothing is paid, so any card may go, the last one too (the owner, 2026-11-26). */}
+                  {(!card.isDefault || !keepsMain) && (
                     <span className={styles.cardActions}>
-                      <button type="button" className={styles.linkButton} onClick={() => void makeDefault(card)}>
-                        {t('billing.card.makeMain')}
-                      </button>
+                      {!card.isDefault && (
+                        <button type="button" className={styles.linkButton} onClick={() => void makeDefault(card)}>
+                          {t('billing.card.makeMain')}
+                        </button>
+                      )}
                       <button type="button" className={`${styles.linkButton} ${styles.linkDanger}`} onClick={() => setCardToRemove(card)}>
                         {t('billing.card.removeButton')}
                       </button>
@@ -291,10 +340,36 @@ export function SubscriptionPage() {
         </section>
       )}
 
-      {/* ---- Invoices ---- */}
-      {details && details.invoices.length > 0 && (
+      {/* ---- The billing address: Stripe's, on the customer and its cards; seen and changed here ---- */}
+      {billed && (
+        <section className={pStyles.section}>
+          <div className={styles.sectionHead}>
+            <h3 className={pStyles.sectionTitle}>{t('billing.manage.addressTitle')}</h3>
+          </div>
+          {details === null ? (
+            <SpaceLoader size="small" label={t('billing.manage.loading')} />
+          ) : details.address ? (
+            <address className={styles.addressCard}>{addressLines(details.address).map((line) => <span key={line}>{line}</span>)}</address>
+          ) : (
+            <p className={pStyles.hint}>{t('billing.manage.noAddress')}</p>
+          )}
+          <div className={pStyles.chipRow}>
+            <button type="button" className={styles.secondary} disabled={details === null} onClick={() => setEditingAddress(true)}>
+              {details?.address ? t('billing.manage.addressEdit') : t('billing.manage.addressAdd')}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ---- Invoices: always there for a plan of Stripe's, empty until the first charge (the owner, 2026-11-26) ---- */}
+      {(billed || (details?.invoices.length ?? 0) > 0) && (
         <section className={pStyles.section}>
           <h3 className={pStyles.sectionTitle}>{t('billing.manage.invoicesTitle')}</h3>
+          {details === null ? (
+            <SpaceLoader size="small" label={t('billing.manage.loading')} />
+          ) : details.invoices.length === 0 ? (
+            <p className={pStyles.hint}>{t('billing.manage.noInvoices')}</p>
+          ) : (
           <ul className={styles.invoiceList}>
             {details.invoices.map((invoice) => (
               <li key={invoice.id}>
@@ -327,6 +402,7 @@ export function SubscriptionPage() {
               </li>
             ))}
           </ul>
+          )}
         </section>
       )}
 
@@ -363,6 +439,33 @@ export function SubscriptionPage() {
             if (overdue) void billingApi.me(token).then(setState).catch(() => undefined);
           }}
         />
+      )}
+      {editingAddress && details && (
+        <AddressDialog
+          token={token}
+          address={details.address ?? null}
+          onClose={() => setEditingAddress(false)}
+          onDone={(next) => {
+            setDetails(next);
+            setNote({ ok: true, text: t('billing.manage.addressSaved') });
+          }}
+        />
+      )}
+      {/* The new child's form, opened by a free seat — the same window as the cabinet's «Додати дитину». */}
+      <ChildManager formOnly addSignal={fillSeat} />
+      {childToRemove && (
+        <Dialog title={t('billing.seats.removeTitle', { name: childToRemove.profile.name })} locked={removingChild} onClose={() => setChildToRemove(null)}>
+          <p className={styles.dialogText}>{t('billing.seats.removeText')}</p>
+          <div className={styles.dialogActions}>
+            <button type="button" className={styles.secondary} disabled={removingChild} onClick={() => setChildToRemove(null)}>
+              {t('billing.seats.keep')}
+            </button>
+            <button type="button" className={styles.danger} disabled={removingChild} onClick={() => void deleteChild(childToRemove)}>
+              {removingChild && <Spinner />}
+              {t('billing.seats.removeYes')}
+            </button>
+          </div>
+        </Dialog>
       )}
       {changing && <ChangePlanDialog onClose={() => setChanging(false)} />}
       {cancelling && <ChangePlanDialog start="cancel" onClose={() => setCancelling(false)} />}
@@ -432,6 +535,27 @@ export function SubscriptionPage() {
 /** «Visa •••• 4242» — a card as the parent knows it, never its number. */
 function cardName(card: BillingCard): string {
   return `${card.brand.charAt(0).toUpperCase()}${card.brand.slice(1)} •••• ${card.last4}`;
+}
+
+/** The address as it is written on an envelope: the name, the street, the town with its code, the country. */
+function addressLines(address: BillingAddress): string[] {
+  const country = address.country ? countryName(address.country) : null;
+  return [
+    address.name,
+    address.line1,
+    address.line2,
+    [address.postalCode, address.city].filter(Boolean).join(' ') || null,
+    address.state,
+    country,
+  ].filter((line): line is string => Boolean(line));
+}
+
+function countryName(code: string): string {
+  try {
+    return new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
 }
 
 /** «03/27». */

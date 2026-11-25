@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { MAX_CHILDREN, formatPrice, paidPlan, priceOf, type Period } from '@pulsar/plans';
 import type { Catalog } from '@pulsar/plans';
 import { ApiError, billingApi, type ChildrenQuote, type PlanState } from '@/core/account/api/client';
-import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import { Spinner } from '@/components/ui/Spinner';
 import { useLang, useT } from '@/core/translator';
 import { Dialog } from './Dialog';
 import styles from './Paywall.module.css';
 
-type Stage = 'pick' | 'loading' | 'review' | 'done';
+type Stage = 'pick' | 'review' | 'done';
 
 /**
  * Adding children to the paid plan, in two windows. First the parent chooses
@@ -15,6 +15,9 @@ type Stage = 'pick' | 'loading' | 'review' | 'done';
  * for the days left — nothing in a trial) is shown and only the parent's
  * approval charges it. The amount shown is sent back with the approval: if it
  * is no longer what Stripe would charge, the server refuses and it is shown anew.
+ * Each wait turns a spinner on the button that was pressed — «Додати» while the
+ * sum is counted, «Підтвердити й сплатити» while Stripe charges —, never a loader
+ * over the window (the owner, 2026-11-26).
  */
 export function AddChildrenDialog({ token, current, period, region, catalog, minAdd = 1, onClose, onDone }: {
   token: string;
@@ -37,6 +40,8 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
   const [quote, setQuote] = useState<ChildrenQuote | null>(null);
   const [charged, setCharged] = useState(0);
   const [busy, setBusy] = useState(false);
+  /** The sum is being counted: «Додати» spins and the window stays as it is. */
+  const [counting, setCounting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const kids = (count: number) => t('billing.kids', { count });
@@ -48,7 +53,7 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
   const extra = paid && region ? priceOf(paid.extraChild, region, period) : undefined;
 
   const review = async (notice?: string) => {
-    setStage('loading');
+    setCounting(true);
     setError(null);
     try {
       setQuote(await billingApi.previewChildren(token, add));
@@ -57,6 +62,8 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
     } catch (err) {
       setError(words(err));
       setStage('pick');
+    } finally {
+      setCounting(false);
     }
   };
 
@@ -98,14 +105,6 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
     );
   }
 
-  if (stage === 'loading') {
-    return (
-      <Dialog title={t('billing.add.title')} locked onClose={onClose}>
-        <SpaceLoader size="small" label={t('billing.add.loading')} />
-      </Dialog>
-    );
-  }
-
   if (stage === 'review' && quote) {
     const due = quote.amount > 0;
     return (
@@ -128,8 +127,9 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
           <button type="button" className={styles.secondary} disabled={busy} onClick={() => setStage('pick')}>
             {t('billing.add.back')}
           </button>
-          <button type="button" className={styles.primary} disabled={busy} onClick={() => void approve()}>
-            {busy ? t(due ? 'billing.add.paying' : 'billing.add.saving') : due ? t('billing.add.confirm', { amount: money(quote.amount, quote.currency) }) : t('billing.add.confirmTrial')}
+          <button type="button" className={styles.primary} disabled={busy || counting} onClick={() => void approve()}>
+            {(busy || counting) && <Spinner label={t(counting ? 'billing.add.loading' : due ? 'billing.add.paying' : 'billing.add.saving')} />}
+            {due ? t('billing.add.confirm', { amount: money(quote.amount, quote.currency) }) : t('billing.add.confirmTrial')}
           </button>
         </div>
       </Dialog>
@@ -137,7 +137,7 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
   }
 
   return (
-    <Dialog title={t('billing.add.title')} onClose={onClose}>
+    <Dialog title={t('billing.add.title')} locked={counting} onClose={onClose}>
       <p className={styles.dialogText}>{t('billing.add.pickHint')}</p>
       <div className={styles.childrenPick}>
         <span>{t('billing.add.now', { kids: kids(current) })}</span>
@@ -159,10 +159,11 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
       )}
       {error && <p className={styles.error}>{error}</p>}
       <div className={styles.dialogActions}>
-        <button type="button" className={styles.secondary} onClick={onClose}>
+        <button type="button" className={styles.secondary} disabled={counting} onClick={onClose}>
           {t('billing.dialog.cancel')}
         </button>
-        <button type="button" className={styles.primary} disabled={room < 1} onClick={() => void review()}>
+        <button type="button" className={styles.primary} disabled={room < 1 || counting} onClick={() => void review()}>
+          {counting && <Spinner label={t('billing.add.loading')} />}
           {t('billing.add.submit')}
         </button>
       </div>

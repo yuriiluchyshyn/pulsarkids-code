@@ -1658,3 +1658,21 @@ a.btn {
     display: inline;
   }
 }
+
+/* ---- Every button of the admin panel answers the mouse (the owner, 2026-11-26) ----
+   A small lift and a press, by `transform` alone (browser-support.md); `:hover` only for a pointer that hovers. */
+.shell button,
+.shell a.btn,
+.shell a.btnPrimary {
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+@media (hover: hover) {
+  .shell button:not(:disabled):hover,
+  .shell a.btn:hover,
+  .shell a.btnPrimary:hover {
+    transform: translateY(-1px);
+  }
+}
+.shell button:not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+}

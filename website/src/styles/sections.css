@@ -292,26 +292,28 @@ footer {
 .faq-item[open] summary::after {
   transform: rotate(225deg);
 }
-/* The answer slides open: its height where the browser can animate it (interpolate-size), its opacity everywhere. */
-.faq-item {
-  interpolate-size: allow-keywords;
-}
-.faq-item::details-content {
-  block-size: 0;
-  overflow: hidden;
-  transition:
-    block-size 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-    content-visibility 0.28s allow-discrete;
-}
-.faq-item[open]::details-content {
-  block-size: auto;
-}
-.faq-item p {
-  opacity: 0;
-  transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-}
+/* The answer slides open and shut: the card's height is animated by `scripts/disclosure.ts` (in every browser, iOS
+   Safari too); here the answer fades in as it opens and out as it shuts (`.closing`), the chevron turning with it. */
 .faq-item[open] p {
-  opacity: 1;
+  animation: faq-answer-in 0.32s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+.faq-item.closing p {
+  opacity: 0;
+  transition: opacity 0.2s ease-in;
+}
+.faq-item.closing summary::after {
+  transform: rotate(45deg);
+}
+@keyframes faq-answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-item[open] p {
+    animation: none;
+  }
 }
 /* The questions page: a search box and chips of topics over the list. */
 .faq-tools {

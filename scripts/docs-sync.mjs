@@ -183,7 +183,7 @@ async function login() {
 const RETRIES = [2_000, 5_000, 15_000]; // ms to wait before asking again after 429 / 5xx / no answer
 const REQUEST_TIMEOUT_MS = 90_000; // one Drive request, an upload included
 
-async function drive(method, url, { query, json, body, headers, raw } = {}) {
+async function drive(method, url, { query, json, body, headers, raw, timeoutMs = REQUEST_TIMEOUT_MS, label, retryTimeout = true } = {}) {
   const u = new URL(url);
   for (const [k, v] of Object.entries({ supportsAllDrives: 'true', ...query })) u.searchParams.set(k, v);
   // Google answers 429 / 5xx now and then (a big Google Doc to convert, too many requests): wait and ask again.
@@ -196,14 +196,23 @@ async function drive(method, url, { query, json, body, headers, raw } = {}) {
         method,
         headers: { authorization: `Bearer ${await token()}`, ...(json ? { 'content-type': 'application/json' } : {}), ...headers },
         body: json ? JSON.stringify(json) : body,
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (e) {
-      if (e instanceof NoLogin || attempt === RETRIES.length) throw new Error(`Drive ${method} ${u.pathname}: ${e.name === 'TimeoutError' ? `немає відповіді ${REQUEST_TIMEOUT_MS / 1000} с` : e.message}`);
+      const why = e.name === 'TimeoutError' ? `немає відповіді ${timeoutMs / 1000} с` : (e.cause?.code ?? e.message);
+      // A timed-out upload may still be finished by Google: the caller checks instead of sending it again.
+      if (e instanceof NoLogin || attempt === RETRIES.length || (e.name === 'TimeoutError' && !retryTimeout)) {
+        const err = new Error(`Drive ${method} ${u.pathname}: ${why}`);
+        err.timeout = e.name === 'TimeoutError';
+        throw err;
+      }
+      // Said at once, not after every retry has run out (2026-11-26: six silent minutes before the error).
+      if (label) console.log(`\n  ⚠️  ${label}: ${why} — спроба ${attempt + 2} з ${RETRIES.length + 1} за ${RETRIES[attempt] / 1000} с`);
       await new Promise((r) => setTimeout(r, RETRIES[attempt]));
       continue;
     }
     if (!(res.status === 429 || res.status >= 500) || attempt === RETRIES.length) break;
+    if (label) console.log(`\n  ⚠️  ${label}: Google відповів ${res.status} — спроба ${attempt + 2} з ${RETRIES.length + 1} за ${RETRIES[attempt] / 1000} с`);
     await new Promise((r) => setTimeout(r, RETRIES[attempt]));
   }
   if (!res.ok) {
@@ -550,13 +559,13 @@ async function pushMirror(mirror, folderId) {
       }
       if (have) {
         const { body, headers } = multipart({ appProperties: props }, buf, type);
-        await drive('PATCH', `${UPLOAD}/files/${have.id}`, { query: { uploadType: 'multipart', fields: 'id' }, body, headers });
+        await drive('PATCH', `${UPLOAD}/files/${have.id}`, { query: { uploadType: 'multipart', fields: 'id' }, body, headers, label: `${mirror.name}/${rel}` });
         updated++;
       } else {
         const name = asDoc ? path.posix.basename(rel).replace(/\.md$/i, '') : path.posix.basename(rel);
         const meta = { name, parents: [parent], appProperties: props, ...(asDoc ? { mimeType: GDOC } : {}) };
         const { body, headers } = multipart(meta, buf, type);
-        await drive('POST', `${UPLOAD}/files`, { query: { uploadType: 'multipart', fields: 'id' }, body, headers });
+        await drive('POST', `${UPLOAD}/files`, { query: { uploadType: 'multipart', fields: 'id' }, body, headers, label: `${mirror.name}/${rel}` });
         created++;
       }
     } catch (e) {
@@ -625,6 +634,45 @@ function committedNotebooks(notebooks, partFile, partTitle) {
   });
 }
 
+const NOTEBOOK_TIMEOUT_MS = 300_000; // Google turns a big Markdown into a Google Doc slowly: 1 MB took over 90 s
+const NOTEBOOK_SETTLE = [15_000, 30_000, 60_000]; // after a timeout: look whether Google finished it anyway
+
+/** One notebook part → its Google Doc. Says what it sends and how it went, every line at once. */
+async function sendNotebook({ root, old, title, buf, props, key }) {
+  const size = `${(buf.length / 1024 / 1024).toFixed(1)} МБ`;
+  const label = `«${title}» (${size})`;
+  const t0 = Date.now();
+  if (!HOOK) console.log(`  → надсилаю ${label}…`);
+  const opts = { query: { uploadType: 'multipart', fields: 'id' }, timeoutMs: NOTEBOOK_TIMEOUT_MS, label, retryTimeout: false };
+  try {
+    if (old) {
+      const { body, headers } = multipart({ name: title, appProperties: props }, buf, 'text/markdown');
+      await drive('PATCH', `${UPLOAD}/files/${old.id}`, { ...opts, body, headers });
+    } else {
+      const { body, headers } = multipart({ name: title, parents: [root], mimeType: GDOC, appProperties: props }, buf, 'text/markdown');
+      await drive('POST', `${UPLOAD}/files`, { ...opts, body, headers });
+    }
+  } catch (e) {
+    if (!e.timeout) {
+      console.log(`  ✗ ${label}: ${e.message.split('\n')[0]}`);
+      throw e;
+    }
+    // The connection timed out, but Google may still be converting: the Doc carries our md5 once it is done.
+    console.log(`  ⚠️  ${label}: Google не відповів за ${NOTEBOOK_TIMEOUT_MS / 1000} с — перевіряю, чи файл таки оновився…`);
+    for (const wait of NOTEBOOK_SETTLE) {
+      await new Promise((r) => setTimeout(r, wait));
+      const now = await list(`'${root}' in parents and trashed=false and appProperties has { key='part' and value='${esc(key)}' }`);
+      if (now.some((f) => f.appProperties?.md5 === props.md5)) {
+        if (!HOOK) console.log(`  ✓ ${label}: на Диску, Google дописав його сам · ${clock(Date.now() - t0)}`);
+        return;
+      }
+    }
+    console.log(`  ✗ ${label}: не завантажено — Google не відповів за ${NOTEBOOK_TIMEOUT_MS / 1000} с і файл на Диску старий`);
+    throw new Error(`«${title}» (${size}): Google не відповів за ${NOTEBOOK_TIMEOUT_MS / 1000} с, файл на Диску не оновився — запустіть ще раз: node scripts/docs-sync.mjs push`);
+  }
+  if (!HOOK) console.log(`  ✓ ${label} · ${clock(Date.now() - t0)}`);
+}
+
 async function pushNotebooks(root) {
   // Built fresh (and split into _2, _3… by docs-notebook.mjs), so Drive never gets a stale one.
   const { writeAll, NOTEBOOKS, partFile, partTitle, markSynced, versionOf } = await import('./docs-notebook.mjs');
@@ -646,13 +694,7 @@ async function pushNotebooks(root) {
       const props = { pulsar: 'notebook', part: key, md5 };
       sent++;
       if (DRY) continue;
-      if (old) {
-        const { body, headers } = multipart({ name: title, appProperties: props }, buf, 'text/markdown');
-        await drive('PATCH', `${UPLOAD}/files/${old.id}`, { query: { uploadType: 'multipart', fields: 'id' }, body, headers });
-      } else {
-        const { body, headers } = multipart({ name: title, parents: [root], mimeType: GDOC, appProperties: props }, buf, 'text/markdown');
-        await drive('POST', `${UPLOAD}/files`, { query: { uploadType: 'multipart', fields: 'id' }, body, headers });
-      }
+      await sendNotebook({ root, old, title, buf, props, key });
     }
     // Every part of this notebook is on Drive now (an error above would have stopped here): the changelog says so.
     if (!DRY && files.length && markSynced(notebook, versionOf(files[0].text)) && !HOOK) {

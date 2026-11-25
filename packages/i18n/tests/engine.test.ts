@@ -19,6 +19,12 @@ test('the engine fills, pluralises by each language’s own rule, and falls back
   assert.equal(t('en', 'no.such.key'), 'no.such.key');
 });
 
+test('a value ending with a full stop before the sentence’s own gives one full stop («р..» — the owner, 2026-11-26)', () => {
+  const t = createTranslator<string>({ uk: { until: 'Пробний період триває до {date}. Далі — {next}.', mid: 'До {date}, потім ні.' } }, 'uk');
+  assert.equal(t('uk', 'until', { date: '2 грудня 2026 р.', next: 'Family' }), 'Пробний період триває до 2 грудня 2026 р. Далі — Family.');
+  assert.equal(t('uk', 'mid', { date: '2 грудня 2026 р.' }), 'До 2 грудня 2026 р., потім ні.');
+  assert.equal(t('uk', 'until', { date: '2 December 2026', next: 'X' }), 'Пробний період триває до 2 December 2026. Далі — X.');
+});
 test('the languages are whatever the dictionaries are — the engine has no list of its own', () => {
   const t = createTranslator<'bye', 'de' | 'fr'>({ de: { bye: 'Tschüss' }, fr: {} }, 'de');
   assert.equal(t('fr', 'bye'), 'Tschüss');

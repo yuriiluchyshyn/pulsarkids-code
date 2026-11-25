@@ -40,8 +40,8 @@ import lombok.NoArgsConstructor;
  *                        promotion code is given: `intro_coupon_month=FIRST_MONTH_30` — the first month −30 %. Shown on
  *                        the cards as `intro.<period>` ({ percent, months }); a coupon Stripe has not valid is left out
  *   retention_coupon_<period>  a Stripe coupon offered to a family about to cancel a subscription of that period, once
- *                        per subscription — `retention_coupon_month=RETENTION_25_ONCE` (the next month −25 %),
- *                        `retention_coupon_year=RETENTION_20_ONCE` (the next year −20 %). Shown as `retention.<period>`
+ *                        per subscription — `RETENTION_30_ONCE` for both periods (the next payment −30 %, the owner,
+ *                        2026-11-26). Shown as `retention.<period>`
  *
  * A price's metadata says whose it is:
  *

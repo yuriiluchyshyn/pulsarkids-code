@@ -4,6 +4,8 @@
  * browser's own voice; a new tap cuts the one before). The question itself is the accordion's control: it only
  * opens and closes.
  */
+import { wireQuestions } from './disclosure.ts';
+
 const VOICE: Record<string, string> = { uk: 'uk-UA', en: 'en-GB', pl: 'pl-PL' };
 
 function wireReading(): void {
@@ -53,6 +55,7 @@ function wireFilter(): void {
 }
 
 export function wireFaq(): void {
+  wireQuestions();
   wireReading();
   wireFilter();
 }

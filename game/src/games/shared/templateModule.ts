@@ -193,9 +193,9 @@ export function defineTemplateModule(def: TemplateModuleDef): LearningModule {
       const g = game(subId);
       return g ? new Set(g.pool(step, { subCategoryId: subId, step }).map(taskKey)).size : 0;
     },
-    taskKeysAt: (subId, step) => {
+    taskKeysAt: (subId, step, country) => {
       const g = game(subId);
-      return g ? g.pool(step, { subCategoryId: subId, step }).map(taskKey) : [];
+      return g ? g.pool(step, { subCategoryId: subId, step, country }).map(taskKey) : [];
     },
     getIntro: (subId, _theme, step, lang) => {
       const g = game(subId);

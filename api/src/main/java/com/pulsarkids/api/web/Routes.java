@@ -26,6 +26,8 @@ public final class Routes {
   public static final String BILLING_CHILDREN_PREVIEW = "/api/billing/children/preview";
   public static final String BILLING_DETAILS = "/api/billing/details";
   public static final String BILLING_CARDS = "/api/billing/cards";
+  /** The billing address of the account (on its Stripe customer and its cards). */
+  public static final String BILLING_ADDRESS = "/api/billing/address";
   public static final String BILLING_ME = "/api/billing/me";
   public static final String BILLING_PORTAL = "/api/billing/portal";
   public static final String BILLING_SUBSCRIPTION = "/api/billing/subscription";

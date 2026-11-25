@@ -2911,7 +2911,7 @@
      2
     ],
     "kind": "path",
-    "steps": 62,
+    "steps": 61,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_SORTER_BINS",
@@ -3004,43 +3004,43 @@
       ]
      },
      {
-      "step": 62,
+      "step": 61,
       "prompt": "Who is the odd one out? All the others are neighbors: they live in the same natural zone.",
       "cards": [
        {
-        "emoji": "🐹",
-        "label": "Lemming"
-       },
-       {
-        "emoji": "🦭",
-        "label": "Seal"
-       },
-       {
-        "emoji": "🐇",
-        "label": "Arctic hare"
-       },
-       {
-        "emoji": "🐻‍❄️",
-        "label": "Polar bear"
-       },
-       {
-        "emoji": "🪿",
-        "label": "Snow goose"
+        "emoji": "🦘",
+        "label": "Kangaroo"
        },
        {
         "emoji": "🐆",
         "label": "Snow leopard",
         "right": true
+       },
+       {
+        "emoji": "🐃",
+        "label": "Buffalo"
+       },
+       {
+        "emoji": "🦁",
+        "label": "Lion"
+       },
+       {
+        "emoji": "🦏",
+        "label": "Rhinoceros"
+       },
+       {
+        "emoji": "🦩",
+        "label": "Flamingo"
        }
       ],
       "right": "🐆 Snow leopard",
       "answers": [
-       "🐹 Lemming",
-       "🦭 Seal",
-       "🐇 Arctic hare",
-       "🐻‍❄️ Polar bear",
-       "🪿 Snow goose",
-       "🐆 Snow leopard"
+       "🦘 Kangaroo",
+       "🐆 Snow leopard",
+       "🐃 Buffalo",
+       "🦁 Lion",
+       "🦏 Rhinoceros",
+       "🦩 Flamingo"
       ]
      }
     ]
@@ -3821,7 +3821,7 @@
      2
     ],
     "kind": "path",
-    "steps": 100,
+    "steps": 196,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
@@ -3830,7 +3830,7 @@
      "UI_DRAG_MATCH",
      "UI_CHRONO_SEQUENCE"
     ],
-    "uniqueTasks": 579,
+    "uniqueTasks": 1306,
     "samples": [
      {
       "step": 1,
@@ -3856,73 +3856,67 @@
       ]
      },
      {
-      "step": 50,
-      "prompt": "Which box does the card “Raphael” go in?",
-      "picture": {
-       "emoji": "👼",
-       "label": "Raphael"
-      },
-      "cards": [
-       {
-        "emoji": "🔬",
-        "label": "Scientists and inventors"
-       },
-       {
-        "emoji": "🎨",
-        "label": "Artists, musicians and writers",
-        "right": true
-       },
-       {
-        "emoji": "🧭",
-        "label": "Explorers and travellers"
-       },
-       {
-        "emoji": "🏛️",
-        "label": "Rulers and thinkers"
-       }
-      ],
-      "board": [
-       "🔬 Scientists and inventors",
-       "🧭 Explorers and travellers",
-       "🏛️ Rulers and thinkers"
-      ]
-     },
-     {
-      "step": 100,
-      "prompt": "Match each great figure with what they are famous for",
+      "step": 98,
+      "prompt": "Place these great people on the timeline from earliest to closest to our time",
       "cards": [
        {
         "emoji": "🧸",
         "label": "Maria Montessori"
        },
        {
-        "emoji": "🌎",
-        "label": "Amerigo Vespucci"
+        "emoji": "🎭",
+        "label": "William Shakespeare"
        },
        {
-        "emoji": "🏛️",
-        "label": "Julius Caesar"
-       }
-      ],
-      "targets": [
-       {
-        "emoji": "🌿",
-        "label": "a ruler of Ancient Rome"
-       },
-       {
-        "emoji": "🌎",
-        "label": "the continent of America, named after him"
-       },
-       {
-        "emoji": "🧸",
-        "label": "schools where children learn by themselves"
+        "emoji": "📜",
+        "label": "Aristotle"
        }
       ],
       "board": [
-       "🧸 Maria Montessori",
-       "🌎 Amerigo Vespucci",
-       "🏛️ Julius Caesar",
-       "🌿 a ruler of Ancient Rome"
+       "📜 Aristotle",
+       "🎭 William Shakespeare",
+       "🧸 Maria Montessori"
+      ]
+     },
+     {
+      "step": 196,
+      "prompt": "Whose is this: “A rose under a glass dome”?",
+      "cards": [
+       {
+        "emoji": "🎻",
+        "label": "Antonio Vivaldi"
+       },
+       {
+        "emoji": "🌹",
+        "label": "Antoine de Saint-Exupéry",
+        "right": true
+       },
+       {
+        "emoji": "🍯",
+        "label": "A. A. Milne"
+       },
+       {
+        "emoji": "👑",
+        "label": "Queen Victoria"
+       },
+       {
+        "emoji": "🎼",
+        "image": "/people/mozart.webp",
+        "label": "Wolfgang Amadeus Mozart"
+       },
+       {
+        "emoji": "🦢",
+        "label": "Queen Elizabeth I"
+       }
+      ],
+      "right": "🌹 Antoine de Saint-Exupéry",
+      "answers": [
+       "🎻 Antonio Vivaldi",
+       "🌹 Antoine de Saint-Exupéry",
+       "🍯 A. A. Milne",
+       "👑 Queen Victoria",
+       "🎼 Wolfgang Amadeus Mozart",
+       "🦢 Queen Elizabeth I"
       ]
      }
     ]
@@ -3940,7 +3934,7 @@
      2
     ],
     "kind": "path",
-    "steps": 76,
+    "steps": 143,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
@@ -3950,7 +3944,7 @@
      "UI_CHRONO_SEQUENCE",
      "UI_SORTER_BINS"
     ],
-    "uniqueTasks": 395,
+    "uniqueTasks": 818,
     "samples": [
      {
       "step": 1,
@@ -3987,42 +3981,83 @@
       ]
      },
      {
-      "step": 38,
-      "prompt": "Open the inventor’s case: which invention do these three clues point to?",
-      "board": [
-       "📸 A camera in your pocket",
-       "🌾 The watermill",
-       "🚜 The tractor",
-       "📱 The touchscreen smartphone",
-       "⚙️ The steam engine",
-       "🫧 The electric washing machine",
-       "🌦️ The barometer",
-       "🚇 The underground railway",
-       "🔋 The battery",
-       "📠 The telegraph"
-      ]
-     },
-     {
-      "step": 76,
-      "prompt": "Place the inventions on the timeline from the earliest to the latest",
+      "step": 72,
+      "prompt": "What does this clue point to: “Three great pyramids”?",
       "cards": [
+       {
+        "emoji": "🔬",
+        "label": "The microscope"
+       },
+       {
+        "emoji": "🔺",
+        "label": "The Pyramids of Giza",
+        "right": true
+       },
+       {
+        "emoji": "🏺",
+        "label": "The potter’s wheel"
+       },
+       {
+        "emoji": "📷",
+        "label": "Photography"
+       },
+       {
+        "emoji": "📀",
+        "label": "The phonograph"
+       },
        {
         "emoji": "🧭",
         "label": "The compass"
-       },
-       {
-        "emoji": "🍽️",
-        "label": "The dishwasher"
-       },
-       {
-        "emoji": "📜",
-        "label": "Papyrus"
        }
       ],
-      "board": [
-       "📜 Papyrus",
-       "🧭 The compass",
-       "🍽️ The dishwasher"
+      "right": "🔺 The Pyramids of Giza",
+      "answers": [
+       "🔬 The microscope",
+       "🔺 The Pyramids of Giza",
+       "🏺 The potter’s wheel",
+       "📷 Photography",
+       "📀 The phonograph",
+       "🧭 The compass"
+      ]
+     },
+     {
+      "step": 143,
+      "prompt": "What does this clue point to: “A dummy head in front of a camera”?",
+      "cards": [
+       {
+        "emoji": "🛥️",
+        "label": "The submarine"
+       },
+       {
+        "emoji": "🏺",
+        "label": "Porcelain"
+       },
+       {
+        "emoji": "🔴",
+        "label": "The laser"
+       },
+       {
+        "emoji": "☀️",
+        "label": "The solar cell"
+       },
+       {
+        "emoji": "📺",
+        "label": "Television",
+        "right": true
+       },
+       {
+        "emoji": "🕌",
+        "label": "The Taj Mahal"
+       }
+      ],
+      "right": "📺 Television",
+      "answers": [
+       "🛥️ The submarine",
+       "🏺 Porcelain",
+       "🔴 The laser",
+       "☀️ The solar cell",
+       "📺 Television",
+       "🕌 The Taj Mahal"
       ]
      }
     ]
@@ -4040,7 +4075,7 @@
      2
     ],
     "kind": "path",
-    "steps": 26,
+    "steps": 96,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
@@ -4092,77 +4127,83 @@
       ]
      },
      {
-      "step": 13,
-      "prompt": "Open the traveller’s case: whose are these three things?",
+      "step": 48,
+      "prompt": "Match each person with what they are famous for",
+      "cards": [
+       {
+        "emoji": "🏝️",
+        "label": "Dmytro Vyshnevetsky (Baida)"
+       },
+       {
+        "emoji": "⛪",
+        "label": "Volodymyr the Great"
+       },
+       {
+        "emoji": "⬛",
+        "label": "Kazimir Malevich"
+       }
+      ],
+      "targets": [
+       {
+        "emoji": "🏝️",
+        "label": "the first Sich on the island of Mala Khortytsia"
+       },
+       {
+        "emoji": "⛪",
+        "label": "the baptism of Rus"
+       },
+       {
+        "emoji": "⬛",
+        "label": "the painting Black Square"
+       }
+      ],
       "board": [
-       "👑 A crown from 1253",
-       "🏰 The town of Kholm",
-       "⚖️ Pylyp Orlyk",
-       "🚁 Igor Sikorsky",
-       "🛰️ Serhii Korolov",
-       "📜 Nestor the Chronicler",
-       "💵 Ivan Mazepa",
-       "🏛️ Mykhailo Hrushevsky",
-       "🎤 Solomiya Krushelnytska",
-       "🦁 Danylo of Halych",
-       "🐲 Maria Prymachenko"
+       "🏝️ Dmytro Vyshnevetsky (Baida)",
+       "⛪ Volodymyr the Great",
+       "⬛ Kazimir Malevich",
+       "⛪ the baptism of Rus",
+       "⬛ the painting Black Square"
       ]
      },
      {
-      "step": 26,
-      "prompt": "Who is this about: poems and the verse novel Marusia Churai?",
+      "step": 96,
+      "prompt": "Whose is this: “A swan, a pike and a crayfish pulling a cart”?",
       "cards": [
        {
-        "emoji": "🦠",
-        "label": "Ilya Mechnikov"
+        "emoji": "🚀",
+        "image": "/people/kadeniuk.webp",
+        "label": "Leonid Kadenyuk"
        },
        {
-        "emoji": "✒️",
-        "label": "Lina Kostenko",
-        "right": true
-       },
-       {
-        "emoji": "🌍",
-        "label": "Volodymyr Vernadsky"
-       },
-       {
-        "emoji": "❤️",
-        "image": "/people/amosov.webp",
-        "label": "Mykola Amosov"
+        "emoji": "💪",
+        "label": "Ivan Piddubnyi"
        },
        {
         "emoji": "🌉",
         "label": "Yevhen Paton"
        },
        {
-        "emoji": "🔔",
-        "image": "/people/leontovych.webp",
-        "label": "Mykola Leontovych"
+        "emoji": "📝",
+        "label": "Pavlo Chubynskyi"
        },
        {
-        "emoji": "💡",
-        "label": "Ivan Puluj"
+        "emoji": "🦊",
+        "label": "Leonid Hlibov",
+        "right": true
        },
        {
-        "emoji": "🌲",
-        "label": "Mykhailo Kotsiubynsky"
-       },
-       {
-        "emoji": "🎬",
-        "label": "Oleksandr Dovzhenko"
+        "emoji": "💵",
+        "label": "Ivan Mazepa"
        }
       ],
-      "right": "✒️ Lina Kostenko",
+      "right": "🦊 Leonid Hlibov",
       "answers": [
-       "🦠 Ilya Mechnikov",
-       "✒️ Lina Kostenko",
-       "🌍 Volodymyr Vernadsky",
-       "❤️ Mykola Amosov",
+       "🚀 Leonid Kadenyuk",
+       "💪 Ivan Piddubnyi",
        "🌉 Yevhen Paton",
-       "🔔 Mykola Leontovych",
-       "💡 Ivan Puluj",
-       "🌲 Mykhailo Kotsiubynsky",
-       "🎬 Oleksandr Dovzhenko"
+       "📝 Pavlo Chubynskyi",
+       "🦊 Leonid Hlibov",
+       "💵 Ivan Mazepa"
       ]
      }
     ]
@@ -4180,7 +4221,7 @@
      2
     ],
     "kind": "path",
-    "steps": 10,
+    "steps": 88,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
@@ -4226,17 +4267,53 @@
       "right": "🧑‍🔬 Ignacy Łukasiewicz and Jan Zeh"
      },
      {
-      "step": 5,
-      "prompt": "Which box does the card “The Ruslan aeroplane” go in?",
+      "step": 44,
+      "prompt": "Who created “Mriya,” the biggest airplane in the world?",
       "picture": {
-       "emoji": "🛬",
-       "label": "The Ruslan aeroplane"
+       "emoji": "✈️",
+       "image": "/things/inv_mriya.webp",
+       "caption": "The airplane “Mriya”"
+      },
+      "cards": [
+       {
+        "label": "Antonov’s engineers",
+        "right": true
+       },
+       {
+        "emoji": "🧑‍🔬",
+        "image": "/people/sikorsky.webp",
+        "label": "Igor Sikorsky"
+       },
+       {
+        "emoji": "🧑‍🔬",
+        "image": "/people/paton.webp",
+        "label": "Yevhen Paton"
+       },
+       {
+        "emoji": "🧑‍🔬",
+        "image": "/people/pulyui.webp",
+        "label": "Ivan Puluj"
+       }
+      ],
+      "right": "Antonov’s engineers",
+      "answers": [
+       "Antonov’s engineers",
+       "🧑‍🔬 Igor Sikorsky",
+       "🧑‍🔬 Yevhen Paton",
+       "🧑‍🔬 Ivan Puluj"
+      ]
+     },
+     {
+      "step": 88,
+      "prompt": "Which box does the card “The Kyiv TV Tower” go in?",
+      "picture": {
+       "emoji": "📡",
+       "label": "The Kyiv TV Tower"
       },
       "cards": [
        {
         "emoji": "🚗",
-        "label": "Transport and travel",
-        "right": true
+        "label": "Transport and travel"
        },
        {
         "emoji": "📞",
@@ -4249,47 +4326,19 @@
        {
         "emoji": "🏠",
         "label": "Home, everyday life and fun"
+       },
+       {
+        "emoji": "🏛️",
+        "label": "Buildings and wonders",
+        "right": true
        }
       ],
       "board": [
        "🚗 Transport and travel",
        "📞 Communication and knowledge",
        "🔬 Science and medicine",
-       "🏠 Home, everyday life and fun"
-      ]
-     },
-     {
-      "step": 10,
-      "prompt": "What did Serhii Korolov create?",
-      "cards": [
-       {
-        "emoji": "🩻",
-        "image": "/things/inv_xray.webp",
-        "label": "X-rays"
-       },
-       {
-        "emoji": "⚡",
-        "image": "/things/inv_welding.webp",
-        "label": "Fast welding of metal"
-       },
-       {
-        "emoji": "🚋",
-        "image": "/things/inv_tram.webp",
-        "label": "Electric streetcar"
-       },
-       {
-        "emoji": "🚀",
-        "image": "/things/inv_rocket.webp",
-        "label": "Space rocket",
-        "right": true
-       }
-      ],
-      "right": "🚀 Space rocket",
-      "answers": [
-       "🩻 X-rays",
-       "⚡ Fast welding of metal",
-       "🚋 Electric streetcar",
-       "🚀 Space rocket"
+       "🏠 Home, everyday life and fun",
+       "🏛️ Buildings and wonders"
       ]
      }
     ]

@@ -1,9 +1,8 @@
 import type { WorldPlanetId } from '../world.ts';
-
 /**
  * The words of «Мій світ» in a language other than Ukrainian. The Ukrainian
- * ones are the content itself (`planetFacts.ts`, `stations.ts`); a language lays its own over them by position: the n-th
- * fact, the n-th station,. A story that is the
+ * ones are the content itself (`planetFacts.ts`, `stations.ts`); a language
+ * lays its own over them: the n-th fact by position, a station by its id. A story that is the
  * language's own rather than a translation (Kadeniuk / Hermaszewski) is marked
  * `own` at the same place in every language (`core/language/marks.ts`).
  *
@@ -14,6 +13,6 @@ export interface WorldWords {
   galaxy: string;
   spaceport: string;
   facts: Record<WorldPlanetId, readonly string[]>;
-  /** Ten stations a planet: `[name, what it is]`. */
-  stations: Record<WorldPlanetId, readonly (readonly [string, string])[]>;
+  /** The stations of a planet by id (`galaxies/`): what it is called and what it is for. */
+  stations: Readonly<Record<string, Readonly<Record<string, { name: string; about: string }>>>>;
 }

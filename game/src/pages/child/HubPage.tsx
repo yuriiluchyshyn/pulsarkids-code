@@ -21,7 +21,7 @@ import { galaxyKey } from '@/core/game/galaxies';
 import { gameState, openingDay, useAvailability, useGalaxies } from '@/core/app/availability';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { CoachTips } from '@/components/coach/CoachTips';
 import { DemoBanner } from '@/components/demo/DemoBanner';
@@ -67,7 +67,7 @@ export function HubPage() {
   const setGroups = useHubState((s) => s.setGroups);
   const hiddenGames = useGameStore((s) => s.settings.hiddenGames);
   // The child's country: a game of one country's people is named for it, and not shown to a child of another.
-  const country = useGameStore((s) => s.settings.country ?? s.parentCountry ?? null);
+  const country = useGameStore(childCountryOf) ?? null;
   const [pathEntry, setPathEntry] = useState<CatalogEntry | null>(null);
 
   // Back from a game: bring its card into view (the cards fly in first). The

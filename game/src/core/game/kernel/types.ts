@@ -253,9 +253,22 @@ export interface SubCategory {
   /**
    * How many difficulty steps this adventure's path has. Different adventures
    * can be longer or shorter (e.g. mental arithmetic has many steps, fractions
-   * fewer). Defaults to DEFAULT_STEPS when omitted.
+   * fewer). Defaults to DEFAULT_STEPS when omitted. Worked out from the game's content (the last step that brings new
+   * tasks), never typed in by hand: `npm run check:content` fails a path that ends before or after its content.
+   * For a game whose content differs by country it is the longest of them; read the child's through `stepsFor`.
    */
   steps?: number;
+  /**
+   * The learning steps for a child of `country` (lower case; undefined — none known), where the game's content differs
+   * by country (the people of the child's own country). Read through `contentSteps(sub, country)` / `subSteps(sub, country)`
+   * in `core/child/progress/path`, never directly. Absent: `steps` for every country.
+   */
+  stepsFor?: (country?: string) => number;
+  /**
+   * Learning steps at the end of the path that only mix what was already learned (a marathon of every flag), on
+   * purpose: the content check allows them past the last step that brings new tasks. Absent: none.
+   */
+  reviewSteps?: number;
 
   /**
    * How the game is entered from the Hub:
@@ -374,7 +387,7 @@ export interface LearningModule {
    * pool that is not cumulative (a clock's times, a table of letters per step)
    * is counted right that way, where `tasksAt` of the last step is not.
    */
-  taskKeysAt?: (subCategoryId: string, step: number) => string[];
+  taskKeysAt?: (subCategoryId: string, step: number, country?: string) => string[];
   /**
    * Whether `VisualHelper` has something to show for this task. Defaults to
    * true; lets one module mix games with and without a separate helper panel.

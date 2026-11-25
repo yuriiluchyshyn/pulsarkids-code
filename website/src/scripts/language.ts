@@ -6,6 +6,7 @@
 import { readLangChoice, rememberLangChoice } from '@pulsar/platform/browser';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../languages.ts';
 import { visitor } from './visitor.ts';
+import { closeMenu, wireMenuButtons } from './disclosure.ts';
 
 /**
  * The owner may offer only some languages in a country (the admin panel's
@@ -71,14 +72,16 @@ export function wireLanguageMenu(): void {
   void offerOnlyWhatIsHere();
 
   // The bar's menus (the languages, «Sign in», ☰ on a phone) close on a tap outside them; ☰ also on a tap on one of its links.
+  // Every way of closing one folds it away first (`disclosure.ts`).
   const menus = [...document.querySelectorAll<HTMLDetailsElement>('.langs, .signin, .menu')];
+  wireMenuButtons(menus);
   document.addEventListener('click', (e) => {
     const target = e.target as Element;
     menus.forEach((menu) => {
-      if (menu.open && (!menu.contains(target) || (menu.classList.contains('menu') && target.closest('a')))) menu.open = false;
+      if (menu.open && (!menu.contains(target) || (menu.classList.contains('menu') && target.closest('a')))) closeMenu(menu);
     });
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') menus.forEach((menu) => (menu.open = false));
+    if (e.key === 'Escape') menus.forEach(closeMenu);
   });
 }

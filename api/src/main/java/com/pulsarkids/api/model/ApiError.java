@@ -82,6 +82,8 @@ public enum ApiError {
   CHILDREN_IN_USE(409, "children_in_use"),
   CARD_NOT_FOUND(404, "card_not_found"),
   CARD_REQUIRED(409, "card_required"),
+  /** A billing address without its first line or a two-letter country, or with a part too long. */
+  INVALID_ADDRESS(400, "invalid_address"),
   CHILD_LIMIT(403, "child_limit"),
   PLAN_REQUIRED(403, "plan_required"),
   CHILDREN_BLOCKED(403, "children_blocked"),

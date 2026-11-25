@@ -19,7 +19,15 @@
         "rocket": "Rocket",
         "satellite": "Satellite",
         "ufo": "UFO",
-        "galaxy": "Galaxy"
+        "galaxy": "Galaxy",
+        "telescope": "Telescope",
+        "sun": "Sun",
+        "shootingstar": "Shooting Star",
+        "earth": "Earth",
+        "alien": "Alien",
+        "fullmoon": "Full Moon",
+        "robot": "Robot",
+        "brightstar": "Bright Star"
       }
     },
     "unicorns": {
@@ -41,7 +49,15 @@
         "stardust": "Stardust",
         "ring": "Magic Ring",
         "fairy": "Fairy",
-        "lolly": "Magic Lollipop"
+        "lolly": "Magic Lollipop",
+        "unicorn": "Unicorn",
+        "castle": "Castle",
+        "butterfly": "Butterfly",
+        "cupcake": "Cupcake",
+        "blossom": "Blossom",
+        "gem": "Gem",
+        "heart": "Heart",
+        "cloud": "Cloud"
       }
     },
     "cars": {
@@ -63,7 +79,15 @@
         "tire": "Wheel",
         "light": "Traffic Light",
         "medal": "Medal",
-        "fuel": "Turbo Fuel"
+        "fuel": "Turbo Fuel",
+        "racecar": "Race Car",
+        "truck": "Truck",
+        "bus": "Bus",
+        "motorbike": "Motorbike",
+        "tractor": "Tractor",
+        "key": "Car Key",
+        "map": "Map",
+        "battery": "Battery"
       }
     },
     "dinos": {
@@ -85,7 +109,15 @@
         "shell": "Ancient Shell",
         "volcano": "Volcano",
         "fern": "Fern",
-        "footprint": "Footprint"
+        "footprint": "Footprint",
+        "lizard": "Lizard",
+        "crocodile": "Crocodile",
+        "palm": "Palm Tree",
+        "rock": "Rock",
+        "tooth": "Tooth",
+        "feather": "Feather",
+        "magnifier": "Magnifier",
+        "meteorite": "Meteorite"
       }
     },
     "underwater": {
@@ -107,7 +139,15 @@
         "shell": "Seashell",
         "turtle": "Little Turtle",
         "treasure": "Pirate Treasure",
-        "squid": "Squid"
+        "squid": "Squid",
+        "whale": "Whale",
+        "shark": "Shark",
+        "jellyfish": "Jellyfish",
+        "seal": "Seal",
+        "coral": "Coral",
+        "shrimp": "Shrimp",
+        "puffer": "Pufferfish",
+        "anchor": "Anchor"
       }
     },
     "forest": {
@@ -129,7 +169,15 @@
         "owl": "Little Owl",
         "pear": "Pear",
         "squirrel": "Squirrel",
-        "sunflower": "Sunflower"
+        "sunflower": "Sunflower",
+        "fox": "Fox",
+        "deer": "Deer",
+        "bear": "Bear",
+        "bunny": "Bunny",
+        "maple": "Maple Leaf",
+        "fir": "Fir Tree",
+        "strawberry": "Strawberry",
+        "ladybug": "Ladybug"
       }
     },
     "lego": {
@@ -151,7 +199,15 @@
         "green": "Green Baseplate",
         "wheel": "Wheel",
         "builder": "Builder Figure",
-        "crane": "Crane"
+        "crane": "Crane",
+        "orange": "Orange 1×2 Brick",
+        "purple": "Purple 1×1 Brick",
+        "robot": "Robot",
+        "house": "House",
+        "car": "Car",
+        "rocket": "Rocket",
+        "castle": "Castle",
+        "toolbox": "Toolbox"
       }
     },
     "frozen": {
@@ -173,7 +229,15 @@
         "heart": "Icy Heart",
         "mountain": "Snowy Mountain",
         "deer": "Reindeer",
-        "spark": "Ice Spark"
+        "spark": "Ice Spark",
+        "penguin": "Penguin",
+        "mittens": "Mittens",
+        "scarf": "Scarf",
+        "skate": "Ice Skate",
+        "sled": "Sled",
+        "crown": "Crown",
+        "castle": "Ice Castle",
+        "snowcloud": "Snow Cloud"
       }
     },
     "minecraft": {
@@ -195,7 +259,15 @@
         "torch": "Torch",
         "apple": "Golden Apple",
         "bed": "Bed",
-        "diamond": "Diamond"
+        "diamond": "Diamond",
+        "shield": "Shield",
+        "bow": "Bow",
+        "potion": "Potion",
+        "map": "Map",
+        "bucket": "Bucket",
+        "cake": "Cake",
+        "compass": "Compass",
+        "pig": "Pig"
       }
     }
   },
@@ -1231,24 +1303,19 @@
       "tax": "Tax",
       "total": "Total",
       "todayDue": "Due today",
-      "trialTerms": "The trial lasts {days}. The first charge comes right after it; cancel any time before then.",
-      "nextCharge": "Next charge",
-      "nextChargeSum": "{amount} {per}",
-      "promo": "Promotion code",
-      "promoApply": "Apply",
-      "promoRemove": "Remove",
+      "trialTerms": "The trial lasts {days}. The first charge is on {date}; cancel any time before then.",
+      "promoApplied": "Promotion code {code}",
       "promoInvalid": "Unfortunately, your offer is not active",
       "pay": "Order with obligation to pay",
       "paying": "Processing the payment…",
-      "secure": "🔒 Payment by Stripe: your card details never reach Pulsar Kids. Cancel any time in the parents’ area.",
       "loading": "Preparing checkout…",
       "error": "Checkout could not be opened right now. Please try again in a minute.",
-      "authorize": "By subscribing, you allow Pulsar Kids to charge this card for the plan you chose until you cancel.",
+      "authorize": "The subscription renews automatically: Pulsar Kids charges this card for your plan until you cancel. 🔒 Card details go to Stripe and never reach Pulsar Kids.",
       "consentBefore": "I accept the ",
       "consentTerms": "Terms of Use",
       "consentAnd": " and the ",
       "consentPrivacy": "Privacy Policy",
-      "consentAfter": " and ask for the service to begin right away. I understand that the subscription renews automatically until I cancel it, and that if I withdraw within 14 days I pay only for the time the service was already provided.",
+      "consentAfter": " and ask for the service to begin right away.",
       "introLine": "First month −{percent}%",
       "title": "Your subscription"
     },
@@ -1337,7 +1404,16 @@
       "noCard": "No card found.",
       "loading": "Loading…",
       "invoicesTitle": "Invoices",
-      "changePlan": "Change plan"
+      "noInvoices": "No invoices yet. The first one appears here after the first charge.",
+      "changePlan": "Change plan",
+      "addressTitle": "Billing address",
+      "noAddress": "No address yet. It is asked for at the first payment.",
+      "addressEdit": "Change address",
+      "addressAdd": "Add an address",
+      "addressNote": "The address goes on your invoices and decides the tax. Stripe keeps it.",
+      "addressSave": "Save address",
+      "addressSaved": "✓ Address saved",
+      "addressError": "The address could not be saved right now. Please try again in a minute."
     },
     "invoice": {
       "paid": "Paid",
@@ -1389,6 +1465,7 @@
     "change": {
       "title": "Change plan",
       "hint": "Choose a plan: you can move up or down.",
+      "toPlan": "Switch to the {name} plan",
       "downTitle": "Moving to {name}",
       "downWhen": "{paid} stays until {date}. After that the account moves to {name}.",
       "downNow": "The account moves to {name}.",
@@ -1454,7 +1531,14 @@
       "free": "Free seat",
       "extra": "Each extra seat: +{price}",
       "add": "＋ Add a seat",
-      "remove": "Remove a seat"
+      "remove": "Remove a seat",
+      "fill": "Add a child to the free seat",
+      "removeChild": "Delete {name}’s profile",
+      "removeTitle": "Delete {name}’s profile?",
+      "removeText": "The profile and everything collected in the game will be deleted for good. The seat in the plan stays free — you can add another child to it.",
+      "removeYes": "Yes, delete",
+      "keep": "Keep",
+      "removed": "{name}’s profile deleted"
     },
     "cancel": {
       "button": "Cancel subscription",
@@ -1465,7 +1549,7 @@
       "commentPlaceholder": "Tell us in a few words (optional)",
       "stay": "Changed my mind",
       "next": "Next",
-      "nowTitle": "{name} ends right away — {free} takes over",
+      "nowTitle": "The {name} plan ends right away — the {free} plan takes over",
       "nowTrial": "Your trial ends now instead of on {date}. Nothing is charged.",
       "noRefund": "The days left until {date} are not refunded: the subscription ends the moment it is cancelled.",
       "noRefundPlain": "The days left of the paid period are not refunded: the subscription ends the moment it is cancelled.",

@@ -5,7 +5,7 @@ import { saidOf } from '@/core/game/kernel/types';
 import { fillScript, helpOf } from '@/core/game/hints/script';
 import type { AlphabetScene, HintScript } from '@/core/game/hints/types';
 import { say } from '@/core/language/marks';
-import type { BubblePopPayload, Card } from '@/core/game/templates/types';
+import { cardSpeech, type BubblePopPayload, type Card } from '@/core/game/templates/types';
 import { isNextBubble } from '@/core/game/templates/validate';
 import { shuffle } from '@/core/utils/random';
 import { cn } from '@/core/utils/cn';
@@ -120,8 +120,9 @@ export function BubblePopLayout({ task, payload, callbacks, hintActive }: Layout
     <div className="stack">
       <Stimulus payload={payload} onSpeak={callbacks.speakPrompt} />
       {target && (
-        <div className={styles.popTarget}>
-          <CardFace card={target} />
+        // What to pop is shown, not tapped: no 🔊 on it — a tap on it says it (Tap-to-Read).
+        <div className={styles.popTarget} data-read={cardSpeech(target) || undefined} data-read-lang={target.lang}>
+          <CardFace card={target} speaker={false} />
         </div>
       )}
 

@@ -691,7 +691,7 @@ export function ParentDashboard() {
                       {set.subs.map((sub) => {
                         const key = pathKey(group.moduleId, sub.id);
                         const step = progress[key] ?? 1;
-                        const maxSteps = subSteps(sub);
+                        const maxSteps = subSteps(sub, settings.country ?? parentCountry);
                         return (
                           <div key={sub.id} className={cn(styles.stepRow, hidden.has(key) && styles.stepRowHidden)}>
                             <label className={styles.stepName}>

@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { useVoiceSpeak } from '@/core/audio/useSpeech';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { subSteps, pathKey } from '@/core/child/progress/path';
 import { difficultyRange, gameStatus, isFreePlay, isJournal } from '@/core/game/kernel/gameConfig';
 import { journalKey } from '@/core/game/journal/journal';
@@ -36,7 +36,8 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
   const announce = useVoiceSpeak('selections');
   const { module, sub } = entry;
 
-  const totalSteps = subSteps(sub);
+  // The path of the child's country, where the game's content differs by country (`SubCategory.stepsFor`).
+  const totalSteps = subSteps(sub, useGameStore(childCountryOf));
   // Clamped: a saved step may exceed a path that was shortened in a release.
   const step = Math.min(useGameStore((s) => s.progress[pathKey(module.id, sub.id)] ?? 1), totalSteps);
 

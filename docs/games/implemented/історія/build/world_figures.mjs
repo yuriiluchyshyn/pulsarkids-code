@@ -9,7 +9,11 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { MORE_PEOPLE, MORE_PORTRAITS, MORE_STEPS } from './world_figures_more.mjs';
 import { STAGE2_PEOPLE, STAGE2_PORTRAITS, STAGE2_STEPS } from './world_figures_stage2.mjs';
+import { STAGE3_PEOPLE, STAGE3_STEPS } from './world_figures_stage3.mjs';
+import { STAGE4_PEOPLE, STAGE4_STEPS } from './world_figures_stage4.mjs';
 import { canonize } from './originals.mjs';
+import { FAMOUS, depthOf, extrasOf, layExtras } from './depth.mjs';
+import { RETIRED, kept } from './retired.mjs';
 
 const HERE = new URL('.', import.meta.url);
 const ORIGINAL = new URL('../../../../archive/2026-11-25/[PK] GAME_history_world_figures_v1.md', HERE);
@@ -137,7 +141,15 @@ const PEOPLE = {
     h2: t('Він вигукнув «Еврика!», коли зрозумів, як вода виштовхує тіла.', 'He shouted “Eureka!” when he understood how water pushes things up.', 'Zawołał „Eureka!”, gdy zrozumiał, jak woda wypycha ciała.') },
 };
 
-Object.assign(PEOPLE, MORE_PEOPLE, STAGE2_PEOPLE);
+for (const id of Object.keys(STAGE3_PEOPLE)) if (PEOPLE[id] || MORE_PEOPLE[id] || STAGE2_PEOPLE[id]) throw new Error(`stage 3 repeats ${id}`);
+for (const id of Object.keys(STAGE4_PEOPLE)) if (PEOPLE[id] || MORE_PEOPLE[id] || STAGE2_PEOPLE[id] || STAGE3_PEOPLE[id]) throw new Error(`stage 4 repeats ${id}`);
+Object.assign(PEOPLE, MORE_PEOPLE, STAGE2_PEOPLE, STAGE3_PEOPLE, STAGE4_PEOPLE);
+// Two people never share what the match slot says.
+const seenKnown = new Map();
+for (const [id, p] of Object.entries(PEOPLE)) {
+  if (seenKnown.has(p.known.uk)) throw new Error(`${id} and ${seenKnown.get(p.known.uk)} share «${p.known.uk}»`);
+  seenKnown.set(p.known.uk, id);
+}
 
 /** Хто стає новим на якому навчальному кроці (крок 1 — десятка з паспорта, кроки 2–10 — по двоє, далі по одному). */
 const STEPS = {
@@ -151,7 +163,7 @@ const STEPS = {
   8: ['pasteur', 'picasso'],
   9: ['bach', 'michelangelo'],
   10: ['aristotle', 'archimedes'],
-  ...Object.fromEntries([...MORE_STEPS, ...STAGE2_STEPS].map((id, i) => [11 + i, [id]])),
+  ...Object.fromEntries(kept([...MORE_STEPS, ...STAGE2_STEPS, ...STAGE3_STEPS, ...STAGE4_STEPS], RETIRED.world_figures).map((id, i) => [11 + i, [id]])),
 };
 const LAST_STEP = Math.max(...Object.keys(STEPS).map(Number));
 /** Назви кроків (секції `## Рівень N — …`). */
@@ -313,11 +325,19 @@ for (let step = 2; step <= 10; step += 1) {
   tasks[step] = [mystery(a, step), mystery(b, step), match([b, a, earlier], step), chrono(trioAround(a, step, used), step), sorter(b, step)];
 }
 // Кроки 11–40: одна нова постать — її валіза, «про кого це», сортування, з’єднання з двома знайомими й часова лінія.
+// Глибина за відомістю (`depth.mjs`): про найвідоміших — до 10 різних питань, про менш відомих — основні 5.
+const ORDER = Object.keys(STEPS).map(Number).sort((a, b) => a - b).flatMap((s) => STEPS[s]);
+const RANK = new Map(ORDER.map((id, i) => [id, i]));
+const depth = (id) => depthOf(RANK.get(id), ORDER.length, PEOPLE[id].depth ?? (FAMOUS.has(id) ? 10 : undefined));
+const baseCount = (id) => (stepOf(id) === 1 ? 1 : stepOf(id) <= 10 ? 2 : 5);
 for (let step = 11; step <= LAST_STEP; step += 1) {
   const [a] = STEPS[step];
   const [e1, e2] = shuffle(knownBy(step - 1));
-  tasks[step] = [mystery(a, step), who(a, step), match([a, e1, e2], step), chrono(trioAround(a, step, used), step), sorter(a, step)];
+  tasks[step] = baseCount(a) === 5 ? [mystery(a, step), who(a, step), match([a, e1, e2], step), chrono(trioAround(a, step, used), step), sorter(a, step)] : [mystery(a, step), who(a, step), sorter(a, step)];
 }
+const DEPTH_CTX = { P: PEOPLE, kind: 'person', shuffle, card, peers: (id, step) => knownBy(step).filter((x) => x !== id), base: (kind, id, step) => ({ key: `world_fig:${kind}_${id}`, level: step, category: CATEGORY[PEOPLE[id].field] }) };
+for (const [s, list] of Object.entries(layExtras({ order: ORDER, stepOf, baseCount, depth, make: (id, at) => extrasOf(DEPTH_CTX, id, at) }))) tasks[s] = [...(tasks[s] ?? []), ...list];
+const PATH_LAST = Math.max(...Object.keys(tasks).map(Number));
 
 // ---------------------------------------------------------------- файл
 
@@ -331,7 +351,7 @@ const block = (list) => '```json\n' + JSON.stringify(list, null, 2) + '\n```\n';
 
 let out = head;
 out += '## Рівень 1 — Перші великі імена світу\n' + block([...first, ...tasks[1].map(number)]) + '\n';
-for (let step = 2; step <= LAST_STEP; step += 1) out += `## Рівень ${step} — ${STEP_TITLES[step] ?? PEOPLE[STEPS[step][0]].name.uk}\n` + block(tasks[step].map(number)) + '\n';
+for (let step = 2; step <= PATH_LAST; step += 1) if (tasks[step]?.length) out += `## Рівень ${step} — ${STEP_TITLES[step] ?? (STEPS[step] ? PEOPLE[STEPS[step][0]].name.uk : 'глибші питання')}\n` + block(tasks[step].map(number)) + '\n';
 mkdirSync(new URL('.', OUT), { recursive: true });
 writeFileSync(OUT, out);
 console.log(`wrote ${decodeURIComponent(OUT.pathname)}: ${n} tasks, steps 1–${LAST_STEP}`);

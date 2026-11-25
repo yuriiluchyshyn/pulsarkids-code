@@ -8,7 +8,7 @@ import {
 } from "@/core/child/progress/treasures";
 import { giftTierOf, hasChest } from "@/core/child/progress/pathStops";
 import { subSteps } from "@/core/child/progress/path";
-import { useGameStore } from "@/core/child/store/useGameStore";
+import { childCountryOf, useGameStore } from "@/core/child/store/useGameStore";
 import { isFreePlay } from "@/core/game/kernel/gameConfig";
 import type { SubCategory } from "@/core/game/kernel/types";
 import { useActiveTheme } from "@/core/theme/useActiveTheme";
@@ -52,7 +52,8 @@ export function useLevelEnd({
   const trial = useDemo((s) => s.active);
 
   // A gift pops at every 5th / 10th / final step; some steps hide a chest. Free play has no ladder.
-  const maxSteps = sub ? subSteps(sub) : 0;
+  const country = useGameStore(childCountryOf);
+  const maxSteps = sub ? subSteps(sub, country) : 0;
   const free = sub ? isFreePlay(sub) : false;
   // A step passed before keeps its gift and chest to itself: they were handed out the first time.
   const gift =

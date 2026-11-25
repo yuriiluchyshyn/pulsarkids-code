@@ -19,6 +19,7 @@ public final class Fields {
   public static final String ACCOUNT_IDS = "accountIds";
   public static final String ACTIVE_CHILD_ID = "activeChildId";
   public static final String ADD = "add";
+  public static final String ADDRESS = "address";
   public static final String BLOCKED = "blocked";
   public static final String LIMITS = "limits";
   public static final String OPEN_CLOCK = "openClock";
@@ -67,6 +68,7 @@ public final class Fields {
   public static final String CHOICE = "choice";
   public static final String CHILD_PROFILE_ID = "child_profile_id";
   public static final String CHOICES_GRID_SIZE = "choicesGridSize";
+  public static final String CITY = "city";
   public static final String CLIENT = "client";
   public static final String CLIENT_SECRET = "clientSecret";
   public static final String CLOSED = "closed";
@@ -152,6 +154,8 @@ public final class Fields {
   public static final String NUMBER = "number";
   public static final String BRAND = "brand";
   public static final String LAST4 = "last4";
+  public static final String LINE1 = "line1";
+  public static final String LINE2 = "line2";
   public static final String EXP_MONTH = "expMonth";
   public static final String EXP_YEAR = "expYear";
   public static final String FLOW = "flow";
@@ -232,6 +236,7 @@ public final class Fields {
   public static final String PERIOD_END = "periodEnd";
   public static final String PIN = "pin";
   public static final String PLAN = "plan";
+  public static final String POSTAL_CODE = "postalCode";
   public static final String PLANS = "plans";
   public static final String PLAN_ID = "planId";
   public static final String PLAYED_DAY = "playedDay";

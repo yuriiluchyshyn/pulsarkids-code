@@ -7,8 +7,29 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { PL, PL_NEXT, PL_STEP1, PORTRAIT_OF as UA_PL_PORTRAITS, UA, UA_NEXT, UA_STEP1 } from './home_figures_data.mjs';
 import { CA, CA_NEXT, CA_STEP1, US, US_CA_PORTRAITS, US_NEXT, US_STEP1 } from './home_figures_us_ca.mjs';
+import { PL_MORE, PL_MORE_NEXT, UA_MORE, UA_MORE_NEXT } from './home_figures_more.mjs';
+import { CA_MORE, CA_MORE_NEXT, US_MORE, US_MORE_NEXT } from './home_figures_more_us_ca.mjs';
 import { canonize } from './originals.mjs';
+import { FAMOUS, depthOf, extrasOf, layExtras } from './depth.mjs';
+import { RETIRED, kept } from './retired.mjs';
+const KIND = 'person';
 const PORTRAIT_OF = { ...UA_PL_PORTRAITS, ...US_CA_PORTRAITS };
+
+/** A country's people with its next portion — no id twice, no two people sharing what the match slot says. */
+const merged = (base, more, cc) => {
+  for (const id of Object.keys(more)) if (base[id]) throw new Error(`${cc}: ${id} is already in the data`);
+  const all = { ...base, ...more };
+  const seen = new Map();
+  for (const [id, p] of Object.entries(all)) {
+    if (seen.has(p.known.uk)) throw new Error(`${cc}: ${id} and ${seen.get(p.known.uk)} share «${p.known.uk}»`);
+    seen.set(p.known.uk, id);
+  }
+  return all;
+};
+const UA_ALL = merged(UA, UA_MORE, 'ua');
+const PL_ALL = merged(PL, PL_MORE, 'pl');
+const US_ALL = merged(US, US_MORE, 'us');
+const CA_ALL = merged(CA, CA_MORE, 'ca');
 
 const HERE = new URL('.', import.meta.url);
 const ORIGINAL = new URL('../../../../archive/2026-11-25/[PK] GAME_history_home_figures_v1.md', HERE);
@@ -154,27 +175,37 @@ function country(cc, P, steps, used, step1) {
   };
 
   const tasks = { 1: step1({ mystery, match, sorter, chrono, trioAround }) };
-  const last = Math.max(...Object.keys(steps).map(Number));
-  for (let step = 2; step <= last; step += 1) {
+  const itemsLast = Math.max(...Object.keys(steps).map(Number));
+  // Глибина за відомістю (`depth.mjs`): про найвідоміших — до 10 різних питань, про менш відомих — основні 5.
+  const order = Object.keys(steps).map(Number).sort((a, b) => a - b).flatMap((s) => steps[s]);
+  const rank = new Map(order.map((id, i) => [id, i]));
+  const depth = (id) => depthOf(rank.get(id), order.length, P[id].depth ?? (FAMOUS.has(id) ? 10 : undefined));
+  const baseCount = (id) => (stepOf(id) === 1 ? 1 : 5);
+  for (let step = 2; step <= itemsLast; step += 1) {
     const [a] = steps[step];
     const [e1, e2] = shuffle(knownBy(step - 1));
-    tasks[step] = [mystery(a, step), who(a, step), match([a, e1, e2], step), chrono(trioAround(a, step), step), sorter(a, step)];
+    tasks[step] = baseCount(a) === 5 ? [mystery(a, step), who(a, step), match([a, e1, e2], step), chrono(trioAround(a, step), step), sorter(a, step)] : [mystery(a, step), who(a, step), sorter(a, step)];
   }
-  return { tasks, last, title: (step) => P[steps[step][0]].name.uk };
+  const ctx = { P, kind: KIND, shuffle, card, peers: (id, step) => knownBy(step).filter((x) => x !== id), base: (kind, id, step) => ({ ...base(kind, id, step, 'UI_GRID_CHOICE'), category: CATEGORY[P[id].field] }) };
+  const extra = layExtras({ order, stepOf, baseCount, depth, make: (id, at) => extrasOf(ctx, id, at) });
+  for (const [s, list] of Object.entries(extra)) tasks[s] = [...(tasks[s] ?? []), ...list];
+  const last = Math.max(...Object.keys(tasks).map(Number));
+  return { tasks, last, title: (step) => (steps[step] ? P[steps[step][0]].name.uk : 'глибші питання') };
 }
 
 const stepsOf = (first, next) => ({ 1: first, ...Object.fromEntries(next.map((id, i) => [2 + i, [id]])) });
-const ua = country('ua', UA, stepsOf(UA_STEP1, UA_NEXT), new Set(['yaroslav_khmelnytsky_kadenyuk']), (f) => [
+const R = RETIRED.home_figures;
+const ua = country('ua', UA_ALL, stepsOf(UA_STEP1, kept([...UA_NEXT, ...UA_MORE_NEXT], R.ua)), new Set(['yaroslav_khmelnytsky_kadenyuk']), (f) => [
   f.mystery('shevchenko', 1), f.mystery('yaroslav', 1), f.match(['lesia', 'franko', 'skovoroda'], 1), f.sorter('lysenko', 1), f.chrono(f.trioAround('olha', 1), 1),
 ]);
-const pl = country('pl', PL, stepsOf(PL_STEP1, PL_NEXT), new Set(), (f) => [
+const pl = country('pl', PL_ALL, stepsOf(PL_STEP1, kept([...PL_NEXT, ...PL_MORE_NEXT], R.pl)), new Set(), (f) => [
   f.mystery('chopin', 1), f.mystery('mieszko', 1), f.match(['mickiewicz', 'kosciuszko', 'korczak'], 1), f.sorter('copernicus', 1), f.chrono(f.trioAround('jadwiga', 1), 1),
 ]);
 
-const us = country('us', US, stepsOf(US_STEP1, US_NEXT), new Set(), (f) => [
+const us = country('us', US_ALL, stepsOf(US_STEP1, kept([...US_NEXT, ...US_MORE_NEXT], R.us)), new Set(), (f) => [
   f.mystery('washington', 1), f.mystery('armstrong', 1), f.match(['tubman', 'twain', 'edison'], 1), f.sorter('franklin', 1), f.chrono(f.trioAround('franklin', 1), 1),
 ]);
-const ca = country('ca', CA, stepsOf(CA_STEP1, CA_NEXT), new Set(), (f) => [
+const ca = country('ca', CA_ALL, stepsOf(CA_STEP1, kept([...CA_NEXT, ...CA_MORE_NEXT], R.ca)), new Set(), (f) => [
   f.mystery('banting', 1), f.mystery('naismith', 1), f.match(['montgomery', 'gretzky', 'hadfield'], 1), f.sorter('carr', 1), f.chrono(f.trioAround('cartier', 1), 1),
 ]);
 
@@ -188,7 +219,7 @@ const block = (list) => '```json\n' + JSON.stringify(list, null, 2) + '\n```\n';
 let out = head + '## Рівень 1 — Перші великі імена країни (`ua`, `pl`)\n' + block(first) + '\n';
 for (const [label, c] of [['🇺🇦', ua], ['🇵🇱', pl], ['🇺🇸', us], ['🇨🇦', ca]]) {
   out += `## Рівень 1 — ${label} перші великі імена\n` + block(c.tasks[1].map(number)) + '\n';
-  for (let step = 2; step <= c.last; step += 1) out += `## Рівень ${step} — ${label} ${c.title(step)}\n` + block(c.tasks[step].map(number)) + '\n';
+  for (let step = 2; step <= c.last; step += 1) if (c.tasks[step]?.length) out += `## Рівень ${step} — ${label} ${c.title(step)}\n` + block(c.tasks[step].map(number)) + '\n';
 }
 mkdirSync(new URL('.', OUT), { recursive: true });
 writeFileSync(OUT, out);
