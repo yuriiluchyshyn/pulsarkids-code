@@ -14,6 +14,25 @@
     "tryFree": "Start za darmo",
     "tryNote": "Karta nie jest potrzebna"
   },
+  "showcase": {
+    "label": "Tak wygląda gra",
+    "balance": {
+      "title": "Matematyczna waga",
+      "text": "Liczenie w pamięci: równoważenie wagi"
+    },
+    "shop": {
+      "title": "Sklep",
+      "text": "Prawdziwe pieniądze: płacenie dokładnie tyle, ile kosztuje"
+    },
+    "bubbles": {
+      "title": "Bańki mydlane",
+      "text": "Litery i słowa: układanie słowa z baniek"
+    },
+    "oceans": {
+      "title": "Wody świata",
+      "text": "Prawdziwy globus: szukanie oceanów, mórz i rzek"
+    }
+  },
   "about": {
     "title": "Czas przed ekranem bez wyrzutów sumienia",
     "sub": "Drobne codzienne troski — i proste odpowiedzi.",

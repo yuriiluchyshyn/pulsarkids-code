@@ -14,6 +14,25 @@
     "tryFree": "Free to start",
     "tryNote": "No card needed"
   },
+  "showcase": {
+    "label": "See the game in action",
+    "balance": {
+      "title": "Math Scales",
+      "text": "Mental math: balancing the scales"
+    },
+    "shop": {
+      "title": "The Shop",
+      "text": "Real money: paying exactly what it costs"
+    },
+    "bubbles": {
+      "title": "Bubble Pop",
+      "text": "Letters and words: spelling a word from bubbles"
+    },
+    "oceans": {
+      "title": "Bodies of Water",
+      "text": "A real globe: finding oceans, seas and rivers"
+    }
+  },
   "about": {
     "title": "Screen time you can feel good about",
     "sub": "Small everyday worries — and simple answers.",

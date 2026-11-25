@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-25 12:47 | `ce95c765fafb` | змінено 1: `architecture/website-code-implementation/site-structure.md` | — |
 | 2026-11-25 07:52 | `eabc3b555884` | +2: `specs/features/subscription-cancel.feature`, `test-cases/site/language-pricing-links.md`; змінено 10: `architecture/emails.md`, `architecture/api-code-implementation/billing.md`, `architecture/website-code-implementation/site-structure.md`, `specs/README.md`, `test-cases/parents/account-erasure.md` та ще 5 | ✓ 2026-11-25 07:54 |
 | 2026-11-24 23:52 | `52b43ba194c6` | змінено 1: `architecture/api-code-implementation/billing.md` | ✓ 2026-11-24 23:54 |
 | 2026-11-24 23:00 | `5b21f0596f18` | змінено 1: `architecture/api-code-implementation/billing.md` | ✓ 2026-11-24 23:08 |

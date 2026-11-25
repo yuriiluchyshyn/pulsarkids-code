@@ -63,7 +63,7 @@
 (static) {
 	encode zstd gzip
 	# Pictures change rarely and keep their names; a week, not for ever.
-	@pictures path *.png *.jpg *.webp *.svg
+	@pictures path *.png *.jpg *.webp *.svg *.mp4
 	header @pictures Cache-Control "public, max-age=604800"
 	# Vite's hashed files never change (the site's and the game's); the pages always are asked again.
 	@hashed path /assets/* /app/assets/*
