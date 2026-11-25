@@ -5,107 +5,10 @@
   align-items: center;
   padding: 44px 0 36px;
 }
-/* On a wide screen the phone with the game stands on the left, the Solar System behind it, the words on the right
-   (the owner, 2026-11-25). The words stay first in the page, so a narrow screen reads them before the phone. */
 @media (min-width: 860px) {
   .hero {
-    grid-template-columns: 1fr 1.15fr;
-    grid-template-areas: 'show text';
-    padding: 56px 0 48px;
-  }
-  .hero > div:first-child {
-    grid-area: text;
-  }
-  .hero > .showcase,
-  .hero > .system {
-    grid-area: show;
-  }
-  .hero > .system {
-    align-self: center;
-    width: min(46vw, 560px);
-    opacity: 0.7;
-  }
-}
-
-/* ---- the game in a phone ---- */
-.showcase {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-}
-.phone {
-  position: relative;
-  width: min(66vw, 270px);
-  aspect-ratio: 390 / 720;
-  padding: 8px;
-  border-radius: 36px;
-  background: linear-gradient(160deg, #2c2758, #110e28);
-  box-shadow:
-    0 0 0 1.5px rgba(255, 255, 255, 0.16),
-    0 26px 60px rgba(0, 0, 0, 0.55),
-    0 0 90px rgba(124, 108, 255, 0.28);
-  touch-action: pan-y;
-}
-@media (min-width: 860px) {
-  .phone {
-    width: 290px;
-  }
-}
-.phone video {
-  position: absolute;
-  inset: 8px;
-  width: calc(100% - 16px);
-  height: calc(100% - 16px);
-  border-radius: 28px;
-  object-fit: cover;
-  background: #1b1640;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-}
-.phone video.on {
-  opacity: 1;
-}
-.showcase-caption {
-  margin: 0;
-  min-height: 2.8em;
-  max-width: 22em;
-  text-align: center;
-  font-weight: 600;
-  color: var(--soft);
-}
-.showcase-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 360px;
-}
-.showcase-tabs button {
-  padding: 7px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--soft);
-  font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-weight: 600;
-  font-size: 0.92rem;
-  line-height: 1.2;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-.showcase-tabs button:hover {
-  color: #fff;
-}
-.showcase-tabs button[aria-selected='true'] {
-  background: rgba(124, 108, 255, 0.38);
-  border-color: var(--brand-light);
-  color: #fff;
-}
-@media (prefers-reduced-motion: reduce) {
-  .phone video {
-    transition: none;
+    grid-template-columns: 1.15fr 1fr;
+    padding: 70px 0 56px;
   }
 }
 /* The first line of the heading: said small, in a pill of its own, above the big words. */

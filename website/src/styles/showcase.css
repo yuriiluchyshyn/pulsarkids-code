@@ -1,0 +1,131 @@
+/* ---- «Why Pulsar Kids» with the game in a phone ----
+   The owner, 2026-11-25: the phone stands left of «Screen time you can feel good about», level with its heading, the
+   cards on the right; the first screen stays as it was. On a narrow screen the phone comes under the heading,
+   before the cards. */
+.about-show {
+  display: flex;
+  flex-direction: column;
+}
+.about-main {
+  display: contents;
+}
+.about-main > h2 {
+  order: 1;
+}
+.about-main > .sub {
+  order: 2;
+}
+.about-show > .showcase {
+  order: 3;
+  margin-top: 24px;
+}
+.about-main > .grid {
+  order: 4;
+}
+.about-main > .cta {
+  order: 5;
+}
+@media (min-width: 980px) {
+  .about-show {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 44px;
+    align-items: start;
+  }
+  .about-main {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .about-show > .showcase {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0;
+    position: sticky;
+    top: 96px;
+  }
+  .about-main .grid-three {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+}
+
+/* ---- the game in a phone ---- */
+.showcase {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.phone {
+  position: relative;
+  width: min(52vw, 210px);
+  aspect-ratio: 390 / 720;
+  padding: 6px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, #2c2758, #110e28);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.16),
+    0 20px 44px rgba(0, 0, 0, 0.5),
+    0 0 70px rgba(124, 108, 255, 0.25);
+  touch-action: pan-y;
+}
+@media (min-width: 980px) {
+  .phone {
+    width: 220px;
+  }
+}
+.phone video {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 22px;
+  object-fit: cover;
+  background: #1b1640;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.phone video.on {
+  opacity: 1;
+}
+.showcase-caption {
+  margin: 0;
+  min-height: 2.8em;
+  max-width: 17em;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+.showcase-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 300px;
+}
+.showcase-tabs button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--soft);
+  font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.showcase-tabs button:hover {
+  color: #fff;
+}
+.showcase-tabs button[aria-selected='true'] {
+  background: rgba(124, 108, 255, 0.38);
+  border-color: var(--brand-light);
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone video {
+    transition: none;
+  }
+}
