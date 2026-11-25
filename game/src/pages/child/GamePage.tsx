@@ -5,6 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { GameScreen } from '@/components/game/GameScreen';
 import { JournalScreen } from '@/components/journal/JournalScreen';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
+import { titleFor } from '@/core/game/kernel/types';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { clampStep, pathKey, subSteps } from '@/core/child/progress/path';
 import { gameStatus } from '@/core/game/kernel/gameConfig';
@@ -22,7 +23,10 @@ export function GamePage() {
   const [search] = useSearchParams();
 
   const module = moduleRegistry.get(moduleId, useLang());
-  const sub = module?.subCategories.find((s) => s.id === subId);
+  const found = module?.subCategories.find((s) => s.id === subId);
+  // Named for the child's country where the game is one country's (`countryTitle`); its address opens for any country.
+  const country = useGameStore((s) => s.settings.country ?? s.parentCountry ?? null);
+  const sub = found && { ...found, label: titleFor(found, country) };
   usePageMeta({ title: sub ? `${sub.label} · ${module?.title}` : t('page.game') });
   useTrackOpen(AnalyticsEvent.GameSelect, {
     [AnalyticsParam.Galaxy]: GALAXIES.find((g) => g.moduleId === moduleId)?.id ?? moduleId,

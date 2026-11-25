@@ -53,7 +53,7 @@ Jeśli uważasz, że dziecko przekazało Pulsar Kids dane osobowe bez udziału r
 
 ## 5. Pliki cookie i pamięć urządzenia
 
-Gra nie używa reklamowych ani analitycznych plików cookie. Publiczna strona ustawia reklamowe i analityczne pliki cookie tylko dla piksela Meta i Google Analytics: w UE, EOG, Wielkiej Brytanii i Szwajcarii najpierw pyta o zgodę; gdzie indziej piksel działa, dopóki odwiedzający nie wyłączy go w «Ustawieniach cookie» na dole każdej strony, a przeglądarka wysyłająca sygnał Global Privacy Control jest traktowana jako odmowa. Poniżej wszystko, co jest zapisywane na urządzeniu.
+Gra nie używa reklamowych ani analitycznych plików cookie. Publiczna strona ustawia reklamowe i analityczne pliki cookie tylko dla piksela Meta i Google Analytics: w UE, EOG, Wielkiej Brytanii i Szwajcarii najpierw pyta o zgodę; gdzie indziej oba działają, dopóki odwiedzający ich nie wyłączy w «Ustawieniach cookie» na dole każdej strony, a przeglądarka wysyłająca sygnał Global Privacy Control jest traktowana jako odmowa. W «Zarządzaj preferencjami» analityczne (Google Analytics) i marketingowe (piksel Meta) pliki cookie zezwala się lub odrzuca osobno; niezbędna pamięć działa zawsze. Poniżej wszystko, co jest zapisywane na urządzeniu.
 
 | Nazwa | Rodzaj | Do czego służy | Jak długo |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Gra nie używa reklamowych ani analitycznych plików cookie. Publiczna strona us
 | Pliki cookie Auth0 | Cookie, auth.pulsarkids.com | Przeprowadzają rodzica przez logowanie | Sesja logowania |
 | _fbp, _fbc | Cookie, pulsarkids.com | Piksel Meta: identyfikator przeglądarki i kliknięcie reklamy, z którego przyszedł odwiedzający; ustawiane tylko, gdy piksel jest dozwolony, i usuwane po jego wyłączeniu | 90 dni |
 | _ga, _ga_… | Cookie, pulsarkids.com | Google Analytics: identyfikator przeglądarki i jej sesja; ustawiane tylko, gdy jest to dozwolone, i usuwane po wyłączeniu | Do 13 miesięcy |
-| pulsar-consent-v1 | Pamięć lokalna, strona | Odpowiedź na pytanie o piksel Meta i Google Analytics | Do zmiany lub wyczyszczenia |
+| pulsar-consent-v2, pulsar-consent-v1 | Pamięć lokalna, strona | Odpowiedź o plikach cookie: analityczne i marketingowe, każde dozwolone lub nie (i to samo jedną odpowiedzią, dla starszej strony) | Do zmiany lub wyczyszczenia |
 | pulsar-sheets-unlocked-v1 | Pamięć lokalna, strona | Że na tym urządzeniu już zostawiono e-mail do kart pracy, żeby nie pytać ponownie (wystarczy też zalogowane konto) | Do wyczyszczenia |
 | pulsar-device-v1, pulsar-analytics-session-v1 | Pamięć lokalna i pamięć sesji, gra | Losowy identyfikator urządzenia (żeby pamiętać szybki dostęp i liczyć statystyki gry) i numer bieżącej sesji statystyk | Identyfikator do wyczyszczenia w przeglądarce; sesja do zamknięcia karty |
 | wonderkids-auth-v1 | Pamięć lokalna, gra | Utrzymuje zalogowanie rodzica lub dziecka | Do wylogowania, najdłużej 30 dni |

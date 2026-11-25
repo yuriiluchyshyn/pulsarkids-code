@@ -73,7 +73,11 @@ const TAKEN_NAME = 'taken';
 const SKIP_DIRS = new Set(['.venv', 'node_modules', '__pycache__', 'dist']); // at any depth
 const MIRROR_EXT = new Set(['.md', '.svg', '.feature', '.txt', '.json']);
 const MIRROR_PARALLEL = 6; // uploads at a time
-const DOC_MAX = 900_000; // characters a text may have to become a Google Doc (one holds about 1 020 000)
+// Characters a text may have to become a Google Doc. A Doc holds about 1 020 000, but Google converts one of
+// 700 000 for minutes or never answers (2026-11-25: the history packs hung the deploy) — a bigger text stays a file.
+const DOC_MAX = 300_000;
+// Drive keeps an app property only while its key and value are at most 124 bytes of UTF-8.
+const PROP_MAX = 124;
 
 async function inParallel(items, width, work) {
   let next = 0;
@@ -176,19 +180,29 @@ async function login() {
 
 // ---------- Drive REST ----------
 
-const RETRIES = [2_000, 5_000, 15_000]; // ms to wait before asking again after 429 / 5xx
+const RETRIES = [2_000, 5_000, 15_000]; // ms to wait before asking again after 429 / 5xx / no answer
+const REQUEST_TIMEOUT_MS = 90_000; // one Drive request, an upload included
 
 async function drive(method, url, { query, json, body, headers, raw } = {}) {
   const u = new URL(url);
   for (const [k, v] of Object.entries({ supportsAllDrives: 'true', ...query })) u.searchParams.set(k, v);
   // Google answers 429 / 5xx now and then (a big Google Doc to convert, too many requests): wait and ask again.
+  // A connection Google leaves hanging must not hang the deploy with it (2026-11-25: three uploads stuck for good):
+  // every request has a time limit, and a dropped or timed-out one is asked again like a 5xx.
   let res;
   for (let attempt = 0; ; attempt++) {
-    res = await fetch(u, {
-      method,
-      headers: { authorization: `Bearer ${await token()}`, ...(json ? { 'content-type': 'application/json' } : {}), ...headers },
-      body: json ? JSON.stringify(json) : body,
-    });
+    try {
+      res = await fetch(u, {
+        method,
+        headers: { authorization: `Bearer ${await token()}`, ...(json ? { 'content-type': 'application/json' } : {}), ...headers },
+        body: json ? JSON.stringify(json) : body,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+    } catch (e) {
+      if (e instanceof NoLogin || attempt === RETRIES.length) throw new Error(`Drive ${method} ${u.pathname}: ${e.name === 'TimeoutError' ? `немає відповіді ${REQUEST_TIMEOUT_MS / 1000} с` : e.message}`);
+      await new Promise((r) => setTimeout(r, RETRIES[attempt]));
+      continue;
+    }
     if (!(res.status === 429 || res.status >= 500) || attempt === RETRIES.length) break;
     await new Promise((r) => setTimeout(r, RETRIES[attempt]));
   }
@@ -464,7 +478,9 @@ async function remoteTree(rootId) {
         dirs.set(r, f.id);
         queue.push([r, f.id]);
       } else {
-        const src = f.appProperties?.src ?? (rel ? `${rel}/${f.name}` : f.name);
+        // No `src` (a path too long to keep): the folder and the name — a Google Doc made of .md lost its extension.
+        const name = f.mimeType === GDOC && !f.appProperties?.src && !/\.feature$/i.test(f.name) ? `${f.name}.md` : f.name;
+        const src = f.appProperties?.src ?? (rel ? `${rel}/${name}` : name);
         if (files.has(src)) files.set(`${src}#dup:${f.id}`, f); else files.set(src, f);
       }
     }
@@ -518,14 +534,20 @@ async function pushMirror(mirror, folderId) {
   const progress = new Progress(`  «${mirror.name}» на Диск`, todo.length + gone.length);
   progress.show();
 
-  await inParallel(todo, MIRROR_PARALLEL, async ({ rel, buf, md5, have, parent }) => {
+  await inParallel(todo, MIRROR_PARALLEL, async ({ rel, buf, md5, have, parent }) => { // have/parent are reassigned below
     const ext = path.extname(rel).toLowerCase();
     const text = ext === '.md' || ext === '.feature';
     // A Google Doc holds about a million characters: a bigger text (a game's whole task pack) stays a file.
     const asDoc = text && buf.toString('utf8').length <= DOC_MAX;
     const type = TYPES[ext] ?? 'application/octet-stream';
-    const props = { src: rel, md5 };
+    const props = Buffer.byteLength(`src${rel}`) <= PROP_MAX ? { src: rel, md5 } : { md5 };
     try {
+      // A text that was a Google Doc and is now too big for one: the Doc goes, the file is made anew.
+      if (have && have.mimeType === GDOC && !asDoc) {
+        await drive('DELETE', `${API}/files/${have.id}`);
+        have = null;
+        parent = await dirId(path.posix.dirname(rel) === '.' ? '' : path.posix.dirname(rel));
+      }
       if (have) {
         const { body, headers } = multipart({ appProperties: props }, buf, type);
         await drive('PATCH', `${UPLOAD}/files/${have.id}`, { query: { uploadType: 'multipart', fields: 'id' }, body, headers });

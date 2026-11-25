@@ -4,7 +4,6 @@ import { wireConsent } from './consent.ts';
 import { showPricingLinks } from './visitor.ts';
 import { wireLanguageMenu } from './language.ts';
 import { wirePricingLinks } from './pricing-links.ts';
-import { wireLetterForm } from './letter/index.ts';
 import { wirePortalLinks } from './portals.ts';
 import { animateOnScroll } from './reveal.ts';
 import { countArrival } from './visit.ts';
@@ -19,7 +18,6 @@ void showPricingLinks();
 void wireConsent();
 wirePricingLinks();
 animateOnScroll();
-wireLetterForm();
 wireFaq();
 wireShowcase();
 

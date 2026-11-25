@@ -22,6 +22,8 @@ import { LetterGridLayout } from './LetterGridLayout';
 import { WordSearchLayout } from './WordSearchLayout';
 import { VoiceReadLayout } from './VoiceReadLayout';
 import { GlobeExplorerLayout } from './GlobeExplorerLayout';
+import { TilePuzzleLayout } from './TilePuzzleLayout';
+import { MysteryCaseLayout } from './MysteryCaseLayout';
 import { SpeakButton } from './SpeakButton';
 import styles from './Templates.module.css';
 
@@ -47,6 +49,8 @@ const LAYOUTS: Record<TemplatePayload['template'], ComponentType<any>> = {
   [Mechanics.WordSearch]: WordSearchLayout,
   [Mechanics.VoiceRead]: VoiceReadLayout,
   [Mechanics.GlobeExplorer]: GlobeExplorerLayout,
+  [Mechanics.TilePuzzle]: TilePuzzleLayout,
+  [Mechanics.MysteryCase]: MysteryCaseLayout,
 };
 
 /**

@@ -159,7 +159,6 @@ public final class Fields {
   public static final String ID_TOKEN = "idToken";
   /** The Auth0 access token the browser holds — asks Auth0 whether the address is confirmed by now. */
   public static final String ACCESS_TOKEN = "accessToken";
-  public static final String INVOICE_EMAILS = "invoiceEmails";
   public static final String IN_COOLDOWN = "in_cooldown";
   public static final String IS_GLOBAL = "isGlobal";
   public static final String ITEMS = "items";

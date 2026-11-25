@@ -12,7 +12,7 @@
    - `--apply` запускають лише після його «так».
 
    Вручну в продакшн-Stripe нічого не створюють і не міняють. `stripe-setup.mjs --live` уміє лише вебхук і платіжні домени. Агентам це правило записано в скілі `.claude/skills/stripe-changes`.
-4. **Листи про оплати шле наш сервер**, бо листи Stripe не мають української (польська й англійська є). Сервер нічого про них не зберігає: дублі подій відсікаються в пам'яті (`core/Seen`). Повтор події після перезапуску може дати другий лист — це свідомий вибір власника.
+4. **Усі листи про оплату шле Stripe, не ми** (власник, 2026-11-25: «все, що може робити Stripe, нехай робить»). Квитанція, повернення, невдале поновлення, 3-D Secure, кінець тріалу, картка, що закінчується, — листи Stripe мовою клієнта (`preferred_locales`); української в Stripe немає, тож українські родини отримують англійську (мова за замовчуванням у Settings → Customer emails). Повернення й спори Stripe показує власнику сам (сповіщення команди акаунта). Окремої плати немає — це частина Stripe Billing (0,7 %). Наш код листів про оплату видалено.
 
 Що «Stripe через наш бек чи напряму з фронта» — окреме питання в `TODO.md`.
 
@@ -32,13 +32,9 @@ flowchart LR
     Webhook["StripeWebhookController<br/>/api/billing/webhook"]
     Subs["SubscriptionService<br/>план акаунта, ліміти (allowanceOf)"]
     Consent["ConsentService"]
-    Notices["BillingNoticeService"]
-    Invoices["InvoiceService"]
-    Sender["mail/BillingLetterSender<br/>(подія BillingLetter)"]
   end
   DB[("PostgreSQL<br/>лише wk_parents.stripe_customer_test / _live")]
   Stripe[("Stripe<br/>sandbox / live")]
-  Resend["Resend (листи)"]
 
   Site -->|GET plans| Plans
   Site -->|«Розпочати пригоду» → /parents/parent-login?plan=…| Paywall
@@ -51,16 +47,15 @@ flowchart LR
   Plans --> Stripe
   Subs --> Stripe
   Stripe -->|події, підписані секретом| Webhook
-  Webhook --> Subs & Consent & Invoices & Notices
-  Notices -->|publishEvent| Sender --> Resend
-  Invoices --> Resend
+  Webhook --> Subs & Consent
+  Stripe -->|листи про оплату| Family["Родина (пошта)"]
   Subs --> DB
 ```
 
 - **Stripe — єдине джерело правди** про каталог, ціни, плани (Basic — підписка на 0, Family, подарунки — підписка з купоном 100 %), промокоди й лічильники їх використань, картки, рахунки, згоду перед оплатою й коди, з якими прийшла родина (metadata клієнта). Сервер читає стан зі Stripe, коли його питають; вебхук лише скидає кеш свого клієнта.
 - **Що дозволяє план, вирішує сервер** (`SubscriptionService.allowanceOf`); гра й кабінет лише показують це заздалегідь.
 - **Сама оплата йде з браузера просто в Stripe** (Checkout у режимі `elements`): номер картки ніколи не проходить через API.
-- **Листи про оплату не залежать від поштового модуля.** `BillingNoticeService` публікує подію `BillingLetter`, а надсилає її `mail/service/BillingLetterSender`. Так модуль `service` не тягне за собою `mail`: ArchUnit забороняє нові цикли між модулями.
+- **Листи про оплату — Stripe.** API жодного листа про оплату не шле (див. «Листи про оплату»).
 
 ### Потік першої оплати
 
@@ -82,25 +77,20 @@ sequenceDiagram
   S-->>A: checkout.session.completed
   A->>S: Basic-підписку, яку замінює Family, скасовано; згода → metadata підписки
   S-->>A: customer.subscription.created/updated → кеш клієнта скинуто
-  S-->>A: invoice.paid (після тріалу) → лист із рахунком
+  S-->>A: invoice.paid (після тріалу) → Purchase у Meta і GA4; квитанцію родині шле Stripe
 ```
 
 ### Події Stripe, які обробляє API
 
-Список має бути однаковим у `StripeWebhookController` і `WEBHOOK_EVENTS` скрипта `scripts/stripe-setup.mjs`. Скрипт додає в наявний endpoint події, яких бракує.
+Список має бути однаковим у `StripeWebhookController` і `WEBHOOK_EVENTS` скрипта `scripts/stripe-setup.mjs`. Скрипт додає в наявний endpoint події, яких бракує. Endpoints, створені до 2026-11-25, ще отримують і події листів (`trial_will_end`, `payment_failed`, `payment_action_required`, `charge.refunded`, `charge.dispute.created`) — API лише підтверджує їх.
 
 | Подія | Що робить API |
 |---|---|
 | `checkout.session.completed` | клієнт стає клієнтом акаунта (`client_reference_id`), Basic-підписка, яку замінив Family, скасовується; згоду з metadata клієнта пишемо в metadata підписки (`terms_version`, `terms_accepted_at`) |
 | `customer.subscription.created / updated / deleted` | кеш клієнта скидається — наступне питання читає план зі Stripe; завершена Family → Базовий |
-| `customer.subscription.trial_will_end` | лист сім'ї за 3 дні до кінця тріалу: коли, скільки (попередній рахунок від Stripe з податком і знижкою), як скасувати. Скасованому тріалу листа немає |
-| `invoice.paid` | лист із рахунком (рахунок лишається в Stripe); справжній платіж → Purchase у Meta CAPI і GA4 |
-| `invoice.payment_failed` | **лише поновлення** (`billing_reason = subscription_cycle`): лист сім'ї з сумою, сторінкою рахунку для оплати, посиланням на кабінет і датою наступної спроби. Якщо спроб більше не буде — що станеться з планом |
-| `invoice.payment_action_required` | лише поновлення: банк просить 3-D Secure → лист із посиланням підтвердити |
-| `charge.refunded` | лист власнику (`FEEDBACK_TO`): сума, хто платив, посилання на платіж у Dashboard |
-| `charge.dispute.created` | лист власнику: сума, причина, до коли подати докази, посилання; нагадування, що згода — в metadata підписки |
+| `invoice.paid` | справжній платіж → Purchase у Meta CAPI і GA4 (квитанцію шле Stripe) |
 
-Невдала перша оплата чи невдала доплата за дітей листа не дає: батьки в цю мить на сторінці й бачать помилку там. Повторна доставка тієї самої події листа не дублює: id подій пам'ятаються в пам'яті (`core/Seen`, останні 10 000), у базі — нічого. Якщо Stripe недоступний, API відповідає 502, і Stripe надішле подію ще раз.
+Якщо Stripe недоступний, API відповідає 502, і Stripe надішле подію ще раз.
 
 ## Згода перед оплатою (споживче право ЄС і Польщі)
 
@@ -148,7 +138,7 @@ sequenceDiagram
 2. Засновник: увійти старим акаунтом → «Підписка» показує 🌟, лімітів немає.
 3. Нова родина: `http://localhost:4322/pricing/` → Family → «Розпочати пригоду» → вхід **новою** адресою → форма оплати → без галочки кнопка неактивна → галочка → `4242 4242 4242 4242` → «Пригоду розпочато» → у кабінеті Family і тріал. У Stripe Dashboard (test) → підписка → Metadata: `terms_version`.
 4. Решта — `docs/test-cases/parents/billing.md` (3-D Secure, відмова, нагадування про тріал і невдале поновлення — через **Test clock** у Dashboard, повернення коштів, видалення акаунта).
-5. Листи — «Пошта» в адмінці (статус «не надіслано»: на цій машині немає ключа Resend).
+5. Листи про оплату шле Stripe; у пісочниці їх видно в Dashboard → клієнт → Emails (тестовим клієнтам Stripe реальних листів не шле).
 
 Stripe CLI 1.53 застарий для `stripe trigger` з версією API цього акаунта («payment_method_types is no longer supported»). Оновити: `brew upgrade stripe/stripe-cli/stripe`. Для `stripe listen` він годиться.
 
@@ -223,13 +213,13 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 
 | Регіон | Місяць | Рік | Економія | Дитина: місяць / рік |
 |---|---|---|---|---|
-| UA | 99 ₴ | 949 ₴ (≈ 79 ₴/міс) | 20 % | 19 ₴ / 189 ₴ |
-| PL | 24,99 zł | 239,99 zł (≈ 20 zł/міс) | 20 % | 3,99 zł / 38,99 zł |
-| EU | 9,99 € | 95,99 € (≈ 8 €/міс) | 20 % | 1,49 € / 14,99 € |
-| US | $8.99 | $86.99 (≈ $7.25/міс) | 19 % | $1.49 / $14.99 |
-| CA | CA$8.99 | CA$86.99 | 19 % | CA$1.99 / CA$19.99 |
+| UA | 79 ₴ | 799 ₴ (≈ 67 ₴/міс) | 16 % | 19 ₴ / 189 ₴ |
+| PL | 19,99 zł | 199,99 zł (≈ 16,67 zł/міс) | 17 % | 3,99 zł / 38,99 zł |
+| EU | 4,99 € | 49,99 € (≈ 4,17 €/міс) | 17 % | 1,49 € / 14,99 € |
+| US | $4.99 | $49.99 (≈ $4.17/міс) | 17 % | $1.49 / $14.99 |
+| CA | CA$6.99 | CA$69.99 | 17 % | CA$1.99 / CA$19.99 |
 
-Пісочницю оновлено 2026-11-25 (нові Price з тими самими lookup key, старі архівовано); значення сіду — у `REGIONS` `scripts/stripe-setup.mjs`. **У продакшн — лише `scripts/stripe-promote.mjs` після «так» власника.** Тест сайту (`website/tests/site.test.ts`) падає, якщо в будь-якому регіоні фікстури рік економить понад 20 %.
+**Ціни нижчі, ніж у конкурентів** (власник, 2026-11-25: «у всіх нижчі») — і місяць, і рік нижчі за Lingokids, ABCmouse, SplashLearn, Prodigy, Homer за їхніми звичайними цінами (порівняння — у розмові 2026-11-25; Khan Academy Kids безкоштовний). Пісочницю оновлено 2026-11-25 (нові Price з тими самими lookup key, старі архівовано); значення сіду — у `REGIONS` `scripts/stripe-setup.mjs`. **У продакшн — лише `scripts/stripe-promote.mjs` після «так» власника.** Тест сайту (`website/tests/site.test.ts`) падає, якщо в будь-якому регіоні фікстури рік економить понад 20 %.
 
 ## Скасування й знижка, щоб залишитися (власник, 2026-11-25)
 
@@ -302,7 +292,8 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 1. **Активувати акаунт у Stripe** — лише власник, у Dashboard: перемкнутися з sandbox на бойовий акаунт → **Activate payments**: дані фірми (польська фірма, NIP), особа-представник з документом, банківський рахунок для виплат, опис діяльності («освітні ігри для дітей 4–10, підписка»), сайт `https://pulsarkids.com`, сторінки політики й умов. Settings → Business → **Public details**: *Public business name* `Pulsar Kids`, statement descriptor `PULSARKIDS`, адреса підтримки.
 2. **Ключі:** Developers → API keys (бойовий режим) → публічний `pk_live_…` і секретний (краще обмежений `rk_live_…` з правами на Products, Prices, Coupons, Promotion codes, Customers, Checkout Sessions, Subscriptions, Invoices, Payment methods, Setup intents, Customer portal, Webhook endpoints, Payment method domains, Tax — читання/запис). Поклади секретний у `game/.env.local` як `STRIPE_LIVE_SECRET_KEY` (для скрипта), а обидва — у `../.secrets/aws/api.env` (`STRIPE_LIVE_SECRET_KEY`, `STRIPE_LIVE_PUBLISHABLE_KEY`).
 3. **Каталог — лише з пісочниці, лише після апруву:** `node scripts/stripe-promote.mjs` (сухий прогін: план змін — продукти, ціни, купони, промокоди з `metadata.app = pulsar-kids`, портал) → показати власнику → після «так» `node scripts/stripe-promote.mjs --apply`. **Вебхук і домени:** `node scripts/stripe-setup.mjs --live --rotate-webhook --secret-to ../.secrets/aws/api.env` — вебхук на `https://api.pulsarkids.com/api/billing/webhook` з усіма подіями, секрет одразу в змінні сервера, домен `pulsarkids.com` для Apple Pay / Google Pay. Потім `scripts/deploy.sh prod env`.
-4. **Вручну в бойовому Dashboard** — те саме, що й у тестовому (розділи вище): retention coupon у порталі, розклад повторних спроб, **вимкнути** власні листи Stripe про успішні платежі, Tax → Registrations (коли настане обов'язок).
+4. **Вручну в бойовому Dashboard** — те саме, що й у тестовому (розділи вище): retention coupon у порталі, розклад повторних спроб, увімкнути листи Stripe про оплату (розділ «Листи про оплату»), Tax → Registrations (коли настане обов'язок).
+   *Зроблено 2026-11-25 у бойовому акаунті `acct_1UQkcDAyzq3RxnMa`:* одна повторна спроба через 1 день, потім скасування підписки; листи про оплату — Stripe (увімкнено 2026-11-25, разом із пісочницею); Public details — назва `Pulsar Kids`, `hello@pulsarkids.com`, `/contacts/`, `/privacy/`, `/terms/`; назва акаунта `Pulsar Kids`; Radar Lite; податкова категорія — SaaS personal use. Купон утримання в порталі не потрібен: скасування в порталі вимкнене, знижку пропонує кабінет. Лишилися за власником: підтвердити телефон (SMS), Tax → Registrations, коли настане обов'язок.
 5. Адмінка → «Налаштування» → картка «🔌 Stripe»: у стовпці «Продакшн» усе ✓ → **💳 Білінг → 💰 Продакшн → Зберегти**.
 6. Перевірка: справжня картка на малу суму (наприклад, місячний план із промокодом −90 %), потім повернення коштів у Stripe → Payments → Refund.
 
@@ -311,7 +302,7 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 1. Сайт → «Ціни» → вікно з двома планами (ціни регіону відвідувача, рік / місяць, кількість дітей) → **«Розпочати пригоду»**.
 2. Перехід на вхід у кабінет батьків з диплінком: `https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3` (+ `&offer=КОД`, якщо відвідувач прийшов із промокодом).
 3. Після входу (чи реєстрації) пейвол у кабінеті одразу відкриває **оплату**: зліва — платіжна адреса й картка (поля Stripe; лише картка, Apple Pay і Google Pay — без Link), справа — підсумок: план, діти, «7 днів безкоштовно», знижка першого місяця (місячний план), до сплати сьогодні, наступне списання, поле промокоду.
-4. Після оплати — «Пригоду розпочато», план Family на акаунті (вебхук Stripe), лист із рахунком на пошту після першого списання.
+4. Після оплати — «Пригоду розпочато», план Family на акаунті (вебхук Stripe), квитанція Stripe на пошту після першого списання.
 
 Хто зареєструвався в грі напряму, без вибору плану: перший вхід — нічого; з другого входу — **обов'язковий** вибір плану (Базовий або Family), вікно не закривається.
 
@@ -372,7 +363,7 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 
 Платний режим вимкнено — нічого не обмежено. Збереження, що **додає** дитину понад ліміт, відхиляється цілком (`403 child_limit`, у відповіді `limit`); збереження, що лише редагує чи видаляє, проходить завжди — навіть для акаунта, який мав більше дітей до появи ліміту. Цілі, надіслані акаунтом без цієї плюшки, не зберігаються (наявні лишаються), екранний час у збереженні й у відповіді `GET /api/state` підміняється планом, а лічильник гри береться з нього ж. Кабінет ті самі перевірки робить наперед: замість керування — замок з пропозицією планів (`PlanLock`), а «Додати дитину» на Базовому відкриває плани з нагадуванням, який план зараз і що дасть Family; у Family з усіма зайнятими місцями — вікно «Скільки дітей додати» → сума → оплата, після чого відкривається форма нової дитини. Це підказка; рішення — на сервері.
 
-**Додати дитину** — два вікна. 1) Вибір, скільки дітей додати, кнопка «Додати». 2) Сума, яку треба доплатити зараз (`POST /api/billing/children/preview`: Stripe рахує пропорційно до днів, що лишилися, з податком там, де він додається зверху; у пробному періоді — 0, дітей враховано в першому списанні). Лише після «Підтвердити й сплатити» (`POST /api/billing/children`) Stripe виставляє рахунок за пропорції й одразу списує його з картки підписки (`proration_behavior=always_invoice`, `payment_behavior=error_if_incomplete`). Показана сума й момент розрахунку (`prorationDate`) повертаються з підтвердженням: якщо сума вже інша — `409 price_changed`, вікно показує її наново; відмова картки — `402 payment_failed`, і нічого не змінюється. Після успіху на пошту батьків іде лист «до вашого плану додано дітей» (Resend), а Stripe-вебхук `invoice.paid` надсилає ще й звичайний лист із рахунком (якщо їх не вимкнено в `/admin/settings`).
+**Додати дитину** — два вікна. 1) Вибір, скільки дітей додати, кнопка «Додати». 2) Сума, яку треба доплатити зараз (`POST /api/billing/children/preview`: Stripe рахує пропорційно до днів, що лишилися, з податком там, де він додається зверху; у пробному періоді — 0, дітей враховано в першому списанні). Лише після «Підтвердити й сплатити» (`POST /api/billing/children`) Stripe виставляє рахунок за пропорції й одразу списує його з картки підписки (`proration_behavior=always_invoice`, `payment_behavior=error_if_incomplete`). Показана сума й момент розрахунку (`prorationDate`) повертаються з підтвердженням: якщо сума вже інша — `409 price_changed`, вікно показує її наново; відмова картки — `402 payment_failed`, і нічого не змінюється. Після успіху Stripe надсилає батькам квитанцію за доплату (листи про оплату — Stripe).
 
 ## Назва в платіжній формі
 
@@ -382,11 +373,17 @@ Stripe пише в формі «By subscribing, you authorise **<назва ак
 
 `4242 4242 4242 4242`, будь-яка майбутня дата, будь-який CVC; `4000 0025 0000 3155` — з 3-D Secure; `4000 0000 0000 9995` — відмова.
 
-## Рахунки на пошту
+## Листи про оплату (Stripe, з 2026-11-25)
 
-На кожну оплату Stripe створює рахунок (номер, PDF, сторінка рахунку) і зберігає його у себе, зокрема й для податкового права. Stripe повідомляє API (`POST /api/billing/webhook`, подія `invoice.paid`), і API надсилає сім'ї лист мовою сторінки, на якій вона платила (через Resend). Сам рахунок у нашій базі не зберігається. Пробний період (рахунок на 0) листа не дає; повторна подія не дає другого листа. Адмінка → «Налаштування» → **🧾 Рахунки на пошту** вимикає листи (за замовчуванням увімкнено).
+Усі листи родині про оплату шле Stripe; увімкнено однаково в пісочниці й у бойовому акаунті:
 
-Вебхук зареєстровано в Stripe (тестовий режим) на `https://api.pulsarkids.com/api/billing/webhook` (endpoint `we_1UfF7KBmkjXlW8dV…`, створено 2026-11-24 з усіма подіями таблиці вище). Його секрет — `STRIPE_WEBHOOK_SECRET` у `../.secrets/aws/api.env`. Новий endpoint, якщо секрет загубився: `STRIPE_SECRET_KEY=… node scripts/stripe-setup.mjs --rotate-webhook --secret-to ../.secrets/aws/api.env` — створює новий, видаляє старий, записує секрет. Для dev: `--webhook-url https://api.dev.pulsarkids.com/api/billing/webhook --secret-to ../.secrets/aws/api.dev.env`. Власні листи Stripe про оплату (Settings → Customer emails → Successful payments) лиши **вимкненими**, інакше сім'я отримає два листи. Локально: `stripe listen --forward-to localhost:4323/api/billing/webhook`.
+- **Settings → Customer emails:** *Successful payments* (квитанція з рахунком і PDF після кожної оплати, також доплати за дітей) і *Refunds* — увімкнено. *Default language* — **English**: так отримують листи ті, чия мова Stripe не знає (українська).
+- **Settings → Billing → Subscriptions and emails:** нагадування за 7 днів до кінця тріалу (тріал 7 днів — тож лист приходить на початку), картка, що закінчується, невдала оплата карткою; *Payment method updates* — **Use your own custom link** = `https://pulsarkids.com/parents/parent/subscription`: «оновити картку» в листах Stripe веде в наш кабінет українською, англійською чи польською (власник, 2026-11-25: листи можуть бути англійською, сторінки й налаштування — ні; портал Stripe не має української). «Змішаний» варіант (Legacy) більше не доступний; *Send a Stripe-hosted link … to confirm their payments* (3-D Secure) з нагадуваннями — увімкнено. Нагадування про поновлення — вимкнено.
+- Повернення й спори власник бачить у Dashboard і в сповіщеннях Stripe на свою пошту.
+
+**Картки, рахунки, план, діти й скасування лишаються в нашому кабінеті** (трьома мовами) — портал Stripe їх не замінює, бо не має української. Рахунок лишається в Stripe (номер, PDF, сторінка), у нашій базі — нічого. Наш код листів (`InvoiceService`, `BillingNoticeService`, лист «додано дітей», перемикач «🧾 Рахунки на пошту») видалено 2026-11-25.
+
+Вебхук зареєстровано в Stripe (тестовий режим) на `https://api.pulsarkids.com/api/billing/webhook` (endpoint `we_1UfF7KBmkjXlW8dV…`, створено 2026-11-24 з усіма подіями таблиці вище). Його секрет — `STRIPE_WEBHOOK_SECRET` у `../.secrets/aws/api.env`. Новий endpoint, якщо секрет загубився: `STRIPE_SECRET_KEY=… node scripts/stripe-setup.mjs --rotate-webhook --secret-to ../.secrets/aws/api.env` — створює новий, видаляє старий, записує секрет. Для dev: `--webhook-url https://api.dev.pulsarkids.com/api/billing/webhook --secret-to ../.secrets/aws/api.dev.env`. Локально: `stripe listen --forward-to localhost:4323/api/billing/webhook`.
 
 ## Податки
 
@@ -409,7 +406,7 @@ Stripe Tax → Monitoring сам показує, де наближаються �
 - `PlanOfTest` — розбір плану з підписок Stripe (Basic, Family, подарунок коду й засновника, завершена підписка).
 - `docs/specs/features/subscription-cancel.feature` (@api @stripe, `bdd/CancelSteps`): скасування одразу з причиною в Stripe і без повернення; знижка −25 % місяць / −20 % рік, удруге — відмова. Family створюється прямо в пісочниці як тріал (без картки).
 - `RulesTest.aFamilyAboutToCancelIsOffered…` — купон утримання з каталогу: лише чинний, лише для свого періоду.
-- `docs/specs/features/billing-notices.feature` (@api, `bdd/BillingNoticeSteps`): наші листи про невдале поновлення, останню спробу, 3-D Secure, скасований тріал, повернення, спір; повторна доставка події.
+- `ApiTest.aPaidInvoiceIsTakenAndMailedByStripeNotByUs` — вебхук приймає оплату й події листів, а API не шле жодного листа.
 - Ручні кейси — `docs/test-cases/parents/billing.md`.
 
 ## Історія рішень
@@ -428,7 +425,8 @@ Stripe Tax → Monitoring сам показує, де наближаються �
 | 2026-11-24 | 10 кодів «безкоштовно назавжди» (`FREE-…`, одна сім'я кожен); використання рахує Stripe | купон `FREE_100_FOREVER`, `freeSubscription` |
 | 2026-11-24 | «VIP» прибрано звідусіль; «довічного» подарунка в базі більше немає | — |
 | 2026-11-24 | У нашій базі нічого про плани й оплати — лише id клієнта Stripe; Basic — підписка на 0; засновники — Family з `FOUNDER_100_FOREVER` | `SubscriptionService`, `schema.sql` |
-| 2026-11-24 | Листи про оплати лишаються нашими (у Stripe немає української), без збереження стану | `InvoiceService`, `BillingNoticeService`, `core/Seen` |
+| 2026-11-24 | Листи про оплати лишаються нашими (у Stripe немає української), без збереження стану | — (скасовано 2026-11-25) |
+| 2026-11-25 | Усі листи про оплату — Stripe; українські родини отримують англійські; наш код листів видалено | Stripe Dashboard → Customer emails, Subscriptions and emails; `StripeWebhookController` |
 | 2026-11-24 | Два Stripe: пісочниця й продакшн; зміни — лише в пісочниці, у продакшн — `stripe-promote.mjs` після апруву | `scripts/stripe-promote.mjs`, скіл `stripe-changes` |
 
 ## Що лишилось у базі (після переходу 2026-11-24)
@@ -461,6 +459,6 @@ ALTER TABLE wk_parents DROP COLUMN IF EXISTS promo_id, DROP COLUMN IF EXISTS lif
 ## Ще не зроблено
 
 - **Юридичне перед запуском:** тексти переписано, але юрист їх ще не читав. Лист батькам (і засновникам) про нові Умови — щонайменше за 14 днів до `LEGAL_UPDATED.terms`.
-- **Ручні налаштування Dashboard** (вище): retention coupon, розклад повторних спроб, вимкнені листи Stripe про платежі, Public business name. Окремо для sandbox і для live.
+- **Ручні налаштування Dashboard** (вище): розклад повторних спроб, листи Stripe про оплату (розділ «Листи про оплату»), Public business name. Окремо для sandbox і для live.
 - **Dev-середовище:** власний вебхук на `api.dev.pulsarkids.com` (команда вище) і ключі в `api.dev.env`.
 - **Продакшн-Stripe:** власник активує live-акаунт і кладе ключі `STRIPE_LIVE_SECRET_KEY` / `STRIPE_LIVE_PUBLISHABLE_KEY` (у `../.secrets/aws/api.env` і `game/.env.local`); далі `stripe-promote.mjs` (сухий прогін → апрув → `--apply`) і вебхук (`stripe-setup.mjs --live --rotate-webhook`), див. «Як запустити продакшн».

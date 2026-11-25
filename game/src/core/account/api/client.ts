@@ -528,7 +528,6 @@ export interface ProductSettings {
   /** The paid mode: off — Pulsar Kids is wholly free and nothing of paying is seen (no page of prices, no plans, no paywall). */
   paidMode: boolean;
   /** Whether a family gets a letter with its invoice after every payment (on by default). */
-  invoiceEmails: boolean;
   /** Which side of Stripe the families pay through while the paid mode is on. */
   stripeMode: StripeMode;
   /** Which side could be chosen now: its keys are all set on the server. */
@@ -568,7 +567,6 @@ export interface SettingsChange {
   trialSpeech?: { enabled: boolean; key?: string };
   paidMode?: boolean;
   stripeMode?: StripeMode;
-  invoiceEmails?: boolean;
 }
 
 /** A place in a rule: a country (`US`) or a region (`@north-america`). */

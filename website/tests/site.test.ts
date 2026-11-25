@@ -21,6 +21,7 @@ const dictionaries = loadDictionaries();
 const template = read('../index.html');
 const legalTemplate = read('../legal.html');
 const gamesTemplate = read('../games.html');
+const letterTemplate = read('../letter.html');
 const pricingTemplate = read('../pricing.html');
 /** The plans as the API answered them from the Stripe sandbox — the site holds none of its own. */
 const PLANS = JSON.parse(read('./fixtures/plans.json')) as Catalog;
@@ -63,9 +64,17 @@ test('the page is made from one template for every language', () => {
     for (const node of graph.slice(1, 4)) assert.ok(node['@id'].startsWith('__SITE_URL__/#'), `${lang}: ${node['@type']} has one id for every language`);
     assert.deepEqual(graph[1].inLanguage, [...SITE_LANGS]);
     assert.equal(graph[3].about?.length, 10);
-    // The form's words reach its script whole.
-    const words = JSON.parse(/<script type="application\/json" id="letter-words">(.*)<\/script>/.exec(page)?.[1] ?? '{}');
+    // The letter form is on the page of contacts alone (`letter.html`), and its words reach its script whole.
+    assert.ok(!page.includes('id="letter-modal"'), `${lang}: the letter form is on the page of contacts, not the main page`);
+    const contacts = sitePages(lang, URLS, dictionaries).find((p) => p.kind === 'contacts');
+    assert.ok(contacts?.body.includes('data-letter-open'), `${lang}: the page of contacts opens the letter form`);
+    const contactsPage = contacts ? renderGamesPage(gamesTemplate, lang, contacts, URLS.site, dictionaries) : '';
+    assert.ok(contactsPage.includes('id="letter-modal"') && !contactsPage.includes('<!--LETTER-->'), `${lang}: the page of contacts carries the letter form`);
+    const words = JSON.parse(/<script type="application\/json" id="letter-words">(.*)<\/script>/.exec(contactsPage)?.[1] ?? '{}');
     assert.ok(words.send && words.tooBig.includes('{name}'));
+    // Every other page has no form and no mark left of it.
+    const faqShown = renderGamesPage(gamesTemplate, lang, faqPage!, URLS.site, dictionaries);
+    assert.ok(!faqShown.includes('letter-modal') && !faqShown.includes('<!--LETTER-->'), `${lang}: only the page of contacts has the letter form`);
   }
   assert.throws(() => renderPage('{{no.such.key}}', 'en', URLS.site, dictionaries), /no\.such\.key/);
 });
@@ -110,7 +119,7 @@ test('robots.txt lets the assistants in by name, and each page names its Markdow
 });
 
 test('every text of the dictionary is used — by the page, or by the form’s script', () => {
-  const inPage = new Set([...(template + legalTemplate + gamesTemplate + pricingTemplate).matchAll(/\{\{\{?([\w.]+)\}\}\}?/g)].map((m) => m[1]));
+  const inPage = new Set([...(template + legalTemplate + gamesTemplate + pricingTemplate + letterTemplate).matchAll(/\{\{\{?([\w.]+)\}\}\}?/g)].map((m) => m[1]));
   const scripts = readdirSync(new URL('../src/scripts/letter/', import.meta.url)).map((file) => read(`../src/scripts/letter/${file}`)).join('\n');
   // The words of the pages of games are asked for by their build (`t('step')`); the names of boards and languages by what a game has.
   const games = read('../build/games.ts');
@@ -139,7 +148,7 @@ test('every text of the dictionary is used — by the page, or by the form’s s
         else if (!/^(mechanics|langNames|seoTitle|focus)\./.test(asked) && !games.includes(`'${asked}'`) && !inPage.has(`catalog.${asked}`)) unused.push(`catalog.${asked}`);
       } else if (prefix.startsWith('pricing.') || prefix === 'pricingMeta.') {
         if (!askedByPricing(`${prefix}${key}`) && !inPage.has(`${prefix}${key}`)) unused.push(`${prefix}${key}`);
-      } else if (/^(qa|aboutPage|faqPage|guides|sheets|faq)\./.test(prefix)) {
+      } else if (/^(qa|aboutPage|contactsPage|faqPage|guides|sheets|faq|feedback)\./.test(prefix)) {
         // The pages beside the games (`build/extras.ts`) ask for their sections by name; `{{sheets.all}}` and the like stand in the footers too.
       } else if (prefix === 'legalMeta.') assert.ok(LEGAL_DOCS.some((doc) => doc === key), `legalMeta.${key} is a legal text`);
       else if (prefix === 'js.' ? !scripts.includes(`words.${key}`) : !inPage.has(`${prefix}${key}`)) unused.push(`${prefix}${key}`);
@@ -290,20 +299,20 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   const words = dictionaries.uk.pricing as Words;
   const view = firstView({ ...PLANS, region: 'UA' })!;
   assert.deepEqual(view, { region: 'UA', period: 'year', children: 2 });
-  assert.equal(totalOf(PLANS, view)?.amount, 94900);
-  assert.equal(totalOf(PLANS, { ...view, children: 4 })?.amount, 94900 + 2 * 18900);
+  assert.equal(totalOf(PLANS, view)?.amount, 79900);
+  assert.equal(totalOf(PLANS, { ...view, children: 4 })?.amount, 79900 + 2 * 18900);
   const two = renderPlans(PLANS, view, 'uk', words);
   assert.ok(/data-children="-1"[^>]*disabled/.test(two), 'no fewer than the included two');
   // A child beyond those included is said apart from the plan's price — never added into it.
   const three = renderPlans(PLANS, { ...view, children: 3 }, 'uk', words);
   assert.ok(three.includes('class="price-more"') && three.includes(`${formatPrice(18900, 'UAH', 'uk')} на рік`), 'the extra child is said beside the price');
-  assert.ok(!three.includes(formatPrice(94900 + 18900, 'UAH', 'uk')), 'the plan’s price does not take the children in');
+  assert.ok(!three.includes(formatPrice(79900 + 18900, 'UAH', 'uk')), 'the plan’s price does not take the children in');
   assert.ok(!two.includes('class="price-more"'), 'nothing extra with the included children');
   // A year is shown against twelve months of the same: the twelve crossed out, the year's price, what it saves; the trial said big.
   const yearCard = renderPlans(PLANS, view, 'uk', words);
   // Three prices: the month on the monthly plan (crossed out), the month the year comes to, and the year's real price, small.
-  assert.ok(yearCard.includes(`<s>${formatPrice(9900, 'UAH', 'uk')}</s>`) && yearCard.includes(`<b>${formatPrice(Math.round(94900 / 12), 'UAH', 'uk')}</b>`) && yearCard.includes(`${formatPrice(94900, 'UAH', 'uk')} на рік`), 'the yearly price against the monthly plan');
-  assert.ok(yearCard.includes('Річний план') && yearCard.includes('−20%'), 'what the year saves');
+  assert.ok(yearCard.includes(`<s>${formatPrice(7900, 'UAH', 'uk')}</s>`) && yearCard.includes(`<b>${formatPrice(Math.round(79900 / 12), 'UAH', 'uk')}</b>`) && yearCard.includes(`${formatPrice(79900, 'UAH', 'uk')} на рік`), 'the yearly price against the monthly plan');
+  assert.ok(yearCard.includes('Річний план') && yearCard.includes('−16%'), 'what the year saves');
   // A year saves at most 20 % against twelve months, in every region (the owner, 2026-11-25: 40–50 % was far too much).
   for (const region of PLANS.regions) {
     const saving = yearAgainstMonths(PLANS, { region: region.id, period: 'year', children: view.children })?.saving ?? 0;
@@ -314,8 +323,8 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   // Monthly, only the start discount crosses the usual month out (below); with no coupon nothing is crossed out.
   // The monthly plan's start discount (a Stripe coupon, `intro.month`): said under its price only — the switch carries no pill for the month (the owner, 2026-11-24); never on the year.
   // The first month is the big price, the usual month crossed out beside it and said small beneath (the owner, 2026-11-24).
-  assert.ok(monthCard.includes('class="price price-intro"') && monthCard.includes(`<s>${formatPrice(9900, 'UAH', 'uk')}</s> <b>${formatPrice(Math.round(9900 * 0.7), 'UAH', 'uk')}</b> <span>перший місяць</span>`), 'the first month for less, big');
-  assert.ok(monthCard.includes(`далі ${formatPrice(9900, 'UAH', 'uk')} на місяць`), 'then the usual month, small');
+  assert.ok(monthCard.includes('class="price price-intro"') && monthCard.includes(`<s>${formatPrice(7900, 'UAH', 'uk')}</s> <b>${formatPrice(Math.round(7900 * 0.7), 'UAH', 'uk')}</b> <span>перший місяць</span>`), 'the first month for less, big');
+  assert.ok(monthCard.includes(`далі ${formatPrice(7900, 'UAH', 'uk')} на місяць`), 'then the usual month, small');
   // Family says only what it adds to Basic, under its own heading; the parents' worries are the plans' own lines, never a block above them (the owner, 2026-11-24).
   assert.ok(monthCard.includes('class="plan-features-head">Що входить<') && monthCard.includes('plan-features-plus'), 'what Basic has, and what Family adds');
   assert.ok(!monthCard.includes('class="pains"'), 'no block of worries above the plans');

@@ -24,6 +24,13 @@ export const LINK_PARAM = 'l';
  */
 export const SIGNUP_PARAM = 'signup';
 
+/**
+ * Set on the parents' cabinet to open the form of a new child at once: `parents.…/parent?add=child` — where step 2
+ * of «How to start» on the site leads (the owner, 2026-11-25). The cabinet takes it out of the address once read.
+ */
+export const ADD_CHILD_PARAM = 'add';
+export const ADD_CHILD_VALUE = 'child';
+
 /** How the trial game is opened on the child's portal: `play.…/try` (see the game's `core/app/demo.ts`). */
 export const TRIAL_PATH = '/try';
 /** Set on the way from the public site into the trial game: `?via=site` — the site's own button, `?via=page` — the button on a game's page. */

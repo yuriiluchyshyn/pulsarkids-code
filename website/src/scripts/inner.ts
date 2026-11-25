@@ -19,6 +19,8 @@ wirePricingLinks();
 wireSheetGate();
 wireSheet();
 wireFaq();
+// The letter form is only on `/contacts/`: its code is fetched there alone.
+if (document.querySelector('#letter-modal')) void import('./letter/index.ts').then(({ wireLetterForm }) => wireLetterForm());
 // The sheet maker is only on `/worksheets/`: its code is fetched there alone.
 if (document.querySelector('[data-printables]')) void import('./printables/page.ts').then(({ wirePrintables }) => wirePrintables());
 

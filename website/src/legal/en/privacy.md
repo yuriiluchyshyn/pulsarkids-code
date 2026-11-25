@@ -53,7 +53,7 @@ If you believe a child has given Pulsar Kids personal data without a parent, wri
 
 ## 5. Cookies and storage on the device
 
-The game uses no advertising and no analytics cookies. The public site sets advertising and analytics cookies only for the Meta pixel and Google Analytics: in the EU, the EEA, the United Kingdom and Switzerland it asks first; elsewhere the pixel works unless the visitor turns it off under «Cookie settings» at the bottom of every page, and a browser that sends Global Privacy Control is taken as a no. What is kept on a device is listed here.
+The game uses no advertising and no analytics cookies. The public site sets advertising and analytics cookies only for the Meta pixel and Google Analytics: in the EU, the EEA, the United Kingdom and Switzerland it asks first; elsewhere both work unless the visitor turns them off under «Cookie settings» at the bottom of every page, and a browser that sends Global Privacy Control is taken as a no. Under «Manage preferences» analytics (Google Analytics) and marketing (the Meta pixel) are allowed or refused each on its own; the essential storage is always on. What is kept on a device is listed here.
 
 | Name | Kind | What for | How long |
 |---|---|---|---|
@@ -63,7 +63,7 @@ The game uses no advertising and no analytics cookies. The public site sets adve
 | Auth0 cookies | Cookies, auth.pulsarkids.com | Carry a parent through the sign-in | The sign-in session |
 | _fbp, _fbc | Cookies, pulsarkids.com | The Meta pixel: the browser's identifier and the ad click it came from; set only while the pixel is allowed, removed when it is turned off | 90 days |
 | _ga, _ga_… | Cookies, pulsarkids.com | Google Analytics: the browser's identifier and its session; set only while allowed, removed when turned off | Up to 13 months |
-| pulsar-consent-v1 | Local storage, site | The answer to the question about the Meta pixel and Google Analytics | Until changed or cleared |
+| pulsar-consent-v2, pulsar-consent-v1 | Local storage, site | The answer about cookies: analytics and marketing, each allowed or not (and the same as one answer, for an older page) | Until changed or cleared |
 | pulsar-sheets-unlocked-v1 | Local storage, site | That an email for the worksheets was already left on this device, so as not to ask again (a signed-in account is enough too) | Until cleared |
 | pulsar-device-v1, pulsar-analytics-session-v1 | Local storage and session storage, game | A random identifier of the device (to remember quick access and to count the game's statistics) and the number of the current statistics session | The identifier until cleared in the browser; the session until the tab is closed |
 | wonderkids-auth-v1 | Local storage, game | Keeps the parent or the child signed in | Until sign-out, 30 days at most |

@@ -114,7 +114,7 @@
     <header data-page="home">
       <div class="wrap bar">
         <a class="logo" href="/{{@path}}" aria-label="{{header.logoLabel}}">
-          {{@logoIcon}} Pulsar Kids
+          {{@logoIcon}} <span class="logo-text">Pulsar Kids</span>
         </a>
         <!-- The sections of the page; «write a message» is in its own section and the footer. -->
         <nav aria-label="{{header.navLabel}}">
@@ -245,13 +245,72 @@
         </div>
       </section>
 
-      <section id="games">
-        <div class="wrap with-phone">
-          <!-- The game itself in a phone (the owner, 2026-11-25): short silent loops of real play, one after another, a swipe
-               turns to the next (src/scripts/showcase.ts); no captions or chips (the owner, 2026-11-25). Recorded in each language by the reel engine,
-               ../wonderkids-marketing-handoff/projects/pulsar-kids/engine/recording/site-clips.mjs → public/clips/<lang>/.
-               On a wide screen it stands left of the games' heading, the galaxies on the right (src/styles/showcase.css). -->
-          <div class="showcase" data-showcase role="region" aria-roledescription="carousel" aria-label="{{showcase.label}}">
+      <!-- «See how your child plays» (the owner, 2026-11-25): a section of its own before the games — on the left four games,
+           the one playing opened with what it teaches and a bar of how much of its clip is left; on the right a phone
+           with short silent loops of real play, one after another (src/scripts/showcase.ts, src/styles/showcase.css).
+           The clips are recorded in each language by the reel engine,
+           ../wonderkids-marketing-handoff/projects/pulsar-kids/engine/recording/site-clips.mjs → public/clips/<lang>/. -->
+      <section id="play">
+        <div class="wrap play" data-showcase>
+          <div class="play-words">
+            <h2>{{showcase.title}}</h2>
+            <p class="sub">{{showcase.sub}}</p>
+            <ol class="play-list">
+              <li class="play-item on" data-game>
+                <button type="button" class="play-head" aria-expanded="true">
+                  <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
+                  <span><small>{{games.math.title}}</small>{{showcase.balance.title}}</span>
+                </button>
+                <div class="play-body">
+                  <div>
+                    <p>{{showcase.balance.text}}</p>
+                    <a href="/{{@home}}games/{{showcase.balance.page}}/">{{showcase.more}} →</a>
+                  </div>
+                </div>
+                <span class="play-bar" aria-hidden="true"><i></i></span>
+              </li>
+              <li class="play-item" data-game>
+                <button type="button" class="play-head" aria-expanded="false">
+                  <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
+                  <span><small>{{games.math.title}}</small>{{showcase.shop.title}}</span>
+                </button>
+                <div class="play-body">
+                  <div>
+                    <p>{{showcase.shop.text}}</p>
+                    <a href="/{{@home}}games/{{showcase.shop.page}}/">{{showcase.more}} →</a>
+                  </div>
+                </div>
+                <span class="play-bar" aria-hidden="true"><i></i></span>
+              </li>
+              <li class="play-item" data-game>
+                <button type="button" class="play-head" aria-expanded="false">
+                  <span class="play-icon" aria-hidden="true">{{@iconLanguage}}</span>
+                  <span><small>{{games.language.title}}</small>{{showcase.bubbles.title}}</span>
+                </button>
+                <div class="play-body">
+                  <div>
+                    <p>{{showcase.bubbles.text}}</p>
+                    <a href="/{{@home}}games/{{showcase.bubbles.page}}/">{{showcase.more}} →</a>
+                  </div>
+                </div>
+                <span class="play-bar" aria-hidden="true"><i></i></span>
+              </li>
+              <li class="play-item" data-game>
+                <button type="button" class="play-head" aria-expanded="false">
+                  <span class="play-icon" aria-hidden="true">{{@iconGeography}}</span>
+                  <span><small>{{games.geography.title}}</small>{{showcase.oceans.title}}</span>
+                </button>
+                <div class="play-body">
+                  <div>
+                    <p>{{showcase.oceans.text}}</p>
+                    <a href="/{{@home}}games/{{showcase.oceans.page}}/">{{showcase.more}} →</a>
+                  </div>
+                </div>
+                <span class="play-bar" aria-hidden="true"><i></i></span>
+              </li>
+            </ol>
+          </div>
+          <div class="showcase" role="region" aria-roledescription="carousel" aria-label="{{showcase.label}}">
             <div class="phone">
               <video class="on" muted playsinline preload="metadata" poster="/clips/{{@lang}}/balance.jpg" data-src="/clips/{{@lang}}/balance.mp4" aria-label="{{showcase.balance.title}}"></video>
               <video muted playsinline preload="none" poster="/clips/{{@lang}}/shop.jpg" data-src="/clips/{{@lang}}/shop.mp4" aria-label="{{showcase.shop.title}}"></video>
@@ -259,8 +318,11 @@
               <video muted playsinline preload="none" poster="/clips/{{@lang}}/oceans.jpg" data-src="/clips/{{@lang}}/oceans.mp4" aria-label="{{showcase.oceans.title}}"></video>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="beside-phone">
+      <section id="games">
+        <div class="wrap">
           <h2>{{games.title}}</h2>
           <p class="sub">{{games.sub}}</p>
           <div class="grid">
@@ -339,7 +401,6 @@
               <div><b>10</b><span>{{numbers.themes}}</span></div>
             </div>
           </div>
-          </div>
         </div>
       </section>
 
@@ -377,19 +438,34 @@
       <section id="start">
         <div class="wrap">
           <h2>{{start.title}}</h2>
-          <div class="steps">
-            <article class="card">
-              <h3>{{start.open.title}}</h3>
-              <p>{{start.open.text}}</p>
-            </article>
-            <article class="card">
-              <h3>{{start.nick.title}}</h3>
-              <p>{{start.nick.text}}</p>
-            </article>
-            <article class="card">
+          <!-- Every step is a door to where it is done (the owner, 2026-11-25): the sign-up, the form of a new child in the
+               cabinet (`?add=child`, ADD_CHILD_PARAM of @pulsar/platform), the child's login, and the game through it
+               (a child signed in already goes straight on to the hub). -->
+          <div class="steps steps-four">
+            <a class="card step-link" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">
+              <h3>{{start.parent.title}}</h3>
+              <p>{{start.parent.text}}</p>
+              <span class="step-go" aria-hidden="true">→</span>
+            </a>
+            <a class="card step-link" data-portal="parents" href="__PARENTS_URL__/parent?add=child">
+              <h3>{{start.child.title}}</h3>
+              <p>{{start.child.text}}</p>
+              <span class="step-go" aria-hidden="true">→</span>
+            </a>
+            <a class="card step-link" data-portal="play" href="__PLAY_URL__/login">
+              <h3>{{start.login.title}}</h3>
+              <p>{{start.login.text}}</p>
+              <span class="step-go" aria-hidden="true">→</span>
+            </a>
+            <a class="card step-link" data-portal="play" href="__PLAY_URL__/login">
               <h3>{{start.play.title}}</h3>
               <p>{{start.play.text}}</p>
-            </article>
+              <span class="step-go" aria-hidden="true">→</span>
+            </a>
+          </div>
+          <!-- The first step done here: the parents' sign-up (the owner, 2026-11-25). -->
+          <div class="cta pains-cta">
+            <a class="btn btn-try" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
           </div>
         </div>
       </section>
@@ -417,17 +493,6 @@
         </div>
       </section>
 
-      <section id="feedback">
-        <div class="wrap feedback-card">
-          <div>
-            <h2>{{feedback.title}}</h2>
-            <p class="sub">{{feedback.sub}}</p>
-          </div>
-          <button class="btn btn-play letter-open" type="button" data-letter-open>
-            <span class="emoji" aria-hidden="true">✉️</span> {{nav.write}}
-          </button>
-        </div>
-      </section>
 
       <section class="final">
         <div class="wrap band">
@@ -440,62 +505,30 @@
       </section>
     </main>
 
-    <dialog class="letter-modal" id="letter-modal" aria-labelledby="letter-title">
-      <div class="letter-head">
-        <h2 id="letter-title">{{nav.write}}</h2>
-        <button class="letter-close" type="button" aria-label="{{letter.close}}">✕</button>
-      </div>
-    <form class="letter" id="letter" data-api="__API_URL__/api/site/letters" novalidate>
-      <fieldset>
-        <legend>{{letter.about}}</legend>
-        <div class="kinds">
-          <label><input type="radio" name="kind" value="bug" checked /><span><i class="emoji" aria-hidden="true">🐞</i> {{letter.kind.bug}}</span></label>
-          <label><input type="radio" name="kind" value="idea" /><span><i class="emoji" aria-hidden="true">💡</i> {{letter.kind.idea}}</span></label>
-          <label><input type="radio" name="kind" value="game" /><span><i class="emoji" aria-hidden="true">🎮</i> {{letter.kind.game}}</span></label>
-          <label><input type="radio" name="kind" value="other" /><span><i class="emoji" aria-hidden="true">✉️</i> {{letter.kind.other}}</span></label>
-        </div>
-      </fieldset>
-      <label class="field">
-        <span>{{letter.message}}</span>
-        <textarea
-          name="message"
-          rows="6"
-          maxlength="4000"
-          required
-          placeholder="{{letter.placeholder}}"
-        ></textarea>
-      </label>
-      <label class="field">
-        <span>{{{letter.email}}}</span>
-        <input type="email" name="email" maxlength="200" autocomplete="email" placeholder="name@example.com" />
-      </label>
-      <input class="trap" type="text" name="topic" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      <div class="attach">
-        <label class="btn btn-parent btn-small">
-          <input type="file" id="letter-pick" accept="image/*,video/*" multiple />
-          <span class="emoji" aria-hidden="true">📎</span> {{letter.attach}}
-        </label>
-        <small>{{letter.limits}}</small>
-      </div>
-      <ul class="files" id="letter-files"></ul>
-      <p class="letter-note" id="letter-note" role="alert"></p>
-      <p class="letter-privacy">{{letter.privacy}} <a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{footer.privacy}}</a></p>
-      <button class="btn btn-play" type="submit">{{letter.send}}</button>
-    </form>
-    <div class="letter-done" id="letter-done" role="status" hidden>
-      <h3>{{letter.thanks}}</h3>
-      <p id="letter-done-text"></p>
-      <button class="btn btn-parent btn-small" type="button">{{letter.again}}</button>
-    </div>
-    </dialog>
 
     <!-- The question about the Meta pixel (src/scripts/consent.ts): shown only where it must be asked first, and again from the footer. -->
     <section class="consent" id="consent" aria-labelledby="consent-title" hidden>
       <p class="consent-title" id="consent-title">{{consent.title}}</p>
       <p>{{consent.text}} <a href="/{{@home}}privacy/">{{consent.more}}</a></p>
       <div class="consent-actions">
-        <button class="btn btn-parent btn-small" type="button" data-consent="denied">{{consent.decline}}</button>
         <button class="btn btn-parent btn-small" type="button" data-consent="granted">{{consent.accept}}</button>
+        <button class="btn btn-parent btn-small" type="button" data-consent="denied">{{consent.decline}}</button>
+      </div>
+      <button class="consent-manage" type="button" data-consent-manage aria-expanded="false" aria-controls="consent-prefs">{{consent.manage}}</button>
+      <div class="consent-prefs" id="consent-prefs" hidden>
+        <label class="consent-pref">
+          <input type="checkbox" checked disabled />
+          <span><b>{{consent.essential}}</b> <em>{{consent.always}}</em><br />{{consent.essentialText}}</span>
+        </label>
+        <label class="consent-pref">
+          <input type="checkbox" data-consent-pref="analytics" />
+          <span><b>{{consent.analytics}}</b><br />{{consent.analyticsText}}</span>
+        </label>
+        <label class="consent-pref">
+          <input type="checkbox" data-consent-pref="marketing" />
+          <span><b>{{consent.marketing}}</b><br />{{consent.marketingText}}</span>
+        </label>
+        <button class="btn btn-parent btn-small" type="button" data-consent-save>{{consent.save}}</button>
       </div>
     </section>
 
@@ -505,15 +538,13 @@
         <span class="footer-head">{{footer.legalLabel}}</span>
         <a href="/{{@home}}privacy/">{{footer.privacy}}</a>
         <a href="/{{@home}}terms/">{{footer.terms}}</a>
-        <a href="mailto:{{@email}}">{{@email}}</a>
+        <a href="/{{@home}}contacts/">{{footer.contacts}}</a>
         <span data-pricing-link hidden><a href="/{{@home}}pricing/">{{nav.pricing}}</a></span>
         <span data-consent-open hidden><a href="#consent">{{footer.cookies}}</a></span>
       </nav>
       <p class="wrap footer-release">© <span id="year">2026</span> · {{footer.released}}: <time datetime="{{@releaseIso}}">{{@release}}</time></p>
     </footer>
 
-    <!-- The words of the form's script, in the language of the page (src/scripts/letter/words.ts). -->
-    <script type="application/json" id="letter-words">{{json:js}}</script>
     <!-- The words of the window of prices (src/scripts/pricing/flow.ts). -->
     <script type="application/json" id="pricing-words">{{@pricingWords}}</script>
     <script type="module" src="/src/scripts/main.ts"></script>

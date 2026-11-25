@@ -1,88 +1,100 @@
 /**
- * The question about the Meta pixel (`#consent`, in every template) and the footer's «cookie
- * settings» that asks it again. Who is asked first and when the pixel may count is decided by
- * `../consent.ts`; the choice is kept in local storage (`CONSENT_KEY`). The country comes from
- * the API (`visitor.ts`), so a visitor whose choice is unknown waits for that answer.
+ * The cookie question (`#consent`, in every template) and the footer's «cookie settings» that asks it again: «We
+ * value your privacy», Accept and Decline side by side, and «Manage preferences» below them, which opens a switch
+ * for each kind — analytics (Google Analytics) and marketing (the Meta pixel); the essential storage is always on.
+ * Who is asked first and what may count is decided by `../consent.ts`; the choice is kept in local storage
+ * (`CONSENT_PREFS_KEY`, the older single answer under `CONSENT_KEY` still read). The country comes from the API
+ * (`visitor.ts`), so a visitor whose choice is unknown waits for that answer.
  */
 import { isLocalHost } from '@pulsar/platform';
-import { CONSENT_KEY, asksFirst, pixelAllowed, type ConsentChoice } from '../consent.ts';
+import { CONSENT_KEY, CONSENT_PREFS_KEY, allowedBy, asksFirst, readPrefs, type ConsentPrefs } from '../consent.ts';
 import { visitor } from './visitor.ts';
 import { startPixel, stopPixel } from './pixel.ts';
 import { startGoogleAnalytics, stopGoogleAnalytics } from './analytics/google.ts';
-
 declare global {
   interface Navigator {
     /** Global Privacy Control — a «do not sell or share» set in the browser. */
     globalPrivacyControl?: boolean;
   }
 }
-
-/** The one question covers both: the Meta pixel and Google Analytics. */
-function startCounting(): void {
-  startPixel();
-  startGoogleAnalytics();
+/** Each kind starts or stops on its own: the pixel for marketing, Google Analytics for analytics. */
+function apply(prefs: ConsentPrefs): void {
+  if (prefs.marketing) startPixel();
+  else stopPixel();
+  if (prefs.analytics) startGoogleAnalytics();
+  else stopGoogleAnalytics();
 }
-
-function stopCounting(): void {
-  stopPixel();
-  stopGoogleAnalytics();
-}
-
-function storedChoice(): ConsentChoice | null {
+function storedPrefs(): ConsentPrefs | null {
   try {
-    const value = localStorage.getItem(CONSENT_KEY);
-    return value === 'granted' || value === 'denied' ? value : null;
+    return readPrefs(localStorage.getItem(CONSENT_PREFS_KEY), localStorage.getItem(CONSENT_KEY));
   } catch {
     return null;
   }
 }
-
-function storeChoice(choice: ConsentChoice): void {
+function storePrefs(prefs: ConsentPrefs): void {
   try {
-    localStorage.setItem(CONSENT_KEY, choice);
+    localStorage.setItem(CONSENT_PREFS_KEY, JSON.stringify(prefs));
+    // The single answer, for a page still running the older script in another tab.
+    localStorage.setItem(CONSENT_KEY, prefs.analytics && prefs.marketing ? 'granted' : 'denied');
   } catch {
     /* private mode: the page asks again next time */
   }
 }
-
+/** The switches of «Manage preferences», set to what counts now. */
+function showPrefs(banner: HTMLElement, prefs: ConsentPrefs): void {
+  banner.querySelectorAll<HTMLInputElement>('[data-consent-pref]').forEach((input) => {
+    input.checked = prefs[input.dataset.consentPref as keyof ConsentPrefs] === true;
+  });
+}
 /** Shows the question; its buttons are wired once, by `wireBanner`. */
-function ask(banner: HTMLElement): void {
+function ask(banner: HTMLElement, prefs: ConsentPrefs): void {
+  showPrefs(banner, prefs);
   banner.hidden = false;
   banner.querySelector<HTMLButtonElement>('[data-consent="granted"]')?.focus({ preventScroll: true });
 }
-
-function wireBanner(banner: HTMLElement): void {
+function wireBanner(banner: HTMLElement, current: () => ConsentPrefs): void {
+  const choose = (prefs: ConsentPrefs) => {
+    storePrefs(prefs);
+    banner.hidden = true;
+    apply(prefs);
+  };
   banner.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((button) => {
     button.addEventListener('click', () => {
-      const choice = button.dataset.consent as ConsentChoice;
-      storeChoice(choice);
-      banner.hidden = true;
-      if (choice === 'granted') startCounting();
-      else stopCounting();
+      const yes = button.dataset.consent === 'granted';
+      choose({ analytics: yes, marketing: yes });
     });
+  });
+  const manage = banner.querySelector<HTMLButtonElement>('[data-consent-manage]');
+  const panel = banner.querySelector<HTMLElement>('#consent-prefs');
+  manage?.addEventListener('click', () => {
+    if (!panel) return;
+    panel.hidden = !panel.hidden;
+    manage.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  banner.querySelector<HTMLButtonElement>('[data-consent-save]')?.addEventListener('click', () => {
+    const on = (kind: keyof ConsentPrefs) => banner.querySelector<HTMLInputElement>(`[data-consent-pref="${kind}"]`)?.checked === true;
+    choose({ analytics: on('analytics'), marketing: on('marketing') });
   });
   document.querySelectorAll<HTMLElement>('[data-consent-open]').forEach((link) => {
     link.hidden = false;
     link.addEventListener('click', (event) => {
       event.preventDefault();
-      ask(banner);
+      ask(banner, current());
     });
   });
 }
-
 export async function wireConsent(): Promise<void> {
   const banner = document.getElementById('consent');
   if (!banner || isLocalHost(window.location.hostname)) return;
-  wireBanner(banner);
-  const choice = storedChoice();
   const gpc = navigator.globalPrivacyControl === true;
-  if (choice) {
-    if (pixelAllowed(choice, null, gpc)) startCounting();
-    else stopCounting();
+  let country: string | null | undefined = null;
+  wireBanner(banner, () => allowedBy(storedPrefs(), country, gpc));
+  const chosen = storedPrefs();
+  if (chosen) {
+    apply(chosen);
     return;
   }
-  const country = (await visitor())?.country;
-  if (pixelAllowed(null, country, gpc)) startCounting();
-  else if (asksFirst(country) && !gpc) ask(banner);
-  else stopCounting();
+  country = (await visitor())?.country;
+  apply(allowedBy(null, country, gpc));
+  if (asksFirst(country) && !gpc) ask(banner, allowedBy(null, country, gpc));
 }

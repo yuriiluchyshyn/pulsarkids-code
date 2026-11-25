@@ -6,7 +6,7 @@ import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { difficultyRange, gameStatus, isFreePlay, tasksPerLevel, toGameConfig } from '@/core/game/kernel/gameConfig';
 import type { LearningModule, MechanicsType, SubCategory } from '@/core/game/kernel/types';
 import { taskKey } from '@/core/game/engine/LevelEngine';
-import { subSteps } from '@/core/child/progress/path';
+import { contentSteps, subSteps } from '@/core/child/progress/path';
 import { setsOf } from '@/core/game/kernel/sets';
 import { formatDate } from './shared';
 import styles from './Admin.module.css';
@@ -32,6 +32,8 @@ const MECHANICS: Record<MechanicsType, string> = {
   [Mechanics.VoiceRead]: 'Читання вголос',
   [Mechanics.GlobeExplorer]: '3D-глобус',
   [Mechanics.MapOutlinePuzzle]: 'Пазл карти',
+  [Mechanics.TilePuzzle]: 'Фігурний пазл',
+  [Mechanics.MysteryCase]: 'Детективна валіза',
   [Mechanics.Journal]: 'Щоденник спостережень',
 };
 
@@ -62,19 +64,21 @@ interface GameRow {
 function describe(module: LearningModule, sub: SubCategory): GameRow {
   const free = isFreePlay(sub);
   const steps = subSteps(sub);
+  // The generators know learning steps; the path adds a checkpoint after every four of them.
+  const learn = contentSteps(sub);
   const [min, max] = difficultyRange(sub);
   const counts: number[] = [];
   let tasks = 0;
   let estimated = false;
 
   if (module.tasksAt) {
-    for (let step = 1; step <= steps; step += 1) counts.push(module.tasksAt(sub.id, step));
+    for (let step = 1; step <= learn; step += 1) counts.push(module.tasksAt(sub.id, step));
     // A content pool only grows, so the last step holds the whole game.
     tasks = Math.max(...counts);
   } else {
     estimated = true;
     const all = new Set<string>();
-    for (let step = 1; step <= steps; step += 1) {
+    for (let step = 1; step <= learn; step += 1) {
       const here = new Set<string>();
       for (let index = 0; index < SAMPLES_PER_STEP; index += 1) {
         const key = taskKey(module.generateTask({ subCategoryId: sub.id, step, index, choicesCount: 9 }));

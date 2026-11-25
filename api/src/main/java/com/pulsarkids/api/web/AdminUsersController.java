@@ -47,12 +47,11 @@ import org.springframework.web.bind.annotation.RestController;
  * With `?part=…` the same address serves the owner's side of the product:
  *
  *   GET    ?part=settings                        → { settings }
- *   PUT    ?part=settings  { demoMinutes?, trialSpeech?: { enabled, key? }, paidMode?, stripeMode?, invoiceEmails? }  → { settings }
+ *   PUT    ?part=settings  { demoMinutes?, trialSpeech?: { enabled, key? }, paidMode?, stripeMode? }  → { settings }
  *          `stripeMode` — `test` (the sandbox) or `live` (real money): which side of Stripe the families pay
  *          through; 409 `stripe_mode_not_ready` for a side whose keys are not all set;
  *          (`trialSpeech` — the trial game's own Google key and its switch; an empty `key` keeps the stored one;
- *          `paidMode` — the paid mode on or off: off, everything is free and nothing of paying is seen;
- *          `invoiceEmails` — whether a family gets a letter with its invoice after every payment)
+ *          `paidMode` — the paid mode on or off: off, everything is free and nothing of paying is seen)
  *   GET    ?part=links[&days=30]                 → { links, visits }   (days=0 — all time)
  *   POST   ?part=links     { name, mode, code?, note? }   a new link
  *   PUT    ?part=links     { id, name, note? }             rename one
@@ -163,7 +162,6 @@ public class AdminUsersController extends ApiController {
         Fields.STRIPE_MODE, marketing.stripeModeStored().wire(),
         // Which side of Stripe could be chosen now: its keys are all set.
         Fields.MODES, Json.map(BillingMode.TEST.wire(), billing.ready(BillingMode.TEST), BillingMode.LIVE.wire(), billing.ready(BillingMode.LIVE)),
-        Fields.INVOICE_EMAILS, marketing.invoiceEmailsOn(),
         Fields.CHARGING_SUBSCRIPTIONS, Json.map(
             BillingMode.TEST.wire(), subscriptions.chargingSubscriptions(BillingMode.TEST),
             BillingMode.LIVE.wire(), subscriptions.chargingSubscriptions(BillingMode.LIVE)));
@@ -186,7 +184,6 @@ public class AdminUsersController extends ApiController {
       JsonNode rawMinutes = Json.at(body, Fields.DEMO_MINUTES);
       JsonNode trial = Json.at(body, Fields.TRIAL_SPEECH);
       JsonNode paid = Json.at(body, Fields.PAID_MODE);
-      JsonNode invoices = Json.at(body, Fields.INVOICE_EMAILS);
       JsonNode rawStripeMode = Json.at(body, Fields.STRIPE_MODE);
       BillingMode stripeMode = Json.present(rawStripeMode) ? Wire.of(BillingMode.class, rawStripeMode) : null;
       if (Json.present(rawStripeMode) && stripeMode == null) return refuse(ApiError.INVALID_MODE);
@@ -194,8 +191,8 @@ public class AdminUsersController extends ApiController {
       if (stripeMode != null && !billing.ready(stripeMode)) return refuse(ApiError.STRIPE_MODE_NOT_READY);
       boolean hasMinutes = Json.present(rawMinutes);
       Integer minutes = hasMinutes ? Marketing.cleanDemoMinutes(rawMinutes) : null;
-      if ((hasMinutes || !(Json.present(trial) || Json.present(paid) || Json.present(invoices) || stripeMode != null)) && minutes == null) return refuse(ApiError.INVALID_DEMO_MINUTES);
-      if ((Json.present(paid) && !paid.isBoolean()) || (Json.present(invoices) && !invoices.isBoolean())) return refuse(ApiError.INVALID_ENABLED);
+      if ((hasMinutes || !(Json.present(trial) || Json.present(paid) || stripeMode != null)) && minutes == null) return refuse(ApiError.INVALID_DEMO_MINUTES);
+      if (Json.present(paid) && !paid.isBoolean()) return refuse(ApiError.INVALID_ENABLED);
       if (Json.present(trial)) {
         JsonNode enabled = Json.at(trial, Fields.ENABLED);
         if (!enabled.isBoolean()) return refuse(ApiError.INVALID_ENABLED);
@@ -209,7 +206,6 @@ public class AdminUsersController extends ApiController {
       if (minutes != null) marketing.setSetting(MarketingService.DEMO_MINUTES_KEY, IntNode.valueOf(minutes));
       if (stripeMode != null) marketing.setStripeMode(stripeMode);
       if (Json.present(paid)) marketing.setPaidMode(paid.booleanValue());
-      if (Json.present(invoices)) marketing.setInvoiceEmails(invoices.booleanValue());
       return ok(Fields.SETTINGS, settingsView());
     }
     return notAllowed(RequestMethod.GET, RequestMethod.PUT);

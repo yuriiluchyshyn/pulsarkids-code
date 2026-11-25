@@ -141,6 +141,11 @@
 	# «День і ніч та різниця в часі» was removed (13.11.2026): its page leads to its galaxy.
 	@geoTimeGone path_regexp geotimegone ^/((uk|pl)/)?games/geography/time(/.*)?$
 	redir @geoTimeGone /{re.geotimegone.1}games/geography/ permanent
+	# The history of Ukraine and of Poland became one game of the child's own country each (25.11.2026).
+	@histHomeFigures path_regexp histhomefigures ^/((uk|pl)/)?games/history/(ua|pl)-figures(/.*)?$
+	redir @histHomeFigures /{re.histhomefigures.1}games/history/home-figures/ permanent
+	@histHomeInventions path_regexp histhomeinventions ^/((uk|pl)/)?games/history/(ua|pl)-inventions(/.*)?$
+	redir @histHomeInventions /{re.histhomeinventions.1}games/history/home-inventions/ permanent
 
 	# ---- The game: its portals are paths of this domain, its files are under /app/ ----
 	# Its old paths opened at the root (old links and bookmarks) go to their portal.

@@ -168,7 +168,85 @@ const TRUE_SIGNS = { 1: ['gt', 'gte', 'neq'], 0: ['eq', 'gte', 'lte'], '-1': ['l
 
 // ------------------------------------------------------------------ check —
 
-export function checkPack({ passport, tasks, problems }, { sides = false } = {}) {
+/**
+ * The boards a pack of many mechanics may mix (the history games: `docs/architecture/history-interactive-boards.md`).
+ * Their tasks keep the board's fields at the top level of the task (`options`, `clues`, `grid`…), the words as
+ * `{ uk, en, pl }` objects wherever they stand.
+ */
+export const BOARD_MECHANICS = new Set(['UI_GRID_CHOICE', 'UI_DRAG_MATCH', 'UI_CHRONO_SEQUENCE', 'UI_SORTER_BINS', 'UI_TILE_PUZZLE', 'UI_MYSTERY_CASE']);
+/** A board task: one with its board's fields at the top level, not under `payload`. */
+const isBoardTask = (t) => BOARD_MECHANICS.has(t.mechanic) && !t.payload;
+/** The countries a task may be kept for (`only`) — `docs/architecture/child-country-game-filtering.md`. */
+export const COUNTRIES = new Set(['ua', 'pl', 'us', 'ca']);
+// A hint helps by saying what is, never what is not (`docs/architecture/history-interactive-boards.md` §6.1).
+const NEGATION = /(?<![\p{L}])(не|ні|not|nie)(?![\p{L}])/iu;
+const GRIDS = { '2x2': 4, '3x2': 6, '3x3': 9 };
+
+/** Whether a value is a text in the pack's languages: `{ uk: …, en: … }` (a string or a list of strings each). */
+const isWords = (v, langs) => v && typeof v === 'object' && !Array.isArray(v) && langs.some((l) => l in v) && Object.keys(v).every((k) => /^[a-z]{2}$/.test(k));
+
+/** Every text of a board task, with where it stands: `[path, { uk, en, pl }]`. */
+function wordsOf(value, langs, path = '') {
+  if (isWords(value, langs)) return [[path, value]];
+  if (Array.isArray(value)) return value.flatMap((v, i) => wordsOf(v, langs, `${path}[${i}]`));
+  if (value && typeof value === 'object') return Object.entries(value).flatMap(([k, v]) => (k === 'images' ? [] : wordsOf(v, langs, path ? `${path}.${k}` : k)));
+  return [];
+}
+
+/** The board's own rules of a board task (beyond words, hints and facts). */
+function checkBoard(t, say) {
+  const ids = (list) => (list ?? []).map((x) => x.id);
+  if (t.only && (!Array.isArray(t.only) || !t.only.every((c) => COUNTRIES.has(c)))) say(t.id, `only ${JSON.stringify(t.only)}: countries are ${[...COUNTRIES].join(', ')}`);
+  switch (t.mechanic) {
+    case 'UI_TILE_PUZZLE': {
+      const n = GRIDS[t.grid];
+      if (!n) say(t.id, `grid ${t.grid}: one of ${Object.keys(GRIDS).join(', ')}`);
+      if (!['tray', 'board_shuffle'].includes(t.mode)) say(t.id, `mode ${t.mode}: tray or board_shuffle`);
+      if (typeof t.showOutlines !== 'boolean') say(t.id, 'showOutlines is not true or false');
+      const order = t.initialOrder ?? [];
+      if (n && (order.length !== n || new Set(order).size !== n || order.some((x) => !Number.isInteger(x) || x < 0 || x >= n))) say(t.id, `initialOrder is not a mix of 0…${(n ?? 1) - 1}`);
+      else if (order.every((x, i) => x === i)) say(t.id, 'initialOrder is already solved');
+      if (!t.image && !t.fallbackEmoji) say(t.id, 'no image and no fallbackEmoji');
+      if (!t.caption) say(t.id, 'no caption');
+      break;
+    }
+    case 'UI_MYSTERY_CASE': {
+      if ((t.clues ?? []).length !== 3) say(t.id, `${(t.clues ?? []).length} clues, needs 3`);
+      if ((t.options ?? []).length !== 9) say(t.id, `${(t.options ?? []).length} options, needs 9`);
+      if (!ids(t.options).includes(t.correctId)) say(t.id, `correctId ${t.correctId} is not an option`);
+      if (new Set(ids(t.options)).size !== ids(t.options).length) say(t.id, 'two options share an id');
+      if (!/^narrow:\d+$/.test(t.hints?.[2]?.board ?? '')) say(t.id, 'the third hint does not narrow the answers (narrow:4)');
+      break;
+    }
+    case 'UI_GRID_CHOICE':
+      if (!ids(t.options).includes(t.correctId)) say(t.id, `correctId ${t.correctId} is not an option`);
+      break;
+    case 'UI_DRAG_MATCH': {
+      const items = ids(t.items);
+      const slots = ids(t.slots);
+      if (items.length < 2 || items.length !== slots.length) say(t.id, `${items.length} items for ${slots.length} slots`);
+      for (const [item, slot] of Object.entries(t.pairs ?? {})) if (!items.includes(item) || !slots.includes(slot)) say(t.id, `pair ${item} → ${slot} is not on the board`);
+      if (Object.keys(t.pairs ?? {}).length !== items.length) say(t.id, 'not every item has its slot');
+      break;
+    }
+    case 'UI_CHRONO_SEQUENCE': {
+      const cards = ids(t.cards);
+      if (cards.length < 3 || cards.length > 5) say(t.id, `${cards.length} cards on the timeline, needs 3–5`);
+      const start = t.initial ?? [];
+      if (start.length !== cards.length || !cards.every((c) => start.includes(c))) say(t.id, 'initial is not a mix of the cards');
+      else if (start.every((c, i) => c === cards[i])) say(t.id, 'initial is already in order');
+      break;
+    }
+    case 'UI_SORTER_BINS': {
+      const bins = ids(t.bins);
+      if (bins.length < 2) say(t.id, `${bins.length} bins, needs at least 2`);
+      if (!bins.includes(t.correctBinId)) say(t.id, `correctBinId ${t.correctBinId} is not a bin`);
+      break;
+    }
+  }
+}
+
+export function checkPack({ passport, tasks, problems }, { sides = false, partial = false } = {}) {
   const say = (id, what) => problems.push(`${id}: ${what}`);
   const { langs, steps, perLevel, facts } = passport;
   tasks.forEach((t, i) => {
@@ -180,7 +258,8 @@ export function checkPack({ passport, tasks, problems }, { sides = false } = {})
     if (keys.has(t.key)) say(t.id, `key ${t.key} is also ${keys.get(t.key)}`);
     keys.set(t.key, t.id);
   }
-  if (steps) {
+  // `--partial`: a part of a long pack (one degree of difficulty at a time) — only the levels it has are counted.
+  if (steps && !partial) {
     const per = {};
     for (const t of tasks) per[t.level] = (per[t.level] ?? 0) + 1;
     for (let level = 1; level <= steps; level++) {
@@ -189,6 +268,25 @@ export function checkPack({ passport, tasks, problems }, { sides = false } = {})
     }
   }
   for (const t of tasks) {
+    if (isBoardTask(t)) {
+      // Every text of the task, wherever it stands, in every language; a hint without a «не».
+      for (const [where, text] of wordsOf(t, langs)) {
+        for (const lang of langs) {
+          const s = text[lang];
+          const all = Array.isArray(s) ? s : [s];
+          if (s === undefined || all.some((x) => typeof x !== 'string' || !x || BROKEN.test(x))) say(t.id, `${where} has no ${lang} text`);
+          else if (lang !== 'uk' && all.some((x) => CYRILLIC.test(x))) say(t.id, `${where} (${lang}) has Cyrillic: ${all.join(' / ')}`);
+          else if (all.some((x) => HARSH.test(x))) say(t.id, `${where} (${lang}) is harsh: ${all.join(' / ')}`);
+          else if (where.startsWith('hints') && all.some((x) => NEGATION.test(x))) say(t.id, `${where} (${lang}) says what is not: ${all.join(' / ')}`);
+        }
+      }
+      checkBoard(t, say);
+      const hints = t.hints ?? [];
+      if (hints.length !== 3) say(t.id, `${hints.length} hints, needs 3`);
+      if (new Set(hints.map((h) => h.text?.[passport.main])).size !== hints.length) say(t.id, 'two hints say the same');
+      if (facts && (t.facts ?? []).length !== facts) say(t.id, `${(t.facts ?? []).length} facts, needs ${facts}`);
+      continue;
+    }
     const texts = [['prompt', t.prompt], ...(t.payload?.target?.name ? [['target name', t.payload.target.name]] : []), ...(t.payload?.options ?? []).map((o) => [`option ${o.id}`, o.text]), ...(t.mechanic === 'UI_MAP_OUTLINE_PUZZLE' ? (t.payload?.items ?? []).map((it) => [`piece ${it.id}`, it.label]) : []), ...(t.hints ?? []).map((h) => [`hint ${h.n}`, h.text]), ...(t.facts ?? []).map((f, i) => [`fact ${i + 1}`, f.text])];
     for (const [what, text] of texts) {
       for (const lang of langs) {
@@ -293,9 +391,43 @@ function puzzleRow(t) {
   return row;
 }
 
+/**
+ * A board task in the code (`PackBoardTask`): the task as the pack has it, every text taken out (its words go to the
+ * subject's JSON under the same path — `prompt`, `options[0].label`, `hints[2].text`), the images' list left out
+ * (the picture is the task's `image` / an option's `img`, resolved by the game to a file of `public/`).
+ */
+export function boardRow(t, langs) {
+  const strip = (v) => {
+    if (Array.isArray(v)) return v.map(strip);
+    if (v && typeof v === 'object') {
+      const out = {};
+      for (const [k, x] of Object.entries(v)) {
+        if (k === 'images' || k === 'facts' || isWords(x, langs)) continue;
+        out[k] = strip(x);
+      }
+      return out;
+    }
+    return v;
+  };
+  const row = strip(t);
+  row.board = (t.hints ?? []).map((h) => h.board ?? null);
+  delete row.hints;
+  const ownFacts = ownFactsOf(t);
+  if (ownFacts.length) row.ownFacts = ownFacts;
+  return row;
+}
+
+/** The words of a board task in one language, by their path in the task. */
+export function boardWords(t, langs, lang) {
+  const words = Object.fromEntries(wordsOf(t, langs).map(([path, text]) => [path, Array.isArray(text[lang]) ? text[lang].map((s) => localNumbers(s, lang)) : localNumbers(text[lang], lang)]));
+  if (t.facts?.length) words.facts = t.facts.map((f) => localNumbers(f.text[lang], lang));
+  return words;
+}
+
 function importPack(pack, { subject, game, sides }) {
   const { passport, tasks } = pack;
   const title = readFileSync(process.argv[3], 'utf8').match(/^# (.+)$/m)?.[1] ?? game;
+  if (tasks.length && tasks.every(isBoardTask)) return importBoards(pack, { subject, game, title });
   const mixer = tasks.every((t) => t.mechanic === 'UI_COLOR_MIX');
   const puzzle = tasks.every((t) => t.mechanic === 'UI_MAP_OUTLINE_PUZZLE');
   const rows = tasks.map((t) => {
@@ -346,6 +478,28 @@ ${rows.join('\n')}
   return { tasks: tasks.length, langs: passport.langs };
 }
 
+/** A pack of board tasks: `src/games/<subject>/content/<game>.ts` (`PackBoardTask` rows) and the words by path. */
+function importBoards(pack, { subject, game, title }) {
+  const { passport, tasks } = pack;
+  const ts = `import type { PackBoardTask } from '@/core/game/content/pack';
+
+/** «${title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]*/u, '')}» — made by scripts/pack.mjs from its content pack; do not edit by hand. */
+export const TASKS: PackBoardTask[] = [
+${tasks.map((t) => `  ${literal(boardRow(t, passport.langs))},`).join('\n')}
+];
+`;
+  const tsFile = new URL(`../src/games/${subject}/content/${game}.ts`, import.meta.url);
+  mkdirSync(new URL('.', tsFile), { recursive: true });
+  writeFileSync(tsFile, ts);
+  for (const lang of passport.langs) {
+    const file = new URL(`../src/locales/app/${lang}/games/${subject}.json`, import.meta.url);
+    const json = JSON.parse(readFileSync(file, 'utf8'));
+    json[game] = { ...(json[game] ?? {}), tasks: Object.fromEntries(tasks.map((t) => [t.id, boardWords(t, passport.langs, lang)])) };
+    writeFileSync(file, JSON.stringify(json, null, 2) + '\n');
+  }
+  return { tasks: tasks.length, langs: passport.langs };
+}
+
 // ------------------------------------------------------------------ cli —
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -355,11 +509,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     return at < 0 ? undefined : rest[at + 1] && !rest[at + 1].startsWith('--') ? rest[at + 1] : true;
   };
   if (!['check', 'import'].includes(command) || !file) {
-    console.error('usage: node scripts/pack.mjs check|import <file.md> [--subject s --game g] [--sides]');
+    console.error('usage: node scripts/pack.mjs check|import <file.md> [--subject s --game g] [--sides] [--partial]');
     process.exit(2);
   }
   const pack = readPack(file);
-  const problems = checkPack(pack, { sides: Boolean(flag('sides')) });
+  const problems = checkPack(pack, { sides: Boolean(flag('sides')), partial: Boolean(flag('partial')) });
   console.log(`${pack.tasks.length} tasks, languages ${pack.passport.langs.join(', ')}, ${pack.passport.steps || 'no'} steps`);
   if (problems.length) {
     console.log(`${problems.length} problem(s):\n- ${problems.join('\n- ')}`);

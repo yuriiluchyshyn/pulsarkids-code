@@ -42,6 +42,7 @@ export async function buildCatalog() {
     const { GALAXIES } = await server.ssrLoadModule('/src/core/game/galaxies.ts');
     const { drawCandidates } = await server.ssrLoadModule('/src/components/game/useGameSession.ts');
     const { seeded } = await server.ssrLoadModule('/src/core/utils/random.ts');
+    const { contentStepFor, pathLengthFor } = await server.ssrLoadModule('/src/core/game/engine/recall.ts');
     const { written } = await server.ssrLoadModule('/src/core/language/marks.ts');
     const { language } = await server.ssrLoadModule('/src/core/language/index.ts');
     const { CURRENCIES } = await server.ssrLoadModule('/src/core/game/content/currency.ts');
@@ -84,8 +85,12 @@ export async function buildCatalog() {
     const face = (card) => [card.emoji, card.label ?? card.glyphs?.map(glyph).join(' ')].filter(Boolean).join(' ').trim();
 
     /** Tasks of one step as a page can show them: the question, and the answers where they are words or pictograms. */
+    // `step` is a level of the path (a checkpoint after every four learning steps); the game is asked for its learning step.
     const samples = (module, sub, step, lang, count) => {
-      const drawn = seeded(SEED + step, () => drawCandidates(module, { subCategoryId: sub.id, step, choicesCount: 9, currency: language(lang).currency }, tasksPerLevel(sub), false, { shown: lang, said: lang }));
+      const learn = isFreePlay(sub) ? step : Math.min(sub.steps ?? 30, contentStepFor(step));
+      // A game of the child's own country shows the page's country: Poland on the Polish pages, Ukraine on the others.
+      const country = lang === 'pl' ? 'pl' : 'ua';
+      const drawn = seeded(SEED + step, () => drawCandidates(module, { subCategoryId: sub.id, step: learn, choicesCount: 9, currency: language(lang).currency, ...(sub.countries ? { country } : {}) }, tasksPerLevel(sub), false, { shown: lang, said: lang }));
       // Different questions only: a page that asks the same thing twice tells nothing new.
       const asked = new Set();
       return drawn
@@ -279,8 +284,10 @@ export async function buildCatalog() {
           .filter((sub) => speaks(sub, lang))
           .map((sub) => {
             const free = isFreePlay(sub);
-            const steps = free ? 1 : (sub.steps ?? 30);
-            // The first, the middle and the last step: what the game asks, and how it grows.
+            // Learning steps (what the game's generators know) and the levels of its path, a checkpoint every fifth.
+            const learnSteps = free ? 1 : (sub.steps ?? 30);
+            const steps = free ? 1 : pathLengthFor(learnSteps);
+            // The first, the middle and the last level: what the game asks, and how it grows.
             const at = free ? [1] : [...new Set([1, Math.ceil(steps / 2), steps])];
             const mechanics = [sub.mechanics ?? []].flat();
             return {
@@ -297,7 +304,7 @@ export async function buildCatalog() {
               tasksPerLevel: tasksPerLevel(sub),
               mechanics,
               ...(free && module.taskCount ? { tasks: module.taskCount(sub.id) } : {}),
-              ...uniqueOf(module, sub, steps),
+              ...uniqueOf(module, sub, learnSteps),
               // A journal game (the Observation galaxy) asks no tasks: its page shows the questions of one morning.
               samples: sub.journal ? journalSamples(sub, lang) : at.flatMap((step) => samples(module, sub, step, lang, free ? PER_FREE_GAME : PER_STEP)),
             };

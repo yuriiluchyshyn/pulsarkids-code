@@ -26,6 +26,10 @@ export enum Mechanics {
   StarPath = 'UI_STAR_PATH',
   /** «Склади Карту»: coloured pieces of a real map laid into their outlines. */
   MapOutlinePuzzle = 'UI_MAP_OUTLINE_PUZZLE',
+  /** A picture (a portrait, an invention) cut into jigsaw pieces with real tabs, put back together. */
+  TilePuzzle = 'UI_TILE_PUZZLE',
+  /** «Детективна валіза»: three clues in a case, the person or the thing they point to among the answers. */
+  MysteryCase = 'UI_MYSTERY_CASE',
   /** A journal game's steps (`components/journal`): note what you see — no right answer. */
   Journal = 'UI_JOURNAL',
 }

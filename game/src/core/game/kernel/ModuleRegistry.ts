@@ -22,6 +22,7 @@ function inLang(module: LearningModule, lang: LangCode): LearningModule {
         ...sub,
         group,
         label: words.label,
+        ...(words.countryTitle ? { countryTitle: words.countryTitle } : {}),
         blurb: words.blurb,
         intro: words.intro ?? sub.intro,
         demo: sub.demo && words.demoCaption && 'caption' in sub.demo ? { ...sub.demo, caption: words.demoCaption } : sub.demo,

@@ -69,9 +69,9 @@ const WEBHOOK_URL = argOf('--webhook-url') ?? 'https://api.pulsarkids.com/api/bi
 const WEBHOOK_EVENTS = [
   'checkout.session.completed',
   'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted',
-  'customer.subscription.trial_will_end',
-  'invoice.paid', 'invoice.payment_failed', 'invoice.payment_action_required',
-  'charge.refunded', 'charge.dispute.created',
+  // Every letter about paying is Stripe's own since 2026-11-25; `invoice.paid` stays for Meta and Google Analytics.
+  // Endpoints made before still get the letters' events too (trial_will_end, payment_failed, …): the API acknowledges them.
+  'invoice.paid',
 ];
 /** The pages the payment form is shown on — each must be registered for Apple Pay and Google Pay. */
 // The parents' portal is a path of the site's domain since 20.11.2026 (pulsarkids.com/parents): the payment form is there.
@@ -88,12 +88,12 @@ const EU = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PT,RO,SK
  * months, in round numbers (the owner, 2026-11-25: 40–50 % was far too much) — €95.99 ≈ €8 a month, 239.99 zł ≈ 20 zł.
  */
 const REGIONS = {
-  UA: { currency: 'uah', free: { month: 0 }, countries: 'UA', langs: 'uk', plan: { month: 9900, year: 94900 }, extraChild: { month: 1900, year: 18900 } },
-  PL: { currency: 'pln', free: { month: 0 }, countries: 'PL', langs: 'pl', plan: { month: 2499, year: 23999 }, extraChild: { month: 399, year: 3899 } },
+  UA: { currency: 'uah', free: { month: 0 }, countries: 'UA', langs: 'uk', plan: { month: 7900, year: 79900 }, extraChild: { month: 1900, year: 18900 } },
+  PL: { currency: 'pln', free: { month: 0 }, countries: 'PL', langs: 'pl', plan: { month: 1999, year: 19999 }, extraChild: { month: 399, year: 3899 } },
   // Sales tax in the US is added on top of the price (by state), as American shoppers expect; everywhere else the price is final.
-  US: { currency: 'usd', free: { month: 0 }, countries: 'US', langs: 'en', fallback: true, taxBehavior: 'exclusive', plan: { month: 899, year: 8699 }, extraChild: { month: 149, year: 1499 } },
-  CA: { currency: 'cad', free: { month: 0 }, countries: 'CA', plan: { month: 899, year: 8699 }, extraChild: { month: 199, year: 1999 } },
-  EU: { currency: 'eur', free: { month: 0 }, countries: EU, plan: { month: 999, year: 9599 }, extraChild: { month: 149, year: 1499 } },
+  US: { currency: 'usd', free: { month: 0 }, countries: 'US', langs: 'en', fallback: true, taxBehavior: 'exclusive', plan: { month: 499, year: 4999 }, extraChild: { month: 149, year: 1499 } },
+  CA: { currency: 'cad', free: { month: 0 }, countries: 'CA', plan: { month: 699, year: 6999 }, extraChild: { month: 199, year: 1999 } },
+  EU: { currency: 'eur', free: { month: 0 }, countries: EU, plan: { month: 499, year: 4999 }, extraChild: { month: 149, year: 1499 } },
 };
 const PERIOD_NAME = { month: 'monthly', year: 'yearly' };
 

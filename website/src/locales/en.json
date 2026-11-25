@@ -8,25 +8,36 @@
   },
   "hero": {
     "title": "Learning that feels like an <span>adventure</span>",
-    "lead": "Pulsar Kids is a learning game where screen time is time well spent: instead of an endless feed, your child learns math, language, geography and history at their own pace. No ads, no losing and no scary timers, and you can start for free. And you stay calmly in charge of screen time.",
+    "lead": "Pulsar Kids is a learning game where screen time is time well spent: your child learns at their own pace, with no ads and no losing, and you stay calmly in charge of screen time.",
     "systemLabel": "The Solar System: the Sun and the eight planets your child travels through",
     "tryAsk": "Ready to start?",
     "tryFree": "Free to start",
     "tryNote": "No card needed"
   },
   "showcase": {
-    "label": "See the game in action",
+    "title": "See how your child plays",
+    "sub": "Real games, recorded as they are: a child thinks, taps and finds the answer.",
+    "more": "About the game",
+    "label": "The game in action",
     "balance": {
-      "title": "Math Scales"
+      "title": "Math Scales",
+      "page": "math/balance",
+      "text": "A sum sits on one pan, and your child finds the weight that balances it. Mental math becomes something you can see: the beam tilts, levels out and glows green."
     },
     "shop": {
-      "title": "The Shop"
+      "title": "The Shop",
+      "page": "math/shop",
+      "text": "Your child pays for toys and treats with notes and coins, exactly the price. Adding up, change and a feel for real money — the way it is needed in a real shop."
     },
     "bubbles": {
-      "title": "Bubble Pop"
+      "title": "Bubble Pop",
+      "page": "language/en-bubbles",
+      "text": "Letters float in bubbles, and your child pops them in order to spell the word under the picture. From the alphabet to syllables and whole words, step by step."
     },
     "oceans": {
-      "title": "Bodies of Water"
+      "title": "Bodies of Water",
+      "page": "geography/oceans",
+      "text": "A real 3D globe: your child turns the Earth and finds the ocean, sea, river or lake the game asks about. Geography learned by exploring, with a fact after every find."
     }
   },
   "about": {
@@ -120,17 +131,21 @@
   },
   "start": {
     "title": "How to start",
-    "open": {
-      "title": "A parent opens the parents’ area",
-      "text": "Sign in with your email and tap “Add a child”."
+    "parent": {
+      "title": "Create a parent account",
+      "text": "With your email — it’s free."
     },
-    "nick": {
-      "title": "Sets a nickname and a PIN",
-      "text": "Think of a simple nickname and a short PIN for your child, and set the play time."
+    "child": {
+      "title": "Create your child’s account",
+      "text": "Tap “Add a child” and choose a nickname and a short PIN."
+    },
+    "login": {
+      "title": "Your child signs in",
+      "text": "On the game page they type their nickname and PIN."
     },
     "play": {
-      "title": "The child signs in and plays",
-      "text": "On the game page they type their nickname and PIN, then pick a theme and their first planet."
+      "title": "Start playing",
+      "text": "Your child picks a theme and a first planet — and the adventure begins."
     }
   },
   "faq": {
@@ -214,17 +229,27 @@
   "footer": {
     "privacy": "Privacy policy",
     "terms": "Terms of use",
+    "contacts": "Contacts",
     "home": "Home",
     "cookies": "Cookie settings",
     "legalLabel": "Legal",
     "released": "Last updated"
   },
   "consent": {
-    "title": "Cookies",
-    "text": "This site uses cookies for visit statistics and to measure ads.",
-    "more": "Privacy policy",
+    "title": "We value your privacy",
+    "text": "We use cookies and similar technologies to collect analytics and give you the best experience on our website for parents. The kids’ game itself has no ads and no trackers.",
+    "more": "Learn more",
     "accept": "Accept",
-    "decline": "Decline"
+    "decline": "Decline",
+    "manage": "Manage preferences",
+    "essential": "Essential cookies",
+    "always": "(always active)",
+    "essentialText": "Needed for the site to work, for security, for parents to sign in and to remember the language.",
+    "analytics": "Analytics (Google Analytics)",
+    "analyticsText": "Help us understand how parents use the pages of the site.",
+    "marketing": "Marketing (Meta Pixel)",
+    "marketingText": "Help us measure how useful our ads are for parents.",
+    "save": "Save preferences"
   },
   "nav": {
     "about": "Why",
@@ -331,7 +356,9 @@
       "UI_COLOR_MIX": "drip paints into a bowl until it is the color of the sample",
       "UI_CASH_TRAY": "put exactly as many coins on the tray as the thing costs",
       "UI_STAR_PATH": "pick the ray to the star with the right number and lay a path across the sky",
-      "UI_JOURNAL": "answer a few questions every morning about what is outside the window: the clock, the sky, the thermometer"
+      "UI_JOURNAL": "answer a few questions every morning about what is outside the window: the clock, the sky, the thermometer",
+      "UI_TILE_PUZZLE": "put a portrait or an invention together from real jigsaw pieces, each in its place",
+      "UI_MYSTERY_CASE": "guess a person or an invention from three clues in a travel case"
     },
     "langNames": {
       "uk": "Ukrainian",

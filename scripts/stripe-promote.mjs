@@ -158,7 +158,8 @@ for (const coupon of sandboxCoupons) {
     step(`+ coupon ${coupon.id} «${coupon.name ?? ''}»`, () => stripe(LIVE, 'POST', '/coupons', {
       id: coupon.id,
       name: coupon.name ?? undefined,
-      ...couponTerms(coupon),
+      // A term Stripe left empty (null) is not sent: an empty field is «Invalid integer» to Stripe.
+      ...Object.fromEntries(Object.entries(couponTerms(coupon)).filter(([, value]) => value !== null)),
       max_redemptions: coupon.max_redemptions ?? undefined,
       metadata: coupon.metadata,
     }));
@@ -176,6 +177,8 @@ const liveCodes = await all(LIVE, '/promotion_codes');
 const couponOf = (code) => code.promotion?.coupon ?? code.coupon?.id ?? code.coupon;
 for (const code of sandboxCodes) {
   const spent = code.max_redemptions != null && code.times_redeemed >= code.max_redemptions;
+  // A copy switched off in the sandbox while another copy of the same code is active there is old: the active one decides.
+  if (!code.active && sandboxCodes.some((other) => other !== code && other.active && other.code.toLowerCase() === code.code.toLowerCase())) continue;
   // Switched off by the owner — not merely spent by its uses in the sandbox.
   const wanted = code.active || spent;
   const there = liveCodes.filter((c) => c.code.toLowerCase() === code.code.toLowerCase());

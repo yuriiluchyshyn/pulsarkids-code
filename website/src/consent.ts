@@ -44,3 +44,38 @@ export function pixelAllowed(choice: ConsentChoice | null, country: string | nul
   if (choice) return choice === 'granted';
   return !gpc && !asksFirst(country);
 }
+
+/**
+ * The two kinds of counting a visitor may choose apart in «Manage preferences» (`[SPEC] Legal docs and cookie
+ * banner`, 24.11.2026): `analytics` — Google Analytics, `marketing` — the Meta pixel. The essential storage (the
+ * sign-in, the language) needs no question.
+ */
+export interface ConsentPrefs {
+  analytics: boolean;
+  marketing: boolean;
+}
+
+/** Where the choice by kind is kept (local storage). A choice kept under `CONSENT_KEY` before it still holds. */
+export const CONSENT_PREFS_KEY = 'pulsar-consent-v2';
+
+/** A kept value read back: the choice by kind, the old single answer, or nothing usable. */
+export function readPrefs(prefs: string | null, legacy: string | null): ConsentPrefs | null {
+  try {
+    const value = prefs ? (JSON.parse(prefs) as Partial<ConsentPrefs>) : null;
+    if (value && typeof value.analytics === 'boolean' && typeof value.marketing === 'boolean') return { analytics: value.analytics, marketing: value.marketing };
+  } catch {
+    /* a broken value is no choice */
+  }
+  if (legacy === 'granted' || legacy === 'denied') return { analytics: legacy === 'granted', marketing: legacy === 'granted' };
+  return null;
+}
+
+/**
+ * What may count: what the visitor chose wins, kind by kind; with no choice — both, outside the ask-first countries
+ * and without Global Privacy Control (which several US state laws make a «no» by itself); neither otherwise.
+ */
+export function allowedBy(chosen: ConsentPrefs | null, country: string | null | undefined, gpc: boolean): ConsentPrefs {
+  if (chosen) return chosen;
+  const on = pixelAllowed(null, country, gpc);
+  return { analytics: on, marketing: on };
+}

@@ -17,6 +17,7 @@ public enum MailKind implements Wire {
   PREVIEW,
   FEEDBACK,
   REPLY,
+  /** Letters about paying, sent until 2026-11-25 — now Stripe's own; kept so the journal still reads old rows. */
   INVOICE,
   BILLING,
   ANSWER,

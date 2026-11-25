@@ -847,30 +847,14 @@ class ApiTest {
 
   @Test
   @Order(20)
-  void everyPaidInvoiceIsMailedOnceUnlessTheOwnerSwitchedTheLettersOff() throws Exception {
+  void aPaidInvoiceIsTakenAndMailedByStripeNotByUs() throws Exception {
     long before = mailed.stream().filter((m) -> m.at("/to/0").asText().equals("rodzic@example.com")).count();
     // Only Stripe's signature is believed.
     assertEquals("invalid_signature", stripeEvent("invoice.paid", invoice("in_1", 12999, "rodzic@example.com"), "whsec_someone_else").text("error"));
-
     assertTrue(stripeEvent("invoice.paid", invoice("in_1", 12999, "rodzic@example.com"), WEBHOOK_SECRET).body().get("received").asBoolean());
-    List<JsonNode> letters = mailed.stream().filter((m) -> m.at("/to/0").asText().equals("rodzic@example.com")).toList();
-    assertEquals(before + 1, letters.size());
-    JsonNode letter = letters.get(letters.size() - 1);
-    assertEquals("Pulsar Kids · faktura PK-0001", letter.get("subject").asText(), "in the language of the page the family paid on");
-    assertTrue(letter.get("text").asText().contains("129,99") && letter.get("text").asText().contains("https://pay.stripe.com/invoice/x/pdf"));
-
-    // Stripe sends an event again when it is not sure it arrived: the invoice is not mailed twice.
-    stripeEvent("invoice.paid", invoice("in_1", 12999, "rodzic@example.com"), WEBHOOK_SECRET);
-    // The start of a trial is an invoice of nothing: no letter.
-    stripeEvent("invoice.paid", invoice("in_0", 0, "rodzic@example.com"), WEBHOOK_SECRET);
-    assertEquals(before + 1, mailed.stream().filter((m) -> m.at("/to/0").asText().equals("rodzic@example.com")).count());
-
-    // The owner switched the letters off: a new invoice is not mailed.
-    assertTrue(asAdmin("GET", "/api/admin/users?part=settings", null).body().at("/settings/invoiceEmails").asBoolean(), "on by default");
-    assertFalse(asAdmin("PUT", "/api/admin/users?part=settings", Map.of("invoiceEmails", false)).body().at("/settings/invoiceEmails").asBoolean());
-    stripeEvent("invoice.paid", invoice("in_2", 12999, "rodzic@example.com"), WEBHOOK_SECRET);
-    assertEquals(before + 1, mailed.stream().filter((m) -> m.at("/to/0").asText().equals("rodzic@example.com")).count());
-    asAdmin("PUT", "/api/admin/users?part=settings", Map.of("invoiceEmails", true));
+    // The receipt and every other letter about paying are Stripe's own (the owner, 2026-11-25): the API sends none.
+    for (String type : List.of("invoice.payment_failed", "invoice.payment_action_required")) assertEquals(200, stripeEvent(type, invoice("in_3", 12999, "rodzic@example.com"), WEBHOOK_SECRET).status());
+    assertEquals(before, mailed.stream().filter((m) -> m.at("/to/0").asText().equals("rodzic@example.com")).count());
     // A subscription event of Stripe is taken whatever the paid mode: nothing of it is kept here — the plan is read from
     // Stripe when it is asked (`SubscriptionService`), the event only drops what was kept of its customer.
     String subscription = json("{'id':'sub_e2e','object':'subscription','customer':'cus_e2e','status':'trialing','trial_end':1893456000,'cancel_at_period_end':false,"

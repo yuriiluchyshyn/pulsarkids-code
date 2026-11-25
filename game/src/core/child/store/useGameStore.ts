@@ -7,7 +7,10 @@ import {
   type VoiceChannel,
   type VoiceChannelState,
 } from '@/core/audio/voiceChannels';
-import { bestKey, clampStep, doneKey, pathKey, reachedStep } from '@/core/child/progress/path';
+import { CHECKPOINTS_KEY, bestKey, clampStep, doneKey, pathKey, reachedStep, subSteps } from '@/core/child/progress/path';
+import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
+import { isFreePlay, isJournal } from '@/core/game/kernel/gameConfig';
+import { pathStepOfContent } from '@/core/game/engine/recall';
 import { playsKey } from '@/core/child/progress/plays';
 import { refillIfRested } from '@/core/child/time/refill';
 import {
@@ -539,7 +542,7 @@ function createChildState(input?: AddChildInput): ChildState {
     tasksCompleted: 0,
     hintsSurfaced: 0,
     // A new child has no levels from before residents came with levels.
-    progress: { [RESIDENTS_SEEDED_KEY]: 1, [KEY_RULES_KEY]: KEY_RULES_VERSION },
+    progress: { [RESIDENTS_SEEDED_KEY]: 1, [KEY_RULES_KEY]: KEY_RULES_VERSION, [CHECKPOINTS_KEY]: 1 },
     treasures: [],
     milestones: defaultMilestones(input?.lang ?? DEFAULT_LANG),
     settings: {
@@ -603,7 +606,19 @@ function migrateTreasures(keys: string[]): string[] {
  */
 const MOVED_GAMES: Record<string, { to: string; step: (old: number) => number }> = {
   'math:clock': { to: 'logic:clock', step: (old) => (old <= 12 ? Math.ceil((old * 20) / 12) : Math.min(48, 36 + (old - 13) * 4)) },
+  // 25 November 2026: the history of Ukraine and of Poland became one game of the child's own country each
+  // (`docs/architecture/child-country-game-filtering.md`); two old paths into one keep the further of them.
+  'history:ua_figures': { to: 'history:home_figures', step: (old) => Math.min(10, old) },
+  'history:pl_figures': { to: 'history:home_figures', step: (old) => Math.min(10, Math.ceil((old * 10) / 13)) },
+  'history:ua_inventions': { to: 'history:home_inventions', step: (old) => Math.min(8, Math.ceil((old * 8) / 10)) },
+  'history:pl_inventions': { to: 'history:home_inventions', step: (old) => Math.min(8, Math.ceil((old * 8) / 10)) },
 };
+
+/**
+ * Games whose content grew so much that a path walked to its end is open again (the world's people and inventions
+ * took in those of Ukraine and Poland, 25 November 2026): their «walked» mark is let go with the move to checkpoints.
+ */
+const GROWN_GAMES = ['history:world_figures', 'history:inventions', 'history:home_figures', 'history:home_inventions'];
 
 /** A child's progress with the keys of moved games renamed (steps, plays, a walked path); old picture cues are let go. */
 function migrateProgress(progress: Record<string, number>): Record<string, number> {
@@ -615,7 +630,31 @@ function migrateProgress(progress: Record<string, number>): Record<string, numbe
     else if (rest === '' || rest === '#best') out[moved.to + rest] = Math.max(out[moved.to + rest] ?? 0, moved.step(value));
     else if (!rest.startsWith('#cue:')) out[moved.to + rest] = (out[moved.to + rest] ?? 0) + value;
   }
-  return seedResidents(out);
+  return seedResidents(withCheckpoints(out));
+}
+
+/**
+ * Every fifth level of a path became a checkpoint on 25 November 2026 (`docs/architecture/checkpoint-review-levels.md`):
+ * the path of 200 learning steps is 250 levels now. A step saved before is a learning step; it moves to the level
+ * that plays the same learning step (`pathStepOfContent`: 12 → 14), so nothing learned comes back as new and nothing
+ * new is skipped. A walked path stays walked — its frontier is the new last level. Done once per save.
+ */
+function withCheckpoints(progress: Record<string, number>): Record<string, number> {
+  if (progress[CHECKPOINTS_KEY]) return progress;
+  progress = { ...progress };
+  for (const game of GROWN_GAMES) delete progress[`${game}#done`];
+  const paths = new Map<string, number>();
+  for (const module of moduleRegistry.getAll())
+    for (const sub of module.subCategories) if (!isFreePlay(sub) && !isJournal(sub)) paths.set(pathKey(module.id, sub.id), subSteps(sub));
+  const out: Record<string, number> = { ...progress, [CHECKPOINTS_KEY]: 1 };
+  for (const [key, value] of Object.entries(progress)) {
+    const game = key.split('#')[0];
+    const steps = paths.get(game);
+    if (steps === undefined || (key !== game && key !== `${game}#best`)) continue;
+    const walked = (progress[`${game}#done`] ?? 0) > 0;
+    out[key] = walked ? steps : Math.min(steps, pathStepOfContent(Math.max(1, Math.round(value))));
+  }
+  return out;
 }
 
 /**
@@ -1182,7 +1221,8 @@ export const useGameStore = create<GameState>()((set) => ({
         artifacts: 0,
         tasksCompleted: 0,
         hintsSurfaced: 0,
-        progress: {},
+        // Steps from now on are levels of a path with checkpoints: nothing to move on the next load.
+        progress: { [CHECKPOINTS_KEY]: 1 },
         treasures: [],
       })),
     ),

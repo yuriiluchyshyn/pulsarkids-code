@@ -19,7 +19,8 @@ const testDir = defineBddConfig({
   steps: ['e2e/fixtures.ts', 'e2e/steps/**/*.ts'],
   // A scenario of paying (@stripe) needs Stripe's sandbox — plans live in Stripe alone: it runs only with
   // STRIPE_SANDBOX_KEY (a sk_test_ key), given to the API too.
-  tags: process.env.STRIPE_SANDBOX_KEY ? '@ui' : '@ui and not @stripe',
+  // @wip — a scenario written and agreed whose steps are not there yet (docs/specs/README.md): not run.
+  tags: process.env.STRIPE_SANDBOX_KEY ? '@ui and not @wip' : '@ui and not @stripe and not @wip',
   outputDir: '.features-gen',
 });
 

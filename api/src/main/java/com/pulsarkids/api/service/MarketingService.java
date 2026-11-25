@@ -51,8 +51,6 @@ public class MarketingService {
   public static final String PAID_MODE_KEY = "paid_mode";
   /** Which Stripe the paid mode uses: `test` (the sandbox — the default) or `live` (real money). */
   public static final String STRIPE_MODE_KEY = "stripe_mode";
-  /** Whether a family gets a letter with its invoice after every payment — on unless the owner switched it off. */
-  public static final String INVOICE_EMAILS_KEY = "invoice_emails";
   /**
    * When the paid mode was first switched on (ISO instant), written once and never moved by switching it off and on
    * again: every account made before it is a founder and stays free for ever (`GiftSource.FOUNDER`). Unset — paying was
@@ -174,17 +172,6 @@ public class MarketingService {
     setSetting(STRIPE_MODE_KEY, TextNode.valueOf(mode.wire()));
     stripeMode = mode;
     stripeModeAt = System.currentTimeMillis();
-  }
-
-  /** Whether invoices are mailed to the families: on unless the owner switched it off. Read anew each time — a webhook is rare. */
-  public boolean invoiceEmailsOn() {
-    schema.ensure();
-    JsonNode value = tx.execute((status) -> settings.findById(INVOICE_EMAILS_KEY).map((row) -> row.getValue()).orElse(null));
-    return value == null || !value.isBoolean() || value.booleanValue();
-  }
-
-  public void setInvoiceEmails(boolean on) {
-    setSetting(INVOICE_EMAILS_KEY, BooleanNode.valueOf(on));
   }
 
   /** The owner switched the paid mode on or off: this instance knows it at once, the others within `PAID_MODE_TTL_MS`. */

@@ -11,6 +11,57 @@ export const RECALL_WINDOW = 5;
 /** Share of a level given to the current step's own material. */
 export const FRESH_SHARE = 0.5;
 
+/**
+ * Every fifth level of a path is a checkpoint (`docs/architecture/checkpoint-review-levels.md`): it teaches nothing
+ * new and brings back ten tasks drawn at random from all the learning levels before it. A game is written in
+ * learning steps (its `steps`, what `pool(step)` and the generators know); the path the child walks has a
+ * checkpoint after every four of them, so `steps` learning steps make `pathLengthFor(steps)` levels.
+ */
+export const CHECKPOINT_EVERY = 5;
+
+/** Whether the level `step` of a path is a checkpoint: 5, 10, 15… */
+export function isCheckpointStep(step: number, every: number = CHECKPOINT_EVERY): boolean {
+  return every > 0 && step >= every && step % every === 0;
+}
+
+/**
+ * The learning step a path level plays: 1–4 → 1–4, 5 (checkpoint) → 4, 6 → 5, 10 → 8, 250 → 200. A checkpoint
+ * gives the last learning step before it — the furthest its reminders reach.
+ */
+export function contentStepFor(step: number, every: number = CHECKPOINT_EVERY): number {
+  if (every <= 0) return step;
+  return Math.max(1, step - Math.floor(step / every));
+}
+
+/** How many path levels `steps` learning steps make: a checkpoint after every `every - 1` of them (200 → 250). */
+export function pathLengthFor(steps: number, every: number = CHECKPOINT_EVERY): number {
+  if (every <= 1) return steps;
+  return steps + Math.floor(steps / (every - 1));
+}
+
+/**
+ * The path level a child stood on before checkpoints came (`steps` were the path itself), on the new path: the
+ * same learning step, so nothing learned is asked again as new and nothing new is skipped (`s + ⌊(s−1)/4⌋`).
+ */
+export function pathStepOfContent(contentStep: number, every: number = CHECKPOINT_EVERY): number {
+  if (every <= 1) return contentStep;
+  return contentStep + Math.floor((Math.max(1, contentStep) - 1) / (every - 1));
+}
+
+/**
+ * The learning steps a checkpoint at `step` draws from, each once, in random order: every learning level before it.
+ * At most `limit` of them, so a checkpoint far along the path stays cheap to build.
+ */
+export function checkpointSteps(step: number, limit: number, random: () => number = Math.random, every: number = CHECKPOINT_EVERY): number[] {
+  const last = contentStepFor(step, every);
+  const steps = Array.from({ length: last }, (_, i) => i + 1);
+  for (let i = steps.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [steps[i], steps[j]] = [steps[j], steps[i]];
+  }
+  return steps.slice(0, Math.max(0, limit));
+}
+
 /** The earlier steps a level at `step` revisits, oldest first. */
 export function recallSteps(step: number, window: number = RECALL_WINDOW): number[] {
   const steps: number[] = [];

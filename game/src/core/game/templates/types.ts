@@ -628,7 +628,61 @@ export interface LetterGridPayload extends TemplateBase {
   swapped?: [number, number];
 }
 
+/** How a jigsaw picture is cut: columns × rows (`docs/architecture/history-interactive-boards.md`). */
+export type TilePuzzleGrid = '2x2' | '3x2' | '3x3';
+/** `tray` — pieces wait in a tray below a frame; `board_shuffle` — one big field, neighbours snap together. */
+export type TilePuzzleMode = 'tray' | 'board_shuffle';
+
+/**
+ * UI_TILE_PUZZLE — a picture cut into jigsaw pieces with real tabs and blanks (`core/game/templates/jigsaw`). In
+ * `tray` mode the pieces are laid into a frame, each into its own place; in `board_shuffle` they lie mixed on one
+ * field and two neighbours brought together the right way snap into a group that moves as one. Done when the
+ * picture is whole; then its `picture.label` is shown and read.
+ */
+export interface TilePuzzlePayload extends TemplateBase {
+  template: Mechanics.TilePuzzle;
+  grid: TilePuzzleGrid;
+  mode: TilePuzzleMode;
+  /** The pieces' outlines drawn on the frame (or the middle of the field): the easier steps. */
+  showOutlines: boolean;
+  /** What is cut: `image` (a square WebP of `public/`), else `emoji` drawn big; `label` — its name, said when whole. */
+  picture: Card;
+  /** The order the pieces start in (tray mode: in the tray; field mode: where they lie) — never the solved one. */
+  initialOrder: number[];
+  /** Makes the tabs: the same seed cuts the same pieces. */
+  seed: number;
+  /**
+   * What each rung of the ladder does on the board (by `hintRung`): `pulse:tile_<n>` — that piece glows;
+   * `arrow:tile_<n>->slot_<n>` — an arrow to its place (in the field: the two neighbours to join glow);
+   * `ghost:answer` — the whole picture faintly under the pieces, with the outlines.
+   */
+  boards: string[];
+}
+
+/** A clue in the case: a card, maybe sealed in an envelope until it is tapped or the first hint opens it. */
+export interface MysteryClue extends Card {
+  sealed?: boolean;
+}
+
+/**
+ * UI_MYSTERY_CASE — «Детективна валіза / Лабораторія відкриття»: three clues lie in an open case (a traveller's
+ * suitcase or a laboratory table), each with a speaker; below, the answers (nine, three by three). The right one
+ * answers. On the last rung of the ladder the answers narrow (`narrow:<n>`, else the game's `hintAnswersLeft`).
+ */
+export interface MysteryCasePayload extends TemplateBase {
+  template: Mechanics.MysteryCase;
+  caseTheme: 'suitcase' | 'lab';
+  /** Exactly three. */
+  clues: MysteryClue[];
+  options: Card[];
+  correctId: string;
+  /** What each rung does on the board: `pulse:clue_1`, `pulse:clue_2,clue_3`, `narrow:4`. */
+  boards: string[];
+}
+
 export type TemplatePayload =
+  | TilePuzzlePayload
+  | MysteryCasePayload
   | GridChoicePayload
   | DragMatchPayload
   | SequencePayload

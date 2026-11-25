@@ -1,0 +1,52 @@
+    <!-- The window of the letter form (src/scripts/letter): only on the page of contacts — `renderGamesPage` puts this
+         file in place of the LETTER mark of games.html (the owner, 2026-11-25: the form moved there from the main page). -->
+    <dialog class="letter-modal" id="letter-modal" aria-labelledby="letter-title">
+      <div class="letter-head">
+        <h2 id="letter-title">{{nav.write}}</h2>
+        <button class="letter-close" type="button" aria-label="{{letter.close}}">✕</button>
+      </div>
+    <form class="letter" id="letter" data-api="__API_URL__/api/site/letters" novalidate>
+      <fieldset>
+        <legend>{{letter.about}}</legend>
+        <div class="kinds">
+          <label><input type="radio" name="kind" value="bug" checked /><span><i class="emoji" aria-hidden="true">🐞</i> {{letter.kind.bug}}</span></label>
+          <label><input type="radio" name="kind" value="idea" /><span><i class="emoji" aria-hidden="true">💡</i> {{letter.kind.idea}}</span></label>
+          <label><input type="radio" name="kind" value="game" /><span><i class="emoji" aria-hidden="true">🎮</i> {{letter.kind.game}}</span></label>
+          <label><input type="radio" name="kind" value="other" /><span><i class="emoji" aria-hidden="true">✉️</i> {{letter.kind.other}}</span></label>
+        </div>
+      </fieldset>
+      <label class="field">
+        <span>{{letter.message}}</span>
+        <textarea
+          name="message"
+          rows="6"
+          maxlength="4000"
+          required
+          placeholder="{{letter.placeholder}}"
+        ></textarea>
+      </label>
+      <label class="field">
+        <span>{{{letter.email}}}</span>
+        <input type="email" name="email" maxlength="200" autocomplete="email" placeholder="name@example.com" />
+      </label>
+      <input class="trap" type="text" name="topic" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="attach">
+        <label class="btn btn-parent btn-small">
+          <input type="file" id="letter-pick" accept="image/*,video/*" multiple />
+          <span class="emoji" aria-hidden="true">📎</span> {{letter.attach}}
+        </label>
+        <small>{{letter.limits}}</small>
+      </div>
+      <ul class="files" id="letter-files"></ul>
+      <p class="letter-note" id="letter-note" role="alert"></p>
+      <p class="letter-privacy">{{letter.privacy}} <a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{footer.privacy}}</a></p>
+      <button class="btn btn-play" type="submit">{{letter.send}}</button>
+    </form>
+    <div class="letter-done" id="letter-done" role="status" hidden>
+      <h3>{{letter.thanks}}</h3>
+      <p id="letter-done-text"></p>
+      <button class="btn btn-parent btn-small" type="button">{{letter.again}}</button>
+    </div>
+    </dialog>
+    <!-- The words of the form's script, in the language of the page (src/scripts/letter/words.ts). -->
+    <script type="application/json" id="letter-words">{{json:js}}</script>

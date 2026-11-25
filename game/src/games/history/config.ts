@@ -1,15 +1,14 @@
 import { Mechanics } from '@/core/game/kernel/mechanics';
-import { I18N_RELEASE, V4_RELEASE, type GameCard, type SubjectDef } from '../shared/templateModule';
+import { V4_RELEASE, type GameCard, type SubjectDef } from '../shared/templateModule';
 import { historyTexts } from './grammar';
-import { plFigures, worldFigures, uaFigures } from './tasks';
+import { HOME_COUNTRIES, homeFigures, homeInventions, worldFigures, worldInventions } from './tasks';
 import TEXTS from '@/locales/app/uk/games/history.json';
 
 const J = TEXTS.config;
 
-/** The sets the hub and the cabinet show the games in: the world, Ukraine, Poland. */
+/** The sets the hub and the cabinet show the games in: the world, and the child's own country. */
 const WORLD = { id: 'world', icon: '🌍', label: J.GROUPS.world };
-const UA = { id: 'ua', icon: '🇺🇦', label: J.GROUPS.ua };
-const PL = { id: 'pl', icon: '🇵🇱', label: J.GROUPS.pl };
+const HOME = { id: 'home', icon: '🏠', label: J.GROUPS.home };
 
 /** The subject as the hub shows it. */
 export const SUBJECT: SubjectDef = {
@@ -72,24 +71,9 @@ export const GAMES: GameCard[] = [
     difficulty: 2,
     publishDate: V4_RELEASE,
     tasksPerLevel: 10,
-    mechanics: [Mechanics.DragMatch, Mechanics.GridChoice],
+    mechanics: [Mechanics.GridChoice, Mechanics.TilePuzzle, Mechanics.MysteryCase, Mechanics.DragMatch, Mechanics.ChronoSequence],
+    hintAnswersLeft: 4,
     group: WORLD,
-    hasText: true,
-  },
-  {
-    id: 'ua_figures',
-    langs: historyTexts.langs,
-    gameId: 'hist_ua_figures',
-    label: J.GAMES.ua_figures.label,
-    icon: '🇺🇦',
-    blurb: J.GAMES.ua_figures.blurb,
-    intro: J.GAMES.ua_figures.intro,
-    steps: uaFigures.steps,
-    difficulty: 2,
-    publishDate: V4_RELEASE,
-    tasksPerLevel: 10,
-    mechanics: [Mechanics.DragMatch, Mechanics.GridChoice],
-    group: UA,
     hasText: true,
   },
   {
@@ -100,61 +84,53 @@ export const GAMES: GameCard[] = [
     icon: '💡',
     blurb: J.GAMES.inventions.blurb,
     intro: J.GAMES.inventions.intro,
-    steps: 10,
+    steps: worldInventions.steps,
     difficulty: 2,
     publishDate: V4_RELEASE,
     tasksPerLevel: 10,
-    mechanics: [Mechanics.GridChoice, Mechanics.DragMatch],
+    mechanics: [Mechanics.GridChoice, Mechanics.TilePuzzle, Mechanics.MysteryCase, Mechanics.DragMatch, Mechanics.ChronoSequence, Mechanics.SorterBins],
+    hintAnswersLeft: 4,
     group: WORLD,
     hasText: true,
   },
+  // The child's own country (`docs/architecture/child-country-game-filtering.md`): one card each, named for the
+  // country and made of its people or inventions; a child of a country without them does not see it.
   {
-    id: 'ua_inventions',
+    id: 'home_figures',
     langs: historyTexts.langs,
-    gameId: 'hist_ua_inventions',
-    label: J.GAMES.ua_inventions.label,
-    icon: '🚁',
-    blurb: J.GAMES.ua_inventions.blurb,
-    intro: J.GAMES.ua_inventions.intro,
-    steps: 10,
+    gameId: 'hist_home_figures',
+    label: J.GAMES.home_figures.label,
+    countryTitle: J.GAMES.home_figures.countryTitle,
+    countries: HOME_COUNTRIES,
+    icon: '🏠',
+    blurb: J.GAMES.home_figures.blurb,
+    intro: J.GAMES.home_figures.intro,
+    steps: homeFigures.steps,
     difficulty: 2,
     publishDate: V4_RELEASE,
     tasksPerLevel: 10,
-    mechanics: [Mechanics.GridChoice, Mechanics.DragMatch],
-    group: UA,
-    hasText: true,
-  },
-  // The history of Poland (`content/poland.ts`) — in every language, like the history of Ukraine.
-  {
-    id: 'pl_figures',
-    langs: historyTexts.langs,
-    gameId: 'hist_pl_figures',
-    label: J.GAMES.pl_figures.label,
-    icon: '🇵🇱',
-    blurb: J.GAMES.pl_figures.blurb,
-    intro: J.GAMES.pl_figures.intro,
-    steps: plFigures.steps,
-    difficulty: 2,
-    publishDate: I18N_RELEASE,
-    tasksPerLevel: 10,
-    mechanics: [Mechanics.DragMatch, Mechanics.GridChoice],
-    group: PL,
+    mechanics: [Mechanics.GridChoice, Mechanics.TilePuzzle, Mechanics.MysteryCase, Mechanics.DragMatch, Mechanics.ChronoSequence, Mechanics.SorterBins],
+    hintAnswersLeft: 4,
+    group: HOME,
     hasText: true,
   },
   {
-    id: 'pl_inventions',
+    id: 'home_inventions',
     langs: historyTexts.langs,
-    gameId: 'hist_pl_inventions',
-    label: J.GAMES.pl_inventions.label,
-    icon: '🪔',
-    blurb: J.GAMES.pl_inventions.blurb,
-    intro: J.GAMES.pl_inventions.intro,
-    steps: 10,
+    gameId: 'hist_home_inventions',
+    label: J.GAMES.home_inventions.label,
+    countryTitle: J.GAMES.home_inventions.countryTitle,
+    countries: HOME_COUNTRIES,
+    icon: '🛠️',
+    blurb: J.GAMES.home_inventions.blurb,
+    intro: J.GAMES.home_inventions.intro,
+    steps: homeInventions.steps,
     difficulty: 2,
-    publishDate: I18N_RELEASE,
+    publishDate: V4_RELEASE,
     tasksPerLevel: 10,
-    mechanics: [Mechanics.GridChoice, Mechanics.DragMatch],
-    group: PL,
+    mechanics: [Mechanics.GridChoice, Mechanics.TilePuzzle, Mechanics.MysteryCase, Mechanics.DragMatch, Mechanics.ChronoSequence, Mechanics.SorterBins],
+    hintAnswersLeft: 4,
+    group: HOME,
     hasText: true,
   },
 ];

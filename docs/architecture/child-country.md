@@ -7,4 +7,6 @@
 - **У грі** — `TaskConfig.country` = країна дитини або батьків (`useGameSession`); однакова для завдання мовою екрана й мовою голосу (тому не мова й не валюта).
 - `check:content` проганяє кожен крок ще й як для дитини з України та з Польщі.
 
-Тест-кейси: `docs/test-cases/parents/cabinet.md` (TC-CABINET-013), `games/geo_oceans.md` (TC-OCEANS-004).
+- **Ігри країни** — історія має картки «Видатні Постаті/Винаходи {Країна}» і бере свої постаті раніше у світових іграх: `child-country-game-filtering.md`.
+
+Тест-кейси: `docs/test-cases/parents/cabinet.md` (TC-CABINET-013), `games/geo_oceans.md` (TC-OCEANS-004), `games/history.md` (TC-HIST-009).

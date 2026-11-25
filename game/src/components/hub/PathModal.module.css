@@ -177,3 +177,32 @@
   font-size: 1.2rem;
   overflow: hidden;
 }
+
+/* A checkpoint (every fifth level): a soft dashed ring and the mark of arrows round a star, top right. */
+.checkpoint::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 3px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+  pointer-events: none;
+}
+
+.checkpointMark {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+:global(:root[data-perf='lite']) .checkpointMark {
+  box-shadow: none;
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}

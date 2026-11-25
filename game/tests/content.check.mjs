@@ -298,6 +298,33 @@ function checkHelp(task, fillScript, written) {
 
 function checkPayload(p, validate) {
   switch (p.template) {
+    case 'UI_TILE_PUZZLE': {
+      // A picture cut 2×2, 3×2 or 3×3, laid in a tray or mixed on the field; a picture or an emoji, and its name.
+      const pieces = { '2x2': 4, '3x2': 6, '3x3': 9 }[p.grid];
+      assert.ok(pieces, `bad grid ${p.grid}`);
+      assert.ok(['tray', 'board_shuffle'].includes(p.mode), `bad mode ${p.mode}`);
+      assert.equal(typeof p.showOutlines, 'boolean', 'showOutlines is not a boolean');
+      assert.ok(p.picture?.image || p.picture?.emoji, 'the puzzle has no picture and no emoji');
+      assert.ok(p.picture?.label, 'the puzzle has no name');
+      if (p.initialOrder.length) {
+        assert.equal(p.initialOrder.length, pieces, `initialOrder of ${p.initialOrder.length} for ${pieces} pieces`);
+        assert.ok(p.initialOrder.some((n, i) => n !== i), 'the puzzle starts solved');
+      }
+      assert.ok(Number.isInteger(p.seed), 'no seed');
+      assert.equal(p.boards.length, (p.hints ?? []).length, 'a hint has no picture on the board');
+      break;
+    }
+    case 'UI_MYSTERY_CASE': {
+      assert.equal(p.clues.length, 3, `${p.clues.length} clues, needs 3`);
+      for (const c of p.clues) assert.ok((c.emoji || c.image) && c.label, `clue ${c.id} has no picture or name`);
+      const ids = p.options.map((o) => o.id);
+      unique(ids, 'options');
+      assert.ok(ids.includes(p.correctId), `correctId ${p.correctId} not among options`);
+      assert.ok(p.options.length >= 4 && p.options.length <= 9, `bad option count ${p.options.length}`);
+      for (const o of p.options) assert.ok(o.label, `option ${o.id} has no name`);
+      assert.ok(['suitcase', 'lab'].includes(p.caseTheme), `bad case ${p.caseTheme}`);
+      break;
+    }
     case 'UI_GRID_CHOICE': {
       const ids = p.options.map((o) => o.id);
       unique(ids, 'options');
@@ -565,7 +592,8 @@ try {
   await server.ssrLoadModule('/src/games/index.ts');
   const { moduleRegistry } = await server.ssrLoadModule('/src/core/game/kernel/ModuleRegistry.ts');
   const { toGameConfig, tasksPerLevel } = await server.ssrLoadModule('/src/core/game/kernel/gameConfig.ts');
-  const { LevelEngine } = await server.ssrLoadModule('/src/core/game/engine/LevelEngine.ts');
+  const { LevelEngine, taskKey } = await server.ssrLoadModule('/src/core/game/engine/LevelEngine.ts');
+  const { CHECKPOINT_EVERY, contentStepFor, pathLengthFor } = await server.ssrLoadModule('/src/core/game/engine/recall.ts');
   // The same level builder the game uses (new + recalled tasks).
   const { drawCandidates } = await server.ssrLoadModule('/src/components/game/useGameSession.ts');
   const { regionsOf } = await server.ssrLoadModule('/src/core/game/templates/worldMap.ts');
@@ -605,7 +633,7 @@ try {
         // every streak (`core/game/engine/streak.ts`), so the tasks a streak opens are checked too; the second and the third as
         // a child of Ukraine and of Poland, whose own waters open sooner (`TaskConfig.country`).
         for (let round = 0; round < 3; round += 1) {
-          const base = { subCategoryId: sub.id, step, choicesCount: 9, streaks: round === 2 ? EVERY_STREAK : undefined, country: round === 1 ? 'ua' : round === 2 ? 'pl' : undefined };
+          const base = { subCategoryId: sub.id, step, choicesCount: 9, streaks: round === 2 ? EVERY_STREAK : undefined, country: round === 1 ? 'ua' : round === 2 ? 'pl' : [undefined, 'us', 'ca'][step % 3] };
           const candidates = drawCandidates(module, base, size, config.progression !== 'free', { shown, said });
           const engine = new LevelEngine({ steps_count_default: size, tasks: candidates });
           minLevel = Math.min(minLevel, engine.total);
@@ -649,6 +677,19 @@ try {
         }
       }
       if (twinless > 0) problems.push(`${game}: ${twinless} task(s) came out differently in «${said}» — the voice cannot follow them`);
+      // Every fifth level of the path is a checkpoint (`docs/architecture/checkpoint-review-levels.md`): reminders of the
+      // learning steps before it, never one question twice — for a child of Ukraine, of Poland and of neither.
+      if (config.progression !== 'free' && at === 0) {
+        for (let level = CHECKPOINT_EVERY; level <= pathLengthFor(steps); level += CHECKPOINT_EVERY) {
+          const country = ['ua', 'pl', 'us', 'ca', undefined][(level / CHECKPOINT_EVERY) % 5];
+          const learn = Math.min(steps, contentStepFor(level));
+          const tasks = drawCandidates(module, { subCategoryId: sub.id, step: learn, choicesCount: 9, country }, size, true, { shown, said }, undefined, level);
+          const keys = tasks.map(taskKey);
+          if (new Set(keys).size !== keys.length) problems.push(`${game} checkpoint ${level}: a question twice`);
+          if (tasks.length < Math.min(3, size)) problems.push(`${game} checkpoint ${level}: only ${tasks.length} tasks`);
+          tasksChecked += tasks.length;
+        }
+      }
       }
       rows.push({ game: config.game_id, langs: langs.join(' '), stars: `${config.difficulty}–${config.difficulty_max}`, levels: config.progression === 'free' ? '∞ free' : steps, tasks: size, minLevel, template: config.mechanics_type });
     }

@@ -456,7 +456,8 @@
     "locked": " (zamknięty)",
     "key": " (klucz wiedzy)",
     "resident": " (tu czeka mieszkaniec: {name})",
-    "residentCaption": "Gdzie na stopniu stoi mieszkaniec, przeprowadzi się na twoją planetę, gdy przejdziesz ten stopień pierwszy raz."
+    "residentCaption": "Gdzie na stopniu stoi mieszkaniec, przeprowadzi się na twoją planetę, gdy przejdziesz ten stopień pierwszy raz.",
+    "checkpoint": " (poziom utrwalenia)"
   },
   "drawer": {
     "label": "Profil i skarbonka",
@@ -919,6 +920,10 @@
     },
     "endless": {
       "intro": "Cała ścieżka za tobą — teraz jesteś Mistrzem! Gra trwa dalej: zadania ze wszystkich poziomów pojawiają się na zmianę. Graj, ile chcesz!"
+    },
+    "checkpoint": {
+      "intro": "Poziom utrwalenia: przypomnijmy sobie, czego się nauczyliśmy! Tu czekają zadania z poziomów, które masz już za sobą.",
+      "label": "Poziom utrwalenia"
     }
   },
   "world": {
@@ -1188,7 +1193,10 @@
       "hundred": "setka",
       "ten": "dziesiątka",
       "one": "jedność"
-    }
+    },
+    "puzzleBoard": "Puzzle: ułóż obrazek",
+    "mysteryCase": "Walizka z trzema poszlakami",
+    "sealedClue": "Zaklejona koperta z poszlaką — dotknij, aby otworzyć"
   },
   "map": {
     "north_america": "Ameryka Północna",

@@ -202,70 +202,70 @@
         {
           "region": "UA",
           "period": "year",
-          "amount": 94900,
+          "amount": 79900,
           "currency": "UAH",
           "taxIncluded": true
         },
         {
           "region": "UA",
           "period": "month",
-          "amount": 9900,
+          "amount": 7900,
           "currency": "UAH",
           "taxIncluded": true
         },
         {
           "region": "PL",
           "period": "year",
-          "amount": 23999,
+          "amount": 19999,
           "currency": "PLN",
           "taxIncluded": true
         },
         {
           "region": "PL",
           "period": "month",
-          "amount": 2499,
+          "amount": 1999,
           "currency": "PLN",
           "taxIncluded": true
         },
         {
           "region": "EU",
           "period": "month",
-          "amount": 999,
+          "amount": 499,
           "currency": "EUR",
           "taxIncluded": true
         },
         {
           "region": "CA",
           "period": "year",
-          "amount": 8699,
+          "amount": 6999,
           "currency": "CAD",
           "taxIncluded": true
         },
         {
           "region": "US",
           "period": "month",
-          "amount": 899,
+          "amount": 499,
           "currency": "USD",
           "taxIncluded": false
         },
         {
           "region": "US",
           "period": "year",
-          "amount": 8699,
+          "amount": 4999,
           "currency": "USD",
           "taxIncluded": false
         },
         {
           "region": "EU",
           "period": "year",
-          "amount": 9599,
+          "amount": 4999,
           "currency": "EUR",
           "taxIncluded": true
         },
         {
           "region": "CA",
           "period": "month",
-          "amount": 899,
+          "amount": 699,
           "currency": "CAD",
           "taxIncluded": true
         }

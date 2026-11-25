@@ -7,6 +7,7 @@ import { useGameStore } from '@/core/child/store/useGameStore';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useSound } from '@/core/audio/useSound';
 import { subSteps, pathKey, reachedStep } from '@/core/child/progress/path';
+import { isCheckpointStep } from '@/core/game/engine/recall';
 import { giftTierOf, hasChest, type GiftTier } from '@/core/child/progress/pathStops';
 import { hasKey, hasResident } from '@/core/child/progress/keySteps';
 import { GROWN_FROM_STEP, planetResidents, residentKindOf } from '@/core/child/world/world';
@@ -21,6 +22,22 @@ interface PathModalProps {
   onClose: () => void;
   /** Start a session for this entry at the chosen step. */
   onPlay: (entry: CatalogEntry, step: number) => void;
+}
+
+/**
+ * The mark of a checkpoint (every fifth level, `docs/architecture/checkpoint-review-levels.md`): two arrows going
+ * round a star — «we come back to what we learned». Drawn, so it looks the same on every device.
+ */
+function CheckpointMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden focusable="false">
+      <path d="M12 3.5a8.5 8.5 0 0 1 7.6 4.7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M20.4 4.6l-.6 3.9-3.8-.9" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 20.5a8.5 8.5 0 0 1-7.6-4.7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M3.6 19.4l.6-3.9 3.8.9" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 7.6l1.3 2.7 2.9.4-2.1 2 .5 2.9L12 14.2l-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="currentColor" />
+    </svg>
+  );
 }
 
 const GIFT_EMOJI: Record<Exclude<GiftTier, null>, string> = {
@@ -108,6 +125,8 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
               const offset = Math.sin(n * 0.6) * 32;
               const gift = giftTierOf(n, totalSteps);
               const chest = hasChest(n, totalSteps);
+              // Every fifth level is a checkpoint: no new tasks, reminders of the levels before it.
+              const checkpoint = isCheckpointStep(n);
               // A key of knowledge waits on this step — always a plain one, so its badge covers no gift and no chest.
               const key = hasKey(game, n, totalSteps);
               // A resident waits here — on a plain step too, and never where a key is.
@@ -137,17 +156,24 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
                       isCurrent ? styles.current : unlocked ? styles.done : styles.locked,
                       gift === 'biggest' ? styles.biggest : gift === 'big' ? styles.big : '',
                       chest && !isCurrent ? styles.chest : '',
+                      checkpoint ? styles.checkpoint : '',
                       isSelected ? styles.selected : '',
                     ].join(' ')}
                     disabled={!unlocked}
+                    data-checkpoint={checkpoint ? 'true' : undefined}
                     whileTap={unlocked ? { scale: 0.9, transition: { duration: 0.1 } } : undefined}
                     onClick={() => selectStep(n)}
-                    aria-label={`${t('path.step', { n })}${isCurrent ? t('path.current') : chest ? t('path.chest') : unlocked ? '' : t('path.locked')}${key ? t('path.key') : ''}${comes ? t('path.resident', { name: comes.name }) : ''}`}
+                    aria-label={`${t('path.step', { n })}${checkpoint ? t('path.checkpoint') : ''}${isCurrent ? t('path.current') : chest ? t('path.chest') : unlocked ? '' : t('path.locked')}${key ? t('path.key') : ''}${comes ? t('path.resident', { name: comes.name }) : ''}`}
                   >
                     <span className="emoji" aria-hidden>
                       {content}
                     </span>
                     {!isCurrent && <span className={styles.badge}>{n}</span>}
+                    {checkpoint && (
+                      <span className={styles.checkpointMark} aria-hidden>
+                        <CheckpointMark />
+                      </span>
+                    )}
                     {key && (
                       <span className={[styles.key, n < reached ? styles.keyTaken : ''].join(' ')} aria-hidden>
                         {KEY}

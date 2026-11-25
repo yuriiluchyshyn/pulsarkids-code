@@ -1,6 +1,7 @@
 
 import { useTimeBudget } from '@/core/child/time/screenTime';
 import { useEffect, useRef, useState } from 'react';
+import { ADD_CHILD_PARAM, ADD_CHILD_VALUE } from '@pulsar/platform';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { COUNTRY_CODES, countryName } from '@/core/app/countries';
@@ -19,6 +20,7 @@ import { useSyncControl } from '@/core/account/sync/syncControl';
 import { computeAge } from '@/core/utils/age';
 import { subSteps, pathKey } from '@/core/child/progress/path';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
+import { titleFor } from '@/core/game/kernel/types';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
 import { GALAXIES, galaxyKey } from '@/core/game/galaxies';
 import { Rich, useCurrency, useDeviceLang, useGameLang, useLang, useParentLang, useT, useVoiceLang } from '@/core/translator';
@@ -234,6 +236,15 @@ export function ParentDashboard() {
   const [saveError, setSaveError] = useState<string | null>(null);
   /** Bumped by the first child's wizard: `ChildManager` opens its form of a new child. */
   const [addSignal, setAddSignal] = useState(0);
+  // The site's «How to start» leads here with `?add=child` (step 2): the form of a new child opens at once, and the
+  // address forgets it, so a reload does not open it again.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get(ADD_CHILD_PARAM) !== ADD_CHILD_VALUE) return;
+    url.searchParams.delete(ADD_CHILD_PARAM);
+    window.history.replaceState(window.history.state, '', url);
+    setAddSignal((n) => n + 1);
+  }, []);
   const [timeReset, setTimeReset] = useState(false);
   const [timeError, setTimeError] = useState(false);
 
@@ -689,18 +700,18 @@ export function ParentDashboard() {
                                 className={styles.gameCheck}
                                 checked={!hidden.has(key)}
                                 onChange={(e) => setGamesHidden([key], !e.target.checked)}
-                                aria-label={t('parent.games.showLabel', { name: sub.label })}
+                                aria-label={t('parent.games.showLabel', { name: titleFor(sub, settings.country ?? parentCountry) })}
                               />
                               <span className="emoji" aria-hidden>
                                 {sub.icon || group.icon}
                               </span>
-                              {sub.label}
+                              {titleFor(sub, settings.country ?? parentCountry)}
                             </label>
                             {!isFreePlay(sub) && (
                               <StepInput
                                 step={step}
                                 max={maxSteps}
-                                label={t('parent.games.stepLabel', { name: sub.label, max: maxSteps })}
+                                label={t('parent.games.stepLabel', { name: titleFor(sub, settings.country ?? parentCountry), max: maxSteps })}
                                 onStep={(next) => setStep(group.moduleId, sub.id, next, maxSteps)}
                                 onValid={(ok) => markStepValid(key, ok)}
                               />

@@ -17,7 +17,7 @@
      3
     ],
     "kind": "path",
-    "steps": 200,
+    "steps": 250,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -104,7 +104,7 @@
       ]
      },
      {
-      "step": 100,
+      "step": 125,
       "prompt": "What is 0.45 + 0.965 + 3.255?",
       "picture": {
        "glyphs": [
@@ -120,17 +120,27 @@
       "cards": [
        {
         "glyphs": [
+         "467"
+        ]
+       },
+       {
+        "glyphs": [
+         "4.66"
+        ]
+       },
+       {
+        "glyphs": [
+         "4.68"
+        ]
+       },
+       {
+        "glyphs": [
          "0.0467"
         ]
        },
        {
         "glyphs": [
-         "4.57"
-        ]
-       },
-       {
-        "glyphs": [
-         "4.77"
+         "46.7"
         ]
        },
        {
@@ -141,45 +151,35 @@
        },
        {
         "glyphs": [
-         "4.66"
-        ]
-       },
-       {
-        "glyphs": [
-         "467"
-        ]
-       },
-       {
-        "glyphs": [
          "0.467"
         ]
        },
        {
         "glyphs": [
-         "46.7"
+         "4.77"
         ]
        },
        {
         "glyphs": [
-         "4.68"
+         "4.57"
         ]
        }
       ],
       "right": "4.67",
       "answers": [
-       "0.0467",
-       "4.57",
-       "4.77",
-       "4.67",
-       "4.66",
        "467",
-       "0.467",
+       "4.66",
+       "4.68",
+       "0.0467",
        "46.7",
-       "4.68"
+       "4.67",
+       "0.467",
+       "4.77",
+       "4.57"
       ]
      },
      {
-      "step": 200,
+      "step": 250,
       "prompt": "What is −7 + (−4) + (−2.3) + 5 + (−1/2)?",
       "picture": {
        "glyphs": [
@@ -209,18 +209,12 @@
       "cards": [
        {
         "glyphs": [
-         "−8.8"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "−8.2"
+         "−8.9"
         ]
        },
        {
         "glyphs": [
-         "−880"
+         "−8.2"
         ]
        },
        {
@@ -230,17 +224,17 @@
        },
        {
         "glyphs": [
+         "8.8"
+        ]
+       },
+       {
+        "glyphs": [
+         "−9.8"
+        ]
+       },
+       {
+        "glyphs": [
          "−0.88"
-        ]
-       },
-       {
-        "glyphs": [
-         "−8.9"
-        ]
-       },
-       {
-        "glyphs": [
-         "−8.7"
         ]
        },
        {
@@ -250,21 +244,27 @@
        },
        {
         "glyphs": [
-         "8.8"
+         "−8.7"
         ]
+       },
+       {
+        "glyphs": [
+         "−8.8"
+        ],
+        "right": true
        }
       ],
       "right": "−8.8",
       "answers": [
-       "−8.8",
-       "−8.2",
-       "−880",
-       "−88",
-       "−0.88",
        "−8.9",
-       "−8.7",
+       "−8.2",
+       "−88",
+       "8.8",
+       "−9.8",
+       "−0.88",
        "−0.088",
-       "8.8"
+       "−8.7",
+       "−8.8"
       ]
      }
     ]
@@ -281,7 +281,7 @@
      3
     ],
     "kind": "path",
-    "steps": 200,
+    "steps": 250,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -368,7 +368,7 @@
       ]
      },
      {
-      "step": 100,
+      "step": 125,
       "prompt": "What is 3.7 − 1.8 − 0.925?",
       "picture": {
        "glyphs": [
@@ -389,12 +389,22 @@
        },
        {
         "glyphs": [
-         "0.965"
+         "0.974"
         ]
        },
        {
         "glyphs": [
-         "0.985"
+         "0.976"
+        ]
+       },
+       {
+        "glyphs": [
+         "0.977"
+        ]
+       },
+       {
+        "glyphs": [
+         "9.75"
         ]
        },
        {
@@ -405,45 +415,35 @@
        },
        {
         "glyphs": [
-         "0.974"
-        ]
-       },
-       {
-        "glyphs": [
-         "0.977"
-        ]
-       },
-       {
-        "glyphs": [
          "0.0975"
         ]
        },
        {
         "glyphs": [
-         "9.75"
+         "0.985"
         ]
        },
        {
         "glyphs": [
-         "0.976"
+         "0.965"
         ]
        }
       ],
       "right": "0.975",
       "answers": [
        "97.5",
-       "0.965",
-       "0.985",
-       "0.975",
        "0.974",
+       "0.976",
        "0.977",
-       "0.0975",
        "9.75",
-       "0.976"
+       "0.975",
+       "0.0975",
+       "0.985",
+       "0.965"
       ]
      },
      {
-      "step": 200,
+      "step": 250,
       "prompt": "What is 3 − 2 − (−4/5) − 5.2 − 3.04?",
       "picture": {
        "glyphs": [
@@ -469,13 +469,7 @@
       "cards": [
        {
         "glyphs": [
-         "−6.44"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "6.44"
+         "−6.45"
         ]
        },
        {
@@ -490,17 +484,17 @@
        },
        {
         "glyphs": [
+         "6.44"
+        ]
+       },
+       {
+        "glyphs": [
+         "−6.54"
+        ]
+       },
+       {
+        "glyphs": [
          "−0.644"
-        ]
-       },
-       {
-        "glyphs": [
-         "−6.45"
-        ]
-       },
-       {
-        "glyphs": [
-         "−6.43"
         ]
        },
        {
@@ -510,21 +504,27 @@
        },
        {
         "glyphs": [
-         "−644"
+         "−6.43"
         ]
+       },
+       {
+        "glyphs": [
+         "−6.44"
+        ],
+        "right": true
        }
       ],
       "right": "−6.44",
       "answers": [
-       "−6.44",
-       "6.44",
+       "−6.45",
        "−6.34",
        "−64.4",
+       "6.44",
+       "−6.54",
        "−0.644",
-       "−6.45",
-       "−6.43",
        "−0.0644",
-       "−644"
+       "−6.43",
+       "−6.44"
       ]
      }
     ]
@@ -541,7 +541,7 @@
      3
     ],
     "kind": "path",
-    "steps": 118,
+    "steps": 147,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -628,19 +628,15 @@
       ]
      },
      {
-      "step": 59,
-      "prompt": "What is 0.3 × 0.12?",
+      "step": 74,
+      "prompt": "What is 2 × 0.5 × 4?",
       "picture": {
        "glyphs": [
-        {
-         "text": "0.3",
-         "tone": "a"
-        },
+        "2",
         "×",
-        {
-         "text": "0.12",
-         "tone": "b"
-        },
+        "0.5",
+        "×",
+        "4",
         "=",
         "?"
        ]
@@ -648,66 +644,66 @@
       "cards": [
        {
         "glyphs": [
-         "0.046"
+         "0.4"
         ]
        },
        {
         "glyphs": [
-         "3.6"
+         "3"
         ]
        },
        {
         "glyphs": [
-         "0.035"
+         "400"
         ]
        },
        {
         "glyphs": [
-         "0.026"
+         "40"
         ]
        },
        {
         "glyphs": [
-         "0.036"
+         "0.04"
+        ]
+       },
+       {
+        "glyphs": [
+         "3.9"
+        ]
+       },
+       {
+        "glyphs": [
+         "4"
         ],
         "right": true
        },
        {
         "glyphs": [
-         "0.36"
+         "5"
         ]
        },
        {
         "glyphs": [
-         "0.037"
-        ]
-       },
-       {
-        "glyphs": [
-         "0.038"
-        ]
-       },
-       {
-        "glyphs": [
-         "0.0036"
+         "4.1"
         ]
        }
       ],
-      "right": "0.036",
+      "right": "4",
       "answers": [
-       "0.046",
-       "3.6",
-       "0.035",
-       "0.026",
-       "0.036",
-       "0.36",
-       "0.037",
-       "0.038",
-       "0.0036"
+       "0.4",
+       "3",
+       "400",
+       "40",
+       "0.04",
+       "3.9",
+       "4",
+       "5",
+       "4.1"
       ]
      },
      {
-      "step": 118,
+      "step": 147,
       "prompt": "What is −0.25 × (−7/10)?",
       "picture": {
        "glyphs": [
@@ -727,28 +723,14 @@
       "cards": [
        {
         "glyphs": [
-         "0.165"
-        ]
-       },
-       {
-        "glyphs": [
-         "1.75"
-        ]
-       },
-       {
-        "glyphs": [
          "0.0175"
         ]
        },
        {
         "glyphs": [
-         "−0.175"
-        ]
-       },
-       {
-        "glyphs": [
-         "0.25"
-        ]
+         "0.175"
+        ],
+        "right": true
        },
        {
         "glyphs": [
@@ -762,27 +744,41 @@
        },
        {
         "glyphs": [
-         "0.174"
+         "0.25"
         ]
        },
        {
         "glyphs": [
-         "0.175"
-        ],
-        "right": true
+         "1.75"
+        ]
+       },
+       {
+        "glyphs": [
+         "0.165"
+        ]
+       },
+       {
+        "glyphs": [
+         "−0.175"
+        ]
+       },
+       {
+        "glyphs": [
+         "0.174"
+        ]
        }
       ],
       "right": "0.175",
       "answers": [
-       "0.165",
-       "1.75",
        "0.0175",
-       "−0.175",
-       "0.25",
+       "0.175",
        "2.5",
        "0.176",
-       "0.174",
-       "0.175"
+       "0.25",
+       "1.75",
+       "0.165",
+       "−0.175",
+       "0.174"
       ]
      }
     ]
@@ -799,7 +795,7 @@
      3
     ],
     "kind": "path",
-    "steps": 118,
+    "steps": 147,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -886,19 +882,15 @@
       ]
      },
      {
-      "step": 59,
-      "prompt": "What is 3.6 ÷ 0.9?",
+      "step": 74,
+      "prompt": "What is 2 ÷ 2 ÷ 2?",
       "picture": {
        "glyphs": [
-        {
-         "text": "3.6",
-         "tone": "a"
-        },
+        "2",
         "÷",
-        {
-         "text": "0.9",
-         "tone": "b"
-        },
+        "2",
+        "÷",
+        "2",
         "=",
         "?"
        ]
@@ -906,7 +898,17 @@
       "cards": [
        {
         "glyphs": [
-         "400"
+         "0.05"
+        ]
+       },
+       {
+        "glyphs": [
+         "0.7"
+        ]
+       },
+       {
+        "glyphs": [
+         "50"
         ]
        },
        {
@@ -916,56 +918,46 @@
        },
        {
         "glyphs": [
-         "3.9"
-        ]
-       },
-       {
-        "glyphs": [
-         "3"
-        ]
-       },
-       {
-        "glyphs": [
-         "4"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "40"
-        ]
-       },
-       {
-        "glyphs": [
-         "4.1"
-        ]
-       },
-       {
-        "glyphs": [
-         "0.04"
+         "0.005"
         ]
        },
        {
         "glyphs": [
          "0.4"
         ]
+       },
+       {
+        "glyphs": [
+         "0.5"
+        ],
+        "right": true
+       },
+       {
+        "glyphs": [
+         "1.5"
+        ]
+       },
+       {
+        "glyphs": [
+         "0.6"
+        ]
        }
       ],
-      "right": "4",
+      "right": "0.5",
       "answers": [
-       "400",
+       "0.05",
+       "0.7",
+       "50",
        "5",
-       "3.9",
-       "3",
-       "4",
-       "40",
-       "4.1",
-       "0.04",
-       "0.4"
+       "0.005",
+       "0.4",
+       "0.5",
+       "1.5",
+       "0.6"
       ]
      },
      {
-      "step": 118,
+      "step": 147,
       "prompt": "What is −6 3/5 ÷ (−0.6)?",
       "picture": {
        "glyphs": [
@@ -985,32 +977,18 @@
       "cards": [
        {
         "glyphs": [
-         "1"
-        ]
-       },
-       {
-        "glyphs": [
-         "110"
-        ]
-       },
-       {
-        "glyphs": [
          "1.1"
         ]
        },
        {
         "glyphs": [
-         "−11"
-        ]
+         "11"
+        ],
+        "right": true
        },
        {
         "glyphs": [
          "0.1"
-        ]
-       },
-       {
-        "glyphs": [
-         "10.7"
         ]
        },
        {
@@ -1020,27 +998,41 @@
        },
        {
         "glyphs": [
-         "10.9"
+         "−11"
         ]
        },
        {
         "glyphs": [
-         "11"
-        ],
-        "right": true
+         "110"
+        ]
+       },
+       {
+        "glyphs": [
+         "10"
+        ]
+       },
+       {
+        "glyphs": [
+         "0.11"
+        ]
+       },
+       {
+        "glyphs": [
+         "10.9"
+        ]
        }
       ],
       "right": "11",
       "answers": [
-       "1",
-       "110",
        "1.1",
-       "−11",
+       "11",
        "0.1",
-       "10.7",
        "11.1",
-       "10.9",
-       "11"
+       "−11",
+       "110",
+       "10",
+       "0.11",
+       "10.9"
       ]
      }
     ]
@@ -1057,7 +1049,7 @@
      3
     ],
     "kind": "path",
-    "steps": 240,
+    "steps": 300,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -1144,7 +1136,7 @@
       ]
      },
      {
-      "step": 120,
+      "step": 150,
       "prompt": "What is 82.2 ÷ (−100)?",
       "picture": {
        "glyphs": [
@@ -1166,7 +1158,7 @@
       "cards": [
        {
         "glyphs": [
-         "−0.823"
+         "−0.8"
         ]
        },
        {
@@ -1177,7 +1169,22 @@
        },
        {
         "glyphs": [
-         "−0.821"
+         "−82.2"
+        ]
+       },
+       {
+        "glyphs": [
+         "−8.22"
+        ]
+       },
+       {
+        "glyphs": [
+         "−8"
+        ]
+       },
+       {
+        "glyphs": [
+         "−0.823"
         ]
        },
        {
@@ -1192,40 +1199,25 @@
        },
        {
         "glyphs": [
-         "−8.22"
-        ]
-       },
-       {
-        "glyphs": [
-         "−82.2"
-        ]
-       },
-       {
-        "glyphs": [
-         "−8"
-        ]
-       },
-       {
-        "glyphs": [
-         "−0.8"
+         "−0.821"
         ]
        }
       ],
       "right": "−0.822",
       "answers": [
-       "−0.823",
+       "−0.8",
        "−0.822",
-       "−0.821",
+       "−82.2",
+       "−8.22",
+       "−8",
+       "−0.823",
        "−0.0822",
        "0.822",
-       "−8.22",
-       "−82.2",
-       "−8",
-       "−0.8"
+       "−0.821"
       ]
      },
      {
-      "step": 240,
+      "step": 300,
       "prompt": "What is (10 − (−4)) × (−12 + 7)?",
       "picture": {
        "glyphs": [
@@ -1261,6 +1253,37 @@
       "cards": [
        {
         "glyphs": [
+         "−7"
+        ]
+       },
+       {
+        "glyphs": [
+         "−70"
+        ],
+        "right": true
+       },
+       {
+        "glyphs": [
+         "−60"
+        ]
+       },
+       {
+        "glyphs": [
+         "−71"
+        ]
+       },
+       {
+        "glyphs": [
+         "−69"
+        ]
+       },
+       {
+        "glyphs": [
+         "−80"
+        ]
+       },
+       {
+        "glyphs": [
          "−31"
         ]
        },
@@ -1273,50 +1296,19 @@
         "glyphs": [
          "70"
         ]
-       },
-       {
-        "glyphs": [
-         "−60"
-        ]
-       },
-       {
-        "glyphs": [
-         "−70"
-        ],
-        "right": true
-       },
-       {
-        "glyphs": [
-         "−80"
-        ]
-       },
-       {
-        "glyphs": [
-         "−69"
-        ]
-       },
-       {
-        "glyphs": [
-         "−7"
-        ]
-       },
-       {
-        "glyphs": [
-         "−71"
-        ]
        }
       ],
       "right": "−70",
       "answers": [
+       "−7",
+       "−70",
+       "−60",
+       "−71",
+       "−69",
+       "−80",
        "−31",
        "−161",
-       "70",
-       "−60",
-       "−70",
-       "−80",
-       "−69",
-       "−7",
-       "−71"
+       "70"
       ]
      }
     ]
@@ -1333,7 +1325,7 @@
      3
     ],
     "kind": "path",
-    "steps": 120,
+    "steps": 150,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
@@ -1414,7 +1406,7 @@
       ]
      },
      {
-      "step": 60,
+      "step": 75,
       "prompt": "What is (1/4 + 1/4) ÷ 1/2?",
       "picture": {
        "glyphs": [
@@ -1446,12 +1438,7 @@
        },
        {
         "glyphs": [
-         "7"
-        ]
-       },
-       {
-        "glyphs": [
-         "6"
+         "0"
         ]
        },
        {
@@ -1462,17 +1449,12 @@
        },
        {
         "glyphs": [
-         "8"
+         "7"
         ]
        },
        {
         "glyphs": [
-         "3"
-        ]
-       },
-       {
-        "glyphs": [
-         "0"
+         "5"
         ]
        },
        {
@@ -1482,25 +1464,35 @@
        },
        {
         "glyphs": [
-         "5"
+         "6"
+        ]
+       },
+       {
+        "glyphs": [
+         "8"
+        ]
+       },
+       {
+        "glyphs": [
+         "3"
         ]
        }
       ],
       "right": "1",
       "answers": [
        "2",
-       "7",
-       "6",
-       "1",
-       "8",
-       "3",
        "0",
+       "1",
+       "7",
+       "5",
        "4",
-       "5"
+       "6",
+       "8",
+       "3"
       ]
      },
      {
-      "step": 120,
+      "step": 150,
       "prompt": "What is (−1/2 + 3/4) × (1/2 + 1/2)?",
       "picture": {
        "glyphs": [
@@ -1536,18 +1528,14 @@
        {
         "glyphs": [
          {
-          "n": 1,
-          "d": 4
+          "n": 3,
+          "d": 8
          }
-        ],
-        "right": true
+        ]
        },
        {
         "glyphs": [
-         {
-          "n": 5,
-          "d": 8
-         }
+         "0"
         ]
        },
        {
@@ -1561,8 +1549,21 @@
        },
        {
         "glyphs": [
-         "0"
+         "−",
+         {
+          "n": 1,
+          "d": 4
+         }
         ]
+       },
+       {
+        "glyphs": [
+         {
+          "n": 1,
+          "d": 4
+         }
+        ],
+        "right": true
        },
        {
         "glyphs": [
@@ -1575,17 +1576,8 @@
        {
         "glyphs": [
          {
-          "n": 3,
-          "d": 8
-         }
-        ]
-       },
-       {
-        "glyphs": [
-         "−",
-         {
           "n": 1,
-          "d": 4
+          "d": 5
          }
         ]
        },
@@ -1600,23 +1592,23 @@
        {
         "glyphs": [
          {
-          "n": 1,
-          "d": 5
+          "n": 5,
+          "d": 8
          }
         ]
        }
       ],
       "right": "1/4",
       "answers": [
-       "1/4",
-       "5/8",
-       "− 3/4",
-       "0",
-       "1/3",
        "3/8",
+       "0",
+       "− 3/4",
        "− 1/4",
+       "1/4",
+       "1/3",
+       "1/5",
        "1/2",
-       "1/5"
+       "5/8"
       ]
      }
     ]
@@ -1633,7 +1625,7 @@
      3
     ],
     "kind": "path",
-    "steps": 240,
+    "steps": 300,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_BALANCE_SCALE"
@@ -1684,7 +1676,7 @@
       ]
      },
      {
-      "step": 120,
+      "step": 150,
       "prompt": "Balance the scales! Which weight weighs the same as the left pan?",
       "picture": {
        "emoji": "⚖️",
@@ -1701,9 +1693,8 @@
       "cards": [
        {
         "glyphs": [
-         "−0.26"
-        ],
-        "right": true
+         "−2.6"
+        ]
        },
        {
         "glyphs": [
@@ -1712,24 +1703,25 @@
        },
        {
         "glyphs": [
-         "−2.6"
+         "−0.27"
         ]
        },
        {
         "glyphs": [
-         "−0.27"
-        ]
+         "−0.26"
+        ],
+        "right": true
        }
       ],
       "board": [
-       "−0.26",
-       "−0.36",
        "−2.6",
-       "−0.27"
+       "−0.36",
+       "−0.27",
+       "−0.26"
       ]
      },
      {
-      "step": 240,
+      "step": 300,
       "prompt": "Which way will the scales tip?",
       "picture": {
        "emoji": "⚖️",
@@ -1778,7 +1770,7 @@
      3
     ],
     "kind": "path",
-    "steps": 200,
+    "steps": 250,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -1851,67 +1843,95 @@
       ]
      },
      {
-      "step": 100,
+      "step": 125,
       "prompt": "What is the area of this rectangle?",
       "cards": [
        {
         "glyphs": [
-         "22"
+         "31"
         ]
        },
        {
         "glyphs": [
-         "26"
-        ]
-       },
-       {
-        "glyphs": [
-         "24"
+         "30"
         ],
         "right": true
        },
        {
         "glyphs": [
-         "21"
+         "29"
         ]
        },
        {
         "glyphs": [
-         "23"
+         "32"
         ]
        },
        {
         "glyphs": [
-         "25"
+         "28"
+        ]
+       },
+       {
+        "glyphs": [
+         "27"
         ]
        }
       ],
-      "right": "24",
+      "right": "30",
       "answers": [
-       "22",
-       "26",
-       "24",
-       "21",
-       "23",
-       "25"
+       "31",
+       "30",
+       "29",
+       "32",
+       "28",
+       "27"
       ]
      },
      {
-      "step": 200,
-      "prompt": "Is this shape flat or solid?",
+      "step": 250,
+      "prompt": "How many sides does this shape have?",
       "cards": [
        {
-        "label": "flat",
+        "glyphs": [
+         "6"
+        ]
+       },
+       {
+        "glyphs": [
+         "8"
+        ]
+       },
+       {
+        "glyphs": [
+         "4"
+        ],
         "right": true
        },
        {
-        "label": "solid"
+        "glyphs": [
+         "3"
+        ]
+       },
+       {
+        "glyphs": [
+         "7"
+        ]
+       },
+       {
+        "glyphs": [
+         "5"
+        ]
        }
       ],
-      "right": "flat",
+      "right": "4",
       "answers": [
-       "flat",
-       "solid"
+       "6",
+       "8",
+       "4",
+       "3",
+       "7",
+       "5"
       ]
      }
     ]
@@ -1928,7 +1948,7 @@
      3
     ],
     "kind": "path",
-    "steps": 200,
+    "steps": 250,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -1964,35 +1984,35 @@
       }
      },
      {
-      "step": 100,
+      "step": 125,
       "prompt": "Run only on fractions equal to 1/3",
       "picture": {
        "grid": {
         "cols": 5,
         "cells": [
          "0.3333333333333333",
-         "0.6666666666666666",
-         "0.16666666666666666",
-         "0.16666666666666666",
-         "0.9166666666666666",
          "0.3333333333333333",
+         "0.8333333333333334",
          "0.3333333333333333",
-         "0.16666666666666666",
-         "0.3333333333333333",
-         "0.2857142857142857",
-         "0.7",
-         "0.3333333333333333",
-         "0.16666666666666666",
-         "0.3333333333333333",
-         "0.4444444444444444",
-         "0.2",
-         "0.3333333333333333",
-         "0.3333333333333333",
-         "0.3333333333333333",
-         "0.6666666666666666",
          "0.5",
-         "0.6666666666666666",
+         "0.16666666666666666",
+         "0.3333333333333333",
+         "0.3333333333333333",
+         "0.3333333333333333",
+         "0.3",
+         "0.6",
+         "0.875",
+         "0.3333333333333333",
+         "0.08333333333333333",
+         "0.5",
          "0.4444444444444444",
+         "0.36363636363636365",
+         "0.3333333333333333",
+         "0.3333333333333333",
+         "0.5",
+         "0.16666666666666666",
+         "0.8333333333333334",
+         "0.75",
          "0.3333333333333333",
          "0.3333333333333333"
         ]
@@ -2000,48 +2020,48 @@
       }
      },
      {
-      "step": 200,
-      "prompt": "Run only on the problems that make 33",
+      "step": 250,
+      "prompt": "Run only on the problems that make 20",
       "picture": {
        "grid": {
         "cols": 6,
         "cells": [
-         "33",
-         "31",
-         "34",
-         "33",
-         "33",
-         "34",
-         "33",
-         "33",
-         "33",
-         "33",
-         "34",
-         "35",
-         "33",
-         "35",
+         "20",
+         "20",
+         "18",
+         "18",
+         "18",
+         "25",
+         "10",
+         "20",
+         "20",
+         "22",
+         "20",
+         "22",
+         "20",
          "23",
-         "33",
-         "33",
-         "36",
-         "33",
-         "32",
-         "32",
-         "23",
-         "33",
-         "33",
-         "23",
-         "35",
-         "34",
-         "35",
-         "35",
-         "33",
-         "31",
-         "43",
-         "30",
-         "28",
-         "32",
-         "33"
+         "20",
+         "20",
+         "20",
+         "18",
+         "20",
+         "20",
+         "20",
+         "21",
+         "22",
+         "25",
+         "21",
+         "22",
+         "20",
+         "21",
+         "18",
+         "21",
+         "20",
+         "20",
+         "20",
+         "20",
+         "20",
+         "20"
         ]
        }
       }
@@ -2060,7 +2080,7 @@
      3
     ],
     "kind": "path",
-    "steps": 200,
+    "steps": 250,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_STAR_PATH"
@@ -2112,92 +2132,92 @@
       ]
      },
      {
-      "step": 100,
-      "prompt": "Run only on the problems that make 19",
+      "step": 125,
+      "prompt": "Run only on the problems that make 15",
       "picture": {
        "stars": [
         {
          "x": 10,
          "y": 48.9,
-         "label": "6+13"
+         "label": "11+4"
         },
         {
          "x": 42.4,
          "y": 27.3,
-         "label": "9+10"
+         "label": "14+1"
         },
         {
          "x": 70.5,
          "y": 33.8,
-         "label": "20−1"
+         "label": "3+12"
         },
         {
          "x": 90,
          "y": 10,
-         "label": "8+11"
+         "label": "20−5"
         }
        ]
       },
       "board": [
-       "8,+,11",
-       "6,+,13",
-       "13,+,5",
-       "20,−,4",
-       "20,+,9",
-       "20,−,1",
-       "9,+,10",
-       "20,−,2",
-       "19,−,1",
-       "8,+,6",
-       "17,−,1",
-       "8,+,16"
+       "8,+,12",
+       "3,+,12",
+       "1,+,4",
+       "18,−,4",
+       "9,+,8",
+       "17,+,1",
+       "20,−,5",
+       "11,+,4",
+       "14,+,1",
+       "20,−,3",
+       "10,+,10",
+       "16,−,4"
       ]
      },
      {
-      "step": 200,
+      "step": 250,
       "prompt": "Each next star is 3 times bigger. Lay the path!",
       "picture": {
        "stars": [
         {
          "x": 10,
          "y": 24.5,
-         "label": "2"
+         "label": "1"
         },
         {
          "x": 36.7,
          "y": 14.8,
-         "label": "6"
+         "label": "3"
         },
         {
          "x": 63.3,
          "y": 24.5,
-         "label": "18"
+         "label": "9"
         },
         {
          "x": 90,
          "y": 10,
-         "label": "54"
+         "label": "27"
         },
         {
          "x": 80.3,
          "y": 53.6,
-         "label": "162"
+         "label": "81"
         }
        ]
       },
       "board": [
-       "61",
-       "5",
-       "21",
-       "12",
-       "22",
-       "26",
-       "216",
-       "72",
+       "1",
+       "9",
+       "54",
        "6",
        "8",
-       "3",
-       "64"
+       "108",
+       "36",
+       "0",
+       "21",
+       "30",
+       "12",
+       "23"
       ]
      }
     ]
@@ -2214,7 +2234,7 @@
      3
     ],
     "kind": "path",
-    "steps": 60,
+    "steps": 75,
     "tasksPerLevel": 8,
     "mechanics": [
      "UI_CASH_TRAY",
@@ -2262,53 +2282,49 @@
       ]
      },
      {
-      "step": 30,
-      "prompt": "The cake costs 182 dollars 25 cents. Put exactly that much on the tray.",
+      "step": 38,
+      "prompt": "The tangerine costs 8 dollars, and the customer pays 10 dollars. Put the change on the tray.",
       "picture": {
-       "emoji": "🎂",
-       "caption": "18225 $"
+       "emoji": "🍊",
+       "caption": "2 $"
       },
       "cards": [
        {
-        "label": "25 $",
+        "label": "1 $",
+        "money": "coin"
+       },
+       {
+        "label": "2 $",
+        "money": "note"
+       },
+       {
+        "label": "5 $",
+        "money": "note"
+       },
+       {
+        "label": "10 $",
+        "money": "note"
+       },
+       {
+        "label": "20 $",
+        "money": "note"
+       },
+       {
+        "label": "50 $",
         "money": "note"
        },
        {
         "label": "100 $",
         "money": "note"
-       },
-       {
-        "label": "200 $",
-        "money": "note"
-       },
-       {
-        "label": "500 $",
-        "money": "note"
-       },
-       {
-        "label": "1000 $",
-        "money": "note"
-       },
-       {
-        "label": "2000 $",
-        "money": "note"
-       },
-       {
-        "label": "5000 $",
-        "money": "note"
-       },
-       {
-        "label": "10000 $",
-        "money": "note"
        }
       ]
      },
      {
-      "step": 60,
-      "prompt": "The toy owl costs 12 dollars 41 cents. Put exactly that much on the tray.",
+      "step": 75,
+      "prompt": "The toy train costs 23 dollars 16 cents. Put exactly that much on the tray.",
       "picture": {
-       "emoji": "🦉",
-       "caption": "1241 $"
+       "emoji": "🚂",
+       "caption": "2316 $"
       },
       "cards": [
        {
@@ -2328,15 +2344,15 @@
         "money": "note"
        },
        {
+        "label": "100 $",
+        "money": "note"
+       },
+       {
         "label": "200 $",
         "money": "note"
        },
        {
         "label": "500 $",
-        "money": "note"
-       },
-       {
-        "label": "1000 $",
         "money": "note"
        },
        {
@@ -2359,7 +2375,7 @@
      3
     ],
     "kind": "path",
-    "steps": 100,
+    "steps": 125,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -2405,15 +2421,13 @@
       ]
      },
      {
-      "step": 50,
-      "prompt": "Compare: -5000 × 2 ? -10000",
+      "step": 63,
+      "prompt": "Compare: 0.3 ? 0.3",
       "picture": {
        "glyphs": [
-        "-5000",
-        "×",
-        "2",
+        "0.3",
         "?",
-        "-10000"
+        "0.3"
        ]
       },
       "cards": [
@@ -2445,16 +2459,15 @@
       ]
      },
      {
-      "step": 100,
-      "prompt": "Compare: 3/4 ? 0.8",
+      "step": 125,
+      "prompt": "Compare: -2 × 3 ? -5",
       "picture": {
        "glyphs": [
-        {
-         "n": 3,
-         "d": 4
-        },
+        "-2",
+        "×",
+        "3",
         "?",
-        "0.8"
+        "-5"
        ]
       },
       "cards": [
@@ -2506,7 +2519,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -2579,13 +2592,13 @@
       ]
      },
      {
-      "step": 25,
-      "prompt": "One notebook costs 7 dollars. How many dollars do 5 notebooks cost?",
+      "step": 31,
+      "prompt": "One notebook costs 6 dollars. How many dollars do 5 notebooks cost?",
       "picture": {
        "scene": [
         {
          "emoji": "📓",
-         "label": "$7"
+         "label": "$6"
         },
         {
          "emoji": "✖️",
@@ -2599,58 +2612,58 @@
       "cards": [
        {
         "glyphs": [
-         "40"
-        ]
-       },
-       {
-        "glyphs": [
-         "33"
-        ]
-       },
-       {
-        "glyphs": [
-         "35"
+         "30"
         ],
         "right": true
        },
        {
         "glyphs": [
-         "37"
+         "31"
         ]
        },
        {
         "glyphs": [
-         "45"
+         "29"
         ]
        },
        {
         "glyphs": [
-         "34"
+         "40"
+        ]
+       },
+       {
+        "glyphs": [
+         "28"
+        ]
+       },
+       {
+        "glyphs": [
+         "32"
         ]
        }
       ],
-      "right": "35",
+      "right": "30",
       "answers": [
+       "30",
+       "31",
+       "29",
        "40",
-       "33",
-       "35",
-       "37",
-       "45",
-       "34"
+       "28",
+       "32"
       ]
      },
      {
-      "step": 50,
-      "prompt": "Victor bought 2 cupcakes for 3 dollars each and tea for 14 dollars. How many dollars did he pay?",
+      "step": 62,
+      "prompt": "Daniel bought 6 candies for 8 dollars each and a chocolate bar for 11 dollars. How many dollars did he pay?",
       "picture": {
        "scene": [
         {
-         "emoji": "🧁🧁",
-         "label": "$3 each"
+         "emoji": "🍬🍬🍬🍬🍬🍬",
+         "label": "$8 each"
         },
         {
-         "emoji": "🍵",
-         "label": "$14"
+         "emoji": "🍫",
+         "label": "$11"
         },
         {
          "emoji": "❓"
@@ -2660,44 +2673,44 @@
       "cards": [
        {
         "glyphs": [
-         "21"
+         "49"
         ]
        },
        {
         "glyphs": [
-         "20"
+         "60"
+        ]
+       },
+       {
+        "glyphs": [
+         "61"
+        ]
+       },
+       {
+        "glyphs": [
+         "57"
+        ]
+       },
+       {
+        "glyphs": [
+         "59"
         ],
         "right": true
        },
        {
         "glyphs": [
-         "18"
-        ]
-       },
-       {
-        "glyphs": [
-         "30"
-        ]
-       },
-       {
-        "glyphs": [
-         "22"
-        ]
-       },
-       {
-        "glyphs": [
-         "15"
+         "58"
         ]
        }
       ],
-      "right": "20",
+      "right": "59",
       "answers": [
-       "21",
-       "20",
-       "18",
-       "30",
-       "22",
-       "15"
+       "49",
+       "60",
+       "61",
+       "57",
+       "59",
+       "58"
       ]
      }
     ]
@@ -2722,7 +2735,7 @@
      2
     ],
     "kind": "path",
-    "steps": 210,
+    "steps": 262,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -2764,71 +2777,71 @@
       ]
      },
      {
-      "step": 105,
+      "step": 131,
       "prompt": "Find the flag of Cambodia.",
       "cards": [
        {
-        "emoji": "🇭🇳"
+        "emoji": "🇦🇺"
+       },
+       {
+        "emoji": "🇬🇷"
+       },
+       {
+        "emoji": "🇪🇹"
+       },
+       {
+        "emoji": "🇸🇰"
        },
        {
         "emoji": "🇰🇭",
         "right": true
        },
        {
-        "emoji": "🇩🇪"
-       },
-       {
-        "emoji": "🇲🇽"
-       },
-       {
-        "emoji": "🇩🇴"
-       },
-       {
-        "emoji": "🇺🇿"
+        "emoji": "🇪🇨"
        }
       ],
       "right": "🇰🇭",
       "answers": [
-       "🇭🇳",
+       "🇦🇺",
+       "🇬🇷",
+       "🇪🇹",
+       "🇸🇰",
        "🇰🇭",
-       "🇩🇪",
-       "🇲🇽",
-       "🇩🇴",
-       "🇺🇿"
+       "🇪🇨"
       ]
      },
      {
-      "step": 210,
-      "prompt": "Find the flag of Niger.",
+      "step": 262,
+      "prompt": "Find the flag of India.",
       "cards": [
+       {
+        "emoji": "🇸🇩"
+       },
+       {
+        "emoji": "🇳🇪"
+       },
        {
         "emoji": "🇮🇪"
        },
        {
-        "emoji": "🇨🇮"
+        "emoji": "🇮🇳",
+        "right": true
        },
        {
         "emoji": "🇮🇹"
        },
        {
-        "emoji": "🇰🇪"
-       },
-       {
-        "emoji": "🇳🇪",
-        "right": true
-       },
-       {
-        "emoji": "🇮🇳"
+        "emoji": "🇨🇮"
        }
       ],
-      "right": "🇳🇪",
+      "right": "🇮🇳",
       "answers": [
-       "🇮🇪",
-       "🇨🇮",
-       "🇮🇹",
-       "🇰🇪",
+       "🇸🇩",
        "🇳🇪",
-       "🇮🇳"
+       "🇮🇪",
+       "🇮🇳",
+       "🇮🇹",
+       "🇨🇮"
       ]
      }
     ]
@@ -2845,7 +2858,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_MAP_OUTLINE_PUZZLE"
@@ -2861,26 +2874,27 @@
       ]
      },
      {
-      "step": 25,
-      "prompt": "Assemble East Africa's great lakes: Turkana, Victoria, Tanganyika, and Nyasa (Malawi).",
+      "step": 31,
+      "prompt": "Place four famous lakes of Ukraine: Svitiaz, Synevyr, Yalpuh, and salty Syvash.",
       "board": [
-       "Lake Turkana",
-       "Lake Victoria (Oval)",
-       "Lake Tanganyika",
-       "Lake Nyasa (Malawi)"
+       "Syvash Lagoon (Crimea)",
+       "Lake Svitiaz (Volyn)",
+       "Lake Synevyr (Carpathians)",
+       "Lake Yalpuh (Odesa region)"
       ]
      },
      {
-      "step": 50,
-      "prompt": "Congratulations on reaching the finale! Assemble the Master Explorer's Globe from eight signature pieces across all continents and oceans!",
+      "step": 62,
+      "prompt": "Super-Atlas of World Monuments! Place eight legendary landmarks across the globe: Statue of Liberty, Big Ben, Eiffel Tower, Saint Sophia Cathedral, Pyramids of Giza, Taj Mahal, Great Wall of China, and Sydney Opera House!",
       "board": [
-       "Antarctica (South Pole)",
-       "North America",
-       "Asia (Everest & Great Wall)",
-       "South America",
-       "Africa (Sahara & Nile)",
-       "Australia & Oceania",
-       "World Ocean (5 Oceans)"
+       "Kyiv (Saint Sophia Cathedral)",
+       "Paris (Eiffel Tower)",
+       "London (Big Ben)",
+       "Cairo (Pyramids of Giza)",
+       "India (Taj Mahal)",
+       "Sydney (Opera House)",
+       "China (Great Wall)",
+       "New York (Statue of Liberty)"
       ]
      }
     ]
@@ -2897,7 +2911,7 @@
      2
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_SORTER_BINS",
@@ -2948,83 +2962,85 @@
       ]
      },
      {
-      "step": 25,
-      "prompt": "Who is it? A bird that spreads its tail into a huge colorful fan.",
+      "step": 31,
+      "prompt": "Where does the beaver live?",
+      "picture": {
+       "emoji": "🦫"
+      },
       "cards": [
        {
-        "emoji": "🦂",
-        "label": "Scorpion"
+        "emoji": "❄️",
+        "label": "The Arctic"
        },
        {
-        "emoji": "🦚",
-        "label": "Peacock",
+        "emoji": "🌴",
+        "label": "Jungle"
+       },
+       {
+        "emoji": "🏜️",
+        "label": "Desert"
+       },
+       {
+        "emoji": "🌊",
+        "label": "Ocean"
+       },
+       {
+        "emoji": "🌾",
+        "label": "Savanna"
+       },
+       {
+        "emoji": "🌲",
+        "label": "Forest",
         "right": true
-       },
-       {
-        "emoji": "🦙",
-        "label": "Llama"
-       },
-       {
-        "emoji": "🦩",
-        "label": "Flamingo"
-       },
-       {
-        "emoji": "🦋",
-        "label": "Morpho butterfly"
-       },
-       {
-        "emoji": "🐏",
-        "label": "Mountain ram"
        }
       ],
-      "right": "🦚 Peacock",
-      "answers": [
-       "🦂 Scorpion",
-       "🦚 Peacock",
-       "🦙 Llama",
-       "🦩 Flamingo",
-       "🦋 Morpho butterfly",
-       "🐏 Mountain ram"
+      "board": [
+       "❄️ The Arctic",
+       "🌴 Jungle",
+       "🏜️ Desert",
+       "🌊 Ocean",
+       "🌾 Savanna",
+       "🌲 Forest"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Who is the odd one out? All the others are neighbors: they live in the same natural zone.",
       "cards": [
        {
-        "emoji": "🦜",
-        "label": "Parrot"
+        "emoji": "🐹",
+        "label": "Lemming"
        },
        {
-        "emoji": "🐂",
-        "label": "Yak",
+        "emoji": "🦭",
+        "label": "Seal"
+       },
+       {
+        "emoji": "🐇",
+        "label": "Arctic hare"
+       },
+       {
+        "emoji": "🐻‍❄️",
+        "label": "Polar bear"
+       },
+       {
+        "emoji": "🪿",
+        "label": "Snow goose"
+       },
+       {
+        "emoji": "🐆",
+        "label": "Snow leopard",
         "right": true
-       },
-       {
-        "emoji": "🦧",
-        "label": "Orangutan"
-       },
-       {
-        "emoji": "🦍",
-        "label": "Gorilla"
-       },
-       {
-        "emoji": "🐒",
-        "label": "Monkey"
-       },
-       {
-        "emoji": "🦇",
-        "label": "Bat"
        }
       ],
-      "right": "🐂 Yak",
+      "right": "🐆 Snow leopard",
       "answers": [
-       "🦜 Parrot",
-       "🐂 Yak",
-       "🦧 Orangutan",
-       "🦍 Gorilla",
-       "🐒 Monkey",
-       "🦇 Bat"
+       "🐹 Lemming",
+       "🦭 Seal",
+       "🐇 Arctic hare",
+       "🐻‍❄️ Polar bear",
+       "🪿 Snow goose",
+       "🐆 Snow leopard"
       ]
      }
     ]
@@ -3041,7 +3057,7 @@
      3
     ],
     "kind": "path",
-    "steps": 200,
+    "steps": 250,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GLOBE_EXPLORER"
@@ -3057,16 +3073,16 @@
       }
      },
      {
-      "step": 100,
-      "prompt": "Find on the globe: the Gulf of Honduras.",
+      "step": 125,
+      "prompt": "Find on the globe: the Gulf of Saint Lawrence.",
       "picture": {
        "emoji": "🌍",
-       "caption": "the Gulf of Honduras"
+       "caption": "the Gulf of Saint Lawrence"
       }
      },
      {
-      "step": 200,
-      "prompt": "Find the ocean that washes Trinidad and Tobago.",
+      "step": 250,
+      "prompt": "Find the ocean that washes Sierra Leone.",
       "picture": {
        "emoji": "🌍",
        "caption": "the Atlantic Ocean"
@@ -3086,7 +3102,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -3124,63 +3140,63 @@
       ]
      },
      {
-      "step": 25,
-      "prompt": "What is the capital of the United Arab Emirates?",
-      "picture": {
-       "emoji": "🇦🇪",
-       "caption": "United Arab Emirates"
-      },
+      "step": 31,
+      "prompt": "Riyadh is the capital of which country?",
       "cards": [
        {
-        "label": "Kyiv"
-       },
-       {
-        "label": "Copenhagen"
-       },
-       {
-        "label": "Riyadh"
-       },
-       {
-        "label": "Abu Dhabi",
-        "right": true
-       }
-      ],
-      "right": "Abu Dhabi",
-      "answers": [
-       "Kyiv",
-       "Copenhagen",
-       "Riyadh",
-       "Abu Dhabi"
-      ]
-     },
-     {
-      "step": 50,
-      "prompt": "Quito is the capital of which country?",
-      "cards": [
-       {
-        "emoji": "🇪🇨",
-        "label": "Ecuador",
-        "right": true
+        "emoji": "🇨🇦",
+        "label": "Canada"
        },
        {
         "emoji": "🇦🇷",
         "label": "Argentina"
        },
        {
-        "emoji": "🇪🇹",
-        "label": "Ethiopia"
+        "emoji": "🇸🇦",
+        "label": "Saudi Arabia",
+        "right": true
        },
        {
-        "emoji": "🇪🇸",
-        "label": "Spain"
+        "emoji": "🇱🇻",
+        "label": "Latvia"
+       }
+      ],
+      "right": "🇸🇦 Saudi Arabia",
+      "answers": [
+       "🇨🇦 Canada",
+       "🇦🇷 Argentina",
+       "🇸🇦 Saudi Arabia",
+       "🇱🇻 Latvia"
+      ]
+     },
+     {
+      "step": 62,
+      "prompt": "Quito is the capital of which country?",
+      "cards": [
+       {
+        "emoji": "🇬🇭",
+        "label": "Ghana"
+       },
+       {
+        "emoji": "🇪🇨",
+        "label": "Ecuador",
+        "right": true
+       },
+       {
+        "emoji": "🇪🇪",
+        "label": "Estonia"
+       },
+       {
+        "emoji": "🇦🇺",
+        "label": "Australia"
        }
       ],
       "right": "🇪🇨 Ecuador",
       "answers": [
+       "🇬🇭 Ghana",
        "🇪🇨 Ecuador",
-       "🇦🇷 Argentina",
-       "🇪🇹 Ethiopia",
-       "🇪🇸 Spain"
+       "🇪🇪 Estonia",
+       "🇦🇺 Australia"
       ]
      }
     ]
@@ -3379,7 +3395,7 @@
      2
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -3425,80 +3441,80 @@
       "right": "It is hard for birds to find food under the snow"
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "How do house plants help at home?",
       "picture": {
        "emoji": "🪴"
       },
       "cards": [
        {
+        "label": "From rivers, lakes and underground springs"
+       },
+       {
+        "label": "From the clouds"
+       },
+       {
+        "label": "In the glaciers"
+       },
+       {
+        "label": "From sunlight"
+       },
+       {
         "label": "To a special collection point"
-       },
-       {
-        "label": "Put on a sweater instead of turning the heating up"
-       },
-       {
-        "label": "To a special collection point"
-       },
-       {
-        "label": "An iceberg"
-       },
-       {
-        "label": "In the evening or in the morning"
-       },
-       {
-        "label": "In the daytime it stores energy in batteries"
        },
        {
         "label": "Run the washing machine when it is full"
+       },
+       {
+        "label": "In the evening or in the morning"
        },
        {
         "label": "They freshen the air",
         "right": true
        },
        {
-        "label": "As much as is needed right now"
+        "label": "Fill a glass with water"
        }
       ],
       "right": "They freshen the air"
      },
      {
-      "step": 50,
-      "prompt": "What is done at a recycling plant?",
+      "step": 62,
+      "prompt": "What is the sticker with the letters from A to G on an appliance for?",
       "picture": {
-       "emoji": "🏭"
+       "emoji": "🖥️"
       },
       "cards": [
        {
-        "label": "Plant a tree and walk more"
+        "label": "Forest animals use them as medicine"
        },
        {
-        "label": "The energy of the sun, the wind and water"
+        "label": "Factories and cars send a lot of gases into the air"
        },
        {
-        "label": "Put on something warmer first"
-       },
-       {
-        "label": "Carbon dioxide"
-       },
-       {
-        "label": "Rubbish is sorted and turned into raw material",
+        "label": "It shows how much energy the thing uses",
         "right": true
        },
        {
-        "label": "Mussels"
+        "label": "Their meltwater feeds the rivers in summer"
        },
        {
-        "label": "The weather a place has over many years"
+        "label": "They raise their chicks on it"
        },
        {
-        "label": "Steam"
+        "label": "It sends poisonous smoke into the air"
        },
        {
-        "label": "The smoke that comes out of a car’s pipe"
+        "label": "Ants are the forest’s cleaners: they destroy pests"
+       },
+       {
+        "label": "Because less packaging becomes rubbish"
+       },
+       {
+        "label": "So that it takes up less room in the bin"
        }
       ],
-      "right": "Rubbish is sorted and turned into raw material"
+      "right": "It shows how much energy the thing uses"
      }
     ]
    }
@@ -3797,272 +3813,116 @@
     "sub": "world_figures",
     "icon": "🌟",
     "title": "Great People of the World",
-    "blurb": "Find out what the world’s great people are famous for!",
-    "intro": "Meet the people who changed the world: scientists, artists and explorers. On every step there are new people, and the ones you know come back so that you don’t forget them.",
+    "blurb": "Discover what made great people of the world famous, solve portrait puzzles and crack historical mysteries!",
+    "intro": "Travel through the centuries and meet the greatest people of the world — scientists, artists, explorers and thinkers! Assemble jigsaw portrait puzzles and open mystery cases with clues.",
     "set": "🌍 World",
     "stars": [
      2,
      2
     ],
     "kind": "path",
-    "steps": 10,
+    "steps": 100,
     "tasksPerLevel": 10,
     "mechanics": [
+     "UI_GRID_CHOICE",
+     "UI_TILE_PUZZLE",
+     "UI_MYSTERY_CASE",
      "UI_DRAG_MATCH",
-     "UI_GRID_CHOICE"
+     "UI_CHRONO_SEQUENCE"
     ],
-    "uniqueTasks": 64,
+    "uniqueTasks": 579,
     "samples": [
      {
       "step": 1,
-      "prompt": "What is Wolfgang Mozart famous for?",
-      "picture": {
-       "emoji": "🧑‍🎤",
-       "image": "/people/mozart.webp",
-       "caption": "Wolfgang Mozart"
-      },
+      "prompt": "Place these great people on the timeline from earliest to closest to our time",
       "cards": [
        {
-        "emoji": "🌙",
-        "image": "/things/armstrong.webp",
-        "label": "The Moon"
+        "emoji": "🚀",
+        "label": "Neil Armstrong"
        },
        {
-        "emoji": "🖼️",
-        "image": "/things/davinci.webp",
-        "label": "The Mona Lisa"
+        "emoji": "🏛️",
+        "label": "Julius Caesar"
        },
        {
-        "emoji": "⚛️",
-        "image": "/things/einstein.webp",
-        "label": "A famous formula"
-       },
-       {
-        "emoji": "🎹",
-        "image": "/things/mozart.webp",
-        "label": "Music from childhood",
-        "right": true
+        "emoji": "🎨",
+        "label": "Leonardo da Vinci"
        }
       ],
-      "right": "🎹 Music from childhood",
-      "answers": [
-       "🌙 The Moon",
-       "🖼️ The Mona Lisa",
-       "⚛️ A famous formula",
-       "🎹 Music from childhood"
+      "board": [
+       "🏛️ Julius Caesar",
+       "🎨 Leonardo da Vinci",
+       "🚀 Neil Armstrong"
       ]
      },
      {
-      "step": 5,
-      "prompt": "What is Archimedes famous for?",
+      "step": 50,
+      "prompt": "Which box does the card “Raphael” go in?",
       "picture": {
-       "emoji": "🧓",
-       "image": "/people/archimedes.webp",
-       "caption": "Archimedes"
+       "emoji": "👼",
+       "label": "Raphael"
       },
       "cards": [
        {
-        "emoji": "⚛️",
-        "image": "/things/einstein.webp",
-        "label": "A famous formula"
+        "emoji": "🔬",
+        "label": "Scientists and inventors"
        },
        {
-        "emoji": "🎹",
-        "image": "/things/mozart.webp",
-        "label": "Music from childhood"
-       },
-       {
-        "emoji": "🛁",
-        "image": "/things/archimedes.webp",
-        "label": "“Eureka!” in the bath",
+        "emoji": "🎨",
+        "label": "Artists, musicians and writers",
         "right": true
        },
        {
-        "emoji": "🍎",
-        "image": "/things/newton.webp",
-        "label": "An apple and gravity"
+        "emoji": "🧭",
+        "label": "Explorers and travellers"
+       },
+       {
+        "emoji": "🏛️",
+        "label": "Rulers and thinkers"
        }
       ],
-      "right": "🛁 “Eureka!” in the bath",
-      "answers": [
-       "⚛️ A famous formula",
-       "🎹 Music from childhood",
-       "🛁 “Eureka!” in the bath",
-       "🍎 An apple and gravity"
+      "board": [
+       "🔬 Scientists and inventors",
+       "🧭 Explorers and travellers",
+       "🏛️ Rulers and thinkers"
       ]
      },
      {
-      "step": 10,
-      "prompt": "What is Steve Jobs famous for?",
-      "picture": {
-       "emoji": "👨‍💼",
-       "image": "/people/jobs.webp",
-       "caption": "Steve Jobs"
-      },
+      "step": 100,
+      "prompt": "Match each great figure with what they are famous for",
       "cards": [
        {
-        "emoji": "📱",
-        "label": "A smartphone",
-        "right": true
+        "emoji": "🧸",
+        "label": "Maria Montessori"
        },
        {
-        "emoji": "🎩",
-        "image": "/things/chaplin.webp",
-        "label": "Silent movies"
+        "emoji": "🌎",
+        "label": "Amerigo Vespucci"
        },
        {
-        "emoji": "🏥",
-        "image": "/things/nightingale.webp",
-        "label": "Caring for the sick"
-       },
-       {
-        "emoji": "🗺️",
-        "image": "/things/alexander.webp",
-        "label": "A huge empire"
+        "emoji": "🏛️",
+        "label": "Julius Caesar"
        }
       ],
-      "right": "📱 A smartphone",
-      "answers": [
-       "📱 A smartphone",
-       "🎩 Silent movies",
-       "🏥 Caring for the sick",
-       "🗺️ A huge empire"
-      ]
-     }
-    ]
-   },
-   {
-    "id": "history:ua_figures",
-    "sub": "ua_figures",
-    "icon": "🇺🇦",
-    "title": "Great People of Ukraine",
-    "blurb": "Meet Ukrainians we are proud of!",
-    "intro": "Ukraine has many great people: poets, princes, scientists and astronauts. Find out what they are famous for!",
-    "set": "🇺🇦 Ukraine",
-    "stars": [
-     2,
-     2
-    ],
-    "kind": "path",
-    "steps": 10,
-    "tasksPerLevel": 10,
-    "mechanics": [
-     "UI_DRAG_MATCH",
-     "UI_GRID_CHOICE"
-    ],
-    "uniqueTasks": 26,
-    "samples": [
-     {
-      "step": 1,
-      "prompt": "Who wrote down the first laws of Rus and gathered a great library?",
-      "picture": {
-       "emoji": "📜",
-       "image": "/things/yaroslav.webp",
-       "caption": "Laws and a library"
-      },
-      "cards": [
+      "targets": [
        {
-        "emoji": "👨‍🚀",
-        "image": "/people/korolov.webp",
-        "label": "Serhii Korolov"
+        "emoji": "🌿",
+        "label": "a ruler of Ancient Rome"
        },
        {
-        "emoji": "🤴",
-        "image": "/people/yaroslav.webp",
-        "label": "Yaroslav the Wise",
-        "right": true
+        "emoji": "🌎",
+        "label": "the continent of America, named after him"
        },
        {
-        "emoji": "👩‍🦰",
-        "image": "/people/lesia.webp",
-        "label": "Lesia Ukrainka"
-       },
-       {
-        "emoji": "👨‍🦳",
-        "image": "/people/shevchenko.webp",
-        "label": "Taras Shevchenko"
+        "emoji": "🧸",
+        "label": "schools where children learn by themselves"
        }
       ],
-      "right": "🤴 Yaroslav the Wise",
-      "answers": [
-       "👨‍🚀 Serhii Korolov",
-       "🤴 Yaroslav the Wise",
-       "👩‍🦰 Lesia Ukrainka",
-       "👨‍🦳 Taras Shevchenko"
-      ]
-     },
-     {
-      "step": 5,
-      "prompt": "What is Bohdan Khmelnytsky famous for?",
-      "picture": {
-       "emoji": "🧔‍♂️",
-       "image": "/people/khmelnytsky.webp",
-       "caption": "Bohdan Khmelnytsky"
-      },
-      "cards": [
-       {
-        "emoji": "📜",
-        "image": "/things/yaroslav.webp",
-        "label": "Laws and a library"
-       },
-       {
-        "emoji": "👑",
-        "label": "A ruler of Rus"
-       },
-       {
-        "emoji": "🐎",
-        "image": "/things/khmelnytsky.webp",
-        "label": "Hetman of the Cossacks",
-        "right": true
-       },
-       {
-        "emoji": "🚁",
-        "image": "/things/sikorsky.webp",
-        "label": "A helicopter"
-       }
-      ],
-      "right": "🐎 Hetman of the Cossacks",
-      "answers": [
-       "📜 Laws and a library",
-       "👑 A ruler of Rus",
-       "🐎 Hetman of the Cossacks",
-       "🚁 A helicopter"
-      ]
-     },
-     {
-      "step": 10,
-      "prompt": "What is Mykola Amosov famous for?",
-      "picture": {
-       "emoji": "👨‍⚕️",
-       "image": "/people/amosov.webp",
-       "caption": "Mykola Amosov"
-      },
-      "cards": [
-       {
-        "emoji": "👑",
-        "label": "A ruler of Rus"
-       },
-       {
-        "emoji": "❤️",
-        "label": "Heart operations",
-        "right": true
-       },
-       {
-        "emoji": "🎒",
-        "label": "A wandering philosopher"
-       },
-       {
-        "emoji": "🌳",
-        "image": "/things/lesia.webp",
-        "label": "“The Forest Song”"
-       }
-      ],
-      "right": "❤️ Heart operations",
-      "answers": [
-       "👑 A ruler of Rus",
-       "❤️ Heart operations",
-       "🎒 A wandering philosopher",
-       "🌳 “The Forest Song”"
+      "board": [
+       "🧸 Maria Montessori",
+       "🌎 Amerigo Vespucci",
+       "🏛️ Julius Caesar",
+       "🌿 a ruler of Ancient Rome"
       ]
      }
     ]
@@ -4072,149 +3932,249 @@
     "sub": "inventions",
     "icon": "💡",
     "title": "Great Inventions of the World",
-    "blurb": "Find out who invented what for the whole world!",
-    "intro": "The light bulb, the telephone, the airplane — someone once thought up each of them for the very first time. Find the inventor!",
+    "blurb": "Find out who invented what for the whole world, and put the invention together from jigsaw pieces!",
+    "intro": "The light bulb, the telephone, the airplane — someone once thought up each of them for the very first time. Find the inventor, put the invention together from jigsaw pieces and guess what lies in the explorer’s case.",
     "set": "🌍 World",
     "stars": [
      2,
      2
     ],
     "kind": "path",
-    "steps": 10,
+    "steps": 76,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
-     "UI_DRAG_MATCH"
+     "UI_TILE_PUZZLE",
+     "UI_MYSTERY_CASE",
+     "UI_DRAG_MATCH",
+     "UI_CHRONO_SEQUENCE",
+     "UI_SORTER_BINS"
     ],
-    "uniqueTasks": 20,
+    "uniqueTasks": 395,
     "samples": [
      {
       "step": 1,
-      "prompt": "Who invented the automobile?",
-      "picture": {
-       "emoji": "🚗",
-       "image": "/things/inv_car.webp",
-       "caption": "Automobile"
-      },
+      "prompt": "What did Johannes Gutenberg create?",
       "cards": [
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/bell.webp",
-        "label": "Alexander Bell"
+        "emoji": "🚗",
+        "image": "/things/inv_car.webp",
+        "label": "Automobile"
        },
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/gutenberg.webp",
-        "label": "Johannes Gutenberg"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/wright.webp",
-        "label": "The Wright brothers"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/benz.webp",
-        "label": "Karl Benz",
+        "emoji": "📖",
+        "image": "/things/inv_press.webp",
+        "label": "Printing press",
         "right": true
+       },
+       {
+        "emoji": "✈️",
+        "image": "/things/inv_plane.webp",
+        "label": "Airplane"
+       },
+       {
+        "emoji": "💡",
+        "image": "/things/inv_bulb.webp",
+        "label": "Light bulb"
        }
       ],
-      "right": "🧑‍🔬 Karl Benz",
+      "right": "📖 Printing press",
       "answers": [
-       "🧑‍🔬 Alexander Bell",
-       "🧑‍🔬 Johannes Gutenberg",
-       "🧑‍🔬 The Wright brothers",
-       "🧑‍🔬 Karl Benz"
+       "🚗 Automobile",
+       "📖 Printing press",
+       "✈️ Airplane",
+       "💡 Light bulb"
       ]
      },
      {
-      "step": 5,
-      "prompt": "Who discovered penicillin — a medicine that beats germs?",
-      "picture": {
-       "emoji": "💊",
-       "image": "/things/inv_penicillin.webp",
-       "caption": "Penicillin"
-      },
-      "cards": [
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/bell.webp",
-        "label": "Alexander Bell"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/fleming.webp",
-        "label": "Alexander Fleming",
-        "right": true
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/benz.webp",
-        "label": "Karl Benz"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/wright.webp",
-        "label": "The Wright brothers"
-       }
-      ],
-      "right": "🧑‍🔬 Alexander Fleming",
-      "answers": [
-       "🧑‍🔬 Alexander Bell",
-       "🧑‍🔬 Alexander Fleming",
-       "🧑‍🔬 Karl Benz",
-       "🧑‍🔬 The Wright brothers"
+      "step": 38,
+      "prompt": "Open the inventor’s case: which invention do these three clues point to?",
+      "board": [
+       "📸 A camera in your pocket",
+       "🌾 The watermill",
+       "🚜 The tractor",
+       "📱 The touchscreen smartphone",
+       "⚙️ The steam engine",
+       "🫧 The electric washing machine",
+       "🌦️ The barometer",
+       "🚇 The underground railway",
+       "🔋 The battery",
+       "📠 The telegraph"
       ]
      },
      {
-      "step": 10,
-      "prompt": "Who was the first to point a telescope at the stars?",
-      "picture": {
-       "emoji": "🔭",
-       "image": "/things/inv_telescope.webp",
-       "caption": "Telescope for the stars"
-      },
+      "step": 76,
+      "prompt": "Place the inventions on the timeline from the earliest to the latest",
       "cards": [
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/fleming.webp",
-        "label": "Alexander Fleming"
+        "emoji": "🧭",
+        "label": "The compass"
        },
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/edison.webp",
-        "label": "Thomas Edison"
+        "emoji": "🍽️",
+        "label": "The dishwasher"
        },
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/galileo.webp",
-        "label": "Galileo Galilei",
-        "right": true
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/bell.webp",
-        "label": "Alexander Bell"
+        "emoji": "📜",
+        "label": "Papyrus"
        }
       ],
-      "right": "🧑‍🔬 Galileo Galilei",
-      "answers": [
-       "🧑‍🔬 Alexander Fleming",
-       "🧑‍🔬 Thomas Edison",
-       "🧑‍🔬 Galileo Galilei",
-       "🧑‍🔬 Alexander Bell"
+      "board": [
+       "📜 Papyrus",
+       "🧭 The compass",
+       "🍽️ The dishwasher"
       ]
      }
     ]
    },
    {
-    "id": "history:ua_inventions",
-    "sub": "ua_inventions",
-    "icon": "🚁",
-    "title": "Great Inventions of Ukraine",
-    "blurb": "Discover what Ukrainian inventors gave the world!",
-    "intro": "The helicopter, the kerosene lamp, the biggest airplane in the world — all of these were thought up in Ukraine. Meet these inventions!",
-    "set": "🇺🇦 Ukraine",
+    "id": "history:home_figures",
+    "sub": "home_figures",
+    "icon": "🏠",
+    "title": "Great People of Your Country",
+    "blurb": "Meet remarkable people of your country and assemble puzzles of their portraits!",
+    "intro": "Discover the history of your country through its great people — leaders, poets, artists, scientists and explorers! Assemble jigsaw portrait puzzles and open mystery cases with historical clues.",
+    "set": "🏠 My country",
+    "stars": [
+     2,
+     2
+    ],
+    "kind": "path",
+    "steps": 26,
+    "tasksPerLevel": 10,
+    "mechanics": [
+     "UI_GRID_CHOICE",
+     "UI_TILE_PUZZLE",
+     "UI_MYSTERY_CASE",
+     "UI_DRAG_MATCH",
+     "UI_CHRONO_SEQUENCE",
+     "UI_SORTER_BINS"
+    ],
+    "uniqueTasks": 47,
+    "samples": [
+     {
+      "step": 1,
+      "prompt": "Who wrote “The Forest Song”?",
+      "picture": {
+       "emoji": "🌳",
+       "image": "/things/lesia.webp",
+       "caption": "“The Forest Song”"
+      },
+      "cards": [
+       {
+        "emoji": "👨‍🦳",
+        "image": "/people/shevchenko.webp",
+        "label": "Taras Shevchenko"
+       },
+       {
+        "emoji": "👩‍🦰",
+        "image": "/people/lesia.webp",
+        "label": "Lesia Ukrainka",
+        "right": true
+       },
+       {
+        "emoji": "🤴",
+        "image": "/people/yaroslav.webp",
+        "label": "Yaroslav the Wise"
+       },
+       {
+        "emoji": "👨‍🚀",
+        "image": "/people/korolov.webp",
+        "label": "Serhii Korolov"
+       }
+      ],
+      "right": "👩‍🦰 Lesia Ukrainka",
+      "answers": [
+       "👨‍🦳 Taras Shevchenko",
+       "👩‍🦰 Lesia Ukrainka",
+       "🤴 Yaroslav the Wise",
+       "👨‍🚀 Serhii Korolov"
+      ]
+     },
+     {
+      "step": 13,
+      "prompt": "Open the traveller’s case: whose are these three things?",
+      "board": [
+       "👑 A crown from 1253",
+       "🏰 The town of Kholm",
+       "⚖️ Pylyp Orlyk",
+       "🚁 Igor Sikorsky",
+       "🛰️ Serhii Korolov",
+       "📜 Nestor the Chronicler",
+       "💵 Ivan Mazepa",
+       "🏛️ Mykhailo Hrushevsky",
+       "🎤 Solomiya Krushelnytska",
+       "🦁 Danylo of Halych",
+       "🐲 Maria Prymachenko"
+      ]
+     },
+     {
+      "step": 26,
+      "prompt": "Who is this about: poems and the verse novel Marusia Churai?",
+      "cards": [
+       {
+        "emoji": "🦠",
+        "label": "Ilya Mechnikov"
+       },
+       {
+        "emoji": "✒️",
+        "label": "Lina Kostenko",
+        "right": true
+       },
+       {
+        "emoji": "🌍",
+        "label": "Volodymyr Vernadsky"
+       },
+       {
+        "emoji": "❤️",
+        "image": "/people/amosov.webp",
+        "label": "Mykola Amosov"
+       },
+       {
+        "emoji": "🌉",
+        "label": "Yevhen Paton"
+       },
+       {
+        "emoji": "🔔",
+        "image": "/people/leontovych.webp",
+        "label": "Mykola Leontovych"
+       },
+       {
+        "emoji": "💡",
+        "label": "Ivan Puluj"
+       },
+       {
+        "emoji": "🌲",
+        "label": "Mykhailo Kotsiubynsky"
+       },
+       {
+        "emoji": "🎬",
+        "label": "Oleksandr Dovzhenko"
+       }
+      ],
+      "right": "✒️ Lina Kostenko",
+      "answers": [
+       "🦠 Ilya Mechnikov",
+       "✒️ Lina Kostenko",
+       "🌍 Volodymyr Vernadsky",
+       "❤️ Mykola Amosov",
+       "🌉 Yevhen Paton",
+       "🔔 Mykola Leontovych",
+       "💡 Ivan Puluj",
+       "🌲 Mykhailo Kotsiubynsky",
+       "🎬 Oleksandr Dovzhenko"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "history:home_inventions",
+    "sub": "home_inventions",
+    "icon": "🛠️",
+    "title": "Great Inventions of Your Country",
+    "blurb": "Discover what the inventors of your country gave the world!",
+    "intro": "Meet the inventions of your country: who thought them up and what they looked like. Put an invention together from jigsaw pieces and guess what lies in the inventor’s case.",
+    "set": "🏠 My country",
     "stars": [
      2,
      2
@@ -4224,29 +4184,23 @@
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_GRID_CHOICE",
-     "UI_DRAG_MATCH"
+     "UI_TILE_PUZZLE",
+     "UI_MYSTERY_CASE",
+     "UI_DRAG_MATCH",
+     "UI_CHRONO_SEQUENCE",
+     "UI_SORTER_BINS"
     ],
-    "uniqueTasks": 20,
+    "uniqueTasks": 29,
     "samples": [
      {
       "step": 1,
-      "prompt": "Who invented the electric streetcar?",
+      "prompt": "Who invented the kerosene lamp?",
       "picture": {
-       "emoji": "🚋",
-       "image": "/things/inv_tram.webp",
-       "caption": "Electric streetcar"
+       "emoji": "🪔",
+       "image": "/things/inv_kerosene.webp",
+       "caption": "Kerosene lamp"
       },
       "cards": [
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/lukasiewicz.webp",
-        "label": "Ignacy Łukasiewicz and Jan Zeh"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/pulyui.webp",
-        "label": "Ivan Puluj"
-       },
        {
         "emoji": "🧑‍🔬",
         "image": "/people/tymchenko.webp",
@@ -4254,55 +4208,9 @@
        },
        {
         "emoji": "🧑‍🔬",
-        "image": "/people/pirotsky.webp",
-        "label": "Fedir Pirotsky",
-        "right": true
-       }
-      ],
-      "right": "🧑‍🔬 Fedir Pirotsky"
-     },
-     {
-      "step": 5,
-      "prompt": "Who created “Mriya,” the biggest airplane in the world?",
-      "picture": {
-       "emoji": "✈️",
-       "image": "/things/inv_mriya.webp",
-       "caption": "The airplane “Mriya”"
-      },
-      "cards": [
-       {
-        "emoji": "🧑‍🔬",
         "image": "/people/lukasiewicz.webp",
-        "label": "Ignacy Łukasiewicz and Jan Zeh"
-       },
-       {
-        "label": "Antonov’s engineers",
+        "label": "Ignacy Łukasiewicz and Jan Zeh",
         "right": true
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/pirotsky.webp",
-        "label": "Fedir Pirotsky"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/tymchenko.webp",
-        "label": "Yosyp Tymchenko"
-       }
-      ],
-      "right": "Antonov’s engineers"
-     },
-     {
-      "step": 10,
-      "prompt": "Who invented the space rocket?",
-      "picture": {
-       "emoji": "🚀",
-       "image": "/things/inv_rocket.webp",
-       "caption": "Space rocket"
-      },
-      "cards": [
-       {
-        "label": "Antonov’s engineers"
        },
        {
         "emoji": "🧑‍🔬",
@@ -4311,295 +4219,77 @@
        },
        {
         "emoji": "🧑‍🔬",
-        "image": "/people/korolov.webp",
-        "label": "Serhii Korolov",
-        "right": true
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/lukasiewicz.webp",
-        "label": "Ignacy Łukasiewicz and Jan Zeh"
+        "image": "/people/paton.webp",
+        "label": "Yevhen Paton"
        }
       ],
-      "right": "🧑‍🔬 Serhii Korolov"
-     }
-    ]
-   },
-   {
-    "id": "history:pl_figures",
-    "sub": "pl_figures",
-    "icon": "🇵🇱",
-    "title": "Great People of Poland",
-    "blurb": "Meet the kings, scientists and artists of Poland!",
-    "intro": "Poland has many great people: kings and knights, scientists, poets and musicians. Find out what they are famous for!",
-    "set": "🇵🇱 Poland",
-    "stars": [
-     2,
-     2
-    ],
-    "kind": "path",
-    "steps": 13,
-    "tasksPerLevel": 10,
-    "mechanics": [
-     "UI_DRAG_MATCH",
-     "UI_GRID_CHOICE"
-    ],
-    "uniqueTasks": 32,
-    "samples": [
-     {
-      "step": 1,
-      "prompt": "Who wrote mazurkas and polonaises for the piano?",
-      "picture": {
-       "emoji": "🎹",
-       "image": "/things/chopin.webp",
-       "caption": "Mazurkas and polonaises"
-      },
-      "cards": [
-       {
-        "emoji": "👨‍🏫",
-        "image": "/people/copernicus.webp",
-        "label": "Nicolaus Copernicus"
-       },
-       {
-        "emoji": "🧑‍🎼",
-        "image": "/people/chopin.webp",
-        "label": "Frédéric Chopin",
-        "right": true
-       },
-       {
-        "emoji": "👩‍🔬",
-        "image": "/people/curie.webp",
-        "label": "Maria Skłodowska-Curie"
-       },
-       {
-        "emoji": "🤴",
-        "image": "/people/mieszko.webp",
-        "label": "Mieszko I"
-       }
-      ],
-      "right": "🧑‍🎼 Frédéric Chopin",
-      "answers": [
-       "👨‍🏫 Nicolaus Copernicus",
-       "🧑‍🎼 Frédéric Chopin",
-       "👩‍🔬 Maria Skłodowska-Curie",
-       "🤴 Mieszko I"
-      ]
-     },
-     {
-      "step": 7,
-      "prompt": "Who fought for the freedom of Poland and of America?",
-      "picture": {
-       "emoji": "🌾",
-       "image": "/things/kosciuszko.webp",
-       "caption": "An uprising for freedom"
-      },
-      "cards": [
-       {
-        "emoji": "🧑‍🎼",
-        "image": "/people/chopin.webp",
-        "label": "Frédéric Chopin"
-       },
-       {
-        "emoji": "👑",
-        "image": "/people/chrobry.webp",
-        "label": "Bolesław the Brave"
-       },
-       {
-        "emoji": "🧑‍✈️",
-        "image": "/people/kosciuszko.webp",
-        "label": "Tadeusz Kościuszko",
-        "right": true
-       },
-       {
-        "emoji": "👨‍🏫",
-        "image": "/people/copernicus.webp",
-        "label": "Nicolaus Copernicus"
-       }
-      ],
-      "right": "🧑‍✈️ Tadeusz Kościuszko",
-      "answers": [
-       "🧑‍🎼 Frédéric Chopin",
-       "👑 Bolesław the Brave",
-       "🧑‍✈️ Tadeusz Kościuszko",
-       "👨‍🏫 Nicolaus Copernicus"
-      ]
-     },
-     {
-      "step": 13,
-      "prompt": "What is Stanisław Lem famous for?",
-      "picture": {
-       "emoji": "👨‍💼",
-       "image": "/people/lem.webp",
-       "caption": "Stanisław Lem"
-      },
-      "cards": [
-       {
-        "emoji": "🧒",
-        "image": "/things/korczak.webp",
-        "label": "“King Matt the First”"
-       },
-       {
-        "emoji": "🤖",
-        "label": "Tales about robots",
-        "right": true
-       },
-       {
-        "emoji": "📖",
-        "image": "/things/mickiewicz.webp",
-        "label": "“Pan Tadeusz”"
-       },
-       {
-        "emoji": "🎹",
-        "image": "/things/chopin.webp",
-        "label": "Mazurkas and polonaises"
-       }
-      ],
-      "right": "🤖 Tales about robots",
-      "answers": [
-       "🧒 “King Matt the First”",
-       "🤖 Tales about robots",
-       "📖 “Pan Tadeusz”",
-       "🎹 Mazurkas and polonaises"
-      ]
-     }
-    ]
-   },
-   {
-    "id": "history:pl_inventions",
-    "sub": "pl_inventions",
-    "icon": "🪔",
-    "title": "Great Inventions of Poland",
-    "blurb": "Discover what Polish inventors gave the world!",
-    "intro": "The kerosene lamp, vitamins, the walkie-talkie, the Moon rover — Poles thought up all of these. Find the inventor!",
-    "set": "🇵🇱 Poland",
-    "stars": [
-     2,
-     2
-    ],
-    "kind": "path",
-    "steps": 10,
-    "tasksPerLevel": 10,
-    "mechanics": [
-     "UI_GRID_CHOICE",
-     "UI_DRAG_MATCH"
-    ],
-    "uniqueTasks": 20,
-    "samples": [
-     {
-      "step": 1,
-      "prompt": "Who designed the Moon rover?",
-      "picture": {
-       "emoji": "🌙",
-       "image": "/things/inv_pl_rover.webp",
-       "caption": "Moon rover"
-      },
-      "cards": [
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/funk.webp",
-        "label": "Casimir Funk"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/czochralski.webp",
-        "label": "Jan Czochralski"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/magnuski.webp",
-        "label": "Henryk Magnuski"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/bekker.webp",
-        "label": "Mieczysław Bekker",
-        "right": true
-       }
-      ],
-      "right": "🧑‍🔬 Mieczysław Bekker",
-      "answers": [
-       "🧑‍🔬 Casimir Funk",
-       "🧑‍🔬 Jan Czochralski",
-       "🧑‍🔬 Henryk Magnuski",
-       "🧑‍🔬 Mieczysław Bekker"
-      ]
+      "right": "🧑‍🔬 Ignacy Łukasiewicz and Jan Zeh"
      },
      {
       "step": 5,
-      "prompt": "Who thought up Esperanto, so that people from different countries could understand one another?",
+      "prompt": "Which box does the card “The Ruslan aeroplane” go in?",
       "picture": {
-       "emoji": "💬",
-       "image": "/things/inv_pl_esperanto.webp",
-       "caption": "The Esperanto language"
+       "emoji": "🛬",
+       "label": "The Ruslan aeroplane"
       },
       "cards": [
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/funk.webp",
-        "label": "Casimir Funk"
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/zamenhof.webp",
-        "label": "Ludwik Zamenhof",
+        "emoji": "🚗",
+        "label": "Transport and travel",
         "right": true
        },
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/bekker.webp",
-        "label": "Mieczysław Bekker"
+        "emoji": "📞",
+        "label": "Communication and knowledge"
        },
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/magnuski.webp",
-        "label": "Henryk Magnuski"
+        "emoji": "🔬",
+        "label": "Science and medicine"
+       },
+       {
+        "emoji": "🏠",
+        "label": "Home, everyday life and fun"
        }
       ],
-      "right": "🧑‍🔬 Ludwik Zamenhof",
-      "answers": [
-       "🧑‍🔬 Casimir Funk",
-       "🧑‍🔬 Ludwik Zamenhof",
-       "🧑‍🔬 Mieczysław Bekker",
-       "🧑‍🔬 Henryk Magnuski"
+      "board": [
+       "🚗 Transport and travel",
+       "📞 Communication and knowledge",
+       "🔬 Science and medicine",
+       "🏠 Home, everyday life and fun"
       ]
      },
      {
       "step": 10,
-      "prompt": "Who invented the bulletproof vest?",
-      "picture": {
-       "emoji": "🦺",
-       "image": "/things/inv_pl_vest.webp",
-       "caption": "Bulletproof vest"
-      },
+      "prompt": "What did Serhii Korolov create?",
       "cards": [
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/zamenhof.webp",
-        "label": "Ludwik Zamenhof"
+        "emoji": "🩻",
+        "image": "/things/inv_xray.webp",
+        "label": "X-rays"
        },
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/lukasiewicz.webp",
-        "label": "Ignacy Łukasiewicz"
+        "emoji": "⚡",
+        "image": "/things/inv_welding.webp",
+        "label": "Fast welding of metal"
        },
        {
-        "emoji": "🧑‍🔬",
-        "image": "/people/zeglen.webp",
-        "label": "Kazimierz Żegleń",
+        "emoji": "🚋",
+        "image": "/things/inv_tram.webp",
+        "label": "Electric streetcar"
+       },
+       {
+        "emoji": "🚀",
+        "image": "/things/inv_rocket.webp",
+        "label": "Space rocket",
         "right": true
-       },
-       {
-        "emoji": "🧑‍🔬",
-        "image": "/people/funk.webp",
-        "label": "Casimir Funk"
        }
       ],
-      "right": "🧑‍🔬 Kazimierz Żegleń",
+      "right": "🚀 Space rocket",
       "answers": [
-       "🧑‍🔬 Ludwik Zamenhof",
-       "🧑‍🔬 Ignacy Łukasiewicz",
-       "🧑‍🔬 Kazimierz Żegleń",
-       "🧑‍🔬 Casimir Funk"
+       "🩻 X-rays",
+       "⚡ Fast welding of metal",
+       "🚋 Electric streetcar",
+       "🚀 Space rocket"
       ]
      }
     ]
@@ -4625,7 +4315,7 @@
      2
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_LETTER_GRID"
@@ -4666,50 +4356,65 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Two Ukrainian letters have swapped places. Tap a letter that is not in its own place.",
       "picture": {
        "grid": {
         "cols": 6,
         "cells": [
-         "В",
-         "Г",
-         "Ґ",
-         "Д",
-         "Е",
-         "Є",
-         "Ж",
-         "З",
-         "И",
-         "І",
-         "Ї",
-         "Й"
+         "П",
+         "Р",
+         "С",
+         "Т",
+         "У",
+         "Ф",
+         "Х",
+         "Ц",
+         "Ч",
+         "Ш",
+         "Щ",
+         "Ь"
         ]
        }
       },
       "board": [
-       "В",
-       "Г",
-       "Ґ",
-       "Д",
-       "Е",
-       "Є",
-       "Ж",
-       "З",
-       "И",
-       "І",
-       "Ї",
-       "Й"
+       "П",
+       "Р",
+       "С",
+       "Т",
+       "У",
+       "Ф",
+       "Х",
+       "Ц",
+       "Ч",
+       "Ш",
+       "Щ",
+       "Ь"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Put the Ukrainian letters in their places in the alphabet.",
       "picture": {
        "grid": {
         "cols": 6,
         "cells": [
          "",
+         "Б",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "Л",
          "",
          "",
          "",
@@ -4726,22 +4431,7 @@
          "",
          "",
          "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "",
-         "Я"
+         ""
         ]
        }
       },
@@ -4775,7 +4465,7 @@
      2
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_BUBBLE_POP"
@@ -4799,7 +4489,7 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Put the Ukrainian word together from syllables. It is written under the picture.",
       "cards": [
        {
@@ -4823,9 +4513,21 @@
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Listen to the Ukrainian word and spell it from the letters.",
       "cards": [
+       {
+        "label": "О"
+       },
+       {
+        "label": "Г"
+       },
+       {
+        "label": "І"
+       },
+       {
+        "label": "Р"
+       },
        {
         "label": "О"
        },
@@ -4833,32 +4535,20 @@
         "label": "К"
        },
        {
-        "label": "Р"
+        "label": "Ф"
        },
        {
-        "label": "А"
-       },
-       {
-        "label": "С"
-       },
-       {
-        "label": "А"
-       },
-       {
-        "label": "З"
-       },
-       {
-        "label": "Х"
+        "label": "У"
        }
       ],
       "board": [
        "О",
-       "К",
+       "Г",
+       "І",
        "Р",
-       "А",
-       "С",
-       "З",
-       "Х"
+       "К",
+       "Ф",
+       "У"
       ]
      }
     ]
@@ -4876,7 +4566,7 @@
      2
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -4921,77 +4611,78 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Join the beginning of each Ukrainian word with its ending.",
       "cards": [
-       {
-        "label": "МО…"
-       },
        {
         "label": "КО…"
        },
        {
-        "label": "СТІ…"
+        "label": "О…"
+       },
+       {
+        "label": "ВИ…"
        }
       ],
       "targets": [
        {
-        "label": "…РОЗ"
+        "label": "…ДРА"
+       },
+       {
+        "emoji": "🥒",
+        "label": "…ГІРОК"
        },
        {
         "label": "…НИК"
-       },
-       {
-        "label": "…ЛЕЦЬ"
        }
       ],
       "board": [
-       "МО…",
        "КО…",
-       "СТІ…",
-       "…РОЗ",
-       "…НИК",
-       "…ЛЕЦЬ"
+       "О…",
+       "ВИ…",
+       "…ДРА",
+       "🥒 …ГІРОК",
+       "…НИК"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Join the Ukrainian words that belong together in meaning.",
       "cards": [
        {
-        "emoji": "🌃",
-        "label": "ніч"
+        "emoji": "🐕",
+        "label": "собака"
        },
        {
-        "emoji": "🏕️",
-        "label": "вогнище"
+        "emoji": "🍄",
+        "label": "гриб"
        },
        {
-        "emoji": "🧲",
-        "label": "магніт"
+        "emoji": "🔭",
+        "label": "телескоп"
        }
       ],
       "targets": [
        {
-        "emoji": "💨",
-        "label": "дим"
+        "emoji": "🌠",
+        "label": "зорі"
        },
        {
-        "emoji": "🌙",
-        "label": "місяць"
+        "emoji": "🦴",
+        "label": "кістка"
        },
        {
-        "emoji": "🔩",
-        "label": "залізо"
+        "emoji": "🌲",
+        "label": "ліс"
        }
       ],
       "board": [
-       "🌃 ніч",
-       "🏕️ вогнище",
-       "🧲 магніт",
-       "💨 дим",
-       "🌙 місяць",
-       "🔩 залізо"
+       "🐕 собака",
+       "🍄 гриб",
+       "🔭 телескоп",
+       "🌠 зорі",
+       "🦴 кістка",
+       "🌲 ліс"
       ]
      }
     ]
@@ -5009,7 +4700,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -5057,73 +4748,74 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Find the pairs of Ukrainian words that rhyme.",
       "cards": [
        {
-        "emoji": "🎽",
-        "label": "майка"
-       },
-       {
-        "label": "корова"
+        "label": "грибок"
        },
        {
         "emoji": "🛋️",
         "label": "диван"
+       },
+       {
+        "emoji": "🏹",
+        "label": "лук"
        }
       ],
       "targets": [
        {
-        "label": "діброва"
+        "label": "тюльпан"
        },
        {
-        "label": "океан"
+        "label": "онук"
        },
        {
-        "label": "лайка"
+        "label": "ставок"
        }
       ],
       "board": [
-       "🎽 майка",
-       "корова",
+       "грибок",
        "🛋️ диван",
-       "діброва",
-       "океан",
-       "лайка"
+       "🏹 лук",
+       "тюльпан",
+       "онук",
+       "ставок"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Find the pairs of Ukrainian words that rhyme.",
       "cards": [
        {
-        "label": "грива"
+        "label": "вата"
        },
        {
-        "label": "читає"
+        "label": "читання"
        },
        {
-        "label": "питання"
+        "emoji": "🐿️",
+        "label": "білка"
        }
       ],
       "targets": [
        {
-        "label": "олива"
+        "label": "змагання"
        },
        {
-        "label": "питає"
+        "label": "бджілка"
        },
        {
-        "label": "завдання"
+        "label": "гармата"
        }
       ],
       "board": [
-       "грива",
-       "читає",
-       "питання",
-       "олива",
-       "питає",
-       "завдання"
+       "вата",
+       "читання",
+       "🐿️ білка",
+       "змагання",
+       "бджілка",
+       "гармата"
       ]
      }
     ]
@@ -5141,7 +4833,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_CHRONO_SEQUENCE"
@@ -5168,7 +4860,7 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Put the Ukrainian words in order to make a sentence.",
       "picture": {
        "emoji": "🧃"
@@ -5178,47 +4870,47 @@
         "label": "питиме"
        },
        {
-        "label": "Мама"
+        "label": "сік."
        },
        {
-        "label": "сік."
+        "label": "Марійка"
        }
       ],
       "board": [
-       "Мама",
+       "Марійка",
        "питиме",
        "сік."
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Put the Ukrainian words in order to make a sentence.",
       "picture": {
-       "emoji": "🐥"
+       "emoji": "🐭"
       },
       "cards": [
        {
-        "label": "на"
+        "label": "під"
        },
        {
-        "label": "курча"
+        "label": "мишка"
        },
        {
-        "label": "Жовте"
+        "label": "Сіра"
        },
        {
-        "label": "сидітиме"
+        "label": "деревом."
        },
        {
-        "label": "траві."
+        "label": "спатиме"
        }
       ],
       "board": [
-       "Жовте",
-       "курча",
-       "сидітиме",
-       "на",
-       "траві."
+       "Сіра",
+       "мишка",
+       "спатиме",
+       "під",
+       "деревом."
       ]
      }
     ]
@@ -5236,7 +4928,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_WORD_SEARCH"
@@ -5294,186 +4986,186 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Find all the words in the table and slide your finger over them.",
       "picture": {
        "grid": {
         "cols": 7,
         "cells": [
-         "Х",
+         "В",
+         "І",
+         "П",
+         "Й",
+         "В",
+         "А",
+         "Т",
+         "К",
+         "І",
          "Л",
-         "Ш",
-         "Л",
-         "Щ",
-         "С",
-         "М",
-         "Ж",
-         "И",
+         "Р",
          "О",
+         "Е",
+         "Р",
+         "О",
+         "К",
+         "А",
+         "В",
+         "У",
+         "Н",
+         "У",
+         "А",
+         "Г",
+         "Н",
+         "М",
          "Ї",
+         "Я",
+         "Б",
+         "Л",
+         "Т",
+         "Е",
          "О",
          "Т",
-         "П",
-         "А",
          "М",
-         "Л",
-         "Ь",
+         "А",
+         "А",
+         "Я",
+         "Т",
+         "Ш",
+         "Ч",
          "З",
-         "І",
-         "Ї",
-         "Ж",
-         "О",
-         "О",
-         "М",
-         "Ґ",
+         "Й",
+         "З",
          "Н",
+         "А",
          "В",
-         "А",
-         "Н",
-         "М",
-         "Ґ",
-         "М",
-         "А",
+         "С",
          "Ф",
-         "Н",
-         "М",
-         "І",
-         "Р",
-         "А",
-         "В",
-         "В",
-         "Ґ",
-         "Щ",
-         "Г",
-         "О",
-         "Р",
-         "І",
-         "Х"
+         "Д"
         ]
        }
       },
       "cards": [
        {
-        "emoji": "⛑️",
-        "label": "ШОЛОМ"
+        "emoji": "🐨",
+        "label": "КОАЛА"
        },
        {
-        "emoji": "🧱",
-        "label": "СТІНА"
+        "emoji": "🎺",
+        "label": "ТРУБА"
        },
        {
-        "emoji": "🥜",
-        "label": "ГОРІХ"
+        "emoji": "🍉",
+        "label": "КАВУН"
        },
        {
-        "emoji": "🍋",
-        "label": "ЛИМОН"
+        "emoji": "🪐",
+        "label": "ПЛАНЕТА"
        }
       ],
       "board": [
-       "⛑️",
-       "🧱",
-       "🥜",
-       "🍋"
+       "🐨",
+       "🎺",
+       "🍉",
+       "🪐"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Find the words of the pictures in the table. Tap a speaker to hear a word.",
       "picture": {
        "grid": {
         "cols": 8,
         "cells": [
-         "К",
-         "О",
-         "Р",
-         "А",
-         "Б",
-         "Е",
-         "Л",
-         "Ь",
-         "Ї",
-         "І",
-         "Н",
-         "Ч",
-         "Л",
-         "Ч",
-         "А",
-         "А",
-         "Щ",
-         "Л",
-         "Ц",
-         "Т",
-         "У",
-         "К",
-         "С",
-         "Т",
-         "Я",
-         "Ш",
-         "А",
-         "О",
-         "Л",
-         "М",
-         "В",
-         "Е",
-         "Щ",
-         "Ш",
-         "В",
-         "І",
-         "Т",
-         "Б",
-         "І",
-         "Н",
-         "Щ",
-         "Ч",
-         "Р",
-         "Ґ",
-         "Й",
+         "П",
+         "П",
+         "Г",
          "Х",
-         "Ч",
+         "Д",
          "А",
-         "М",
-         "А",
-         "Ш",
          "И",
-         "Н",
-         "А",
-         "К",
-         "Л",
-         "Т",
+         "Ю",
          "Ф",
+         "І",
+         "Р",
          "Й",
+         "О",
+         "К",
+         "Ї",
+         "К",
+         "Ж",
+         "Р",
+         "Ц",
          "Ї",
          "Р",
-         "Я",
+         "Ч",
          "А",
-         "П"
+         "И",
+         "Т",
+         "А",
+         "И",
+         "К",
+         "О",
+         "І",
+         "Д",
+         "Л",
+         "К",
+         "М",
+         "Б",
+         "Ь",
+         "Г",
+         "В",
+         "Ї",
+         "Е",
+         "Щ",
+         "І",
+         "У",
+         "П",
+         "А",
+         "С",
+         "Ф",
+         "Т",
+         "Б",
+         "Д",
+         "Л",
+         "Ю",
+         "Ї",
+         "Д",
+         "У",
+         "Е",
+         "Ж",
+         "А",
+         "Я",
+         "Е",
+         "Х",
+         "Т",
+         "Н",
+         "М"
         ]
        }
       },
       "cards": [
        {
+        "emoji": "🧅"
+       },
+       {
+        "emoji": "🛣️"
+       },
+       {
         "emoji": "🕯️"
        },
        {
-        "emoji": "🚗"
+        "emoji": "🦋"
        },
        {
-        "emoji": "🪐"
-       },
-       {
-        "emoji": "🍽️"
-       },
-       {
-        "emoji": "🚢"
+        "emoji": "🔺"
        }
       ],
       "board": [
+       "🧅",
+       "🛣️",
        "🕯️",
-       "🚗",
-       "🪐",
-       "🍽️",
-       "🚢"
+       "🦋",
+       "🔺"
       ]
      }
     ]
@@ -5491,7 +5183,7 @@
      2
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_LETTER_GRID"
@@ -5532,7 +5224,7 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Two letters have swapped places. Tap a letter that is not in its own place.",
       "picture": {
        "grid": {
@@ -5569,7 +5261,7 @@
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Put the letters in their places in the alphabet.",
       "picture": {
        "grid": {
@@ -5591,16 +5283,16 @@
          "",
          "",
          "",
-         "Q",
          "",
          "",
          "",
          "",
          "",
          "",
+         "W",
          "",
-         "",
-         "Z"
+         "Y",
+         ""
         ]
        }
       },
@@ -5634,7 +5326,7 @@
      2
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_BUBBLE_POP"
@@ -5658,62 +5350,62 @@
       ]
      },
      {
-      "step": 25,
-      "prompt": "Put the word together from letters: rim.",
+      "step": 31,
+      "prompt": "Put the word together from letters: lab.",
       "cards": [
        {
-        "label": "R"
+        "label": "L"
        },
        {
-        "label": "I"
+        "label": "A"
+       },
+       {
+        "label": "B"
+       }
+      ],
+      "board": [
+       "L",
+       "A",
+       "B"
+      ]
+     },
+     {
+      "step": 62,
+      "prompt": "Spell the word from the letters: valley.",
+      "cards": [
+       {
+        "label": "V"
+       },
+       {
+        "label": "A"
+       },
+       {
+        "label": "L"
+       },
+       {
+        "label": "L"
+       },
+       {
+        "label": "E"
+       },
+       {
+        "label": "Y"
+       },
+       {
+        "label": "K"
        },
        {
         "label": "M"
        }
       ],
       "board": [
-       "R",
-       "I",
-       "M"
-      ]
-     },
-     {
-      "step": 50,
-      "prompt": "Spell the word from the letters: violin.",
-      "cards": [
-       {
-        "label": "V"
-       },
-       {
-        "label": "I"
-       },
-       {
-        "label": "O"
-       },
-       {
-        "label": "L"
-       },
-       {
-        "label": "I"
-       },
-       {
-        "label": "N"
-       },
-       {
-        "label": "X"
-       },
-       {
-        "label": "Z"
-       }
-      ],
-      "board": [
        "V",
-       "I",
-       "O",
+       "A",
        "L",
-       "N",
-       "X",
-       "Z"
+       "E",
+       "Y",
+       "K",
+       "M"
       ]
      }
     ]
@@ -5731,7 +5423,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -5776,80 +5468,80 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Join the beginning of each word with its ending.",
       "cards": [
        {
-        "label": "LADY…"
+        "label": "PEN…"
        },
        {
-        "label": "SKATE…"
+        "label": "LE…"
        },
        {
-        "label": "DOL…"
+        "label": "BED…"
        }
       ],
       "targets": [
        {
-        "emoji": "🐞",
-        "label": "…BUG"
+        "emoji": "🍋",
+        "label": "…MON"
        },
        {
-        "emoji": "🛹",
-        "label": "…BOARD"
+        "emoji": "🛏️",
+        "label": "…ROOM"
        },
        {
-        "emoji": "🐬",
-        "label": "…PHIN"
+        "emoji": "🐧",
+        "label": "…GUIN"
        }
       ],
       "board": [
-       "LADY…",
-       "SKATE…",
-       "DOL…",
-       "🐞 …BUG",
-       "🛹 …BOARD",
-       "🐬 …PHIN"
+       "PEN…",
+       "LE…",
+       "BED…",
+       "🍋 …MON",
+       "🛏️ …ROOM",
+       "🐧 …GUIN"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Join the words that belong together in meaning.",
       "cards": [
        {
-        "emoji": "🦋",
-        "label": "butterfly"
+        "emoji": "🎟️",
+        "label": "zoo"
        },
        {
-        "emoji": "🔭",
-        "label": "telescope"
+        "emoji": "🤡",
+        "label": "clown"
        },
        {
-        "emoji": "🚗",
-        "label": "car"
+        "emoji": "🌡️",
+        "label": "thermometer"
        }
       ],
       "targets": [
        {
-        "emoji": "🌸",
-        "label": "flower"
+        "emoji": "🎪",
+        "label": "circus"
        },
        {
-        "emoji": "🌠",
-        "label": "stars"
+        "emoji": "🦁",
+        "label": "lion"
        },
        {
-        "emoji": "🛣️",
-        "label": "road"
+        "emoji": "🤒",
+        "label": "temperature"
        }
       ],
       "board": [
-       "🦋 butterfly",
-       "🔭 telescope",
-       "🚗 car",
-       "🌸 flower",
-       "🌠 stars",
-       "🛣️ road"
+       "🎟️ zoo",
+       "🤡 clown",
+       "🌡️ thermometer",
+       "🎪 circus",
+       "🦁 lion",
+       "🤒 temperature"
       ]
      }
     ]
@@ -5867,7 +5559,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -5915,73 +5607,77 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Find the pairs of words that rhyme.",
       "cards": [
        {
-        "label": "sky"
+        "emoji": "⛵",
+        "label": "boat"
        },
        {
-        "emoji": "🐟",
-        "label": "fish"
+        "emoji": "⭐",
+        "label": "star"
        },
        {
-        "emoji": "🏞️",
-        "label": "lake"
+        "emoji": "🪨",
+        "label": "rock"
        }
       ],
       "targets": [
        {
-        "label": "rake"
+        "emoji": "🔒",
+        "label": "lock"
        },
        {
-        "label": "eye"
+        "label": "float"
        },
        {
-        "label": "swish"
+        "emoji": "🎸",
+        "label": "guitar"
        }
       ],
       "board": [
-       "sky",
-       "🐟 fish",
-       "🏞️ lake",
-       "rake",
-       "eye",
-       "swish"
+       "⛵ boat",
+       "⭐ star",
+       "🪨 rock",
+       "🔒 lock",
+       "float",
+       "🎸 guitar"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Find the pairs of words that rhyme.",
       "cards": [
        {
-        "label": "pen"
+        "label": "shoe"
        },
        {
-        "label": "mice"
+        "label": "cold"
        },
        {
-        "label": "day"
+        "emoji": "🍽️",
+        "label": "dish"
        }
       ],
       "targets": [
        {
-        "label": "men"
+        "label": "swish"
        },
        {
-        "label": "tray"
+        "label": "two"
        },
        {
-        "label": "dice"
+        "label": "told"
        }
       ],
       "board": [
-       "pen",
-       "mice",
-       "day",
-       "men",
-       "tray",
-       "dice"
+       "shoe",
+       "cold",
+       "🍽️ dish",
+       "swish",
+       "two",
+       "told"
       ]
      }
     ]
@@ -5999,7 +5695,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_CHRONO_SEQUENCE"
@@ -6026,55 +5722,55 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Put the words in order to make a sentence.",
       "picture": {
        "emoji": "🤝"
       },
       "cards": [
        {
-        "label": "needs"
-       },
-       {
         "label": "help."
        },
        {
-        "label": "Anna"
+        "label": "Jack"
+       },
+       {
+        "label": "needs"
        }
       ],
       "board": [
-       "Anna",
+       "Jack",
        "needs",
        "help."
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Put the words in order to make a sentence.",
       "picture": {
-       "emoji": "🐑"
+       "emoji": "🦉"
       },
       "cards": [
        {
-        "label": "The"
+        "label": "wakes"
        },
        {
-        "label": "black"
+        "label": "owl"
        },
        {
         "label": "up."
        },
        {
-        "label": "wakes"
+        "label": "The"
        },
        {
-        "label": "sheep"
+        "label": "clever"
        }
       ],
       "board": [
        "The",
-       "black",
-       "sheep",
+       "clever",
+       "owl",
        "wakes",
        "up."
       ]
@@ -6094,7 +5790,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_WORD_SEARCH"
@@ -6152,186 +5848,186 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Find all the words in the table and slide your finger over them.",
       "picture": {
        "grid": {
         "cols": 7,
         "cells": [
-         "X",
-         "A",
-         "N",
-         "G",
-         "E",
-         "L",
-         "Y",
-         "P",
-         "G",
-         "F",
-         "L",
-         "H",
-         "E",
-         "H",
-         "Q",
-         "F",
-         "C",
+         "W",
          "T",
-         "K",
-         "T",
-         "N",
          "B",
          "W",
+         "C",
+         "L",
+         "S",
+         "C",
+         "G",
+         "X",
+         "H",
+         "A",
+         "E",
+         "P",
+         "R",
+         "A",
+         "L",
          "O",
          "N",
-         "O",
          "X",
-         "W",
-         "C",
-         "O",
-         "O",
-         "L",
-         "U",
-         "G",
-         "K",
-         "T",
-         "M",
-         "S",
-         "U",
-         "J",
-         "H",
          "Y",
-         "L",
-         "J",
-         "O",
-         "Q",
-         "J",
+         "A",
+         "R",
+         "P",
+         "U",
          "D",
-         "T"
+         "I",
+         "H",
+         "N",
+         "D",
+         "N",
+         "S",
+         "L",
+         "V",
+         "B",
+         "E",
+         "E",
+         "L",
+         "E",
+         "E",
+         "E",
+         "I",
+         "W",
+         "N",
+         "P",
+         "Z",
+         "E",
+         "W",
+         "Y"
         ]
        }
       },
       "cards": [
        {
-        "emoji": "👼",
-        "label": "ANGEL"
+        "emoji": "🏗️",
+        "label": "CRANE"
        },
        {
-        "emoji": "🦥",
-        "label": "SLOTH"
+        "emoji": "🏠",
+        "label": "HOUSE"
        },
        {
-        "emoji": "🦷",
-        "label": "TOOTH"
+        "emoji": "🕯️",
+        "label": "CANDLE"
        },
        {
-        "emoji": "🐒",
-        "label": "MONKEY"
+        "emoji": "🏡",
+        "label": "GARDEN"
        }
       ],
       "board": [
-       "👼",
-       "🦥",
-       "🦷",
-       "🐒"
+       "🏗️",
+       "🏠",
+       "🕯️",
+       "🏡"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Find the words of the pictures in the table. Tap a speaker to hear a word.",
       "picture": {
        "grid": {
         "cols": 8,
         "cells": [
-         "R",
-         "A",
-         "I",
-         "L",
-         "R",
-         "O",
-         "A",
+         "F",
+         "F",
          "D",
-         "N",
-         "O",
-         "O",
-         "L",
-         "L",
-         "A",
-         "B",
-         "O",
-         "D",
-         "H",
-         "Q",
+         "Z",
          "M",
+         "O",
          "U",
+         "A",
+         "H",
+         "O",
+         "O",
          "I",
-         "M",
-         "Y",
-         "N",
-         "E",
-         "C",
-         "K",
-         "L",
          "A",
-         "C",
-         "E",
-         "U",
-         "U",
-         "X",
+         "T",
          "H",
-         "A",
-         "C",
-         "H",
-         "K",
-         "Z",
          "L",
-         "Z",
          "Q",
+         "O",
+         "L",
+         "R",
+         "I",
+         "O",
+         "A",
+         "L",
+         "W",
+         "T",
          "P",
-         "D",
-         "I",
-         "N",
-         "T",
-         "U",
+         "W",
+         "L",
          "R",
          "T",
+         "E",
+         "P",
+         "B",
+         "H",
+         "J",
+         "B",
+         "R",
+         "B",
+         "R",
+         "I",
+         "A",
+         "I",
+         "D",
+         "O",
+         "A",
+         "P",
+         "B",
+         "J",
+         "L",
+         "N",
+         "M",
+         "X",
+         "C",
+         "J",
+         "M",
+         "X",
          "L",
          "E",
-         "H",
-         "O",
-         "V",
-         "I",
-         "J",
-         "C",
-         "Q",
-         "U",
-         "I",
-         "M"
+         "P",
+         "R",
+         "S",
+         "Z",
+         "U"
         ]
        }
       },
       "cards": [
        {
-        "emoji": "🐢"
+        "emoji": "🥕"
        },
        {
-        "emoji": "🐒"
+        "emoji": "🐬"
        },
        {
-        "emoji": "🎈"
+        "emoji": "📫"
        },
        {
-        "emoji": "📿"
+        "emoji": "☂️"
        },
        {
-        "emoji": "🛤️"
+        "emoji": "🏈"
        }
       ],
       "board": [
-       "🐢",
-       "🐒",
-       "🎈",
-       "📿",
-       "🛤️"
+       "🥕",
+       "🐬",
+       "📫",
+       "☂️",
+       "🏈"
       ]
      }
     ]
@@ -6349,7 +6045,7 @@
      2
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_LETTER_GRID"
@@ -6390,53 +6086,12 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Two Polish letters have swapped places. Tap a letter that is not in its own place.",
       "picture": {
        "grid": {
         "cols": 6,
         "cells": [
-         "H",
-         "I",
-         "J",
-         "K",
-         "L",
-         "Ł",
-         "M",
-         "N",
-         "Ń",
-         "O",
-         "Ó",
-         "P"
-        ]
-       }
-      },
-      "board": [
-       "H",
-       "I",
-       "J",
-       "K",
-       "L",
-       "Ł",
-       "M",
-       "N",
-       "Ń",
-       "O",
-       "Ó",
-       "P"
-      ]
-     },
-     {
-      "step": 50,
-      "prompt": "Two Polish letters have swapped places. Tap a letter that is not in its own place.",
-      "picture": {
-       "grid": {
-        "cols": 6,
-        "cells": [
-         "A",
-         "Ą",
-         "B",
-         "C",
          "Ć",
          "D",
          "E",
@@ -6448,23 +6103,64 @@
          "J",
          "K",
          "L",
-         "Ł",
-         "M",
-         "N",
-         "Ń",
-         "O",
-         "Ó",
-         "P",
-         "R",
-         "S",
-         "Ś",
-         "T",
-         "U",
-         "W",
-         "Y",
-         "Z",
-         "Ź",
-         "Ż"
+         "Ł"
+        ]
+       }
+      },
+      "board": [
+       "Ć",
+       "D",
+       "E",
+       "Ę",
+       "F",
+       "G",
+       "H",
+       "I",
+       "J",
+       "K",
+       "L",
+       "Ł"
+      ]
+     },
+     {
+      "step": 62,
+      "prompt": "Put the Polish letters in their places in the alphabet.",
+      "picture": {
+       "grid": {
+        "cols": 6,
+        "cells": [
+         "",
+         "",
+         "",
+         "",
+         "Ć",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         "",
+         ""
         ]
        }
       },
@@ -6498,7 +6194,7 @@
      2
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_BUBBLE_POP"
@@ -6522,62 +6218,63 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Put the Polish word together from syllables. It is written under the picture.",
       "cards": [
        {
-        "label": "KOM"
+        "label": "TE"
        },
        {
-        "label": "PU"
+        "label": "LE"
        },
        {
-        "label": "TER"
+        "label": "FON"
        }
       ],
       "board": [
-       "KOM",
-       "PU",
-       "TER"
+       "TE",
+       "LE",
+       "FON"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Listen to the Polish word and spell it from the letters.",
       "cards": [
        {
-        "label": "B"
+        "label": "P"
        },
        {
-        "label": "O"
+        "label": "L"
        },
        {
-        "label": "I"
+        "label": "E"
        },
        {
-        "label": "S"
-       },
-       {
-        "label": "K"
-       },
-       {
-        "label": "O"
+        "label": "C"
        },
        {
         "label": "A"
        },
        {
-        "label": "Z"
+        "label": "K"
+       },
+       {
+        "label": "Ś"
+       },
+       {
+        "label": "O"
        }
       ],
       "board": [
-       "B",
-       "O",
-       "I",
-       "S",
-       "K",
+       "P",
+       "L",
+       "E",
+       "C",
        "A",
-       "Z"
+       "K",
+       "Ś",
+       "O"
       ]
      }
     ]
@@ -6595,7 +6292,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -6640,80 +6337,80 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Join the beginning of each Polish word with its ending.",
       "cards": [
        {
-        "label": "PIZ…"
+        "label": "SER…"
        },
        {
-        "label": "ŚLI…"
+        "label": "ŻAB…"
        },
        {
-        "label": "ZE…"
+        "label": "KLU…"
        }
       ],
       "targets": [
        {
-        "emoji": "🐌",
-        "label": "…MAK"
+        "emoji": "🐸",
+        "label": "…KA"
        },
        {
-        "emoji": "🦓",
-        "label": "…BRA"
+        "emoji": "🔑",
+        "label": "…CZE"
        },
        {
-        "emoji": "🍕",
-        "label": "…ZA"
+        "emoji": "❤️",
+        "label": "…CE"
        }
       ],
       "board": [
-       "PIZ…",
-       "ŚLI…",
-       "ZE…",
-       "🐌 …MAK",
-       "🦓 …BRA",
-       "🍕 …ZA"
+       "SER…",
+       "ŻAB…",
+       "KLU…",
+       "🐸 …KA",
+       "🔑 …CZE",
+       "❤️ …CE"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Join the Polish words that belong together in meaning.",
       "cards": [
        {
-        "emoji": "🌋",
-        "label": "wulkan"
+        "emoji": "🧊",
+        "label": "lód"
        },
        {
-        "emoji": "🧲",
-        "label": "magnes"
+        "emoji": "🧭",
+        "label": "kompas"
        },
        {
-        "emoji": "🎟️",
-        "label": "zoo"
+        "emoji": "📓",
+        "label": "zeszyt"
        }
       ],
       "targets": [
        {
-        "emoji": "♨️",
-        "label": "lawa"
+        "emoji": "🖊️",
+        "label": "długopis"
        },
        {
-        "emoji": "🔩",
-        "label": "żelazo"
+        "emoji": "⛸️",
+        "label": "łyżwy"
        },
        {
-        "emoji": "🦁",
-        "label": "lew"
+        "emoji": "⬆️",
+        "label": "północ"
        }
       ],
       "board": [
-       "🌋 wulkan",
-       "🧲 magnes",
-       "🎟️ zoo",
-       "♨️ lawa",
-       "🔩 żelazo",
-       "🦁 lew"
+       "🧊 lód",
+       "🧭 kompas",
+       "📓 zeszyt",
+       "🖊️ długopis",
+       "⛸️ łyżwy",
+       "⬆️ północ"
       ]
      }
     ]
@@ -6731,7 +6428,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -6776,76 +6473,74 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Find the pairs of Polish words that rhyme.",
       "cards": [
        {
-        "label": "moda"
+        "label": "rama"
        },
        {
-        "emoji": "🐸",
-        "label": "żaba"
+        "emoji": "🧣",
+        "label": "szal"
        },
        {
-        "emoji": "⛰️",
-        "label": "góra"
+        "emoji": "🍦",
+        "label": "lody"
        }
       ],
       "targets": [
+       {
+        "label": "bal"
+       },
+       {
+        "label": "brody"
+       },
+       {
+        "label": "dama"
+       }
+      ],
+      "board": [
+       "rama",
+       "🧣 szal",
+       "🍦 lody",
+       "bal",
+       "brody",
+       "dama"
+      ]
+     },
+     {
+      "step": 62,
+      "prompt": "Find the pairs of Polish words that rhyme.",
+      "cards": [
+       {
+        "label": "port"
+       },
        {
         "emoji": "🫐",
         "label": "jagoda"
        },
        {
-        "label": "dziura"
-       },
-       {
-        "emoji": "👵",
-        "label": "baba"
-       }
-      ],
-      "board": [
-       "moda",
-       "🐸 żaba",
-       "⛰️ góra",
-       "🫐 jagoda",
-       "dziura",
-       "👵 baba"
-      ]
-     },
-     {
-      "step": 50,
-      "prompt": "Find the pairs of Polish words that rhyme.",
-      "cards": [
-       {
         "emoji": "🏠",
         "label": "dach"
-       },
-       {
-        "emoji": "🔨",
-        "label": "młotek"
-       },
-       {
-        "label": "krok"
        }
       ],
       "targets": [
        {
-        "label": "skok"
+        "label": "kort"
        },
        {
-        "label": "płotek"
+        "label": "zgoda"
        },
        {
         "label": "zamach"
        }
       ],
       "board": [
+       "port",
+       "🫐 jagoda",
        "🏠 dach",
-       "🔨 młotek",
-       "krok",
-       "skok",
-       "płotek",
+       "kort",
+       "zgoda",
        "zamach"
       ]
      }
@@ -6864,7 +6559,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_CHRONO_SEQUENCE"
@@ -6891,57 +6586,57 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Put the Polish words in order to make a sentence.",
       "picture": {
-       "emoji": "⭐"
+       "emoji": "🥛"
       },
       "cards": [
        {
-        "label": "widzi"
+        "label": "Adam"
        },
        {
-        "label": "gwiazdy."
+        "label": "mleko."
        },
        {
-        "label": "Tata"
+        "label": "pije"
        }
       ],
       "board": [
-       "Tata",
-       "widzi",
-       "gwiazdy."
+       "Adam",
+       "pije",
+       "mleko."
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Put the Polish words in order to make a sentence.",
       "picture": {
-       "emoji": "🦉"
+       "emoji": "🐸"
       },
       "cards": [
        {
-        "label": "Mądra"
+        "label": "cieniu."
        },
        {
-        "label": "się"
+        "label": "Zielona"
        },
        {
-        "label": "bawi"
+        "label": "żabka"
        },
        {
-        "label": "sowa"
+        "label": "odpoczywa"
        },
        {
-        "label": "piłką."
+        "label": "w"
        }
       ],
       "board": [
-       "Mądra",
-       "sowa",
-       "bawi",
-       "się",
-       "piłką."
+       "Zielona",
+       "żabka",
+       "odpoczywa",
+       "w",
+       "cieniu."
       ]
      }
     ]
@@ -6959,7 +6654,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_WORD_SEARCH"
@@ -7017,185 +6712,185 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Find all the words in the table and slide your finger over them.",
       "picture": {
        "grid": {
         "cols": 7,
         "cells": [
-         "K",
+         "Ą",
          "C",
-         "H",
-         "M",
-         "U",
-         "R",
-         "A",
-         "T",
-         "Ł",
-         "Y",
-         "M",
-         "Ę",
-         "I",
-         "N",
-         "M",
-         "O",
-         "N",
-         "E",
-         "T",
-         "A",
-         "O",
-         "Ł",
-         "Ó",
-         "D",
+         "Ą",
+         "Ż",
          "K",
-         "A",
-         "A",
-         "Z",
-         "F",
-         "I",
-         "F",
-         "Ł",
-         "Ć",
+         "P",
+         "C",
+         "Ą",
          "B",
-         "A",
+         "G",
+         "R",
+         "R",
          "C",
-         "Ł",
-         "S",
-         "M",
-         "M",
          "H",
-         "O",
+         "N",
+         "Ł",
+         "Ż",
+         "Z",
+         "Z",
+         "I",
+         "L",
+         "N",
+         "Ź",
+         "N",
          "A",
-         "O",
+         "E",
+         "A",
+         "E",
+         "P",
+         "J",
+         "S",
+         "J",
+         "S",
+         "S",
+         "B",
+         "Ą",
          "R",
          "Z",
-         "E",
+         "Ą",
+         "Ł",
+         "T",
+         "N",
+         "W",
+         "Ę",
+         "W",
          "C",
-         "H"
+         "O",
+         "O",
+         "A"
         ]
        }
       },
       "cards": [
        {
-        "emoji": "⛵",
-        "label": "ŁÓDKA"
+        "emoji": "🍞",
+        "label": "CHLEB"
        },
        {
-        "emoji": "☁️",
-        "label": "CHMURA"
+        "emoji": "🐇",
+        "label": "ZAJĄC"
        },
        {
-        "emoji": "🌰",
-        "label": "ORZECH"
+        "emoji": "🍰",
+        "label": "CIASTO"
        },
        {
-        "emoji": "🪙",
-        "label": "MONETA"
+        "emoji": "🪑",
+        "label": "KRZESŁO"
        }
       ],
       "board": [
-       "⛵",
-       "☁️",
-       "🌰",
-       "🪙"
+       "🍞",
+       "🐇",
+       "🍰",
+       "🪑"
       ]
      },
      {
-      "step": 50,
+      "step": 62,
       "prompt": "Find the words of the pictures in the table. Tap a speaker to hear a word.",
       "picture": {
        "grid": {
         "cols": 8,
         "cells": [
-         "G",
-         "K",
-         "Ł",
-         "Ń",
-         "M",
-         "S",
-         "Ż",
-         "A",
+         "Y",
+         "C",
+         "N",
          "Ć",
-         "E",
-         "C",
-         "W",
-         "P",
-         "O",
-         "C",
-         "K",
+         "Ź",
          "R",
-         "W",
+         "A",
+         "N",
+         "N",
+         "R",
          "Y",
          "E",
+         "N",
          "I",
-         "Ł",
-         "H",
-         "B",
-         "B",
-         "Ó",
-         "Ż",
          "F",
-         "N",
-         "S",
-         "O",
-         "S",
          "L",
-         "Ł",
-         "Ę",
-         "P",
-         "G",
-         "E",
-         "I",
-         "Ą",
-         "Ą",
-         "O",
-         "I",
-         "O",
-         "W",
-         "Z",
-         "N",
          "A",
+         "G",
+         "Ź",
          "Ż",
-         "Y",
-         "S",
-         "G",
-         "I",
-         "R",
-         "K",
+         "N",
          "E",
-         "C",
+         "A",
+         "Ł",
+         "K",
+         "Ć",
+         "I",
+         "Ś",
+         "Ę",
+         "T",
+         "H",
+         "Ć",
+         "N",
+         "N",
+         "I",
+         "T",
+         "A",
+         "I",
+         "J",
+         "S",
+         "I",
+         "W",
+         "Ń",
+         "R",
+         "A",
+         "J",
+         "S",
+         "Z",
+         "W",
+         "G",
+         "K",
+         "W",
+         "R",
+         "R",
          "Ę",
          "K",
-         "Ń",
-         "N",
-         "K",
+         "Ś",
          "A",
-         "Ż"
+         "Ś",
+         "M",
+         "I",
+         "Z",
+         "A",
+         "O"
         ]
        }
       },
       "cards": [
        {
-        "emoji": "✏️"
+        "emoji": "🍒"
        },
        {
-        "emoji": "🐧"
+        "emoji": "🎸"
        },
        {
-        "emoji": "🪑"
+        "emoji": "🐷"
        },
        {
-        "emoji": "🎄"
+        "emoji": "🔦"
        },
        {
         "emoji": "🌙"
        }
       ],
       "board": [
-       "✏️",
-       "🐧",
-       "🪑",
-       "🎄",
+       "🍒",
+       "🎸",
+       "🐷",
+       "🔦",
        "🌙"
       ]
      }
@@ -7221,7 +6916,7 @@
      2
     ],
     "kind": "path",
-    "steps": 10,
+    "steps": 12,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -7282,60 +6977,60 @@
       ]
      },
      {
-      "step": 5,
+      "step": 6,
       "prompt": "Which picture should stand in place of the question mark?",
       "picture": {
        "scene": [
         {
-         "emoji": "🦘 🦁 🐪 🦘 🦁 🐪 🦘 ❓"
+         "emoji": "⛵ 🚁 ✈️ ⛵ 🚁 ✈️ ⛵ ❓"
         }
        ]
       },
       "cards": [
        {
-        "emoji": "🐘"
-       },
-       {
-        "emoji": "🦁",
+        "emoji": "🚁",
         "right": true
        },
        {
-        "emoji": "🐪"
+        "emoji": "✈️"
        },
        {
-        "emoji": "🐒"
+        "emoji": "🚗"
        },
        {
-        "emoji": "🦓"
+        "emoji": "🚲"
        },
        {
-        "emoji": "🦛"
+        "emoji": "🚜"
        },
        {
-        "emoji": "🐊"
+        "emoji": "🚀"
        },
        {
-        "emoji": "🦘"
+        "emoji": "🚂"
        },
        {
-        "emoji": "🦒"
+        "emoji": "⛵"
+       },
+       {
+        "emoji": "🚌"
        }
       ],
-      "right": "🦁",
+      "right": "🚁",
       "answers": [
-       "🐘",
-       "🦁",
-       "🐪",
-       "🐒",
-       "🦓",
-       "🦛",
-       "🐊",
-       "🦘",
-       "🦒"
+       "🚁",
+       "✈️",
+       "🚗",
+       "🚲",
+       "🚜",
+       "🚀",
+       "🚂",
+       "⛵",
+       "🚌"
       ]
      },
      {
-      "step": 10,
+      "step": 12,
       "prompt": "Which picture should stand in place of the question mark?",
       "picture": {
        "scene": [
@@ -7349,42 +7044,42 @@
         "emoji": "🍔"
        },
        {
-        "emoji": "🍪",
-        "right": true
-       },
-       {
-        "emoji": "🍕"
-       },
-       {
-        "emoji": "🍦"
-       },
-       {
         "emoji": "🍭"
-       },
-       {
-        "emoji": "🥚"
-       },
-       {
-        "emoji": "🧀"
        },
        {
         "emoji": "🍞"
        },
        {
+        "emoji": "🍦"
+       },
+       {
+        "emoji": "🍪",
+        "right": true
+       },
+       {
         "emoji": "🍩"
+       },
+       {
+        "emoji": "🧀"
+       },
+       {
+        "emoji": "🥚"
+       },
+       {
+        "emoji": "🍕"
        }
       ],
       "right": "🍪",
       "answers": [
        "🍔",
-       "🍪",
-       "🍕",
-       "🍦",
        "🍭",
-       "🥚",
-       "🧀",
        "🍞",
-       "🍩"
+       "🍦",
+       "🍪",
+       "🍩",
+       "🧀",
+       "🥚",
+       "🍕"
       ]
      }
     ]
@@ -7401,7 +7096,7 @@
      3
     ],
     "kind": "path",
-    "steps": 10,
+    "steps": 12,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_DRAG_MATCH"
@@ -7443,95 +7138,95 @@
       ]
      },
      {
-      "step": 5,
+      "step": 6,
       "prompt": "Find the shadow of each picture.",
       "cards": [
        {
-        "emoji": "🗼"
+        "emoji": "💡"
        },
        {
-        "emoji": "🏢"
+        "emoji": "🪥"
        },
        {
-        "emoji": "🏠"
+        "emoji": "🛁"
        },
        {
-        "emoji": "🎢"
+        "emoji": "🧽"
        }
       ],
       "targets": [
        {
-        "emoji": "🏠",
+        "emoji": "🧽",
         "silhouette": true
        },
        {
-        "emoji": "🎢",
+        "emoji": "💡",
         "silhouette": true
        },
        {
-        "emoji": "🏢",
+        "emoji": "🛁",
         "silhouette": true
        },
        {
-        "emoji": "🗼",
+        "emoji": "🪥",
         "silhouette": true
        }
       ],
       "board": [
-       "🗼",
-       "🏢",
-       "🏠",
-       "🎢"
+       "💡",
+       "🪥",
+       "🛁",
+       "🧽"
       ]
      },
      {
-      "step": 10,
+      "step": 12,
       "prompt": "Find the shadow of each picture.",
       "cards": [
        {
-        "emoji": "🖊️"
+        "emoji": "🧳"
        },
        {
-        "emoji": "📐"
+        "emoji": "☂️"
        },
        {
-        "emoji": "🖌️"
+        "emoji": "🕶️"
        },
        {
-        "emoji": "📖"
+        "emoji": "🎒"
        },
        {
-        "emoji": "🎁"
+        "emoji": "🌂"
        }
       ],
       "targets": [
        {
-        "emoji": "🖊️",
+        "emoji": "☂️",
         "silhouette": true
        },
        {
-        "emoji": "🎁",
+        "emoji": "🕶️",
         "silhouette": true
        },
        {
-        "emoji": "📖",
+        "emoji": "🎒",
         "silhouette": true
        },
        {
-        "emoji": "📐",
+        "emoji": "🧳",
         "silhouette": true
        },
        {
-        "emoji": "🖌️",
+        "emoji": "🌂",
         "silhouette": true
        }
       ],
       "board": [
-       "🖊️",
-       "📐",
-       "🖌️",
-       "📖",
-       "🎁"
+       "🧳",
+       "☂️",
+       "🕶️",
+       "🎒",
+       "🌂"
       ]
      }
     ]
@@ -7548,7 +7243,7 @@
      3
     ],
     "kind": "path",
-    "steps": 10,
+    "steps": 12,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -7671,18 +7366,17 @@
       ]
      },
      {
-      "step": 5,
+      "step": 6,
       "prompt": "This is the left half of a picture. Find the right one — just as in a mirror.",
       "picture": {
        "shape": {
         "cols": 6,
         "rows": 3,
         "cells": [
-         0,
+         2,
          6,
-         8,
-         13,
-         14
+         7,
+         8
         ]
        }
       },
@@ -7692,47 +7386,6 @@
          "cols": 3,
          "rows": 3,
          "cells": [
-          3,
-          4,
-          5,
-          7
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 3,
-         "rows": 3,
-         "cells": [
-          0,
-          3,
-          4,
-          5,
-          6,
-          7
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 3,
-         "rows": 3,
-         "cells": [
-          0,
-          1,
-          3,
-          5,
-          8
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 3,
-         "rows": 3,
-         "cells": [
-          0,
-          2,
           3,
           4,
           5,
@@ -7745,25 +7398,7 @@
          "cols": 3,
          "rows": 3,
          "cells": [
-          2,
-          3,
-          5,
-          6,
-          7
-         ]
-        },
-        "right": true
-       },
-       {
-        "shape": {
-         "cols": 3,
-         "rows": 3,
-         "cells": [
-          0,
-          3,
-          5,
-          7,
-          8
+          3
          ]
         }
        },
@@ -7775,6 +7410,8 @@
           0,
           2,
           3,
+          4,
+          5,
           7
          ]
         }
@@ -7786,8 +7423,7 @@
          "cells": [
           0,
           1,
-          2,
-          3,
+          4,
           5,
           7
          ]
@@ -7799,17 +7435,65 @@
          "rows": 3,
          "cells": [
           0,
-          2,
+          1,
           3,
-          6,
+          4,
+          5,
           7
          ]
         }
+       },
+       {
+        "shape": {
+         "cols": 3,
+         "rows": 3,
+         "cells": [
+          0,
+          3,
+          5,
+          8
+         ]
+        }
+       },
+       {
+        "shape": {
+         "cols": 3,
+         "rows": 3,
+         "cells": [
+          2,
+          3,
+          4,
+          5
+         ]
+        }
+       },
+       {
+        "shape": {
+         "cols": 3,
+         "rows": 3,
+         "cells": [
+          3,
+          4
+         ]
+        }
+       },
+       {
+        "shape": {
+         "cols": 3,
+         "rows": 3,
+         "cells": [
+          0,
+          3,
+          4,
+          5
+         ]
+        },
+        "right": true
        }
       ]
      },
      {
-      "step": 10,
+      "step": 12,
       "prompt": "This is the left half of a picture. Find the right one — just as in a mirror.",
       "picture": {
        "shape": {
@@ -7817,12 +7501,21 @@
         "rows": 4,
         "cells": [
          0,
+         1,
+         3,
          4,
          10,
+         11,
+         14,
+         21,
+         22,
          23,
+         24,
+         30,
          31,
          32,
-         33
+         33,
+         34
         ]
        }
       },
@@ -7833,57 +7526,21 @@
          "rows": 4,
          "cells": [
           0,
-          9,
-          11,
-          16,
-          17,
-          18
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 5,
-         "rows": 4,
-         "cells": [
-          0,
+          1,
+          3,
           4,
+          5,
+          6,
           9,
           11,
           12,
-          16,
-          17,
-          18
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 5,
-         "rows": 4,
-         "cells": [
-          0,
-          4,
-          9,
-          11,
-          17,
-          18
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 5,
-         "rows": 4,
-         "cells": [
-          0,
-          4,
-          9,
-          11,
           13,
+          14,
+          15,
           16,
           17,
-          18
+          18,
+          19
          ]
         }
        },
@@ -7893,12 +7550,45 @@
          "rows": 4,
          "cells": [
           0,
+          1,
+          2,
+          3,
           4,
+          5,
+          6,
+          7,
+          8,
+          10,
+          13,
+          14,
+          15,
+          16,
+          18,
+          19
+         ]
+        }
+       },
+       {
+        "shape": {
+         "cols": 5,
+         "rows": 4,
+         "cells": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          8,
           9,
+          10,
           11,
+          12,
+          13,
+          15,
           16,
           17,
-          18
+          18,
+          19
          ]
         },
         "right": true
@@ -7909,13 +7599,20 @@
          "rows": 4,
          "cells": [
           0,
+          1,
           3,
           4,
+          5,
+          8,
           9,
+          10,
           11,
+          13,
+          15,
           16,
           17,
-          18
+          18,
+          19
          ]
         }
        },
@@ -7925,26 +7622,22 @@
          "rows": 4,
          "cells": [
           0,
-          4,
-          11,
-          16,
-          17,
-          18
-         ]
-        }
-       },
-       {
-        "shape": {
-         "cols": 5,
-         "rows": 4,
-         "cells": [
-          0,
+          1,
+          3,
           4,
           5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
           13,
+          15,
           16,
           17,
-          18
+          18,
+          19
          ]
         }
        },
@@ -7953,12 +7646,93 @@
          "cols": 5,
          "rows": 4,
          "cells": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+         ]
+        }
+       },
+       {
+        "shape": {
+         "cols": 5,
+         "rows": 4,
+         "cells": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          17,
+          18,
+          19
+         ]
+        }
+       },
+       {
+        "shape": {
+         "cols": 5,
+         "rows": 4,
+         "cells": [
+          0,
+          1,
+          3,
+          4,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19
+         ]
+        }
+       },
+       {
+        "shape": {
+         "cols": 5,
+         "rows": 4,
+         "cells": [
+          0,
           1,
           2,
           3,
-          6,
-          14,
+          4,
+          5,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
           15,
+          16,
+          17,
+          18,
           19
          ]
         }
@@ -7979,7 +7753,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -8012,80 +7786,56 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "The blocks in the tower stand like this: green, red, green, red — and so on. What color will the 11th block be?",
       "picture": {
        "emoji": "🟢🔴🟢🔴…"
       },
       "cards": [
        {
-        "emoji": "🟡",
-        "label": "Yellow"
+        "emoji": "🟢",
+        "label": "Green",
+        "right": true
        },
        {
         "emoji": "🔴",
         "label": "Red"
        },
        {
-        "emoji": "🟢",
-        "label": "Green",
-        "right": true
+        "emoji": "🟡",
+        "label": "Yellow"
        }
       ],
       "right": "🟢 Green",
       "answers": [
-       "🟡 Yellow",
+       "🟢 Green",
        "🔴 Red",
-       "🟢 Green"
+       "🟡 Yellow"
       ]
      },
      {
-      "step": 50,
-      "prompt": "I thought of a number, added 2 to it and got as much as 4 and 4 more. What number did I think of?",
-      "picture": {
-       "emoji": "🔢"
-      },
+      "step": 62,
+      "prompt": "Tom, Nate and Oscar chose ice cream. Each has his own: chocolate, strawberry, vanilla. Tom’s ice cream is not chocolate and not vanilla. Oscar’s ice cream is not chocolate. What is Nate’s ice cream?",
       "cards": [
        {
-        "glyphs": [
-         "5"
-        ]
+        "emoji": "🍓",
+        "label": "Strawberry"
        },
        {
-        "glyphs": [
-         "16"
-        ]
-       },
-       {
-        "glyphs": [
-         "6"
-        ],
+        "emoji": "🍫",
+        "label": "Chocolate",
         "right": true
        },
        {
-        "glyphs": [
-         "4"
-        ]
-       },
-       {
-        "glyphs": [
-         "10"
-        ]
-       },
-       {
-        "glyphs": [
-         "7"
-        ]
+        "emoji": "🍦",
+        "label": "Vanilla"
        }
       ],
-      "right": "6",
+      "right": "🍫 Chocolate",
       "answers": [
-       "5",
-       "16",
-       "6",
-       "4",
-       "10",
-       "7"
+       "🍓 Strawberry",
+       "🍫 Chocolate",
+       "🍦 Vanilla"
       ]
      }
     ]
@@ -8102,7 +7852,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -8150,86 +7900,87 @@
       ]
      },
      {
-      "step": 25,
-      "prompt": "How do people say this time?",
-      "picture": {
-       "clock": {
-        "h": 9,
-        "m": 15
-       }
-      },
-      "cards": [
-       {
-        "label": "half past nine"
-       },
-       {
-        "label": "quarter past ten"
-       },
-       {
-        "label": "nine o’clock"
-       },
-       {
-        "label": "quarter past nine",
-        "right": true
-       },
-       {
-        "label": "half past four"
-       },
-       {
-        "label": "half past three"
-       }
-      ],
-      "right": "quarter past nine",
-      "answers": [
-       "half past nine",
-       "quarter past ten",
-       "nine o’clock",
-       "quarter past nine",
-       "half past four",
-       "half past three"
-      ]
-     },
-     {
-      "step": 50,
-      "prompt": "Find the clock that shows “ten past two”.",
+      "step": 31,
+      "prompt": "Find the clock that shows “quarter past seven”.",
       "cards": [
        {
         "clock": {
-         "h": 2,
-         "m": 10
-        },
-        "right": true
-       },
-       {
-        "clock": {
-         "h": 3,
-         "m": 10
-        }
-       },
-       {
-        "clock": {
-         "h": 1,
-         "m": 10
-        }
-       },
-       {
-        "clock": {
-         "h": 2,
+         "h": 6,
          "m": 15
         }
        },
        {
         "clock": {
-         "h": 12,
-         "m": 10
+         "h": 7,
+         "m": 0
         }
        },
        {
         "clock": {
-         "h": 10,
-         "m": 10
+         "h": 4,
+         "m": 0
+        }
+       },
+       {
+        "clock": {
+         "h": 7,
+         "m": 15
+        },
+        "right": true
+       },
+       {
+        "clock": {
+         "h": 7,
+         "m": 30
+        }
+       },
+       {
+        "clock": {
+         "h": 8,
+         "m": 15
         }
        }
+      ]
+     },
+     {
+      "step": 62,
+      "prompt": "What time is it? It is night now. Choose the time as a digital clock shows it.",
+      "picture": {
+       "clock": {
+        "h": 4,
+        "m": 10
+       },
+       "caption": "🌌"
+      },
+      "cards": [
+       {
+        "label": "03:10"
+       },
+       {
+        "label": "05:10"
+       },
+       {
+        "label": "00:10"
+       },
+       {
+        "label": "16:10"
+       },
+       {
+        "label": "04:10",
+        "right": true
+       },
+       {
+        "label": "02:10"
+       }
+      ],
+      "right": "04:10",
+      "answers": [
+       "03:10",
+       "05:10",
+       "00:10",
+       "16:10",
+       "04:10",
+       "02:10"
       ]
      }
     ]
@@ -8254,7 +8005,7 @@
      2
     ],
     "kind": "path",
-    "steps": 30,
+    "steps": 37,
     "tasksPerLevel": 6,
     "mechanics": [
      "UI_CHRONO_SEQUENCE",
@@ -8296,64 +8047,18 @@
       ]
      },
      {
-      "step": 15,
-      "prompt": "On which planet does a year last 84 Earth years?",
+      "step": 19,
+      "prompt": "On which planet is a day only a little longer than ours — 24 hours 37 minutes?",
       "cards": [
-       {
-        "emoji": "🔴",
-        "label": "Mars",
-        "art": "planet:mars"
-       },
-       {
-        "emoji": "🟠",
-        "label": "Jupiter",
-        "art": "planet:jupiter"
-       },
-       {
-        "emoji": "🌍",
-        "label": "Earth",
-        "art": "planet:earth"
-       },
-       {
-        "emoji": "🪐",
-        "label": "Saturn",
-        "art": "planet:saturn"
-       },
-       {
-        "emoji": "🟢",
-        "label": "Uranus",
-        "art": "planet:uranus",
-        "right": true
-       },
        {
         "emoji": "🟡",
         "label": "Venus",
         "art": "planet:venus"
-       }
-      ],
-      "right": "🟢 Uranus",
-      "answers": [
-       "🔴 Mars",
-       "🟠 Jupiter",
-       "🌍 Earth",
-       "🪐 Saturn",
-       "🟢 Uranus",
-       "🟡 Venus"
-      ]
-     },
-     {
-      "step": 30,
-      "prompt": "On which planet was ice found under the soil, and where do we look for traces of ancient life?",
-      "cards": [
+       },
        {
         "emoji": "🔵",
         "label": "Neptune",
         "art": "planet:neptune"
-       },
-       {
-        "emoji": "🌑",
-        "label": "Mercury",
-        "art": "planet:mercury"
        },
        {
         "emoji": "🔴",
@@ -8362,9 +8067,55 @@
         "right": true
        },
        {
-        "emoji": "🌍",
-        "label": "Earth",
-        "art": "planet:earth"
+        "emoji": "🌑",
+        "label": "Mercury",
+        "art": "planet:mercury"
+       },
+       {
+        "emoji": "🟠",
+        "label": "Jupiter",
+        "art": "planet:jupiter"
+       },
+       {
+        "emoji": "🟢",
+        "label": "Uranus",
+        "art": "planet:uranus"
+       }
+      ],
+      "right": "🔴 Mars",
+      "answers": [
+       "🟡 Venus",
+       "🔵 Neptune",
+       "🔴 Mars",
+       "🌑 Mercury",
+       "🟠 Jupiter",
+       "🟢 Uranus"
+      ]
+     },
+     {
+      "step": 37,
+      "prompt": "On a moon of which planet are there lakes and rain of liquid gas?",
+      "cards": [
+       {
+        "emoji": "🟠",
+        "label": "Jupiter",
+        "art": "planet:jupiter"
+       },
+       {
+        "emoji": "🟡",
+        "label": "Venus",
+        "art": "planet:venus"
+       },
+       {
+        "emoji": "🪐",
+        "label": "Saturn",
+        "art": "planet:saturn",
+        "right": true
+       },
+       {
+        "emoji": "🌑",
+        "label": "Mercury",
+        "art": "planet:mercury"
        },
        {
         "emoji": "🟢",
@@ -8372,19 +8123,19 @@
         "art": "planet:uranus"
        },
        {
-        "emoji": "🟡",
-        "label": "Venus",
-        "art": "planet:venus"
+        "emoji": "🔴",
+        "label": "Mars",
+        "art": "planet:mars"
        }
       ],
-      "right": "🔴 Mars",
+      "right": "🪐 Saturn",
       "answers": [
-       "🔵 Neptune",
+       "🟠 Jupiter",
+       "🟡 Venus",
+       "🪐 Saturn",
        "🌑 Mercury",
-       "🔴 Mars",
-       "🌍 Earth",
        "🟢 Uranus",
-       "🟡 Venus"
+       "🔴 Mars"
       ]
      }
     ]
@@ -8401,7 +8152,7 @@
      3
     ],
     "kind": "path",
-    "steps": 200,
+    "steps": 250,
     "tasksPerLevel": 5,
     "mechanics": [
      "UI_CHRONO_SEQUENCE"
@@ -8443,125 +8194,129 @@
       ]
      },
      {
-      "step": 100,
-      "prompt": "Find Aquarius in the sky. Its stars are a little bigger than the others — join them with your finger.",
+      "step": 125,
+      "prompt": "Find Pisces in the sky. Its stars are a little bigger than the others — join them with your finger.",
       "picture": {
        "stars": [
         {
-         "x": 14,
-         "y": 30
+         "x": 10,
+         "y": 20
         },
         {
-         "x": 32,
-         "y": 22
-        },
-        {
-         "x": 50,
+         "x": 26,
          "y": 34
         },
         {
-         "x": 46,
-         "y": 56
+         "x": 42,
+         "y": 50
         },
         {
-         "x": 62,
-         "y": 72
+         "x": 58,
+         "y": 66
         },
         {
-         "x": 80,
-         "y": 62
+         "x": 76,
+         "y": 82
         },
         {
-         "x": 88,
-         "y": 84
+         "x": 70,
+         "y": 58
         },
         {
-         "x": 74.5,
-         "y": 18.1
+         "x": 84,
+         "y": 40
         },
         {
-         "x": 77.5,
-         "y": 48.1
+         "x": 90,
+         "y": 22
         },
         {
-         "x": 16.5,
-         "y": 7.7
+         "x": 20.9,
+         "y": 77.7
         },
         {
-         "x": 85.9,
-         "y": 47.1
+         "x": 46.4,
+         "y": 6.6
         },
         {
-         "x": 26.2,
-         "y": 76.2
-        },
-        {
-         "x": 28.2,
-         "y": 93.8
-        },
-        {
-         "x": 83.1,
-         "y": 24.5
-        },
-        {
-         "x": 71.6,
-         "y": 32.6
-        },
-        {
-         "x": 13.9,
-         "y": 16
-        },
-        {
-         "x": 24.5,
-         "y": 10.6
-        },
-        {
-         "x": 23.8,
-         "y": 39.6
-        },
-        {
-         "x": 39.7,
-         "y": 76.1
-        },
-        {
-         "x": 87.2,
-         "y": 13.4
+         "x": 17.5,
+         "y": 45.3
         },
         {
          "x": 29.3,
-         "y": 85.7
+         "y": 89.9
         },
         {
-         "x": 60.3,
-         "y": 47.2
+         "x": 57.2,
+         "y": 84.8
         },
         {
-         "x": 60,
-         "y": 16.7
+         "x": 86.1,
+         "y": 56.7
         },
         {
-         "x": 28.6,
-         "y": 48
+         "x": 33.9,
+         "y": 8.7
         },
         {
-         "x": 8.9,
-         "y": 47.5
+         "x": 15.2,
+         "y": 9.6
         },
         {
-         "x": 39.8,
-         "y": 43.3
+         "x": 79.3,
+         "y": 9.2
         },
         {
-         "x": 38,
-         "y": 65.6
+         "x": 41.8,
+         "y": 18.9
         },
         {
-         "x": 15.8,
-         "y": 81
+         "x": 67.6,
+         "y": 29.1
         },
         {
-         "x": 71.2,
-         "y": 83.6
+         "x": 30.5,
+         "y": 65.7
+        },
+        {
+         "x": 89.6,
+         "y": 6.8
+        },
+        {
+         "x": 15.4,
+         "y": 68.7
+        },
+        {
+         "x": 62.4,
+         "y": 22.6
+        },
+        {
+         "x": 16.2,
+         "y": 54.5
+        },
+        {
+         "x": 58.9,
+         "y": 51.2
+        },
+        {
+         "x": 7.4,
+         "y": 32.8
+        },
+        {
+         "x": 49.6,
+         "y": 58.6
+        },
+        {
+         "x": 44.6,
+         "y": 79.4
+        },
+        {
+         "x": 70.7,
+         "y": 13.9
+        },
+        {
+         "x": 73.2,
+         "y": 93.4
         }
        ]
       },
@@ -8572,173 +8327,178 @@
        "4",
        "5",
        "6",
-       "7"
+       "7",
+       "8"
       ]
      },
      {
-      "step": 200,
-      "prompt": "Find the Southern Cross in the sky. Its stars are a little bigger than the others — join them with your finger.",
+      "step": 250,
+      "prompt": "Find Delphinus in the sky. Its stars are a little bigger than the others — join them with your finger.",
       "picture": {
        "stars": [
         {
-         "x": 50,
-         "y": 14
-        },
-        {
-         "x": 50,
-         "y": 86
-        },
-        {
-         "x": 22,
-         "y": 46
-        },
-        {
-         "x": 80,
-         "y": 50
-        },
-        {
-         "x": 21.3,
-         "y": 70.3
-        },
-        {
-         "x": 31.7,
-         "y": 51.4
-        },
-        {
-         "x": 75.6,
-         "y": 76.2
+         "x": 20,
+         "y": 82
         },
         {
          "x": 42,
-         "y": 62
+         "y": 60
         },
         {
-         "x": 73,
-         "y": 41
+         "x": 60,
+         "y": 44
         },
         {
-         "x": 6.4,
-         "y": 28.3
+         "x": 80,
+         "y": 34
         },
         {
-         "x": 38.7,
-         "y": 26.9
+         "x": 64,
+         "y": 18
         },
         {
-         "x": 21,
-         "y": 28.6
+         "x": 27.9,
+         "y": 34.8
         },
         {
-         "x": 90,
-         "y": 79.2
+         "x": 17,
+         "y": 67.3
         },
         {
-         "x": 12.3,
-         "y": 80.3
+         "x": 52.2,
+         "y": 29.9
         },
         {
-         "x": 10.6,
-         "y": 91.2
+         "x": 32.4,
+         "y": 65.5
         },
         {
-         "x": 36.5,
-         "y": 76.6
+         "x": 81.1,
+         "y": 69.2
         },
         {
-         "x": 57.8,
-         "y": 71
+         "x": 84.8,
+         "y": 53.2
         },
         {
-         "x": 79.6,
-         "y": 8.6
-        },
-        {
-         "x": 39,
-         "y": 86.4
-        },
-        {
-         "x": 28.8,
-         "y": 10.2
-        },
-        {
-         "x": 25.4,
-         "y": 91.6
+         "x": 39.9,
+         "y": 16.1
         },
         {
          "x": 89.3,
-         "y": 63.7
+         "y": 91.2
         },
         {
-         "x": 67.3,
-         "y": 90
+         "x": 11.8,
+         "y": 57.9
         },
         {
-         "x": 86.5,
-         "y": 89.6
+         "x": 45.4,
+         "y": 85.6
         },
         {
-         "x": 92.3,
-         "y": 42.1
+         "x": 92.5,
+         "y": 46.3
         },
         {
-         "x": 88.8,
-         "y": 34.1
+         "x": 31.9,
+         "y": 44.9
         },
         {
-         "x": 64.1,
-         "y": 13.3
+         "x": 72.1,
+         "y": 55.8
         },
         {
-         "x": 62.1,
-         "y": 53.5
+         "x": 56,
+         "y": 70.1
         },
         {
-         "x": 32.7,
-         "y": 19.2
+         "x": 66.3,
+         "y": 69.3
         },
         {
-         "x": 76.9,
-         "y": 31.8
+         "x": 46.8,
+         "y": 49.4
         },
         {
-         "x": 72.7,
-         "y": 15.4
+         "x": 9,
+         "y": 23.5
         },
         {
-         "x": 24.8,
-         "y": 79.8
+         "x": 22.1,
+         "y": 40.9
         },
         {
-         "x": 83.8,
+         "x": 77.9,
+         "y": 48
+        },
+        {
+         "x": 31.6,
+         "y": 23.9
+        },
+        {
+         "x": 36.8,
+         "y": 73.8
+        },
+        {
+         "x": 51.7,
+         "y": 9.5
+        },
+        {
+         "x": 64.8,
+         "y": 92.1
+        },
+        {
+         "x": 8.9,
+         "y": 69.5
+        },
+        {
+         "x": 34.2,
+         "y": 82.6
+        },
+        {
+         "x": 8.4,
+         "y": 12.8
+        },
+        {
+         "x": 87.5,
+         "y": 61.2
+        },
+        {
+         "x": 78.5,
+         "y": 81.5
+        },
+        {
+         "x": 90.5,
+         "y": 14.3
+        },
+        {
+         "x": 55.6,
+         "y": 90.7
+        },
+        {
+         "x": 22.2,
          "y": 21.7
         },
         {
-         "x": 60.2,
-         "y": 35.9
+         "x": 26.3,
+         "y": 9.2
         },
         {
-         "x": 73.7,
-         "y": 85.1
+         "x": 45.6,
+         "y": 75.1
         },
         {
-         "x": 61.9,
-         "y": 25.7
+         "x": 42.9,
+         "y": 27.8
         },
         {
-         "x": 77.8,
-         "y": 68.1
+         "x": 55.2,
+         "y": 58.2
         },
         {
-         "x": 11.5,
-         "y": 13.6
-        },
-        {
-         "x": 11.3,
-         "y": 49.2
-        },
-        {
-         "x": 46.9,
-         "y": 45.5
+         "x": 76.9,
+         "y": 6.5
         }
        ]
       },
@@ -8746,7 +8506,8 @@
        "1",
        "2",
        "3",
-       "4"
+       "4",
+       "5"
       ]
      }
     ]
@@ -8771,7 +8532,7 @@
      3
     ],
     "kind": "path",
-    "steps": 50,
+    "steps": 62,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_COLOR_MIX"
@@ -8822,7 +8583,7 @@
       ]
      },
      {
-      "step": 25,
+      "step": 31,
       "prompt": "Mix black paint with rainbow glitter.",
       "picture": {
        "swatch": {
@@ -8872,13 +8633,13 @@
       ]
      },
      {
-      "step": 50,
-      "prompt": "Mix viridian paint.",
+      "step": 62,
+      "prompt": "Mix heliotrope paint.",
       "picture": {
        "swatch": {
-        "color": "#398564"
+        "color": "#AE5DC2"
        },
-       "caption": "Viridian"
+       "caption": "Heliotrope"
       },
       "cards": [
        {
@@ -8891,8 +8652,7 @@
         "swatch": {
          "color": "#FFD800"
         },
-        "label": "Yellow",
-        "right": true
+        "label": "Yellow"
        },
        {
         "swatch": {
@@ -8916,15 +8676,16 @@
        },
        {
         "swatch": {
-         "color": "#659E3F"
+         "color": "#9558A9"
         },
-        "label": "Green"
+        "label": "Purple"
        },
        {
         "swatch": {
-         "color": "#784B38"
+         "color": "#D1137A"
         },
-        "label": "Brown"
+        "label": "Magenta",
+        "right": true
        },
        {
         "swatch": {
@@ -8948,7 +8709,7 @@
      2
     ],
     "kind": "path",
-    "steps": 20,
+    "steps": 25,
     "tasksPerLevel": 7,
     "mechanics": [
      "UI_GRID_CHOICE"
@@ -8995,82 +8756,80 @@
       ]
      },
      {
-      "step": 10,
-      "prompt": "Choose beige.",
+      "step": 13,
+      "prompt": "Choose dark brown.",
       "cards": [
        {
         "swatch": {
-         "color": "#fdba74"
+         "color": "#c4b5fd"
         }
        },
        {
         "swatch": {
-         "color": "#e7d3b1"
-        },
-        "right": true
-       },
-       {
-        "swatch": {
-         "color": "#166534"
-        }
-       },
-       {
-        "swatch": {
-         "color": "#fef08a"
-        }
-       },
-       {
-        "swatch": {
-         "color": "#f9a8d4"
+         "color": "#7f1d1d"
         }
        },
        {
         "swatch": {
          "color": "#f97316"
         }
-       }
-      ]
-     },
-     {
-      "step": 20,
-      "prompt": "Choose shiny purple.",
-      "cards": [
+       },
        {
         "swatch": {
-         "color": "#a855f7",
-         "shine": true
+         "color": "#92400e"
+        }
+       },
+       {
+        "swatch": {
+         "color": "#4a2511"
         },
         "right": true
        },
        {
         "swatch": {
-         "color": "#a5e3f7",
-         "shine": true
-        }
-       },
-       {
-        "swatch": {
-         "color": "#8b5cf6"
-        }
-       },
-       {
-        "swatch": {
-         "color": "#c0c6cf",
-         "shine": true
-        }
-       },
-       {
-        "swatch": {
-         "color": "#b4743a",
-         "shine": true
-        }
-       },
-       {
-        "swatch": {
-         "color": "#f472b6",
-         "shine": true
+         "color": "#111827"
         }
        }
+      ]
+     },
+     {
+      "step": 25,
+      "prompt": "What color is this?",
+      "picture": {
+       "swatch": {
+        "color": "#a855f7",
+        "shine": true
+       }
+      },
+      "cards": [
+       {
+        "label": "Shiny purple",
+        "right": true
+       },
+       {
+        "label": "Icy blue"
+       },
+       {
+        "label": "Silver"
+       },
+       {
+        "label": "Purple"
+       },
+       {
+        "label": "Bronze"
+       },
+       {
+        "label": "Shiny pink"
+       }
+      ],
+      "right": "Shiny purple",
+      "answers": [
+       "Shiny purple",
+       "Icy blue",
+       "Silver",
+       "Purple",
+       "Bronze",
+       "Shiny pink"
       ]
      }
     ]
@@ -9095,7 +8854,7 @@
      1
     ],
     "kind": "path",
-    "steps": 10,
+    "steps": 12,
     "tasksPerLevel": 10,
     "mechanics": [
      "UI_SORTER_BINS",
@@ -9138,11 +8897,45 @@
       ]
      },
      {
-      "step": 5,
-      "prompt": "Which month was before September?",
+      "step": 6,
+      "prompt": "Which month was before January?",
       "picture": {
-       "emoji": "🎒",
-       "caption": "September"
+       "emoji": "⛄",
+       "caption": "January"
+      },
+      "cards": [
+       {
+        "emoji": "🎄",
+        "label": "December",
+        "right": true
+       },
+       {
+        "emoji": "🍓",
+        "label": "June"
+       },
+       {
+        "emoji": "🌾",
+        "label": "August"
+       },
+       {
+        "emoji": "🌿",
+        "label": "May"
+       }
+      ],
+      "right": "🎄 December",
+      "answers": [
+       "🎄 December",
+       "🍓 June",
+       "🌾 August",
+       "🌿 May"
+      ]
+     },
+     {
+      "step": 12,
+      "prompt": "Which month does winter end with?",
+      "picture": {
+       "emoji": "❄️",
+       "caption": "Winter"
       },
       "cards": [
        {
@@ -9150,59 +8943,25 @@
         "label": "June"
        },
        {
-        "emoji": "🌿",
-        "label": "May"
+        "emoji": "🎄",
+        "label": "December"
        },
        {
         "emoji": "🌱",
         "label": "March"
        },
        {
-        "emoji": "🌾",
-        "label": "August",
+        "emoji": "🌨️",
+        "label": "February",
         "right": true
        }
       ],
-      "right": "🌾 August",
+      "right": "🌨️ February",
       "answers": [
        "🍓 June",
-       "🌿 May",
+       "🎄 December",
        "🌱 March",
-       "🌾 August"
-      ]
-     },
-     {
-      "step": 10,
-      "prompt": "Which month does spring end with?",
-      "picture": {
-       "emoji": "🌷",
-       "caption": "Spring"
-      },
-      "cards": [
-       {
-        "emoji": "🌾",
-        "label": "August"
-       },
-       {
-        "emoji": "🍂",
-        "label": "November"
-       },
-       {
-        "emoji": "🍁",
-        "label": "October"
-       },
-       {
-        "emoji": "🌿",
-        "label": "May",
-        "right": true
-       }
-      ],
-      "right": "🌿 May",
-      "answers": [
-       "🌾 August",
-       "🍂 November",
-       "🍁 October",
-       "🌿 May"
+       "🌨️ February"
       ]
      }
     ]

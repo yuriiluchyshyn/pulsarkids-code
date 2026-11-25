@@ -104,3 +104,57 @@ export interface PackMapPuzzle {
   own?: boolean;
   ownFacts?: number[];
 }
+
+/** A card of a board task as the code keeps it: its id and picture; its label is in the words. */
+export interface PackCard {
+  id: string;
+  emoji?: string;
+  /** An image id of the pack (`portrait_armstrong`), resolved by the game to a file of `public/`. */
+  img?: string;
+  /** A clue sealed in an envelope until it is tapped or the first hint opens it (UI_MYSTERY_CASE). */
+  sealed?: boolean;
+}
+
+/**
+ * A task of a pack that mixes boards (the history games, `docs/architecture/history-interactive-boards.md`):
+ * UI_GRID_CHOICE, UI_DRAG_MATCH, UI_CHRONO_SEQUENCE, UI_SORTER_BINS, UI_TILE_PUZZLE, UI_MYSTERY_CASE. The board's
+ * fields stand as the pack has them; every text is taken out and kept in the subject's JSON under
+ * `<game>.tasks.<id>`, by its path in the task (`prompt`, `caption`, `options[0].label`, `hints[2].text`, `ends`).
+ */
+export interface PackBoardTask {
+  id: string;
+  key: string;
+  level: number;
+  mechanic: string;
+  category?: string;
+  /** Asked only of a child of these countries (`TaskConfig.country`). */
+  only?: string[];
+  /** What each hint does on the board, rung by rung (`pulse:…`, `arrow:…`, `ghost:answer`, `narrow:4`), or nothing. */
+  board: (string | null)[];
+  // UI_TILE_PUZZLE
+  grid?: '2x2' | '3x2' | '3x3';
+  mode?: 'tray' | 'board_shuffle';
+  showOutlines?: boolean;
+  image?: string;
+  fallbackEmoji?: string;
+  initialOrder?: number[];
+  // UI_MYSTERY_CASE
+  caseTheme?: 'suitcase' | 'lab';
+  clues?: PackCard[];
+  // UI_GRID_CHOICE, UI_MYSTERY_CASE
+  options?: PackCard[];
+  correctId?: string;
+  // UI_DRAG_MATCH
+  items?: PackCard[];
+  slots?: PackCard[];
+  pairs?: Record<string, string>;
+  // UI_CHRONO_SEQUENCE
+  timelineTheme?: 'history_portal' | 'nature_cycle' | 'space_orbit';
+  cards?: PackCard[];
+  initial?: string[];
+  // UI_SORTER_BINS
+  item?: PackCard;
+  bins?: PackCard[];
+  correctBinId?: string;
+  ownFacts?: number[];
+}

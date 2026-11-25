@@ -54,7 +54,7 @@ const NEIGHBOURS = 4;
 /** A card's word longer than this is a sentence: such cards stand one to a row, as the game lists them. */
 const MAX_TILE_LABEL = 24;
 
-export type GamesPageKind = 'index' | 'galaxy' | 'game' | 'about' | 'guide' | 'sheets' | 'sheet' | 'faq';
+export type GamesPageKind = 'index' | 'galaxy' | 'game' | 'about' | 'contacts' | 'guide' | 'sheets' | 'sheet' | 'faq';
 
 export interface GamesPage {
   kind: GamesPageKind;

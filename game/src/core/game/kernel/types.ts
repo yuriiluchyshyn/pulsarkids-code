@@ -197,6 +197,8 @@ export interface GameTexts {
   intro?: string;
   /** The caption of the animated intro picture (`demo.caption`). */
   demoCaption?: string;
+  /** The card's name for a child of each country (`SubCategory.countryTitle`), in this language. */
+  countryTitle?: Partial<Record<string, string>>;
 }
 
 /** The words of a module's cards in a language: `texts.en`, `texts.pl`. */
@@ -208,6 +210,20 @@ export interface ModuleTexts {
   /** The names of the sets its games come in, by group id. */
   groups?: Record<string, string>;
 }
+
+/**
+ * A game's card as a child of `country` sees it: its name for that country (`countryTitle`), or null when the game
+ * has no content for it (`countries`). `country` is the child's (`settings.country ?? parentCountry`).
+ */
+export function subFor<S extends Pick<SubCategory, 'label' | 'countryTitle' | 'countries'>>(sub: S, country: string | null | undefined): S | null {
+  const code = country?.toLowerCase();
+  if (sub.countries && (!code || !sub.countries.includes(code))) return null;
+  const title = code ? sub.countryTitle?.[code] : undefined;
+  return title && title !== sub.label ? { ...sub, label: title } : sub;
+}
+/** The card's name for a child of `country`, wherever it is shown (the cabinet, the path, the game's screen). */
+export const titleFor = (sub: Pick<SubCategory, 'label' | 'countryTitle'>, country: string | null | undefined): string =>
+  (country ? sub.countryTitle?.[country.toLowerCase()] : undefined) ?? sub.label;
 
 /** Is this game's content there in `lang`? */
 export const speaks = (sub: Pick<SubCategory, 'langs'>, lang: LangCode): boolean => (sub.langs ?? [DEFAULT_LANG]).includes(lang);
@@ -272,6 +288,17 @@ export interface SubCategory {
   tasksPerLevel: number;
   /** UI template(s) the game is built on. */
   mechanics?: MechanicsType | MechanicsType[];
+  /**
+   * The card's name by the child's country (`TaskConfig.country`, lower case: `ua`, `pl`) — «Видатні Постаті
+   * України», «… Польщі» (`docs/architecture/child-country-game-filtering.md`). `label` is the name for a country
+   * not listed. Read through `subFor(sub, country)`.
+   */
+  countryTitle?: Partial<Record<string, string>>;
+  /**
+   * The countries the game has content for. A child of another country, or of none known, is not shown the card
+   * (`subFor` gives null); its address still opens. Absent: every country.
+   */
+  countries?: readonly string[];
   /**
    * How many answers a tap-the-answer board leaves on the LAST rung of a task's ladder of hints (the right one among
    * them) — the earlier rungs never take any away (`ПРАВИЛА_ІГОР.md` §4). Absent: every answer stays. A task that

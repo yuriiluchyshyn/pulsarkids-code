@@ -1,4 +1,5 @@
 import type { SubCategory } from '@/core/game/kernel/types';
+import { contentStepFor, pathLengthFor } from '@/core/game/engine/recall';
 
 /**
  * The learning "path" — a Duolingo-style ladder of difficulty steps. Each
@@ -13,10 +14,26 @@ export const DEFAULT_STEPS = 30;
 /** Absolute ceiling (used to clamp parent-entered milestone steps). */
 export const MAX_STEPS = 300;
 
-/** Steps for a given adventure. A free-play game has no ladder — one "step". */
-export function subSteps(sub: Pick<SubCategory, 'steps' | 'progression'>): number {
+/** Learning steps of an adventure as its game is written (`SubCategory.steps`): what its task generators know. */
+export function contentSteps(sub: Pick<SubCategory, 'steps' | 'progression'>): number {
   if (sub.progression === 'free') return 1;
   return sub.steps ?? DEFAULT_STEPS;
+}
+
+/**
+ * Levels of an adventure's path: its learning steps with a checkpoint after every four (`core/game/engine/recall`,
+ * `docs/architecture/checkpoint-review-levels.md`) — 200 learning steps are 250 levels. A free-play game has no
+ * ladder — one "step". Every step stored, shown or handed around outside the task generators is a level of this path.
+ */
+export function subSteps(sub: Pick<SubCategory, 'steps' | 'progression'>): number {
+  if (sub.progression === 'free') return 1;
+  return pathLengthFor(contentSteps(sub));
+}
+
+/** The learning step a level of the path plays (what `pool`, `generateTask` and `introFor` are given). */
+export function taskStepOf(sub: Pick<SubCategory, 'steps' | 'progression'>, step: number): number {
+  if (sub.progression === 'free') return step;
+  return Math.min(contentSteps(sub), contentStepFor(step));
 }
 
 /** Storage key for a sub-category's path progress. */
@@ -56,3 +73,9 @@ export function reachedStep(progress: Readonly<Record<string, number>>, moduleId
 export function clampStep(step: number, max: number = MAX_STEPS): number {
   return Math.min(max, Math.max(1, Math.round(step || 1)));
 }
+
+/**
+ * Marks a save whose path steps are levels of a path with checkpoints (every fifth level, since 25 November 2026).
+ * A save without it counted learning steps; the store moves them once (`withCheckpoints` in `useGameStore`).
+ */
+export const CHECKPOINTS_KEY = 'path:checkpoints';

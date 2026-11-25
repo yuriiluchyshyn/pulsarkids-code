@@ -1,6 +1,5 @@
 package com.pulsarkids.api.service;
 
-import com.pulsarkids.api.core.Billing;
 import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Consoles;
 import com.pulsarkids.api.core.Json;
@@ -10,8 +9,6 @@ import com.pulsarkids.api.core.ScreenTime;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.repo.ChildRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
-import com.pulsarkids.api.mail.model.MailKind;
-import com.pulsarkids.api.mail.service.MailSender;
 import com.pulsarkids.api.model.Access;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingMode;
@@ -23,7 +20,6 @@ import com.pulsarkids.api.model.GiftSource;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.PlanKind;
 import com.pulsarkids.api.model.PromoReward;
-import com.pulsarkids.api.model.Text;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.web.HttpError;
 import com.stripe.exception.CardException;
@@ -57,9 +53,6 @@ import com.stripe.param.SubscriptionRetrieveParams;
 import com.stripe.param.SubscriptionUpdateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
-import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -132,9 +125,7 @@ public class SubscriptionService implements PlanPerks {
   private final BillingService billing;
   private final MarketingService marketing;
   private final SchemaService schema;
-  private final Messages messages;
   private final TransactionTemplate tx;
-  private final MailSender mailer;
 
   // ---------------------------------------------------------------------------
   // What an account has — read from Stripe
@@ -871,27 +862,7 @@ public class SubscriptionService implements PlanPerks {
     forget(quoted.plan().customerId());
     Invoice invoice = updated.getLatestInvoiceObject();
     long charged = quoted.quote().trialing() || invoice == null || invoice.getAmountPaid() == null ? 0 : invoice.getAmountPaid();
-    mailChildrenAdded(parentId, add, quoted.quote(), charged, invoice, lang);
     return new ChildrenAdded(charged, quoted.quote().currency());
-  }
-
-  /** The letter about the children added; a letter that cannot go never undoes the payment. */
-  private void mailChildrenAdded(int parentId, int add, ChildrenQuote quote, long charged, Invoice invoice, Lang lang) {
-    try {
-      Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
-      if (parent == null || parent.getEmail() == null || parent.getEmail().isBlank()) return;
-      Instant next = quote.nextCharge();
-      String date = next == null ? "—" : DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(lang.locale()).withZone(ZoneOffset.UTC).format(next);
-      String children = String.valueOf(quote.childrenAfter());
-      String link = invoice == null || invoice.getHostedInvoiceUrl() == null ? "—" : invoice.getHostedInvoiceUrl();
-      String subject = messages.of(Text.MAIL_CHILDREN_SUBJECT, lang);
-      String body = charged > 0
-          ? messages.of(Text.MAIL_CHILDREN_BODY, lang, String.valueOf(add), children, Billing.formatAmount(charged, quote.currency(), lang), link, date)
-          : messages.of(Text.MAIL_CHILDREN_BODY_TRIAL, lang, String.valueOf(add), children, "", "", date);
-      mailer.send(MailSender.Outgoing.toFamily(MailKind.BILLING, parent.getEmail(), subject, body));
-    } catch (Exception err) {
-      log.error("[billing] letter about the children of account {} not sent: {}", parentId, err.getMessage());
-    }
   }
 
   /**

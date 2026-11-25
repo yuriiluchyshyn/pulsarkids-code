@@ -7,7 +7,7 @@
 - Тут лише те, за чим проєкт працює зараз. Поза ним лишаються історія (`docs/archive/`), неопрацьовані й відкладені документи (`docs/inbox/`, `docs/future/`) і дані сервера (`docs/env-aws-prod/`).
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `new`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
-- Версія вмісту: `04623bdb1eef`.
+- Версія вмісту: `448f1c7053f9`.
 - Документ розбито на 2 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини.
 
 ## Зміст
@@ -20,17 +20,20 @@
   - `docs/product/voice-guide.md`
 - **Правила всіх ігор** — 1
   - `docs/games/implemented/ПРАВИЛА_ІГОР.md`
-- **Архітектура: технічні рішення** — 20
+- **Архітектура: технічні рішення** — 23
   - `docs/architecture/README.md`
   - `docs/architecture/account-erasure.md`
   - `docs/architecture/backups.md`
+  - `docs/architecture/checkpoint-review-levels.md`
   - `docs/architecture/child-avatar.md`
+  - `docs/architecture/child-country-game-filtering.md`
   - `docs/architecture/child-country.md`
   - `docs/architecture/docs-sync.md`
   - `docs/architecture/emails.md`
   - `docs/architecture/environment.md`
   - `docs/architecture/game-screen.md`
   - `docs/architecture/globe.md`
+  - `docs/architecture/history-interactive-boards.md`
   - `docs/architecture/infrastructure.md`
   - `docs/architecture/modules.md`
   - `docs/architecture/portals.md`
@@ -55,7 +58,7 @@
   - `docs/architecture/website-code-implementation/analytics.md`
   - `docs/architecture/website-code-implementation/pulsar_kids_sso_gemini_adaptation.md`
   - `docs/architecture/website-code-implementation/site-structure.md`
-- **Ігри** — 29
+- **Ігри** — 30
   - `docs/games/implemented/історія.md`
   - `docs/games/implemented/math_compare.md`
   - `docs/games/implemented/аватари/README.md`
@@ -75,6 +78,7 @@
   - `docs/games/implemented/змішувач_кольорів/кольори_за_складністю.md`
   - `docs/games/implemented/змішувач_кольорів/art_color_mixer.md`
   - `docs/games/implemented/зоряна_стежка/math_star_path.md`
+  - `docs/games/implemented/історія/README.md`
   - `docs/games/implemented/космічний_навігатор/README.md`
   - `docs/games/implemented/котра_година/Котра година.md`
   - `docs/games/implemented/магазин/math_shop_money.md`
@@ -87,18 +91,19 @@
   - `docs/games/implemented/читайко/README.md`
 - **Бізнес-специфікації (Gherkin)** — 7
   - `docs/specs/README.md`
-  - `docs/specs/features/billing-notices.feature`
   - `docs/specs/features/first-child-wizard.feature`
   - `docs/specs/features/founders.feature`
   - `docs/specs/features/promo-codes.feature`
   - `docs/specs/features/subscription-cancel.feature`
   - `docs/specs/features/trial-after-signup.feature`
-- **Тест-кейси** — 28
+  - `docs/specs/features/games/history_250_upgrade.feature`
+- **Тест-кейси** — 31
   - `docs/test-cases/README.md`
   - `docs/test-cases/games/astro_space_navigator.md`
   - `docs/test-cases/games/geo_continent_puzzle.md`
   - `docs/test-cases/games/geo_flags_quiz.md`
   - `docs/test-cases/games/geo_oceans.md`
+  - `docs/test-cases/games/history.md`
   - `docs/test-cases/games/language_reading.md`
   - `docs/test-cases/games/math_shop_money.md`
   - `docs/test-cases/games/observation_weather.md`
@@ -112,6 +117,7 @@
   - `docs/test-cases/parents/promo-codes.md`
   - `docs/test-cases/platform/availability.md`
   - `docs/test-cases/platform/avatar.md`
+  - `docs/test-cases/platform/checkpoints.md`
   - `docs/test-cases/platform/friend-gifts.md`
   - `docs/test-cases/platform/game-screen.md`
   - `docs/test-cases/platform/hub.md`
@@ -119,6 +125,7 @@
   - `docs/test-cases/platform/portals.md`
   - `docs/test-cases/platform/tap-to-read.md`
   - `docs/test-cases/platform/timeline.md`
+  - `docs/test-cases/site/consent.md`
   - `docs/test-cases/site/faq-header-footer.md`
   - `docs/test-cases/site/language-pricing-links.md`
   - `docs/test-cases/site/worksheets-gate.md`
@@ -1378,7 +1385,21 @@ public class SubscriptionSyncService {
   в рівні ще немає.
 - **Вільна гра** (без рівнів) повторення не має — завдання випадкові по колу.
 
-У паспорті гри це записується так: `tasksPerLevel: 10 (5 нових + 5 повторення), вікно повторення: 5 — по одному з кожного рівня`.
+##### 1а. Кожен 5-й рівень — контрольний рівень закріплення
+
+На шляху кожної гри-шляху рівні **5, 10, 15, 20, …** — **контрольні**: **0 нових + 10 завдань на повторення**
+(у рівні з 5 завдань — 0 + 5), **випадково** з усіх попередніх **навчальних** рівнів, без однакового запитання двічі.
+Перед рівнем звучить «Рівень закріплення: пригадаймо вивчене!», на карті шляху він має окрему іконку (стрілки по колу
+навколо зірочки й пунктирне коло, `data-checkpoint="true"`).
+
+- Нове вчать **4 рівні з кожних 5**. Гра пишеться навчальними кроками (`steps`), а шлях дитини довший:
+  **N навчальних кроків → N + ⌊N/4⌋ рівнів** (200 → 250, 100 → 125, 50 → 62). Рівень 6 грає 5-й навчальний крок,
+  рівень 10 (контрольний) повторює кроки 1–8.
+- Звичайний рівень повторює так, як у правилі 1 вище: по одному з кожного з п’яти попередніх **навчальних** кроків.
+- Вільна гра контрольних рівнів не має.
+- Як це зроблено в коді — `docs/architecture/checkpoint-review-levels.md`.
+
+У паспорті гри це записується так: `tasksPerLevel: 10 (5 нових + 5 повторення; кожен 5-й рівень — 0 нових + 10 повторень), вікно повторення: 5 — по одному з кожного рівня`, а `рівнів (steps)` — **навчальні** кроки (шлях покаже N + ⌊N/4⌋).
 
 #### 2. Складність росте плавно
 
@@ -1479,6 +1500,9 @@ public class SubscriptionSyncService {
 | [`speech-reading.md`](speech-reading.md) | Читання вголос: запис голосу, розпізнавання Google, оцінка прочитаного, дозвіл батьків на мікрофон і приватність |
 | [`globe.md`](globe.md) | 3D-глобус: проєкція без бібліотек, дотик до води, підказки на глобусі, дані Natural Earth |
 | [`child-country.md`](child-country.md) | Країна дитини: з геолокації батьків або обрана в кабінеті; що від неї залежить у іграх |
+| [`child-country-game-filtering.md`](child-country-game-filtering.md) | Ігри за країною дитини: `only`, свої — раніше, назва й видимість картки (`countryTitle`, `countries`); історія — 4 ігри замість 6, перенесення прогресу |
+| [`checkpoint-review-levels.md`](checkpoint-review-levels.md) | Контрольні рівні: кожен 5-й рівень шляху — 0 нових + 10 випадкових повторень, іконка на шляху, навчальні кроки й рівні (N → N + ⌊N/4⌋), перенесення збережень |
+| [`history-interactive-boards.md`](history-interactive-boards.md) | Дошки `UI_TILE_PUZZLE` (фігурний пазл: лоток або поле зі злипанням) і `UI_MYSTERY_CASE` (детективна валіза); паки, що змішують дошки |
 | [`child-avatar.md`](child-avatar.md) | Аватар дитини: шість намальованих героїв її статі, вибір у шторці профілю |
 | [`voice-ui.md`](voice-ui.md) | Озвучення інтерфейсу: текст без дії читається тапом, кнопка з текстом має 🔊; вимикачі батьків |
 | [`emails.md`](emails.md) | Модуль листів: черга в базі → Resend, щотижневий дайджест у п'ятницю ввечері, «Розсилка» й відписка, SPF/DKIM/DMARC, логотип відправника (акаунт Google на `hello@`; BIMI — ні) |
@@ -1660,6 +1684,101 @@ createdb pulsar_restore && pg_restore --no-owner -d pulsar_restore pulsar.dump
 `scripts/aws/server-setup.sh` ставить ще й нічний `pg_dump` на сам сервер (`/var/backups/pulsar`, 14 днів, таймер `pulsar-db-backup.timer`). 2026-11-23 з'ясувалося, що таймер **не ввімкнений**: setup вмикає його, лише коли база вже є, а запускали його до перенесення бази. Бекапи на Диск від нього не залежать. Увімкнути — повторний `scripts/aws/deploy.sh prod setup` (безпечний) — рішення власника; копії на тому самому диску від загибелі диска все одно не рятують.
 
 
+## 📄 docs/architecture/checkpoint-review-levels.md
+
+### Контрольні рівні закріплення (кожен 5-й рівень шляху)
+
+Кожен 5-й рівень гри-шляху (5, 10, 15, …) — **контрольний**: нічого нового, **10 завдань на повторення** (у рівні з
+5 завдань — 5), випадково з усіх попередніх навчальних рівнів. Рішення власника 2026-11-25, для **всіх** ігор-шляхів.
+Правило для дітей і авторів ігор — `docs/games/implemented/ПРАВИЛА_ІГОР.md` §1а; як воно в коді — `game-code-implementation/level-design.md` §2а.
+
+#### Навіщо
+
+Звичайний рівень — 5 нових + 5 повторення з п’яти попередніх кроків (правило 1). Контрольний рівень раз на п’ять
+рівнів повертає дитину до **всього** пройденого, а не лише до останніх кроків, і показує батькам і дитині: тут
+закріплюємо вивчене.
+
+#### Як влаштовано
+
+**Навчальні кроки і рівні шляху.** Гра пишеться навчальними кроками — `SubCategory.steps`; їх знають `pool(step)`,
+генератори завдань і `introFor`. Шлях дитини має після кожних чотирьох навчальних кроків контрольний рівень:
+
+```
+рівень:          1 2 3 4 [5] 6 7 8 9 [10] 11 …  249 [250]
+навчальний крок: 1 2 3 4  4  5 6 7 8   8   9 …  200  200
+```
+
+`N` навчальних кроків → `N + ⌊N/4⌋` рівнів. Функції — у `game/src/core/game/engine/recall.ts`:
+
+| Функція | Що робить |
+| --- | --- |
+| `CHECKPOINT_EVERY = 5` | кожен 5-й рівень |
+| `isCheckpointStep(level)` | контрольний рівень чи ні |
+| `contentStepFor(level)` | навчальний крок рівня (`level − ⌊level/5⌋`); контрольний — останній навчальний перед ним |
+| `pathLengthFor(steps)` | довжина шляху (`steps + ⌊steps/4⌋`) |
+| `pathStepOfContent(step)` | рівень, що грає навчальний крок `step` (`step + ⌊(step−1)/4⌋`) — для перенесення старих збережень |
+| `checkpointSteps(level, n)` | навчальні кроки перед контрольним рівнем, кожен раз, у випадковому порядку, не більше `n` |
+
+**Де що рахується.**
+
+- `subSteps(sub)` (`core/child/progress/path.ts`) — довжина **шляху**. Нею користуються стор (`advanceStep`, `setStep`),
+  «Мій шлях» (`PathModal`), кабінет батьків, подарунки й скрині (`pathStops`), ключі й мешканці (`world.ts`),
+  каталог сайту (`game/scripts/catalog.mjs` — `steps` у `packages/catalog/src/<мова>.json`).
+- `contentSteps(sub)` — навчальні кроки; `taskStepOf(sub, level)` — навчальний крок рівня. Їх беруть `useGameSession`
+  (що давати генераторам), `useTaskIntro` (`getIntro`), адмінка ігор (`GamesPage`).
+- `drawCandidates(module, base, count, recall, langs, endless?, checkpointAt?)` (`components/game/useGameSession.ts`):
+  з `checkpointAt` збирає контрольний рівень `checkpointLevel` — з кожного кроку `checkpointSteps` по одному завданню
+  (перше з `buildLevel(крок, 2)` — нове того кроку, або `generateTask`), без повторів `taskKey`; коли кроків позаду
+  менше, ніж місць, проходить їх ще раз. Завдання, яке рівень додає після помилки чи простою, теж береться з кроків позаду.
+- Рівень «Майстер» (шлях пройдено) бере завдання з усіх навчальних кроків, як і раніше.
+- Пріоритету завданням, у яких дитина помилялася, рушій поки не дає: історії помилок за завданням немає. Вибір рівномірний.
+
+**Що бачить дитина.** На карті шляху контрольний рівень має пунктирне коло і значок у правому верхньому куті —
+дві стрілки по колу навколо зірочки (SVG `CheckpointMark` у `PathModal.tsx`), атрибут `data-checkpoint="true"`,
+у `aria-label` — «(рівень закріплення)». Перед рівнем звучить і показується `game.checkpoint.intro`
+(«Рівень закріплення: пригадаймо вивчене!…», `useTaskIntro`), трьома мовами в `game/src/locales/app/<мова>/common.json`.
+Подарунки 🎀/🎁 на кожному 5-му рівні лишились: контрольний рівень — і нагорода.
+
+#### Перенесення збережень
+
+До 25.11.2026 крок у сторі був навчальним кроком. `withCheckpoints` (`core/child/store/useGameStore.ts`) один раз на
+збереження (позначка `path:checkpoints` у `progress`, на сервері — рядок `wk_child_progress` `path`/`checkpoints`)
+переносить кожен крок гри-шляху і `#best` на `pathStepOfContent(крок)` (12 → 14): нічого вивченого не стає «новим»
+і нічого нового не пропускається. Пройдений шлях (`#done`) лишається пройденим — крок стає останнім рівнем; для ігор,
+чий вміст виріс (історія, 25.11.2026), позначку `#done` знято. Нова дитина і скинутий прогрес позначку мають одразу.
+
+Наслідок: у щотижневому листі батькам за тиждень переходу кроки «виростуть» на чверть (`DigestService` рахує різницю кроків).
+
+#### Довжина шляхів (25.11.2026)
+
+| Гра | Навчальних кроків | Рівнів |
+| --- | --- | --- |
+| `math:add`, `math:sub`, `math:geometry`, `math:maze`, `math:star_path`, `geography:oceans`, `astronomy:constellations` | 200 | 250 |
+| `math:mixed`, `math:balance` | 240 | 300 |
+| `geography:flags` | 210 | 262 |
+| `language:reading` | 140 | 175 |
+| `math:fractions` | 120 | 150 |
+| `math:mul`, `math:div` | 118 | 147 |
+| `math:compare` | 100 | 125 |
+| `math:shop` | 60 | 75 |
+| 50-крокові ігри (мова, логіка, географія, `ecology:why`, `art:mixer`, `math:word_problems`) | 50 | 62 |
+| `astronomy:planets` | 30 | 37 |
+| `history:world_figures` | 80 | 100 |
+| `history:inventions` | 61 | 76 |
+| `art:colors` | 20 | 25 |
+| `history:home_figures` | 21 | 26 |
+| `logic:patterns`, `logic:shadows`, `logic:mirror`, `nature:seasons` | 10 | 12 |
+| `history:home_inventions` | 8 | 10 |
+
+#### Перевірки
+
+- `game/tests/checkpoints.test.ts` — формули, перенесення, вибір кроків.
+- `npm run check:content` — кожен контрольний рівень кожної гри-шляху (дитина України, Польщі, без країни): без
+  однакових запитань, не менше трьох завдань.
+- Тест-кейси: `docs/test-cases/games/history.md` (TC-HIST-002, TC-HIST-010), `docs/test-cases/platform/checkpoints.md`.
+- Бізнес-специфікація: `docs/specs/features/games/history_250_upgrade.feature`.
+
+
 ## 📄 docs/architecture/child-avatar.md
 
 ### Аватар дитини
@@ -1676,6 +1795,59 @@ createdb pulsar_restore && pg_restore --no-owner -d pulsar_restore pulsar.dump
 Тест-кейси: `docs/test-cases/platform/avatar.md`
 
 
+## 📄 docs/architecture/child-country-game-filtering.md
+
+### Ігри за країною дитини
+
+Як гра бере вміст і назву від країни дитини (2026-11-25). Звідки береться сама країна — `child-country.md`:
+країна родини (`wk_parents.country`, за IP при реєстрації) або дитини в кабінеті (`wk_child_settings.country`,
+«Як у родини» — `null`). У грі це `TaskConfig.country` = `settings.country ?? parentCountry`, малими (`ua`, `pl`).
+
+#### Три способи
+
+1. **Окремий вміст країни (`only`).** Завдання чи елемент — лише для дитини названих країн. Пак: `"only": ["ua"]`
+   (`PackBoardTask.only`, перевіряє `pack.mjs`: `ua`, `pl`, `us`, `ca`); у коді — `forCountry(task, country)`
+   (`games/history/boards.ts`), у «Водоймах» — `GlobeTask.only`.
+2. **Свої — раніше (`levelOverrides`, порядок).** Спільний пул світу, але знайоме дитині з’являється на перших
+   кроках. «Водойми» — `GlobeTask.levelOverrides[країна]`; історія — порядок `order(country)`: свої постаті чи
+   винаходи йдуть одна на кожні дві світові (`homeFirst` у `games/history/tasks.ts`), решта — після.
+3. **Картка країни (`countryTitle`, `countries`).** `SubCategory.countryTitle` — назва картки для країни
+   («Видатні Постаті України» / «… Польщі»), мовами — у `GameTexts.countryTitle` (`ModuleRegistry` бере їх з
+   `texts[мова]`). `SubCategory.countries` — країни, для яких у гри є вміст: дитині іншої країни чи без країни картку
+   не показано. Читається через `subFor(sub, country)` і `titleFor(sub, country)` (`core/game/kernel/types.ts`): хаб
+   (`buildCatalog(lang, country)` у `components/hub/catalog.ts` → `HubPage`), «Мій шлях», екран гри (`GamePage`), кабінет
+   батьків (рядки ігор). Пряма адреса гри відкривається для будь-якої країни (тоді гра бере запасний пул).
+
+Батьки змінили країну дитини — хаб одразу показує інші назви й картки, наступний рівень складається для нової країни.
+
+#### Історія (25.11.2026)
+
+Замість шести карток країн — чотири: `world_figures`, `inventions` (спосіб 2) і `home_figures`, `home_inventions`
+(способи 1 і 3, `countries: HOME_COUNTRIES` = `ua`, `pl`, `us`, `ca`). Пули: Україна — `UA_FIGURES`, `UA_INVENTIONS`;
+Польща — `PL_FIGURES`, `PL_INVENTIONS`; США й Канада — лише завдання паків з `only: ["us"]` / `["ca"]`
+(`FIGURE_PACK_COUNTRIES`, `INVENTION_PACK_COUNTRIES` у `tasks.ts`: країна, що має завдання пака й не має пулу в коді,
+грає пак без запасних світових постатей). Країна потрапляє в `HOME_COUNTRIES`, коли має вміст обох ігор країни.
+Дитині іншої країни картки не показано.
+Подробиці гри — `docs/games/implemented/історія/README.md`.
+
+**Перенесення прогресу** (`MOVED_GAMES` у `core/child/store/useGameStore.ts`): `history:ua_figures`, `history:pl_figures`
+→ `history:home_figures` (крок — більший з двох; польський 13-кроковий шлях стиснуто до 10), `history:ua_inventions`,
+`history:pl_inventions` → `history:home_inventions` (10 → 8); приховані батьками ігри — так само. Старі сторінки сайту
+`/games/history/ua-figures/`, `pl-figures/` → 301 на `/games/history/home-figures/`, `…-inventions/` →
+`home-inventions/` (`scripts/aws/Caddyfile`). Сторінки сайту ігор країни показують приклади Польщі на польських сторінках
+і України на решті (`game/scripts/catalog.mjs`).
+
+#### Нова гра
+
+Скіли `game-task-pack` (питання 9 інтерв’ю: чи прив’язувати гру до країни і як) і `game-implementation` (перевірка
+`країна / локація:` паспорта) — `.claude/skills/`. `npm run check:content` грає кожен крок для дитини України, Польщі й без країни.
+
+#### Перевірки
+
+- Тест-кейси: `docs/test-cases/games/history.md` (TC-HIST-009), `docs/test-cases/parents/…` (країна дитини — TC-CABINET-013).
+- Бізнес-специфікація: `docs/specs/features/games/history_250_upgrade.feature`.
+
+
 ## 📄 docs/architecture/child-country.md
 
 ### Країна дитини
@@ -1687,7 +1859,9 @@ createdb pulsar_restore && pg_restore --no-owner -d pulsar_restore pulsar.dump
 - **У грі** — `TaskConfig.country` = країна дитини або батьків (`useGameSession`); однакова для завдання мовою екрана й мовою голосу (тому не мова й не валюта).
 - `check:content` проганяє кожен крок ще й як для дитини з України та з Польщі.
 
-Тест-кейси: `docs/test-cases/parents/cabinet.md` (TC-CABINET-013), `games/geo_oceans.md` (TC-OCEANS-004).
+- **Ігри країни** — історія має картки «Видатні Постаті/Винаходи {Країна}» і бере свої постаті раніше у світових іграх: `child-country-game-filtering.md`.
+
+Тест-кейси: `docs/test-cases/parents/cabinet.md` (TC-CABINET-013), `games/geo_oceans.md` (TC-OCEANS-004), `games/history.md` (TC-HIST-009).
 
 
 ## 📄 docs/architecture/docs-sync.md
@@ -1825,7 +1999,9 @@ NotebookLM і Gemini працюють під **другим** акаунтом. 
 
 ### Листи: черга, щотижневий дайджест, підписки
 
-Модуль листів API — `api/src/main/java/com/pulsarkids/api/mail/` — окремий пакет зі своїми адресами, правилами, таблицями й планувальником. **Кожен** лист Pulsar Kids іде через нього: дайджести й запрошення — через чергу, решта (рахунки, листи з сайту власнику, відповіді) — одразу через `MailSender`. Усі записуються в журнал листування, і разом із вхідними листами на `hello@` власник бачить їх в адмінці «📬 Пошта».
+**Правило (власник, 2026-11-25):** листи, які вміє надсилати сервіс, яким ми користуємося, надсилає він — оплата → Stripe, вхід → Auth0; наш модуль — лише для листів, яких жоден сервіс не вміє.
+
+Модуль листів API — `api/src/main/java/com/pulsarkids/api/mail/` — окремий пакет зі своїми адресами, правилами, таблицями й планувальником. **Кожен наш** лист іде через нього: дайджести й запрошення — через чергу, решта (листи з сайту власнику, відповіді) — одразу через `MailSender`. Листи про оплату (квитанції, невдале поновлення, 3-D Secure, кінець тріалу) з 2026-11-25 шле Stripe, не цей модуль (`api-code-implementation/billing.md`, «Листи про оплату»). Усі записуються в журнал листування, і разом із вхідними листами на `hello@` власник бачить їх в адмінці «📬 Пошта».
 
 #### Відправник
 
@@ -2141,6 +2317,93 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 #### Тест-кейси
 
 `docs/test-cases/games/geo_oceans.md`
+
+
+## 📄 docs/architecture/history-interactive-boards.md
+
+### Інтерактивні дошки: фігурний пазл і детективна валіза
+
+Дві спільні дошки (`game/src/components/templates/`), зроблені для історії (2026-11-25), але придатні для будь-якої
+галактики: гра — це дані, жодна гра не має власних екранів. Ігри історії, що на них грають, —
+`docs/games/implemented/історія/README.md`. Як гра підключає дошку — `game-code-implementation/game-authoring-guide.md`.
+
+#### UI_TILE_PUZZLE — фігурний пазл
+
+`Mechanics.TilePuzzle`, пейлоад `TilePuzzlePayload` (`core/game/templates/types.ts`), дошка `TilePuzzleLayout.tsx`
+(+ `TilePuzzle.module.css`), геометрія — `core/game/templates/jigsaw.ts` (чиста, без `@/`, під `node --test`).
+
+| Поле | Що |
+| --- | --- |
+| `grid` | `2x2` (4 деталі), `3x2` (6), `3x3` (9) |
+| `mode` | `tray` — рамка зверху, деталі в лотку знизу; `board_shuffle` — одне велике поле |
+| `showOutlines` | контури деталей на рамці (або посередині поля) |
+| `picture` | `Card`: `image` (квадратний WebP із `public/`), `emoji` (якщо картинки нема або не завантажилась), `label` — назва |
+| `initialOrder` | початковий порядок деталей; порожній — перемішується з `seed`, ніколи не зібраний (`startOrder`) |
+| `seed` | вирізає ті самі деталі в кожній мові (`seedOf(key)`) |
+| `boards` | що робить кожна сходинка підказки: `pulse:tile_n`, `arrow:tile_n->slot_n`, `ghost:answer` |
+
+**Деталі.** `jigsawCut(grid, cell, seed)` для кожного внутрішнього краю обирає, в який бік вушко (`right`, `down`: ±1);
+`piecePath` — замкнений SVG-контур деталі в одиницях картинки: вушко й виїмка — дві кубічні криві Безьє, висота
+вушка — 24 % сторони (`TAB`), зовнішній край прямий. Картинка одна на завдання (`<defs>`), кожна деталь — `<use>`
+з `<clipPath>` своєї форми й світла фаска по краю. Розмір деталі: 108 (2×2), 84 (3×2), 72 (3×3) — рамка ≈ 216×216
+або 252×168.
+
+**`tray`.** Деталь перетягують у рамку або торкаються деталі, потім місця (`useDragDrop`). Своя деталь стає з клацанням
+(`SND_DROP_SLOT`); чужа м’яко повертається в лоток і рахується як помилка для підказок — без червоного й без штрафу.
+Лоток — `CardRows`: 2 + 2, 3 + 3, 3 + 3 + 3. Ціла — коли кожне місце має свою деталь (`isTrayDone`).
+
+**`board_shuffle`.** Поле 358×430 (на весь телефон 390 px, без прокрутки), деталі лежать сіткою з невеликим зсувом.
+Кожна група деталей має `origin` — де був би лівий верхній кут цілої картинки; деталь лежить у `origin + homeOf(деталь)`.
+Тож дві групи складені правильно саме тоді, коли їхні `origin` збігаються: `snapGroups` після відпускання об’єднує
+групу з кожною, що має сусідню деталь і `origin` ближче ніж `SNAP = 18`, і далі ланцюжком. Група рухається разом,
+не виходить за борт поля (`clampOrigin`); шов щойно злиплих деталей на мить світиться золотим. Помилки на полі
+неможливі, тож підказки відкриває довга тиша (`hintsOnIdle`). Ціла — коли лишилась одна група; її ставить у центр.
+
+**Підказки** (`boards` за `hintRung`): 1 — деталь світиться (`pulse`); 2 — у лотку світяться деталь і її місце, на полі —
+дві сусідні деталі різних груп (`arrow`); 3 — бліда ціла картинка (`opacity 0.28`) і контури (`ghost:answer`).
+
+**Після складання** назва картинки — `outro` завдання: оболонка показує й читає її (фактів цікавинок пазл не має).
+
+#### UI_MYSTERY_CASE — детективна валіза
+
+`Mechanics.MysteryCase`, `MysteryCasePayload`, дошка `MysteryCaseLayout.tsx` (+ `MysteryCase.module.css`).
+
+| Поле | Що |
+| --- | --- |
+| `caseTheme` | `suitcase` — тепла шкіряна валіза; `lab` — індиго-бірюзовий стіл лабораторії |
+| `clues` | рівно 3 докази (`MysteryClue` = `Card` + `sealed`) |
+| `options` | відповіді (9, сітка 3 × 3) |
+| `correctId` | правильна |
+| `boards` | `pulse:clue_1`, `pulse:clue_2,clue_3`, `narrow:4` |
+
+Докази — один ряд `CardRows` (3 в ряд і на 360 px), у кожного 🔊 (`SpeakButton`): читає назву доказу, відповіддю не
+рахується. Доказ `sealed` — конверт зі знаком питання; відкривається дотиком або першою сходинкою підказки.
+Відповідь — як у `UI_GRID_CHOICE`: неправильна трясеться, оболонка спершу називає обране. Сходинки: 1 — світиться
+перший доказ і відкривається конверт; 2 — світяться другий і третій; 3 — лишається `narrow:N` відповідей (без `narrow`
+— `hintAnswersLeft` гри): правильна і ще не торкнуті.
+
+#### Android (`data-perf="lite"`)
+
+Без тіней-фільтрів у деталей під час руху (`TilePuzzle.module.css`), без тіні валізи (`MysteryCase.module.css`);
+контури деталей рахуються один раз на завдання (`useMemo`). Анімації — лише `transform`/`opacity` (`game/tests/platform.test.ts`).
+
+#### Дані з паків
+
+Пак, що змішує дошки (`<!-- game-task-pack v1 -->`, поля дошки на верхньому рівні завдання — `grid`, `clues`, `options`…),
+`game/scripts/pack.mjs` перевіряє (`check`) і переносить (`import`) як `PackBoardTask` (`core/game/content/pack.ts`):
+поля дошки — у `src/games/<предмет>/content/<гра>.ts`, усі тексти — у `src/locales/app/<мова>/games/<предмет>.json`
+під `<гра>.tasks.<id>` за шляхом у завданні (`prompt`, `options[0].label`, `hints[2].text`, `ends`). `--partial` —
+пак лише частини рівнів (ступінь за ступенем). Перевірки: пазл (сітка, режим, `showOutlines`, `initialOrder`
+перемішаний, картинка чи emoji, підпис), валіза (3 докази, 9 відповідей, `correctId`, третя підказка `narrow:N`),
+`only` — коди `ua`, `pl`, `us`, `ca`, тексти всіма мовами, без «неправильно», а в підказках — без «не/ні/not/nie».
+Як із рядка зробити завдання — `games/history/boards.ts` (`packTask`); id картинок пака — у `PICTURES` там само
+(файли `public/people/`, `public/things/` з ліцензіями в їхніх `CREDITS.md`).
+
+#### Перевірки
+
+- `game/tests/checkpoints.test.ts` — геометрія пазла, злипання, порядок.
+- `npm run check:content` — кожне завдання на цих дошках (поля, тексти, підказки ↔ `boards`).
+- Тест-кейси: `docs/test-cases/games/history.md` (TC-HIST-003…006).
 
 
 ## 📄 docs/architecture/infrastructure.md
@@ -2556,7 +2819,7 @@ Stripe → промокод → **Archive / Deactivate**: нових викор�
 | Що | Де |
 |---|---|
 | Запуск | `npm run e2e -w @pulsar/game` (з `pulsar-kids/`); у CI — `.github/workflows/quality.yml` |
-| Конфіг | `game/playwright.config.ts`: фічі з `../docs/specs/features`, фільтр `@ui` (`@ui and not @stripe`, доки не дано `STRIPE_SANDBOX_KEY` — тоді й `E2eServer` бере цей ключ), телефон (Pixel 7) |
+| Конфіг | `game/playwright.config.ts`: фічі з `../docs/specs/features` (і вкладених папок, `games/`), фільтр `@ui and not @wip` (`… and not @stripe`, доки не дано `STRIPE_SANDBOX_KEY` — тоді й `E2eServer` бере цей ключ), телефон (Pixel 7) |
 | Сервери | сам піднімає **справжній** API на одноразовому PostgreSQL (`mvn -Pe2e test-compile exec:java` → `api/…/support/E2eServer`, порт 4390) і dev-сервер гри (4391, `/api` → 4390). Нічого не підмінюється |
 | Page Object Model | `game/e2e/pages/` — сторінки, знайдені лише за роллю й текстом (`getByRole`, `getByLabel`, `getByTestId`) |
 | Кроки | `game/e2e/steps/*.steps.ts`; фікстури — `game/e2e/fixtures.ts`; «Припустимо» власника — `e2e/support/OwnerApi.ts` (через API, не через екран; промокоди — прямо в пісочниці Stripe) |
@@ -2700,7 +2963,7 @@ Stripe → промокод → **Archive / Deactivate**: нових викор�
    - `--apply` запускають лише після його «так».
 
    Вручну в продакшн-Stripe нічого не створюють і не міняють. `stripe-setup.mjs --live` уміє лише вебхук і платіжні домени. Агентам це правило записано в скілі `.claude/skills/stripe-changes`.
-4. **Листи про оплати шле наш сервер**, бо листи Stripe не мають української (польська й англійська є). Сервер нічого про них не зберігає: дублі подій відсікаються в пам'яті (`core/Seen`). Повтор події після перезапуску може дати другий лист — це свідомий вибір власника.
+4. **Усі листи про оплату шле Stripe, не ми** (власник, 2026-11-25: «все, що може робити Stripe, нехай робить»). Квитанція, повернення, невдале поновлення, 3-D Secure, кінець тріалу, картка, що закінчується, — листи Stripe мовою клієнта (`preferred_locales`); української в Stripe немає, тож українські родини отримують англійську (мова за замовчуванням у Settings → Customer emails). Повернення й спори Stripe показує власнику сам (сповіщення команди акаунта). Окремої плати немає — це частина Stripe Billing (0,7 %). Наш код листів про оплату видалено.
 
 Що «Stripe через наш бек чи напряму з фронта» — окреме питання в `TODO.md`.
 
@@ -2720,13 +2983,9 @@ flowchart LR
     Webhook["StripeWebhookController<br/>/api/billing/webhook"]
     Subs["SubscriptionService<br/>план акаунта, ліміти (allowanceOf)"]
     Consent["ConsentService"]
-    Notices["BillingNoticeService"]
-    Invoices["InvoiceService"]
-    Sender["mail/BillingLetterSender<br/>(подія BillingLetter)"]
   end
   DB[("PostgreSQL<br/>лише wk_parents.stripe_customer_test / _live")]
   Stripe[("Stripe<br/>sandbox / live")]
-  Resend["Resend (листи)"]
 
   Site -->|GET plans| Plans
   Site -->|«Розпочати пригоду» → /parents/parent-login?plan=…| Paywall
@@ -2739,16 +2998,15 @@ flowchart LR
   Plans --> Stripe
   Subs --> Stripe
   Stripe -->|події, підписані секретом| Webhook
-  Webhook --> Subs & Consent & Invoices & Notices
-  Notices -->|publishEvent| Sender --> Resend
-  Invoices --> Resend
+  Webhook --> Subs & Consent
+  Stripe -->|листи про оплату| Family["Родина (пошта)"]
   Subs --> DB
 ```
 
 - **Stripe — єдине джерело правди** про каталог, ціни, плани (Basic — підписка на 0, Family, подарунки — підписка з купоном 100 %), промокоди й лічильники їх використань, картки, рахунки, згоду перед оплатою й коди, з якими прийшла родина (metadata клієнта). Сервер читає стан зі Stripe, коли його питають; вебхук лише скидає кеш свого клієнта.
 - **Що дозволяє план, вирішує сервер** (`SubscriptionService.allowanceOf`); гра й кабінет лише показують це заздалегідь.
 - **Сама оплата йде з браузера просто в Stripe** (Checkout у режимі `elements`): номер картки ніколи не проходить через API.
-- **Листи про оплату не залежать від поштового модуля.** `BillingNoticeService` публікує подію `BillingLetter`, а надсилає її `mail/service/BillingLetterSender`. Так модуль `service` не тягне за собою `mail`: ArchUnit забороняє нові цикли між модулями.
+- **Листи про оплату — Stripe.** API жодного листа про оплату не шле (див. «Листи про оплату»).
 
 ##### Потік першої оплати
 
@@ -2770,25 +3028,20 @@ sequenceDiagram
   S-->>A: checkout.session.completed
   A->>S: Basic-підписку, яку замінює Family, скасовано; згода → metadata підписки
   S-->>A: customer.subscription.created/updated → кеш клієнта скинуто
-  S-->>A: invoice.paid (після тріалу) → лист із рахунком
+  S-->>A: invoice.paid (після тріалу) → Purchase у Meta і GA4; квитанцію родині шле Stripe
 ```
 
 ##### Події Stripe, які обробляє API
 
-Список має бути однаковим у `StripeWebhookController` і `WEBHOOK_EVENTS` скрипта `scripts/stripe-setup.mjs`. Скрипт додає в наявний endpoint події, яких бракує.
+Список має бути однаковим у `StripeWebhookController` і `WEBHOOK_EVENTS` скрипта `scripts/stripe-setup.mjs`. Скрипт додає в наявний endpoint події, яких бракує. Endpoints, створені до 2026-11-25, ще отримують і події листів (`trial_will_end`, `payment_failed`, `payment_action_required`, `charge.refunded`, `charge.dispute.created`) — API лише підтверджує їх.
 
 | Подія | Що робить API |
 |---|---|
 | `checkout.session.completed` | клієнт стає клієнтом акаунта (`client_reference_id`), Basic-підписка, яку замінив Family, скасовується; згоду з metadata клієнта пишемо в metadata підписки (`terms_version`, `terms_accepted_at`) |
 | `customer.subscription.created / updated / deleted` | кеш клієнта скидається — наступне питання читає план зі Stripe; завершена Family → Базовий |
-| `customer.subscription.trial_will_end` | лист сім'ї за 3 дні до кінця тріалу: коли, скільки (попередній рахунок від Stripe з податком і знижкою), як скасувати. Скасованому тріалу листа немає |
-| `invoice.paid` | лист із рахунком (рахунок лишається в Stripe); справжній платіж → Purchase у Meta CAPI і GA4 |
-| `invoice.payment_failed` | **лише поновлення** (`billing_reason = subscription_cycle`): лист сім'ї з сумою, сторінкою рахунку для оплати, посиланням на кабінет і датою наступної спроби. Якщо спроб більше не буде — що станеться з планом |
-| `invoice.payment_action_required` | лише поновлення: банк просить 3-D Secure → лист із посиланням підтвердити |
-| `charge.refunded` | лист власнику (`FEEDBACK_TO`): сума, хто платив, посилання на платіж у Dashboard |
-| `charge.dispute.created` | лист власнику: сума, причина, до коли подати докази, посилання; нагадування, що згода — в metadata підписки |
+| `invoice.paid` | справжній платіж → Purchase у Meta CAPI і GA4 (квитанцію шле Stripe) |
 
-Невдала перша оплата чи невдала доплата за дітей листа не дає: батьки в цю мить на сторінці й бачать помилку там. Повторна доставка тієї самої події листа не дублює: id подій пам'ятаються в пам'яті (`core/Seen`, останні 10 000), у базі — нічого. Якщо Stripe недоступний, API відповідає 502, і Stripe надішле подію ще раз.
+Якщо Stripe недоступний, API відповідає 502, і Stripe надішле подію ще раз.
 
 #### Згода перед оплатою (споживче право ЄС і Польщі)
 
@@ -2836,7 +3089,7 @@ sequenceDiagram
 2. Засновник: увійти старим акаунтом → «Підписка» показує 🌟, лімітів немає.
 3. Нова родина: `http://localhost:4322/pricing/` → Family → «Розпочати пригоду» → вхід **новою** адресою → форма оплати → без галочки кнопка неактивна → галочка → `4242 4242 4242 4242` → «Пригоду розпочато» → у кабінеті Family і тріал. У Stripe Dashboard (test) → підписка → Metadata: `terms_version`.
 4. Решта — `docs/test-cases/parents/billing.md` (3-D Secure, відмова, нагадування про тріал і невдале поновлення — через **Test clock** у Dashboard, повернення коштів, видалення акаунта).
-5. Листи — «Пошта» в адмінці (статус «не надіслано»: на цій машині немає ключа Resend).
+5. Листи про оплату шле Stripe; у пісочниці їх видно в Dashboard → клієнт → Emails (тестовим клієнтам Stripe реальних листів не шле).
 
 Stripe CLI 1.53 застарий для `stripe trigger` з версією API цього акаунта («payment_method_types is no longer supported»). Оновити: `brew upgrade stripe/stripe-cli/stripe`. Для `stripe listen` він годиться.
 
@@ -2911,13 +3164,13 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 
 | Регіон | Місяць | Рік | Економія | Дитина: місяць / рік |
 |---|---|---|---|---|
-| UA | 99 ₴ | 949 ₴ (≈ 79 ₴/міс) | 20 % | 19 ₴ / 189 ₴ |
-| PL | 24,99 zł | 239,99 zł (≈ 20 zł/міс) | 20 % | 3,99 zł / 38,99 zł |
-| EU | 9,99 € | 95,99 € (≈ 8 €/міс) | 20 % | 1,49 € / 14,99 € |
-| US | $8.99 | $86.99 (≈ $7.25/міс) | 19 % | $1.49 / $14.99 |
-| CA | CA$8.99 | CA$86.99 | 19 % | CA$1.99 / CA$19.99 |
+| UA | 79 ₴ | 799 ₴ (≈ 67 ₴/міс) | 16 % | 19 ₴ / 189 ₴ |
+| PL | 19,99 zł | 199,99 zł (≈ 16,67 zł/міс) | 17 % | 3,99 zł / 38,99 zł |
+| EU | 4,99 € | 49,99 € (≈ 4,17 €/міс) | 17 % | 1,49 € / 14,99 € |
+| US | $4.99 | $49.99 (≈ $4.17/міс) | 17 % | $1.49 / $14.99 |
+| CA | CA$6.99 | CA$69.99 | 17 % | CA$1.99 / CA$19.99 |
 
-Пісочницю оновлено 2026-11-25 (нові Price з тими самими lookup key, старі архівовано); значення сіду — у `REGIONS` `scripts/stripe-setup.mjs`. **У продакшн — лише `scripts/stripe-promote.mjs` після «так» власника.** Тест сайту (`website/tests/site.test.ts`) падає, якщо в будь-якому регіоні фікстури рік економить понад 20 %.
+**Ціни нижчі, ніж у конкурентів** (власник, 2026-11-25: «у всіх нижчі») — і місяць, і рік нижчі за Lingokids, ABCmouse, SplashLearn, Prodigy, Homer за їхніми звичайними цінами (порівняння — у розмові 2026-11-25; Khan Academy Kids безкоштовний). Пісочницю оновлено 2026-11-25 (нові Price з тими самими lookup key, старі архівовано); значення сіду — у `REGIONS` `scripts/stripe-setup.mjs`. **У продакшн — лише `scripts/stripe-promote.mjs` після «так» власника.** Тест сайту (`website/tests/site.test.ts`) падає, якщо в будь-якому регіоні фікстури рік економить понад 20 %.
 
 #### Скасування й знижка, щоб залишитися (власник, 2026-11-25)
 
@@ -2990,7 +3243,8 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 1. **Активувати акаунт у Stripe** — лише власник, у Dashboard: перемкнутися з sandbox на бойовий акаунт → **Activate payments**: дані фірми (польська фірма, NIP), особа-представник з документом, банківський рахунок для виплат, опис діяльності («освітні ігри для дітей 4–10, підписка»), сайт `https://pulsarkids.com`, сторінки політики й умов. Settings → Business → **Public details**: *Public business name* `Pulsar Kids`, statement descriptor `PULSARKIDS`, адреса підтримки.
 2. **Ключі:** Developers → API keys (бойовий режим) → публічний `pk_live_…` і секретний (краще обмежений `rk_live_…` з правами на Products, Prices, Coupons, Promotion codes, Customers, Checkout Sessions, Subscriptions, Invoices, Payment methods, Setup intents, Customer portal, Webhook endpoints, Payment method domains, Tax — читання/запис). Поклади секретний у `game/.env.local` як `STRIPE_LIVE_SECRET_KEY` (для скрипта), а обидва — у `../.secrets/aws/api.env` (`STRIPE_LIVE_SECRET_KEY`, `STRIPE_LIVE_PUBLISHABLE_KEY`).
 3. **Каталог — лише з пісочниці, лише після апруву:** `node scripts/stripe-promote.mjs` (сухий прогін: план змін — продукти, ціни, купони, промокоди з `metadata.app = pulsar-kids`, портал) → показати власнику → після «так» `node scripts/stripe-promote.mjs --apply`. **Вебхук і домени:** `node scripts/stripe-setup.mjs --live --rotate-webhook --secret-to ../.secrets/aws/api.env` — вебхук на `https://api.pulsarkids.com/api/billing/webhook` з усіма подіями, секрет одразу в змінні сервера, домен `pulsarkids.com` для Apple Pay / Google Pay. Потім `scripts/deploy.sh prod env`.
-4. **Вручну в бойовому Dashboard** — те саме, що й у тестовому (розділи вище): retention coupon у порталі, розклад повторних спроб, **вимкнути** власні листи Stripe про успішні платежі, Tax → Registrations (коли настане обов'язок).
+4. **Вручну в бойовому Dashboard** — те саме, що й у тестовому (розділи вище): retention coupon у порталі, розклад повторних спроб, увімкнути листи Stripe про оплату (розділ «Листи про оплату»), Tax → Registrations (коли настане обов'язок).
+   *Зроблено 2026-11-25 у бойовому акаунті `acct_1UQkcDAyzq3RxnMa`:* одна повторна спроба через 1 день, потім скасування підписки; листи про оплату — Stripe (увімкнено 2026-11-25, разом із пісочницею); Public details — назва `Pulsar Kids`, `hello@pulsarkids.com`, `/contacts/`, `/privacy/`, `/terms/`; назва акаунта `Pulsar Kids`; Radar Lite; податкова категорія — SaaS personal use. Купон утримання в порталі не потрібен: скасування в порталі вимкнене, знижку пропонує кабінет. Лишилися за власником: підтвердити телефон (SMS), Tax → Registrations, коли настане обов'язок.
 5. Адмінка → «Налаштування» → картка «🔌 Stripe»: у стовпці «Продакшн» усе ✓ → **💳 Білінг → 💰 Продакшн → Зберегти**.
 6. Перевірка: справжня картка на малу суму (наприклад, місячний план із промокодом −90 %), потім повернення коштів у Stripe → Payments → Refund.
 
@@ -2999,7 +3253,7 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 1. Сайт → «Ціни» → вікно з двома планами (ціни регіону відвідувача, рік / місяць, кількість дітей) → **«Розпочати пригоду»**.
 2. Перехід на вхід у кабінет батьків з диплінком: `https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3` (+ `&offer=КОД`, якщо відвідувач прийшов із промокодом).
 3. Після входу (чи реєстрації) пейвол у кабінеті одразу відкриває **оплату**: зліва — платіжна адреса й картка (поля Stripe; лише картка, Apple Pay і Google Pay — без Link), справа — підсумок: план, діти, «7 днів безкоштовно», знижка першого місяця (місячний план), до сплати сьогодні, наступне списання, поле промокоду.
-4. Після оплати — «Пригоду розпочато», план Family на акаунті (вебхук Stripe), лист із рахунком на пошту після першого списання.
+4. Після оплати — «Пригоду розпочато», план Family на акаунті (вебхук Stripe), квитанція Stripe на пошту після першого списання.
 
 Хто зареєструвався в грі напряму, без вибору плану: перший вхід — нічого; з другого входу — **обов'язковий** вибір плану (Базовий або Family), вікно не закривається.
 
@@ -3060,7 +3314,7 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 
 Платний режим вимкнено — нічого не обмежено. Збереження, що **додає** дитину понад ліміт, відхиляється цілком (`403 child_limit`, у відповіді `limit`); збереження, що лише редагує чи видаляє, проходить завжди — навіть для акаунта, який мав більше дітей до появи ліміту. Цілі, надіслані акаунтом без цієї плюшки, не зберігаються (наявні лишаються), екранний час у збереженні й у відповіді `GET /api/state` підміняється планом, а лічильник гри береться з нього ж. Кабінет ті самі перевірки робить наперед: замість керування — замок з пропозицією планів (`PlanLock`), а «Додати дитину» на Базовому відкриває плани з нагадуванням, який план зараз і що дасть Family; у Family з усіма зайнятими місцями — вікно «Скільки дітей додати» → сума → оплата, після чого відкривається форма нової дитини. Це підказка; рішення — на сервері.
 
-**Додати дитину** — два вікна. 1) Вибір, скільки дітей додати, кнопка «Додати». 2) Сума, яку треба доплатити зараз (`POST /api/billing/children/preview`: Stripe рахує пропорційно до днів, що лишилися, з податком там, де він додається зверху; у пробному періоді — 0, дітей враховано в першому списанні). Лише після «Підтвердити й сплатити» (`POST /api/billing/children`) Stripe виставляє рахунок за пропорції й одразу списує його з картки підписки (`proration_behavior=always_invoice`, `payment_behavior=error_if_incomplete`). Показана сума й момент розрахунку (`prorationDate`) повертаються з підтвердженням: якщо сума вже інша — `409 price_changed`, вікно показує її наново; відмова картки — `402 payment_failed`, і нічого не змінюється. Після успіху на пошту батьків іде лист «до вашого плану додано дітей» (Resend), а Stripe-вебхук `invoice.paid` надсилає ще й звичайний лист із рахунком (якщо їх не вимкнено в `/admin/settings`).
+**Додати дитину** — два вікна. 1) Вибір, скільки дітей додати, кнопка «Додати». 2) Сума, яку треба доплатити зараз (`POST /api/billing/children/preview`: Stripe рахує пропорційно до днів, що лишилися, з податком там, де він додається зверху; у пробному періоді — 0, дітей враховано в першому списанні). Лише після «Підтвердити й сплатити» (`POST /api/billing/children`) Stripe виставляє рахунок за пропорції й одразу списує його з картки підписки (`proration_behavior=always_invoice`, `payment_behavior=error_if_incomplete`). Показана сума й момент розрахунку (`prorationDate`) повертаються з підтвердженням: якщо сума вже інша — `409 price_changed`, вікно показує її наново; відмова картки — `402 payment_failed`, і нічого не змінюється. Після успіху Stripe надсилає батькам квитанцію за доплату (листи про оплату — Stripe).
 
 #### Назва в платіжній формі
 
@@ -3070,11 +3324,17 @@ Stripe пише в формі «By subscribing, you authorise **<назва ак
 
 `4242 4242 4242 4242`, будь-яка майбутня дата, будь-який CVC; `4000 0025 0000 3155` — з 3-D Secure; `4000 0000 0000 9995` — відмова.
 
-#### Рахунки на пошту
+#### Листи про оплату (Stripe, з 2026-11-25)
 
-На кожну оплату Stripe створює рахунок (номер, PDF, сторінка рахунку) і зберігає його у себе, зокрема й для податкового права. Stripe повідомляє API (`POST /api/billing/webhook`, подія `invoice.paid`), і API надсилає сім'ї лист мовою сторінки, на якій вона платила (через Resend). Сам рахунок у нашій базі не зберігається. Пробний період (рахунок на 0) листа не дає; повторна подія не дає другого листа. Адмінка → «Налаштування» → **🧾 Рахунки на пошту** вимикає листи (за замовчуванням увімкнено).
+Усі листи родині про оплату шле Stripe; увімкнено однаково в пісочниці й у бойовому акаунті:
 
-Вебхук зареєстровано в Stripe (тестовий режим) на `https://api.pulsarkids.com/api/billing/webhook` (endpoint `we_1UfF7KBmkjXlW8dV…`, створено 2026-11-24 з усіма подіями таблиці вище). Його секрет — `STRIPE_WEBHOOK_SECRET` у `../.secrets/aws/api.env`. Новий endpoint, якщо секрет загубився: `STRIPE_SECRET_KEY=… node scripts/stripe-setup.mjs --rotate-webhook --secret-to ../.secrets/aws/api.env` — створює новий, видаляє старий, записує секрет. Для dev: `--webhook-url https://api.dev.pulsarkids.com/api/billing/webhook --secret-to ../.secrets/aws/api.dev.env`. Власні листи Stripe про оплату (Settings → Customer emails → Successful payments) лиши **вимкненими**, інакше сім'я отримає два листи. Локально: `stripe listen --forward-to localhost:4323/api/billing/webhook`.
+- **Settings → Customer emails:** *Successful payments* (квитанція з рахунком і PDF після кожної оплати, також доплати за дітей) і *Refunds* — увімкнено. *Default language* — **English**: так отримують листи ті, чия мова Stripe не знає (українська).
+- **Settings → Billing → Subscriptions and emails:** нагадування за 7 днів до кінця тріалу (тріал 7 днів — тож лист приходить на початку), картка, що закінчується, невдала оплата карткою; *Payment method updates* — **Use your own custom link** = `https://pulsarkids.com/parents/parent/subscription`: «оновити картку» в листах Stripe веде в наш кабінет українською, англійською чи польською (власник, 2026-11-25: листи можуть бути англійською, сторінки й налаштування — ні; портал Stripe не має української). «Змішаний» варіант (Legacy) більше не доступний; *Send a Stripe-hosted link … to confirm their payments* (3-D Secure) з нагадуваннями — увімкнено. Нагадування про поновлення — вимкнено.
+- Повернення й спори власник бачить у Dashboard і в сповіщеннях Stripe на свою пошту.
+
+**Картки, рахунки, план, діти й скасування лишаються в нашому кабінеті** (трьома мовами) — портал Stripe їх не замінює, бо не має української. Рахунок лишається в Stripe (номер, PDF, сторінка), у нашій базі — нічого. Наш код листів (`InvoiceService`, `BillingNoticeService`, лист «додано дітей», перемикач «🧾 Рахунки на пошту») видалено 2026-11-25.
+
+Вебхук зареєстровано в Stripe (тестовий режим) на `https://api.pulsarkids.com/api/billing/webhook` (endpoint `we_1UfF7KBmkjXlW8dV…`, створено 2026-11-24 з усіма подіями таблиці вище). Його секрет — `STRIPE_WEBHOOK_SECRET` у `../.secrets/aws/api.env`. Новий endpoint, якщо секрет загубився: `STRIPE_SECRET_KEY=… node scripts/stripe-setup.mjs --rotate-webhook --secret-to ../.secrets/aws/api.env` — створює новий, видаляє старий, записує секрет. Для dev: `--webhook-url https://api.dev.pulsarkids.com/api/billing/webhook --secret-to ../.secrets/aws/api.dev.env`. Локально: `stripe listen --forward-to localhost:4323/api/billing/webhook`.
 
 #### Податки
 
@@ -3097,7 +3357,7 @@ Stripe Tax → Monitoring сам показує, де наближаються �
 - `PlanOfTest` — розбір плану з підписок Stripe (Basic, Family, подарунок коду й засновника, завершена підписка).
 - `docs/specs/features/subscription-cancel.feature` (@api @stripe, `bdd/CancelSteps`): скасування одразу з причиною в Stripe і без повернення; знижка −25 % місяць / −20 % рік, удруге — відмова. Family створюється прямо в пісочниці як тріал (без картки).
 - `RulesTest.aFamilyAboutToCancelIsOffered…` — купон утримання з каталогу: лише чинний, лише для свого періоду.
-- `docs/specs/features/billing-notices.feature` (@api, `bdd/BillingNoticeSteps`): наші листи про невдале поновлення, останню спробу, 3-D Secure, скасований тріал, повернення, спір; повторна доставка події.
+- `ApiTest.aPaidInvoiceIsTakenAndMailedByStripeNotByUs` — вебхук приймає оплату й події листів, а API не шле жодного листа.
 - Ручні кейси — `docs/test-cases/parents/billing.md`.
 
 #### Історія рішень
@@ -3116,7 +3376,8 @@ Stripe Tax → Monitoring сам показує, де наближаються �
 | 2026-11-24 | 10 кодів «безкоштовно назавжди» (`FREE-…`, одна сім'я кожен); використання рахує Stripe | купон `FREE_100_FOREVER`, `freeSubscription` |
 | 2026-11-24 | «VIP» прибрано звідусіль; «довічного» подарунка в базі більше немає | — |
 | 2026-11-24 | У нашій базі нічого про плани й оплати — лише id клієнта Stripe; Basic — підписка на 0; засновники — Family з `FOUNDER_100_FOREVER` | `SubscriptionService`, `schema.sql` |
-| 2026-11-24 | Листи про оплати лишаються нашими (у Stripe немає української), без збереження стану | `InvoiceService`, `BillingNoticeService`, `core/Seen` |
+| 2026-11-24 | Листи про оплати лишаються нашими (у Stripe немає української), без збереження стану | — (скасовано 2026-11-25) |
+| 2026-11-25 | Усі листи про оплату — Stripe; українські родини отримують англійські; наш код листів видалено | Stripe Dashboard → Customer emails, Subscriptions and emails; `StripeWebhookController` |
 | 2026-11-24 | Два Stripe: пісочниця й продакшн; зміни — лише в пісочниці, у продакшн — `stripe-promote.mjs` після апруву | `scripts/stripe-promote.mjs`, скіл `stripe-changes` |
 
 #### Що лишилось у базі (після переходу 2026-11-24)
@@ -3149,7 +3410,7 @@ ALTER TABLE wk_parents DROP COLUMN IF EXISTS promo_id, DROP COLUMN IF EXISTS lif
 #### Ще не зроблено
 
 - **Юридичне перед запуском:** тексти переписано, але юрист їх ще не читав. Лист батькам (і засновникам) про нові Умови — щонайменше за 14 днів до `LEGAL_UPDATED.terms`.
-- **Ручні налаштування Dashboard** (вище): retention coupon, розклад повторних спроб, вимкнені листи Stripe про платежі, Public business name. Окремо для sandbox і для live.
+- **Ручні налаштування Dashboard** (вище): розклад повторних спроб, листи Stripe про оплату (розділ «Листи про оплату»), Public business name. Окремо для sandbox і для live.
 - **Dev-середовище:** власний вебхук на `api.dev.pulsarkids.com` (команда вище) і ключі в `api.dev.env`.
 - **Продакшн-Stripe:** власник активує live-акаунт і кладе ключі `STRIPE_LIVE_SECRET_KEY` / `STRIPE_LIVE_PUBLISHABLE_KEY` (у `../.secrets/aws/api.env` і `game/.env.local`); далі `stripe-promote.mjs` (сухий прогін → апрув → `--apply`) і вебхук (`stripe-setup.mjs --live --rotate-webhook`), див. «Як запустити продакшн».
 
@@ -4414,6 +4675,10 @@ English (English lessons).
 | decide which category something belongs to | `UI_SORTER_BINS` | 2–4 bins |
 | put things in order | `UI_CHRONO_SEQUENCE` | 3–5 cards |
 | connect pairs | `UI_DRAG_MATCH` | 3 pairs |
+| put a picture back together (a portrait, an invention) | `UI_TILE_PUZZLE` | 4, 6 or 9 jigsaw pieces; `tray` or `board_shuffle` |
+| tell who or what three clues point to | `UI_MYSTERY_CASE` | 3 clues, 9 answers |
+
+`UI_TILE_PUZZLE` and `UI_MYSTERY_CASE` (2026-11-25): fields, hints and how a pack brings them — `docs/architecture/history-interactive-boards.md`; built from data in `games/history/boards.ts` (`puzzleTask`, `packTask`).
 | place something on the world map | `UI_MAP_PUZZLE` | 7 continents / 5 oceans |
 | balance an equation | `UI_BALANCE_SCALE` | 3–4 weights |
 | pay an amount of money | `UI_CASH_TRAY` | wallet of coins |
@@ -4478,6 +4743,12 @@ Summarised here; full rules in `docs/architecture/game-code-implementation/level
   the current step as "new" and earlier ones as "recall". To make a game harder
   later, ask the same item two ways («Чим прославився?» / «Хто прославився
   цим?») so N new items yield 2N tasks.
+- **Checkpoints** (2026-11-25): every 5th level of a path is a review level — 0 new + `tasksPerLevel` recalled at
+  random from all learning steps before it. A game's `steps` are its **learning steps**; the path the child walks is
+  `steps + ⌊steps/4⌋` levels long (`subSteps`), and your `pool(step)` / `generateTask` only ever get a learning step
+  (`taskStepOf`). Nothing to write in a game — `docs/architecture/checkpoint-review-levels.md`.
+- **The child's country** (`TaskConfig.country`): `only` for content of one country, an order or `levelOverrides`
+  for the child's own first, `countryTitle` / `countries` on the card — `docs/architecture/child-country-game-filtering.md`.
 - **`key`** on every task identifies *the question itself* (`flag:jp`, `3+4`),
   independent of its presentation. Two tasks the child would call "the same"
   must share a `key`; the engine never shows the same `key` twice in a level.
@@ -4906,7 +5177,7 @@ The section `/observations/` it had for a day (5 November 2026) redirects to `/g
 
 | Що | Де |
 | --- | --- |
-| Правило «нове + повторення» | `src/core/game/engine/recall.ts` |
+| Правило «нове + повторення», контрольні рівні | `src/core/game/engine/recall.ts` |
 | Черга завдань рівня, повтор помилки | `src/core/game/engine/BaseGameEngine.ts`, `LevelEngine.ts` |
 | Збирання рівня для гри | `src/components/game/useGameSession.ts` (`drawCandidates`) |
 | Ігри «на шаблонах» | `src/games/shared/templateModule.ts` (`recallLevel`, `introSteps`) |
@@ -4949,6 +5220,29 @@ The section `/observations/` it had for a day (5 November 2026) redirects to `/g
 **по колу, по одному з кожної** (найближча, друга, …, п’ята, потім знову найближча), — потім давніший.
 Давніший потрапляє в рівень лише тоді, коли свіжішого не вистачило. Так уже роблять паки арифметики й
 «Математичних ваг» (`sidesFor` у `games/math/arithmetic/pack.ts`).
+
+##### 2а. Контрольні рівні: кожен 5-й рівень шляху
+
+`SubCategory.steps` — **навчальні кроки** гри: їх знають `pool(step)`, генератори й `introFor`. Шлях дитини має після
+кожних чотирьох навчальних кроків **контрольний рівень** (`CHECKPOINT_EVERY = 5`, `docs/architecture/checkpoint-review-levels.md`):
+
+| Функція (`recall.ts`) | Що робить |
+| --- | --- |
+| `isCheckpointStep(level)` | `true` для 5, 10, 15… |
+| `contentStepFor(level)` | навчальний крок рівня: 1–4 → 1–4, 5 → 4, 6 → 5, 10 → 8, 250 → 200 |
+| `pathLengthFor(steps)` | довжина шляху: `steps + ⌊steps/4⌋` |
+| `pathStepOfContent(step)` | куди переїжджає крок, збережений до контрольних рівнів (`s + ⌊(s−1)/4⌋`) |
+| `checkpointSteps(level, n)` | навчальні кроки перед контрольним рівнем, кожен раз, у випадковому порядку |
+
+- Усе, що поза генераторами (стор, «Мій шлях», кабінет, нагороди, каталог сайту), рахує **рівні шляху**: `subSteps(sub)`
+  (`core/child/progress/path.ts`) повертає `pathLengthFor(steps)`, `taskStepOf(sub, level)` — навчальний крок рівня.
+- `useGameSession` дає генераторам `taskStepOf(sub, step)`. Контрольний рівень збирає `checkpointLevel` у `drawCandidates`
+  (аргумент `checkpointAt`): по одному завданню з навчальних кроків `checkpointSteps(…)` — перше завдання рівня того
+  кроку (`buildLevel(…, 2)[0]` — нове того кроку) або `generateTask`, без повторів `taskKey`. Завдання, додане в контрольний
+  рівень (помилка, простій), — теж з кроків позаду.
+- Збереження до 25.11.2026 рахували навчальні кроки: стор один раз переносить їх (`withCheckpoints` у `useGameStore`,
+  позначка `path:checkpoints`).
+- `npm run check:content` проганяє кожен контрольний рівень кожної гри-шляху (для дитини України, Польщі й без країни).
 
 Розмір рівня задає сама гра: `tasksPerLevel` — **обов’язкове** поле конфігурації кожної гри (5–10).
 10 — для швидких завдань «торкнись відповіді», 6 — для вільної гри, 5 — коли одне завдання
@@ -5511,13 +5805,13 @@ site» і «A page for every game». Перевірки поведінки — `
 #### 2. Спільне для всіх сторінок
 
 ##### Шапка — однакова на кожній сторінці
-Логотип — намальований знак застосунку (`logoMarkSvg`, `{{@logoIcon}}`; не емодзі 🪐) і «Pulsar Kids», розділи «Для чого» · «Ігри» · «Батькам» (на інших сторінках вони ведуть на головну й на
+Логотип — намальований знак застосунку (`logoMarkSvg`, `{{@logoIcon}}`; не емодзі 🪐) і «Pulsar Kids» (`.logo-text`; при наведенні знак трохи більшає й нахиляється, назва трохи більшає — лише `transform`, без зсуву сусідів; шрифти першого екрана — Baloo 2 800 і Fredoka 400, латиниця — вантажаться наперед `<link rel="preload">` у кожній сторінці, `preloadFonts` у `build/pages.ts`, щоб назва не стрибала при заміні запасного шрифту), розділи «Для чого» · «Ігри» · «Батькам» (на інших сторінках вони ведуть на головну й на
 `/games/`), «🖨 Аркуші», «Увійти», мова. **Сторінка, на якій ви є, підсвічена**: «Ігри» — на сторінках ігор,
 «Аркуші» — на аркушах, «Ціни» — на цінах (`<header data-page>` + `src/styles/header.css`). До 720 px — лише логотип,
 «Увійти» і ☰ (меню `<details class="menu">` з тими самими розділами).
 
 ##### Футер — однаковий на кожній сторінці
-1. **Один рядок «Правова інформація:»** — політика конфіденційності · умови користування · пошта · (ціни, лише в
+1. **Один рядок «Правова інформація:»** — політика конфіденційності · умови користування · **контакти** (сторінка `/contacts/`, з 2026-11-25 замість адреси пошти) · (ціни, лише в
    платному режимі) · (налаштування cookie, де їх треба питати). Посилання розділені крапками; на вузькому екрані
    рядок переноситься, але залишається одним блоком.
 2. **Дрібний сірий рядок** «© 2026 · Останнє оновлення: 12.11.2026» — день з `website/src/release.ts`, **без номера
@@ -5529,18 +5823,17 @@ site» і «A page for every game». Перевірки поведінки — `
 
 | # | Розділ | Що в ньому | Звідки |
 |---|---|---|---|
-| 1 | Hero | Заголовок, опис (`hero.lead`: «навчальна гра, де час за екраном минає з користю: замість безкінечної стрічки дитина вчить математику, мову, географію та історію» — без слова «браузерна», 2026-11-24); велика жовта кнопка «Створити акаунт батьків», під нею «Картка не потрібна», нижче менша «Почати безкоштовно» (теж веде на реєстрацію — пробної гри без акаунта немає; рішення власника 2026-11-24: кнопки помінялись місцями, «реєстрація за хвилину» прибрано з усіх текстів); праворуч — Сонячна система | `hero.*`; система — `src/styles/hero.css` |
+| 1 | Hero | Заголовок, опис (`hero.lead`, одне речення: «навчальна гра, де час за екраном минає з користю: дитина вчиться у власному темпі, без реклами й програшів, а ви спокійно керуєте часом гри» — без переліку предметів, бо їх багато; 2026-11-25); велика жовта кнопка «Створити акаунт батьків», під нею «Картка не потрібна», нижче менша «Почати безкоштовно» (теж веде на реєстрацію — пробної гри без акаунта немає; рішення власника 2026-11-24: кнопки помінялись місцями, «реєстрація за хвилину» прибрано з усіх текстів); праворуч — Сонячна система | `hero.*`; система — `src/styles/hero.css` |
 | 2 | `#about` «Екранний час, за який спокійно» | Одразу під першим екраном. Підзаголовок «Маленькі щоденні турботи — і прості відповіді на них»; 6 карток у такому порядку: «Гра, що вчить думати» (лампочка), «Вечори без «ще п’ять хвилин»» (подушка з місяцем), «Самостійно — ще до читання» (динамік), «Навчання, про яке просять самі» (сходинки), «Прогрес, який видно» (сузір’я), «Спокійна гра без реклами» (щит); у кожній — м’яко названа турбота і одне-два короткі речення, що це дає. Під картками — жовта «Створити акаунт батьків». Колишні «Знайомо?» і «Для чого Pulsar Kids» переписано в одну секцію (рішення власника 2026-11-24) | `about.<worth|minutes|voice|battle|learned|ads>.{title,text}` (порядок ключів = порядок у `llms.txt`); іконки — `packages/brand/featureIcons.ts` |
 | 3 | `#games` «Що можна робити» | Картка на кожну галактику: планета, назва, **опис розділу**, «N ігор»; кнопка «Усі ігри» і числа | опис — `LearningModule.description` з каталогу (`{{@aboutX}}`); число — `{{@countX}}` |
 | 4 | `#parents` «Кабінет батьків» | 4 картки з іконками | `parents.*`; іконки — `packages/brand/featureIcons.ts` |
-| 5 | `#start` | Як почати | `start.*` |
+| 5 | `#start` | Як почати: чотири кроки — створити акаунт батьків, створити акаунт дитині, дитина входить під ніком і PIN-кодом, розпочати гру (рішення власника 2026-11-25); на широкому екрані в ряд, на середньому два на два; **кожна картка — посилання** туди, де це робиться: реєстрація батьків (`signup=1`), форма нової дитини в кабінеті (`/parents/parent?add=child`, `ADD_CHILD_PARAM` з `@pulsar/platform`, кабінет одразу відкриває «Додати дитину» й прибирає параметр з адреси), вхід дитини (`/play/login`) і гра через нього (дитина з сесією йде просто до хабу); під ними кнопка «Створити акаунт батьків» на реєстрацію | `start.{parent,child,login,play}.*`, `cta.signup`; `game/…/ParentDashboard.tsx` |
 | 6 | `#faq` | 3 перші запитання + «Усі запитання батьків» | `faq.*` |
-| 7 | `#feedback` | Картка «Знайшли помилку чи маєте ідею?»: текст ліворуч, «Написати листа» праворуч | `feedback.*` |
-| 8 | `.final` | «Готові до пригоди?» і кнопка гри | `final.*` |
-| 9 | Футер | див. §2 | |
+| 7 | `.final` | «Готові до пригоди?» і кнопка гри | `final.*` |
+| 8 | Футер | див. §2 | |
 
 ##### Ритм низу сторінки
-Запитання, картка листа й останній заклик мають **одну ширину** — ширину `.wrap` — тож їхні краї стоять на одній
+Запитання й останній заклик мають **одну ширину** — ширину `.wrap` — тож їхні краї стоять на одній
 лінії. Нічого вужчого не висить ліворуч від кнопки по центру.
 
 ##### Іконки: планета — лише там, де ігри
@@ -5552,20 +5845,22 @@ site» і «A page for every game». Перевірки поведінки — `
   сімейні цілі — сузір’я, налаштування — шестерня із зіркою. Кожна — на м’якому сяйві свого кольору, із
   чотирипроменевою зірочкою знака. Образ має читатися без підпису.
 
-##### Телефон із грою в «Ігри»
-У секції `#games` («N ігор у дев'яти галактиках»): ліворуч, на рівні заголовка, невеликий телефон (220 px), у якому
-записи гри грають один за одним (пальцем — до наступного); праворуч заголовок, підзаголовок і картки галактик. Лише
-ролики — без підписів і перемикачів; перший екран і «Для чого» — без змін (рішення власника 2026-11-25). На вузькому
-екрані телефон іде під підзаголовком, перед галактиками (`src/styles/showcase.css`, `src/scripts/showcase.ts`;
-слова `showcase.label` і назви ігор `showcase.<гра>.title` — для читачів екрана).
+##### «Подивіться, як грає дитина» (`#play`)
+Окремий розділ між «Для чого» і «Іграми» (рішення власника 2026-11-25, після спроб у hero, «Для чого» й «Іграх»;
+ті секції — як були). Праворуч телефон заввишки з заголовок і список поруч (до 680 px) із записами гри, один за одним; ліворуч чотири ігри списком —
+галактика, назва; та, що грає, розгорнута: що вона вчить, «Про гру →» на її сторінку і смужка, скільки лишилось
+ролика. Ролик скінчився — розгортається наступна гра; дотик до гри в списку або свайп по телефону — до неї. На
+вузькому екрані: заголовок, телефон, список (`src/styles/showcase.css`, `src/scripts/showcase.ts`,
+слова `showcase.*`: `title`, `sub`, `more`, `label`, для кожної гри `title`, `text`, `page` — шлях її сторінки,
+у «Лопни бульбашку» свій для кожної мови).
 
 Чотири ролики на мову (`public/clips/<uk|en|pl>/<balance|shop|bubbles|oceans>.mp4` + постер `.jpg`, 520×960,
 H.264 без звуку, 8–13 с, 0,2–0,7 МБ) — записи справжньої гри рушієм реклами:
 `../wonderkids-marketing-handoff/projects/pulsar-kids/engine/recording/site-clips.mjs` (гра на :4399,
 `AD_W=390 AD_H=720 AD_LANG=<мова>`; вигадана дитина, голос вимкнено). Гроші в «Магазині» — у валюті мови. Ролик
 вантажиться, лише коли от-от покажеться; поза екраном нічого не грає; зі «зменшеним рухом» стоять постери, дотик
-до телефона запускає ролик. Інша гра — новий ключ у `CLIPS` записувача, `<video>` в `index.html`,
-назва `showcase.<гра>.title` у трьох словниках.
+до телефона запускає ролик. Інша гра — новий ключ у `CLIPS` записувача, `<video>` і пункт списку в `index.html`,
+`showcase.<гра>` у трьох словниках.
 
 ##### Сонячна система в hero
 Видно під кутом: площина орбіт нахилена (54°) і трохи повернута (10°), тому орбіти — **еліпси**. Кожна планета
@@ -5573,6 +5868,15 @@ H.264 без звуку, 8–13 с, 0,2–0,7 МБ) — записи справ�
 «котиться» на боці. **Супутники**: Земля — Місяць; Марс — два; Юпітер — чотири; Сатурн — Титан; Уран — один;
 Нептун — Тритон (у зворотний бік). На дальній половині орбіти супутник ховається за планету. Кільця Сатурна —
 дальня половина за кулею, ближня — перед нею. Із «зменшеним рухом» у системі все стоїть на своїх місцях.
+
+##### Сторінка «Контакти» (`/contacts/`, `/uk/contacts/`, `/pl/contacts/`)
+З 2026-11-25 (рішення власника) форма листа — не на головній, а тут; на неї веде «Контакти» у футері кожної сторінки.
+Три картки: «Знайшли помилку чи маєте ідею?» з кнопкою «Написати листа» (відкриває вікно форми; адреса
+`/contacts/#feedback` відкриває його одразу), пошта `hello@` і «Часті запитання» з кнопкою на `/faq/`. Сторінку
+будує `build/extras.ts` (`contacts`, вид `contacts`, `ContactPage` у структурованих даних, слова
+`contactsPage.*` у `src/locales/pages/<мова>.json` і `feedback.*`, `nav.write`); вікно форми — окремий файл
+`website/letter.html`, який `renderGamesPage` ставить на місце позначки `<!--LETTER-->` у `games.html` лише для
+цієї сторінки; скрипт форми (`src/scripts/letter`) вантажиться лише там (`src/scripts/inner.ts`).
 
 #### 4. Сторінка гри (`/games/<галактика>/<гра>/`)
 
@@ -5626,4 +5930,9 @@ H.264 без звуку, 8–13 с, 0,2–0,7 МБ) — записи справ�
 | 2026-11-25 | Hero: ліворуч телефон із каруселлю записів справжньої гри (ваги, магазин, бульбашки, водойми), праворуч слова; Сонячна система — за телефоном | `index.html` `.showcase`, `src/scripts/showcase.ts`, `src/styles/hero.css`, `public/clips/`, `showcase.*` |
 | 2026-11-25 | Телефон із грою перенесено з першого екрана в «Для чого»: ліворуч від заголовка «Екранний час, за який спокійно», менший (220 px); перший екран повернуто як був | `index.html` `#about`, `src/styles/showcase.css` |
 | 2026-11-25 | Телефон перенесено в «Ігри» (ліворуч від «N ігор у дев'яти галактиках»), без підписів і перемикачів — лише ролики; «Для чого» повернуто як було | `index.html` `#games`, `src/styles/showcase.css`, `src/scripts/showcase.ts` |
+| 2026-11-25 | Телефон — окремий розділ «Подивіться, як грає дитина» перед «Іграми»: телефон праворуч, ліворуч список ігор, опис гри, що грає, змінюється разом із роликом; «Ігри» повернуто як були | `index.html` `#play`, `src/styles/showcase.css`, `src/scripts/showcase.ts`, `showcase.*` |
+| 2026-11-25 | Опис у hero — одне коротке речення без переліку предметів; телефон у «Подивіться, як грає дитина» — заввишки з заголовок і список | `hero.lead`, `src/styles/showcase.css` |
+| 2026-11-25 | «Як почати»: перший крок — «Батьки створюють акаунт» (безкоштовно, потім «Додати дитину»); під кроками кнопка «Створити акаунт батьків» на реєстрацію | `index.html` `#start`, `start.open.*` |
+| 2026-11-25 | «Знайшли помилку чи маєте ідею?» з головної перенесено на нову сторінку «Контакти» (форма листа, пошта, запитання); у футері всіх сторінок — «Контакти» замість адреси пошти; «Як почати» — чотири кроки | `/contacts/` (`build/extras.ts`, `letter.html`), шаблони футера, `#start` |
+| 2026-11-25 | Кроки «Як почати» — посилання (реєстрація, «Додати дитину» в кабінеті, вхід дитини, гра); логотип у шапці — легка анімація при наведенні; шрифти першого екрана вантажаться наперед, щоб назва не стрибала | `index.html` `#start`, `?add=child`, `header.css`, `preloadFonts` |
 

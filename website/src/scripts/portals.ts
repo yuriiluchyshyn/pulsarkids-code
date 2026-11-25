@@ -52,7 +52,10 @@ export function wirePortalLinks(): void {
     const portal = link.dataset.portal as PortalHost;
     const trial = 'trial' in link.dataset;
     const built = new URL(link.href);
-    const url = local ? new URL(local + (trial ? TRIAL_PATH : LOCAL_ENTRY[portal])) : built;
+    // On the dev server the game is at the root: a link to a page of a portal (`/parents/parent`) keeps that page, a link to the portal's door gets its entry.
+    const page = built.pathname.replace(/^\/(?:parents|play)(?=\/|$)/, '');
+    const localPath = trial ? TRIAL_PATH : page.length > 1 ? page : LOCAL_ENTRY[portal];
+    const url = local ? new URL(local + localPath) : built;
     // What the link itself says (a game's page names its game) goes along to the dev server too; then the visitor's source.
     for (const [name, value] of [...built.searchParams, ...new URLSearchParams(from)]) url.searchParams.set(name, value);
     if (trial && !url.searchParams.has(VIA_PARAM)) url.searchParams.set(VIA_PARAM, 'site' satisfies VisitVia);

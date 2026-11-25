@@ -5,12 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import type { LearningModule, TaskInstance } from '@/core/game/kernel/types';
 import { isFreePlay, tasksPerLevel } from '@/core/game/kernel/gameConfig';
-import { composeLevel, oneFromEach, recallSteps } from '@/core/game/engine/recall';
+import { checkpointSteps, composeLevel, isCheckpointStep, oneFromEach, recallSteps } from '@/core/game/engine/recall';
 import { LevelEngine, taskKey } from '@/core/game/engine/LevelEngine';
 import type { AnswerResult } from '@/core/game/engine/BaseGameEngine';
 import { useGameStore, type Arrival } from '@/core/child/store/useGameStore';
 import { keysOf } from '@/core/child/world/games';
-import { pathDone, reachedStep, subSteps } from '@/core/child/progress/path';
+import { contentSteps, pathDone, reachedStep, subSteps, taskStepOf } from '@/core/child/progress/path';
 import { randInt } from '@/core/utils/random';
 import type { CurrencyId } from '@/core/game/content/currency';
 import { helpAfter, hintRung } from '@/core/game/hints/script';
@@ -66,6 +66,8 @@ export interface GameSession {
    * every step of the path shuffled (TRS 1.2).
    */
   endless: boolean;
+  /** The level is a checkpoint (every fifth level of a path): nothing new, ten reminders of the levels before it. */
+  checkpoint: boolean;
   /** True when the just-answered task was correct (brief, before advancing). */
   justSolved: boolean;
   finished: boolean;
@@ -111,8 +113,34 @@ export interface GameSession {
  * builder when it has one (a content pack knows its step's tasks only that way), else by its generator.
  */
 function endlessTask(module: LearningModule, base: { subCategoryId: string; choicesCount: number; currency?: CurrencyId; lang: ContentLangs['shown'] }, steps: number, index: number): TaskInstance {
-  const step = randInt(1, steps);
-  return module.buildLevel?.({ ...base, step }, 1)?.[0] ?? module.generateTask({ ...base, step, index });
+  return taskOfStep(module, base, randInt(1, steps), index);
+}
+
+/** One task a learning step teaches: the first of its own level (a level starts with a new task), else a generated one. */
+function taskOfStep(module: LearningModule, base: { subCategoryId: string; choicesCount: number; currency?: CurrencyId; lang: ContentLangs['shown'] }, step: number, index: number): TaskInstance {
+  return module.buildLevel?.({ ...base, step }, 2)?.[0] ?? module.generateTask({ ...base, step, index });
+}
+
+/**
+ * A checkpoint level (`docs/architecture/checkpoint-review-levels.md`): nothing new, `count` tasks of the learning
+ * steps before it, each from another step drawn at random (`checkpointSteps`), never one question twice. When the
+ * steps behind are fewer than the level's places, the steps are walked again for more of their tasks.
+ */
+function checkpointLevel(module: LearningModule, base: { subCategoryId: string; choicesCount: number; currency?: CurrencyId; lang: ContentLangs['shown'] }, pathStep: number, count: number): TaskInstance[] {
+  const seen = new Set<string>();
+  const out: TaskInstance[] = [];
+  const steps = checkpointSteps(pathStep, count * 2);
+  for (let round = 0; round < CANDIDATE_FACTOR && out.length < count; round += 1) {
+    for (const [i, step] of steps.entries()) {
+      if (out.length >= count) break;
+      const task = round === 0 ? taskOfStep(module, base, step, i) : module.generateTask({ ...base, step, index: round * steps.length + i });
+      const key = taskKey(task);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(task);
+    }
+  }
+  return out;
 }
 
 /**
@@ -127,13 +155,16 @@ export function drawCandidates(
   count: number,
   recall = true,
   langs: ContentLangs = { shown: DEFAULT_LANG, said: DEFAULT_LANG },
-  /** The path's length, when the level is its endless mode: every task from a step of the whole path. */
+  /** The learning steps of the game, when the level is its endless mode: every task from a step of the whole path. */
   endless?: number,
+  /** The path level, when it is a checkpoint (`isCheckpointStep`): `base.step` is then the learning step before it. */
+  checkpointAt?: number,
 ): TaskInstance[] {
   // Made in the language on the screen, and once more in the voice's when that is another.
   return inLanguages(langs, (lang) => {
     const inLang = { ...base, lang };
     if (endless) return Array.from({ length: count * 2 }, (_, index) => endlessTask(module, inLang, endless, index));
+    if (checkpointAt) return checkpointLevel(module, inLang, checkpointAt, count);
     const own = module.buildLevel?.(inLang, count);
     if (own) return own;
     const draw = (step: number, length: number) => Array.from({ length }, (_, index) => module.generateTask({ ...inLang, step, index }));
@@ -167,6 +198,10 @@ export function useGameSession(config: GameSessionConfig): GameSession {
   const maxSteps = sub ? subSteps(sub) : 30;
   const levelSize = sub ? tasksPerLevel(sub) : 0;
   const free = sub ? isFreePlay(sub) : false;
+  // `step` is a level of the path; the game's generators know learning steps (a checkpoint after every four).
+  const learnSteps = sub ? contentSteps(sub) : 30;
+  const checkpoint = !free && isCheckpointStep(step);
+  const taskStep = sub ? taskStepOf(sub, step) : step;
   // How many answers a board has is each game's own (nine, or six for big cards), not a parent's setting.
   const gridSize = ANSWERS_DEFAULT;
   const currency = useCurrency();
@@ -185,13 +220,13 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     const streaks = streaksOf(useGameStore.getState().progress, moduleId, subCategoryId);
     const state = useGameStore.getState();
     const country = state.settings.country ?? state.parentCountry ?? undefined;
-    const base = { subCategoryId, step, choicesCount: gridSize, currency, streaks, country };
+    const base = { subCategoryId, step: taskStep, choicesCount: gridSize, currency, streaks, country };
     return new LevelEngine<TaskInstance>({
       steps_count_default: levelSize,
-      tasks: drawCandidates(module, base, levelSize, !free, langs, endless ? maxSteps : undefined),
+      tasks: drawCandidates(module, base, levelSize, !free, langs, endless ? learnSteps : undefined, checkpoint && !endless ? step : undefined),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the streaks are read once per level
-  }, [module, moduleId, subCategoryId, step, gridSize, levelSize, free, langs, endless, maxSteps]);
+  }, [module, moduleId, subCategoryId, step, taskStep, checkpoint, gridSize, levelSize, free, langs, endless, learnSteps]);
 
   // Read when the level is made: has this step been passed already? (`reachedStep` — the furthest step ever reached.)
   const replay = useMemo(
@@ -294,15 +329,18 @@ export function useGameSession(config: GameSessionConfig): GameSession {
   const appendFresh = useCallback((): boolean => {
     if (!engine || !module) return false;
     const state = useGameStore.getState();
-    const base = { subCategoryId, step, choicesCount: gridSize, currency, country: state.settings.country ?? state.parentCountry ?? undefined };
+    const base = { subCategoryId, step: taskStep, choicesCount: gridSize, currency, country: state.settings.country ?? state.parentCountry ?? undefined };
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const index = engine.total + attempt;
-      const [extra] = inLanguages(langs, (lang) => [endless ? endlessTask(module, { ...base, lang }, maxSteps, index) : module.generateTask({ ...base, lang, index })]);
+      // A checkpoint grows by reminders too: a task of a learning step behind it, never a new one.
+      const make = (lang: ContentLangs['shown']) =>
+        endless ? endlessTask(module, { ...base, lang }, learnSteps, index) : checkpoint ? endlessTask(module, { ...base, lang }, taskStep, index) : module.generateTask({ ...base, lang, index });
+      const [extra] = inLanguages(langs, (lang) => [make(lang)]);
       if (engine.includesKey(taskKey(extra))) continue;
       return engine.extend(extra);
     }
     return false;
-  }, [engine, module, subCategoryId, step, gridSize, currency, langs, endless, maxSteps]);
+  }, [engine, module, subCategoryId, taskStep, checkpoint, gridSize, currency, langs, endless, learnSteps]);
 
   const extendForIdle = useCallback((): boolean => {
     if (!engine || engine.isFinished || advancingRef.current) return false;
@@ -418,6 +456,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     cuesHidden: cue !== null && cuesHidden({ known: cue.known, mistakes, solved: justSolved }),
     isRepeat,
     endless,
+    checkpoint: checkpoint && !endless,
     justSolved,
     finished: over,
     arrived,

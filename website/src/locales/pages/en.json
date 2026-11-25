@@ -60,6 +60,21 @@
       }
     }
   },
+  "contactsPage": {
+    "link": "Contacts",
+    "metaTitle": "Contact Pulsar Kids: write a letter or ask a question",
+    "description": "How to reach Pulsar Kids: write about a bug or an idea, send an email, or find an answer among the questions parents ask most often.",
+    "title": "Contacts",
+    "lead": "Spotted something odd, have an idea or a question? Write — every letter is read by a person.",
+    "mail": {
+      "title": "Email",
+      "text": "For everything else — partnerships, press, questions about an account:"
+    },
+    "faq": {
+      "title": "Questions parents ask",
+      "text": "The answer may already be among the questions parents ask most often."
+    }
+  },
   "guides": {
     "gamesTitle": "Where to start",
     "no-ads-no-install": {

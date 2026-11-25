@@ -6,6 +6,13 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-25 19:37 | `448f1c7053f9` | змінено 4: `architecture/emails.md`, `architecture/api-code-implementation/billing.md`, `specs/README.md`, `test-cases/parents/billing.md`; −1: `specs/features/billing-notices.feature` | ✓ 2026-11-25 19:40 |
+| 2026-11-25 18:51 | `416332e26c1d` | змінено 2: `architecture/api-code-implementation/billing.md`, `games/implemented/історія/README.md` | — |
+| 2026-11-25 17:34 | `c3d5602b9337` | змінено 5: `architecture/checkpoint-review-levels.md`, `architecture/child-country-game-filtering.md`, `games/implemented/історія/README.md`, `specs/features/games/history_250_upgrade.feature`, `test-cases/games/history.md` | — |
+| 2026-11-25 16:51 | `a24d46992764` | змінено 4: `architecture/checkpoint-review-levels.md`, `games/implemented/історія/README.md`, `specs/features/games/history_250_upgrade.feature`, `test-cases/games/history.md` | ✓ 2026-11-25 16:53 |
+| 2026-11-25 15:11 | `184e88237a10` | змінено 1: `games/implemented/історія/README.md` | ✓ 2026-11-25 15:15 |
+| 2026-11-25 14:24 | `69b9463bb30b` | +8: `architecture/checkpoint-review-levels.md`, `architecture/child-country-game-filtering.md`, `architecture/history-interactive-boards.md`, `games/implemented/історія/README.md`, `specs/features/games/history_250_upgrade.feature` та ще 3; змінено 9: `games/implemented/ПРАВИЛА_ІГОР.md`, `architecture/README.md`, `architecture/child-country.md`, `architecture/testing.md`, `architecture/game-code-implementation/game-authoring-guide.md` та ще 4 | ✓ 2026-11-25 14:26 |
+| 2026-11-25 13:55 | `9a4e47c7eb6e` | змінено 1: `architecture/website-code-implementation/site-structure.md` | ✓ 2026-11-25 13:57 |
 | 2026-11-25 13:10 | `04623bdb1eef` | змінено 1: `architecture/website-code-implementation/site-structure.md` | — |
 | 2026-11-25 12:57 | `9d3bfb603560` | змінено 1: `architecture/website-code-implementation/site-structure.md` | — |
 | 2026-11-25 12:47 | `ce95c765fafb` | змінено 1: `architecture/website-code-implementation/site-structure.md` | — |

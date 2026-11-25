@@ -66,6 +66,8 @@ export function HubPage() {
   const chosenGroups = useHubState((s) => s.groups[galaxyId]);
   const setGroups = useHubState((s) => s.setGroups);
   const hiddenGames = useGameStore((s) => s.settings.hiddenGames);
+  // The child's country: a game of one country's people is named for it, and not shown to a child of another.
+  const country = useGameStore((s) => s.settings.country ?? s.parentCountry ?? null);
   const [pathEntry, setPathEntry] = useState<CatalogEntry | null>(null);
 
   // Back from a game: bring its card into view (the cards fly in first). The
@@ -98,7 +100,7 @@ export function HubPage() {
 
   const tips = useMemo(() => hubTips(), []);
   const lang = useLang();
-  const catalog = useMemo(() => buildCatalog(lang), [lang]);
+  const catalog = useMemo(() => buildCatalog(lang, country), [lang, country]);
   // "Planets" = the galaxy's adventures (module sub-categories) — without the
   // games the parent has put away for this child, and those the owner does
   // not offer here.

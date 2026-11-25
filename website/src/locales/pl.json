@@ -8,25 +8,36 @@
   },
   "hero": {
     "title": "Nauka, która wciąga jak <span>przygoda</span>",
-    "lead": "Pulsar Kids to gra edukacyjna, w której czas przed ekranem mija z pożytkiem: zamiast przewijania bez końca dziecko we własnym tempie uczy się matematyki, języka, geografii i historii. Bez reklam, bez przegranych i bez stresujących stoperów, a zacząć można bezpłatnie. A Ty spokojnie decydujesz o czasie przed ekranem.",
+    "lead": "Pulsar Kids to gra edukacyjna, w której czas przed ekranem mija z pożytkiem: dziecko uczy się we własnym tempie, bez reklam i przegranych, a Ty spokojnie decydujesz o czasie gry.",
     "systemLabel": "Układ Słoneczny: Słońce i osiem planet, po których podróżuje dziecko",
     "tryAsk": "Gotowi, by zacząć?",
     "tryFree": "Start za darmo",
     "tryNote": "Karta nie jest potrzebna"
   },
   "showcase": {
-    "label": "Tak wygląda gra",
+    "title": "Zobacz, jak gra dziecko",
+    "sub": "Prawdziwe gry, nagrane tak, jak są: dziecko myśli, dotyka i znajduje odpowiedź.",
+    "more": "O grze",
+    "label": "Gra w akcji",
     "balance": {
-      "title": "Matematyczna waga"
+      "title": "Matematyczna waga",
+      "page": "math/balance",
+      "text": "Na jednej szalce jest działanie, a dziecko szuka odważnika, który zrównoważy wagę. Liczenie w pamięci staje się widoczne: belka się przechyla, wyrównuje i świeci na zielono."
     },
     "shop": {
-      "title": "Sklep"
+      "title": "Sklep",
+      "page": "math/shop",
+      "text": "Dziecko płaci za zabawki i smakołyki banknotami i monetami — dokładnie tyle, ile kosztują. Dodawanie, reszta i wyczucie prawdziwych pieniędzy — tak, jak przyda się w sklepie."
     },
     "bubbles": {
-      "title": "Bańki mydlane"
+      "title": "Bańki mydlane",
+      "page": "language/pl-bubbles",
+      "text": "Litery pływają w bańkach, a dziecko przebija je po kolei i układa słowo pod obrazkiem. Od alfabetu do sylab i całych słów, krok po kroku."
     },
     "oceans": {
-      "title": "Wody świata"
+      "title": "Wody świata",
+      "page": "geography/oceans",
+      "text": "Prawdziwy globus 3D: dziecko obraca Ziemię i odnajduje ocean, morze, rzekę lub jezioro, o które pyta gra. Geografia przez odkrywanie — i ciekawostka po każdym znalezisku."
     }
   },
   "about": {
@@ -120,17 +131,21 @@
   },
   "start": {
     "title": "Jak zacząć",
-    "open": {
-      "title": "Rodzic otwiera panel",
-      "text": "Zaloguj się adresem e-mail i kliknij „Dodaj dziecko”."
+    "parent": {
+      "title": "Załóż konto rodzica",
+      "text": "Adresem e-mail — to nic nie kosztuje."
     },
-    "nick": {
-      "title": "Ustawia nick i PIN",
-      "text": "Wymyśl dla dziecka prosty nick i krótki PIN, ustaw czas gry."
+    "child": {
+      "title": "Załóż konto dziecku",
+      "text": "Kliknij „Dodaj dziecko”, wymyśl nick i krótki PIN."
+    },
+    "login": {
+      "title": "Dziecko się loguje",
+      "text": "Na stronie gry wpisuje swój nick i PIN."
     },
     "play": {
-      "title": "Dziecko wchodzi i gra",
-      "text": "Na stronie gry wpisuje swój nick i PIN, wybiera motyw i pierwszą planetę."
+      "title": "Zacznijcie grać",
+      "text": "Dziecko wybiera motyw i pierwszą planetę — i rusza w przygodę."
     }
   },
   "faq": {
@@ -214,17 +229,27 @@
   "footer": {
     "privacy": "Polityka prywatności",
     "terms": "Regulamin",
+    "contacts": "Kontakt",
     "home": "Strona główna",
     "cookies": "Ustawienia cookie",
     "legalLabel": "Informacje prawne",
     "released": "Ostatnia aktualizacja"
   },
   "consent": {
-    "title": "Pliki cookie",
-    "text": "Ta strona używa plików cookie do statystyk odwiedzin i mierzenia reklam.",
-    "more": "Polityka prywatności",
-    "accept": "Zgadzam się",
-    "decline": "Odmawiam"
+    "title": "Cenimy Twoją prywatność",
+    "text": "Używamy plików cookie i podobnych technologii do analityki oraz zapewnienia najlepszego doświadczenia na stronie dla rodziców. W samej grze dla dzieci nie ma reklam ani trackerów.",
+    "more": "Dowiedz się więcej",
+    "accept": "Akceptuj",
+    "decline": "Odrzuć",
+    "manage": "Zarządzaj preferencjami",
+    "essential": "Niezbędne pliki cookie",
+    "always": "(zawsze aktywne)",
+    "essentialText": "Wymagane do działania strony, bezpieczeństwa, logowania rodziców i zapamiętania języka.",
+    "analytics": "Analityczne (Google Analytics)",
+    "analyticsText": "Pomagają zrozumieć, jak rodzice korzystają ze strony.",
+    "marketing": "Marketingowe (Meta Pixel)",
+    "marketingText": "Pozwalają mierzyć, na ile nasze reklamy są przydatne dla rodziców.",
+    "save": "Zapisz preferencje"
   },
   "nav": {
     "about": "Po co",
@@ -337,7 +362,9 @@
       "UI_COLOR_MIX": "kapać farby do miski, aż będzie w kolorze wzoru",
       "UI_CASH_TRAY": "położyć na tacy dokładnie tyle monet, ile kosztuje zakup",
       "UI_STAR_PATH": "wybierać promień do gwiazdy z właściwą liczbą i układać ścieżkę po niebie",
-      "UI_JOURNAL": "co rano odpowiedzieć na kilka pytań o to, co widać za oknem: zegar, niebo, termometr"
+      "UI_JOURNAL": "co rano odpowiedzieć na kilka pytań o to, co widać za oknem: zegar, niebo, termometr",
+      "UI_TILE_PUZZLE": "ułożyć portret lub wynalazek z prawdziwych puzzli, każdy element na swoim miejscu",
+      "UI_MYSTERY_CASE": "odgadnąć osobę lub wynalazek po trzech poszlakach z walizki podróżnej"
     },
     "langNames": {
       "uk": "ukraiński",

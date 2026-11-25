@@ -8,7 +8,7 @@
 
 | Що | Де |
 | --- | --- |
-| Правило «нове + повторення» | `src/core/game/engine/recall.ts` |
+| Правило «нове + повторення», контрольні рівні | `src/core/game/engine/recall.ts` |
 | Черга завдань рівня, повтор помилки | `src/core/game/engine/BaseGameEngine.ts`, `LevelEngine.ts` |
 | Збирання рівня для гри | `src/components/game/useGameSession.ts` (`drawCandidates`) |
 | Ігри «на шаблонах» | `src/games/shared/templateModule.ts` (`recallLevel`, `introSteps`) |
@@ -51,6 +51,29 @@
 **по колу, по одному з кожної** (найближча, друга, …, п’ята, потім знову найближча), — потім давніший.
 Давніший потрапляє в рівень лише тоді, коли свіжішого не вистачило. Так уже роблять паки арифметики й
 «Математичних ваг» (`sidesFor` у `games/math/arithmetic/pack.ts`).
+
+### 2а. Контрольні рівні: кожен 5-й рівень шляху
+
+`SubCategory.steps` — **навчальні кроки** гри: їх знають `pool(step)`, генератори й `introFor`. Шлях дитини має після
+кожних чотирьох навчальних кроків **контрольний рівень** (`CHECKPOINT_EVERY = 5`, `docs/architecture/checkpoint-review-levels.md`):
+
+| Функція (`recall.ts`) | Що робить |
+| --- | --- |
+| `isCheckpointStep(level)` | `true` для 5, 10, 15… |
+| `contentStepFor(level)` | навчальний крок рівня: 1–4 → 1–4, 5 → 4, 6 → 5, 10 → 8, 250 → 200 |
+| `pathLengthFor(steps)` | довжина шляху: `steps + ⌊steps/4⌋` |
+| `pathStepOfContent(step)` | куди переїжджає крок, збережений до контрольних рівнів (`s + ⌊(s−1)/4⌋`) |
+| `checkpointSteps(level, n)` | навчальні кроки перед контрольним рівнем, кожен раз, у випадковому порядку |
+
+- Усе, що поза генераторами (стор, «Мій шлях», кабінет, нагороди, каталог сайту), рахує **рівні шляху**: `subSteps(sub)`
+  (`core/child/progress/path.ts`) повертає `pathLengthFor(steps)`, `taskStepOf(sub, level)` — навчальний крок рівня.
+- `useGameSession` дає генераторам `taskStepOf(sub, step)`. Контрольний рівень збирає `checkpointLevel` у `drawCandidates`
+  (аргумент `checkpointAt`): по одному завданню з навчальних кроків `checkpointSteps(…)` — перше завдання рівня того
+  кроку (`buildLevel(…, 2)[0]` — нове того кроку) або `generateTask`, без повторів `taskKey`. Завдання, додане в контрольний
+  рівень (помилка, простій), — теж з кроків позаду.
+- Збереження до 25.11.2026 рахували навчальні кроки: стор один раз переносить їх (`withCheckpoints` у `useGameStore`,
+  позначка `path:checkpoints`).
+- `npm run check:content` проганяє кожен контрольний рівень кожної гри-шляху (для дитини України, Польщі й без країни).
 
 Розмір рівня задає сама гра: `tasksPerLevel` — **обов’язкове** поле конфігурації кожної гри (5–10).
 10 — для швидких завдань «торкнись відповіді», 6 — для вільної гри, 5 — коли одне завдання

@@ -248,10 +248,35 @@ export function renderLegalPage(template: string, lang: SiteLang, doc: LegalDoc,
   });
 }
 
+/**
+ * The faces the first screen is drawn in — the logo's and the headings' Baloo 2 (800) and the text's Fredoka (400),
+ * their Latin files — asked for at once in every page's head. Fontsource's faces are `font-display: swap`: without
+ * this a page was drawn in a fallback face first and the logo and headings jumped when the font came (the owner,
+ * 2026-11-25: «скаче розмір тексту», every time the logo was clicked).
+ */
+const FIRST_FONTS = [/^assets\/baloo-2-latin-800-normal-[\w-]+\.woff2$/, /^assets\/fredoka-latin-400-normal-[\w-]+\.woff2$/];
+
+function preloadFonts(bundle: Record<string, { type: string; fileName: string; source?: string | Uint8Array }>): void {
+  const files = Object.keys(bundle).filter((name) => FIRST_FONTS.some((font) => font.test(name)));
+  if (files.length === 0) return;
+  const links = files.map((file) => `<link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin />`).join('\n    ');
+  for (const asset of Object.values(bundle)) {
+    if (asset.type !== 'asset' || !asset.fileName.endsWith('.html') || typeof asset.source !== 'string') continue;
+    asset.source = asset.source.replace(/(<meta charset="UTF-8" \/>)/, `$1\n    ${links}`);
+  }
+}
+
+/** Where `games.html` takes the window of the letter form, and the window itself (`letter.html`, read when first needed). */
+const LETTER_MARK = /[ \t]*<!--LETTER-->\n?/;
+let letterWindow: string | undefined;
+const LETTER_WINDOW = (): string => (letterWindow ??= readFileSync(new URL('../letter.html', import.meta.url), 'utf8'));
+
 /** A page of games in `lang`, from `games.html`. */
 export function renderGamesPage(template: string, lang: SiteLang, page: GamesPage, site: string, dictionaries: Dictionaries = loadDictionaries()): string {
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': page.ld }).replace(/</g, '\\u003c');
-  return renderPage(template, lang, site, dictionaries, {
+  // The window of the letter form is the page of contacts' alone (`letter.html`); on every other page the mark goes.
+  const withLetter = template.replace(LETTER_MARK, page.kind === 'contacts' ? LETTER_WINDOW() : '');
+  return renderPage(withLetter, lang, site, dictionaries, {
     slug: page.slug,
     langs: page.langs,
     facts: {
@@ -315,7 +340,7 @@ export function pages(urls: PublicUrls): Plugin {
         const pricing = /^\/(?:(\w{2})\/)?pricing\/?(?:\?.*)?$/.exec(req.url ?? '');
         if (pricing && (pricing[1] === undefined || isSiteLang(pricing[1]))) req.url = `/pricing.html?lang=${pricing[1] ?? DEFAULT_LANG}`;
         // `/games/`, `/pl/games/math/add/` are a page of games.
-        const games = /^\/(?:(\w{2})\/)?(?:games(?:\/[\w-]+){0,2}|about|faq|guides\/[\w-]+|worksheets(?:\/[\w-]+)?)\/?(?:\?.*)?$/.exec(req.url ?? '');
+        const games = /^\/(?:(\w{2})\/)?(?:games(?:\/[\w-]+){0,2}|about|contacts|faq|guides\/[\w-]+|worksheets(?:\/[\w-]+)?)\/?(?:\?.*)?$/.exec(req.url ?? '');
         if (games && (games[1] === undefined || isSiteLang(games[1]))) req.url = '/games.html';
         next();
       });
@@ -331,7 +356,7 @@ export function pages(urls: PublicUrls): Plugin {
       if (ctx.path.endsWith('/games.html')) {
         const lang = langOfUrl(asked);
         const all = sitePages(lang, urls);
-        const slug = asked.replace(/\?.*$/, '').replace(/^\/(?:\w{2}\/)?(?=games|about|faq|guides|worksheets)/, '').replace(/\/?$/, '/');
+        const slug = asked.replace(/\?.*$/, '').replace(/^\/(?:\w{2}\/)?(?=games|about|contacts|faq|guides|worksheets)/, '').replace(/\/?$/, '/');
         return renderGamesPage(source, lang, all.find((page) => page.slug === slug) ?? all[0], site);
       }
       return renderPage(source, langOfUrl(asked), site);
@@ -382,6 +407,7 @@ export function pages(urls: PublicUrls): Plugin {
         }
       }
       delete bundle['games.html'];
+      preloadFonts(bundle);
     },
   };
 }

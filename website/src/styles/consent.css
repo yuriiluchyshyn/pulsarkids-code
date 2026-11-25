@@ -43,3 +43,48 @@
   flex: 1 1 140px;
   cursor: pointer;
 }
+/* «Manage preferences»: a plain link under the two equal answers, and the switches it opens. */
+.consent-manage {
+  display: block;
+  margin: 12px auto 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--brand-light);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.consent-prefs {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.consent-prefs[hidden] {
+  display: none;
+}
+.consent-pref {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: var(--soft);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.consent-pref b {
+  color: var(--ink);
+}
+.consent-pref em {
+  font-style: normal;
+  opacity: 0.8;
+}
+.consent-pref input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--brand-light);
+}

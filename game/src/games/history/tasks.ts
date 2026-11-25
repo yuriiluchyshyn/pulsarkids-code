@@ -2,7 +2,7 @@ import { Mechanics } from '@/core/game/kernel/mechanics';
 import type { TaskConfig, TaskInstance } from '@/core/game/kernel/types';
 import type { TemplatePayload } from '@/core/game/templates/types';
 import { shuffle } from '@/core/utils/random';
-import { card, introSteps, templateTask, unlocked, withDistractors, type GameTasks } from '../shared/templateModule';
+import { card, templateTask, withDistractors, type GameTasks } from '../shared/templateModule';
 import { RECALL_WINDOW, composeLevel, oneFromEach } from '@/core/game/engine/recall';
 import { taskKey } from '@/core/game/engine/LevelEngine';
 import { asCue } from '@/core/game/cues/cues';
@@ -12,9 +12,15 @@ import { PL_FIGURES, PL_INVENTIONS } from './content/poland';
 import { EARLIER, EPOCHS, EPOCH_ITEMS, SEQUENCES, WHEN } from './content/timeMachine';
 import { historyTexts } from './grammar';
 import type { HistoryTexts } from './grammar/types';
+import type { PackBoardTask } from '@/core/game/content/pack';
+import { boardTexts, packAt, packTask, packUpTo, pictureOf, puzzleTask } from './boards';
+import { TASKS as PACK_WORLD_FIGURES } from './content/pack_world_figures';
+import { TASKS as PACK_INVENTIONS } from './content/pack_inventions';
+import { TASKS as PACK_HOME_FIGURES } from './content/pack_home_figures';
+import { TASKS as PACK_HOME_INVENTIONS } from './content/pack_home_inventions';
 
 type Tasks = TaskInstance<TemplatePayload>[];
-type Config = Pick<TaskConfig, 'lang'>;
+type Config = Pick<TaskConfig, 'lang' | 'country'>;
 
 /** Every person has a portrait; `picture` borrows one drawn for somebody's twin (Kopernik = Copernicus). */
 const portrait = (p: Achiever) => `/people/${p.picture ?? p.id}.webp`;
@@ -159,85 +165,159 @@ function timeMachine(step: number, config: Config): Tasks {
   return [...sequences, ...earlier, ...epochs, ...when];
 }
 
-function figures(people: Achiever[], atStart: number, perStep: number) {
-  const intro = introSteps(people.length, atStart, perStep);
-  const fame = new Map(people.map((p, i) => [p.id, intro[i]]));
-  const fameOf = (p: Achiever) => fame.get(p.id) ?? 1;
-  const knownAt = (step: number) => people.filter((p) => fameOf(p) <= step);
+/** «Чим прославився …?»: the person's portrait, what four of the people met so far are known for. */
+function knownFor(p: Achiever, known: Achiever[], step: number, T: HistoryTexts) {
+  return templateTask(
+    `figure:${p.id}`,
+    T.person(p.id).ask,
+    {
+      template: Mechanics.GridChoice,
+      cols: 2,
+      stimulus: { emoji: p.face, image: portrait(p), caption: T.person(p.id).name },
+      options: withDistractors(p, known, 4, byId).map((o) => asCue({ ...card(o.id, o.symbol, T.person(o.id).symbol), image: work(o) })),
+      correctId: p.id,
+      hint: T.person(p.id).fact,
+    },
+    step,
+    T.person(p.id).fact,
+  );
+}
 
-  const knownFor = (p: Achiever, known: Achiever[], step: number, T: HistoryTexts) =>
-    templateTask(
-      `figure:${p.id}`,
-      T.person(p.id).ask,
-      {
-        template: Mechanics.GridChoice,
-        cols: 2,
-        stimulus: { emoji: p.face, image: portrait(p), caption: T.person(p.id).name },
-        options: withDistractors(p, known, 4, byId).map((o) => asCue({ ...card(o.id, o.symbol, T.person(o.id).symbol), image: work(o) })),
-        correctId: p.id,
-        hint: T.person(p.id).fact,
-      },
-      step,
-      T.person(p.id).fact,
-    );
+/** «Хто …?»: what the person is known for, and four portraits. */
+function whoIsIt(p: Achiever, known: Achiever[], step: number, T: HistoryTexts) {
+  return templateTask(
+    `figure:who:${p.id}`,
+    T.person(p.id).who,
+    {
+      template: Mechanics.GridChoice,
+      cols: 2,
+      stimulus: { emoji: p.symbol, image: work(p), caption: T.person(p.id).symbol },
+      options: withDistractors(p, known, 4, byId).map((o) => asCue({ ...card(o.id, o.face, T.person(o.id).name), image: portrait(o) })),
+      correctId: p.id,
+      hint: T.person(p.id).hint,
+    },
+    step,
+    T.person(p.id).fact,
+  );
+}
 
-  const whoIsIt = (p: Achiever, known: Achiever[], step: number, T: HistoryTexts) =>
-    templateTask(
-      `figure:who:${p.id}`,
-      T.person(p.id).who,
-      {
-        template: Mechanics.GridChoice,
-        cols: 2,
-        stimulus: { emoji: p.symbol, image: work(p), caption: T.person(p.id).symbol },
-        options: withDistractors(p, known, 4, byId).map((o) => asCue({ ...card(o.id, o.face, T.person(o.id).name), image: portrait(o) })),
-        correctId: p.id,
-        hint: T.person(p.id).hint,
-      },
-      step,
-      T.person(p.id).fact,
-    );
+/** Three people met before, each to what they are known for (UI_DRAG_MATCH). */
+function connect(trio: Achiever[], step: number, T: HistoryTexts) {
+  return templateTask(
+    `figures:${trio.map((p) => p.id).sort().join('+')}`,
+    T.connectAsk,
+    {
+      template: Mechanics.DragMatch,
+      items: shuffle(trio.map((p) => ({ ...card(p.id, p.face, T.person(p.id).name), image: portrait(p) }))),
+      slots: shuffle(trio.map((p) => ({ ...card(`s_${p.id}`, p.symbol, T.person(p.id).symbol), image: work(p) }))),
+      pairs: Object.fromEntries(trio.map((p) => [p.id, `s_${p.id}`])),
+      hint: T.person(trio[0].id).fact,
+    },
+    step,
+    trio.map((p) => T.person(p.id).fact).join(' '),
+  );
+}
 
-  const connect = (trio: Achiever[], step: number, T: HistoryTexts) =>
-    templateTask(
-      `figures:${trio.map((p) => p.id).sort().join('+')}`,
-      T.connectAsk,
-      {
-        template: Mechanics.DragMatch,
-        items: shuffle(trio.map((p) => ({ ...card(p.id, p.face, T.person(p.id).name), image: portrait(p) }))),
-        slots: shuffle(trio.map((p) => ({ ...card(`s_${p.id}`, p.symbol, T.person(p.id).symbol), image: work(p) }))),
-        pairs: Object.fromEntries(trio.map((p) => [p.id, `s_${p.id}`])),
-        hint: T.person(trio[0].id).fact,
-      },
-      step,
-      trio.map((p) => T.person(p.id).fact).join(' '),
-    );
+/** «Хто винайшов …?»: the invention, and four inventors of the inventions met so far. */
+function whoMadeIt(inv: Invention, known: Invention[], step: number, T: HistoryTexts) {
+  return templateTask(
+    `inventor:${inv.id}`,
+    // «Хто винайшов автомобіль?», «Хто винайшов гасову лампу?» — never a name glued on after a dash.
+    T.invention(inv.id).ask,
+    {
+      template: Mechanics.GridChoice,
+      cols: 2,
+      stimulus: { emoji: inv.emoji, image: invented(inv), caption: T.invention(inv.id).name },
+      options: withDistractors(inv, known, 4, byId).map((o) => asCue({ ...card(o.id, inventor(o) ? '🧑‍🔬' : undefined, T.invention(o.id).by), image: inventor(o) })),
+      correctId: inv.id,
+      hint: T.invention(inv.id).fact,
+    },
+    step,
+    T.invention(inv.id).fact,
+  );
+}
 
+/** «Що винайшов …?»: the inventor, and four inventions. */
+function whatDidTheyMake(inv: Invention, known: Invention[], step: number, T: HistoryTexts) {
+  return templateTask(
+    `invention:${inv.id}`,
+    T.invention(inv.id).what,
+    {
+      template: Mechanics.GridChoice,
+      cols: 2,
+      options: withDistractors(inv, known, 4, byId).map((o) => asCue({ ...card(o.id, o.emoji, T.invention(o.id).name), image: invented(o) })),
+      correctId: inv.id,
+      hint: T.invention(inv.id).fact,
+    },
+    step,
+    T.invention(inv.id).fact,
+  );
+}
+
+/** The pictures a pack already cuts into a puzzle: a person or an invention is not given a second puzzle of it. */
+const PACK_PUZZLES = new Set(
+  [PACK_WORLD_FIGURES, PACK_INVENTIONS, PACK_HOME_FIGURES, PACK_HOME_INVENTIONS].flat().filter((t) => t.mechanic === Mechanics.TilePuzzle).map((t) => pictureOf(t.image)).filter(Boolean),
+);
+/** A puzzle of the picture, unless a pack has one of it. */
+const ownPuzzle = (image: string | undefined, make: () => Tasks[number]): Tasks => (image && PACK_PUZZLES.has(image) ? [] : [make()]);
+
+/** A person and what is asked of them, as the ranked games make them. */
+type Maker<T> = (item: T, known: T[], step: number, T: HistoryTexts, lang: Config['lang']) => Tasks;
+
+/**
+ * A game whose items (people, inventions) come in an order (`order(country)` — the child's own country's first
+ * where the game is the world's), the first `atStart` on step 1 and the rest spread over the steps up to `steps`:
+ * a step teaches its new items — each brings its tasks, a puzzle among them — and recalls one item from each of the
+ * five steps behind (ПРАВИЛА_ІГОР.md, rule 1). The pack's tasks (`pack`) are new on their own `level`.
+ */
+function ranked<T extends { id: string }>(def: { order: (country?: string) => T[]; steps: number; atStart: number; make: Maker<T>; connect?: (trio: T[], step: number, T: HistoryTexts) => Tasks[number]; pack: { game: string; tasks: PackBoardTask[] } }) {
+  const fameOf = (country?: string) => {
+    const items = def.order(country);
+    const rest = Math.max(1, items.length - def.atStart);
+    return new Map(items.map((item, i) => [item.id, i < def.atStart ? 1 : Math.min(def.steps, 2 + Math.floor(((i - def.atStart) * (def.steps - 1)) / rest))]));
+  };
+  const cache = new Map<string, Map<string, number>>();
+  const fame = (country?: string) => {
+    const code = country?.toLowerCase() ?? '';
+    let made = cache.get(code);
+    if (!made) cache.set(code, (made = fameOf(code || undefined)));
+    return made;
+  };
+  const knownAt = (step: number, country?: string) => {
+    const f = fame(country);
+    return def.order(country?.toLowerCase()).filter((item) => (f.get(item.id) ?? 1) <= step);
+  };
+  const packOf = (list: PackBoardTask[], step: number, lang: Config['lang']) => list.map((t) => packTask(def.pack.game, t, step, lang));
   return {
-    steps: Math.max(...intro),
+    steps: def.steps,
     pool: (step: number, config: Config): Tasks => {
       const T = historyTexts(config.lang);
-      const known = knownAt(step);
-      return known.flatMap((p) => [knownFor(p, known, step, T), whoIsIt(p, known, step, T)]);
+      const known = knownAt(step, config.country);
+      return [...known.flatMap((item) => def.make(item, known, step, T, config.lang)), ...packOf(packUpTo(def.pack.tasks, step, config.country), step, config.lang)];
     },
     level: (step: number, count: number, config: Config): Tasks => {
       const T = historyTexts(config.lang);
-      const known = knownAt(step);
-      const both = (p: Achiever) => shuffle([knownFor(p, known, step, T), whoIsIt(p, known, step, T)]);
-      const fresh = shuffle(known.filter((p) => fameOf(p) === step).flatMap(both));
-
-      // One person from each of the steps behind, the nearest first (ПРАВИЛА_ІГОР.md, rule 1).
-      const byStep = Array.from({ length: RECALL_WINDOW }, (_, i) => shuffle(known.filter((p) => fameOf(p) === step - 1 - i)).map(both));
-      const recent = oneFromEach(byStep, (pair) => taskKey(pair[0]), count - Math.ceil(count / 2));
-      const older = shuffle(known.filter((p) => fameOf(p) < step - RECALL_WINDOW)).map(both);
-      const trio = shuffle(known.filter((p) => fameOf(p) < step)).slice(0, 3);
+      const f = fame(config.country);
+      const known = knownAt(step, config.country);
+      const at = (item: T) => f.get(item.id) ?? 1;
+      const all = (item: T) => shuffle(def.make(item, known, step, T, config.lang));
+      const fresh = shuffle([...known.filter((item) => at(item) === step).flatMap(all), ...packOf(packAt(def.pack.tasks, step, config.country), step, config.lang)]);
+      // One item from each of the steps behind, the nearest first (ПРАВИЛА_ІГОР.md, rule 1).
+      const byStep = Array.from({ length: RECALL_WINDOW }, (_, i) => shuffle(known.filter((item) => at(item) === step - 1 - i)).map(all));
+      const recent = oneFromEach(byStep, (tasks) => taskKey(tasks[0]), count - Math.ceil(count / 2));
+      const older = shuffle(known.filter((item) => at(item) < step - RECALL_WINDOW)).map(all);
+      const earlierPack = shuffle(packOf(packUpTo(def.pack.tasks, step - 1, config.country), step, config.lang));
+      const trio = def.connect ? shuffle(known.filter((item) => at(item) < step)).slice(0, 3) : [];
       return composeLevel(
         fresh,
         [
-          ...(trio.length === 3 ? [connect(trio, step, T)] : []),
-          // One question per recalled person first; their second one only if needed.
-          ...recent.map((pair) => pair[0]),
-          ...older.map((pair) => pair[0]),
-          ...recent.map((pair) => pair[1]),
+          ...(def.connect && trio.length === 3 ? [def.connect(trio, step, T)] : []),
+          // One question per recalled item first; their others only if needed.
+          ...recent.map((tasks) => tasks[0]),
+          ...earlierPack.slice(0, 2),
+          ...older.map((tasks) => tasks[0]),
+          ...recent.flatMap((tasks) => tasks.slice(1)),
+          ...earlierPack.slice(2),
         ],
         count,
         taskKey,
@@ -246,64 +326,109 @@ function figures(people: Achiever[], atStart: number, perStep: number) {
   };
 }
 
-export const worldFigures = figures(WORLD_FIGURES, 5, 3);
-export const uaFigures = figures(UA_FIGURES, 4, 1);
-export const plFigures = figures(PL_FIGURES, 4, 1);
-
-/**
- * Games 17–18 — inventions: "who made it?" (names) and, further along the
- * path, the reverse "what did they make?" (pictures).
- */
-function inventions(list: Invention[], steps: number) {
-  return (step: number, config: Config): Tasks => {
-    const T = historyTexts(config.lang);
-    const known = unlocked(list, step, steps, 6);
-    const whoMadeIt: Tasks = known.map((inv) =>
-      templateTask(
-        `inventor:${inv.id}`,
-        // «Хто винайшов автомобіль?», «Хто винайшов гасову лампу?» — never a name glued on after a dash.
-        T.invention(inv.id).ask,
-        {
-          template: Mechanics.GridChoice,
-          cols: 2,
-          stimulus: { emoji: inv.emoji, image: invented(inv), caption: T.invention(inv.id).name },
-          options: withDistractors(inv, known, 4, byId).map((o) => asCue({ ...card(o.id, inventor(o) ? '🧑‍🔬' : undefined, T.invention(o.id).by), image: inventor(o) })),
-          correctId: inv.id,
-          hint: T.invention(inv.id).fact,
-        },
-        step,
-        T.invention(inv.id).fact,
-      ),
-    );
-    if (step <= Math.ceil(steps / 2)) return whoMadeIt;
-
-    const whatDidTheyMake: Tasks = known.map((inv) =>
-      templateTask(
-        `invention:${inv.id}`,
-        T.invention(inv.id).what,
-        {
-          template: Mechanics.GridChoice,
-          cols: 2,
-          options: withDistractors(inv, known, 4, byId).map((o) => asCue({ ...card(o.id, o.emoji, T.invention(o.id).name), image: invented(o) })),
-          correctId: inv.id,
-          hint: T.invention(inv.id).fact,
-        },
-        step,
-        T.invention(inv.id).fact,
-      ),
-    );
-    return [...whoMadeIt, ...whatDidTheyMake];
-  };
+/** The child's own country's items first, interleaved with the rest — one of the country's to every two others. */
+function homeFirst<T extends { id: string }>(home: readonly T[], others: readonly T[]): T[] {
+  const out: T[] = [];
+  let h = 0;
+  let o = 0;
+  while (h < home.length || o < others.length) {
+    if (h < home.length) out.push(home[h++]);
+    for (let k = 0; k < 2 && o < others.length; k += 1) out.push(others[o++]);
+  }
+  return out;
 }
+
+/** Kopernik and Skłodowska are the world's Copernicus and Curie: one of each in a game, the Polish one for a Polish child. */
+const TWINS: Record<string, string> = { kopernik: 'copernicus', sklodowska: 'curie' };
+/** Łukasiewicz's lamp is in the lists of Ukraine and of Poland: one in a game. */
+const LAMPS = ['kerosene', 'pl_lamp'];
+
+const peopleTasks: Maker<Achiever> = (p, known, step, T, lang) => [
+  knownFor(p, known, step, T),
+  whoIsIt(p, known, step, T),
+  ...ownPuzzle(portrait(p), () => puzzleTask(`figure:puzzle:${p.picture ?? p.id}`, boardTexts(lang).figurePuzzle, { id: p.id, emoji: p.face, image: portrait(p), label: T.person(p.id).name }, step, WORLD_FIGURE_STEPS, lang)),
+];
+
+/** «Видатні Постаті Світу»: every person of the world, Ukraine and Poland; the child's own country's come early. */
+/** The pack's last learning step, or `fallback` while the pack is shorter (the people of the code fill the path). */
+const stepsOf = (pack: PackBoardTask[], fallback: number) => Math.max(fallback, ...pack.map((t) => t.level));
+export const WORLD_FIGURE_STEPS = stepsOf(PACK_WORLD_FIGURES, 20);
+export const worldFigures = ranked<Achiever>({
+  steps: WORLD_FIGURE_STEPS,
+  atStart: 5,
+  order: (country) => {
+    if (country === 'ua') return [...homeFirst(UA_FIGURES, WORLD_FIGURES), ...PL_FIGURES.filter((p) => !TWINS[p.id])];
+    if (country === 'pl') {
+      const twins = new Set(Object.values(TWINS));
+      return [...homeFirst(PL_FIGURES, WORLD_FIGURES.filter((p) => !twins.has(p.id))), ...UA_FIGURES];
+    }
+    return [...WORLD_FIGURES, ...homeFirst(UA_FIGURES, PL_FIGURES.filter((p) => !TWINS[p.id]))];
+  },
+  make: peopleTasks,
+  connect,
+  pack: { game: 'pack_world_figures', tasks: PACK_WORLD_FIGURES },
+});
+
+/** The people of each country that has its own (`home_figures`, `countries`). */
+const HOME_PEOPLE: Record<string, Achiever[]> = { ua: UA_FIGURES, pl: PL_FIGURES };
+/** The countries a pack has tasks of (`only`): such a country plays the pack alone, with no people of the code. */
+const packCountries = (pack: PackBoardTask[]) => new Set(pack.flatMap((t) => t.only ?? []));
+const FIGURE_PACK_COUNTRIES = packCountries(PACK_HOME_FIGURES);
+const INVENTION_PACK_COUNTRIES = packCountries(PACK_HOME_INVENTIONS);
+/** The countries the games of the child's own country have content for (the card shows only to them). */
+export const HOME_COUNTRIES = [...new Set([...Object.keys(HOME_PEOPLE), ...FIGURE_PACK_COUNTRIES])].filter((c) => INVENTION_PACK_COUNTRIES.has(c) || c in HOME_PEOPLE);
+export const HOME_FIGURE_STEPS = stepsOf(PACK_HOME_FIGURES, 10);
+/** «Видатні Постаті {Країна}»: the people of the child's country (`only`); for a country without them, the world's best known. */
+export const homeFigures = ranked<Achiever>({
+  steps: HOME_FIGURE_STEPS,
+  atStart: 4,
+  order: (country) => HOME_PEOPLE[country ?? ''] ?? (FIGURE_PACK_COUNTRIES.has(country ?? '') ? [] : WORLD_FIGURES.slice(0, 16)),
+  make: (p, known, step, T, lang) => [
+    knownFor(p, known, step, T),
+    whoIsIt(p, known, step, T),
+    ...ownPuzzle(portrait(p), () => puzzleTask(`figure:puzzle:${p.picture ?? p.id}`, boardTexts(lang).figurePuzzle, { id: p.id, emoji: p.face, image: portrait(p), label: T.person(p.id).name }, step, HOME_FIGURE_STEPS, lang)),
+  ],
+  connect,
+  pack: { game: 'pack_home_figures', tasks: PACK_HOME_FIGURES },
+});
+
+const inventionTasks = (steps: number): Maker<Invention> => (inv, known, step, T, lang) => [
+  whoMadeIt(inv, known, step, T),
+  whatDidTheyMake(inv, known, step, T),
+  ...ownPuzzle(invented(inv), () => puzzleTask(`invention:puzzle:${inv.id}`, boardTexts(lang).inventionPuzzle, { id: inv.id, emoji: inv.emoji, image: invented(inv), label: T.invention(inv.id).name }, step, steps, lang)),
+];
+
+/** «Видатні Винаходи Світу»: every invention of the world, Ukraine and Poland; the child's own country's come early. */
+export const WORLD_INVENTION_STEPS = stepsOf(PACK_INVENTIONS, 13);
+export const worldInventions = ranked<Invention>({
+  steps: WORLD_INVENTION_STEPS,
+  atStart: 6,
+  order: (country) => {
+    if (country === 'ua') return [...homeFirst(UA_INVENTIONS, WORLD_INVENTIONS), ...PL_INVENTIONS.filter((i) => !LAMPS.includes(i.id))];
+    if (country === 'pl') return [...homeFirst(PL_INVENTIONS, WORLD_INVENTIONS), ...UA_INVENTIONS.filter((i) => !LAMPS.includes(i.id))];
+    return [...WORLD_INVENTIONS, ...homeFirst(UA_INVENTIONS, PL_INVENTIONS.filter((i) => i.id !== 'pl_lamp'))];
+  },
+  make: inventionTasks(WORLD_INVENTION_STEPS),
+  pack: { game: 'pack_inventions', tasks: PACK_INVENTIONS },
+});
+
+const HOME_INVENTIONS: Record<string, Invention[]> = { ua: UA_INVENTIONS, pl: PL_INVENTIONS };
+export const HOME_INVENTION_STEPS = stepsOf(PACK_HOME_INVENTIONS, 8);
+/** «Видатні Винаходи {Країна}»: the inventions of the child's country (`only`). */
+export const homeInventions = ranked<Invention>({
+  steps: HOME_INVENTION_STEPS,
+  atStart: 4,
+  order: (country) => HOME_INVENTIONS[country ?? ''] ?? (INVENTION_PACK_COUNTRIES.has(country ?? '') ? [] : WORLD_INVENTIONS),
+  make: inventionTasks(HOME_INVENTION_STEPS),
+  pack: { game: 'pack_home_inventions', tasks: PACK_HOME_INVENTIONS },
+});
 
 /** Task generators of every game, by game id (the cards are in `config.ts`). */
 export const TASKS: Record<string, GameTasks> = {
   dinosaurs: { pool: dinosaurs },
   epochs: { pool: timeMachine },
   world_figures: { pool: worldFigures.pool, level: worldFigures.level },
-  ua_figures: { pool: uaFigures.pool, level: uaFigures.level },
-  inventions: { pool: inventions(WORLD_INVENTIONS, 10) },
-  ua_inventions: { pool: inventions(UA_INVENTIONS, 10) },
-  pl_figures: { pool: plFigures.pool, level: plFigures.level },
-  pl_inventions: { pool: inventions(PL_INVENTIONS, 10) },
+  inventions: { pool: worldInventions.pool, level: worldInventions.level },
+  home_figures: { pool: homeFigures.pool, level: homeFigures.level },
+  home_inventions: { pool: homeInventions.pool, level: homeInventions.level },
 };

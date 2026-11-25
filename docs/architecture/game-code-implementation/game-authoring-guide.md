@@ -468,6 +468,10 @@ English (English lessons).
 | decide which category something belongs to | `UI_SORTER_BINS` | 2–4 bins |
 | put things in order | `UI_CHRONO_SEQUENCE` | 3–5 cards |
 | connect pairs | `UI_DRAG_MATCH` | 3 pairs |
+| put a picture back together (a portrait, an invention) | `UI_TILE_PUZZLE` | 4, 6 or 9 jigsaw pieces; `tray` or `board_shuffle` |
+| tell who or what three clues point to | `UI_MYSTERY_CASE` | 3 clues, 9 answers |
+
+`UI_TILE_PUZZLE` and `UI_MYSTERY_CASE` (2026-11-25): fields, hints and how a pack brings them — `docs/architecture/history-interactive-boards.md`; built from data in `games/history/boards.ts` (`puzzleTask`, `packTask`).
 | place something on the world map | `UI_MAP_PUZZLE` | 7 continents / 5 oceans |
 | balance an equation | `UI_BALANCE_SCALE` | 3–4 weights |
 | pay an amount of money | `UI_CASH_TRAY` | wallet of coins |
@@ -532,6 +536,12 @@ Summarised here; full rules in `docs/architecture/game-code-implementation/level
   the current step as "new" and earlier ones as "recall". To make a game harder
   later, ask the same item two ways («Чим прославився?» / «Хто прославився
   цим?») so N new items yield 2N tasks.
+- **Checkpoints** (2026-11-25): every 5th level of a path is a review level — 0 new + `tasksPerLevel` recalled at
+  random from all learning steps before it. A game's `steps` are its **learning steps**; the path the child walks is
+  `steps + ⌊steps/4⌋` levels long (`subSteps`), and your `pool(step)` / `generateTask` only ever get a learning step
+  (`taskStepOf`). Nothing to write in a game — `docs/architecture/checkpoint-review-levels.md`.
+- **The child's country** (`TaskConfig.country`): `only` for content of one country, an order or `levelOverrides`
+  for the child's own first, `countryTitle` / `countries` on the card — `docs/architecture/child-country-game-filtering.md`.
 - **`key`** on every task identifies *the question itself* (`flag:jp`, `3+4`),
   independent of its presentation. Two tasks the child would call "the same"
   must share a `key`; the engine never shows the same `key` twice in a level.

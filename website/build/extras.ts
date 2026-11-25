@@ -12,6 +12,7 @@ import type { Dictionaries } from './pages.ts';
  * The pages beside the games, stood in the same template (`games.html`) and listed like them in `sitemap.xml` and `llms.txt`:
  *
  *   /about/                 who makes Pulsar Kids
+ *   /contacts/              how to reach Pulsar Kids: the letter form (letter.html), the address, the questions
  *   /guides/<id>/           an answer to what parents ask an assistant, leading to real games
  *   /worksheets/            the sheets to print
  *   /worksheets/<topic>/    one sheet: rows of sums, the answers, a QR code into the game
@@ -331,7 +332,43 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     };
   };
 
-  return [about(), faqPage(), ...GUIDES.map(guide), sheets(), ...SHEETS.map(sheet)];
+  /**
+   * The page of contacts (the owner, 2026-11-25): the letter form moved here from the main page — its window is
+   * `letter.html`, put in by `renderGamesPage` for this kind of page alone —, beside it the address and the questions.
+   */
+  const contacts = (): GamesPage => {
+    const slug = 'contacts/';
+    const trail = crumbs([[say('contactsPage.link'), null]]);
+    const card = (icon: string, title: string, text: string, action: string): string =>
+      `<article class="card contact-card"><div class="icon" aria-hidden="true"><span class="emoji">${icon}</span></div><h2>${esc(title)}</h2><p>${esc(text)}</p>${action}</article>`;
+    return {
+      ...base,
+      ...stamp,
+      kind: 'contacts',
+      slug,
+      title: say('contactsPage.metaTitle'),
+      description: say('contactsPage.description'),
+      name: say('contactsPage.link'),
+      line: say('contactsPage.description'),
+      body: [
+        trail.html,
+        `<h1>${esc(say('contactsPage.title'))}</h1>`,
+        `<p class="lead">${esc(say('contactsPage.lead'))}</p>`,
+        `<div class="contacts">`,
+        card('✉️', translate(lang, 'feedback.title'), translate(lang, 'feedback.sub'), `<button class="btn btn-play letter-open" type="button" data-letter-open><span class="emoji" aria-hidden="true">✉️</span> ${esc(translate(lang, 'nav.write'))}</button>`),
+        card('📮', say('contactsPage.mail.title'), say('contactsPage.mail.text'), `<a class="contact-mail" href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`),
+        card('💬', say('contactsPage.faq.title'), say('contactsPage.faq.text'), `<a class="btn btn-parent" href="${at('faq/')}">${esc(translate(lang, 'faqPage.all'))} →</a>`),
+        `</div>`,
+      ].join('\n'),
+      markdown: [`# ${say('contactsPage.title')}`, '', say('contactsPage.lead'), '', `## ${translate(lang, 'feedback.title')}`, '', translate(lang, 'feedback.sub'), '', `## ${say('contactsPage.mail.title')}`, '', `${say('contactsPage.mail.text')} ${CONTACT_EMAIL}`, '', `## ${say('contactsPage.faq.title')}`, '', say('contactsPage.faq.text'), ''].join('\n'),
+      ld: [
+        { '@type': 'ContactPage', '@id': `${absolute(slug)}#webpage`, name: say('contactsPage.title'), url: absolute(slug), inLanguage: lang, isPartOf: website, about: organization, ...datesLd(stamp) },
+        trail.ld,
+      ],
+    };
+  };
+
+  return [about(), contacts(), faqPage(), ...GUIDES.map(guide), sheets(), ...SHEETS.map(sheet)];
 }
 
 /** The parents' questions, all of them. */

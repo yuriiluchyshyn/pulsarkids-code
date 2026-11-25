@@ -60,6 +60,21 @@
       }
     }
   },
+  "contactsPage": {
+    "link": "Kontakt",
+    "metaTitle": "Kontakt z Pulsar Kids: napisz list lub zadaj pytanie",
+    "description": "Jak skontaktować się z Pulsar Kids: napisz o błędzie lub pomyśle, wyślij e-mail albo znajdź odpowiedź wśród najczęstszych pytań rodziców.",
+    "title": "Kontakt",
+    "lead": "Zauważyłeś coś dziwnego, masz pomysł lub pytanie? Napisz — każdy list czyta człowiek.",
+    "mail": {
+      "title": "E-mail",
+      "text": "We wszystkich innych sprawach — współpraca, prasa, pytania o konto:"
+    },
+    "faq": {
+      "title": "Częste pytania",
+      "text": "Być może odpowiedź jest już wśród pytań, które rodzice zadają najczęściej."
+    }
+  },
   "guides": {
     "gamesTitle": "Od czego zacząć",
     "no-ads-no-install": {
