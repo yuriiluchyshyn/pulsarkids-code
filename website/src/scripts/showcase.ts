@@ -1,6 +1,6 @@
 /**
- * The phone on the first screen (`[data-showcase]` in index.html): short silent loops of real play shown one after
- * another — when one ends the next begins, a chip under the phone (or a swipe across it) jumps to any of them.
+ * The phone beside the games' heading (`[data-showcase]` in index.html): short silent loops of real play shown one after
+ * another — when one ends the next begins, a swipe across the phone turns to the next or the previous one.
  * A clip is fetched only when it is about to be shown, and nothing plays while the phone is out of sight.
  * With «reduce motion» nothing plays by itself: the posters stand, and a tap on the phone plays the clip shown.
  */
@@ -8,9 +8,7 @@ export function wireShowcase(): void {
   const root = document.querySelector<HTMLElement>('[data-showcase]');
   if (!root) return;
   const videos = Array.from(root.querySelectorAll<HTMLVideoElement>('video'));
-  const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-  const caption = root.querySelector<HTMLElement>('[data-caption]');
-  if (!videos.length || videos.length !== tabs.length) return;
+  if (!videos.length) return;
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 0;
@@ -41,13 +39,10 @@ export function wireShowcase(): void {
         if (video.readyState > 0) video.currentTime = 0;
       }
     });
-    tabs.forEach((tab, i) => tab.setAttribute('aria-selected', String(i === current)));
-    if (caption) caption.textContent = tabs[current].dataset.text ?? '';
     if (start && inSight) play();
   };
 
   videos.forEach((video, i) => video.addEventListener('ended', () => i === current && show(current + 1)));
-  tabs.forEach((tab, i) => tab.addEventListener('click', () => show(i, true)));
 
   // A swipe across the phone turns to the next or the previous clip; a tap with «reduce motion» plays the one shown.
   const phone = root.querySelector<HTMLElement>('.phone');

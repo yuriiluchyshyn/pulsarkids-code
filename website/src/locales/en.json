@@ -17,20 +17,16 @@
   "showcase": {
     "label": "See the game in action",
     "balance": {
-      "title": "Math Scales",
-      "text": "Mental math: balancing the scales"
+      "title": "Math Scales"
     },
     "shop": {
-      "title": "The Shop",
-      "text": "Real money: paying exactly what it costs"
+      "title": "The Shop"
     },
     "bubbles": {
-      "title": "Bubble Pop",
-      "text": "Letters and words: spelling a word from bubbles"
+      "title": "Bubble Pop"
     },
     "oceans": {
-      "title": "Bodies of Water",
-      "text": "A real globe: finding oceans, seas and rivers"
+      "title": "Bodies of Water"
     }
   },
   "about": {

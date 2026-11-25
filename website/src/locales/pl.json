@@ -17,20 +17,16 @@
   "showcase": {
     "label": "Tak wygląda gra",
     "balance": {
-      "title": "Matematyczna waga",
-      "text": "Liczenie w pamięci: równoważenie wagi"
+      "title": "Matematyczna waga"
     },
     "shop": {
-      "title": "Sklep",
-      "text": "Prawdziwe pieniądze: płacenie dokładnie tyle, ile kosztuje"
+      "title": "Sklep"
     },
     "bubbles": {
-      "title": "Bańki mydlane",
-      "text": "Litery i słowa: układanie słowa z baniek"
+      "title": "Bańki mydlane"
     },
     "oceans": {
-      "title": "Wody świata",
-      "text": "Prawdziwy globus: szukanie oceanów, mórz i rzek"
+      "title": "Wody świata"
     }
   },
   "about": {

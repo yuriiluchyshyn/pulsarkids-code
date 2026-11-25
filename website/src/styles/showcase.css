@@ -1,51 +1,45 @@
-/* ---- «Why Pulsar Kids» with the game in a phone ----
-   The owner, 2026-11-25: the phone stands left of «Screen time you can feel good about», level with its heading, the
-   cards on the right; the first screen stays as it was. On a narrow screen the phone comes under the heading,
-   before the cards. */
-.about-show {
+/* ---- the games with the game in a phone ----
+   The owner, 2026-11-25: a small phone stands left of «N games across nine galaxies», level with its heading, the
+   galaxies on the right; only the clips, no captions or chips. On a narrow screen the phone comes under the heading,
+   before the galaxies. */
+.with-phone {
   display: flex;
   flex-direction: column;
 }
-.about-main {
+.beside-phone {
   display: contents;
 }
-.about-main > h2 {
+.beside-phone > h2 {
   order: 1;
 }
-.about-main > .sub {
+.beside-phone > .sub {
   order: 2;
 }
-.about-show > .showcase {
+.with-phone > .showcase {
   order: 3;
   margin-top: 24px;
 }
-.about-main > .grid {
+.beside-phone > :not(h2):not(.sub) {
   order: 4;
 }
-.about-main > .cta {
-  order: 5;
-}
 @media (min-width: 980px) {
-  .about-show {
+  .with-phone {
     display: grid;
     grid-template-columns: 220px 1fr;
     gap: 44px;
     align-items: start;
   }
-  .about-main {
+  .beside-phone {
     display: block;
     grid-column: 2;
     grid-row: 1;
   }
-  .about-show > .showcase {
+  .with-phone > .showcase {
     grid-column: 1;
     grid-row: 1;
     margin-top: 0;
     position: sticky;
     top: 96px;
-  }
-  .about-main .grid-three {
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   }
 }
 
@@ -86,43 +80,6 @@
 }
 .phone video.on {
   opacity: 1;
-}
-.showcase-caption {
-  margin: 0;
-  min-height: 2.8em;
-  max-width: 17em;
-  text-align: center;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--soft);
-}
-.showcase-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  max-width: 300px;
-}
-.showcase-tabs button {
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--soft);
-  font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-weight: 600;
-  font-size: 0.85rem;
-  line-height: 1.2;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-.showcase-tabs button:hover {
-  color: #fff;
-}
-.showcase-tabs button[aria-selected='true'] {
-  background: rgba(124, 108, 255, 0.38);
-  border-color: var(--brand-light);
-  color: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
   .phone video {

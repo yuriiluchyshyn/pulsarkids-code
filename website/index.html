@@ -204,28 +204,7 @@
       <!-- «Why Pulsar Kids»: each card is a worry parents know and what Pulsar Kids does about it (the owner, 2026-11-24:
            the former «Sound familiar?» and «Why» sections rewritten as one), with the way to an account under it. -->
       <section id="about">
-        <div class="wrap about-show">
-          <!-- The game itself in a phone (the owner, 2026-11-25): short silent loops of real play, one after another; the
-               chips under it switch them (src/scripts/showcase.ts). Recorded in each language by the reel engine,
-               ../wonderkids-marketing-handoff/projects/pulsar-kids/engine/recording/site-clips.mjs → public/clips/<lang>/.
-               On a wide screen it stands left of the heading, the cards on the right (src/styles/showcase.css). -->
-          <div class="showcase" data-showcase role="region" aria-roledescription="carousel" aria-label="{{showcase.label}}">
-            <div class="phone">
-              <video class="on" muted playsinline preload="metadata" poster="/clips/{{@lang}}/balance.jpg" data-src="/clips/{{@lang}}/balance.mp4" aria-label="{{showcase.balance.title}}"></video>
-              <video muted playsinline preload="none" poster="/clips/{{@lang}}/shop.jpg" data-src="/clips/{{@lang}}/shop.mp4" aria-label="{{showcase.shop.title}}"></video>
-              <video muted playsinline preload="none" poster="/clips/{{@lang}}/bubbles.jpg" data-src="/clips/{{@lang}}/bubbles.mp4" aria-label="{{showcase.bubbles.title}}"></video>
-              <video muted playsinline preload="none" poster="/clips/{{@lang}}/oceans.jpg" data-src="/clips/{{@lang}}/oceans.mp4" aria-label="{{showcase.oceans.title}}"></video>
-            </div>
-            <p class="showcase-caption" data-caption aria-live="polite">{{showcase.balance.text}}</p>
-            <div class="showcase-tabs" role="tablist">
-              <button type="button" role="tab" aria-selected="true" data-text="{{showcase.balance.text}}">{{showcase.balance.title}}</button>
-              <button type="button" role="tab" aria-selected="false" data-text="{{showcase.shop.text}}">{{showcase.shop.title}}</button>
-              <button type="button" role="tab" aria-selected="false" data-text="{{showcase.bubbles.text}}">{{showcase.bubbles.title}}</button>
-              <button type="button" role="tab" aria-selected="false" data-text="{{showcase.oceans.text}}">{{showcase.oceans.title}}</button>
-            </div>
-          </div>
-
-          <div class="about-main">
+        <div class="wrap">
           <h2>{{about.title}}</h2>
           <p class="sub">{{about.sub}}</p>
           <div class="grid grid-three">
@@ -263,12 +242,25 @@
           <div class="cta pains-cta">
             <a class="btn btn-try" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
           </div>
-          </div>
         </div>
       </section>
 
       <section id="games">
-        <div class="wrap">
+        <div class="wrap with-phone">
+          <!-- The game itself in a phone (the owner, 2026-11-25): short silent loops of real play, one after another, a swipe
+               turns to the next (src/scripts/showcase.ts); no captions or chips (the owner, 2026-11-25). Recorded in each language by the reel engine,
+               ../wonderkids-marketing-handoff/projects/pulsar-kids/engine/recording/site-clips.mjs → public/clips/<lang>/.
+               On a wide screen it stands left of the games' heading, the galaxies on the right (src/styles/showcase.css). -->
+          <div class="showcase" data-showcase role="region" aria-roledescription="carousel" aria-label="{{showcase.label}}">
+            <div class="phone">
+              <video class="on" muted playsinline preload="metadata" poster="/clips/{{@lang}}/balance.jpg" data-src="/clips/{{@lang}}/balance.mp4" aria-label="{{showcase.balance.title}}"></video>
+              <video muted playsinline preload="none" poster="/clips/{{@lang}}/shop.jpg" data-src="/clips/{{@lang}}/shop.mp4" aria-label="{{showcase.shop.title}}"></video>
+              <video muted playsinline preload="none" poster="/clips/{{@lang}}/bubbles.jpg" data-src="/clips/{{@lang}}/bubbles.mp4" aria-label="{{showcase.bubbles.title}}"></video>
+              <video muted playsinline preload="none" poster="/clips/{{@lang}}/oceans.jpg" data-src="/clips/{{@lang}}/oceans.mp4" aria-label="{{showcase.oceans.title}}"></video>
+            </div>
+          </div>
+
+          <div class="beside-phone">
           <h2>{{games.title}}</h2>
           <p class="sub">{{games.sub}}</p>
           <div class="grid">
@@ -346,6 +338,7 @@
               <div><b>3</b><span>{{numbers.languages}}</span></div>
               <div><b>10</b><span>{{numbers.themes}}</span></div>
             </div>
+          </div>
           </div>
         </div>
       </section>
