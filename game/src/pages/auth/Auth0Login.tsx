@@ -86,6 +86,7 @@ function freshVisit(): boolean {
  */
 function Auth0Form({ fresh }: { fresh: boolean }) {
   const t = useT();
+  const pageLang = useLang();
   const { isLoading, isAuthenticated, error: auth0Error, loginWithRedirect, getIdTokenClaims, getAccessTokenSilently } = useAuth0();
   const loginWithAuth0 = useAuthStore((s) => s.loginWithAuth0);
   const pending = useAuthStore((s) => s.pending);
@@ -134,11 +135,15 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
   // (which would send them straight to Auth0 again). `signup` opens Auth0 on
   // its sign-up form — the way in of «Create a parent account» (`?signup=1`).
   // `reuse`: no `prompt: 'login'` — an Auth0 session of this browser signs in by itself.
-  const signIn = (signup = false, reuse = false) =>
+  const signIn = (signup = false, reuse = false) => {
+    // Auth0 opens in the language of this page; going there is choosing it — so the page that greets the parent on the
+    // way back (the «confirm your email» box, the cabinet) speaks it too, not the browser's (the owner, 2026-11-25).
+    if (!useDeviceLang.getState().chosen) useDeviceLang.getState().choose(pageLang);
     void loginWithRedirect({
       authorizationParams: signup ? { screen_hint: 'signup' } : reuse ? { prompt: undefined } : undefined,
       openUrl: (url) => window.location.replace(url),
     });
+  };
 
   // No session we may use and nothing went wrong → off to Auth0. A leftover
   // session (not `fresh`) counts as none: `prompt: 'login'` shows the form.
@@ -199,7 +204,6 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
       <div className={styles.form}>
         <div className={styles.confirm} role="alert">
           <p>{error}</p>
-          {waiting && <p>{t('parentLogin.waitingHint')}</p>}
           <button
             className={styles.submit}
             type="button"

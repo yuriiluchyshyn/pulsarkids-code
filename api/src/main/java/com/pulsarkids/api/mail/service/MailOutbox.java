@@ -99,6 +99,7 @@ public class MailOutbox {
     return switch (kind) {
       case DIGEST -> parent.isDigestEmails();
       case MARKETING -> parent.isMarketingEmails();
+      case OFFERS -> parent.isOfferEmails();
       default -> true;
     };
   }

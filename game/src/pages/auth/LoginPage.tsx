@@ -6,7 +6,6 @@ import { useAuthStore, type LoginOutcome } from '@/core/account/auth/useAuthStor
 import { auth0Enabled } from '@/core/account/auth/auth0';
 import { getPortal } from '@/core/app/portal';
 import { LegalLinks } from '@/components/legal/LegalLinks';
-import { LoginLangSwitch } from './LoginLangSwitch';
 import { InviteBanner, PromoBanner, promoOfAddress } from './PromoBanner';
 import { refOfAddress } from '@/core/app/referral';
 import { SIGNUP_PARAM } from '@pulsar/platform';
@@ -96,8 +95,6 @@ export function LoginPage() {
           </span>
         ))}
       </div>
-
-      <LoginLangSwitch />
 
       <div className={styles.card}>
         <div className={styles.logoRow} aria-hidden>

@@ -120,6 +120,25 @@ class RulesTest {
     assertNull(Catalog.order(Catalog.build(List.of(pro), prices), "pulsar_family_pro", "PL", BillingPeriod.MONTH, 2).order().introCouponId(), "nor one Stripe does not have");
   }
 
+  @Test
+  void aFamilyAboutToCancelIsOfferedThePlansDiscountForItsPeriodOnlyWhenStripeHasItValid() {
+    Catalog.Product pro = new Catalog.Product("pulsar_family_pro", "Family", true,
+        Map.of("app", "pulsar-kids", "kind", "paid", "order", "2", "children_included", "3",
+            "retention_coupon_month", "RETENTION_25_ONCE", "retention_coupon_year", "RETENTION_20_ONCE"), List.of());
+    List<Catalog.Price> prices = List.of(new Catalog.Price("m", "pulsar_family_pro", "pln", "month", 2499, true, Map.of("region", "PL", "countries", "PL"), "inclusive"));
+    assertEquals(List.of("RETENTION_25_ONCE", "RETENTION_20_ONCE"), Catalog.introCouponIds(List.of(pro)), "read from Stripe with the start discounts");
+    Catalog.View view = Catalog.build(List.of(pro), prices, Map.of(
+        "RETENTION_25_ONCE", new Catalog.Coupon("RETENTION_25_ONCE", 25, null, true),
+        "RETENTION_20_ONCE", new Catalog.Coupon("RETENTION_20_ONCE", 20, null, false)));
+    assertEquals("RETENTION_25_ONCE", Catalog.retentionOf(view, "pulsar_family_pro", BillingPeriod.MONTH).id());
+    assertNull(Catalog.retentionOf(view, "pulsar_family_pro", BillingPeriod.YEAR), "a coupon run out is not offered");
+    assertNull(Catalog.retentionOf(view, "other", BillingPeriod.MONTH));
+    @SuppressWarnings("unchecked")
+    Map<String, Object> shown = (Map<String, Object>) view.plans().get(0).get("retention");
+    assertEquals(java.util.Set.of("month"), shown.keySet(), "the cards are told only what is offered");
+    assertNull(Catalog.order(view, "pulsar_family_pro", "PL", BillingPeriod.MONTH, 3).order().introCouponId(), "never a start discount");
+  }
+
   // ---- the plan of an account ------------------------------------------------
 
   @Test

@@ -17,12 +17,13 @@
 //             family_pro_<region>_<monthly|yearly> / extra_child_… / basic_<region>_monthly (0 — Basic is a
 //             subscription of nothing, so the plan chosen is Stripe's); the price's metadata
 //             says its region, the countries that pay it, and which page shows it first
-//   coupons   RETENTION_70_1M  −70 % for one month (offered when a parent cancels)
+//   coupons   RETENTION_25_ONCE / RETENTION_20_ONCE  the next month −25 % / the next year −20 %, offered once to a
+//                                     family about to cancel (`retention_coupon_<period>` of Family)
+//             RETENTION_70_1M  −70 % for one month (old, not offered)
 //             FREE_100_FOREVER  −100 % for ever (the owner's FREE-… codes, partners' «free for ever» codes)
 //             FOUNDER_100_FOREVER −100 % for ever (the founders, given once when paying is first switched on)
 //             FIRST_MONTH_30   −30 % on the first month of a new monthly subscription (`intro_coupon_month`)
-//   portal    the default customer portal: cancel at the end of the paid period with
-//             a reason, change the card, see invoices
+//   portal    the default customer portal: change the card, see invoices (cancelling is the cabinet's)
 //
 // A price is never changed in Stripe — a new amount is a new Price (the lookup key
 // moves to it, the old one is archived; subscriptions on it keep it). The 7-day
@@ -82,14 +83,17 @@ const PAYMENT_DOMAINS = ['pulsarkids.com'];
 
 const EU = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PT,RO,SK,SI,ES,SE';
 
-/** Whose prices a family pays: the price's metadata. Amounts in minor units. */
+/**
+ * Whose prices a family pays: the price's metadata. Amounts in minor units. A year saves at most 20 % against twelve
+ * months, in round numbers (the owner, 2026-11-25: 40–50 % was far too much) — €95.99 ≈ €8 a month, 239.99 zł ≈ 20 zł.
+ */
 const REGIONS = {
-  UA: { currency: 'uah', free: { month: 0 }, countries: 'UA', langs: 'uk', plan: { month: 9900, year: 69900 }, extraChild: { month: 1900, year: 13900 } },
-  PL: { currency: 'pln', free: { month: 0 }, countries: 'PL', langs: 'pl', plan: { month: 2499, year: 17999 }, extraChild: { month: 399, year: 3499 } },
+  UA: { currency: 'uah', free: { month: 0 }, countries: 'UA', langs: 'uk', plan: { month: 9900, year: 94900 }, extraChild: { month: 1900, year: 18900 } },
+  PL: { currency: 'pln', free: { month: 0 }, countries: 'PL', langs: 'pl', plan: { month: 2499, year: 23999 }, extraChild: { month: 399, year: 3899 } },
   // Sales tax in the US is added on top of the price (by state), as American shoppers expect; everywhere else the price is final.
-  US: { currency: 'usd', free: { month: 0 }, countries: 'US', langs: 'en', fallback: true, taxBehavior: 'exclusive', plan: { month: 899, year: 5999 }, extraChild: { month: 149, year: 1499 } },
-  CA: { currency: 'cad', free: { month: 0 }, countries: 'CA', plan: { month: 899, year: 5999 }, extraChild: { month: 199, year: 1999 } },
-  EU: { currency: 'eur', free: { month: 0 }, countries: EU, plan: { month: 999, year: 5999 }, extraChild: { month: 149, year: 1499 } },
+  US: { currency: 'usd', free: { month: 0 }, countries: 'US', langs: 'en', fallback: true, taxBehavior: 'exclusive', plan: { month: 899, year: 8699 }, extraChild: { month: 149, year: 1499 } },
+  CA: { currency: 'cad', free: { month: 0 }, countries: 'CA', plan: { month: 899, year: 8699 }, extraChild: { month: 199, year: 1999 } },
+  EU: { currency: 'eur', free: { month: 0 }, countries: EU, plan: { month: 999, year: 9599 }, extraChild: { month: 149, year: 1499 } },
 };
 const PERIOD_NAME = { month: 'monthly', year: 'yearly' };
 
@@ -134,6 +138,10 @@ const PRODUCTS = [
       children_included: '3',
       // A new monthly subscription starts with the first month −30 % (the coupon below); `intro_coupon_year` would do the same for the year.
       intro_coupon_month: 'FIRST_MONTH_30',
+      // Offered once to a family about to cancel, instead of cancelling (`SubscriptionService.takeRetention`): the next
+      // month −25 %, or the next year −20 %.
+      retention_coupon_month: 'RETENTION_25_ONCE',
+      retention_coupon_year: 'RETENTION_20_ONCE',
       ...perLang('name', { uk: 'Сімейний', en: 'Family', pl: 'Rodzinny' }),
       ...perLang('tagline', { uk: 'Для сімей, у яких гра стала щоденною звичкою.', en: 'For families where the game has become a daily habit.', pl: 'Dla rodzin, w których gra stała się codziennym nawykiem.' }),
       ...perLang('badge', { uk: 'Для всієї сім’ї', en: 'For the whole family', pl: 'Dla całej rodziny' }),
@@ -158,7 +166,10 @@ const PRODUCTS = [
 ];
 
 const COUPONS = [
-  { id: 'RETENTION_70_1M', name: 'Retention: −70% for 1 month', percent_off: 70, duration: 'repeating', duration_in_months: 1 },
+  // Offered to a family about to cancel (`retention_coupon_<period>` of Family): the next invoice only.
+  { id: 'RETENTION_25_ONCE', name: 'Stay: next month −25%', percent_off: 25, duration: 'once', metadata: { app: 'pulsar-kids' } },
+  { id: 'RETENTION_20_ONCE', name: 'Stay: next year −20%', percent_off: 20, duration: 'once', metadata: { app: 'pulsar-kids' } },
+  { id: 'RETENTION_70_1M', name: 'Retention: −70% for 1 month (unused)', percent_off: 70, duration: 'repeating', duration_in_months: 1 },
   // The owner's codes `FREE-…` and partners' «free for ever» codes: Family for nothing, each use counted by Stripe.
   { id: 'FREE_100_FOREVER', name: 'Free: Family at no cost', percent_off: 100, duration: 'forever' },
   // The founders — every account made before paying was first switched on (`SubscriptionService.grantFounders`).
@@ -271,18 +282,15 @@ async function ensureCoupon(coupon) {
   }
 }
 
-/** The default customer portal: cancel at period end (with a reason), change the card, see invoices — no plan switching yet. */
+/** The default customer portal: change the card, see invoices — no cancelling (the cabinet's) and no plan switching. */
 async function ensurePortal() {
   const features = {
     customer_update: { enabled: true, allowed_updates: { 0: 'email', 1: 'address' } },
     invoice_history: { enabled: true },
     payment_method_update: { enabled: true },
-    subscription_cancel: {
-      enabled: true,
-      mode: 'at_period_end',
-      proration_behavior: 'none',
-      cancellation_reason: { enabled: true, options: { 0: 'too_expensive', 1: 'missing_features', 2: 'switched_service', 3: 'unused', 4: 'other' } },
-    },
+    // Cancelling is the cabinet's (the owner, 2026-11-25): at once, with a reason and an offer to stay first
+    // (`ChangePlanDialog`, `SubscriptionService.cancelNow`) — never Stripe's «at the end of the period» here.
+    subscription_cancel: { enabled: false },
     subscription_update: { enabled: false },
   };
   const business_profile = { headline: 'Pulsar Kids — Family', privacy_policy_url: 'https://pulsarkids.com/privacy/', terms_of_service_url: 'https://pulsarkids.com/terms/' };

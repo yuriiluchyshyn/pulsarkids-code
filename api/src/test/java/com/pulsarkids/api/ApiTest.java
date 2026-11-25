@@ -923,11 +923,15 @@ class ApiTest {
     long id = login.body().at("/user/id").asLong();
     String[] auth = {"Authorization", "Bearer " + token};
 
-    // Both switches are on for a new account; the browser tells the time zone.
-    assertEquals(json("{'email':'digest@example.com','digest':true,'marketing':true,'timeZone':null}"), call("GET", "/api/mail/subscriptions", null, auth).body());
+    // Every switch is on for a new account — the digest, the news, tips and offers (apart since 2026-11-25); the browser tells the time zone.
+    assertEquals(json("{'email':'digest@example.com','digest':true,'marketing':true,'offers':true,'timeZone':null}"), call("GET", "/api/mail/subscriptions", null, auth).body());
     JsonNode set = call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Europe/Kyiv", "marketing", false), auth).body();
     assertEquals("Europe/Kyiv", set.get("timeZone").asText());
     assertFalse(set.get("marketing").asBoolean());
+    assertTrue(set.get("offers").asBoolean(), "the news off leaves the offers alone");
+    JsonNode offersOff = call("PUT", "/api/mail/subscriptions", Map.of("offers", false), auth).body();
+    assertFalse(offersOff.get("offers").asBoolean());
+    assertTrue(offersOff.get("digest").asBoolean(), "the offers off leave the digest alone");
     assertEquals("Europe/Kyiv", call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Mars/Olympus"), auth).body().get("timeZone").asText(), "a zone nobody knows is not kept");
 
     // A letter's link opens the switches with no session — the address masked — and nothing else.

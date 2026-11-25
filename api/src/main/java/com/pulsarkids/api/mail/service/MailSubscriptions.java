@@ -36,6 +36,7 @@ public class MailSubscriptions {
         MailFields.EMAIL, byLink ? masked(parent.getEmail()) : parent.getEmail(),
         MailFields.DIGEST, parent.isDigestEmails(),
         MailFields.MARKETING, parent.isMarketingEmails(),
+        MailFields.OFFERS, parent.isOfferEmails(),
         MailFields.TIME_ZONE, parent.getTimeZone());
   }
 
@@ -46,11 +47,12 @@ public class MailSubscriptions {
   }
 
   /** Sets what is given (null — left alone); answers the switches as they are now, null for no account. */
-  public Map<String, Object> update(long parentId, Boolean digest, Boolean marketing, String timeZone, boolean byLink) {
+  public Map<String, Object> update(long parentId, Boolean digest, Boolean marketing, Boolean offers, String timeZone, boolean byLink) {
     schema.ensure();
     return tx.execute((status) -> parents.findById((int) parentId).map((p) -> {
       if (digest != null) p.setDigestEmails(digest);
       if (marketing != null) p.setMarketingEmails(marketing);
+      if (offers != null) p.setOfferEmails(offers);
       if (timeZone != null && Digest.knownZone(timeZone)) p.setTimeZone(timeZone.strip());
       parents.save(p);
       return view(p, byLink);
@@ -63,6 +65,7 @@ public class MailSubscriptions {
     return Boolean.TRUE.equals(tx.execute((status) -> parents.findById((int) parentId).map((p) -> {
       if (kind == null || kind == MailKind.DIGEST) p.setDigestEmails(false);
       if (kind == null || kind == MailKind.MARKETING) p.setMarketingEmails(false);
+      if (kind == null || kind == MailKind.OFFERS) p.setOfferEmails(false);
       parents.save(p);
       return true;
     }).orElse(false)));

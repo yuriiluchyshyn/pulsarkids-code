@@ -673,10 +673,43 @@
 }
 
 /* «Вийти» at the very bottom of the cabinet. */
-.logoutRow {
+/* «Вийти» at the bottom of «⚙️ Налаштування акаунта»: apart from the settings above it, a door drawn beside it. */
+.logoutGroup {
   display: flex;
   justify-content: center;
-  padding-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(127, 127, 127, 0.2);
+}
+
+.logoutButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--surface-ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.logoutButton:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .logoutButton:hover {
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+  }
+}
+
+.logoutIcon {
+  display: inline-flex;
+  font-size: 1.6rem;
 }
 
 /* A field holding what cannot be saved (an empty step, a step past the path's end). */

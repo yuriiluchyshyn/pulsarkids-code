@@ -267,6 +267,8 @@ CREATE TABLE IF NOT EXISTS wk_child_journal (
 -- Both switches are on by default — for accounts made before them too (owner's decision 2026-11-20).
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS digest_emails BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS marketing_emails BOOLEAN NOT NULL DEFAULT TRUE;
+-- Tips for parents and special offers: a switch of their own, apart from the news (2026-11-25).
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS offer_emails BOOLEAN NOT NULL DEFAULT TRUE;
 -- The parent's IANA time zone (`Europe/Kyiv`), told by the browser; NULL — not known yet (the digest assumes Europe/Warsaw).
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS time_zone TEXT;
 -- «Більше не показувати» of the first child's wizard (the cabinet's window after a sign-in with no child).

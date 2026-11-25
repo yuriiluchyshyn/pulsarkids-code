@@ -69,7 +69,8 @@ public class MailSubscriptionsController extends ApiController {
     Asker asker = asker(token);
     Boolean digest = asker.child() ? null : flag(body, MailFields.DIGEST);
     Boolean marketing = asker.child() ? null : flag(body, MailFields.MARKETING);
-    Map<String, Object> view = subscriptions.update(asker.parentId(), digest, marketing, Json.text(Json.at(body, MailFields.TIME_ZONE)), asker.byLink());
+    Boolean offers = asker.child() ? null : flag(body, MailFields.OFFERS);
+    Map<String, Object> view = subscriptions.update(asker.parentId(), digest, marketing, offers, Json.text(Json.at(body, MailFields.TIME_ZONE)), asker.byLink());
     if (view == null) throw new HttpError(ApiError.ACCOUNT_NOT_FOUND);
     if (asker.child()) return ok(MailFields.TIME_ZONE, view.get(MailFields.TIME_ZONE));
     return ok(view);

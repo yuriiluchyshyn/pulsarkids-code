@@ -8,7 +8,6 @@ import { motion } from 'framer-motion';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
-import { LoginLangSwitch } from './LoginLangSwitch';
 import styles from './LoginPage.module.css';
 
 /** A sprinkle of space things so the child login feels playful. */
@@ -72,8 +71,6 @@ export function ChildLoginPage() {
           </span>
         ))}
       </div>
-
-      <LoginLangSwitch />
 
       <motion.button
         type="button"

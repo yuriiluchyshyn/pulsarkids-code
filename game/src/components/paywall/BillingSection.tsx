@@ -1,17 +1,18 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { freePlan, paidPlan, planName } from '@pulsar/plans';
+import { childrenIncluded, formatPrice, freePlan, paidPlan, planName, totalOf } from '@pulsar/plans';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
+import { PlanBadge, type PlanTone } from './PlanBadge';
 import pStyles from '@/components/parent/Parent.module.css';
 import styles from './Paywall.module.css';
 
 /**
- * The plan in the cabinet's «Акаунт» section, under who is signed in: only
- * what the account has now — the plan, the children in it, the trial or the
- * next charge — and the way on to its own page (`SubscriptionPage`: children,
- * plan, cards, invoices). A gift is only shown. Nothing in the free mode.
+ * The plan in the cabinet's «Акаунт» section, under who is signed in — a small card of its own (the owner,
+ * 2026-11-25): the plan's badge, its name and state, a message about it right under the name (a trial, a renewal not
+ * paid, a plan that ends), then its facts in a row — what it costs, when the next payment is, the extra children and
+ * what they cost — and the way on to its own page (`SubscriptionPage`). A gift is only shown. Nothing in the free mode.
  */
 export function BillingSection() {
   const t = useT();
@@ -30,69 +31,133 @@ export function BillingSection() {
   const paidName = paid ? planName(paid, lang) : '';
   const freeName = free ? planName(free, lang) : '';
   const date = (iso: string | null | undefined) => (iso ? new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(iso)) : '');
+  const money = (minor: number, currency: string) => formatPrice(minor, currency, lang);
+  const per = (period: string | null | undefined) => t(period === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth');
   const plan = state.plan;
   const manage = () => navigate('/parent/subscription');
+  const choose = () => open({ reason: 'upgrade', step: 'plans', view: null });
+
+  if (state.access === 'none') {
+    return (
+      <PlanTile tone="none" name={t('billing.section.none')} status={t('billing.now.status.none')}>
+        <div className={pStyles.chipRow}>
+          <button type="button" className={styles.primary} onClick={choose}>
+            {t('billing.section.choose')}
+          </button>
+        </div>
+      </PlanTile>
+    );
+  }
+
+  if (state.access === 'free') {
+    return (
+      <PlanTile tone="free" name={freeName} status={t('billing.now.status.free')} note={<p className={styles.planNowNote}>{t('billing.section.upgradeWhy', { name: paidName })}</p>}>
+        <div className={pStyles.chipRow}>
+          <button type="button" className={styles.primary} onClick={choose}>
+            {t('billing.section.upgrade', { name: paidName })}
+          </button>
+          <button type="button" className={styles.secondary} onClick={manage}>
+            {t('billing.section.manage')}
+          </button>
+        </div>
+      </PlanTile>
+    );
+  }
+
+  if (state.access === 'gift') {
+    return (
+      <PlanTile
+        tone="gift"
+        name={paidName}
+        status={t('billing.now.status.gift')}
+        note={
+          <p className={styles.planNowNote}>
+            {state.gift?.source === 'founder' ? t('billing.section.founder') : t('billing.section.gift', { name: paidName })}
+            {state.gift?.code ? ` ${t('billing.section.giftCode', { code: state.gift.code })}` : ''}
+          </p>
+        }
+      />
+    );
+  }
+
+  if (!plan) return null;
+  const overdue = plan.status === 'past_due' || plan.status === 'unpaid';
+  const trial = plan.status === 'trialing' && !plan.cancelAtPeriodEnd;
+  const tone: PlanTone = plan.cancelAtPeriodEnd ? 'warn' : overdue ? 'alert' : 'paid';
+  const status = t(plan.cancelAtPeriodEnd ? 'billing.now.status.cancelled' : overdue ? 'billing.now.status.pastDue' : trial ? 'billing.now.status.trial' : 'billing.now.status.active');
+  const total = catalog && plan.region && plan.period ? totalOf(catalog, { region: plan.region, period: plan.period, children: plan.children ?? 1 }) : null;
+  const extra = catalog && plan.children ? Math.max(0, plan.children - childrenIncluded(catalog)) : 0;
+
+  const facts: [string, string][] = [];
+  if (total) facts.push([t('billing.now.price'), `${money(total.amount, total.currency)} ${per(plan.period)}`]);
+  if (plan.cancelAtPeriodEnd) facts.push([t('billing.now.ends'), date(plan.periodEnd)]);
+  else if (trial && plan.trialEnd) facts.push([t('billing.now.firstPayment'), date(plan.trialEnd)]);
+  else if (plan.periodEnd) facts.push([t('billing.now.next'), date(plan.periodEnd)]);
+  if (plan.children) facts.push([t('billing.now.kids'), t('billing.kids', { count: plan.children })]);
+  if (extra > 0 && total?.extra) facts.push([t('billing.now.extraKids'), `${extra} · +${money(total.extra.amount * extra, total.extra.currency)} ${per(plan.period)}`]);
 
   return (
-    <div className={pStyles.accountPlan}>
-      {state.access === 'none' && (
-        <>
-          <p className={pStyles.hint}>{t('billing.section.none')}</p>
-          <div className={pStyles.chipRow}>
-            <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null })}>
-              {t('billing.section.choose')}
-            </button>
-          </div>
-        </>
-      )}
-
-      {state.access === 'free' && (
-        <>
-          <p>
-            <b>{t('billing.section.current', { name: freeName })}</b>
+    <PlanTile
+      tone={tone}
+      name={paidName}
+      status={status}
+      note={
+        plan.cancelAtPeriodEnd ? (
+          <p className={styles.planMessage} data-kind="warn">
+            {t('billing.section.cancelled', { date: date(plan.periodEnd) })}
           </p>
-          {/* Why to switch, said beside the button (the owner, 2026-11-24). */}
-          <p className={pStyles.hint}>{t('billing.section.upgradeWhy', { name: paidName })}</p>
-          <div className={pStyles.chipRow}>
-            <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null })}>
-              {t('billing.section.upgrade', { name: paidName })}
-            </button>
-            <button type="button" className={styles.secondary} onClick={manage}>
-              {t('billing.section.manage')}
-            </button>
-          </div>
-        </>
-      )}
-
-      {state.access === 'gift' && (
-        <>
-          <p>{state.gift?.source === 'founder' ? t('billing.section.founder') : t('billing.section.gift', { name: paidName })}</p>
-          {state.gift?.code && <p className={pStyles.hint}>{t('billing.section.giftCode', { code: state.gift.code })}</p>}
-        </>
-      )}
-
-      {state.access === 'family' && plan && (
-        <>
-          <p>
-            <b>{t('billing.section.current', { name: paidName })}</b>
-            {plan.children ? ` · ${t('billing.kids', { count: plan.children })}` : ''}
+        ) : overdue ? (
+          <p className={styles.planMessage} data-kind="alert">
+            {t('billing.section.pastDue', { name: paidName })}
           </p>
-          {plan.status === 'trialing' && plan.trialEnd && <p className={pStyles.hint}>{t('billing.section.trial', { date: date(plan.trialEnd) })}</p>}
-          {plan.status === 'active' && !plan.cancelAtPeriodEnd && plan.periodEnd && <p className={pStyles.hint}>{t('billing.section.next', { date: date(plan.periodEnd) })}</p>}
-          {plan.status === 'past_due' && <p className={styles.warn}>{t('billing.section.pastDue', { name: paidName })}</p>}
-          {plan.cancelAtPeriodEnd && (
-            <p className={styles.warn} style={{ background: '#fee2e2', color: '#991b1b' }}>
-              {t('billing.section.cancelled', { date: date(plan.periodEnd) })}
-            </p>
-          )}
-          <p className={pStyles.hint}>{t('billing.section.period', { period: t(plan.period === 'year' ? 'billing.paywall.yearly' : 'billing.paywall.monthly') })}</p>
-          <div className={pStyles.chipRow}>
-            <button type="button" className={styles.primary} onClick={manage}>
-              {t('billing.section.manage')}
-            </button>
-          </div>
-        </>
+        ) : trial && plan.trialEnd ? (
+          <p className={styles.planNowNote}>{t('billing.section.trial', { date: date(plan.trialEnd) })}</p>
+        ) : null
+      }
+      facts={facts}
+    >
+      <div className={pStyles.chipRow}>
+        <button type="button" className={styles.primary} onClick={manage}>
+          {t('billing.section.manage')}
+        </button>
+      </div>
+    </PlanTile>
+  );
+}
+
+/** The plan as a small card: badge, name and state; a message under the name; the facts in a row; the buttons. */
+function PlanTile({ tone, name, status, note, facts, children }: {
+  tone: PlanTone;
+  name: string;
+  status: string;
+  note?: React.ReactNode;
+  facts?: [string, string][];
+  children?: React.ReactNode;
+}) {
+  const t = useT();
+  return (
+    <div className={`${pStyles.accountPlan} ${styles.planTile}`} data-tone={tone}>
+      <div className={styles.planNowHead}>
+        <PlanBadge tone={tone} className={styles.planTileIcon} />
+        <div className={styles.planNowTitle}>
+          <span className={styles.planNowLabel}>{t('billing.manage.current')}</span>
+          <h4>
+            {name} <span className={styles.planNowStatus}>{status}</span>
+          </h4>
+        </div>
+      </div>
+      {note && <div className={styles.planNowNotes}>{note}</div>}
+      {facts && facts.length > 0 && (
+        <dl className={styles.planFacts}>
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
+      {children}
     </div>
   );
 }

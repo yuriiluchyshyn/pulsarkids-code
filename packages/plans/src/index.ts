@@ -43,6 +43,11 @@ export interface CatalogPlan {
   facts: { dailyMinutes?: number; trialDays?: number; childrenIncluded?: number };
   /** The discount a NEW subscription of a period starts with (a Stripe coupon, `intro_coupon_<period>`): the first month −30 %. */
   intro?: Partial<Record<Period, { percent: number; months: number | null }>>;
+  /**
+   * The discount offered once to a family about to cancel a subscription of a period, instead of cancelling
+   * (`retention_coupon_<period>`): the next month −25 %, the next year −20 %.
+   */
+  retention?: Partial<Record<Period, { percent: number; months: number | null }>>;
   prices: CatalogPrice[];
   extraChild: CatalogPrice[];
 }

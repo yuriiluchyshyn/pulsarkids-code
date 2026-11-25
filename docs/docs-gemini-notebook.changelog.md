@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-25 07:52 | `eabc3b555884` | +2: `specs/features/subscription-cancel.feature`, `test-cases/site/language-pricing-links.md`; змінено 10: `architecture/emails.md`, `architecture/api-code-implementation/billing.md`, `architecture/website-code-implementation/site-structure.md`, `specs/README.md`, `test-cases/parents/account-erasure.md` та ще 5 | ✓ 2026-11-25 07:54 |
+| 2026-11-24 23:52 | `52b43ba194c6` | змінено 1: `architecture/api-code-implementation/billing.md` | ✓ 2026-11-24 23:54 |
+| 2026-11-24 23:00 | `5b21f0596f18` | змінено 1: `architecture/api-code-implementation/billing.md` | ✓ 2026-11-24 23:08 |
 | 2026-11-24 21:43 | `a9f266123ffd` | змінено 5: `architecture/account-erasure.md`, `architecture/emails.md`, `architecture/environment.md`, `architecture/testing.md`, `specs/README.md` | ✓ 2026-11-24 21:44 |
 | 2026-11-24 21:42 | `793b72d9b96e` | змінено 9: `architecture/README.md`, `architecture/modules.md`, `architecture/promo-codes.md`, `architecture/api-code-implementation/billing.md`, `specs/features/founders.feature` та ще 4 | — |
 | 2026-11-24 17:25 | `1873cd0a1a8a` | +2: `architecture/account-erasure.md`, `test-cases/parents/account-erasure.md`; змінено 7: `architecture/README.md`, `architecture/environment.md`, `architecture/api-code-implementation/billing.md`, `architecture/api-code-implementation/external-services.md`, `architecture/website-code-implementation/site-structure.md` та ще 2 | ✓ 2026-11-24 17:28 |

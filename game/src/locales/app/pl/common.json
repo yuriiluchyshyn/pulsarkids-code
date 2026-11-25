@@ -227,7 +227,8 @@
     "all": "Wszystkie",
     "done": "Gotowe!",
     "cancel": "Anuluj",
-    "language": "Język"
+    "language": "Język",
+    "wait": "Chwileczkę…"
   },
   "app": {
     "loading": "Wczytujemy twoją przygodę",
@@ -259,7 +260,6 @@
     "fixEmail": "Popraw adres e-mail",
     "pending": "Logujemy…",
     "submit": "Zaloguj się",
-    "waitingHint": "Gdy tylko potwierdzisz adres, panel otworzy się tutaj sam.",
     "confirmed": "Adres potwierdzony — zaloguj",
     "otherEmail": "Zaloguj się innym adresem e-mail",
     "notFinished": "Logowanie nie zostało ukończone. Spróbuj jeszcze raz.",
@@ -647,7 +647,7 @@
   "parent": {
     "signedInAs": "Zalogowano jako {email}",
     "saving": "Zapisujemy…",
-    "logoutBar": "🚪 Wyloguj",
+    "logoutBar": "Wyloguj",
     "saved": "Zapisano!",
     "save": "Zapisz zmiany",
     "pickChild": "Wybierz dziecko powyżej albo dodaj nowe, żeby ustawić jego grę.",
@@ -754,7 +754,8 @@
       "confirmYes": "Tak, usuń wszystko",
       "confirmNo": "Zostaw konto",
       "deleting": "Usuwanie…",
-      "deleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie albo napisz na {contact}."
+      "deleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie albo napisz na {contact}.",
+      "deleteTitle": "Usunąć konto?"
     },
     "account": {
       "title": "Konto",
@@ -1302,7 +1303,8 @@
       "consentAnd": " i ",
       "consentPrivacy": "Politykę prywatności",
       "consentAfter": " oraz proszę o rozpoczęcie świadczenia usługi od razu. Rozumiem, że subskrypcja odnawia się automatycznie, dopóki jej nie anuluję, a w razie odstąpienia od umowy w ciągu 14 dni płacę tylko za czas, w którym usługa była już świadczona.",
-      "introLine": "Pierwszy miesiąc −{percent}%"
+      "introLine": "Pierwszy miesiąc −{percent}%",
+      "title": "Zamówienie subskrypcji"
     },
     "done": {
       "title": "Przygoda się zaczęła! 🚀",
@@ -1338,7 +1340,8 @@
       "founder": "Jesteś z Pulsar Kids od samego początku, więc wszystko jest dla Ciebie bezpłatne na zawsze: każda gra, dowolna liczba dzieci, bez płatności i limitów. Dziękujemy!"
     },
     "dialog": {
-      "cancel": "Anuluj"
+      "cancel": "Anuluj",
+      "notNow": "Nie teraz"
     },
     "trim": {
       "title": "Kto zostaje?",
@@ -1465,7 +1468,13 @@
       "remove": "Usunąć kartę {card}?",
       "removeDefault": "Usunąć kartę {card}? Subskrypcję będzie odtąd opłacać Twoja inna karta.",
       "removeYes": "Tak, usuń",
-      "update": "Zaktualizuj kartę"
+      "update": "Zaktualizuj kartę",
+      "madeMain": "✓ Teraz subskrypcję opłaca {card}",
+      "removeTitle": "Usunąć kartę?",
+      "removeText": "Karta zostanie usunięta z konta. Subskrypcję nadal będzie opłacać karta główna — {main}.",
+      "removeTextPlain": "Karta zostanie usunięta z konta.",
+      "keep": "Zostaw",
+      "removed": "✓ Kartę {card} usunięto"
     },
     "now": {
       "status": {
@@ -1489,7 +1498,59 @@
       "noneText": "Wybierz plan, aby otworzyć grę dla całej rodziny.",
       "choose": "Wybierz plan",
       "founderLabel": "Z nami od początku",
-      "founder": "Bezpłatnie na zawsze, bez limitów. Dziękujemy!"
+      "founder": "Bezpłatnie na zawsze, bez limitów. Dziękujemy!",
+      "price": "Cena",
+      "firstPayment": "Pierwsza płatność",
+      "extraKids": "Dodatkowe dzieci"
+    },
+    "seats": {
+      "count": "Zajęte: {taken} z {places}",
+      "free": "Wolne miejsce",
+      "extra": "Każde dodatkowe miejsce: +{price}",
+      "add": "＋ Dodaj miejsce",
+      "remove": "Usuń miejsce"
+    },
+    "cancel": {
+      "button": "Anuluj subskrypcję",
+      "title": "Anulowanie planu {name}",
+      "working": "Anuluję subskrypcję…",
+      "reasonTitle": "Dlaczego rezygnujesz?",
+      "reasonHint": "Jedna odpowiedź pomoże nam ulepszyć Pulsar Kids.",
+      "commentPlaceholder": "Napisz kilka słów (opcjonalnie)",
+      "stay": "Jednak zostaję",
+      "next": "Dalej",
+      "nowTitle": "Plan {name} zakończy się od razu — dalej działa plan {free}",
+      "nowTrial": "Okres próbny skończy się teraz, a nie {date}. Nic nie zostanie pobrane.",
+      "noRefund": "Za dni pozostałe do {date} nie zwracamy pieniędzy: subskrypcja kończy się w chwili anulowania.",
+      "noRefundPlain": "Za dni pozostałe w opłaconym okresie nie zwracamy pieniędzy: subskrypcja kończy się w chwili anulowania.",
+      "keep": "Zostaję przy planie {name}",
+      "confirm": "Tak, anuluj",
+      "doneTitle": "Subskrypcja anulowana",
+      "doneText": "Masz teraz plan {free}. Do planu {paid} możesz wrócić w każdej chwili w panelu.",
+      "reason_too_expensive": "Za drogo",
+      "reason_unused": "Dziecko rzadko gra",
+      "reason_missing_features": "Brakuje potrzebnych gier lub funkcji",
+      "reason_too_complex": "Trudno się w tym połapać",
+      "reason_switched_service": "Przenieśliśmy się do innej aplikacji",
+      "reason_other": "Inny powód"
+    },
+    "stay": {
+      "titleMonth": "Zostań — a następny miesiąc będzie tańszy o {percent}%",
+      "titleYear": "Zostań — a następny rok będzie tańszy o {percent}%",
+      "text": "Dzieci kontynuują przygodę w planie {name} bez przerwy, a zniżka sama odliczy się od następnej płatności.",
+      "forMonth": "za następny miesiąc",
+      "forYear": "za następny rok",
+      "take": "Zostaję ze zniżką −{percent}%",
+      "decline": "Nie, dziękuję — anuluj subskrypcję",
+      "stayedTitle": "Zniżka naliczona 🎉",
+      "stayedMonth": "Następny miesiąc planu {name} będzie tańszy o {percent}%. Dziękujemy, że jesteś z nami!",
+      "stayedYear": "Następny rok planu {name} będzie tańszy o {percent}%. Dziękujemy, że jesteś z nami!"
+    },
+    "resume": {
+      "title": "Przywrócić plan {name}?",
+      "text": "Subskrypcja nie skończy się {date}, tylko będzie trwać dalej — w zwykłej cenie.",
+      "yes": "Tak, przywróć",
+      "done": "✓ Plan {name} znów działa"
     }
   },
   "quick": {
@@ -1579,10 +1640,10 @@
       "hint": "Cotygodniowy raport w każdy piątek: wykonane zadania, nowe słowa i flagi oraz postęp w drodze do rodzinnego celu."
     },
     "marketing": {
-      "label": "Nowości i aktualizacje",
-      "hint": "Zapowiedzi nowych gier edukacyjnych, tematycznych planet, porady dla rodziców i oferty specjalne."
+      "label": "Nowości",
+      "hint": "Nowe gry edukacyjne i planety tematyczne — gdy tylko się pojawią."
     },
-    "saved": "✅ Zapisano",
+    "saved": "Zapisano",
     "failed": "Nie udało się zapisać. Spróbuj ponownie.",
     "badLink": "Link z wiadomości jest nieaktualny lub uszkodzony. Zaloguj się do panelu rodzica, aby zarządzać powiadomieniami.",
     "signIn": "Zaloguj się",
@@ -1593,6 +1654,11 @@
       "text": "Nie wysyłać więcej wiadomości Pulsar Kids na {email}?",
       "button": "Nie wysyłaj więcej",
       "done": "Gotowe: na ten adres nie przyjdą już wiadomości."
+    },
+    "saving": "Zapisuję…",
+    "offers": {
+      "label": "Porady i oferty specjalne",
+      "hint": "Przydatne porady dla rodziców i zniżki na plan — od czasu do czasu, bez spamu."
     }
   },
   "gifts": {

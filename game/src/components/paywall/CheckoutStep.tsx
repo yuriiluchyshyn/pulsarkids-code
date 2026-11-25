@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { StripeCheckoutElementsSdk, StripeCheckoutLoadActionsSuccess, StripeCheckoutSession } from '@stripe/stripe-js';
-import { formatPrice, paidPlan, planName, type Catalog, type View } from '@pulsar/plans';
+import { featureParts, featuresOf, formatPrice, paidPlan, planName, type Catalog, type View } from '@pulsar/plans';
 import { LEGAL_UPDATED, legalUrl } from '@pulsar/platform';
 import { siteOrigin } from '@/core/app/portal';
 import { ApiError, billingApi, type CheckoutBegun } from '@/core/account/api/client';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { BackIcon } from '@/components/ui/BackIcon';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { useLang, useT } from '@/core/translator';
 import { PAYMENT_ELEMENT_OPTIONS, STRIPE_OPTIONS, stripeAppearance, stripeOptions } from './stripeLook';
@@ -44,7 +45,8 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
   catalog: Catalog;
   view: View;
   promo?: string;
-  onBack: () => void;
+  /** Back to the plans; none when a link chose the plan (the parent came to pay for it). */
+  onBack?: () => void;
   onDone: () => void;
   onGift: () => void;
 }) {
@@ -148,11 +150,13 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
 
   return (
     <div className={styles.checkout}>
-      <div className={styles.checkoutHead}>
-        <button type="button" className={styles.back} onClick={onBack}>
-          <BackIcon /> {t('billing.checkout.back')}
-        </button>
-      </div>
+      {onBack && (
+        <div className={styles.checkoutHead}>
+          <button type="button" className={styles.back} onClick={onBack}>
+            <BackIcon /> {t('billing.checkout.back')}
+          </button>
+        </div>
+      )}
       {offerNote && <p className={styles.warn}>{t('billing.checkout.promoInvalid')}</p>}
       {/* One wait for the whole step: Stripe's fields are mounted out of sight and the page shows once they are ready. */}
       {loading && <SpaceLoader size="small" label={t('billing.checkout.loading')} />}
@@ -182,7 +186,27 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
 
         <aside className={styles.summary}>
           <h3>{t('billing.checkout.summary')}</h3>
-          {plan && <p className={styles.summaryPlan}>{planName(plan, lang)} · {t('billing.kids', { count: view.children })}</p>}
+          {/* What was chosen and what it includes — the plan in short, before the sums (the owner, 2026-11-25). */}
+          {plan && (
+            <div className={styles.chosen}>
+              <div className={styles.chosenHead}>
+                <FeatureIcon id="badge" className={styles.chosenIcon} />
+                <span>
+                  <b>{planName(plan, lang)}</b>
+                  <small>
+                    {t(view.period === 'year' ? 'billing.paywall.yearPlan' : 'billing.paywall.monthPlan')} · {t('billing.kids', { count: view.children })}
+                  </small>
+                </span>
+              </div>
+              <ul className={styles.chosenList} aria-label={t('billing.paywall.includes')}>
+                {featuresOf(plan, lang).map((line) => (
+                  <li key={line}>
+                    <span aria-hidden>✓</span> {featureParts(line)[0]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {session ? (
             <>
               {trial ? <p className={styles.trialBanner}>{t('billing.paywall.freeDays', { count: trial.trialPeriodDays })}</p> : null}

@@ -9,6 +9,7 @@ import { promoApi } from '@/core/account/api/client';
 import { cleanPromo } from '@/core/app/promo';
 import { useNavigate } from 'react-router-dom';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import styles from './Parent.module.css';
 
 /**
@@ -23,7 +24,7 @@ const PROMO_FIELD_SHOWN = false;
  * cabinet and the child's game on the home screen), the cabinet's language,
  * the password and a copy of the family's data (the privacy policy promises it),
  * the mail switches («Розсилка», `/parent/mail`) and a promo code typed by hand
- * (hidden while `PROMO_FIELD_SHOWN` is off).
+ * (hidden while `PROMO_FIELD_SHOWN` is off), and at the bottom «Вийти».
  */
 export function AccountSettingsModal({
   open,
@@ -40,6 +41,7 @@ export function AccountSettingsModal({
 }) {
   const t = useT();
   const email = useAuthStore((s) => s.user?.email);
+  const logout = useAuthStore((s) => s.logout);
   // Only a password account has a password to change here.
   const hasPassword = useAuthStore((s) => s.user?.provider) === 'auth0';
 
@@ -161,6 +163,13 @@ export function AccountSettingsModal({
             </div>
           </div>
         )}
+
+        {/* ---- «Вийти»: here, with the account's other settings — no longer at the foot of the cabinet (2026-11-25) ---- */}
+        <div className={`${styles.group} ${styles.logoutGroup}`}>
+          <button type="button" className={styles.logoutButton} onClick={logout}>
+            <FeatureIcon id="door" className={styles.logoutIcon} /> {t('parent.logoutBar')}
+          </button>
+        </div>
       </div>
     </Modal>
   );

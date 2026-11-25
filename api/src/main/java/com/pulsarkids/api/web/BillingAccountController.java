@@ -5,6 +5,7 @@ import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.model.CancelReason;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.PlanChoice;
 import com.pulsarkids.api.model.Wire;
@@ -29,8 +30,12 @@ import org.springframework.web.bind.annotation.RestController;
  *
  *   GET  /api/billing/me             → { paidMode, access, mustChoose, plan, gift }
  *   POST /api/billing/choose         { plan: "free" }   the free plan
- *   PUT  /api/billing/subscription   { children?, period?, cancel? }   change the paid plan (Stripe prorates),
- *                                    or go to the free plan at the end of the paid period / keep Family
+ *   PUT  /api/billing/subscription   { children?, period? }   change the paid plan (Stripe prorates);
+ *                                    { cancel: true, reason?, comment? }   Family ends NOW, no refund for the days left,
+ *                                    Stripe is told why (`CancelReason`), and Basic begins at once;
+ *                                    { cancel: false }   keep a Family that was set to end with its period (before 2026-11-25)
+ *   POST /api/billing/retention      the discount offered instead of cancelling (`retention_coupon_<period>` of the plan)
+ *                                    is put on the next invoice — once per subscription (409 `retention_taken`)
  *   POST /api/billing/children/preview  { add }
  *        → { add, children, childrenAfter, amount, currency, prorationDate, trialing, nextCharge }
  *          what adding `add` children costs NOW (Stripe's prorations, in minor units); nothing is charged
@@ -86,8 +91,14 @@ public class BillingAccountController extends ApiController {
     requireOn();
     try {
       JsonNode cancel = Json.at(body, Fields.CANCEL);
-      if (cancel.isBoolean()) {
-        subscriptions.setCancel((int) user.id(), cancel.booleanValue());
+      if (cancel.isBoolean() && cancel.booleanValue()) {
+        CancelReason reason = Wire.of(CancelReason.class, Json.at(body, Fields.REASON));
+        JsonNode comment = Json.at(body, Fields.COMMENT);
+        if (!subscriptions.cancelNow((int) user.id(), user.email(), reason, comment.isTextual() ? comment.asText() : null, Requests.country(request), messages.lang())) {
+          throw new HttpError(ApiError.NO_SUBSCRIPTION);
+        }
+      } else if (cancel.isBoolean()) {
+        subscriptions.setCancel((int) user.id(), false);
       } else {
         JsonNode children = Json.at(body, Fields.CHILDREN);
         BillingPeriod period = Wire.of(BillingPeriod.class, Json.at(body, Fields.PERIOD));
@@ -97,6 +108,24 @@ public class BillingAccountController extends ApiController {
       }
     } catch (StripeException err) {
       log.error("[billing] subscription not changed: {}", err.getMessage());
+      throw new HttpError(ApiError.BILLING_UNREACHABLE);
+    }
+    return CheckoutController.fresh(subscriptions.stateOf((int) user.id()));
+  }
+
+  @PostMapping(Routes.BILLING_RETENTION)
+  public ResponseEntity<Object> retention(HttpServletRequest request) {
+    Auth.User user = CheckoutController.requireParent(request);
+    requireOn();
+    try {
+      switch (subscriptions.takeRetention((int) user.id())) {
+        case NOT_FAMILY -> throw new HttpError(ApiError.NO_SUBSCRIPTION);
+        case TAKEN -> throw new HttpError(ApiError.RETENTION_TAKEN);
+        case NONE -> throw new HttpError(ApiError.NO_RETENTION);
+        case GIVEN -> log.info("[billing] the discount to stay given to account {}", user.id());
+      }
+    } catch (StripeException err) {
+      log.error("[billing] the discount to stay not given: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
     return CheckoutController.fresh(subscriptions.stateOf((int) user.id()));

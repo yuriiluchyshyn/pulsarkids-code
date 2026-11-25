@@ -33,6 +33,14 @@ header {
   text-decoration: none;
   margin-right: auto;
 }
+/* The drawn mark (`logoMarkSvg`), never the 🪐 emoji that blurred on some screens. */
+.logo .icon-logo {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+  border-radius: 0.32em;
+  box-shadow: 0 0 18px rgba(147, 51, 234, 0.45);
+}
 nav {
   display: none;
   gap: 22px;

@@ -1,3 +1,4 @@
+import { LANG_PARAM } from '@pulsar/platform';
 import { readLangChoice, rememberLangChoice } from '@pulsar/platform/browser';
 import { create } from 'zustand';
 import { isLang, offeredLang, type LangCode } from '@/core/language';
@@ -21,7 +22,7 @@ import { isLang, offeredLang, type LangCode } from '@/core/language';
  * sign-in form (`../scripts/auth0/universal-login.html`) come back to
  * `/parent-login` with it, and Auth0 is then opened again in that language.
  */
-export const LANG_PARAM = 'lang';
+export { LANG_PARAM } from '@pulsar/platform';
 
 function readChoice(): LangCode | null {
   const asked = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get(LANG_PARAM);

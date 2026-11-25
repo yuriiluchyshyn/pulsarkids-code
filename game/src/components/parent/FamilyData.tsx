@@ -3,14 +3,16 @@ import { useState } from 'react';
 import { api } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useT } from '@/core/translator';
-import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/paywall/Dialog';
+import pStyles from '@/components/paywall/Paywall.module.css';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import styles from './Parent.module.css';
 
 /**
  * The cabinet's small print, below everything: the privacy policy, the terms
  * and deleting the account with every child's profile and progress. Deleting
- * asks once more first: there is no way back.
+ * asks once more first, in a window over the page: there is no way back. While it
+ * runs the window is veiled (`api.deleteAccount` is a blocking request).
  */
 export function CabinetFooter() {
   const t = useT();
@@ -41,20 +43,21 @@ export function CabinetFooter() {
         )}
       </LegalLinks>
 
+      {/* Deleting is asked in a window over the page (the owner, 2026-11-25), never a line under the footer. */}
       {removal !== 'idle' && (
-        <div role="alert" className={styles.removal}>
-          <p className={styles.hint} style={{ margin: 0 }}>
+        <Dialog title={t('parent.data.deleteTitle')} locked={removal === 'busy'} onClose={() => setRemoval('idle')}>
+          <p className={removal === 'failed' ? pStyles.error : pStyles.warn}>
             {removal === 'failed' ? t('parent.data.deleteFailed', { contact: CONTACT_EMAIL }) : t('parent.data.confirm', { email })}
           </p>
-          <div className={styles.buttonRow}>
-            <Button size="sm" icon="↩️" onClick={() => setRemoval('idle')} disabled={removal === 'busy'}>
+          <div className={pStyles.dialogActions}>
+            <button type="button" className={pStyles.primary} onClick={() => setRemoval('idle')} disabled={removal === 'busy'}>
               {t('parent.data.confirmNo')}
-            </Button>
-            <Button size="sm" variant="ghost" icon="🗑️" onClick={remove} disabled={removal === 'busy'}>
+            </button>
+            <button type="button" className={pStyles.danger} onClick={() => void remove()} disabled={removal === 'busy'}>
               {removal === 'busy' ? t('parent.data.deleting') : t('parent.data.confirmYes')}
-            </Button>
+            </button>
           </div>
-        </div>
+        </Dialog>
       )}
     </footer>
   );

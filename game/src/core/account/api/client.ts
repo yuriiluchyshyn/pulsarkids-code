@@ -13,6 +13,7 @@ import type { MetaIds, SignupSource } from '@/core/app/attribution';
 import type { LangCode } from '@/core/language';
 
 import type { Catalog, Period } from '@pulsar/plans';
+import { blocking } from '@/core/app/busy';
 
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 
@@ -72,7 +73,7 @@ export interface ReadingVerdict {
 
 async function request<T>(
   path: string,
-  { method = 'GET', body, form, token, keepalive, adminKey }: {
+  { method = 'GET', body, form, token, keepalive, adminKey, blocking: block }: {
     method?: string;
     body?: unknown;
     /** A multipart body (a recording with its fields) instead of JSON. */
@@ -82,8 +83,15 @@ async function request<T>(
     adminKey?: string;
     /** Let the request outlive the page (used when the tab is closing). */
     keepalive?: boolean;
+    /**
+     * The parent waits for this answer and must press nothing else meanwhile: the whole window is veiled until it
+     * comes (`core/app/busy.ts`). Every request that changes something a parent asked for says so; what runs in the
+     * background (the save of the game, analytics, reading a list) never does.
+     */
+    blocking?: boolean;
   } = {},
 ): Promise<T> {
+  if (block) return blocking(() => request<T>(path, { method, body, form, token, keepalive, adminKey }));
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {
@@ -275,7 +283,7 @@ export const api = {
 
   /** The parent deletes their own account — every child's profile and progress with it, for good. */
   deleteAccount(token: string) {
-    return request<{ ok: true }>('/api/state', { method: 'DELETE', token });
+    return request<{ ok: true }>('/api/state', { method: 'DELETE', token, blocking: true });
   },
 
   /** A play segment begins: returns the child's remaining play time. */
@@ -305,6 +313,7 @@ export const api = {
     return request<SessionView>('/api/v1/session/reset', {
       method: 'POST',
       token,
+      blocking: true,
       body: sessionBody(childId),
     });
   },
@@ -757,6 +766,10 @@ export const adminApi = {
 export type Access = 'none' | 'free' | 'family' | 'gift';
 
 /** `GET /api/billing/me`. */
+/** Why a family cancels Family — Stripe's own reasons (`cancellation_details.feedback`). */
+export const CANCEL_REASONS = ['too_expensive', 'unused', 'missing_features', 'too_complex', 'switched_service', 'other'] as const;
+export type CancelReason = (typeof CANCEL_REASONS)[number];
+
 export interface PlanState {
   /** The owner's switch: off — nothing of paying is shown. */
   paidMode: boolean;
@@ -776,6 +789,8 @@ export interface PlanState {
     trialEnd: string | null;
     periodEnd: string | null;
     cancelAtPeriodEnd: boolean;
+    /** The discount offered instead of cancelling was already taken on this subscription (once per subscription). */
+    retentionTaken?: boolean;
   } | null;
   gift: {
     /** `founder` — the account was made before paying was switched on; `promo` — a code of a coupon 100 % off. */
@@ -854,7 +869,7 @@ export const billingApi = {
     return request<PlanState>('/api/billing/me', { token });
   },
   chooseFree(token: string) {
-    return request<PlanState>('/api/billing/choose', { method: 'POST', token, body: { plan: 'free' } });
+    return request<PlanState>('/api/billing/choose', { method: 'POST', token, body: { plan: 'free' }, blocking: true });
   },
   checkout(token: string, body: { plan: string; period: Period; children: number; region: string; promo?: string; lang: string }) {
     return request<CheckoutBegun>('/api/billing/checkout', { method: 'POST', token, body });
@@ -863,8 +878,20 @@ export const billingApi = {
   consent(token: string, body: { session: string; terms: string; lang: string }) {
     return request<{ recorded: boolean }>('/api/billing/checkout/consent', { method: 'POST', token, body: { ...body, consent: true } });
   },
-  change(token: string, body: { children?: number; period?: Period; cancel?: boolean }) {
-    return request<PlanState>('/api/billing/subscription', { method: 'PUT', token, body });
+  change(token: string, body: { children?: number; period?: Period }) {
+    return request<PlanState>('/api/billing/subscription', { method: 'PUT', token, body, blocking: true });
+  },
+  /** Family ends NOW — no refund for the days left — and Basic begins; Stripe is told why. */
+  cancel(token: string, body: { reason: CancelReason; comment?: string }) {
+    return request<PlanState>('/api/billing/subscription', { method: 'PUT', token, body: { cancel: true, ...body }, blocking: true });
+  },
+  /** Keep a Family that was set to end with its period (subscriptions cancelled that way before 2026-11-25). */
+  resume(token: string) {
+    return request<PlanState>('/api/billing/subscription', { method: 'PUT', token, body: { cancel: false }, blocking: true });
+  },
+  /** Stay, with the discount offered instead of cancelling on the next invoice. */
+  takeRetention(token: string) {
+    return request<PlanState>('/api/billing/retention', { method: 'POST', token, body: {}, blocking: true });
   },
   /** What adding `add` children costs now (nothing is charged). */
   previewChildren(token: string, add: number) {
@@ -872,7 +899,7 @@ export const billingApi = {
   },
   /** The parent approved the amount shown: Stripe charges it and the children are added. */
   addChildren(token: string, body: { add: number; prorationDate: number; amount: number }) {
-    return request<PlanState & { charged: { amount: number; currency: string } }>('/api/billing/children', { method: 'POST', token, body });
+    return request<PlanState & { charged: { amount: number; currency: string } }>('/api/billing/children', { method: 'POST', token, body, blocking: true });
   },
   /** Stripe's portal; `card` opens it straight at changing the card (and comes back to the subscription's page). */
   portal(token: string, flow?: 'card') {
@@ -888,11 +915,11 @@ export const billingApi = {
   },
   /** Pay the subscription with this card from now on → the details anew. */
   defaultCard(token: string, id: string) {
-    return request<BillingDetails>('/api/billing/cards', { method: 'PUT', token, body: { id } });
+    return request<BillingDetails>('/api/billing/cards', { method: 'PUT', token, body: { id }, blocking: true });
   },
   /** Take a card off the account → the details anew. */
   removeCard(token: string, id: string) {
-    return request<BillingDetails>(`/api/billing/cards?id=${encodeURIComponent(id)}`, { method: 'DELETE', token });
+    return request<BillingDetails>(`/api/billing/cards?id=${encodeURIComponent(id)}`, { method: 'DELETE', token, blocking: true });
   },
 };
 
@@ -905,7 +932,10 @@ export interface MailSwitches {
   /** Masked (`m•••@gmail.com`) when the page was opened by a letter's link. */
   email: string;
   digest: boolean;
+  /** News: new games, themed planets. */
   marketing: boolean;
+  /** Tips for parents and special offers — a switch of their own since 2026-11-25. */
+  offers: boolean;
   timeZone: string | null;
 }
 
@@ -918,7 +948,7 @@ export const mailApi = {
   read(asker: MailAsker) {
     return request<MailSwitches>(mailPath(asker), { token: 'token' in asker ? asker.token : null });
   },
-  save(asker: MailAsker, change: Partial<Pick<MailSwitches, 'digest' | 'marketing'>>) {
+  save(asker: MailAsker, change: Partial<Pick<MailSwitches, 'digest' | 'marketing' | 'offers'>>) {
     return request<MailSwitches>(mailPath(asker), { method: 'PUT', body: change, token: 'token' in asker ? asker.token : null });
   },
   /** An address that is no account (an invited family) stops our letters: `?e=&s=` of the letter's link. */
@@ -1024,7 +1054,7 @@ export const promoApi = {
   },
   /** A parent takes a code typed in the cabinet; `promo` null — it could not be taken. */
   take(token: string, code: string) {
-    return request<{ promo: PromoReward | null }>('/api/promo', { method: 'POST', token, body: { code } });
+    return request<{ promo: PromoReward | null }>('/api/promo', { method: 'POST', token, body: { code }, blocking: true });
   },
 };
 

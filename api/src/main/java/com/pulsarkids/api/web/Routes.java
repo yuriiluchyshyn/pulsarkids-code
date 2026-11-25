@@ -29,6 +29,8 @@ public final class Routes {
   public static final String BILLING_ME = "/api/billing/me";
   public static final String BILLING_PORTAL = "/api/billing/portal";
   public static final String BILLING_SUBSCRIPTION = "/api/billing/subscription";
+  /** The discount offered to a family about to cancel, taken instead of cancelling. */
+  public static final String BILLING_RETENTION = "/api/billing/retention";
   public static final String BILLING_PLANS = "/api/billing/plans";
   public static final String BILLING_WEBHOOK = "/api/billing/webhook";
   public static final String EVENTS = "/api/events";

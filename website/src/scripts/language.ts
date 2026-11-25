@@ -3,7 +3,8 @@
  * remembered where the game reads it too, and «/» sends a returning visitor
  * to their language (`scripts/aws/Caddyfile`).
  */
-import { rememberLangChoice } from '@pulsar/platform/browser';
+import { readLangChoice, rememberLangChoice } from '@pulsar/platform/browser';
+import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../languages.ts';
 import { visitor } from './visitor.ts';
 
 /**
@@ -33,7 +34,36 @@ async function offerOnlyWhatIsHere(): Promise<void> {
   }
 }
 
+/** The language of a country where we have one of our own; elsewhere the browser's decides (`Caddyfile`). */
+const COUNTRY_LANG: Record<string, SiteLang> = { UA: 'uk', PL: 'pl' };
+
+/**
+ * The country before the browser (the owner, 2026-11-25: in Kraków with a Ukrainian browser the site opened in
+ * Ukrainian while its prices were Polish). `/` is sent on by `scripts/aws/Caddyfile`, which knows the browser's
+ * language but not the country; here, on a language's MAIN page reached from outside the site, a visitor who has
+ * chosen no language yet (no `pk_lang`) and is in a country with a language of its own (Ukraine, Poland) is taken to
+ * that language's main page — the prices go by the country too, so the page and its prices agree. A choice in the
+ * menu is kept and never overruled; inner pages stay what their address says; crawlers ask from abroad and stay.
+ */
+async function countryFirst(): Promise<void> {
+  if (readLangChoice()) return;
+  const here = document.documentElement.lang as SiteLang;
+  if (window.location.pathname !== `/${sitePath(here)}`) return;
+  try {
+    if (document.referrer && new URL(document.referrer).origin === window.location.origin) return;
+  } catch {
+    /* an unreadable referrer: from outside */
+  }
+  const answer = await visitor();
+  const wanted = answer?.country ? COUNTRY_LANG[answer.country] : undefined;
+  if (!wanted || wanted === here || !SITE_LANGS.includes(wanted)) return;
+  if (Array.isArray(answer?.langs) && !answer.langs.includes(wanted)) return;
+  window.location.replace(`/${wanted === DEFAULT_LANG ? '' : sitePath(wanted)}${window.location.search}${window.location.hash}`);
+}
+
 export function wireLanguageMenu(): void {
+  void countryFirst();
+
   document.querySelectorAll<HTMLAnchorElement>('a[data-lang]').forEach((link) => {
     link.addEventListener('click', () => rememberLangChoice(link.dataset.lang ?? document.documentElement.lang));
   });

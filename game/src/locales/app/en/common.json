@@ -209,7 +209,8 @@
     "all": "All",
     "done": "Done!",
     "cancel": "Cancel",
-    "language": "Language"
+    "language": "Language",
+    "wait": "Please wait…"
   },
   "app": {
     "loading": "Loading your adventure",
@@ -241,7 +242,6 @@
     "fixEmail": "Correct the email",
     "pending": "Signing in…",
     "submit": "Sign in",
-    "waitingHint": "As soon as you confirm it, your area will open right here.",
     "confirmed": "Email confirmed — sign in",
     "otherEmail": "Sign in with another email",
     "notFinished": "Sign-in was not completed. Please try again.",
@@ -609,7 +609,7 @@
   "parent": {
     "signedInAs": "Signed in as {email}",
     "saving": "Saving…",
-    "logoutBar": "🚪 Log out",
+    "logoutBar": "Log out",
     "saved": "Saved!",
     "save": "Save changes",
     "pickChild": "Choose a child above or add a new one to set up their game.",
@@ -716,7 +716,8 @@
       "confirmYes": "Yes, delete everything",
       "confirmNo": "Keep the account",
       "deleting": "Deleting…",
-      "deleteFailed": "The account could not be deleted. Please try again, or write to {contact}."
+      "deleteFailed": "The account could not be deleted. Please try again, or write to {contact}.",
+      "deleteTitle": "Delete the account?"
     },
     "account": {
       "title": "Account",
@@ -1240,7 +1241,8 @@
       "consentAnd": " and the ",
       "consentPrivacy": "Privacy Policy",
       "consentAfter": " and ask for the service to begin right away. I understand that the subscription renews automatically until I cancel it, and that if I withdraw within 14 days I pay only for the time the service was already provided.",
-      "introLine": "First month −{percent}%"
+      "introLine": "First month −{percent}%",
+      "title": "Your subscription"
     },
     "done": {
       "title": "The adventure has begun! 🚀",
@@ -1276,7 +1278,8 @@
       "founder": "You have been with Pulsar Kids from the very start, so everything is free for you for ever: every game, as many kids as you like, no payments and no limits. Thank you!"
     },
     "dialog": {
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "notNow": "Not now"
     },
     "trim": {
       "title": "Who stays?",
@@ -1403,7 +1406,13 @@
       "remove": "Remove the card {card}?",
       "removeDefault": "Remove the card {card}? Your other card will pay for the subscription from now on.",
       "removeYes": "Yes, remove",
-      "update": "Update the card"
+      "update": "Update the card",
+      "madeMain": "✓ {card} pays for the subscription now",
+      "removeTitle": "Remove this card?",
+      "removeText": "The card will be taken off your account. Your main card — {main} — keeps paying for the subscription.",
+      "removeTextPlain": "The card will be taken off your account.",
+      "keep": "Keep it",
+      "removed": "✓ {card} removed"
     },
     "now": {
       "status": {
@@ -1427,7 +1436,59 @@
       "noneText": "Choose a plan to open the game for the whole family.",
       "choose": "Choose a plan",
       "founderLabel": "With us from the start",
-      "founder": "Free for ever, no limits. Thank you!"
+      "founder": "Free for ever, no limits. Thank you!",
+      "price": "Price",
+      "firstPayment": "First payment",
+      "extraKids": "Extra children"
+    },
+    "seats": {
+      "count": "{taken} of {places} taken",
+      "free": "Free seat",
+      "extra": "Each extra seat: +{price}",
+      "add": "＋ Add a seat",
+      "remove": "Remove a seat"
+    },
+    "cancel": {
+      "button": "Cancel subscription",
+      "title": "Cancelling {name}",
+      "working": "Cancelling the subscription…",
+      "reasonTitle": "Why are you cancelling?",
+      "reasonHint": "One answer helps us make Pulsar Kids better.",
+      "commentPlaceholder": "Tell us in a few words (optional)",
+      "stay": "Changed my mind",
+      "next": "Next",
+      "nowTitle": "{name} ends right away — {free} takes over",
+      "nowTrial": "Your trial ends now instead of on {date}. Nothing is charged.",
+      "noRefund": "The days left until {date} are not refunded: the subscription ends the moment it is cancelled.",
+      "noRefundPlain": "The days left of the paid period are not refunded: the subscription ends the moment it is cancelled.",
+      "keep": "Keep {name}",
+      "confirm": "Yes, cancel",
+      "doneTitle": "Subscription cancelled",
+      "doneText": "You are on {free} now. You can come back to {paid} any time in your area.",
+      "reason_too_expensive": "It costs too much",
+      "reason_unused": "My child rarely plays",
+      "reason_missing_features": "Games or features we need are missing",
+      "reason_too_complex": "It is hard to figure out",
+      "reason_switched_service": "We moved to another app",
+      "reason_other": "Something else"
+    },
+    "stay": {
+      "titleMonth": "Stay — and your next month is {percent}% off",
+      "titleYear": "Stay — and your next year is {percent}% off",
+      "text": "Your children carry on their adventure in {name} with no break, and the discount is taken off your next payment by itself.",
+      "forMonth": "for the next month",
+      "forYear": "for the next year",
+      "take": "Stay with {percent}% off",
+      "decline": "No thanks — cancel the subscription",
+      "stayedTitle": "Discount applied 🎉",
+      "stayedMonth": "Your next month of {name} costs {percent}% less. Thank you for staying with us!",
+      "stayedYear": "Your next year of {name} costs {percent}% less. Thank you for staying with us!"
+    },
+    "resume": {
+      "title": "Keep {name}?",
+      "text": "The subscription will not end on {date}; it carries on as before, paid at the usual price.",
+      "yes": "Yes, keep it",
+      "done": "✓ {name} is on again"
     }
   },
   "quick": {
@@ -1517,10 +1578,10 @@
       "hint": "A weekly report every Friday: tasks completed, new words and flags learned, and progress towards the family goal."
     },
     "marketing": {
-      "label": "News and updates",
-      "hint": "New learning games, themed planets, helpful tips for parents and special offers."
+      "label": "News",
+      "hint": "New learning games and themed planets — when they come out."
     },
-    "saved": "✅ Saved",
+    "saved": "Saved",
     "failed": "Could not save. Please try again.",
     "badLink": "The link from the email is out of date or broken. Sign in to the parents’ area to manage emails.",
     "signIn": "Sign in",
@@ -1531,6 +1592,11 @@
       "text": "Stop sending Pulsar Kids emails to {email}?",
       "button": "Stop sending",
       "done": "Done: no more emails will be sent to this address."
+    },
+    "saving": "Saving…",
+    "offers": {
+      "label": "Tips and special offers",
+      "hint": "Helpful tips for parents and discounts on the plan — now and then, never spam."
     }
   },
   "gifts": {

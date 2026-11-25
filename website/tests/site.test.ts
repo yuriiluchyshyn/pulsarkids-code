@@ -8,7 +8,7 @@ import { legalText } from '../build/legal.ts';
 import { markdownToHtml } from '../build/markdown.ts';
 import { countedWords, loadDictionaries, renderGamesPage, renderLegalPage, renderPage, renderPricingPage, sitePages } from '../build/pages.ts';
 import { PRICING_SLUG } from '../build/pricing.ts';
-import { featureParts, featuresOf } from '@pulsar/plans';
+import { featureParts, featuresOf, yearAgainstMonths } from '@pulsar/plans';
 import { AI_CRAWLERS, llmsTxt, robotsTxt } from '../build/seo.ts';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { LEGAL_DOCS, LEGAL_UPDATED, legalPath } from '../src/legal.ts';
@@ -290,20 +290,25 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   const words = dictionaries.uk.pricing as Words;
   const view = firstView({ ...PLANS, region: 'UA' })!;
   assert.deepEqual(view, { region: 'UA', period: 'year', children: 2 });
-  assert.equal(totalOf(PLANS, view)?.amount, 69900);
-  assert.equal(totalOf(PLANS, { ...view, children: 4 })?.amount, 69900 + 2 * 13900);
+  assert.equal(totalOf(PLANS, view)?.amount, 94900);
+  assert.equal(totalOf(PLANS, { ...view, children: 4 })?.amount, 94900 + 2 * 18900);
   const two = renderPlans(PLANS, view, 'uk', words);
   assert.ok(/data-children="-1"[^>]*disabled/.test(two), 'no fewer than the included two');
   // A child beyond those included is said apart from the plan's price — never added into it.
   const three = renderPlans(PLANS, { ...view, children: 3 }, 'uk', words);
-  assert.ok(three.includes('class="price-more"') && three.includes(`${formatPrice(13900, 'UAH', 'uk')} на рік`), 'the extra child is said beside the price');
-  assert.ok(!three.includes(formatPrice(69900 + 13900, 'UAH', 'uk')), 'the plan’s price does not take the children in');
+  assert.ok(three.includes('class="price-more"') && three.includes(`${formatPrice(18900, 'UAH', 'uk')} на рік`), 'the extra child is said beside the price');
+  assert.ok(!three.includes(formatPrice(94900 + 18900, 'UAH', 'uk')), 'the plan’s price does not take the children in');
   assert.ok(!two.includes('class="price-more"'), 'nothing extra with the included children');
   // A year is shown against twelve months of the same: the twelve crossed out, the year's price, what it saves; the trial said big.
   const yearCard = renderPlans(PLANS, view, 'uk', words);
   // Three prices: the month on the monthly plan (crossed out), the month the year comes to, and the year's real price, small.
-  assert.ok(yearCard.includes(`<s>${formatPrice(9900, 'UAH', 'uk')}</s>`) && yearCard.includes(`<b>${formatPrice(Math.round(69900 / 12), 'UAH', 'uk')}</b>`) && yearCard.includes(`${formatPrice(69900, 'UAH', 'uk')} на рік`), 'the yearly price against the monthly plan');
-  assert.ok(yearCard.includes('Річний план') && yearCard.includes('−41%'), 'what the year saves');
+  assert.ok(yearCard.includes(`<s>${formatPrice(9900, 'UAH', 'uk')}</s>`) && yearCard.includes(`<b>${formatPrice(Math.round(94900 / 12), 'UAH', 'uk')}</b>`) && yearCard.includes(`${formatPrice(94900, 'UAH', 'uk')} на рік`), 'the yearly price against the monthly plan');
+  assert.ok(yearCard.includes('Річний план') && yearCard.includes('−20%'), 'what the year saves');
+  // A year saves at most 20 % against twelve months, in every region (the owner, 2026-11-25: 40–50 % was far too much).
+  for (const region of PLANS.regions) {
+    const saving = yearAgainstMonths(PLANS, { region: region.id, period: 'year', children: view.children })?.saving ?? 0;
+    assert.ok(saving > 0 && saving <= 20, `${region.id}: a year saves ${saving} %`);
+  }
   assert.ok(yearCard.includes('class="trial-banner">7 днів безкоштовно<'), 'the trial, big');
   const monthCard = renderPlans(PLANS, { ...view, period: 'month' }, 'uk', words);
   // Monthly, only the start discount crosses the usual month out (below); with no coupon nothing is crossed out.

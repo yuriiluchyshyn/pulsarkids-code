@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { featureParts, featuresOf, formatPrice, freePlan, MAX_CHILDREN, paidPlan, planName, type Catalog, type CatalogPlan } from '@pulsar/plans';
+import { formatPrice, freePlan, MAX_CHILDREN, paidPlan, planName, totalOf } from '@pulsar/plans';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { ApiError, billingApi, type BillingCard, type BillingDetails } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -14,26 +14,27 @@ import { ChangePlanDialog } from '@/components/paywall/ChangePlanDialog';
 import { Dialog } from '@/components/paywall/Dialog';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
+import { PlanBadge, type PlanTone } from '@/components/paywall/PlanBadge';
 import { RemoveChildDialog } from '@/components/paywall/RemoveChildDialog';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import pStyles from '@/components/parent/Parent.module.css';
 import styles from '@/components/paywall/Paywall.module.css';
 
-interface Question {
-  text: string;
-  yes: string;
-  danger?: boolean;
-  run: () => Promise<void>;
-}
+const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 
 /**
- * «Керувати підпискою»: the subscription on a page of its own, in the cabinet's
- * look — what the plan includes (and, struck through, what it does not), the
- * children in the plan (add one, remove one), the plan (one button: «Змінити
- * план» opens the plans in a window, `ChangePlanDialog`), the cards it is paid with
- * (add one; with more than one, choose the main one or remove one), and the
- * invoices. Money is Stripe's; what is asked here is asked in the cabinet's
- * own windows.
+ * «Керувати підпискою»: the subscription on a page of its own, in the cabinet's look (the owner, 2026-11-25).
+ *
+ * - The plan card at the top: its drawn badge (`PlanBadge`), its name, its state, and right under the name every
+ *   message about it (a trial, an unpaid renewal, a plan that ends, what was just changed); its facts in a row —
+ *   children, period, price, the next charge; and its ONE action in the card's corner: «Змінити план» (the plans in a
+ *   window, `ChangePlanDialog`), or «Відновити підписку» for a plan set to end. No «what is included» list here.
+ * - The children of the plan as seats — a profile in each taken one, the free ones dashed —, add a seat or remove one.
+ * - The cards: the main one first and never removable; another can be made the main one or removed (asked first).
+ * - The invoices, and at the very bottom «Скасувати підписку» — the same way down as going to Basic.
+ *
+ * Every wait for the server veils the window (`core/app/busy.ts`). Money is Stripe's.
  */
 export function SubscriptionPage() {
   const t = useT();
@@ -45,14 +46,16 @@ export function SubscriptionPage() {
   const changing = search.get('change') === '1';
   const setChanging = (on: boolean) => setSearch(on ? { change: '1' } : {}, { replace: true });
   const { state, catalog, load, setState } = usePlan();
-  const profiles = useGameStore((s) => s.children.length);
+  const children = useGameStore((s) => s.children);
+  const profiles = children.length;
   const [details, setDetails] = useState<BillingDetails | null>(null);
-  const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [addingCard, setAddingCard] = useState(false);
-  const [asked, setAsked] = useState<Question | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [resuming, setResuming] = useState(false);
+  const [cardToRemove, setCardToRemove] = useState<BillingCard | null>(null);
 
   useEffect(() => {
     if (token && !state) void load(token);
@@ -75,37 +78,32 @@ export function SubscriptionPage() {
   const freeName = free ? planName(free, lang) : '';
   const date = (iso: string | null | undefined) => (iso ? new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(iso)) : '');
   const plan = state.plan;
+  const family = state.access === 'family' && plan !== null;
+  const ending = family && plan.cancelAtPeriodEnd;
   /** A renewal was not paid: Stripe tries again, and a new card pays it now. */
   const overdue = plan?.status === 'past_due' || plan?.status === 'unpaid';
   const kids = (count: number) => t('billing.kids', { count });
   const money = (minor: number, currency: string) => formatPrice(minor, currency.toUpperCase(), lang);
+  const per = (period: string | null | undefined) => t(period === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth');
 
-  const act = async (work: () => Promise<void>) => {
-    setBusy(true);
+  /** A change the server answered: said under the plan's name. */
+  const act = async (work: () => Promise<void>, done?: string) => {
     setNote(null);
     try {
       await work();
-      setNote({ ok: true, text: t('billing.section.saved') });
+      setNote({ ok: true, text: done ?? t('billing.section.saved') });
     } catch (err) {
       setNote({ ok: false, text: (err instanceof ApiError && err.text) || t('billing.checkout.error') });
-    } finally {
-      setBusy(false);
     }
   };
-  const change = (body: { cancel: boolean }) => act(async () => setState(await billingApi.change(token, body)));
   const cards = details?.cards ?? [];
-  const makeDefault = (card: BillingCard) => act(async () => setDetails(await billingApi.defaultCard(token, card.id)));
-  const askRemove = (card: BillingCard) =>
-    setAsked({
-      text: t(card.isDefault ? 'billing.card.removeDefault' : 'billing.card.remove', { card: cardName(card) }),
-      yes: t('billing.card.removeYes'),
-      danger: true,
-      run: () => act(async () => setDetails(await billingApi.removeCard(token, card.id))),
-    });
+  const mainCard = cards.find((card) => card.isDefault);
+  const makeDefault = (card: BillingCard) => act(async () => setDetails(await billingApi.defaultCard(token, card.id)), t('billing.card.madeMain', { card: cardName(card) }));
 
+  // ---- the plan card ----
+  const price = family && catalog && plan.region && plan.period ? totalOf(catalog, { region: plan.region, period: plan.period, children: plan.children ?? 1 }) : null;
   const now = planNow();
-  /** What the card at the top shows: its look, the plan's name, its state and the facts that matter for it. */
-  function planNow(): { tone: string; icon: string; name: string; status: 'active' | 'trial' | 'pastDue' | 'cancelled' | 'gift' | 'free' | 'none'; facts: [string, string][] } {
+  function planNow(): { tone: PlanTone; name: string; status: 'active' | 'trial' | 'pastDue' | 'cancelled' | 'gift' | 'free' | 'none'; facts: [string, string][] } {
     if (state!.access === 'gift') {
       const gift = state!.gift;
       const facts: [string, string][] = [];
@@ -113,49 +111,90 @@ export function SubscriptionPage() {
       if (gift?.until) facts.push([t('billing.now.giftEnds'), date(gift.until)]);
       if (gift?.code) facts.push([t('billing.now.code'), gift.code]);
       // Here before paying was switched on: free for ever, and thanked for it.
-      if (gift?.source === 'founder') return { tone: 'gift', icon: '🌟', name: paidName, status: 'gift', facts: [[t('billing.now.founderLabel'), t('billing.now.founder')]] };
-      return { tone: 'gift', icon: '🎁', name: paidName, status: 'gift', facts };
+      if (gift?.source === 'founder') return { tone: 'gift', name: paidName, status: 'gift', facts: [[t('billing.now.founderLabel'), t('billing.now.founder')]] };
+      return { tone: 'gift', name: paidName, status: 'gift', facts };
     }
-    if (state!.access === 'family' && plan) {
+    if (family) {
       const facts: [string, string][] = [];
       if (plan.children) facts.push([t('billing.now.kids'), kids(plan.children)]);
-      if (plan.period) facts.push([t('billing.now.period'), t(plan.period === 'year' ? 'billing.paywall.yearly' : 'billing.paywall.monthly')]);
+      if (price) facts.push([t('billing.now.price'), `${money(price.amount, price.currency)} ${per(plan.period)}`]);
       if (plan.cancelAtPeriodEnd) {
         if (plan.periodEnd) facts.push([t('billing.now.ends'), date(plan.periodEnd)]);
-        return { tone: 'warn', icon: '⏳', name: paidName, status: 'cancelled', facts };
+        return { tone: 'warn', name: paidName, status: 'cancelled', facts };
       }
       if (plan.status === 'trialing' && plan.trialEnd) facts.push([t('billing.now.trialEnd'), date(plan.trialEnd)]);
       else if (plan.periodEnd) facts.push([t('billing.now.next'), date(plan.periodEnd)]);
-      if (plan.status === 'past_due') return { tone: 'warn', icon: '⚠️', name: paidName, status: 'pastDue', facts };
-      return { tone: 'paid', icon: '🚀', name: paidName, status: plan.status === 'trialing' ? 'trial' : 'active', facts };
+      if (overdue) return { tone: 'alert', name: paidName, status: 'pastDue', facts };
+      return { tone: 'paid', name: paidName, status: plan.status === 'trialing' ? 'trial' : 'active', facts };
     }
     if (state!.access === 'free') {
       const facts: [string, string][] = [[t('billing.now.kids'), kids(1)]];
       if (free?.facts.dailyMinutes) facts.push([t('billing.now.perDay'), t('parent.time.minutes', { n: free.facts.dailyMinutes })]);
-      return { tone: 'free', icon: '🌱', name: freeName, status: 'free', facts };
+      return { tone: 'free', name: freeName, status: 'free', facts };
     }
-    return { tone: 'none', icon: '🪐', name: t('billing.section.none'), status: 'none', facts: [] };
+    return { tone: 'none', name: t('billing.section.none'), status: 'none', facts: [] };
   }
+
+  /** The card's one action, in its corner: change the plan, or keep one that is set to end. A gift has none. */
+  const planAction =
+    state.access === 'gift' ? null : ending ? (
+      <button type="button" className={styles.primary} onClick={() => setResuming(true)}>
+        {t('billing.section.resume')}
+      </button>
+    ) : (
+      <button type="button" className={styles.primary} onClick={() => setChanging(true)}>
+        {state.access === 'none' ? t('billing.now.choose') : t('billing.manage.changePlan')}
+      </button>
+    );
+
+  // ---- the children's seats ----
+  const places = plan?.children ?? profiles;
+  const extraPrice = family && price?.extra ? `${money(price.extra.amount, price.extra.currency)} ${per(plan.period)}` : null;
 
   return (
     <div className="page stack">
-      <SubPageHeader title={t('billing.manage.title')} icon="💳" backTo="/parent" />
+      <SubPageHeader title={t('billing.manage.title')} icon={<FeatureIcon id="card" />} backTo="/parent" />
 
       {/* More children than the plan has room for: the children's accounts are paused until this is settled. */}
       <OverLimitNotice />
 
-      {/* ---- What the account has: the plan as a card of its own — name, state, and its facts in a row ---- */}
+      {/* ---- The plan: its badge, its name and every message about it right under the name; its facts; its action ---- */}
       <section className={`${pStyles.section} ${styles.planNow}`} data-tone={now.tone}>
         <div className={styles.planNowHead}>
-          <span className={styles.planNowIcon} aria-hidden>
-            {now.icon}
-          </span>
+          <PlanBadge tone={now.tone} className={styles.planNowIcon} />
           <div className={styles.planNowTitle}>
             <span className={styles.planNowLabel}>{t('billing.manage.current')}</span>
-            <h3>{now.name}</h3>
+            <h3>
+              {now.name} <span className={styles.planNowStatus}>{t(`billing.now.status.${now.status}` as const)}</span>
+            </h3>
           </div>
-          <span className={styles.planNowStatus}>{t(`billing.now.status.${now.status}` as const)}</span>
+          {planAction && <div className={styles.planNowAction}>{planAction}</div>}
         </div>
+
+        {/* Everything said about the plan stands under its name (the owner, 2026-11-25). */}
+        <div className={styles.planNowNotes}>
+          {state.access === 'none' && <p className={styles.planNowNote}>{t('billing.now.noneText')}</p>}
+          {state.access === 'gift' && <p className={styles.planNowNote}>{t('billing.now.noBilling')}</p>}
+          {overdue && (
+            <p className={styles.planMessage} data-kind="alert">
+              {t('billing.section.pastDue', { name: paidName })}{' '}
+              <button type="button" className={styles.linkButton} disabled={details === null} onClick={() => setAddingCard(true)}>
+                {t('billing.card.update')}
+              </button>
+            </p>
+          )}
+          {ending && (
+            <p className={styles.planMessage} data-kind="warn">
+              {t('billing.section.cancelled', { date: date(plan.periodEnd) })}
+            </p>
+          )}
+          {note && (
+            <p className={styles.planMessage} data-kind={note.ok ? 'ok' : 'alert'} role="status">
+              {note.text}
+            </p>
+          )}
+        </div>
+
         {now.facts.length > 0 && (
           <dl className={styles.planFacts}>
             {now.facts.map(([label, value]) => (
@@ -166,71 +205,50 @@ export function SubscriptionPage() {
             ))}
           </dl>
         )}
-        {catalog && <PlanIncludes catalog={catalog} access={state.access} />}
-        {state.access === 'none' && (
-          <>
-            <p className={pStyles.hint}>{t('billing.now.noneText')}</p>
-            <div className={pStyles.chipRow}>
-              <button type="button" className={styles.primary} onClick={() => setChanging(true)}>
-                {t('billing.now.choose')}
-              </button>
-            </div>
-          </>
-        )}
-        {state.access === 'gift' && <p className={styles.planNowNote}>{t('billing.now.noBilling')}</p>}
-        {overdue && (
-          <>
-            <p className={styles.warn}>{t('billing.section.pastDue', { name: paidName })}</p>
-            <div className={pStyles.chipRow}>
-              <button type="button" className={styles.primary} disabled={busy || details === null} onClick={() => setAddingCard(true)}>
-                {t('billing.card.update')}
-              </button>
-            </div>
-          </>
-        )}
-        {state.access === 'family' && plan?.cancelAtPeriodEnd && <p className={styles.warn}>{t('billing.section.cancelled', { date: date(plan.periodEnd) })}</p>}
-        {note && <p className={note.ok ? pStyles.hint : styles.error}>{note.text}</p>}
       </section>
 
-      {/* ---- Children: add one, remove one ---- */}
-      {state.access === 'family' && plan && !plan.cancelAtPeriodEnd && (
+      {/* ---- The children of the plan, as seats: a profile in each taken one, the free ones dashed ---- */}
+      {family && !ending && (
         <section className={pStyles.section}>
-          <h3 className={pStyles.sectionTitle}>{t('billing.manage.kidsTitle')}</h3>
-          <p className={pStyles.hint}>{t('billing.manage.kidsLine', { places: kids(plan.children ?? profiles), profiles })}</p>
+          <div className={styles.sectionHead}>
+            <h3 className={pStyles.sectionTitle}>
+              <FeatureIcon id="children" className={styles.sectionIcon} /> {t('billing.manage.kidsTitle')}
+            </h3>
+            <span className={styles.seatCount}>{t('billing.seats.count', { taken: Math.min(profiles, places), places: kids(places) })}</span>
+          </div>
+          <ul className={styles.seats}>
+            {Array.from({ length: places }, (_, i) => {
+              const child = children[i];
+              return child ? (
+                <li key={child.id} className={styles.seat}>
+                  <span className="emoji" aria-hidden>
+                    {AVATAR[child.profile.gender] ?? AVATAR.girl}
+                  </span>
+                  <b>{child.profile.name}</b>
+                </li>
+              ) : (
+                <li key={`free-${i}`} className={`${styles.seat} ${styles.seatFree}`}>
+                  <span aria-hidden>＋</span>
+                  <span>{t('billing.seats.free')}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {extraPrice && <p className={pStyles.hint}>{t('billing.seats.extra', { price: extraPrice })}</p>}
           <div className={pStyles.chipRow}>
             {(plan.children ?? 0) < MAX_CHILDREN && (
-              <button type="button" className={styles.primary} disabled={busy} onClick={() => setAdding(true)}>
-                <span className="emoji" aria-hidden>➕</span> {t('billing.section.addChild')}
+              <button type="button" className={styles.primary} onClick={() => setAdding(true)}>
+                {t('billing.seats.add')}
               </button>
             )}
-            <button type="button" className={styles.secondary} disabled={busy} onClick={() => setRemoving(true)}>
-              <span className="emoji" aria-hidden>➖</span> {t('billing.manage.removeChild')}
+            <button type="button" className={styles.secondary} onClick={() => setRemoving(true)}>
+              {t('billing.seats.remove')}
             </button>
           </div>
         </section>
       )}
 
-      {/* ---- The plan: one way in — the plans, where it goes up, down or changes its period ---- */}
-      <section className={pStyles.section}>
-        <h3 className={pStyles.sectionTitle}>{t('billing.manage.planTitle')}</h3>
-        {state.access === 'gift' ? (
-          <p className={pStyles.hint}>{t('billing.manage.giftNote')}</p>
-        ) : plan?.cancelAtPeriodEnd ? (
-          <div className={pStyles.chipRow}>
-            <button type="button" className={styles.primary} disabled={busy} onClick={() => void change({ cancel: false })}>
-              {t('billing.section.resume')}
-            </button>
-          </div>
-        ) : (
-          <div className={pStyles.chipRow}>
-            <button type="button" className={styles.primary} disabled={busy} onClick={() => setChanging(true)}>
-              {t('billing.manage.changePlan')}
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* ---- The cards: the main one first; with more than one, choose the main one or remove one ---- */}
+      {/* ---- The cards: the main one first, never removable; another can be made the main one or removed ---- */}
       {state.access === 'family' && (
         <section className={pStyles.section}>
           <h3 className={pStyles.sectionTitle}>{t('billing.manage.cardTitle')}</h3>
@@ -247,17 +265,16 @@ export function SubscriptionPage() {
                   </span>
                   <span className={styles.cardInfo}>
                     <b>{cardName(card)}</b>
-                    <small>{t('billing.card.expires', { date: `${String(card.expMonth).padStart(2, '0')}/${String(card.expYear).slice(-2)}` })}</small>
+                    <small>{t('billing.card.expires', { date: expiry(card) })}</small>
                   </span>
                   {card.isDefault && <span className={styles.cardMainTag}>{t('billing.card.main')}</span>}
-                  {cards.length > 1 && (
+                  {/* The main card pays the subscription: it is never removed here — another is made the main one first. */}
+                  {!card.isDefault && (
                     <span className={styles.cardActions}>
-                      {!card.isDefault && (
-                        <button type="button" className={styles.linkButton} disabled={busy} onClick={() => void makeDefault(card)}>
-                          {t('billing.card.makeMain')}
-                        </button>
-                      )}
-                      <button type="button" className={`${styles.linkButton} ${styles.linkDanger}`} disabled={busy} onClick={() => askRemove(card)}>
+                      <button type="button" className={styles.linkButton} onClick={() => void makeDefault(card)}>
+                        {t('billing.card.makeMain')}
+                      </button>
+                      <button type="button" className={`${styles.linkButton} ${styles.linkDanger}`} onClick={() => setCardToRemove(card)}>
                         {t('billing.card.removeButton')}
                       </button>
                     </span>
@@ -267,7 +284,7 @@ export function SubscriptionPage() {
             </ul>
           )}
           <div className={pStyles.chipRow}>
-            <button type="button" className={styles.secondary} disabled={busy || details === null} onClick={() => setAddingCard(true)}>
+            <button type="button" className={styles.secondary} disabled={details === null} onClick={() => setAddingCard(true)}>
               <span aria-hidden>＋</span> {t('billing.card.add')}
             </button>
           </div>
@@ -313,6 +330,15 @@ export function SubscriptionPage() {
         </section>
       )}
 
+      {/* ---- At the very bottom: cancelling — the same way down as going to Basic (reason → what goes → an offer) ---- */}
+      {family && !ending && (
+        <div className={styles.cancelRow}>
+          <button type="button" className={`${styles.linkButton} ${styles.linkDanger}`} onClick={() => setCancelling(true)}>
+            {t('billing.cancel.button')}
+          </button>
+        </div>
+      )}
+
       {adding && plan && (
         <AddChildrenDialog
           token={token}
@@ -339,23 +365,59 @@ export function SubscriptionPage() {
         />
       )}
       {changing && <ChangePlanDialog onClose={() => setChanging(false)} />}
-      {asked && (
-        <Dialog title={t('billing.manage.title')} onClose={() => setAsked(null)}>
-          <p className={asked.danger ? styles.warn : styles.dialogText}>{asked.text}</p>
+      {cancelling && <ChangePlanDialog start="cancel" onClose={() => setCancelling(false)} />}
+
+      {/* Keep Family after all: asked first, then the window is veiled until Stripe answers. */}
+      {resuming && plan && (
+        <Dialog title={t('billing.resume.title', { name: paidName })} onClose={() => setResuming(false)}>
+          <p className={styles.dialogText}>{t('billing.resume.text', { name: paidName, date: date(plan.periodEnd) })}</p>
           <div className={styles.dialogActions}>
-            <button type="button" className={styles.secondary} onClick={() => setAsked(null)}>
-              {t('billing.dialog.cancel')}
+            <button type="button" className={styles.secondary} onClick={() => setResuming(false)}>
+              {t('billing.dialog.notNow')}
             </button>
             <button
               type="button"
-              className={asked.danger ? styles.danger : styles.primary}
+              className={styles.primary}
               onClick={() => {
-                const { run } = asked;
-                setAsked(null);
-                void run();
+                setResuming(false);
+                void act(async () => setState(await billingApi.resume(token)), t('billing.resume.done', { name: paidName }));
               }}
             >
-              {asked.yes}
+              {t('billing.resume.yes')}
+            </button>
+          </div>
+        </Dialog>
+      )}
+
+      {/* Removing a card that is not the main one: the card itself, what follows, and two plain answers. */}
+      {cardToRemove && (
+        <Dialog title={t('billing.card.removeTitle')} onClose={() => setCardToRemove(null)}>
+          <div className={styles.cardItem}>
+            <span className={styles.cardBrand} aria-hidden>
+              {cardToRemove.brand.toUpperCase()}
+            </span>
+            <span className={styles.cardInfo}>
+              <b>{cardName(cardToRemove)}</b>
+              <small>{t('billing.card.expires', { date: expiry(cardToRemove) })}</small>
+            </span>
+          </div>
+          <p className={styles.dialogText}>
+            {mainCard ? t('billing.card.removeText', { main: cardName(mainCard) }) : t('billing.card.removeTextPlain')}
+          </p>
+          <div className={styles.dialogActions}>
+            <button type="button" className={styles.secondary} onClick={() => setCardToRemove(null)}>
+              {t('billing.card.keep')}
+            </button>
+            <button
+              type="button"
+              className={styles.danger}
+              onClick={() => {
+                const card = cardToRemove;
+                setCardToRemove(null);
+                void act(async () => setDetails(await billingApi.removeCard(token, card.id)), t('billing.card.removed', { card: cardName(card) }));
+              }}
+            >
+              {t('billing.card.removeYes')}
             </button>
           </div>
         </Dialog>
@@ -367,50 +429,12 @@ export function SubscriptionPage() {
   );
 }
 
-/**
- * What the plan of the account includes — each line its title and detail, as on the plan cards (`featuresOf` /
- * `featureParts` of `@pulsar/plans`, Stripe's words) — and, struck through beneath, what the other plan has and this
- * one does not (the owner, 2026-11-24). Family and a gift include everything; no plan chosen reads as Basic.
- */
-function PlanIncludes({ catalog, access }: { catalog: Catalog; access: string }) {
-  const t = useT();
-  const lang = useLang();
-  const free = freePlan(catalog);
-  const paid = paidPlan(catalog);
-  const own: CatalogPlan | undefined = access === 'family' || access === 'gift' ? paid : free;
-  if (!own) return null;
-  const has = featuresOf(own, lang);
-  const lacks = own === free && paid ? featuresOf(paid, lang, free) : [];
-  if (has.length === 0) return null;
-  const line = (text: string, off: boolean) => {
-    const [title, detail] = featureParts(text);
-    return (
-      <li key={text} className={off ? styles.includesOff : undefined}>
-        <span className={styles.includesMark} aria-hidden>
-          {off ? '✕' : '✓'}
-        </span>
-        <span>
-          {off ? <s>{title}</s> : <b>{title}</b>}
-          {detail && <small>{off ? <s>{detail}</s> : detail}</small>}
-        </span>
-      </li>
-    );
-  };
-  return (
-    <div className={styles.includes}>
-      <p className={styles.includesHead}>{t('billing.manage.includes')}</p>
-      <ul>{has.map((text) => line(text, false))}</ul>
-      {lacks.length > 0 && (
-        <>
-          <p className={styles.includesHead}>{t('billing.manage.notIncluded', { name: paid ? planName(paid, lang) : '' })}</p>
-          <ul aria-label={t('billing.manage.notIncluded', { name: paid ? planName(paid, lang) : '' })}>{lacks.map((text) => line(text, true))}</ul>
-        </>
-      )}
-    </div>
-  );
-}
-
 /** «Visa •••• 4242» — a card as the parent knows it, never its number. */
 function cardName(card: BillingCard): string {
   return `${card.brand.charAt(0).toUpperCase()}${card.brand.slice(1)} •••• ${card.last4}`;
+}
+
+/** «03/27». */
+function expiry(card: BillingCard): string {
+  return `${String(card.expMonth).padStart(2, '0')}/${String(card.expYear).slice(-2)}`;
 }

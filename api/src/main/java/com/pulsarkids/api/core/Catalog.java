@@ -39,6 +39,9 @@ import lombok.NoArgsConstructor;
  *   intro_coupon_<period>  a Stripe coupon a NEW subscription of that period (month | year) starts with, unless a
  *                        promotion code is given: `intro_coupon_month=FIRST_MONTH_30` — the first month −30 %. Shown on
  *                        the cards as `intro.<period>` ({ percent, months }); a coupon Stripe has not valid is left out
+ *   retention_coupon_<period>  a Stripe coupon offered to a family about to cancel a subscription of that period, once
+ *                        per subscription — `retention_coupon_month=RETENTION_25_ONCE` (the next month −25 %),
+ *                        `retention_coupon_year=RETENTION_20_ONCE` (the next year −20 %). Shown as `retention.<period>`
  *
  * A price's metadata says whose it is:
  *
@@ -59,6 +62,7 @@ public final class Catalog {
   private static final String BADGE = "badge_";
   private static final String FEATURE = "feature_";
   private static final String INTRO_COUPON = "intro_coupon_";
+  private static final String RETENTION_COUPON = "retention_coupon_";
   private static final String REGION = "region";
   private static final String COUNTRIES = "countries";
   private static final String FALLBACK = "fallback";
@@ -123,14 +127,19 @@ public final class Catalog {
     return new OrderResult(new Order(plan.id(), region, period, children, price.id(), extraPriceId, extra, trial, intro == null ? null : intro.id()), null);
   }
 
-  /** The coupon ids a catalogue's products name for new subscriptions — `BillingService` reads them from Stripe. */
+  /**
+   * The coupon ids a catalogue's products name — for new subscriptions (`intro_coupon_<period>`) and for families
+   * about to cancel (`retention_coupon_<period>`): `BillingService` reads them from Stripe.
+   */
   public static List<String> introCouponIds(List<Product> products) {
     List<String> ids = new ArrayList<>();
     for (Product product : products) {
       if (product.metadata() == null) continue;
-      for (BillingPeriod period : BillingPeriod.values()) {
-        String id = product.metadata().get(INTRO_COUPON + period.wire());
-        if (id != null && !id.isBlank() && !ids.contains(id.strip())) ids.add(id.strip());
+      for (String prefix : List.of(INTRO_COUPON, RETENTION_COUPON)) {
+        for (BillingPeriod period : BillingPeriod.values()) {
+          String id = product.metadata().get(prefix + period.wire());
+          if (id != null && !id.isBlank() && !ids.contains(id.strip())) ids.add(id.strip());
+        }
       }
     }
     return ids;
@@ -138,16 +147,30 @@ public final class Catalog {
 
   /** The valid coupon a new subscription of this plan and period starts with, or null. */
   private static Coupon introOf(Product plan, BillingPeriod period, Map<String, Coupon> coupons) {
-    String id = meta(plan, INTRO_COUPON + period.wire());
+    return couponOf(plan, INTRO_COUPON, period, coupons);
+  }
+
+  private static Coupon couponOf(Product plan, String prefix, BillingPeriod period, Map<String, Coupon> coupons) {
+    String id = meta(plan, prefix + period.wire());
     Coupon coupon = id == null || coupons == null ? null : coupons.get(id.strip());
     return coupon != null && coupon.valid() && coupon.percentOff() > 0 ? coupon : null;
   }
 
+  /** The valid coupon offered to a family about to cancel a subscription of this plan and period, or null. */
+  public static Coupon retentionOf(View view, String planId, BillingPeriod period) {
+    Product plan = view.products().stream().filter((p) -> p.id().equals(planId)).findFirst().orElse(null);
+    return plan == null || period == null ? null : couponOf(plan, RETENTION_COUPON, period, view.coupons());
+  }
+
   /** What the cards say of a plan's start discounts: `{ month: { percent, months } }`, empty without one. */
   private static Map<String, Object> introView(Product plan, Map<String, Coupon> coupons) {
+    return couponView(plan, INTRO_COUPON, coupons);
+  }
+
+  private static Map<String, Object> couponView(Product plan, String prefix, Map<String, Coupon> coupons) {
     Map<String, Object> out = new LinkedHashMap<>();
     for (BillingPeriod period : BillingPeriod.values()) {
-      Coupon coupon = introOf(plan, period, coupons);
+      Coupon coupon = couponOf(plan, prefix, period, coupons);
       if (coupon != null) out.put(period.wire(), Json.map(Fields.PERCENT, coupon.percentOff(), Fields.MONTHS, coupon.months()));
     }
     return out;
@@ -231,6 +254,7 @@ public final class Catalog {
           Fields.FEATURES, perLang((lang) -> features(product, lang)),
           Fields.FACTS, facts(product),
           Fields.INTRO, introView(product, coupons),
+          Fields.RETENTION, couponView(product, RETENTION_COUPON, coupons),
           Fields.PRICES, pricesOf(product.id(), prices, regions),
           Fields.EXTRA_CHILD, ours.stream()
               .filter((extra) -> kindOf(extra) == PlanKind.EXTRA_CHILD && product.id().equals(meta(extra, PLAN)))

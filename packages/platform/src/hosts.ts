@@ -29,6 +29,9 @@ export function portalOfPath(pathname: string): PortalHost | null {
 
 export const DEFAULT_SITE_URL = 'https://pulsarkids.com';
 
+/** `?lang=pl` in an address of the game is a choice of language, like the cookie below (the site's links to the sign-up name it). */
+export const LANG_PARAM = 'lang';
+
 /** The cookie that carries the language a visitor chose; the site's redirects at `/` read it too (`scripts/aws/Caddyfile`). */
 export const LANG_COOKIE = 'pk_lang';
 

@@ -40,6 +40,12 @@ public final class Fields {
   public static final String BODY = "body";
   public static final String CAMPAIGN = "campaign";
   public static final String CANCEL = "cancel";
+  /** Why a family cancels (`CancelReason`), and what they wrote. */
+  public static final String REASON = "reason";
+  public static final String COMMENT = "comment";
+  /** The discount offered to stay (`retention_coupon_<period>` of the paid plan), and whether it was taken. */
+  public static final String RETENTION = "retention";
+  public static final String RETENTION_TAKEN = "retentionTaken";
   public static final String CANCEL_AT_PERIOD_END = "cancelAtPeriodEnd";
   public static final String CELEBRATION = "celebration";
   public static final String CH = "ch";

@@ -72,6 +72,10 @@ public enum ApiError {
   REFERRAL_NOT_READY(409, "referral_not_ready"),
   NO_SUBSCRIPTION(409, "no_subscription"),
   ALREADY_PAID(409, "already_paid"),
+  /** The discount offered to stay was already taken on this subscription. */
+  RETENTION_TAKEN(409, "retention_taken"),
+  /** No discount to stay is offered for this plan and period (Stripe has no such coupon). */
+  NO_RETENTION(409, "no_retention"),
   PRICE_CHANGED(409, "price_changed"),
   PAYMENT_FAILED(402, "payment_failed"),
   CONSENT_REQUIRED(400, "consent_required"),

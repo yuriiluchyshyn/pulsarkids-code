@@ -129,7 +129,8 @@
       },
       "intro": {},
       "prices": [],
-      "extraChild": []
+      "extraChild": [],
+      "retention": {}
     },
     {
       "id": "pulsar_family_pro",
@@ -201,7 +202,7 @@
         {
           "region": "UA",
           "period": "year",
-          "amount": 69900,
+          "amount": 94900,
           "currency": "UAH",
           "taxIncluded": true
         },
@@ -215,7 +216,7 @@
         {
           "region": "PL",
           "period": "year",
-          "amount": 17999,
+          "amount": 23999,
           "currency": "PLN",
           "taxIncluded": true
         },
@@ -236,7 +237,7 @@
         {
           "region": "CA",
           "period": "year",
-          "amount": 5999,
+          "amount": 8699,
           "currency": "CAD",
           "taxIncluded": true
         },
@@ -250,14 +251,14 @@
         {
           "region": "US",
           "period": "year",
-          "amount": 5999,
+          "amount": 8699,
           "currency": "USD",
           "taxIncluded": false
         },
         {
           "region": "EU",
           "period": "year",
-          "amount": 5999,
+          "amount": 9599,
           "currency": "EUR",
           "taxIncluded": true
         },
@@ -322,7 +323,7 @@
         {
           "region": "PL",
           "period": "year",
-          "amount": 3499,
+          "amount": 3899,
           "currency": "PLN",
           "taxIncluded": true
         },
@@ -336,11 +337,21 @@
         {
           "region": "UA",
           "period": "year",
-          "amount": 13900,
+          "amount": 18900,
           "currency": "UAH",
           "taxIncluded": true
         }
-      ]
+      ],
+      "retention": {
+        "month": {
+          "percent": 25.0,
+          "months": null
+        },
+        "year": {
+          "percent": 20.0,
+          "months": null
+        }
+      }
     }
   ]
 }

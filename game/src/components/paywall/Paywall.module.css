@@ -1177,3 +1177,447 @@
 .includesOff .includesMark {
   color: #f87171;
 }
+
+/* ===================================================================================================================
+   The subscription, 2026-11-25: the plan card's action and messages, the children as seats, the steps of cancelling,
+   the offer to stay, the summary of the chosen plan at the payment.
+   =================================================================================================================== */
+
+/* The plan's state sits on the name's line, small. */
+.planNowTitle h3 .planNowStatus,
+.planNowTitle h4 .planNowStatus {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  vertical-align: middle;
+}
+
+.planNowTitle h4 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+/* The card's one action — «Змінити план» or «Відновити підписку» — in its corner; under the title on a phone. */
+.planNowAction {
+  flex: none;
+}
+
+.planNowAction .primary {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .planNowHead {
+    flex-wrap: wrap;
+  }
+  .planNowAction {
+    width: 100%;
+  }
+  .planNowAction .primary {
+    width: 100%;
+  }
+}
+
+/* Every message about the plan, right under its name (aligned with the name, past the badge). */
+.planNowNotes {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0 70px;
+}
+
+.planNowNotes:empty {
+  display: none;
+}
+
+.planNowNotes .planNowNote {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .planNowNotes {
+    margin-left: 0;
+  }
+}
+
+.planMessage {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.93rem;
+  line-height: 1.4;
+}
+
+.planMessage[data-kind='warn'] {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.planMessage[data-kind='alert'] {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+}
+
+.planMessage[data-kind='ok'] {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+.planMessage .linkButton {
+  padding: 0;
+  min-height: 0;
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* The badge: a drawn icon on the card's tone (`PlanBadge`). */
+.planNowIcon {
+  font-size: 2.6rem;
+}
+
+/* The plan in the cabinet's «Акаунт»: the same card, smaller. */
+.planTile {
+  --tone: 124, 58, 237;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid rgba(var(--tone), 0.5);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(var(--tone), 0.2), rgba(var(--tone), 0.04) 60%);
+}
+
+.planTile[data-tone='gift'] {
+  --tone: 236, 72, 153;
+}
+
+.planTile[data-tone='warn'] {
+  --tone: 245, 158, 11;
+}
+
+.planTile[data-tone='alert'] {
+  --tone: 239, 68, 68;
+}
+
+.planTile[data-tone='free'] {
+  --tone: 34, 197, 94;
+}
+
+.planTile[data-tone='none'] {
+  --tone: 148, 163, 184;
+}
+
+.planTile .planFacts {
+  margin-top: 12px;
+}
+
+.planTile .planNowNotes {
+  margin-left: 58px;
+}
+
+.planTile > .chipRow,
+.planTile > div:last-child {
+  margin-top: 12px;
+}
+
+.planTileIcon {
+  display: inline-flex;
+  flex: none;
+  font-size: 2.6rem;
+}
+
+.planNow[data-tone='alert'] {
+  --tone: 239, 68, 68;
+}
+
+/* A section's title with what it counts on the right. */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sectionHead h3 {
+  margin: 0;
+}
+
+.sectionIcon {
+  display: inline-flex;
+  vertical-align: -0.2em;
+  font-size: 1.4em;
+}
+
+.seatCount {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.14);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* The children of the plan as seats: a child in a taken one, a dashed outline for a free one. */
+.seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 14px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.seat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1.5px solid rgba(124, 58, 237, 0.45);
+  border-radius: var(--radius);
+  background: rgba(124, 58, 237, 0.12);
+}
+
+.seat .emoji {
+  font-size: 1.5rem;
+}
+
+.seat b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seatFree {
+  border-style: dashed;
+  border-color: rgba(127, 127, 127, 0.45);
+  background: transparent;
+  color: var(--text-soft);
+}
+
+/* «Скасувати підписку»: quiet, at the very bottom of the page. */
+.cancelRow {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 12px;
+}
+
+/* The window of changing the plan narrows for the steps of cancelling; the «done» of the paywall is small. */
+.sheetNarrow {
+  width: min(100%, 620px);
+}
+
+.sheetSmall {
+  width: min(100%, 520px);
+}
+
+.headBare {
+  justify-content: flex-end;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* ---- the steps of cancelling ---- */
+.flowStep {
+  display: grid;
+  gap: 14px;
+  padding: 4px 2px 6px;
+}
+
+.flowTitle {
+  margin: 4px 0 0;
+  font-size: 1.15rem;
+}
+
+.flowHint {
+  margin: 0;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+
+.reasons {
+  display: grid;
+  gap: 8px;
+}
+
+.reason {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1.5px solid rgba(127, 127, 127, 0.3);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.reason input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.reasonOn {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.reasonText {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid rgba(127, 127, 127, 0.35);
+  border-radius: var(--radius);
+  background: var(--bg-1);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+/* What happens at once, said first: Family ends now and the days paid for are not returned. */
+.flowNotice {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
+  border-radius: var(--radius);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.flowNotice p {
+  margin: 4px 0 0;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+
+.flowNoticeIcon {
+  display: inline-flex;
+  flex: none;
+  font-size: 2.4rem;
+}
+
+/* What Family gives that Basic does not: small tiles, its title and detail. */
+.lostTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lostTiles li {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(127, 127, 127, 0.1);
+}
+
+.lostTiles li > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.lostTiles small {
+  color: var(--text-soft);
+}
+
+.lostMark {
+  flex: none;
+  color: #f87171;
+  font-weight: 800;
+}
+
+/* The offer to stay: a big «−25%», the price struck through and the new one, then two answers. */
+.offerStep {
+  justify-items: center;
+  text-align: center;
+  padding-top: 10px;
+}
+
+.offerBadge {
+  display: inline-grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #3b0764;
+  font-size: 1.9rem;
+  font-weight: 900;
+  box-shadow: 0 10px 30px rgba(245, 158, 11, 0.35);
+}
+
+.offerPrice {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.offerPrice s {
+  color: var(--text-soft);
+}
+
+.offerPrice b {
+  font-size: 1.5rem;
+}
+
+.offerActions {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: 100%;
+}
+
+.offerActions .primary {
+  width: min(100%, 360px);
+}
+
+.doneIcon {
+  display: inline-flex;
+  font-size: 4rem;
+}
+
+/* ---- the payment: what was chosen and what it includes, before the sums ---- */
+.chosen {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  border-radius: var(--radius);
+  background: rgba(124, 58, 237, 0.08);
+}
+
+.chosenHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chosenHead > span {
+  display: grid;
+}
+
+.chosenHead small {
+  color: var(--text-soft);
+}
+
+.chosenIcon {
+  display: inline-flex;
+  font-size: 2.2rem;
+}
+
+.chosenList {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+}
+
+.chosenList span {
+  color: #22c55e;
+  font-weight: 800;
+}

@@ -9,7 +9,7 @@
  * promotion code the visitor came with, `?offer=…`). Once signed in, the game's
  * paywall opens at the payment of that plan (`game/src/components/paywall`).
  */
-import { OFFER_PARAMS, queryOfOffer } from '@pulsar/platform';
+import { LANG_PARAM, OFFER_PARAMS, SIGNUP_PARAM, queryOfOffer } from '@pulsar/platform';
 import { rememberLangChoice } from '@pulsar/platform/browser';
 import { firstView, MAX_CHILDREN, childrenIncluded, paidPlan, renderGrid, renderPlans, say, type Catalog, type Period, type View, type Words } from '../../plans.ts';
 import { siteApi } from '../visitor.ts';
@@ -178,8 +178,13 @@ class PricingFlow {
     const promo = new URLSearchParams(window.location.search).get(OFFER_PARAMS.promo) ?? undefined;
     const offer = kind === 'free' ? { plan: 'free' as const } : { plan: 'paid' as const, period: view.period, children: view.children, promo };
     for (const [name, value] of new URLSearchParams(queryOfOffer(offer))) url.searchParams.set(name, value);
-    // Going on from this page, the parent goes on in its language — Auth0, its letters and the cabinet too.
-    rememberLangChoice(document.documentElement.lang);
+    // A plan chosen here is a new family's way in: always Auth0's sign-up form, never its sign-in (the owner, 2026-11-25).
+    url.searchParams.set(SIGNUP_PARAM, '1');
+    // Going on from this page, the parent goes on in its language — Auth0, its letters and the cabinet too: remembered
+    // here and named in the link (`?lang=`), so the game keeps it even where the two do not share a cookie.
+    const lang = document.documentElement.lang;
+    rememberLangChoice(lang);
+    url.searchParams.set(LANG_PARAM, lang);
     window.location.assign(url.href);
   }
 }

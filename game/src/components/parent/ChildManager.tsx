@@ -18,6 +18,7 @@ import { usePlan, useAllowance } from '@/core/account/billing/usePlan';
 import styles from './Parent.module.css';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
+import { blocking } from '@/core/app/busy';
 
 const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 const NICKNAME_RE = /^[a-z0-9_]{3,12}$/;
@@ -197,7 +198,8 @@ export function ChildManager({
     setCreating(true);
     setCreateError(null);
     try {
-      await api.putState(token, selectPersistable(useGameStore.getState()));
+      // A new child is saved while the parent waits (the profile must exist before its game opens).
+      await blocking(api.putState(token, selectPersistable(useGameStore.getState())));
       onCreated?.();
       setAdding(false);
     } catch (err) {

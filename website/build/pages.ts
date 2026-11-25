@@ -1,6 +1,6 @@
 import { createTranslator, type Dict, type Params } from '@pulsar/i18n';
 import { FEATURE_ICON_IDS, featureIconSvg } from '@pulsar/brand/feature-icons';
-import { backArrowSvg, childSvg, parentsSvg } from '@pulsar/brand/icons';
+import { backArrowSvg, childSvg, logoMarkSvg, parentsSvg } from '@pulsar/brand/icons';
 import { GALAXY_ICON_IDS, galaxyIconSvg } from '@pulsar/brand/galaxies';
 import { CONTACT_EMAIL, type PublicUrls } from '@pulsar/platform';
 import { RELEASE } from '../src/release.ts';
@@ -45,6 +45,7 @@ import type { Catalog } from '../src/plans.ts';
  *   {{@lang}} {{@path}} {{@home}} {{@ogLocale}} {{@langShort}}  facts about the page (`@home` — the language's main page; on it the same as `@path`)
  *   {{@email}}                                                  where to write
  *   {{@backIcon}}                                               the drawn «back» arrow (`@pulsar/brand/icons`) — never an emoji or «←»
+ *   {{@logoIcon}}                                               the mark beside «Pulsar Kids» in the bar (`logoMarkSvg`) — never 🪐
  *   {{@parentsIcon}} {{@childIcon}}                             the drawn «parents» (a grown-up and a child) and «child» — never 👨‍👩‍👧
  *   {{@iconMath}} {{@iconLanguage}} …                            a galaxy's drawn planet (`@pulsar/brand/galaxies`) — never its emoji
  *   {{@featHint}} {{@featTime}} …                               the drawn icon of a card of the main page (`@pulsar/brand/feature-icons`) — never an emoji
@@ -166,6 +167,7 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     home: sitePath(lang),
     email: CONTACT_EMAIL,
     backIcon: backArrowSvg(),
+    logoIcon: logoMarkSvg(),
     parentsIcon: parentsSvg(),
     childIcon: childSvg(),
     // Each galaxy's drawn planet: `{{@iconMath}}`, `{{@iconScience}}` …

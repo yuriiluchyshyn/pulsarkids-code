@@ -1,0 +1,56 @@
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useBusy } from '@/core/app/busy';
+import { useT } from '@/core/translator';
+import { isLang } from '@/core/language';
+import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import styles from './BusyOverlay.module.css';
+
+/** A wait shorter than this shows no veil — a flash of it would be worse than nothing. */
+const SHOW_AFTER_MS = 180;
+
+/**
+ * The veil over the whole window while a blocking request runs (`core/app/busy.ts`): above every window of the
+ * cabinet, it takes every tap and key so nothing is pressed twice. Mounted once, in `App`.
+ */
+export function BusyOverlay() {
+  // Mounted above the audiences' language providers: it speaks the language on the screen (`<html lang>`, kept by `LangProvider`).
+  const screen = typeof document === 'undefined' ? null : document.documentElement.lang;
+  const t = useT(isLang(screen) ? screen : undefined);
+  const count = useBusy((s) => s.count);
+  const label = useBusy((s) => s.label);
+  const inline = useBusy((s) => s.inline);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (count === 0) {
+      setShown(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShown(true), SHOW_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [count]);
+
+  // While it is up nothing underneath may take a key (Escape would close a window mid-request).
+  useEffect(() => {
+    if (count === 0) return;
+    const stop = (e: KeyboardEvent) => {
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', stop, true);
+    return () => window.removeEventListener('keydown', stop, true);
+  }, [count]);
+
+  if (count === 0) return null;
+  return createPortal(
+    <div className={shown ? `${styles.veil} ${styles.shown}` : styles.veil} aria-busy="true">
+      {shown && inline === 0 && (
+        <div className={styles.card}>
+          <SpaceLoader size="small" label={label ?? t('common.wait')} />
+        </div>
+      )}
+    </div>,
+    document.body,
+  );
+}

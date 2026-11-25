@@ -13,6 +13,10 @@ import styles from './MailPage.module.css';
 
 const LINK_PARAM = 't';
 
+/** The letters a parent can switch on and off: the weekly digest, the news, tips and offers (apart since 2026-11-25). */
+const FIELDS = ['digest', 'marketing', 'offers'] as const;
+type Field = (typeof FIELDS)[number];
+
 /**
  * «Розсилка» (spec v2.0 §1.3) — which letters the parent gets: the weekly digest of the children's progress and the
  * news. Every letter's «Відписатися» leads here with its own token (`?t=…`), so the page opens with no sign-in and
@@ -81,7 +85,10 @@ function Switches() {
   const asker: MailAsker | null = link ? { link } : token && !isChild ? { token } : null;
 
   const [switches, setSwitches] = useState<MailSwitches | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'bad' | 'saved' | 'failed'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'bad'>('loading');
+  /** The switch being saved now, and how the last save of each ended — said beside that switch, not under the list. */
+  const [saving, setSaving] = useState<Field | null>(null);
+  const [saved, setSaved] = useState<{ field: Field; ok: boolean } | null>(null);
 
   useEffect(() => {
     if (!asker) return;
@@ -97,15 +104,19 @@ function Switches() {
 
   if (!asker) return <Navigate to="/parent-login" replace />;
 
-  const change = async (field: 'digest' | 'marketing', on: boolean) => {
-    if (!switches) return;
+  const change = async (field: Field, on: boolean) => {
+    if (!switches || saving) return;
     setSwitches({ ...switches, [field]: on });
+    setSaving(field);
+    setSaved(null);
     try {
       setSwitches(await mailApi.save(asker, { [field]: on }));
-      setState('saved');
+      setSaved({ field, ok: true });
     } catch {
       setSwitches(switches);
-      setState('failed');
+      setSaved({ field, ok: false });
+    } finally {
+      setSaving(null);
     }
   };
 
@@ -124,19 +135,25 @@ function Switches() {
       {switches && state !== 'bad' && (
         <div className={styles.card}>
           <p className={styles.intro}>{t('mail.intro', { email: switches.email })}</p>
-          {(['digest', 'marketing'] as const).map((field) => (
+          {FIELDS.map((field) => (
             <label key={field} className={styles.row}>
-              <input type="checkbox" checked={switches[field]} onChange={(e) => void change(field, e.target.checked)} />
+              <input type="checkbox" checked={switches[field]} disabled={saving !== null} onChange={(e) => void change(field, e.target.checked)} />
               <span>
-                <strong>{t(`mail.${field}.label`)}</strong>
+                <strong>
+                  {t(`mail.${field}.label`)}
+                  {/* How this switch's save went, beside it: a small wait, then «saved» that fades (the owner, 2026-11-25). */}
+                  {saving === field && <span className={styles.saving} role="status" aria-label={t('mail.saving')} />}
+                  {saved?.field === field && (
+                    <span key={`${field}-${switches[field]}`} className={saved.ok ? styles.savedTag : styles.failedTag} role="status">
+                      {saved.ok ? t('mail.saved') : t('mail.failed')}
+                    </span>
+                  )}
+                </strong>
                 <small>{t(`mail.${field}.hint`)}</small>
                 {field === 'digest' && restricted && <small>🔒 {t('billing.lock.digest', { paid: paid ? planName(paid, lang) : '' })}</small>}
               </span>
             </label>
           ))}
-          <p className={styles.status} role="status">
-            {state === 'saved' ? t('mail.saved') : state === 'failed' ? t('mail.failed') : ''}
-          </p>
         </div>
       )}
     </div>

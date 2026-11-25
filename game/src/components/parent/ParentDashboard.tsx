@@ -48,6 +48,7 @@ import { GoalRow } from './GoalRow';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useOpenChildGame } from './useOpenChildGame';
 import styles from './Parent.module.css';
+import { blocking } from '@/core/app/busy';
 
 /**
  * The children's settings as text, to tell whether anything was changed since
@@ -217,7 +218,6 @@ export function ParentDashboard() {
   const stepsInvalid = badSteps.size > 0;
   const email = useAuthStore((s) => s.user?.email);
   const token = useAuthStore((s) => s.token);
-  const logout = useAuthStore((s) => s.logout);
   // No plan and the free plan are the same: the family's goals and the screen time are the plan's to give (the server holds them too).
   const { restricted } = useAllowance();
 
@@ -287,7 +287,8 @@ export function ParentDashboard() {
     setSaving(true);
     try {
       const data = selectPersistable(useGameStore.getState());
-      await api.putState(token, data);
+      // The parent pressed «Зберегти» and waits: the window is veiled until the server has it (`core/app/busy.ts`).
+      await blocking(api.putState(token, data));
       savedSnapshot.current = data;
       setSavedJson(settingsJson(data));
       setJustSaved(true);
@@ -866,13 +867,6 @@ export function ParentDashboard() {
           </p>
         </section>
       )}
-
-      {/* ---- «Вийти» — the last thing of the cabinet, apart from everything else ---- */}
-      <div className={styles.logoutRow}>
-        <button type="button" className={styles.barButton} onClick={logout}>
-          {t('parent.logoutBar')}
-        </button>
-      </div>
 
       {/* ---- Small print: the privacy policy, the terms, deleting the account ---- */}
       <CabinetFooter />

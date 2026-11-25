@@ -34,6 +34,7 @@ import { useLimits } from '@/core/account/billing/useLimits';
 import { SpaceLoader, SpaceScreen } from '@/components/ui/SpaceLoader';
 import { ThemeDecor } from '@/components/theme/ThemeDecor';
 import { QuickAccess } from '@/components/quick/QuickAccess';
+import { BusyOverlay } from '@/components/busy/BusyOverlay';
 
 // Loaded on demand: the admin tool is never part of what a child downloads.
 const AdminPage = lazy(() => import('@/pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
@@ -305,6 +306,8 @@ export function App() {
             <Route path="/register" element={<Navigate to={`/parent-login${window.location.search}`} replace />} />
             <Route path="/*" element={<ProtectedApp />} />
           </Routes>
+          {/* The veil of every blocking wait for the server (`core/app/busy.ts`). */}
+          <BusyOverlay />
         </div>
       </ThemeProvider>
     </BrowserRouter>

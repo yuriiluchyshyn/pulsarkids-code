@@ -16,6 +16,7 @@ import com.pulsarkids.api.model.Access;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.model.CancelReason;
 import com.pulsarkids.api.model.Defaults;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.GiftSource;
@@ -49,6 +50,7 @@ import com.stripe.param.InvoicePayParams;
 import com.stripe.param.PaymentMethodListParams;
 import com.stripe.param.PromotionCodeListParams;
 import com.stripe.param.SetupIntentCreateParams;
+import com.stripe.param.SubscriptionCancelParams;
 import com.stripe.param.SubscriptionCreateParams;
 import com.stripe.param.SubscriptionListParams;
 import com.stripe.param.SubscriptionRetrieveParams;
@@ -96,6 +98,10 @@ public class SubscriptionService implements PlanPerks {
   public static final String META_SIGNUP_PROMO = "signup_promo";
   /** A promotion code that gives more days of trial than the plan's: its metadata. */
   private static final String META_TRIAL_DAYS = "trial_days";
+  /** On a subscription: the discount to stay it was given (`retention_coupon_<period>`) — offered once per subscription. */
+  private static final String META_RETENTION = "retention_coupon";
+  /** What Stripe keeps of what a family wrote when cancelling. */
+  private static final int COMMENT_MAX = 500;
   /** The coupon of the founders: Family for nothing, for ever. */
   public static final String FOUNDER_COUPON = "FOUNDER_100_FOREVER";
   /** Stripe's statuses under which a subscription gives Family: in trial, paid, or a payment being retried. */
@@ -140,9 +146,10 @@ public class SubscriptionService implements PlanPerks {
    * (a coupon 100 % off), with the code it came with.
    */
   public record Plan(BillingMode mode, String customerId, String subscriptionId, Access access, String planId, String period, String region,
-      Integer children, String status, Instant trialEnd, Instant periodEnd, boolean cancelAtPeriodEnd, GiftSource gift, String giftCode) {
+      Integer children, String status, Instant trialEnd, Instant periodEnd, boolean cancelAtPeriodEnd, GiftSource gift, String giftCode,
+      boolean retentionTaken) {
     static Plan none(BillingMode mode, String customerId, boolean hadOne) {
-      return new Plan(mode, customerId, null, hadOne ? Access.FREE : Access.NONE, null, null, null, null, null, null, null, false, null, null);
+      return new Plan(mode, customerId, null, hadOne ? Access.FREE : Access.NONE, null, null, null, null, null, null, null, false, null, null, false);
     }
 
     boolean family() {
@@ -259,7 +266,7 @@ public class SubscriptionService implements PlanPerks {
     for (SubscriptionItem item : current.getItems().getData()) if (item.getCurrentPeriodEnd() != null) periodEnd = Math.max(periodEnd, item.getCurrentPeriodEnd());
     Instant end = periodEnd > 0 ? Instant.ofEpochSecond(periodEnd) : null;
     if (!currentFamily) {
-      return new Plan(mode, customerId, current.getId(), Access.FREE, null, null, null, 1, current.getStatus(), trialEnd, end, cancelling, null, null);
+      return new Plan(mode, customerId, current.getId(), Access.FREE, null, null, null, 1, current.getStatus(), trialEnd, end, cancelling, null, null, false);
     }
     SubscriptionItem plan = paidItem(current, view);
     int extra = 0;
@@ -281,7 +288,7 @@ public class SubscriptionService implements PlanPerks {
     }
     Access access = !GIVING.contains(current.getStatus()) ? Access.FREE : gift != null ? Access.GIFT : Access.FAMILY;
     return new Plan(mode, customerId, current.getId(), access, planId, period, price == null ? null : Catalog.regionOf(price), children,
-        current.getStatus(), trialEnd, end, cancelling, gift, giftCode);
+        current.getStatus(), trialEnd, end, cancelling, gift, giftCode, current.getMetadata() != null && current.getMetadata().containsKey(META_RETENTION));
   }
 
   /** The line of the paid plan in a subscription, or null (a subscription of Basic). */
@@ -416,7 +423,8 @@ public class SubscriptionService implements PlanPerks {
             Fields.STATUS, plan.status(),
             Fields.TRIAL_END, Json.iso(plan.trialEnd()),
             Fields.PERIOD_END, Json.iso(plan.periodEnd()),
-            Fields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd()),
+            Fields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd(),
+            Fields.RETENTION_TAKEN, plan.retentionTaken()),
         Fields.GIFT, plan.gift() == null ? null : Json.map(
             Fields.SOURCE, plan.gift().wire(),
             Fields.CODE, plan.giftCode(),
@@ -886,7 +894,55 @@ public class SubscriptionService implements PlanPerks {
     }
   }
 
-  /** Go to Basic at the end of the paid period (`cancel`), or keep Family after all. */
+  /**
+   * Family ends NOW and Basic begins at once (the owner, 2026-11-25): no refund for the days left of the period
+   * (`prorate=false`, nothing invoiced), and Stripe is told why (`cancellation_details`) — we keep none of it.
+   */
+  public boolean cancelNow(int parentId, String email, CancelReason reason, String comment, String country, Lang lang) throws StripeException {
+    Plan plan = familyOrFail(parentId);
+    // A gift is not cancelled here (nothing is paid for it): the caller refuses.
+    if (plan.access() == Access.GIFT) return false;
+    SubscriptionCancelParams.CancellationDetails.Builder why = SubscriptionCancelParams.CancellationDetails.builder();
+    if (reason != null) why.setFeedback(SubscriptionCancelParams.CancellationDetails.Feedback.valueOf(reason.name()));
+    String said = comment == null ? null : comment.strip();
+    if (said != null && !said.isEmpty()) why.setComment(said.length() > COMMENT_MAX ? said.substring(0, COMMENT_MAX) : said);
+    billing.client().v1().subscriptions().cancel(plan.subscriptionId(), SubscriptionCancelParams.builder()
+        .setProrate(false)
+        .setInvoiceNow(false)
+        .setCancellationDetails(why.build())
+        .build());
+    forget(plan.customerId());
+    log.info("[billing] account {} cancelled Family now ({})", parentId, reason == null ? "no reason" : reason.wire());
+    chooseFree(parentId, email, country, lang);
+    return true;
+  }
+
+  /** How asking for the discount to stay ended — the caller turns all but `GIVEN` into a refusal. */
+  public enum Retention { GIVEN, NOT_FAMILY, TAKEN, NONE }
+
+  /**
+   * The family stays and takes the discount offered instead of cancelling: the plan's `retention_coupon_<period>` on
+   * its next invoice (a coupon `once`), at most once per subscription. Discounts the subscription already has stay.
+   */
+  public Retention takeRetention(int parentId) throws StripeException {
+    Plan plan = familyOrFail(parentId);
+    if (plan.access() == Access.GIFT || plan.cancelAtPeriodEnd()) return Retention.NOT_FAMILY;
+    if (plan.retentionTaken()) return Retention.TAKEN;
+    Catalog.Coupon coupon = Catalog.retentionOf(billing.catalog(), plan.planId(), Wire.of(BillingPeriod.class, plan.period()));
+    if (coupon == null) return Retention.NONE;
+    Subscription subscription = billing.client().v1().subscriptions().retrieve(plan.subscriptionId());
+    SubscriptionUpdateParams.Builder update = SubscriptionUpdateParams.builder().putMetadata(META_RETENTION, coupon.id());
+    for (String discount : subscription.getDiscounts() == null ? List.<String>of() : subscription.getDiscounts()) {
+      update.addDiscount(SubscriptionUpdateParams.Discount.builder().setDiscount(discount).build());
+    }
+    update.addDiscount(SubscriptionUpdateParams.Discount.builder().setCoupon(coupon.id()).build());
+    billing.client().v1().subscriptions().update(subscription.getId(), update.build());
+    forget(plan.customerId());
+    log.info("[billing] account {} stays with {}", parentId, coupon.id());
+    return Retention.GIVEN;
+  }
+
+  /** Keep Family after all — a subscription cancelled at the end of its period before 2026-11-25 (`cancel_at_period_end`). */
   public void setCancel(int parentId, boolean cancel) throws StripeException {
     Plan plan = familyOrFail(parentId);
     billing.client().v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder().setCancelAtPeriodEnd(cancel).build());

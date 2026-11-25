@@ -6,6 +6,7 @@ import { billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { CheckoutStep, preloadStripe } from './CheckoutStep';
 import { PlanCards } from './PlanCards';
@@ -48,6 +49,10 @@ export function Paywall() {
   const freeName = free ? planName(free, lang) : '';
   const freeMinutes = free?.facts.dailyMinutes ?? 15;
   const upsell = paywall?.reason === 'upsell' && paywall.step === 'plans';
+  /** «Done»: a small window with no title bar — what happened and one button (the owner, 2026-11-25). */
+  const finale = paywall?.step === 'done' || paywall?.step === 'gift';
+  /** A link chose the plan (the site's «Розпочати пригоду», an owner's offer): its payment has no way back to the plans. */
+  const fromLink = paywall?.reason === 'offer';
 
   const chooseFree = async () => {
     if (!token) return;
@@ -85,7 +90,8 @@ export function Paywall() {
       {paywall && state?.paidMode && (
         <motion.div className={styles.overlay} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <motion.div
-            className={styles.sheet}
+            layout
+            className={finale ? `${styles.sheet} ${styles.sheetSmall}` : styles.sheet}
             role="dialog"
             aria-modal="true"
             aria-labelledby="paywall-title"
@@ -94,16 +100,24 @@ export function Paywall() {
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 300, damping: 28 }}
           >
-            <div className={styles.head}>
-              <h2 id="paywall-title">
-                {mandatory ? t('billing.paywall.chooseTitle') : upsell ? t('billing.paywall.upsellTitle', { name: paid ? planName(paid, lang) : '' }) : t('billing.paywall.title')}
-              </h2>
-              {!mandatory && (
-                <button type="button" className={styles.close} onClick={close} aria-label={t('billing.paywall.close')}>
-                  ✕
-                </button>
-              )}
-            </div>
+            {!finale && (
+              <div className={styles.head}>
+                <h2 id="paywall-title">
+                  {mandatory
+                    ? t('billing.paywall.chooseTitle')
+                    : upsell
+                      ? t('billing.paywall.upsellTitle', { name: paid ? planName(paid, lang) : '' })
+                      : paywall.step === 'checkout'
+                        ? t('billing.checkout.title')
+                        : t('billing.paywall.title')}
+                </h2>
+                {!mandatory && (
+                  <button type="button" className={styles.close} onClick={close} aria-label={t('billing.paywall.close')}>
+                    ✕
+                  </button>
+                )}
+              </div>
+            )}
             <div className={styles.body}>
               {paywall.step === 'plans' &&
                 (catalog && view && catalog.plans.length ? (
@@ -130,11 +144,20 @@ export function Paywall() {
                   catalog ? <p className={styles.hint}>{t('billing.paywall.unavailable')}</p> : <SpaceLoader size="small" label={t('billing.paywall.loading')} />
                 ))}
               {paywall.step === 'checkout' && token && catalog && view && (
-                <CheckoutStep token={token} catalog={catalog} view={view} promo={paywall.promo} onBack={() => update({ step: 'plans', promo: undefined })} onDone={() => void finished()} onGift={() => void gifted()} />
+                <CheckoutStep
+                  token={token}
+                  catalog={catalog}
+                  view={view}
+                  promo={paywall.promo}
+                  onBack={fromLink ? undefined : () => update({ step: 'plans', promo: undefined })}
+                  onDone={() => void finished()}
+                  onGift={() => void gifted()}
+                />
               )}
               {(paywall.step === 'done' || paywall.step === 'gift') && (
                 <div className={styles.done}>
-                  <h3>{paywall.step === 'gift' ? t('billing.gift.title', { name: paid ? planName(paid, lang) : '' }) : t('billing.done.title')}</h3>
+                  <FeatureIcon id={paywall.step === 'gift' ? 'gift' : 'badge'} className={styles.doneIcon} />
+                  <h3 id="paywall-title">{paywall.step === 'gift' ? t('billing.gift.title', { name: paid ? planName(paid, lang) : '' }) : t('billing.done.title')}</h3>
                   <p>
                     {paywall.step === 'gift'
                       ? t('billing.gift.text', { name: paid ? planName(paid, lang) : '', code: state?.gift?.code ?? paywall.promo ?? '' })

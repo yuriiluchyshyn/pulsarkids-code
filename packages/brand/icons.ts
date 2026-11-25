@@ -68,3 +68,12 @@ export function childSvg(className = 'icon-child'): string {
   const { viewBox, head, body, spark, strokeWidth } = CHILD;
   return `<svg class="${className}" viewBox="${viewBox}" width="1em" height="1em" aria-hidden="true" focusable="false"><circle cx="${head.cx}" cy="${head.cy}" r="${head.r}" fill="currentColor"/><path d="${body}" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round"/><path class="icon-spark" d="${spark}" fill="currentColor"/></svg>`;
 }
+
+/**
+ * The mark of Pulsar Kids beside its name in the bar of every page (the owner, 2026-11-25: the 🪐 emoji there looked
+ * blurred and different on every device): the ringed «wonder planet» of the app's icon (`assets/favicon.svg`), drawn
+ * on its night-sky tile. The one place a planet stands for the product itself rather than a galaxy of games.
+ */
+export function logoMarkSvg(className = 'icon-logo'): string {
+  return `<svg class="${className}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" focusable="false"><defs><linearGradient id="pk-logo-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#9333ea"/></linearGradient><linearGradient id="pk-logo-planet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#pk-logo-sky)"/><ellipse cx="50" cy="54" rx="40" ry="11" fill="none" stroke="#f0abfc" stroke-width="6" transform="rotate(-18 50 54)"/><circle cx="50" cy="54" r="24" fill="url(#pk-logo-planet)"/><path d="M10 54A40 11 0 0 0 90 54" fill="none" stroke="#f0abfc" stroke-width="6" stroke-linecap="round" transform="rotate(-18 50 54)"/><path d="M78 12l3 7.5 7.5 3-7.5 3-3 7.5-3-7.5-7.5-3 7.5-3z" fill="#fff"/><circle cx="20" cy="22" r="3" fill="#fff" opacity="0.9"/><circle cx="86" cy="84" r="2.2" fill="#fff" opacity="0.8"/></svg>`;
+}

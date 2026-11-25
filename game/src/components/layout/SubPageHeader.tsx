@@ -6,7 +6,8 @@ import styles from './SubPageHeader.module.css';
 
 interface SubPageHeaderProps {
   title: string;
-  icon: string;
+  /** An emoji, or a drawn icon (`FeatureIcon`) — drawn ones are preferred (the owner, 2026-11-25). */
+  icon: ReactNode;
   /** Where the back arrow goes. `null` hides it entirely (e.g. parent portal). */
   backTo?: string | null;
   /** What the back arrow does instead of going to `backTo` (a page's own earlier step). */
@@ -27,9 +28,15 @@ export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel, ac
         <BackButton onClick={() => (onBack ? onBack() : navigate(backTo))} label={backLabel ?? t('common.back')} />
       )}
       <h1 className={styles.title}>
-        <span className="emoji" aria-hidden>
-          {icon}
-        </span>{' '}
+        {typeof icon === 'string' ? (
+          <span className="emoji" aria-hidden>
+            {icon}
+          </span>
+        ) : (
+          <span className={styles.drawnIcon} aria-hidden>
+            {icon}
+          </span>
+        )}{' '}
         {title}
       </h1>
       {action && <div className={styles.action}>{action}</div>}

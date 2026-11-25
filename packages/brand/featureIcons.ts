@@ -10,7 +10,10 @@
  * ones through `components/ui/FeatureIcon.tsx` (the parents' «Спершу оберіть план», 2026-11-24) — so they live here.
  */
 
-export type FeatureIconId = 'hint' | 'voice' | 'steps' | 'free' | 'sessions' | 'rest' | 'time' | 'children' | 'goals' | 'settings' | 'gift';
+export type FeatureIconId =
+  | 'hint' | 'voice' | 'steps' | 'free' | 'sessions' | 'rest' | 'time' | 'children' | 'goals' | 'settings' | 'gift'
+  // The parents' cabinet: the subscription's page and its plan card, the way out (2026-11-25).
+  | 'card' | 'badge' | 'hourglass' | 'sprout' | 'alert' | 'door';
 
 interface Drawing {
   /** The light and the deep colour of the thing; the glow behind it is the light one. */
@@ -141,6 +144,70 @@ const DRAWINGS: Record<FeatureIconId, Drawing> = {
     <path d="M50 32c-6-12-22-14-22-4 0 6 12 6 22 4Zm0 0c6-12 22-14 22-4 0 6-12 6-22 4Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="2" stroke-linejoin="round"/>
     <path d="M50 54l2.4 5.6 5.6 2.4-5.6 2.4L50 70l-2.4-5.6-5.6-2.4 5.6-2.4Z" fill="${W}"/>`,
     star: [86, 16],
+  },
+
+  // The subscription and the way it is paid: a bank card — its stripe, its chip, its lines.
+  card: {
+    from: '#a5b4fc',
+    to: '#4f46e5',
+    art: `<rect x="10" y="26" width="80" height="52" rx="9" fill="%"/>
+    <rect x="10" y="36" width="80" height="9" fill="$" opacity="0.6"/>
+    <rect x="18" y="52" width="16" height="12" rx="3" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.5"/>
+    <path d="M42 58h20M42 66h32" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`,
+    star: [84, 14],
+  },
+
+  // A paid plan the family has: a medal on its ribbons, a star in it — what the family chose, never a rocket.
+  badge: {
+    from: '#c4b5fd',
+    to: '#6d28d9',
+    art: `<path d="M36 56 28 88l13-7 8 11 5-25Z" fill="$"/><path d="M64 56l8 32-13-7-8 11-5-25Z" fill="$"/>
+    <circle cx="50" cy="42" r="28" fill="%"/>
+    <circle cx="50" cy="42" r="20" fill="${W}"/>
+    <path d="M50 28l4.2 9 9.8 1.2-7.2 6.8 1.9 9.7L50 50l-8.7 4.7 1.9-9.7-7.2-6.8 9.8-1.2Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.5" stroke-linejoin="round"/>`,
+    star: [86, 12],
+  },
+
+  // A plan that ends: an hourglass, the sand running down.
+  hourglass: {
+    from: '#fdba74',
+    to: '#c2410c',
+    art: `<rect x="26" y="12" width="48" height="8" rx="4" fill="$"/><rect x="26" y="80" width="48" height="8" rx="4" fill="$"/>
+    <path d="M32 20h36c0 14-10 22-14 30 4 8 14 16 14 30H32c0-14 10-22 14-30-4-8-14-16-14-30Z" fill="${W}"/>
+    <path d="M38 26h24c-2 8-8 13-12 18-4-5-10-10-12-18Z" fill="%"/>
+    <path d="M36 76c2-8 9-12 14-14 5 2 12 6 14 14Z" fill="%"/>`,
+    star: [84, 16],
+  },
+
+  // The free plan: a sprout — a start that can grow.
+  sprout: {
+    from: '#86efac',
+    to: '#15803d',
+    art: `<path d="M50 84V50" stroke="$" stroke-width="6" stroke-linecap="round"/>
+    <path d="M50 56C50 36 34 26 16 28c0 18 14 30 34 28Z" fill="%"/>
+    <path d="M50 46c0-18 14-28 32-26 0 16-12 28-32 26Z" fill="%" opacity="0.85"/>
+    <path d="M30 86h40" stroke="$" stroke-width="6" stroke-linecap="round"/>`,
+    star: [86, 14],
+  },
+
+  // A renewal not paid: a sign to look at, never a fright.
+  alert: {
+    from: '#fca5a5',
+    to: '#b91c1c',
+    art: `<path d="M50 16 86 80H14Z" fill="%" stroke="%" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M50 38v20" stroke="${W}" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="70" r="5" fill="${W}"/>`,
+    star: [86, 14],
+  },
+
+  // Signing out: a door, its handle a little star, and the way out beside it.
+  door: {
+    from: '#c4b5fd',
+    to: '#4c1d95',
+    art: `<rect x="20" y="12" width="44" height="76" rx="6" fill="%"/>
+    <rect x="28" y="20" width="28" height="60" rx="3" fill="$" opacity="0.35"/>
+    <circle cx="54" cy="52" r="4.5" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.2"/>
+    <path d="M70 50h20M81 40l10 10-10 10" stroke="$" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    star: [84, 12],
   },
 };
 
