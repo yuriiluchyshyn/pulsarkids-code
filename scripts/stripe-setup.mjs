@@ -72,6 +72,8 @@ const WEBHOOK_URL = argOf('--webhook-url') ?? 'https://api.pulsarkids.com/api/bi
 const WEBHOOK_EVENTS = [
   'checkout.session.completed',
   'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted',
+  // The owner's «2 months free» is paused by Stripe at its end (2026-11-26): the plan is read anew at once.
+  'customer.subscription.paused', 'customer.subscription.resumed',
   // Every letter about paying is Stripe's own since 2026-11-25; `invoice.paid` stays for Meta and Google Analytics.
   // Endpoints made before still get the letters' events too (trial_will_end, payment_failed, …): the API acknowledges them.
   'invoice.paid',

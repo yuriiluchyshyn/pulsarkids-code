@@ -1271,6 +1271,7 @@
       "perMonth": "per month",
       "taxExtra": "+ sales tax where your state charges it",
       "children": "How many kids",
+      "inPlan": "In the plan: {kids}",
       "fewer": "Fewer kids",
       "more": "More kids",
       "extraSum": "Plus for {children}:",
@@ -1323,6 +1324,8 @@
       "consentPrivacy": "Privacy Policy",
       "consentAfter": " and ask for the service to begin right away.",
       "introLine": "First month −{percent}%",
+      "introYearLine": "First year −{percent}%",
+      "dueOn": "Due on {date}",
       "title": "Your subscription"
     },
     "done": {
@@ -1344,6 +1347,7 @@
       "pastDue": "The payment did not go through. Update your card to keep {name}.",
       "cancelled": "Your account will move to the free plan on {date}. You can renew at any time.",
       "gift": "{name} is a gift — no payment.",
+      "giftMonths": "The {name} plan is a gift until {date}. To keep the children playing after that, choose a plan by then.",
       "giftCode": "Code: {code}",
       "upgrade": "Switch to {name}",
       "upgradeWhy": "Switch to {name} and get more for you and your child: you set the play time, more kids, family goals and a weekly letter about progress.",
@@ -1365,14 +1369,18 @@
       "cancel": "Cancel",
       "notNow": "Not now"
     },
+    "giftOver": {
+      "title": "Your gift has ended",
+      "text": "Your gift of 2 months of the Family plan has ended. Choose a plan and pay so the children can keep playing. You can also choose the free Basic plan.",
+      "textOn": "Your gift of 2 months of the Family plan ended on {date}. The children's accounts are paused: choose a plan and pay so they can keep playing. You can also choose the free Basic plan.",
+      "choose": "Choose a plan"
+    },
     "trim": {
       "title": "Who stays?",
       "over": "Your plan has room for {kids}. Tick the children to delete so that the rest fit.",
       "mark": "Delete {name}",
       "willGo": "will be deleted",
       "stays": "stays",
-      "left": "Left: {left}. Needed: {keep}.",
-      "warn": "The profiles of the ticked children and all their progress, rewards and settings will be deleted for good.",
       "approve": "Confirm",
       "working": "Removing…"
     },

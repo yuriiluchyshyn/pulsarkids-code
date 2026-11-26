@@ -80,9 +80,11 @@ export async function removeChildren(token: string, ids: Set<string>): Promise<v
 }
 
 /**
- * The children, each with a box to tick for deleting, how many are left
- * against how many may stay, and — once one is ticked — that it is for good.
- * The window above and the page of moving to the free plan both use it.
+ * The children, each with a box to tick for deleting. Once only `keep` are
+ * left, the other boxes cannot be ticked: no more can go than must. No notes
+ * of «left / needed» or «for good» under the list (the owner, 2026-11-26):
+ * the window's text and the last question already say it.
+ * The window above and the window of moving to the free plan both use it.
  */
 export function ChildrenToRemove({ keep, gone, busy, onToggle }: { keep: number; gone: Set<string>; busy: boolean; onToggle: (id: string) => void }) {
   const t = useT();
@@ -95,7 +97,7 @@ export function ChildrenToRemove({ keep, gone, busy, onToggle }: { keep: number;
           const marked = gone.has(c.id);
           return (
             <label key={c.id} className={marked ? `${styles.pickItem} ${styles.pickItemOn}` : styles.pickItem}>
-              <input type="checkbox" checked={marked} disabled={busy} onChange={() => onToggle(c.id)} aria-label={t('billing.trim.mark', { name: c.profile.name })} />
+              <input type="checkbox" checked={marked} disabled={busy || (!marked && left <= keep)} onChange={() => onToggle(c.id)} aria-label={t('billing.trim.mark', { name: c.profile.name })} />
               <span className="emoji" aria-hidden>
                 {AVATAR[c.profile.gender] ?? AVATAR.girl}
               </span>
@@ -108,8 +110,6 @@ export function ChildrenToRemove({ keep, gone, busy, onToggle }: { keep: number;
           );
         })}
       </div>
-      <p className={left === keep ? styles.dialogText : styles.warn}>{t('billing.trim.left', { left, keep })}</p>
-      {gone.size > 0 && <p className={styles.warn}>{t('billing.trim.warn')}</p>}
     </>
   );
 }

@@ -32,7 +32,8 @@ export function OverLimitNotice({ compact }: { compact?: boolean }) {
   const [trimming, setTrimming] = useState(false);
 
   const room = !state?.paidMode ? null : restricted ? 1 : state.access === 'family' ? (state.plan?.children ?? null) : null;
-  if (room === null || profiles <= room || !token) return null;
+  // The owner's 2 months over: the plan is the reason, said by `GiftOverNotice` instead.
+  if (room === null || profiles <= room || !token || state?.giftOver) return null;
 
   const paid = catalog ? paidPlan(catalog) : undefined;
   const shortfall = profiles - room;

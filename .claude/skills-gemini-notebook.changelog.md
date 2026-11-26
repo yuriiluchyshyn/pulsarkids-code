@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-26 16:10 | `225cb95e8313` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 16:14 |
 | 2026-11-26 14:02 | `76fa9e6b7494` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 14:06 |
 | 2026-11-26 11:53 | `edd591424ba7` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 11:58 |
 | 2026-11-26 10:04 | `119d93649fda` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 10:06 |

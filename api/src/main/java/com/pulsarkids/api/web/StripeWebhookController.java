@@ -61,7 +61,7 @@ public class StripeWebhookController extends ApiController {
   private static final String INVOICE_PAID = "invoice.paid";
   private static final String CHECKOUT_COMPLETED = "checkout.session.completed";
   private static final String SUBSCRIPTION_DELETED = "customer.subscription.deleted";
-  private static final Set<String> SUBSCRIPTION_EVENTS = Set.of("customer.subscription.created", "customer.subscription.updated", SUBSCRIPTION_DELETED);
+  private static final Set<String> SUBSCRIPTION_EVENTS = Set.of("customer.subscription.created", "customer.subscription.updated", "customer.subscription.paused", "customer.subscription.resumed", SUBSCRIPTION_DELETED);
 
   private final AccountService accounts;
   private final ConversionsService conversions;

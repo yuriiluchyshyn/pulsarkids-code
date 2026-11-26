@@ -15,6 +15,7 @@ import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
 import { ChangePlanDialog } from '@/components/paywall/ChangePlanDialog';
 import { Dialog } from '@/components/paywall/Dialog';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
+import { GiftOverNotice } from '@/components/paywall/GiftOverNotice';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { PlanBadge, type PlanTone } from '@/components/paywall/PlanBadge';
 import { factDate, factLines } from '@/components/paywall/factLines';
@@ -196,6 +197,7 @@ export function SubscriptionPage() {
       <SubPageHeader title={t('billing.manage.title')} icon={<FeatureIcon id="card" />} backTo="/parent" />
 
       {/* More children than the plan has room for: the children's accounts are paused until this is settled. */}
+      <GiftOverNotice />
       <OverLimitNotice />
 
       {/* ---- The plan: its badge, its name and every message about it right under the name; its facts; its action ---- */}

@@ -367,6 +367,7 @@ public final class Fields {
   public static final String FULL_DISCOUNT = "fullDiscount";
   public static final String GIFT_CHILDREN = "giftChildren";
   public static final String GIFT_UNTIL = "giftUntil";
+  public static final String GIFT_OVER = "giftOver";
   public static final String GIFTABLE = "giftable";
   public static final String GIFTS = "gifts";
   public static final String MAX_REDEMPTIONS = "maxRedemptions";

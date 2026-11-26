@@ -7,7 +7,9 @@ package com.pulsarkids.api.model;
  */
 public enum GiftSource implements Wire {
   PROMO,
-  FOUNDER;
+  FOUNDER,
+  /** The owner's «Безкоштовно 2 місяці» from the admin panel: a Family in a trial of 2 months, with no card (2026-11-26). */
+  MONTHS;
 
   @Override
   public String wire() {

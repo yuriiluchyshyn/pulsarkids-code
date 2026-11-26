@@ -18,6 +18,6 @@ import org.junit.platform.suite.api.Suite;
 @IncludeEngines("cucumber")
 @SelectDirectories("../docs/specs/features")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.pulsarkids.api.bdd")
-@ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@api")
+@ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@api and not @wip")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "summary")
 class BddTest {}

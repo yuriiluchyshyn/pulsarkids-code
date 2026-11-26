@@ -436,8 +436,12 @@ export interface AdminAccount {
     trialEnd: string | null;
     cancelAtPeriodEnd: boolean;
     /** Why Family costs nothing: a code's coupon 100 % off, or a founder's. */
-    gift: 'promo' | 'founder' | null;
+    gift: 'promo' | 'founder' | 'months' | null;
     giftCode: string | null;
+    /** The owner's 2 months: the day they end (ISO); null — another gift, or none. */
+    giftUntil?: string | null;
+    /** The owner's 2 months are over and no plan was chosen: the children are stopped. */
+    giftOver?: boolean;
     /** The code of the link the parent first came by (`?offer=`) — the Stripe customer's metadata; null — none. */
     offer?: string | null;
     /** The partner's code the account came with (`?promo=`) — the Stripe customer's metadata; null — none. */
@@ -684,8 +688,8 @@ export const adminApi = {
     });
   },
 
-  /** The owner's gift to an account — the only one: Family for nothing, for ever (`FREE_100_FOREVER` in Stripe). */
-  giveGift(adminKey: string, parentId: number, gift: 'free_forever') {
+  /** The owner's gift to an account: Family for nothing for ever (`FREE_100_FOREVER` in Stripe), or for 2 months. */
+  giveGift(adminKey: string, parentId: number, gift: AdminGift) {
     return request<{ ok: true; parentId: number; billing: AdminAccount['billing'] }>('/api/admin/users', {
       method: 'PUT',
       adminKey,
@@ -813,6 +817,8 @@ export const adminApi = {
 
 /** What an account has: nothing chosen yet, the free plan, Family paid, or Family as a gift. */
 export type Access = 'none' | 'free' | 'family' | 'gift';
+/** The owner's gifts from the admin panel: Family for nothing for ever, or for 2 months from the day given. */
+export type AdminGift = 'free_forever' | 'free_2_months';
 
 /** `GET /api/billing/me`. */
 /** Why a family cancels Family — Stripe's own reasons (`cancellation_details.feedback`). */
@@ -827,6 +833,10 @@ export interface PlanState {
   access: Access;
   /** The parent must choose a plan now (the paid mode is on, nothing is chosen, not the first sign-in). */
   mustChoose: boolean;
+  /** The owner's 2 months of Family are over and no plan was chosen: every child is stopped until one is. */
+  giftOver?: boolean;
+  /** The day the owner's 2 months end or ended (ISO); null — no such gift. */
+  giftUntil?: string | null;
   /** The paid subscription, as Stripe last told it; null without one. */
   plan: {
     planId: string | null;
@@ -854,7 +864,8 @@ export interface PlanState {
   } | null;
   gift: {
     /** `founder` — the account was made before paying was switched on; `promo` — a code of a coupon 100 % off. */
-    source: 'promo' | 'founder' | null;
+    /** `months` — the owner's 2 months of Family (`until` says to when). */
+    source: 'promo' | 'founder' | 'months' | null;
     code: string | null;
     /** The places of the Family it gives. */
     children?: number | null;

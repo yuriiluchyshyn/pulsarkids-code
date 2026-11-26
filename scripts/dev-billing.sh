@@ -32,7 +32,7 @@ SERVER_ENV="$APP_DIR/../.secrets/aws/api.env"
 LOCAL_DB="postgres://wonderkids:wonderkids@localhost:54329/wonderkids"
 WEBHOOK="localhost:4323/api/billing/webhook"
 # The same list as WEBHOOK_EVENTS of scripts/stripe-setup.mjs and StripeWebhookController.
-EVENTS="checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.trial_will_end,invoice.paid,invoice.payment_failed,invoice.payment_action_required,charge.refunded,charge.dispute.created"
+EVENTS="checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.paused,customer.subscription.resumed,customer.subscription.trial_will_end,invoice.paid,invoice.payment_failed,invoice.payment_action_required,charge.refunded,charge.dispute.created"
 
 RESET=0
 PREPARE=0

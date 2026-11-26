@@ -76,7 +76,11 @@ export function BillingSection() {
         status={t('billing.now.status.gift')}
         note={
           <p className={styles.planNowNote}>
-            {state.gift?.source === 'founder' ? t('billing.section.founder') : t('billing.section.gift', { name: paidName })}
+            {state.gift?.source === 'founder'
+              ? t('billing.section.founder')
+              : state.gift?.source === 'months' && state.gift.until
+                ? t('billing.section.giftMonths', { name: paidName, date: new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(state.gift.until)) })
+                : t('billing.section.gift', { name: paidName })}
             {state.gift?.code ? ` ${t('billing.section.giftCode', { code: state.gift.code })}` : ''}
           </p>
         }

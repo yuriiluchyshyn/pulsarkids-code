@@ -276,6 +276,17 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 - Подарунок уже є (засновник, код, власник) — `409 gift_already`, у списку його немає. Оплату вимкнено — `503 billing_off`.
 - У metadata підписки — `gift_by: owner`. Скасувати подарунок — у Stripe Dashboard (зняти купон чи скасувати підписку).
 
+### «Безкоштовно 2 місяці» (2026-11-26)
+
+Другий подарунок у списку — щоб перевести наявні акаунти на якийсь план. `PUT /api/admin/users { parentId, gift: "free_2_months" }` → `SubscriptionService.giveGiftMonths`.
+
+- Річна Family з дітьми пакета в регіоні країни акаунта, **у пробному періоді до «сьогодні + 2 календарні місяці»** (`giftMonthsEnd`, UTC), без картки; `trial_settings.end_behavior.missing_payment_method = pause`. Metadata — `gift_by: owner`, `gift_months: 2`. Basic (і попередні 2 місяці, що вже на паузі) закінчуються.
+- Поки триває пробний період — `access: gift`, `gift.source: months`, `gift.until` — кінець періоду.
+- Не дається родині з оплаченим Family (`409 already_paid`) і з подарунком (`409 gift_already`).
+- Пробний період минув без картки — Stripe ставить підписку на паузу (`paused`). Тоді `planOf` → `Plan.giftOver`: `access: none`, `giftOver: true`, `mustChoose: true` одразу; `allowanceOf` дає 0 місць — кожну дитину зупинено (`children_blocked`, «Паливо закінчилось»), час не рахується. Батьки бачать вікно планів без ✕ і повідомлення `GiftOverNotice`.
+- Обрано Базовий — `chooseFree` створює Basic і скасовує призупинену підписку; Family — оплата без пробного періоду (`checkout`), Checkout закінчує призупинену (`endOthers`). Додана під час 2 місяців картка — Stripe списує в кінці, і це звичайна оплачена Family.
+- Webhooks `customer.subscription.paused|resumed` скидають збережений план (їх треба ввімкнути на endpoint у Stripe; інакше план оновиться за хвилину, `PLAN_TTL_MS`).
+
 ## Налаштування, якого немає в API — зробити вручну
 
 ### Що робити, коли платіж не пройшов

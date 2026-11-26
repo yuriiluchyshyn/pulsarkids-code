@@ -38,6 +38,7 @@ import { WantedGameBanner } from './WantedGameBanner';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { BillingSection } from '@/components/paywall/BillingSection';
 import { PlanLock } from '@/components/paywall/PlanLock';
+import { GiftOverNotice } from '@/components/paywall/GiftOverNotice';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
@@ -96,17 +97,6 @@ const COOLDOWN_MIN_OPTIONS = [15, 30, 45, 60, 90];
 const DAILY_MIN_OPTIONS = [20, 30, 45, 60, 90, 120];
 
 /** One chip per language offered in the visitor's country (and the one already chosen); the chosen one is lit. */
-function LangChips({ value, onPick }: { value: LangCode; onPick: (lang: LangCode) => void }) {
-  const choices = useGameLangChoices(value);
-  return (
-    <div className={styles.chipRow}>
-      {choices.map((code) => (
-        <Chip key={code} icon={language(code).flag} label={language(code).name} active={value === code} onClick={() => onPick(code)} />
-      ))}
-    </div>
-  );
-}
-
 function LangSelect({ value, label, onPick }: { value: LangCode; label: string; onPick: (lang: LangCode) => void }) {
   const choices = useGameLangChoices(value);
   return (
@@ -383,24 +373,32 @@ export function ParentDashboard() {
   const parentLanguage = (
     <>
       <h4 className={styles.groupTitle}>{t('parent.lang.title')}</h4>
-      <label className={styles.fieldLabel}>{t('parent.lang.parent')}</label>
-      <LangChips value={parentLang} onPick={pickParentLang} />
-      <h5 className={styles.subTitle}>
-        <TitleWithInfo info={t('parent.familyCountry.hint')}>{t('parent.familyCountry.title')}</TitleWithInfo>
-      </h5>
-      <select
-        className={styles.textInput}
-        value={parentCountry ?? ''}
-        onChange={(e) => setParentCountry(e.target.value || null)}
-        aria-label={t('parent.familyCountry.title')}
-      >
-        {!parentCountry && <option value="">{t('parent.familyCountry.none')}</option>}
-        {countries.map((code) => (
-          <option key={code} value={code}>
-            {countryName(code, lang)}
-          </option>
-        ))}
-      </select>
+      {/* The cabinet's language and the family's country: two short fields side by side,
+          the two drop-downs on one line. */}
+      <div className={styles.fieldRow}>
+        <div>
+          <h5 className={styles.subTitle}>{t('parent.lang.parent')}</h5>
+          <LangSelect value={parentLang} label={t('parent.lang.parent')} onPick={pickParentLang} />
+        </div>
+        <div>
+          <h5 className={styles.subTitle}>
+            <TitleWithInfo info={t('parent.familyCountry.hint')}>{t('parent.familyCountry.title')}</TitleWithInfo>
+          </h5>
+          <select
+            className={styles.textInput}
+            value={parentCountry ?? ''}
+            onChange={(e) => setParentCountry(e.target.value || null)}
+            aria-label={t('parent.familyCountry.title')}
+          >
+            {!parentCountry && <option value="">{t('parent.familyCountry.none')}</option>}
+            {countries.map((code) => (
+              <option key={code} value={code}>
+                {countryName(code, lang)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
     </>
   );
   const [accountOpen, setAccountOpen] = useState(false);
@@ -429,6 +427,8 @@ export function ParentDashboard() {
       <AccountSettingsModal open={accountOpen} onClose={() => setAccountOpen(false)} languages={parentLanguage} onAddGame={addGameQuickAccess} />
 
       {/* More children than the plan has room for: the children's accounts are paused — the way to settle it is one tap away. */}
+      {/* The owner's 2 months over: the children are stopped until a plan is chosen. */}
+      <GiftOverNotice />
       <OverLimitNotice compact />
 
       {saveError && (

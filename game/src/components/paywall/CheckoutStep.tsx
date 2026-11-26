@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StripeCheckoutElementsSdk, StripeCheckoutLoadActionsSuccess, StripeCheckoutSession } from '@stripe/stripe-js';
-import { featureParts, featuresOf, formatPrice, paidPlan, planName, type Catalog, type View } from '@pulsar/plans';
+import { afterCoupon, featureParts, featuresOf, formatPrice, paidPlan, planName, type Catalog, type View } from '@pulsar/plans';
 import { LEGAL_UPDATED, legalUrl } from '@pulsar/platform';
 import { siteOrigin } from '@/core/app/portal';
 import { blocking } from '@/core/app/busy';
@@ -149,6 +149,25 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
   const nothingToday = Boolean(trial) && session?.total.total.minorUnitsAmount === 0;
   /** The code a link brought, as Stripe applied it. */
   const appliedCode = discounts.find((discount) => discount.promotionCode)?.promotionCode ?? null;
+  const currency = session?.currency.toUpperCase() ?? '';
+  /**
+   * In a trial nothing is paid today, so Stripe's discount of today is 0: the parent must still see the real
+   * discount and what the first charge comes to (the owner, 2026-11-26). Stripe's own `dueNext` when it has the
+   * discount in it; else counted the way Stripe counts a coupon (`afterCoupon`).
+   */
+  const firstCharge = (() => {
+    if (!session || !trial) return null;
+    const next = session.recurring?.dueNext;
+    const subtotal = next?.subtotal.minorUnitsAmount || session.lineItems.reduce((sum, line) => sum + line.unitAmount.minorUnitsAmount * line.quantity, 0);
+    const percent = discounts.length === 1 ? (discounts[0].percentOff ?? (intro ? introPercent : null) ?? null) : null;
+    const counted = percent ? subtotal - afterCoupon(subtotal, percent) : 0;
+    const discount = next && next.discount.minorUnitsAmount > 0 ? next.discount.minorUnitsAmount : counted;
+    const total = next && next.discount.minorUnitsAmount === discount ? next.total.minorUnitsAmount : subtotal - discount + (next?.taxExclusive.minorUnitsAmount ?? 0);
+    return { discount, total };
+  })();
+  /** The start discount in our words: «Перший місяць −30 %», for the year «Перший рік −35 %». */
+  const introLabel = (percent: number | null | undefined) =>
+    t(view.period === 'year' ? 'billing.checkout.introYearLine' : 'billing.checkout.introLine', { percent: percent ? Math.round(percent) : '' });
 
   return (
     <div className={styles.checkout}>
@@ -208,13 +227,13 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                         {line.recurring ? `${line.quantity > 1 ? ' ' : ''}${per(line.recurring.interval)}` : ''}
                       </small>
                     </span>
-                    <span>{formatPrice(line.unitAmount.minorUnitsAmount * line.quantity, session.currency.toUpperCase(), lang)}</span>
+                    <span>{formatPrice(line.unitAmount.minorUnitsAmount * line.quantity, currency, lang)}</span>
                   </li>
                 ))}
                 {discounts.map((discount) => (
                   <li key={discount.displayName} className={styles.discountLine}>
-                    <span>{intro ? t('billing.checkout.introLine', { percent: introPercent ?? '' }) : discount.displayName}</span>
-                    <span>−{discount.amount}</span>
+                    <span>{intro ? introLabel(discount.percentOff ?? introPercent) : discount.displayName}</span>
+                    <span>−{firstCharge && discounts.length === 1 ? formatPrice(firstCharge.discount, currency, lang) : discount.amount}</span>
                   </li>
                 ))}
                 {session.total.taxExclusive.minorUnitsAmount > 0 && (
@@ -228,6 +247,13 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                 <p className={styles.totalLine}>
                   <span>{t('billing.checkout.todayDue')}</span>
                   <b>{session.total.total.amount}</b>
+                </p>
+              )}
+              {/* In a trial: what the first charge, on the day the trial ends, comes to. */}
+              {trial && firstCharge && (
+                <p className={styles.totalLine}>
+                  <span>{t('billing.checkout.dueOn', { date: date(trial.trialEnd) })}</span>
+                  <b>{formatPrice(firstCharge.total, currency, lang)}</b>
                 </p>
               )}
               {/* A code comes only by a link; it is shown applied, never typed here (the owner, 2026-11-26). */}

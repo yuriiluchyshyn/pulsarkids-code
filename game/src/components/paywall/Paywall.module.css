@@ -606,6 +606,15 @@
 }
 
 
+/* «У плані — 3 дитини»: on both cards, in line with the label of the children's stepper. */
+.inPlan {
+  margin: 2px 0 0;
+  padding: 0 14px;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
 .childrenPick {
   display: flex;
   align-items: center;

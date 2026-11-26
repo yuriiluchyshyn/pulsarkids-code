@@ -6,6 +6,8 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-26 17:39 | `36f566a32708` | змінено 3: `architecture/api-code-implementation/billing.md`, `specs/features/admin-gift.feature`, `test-cases/parents/billing.md` | ✓ 2026-11-26 17:40 |
+| 2026-11-26 16:10 | `e79e9edd4e8b` | змінено 2: `specs/features/admin-gift.feature`, `test-cases/parents/billing.md` | ✓ 2026-11-26 16:13 |
 | 2026-11-26 14:02 | `2d290e89dddb` | +2: `specs/features/admin-gift.feature`, `specs/features/subscription-withdrawal.feature`; змінено 3: `architecture/api-code-implementation/billing.md`, `specs/features/subscription-cancel.feature`, `test-cases/parents/billing.md` | ✓ 2026-11-26 14:05 |
 | 2026-11-26 11:53 | `f60ace7efe89` | змінено 3: `architecture/api-code-implementation/billing.md`, `specs/features/subscription-cancel.feature`, `test-cases/parents/billing.md` | ✓ 2026-11-26 11:57 |
 | 2026-11-26 10:04 | `736c7e9ef339` | змінено 1: `test-cases/parents/billing.md` | ✓ 2026-11-26 10:05 |

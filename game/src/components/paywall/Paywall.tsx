@@ -131,7 +131,8 @@ export function Paywall() {
               {paywall.step === 'plans' &&
                 (catalog && view && catalog.plans.length ? (
                   <>
-                    {mandatory && <p className={styles.hint}>{t('billing.paywall.chooseHint')}</p>}
+                    {/* The owner's 2 months over: why a plan must be chosen now (the owner, 2026-11-26). */}
+                    {mandatory && <p className={styles.hint}>{state?.giftOver ? t('billing.giftOver.text') : t('billing.paywall.chooseHint')}</p>}
                     {/* The offer: which plan the parent has now, and what the plan they reached for would give. */}
                     {paywall.perk && !mandatory && (
                       <p className={styles.offer}>

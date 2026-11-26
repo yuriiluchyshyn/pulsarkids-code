@@ -21,6 +21,7 @@ import {
   type View,
 } from '@pulsar/plans';
 import type { Access } from '@/core/account/api/client';
+import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import styles from './Paywall.module.css';
 
@@ -54,6 +55,8 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   const paid = paidPlan(catalog);
   const free = freePlan(catalog);
   const hasPaid = access === 'family' || access === 'gift';
+  // After the owner's 2 months free there is no second trial (the API gives none either).
+  const giftOver = usePlan((s) => s.state?.giftOver === true);
   const saving = paid ? yearBadge(paid, view.region, !hasPaid) : null;
   // The month carries a pill only on promotion — everyday it has none (the owner, 2026-11-24).
   const monthPromo = paid?.intro?.month?.promo && !hasPaid ? Math.round(paid.intro.month.percent) : null;
@@ -83,6 +86,8 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
               <b>{formatPrice(0, catalog.regions.find((r) => r.id === view.region)?.currency ?? 'USD', lang)}</b> <span>{t('billing.paywall.forever')}</span>
             </p>
             <Features plan={free} lang={lang} heading={t('billing.paywall.includes')} />
+            {/* How many children each plan holds, said on both cards (the owner, 2026-11-26). */}
+            <InPlan count={free.facts.childrenIncluded ?? 1} />
             {access === 'free' ? (
               <button type="button" className={`${styles.secondary} ${styles.planButton}`} disabled>
                 {t('billing.paywall.current')}
@@ -97,13 +102,14 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
         )}
         {paid && (
           <PlanCard plan={paid} current={hasPaid} pro>
-            {paid.facts.trialDays && !hasPaid ? <p className={styles.trialBanner}>{t('billing.paywall.freeDays', { count: paid.facts.trialDays })}</p> : null}
+            {paid.facts.trialDays && !hasPaid && !giftOver ? <p className={styles.trialBanner}>{t('billing.paywall.freeDays', { count: paid.facts.trialDays })}</p> : null}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={`${view.period}:${view.children}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
                 <PaidPrice catalog={catalog} view={view} newcomer={!hasPaid} />
               </motion.div>
             </AnimatePresence>
             {!hasPaid && <ChildrenPick catalog={catalog} view={view} onView={onView} />}
+            <InPlan count={view.children} />
             <Features
               plan={paid}
               lang={lang}
@@ -264,6 +270,12 @@ function PaidPrice({ catalog, view, newcomer }: { catalog: Catalog; view: View; 
       {!total.taxIncluded && <p className={styles.note}>{t('billing.paywall.taxExtra')}</p>}
     </div>
   );
+}
+
+/** «У плані — 3 дитини»: how many children the plan holds as chosen. */
+function InPlan({ count }: { count: number }) {
+  const t = useT();
+  return <p className={styles.inPlan}>{t('billing.paywall.inPlan', { kids: t('billing.kids', { count }) })}</p>;
 }
 
 function ChildrenPick({ catalog, view, onView }: { catalog: Catalog; view: View; onView: (view: View) => void }) {

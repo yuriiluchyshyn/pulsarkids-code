@@ -39,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Admin: accounts →  GET    /api/admin/users
  *                    PUT    /api/admin/users  { parentId, speechEnabled }
  *                    PUT    /api/admin/users  { parentId, enabled }
+ *                    PUT    /api/admin/users  { parentId, gift: "free_2_months" } → 2 months of Family, then a plan to choose (`giveGiftMonths`);
  *                    PUT    /api/admin/users  { parentId, gift: "free_forever" } → { ok, parentId, billing }
  *                           the owner's gift: Family for nothing, for ever (`FREE_100_FOREVER`, `SubscriptionService.giveGift`);
  *                           409 `gift_already` — the account has a gift; 503 `billing_off` — paying is off
@@ -93,6 +94,8 @@ public class AdminUsersController extends ApiController {
 
   /** The one gift the owner gives from the admin panel: Family for nothing, for ever. */
   static final String GIFT_FREE_FOREVER = "free_forever";
+  /** The owner's other gift: Family for nothing for 2 months from the day it is given; then the family chooses a plan. */
+  static final String GIFT_FREE_2_MONTHS = "free_2_months";
 
   @RequestMapping(method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<Object> users(
@@ -131,11 +134,13 @@ public class AdminUsersController extends ApiController {
         // A gift from the owner (the owner, 2026-11-26): the only one is Family for nothing, for ever (`FREE_100_FOREVER`).
         JsonNode gift = Json.at(body, Fields.GIFT);
         if (Json.present(gift)) {
-          if (!GIFT_FREE_FOREVER.equals(gift.asText())) return refuse(ApiError.INVALID_PLAN);
+          boolean months = GIFT_FREE_2_MONTHS.equals(gift.asText());
+          if (!months && !GIFT_FREE_FOREVER.equals(gift.asText())) return refuse(ApiError.INVALID_PLAN);
           if (!billing.configured() || !marketing.paidModeStored()) return refuse(ApiError.BILLING_OFF);
           SubscriptionService.Gift given;
           try {
-            given = subscriptions.giveGift((int) Json.intOf(parentId));
+            int id = (int) Json.intOf(parentId);
+            given = months ? subscriptions.giveGiftMonths(id) : subscriptions.giveGift(id);
           } catch (com.stripe.exception.StripeException err) {
             log.error("[billing] gift to account {} not given: {}", Json.intOf(parentId), err.getMessage());
             return refuse(ApiError.BILLING_UNREACHABLE);
@@ -143,6 +148,7 @@ public class AdminUsersController extends ApiController {
           return switch (given) {
             case GIVEN -> ok(Fields.OK, true, Fields.PARENT_ID, Json.intOf(parentId), Fields.BILLING, subscriptions.adminViews().get((int) Json.intOf(parentId)));
             case ALREADY -> refuse(ApiError.GIFT_ALREADY);
+            case ALREADY_PAID -> refuse(ApiError.ALREADY_PAID);
             case NO_ACCOUNT -> refuse(ApiError.PARENT_NOT_FOUND);
             case NO_PLAN -> refuse(ApiError.INVALID_PLAN);
           };

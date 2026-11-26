@@ -1,6 +1,6 @@
 import { themeOf } from '@/core/theme/localTheme';
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { adminApi, type AdminAccount, type AdminChild, type SpeechKey } from '@/core/account/api/client';
+import { adminApi, type AdminAccount, type AdminChild, type AdminGift, type SpeechKey } from '@/core/account/api/client';
 import { ErasureWizard } from './ErasureWizard';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
@@ -166,6 +166,8 @@ function planDetails(account: AdminAccount): string[] {
     billing?.cancelAtPeriodEnd ? `→ Базовий ${formatDate(billing.periodEnd)}` : null,
     billing?.gift === 'promo' && billing.giftCode ? `код ${billing.giftCode}` : null,
     billing?.gift === 'founder' ? '🌟 засновник: безкоштовно назавжди' : null,
+    billing?.gift === 'months' && billing.giftUntil ? `🎁 2 місяці до ${formatDate(billing.giftUntil)}` : null,
+    billing?.giftOver ? `⛔ 2 місяці минули ${formatDate(billing.giftUntil ?? null)}: діти зупинені, чекаємо вибору плану` : null,
   ].filter((d): d is string => Boolean(d));
 }
 
@@ -255,13 +257,18 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
     void act(account, async () => ({ ...account, disabled: (await adminApi.setAccountEnabled(adminKey, account.id, account.disabled)).disabled }));
   };
 
-  /** The gift chosen in each account's dropdown (only one exists: Family for nothing, for ever). */
-  const [giftChoice, setGiftChoice] = useState<Record<number, '' | 'free_forever'>>({});
+  /** The gift chosen in each account's dropdown: Family for nothing for ever, or for 2 months. */
+  const [giftChoice, setGiftChoice] = useState<Record<number, '' | AdminGift>>({});
   const giveGift = (account: AdminAccount) => {
-    if (giftChoice[account.id] !== 'free_forever') return;
-    if (!window.confirm(`Подарувати акаунту ${account.email} «Безкоштовно назавжди»? Family буде безкоштовним без кінця (купон FREE_100_FOREVER у Stripe). Якщо родина вже платить за Family, наступних списань не буде; уже сплачене не повертається.`)) return;
+    const gift = giftChoice[account.id];
+    if (!gift) return;
+    const question =
+      gift === 'free_forever'
+        ? `Подарувати акаунту ${account.email} «Безкоштовно назавжди»? Family буде безкоштовним без кінця (купон FREE_100_FOREVER у Stripe). Якщо родина вже платить за Family, наступних списань не буде; уже сплачене не повертається.`
+        : `Подарувати акаунту ${account.email} «Безкоштовно 2 місяці»? Family буде безкоштовним 2 місяці від сьогодні, без картки. Потім дитячі акаунти зупиняться, доки батьки не оберуть план (Базовий чи оплатять Family).`;
+    if (!window.confirm(question)) return;
     void act(account, async () => {
-      const given = await adminApi.giveGift(adminKey, account.id, 'free_forever');
+      const given = await adminApi.giveGift(adminKey, account.id, gift);
       setGiftChoice((was) => ({ ...was, [account.id]: '' }));
       return { ...account, billing: given.billing ?? account.billing };
     });
@@ -345,7 +352,8 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
           План: {PLAN_NAME[account.billing?.access ?? 'none']}
           {planDetails(account).length > 0 && ` · ${planDetails(account).join(' · ')}`}
         </p>
-        {/* The owner's gift (2026-11-26): one kind for now — Family for nothing, for ever. Not for an account that has a gift already. */}
+        {/* The owner's gifts (2026-11-26): Family for nothing for ever, or for 2 months. Not for an account that has a gift already;
+            the 2 months — not for a family that already pays for Family. */}
         {account.billing?.access !== 'gift' && (
           <p className={styles.meta}>
             <label>
@@ -353,13 +361,14 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
               <select
                 value={giftChoice[account.id] ?? ''}
                 disabled={busyId === account.id}
-                onChange={(e) => setGiftChoice((was) => ({ ...was, [account.id]: e.target.value as '' | 'free_forever' }))}
+                onChange={(e) => setGiftChoice((was) => ({ ...was, [account.id]: e.target.value as '' | AdminGift }))}
               >
                 <option value="">— обрати —</option>
                 <option value="free_forever">Безкоштовно назавжди</option>
+                {account.billing?.access !== 'family' && <option value="free_2_months">Безкоштовно 2 місяці</option>}
               </select>
             </label>{' '}
-            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={busyId === account.id || giftChoice[account.id] !== 'free_forever'} onClick={() => giveGift(account)}>
+            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={busyId === account.id || !giftChoice[account.id]} onClick={() => giveGift(account)}>
               Подарувати
             </button>
           </p>

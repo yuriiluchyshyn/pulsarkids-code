@@ -1327,6 +1327,7 @@
       "perMonth": "miesięcznie",
       "taxExtra": "+ podatek od sprzedaży, jeśli obowiązuje w Twoim stanie",
       "children": "Ile dzieci",
+      "inPlan": "W planie: {kids}",
       "fewer": "Mniej dzieci",
       "more": "Więcej dzieci",
       "extraSum": "Dodatkowo za {children}:",
@@ -1385,6 +1386,8 @@
       "consentPrivacy": "Politykę prywatności",
       "consentAfter": " oraz proszę o rozpoczęcie świadczenia usługi od razu.",
       "introLine": "Pierwszy miesiąc −{percent}%",
+      "introYearLine": "Pierwszy rok −{percent}%",
+      "dueOn": "Do zapłaty {date}",
       "title": "Zamówienie subskrypcji"
     },
     "done": {
@@ -1406,6 +1409,7 @@
       "pastDue": "Płatność nie przeszła. Zaktualizuj kartę, aby zachować {name}.",
       "cancelled": "Twoje konto przejdzie na plan bezpłatny {date}. Subskrypcję można wznowić w dowolnym momencie.",
       "gift": "{name} działa jako prezent — bez płatności.",
+      "giftMonths": "Plan {name} jest prezentem do {date}. Aby dzieci mogły grać dalej, wybierz plan do tego dnia.",
       "giftCode": "Kod: {code}",
       "upgrade": "Przejdź na {name}",
       "upgradeWhy": "Przejdź na plan {name} i zyskaj więcej dla siebie i dziecka: sam ustawiasz czas gry, więcej dzieci, rodzinne cele i cotygodniowy list o postępach.",
@@ -1427,14 +1431,18 @@
       "cancel": "Anuluj",
       "notNow": "Nie teraz"
     },
+    "giftOver": {
+      "title": "Prezent się skończył",
+      "text": "Prezent — 2 miesiące planu Rodzinnego — się skończył. Wybierz plan i zapłać, aby dzieci mogły grać dalej. Możesz też wybrać darmowy plan Podstawowy.",
+      "textOn": "Prezent — 2 miesiące planu Rodzinnego — skończył się {date}. Konta dzieci są wstrzymane: wybierz plan i zapłać, aby mogły grać dalej. Możesz też wybrać darmowy plan Podstawowy.",
+      "choose": "Wybierz plan"
+    },
     "trim": {
       "title": "Kto zostaje?",
       "over": "W Twoim planie jest miejsce na: {kids}. Zaznacz dzieci do usunięcia, aby reszta się zmieściła.",
       "mark": "Usuń: {name}",
       "willGo": "zostanie usunięte",
       "stays": "zostaje",
-      "left": "Zostanie: {left}. Potrzeba: {keep}.",
-      "warn": "Profile zaznaczonych dzieci oraz cały ich postęp, nagrody i ustawienia zostaną usunięte na zawsze.",
       "approve": "Potwierdź",
       "working": "Usuwam…"
     },
