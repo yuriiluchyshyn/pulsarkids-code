@@ -41,4 +41,9 @@ public interface ChildRepository extends JpaRepository<Child, String> {
   @Modifying
   @Query("DELETE FROM Child c WHERE c.parentId = :parentId")
   int deleteAllOf(@Param("parentId") Integer parentId);
+
+  /** These children of the account are gone, with everything of theirs (the tables cascade); another account's are untouched. */
+  @Modifying
+  @Query("DELETE FROM Child c WHERE c.parentId = :parentId AND c.id IN :ids")
+  int deleteSome(@Param("parentId") Integer parentId, @Param("ids") Collection<String> ids);
 }

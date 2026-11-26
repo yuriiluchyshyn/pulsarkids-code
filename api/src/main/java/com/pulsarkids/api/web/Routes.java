@@ -36,6 +36,8 @@ public final class Routes {
   public static final String BILLING_SUBSCRIPTION = "/api/billing/subscription";
   /** The discount offered to a family about to cancel, taken instead of cancelling. */
   public static final String BILLING_RETENTION = "/api/billing/retention";
+  /** Withdrawal from the contract within 14 days (EU 2011/83, art. 11a). */
+  public static final String BILLING_WITHDRAWAL = "/api/billing/withdrawal";
   public static final String BILLING_PLANS = "/api/billing/plans";
   public static final String BILLING_WEBHOOK = "/api/billing/webhook";
   public static final String EVENTS = "/api/events";

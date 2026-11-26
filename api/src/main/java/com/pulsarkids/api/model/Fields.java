@@ -47,6 +47,17 @@ public final class Fields {
   /** The discount offered to stay (`retention_coupon_<period>` of the paid plan), and whether it was taken. */
   public static final String RETENTION = "retention";
   public static final String RETENTION_TAKEN = "retentionTaken";
+  /** After a cancelled Family: `free` — Basic begins; `none` — no plan, and the children are deleted (the owner, 2026-11-26). */
+  public static final String THEN = "then";
+  /** A Family set to end with its period: what comes after it (`free` / `none`). */
+  public static final String AFTER_CANCEL = "afterCancel";
+  /** The ids of the children deleted when a Family set to end on its way to Basic ends. */
+  public static final String CHILDREN_TO_REMOVE = "childrenToRemove";
+  /** When a Family began (ISO). */
+  public static final String STARTED_AT = "startedAt";
+  /** The last moment of the right of withdrawal from a Family (ISO); null — none. */
+  public static final String WITHDRAW_UNTIL = "withdrawUntil";
+  public static final String REFUNDED = "refunded";
   public static final String CANCEL_AT_PERIOD_END = "cancelAtPeriodEnd";
   public static final String CELEBRATION = "celebration";
   public static final String CH = "ch";

@@ -38,6 +38,7 @@ import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.web.HttpError;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -174,6 +175,20 @@ public class AccountService {
       if ((child.getPin() == null ? "" : child.getPin()).equals(pin == null ? "" : pin)) return new ChildLogin(ChildLoginStatus.OK, child.getParentId(), child.getId());
     }
     return ChildLogin.failed(ChildLoginStatus.BAD_PIN);
+  }
+
+  /**
+   * The children a Family that ended was set to take with it (the owner, 2026-11-26), deleted for good with everything
+   * of theirs (the tables cascade): `ids` null — every child (no plan after it); else those ids (down to Basic). As the
+   * privacy policy says, deleting a child removes its data at once. Returns how many went.
+   */
+  @Transactional
+  public int deleteChildren(int parentId, Collection<String> ids) {
+    int deleted = ids == null ? children.deleteAllOf(parentId) : ids.isEmpty() ? 0 : children.deleteSome(parentId, ids);
+    parents.findById(parentId).ifPresent((parent) -> {
+      if (parent.getActiveChildId() != null && !children.existsByIdAndParentId(parent.getActiveChildId(), parentId)) parent.setActiveChildId(null);
+    });
+    return deleted;
   }
 
   /** Whether this child profile belongs to this parent account. */

@@ -2,8 +2,10 @@ import { CONTACT_EMAIL } from '@pulsar/platform';
 import { useState } from 'react';
 import { api } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { useT } from '@/core/translator';
+import { usePlan } from '@/core/account/billing/usePlan';
+import { useLang, useT } from '@/core/translator';
 import { Dialog } from '@/components/paywall/Dialog';
+import { WithdrawDialog } from '@/components/paywall/WithdrawDialog';
 import pStyles from '@/components/paywall/Paywall.module.css';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import styles from './Parent.module.css';
@@ -16,10 +18,15 @@ import styles from './Parent.module.css';
  */
 export function CabinetFooter() {
   const t = useT();
+  const lang = useLang();
   const token = useAuthStore((s) => s.token);
   const email = useAuthStore((s) => s.user?.email) ?? '';
   const logout = useAuthStore((s) => s.logout);
   const [removal, setRemoval] = useState<'idle' | 'asked' | 'busy' | 'failed'>('idle');
+  const [withdrawing, setWithdrawing] = useState(false);
+  // «Відмовитися від договору» — only while the right lasts: 14 days from Family's start (EU 2011/83, art. 11a).
+  const withdrawUntil = usePlan((s) => (s.state?.paidMode ? s.state.plan?.withdrawUntil : null));
+  const until = withdrawUntil ? new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(withdrawUntil)) : '';
 
   const remove = async () => {
     if (!token) return;
@@ -36,6 +43,11 @@ export function CabinetFooter() {
   return (
     <footer className={styles.footer}>
       <LegalLinks>
+        {token && withdrawUntil && (
+          <button type="button" className={styles.footerLink} onClick={() => setWithdrawing(true)} title={t('billing.withdraw.until', { date: until })}>
+            {t('billing.withdraw.button')}
+          </button>
+        )}
         {token && (
           <button type="button" className={styles.footerLink} onClick={() => setRemoval('asked')} disabled={removal !== 'idle'}>
             {t('parent.data.delete')}
@@ -43,6 +55,7 @@ export function CabinetFooter() {
         )}
       </LegalLinks>
 
+      {withdrawing && <WithdrawDialog onClose={() => setWithdrawing(false)} />}
       {/* Deleting is asked in a window over the page (the owner, 2026-11-25), never a line under the footer. */}
       {removal !== 'idle' && (
         <Dialog title={t('parent.data.deleteTitle')} locked={removal === 'busy'} onClose={() => setRemoval('idle')}>

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.model.AfterCancel;
 import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Wire;
@@ -17,9 +18,12 @@ import com.pulsarkids.api.web.Headers;
 import com.pulsarkids.api.web.Routes;
 import com.stripe.model.Customer;
 import com.stripe.model.Discount;
+import com.stripe.model.PaymentMethod;
 import com.stripe.model.Subscription;
 import com.stripe.param.CustomerRetrieveParams;
+import com.stripe.param.PaymentMethodAttachParams;
 import com.stripe.param.SubscriptionCreateParams;
+import com.stripe.param.SubscriptionListParams;
 import com.stripe.param.SubscriptionRetrieveParams;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
@@ -72,6 +76,16 @@ public class CancelSteps {
 
   @Given("родина {string} має Family з оплатою {string}")
   public void hasFamily(String email, String period) throws Exception {
+    makeFamily(email, period, false);
+  }
+
+  /** Family paid for at once — Stripe's test card, no trial: its first invoice is paid. */
+  @Given("родина {string} має оплачену Family з оплатою {string}")
+  public void hasPaidFamily(String email, String period) throws Exception {
+    makeFamily(email, period, true);
+  }
+
+  private void makeFamily(String email, String period, boolean paid) throws Exception {
     JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null, false);
     tokens.put(email, in.get("token").asText());
     int id = in.at("/user/id").asInt();
@@ -86,12 +100,18 @@ public class CancelSteps {
     String region = view.regions().stream().filter(Catalog.Region::fallback).findFirst().orElseThrow().id();
     Catalog.Order order = Catalog.order(view, PAID_PLAN, region, Wire.of(BillingPeriod.class, period), CHILDREN).order();
     assertNotNull(order, "Stripe's sandbox has the paid plan's price");
-    Subscription trial = billing.client().v1().subscriptions().create(SubscriptionCreateParams.builder()
+    SubscriptionCreateParams.Builder create = SubscriptionCreateParams.builder()
         .setCustomer(customer)
         .addItem(SubscriptionCreateParams.Item.builder().setPrice(order.planPriceId()).setQuantity(1L).build())
-        .setTrialPeriodDays(TRIAL_DAYS)
-        .putMetadata("parent", String.valueOf(id))
-        .build());
+        .putMetadata("parent", String.valueOf(id));
+    if (paid) {
+      PaymentMethod card = billing.client().v1().paymentMethods().attach("pm_card_visa", PaymentMethodAttachParams.builder().setCustomer(customer).build());
+      create.setDefaultPaymentMethod(card.getId());
+    } else {
+      create.setTrialPeriodDays(TRIAL_DAYS);
+    }
+    Subscription trial = billing.client().v1().subscriptions().create(create.build());
+    if (paid) assertEquals("active", trial.getStatus(), "the test card paid the first invoice");
     family.put(email, trial.getId());
     subscriptions.forget(customer);
     assertEquals("family", me(email).get(Fields.ACCESS).asText());
@@ -99,8 +119,296 @@ public class CancelSteps {
 
   @When("родина {string} скасовує підписку з причиною {string}")
   public void cancels(String email, String reason) throws Exception {
-    send("PUT", Routes.BILLING_SUBSCRIPTION, Map.of(Fields.CANCEL, true, Fields.REASON, reason), tokens.get(email), false);
+    send("PUT", Routes.BILLING_SUBSCRIPTION, Map.of(Fields.CANCEL, true, Fields.REASON, reason, Fields.THEN, AfterCancel.NONE.wire()), tokens.get(email), false);
     assertEquals(200, lastStatus, "the cancellation is taken");
+  }
+
+  private JsonNode lastAnswer;
+
+  @When("родина {string} переходить на Базовий з причиною {string} і видаляє дитину {string}")
+  public void goesDown(String email, String reason, String name) throws Exception {
+    send("PUT", Routes.BILLING_SUBSCRIPTION,
+        Map.of(Fields.CANCEL, true, Fields.REASON, reason, Fields.THEN, AfterCancel.FREE.wire(), Fields.CHILDREN_TO_REMOVE, List.of(idOf(email, name))),
+        tokens.get(email), false);
+    assertEquals(200, lastStatus, "the switch to Basic is taken");
+  }
+
+  @When("родина {string} переходить на Базовий і просить видалити чужу дитину")
+  public void asksToRemoveAnother(String email) throws Exception {
+    lastAnswer = send("PUT", Routes.BILLING_SUBSCRIPTION,
+        Map.of(Fields.CANCEL, true, Fields.REASON, "other", Fields.THEN, AfterCancel.FREE.wire(), Fields.CHILDREN_TO_REMOVE, List.of("someone-elses-child")),
+        tokens.get(email), false);
+  }
+
+  @Then("відповідь — {string}")
+  public void answerIs(String error) {
+    assertEquals(error, lastAnswer.path(Fields.ERROR).asText(), lastAnswer.toString());
+  }
+
+  @When("родина {string} відновлює підписку")
+  public void resumes(String email) throws Exception {
+    send("PUT", Routes.BILLING_SUBSCRIPTION, Map.of(Fields.CANCEL, false), tokens.get(email), false);
+    assertEquals(200, lastStatus, "the subscription is kept");
+    assertTrue(!me(email).at("/" + Fields.PLAN + "/" + Fields.CANCEL_AT_PERIOD_END).asBoolean(), "it renews again");
+  }
+
+  @Then("Family родини {string} очікує скасування, після нього — {string}")
+  public void pendingCancel(String email, String after) throws Exception {
+    JsonNode plan = me(email).path(Fields.PLAN);
+    assertTrue(plan.path(Fields.CANCEL_AT_PERIOD_END).asBoolean(), "Family is set to end with its period");
+    assertEquals(after, plan.path(Fields.AFTER_CANCEL).asText());
+    assertTrue(plan.path(Fields.TRIAL_END).isTextual() || plan.path(Fields.PERIOD_END).isTextual(), "the day it ends is known");
+  }
+
+  @Then("у Stripe Family родини {string} закінчиться з кінцем періоду з причиною {string}")
+  public void endsWithPeriod(String email, String reason) throws Exception {
+    Subscription subscription = billing.client().v1().subscriptions().retrieve(family.get(email), SubscriptionRetrieveParams.builder().build());
+    assertTrue(!"canceled".equals(subscription.getStatus()), "Family still works until the end of its period");
+    assertTrue(Boolean.TRUE.equals(subscription.getCancelAtPeriodEnd()), "and ends with it");
+    assertEquals(reason, subscription.getCancellationDetails().getFeedback());
+  }
+
+  /**
+   * The period is over: the subscription ends in Stripe, and Stripe's `customer.subscription.deleted` reaches the API —
+   * sent here, signed with a webhook secret of the test's own, as Stripe would send it.
+   */
+  @When("Family родини {string} закінчується")
+  public void familyEnds(String email) throws Exception {
+    Subscription ended = billing.client().v1().subscriptions().cancel(family.get(email));
+    String previous = com.pulsarkids.api.core.Env.get("STRIPE_WEBHOOK_SECRET");
+    String secret = "whsec_bdd_cancel";
+    com.pulsarkids.api.core.Env.set("STRIPE_WEBHOOK_SECRET", secret);
+    try {
+      String payload = "{\"id\":\"evt_" + System.nanoTime() + "\",\"object\":\"event\",\"api_version\":\"" + com.stripe.Stripe.API_VERSION
+          + "\",\"type\":\"customer.subscription.deleted\",\"data\":{\"object\":" + ended.toJson() + "}}";
+      long at = System.currentTimeMillis() / 1000;
+      String signature = "t=" + at + ",v1=" + com.stripe.net.Webhook.Util.computeHmacSha256(secret, at + "." + payload);
+      HttpResponse<String> res = HTTP.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + Routes.BILLING_WEBHOOK))
+          .header("Content-Type", "application/json")
+          .header(Headers.STRIPE_SIGNATURE, signature)
+          .POST(HttpRequest.BodyPublishers.ofString(payload))
+          .build(), HttpResponse.BodyHandlers.ofString());
+      assertEquals(200, res.statusCode(), res.body());
+    } finally {
+      com.pulsarkids.api.core.Env.set("STRIPE_WEBHOOK_SECRET", previous);
+    }
+    subscriptions.forget(subscriptions.customerOf(ids.get(email), billing.mode()));
+  }
+
+  // ---- The children: deleted only marked; the admin panel sees and restores them --------------------------------
+
+  /** The children the family has saved, in order: name → the child as a save sends it. */
+  private final Map<String, Map<String, Map<String, Object>>> saved = new HashMap<>();
+
+  /** A child of the family: its id and nickname made of the family and the name, the same in every step. */
+  private static Map<String, Object> child(String email, String name, boolean withProgress, String suffix) {
+    String id = "k" + Integer.toHexString((email + ":" + name + suffix).hashCode());
+    Map<String, Object> made = new HashMap<>();
+    made.put(Fields.ID, id);
+    made.put(Fields.PROFILE, Map.of(Fields.NAME, name, Fields.NICKNAME, id, Fields.PIN, "2468"));
+    if (withProgress) {
+      made.put(Fields.PROGRESS, Map.of("math:add", 4));
+      made.put(Fields.TASKS_COMPLETED, 7);
+    }
+    return made;
+  }
+
+  private void signedIn(String email) throws Exception {
+    if (tokens.containsKey(email)) return;
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null, false);
+    tokens.put(email, in.get("token").asText());
+    ids.put(email, in.at("/user/id").asInt());
+  }
+
+  private void save(String email, List<Map<String, Object>> kids) throws Exception {
+    JsonNode answer = send("PUT", Routes.STATE, Map.of(Fields.STATE, Map.of(Fields.CHILDREN, kids)), tokens.get(email), false);
+    assertEquals(200, lastStatus, answer.toString());
+  }
+
+  /** The children the family sees now: name → the child as the server gives it. */
+  private Map<String, JsonNode> seen(String email) throws Exception {
+    Map<String, JsonNode> found = new java.util.LinkedHashMap<>();
+    for (JsonNode kid : send("GET", Routes.STATE, null, tokens.get(email), false).path(Fields.STATE).path(Fields.CHILDREN)) {
+      found.put(kid.path(Fields.PROFILE).path(Fields.NAME).asText(), kid);
+    }
+    return found;
+  }
+
+  private String idOf(String email, String name) {
+    return (String) saved.get(email).get(name).get(Fields.ID);
+  }
+
+  @Given("в родини {string} є діти {string} і {string} з прогресом у грі")
+  public void hasChildren(String email, String first, String second) throws Exception {
+    signedIn(email);
+    Map<String, Map<String, Object>> kids = new java.util.LinkedHashMap<>();
+    kids.put(first, child(email, first, true, ""));
+    kids.put(second, child(email, second, true, ""));
+    saved.put(email, kids);
+    save(email, new ArrayList<>(kids.values()));
+    assertEquals(2, seen(email).size());
+  }
+
+  @When("родина {string} додає нову дитину {string}")
+  public void addsNewChild(String email, String name) throws Exception {
+    save(email, List.of(child(email, name, false, ":new")));
+  }
+
+  @Then("родина {string} не бачить жодної дитини")
+  public void seesNoChild(String email) throws Exception {
+    assertTrue(seen(email).isEmpty(), "the family sees no child after cancelling");
+  }
+
+  @Then("родина {string} бачить лише дитину {string}")
+  public void seesOnly(String email, String name) throws Exception {
+    assertEquals(List.of(name), new ArrayList<>(seen(email).keySet()));
+  }
+
+  // ---- Withdrawal from the contract (subscription-withdrawal.feature) ------------------------------------------
+
+  /** What the stand-in for Resend received: the body of each letter sent. */
+  private final List<JsonNode> letters = new java.util.concurrent.CopyOnWriteArrayList<>();
+  private com.sun.net.httpserver.HttpServer resend;
+  private final Map<String, String> mailBefore = new HashMap<>();
+
+  /** Letters go to a stand-in for Resend on this machine for the scenario (`RESEND_ENDPOINT`), never to Resend itself. */
+  private void catchLetters() throws Exception {
+    if (resend != null) return;
+    resend = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+    resend.createContext("/emails", (exchange) -> {
+      letters.add(Json.parse(new String(exchange.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)));
+      byte[] answer = "{\"id\":\"re_test\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+      exchange.sendResponseHeaders(200, answer.length);
+      exchange.getResponseBody().write(answer);
+      exchange.close();
+    });
+    resend.start();
+    for (String name : List.of("RESEND_API_KEY", "RESEND_ENDPOINT")) mailBefore.put(name, com.pulsarkids.api.core.Env.get(name));
+    com.pulsarkids.api.core.Env.set("RESEND_API_KEY", "re_test_key");
+    com.pulsarkids.api.core.Env.set("RESEND_ENDPOINT", "http://127.0.0.1:" + resend.getAddress().getPort() + "/emails");
+  }
+
+  @After(value = "@stripe", order = 200)
+  public void stopCatchingLetters() {
+    if (resend == null) return;
+    resend.stop(0);
+    resend = null;
+    mailBefore.forEach(com.pulsarkids.api.core.Env::set);
+    mailBefore.clear();
+  }
+
+  // ---- The owner's gift (admin-gift.feature) --------------------------------------------------------------------
+
+  @Given("родина {string} на Базовому")
+  public void onBasic(String email) throws Exception {
+    signedIn(email);
+    made.add((long) ids.get(email));
+    send("POST", Routes.BILLING_CHOOSE, Map.of(Fields.PLAN, "free"), tokens.get(email), false);
+    assertEquals("free", me(email).get(Fields.ACCESS).asText());
+  }
+
+  @When("власник дарує родині {string} «Безкоштовно назавжди»")
+  public void ownerGivesGift(String email) throws Exception {
+    lastAnswer = send("PUT", Routes.ADMIN_USERS, Map.of(Fields.PARENT_ID, ids.get(email), Fields.GIFT, "free_forever"), null, true);
+    if (lastStatus == 200) subscriptions.forget(subscriptions.customerOf(ids.get(email), billing.mode()));
+  }
+
+  @Given("родина {string} щойно зареєструвалась")
+  public void justSignedUp(String email) throws Exception {
+    signedIn(email);
+    made.add((long) ids.get(email));
+  }
+
+  @Then("родина {string} може відмовитися від договору до дати на 14 днів пізніше початку")
+  public void mayWithdraw(String email) throws Exception {
+    JsonNode plan = me(email).path(Fields.PLAN);
+    java.time.Instant started = java.time.Instant.parse(plan.path(Fields.STARTED_AT).asText());
+    java.time.Instant until = java.time.Instant.parse(plan.path(Fields.WITHDRAW_UNTIL).asText());
+    assertEquals(started.plus(java.time.Duration.ofDays(14)), until);
+  }
+
+  /** The withdrawal as the cabinet sends it; what came back is kept for the steps after. */
+  private JsonNode withdrawn;
+
+  @When("родина {string} відмовляється від договору")
+  public void withdraws(String email) throws Exception {
+    catchLetters();
+    lastAnswer = send("POST", Routes.BILLING_WITHDRAWAL, Map.of(), tokens.get(email), false);
+    withdrawn = lastAnswer;
+  }
+
+  @Then("у Stripe Family родини {string} закінчено одразу")
+  public void endedAtOnce(String email) throws Exception {
+    assertEquals(200, lastStatus, String.valueOf(withdrawn));
+    Subscription subscription = billing.client().v1().subscriptions().retrieve(family.get(email), SubscriptionRetrieveParams.builder().build());
+    assertEquals("canceled", subscription.getStatus(), "a withdrawal ends Family at once");
+    assertTrue(subscription.getMetadata().containsKey("withdrawn_at"), "Stripe keeps when it was withdrawn from");
+  }
+
+  @Then("родині {string} нічого не повернуто, бо нічого не сплачено")
+  public void nothingToRefund(String email) {
+    assertTrue(withdrawn.path(Fields.REFUNDED).isNull(), "a trial paid nothing: " + withdrawn);
+  }
+
+  @Then("родині {string} повернуто сплачене за вирахуванням використаних днів")
+  public void refunded(String email) throws Exception {
+    long amount = withdrawn.path(Fields.REFUNDED).path(Fields.AMOUNT).asLong();
+    var invoices = billing.client().v1().invoices().list(com.stripe.param.InvoiceListParams.builder().setSubscription(family.get(email)).build()).getData();
+    long paid = invoices.stream().mapToLong((i) -> i.getAmountPaid() == null ? 0 : i.getAmountPaid()).sum();
+    assertTrue(paid > 0, "the test card paid the first invoice");
+    assertTrue(amount > 0 && amount <= paid, "refunded " + amount + " of " + paid + " — what is paid, less the days used");
+    var refunds = billing.client().v1().refunds().list(com.stripe.param.RefundListParams.builder().setLimit(100L).build()).getData();
+    assertTrue(refunds.stream().anyMatch((r) -> r.getAmount() == amount && "withdrawal".equals(r.getMetadata().get("reason"))), "the refund is in Stripe");
+  }
+
+  @Then("акаунта родини {string} більше немає, разом з дітьми")
+  public void accountGone(String email) throws Exception {
+    for (JsonNode account : send("GET", Routes.ADMIN_USERS, null, null, true).path(Fields.ACCOUNTS)) {
+      assertTrue(account.path(Fields.ID).asInt() != ids.get(email), "the account is erased whole");
+    }
+    if (saved.containsKey(email)) assertTrue(childLogin(email, saved.get(email).keySet().iterator().next()) >= 400, "its children no longer sign in");
+  }
+
+  @Then("родині {string} надіслано лист-підтвердження відмови з датою й часом")
+  public void receiptSent(String email) {
+    JsonNode letter = letters.stream().filter((l) -> l.path("to").path(0).asText().equals(email)).findFirst().orElseThrow(() -> new AssertionError("no receipt was sent to " + email));
+    assertTrue(letter.path("template").path("id").asText().startsWith("withdrawal-"), "the Resend template of the receipt: " + letter);
+    JsonNode vars = letter.path("template").path("variables");
+    assertEquals(email, vars.path("USER_EMAIL").asText());
+    assertTrue(vars.path("RECEIVED_AT").asText().contains("UTC"), "the date and the time it was received");
+    assertTrue(!vars.path("CONTRACT").asText().isBlank(), "which contract");
+  }
+
+  @Then("родина {string} бачить дітей {string} і {string}")
+  public void seesBoth(String email, String first, String second) throws Exception {
+    assertEquals(java.util.Set.of(first, second), seen(email).keySet());
+  }
+
+  @Then("у дитини {string} родини {string} немає прогресу")
+  public void hasNoProgress(String name, String email) throws Exception {
+    assertEquals(0, seen(email).get(name).path(Fields.PROGRESS).size(), "a new child starts from nothing");
+  }
+
+  private int childLogin(String email, String name) throws Exception {
+    send("POST", Routes.AUTH_CHILD_LOGIN, Map.of("identifier", idOf(email, name), "pin", "2468"), null, false);
+    return lastStatus;
+  }
+
+  @Then("дитина {string} родини {string} більше не може увійти")
+  public void cannotSignIn(String name, String email) throws Exception {
+    assertTrue(childLogin(email, name) >= 400, "a deleted child does not sign in");
+  }
+
+  /** Read in the admin panel, which lists every child row the database has: none of the family's is left. */
+  @Then("дітей родини {string} більше немає в базі")
+  public void childrenErased(String email) throws Exception {
+    for (JsonNode account : send("GET", Routes.ADMIN_USERS, null, null, true).path(Fields.ACCOUNTS)) {
+      if (account.path(Fields.ID).asInt() == ids.get(email)) {
+        assertEquals(0, account.path(Fields.CHILDREN).size(), "the children are deleted for good, not kept");
+        return;
+      }
+    }
+    throw new AssertionError("the admin panel does not list the account " + email);
   }
 
   @When("родина {string} бере знижку, щоб залишитися")
@@ -112,13 +420,6 @@ public class CancelSteps {
   @Then("план родини {string} — {string}")
   public void planIs(String email, String access) throws Exception {
     assertEquals(access, me(email).get(Fields.ACCESS).asText());
-  }
-
-  @Then("у Stripe Family родини {string} закінчено з причиною {string}")
-  public void endedInStripe(String email, String reason) throws Exception {
-    Subscription subscription = billing.client().v1().subscriptions().retrieve(family.get(email), SubscriptionRetrieveParams.builder().build());
-    assertEquals("canceled", subscription.getStatus(), "Family ends at once, not at the end of its period");
-    assertEquals(reason, subscription.getCancellationDetails().getFeedback());
   }
 
   @Then("родині {string} нічого не повернуто")

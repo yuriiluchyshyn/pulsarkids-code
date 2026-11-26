@@ -684,6 +684,15 @@ export const adminApi = {
     });
   },
 
+  /** The owner's gift to an account — the only one: Family for nothing, for ever (`FREE_100_FOREVER` in Stripe). */
+  giveGift(adminKey: string, parentId: number, gift: 'free_forever') {
+    return request<{ ok: true; parentId: number; billing: AdminAccount['billing'] }>('/api/admin/users', {
+      method: 'PUT',
+      adminKey,
+      blocking: true,
+      body: { parentId, gift },
+    });
+  },
   /** Switch Google Speech on/off for one account. */
   setSpeechEnabled(adminKey: string, parentId: number, speechEnabled: boolean) {
     return request<{ ok: true; speechOff: boolean }>('/api/admin/users', {
@@ -829,6 +838,17 @@ export interface PlanState {
     trialEnd: string | null;
     periodEnd: string | null;
     cancelAtPeriodEnd: boolean;
+    /**
+     * Set to end with its period (2026-11-26): what comes after — `free` (Basic), `none` (no plan, every child deleted);
+     * null — not set to end, or set to end before that day.
+     */
+    afterCancel?: 'free' | 'none' | null;
+    /** The ids of the children deleted when it ends (on its way to Basic). */
+    childrenToRemove?: string[];
+    /** When this Family began (ISO). */
+    startedAt?: string | null;
+    /** The last moment of the right of withdrawal (14 days from the start, ISO); null — none (a gift, or the 14 days are over). */
+    withdrawUntil?: string | null;
     /** The discount offered instead of cancelling was already taken on this subscription (once per subscription). */
     retentionTaken?: boolean;
   } | null;
@@ -935,8 +955,21 @@ export const billingApi = {
     return request<PlanState>('/api/billing/subscription', { method: 'PUT', token, body, blocking: true });
   },
   /** Family ends NOW — no refund for the days left — and Basic begins; Stripe is told why. */
-  cancel(token: string, body: { reason: CancelReason; comment?: string }) {
+  /**
+   * Family is set to end with its paid period (the owner, 2026-11-26): it works until then and charges nothing more.
+   * When it ends — `then: 'free'`: Basic, and the `childrenToRemove` are deleted for good; `'none'`: no plan, and every
+   * child is deleted for good. «Відновити підписку» (`resume`) takes it back until then.
+   */
+  cancel(token: string, body: { reason: CancelReason; comment?: string; then: 'free' | 'none'; childrenToRemove?: string[] }) {
     return request<PlanState>('/api/billing/subscription', { method: 'PUT', token, body: { cancel: true, ...body }, blocking: true });
+  },
+  /**
+   * Withdrawal from the contract within 14 days (EU 2011/83, art. 11a): Family ends at once, what was paid comes back
+   * less the days used (Stripe sends the letter about the refund), the receipt goes by email, and the account is erased
+   * whole — the caller signs out after it.
+   */
+  withdraw(token: string) {
+    return request<{ ok: true; refunded: { amount: number; currency: string } | null }>('/api/billing/withdrawal', { method: 'POST', token, blocking: true });
   },
   /** Keep a Family that was set to end with its period (subscriptions cancelled that way before 2026-11-25). */
   resume(token: string) {

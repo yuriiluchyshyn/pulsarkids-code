@@ -32,6 +32,8 @@ public final class Mail {
   private static final String HEADERS = "headers";
   private static final String REPLY_TO = "reply_to";
   private static final String ATTACHMENTS = "attachments";
+  private static final String TEMPLATE = "template";
+  private static final String VARIABLES = "variables";
   private static final String REASON = "message";
   private static final String AUTHORIZATION = "Authorization";
   private static final String CONTENT_TYPE = "Content-Type";
@@ -128,6 +130,51 @@ public final class Mail {
       try {
         JsonNode body = Json.MAPPER.readTree(res.body());
         detail = Json.text(Json.at(body, REASON));
+      } catch (Exception ignored) {
+        // not JSON: no details
+      }
+      throw new IllegalStateException("mail_rejected (" + res.statusCode() + "): " + (detail == null ? "no details" : detail));
+    }
+    try {
+      return Json.text(Json.at(Json.MAPPER.readTree(res.body()), ID));
+    } catch (Exception err) {
+      return null;
+    }
+  }
+
+  /**
+   * Send one email made of a template kept in Resend (`template`: its alias, `variables`: what fills it; the subject and
+   * the text are the template's). Templates live in `scripts/resend/` and are put into Resend by
+   * `scripts/resend-templates.mjs`. Answers Resend's id of the letter.
+   */
+  public static String sendTemplate(String from, String to, String template, Map<String, String> variables) {
+    String apiKey = Env.get(Vars.RESEND_API_KEY);
+    if (apiKey == null || apiKey.isEmpty()) throw new IllegalStateException("mail_not_configured");
+    if (to == null || to.isEmpty()) throw new IllegalStateException("no_recipient");
+    Map<String, Object> mail = Json.map(FROM, from, TO, List.of(to), TEMPLATE, Json.map(ID, template, VARIABLES, variables));
+    return post(apiKey, mail);
+  }
+
+  private static String post(String apiKey, Map<String, Object> mail) {
+    HttpResponse<String> res;
+    try {
+      HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint()))
+          .timeout(TIMEOUT)
+          .header(AUTHORIZATION, BEARER + apiKey)
+          .header(CONTENT_TYPE, JSON_TYPE)
+          .POST(HttpRequest.BodyPublishers.ofString(Json.write(mail), StandardCharsets.UTF_8))
+          .build();
+      res = HTTP.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+    } catch (InterruptedException err) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("mail_unreachable: " + err.getMessage());
+    } catch (Exception err) {
+      throw new IllegalStateException("mail_unreachable: " + err.getMessage());
+    }
+    if (res.statusCode() / 100 != 2) {
+      String detail = null;
+      try {
+        detail = Json.text(Json.at(Json.MAPPER.readTree(res.body()), REASON));
       } catch (Exception ignored) {
         // not JSON: no details
       }

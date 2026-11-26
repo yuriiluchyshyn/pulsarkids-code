@@ -71,6 +71,10 @@ public enum ApiError {
   REFERRAL_LIMIT(429, "referral_limit"),
   REFERRAL_NOT_READY(409, "referral_not_ready"),
   NO_SUBSCRIPTION(409, "no_subscription"),
+  /** The right of withdrawal from Family is over (14 days from its start) or there is none (a gift). */
+  WITHDRAWAL_CLOSED(409, "withdrawal_closed"),
+  /** The account already has Family as a gift (a founder's, a code's, the owner's). */
+  GIFT_ALREADY(409, "gift_already"),
   ALREADY_PAID(409, "already_paid"),
   /** The discount offered to stay was already taken on this subscription. */
   RETENTION_TAKEN(409, "retention_taken"),

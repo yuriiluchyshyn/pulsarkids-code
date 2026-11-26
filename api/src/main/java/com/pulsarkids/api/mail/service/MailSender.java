@@ -48,6 +48,25 @@ public class MailSender {
     }
   }
 
+  /**
+   * Sends a letter made of a template kept in Resend (`Mail.sendTemplate`) and records it like any other: `subject`
+   * and `text` are what the journal shows of it (Resend renders the real one from the template and `variables`).
+   */
+  public String sendTemplate(MailKind kind, String to, String template, Map<String, String> variables, String subject, String text) {
+    Outgoing letter = new Outgoing(kind, Mail.familyFrom(), to, null, subject, text, null, null, List.of(), Map.of());
+    String id = null;
+    String error = null;
+    try {
+      id = Mail.sendTemplate(letter.from(), to, template, variables);
+      return id;
+    } catch (RuntimeException err) {
+      error = err.getMessage();
+      throw err;
+    } finally {
+      record(letter, id, error);
+    }
+  }
+
   /** Sends and records; answers Resend's id. A refusal is recorded too, then thrown on. */
   public String send(Outgoing letter) {
     String id = null;

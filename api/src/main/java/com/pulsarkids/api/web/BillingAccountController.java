@@ -3,19 +3,28 @@ package com.pulsarkids.api.web;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.Catalog;
+import com.pulsarkids.api.model.AfterCancel;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.CancelReason;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.PlanChoice;
+import com.pulsarkids.api.model.WithdrawalReceived;
 import com.pulsarkids.api.model.Wire;
+import com.pulsarkids.api.service.AccountErasureService;
+import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SubscriptionService;
+import java.util.ArrayList;
+import java.util.List;
 import com.stripe.exception.StripeException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,9 +40,16 @@ import org.springframework.web.bind.annotation.RestController;
  *   GET  /api/billing/me             → { paidMode, access, mustChoose, plan, gift }
  *   POST /api/billing/choose         { plan: "free" }   the free plan
  *   PUT  /api/billing/subscription   { children?, period? }   change the paid plan (Stripe prorates);
- *                                    { cancel: true, reason?, comment? }   Family ends NOW, no refund for the days left,
- *                                    Stripe is told why (`CancelReason`), and Basic begins at once;
- *                                    { cancel: false }   keep a Family that was set to end with its period (before 2026-11-25)
+ *                                    { cancel: true, reason?, comment?, then?, childrenToRemove? }   Family is set to end
+ *                                    with its paid period (it works until then, nothing more is charged), Stripe is told
+ *                                    why (`CancelReason`); when it ends (`StripeWebhookController`), `then` (`AfterCancel`):
+ *                                    `free` (also when absent) — Basic, and the `childrenToRemove` (the family's own ids,
+ *                                    404 `child_not_found` otherwise) are deleted; `none` — no plan at all, and every
+ *                                    child is deleted for good, with everything of theirs;
+ *                                    { cancel: false }   «Відновити підписку»: keep a Family that was set to end with its
+ *                                    period — it renews, and nothing written for its end is done
+ *   POST /api/billing/withdrawal     withdrawal from the contract within 14 days: Family ends, refund less the days used,
+ *                                    the receipt by email, the account erased whole
  *   POST /api/billing/retention      the discount offered instead of cancelling (`retention_coupon_<period>` of the plan)
  *                                    is put on the next invoice — once per subscription (409 `retention_taken`)
  *   POST /api/billing/children/preview  { add }
@@ -68,6 +84,9 @@ public class BillingAccountController extends ApiController {
   private final SubscriptionService subscriptions;
   private final BillingService billing;
   private final MarketingService marketing;
+  private final AccountService accounts;
+  private final AccountErasureService erasure;
+  private final ApplicationEventPublisher events;
 
   private void requireOn() {
     if (!billing.configured() || !marketing.paidModeOn()) throw new HttpError(ApiError.BILLING_OFF);
@@ -98,7 +117,19 @@ public class BillingAccountController extends ApiController {
       if (cancel.isBoolean() && cancel.booleanValue()) {
         CancelReason reason = Wire.of(CancelReason.class, Json.at(body, Fields.REASON));
         JsonNode comment = Json.at(body, Fields.COMMENT);
-        if (!subscriptions.cancelNow((int) user.id(), user.email(), reason, comment.isTextual() ? comment.asText() : null, Requests.country(request), messages.lang())) {
+        // Absent — Basic after it, as before 2026-11-26 (a tab opened earlier must not delete the children unasked).
+        JsonNode rawThen = Json.at(body, Fields.THEN);
+        AfterCancel then = Json.present(rawThen) ? Wire.of(AfterCancel.class, rawThen) : AfterCancel.FREE;
+        if (then == null) throw new HttpError(ApiError.INVALID_PLAN);
+        int parentId = (int) user.id();
+        // Down to Basic: the children it has no room for, as the parent ticked them — only the family's own.
+        List<String> remove = new ArrayList<>();
+        for (JsonNode id : Json.at(body, Fields.CHILDREN_TO_REMOVE)) {
+          if (!id.isTextual() || !accounts.ownsChild(parentId, id.asText())) throw new HttpError(ApiError.CHILD_NOT_FOUND);
+          remove.add(id.asText());
+        }
+        // Nothing is deleted now: Family works to the end of its period, and then the webhook does what is written on it.
+        if (!subscriptions.cancelAtPeriodEnd(parentId, reason, comment.isTextual() ? comment.asText() : null, then, remove)) {
           throw new HttpError(ApiError.NO_SUBSCRIPTION);
         }
       } else if (cancel.isBoolean()) {
@@ -115,6 +146,39 @@ public class BillingAccountController extends ApiController {
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
     return CheckoutController.fresh(subscriptions.stateOf((int) user.id()));
+  }
+
+  /**
+   * «Відмовитися від договору» (EU 2011/83, art. 11a; the owner, 2026-11-26), within 14 days of Family's start: Family
+   * ends at once and is refunded less the days it ran (`SubscriptionService.withdraw`, Stripe sends the letter about the
+   * refund), the receipt goes to the parent (`WithdrawalReceived` → `mail/service/WithdrawalLetter`), and the account is
+   * erased whole, with every child and all their progress (`AccountErasureService.eraseAll` — no access is left, so
+   * nothing of it is kept). → { ok, refunded: { amount, currency } | null }. 409 `withdrawal_closed` past the 14 days
+   * or for a gift; 409 `no_subscription` without Family.
+   */
+  @PostMapping(Routes.BILLING_WITHDRAWAL)
+  public ResponseEntity<Object> withdraw(HttpServletRequest request) {
+    Auth.User user = CheckoutController.requireParent(request);
+    requireOn();
+    int parentId = (int) user.id();
+    Lang lang = messages.lang();
+    SubscriptionService.Withdrawn withdrawn;
+    String planName;
+    try {
+      withdrawn = subscriptions.withdraw(parentId);
+      planName = Catalog.planName(billing.catalog(), withdrawn.planId(), lang);
+    } catch (StripeException err) {
+      log.error("[billing] withdrawal of account {} not taken: {}", parentId, err.getMessage());
+      throw new HttpError(ApiError.BILLING_UNREACHABLE);
+    }
+    events.publishEvent(new WithdrawalReceived(user.email(), lang, planName, withdrawn.period(), withdrawn.startedAt(), withdrawn.at(), withdrawn.refunded(), withdrawn.currency()));
+    try {
+      erasure.eraseAll(parentId);
+    } catch (AccountErasureService.Refused err) {
+      // The contract has ended and the money is on its way: the account left behind is the owner's to finish (admin → erasure).
+      log.error("[erase] account {} withdrew, but is not erased whole: {}", parentId, err.getMessage());
+    }
+    return ok(Json.map(Fields.OK, true, Fields.REFUNDED, withdrawn.refunded() > 0 ? Json.map(Fields.AMOUNT, withdrawn.refunded(), Fields.CURRENCY, withdrawn.currency()) : null));
   }
 
   @PostMapping(Routes.BILLING_RETENTION)

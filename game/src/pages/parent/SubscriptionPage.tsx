@@ -18,6 +18,7 @@ import { PaywallGate } from '@/components/paywall/PaywallGate';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { PlanBadge, type PlanTone } from '@/components/paywall/PlanBadge';
 import { factDate, factLines } from '@/components/paywall/factLines';
+import { endingNote, endOf } from '@/components/paywall/endingNote';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { Spinner } from '@/components/ui/Spinner';
@@ -155,9 +156,11 @@ export function SubscriptionPage() {
       const facts: [string, string][] = [];
       if (plan.children) facts.push([t('billing.now.kids'), kids(plan.children)]);
       if (price) facts.push([t('billing.now.price'), factLines(money(price.amount, price.currency), per(plan.period))]);
+      // Set to end with its period: red, «Очікує скасування», and the day it ends (the owner, 2026-11-26).
       if (plan.cancelAtPeriodEnd) {
-        if (plan.periodEnd) facts.push([t('billing.now.ends'), factDate(plan.periodEnd, lang)]);
-        return { tone: 'warn', name: paidName, status: 'cancelled', facts };
+        const ends = endOf(plan);
+        if (ends) facts.push([t('billing.now.ends'), factDate(ends, lang)]);
+        return { tone: 'alert', name: paidName, status: 'cancelled', facts };
       }
       if (plan.status === 'trialing' && plan.trialEnd) facts.push([t('billing.now.trialEnd'), factDate(plan.trialEnd, lang)]);
       else if (plan.periodEnd) facts.push([t('billing.now.next'), factDate(plan.periodEnd, lang)]);
@@ -221,8 +224,8 @@ export function SubscriptionPage() {
             </p>
           )}
           {ending && (
-            <p className={styles.planMessage} data-kind="warn">
-              {t('billing.section.cancelled', { date: date(plan.periodEnd) })}
+            <p className={styles.planMessage} data-kind="alert">
+              {endingNote(t, plan, { paidName, freeName, date: date(endOf(plan)), nameOf: (id) => children.find((c) => c.id === id)?.profile.name ?? null })}
             </p>
           )}
           {note && (
@@ -469,7 +472,7 @@ export function SubscriptionPage() {
       {/* Keep Family after all: asked first, then the window is veiled until Stripe answers. */}
       {resuming && plan && (
         <Dialog title={t('billing.resume.title', { name: paidName })} onClose={() => setResuming(false)}>
-          <p className={styles.dialogText}>{t('billing.resume.text', { name: paidName, date: date(plan.periodEnd) })}</p>
+          <p className={styles.dialogText}>{t('billing.resume.text', { name: paidName, date: date(endOf(plan)) })}</p>
           <div className={styles.dialogActions}>
             <button type="button" className={styles.secondary} onClick={() => setResuming(false)}>
               {t('billing.dialog.notNow')}

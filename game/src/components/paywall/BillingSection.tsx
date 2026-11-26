@@ -6,6 +6,8 @@ import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import { PlanBadge, type PlanTone } from './PlanBadge';
 import { factDate, factLines } from './factLines';
+import { endingNote, endOf } from './endingNote';
+import { useGameStore } from '@/core/child/store/useGameStore';
 import pStyles from '@/components/parent/Parent.module.css';
 import styles from './Paywall.module.css';
 
@@ -21,6 +23,7 @@ export function BillingSection() {
   const navigate = useNavigate();
   const token = useAuthStore((s) => s.token);
   const { state, catalog, load, open } = usePlan();
+  const kids = useGameStore((s) => s.children);
 
   useEffect(() => {
     if (token && !state) void load(token);
@@ -84,14 +87,16 @@ export function BillingSection() {
   if (!plan) return null;
   const overdue = plan.status === 'past_due' || plan.status === 'unpaid';
   const trial = plan.status === 'trialing' && !plan.cancelAtPeriodEnd;
-  const tone: PlanTone = plan.cancelAtPeriodEnd ? 'warn' : overdue ? 'alert' : 'paid';
+  // Set to end with its period: red, «Очікує скасування», and the day it ends (the owner, 2026-11-26).
+  const tone: PlanTone = plan.cancelAtPeriodEnd || overdue ? 'alert' : 'paid';
+  const ends = endOf(plan);
   const status = t(plan.cancelAtPeriodEnd ? 'billing.now.status.cancelled' : overdue ? 'billing.now.status.pastDue' : trial ? 'billing.now.status.trial' : 'billing.now.status.active');
   const total = catalog && plan.region && plan.period ? totalOf(catalog, { region: plan.region, period: plan.period, children: plan.children ?? 1 }) : null;
   const extra = catalog && plan.children ? Math.max(0, plan.children - childrenIncluded(catalog)) : 0;
 
   const facts: [string, string][] = [];
   if (total) facts.push([t('billing.now.price'), factLines(money(total.amount, total.currency), per(plan.period))]);
-  if (plan.cancelAtPeriodEnd) facts.push([t('billing.now.ends'), factDate(plan.periodEnd, lang)]);
+  if (plan.cancelAtPeriodEnd) facts.push([t('billing.now.ends'), factDate(ends, lang)]);
   else if (trial && plan.trialEnd) facts.push([t('billing.now.firstPayment'), factDate(plan.trialEnd, lang)]);
   else if (plan.periodEnd) facts.push([t('billing.now.next'), factDate(plan.periodEnd, lang)]);
   if (plan.children) facts.push([t('billing.now.kids'), factLines(t('billing.kids', { count: plan.children }))]);
@@ -104,8 +109,8 @@ export function BillingSection() {
       status={status}
       note={
         plan.cancelAtPeriodEnd ? (
-          <p className={styles.planMessage} data-kind="warn">
-            {t('billing.section.cancelled', { date: date(plan.periodEnd) })}
+          <p className={styles.planMessage} data-kind="alert">
+            {endingNote(t, plan, { paidName, freeName, date: date(ends), nameOf: (id) => kids.find((c) => c.id === id)?.profile.name ?? null })}
           </p>
         ) : overdue ? (
           <p className={styles.planMessage} data-kind="alert">

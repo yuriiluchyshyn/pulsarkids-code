@@ -1,9 +1,11 @@
 package com.pulsarkids.api.web;
 
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.model.AfterCancel;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.ConsentService;
 import com.pulsarkids.api.service.AnalyticsService;
@@ -58,8 +60,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class StripeWebhookController extends ApiController {
   private static final String INVOICE_PAID = "invoice.paid";
   private static final String CHECKOUT_COMPLETED = "checkout.session.completed";
-  private static final Set<String> SUBSCRIPTION_EVENTS = Set.of("customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted");
+  private static final String SUBSCRIPTION_DELETED = "customer.subscription.deleted";
+  private static final Set<String> SUBSCRIPTION_EVENTS = Set.of("customer.subscription.created", "customer.subscription.updated", SUBSCRIPTION_DELETED);
 
+  private final AccountService accounts;
   private final ConversionsService conversions;
   private final AnalyticsService analytics;
   private final SubscriptionService subscriptions;
@@ -98,6 +102,13 @@ public class StripeWebhookController extends ApiController {
         consents.completed(session);
       } else if (SUBSCRIPTION_EVENTS.contains(type) && object instanceof Subscription subscription) {
         subscriptions.sync(subscription);
+        // A Family set to end with its period has ended: the children it was to take with it go now, for good
+        // (`SubscriptionService.endedBy`; the owner, 2026-11-26). Deleting again is harmless if Stripe sends the event twice.
+        SubscriptionService.Ended ended = SUBSCRIPTION_DELETED.equals(type) ? subscriptions.endedBy(subscription) : null;
+        if (ended != null) {
+          int gone = accounts.deleteChildren(ended.parentId(), ended.then() == AfterCancel.NONE ? null : ended.childrenToRemove());
+          log.info("[billing] Family of account {} ended ({}): {} children deleted", ended.parentId(), ended.then().wire(), gone);
+        }
       }
     } catch (StripeException err) {
       // Stripe sends the event again later: answer that it did not land.

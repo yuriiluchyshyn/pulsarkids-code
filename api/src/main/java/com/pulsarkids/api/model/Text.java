@@ -23,7 +23,15 @@ public enum Text {
   MAIL_REPLY_SUBJECT("mail.reply.subject"),
   MAIL_REPLY_YOU_WROTE("mail.reply.youWrote"),
   SPEECH_SAMPLE("speech.sample"),
-  CHILD_DEFAULT_NAME("child.defaultName");
+  CHILD_DEFAULT_NAME("child.defaultName"),
+  /** The receipt of a withdrawal from the contract (`MailKind.WITHDRAWAL`): the pieces the Resend template is filled with. */
+  WITHDRAWAL_SUBJECT("withdrawal.subject"),
+  WITHDRAWAL_CONTRACT("withdrawal.contract"),
+  WITHDRAWAL_MONTH("withdrawal.month"),
+  WITHDRAWAL_YEAR("withdrawal.year"),
+  WITHDRAWAL_REFUND("withdrawal.refund"),
+  WITHDRAWAL_NO_REFUND("withdrawal.noRefund"),
+  WITHDRAWAL_JOURNAL("withdrawal.journal");
 
   private final String key;
 

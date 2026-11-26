@@ -255,6 +255,18 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
     void act(account, async () => ({ ...account, disabled: (await adminApi.setAccountEnabled(adminKey, account.id, account.disabled)).disabled }));
   };
 
+  /** The gift chosen in each account's dropdown (only one exists: Family for nothing, for ever). */
+  const [giftChoice, setGiftChoice] = useState<Record<number, '' | 'free_forever'>>({});
+  const giveGift = (account: AdminAccount) => {
+    if (giftChoice[account.id] !== 'free_forever') return;
+    if (!window.confirm(`Подарувати акаунту ${account.email} «Безкоштовно назавжди»? Family буде безкоштовним без кінця (купон FREE_100_FOREVER у Stripe). Якщо родина вже платить за Family, наступних списань не буде; уже сплачене не повертається.`)) return;
+    void act(account, async () => {
+      const given = await adminApi.giveGift(adminKey, account.id, 'free_forever');
+      setGiftChoice((was) => ({ ...was, [account.id]: '' }));
+      return { ...account, billing: given.billing ?? account.billing };
+    });
+  };
+
   /** The wizard closed: a deleted account leaves the table. */
   const closeErasure = (gone: boolean) => {
     if (gone && erasing) setAccounts((list) => list.filter((a) => a.id !== erasing.id));
@@ -333,6 +345,25 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
           План: {PLAN_NAME[account.billing?.access ?? 'none']}
           {planDetails(account).length > 0 && ` · ${planDetails(account).join(' · ')}`}
         </p>
+        {/* The owner's gift (2026-11-26): one kind for now — Family for nothing, for ever. Not for an account that has a gift already. */}
+        {account.billing?.access !== 'gift' && (
+          <p className={styles.meta}>
+            <label>
+              🎁 Подарунок:{' '}
+              <select
+                value={giftChoice[account.id] ?? ''}
+                disabled={busyId === account.id}
+                onChange={(e) => setGiftChoice((was) => ({ ...was, [account.id]: e.target.value as '' | 'free_forever' }))}
+              >
+                <option value="">— обрати —</option>
+                <option value="free_forever">Безкоштовно назавжди</option>
+              </select>
+            </label>{' '}
+            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={busyId === account.id || giftChoice[account.id] !== 'free_forever'} onClick={() => giveGift(account)}>
+              Подарувати
+            </button>
+          </p>
+        )}
         {account.disabled && <p className={styles.warn}>⏻ Акаунт вимкнено: ні батьки, ні діти не можуть увійти. Усе, що в ньому є, збережено.</p>}
         {(account.duplicateMailbox || similar.length > 0) && (
           <p className={styles.warn}>

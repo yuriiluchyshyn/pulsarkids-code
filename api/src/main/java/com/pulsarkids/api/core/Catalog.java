@@ -415,6 +415,14 @@ public final class Catalog {
     return own == null || own.isBlank() ? fallback : own.strip();
   }
 
+  /** A plan's name in a language («Сімейний»), as the catalogue gives it; the product id when it is not in the catalogue. */
+  public static String planName(View view, String productId, Lang lang) {
+    for (Product product : view.products()) {
+      if (product.id().equals(productId)) return text(product, NAME, lang, product.name());
+    }
+    return productId;
+  }
+
   private static List<String> features(Product product, Lang lang) {
     List<String> lines = new ArrayList<>();
     for (int n = 1; n <= MAX_FEATURES; n++) {

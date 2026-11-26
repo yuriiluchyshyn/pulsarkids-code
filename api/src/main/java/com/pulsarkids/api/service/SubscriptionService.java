@@ -10,6 +10,7 @@ import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.repo.ChildRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.model.Access;
+import com.pulsarkids.api.model.AfterCancel;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.BillingPeriod;
@@ -47,6 +48,9 @@ import com.stripe.param.PaymentMethodListParams;
 import com.stripe.param.PaymentMethodUpdateParams;
 import com.stripe.param.PromotionCodeListParams;
 import com.stripe.param.SetupIntentCreateParams;
+import com.stripe.model.InvoicePayment;
+import com.stripe.param.InvoicePaymentListParams;
+import com.stripe.param.RefundCreateParams;
 import com.stripe.param.SubscriptionCancelParams;
 import com.stripe.param.SubscriptionCreateParams;
 import com.stripe.param.SubscriptionListParams;
@@ -94,6 +98,14 @@ public class SubscriptionService implements PlanPerks {
   private static final String META_TRIAL_DAYS = "trial_days";
   /** On a subscription: the discount to stay it was given (`retention_coupon_<period>`) — offered once per subscription. */
   private static final String META_RETENTION = "retention_coupon";
+  /**
+   * On every subscription a family ended by cancelling its plan with nothing after it (`AfterCancel.NONE`, the owner
+   * 2026-11-26): `none`. With no current subscription, the account is then left with no plan — not with Basic, which
+   * a customer that once had a subscription falls back to otherwise (`planOf`).
+   */
+  static final String META_AFTER_CANCEL = "after_cancel";
+  /** On a Family set to end on its way to Basic: the ids of the children Basic has no room for, deleted when it ends. */
+  static final String META_REMOVE_CHILDREN = "remove_children";
   /** What Stripe keeps of what a family wrote when cancelling. */
   private static final int COMMENT_MAX = 500;
   /** The coupon of the founders: Family for nothing, for ever. */
@@ -137,11 +149,15 @@ public class SubscriptionService implements PlanPerks {
    * `children` — the places of Family (the included and the paid-for ones); `gift` — why Family costs nothing
    * (a coupon 100 % off), with the code it came with.
    */
+  /**
+   * …`afterCancel` — a Family set to end with its period: what comes after it (`AfterCancel`; null — not set to end,
+   * or set to end before 2026-11-26), and `childrenToRemove` — the ids of the children deleted when it ends (down to Basic).
+   */
   public record Plan(BillingMode mode, String customerId, String subscriptionId, Access access, String planId, String period, String region,
       Integer children, String status, Instant trialEnd, Instant periodEnd, boolean cancelAtPeriodEnd, GiftSource gift, String giftCode,
-      boolean retentionTaken) {
+      boolean retentionTaken, AfterCancel afterCancel, List<String> childrenToRemove, Instant startedAt) {
     static Plan none(BillingMode mode, String customerId, boolean hadOne) {
-      return new Plan(mode, customerId, null, hadOne ? Access.FREE : Access.NONE, null, null, null, null, null, null, null, false, null, null, false);
+      return new Plan(mode, customerId, null, hadOne ? Access.FREE : Access.NONE, null, null, null, null, null, null, null, false, null, null, false, null, List.of(), null);
     }
 
     boolean family() {
@@ -251,14 +267,14 @@ public class SubscriptionService implements PlanPerks {
         currentFamily = family;
       }
     }
-    if (current == null) return Plan.none(mode, customerId, !subscriptions.isEmpty());
+    if (current == null) return Plan.none(mode, customerId, !subscriptions.isEmpty() && !leftWithNone(subscriptions));
     Instant trialEnd = current.getTrialEnd() == null ? null : Instant.ofEpochSecond(current.getTrialEnd());
     boolean cancelling = Boolean.TRUE.equals(current.getCancelAtPeriodEnd()) || current.getCancelAt() != null;
     long periodEnd = 0;
     for (SubscriptionItem item : current.getItems().getData()) if (item.getCurrentPeriodEnd() != null) periodEnd = Math.max(periodEnd, item.getCurrentPeriodEnd());
     Instant end = periodEnd > 0 ? Instant.ofEpochSecond(periodEnd) : null;
     if (!currentFamily) {
-      return new Plan(mode, customerId, current.getId(), Access.FREE, null, null, null, 1, current.getStatus(), trialEnd, end, cancelling, null, null, false);
+      return new Plan(mode, customerId, current.getId(), Access.FREE, null, null, null, 1, current.getStatus(), trialEnd, end, cancelling, null, null, false, null, List.of(), null);
     }
     SubscriptionItem plan = paidItem(current, view);
     int extra = 0;
@@ -279,8 +295,55 @@ public class SubscriptionService implements PlanPerks {
       giftCode = discount.getPromotionCodeObject() != null ? discount.getPromotionCodeObject().getCode() : null;
     }
     Access access = !GIVING.contains(current.getStatus()) ? Access.FREE : gift != null ? Access.GIFT : Access.FAMILY;
+    Map<String, String> meta = current.getMetadata() == null ? Map.of() : current.getMetadata();
     return new Plan(mode, customerId, current.getId(), access, planId, period, price == null ? null : Catalog.regionOf(price), children,
-        current.getStatus(), trialEnd, end, cancelling, gift, giftCode, current.getMetadata() != null && current.getMetadata().containsKey(META_RETENTION));
+        current.getStatus(), trialEnd, end, cancelling, gift, giftCode, meta.containsKey(META_RETENTION),
+        cancelling ? Wire.of(AfterCancel.class, meta.get(META_AFTER_CANCEL)) : null, cancelling ? idsOf(meta.get(META_REMOVE_CHILDREN)) : List.of(),
+        current.getStartDate() == null ? null : Instant.ofEpochSecond(current.getStartDate()));
+  }
+
+  /** The ids written in `META_REMOVE_CHILDREN`, comma-separated. */
+  static List<String> idsOf(String text) {
+    if (text == null || text.isBlank()) return List.of();
+    return java.util.Arrays.stream(text.split(",")).map(String::strip).filter((id) -> !id.isEmpty()).toList();
+  }
+
+  /** What a Family that has just ended leaves to be done on our side: whose children go, and which of them (all — `NONE`). */
+  public record Ended(int parentId, AfterCancel then, List<String> childrenToRemove) {}
+
+  /**
+   * A subscription that ended after being set to end with its period (2026-11-26): what it was set to leave behind,
+   * read from its metadata — or null (one that ended otherwise: unpaid, by the owner, set to end before that day).
+   * Only when its customer is the very customer this database keeps for that account on that side of Stripe: the
+   * sandbox sends its events to dev as well, and an account's number alone names another family there.
+   */
+  public Ended endedBy(Subscription subscription) {
+    if (subscription == null || !"canceled".equals(subscription.getStatus()) || subscription.getMetadata() == null) return null;
+    Map<String, String> meta = subscription.getMetadata();
+    AfterCancel then = Wire.of(AfterCancel.class, meta.get(META_AFTER_CANCEL));
+    Integer parent = whole(meta.get(META_PARENT));
+    if (then == null || parent == null) return null;
+    BillingMode mode = Boolean.TRUE.equals(subscription.getLivemode()) ? BillingMode.LIVE : BillingMode.TEST;
+    String customer = customerOf(parent, mode);
+    if (customer == null || !customer.equals(subscription.getCustomer())) {
+      log.warn("[billing] subscription {} ended for account {}, whose customer here is not {}: nothing deleted", subscription.getId(), parent, subscription.getCustomer());
+      return null;
+    }
+    return new Ended(parent, then, idsOf(meta.get(META_REMOVE_CHILDREN)));
+  }
+
+  /** Whether the subscription that ended last was ended by cancelling the plan with nothing after it (`META_AFTER_CANCEL`). */
+  static boolean leftWithNone(List<Subscription> subscriptions) {
+    Subscription last = null;
+    for (Subscription subscription : subscriptions) {
+      if (last == null || endOf(subscription) > endOf(last)) last = subscription;
+    }
+    return last != null && last.getMetadata() != null && AfterCancel.NONE.wire().equals(last.getMetadata().get(META_AFTER_CANCEL));
+  }
+
+  private static long endOf(Subscription subscription) {
+    Long at = subscription.getEndedAt() != null ? subscription.getEndedAt() : subscription.getCanceledAt();
+    return at != null ? at : subscription.getCreated() == null ? 0 : subscription.getCreated();
   }
 
   /** The line of the paid plan in a subscription, or null (a subscription of Basic). */
@@ -416,6 +479,12 @@ public class SubscriptionService implements PlanPerks {
             Fields.TRIAL_END, Json.iso(plan.trialEnd()),
             Fields.PERIOD_END, Json.iso(plan.periodEnd()),
             Fields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd(),
+            // Set to end: what comes after (`free` / `none`; null — set to end before 2026-11-26) and who is deleted then.
+            Fields.AFTER_CANCEL, plan.afterCancel() == null ? null : plan.afterCancel().wire(),
+            Fields.CHILDREN_TO_REMOVE, plan.childrenToRemove(),
+            Fields.STARTED_AT, Json.iso(plan.startedAt()),
+            // The last moment of the right of withdrawal (14 days from the start), while it lasts; null — none (gift, over).
+            Fields.WITHDRAW_UNTIL, Json.iso(withdrawUntil(plan)),
             Fields.RETENTION_TAKEN, plan.retentionTaken()),
         Fields.GIFT, plan.gift() == null ? null : Json.map(
             Fields.SOURCE, plan.gift().wire(),
@@ -876,26 +945,111 @@ public class SubscriptionService implements PlanPerks {
   }
 
   /**
-   * Family ends NOW and Basic begins at once (the owner, 2026-11-25): no refund for the days left of the period
-   * (`prorate=false`, nothing invoiced), and Stripe is told why (`cancellation_details`) — we keep none of it.
+   * Family is set to end with its paid period (the owner, 2026-11-26 — before, it ended at once and the days paid were
+   * lost): it works as it is until then, nothing more is charged, and Stripe is told why (`cancellation_details`). A
+   * trial ends at its end, with nothing charged. What comes after is written on the subscription, for when it ends
+   * (`endedBy`, the webhook): `FREE` — Basic (a customer that had a subscription falls back to it, `planOf`), and the
+   * children Basic has no room for (`childrenToRemove`) are deleted; `NONE` — no plan at all, and every child is
+   * deleted. «Відновити підписку» (`setCancel(false)`) takes it all back.
    */
-  public boolean cancelNow(int parentId, String email, CancelReason reason, String comment, String country, Lang lang) throws StripeException {
+  public boolean cancelAtPeriodEnd(int parentId, CancelReason reason, String comment, AfterCancel then, List<String> childrenToRemove) throws StripeException {
     Plan plan = familyOrFail(parentId);
     // A gift is not cancelled here (nothing is paid for it): the caller refuses.
     if (plan.access() == Access.GIFT) return false;
-    SubscriptionCancelParams.CancellationDetails.Builder why = SubscriptionCancelParams.CancellationDetails.builder();
-    if (reason != null) why.setFeedback(SubscriptionCancelParams.CancellationDetails.Feedback.valueOf(reason.name()));
+    SubscriptionUpdateParams.CancellationDetails.Builder why = SubscriptionUpdateParams.CancellationDetails.builder();
+    if (reason != null) why.setFeedback(SubscriptionUpdateParams.CancellationDetails.Feedback.valueOf(reason.name()));
     String said = comment == null ? null : comment.strip();
     if (said != null && !said.isEmpty()) why.setComment(said.length() > COMMENT_MAX ? said.substring(0, COMMENT_MAX) : said);
-    billing.client().v1().subscriptions().cancel(plan.subscriptionId(), SubscriptionCancelParams.builder()
-        .setProrate(false)
-        .setInvoiceNow(false)
+    var client = billing.client();
+    if (then == AfterCancel.NONE) {
+      // No plan after it: a Basic subscription still running alongside ends now, saying so, so that none is left after Family.
+      for (Subscription other : client.v1().subscriptions().list(SubscriptionListParams.builder().setCustomer(plan.customerId()).setLimit(SUBSCRIPTIONS_READ).build()).getData()) {
+        if (ENDED.contains(other.getStatus()) || other.getId().equals(plan.subscriptionId())) continue;
+        client.v1().subscriptions().update(other.getId(), SubscriptionUpdateParams.builder().putMetadata(META_AFTER_CANCEL, AfterCancel.NONE.wire()).build());
+        client.v1().subscriptions().cancel(other.getId());
+      }
+    }
+    client.v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder()
+        .setCancelAtPeriodEnd(true)
         .setCancellationDetails(why.build())
+        .putMetadata(META_AFTER_CANCEL, then.wire())
+        .putMetadata(META_PARENT, String.valueOf(parentId))
+        .putMetadata(META_REMOVE_CHILDREN, then == AfterCancel.FREE ? String.join(",", childrenToRemove) : "")
         .build());
     forget(plan.customerId());
-    log.info("[billing] account {} cancelled Family now ({})", parentId, reason == null ? "no reason" : reason.wire());
-    chooseFree(parentId, email, country, lang);
+    log.info("[billing] account {} set Family to end with its period ({}), then {}", parentId, reason == null ? "no reason" : reason.wire(), then.wire());
     return true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Withdrawal from the contract (EU 2011/83, art. 9 and 11a; the owner, 2026-11-26)
+  // ---------------------------------------------------------------------------
+
+  /** How long the right of withdrawal lasts from the start of Family. */
+  static final java.time.Duration WITHDRAWAL_PERIOD = java.time.Duration.ofDays(14);
+  /** On a Family withdrawn from: when (ISO) — Stripe keeps it, as the account itself is erased. */
+  static final String META_WITHDRAWN_AT = "withdrawn_at";
+
+  /** Until when the family may withdraw from its Family; null — it may not (no paid Family, a gift, 14 days are over). */
+  static Instant withdrawUntil(Plan plan) {
+    if (plan.access() != Access.FAMILY || plan.startedAt() == null) return null;
+    Instant until = plan.startedAt().plus(WITHDRAWAL_PERIOD);
+    return Instant.now().isBefore(until) ? until : null;
+  }
+
+  /** What a withdrawal came to: what was given back (minor units; 0 — nothing was paid, a trial), and when it was received. */
+  public record Withdrawn(long refunded, String currency, Instant at, String planId, String period, Instant startedAt) {}
+
+  /**
+   * The family withdraws from the contract: Family ends at once, and what it paid comes back less the share of the days
+   * the service already ran (the terms, §8; Directive 2011/83, art. 14(3)) — a Stripe refund of each paid invoice for
+   * the part of its time still ahead; Stripe sends the letter about the refund. Nothing paid (a trial) — nothing
+   * refunded. 409 `withdrawal_closed` past the 14 days or for a gift; 409 `no_subscription` without Family.
+   */
+  public Withdrawn withdraw(int parentId) throws StripeException {
+    Plan plan = familyOrFail(parentId);
+    if (withdrawUntil(plan) == null) throw new HttpError(ApiError.WITHDRAWAL_CLOSED);
+    var client = billing.client();
+    Instant now = Instant.now();
+    long end = plan.periodEnd() == null ? now.getEpochSecond() : plan.periodEnd().getEpochSecond();
+    long refunded = 0;
+    String currency = null;
+    for (Invoice invoice : client.v1().invoices().list(InvoiceListParams.builder()
+        .setSubscription(plan.subscriptionId()).setStatus(InvoiceListParams.Status.PAID).setLimit(20L).build()).getData()) {
+      long paid = invoice.getAmountPaid() == null ? 0 : invoice.getAmountPaid();
+      if (paid <= 0) continue;
+      // The share of the time this invoice paid for that is still ahead.
+      long from = invoice.getCreated() == null ? now.getEpochSecond() : invoice.getCreated();
+      double ahead = Math.max(0, Math.min(1, (double) (end - now.getEpochSecond()) / Math.max(1, end - from)));
+      long amount = Math.min(paid, Math.round(paid * ahead));
+      if (amount <= 0) continue;
+      for (InvoicePayment payment : client.v1().invoicePayments().list(InvoicePaymentListParams.builder().setInvoice(invoice.getId()).build()).getData()) {
+        if (!"paid".equals(payment.getStatus()) || payment.getPayment() == null) continue;
+        RefundCreateParams.Builder refund = RefundCreateParams.builder()
+            .setAmount(amount)
+            .putMetadata(META_PARENT, String.valueOf(parentId))
+            .putMetadata("reason", "withdrawal");
+        if (payment.getPayment().getPaymentIntent() != null) refund.setPaymentIntent(payment.getPayment().getPaymentIntent());
+        else if (payment.getPayment().getCharge() != null) refund.setCharge(payment.getPayment().getCharge());
+        else continue;
+        client.v1().refunds().create(refund.build());
+        refunded += amount;
+        currency = invoice.getCurrency();
+        break;
+      }
+    }
+    client.v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder()
+        .putMetadata(META_WITHDRAWN_AT, now.toString())
+        .putMetadata(META_PARENT, String.valueOf(parentId))
+        .build());
+    client.v1().subscriptions().cancel(plan.subscriptionId(), SubscriptionCancelParams.builder()
+        .setProrate(false)
+        .setInvoiceNow(false)
+        .setCancellationDetails(SubscriptionCancelParams.CancellationDetails.builder().setComment("withdrawal from the contract").build())
+        .build());
+    forget(plan.customerId());
+    log.info("[billing] account {} withdrew from Family: {} {} refunded", parentId, refunded, currency == null ? "" : currency);
+    return new Withdrawn(refunded, currency, now, plan.planId(), plan.period(), plan.startedAt());
   }
 
   /** How asking for the discount to stay ended — the caller turns all but `GIVEN` into a refusal. */
@@ -923,10 +1077,16 @@ public class SubscriptionService implements PlanPerks {
     return Retention.GIVEN;
   }
 
-  /** Keep Family after all — a subscription cancelled at the end of its period before 2026-11-25 (`cancel_at_period_end`). */
+  /**
+   * «Відновити підписку»: keep a Family that was set to end with its period — it renews again, and what it was to
+   * leave behind (no plan, the children to delete) is forgotten.
+   */
   public void setCancel(int parentId, boolean cancel) throws StripeException {
     Plan plan = familyOrFail(parentId);
-    billing.client().v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder().setCancelAtPeriodEnd(cancel).build());
+    SubscriptionUpdateParams.Builder update = SubscriptionUpdateParams.builder().setCancelAtPeriodEnd(cancel);
+    // An empty value takes a key off Stripe's metadata.
+    if (!cancel) update.putMetadata(META_AFTER_CANCEL, "").putMetadata(META_REMOVE_CHILDREN, "");
+    billing.client().v1().subscriptions().update(plan.subscriptionId(), update.build());
     forget(plan.customerId());
   }
 
@@ -1387,6 +1547,65 @@ public class SubscriptionService implements PlanPerks {
       log.error("[billing] founder's Family not given to account {}: {}", parentId, err.getMessage());
       return false;
     }
+  }
+
+  /** The coupon of a gift from the admin panel: Family at no cost, for ever («Free: Family at no cost» in Stripe). */
+  public static final String GIFT_COUPON = "FREE_100_FOREVER";
+  /** On a subscription the owner gave as a gift: who gave it — `owner` (the admin panel). */
+  static final String META_GIFT_BY = "gift_by";
+
+  /** How giving a gift ended. */
+  public enum Gift { GIVEN, ALREADY, NO_ACCOUNT, NO_PLAN }
+
+  /**
+   * The owner gives an account Family for nothing, for ever, from the admin panel (the owner, 2026-11-26) — the
+   * coupon `FREE_100_FOREVER`, nothing in our database. A Family the account already pays for keeps going with the
+   * coupon on it (nothing is charged from its next invoice on; what was paid is not refunded); without one, a yearly
+   * Family with the children the plan includes is made in the region of the account's country, and the Basic it
+   * replaces ends (as for a founder). A gift already there (a founder's, a code's) is left as it is.
+   */
+  public Gift giveGift(int parentId) throws StripeException {
+    BillingMode mode = billing.mode();
+    Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
+    if (parent == null) return Gift.NO_ACCOUNT;
+    Plan plan = read(parentId);
+    if (plan.access() == Access.GIFT) return Gift.ALREADY;
+    var client = billing.client(mode);
+    if (plan.access() == Access.FAMILY && plan.subscriptionId() != null) {
+      Subscription subscription = client.v1().subscriptions().retrieve(plan.subscriptionId());
+      SubscriptionUpdateParams.Builder update = SubscriptionUpdateParams.builder()
+          .addDiscount(SubscriptionUpdateParams.Discount.builder().setCoupon(GIFT_COUPON).build())
+          .putMetadata(META_GIFT_BY, "owner")
+          // A Family set to end stays: a gift is for ever.
+          .setCancelAtPeriodEnd(false)
+          .putMetadata(META_AFTER_CANCEL, "")
+          .putMetadata(META_REMOVE_CHILDREN, "");
+      for (String discount : subscription.getDiscounts() == null ? List.<String>of() : subscription.getDiscounts()) {
+        update.addDiscount(SubscriptionUpdateParams.Discount.builder().setDiscount(discount).build());
+      }
+      client.v1().subscriptions().update(subscription.getId(), update.build());
+      forget(plan.customerId());
+      log.info("[billing] the owner gave account {} its Family for nothing ({})", parentId, subscription.getId());
+      return Gift.GIVEN;
+    }
+    Catalog.View view = billing.catalog(mode);
+    String planId = Catalog.paidPlanId(view);
+    Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, regionOf(view, parent.getCountry()), BillingPeriod.YEAR, Catalog.childrenIncluded(view, planId));
+    if (result == null || result.order() == null) return Gift.NO_PLAN;
+    Lang lang = Wire.of(Lang.class, parent.getLang());
+    if (lang == null) lang = Lang.FALLBACK;
+    String customer = ensureCustomer(parentId, parent.getEmail(), lang, mode);
+    Subscription made = client.v1().subscriptions().create(SubscriptionCreateParams.builder()
+        .setCustomer(customer)
+        .addItem(SubscriptionCreateParams.Item.builder().setPrice(result.order().planPriceId()).setQuantity(1L).build())
+        .addDiscount(SubscriptionCreateParams.Discount.builder().setCoupon(GIFT_COUPON).build())
+        .putMetadata(META_PARENT, String.valueOf(parentId))
+        .putMetadata(META_GIFT_BY, "owner")
+        .putMetadata(BillingService.META_LANG, lang.wire())
+        .build());
+    endOthers(mode, customer, made.getId());
+    log.info("[billing] the owner gave account {} Family for nothing ({})", parentId, made.getId());
+    return Gift.GIVEN;
   }
 
   // ---------------------------------------------------------------------------

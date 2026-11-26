@@ -6,6 +6,8 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-26 14:02 | `76fa9e6b7494` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 14:06 |
+| 2026-11-26 11:53 | `edd591424ba7` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 11:58 |
 | 2026-11-26 10:04 | `119d93649fda` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 10:06 |
 | 2026-11-26 09:22 | `2bd883807945` | +1: `.claude/skills/showcase-campaigns/SKILL.md`; змінено 1: `.claude/skills/README.md` | ✓ 2026-11-26 09:24 |
 | 2026-11-25 23:01 | `696403a29aeb` | змінено 4: `.claude/skills/game-implementation/SKILL.md`, `.claude/skills/game-task-pack/SKILL.md`, `.claude/skills/pulsar-ui-rules/SKILL.md`, `.claude/skills/stripe-changes/SKILL.md` | ✓ 2026-11-25 23:10 |

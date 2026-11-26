@@ -1356,7 +1356,10 @@
       "manage": "Manage subscription",
       "saved": "✓ Changed",
       "confirmPeriod": "Change how often you pay? Stripe counts the unused days into your next invoice.",
-      "founder": "You have been with Pulsar Kids from the very start, so everything is free for you for ever: every game, as many kids as you like, no payments and no limits. Thank you!"
+      "founder": "You have been with Pulsar Kids from the very start, so everything is free for you for ever: every game, as many kids as you like, no payments and no limits. Thank you!",
+      "endsNone": "The {name} plan works until {date}. Then the subscription ends and the children’s profiles and progress are deleted.",
+      "endsFree": "The {name} plan works until {date}, then the {free} plan.",
+      "endsFreeKids": "The {name} plan works until {date}, then the {free} plan. Then these are deleted: {names}."
     },
     "dialog": {
       "cancel": "Cancel",
@@ -1510,7 +1513,7 @@
         "active": "Active",
         "trial": "Free trial",
         "pastDue": "Payment failed",
-        "cancelled": "Cancelled",
+        "cancelled": "Cancellation pending",
         "gift": "Gift",
         "free": "Free",
         "none": "Not chosen"
@@ -1555,20 +1558,21 @@
       "commentPlaceholder": "Tell us in a few words (optional)",
       "stay": "Changed my mind",
       "next": "Next",
-      "nowTitle": "The {name} plan ends right away — the {free} plan takes over",
-      "nowTrial": "Your trial ends now instead of on {date}. Nothing is charged.",
-      "noRefund": "The days left until {date} are not refunded: the subscription ends the moment it is cancelled.",
-      "noRefundPlain": "The days left of the paid period are not refunded: the subscription ends the moment it is cancelled.",
+      "nowTitle": "The {name} plan works until {date} — then the {free} plan begins",
       "keep": "Keep {name}",
       "confirm": "Yes, cancel",
-      "doneTitle": "Subscription cancelled",
-      "doneText": "You are on {free} now. You can come back to {paid} any time in your area.",
+      "doneTitle": "Cancellation scheduled",
+      "doneText": "The {paid} plan works until {date}, then {free} begins. Changed your mind? «Keep the subscription» in the parents’ area.",
       "reason_too_expensive": "It costs too much",
       "reason_unused": "My child rarely plays",
       "reason_missing_features": "Games or features we need are missing",
       "reason_too_complex": "It is hard to figure out",
       "reason_switched_service": "We moved to another app",
-      "reason_other": "Something else"
+      "reason_other": "Something else",
+      "nowTitleNone": "The {name} plan works until {date} — then the account is left with no plan",
+      "doneTextNone": "The {paid} plan works until {date}. Then the subscription ends and the children’s profiles are deleted. Changed your mind? «Keep the subscription» in the parents’ area.",
+      "untilTrial": "Until {date} everything works as now, and nothing is charged.",
+      "untilPaid": "Until {date} everything works as now, and nothing more is charged. You can keep the subscription until that day."
     },
     "stay": {
       "titleMonth": "Stay — and your next month is {percent}% off",
@@ -1584,9 +1588,40 @@
     },
     "resume": {
       "title": "Keep {name}?",
-      "text": "The subscription will not end on {date}; it carries on as before, paid at the usual price.",
+      "text": "The subscription will not end on {date} — it goes on as usual, at the usual price. No child will be deleted.",
       "yes": "Yes, keep it",
       "done": "✓ {name} is on again"
+    },
+    "kidsGone": {
+      "titleDown": "The {free} plan has room for {keep}",
+      "textDown": "You have {kids}, and the Basic plan has room for {keep}. Tick the ones to be deleted on {date} with all their progress, rewards and settings.",
+      "confirmDown": "Delete and switch to {free}",
+      "titleNone": "Every child’s profile will be deleted",
+      "textNone": "With no plan, the account keeps no children. On {date} these will be deleted: {names}, with all their progress, rewards and settings.",
+      "confirmNone": "Yes, cancel and delete",
+      "back": "Back",
+      "sureTitle": "Delete for good?",
+      "sureText": "Do you really want to delete {names}? On {date} all their data and game progress will be lost for good — it cannot be restored.",
+      "sureConfirm": "Yes, delete for good"
+    },
+    "withdraw": {
+      "button": "Withdraw from the contract",
+      "until": "The right of withdrawal lasts until {date}",
+      "title": "Withdrawal from the contract",
+      "who": "Who withdraws:",
+      "what": "From which contract:",
+      "contract": "the {name} plan, {period} subscription, taken out on {date}",
+      "month": "monthly",
+      "year": "yearly",
+      "ends": "The subscription ends at once.",
+      "refund": "We refund what you paid less the days the plan already ran; Stripe sends a separate email about the refund. Nothing is paid in a free trial, so then there is nothing to refund.",
+      "erased": "The account, the children’s profiles ({names}) and all their progress will be deleted for good — they cannot be restored.",
+      "erasedNoKids": "The account and everything in it will be deleted for good — it cannot be restored.",
+      "receipt": "We will send the confirmation of your withdrawal to {email}. Need a copy of your data? Write to {contact} before confirming.",
+      "back": "Back",
+      "confirm": "Confirm withdrawal",
+      "working": "Taking your withdrawal…",
+      "failed": "Your withdrawal could not be taken. Try again or write to {contact}."
     }
   },
   "quick": {

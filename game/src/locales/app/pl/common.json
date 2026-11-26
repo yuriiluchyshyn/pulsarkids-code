@@ -1418,7 +1418,10 @@
       "manage": "Zarządzaj subskrypcją",
       "saved": "✓ Zmieniono",
       "confirmPeriod": "Zmienić częstotliwość płatności? Niewykorzystane dni Stripe uwzględni w następnej fakturze.",
-      "founder": "Jesteś z Pulsar Kids od samego początku, więc wszystko jest dla Ciebie bezpłatne na zawsze: każda gra, dowolna liczba dzieci, bez płatności i limitów. Dziękujemy!"
+      "founder": "Jesteś z Pulsar Kids od samego początku, więc wszystko jest dla Ciebie bezpłatne na zawsze: każda gra, dowolna liczba dzieci, bez płatności i limitów. Dziękujemy!",
+      "endsNone": "Plan {name} działa do {date}. Wtedy subskrypcja zostanie anulowana, a profile dzieci i ich postępy usunięte.",
+      "endsFree": "Plan {name} działa do {date}, potem — plan {free}.",
+      "endsFreeKids": "Plan {name} działa do {date}, potem — plan {free}. Wtedy zostaną usunięte: {names}."
     },
     "dialog": {
       "cancel": "Anuluj",
@@ -1572,7 +1575,7 @@
         "active": "Aktywna",
         "trial": "Okres próbny",
         "pastDue": "Płatność nieudana",
-        "cancelled": "Anulowana",
+        "cancelled": "Oczekuje na anulowanie",
         "gift": "Prezent",
         "free": "Bezpłatny",
         "none": "Nie wybrano"
@@ -1617,20 +1620,21 @@
       "commentPlaceholder": "Napisz kilka słów (opcjonalnie)",
       "stay": "Jednak zostaję",
       "next": "Dalej",
-      "nowTitle": "Plan {name} zakończy się od razu — dalej działa plan {free}",
-      "nowTrial": "Okres próbny skończy się teraz, a nie {date}. Nic nie zostanie pobrane.",
-      "noRefund": "Za dni pozostałe do {date} nie zwracamy pieniędzy: subskrypcja kończy się w chwili anulowania.",
-      "noRefundPlain": "Za dni pozostałe w opłaconym okresie nie zwracamy pieniędzy: subskrypcja kończy się w chwili anulowania.",
+      "nowTitle": "Plan {name} działa do {date} — potem zacznie się plan {free}",
       "keep": "Zostaję przy planie {name}",
       "confirm": "Tak, anuluj",
-      "doneTitle": "Subskrypcja anulowana",
-      "doneText": "Masz teraz plan {free}. Do planu {paid} możesz wrócić w każdej chwili w panelu.",
+      "doneTitle": "Anulowanie zaplanowane",
+      "doneText": "Plan {paid} działa do {date}, potem zacznie się {free}. Zmienisz zdanie — «Przywróć subskrypcję» w panelu rodzica.",
       "reason_too_expensive": "Za drogo",
       "reason_unused": "Dziecko rzadko gra",
       "reason_missing_features": "Brakuje potrzebnych gier lub funkcji",
       "reason_too_complex": "Trudno się w tym połapać",
       "reason_switched_service": "Przenieśliśmy się do innej aplikacji",
-      "reason_other": "Inny powód"
+      "reason_other": "Inny powód",
+      "nowTitleNone": "Plan {name} działa do {date} — potem konto zostanie bez planu",
+      "doneTextNone": "Plan {paid} działa do {date}. Wtedy subskrypcja zostanie anulowana, a profile dzieci usunięte. Zmienisz zdanie — «Przywróć subskrypcję» w panelu rodzica.",
+      "untilTrial": "Do {date} wszystko działa jak teraz i nic nie zostanie pobrane.",
+      "untilPaid": "Do {date} wszystko działa jak teraz, a kolejnych płatności już nie będzie. Do tego dnia subskrypcję można przywrócić."
     },
     "stay": {
       "titleMonth": "Zostań — a następny miesiąc będzie tańszy o {percent}%",
@@ -1646,9 +1650,40 @@
     },
     "resume": {
       "title": "Przywrócić plan {name}?",
-      "text": "Subskrypcja nie skończy się {date}, tylko będzie trwać dalej — w zwykłej cenie.",
+      "text": "Subskrypcja nie zakończy się {date}, tylko będzie trwać jak zwykle — w zwykłej cenie. Żadne dziecko nie zostanie usunięte.",
       "yes": "Tak, przywróć",
       "done": "✓ Plan {name} znów działa"
+    },
+    "kidsGone": {
+      "titleDown": "W planie {free} — {keep}",
+      "textDown": "Masz teraz {kids}, a w planie Podstawowym jest miejsce dla {keep}. Zaznacz te, które zostaną usunięte {date} razem z całym postępem, nagrodami i ustawieniami.",
+      "confirmDown": "Usuń i przejdź na {free}",
+      "titleNone": "Profile wszystkich dzieci zostaną usunięte",
+      "textNone": "Bez planu na koncie nie zostaje żadne dziecko. {date} zostaną usunięte: {names}, z całym postępem, nagrodami i ustawieniami.",
+      "confirmNone": "Tak, anuluj i usuń",
+      "back": "Wstecz",
+      "sureTitle": "Usunąć na zawsze?",
+      "sureText": "Czy na pewno chcesz usunąć: {names}? {date} wszystkie dane i postępy w grze zostaną utracone na zawsze — nie da się ich przywrócić.",
+      "sureConfirm": "Tak, usuń na zawsze"
+    },
+    "withdraw": {
+      "button": "Odstąp od umowy",
+      "until": "Prawo odstąpienia trwa do {date}",
+      "title": "Odstąpienie od umowy",
+      "who": "Kto odstępuje:",
+      "what": "Od jakiej umowy:",
+      "contract": "plan {name}, subskrypcja {period}, zawarta {date}",
+      "month": "miesięczna",
+      "year": "roczna",
+      "ends": "Subskrypcja zakończy się od razu.",
+      "refund": "Zwrócimy zapłaconą kwotę pomniejszoną o dni, w których plan już działał; o zwrocie Stripe wyśle osobny e-mail. W okresie próbnym nic nie zapłacono, więc nie ma czego zwracać.",
+      "erased": "Konto, profile dzieci ({names}) i wszystkie ich postępy zostaną usunięte na zawsze — nie da się ich przywrócić.",
+      "erasedNoKids": "Konto i wszystko, co w nim jest, zostanie usunięte na zawsze — nie da się go przywrócić.",
+      "receipt": "Potwierdzenie odstąpienia wyślemy na {email}. Potrzebujesz kopii danych? Napisz na {contact} przed potwierdzeniem.",
+      "back": "Wstecz",
+      "confirm": "Potwierdź odstąpienie",
+      "working": "Przyjmujemy odstąpienie…",
+      "failed": "Nie udało się przyjąć odstąpienia. Spróbuj ponownie albo napisz na {contact}."
     }
   },
   "quick": {

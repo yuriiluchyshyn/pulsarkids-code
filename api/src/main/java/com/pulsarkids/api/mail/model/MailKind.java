@@ -23,7 +23,12 @@ public enum MailKind implements Wire {
   ANSWER,
   INBOUND,
   /** An invitation a family sends a friend («Подарунки друзів»), to an address that may be no client's: it answers to the suppression list. */
-  REFERRAL;
+  REFERRAL,
+  /**
+   * The receipt of a withdrawal from the contract (EU 2011/83, art. 11a): what was declared, when, of which contract.
+   * Ours, not Stripe's — Stripe knows no withdrawal, only a cancelled subscription and a refund (the owner, 2026-11-26).
+   */
+  WITHDRAWAL;
 
   @Override
   public String wire() {
