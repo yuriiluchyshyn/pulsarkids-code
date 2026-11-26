@@ -4,6 +4,7 @@ import com.pulsarkids.api.core.Billing;
 import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.Showcase;
 import com.pulsarkids.api.core.Vars;
 import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
@@ -53,6 +54,7 @@ public class BillingService {
   private static final SecureRandom RANDOM = new SecureRandom();
 
   private final MarketingService marketing;
+  private final ShowcaseService showcase;
 
   /** What is kept of one side of Stripe: its client, its catalogue and whether its tax is ready. */
   private static final class Side {
@@ -148,15 +150,52 @@ public class BillingService {
     }
   }
 
-  /** The catalogue for a visitor from `country`: theirs is `region`. */
+  /**
+   * The catalogue for a visitor from `country`: theirs is `region`; the plans as the showcase offers them now (a period
+   * switched off is not there, a period on promotion starts with the season's coupon — `Catalog.offered`), and the
+   * showcase itself (`showcase()`).
+   */
   public Map<String, Object> plansFor(String country) throws StripeException {
     Catalog.View view = catalog();
     Catalog.Region region = Catalog.regionFor(view.regions(), country);
+    Showcase.Storefront storefront = showcase.active().storefront();
+    Map<String, Object> shown = showcase(view, storefront);
+    shown.put(Fields.MONTH, storefront.month().wire());
+    shown.put(Fields.YEAR, storefront.year().wire());
     return Json.map(
         Fields.COUNTRY, country,
         Fields.REGION, region == null ? null : region.id(),
         Fields.REGIONS, view.regions().stream().map(Catalog::regionView).toList(),
-        Fields.PLANS, view.plans());
+        Fields.PLANS, Catalog.offered(view, storefront::of),
+        Fields.SHOWCASE, shown);
+  }
+  /**
+   * What the clients dress themselves in now — `{ siteTheme, ticker: { enabled, discountPercent, autoDiscountPercent } }`
+   * (`/api/health`, `/api/state`, `/api/site/visitor`). With the paid mode off, or no Stripe, nothing of a season:
+   * Classic and no ticker. The ticker says «up to N %»: the owner's own N, else the largest discount on offer
+   * (`Catalog.promoPercent`); with neither it is not shown.
+   */
+  public Map<String, Object> showcase() {
+    if (!marketing.paidModeOn() || !configured()) return showcase(null, Showcase.CLASSIC);
+    return showcaseOf(showcase.active().storefront());
+  }
+  /** The same of a storefront, whether or not the paid mode is on — the admin panel's preview. */
+  public Map<String, Object> showcaseOf(Showcase.Storefront storefront) {
+    if (!configured()) return showcase(null, storefront);
+    try {
+      return showcase(catalog(), storefront);
+    } catch (StripeException err) {
+      log.error("[showcase] catalogue not read: {}", err.getMessage());
+      return showcase(null, storefront);
+    }
+  }
+  private static Map<String, Object> showcase(Catalog.View view, Showcase.Storefront storefront) {
+    int auto = view == null ? 0 : Catalog.promoPercent(view, storefront::of);
+    Integer percent = storefront.discount() != null ? storefront.discount() : auto > 0 ? Integer.valueOf(auto) : null;
+    boolean on = storefront.ticker() && percent != null;
+    return Json.map(
+        Fields.SITE_THEME, storefront.theme().wire(),
+        Fields.TICKER, Json.map(Fields.ENABLED, on, Fields.DISCOUNT_PERCENT, on ? percent : null, Fields.AUTO_DISCOUNT_PERCENT, auto));
   }
 
   private static Catalog.View readCatalog(StripeClient client) throws StripeException {

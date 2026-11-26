@@ -5,6 +5,7 @@ import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import { PlanBadge, type PlanTone } from './PlanBadge';
+import { factDate, factLines } from './factLines';
 import pStyles from '@/components/parent/Parent.module.css';
 import styles from './Paywall.module.css';
 
@@ -89,12 +90,12 @@ export function BillingSection() {
   const extra = catalog && plan.children ? Math.max(0, plan.children - childrenIncluded(catalog)) : 0;
 
   const facts: [string, string][] = [];
-  if (total) facts.push([t('billing.now.price'), `${money(total.amount, total.currency)} ${per(plan.period)}`]);
-  if (plan.cancelAtPeriodEnd) facts.push([t('billing.now.ends'), date(plan.periodEnd)]);
-  else if (trial && plan.trialEnd) facts.push([t('billing.now.firstPayment'), date(plan.trialEnd)]);
-  else if (plan.periodEnd) facts.push([t('billing.now.next'), date(plan.periodEnd)]);
-  if (plan.children) facts.push([t('billing.now.kids'), t('billing.kids', { count: plan.children })]);
-  if (extra > 0 && total?.extra) facts.push([t('billing.now.extraKids'), `${extra} · +${money(total.extra.amount * extra, total.extra.currency)} ${per(plan.period)}`]);
+  if (total) facts.push([t('billing.now.price'), factLines(money(total.amount, total.currency), per(plan.period))]);
+  if (plan.cancelAtPeriodEnd) facts.push([t('billing.now.ends'), factDate(plan.periodEnd, lang)]);
+  else if (trial && plan.trialEnd) facts.push([t('billing.now.firstPayment'), factDate(plan.trialEnd, lang)]);
+  else if (plan.periodEnd) facts.push([t('billing.now.next'), factDate(plan.periodEnd, lang)]);
+  if (plan.children) facts.push([t('billing.now.kids'), factLines(t('billing.kids', { count: plan.children }))]);
+  if (extra > 0 && total?.extra) facts.push([t('billing.now.extraKids'), factLines(`${extra} × ${money(total.extra.amount, total.extra.currency)}`, per(plan.period))]);
 
   return (
     <PlanTile
@@ -110,9 +111,8 @@ export function BillingSection() {
           <p className={styles.planMessage} data-kind="alert">
             {t('billing.section.pastDue', { name: paidName })}
           </p>
-        ) : trial && plan.trialEnd ? (
-          <p className={styles.planNowNote}>{t('billing.section.trial', { date: date(plan.trialEnd) })}</p>
         ) : null
+        // No «trial until …» line in a trial (the owner, 2026-11-26): the status says «trial», the facts say the date.
       }
       facts={facts}
     >

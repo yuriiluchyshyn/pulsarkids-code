@@ -108,6 +108,14 @@ function Picture({ src, emoji, className }: { src: string; emoji?: string; class
   return <img className={cn(styles.picture, className)} src={src.startsWith('/') ? gameFile(src) : src} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setBroken(true)} />;
 }
 
+/**
+ * A card's name breaks only between words or at its own hyphen («Склодовська-» / «Кюрі»), never inside a word
+ * («Склодов-ська», «Мі-цкевич» — the owner, 2026-11-26, `../improvements/28/IMG_2630.jpg`). A name with a word this
+ * long is set a little smaller, so the word fits a card of a three-to-a-row board.
+ */
+const LONG_WORD = 10;
+const longestWord = (text: string) => Math.max(0, ...text.split(/[\s\-‐–—]+/u).map((word) => [...word].length));
+
 /** The face of a card: pictogram, then math or a label with its speaker. */
 export function CardFace({ card, speaker = true }: { card: Card; speaker?: boolean }) {
   const showText = useShowText();
@@ -152,7 +160,7 @@ export function CardFace({ card, speaker = true }: { card: Card; speaker?: boole
           ))}
         </span>
       )}
-      {label && <span className={styles.faceLabel}>{label}</span>}
+      {label && <span className={cn(styles.faceLabel, longestWord(label) >= LONG_WORD && styles.faceLabelLong)}>{label}</span>}
       {speaker && (card.label || card.speak) && <SpeakButton text={cardSpeech(card)} className={styles.faceSpeak} lang={card.lang} />}
     </span>
   );

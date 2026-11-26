@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { firstView, freePlan, paidPlan, planName, type View } from '@pulsar/plans';
+import { firstView, freePlan, offeredView, paidPlan, planName, type View } from '@pulsar/plans';
 import { billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
@@ -10,6 +10,7 @@ import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { CheckoutStep, preloadStripe } from './CheckoutStep';
 import { PlanCards } from './PlanCards';
+import { PromoTicker } from './PromoTicker';
 import styles from './Paywall.module.css';
 
 /**
@@ -43,7 +44,9 @@ export function Paywall() {
   }, [closable, close]);
 
   const mandatory = paywall?.reason === 'mustChoose' && paywall.step !== 'done' && paywall.step !== 'gift';
-  const view: View | null = paywall?.view ?? (catalog ? firstView(catalog) : null);
+  // A view kept from before is moved to a period still offered (the showcase may switch one off).
+  const kept: View | null = paywall?.view ?? (catalog ? firstView(catalog) : null);
+  const view: View | null = kept && catalog ? offeredView(catalog, kept) : kept;
   const paid = catalog ? paidPlan(catalog) : undefined;
   const free = catalog ? freePlan(catalog) : undefined;
   const freeName = free ? planName(free, lang) : '';
@@ -96,6 +99,7 @@ export function Paywall() {
           <motion.div
             layout
             className={finale ? `${styles.sheet} ${styles.sheetSmall}` : styles.sheet}
+            data-site-theme={catalog?.showcase?.siteTheme === 'black_friday' ? 'black-friday' : undefined}
             role="dialog"
             aria-modal="true"
             aria-labelledby="paywall-title"
@@ -104,6 +108,7 @@ export function Paywall() {
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 300, damping: 28 }}
           >
+            {!finale && paywall.step === 'plans' && <PromoTicker showcase={catalog?.showcase} />}
             {!finale && (
               <div className={styles.head}>
                 <h2 id="paywall-title">

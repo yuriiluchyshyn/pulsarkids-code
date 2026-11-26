@@ -3,6 +3,7 @@ package com.pulsarkids.api.core;
 import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.model.OfferChoice;
 import com.pulsarkids.api.model.PlanFact;
 import com.pulsarkids.api.model.PlanKind;
 import com.pulsarkids.api.model.Wire;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -39,6 +41,10 @@ import lombok.NoArgsConstructor;
  *   intro_coupon_<period>  a Stripe coupon a NEW subscription of that period (month | year) starts with, unless a
  *                        promotion code is given: `intro_coupon_month=FIRST_MONTH_30` — the first month −30 %. Shown on
  *                        the cards as `intro.<period>` ({ percent, months }); a coupon Stripe has not valid is left out
+ *   promo_coupon_<period>  the season's coupon a new subscription of that period starts with while the showcase offers
+ *                        the period as `promo` (`core/Showcase`, `/admin/showcase`): `promo_coupon_month=BF_MONTH_50`
+ *                        (−50 % on the first month), `promo_coupon_year=BF_YEAR_35` (−35 % on the first year). Shown as
+ *                        `intro.<period>` with `promo: true`; one Stripe has not valid falls back to the everyday coupon
  *   retention_coupon_<period>  a Stripe coupon offered to a family about to cancel a subscription of that period, once
  *                        per subscription — `RETENTION_30_ONCE` for both periods (the next payment −30 %, the owner,
  *                        2026-11-26). Shown as `retention.<period>`
@@ -63,6 +69,9 @@ public final class Catalog {
   private static final String FEATURE = "feature_";
   private static final String INTRO_COUPON = "intro_coupon_";
   private static final String RETENTION_COUPON = "retention_coupon_";
+  private static final String PROMO_COUPON = "promo_coupon_";
+  private static final double HUNDRED = 100.0;
+  private static final double MONTHS_A_YEAR = 12.0;
   private static final String REGION = "region";
   private static final String COUNTRIES = "countries";
   private static final String FALLBACK = "fallback";
@@ -96,7 +105,7 @@ public final class Catalog {
   public record Order(String planId, String region, BillingPeriod period, int children, String planPriceId, String extraPriceId, int extraChildren, Integer trialDays, String introCouponId) {}
 
   /** Why an order cannot be made. */
-  public enum Refusal { NO_PLAN, NO_PRICE, BAD_CHILDREN }
+  public enum Refusal { NO_PLAN, NO_PRICE, BAD_CHILDREN, PERIOD_OFF }
 
   /** An order, or why there is none. */
   public record OrderResult(Order order, Refusal refusal) {}
@@ -106,6 +115,14 @@ public final class Catalog {
    * from the prices Stripe has, never from what the client says they cost.
    */
   public static OrderResult order(View view, String planId, String regionId, BillingPeriod period, int children) {
+    return order(view, planId, regionId, period, children, OfferChoice.STANDARD);
+  }
+  /**
+   * The order of a NEW subscription as the showcase offers the period now (`core/Showcase`): refused when the period is
+   * switched off; with the season's coupon when it is `promo`. Changes of a running subscription keep the plain `order`.
+   */
+  public static OrderResult order(View view, String planId, String regionId, BillingPeriod period, int children, OfferChoice choice) {
+    if (choice == OfferChoice.OFF) return new OrderResult(null, Refusal.PERIOD_OFF);
     Product plan = view.products().stream().filter((p) -> p.id().equals(planId) && p.active() && isOurs(p) && kindOf(p) == PlanKind.PAID).findFirst().orElse(null);
     if (plan == null || period == null || regionId == null) return new OrderResult(null, Refusal.NO_PLAN);
     String region = regionId.toUpperCase(Locale.ROOT);
@@ -123,7 +140,7 @@ public final class Catalog {
       extraPriceId = extraPrice.id();
     }
     Integer trial = facts.get(PlanFact.TRIAL_DAYS.wire()) instanceof Integer days && days > 0 ? days : null;
-    Coupon intro = introOf(plan, period, view.coupons());
+    Coupon intro = startCoupon(plan, period, choice, view.coupons());
     return new OrderResult(new Order(plan.id(), region, period, children, price.id(), extraPriceId, extra, trial, intro == null ? null : intro.id()), null);
   }
 
@@ -135,7 +152,7 @@ public final class Catalog {
     List<String> ids = new ArrayList<>();
     for (Product product : products) {
       if (product.metadata() == null) continue;
-      for (String prefix : List.of(INTRO_COUPON, RETENTION_COUPON)) {
+      for (String prefix : List.of(INTRO_COUPON, PROMO_COUPON, RETENTION_COUPON)) {
         for (BillingPeriod period : BillingPeriod.values()) {
           String id = product.metadata().get(prefix + period.wire());
           if (id != null && !id.isBlank() && !ids.contains(id.strip())) ids.add(id.strip());
@@ -148,6 +165,96 @@ public final class Catalog {
   /** The valid coupon a new subscription of this plan and period starts with, or null. */
   private static Coupon introOf(Product plan, BillingPeriod period, Map<String, Coupon> coupons) {
     return couponOf(plan, INTRO_COUPON, period, coupons);
+  }
+  /** The season's valid coupon of this plan and period (`promo_coupon_<period>`), or null. */
+  private static Coupon promoOf(Product plan, BillingPeriod period, Map<String, Coupon> coupons) {
+    return couponOf(plan, PROMO_COUPON, period, coupons);
+  }
+  /** The coupon a new subscription starts with as the showcase offers the period: the season's when `promo` and valid, else the everyday one. */
+  private static Coupon startCoupon(Product plan, BillingPeriod period, OfferChoice choice, Map<String, Coupon> coupons) {
+    Coupon promo = choice == OfferChoice.PROMO ? promoOf(plan, period, coupons) : null;
+    return promo != null ? promo : introOf(plan, period, coupons);
+  }
+  /**
+   * The plans as the showcase offers them (`core/Showcase`): the paid plan without the periods switched off (its prices
+   * and its extra child's), each period's start discount as offered — `intro.<period>: { percent, months, promo }`.
+   * The free plan as it is: Basic is always offered.
+   */
+  public static List<Map<String, Object>> offered(View view, Function<BillingPeriod, OfferChoice> choice) {
+    List<Map<String, Object>> out = new ArrayList<>();
+    for (Map<String, Object> plan : view.plans()) {
+      if (!PlanKind.PAID.wire().equals(plan.get(Fields.KIND))) {
+        out.add(plan);
+        continue;
+      }
+      Product product = view.products().stream().filter((p) -> p.id().equals(plan.get(Fields.ID))).findFirst().orElse(null);
+      Map<String, Object> copy = new LinkedHashMap<>(plan);
+      Map<String, Object> intro = new LinkedHashMap<>();
+      for (BillingPeriod period : BillingPeriod.values()) {
+        OfferChoice chosen = choice.apply(period);
+        if (product == null || chosen == OfferChoice.OFF) continue;
+        Coupon coupon = startCoupon(product, period, chosen, view.coupons());
+        if (coupon != null) intro.put(period.wire(), Json.map(Fields.PERCENT, coupon.percentOff(), Fields.MONTHS, coupon.months(), Fields.PROMO, coupon == promoOf(product, period, view.coupons())));
+      }
+      copy.put(Fields.INTRO, intro);
+      copy.put(Fields.PRICES, onlyOffered(plan.get(Fields.PRICES), choice));
+      copy.put(Fields.EXTRA_CHILD, onlyOffered(plan.get(Fields.EXTRA_CHILD), choice));
+      out.add(copy);
+    }
+    return out;
+  }
+  @SuppressWarnings("unchecked")
+  private static List<Map<String, Object>> onlyOffered(Object prices, Function<BillingPeriod, OfferChoice> choice) {
+    if (!(prices instanceof List<?> list)) return List.of();
+    return ((List<Map<String, Object>>) list).stream().filter((price) -> {
+      BillingPeriod period = Wire.of(BillingPeriod.class, (String) price.get(Fields.PERIOD));
+      return period != null && choice.apply(period) != OfferChoice.OFF;
+    }).toList();
+  }
+  /**
+   * The largest discount the season offers, in whole per cent — what «up to N %» of the ticker says unless the owner
+   * wrote their own: the month's coupon as it is (−50 %); the year as it saves against twelve months of the everyday
+   * monthly price once its coupon is off, in the region where that is most (−46 %; Ukraine's is 45 %). Only periods
+   * offered as `promo` count; 0 when none is.
+   */
+  public static int promoPercent(View view, Function<BillingPeriod, OfferChoice> choice) {
+    Product plan = view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.PAID).findFirst().orElse(null);
+    if (plan == null) return 0;
+    int best = 0;
+    Coupon month = choice.apply(BillingPeriod.MONTH) == OfferChoice.PROMO ? promoOf(plan, BillingPeriod.MONTH, view.coupons()) : null;
+    if (month != null) best = (int) Math.round(month.percentOff());
+    Coupon year = choice.apply(BillingPeriod.YEAR) == OfferChoice.PROMO ? promoOf(plan, BillingPeriod.YEAR, view.coupons()) : null;
+    if (year != null) {
+      for (Region region : view.regions()) {
+        Price monthly = priceFor(view.prices(), plan.id(), region.id(), BillingPeriod.MONTH);
+        Price yearly = priceFor(view.prices(), plan.id(), region.id(), BillingPeriod.YEAR);
+        if (monthly == null || yearly == null || monthly.amount() <= 0) continue;
+        best = Math.max(best, yearSaving(yearly.amount(), monthly.amount(), year.percentOff()));
+      }
+    }
+    return best;
+  }
+  /**
+   * What a year with `percentOff` taken off its price saves against twelve months, in whole per cent — as Stripe counts
+   * the discount: rounded to a whole minor unit, then taken away (79 900 − 27 965 = 51 935 kopiyky).
+   */
+  public static int yearSaving(long yearAmount, long monthAmount, double percentOff) {
+    long paid = yearAmount - Math.round(yearAmount * percentOff / HUNDRED);
+    return (int) Math.round((1 - paid / (monthAmount * MONTHS_A_YEAR)) * HUNDRED);
+  }
+  /** The admin panel's view of each period's two coupons — everyday and the season's — as Stripe has them: `{ month: { standard, promo } }`. */
+  public static Map<String, Object> offersView(View view) {
+    Product plan = view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.PAID).findFirst().orElse(null);
+    Map<String, Object> out = new LinkedHashMap<>();
+    for (BillingPeriod period : BillingPeriod.values()) {
+      Coupon standard = plan == null ? null : introOf(plan, period, view.coupons());
+      Coupon promo = plan == null ? null : promoOf(plan, period, view.coupons());
+      out.put(period.wire(), Json.map(Fields.STANDARD, couponJson(standard), Fields.PROMO, couponJson(promo)));
+    }
+    return out;
+  }
+  private static Map<String, Object> couponJson(Coupon coupon) {
+    return coupon == null ? null : Json.map(Fields.ID, coupon.id(), Fields.PERCENT, coupon.percentOff(), Fields.MONTHS, coupon.months());
   }
 
   private static Coupon couponOf(Product plan, String prefix, BillingPeriod period, Map<String, Coupon> coupons) {

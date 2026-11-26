@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-26 10:04 | `736c7e9ef339` | змінено 1: `test-cases/parents/billing.md` | ✓ 2026-11-26 10:05 |
+| 2026-11-26 09:22 | `e7bf5d40208f` | +2: `architecture/showcase-themes-and-offers.md`, `test-cases/parents/showcase-offers.md`; змінено 5: `product/00-business-overview.md`, `architecture/README.md`, `architecture/api-code-implementation/billing.md`, `specs/README.md`, `specs/features/showcase-offers.feature` | ✓ 2026-11-26 09:24 |
+| 2026-11-26 08:51 | `e41c7c018522` | +1: `specs/features/showcase-offers.feature` | ✓ 2026-11-26 08:52 |
 | 2026-11-25 23:01 | `189c63d18411` | +1: `architecture/path-length.md`; змінено 14: `games/implemented/ПРАВИЛА_ІГОР.md`, `architecture/README.md`, `architecture/checkpoint-review-levels.md`, `architecture/voice-ui.md`, `architecture/api-code-implementation/billing.md` та ще 9 | ✓ 2026-11-25 23:09 |
 | 2026-11-25 19:37 | `448f1c7053f9` | змінено 4: `architecture/emails.md`, `architecture/api-code-implementation/billing.md`, `specs/README.md`, `test-cases/parents/billing.md`; −1: `specs/features/billing-notices.feature` | ✓ 2026-11-25 19:40 |
 | 2026-11-25 18:51 | `416332e26c1d` | змінено 2: `architecture/api-code-implementation/billing.md`, `games/implemented/історія/README.md` | — |

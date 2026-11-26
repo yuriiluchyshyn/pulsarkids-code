@@ -9,6 +9,7 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.LinkMode;
 import com.pulsarkids.api.model.VisitEvent;
 import com.pulsarkids.api.model.Wire;
+import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.service.VisitService;
@@ -29,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
  * of arrivals into the trial game. Open to any origin. The public site has its
  * own addresses (`website/`, `/api/site/*`) and does not ask here.
  *
- *   GET  /api/health  → { ok, country, availability, features: { paid } }
+ *   GET  /api/health  → { ok, country, availability, features: { paid, siteTheme, ticker: { enabled, discountPercent, autoDiscountPercent } } }
  *   POST /api/health  { link?, mode, via?, lang?, referrer?, game? }  an arrival into the trial game
  *                     → { ok, demoMinutes, visit?, token? }   (`mode: site` is the site's: not counted here)
  *   PUT  /api/health  { visit, token, event }                  how that trial game ended
@@ -46,6 +47,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(Routes.HEALTH)
 public class HealthController extends ApiController {
   private final MarketingService marketing;
+  private final BillingService billing;
   private final VisitService visits;
   private final SchemaService schema;
 
@@ -57,11 +59,17 @@ public class HealthController extends ApiController {
     return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
   }
 
+  /** The paid mode, and the showcase the clients dress in (`BillingService.showcase`: `siteTheme`, `ticker`). */
+  private Map<String, Object> features() {
+    Map<String, Object> out = Json.map(Fields.PAID, marketing.paidModeOn());
+    out.putAll(billing.showcase());
+    return out;
+  }
   @GetMapping
   public ResponseEntity<Object> health(HttpServletRequest request) {
     String country = Requests.country(request);
     return fresh(Fields.OK, true, Fields.COUNTRY, country, Fields.AVAILABILITY, marketing.availabilityOf(country),
-        Fields.FEATURES, Json.map(Fields.PAID, marketing.paidModeOn()));
+        Fields.FEATURES, features());
   }
 
   /**

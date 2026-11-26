@@ -17,7 +17,7 @@ import { Dialog } from '@/components/paywall/Dialog';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { PlanBadge, type PlanTone } from '@/components/paywall/PlanBadge';
-import { RemoveChildDialog } from '@/components/paywall/RemoveChildDialog';
+import { factDate, factLines } from '@/components/paywall/factLines';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { Spinner } from '@/components/ui/Spinner';
@@ -58,7 +58,6 @@ export function SubscriptionPage() {
   const [details, setDetails] = useState<BillingDetails | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [adding, setAdding] = useState(false);
-  const [removing, setRemoving] = useState(false);
   const [addingCard, setAddingCard] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [resuming, setResuming] = useState(false);
@@ -146,7 +145,7 @@ export function SubscriptionPage() {
       const gift = state!.gift;
       const facts: [string, string][] = [];
       if (gift?.children) facts.push([t('billing.now.kids'), kids(gift.children)]);
-      if (gift?.until) facts.push([t('billing.now.giftEnds'), date(gift.until)]);
+      if (gift?.until) facts.push([t('billing.now.giftEnds'), factDate(gift.until, lang)]);
       if (gift?.code) facts.push([t('billing.now.code'), gift.code]);
       // Here before paying was switched on: free for ever, and thanked for it.
       if (gift?.source === 'founder') return { tone: 'gift', name: paidName, status: 'gift', facts: [[t('billing.now.founderLabel'), t('billing.now.founder')]] };
@@ -155,13 +154,13 @@ export function SubscriptionPage() {
     if (family) {
       const facts: [string, string][] = [];
       if (plan.children) facts.push([t('billing.now.kids'), kids(plan.children)]);
-      if (price) facts.push([t('billing.now.price'), `${money(price.amount, price.currency)} ${per(plan.period)}`]);
+      if (price) facts.push([t('billing.now.price'), factLines(money(price.amount, price.currency), per(plan.period))]);
       if (plan.cancelAtPeriodEnd) {
-        if (plan.periodEnd) facts.push([t('billing.now.ends'), date(plan.periodEnd)]);
+        if (plan.periodEnd) facts.push([t('billing.now.ends'), factDate(plan.periodEnd, lang)]);
         return { tone: 'warn', name: paidName, status: 'cancelled', facts };
       }
-      if (plan.status === 'trialing' && plan.trialEnd) facts.push([t('billing.now.trialEnd'), date(plan.trialEnd)]);
-      else if (plan.periodEnd) facts.push([t('billing.now.next'), date(plan.periodEnd)]);
+      if (plan.status === 'trialing' && plan.trialEnd) facts.push([t('billing.now.trialEnd'), factDate(plan.trialEnd, lang)]);
+      else if (plan.periodEnd) facts.push([t('billing.now.next'), factDate(plan.periodEnd, lang)]);
       if (overdue) return { tone: 'alert', name: paidName, status: 'pastDue', facts };
       return { tone: 'paid', name: paidName, status: plan.status === 'trialing' ? 'trial' : 'active', facts };
     }
@@ -281,16 +280,14 @@ export function SubscriptionPage() {
             })}
           </ul>
           {extraPrice && <p className={pStyles.hint}>{t('billing.seats.extra', { price: extraPrice })}</p>}
-          <div className={pStyles.chipRow}>
-            {(plan.children ?? 0) < MAX_CHILDREN && (
+          {/* No «remove a place» button (the owner, 2026-11-26): a taken seat is removed by tapping it. */}
+          {(plan.children ?? 0) < MAX_CHILDREN && (
+            <div className={pStyles.chipRow}>
               <button type="button" className={styles.primary} onClick={() => setAdding(true)}>
                 {t('billing.seats.add')}
               </button>
-            )}
-            <button type="button" className={styles.secondary} onClick={() => setRemoving(true)}>
-              {t('billing.seats.remove')}
-            </button>
-          </div>
+            </div>
+          )}
         </section>
       )}
 
@@ -426,7 +423,6 @@ export function SubscriptionPage() {
           onDone={(next) => setState(next)}
         />
       )}
-      {removing && plan && <RemoveChildDialog plan={plan} catalog={catalog} onClose={() => setRemoving(false)} onDone={(next) => setState(next)} />}
       {addingCard && (
         <AddCardDialog
           token={token}

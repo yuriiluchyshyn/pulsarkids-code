@@ -1676,3 +1676,51 @@ a.btn {
 .shell button:not(:disabled):active {
   transform: translateY(0) scale(0.97);
 }
+
+/* ---- the showcase (`ShowcasePage`): the ticker's words, the offers, the campaigns ---- */
+.tickerPreview {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #2a1060, #7c3aed);
+  color: #facc15;
+  font-weight: 700;
+  list-style: none;
+}
+.tickerPreview li + li {
+  margin-top: 4px;
+}
+.tickerPreview b {
+  display: inline-block;
+  min-width: 2em;
+  color: #fff;
+  text-transform: uppercase;
+}
+.offerTable {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.offerTable th,
+.offerTable td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.offerTable small {
+  color: var(--soft);
+}
+.campaign {
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+.campaign[data-state='running'] {
+  border-color: #7c3aed;
+}
+.campaign[data-state='over'] {
+  opacity: 0.7;
+}

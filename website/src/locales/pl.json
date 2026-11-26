@@ -433,6 +433,10 @@
       "art": "Kolory i sztuka online dla dzieci w wieku {from}–{to} lat: nazwy kolorów i mieszanie farb w formie gry."
     }
   },
+  "ticker": {
+    "blackFriday": "BLACK FRIDAY · Zniżki do {percent}% na plan „Rodzinny” · Bez limitu 15 minut dziennie",
+    "classic": "Zniżki do {percent}% na plan „Rodzinny” · Bez limitu 15 minut dziennie"
+  },
   "pricing": {
     "eyebrow": "Cennik Pulsar Kids",
     "title": "Wszystkie gry w obu planach. Ile grać, decydujesz Ty",
@@ -483,6 +487,8 @@
     "freeDays": "{days} za darmo",
     "introFirst": "pierwszy miesiąc",
     "introThen": "potem {price} miesięcznie",
+    "introYearFirst": "pierwszy rok",
+    "introYearThen": "potem {price} rocznie",
     "includes": "Co obejmuje",
     "plus": "Wszystko z planu „{name}”, a także:"
   }

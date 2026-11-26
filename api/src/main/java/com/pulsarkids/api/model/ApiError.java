@@ -95,6 +95,19 @@ public enum ApiError {
   INVALID_DEMO_MINUTES(400, "invalid_demo_minutes"),
   INVALID_NAME(400, "invalid_name"),
   INVALID_MODE(400, "invalid_mode"),
+  /** The showcase as sent cannot be kept: an unknown theme or offer, or a field of the wrong kind. */
+  INVALID_SHOWCASE(400, "invalid_showcase"),
+  /** The ticker's own per cent is from 1 to 99 (or none — then the largest discount on offer). */
+  INVALID_DISCOUNT_PERCENT(400, "invalid_discount_percent"),
+  /** Basic is never switched off: accounts with no plan, and families leaving Family, stand on it. */
+  BASIC_REQUIRED(400, "basic_required"),
+  /** A campaign needs a name, and its end after its start. */
+  INVALID_CAMPAIGN(400, "invalid_campaign"),
+  /** Two campaigns cannot run at once (`conflict` names the other). */
+  CAMPAIGN_OVERLAP(409, "campaign_overlap"),
+  CAMPAIGN_NOT_FOUND(404, "campaign_not_found"),
+  /** The owner switched this period of Family off in the showcase: it cannot be ordered now. */
+  PERIOD_UNAVAILABLE(409, "period_unavailable"),
   INVALID_CODE(400, "invalid_code"),
   CODE_TAKEN(409, "code_taken"),
   LINK_NOT_FOUND(404, "link_not_found"),

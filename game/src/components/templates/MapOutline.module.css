@@ -163,9 +163,10 @@ g.slot path:last-child {
 }
 
 .pieceName {
-  /* Three pieces share a phone's row: a long name («Африканський берег») breaks between syllables, not out of the card. */
+  /* Three pieces share a phone's row: a long name («Африканський берег») breaks between words, never inside one
+     (the owner, 2026-11-26). */
   font-size: clamp(0.8rem, 3.3vw, 1rem);
-  hyphens: auto;
+  hyphens: manual;
   overflow-wrap: break-word;
   max-width: 100%;
   font-weight: 800;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { featureParts, featuresOf, firstView, formatPrice, freePlan, paidPlan, planName, totalOf, type Catalog, type View } from '@pulsar/plans';
+import { featureParts, featuresOf, firstView, offeredView, formatPrice, freePlan, paidPlan, planName, totalOf, type Catalog, type View } from '@pulsar/plans';
 import { ApiError, billingApi, CANCEL_REASONS, type CancelReason, type PlanState } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { blocking } from '@/core/app/busy';
@@ -22,7 +22,8 @@ function viewOf(catalog: Catalog, state: PlanState): View | null {
   const first = firstView(catalog);
   const plan = state.plan;
   if (!first || state.access !== 'family' || !plan) return first;
-  return { region: plan.region ?? first.region, period: plan.period ?? first.period, children: plan.children ?? first.children };
+  // A period the showcase switched off (`/admin/showcase`) is not shown: the other one is offered instead.
+  return offeredView(catalog, { region: plan.region ?? first.region, period: plan.period ?? first.period, children: plan.children ?? first.children });
 }
 
 /** Where the window is: the plans, or one of the steps of giving Family up, and how that ended. */

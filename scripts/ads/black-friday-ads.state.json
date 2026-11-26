@@ -1,0 +1,45 @@
+{
+  "ads": {
+    "us:scroll": {
+      "ad": "120253801749760257",
+      "placeholderCreative": "1168319635552596"
+    },
+    "us:kitchen": {
+      "ad": "120253801753990257",
+      "placeholderCreative": "1542045361092041"
+    },
+    "us:zoo": {
+      "ad": "120253801760030257",
+      "placeholderCreative": "1069888596067022"
+    },
+    "pl:scroll": {
+      "ad": "120253801766700257",
+      "placeholderCreative": "1113941194853755"
+    },
+    "pl:kitchen": {
+      "ad": "120253801772440257",
+      "placeholderCreative": "1020750373707654"
+    },
+    "pl:zoo": {
+      "ad": "120253801781470257",
+      "placeholderCreative": "1128532899794078"
+    },
+    "ua:scroll": {
+      "ad": "120253801792420257",
+      "placeholderCreative": "2694764254304032"
+    },
+    "ua:kitchen": {
+      "ad": "120253801796240257",
+      "placeholderCreative": "1137412152417768"
+    },
+    "ua:zoo": {
+      "ad": "120253801799120257",
+      "placeholderCreative": "2193743661533407"
+    }
+  },
+  "media": {
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/scroll-xmas-happy/frames/placeholder.jpg": "bb876c79755b50d826077d09636e1dd7",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/kitchen-xmas/frames/placeholder.jpg": "9a8fc3320340146831a8201da43b546d",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/zoo-trip-kling/frames/placeholder.jpg": "fb53cab12ea2ed3b53c468c5026d50d0"
+  }
+}

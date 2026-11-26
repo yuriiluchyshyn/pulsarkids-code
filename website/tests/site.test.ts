@@ -251,7 +251,8 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   for (const lang of SITE_LANGS) {
     const page = renderPricingPage(pricingTemplate, lang, URLS, PLANS, dictionaries);
     // (The words handed to the window's script keep their holes: it fills them from Stripe in the browser.)
-    const drawn = page.replace(/<script type="application\/json" id="pricing-words">[\s\S]*?<\/script>/, '');
+    // So do the words of the season's ribbon: its `{percent}` is the API's (`src/scripts/ticker.ts`).
+    const drawn = page.replace(/<script type="application\/json" id="pricing-words">[\s\S]*?<\/script>/, '').replace(/<div class="promo-ticker"[^>]*><\/div>/, '');
     assert.ok(!drawn.includes('{{') && !/undefined|NaN|\[object|\{\w+\}/.test(drawn), `${lang}: every key and hole is filled`);
     assert.ok(page.includes(`<html lang="${lang}">`) && page.includes(`rel="canonical" href="__SITE_URL__/${sitePath(lang)}${PRICING_SLUG}"`));
     for (const other of SITE_LANGS) assert.ok(page.includes(`hreflang="${other}" href="${URLS.site}/${sitePath(other)}${PRICING_SLUG}"`), `${lang}: names its ${other} page`);
@@ -369,3 +370,29 @@ test('nothing is fetched from another company’s servers when the page opens', 
   }
 });
 
+
+test('the season (Black Friday): the month −50 %, the year −46 % against twelve months, the ribbon on every page; one period — no switch', () => {
+  const words = dictionaries.uk.pricing as Words;
+  const paid = PLANS.plans.find((plan) => plan.kind === 'paid')!;
+  const season: Catalog = {
+    ...PLANS,
+    plans: PLANS.plans.map((plan) => (plan === paid ? { ...plan, intro: { month: { percent: 50, months: 1, promo: true }, year: { percent: 35, months: null, promo: true } } } : plan)),
+  };
+  const view = { region: 'PL', period: 'year' as const, children: 3 };
+  const html = renderPlans(season, view, 'uk', words);
+  assert.ok(html.includes('data-period-pick="month"') && html.includes('−50%') && html.includes('−46%'), 'the switch carries both pills');
+  assert.ok(html.includes(formatPrice(12999, 'PLN', 'uk')), 'the first year with its −35 %');
+  // Everyday the month has no pill, and the year saves what it always does.
+  const everyday = renderPlans(PLANS, view, 'uk', words);
+  assert.ok(!everyday.includes('−50%') && everyday.includes('−17%'));
+  // The showcase switched the month off: no switch, the card shows the year.
+  const yearOnly: Catalog = { ...season, plans: season.plans.map((plan) => (plan.kind === 'paid' ? { ...plan, prices: plan.prices.filter((price) => price.period === 'year') } : plan)) };
+  const single = renderPlans(yearOnly, firstView(yearOnly)!, 'uk', words);
+  assert.ok(!single.includes('data-period-pick'), 'one period — nothing to switch');
+  // The ribbon's words in every language, each with the per cent the API fills in; on every page, hidden until it says so.
+  for (const lang of SITE_LANGS) {
+    const ticker = dictionaries[lang].ticker as Record<string, string>;
+    assert.ok(ticker.blackFriday.includes('{percent}%') && ticker.classic.includes('{percent}%'), `${lang}: the ribbon says the per cent`);
+  }
+  for (const page of [template, gamesTemplate, legalTemplate, pricingTemplate]) assert.ok(page.includes('data-promo-ticker hidden'), 'every page has the ribbon, hidden');
+});

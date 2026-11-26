@@ -1283,8 +1283,14 @@
       },
       "introFirst": "for the first month",
       "introThen": "then {price} per month",
+      "introYearFirst": "for the first year",
+      "introYearThen": "then {price} per year",
       "includes": "What's included",
       "plus": "Everything in {name}, plus:"
+    },
+    "ticker": {
+      "black_friday": "BLACK FRIDAY · Up to {percent}% off the Family plan · No 15-minute daily cap",
+      "classic": "Up to {percent}% off the Family plan · No 15-minute daily cap"
     },
     "days": {
       "one": "{count} day",
@@ -1549,7 +1555,7 @@
       "commentPlaceholder": "Tell us in a few words (optional)",
       "stay": "Changed my mind",
       "next": "Next",
-      "nowTitle": "The {name} plan ends right away — the {free} plan takes over",
+      "nowTitle": "The {name} plan ends right away — the {free} plan takes over",
       "nowTrial": "Your trial ends now instead of on {date}. Nothing is charged.",
       "noRefund": "The days left until {date} are not refunded: the subscription ends the moment it is cancelled.",
       "noRefundPlain": "The days left of the paid period are not refunded: the subscription ends the moment it is cancelled.",

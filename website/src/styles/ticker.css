@@ -1,0 +1,83 @@
+/* The season's ribbon over the header (`src/scripts/ticker.ts`), and Black Friday's look of the plans. */
+.promo-ticker {
+  position: relative;
+  z-index: 5;
+  overflow: hidden;
+  padding: 8px 0;
+  background: linear-gradient(90deg, #2a1060, #7c3aed 50%, #2a1060);
+  color: #facc15;
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.promo-ticker[hidden] {
+  display: none;
+}
+
+/* What a screen reader reads; seen only when the ribbon stands still. */
+.promo-ticker-still {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.promo-ticker-run {
+  display: flex;
+  width: max-content;
+  animation: promo-ticker-run 24s linear infinite;
+}
+
+.promo-ticker-run span {
+  padding-right: 4em;
+}
+
+@keyframes promo-ticker-run {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-ticker-run {
+    display: none;
+  }
+  .promo-ticker-still {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0 16px;
+    clip: auto;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+/* Black Friday: the paid card a dark cosmos with a gold and violet edge, its pills bright gold. */
+:root[data-theme='black-friday'] .plan-pro {
+  border: 2px solid #facc15;
+  background: radial-gradient(120% 90% at 50% 0%, #3b1a7a 0%, #160a33 70%);
+  color: #f5f3ff;
+  box-shadow: 0 0 0 1px #7c3aed, 0 10px 30px rgba(124, 58, 237, 0.35);
+}
+
+:root[data-theme='black-friday'] .plan-pro .plan-for,
+:root[data-theme='black-friday'] .plan-pro .price-real,
+:root[data-theme='black-friday'] .plan-pro .plan-features span {
+  color: #ddd6fe;
+}
+
+:root[data-theme='black-friday'] .seg .save,
+:root[data-theme='black-friday'] .save-pill,
+:root[data-theme='black-friday'] .plan-pro .plan-badge {
+  background: #facc15;
+  color: #2a1060;
+  font-weight: 800;
+}

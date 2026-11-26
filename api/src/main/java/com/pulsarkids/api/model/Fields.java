@@ -378,4 +378,24 @@ public final class Fields {
   public static final String WEBHOOK = "webhook";
   public static final String CHARGES = "charges";
   public static final String STRIPE_MODE = "stripeMode";
+  // The showcase: its theme, its ticker, what each period of Family offers, and the campaigns that switch them by time.
+  public static final String SHOWCASE = "showcase";
+  public static final String SITE_THEME = "siteTheme";
+  public static final String THEME = "theme";
+  public static final String TICKER = "ticker";
+  public static final String DISCOUNT_PERCENT = "discountPercent";
+  public static final String AUTO_DISCOUNT_PERCENT = "autoDiscountPercent";
+  public static final String BASE = "base";
+  public static final String BASIC = "basic";
+  public static final String CAMPAIGNS = "campaigns";
+  public static final String CAMPAIGN_ID = "campaignId";
+  public static final String STARTS_AT = "startsAt";
+  public static final String ENDS_AT = "endsAt";
+  public static final String NOW = "now";
+  public static final String MONTH = "month";
+  public static final String YEAR = "year";
+  public static final String STANDARD = "standard";
+  public static final String CONFLICT = "conflict";
+  public static final String STOREFRONT = "storefront";
+  public static final String CATALOG = "catalog";
 }

@@ -1,0 +1,57 @@
+{
+  "campaign": "120253800976370257",
+  "videoRoot": "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads",
+  "cta": "LEARN_MORE",
+  "videos": {
+    "scroll": {
+      "title": "Scroll Xmas happy",
+      "file": "scroll-xmas-happy/cuts/scroll-xmas-happy-{lang}.mp4",
+      "placeholder": "scroll-xmas-happy/frames/placeholder.jpg"
+    },
+    "kitchen": {
+      "title": "Kitchen Xmas",
+      "file": "kitchen-xmas/cuts/kitchen-xmas-{lang}.mp4",
+      "placeholder": "kitchen-xmas/frames/placeholder.jpg"
+    },
+    "zoo": {
+      "title": "Zoo trip Kling",
+      "file": "zoo-trip-kling/cuts/zoo-01-08-kling-{lang}.mp4",
+      "inMeta": {
+        "en": "1655419669467452"
+      },
+      "placeholder": "zoo-trip-kling/frames/placeholder.jpg"
+    }
+  },
+  "markets": {
+    "us": {
+      "adset": "120253800976610257",
+      "lang": "en",
+      "instagram": "17841471945024257",
+      "link": "https://pulsarkids.com/parents/parent-login?signup=1&lang=en",
+      "message": "Black Friday weekend at Pulsar Kids: up to 50% off the Family plan, through Sunday. Learning games for kids 4–10, right in the browser: math, language, logic and more as a space adventure. A mistake gets a friendly hint, and you set the play time. Create a parent account and start playing.",
+      "headline": "Black Friday: up to 50% off",
+      "description": "Ages 4–10 · offer ends Sunday",
+      "page": "1408039472387465"
+    },
+    "pl": {
+      "adset": "120253800977220257",
+      "lang": "pl",
+      "instagram": "17841414719673903",
+      "link": "https://pulsarkids.com/parents/parent-login?signup=1&lang=pl",
+      "message": "Black Friday w Pulsar Kids: do −50% na plan Family, do niedzieli. Gry edukacyjne dla dzieci 4–10 lat, prosto w przeglądarce: matematyka, język, logika i więcej jako kosmiczna przygoda. Błąd to przyjazna podpowiedź, a czas gry ustalasz Ty. Załóż konto rodzica i zacznij grę.",
+      "headline": "Black Friday: do −50%",
+      "description": "4–10 lat · do niedzieli",
+      "page": "1355888407616094"
+    },
+    "ua": {
+      "adset": "120253800977630257",
+      "lang": "uk",
+      "instagram": "17841457968193958",
+      "link": "https://pulsarkids.com/parents/parent-login?signup=1&lang=uk",
+      "message": "Black Friday у Pulsar Kids: до −50 % на план Family, до неділі. Навчальні ігри для дітей 4–10 років просто в браузері: математика, мова, логіка та інше як космічна пригода. Помилка — це дружня підказка, а час гри встановлюєте ви. Створіть батьківський акаунт і почніть гру.",
+      "headline": "Black Friday: до −50 %",
+      "description": "4–10 років · до неділі",
+      "page": "1476861398833449"
+    }
+  }
+}

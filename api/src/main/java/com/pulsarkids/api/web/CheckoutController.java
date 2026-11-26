@@ -16,6 +16,7 @@ import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.ConsentService;
 import com.pulsarkids.api.service.MarketingService;
+import com.pulsarkids.api.service.ShowcaseService;
 import com.pulsarkids.api.service.SubscriptionService;
 import com.stripe.exception.StripeException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -65,6 +66,7 @@ public class CheckoutController extends ApiController {
   private final MarketingService marketing;
   private final SubscriptionService subscriptions;
   private final ConsentService consents;
+  private final ShowcaseService showcase;
 
   static Auth.User requireParent(HttpServletRequest request) {
     Auth.User user = Requests.requireUser(request);
@@ -99,7 +101,9 @@ public class CheckoutController extends ApiController {
       if (regionId == null) regionId = view.regions().stream().filter(Catalog.Region::fallback).map(Catalog.Region::id).findFirst().orElse(null);
       String promo = Json.text(Json.at(body, Fields.PROMO));
       int children = (int) Json.intOf(rawChildren);
-      Catalog.OrderResult result = Catalog.order(view, planId, regionId, period, children);
+      // A new subscription is offered as the showcase offers its period now: switched off — refused; on promotion — the season's coupon.
+      Catalog.OrderResult result = Catalog.order(view, planId, regionId, period, children, showcase.active().storefront().of(period));
+      if (result.refusal() == Catalog.Refusal.PERIOD_OFF) throw new HttpError(ApiError.PERIOD_UNAVAILABLE);
       if (result.refusal() == Catalog.Refusal.BAD_CHILDREN) throw new HttpError(ApiError.INVALID_CHILDREN);
       if (result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);
       Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), messages.lang());

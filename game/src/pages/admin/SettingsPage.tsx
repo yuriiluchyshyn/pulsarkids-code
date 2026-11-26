@@ -5,6 +5,7 @@ import { siteOrigin } from './links';
 import { Route, Routes } from 'react-router-dom';
 import { SpeechPage } from './SpeechPage';
 import { AvailabilityPage } from './AvailabilityPage';
+import { ShowcasePage, ShowcaseStyle } from './ShowcasePage';
 import { Tabs } from './Table';
 import styles from './Admin.module.css';
 
@@ -235,7 +236,7 @@ function StripeStatus({ adminKey }: { adminKey: string }) {
 
 /**
  * `/admin/settings` — the main settings, kept in the database (`wk_settings`): the paid mode (one switch for
- * everything about paying) and the connection to Stripe. The trial game's length, its voice and the stress tester
+ * everything about paying), the look of the site and the paywall (`ShowcaseStyle`) and the connection to Stripe. The trial game's length, its voice and the stress tester
  * were removed on 2026-11-26 (the owner): no guest plays since 2026-11-24.
  */
 function MainSettings({ adminKey }: { adminKey: string }) {
@@ -266,6 +267,7 @@ function MainSettings({ adminKey }: { adminKey: string }) {
       {settings && (
         <section className={styles.gamesSection}>
           <BillingSwitch adminKey={adminKey} settings={settings} onSaved={setSettings} />
+          <ShowcaseStyle adminKey={adminKey} />
         </section>
       )}
 
@@ -280,11 +282,13 @@ const TABS = [
   { to: '/admin/settings', label: '⚙️ Основне' },
   { to: '/admin/settings/speech', label: '🗣️ Google Speech' },
   { to: '/admin/settings/availability', label: '🌍 Доступність' },
+  { to: '/admin/settings/showcase', label: '🏷️ Вітрина та офери' },
 ];
 
 /**
  * `/admin/settings/*` — everything the owner sets for the whole product, a tab
- * each: the main settings (paying and Stripe), the Google Speech keys, what is offered where.
+ * each: the main settings (paying, the look, Stripe), the Google Speech keys, what is offered where, the showcase
+ * (what each period of Family offers, and the campaigns that switch it by time).
  */
 export function SettingsPage({ adminKey }: { adminKey: string }) {
   return (
@@ -294,6 +298,7 @@ export function SettingsPage({ adminKey }: { adminKey: string }) {
         <Route index element={<MainSettings adminKey={adminKey} />} />
         <Route path="speech" element={<SpeechPage adminKey={adminKey} />} />
         <Route path="availability" element={<AvailabilityPage adminKey={adminKey} />} />
+        <Route path="showcase" element={<ShowcasePage adminKey={adminKey} />} />
       </Routes>
     </>
   );

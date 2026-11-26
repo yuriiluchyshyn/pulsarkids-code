@@ -427,6 +427,10 @@
       "art": "Online colour and art games for kids aged {from}–{to}: naming colours and mixing paints, all as a game."
     }
   },
+  "ticker": {
+    "blackFriday": "BLACK FRIDAY · Up to {percent}% off the Family plan · No 15-minute daily cap",
+    "classic": "Up to {percent}% off the Family plan · No 15-minute daily cap"
+  },
   "pricing": {
     "eyebrow": "Pulsar Kids pricing",
     "title": "Every game in both plans. You decide how long they play",
@@ -471,6 +475,8 @@
     "freeDays": "{days} free",
     "introFirst": "for the first month",
     "introThen": "then {price} per month",
+    "introYearFirst": "for the first year",
+    "introYearThen": "then {price} per year",
     "includes": "What's included",
     "plus": "Everything in {name}, plus:"
   }

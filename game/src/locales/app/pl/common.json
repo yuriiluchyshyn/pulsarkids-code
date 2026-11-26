@@ -1341,8 +1341,14 @@
       },
       "introFirst": "pierwszy miesiąc",
       "introThen": "potem {price} miesięcznie",
+      "introYearFirst": "pierwszy rok",
+      "introYearThen": "potem {price} rocznie",
       "includes": "Co obejmuje",
       "plus": "Wszystko z planu „{name}”, a także:"
+    },
+    "ticker": {
+      "black_friday": "BLACK FRIDAY · Zniżki do {percent}% na plan „Rodzinny” · Bez limitu 15 minut dziennie",
+      "classic": "Zniżki do {percent}% na plan „Rodzinny” · Bez limitu 15 minut dziennie"
     },
     "days": {
       "one": "{count} dzień",
@@ -1611,7 +1617,7 @@
       "commentPlaceholder": "Napisz kilka słów (opcjonalnie)",
       "stay": "Jednak zostaję",
       "next": "Dalej",
-      "nowTitle": "Plan {name} zakończy się od razu — dalej działa plan {free}",
+      "nowTitle": "Plan {name} zakończy się od razu — dalej działa plan {free}",
       "nowTrial": "Okres próbny skończy się teraz, a nie {date}. Nic nie zostanie pobrane.",
       "noRefund": "Za dni pozostałe do {date} nie zwracamy pieniędzy: subskrypcja kończy się w chwili anulowania.",
       "noRefundPlain": "Za dni pozostałe w opłaconym okresie nie zwracamy pieniędzy: subskrypcja kończy się w chwili anulowania.",

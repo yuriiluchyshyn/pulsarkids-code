@@ -11,6 +11,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Routes {
   public static final String ADMIN_BILLING = "/api/admin/billing";
+  /** The showcase: GET / PUT { base?, campaigns? }; under it `SHOWCASE_END` — a campaign ended now. */
+  public static final String ADMIN_SHOWCASE = "/api/admin/showcase";
+  public static final String SHOWCASE_END = "/end";
   public static final String ADMIN_FEEDBACK = "/api/admin/feedback";
   public static final String ADMIN_SPEECH = "/api/admin/speech";
   public static final String ADMIN_USERS = "/api/admin/users";

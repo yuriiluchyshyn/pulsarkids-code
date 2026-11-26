@@ -88,7 +88,6 @@ export function AddCardDialog({ token, first, onClose, onDone }: {
         {/* Mounted out of sight until Stripe's field is ready, so the window shows one wait, not an empty box. */}
         <div ref={fieldRef} className={loading ? `${styles.stripeField} ${styles.fieldLoading}` : styles.stripeField} />
         {error && <p className={styles.error}>{error}</p>}
-        <p className={styles.dialogText}>{t('billing.card.note')}</p>
         <div className={styles.dialogActions}>
           <button type="button" className={styles.secondary} disabled={saving} onClick={onClose}>
             {t('billing.dialog.cancel')}

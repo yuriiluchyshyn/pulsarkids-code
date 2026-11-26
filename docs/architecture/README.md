@@ -27,6 +27,7 @@
 | [`docs-sync.md`](docs-sync.md) | Документи ↔ Google Диск ↔ Gemini: `docs-gemini-notebook.md` і `skills-gemini-notebook.md` (зібрані джерела, частини `_2`…), дзеркало `docs/` на Диску, затверджене в Gemini → `docs/inbox/`; `scripts/docs-notebook.mjs`, `scripts/docs-sync.mjs` |
 | [`account-erasure.md`](account-erasure.md) | Видалення акаунта: сім кроків (Stripe, Auth0, розсилки, база), стан читається наново, майстер в адмінці з повтором і ручними кроками, `eraseAll` для батьків |
 | [`promo-codes.md`](promo-codes.md) | Промокоди й посилання партнерів — це промокоди Stripe (у нашій базі кодів немає; використання рахує Stripe) |
+| [`showcase-themes-and-offers.md`](showcase-themes-and-offers.md) | Вітрина: тема Classic / Black Friday, стрічка «Знижки до N %», офер кожного періоду Family (вимкнено / звичайний / акційний купон Stripe), розклад акцій за київським часом; у базі лише вибір |
 
 Технічні рішення — по документу на тему (`<тема>.md`), опис **як є зараз** у коді. Нове рішення → новий документ і рядок у таблиці вище; зміна рішення → оновлення його документа. Детальні документи коду лежать у трьох папках: `api-code-implementation/`, `game-code-implementation/`, `website-code-implementation/` (таблиця нижче).
 

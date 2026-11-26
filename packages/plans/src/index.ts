@@ -41,8 +41,12 @@ export interface CatalogPlan {
   badge: Record<string, string | null>;
   features: Record<string, string[]>;
   facts: { dailyMinutes?: number; trialDays?: number; childrenIncluded?: number };
-  /** The discount a NEW subscription of a period starts with (a Stripe coupon, `intro_coupon_<period>`): the first month −30 %. */
-  intro?: Partial<Record<Period, { percent: number; months: number | null }>>;
+  /**
+   * The discount a NEW subscription of a period starts with, as the showcase offers the period now (a Stripe coupon:
+   * `intro_coupon_<period>` — the first month −30 %; `promo: true` — the season's `promo_coupon_<period>`, Black
+   * Friday's first month −50 % or first year −35 %). `months: null` — the first payment of the period.
+   */
+  intro?: Partial<Record<Period, { percent: number; months: number | null; promo?: boolean }>>;
   /**
    * The discount offered once to a family about to cancel a subscription of a period, instead of cancelling
    * (`retention_coupon_<period>`): the next month −25 %, the next year −20 %.
@@ -52,13 +56,34 @@ export interface CatalogPlan {
   extraChild: CatalogPrice[];
 }
 
+/** How the site and the paywall are dressed now (`/admin/showcase`): `classic` or a season's theme. */
+export type SiteTheme = 'classic' | 'black_friday';
+/** What the showcase offers of a period of Family: nothing, the everyday start discount, or the season's. */
+export type OfferChoice = 'off' | 'standard' | 'promo';
+/** The ticker over the site's header and atop the paywall: «up to N % off» — shown only when `enabled`. */
+export interface Ticker {
+  enabled: boolean;
+  /** The per cent it says: the owner's own, else `autoDiscountPercent`. */
+  discountPercent: number | null;
+  /** The largest discount the season offers (the month's coupon, or what the year saves against twelve months). */
+  autoDiscountPercent: number;
+}
+/** The showcase the API serves with the plans, and in `features` of `/api/health`, `/api/state`, `/api/site/visitor`. */
+export interface ShowcaseState {
+  siteTheme: SiteTheme;
+  ticker: Ticker;
+  month?: OfferChoice;
+  year?: OfferChoice;
+}
 /** What `GET /api/billing/plans` answers. */
 export interface Catalog {
   country: string | null;
   /** The visitor's region, by their country; null when the country is not known. */
   region: string | null;
   regions: CatalogRegion[];
+  /** The plans as the showcase offers them now: a period switched off has no prices. */
   plans: CatalogPlan[];
+  showcase?: ShowcaseState;
 }
 
 /** What is chosen: whose prices, the period, and how many children. */
@@ -112,9 +137,22 @@ export function visitorRegion(catalog: Catalog): string | null {
   return catalog.region ?? (catalog.regions.find((region) => region.fallback) ?? catalog.regions[0])?.id ?? null;
 }
 
-/** A first choice in `region`: yearly, the children the plan includes. */
+/**
+ * The periods of the paid plan a family can take in `region` now, yearly first — the showcase may switch one off
+ * (`/admin/showcase`); with one left the switch of periods is not drawn.
+ */
+export function periodsOf(catalog: Catalog, region: string): Period[] {
+  const plan = paidPlan(catalog);
+  return PERIODS.filter((period) => !!plan && !!priceOf(plan.prices, region, period));
+}
+/** A first choice in `region`: yearly (or the one period offered), the children the plan includes. */
 export function viewIn(catalog: Catalog, region: string | null): View | null {
-  return region ? { region, period: 'year', children: childrenIncluded(catalog) } : null;
+  return region ? { region, period: periodsOf(catalog, region)[0] ?? 'year', children: childrenIncluded(catalog) } : null;
+}
+/** `view` with its period moved to one the paid plan has now, when the showcase switched the chosen one off. */
+export function offeredView(catalog: Catalog, view: View): View {
+  const periods = periodsOf(catalog, view.region);
+  return periods.length && !periods.includes(view.period) ? { ...view, period: periods[0] } : view;
 }
 
 /** What is chosen first: the visitor's region by their geolocation (`visitorRegion`), yearly, the children the plan includes. */
@@ -177,6 +215,59 @@ export function featureParts(line: string): [string, string] {
   return [line.slice(0, cut.index), detail.charAt(0).toUpperCase() + detail.slice(1)];
 }
 
+/**
+ * What the year's pill says, in whole per cent: the year against twelve months of the monthly price — for a newcomer
+ * with the year's start discount taken off first (Black Friday: −35 % on the first year → −46 %, Ukraine −45 %), as
+ * Stripe rounds the minor units. Null without both prices or when it saves nothing.
+ */
+export function yearBadge(plan: CatalogPlan, region: string, newcomer = true): number | null {
+  const month = priceOf(plan.prices, region, 'month');
+  const year = priceOf(plan.prices, region, 'year');
+  if (!month || !year) return null;
+  const off = newcomer ? plan.intro?.year?.percent ?? 0 : 0;
+  const paid = afterCoupon(year.amount, off);
+  const saving = Math.round((1 - paid / (month.amount * 12)) * 100);
+  return saving > 0 ? saving : null;
+}
+/**
+ * The largest discount the season offers, in whole per cent — what «up to N %» says when the owner wrote no number of
+ * their own (`/admin/showcase`): the month's season coupon as it is, the year as `yearBadge` in the region where it is
+ * most. Only periods on promotion count (`intro.<period>.promo`); 0 when none is. The API works out the same
+ * (`Catalog.promoPercent`) for the ticker it serves.
+ */
+export function maxPromoDiscountPercent(catalog: Catalog): number {
+  const plan = paidPlan(catalog);
+  if (!plan) return 0;
+  let best = plan.intro?.month?.promo ? Math.round(plan.intro.month.percent) : 0;
+  if (plan.intro?.year?.promo) for (const region of catalog.regions) best = Math.max(best, yearBadge(plan, region.id) ?? 0);
+  return best;
+}
+/** Each period's two coupons as Stripe has them — the admin panel's `offers` of `GET /api/admin/showcase`. */
+export type Offers = Record<Period, Record<'standard' | 'promo', { id: string; percent: number; months: number | null } | null>>;
+/**
+ * The catalogue as a showcase of `choice` would offer it — the admin panel's preview before saving: the periods
+ * switched off without prices, each period's start discount the one chosen (the season's falls back to the everyday
+ * one when Stripe has none), as the API does it (`Catalog.offered`).
+ */
+export function offeredCatalog(catalog: Catalog, offers: Offers, choice: Record<Period, OfferChoice>): Catalog {
+  const plans = catalog.plans.map((plan) => {
+    if (plan.kind !== 'paid') return plan;
+    const intro: NonNullable<CatalogPlan['intro']> = {};
+    for (const period of PERIODS) {
+      if (choice[period] === 'off') continue;
+      const promo = choice[period] === 'promo' ? offers[period]?.promo : null;
+      const coupon = promo ?? offers[period]?.standard;
+      if (coupon) intro[period] = { percent: coupon.percent, months: coupon.months, promo: !!promo };
+    }
+    const kept = (prices: CatalogPrice[]) => prices.filter((price) => choice[price.period] !== 'off');
+    return { ...plan, intro, prices: kept(plan.prices), extraChild: kept(plan.extraChild) };
+  });
+  return { ...catalog, plans };
+}
+/** «up to {percent}%»: the ticker's per cent, or null when it is not to be shown. */
+export function tickerPercent(showcase: ShowcaseState | null | undefined): number | null {
+  return showcase?.ticker?.enabled && showcase.ticker.discountPercent ? showcase.ticker.discountPercent : null;
+}
 /** A year against twelve months of the same choice: the twelve, and what the year saves in per cent (0 — nothing). */
 export function yearAgainstMonths(catalog: Catalog, view: View): { full: number; saving: number } | null {
   const year = totalOf(catalog, { ...view, period: 'year' });
@@ -195,5 +286,12 @@ export function introOf(catalog: Catalog, view: View): { percent: number; months
   const intro = paidPlan(catalog)?.intro?.[view.period];
   const base = baseOf(catalog, view);
   if (!intro || !base || !(intro.percent > 0)) return null;
-  return { percent: Math.round(intro.percent), months: intro.months, amount: Math.round(base.amount * (1 - intro.percent / 100)), currency: base.currency };
+  return { percent: Math.round(intro.percent), months: intro.months, amount: afterCoupon(base.amount, intro.percent), currency: base.currency };
+}
+/**
+ * What is paid once a coupon of `percent` is off `amount` (minor units), as Stripe counts it: the discount rounded to
+ * a whole minor unit, then taken away — 19,99 zł −50 % is 9,99 zł, $4.99 −50 % is $2.49.
+ */
+export function afterCoupon(amount: number, percent: number): number {
+  return amount - Math.round((amount * percent) / 100);
 }

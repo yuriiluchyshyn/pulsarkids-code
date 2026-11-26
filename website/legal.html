@@ -61,6 +61,8 @@
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body data-api="__API_URL__/api/site">
+    <!-- The season's ribbon over the header (`/admin/showcase`, src/scripts/ticker.ts): shown only while the API says so. -->
+    <div class="promo-ticker" data-promo-ticker hidden data-text-black-friday="{{ticker.blackFriday}}" data-text-classic="{{ticker.classic}}"></div>
     <div class="sky" aria-hidden="true"><i></i><i></i></div>
     <header data-page="legal">
       <div class="wrap bar">

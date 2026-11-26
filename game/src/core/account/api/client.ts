@@ -12,7 +12,7 @@ import type { VisitVia } from '@pulsar/platform';
 import type { MetaIds, SignupSource } from '@/core/app/attribution';
 import type { LangCode } from '@/core/language';
 
-import type { Catalog, Period } from '@pulsar/plans';
+import type { Catalog, CatalogPlan, CatalogRegion, OfferChoice, Offers, Period, ShowcaseState, SiteTheme, Ticker } from '@pulsar/plans';
 import { blocking } from '@/core/app/busy';
 
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
@@ -223,7 +223,7 @@ export const api = {
   /** Load the signed-in user's saved state (`state` is `null` when empty). */
   getState<T>(token: string) {
     // The device's time zone says which day it is for the child: a new day starts with a full tank.
-    return request<{ state: T | null; features?: { cloudTts?: boolean; /** The paid mode (`/admin/settings`): off — the game shows nothing of paying. */ paid?: boolean }; limits?: PlanLimits }>(`/api/state?tz_offset_min=${new Date().getTimezoneOffset()}`, { token });
+    return request<{ state: T | null; features?: { cloudTts?: boolean; /** The paid mode (`/admin/settings`): off — the game shows nothing of paying. */ paid?: boolean } & Partial<ShowcaseState>; limits?: PlanLimits }>(`/api/state?tz_offset_min=${new Date().getTimezoneOffset()}`, { token });
   },
 
   /** One phrase from the natural cloud voice, as base64 MP3. */
@@ -555,6 +555,36 @@ export interface StripeSideStatus {
 }
 
 /** `GET /api/admin/billing`: the chosen side (its status at the top level) and both sides. */
+/** What the showcase looks like and offers (`/admin/showcase`, `core/Showcase` on the API). */
+export interface ShowcaseStorefront {
+  theme: SiteTheme;
+  ticker: boolean;
+  /** The ticker's own per cent (1–99); null — the largest discount on offer. */
+  discountPercent: number | null;
+  month: OfferChoice;
+  year: OfferChoice;
+}
+/** A campaign: the storefront that holds from `startsAt` until `endsAt` (ISO instants); a new one has no `id`. */
+export interface ShowcaseCampaign extends ShowcaseStorefront {
+  id?: string;
+  name: string;
+  startsAt: string;
+  endsAt: string;
+}
+/** `GET /api/admin/showcase`. */
+export interface AdminShowcase {
+  base: ShowcaseStorefront;
+  campaigns: ShowcaseCampaign[];
+  active: { campaignId: string | null; storefront: ShowcaseStorefront };
+  now: string;
+  /** Each period's two coupons as Stripe has them; missing without Stripe. */
+  offers?: Offers;
+  /** The plans as Stripe has them with nothing switched off — for the preview. */
+  catalog?: { regions: CatalogRegion[]; plans: CatalogPlan[] };
+  siteTheme: SiteTheme;
+  ticker: Ticker;
+}
+
 export interface BillingStatus extends StripeSideStatus {
   mode?: StripeMode;
   modes?: Record<StripeMode, StripeSideStatus>;
@@ -700,6 +730,18 @@ export const adminApi = {
     return request<{ settings: ProductSettings }>('/api/admin/users?part=settings', { method: 'PUT', adminKey, body: change });
   },
 
+  /** The showcase: the base storefront, the campaigns, what holds now, the coupons and the plans for the preview. */
+  getShowcase(adminKey: string) {
+    return request<AdminShowcase>('/api/admin/showcase', { adminKey });
+  },
+  /** Keep the base and/or the campaigns (each, when sent, replaces what is kept). */
+  saveShowcase(adminKey: string, change: { base?: ShowcaseStorefront; campaigns?: ShowcaseCampaign[] }) {
+    return request<AdminShowcase>('/api/admin/showcase', { method: 'PUT', adminKey, body: change, blocking: true });
+  },
+  /** End a running campaign now (one not begun yet is taken away). */
+  endCampaign(adminKey: string, id: string) {
+    return request<AdminShowcase>('/api/admin/showcase/end', { method: 'POST', adminKey, body: { id }, blocking: true });
+  },
   /** The connection to Stripe: the mode, the account the key opens, which prices of the catalogue it has. */
   billingStatus(adminKey: string) {
     return request<BillingStatus>('/api/admin/billing', { adminKey });

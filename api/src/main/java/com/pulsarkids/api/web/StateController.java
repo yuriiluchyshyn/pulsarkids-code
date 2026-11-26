@@ -8,11 +8,13 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.AccountErasureService;
 import com.pulsarkids.api.service.AccountService;
+import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.service.SpeechService;
 import com.pulsarkids.api.service.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -40,7 +42,14 @@ public class StateController extends ApiController {
   private final SchemaService schema;
   private final SubscriptionService subscriptions;
   private final AccountErasureService erasure;
+  private final BillingService billing;
 
+  /** What the account has switched on, the paid mode, and the showcase the cabinet dresses in (`BillingService.showcase`). */
+  private Map<String, Object> features(int parentId) {
+    Map<String, Object> out = Json.map(Fields.CLOUD_TTS, speech.configOf(parentId).enabled(), Fields.PAID, marketing.paidModeOn());
+    out.putAll(billing.showcase());
+    return out;
+  }
   @GetMapping
   public ResponseEntity<Object> load(HttpServletRequest request, @RequestParam(name = Fields.TZ_OFFSET_MIN, required = false) String tzOffsetMin) {
     Auth.User user = Requests.requireUser(request);
@@ -50,7 +59,7 @@ public class StateController extends ApiController {
     // `features` tells the client what the account has switched on — never
     // the credentials themselves — and whether the paid mode is on (off: the game shows nothing of paying).
     return ok(Fields.STATE, accounts.getState((int) user.id(), ScreenTime.clampTzOffset(Json.number(tzOffsetMin))),
-        Fields.FEATURES, Json.map(Fields.CLOUD_TTS, speech.configOf((int) user.id()).enabled(), Fields.PAID, marketing.paidModeOn()),
+        Fields.FEATURES, features((int) user.id()),
         // The plan's room for children, and whether the children are paused for want of it.
         Fields.LIMITS, subscriptions.limitsOf((int) user.id()));
   }

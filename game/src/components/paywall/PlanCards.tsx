@@ -11,9 +11,10 @@ import {
   freePlan,
   isChildrenLine,
   paidPlan,
+  periodsOf,
   planName,
   totalOf,
-  yearSaving,
+  yearBadge,
   type Catalog,
   type CatalogPlan,
   type Period,
@@ -32,6 +33,10 @@ import styles from './Paywall.module.css';
  * says so on a button that does nothing. A parent on Family (the cabinet's
  * «Змінити план») sees the other period offered on its card, and no children
  * to pick — those are added and removed on the subscription's page.
+ *
+ * What is offered is the showcase's (`/admin/showcase`): a period switched off has no prices and with one period
+ * left there is no switch; a period on promotion (Black Friday) carries its pill — the month its −50 %, the year what
+ * it saves with its −35 % against twelve months (−46 %).
  */
 export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, onFree, onPaid }: {
   catalog: Catalog;
@@ -48,22 +53,27 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   const lang = useLang();
   const paid = paidPlan(catalog);
   const free = freePlan(catalog);
-  const saving = paid ? yearSaving(paid, view.region) : null;
   const hasPaid = access === 'family' || access === 'gift';
+  const saving = paid ? yearBadge(paid, view.region, !hasPaid) : null;
+  // The month carries a pill only on promotion — everyday it has none (the owner, 2026-11-24).
+  const monthPromo = paid?.intro?.month?.promo && !hasPaid ? Math.round(paid.intro.month.percent) : null;
+  const periods = periodsOf(catalog, view.region);
 
   return (
     <>
-      <div className={styles.periods}>
-        <div className={styles.seg} role="group" data-period={view.period} aria-label={t('billing.paywall.yearly')}>
-          {(['year', 'month'] as const).map((period) => (
-            <button key={period} type="button" aria-pressed={view.period === period} onClick={() => onView({ ...view, period })}>
-              {t(period === 'year' ? 'billing.paywall.yearly' : 'billing.paywall.monthly')}
-              {/* Only the year carries a pill — what it saves; the month has none (the owner, 2026-11-24). */}
-              {period === 'year' && saving ? <span className={styles.saveTag}>{t('billing.paywall.save', { percent: saving })}</span> : null}
-            </button>
-          ))}
+      {periods.length > 1 && (
+        <div className={styles.periods}>
+          <div className={styles.seg} role="group" data-period={view.period} aria-label={t('billing.paywall.yearly')}>
+            {(['year', 'month'] as const).map((period) => (
+              <button key={period} type="button" aria-pressed={view.period === period} onClick={() => onView({ ...view, period })}>
+                {t(period === 'year' ? 'billing.paywall.yearly' : 'billing.paywall.monthly')}
+                {period === 'year' && saving ? <span className={styles.saveTag} data-pill="year">{t('billing.paywall.save', { percent: saving })}</span> : null}
+                {period === 'month' && monthPromo ? <span className={styles.saveTag} data-pill="month">{t('billing.paywall.save', { percent: monthPromo })}</span> : null}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className={styles.cards}>
         {free && (
@@ -188,26 +198,35 @@ function PaidPrice({ catalog, view, newcomer }: { catalog: Catalog; view: View; 
   if (!total) return null;
   const monthly = view.period === 'year' ? baseOf(catalog, { ...view, period: 'month' }) : null;
   const full = monthly ? monthly.amount * 12 : 0;
-  const year = monthly ? { saving: full > total.amount ? Math.round((1 - total.amount / full) * 100) : 0 } : null;
   const more = extraOf(catalog, view);
-  const intro = view.period === 'month' && newcomer ? introOf(catalog, view) : null;
+  // The start discount: the month's (−30 %, Black Friday −50 %) or — on promotion — the first year's (−35 %).
+  const intro = newcomer ? introOf(catalog, view) : null;
+  const yearPaid = intro && view.period === 'year' ? intro.amount : total.amount;
+  const year = monthly ? { saving: full > yearPaid ? Math.round((1 - yearPaid / full) * 100) : 0 } : null;
   return (
     <div className={styles.priceBlock}>
       <p className={styles.pricePlan}>
         {t(view.period === 'year' ? 'billing.paywall.yearPlan' : 'billing.paywall.monthPlan')}
         {year?.saving ? <span className={styles.savePill}>{t('billing.paywall.save', { percent: year.saving })}</span> : null}
-        {intro ? <span className={styles.savePill}>{t('billing.paywall.save', { percent: intro.percent })}</span> : null}
+        {intro && view.period === 'month' ? <span className={styles.savePill}>{t('billing.paywall.save', { percent: intro.percent })}</span> : null}
       </p>
       {view.period === 'year' ? (
         <>
           {/* Three prices, in the middle: the month as the monthly plan charges it (crossed out), the month the year comes to, and — small — what is really paid, once a year. */}
           <p className={styles.price}>
-            {year?.saving && monthly ? <s>{formatPrice(monthly.amount, total.currency, lang)}</s> : null} <b>{formatPrice(Math.round(total.amount / 12), total.currency, lang)}</b>{' '}
+            {year?.saving && monthly ? <s>{formatPrice(monthly.amount, total.currency, lang)}</s> : null} <b>{formatPrice(Math.round(yearPaid / 12), total.currency, lang)}</b>{' '}
             <span>{t('billing.paywall.perMonth')}</span>
           </p>
-          <p className={styles.real}>
-            {formatPrice(total.amount, total.currency, lang)} {t('billing.paywall.perYear')}
-          </p>
+          {intro ? (
+            // The first year with its discount (Black Friday), then the everyday year (the coupon is `once`).
+            <p className={styles.real}>
+              {formatPrice(intro.amount, intro.currency, lang)} {t('billing.paywall.introYearFirst')} · {t('billing.paywall.introYearThen', { price: formatPrice(total.amount, total.currency, lang) })}
+            </p>
+          ) : (
+            <p className={styles.real}>
+              {formatPrice(total.amount, total.currency, lang)} {t('billing.paywall.perYear')}
+            </p>
+          )}
         </>
       ) : (
         intro ? (

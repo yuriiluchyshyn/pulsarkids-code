@@ -576,9 +576,16 @@ class ApiTest {
     assertEquals(json("{'hidden':['math:sub','math:shop'],'soon':['math:add'],'opens':{'math:add':'2999-01-01'}}"), us.get("games"));
     assertEquals(json("{'hidden':[],'soon':['art'],'opens':{}}"), us.get("galaxies"));
     assertEquals(json("{'hidden':['math:sub'],'soon':['math:add'],'opens':{'math:add':'2999-01-01'}}"), call("GET", "/api/health", null, "x-forwarded-for", PL_ADDRESS).body().at("/availability/games"));
-    // The site is told only what it needs of its reader: the country, the site's languages, the paid mode.
-    assertEquals(json("{'country':'US','langs':['en'],'paid':false}"), call("GET", "/api/site/visitor", null, "x-forwarded-for", US_ADDRESS).body());
-    assertEquals(json("{'country':'PL','langs':null,'paid':false}"), call("GET", "/api/site/visitor", null, "x-forwarded-for", PL_ADDRESS).body());
+    // The site is told only what it needs of its reader: the country, the site's languages, the paid mode, and the
+    // showcase — with the paid mode off, Classic and no ribbon (`/admin/showcase`).
+    String classic = "'showcase':{'siteTheme':'classic','ticker':{'enabled':false,'discountPercent':null,'autoDiscountPercent':0}}";
+    assertEquals(json("{'country':'US','langs':['en'],'paid':false," + classic + "}"), call("GET", "/api/site/visitor", null, "x-forwarded-for", US_ADDRESS).body());
+    assertEquals(json("{'country':'PL','langs':null,'paid':false," + classic + "}"), call("GET", "/api/site/visitor", null, "x-forwarded-for", PL_ADDRESS).body());
+    // The showcase is the owner's: without the admin key it can be neither read nor changed.
+    assertEquals(401, call("GET", "/api/admin/showcase", null).status());
+    assertEquals(401, call("PUT", "/api/admin/showcase", Map.of("base", Map.of("theme", "black_friday"))).status());
+    assertEquals("basic_required", asAdmin("PUT", "/api/admin/showcase", Map.of("base", Map.of("basic", false))).text("error"));
+    assertEquals("classic", asAdmin("GET", "/api/admin/showcase", null).body().at("/active/storefront/theme").asText());
     // The site is built from what is offered anywhere: «only in PL» has its page, what waits for its day has none.
     assertEquals(404, call("GET", "/api/health/site", null).status(), "the site's build asks the site's own address");
     JsonNode site = call("GET", "/api/site/build", null).body();

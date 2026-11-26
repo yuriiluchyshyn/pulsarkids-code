@@ -29,7 +29,7 @@ Cycle detected: Slice config -> \
     - Method <com.pulsarkids.api.service.SubscriptionService.quote(int, int, java.lang.Long)> calls constructor <com.pulsarkids.api.web.HttpError.<init>(com.pulsarkids.api.model.ApiError)> in (SubscriptionService.java:796)\
     (13 further dependencies have been omitted...)\
   3. Dependencies of Slice web\
-    - Method <com.pulsarkids.api.web.CheckoutController.parentsOrigin(jakarta.servlet.http.HttpServletRequest)> calls method <com.pulsarkids.api.config.CorsFilter.isOurs(java.lang.String)> in (CheckoutController.java:82)
+    - Method <com.pulsarkids.api.web.CheckoutController.parentsOrigin(jakarta.servlet.http.HttpServletRequest)> calls method <com.pulsarkids.api.config.CorsFilter.isOurs(java.lang.String)> in (CheckoutController.java:84)
 Cycle detected: Slice mail -> \
                 Slice service -> \
                 Slice web -> \
@@ -376,6 +376,8 @@ Cycle detected: Slice service -> \
     - Constructor <com.pulsarkids.api.web.AdminErasureController.<init>(com.pulsarkids.api.service.AccountErasureService)> has parameter of type <com.pulsarkids.api.service.AccountErasureService> in (AdminErasureController.java:0)\
     - Constructor <com.pulsarkids.api.web.AdminFeedbackController.<init>(com.pulsarkids.api.service.FeedbackService, com.pulsarkids.api.site.service.SiteLetterService, com.pulsarkids.api.service.SchemaService)> has parameter of type <com.pulsarkids.api.service.FeedbackService> in (AdminFeedbackController.java:0)\
     - Constructor <com.pulsarkids.api.web.AdminFeedbackController.<init>(com.pulsarkids.api.service.FeedbackService, com.pulsarkids.api.site.service.SiteLetterService, com.pulsarkids.api.service.SchemaService)> has parameter of type <com.pulsarkids.api.service.SchemaService> in (AdminFeedbackController.java:0)\
+    - Constructor <com.pulsarkids.api.web.AdminShowcaseController.<init>(com.pulsarkids.api.service.ShowcaseService, com.pulsarkids.api.service.BillingService)> has parameter of type <com.pulsarkids.api.service.BillingService> in (AdminShowcaseController.java:0)\
+    - Constructor <com.pulsarkids.api.web.AdminShowcaseController.<init>(com.pulsarkids.api.service.ShowcaseService, com.pulsarkids.api.service.BillingService)> has parameter of type <com.pulsarkids.api.service.ShowcaseService> in (AdminShowcaseController.java:0)\
     - Constructor <com.pulsarkids.api.web.AdminSpeechController.<init>(com.pulsarkids.api.service.SpeechService, com.pulsarkids.api.service.SchemaService)> has parameter of type <com.pulsarkids.api.service.SchemaService> in (AdminSpeechController.java:0)\
     - Constructor <com.pulsarkids.api.web.AdminSpeechController.<init>(com.pulsarkids.api.service.SpeechService, com.pulsarkids.api.service.SchemaService)> has parameter of type <com.pulsarkids.api.service.SpeechService> in (AdminSpeechController.java:0)\
     - Constructor <com.pulsarkids.api.web.AdminUsersController.<init>(com.pulsarkids.api.service.AccountService, com.pulsarkids.api.service.MarketingService, com.pulsarkids.api.service.SpeechService, com.pulsarkids.api.service.SchemaService, com.pulsarkids.api.service.SubscriptionService, com.pulsarkids.api.service.AccountErasureService, com.pulsarkids.api.service.BillingService, com.pulsarkids.api.site.service.SiteBuildService, com.pulsarkids.api.site.service.SheetLeadService)> has parameter of type <com.pulsarkids.api.service.AccountErasureService> in (AdminUsersController.java:0)\
@@ -390,9 +392,7 @@ Cycle detected: Slice service -> \
     - Constructor <com.pulsarkids.api.web.BillingAccountController.<init>(com.pulsarkids.api.service.SubscriptionService, com.pulsarkids.api.service.BillingService, com.pulsarkids.api.service.MarketingService)> has parameter of type <com.pulsarkids.api.service.MarketingService> in (BillingAccountController.java:0)\
     - Constructor <com.pulsarkids.api.web.BillingAccountController.<init>(com.pulsarkids.api.service.SubscriptionService, com.pulsarkids.api.service.BillingService, com.pulsarkids.api.service.MarketingService)> has parameter of type <com.pulsarkids.api.service.SubscriptionService> in (BillingAccountController.java:0)\
     - Constructor <com.pulsarkids.api.web.BillingController.<init>(com.pulsarkids.api.service.BillingService, com.pulsarkids.api.service.MarketingService)> has parameter of type <com.pulsarkids.api.service.BillingService> in (BillingController.java:0)\
-    - Constructor <com.pulsarkids.api.web.BillingController.<init>(com.pulsarkids.api.service.BillingService, com.pulsarkids.api.service.MarketingService)> has parameter of type <com.pulsarkids.api.service.MarketingService> in (BillingController.java:0)\
-    - Constructor <com.pulsarkids.api.web.CheckoutController.<init>(com.pulsarkids.api.service.BillingService, com.pulsarkids.api.service.MarketingService, com.pulsarkids.api.service.SubscriptionService, com.pulsarkids.api.service.ConsentService)> has parameter of type <com.pulsarkids.api.service.BillingService> in (CheckoutController.java:0)\
-    (314 further dependencies have been omitted...)
+    (338 further dependencies have been omitted...)
 Cycle detected: Slice service -> \
                 Slice web -> \
                 Slice site -> \
@@ -432,6 +432,7 @@ Cycle detected: Slice service -> \
     - Method <com.pulsarkids.api.web.AdminUsersController.availability(org.springframework.web.bind.annotation.RequestMethod, com.fasterxml.jackson.databind.JsonNode)> calls method <com.pulsarkids.api.site.service.SiteBuildService.saveAndBuild(java.lang.Runnable)> in (AdminUsersController.java:272)\
   3. Dependencies of Slice site\
     - Constructor <com.pulsarkids.api.site.service.SheetLeadService.<init>(com.pulsarkids.api.data.repo.SheetLeadRepository, com.pulsarkids.api.service.SchemaService)> has parameter of type <com.pulsarkids.api.service.SchemaService> in (SheetLeadService.java:0)\
+    - Constructor <com.pulsarkids.api.site.service.ShowcaseBuilds.<init>(com.pulsarkids.api.service.ShowcaseService)> has parameter of type <com.pulsarkids.api.service.ShowcaseService> in (ShowcaseBuilds.java:0)\
     - Constructor <com.pulsarkids.api.site.service.SiteBuildService.<init>(com.pulsarkids.api.service.MarketingService)> has parameter of type <com.pulsarkids.api.service.MarketingService> in (SiteBuildService.java:0)\
     - Constructor <com.pulsarkids.api.site.service.SiteLetterService.<init>(com.pulsarkids.api.service.FeedbackService, com.pulsarkids.api.service.Messages, com.pulsarkids.api.mail.service.MailSender)> has parameter of type <com.pulsarkids.api.service.FeedbackService> in (SiteLetterService.java:0)\
     - Constructor <com.pulsarkids.api.site.service.SiteLetterService.<init>(com.pulsarkids.api.service.FeedbackService, com.pulsarkids.api.service.Messages, com.pulsarkids.api.mail.service.MailSender)> has parameter of type <com.pulsarkids.api.service.Messages> in (SiteLetterService.java:0)\
@@ -439,19 +440,18 @@ Cycle detected: Slice service -> \
     - Constructor <com.pulsarkids.api.site.web.SiteLettersController.<init>(com.pulsarkids.api.service.FeedbackService, com.pulsarkids.api.site.service.SiteLetterService, com.pulsarkids.api.service.SchemaService)> has parameter of type <com.pulsarkids.api.service.SchemaService> in (SiteLettersController.java:0)\
     - Constructor <com.pulsarkids.api.site.web.SitePlansController.<init>(com.pulsarkids.api.service.BillingService, com.pulsarkids.api.service.MarketingService)> has parameter of type <com.pulsarkids.api.service.BillingService> in (SitePlansController.java:0)\
     - Constructor <com.pulsarkids.api.site.web.SitePlansController.<init>(com.pulsarkids.api.service.BillingService, com.pulsarkids.api.service.MarketingService)> has parameter of type <com.pulsarkids.api.service.MarketingService> in (SitePlansController.java:0)\
-    - Constructor <com.pulsarkids.api.site.web.SiteVisitorController.<init>(com.pulsarkids.api.service.MarketingService)> has parameter of type <com.pulsarkids.api.service.MarketingService> in (SiteVisitorController.java:0)\
+    - Constructor <com.pulsarkids.api.site.web.SiteVisitorController.<init>(com.pulsarkids.api.service.MarketingService, com.pulsarkids.api.service.BillingService)> has parameter of type <com.pulsarkids.api.service.BillingService> in (SiteVisitorController.java:0)\
+    - Constructor <com.pulsarkids.api.site.web.SiteVisitorController.<init>(com.pulsarkids.api.service.MarketingService, com.pulsarkids.api.service.BillingService)> has parameter of type <com.pulsarkids.api.service.MarketingService> in (SiteVisitorController.java:0)\
     - Constructor <com.pulsarkids.api.site.web.SiteVisitsController.<init>(com.pulsarkids.api.service.VisitService)> has parameter of type <com.pulsarkids.api.service.VisitService> in (SiteVisitsController.java:0)\
     - Field <com.pulsarkids.api.site.service.SheetLeadService.schema> has type <com.pulsarkids.api.service.SchemaService> in (SheetLeadService.java:0)\
+    - Field <com.pulsarkids.api.site.service.ShowcaseBuilds.showcase> has type <com.pulsarkids.api.service.ShowcaseService> in (ShowcaseBuilds.java:0)\
     - Field <com.pulsarkids.api.site.service.SiteBuildService.marketing> has type <com.pulsarkids.api.service.MarketingService> in (SiteBuildService.java:0)\
     - Field <com.pulsarkids.api.site.service.SiteLetterService.feedback> has type <com.pulsarkids.api.service.FeedbackService> in (SiteLetterService.java:0)\
     - Field <com.pulsarkids.api.site.service.SiteLetterService.messages> has type <com.pulsarkids.api.service.Messages> in (SiteLetterService.java:0)\
     - Field <com.pulsarkids.api.site.web.SiteLettersController.feedback> has type <com.pulsarkids.api.service.FeedbackService> in (SiteLettersController.java:0)\
     - Field <com.pulsarkids.api.site.web.SiteLettersController.schema> has type <com.pulsarkids.api.service.SchemaService> in (SiteLettersController.java:0)\
     - Field <com.pulsarkids.api.site.web.SitePlansController.billing> has type <com.pulsarkids.api.service.BillingService> in (SitePlansController.java:0)\
-    - Field <com.pulsarkids.api.site.web.SitePlansController.marketing> has type <com.pulsarkids.api.service.MarketingService> in (SitePlansController.java:0)\
-    - Field <com.pulsarkids.api.site.web.SiteVisitorController.marketing> has type <com.pulsarkids.api.service.MarketingService> in (SiteVisitorController.java:0)\
-    - Field <com.pulsarkids.api.site.web.SiteVisitsController.visits> has type <com.pulsarkids.api.service.VisitService> in (SiteVisitsController.java:0)\
-    (36 further dependencies have been omitted...)
+    (42 further dependencies have been omitted...)
 Cycle detected: Slice site -> \
                 Slice web -> \
                 Slice site\
@@ -464,16 +464,16 @@ Cycle detected: Slice site -> \
     - Class <com.pulsarkids.api.site.web.SiteVisitsController> extends class <com.pulsarkids.api.web.ApiController> in (SiteVisitsController.java:0)\
     - Constructor <com.pulsarkids.api.site.web.SiteBuildController.<init>(com.pulsarkids.api.site.service.SiteBuildService)> calls constructor <com.pulsarkids.api.web.ApiController.<init>()> in (SiteBuildController.java:21)\
     - Constructor <com.pulsarkids.api.site.web.SiteLeadsController.<init>(com.pulsarkids.api.site.service.SheetLeadService)> calls constructor <com.pulsarkids.api.web.ApiController.<init>()> in (SiteLeadsController.java:25)\
-    - Constructor <com.pulsarkids.api.site.web.SiteVisitorController.<init>(com.pulsarkids.api.service.MarketingService)> calls constructor <com.pulsarkids.api.web.ApiController.<init>()> in (SiteVisitorController.java:28)\
     - Constructor <com.pulsarkids.api.site.web.SiteVisitsController.<init>(com.pulsarkids.api.service.VisitService)> calls constructor <com.pulsarkids.api.web.ApiController.<init>()> in (SiteVisitsController.java:28)\
     - Constructor <com.pulsarkids.api.site.web.SitePlansController.<init>(com.pulsarkids.api.service.BillingService, com.pulsarkids.api.service.MarketingService)> calls constructor <com.pulsarkids.api.web.ApiController.<init>()> in (SitePlansController.java:29)\
+    - Constructor <com.pulsarkids.api.site.web.SiteVisitorController.<init>(com.pulsarkids.api.service.MarketingService, com.pulsarkids.api.service.BillingService)> calls constructor <com.pulsarkids.api.web.ApiController.<init>()> in (SiteVisitorController.java:30)\
     - Method <com.pulsarkids.api.site.web.SiteLeadsController.leave(jakarta.servlet.http.HttpServletRequest, com.fasterxml.jackson.databind.JsonNode)> calls method <com.pulsarkids.api.web.Requests.clientIp(jakarta.servlet.http.HttpServletRequest)> in (SiteLeadsController.java:32)\
     - Method <com.pulsarkids.api.site.web.SiteLeadsController.leave(jakarta.servlet.http.HttpServletRequest, com.fasterxml.jackson.databind.JsonNode)> calls method <com.pulsarkids.api.web.Requests.country(jakarta.servlet.http.HttpServletRequest)> in (SiteLeadsController.java:32)\
-    - Method <com.pulsarkids.api.site.web.SiteVisitorController.visitor(jakarta.servlet.http.HttpServletRequest)> calls method <com.pulsarkids.api.web.Requests.country(jakarta.servlet.http.HttpServletRequest)> in (SiteVisitorController.java:36)\
     - Method <com.pulsarkids.api.site.web.SitePlansController.plans(jakarta.servlet.http.HttpServletRequest)> calls constructor <com.pulsarkids.api.web.HttpError.<init>(com.pulsarkids.api.model.ApiError)> in (SitePlansController.java:37)\
     - Method <com.pulsarkids.api.site.web.SiteVisitsController.arrive(jakarta.servlet.http.HttpServletRequest, com.fasterxml.jackson.databind.JsonNode)> calls method <com.pulsarkids.api.web.Requests.clientIp(jakarta.servlet.http.HttpServletRequest)> in (SiteVisitsController.java:37)\
     - Method <com.pulsarkids.api.site.web.SiteVisitsController.arrive(jakarta.servlet.http.HttpServletRequest, com.fasterxml.jackson.databind.JsonNode)> calls method <com.pulsarkids.api.web.Requests.country(jakarta.servlet.http.HttpServletRequest)> in (SiteVisitsController.java:37)\
     - Method <com.pulsarkids.api.site.web.SiteVisitsController.arrive(jakarta.servlet.http.HttpServletRequest, com.fasterxml.jackson.databind.JsonNode)> calls method <com.pulsarkids.api.web.Requests.userAgent(jakarta.servlet.http.HttpServletRequest)> in (SiteVisitsController.java:37)\
+    - Method <com.pulsarkids.api.site.web.SiteVisitorController.visitor(jakarta.servlet.http.HttpServletRequest)> calls method <com.pulsarkids.api.web.Requests.country(jakarta.servlet.http.HttpServletRequest)> in (SiteVisitorController.java:39)\
     - Constructor <com.pulsarkids.api.site.web.SiteLettersController.<init>(com.pulsarkids.api.service.FeedbackService, com.pulsarkids.api.site.service.SiteLetterService, com.pulsarkids.api.service.SchemaService)> calls constructor <com.pulsarkids.api.web.ApiController.<init>()> in (SiteLettersController.java:40)\
     - Method <com.pulsarkids.api.site.web.SitePlansController.plans(jakarta.servlet.http.HttpServletRequest)> calls method <com.pulsarkids.api.web.Requests.country(jakarta.servlet.http.HttpServletRequest)> in (SitePlansController.java:40)\
     (6 further dependencies have been omitted...)\

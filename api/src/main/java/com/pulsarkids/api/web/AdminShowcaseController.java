@@ -1,0 +1,84 @@
+package com.pulsarkids.api.web;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.core.Catalog;
+import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.Showcase;
+import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.service.BillingService;
+import com.pulsarkids.api.service.ShowcaseService;
+import com.stripe.exception.StripeException;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+/**
+ * Admin: the showcase — the theme of the site and the paywall, the ticker, what each period of Family offers, and the
+ * campaigns that switch them by time (`core/Showcase`, `docs/architecture/showcase-themes-and-offers.md`):
+ *
+ *   GET  /api/admin/showcase       → { base, campaigns, active: { campaignId, storefront }, now, offers, catalog, ...showcase }
+ *   PUT  /api/admin/showcase       { base?, campaigns? }  → the same; each, when sent, replaces what is kept
+ *   POST /api/admin/showcase/end   { id }                 → the same; that campaign ends now (one not begun goes)
+ *
+ * `offers` — each period's two coupons as Stripe has them ({ month: { standard, promo } }, null where Stripe has none);
+ * `catalog` — the plans as Stripe has them with nothing switched off, for the panel's preview. Refusals:
+ * `invalid_showcase`, `invalid_discount_percent` (1..99 or null), `basic_required`, `invalid_campaign`,
+ * `campaign_overlap` (`conflict` — the other campaign's name), `campaign_not_found`. Requires `x-admin-key`.
+ * A change of what holds orders the static site built anew within a minute (`site/service/ShowcaseBuilds`).
+ */
+@RestController
+@RequiredArgsConstructor
+@RequestMapping(Routes.ADMIN_SHOWCASE)
+public class AdminShowcaseController extends ApiController {
+  private final ShowcaseService showcase;
+  private final BillingService billing;
+  @GetMapping
+  public ResponseEntity<Object> get(HttpServletRequest request) {
+    Requests.requireAdmin(request);
+    return fresh(view(showcase.stored()));
+  }
+  @PutMapping
+  public ResponseEntity<Object> put(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+    Requests.requireAdmin(request);
+    return fresh(view(showcase.save(kept(() -> Showcase.edited(showcase.stored(), body)))));
+  }
+  @PostMapping(Routes.SHOWCASE_END)
+  public ResponseEntity<Object> end(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+    Requests.requireAdmin(request);
+    String id = Json.text(Json.at(body, Fields.ID));
+    return fresh(view(showcase.save(kept(() -> Showcase.ended(showcase.stored(), id == null ? "" : id, showcase.now())))));
+  }
+  private static Showcase.Config kept(java.util.function.Supplier<Showcase.Config> edit) {
+    try {
+      return edit.get();
+    } catch (Showcase.Invalid err) {
+      throw err.getConflict() == null ? new HttpError(err.getError()) : new HttpError(err.getError(), Map.of(Fields.CONFLICT, err.getConflict()));
+    }
+  }
+  private Map<String, Object> view(Showcase.Config config) {
+    Showcase.Active active = Showcase.activeAt(config, showcase.now());
+    Map<String, Object> out = config.view();
+    out.put(Fields.ACTIVE, Json.map(Fields.CAMPAIGN_ID, active.campaign() == null ? null : active.campaign().id(), Fields.STOREFRONT, active.storefront().view()));
+    out.put(Fields.NOW, Json.iso(showcase.now()));
+    if (billing.configured()) {
+      try {
+        Catalog.View catalog = billing.catalog();
+        out.put(Fields.OFFERS, Catalog.offersView(catalog));
+        out.put(Fields.CATALOG, Json.map(Fields.REGIONS, catalog.regions().stream().map(Catalog::regionView).toList(), Fields.PLANS, catalog.plans()));
+      } catch (StripeException err) {
+        log.error("[showcase] catalogue not read: {}", err.getMessage());
+      }
+    }
+    out.putAll(billing.showcaseOf(active.storefront()));
+    return out;
+  }
+  private static ResponseEntity<Object> fresh(Map<String, Object> body) {
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
+  }
+}

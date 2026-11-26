@@ -13,7 +13,7 @@
  */
 
 import { spaceLoaderHtml } from '@pulsar/brand/space-loader';
-import { MAX_CHILDREN, PERIODS, baseOf, childrenIncluded, extraOf, featureParts, featuresOf, formatPrice, freePlan, introOf, isChildrenLine, paidPlan, yearSaving, type Catalog, type CatalogPlan, type View } from '@pulsar/plans';
+import { MAX_CHILDREN, PERIODS, baseOf, childrenIncluded, extraOf, featureParts, featuresOf, formatPrice, freePlan, introOf, isChildrenLine, paidPlan, periodsOf, yearBadge, type Catalog, type CatalogPlan, type View } from '@pulsar/plans';
 
 // The plans' data and sums are shared with the game's paywall (`@pulsar/plans`); here they are only drawn.
 export { MAX_CHILDREN, PERIODS, childrenIncluded, firstView, formatPrice, paidPlan, regionOfLang, totalOf, viewIn, visitorRegion } from '@pulsar/plans';
@@ -78,12 +78,19 @@ function planCard(plan: CatalogPlan, catalog: Catalog, view: View, lang: string,
       if (view.period === 'year') {
         // Three prices, in the middle: the month as the monthly plan would charge it (crossed out), the month the year comes to
         // (the big one), and — small, under them — what is really paid, once a year.
+        // On promotion (Black Friday) the first year has its own discount: the year is paid less once, then as always.
         const monthly = baseOf(catalog, { ...view, period: 'month' });
         const full = monthly ? monthly.amount * 12 : 0;
-        const saving = full > total.amount ? Math.round((1 - total.amount / full) * 100) : 0;
+        const intro = introOf(catalog, view);
+        const paidNow = intro ? intro.amount : total.amount;
+        const saving = full > paidNow ? Math.round((1 - paidNow / full) * 100) : 0;
         block.push(`<p class="price-plan">${esc(say(words, 'yearPlan'))}${saving ? ` <span class="save-pill">${esc(say(words, 'save', { percent: saving }))}</span>` : ''}</p>`);
-        block.push(`<p class="price">${saving && monthly ? `<s>${esc(formatPrice(monthly.amount, total.currency, lang))}</s> ` : ''}<b>${esc(formatPrice(Math.round(total.amount / 12), total.currency, lang))}</b> <span>${esc(say(words, 'perMonth'))}</span></p>`);
-        block.push(`<p class="price-note price-real">${esc(formatPrice(total.amount, total.currency, lang))} ${esc(say(words, 'perYear'))}</p>`);
+        block.push(`<p class="price">${saving && monthly ? `<s>${esc(formatPrice(monthly.amount, total.currency, lang))}</s> ` : ''}<b>${esc(formatPrice(Math.round(paidNow / 12), total.currency, lang))}</b> <span>${esc(say(words, 'perMonth'))}</span></p>`);
+        block.push(
+          intro
+            ? `<p class="price-note price-real">${esc(formatPrice(intro.amount, intro.currency, lang))} ${esc(say(words, 'introYearFirst'))} · ${esc(say(words, 'introYearThen', { price: formatPrice(total.amount, total.currency, lang) }))}</p>`
+            : `<p class="price-note price-real">${esc(formatPrice(total.amount, total.currency, lang))} ${esc(say(words, 'perYear'))}</p>`,
+        );
       } else {
         // The start discount (a Stripe coupon) is what is paid first, so it is the big price; the usual month small beneath
         // (the owner, 2026-11-24 — the same as the game's paywall).
@@ -158,12 +165,17 @@ export function renderGrid(catalog: Catalog, view: View, lang: string, words: Wo
 /** The switch of the period — its pill slides to the period chosen (`.seg[data-period]`); kept in place while the cards are redrawn. */
 export function renderPeriods(catalog: Catalog, view: View, words: Words): string {
   const paid = paidPlan(catalog);
-  const saving = paid ? yearSaving(paid, view.region) : null;
+  // With one period left (the showcase switched the other off, `/admin/showcase`) there is nothing to switch.
+  if (periodsOf(catalog, view.region).length < 2) return '';
+  // The year's pill — what it saves against twelve months, with its start discount on promotion (−46 %).
+  const saving = paid ? yearBadge(paid, view.region) : null;
+  // The month carries a pill only on promotion (Black Friday −50 %); everyday it has none (the owner, 2026-11-24).
+  const monthPromo = paid?.intro?.month?.promo ? Math.round(paid.intro.month.percent) : null;
   return [
     `<div class="pricing-controls"><div class="seg" role="group" data-period="${view.period}" aria-label="${esc(say(words, 'periodLabel'))}">`,
     ...PERIODS.map((period) => {
-      // Only the year carries a pill — what it saves; the month has none (the owner, 2026-11-24).
-      const pill = period === 'year' && saving ? say(words, 'save', { percent: saving }) : '';
+      const percent = period === 'year' ? saving : monthPromo;
+      const pill = percent ? say(words, 'save', { percent }) : '';
       return `<button type="button" data-period-pick="${period}" aria-pressed="${period === view.period}">${esc(say(words, period))}${pill ? ` <span class="save">${esc(pill)}</span>` : ''}</button>`;
     }),
     '</div></div>',

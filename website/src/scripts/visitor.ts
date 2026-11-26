@@ -5,6 +5,7 @@
  * site's languages the owner offers there, and whether the paid mode is on.
  * Asked once per page, whoever needs it.
  */
+import type { ShowcaseState } from '@pulsar/plans';
 import { localGameOrigin } from './portals.ts';
 
 export interface Visitor {
@@ -14,6 +15,8 @@ export interface Visitor {
   langs: string[] | null;
   /** The owner's switch (`/admin/settings`): the page of prices is offered. */
   paid: boolean;
+  /** The theme the pages wear and the ribbon over the header (`/admin/showcase`; `ticker.ts`). */
+  showcase?: ShowcaseState;
 }
 
 /**

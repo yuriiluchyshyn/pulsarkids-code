@@ -23,6 +23,9 @@
 //             FREE_100_FOREVER  −100 % for ever (the owner's FREE-… codes, partners' «free for ever» codes)
 //             FOUNDER_100_FOREVER −100 % for ever (the founders, given once when paying is first switched on)
 //             FIRST_MONTH_30   −30 % on the first month of a new monthly subscription (`intro_coupon_month`)
+//             BF_MONTH_50      Black Friday: −50 % on the first month (`promo_coupon_month`, while the showcase offers
+//                              the month as `promo` — /admin/showcase, docs/architecture/showcase-themes-and-offers.md)
+//             BF_YEAR_35       Black Friday: −35 % on the first year (`promo_coupon_year`)
 //   portal    the default customer portal: change the card, see invoices (cancelling is the cabinet's)
 //
 // A price is never changed in Stripe — a new amount is a new Price (the lookup key
@@ -138,6 +141,10 @@ const PRODUCTS = [
       children_included: '3',
       // A new monthly subscription starts with the first month −30 % (the coupon below); `intro_coupon_year` would do the same for the year.
       intro_coupon_month: 'FIRST_MONTH_30',
+      // The season's start discounts, used only while the showcase offers the period as `promo` (`/admin/showcase`):
+      // Black Friday — the first month −50 %, the first year −35 %.
+      promo_coupon_month: 'BF_MONTH_50',
+      promo_coupon_year: 'BF_YEAR_35',
       // Offered once to a family about to cancel, instead of cancelling (`SubscriptionService.takeRetention`): the next
       // payment −30 %, month or year (the owner, 2026-11-26; until then −25 % / −20 %).
       retention_coupon_month: 'RETENTION_30_ONCE',
@@ -179,6 +186,10 @@ const COUPONS = [
   // The start discount of a monthly subscription (`intro_coupon_month` of Family). One month from the start of the
   // subscription — after the 7-day trial it takes 30 % off the first monthly charge; `once` would be spent on the trial's 0.
   { id: 'FIRST_MONTH_30', name: 'First month −30%', percent_off: 30, duration: 'repeating', duration_in_months: 1 },
+  // Black Friday (`promo_coupon_<period>` of Family, the showcase's `promo`). The month as FIRST_MONTH_30: one month from
+  // the start, so after the trial it takes half off the first monthly charge; the year `once` — its first yearly charge.
+  { id: 'BF_MONTH_50', name: 'Black Friday: 50% off first month', percent_off: 50, duration: 'repeating', duration_in_months: 1, metadata: { app: 'pulsar-kids' } },
+  { id: 'BF_YEAR_35', name: 'Black Friday: 35% off first year', percent_off: 35, duration: 'once', metadata: { app: 'pulsar-kids' } },
 ];
 
 // ---------------------------------------------------------------------------
@@ -239,7 +250,15 @@ async function ensureProduct({ id, name, description, features, metadata }) {
     const cleared = Object.fromEntries(Object.keys(found.metadata ?? {}).filter((key) => !(key in metadata)).map((key) => [key, '']));
     await stripe('POST', `/products/${id}`, { ...fields, metadata: { ...cleared, ...metadata } });
     console.log(`~ product ${id} (overwritten)`);
-  } else console.log(`✓ product ${id}`);
+  } else {
+    // A coupon key the seed has and Stripe does not yet (a new start discount of a plan) is added; nothing else is
+    // touched — the owner edits the words in the Dashboard, and a line taken away there stays away.
+    const missing = Object.fromEntries(Object.entries(metadata).filter(([key]) => /_coupon_/.test(key) && !(key in (found.metadata ?? {}))));
+    if (Object.keys(missing).length) {
+      await stripe('POST', `/products/${id}`, { metadata: missing });
+      console.log(`~ product ${id} (+ ${Object.keys(missing).join(', ')})`);
+    } else console.log(`✓ product ${id}`);
+  }
 }
 
 async function ensurePrice(product, region, period) {
