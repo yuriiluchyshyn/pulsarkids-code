@@ -1422,7 +1422,7 @@
       "manage": "Zarządzaj subskrypcją",
       "saved": "✓ Zmieniono",
       "confirmPeriod": "Zmienić częstotliwość płatności? Niewykorzystane dni Stripe uwzględni w następnej fakturze.",
-      "founder": "Jesteś z Pulsar Kids od samego początku, więc wszystko jest dla Ciebie bezpłatne na zawsze: każda gra, dowolna liczba dzieci, bez płatności i limitów. Dziękujemy!",
+      "founder": "Twój plan jest bez ograniczeń i bez opłat.",
       "endsNone": "Plan {name} działa do {date}. Wtedy subskrypcja zostanie anulowana, a profile dzieci i ich postępy usunięte.",
       "endsFree": "Plan {name} działa do {date}, potem — plan {free}.",
       "endsFreeKids": "Plan {name} działa do {date}, potem — plan {free}. Wtedy zostaną usunięte: {names}."
@@ -1599,8 +1599,8 @@
       "noBilling": "Bez danych płatniczych — karta nie jest potrzebna.",
       "noneText": "Wybierz plan, aby otworzyć grę dla całej rodziny.",
       "choose": "Wybierz plan",
-      "founderLabel": "Z nami od początku",
-      "founder": "Bezpłatnie na zawsze, bez limitów. Dziękujemy!",
+      "founderLabel": "Twój plan",
+      "founder": "Bez ograniczeń i bez opłat",
       "price": "Cena",
       "firstPayment": "Pierwsza płatność",
       "extraKids": "Dodatkowe dzieci"

@@ -55,7 +55,9 @@ export const usePlan = create<PlanStore>((set, get) => ({
   paywall: null,
   load: async (token) => {
     try {
-      const [state, catalog] = await Promise.all([billingApi.me(token), get().catalog ? Promise.resolve(get().catalog) : billingApi.plans().catch(() => null)]);
+      // The plans are asked anew every time (the owner, 2026-11-26): a campaign switched on while the cabinet was open
+      // (Black Friday) must show at once, not after a reload. What was read before stays if the plans cannot be read.
+      const [state, catalog] = await Promise.all([billingApi.me(token), billingApi.plans().catch(() => get().catalog)]);
       set({ state, catalog });
       return state;
     } catch {
@@ -63,7 +65,11 @@ export const usePlan = create<PlanStore>((set, get) => ({
     }
   },
   setState: (state) => set({ state }),
-  open: (paywall) => set({ paywall }),
+  open: (paywall) => {
+    set({ paywall });
+    // The plans the window shows are today's: read anew in the background while it opens.
+    void billingApi.plans().then((catalog) => set({ catalog }), () => undefined);
+  },
   update: (patch) => set((s) => (s.paywall ? { paywall: { ...s.paywall, ...patch } } : {})),
   close: () => set({ paywall: null }),
 }));

@@ -73,7 +73,9 @@ export interface ReadingVerdict {
 
 async function request<T>(
   path: string,
-  { method = 'GET', body, form, token, keepalive, adminKey, blocking: block }: {
+  { method = 'GET', body, form, token, keepalive, adminKey, blocking: block, fresh }: {
+    /** Past the browser's HTTP cache: asked of the server every time (`cache: no-store`). */
+    fresh?: boolean;
     method?: string;
     body?: unknown;
     /** A multipart body (a recording with its fields) instead of JSON. */
@@ -91,7 +93,7 @@ async function request<T>(
     blocking?: boolean;
   } = {},
 ): Promise<T> {
-  if (block) return blocking(() => request<T>(path, { method, body, form, token, keepalive, adminKey }));
+  if (block) return blocking(() => request<T>(path, { method, body, form, token, keepalive, adminKey, fresh }));
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {
@@ -104,6 +106,7 @@ async function request<T>(
       },
       body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
       keepalive,
+      ...(fresh ? { cache: 'no-store' as const } : {}),
     });
   } catch {
     // Network / server-down: surface a consistent, catchable error.
@@ -947,7 +950,8 @@ export interface CheckoutBegun {
 export const billingApi = {
   /** The plans and their prices, from Stripe (public). */
   plans() {
-    return request<Catalog>('/api/billing/plans');
+    // Never the browser's kept copy: a campaign switched on a minute ago must already be in it.
+    return request<Catalog>('/api/billing/plans', { fresh: true });
   },
   me(token: string) {
     return request<PlanState>('/api/billing/me', { token });

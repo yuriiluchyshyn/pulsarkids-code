@@ -79,9 +79,10 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
   const [sure, setSure] = useState(false);
   const profiles = useGameStore((s) => s.children);
 
+  // Read anew on opening: the plan, and the plans with today's campaign (Black Friday switched on a minute ago).
   useEffect(() => {
-    if (token && !state) void load(token);
-  }, [token, state, load]);
+    if (token) void load(token);
+  }, [token, load]);
 
   useEffect(() => {
     if (catalog && state && !view) setView(viewOf(catalog, state));

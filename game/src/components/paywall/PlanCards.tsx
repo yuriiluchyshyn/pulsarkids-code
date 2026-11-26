@@ -61,6 +61,8 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   // The month carries a pill only on promotion — everyday it has none (the owner, 2026-11-24).
   const monthPromo = paid?.intro?.month?.promo && !hasPaid ? Math.round(paid.intro.month.percent) : null;
   const periods = periodsOf(catalog, view.region);
+  /** «У плані — 3 дитини»: how many children the plan holds as chosen. */
+  const inPlan = (count: number) => t('billing.paywall.inPlan', { kids: t('billing.kids', { count }) });
 
   return (
     <>
@@ -85,9 +87,8 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
             <p className={styles.price}>
               <b>{formatPrice(0, catalog.regions.find((r) => r.id === view.region)?.currency ?? 'USD', lang)}</b> <span>{t('billing.paywall.forever')}</span>
             </p>
-            <Features plan={free} lang={lang} heading={t('billing.paywall.includes')} />
-            {/* How many children each plan holds, said on both cards (the owner, 2026-11-26). */}
-            <InPlan count={free.facts.childrenIncluded ?? 1} />
+            {/* How many children each plan holds: a line of the list like the others (the owner, 2026-11-26). */}
+            <Features plan={free} lang={lang} heading={t('billing.paywall.includes')} kids={{ line: inPlan(free.facts.childrenIncluded ?? 1), first: false }} />
             {access === 'free' ? (
               <button type="button" className={`${styles.secondary} ${styles.planButton}`} disabled>
                 {t('billing.paywall.current')}
@@ -109,10 +110,10 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
               </motion.div>
             </AnimatePresence>
             {!hasPaid && <ChildrenPick catalog={catalog} view={view} onView={onView} />}
-            <InPlan count={view.children} />
             <Features
               plan={paid}
               lang={lang}
+              kids={{ line: inPlan(view.children), first: true }}
               heading={free ? t('billing.paywall.plus', { name: planName(free, lang) }) : t('billing.paywall.includes')}
               base={free}
               childrenNote={childrenNoteOf(catalog, view, lang, t('billing.paywall.perMonth'), t('billing.paywall.perYear'))}
@@ -161,13 +162,24 @@ function PlanCard({ plan, current, pro, children }: { plan: CatalogPlan; current
  * rest smaller beneath; `featuresOf` / `featureParts` of `@pulsar/plans`, the same as the site's). `childrenNote` — what a
  * child beyond those included costs; it goes with the line of children.
  */
-function Features({ plan, lang, heading, base, childrenNote, included }: { plan: CatalogPlan; lang: string; heading: string; base?: CatalogPlan; childrenNote?: string; included?: number }) {
+function Features({ plan, lang, heading, base, childrenNote, included, kids }: {
+  plan: CatalogPlan;
+  lang: string;
+  heading: string;
+  base?: CatalogPlan;
+  childrenNote?: string;
+  included?: number;
+  /** «У плані — 3 дитини»: a line of the list like the others — first (Family, under the stepper) or last (Basic). */
+  kids?: { line: string; first: boolean };
+}) {
   const lines = featuresOf(plan, lang, base);
   const noted = childrenNote && included ? lines.findIndex((line) => isChildrenLine(line, included)) : -1;
-  return lines.length ? (
+  const kidsLine = kids ? <li key="in-plan"><b>{kids.line}</b></li> : null;
+  return lines.length || kids ? (
     <div className={styles.featureBox}>
       <p className={styles.featureHead}>{heading}</p>
       <ul className={base ? `${styles.features} ${styles.featuresPlus}` : styles.features}>
+        {kids?.first && kidsLine}
         {lines.map((line, i) => {
           const [title, detail] = featureParts(i === noted ? `${line}${childrenNote}` : line);
           return (
@@ -177,6 +189,7 @@ function Features({ plan, lang, heading, base, childrenNote, included }: { plan:
             </li>
           );
         })}
+        {kids && !kids.first && kidsLine}
       </ul>
     </div>
   ) : null;
@@ -270,12 +283,6 @@ function PaidPrice({ catalog, view, newcomer }: { catalog: Catalog; view: View; 
       {!total.taxIncluded && <p className={styles.note}>{t('billing.paywall.taxExtra')}</p>}
     </div>
   );
-}
-
-/** «У плані — 3 дитини»: how many children the plan holds as chosen. */
-function InPlan({ count }: { count: number }) {
-  const t = useT();
-  return <p className={styles.inPlan}>{t('billing.paywall.inPlan', { kids: t('billing.kids', { count }) })}</p>;
 }
 
 function ChildrenPick({ catalog, view, onView }: { catalog: Catalog; view: View; onView: (view: View) => void }) {

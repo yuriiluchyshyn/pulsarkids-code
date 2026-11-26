@@ -1360,7 +1360,7 @@
       "manage": "Manage subscription",
       "saved": "✓ Changed",
       "confirmPeriod": "Change how often you pay? Stripe counts the unused days into your next invoice.",
-      "founder": "You have been with Pulsar Kids from the very start, so everything is free for you for ever: every game, as many kids as you like, no payments and no limits. Thank you!",
+      "founder": "Your plan has no limits and no payments.",
       "endsNone": "The {name} plan works until {date}. Then the subscription ends and the children’s profiles and progress are deleted.",
       "endsFree": "The {name} plan works until {date}, then the {free} plan.",
       "endsFreeKids": "The {name} plan works until {date}, then the {free} plan. Then these are deleted: {names}."
@@ -1537,8 +1537,8 @@
       "noBilling": "No payment details — no card needed.",
       "noneText": "Choose a plan to open the game for the whole family.",
       "choose": "Choose a plan",
-      "founderLabel": "With us from the start",
-      "founder": "Free for ever, no limits. Thank you!",
+      "founderLabel": "Your plan",
+      "founder": "No limits, no payments",
       "price": "Price",
       "firstPayment": "First payment",
       "extraKids": "Extra children"
