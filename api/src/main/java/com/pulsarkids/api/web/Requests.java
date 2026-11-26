@@ -21,6 +21,8 @@ public final class Requests {
 
   /** The signed-in user of a request (a parent's session or a child's), or null. */
   public static Auth.User user(HttpServletRequest request) {
+    // Ended by «Вийти на всіх пристроях» (`config/SessionCutoffFilter`): as if there were no session.
+    if (request.getAttribute(Auth.ENDED) != null) return null;
     return Auth.userOf(request.getHeader(Headers.AUTHORIZATION));
   }
 

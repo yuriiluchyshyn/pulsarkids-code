@@ -16,6 +16,7 @@ import {
   MIC_ON,
 } from '@/core/child/store/useGameStore';
 import { api, ApiError } from '@/core/account/api/client';
+import { saveState } from '@/core/account/sync/saveState';
 import { useSyncControl } from '@/core/account/sync/syncControl';
 import { computeAge } from '@/core/utils/age';
 import { subSteps, pathKey } from '@/core/child/progress/path';
@@ -287,9 +288,9 @@ export function ParentDashboard() {
     if (!token || saving) return;
     setSaving(true);
     try {
-      const data = selectPersistable(useGameStore.getState());
       // The parent pressed «Зберегти» and waits: the window is veiled until the server has it (`core/app/busy.ts`).
-      await blocking(api.putState(token, data));
+      // The cabinet saves the family only, never the child's play (`saveState`): a child who played meanwhile keeps it all.
+      const data = await blocking(saveState(token));
       savedSnapshot.current = data;
       setSavedJson(settingsJson(data));
       setJustSaved(true);
@@ -298,6 +299,12 @@ export function ParentDashboard() {
     } catch (err) {
       // Keep editing; the parent can retry. A refusal of the server (no room for the child in the plan) is told in its own words.
       setSaveError(err instanceof ApiError ? err.text : null);
+      // Another cabinet saved first: the page now shows what the server has (`saveState`) — that is what «leave
+      // without saving» goes back to, and what the parent makes the change on once more.
+      if (err instanceof ApiError && err.code === 'state_conflict') {
+        savedSnapshot.current = selectPersistable(useGameStore.getState());
+        setSavedJson(settingsJson(useGameStore.getState()));
+      }
     } finally {
       setSaving(false);
     }

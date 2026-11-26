@@ -12,6 +12,10 @@ public interface ChildTreasureRepository extends JpaRepository<ChildTreasure, Ch
   @Query("SELECT t FROM ChildTreasure t WHERE t.id.childId IN :childIds")
   List<ChildTreasure> findOf(@Param("childIds") Collection<String> childIds);
 
+  /** A child's treasure keys as text — nothing loaded into the session, so the same keys can be written again after `deleteOf`. */
+  @Query("SELECT t.id.treasureKey FROM ChildTreasure t WHERE t.id.childId = :childId")
+  List<String> keysOf(@Param("childId") String childId);
+
   @Modifying
   @Query("DELETE FROM ChildTreasure t WHERE t.id.childId = :childId")
   int deleteOf(@Param("childId") String childId);

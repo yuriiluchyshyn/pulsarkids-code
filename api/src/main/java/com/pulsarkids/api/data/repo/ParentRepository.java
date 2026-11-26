@@ -55,6 +55,29 @@ public interface ParentRepository extends JpaRepository<Parent, Integer> {
   @Query("UPDATE Parent p SET p.ttsKeyId = :keyId WHERE p.id IN :ids")
   int assignKey(@Param("keyId") Integer keyId, @Param("ids") Collection<Integer> ids);
 
+  /** Since when the account's session tokens are taken (`Вийти на всіх пристроях`); null — always. */
+  @Query("SELECT p.sessionsFrom FROM Parent p WHERE p.id = :id")
+  Optional<java.time.Instant> sessionsFromOf(@Param("id") Integer id);
+
+  @Modifying
+  @Query("UPDATE Parent p SET p.sessionsFrom = :from WHERE p.id = :id")
+  int endSessionsBefore(@Param("id") Integer id, @Param("from") java.time.Instant from);
+
+  /** The save's version as it is now. */
+  @Query("SELECT p.stateVersion FROM Parent p WHERE p.id = :id")
+  Optional<Long> stateVersionOf(@Param("id") Integer id);
+
+  /**
+   * Move the save to its next version, but only from `expected` (null: from whatever it is). The UPDATE locks the
+   * row until the transaction ends, so two saves of one account never interleave. Answers 0 when the save is no
+   * longer at `expected`.
+   */
+  @Modifying
+  @Query(
+      value = "UPDATE wk_parents SET state_version = state_version + 1 WHERE id = :id AND (CAST(:expected AS BIGINT) IS NULL OR state_version = :expected)",
+      nativeQuery = true)
+  int bumpStateVersion(@Param("id") Integer id, @Param("expected") Long expected);
+
   /** Note that the account was just seen — at most once per `since`, so a save every few seconds is not a write every few seconds. */
   @Modifying
   @Query("UPDATE Parent p SET p.lastSeenAt = :now WHERE p.id = :id AND (p.lastSeenAt IS NULL OR p.lastSeenAt < :since)")

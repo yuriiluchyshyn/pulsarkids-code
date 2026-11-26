@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { formatPrice, freePlan, MAX_CHILDREN, paidPlan, planName, totalOf } from '@pulsar/plans';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
-import { api, ApiError, billingApi, type BillingAddress, type BillingCard, type BillingDetails } from '@/core/account/api/client';
+import { ApiError, billingApi, type BillingAddress, type BillingCard, type BillingDetails } from '@/core/account/api/client';
+import { saveState } from '@/core/account/sync/saveState';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
-import { selectPersistable, useGameStore, type ChildState } from '@/core/child/store/useGameStore';
+import { useGameStore, type ChildState } from '@/core/child/store/useGameStore';
 import { blocking } from '@/core/app/busy';
 import { useLang, useT } from '@/core/translator';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
@@ -126,7 +127,7 @@ export function SubscriptionPage() {
     try {
       await blocking(async () => {
         removeChildProfile(child.id);
-        await api.putState(token, selectPersistable(useGameStore.getState()));
+        await saveState(token);
       });
       setNote({ ok: true, text: t('billing.seats.removed', { name: child.profile.name }) });
     } catch (err) {

@@ -847,7 +847,7 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
 }
 
 /** Extract just the persistable save from the live store (for syncing). */
-export function selectPersistable(s: GameState): PersistableState {
+export function selectPersistable(s: Pick<GameState, 'children' | 'activeChildId' | 'parentLang' | 'parentCountry' | 'childWizardOff'>): PersistableState {
   return { children: s.children, activeChildId: s.activeChildId, parentLang: s.parentLang, parentCountry: s.parentCountry ?? null, childWizardOff: s.childWizardOff === true };
 }
 

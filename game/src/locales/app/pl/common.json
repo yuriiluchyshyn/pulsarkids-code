@@ -305,7 +305,12 @@
   "app": {
     "loading": "Wczytujemy twoją przygodę",
     "loadFailed": "Ups!",
-    "loadFailedHint": "Spróbuj później."
+    "loadFailedHint": "Spróbuj później.",
+    "gameBusy": "Ktoś już gra w tę grę na innym urządzeniu. Tutaj nie można jej zacząć.",
+    "gameBusyHint": "Gdy tam skończą, naciśnij „Spróbuj ponownie”.",
+    "gameTaken": "Ta gra jest teraz otwarta na innym urządzeniu",
+    "gameTakenHint": "Tutaj gra się zatrzymała, a wszystko, co zrobiłeś, jest zapisane.",
+    "gameChoose": "Kto gra?"
   },
   "childLogin": {
     "parents": "Logowanie dla rodziców",
@@ -894,6 +899,16 @@
       "create": "Utwórz",
       "skip": "Pomiń",
       "never": "Nie pokazuj więcej"
+    },
+    "logoutAll": {
+      "button": "Wyloguj na wszystkich urządzeniach",
+      "title": "Wylogować na wszystkich urządzeniach?",
+      "text": "Gra dzieci i panel zamkną się na wszystkich innych telefonach, tabletach i komputerach. Postęp jest zapisany. Tutaj pozostaniesz zalogowany.",
+      "yes": "Wyloguj wszędzie",
+      "no": "Anuluj",
+      "busy": "Wylogowujemy…",
+      "done": "Gotowe: na innych urządzeniach trzeba zalogować się ponownie.",
+      "failed": "Nie udało się. Spróbuj ponownie."
     }
   },
   "cm": {

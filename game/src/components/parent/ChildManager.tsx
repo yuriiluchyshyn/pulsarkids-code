@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import {
   useGameStore,
   selectNicknameTaken,
-  selectPersistable,
   type Gender,
 } from '@/core/child/store/useGameStore';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { api, ApiError } from '@/core/account/api/client';
+import { saveState } from '@/core/account/sync/saveState';
 import { ChildIcon } from '@/components/ui/ChildIcon';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -202,7 +202,7 @@ export function ChildManager({
     setCreateError(null);
     try {
       // A new child is saved while the parent waits (the profile must exist before its game opens).
-      await blocking(api.putState(token, selectPersistable(useGameStore.getState())));
+      await blocking(saveState(token));
       onCreated?.();
       setAdding(false);
     } catch (err) {

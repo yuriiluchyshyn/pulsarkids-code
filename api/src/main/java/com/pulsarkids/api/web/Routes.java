@@ -41,6 +41,11 @@ public final class Routes {
   public static final String BILLING_PLANS = "/api/billing/plans";
   public static final String BILLING_WEBHOOK = "/api/billing/webhook";
   public static final String EVENTS = "/api/events";
+  /** One game of a child at a time: POST { sessionId, childId } takes or keeps it (every 20 s), `RELEASE` lets it go. */
+  public static final String GAME_SESSION = "/api/game-session";
+  public static final String RELEASE = "/release";
+  /** «Вийти на всіх пристроях» (a parent's session): every other session of the family ends. */
+  public static final String AUTH_LOGOUT_ALL = "/api/auth/logout-all";
   public static final String HEALTH = "/api/health";
   public static final String NICKNAME = "/api/nickname";
   public static final String QUICK_ACCESS = "/api/quick-access";

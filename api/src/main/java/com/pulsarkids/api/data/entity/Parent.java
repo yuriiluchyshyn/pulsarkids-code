@@ -68,4 +68,10 @@ public class Parent {
    */
   private String stripeCustomerTest;
   private String stripeCustomerLive;
+  /** The save's version (`AccountService.saveState`); moved only by `ParentRepository.bumpStateVersion`. */
+  @Column(insertable = false, updatable = false)
+  private long stateVersion;
+  /** «Вийти на всіх пристроях»: tokens issued before this are not taken; moved only by `ParentRepository.endSessionsBefore`. */
+  @Column(insertable = false, updatable = false)
+  private Instant sessionsFrom;
 }

@@ -36,6 +36,10 @@ public enum ApiError {
   PARENT_ONLY(403, "parent_only"),
   INVALID_STATE(400, "invalid_state"),
   CHILD_ID_TAKEN(409, "child_id_taken"),
+  /** The cabinet saved from an older copy than the server's (another cabinet saved since): nothing is changed, the cabinet loads the newer one. */
+  STATE_CONFLICT(409, "state_conflict"),
+  /** Another browser tab (another device) holds this child's game (`GameSessionService`). */
+  GAME_BUSY(409, "game_busy"),
   INVALID_NICKNAME(400, "invalid_nickname"),
   CHECK_FAILED(500, "check_failed"),
   INVALID_TEXT(400, "invalid_text"),

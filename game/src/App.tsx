@@ -1,6 +1,6 @@
 import { LangProvider, useGameLang, useLang, useParentLang, useT } from '@/core/translator';
 import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { VoiceGuard } from '@/core/audio/voice';
 import { useTapToRead } from '@/core/audio/tapToRead';
 import { AnalyticsPages } from '@/core/app/analytics';
@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/core/theme/ThemeProvider';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useRemoteSync } from '@/core/account/sync/useRemoteSync';
+import { retrySeat, useGameSeat, useGameSeatKeeper } from '@/core/account/sync/gameSeat';
 import { getPortal, portalBase, portalUrl, worksheetsUrl } from '@/core/app/portal';
 import { seatGuest, useDemo, useTrialVoice } from '@/core/app/demo';
 import { signupSource } from '@/core/app/attribution';
@@ -84,6 +85,40 @@ function SyncSplash({ error }: { error?: boolean }) {
 }
 
 /**
+ * The child's game is open on another device (docs/specs/features/one-game-session.feature): `busy` — someone else
+ * plays and the game does not open here; `taken` — this device was silent, the game moved on, nothing more is saved
+ * from here. Calm words, no blame: «Спробувати ще раз», another child, or sign out.
+ */
+function GameBusy({ taken }: { taken: boolean }) {
+  const t = useT();
+  const logout = useAuthStore((s) => s.logout);
+  const navigate = useNavigate();
+  const several = useGameStore((s) => s.children.length > 1);
+  return (
+    <SpaceScreen>
+      <span className="emoji" style={{ fontSize: '3rem' }} aria-hidden>
+        🚀
+      </span>
+      <p style={{ fontWeight: 700 }}>{t(taken ? 'app.gameTaken' : 'app.gameBusy')}</p>
+      <p className="muted">{t(taken ? 'app.gameTakenHint' : 'app.gameBusyHint')}</p>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <button type="button" style={splashBtn} onClick={retrySeat}>
+          {t('common.retry')}
+        </button>
+        {several && (
+          <button type="button" style={{ ...splashBtn, opacity: 0.85 }} onClick={() => navigate('/who')}>
+            {t('app.gameChoose')}
+          </button>
+        )}
+        <button type="button" style={{ ...splashBtn, opacity: 0.7 }} onClick={logout}>
+          {t('common.logout')}
+        </button>
+      </div>
+    </SpaceScreen>
+  );
+}
+
+/**
  * The language of a part of the app. The child's screens are in the language
  * of the child's game, the parents' in the cabinet's; before anyone has signed
  * in (and on the login pages) it is the language offered to this device.
@@ -103,6 +138,12 @@ function SyncedRoutes() {
   const portal = getPortal();
   const blocked = useLimits((s) => s.limits?.blocked === true);
   const childSession = useAuthStore((s) => s.childId);
+  const token = useAuthStore((s) => s.token);
+  const location = useLocation();
+  const seat = useGameSeat((s) => s.status);
+  // One game of a child at a time: the child's portal holds the active child's game while it is open.
+  const playing = status === 'ready' && portal !== 'parent' && children.some((c) => c.id === activeChildId);
+  useGameSeatKeeper(playing ? token : null, playing ? activeChildId : null);
 
   if (status === 'error') return <SyncSplash error />;
   if (status !== 'ready') return <SyncSplash />;
@@ -138,6 +179,15 @@ function SyncedRoutes() {
   // (play.*) must never expose it.
   const canReachParent = portal === 'dev';
   const noActiveFallback = canReachParent && !hasChildren ? '/parent' : '/who';
+  // The game is another device's: only «Хто грає?» (another child) and, on a developer's machine, the cabinet open.
+  const free = location.pathname === '/who' || location.pathname.startsWith('/parent');
+  if (activeOk && !free && (seat === 'busy' || seat === 'taken')) {
+    return (
+      <InLang of="game">
+        <GameBusy taken={seat === 'taken'} />
+      </InLang>
+    );
+  }
 
   return (
     <InLang of="game">

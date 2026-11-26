@@ -22,6 +22,8 @@ public final class Auth {
   private static final String ALG = "alg";
   private static final String HS256 = "HS256";
   private static final String IAT = "iat";
+  /** When the token was issued, in ms — `iat` is in seconds, too coarse for «Вийти на всіх пристроях» (`GameSessionService`). */
+  private static final String IAT_MS = "iatMs";
   private static final String EXP = "exp";
   private static final String NBF = "nbf";
   private static final String SUB = "sub";
@@ -58,6 +60,7 @@ public final class Auth {
 
   private static String sign(ObjectNode payload, long userId) {
     long now = System.currentTimeMillis() / 1000;
+    payload.put(IAT_MS, System.currentTimeMillis());
     payload.put(IAT, now);
     payload.put(EXP, now + expiresInSeconds());
     payload.put(SUB, String.valueOf(userId));
@@ -104,6 +107,23 @@ public final class Auth {
       return new User((long) id, Json.text(payload.get(CLAIM_EMAIL)), Json.text(payload.get(CLAIM_CHILD_ID)));
     } catch (Exception err) {
       return null;
+    }
+  }
+
+  /** The request attribute that says its token was ended by «Вийти на всіх пристроях» (`config/SessionCutoffFilter`). */
+  public static final String ENDED = "pulsar.session.ended";
+
+  /** When the Bearer token of a VALID `Authorization` header was issued (epoch ms; a token older than `iatMs` — its `iat` in seconds); 0 when it does not say. */
+  public static long issuedAtOf(String header) {
+    if (userOf(header) == null) return 0;
+    try {
+      JsonNode payload = Json.MAPPER.readTree(UNB64.decode(header.split(" ")[1].split("\\.", -1)[1]));
+      JsonNode ms = payload.get(IAT_MS);
+      if (ms != null && ms.isNumber()) return ms.asLong();
+      JsonNode iat = payload.get(IAT);
+      return iat != null && iat.isNumber() ? iat.asLong() * 1000 : 0;
+    } catch (Exception err) {
+      return 0;
     }
   }
 

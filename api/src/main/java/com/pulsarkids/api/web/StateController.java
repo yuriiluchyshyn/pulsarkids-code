@@ -9,6 +9,7 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.AccountErasureService;
 import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.BillingService;
+import com.pulsarkids.api.service.GameSessionService;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.service.SpeechService;
@@ -26,8 +27,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Per-user save →  GET /api/state   (load; `state` is null when empty)
- *                  PUT /api/state   (replace with { state })
+ * Per-user save →  GET /api/state   (load; `state` is null when empty, `version` — the save's version)
+ *                  PUT /api/state   { state, scope, … }:
+ *                    scope `game`    { childId, sessionId } — the play of the child whose game this tab holds
+ *                                    (409 `game_busy` when another tab holds it); nothing of the family
+ *                    scope `cabinet` { version, steps } — the family as the parents edit it, never a child's play
+ *                                    but the `steps` they moved; made from an older version than the server's →
+ *                                    409 `state_conflict` with the server's `version`, nothing changed
+ *                    no scope        a game older than the scopes: the whole save, as before
  *                  DELETE /api/state (the parent removes the whole account)
  * The first two answer 403 `account_disabled` for an account the owner switched off —
  * a session opened before that ends here.
@@ -43,6 +50,10 @@ public class StateController extends ApiController {
   private final SubscriptionService subscriptions;
   private final AccountErasureService erasure;
   private final BillingService billing;
+  private final GameSessionService games;
+  /** What a save is of (`scope`): one child's game (`game`), or the family as the cabinet edits it (`cabinet`). */
+  private static final String SCOPE_GAME = "game";
+  private static final String SCOPE_CABINET = "cabinet";
 
   /** What the account has switched on, the paid mode, and the showcase the cabinet dresses in (`BillingService.showcase`). */
   private Map<String, Object> features(int parentId) {
@@ -56,12 +67,16 @@ public class StateController extends ApiController {
     schema.ensure();
     accounts.requireEnabled((int) user.id());
     accounts.markSeen((int) user.id());
+    // The version is read before the save itself: a save between the two makes the copy newer than its version (its
+    // next save is refused and merged), never an old copy that passes for a new one.
+    long version = accounts.stateVersion((int) user.id());
     // `features` tells the client what the account has switched on — never
     // the credentials themselves — and whether the paid mode is on (off: the game shows nothing of paying).
     return ok(Fields.STATE, accounts.getState((int) user.id(), ScreenTime.clampTzOffset(Json.number(tzOffsetMin))),
         Fields.FEATURES, features((int) user.id()),
         // The plan's room for children, and whether the children are paused for want of it.
-        Fields.LIMITS, subscriptions.limitsOf((int) user.id()));
+        Fields.LIMITS, subscriptions.limitsOf((int) user.id()),
+        Fields.VERSION, version);
   }
 
   @PutMapping
@@ -74,7 +89,25 @@ public class StateController extends ApiController {
     // A child's session saves nothing while the children are paused (more of them than the plan has room for).
     if (user.childId() != null && subscriptions.overLimit((int) user.id())) throw new HttpError(ApiError.CHILDREN_BLOCKED);
     accounts.markSeen((int) user.id());
-    return ok(Fields.OK, true, Fields.UPDATED_AT, accounts.saveState((int) user.id(), state, messages.lang()));
+    String scope = Json.text(Json.at(body, Fields.SCOPE));
+    if (SCOPE_GAME.equals(scope)) {
+      // The game of one child, from the tab that holds it — another tab's save of that child's play is refused.
+      String childId = Json.text(Json.at(body, Fields.CHILD_ID));
+      String sessionId = Json.text(Json.at(body, Fields.SESSION_ID));
+      if (childId == null || sessionId == null || !games.isOwn((int) user.id(), childId)) throw new HttpError(ApiError.INVALID_REQUEST);
+      if (!games.claim(childId, sessionId)) throw new HttpError(ApiError.GAME_BUSY);
+      accounts.saveGame((int) user.id(), childId, state);
+      return ok(Fields.OK, true, Fields.UPDATED_AT, Json.iso(java.time.Instant.now()));
+    }
+    // The cabinet (or a game older than the scopes, taken whole as before).
+    JsonNode version = Json.at(body, Fields.VERSION);
+    Long expected = version.isIntegralNumber() ? version.longValue() : null;
+    try {
+      AccountService.Saved saved = accounts.save((int) user.id(), state, expected, SCOPE_CABINET.equals(scope), Json.at(body, Fields.STEPS), messages.lang());
+      return ok(Fields.OK, true, Fields.UPDATED_AT, saved.updatedAt(), Fields.VERSION, saved.version());
+    } catch (AccountService.StateConflict conflict) {
+      throw new HttpError(ApiError.STATE_CONFLICT, Map.of(Fields.VERSION, conflict.version()));
+    }
   }
 
   /**

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { api, ApiError } from '@/core/account/api/client';
+import { ApiError } from '@/core/account/api/client';
+import { saveState } from '@/core/account/sync/saveState';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { selectPersistable, useGameStore } from '@/core/child/store/useGameStore';
+import { useGameStore } from '@/core/child/store/useGameStore';
 import { useT } from '@/core/translator';
 import { Dialog } from './Dialog';
 import styles from './Paywall.module.css';
@@ -76,7 +77,7 @@ export function toggled(set: Set<string>, id: string): Set<string> {
 export async function removeChildren(token: string, ids: Set<string>): Promise<void> {
   const { removeChild } = useGameStore.getState();
   for (const id of ids) removeChild(id);
-  await api.putState(token, selectPersistable(useGameStore.getState()));
+  await saveState(token);
 }
 
 /**

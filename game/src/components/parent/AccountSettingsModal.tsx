@@ -10,6 +10,7 @@ import { cleanPromo } from '@/core/app/promo';
 import { useNavigate } from 'react-router-dom';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
+import { LogoutEverywhere } from './LogoutEverywhere';
 import styles from './Parent.module.css';
 
 /**
@@ -169,6 +170,7 @@ export function AccountSettingsModal({
           <button type="button" className={styles.logoutButton} onClick={logout}>
             <FeatureIcon id="door" className={styles.logoutIcon} /> {t('parent.logoutBar')}
           </button>
+          <LogoutEverywhere />
         </div>
       </div>
     </Modal>

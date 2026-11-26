@@ -676,6 +676,8 @@
 /* «Вийти» at the bottom of «⚙️ Налаштування акаунта»: apart from the settings above it, a door drawn beside it. */
 .logoutGroup {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: center;
   padding-top: 14px;
   border-top: 1px solid rgba(127, 127, 127, 0.2);

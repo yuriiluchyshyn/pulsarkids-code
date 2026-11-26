@@ -4,11 +4,8 @@ import { speechEngine } from '@/core/audio/SpeechEngine';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useLimits } from '@/core/account/billing/useLimits';
 import { useSyncControl } from '@/core/account/sync/syncControl';
-import {
-  useGameStore,
-  selectPersistable,
-  type PersistableState,
-} from '@/core/child/store/useGameStore';
+import { adoptLoaded, forgetSaved, saveState } from '@/core/account/sync/saveState';
+import { useGameStore, selectPersistable, type PersistableState } from '@/core/child/store/useGameStore';
 
 export type SyncStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -30,6 +27,7 @@ export function useRemoteSync(): SyncStatus {
   // --- Load on login (or token change) ---
   useEffect(() => {
     if (!token) {
+      forgetSaved();
       speechEngine.setCloudVoice(null);
       setStatus('idle');
       return;
@@ -40,13 +38,15 @@ export function useRemoteSync(): SyncStatus {
 
     api
       .getState<PersistableState>(token)
-      .then(({ state, features, limits }) => {
+      .then(({ state, features, limits, version }) => {
         if (!active) return;
         useLimits.getState().set(limits ?? null);
         // Natural cloud voice, when the admin switched it on for this account.
         speechEngine.setCloudVoice(features?.cloudTts ? (text, lang) => api.tts(token, text, lang) : null);
         // `state` is null for a brand-new user → hydrate falls back to defaults.
         useGameStore.getState().hydrate(state ?? {});
+        // What the server has, and its version: every save names it (`saveState`), so an older copy cannot overwrite a newer one.
+        adoptLoaded(selectPersistable(useGameStore.getState()), version);
         // Child session: auto-select the child the token logged in as, so the
         // hub shows immediately (no profile picker).
         const childId = useAuthStore.getState().childId;
@@ -81,7 +81,7 @@ export function useRemoteSync(): SyncStatus {
       timer = undefined;
       // The parent cabinet pauses auto-save (explicit "Save" button there).
       if (useSyncControl.getState().paused) return;
-      api.putState(token, selectPersistable(useGameStore.getState()), keepalive).catch(() => {
+      saveState(token, { keepalive }).catch(() => {
         // Best-effort: a dropped save is retried on the next change. The
         // local store stays authoritative for the session.
       });

@@ -395,3 +395,16 @@ DELETE FROM wk_feedback WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_sheet_leads WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_mail_outbox WHERE created_at < now() - INTERVAL '90 days';
 DELETE FROM wk_mail_log WHERE created_at < now() - INTERVAL '24 months';
+-- The version of the family's save: every save of the cabinet (and of a game older than the save's kinds) adds one.
+-- The cabinet names the version it loaded; one made from an older copy (another cabinet saved since) is refused whole
+-- with 409 `state_conflict`. A game's save (`scope: game`) neither names nor moves it (26.11.2026).
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS state_version BIGINT NOT NULL DEFAULT 0;
+-- One game of a child at a time (docs/specs/features/one-game-session.feature): the browser tab that holds a child's
+-- game, and when it last said it is still there. Silent for a minute — the game is free for another device.
+CREATE TABLE IF NOT EXISTS wk_game_locks (
+  child_id   TEXT PRIMARY KEY REFERENCES wk_children(id) ON DELETE CASCADE,
+  session_id TEXT NOT NULL,
+  seen_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- «Вийти на всіх пристроях»: a session token issued before this moment is no longer taken. NULL — never.
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS sessions_from TIMESTAMPTZ;

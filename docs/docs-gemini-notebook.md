@@ -7,7 +7,7 @@
 - Тут лише те, за чим проєкт працює зараз. Поза ним лишаються історія (`docs/archive/`), неопрацьовані й відкладені документи (`docs/inbox/`, `docs/future/`) і дані сервера (`docs/env-aws-prod/`).
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `new`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
-- Версія вмісту: `e7f0243fd55d`.
+- Версія вмісту: `aae0bc4debf9`.
 - Документ розбито на 2 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини.
 
 ## Зміст
@@ -91,19 +91,21 @@
   - `docs/games/implemented/смачні_дроби/README.md`
   - `docs/games/implemented/числовий_лабіринт/math_number_maze.md`
   - `docs/games/implemented/читайко/README.md`
-- **Бізнес-специфікації (Gherkin)** — 10
+- **Бізнес-специфікації (Gherkin)** — 11
   - `docs/specs/README.md`
   - `docs/specs/features/admin-gift.feature`
   - `docs/specs/features/first-child-wizard.feature`
   - `docs/specs/features/founders.feature`
+  - `docs/specs/features/one-game-session.feature`
   - `docs/specs/features/promo-codes.feature`
   - `docs/specs/features/showcase-offers.feature`
   - `docs/specs/features/subscription-cancel.feature`
   - `docs/specs/features/subscription-withdrawal.feature`
   - `docs/specs/features/trial-after-signup.feature`
   - `docs/specs/features/games/history_250_upgrade.feature`
-- **Тест-кейси** — 32
+- **Тест-кейси** — 33
   - `docs/test-cases/README.md`
+  - `docs/test-cases/api/state.md`
   - `docs/test-cases/games/astro_space_navigator.md`
   - `docs/test-cases/games/geo_continent_puzzle.md`
   - `docs/test-cases/games/geo_flags_quiz.md`
@@ -4338,6 +4340,15 @@ flowchart LR
 1. Після входу `useRemoteSync` завантажує стан через `GET /api/state`; до того застосунок показує заставку.
 2. Кожна зміна стора зберігається через `PUT /api/state` із затримкою 700 мс.
 3. Кабінет батьків призупиняє автозбереження і зберігає за явною кнопкою.
+4. Усі збереження йдуть через `core/account/sync/saveState.ts`, і кожне каже, що воно зберігає (`scope`). Бізнес-правила — `docs/specs/features/one-game-session.feature`.
+   - **Гра** (`scope: game`, портал дитини) пише лише гру активної дитини: тему, зірки, прогрес, скарби, журнали, звук. Пише вона тільки тоді, коли ця вкладка тримає гру дитини.
+   - **Кабінет** (`scope: cabinet`) пише родину: дітей, профілі, налаштування, цілі. Гру дитини, яку вже збережено, він не чіпає, крім кроків, які батьки переставили самі (`steps`). Кабінет називає версію, яку завантажив (`wk_parents.state_version`). Якщо інший кабінет зберіг раніше, сервер відмовляє (409 `state_conflict`), і кабінет показує свіжі дані.
+   - **Без `scope`** зберігає гра, старша за це правило: усе цілком, як раніше.
+   - Якщо від останнього завантаження чи збереження нічого не змінилось, вкладка нічого не надсилає. Кожне збереження пишеться в журнал API (`[state] account N …`).
+5. **Одна гра дитини за раз** (`core/account/sync/gameSeat.ts`, `GameSessionService`, таблиця `wk_game_locks`). Вкладка, яка показує гру дитини, бере її на сервері (`POST /api/game-session`), підтверджує кожні 20 с і відпускає, коли сторінку покинули або вибрали іншу дитину. Поки гру тримає інша вкладка, тут показано «Хтось уже грає в цю гру на іншому пристрої» (`busy`). Якщо вкладка мовчала хвилину, гра вільна, і другий пристрій її бере. Перша вкладка тоді бачить «Цю гру вже відкрито на іншому пристрої» (`taken`) і більше нічого не записує. Id вкладки лежить у `sessionStorage`: після оновлення сторінки це та сама вкладка, а нова вкладка — уже інша.
+6. **«Вийти на всіх пристроях»** (налаштування акаунта, `LogoutEverywhere.tsx`, `POST /api/auth/logout-all`). Сервер записує `wk_parents.sessions_from`. Токен, виданий раніше (`iatMs`), фільтр `config/SessionCutoffFilter` вважає закінченим: такий запит отримує 401, і пристрій повертається на сторінку входу. Усі ігри родини одразу звільняються, а пристрій, з якого натиснули, отримує новий токен.
+
+Навіщо: 26.11.2026 вкладка кабінету, відкрита до гри, при виході з дашборду записала свою стару копію, і 104 завдання дитини (акаунт 49) стали нулем. Прогрес тоді відновили з WAL Postgres.
 
 Багато похідних речей не зберігаються окремо, а обчислюються: баланс артефактів (зароблено мінус витрачено), ключі знань, відкрита планета, мешканці світу. Покупки у світі записані як ключі в масиві `treasures`, тому нові можливості не потребують змін у схемі бази.
 

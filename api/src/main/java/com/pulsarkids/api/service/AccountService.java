@@ -47,6 +47,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,6 +60,7 @@ import org.springframework.transaction.annotation.Transactional;
  * `migrateChild` on the client, and here the table (`schema.sql`), its entity
  * and both of those methods.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AccountService {
@@ -377,9 +379,83 @@ public class AccountService {
   }
 
   /**
-   * Replace a parent's whole save by decomposing the client blob into tables.
-   * Returns when it was saved (ISO). `lang` is the language of the request —
-   * what a child without a name is called in.
+   * Treasure keys the parents set in the cabinet (interface tips, the microphone): the cabinet's save writes only
+   * these of a child's treasures, a game's save keeps them as they are. Every other key is the child's play.
+   */
+  private static final Set<String> PARENT_FLAGS = Set.of("tips:on", "mic:on");
+
+  /** What a save answers: when it was saved (ISO) and the save's new version. */
+  public record Saved(String updatedAt, long version) {}
+
+  /** A save made from an older copy than the server's (another tab or device saved since): `version` is the server's. */
+  public static final class StateConflict extends RuntimeException {
+    private final long version;
+
+    public StateConflict(long version) {
+      super("the save is at version " + version);
+      this.version = version;
+    }
+
+    public long version() {
+      return version;
+    }
+  }
+
+  /** The save's version as it is now (0 for an unknown account). Read BEFORE the save itself, so a copy is never newer than its version says. */
+  @Transactional(readOnly = true)
+  public long stateVersion(int userId) {
+    return parents.stateVersionOf(userId).orElse(0L);
+  }
+
+  /**
+   * The cabinet's save (`cabinet` true) or a save of a game older than the save's kinds (false, taken whole as
+   * before). The cabinet's save writes the family — the children listed, their profiles, settings and goals — and
+   * never the play of a child already saved: progress, stars, treasures, journals, theme stay the server's
+   * (docs/specs/features/one-game-session.feature, «Кабінет батьків ніколи не змінює прогрес дитини»). Only the
+   * steps the parents moved themselves (`steps`: `{ childId: { "module:sub": step } }`) change a child's progress.
+   *
+   * Taken only when made from the version the server holds now (`expected`; null — any): two cabinet tabs cannot
+   * put back each other's edits; `StateConflict` says which version the server has, nothing is changed. Every save
+   * is logged with what it carried, so a lost progress can be traced (26.11.2026: a forgotten cabinet tab put a
+   * child's 104 tasks back to 0).
+   */
+  @Transactional
+  public Saved save(int userId, JsonNode state, Long expected, boolean cabinet, JsonNode steps, Lang lang) {
+    if (parents.bumpStateVersion(userId, expected) == 0) {
+      long now = stateVersion(userId);
+      log.info("[state] account {} save refused: made from v{}, the server has v{}", userId, expected, now);
+      throw new StateConflict(now);
+    }
+    String at = writeState(userId, state, lang, cabinet, steps);
+    long version = stateVersion(userId);
+    int kids = 0;
+    int tasks = 0;
+    int stepsSent = 0;
+    JsonNode list = Json.at(state, Fields.CHILDREN);
+    if (list.isArray()) {
+      for (JsonNode c : list) {
+        kids += 1;
+        tasks += whole(c.get(Fields.TASKS_COMPLETED), 0);
+        JsonNode progress = c.get(Fields.PROGRESS);
+        if (progress != null && progress.isObject()) stepsSent += progress.size();
+      }
+    }
+    log.info("[state] account {} {} saved v{} (from {}): {} child(ren), {} tasks, {} progress keys, steps moved {}",
+        userId, cabinet ? "cabinet" : "unversioned copy", version, expected == null ? "any version" : "v" + expected, kids, tasks, stepsSent,
+        steps == null || steps.isMissingNode() ? "{}" : steps);
+    return new Saved(at, version);
+  }
+
+  /** A save of a game older than the save's kinds: the whole family, as before (`save` with `cabinet` false). */
+  @Transactional
+  public String saveState(int userId, JsonNode state, Lang lang) {
+    return writeState(userId, state, lang, false, null);
+  }
+
+  /**
+   * Replace a parent's save by decomposing the client blob into tables. Returns when it was saved (ISO). `lang` is
+   * the language of the request — what a child without a name is called in. `cabinet`: the play of a child already
+   * saved is kept (see `save`), `steps` moves single steps.
    *
    * A child's id is made by the browser, so it proves nothing: a save may only
    * name children that are new or already this account's. One that names a
@@ -387,8 +463,7 @@ public class AccountService {
    * nothing — it used to move that child, with its progress and its login,
    * over to the account that sent it.
    */
-  @Transactional
-  public String saveState(int userId, JsonNode state, Lang lang) {
+  private String writeState(int userId, JsonNode state, Lang lang, boolean cabinet, JsonNode steps) {
     JsonNode list = Json.at(state, Fields.CHILDREN);
     List<JsonNode> kids = new ArrayList<>();
     Set<String> childIds = new LinkedHashSet<>();
@@ -411,6 +486,11 @@ public class AccountService {
       Set<String> kept = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(userId).stream().map(Child::getId).collect(Collectors.toSet());
       if (!kept.containsAll(childIds)) throw new HttpError(ApiError.CHILD_LIMIT, Map.of(Fields.LIMIT, limit));
     }
+
+    // The cabinet's save keeps the play of every child already saved; a child it adds is saved whole.
+    Set<String> keepPlay = cabinet
+        ? children.findByParentIdOrderBySortIndexAscCreatedAtAsc(userId).stream().map(Child::getId).collect(Collectors.toSet())
+        : Set.of();
 
     // The children the save no longer lists are gone — before anything is loaded.
     if (childIds.isEmpty()) children.deleteAllOf(userId);
@@ -449,7 +529,8 @@ public class AccountService {
       child.setGender(str(p.get(Fields.GENDER), Gender.GIRL.wire()));
       child.setBirthYear(wholeOrNull(p.get(Fields.BIRTH_YEAR)));
       child.setBirthMonth(wholeOrNull(p.get(Fields.BIRTH_MONTH)));
-      child.setThemeId(Json.present(c.get(Fields.THEME_ID)) ? c.get(Fields.THEME_ID).asText() : null);
+      // The theme is the child's choice in the game: the cabinet's save keeps it.
+      if (!keepPlay.contains(id)) child.setThemeId(Json.present(c.get(Fields.THEME_ID)) ? c.get(Fields.THEME_ID).asText() : null);
       // The child must be in its table before the rows that point at it.
       children.saveAndFlush(child);
 
@@ -492,55 +573,15 @@ public class AccountService {
       settings.setCurrencyChosen(chosen != null && chosen.isBoolean() ? chosen.booleanValue() : null);
       settingsRepo.save(settings);
 
-      ChildStats stats = statsRepo.findById(id).orElseGet(() -> {
-        ChildStats made = new ChildStats();
-        made.setChildId(id);
-        return made;
-      });
-      stats.setArtifacts(whole(c.get(Fields.ARTIFACTS), 0));
-      stats.setTasksCompleted(whole(c.get(Fields.TASKS_COMPLETED), 0));
-      stats.setHintsSurfaced(whole(c.get(Fields.HINTS_SURFACED), 0));
-      statsRepo.save(stats);
-
       // Play time is server-owned (see ScreenTimeService): a save only makes sure
       // the row exists and never overwrites what the server has counted.
       screenRepo.insertIfAbsent(id);
 
-      progressRepo.deleteOf(id);
-      List<ChildProgress> progress = new ArrayList<>();
-      JsonNode progressNode = c.get(Fields.PROGRESS);
-      if (progressNode != null && progressNode.isObject()) {
-        for (Map.Entry<String, JsonNode> entry : progressNode.properties()) {
-          int colon = entry.getKey().indexOf(':');
-          if (colon <= 0) continue;
-          int step = whole(entry.getValue(), 1);
-          progress.add(new ChildProgress(id, entry.getKey().substring(0, colon), entry.getKey().substring(colon + 1), step == 0 ? 1 : step));
-        }
-      }
-      progressRepo.saveAll(progress);
-
-      treasureRepo.deleteOf(id);
-      Set<String> treasureKeys = new LinkedHashSet<>();
-      JsonNode treasuresNode = c.get(Fields.TREASURES);
-      if (treasuresNode != null && treasuresNode.isArray()) {
-        for (JsonNode t : treasuresNode) {
-          if (t.isTextual() && !t.textValue().isEmpty()) treasureKeys.add(t.textValue());
-        }
-      }
-      treasureRepo.saveAll(treasureKeys.stream().map((key) -> new ChildTreasure(id, key)).toList());
-
-      // The journals: written only when they changed, as most saves are of something else. A save
-      // without the field is from a game older than the journals, and must not wipe them.
-      JsonNode journals = Journal.sanitize(c.get(Fields.JOURNALS));
-      ChildJournal journal = c.has(Fields.JOURNALS) ? journalRepo.findById(id).orElse(null) : null;
-      if (c.has(Fields.JOURNALS) && (journal == null ? !journals.isEmpty() : !journals.equals(journal.getJournals()))) {
-        if (journal == null) {
-          journal = new ChildJournal();
-          journal.setChildId(id);
-        }
-        journal.setJournals(journals);
-        journal.setUpdatedAt(Instant.now());
-        journalRepo.save(journal);
+      if (keepPlay.contains(id)) {
+        writeParentFlags(id, c);
+        moveSteps(id, Json.at(steps, id));
+      } else {
+        writePlay(id, c, false);
       }
 
       // The family's goals are the parents' to set only where the plan gives them that; otherwise the goals stay as they were.
@@ -565,6 +606,115 @@ public class AccountService {
     }
 
     return Json.iso(Instant.now());
+  }
+
+  /**
+   * A game's save: the play of the one child whose game this tab holds (`GameSessionService`) — theme, stars,
+   * progress, treasures (the parents' flags stay the server's), journals, the sound settings the child switches in
+   * the game, and which child plays. Nothing of the family: no child is added, removed or renamed, no goal or limit
+   * changed. A child the account does not have is not saved (false).
+   */
+  @Transactional
+  public boolean saveGame(int userId, String childId, JsonNode state) {
+    Child child = children.findById(childId).filter((c) -> c.getParentId() == userId).orElse(null);
+    if (child == null) return false;
+    JsonNode c = null;
+    for (JsonNode each : Json.at(state, Fields.CHILDREN)) if (childId.equals(Json.text(Json.at(each, Fields.ID)))) c = each;
+    if (c == null) return false;
+    child.setThemeId(Json.present(c.get(Fields.THEME_ID)) ? c.get(Fields.THEME_ID).asText() : null);
+    children.save(child);
+    JsonNode s = Json.at(c, Fields.SETTINGS);
+    settingsRepo.findById(childId).ifPresent((settings) -> {
+      settings.setSoundOn(bool(s.get(Fields.SOUND_ON), settings.isSoundOn()));
+      settings.setVoiceOn(bool(s.get(Fields.VOICE_ON), settings.isVoiceOn()));
+      settings.setShowText(bool(s.get(Fields.SHOW_TEXT), settings.isShowText()));
+      settings.setTtsButtons(bool(s.get(Fields.TTS_BUTTONS), settings.isTtsButtons()));
+      settingsRepo.save(settings);
+    });
+    screenRepo.insertIfAbsent(childId);
+    writePlay(childId, c, true);
+    String active = Json.text(Json.at(state, Fields.ACTIVE_CHILD_ID));
+    if (active != null && children.findById(active).filter((k) -> k.getParentId() == userId).isPresent()) {
+      parents.findById(userId).ifPresent((parent) -> parent.setActiveChildId(active));
+    }
+    log.info("[state] account {} game of {} saved: {} tasks, {} progress keys", userId, childId,
+        whole(c.get(Fields.TASKS_COMPLETED), 0), Json.at(c, Fields.PROGRESS).size());
+    return true;
+  }
+
+  /** A child's play, as a save carries it (theme aside): stars, progress, treasures, journals. `keepFlags`: the parents' treasure flags stay the server's. */
+  private void writePlay(String id, JsonNode c, boolean keepFlags) {
+    ChildStats stats = statsRepo.findById(id).orElseGet(() -> {
+      ChildStats made = new ChildStats();
+      made.setChildId(id);
+      return made;
+    });
+    stats.setArtifacts(whole(c.get(Fields.ARTIFACTS), 0));
+    stats.setTasksCompleted(whole(c.get(Fields.TASKS_COMPLETED), 0));
+    stats.setHintsSurfaced(whole(c.get(Fields.HINTS_SURFACED), 0));
+    statsRepo.save(stats);
+
+    progressRepo.deleteOf(id);
+    List<ChildProgress> progress = new ArrayList<>();
+    JsonNode progressNode = c.get(Fields.PROGRESS);
+    if (progressNode != null && progressNode.isObject()) {
+      for (Map.Entry<String, JsonNode> entry : progressNode.properties()) {
+        int colon = entry.getKey().indexOf(':');
+        if (colon <= 0) continue;
+        int step = whole(entry.getValue(), 1);
+        progress.add(new ChildProgress(id, entry.getKey().substring(0, colon), entry.getKey().substring(colon + 1), step == 0 ? 1 : step));
+      }
+    }
+    progressRepo.saveAll(progress);
+
+    Set<String> treasureKeys = new LinkedHashSet<>();
+    if (keepFlags) {
+      for (String key : treasureRepo.keysOf(id)) if (PARENT_FLAGS.contains(key)) treasureKeys.add(key);
+    }
+    treasureRepo.deleteOf(id);
+    JsonNode treasuresNode = c.get(Fields.TREASURES);
+    if (treasuresNode != null && treasuresNode.isArray()) {
+      for (JsonNode t : treasuresNode) {
+        if (t.isTextual() && !t.textValue().isEmpty() && !(keepFlags && PARENT_FLAGS.contains(t.textValue()))) treasureKeys.add(t.textValue());
+      }
+    }
+    treasureRepo.saveAll(treasureKeys.stream().map((key) -> new ChildTreasure(id, key)).toList());
+
+    // The journals: written only when they changed, as most saves are of something else. A save
+    // without the field is from a game older than the journals, and must not wipe them.
+    JsonNode journals = Journal.sanitize(c.get(Fields.JOURNALS));
+    ChildJournal journal = c.has(Fields.JOURNALS) ? journalRepo.findById(id).orElse(null) : null;
+    if (c.has(Fields.JOURNALS) && (journal == null ? !journals.isEmpty() : !journals.equals(journal.getJournals()))) {
+      if (journal == null) {
+        journal = new ChildJournal();
+        journal.setChildId(id);
+      }
+      journal.setJournals(journals);
+      journal.setUpdatedAt(Instant.now());
+      journalRepo.save(journal);
+    }
+  }
+
+  /** The cabinet's save of a child already saved: of its treasures, only the parents' flags (`PARENT_FLAGS`) as sent. */
+  private void writeParentFlags(String id, JsonNode c) {
+    Set<String> sent = new LinkedHashSet<>();
+    for (JsonNode t : Json.at(c, Fields.TREASURES)) if (t.isTextual() && PARENT_FLAGS.contains(t.textValue())) sent.add(t.textValue());
+    Set<String> keys = new LinkedHashSet<>();
+    for (String key : treasureRepo.keysOf(id)) if (!PARENT_FLAGS.contains(key)) keys.add(key);
+    keys.addAll(sent);
+    treasureRepo.deleteOf(id);
+    treasureRepo.saveAll(keys.stream().map((key) -> new ChildTreasure(id, key)).toList());
+  }
+
+  /** The steps the parents moved in the cabinet: `{ "module:sub": step }`, each set as it says. */
+  private void moveSteps(String id, JsonNode moved) {
+    if (moved == null || !moved.isObject()) return;
+    for (Map.Entry<String, JsonNode> entry : moved.properties()) {
+      int colon = entry.getKey().indexOf(':');
+      if (colon <= 0) continue;
+      int step = whole(entry.getValue(), 1);
+      progressRepo.setStep(id, entry.getKey().substring(0, colon), entry.getKey().substring(colon + 1), step == 0 ? 1 : step);
+    }
   }
 
   // ---------------------------------------------------------------------------

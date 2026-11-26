@@ -374,6 +374,39 @@ class ApiTest {
   }
 
   @Test
+  @Order(5)
+  void aSaveFromAnOlderCopyChangesNothing() throws Exception {
+    String bearer = "Bearer " + call("POST", "/api/auth/login", Map.of("email", "tato@example.com")).text("token");
+    long loaded = call("GET", "/api/state", null, "Authorization", bearer).body().get("version").asLong();
+
+    // The child's game saves its progress from the copy it loaded: taken, the version moves on.
+    Answer played = call("PUT", "/api/state", json(
+        "{'version':" + loaded + ",'state':{'children':[{'id':'v-kid','profile':{'name':'Ліна'},'tasksCompleted':104,'progress':{'math:add':4}}]}}"),
+        "Authorization", bearer);
+    assertEquals(200, played.status(), played.body().toString());
+    long next = played.body().get("version").asLong();
+    assertEquals(loaded + 1, next);
+
+    // A copy loaded before that save (no progress yet), saved whole with the version it was loaded at:
+    // refused whole, with the server's version, and the progress is as the child left it.
+    Answer stale = call("PUT", "/api/state", json(
+        "{'version':" + loaded + ",'state':{'children':[{'id':'v-kid','profile':{'name':'Ліна'},'tasksCompleted':0,'progress':{}}]}}"),
+        "Authorization", bearer, "Accept-Language", "uk");
+    assertEquals(409, stale.status());
+    assertEquals("state_conflict", stale.text("error"));
+    assertEquals(next, stale.body().get("version").asLong());
+    Answer now = call("GET", "/api/state", null, "Authorization", bearer);
+    assertEquals(104, now.body().at("/state/children/0/tasksCompleted").asInt());
+    assertEquals(json("{'math:add':4}"), now.body().at("/state/children/0/progress"));
+    assertEquals(next, now.body().get("version").asLong());
+
+    // A game older than the versions (none sent) is taken as before, and moves the version too.
+    Answer old = call("PUT", "/api/state", json("{'state':{'children':[]}}"), "Authorization", bearer);
+    assertEquals(200, old.status());
+    assertEquals(next + 1, old.body().get("version").asLong());
+  }
+
+  @Test
   @Order(6)
   void theServerCountsPlayTime() throws Exception {
     Answer started = call("POST", "/api/v1/session/start", Map.of("tz_offset_min", -180), "Authorization", "Bearer " + childToken);

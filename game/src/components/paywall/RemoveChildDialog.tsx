@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { childrenIncluded, type Catalog } from '@pulsar/plans';
-import { api, ApiError, billingApi, type PlanState } from '@/core/account/api/client';
+import { ApiError, billingApi, type PlanState } from '@/core/account/api/client';
+import { saveState } from '@/core/account/sync/saveState';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { selectPersistable, useGameStore } from '@/core/child/store/useGameStore';
+import { useGameStore } from '@/core/child/store/useGameStore';
 import { useOwnLoader } from '@/core/app/busy';
 import { useT } from '@/core/translator';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
@@ -60,7 +61,7 @@ export function RemoveChildDialog({ plan, catalog, onClose, onDone }: {
       if (!hasFreePlace && child) {
         // The profile goes first (the server will not let a place go while a profile is in it).
         removeChild(child.id);
-        await api.putState(token, selectPersistable(useGameStore.getState()));
+        await saveState(token);
         deleted = true;
       }
       if (canShrink) await giveUpPlace();

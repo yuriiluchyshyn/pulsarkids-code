@@ -287,7 +287,12 @@
   "app": {
     "loading": "Loading your adventure",
     "loadFailed": "Oops!",
-    "loadFailedHint": "Try again later."
+    "loadFailedHint": "Try again later.",
+    "gameBusy": "Someone is already playing this game on another device. The game cannot be started here.",
+    "gameBusyHint": "When they finish there, tap “Try again”.",
+    "gameTaken": "This game is now open on another device",
+    "gameTakenHint": "The game stopped here, and everything you did is saved.",
+    "gameChoose": "Who is playing?"
   },
   "childLogin": {
     "parents": "Parents’ login",
@@ -856,6 +861,16 @@
       "create": "Create",
       "skip": "Skip",
       "never": "Don't show this again"
+    },
+    "logoutAll": {
+      "button": "Log out on all devices",
+      "title": "Log out on all devices?",
+      "text": "The children’s game and the dashboard will close on every other phone, tablet and computer. Progress is saved. You stay signed in here.",
+      "yes": "Log out everywhere",
+      "no": "Cancel",
+      "busy": "Logging out…",
+      "done": "Done: other devices need to sign in again.",
+      "failed": "That did not work. Please try again."
     }
   },
   "cm": {

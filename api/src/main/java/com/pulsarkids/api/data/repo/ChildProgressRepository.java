@@ -15,4 +15,12 @@ public interface ChildProgressRepository extends JpaRepository<ChildProgress, Ch
   @Modifying
   @Query("DELETE FROM ChildProgress p WHERE p.id.childId = :childId")
   int deleteOf(@Param("childId") String childId);
+
+  /** One step of one game set (the parents moved it in the cabinet), whatever was there. */
+  @Modifying
+  @Query(
+      value = "INSERT INTO wk_child_progress (child_id, module_id, sub_id, step) VALUES (:childId, :moduleId, :subId, :step) "
+          + "ON CONFLICT (child_id, module_id, sub_id) DO UPDATE SET step = EXCLUDED.step",
+      nativeQuery = true)
+  int setStep(@Param("childId") String childId, @Param("moduleId") String moduleId, @Param("subId") String subId, @Param("step") int step);
 }

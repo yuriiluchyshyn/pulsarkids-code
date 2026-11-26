@@ -42,6 +42,7 @@ public final class Fields {
   public static final String CAMPAIGN = "campaign";
   public static final String CANCEL = "cancel";
   /** Why a family cancels (`CancelReason`), and what they wrote. */
+  public static final String QUIET_SECONDS = "quietSeconds";
   public static final String REASON = "reason";
   public static final String COMMENT = "comment";
   /** The discount offered to stay (`retention_coupon_<period>` of the paid plan), and whether it was taken. */
@@ -333,6 +334,7 @@ public final class Fields {
   public static final String TZ_OFFSET_MIN = "tz_offset_min";
   public static final String U = "u";
   public static final String UPDATED_AT = "updatedAt";
+  public static final String VERSION = "version";
   public static final String URL = "url";
   public static final String USER = "user";
   public static final String USER_AGENT = "userAgent";

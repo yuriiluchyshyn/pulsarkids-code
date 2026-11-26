@@ -35,6 +35,11 @@ export interface AuthUser {
   provider?: string;
 }
 
+/** What a save is of (`PUT /api/state`), see `api.putState`. */
+export type SaveScope =
+  | { scope: 'game'; childId: string; sessionId: string }
+  | { scope: 'cabinet'; version?: number; steps: Record<string, Record<string, number>> };
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -226,7 +231,7 @@ export const api = {
   /** Load the signed-in user's saved state (`state` is `null` when empty). */
   getState<T>(token: string) {
     // The device's time zone says which day it is for the child: a new day starts with a full tank.
-    return request<{ state: T | null; features?: { cloudTts?: boolean; /** The paid mode (`/admin/settings`): off — the game shows nothing of paying. */ paid?: boolean } & Partial<ShowcaseState>; limits?: PlanLimits }>(`/api/state?tz_offset_min=${new Date().getTimezoneOffset()}`, { token });
+    return request<{ state: T | null; features?: { cloudTts?: boolean; /** The paid mode (`/admin/settings`): off — the game shows nothing of paying. */ paid?: boolean } & Partial<ShowcaseState>; limits?: PlanLimits; /** The save's version (absent from an API older than the versions). */ version?: number }>(`/api/state?tz_offset_min=${new Date().getTimezoneOffset()}`, { token });
   },
 
   /** One phrase from the natural cloud voice, as base64 MP3. */
@@ -270,13 +275,34 @@ export const api = {
   },
 
   /** Replace the signed-in user's saved state. */
-  putState(token: string, state: unknown, keepalive = false) {
-    return request<{ ok: true; updatedAt: string }>('/api/state', {
+  /**
+   * Save. Call it only through `core/account/sync/saveState`: it says what the save is of (`scope`).
+   *  - `game`    — one child's play, from the tab that holds that child's game (409 `game_busy` when another does);
+   *  - `cabinet` — the family as the parents edit it, never a child's play but the `steps` they moved; made from an
+   *                older `version` than the server's → 409 `state_conflict`, nothing changed.
+   */
+  putState(token: string, state: unknown, how: SaveScope, keepalive = false) {
+    return request<{ ok: true; updatedAt: string; version?: number }>('/api/state', {
       method: 'PUT',
       token,
       keepalive,
-      body: { state },
+      body: { state, ...how },
     });
+  },
+
+  /** Take or keep a child's game for this tab (every 20 s); 409 `game_busy` while another tab holds it. */
+  claimGame(token: string, sessionId: string, childId: string) {
+    return request<{ ok: true; quietSeconds: number }>('/api/game-session', { method: 'POST', token, body: { sessionId, childId } });
+  },
+
+  /** Let a child's game go (the page is left, another child is chosen, signed out). */
+  releaseGame(token: string, sessionId: string, childId: string, keepalive = false) {
+    return request<{ ok: true }>('/api/game-session/release', { method: 'POST', token, keepalive, body: { sessionId, childId } });
+  },
+
+  /** «Вийти на всіх пристроях» (a parent's session): every other session of the family ends; this device gets a new token. */
+  logoutAll(token: string) {
+    return request<{ ok: true; token: string }>('/api/auth/logout-all', { method: 'POST', token });
   },
 
   /** The account's own settings (a parent's session): `childWizardOff` — the first child's wizard is never shown again. */
