@@ -386,6 +386,30 @@
       "confirm": "Підтвердити відмову",
       "working": "Опрацьовуємо відмову…",
       "failed": "Не вдалося прийняти відмову. Спробуйте ще раз або напишіть на {contact}."
+    },
+    "notice": {
+      "trialLeft": "Пробний період: залишилось {days} — до {date}. До того нічого не списується.",
+      "trialToday": "Пробний період закінчується сьогодні.",
+      "firstPayment": "{date} — перша оплата: {amount}.",
+      "firstDiscount": "{date} — перша оплата зі знижкою: {amount} замість {full}.",
+      "nextPayment": "{date} — наступна оплата: {amount}.",
+      "nextDiscount": "{date} — наступна оплата зі знижкою: {amount} замість {full}.",
+      "thenFull": "З {date} — повна ціна: {amount} {per}.",
+      "thenDiscount": "З {date} — {amount} {per}: знижка діє до {until}.",
+      "thenDiscountForever": "З {date} — {amount} {per}: знижка діє весь час підписки.",
+      "endsAt": "План діє до {date}."
+    },
+    "games": {
+      "one": "{count} гра",
+      "few": "{count} гри",
+      "many": "{count} ігор",
+      "other": "{count} гри"
+    },
+    "topics": {
+      "one": "{count} тема",
+      "few": "{count} теми",
+      "many": "{count} тем",
+      "other": "{count} теми"
     }
   }
 }

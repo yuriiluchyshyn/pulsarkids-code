@@ -1,5 +1,6 @@
-package com.pulsarkids.api.web;
+package com.pulsarkids.api.http;
 
+import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
@@ -23,8 +24,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 public abstract class ApiController {
   protected final Logger log = LoggerFactory.getLogger(getClass());
 
-  @Autowired
   protected Messages messages;
+
+  /** Set by Spring on every controller (setter injection keeps the controllers' own constructors as they are). */
+  @Autowired
+  public final void setMessages(Messages messages) {
+    this.messages = messages;
+  }
 
   /** What an unexpected failure is answered with, as this endpoint's clients know it. */
   protected ApiError failure() {

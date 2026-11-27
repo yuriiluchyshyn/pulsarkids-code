@@ -58,8 +58,14 @@ export interface CatalogPlan {
 
 /** How the site and the paywall are dressed now (`/admin/showcase`): `classic` or a season's theme. */
 export type SiteTheme = 'classic' | 'black_friday';
-/** What the showcase offers of a period of Family: nothing, the everyday start discount, or the season's. */
-export type OfferChoice = 'off' | 'standard' | 'promo';
+/**
+ * What the showcase offers of a period of Family: nothing (`off`), the full price (`plain`), the everyday discount, or
+ * the season's. For an account with a paid plan it is what switching to that period gives.
+ */
+export type OfferChoice = 'off' | 'plain' | 'standard' | 'promo';
+/** Who a storefront of the showcase is for: the site, an account with no plan or on Basic, one with a paid plan. */
+export type ShowcaseAudience = 'site' | 'newcomers' | 'members';
+export const SHOWCASE_AUDIENCES: readonly ShowcaseAudience[] = ['site', 'newcomers', 'members'];
 /** The ticker over the site's header and atop the paywall: «up to N % off» — shown only when `enabled`. */
 export interface Ticker {
   enabled: boolean;
@@ -194,6 +200,20 @@ export function extraOf(catalog: Catalog, view: View): { count: number; amount: 
   return total?.extra && count > 0 ? { count, amount: total.extra.amount * count, currency: total.extra.currency } : null;
 }
 
+/**
+ * The words a front end puts into a line of «what is included» for its holes — `{games}` («56 ігор»), `{topics}`
+ * («10 тем») — counted from the catalogue of games (`@pulsar/catalog/counts`), worded in its own language.
+ */
+export interface FeatureCounts {
+  games: string;
+  topics: string;
+}
+
+/** A line with its holes filled; a hole with no word stays as it is. */
+export function fillCounts(line: string, counts: FeatureCounts): string {
+  return line.replace(/\{(games|topics)\}/g, (hole, name: keyof FeatureCounts) => counts[name] || hole);
+}
+
 /** The line of «what is included» that speaks of the children the plan includes («2 дитини в пакеті…»): the one with that number in it. */
 export const isChildrenLine = (line: string, included: number): boolean => new RegExp(`(^|\\D)${included}(\\D|$)`).test(line);
 
@@ -201,8 +221,8 @@ export const isChildrenLine = (line: string, included: number): boolean => new R
  * A plan's lines in a language, without those `base` already says — the paid plan is shown as «everything in
  * Basic, plus:», so what is paid for stands apart. The same on the site and in the game.
  */
-export function featuresOf(plan: CatalogPlan, lang: string, base?: CatalogPlan): string[] {
-  const own = (p: CatalogPlan): string[] => p.features[lang] ?? p.features.en ?? [];
+export function featuresOf(plan: CatalogPlan, lang: string, base?: CatalogPlan, counts?: FeatureCounts): string[] {
+  const own = (p: CatalogPlan): string[] => (p.features[lang] ?? p.features.en ?? []).map((line) => (counts ? fillCounts(line, counts) : line));
   const known = new Set((base ? own(base) : []).map((line) => line.trim().toLowerCase()));
   return own(plan).filter((line) => !known.has(line.trim().toLowerCase()));
 }
@@ -254,7 +274,7 @@ export function offeredCatalog(catalog: Catalog, offers: Offers, choice: Record<
     if (plan.kind !== 'paid') return plan;
     const intro: NonNullable<CatalogPlan['intro']> = {};
     for (const period of PERIODS) {
-      if (choice[period] === 'off') continue;
+      if (choice[period] === 'off' || choice[period] === 'plain') continue;
       const promo = choice[period] === 'promo' ? offers[period]?.promo : null;
       const coupon = promo ?? offers[period]?.standard;
       if (coupon) intro[period] = { percent: coupon.percent, months: coupon.months, promo: !!promo };

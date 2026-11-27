@@ -5,6 +5,7 @@ import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Showcase;
+import com.pulsarkids.api.model.ShowcaseAudience;
 import com.pulsarkids.api.core.Vars;
 import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
@@ -155,10 +156,10 @@ public class BillingService {
    * switched off is not there, a period on promotion starts with the season's coupon — `Catalog.offered`), and the
    * showcase itself (`showcase()`).
    */
-  public Map<String, Object> plansFor(String country) throws StripeException {
+  public Map<String, Object> plansFor(String country, ShowcaseAudience audience) throws StripeException {
     Catalog.View view = catalog();
     Catalog.Region region = Catalog.regionFor(view.regions(), country);
-    Showcase.Storefront storefront = showcase.active().storefront();
+    Showcase.Storefront storefront = showcase.active().of(audience);
     Map<String, Object> shown = showcase(view, storefront);
     shown.put(Fields.MONTH, storefront.month().wire());
     shown.put(Fields.YEAR, storefront.year().wire());
@@ -175,9 +176,9 @@ public class BillingService {
    * Classic and no ticker. The ticker says «up to N %»: the owner's own N, else the largest discount on offer
    * (`Catalog.promoPercent`); with neither it is not shown.
    */
-  public Map<String, Object> showcase() {
+  public Map<String, Object> showcase(ShowcaseAudience audience) {
     if (!marketing.paidModeOn() || !configured()) return showcase(null, Showcase.CLASSIC);
-    return showcaseOf(showcase.active().storefront());
+    return showcaseOf(showcase.active().of(audience));
   }
   /** The same of a storefront, whether or not the paid mode is on — the admin panel's preview. */
   public Map<String, Object> showcaseOf(Showcase.Storefront storefront) {

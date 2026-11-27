@@ -1,0 +1,73 @@
+/* The cookie question in the cabinet: a quiet bar at the bottom of the screen, above the safe area. */
+.bar {
+  position: fixed;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 12px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  border-radius: var(--radius);
+  background: var(--surface, rgba(20, 24, 48, 0.96));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  animation: rise 0.25s ease-out;
+}
+
+.text {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.text a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+/* Both answers alike: neither is the «default» one. */
+.button {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: rgba(127, 127, 127, 0.15);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}

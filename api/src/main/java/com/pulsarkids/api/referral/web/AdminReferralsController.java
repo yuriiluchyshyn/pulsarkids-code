@@ -2,8 +2,8 @@ package com.pulsarkids.api.referral.web;
 
 import com.pulsarkids.api.referral.ReferralRoutes;
 import com.pulsarkids.api.referral.service.ReferralService;
-import com.pulsarkids.api.web.ApiController;
-import com.pulsarkids.api.web.Requests;
+import com.pulsarkids.api.http.ApiController;
+import com.pulsarkids.api.http.Requests;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

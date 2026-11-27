@@ -1,12 +1,13 @@
 package com.pulsarkids.api.site.web;
+import com.pulsarkids.api.model.ShowcaseAudience;
 
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.site.SiteRoutes;
-import com.pulsarkids.api.web.ApiController;
-import com.pulsarkids.api.web.HttpError;
-import com.pulsarkids.api.web.Requests;
+import com.pulsarkids.api.http.ApiController;
+import com.pulsarkids.api.model.HttpError;
+import com.pulsarkids.api.http.Requests;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +38,7 @@ public class SitePlansController extends ApiController {
     if (!billing.configured() || !marketing.paidModeOn()) throw new HttpError(ApiError.BILLING_OFF);
     try {
       // The answer depends on the visitor's country: a browser may keep it a little, a shared cache not.
-      return ResponseEntity.ok().cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePrivate()).body(billing.plansFor(Requests.country(request)));
+      return ResponseEntity.ok().cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePrivate()).body(billing.plansFor(Requests.country(request), ShowcaseAudience.SITE));
     } catch (com.stripe.exception.StripeException err) {
       log.error("[site] plans not read: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);

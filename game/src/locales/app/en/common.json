@@ -63,11 +63,11 @@
       "expired": "This invitation is no longer active, but you can sign up as usual."
     },
     "adConsent": {
-      "title": "We value your privacy",
-      "text": "You came from a Pulsar Kids ad on Facebook or Instagram. May we tell Meta that this ad led you to sign up? It helps us pay only for ads that really reach parents. A child's data is never shared. You can change this at any time in «Cookie settings» on the site.",
+      "title": "Cookies",
+      "text": "We use cookies to improve Pulsar Kids and to see which ads help parents find us. Children's data is never shared.",
       "accept": "Allow",
       "decline": "Decline",
-      "policy": "Privacy policy"
+      "policy": "Learn more"
     }
   },
   "auth": {

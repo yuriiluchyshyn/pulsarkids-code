@@ -16,7 +16,7 @@ import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.service.ShowcaseService;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.web.Headers;
+import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.web.Routes;
 import com.stripe.model.Coupon;
 import com.stripe.model.checkout.Session;
@@ -143,9 +143,11 @@ public class ShowcaseSteps {
   @Given("власник вписує в стрічку відсоток {string}")
   public void writesPercent(String percent) throws Exception {
     ObjectNode body = base(Map.of());
-    ObjectNode base = (ObjectNode) body.get(Fields.BASE);
-    if ("авто".equals(percent)) base.putNull(Fields.DISCOUNT_PERCENT);
-    else base.put(Fields.DISCOUNT_PERCENT, Integer.parseInt(percent));
+    for (String audience : new String[] {Fields.SITE, Fields.NEWCOMERS}) {
+      ObjectNode base = (ObjectNode) body.get(Fields.BASE).get(audience);
+      if ("авто".equals(percent)) base.putNull(Fields.DISCOUNT_PERCENT);
+      else base.put(Fields.DISCOUNT_PERCENT, Integer.parseInt(percent));
+    }
     owner(body);
   }
   @Given("адмінка зберігає значення")
@@ -198,7 +200,7 @@ public class ShowcaseSteps {
   // ---------------------------------------------------------------------------
   @Given("тема вітрини {string}")
   public void themeIs(String theme) throws Exception {
-    assertEquals(THEMES.get(theme), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONT + "/" + Fields.THEME).asText());
+    assertEquals(THEMES.get(theme), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONTS + "/" + Fields.NEWCOMERS + "/" + Fields.THEME).asText());
     if (marketing.paidModeOn() && billing.configured()) assertEquals(THEMES.get(theme), health().get(Fields.SITE_THEME).asText(), "the clients are told the same");
   }
   @Given("промо-стрічки немає")
@@ -214,11 +216,11 @@ public class ShowcaseSteps {
   }
   @Given("для місяця діє пропозиція {string}")
   public void monthOffer(String offer) throws Exception {
-    assertEquals(CHOICES.get(offer), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONT + "/" + Fields.MONTH).asText());
+    assertEquals(CHOICES.get(offer), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONTS + "/" + Fields.NEWCOMERS + "/" + Fields.MONTH).asText());
   }
   @Given("для року діє пропозиція {string}")
   public void yearOffer(String offer) throws Exception {
-    assertEquals(CHOICES.get(offer), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONT + "/" + Fields.YEAR).asText());
+    assertEquals(CHOICES.get(offer), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONTS + "/" + Fields.NEWCOMERS + "/" + Fields.YEAR).asText());
   }
   @Given("батькам доступні плани {string} і {string}")
   public void plansOffered(String one, String two) throws Exception {
@@ -354,10 +356,13 @@ public class ShowcaseSteps {
     body.set(Fields.CAMPAIGNS, campaigns);
     owner(body);
   }
-  /** The base as kept, with `changes` over it. */
+  /** The base as kept, with `changes` over the site's storefront and the one of accounts with no paid plan. */
   private ObjectNode base(Map<String, Object> changes) throws Exception {
     ObjectNode base = ((ObjectNode) admin().get(Fields.BASE)).deepCopy();
-    for (Map.Entry<String, Object> change : changes.entrySet()) base.set(change.getKey(), Json.MAPPER.valueToTree(change.getValue()));
+    for (String audience : new String[] {Fields.SITE, Fields.NEWCOMERS}) {
+      ObjectNode storefront = (ObjectNode) base.get(audience);
+      for (Map.Entry<String, Object> change : changes.entrySet()) storefront.set(change.getKey(), Json.MAPPER.valueToTree(change.getValue()));
+    }
     ObjectNode body = Json.object();
     body.set(Fields.BASE, base);
     return body;

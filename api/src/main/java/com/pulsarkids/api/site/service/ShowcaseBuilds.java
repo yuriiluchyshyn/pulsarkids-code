@@ -24,7 +24,7 @@ public class ShowcaseBuilds {
   @Scheduled(initialDelay = 60_000, fixedDelay = 60_000)
   public void look() {
     Showcase.Active active = showcase.active();
-    Map<String, Object> now = Json.map(Fields.STOREFRONT, active.storefront().view(), Fields.CAMPAIGN, active.campaign() == null ? null : active.campaign().id());
+    Map<String, Object> now = Json.map(Fields.STOREFRONT, active.of(com.pulsarkids.api.model.ShowcaseAudience.SITE).view(), Fields.CAMPAIGN, active.campaign() == null ? null : active.campaign().id());
     Map<String, Object> before = seen;
     seen = now;
     if (before == null) return;

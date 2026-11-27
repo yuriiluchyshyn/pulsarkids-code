@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-27 17:57 | `80c963d7d68a` | змінено 1: `specs/features/showcase-offers.feature` | ✓ 2026-11-27 18:00 |
+| 2026-11-27 14:53 | `bb37b47644cb` | змінено 4: `architecture/showcase-themes-and-offers.md`, `architecture/api-code-implementation/billing.md`, `specs/features/showcase-offers.feature`, `test-cases/parents/billing.md` | ✓ 2026-11-27 14:55 |
+| 2026-11-27 11:26 | `daab7c96a7e3` | змінено 3: `architecture/api-code-implementation/billing.md`, `specs/features/showcase-offers.feature`, `test-cases/parents/billing.md` | ✓ 2026-11-27 11:28 |
 | 2026-11-27 09:23 | `d97c99f31cd9` | змінено 4: `architecture/showcase-themes-and-offers.md`, `architecture/api-code-implementation/billing.md`, `test-cases/parents/billing.md`, `test-cases/platform/portals.md` | ✓ 2026-11-27 09:25 |
 | 2026-11-27 08:26 | `c579bd13781a` | змінено 6: `architecture/README.md`, `architecture/game-screen.md`, `architecture/game-code-implementation/browser-support.md`, `test-cases/platform/availability.md`, `test-cases/platform/hub.md` та ще 1 | ✓ 2026-11-27 08:27 |
 | 2026-11-26 21:57 | `aae0bc4debf9` | змінено 3: `architecture/game-code-implementation/game-architecture.md`, `specs/README.md`, `test-cases/api/state.md` | ✓ 2026-11-26 21:59 |

@@ -6,6 +6,8 @@ package com.pulsarkids.api.model;
  */
 public enum OfferChoice implements Wire {
   OFF,
+  /** The period is offered at its full price: no coupon. */
+  PLAIN,
   STANDARD,
   PROMO;
   @Override

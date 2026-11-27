@@ -4,6 +4,7 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.OfferChoice;
+import com.pulsarkids.api.model.ShowcaseAudience;
 import com.pulsarkids.api.model.SiteTheme;
 import com.pulsarkids.api.model.Wire;
 import java.security.SecureRandom;
@@ -24,9 +25,14 @@ import lombok.NoArgsConstructor;
  * Only the owner's choices are kept here. Prices, coupons and their per cents are Stripe's: the coupon of an offer is
  * named in the metadata of the Family product (`intro_coupon_<period>`, `promo_coupon_<period>`, `Catalog`).
  *
- *   { base: Storefront, campaigns: [ { id, name, startsAt, endsAt, ...Storefront } ] }
+ *   { base: Storefronts, campaigns: [ { id, name, startsAt, endsAt, ...Storefronts } ] }
+ *   Storefronts = { site: Storefront, newcomers: Storefront, members: Storefront }
  *   Storefront = { theme: classic | black_friday, ticker: boolean, discountPercent: 1..99 | null,
- *                  month: off | standard | promo, year: off | standard | promo }
+ *                  month: off | plain | standard | promo, year: off | plain | standard | promo }
+ *
+ * Three storefronts each time, one per audience (`ShowcaseAudience`): the site, an account with no plan or on Basic,
+ * an account with a paid plan. The owner decides what each sees; nothing here knows of a season. The older shape (one
+ * storefront) is read as the site's and the newcomers', the members' then everyday with no discount.
  *
  * A campaign holds in [startsAt, endsAt); two never overlap, so at any moment there is one campaign or none, and with
  * none the base holds. Basic is not a choice: it is always offered.
@@ -51,26 +57,47 @@ public final class Showcase {
   }
   /** Everyday: Classic, no ticker, both periods with their everyday start discount. */
   public static final Storefront CLASSIC = new Storefront(SiteTheme.CLASSIC, false, null, OfferChoice.STANDARD, OfferChoice.STANDARD);
+  /** Everyday for an account with a paid plan: Classic, no ticker, both periods at their full price. */
+  public static final Storefront MEMBERS_CLASSIC = new Storefront(SiteTheme.CLASSIC, false, null, OfferChoice.PLAIN, OfferChoice.PLAIN);
+
+  /** The three storefronts of one moment, one per audience. */
+  public record Storefronts(Storefront site, Storefront newcomers, Storefront members) {
+    public Storefront of(ShowcaseAudience audience) {
+      return switch (audience) {
+        case SITE -> site;
+        case NEWCOMERS -> newcomers;
+        case MEMBERS -> members;
+      };
+    }
+    public Map<String, Object> view() {
+      return Json.map(Fields.SITE, site.view(), Fields.NEWCOMERS, newcomers.view(), Fields.MEMBERS, members.view());
+    }
+  }
+  public static final Storefronts EVERYDAY = new Storefronts(CLASSIC, CLASSIC, MEMBERS_CLASSIC);
   /** A campaign: the storefront that holds from `startsAt` until `endsAt`. */
-  public record Campaign(String id, String name, Instant startsAt, Instant endsAt, Storefront storefront) {
+  public record Campaign(String id, String name, Instant startsAt, Instant endsAt, Storefronts storefronts) {
     public boolean holdsAt(Instant now) {
       return !now.isBefore(startsAt) && now.isBefore(endsAt);
     }
     public Map<String, Object> view() {
       Map<String, Object> out = Json.map(Fields.ID, id, Fields.NAME, name, Fields.STARTS_AT, Json.iso(startsAt), Fields.ENDS_AT, Json.iso(endsAt));
-      out.putAll(storefront.view());
+      out.putAll(storefronts.view());
       return out;
     }
   }
   /** The base storefront and the campaigns, in the order they start. */
-  public record Config(Storefront base, List<Campaign> campaigns) {
+  public record Config(Storefronts base, List<Campaign> campaigns) {
     public Map<String, Object> view() {
       return Json.map(Fields.BASE, base.view(), Fields.CAMPAIGNS, campaigns.stream().map(Campaign::view).toList());
     }
   }
-  public static final Config EMPTY = new Config(CLASSIC, List.of());
-  /** What holds at a moment: the campaign running then (or null) and its storefront, else the base. */
-  public record Active(Storefront storefront, Campaign campaign) {}
+  public static final Config EMPTY = new Config(EVERYDAY, List.of());
+  /** What holds at a moment: the campaign running then (or null) and its storefronts, else the base's. */
+  public record Active(Storefronts storefronts, Campaign campaign) {
+    public Storefront of(ShowcaseAudience audience) {
+      return storefronts.of(audience);
+    }
+  }
   /** Why what was sent cannot be kept: the refusal, and — for an overlap — the name of the other campaign. */
   @Getter
   public static final class Invalid extends RuntimeException {
@@ -83,7 +110,7 @@ public final class Showcase {
     }
   }
   public static Active activeAt(Config config, Instant now) {
-    for (Campaign campaign : config.campaigns()) if (campaign.holdsAt(now)) return new Active(campaign.storefront(), campaign);
+    for (Campaign campaign : config.campaigns()) if (campaign.holdsAt(now)) return new Active(campaign.storefronts(), campaign);
     return new Active(config.base(), null);
   }
   // ---------------------------------------------------------------------------
@@ -92,11 +119,11 @@ public final class Showcase {
   /** The config as `wk_settings` keeps it; null or unreadable parts fall back to everyday. Never throws. */
   public static Config stored(JsonNode node) {
     if (node == null || !node.isObject()) return EMPTY;
-    Storefront base;
+    Storefronts base;
     try {
-      base = storefront(node.get(Fields.BASE), CLASSIC);
+      base = storefronts(node.get(Fields.BASE), EVERYDAY);
     } catch (Invalid err) {
-      base = CLASSIC;
+      base = EVERYDAY;
     }
     List<Campaign> campaigns = new ArrayList<>();
     JsonNode list = node.get(Fields.CAMPAIGNS);
@@ -121,7 +148,7 @@ public final class Showcase {
    */
   public static Config edited(Config kept, JsonNode body) {
     if (body == null || !body.isObject()) throw new Invalid(ApiError.INVALID_SHOWCASE, null);
-    Storefront base = Json.present(body.get(Fields.BASE)) ? storefront(body.get(Fields.BASE), CLASSIC) : kept.base();
+    Storefronts base = Json.present(body.get(Fields.BASE)) ? storefronts(body.get(Fields.BASE), EVERYDAY) : kept.base();
     List<Campaign> campaigns = kept.campaigns();
     JsonNode list = body.get(Fields.CAMPAIGNS);
     if (Json.present(list)) {
@@ -142,7 +169,7 @@ public final class Showcase {
         continue;
       }
       found = true;
-      if (campaign.startsAt().isBefore(now)) out.add(new Campaign(campaign.id(), campaign.name(), campaign.startsAt(), now.isBefore(campaign.endsAt()) ? now : campaign.endsAt(), campaign.storefront()));
+      if (campaign.startsAt().isBefore(now)) out.add(new Campaign(campaign.id(), campaign.name(), campaign.startsAt(), now.isBefore(campaign.endsAt()) ? now : campaign.endsAt(), campaign.storefronts()));
     }
     if (!found) throw new Invalid(ApiError.CAMPAIGN_NOT_FOUND, null);
     return new Config(kept.base(), List.copyOf(out));
@@ -158,6 +185,24 @@ public final class Showcase {
     }
     return new Config(config.base(), List.copyOf(sorted));
   }
+  /**
+   * The three storefronts of a base or a campaign. A node with none of `site` / `newcomers` / `members` is the older
+   * shape: its own fields are the site's and the newcomers' storefront, the members' stays as `defaults` has it.
+   */
+  static Storefronts storefronts(JsonNode node, Storefronts defaults) {
+    if (node == null || !node.isObject()) throw new Invalid(ApiError.INVALID_SHOWCASE, null);
+    boolean split = node.has(Fields.SITE) || node.has(Fields.NEWCOMERS) || node.has(Fields.MEMBERS);
+    if (!split) {
+      Storefront one = storefront(node, defaults.newcomers());
+      return new Storefronts(one, one, defaults.members());
+    }
+    return new Storefronts(part(node.get(Fields.SITE), defaults.site()), part(node.get(Fields.NEWCOMERS), defaults.newcomers()), part(node.get(Fields.MEMBERS), defaults.members()));
+  }
+
+  private static Storefront part(JsonNode node, Storefront defaults) {
+    return Json.present(node) ? storefront(node, defaults) : defaults;
+  }
+
   static Storefront storefront(JsonNode node, Storefront defaults) {
     if (node == null || !node.isObject()) throw new Invalid(ApiError.INVALID_SHOWCASE, null);
     JsonNode basic = node.get(Fields.BASIC);
@@ -187,9 +232,8 @@ public final class Showcase {
     if (start == null || end == null || !end.isAfter(start)) throw new Invalid(ApiError.INVALID_CAMPAIGN, null);
     String id = Json.text(node.get(Fields.ID));
     if (id == null || id.isBlank() || id.length() > ID_LETTERS * 2) id = newId();
-    // A campaign is a season's: unless said otherwise, Black Friday's look and offers.
-    Storefront season = new Storefront(SiteTheme.BLACK_FRIDAY, true, null, OfferChoice.PROMO, OfferChoice.PROMO);
-    return new Campaign(id, name.strip(), start, end, storefront(node, season));
+    // What a campaign does not say is everyday: the owner sets each audience's look and offers.
+    return new Campaign(id, name.strip(), start, end, storefronts(node, EVERYDAY));
   }
   private static <E extends Enum<E> & Wire> E choice(Class<E> type, JsonNode node, E fallback) {
     if (!Json.present(node)) return fallback;

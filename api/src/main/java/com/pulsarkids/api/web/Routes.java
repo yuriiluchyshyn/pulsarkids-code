@@ -53,6 +53,7 @@ public final class Routes {
   public static final String STATE = "/api/state";
   /** Under `STATE`: the account's own settings (`PUT { childWizardOff }`). */
   public static final String PREFS = "/prefs";
+  public static final String AD_CONSENT = "/ad-consent";
   public static final String TTS = "/api/tts";
   public static final String TRIAL = "/trial";
   public static final String V1_SESSION = "/api/v1/session";

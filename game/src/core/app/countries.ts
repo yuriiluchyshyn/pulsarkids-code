@@ -26,3 +26,15 @@ export function countryName(code: string, lang: string): string {
     return code.toUpperCase();
   }
 }
+
+/** A country's flag — the two regional-indicator letters of its code, as the language menu shows a flag. */
+export function countryFlag(code: string): string {
+  const upper = code.toUpperCase();
+  if (!/^[A-Z]{2}$/.test(upper)) return '';
+  return String.fromCodePoint(...[...upper].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));
+}
+
+/** A country as its flag and name, for a list of countries. */
+export function countryLabel(code: string, lang: string): string {
+  return `${countryFlag(code)} ${countryName(code, lang)}`.trim();
+}

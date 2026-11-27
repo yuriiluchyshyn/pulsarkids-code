@@ -2,8 +2,8 @@
  * An arrival from a Meta ad straight onto the parents' sign-up: the ad's link carries `fbclid`, and the API tells
  * Meta of the new account with it (`_fbc`, Conversions API) — the game itself runs no pixel. Kept on the device for
  * a week, past the trip to Auth0 and the «confirm your email» wait, and used only where the cookie rules allow:
- * a «yes» where the GDPR asks first (`AdConsent` on the login page asks), no «no» and no Global Privacy Control
- * elsewhere. A «no» forgets the click.
+ * a «yes» where the GDPR asks first (asked in the cabinet after the sign-up — `AdConsentBar`, then `reportAdClick`
+ * tells the API), no «no» and no Global Privacy Control elsewhere. A «no» forgets the click.
  */
 import { allowedBy, asksFirst, cleanFbclid, fbcOfClick } from '@pulsar/platform';
 import { readConsent, storeConsent } from '@pulsar/platform/browser';
@@ -54,6 +54,24 @@ export function rememberAdClick(): void {
   const chosen = readConsent();
   if (chosen && !chosen.marketing) return;
   write({ fbclid, at: Date.now(), allowed: chosen ? true : null });
+}
+
+/** Whether the cabinet must still ask about a kept click: kept, undecided, and no choice made since. */
+export const adClickToAsk = (): boolean => read()?.allowed === null && !readConsent();
+
+/**
+ * A click allowed after the sign-up (a «yes» in the cabinet): the API tells Meta of the new account with it, then the
+ * click is forgotten so it is told once.
+ */
+export async function reportAdClick(send: (fbc: string) => Promise<unknown>): Promise<void> {
+  const fbc = adClickFbc();
+  if (!fbc) return;
+  try {
+    await send(fbc);
+    write(null);
+  } catch {
+    /* told next time the cabinet opens */
+  }
 }
 
 /** Whether a kept click still waits for the rules to say if it may go to Meta (the login page holds Auth0 meanwhile). */

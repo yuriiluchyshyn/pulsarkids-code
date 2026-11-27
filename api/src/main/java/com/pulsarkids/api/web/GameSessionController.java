@@ -1,5 +1,8 @@
 package com.pulsarkids.api.web;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.ApiController;
 
+import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Json;

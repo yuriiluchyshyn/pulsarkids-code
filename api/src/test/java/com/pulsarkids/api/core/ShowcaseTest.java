@@ -7,6 +7,7 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.OfferChoice;
 import com.pulsarkids.api.model.SiteTheme;
+import com.pulsarkids.api.model.ShowcaseAudience;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -16,21 +17,33 @@ class ShowcaseTest {
   private static final Instant START = Instant.parse("2026-11-26T22:00:00Z");
   private static final Instant END = Instant.parse("2026-11-30T22:00:00Z");
   private static Showcase.Config withCampaign() {
-    return Showcase.edited(Showcase.EMPTY, Json.parse("{\"campaigns\":[{\"name\":\"BF\",\"startsAt\":\"2026-11-26T22:00:00Z\",\"endsAt\":\"2026-11-30T22:00:00Z\"}]}"));
+    // Black Friday for the site and for those with no paid plan; those with one keep the everyday showcase.
+    return Showcase.edited(Showcase.EMPTY, Json.parse("{\"campaigns\":[{\"name\":\"BF\",\"startsAt\":\"2026-11-26T22:00:00Z\",\"endsAt\":\"2026-11-30T22:00:00Z\","
+        + "\"site\":{\"theme\":\"black_friday\",\"month\":\"promo\",\"year\":\"promo\"},\"newcomers\":{\"theme\":\"black_friday\",\"month\":\"promo\",\"year\":\"promo\"}}]}"));
   }
   @Test
   void aCampaignHoldsFromItsStartUntilJustBeforeItsEnd() {
     Showcase.Config config = withCampaign();
     assertNull(Showcase.activeAt(config, START.minusSeconds(1)).campaign());
-    assertEquals(SiteTheme.BLACK_FRIDAY, Showcase.activeAt(config, START).storefront().theme());
-    assertEquals(OfferChoice.PROMO, Showcase.activeAt(config, END.minusSeconds(1)).storefront().month());
-    assertEquals(Showcase.CLASSIC, Showcase.activeAt(config, END).storefront());
+    assertEquals(SiteTheme.BLACK_FRIDAY, Showcase.activeAt(config, START).of(ShowcaseAudience.SITE).theme());
+    assertEquals(OfferChoice.PROMO, Showcase.activeAt(config, END.minusSeconds(1)).of(ShowcaseAudience.NEWCOMERS).month());
+    assertEquals(Showcase.CLASSIC, Showcase.activeAt(config, END).of(ShowcaseAudience.NEWCOMERS));
   }
   @Test
-  void aCampaignIsBlackFridayWithItsTickerUnlessSaidOtherwise() {
-    Showcase.Storefront season = withCampaign().campaigns().get(0).storefront();
-    assertTrue(season.ticker());
-    assertEquals(OfferChoice.PROMO, season.of(BillingPeriod.YEAR));
+  void eachAudienceHasItsOwnStorefront() {
+    Showcase.Storefronts season = withCampaign().campaigns().get(0).storefronts();
+    assertTrue(season.site().ticker(), "Black Friday brings its ticker unless said otherwise");
+    assertEquals(OfferChoice.PROMO, season.newcomers().of(BillingPeriod.YEAR));
+    assertEquals(Showcase.MEMBERS_CLASSIC, season.members(), "what a campaign does not say for an audience is everyday");
+    assertEquals(OfferChoice.PLAIN, season.members().of(BillingPeriod.MONTH));
+  }
+
+  @Test
+  void theOlderShapeIsTheSitesAndTheNewcomers() {
+    Showcase.Config old = Showcase.stored(Json.parse("{\"base\":{\"theme\":\"black_friday\",\"ticker\":true,\"month\":\"promo\",\"year\":\"off\"}}"));
+    assertEquals(SiteTheme.BLACK_FRIDAY, old.base().site().theme());
+    assertEquals(OfferChoice.OFF, old.base().newcomers().year());
+    assertEquals(Showcase.MEMBERS_CLASSIC, old.base().members());
   }
   @Test
   void whatCannotBeKeptIsRefused() {
@@ -65,7 +78,7 @@ class ShowcaseTest {
   @Test
   void whatWasKeptIsReadLeniently() {
     assertEquals(Showcase.EMPTY, Showcase.stored(null));
-    assertEquals(Showcase.CLASSIC, Showcase.stored(Json.parse("{\"base\":{\"theme\":\"gone\"}}")).base());
+    assertEquals(Showcase.EVERYDAY, Showcase.stored(Json.parse("{\"base\":{\"theme\":\"gone\"}}")).base());
     Showcase.Config config = withCampaign();
     assertEquals(config, Showcase.stored(Json.MAPPER.valueToTree(config.view())));
   }

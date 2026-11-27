@@ -1,5 +1,8 @@
 package com.pulsarkids.api.web;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.ApiController;
 
+import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Json;
@@ -9,6 +12,8 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.AccountErasureService;
 import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.BillingService;
+import com.pulsarkids.api.service.ConversionsService;
+import com.pulsarkids.api.core.MetaConversions;
 import com.pulsarkids.api.service.GameSessionService;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
@@ -20,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -51,6 +57,7 @@ public class StateController extends ApiController {
   private final AccountErasureService erasure;
   private final BillingService billing;
   private final GameSessionService games;
+  private final ConversionsService conversions;
   /** What a save is of (`scope`): one child's game (`game`), or the family as the cabinet edits it (`cabinet`). */
   private static final String SCOPE_GAME = "game";
   private static final String SCOPE_CABINET = "cabinet";
@@ -58,7 +65,7 @@ public class StateController extends ApiController {
   /** What the account has switched on, the paid mode, and the showcase the cabinet dresses in (`BillingService.showcase`). */
   private Map<String, Object> features(int parentId) {
     Map<String, Object> out = Json.map(Fields.CLOUD_TTS, speech.configOf(parentId).enabled(), Fields.PAID, marketing.paidModeOn());
-    out.putAll(billing.showcase());
+    out.putAll(billing.showcase(subscriptions.audienceOf(parentId)));
     return out;
   }
   @GetMapping
@@ -126,6 +133,29 @@ public class StateController extends ApiController {
     schema.ensure();
     JsonNode off = Json.at(body, Fields.CHILD_WIZARD_OFF);
     if (off.isBoolean()) accounts.setChildWizardOff((int) user.id(), off.booleanValue());
+    return ok(Fields.OK, true);
+  }
+
+  /** How long after the sign-up a «yes» given in the cabinet still tells Meta of it — the life of the kept ad click. */
+  private static final java.time.Duration AD_CONSENT_WINDOW = java.time.Duration.ofDays(7);
+
+  /**
+   * A parent from a Meta ad said «yes» to the cookie question in the cabinet, after the sign-up (the question is no
+   * longer asked before it): `{ meta: { fbc } }`. Meta hears the account's `CompleteRegistration` now, if the account
+   * is at most a week old; the event's id is the account's, so Meta drops a second one. A parent's session only.
+   */
+  @PostMapping(Routes.AD_CONSENT)
+  public ResponseEntity<Object> adConsent(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+    Auth.User user = Requests.requireUser(request);
+    if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
+    int parentId = (int) user.id();
+    java.time.Instant made = accounts.createdAt(parentId);
+    if (made != null && made.isAfter(java.time.Instant.now().minus(AD_CONSENT_WINDOW))) {
+      String host = Requests.host(request);
+      conversions.registered(parentId, accounts.emailOf(parentId), MetaConversions.clean(Json.at(body, Fields.META)),
+          Requests.clientIp(request), Requests.userAgent(request), Requests.country(request),
+          host.isBlank() ? null : "https://" + host + MetaConversions.SIGNUP_PAGE);
+    }
     return ok(Fields.OK, true);
   }
 

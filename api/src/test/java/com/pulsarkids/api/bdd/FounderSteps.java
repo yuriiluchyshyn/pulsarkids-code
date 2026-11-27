@@ -11,7 +11,7 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.web.Headers;
+import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.web.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;

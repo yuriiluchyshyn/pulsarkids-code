@@ -1,5 +1,10 @@
 package com.pulsarkids.api.web;
+import com.pulsarkids.api.model.ShowcaseAudience;
+import com.pulsarkids.api.http.Headers;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.ApiController;
 
+import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.config.CorsFilter;
 import com.pulsarkids.api.core.Portals;
@@ -102,7 +107,7 @@ public class CheckoutController extends ApiController {
       String promo = Json.text(Json.at(body, Fields.PROMO));
       int children = (int) Json.intOf(rawChildren);
       // A new subscription is offered as the showcase offers its period now: switched off — refused; on promotion — the season's coupon.
-      Catalog.OrderResult result = Catalog.order(view, planId, regionId, period, children, showcase.active().storefront().of(period));
+      Catalog.OrderResult result = Catalog.order(view, planId, regionId, period, children, showcase.active().of(ShowcaseAudience.NEWCOMERS).of(period));
       if (result.refusal() == Catalog.Refusal.PERIOD_OFF) throw new HttpError(ApiError.PERIOD_UNAVAILABLE);
       if (result.refusal() == Catalog.Refusal.BAD_CHILDREN) throw new HttpError(ApiError.INVALID_CHILDREN);
       if (result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);

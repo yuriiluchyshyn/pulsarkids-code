@@ -9,7 +9,6 @@ import { LegalLinks } from '@/components/legal/LegalLinks';
 import { InviteBanner, PromoBanner, promoOfAddress } from './PromoBanner';
 import { refOfAddress } from '@/core/app/referral';
 import { adClickUndecided, adConsentNeeded } from '@/core/app/adClick';
-import { AdConsent } from './AdConsent';
 import { SIGNUP_PARAM } from '@pulsar/platform';
 import styles from './LoginPage.module.css';
 
@@ -64,13 +63,13 @@ export function LoginPage() {
   // A friend's invitation too: its banner first; the family is new, so Auth0 opens on its sign-up form.
   const [invite] = useState(refOfAddress);
   const [held, setHeld] = useState(Boolean(promo || invite));
-  // A parent from a Meta ad: Auth0 waits until it is settled whether the sign-up may be told to Meta, and where the
-  // GDPR asks first the cookie question is shown (`core/app/adClick.ts`).
-  const [adCheck, setAdCheck] = useState<'checking' | 'ask' | 'done'>(() => (adClickUndecided() ? 'checking' : 'done'));
+  // A parent from a Meta ad: Auth0 waits a moment while the country settles whether the sign-up may be told to Meta.
+  // Where the GDPR asks first, nothing is asked here — the sign-up comes first, the cabinet asks after (`AdConsentBar`).
+  const [adCheck, setAdCheck] = useState<'checking' | 'done'>(() => (adClickUndecided() ? 'checking' : 'done'));
   useEffect(() => {
     if (adCheck !== 'checking') return;
     let alive = true;
-    void adConsentNeeded().then((ask) => alive && setAdCheck(ask ? 'ask' : 'done'));
+    void adConsentNeeded().then(() => alive && setAdCheck('done'));
     return () => {
       alive = false;
     };
@@ -124,7 +123,6 @@ export function LoginPage() {
         {promo && <PromoBanner code={promo} />}
         {invite && <InviteBanner token={invite} />}
 
-        {adCheck === 'ask' && <AdConsent onAnswer={() => setAdCheck('done')} />}
 
         {auth0Enabled && adCheck !== 'done' ? null : auth0Enabled && held ? (
           <div className={styles.form}>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { featureParts, featuresOf, firstView, formatPrice, totalOf, visitorRegion, yearAgainstMonths, type Catalog } from '../src/index.ts';
+import { featureParts, featuresOf, fillCounts, firstView, formatPrice, totalOf, visitorRegion, yearAgainstMonths, type Catalog } from '../src/index.ts';
 
 const catalog: Catalog = {
   country: 'UA',
@@ -45,4 +45,9 @@ test('the prices are the visitor\'s country\'s, never the language\'s: unknown c
   assert.equal(firstView({ ...catalog, country: 'UA', region: 'UA', regions })?.region, 'UA');
   assert.equal(firstView({ ...catalog, country: null, region: null, regions })?.region, 'US');
   assert.equal(visitorRegion({ ...catalog, country: 'PL', region: 'PL', regions }), 'PL');
+});
+
+test('the holes of a line are filled with the words of the counts', () => {
+  assert.equal(fillCounts('Усі {games}: {topics} — математика, мова', { games: '56 ігор', topics: '10 тем' }), 'Усі 56 ігор: 10 тем — математика, мова');
+  assert.equal(fillCounts('All {games}', { games: '', topics: '' }), 'All {games}');
 });

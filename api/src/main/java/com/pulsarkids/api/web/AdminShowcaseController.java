@@ -1,4 +1,8 @@
 package com.pulsarkids.api.web;
+import com.pulsarkids.api.model.ShowcaseAudience;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.ApiController;
+import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Json;
@@ -64,7 +68,7 @@ public class AdminShowcaseController extends ApiController {
   private Map<String, Object> view(Showcase.Config config) {
     Showcase.Active active = Showcase.activeAt(config, showcase.now());
     Map<String, Object> out = config.view();
-    out.put(Fields.ACTIVE, Json.map(Fields.CAMPAIGN_ID, active.campaign() == null ? null : active.campaign().id(), Fields.STOREFRONT, active.storefront().view()));
+    out.put(Fields.ACTIVE, Json.map(Fields.CAMPAIGN_ID, active.campaign() == null ? null : active.campaign().id(), Fields.STOREFRONTS, active.storefronts().view()));
     out.put(Fields.NOW, Json.iso(showcase.now()));
     if (billing.configured()) {
       try {
@@ -75,7 +79,11 @@ public class AdminShowcaseController extends ApiController {
         log.error("[showcase] catalogue not read: {}", err.getMessage());
       }
     }
-    out.putAll(billing.showcaseOf(active.storefront()));
+    // What each audience sees now: the site's look at the top level (as before), every audience's under `seen`.
+    out.putAll(billing.showcaseOf(active.of(ShowcaseAudience.SITE)));
+    Map<String, Object> seen = new java.util.LinkedHashMap<>();
+    for (ShowcaseAudience audience : ShowcaseAudience.values()) seen.put(audience.wire(), billing.showcaseOf(active.of(audience)));
+    out.put(Fields.SEEN, seen);
     return out;
   }
   private static ResponseEntity<Object> fresh(Map<String, Object> body) {

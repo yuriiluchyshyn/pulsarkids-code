@@ -328,7 +328,10 @@ const text = (catalog) => `${JSON.stringify(catalog, null, 1)}\n`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { catalogs, art, sheets, printables } = await buildCatalog();
-  const files = { ...catalogs, [ART]: art, sheets, printables };
+  // How many games and subjects each language has — a small file the plans' «what is included» lines read
+  // (`{games}`, `{topics}` in Stripe's texts), so neither front end loads the whole catalogue for two numbers.
+  const counts = Object.fromEntries(LANGS.map((lang) => [lang, { games: catalogs[lang].reduce((n, galaxy) => n + galaxy.games.length, 0), topics: catalogs[lang].length }]));
+  const files = { ...catalogs, [ART]: art, sheets, printables, counts };
   const stale = Object.keys(files).filter((name) => {
     try {
       return readFileSync(out(name), 'utf8') !== text(files[name]);

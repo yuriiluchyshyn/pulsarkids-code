@@ -120,9 +120,9 @@ const PRODUCTS = [
       ...perLang('name', { uk: 'Базовий', en: 'Basic', pl: 'Podstawowy' }),
       ...perLang('tagline', { uk: 'Щоб познайомитися з грою і грати потроху щодня.', en: 'To get to know the game and play a little every day.', pl: 'Żeby poznać grę i grać po trochu każdego dnia.' }),
       ...featureKeys({
-        uk: ["Один профіль дитини", "15 хвилин на день: ліміт задано планом", "Усі ігри: математика, мова, логіка, географія та інші", "Без суперечок про час: гра сама прощається", "Без реклами й програшів", "Космічна пригода з нагородами"],
-        en: ["One child profile", "15 minutes a day: a fixed limit", "Every game: math, language, logic, geography and more", "No bedtime battles: the game says goodbye itself", "No ads, no losing", "A space adventure with rewards"],
-        pl: ["Jeden profil dziecka", "15 minut dziennie: stały limit", "Wszystkie gry: matematyka, język, logika, geografia i inne", "Bez kłótni o czas: gra sama się żegna", "Bez reklam i przegranych", "Kosmiczna przygoda z nagrodami"],
+        uk: ["Один профіль дитини", "15 хвилин на день: ліміт задано планом", "Усі {games}: {topics} — математика, мова, логіка, географія та інші", "Без суперечок про час: гра сама прощається", "Без реклами й програшів", "Космічна пригода з нагородами"],
+        en: ["One child profile", "15 minutes a day: a fixed limit", "All {games}: {topics} — math, language, logic, geography and more", "No bedtime battles: the game says goodbye itself", "No ads, no losing", "A space adventure with rewards"],
+        pl: ["Jeden profil dziecka", "15 minut dziennie: stały limit", "Wszystkie {games}: {topics} — matematyka, język, logika, geografia i inne", "Bez kłótni o czas: gra sama się żegna", "Bez reklam i przegranych", "Kosmiczna przygoda z nagrodami"],
       }),
     },
     // Basic is a subscription of a price of nothing (monthly), so the plan a family chose is Stripe's (`SubscriptionService`).
@@ -155,9 +155,9 @@ const PRODUCTS = [
       ...perLang('tagline', { uk: 'Для сімей, у яких гра стала щоденною звичкою.', en: 'For families where the game has become a daily habit.', pl: 'Dla rodzin, w których gra stała się codziennym nawykiem.' }),
       ...perLang('badge', { uk: 'Для всієї сім’ї', en: 'For the whole family', pl: 'Dla całej rodziny' }),
       ...featureKeys({
-        uk: ["Час гри задаєте ви: без межі у 15 хвилин", "3 дитини в пакеті: можна додати ще", "Усі ігри: математика, мова, логіка, географія та інші", "Без суперечок про час: гра сама прощається", "Без реклами й програшів", "Видно прогрес: кабінет і лист щотижня", "Космічна пригода з нагородами", "Усі власні теми: ферма, кубики, крижана казка, блоки", "Складність під вік дитини", "Сімейні цілі: нагороди для всіх дітей"],
-        en: ["You set the play time: no 15-minute cap", "3 kids included: add more any time", "Every game: math, language, logic, geography and more", "No bedtime battles: the game says goodbye itself", "No ads, no losing", "Progress you can see: your area and a weekly letter", "A space adventure with rewards", "All original themes: farm, bricks, ice tale, blocks", "Difficulty matched to age", "Family goals: rewards for all your kids"],
-        pl: ["Czas gry ustawiasz Ty: bez limitu 15 minut", "3 dzieci w pakiecie: można dodać więcej", "Wszystkie gry: matematyka, język, logika, geografia i inne", "Bez kłótni o czas: gra sama się żegna", "Bez reklam i przegranych", "Widać postępy: panel i list co tydzień", "Kosmiczna przygoda z nagrodami", "Wszystkie motywy: farma, klocki, lodowa baśń, bloki", "Poziom dopasowany do wieku", "Rodzinne cele: nagrody dla wszystkich dzieci"],
+        uk: ["Час гри задаєте ви: без межі у 15 хвилин", "3 дитини в пакеті: можна додати ще", "Усі {games}: {topics} — математика, мова, логіка, географія та інші", "Без суперечок про час: гра сама прощається", "Без реклами й програшів", "Видно прогрес: кабінет і лист щотижня", "Космічна пригода з нагородами", "Усі власні теми: ферма, кубики, крижана казка, блоки", "Складність під вік дитини", "Сімейні цілі: нагороди для всіх дітей"],
+        en: ["You set the play time: no 15-minute cap", "3 kids included: add more any time", "All {games}: {topics} — math, language, logic, geography and more", "No bedtime battles: the game says goodbye itself", "No ads, no losing", "Progress you can see: your area and a weekly letter", "A space adventure with rewards", "All original themes: farm, bricks, ice tale, blocks", "Difficulty matched to age", "Family goals: rewards for all your kids"],
+        pl: ["Czas gry ustawiasz Ty: bez limitu 15 minut", "3 dzieci w pakiecie: można dodać więcej", "Wszystkie {games}: {topics} — matematyka, język, logika, geografia i inne", "Bez kłótni o czas: gra sama się żegna", "Bez reklam i przegranych", "Widać postępy: panel i list co tydzień", "Kosmiczna przygoda z nagrodami", "Wszystkie motywy: farma, klocki, lodowa baśń, bloki", "Poziom dopasowany do wieku", "Rodzinne cele: nagrody dla wszystkich dzieci"],
       }),
     },
     prices: 'plan',

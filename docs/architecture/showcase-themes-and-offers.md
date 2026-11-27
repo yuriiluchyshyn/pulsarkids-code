@@ -24,6 +24,22 @@
 
 Акційний купон, якого Stripe не має чинним, не застосовується: тоді діє звичайний (`Catalog.startCoupon`). Купон змінити не можна, тож інша знижка означає новий купон з новим id і новий id у metadata (`stripe-changes`).
 
+## Хто що бачить: три вітрини
+
+Рішення власника 2026-11-27. **Жорсткого правила «акцію бачать лише нові» немає**: у бази й у кожної акції три вітрини, кожна зі своїм шаблоном оформлення, стрічкою, відсотком і офером місяця та року. Власник сам вирішує в адмінці (`/admin/settings/showcase`), що кому показувати, — і для оферів, які з'являться пізніше.
+
+| Вітрина (`ShowcaseAudience`) | Кому | Де діє |
+|---|---|---|
+| `site` — «🌐 Головна сторінка» | відвідувач сайту | сайт, сторінка цін (`/api/site/plans`, `/api/site/visitor`, `/api/health`), статичний сайт (`ShowcaseBuilds`) |
+| `newcomers` — «🌱 Без плану або «Базовий»» | акаунт без плану або на безплатному «Базовому» | вікно планів у кабінеті (`/api/billing/plans` і `/api/state` з сесією), оплата нової підписки (Checkout) |
+| `members` — «⭐ З платним планом» | акаунт з будь-яким платним планом, і подарунок теж | вікно «Змінити план»; офер діє, **коли клієнт переходить на інший період** (`SubscriptionService.change` додає купон періоду до наявних знижок; «вимкнено» — перейти на цей період не можна) |
+
+- **Аудиторію визначає сервер** із сесії (`SubscriptionService.audienceOf` → `ShowcaseAudience.of(access)`): `none` / `free` — нові, будь-що інше — з платним планом. Клієнт аудиторію не передає; відповідь з сесією — `Cache-Control: no-store`.
+- **Гра нічого не вирішує сама**: показує тему, стрічку й знижки з відповіді API (`catalog.showcase`, `intro`). Лише на поточному періоді платного плану знижок не показано.
+- **Офер періоду** — `off` (вимкнено), `plain` (без знижки, повна ціна), `standard` (звичайна, `intro_coupon_<period>`), `promo` (акційна, `promo_coupon_<period>`; немає в Stripe — діє звичайна).
+- **За замовчуванням**: сайт і нові — Classic, без стрічки, обидва періоди «звичайна»; з платним планом — Classic, без стрічки, обидва «без знижки». Нова акція в адмінці починає зі звичайної вітрини — власник налаштовує кожну аудиторію.
+- **Стара форма** (одна вітрина) читається як вітрина сайту й нових, а вітрина з платним планом — за замовчуванням.
+
 ## Як влаштовано
 
 ```mermaid
@@ -46,9 +62,10 @@ sequenceDiagram
 ### Дані (`core/Showcase`)
 
 ```
-{ base: Storefront, campaigns: [ { id, name, startsAt, endsAt, ...Storefront } ] }
-Storefront = { theme: classic | black_friday, ticker: boolean, discountPercent: 1..99 | null,
-               month: off | standard | promo, year: off | standard | promo }
+{ base: Storefronts, campaigns: [ { id, name, startsAt, endsAt, ...Storefronts } ] }
+Storefronts = { site: Storefront, newcomers: Storefront, members: Storefront }
+Storefront  = { theme: classic | black_friday, ticker: boolean, discountPercent: 1..99 | null,
+                month: off | plain | standard | promo, year: off | plain | standard | promo }
 ```
 
 - **База** діє, коли акції немає. За замовчуванням це Classic, без стрічки, обидва періоди «звичайна».

@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web;
+import com.pulsarkids.api.http.Headers;
 
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.service.GameSessionService;

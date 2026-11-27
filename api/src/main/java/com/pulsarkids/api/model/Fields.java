@@ -27,6 +27,15 @@ public final class Fields {
   public static final String LIMIT = "limit";
   public static final String AMOUNT = "amount";
   public static final String AT = "at";
+  public static final String SEEN = "seen";
+  public static final String STOREFRONTS = "storefronts";
+  public static final String MEMBERS = "members";
+  public static final String NEWCOMERS = "newcomers";
+  public static final String PAYMENTS = "payments";
+  public static final String NEXT = "next";
+  public static final String FULL = "full";
+  public static final String DISCOUNT_UNTIL = "discountUntil";
+  public static final String DISCOUNT_FOREVER = "discountForever";
   public static final String ARTIFACTS = "artifacts";
   public static final String AUDIENCE = "audience";
   public static final String AUDIO = "audio";

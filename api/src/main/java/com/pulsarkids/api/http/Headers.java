@@ -1,4 +1,4 @@
-package com.pulsarkids.api.web;
+package com.pulsarkids.api.http;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

@@ -25,7 +25,9 @@ import type { Access } from '@/core/account/api/client';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import styles from './Paywall.module.css';
+import { featureCounts } from '@/components/paywall/featureCounts';
 import cardStyles from './PlanCards.module.css';
+import { withoutPaidPlan } from './planView';
 
 /**
  * The two plans of the paywall, drawn from Stripe's catalogue: the period,
@@ -56,12 +58,15 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   const lang = useLang();
   const paid = paidPlan(catalog);
   const free = freePlan(catalog);
-  const hasPaid = access === 'family' || access === 'gift';
+  // Any paid plan (Family, a gift, one added later): its own period as it is, no trial, no children to pick here.
+  const hasPaid = !withoutPaidPlan(access);
   // After the owner's 2 months free there is no second trial (the API gives none either).
   const giftOver = usePlan((s) => s.state?.giftOver === true);
-  const saving = paid ? yearBadge(paid, view.region, !hasPaid) : null;
+  // The discounts are those the API offers this account (its showcase); a paid plan's own period shows none.
+  const offerOn = (period: Period) => !hasPaid || period !== currentPeriod;
+  const saving = paid ? yearBadge(paid, view.region, offerOn('year')) : null;
   // The month carries a pill only on promotion — everyday it has none.
-  const monthPromo = paid?.intro?.month?.promo && !hasPaid ? Math.round(paid.intro.month.percent) : null;
+  const monthPromo = paid?.intro?.month?.promo && offerOn('month') ? Math.round(paid.intro.month.percent) : null;
   const periods = periodsOf(catalog, view.region);
   /** «У плані — 3 дитини»: how many children the plan holds as chosen. */
   const inPlan = (count: number) => t('billing.paywall.inPlan', { kids: t('billing.kids', { count }) });
@@ -108,7 +113,7 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
             {paid.facts.trialDays && !hasPaid && !giftOver ? <p className={cardStyles.trialBanner}>{t('billing.paywall.freeDays', { count: paid.facts.trialDays })}</p> : null}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={`${view.period}:${view.children}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
-                <PaidPrice catalog={catalog} view={view} newcomer={!hasPaid} />
+                <PaidPrice catalog={catalog} view={view} newcomer={offerOn(view.period)} />
               </motion.div>
             </AnimatePresence>
             {!hasPaid && <ChildrenPick catalog={catalog} view={view} onView={onView} />}
@@ -174,7 +179,8 @@ function Features({ plan, lang, heading, base, childrenNote, included, kids }: {
   /** «У плані — 3 дитини»: a line of the list like the others — first (Family, under the stepper) or last (Basic). */
   kids?: { line: string; first: boolean };
 }) {
-  const lines = featuresOf(plan, lang, base);
+  const t = useT();
+  const lines = featuresOf(plan, lang, base, featureCounts(t, lang));
   const noted = childrenNote && included ? lines.findIndex((line) => isChildrenLine(line, included)) : -1;
   const kidsLine = kids ? <li key="in-plan"><b>{kids.line}</b></li> : null;
   return lines.length || kids ? (
@@ -207,7 +213,7 @@ function childrenNoteOf(catalog: Catalog, view: View, lang: string, month: strin
 }
 
 /**
- * The paid plan's price. `newcomer` — the account has no Family yet: only then is the start discount (the first month
+ * The paid plan's price. `newcomer` — the account has no paid plan yet: only then is the start discount (the first month
  * −30 %, Stripe's intro coupon) shown — a family already on Family that moves to monthly billing does not get it
  *.
  */

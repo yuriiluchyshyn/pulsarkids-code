@@ -12,9 +12,10 @@ import {
   type OfferChoice,
   type Offers,
   type Period,
+  type ShowcaseAudience,
   type SiteTheme,
 } from '@pulsar/plans';
-import { adminApi, type AdminShowcase, type ShowcaseCampaign, type ShowcaseStorefront } from '@/core/account/api/client';
+import { adminApi, type AdminShowcase, type ShowcaseCampaign, type ShowcaseStorefront, type ShowcaseStorefronts } from '@/core/account/api/client';
 import { translatorOf } from '@/core/translator/app';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { errorText } from './shared';
@@ -22,9 +23,10 @@ import styles from './Admin.module.css';
 
 /**
  * The showcase (`/admin/settings/showcase`, the API's `/api/admin/showcase`, `docs/architecture/showcase-themes-and-offers.md`):
- * how the site and the paywall look (Classic / Black Friday, the ticker «up to N %»), what each period of Family
- * offers (off / everyday / the season's coupon), and the campaigns that switch them by time. Prices and coupons are
- * Stripe's: only the choices are kept here. What a family sees is previewed per region before saving.
+ * three storefronts each time — the site, an account with no plan or on Basic, an account with a paid plan — each
+ * with its look (Classic / Black Friday, the ticker «up to N %») and what each period of Family offers (off / full
+ * price / everyday / the season's coupon), and the campaigns that switch them by time. The owner decides who sees
+ * what; nothing here knows of a season. Prices and coupons are Stripe's: only the choices are kept here.
  */
 
 const THEMES: { id: SiteTheme; label: string }[] = [
@@ -32,6 +34,13 @@ const THEMES: { id: SiteTheme; label: string }[] = [
   { id: 'black_friday', label: 'Black Friday' },
 ];
 const PERIOD_NAME: Record<Period, string> = { month: 'Місяць', year: 'Рік' };
+/** The three audiences, in the order the page shows them, with what each is. */
+const AUDIENCES: { id: ShowcaseAudience; title: string; info: string }[] = [
+  { id: 'site', title: '🌐 Головна сторінка (сайт)', info: 'Що бачить відвідувач сайту pulsarkids.com: оформлення, стрічка й ціни на сторінці цін.' },
+  { id: 'newcomers', title: '🌱 Акаунт без плану або «Базовий»', info: 'Що бачать батьки в кабінеті, поки в них немає платного плану: вікно планів, його оформлення й знижки на старт нової підписки.' },
+  { id: 'members', title: '⭐ Акаунт з платним планом', info: 'Що бачать батьки з будь-яким платним планом (і подарунком): вікно «Змінити план». Знижка тут діє, коли вони переходять на інший період.' },
+];
+const CHOICE_NAME: Record<OfferChoice, string> = { off: 'Вимкнено', plain: 'Без знижки', standard: 'Стандарт', promo: 'Акційна' };
 const PREVIEW_REGIONS = ['UA', 'PL', 'US', 'CA'];
 const KYIV = 'Europe/Kyiv';
 const LANGS = ['uk', 'pl', 'en'] as const;
@@ -108,11 +117,11 @@ export function StyleFields({ value, auto, onChange, idPrefix }: { value: Showca
             ))}
           </select>
         </label>
-        <label className={styles.field}>
+        <label className={styles.field} htmlFor={`${idPrefix}-ticker`}>
           <span>
             Промо-стрічка знижок (сайт + пейвол) <InfoTip label="Промо-стрічка" text="Стрічка «Знижки до N%» над шапкою кожної сторінки сайту і вгорі вікна планів. Показується, лише коли є відсоток: свій або найбільша акційна знижка." />
           </span>
-          <input type="checkbox" checked={value.ticker} onChange={(e) => onChange({ ...value, ticker: e.target.checked })} />
+          <input id={`${idPrefix}-ticker`} type="checkbox" checked={value.ticker} onChange={(e) => onChange({ ...value, ticker: e.target.checked })} />
         </label>
         <label className={styles.field} htmlFor={`${idPrefix}-percent`}>
           <span>
@@ -177,12 +186,12 @@ export function OfferFields({ value, onChange, catalog, offers, name }: { value:
         {(['month', 'year'] as const).map((period) => (
           <tr key={period}>
             <th>Family — {PERIOD_NAME[period]}</th>
-            {(['off', 'standard', 'promo'] as OfferChoice[]).map((choice) => (
+            {(['off', 'plain', 'standard', 'promo'] as OfferChoice[]).map((choice) => (
               <td key={choice}>
                 <label>
                   <input type="radio" name={`${name}-${period}`} checked={value[period] === choice} onChange={() => onChange({ ...value, [period]: choice })} />{' '}
-                  {choice === 'off' ? 'Вимкнено' : choice === 'standard' ? 'Стандарт' : 'Black Friday'}
-                  {choice !== 'off' && <small> ({couponSaid(period, offers?.[period]?.[choice], catalog, offers)})</small>}
+                  {CHOICE_NAME[choice]}
+                  {(choice === 'standard' || choice === 'promo') && <small> ({couponSaid(period, offers?.[period]?.[choice], catalog, offers)})</small>}
                   {choice === 'promo' && !offers?.[period]?.promo && <small className={styles.modeBlocked}> — у Stripe немає купона, діятиме стандарт</small>}
                 </label>
               </td>
@@ -240,6 +249,41 @@ export function OfferPreview({ value, catalog, offers }: { value: ShowcaseStoref
   );
 }
 
+/**
+ * The three storefronts of the base or a campaign, one section each: its look, its offers and what it shows per region.
+ */
+export function AudienceFields({ value, onChange, catalog, offers, name }: {
+  value: ShowcaseStorefronts;
+  onChange: (next: ShowcaseStorefronts) => void;
+  catalog: Catalog | null;
+  offers: Offers | undefined;
+  name: string;
+}) {
+  return (
+    <>
+      {AUDIENCES.map((audience) => {
+        const part = value[audience.id];
+        const set = (next: ShowcaseStorefront) => onChange({ ...value, [audience.id]: next });
+        return (
+          <div key={audience.id} className={styles.campaign}>
+            <h3>
+              {audience.title} <InfoTip label={audience.title} text={audience.info} />
+            </h3>
+            <StyleFields idPrefix={`${name}-${audience.id}`} value={part} auto={autoPercent(catalog, offers, part)} onChange={set} />
+            <OfferFields name={`${name}-${audience.id}`} value={part} onChange={set} catalog={catalog} offers={offers} />
+            <OfferPreview value={part} catalog={catalog} offers={offers} />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** A campaign's storefronts, without its name and dates. */
+function storefrontsOf(campaign: ShowcaseCampaign): ShowcaseStorefronts {
+  return { site: campaign.site, newcomers: campaign.newcomers, members: campaign.members };
+}
+
 // ---------------------------------------------------------------------------
 // Loading and saving
 // ---------------------------------------------------------------------------
@@ -261,51 +305,43 @@ function useShowcase(adminKey: string) {
   return { view, setView, error, load };
 }
 
-/** What holds now, in one line. */
+/** What holds now: the campaign or the base, and what each audience sees. */
 function NowLine({ view }: { view: AdminShowcase }) {
   const campaign = view.campaigns.find((c) => c.id === view.active.campaignId);
-  const theme = THEMES.find((t) => t.id === view.active.storefront.theme)?.label;
   return (
-    <p className={styles.meta}>
-      Зараз діє: <b>{campaign ? `акція «${campaign.name}» до ${kyivSaid(campaign.endsAt)}` : 'звичайна вітрина'}</b> · {theme} · стрічка{' '}
-      {view.ticker.enabled ? `«до ${view.ticker.discountPercent}%»` : 'вимкнена'} · місяць: {view.active.storefront.month}, рік: {view.active.storefront.year}
-    </p>
+    <div className={styles.meta}>
+      Зараз діє: <b>{campaign ? `акція «${campaign.name}» до ${kyivSaid(campaign.endsAt)}` : 'звичайна вітрина'}</b>
+      <ul>
+        {AUDIENCES.map((audience) => {
+          const part = view.active.storefronts[audience.id];
+          const ticker = view.seen?.[audience.id]?.ticker;
+          return (
+            <li key={audience.id}>
+              {audience.title}: {THEMES.find((t) => t.id === part.theme)?.label} · стрічка {ticker?.enabled ? `«до ${ticker.discountPercent}%»` : 'вимкнена'} · місяць:{' '}
+              {CHOICE_NAME[part.month]}, рік: {CHOICE_NAME[part.year]}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
 /**
- * «🎨 Стиль сайту та пейволу» of `/admin/settings` — the look of the everyday (base) storefront. A campaign has its
- * own look, set with its dates on «🏷️ Вітрина та офери».
+ * «🎨 Стиль сайту та пейволу» of `/admin/settings`: what holds now for each audience, and the way to
+ * «🏷️ Вітрина та офери», where the look and the offers of the site, of accounts with no plan or Basic, and of
+ * accounts with a paid plan are set.
  */
 export function ShowcaseStyle({ adminKey }: { adminKey: string }) {
-  const { view, setView, error } = useShowcase(adminKey);
-  const [draft, setDraft] = useState<ShowcaseStorefront | null>(null);
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  useEffect(() => setDraft(view?.base ?? null), [view]);
-  const catalog = catalogOf(view);
+  const { view, error } = useShowcase(adminKey);
   if (error) return <p className={styles.noteErr}>{error}</p>;
-  if (!view || !draft) return null;
-  const changed = JSON.stringify(draft) !== JSON.stringify(view.base);
-  const save = async () => {
-    setNote(null);
-    try {
-      setView(await adminApi.saveShowcase(adminKey, { base: draft }));
-      setNote({ ok: true, text: '✓ Збережено' });
-    } catch (err) {
-      setNote({ ok: false, text: errorText(err) });
-    }
-  };
+  if (!view) return null;
   return (
     <div className={styles.editor}>
       <h2>🎨 Стиль сайту та пейволу</h2>
       <NowLine view={view} />
-      <StyleFields idPrefix="base" value={draft} auto={autoPercent(catalog, view.offers, draft)} onChange={(next) => { setDraft(next); setNote(null); }} />
       <div className={styles.actions}>
-        <button type="button" className={styles.btnPrimary} disabled={!changed} onClick={() => void save()}>
-          Зберегти
-        </button>
-        <Link to="/admin/settings/showcase">🏷️ Офери й розклад акцій →</Link>
-        {note && <span className={note.ok ? styles.noteOk : styles.noteErr}>{note.text}</span>}
+        <Link to="/admin/settings/showcase">🏷️ Оформлення, офери й розклад акцій →</Link>
       </div>
     </div>
   );
@@ -317,17 +353,14 @@ export function ShowcaseStyle({ adminKey }: { adminKey: string }) {
 
 const DAY = 24 * 60 * 60 * 1000;
 
-function newCampaign(now: string): ShowcaseCampaign {
+function newCampaign(now: string, base: ShowcaseStorefronts): ShowcaseCampaign {
   const start = new Date(Date.parse(now) + DAY).toISOString();
   return {
-    name: 'Black Friday',
+    name: 'Нова акція',
     startsAt: kyivInstant(kyivLocal(start).slice(0, 11) + '00:00'),
     endsAt: kyivInstant(kyivLocal(new Date(Date.parse(start) + 4 * DAY).toISOString()).slice(0, 11) + '00:00'),
-    theme: 'black_friday',
-    ticker: true,
-    discountPercent: null,
-    month: 'promo',
-    year: 'promo',
+    // Starts as the everyday showcase: the owner sets each audience's look and offers.
+    ...base,
   };
 }
 
@@ -372,9 +405,7 @@ function CampaignEditor({ value, index, now, catalog, offers, onChange, onRemove
       <p className={styles.meta}>
         <span className={state.running ? styles.pillOn : styles.pillOff}>{state.label}</span> {kyivSaid(value.startsAt)} — {kyivSaid(value.endsAt)}
       </p>
-      <StyleFields idPrefix={`c${index}`} value={value} auto={autoPercent(catalog, offers, value)} onChange={(next) => onChange({ ...value, ...next })} />
-      <OfferFields name={`c${index}`} value={value} onChange={(next) => onChange({ ...value, ...next })} catalog={catalog} offers={offers} />
-      <OfferPreview value={value} catalog={catalog} offers={offers} />
+      <AudienceFields name={`c${index}`} value={storefrontsOf(value)} onChange={(next) => onChange({ ...value, ...next })} catalog={catalog} offers={offers} />
       <div className={styles.actions}>
         {state.running && value.id && (
           <button type="button" className={styles.btnDanger} onClick={onEnd}>
@@ -392,7 +423,7 @@ function CampaignEditor({ value, index, now, catalog, offers, onChange, onRemove
 /** `/admin/settings/showcase` — «🏷️ Вітрина та офери». */
 export function ShowcasePage({ adminKey }: { adminKey: string }) {
   const { view, setView, error } = useShowcase(adminKey);
-  const [base, setBase] = useState<ShowcaseStorefront | null>(null);
+  const [base, setBase] = useState<ShowcaseStorefronts | null>(null);
   const [campaigns, setCampaigns] = useState<ShowcaseCampaign[]>([]);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => {
@@ -432,18 +463,14 @@ export function ShowcasePage({ adminKey }: { adminKey: string }) {
       <section className={styles.gamesSection}>
         <div className={styles.editor}>
           <h2>
-            Звичайна вітрина <InfoTip label="Звичайна вітрина" text="Що діє, коли немає жодної акції: оформлення й офери за замовчуванням. Ціни й купони — у Stripe; тут лише вибір." />
+            Звичайна вітрина <InfoTip label="Звичайна вітрина" text="Що діє, коли немає жодної акції — окремо для сайту, для акаунтів без плану або на «Базовому» і для акаунтів з платним планом. Ціни й купони — у Stripe; тут лише вибір." />
           </h2>
           <NowLine view={view} />
-          <OfferFields name="base" value={base} onChange={setBase} catalog={catalog} offers={view.offers} />
-          <OfferPreview value={base} catalog={catalog} offers={view.offers} />
-          <p className={styles.meta}>
-            Оформлення звичайної вітрини — у <Link to="/admin/settings">⚙️ Основне → 🎨 Стиль сайту та пейволу</Link>.
-          </p>
+          <AudienceFields name="base" value={base} onChange={setBase} catalog={catalog} offers={view.offers} />
         </div>
         <div className={styles.editor}>
           <h2>
-            🗓 Розклад акцій <InfoTip label="Розклад акцій" text="Акція сама вмикається у свій початок і вимикається у свій кінець (київський час). Дві акції не можуть іти одночасно. Під час акції діють її оформлення й офери, а не звичайні." />
+            🗓 Розклад акцій <InfoTip label="Розклад акцій" text="Акція сама вмикається у свій початок і вимикається у свій кінець (київський час). Дві акції не можуть іти одночасно. Під час акції діють її оформлення й офери — для кожної з трьох аудиторій свої." />
           </h2>
           {campaigns.length === 0 && <p className={styles.empty}>Акцій ще немає.</p>}
           {campaigns.map((campaign, i) => (
@@ -462,7 +489,7 @@ export function ShowcasePage({ adminKey }: { adminKey: string }) {
             />
           ))}
           <div className={styles.actions}>
-            <button type="button" className={styles.btn} onClick={() => setCampaigns([...campaigns, newCampaign(view.now)])}>
+            <button type="button" className={styles.btn} onClick={() => setCampaigns([...campaigns, newCampaign(view.now, view.base)])}>
               + Запланувати акцію
             </button>
           </div>

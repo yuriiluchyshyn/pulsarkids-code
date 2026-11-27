@@ -386,6 +386,30 @@
       "confirm": "Potwierdź odstąpienie",
       "working": "Przyjmujemy odstąpienie…",
       "failed": "Nie udało się przyjąć odstąpienia. Spróbuj ponownie albo napisz na {contact}."
+    },
+    "notice": {
+      "trialLeft": "Okres próbny: zostało {days} — do {date}. Do tego dnia nic nie jest pobierane.",
+      "trialToday": "Okres próbny kończy się dziś.",
+      "firstPayment": "{date} — pierwsza płatność: {amount}.",
+      "firstDiscount": "{date} — pierwsza płatność ze zniżką: {amount} zamiast {full}.",
+      "nextPayment": "{date} — następna płatność: {amount}.",
+      "nextDiscount": "{date} — następna płatność ze zniżką: {amount} zamiast {full}.",
+      "thenFull": "Od {date} — pełna cena: {amount} {per}.",
+      "thenDiscount": "Od {date} — {amount} {per}: zniżka obowiązuje do {until}.",
+      "thenDiscountForever": "Od {date} — {amount} {per}: zniżka obowiązuje przez całą subskrypcję.",
+      "endsAt": "Plan działa do {date}."
+    },
+    "games": {
+      "one": "{count} gra",
+      "few": "{count} gry",
+      "many": "{count} gier",
+      "other": "{count} gry"
+    },
+    "topics": {
+      "one": "{count} temat",
+      "few": "{count} tematy",
+      "many": "{count} tematów",
+      "other": "{count} tematu"
     }
   }
 }

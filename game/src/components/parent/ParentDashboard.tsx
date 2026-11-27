@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ADD_CHILD_PARAM, ADD_CHILD_VALUE } from '@pulsar/platform';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { COUNTRY_CODES, countryName } from '@/core/app/countries';
+import { COUNTRY_CODES, countryLabel, countryName } from '@/core/app/countries';
 import {
   useGameStore,
   selectPersistable,
@@ -401,7 +401,7 @@ export function ParentDashboard() {
             {!parentCountry && <option value="">{t('parent.familyCountry.none')}</option>}
             {countries.map((code) => (
               <option key={code} value={code}>
-                {countryName(code, lang)}
+                {countryLabel(code, lang)}
               </option>
             ))}
           </select>
@@ -627,10 +627,10 @@ export function ParentDashboard() {
               onChange={(e) => updateSettings({ country: e.target.value || null })}
               aria-label={t('parent.country.title')}
             >
-              <option value="">{parentCountry ? t('parent.country.auto', { name: countryName(parentCountry, lang) }) : t('parent.country.none')}</option>
+              <option value="">{parentCountry ? t('parent.country.auto', { name: countryLabel(parentCountry, lang) }) : t('parent.country.none')}</option>
               {countries.map((code) => (
                 <option key={code} value={code}>
-                  {countryName(code, lang)}
+                  {countryLabel(code, lang)}
                 </option>
               ))}
             </select>

@@ -13,6 +13,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useLang, useT } from '@/core/translator';
 import { PAYMENT_ELEMENT_OPTIONS, STRIPE_OPTIONS, stripeAppearance, stripeOptions } from './stripeLook';
 import styles from './Paywall.module.css';
+import { featureCounts } from '@/components/paywall/featureCounts';
 import checkoutStyles from './Checkout.module.css';
 import cardStyles from './PlanCards.module.css';
 
@@ -206,7 +207,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                 </span>
               </div>
               <ul className={checkoutStyles.chosenList} aria-label={t('billing.paywall.includes')}>
-                {featuresOf(plan, lang).map((line) => (
+                {featuresOf(plan, lang, undefined, featureCounts(t, lang)).map((line) => (
                   <li key={line}>
                     <span aria-hidden>✓</span> {featureParts(line)[0]}
                   </li>

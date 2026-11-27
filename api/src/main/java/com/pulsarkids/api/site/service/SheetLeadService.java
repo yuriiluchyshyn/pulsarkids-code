@@ -13,7 +13,7 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.SchemaService;
-import com.pulsarkids.api.web.HttpError;
+import com.pulsarkids.api.model.HttpError;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;

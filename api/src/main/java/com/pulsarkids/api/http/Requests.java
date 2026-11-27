@@ -1,5 +1,6 @@
-package com.pulsarkids.api.web;
+package com.pulsarkids.api.http;
 
+import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.GeoIp;

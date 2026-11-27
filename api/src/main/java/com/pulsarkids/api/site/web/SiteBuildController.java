@@ -2,7 +2,7 @@ package com.pulsarkids.api.site.web;
 
 import com.pulsarkids.api.site.SiteRoutes;
 import com.pulsarkids.api.site.service.SiteBuildService;
-import com.pulsarkids.api.web.ApiController;
+import com.pulsarkids.api.http.ApiController;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;

@@ -6,6 +6,7 @@
   "description": "The catalogue of games, written out by the game for the public site: every game's card and three of its real tasks, per language.",
   "exports": {
     ".": "./src/index.ts",
-    "./printables": "./src/printables.ts"
+    "./printables": "./src/printables.ts",
+    "./counts": "./src/counts.json"
   }
 }

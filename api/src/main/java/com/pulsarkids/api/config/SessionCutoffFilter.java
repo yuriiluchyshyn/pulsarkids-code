@@ -1,7 +1,8 @@
 package com.pulsarkids.api.config;
+import com.pulsarkids.api.http.Requests;
 
 import com.pulsarkids.api.core.Auth;
-import com.pulsarkids.api.web.Headers;
+import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.service.GameSessionService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

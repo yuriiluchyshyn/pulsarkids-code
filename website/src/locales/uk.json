@@ -468,6 +468,18 @@
         "few": "{count} дитини",
         "many": "{count} дітей",
         "other": "{count} дитини"
+      },
+      "games": {
+        "one": "{count} гра",
+        "few": "{count} гри",
+        "many": "{count} ігор",
+        "other": "{count} гри"
+      },
+      "topics": {
+        "one": "{count} тема",
+        "few": "{count} теми",
+        "many": "{count} тем",
+        "other": "{count} теми"
       }
     },
     "final": {

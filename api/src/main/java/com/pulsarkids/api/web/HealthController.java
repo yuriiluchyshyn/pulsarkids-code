@@ -1,5 +1,9 @@
 package com.pulsarkids.api.web;
+import com.pulsarkids.api.model.ShowcaseAudience;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.ApiController;
 
+import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Marketing;
@@ -62,7 +66,7 @@ public class HealthController extends ApiController {
   /** The paid mode, and the showcase the clients dress in (`BillingService.showcase`: `siteTheme`, `ticker`). */
   private Map<String, Object> features() {
     Map<String, Object> out = Json.map(Fields.PAID, marketing.paidModeOn());
-    out.putAll(billing.showcase());
+    out.putAll(billing.showcase(ShowcaseAudience.SITE));
     return out;
   }
   @GetMapping

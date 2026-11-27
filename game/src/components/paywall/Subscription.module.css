@@ -167,7 +167,7 @@
 /* The children of the plan as seats: a child in a taken one, a dashed outline for a free one. */
 .seats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
   gap: 10px;
   margin: 14px 0 10px;
   padding: 0;
@@ -271,6 +271,11 @@
 /* A free seat with its ✕ in the corner: the ✕ gives the place up. */
 .seatSlot {
   position: relative;
+}
+
+/* Room on the right for the ✕, so it never sits on «Вільне місце». */
+.seatSlot .seatFree {
+  padding-right: 48px;
 }
 
 .seatDrop {

@@ -12,7 +12,7 @@ import com.pulsarkids.api.promo.PromoFields;
 import com.pulsarkids.api.promo.PromoRoutes;
 import com.pulsarkids.api.support.StripeSandbox;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.web.Headers;
+import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.web.Routes;
 import com.stripe.StripeClient;
 import com.stripe.model.Coupon;

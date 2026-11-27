@@ -14,7 +14,7 @@ import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.SubscriptionService;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.web.Headers;
+import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.web.Routes;
 import com.stripe.model.Customer;
 import com.stripe.model.Discount;

@@ -24,7 +24,7 @@ import com.pulsarkids.api.referral.model.ReferralStatus;
 import com.pulsarkids.api.referral.model.RewardType;
 import com.pulsarkids.api.service.Messages;
 import com.pulsarkids.api.service.SchemaService;
-import com.pulsarkids.api.web.HttpError;
+import com.pulsarkids.api.model.HttpError;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;

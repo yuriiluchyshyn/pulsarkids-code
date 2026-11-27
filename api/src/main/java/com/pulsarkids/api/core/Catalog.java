@@ -172,9 +172,21 @@ public final class Catalog {
   }
   /** The coupon a new subscription starts with as the showcase offers the period: the season's when `promo` and valid, else the everyday one. */
   private static Coupon startCoupon(Product plan, BillingPeriod period, OfferChoice choice, Map<String, Coupon> coupons) {
+    if (choice == OfferChoice.OFF || choice == OfferChoice.PLAIN) return null;
     Coupon promo = choice == OfferChoice.PROMO ? promoOf(plan, period, coupons) : null;
     return promo != null ? promo : introOf(plan, period, coupons);
   }
+  /**
+   * The coupon a period's offer gives (the season's when `promo` and valid, else the everyday one; none for `plain`
+   * and `off`) — for an account with a paid plan, taken when it switches to that period.
+   */
+  public static String offerCouponId(View view, String planId, BillingPeriod period, OfferChoice choice) {
+    Product plan = view.products().stream().filter((p) -> p.id().equals(planId)).findFirst().orElse(null);
+    if (plan == null) return null;
+    Coupon coupon = startCoupon(plan, period, choice, view.coupons());
+    return coupon == null ? null : coupon.id();
+  }
+
   /**
    * The plans as the showcase offers them (`core/Showcase`): the paid plan without the periods switched off (its prices
    * and its extra child's), each period's start discount as offered — `intro.<period>: { percent, months, promo }`.

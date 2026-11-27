@@ -843,3 +843,80 @@
       display: none;
     }
 }
+
+/* The cabinet's plan card: its state in the right corner. */
+.planTileStatus {
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+/* A plan's lead line (no plan yet, a gift) under its title. */
+.planNowLead {
+  margin: 10px 0 0 70px;
+}
+
+@media (max-width: 560px) {
+  .planNowLead {
+    margin-left: 0;
+  }
+}
+
+/* What lies ahead and what just happened: one row per notice under the facts, its colour by kind. */
+.planNotices {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planNotice {
+  --notice: 129, 140, 248;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-left: 3px solid rgb(var(--notice));
+  border-radius: var(--radius-sm);
+  background: rgba(var(--notice), 0.14);
+  color: var(--text);
+  font-size: 0.93rem;
+  line-height: 1.4;
+}
+
+.planNotice[data-kind='trial'] {
+  --notice: 167, 139, 250;
+}
+
+.planNotice[data-kind='payment'],
+.planNotice[data-kind='price'] {
+  --notice: 56, 189, 248;
+}
+
+.planNotice[data-kind='discount'] {
+  --notice: 251, 191, 36;
+}
+
+.planNotice[data-kind='alert'] {
+  --notice: 248, 113, 113;
+}
+
+.planNotice[data-kind='ok'] {
+  --notice: 74, 222, 128;
+}
+
+.planNoticeDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: rgb(var(--notice));
+}
+
+.planNotice .linkButton {
+  padding: 0;
+  min-height: 0;
+  color: inherit;
+  text-decoration: underline;
+}

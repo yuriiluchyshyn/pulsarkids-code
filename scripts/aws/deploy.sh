@@ -27,6 +27,8 @@
 #   deploy-prod.sh ssh     # a shell on the server
 #   deploy.sh prod drive   # the Gemini notebooks, docs/ and .claude/ → the owner's Google Drive (on by default in the menu)
 #   deploy.sh prod infra   # Terraform (infra/: AWS, GitHub secrets, GCP): plan, and apply only what changed (off by default)
+#   deploy.sh prod stripe  # Stripe's sandbox → production (scripts/stripe-promote.mjs): the plan, then «так» to apply it;
+#                          # runs last, once the code is in production; never with dev (dev uses the sandbox)
 # drive and infra are not per environment: they run once, after the checks and BEFORE anything is deployed — an error
 # in either stops everything (docs/architecture/docs-sync.md, docs/architecture/infrastructure.md).
 #
@@ -185,22 +187,60 @@ case "$WHERE" in
   *) usage; exit 1 ;;
 esac
 STEPS_CHOSEN="$*"
+BRANCH="$(git -C "$APP" rev-parse --abbrev-ref HEAD)"
+
+# ---- what has changed, shown beside every item of the menu ----------------------------------
+files_word() { # n → «1 файл», «3 файли», «12 файлів»
+  local n=$1 m10=$(($1 % 10)) m100=$(($1 % 100))
+  if [ "$m10" -eq 1 ] && [ "$m100" -ne 11 ]; then echo "$n файл"
+  elif [ "$m10" -ge 2 ] && [ "$m10" -le 4 ] && { [ "$m100" -lt 12 ] || [ "$m100" -gt 14 ]; }; then echo "$n файли"
+  else echo "$n файлів"; fi
+}
+# How many files of a part differ from what GitHub has (origin/<branch>, as last fetched): committed but not
+# pushed, changed, or new. GitHub deploys production from there, so this is what a deploy would carry.
+changed_files() { # paths… → count
+  local base
+  base="$(git -C "$ROOT" rev-parse -q --verify "origin/$BRANCH" 2>/dev/null || git -C "$ROOT" rev-parse HEAD)"
+  { git -C "$ROOT" diff --name-only "$base" -- "$@"; git -C "$ROOT" ls-files --others --exclude-standard -- "$@"; } \
+    | sort -u | grep -c . || true
+}
+changes_of() { # paths… → «· змін: 3 файли» or «· без змін»
+  local n; n="$(changed_files "$@")"
+  if [ "$n" -gt 0 ]; then printf '%s· змін: %s%s' "$C_YEL" "$(files_word "$n")" "$C_OFF"; else printf '%s· без змін%s' "$C_DIM" "$C_OFF"; fi
+}
+# Stripe: how many things the sandbox has that production lacks — a dry run of stripe-promote.mjs (it changes nothing).
+STRIPE_PENDING=""
+stripe_changes() {
+  local out
+  out="$(cd "$ROOT" && node scripts/stripe-promote.mjs 2>/dev/null)" || { STRIPE_PENDING=""; printf '%s· не вдалося перевірити%s' "$C_RED" "$C_OFF"; return; }
+  if printf '%s' "$out" | grep -q 'nothing to carry over'; then STRIPE_PENDING=0; printf '%s· без змін%s' "$C_DIM" "$C_OFF"; return; fi
+  STRIPE_PENDING="$(printf '%s' "$out" | sed -n 's/.*carry over (\([0-9]*\)):.*/\1/p' | head -1)"
+  printf '%s· змін: %s%s' "$C_YEL" "${STRIPE_PENDING:-?}" "$C_OFF"
+}
+
 if [ -z "$STEPS_CHOSEN" ]; then
-  checkbox_menu "Що деплоїмо?" "site game api drive" \
-    "site|Сайт        — website → pulsarkids.com" \
-    "game|Гра         — game → pulsarkids.com/play, /parents" \
-    "api|API         — api → api." \
-    "drive|Документи    — Gemini-блокноти, docs/, .claude/ → Google Диск" \
-    "infra|Інфраструктура — Terraform: AWS, секрети GitHub, GCP (plan; apply, лише якщо є зміни)" \
+  printf '\n%sДивлюсь, що змінилось (відносно GitHub, origin/%s) і що чекає в Stripe…%s\n' "$C_DIM" "$BRANCH" "$C_OFF" >/dev/tty
+  CH_STRIPE="$(stripe_changes)"
+  DEFAULTS="site game api drive"
+  # Stripe is ticked when something waits there and production is deployed; the plan is still asked about before it is applied.
+  [ "$WHERE" = dev ] || [ "${STRIPE_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS stripe"
+  STRIPE_ITEM="stripe|Stripe       — пісочниця → продакшн-Stripe (план, потім «так»; після коду)  $CH_STRIPE"
+  [ "$WHERE" != dev ] || STRIPE_ITEM="stripe|Stripe       — лише з prod: dev працює з пісочницею  $CH_STRIPE"
+  checkbox_menu "Що деплоїмо?" "$DEFAULTS" \
+    "site|Сайт        — website → pulsarkids.com  $(changes_of website packages)" \
+    "game|Гра         — game → pulsarkids.com/play, /parents  $(changes_of game packages)" \
+    "api|API         — api → api.  $(changes_of api)" \
+    "drive|Документи    — Gemini-блокноти, docs/, .claude/ → Google Диск  $(changes_of docs .claude)" \
+    "infra|Інфраструктура — Terraform: AWS, секрети GitHub, GCP (plan; apply, лише якщо є зміни)  $(changes_of infra)" \
+    "$STRIPE_ITEM" \
     "env|Змінні       — .secrets/aws/api[.dev].env → сервер, перезапуск API" \
-    "caddy|Caddyfile    — домени, редіректи (спільний для prod і dev)" \
+    "caddy|Caddyfile    — домени, редіректи (спільний для prod і dev)  $(changes_of scripts/aws/Caddyfile)" \
     "logs|Логи API     — останні 80 рядків" \
     "ssh|SSH          — термінал на сервері"
   STEPS_CHOSEN="$PICKED"
 fi
 STEPS_CHOSEN=" ${STEPS_CHOSEN//all/api site game} "
 CODE=""; for p in api site game; do case "$STEPS_CHOSEN" in *" $p "*) CODE="$CODE $p" ;; esac; done; CODE="${CODE# }"
-BRANCH="$(git -C "$APP" rev-parse --abbrev-ref HEAD)"
 has_step() { case "$STEPS_CHOSEN" in *" $1 "*) return 0 ;; esac; return 1; }
 # Terraform's state travels in git (encrypted, infra/state/): an infrastructure run is committed like code.
 COMMIT=0; { [ -n "$CODE" ] || has_step infra; } && [ "$NO_COMMIT" != 1 ] && COMMIT=1
@@ -212,7 +252,7 @@ case "$WHERE" in dev) ENVS_HERE=dev ;; both) ENVS_HERE="dev prod" ;; prod) ENVS_
 steps_for() { # env → the steps this machine runs there
   local s="$STEPS_CHOSEN"
   # Not per environment: run once, before the rest (below).
-  s="${s// drive / }"; s="${s// infra / }"
+  s="${s// drive / }"; s="${s// infra / }"; s="${s// stripe / }"
   if [ "$1" = prod ] && [ "$PROD_BY_GITHUB" = 1 ]; then s="${s// api / }"; s="${s// site / }"; s="${s// game / }"; fi
   # One Caddyfile serves both: once is enough.
   if [ "$1" = prod ] && [ "$WHERE" = both ]; then s="${s// caddy / }"; fi
@@ -232,6 +272,10 @@ for e in $ENVS_HERE; do
 done
 [ "$COMMIT" = 0 ] || plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"
 [ "$PROD_BY_GITHUB" = 0 ] || plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені"
+if has_step stripe; then
+  if [ "$WHERE" = dev ]; then warn "Stripe → продакшн лише з prod (dev працює з пісочницею) — пропускаю"
+  else plan_add "Stripe → продакшн: план зі stripe-promote.mjs, перенесення — лише після «так»"; fi
+fi
 plan_show=(); i=0; for l in ${PLAN_LINES[@]+"${PLAN_LINES[@]}"}; do i=$((i + 1)); plan_show+=("${C_DIM}$i.${C_OFF} $l"); done
 banner "$C_CYN" "План: $WHERE" ${plan_show[@]+"${plan_show[@]}"}
 if [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$PROD_BY_GITHUB" = 0 ]; then
@@ -456,7 +500,7 @@ follow_github() {
     gh run watch "$id" -R "$REPO" --exit-status --interval 10 >/dev/null 2>&1 && state="completed success" \
       || state="$(gh run view "$id" -R "$REPO" --json status,conclusion --jq '.status + " " + .conclusion' 2>/dev/null || true)"
     case "$state" in
-      "completed success") ok "ПРОДАКШН: GitHub перевірив і задеплоїв — https://pulsarkids.com"; return 0 ;;
+      "completed success") ok "ПРОДАКШН: GitHub перевірив і задеплоїв — https://pulsarkids.com"; PROD_DONE=1; return 0 ;;
       completed\ *) fail "GitHub: чеки або деплой не пройшли (${state#completed }) — https://github.com/$REPO/actions/runs/$id"; return 1 ;;
     esac
     tries=$((tries + 1))
@@ -467,6 +511,31 @@ follow_github() {
     note "GitHub API тимчасово не відповів — стежу далі…"
     sleep 10
   done
+}
+
+# ---- Stripe: the sandbox carried over to production -----------------------------------------
+# Only scripts/stripe-promote.mjs changes production's Stripe (skill stripe-changes): its dry run prints the plan,
+# and it is applied only after the owner's «так» to that very plan — asked even with -y. Runs after the code is
+# in production: the products' words may hold placeholders only the new code fills.
+step_stripe() {
+  section "Stripe → продакшн" "пісочниця → живий Stripe (scripts/stripe-promote.mjs)"
+  local out ans
+  out="$(mktemp)"
+  (cd "$ROOT" && node scripts/stripe-promote.mjs) | tee "$out" | sed 's/^/    /'
+  [ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$out"; fail "Сухий прогін Stripe не вдався (вивід вище) — Stripe не змінено"; exit 1; }
+  if grep -q 'nothing to carry over' "$out"; then rm -f "$out"; ok "Stripe у продакшні вже такий, як у пісочниці"; return 0; fi
+  rm -f "$out"
+  if [ ! -r /dev/tty ]; then
+    warn "Немає термінала, щоб спитати «так» — Stripe не змінено. План вище; застосувати: node scripts/stripe-promote.mjs --apply"
+    return 0
+  fi
+  read -r -p "  Перенести саме цей план у продакшн-Stripe? (так / ні): " ans </dev/tty
+  case "$ans" in
+    так|Так|ТАК|т|Т|y|Y|yes|Yes)
+      (cd "$ROOT" && node scripts/stripe-promote.mjs --apply) || { fail "Stripe: перенесення не вдалося (вивід вище)"; exit 1; }
+      ok "Stripe: план перенесено в продакшн" ;;
+    *) warn "Stripe не змінено (відповідь «${ans:-порожньо}»)" ;;
+  esac
 }
 
 # ---- checks: nothing red goes out ----------------------------------------------------------
@@ -552,5 +621,10 @@ for e in $ENVS_HERE; do
 done
 if [ "$COMMIT" != 0 ]; then section "Коміт і пуш" "pulsar-kids → GitHub ($BRANCH)"; commit_and_push; fi
 if [ "$PROD_BY_GITHUB" != 0 ]; then section "Продакшн через GitHub Actions" "чеки й деплой на GitHub"; follow_github; fi
+# Stripe goes only once the code is surely in production: deployed from here, or GitHub's run seen to succeed.
+if has_step stripe && [ "$WHERE" != dev ]; then
+  if [ -z "$CODE" ] || [ "$PROD_BY_GITHUB" = 0 ] || [ "${PROD_DONE:-0}" = 1 ]; then step_stripe
+  else warn "Stripe не чіпаю: не бачу, що код дійшов до продакшну. Коли дійде — ./scripts/deploy.sh prod stripe"; fi
+fi
 section_end
 banner "$C_GRN" "ГОТОВО за $(took $((SECONDS - T0)))" "${DONE_LINES[@]+"${DONE_LINES[@]}"}"

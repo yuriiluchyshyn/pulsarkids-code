@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { featureParts, featuresOf, firstView, offeredView, formatPrice, freePlan, paidPlan, planName, totalOf, type Catalog, type View } from '@pulsar/plans';
+import { featureParts, featuresOf, formatPrice, freePlan, paidPlan, planName, totalOf, type Catalog } from '@pulsar/plans';
 import { ApiError, billingApi, CANCEL_REASONS, type CancelReason, type PlanState } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { blocking } from '@/core/app/busy';
@@ -10,39 +10,26 @@ import { useGameStore } from '@/core/child/store/useGameStore';
 import { useLang, useT } from '@/core/translator';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { VeilWait } from '@/components/busy/VeilWait';
-import { PromoTicker } from './PromoTicker';
 import { Spinner } from '@/components/ui/Spinner';
 import { Dialog } from '@/components/paywall/Dialog';
-import { PlanCards } from '@/components/paywall/PlanCards';
 import { ChildrenToRemove, toggled } from '@/components/paywall/TrimChildrenDialog';
-import pStyles from '@/components/parent/Parent.module.css';
 import styles from '@/components/paywall/Paywall.module.css';
+import { featureCounts } from '@/components/paywall/featureCounts';
 import flowStyles from '@/components/paywall/ChangePlan.module.css';
 
-/** The plans as the account has them now: Family's own period, region and children. */
-function viewOf(catalog: Catalog, state: PlanState): View | null {
-  const first = firstView(catalog);
-  const plan = state.plan;
-  if (!first || state.access !== 'family' || !plan) return first;
-  // A period the showcase switched off (`/admin/showcase`) is not shown: the other one is offered instead.
-  return offeredView(catalog, { region: plan.region ?? first.region, period: plan.period ?? first.period, children: plan.children ?? first.children });
-}
-
 /** Where the window is: the plans, or one of the steps of giving Family up, and how that ended. */
-type Step = 'plans' | 'reason' | 'lose' | 'offer' | 'cancelled' | 'stayed';
+type Step = 'reason' | 'lose' | 'offer' | 'cancelled' | 'stayed';
 
 /**
  * Where giving Family up leads: `down` — to Basic (the plans' «Перейти на план «Базовий»»); `cancel` — to no plan at
  * all («Скасувати підписку» at the bottom of the page), and then every child of the account is deleted.
  */
-type Aim = 'down' | 'cancel';
+export type Aim = 'down' | 'cancel';
 
 /**
- * «Змінити план»: the plans in a window over the subscription's page. Up — Basic to Family, through the paywall's
- * payment (this window closes and the paywall opens at its payment); Family's other period — after a confirmation.
- *
- * Down — Family to Basic — and «Скасувати підписку» at the bottom of the page (`start="cancel"`) go one way, in this
- * order:
+ * Giving Family up, in a window over the subscription's page: down to Basic (the paywall's «Перейти на план «Базовий»»,
+ * `start="down"`) or «Скасувати підписку» at the bottom of the page (`start="cancel"`). The plans themselves are the
+ * paywall's (`Paywall`, reason `change`) — one window of plans for every place that offers them. One way, in this order:
  *  1. **why** — Stripe's own reasons (`CancelReason`), a few words of their own for «other»;
  *  2. **what changes** — Family works until the end of its paid period and charges nothing more (said plainly, with the day), and what
  *     becomes unavailable: what Basic lacks, or — cancelling — everything Family gave;
@@ -50,15 +37,14 @@ type Aim = 'down' | 'cancel';
  *  4. **the children, last, in a window of its own** — down: Basic has room for fewer, so the parent ticks who is
  *     deleted; cancelling: every child is deleted, named one by one. Only then Family ends — to Basic, or to no plan.
  * The children who go are deleted for good on Family's last day, by the server (the webhook of its end; the privacy policy, §7).
- * The window narrows to the steps and widens back to the plans with an animation. Closed by ✕, Escape or a tap outside.
+ * Closed by ✕, Escape or a tap outside.
  */
-export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => void; start?: 'plans' | 'cancel' }) {
+export function ChangePlanDialog({ onClose, start }: { onClose: () => void; start: Aim }) {
   const t = useT();
   const lang = useLang();
   const token = useAuthStore((s) => s.token);
-  const { state, catalog, load, setState, open } = usePlan();
-  const [view, setView] = useState<View | null>(null);
-  const [step, setStep] = useState<Step>(start === 'cancel' ? 'reason' : 'plans');
+  const { state, catalog, load, setState } = usePlan();
+  const [step, setStep] = useState<Step>('reason');
   /**
    * The window animates its size only once the parent moves between steps: opening it (its loader giving way to the
    * plans) must not stretch it before the eyes.
@@ -69,13 +55,12 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
     setStep(next);
   };
   /** Which button the server is answering — its spinner turns, the window stays as it is. */
-  const [working, setWorking] = useState<'cancel' | 'stay' | 'period' | null>(null);
+  const [working, setWorking] = useState<'cancel' | 'stay' | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [askPeriod, setAskPeriod] = useState(false);
   const [reason, setReason] = useState<CancelReason | null>(null);
   const [comment, setComment] = useState('');
   const [gone, setGone] = useState<Set<string>>(() => new Set());
-  const [aim, setAim] = useState<Aim>(start === 'cancel' ? 'cancel' : 'down');
+  const aim = start;
   /** The last windows before Family ends: who of the children is deleted, then «are you sure» about exactly them. */
   const [askKids, setAskKids] = useState(false);
   const [sure, setSure] = useState(false);
@@ -85,10 +70,6 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
   useEffect(() => {
     if (token) void load(token);
   }, [token, load]);
-
-  useEffect(() => {
-    if (catalog && state && !view) setView(viewOf(catalog, state));
-  }, [catalog, state, view]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -112,7 +93,7 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
   const offered = Boolean(retention && state?.plan && !state.plan.retentionTaken);
 
   const words = (err: unknown) => (err instanceof ApiError && err.text) || t('billing.checkout.error');
-  const run = async (work: () => Promise<void>, next?: Step, button?: 'cancel' | 'stay' | 'period') => {
+  const run = async (work: () => Promise<void>, next?: Step, button?: 'cancel' | 'stay') => {
     setError(null);
     if (button) setWorking(button);
     try {
@@ -124,22 +105,6 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
       setError(words(err));
     } finally {
       if (button) setWorking(null);
-    }
-  };
-
-  const onFree = () => {
-    if (state?.access === 'family') {
-      setAim('down');
-      goTo('reason');
-    } else void run(async () => setState(await billingApi.chooseFree(token)));
-  };
-  const onPaid = () => {
-    if (!view) return;
-    if (state?.access === 'family') setAskPeriod(true);
-    else {
-      // The payment is the paywall's: this window gives way to it.
-      onClose();
-      open({ reason: 'upgrade', step: 'checkout', view });
     }
   };
 
@@ -174,8 +139,7 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
   };
   const stay = () => void run(async () => setState(await billingApi.takeRetention(token)), 'stayed', 'stay');
 
-  const wide = step === 'plans';
-  const title = step === 'plans' ? t('billing.change.title') : ended ? '' : t('billing.cancel.title', { name: paidName });
+  const title = ended ? '' : t('billing.cancel.title', { name: paidName });
 
   return createPortal(
     <motion.div
@@ -186,12 +150,9 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
         if (e.target === e.currentTarget && !working) onClose();
       }}
     >
-      {/* The window changes its size with the step: wide for the plans, narrow for the steps of giving Family up. */}
       <motion.div
         layout={moved}
-        className={wide ? styles.sheet : `${styles.sheet} ${styles.sheetNarrow}`}
-        // The season's look and ribbon on the plans, as in the paywall.
-        data-site-theme={wide && catalog?.showcase?.siteTheme === 'black_friday' ? 'black-friday' : undefined}
+        className={`${styles.sheet} ${styles.sheetNarrow}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="change-plan-title"
@@ -199,7 +160,6 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       >
-        {wide && <PromoTicker showcase={catalog?.showcase} />}
         <motion.div layout="position" className={ended ? `${styles.head} ${styles.headBare}` : styles.head}>
           {title && <h2 id="change-plan-title">{title}</h2>}
           <button type="button" className={styles.close} onClick={onClose} aria-label={t('billing.paywall.close')}>
@@ -209,7 +169,7 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
         <div className={styles.body}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
-              {!state || !catalog || !view ? (
+              {!state || !catalog ? (
                 <VeilWait label={t('billing.paywall.loading')} />
               ) : step === 'reason' ? (
                 <Reason reason={reason} comment={comment} onReason={setReason} onComment={setComment} onStay={onClose} onNext={() => goTo('lose')} />
@@ -234,7 +194,7 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
                     {t('billing.done.cta')}
                   </button>
                 </div>
-              ) : step === 'stayed' ? (
+              ) : (
                 <div className={styles.done}>
                   <FeatureIcon id="gift" className={styles.doneIcon} />
                   <h3>{t('billing.stay.stayedTitle')}</h3>
@@ -243,12 +203,6 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
                     {t('billing.done.cta')}
                   </button>
                 </div>
-              ) : (
-                <section className={pStyles.section}>
-                  <p className={pStyles.hint}>{t('billing.change.hint')}</p>
-                  <PlanCards catalog={catalog} view={view} access={state.access} currentPeriod={state.plan?.period ?? null} busy={false} onView={setView} onFree={onFree} onPaid={onPaid} />
-                  {error && <p className={styles.error}>{error}</p>}
-                </section>
               )}
             </motion.div>
           </AnimatePresence>
@@ -280,25 +234,6 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
             />
           )}
 
-          {askPeriod && view && (
-            <Dialog title={t('billing.change.title')} locked={working === 'period'} onClose={() => setAskPeriod(false)}>
-              <p className={styles.dialogText}>{t('billing.section.confirmPeriod')}</p>
-              <div className={styles.dialogActions}>
-                <button type="button" className={styles.secondary} disabled={working === 'period'} onClick={() => setAskPeriod(false)}>
-                  {t('billing.dialog.cancel')}
-                </button>
-                <button
-                  type="button"
-                  className={styles.primary}
-                  disabled={working === 'period'}
-                  onClick={() => void run(async () => setState(await billingApi.change(token, { period: view.period })), undefined, 'period')}
-                >
-                  {working === 'period' && <Spinner />}
-                  {t(view.period === 'year' ? 'billing.section.toYearly' : 'billing.section.toMonthly')}
-                </button>
-              </div>
-            </Dialog>
-          )}
         </div>
       </motion.div>
     </motion.div>,
@@ -377,7 +312,8 @@ function Lose({ catalog, state, aim, error, working, onStay, onNext }: {
   const trial = plan?.status === 'trialing';
   const until = trial ? plan?.trialEnd : plan?.periodEnd;
   const date = until ? new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(until)) : '';
-  const lost = paid ? (aim === 'cancel' ? featuresOf(paid, lang) : featuresOf(paid, lang, free)) : [];
+  const counts = featureCounts(t, lang);
+  const lost = paid ? (aim === 'cancel' ? featuresOf(paid, lang, undefined, counts) : featuresOf(paid, lang, free, counts)) : [];
 
   return (
     <div className={flowStyles.flowStep}>

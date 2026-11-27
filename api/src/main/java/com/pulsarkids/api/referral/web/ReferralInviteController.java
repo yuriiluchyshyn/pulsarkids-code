@@ -3,7 +3,7 @@ package com.pulsarkids.api.referral.web;
 import com.pulsarkids.api.referral.ReferralFields;
 import com.pulsarkids.api.referral.ReferralRoutes;
 import com.pulsarkids.api.referral.service.ReferralService;
-import com.pulsarkids.api.web.ApiController;
+import com.pulsarkids.api.http.ApiController;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

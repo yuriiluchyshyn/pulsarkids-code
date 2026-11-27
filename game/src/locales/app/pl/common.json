@@ -63,11 +63,11 @@
       "expired": "To zaproszenie nie jest już aktywne, ale można zarejestrować się jak zwykle."
     },
     "adConsent": {
-      "title": "Cenimy Twoją prywatność",
-      "text": "Trafiłeś tu z reklamy Pulsar Kids na Facebooku lub Instagramie. Czy możemy przekazać Meta, że ta reklama doprowadziła Cię do rejestracji? Dzięki temu płacimy tylko za reklamy, które naprawdę docierają do rodziców. Dane dziecka nigdy nie są przekazywane. Decyzję możesz zmienić w każdej chwili w „Ustawieniach cookie” na stronie.",
+      "title": "Cookies",
+      "text": "Używamy cookies, aby ulepszać Pulsar Kids i wiedzieć, które reklamy pomagają rodzicom nas znaleźć. Danych dzieci nie przekazujemy.",
       "accept": "Zezwól",
       "decline": "Odrzuć",
-      "policy": "Polityka prywatności"
+      "policy": "Więcej"
     }
   },
   "auth": {

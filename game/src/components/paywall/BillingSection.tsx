@@ -5,8 +5,8 @@ import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import { PlanBadge, type PlanTone } from './PlanBadge';
-import { factDate, factLines } from './factLines';
-import { priceFacts } from './priceFacts';
+import { factLines } from './factLines';
+import { PlanNotices, paymentNotices, type PlanNotice } from './planNotices';
 import { endingNote, endOf } from './endingNote';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import pStyles from '@/components/parent/Parent.module.css';
@@ -99,33 +99,20 @@ export function BillingSection() {
   const total = catalog && plan.region && plan.period ? totalOf(catalog, { region: plan.region, period: plan.period, children: plan.children ?? 1 }) : null;
   const extra = catalog && plan.children ? Math.max(0, plan.children - childrenIncluded(catalog)) : 0;
 
+  // The plan's own settings; what changes with time (trial, payments, discounts, the end) is in the notices under them.
   const facts: [string, string][] = [];
-  if (total) facts.push(...priceFacts(t, plan, total, money, per(plan.period), lang));
-  if (plan.cancelAtPeriodEnd) facts.push([t('billing.now.ends'), factDate(ends, lang)]);
-  else if (trial && plan.trialEnd) facts.push([t('billing.now.firstPayment'), factDate(plan.trialEnd, lang)]);
-  else if (plan.periodEnd) facts.push([t('billing.now.next'), factDate(plan.periodEnd, lang)]);
   if (plan.children) facts.push([t('billing.now.kids'), factLines(t('billing.kids', { count: plan.children }))]);
+  if (total) facts.push([t('billing.now.price'), factLines(money(total.amount, total.currency), per(plan.period))]);
   if (extra > 0 && total?.extra) facts.push([t('billing.now.extraKids'), factLines(`${extra} × ${money(total.extra.amount, total.extra.currency)}`, per(plan.period))]);
 
+  const notices: PlanNotice[] = plan.cancelAtPeriodEnd
+    ? [{ kind: 'alert', text: endingNote(t, plan, { paidName, freeName, date: date(ends), nameOf: (id) => kids.find((c) => c.id === id)?.profile.name ?? null }) }]
+    : overdue
+      ? [{ kind: 'alert', text: t('billing.section.pastDue', { name: paidName }) }]
+      : paymentNotices(t, plan, lang);
+
   return (
-    <PlanTile
-      tone={tone}
-      name={paidName}
-      status={status}
-      note={
-        plan.cancelAtPeriodEnd ? (
-          <p className={styles.planMessage} data-kind="alert">
-            {endingNote(t, plan, { paidName, freeName, date: date(ends), nameOf: (id) => kids.find((c) => c.id === id)?.profile.name ?? null })}
-          </p>
-        ) : overdue ? (
-          <p className={styles.planMessage} data-kind="alert">
-            {t('billing.section.pastDue', { name: paidName })}
-          </p>
-        ) : null
-        // No «trial until …» line in a trial: the status says «trial», the facts say the date.
-      }
-      facts={facts}
-    >
+    <PlanTile tone={tone} name={paidName} status={status} facts={facts} notices={notices}>
       <div className={pStyles.chipRow}>
         <button type="button" className={styles.primary} onClick={manage}>
           {t('billing.section.manage')}
@@ -135,13 +122,14 @@ export function BillingSection() {
   );
 }
 
-/** The plan as a small card: badge, name and state; a message under the name; the facts in a row; the buttons. */
-function PlanTile({ tone, name, status, note, facts, children }: {
+/** The plan as a small card: badge, name, its state in the right corner; a message; the facts in a row; the notices; the buttons. */
+function PlanTile({ tone, name, status, note, facts, notices, children }: {
   tone: PlanTone;
   name: string;
   status: string;
   note?: React.ReactNode;
   facts?: [string, string][];
+  notices?: PlanNotice[];
   children?: React.ReactNode;
 }) {
   const t = useT();
@@ -151,10 +139,9 @@ function PlanTile({ tone, name, status, note, facts, children }: {
         <PlanBadge tone={tone} className={styles.planTileIcon} />
         <div className={styles.planNowTitle}>
           <span className={styles.planNowLabel}>{t('billing.manage.current')}</span>
-          <h4>
-            {name} <span className={styles.planNowStatus}>{status}</span>
-          </h4>
+          <h4>{name}</h4>
         </div>
+        <span className={`${styles.planNowStatus} ${styles.planTileStatus}`}>{status}</span>
       </div>
       {note && <div className={styles.planNowNotes}>{note}</div>}
       {facts && facts.length > 0 && (
@@ -167,6 +154,7 @@ function PlanTile({ tone, name, status, note, facts, children }: {
           ))}
         </dl>
       )}
+      {notices && <PlanNotices notices={notices} />}
       {children}
     </div>
   );

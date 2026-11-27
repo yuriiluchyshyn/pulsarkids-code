@@ -1,6 +1,5 @@
-package com.pulsarkids.api.web;
+package com.pulsarkids.api.model;
 
-import com.pulsarkids.api.model.ApiError;
 import java.util.Map;
 import lombok.Getter;
 

@@ -380,6 +380,26 @@
       "confirm": "Confirm withdrawal",
       "working": "Taking your withdrawal…",
       "failed": "Your withdrawal could not be taken. Try again or write to {contact}."
+    },
+    "notice": {
+      "trialLeft": "Free trial: {days} left — until {date}. Nothing is charged before then.",
+      "trialToday": "The free trial ends today.",
+      "firstPayment": "{date} — first payment: {amount}.",
+      "firstDiscount": "{date} — first payment with a discount: {amount} instead of {full}.",
+      "nextPayment": "{date} — next payment: {amount}.",
+      "nextDiscount": "{date} — next payment with a discount: {amount} instead of {full}.",
+      "thenFull": "From {date} — full price: {amount} {per}.",
+      "thenDiscount": "From {date} — {amount} {per}: the discount lasts until {until}.",
+      "thenDiscountForever": "From {date} — {amount} {per}: the discount lasts for the whole subscription.",
+      "endsAt": "The plan works until {date}."
+    },
+    "games": {
+      "one": "{count} game",
+      "other": "{count} games"
+    },
+    "topics": {
+      "one": "{count} subject",
+      "other": "{count} subjects"
     }
   }
 }

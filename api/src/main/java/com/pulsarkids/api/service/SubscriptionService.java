@@ -22,7 +22,7 @@ import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.PlanKind;
 import com.pulsarkids.api.model.PromoReward;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.web.HttpError;
+import com.pulsarkids.api.model.HttpError;
 import com.stripe.exception.CardException;
 import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
@@ -148,6 +148,7 @@ public class SubscriptionService implements PlanPerks {
   private final MarketingService marketing;
   private final SchemaService schema;
   private final TransactionTemplate tx;
+  private final ShowcaseService showcase;
 
   // ---------------------------------------------------------------------------
   // What an account has — read from Stripe
@@ -185,6 +186,8 @@ public class SubscriptionService implements PlanPerks {
   private record Kept(Plan plan, long at) {}
 
   private final Map<String, Kept> plans = new ConcurrentHashMap<>();
+  /** The next payments of each customer's Family, read with its plan and dropped with it. */
+  private final Map<String, PaymentSchedule.Payments> payments = new ConcurrentHashMap<>();
 
   private static String key(BillingMode mode, String customerId) {
     return mode.wire() + ":" + customerId;
@@ -193,7 +196,10 @@ public class SubscriptionService implements PlanPerks {
   /** What was kept of a customer is dropped: Stripe told that something changed, or a change was just made here. */
   public void forget(String customerId) {
     if (customerId == null) return;
-    for (BillingMode mode : BillingMode.values()) plans.remove(key(mode, customerId));
+    for (BillingMode mode : BillingMode.values()) {
+      plans.remove(key(mode, customerId));
+      payments.remove(key(mode, customerId));
+    }
     directories.clear();
   }
 
@@ -265,7 +271,43 @@ public class SubscriptionService implements PlanPerks {
         .addExpand(EXPAND_DISCOUNT_COUPON)
         .addExpand(EXPAND_DISCOUNT_CODE)
         .build()).getData();
-    return planOf(mode, customerId, subscriptions, billing.catalog(mode));
+    Plan plan = planOf(mode, customerId, subscriptions, billing.catalog(mode));
+    PaymentSchedule.Payments next = paymentsOf(mode, plan, subscriptions);
+    if (next == null) payments.remove(key(mode, customerId));
+    else payments.put(key(mode, customerId), next);
+    return plan;
+  }
+
+  /**
+   * What a paid Family will charge next and after that — Stripe's preview of its next invoice (trial, free weeks a
+   * code gave, every discount counted) and the price after it. Null for a gift, a plan set to end or one not paid; a
+   * preview Stripe refuses leaves the plan without it rather than failing.
+   */
+  private PaymentSchedule.Payments paymentsOf(BillingMode mode, Plan plan, List<Subscription> subscriptions) {
+    if (plan.access() != Access.FAMILY || plan.cancelAtPeriodEnd() || plan.subscriptionId() == null) return null;
+    if (!TRIALING.equals(plan.status()) && !ACTIVE.equals(plan.status())) return null;
+    Instant next = TRIALING.equals(plan.status()) && plan.trialEnd() != null ? plan.trialEnd() : plan.periodEnd();
+    if (next == null) return null;
+    Subscription current = subscriptions.stream().filter((s) -> plan.subscriptionId().equals(s.getId())).findFirst().orElse(null);
+    if (current == null) return null;
+    try {
+      Invoice preview = billing.client(mode).v1().invoices().createPreview(InvoiceCreatePreviewParams.builder()
+          .setCustomer(plan.customerId())
+          .setSubscription(plan.subscriptionId())
+          .build());
+      long discounted = 0;
+      if (preview.getTotalDiscountAmounts() != null) for (Invoice.TotalDiscountAmount off : preview.getTotalDiscountAmounts()) discounted += off.getAmount() == null ? 0 : off.getAmount();
+      List<Discount> discounts = new ArrayList<>();
+      for (Discount discount : current.getDiscountObjects() == null ? List.<Discount>of() : current.getDiscountObjects()) {
+        Coupon coupon = discount.getSource() == null ? null : discount.getSource().getCouponObject();
+        if (coupon != null && !Plans.fullDiscount(coupon.getPercentOff())) discounts.add(discount);
+      }
+      return PaymentSchedule.of(next, plan.period(), preview.getSubtotal() == null ? 0 : preview.getSubtotal(), discounted,
+          preview.getTotal() == null ? 0 : preview.getTotal(), preview.getCurrency(), discounts);
+    } catch (StripeException err) {
+      log.warn("[billing] next payments of {} not previewed: {}", plan.subscriptionId(), err.getMessage());
+      return null;
+    }
   }
 
   /**
@@ -433,6 +475,19 @@ public class SubscriptionService implements PlanPerks {
     }
   }
 
+  /**
+   * Which showcase an account sees (`ShowcaseAudience`): no plan or Basic — newcomers; any paid plan, a gift too —
+   * members. Stripe out of reach: newcomers, the everyday offers of a new subscription.
+   */
+  public com.pulsarkids.api.model.ShowcaseAudience audienceOf(int parentId) {
+    try {
+      return com.pulsarkids.api.model.ShowcaseAudience.of(plan(parentId).access());
+    } catch (StripeException | RuntimeException err) {
+      log.warn("[billing] audience of account {} not read: {}", parentId, err.getMessage());
+      return com.pulsarkids.api.model.ShowcaseAudience.NEWCOMERS;
+    }
+  }
+
   /** The plan's Family subscription, or 409 `no_subscription`. */
   private Plan familyOrFail(int parentId) {
     Plan plan = planOrFail(parentId);
@@ -534,6 +589,7 @@ public class SubscriptionService implements PlanPerks {
     if (!marketing.paidModeOn() || !billing.configured()) return Json.map(Fields.PAID_MODE, false, Fields.ACCESS, Access.NONE.wire(), Fields.MUST_CHOOSE, false, Fields.PLAN, null, Fields.GIFT, null);
     Plan plan = planOrFail(parentId);
     int logins = tx.execute((status) -> parents.findById(parentId).map(Parent::getLogins).orElse(0));
+    PaymentSchedule.Payments next = plan.customerId() == null ? null : payments.get(key(plan.mode(), plan.customerId()));
     return Json.map(
         Fields.PAID_MODE, true,
         // Stripe.js's key of the side the owner chose — the page loads it ahead of a payment.
@@ -564,7 +620,15 @@ public class SubscriptionService implements PlanPerks {
                 Fields.PERCENT_OFF, plan.discount().percentOff(),
                 Fields.AMOUNT_OFF, plan.discount().amountOff(),
                 Fields.CURRENCY, plan.discount().currency(),
-                Fields.FULL_FROM, Json.iso(plan.discount().fullFrom()))),
+                Fields.FULL_FROM, Json.iso(plan.discount().fullFrom())),
+            // The next payment as Stripe will charge it, and the one after.
+            Fields.PAYMENTS, next == null ? null : Json.map(
+                Fields.CURRENCY, next.currency(),
+                Fields.FULL, next.full(),
+                Fields.NEXT, Json.map(Fields.AT, Json.iso(next.next()), Fields.AMOUNT, next.nextAmount()),
+                Fields.THEN, Json.map(Fields.AT, Json.iso(next.then()), Fields.AMOUNT, next.thenAmount()),
+                Fields.DISCOUNT_UNTIL, Json.iso(next.discountUntil()),
+                Fields.DISCOUNT_FOREVER, next.discountForever())),
         Fields.GIFT, plan.gift() == null ? null : Json.map(
             Fields.SOURCE, plan.gift().wire(),
             Fields.CODE, plan.giftCode(),
@@ -884,6 +948,19 @@ public class SubscriptionService implements PlanPerks {
     if (result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);
     SubscriptionUpdateParams.Builder update = SubscriptionUpdateParams.builder().setProrationBehavior(SubscriptionUpdateParams.ProrationBehavior.CREATE_PRORATIONS);
     for (ItemChange change : itemChanges(subscription, view, result.order())) update.addItem(updateItem(change));
+    // Another period: as the showcase offers it to an account with a paid plan (`members`) — switched off is refused,
+    // its coupon (the everyday or the season's) is added to the discounts the subscription already has.
+    if (period != null && !period.wire().equals(plan.period())) {
+      com.pulsarkids.api.model.OfferChoice choice = showcase.active().of(com.pulsarkids.api.model.ShowcaseAudience.MEMBERS).of(period);
+      if (choice == com.pulsarkids.api.model.OfferChoice.OFF) throw new HttpError(ApiError.PERIOD_UNAVAILABLE);
+      String coupon = Catalog.offerCouponId(view, plan.planId(), period, choice);
+      if (coupon != null) {
+        for (String discount : subscription.getDiscounts() == null ? List.<String>of() : subscription.getDiscounts()) {
+          update.addDiscount(SubscriptionUpdateParams.Discount.builder().setDiscount(discount).build());
+        }
+        update.addDiscount(SubscriptionUpdateParams.Discount.builder().setCoupon(coupon).build());
+      }
+    }
     billing.client().v1().subscriptions().update(subscription.getId(), update.build());
     forget(plan.customerId());
   }

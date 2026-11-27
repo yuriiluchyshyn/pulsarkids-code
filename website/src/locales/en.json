@@ -456,6 +456,14 @@
       "children": {
         "one": "{count} kid",
         "other": "{count} kids"
+      },
+      "games": {
+        "one": "{count} game",
+        "other": "{count} games"
+      },
+      "topics": {
+        "one": "{count} subject",
+        "other": "{count} subjects"
       }
     },
     "final": {

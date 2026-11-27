@@ -14,6 +14,7 @@
 
 import { spaceLoaderHtml } from '@pulsar/brand/space-loader';
 import { MAX_CHILDREN, PERIODS, baseOf, childrenIncluded, extraOf, featureParts, featuresOf, formatPrice, freePlan, introOf, isChildrenLine, lowestBeforeOf, paidPlan, periodsOf, yearBadge, type Catalog, type CatalogPlan, type View } from '@pulsar/plans';
+import COUNTS from '@pulsar/catalog/counts' with { type: 'json' };
 
 // The plans' data and sums are shared with the game's paywall (`@pulsar/plans`); here they are only drawn.
 export { MAX_CHILDREN, PERIODS, childrenIncluded, firstView, formatPrice, paidPlan, regionOfLang, totalOf, viewIn, visitorRegion } from '@pulsar/plans';
@@ -138,7 +139,8 @@ function planCard(plan: CatalogPlan, catalog: Catalog, view: View, lang: string,
   // «What's included» for Basic; «Everything in Basic, plus:» for Family, without the lines Basic already says — each line
   // its title bold and its detail beneath (`featuresOf` / `featureParts` of `@pulsar/plans`, the same as the game's paywall).
   const base = paid ? freePlan(catalog) : undefined;
-  const features = featuresOf(plan, lang, base);
+  const of = COUNTS[lang as keyof typeof COUNTS] ?? COUNTS.en;
+  const features = featuresOf(plan, lang, base, { games: counted(words, 'games', of.games, lang), topics: counted(words, 'topics', of.topics, lang) });
   if (features.length > 0) {
     const noted = childrenNote ? features.findIndex((line) => isChildrenLine(line, childrenIncluded(catalog))) : -1;
     const heading = base ? say(words, 'plus', { name: base.name[lang] ?? base.name.en ?? base.id }) : say(words, 'includes');

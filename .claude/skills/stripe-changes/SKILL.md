@@ -41,6 +41,8 @@ description: Як Pulsar Kids змінює Stripe — будь-яка зміна
 1. `node scripts/stripe-promote.mjs`: сухий прогін, нічого не змінює. Друкує план — що буде створено чи змінено в продакшні.
 2. **Покажи цей план власнику й дочекайся явного «так».** Апрув на одну зміну не поширюється на наступну.
 3. `node scripts/stripe-promote.mjs --apply` — тільки після «так».
+Власник може зробити кроки 1–3 і з деплою: пункт меню «Stripe» у `scripts/deploy.sh`, або `./scripts/deploy.sh prod stripe`. Біля пункту видно, скільки змін чекає перенесення. Сам крок іде останнім, коли код уже в продакшні: друкує план і питає «так» навіть з `-y`. Для dev цей пункт не працює, бо dev працює з пісочницею.
+
 4. Вебхук і його секрет: `node scripts/stripe-setup.mjs --live --rotate-webhook --secret-to ../.secrets/aws/api.env`, потім `scripts/deploy.sh prod env`. Каталог `stripe-setup.mjs --live` не пише.
 
 **Ніколи:**

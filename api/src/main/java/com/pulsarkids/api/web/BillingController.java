@@ -1,5 +1,11 @@
 package com.pulsarkids.api.web;
+import com.pulsarkids.api.core.Auth;
+import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.model.ShowcaseAudience;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.ApiController;
 
+import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.MarketingService;
@@ -30,13 +36,20 @@ import org.springframework.web.bind.annotation.RestController;
 public class BillingController extends ApiController {
   private final BillingService billing;
   private final MarketingService marketing;
+  private final SubscriptionService subscriptions;
 
   @GetMapping
   public ResponseEntity<Object> plans(HttpServletRequest request) {
     if (!billing.configured() || !marketing.paidModeOn()) throw new HttpError(ApiError.BILLING_OFF);
     try {
+      // A parent's session: the plans as the showcase offers them to this account (no plan or Basic, or a paid plan) —
+      // never kept by the browser, the account's plan may change. Without one: the site's showcase, kept a little.
+      Auth.User user = Requests.user(request);
+      if (user != null && user.childId() == null) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(billing.plansFor(Requests.country(request), subscriptions.audienceOf((int) user.id())));
+      }
       // The answer depends on the visitor's country: a browser may keep it a little, a shared cache not.
-      return ResponseEntity.ok().cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePrivate()).body(billing.plansFor(Requests.country(request)));
+      return ResponseEntity.ok().cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePrivate()).body(billing.plansFor(Requests.country(request), ShowcaseAudience.SITE));
     } catch (com.stripe.exception.StripeException err) {
       log.error("[billing] plans not read: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);

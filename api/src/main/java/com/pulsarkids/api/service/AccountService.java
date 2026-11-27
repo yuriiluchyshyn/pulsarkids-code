@@ -35,7 +35,7 @@ import com.pulsarkids.api.model.Gender;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Text;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.web.HttpError;
+import com.pulsarkids.api.model.HttpError;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -86,6 +86,12 @@ public class AccountService {
   @Transactional(readOnly = true)
   public String emailOf(int parentId) {
     return parents.findById(parentId).map(Parent::getEmail).orElse(null);
+  }
+
+  /** When an account was made, or null for one that is not there. */
+  @Transactional(readOnly = true)
+  public java.time.Instant createdAt(int parentId) {
+    return parents.findById(parentId).map(Parent::getCreatedAt).orElse(null);
   }
 
   /** The account that owns this mailbox, however the address was typed (or null). */

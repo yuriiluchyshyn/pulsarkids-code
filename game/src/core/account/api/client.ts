@@ -12,7 +12,7 @@ import type { VisitVia } from '@pulsar/platform';
 import type { MetaIds, SignupSource } from '@/core/app/attribution';
 import type { LangCode } from '@/core/language';
 
-import type { Catalog, CatalogPlan, CatalogRegion, OfferChoice, Offers, Period, ShowcaseState, SiteTheme, Ticker } from '@pulsar/plans';
+import type { Catalog, CatalogPlan, CatalogRegion, OfferChoice, Offers, Period, ShowcaseAudience, ShowcaseState, SiteTheme, Ticker } from '@pulsar/plans';
 import { blocking } from '@/core/app/busy';
 
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
@@ -315,6 +315,11 @@ export const api = {
     return request<{ ok: true }>('/api/state/prefs', { method: 'PUT', token, body: prefs });
   },
 
+  /** A parent from a Meta ad said «yes» in the cabinet: the API tells Meta of the sign-up (a week-old account at most). */
+  adConsent(token: string, meta: { fbc: string }) {
+    return request<{ ok: true }>('/api/state/ad-consent', { method: 'POST', token, body: { meta } });
+  },
+
   /** The parent deletes their own account — every child's profile and progress with it, for good. */
   deleteAccount(token: string) {
     return request<{ ok: true }>('/api/state', { method: 'DELETE', token, blocking: true });
@@ -602,8 +607,10 @@ export interface ShowcaseStorefront {
   month: OfferChoice;
   year: OfferChoice;
 }
-/** A campaign: the storefront that holds from `startsAt` until `endsAt` (ISO instants); a new one has no `id`. */
-export interface ShowcaseCampaign extends ShowcaseStorefront {
+/** One storefront per audience: the site, an account with no plan or on Basic, an account with a paid plan. */
+export type ShowcaseStorefronts = Record<ShowcaseAudience, ShowcaseStorefront>;
+/** A campaign: the storefronts that hold from `startsAt` until `endsAt` (ISO instants); a new one has no `id`. */
+export interface ShowcaseCampaign extends ShowcaseStorefronts {
   id?: string;
   name: string;
   startsAt: string;
@@ -611,9 +618,11 @@ export interface ShowcaseCampaign extends ShowcaseStorefront {
 }
 /** `GET /api/admin/showcase`. */
 export interface AdminShowcase {
-  base: ShowcaseStorefront;
+  base: ShowcaseStorefronts;
   campaigns: ShowcaseCampaign[];
-  active: { campaignId: string | null; storefront: ShowcaseStorefront };
+  active: { campaignId: string | null; storefronts: ShowcaseStorefronts };
+  /** What each audience is dressed in now (its theme and ticker). */
+  seen: Record<ShowcaseAudience, ShowcaseState>;
   now: string;
   /** Each period's two coupons as Stripe has them; missing without Stripe. */
   offers?: Offers;
@@ -782,7 +791,7 @@ export const adminApi = {
     return request<AdminShowcase>('/api/admin/showcase', { adminKey });
   },
   /** Keep the base and/or the campaigns (each, when sent, replaces what is kept). */
-  saveShowcase(adminKey: string, change: { base?: ShowcaseStorefront; campaigns?: ShowcaseCampaign[] }) {
+  saveShowcase(adminKey: string, change: { base?: ShowcaseStorefronts; campaigns?: ShowcaseCampaign[] }) {
     return request<AdminShowcase>('/api/admin/showcase', { method: 'PUT', adminKey, body: change, blocking: true });
   },
   /** End a running campaign now (one not begun yet is taken away). */
@@ -897,6 +906,19 @@ export interface PlanState {
     retentionTaken?: boolean;
     /** A discount on it now (not a gift): how much, and the day the full price comes back (ISO; null — it lasts). */
     discount?: { percentOff: number | null; amountOff: number | null; currency: string | null; fullFrom: string | null } | null;
+    /**
+     * The next payment as Stripe will charge it (its preview of the next invoice: the trial, free weeks of a code, every
+     * discount counted) and the one after; `full` — the price with no discount; amounts in minor units. Null — a gift,
+     * a plan set to end or not paid, or Stripe not asked.
+     */
+    payments?: {
+      currency: string;
+      full: number;
+      next: { at: string; amount: number };
+      then: { at: string; amount: number };
+      discountUntil: string | null;
+      discountForever: boolean;
+    } | null;
   } | null;
   gift: {
     /** `founder` — the account was made before paying was switched on; `promo` — a code of a coupon 100 % off. */
@@ -982,9 +1004,10 @@ export interface CheckoutBegun {
 
 export const billingApi = {
   /** The plans and their prices, from Stripe (public). */
-  plans() {
+  /** With the parent's session the API answers with the showcase of this account (no plan or Basic, or a paid plan). */
+  plans(token?: string | null) {
     // Never the browser's kept copy: a campaign switched on a minute ago must already be in it.
-    return request<Catalog>('/api/billing/plans', { fresh: true });
+    return request<Catalog>('/api/billing/plans', { fresh: true, token: token ?? undefined });
   },
   me(token: string) {
     return request<PlanState>('/api/billing/me', { token });

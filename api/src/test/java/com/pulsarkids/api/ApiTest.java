@@ -1,4 +1,6 @@
 package com.pulsarkids.api;
+import com.pulsarkids.api.http.Headers;
+import com.pulsarkids.api.http.Requests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -618,7 +620,7 @@ class ApiTest {
     assertEquals(401, call("GET", "/api/admin/showcase", null).status());
     assertEquals(401, call("PUT", "/api/admin/showcase", Map.of("base", Map.of("theme", "black_friday"))).status());
     assertEquals("basic_required", asAdmin("PUT", "/api/admin/showcase", Map.of("base", Map.of("basic", false))).text("error"));
-    assertEquals("classic", asAdmin("GET", "/api/admin/showcase", null).body().at("/active/storefront/theme").asText());
+    assertEquals("classic", asAdmin("GET", "/api/admin/showcase", null).body().at("/active/storefronts/site/theme").asText());
     // The site is built from what is offered anywhere: «only in PL» has its page, what waits for its day has none.
     assertEquals(404, call("GET", "/api/health/site", null).status(), "the site's build asks the site's own address");
     JsonNode site = call("GET", "/api/site/build", null).body();

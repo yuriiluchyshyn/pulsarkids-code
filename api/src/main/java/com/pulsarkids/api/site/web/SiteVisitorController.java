@@ -1,12 +1,13 @@
 package com.pulsarkids.api.site.web;
+import com.pulsarkids.api.model.ShowcaseAudience;
 
 import com.pulsarkids.api.core.Availability;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.site.SiteRoutes;
-import com.pulsarkids.api.web.ApiController;
-import com.pulsarkids.api.web.Requests;
+import com.pulsarkids.api.http.ApiController;
+import com.pulsarkids.api.http.Requests;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -40,7 +41,7 @@ public class SiteVisitorController extends ApiController {
     Map<String, Object> langs = (Map<String, Object>) marketing.availabilityOf(country).get(Fields.LANGS);
     Object site = langs == null ? null : langs.get(Fields.SITE);
     Map<String, Object> out = Availability.visitor(country, site, marketing.paidModeOn());
-    out.put(Fields.SHOWCASE, billing.showcase());
+    out.put(Fields.SHOWCASE, billing.showcase(ShowcaseAudience.SITE));
     return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(out);
   }
 }
