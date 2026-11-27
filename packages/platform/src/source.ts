@@ -26,7 +26,7 @@ export const SIGNUP_PARAM = 'signup';
 
 /**
  * Set on the parents' cabinet to open the form of a new child at once: `parents.…/parent?add=child` — where step 2
- * of «How to start» on the site leads (the owner, 2026-11-25). The cabinet takes it out of the address once read.
+ * of «How to start» on the site leads. The cabinet takes it out of the address once read.
  */
 export const ADD_CHILD_PARAM = 'add';
 export const ADD_CHILD_VALUE = 'child';

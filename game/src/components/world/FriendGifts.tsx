@@ -29,7 +29,7 @@ type Way = 'share' | 'sms' | 'qr' | 'mail' | 'copy';
  * vocative of the child's language («Привіт, Якове!», `Language.vocative`). Below it, the ways to send; a tap on one
  * either does it at once (the share sheet, SMS, copy) or opens what it needs (the email field, the QR code).
  * A child who can (an eight-year-old with a phone of their own) sends it alone; one who cannot asks a parent — no
- * check for grown-ups stands before it (the owner, 2026-11-21: the multiplication gate was taken away).
+ * check for grown-ups stands before it.
  */
 function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; childName: string; childId: string; onSent: () => void }) {
   const t = useT();

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBusy } from '@/core/app/busy';
+import { getPortal } from '@/core/app/portal';
 import { useT } from '@/core/translator';
 import { isLang } from '@/core/language';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
@@ -44,11 +45,12 @@ export function BusyOverlay() {
 
   if (count === 0) return null;
   // A wait with a loader of its own (a spinner on the pressed button, a window's Solar System) is only blocked here:
-  // no dimming and no second loader, so the parent sees where the work is going on (the owner, 2026-11-26).
+  // no dimming and no second loader, so the parent sees where the work is going on.
   return createPortal(
-    <div className={shown && inline === 0 ? `${styles.veil} ${styles.shown}` : styles.veil} aria-busy="true">
+    <div className={shown && inline === 0 ? `${styles.veil} ${styles.shown}` : styles.veil} data-kid={getPortal() === 'kid' || undefined} aria-busy="true">
       {shown && inline === 0 && (
-        <div className={styles.card}>
+        // No window around the loader: the Solar System stands on the dimmed, blurred page.
+        <div className={styles.loader}>
           <SpaceLoader size="small" label={label ?? t('common.wait')} />
         </div>
       )}

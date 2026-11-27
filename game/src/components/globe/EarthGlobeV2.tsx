@@ -16,7 +16,7 @@ const ALT_WHOLE = 1.6;
 /** Close enough for a lake of one country (Svitiaz, Morskie Oko) to be seen — as in version 1. */
 const MAX_ZOOM = 12;
 /** From this zoom on a finger may also move the view up and down; below it the globe only spins about its own axis
- * (the owner, 2026-11-21: a globe tumbling every way got lost). */
+ *. */
 const PAN_ZOOM = 1.5;
 /** How far towards a pole the view may be tipped once zoomed in (as version 1: ±80°). */
 const POLAR_MIN = 10 * RAD;

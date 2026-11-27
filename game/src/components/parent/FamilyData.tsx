@@ -56,7 +56,7 @@ export function CabinetFooter() {
       </LegalLinks>
 
       {withdrawing && <WithdrawDialog onClose={() => setWithdrawing(false)} />}
-      {/* Deleting is asked in a window over the page (the owner, 2026-11-25), never a line under the footer. */}
+      {/* Deleting is asked in a window over the page, never a line under the footer. */}
       {removal !== 'idle' && (
         <Dialog title={t('parent.data.deleteTitle')} locked={removal === 'busy'} onClose={() => setRemoval('idle')}>
           <p className={removal === 'failed' ? pStyles.error : pStyles.warn}>

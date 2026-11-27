@@ -55,7 +55,7 @@ export const usePlan = create<PlanStore>((set, get) => ({
   paywall: null,
   load: async (token) => {
     try {
-      // The plans are asked anew every time (the owner, 2026-11-26): a campaign switched on while the cabinet was open
+      // The plans are asked anew every time: a campaign switched on while the cabinet was open
       // (Black Friday) must show at once, not after a reload. What was read before stays if the plans cannot be read.
       const [state, catalog] = await Promise.all([billingApi.me(token), billingApi.plans().catch(() => get().catalog)]);
       set({ state, catalog });

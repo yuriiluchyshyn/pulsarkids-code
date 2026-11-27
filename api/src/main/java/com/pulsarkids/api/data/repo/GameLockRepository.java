@@ -25,6 +25,11 @@ public interface GameLockRepository extends JpaRepository<GameLock, String> {
   @Query(value = "DELETE FROM wk_game_locks WHERE child_id = :childId AND session_id = :sessionId", nativeQuery = true)
   int release(@Param("childId") String childId, @Param("sessionId") String sessionId);
 
+  /** One child's game let go, whoever holds it (that child's «Вийти на всіх пристроях»). */
+  @Modifying
+  @Query(value = "DELETE FROM wk_game_locks WHERE child_id = :childId", nativeQuery = true)
+  int releaseChild(@Param("childId") String childId);
+
   /** Every game of a family let go (`Вийти на всіх пристроях`). */
   @Modifying
   @Query(value = "DELETE FROM wk_game_locks WHERE child_id IN (SELECT id FROM wk_children WHERE parent_id = :parentId)", nativeQuery = true)

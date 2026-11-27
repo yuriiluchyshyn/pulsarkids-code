@@ -11,7 +11,7 @@ import { Dialog } from './Dialog';
 import styles from './Paywall.module.css';
 
 /**
- * «Відмовитися від договору» confirmed in a window (EU 2011/83, art. 11a(2); the owner, 2026-11-26): who withdraws
+ * «Відмовитися від договору» confirmed in a window (EU 2011/83, art. 11a(2)): who withdraws
  * (the parent's address), from which contract (the plan, its period, the day it began), and what happens — Family
  * ends at once, what was paid comes back less the days used (Stripe's letter about it), the account with every child
  * and all their progress is erased, and the receipt comes by email. Only «Підтвердити відмову» withdraws; its button

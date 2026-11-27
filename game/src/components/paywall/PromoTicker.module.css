@@ -1,0 +1,72 @@
+/* The season's ribbon atop the window of plans (`PromoTicker.tsx`). */
+
+/* ---- the season (`/admin/showcase`): the ribbon atop the plans, and Black Friday's look ---- */
+.ticker {
+  position: relative;
+  overflow: hidden;
+  padding: 8px 0;
+  background: linear-gradient(90deg, #2a1060, #7c3aed 50%, #2a1060);
+  color: #facc15;
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* What a screen reader reads; seen only when the ribbon stands still. */
+.tickerStill {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.tickerRun {
+  display: flex;
+  width: max-content;
+  animation: tickerRun 22s linear infinite;
+}
+
+.tickerRun span {
+  padding-right: 4em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tickerRun {
+      display: none;
+    }
+  .tickerStill {
+      position: static;
+      width: auto;
+      height: auto;
+      padding: 0 16px;
+      clip: auto;
+      text-align: center;
+      white-space: normal;
+    }
+}
+
+:global(:root[data-perf='lite']) .tickerRun {
+  display: none;
+}
+
+:global(:root[data-perf='lite']) .tickerStill {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0 16px;
+  clip: auto;
+  text-align: center;
+  white-space: normal;
+}
+
+@keyframes tickerRun {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

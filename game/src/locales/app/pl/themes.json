@@ -1,0 +1,292 @@
+{
+  "theme": {
+    "galaxy": {
+      "name": "Galaktyka",
+      "mascot": "Gwiezdny Stateczek",
+      "goal": "Daleka Planeta",
+      "artifact": "Gwiazdka",
+      "artifactCount": {
+        "one": "{count} gwiazdka",
+        "few": "{count} gwiazdki",
+        "many": "{count} gwiazdek",
+        "other": "{count} gwiazdki"
+      },
+      "timeToken": "Kryształ czasu",
+      "dreamBuild": "Stacja Kosmiczna",
+      "treasure": {
+        "star": "Gwiazda",
+        "planet": "Planeta",
+        "comet": "Kometa",
+        "moon": "Księżyc",
+        "rocket": "Rakieta",
+        "satellite": "Satelita",
+        "ufo": "UFO",
+        "galaxy": "Galaktyka",
+        "telescope": "Teleskop",
+        "sun": "Słońce",
+        "shootingstar": "Spadająca gwiazda",
+        "earth": "Ziemia",
+        "alien": "Kosmita",
+        "fullmoon": "Pełnia",
+        "robot": "Robot",
+        "brightstar": "Jasna gwiazda"
+      }
+    },
+    "unicorns": {
+      "name": "Jednorożce",
+      "mascot": "Czarodziejski Kucyk",
+      "goal": "Tęcza",
+      "artifact": "Lśniący Kryształ",
+      "artifactCount": {
+        "one": "{count} lśniący kryształ",
+        "few": "{count} lśniące kryształy",
+        "many": "{count} lśniących kryształów",
+        "other": "{count} lśniącego kryształu"
+      },
+      "timeToken": "Klepsydra",
+      "dreamBuild": "Zamek Marzeń",
+      "treasure": {
+        "crown": "Korona",
+        "wand": "Czarodziejska różdżka",
+        "rainbow": "Tęcza",
+        "orb": "Magiczna kula",
+        "stardust": "Gwiezdny pył",
+        "ring": "Czarodziejski pierścień",
+        "fairy": "Wróżka",
+        "lolly": "Czarodziejski lizak",
+        "unicorn": "Jednorożec",
+        "castle": "Zamek",
+        "butterfly": "Motyl",
+        "cupcake": "Babeczka",
+        "blossom": "Kwiat",
+        "gem": "Klejnot",
+        "heart": "Serce",
+        "cloud": "Chmurka"
+      }
+    },
+    "cars": {
+      "name": "Auta",
+      "mascot": "Sportowe Auto Błyskawica",
+      "goal": "Flaga mety",
+      "artifact": "Złota Zębatka",
+      "artifactCount": {
+        "one": "{count} złota zębatka",
+        "few": "{count} złote zębatki",
+        "many": "{count} złotych zębatek",
+        "other": "{count} złotej zębatki"
+      },
+      "timeToken": "Klepsydra",
+      "dreamBuild": "Wyścigówka",
+      "treasure": {
+        "cup": "Puchar",
+        "flag": "Flaga mety",
+        "wrench": "Klucz płaski",
+        "gear": "Zębatka",
+        "tire": "Koło",
+        "light": "Światła drogowe",
+        "medal": "Medal",
+        "fuel": "Turbopaliwo",
+        "racecar": "Wyścigówka",
+        "truck": "Ciężarówka",
+        "bus": "Autobus",
+        "motorbike": "Motocykl",
+        "tractor": "Traktor",
+        "key": "Kluczyk",
+        "map": "Mapa",
+        "battery": "Bateria"
+      }
+    },
+    "dinos": {
+      "name": "Dinozaury",
+      "mascot": "Dinozaurek Rex",
+      "goal": "Wulkan",
+      "artifact": "Prastara Muszla",
+      "artifactCount": {
+        "one": "{count} prastara muszla",
+        "few": "{count} prastare muszle",
+        "many": "{count} prastarych muszli",
+        "other": "{count} prastarej muszli"
+      },
+      "timeToken": "Klepsydra",
+      "dreamBuild": "Zaginiony Świat",
+      "treasure": {
+        "trex": "T-Rex",
+        "diplo": "Diplodok",
+        "bone": "Kość",
+        "egg": "Jajo dinozaura",
+        "shell": "Prastara muszla",
+        "volcano": "Wulkan",
+        "fern": "Paproć",
+        "footprint": "Odcisk łapy",
+        "lizard": "Jaszczurka",
+        "crocodile": "Krokodyl",
+        "palm": "Palma",
+        "rock": "Kamień",
+        "tooth": "Ząb",
+        "feather": "Pióro",
+        "magnifier": "Lupa",
+        "meteorite": "Meteoryt"
+      }
+    },
+    "underwater": {
+      "name": "Podwodny świat",
+      "mascot": "Wesoły Krabik",
+      "goal": "Skarb",
+      "artifact": "Morska Perła",
+      "artifactCount": {
+        "one": "{count} morska perła",
+        "few": "{count} morskie perły",
+        "many": "{count} morskich pereł",
+        "other": "{count} morskiej perły"
+      },
+      "timeToken": "Kryształ czasu",
+      "dreamBuild": "Łódź Podwodna",
+      "treasure": {
+        "fish": "Rybka",
+        "dolphin": "Delfin",
+        "octopus": "Ośmiornica",
+        "crab": "Krabik",
+        "shell": "Muszla",
+        "turtle": "Żółwik",
+        "treasure": "Piracki skarb",
+        "squid": "Kałamarnica",
+        "whale": "Wieloryb",
+        "shark": "Rekin",
+        "jellyfish": "Meduza",
+        "seal": "Foka",
+        "coral": "Koral",
+        "shrimp": "Krewetka",
+        "puffer": "Rozdymka",
+        "anchor": "Kotwica"
+      }
+    },
+    "forest": {
+      "name": "Leśna bajka",
+      "mascot": "Mądra Sówka",
+      "goal": "Dojrzałe Jabłko",
+      "artifact": "Dojrzałe Jabłko",
+      "artifactCount": {
+        "one": "{count} dojrzałe jabłko",
+        "few": "{count} dojrzałe jabłka",
+        "many": "{count} dojrzałych jabłek",
+        "other": "{count} dojrzałego jabłka"
+      },
+      "timeToken": "Klepsydra",
+      "dreamBuild": "Domek na Drzewie",
+      "treasure": {
+        "apple": "Jabłuszko",
+        "mushroom": "Grzybek",
+        "acorn": "Żołądź",
+        "hedgehog": "Jeżyk",
+        "owl": "Sówka",
+        "pear": "Gruszka",
+        "squirrel": "Wiewiórka",
+        "sunflower": "Słonecznik",
+        "fox": "Lis",
+        "deer": "Jeleń",
+        "bear": "Miś",
+        "bunny": "Zajączek",
+        "maple": "Liść klonu",
+        "fir": "Choinka",
+        "strawberry": "Truskawka",
+        "ladybug": "Biedronka"
+      }
+    },
+    "lego": {
+      "name": "Klocki",
+      "mascot": "Ludzik Budowniczy",
+      "goal": "Zamek z klocków",
+      "artifact": "Klocek",
+      "artifactCount": {
+        "one": "{count} klocek",
+        "few": "{count} klocki",
+        "many": "{count} klocków",
+        "other": "{count} klocka"
+      },
+      "timeToken": "Klepsydra",
+      "dreamBuild": "Wielki Zamek z Klocków",
+      "treasure": {
+        "brick": "Klocek 2×4",
+        "red": "Czerwony klocek 2×2",
+        "yellow": "Żółta płytka",
+        "blue": "Niebieski skos dachowy",
+        "green": "Zielona płytka bazowa",
+        "wheel": "Koło",
+        "builder": "Figurka budowniczego",
+        "crane": "Dźwig",
+        "orange": "Pomarańczowy klocek 1×2",
+        "purple": "Fioletowy klocek 1×1",
+        "robot": "Robot",
+        "house": "Domek",
+        "car": "Autko",
+        "rocket": "Rakieta",
+        "castle": "Zamek",
+        "toolbox": "Skrzynka z narzędziami"
+      }
+    },
+    "frozen": {
+      "name": "Lodowa bajka",
+      "mascot": "Bałwanek",
+      "goal": "Lodowy zamek",
+      "artifact": "Śnieżynka",
+      "artifactCount": {
+        "one": "{count} śnieżynka",
+        "few": "{count} śnieżynki",
+        "many": "{count} śnieżynek",
+        "other": "{count} śnieżynki"
+      },
+      "timeToken": "Kryształ czasu",
+      "dreamBuild": "Lodowy Pałac",
+      "treasure": {
+        "snowflake": "Śnieżynka",
+        "snowman": "Bałwanek",
+        "ice": "Kostka lodu",
+        "crystal": "Kryształ",
+        "heart": "Lodowe serduszko",
+        "mountain": "Śnieżna góra",
+        "deer": "Renifer",
+        "spark": "Lodowa iskierka",
+        "penguin": "Pingwin",
+        "mittens": "Rękawiczki",
+        "scarf": "Szalik",
+        "skate": "Łyżwa",
+        "sled": "Sanki",
+        "crown": "Korona",
+        "castle": "Lodowy zamek",
+        "snowcloud": "Śnieżna chmurka"
+      }
+    },
+    "minecraft": {
+      "name": "Świat bloków",
+      "mascot": "Świnka",
+      "goal": "Diament",
+      "artifact": "Szmaragd",
+      "artifactCount": {
+        "one": "{count} szmaragd",
+        "few": "{count} szmaragdy",
+        "many": "{count} szmaragdów",
+        "other": "{count} szmaragdu"
+      },
+      "timeToken": "Klepsydra",
+      "dreamBuild": "Forteca z Bloków",
+      "treasure": {
+        "pickaxe": "Diamentowy kilof",
+        "sword": "Miecz",
+        "axe": "Siekiera",
+        "tnt": "TNT",
+        "torch": "Pochodnia",
+        "apple": "Złote jabłko",
+        "bed": "Łóżko",
+        "diamond": "Diament",
+        "shield": "Tarcza",
+        "bow": "Łuk",
+        "potion": "Mikstura",
+        "map": "Mapa",
+        "bucket": "Wiadro",
+        "cake": "Tort",
+        "compass": "Kompas",
+        "pig": "Świnka"
+      }
+    }
+  }
+}

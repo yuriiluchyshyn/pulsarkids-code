@@ -164,7 +164,7 @@ g.slot path:last-child {
 
 .pieceName {
   /* Three pieces share a phone's row: a long name («Африканський берег») breaks between words, never inside one
-     (the owner, 2026-11-26). */
+. */
   font-size: clamp(0.8rem, 3.3vw, 1rem);
   hyphens: manual;
   overflow-wrap: break-word;

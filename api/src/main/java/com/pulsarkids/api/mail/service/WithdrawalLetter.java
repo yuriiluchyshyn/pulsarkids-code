@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * The receipt of a withdrawal from the contract (EU 2011/83, art. 11a(3)): sent at once, by email (a durable medium),
- * saying what was declared, of which contract, and the date and time it was received (the owner, 2026-11-26). Ours,
+ * saying what was declared, of which contract, and the date and time it was received. Ours,
  * not Stripe's: Stripe knows only a cancelled subscription and a refund, and sends its own letter about the refund.
  *
  * The letter is a template kept in Resend (`withdrawal-uk`, `withdrawal-en`, `withdrawal-pl`; their source is

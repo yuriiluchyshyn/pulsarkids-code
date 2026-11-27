@@ -10,6 +10,7 @@
  */
 import { sourceOfQuery, type SignupSource } from '@pulsar/platform';
 import { readSource, saveSource } from '@pulsar/platform/browser';
+import { adClickFbc } from './adClick';
 
 export type { SignupSource };
 
@@ -28,9 +29,10 @@ export interface MetaIds {
 }
 
 /**
- * The pixel's cookies, if the site set them. The game runs no pixel: the parents' sign-in only passes these on, and
- * the API tells Meta of a NEW account with them (`api/…/core/MetaConversions`). The site sets them only where
- * the visitor allowed the pixel and deletes them on a «no», so no cookies — nothing is sent.
+ * The pixel's cookies, if the site set them — or, for a parent who came from an ad straight to the sign-up, the
+ * `_fbc` of that click (`adClick.ts`). The game runs no pixel: the parents' sign-in only passes these on, and the
+ * API tells Meta of a NEW account with them (`api/…/core/MetaConversions`). Both exist only where the visitor's
+ * cookie choice allows, so nothing allowed — nothing is sent.
  */
 export function metaIds(): MetaIds | undefined {
   if (typeof document === 'undefined') return undefined;
@@ -41,5 +43,6 @@ export function metaIds(): MetaIds | undefined {
     if (name === '_fbp') ids.fbp = value;
     if (name === '_fbc') ids.fbc = value;
   }
+  if (!ids.fbc) ids.fbc = adClickFbc();
   return ids.fbp || ids.fbc ? ids : undefined;
 }

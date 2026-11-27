@@ -12,16 +12,24 @@
 }
 
 .shown {
-  background: rgba(8, 6, 24, 0.55);
+  background: rgba(8, 6, 24, 0.62);
+}
+/* The grown-ups' screens only (`data-kid` on the child's portal), over a still page (nothing moves under it): a light
+   blur is safe there (browser-support.md forbids it on the children's screens). Weak devices get the denser dim alone. */
+.shown:not([data-kid]) {
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+:global([data-perf='lite']) .shown {
+  background: rgba(8, 6, 24, 0.78);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-.card {
-  min-width: 220px;
-  padding: 20px 28px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow-lg);
+/* The loader on no window at all: light words with a shadow, readable on the dim veil. */
+.loader {
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
   animation: busy-in 0.2s ease-out both;
 }
 

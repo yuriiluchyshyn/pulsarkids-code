@@ -17,14 +17,13 @@ const DOT_MIN = 4;
 /** How long a flight to a place takes. */
 const FLIGHT_MS = 700;
 /** From this zoom on, a finger may also move the view up and down; below it the globe only spins about its own axis
- * (the owner, 2026-11-21: a globe tumbling every way got lost). */
+ *. */
 const PAN_ZOOM = 1.5;
 
 /**
  * **Version 1 of the globe** (`EarthGlobe` chooses it or version 2 — `version.ts`): a flat canvas, kept as it was.
  *
- * **The Earth as a globe — one module for every place that shows it** (the owner, 2026-11-21: «глобус має бути
- * глобальним модулем, бо ми його будемо багато де підключати і на ньому багато що малювати»). Real coastlines and
+ * **The Earth as a globe — one module for every place that shows it**. Real coastlines and
  * relief (`core/game/templates/globeArt`, loaded lazily), the waters with their borders and names by `layer`, one
  * finger turns it, two zoom in, a tap answers `onTap` with the water under the finger. What a user draws on it:
  * `lit` waters, `glows`, `markers`, and anything at all through `overlay` (a `GlobePen` per frame). `flight` turns

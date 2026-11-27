@@ -1,6 +1,6 @@
 import { Rich, useT } from '@/core/translator';
 import { usePublicPageMeta } from '@/core/app/seo/usePageMeta';
-import { lazy, Suspense, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuthStore, type LoginOutcome } from '@/core/account/auth/useAuthStore';
 import { auth0Enabled } from '@/core/account/auth/auth0';
@@ -8,6 +8,8 @@ import { getPortal } from '@/core/app/portal';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import { InviteBanner, PromoBanner, promoOfAddress } from './PromoBanner';
 import { refOfAddress } from '@/core/app/referral';
+import { adClickUndecided, adConsentNeeded } from '@/core/app/adClick';
+import { AdConsent } from './AdConsent';
 import { SIGNUP_PARAM } from '@pulsar/platform';
 import styles from './LoginPage.module.css';
 
@@ -62,6 +64,17 @@ export function LoginPage() {
   // A friend's invitation too: its banner first; the family is new, so Auth0 opens on its sign-up form.
   const [invite] = useState(refOfAddress);
   const [held, setHeld] = useState(Boolean(promo || invite));
+  // A parent from a Meta ad: Auth0 waits until it is settled whether the sign-up may be told to Meta, and where the
+  // GDPR asks first the cookie question is shown (`core/app/adClick.ts`).
+  const [adCheck, setAdCheck] = useState<'checking' | 'ask' | 'done'>(() => (adClickUndecided() ? 'checking' : 'done'));
+  useEffect(() => {
+    if (adCheck !== 'checking') return;
+    let alive = true;
+    void adConsentNeeded().then((ask) => alive && setAdCheck(ask ? 'ask' : 'done'));
+    return () => {
+      alive = false;
+    };
+  }, [adCheck]);
   const goOn = () => {
     if (invite) {
       const url = new URL(window.location.href);
@@ -111,7 +124,9 @@ export function LoginPage() {
         {promo && <PromoBanner code={promo} />}
         {invite && <InviteBanner token={invite} />}
 
-        {auth0Enabled && held ? (
+        {adCheck === 'ask' && <AdConsent onAnswer={() => setAdCheck('done')} />}
+
+        {auth0Enabled && adCheck !== 'done' ? null : auth0Enabled && held ? (
           <div className={styles.form}>
             <button className={styles.submit} type="button" onClick={goOn}>
               {t('parentLogin.promo.continue')}

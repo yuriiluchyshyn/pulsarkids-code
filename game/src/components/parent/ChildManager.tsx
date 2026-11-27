@@ -115,7 +115,7 @@ export function ChildManager({
   };
 
   const openAdd = () => {
-    // No plan chosen yet (the first sign-in asks for none): first the window that says so (the owner, 2026-11-24).
+    // No plan chosen yet (the first sign-in asks for none): first the window that says so.
     if (plan?.paidMode && plan.access === 'none') {
       setNoPlan(true);
       return;
@@ -372,7 +372,7 @@ export function ChildManager({
             </p>
           )}
 
-          {/* The wait for the server turns on this button, not over the window (the owner, 2026-11-26). */}
+          {/* The wait for the server turns on this button, not over the window. */}
           <Button block size="lg" icon="✅" onClick={() => void save()} disabled={!canSave} loading={creating}>
             {creating ? t('cm.creating') : t('cm.create')}
           </Button>

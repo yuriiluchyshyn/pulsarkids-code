@@ -65,7 +65,8 @@ if ACCOUNT and os.path.isfile('.claude/skills/account-skills.json'):
         want[d][n] = a
         want['.claude/skills'][n] = f'../../{PROJECT}/.claude/skills/{n}'
         want['.kiro/skills'][n] = f'../../{PROJECT}/.claude/skills/{n}'
-if differs:
+# The project's copies are the only ones since 2026-11-27 (`syncClaudeAiSkills: false`): no notice then.
+if differs and json.load(open('.claude/settings.json')).get('syncClaudeAiSkills', True):
     print(f'skills: {len(differs)} skills here are newer than the claude.ai account; ./pulsar-kids/scripts/skills-export-for-account.sh packs them for upload')
 
 for d, links in want.items():

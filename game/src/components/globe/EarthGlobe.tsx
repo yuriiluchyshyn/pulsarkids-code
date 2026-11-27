@@ -25,8 +25,7 @@ class FallBack extends Component<{ to: () => void; children: ReactNode }, { fail
 }
 
 /**
- * **The Earth as a globe — one module for every place that shows it** (the owner, 2026-11-21: «глобус має бути
- * глобальним модулем, бо ми його будемо багато де підключати і на ньому багато що малювати»). Two versions take the
+ * **The Earth as a globe — one module for every place that shows it**. Two versions take the
  * same props (`types.ts`): version 1 (`EarthGlobeV1`, a flat canvas) and version 2 (`EarthGlobeV2`, a 3D globe on
  * react-globe.gl with stars behind it). Which one is drawn: `version.ts` (`DEFAULT_GLOBE_VERSION`, `?globe=1|2` on a
  * device); version 2 falls back to version 1 by itself without WebGL, when its code cannot be fetched or when the

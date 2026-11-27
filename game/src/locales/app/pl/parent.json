@@ -1,0 +1,267 @@
+{
+  "parent": {
+    "signedInAs": "Zalogowano jako {email}",
+    "saving": "Zapisujemy…",
+    "logoutBar": "Wyloguj",
+    "saved": "Zapisano!",
+    "save": "Zapisz zmiany",
+    "pickChild": "Wybierz dziecko powyżej albo dodaj nowe, żeby ustawić jego grę.",
+    "lang": {
+      "title": "🌐 Języki",
+      "hint": "Język gry, głosu i tego panelu można wybrać osobno — na przykład gra po ukraińsku, a głos po angielsku.",
+      "parent": "Język panelu rodzica",
+      "game": "Język gry dziecka",
+      "voice": "Język głosu dla dziecka"
+    },
+    "profile": {
+      "title": "👤 Profil dziecka",
+      "openGame": "Otwórz grę dziecka",
+      "openFailed": "Nie udało się otworzyć gry. Jeśli dziecko zostało dodane przed chwilą, najpierw kliknij „Zapisz zmiany”.",
+      "name": "Imię",
+      "nameLabel": "Imię dziecka",
+      "nick": "Unikalny nick (@nick)",
+      "nickLabel": "Unikalny nick dziecka",
+      "nickShort": "Unikalny nick",
+      "nickHint": "Tylko małe litery, cyfry i „_” (3–12 znaków). Widoczny w panelu profilu.",
+      "pin": "PIN do logowania (3–4 cyfry)",
+      "pinPlaceholder": "np. 1234",
+      "pinLabel": "PIN dziecka",
+      "pinHint": "Dziecko loguje się nickiem i tym PIN-em.",
+      "birth": "Data urodzenia",
+      "birthMonth": "Miesiąc urodzenia",
+      "birthYear": "Rok urodzenia",
+      "age": "{age} l.",
+      "gender": "Płeć",
+      "cardTitle": "Profil dziecka: {name}"
+    },
+    "audio": {
+      "title": "🔊 Dźwięk, głos i podpisy",
+      "hint": "Wszystkie dźwięki, podpowiedzi głosowe i podpisy w jednym miejscu.",
+      "open": "Otwórz ustawienia dźwięku"
+    },
+    "theme": {
+      "title": "🎨 Motyw (świat)"
+    },
+    "rollback": {
+      "title": "🏎️ Cofanie się towarzysza",
+      "hint": "Gdy dziecko długo nie odpowiada, towarzysz powoli się cofa. Za każdy pełny krok wstecz w poziomie pojawia się jedno dodatkowe zadanie (najwyżej trzy)."
+    },
+    "tips": {
+      "title": "💡 Podpowiedzi o przyciskach",
+      "hint": "Przy pierwszym spotkaniu gra tłumaczy dziecku, do czego służy każdy przycisk. Podpowiedź zamknięta przez dziecko już nie wraca. Przeczytane podpowiedzi: {count}.",
+      "reset": "Pokaż ponownie"
+    },
+    "money": {
+      "title": "💰 Waluta w grach",
+      "hint": "Jakimi monetami i banknotami dziecko liczy i płaci w grach. Dopóki nic nie wybierzesz, pieniądze odpowiadają językowi gry: hrywny, dolary albo złote. Gdy wybierzesz sam(a), zmiana języka już ich nie zmieni."
+    },
+    "time": {
+      "title": "⛽ Czas przed ekranem",
+      "hint": "Dziecko widzi tylko wskaźnik paliwa w stylu motywu — bez cyfrowych liczników. Gdy paliwo się kończy, pojawia się krótka animacja, a potem spokojny odpoczynek.",
+      "session": "Długość sesji (min)",
+      "sessionLabel": "Długość sesji w minutach",
+      "minutes": "{n} min",
+      "cooldown": "Przerwa między sesjami (min)",
+      "cooldownLabel": "Długość przerwy w minutach",
+      "daily": "Limit dzienny (min)",
+      "dailyLabel": "Limit dzienny w minutach",
+      "resting": "😴 Dziecko odpoczywa. Do następnej gry: {min} min {sec} s",
+      "available": "🎮 Dziecko może jeszcze grać: {min} min {sec} s",
+      "dailyLeft": "📅 Limit na dziś: zostało {min} min {sec} s",
+      "dailyLimited": "📅 Gra ogranicza tylko limit dzienny: na dziś zostało {min} min {sec} s. Odpoczynek go nie przywraca.",
+      "fullIn": "🔋 Pełne odnowienie za: {min} min {sec} s",
+      "playingNow": "(dziecko gra teraz, odnawianie zaczyna się, gdy wyjdzie z gry)",
+      "refillFailed": "Nie udało się uzupełnić czasu. Sprawdź połączenie i spróbuj ponownie.",
+      "refilled": "Czas uzupełniony!",
+      "refillButton": "Uzupełnij czas gry"
+    },
+    "goals": {
+      "title": "🎯 Rodzinne cele",
+      "hint": "Ile artefaktów (z dowolnych zadań) trzeba zebrać do wspólnego koszyka, żeby zdobyć nagrodę.",
+      "add": "Dodaj cel",
+      "reward": "Nagroda",
+      "rewardPlaceholder": "Np. Wspólne pieczenie ciasteczek 🍪",
+      "amount": "Ile {artifact} trzeba zebrać",
+      "amountLabel": "Ile artefaktów trzeba zebrać na nagrodę: {reward}",
+      "removeLabel": "Usuń cel: {reward}",
+      "unnamed": "bez nazwy"
+    },
+    "games": {
+      "title": "🪜 Gry i kroki",
+      "hint": "Otwórz galaktykę: pole wyboru pokazuje grę dziecku albo ją chowa, a liczba to krok, na którym dziecko teraz jest. Gry językowe są pogrupowane — cały język można wyłączyć jednym polem.",
+      "stepLabel": "Krok dla {name} (maks. {max})",
+      "showLabel": "Pokazuj grę: {name}",
+      "showSet": "Pokazuj wszystkie gry: {name}",
+      "reset": "Wyzeruj wszystkie postępy"
+    },
+    "password": {
+      "title": "🔑 Hasło",
+      "sent": "Wiadomość z linkiem została wysłana na {email}. Otwórz ją i ustaw nowe hasło. Nie widzisz jej? Sprawdź folder „Spam”.",
+      "failed": "Nie udało się wysłać wiadomości. Spróbuj ponownie za minutę.",
+      "hint": "Wyślemy na {email} wiadomość z linkiem do ustawienia nowego hasła.",
+      "sending": "Wysyłamy…",
+      "again": "Wyślij ponownie",
+      "change": "Zmień hasło"
+    },
+    "data": {
+      "delete": "Usuń konto",
+      "confirm": "Konto {email}, profile wszystkich dzieci i wszystkie postępy zostaną trwale usunięte. Tego nie da się cofnąć.",
+      "confirmYes": "Tak, usuń wszystko",
+      "confirmNo": "Zostaw konto",
+      "deleting": "Usuwanie…",
+      "deleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie albo napisz na {contact}.",
+      "deleteTitle": "Usunąć konto?"
+    },
+    "account": {
+      "title": "Konto",
+      "settings": "Ustawienia konta"
+    },
+    "group": {
+      "learning": "🎓 Nauka i gra",
+      "time": "⏳ Czas przed ekranem i odpoczynek",
+      "companion": "🎧 Towarzysz i dźwięk"
+    },
+    "interfaceTips": {
+      "title": "💡 Podpowiedzi interfejsu",
+      "hint": "Wyskakujące podpowiedzi „co gdzie nacisnąć” podczas pierwszych gier. Domyślnie wyłączone. Pomoc po błędach w zadaniu działa zawsze.",
+      "off": "Wyłączone",
+      "on": "Pokazuj"
+    },
+    "access": {
+      "title": "Zgody i podpowiedzi",
+      "mic": {
+        "title": "🎙️ Mikrofon",
+        "hint": "Pozwala grom w czytanie na głos («Czytajek») słyszeć głos dziecka. Nagranie trafia do sprawdzenia wymowy i jest od razu usuwane — nigdzie się go nie przechowuje. Bez zgody gra poprosi dziecko, by przyszło do ciebie.",
+        "off": "Zabronione",
+        "on": "Dozwolone"
+      }
+    },
+    "country": {
+      "title": "🌍 Kraj dziecka",
+      "hint": "Kraj, w którym mieszka dziecko. Gry o przyrodzie i geografii najpierw pokażą jego morza, rzeki, jeziora i miejsca, a dopiero potem resztę świata. Dopóki nic nie wybierzesz, obowiązuje kraj rodziny z „Ustawień konta”.",
+      "auto": "Jak u rodziny: {name}",
+      "none": "Jak u rodziny (jeszcze nie podano)"
+    },
+    "promo": {
+      "title": "🎟️ Kod promocyjny",
+      "hint": "Masz kod promocyjny od partnera Pulsar Kids? Wpisz go tutaj, a zostanie przypisany do Twojego konta.",
+      "placeholder": "KOD",
+      "apply": "Zastosuj",
+      "lifetime": "✨ Gotowe! Twoje konto jest teraz bezpłatne na zawsze.",
+      "ok": "✅ Kod promocyjny zastosowany.",
+      "failed": "Ten kod nie zadziałał: jest nieaktywny lub wykorzystany albo konto ma już kod promocyjny."
+    },
+    "mail": {
+      "title": "✉️ Powiadomienia",
+      "hint": "Cotygodniowy raport o postępach dzieci i nowości Pulsar Kids — co wysyłać na Twoją skrzynkę.",
+      "open": "Ustawienia powiadomień"
+    },
+    "familyCountry": {
+      "title": "🌍 Kraj rodziny",
+      "hint": "Kraj, w którym mieszkacie. Gry wcześniej pokazują jego „swoje” morza, rzeki i miejsca — każdemu dziecku, któremu w panelu nie wybrano innego kraju.",
+      "none": "Nie podano"
+    },
+    "wanted": {
+      "ready": "Wybrano grę „{game}”. Otwórz ją dla dziecka — może od razu zacząć grać.",
+      "addChild": "Wybrano grę „{game}”. Utwórz poniżej profil dziecka, a gra od razu się otworzy.",
+      "open": "Otwórz grę",
+      "dismiss": "Nie teraz"
+    },
+    "wizard": {
+      "title": "Utwórzmy profil dziecka",
+      "text": "Aby dziecko mogło grać, utwórz dla niego profil: imię, nick do logowania i, jeśli chcesz, PIN. To zajmie minutę.",
+      "step1": "Imię dziecka — tak gra będzie się do niego zwracać.",
+      "step2": "Nick — nim dziecko loguje się do gry.",
+      "step3": "PIN — 3–4 cyfry, żeby nikt inny nie wszedł.",
+      "create": "Utwórz",
+      "skip": "Pomiń",
+      "never": "Nie pokazuj więcej"
+    },
+    "logoutAll": {
+      "button": "Wyloguj na wszystkich urządzeniach",
+      "title": "Wylogować {name} na wszystkich urządzeniach?",
+      "text": "Gra {name} zamknie się na wszystkich telefonach, tabletach i komputerach — trzeba będzie zalogować się ponownie. Postępy są zapisane. Panel i pozostałe dzieci zostają bez zmian.",
+      "yes": "Wyloguj wszędzie",
+      "no": "Anuluj",
+      "busy": "Wylogowujemy…",
+      "done": "Gotowe: na innych urządzeniach {name} musi zalogować się ponownie.",
+      "failed": "Nie udało się. Spróbuj ponownie."
+    }
+  },
+  "cm": {
+    "nick": {
+      "idle": "Tylko małe litery, cyfry i „_” (3–12 znaków).",
+      "invalid": "✋ Nick ma mieć 3–12 znaków: małe litery, cyfry, „_”.",
+      "checking": "⏳ Sprawdzamy, czy nick jest wolny…",
+      "available": "✅ Nick jest wolny!",
+      "taken": "🙈 Ten nick jest już zajęty. Spróbuj innego.",
+      "error": "⚠️ Nie udało się sprawdzić online — zapiszemy tak, jak jest."
+    },
+    "title": "Dzieci",
+    "hint": "Dotknij dziecka, żeby edytować jego ustawienia poniżej.",
+    "edit": "Edytuj: {name}",
+    "editing": "edytowane",
+    "remove": "Usuń: {name}",
+    "add": "Dodaj dziecko",
+    "new": "Nowe dziecko",
+    "namePlaceholder": "np. Marek",
+    "pinOk": "Dziecko loguje się nickiem i tym PIN-em.",
+    "pinBad": "✋ PIN ma mieć 3 lub 4 cyfry.",
+    "create": "Utwórz profil",
+    "creating": "Tworzę…",
+    "createFailed": "Profil nie został utworzony. Sprawdź połączenie i spróbuj ponownie.",
+    "removeTitle": "Usunąć dziecko?",
+    "removeHint": "Wszystkie postępy tego profilu zostaną utracone. Tej czynności nie można cofnąć.",
+    "removeYes": "Tak, usuń",
+    "noPlan": {
+      "title": "Jeszcze jeden krok — i przygoda dziecka się zaczyna",
+      "lead": "Wybierz plan — profil dziecka będzie gotowy w minutę.",
+      "familyTitle": {
+        "one": "{count} dziecko w jednym planie",
+        "few": "{count} dzieci w jednym planie",
+        "many": "{count} dzieci w jednym planie",
+        "other": "{count} dziecka w jednym planie"
+      },
+      "familyText": "Każde z własnym profilem i ścieżką, bez limitu 15 minut.",
+      "trial": {
+        "one": "{count} dzień za darmo",
+        "few": "{count} dni za darmo",
+        "many": "{count} dni za darmo",
+        "other": "{count} dnia za darmo"
+      },
+      "freeTitle": "Zacznij za darmo",
+      "freeText": "Jedno dziecko, kilka minut dziennie — i więcej, gdy gra stanie się nawykiem.",
+      "note": "Plan możesz zmienić lub anulować w każdej chwili w panelu rodzica.",
+      "button": "Wybierz plan"
+    }
+  },
+  "mail": {
+    "title": "Powiadomienia",
+    "intro": "Wybierz, jakie wiadomości wysyłać na {email}.",
+    "digest": {
+      "label": "Raport o postępach dziecka",
+      "hint": "Cotygodniowy raport w każdy piątek: wykonane zadania, nowe słowa i flagi oraz postęp w drodze do rodzinnego celu."
+    },
+    "marketing": {
+      "label": "Nowości",
+      "hint": "Nowe gry edukacyjne i planety tematyczne — gdy tylko się pojawią."
+    },
+    "saved": "Zapisano",
+    "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "badLink": "Link z wiadomości jest nieaktualny lub uszkodzony. Zaloguj się do panelu rodzica, aby zarządzać powiadomieniami.",
+    "signIn": "Zaloguj się",
+    "back": "Do panelu rodzica",
+    "loading": "Ładowanie…",
+    "stop": {
+      "title": "Zaproszenia",
+      "text": "Nie wysyłać więcej wiadomości Pulsar Kids na {email}?",
+      "button": "Nie wysyłaj więcej",
+      "done": "Gotowe: na ten adres nie przyjdą już wiadomości."
+    },
+    "saving": "Zapisuję…",
+    "offers": {
+      "label": "Porady i oferty specjalne",
+      "hint": "Przydatne porady dla rodziców i zniżki na plan — od czasu do czasu, bez spamu."
+    }
+  }
+}

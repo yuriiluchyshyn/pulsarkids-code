@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   POST /api/game-session           { sessionId, childId } — take or keep the child's game for this tab;
  *                                    409 `game_busy` while another tab holds it
  *   POST /api/game-session/release   { sessionId, childId } — let it go
+ *   POST /api/auth/logout-child      a parent's session, { childId }: that child's games end on every device
  *   POST /api/auth/logout-all        a parent's session: every session of the family ends, but this one —
  *                                    answered with this device's new token
  *
@@ -63,6 +64,18 @@ public class GameSessionController extends ApiController {
     schema.ensure();
     Seat seat = seatOf(user, body);
     games.release(seat.childId(), seat.sessionId());
+    return ok(Fields.OK, true);
+  }
+
+  /** A parent's session: one child's games end everywhere (`{ childId }`); the cabinet stays signed in. */
+  @PostMapping(Routes.AUTH_LOGOUT_CHILD)
+  public ResponseEntity<Object> logoutChild(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+    Auth.User user = Requests.requireUser(request);
+    if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
+    schema.ensure();
+    String childId = Json.text(Json.at(body, Fields.CHILD_ID));
+    if (!games.isOwn((int) user.id(), childId)) throw new HttpError(ApiError.INVALID_CHILD_PROFILE_ID);
+    games.endChildSessions((int) user.id(), childId);
     return ok(Fields.OK, true);
   }
 

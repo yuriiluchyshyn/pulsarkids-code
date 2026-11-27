@@ -1659,7 +1659,7 @@ a.btn {
   }
 }
 
-/* ---- Every button of the admin panel answers the mouse (the owner, 2026-11-26) ----
+/* ---- Every button of the admin panel answers the mouse ----
    A small lift and a press, by `transform` alone (browser-support.md); `:hover` only for a pointer that hovers. */
 .shell button,
 .shell a.btn,

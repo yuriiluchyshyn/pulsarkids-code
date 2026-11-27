@@ -46,7 +46,7 @@ export interface CatalogPlan {
    * `intro_coupon_<period>` — the first month −30 %; `promo: true` — the season's `promo_coupon_<period>`, Black
    * Friday's first month −50 % or first year −35 %). `months: null` — the first payment of the period.
    */
-  intro?: Partial<Record<Period, { percent: number; months: number | null; promo?: boolean }>>;
+  intro?: Partial<Record<Period, { percent: number; months: number | null; promo?: boolean; priorPercent?: number | null }>>;
   /**
    * The discount offered once to a family about to cancel a subscription of a period, instead of cancelling
    * (`retention_coupon_<period>`): the next month −25 %, the next year −20 %.
@@ -199,7 +199,7 @@ export const isChildrenLine = (line: string, included: number): boolean => new R
 
 /**
  * A plan's lines in a language, without those `base` already says — the paid plan is shown as «everything in
- * Basic, plus:», so what is paid for stands apart (the owner, 2026-11-24). The same on the site and in the game.
+ * Basic, plus:», so what is paid for stands apart. The same on the site and in the game.
  */
 export function featuresOf(plan: CatalogPlan, lang: string, base?: CatalogPlan): string[] {
   const own = (p: CatalogPlan): string[] => p.features[lang] ?? p.features.en ?? [];
@@ -287,6 +287,18 @@ export function introOf(catalog: Catalog, view: View): { percent: number; months
   const base = baseOf(catalog, view);
   if (!intro || !base || !(intro.percent > 0)) return null;
   return { percent: Math.round(intro.percent), months: intro.months, amount: afterCoupon(base.amount, intro.percent), currency: base.currency };
+}
+/**
+ * EU «Omnibus» (Directive 98/6/EC art. 6a, in Poland for services too): beside a season's reduced price, the lowest
+ * price of the 30 days before it — the plan's first payment with the everyday start discount (`intro.priorPercent`,
+ * the API's), or its full price when there is none. Null when no season's discount is on.
+ */
+export function lowestBeforeOf(catalog: Catalog, view: View): { amount: number; currency: string } | null {
+  const intro = paidPlan(catalog)?.intro?.[view.period];
+  const base = baseOf(catalog, view);
+  if (!intro?.promo || !base) return null;
+  const prior = intro.priorPercent ?? 0;
+  return { amount: prior > 0 ? afterCoupon(base.amount, prior) : base.amount, currency: base.currency };
 }
 /**
  * What is paid once a coupon of `percent` is off `amount` (minor units), as Stripe counts it: the discount rounded to

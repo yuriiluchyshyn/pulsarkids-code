@@ -2,7 +2,7 @@
 
 Область: platform
 Код: `api/…/core/Availability.java`, `game/src/core/app/availability.ts`, `game/src/pages/admin/AvailabilityPage.tsx`, `game/src/components/hub/TaskCard.tsx`
-Опис: `CLAUDE.md` → «What is offered where»
+Опис: `docs/architecture/code-guide/availability.md`
 
 ## TC-AVAIL-001 — Сховану в адмінці гру дитина не бачить
 

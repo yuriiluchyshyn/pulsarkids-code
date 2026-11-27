@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-27 09:47 | `65bafac7c4cb` | +18: `.claude/skills/game-implementation/references/catalog.md`, `.claude/skills/game-implementation/references/check-document.md`, `.claude/skills/game-implementation/references/content-to-code.md`, `.claude/skills/game-implementation/references/difficulty.md`, `.claude/skills/game-implementation/references/hints.md` та ще 13; змінено 3: `.claude/skills/game-implementation/SKILL.md`, `.claude/skills/game-task-pack/SKILL.md`, `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-27 09:48 |
+| 2026-11-27 09:23 | `f5e869063c98` | +1: `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-parent-activities/SKILL.md`; змінено 4: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/inbox-processor/SKILL.md`, `.claude/skills/pulsar-ui-rules/SKILL.md`, `.claude/skills/showcase-campaigns/SKILL.md` | ✓ 2026-11-27 09:27 |
+| 2026-11-27 08:26 | `bd6cc0dfa2d6` | змінено 7: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/game-implementation/SKILL.md`, `.claude/skills/inbox-processor/SKILL.md`, `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-ai-video/SKILL.md`, `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-ai-video/template.md` та ще 2 | ✓ 2026-11-27 08:28 |
 | 2026-11-26 18:17 | `31f8e4dff5c1` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 18:19 |
 | 2026-11-26 16:10 | `225cb95e8313` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 16:14 |
 | 2026-11-26 14:02 | `76fa9e6b7494` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-11-26 14:06 |

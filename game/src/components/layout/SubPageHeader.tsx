@@ -6,7 +6,7 @@ import styles from './SubPageHeader.module.css';
 
 interface SubPageHeaderProps {
   title: string;
-  /** An emoji, or a drawn icon (`FeatureIcon`) — drawn ones are preferred (the owner, 2026-11-25). */
+  /** An emoji, or a drawn icon (`FeatureIcon`) — drawn ones are preferred. */
   icon: ReactNode;
   /** Where the back arrow goes. `null` hides it entirely (e.g. parent portal). */
   backTo?: string | null;

@@ -1,5 +1,5 @@
 import { LangProvider, useGameLang, useLang, useParentLang, useT } from '@/core/translator';
-import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { VoiceGuard } from '@/core/audio/voice';
 import { useTapToRead } from '@/core/audio/tapToRead';
@@ -32,6 +32,7 @@ import { TimeHeader } from '@/components/layout/TimeHeader';
 import { AccountClock } from '@/components/layout/AccountClock';
 import { ChildBlocked } from '@/components/layout/ChildBlocked';
 import { useLimits } from '@/core/account/billing/useLimits';
+import splash from '@/components/ui/SplashButton.module.css';
 import { SpaceLoader, SpaceScreen } from '@/components/ui/SpaceLoader';
 import { ThemeDecor } from '@/components/theme/ThemeDecor';
 import { QuickAccess } from '@/components/quick/QuickAccess';
@@ -40,18 +41,6 @@ import { BusyOverlay } from '@/components/busy/BusyOverlay';
 // Loaded on demand: the admin tool is never part of what a child downloads.
 const AdminPage = lazy(() => import('@/pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
-const splashBtn: CSSProperties = {
-  minHeight: 48,
-  padding: '0 20px',
-  borderRadius: 'var(--radius)',
-  border: 'none',
-  fontFamily: 'inherit',
-  fontSize: '1rem',
-  fontWeight: 700,
-  color: 'var(--primary-ink, #fff)',
-  background: 'var(--primary, #7c3aed)',
-  cursor: 'pointer',
-};
 
 /** Full-screen message shown while the save loads (or fails to) after login. */
 function SyncSplash({ error }: { error?: boolean }) {
@@ -71,10 +60,10 @@ function SyncSplash({ error }: { error?: boolean }) {
           <p style={{ fontWeight: 700 }}>{t('app.loadFailed')}</p>
           <p className="muted">{t('app.loadFailedHint')}</p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <button type="button" style={splashBtn} onClick={() => window.location.reload()}>
+            <button type="button" className={splash.button} onClick={() => window.location.reload()}>
               {t('common.retry')}
             </button>
-            <button type="button" style={{ ...splashBtn, opacity: 0.7 }} onClick={logout}>
+            <button type="button" className={`${splash.button} ${splash.softer}`} onClick={logout}>
               {t('common.logout')}
             </button>
           </div>
@@ -102,15 +91,15 @@ function GameBusy({ taken }: { taken: boolean }) {
       <p style={{ fontWeight: 700 }}>{t(taken ? 'app.gameTaken' : 'app.gameBusy')}</p>
       <p className="muted">{t(taken ? 'app.gameTakenHint' : 'app.gameBusyHint')}</p>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-        <button type="button" style={splashBtn} onClick={retrySeat}>
+        <button type="button" className={splash.button} onClick={retrySeat}>
           {t('common.retry')}
         </button>
         {several && (
-          <button type="button" style={{ ...splashBtn, opacity: 0.85 }} onClick={() => navigate('/who')}>
+          <button type="button" className={`${splash.button} ${splash.soft}`} onClick={() => navigate('/who')}>
             {t('app.gameChoose')}
           </button>
         )}
-        <button type="button" style={{ ...splashBtn, opacity: 0.7 }} onClick={logout}>
+        <button type="button" className={`${splash.button} ${splash.softer}`} onClick={logout}>
           {t('common.logout')}
         </button>
       </div>

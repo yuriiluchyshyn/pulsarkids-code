@@ -194,7 +194,13 @@ public final class Catalog {
         OfferChoice chosen = choice.apply(period);
         if (product == null || chosen == OfferChoice.OFF) continue;
         Coupon coupon = startCoupon(product, period, chosen, view.coupons());
-        if (coupon != null) intro.put(period.wire(), Json.map(Fields.PERCENT, coupon.percentOff(), Fields.MONTHS, coupon.months(), Fields.PROMO, coupon == promoOf(product, period, view.coupons())));
+        if (coupon == null) continue;
+        boolean promo = coupon == promoOf(product, period, view.coupons());
+        // EU «Omnibus» (Directive 98/6/EC art. 6a; in Poland for services too): beside a season's price the lowest price
+        // of the 30 days before it — the everyday start discount, which is always on offer.
+        Coupon everyday = promo ? introOf(product, period, view.coupons()) : null;
+        intro.put(period.wire(), Json.map(Fields.PERCENT, coupon.percentOff(), Fields.MONTHS, coupon.months(), Fields.PROMO, promo,
+            Fields.PRIOR_PERCENT, promo ? (everyday == null ? 0 : everyday.percentOff()) : null));
       }
       copy.put(Fields.INTRO, intro);
       copy.put(Fields.PRICES, onlyOffered(plan.get(Fields.PRICES), choice));

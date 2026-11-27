@@ -135,7 +135,7 @@ Stripe приймає одну знижку на сесію, тому промо
 | Енуми | `model/SiteTheme`, `model/OfferChoice` |
 | Розрахунки клієнтів | `packages/plans/src/index.ts` (`periodsOf`, `offeredView`, `yearBadge`, `maxPromoDiscountPercent`, `offeredCatalog`, `tickerPercent`) |
 | Сайт | `website/src/scripts/ticker.ts`, `website/src/styles/ticker.css`, `website/src/plans.ts` |
-| Гра | `game/src/components/paywall/{PromoTicker,PlanCards,Paywall}.tsx`, `Paywall.module.css`, `pages/admin/ShowcasePage.tsx` |
+| Гра | `game/src/components/paywall/{PromoTicker,PlanCards,Paywall}.tsx`, `PromoTicker.module.css`, `PlanCards.module.css` (`[data-site-theme=…] .cardPro`), `pages/admin/ShowcasePage.tsx` |
 | Купони в sandbox | `scripts/stripe-setup.mjs` (`COUPONS`, metadata `promo_coupon_*`) |
 
 ## Перевірки

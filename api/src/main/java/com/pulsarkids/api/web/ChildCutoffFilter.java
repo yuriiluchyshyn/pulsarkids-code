@@ -1,0 +1,31 @@
+package com.pulsarkids.api.web;
+
+import com.pulsarkids.api.core.Auth;
+import com.pulsarkids.api.service.GameSessionService;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * One child's «Вийти на всіх пристроях»: a child's token issued before that child was signed
+ * out everywhere is marked ended (`Auth.ENDED`), like the family's (`config/SessionCutoffFilter`), so its device goes
+ * back to the child's login (`GameSessionService.endChildSessions`).
+ */
+@Component
+@RequiredArgsConstructor
+public class ChildCutoffFilter extends OncePerRequestFilter {
+  private final GameSessionService sessions;
+
+  @Override
+  protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+    String header = request.getHeader(Headers.AUTHORIZATION);
+    Auth.User user = Auth.userOf(header);
+    if (user != null && user.childId() != null && sessions.isChildEnded(user.childId(), Auth.issuedAtOf(header))) request.setAttribute(Auth.ENDED, Boolean.TRUE);
+    chain.doFilter(request, response);
+  }
+}

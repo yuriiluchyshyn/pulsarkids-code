@@ -5,7 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * The Stripe sandbox for the tests of paying: plans, codes and gifts are Stripe's alone (the owner, 2026-11-24), so
+ * The Stripe sandbox for the tests of paying: plans, codes and gifts are Stripe's alone, so
  * what they do can only be checked against Stripe itself. The key is the sandbox's — `STRIPE_SANDBOX_KEY`, else
  * `STRIPE_SECRET_KEY` of `game/.env.local` — and only a sandbox key (`sk_test_`/`rk_test_`) is ever taken. With none
  * the tests of paying are skipped; what they make in Stripe they delete.

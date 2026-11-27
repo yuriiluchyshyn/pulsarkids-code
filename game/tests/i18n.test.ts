@@ -4,8 +4,14 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { DEFAULT_LANG, LANG_CODES, offeredLang, type LangCode } from '../src/core/language/index.ts';
 
+const APP_FILES = ['common.json', 'billing.json', 'parent.json', 'themes.json'];
+
 const dictionaries = Object.fromEntries(
-  LANG_CODES.map((lang) => [lang, JSON.parse(readFileSync(new URL(`../src/locales/app/${lang}/common.json`, import.meta.url), 'utf8'))]),
+  LANG_CODES.map((lang) => [
+    lang,
+    // The app's dictionary is split by area (`core/translator/app.ts`): read as the app reads it, all files in one.
+    Object.assign({}, ...APP_FILES.map((file) => JSON.parse(readFileSync(new URL(`../src/locales/app/${lang}/${file}`, import.meta.url), 'utf8')))),
+  ]),
 ) as Record<LangCode, Dict>;
 
 test('the game’s dictionary says the same things in every language', () => {

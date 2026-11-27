@@ -7,7 +7,7 @@ package com.pulsarkids.api.core;
 public interface PlanPerks {
   /**
    * Whether the plan shows the children's progress — the weekly letter about it. Family, a gift, a founder, and
-   * everyone while the paid mode is off; never Basic or no plan (the owner, 2026-11-24).
+   * everyone while the paid mode is off; never Basic or no plan.
    */
   boolean progress(int parentId);
 }

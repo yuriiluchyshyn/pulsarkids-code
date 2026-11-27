@@ -39,8 +39,7 @@ async function offerOnlyWhatIsHere(): Promise<void> {
 const COUNTRY_LANG: Record<string, SiteLang> = { UA: 'uk', PL: 'pl' };
 
 /**
- * The country before the browser (the owner, 2026-11-25: in Kraków with a Ukrainian browser the site opened in
- * Ukrainian while its prices were Polish). `/` is sent on by `scripts/aws/Caddyfile`, which knows the browser's
+ * The country before the browser. `/` is sent on by `scripts/aws/Caddyfile`, which knows the browser's
  * language but not the country; here, on a language's MAIN page reached from outside the site, a visitor who has
  * chosen no language yet (no `pk_lang`) and is in a country with a language of its own (Ukraine, Poland) is taken to
  * that language's main page — the prices go by the country too, so the page and its prices agree. A choice in the

@@ -1,6 +1,6 @@
 import { tickerPercent, type ShowcaseState } from '@pulsar/plans';
 import { useT } from '@/core/translator';
-import styles from './Paywall.module.css';
+import tickerStyles from './PromoTicker.module.css';
 
 /**
  * The season's ribbon atop the window of plans (`/admin/showcase`): «BLACK FRIDAY · Up to 50 % off…» — the owner's
@@ -13,10 +13,10 @@ export function PromoTicker({ showcase }: { showcase: ShowcaseState | null | und
   if (!percent || !showcase) return null;
   const text = t(showcase.siteTheme === 'black_friday' ? 'billing.ticker.black_friday' : 'billing.ticker.classic', { percent });
   return (
-    <div className={styles.ticker} role="note" data-ticker>
-      <p className={styles.tickerStill}>{text}</p>
+    <div className={tickerStyles.ticker} role="note" data-ticker>
+      <p className={tickerStyles.tickerStill}>{text}</p>
       {/* The running copy is for the eye only: the still line above is what a screen reader reads. */}
-      <div className={styles.tickerRun} aria-hidden>
+      <div className={tickerStyles.tickerRun} aria-hidden>
         <span>{text}</span>
         <span>{text}</span>
       </div>

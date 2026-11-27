@@ -1,0 +1,51 @@
+/* The buttons of the full-screen messages (loading failed, the game is open elsewhere). On hover a light sweeps across
+   the button and it lifts a little; only transform/opacity move (browser-support.md). */
+.button {
+  position: relative;
+  overflow: hidden;
+  min-height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary-ink, #fff);
+  background: var(--primary, #7c3aed);
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+.button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.button:active {
+  transform: scale(0.97);
+}
+.button:focus-visible {
+  outline: 3px solid #35d6e8;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(124, 58, 237, 0.45);
+  }
+  .button:hover::after {
+    transform: translateX(120%);
+    transition: transform 0.6s ease;
+  }
+}
+.soft {
+  opacity: 0.85;
+}
+.softer {
+  opacity: 0.7;
+}
+:global([data-perf='lite']) .button::after {
+  display: none;
+}

@@ -245,8 +245,7 @@ footer {
   font-weight: 400;
   font-family: inherit;
 }
-/* On a phone the line wraps, and a dot left at the start of a line reads as rubbish (the owner, 2026-11-26,
-   `../improvements/28/IMG_2637.jpg`): the heading takes its own line, and the links are parted by space, not dots. */
+/* On a phone the line wraps, and a dot left at the start of a line reads as rubbish: the heading takes its own line, and the links are parted by space, not dots. */
 @media (max-width: 640px) {
   .footer-legal {
     gap: 8px 22px;

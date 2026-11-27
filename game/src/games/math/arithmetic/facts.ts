@@ -98,7 +98,7 @@ export function classify(game: Game, sum: Sum, answer: Term): HintKind {
   if (terms.length > 2) return 'chain';
   const [x, y] = terms;
   const addLike = game === 'add' || game === 'sub';
-  // The elevator only when the answer is below zero (the owner, 2026-11-21); a minus that ends at or above zero is
+  // The elevator only when the answer is below zero; a minus that ends at or above zero is
   // told in steps up and down, with no picture.
   if (hasNegatives(sum, answer.q)) return addLike ? (answer.q.n < 0 ? 'lift' : 'walk') : 'signs';
   const dec = terms.some((t) => t.kind === 'dec');

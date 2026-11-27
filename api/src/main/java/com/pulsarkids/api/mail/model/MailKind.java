@@ -26,7 +26,7 @@ public enum MailKind implements Wire {
   REFERRAL,
   /**
    * The receipt of a withdrawal from the contract (EU 2011/83, art. 11a): what was declared, when, of which contract.
-   * Ours, not Stripe's — Stripe knows no withdrawal, only a cancelled subscription and a refund (the owner, 2026-11-26).
+   * Ours, not Stripe's — Stripe knows no withdrawal, only a cancelled subscription and a refund.
    */
   WITHDRAWAL;
 

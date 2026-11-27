@@ -6,6 +6,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useLang, useT } from '@/core/translator';
 import { Dialog } from './Dialog';
 import styles from './Paywall.module.css';
+import cardStyles from './PlanCards.module.css';
 
 type Stage = 'pick' | 'review' | 'done';
 
@@ -17,7 +18,7 @@ type Stage = 'pick' | 'review' | 'done';
  * is no longer what Stripe would charge, the server refuses and it is shown anew.
  * Each wait turns a spinner on the button that was pressed — «Додати» while the
  * sum is counted, «Підтвердити й сплатити» while Stripe charges —, never a loader
- * over the window (the owner, 2026-11-26).
+ * over the window.
  */
 export function AddChildrenDialog({ token, current, period, region, catalog, minAdd = 1, onClose, onDone }: {
   token: string;
@@ -139,7 +140,7 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
   return (
     <Dialog title={t('billing.add.title')} locked={counting} onClose={onClose}>
       <p className={styles.dialogText}>{t('billing.add.pickHint')}</p>
-      <div className={styles.childrenPick}>
+      <div className={cardStyles.childrenPick}>
         <span>{t('billing.add.now', { kids: kids(current) })}</span>
         <div className={styles.stepper}>
           <button type="button" aria-label={t('billing.paywall.fewer')} disabled={add <= Math.max(1, minAdd)} onClick={() => setAdd(add - 1)}>

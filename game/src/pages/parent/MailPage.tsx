@@ -141,7 +141,7 @@ function Switches() {
               <span>
                 <strong>
                   {t(`mail.${field}.label`)}
-                  {/* How this switch's save went, beside it: a small wait, then «saved» that fades (the owner, 2026-11-25). */}
+                  {/* How this switch's save went, beside it: a small wait, then «saved» that fades. */}
                   {saving === field && <span className={styles.saving} role="status" aria-label={t('mail.saving')} />}
                   {saved?.field === field && (
                     <span key={`${field}-${switches[field]}`} className={saved.ok ? styles.savedTag : styles.failedTag} role="status">

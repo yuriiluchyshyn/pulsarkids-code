@@ -1,7 +1,7 @@
 /**
  * The values in a plan card's facts («Ціна», «Перша оплата», «Додаткові діти») are set in at most two lines, each kept
  * whole — «23,98 zł» / «на місяць», «3 грудня» / «2026 р.» — never broken where the tile happens to end, with «р.»
- * alone on the second line (the owner, 2026-11-26, `../improvements/28/IMG_2629.jpg`). The lines are joined with
+ * alone on the second line. The lines are joined with
  * `\n` for `.planFacts dd` (`white-space: pre-line`), the spaces inside a line made unbreakable.
  */
 const NBSP = '\u00a0';

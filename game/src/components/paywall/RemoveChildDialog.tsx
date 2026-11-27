@@ -4,9 +4,8 @@ import { ApiError, billingApi, type PlanState } from '@/core/account/api/client'
 import { saveState } from '@/core/account/sync/saveState';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
-import { useOwnLoader } from '@/core/app/busy';
 import { useT } from '@/core/translator';
-import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import { VeilWait } from '@/components/busy/VeilWait';
 import { Dialog } from './Dialog';
 import styles from './Paywall.module.css';
 
@@ -74,13 +73,11 @@ export function RemoveChildDialog({ plan, catalog, onClose, onDone }: {
     }
   };
 
-  useOwnLoader(stage === 'working');
-
   if (stage === 'working') {
     return (
       <Dialog title={t('billing.remove.title')} locked onClose={onClose}>
-        {/* A wait the parent sits out: the Solar System, never a bare «please wait» (the owner, 2026-11-25). */}
-        <SpaceLoader size="small" label={t('billing.remove.working')} />
+        {/* A wait the parent sits out: the Solar System on the veiled page, not in the window. */}
+        <VeilWait label={t('billing.remove.working')} />
       </Dialog>
     );
   }

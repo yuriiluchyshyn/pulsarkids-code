@@ -9,13 +9,15 @@ import { usePlan } from '@/core/account/billing/usePlan';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useLang, useT } from '@/core/translator';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
-import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import { VeilWait } from '@/components/busy/VeilWait';
+import { PromoTicker } from './PromoTicker';
 import { Spinner } from '@/components/ui/Spinner';
 import { Dialog } from '@/components/paywall/Dialog';
 import { PlanCards } from '@/components/paywall/PlanCards';
 import { ChildrenToRemove, toggled } from '@/components/paywall/TrimChildrenDialog';
 import pStyles from '@/components/parent/Parent.module.css';
 import styles from '@/components/paywall/Paywall.module.css';
+import flowStyles from '@/components/paywall/ChangePlan.module.css';
 
 /** The plans as the account has them now: Family's own period, region and children. */
 function viewOf(catalog: Catalog, state: PlanState): View | null {
@@ -31,7 +33,7 @@ type Step = 'plans' | 'reason' | 'lose' | 'offer' | 'cancelled' | 'stayed';
 
 /**
  * Where giving Family up leads: `down` — to Basic (the plans' «Перейти на план «Базовий»»); `cancel` — to no plan at
- * all («Скасувати підписку» at the bottom of the page), and then every child of the account is deleted (the owner, 2026-11-26).
+ * all («Скасувати підписку» at the bottom of the page), and then every child of the account is deleted.
  */
 type Aim = 'down' | 'cancel';
 
@@ -40,7 +42,7 @@ type Aim = 'down' | 'cancel';
  * payment (this window closes and the paywall opens at its payment); Family's other period — after a confirmation.
  *
  * Down — Family to Basic — and «Скасувати підписку» at the bottom of the page (`start="cancel"`) go one way, in this
- * order (the owner, 2026-11-25, 2026-11-26):
+ * order:
  *  1. **why** — Stripe's own reasons (`CancelReason`), a few words of their own for «other»;
  *  2. **what changes** — Family works until the end of its paid period and charges nothing more (said plainly, with the day), and what
  *     becomes unavailable: what Basic lacks, or — cancelling — everything Family gave;
@@ -59,14 +61,14 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
   const [step, setStep] = useState<Step>(start === 'cancel' ? 'reason' : 'plans');
   /**
    * The window animates its size only once the parent moves between steps: opening it (its loader giving way to the
-   * plans) must not stretch it before the eyes (the owner, 2026-11-26).
+   * plans) must not stretch it before the eyes.
    */
   const [moved, setMoved] = useState(false);
   const goTo = (next: Step) => {
     setMoved(true);
     setStep(next);
   };
-  /** Which button the server is answering — its spinner turns, the window stays as it is (the owner, 2026-11-26). */
+  /** Which button the server is answering — its spinner turns, the window stays as it is. */
   const [working, setWorking] = useState<'cancel' | 'stay' | 'period' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [askPeriod, setAskPeriod] = useState(false);
@@ -188,6 +190,8 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
       <motion.div
         layout={moved}
         className={wide ? styles.sheet : `${styles.sheet} ${styles.sheetNarrow}`}
+        // The season's look and ribbon on the plans, as in the paywall.
+        data-site-theme={wide && catalog?.showcase?.siteTheme === 'black_friday' ? 'black-friday' : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby="change-plan-title"
@@ -195,6 +199,7 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       >
+        {wide && <PromoTicker showcase={catalog?.showcase} />}
         <motion.div layout="position" className={ended ? `${styles.head} ${styles.headBare}` : styles.head}>
           {title && <h2 id="change-plan-title">{title}</h2>}
           <button type="button" className={styles.close} onClick={onClose} aria-label={t('billing.paywall.close')}>
@@ -205,9 +210,7 @@ export function ChangePlanDialog({ onClose, start = 'plans' }: { onClose: () => 
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
               {!state || !catalog || !view ? (
-                <section className={pStyles.section}>
-                  <SpaceLoader size="small" label={t('billing.paywall.loading')} />
-                </section>
+                <VeilWait label={t('billing.paywall.loading')} />
               ) : step === 'reason' ? (
                 <Reason reason={reason} comment={comment} onReason={setReason} onComment={setComment} onStay={onClose} onNext={() => goTo('lose')} />
               ) : step === 'lose' ? (
@@ -314,12 +317,12 @@ function Reason({ reason, comment, onReason, onComment, onStay, onNext }: {
 }) {
   const t = useT();
   return (
-    <div className={styles.flowStep}>
-      <h3 className={styles.flowTitle}>{t('billing.cancel.reasonTitle')}</h3>
-      <p className={styles.flowHint}>{t('billing.cancel.reasonHint')}</p>
-      <div className={styles.reasons} role="radiogroup" aria-label={t('billing.cancel.reasonTitle')}>
+    <div className={flowStyles.flowStep}>
+      <h3 className={flowStyles.flowTitle}>{t('billing.cancel.reasonTitle')}</h3>
+      <p className={flowStyles.flowHint}>{t('billing.cancel.reasonHint')}</p>
+      <div className={flowStyles.reasons} role="radiogroup" aria-label={t('billing.cancel.reasonTitle')}>
         {CANCEL_REASONS.map((code) => (
-          <label key={code} className={reason === code ? `${styles.reason} ${styles.reasonOn}` : styles.reason}>
+          <label key={code} className={reason === code ? `${flowStyles.reason} ${flowStyles.reasonOn}` : flowStyles.reason}>
             <input type="radio" name="cancel-reason" checked={reason === code} onChange={() => onReason(code)} />
             <span>{t(`billing.cancel.reason_${code}` as const)}</span>
           </label>
@@ -327,7 +330,7 @@ function Reason({ reason, comment, onReason, onComment, onStay, onNext }: {
       </div>
       {reason === 'other' && (
         <textarea
-          className={styles.reasonText}
+          className={flowStyles.reasonText}
           value={comment}
           maxLength={500}
           rows={3}
@@ -377,9 +380,9 @@ function Lose({ catalog, state, aim, error, working, onStay, onNext }: {
   const lost = paid ? (aim === 'cancel' ? featuresOf(paid, lang) : featuresOf(paid, lang, free)) : [];
 
   return (
-    <div className={styles.flowStep}>
-      <div className={styles.flowNotice}>
-        <FeatureIcon id="hourglass" className={styles.flowNoticeIcon} />
+    <div className={flowStyles.flowStep}>
+      <div className={flowStyles.flowNotice}>
+        <FeatureIcon id="hourglass" className={flowStyles.flowNoticeIcon} />
         <div>
           <b>{aim === 'cancel' ? t('billing.cancel.nowTitleNone', { name: paidName, date }) : t('billing.cancel.nowTitle', { name: paidName, free: freeName, date })}</b>
           <p>{trial ? t('billing.cancel.untilTrial', { date }) : t('billing.cancel.untilPaid', { date })}</p>
@@ -388,13 +391,13 @@ function Lose({ catalog, state, aim, error, working, onStay, onNext }: {
 
       {lost.length > 0 && (
         <>
-          <h3 className={styles.flowTitle}>{t('billing.change.lostTitle')}</h3>
-          <ul className={styles.lostTiles}>
+          <h3 className={flowStyles.flowTitle}>{t('billing.change.lostTitle')}</h3>
+          <ul className={flowStyles.lostTiles}>
             {lost.map((line) => {
               const [title, detail] = featureParts(line);
               return (
                 <li key={line}>
-                  <span className={styles.lostMark} aria-hidden>
+                  <span className={flowStyles.lostMark} aria-hidden>
                     ✕
                   </span>
                   <span>
@@ -423,7 +426,7 @@ function Lose({ catalog, state, aim, error, working, onStay, onNext }: {
 }
 
 /**
- * The last window before Family ends (the owner, 2026-11-26): the children who go with it. Down to Basic — it has
+ * The last window before Family ends: the children who go with it. Down to Basic — it has
  * room for fewer, so the parent ticks who is deleted, and the button waits until enough are; cancelling — every child
  * is deleted, named one by one. Its button does the cancelling and spins while the server answers.
  */
@@ -467,7 +470,7 @@ function KidsToGo({ aim, keep, freeName, date, gone, onToggle, onBack, onNext }:
 }
 
 /**
- * The very last question (the owner, 2026-11-26): «do you really want to delete …» with the very children who go,
+ * The very last question: «do you really want to delete …» with the very children who go,
  * and that on Family's last day everything of theirs is lost for good. Only its button sets Family to end; it spins
  * while the server answers.
  */
@@ -517,18 +520,18 @@ function Offer({ catalog, state, error, working, onStay, onCancel }: {
   const total = plan?.region ? totalOf(catalog, { region: plan.region, period, children: plan.children ?? 1 }) : null;
   const money = (minor: number) => (total ? formatPrice(minor, total.currency, lang) : '');
   return (
-    <div className={`${styles.flowStep} ${styles.offerStep}`}>
-      <span className={styles.offerBadge}>−{percent}%</span>
-      <h3 className={styles.flowTitle}>{t(period === 'year' ? 'billing.stay.titleYear' : 'billing.stay.titleMonth', { percent })}</h3>
-      <p className={styles.flowHint}>{t('billing.stay.text', { name: paid ? planName(paid, lang) : '' })}</p>
+    <div className={`${flowStyles.flowStep} ${flowStyles.offerStep}`}>
+      <span className={flowStyles.offerBadge}>−{percent}%</span>
+      <h3 className={flowStyles.flowTitle}>{t(period === 'year' ? 'billing.stay.titleYear' : 'billing.stay.titleMonth', { percent })}</h3>
+      <p className={flowStyles.flowHint}>{t('billing.stay.text', { name: paid ? planName(paid, lang) : '' })}</p>
       {total && (
-        <p className={styles.offerPrice}>
+        <p className={flowStyles.offerPrice}>
           <s>{money(total.amount)}</s> <b>{money(Math.round(total.amount * (1 - percent / 100)))}</b>{' '}
           <small>{t(period === 'year' ? 'billing.stay.forYear' : 'billing.stay.forMonth')}</small>
         </p>
       )}
       {error && <p className={styles.error}>{error}</p>}
-      <div className={styles.offerActions}>
+      <div className={flowStyles.offerActions}>
         <button type="button" className={styles.primary} disabled={working !== null} onClick={onStay}>
           {working === 'stay' && <Spinner />}
           {t('billing.stay.take', { percent })}

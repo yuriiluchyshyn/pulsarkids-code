@@ -9,7 +9,7 @@ export function endOf(plan: Plan): string | null {
 }
 
 /**
- * What a Family set to end with its period says under its name (the owner, 2026-11-26): until when it works and what
+ * What a Family set to end with its period says under its name: until when it works and what
  * comes after — no plan and every child deleted, or Basic and the children it has no room for, by name. A Family set
  * to end before that day says only when it ends (`billing.section.cancelled`).
  */

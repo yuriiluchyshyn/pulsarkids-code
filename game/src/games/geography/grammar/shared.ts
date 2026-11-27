@@ -80,7 +80,7 @@ export function worldTexts(W: WorldWords, id: string, c: { name: string; where: 
     capital,
     help: [first, `${where} ${speaks} ${fill(W.look, { look: c.look })}`.trim(), ''] as [string, string, string],
     backHelp: [first, `${where} ${speaks} ${letter}`, W.backTwo] as [string, string, string],
-    // Three facts, every one of THIS country — never a general one about some other land (the owner, 2026-11-21):
+    // Three facts, every one of THIS country — never a general one about some other land:
     // the solve tells one of them at random, the next solve another.
     stories: [fill(W.capitalStory, { name: c.name, capital }), fact.trim(), `${where} ${fill(W.langStory, { lang })}`],
   };

@@ -314,7 +314,7 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   // Three prices: the month on the monthly plan (crossed out), the month the year comes to, and the year's real price, small.
   assert.ok(yearCard.includes(`<s>${formatPrice(7900, 'UAH', 'uk')}</s>`) && yearCard.includes(`<b>${formatPrice(Math.round(79900 / 12), 'UAH', 'uk')}</b>`) && yearCard.includes(`${formatPrice(79900, 'UAH', 'uk')} на рік`), 'the yearly price against the monthly plan');
   assert.ok(yearCard.includes('Річний план') && yearCard.includes('−16%'), 'what the year saves');
-  // A year saves at most 20 % against twelve months, in every region (the owner, 2026-11-25: 40–50 % was far too much).
+  // A year saves at most 20 % against twelve months, in every region.
   for (const region of PLANS.regions) {
     const saving = yearAgainstMonths(PLANS, { region: region.id, period: 'year', children: view.children })?.saving ?? 0;
     assert.ok(saving > 0 && saving <= 20, `${region.id}: a year saves ${saving} %`);
@@ -322,11 +322,11 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   assert.ok(yearCard.includes('class="trial-banner">7 днів безкоштовно<'), 'the trial, big');
   const monthCard = renderPlans(PLANS, { ...view, period: 'month' }, 'uk', words);
   // Monthly, only the start discount crosses the usual month out (below); with no coupon nothing is crossed out.
-  // The monthly plan's start discount (a Stripe coupon, `intro.month`): said under its price only — the switch carries no pill for the month (the owner, 2026-11-24); never on the year.
-  // The first month is the big price, the usual month crossed out beside it and said small beneath (the owner, 2026-11-24).
+  // The monthly plan's start discount (a Stripe coupon, `intro.month`): said under its price only — the switch carries no pill for the month; never on the year.
+  // The first month is the big price, the usual month crossed out beside it and said small beneath.
   assert.ok(monthCard.includes('class="price price-intro"') && monthCard.includes(`<s>${formatPrice(7900, 'UAH', 'uk')}</s> <b>${formatPrice(Math.round(7900 * 0.7), 'UAH', 'uk')}</b> <span>перший місяць</span>`), 'the first month for less, big');
   assert.ok(monthCard.includes(`далі ${formatPrice(7900, 'UAH', 'uk')} на місяць`), 'then the usual month, small');
-  // Family says only what it adds to Basic, under its own heading; the parents' worries are the plans' own lines, never a block above them (the owner, 2026-11-24).
+  // Family says only what it adds to Basic, under its own heading; the parents' worries are the plans' own lines, never a block above them.
   assert.ok(monthCard.includes('class="plan-features-head">Що входить<') && monthCard.includes('plan-features-plus'), 'what Basic has, and what Family adds');
   assert.ok(!monthCard.includes('class="pains"'), 'no block of worries above the plans');
   assert.ok(!yearCard.includes('1-й міс.') && !monthCard.includes('1-й міс.') && !yearCard.includes('class="price-intro"'), 'no pill for the month on the switch; the year card says nothing of it');

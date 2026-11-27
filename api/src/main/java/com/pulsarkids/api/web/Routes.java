@@ -46,6 +46,7 @@ public final class Routes {
   public static final String RELEASE = "/release";
   /** «Вийти на всіх пристроях» (a parent's session): every other session of the family ends. */
   public static final String AUTH_LOGOUT_ALL = "/api/auth/logout-all";
+  public static final String AUTH_LOGOUT_CHILD = "/api/auth/logout-child";
   public static final String HEALTH = "/api/health";
   public static final String NICKNAME = "/api/nickname";
   public static final String QUICK_ACCESS = "/api/quick-access";

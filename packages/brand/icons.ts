@@ -70,8 +70,7 @@ export function childSvg(className = 'icon-child'): string {
 }
 
 /**
- * The mark of Pulsar Kids beside its name in the bar of every page (the owner, 2026-11-25: the 🪐 emoji there looked
- * blurred and different on every device): the ringed «wonder planet» of the app's icon (`assets/favicon.svg`), drawn
+ * The mark of Pulsar Kids beside its name in the bar of every page: the ringed «wonder planet» of the app's icon (`assets/favicon.svg`), drawn
  * on its night-sky tile. The one place a planet stands for the product itself rather than a galaxy of games.
  */
 export function logoMarkSvg(className = 'icon-logo'): string {

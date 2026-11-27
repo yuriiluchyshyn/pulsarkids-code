@@ -1,0 +1,7 @@
+# Themes that reshape the UI
+
+> Перенесено з `CLAUDE.md` 2026-11-27 (розділ «Themes that reshape the UI»). Оновлюй тут, не в `CLAUDE.md`.
+
+**The grown-ups' pages always wear the default theme** («Галактика»): `ThemeProvider` and `ThemeDecor` paint with `useScreenTheme()`, which pins the default on the parents' portal and on `/parent…` / `/admin` paths, whichever child is chosen; the cabinet's theme list only ticks what the child picked. Components that need the child's own words or emoji (the artifact of the family goals) still read `useActiveTheme()`. **A change of theme is a cross-fade** — go through `changeTheme(() => setTheme(id))` (`core/theme/themeTransition.ts`: a view transition, or a colour glide where there is none); `ThemeProvider` applies the palette in a layout effect so the new look is in place for it. A retired theme (`space`, the same sky as `galaxy`) is mapped to its heir with its purchases and finds by `migrateChild` (`RETIRED_THEMES` in the store).
+
+Most themes are a palette + emoji set. `lego` and `minecraft` also change shape: `styles/global.css` overrides the game's tokens under `:root[data-theme='…']` (radii, shadows, font), so every component follows without per-component rules, and `components/theme/ThemeDecor.tsx` draws their scenery and wordmark. New components should keep using `var(--radius*)` / `var(--shadow*)` rather than literals, or they will look out of place in those themes.

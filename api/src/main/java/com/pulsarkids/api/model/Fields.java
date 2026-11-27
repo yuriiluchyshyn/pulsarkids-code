@@ -48,7 +48,7 @@ public final class Fields {
   /** The discount offered to stay (`retention_coupon_<period>` of the paid plan), and whether it was taken. */
   public static final String RETENTION = "retention";
   public static final String RETENTION_TAKEN = "retentionTaken";
-  /** After a cancelled Family: `free` — Basic begins; `none` — no plan, and the children are deleted (the owner, 2026-11-26). */
+  /** After a cancelled Family: `free` — Basic begins; `none` — no plan, and the children are deleted. */
   public static final String THEN = "then";
   /** A Family set to end with its period: what comes after it (`free` / `none`). */
   public static final String AFTER_CANCEL = "afterCancel";
@@ -58,6 +58,9 @@ public final class Fields {
   public static final String STARTED_AT = "startedAt";
   /** The last moment of the right of withdrawal from a Family (ISO); null — none. */
   public static final String WITHDRAW_UNTIL = "withdrawUntil";
+  /** A paid Family's discount now, and the day its full price comes back (ISO; null — the discount lasts). */
+  public static final String DISCOUNT = "discount";
+  public static final String FULL_FROM = "fullFrom";
   public static final String REFUNDED = "refunded";
   public static final String CANCEL_AT_PERIOD_END = "cancelAtPeriodEnd";
   public static final String CELEBRATION = "celebration";
@@ -259,6 +262,8 @@ public final class Fields {
   public static final String PROFILE = "profile";
   public static final String PROGRESS = "progress";
   public static final String PROMO = "promo";
+  /** A season's start discount: the everyday one's per cent — the lowest price of the 30 days before (EU Omnibus). */
+  public static final String PRIOR_PERCENT = "priorPercent";
   public static final String PUBLISHABLE_KEY = "publishableKey";
   public static final String R = "r";
   public static final String READABLE = "readable";

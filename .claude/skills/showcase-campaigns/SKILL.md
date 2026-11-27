@@ -70,7 +70,7 @@ description: Як у Pulsar Kids завести сезонну акцію чи �
    - гра: `billing.ticker.<snake_case>` у `game/src/locales/app/{uk,en,pl}/common.json`, вибір ключа в `components/paywall/PromoTicker.tsx` і `tickerText` у `pages/admin/ShowcasePage.tsx`.
 4. **Вигляд**:
    - сайт: `THEME` у `ticker.ts` (`christmas: 'christmas'` → `<html data-theme="christmas">`), стилі `:root[data-theme='christmas'] …` у `website/src/styles/ticker.css`;
-   - гра: `data-site-theme` на вікні в `Paywall.tsx`, стилі `.sheet[data-site-theme='christmas'] …` у `Paywall.module.css`. Атрибут `data-theme` у грі зайнятий темами дитини, тож не використовуй його.
+   - гра: `data-site-theme` на вікні в `Paywall.tsx`, стилі `[data-site-theme='christmas'] …` у модулі частини, яку вони фарбують (`PlanCards.module.css`, `PromoTicker.module.css`; спільне вікно — `Paywall.module.css`). Атрибут `data-theme` у грі зайнятий темами дитини, тож не використовуй його.
    - Стрічка: колір фону й тексту теми. Рух лише `transform`, з `prefers-reduced-motion` (і `data-perf='lite'` у грі) стрічка стоїть.
 5. **Адмінка**: рядок у `THEMES` (`ShowcasePage.tsx`). Якщо тема має вмикати стрічку сама — умова в `StyleFields`, а в API — у `Showcase.storefront` (зараз так робить лише Black Friday).
 6. **Тести**: тема в `ShowcaseTest` (читається, не відхиляється), тест сайту на тексти стрічки всіх мов, `npm run build` (типи), сценарій у `.feature`, якщо змінюється поведінка.

@@ -178,7 +178,7 @@ class PricingFlow {
     const promo = new URLSearchParams(window.location.search).get(OFFER_PARAMS.promo) ?? undefined;
     const offer = kind === 'free' ? { plan: 'free' as const } : { plan: 'paid' as const, period: view.period, children: view.children, promo };
     for (const [name, value] of new URLSearchParams(queryOfOffer(offer))) url.searchParams.set(name, value);
-    // A plan chosen here is a new family's way in: always Auth0's sign-up form, never its sign-in (the owner, 2026-11-25).
+    // A plan chosen here is a new family's way in: always Auth0's sign-up form, never its sign-in.
     url.searchParams.set(SIGNUP_PARAM, '1');
     // Going on from this page, the parent goes on in its language — Auth0, its letters and the cabinet too: remembered
     // here and named in the link (`?lang=`), so the game keeps it even where the two do not share a cookie.

@@ -147,7 +147,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-/* A line: the title in the display face, the detail short and quiet in the body face beneath (the owner, 2026-11-24). */
+/* A line: the title in the display face, the detail short and quiet in the body face beneath. */
 .plan-features li b {
   display: block;
   font-family: 'Baloo 2', 'Fredoka', sans-serif;

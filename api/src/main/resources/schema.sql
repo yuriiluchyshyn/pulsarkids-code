@@ -408,3 +408,5 @@ CREATE TABLE IF NOT EXISTS wk_game_locks (
 );
 -- «Вийти на всіх пристроях»: a session token issued before this moment is no longer taken. NULL — never.
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS sessions_from TIMESTAMPTZ;
+-- «Вийти на всіх пристроях» of one child (2026-11-27): that child's tokens issued before this are not taken.
+ALTER TABLE wk_children ADD COLUMN IF NOT EXISTS sessions_from TIMESTAMPTZ;

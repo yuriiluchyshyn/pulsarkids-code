@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Stripe, StripeElements } from '@stripe/stripe-js';
 import { ApiError, billingApi, type BillingDetails } from '@/core/account/api/client';
-import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import { VeilWait } from '@/components/busy/VeilWait';
 import { Spinner } from '@/components/ui/Spinner';
 import { useLang, useT } from '@/core/translator';
 import { stripeModule } from './CheckoutStep';
@@ -84,7 +84,7 @@ export function AddCardDialog({ token, first, onClose, onDone }: {
   return (
     <Dialog title={t('billing.card.addTitle')} locked={saving} onClose={onClose}>
       <form className={styles.cardForm} onSubmit={save}>
-        {loading && <SpaceLoader size="small" label={t('billing.card.loading')} />}
+        {loading && <VeilWait label={t('billing.card.loading')} />}
         {/* Mounted out of sight until Stripe's field is ready, so the window shows one wait, not an empty box. */}
         <div ref={fieldRef} className={loading ? `${styles.stripeField} ${styles.fieldLoading}` : styles.stripeField} />
         {error && <p className={styles.error}>{error}</p>}

@@ -2,7 +2,7 @@
 
 Область: site
 Код: `website/src/scripts/language.ts` (`countryFirst`), `website/src/scripts/pricing/flow.ts` (`start`), `packages/brand/icons.ts` (`logoMarkSvg`), `website/build/pages.ts` (`{{@logoIcon}}`), `scripts/aws/Caddyfile`
-Опис: `CLAUDE.md` → «The public site», «The page of prices»; `docs/architecture/website-code-implementation/site-structure.md`
+Опис: `docs/architecture/code-guide/public-site.md`, `pricing-and-stripe.md`; `docs/architecture/website-code-implementation/site-structure.md`
 
 ## TC-SITELANG-001 — у Польщі сайт польський, хоч браузер український
 

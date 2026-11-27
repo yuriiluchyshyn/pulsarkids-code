@@ -305,6 +305,11 @@ export const api = {
     return request<{ ok: true; token: string }>('/api/auth/logout-all', { method: 'POST', token });
   },
 
+  /** «Вийти на всіх пристроях» of one child (a parent's session): that child's games end on every device. */
+  logoutChild(token: string, childId: string) {
+    return request<{ ok: true }>('/api/auth/logout-child', { method: 'POST', token, blocking: true, body: { childId } });
+  },
+
   /** The account's own settings (a parent's session): `childWizardOff` — the first child's wizard is never shown again. */
   savePrefs(token: string, prefs: { childWizardOff?: boolean }) {
     return request<{ ok: true }>('/api/state/prefs', { method: 'PUT', token, body: prefs });
@@ -890,6 +895,8 @@ export interface PlanState {
     withdrawUntil?: string | null;
     /** The discount offered instead of cancelling was already taken on this subscription (once per subscription). */
     retentionTaken?: boolean;
+    /** A discount on it now (not a gift): how much, and the day the full price comes back (ISO; null — it lasts). */
+    discount?: { percentOff: number | null; amountOff: number | null; currency: string | null; fullFrom: string | null } | null;
   } | null;
   gift: {
     /** `founder` — the account was made before paying was switched on; `promo` — a code of a coupon 100 % off. */
@@ -997,7 +1004,7 @@ export const billingApi = {
   },
   /** Family ends NOW — no refund for the days left — and Basic begins; Stripe is told why. */
   /**
-   * Family is set to end with its paid period (the owner, 2026-11-26): it works until then and charges nothing more.
+   * Family is set to end with its paid period: it works until then and charges nothing more.
    * When it ends — `then: 'free'`: Basic, and the `childrenToRemove` are deleted for good; `'none'`: no plan, and every
    * child is deleted for good. «Відновити підписку» (`resume`) takes it back until then.
    */

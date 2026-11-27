@@ -49,7 +49,7 @@ import org.springframework.web.bind.annotation.RestController;
  * - `invoice.paid` — a real payment is a purchase for Meta and Google Analytics.
  *
  * Every letter about paying — the receipt, a renewal not paid, 3-D Secure, the trial ending, a refund — is Stripe's own
- * (the owner, 2026-11-25: Dashboard → Customer emails and Revenue recovery → Emails); the API sends none.
+ *; the API sends none.
  *
  * Other events are acknowledged and left alone, so Stripe does not send them again. An event that could not be
  * handled because Stripe was out of reach answers 502, and Stripe sends it again later.
@@ -103,7 +103,7 @@ public class StripeWebhookController extends ApiController {
       } else if (SUBSCRIPTION_EVENTS.contains(type) && object instanceof Subscription subscription) {
         subscriptions.sync(subscription);
         // A Family set to end with its period has ended: the children it was to take with it go now, for good
-        // (`SubscriptionService.endedBy`; the owner, 2026-11-26). Deleting again is harmless if Stripe sends the event twice.
+        // (`SubscriptionService.endedBy`). Deleting again is harmless if Stripe sends the event twice.
         SubscriptionService.Ended ended = SUBSCRIPTION_DELETED.equals(type) ? subscriptions.endedBy(subscription) : null;
         if (ended != null) {
           int gone = accounts.deleteChildren(ended.parentId(), ended.then() == AfterCancel.NONE ? null : ended.childrenToRemove());

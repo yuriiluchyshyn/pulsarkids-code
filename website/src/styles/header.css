@@ -1,7 +1,8 @@
 /* ---- header ---- */
 header {
   position: sticky;
-  top: 0;
+  /* Under the season's ribbon, which sticks above it (`--ticker-h`, set by src/scripts/ticker.ts). */
+  top: var(--ticker-h, 0px);
   z-index: 10;
   background: rgba(30, 10, 69, 0.78);
   -webkit-backdrop-filter: blur(10px);
@@ -41,7 +42,7 @@ header {
   border-radius: 0.32em;
   box-shadow: 0 0 18px rgba(147, 51, 234, 0.45);
 }
-/* A little life on hover (the owner, 2026-11-25): the mark and the name grow a touch, the mark tilts and glows.
+/* A little life on hover: the mark and the name grow a touch, the mark tilts and glows.
    Only `transform` moves, so nothing around them shifts. */
 .logo .icon-logo,
 .logo .logo-text {

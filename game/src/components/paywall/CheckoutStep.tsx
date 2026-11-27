@@ -8,11 +8,13 @@ import { ApiError, billingApi, type CheckoutBegun } from '@/core/account/api/cli
 import { usePlan } from '@/core/account/billing/usePlan';
 import { BackIcon } from '@/components/ui/BackIcon';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
-import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import { VeilWait } from '@/components/busy/VeilWait';
 import { Spinner } from '@/components/ui/Spinner';
 import { useLang, useT } from '@/core/translator';
 import { PAYMENT_ELEMENT_OPTIONS, STRIPE_OPTIONS, stripeAppearance, stripeOptions } from './stripeLook';
 import styles from './Paywall.module.css';
+import checkoutStyles from './Checkout.module.css';
+import cardStyles from './PlanCards.module.css';
 
 /** Stripe.js from js.stripe.com — as PCI asks, never bundled — and only once per page. */
 let stripeJs: Promise<typeof import('@stripe/stripe-js/pure')> | null = null;
@@ -36,7 +38,7 @@ export function preloadStripe(): void {
  * 2026-11-26). The amounts are always Stripe's: the page names a plan, a period
  * and the children, never a price. A promotion code comes only by a link
  * (applied by the server) and is then shown, applied; there is no field to type
- * one (the owner, 2026-11-26). A code of a coupon 100 % off for ever makes the
+ * one. A code of a coupon 100 % off for ever makes the
  * plan a gift and there is nothing to pay (`onGift`).
  *
  * The order button stays shut until the parent ticks the consent (EU consumer
@@ -124,7 +126,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
     if (!actions || !agreed || !sessionId.current || paying) return;
     setPaying(true);
     setError(null);
-    // Taps are held until Stripe answers; the spinner on the button is the only loader (the owner, 2026-11-26).
+    // Taps are held until Stripe answers; the spinner on the button is the only loader.
     const result = await blocking(async () => {
       // The evidence first: a payment the API was not told the consent of is never confirmed.
       await billingApi.consent(token, { session: sessionId.current ?? '', terms: LEGAL_UPDATED.terms, lang });
@@ -145,14 +147,14 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
   const discounts = session?.discountAmounts ?? [];
   const introPercent = catalog.plans.find((p) => p.kind === 'paid')?.intro?.[view.period]?.percent;
   const loading = !actions && !error;
-  /** «Due today: 0» in a trial says nothing the banner does not (the owner, 2026-11-26). */
+  /** «Due today: 0» in a trial says nothing the banner does not. */
   const nothingToday = Boolean(trial) && session?.total.total.minorUnitsAmount === 0;
   /** The code a link brought, as Stripe applied it. */
   const appliedCode = discounts.find((discount) => discount.promotionCode)?.promotionCode ?? null;
   const currency = session?.currency.toUpperCase() ?? '';
   /**
    * In a trial nothing is paid today, so Stripe's discount of today is 0: the parent must still see the real
-   * discount and what the first charge comes to (the owner, 2026-11-26). Stripe's own `dueNext` when it has the
+   * discount and what the first charge comes to. Stripe's own `dueNext` when it has the
    * discount in it; else counted the way Stripe counts a coupon (`afterCoupon`).
    */
   const firstCharge = (() => {
@@ -170,32 +172,32 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
     t(view.period === 'year' ? 'billing.checkout.introYearLine' : 'billing.checkout.introLine', { percent: percent ? Math.round(percent) : '' });
 
   return (
-    <div className={styles.checkout}>
+    <div className={checkoutStyles.checkout}>
       {onBack && (
-        <div className={styles.checkoutHead}>
-          <button type="button" className={styles.back} disabled={paying} onClick={onBack}>
+        <div className={checkoutStyles.checkoutHead}>
+          <button type="button" className={checkoutStyles.back} disabled={paying} onClick={onBack}>
             <BackIcon /> {t('billing.checkout.back')}
           </button>
         </div>
       )}
       {offerNote && <p className={styles.warn}>{t('billing.checkout.promoInvalid')}</p>}
       {/* One wait for the whole step: Stripe's fields are mounted out of sight and the page shows once they are ready. */}
-      {loading && <SpaceLoader size="small" label={t('billing.checkout.loading')} />}
-      <div className={loading ? `${styles.checkoutGrid} ${styles.checkoutLoading}` : styles.checkoutGrid} aria-hidden={loading || undefined}>
-        <div className={styles.formSide}>
+      {loading && <VeilWait label={t('billing.checkout.loading')} />}
+      <div className={loading ? `${checkoutStyles.checkoutGrid} ${checkoutStyles.checkoutLoading}` : checkoutStyles.checkoutGrid} aria-hidden={loading || undefined}>
+        <div className={checkoutStyles.formSide}>
           <h3>{t('billing.checkout.card')}</h3>
           <div ref={paymentRef} className={styles.stripeField} />
           <h3>{t('billing.checkout.address')}</h3>
           <div ref={addressRef} className={styles.stripeField} />
         </div>
 
-        <aside className={styles.summary}>
+        <aside className={checkoutStyles.summary}>
           <h3>{t('billing.checkout.summary')}</h3>
-          {/* What was chosen and what it includes — the plan in short, before the sums (the owner, 2026-11-25). */}
+          {/* What was chosen and what it includes — the plan in short, before the sums. */}
           {plan && (
-            <div className={styles.chosen}>
-              <div className={styles.chosenHead}>
-                <FeatureIcon id="badge" className={styles.chosenIcon} />
+            <div className={checkoutStyles.chosen}>
+              <div className={checkoutStyles.chosenHead}>
+                <FeatureIcon id="badge" className={checkoutStyles.chosenIcon} />
                 <span>
                   <b>{planName(plan, lang)}</b>
                   <small>
@@ -203,7 +205,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                   </small>
                 </span>
               </div>
-              <ul className={styles.chosenList} aria-label={t('billing.paywall.includes')}>
+              <ul className={checkoutStyles.chosenList} aria-label={t('billing.paywall.includes')}>
                 {featuresOf(plan, lang).map((line) => (
                   <li key={line}>
                     <span aria-hidden>✓</span> {featureParts(line)[0]}
@@ -214,13 +216,13 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
           )}
           {session ? (
             <>
-              {trial ? <p className={styles.trialBanner}>{t('billing.paywall.freeDays', { count: trial.trialPeriodDays })}</p> : null}
-              <ul className={styles.lines}>
+              {trial ? <p className={cardStyles.trialBanner}>{t('billing.paywall.freeDays', { count: trial.trialPeriodDays })}</p> : null}
+              <ul className={checkoutStyles.lines}>
                 {/* The plan's own price, then the children beyond those included, each apart.
                     In a trial today's sum is nothing: a line shows what it costs a period. */}
                 {session.lineItems.map((line) => (
                   <li key={line.id}>
-                    <span className={styles.lineName}>
+                    <span className={checkoutStyles.lineName}>
                       <span>{line.name}</span>
                       <small>
                         {line.quantity > 1 ? `${line.quantity} × ${line.unitAmount.amount}` : ''}
@@ -231,7 +233,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                   </li>
                 ))}
                 {discounts.map((discount) => (
-                  <li key={discount.displayName} className={styles.discountLine}>
+                  <li key={discount.displayName} className={checkoutStyles.discountLine}>
                     <span>{intro ? introLabel(discount.percentOff ?? introPercent) : discount.displayName}</span>
                     <span>−{firstCharge && discounts.length === 1 ? formatPrice(firstCharge.discount, currency, lang) : discount.amount}</span>
                   </li>
@@ -244,22 +246,22 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                 )}
               </ul>
               {!nothingToday && (
-                <p className={styles.totalLine}>
+                <p className={checkoutStyles.totalLine}>
                   <span>{t('billing.checkout.todayDue')}</span>
                   <b>{session.total.total.amount}</b>
                 </p>
               )}
               {/* In a trial: what the first charge, on the day the trial ends, comes to. */}
               {trial && firstCharge && (
-                <p className={styles.totalLine}>
+                <p className={checkoutStyles.totalLine}>
                   <span>{t('billing.checkout.dueOn', { date: date(trial.trialEnd) })}</span>
                   <b>{formatPrice(firstCharge.total, currency, lang)}</b>
                 </p>
               )}
-              {/* A code comes only by a link; it is shown applied, never typed here (the owner, 2026-11-26). */}
+              {/* A code comes only by a link; it is shown applied, never typed here. */}
               {appliedCode && (
-                <p className={styles.promoApplied}>
-                  <FeatureIcon id="gift" className={styles.promoAppliedIcon} />
+                <p className={checkoutStyles.promoApplied}>
+                  <FeatureIcon id="gift" className={checkoutStyles.promoAppliedIcon} />
                   <span>{t('billing.checkout.promoApplied', { code: appliedCode })}</span>
                   <span aria-hidden>✓</span>
                 </p>
@@ -270,9 +272,9 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
           ) : null}
         </aside>
 
-        {/* The order, under the summary on the right (the owner, 2026-11-26); on a phone after the card and the address. */}
-        <div className={styles.orderBox}>
-          <label className={styles.consent}>
+        {/* The order, under the summary on the right; on a phone after the card and the address. */}
+        <div className={checkoutStyles.orderBox}>
+          <label className={checkoutStyles.consent}>
             <input type="checkbox" checked={agreed} disabled={paying} onChange={(e) => setAgreed(e.target.checked)} />
             <span>
               {t('billing.checkout.consentBefore')}

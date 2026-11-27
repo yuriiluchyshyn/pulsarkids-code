@@ -76,7 +76,8 @@ test('an endless animation is a CSS loop, never a framer-motion one', () => {
 
 test('nothing on a child\'s screen is blurred from behind', () => {
   // The grown-ups' pages may (a weaker device switches it off: `data-perf='lite'`).
-  const grownUps = /^(pages\/auth\/LoginPage\.|pages\/admin\/|components\/parent\/)/;
+  // The one veil of a blocking wait blurs only on the grown-ups' portal (`data-kid` switches it off on the child's).
+  const grownUps = /^(pages\/auth\/LoginPage\.|pages\/admin\/|components\/parent\/|components\/busy\/BusyOverlay\.)/;
   const found = styles.flatMap((f) => (!grownUps.test(f.path) && f.path !== 'styles/global.css' && /^\s*(-webkit-)?backdrop-filter\s*:/m.test(f.text) ? [f.path] : []));
   assert.deepEqual(found, []);
 });

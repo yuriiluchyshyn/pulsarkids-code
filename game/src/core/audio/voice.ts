@@ -41,7 +41,7 @@ export interface SayOptions {
   firm?: boolean;
   /**
    * Said before anything that comes of the same moment: a help waits for it to end (`voice.afterLead`). What the
-   * child chose is named first, the help comes after (the owner, 2026-11-21).
+   * child chose is named first, the help comes after.
    */
   lead?: boolean;
 }

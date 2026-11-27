@@ -487,6 +487,7 @@
     "freeDays": "{days} безкоштовно",
     "introFirst": "перший місяць",
     "introThen": "далі {price} на місяць",
+    "lowest30": "Найнижча ціна за 30 днів до знижки: {price}",
     "introYearFirst": "перший рік",
     "introYearThen": "далі {price} на рік",
     "includes": "Що входить",

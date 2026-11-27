@@ -7,7 +7,7 @@ import { useLang, useT } from '@/core/translator';
 import styles from './NoPlanDialog.module.css';
 
 /**
- * «Спершу оберіть план» (the owner, 2026-11-24): «Додати дитину» with no plan chosen opens this window first —
+ * «Спершу оберіть план»: «Додати дитину» with no plan chosen opens this window first —
  * the two plans side by side with their names standing out (Family first, with its trial), then ONE way on, «Обрати план»; it cannot be put away (no ✕,
  * no Escape, no tap beside). Our drawn icons, never emoji. Names and numbers come from Stripe's catalogue.
  */

@@ -31,7 +31,7 @@ export function auth0ReturnUrl(): string {
  * Each goes back to their own login: a child's sign-out to the child login
  * (`to: 'kid'`), a parent's sign-out and «Sign in with another email» to the
  * parent login (`to: 'parent'`) — with the Auth0 session gone, it opens Auth0's
- * form at once (the owner, 2026-11-24).
+ * form at once.
  * Both URLs must be listed in the Auth0 application's Allowed Logout URLs
  * (`scripts/auth0/app-urls.sh`).
  */

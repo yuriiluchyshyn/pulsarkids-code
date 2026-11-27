@@ -1,7 +1,7 @@
 /** The colours of the Earth — the same in every version of the globe. */
 
-/** The relief (the owner, 2026-11-20: the map shows relief, not climate zones): lowlands, plateaus, mountains; the cold
- * lands (Antarctica, Greenland) white with ice (the owner, 2026-11-21). */
+/** The relief: lowlands, plateaus, mountains; the cold
+ * lands (Antarctica, Greenland) white with ice. */
 export const LOWLAND = '#7fbf69';
 export const PLATEAU = '#d2bd85';
 export const MOUNTAIN = '#a5774b';

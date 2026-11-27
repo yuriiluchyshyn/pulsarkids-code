@@ -334,8 +334,7 @@ export const POLAR_FROM = 60;
 /** From this latitude on a water is in the high latitudes (the Baltic, Hudson Bay): tilted a little. */
 export const HIGH_FROM = 45;
 /** The tilt towards a pole for a polar water — the pole and the ice around it stay in sight as the globe spins
- * (the owner, 2026-11-21: «якщо завдання стосується північного або південного полюсу, глобус має бути трохи
- * нахилений, щоб при обороті було видно полюси»). */
+ *. */
 export const POLAR_TILT = 50;
 /** The tilt towards a pole for a water of the high latitudes. */
 export const HIGH_TILT = 30;

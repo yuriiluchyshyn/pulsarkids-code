@@ -487,6 +487,7 @@
     "freeDays": "{days} za darmo",
     "introFirst": "pierwszy miesiąc",
     "introThen": "potem {price} miesięcznie",
+    "lowest30": "Najniższa cena z 30 dni przed obniżką: {price}",
     "introYearFirst": "pierwszy rok",
     "introYearThen": "potem {price} rocznie",
     "includes": "Co obejmuje",

@@ -36,6 +36,8 @@ public class GameSessionService {
   private final SchemaService schema;
   /** Since when each account's tokens are taken (empty — always); read once per account, kept up to date here. */
   private final Map<Integer, Instant> cutoffs = new ConcurrentHashMap<>();
+  /** The same for each child that was signed out everywhere on its own. */
+  private final Map<String, Instant> childCutoffs = new ConcurrentHashMap<>();
 
   /** Is this child one of the account's? */
   public boolean isOwn(int parentId, String childId) {
@@ -65,6 +67,21 @@ public class GameSessionService {
     return from;
   }
 
+  /**
+   * One child's «Вийти на всіх пристроях», from the child's profile in the cabinet: every game
+   * of that child — on any phone, tablet or computer — ends and goes back to the login; the progress is saved. The
+   * parents' cabinet and the other children are not touched.
+   */
+  @Transactional
+  public Instant endChildSessions(int parentId, String childId) {
+    Instant from = Instant.ofEpochMilli(System.currentTimeMillis());
+    children.endSessionsBefore(childId, parentId, from);
+    int games = locks.releaseChild(childId);
+    childCutoffs.put(childId, from);
+    log.info("[sessions] child {} of account {} signed out everywhere ({} game(s) let go)", childId, parentId, games);
+    return from;
+  }
+
   /** Was a token of this account issued at `issuedAtMs` (epoch ms, `Auth.issuedAtOf`) ended by «Вийти на всіх пристроях»? */
   public boolean isEnded(int parentId, long issuedAtMs) {
     Instant from = cutoffs.computeIfAbsent(parentId, (id) -> {
@@ -72,5 +89,14 @@ public class GameSessionService {
       return parents.sessionsFromOf(id).orElse(Instant.EPOCH);
     });
     return issuedAtMs < from.toEpochMilli();
+  }
+
+  /** Was a child's token issued at `issuedAtMs` ended by that child's own «Вийти на всіх пристроях» (`web/ChildCutoffFilter`)? */
+  public boolean isChildEnded(String childId, long issuedAtMs) {
+    Instant own = childCutoffs.computeIfAbsent(childId, (id) -> {
+      schema.ensure();
+      return children.sessionsFromOf(id).orElse(Instant.EPOCH);
+    });
+    return issuedAtMs < own.toEpochMilli();
   }
 }

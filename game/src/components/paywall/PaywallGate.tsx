@@ -20,7 +20,7 @@ import { Paywall } from './Paywall';
  *    the plans, which cannot be closed until one is chosen — then the first
  *    child's wizard (`FirstChildWizard`). On the first sign-in nothing opens by
  *    itself: «Додати дитину» opens the plans, which close with ✕ or Escape
- *    (the owner, 2026-11-24);
+ *;
  *  - Stripe brought the parent back from a payment that had to leave the page
  *    (`?checkout=cs_…`): «done».
  *

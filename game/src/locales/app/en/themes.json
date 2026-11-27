@@ -1,0 +1,274 @@
+{
+  "theme": {
+    "galaxy": {
+      "name": "Galaxy",
+      "mascot": "Little Starship",
+      "goal": "Faraway Planet",
+      "artifact": "Star",
+      "artifactCount": {
+        "one": "{count} star",
+        "other": "{count} stars"
+      },
+      "timeToken": "Time Crystal",
+      "dreamBuild": "Space Station",
+      "treasure": {
+        "star": "Star",
+        "planet": "Planet",
+        "comet": "Comet",
+        "moon": "Moon",
+        "rocket": "Rocket",
+        "satellite": "Satellite",
+        "ufo": "UFO",
+        "galaxy": "Galaxy",
+        "telescope": "Telescope",
+        "sun": "Sun",
+        "shootingstar": "Shooting Star",
+        "earth": "Earth",
+        "alien": "Alien",
+        "fullmoon": "Full Moon",
+        "robot": "Robot",
+        "brightstar": "Bright Star"
+      }
+    },
+    "unicorns": {
+      "name": "Unicorns",
+      "mascot": "Magic Pony",
+      "goal": "Rainbow",
+      "artifact": "Shining Crystal",
+      "artifactCount": {
+        "one": "{count} shining crystal",
+        "other": "{count} shining crystals"
+      },
+      "timeToken": "Hourglass",
+      "dreamBuild": "Dream Castle",
+      "treasure": {
+        "crown": "Crown",
+        "wand": "Magic Wand",
+        "rainbow": "Rainbow",
+        "orb": "Magic Orb",
+        "stardust": "Stardust",
+        "ring": "Magic Ring",
+        "fairy": "Fairy",
+        "lolly": "Magic Lollipop",
+        "unicorn": "Unicorn",
+        "castle": "Castle",
+        "butterfly": "Butterfly",
+        "cupcake": "Cupcake",
+        "blossom": "Blossom",
+        "gem": "Gem",
+        "heart": "Heart",
+        "cloud": "Cloud"
+      }
+    },
+    "cars": {
+      "name": "Cars",
+      "mascot": "Lightning Sports Car",
+      "goal": "Checkered Flag",
+      "artifact": "Golden Gear",
+      "artifactCount": {
+        "one": "{count} golden gear",
+        "other": "{count} golden gears"
+      },
+      "timeToken": "Hourglass",
+      "dreamBuild": "Race Car",
+      "treasure": {
+        "cup": "Trophy",
+        "flag": "Checkered Flag",
+        "wrench": "Wrench",
+        "gear": "Gear",
+        "tire": "Wheel",
+        "light": "Traffic Light",
+        "medal": "Medal",
+        "fuel": "Turbo Fuel",
+        "racecar": "Race Car",
+        "truck": "Truck",
+        "bus": "Bus",
+        "motorbike": "Motorbike",
+        "tractor": "Tractor",
+        "key": "Car Key",
+        "map": "Map",
+        "battery": "Battery"
+      }
+    },
+    "dinos": {
+      "name": "Dinosaurs",
+      "mascot": "Rex the Little Dino",
+      "goal": "Volcano",
+      "artifact": "Ancient Shell",
+      "artifactCount": {
+        "one": "{count} ancient shell",
+        "other": "{count} ancient shells"
+      },
+      "timeToken": "Hourglass",
+      "dreamBuild": "Lost World",
+      "treasure": {
+        "trex": "T-Rex",
+        "diplo": "Diplodocus",
+        "bone": "Bone",
+        "egg": "Dinosaur Egg",
+        "shell": "Ancient Shell",
+        "volcano": "Volcano",
+        "fern": "Fern",
+        "footprint": "Footprint",
+        "lizard": "Lizard",
+        "crocodile": "Crocodile",
+        "palm": "Palm Tree",
+        "rock": "Rock",
+        "tooth": "Tooth",
+        "feather": "Feather",
+        "magnifier": "Magnifier",
+        "meteorite": "Meteorite"
+      }
+    },
+    "underwater": {
+      "name": "Underwater World",
+      "mascot": "Jolly Little Crab",
+      "goal": "Treasure",
+      "artifact": "Sea Pearl",
+      "artifactCount": {
+        "one": "{count} sea pearl",
+        "other": "{count} sea pearls"
+      },
+      "timeToken": "Time Crystal",
+      "dreamBuild": "Submarine",
+      "treasure": {
+        "fish": "Little Fish",
+        "dolphin": "Dolphin",
+        "octopus": "Octopus",
+        "crab": "Little Crab",
+        "shell": "Seashell",
+        "turtle": "Little Turtle",
+        "treasure": "Pirate Treasure",
+        "squid": "Squid",
+        "whale": "Whale",
+        "shark": "Shark",
+        "jellyfish": "Jellyfish",
+        "seal": "Seal",
+        "coral": "Coral",
+        "shrimp": "Shrimp",
+        "puffer": "Pufferfish",
+        "anchor": "Anchor"
+      }
+    },
+    "forest": {
+      "name": "Forest Fairy Tale",
+      "mascot": "Wise Little Owl",
+      "goal": "Ripe Apple",
+      "artifact": "Ripe Apple",
+      "artifactCount": {
+        "one": "{count} ripe apple",
+        "other": "{count} ripe apples"
+      },
+      "timeToken": "Hourglass",
+      "dreamBuild": "Tree House",
+      "treasure": {
+        "apple": "Little Apple",
+        "mushroom": "Little Mushroom",
+        "acorn": "Acorn",
+        "hedgehog": "Little Hedgehog",
+        "owl": "Little Owl",
+        "pear": "Pear",
+        "squirrel": "Squirrel",
+        "sunflower": "Sunflower",
+        "fox": "Fox",
+        "deer": "Deer",
+        "bear": "Bear",
+        "bunny": "Bunny",
+        "maple": "Maple Leaf",
+        "fir": "Fir Tree",
+        "strawberry": "Strawberry",
+        "ladybug": "Ladybug"
+      }
+    },
+    "lego": {
+      "name": "Bricks",
+      "mascot": "Little Builder",
+      "goal": "Brick Castle",
+      "artifact": "Brick",
+      "artifactCount": {
+        "one": "{count} brick",
+        "other": "{count} bricks"
+      },
+      "timeToken": "Hourglass",
+      "dreamBuild": "Great Brick Castle",
+      "treasure": {
+        "brick": "2×4 Brick",
+        "red": "Red 2×2 Brick",
+        "yellow": "Yellow Plate",
+        "blue": "Blue Roof Slope",
+        "green": "Green Baseplate",
+        "wheel": "Wheel",
+        "builder": "Builder Figure",
+        "crane": "Crane",
+        "orange": "Orange 1×2 Brick",
+        "purple": "Purple 1×1 Brick",
+        "robot": "Robot",
+        "house": "House",
+        "car": "Car",
+        "rocket": "Rocket",
+        "castle": "Castle",
+        "toolbox": "Toolbox"
+      }
+    },
+    "frozen": {
+      "name": "Icy Fairy Tale",
+      "mascot": "Little Snowman",
+      "goal": "Ice Castle",
+      "artifact": "Snowflake",
+      "artifactCount": {
+        "one": "{count} snowflake",
+        "other": "{count} snowflakes"
+      },
+      "timeToken": "Time Crystal",
+      "dreamBuild": "Ice Palace",
+      "treasure": {
+        "snowflake": "Snowflake",
+        "snowman": "Little Snowman",
+        "ice": "Ice Cube",
+        "crystal": "Crystal",
+        "heart": "Icy Heart",
+        "mountain": "Snowy Mountain",
+        "deer": "Reindeer",
+        "spark": "Ice Spark",
+        "penguin": "Penguin",
+        "mittens": "Mittens",
+        "scarf": "Scarf",
+        "skate": "Ice Skate",
+        "sled": "Sled",
+        "crown": "Crown",
+        "castle": "Ice Castle",
+        "snowcloud": "Snow Cloud"
+      }
+    },
+    "minecraft": {
+      "name": "Block World",
+      "mascot": "Piggy",
+      "goal": "Diamond",
+      "artifact": "Emerald",
+      "artifactCount": {
+        "one": "{count} emerald",
+        "other": "{count} emeralds"
+      },
+      "timeToken": "Hourglass",
+      "dreamBuild": "Block Fortress",
+      "treasure": {
+        "pickaxe": "Diamond Pickaxe",
+        "sword": "Sword",
+        "axe": "Axe",
+        "tnt": "TNT",
+        "torch": "Torch",
+        "apple": "Golden Apple",
+        "bed": "Bed",
+        "diamond": "Diamond",
+        "shield": "Shield",
+        "bow": "Bow",
+        "potion": "Potion",
+        "map": "Map",
+        "bucket": "Bucket",
+        "cake": "Cake",
+        "compass": "Compass",
+        "pig": "Pig"
+      }
+    }
+  }
+}

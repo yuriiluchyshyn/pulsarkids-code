@@ -4,7 +4,7 @@ import pStyles from '@/components/parent/Parent.module.css';
 import styles from './Paywall.module.css';
 
 /**
- * The owner's 2 months of Family are over and no plan was chosen (the owner, 2026-11-26): every child's account is
+ * The owner's 2 months of Family are over and no plan was chosen: every child's account is
  * stopped, and the parents are told to choose a plan and pay — Basic may be chosen too. Its button opens the plans.
  * It stands above everything else in the cabinet and on the subscription's page; the over-limit notice is not shown
  * meanwhile (the reason is the plan, not the number of children).

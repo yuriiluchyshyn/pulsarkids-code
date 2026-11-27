@@ -180,7 +180,7 @@ public class AccountService {
   }
 
   /**
-   * The children a Family that ended was set to take with it (the owner, 2026-11-26), deleted for good with everything
+   * The children a Family that ended was set to take with it, deleted for good with everything
    * of theirs (the tables cascade): `ids` null — every child (no plan after it); else those ids (down to Basic). As the
    * privacy policy says, deleting a child removes its data at once. Returns how many went.
    */

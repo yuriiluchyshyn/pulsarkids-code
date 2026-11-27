@@ -36,4 +36,8 @@ export async function wireTicker(): Promise<void> {
   ribbon.replaceChildren(still, run);
   ribbon.setAttribute('role', 'note');
   ribbon.hidden = false;
+  // The header and what sticks under it stand below the ribbon, which sticks to the top (`header.css`).
+  const height = () => document.documentElement.style.setProperty('--ticker-h', `${ribbon.offsetHeight}px`);
+  height();
+  window.addEventListener('resize', height, { passive: true });
 }

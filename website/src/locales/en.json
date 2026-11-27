@@ -475,6 +475,7 @@
     "freeDays": "{days} free",
     "introFirst": "for the first month",
     "introThen": "then {price} per month",
+    "lowest30": "Lowest price in the 30 days before the discount: {price}",
     "introYearFirst": "for the first year",
     "introYearThen": "then {price} per year",
     "includes": "What's included",

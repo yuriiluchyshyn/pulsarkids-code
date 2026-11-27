@@ -417,9 +417,7 @@ function oceansLevel(step: number, count: number, config: Config): Tasks {
 const answerOf = (t: GlobeTask) => t.target;
 
 /**
- * A level of the globe in which no water is the answer twice while there are others to ask (the owner, 2026-11-21:
- * five tasks in a row were all «the Atlantic» — steps 4–9 each open one «which ocean washes …», and most of them are
- * the Atlantic). First every answer once (`composeLevel` keyed by the water); only when the game has fewer waters
+ * A level of the globe in which no water is the answer twice while there are others to ask. First every answer once (`composeLevel` keyed by the water); only when the game has fewer waters
  * than places, a water comes again — with another question, and never right after itself.
  */
 function levelOfDifferentAnswers(fresh: readonly GlobeTask[], recall: readonly GlobeTask[], count: number): GlobeTask[] {

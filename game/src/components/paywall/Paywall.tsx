@@ -7,7 +7,7 @@ import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
-import { SpaceLoader } from '@/components/ui/SpaceLoader';
+import { VeilWait } from '@/components/busy/VeilWait';
 import { CheckoutStep, preloadStripe } from './CheckoutStep';
 import { PlanCards } from './PlanCards';
 import { PromoTicker } from './PromoTicker';
@@ -52,7 +52,7 @@ export function Paywall() {
   const freeName = free ? planName(free, lang) : '';
   const freeMinutes = free?.facts.dailyMinutes ?? 15;
   const upsell = paywall?.reason === 'upsell' && paywall.step === 'plans';
-  /** «Done»: a small window with no title bar — what happened and one button (the owner, 2026-11-25). */
+  /** «Done»: a small window with no title bar — what happened and one button. */
   const finale = paywall?.step === 'done' || paywall?.step === 'gift';
   /** A link chose the plan (the site's «Розпочати пригоду», an owner's offer): its payment has no way back to the plans. */
   const fromLink = paywall?.reason === 'offer';
@@ -131,7 +131,7 @@ export function Paywall() {
               {paywall.step === 'plans' &&
                 (catalog && view && catalog.plans.length ? (
                   <>
-                    {/* The owner's 2 months over: why a plan must be chosen now (the owner, 2026-11-26). */}
+                    {/* The owner's 2 months over: why a plan must be chosen now. */}
                     {mandatory && <p className={styles.hint}>{state?.giftOver ? t('billing.giftOver.text') : t('billing.paywall.chooseHint')}</p>}
                     {/* The offer: which plan the parent has now, and what the plan they reached for would give. */}
                     {paywall.perk && !mandatory && (
@@ -151,7 +151,7 @@ export function Paywall() {
                     />
                   </>
                 ) : (
-                  catalog ? <p className={styles.hint}>{t('billing.paywall.unavailable')}</p> : <SpaceLoader size="small" label={t('billing.paywall.loading')} />
+                  catalog ? <p className={styles.hint}>{t('billing.paywall.unavailable')}</p> : <VeilWait label={t('billing.paywall.loading')} />
                 ))}
               {paywall.step === 'checkout' && token && catalog && view && (
                 <CheckoutStep

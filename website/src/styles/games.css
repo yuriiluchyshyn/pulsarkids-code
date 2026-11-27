@@ -28,7 +28,7 @@
    always clear which galaxy these games belong to. It lets go when the next galaxy pushes it up. */
 .games-page .galaxy > h2 {
   position: sticky;
-  top: calc(var(--bar-h) + 6px);
+  top: calc(var(--bar-h) + var(--ticker-h, 0px) + 6px);
   z-index: 5;
   width: fit-content;
   max-width: 100%;

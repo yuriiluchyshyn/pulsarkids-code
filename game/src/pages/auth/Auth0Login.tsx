@@ -137,7 +137,7 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
   // `reuse`: no `prompt: 'login'` — an Auth0 session of this browser signs in by itself.
   const signIn = (signup = false, reuse = false) => {
     // Auth0 opens in the language of this page; going there is choosing it — so the page that greets the parent on the
-    // way back (the «confirm your email» box, the cabinet) speaks it too, not the browser's (the owner, 2026-11-25).
+    // way back (the «confirm your email» box, the cabinet) speaks it too, not the browser's.
     if (!useDeviceLang.getState().chosen) useDeviceLang.getState().choose(pageLang);
     void loginWithRedirect({
       authorizationParams: signup ? { screen_hint: 'signup' } : reuse ? { prompt: undefined } : undefined,

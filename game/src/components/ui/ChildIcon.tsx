@@ -2,7 +2,7 @@ import { CHILD } from '@pulsar/brand/icons';
 
 /**
  * «Child» — a little figure with a four-pointed star beside it (`@pulsar/brand/icons`, the same on the site), in place
- * of 🧒 (the owner, 2026-11-21: «поміняй цю дефолтну іконку на якусь під наш сайт»). The figure is the colour of the
+ * of 🧒. The figure is the colour of the
  * text, the star the theme's accent. Sized by the font: `1em`.
  */
 export function ChildIcon({ className }: { className?: string }) {

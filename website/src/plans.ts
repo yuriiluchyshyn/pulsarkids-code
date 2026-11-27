@@ -13,7 +13,7 @@
  */
 
 import { spaceLoaderHtml } from '@pulsar/brand/space-loader';
-import { MAX_CHILDREN, PERIODS, baseOf, childrenIncluded, extraOf, featureParts, featuresOf, formatPrice, freePlan, introOf, isChildrenLine, paidPlan, periodsOf, yearBadge, type Catalog, type CatalogPlan, type View } from '@pulsar/plans';
+import { MAX_CHILDREN, PERIODS, baseOf, childrenIncluded, extraOf, featureParts, featuresOf, formatPrice, freePlan, introOf, isChildrenLine, lowestBeforeOf, paidPlan, periodsOf, yearBadge, type Catalog, type CatalogPlan, type View } from '@pulsar/plans';
 
 // The plans' data and sums are shared with the game's paywall (`@pulsar/plans`); here they are only drawn.
 export { MAX_CHILDREN, PERIODS, childrenIncluded, firstView, formatPrice, paidPlan, regionOfLang, totalOf, viewIn, visitorRegion } from '@pulsar/plans';
@@ -93,7 +93,7 @@ function planCard(plan: CatalogPlan, catalog: Catalog, view: View, lang: string,
         );
       } else {
         // The start discount (a Stripe coupon) is what is paid first, so it is the big price; the usual month small beneath
-        // (the owner, 2026-11-24 — the same as the game's paywall).
+        //.
         const intro = introOf(catalog, view);
         block.push(`<p class="price-plan">${esc(say(words, 'monthPlan'))}${intro ? ` <span class="save-pill">${esc(say(words, 'save', { percent: intro.percent }))}</span>` : ''}</p>`);
         if (intro) {
@@ -103,6 +103,9 @@ function planCard(plan: CatalogPlan, catalog: Catalog, view: View, lang: string,
           block.push(`<p class="price"><b>${esc(formatPrice(total.amount, total.currency, lang))}</b> <span>${esc(say(words, 'perMonth'))}</span></p>`);
         }
       }
+      // EU «Omnibus»: a season's price says the lowest price of the 30 days before it.
+      const lowest = lowestBeforeOf(catalog, view);
+      if (lowest) block.push(`<p class="price-note">${esc(say(words, 'lowest30', { price: formatPrice(lowest.amount, lowest.currency, lang) }))}</p>`);
       // «+ …» for the children chosen beyond those included — beside the plan's price, not in it.
       const more = extraOf(catalog, view);
       if (more) {
@@ -169,7 +172,7 @@ export function renderPeriods(catalog: Catalog, view: View, words: Words): strin
   if (periodsOf(catalog, view.region).length < 2) return '';
   // The year's pill — what it saves against twelve months, with its start discount on promotion (−46 %).
   const saving = paid ? yearBadge(paid, view.region) : null;
-  // The month carries a pill only on promotion (Black Friday −50 %); everyday it has none (the owner, 2026-11-24).
+  // The month carries a pill only on promotion (Black Friday −50 %); everyday it has none.
   const monthPromo = paid?.intro?.month?.promo ? Math.round(paid.intro.month.percent) : null;
   return [
     `<div class="pricing-controls"><div class="seg" role="group" data-period="${view.period}" aria-label="${esc(say(words, 'periodLabel'))}">`,

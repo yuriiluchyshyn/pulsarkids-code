@@ -532,7 +532,7 @@ export function arithTexts(J: ArithJson, lang: Pick<Language, 'fraction' | 'sign
         shows: ['numbers', 'rule', 'sign'],
       };
     }
-    // The elevator only for an answer below zero (the owner, 2026-11-21): any other line of adding walks the
+    // The elevator only for an answer below zero: any other line of adding walks the
     // stepping stones, where every step and every number in between is written out.
     if (kind === 'lift' || kind === 'walk' || (kind === 'chain' && addLike && answer.q.n < 0)) {
       const lift = J.hints.lift as Record<string, string>;

@@ -28,12 +28,12 @@ function skip(since: number | null): void {
 }
 
 /**
- * The first child's wizard (`docs/specs/features/first-child-wizard.feature`, the owner, 2026-11-24): a parent
+ * The first child's wizard (`docs/specs/features/first-child-wizard.feature`): a parent
  * signed in to an account with no child gets a window that tells how to make a profile — «Створити» opens the
  * form of `ChildManager` (`onCreate`), «Пропустити» puts it away until the next sign-in, and with «Більше не
  * показувати» ticked never again (`childWizardOff`, kept with the account on the server).
  *
- * Nothing opens by itself on the first sign-in (the owner, 2026-11-24): the wizard comes from the second one
+ * Nothing opens by itself on the first sign-in: the wizard comes from the second one
  * on, after the plan — with the paid mode on and no plan chosen the paywall comes first (`PaywallGate`).
  */
 export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {

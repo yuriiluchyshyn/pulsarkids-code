@@ -52,7 +52,7 @@ function flatten(dict: Dict, prefix = '', out = new Map<string, Entry>()): Map<s
 
 /**
  * `{name}` filled from `params`. A value that ends with a full stop where the sentence ends with its own — a Ukrainian
- * date, «2 грудня 2026 р.», before «.» — gives one full stop, never «р..» (the owner, 2026-11-26).
+ * date, «2 грудня 2026 р.», before «.» — gives one full stop, never «р..».
  */
 const fill = (text: string, params?: Params): string =>
   params

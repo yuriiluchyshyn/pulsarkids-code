@@ -515,7 +515,7 @@ class ApiTest {
     assertEquals("none", me.get("access").asText());
     assertFalse(me.get("mustChoose").asBoolean());
     assertEquals("billing_off", asParent("POST", "/api/billing/choose", Map.of("plan", "free")).text("error"));
-    // Plans live in Stripe alone (the owner, 2026-11-24): with the switch on but no Stripe, nothing of paying holds — no
+    // Plans live in Stripe alone: with the switch on but no Stripe, nothing of paying holds — no
     // plan to choose, no limit. What the plans do is checked against the sandbox (`paying…` tests below).
     asAdmin("PUT", "/api/admin/users?part=settings", Map.of("paidMode", true));
     assertEquals(json("{'paidMode':false,'access':'none','mustChoose':false,'plan':null,'gift':null}"), asParent("GET", "/api/billing/me", null).body());
@@ -892,7 +892,7 @@ class ApiTest {
     // Only Stripe's signature is believed.
     assertEquals("invalid_signature", stripeEvent("invoice.paid", invoice("in_1", 12999, "rodzic@example.com"), "whsec_someone_else").text("error"));
     assertTrue(stripeEvent("invoice.paid", invoice("in_1", 12999, "rodzic@example.com"), WEBHOOK_SECRET).body().get("received").asBoolean());
-    // The receipt and every other letter about paying are Stripe's own (the owner, 2026-11-25): the API sends none.
+    // The receipt and every other letter about paying are Stripe's own: the API sends none.
     for (String type : List.of("invoice.payment_failed", "invoice.payment_action_required")) assertEquals(200, stripeEvent(type, invoice("in_3", 12999, "rodzic@example.com"), WEBHOOK_SECRET).status());
     assertEquals(before, mailed.stream().filter((m) -> m.at("/to/0").asText().equals("rodzic@example.com")).count());
     // A subscription event of Stripe is taken whatever the paid mode: nothing of it is kept here — the plan is read from
@@ -1008,7 +1008,7 @@ class ApiTest {
 
 
   // ---------------------------------------------------------------------------
-  // Paying — against Stripe's sandbox: plans, codes and gifts are Stripe's alone (the owner, 2026-11-24)
+  // Paying — against Stripe's sandbox: plans, codes and gifts are Stripe's alone
   // ---------------------------------------------------------------------------
 
   @org.springframework.beans.factory.annotation.Autowired

@@ -149,7 +149,7 @@ public class BillingAccountController extends ApiController {
   }
 
   /**
-   * «Відмовитися від договору» (EU 2011/83, art. 11a; the owner, 2026-11-26), within 14 days of Family's start: Family
+   * «Відмовитися від договору» (EU 2011/83, art. 11a), within 14 days of Family's start: Family
    * ends at once and is refunded less the days it ran (`SubscriptionService.withdraw`, Stripe sends the letter about the
    * refund), the receipt goes to the parent (`WithdrawalReceived` → `mail/service/WithdrawalLetter`), and the account is
    * erased whole, with every child and all their progress (`AccountErasureService.eraseAll` — no access is left, so

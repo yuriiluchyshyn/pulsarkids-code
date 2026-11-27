@@ -14,7 +14,7 @@
  *   5. the lists lead only to pages that are built, and the pages only to one another;
  *   6. the button on its page is understood by the game, and its words are in the page's language.
  *
- * The steps for a new game are in `CLAUDE.md`, «Adding or changing a game:
+ * The steps for a new game are in `docs/architecture/code-guide/game-pages.md`, «Adding or changing a game:
  * what makes it findable».
  */
 import { CATALOG_LANGS, agesOf, loadCatalog, type CatalogGalaxy, type CatalogGame } from '@pulsar/catalog';

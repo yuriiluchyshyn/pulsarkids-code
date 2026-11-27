@@ -11,7 +11,7 @@ import { SHAKE, SHAKE_TRANSITION, type LayoutProps } from './parts';
  * The rung of the ladder on which the globe shows the place itself (index from 0). The rungs before it are words —
  * what kind of water it is and whose shores it washes, then the first letter of its name (when the task did not
  * say it) — so the child thinks first; only the last rung turns the globe there, zooms in on a small water, lights
- * the waters around and makes the target glow (the owner, 2026-11-21: «перша підказка одразу повертала глобус»).
+ * the waters around and makes the target glow.
  */
 const SHOW_RUNG = 2;
 

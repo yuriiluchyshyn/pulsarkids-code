@@ -1,6 +1,6 @@
 # Екран гри: підказки інтерфейсу й місце на екрані
 
-Загальна поведінка екрана, на якому грається будь-яка гра (`game/src/components/game/GameScreen/`). Деталі рушія — `CLAUDE.md` («Engine layer vs presentation layer»).
+Загальна поведінка екрана, на якому грається будь-яка гра (`game/src/components/game/GameScreen/`). Деталі рушія — `code-guide/engine-and-presentation.md`.
 
 ## Підказки інтерфейсу вимкнені за замовчуванням
 

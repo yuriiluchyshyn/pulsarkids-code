@@ -1,6 +1,5 @@
 /**
- * The one wait a parent must sit out (the owner, 2026-11-25: «wherever the app waits for the backend, a loader —
- * in one place, so it is never forgotten again»). Two kinds of waiting, never mixed:
+ * The one wait a parent must sit out. Two kinds of waiting, never mixed:
  *
  *  - **in the background** — the parent may go on: the debounced save of the game, analytics, a heartbeat, reading
  *    a list that has its own small `SpaceLoader` in place. Nothing global is shown;
@@ -47,4 +46,17 @@ export async function blocking<T>(work: Promise<T> | (() => Promise<T>), label?:
   } finally {
     useBusy.setState((s) => (s.count <= 1 ? { count: 0, label: null } : { count: s.count - 1 }));
   }
+}
+
+/**
+ * A window that has nothing to show until the server answers (the payment's form, a card's form, a child's removal)
+ * waits under the veil, not inside itself. While `active` the veil is up with `label`; the window hides
+ * its sheet meanwhile (`components/busy/VeilWait`, CSS `:has([data-veil])`).
+ */
+export function useVeil(active: boolean, label?: string): void {
+  useEffect(() => {
+    if (!active) return;
+    useBusy.setState((s) => ({ count: s.count + 1, label: label ?? s.label }));
+    return () => useBusy.setState((s) => (s.count <= 1 ? { count: 0, label: null } : { count: s.count - 1 }));
+  }, [active, label]);
 }

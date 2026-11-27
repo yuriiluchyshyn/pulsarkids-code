@@ -35,6 +35,7 @@ import { uid } from '@/core/utils/random';
 import { Chip } from '@/components/ui/Chip';
 import { cn } from '@/core/utils/cn';
 import { Button } from '@/components/ui/Button';
+import { LogoutEverywhere } from './LogoutEverywhere';
 import { WantedGameBanner } from './WantedGameBanner';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { BillingSection } from '@/components/paywall/BillingSection';
@@ -469,9 +470,13 @@ export function ParentDashboard() {
             {profile.nickname && <span className={styles.childNick}> @{profile.nickname}</span>}
           </h3>
           {/* The way into this child's game — a child's action, so it is here and nowhere above. */}
-          <Button size="sm" icon="🎮" onClick={() => openChildGame()}>
-            {t('parent.profile.openGame')}
-          </Button>
+          <div className={styles.chipRow}>
+            <Button size="sm" icon="🎮" onClick={() => openChildGame()}>
+              {t('parent.profile.openGame')}
+            </Button>
+            {/* This child's games end on every device — the child's own action, so here. */}
+            <LogoutEverywhere childId={activeChildId} name={profile.name || '…'} />
+          </div>
         </div>
         {openGameError && <p className={styles.hint}>{t('parent.profile.openFailed')}</p>}
 

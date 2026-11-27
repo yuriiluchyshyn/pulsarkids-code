@@ -7,7 +7,7 @@
 - Тут лише те, за чим проєкт працює зараз. Поза ним лишаються історія (`docs/archive/`), неопрацьовані й відкладені документи (`docs/inbox/`, `docs/future/`) і дані сервера (`docs/env-aws-prod/`).
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `new`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
-- Версія вмісту: `aae0bc4debf9`.
+- Версія вмісту: `d97c99f31cd9`.
 - Документ розбито на 2 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини.
 
 ## Зміст
@@ -1525,6 +1525,7 @@ public class SubscriptionSyncService {
 
 | Документ | Про що |
 |---|---|
+| [`code-guide/`](code-guide/) | Подробиці коду, винесені з `CLAUDE.md` 2026-11-27: по файлу на тему (рушій, мови, голос, сайт, ціни й Stripe, API, правила ігор…). Зміст — таблиця «Code guide» у `CLAUDE.md` |
 | [`modules.md`](modules.md) | Модулі застосунку: гра, сайт, API, спільні пакети, скрипти, маркетинг — що робить кожен і як ним користуватися |
 | [`portals.md`](portals.md) | Адреси: сайт `/`, портали гри `/play` і `/parents`, файли гри `/app/` — один домен; старі піддомени переадресовують; без Vercel |
 | [`environment.md`](environment.md) | Середовища (prod, dev, локальне), сервер, зовнішні сервіси, деплой і як перевірити, що все працює |
@@ -2276,7 +2277,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 
 ### Екран гри: підказки інтерфейсу й місце на екрані
 
-Загальна поведінка екрана, на якому грається будь-яка гра (`game/src/components/game/GameScreen/`). Деталі рушія — `CLAUDE.md` («Engine layer vs presentation layer»).
+Загальна поведінка екрана, на якому грається будь-яка гра (`game/src/components/game/GameScreen/`). Деталі рушія — `code-guide/engine-and-presentation.md`.
 
 #### Підказки інтерфейсу вимкнені за замовчуванням
 
@@ -2959,7 +2960,7 @@ Stripe приймає одну знижку на сесію, тому промо
 | Енуми | `model/SiteTheme`, `model/OfferChoice` |
 | Розрахунки клієнтів | `packages/plans/src/index.ts` (`periodsOf`, `offeredView`, `yearBadge`, `maxPromoDiscountPercent`, `offeredCatalog`, `tickerPercent`) |
 | Сайт | `website/src/scripts/ticker.ts`, `website/src/styles/ticker.css`, `website/src/plans.ts` |
-| Гра | `game/src/components/paywall/{PromoTicker,PlanCards,Paywall}.tsx`, `Paywall.module.css`, `pages/admin/ShowcasePage.tsx` |
+| Гра | `game/src/components/paywall/{PromoTicker,PlanCards,Paywall}.tsx`, `PromoTicker.module.css`, `PlanCards.module.css` (`[data-site-theme=…] .cardPro`), `pages/admin/ShowcasePage.tsx` |
 | Купони в sandbox | `scripts/stripe-setup.mjs` (`COUPONS`, metadata `promo_coupon_*`) |
 
 #### Перевірки
@@ -3343,7 +3344,7 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 ##### Як писати рядки «що входить» (рішення власника 2026-11-24)
 
 - **Рядок — це рішення турботи батьків**, а не опис функції: «Без суперечок про час: гра сама прощається», «Видно прогрес: кабінет і лист щотижня». Окремого блоку турбот («Знайомо?») над планами немає ні у вікні оплати, ні на сторінці цін.
-- **Коротко:** `Заголовок: пояснення` — до ~40 знаків разом, пояснення в кілька слів або без нього. `featureParts` (`@pulsar/plans`) ріже рядок на першому `: `, ` — ` чи `; `: заголовок — шрифтом Baloo 2, жирно; пояснення — дрібніше й приглушене під ним. Заголовки списків («Що входить», «Усе з «Базовий», а також:») — дрібні великі літери кольору акценту. Стилі однакові: `game/src/components/paywall/Paywall.module.css` (`.features`) і `website/src/styles/pricing.css` (`.plan-features`).
+- **Коротко:** `Заголовок: пояснення` — до ~40 знаків разом, пояснення в кілька слів або без нього. `featureParts` (`@pulsar/plans`) ріже рядок на першому `: `, ` — ` чи `; `: заголовок — шрифтом Baloo 2, жирно; пояснення — дрібніше й приглушене під ним. Заголовки списків («Що входить», «Усе з «Базовий», а також:») — дрібні великі літери кольору акценту. Стилі однакові: `game/src/components/paywall/PlanCards.module.css` (`.features`) і `website/src/styles/pricing.css` (`.plan-features`).
 - **Спільне — в Базовому, слово в слово однаково і в Family:** `featuresOf(paid, lang, free)` прибирає з Family рядки, які вже є в Базовому, тож у Family лишається лише те, за що доплачують.
 - **Лише правда для плану і реальні розділи гри** (математика, мова, логіка, географія… — назви галактик, ніяких вигаданих «зірок»). Рядок про дітей у Family має містити число `children_included` — до нього дописується ціна наступної дитини (`isChildrenLine`).
 - Зараз (sandbox, три мови; ті самі рядки — у `scripts/stripe-setup.mjs` і `website/tests/fixtures/plans.json`):
@@ -4083,7 +4084,7 @@ TXT-запис `google-site-verification` підтверджує володін�
 
 - `backdrop-filter` без префікса працює лише з iOS 18; раніше потрібен `-webkit-`. Саме тому
   частина розмиття на iOS просто не вмикалася і «все працювало».
-- Перемикач «без звуку» глушить Web Audio, але не `<audio>` (див. «Voice» у `CLAUDE.md`).
+- Перемикач «без звуку» глушить Web Audio, але не `<audio>` (див. `../code-guide/voice.md`).
 - `background-attachment: fixed` не підтримується.
 - Збільшує сторінку при фокусі на полі зі шрифтом меншим за 16 px.
 

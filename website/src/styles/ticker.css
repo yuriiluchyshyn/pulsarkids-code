@@ -1,15 +1,27 @@
 /* The season's ribbon over the header (`src/scripts/ticker.ts`), and Black Friday's look of the plans. */
+/* Sticks to the top while the page scrolls, above the header: gold on night, with a gold edge and a soft glow on the words. */
 .promo-ticker {
-  position: relative;
-  z-index: 5;
+  position: sticky;
+  top: 0;
+  z-index: 11;
   overflow: hidden;
-  padding: 8px 0;
-  background: linear-gradient(90deg, #2a1060, #7c3aed 50%, #2a1060);
-  color: #facc15;
-  font-weight: 800;
-  font-size: 0.92rem;
-  letter-spacing: 0.02em;
+  padding: 11px 0;
+  background: linear-gradient(90deg, #12052e, #5b21b6 30%, #7c3aed 50%, #5b21b6 70%, #12052e);
+  border-bottom: 2px solid #facc15;
+  box-shadow: 0 4px 18px rgba(250, 204, 21, 0.25);
+  color: #fde047;
+  font-weight: 900;
+  font-size: 1.02rem;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .promo-ticker {
+    padding: 9px 0;
+    font-size: 0.95rem;
+  }
 }
 
 .promo-ticker[hidden] {

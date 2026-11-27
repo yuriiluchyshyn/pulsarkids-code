@@ -1,6 +1,6 @@
 /*
  * Rows of cards on every board (`CardRows.tsx`): exactly `--cols` to a row, rows even, a short last row centred —
- * never one card left alone on the left (the owner, 2026-11-21). Children get their width from here.
+ * never one card left alone on the left. Children get their width from here.
  */
 .rows {
   --cols: 3;

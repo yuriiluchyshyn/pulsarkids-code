@@ -6,6 +6,7 @@ import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import { PlanBadge, type PlanTone } from './PlanBadge';
 import { factDate, factLines } from './factLines';
+import { priceFacts } from './priceFacts';
 import { endingNote, endOf } from './endingNote';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import pStyles from '@/components/parent/Parent.module.css';
@@ -91,7 +92,7 @@ export function BillingSection() {
   if (!plan) return null;
   const overdue = plan.status === 'past_due' || plan.status === 'unpaid';
   const trial = plan.status === 'trialing' && !plan.cancelAtPeriodEnd;
-  // Set to end with its period: red, «Очікує скасування», and the day it ends (the owner, 2026-11-26).
+  // Set to end with its period: red, «Очікує скасування», and the day it ends.
   const tone: PlanTone = plan.cancelAtPeriodEnd || overdue ? 'alert' : 'paid';
   const ends = endOf(plan);
   const status = t(plan.cancelAtPeriodEnd ? 'billing.now.status.cancelled' : overdue ? 'billing.now.status.pastDue' : trial ? 'billing.now.status.trial' : 'billing.now.status.active');
@@ -99,7 +100,7 @@ export function BillingSection() {
   const extra = catalog && plan.children ? Math.max(0, plan.children - childrenIncluded(catalog)) : 0;
 
   const facts: [string, string][] = [];
-  if (total) facts.push([t('billing.now.price'), factLines(money(total.amount, total.currency), per(plan.period))]);
+  if (total) facts.push(...priceFacts(t, plan, total, money, per(plan.period), lang));
   if (plan.cancelAtPeriodEnd) facts.push([t('billing.now.ends'), factDate(ends, lang)]);
   else if (trial && plan.trialEnd) facts.push([t('billing.now.firstPayment'), factDate(plan.trialEnd, lang)]);
   else if (plan.periodEnd) facts.push([t('billing.now.next'), factDate(plan.periodEnd, lang)]);
@@ -121,7 +122,7 @@ export function BillingSection() {
             {t('billing.section.pastDue', { name: paidName })}
           </p>
         ) : null
-        // No «trial until …» line in a trial (the owner, 2026-11-26): the status says «trial», the facts say the date.
+        // No «trial until …» line in a trial: the status says «trial», the facts say the date.
       }
       facts={facts}
     >

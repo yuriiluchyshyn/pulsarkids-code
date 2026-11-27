@@ -278,7 +278,7 @@ function checkHelp(task, fillScript, written) {
     // A ladder of hints: every rung its own sentence, the earlier ones never giving the answer away by blinking it.
     checkScript({ beats: p.hints, ...(p.hintsScene ? { scene: p.hintsScene } : {}) }, p, 'hints', fillScript);
     if (p.hintsScene && ['clock', 'day', 'strips', 'lift', 'line', 'chain', 'columns', 'rows', 'signs'].includes(p.hintsScene.kind)) checkScene(p.hintsScene, p, `hints/${p.hintsScene.kind}`, p.hints);
-    // The elevator is for an answer below zero only (the owner, 2026-11-21).
+    // The elevator is for an answer below zero only.
     if (p.hintsScene?.kind === 'lift') assert.ok(valueOfCard(p.correctId) < 0, `hints/lift: the answer ${p.correctId} is at or above zero`);
     if (p.hintsTrim) {
       assert.equal(p.hintsTrim.length, p.hints.length, 'hints: a trim to every rung');

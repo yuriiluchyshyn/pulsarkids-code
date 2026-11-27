@@ -34,4 +34,7 @@ public class Child {
 
   @Column(updatable = false)
   private Instant createdAt = Instant.now();
+  /** «Вийти на всіх пристроях» of this child: its tokens issued before this are not taken; moved only by `ChildRepository.endSessionsBefore`. */
+  @Column(insertable = false, updatable = false)
+  private Instant sessionsFrom;
 }

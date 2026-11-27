@@ -7,7 +7,7 @@ import io.cucumber.java.Before;
 import org.junit.jupiter.api.Assumptions;
 
 /**
- * A scenario tagged @stripe is about paying, and plans live in Stripe alone (the owner, 2026-11-24): it runs against
+ * A scenario tagged @stripe is about paying, and plans live in Stripe alone: it runs against
  * Stripe's sandbox (`StripeSandbox`), and is skipped where there is no sandbox key. The steps of such a scenario delete
  * the accounts they made — and with them what they made in Stripe.
  */

@@ -83,7 +83,7 @@ export async function removeChildren(token: string, ids: Set<string>): Promise<v
 /**
  * The children, each with a box to tick for deleting. Once only `keep` are
  * left, the other boxes cannot be ticked: no more can go than must. No notes
- * of «left / needed» or «for good» under the list (the owner, 2026-11-26):
+ * of «left / needed» or «for good» under the list:
  * the window's text and the last question already say it.
  * The window above and the window of moving to the free plan both use it.
  */

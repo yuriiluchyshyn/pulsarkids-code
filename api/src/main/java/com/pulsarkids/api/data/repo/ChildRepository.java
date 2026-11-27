@@ -15,6 +15,14 @@ public interface ChildRepository extends JpaRepository<Child, String> {
 
   boolean existsByIdAndParentId(String id, Integer parentId);
 
+  /** Since when the child's session tokens are taken (its own «Вийти на всіх пристроях»); null — always. */
+  @Query("SELECT c.sessionsFrom FROM Child c WHERE c.id = :id")
+  java.util.Optional<java.time.Instant> sessionsFromOf(@Param("id") String id);
+
+  @Modifying
+  @Query("UPDATE Child c SET c.sessionsFrom = :from WHERE c.id = :id AND c.parentId = :parentId")
+  int endSessionsBefore(@Param("id") String id, @Param("parentId") Integer parentId, @Param("from") java.time.Instant from);
+
   /** How many child profiles an account has. */
   long countByParentId(Integer parentId);
 

@@ -20,13 +20,19 @@ export function stripeOptions(lang: string): StripeConstructorOptions {
 }
 
 /**
- * The card field: the card alone. No Link — its «Optional · Save my
+ * The card field: the card, Google Pay and Apple Pay (where the browser has them). No Link — its «Optional · Save my
  * information for faster checkout» block asks a parent for a phone number
  * nobody needs —, and no Stripe's line of terms in English: the page says in
  * its own words what the parent agrees to (`billing.checkout.authorize`).
  * The same options serve the window that adds a card.
  */
-export const PAYMENT_ELEMENT_OPTIONS = { wallets: { link: 'never' }, terms: { card: 'never' } } satisfies StripeCheckoutPaymentElementOptions;
+export const PAYMENT_ELEMENT_OPTIONS = {
+  // Google Pay and Apple Pay as tabs beside the card, the card first. Their terms are ours too, so Stripe's go.
+  layout: { type: 'tabs' },
+  paymentMethodOrder: ['card', 'apple_pay', 'google_pay'],
+  wallets: { link: 'never', applePay: 'auto', googlePay: 'auto' },
+  terms: { card: 'never', applePay: 'never', googlePay: 'never' },
+} satisfies StripeCheckoutPaymentElementOptions;
 
 /** A colour of the page as a `#rrggbb`, else the fallback (Stripe reads hex, rgb and hsl, but not `var()`). */
 function colour(name: string, fallback: string): string {

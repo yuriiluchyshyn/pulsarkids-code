@@ -34,7 +34,7 @@ export default defineConfig({
     locale: 'uk-UA',
     trace: 'retain-on-failure',
   },
-  // A phone first: the game is mobile-first (CLAUDE.md, «Platforms»).
+  // A phone first: the game is mobile-first (CLAUDE.md, «Conventions»).
   projects: [{ name: 'phone', use: { ...devices['Pixel 7'] } }],
   webServer: [
     {

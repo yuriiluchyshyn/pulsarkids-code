@@ -124,7 +124,7 @@
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
-  /* Lines break between words or at a hyphen of the name itself — never inside a word (the owner, 2026-11-26);
+  /* Lines break between words or at a hyphen of the name itself — never inside a word;
      `break-word` stays only as the last guard against a word wider than the card. */
   hyphens: manual;
   overflow-wrap: break-word;

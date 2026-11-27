@@ -1,6 +1,5 @@
 /**
- * Small stars flying behind the 3D globe (version 2; the owner, 2026-11-21: «на фоні глобуса летіли маленькі
- * зірки»). Plain canvas 2D: a few layers of stars drifting slowly at their own depth (nearer — bigger, brighter,
+ * Small stars flying behind the 3D globe (version 2). Plain canvas 2D: a few layers of stars drifting slowly at their own depth (nearer — bigger, brighter,
  * faster), twinkling, and now and then a shooting star. With «reduce motion» asked by the device the stars only
  * stand and twinkle softly — nothing crosses the sky.
  */

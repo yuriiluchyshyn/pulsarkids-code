@@ -131,7 +131,7 @@ public class AdminUsersController extends ApiController {
         JsonNode parentId = Json.at(body, Fields.PARENT_ID);
         JsonNode speechEnabled = Json.at(body, Fields.SPEECH_ENABLED);
         if (!Json.isInt(parentId)) return refuse(ApiError.INVALID_PARENT_ID);
-        // A gift from the owner (the owner, 2026-11-26): the only one is Family for nothing, for ever (`FREE_100_FOREVER`).
+        // A gift from the owner: the only one is Family for nothing, for ever (`FREE_100_FOREVER`).
         JsonNode gift = Json.at(body, Fields.GIFT);
         if (Json.present(gift)) {
           boolean months = GIFT_FREE_2_MONTHS.equals(gift.asText());
