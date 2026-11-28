@@ -6,187 +6,199 @@
 
 - Скіли — по рівнях: загальні для всіх проєктів (`WonderKids/`), скіли сайту й гри (`pulsar-kids/.claude/skills/`), маркетингу (`wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/`) і порталу. Шляхи нижче — від `WonderKids/`.
 - Сторонні скіли (встановлені `npx skills`, у `.agents/skills/`) сюди не входять: вони не наші.
-- Щоб змінити скіл, опишіть зміну в документі й покладіть його в `new` на Диску; скіли, що живуть в акаунті claude.ai, змінює власник там.
-- Версія вмісту: `90919d7692f4`.
+- Щоб змінити скіл, опишіть зміну в документі й покладіть його в `Pulsar Kids/inbox_NotebookLM` на Диску.
+- Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
+- Версія вмісту: `e002a001cbf1` · Оновлено: 2026-11-28 15:29 UTC.
 
-## Зміст
 
-- **Карта скілів** — 1
-  - `.claude/skills/README.md`
-- **Pulsar Kids: сайт, гра, документація** — 30
-  - `pulsar-kids/.claude/skills/architecture-docs/SKILL.md`
-  - `pulsar-kids/.claude/skills/architecture-docs/references/c4-mermaid.md`
-  - `pulsar-kids/.claude/skills/architecture-docs/templates/decision.md`
-  - `pulsar-kids/.claude/skills/architecture-docs/templates/infra-change.md`
-  - `pulsar-kids/.claude/skills/architecture-docs/templates/rfc.md`
-  - `pulsar-kids/.claude/skills/game-implementation/SKILL.md`
-  - `pulsar-kids/.claude/skills/game-implementation/references/catalog.md`
-  - `pulsar-kids/.claude/skills/game-implementation/references/check-document.md`
-  - `pulsar-kids/.claude/skills/game-implementation/references/content-to-code.md`
-  - `pulsar-kids/.claude/skills/game-implementation/references/difficulty.md`
-  - `pulsar-kids/.claude/skills/game-implementation/references/hints.md`
-  - `pulsar-kids/.claude/skills/game-implementation/references/placement.md`
-  - `pulsar-kids/.claude/skills/game-implementation/references/post-implementation.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/SKILL.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/references/document-template.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/references/facts.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/references/generation.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/references/hints.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/references/images.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/references/interview.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/references/math.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/references/mechanics.md`
-  - `pulsar-kids/.claude/skills/game-task-pack/references/task-rules.md`
-  - `pulsar-kids/.claude/skills/inbox-processor/SKILL.md`
-  - `pulsar-kids/.claude/skills/pulsar-ui-rules/SKILL.md`
-  - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/billing-ui.md`
-  - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/waiting.md`
-  - `pulsar-kids/.claude/skills/pulsar-voice/SKILL.md`
-  - `pulsar-kids/.claude/skills/showcase-campaigns/SKILL.md`
-  - `pulsar-kids/.claude/skills/stripe-changes/SKILL.md`
-- **Pulsar Kids: маркетинг** — 116
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/README.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/group.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/group.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/group.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/group.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/group.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/README.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/_formats/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/_formats/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/_formats/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/_formats/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ca/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ca/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ca/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ca/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/pl/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/pl/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/pl/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/pl/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ua/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ua/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ua/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ua/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/us/carousel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/us/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/us/reel.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/us/story.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-ai-video/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-ai-video/lessons.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-ai-video/template.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-child-psychology/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-community-and-tags/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-content-scripts/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-image/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-meta-campaign/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-parent-activities/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-parent-research/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-parent-topics/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-playbook-meta/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-playbook-tiktok-youtube/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-post-make/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-post-plan/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-sales-funnel/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-skills/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/calendar.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/connections.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/copy.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/games.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/hooks.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/images.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/measurement.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/open-questions.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/pricing-messaging.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/README.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/rules.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/video.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/markets/ca.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/markets/pl.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/markets/ua.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/markets/us.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-video/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-video-languages/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/README.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/_formats/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/ca/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/pl/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/ua/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/us/post.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/README.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/_formats/photo.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/_formats/video.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/ca/photo.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/ca/video.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/pl/photo.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/pl/video.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/ua/photo.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/ua/video.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/us/photo.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/us/video.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/SKILL.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/README.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/_formats/long.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/_formats/short.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/ca/long.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/ca/short.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/pl/long.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/pl/short.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/ua/long.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/ua/short.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/us/long.md`
-  - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/us/short.md`
-- **SMM Webportal: спільні скіли** — 25
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/assistants.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/README.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/bing/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/brave/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/chat/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/chatgpt/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/checks/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/claude/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/diagnostics/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/explain/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/google-ai/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/google/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/mcp/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/media-engine/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/perplexity/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/project/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/research/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/research/checks.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/threads/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/tiktok/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/verify/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/autopilot/youtube/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/connect-project/SKILL.md`
-  - `wonderkids-marketing-handoff/.claude/skills/studio/SKILL.md`
+## 🧭 Мапа навігації
+
+Як шукати: кожен документ у цьому блокноті починається заголовком `📄 <шлях файлу>` (рівень 2), розділи — заголовки рівня 1, власні заголовки документа опущено на два рівні (його `#` тут `###`). Знайдіть потрібний документ у мапі, потім шукайте в тексті рядок `📄 <шлях>`.
+
+
+### 1. Карта скілів — 1
+
+- `.claude/skills/README.md` — **Де який скіл**: Читай це перед тим, як додати, перенести чи встановити скіл. Покрокові команди — скіл pulsar-skills. Один скіл живе в одному місці; копій і дзеркал…
+
+### 2. Pulsar Kids: сайт, гра, документація — 30
+
+- `pulsar-kids/.claude/skills/architecture-docs/SKILL.md` — **architecture-docs**: Як у Pulsar Kids пишуться архітектурні документи — документ технічного рішення (docs/architecture/тема.md, роль ADR), RFC великої зміни (docs/rfc/),…
+- `pulsar-kids/.claude/skills/architecture-docs/references/c4-mermaid.md` — **Діаграми C4 у Mermaid**: GitHub і Gemini малюють Mermaid прямо з Markdown. Діаграма — блок mermaid усередині документа, не картинка й не окремий файл. Підписи — українською,…
+- `pulsar-kids/.claude/skills/architecture-docs/templates/decision.md` — **<Назва рішення>**: Що є зараз (посилання на код і документи).
+- `pulsar-kids/.claude/skills/architecture-docs/templates/infra-change.md` — **Зміна інфраструктури: <що>**: 1. Правка infra/environments/prod/.tf (або нового модуля).
+- `pulsar-kids/.claude/skills/architecture-docs/templates/rfc.md` — **RFC-<NNN>: <Назва>**: Статус: чернетка | погоджено <дата> | виконується | виконано <дата>
+- `pulsar-kids/.claude/skills/game-implementation/SKILL.md` — **game-implementation**: Як Pulsar Kids додає гру — від документа гри до гри в застосунку. Паспорт і бізнес-специфікація гри в Gherkin…
+- `pulsar-kids/.claude/skills/game-implementation/references/catalog.md` — **Галактики та ігри Pulsar Kids**: Розділів (галактик): 10, ігор: 56. Мова назв — українська.
+- `pulsar-kids/.claude/skills/game-implementation/references/check-document.md` — **Етап 1. Прочитати і перевірити документ**: Скрипт уже є: game/scripts/pack.mjs (node scripts/pack.mjs check <file.md> [--sides]). Він розбирає документ:
+- `pulsar-kids/.claude/skills/game-implementation/references/content-to-code.md` — **Етап 3. Перенести вміст у код — скриптом**: Жодного тексту в .ts (правило CLAUDE.md): тексти — у JSON мов, у коді — лише ідентифікатори,
+- `pulsar-kids/.claude/skills/game-implementation/references/difficulty.md` — **Етап 1а. Складність: бал завдання, а не кількість цифр**: Це про ігри, де завдання будують із чисел чи символів (арифметика, дроби, вирази), а рівні мають рости плавно на сотні сходинок. Для ігор зі списком…
+- `pulsar-kids/.claude/skills/game-implementation/references/hints.md` — **Етап 2. Підказки по драбині — рушій уже вміє**: Драбина зроблена один раз для всіх шаблонів (жовтень 2026, з «Більше, менше, дорівнює»):
+- `pulsar-kids/.claude/skills/game-implementation/references/placement.md` — **Етап 0. Місце гри і що спитати**: Місце бери з паспорта (місце:) і звір його зі списком ігор (catalog.md) та кодом:
+- `pulsar-kids/.claude/skills/game-implementation/references/post-implementation.md` — **Етап 6. Post-implementation — перевірити, що гру видно на сайті**: Гра не готова, поки її не видно на сайті. Після етапу 5 (і ще раз — після деплою) пройди цей список. Кожен пункт —
+- `pulsar-kids/.claude/skills/game-task-pack/SKILL.md` — **game-task-pack**: Генерує повний пакет вмісту для нової гри Pulsar Kids — завдання з рівнями складності, по три логічні підказки й по три цікаві факти на кожне…
+- `pulsar-kids/.claude/skills/game-task-pack/references/document-template.md` — **7. Документ, що виходить**: Один файл <gameId>.md, у такому порядку: паспорт (§7.1) → завдання за рівнями (§7.2) →
+- `pulsar-kids/.claude/skills/game-task-pack/references/facts.md` — **5. Цікаві факти**: Правило власника для будь-якої гри (2026-11-21): на одне завдання, одну правильну відповідь —
+- `pulsar-kids/.claude/skills/game-task-pack/references/generation.md` — **8. Як генерувати такий обсяг**: Сотні завдань не вміщаються в одну відповідь, тому один файл заповнюється частинами.
+- `pulsar-kids/.claude/skills/game-task-pack/references/hints.md` — **4. Підказки — драбина з трьох**: Підказка має допомогти дитині здогадатися самій, а не зробити завдання за неї.
+- `pulsar-kids/.claude/skills/game-task-pack/references/images.md` — **6а. Зображення**: Ти не завантажуєш і не малюєш картинки — ти описуєш кожну так, щоб її можна було знайти
+- `pulsar-kids/.claude/skills/game-task-pack/references/interview.md` — **1. Інтерв’ю — питай по черзі, не все разом**: Став по одному-два запитання за раз. На кожне запропонуй варіант за замовчуванням,
+- `pulsar-kids/.claude/skills/game-task-pack/references/math.md` — **2. Математика — рахуй завжди однаково**: Позначення: L — рівнів, T — завдань на рівень, N = T / 2 — нових на рівень,
+- `pulsar-kids/.claude/skills/game-task-pack/references/mechanics.md` — **6. Механіки (дошки), що вже є в грі**: Малюнки геометрії (плоскі фігури з позначками, кути, сітки, об’ємні тіла, розгортки, будиночки з кубиків) — GeoArt (Card.geo, stimulus.geo, сцена…
+- `pulsar-kids/.claude/skills/game-task-pack/references/task-rules.md` — **3. Правила завдання**: Опис гри на картці (blurb) — одне коротке мотиваційне речення про те, що це за гра (власник, 2026-11-21):
+- `pulsar-kids/.claude/skills/inbox-processor/SKILL.md` — **inbox-processor**: Як Pulsar Kids (WonderKids) опрацьовує нові документи — docs/inbox → розкласти кожен документ на ігрові й технічні частини (карта розкладання) →…
+- `pulsar-kids/.claude/skills/pulsar-ui-rules/SKILL.md` — **pulsar-ui-rules**: Правила інтерфейсу Pulsar Kids, які власник уже раз виправляв на скриншотах — пояснення поля під «?» біля назви (не сірим текстом під нею), ряди…
+- `pulsar-kids/.claude/skills/pulsar-ui-rules/references/billing-ui.md` — **4ґ. План, оплата, підписка (власник, 2026-11-24, 2026-11-25)**: Картка плану: намальований значок (PlanBadge), назва й стан на одному рядку, під назвою — усі повідомлення про план (тріал, неоплачене поновлення,…
+- `pulsar-kids/.claude/skills/pulsar-ui-rules/references/waiting.md` — **5а. Очікування бекенду: лоадер завжди, але двох видів (власник, 2026-11-25)**: Будь-яка кнопка, після якої людина чекає відповіді сервера, показує, що йде робота, і не дає натиснути щось іще. Не вирішуй це в кожному компоненті…
+- `pulsar-kids/.claude/skills/pulsar-voice/SKILL.md` — **pulsar-voice**: Як голоси Pulsar Kids читають текст — паузи на кожному розділовому знаку й правильний наголос, у грі (Google TTS) і в роликах (ElevenLabs). Паузи й…
+- `pulsar-kids/.claude/skills/showcase-campaigns/SKILL.md` — **showcase-campaigns**: Як у Pulsar Kids завести сезонну акцію чи новий офер (знижка на старт, купон Stripe) і нову тему оформлення сайту та вікна планів (Classic, Black…
+- `pulsar-kids/.claude/skills/stripe-changes/SKILL.md` — **stripe-changes**: Як Pulsar Kids змінює Stripe — будь-яка зміна (продукт, ціна, рядок «що входить», купон, промокод, портал, ціна Basic) робиться ЛИШЕ в пісочниці…
+
+### 3. Pulsar Kids: маркетинг — 116
+
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/SKILL.md` — **facebook-page**: Правила допису на сторінках Facebook Pulsar Kids (UA, PL, EN) — допис, карусель 2:3, рілс до 20 с, сторіс, допис у групі; довжина тексту, посилання…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/README.md` — **Facebook**: Роль (05 §3): дім бренду для батьків 28–45 років, де живуть відгуки й коментарі. Звідси реклама: найкращі органічні дописи йдуть у «Просувати».…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/carousel.md` — **Facebook — карусель (кілька фото)**: «Вгадай прапор / планету / відповідь» і покрокові поради. На Facebook це сітка з 2–5 фото, а не горталка, як в Instagram: перші фото видно одразу,…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/group.md` — **Facebook — допис у групі батьків**: Найдешевший вхід до батьків на всіх ринках і найризикованіший: спам у групах закінчується баном сторінки, від імені якої йде реклама (05 §5).
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/post.md` — **Facebook — допис (картинка або текст)**: Порада, факт, «за лаштунками», голос батьків. Facebook — єдина мережа, де батьки читають 500–900 знаків, тому тут допис може бути корисним сам по…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/reel.md` — **Facebook — рілс (відео)**: Головний формат game: Facebook показує рілси тим, хто ще не підписаний, тож це найдешевше охоплення. Найкращі рілси йдуть у рекламу, тому правила…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/story.md` — **Facebook — сторіс**: Нагадування для тих, хто вже підписаний: питання дня, «нова гра», серія «вгадай» з відповіддю в наступному кадрі. Живе 24 години.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/carousel.md` — **Facebook · CA · Carousel**: Спершу: ../formats/carousel.md · ринок: ../../shared/markets/ca.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/group.md` — **Facebook · CA · Group post**: Спершу: ../formats/group.md · ринок: ../../shared/markets/ca.md · список: config/groups.json (market ca)
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/post.md` — **Facebook · CA · Post**: Спершу: ../formats/post.md · ринок: ../../shared/markets/ca.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/reel.md` — **Facebook · CA · Reel**: Спершу: ../formats/reel.md · ринок: ../../shared/markets/ca.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/story.md` — **Facebook · CA · Story**: Спершу: ../formats/story.md · ринок: ../../shared/markets/ca.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/carousel.md` — **Facebook · PL · Карусель**: Спершу: ../formats/carousel.md · ринок: ../../shared/markets/pl.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/group.md` — **Facebook · PL · Допис у групі**: Спершу: ../formats/group.md · ринок: ../../shared/markets/pl.md · список: config/groups.json (market pl)
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/post.md` — **Facebook · PL · Допис**: Спершу: ../formats/post.md · ринок: ../../shared/markets/pl.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/reel.md` — **Facebook · PL · Рілс**: Спершу: ../formats/reel.md · ринок: ../../shared/markets/pl.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/story.md` — **Facebook · PL · Сторіс**: Спершу: ../formats/story.md · ринок: ../../shared/markets/pl.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/carousel.md` — **Facebook · UA · Карусель**: Спершу: ../formats/carousel.md · ринок: ../../shared/markets/ua.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/group.md` — **Facebook · UA · Допис у групі**: Спершу: ../formats/group.md · ринок: ../../shared/markets/ua.md · список: config/groups.json (market ua)
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/post.md` — **Facebook · UA · Допис**: Спершу: ../formats/post.md · ринок: ../../shared/markets/ua.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/reel.md` — **Facebook · UA · Рілс**: Спершу: ../formats/reel.md · ринок: ../../shared/markets/ua.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ua/story.md` — **Facebook · UA · Сторіс**: Спершу: ../formats/story.md · ринок: ../../shared/markets/ua.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/carousel.md` — **Facebook · US · Carousel**: Спершу: ../formats/carousel.md · ринок: ../../shared/markets/us.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/group.md` — **Facebook · US · Group post**: Спершу: ../formats/group.md · ринок: ../../shared/markets/us.md · список: config/groups.json (market us)
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/post.md` — **Facebook · US · Post**: Спершу: ../formats/post.md · ринок: ../../shared/markets/us.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/reel.md` — **Facebook · US · Reel**: Спершу: ../formats/reel.md · ринок: ../../shared/markets/us.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/story.md` — **Facebook · US · Story**: Спершу: ../formats/story.md · ринок: ../../shared/markets/us.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/SKILL.md` — **instagram**: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, @pulsarkids.pl) — рілс 15–30 с, карусель 4:5, одне фото, сторіс; сітка 3:4, «посилання в…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/README.md` — **Instagram**: Роль (05 §3): рілси з геймплеєм і довіра. Батьки перевіряють профіль перед реєстрацією: сітка має виглядати як серйозний продукт, а не як випадкові…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/_formats/carousel.md` — **Instagram — карусель**: Збереження й дочитування. Карусель — формат для порад і «вгадай»: люди гортають, повертаються, зберігають. Instagram показує карусель ще раз з іншим…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/_formats/post.md` — **Instagram — одне фото**: Рідко: анонс нової гри, справжня цитата батьків (proof, лише від власника), важлива новина (наприклад, у день запуску оплати, за…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/_formats/reel.md` — **Instagram — рілс**: Головне охоплення й перше враження про продукт. Рілс має бути таким, щоб батьки надіслали його іншому («подивись, твій теж так рахує?»), бо sends —…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/_formats/story.md` — **Instagram — сторіс**: Розмова з тими, хто вже підписаний: опитування, «питання дня», «новий рілс ↓», за лаштунками. Сторіс з наліпками підвищують показ наступних дописів…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ca/carousel.md` — **Instagram · CA · Carousel**: Спершу: ../formats/carousel.md · ринок: ../../shared/markets/ca.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ca/post.md` — **Instagram · CA · Single photo**: Спершу: ../formats/post.md · ринок: ../../shared/markets/ca.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ca/reel.md` — **Instagram · CA · Reel**: Спершу: ../formats/reel.md · ринок: ../../shared/markets/ca.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ca/story.md` — **Instagram · CA · Story**: Спершу: ../formats/story.md · ринок: ../../shared/markets/ca.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/pl/carousel.md` — **Instagram · PL · Карусель**: Спершу: ../formats/carousel.md · ринок: ../../shared/markets/pl.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/pl/post.md` — **Instagram · PL · Одне фото**: Спершу: ../formats/post.md · ринок: ../../shared/markets/pl.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/pl/reel.md` — **Instagram · PL · Рілс**: Спершу: ../formats/reel.md · ринок: ../../shared/markets/pl.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/pl/story.md` — **Instagram · PL · Сторіс**: Спершу: ../formats/story.md · ринок: ../../shared/markets/pl.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ua/carousel.md` — **Instagram · UA · Карусель**: Спершу: ../formats/carousel.md · ринок: ../../shared/markets/ua.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ua/post.md` — **Instagram · UA · Одне фото**: Спершу: ../formats/post.md · ринок: ../../shared/markets/ua.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ua/reel.md` — **Instagram · UA · Рілс**: Спершу: ../formats/reel.md · ринок: ../../shared/markets/ua.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/ua/story.md` — **Instagram · UA · Сторіс**: Спершу: ../formats/story.md · ринок: ../../shared/markets/ua.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/us/carousel.md` — **Instagram · US · Carousel**: Спершу: ../formats/carousel.md · ринок: ../../shared/markets/us.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/us/post.md` — **Instagram · US · Single photo**: Спершу: ../formats/post.md · ринок: ../../shared/markets/us.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/us/reel.md` — **Instagram · US · Reel**: Спершу: ../formats/reel.md · ринок: ../../shared/markets/us.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/instagram/us/story.md` — **Instagram · US · Story**: Спершу: ../formats/story.md · ринок: ../../shared/markets/us.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-ai-video/SKILL.md` — **pulsar-ai-video**: Як робити мультяшні ШІ-ролики й рекламу Pulsar Kids у Kling — від плану й сценарію до кадрів, анімації, переходів, звуку, голосів ElevenLabs,…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-ai-video/lessons.md` — **Граблі мультяшних роликів Pulsar Kids — і як їх обходити**: Зібрано з «Zoo trip» (12–17.11.2026) і реклами «Стрічка → Pulsar Kids» (video-kit/ads/scroll-xmas, 25.11.2026). Читати перед кожним кадром і кліпом.…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-ai-video/template.md` — **Шаблон нового мультяшного рекламного ролика Pulsar Kids**: Заготовка на основі затвердженої реклами «Стрічка → Pulsar Kids» (marketing-handoff/video-kit/ads/scroll-xmas/, 25.11.2026). Порядок і правила —…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-child-psychology/SKILL.md` — **"pulsar-child-psychology"**: Як говорити про поведінку дітей 4–10 років, екранний час, фрустрацію й агресію: що стверджувати, що ні, і як подати м'який дизайн Pulsar Kids без…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-community-and-tags/SKILL.md` — **"pulsar-community-and-tags"**: Як знаходити й досліджувати групи Facebook та спільноти батьків, за якими словами шукати, як писати, і як підбирати теги по регіонах, не порушуючи…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-content-scripts/SKILL.md` — **"pulsar-content-scripts"**: Готові сценарії рілсів, сторіс, каруселей і серій Pulsar Kids для батьків 4–10: структура, емоційна дуга, приклади в uk/pl/en, у межах guardrails.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-image/SKILL.md` — **pulsar-image**: Як зробити картинку для допису Pulsar Kids — HTML-сторінка в стилі бренду з кадром справжньої гри, відрендерена в PNG інструментами…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-meta-campaign/SKILL.md` — **pulsar-meta-campaign**: Повний сценарій нової рекламної кампанії Pulsar Kids у Facebook та Instagram — від брифу й ролика до готової кампанії на паузі в кабінеті Meta.…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-parent-activities/SKILL.md` — **"pulsar-parent-activities"**: Корисні дописи для батьків дітей 4–10 поза продуктом: ігри без екрана для дому й дороги, як грати разом, мотивація до навчання, розвиток мислення. З…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-parent-research/SKILL.md` — **"pulsar-parent-research"**: Як чесно дізнаватись, чого хочуть батьки дітей 4–10: інтерв'ю, опитування, аналіз коментарів, правила етики і як це перетворити на рішення.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-parent-topics/SKILL.md` — **"pulsar-parent-topics"**: Банк тем і кутів для дописів, сторіс і відео Pulsar Kids для батьків 4–10 років: болі й ситуації поза самим продуктом, у межах правил Meta і…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-playbook-meta/SKILL.md` — **"pulsar-playbook-meta"**: Довідник Facebook, Instagram і Threads для Pulsar Kids: довжина, перші 1/3/10 секунд, що писати в підписі й на екрані, що вмикати й чого уникати,…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-playbook-tiktok-youtube/SKILL.md` — **"pulsar-playbook-tiktok-youtube"**: Довідник TikTok і YouTube (Shorts, довге відео) для Pulsar Kids: довжина, перші секунди, текст, звук, що вмикати й чого уникати, YouTube «made for…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-post-make/SKILL.md` — **pulsar-post-make**: Зробити готовий допис Pulsar Kids за затвердженим планом — фінальний текст, картинку або відео у папці posts/ID/. Використовувати, коли студія…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-post-plan/SKILL.md` — **pulsar-post-plan**: План допису Pulsar Kids для одного ресурсу (сторінки, акаунта, каналу) за брифом власника — що буде в тексті, на картинці чи в кожній секунді відео.…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-sales-funnel/SKILL.md` — **"pulsar-sales-funnel"**: Воронка і продаж Pulsar Kids: від першого контакту до пробної гри, акаунта і платного плану Family з 11.11.2026, з заперечуваннями батьків, етичним…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-skills/SKILL.md` — **pulsar-skills**: Де в проєкті Pulsar Kids (WonderKids) лежать скіли і як додати новий — власний чи сторонній — так, щоб його бачили і Claude Code, і Kiro.…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/SKILL.md` — **pulsar-social**: Спільна база знань соцмереж Pulsar Kids (правила, ціна, ігри, ринки, ремесло) і вхід у бізнес-документ продукту…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/calendar.md` — **Частота, години, рубрики, сезон**: Тижневий план раннера — config/content-plan.json (05 §4.2). Тут описано, за якою логікою його складати й міняти. Через 4 тижні після старту…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/connections.md` — **Дані з API та MCP**: Цей файл читай перед планом допису, контент-планом, звітом, рекламою й описом ресурсу. Реальні цифри мають перевагу над припущеннями в інших файлах:…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/copy.md` — **Текст допису: структура, заклики, хештеги, посилання**: 1. Зачіпка — перший рядок (hooks.md).
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/games.md` — **Які ігри справді є**: Довідник, щоб дописи не обіцяли ігор, яких немає. Зібрано з локалей гри game/src/locales/app/<мова>/games/.json 28.10.2026. id — це те, що приймають…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/hooks.md` — **Зачіпки: перший рядок тексту і перші 2 секунди відео**: Найважливіше рішення в кожному дописі. Людина вирішує, гортати чи ні, за 1–2 секунди відео або за перший рядок тексту (до ~125 знаків видно до «See…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/images.md` — **Картинки, каруселі, сторіс: ремесло**: Технічно картинка = HTML-сторінка в стилі бренду → PNG через ../projects/pulsar-kids/engine/render.mjs (скіл pulsar-image). Тут описано, якою вона…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/measurement.md` — **Що міряти і як вирішувати**: Головна метрика (05 §8): нові акаунти, де дитина зіграла хоча б одне завдання за 7 днів. Пробні ігри з органіки — головний ранній сигнал. Лайки й…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/open-questions.md` — **Відкриті питання до власника**: Дописуйте сюди все, що скіли не можуть вирішити самі. Вирішене переносьте у відповідний файл з датою рішення і видаляйте звідси.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/pricing-messaging.md` — **Як говорити про ціну**: Рішення власника 28.10.2026: зараз уся гра безкоштовна, реєстрація й гра не потребують оплати. З 11.11.2026 запускається оплата. Безкоштовними…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/README.md` — **Соцмережі Pulsar Kids — база знань для постів, рілсів і відео**: Тут записано, як робити й публікувати контент у кожній соцмережі для кожного ринку. Цю папку читають студія постів (Claude у SMM Webportal,…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/rules.md` — **Що можна і чого не можна — для кожного допису, у кожній мережі**: Цей файл читається першим, завжди, одразу після бізнес-документа pulsar-kids/docs/product/00-business-overview.md (ядро продукту). Він не замінює…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/video.md` — **Коротке відео: ремесло для всіх мереж**: Як зробити рілс / Short / TikTok, який дивляться до кінця. Технічно відео збирає рушій ../projects/pulsar-kids/engine/ (скіл pulsar-video). Тут…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/markets/ca.md` — **Ринок CA — Канада (без Квебеку)**: Мова: англійська, Canadian spelling (colour, favourite, centre, neighbour), але «math» · Пояс: America/Toronto (ET), західні провінції —…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/markets/pl.md` — **Ринок PL — Польща**: Мова: польська · Пояс: Europe/Warsaw · Сайт: pulsarkids.com/pl/ · Код ринку: pl
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/markets/ua.md` — **Ринок UA — Україна**: Мова: українська · Пояс: Europe/Kyiv · Сайт: pulsarkids.com/ · Код ринку: ua
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/markets/us.md` — **Ринок US — США**: Мова: англійська, American spelling (color, favorite, math, center) · Пояси: ET (America/NewYork), CT (America/Chicago) · Сайт: pulsarkids.com/en/ ·…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-video/SKILL.md` — **pulsar-video**: Як зробити відео для допису Pulsar Kids рушієм ../projects/pulsar-kids/engine — записи справжньої гри в телефоні, титри, голос і музика; тривалість…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-video-languages/SKILL.md` — **pulsar-video-languages**: Як додати нову мову (озвучку) до мультяшного ролика Pulsar Kids, зібраного з шматків Kling («Zoo trip» і наступні), — сценарій під рухи губ, хто що…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/SKILL.md` — **threads**: Правила Threads Pulsar Kids — допис до 500 знаків, розмовний, з питанням до батьків, одна тема, посилання у відповіді-продовженні; текст, фото,…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/README.md` — **Threads**: Роль (05 §3): короткі текстові дописи (порада, факт, питання батькам) і розмова. Threads винагороджує відповіді й обговорення, а не картинки.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/_formats/post.md` — **Threads — допис**: Одна думка, на яку хочеться відповісти. Не реклама і не анонс: питання до батьків, порада в двох реченнях, дивний факт.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/ca/post.md` — **Threads · CA · Post**: Спершу: ../formats/post.md · ринок: ../../shared/markets/ca.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/pl/post.md` — **Threads · PL · Допис**: Спершу: ../formats/post.md · ринок: ../../shared/markets/pl.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/ua/post.md` — **Threads · UA · Допис**: Спершу: ../formats/post.md · ринок: ../../shared/markets/ua.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/us/post.md` — **Threads · US · Post**: Спершу: ../formats/post.md · ринок: ../../shared/markets/us.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/SKILL.md` — **tiktok**: Правила TikTok Pulsar Kids (@pulsarkids, @pulsarkidsua, @pulsarkidspl) — відео 15–35 с з ключовими словами для пошуку, фото-карусель 9:16,…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/README.md` — **TikTok**: Роль (05 §3): охоплення коротким відео майже безкоштовно, зокрема серед батьків 25–35 років. Пошук TikTok використовують як пошуковик («learning…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/_formats/photo.md` — **TikTok — фото-карусель (Photo Mode)**: Свайп-формат «вгадай» і покрокові поради. TikTok активно просуває фото-каруселі, а зробити їх дешевше, ніж відео: це ті самі слайди, що для…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/_formats/video.md` — **TikTok — відео**: Охоплення нових батьків. На TikTok батьки шукають ідеї («learning games for 5 year olds») і зупиняються на тому, що виглядає як від людини, а не як…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/ca/photo.md` — **TikTok · CA · Photo carousel**: Спершу: ../formats/photo.md · ринок: ../../shared/markets/ca.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/ca/video.md` — **TikTok · CA · Video**: Спершу: ../formats/video.md · ринок: ../../shared/markets/ca.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/pl/photo.md` — **TikTok · PL · Фото-карусель**: Спершу: ../formats/photo.md · ринок: ../../shared/markets/pl.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/pl/video.md` — **TikTok · PL · Відео**: Спершу: ../formats/video.md · ринок: ../../shared/markets/pl.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/ua/photo.md` — **TikTok · UA · Фото-карусель**: Спершу: ../formats/photo.md · ринок: ../../shared/markets/ua.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/ua/video.md` — **TikTok · UA · Відео**: Спершу: ../formats/video.md · ринок: ../../shared/markets/ua.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/us/photo.md` — **TikTok · US · Photo carousel**: Спершу: ../formats/photo.md · ринок: ../../shared/markets/us.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/us/video.md` — **TikTok · US · Video**: Спершу: ../formats/video.md · ринок: ../../shared/markets/us.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/SKILL.md` — **youtube**: Правила YouTube Pulsar Kids (канали UA, PL, EN) — Shorts 20–45 с з назвою для пошуку; довгі відео 16:9 — лише спільною творчою роботою з власником,…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/README.md` — **YouTube**: Роль (05 §3): Shorts, які довго живуть у пошуку, і з місяця 2 довгі відео для батьків: що це за гра, як вона влаштована, порада й чесний показ.…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/_formats/long.md` — **YouTube — довге відео**: Для кого: для батьків, не для дітей. Аудиторія відео — «Не для дітей».
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/_formats/short.md` — **YouTube — Short**: Пошук і нові підписники. Short про конкретне вміння («як навчити дитину годинника») знаходять тижнями після публікації.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/ca/long.md` — **YouTube · CA · Довге відео**: Заглушка: довге відео — спільна творча робота власника з Claude, без готового сценарію. Див. ../formats/long.md і ринок ../../shared/markets/ca.md.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/ca/short.md` — **YouTube · CA · Short**: Спершу: ../formats/short.md · ринок: ../../shared/markets/ca.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/pl/long.md` — **YouTube · PL · Довге відео**: Заглушка: довге відео — спільна творча робота власника з Claude, без готового сценарію. Див. ../formats/long.md і ринок ../../shared/markets/pl.md.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/pl/short.md` — **YouTube · PL · Short**: Спершу: ../formats/short.md · ринок: ../../shared/markets/pl.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/ua/long.md` — **YouTube · UA · Довге відео**: Заглушка: довге відео — спільна творча робота власника з Claude, без готового сценарію. Див. ../formats/long.md і ринок ../../shared/markets/ua.md.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/ua/short.md` — **YouTube · UA · Short**: Спершу: ../formats/short.md · ринок: ../../shared/markets/ua.md · відео: ../../shared/video.md
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/us/long.md` — **YouTube · US · Довге відео**: Заглушка: довге відео — спільна творча робота власника з Claude, без готового сценарію. Див. ../formats/long.md і ринок ../../shared/markets/us.md.
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/youtube/us/short.md` — **YouTube · US · Short**: Спершу: ../formats/short.md · ринок: ../../shared/markets/us.md · відео: ../../shared/video.md
+
+### 4. SMM Webportal: спільні скіли — 25
+
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/SKILL.md` — **autopilot**: Як Автопілот налаштовує зовнішні сервіси в браузері власника разом зі звичайним користувачем: кроки, зупинки на дію людини, заборони, формат ходу.…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/assistants.md` — **Спільне для AI-асистентів**: Портал додає цей файл до завдання для кожного AI-асистента. Сценарій асистента каже, які етапи звідси виконувати.
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/README.md` — **Автопілот**: Сценарії, за якими Автопілот SMM Webportal працює в браузері власника.
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/bing/SKILL.md` — **autopilot-bing**: Сценарій Автопілота для Bing: додати сайт у Bing Webmaster Tools, отримати від власника ключ API й перевірити, що sitemap і сторінки дійшли до Bing.
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/brave/SKILL.md` — **autopilot-brave**: Сценарій Автопілота для Brave Search: кабінет API, ключ у захищеному полі, перевірка й офіційний MCP Brave.
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/chat/SKILL.md` — **autopilot-chat**: Вільна сесія власника з Claude у консолі Автопілота (вкладка «+»): відповіді на питання про маркетинг Pulsar Kids, ідеї, тексти й чернетки дописів;…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/chatgpt/SKILL.md` — **autopilot-chatgpt**: Повний сценарій Автопілота для ChatGPT: розмови від імені різних батьків, налаштування Bing, подання в каталоги й технічний документ для підняття…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/checks/SKILL.md` — **autopilot-checks**: Як Автопілот складає сценарії перевірки видимості для однієї пошукової системи чи AI-асистента: читає скіли й документи проєкту, за потреби питає…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/claude/SKILL.md` — **autopilot-claude**: Повний сценарій Автопілота для Claude: стан Brave Search, перевірка ботів, розмови від імені різних батьків, подання в каталоги й технічний документ…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/diagnostics/SKILL.md` — **autopilot-diagnostics**: «Діагностика» SMM Webportal: портал збирає дані всіх підключених джерел (Facebook, Instagram, Threads, TikTok, Search Console, GA4, Bing, Brave,…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/explain/SKILL.md` — **autopilot-explain**: «AI-дослідження» помилки чи стану в SMM Webportal: власник натиснув кнопку біля помилки (допис студії, оновлення даних ресурсу, запуск Автопілота).…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/google-ai/SKILL.md` — **autopilot-google-ai**: Повний сценарій Автопілота для Google AI Overviews, AI Mode і Gemini: стан Google, звіт Search Console про генеративний AI, перемикач «Search…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/google/SKILL.md` — **autopilot-google**: Сценарій Автопілота для Google: вхід порталу, Search Console API, Google Analytics Data API, стан застосунку OAuth і MCP, щоб кнопка «Оновити…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/mcp/SKILL.md` — **autopilot-mcp**: Сценарій Автопілота для одного сервера MCP: портал додає й вмикає його скриптом, а Автопілот читає результат і пояснює власнику.
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/media-engine/SKILL.md` — **autopilot-media-engine**: Як Автопілот додає в підключений проєкт GitHub модуль контенту за документом MEDIA-ENGINE.md: читає бренд, пропонує склад модуля, після згоди…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/perplexity/SKILL.md` — **autopilot-perplexity**: Повний сценарій Автопілота для Perplexity: кредити й ключ API в захищеному полі, офіційний MCP, доступ ботів, розмови від імені різних батьків,…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/project/SKILL.md` — **autopilot-project**: Як Автопілот читає підключений проєкт GitHub, пропонує маркетингові зміни й вносить підтверджені власником. Працює без браузера й без терміналу,…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/research/SKILL.md` — **autopilot-research**: Дослідження сайту підключеного проєкту: Автопілот читає код, дані розділів «Видимість» і «Ресурси» та пише докладний технічний документ, що…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/research/checks.md` — **Перевірки дослідження сайту**: Живий перелік: усе, що ми навчились перевіряти. Портал додає цей файл до завдання «Дослідити сайт» для будь-якого підключеного проєкту, тому правила…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/threads/SKILL.md` — **autopilot-threads**: Сценарій Автопілота для Threads: три профілі Pulsar Kids (UA, PL, EN) з Instagram-акаунтів продукту, а не з особистого профілю власника, профіль і…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/tiktok/SKILL.md` — **autopilot-tiktok**: Сценарій Автопілота для TikTok: спершу визначає з контексту accounts (проєкт, ринки, документи, акаунти в інших мережах і реєстр), скільки й яких…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/verify/SKILL.md` — **autopilot-verify**: Як Автопілот виконує вибрані власником сценарії перевірки в одній пошуковій системі чи AI-асистенті: ставить запит, читає відповідь, записує…
+- `wonderkids-marketing-handoff/.claude/skills/autopilot/youtube/SKILL.md` — **autopilot-youtube**: Сценарій Автопілота для YouTube: три канали Pulsar Kids (UA, PL, EN) на бренд-акаунтах Google, а не на особистому каналі власника; аудиторія «не для…
+- `wonderkids-marketing-handoff/.claude/skills/connect-project/SKILL.md` — **connect-project**: Як підключити новий зовнішній проєкт GitHub до SMM Webportal: підготовка репозиторію, токен, що портал налаштовує сам, чого не налаштовує, перевірка…
+- `wonderkids-marketing-handoff/.claude/skills/studio/SKILL.md` — **studio**: Правила студії дописів для підключеного проєкту, який не має власних скілів порталу. Портал додає їх до завдання сам.
 
 
 # Карта скілів
@@ -4328,7 +4340,7 @@ description: Повний сценарій нової рекламної кам�
 #### 0. Незмінні правила
 
 - **Нічого не вмикати.** Кампанія, група й оголошення створюються зі `status: PAUSED`. Гроші витрачаються лише після перемикача власника.
-- **Реклама веде на сайт** (`https://pulsarkids.com/<lang>/`), не в гру (`/try`): у грі немає пікселя й не буде (там грає дитина).
+- **Куди веде реклама:** кампанія на перегляди/трафік — на сайт (`https://pulsarkids.com/<lang>/`); кампанія на **ліди (реєстрації)** — прямо на реєстрацію батьків (розділ 5а). Ніколи не в гру (`/try`): у грі немає пікселя й не буде (там грає дитина).
 - **Тексти реклами** — правила з `wonderkids-marketing-handoff/projects/pulsar-kids/docs/strategy/06-meta-ads.md` і пам'яті: головне — дитина вчиться; не «займіть дитину»; без «без залежності / bez uzależnienia», «безлімітно», «без сліз/сварок», обіцянок результату, вигаданих відгуків, числа ігор, якого немає; «безкоштовно / free» — лише про пробний рівень; гра в браузері, не «застосунок».
 - **Ролик ≤ 20 с** (план 18–19 с), дві версії: 9:16 (Reels/Stories) і 4:5 (стрічка).
 - **Токен Meta ніколи не друкувати** і не просити в чат.
@@ -4403,7 +4415,7 @@ node meta-ads.mjs upload <thumb.jpg>          # → image_hash
   - `targeting_automation.advantage_audience: 0`;
   - `publisher_platforms [facebook, instagram]`, `facebook_positions [feed, story, facebook_reels, profile_feed]`, `instagram_positions [stream, story, reels, explore]`.
 - Перевірити розмір аудиторії: `M get <adset>/delivery_estimate` (Техас ≈ 310–370 тис.).
-- Коли `StartTrial` набере ~50 подій на тиждень — нова група з ціллю «Продажі/Ліди», `OFFSITE_CONVERSIONS`, `promoted_object {pixel_id: 1622060529422703, custom_event_type: START_TRIAL}`. До того — тільки перегляди сторінки.
+- Це налаштування кампанії на **трафік**. Кампанію на реєстрації будуй за розділом 5а; на оплати (`Purchase`, `StartTrial`) — лише коли їх ~50 на тиждень.
 
 **Креатив** `act_…/adcreatives` — одне оголошення, два формати за розміщенням:
 ```json
@@ -4430,6 +4442,41 @@ node meta-ads.mjs upload <thumb.jpg>          # → image_hash
 **Оголошення** `act_…/ads`: `{ name, adset_id, creative: { creative_id }, status: "PAUSED" }`. Між записами креативів/оголошень ≥ 30 с (ліміт Meta, код 613).
 
 Перевірка: `M get <ad> status,effective_status,preview_shareable_link,issues_info`. `IN_PROCESS` = Meta перевіряє, це нормально.
+
+
+#### 5а. Кампанія на ліди (реєстрації батьків)
+
+Ціль — щоб Meta показувала рекламу тим, хто **реєструється**, а не тим, хто просто клікає. Перша така кампанія: «Black Friday 27–29.11 — Leads (CompleteRegistration)» (`120253811797060257`). Тест-кейси: `pulsar-kids/docs/test-cases/parents/ad-click-attribution.md`; як це працює в коді — `pulsar-kids/docs/architecture/code-guide/analytics.md` («An ad straight to the sign-up», «The click survives the switch of browser»).
+
+**Налаштування (відмінності від розділу 5):**
+- Кампанія: `objective: OUTCOME_LEADS`, у назві `— Leads (CompleteRegistration) → sign-up —`.
+- Група: `optimization_goal: OFFSITE_CONVERSIONS`, `promoted_object: {pixel_id: "1622060529422703", custom_event_type: "COMPLETE_REGISTRATION"}`, `destination_type: WEBSITE`, `billing_event: IMPRESSIONS`, атрибуція 7 днів після кліку + 1 день після перегляду (`attribution_spec` CLICK_THROUGH 7, VIEW_THROUGH 1).
+- Посилання: `https://pulsarkids.com/parents/parent-login?signup=1&lang=<uk|en|pl>` — одразу форма реєстрації мовою ринку. Без скорочувачів і проміжних переадресацій: Meta дописує до посилання `fbclid`, і він мусить дійти до гри.
+- `url_tags` як у розділі 5, у `utm_campaign` — суфікс `_leads` (`bf2026_pl_kitchen_leads`): так джерело видно в GA4 (`campaign_details`).
+- Кнопка — `SIGN_UP`.
+- Одна група на ринок і не дробити: щоб Meta навчилась, групі потрібно ~50 реєстрацій на тиждень. На малий бюджет — одна група з 2–3 оголошеннями, без змін перші 3–4 дні.
+
+**Як реєстрація доходить до Meta (знати, щоб не зламати):**
+1. Людина клікає рекламу (зазвичай відкривається вбудований браузер Facebook/Instagram). Гра бере `fbclid` з адреси і тримає його 7 днів (`pulsar-ad-click-v1`).
+2. Гра відправляє клік в Auth0 разом із реєстрацією (`ext-fbc`). Дія Auth0 «Remember ad click» тримає його в акаунті до 7 днів (`app_metadata.fbc`). Ставить її `pulsar-kids/scripts/auth0/emails.sh actions`.
+3. Пошту часто підтверджують в іншому браузері (Safari/Chrome). Там Auth0 повертає клік у токені, і гра бере його собі.
+4. Далі правила країни: **США, Канада, Україна** — сервер одразу шле `CompleteRegistration` (Conversions API: хеш пошти + `fbc`, `event_id` = `reg-<акаунт>`, без дублів). **ЄС/ЄЕЗ/UK/CH (Польща)** — лише після «Дозволити» на смузі згоди в кабінеті; хто не дозволив, лідом у Meta не стане. Це закон (GDPR), не помилка.
+5. Пікселя на сторінці реєстрації немає, тому «Перегляди сторінки» в звіті майже нульові — це нормально. Не оптимізуй таку кампанію на `LANDING_PAGE_VIEWS`.
+
+**Перед запуском перевір:**
+- Дія Auth0 стоїть (Auth0 Dashboard → Actions → Triggers: post-login і pre-user-registration мають «Remember ad click»).
+- `M get "1622060529422703/stats?aggregation=event_source&start_time=<unix>"` — події `SERVER` приходять.
+- Пробна реєстрація за TC-ADC-002 (з `&fbclid=IwAR3xTest…` у посиланні): у Events Manager → Test events з'являється `CompleteRegistration` з `fbc`.
+
+**«Кліки є, а лідів немає» — як шукати причину:**
+1. Ліди за Meta: `M get "<campaign>/insights?date_preset=maximum&level=adset" "adset_name,spend,inline_link_clicks,actions"` → `offsite_conversion.fb_pixel_complete_registration`.
+2. Що дійшло до пікселя: `M get "1622060529422703/stats?aggregation=event&start_time=<unix>"` → `CompleteRegistration` (з сервера).
+3. Скільки акаунтів справді створено (власник / адмінка `/admin/reports`).
+- Акаунтів більше, ніж подій у пікселі → клік губиться (ЄС без згоди, або дія Auth0 не стоїть, або посилання втрачає `fbclid`).
+- Подій у пікселі більше, ніж лідів у звіті → Meta не зв'язала подію з кліком (немає `fbc`, клік старший за 7 днів, реєстрація не з реклами).
+- Звіт Meta оновлюється із затримкою до кількох годин; висновки — не раніше ніж через добу.
+
+**Тексти й креатив** — ті самі правила (розділи 0, 3). Сторінка Facebook/Instagram — свого ринку (`scripts/ads/black-friday-ads.json`: US 1408039472387465/17841471945024257, PL 1355888407616094/17841414719673903, UA 1476861398833449/17841457968193958).
 
 #### 6. Бюджет і правила зупинки (порада власнику)
 

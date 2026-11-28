@@ -1,4 +1,6 @@
 import type { AnalyticsEventName, AnalyticsParams, Tracker } from '@pulsar/analytics';
+import { AnalyticsEvent, AnalyticsParam } from '@pulsar/analytics';
+import { campaignTold, untoldCampaign } from '@/core/app/attribution';
 import { deviceId } from '@/core/app/device';
 
 /** Where the events go: our API, which forwards them to Google Analytics. */
@@ -39,10 +41,14 @@ function session(now: number): string {
  * not counted (`../docs/architecture/website-code-implementation/analytics.md`).
  */
 export function apiRelay(base: string): Tracker {
+  // Off a browser (the catalogue built in Node imports the game's modules): nothing to send from.
+  if (typeof window === 'undefined') return { name: 'google-analytics (api relay, off)', track() {} };
   const queue: Pending[] = [];
   let timer: number | undefined;
   let sessionId = '';
   let touched = false;
+  /** This page load has put the tab's source in the queue (it is forgotten only once it has left). */
+  let campaignQueued = false;
 
   const later = () => {
     timer ??= window.setTimeout(() => flush(), FLUSH_DELAY_MS);
@@ -52,7 +58,9 @@ export function apiRelay(base: string): Tracker {
     window.clearTimeout(timer);
     timer = undefined;
     while (touched && queue.length) {
-      const body = JSON.stringify({ client: deviceId(), session: sessionId, events: queue.splice(0, MAX_BATCH) });
+      const events = queue.splice(0, MAX_BATCH);
+      if (events.some((event) => event.name === AnalyticsEvent.CampaignDetails)) campaignTold();
+      const body = JSON.stringify({ client: deviceId(), session: sessionId, events });
       // Plain text: a page that is closing may still send it (`sendBeacon`), and the API reads it as JSON all the same.
       if (leaving && navigator.sendBeacon?.(base + PATH, new Blob([body], { type: 'text/plain' }))) continue;
       void fetch(base + PATH, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body, keepalive: true }).catch(() => {
@@ -78,10 +86,25 @@ export function apiRelay(base: string): Tracker {
     track(name, params) {
       const at = Date.now();
       sessionId = session(at);
+      // The source this tab was opened with goes first, once, so the session is credited to it (task 5 of the funnel).
+      const campaign = campaignQueued ? undefined : untoldCampaign();
+      if (campaign) {
+        campaignQueued = true;
+        queue.push({ name: AnalyticsEvent.CampaignDetails, params: campaignParams(campaign), at });
+      }
       queue.push({ name, params, at });
       if (!touched) return;
       if (queue.length >= MAX_BATCH) flush();
       else later();
     },
+  };
+}
+
+/** A link's labels as GA4's `campaign_details` reads them. */
+function campaignParams({ source, medium, campaign }: { source: string; medium?: string; campaign?: string }): AnalyticsParams {
+  return {
+    [AnalyticsParam.Source]: source,
+    ...(medium ? { [AnalyticsParam.Medium]: medium } : {}),
+    ...(campaign ? { [AnalyticsParam.Campaign]: campaign } : {}),
   };
 }

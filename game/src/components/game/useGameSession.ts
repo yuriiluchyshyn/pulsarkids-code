@@ -1,4 +1,6 @@
 import { useCurrency, useGameLang, useVoiceLang } from '@/core/translator';
+import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
+import { useDemo } from '@/core/app/demo';
 import { contentLangs, inLanguages, type ContentLangs } from '@/core/game/kernel/languages';
 import { DEFAULT_LANG } from '@/core/language';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -384,6 +386,10 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     const reward = replayRef.current ? 0 : current.reward;
     setEarned((e) => e + reward);
     awardArtifacts(reward);
+    const done = useGameStore.getState();
+    if (!useDemo.getState().active && done.children.find((c) => c.id === done.activeChildId)?.tasksCompleted === 0) {
+      track(AnalyticsEvent.FirstTask, { [AnalyticsParam.Game]: `${moduleId}:${subCategoryId}` });
+    }
     recordTaskComplete({ hintUsed: mistakesRef.current >= HINT_THRESHOLD });
     recordCue(mistakesRef.current === 0);
 

@@ -62,6 +62,20 @@ public class AnalyticsService {
     Thread.ofVirtual().start(() -> post(body));
   }
 
+  /** A trial of Family began (from Stripe's webhook, live only). */
+  public void trialStarted(String email, String period) {
+    if (!ready()) return;
+    Map<String, Object> body = Analytics.trialStarted(email, period);
+    Thread.ofVirtual().start(() -> post(body));
+  }
+
+  /** A paid Family ended (from Stripe's webhook, live only). */
+  public void subscriptionCancelled(String email, String period, String reason) {
+    if (!ready()) return;
+    Map<String, Object> body = Analytics.subscriptionCancelled(email, period, reason);
+    Thread.ofVirtual().start(() -> post(body));
+  }
+
   private void post(Map<String, Object> body) {
     String endpoint = setting(Vars.GA_ENDPOINT);
     String url = (endpoint == null ? COLLECT_URL : endpoint)

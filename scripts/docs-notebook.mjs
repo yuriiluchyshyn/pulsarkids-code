@@ -134,20 +134,73 @@ function cut(body, max) {
   return pieces;
 }
 
-// parts: [{ title, docs: [{ label, text, note }] }] → [text of file 1, file 2, …]
+/** Placeholder for the time the content last changed: writeAll() puts it in (kept while the version is the same). */
+export const STAMP = '{{UPDATED}}';
+const stampOf = (text) => text.match(/Оновлено: ([0-9-]+ [0-9:]+ UTC)/)?.[1] ?? null;
+const nowUtc = () => `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+
+const plain = (s) => s.replace(/<!--.*?-->/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
+
+/** A document's title and one line about it, for the navigation map. */
+function aboutDoc(text, label) {
+  let title = '';
+  let line = '';
+  const fm = text.match(/^---\n([\s\S]*?)\n---/); // a skill's frontmatter
+  if (fm) {
+    title = fm[1].match(/^name:\s*(.+)$/m)?.[1]?.trim() ?? '';
+    line = fm[1].match(/^description:\s*(.+)$/m)?.[1]?.trim() ?? '';
+  }
+  let fence = false;
+  for (const l of text.slice(fm ? fm[0].length : 0).split('\n')) {
+    if (/^\s*(```|~~~)/.test(l)) { fence = !fence; continue; }
+    if (fence || !l.trim()) continue;
+    if (/^#{1,6}\s/.test(l)) { if (!title) title = l.replace(/^#+\s*/, ''); continue; }
+    if (!line && !/^\s*(>|\||<|-{3}|\[|!\[|Feature:|Функціонал:|@)/.test(l)) line = l.replace(/^\s*[-*]\s+/, '');
+    if (title && line) break;
+  }
+  title = clip(plain(title) || path.basename(label), 90);
+  line = clip(plain(line.replace(/^['"]|['"]$/g, '')), 150);
+  return { title, line };
+}
+
+/** The navigation map: section → documents, each with its title, one line and the file (part) it is in. */
+function navMap({ sections, partOf, of, notebookTitle }) {
+  const out = [`## 🧭 Мапа навігації
+
+Як шукати: кожен документ у цьому блокноті починається заголовком \`📄 <шлях файлу>\` (рівень 2), розділи — заголовки рівня 1, власні заголовки документа опущено на два рівні (його \`#\` тут \`###\`). Знайдіть потрібний документ у мапі, потім шукайте в тексті рядок \`📄 <шлях>\`.${of > 1 ? ` «ч. N» — у якій частині («${notebookTitle}», «${notebookTitle}_2»…) лежить документ.` : ''}
+`];
+  sections.forEach((s, si) => {
+    const parts = [...new Set(s.docs.map((d) => partOf(d)))];
+    const where = of > 1 ? ` · ${parts.length > 1 ? `ч. ${parts[0]}–${parts[parts.length - 1]}` : `ч. ${parts[0]}`}` : '';
+    out.push(`\n### ${si + 1}. ${s.title} — ${s.docs.length}${where}\n`);
+    for (const d of s.docs) {
+      out.push(`- \`${d.label}\` — **${d.about.title}**${d.about.line ? `: ${d.about.line}` : ''}${parts.length > 1 ? ` · ч. ${partOf(d)}` : ''}`);
+    }
+  });
+  return out.join('\n') + '\n';
+}
+
+// parts: [{ title, docs: [{ label, text, note }] }] → [text of file 1, file 2, …] (+ .meta for the Gemini skill)
 function render({ title, intro, parts, extra = '' }) {
-  const toc = [];
   const sections = [];
+  const chunks = [];
+  let at = 0;
   for (const part of parts) {
     if (!part.docs.length) continue;
-    toc.push(`- **${part.title}** — ${part.docs.length}`);
-    sections.push(`\n\n# ${part.title}\n`);
+    const s = { title: part.title, docs: [] };
+    sections.push(s);
+    const h = `\n\n# ${part.title}\n`;
+    chunks.push(h);
+    at += h.length;
     for (const d of part.docs) {
-      toc.push(`  - \`${d.label}\``);
-      sections.push(`\n\n## 📄 ${d.label}\n\n${d.note ?? ''}${demote(d.text, 2)}\n`);
+      const c = `\n\n## 📄 ${d.label}\n\n${d.note ?? ''}${demote(d.text, 2)}\n`;
+      s.docs.push({ label: d.label, about: aboutDoc(d.text, d.label), offset: at + 2 });
+      chunks.push(c);
+      at += c.length;
     }
   }
-  const body = sections.join('');
+  const body = chunks.join('');
   const hash = createHash('sha256').update(body).digest('hex').slice(0, 12);
   const banner = '<!-- Зібрано скриптом scripts/docs-notebook.mjs. НЕ РЕДАГУВАТИ ВРУЧНУ: перезбирається перед кожним комітом. -->';
   const head = (n, of) => `${banner}
@@ -155,13 +208,21 @@ function render({ title, intro, parts, extra = '' }) {
 # Pulsar Kids — ${title}${of > 1 ? ` (частина ${n} з ${of})` : ''}
 
 ${intro}
-- Версія вмісту: \`${hash}\`.${of > 1 ? `\n- Документ розбито на ${of} файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини.` : ''}
+- Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
+- Версія вмісту: \`${hash}\` · Оновлено: ${STAMP}.${of > 1 ? `\n- Документ розбито на ${of} файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.` : ''}
+${extra}
 `;
-  const contents = `\n## Зміст\n\n${toc.join('\n')}\n${extra}`;
-  // The first file carries the contents; the room the headings take is kept out of the pieces.
-  const room = head(99, 99).length + contents.length + 200;
+  // Every file carries the whole map; its room (with the widest «ч. NN» marks) is kept out of the pieces.
+  const widest = navMap({ sections, partOf: () => 99, of: 99, notebookTitle: title });
+  const room = head(99, 99).length + widest.length + 500;
   const pieces = cut(body, PART_MAX - room);
-  return pieces.map((piece, i) => (i === 0 ? head(1, pieces.length) + contents : head(i + 1, pieces.length)) + piece + '\n');
+  const ends = [];
+  pieces.reduce((n, p) => (ends.push(n + p.length), n + p.length), 0);
+  const partOf = (d) => ends.findIndex((e) => d.offset < e) + 1;
+  const map = navMap({ sections, partOf, of: pieces.length, notebookTitle: title });
+  const out = pieces.map((piece, i) => head(i + 1, pieces.length) + '\n' + map + piece + '\n');
+  out.meta = { sections: sections.map((s) => ({ title: s.title, count: s.docs.length })), hash };
+  return out;
 }
 
 // ---------- Docs Gemini Notebook ----------
@@ -174,22 +235,29 @@ const DOC_PARTS = [
   { title: 'Архітектура: API — код', dirs: ['architecture/api-code-implementation'] },
   { title: 'Архітектура: гра — код', dirs: ['architecture/game-code-implementation'] },
   { title: 'Архітектура: сайт — код', dirs: ['architecture/website-code-implementation'] },
+  { title: 'Архітектура: гайд по коду', dirs: ['architecture/code-guide'] },
   { title: 'Ігри', dirs: ['games/implemented'], skip: ['games/implemented/ПРАВИЛА_ІГОР.md'] },
   { title: 'Бізнес-специфікації (Gherkin)', dirs: ['specs'], ext: /\.(md|feature)$/i },
   { title: 'Тест-кейси', dirs: ['test-cases'] },
   { title: 'RFC', dirs: ['rfc'] },
+  // Whatever living document no part above names (a new folder under architecture/, a new top folder): never lost.
+  { title: 'Інші документи', rest: true },
 ];
+// Top folders of docs/ that stay out of the notebook (see the head of this file).
+const OUT_OF_NOTEBOOK = new Set(['archive', 'inbox', 'future', 'env-aws-prod']);
 
-const isNotebookFile = (name) => /^(docs|skills)-gemini-notebook(_\d+)?\.md$/.test(name) || name === 'gemini-notebook.md';
+const isNotebookFile = (name) => /^(docs|skills|skill)-gemini-notebook(_\d+)?(\.changelog)?\.md$/.test(name) || name === 'gemini-notebook.md';
 
 export function buildDocs() {
   const seen = new Set();
   const data = [];
   const parts = DOC_PARTS.map((part) => {
-    const files = [
-      ...(part.files ?? []).map((f) => path.join(DOCS, f)),
-      ...(part.dirs ?? []).flatMap((d) => mdFiles(path.join(DOCS, d), { deep: part.deep !== false, ...(part.ext ? { ext: part.ext } : {}) })),
-    ].filter((p) => fs.existsSync(p));
+    const files = part.rest
+      ? mdFiles(DOCS, { ext: /\.(md|feature)$/i }).filter((p) => !OUT_OF_NOTEBOOK.has(path.relative(DOCS, p).split(path.sep)[0]))
+      : [
+          ...(part.files ?? []).map((f) => path.join(DOCS, f)),
+          ...(part.dirs ?? []).flatMap((d) => mdFiles(path.join(DOCS, d), { deep: part.deep !== false, ...(part.ext ? { ext: part.ext } : {}) })),
+        ].filter((p) => fs.existsSync(p));
     const docs = [];
     for (const p of files) {
       const r = path.relative(DOCS, p).split(path.sep).join('/');
@@ -212,7 +280,7 @@ export function buildDocs() {
 
 - Тут лише те, за чим проєкт працює зараз. Поза ним лишаються історія (\`docs/archive/\`), неопрацьовані й відкладені документи (\`docs/inbox/\`, \`docs/future/\`) і дані сервера (\`docs/env-aws-prod/\`).
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
-- Новий документ, створений у Gemini, зберігайте в папку Google Диска \`new\`: він прийде в \`docs/inbox/\`, і Claude Code його опрацює (скіл \`inbox-processor\`).`,
+- Новий документ, створений у Gemini, зберігайте в папку Google Диска \`Pulsar Kids/inbox_NotebookLM\`: він прийде в \`docs/inbox/\`, і Claude Code його опрацює (скіл \`inbox-processor\`).`,
     parts,
     extra: data.length ? `\nФайли лише з даними завдань (у блокнот не входять): ${data.map((d) => `\`docs/${d}\``).join(', ')}.\n` : '',
   });
@@ -252,9 +320,99 @@ export function buildSkills() {
 
 - Скіли — по рівнях: загальні для всіх проєктів (\`WonderKids/\`), скіли сайту й гри (\`pulsar-kids/.claude/skills/\`), маркетингу (\`wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/\`) і порталу. Шляхи нижче — від \`WonderKids/\`.
 - Сторонні скіли (встановлені \`npx skills\`, у \`.agents/skills/\`) сюди не входять: вони не наші.
-- Щоб змінити скіл, опишіть зміну в документі й покладіть його в \`new\` на Диску; скіли, що живуть в акаунті claude.ai, змінює власник там.`,
+- Щоб змінити скіл, опишіть зміну в документі й покладіть його в \`Pulsar Kids/inbox_NotebookLM\` на Диску.`,
     parts,
   });
+}
+
+// ---------- Gemini Skill: how Gemini works with the notebooks ----------
+
+// Where to look for a typical question (only rows whose document exists go in).
+const LOOKUP = [
+  ['Що таке Pulsar Kids, для кого, цілі, модель', ['product/00-business-overview.md']],
+  ['Ціни, плани, paywall, оплата Stripe', ['product/Специфікація_ Paywall, Прайсинг, Stripe Native & Java Backend.md', 'architecture/code-guide/pricing-and-stripe.md', 'architecture/api-code-implementation/billing.md']],
+  ['Правила, спільні для всіх ігор (підказки, тексти, без «не»)', ['games/implemented/ПРАВИЛА_ІГОР.md', 'architecture/code-guide/content-rules.md']],
+  ['Конкретна гра: механіка, етапи, завдання', ['games/implemented/']],
+  ['Технічне рішення (індекс усіх рішень)', ['architecture/README.md']],
+  ['Як улаштований код гри, сайту, API', ['architecture/code-guide/', 'architecture/game-code-implementation/', 'architecture/website-code-implementation/', 'architecture/api-code-implementation/']],
+  ['Точна поведінка фічі (правила, ліміти, стани)', ['specs/features/']],
+  ['Як перевірити руками', ['test-cases/']],
+  ['Великі технічні зміни з рішеннями власника', ['rfc/']],
+  ['Озвучка й голос', ['product/voice-guide.md', 'architecture/code-guide/voice.md']],
+  ['Документи ↔ Google Диск ↔ Gemini', ['architecture/docs-sync.md']],
+];
+
+export function buildGuide() {
+  const docs = buildDocs();
+  const skills = buildSkills();
+  const parts = (n, t) => (n > 1 ? `${n} частини: «${t}», ${Array.from({ length: n - 1 }, (_, i) => `«${t}_${i + 2}»`).join(', ')}` : `один файл «${t}»`);
+  const sections = (b) => b.meta.sections.map((s, i) => `   ${i + 1}. ${s.title} — ${s.count}`).join('\n');
+  const lookup = LOOKUP.map(([q, ps]) => [q, ps.filter((p) => fs.existsSync(path.join(DOCS, p)))])
+    .filter(([, ps]) => ps.length)
+    .map(([q, ps]) => `| ${q} | ${ps.map((p) => `\`docs/${p}\``).join(', ')} |`)
+    .join('\n');
+  const body = `## 1. Хто ти тут і що в джерелах
+
+Ти — помічник власника Pulsar Kids у блокноті Gemini. Pulsar Kids — навчальні ігри для дітей 4–10 років: сайт pulsarkids.com, гра (портал дитини, кабінет батьків) і API; три мови — українська, англійська, польська. Власник обговорює з тобою продукт, ігри й технічні рішення і готує нові документи, які потім реалізує Claude Code.
+
+Джерела блокнота:
+
+- **«Docs Gemini Notebook»** — уся чинна документація (${parts(docs.length, 'Docs Gemini Notebook')}). Розділи:
+${sections(docs)}
+- **«Skills Gemini Notebook»** — наші скіли: як Claude Code виконує роботу (ігри, документи, голос, інтерфейс, маркетинг) — ${parts(skills.length, 'Skills Gemini Notebook')}. Розділи:
+${sections(skills)}
+- **«Gemini Skill Pulsar Kids»** — цей документ.
+- На Диску в папці «Pulsar Kids» є ще дзеркала \`docs/\` і \`.claude/\` — кожен документ окремим файлом, зокрема історія (\`docs/archive/\`) і плани (\`docs/future/\`), яких у блокноті немає.
+
+## 2. Як знайти потрібне
+
+1. На початку кожної частини блокнота — **🧭 Мапа навігації**: розділ → документ (шлях, назва, про що) → у якій частині він лежить. Починай з неї.
+2. Кожен документ починається заголовком \`📄 <шлях файлу>\`, наприклад \`📄 docs/product/00-business-overview.md\`. Розділи — заголовки рівня 1. Власні заголовки документа опущено на два рівні, тож його «#» у блокноті — «###».
+3. Шукай за шляхом файлу, назвою гри (папки ігор названо українською: \`games/implemented/котра_година/\`) або id механіки (\`math:compare\`).
+4. Великий блокнот розбито на частини лише через розмір Google Doc: це один документ, читай частини разом.
+
+| Питання | Де шукати |
+|---|---|
+${lookup}
+
+## 3. Як відповідати
+
+- **Документи описують лише те, що вже є в коді.** Чого в них немає — того в продукті немає (або воно лише в планах, \`docs/future/\`). Не вигадуй ігор, цін, функцій чи екранів.
+- Називай шлях документа, на який спираєшся (\`docs/…\`), щоб власник і Claude Code знайшли його.
+- Документи суперечать один одному — скажи про це, назви обидва шляхи; не обирай мовчки.
+- Відповідай українською, якщо власник не просить іншої мови. Терміни й назви — як у документах.
+- Тексти для дітей — за правилами з \`docs/games/implemented/ПРАВИЛА_ІГОР.md\` і \`docs/architecture/code-guide/content-rules.md\`: жодної агресії й програшу, дитина не чує «не» / «неправильно» (неправильний вибір спершу називається: «Це X. Шукаймо далі!»).
+- Перевір версію: у заголовку кожного блокнота є «Версія вмісту» й «Оновлено». Якщо частини одного блокнота мають різні версії, джерела в Gemini оновилися не всі — попроси власника синхронізувати джерела.
+
+## 4. Як підготувати новий документ для Claude Code
+
+Документ, який власник погодив у Gemini, Claude Code реалізує (скіл \`inbox-processor\` у «Skills Gemini Notebook»). Щоб він ліг без зайвих питань:
+
+1. **Назва** — що змінюємо (\`Котра година — нові етапи\`, \`Оплата — річний план\`).
+2. **Частини.** Документ може містити кілька змін, але кожна — окремим розділом із позначкою типу й цільового документа з мапи:
+   - *Гра — нова* (нова папка \`docs/games/implemented/<гра>/\`) або *Гра — оновлення «<гра>»* (\`docs/games/implemented/<гра>/README.md\`);
+   - *Правило для всіх ігор* (\`ПРАВИЛА_ІГОР.md\`);
+   - *Технічне рішення — нове / оновлення* (\`docs/architecture/<тема>.md\`);
+   - *Баг* — що відбувається, що мало б, де (екран, гра, мова);
+   - *Продукт / ціни* — лише рішення власника.
+3. **Поведінка — сценаріями** «Дано / Коли / Тоді», як у \`docs/specs/features/*.feature\`: з них Claude Code спершу пише специфікацію й погоджує її з власником.
+4. Для гри — етапи, приклади завдань, тексти й підказки трьома мовами (uk, en, pl) або позначка, що переклад зробить Claude Code.
+5. Без коду: як це реалізувати, вирішує Claude Code за документами архітектури.
+
+Збережи готовий документ як Google Doc у папку Диска **\`Pulsar Kids/inbox_NotebookLM\`**. Звідти його копіює шлюз у \`docs/inbox/\`, Claude Code розкладає його на частини, погоджує план із власником, реалізує, а оригінал кладе в \`docs/archive/<дата>/\`. Після наступного оновлення блокнота зміни видно тут.
+
+Блокноти й дзеркала на Диску не редагуй: наступне оновлення їх перезапише. Змінити можна лише через новий документ у \`inbox_NotebookLM\`.
+`;
+  const hash = createHash('sha256').update(body).digest('hex').slice(0, 12);
+  return [`<!-- Зібрано скриптом scripts/docs-notebook.mjs. НЕ РЕДАГУВАТИ ВРУЧНУ: перезбирається перед кожним комітом. -->
+
+# Pulsar Kids — Gemini Skill: як працювати з блокнотами
+
+Інструкція для Gemini: що в джерелах блокнота, як у них шукати, як відповідати і як готувати нові документи. Прочитай її першою.
+
+- Версія вмісту: \`${hash}\` · Оновлено: ${STAMP}.
+
+${body}`];
 }
 
 // ---------- all notebooks ----------
@@ -262,6 +420,7 @@ export function buildSkills() {
 export const NOTEBOOKS = [
   { id: 'docs', title: 'Docs Gemini Notebook', dir: DOCS, base: 'docs-gemini-notebook', build: buildDocs },
   { id: 'skills', title: 'Skills Gemini Notebook', dir: path.join(ROOT, '.claude'), base: 'skills-gemini-notebook', build: buildSkills },
+  { id: 'guide', title: 'Gemini Skill Pulsar Kids', dir: DOCS, base: 'skill-gemini-notebook', build: buildGuide },
 ];
 
 /** The file of part n (1-based): docs-gemini-notebook.md, docs-gemini-notebook_2.md, … */
@@ -343,10 +502,14 @@ export function markSynced(nb, version) {
 
 export function writeAll({ check = false } = {}) {
   const out = NOTEBOOKS.map((nb) => {
-    const texts = nb.build();
-    const files = texts.map((text, i) => ({ file: partFile(nb, i + 1), title: partTitle(nb, i + 1), text }));
     const before = [];
     for (let n = 1; fs.existsSync(partFile(nb, n)); n++) before.push(fs.readFileSync(partFile(nb, n), 'utf8'));
+    // «Оновлено» — when the content last changed: kept while the version is the same, so a rebuild changes nothing.
+    const built = nb.build();
+    const same = before.length && versionOf(before[0]) === versionOf(built[0]) && stampOf(before[0]);
+    const stamp = same ? stampOf(before[0]) : nowUtc();
+    const texts = built.map((t) => t.replace(STAMP, stamp));
+    const files = texts.map((text, i) => ({ file: partFile(nb, i + 1), title: partTitle(nb, i + 1), text }));
     let changed = false;
     for (const f of files) {
       const old = fs.existsSync(f.file) ? fs.readFileSync(f.file, 'utf8') : null;

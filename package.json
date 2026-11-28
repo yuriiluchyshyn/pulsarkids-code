@@ -17,7 +17,7 @@
     "build": "npm run build --workspaces --if-present",
     "build:site": "npm run build -w @pulsar/site",
     "build:game": "npm run build -w @pulsar/game",
-    "test": "npm test --workspaces --if-present",
+    "test": "npm test --workspaces --if-present && node --test scripts/auth0/actions/*.test.mjs",
     "check:content": "npm run check:content -w @pulsar/game"
   }
 }

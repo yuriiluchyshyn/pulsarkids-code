@@ -39,6 +39,22 @@ export const AnalyticsEvent = {
   WorldOpen: 'world_open',
   /** A screen of the game was opened (its path, ids cut out). */
   PageView: 'page_view',
+  /** A parent account was made just now (`method`: auth0, email) — not a sign-in to one that was there. */
+  SignUp: 'sign_up',
+  /** A parent added a child (`children` — how many there are now). */
+  ChildCreated: 'child_created',
+  /** A child finished their very first task (`game`). */
+  FirstTask: 'first_task',
+  /** The day's limit of play ran out (`plan`), once a day a child. */
+  DailyLimitReached: 'daily_limit_reached',
+  /** The plans were shown to a parent (`reason`: mustChoose, upgrade, offer, upsell, change). */
+  PaywallView: 'paywall_view',
+  /** A parent chose a plan (`plan`: basic, family; `period`). */
+  PlanChoose: 'plan_choose',
+  /** Stripe's payment form was opened for Family (`plan`, `period`, `currency`, `value`). */
+  BeginCheckout: 'begin_checkout',
+  /** Where this session came from (`source`, `medium`, `campaign`) — GA4's own event that sets a session's source. */
+  CampaignDetails: 'campaign_details',
 } as const;
 
 export type AnalyticsEventName = (typeof AnalyticsEvent)[keyof typeof AnalyticsEvent];
@@ -68,6 +84,24 @@ export const AnalyticsParam = {
   Section: 'section',
   /** How far the page was scrolled, in %. */
   Percent: 'percent',
+  /** How a parent account was made: `auth0`, `email`. */
+  Method: 'method',
+  /** How many children the account has now. */
+  Children: 'children',
+  /** A plan's kind: `basic`, `family`. */
+  Plan: 'plan',
+  /** A plan's period: `month`, `year`. */
+  Period: 'period',
+  /** Why the plans were opened. */
+  Reason: 'reason',
+  /** A price's currency (ISO, upper case). */
+  Currency: 'currency',
+  /** A price, in whole units (49.99). */
+  Value: 'value',
+  /** A campaign's labels: `utm_source` (or the owner's link code), `utm_medium` (`link` for an owner's link), `utm_campaign`. */
+  Source: 'source',
+  Medium: 'medium',
+  Campaign: 'campaign',
 } as const;
 
 export type AnalyticsParamName = (typeof AnalyticsParam)[keyof typeof AnalyticsParam];

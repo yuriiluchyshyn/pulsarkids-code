@@ -66,4 +66,11 @@ class MetaConversionsTest {
     org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of("value", 99.0, "currency", "UAH"), event.get("custom_data"));
     org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of("em", java.util.List.of(MetaConversions.hashedEmail("mum@example.com"))), event.get("user_data"));
   }
+
+  @org.junit.jupiter.api.Test
+  void aTrialIsStartTrialOncePerSubscription() {
+    String json = Json.write(MetaConversions.startTrial("sub_42", "Mum@Example.com ", 1_800_000_000L));
+    assertTrue(json.contains("\"event_name\":\"StartTrial\"") && json.contains("\"event_id\":\"trial-sub_42\""));
+    assertFalse(json.toLowerCase().contains("mum@example.com"));
+  }
 }

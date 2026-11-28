@@ -16,8 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * Tells Meta's Conversions API that a parent account was created (`core/MetaConversions` decides what
- * and when). Off until `META_PIXEL_ID` and `META_CAPI_TOKEN` are set. Sent in the background: a sign-in
+ * Tells Meta's Conversions API that a parent account was created, a trial of Family began or an invoice was paid
+ * (`core/MetaConversions` decides what and when). Off until `META_PIXEL_ID` and `META_CAPI_TOKEN` are set. Sent in the background: a sign-in
  * never waits for Meta, and a failure is logged and forgotten.
  */
 @Slf4j
@@ -52,6 +52,13 @@ public class ConversionsService {
   public void purchased(String invoiceId, String email, long amountMinor, String currency) {
     if (invoiceId == null || !ready()) return;
     Map<String, Object> body = MetaConversions.purchase(invoiceId, email, amountMinor, currency, System.currentTimeMillis() / 1000);
+    Thread.ofVirtual().start(() -> send(body));
+  }
+
+  /** A trial of Family began: tell Meta (`StartTrial`), when the API is configured. */
+  public void trialStarted(String subscriptionId, String email) {
+    if (subscriptionId == null || !ready()) return;
+    Map<String, Object> body = MetaConversions.startTrial(subscriptionId, email, System.currentTimeMillis() / 1000);
     Thread.ofVirtual().start(() -> send(body));
   }
 

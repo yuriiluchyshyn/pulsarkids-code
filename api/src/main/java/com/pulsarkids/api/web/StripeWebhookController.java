@@ -49,7 +49,8 @@ import org.springframework.web.bind.annotation.RestController;
  * - `checkout.session.completed` — the subscription becomes the account's (`SubscriptionService`), and the consent
  *   given in the payment form is written on it (`ConsentService`);
  * - `customer.subscription.created|updated|deleted` — the account's plan follows its subscription;
- * - `invoice.paid` — a real payment is a purchase for Meta and Google Analytics.
+ * - `invoice.paid` — a real payment is a purchase for Meta and Google Analytics;
+ * - a paid Family's trial began / it ended — `trial_started` (+ Meta's `StartTrial`) / `subscription_cancelled` (`funnel`).
  *
  * Every letter about paying — the receipt, a renewal not paid, 3-D Secure, the trial ending, a refund — is Stripe's own
  *; the API sends none.
@@ -63,14 +64,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class StripeWebhookController extends ApiController {
   private static final String INVOICE_PAID = "invoice.paid";
   private static final String CHECKOUT_COMPLETED = "checkout.session.completed";
+  private static final String SUBSCRIPTION_CREATED = "customer.subscription.created";
   private static final String SUBSCRIPTION_DELETED = "customer.subscription.deleted";
-  private static final Set<String> SUBSCRIPTION_EVENTS = Set.of("customer.subscription.created", "customer.subscription.updated", "customer.subscription.paused", "customer.subscription.resumed", SUBSCRIPTION_DELETED);
+  private static final Set<String> SUBSCRIPTION_EVENTS = Set.of(SUBSCRIPTION_CREATED, "customer.subscription.updated", "customer.subscription.paused", "customer.subscription.resumed", SUBSCRIPTION_DELETED);
 
   private final AccountService accounts;
   private final ConversionsService conversions;
   private final AnalyticsService analytics;
   private final SubscriptionService subscriptions;
   private final ConsentService consents;
+  /** The subscriptions whose trial or end was already told (Stripe may send an event again): told once while the API runs. */
+  private final Set<String> told = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
   @PostMapping
   public ResponseEntity<Object> receive(@RequestBody(required = false) String payload, @RequestHeader(name = Headers.STRIPE_SIGNATURE, required = false) String signature) {
@@ -112,6 +116,7 @@ public class StripeWebhookController extends ApiController {
           int gone = accounts.deleteChildren(ended.parentId(), ended.then() == AfterCancel.NONE ? null : ended.childrenToRemove());
           log.info("[billing] Family of account {} ended ({}): {} children deleted", ended.parentId(), ended.then().wire(), gone);
         }
+        funnel(type, subscription);
       }
     } catch (StripeException err) {
       // Stripe sends the event again later: answer that it did not land.
@@ -119,6 +124,34 @@ public class StripeWebhookController extends ApiController {
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
     return ok(Json.map(Fields.RECEIVED, true));
+  }
+
+  /**
+   * The funnel's server events (`docs/specs/features/funnel-events.feature`): a trial of a paid Family began
+   * (`trial_started` for Google Analytics, `StartTrial` for Meta), or a paid Family ended (`subscription_cancelled`).
+   * Live money only; gifts (founders, codes, the owner's months) and Basic are not counted.
+   */
+  private void funnel(String type, Subscription subscription) {
+    boolean started = SUBSCRIPTION_CREATED.equals(type) && SubscriptionService.inTrial(subscription);
+    boolean ended = SUBSCRIPTION_DELETED.equals(type);
+    if (!started && !ended) return;
+    if (!told.add(type + ":" + subscription.getId())) return;
+    SubscriptionService.PaidFamily family;
+    try {
+      family = subscriptions.paidFamily(subscription);
+    } catch (StripeException | RuntimeException err) {
+      // Counting never holds up a webhook: the event is taken, only its count is lost.
+      log.warn("[billing] funnel event of {} not counted: {}", subscription.getId(), err.getMessage());
+      return;
+    }
+    if (family == null) return;
+    String email = accounts.emailOf(family.parentId());
+    if (started) {
+      analytics.trialStarted(email, family.period());
+      conversions.trialStarted(subscription.getId(), email);
+    } else {
+      analytics.subscriptionCancelled(email, family.period(), family.reason());
+    }
   }
 
   /** The event's object — also when it was written by another API version than the library's. */

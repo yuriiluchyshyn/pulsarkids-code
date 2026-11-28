@@ -27,7 +27,16 @@ public enum AnalyticsEvent implements Wire {
   GALAXY_SELECT("galaxy_select"),
   GAME_SELECT("game_select"),
   WORLD_OPEN("world_open"),
-  PAGE_VIEW("page_view");
+  PAGE_VIEW("page_view"),
+  SIGN_UP("sign_up"),
+  CHILD_CREATED("child_created"),
+  FIRST_TASK("first_task"),
+  DAILY_LIMIT_REACHED("daily_limit_reached"),
+  PAYWALL_VIEW("paywall_view"),
+  PLAN_CHOOSE("plan_choose"),
+  BEGIN_CHECKOUT("begin_checkout"),
+  /** Where the session came from (`source`, `medium`, `campaign`) — GA4's own event that sets a session's traffic source. */
+  CAMPAIGN_DETAILS("campaign_details");
 
   private final String wire;
 }

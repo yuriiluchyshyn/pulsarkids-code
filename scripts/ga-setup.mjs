@@ -6,8 +6,9 @@
 //   custom dimensions  one per detail an event carries (packages/analytics/src/events.ts
 //                      → AnalyticsParam), event-scoped, so reports can be split by game,
 //                      galaxy, portal, trial…
-//   key events         the steps of the trial game (trial_click, trial_start, trial_end,
-//                      trial_signup) — what the funnel is measured by
+//   key events         the steps that lead to money — trial_click (the site's button to the
+//                      sign-up), sign_up, begin_checkout, purchase; GA4's own lead events
+//                      (qualify_lead, close_convert_lead) are removed
 //   data retention     14 months (the longest GA4 keeps event data on the free plan)
 //
 // Run again it changes nothing that is already there. It does NOT make the property, the
@@ -38,7 +39,7 @@ if (!/^\d+$/.test(PROPERTY)) {
   process.exit(1);
 }
 
-/** The details of `AnalyticsParam` — what each is, for the person reading a report. */
+/** The details of `AnalyticsParam` — what each is, for the person reading a report. GA4 refuses punctuation (`,`, `%`…) in a name. */
 const DIMENSIONS = [
   ['lang', 'Мова', 'The language of the screen'],
   ['portal', 'Портал', 'kid (play.), parent (parents.) or dev'],
@@ -48,13 +49,22 @@ const DIMENSIONS = [
   ['galaxy', 'Галактика', 'A galaxy of games (math, geography…)'],
   ['game', 'Гра', 'A game: <galaxy>:<game>'],
   ['page_path', 'Екран гри', 'The path of a screen of the game or a page of the site'],
-  ['label', 'Натиснуто', 'What a pressed link or button on the site says'],
-  ['target', 'Куди веде', 'Where a pressed link leads: a path or another site'],
-  ['section', 'Блок сторінки', 'The part of the site page: about, games, faq, header…'],
-  ['percent', 'Прокрутка, %', 'How far the site page was scrolled: 25, 50, 75, 90'],
+  ['label', 'Clicked text', 'What a pressed link or button on the site says'],
+  ['target', 'Link target', 'Where a pressed link leads: a path or another site'],
+  ['section', 'Page section', 'The part of the site page: about, games, faq, header…'],
+  ['percent', 'Scroll percent', 'How far the site page was scrolled: 25, 50, 75, 90'],
+  ['method', 'Sign up method', 'sign_up: auth0 or email'],
+  ['children', 'Children in account', 'child_created: how many children the account has now'],
+  ['plan', 'Plan', 'basic or family'],
+  ['period', 'Plan period', 'month or year'],
+  ['reason', 'Reason', 'paywall_view: why the plans opened; subscription_cancelled: why Family ended'],
 ];
+// `currency` and `value` are GA4's own; `source`, `medium`, `campaign` of `campaign_details` set the session's source.
 
-const KEY_EVENTS = ['trial_click', 'trial_start', 'trial_end', 'trial_signup'];
+/** The steps that lead to money (docs/specs/features/funnel-events.feature). `purchase` is GA4's own and always key. */
+const KEY_EVENTS = ['trial_click', 'sign_up', 'begin_checkout', 'purchase'];
+/** Key events no longer wanted: GA4's lead-form suggestions, never sent by us. */
+const NOT_KEY_EVENTS = ['qualify_lead', 'close_convert_lead'];
 
 function token() {
   return execFileSync('gcloud', ['auth', 'application-default', 'print-access-token'], { encoding: 'utf8' }).trim();
@@ -111,7 +121,12 @@ for (const [parameterName, displayName, description] of DIMENSIONS) {
   console.log(`  + dimension ${parameterName} («${displayName}»)`);
 }
 
-const keyEvents = new Set((await list(`${property}/keyEvents`, 'keyEvents')).map((e) => e.eventName));
+const keyEventList = await list(`${property}/keyEvents`, 'keyEvents');
+const keyEvents = new Set(keyEventList.map((e) => e.eventName));
+for (const event of keyEventList.filter((e) => NOT_KEY_EVENTS.includes(e.eventName) && e.deletable !== false)) {
+  if (!DRY) await call('DELETE', event.name);
+  console.log(`  - key event ${event.eventName}`);
+}
 for (const eventName of KEY_EVENTS) {
   if (keyEvents.has(eventName)) {
     console.log(`  = key event ${eventName}`);

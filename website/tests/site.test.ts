@@ -7,8 +7,8 @@ import { ALIKE_LIMIT, GAMES_SLUG, alikeness, catalogNumbers, esc, gamesPages, tr
 import { legalText } from '../build/legal.ts';
 import { markdownToHtml } from '../build/markdown.ts';
 import { countedWords, loadDictionaries, renderGamesPage, renderLegalPage, renderPage, renderPricingPage, sitePages } from '../build/pages.ts';
-import { PRICING_SLUG } from '../build/pricing.ts';
-import { featureParts, featuresOf, yearAgainstMonths } from '@pulsar/plans';
+import { PRICING_SLUG, pricesForAssistants } from '../build/pricing.ts';
+import { featureParts, featuresOf, paidPlan, yearAgainstMonths } from '@pulsar/plans';
 import { AI_CRAWLERS, llmsTxt, robotsTxt } from '../build/seo.ts';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { LEGAL_DOCS, LEGAL_UPDATED, legalPath } from '../src/legal.ts';
@@ -395,4 +395,14 @@ test('the season (Black Friday): the month −50 %, the year −46 % against twe
     assert.ok(ticker.blackFriday.includes('{percent}%') && ticker.classic.includes('{percent}%'), `${lang}: the ribbon says the per cent`);
   }
   for (const page of [template, gamesTemplate, legalTemplate, pricingTemplate]) assert.ok(page.includes('data-promo-ticker hidden'), 'every page has the ribbon, hidden');
+});
+
+test('llms.txt tells the assistants every plan and its price in every region, Stripe’s numbers only', () => {
+  const text = pricesForAssistants(PLANS, URLS, loadDictionaries());
+  assert.match(text, /^## Prices\n/);
+  assert.match(text, /\[Prices\]\(https?:\/\/[^)]+\/pricing\/\)/);
+  for (const region of PLANS.regions) {
+    if (paidPlan(PLANS)?.prices.some((price) => price.region === region.id)) assert.match(text, new RegExp(`  - [^\\n]+: [^\\n]*a (month|year)`));
+  }
+  assert.ok(!/undefined|NaN|null|\{\w+\}/.test(text));
 });

@@ -136,12 +136,36 @@ public final class Analytics {
    * is a hash of the payer's address: no one's own id or address leaves for Google.
    */
   public static Map<String, Object> purchase(String invoiceId, String email, long amountMinor, String currency) {
-    String client = SERVER_CLIENT + Secrets.sha256Hex(email == null ? invoiceId : email.strip().toLowerCase(java.util.Locale.ROOT)).substring(0, CLIENT_HASH_LENGTH);
     Map<String, Object> params = Json.map(
         TRANSACTION_ID, invoiceId,
         VALUE, amountMinor / MINOR,
         CURRENCY, currency == null ? null : currency.toUpperCase(java.util.Locale.ROOT),
         ITEMS, List.of(Json.map(ITEM_ID, SUBSCRIPTION, ITEM_NAME, PRODUCT)));
-    return Json.map(CLIENT_ID, client, EVENTS, List.of(Json.map(NAME, PURCHASE, PARAMS, params)));
+    return serverEvent(PURCHASE, email == null ? invoiceId : email, params);
+  }
+
+  /** A trial of Family began (Stripe's `customer.subscription.created`, status `trialing`). */
+  public static final String TRIAL_STARTED = "trial_started";
+  /** A Family the family paid for has ended (Stripe's `customer.subscription.deleted`). */
+  public static final String SUBSCRIPTION_CANCELLED = "subscription_cancelled";
+  /** The plan the server's own events are about: only Family is paid for. */
+  public static final String FAMILY = "family";
+
+  /** A trial of Family, told from Stripe's webhook: the same client id as the payer's later `purchase`. */
+  public static Map<String, Object> trialStarted(String email, String period) {
+    return serverEvent(TRIAL_STARTED, email, Json.map(AnalyticsParam.PLAN.wire(), FAMILY, AnalyticsParam.PERIOD.wire(), period));
+  }
+
+  /** A paid Family that ended, and why, when the parent said (Stripe's `cancellation_details`). */
+  public static Map<String, Object> subscriptionCancelled(String email, String period, String reason) {
+    return serverEvent(SUBSCRIPTION_CANCELLED, email,
+        Json.map(AnalyticsParam.PLAN.wire(), FAMILY, AnalyticsParam.PERIOD.wire(), period, AnalyticsParam.REASON.wire(), reason));
+  }
+
+  /** One event the server tells Google of itself; the client id is a hash of `who` (the payer's address), never the address. */
+  private static Map<String, Object> serverEvent(String name, String who, Map<String, Object> params) {
+    String client = SERVER_CLIENT + Secrets.sha256Hex(who == null ? name : who.strip().toLowerCase(java.util.Locale.ROOT)).substring(0, CLIENT_HASH_LENGTH);
+    params.values().removeIf(java.util.Objects::isNull);
+    return Json.map(CLIENT_ID, client, EVENTS, List.of(Json.map(NAME, name, PARAMS, params)));
   }
 }

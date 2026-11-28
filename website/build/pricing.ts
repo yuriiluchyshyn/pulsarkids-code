@@ -1,7 +1,9 @@
 import type { Dict } from '@pulsar/i18n';
 import { TRIAL_PATH, type PublicUrls } from '@pulsar/platform';
 import { sitePath, type SiteLang } from '../src/languages.ts';
-import { pricingLd, regionOfLang, viewIn, renderPlans, say, type Catalog, type Words } from '../src/plans.ts';
+import COUNTS from '@pulsar/catalog/counts' with { type: 'json' };
+import { featuresOf, freePlan, type CatalogPlan } from '@pulsar/plans';
+import { counted, formatPrice, paidPlan, pricingLd, regionOfLang, viewIn, renderPlans, say, type Catalog, type Words } from '../src/plans.ts';
 import type { Dictionaries } from './pages.ts';
 
 /**
@@ -62,4 +64,38 @@ export function pricingPage(lang: SiteLang, urls: PublicUrls, dictionaries: Dict
   ].join('\n');
   const url = `${urls.site}/${sitePath(lang)}${PRICING_SLUG}`;
   return { title, description, body, ld: pricingLd(catalog, lang, url, urls.site, title, description) };
+}
+
+/** The regions' names for the assistants (`llms.txt` is in English). */
+const REGION_NAMES: Record<string, string> = { US: 'United States', CA: 'Canada', EU: 'European Union', PL: 'Poland', UA: 'Ukraine' };
+
+/**
+ * The plans and their prices in every region, for `llms.txt` — so an assistant asked «how much does Pulsar Kids cost»
+ * answers with the real numbers. Everything is Stripe's, read by the build; a season's discount is not told (it ends
+ * before the next build would say so). In English, as `llms.txt` is.
+ */
+export function pricesForAssistants(catalog: Catalog, urls: PublicUrls, dictionaries: Dictionaries): string {
+  const lang = 'en';
+  const words = dictionaries[lang].pricing as Words;
+  const free = freePlan(catalog);
+  const paid = paidPlan(catalog);
+  // The same lines as the page of prices: the numbers of games filled in, and Family without what Basic already says.
+  const of = COUNTS.en;
+  const lines_ = (plan: CatalogPlan, base?: CatalogPlan): string =>
+    featuresOf(plan, lang, base, { games: counted(words, 'games', of.games, lang), topics: counted(words, 'topics', of.topics, lang) }).join('; ');
+  const lines = ['## Prices', '', `- [Prices](${urls.site}/${sitePath('en')}${PRICING_SLUG}): the plans and the price in your country.`];
+  if (free) lines.push(`- **${free.name[lang] ?? free.id}**: free, no card. ${lines_(free)}.`);
+  if (paid) {
+    const facts = [paid.facts.trialDays ? `${paid.facts.trialDays}-day free trial` : null, paid.facts.childrenIncluded ? `${paid.facts.childrenIncluded} children included` : null].filter(Boolean);
+    lines.push(`- **${paid.name[lang] ?? paid.id}**: a subscription${facts.length ? ` (${facts.join(', ')})` : ''}, cancel any time. Everything in ${free?.name[lang] ?? 'Basic'}, plus: ${lines_(paid, free)}.`);
+    for (const region of catalog.regions) {
+      const month = paid.prices.find((price) => price.region === region.id && price.period === 'month');
+      const year = paid.prices.find((price) => price.region === region.id && price.period === 'year');
+      const parts = [month && `${formatPrice(month.amount, month.currency, lang)} a month`, year && `${formatPrice(year.amount, year.currency, lang)} a year`].filter(Boolean);
+      if (!parts.length) continue;
+      const tax = (month ?? year)?.taxIncluded === false ? ' (plus sales tax where it applies)' : '';
+      lines.push(`  - ${REGION_NAMES[region.id] ?? region.id}: ${parts.join(' or ')}${tax}`);
+    }
+  }
+  return `${lines.join('\n')}\n`;
 }

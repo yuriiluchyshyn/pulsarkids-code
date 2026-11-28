@@ -26,6 +26,8 @@ import lombok.NoArgsConstructor;
 public final class MetaConversions {
   public static final String COMPLETE_REGISTRATION = "CompleteRegistration";
   public static final String PURCHASE = "Purchase";
+  public static final String START_TRIAL = "StartTrial";
+  private static final String TRIAL_PREFIX = "trial-";
   private static final String PURCHASE_PREFIX = "pay-";
   private static final String CUSTOM_DATA = "custom_data";
   private static final String VALUE = "value";
@@ -117,6 +119,19 @@ public final class MetaConversions {
     event.put(ACTION_SOURCE, WEBSITE);
     event.put(USER_DATA, user);
     event.put(CUSTOM_DATA, Json.map(VALUE, amountMinor / MINOR, CURRENCY, currency == null ? null : currency.toUpperCase(java.util.Locale.ROOT)));
+    return Json.map(DATA, List.of(event));
+  }
+
+  /** A trial of Family (`StartTrial`); `event_id` `trial-<subscription>`, so a webhook sent twice counts once. */
+  public static Map<String, Object> startTrial(String subscriptionId, String email, long epochSeconds) {
+    Map<String, Object> user = new LinkedHashMap<>();
+    if (email != null && !email.isBlank()) user.put(EM, List.of(hashedEmail(email)));
+    Map<String, Object> event = new LinkedHashMap<>();
+    event.put(EVENT_NAME, START_TRIAL);
+    event.put(EVENT_TIME, epochSeconds);
+    event.put(EVENT_ID, TRIAL_PREFIX + subscriptionId);
+    event.put(ACTION_SOURCE, WEBSITE);
+    event.put(USER_DATA, user);
     return Json.map(DATA, List.of(event));
   }
 }

@@ -5,6 +5,7 @@ import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
 import { SIGNUP_PARAM } from '@pulsar/platform';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { portalUrl } from '@/core/app/portal';
+import { adClickForAuth0, keepAccountAdClick } from '@/core/app/adClick';
 import { AUTH0_CLIENT_ID, AUTH0_DOMAIN, auth0LoggingOut, auth0Logout, auth0ReturnUrl } from '@/core/account/auth/auth0';
 import styles from './LoginPage.module.css';
 
@@ -33,6 +34,8 @@ const WAITING_KEY = 'pk.auth0.waitingUntil';
 const VERIFIED_PARAM = 'verified';
 /** The ID token's claim of the sign-up's language (`scripts/auth0/actions/remember-lang.js`, `Fields.LANG_CLAIM` of the API). */
 const LANG_CLAIM = 'https://pulsarkids.com/lang';
+/** The ID token's claim of a Meta ad's click kept with the account (`scripts/auth0/actions/remember-ad-click.js`). */
+const AD_CLICK_CLAIM = 'https://pulsarkids.com/fbc';
 const WAITING_MS = RECHECK_MS * RECHECK_LIMIT;
 
 function waitingUntil(): number {
@@ -123,8 +126,11 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
       // The language the parent signed up in (the Action `remember-lang.js` puts it in the ID token): a device that has
       // chosen none — a phone the confirmation was opened on — takes it, so the login and the cabinet speak it too.
       // Auth0's «email confirmed» button cannot carry it: its address is one for everyone, and the Free plan has no page template.
-      const signedUpIn = (await getIdTokenClaims())?.[LANG_CLAIM];
+      const claims = await getIdTokenClaims();
+      const signedUpIn = claims?.[LANG_CLAIM];
       if (isLang(signedUpIn) && !useDeviceLang.getState().chosen) useDeviceLang.getState().choose(signedUpIn);
+      // The ad's click comes back the same way to a browser that never saw the ad: the cabinet then settles it as its own.
+      keepAccountAdClick(claims?.[AD_CLICK_CLAIM]);
       const held = await tokens();
       setRefused(await loginWithAuth0(held?.idToken ?? '', held?.accessToken));
     })();
@@ -139,8 +145,13 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
     // Auth0 opens in the language of this page; going there is choosing it — so the page that greets the parent on the
     // way back (the «confirm your email» box, the cabinet) speaks it too, not the browser's.
     if (!useDeviceLang.getState().chosen) useDeviceLang.getState().choose(pageLang);
+    // `ext-fbc`: the click of a Meta ad that brought them, kept by Auth0 with the new account (`adClick.ts`).
+    const fbc = adClickForAuth0();
     void loginWithRedirect({
-      authorizationParams: signup ? { screen_hint: 'signup' } : reuse ? { prompt: undefined } : undefined,
+      authorizationParams: {
+        ...(signup ? { screen_hint: 'signup' } : reuse ? { prompt: undefined } : {}),
+        ...(fbc ? { 'ext-fbc': fbc } : {}),
+      },
       openUrl: (url) => window.location.replace(url),
     });
   };

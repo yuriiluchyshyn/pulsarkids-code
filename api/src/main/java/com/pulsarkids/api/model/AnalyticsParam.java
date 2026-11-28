@@ -24,7 +24,23 @@ public enum AnalyticsParam implements Wire {
   LABEL("label"),
   TARGET("target"),
   SECTION("section"),
-  PERCENT("percent");
+  PERCENT("percent"),
+  /** How a parent account was made: `auth0`, `email`. */
+  METHOD("method"),
+  /** How many children the account has now. */
+  CHILDREN("children"),
+  /** A plan's kind: `basic`, `family`. */
+  PLAN("plan"),
+  /** A plan's period: `month`, `year`. */
+  PERIOD("period"),
+  /** Why the plans were opened (`mustChoose`, `upgrade`…). */
+  REASON("reason"),
+  CURRENCY("currency"),
+  VALUE("value"),
+  /** A campaign's labels (`utm_source`, `utm_medium`, `utm_campaign` or the owner's `?l=`). */
+  SOURCE("source"),
+  MEDIUM("medium"),
+  CAMPAIGN("campaign");
 
   private final String wire;
 }

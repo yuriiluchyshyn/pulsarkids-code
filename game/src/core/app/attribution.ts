@@ -17,7 +17,37 @@ export type { SignupSource };
 /** Called once at start-up, before anything strips the query string. */
 export function rememberSource(): void {
   const found = sourceOfQuery(window.location.search);
-  if (found) saveSource(found);
+  if (!found) return;
+  saveSource(found);
+  try {
+    sessionStorage.setItem(CAMPAIGN_KEY, JSON.stringify(found));
+  } catch {
+    /* private mode: the session goes uncredited */
+  }
+}
+
+/**
+ * The source of the link that opened this tab, until Google Analytics has been told it (`campaign_details` — GA4's own
+ * event that gives a session its source). Kept in the tab (`sessionStorage`), so it survives the trip to Auth0 and back
+ * and stays with the session it began; a later visit with no labels is told nothing — never an old source.
+ */
+const CAMPAIGN_KEY = 'pulsar-analytics-campaign-v1';
+
+export function untoldCampaign(): SignupSource | undefined {
+  try {
+    const raw = sessionStorage.getItem(CAMPAIGN_KEY);
+    return raw ? (JSON.parse(raw) as SignupSource) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function campaignTold(): void {
+  try {
+    sessionStorage.removeItem(CAMPAIGN_KEY);
+  } catch {
+    /* nothing kept */
+  }
 }
 
 export const signupSource = (): SignupSource | undefined => readSource();

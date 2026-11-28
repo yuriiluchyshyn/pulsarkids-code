@@ -5,6 +5,7 @@
  * the plans and prices are Stripe's (`GET /api/billing/plans`).
  */
 import { create } from 'zustand';
+import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import type { Catalog, View } from '@pulsar/plans';
 import { billingApi, type PlanState } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -78,6 +79,7 @@ export const usePlan = create<PlanStore>((set, get) => ({
   setState: (state) => set({ state }),
   open: (paywall) => {
     set({ paywall });
+    if (paywall.step === 'plans' || paywall.step === 'checkout') track(AnalyticsEvent.PaywallView, { [AnalyticsParam.Reason]: paywall.reason });
     const token = useAuthStore.getState().token;
     // The plans the window shows are today's: read anew in the background while it opens.
     void billingApi.plans(token).then((catalog) => set({ catalog }), () => undefined);

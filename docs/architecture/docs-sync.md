@@ -3,6 +3,9 @@
 Навіщо: власник працює з документацією в блокноті Gemini і там же створює нові документи (архітектура, ігри, продукт). Тож:
 
 - **Два зібрані джерела для блокнота Gemini.** `docs/docs-gemini-notebook.md` («Docs Gemini Notebook») — уся чинна документація проєкту; `.claude/skills-gemini-notebook.md` («Skills Gemini Notebook») — усі наші скіли, тобто як Claude Code робить роботу. На Диску кожен файл лежить окремим Google Doc.
+- **Третє джерело — «Gemini Skill Pulsar Kids»** (`docs/skill-gemini-notebook.md`): інструкція для Gemini — що в джерелах, як шукати (мапа, заголовки `📄 <шлях>`), як відповідати і як готувати новий документ для `inbox_NotebookLM`. Збирається тим самим скриптом, список розділів і частин у ньому — з поточних блокнотів.
+- **Мапа навігації.** На початку кожної частини блокнота — «🧭 Мапа навігації»: розділ → документ (шлях, назва, перший рядок) → у якій частині він лежить; та сама мапа в усіх частинах. У заголовку — «Версія вмісту» і «Оновлено» (час, коли вміст востаннє змінився; при перезбиранні без змін не рухається).
+- **Нічого не губиться.** Документ із папки, якої немає в списку розділів (нова підпапка `architecture/`, нова папка в `docs/`), потрапляє в розділ «Інші документи»; поза блокнотом лише `archive/`, `inbox/`, `future/`, `env-aws-prod/`. (До 2026-11-28 `architecture/code-guide/` у блокнот не потрапляв.)
 - **Розбиття на частини.** Якщо блокнот не вміщається в один Google Doc (понад 900 тис. символів; Google Doc тримає близько 1 млн), скрипт продовжує його у файлах `_2`, `_3`…: `docs-gemini-notebook_2.md` → Google Doc «Docs Gemini Notebook_2». Ріже між розділами або між документами, а не посеред документа. У кожній частині є свій заголовок («частина 2 з 2»), зайві частини видаляються. До блокнота Gemini треба підключити всі частини.
 - **Дзеркала `docs/` і `.claude/`.** Уся документація проєкту (разом з історією й планами) лежить копією на Диску, щоб Gemini міг відкрити будь-який документ окремо.
 - **Gemini → `docs/inbox/`.** Документ, який власник затвердив у Gemini, зберігається в папку Диска `inbox`. Скрипт забирає його в `docs/inbox/`, а далі все йде звичним процесом `inbox-processor` (розкладання → approve → імплементація → `docs/archive/<дата>/`).
@@ -15,6 +18,7 @@
 |---|---|---|
 | `Docs Gemini Notebook` (+ `_2`, `_3`…) | Зібрана чинна документація | `docs/docs-gemini-notebook.md` (+ `_2.md`…) |
 | `Skills Gemini Notebook` (+ `_2`…) | Зібрані наші скіли | `.claude/skills-gemini-notebook.md` (+ `_2.md`…) |
+| `Gemini Skill Pulsar Kids` | Інструкція для Gemini: як працювати з блокнотами | `docs/skill-gemini-notebook.md` |
 | `docs/` | Дзеркало `docs/`: `.md` (як Google Doc) і `.svg`, разом з `archive/` і `future/` | без `env-aws-prod/` (IP, номери акаунтів), `inbox/`, файлів блокнотів і службових папок (`.venv`, `node_modules`) |
 | `.claude/` | Дзеркало `pulsar-kids/.claude/`: скіли проєкту (`.md` як Google Doc, `.json`, `.txt`) | без файлу Skills Gemini Notebook (він окремим Google Doc) |
 | `inbox_NotebookLM/` (+ `taken/`) | Спільна вхідна папка другого акаунта (NotebookLM, Gemini) | шлюз копіює звідси в `inbox/` (розділ нижче) |
@@ -118,7 +122,7 @@ NotebookLM і Gemini працюють під **другим** акаунтом. 
 3. `node scripts/docs-sync.mjs login` — увійти акаунтом, який має право редагувати папку «Pulsar Kids».
 4. Якщо Gemini під іншим акаунтом: `node scripts/docs-sync.mjs share <email>`.
 5. `node scripts/docs-sync.mjs push` — перше заливання.
-6. У блокноті Gemini додати джерела → Google Диск → «Pulsar Kids» → `Docs Gemini Notebook` і `Skills Gemini Notebook` (з усіма частинами `_2`…). Нові документи з Gemini зберігати в `inbox/`.
+6. У блокноті Gemini додати джерела → Google Диск → «Pulsar Kids» → `Gemini Skill Pulsar Kids`, `Docs Gemini Notebook` і `Skills Gemini Notebook` (з усіма частинами `_2`…). Нові документи з Gemini зберігати в `inbox_NotebookLM/`.
 
 ## Обмеження
 

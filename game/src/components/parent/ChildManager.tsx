@@ -1,4 +1,5 @@
 import { useLang, useT } from '@/core/translator';
+import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { useEffect, useRef, useState } from 'react';
 import {
   useGameStore,
@@ -203,6 +204,7 @@ export function ChildManager({
     try {
       // A new child is saved while the parent waits (the profile must exist before its game opens).
       await blocking(saveState(token));
+      track(AnalyticsEvent.ChildCreated, { [AnalyticsParam.Children]: useGameStore.getState().children.length });
       onCreated?.();
       setAdding(false);
     } catch (err) {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import type { StripeCheckoutElementsSdk, StripeCheckoutLoadActionsSuccess, StripeCheckoutSession } from '@stripe/stripe-js';
-import { afterCoupon, featureParts, featuresOf, formatPrice, paidPlan, planName, type Catalog, type View } from '@pulsar/plans';
+import { afterCoupon, featureParts, featuresOf, formatPrice, paidPlan, planName, totalOf, type Catalog, type View } from '@pulsar/plans';
 import { LEGAL_UPDATED, legalUrl } from '@pulsar/platform';
 import { siteOrigin } from '@/core/app/portal';
 import { blocking } from '@/core/app/busy';
@@ -95,6 +96,12 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
       const started = await begun.current;
       if (gone) return;
       if (started.gift) return onGift();
+      const total = totalOf(catalog, view);
+      track(AnalyticsEvent.BeginCheckout, {
+        [AnalyticsParam.Plan]: 'family',
+        [AnalyticsParam.Period]: view.period,
+        ...(total ? { [AnalyticsParam.Currency]: total.currency.toUpperCase(), [AnalyticsParam.Value]: total.amount / 100 } : {}),
+      });
       sessionId.current = started.sessionId ?? null;
       setIntro(Boolean(started.intro));
       const { loadStripe } = await stripeModule();

@@ -1,6 +1,6 @@
 # Аналітика: що рахується і куди йде
 
-Станом на 2026-11-17 (додано кліки, прокрутку й блоки сайту).
+Станом на 2026-11-27 (додано події воронки продажів і джерело сесії гри — `docs/specs/features/funnel-events.feature`).
 
 ## Як це влаштовано
 
@@ -45,7 +45,21 @@
 | `game_select` | гра | відкрито гру | `galaxy`, `game` |
 | `world_open` | гра | відкрито «Мій світ» (планети) | — |
 | `page_view` | гра | будь-який екран гри | `page_path` |
+| `sign_up` | гра | створено НОВИЙ акаунт батьків (відповідь входу `created: true`; вхід у наявний — ні) | `method` (`auth0`, `email`) |
+| `child_created` | гра | батьки додали дитину й профіль збережено | `children` (скільки дітей тепер) |
+| `first_task` | гра | дитина виконала своє перше завдання (лічильник дитини був 0; не в пробній) | `game` |
+| `daily_limit_reached` | гра | скінчилась денна межа (не межа сеансу), раз на день для дитини на пристрої | `plan` (`basic`, `family`) |
+| `paywall_view` | гра | відкрито плани чи оплату (`usePlan.open`) | `reason` (`mustChoose`, `upgrade`, `offer`, `upsell`, `change`) |
+| `plan_choose` | гра | обрано план | `plan`, `period` (для Family) |
+| `begin_checkout` | гра | відкрито форму оплати Stripe для Family | `plan`, `period`, `currency`, `value` (повна ціна без знижок) |
+| `campaign_details` | гра | перша подія сесії вкладки, відкритої з utm чи `?l=`: дає сесії GA4 її джерело | `source`, `medium`, `campaign` |
+| `trial_started` | API | Stripe: нова підписка Family зі статусом `trialing` (лише бойовий режим, не подарунок) — `AnalyticsService.trialStarted`; Meta отримує `StartTrial` (`trial-<підписка>`) | `plan`, `period`; `client_id` — хеш адреси, як у `purchase` |
+| `subscription_cancelled` | API | Stripe: оплачувана Family завершилась (`customer.subscription.deleted`, лише бойовий, не подарунок) | `plan`, `period`, `reason` (якщо батьки назвали) |
 | `purchase` | API | Stripe повідомив про оплачений рахунок (`invoice.paid`, лише бойовий режим) — шле сервер (`AnalyticsService.purchased`, Measurement Protocol), тож подія не губиться, коли платник закрив вкладку | `transaction_id` (рахунок Stripe — подвійні не рахуються), `value`, `currency`, `items` (`subscription`); `client_id` — хеш адреси, без самої адреси |
+
+**Джерело сесії гри (`campaign_details`).** Раніше події гри приходили в GA4 без джерела («(not set)», 226 сесій за листопад): utm лишались на сайті. Тепер `rememberSource()` (`core/app/attribution.ts`) кладе мітки адреси, з якою відкрито вкладку (`utm_source/medium/campaign` або посилання власника `?l=` → `source` = код, `medium` = `link`), у `sessionStorage`, а `apiRelay` ставить `campaign_details` першою подією сесії й забуває мітки, щойно вона пішла. Вони переживають перехід на Auth0 і назад (та сама вкладка й сесія), але не переходять на пізніший візит без міток. Подія `sign_up` тієї сесії лягає на це джерело.
+
+**«Відкрито форму реєстрації» окремо не рахується:** сторінка входу одразу веде на Auth0, а гра без дотику людини нічого не шле (нижче). Цей крок видно з `trial_click` сайту.
 
 **Гра рахує лише людей.** `apiRelay.ts` тримає події в черзі до першого дотику, кліку чи клавіші. Сторінка, яку відкрили й закрили, нічого не торкнувшись, не рахується: так скрипти у справжньому браузері не потрапляють у звіти. Наслідок для воронки: `trial_start` тепер означає «почав і торкнувся». API приймає зі своєї адреси до 120 запитів на хвилину (`AnalyticsService`), а Caddy відповідає 404 на адреси Auth0 `/u/*`. З 22.10 до деплою цього виправлення звіти GA4 засмічені такими сесіями (2026-10-30: близько 270 тис.). Для того періоду дивитись лише сегмент із `customEvent:page_path`, що не починається з `/u/`, і країну не США, або брати Search Console.
 
@@ -61,7 +75,7 @@
 2. **Потік даних.** Платформа «Веб» → URL `pulsarkids.com`, назва `pulsarkids.com`. Скопіювати **Measurement ID** (`G-…`). «Розширене вимірювання» можна лишити.
 3. **Секрет Measurement Protocol.** У цьому ж потоці → «Секретні ключі API Measurement Protocol» → прийняти умови → «Створити» → назва `pulsar-api` → скопіювати **значення секрету**.
 4. **Приватність.** Адміністратор → Збирання даних → **Сигнали Google — вимкнено**. Адміністратор → «Персоналізація реклами» → вимкнути для всіх регіонів.
-5. **Виміри, ключові події, зберігання 14 міс.** Скрипт `../scripts/ga-setup.mjs` (див. його шапку про `gcloud auth application-default login`): `GA_PROPERTY_ID=<номер ресурсу> node scripts/ga-setup.mjs`. Або руками: Адміністратор → Спеціальні визначення → вимір події для кожного з `lang, portal, trial, via, link, galaxy, game, page_path`; Ключові події → `trial_click, trial_start, trial_end, trial_signup`; Зберігання даних → 14 місяців.
+5. **Виміри, ключові події, зберігання 14 міс.** Скрипт `../scripts/ga-setup.mjs` (див. його шапку про `gcloud auth application-default login`): `GA_PROPERTY_ID=<номер ресурсу> node scripts/ga-setup.mjs`. Або руками: Адміністратор → Спеціальні визначення → вимір події для кожного параметра (`DIMENSIONS` у скрипті: від `lang` до `reason`); Ключові події → `trial_click, sign_up, begin_checkout, purchase` (`qualify_lead`, `close_convert_lead` скрипт прибирає); Зберігання даних → 14 місяців.
 6. **API (гра).** У Vercel-проєкті `pulsarkids-api` → Environment Variables (Production): `GA_MEASUREMENT_ID=G-…`, `GA_API_SECRET=…` → redeploy API.
 7. **Сайт.** `GA_MEASUREMENT_ID` у `website/src/consent.ts` (публічний, як id пікселя) → деплой сайту.
 8. **Перевірка.** GA → Звіти → «У реальному часі»: відкрити `pulsarkids.com/play/try` і сайт (погодитися на cookie). Поки щось не так, локально в `game/.env.local` можна поставити `GA_ENDPOINT=https://www.google-analytics.com/debug/mp/collect`. Тоді Google перевіряє payload і нічого не рахує.

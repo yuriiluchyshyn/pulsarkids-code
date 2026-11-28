@@ -130,6 +130,7 @@ public class SubscriptionService implements PlanPerks {
   private static final String EXPAND_LIST_PROMO_COUPON = "data.promotion.coupon";
   private static final String EXPAND_DISCOUNT_COUPON = "data.discounts.source.coupon";
   private static final String EXPAND_DISCOUNT_CODE = "data.discounts.promotion_code";
+  private static final String EXPAND_ONE_DISCOUNT_COUPON = "discounts.source.coupon";
   private static final String INTEGRATION = "pulsar_family_";
   private static final String EXPAND_LATEST_INVOICE = "latest_invoice";
   /** How long the moment a quote was worked out at may be used for the charge. */
@@ -440,6 +441,37 @@ public class SubscriptionService implements PlanPerks {
       return null;
     }
     return new Ended(parent, then, idsOf(meta.get(META_REMOVE_CHILDREN)));
+  }
+
+  /** A subscription in its trial (Stripe's status `trialing`). */
+  public static boolean inTrial(Subscription subscription) {
+    return TRIALING.equals(subscription.getStatus());
+  }
+
+  /** A Family a family pays for, as the funnel's server events count it: whose, which period, why it ended (if it did). */
+  public record PaidFamily(int parentId, String period, String reason) {}
+
+  /**
+   * A live Family the family pays for — not Basic, not a gift (a coupon 100 % off: a founder's or a code's; the owner's
+   * months) — or null. Read for the funnel's events from Stripe's webhook (`trial_started`, `subscription_cancelled`);
+   * the webhook's copy carries no coupons, so Stripe is asked for them.
+   */
+  public PaidFamily paidFamily(Subscription event) throws StripeException {
+    if (event == null || !Boolean.TRUE.equals(event.getLivemode()) || event.getMetadata() == null || giftMonths(event)) return null;
+    Integer parent = whole(event.getMetadata().get(META_PARENT));
+    if (parent == null) return null;
+    SubscriptionItem item = paidItem(event, billing.catalog(BillingMode.LIVE));
+    if (item == null) return null;
+    Subscription full = billing.client(BillingMode.LIVE).v1().subscriptions().retrieve(event.getId(),
+        SubscriptionRetrieveParams.builder().addExpand(EXPAND_ONE_DISCOUNT_COUPON).build());
+    for (Discount discount : full.getDiscountObjects() == null ? List.<Discount>of() : full.getDiscountObjects()) {
+      Coupon coupon = discount.getSource() == null ? null : discount.getSource().getCouponObject();
+      if (coupon != null && Plans.fullDiscount(coupon.getPercentOff())) return null;
+    }
+    String period = item.getPrice().getRecurring() == null ? null : item.getPrice().getRecurring().getInterval();
+    Subscription.CancellationDetails why = event.getCancellationDetails();
+    String reason = why == null ? null : why.getFeedback() != null ? why.getFeedback() : why.getReason();
+    return new PaidFamily(parent, period, reason);
   }
 
   /** Whether the subscription that ended last was ended by cancelling the plan with nothing after it (`META_AFTER_CANCEL`). */

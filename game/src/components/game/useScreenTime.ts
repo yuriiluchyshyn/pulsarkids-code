@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { api, type SessionView } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useLimits } from '@/core/account/billing/useLimits';
@@ -58,6 +59,8 @@ export function useScreenTime(active: boolean): ScreenTimeStatus {
   const childId = useGameStore((s) => s.activeChildId);
   // The trial game's guest has no play time on the server, even on a signed-in device.
   const signedIn = useAuthStore((s) => s.token);
+  /** The day's limit, not the session, is what is running out (for counting `daily_limit_reached`). */
+  const dailyLimitedRef = useRef(false);
   const trial = useDemo((s) => s.active);
   const token = trial ? null : signedIn;
 
@@ -128,6 +131,7 @@ export function useScreenTime(active: boolean): ScreenTimeStatus {
 
   const endSession = useCallback(() => {
     runningRef.current = false;
+    if (dailyLimitedRef.current && childId) dailyLimitReached(childId);
     enterCooldown();
     if (token && childId) api.sessionHeartbeat(token, childId, 'depleted').then(apply).catch(() => {});
   }, [token, childId, enterCooldown, apply]);
@@ -138,11 +142,13 @@ export function useScreenTime(active: boolean): ScreenTimeStatus {
     return () => window.clearInterval(id);
   }, []);
 
-  const { fuelPct, inCooldown, cooldownRemainingSec, sessionActive } = computeScreenTime(
+  const { fuelPct, inCooldown, cooldownRemainingSec, sessionActive, dailyLimited } = computeScreenTime(
     timeControl,
     screenTime,
     now,
   );
+
+  dailyLimitedRef.current = dailyLimited;
 
   // Only "depleted" while actively playing a live session that just ran dry.
   const depleted = active && !inCooldown && sessionActive && fuelPct <= 0;
@@ -170,4 +176,22 @@ export function useScreenTime(active: boolean): ScreenTimeStatus {
   }, [waiting, token, childId, apply]);
 
   return { fuelPct, depleted, inCooldown, cooldownRemainingSec, ready: !inCooldown, synced, endSession };
+}
+
+/**
+ * The day's limit ran out — the moment parents decide whether to pay (the funnel's `daily_limit_reached`). Counted
+ * once a day for each child on this device; `plan` from the limits the save told (Basic's clock runs while the child's
+ * account is open).
+ */
+function dailyLimitReached(childId: string): void {
+  const key = `pulsar-limit-told-v1:${childId}`;
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    if (localStorage.getItem(key) === today) return;
+    localStorage.setItem(key, today);
+  } catch {
+    /* private mode: counted, perhaps twice */
+  }
+  const limits = useLimits.getState().limits;
+  track(AnalyticsEvent.DailyLimitReached, limits ? { [AnalyticsParam.Plan]: limits.openClock ? 'basic' : 'family' } : {});
 }

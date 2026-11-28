@@ -1,4 +1,5 @@
 import { tApp, useDeviceLang, type AppKey } from '@/core/translator';
+import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { getPortal } from '@/core/app/portal';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -109,9 +110,10 @@ export const useAuthStore = create<AuthState>()(
       login: async (email, create = false) => {
         set({ pending: true, error: null });
         try {
-          const { token, user } = await api.login(email, create, signupSource(), metaIds(), pendingPromo(), pendingRef(), pendingOffer()?.promo ?? null);
+          const { token, user, created } = await api.login(email, create, signupSource(), metaIds(), pendingPromo(), pendingRef(), pendingOffer()?.promo ?? null);
           dropPromo();
           dropRef();
+          if (created) track(AnalyticsEvent.SignUp, { [AnalyticsParam.Method]: 'email' });
           // Parent session → no child auto-selected.
           startSession(user.id);
           set({ token, user, childId: null, since: Date.now(), pending: false, error: null });
@@ -139,9 +141,10 @@ export const useAuthStore = create<AuthState>()(
       loginWithAuth0: async (idToken, accessToken) => {
         set({ pending: true, error: null });
         try {
-          const { token, user } = await api.auth0Login(idToken, signupSource(), metaIds(), pendingPromo(), pendingRef(), accessToken, pendingOffer()?.promo ?? null);
+          const { token, user, created } = await api.auth0Login(idToken, signupSource(), metaIds(), pendingPromo(), pendingRef(), accessToken, pendingOffer()?.promo ?? null);
           dropPromo();
           dropRef();
+          if (created) track(AnalyticsEvent.SignUp, { [AnalyticsParam.Method]: 'auth0' });
           startSession(user.id);
           set({ token, user: { ...user, provider: auth0Provider(idToken) }, childId: null, since: Date.now(), pending: false, error: null });
           return null;

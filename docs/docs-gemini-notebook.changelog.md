@@ -6,6 +6,11 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-28 15:29 | `90d56ac99bc4` | +1: `test-cases/parents/ad-click-attribution.md`; змінено 1: `architecture/code-guide/analytics.md` | ✓ 2026-11-28 15:32 |
+| 2026-11-28 14:41 | `077406295d54` | змінено 1: `architecture/docs-sync.md` | ✓ 2026-11-28 14:43 |
+| 2026-11-28 14:41 | `565c886ee927` | лише оформлення | — |
+| 2026-11-28 14:41 | `565c886ee927` | +36: `architecture/code-guide/account-sources.md`, `architecture/code-guide/accounts.md`, `architecture/code-guide/admin-area.md`, `architecture/code-guide/analytics.md`, `architecture/code-guide/api.md` та ще 31; змінено 2: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/worksheets-gate.md` | — |
+| 2026-11-27 20:38 | `fa2e9a437898` | +2: `specs/features/funnel-events.feature`, `test-cases/parents/funnel-events.md`; змінено 2: `architecture/api-code-implementation/billing.md`, `architecture/website-code-implementation/analytics.md` | ✓ 2026-11-27 20:40 |
 | 2026-11-27 17:57 | `80c963d7d68a` | змінено 1: `specs/features/showcase-offers.feature` | ✓ 2026-11-27 18:00 |
 | 2026-11-27 14:53 | `bb37b47644cb` | змінено 4: `architecture/showcase-themes-and-offers.md`, `architecture/api-code-implementation/billing.md`, `specs/features/showcase-offers.feature`, `test-cases/parents/billing.md` | ✓ 2026-11-27 14:55 |
 | 2026-11-27 11:26 | `daab7c96a7e3` | змінено 3: `architecture/api-code-implementation/billing.md`, `specs/features/showcase-offers.feature`, `test-cases/parents/billing.md` | ✓ 2026-11-27 11:28 |

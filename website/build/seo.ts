@@ -1,4 +1,4 @@
-import { PRICING_SLUG, fetchCatalog } from './pricing.ts';
+import { PRICING_SLUG, fetchCatalog, pricesForAssistants } from './pricing.ts';
 import type { Dict } from '@pulsar/i18n';
 import { CONTACT_EMAIL, TRIAL_PATH, type PublicUrls } from '@pulsar/platform';
 import type { Plugin } from 'vite';
@@ -205,9 +205,16 @@ export function seo(urls: PublicUrls): Plugin {
     },
 
     async generateBundle() {
-      const priced = (await fetchCatalog(urls)) !== null;
-      const lastly: Record<string, string> = priced
-        ? { '/sitemap.xml': sitemapXml(urls, dictionaries, true), '/llms.txt': `${served['/llms.txt'][1].trimEnd()}\n\n## Prices\n\n- [Prices](${site}/${sitePath(LLMS_LANG)}${PRICING_SLUG})\n` }
+      const catalog = await fetchCatalog(urls);
+      // The prices are told once the build could read them (the paid mode is on): the page of prices in the sitemap,
+      // and the plans with their prices in every region for the assistants.
+      const prices = catalog ? pricesForAssistants(catalog, urls, dictionaries) : '';
+      const lastly: Record<string, string> = catalog
+        ? {
+            '/sitemap.xml': sitemapXml(urls, dictionaries, true),
+            '/llms.txt': `${served['/llms.txt'][1].trimEnd()}\n\n${prices}`,
+            '/llms-full.txt': `${served['/llms-full.txt'][1].trimEnd()}\n\n${prices}`,
+          }
         : {};
       for (const [path, [, body]] of Object.entries(served)) this.emitFile({ type: 'asset', fileName: path.slice(1), source: lastly[path] ?? body });
     },

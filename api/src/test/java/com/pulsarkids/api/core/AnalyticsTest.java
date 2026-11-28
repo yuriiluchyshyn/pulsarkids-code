@@ -68,4 +68,30 @@ class AnalyticsTest {
     assertFalse(json.contains("mum@example.com"));
     assertEquals(body.get("client_id"), Analytics.purchase("in_10", "MUM@example.com", 100, "pln").get("client_id"));
   }
+
+  @org.junit.jupiter.api.Test
+  void aTrialAndItsPurchaseAreTheSamePayerWithNoAddress() {
+    java.util.Map<String, Object> trial = Analytics.trialStarted("Mum@example.com ", "year");
+    String json = Json.write(trial);
+    assertTrue(json.contains("\"name\":\"trial_started\"") && json.contains("\"plan\":\"family\"") && json.contains("\"period\":\"year\""));
+    assertFalse(json.toLowerCase().contains("mum@example.com"));
+    assertEquals(trial.get("client_id"), Analytics.purchase("in_1", "mum@example.com", 100, "eur").get("client_id"));
+  }
+
+  @org.junit.jupiter.api.Test
+  void anEndedFamilySaysWhyOnlyWhenTold() {
+    String told = Json.write(Analytics.subscriptionCancelled("mum@example.com", "month", "too_expensive"));
+    assertTrue(told.contains("\"name\":\"subscription_cancelled\"") && told.contains("\"reason\":\"too_expensive\""));
+    assertFalse(Json.write(Analytics.subscriptionCancelled("mum@example.com", "month", null)).contains("reason"));
+  }
+
+  @org.junit.jupiter.api.Test
+  void theFunnelsEventsAndDetailsPassTheLists() {
+    var body = Json.parse("{\"client\":\"device-0001\",\"events\":[{\"name\":\"begin_checkout\",\"params\":{\"plan\":\"family\",\"period\":\"year\",\"currency\":\"EUR\",\"value\":49.99,\"email\":\"x@y.z\"}},"
+        + "{\"name\":\"campaign_details\",\"params\":{\"source\":\"fb\",\"medium\":\"paid\",\"campaign\":\"xmas\"}},{\"name\":\"sign_up\",\"params\":{\"method\":\"auth0\"}}]}");
+    Analytics.Batch batch = Analytics.read(body, NOW);
+    assertEquals(3, batch.events().size());
+    assertEquals(java.util.Map.of("plan", "family", "period", "year", "currency", "EUR", "value", 49.99), batch.events().get(0).params());
+    assertEquals("fb", batch.events().get(1).params().get("source"));
+  }
 }

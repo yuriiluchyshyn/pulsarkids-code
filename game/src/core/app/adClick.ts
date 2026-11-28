@@ -4,6 +4,11 @@
  * a week, past the trip to Auth0 and the «confirm your email» wait, and used only where the cookie rules allow:
  * a «yes» where the GDPR asks first (asked in the cabinet after the sign-up — `AdConsentBar`, then `reportAdClick`
  * tells the API), no «no» and no Global Privacy Control elsewhere. A «no» forgets the click.
+ *
+ * The click also goes to Auth0 with the sign-up (`ext-fbc`), which keeps it with the account for a week
+ * (`scripts/auth0/actions/remember-ad-click.js`) and hands it back in the ID token: the address is usually confirmed in
+ * another browser than the ad's own (Facebook's or Instagram's), and the click comes back there by that way
+ * (docs/specs/features/ad-click-attribution.feature).
  */
 import { allowedBy, asksFirst, cleanFbclid, fbcOfClick } from '@pulsar/platform';
 import { readConsent, storeConsent } from '@pulsar/platform/browser';
@@ -54,6 +59,38 @@ export function rememberAdClick(): void {
   const chosen = readConsent();
   if (chosen && !chosen.marketing) return;
   write({ fbclid, at: Date.now(), allowed: chosen ? true : null });
+}
+
+/** A clean `_fbc` (`fb.1.<ms>.<fbclid>`) split back into its click, or null. */
+function clickOf(fbc: unknown): { fbclid: string; at: number } | null {
+  const match = typeof fbc === 'string' ? /^fb\.1\.(\d{13})\.(.+)$/.exec(fbc) : null;
+  const fbclid = cleanFbclid(match?.[2]);
+  return match && fbclid ? { fbclid, at: Number(match[1]) } : null;
+}
+
+/**
+ * The click to send to Auth0 with the sign-up: a kept one the rules have not refused. Undecided goes too — Auth0 only
+ * keeps it; whether Meta hears of it is still settled in the cabinet.
+ */
+export function adClickForAuth0(): string | undefined {
+  const click = read();
+  if (!click || click.allowed === false || gpc()) return undefined;
+  const chosen = readConsent();
+  if (chosen && !chosen.marketing) return undefined;
+  return fbcOfClick(click.fbclid, click.at);
+}
+
+/**
+ * The click Auth0 kept with the account (the ID token's claim), taken on a device that has none of its own — the
+ * browser the confirmation link opened in. It then waits for the rules as a click of this device would.
+ */
+export function keepAccountAdClick(fbc: unknown): void {
+  if (typeof window === 'undefined' || read() || gpc()) return;
+  const click = clickOf(fbc);
+  if (!click || Date.now() - click.at > WEEK_MS) return;
+  const chosen = readConsent();
+  if (chosen && !chosen.marketing) return;
+  write({ ...click, allowed: chosen ? true : null });
 }
 
 /** Whether the cabinet must still ask about a kept click: kept, undecided, and no choice made since. */

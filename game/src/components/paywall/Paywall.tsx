@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { freePlan, offeredView, paidPlan, planName, type View } from '@pulsar/plans';
@@ -82,6 +83,7 @@ export function Paywall() {
   };
   const onPaid = () => {
     if (!view) return;
+    track(AnalyticsEvent.PlanChoose, { [AnalyticsParam.Plan]: 'family', [AnalyticsParam.Period]: view.period });
     if (holder) setAskPeriod(true);
     else update({ step: 'checkout', view });
   };
@@ -105,6 +107,7 @@ export function Paywall() {
     setBusy(true);
     try {
       setState(await billingApi.chooseFree(token));
+      track(AnalyticsEvent.PlanChoose, { [AnalyticsParam.Plan]: 'basic' });
       close();
     } finally {
       setBusy(false);
