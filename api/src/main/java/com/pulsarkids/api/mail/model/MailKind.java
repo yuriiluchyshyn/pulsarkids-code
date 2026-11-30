@@ -14,6 +14,8 @@ public enum MailKind implements Wire {
   MARKETING,
   /** Tips for parents and special offers (`offer_emails`). */
   OFFERS,
+  /** Closed games a child keeps touching (`blurred_game_emails`). */
+  LOCKED_GAMES,
   PREVIEW,
   FEEDBACK,
   REPLY,

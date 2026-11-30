@@ -11,7 +11,7 @@
 //
 //   npm run catalog          write the files
 //   node scripts/catalog.mjs --check   fail if they would change
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { buildSheets } from './sheets.mjs';
 
@@ -28,6 +28,10 @@ const PER_FREE_GAME = 4;
 /** A game that makes its tasks as it goes is counted by drawing this many tasks a step: the count is a floor, said as «more than». */
 const UNIQUE_SAMPLES_PER_STEP = 30;
 
+/** The API's list of games and the plans each is open in (`core/GameIndex`). */
+const API_GAMES = new URL('../../api/src/main/resources/games.json', import.meta.url);
+/** Where a game new to the list is open when its card says nothing: the owner opens it in the free plan in the admin panel. */
+const DEFAULT_PLANS = ['basic', 'family', 'max'];
 const out = (name) => new URL(`../../packages/catalog/src/${name}.json`, import.meta.url);
 /** The drawings the pages share — the world map, the planets — written once, beside the languages, and named from a card by `art`. */
 const ART = 'art';
@@ -275,6 +279,7 @@ export async function buildCatalog() {
     };
 
     const catalogs = {};
+    const plansOf = {};
     for (const lang of LANGS) {
       const galaxies = [];
       for (const galaxy of GALAXIES) {
@@ -290,6 +295,7 @@ export async function buildCatalog() {
             // The first, the middle and the last level: what the game asks, and how it grows.
             const at = free ? [1] : [...new Set([1, Math.ceil(steps / 2), steps])];
             const mechanics = [sub.mechanics ?? []].flat();
+            if (sub.defaultPlans) plansOf[`${module.id}:${sub.id}`] = sub.defaultPlans;
             return {
               id: `${module.id}:${sub.id}`,
               sub: sub.id,
@@ -315,6 +321,7 @@ export async function buildCatalog() {
     }
     return {
       catalogs,
+      plansOf,
       art: Object.fromEntries(Object.entries(art).sort(([a], [b]) => a.localeCompare(b))),
       sheets: buildSheets(seeded, SEED),
       printables: printablesData(),
@@ -324,10 +331,25 @@ export async function buildCatalog() {
   }
 }
 
+/** A game already on the list keeps its plans; a new one takes its card's `defaultPlans`; one gone from the game leaves the list. */
+function apiGames(catalogs, plansOf) {
+  let known = [];
+  try {
+    known = JSON.parse(readFileSync(API_GAMES, 'utf8'));
+  } catch {
+    // The first run: every game is new.
+  }
+  const kept = new Map(known.map((game) => [game.id, game.plans]));
+  const ids = [...new Set(LANGS.flatMap((lang) => catalogs[lang].flatMap((galaxy) => galaxy.games.map((game) => game.id))))];
+  const titleOf = (id) => Object.fromEntries(LANGS.flatMap((lang) => catalogs[lang].flatMap((galaxy) => galaxy.games).filter((game) => game.id === id).map((game) => [lang, game.title])));
+  return `[\n${ids.map((id) => JSON.stringify({ id, plans: kept.get(id) ?? plansOf[id] ?? DEFAULT_PLANS, title: titleOf(id) })).join(',\n')}\n]\n`;
+}
+
 const text = (catalog) => `${JSON.stringify(catalog, null, 1)}\n`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { catalogs, art, sheets, printables } = await buildCatalog();
+  const { catalogs, plansOf, art, sheets, printables } = await buildCatalog();
+  const games = apiGames(catalogs, plansOf);
   // How many games and subjects each language has — a small file the plans' «what is included» lines read
   // (`{games}`, `{topics}` in Stripe's texts), so neither front end loads the whole catalogue for two numbers.
   const counts = Object.fromEntries(LANGS.map((lang) => [lang, { games: catalogs[lang].reduce((n, galaxy) => n + galaxy.games.length, 0), topics: catalogs[lang].length }]));
@@ -339,6 +361,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return true;
     }
   });
+  if (!existsSync(API_GAMES) || readFileSync(API_GAMES, 'utf8') !== games) stale.push('api games.json');
   if (process.argv.includes('--check')) {
     if (stale.length > 0) {
       console.error(`packages/catalog is stale (${stale.join(', ')}): run «npm run catalog» in game/ and commit the result`);
@@ -346,6 +369,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
   } else {
     for (const [name, file] of Object.entries(files)) writeFileSync(out(name), text(file));
+    writeFileSync(API_GAMES, games);
     for (const lang of LANGS) console.log(`${lang}: ${catalogs[lang].reduce((n, galaxy) => n + galaxy.games.length, 0)} games in ${catalogs[lang].length} galaxies`);
   }
   process.exit(0);

@@ -154,7 +154,7 @@ class PricingFlow {
         this.redraw();
       } else {
         const start = target.closest<HTMLElement>('[data-start]');
-        if (start) this.start(start.dataset.start === 'free' ? 'free' : 'paid');
+        if (start) this.start(start.dataset.start === 'free' ? 'free' : start.dataset.start === 'basic' ? 'basic' : 'paid');
       }
     });
   }
@@ -168,15 +168,18 @@ class PricingFlow {
    * The parents' link of the page already knows where the portal is and
    * carries the visitor's source (`portals.ts`).
    */
-  private start(kind: 'paid' | 'free'): void {
+  private start(kind: 'paid' | 'basic' | 'free'): void {
     const { catalog, view } = this;
-    if (!catalog || !view || (kind === 'paid' && !paidPlan(catalog))) return;
+    if (!catalog || !view) return;
+    const basic = kind === 'basic' ? paidPlan(catalog, 'basic') : undefined;
+    if ((kind === 'paid' && !paidPlan(catalog)) || (kind === 'basic' && !basic)) return;
     const portal = document.querySelector<HTMLAnchorElement>('a[data-portal="parents"]')?.href;
     if (!portal) return;
     const url = new URL(portal);
     url.pathname = '/parent-login';
     const promo = new URLSearchParams(window.location.search).get(OFFER_PARAMS.promo) ?? undefined;
-    const offer = kind === 'free' ? { plan: 'free' as const } : { plan: 'paid' as const, period: view.period, children: view.children, promo };
+    // Basic is named by its Stripe id: `plan=basic` of older links is the free plan.
+    const offer = kind === 'free' ? { plan: 'free' as const } : basic ? { plan: 'paid' as const, planId: basic.id, period: view.period } : { plan: 'paid' as const, period: view.period, children: view.children, promo };
     for (const [name, value] of new URLSearchParams(queryOfOffer(offer))) url.searchParams.set(name, value);
     // A plan chosen here is a new family's way in: always Auth0's sign-up form, never its sign-in.
     url.searchParams.set(SIGNUP_PARAM, '1');

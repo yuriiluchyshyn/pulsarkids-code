@@ -11,6 +11,7 @@ public final class MailFields {
   public static final String DIGEST = "digest";
   public static final String MARKETING = "marketing";
   public static final String OFFERS = "offers";
+  public static final String LOCKED_GAMES = "lockedGames";
   public static final String TIME_ZONE = "timeZone";
   public static final String EMAIL = "email";
   public static final String SENDING = "sending";

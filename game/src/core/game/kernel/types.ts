@@ -244,6 +244,8 @@ export interface SubCategory {
   demo?: IntroDemo;
   /** The set this game belongs to; a galaxy with two or more sets gets a filter in the hub. */
   group?: GameGroup;
+  /** The plans a NEW game is open in (default: every plan but the free one); from then on the admin panel decides. */
+  defaultPlans?: ('free' | 'basic' | 'family' | 'max')[];
   /**
    * The languages this game's content exists in. A child whose game is in
    * another language is not shown it. Default: Ukrainian only — a game says so

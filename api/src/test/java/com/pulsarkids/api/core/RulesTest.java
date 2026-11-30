@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.model.Access;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.GiftSource;
 import com.pulsarkids.api.model.BillingMode;
@@ -142,12 +141,7 @@ class RulesTest {
   // ---- the plan of an account ------------------------------------------------
 
   @Test
-  void aPlanIsAskedForAndACouponIsReadAsStripeSaysIt() {
-    // The plan is asked for from the second sign-in, only in the paid mode, only of who has none.
-    assertFalse(Plans.mustChoose(true, Access.NONE, 1));
-    assertTrue(Plans.mustChoose(true, Access.NONE, 2));
-    assertFalse(Plans.mustChoose(false, Access.NONE, 5));
-    assertFalse(Plans.mustChoose(true, Access.FREE, 5));
+  void aCouponIsReadAsStripeSaysIt() {
     // A coupon is Family for nothing for ever only when it takes everything, for ever.
     assertTrue(Plans.freeForever(new java.math.BigDecimal("100"), "forever"));
     assertFalse(Plans.freeForever(new java.math.BigDecimal("100"), "repeating"));

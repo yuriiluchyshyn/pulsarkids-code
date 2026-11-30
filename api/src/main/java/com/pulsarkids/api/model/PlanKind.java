@@ -11,7 +11,9 @@ import lombok.RequiredArgsConstructor;
 public enum PlanKind implements Wire {
   FREE("free"),
   PAID("paid"),
-  EXTRA_CHILD("extra_child");
+  EXTRA_CHILD("extra_child"),
+  /** A plan of nothing only the owner gives («Максимальний»): never shown, never bought. */
+  ADMIN_ONLY("admin_only");
 
   private final String wire;
 

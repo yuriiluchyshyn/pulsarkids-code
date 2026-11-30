@@ -1,6 +1,6 @@
 import { useLang, useT } from '@/core/translator';
 import { useSayT } from '@/core/audio/useSpeech';
-import { forwardRef, type CSSProperties } from 'react';
+import { forwardRef, useState, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
@@ -9,11 +9,13 @@ import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { subSteps, pathKey } from '@/core/child/progress/path';
 import { difficultyRange, gameStatus, isFreePlay, isJournal } from '@/core/game/kernel/gameConfig';
 import { journalKey } from '@/core/game/journal/journal';
+import { useGameClosed } from '@/core/account/billing/useLimits';
 import { gameOpens, gameState, openingDay, useAvailability } from '@/core/app/availability';
 import { DIFFICULTY_AGES } from '@/core/game/kernel/types';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { cn } from '@/core/utils/cn';
+import { ClosedGameModal } from './ClosedGameModal';
 import type { CatalogEntry } from './catalog';
 import styles from './TaskCard.module.css';
 
@@ -49,6 +51,9 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
   const opensText = opensOn ? openingDay(opensOn, lang) : null;
   const status = heldBack ? 'soon' : gameStatus(sub);
   const locked = status === 'soon';
+  // Closed in the family's plan: a lock, and a window that says so kindly.
+  const closed = useGameClosed(`${module.id}:${sub.id}`) && !locked;
+  const [closedOpen, setClosedOpen] = useState(false);
   // Free play: no ladder to show — the card opens straight into the game.
   const free = isFreePlay(sub);
   const taskCount = free ? (module.taskCount?.(sub.id) ?? 0) : 0;
@@ -65,6 +70,10 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
       else say('hub.card.comingSoon', { name: sub.label });
       return;
     }
+    if (closed) {
+      setClosedOpen(true);
+      return;
+    }
     // The title on the card is in the screen's language, and is read in it.
     announce(sub.label, lang);
     onStart(entry);
@@ -74,7 +83,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
     <motion.article
       ref={ref}
       data-game={`${entry.module.id}:${sub.id}`}
-      className={cn(styles.card, !showText && styles.compact, locked && styles.locked, dimmed && styles.dimmed)}
+      className={cn(styles.card, !showText && styles.compact, locked && styles.locked, closed && styles.closed, dimmed && styles.dimmed)}
       aria-disabled={locked}
       // Only the place glides, never the size: a card that grew (a font that
       // arrived late, a longer title) used to be stretched into its new shape.
@@ -161,7 +170,11 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
       </div>
       )}
 
-      {locked ? (
+      {closed ? (
+        <Button icon="🔒" variant="ghost" block onClick={start} ariaLabel={t('hub.closed.label', { name: sub.label })}>
+          {showText ? t('hub.closed.short') : ''}
+        </Button>
+      ) : locked ? (
         <Button
           icon={opensText ? '📅' : '🔒'}
           variant="ghost"
@@ -181,6 +194,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
           {showText ? (journal ? t('hub.card.observe') : free ? t('common.play') : t('hub.card.myPath')) : ''}
         </Button>
       )}
+      <ClosedGameModal gameId={`${module.id}:${sub.id}`} open={closedOpen} onClose={() => setClosedOpen(false)} />
     </motion.article>
   );
 });

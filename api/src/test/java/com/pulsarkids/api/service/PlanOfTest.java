@@ -1,9 +1,7 @@
 package com.pulsarkids.api.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.model.Access;
@@ -81,7 +79,7 @@ class PlanOfTest {
   @Test
   void aCouponOfEverythingIsAGiftAFoundersOrACodes() {
     SubscriptionService.Plan code = SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(sub("active", coupon("FREE_100_FOREVER"), item("price_family_ua", "pulsar_family_pro", "year", 1))), VIEW);
-    assertEquals(Access.GIFT, code.access());
+    assertEquals(Access.MAX, code.access());
     assertEquals(GiftSource.PROMO, code.gift());
     assertEquals("FREE-QE6VY9", code.giftCode());
     SubscriptionService.Plan founder = SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(sub("active", coupon("FOUNDER_100_FOREVER"), item("price_family_ua", "pulsar_family_pro", "year", 1))), VIEW);
@@ -93,32 +91,67 @@ class PlanOfTest {
   @Test
   void theOwnersTwoMonthsAreAGiftUntilTheirTrialEnds() {
     SubscriptionService.Plan plan = SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(giftMonths("trialing")), VIEW);
-    assertEquals(Access.GIFT, plan.access());
+    assertEquals(Access.MAX, plan.access());
     assertEquals(GiftSource.MONTHS, plan.gift());
     assertEquals(Instant.ofEpochSecond(TRIAL_END), plan.giftUntil());
     assertEquals(3, plan.children(), "the children the plan includes");
-    assertFalse(plan.giftOver());
   }
 
   @Test
-  void theOwnersTwoMonthsPausedLeaveNoPlanAndTheChildrenStopped() {
-    SubscriptionService.Plan over = SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(giftMonths("paused")), VIEW);
-    assertEquals(Access.NONE, over.access());
-    assertTrue(over.giftOver());
-    assertEquals("sub_gift2m", over.subscriptionId());
-    assertEquals(Instant.ofEpochSecond(TRIAL_END), over.giftUntil());
-    // A plan chosen after it wins: Basic, and the 2 months no longer say anything.
-    Subscription basic = sub("active", NO_DISCOUNT, item("price_basic_ua", "pulsar_basic", "month", 1));
-    SubscriptionService.Plan chose = SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(giftMonths("paused"), basic), VIEW);
-    assertEquals(Access.FREE, chose.access());
-    assertFalse(chose.giftOver());
+  void theOwnersTwoMonthsOverAreTheFreePlan() {
+    assertEquals(Access.FREE, SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(giftMonths("paused")), VIEW).access());
     // A card added during the 2 months: once Stripe charges, it is a Family paid for.
     assertEquals(Access.FAMILY, SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(giftMonths("active")), VIEW).access());
   }
 
+  /** The four plans' products beside the two before them — as they stand while subscriptions move. */
+  private static final Catalog.View FOUR = Catalog.build(
+      List.of(
+          product("pulsar_free", "free", "free"), product("pulsar_basic", "paid", "basic"), product("pulsar_family", "paid", "family"),
+          product("pulsar_max", "admin_only", "max"), new Catalog.Product("pulsar_family_pro", "Family", true, Map.of("app", "pulsar-kids", "kind", "paid"), List.of())),
+      List.of(new Catalog.Price("price_free_ua", "pulsar_free", "uah", "month", 0, true, Map.of("region", "UA", "countries", "UA"), "inclusive"),
+          new Catalog.Price("price_basic_paid", "pulsar_basic", "uah", "month", 4900, true, Map.of("region", "UA", "countries", "UA"), "inclusive")));
+
+  private static Catalog.Product product(String id, String kind, String tier) {
+    return new Catalog.Product(id, id, true, Map.of("app", "pulsar-kids", "kind", kind, "tier", tier), List.of());
+  }
+
+  private static Access access(Subscription... subscriptions) {
+    return SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(subscriptions), FOUR).access();
+  }
+
+  private static String priced(String product, long amount) {
+    return item("p_" + product, product, "month", 1).replace("\"object\":\"price\"", "\"object\":\"price\",\"unit_amount\":" + amount);
+  }
+
   @Test
-  void theTwoMonthsEndTwoCalendarMonthsAfterTheDayGiven() {
-    assertEquals(Instant.parse("2027-01-26T10:00:00Z"), SubscriptionService.giftMonthsEnd(Instant.parse("2026-11-26T10:00:00Z")));
-    assertEquals(Instant.parse("2027-02-28T10:00:00Z"), SubscriptionService.giftMonthsEnd(Instant.parse("2026-12-31T10:00:00Z")), "no 31 February");
+  void theProductSaysWhichOfTheFourPlans() {
+    assertEquals(Access.FREE, access(sub("active", NO_DISCOUNT, priced("pulsar_free", 0))));
+    assertEquals(Access.BASIC, access(sub("active", NO_DISCOUNT, priced("pulsar_basic", 4900))));
+    assertEquals(Access.FAMILY, access(sub("active", NO_DISCOUNT, priced("pulsar_family", 7900))));
+    assertEquals(Access.FAMILY, access(sub("active", NO_DISCOUNT, priced("pulsar_family_pro", 7900))), "not moved yet");
+    assertEquals(Access.MAX, access(sub("active", NO_DISCOUNT, priced("pulsar_max", 0))));
+    assertEquals(Access.MAX, access(sub("active", coupon("FREE_100_FOREVER"), priced("pulsar_family", 7900))));
+  }
+
+  @Test
+  void aSubscriptionOfNothingOnTheProductThatBecamePaidIsTheFreePlan() {
+    assertEquals(Access.FREE, access(sub("active", NO_DISCOUNT, priced("pulsar_basic", 0))));
+  }
+
+  @Test
+  void theHighestPlanHolds() {
+    assertEquals(Access.FAMILY, access(sub("active", NO_DISCOUNT, priced("pulsar_basic", 4900)), sub("trialing", NO_DISCOUNT, priced("pulsar_family", 7900))));
+  }
+
+  @Test
+  void aWholeDiscountThatEndsIsAFamilyPaidForNotMax() {
+    String once = coupon("THREE_MONTHS").replace("\"duration\":\"forever\"", "\"duration\":\"repeating\"");
+    assertEquals(Access.FAMILY, access(sub("active", once, priced("pulsar_family", 7900))));
+  }
+
+  @Test
+  void theClientsSeeOneProductOfAPlanAndNeverMax() {
+    assertEquals(List.of("pulsar_free", "pulsar_basic", "pulsar_family"), FOUR.plans().stream().map((plan) -> plan.get("id")).toList());
   }
 }

@@ -11,6 +11,10 @@ public interface MailEntryRepository extends JpaRepository<MailEntry, Long> {
 
   List<MailEntry> findByAddressOrderByCreatedAtAsc(String address);
 
+  /** The ids in Resend of the letters of a kind handed over for an account since a moment. */
+  @Query("SELECT e.resendId FROM MailEntry e WHERE e.parentId = :parentId AND e.kind = :kind AND e.createdAt >= :since AND e.resendId IS NOT NULL")
+  List<String> handedOver(@Param("parentId") int parentId, @Param("kind") String kind, @Param("since") java.time.Instant since);
+
   /**
    * One row per conversation, newest first: [address, parent id, last subject, last at, letters out, letters in,
    * unread received, last direction].

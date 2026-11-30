@@ -57,6 +57,9 @@ public class Parent {
 
   /** Tips for parents and special offers — apart from the news since 2026-11-25; on by default. */
   private boolean offerEmails = true;
+
+  /** The evening letter about closed games a child keeps touching. */
+  private boolean blurredGameEmails = true;
   /** The parent's IANA time zone as the browser tells it; NULL — not known yet. */
   private String timeZone;
   /** The parent ticked «never show again» in the first child's wizard (`first-child-wizard.feature`). */

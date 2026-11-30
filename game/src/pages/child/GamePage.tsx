@@ -11,6 +11,8 @@ import { clampStep, pathKey, subSteps } from '@/core/child/progress/path';
 import { gameStatus } from '@/core/game/kernel/gameConfig';
 import { GALAXIES } from '@/core/game/galaxies';
 import { useHubState } from '@/core/app/ui/useHubState';
+import { useGameClosed } from '@/core/account/billing/useLimits';
+import { ClosedGameModal } from '@/components/hub/ClosedGameModal';
 import { gameState, useAvailability } from '@/core/app/availability';
 import { AnalyticsEvent, AnalyticsParam, useTrackOpen } from '@/core/app/analytics';
 import { BackButton } from '@/components/ui/BackButton';
@@ -36,6 +38,7 @@ export function GamePage() {
   const hiddenGames = useGameStore((s) => s.settings.hiddenGames);
   // Offered in the visitor's country, and not held back as «soon» (`/admin/settings/availability`).
   const offered = useAvailability((a) => gameState(a, moduleId, subId) === 'on');
+  const closed = useGameClosed(pathKey(moduleId, subId));
   const storedStep = useGameStore((s) => s.progress[pathKey(moduleId, subId)] ?? 1);
 
   // The step chosen on the path (never above the frontier); falls back to it.
@@ -58,6 +61,9 @@ export function GamePage() {
     if (galaxy) useHubState.getState().setGalaxy(galaxy.id);
     navigate('/', { state: { focusGame: `${moduleId}:${subId}` } });
   };
+
+  // Closed in the family's plan, opened by its address: the same window, then the galaxy.
+  if (closed && module && sub && offered) return <ClosedGameModal gameId={pathKey(moduleId, subId)} open onClose={backToHub} />;
 
   // A game the parent has put away is not there for this child — by its address either.
   if (!module || !sub || !offered || gameStatus(sub) === 'soon' || hiddenGames.includes(pathKey(module.id, sub.id))) {

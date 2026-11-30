@@ -3,7 +3,9 @@ package com.pulsarkids.api.service;
 import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Consoles;
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.GameIndex;
 import com.pulsarkids.api.core.PlanPerks;
+import com.pulsarkids.api.core.PlanRights;
 import com.pulsarkids.api.core.Plans;
 import com.pulsarkids.api.core.ScreenTime;
 import com.pulsarkids.api.data.entity.Parent;
@@ -20,6 +22,7 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.GiftSource;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.PlanKind;
+import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.PromoReward;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.model.HttpError;
@@ -98,9 +101,8 @@ public class SubscriptionService implements PlanPerks {
   /** On a subscription: the discount to stay it was given (`retention_coupon_<period>`) — offered once per subscription. */
   private static final String META_RETENTION = "retention_coupon";
   /**
-   * On every subscription a family ended by cancelling its plan with nothing after it (`AfterCancel.NONE`, the owner
-   * 2026-11-26): `none`. With no current subscription, the account is then left with no plan — not with Basic, which
-   * a customer that once had a subscription falls back to otherwise (`planOf`).
+   * On a plan set to end: what comes after it (`AfterCancel`). Always the free plan now; `none` is on subscriptions set
+   * to end before there were four plans.
    */
   static final String META_AFTER_CANCEL = "after_cancel";
   /** On a Family set to end on its way to Basic: the ids of the children Basic has no room for, deleted when it ends. */
@@ -123,8 +125,6 @@ public class SubscriptionService implements PlanPerks {
   static final String PAUSED = "paused";
   /** On the owner's «Безкоштовно 2 місяці»: how many months were given. */
   static final String META_GIFT_MONTHS = "gift_months";
-  /** How long the owner's «Безкоштовно 2 місяці» lasts. */
-  static final int GIFT_MONTHS = 2;
   /** A subscription that charges no more, or never began. */
   private static final Set<String> ENDED = Set.of("canceled", "incomplete_expired", "incomplete");
   private static final String EXPAND_LIST_PROMO_COUPON = "data.promotion.coupon";
@@ -150,6 +150,7 @@ public class SubscriptionService implements PlanPerks {
   private final SchemaService schema;
   private final TransactionTemplate tx;
   private final ShowcaseService showcase;
+  private final PlansService planRights;
 
   // ---------------------------------------------------------------------------
   // What an account has — read from Stripe
@@ -166,21 +167,19 @@ public class SubscriptionService implements PlanPerks {
    */
   public record Plan(BillingMode mode, String customerId, String subscriptionId, Access access, String planId, String period, String region,
       Integer children, String status, Instant trialEnd, Instant periodEnd, boolean cancelAtPeriodEnd, GiftSource gift, String giftCode,
-      boolean retentionTaken, AfterCancel afterCancel, List<String> childrenToRemove, Instant startedAt, Instant giftUntil, boolean giftOver,
+      boolean retentionTaken, AfterCancel afterCancel, List<String> childrenToRemove, Instant startedAt, Instant giftUntil, boolean byOwner,
       Discounted discount) {
     static Plan none(BillingMode mode, String customerId, boolean hadOne) {
       return new Plan(mode, customerId, null, hadOne ? Access.FREE : Access.NONE, null, null, null, null, null, null, null, false, null, null, false, null, List.of(), null, null, false, null);
     }
-    /**
-     * The owner's 2 months of Family are over and no plan was chosen (Stripe paused the subscription at the trial's end):
-     * nothing is chosen, the children are stopped, and the parents must choose a plan (2026-11-26).
-     */
-    static Plan giftOver(BillingMode mode, String customerId, String subscriptionId, Instant until) {
-      return new Plan(mode, customerId, subscriptionId, Access.NONE, null, null, null, null, PAUSED, null, null, false, null, null, false, null, List.of(), null, until, true, null);
+    /** A plan over the free one: Basic, Family or Max. */
+    boolean held() {
+      return access == Access.BASIC || access == Access.FAMILY || access == Access.MAX;
     }
 
-    boolean family() {
-      return access == Access.FAMILY || access == Access.GIFT;
+    /** A plan the family pays for (in trial too). */
+    boolean paying() {
+      return access == Access.BASIC || access == Access.FAMILY;
     }
   }
 
@@ -229,14 +228,52 @@ public class SubscriptionService implements PlanPerks {
    */
   public Plan plan(int parentId) throws StripeException {
     Plan plan = read(parentId);
-    if (!plan.family() && marketing.paidModeOn() && founder(parentId) && foundersTried.add(billing.mode().wire() + ":" + parentId) && grantFounder(parentId)) {
+    if (!plan.held() && !plan.byOwner() && marketing.paidModeOn() && founder(parentId) && foundersTried.add(billing.mode().wire() + ":" + parentId) && grantFounder(parentId)) {
       plan = read(parentId);
     }
+    if (plan.access() == Access.NONE && marketing.paidModeOn() && freeTried.add(billing.mode().wire() + ":" + parentId) && beginFree(parentId)) plan = read(parentId);
     return plan;
   }
 
   /** The founders already tried on a side, so a failure is not tried on every request (a restart tries again). */
   private final Set<String> foundersTried = ConcurrentHashMap.newKeySet();
+
+  /** The accounts already given the free plan on a side: one try per run. */
+  private final Set<String> freeTried = ConcurrentHashMap.newKeySet();
+
+  /** Everyone is on the free plan from the first visit: a subscription of its price of nothing. False — Stripe refused; nothing chosen has the same rights. */
+  private boolean beginFree(int parentId) {
+    Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
+    if (parent == null || !billing.configured()) return false;
+    Lang lang = Wire.of(Lang.class, parent.getLang());
+    try {
+      return makeZero(parentId, parent.getEmail(), parent.getCountry(), lang == null ? Lang.FALLBACK : lang, PlanTier.FREE, Map.of()) != null;
+    } catch (StripeException err) {
+      log.error("[billing] the free plan not begun for account {}: {}", parentId, err.getMessage());
+      return false;
+    }
+  }
+
+  /** A subscription of a plan's price of nothing (the free plan, Max); null — Stripe has no such price. */
+  private Subscription makeZero(int parentId, String email, String country, Lang lang, PlanTier tier, Map<String, String> meta) throws StripeException {
+    BillingMode mode = billing.mode();
+    Catalog.View view = billing.catalog(mode);
+    Catalog.Price zero = Catalog.zeroPrice(view, tier, regionOf(view, country));
+    if (zero == null) {
+      log.error("[billing] the {} plan has no price of nothing in Stripe ({}): run scripts/stripe-setup.mjs", tier.wire(), mode.wire());
+      return null;
+    }
+    String customer = ensureCustomer(parentId, email, lang, mode);
+    Subscription made = billing.client(mode).v1().subscriptions().create(SubscriptionCreateParams.builder()
+        .setCustomer(customer)
+        .addItem(SubscriptionCreateParams.Item.builder().setPrice(zero.id()).setQuantity(1L).build())
+        .putMetadata(META_PARENT, String.valueOf(parentId))
+        .putMetadata(BillingService.META_LANG, lang.wire())
+        .putAllMetadata(meta)
+        .build());
+    forget(customer);
+    return made;
+  }
 
   /** Made before paying was first switched on (`MarketingService.paidSince`). */
   private boolean founder(int parentId) {
@@ -285,7 +322,7 @@ public class SubscriptionService implements PlanPerks {
    * preview Stripe refuses leaves the plan without it rather than failing.
    */
   private PaymentSchedule.Payments paymentsOf(BillingMode mode, Plan plan, List<Subscription> subscriptions) {
-    if (plan.access() != Access.FAMILY || plan.cancelAtPeriodEnd() || plan.subscriptionId() == null) return null;
+    if (!plan.paying() || plan.cancelAtPeriodEnd() || plan.subscriptionId() == null) return null;
     if (!TRIALING.equals(plan.status()) && !ACTIVE.equals(plan.status())) return null;
     Instant next = TRIALING.equals(plan.status()) && plan.trialEnd() != null ? plan.trialEnd() : plan.periodEnd();
     if (next == null) return null;
@@ -318,34 +355,29 @@ public class SubscriptionService implements PlanPerks {
    */
   static Plan planOf(BillingMode mode, String customerId, List<Subscription> subscriptions, Catalog.View view) {
     Subscription current = null;
-    boolean currentFamily = false;
-    // The owner's 2 months paused at their end: current only while nothing else is (a plan chosen after it wins).
-    Subscription giftPaused = null;
+    PlanTier currentTier = PlanTier.FREE;
     for (Subscription subscription : subscriptions) {
       if (ENDED.contains(subscription.getStatus())) continue;
-      if (PAUSED.equals(subscription.getStatus()) && giftMonths(subscription)) {
-        giftPaused = subscription;
-        continue;
-      }
-      boolean family = paidItem(subscription, view) != null;
-      if (current == null || (family && !currentFamily)) {
+      // The owner's 2 months, given before they were taken away, paused at their end: the free plan.
+      if (PAUSED.equals(subscription.getStatus()) && giftMonths(subscription)) continue;
+      SubscriptionItem held = heldItem(subscription, view);
+      PlanTier tier = held == null ? PlanTier.FREE : Catalog.tierOf(view, held.getPrice().getProduct());
+      if (current == null || tier.compareTo(currentTier) > 0) {
         current = subscription;
-        currentFamily = family;
+        currentTier = tier;
       }
     }
-    if (current == null && giftPaused != null) {
-      return Plan.giftOver(mode, customerId, giftPaused.getId(), giftPaused.getTrialEnd() == null ? null : Instant.ofEpochSecond(giftPaused.getTrialEnd()));
-    }
-    if (current == null) return Plan.none(mode, customerId, !subscriptions.isEmpty() && !leftWithNone(subscriptions));
+    if (current == null) return Plan.none(mode, customerId, !subscriptions.isEmpty());
     Instant trialEnd = current.getTrialEnd() == null ? null : Instant.ofEpochSecond(current.getTrialEnd());
     boolean cancelling = Boolean.TRUE.equals(current.getCancelAtPeriodEnd()) || current.getCancelAt() != null;
     long periodEnd = 0;
     for (SubscriptionItem item : current.getItems().getData()) if (item.getCurrentPeriodEnd() != null) periodEnd = Math.max(periodEnd, item.getCurrentPeriodEnd());
     Instant end = periodEnd > 0 ? Instant.ofEpochSecond(periodEnd) : null;
-    if (!currentFamily) {
-      return new Plan(mode, customerId, current.getId(), Access.FREE, null, null, null, 1, current.getStatus(), trialEnd, end, cancelling, null, null, false, null, List.of(), null, null, false, null);
+    boolean byOwner = current.getMetadata() != null && current.getMetadata().get(META_SET_BY) != null;
+    if (currentTier == PlanTier.FREE) {
+      return new Plan(mode, customerId, current.getId(), Access.FREE, null, null, null, 1, current.getStatus(), trialEnd, end, cancelling, null, null, false, null, List.of(), null, null, byOwner, null);
     }
-    SubscriptionItem plan = paidItem(current, view);
+    SubscriptionItem plan = heldItem(current, view);
     int extra = 0;
     for (SubscriptionItem item : current.getItems().getData()) {
       if (Catalog.kindOf(view, item.getPrice().getProduct()) == PlanKind.EXTRA_CHILD && item.getQuantity() != null) extra += item.getQuantity().intValue();
@@ -354,14 +386,16 @@ public class SubscriptionService implements PlanPerks {
     Catalog.Price price = Catalog.priceById(view, plan.getPrice().getId());
     String period = plan.getPrice().getRecurring() == null ? null : plan.getPrice().getRecurring().getInterval();
     int children = Catalog.childrenIncluded(view, planId) + extra;
-    // A coupon 100 % off makes Family a gift: a founder's, or a code's (the owner's `FREE-…`, a partner's).
+    // A coupon 100 % off for ever makes Family Max: a founder's, or a code's (the owner's `FREE-…`, a partner's).
     GiftSource gift = null;
     String giftCode = null;
+    boolean forever = currentTier == PlanTier.MAX;
     for (Discount discount : current.getDiscountObjects() == null ? List.<Discount>of() : current.getDiscountObjects()) {
       Coupon coupon = discount.getSource() == null ? null : discount.getSource().getCouponObject();
       if (coupon == null || !Plans.fullDiscount(coupon.getPercentOff())) continue;
       gift = FOUNDER_COUPON.equals(coupon.getId()) ? GiftSource.FOUNDER : GiftSource.PROMO;
       giftCode = discount.getPromotionCodeObject() != null ? discount.getPromotionCodeObject().getCode() : null;
+      forever |= Plans.freeForever(coupon.getPercentOff(), coupon.getDuration());
     }
     // The owner's 2 months: a gift while their trial lasts. A card added meanwhile makes it a paid Family once Stripe charges.
     Instant giftUntil = null;
@@ -369,12 +403,14 @@ public class SubscriptionService implements PlanPerks {
       gift = GiftSource.MONTHS;
       giftUntil = trialEnd;
     }
-    Access access = !GIVING.contains(current.getStatus()) ? Access.FREE : gift != null ? Access.GIFT : Access.FAMILY;
+    Access access = !GIVING.contains(current.getStatus()) ? Access.FREE
+        : forever || gift == GiftSource.MONTHS ? Access.MAX
+        : currentTier == PlanTier.BASIC ? Access.BASIC : Access.FAMILY;
     Map<String, String> meta = current.getMetadata() == null ? Map.of() : current.getMetadata();
     return new Plan(mode, customerId, current.getId(), access, planId, period, price == null ? null : Catalog.regionOf(price), children,
         current.getStatus(), trialEnd, end, cancelling, gift, giftCode, meta.containsKey(META_RETENTION),
         cancelling ? Wire.of(AfterCancel.class, meta.get(META_AFTER_CANCEL)) : null, cancelling ? idsOf(meta.get(META_REMOVE_CHILDREN)) : List.of(),
-        current.getStartDate() == null ? null : Instant.ofEpochSecond(current.getStartDate()), giftUntil, false,
+        current.getStartDate() == null ? null : Instant.ofEpochSecond(current.getStartDate()), giftUntil, byOwner,
         gift == null ? discountedOf(current, period, trialEnd, end) : null);
   }
 
@@ -474,25 +510,25 @@ public class SubscriptionService implements PlanPerks {
     return new PaidFamily(parent, period, reason);
   }
 
-  /** Whether the subscription that ended last was ended by cancelling the plan with nothing after it (`META_AFTER_CANCEL`). */
-  static boolean leftWithNone(List<Subscription> subscriptions) {
-    Subscription last = null;
-    for (Subscription subscription : subscriptions) {
-      if (last == null || endOf(subscription) > endOf(last)) last = subscription;
-    }
-    return last != null && last.getMetadata() != null && AfterCancel.NONE.wire().equals(last.getMetadata().get(META_AFTER_CANCEL));
-  }
-
-  private static long endOf(Subscription subscription) {
-    Long at = subscription.getEndedAt() != null ? subscription.getEndedAt() : subscription.getCanceledAt();
-    return at != null ? at : subscription.getCreated() == null ? 0 : subscription.getCreated();
-  }
-
   /** The line of the paid plan in a subscription, or null (a subscription of Basic). */
   private static SubscriptionItem paidItem(Subscription subscription, Catalog.View view) {
+    SubscriptionItem item = heldItem(subscription, view);
+    return item != null && Catalog.kindOf(view, item.getPrice().getProduct()) == PlanKind.PAID ? item : null;
+  }
+
+  /**
+   * The line of a plan over the free one, or null. A price of nothing on a paid product is the free plan: the product
+   * `pulsar_basic` was the free plan before it became Basic, and a subscription not moved off it yet must not give Basic.
+   */
+  private static SubscriptionItem heldItem(Subscription subscription, Catalog.View view) {
     if (subscription.getItems() == null) return null;
     for (SubscriptionItem item : subscription.getItems().getData()) {
-      if (item.getPrice() != null && Catalog.kindOf(view, item.getPrice().getProduct()) == PlanKind.PAID) return item;
+      if (item.getPrice() == null) continue;
+      PlanTier tier = Catalog.tierOf(view, item.getPrice().getProduct());
+      if (tier == null || tier == PlanTier.FREE) continue;
+      boolean nothing = item.getPrice().getUnitAmount() != null && item.getPrice().getUnitAmount() == 0;
+      if (nothing && tier != PlanTier.MAX) continue;
+      return item;
     }
     return null;
   }
@@ -523,7 +559,7 @@ public class SubscriptionService implements PlanPerks {
   /** The plan's Family subscription, or 409 `no_subscription`. */
   private Plan familyOrFail(int parentId) {
     Plan plan = planOrFail(parentId);
-    if (!plan.family() || plan.subscriptionId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    if (!plan.held() || plan.subscriptionId() == null) throw new HttpError(ApiError.NO_SUBSCRIPTION);
     return plan;
   }
 
@@ -543,8 +579,21 @@ public class SubscriptionService implements PlanPerks {
    * @param dailyMinutes the day's play when they may not
    * @param progress   the parents are shown the children's progress — the weekly letter (Family only)
    */
-  public record Allowance(Integer children, boolean goals, boolean screenTime, int dailyMinutes, boolean progress) {
-    static final Allowance UNLIMITED = new Allowance(null, true, true, 0, true);
+  public record Allowance(Integer children, boolean goals, boolean screenTime, int dailyMinutes, boolean progress, PlanRights rights) {
+    static final Allowance UNLIMITED = new Allowance(null, true, true, 0, true, null);
+
+    /** Every theme, and moving a game's starting step (no rights — nothing is limited). */
+    public boolean themes() {
+      return rights == null || rights.customThemes();
+    }
+
+    public boolean startLevel() {
+      return rights == null || rights.startLevel();
+    }
+
+    public boolean open(String gameId) {
+      return rights == null || gameId == null || rights.open(gameId);
+    }
 
     /** The limits a child plays by: the parents' own, or — where they may not set them — the plan's. */
     public ScreenTime.Limits limits(ScreenTime.Limits own) {
@@ -563,14 +612,20 @@ public class SubscriptionService implements PlanPerks {
       plan = lastKnown(parentId);
       if (plan == null) return Allowance.UNLIMITED;
     }
-    // The owner's 2 months over with no plan chosen: room for no child — every child's account is stopped until a plan is chosen.
-    if (plan.giftOver()) return new Allowance(0, false, false, freeDailyMinutes(), false);
-    return plan.family() ? new Allowance(plan.children(), true, true, 0, true) : new Allowance(1, false, false, freeDailyMinutes(), false);
+    PlanRights rights = planRights.of(plan.access().tier());
+    Integer children = rights.unlimitedChildren() ? null : plan.held() && plan.children() != null ? plan.children() : Integer.valueOf(rights.childrenIncluded());
+    int minutes = rights.timeControl() ? 0 : rights.dailyMinutes() == null ? Defaults.FREE_DAILY_MINUTES : rights.dailyMinutes();
+    return new Allowance(children, rights.familyGoals(), rights.timeControl(), minutes, rights.progress(), rights);
   }
 
   @Override
   public boolean progress(int parentId) {
     return allowanceOf(parentId).progress();
+  }
+
+  @Override
+  public boolean open(int parentId, String gameId) {
+    return allowanceOf(parentId).open(gameId);
   }
 
   /** How many child profiles the account may have, or null for no limit. */
@@ -600,16 +655,10 @@ public class SubscriptionService implements PlanPerks {
         Fields.CHILDREN, allowance.children(),
         Fields.PROFILES, profiles,
         Fields.BLOCKED, allowance.children() != null && profiles > allowance.children(),
-        Fields.OPEN_CLOCK, !allowance.screenTime());
-  }
-
-  /** A day's play on the free plan: Stripe's `daily_minutes`, else the default. */
-  private int freeDailyMinutes() {
-    try {
-      return Catalog.dailyMinutes(billing.catalog(), Defaults.FREE_DAILY_MINUTES);
-    } catch (StripeException err) {
-      return Defaults.FREE_DAILY_MINUTES;
-    }
+        Fields.OPEN_CLOCK, !allowance.screenTime(),
+        // What the plan opens (null — nothing is limited) and the games closed in it.
+        Fields.RIGHTS, allowance.rights() == null ? null : allowance.rights().view(),
+        Fields.CLOSED_GAMES, allowance.rights() == null ? List.of() : GameIndex.ids().stream().filter((id) -> !allowance.open(id)).toList());
   }
 
   /**
@@ -620,22 +669,22 @@ public class SubscriptionService implements PlanPerks {
     // The paid mode off: nothing of paying exists for the clients — no plan, no gift, nothing to choose.
     if (!marketing.paidModeOn() || !billing.configured()) return Json.map(Fields.PAID_MODE, false, Fields.ACCESS, Access.NONE.wire(), Fields.MUST_CHOOSE, false, Fields.PLAN, null, Fields.GIFT, null);
     Plan plan = planOrFail(parentId);
-    int logins = tx.execute((status) -> parents.findById(parentId).map(Parent::getLogins).orElse(0));
     PaymentSchedule.Payments next = plan.customerId() == null ? null : payments.get(key(plan.mode(), plan.customerId()));
     return Json.map(
         Fields.PAID_MODE, true,
         // Stripe.js's key of the side the owner chose — the page loads it ahead of a payment.
         Fields.PUBLISHABLE_KEY, billing.publishableKey(),
         Fields.ACCESS, plan.access().wire(),
-        // The owner's 2 months over: a plan must be chosen now, whatever the sign-in.
-        Fields.MUST_CHOOSE, plan.giftOver() || Plans.mustChoose(true, plan.access(), logins),
-        Fields.GIFT_OVER, plan.giftOver(),
-        Fields.GIFT_UNTIL, Json.iso(plan.giftUntil()),
-        Fields.PLAN, !plan.family() ? null : Json.map(
+        // Nothing to choose: whoever has no plan is on the free one.
+        Fields.MUST_CHOOSE, false,
+        Fields.TIER, plan.access().tier().wire(),
+        Fields.NAME, planNames(plan.access().tier()),
+        Fields.ALLOWANCE, limitsOf(parentId),
+        Fields.PLAN, !plan.held() ? null : Json.map(
             Fields.PLAN_ID, plan.planId(),
             Fields.PERIOD, plan.period(),
             Fields.REGION, plan.region(),
-            Fields.CHILDREN, plan.children(),
+            Fields.CHILDREN, plan.access() == Access.MAX ? null : plan.children(),
             Fields.STATUS, plan.status(),
             Fields.TRIAL_END, Json.iso(plan.trialEnd()),
             Fields.PERIOD_END, Json.iso(plan.periodEnd()),
@@ -661,11 +710,15 @@ public class SubscriptionService implements PlanPerks {
                 Fields.THEN, Json.map(Fields.AT, Json.iso(next.then()), Fields.AMOUNT, next.thenAmount()),
                 Fields.DISCOUNT_UNTIL, Json.iso(next.discountUntil()),
                 Fields.DISCOUNT_FOREVER, next.discountForever())),
-        Fields.GIFT, plan.gift() == null ? null : Json.map(
-            Fields.SOURCE, plan.gift().wire(),
-            Fields.CODE, plan.giftCode(),
-            Fields.CHILDREN, plan.children(),
-            Fields.UNTIL, Json.iso(plan.giftUntil())));
+        Fields.GIFT, null);
+  }
+
+  private Map<String, String> planNames(PlanTier tier) {
+    try {
+      return Catalog.namesOf(billing.catalog(), tier);
+    } catch (StripeException err) {
+      return null;
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -784,7 +837,7 @@ public class SubscriptionService implements PlanPerks {
       if (partner == null) return null;
       PromoReward reward = rewardOf(partner);
       // Redeemed in Stripe at once, whatever the paid mode — Stripe counts the use, and Family is theirs once paying is on.
-      if (reward == PromoReward.LIFETIME_FREE && !read(parentId).family()) {
+      if (reward == PromoReward.LIFETIME_FREE && !read(parentId).held()) {
         freeSubscription(parentId, email, country, partner.getId(), lang);
       }
       return reward;
@@ -813,28 +866,12 @@ public class SubscriptionService implements PlanPerks {
   /** The parent chose Basic: a subscription of its price of nothing, in their region. Not over Family — that is cancelled through `setCancel`. */
   public void chooseFree(int parentId, String email, String country, Lang lang) {
     Plan plan = planOrFail(parentId);
-    if (plan.family()) throw new HttpError(ApiError.ALREADY_PAID);
-    // The owner's 2 months over (a paused Family): Basic may be chosen, and it ends the paused one.
-    if (plan.subscriptionId() != null && !plan.giftOver()) return;
+    if (plan.held()) throw new HttpError(ApiError.ALREADY_PAID);
+    if (plan.subscriptionId() != null) return;
     try {
-      BillingMode mode = billing.mode();
-      Catalog.View view = billing.catalog(mode);
-      Catalog.Price free = Catalog.freePrice(view, regionOf(view, country));
-      if (free == null) {
-        log.error("[billing] the free plan has no price of nothing in Stripe ({}): run scripts/stripe-setup.mjs", mode.wire());
-        throw new HttpError(ApiError.INVALID_PLAN);
-      }
-      String customer = ensureCustomer(parentId, email, lang, mode);
-      Subscription made = billing.client(mode).v1().subscriptions().create(SubscriptionCreateParams.builder()
-          .setCustomer(customer)
-          .addItem(SubscriptionCreateParams.Item.builder().setPrice(free.id()).setQuantity(1L).build())
-          .putMetadata(META_PARENT, String.valueOf(parentId))
-          .putMetadata(BillingService.META_LANG, lang.wire())
-          .build());
-      if (plan.giftOver()) endOthers(mode, customer, made.getId());
-      forget(customer);
+      if (makeZero(parentId, email, country, lang, PlanTier.FREE, Map.of()) == null) throw new HttpError(ApiError.INVALID_PLAN);
     } catch (StripeException err) {
-      log.error("[billing] Basic not made for account {}: {}", parentId, err.getMessage());
+      log.error("[billing] the free plan not made for account {}: {}", parentId, err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
   }
@@ -852,7 +889,9 @@ public class SubscriptionService implements PlanPerks {
    */
   public Begun checkout(int parentId, String email, Catalog.Order order, String promo, Lang lang, String returnUrl) throws StripeException {
     Plan plan = planOrFail(parentId);
-    if (plan.family()) throw new HttpError(ApiError.ALREADY_PAID);
+    // A family on Basic may pay for Family; anything else it holds is changed, not bought again.
+    boolean upgrade = plan.access() == Access.BASIC && Catalog.tierOf(billing.catalog(), order.planId()) == PlanTier.FAMILY;
+    if (plan.held() && !upgrade) throw new HttpError(ApiError.ALREADY_PAID);
     BillingMode mode = billing.mode();
     String customer = ensureCustomer(parentId, email, lang, mode);
     speak(mode, customer, lang);
@@ -866,8 +905,8 @@ public class SubscriptionService implements PlanPerks {
     PromotionCode code = promo == null || promo.isBlank() ? null : findCode(mode, promo);
     if (given && code == null) throw new HttpError(ApiError.OFFER_INACTIVE);
     boolean fullDiscount = false;
-    // After the owner's 2 months free there is no second trial: the family pays.
-    Integer trialDays = plan.giftOver() ? null : order.trialDays();
+    // A family that pays already begins no trial.
+    Integer trialDays = upgrade ? null : order.trialDays();
     if (code != null) {
       PromoReward reward = rewardOf(code);
       if (reward == PromoReward.LIFETIME_FREE) {
@@ -875,7 +914,7 @@ public class SubscriptionService implements PlanPerks {
         return new Begun(null, null, true, false);
       }
       fullDiscount = reward == PromoReward.ZERO_PRICE_CHECKOUT;
-      if (trialDaysOf(code) != null) trialDays = trialDaysOf(code);
+      if (trialDaysOf(code) != null && !upgrade) trialDays = trialDaysOf(code);
     }
 
     SessionCreateParams.Builder params = SessionCreateParams.builder()
@@ -960,10 +999,25 @@ public class SubscriptionService implements PlanPerks {
   private void endOthers(BillingMode mode, String customerId, String keep) throws StripeException {
     for (Subscription other : billing.client(mode).v1().subscriptions().list(SubscriptionListParams.builder().setCustomer(customerId).setLimit(SUBSCRIPTIONS_READ).build()).getData()) {
       if (other.getId().equals(keep) || ENDED.contains(other.getStatus())) continue;
-      billing.client(mode).v1().subscriptions().cancel(other.getId());
+      // A paid plan replaced by another: what is left of it goes to the customer's balance, for its next invoice.
+      boolean paid = paidItem(other, billing.catalog(mode)) != null && ACTIVE.equals(other.getStatus());
+      if (paid) cancelToBalance(mode, other.getId());
+      else billing.client(mode).v1().subscriptions().cancel(other.getId());
       log.info("[billing] subscription {} of customer {} ended: {} replaces it", other.getId(), customerId, keep);
     }
     forget(customerId);
+  }
+
+  /**
+   * A paid subscription ends now, and Stripe puts what is left of it on the customer's balance: the invoice of the
+   * remainder is closed at once (by itself Stripe would close it an hour later).
+   */
+  private void cancelToBalance(BillingMode mode, String subscriptionId) throws StripeException {
+    var client = billing.client(mode);
+    client.v1().subscriptions().cancel(subscriptionId, SubscriptionCancelParams.builder().setProrate(true).setInvoiceNow(true).build());
+    for (Invoice invoice : client.v1().invoices().list(InvoiceListParams.builder().setSubscription(subscriptionId).setStatus(InvoiceListParams.Status.DRAFT).build()).getData()) {
+      client.v1().invoices().finalizeInvoice(invoice.getId());
+    }
   }
 
   /** Change the paid plan: how many children, or the period. Stripe prorates. */
@@ -983,7 +1037,8 @@ public class SubscriptionService implements PlanPerks {
     // Another period: as the showcase offers it to an account with a paid plan (`members`) — switched off is refused,
     // its coupon (the everyday or the season's) is added to the discounts the subscription already has.
     if (period != null && !period.wire().equals(plan.period())) {
-      com.pulsarkids.api.model.OfferChoice choice = showcase.active().of(com.pulsarkids.api.model.ShowcaseAudience.MEMBERS).of(period);
+      boolean family = Catalog.tierOf(view, plan.planId()) == PlanTier.FAMILY;
+      com.pulsarkids.api.model.OfferChoice choice = !family ? com.pulsarkids.api.model.OfferChoice.STANDARD : showcase.active().of(com.pulsarkids.api.model.ShowcaseAudience.MEMBERS).of(period);
       if (choice == com.pulsarkids.api.model.OfferChoice.OFF) throw new HttpError(ApiError.PERIOD_UNAVAILABLE);
       String coupon = Catalog.offerCouponId(view, plan.planId(), period, choice);
       if (coupon != null) {
@@ -1144,20 +1199,12 @@ public class SubscriptionService implements PlanPerks {
   public boolean cancelAtPeriodEnd(int parentId, CancelReason reason, String comment, AfterCancel then, List<String> childrenToRemove) throws StripeException {
     Plan plan = familyOrFail(parentId);
     // A gift is not cancelled here (nothing is paid for it): the caller refuses.
-    if (plan.access() == Access.GIFT) return false;
+    if (plan.access() == Access.MAX) return false;
     SubscriptionUpdateParams.CancellationDetails.Builder why = SubscriptionUpdateParams.CancellationDetails.builder();
     if (reason != null) why.setFeedback(SubscriptionUpdateParams.CancellationDetails.Feedback.valueOf(reason.name()));
     String said = comment == null ? null : comment.strip();
     if (said != null && !said.isEmpty()) why.setComment(said.length() > COMMENT_MAX ? said.substring(0, COMMENT_MAX) : said);
     var client = billing.client();
-    if (then == AfterCancel.NONE) {
-      // No plan after it: a Basic subscription still running alongside ends now, saying so, so that none is left after Family.
-      for (Subscription other : client.v1().subscriptions().list(SubscriptionListParams.builder().setCustomer(plan.customerId()).setLimit(SUBSCRIPTIONS_READ).build()).getData()) {
-        if (ENDED.contains(other.getStatus()) || other.getId().equals(plan.subscriptionId())) continue;
-        client.v1().subscriptions().update(other.getId(), SubscriptionUpdateParams.builder().putMetadata(META_AFTER_CANCEL, AfterCancel.NONE.wire()).build());
-        client.v1().subscriptions().cancel(other.getId());
-      }
-    }
     client.v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder()
         .setCancelAtPeriodEnd(true)
         .setCancellationDetails(why.build())
@@ -1181,7 +1228,7 @@ public class SubscriptionService implements PlanPerks {
 
   /** Until when the family may withdraw from its Family; null — it may not (no paid Family, a gift, 14 days are over). */
   static Instant withdrawUntil(Plan plan) {
-    if (plan.access() != Access.FAMILY || plan.startedAt() == null) return null;
+    if (!plan.paying() || plan.startedAt() == null) return null;
     Instant until = plan.startedAt().plus(WITHDRAWAL_PERIOD);
     return Instant.now().isBefore(until) ? until : null;
   }
@@ -1250,7 +1297,7 @@ public class SubscriptionService implements PlanPerks {
    */
   public Retention takeRetention(int parentId) throws StripeException {
     Plan plan = familyOrFail(parentId);
-    if (plan.access() == Access.GIFT || plan.cancelAtPeriodEnd()) return Retention.NOT_FAMILY;
+    if (plan.access() == Access.MAX || plan.cancelAtPeriodEnd()) return Retention.NOT_FAMILY;
     if (plan.retentionTaken()) return Retention.TAKEN;
     Catalog.Coupon coupon = Catalog.retentionOf(billing.catalog(), plan.planId(), Wire.of(BillingPeriod.class, plan.period()));
     if (coupon == null) return Retention.NONE;
@@ -1663,14 +1710,13 @@ public class SubscriptionService implements PlanPerks {
             Fields.ACCESS, plan.access().wire(),
             Fields.STATUS, plan.status(),
             Fields.PERIOD, plan.period(),
-            Fields.CHILDREN, plan.children(),
+            Fields.CHILDREN, plan.access() == Access.MAX ? null : plan.children(),
             Fields.PERIOD_END, Json.iso(plan.periodEnd()),
             Fields.TRIAL_END, Json.iso(plan.trialEnd()),
             Fields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd(),
             Fields.GIFT, plan.gift() == null ? null : plan.gift().wire(),
             Fields.GIFT_CODE, plan.giftCode(),
             Fields.GIFT_UNTIL, Json.iso(plan.giftUntil()),
-            Fields.GIFT_OVER, plan.giftOver(),
             Fields.OFFER, meta.get(META_SIGNUP_OFFER),
             Fields.PROMO_CODE, meta.get(META_SIGNUP_PROMO),
             Fields.STRIPE_CUSTOMER_ID, customerId));
@@ -1692,7 +1738,7 @@ public class SubscriptionService implements PlanPerks {
       Catalog.View view = billing.catalog(mode);
       return directory.subscriptions().entrySet().stream()
           .map((entry) -> planOf(mode, entry.getKey(), entry.getValue(), view))
-          .filter((plan) -> plan.access() == Access.FAMILY)
+          .filter(Plan::paying)
           .count();
     } catch (StripeException err) {
       log.error("[billing] subscriptions not counted ({}): {}", mode.wire(), err.getMessage());
@@ -1717,7 +1763,7 @@ public class SubscriptionService implements PlanPerks {
     Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
     if (parent == null || !billing.configured(mode)) return false;
     try {
-      if (read(parentId).family()) return false;
+      if (read(parentId).held()) return false;
       Catalog.View view = billing.catalog(mode);
       String planId = Catalog.paidPlanId(view);
       Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, regionOf(view, parent.getCountry()), BillingPeriod.YEAR, Catalog.childrenIncluded(view, planId));
@@ -1740,108 +1786,35 @@ public class SubscriptionService implements PlanPerks {
     }
   }
 
-  /** The coupon of a gift from the admin panel: Family at no cost, for ever («Free: Family at no cost» in Stripe). */
-  public static final String GIFT_COUPON = "FREE_100_FOREVER";
-  /** On a subscription the owner gave as a gift: who gave it — `owner` (the admin panel). */
-  static final String META_GIFT_BY = "gift_by";
+  /** On a subscription the owner set from the admin panel — a founder put on the free plan is not made a founder again. */
+  static final String META_SET_BY = "set_by";
+  private static final String OWNER = "owner";
 
-  /** How giving a gift ended. */
-  public enum Gift { GIVEN, ALREADY, ALREADY_PAID, NO_ACCOUNT, NO_PLAN }
-
-  /**
-   * The owner gives an account 2 months of Family for nothing. A yearly Family with the children the plan includes, in a trial that ends 2 months from now,
-   * with no card; Stripe pauses it then if no card was added (`missing_payment_method = pause`), and the account is
-   * left with no plan and its children stopped until the parents choose one (`Plan.giftOver`). Not for a family that
-   * already pays for Family, nor one with a gift. The Basic it replaces ends; a paused 2 months given before end too.
-   */
-  public Gift giveGiftMonths(int parentId) throws StripeException {
-    BillingMode mode = billing.mode();
-    Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
-    if (parent == null) return Gift.NO_ACCOUNT;
-    Plan plan = read(parentId);
-    if (plan.access() == Access.GIFT) return Gift.ALREADY;
-    if (plan.access() == Access.FAMILY) return Gift.ALREADY_PAID;
-    Catalog.View view = billing.catalog(mode);
-    String planId = Catalog.paidPlanId(view);
-    Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, regionOf(view, parent.getCountry()), BillingPeriod.YEAR, Catalog.childrenIncluded(view, planId));
-    if (result == null || result.order() == null) return Gift.NO_PLAN;
-    Lang lang = Wire.of(Lang.class, parent.getLang());
-    if (lang == null) lang = Lang.FALLBACK;
-    String customer = ensureCustomer(parentId, parent.getEmail(), lang, mode);
-    long trialEnd = giftMonthsEnd(Instant.now()).getEpochSecond();
-    Subscription made = billing.client(mode).v1().subscriptions().create(SubscriptionCreateParams.builder()
-        .setCustomer(customer)
-        .addItem(SubscriptionCreateParams.Item.builder().setPrice(result.order().planPriceId()).setQuantity(1L).build())
-        .setTrialEnd(trialEnd)
-        .setTrialSettings(SubscriptionCreateParams.TrialSettings.builder()
-            .setEndBehavior(SubscriptionCreateParams.TrialSettings.EndBehavior.builder()
-                .setMissingPaymentMethod(SubscriptionCreateParams.TrialSettings.EndBehavior.MissingPaymentMethod.PAUSE)
-                .build())
-            .build())
-        .putMetadata(META_PARENT, String.valueOf(parentId))
-        .putMetadata(META_GIFT_BY, "owner")
-        .putMetadata(META_GIFT_MONTHS, String.valueOf(GIFT_MONTHS))
-        .putMetadata(BillingService.META_LANG, lang.wire())
-        .build());
-    endOthers(mode, customer, made.getId());
-    log.info("[billing] the owner gave account {} {} months of Family for nothing ({})", parentId, GIFT_MONTHS, made.getId());
-    return Gift.GIVEN;
-  }
-
-  /** The end of the owner's 2 months given at `from`: the same moment, 2 calendar months later (UTC). */
-  static Instant giftMonthsEnd(Instant from) {
-    return from.atZone(java.time.ZoneOffset.UTC).plusMonths(GIFT_MONTHS).toInstant();
-  }
+  /** How changing an account's plan from the admin panel ended. */
+  public enum PlanSet { SET, NOTICE_REQUIRED, NO_ACCOUNT, NO_PLAN }
 
   /**
-   * The owner gives an account Family for nothing, for ever, from the admin panel — the
-   * coupon `FREE_100_FOREVER`, nothing in our database. A Family the account already pays for keeps going with the
-   * coupon on it (nothing is charged from its next invoice on; what was paid is not refunded); without one, a yearly
-   * Family with the children the plan includes is made in the region of the account's country, and the Basic it
-   * replaces ends (as for a founder). A gift already there (a founder's, a code's) is left as it is.
+   * The owner puts an account on the free plan or on Max. A family that pays is left alone until the owner says it was
+   * told (`told`); then the free plan begins when its period ends, Max at once (what is left goes to its balance). Basic and Family are bought by the family itself.
    */
-  public Gift giveGift(int parentId) throws StripeException {
-    BillingMode mode = billing.mode();
+  public PlanSet setPlan(int parentId, PlanTier tier, boolean told) throws StripeException {
+    if (tier != PlanTier.FREE && tier != PlanTier.MAX) return PlanSet.NO_PLAN;
     Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
-    if (parent == null) return Gift.NO_ACCOUNT;
+    if (parent == null) return PlanSet.NO_ACCOUNT;
     Plan plan = read(parentId);
-    if (plan.access() == Access.GIFT) return Gift.ALREADY;
-    var client = billing.client(mode);
-    if (plan.access() == Access.FAMILY && plan.subscriptionId() != null) {
-      Subscription subscription = client.v1().subscriptions().retrieve(plan.subscriptionId());
-      SubscriptionUpdateParams.Builder update = SubscriptionUpdateParams.builder()
-          .addDiscount(SubscriptionUpdateParams.Discount.builder().setCoupon(GIFT_COUPON).build())
-          .putMetadata(META_GIFT_BY, "owner")
-          // A Family set to end stays: a gift is for ever.
-          .setCancelAtPeriodEnd(false)
-          .putMetadata(META_AFTER_CANCEL, "")
-          .putMetadata(META_REMOVE_CHILDREN, "");
-      for (String discount : subscription.getDiscounts() == null ? List.<String>of() : subscription.getDiscounts()) {
-        update.addDiscount(SubscriptionUpdateParams.Discount.builder().setDiscount(discount).build());
-      }
-      client.v1().subscriptions().update(subscription.getId(), update.build());
-      forget(plan.customerId());
-      log.info("[billing] the owner gave account {} its Family for nothing ({})", parentId, subscription.getId());
-      return Gift.GIVEN;
+    if (plan.paying() && !told) return PlanSet.NOTICE_REQUIRED;
+    // Down to the free plan as the family itself would go: with the end of the period paid for, nothing deleted.
+    if (plan.paying() && tier == PlanTier.FREE) {
+      if (!plan.cancelAtPeriodEnd()) cancelAtPeriodEnd(parentId, null, null, AfterCancel.FREE, List.of());
+      return PlanSet.SET;
     }
-    Catalog.View view = billing.catalog(mode);
-    String planId = Catalog.paidPlanId(view);
-    Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, regionOf(view, parent.getCountry()), BillingPeriod.YEAR, Catalog.childrenIncluded(view, planId));
-    if (result == null || result.order() == null) return Gift.NO_PLAN;
+    if (plan.access().tier() == tier && plan.subscriptionId() != null) return PlanSet.SET;
     Lang lang = Wire.of(Lang.class, parent.getLang());
-    if (lang == null) lang = Lang.FALLBACK;
-    String customer = ensureCustomer(parentId, parent.getEmail(), lang, mode);
-    Subscription made = client.v1().subscriptions().create(SubscriptionCreateParams.builder()
-        .setCustomer(customer)
-        .addItem(SubscriptionCreateParams.Item.builder().setPrice(result.order().planPriceId()).setQuantity(1L).build())
-        .addDiscount(SubscriptionCreateParams.Discount.builder().setCoupon(GIFT_COUPON).build())
-        .putMetadata(META_PARENT, String.valueOf(parentId))
-        .putMetadata(META_GIFT_BY, "owner")
-        .putMetadata(BillingService.META_LANG, lang.wire())
-        .build());
-    endOthers(mode, customer, made.getId());
-    log.info("[billing] the owner gave account {} Family for nothing ({})", parentId, made.getId());
-    return Gift.GIVEN;
+    Subscription made = makeZero(parentId, parent.getEmail(), parent.getCountry(), lang == null ? Lang.FALLBACK : lang, tier, Map.of(META_SET_BY, OWNER));
+    if (made == null) return PlanSet.NO_PLAN;
+    endOthers(billing.mode(), made.getCustomer(), made.getId());
+    log.info("[billing] the owner put account {} on {} ({})", parentId, tier.wire(), made.getId());
+    return PlanSet.SET;
   }
 
   // ---------------------------------------------------------------------------

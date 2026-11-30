@@ -13,7 +13,7 @@
  */
 
 import { spaceLoaderHtml } from '@pulsar/brand/space-loader';
-import { MAX_CHILDREN, PERIODS, baseOf, childrenIncluded, extraOf, featureParts, featuresOf, formatPrice, freePlan, introOf, isChildrenLine, lowestBeforeOf, paidPlan, periodsOf, yearBadge, type Catalog, type CatalogPlan, type View } from '@pulsar/plans';
+import { MAX_CHILDREN, PERIODS, baseOf, childrenIncluded, extraOf, featureParts, featuresOf, formatPrice, freePlan, introOf, isChildrenLine, lowestBeforeOf, paidPlan, viewFor, periodsOf, yearBadge, type Catalog, type CatalogPlan, type View } from '@pulsar/plans';
 import COUNTS from '@pulsar/catalog/counts' with { type: 'json' };
 
 // The plans' data and sums are shared with the game's paywall (`@pulsar/plans`); here they are only drawn.
@@ -55,10 +55,14 @@ export function factsOf(catalog: Catalog, words: Words, lang: string): Record<st
 /** A block whose content changes with a choice: drawn anew, it fades in (`.swap` in pricing.css) when `animate`. */
 const swap = (animate: boolean): string => (animate ? ' swap' : '');
 
-function planCard(plan: CatalogPlan, catalog: Catalog, view: View, lang: string, words: Words, facts: Record<string, string>, animate: boolean): string {
+function planCard(plan: CatalogPlan, catalog: Catalog, chosen: View, lang: string, words: Words, facts: Record<string, string>, animate: boolean): string {
   const paid = plan.kind === 'paid';
+  // Basic is seen for the same period and region, with its own children.
+  const tier = paid && plan.tier === 'basic' ? 'basic' : 'family';
+  const view = paid ? viewFor(catalog, chosen, tier) : chosen;
+  const pro = paid && tier === 'family';
   const currency = catalog.regions.find((region) => region.id === view.region)?.currency ?? 'USD';
-  const lines: string[] = [`<article class="card plan${paid ? ' plan-pro' : ''}" data-plan="${esc(plan.id)}">`];
+  const lines: string[] = [`<article class="card plan${pro ? ' plan-pro' : ''}" data-plan="${esc(plan.id)}">`];
   // The name and the badge on one line.
   const badge = plan.badge[lang];
   lines.push(`<div class="plan-head"><h2>${esc(plan.name[lang] ?? plan.name.en ?? plan.id)}</h2>${badge ? `<span class="plan-badge">${esc(badge)}</span>` : ''}</div>`);
@@ -71,7 +75,7 @@ function planCard(plan: CatalogPlan, catalog: Catalog, view: View, lang: string,
     lines.push(`<div class="price-block"><p class="price"><b>${esc(formatPrice(0, currency, lang))}</b> <span>${esc(say(words, 'forever'))}</span></p></div>`);
   } else {
     // The trial, said big: the first thing a parent should see on the paid card.
-    if (facts.days) lines.push(`<p class="trial-banner">${esc(say(words, 'freeDays', facts))}</p>`);
+    if (facts.days && plan.facts.trialDays) lines.push(`<p class="trial-banner">${esc(say(words, 'freeDays', facts))}</p>`);
     // The big price is the plan's own; the children beyond those included are said apart, never added into it.
     const total = baseOf(catalog, view);
     if (total) {
@@ -138,7 +142,7 @@ function planCard(plan: CatalogPlan, catalog: Catalog, view: View, lang: string,
 
   // «What's included» for Basic; «Everything in Basic, plus:» for Family, without the lines Basic already says — each line
   // its title bold and its detail beneath (`featuresOf` / `featureParts` of `@pulsar/plans`, the same as the game's paywall).
-  const base = paid ? freePlan(catalog) : undefined;
+  const base = pro ? (paidPlan(catalog, 'basic') ?? freePlan(catalog)) : paid ? freePlan(catalog) : undefined;
   const of = COUNTS[lang as keyof typeof COUNTS] ?? COUNTS.en;
   const features = featuresOf(plan, lang, base, { games: counted(words, 'games', of.games, lang), topics: counted(words, 'topics', of.topics, lang) });
   if (features.length > 0) {
@@ -153,7 +157,9 @@ function planCard(plan: CatalogPlan, catalog: Catalog, view: View, lang: string,
   // Every plan has its way in, at the bottom of its card: the paid one to its payment, the free one straight to the sign-in.
   // The terms of the trial are said where the parent pays (the game's payment step), not on the card.
   lines.push(
-    paid
+    paid && !pro
+      ? `<button type="button" class="btn btn-parent" data-start="basic">${esc(say(words, 'start'))}</button>`
+      : paid
       ? `<button type="button" class="btn btn-try" data-start="paid">${esc(say(words, 'start'))} <span class="emoji" aria-hidden="true">🚀</span></button>`
       : `<button type="button" class="btn btn-parent" data-start="free">${esc(say(words, 'start'))}</button>`,
   );

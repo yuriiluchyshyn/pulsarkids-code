@@ -4,6 +4,10 @@ import com.pulsarkids.api.core.Billing;
 import com.pulsarkids.api.core.Catalog;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.model.Wire;
+import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.PlanFact;
+import com.pulsarkids.api.core.PlanRights;
 import com.pulsarkids.api.core.Showcase;
 import com.pulsarkids.api.model.ShowcaseAudience;
 import com.pulsarkids.api.core.Vars;
@@ -56,6 +60,7 @@ public class BillingService {
 
   private final MarketingService marketing;
   private final ShowcaseService showcase;
+  private final PlansService planRights;
 
   /** What is kept of one side of Stripe: its client, its catalogue and whether its tax is ready. */
   private static final class Side {
@@ -167,9 +172,27 @@ public class BillingService {
         Fields.COUNTRY, country,
         Fields.REGION, region == null ? null : region.id(),
         Fields.REGIONS, view.regions().stream().map(Catalog::regionView).toList(),
-        Fields.PLANS, Catalog.offered(view, storefront::of),
+        Fields.PLANS, shown(Catalog.offered(view, storefront::of), audience),
         Fields.SHOWCASE, shown);
   }
+  /** The plans shown to an audience: those the owner shows on the site, or in the game's window of plans. */
+  private List<Map<String, Object>> shown(List<Map<String, Object>> plans, ShowcaseAudience audience) {
+    List<Map<String, Object>> out = new ArrayList<>();
+    for (Map<String, Object> plan : plans) {
+      PlanTier tier = Wire.of(PlanTier.class, (String) plan.get(Fields.TIER));
+      PlanRights rights = tier == null ? null : planRights.of(tier);
+      if (audience == ShowcaseAudience.SITE) {
+        if (rights == null || rights.onSite()) out.add(plan);
+        continue;
+      }
+      // The cabinet names the family's own plan even where it is not offered.
+      Map<String, Object> copy = new java.util.LinkedHashMap<>(plan);
+      copy.put(Fields.OFFERED, rights == null || rights.onPaywall());
+      out.add(copy);
+    }
+    return out;
+  }
+
   /**
    * What the clients dress themselves in now — `{ siteTheme, ticker: { enabled, discountPercent, autoDiscountPercent } }`
    * (`/api/health`, `/api/state`, `/api/site/visitor`). With the paid mode off, or no Stripe, nothing of a season:
@@ -199,7 +222,7 @@ public class BillingService {
         Fields.TICKER, Json.map(Fields.ENABLED, on, Fields.DISCOUNT_PERCENT, on ? percent : null, Fields.AUTO_DISCOUNT_PERCENT, auto));
   }
 
-  private static Catalog.View readCatalog(StripeClient client) throws StripeException {
+  private Catalog.View readCatalog(StripeClient client) throws StripeException {
     List<Catalog.Product> products = new ArrayList<>();
     for (Product product : client.v1().products().list(ProductListParams.builder().setActive(true).setLimit(PAGE).build()).autoPagingIterable()) {
       List<String> marketing = product.getMarketingFeatures() == null ? List.of() : product.getMarketingFeatures().stream().map(Product.MarketingFeature::getName).toList();
@@ -223,7 +246,24 @@ public class BillingService {
         log.error("[billing] coupon {} named by the catalogue is not in Stripe: {}", id, err.getMessage());
       }
     }
-    return Catalog.build(products, prices, coupons);
+    return Catalog.build(products.stream().map(this::withRights).toList(), prices, coupons);
+  }
+
+  /** A product with the numbers of its plan's rights (`wk_plans`) over what its metadata says: the children, the day's minutes. */
+  private Catalog.Product withRights(Catalog.Product product) {
+    PlanTier tier = Catalog.tierOf(product);
+    if (tier == null) return product;
+    PlanRights rights = planRights.of(tier);
+    Map<String, String> meta = new java.util.HashMap<>(product.metadata());
+    meta.put(PlanFact.CHILDREN_INCLUDED.getMetadataKey(), String.valueOf(rights.childrenIncluded()));
+    if (rights.timeControl() || rights.dailyMinutes() == null) meta.remove(PlanFact.DAILY_MINUTES.getMetadataKey());
+    else meta.put(PlanFact.DAILY_MINUTES.getMetadataKey(), String.valueOf(rights.dailyMinutes()));
+    return new Catalog.Product(product.id(), product.name(), product.active(), meta, product.marketingFeatures());
+  }
+
+  /** The catalogues are read anew: what a plan's rights say of its children or minutes changed. */
+  public void forgetCatalog() {
+    for (Side side : sides.values()) side.catalog = null;
   }
 
   // ---------------------------------------------------------------------------

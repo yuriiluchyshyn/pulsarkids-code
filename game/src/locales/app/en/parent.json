@@ -186,6 +186,15 @@
       "busy": "Logging out…",
       "done": "Done: {name} needs to sign in again on other devices.",
       "failed": "That did not work. Please try again."
+    },
+    "quality": {
+      "title": "How the tasks go",
+      "hint": "Over the last 8 weeks: tasks done at once, tasks with a first mistake, and mistakes made after it in the same task.",
+      "none": "No tasks in the last weeks yet.",
+      "atOnce": "At once",
+      "first": "First mistakes",
+      "repeat": "Repeat mistakes",
+      "line": "at once: {atOnce} · first: {first} · repeat: {repeat}"
     }
   },
   "cm": {
@@ -212,24 +221,7 @@
     "createFailed": "The profile was not created. Check your connection and try again.",
     "removeTitle": "Remove the child?",
     "removeHint": "All the progress of this profile will be lost. This cannot be undone.",
-    "removeYes": "Yes, remove",
-    "noPlan": {
-      "title": "One more step — and your child's adventure begins",
-      "lead": "Choose a plan, and your child's profile is ready in a minute.",
-      "familyTitle": {
-        "one": "{count} child in one plan",
-        "other": "{count} kids in one plan"
-      },
-      "familyText": "Each with their own profile and path, and no 15-minute cap.",
-      "trial": {
-        "one": "{count} day free",
-        "other": "{count} days free"
-      },
-      "freeTitle": "Start for free",
-      "freeText": "One child, a few minutes a day — and more when the game becomes a habit.",
-      "note": "You can change or cancel your plan any time in the parents' area.",
-      "button": "Choose a plan"
-    }
+    "removeYes": "Yes, remove"
   },
   "mail": {
     "title": "Emails",
@@ -258,6 +250,10 @@
     "offers": {
       "label": "Tips and special offers",
       "hint": "Helpful tips for parents and discounts on the plan — now and then, never spam."
+    },
+    "lockedGames": {
+      "label": "Locked games your child is interested in",
+      "hint": "In the evening, when your child has tried several times to open a game that is not in your plan. One email an evening at most."
     }
   }
 }

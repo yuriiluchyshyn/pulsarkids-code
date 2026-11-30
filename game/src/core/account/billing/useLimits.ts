@@ -16,3 +16,8 @@ export const useLimits = create<LimitsStore>((set) => ({
   limits: null,
   set: (limits) => set({ limits }),
 }));
+
+/** Whether a game (`module:sub`) is closed in the family's plan. */
+export const isClosed = (limits: PlanLimits | null, gameId: string): boolean => limits?.closedGames?.includes(gameId) ?? false;
+
+export const useGameClosed = (gameId: string): boolean => useLimits((s) => isClosed(s.limits, gameId));

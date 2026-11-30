@@ -18,20 +18,22 @@ import {
   yearBadge,
   type Catalog,
   type CatalogPlan,
+  isOffered,
+  viewFor,
+  type PaidTier,
   type Period,
   type View,
 } from '@pulsar/plans';
 import type { Access } from '@/core/account/api/client';
-import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import styles from './Paywall.module.css';
 import { featureCounts } from '@/components/paywall/featureCounts';
 import cardStyles from './PlanCards.module.css';
-import { withoutPaidPlan } from './planView';
+import { paidTierOf } from './planView';
 
 /**
- * The two plans of the paywall, drawn from Stripe's catalogue: the period,
- * the free plan, and the paid one with the trial said big, the year against
+ * The plans of the paywall, drawn from Stripe's catalogue and only those the owner offers: the period,
+ * the free plan, Basic, and Family with the trial said big, the year against
  * twelve months, and how many children. A change of period or children slides
  * the price in anew; the switch's pill slides under the period chosen. Every
  * plan has its button at the bottom of its card; the plan the parent has now
@@ -52,16 +54,19 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   busy: boolean;
   onView: (view: View) => void;
   onFree: () => void;
-  onPaid: () => void;
+  onPaid: (plan: PaidTier) => void;
 }) {
   const t = useT();
   const lang = useLang();
-  const paid = paidPlan(catalog);
-  const free = freePlan(catalog);
-  // Any paid plan (Family, a gift, one added later): its own period as it is, no trial, no children to pick here.
-  const hasPaid = !withoutPaidPlan(access);
-  // After the owner's 2 months free there is no second trial (the API gives none either).
-  const giftOver = usePlan((s) => s.state?.giftOver === true);
+  const offered = <T extends CatalogPlan | undefined>(plan: T) => (isOffered(plan) ? plan : undefined);
+  const paid = offered(paidPlan(catalog));
+  const basic = offered(paidPlan(catalog, 'basic'));
+  const free = offered(freePlan(catalog));
+  /** The lower plan Family is told against: «everything in Basic, plus». */
+  const base = basic ?? free;
+  // Family or Max: its own period as it is, no trial, no children to pick here. A family on Basic is offered Family as new.
+  const tier = paidTierOf(access);
+  const hasPaid = access === 'family' || access === 'max';
   // The discounts are those the API offers this account (its showcase); a paid plan's own period shows none.
   const offerOn = (period: Period) => !hasPaid || period !== currentPeriod;
   const saving = paid ? yearBadge(paid, view.region, offerOn('year')) : null;
@@ -108,9 +113,31 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
             )}
           </PlanCard>
         )}
+        {basic && (
+          <PlanCard plan={basic} current={tier === 'basic'}>
+            <PaidPrice catalog={catalog} view={viewFor(catalog, view, 'basic')} newcomer={false} />
+            <Features plan={basic} lang={lang} heading={free ? t('billing.paywall.plus', { name: planName(free, lang) }) : t('billing.paywall.includes')} base={free} kids={{ line: inPlan(basic.facts.childrenIncluded ?? 1), first: false }} />
+            {tier === 'basic' && view.period === currentPeriod ? (
+              <button type="button" className={`${styles.secondary} ${cardStyles.planButton}`} disabled>
+                {t('billing.paywall.current')}
+              </button>
+            ) : tier === 'basic' ? (
+              <button type="button" className={`${styles.secondary} ${cardStyles.planButton}`} disabled={busy} onClick={() => onPaid('basic')}>
+                {t(view.period === 'year' ? 'billing.section.toYearly' : 'billing.section.toMonthly')}
+              </button>
+            ) : hasPaid ? (
+              // Basic after Family: Family is cancelled first, Basic is bought when it ends.
+              <p className={styles.note}>{t('billing.paywall.basicAfter', { name: paid ? planName(paid, lang) : '' })}</p>
+            ) : (
+              <button type="button" className={`${styles.secondary} ${cardStyles.planButton}`} disabled={busy} onClick={() => onPaid('basic')}>
+                {t('billing.change.toPlan', { name: planName(basic, lang) })}
+              </button>
+            )}
+          </PlanCard>
+        )}
         {paid && (
           <PlanCard plan={paid} current={hasPaid} pro>
-            {paid.facts.trialDays && !hasPaid && !giftOver ? <p className={cardStyles.trialBanner}>{t('billing.paywall.freeDays', { count: paid.facts.trialDays })}</p> : null}
+            {paid.facts.trialDays && !hasPaid && tier !== 'basic' ? <p className={cardStyles.trialBanner}>{t('billing.paywall.freeDays', { count: paid.facts.trialDays })}</p> : null}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={`${view.period}:${view.children}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
                 <PaidPrice catalog={catalog} view={view} newcomer={offerOn(view.period)} />
@@ -121,21 +148,21 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
               plan={paid}
               lang={lang}
               kids={{ line: inPlan(view.children), first: true }}
-              heading={free ? t('billing.paywall.plus', { name: planName(free, lang) }) : t('billing.paywall.includes')}
-              base={free}
+              heading={base ? t('billing.paywall.plus', { name: planName(base, lang) }) : t('billing.paywall.includes')}
+              base={base}
               childrenNote={childrenNoteOf(catalog, view, lang, t('billing.paywall.perMonth'), t('billing.paywall.perYear'))}
               included={childrenIncluded(catalog)}
             />
-            {access === 'gift' || (access === 'family' && view.period === currentPeriod) ? (
+            {access === 'max' || (access === 'family' && view.period === currentPeriod) ? (
               <button type="button" className={`${styles.primary} ${cardStyles.planButton}`} disabled>
                 {t('billing.paywall.current')}
               </button>
             ) : access === 'family' ? (
-              <button type="button" className={`${styles.primary} ${cardStyles.planButton}`} disabled={busy} onClick={onPaid}>
+              <button type="button" className={`${styles.primary} ${cardStyles.planButton}`} disabled={busy} onClick={() => onPaid('family')}>
                 {t(view.period === 'year' ? 'billing.section.toYearly' : 'billing.section.toMonthly')}
               </button>
             ) : (
-              <button type="button" className={`${styles.primary} ${cardStyles.planButton}`} disabled={busy} onClick={onPaid}>
+              <button type="button" className={`${styles.primary} ${cardStyles.planButton}`} disabled={busy} onClick={() => onPaid('family')}>
                 {t('billing.paywall.start')} <span className="emoji" aria-hidden>🚀</span>
               </button>
             )}

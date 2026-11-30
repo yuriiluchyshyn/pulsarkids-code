@@ -6,6 +6,7 @@ import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.OfferChoice;
 import com.pulsarkids.api.model.PlanFact;
 import com.pulsarkids.api.model.PlanKind;
+import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.Wire;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,7 +30,9 @@ import lombok.NoArgsConstructor;
  * A product is ours when `metadata.app` is `pulsar-kids` and `metadata.kind` is a
  * `PlanKind`. Its metadata:
  *
- *   kind                 free | paid | extra_child
+ *   kind                 free | paid | extra_child | admin_only (Max: never shown)
+ *   tier                 free | basic | family | max — which plan it is (`PlanTier`); a product with none is the free
+ *                        plan or Family by its kind, as before there were four
  *   order                where it stands among the plans (1, 2, …)
  *   plan                 extra_child only: the id of the paid plan it adds to
  *   name_<lang>          its name in a language (else the product's name)
@@ -61,6 +64,7 @@ public final class Catalog {
   private static final String APP = "app";
   private static final String APP_VALUE = "pulsar-kids";
   private static final String KIND = "kind";
+  private static final String TIER = "tier";
   private static final String ORDER = "order";
   private static final String PLAN = "plan";
   private static final String NAME = "name_";
@@ -134,7 +138,7 @@ public final class Catalog {
     int extra = children - included;
     String extraPriceId = null;
     if (extra > 0) {
-      Product slot = view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.EXTRA_CHILD && plan.id().equals(meta(p, PLAN))).findFirst().orElse(null);
+      Product slot = view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.EXTRA_CHILD && addsTo(view.products(), p, plan)).findFirst().orElse(null);
       Price extraPrice = slot == null ? null : priceFor(view.prices(), slot.id(), region, period);
       if (extraPrice == null) return new OrderResult(null, Refusal.NO_PRICE);
       extraPriceId = extraPrice.id();
@@ -195,7 +199,8 @@ public final class Catalog {
   public static List<Map<String, Object>> offered(View view, Function<BillingPeriod, OfferChoice> choice) {
     List<Map<String, Object>> out = new ArrayList<>();
     for (Map<String, Object> plan : view.plans()) {
-      if (!PlanKind.PAID.wire().equals(plan.get(Fields.KIND))) {
+      // The showcase's periods and season are Family's; the other plans stand as they are.
+      if (!PlanTier.FAMILY.wire().equals(plan.get(Fields.TIER))) {
         out.add(plan);
         continue;
       }
@@ -236,7 +241,7 @@ public final class Catalog {
    * offered as `promo` count; 0 when none is.
    */
   public static int promoPercent(View view, Function<BillingPeriod, OfferChoice> choice) {
-    Product plan = view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.PAID).findFirst().orElse(null);
+    Product plan = productOf(view, PlanTier.FAMILY);
     if (plan == null) return 0;
     int best = 0;
     Coupon month = choice.apply(BillingPeriod.MONTH) == OfferChoice.PROMO ? promoOf(plan, BillingPeriod.MONTH, view.coupons()) : null;
@@ -262,7 +267,7 @@ public final class Catalog {
   }
   /** The admin panel's view of each period's two coupons — everyday and the season's — as Stripe has them: `{ month: { standard, promo } }`. */
   public static Map<String, Object> offersView(View view) {
-    Product plan = view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.PAID).findFirst().orElse(null);
+    Product plan = productOf(view, PlanTier.FAMILY);
     Map<String, Object> out = new LinkedHashMap<>();
     for (BillingPeriod period : BillingPeriod.values()) {
       Coupon standard = plan == null ? null : introOf(plan, period, view.coupons());
@@ -320,7 +325,7 @@ public final class Catalog {
   /** The minutes a day the free plan allows (its `daily_minutes`), or `fallback` when the catalogue does not say. */
   public static int dailyMinutes(View view, int fallback) {
     return view.products().stream()
-        .filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.FREE)
+        .filter((p) -> p.active() && isOurs(p) && tierOf(p) == PlanTier.FREE)
         .findFirst()
         .map((p) -> facts(p).get(PlanFact.DAILY_MINUTES.wire()) instanceof Integer n && n > 0 ? n : fallback)
         .orElse(fallback);
@@ -330,7 +335,12 @@ public final class Catalog {
    * is Stripe's too. Null when the catalogue has none for the region (then the fallback region's is asked).
    */
   public static Price freePrice(View view, String region) {
-    Product free = view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.FREE).findFirst().orElse(null);
+    return zeroPrice(view, PlanTier.FREE, region);
+  }
+
+  /** The price of nothing of the free plan or Max in a region, else in the fallback region; null — none. */
+  public static Price zeroPrice(View view, PlanTier tier, String region) {
+    Product free = productOf(view, tier);
     if (free == null || region == null) return null;
     Price own = priceFor(view.prices(), free.id(), region.toUpperCase(Locale.ROOT), BillingPeriod.MONTH);
     if (own != null) return own;
@@ -340,7 +350,8 @@ public final class Catalog {
 
   /** The id of the paid plan of the catalogue (Family), or null. */
   public static String paidPlanId(View view) {
-    return view.products().stream().filter((p) -> p.active() && isOurs(p) && kindOf(p) == PlanKind.PAID).map(Product::id).findFirst().orElse(null);
+    Product family = productOf(view, PlanTier.FAMILY);
+    return family == null ? null : family.id();
   }
 
   /** The region a price is of (its metadata), or null. */
@@ -369,10 +380,13 @@ public final class Catalog {
     List<Map<String, Object>> plans = new ArrayList<>();
     for (Product product : ours) {
       PlanKind kind = kindOf(product);
-      if (kind == PlanKind.EXTRA_CHILD) continue;
+      if (kind == PlanKind.EXTRA_CHILD || kind == PlanKind.ADMIN_ONLY) continue;
+      // One product a plan: while a plan moves to a new product, the one that names its tier.
+      if (!product.equals(productOf(ours, tierOf(product)))) continue;
       Map<String, Object> plan = Json.map(
           Fields.ID, product.id(),
           Fields.KIND, kind.wire(),
+          Fields.TIER, tierOf(product) == null ? null : tierOf(product).wire(),
           Fields.NAME, perLang((lang) -> text(product, NAME, lang, product.name())),
           Fields.TAGLINE, perLang((lang) -> text(product, TAGLINE, lang, null)),
           Fields.BADGE, perLang((lang) -> text(product, BADGE, lang, null)),
@@ -382,7 +396,7 @@ public final class Catalog {
           Fields.RETENTION, couponView(product, RETENTION_COUPON, coupons),
           Fields.PRICES, pricesOf(product.id(), prices, regions),
           Fields.EXTRA_CHILD, ours.stream()
-              .filter((extra) -> kindOf(extra) == PlanKind.EXTRA_CHILD && product.id().equals(meta(extra, PLAN)))
+              .filter((extra) -> kindOf(extra) == PlanKind.EXTRA_CHILD && addsTo(ours, extra, product))
               .findFirst()
               .map((extra) -> pricesOf(extra.id(), prices, regions))
               .orElse(List.of()));
@@ -414,6 +428,60 @@ public final class Catalog {
 
   private static PlanKind kindOf(Product product) {
     return Wire.of(PlanKind.class, meta(product, KIND));
+  }
+
+  /** Which plan a product is; null — none of ours, or the extra child's. */
+  public static PlanTier tierOf(Product product) {
+    if (!APP_VALUE.equals(meta(product, APP))) return null;
+    PlanKind kind = kindOf(product);
+    if (kind == null || kind == PlanKind.EXTRA_CHILD) return null;
+    PlanTier named = Wire.of(PlanTier.class, meta(product, TIER));
+    if (named != null) return named;
+    return switch (kind) {
+      case FREE -> PlanTier.FREE;
+      case PAID -> PlanTier.FAMILY;
+      default -> PlanTier.MAX;
+    };
+  }
+
+  /** Which plan a product of the catalogue is, or null. */
+  public static PlanTier tierOf(View view, String productId) {
+    return view.products().stream().filter((p) -> p.id().equals(productId)).findFirst().map(Catalog::tierOf).orElse(null);
+  }
+
+  /** The active product of a plan — one that names its tier before one that only is of its kind. */
+  private static Product productOf(View view, PlanTier tier) {
+    return productOf(view.products(), tier);
+  }
+
+  private static Product productOf(List<Product> products, PlanTier tier) {
+    Product byKind = null;
+    for (Product product : products) {
+      if (!product.active() || tierOf(product) != tier) continue;
+      if (meta(product, TIER) != null) return product;
+      if (byKind == null) byKind = product;
+    }
+    return byKind;
+  }
+
+  /** An extra child adds to every product of the plan it names: while Family moves to a new product, to both. */
+  private static boolean addsTo(List<Product> products, Product extra, Product plan) {
+    String id = meta(extra, PLAN);
+    if (plan.id().equals(id)) return true;
+    PlanTier named = products.stream().filter((p) -> p.id().equals(id)).findFirst().map(Catalog::tierOf).orElse(null);
+    return named != null && named == tierOf(plan);
+  }
+
+  /** A plan's name in every language, as Stripe has it; null — Stripe has no such plan. */
+  public static Map<String, String> namesOf(View view, PlanTier tier) {
+    Product product = productOf(view, tier);
+    return product == null ? null : perLang((lang) -> text(product, NAME, lang, product.name()));
+  }
+
+  /** The id of a plan's active product, or null. */
+  public static String planId(View view, PlanTier tier) {
+    Product product = productOf(view, tier);
+    return product == null ? null : product.id();
   }
 
   private static int order(Product product) {

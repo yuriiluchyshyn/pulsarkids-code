@@ -33,9 +33,18 @@ export interface CatalogRegion {
   langs: string[];
 }
 
+/** The plans of Pulsar Kids; `max` is given by the owner and never in a catalogue. */
+export type PlanTier = 'free' | 'basic' | 'family' | 'max';
+/** The plans a family can pay for. */
+export type PaidTier = 'basic' | 'family';
+
 export interface CatalogPlan {
   id: string;
   kind: 'free' | 'paid';
+  /** Which plan; absent in an answer of an API older than four plans. */
+  tier?: PlanTier;
+  /** Whether the game's window of plans offers it (`/admin/settings/plans`); the site's answer has only what it offers. */
+  offered?: boolean;
   name: Record<string, string>;
   tagline: Record<string, string | null>;
   badge: Record<string, string | null>;
@@ -94,6 +103,8 @@ export interface Catalog {
 
 /** What is chosen: whose prices, the period, and how many children. */
 export interface View {
+  /** Which paid plan; Family when not said. */
+  plan?: PaidTier;
   region: string;
   period: Period;
   children: number;
@@ -123,14 +134,18 @@ export function regionOfLang(catalog: Catalog, lang: string): string | null {
   return (catalog.regions.find((region) => region.langs.includes(lang)) ?? catalog.regions.find((region) => region.fallback) ?? catalog.regions[0])?.id ?? null;
 }
 
-/** The paid plan. */
-export const paidPlan = (catalog: Catalog): CatalogPlan | undefined => catalog.plans.find((plan) => plan.kind === 'paid');
+/** A paid plan — Family unless Basic is asked for. */
+export const paidPlan = (catalog: Catalog, tier: PaidTier = 'family'): CatalogPlan | undefined =>
+  catalog.plans.find((plan) => plan.kind === 'paid' && (plan.tier ?? 'family') === tier);
+
+/** Whether a plan may be offered to the family looking. */
+export const isOffered = (plan: CatalogPlan | undefined): plan is CatalogPlan => !!plan && plan.offered !== false;
 
 /** The free plan. */
 export const freePlan = (catalog: Catalog): CatalogPlan | undefined => catalog.plans.find((plan) => plan.kind === 'free');
 
-/** How many children the paid plan includes — the fewest that can be chosen. */
-export const childrenIncluded = (catalog: Catalog): number => paidPlan(catalog)?.facts.childrenIncluded ?? 1;
+/** How many children a paid plan includes — the fewest that can be chosen. */
+export const childrenIncluded = (catalog: Catalog, tier?: PaidTier): number => paidPlan(catalog, tier)?.facts.childrenIncluded ?? 1;
 
 /** A plan's name in a language (English, else its id, when the language has none). */
 export const planName = (plan: CatalogPlan, lang: string): string => plan.name[lang] ?? plan.name.en ?? plan.id;
@@ -147,8 +162,8 @@ export function visitorRegion(catalog: Catalog): string | null {
  * The periods of the paid plan a family can take in `region` now, yearly first — the showcase may switch one off
  * (`/admin/showcase`); with one left the switch of periods is not drawn.
  */
-export function periodsOf(catalog: Catalog, region: string): Period[] {
-  const plan = paidPlan(catalog);
+export function periodsOf(catalog: Catalog, region: string, tier?: PaidTier): Period[] {
+  const plan = paidPlan(catalog, tier);
   return PERIODS.filter((period) => !!plan && !!priceOf(plan.prices, region, period));
 }
 /** A first choice in `region`: yearly (or the one period offered), the children the plan includes. */
@@ -157,7 +172,7 @@ export function viewIn(catalog: Catalog, region: string | null): View | null {
 }
 /** `view` with its period moved to one the paid plan has now, when the showcase switched the chosen one off. */
 export function offeredView(catalog: Catalog, view: View): View {
-  const periods = periodsOf(catalog, view.region);
+  const periods = periodsOf(catalog, view.region, view.plan);
   return periods.length && !periods.includes(view.period) ? { ...view, period: periods[0] } : view;
 }
 
@@ -177,11 +192,11 @@ export function yearSaving(plan: CatalogPlan, region: string): number | null {
 
 /** What the paid plan costs for the chosen children and period: the plan and every child beyond those included. */
 export function totalOf(catalog: Catalog, view: View): { amount: number; currency: string; taxIncluded: boolean; extra: CatalogPrice | undefined } | null {
-  const plan = paidPlan(catalog);
+  const plan = paidPlan(catalog, view.plan);
   const price = plan && priceOf(plan.prices, view.region, view.period);
   if (!plan || !price) return null;
   const extra = priceOf(plan.extraChild, view.region, view.period);
-  const beyond = Math.max(0, view.children - childrenIncluded(catalog));
+  const beyond = Math.max(0, view.children - childrenIncluded(catalog, view.plan));
   return { amount: price.amount + (extra ? extra.amount * beyond : 0), currency: price.currency, taxIncluded: price.taxIncluded !== false, extra };
 }
 
@@ -190,13 +205,13 @@ export function totalOf(catalog: Catalog, view: View): { amount: number; currenc
  * said apart (`extraOf`). This is the price a card shows big.
  */
 export function baseOf(catalog: Catalog, view: View): ReturnType<typeof totalOf> {
-  return totalOf(catalog, { ...view, children: childrenIncluded(catalog) });
+  return totalOf(catalog, { ...view, children: childrenIncluded(catalog, view.plan) });
 }
 
 /** What the children beyond those included cost for the chosen period, apart from the plan; null when there are none. */
 export function extraOf(catalog: Catalog, view: View): { count: number; amount: number; currency: string } | null {
   const total = totalOf(catalog, view);
-  const count = Math.max(0, view.children - childrenIncluded(catalog));
+  const count = Math.max(0, view.children - childrenIncluded(catalog, view.plan));
   return total?.extra && count > 0 ? { count, amount: total.extra.amount * count, currency: total.extra.currency } : null;
 }
 
@@ -271,7 +286,7 @@ export type Offers = Record<Period, Record<'standard' | 'promo', { id: string; p
  */
 export function offeredCatalog(catalog: Catalog, offers: Offers, choice: Record<Period, OfferChoice>): Catalog {
   const plans = catalog.plans.map((plan) => {
-    if (plan.kind !== 'paid') return plan;
+    if (plan.kind !== 'paid' || (plan.tier ?? 'family') !== 'family') return plan;
     const intro: NonNullable<CatalogPlan['intro']> = {};
     for (const period of PERIODS) {
       if (choice[period] === 'off' || choice[period] === 'plain') continue;
@@ -303,7 +318,7 @@ export function yearAgainstMonths(catalog: Catalog, view: View): { full: number;
  * without one. The amount Stripe charges is Stripe's — this is what a card shows beside the price.
  */
 export function introOf(catalog: Catalog, view: View): { percent: number; months: number | null; amount: number; currency: string } | null {
-  const intro = paidPlan(catalog)?.intro?.[view.period];
+  const intro = paidPlan(catalog, view.plan)?.intro?.[view.period];
   const base = baseOf(catalog, view);
   if (!intro || !base || !(intro.percent > 0)) return null;
   return { percent: Math.round(intro.percent), months: intro.months, amount: afterCoupon(base.amount, intro.percent), currency: base.currency };
@@ -314,7 +329,7 @@ export function introOf(catalog: Catalog, view: View): { percent: number; months
  * the API's), or its full price when there is none. Null when no season's discount is on.
  */
 export function lowestBeforeOf(catalog: Catalog, view: View): { amount: number; currency: string } | null {
-  const intro = paidPlan(catalog)?.intro?.[view.period];
+  const intro = paidPlan(catalog, view.plan)?.intro?.[view.period];
   const base = baseOf(catalog, view);
   if (!intro?.promo || !base) return null;
   const prior = intro.priorPercent ?? 0;
@@ -326,4 +341,11 @@ export function lowestBeforeOf(catalog: Catalog, view: View): { amount: number; 
  */
 export function afterCoupon(amount: number, percent: number): number {
   return amount - Math.round((amount * percent) / 100);
+}
+
+/** The same choice for another paid plan: its own children at the least — Basic has no places to add. */
+export function viewFor(catalog: Catalog, view: View, plan: PaidTier): View {
+  const least = childrenIncluded(catalog, plan);
+  const extra = (paidPlan(catalog, plan)?.extraChild.length ?? 0) > 0;
+  return offeredView(catalog, { ...view, plan, children: extra ? Math.max(least, view.children) : least });
 }

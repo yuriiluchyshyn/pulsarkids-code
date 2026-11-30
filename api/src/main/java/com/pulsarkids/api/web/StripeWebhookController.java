@@ -4,7 +4,6 @@ import com.pulsarkids.api.http.ApiController;
 
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.model.AfterCancel;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
@@ -113,7 +112,7 @@ public class StripeWebhookController extends ApiController {
         // (`SubscriptionService.endedBy`). Deleting again is harmless if Stripe sends the event twice.
         SubscriptionService.Ended ended = SUBSCRIPTION_DELETED.equals(type) ? subscriptions.endedBy(subscription) : null;
         if (ended != null) {
-          int gone = accounts.deleteChildren(ended.parentId(), ended.then() == AfterCancel.NONE ? null : ended.childrenToRemove());
+          int gone = accounts.deleteChildren(ended.parentId(), ended.childrenToRemove());
           log.info("[billing] Family of account {} ended ({}): {} children deleted", ended.parentId(), ended.then().wire(), gone);
         }
         funnel(type, subscription);

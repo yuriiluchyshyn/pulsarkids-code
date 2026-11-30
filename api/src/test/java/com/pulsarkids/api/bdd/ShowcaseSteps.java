@@ -384,7 +384,7 @@ public class ShowcaseSteps {
     return catalog;
   }
   private static JsonNode paid(JsonNode catalog) {
-    for (JsonNode plan : catalog.get(Fields.PLANS)) if ("paid".equals(plan.get(Fields.KIND).asText())) return plan;
+    for (JsonNode plan : catalog.get(Fields.PLANS)) if ("family".equals(plan.path(Fields.TIER).asText())) return plan;
     return null;
   }
   private static boolean hasPeriod(JsonNode plan, String period) {

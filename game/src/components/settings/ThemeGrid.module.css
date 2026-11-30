@@ -28,3 +28,9 @@
   font-size: 0.9rem;
   line-height: 1.15;
 }
+.locked {
+  opacity: 0.55;
+}
+.locked .icon {
+  filter: blur(3px);
+}

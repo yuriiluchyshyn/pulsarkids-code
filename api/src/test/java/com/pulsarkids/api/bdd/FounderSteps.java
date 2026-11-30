@@ -95,8 +95,7 @@ public class FounderSteps {
   @Then("план родини {string} — «безкоштовно назавжди»")
   public void founder(String email) throws Exception {
     JsonNode me = asFamily(email, Routes.BILLING_ME);
-    assertEquals("gift", me.get(Fields.ACCESS).asText());
-    assertEquals("founder", me.at("/" + Fields.GIFT + "/" + Fields.SOURCE).asText());
+    assertEquals("max", me.get(Fields.ACCESS).asText());
   }
 
   @Then("родина {string} може мати скільки завгодно дітей")
@@ -111,7 +110,7 @@ public class FounderSteps {
 
   @Then("родина {string} живе за правилами плану: {int} дитина")
   public void heldToPlan(String email, int children) throws Exception {
-    assertEquals("none", asFamily(email, Routes.BILLING_ME).get(Fields.ACCESS).asText());
+    assertEquals("free", asFamily(email, Routes.BILLING_ME).get(Fields.ACCESS).asText());
     assertEquals(children, asFamily(email, Routes.STATE).at("/limits/children").asInt());
   }
 

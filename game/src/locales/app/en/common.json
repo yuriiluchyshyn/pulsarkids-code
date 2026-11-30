@@ -178,6 +178,14 @@
     "groups": {
       "title": "Which games to show?",
       "label": "Choose which games to show"
+    },
+    "closed": {
+      "title": "Closed for now",
+      "child": "This game is closed for now. Pick another one!",
+      "parents": "For parents: the games that are open are listed in the parents’ area.",
+      "ok": "OK",
+      "short": "Closed for now",
+      "label": "{name}: closed for now"
     }
   },
   "ages": {

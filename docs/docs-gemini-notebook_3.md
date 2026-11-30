@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `90d56ac99bc4` · Оновлено: 2026-11-28 15:29 UTC.
+- Версія вмісту: `bac2fe26d31f` · Оновлено: 2026-11-29 13:23 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,7 +33,7 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 25 · ч. 1
+### 4. Архітектура: технічні рішення — 26 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
@@ -51,6 +51,7 @@
 - `docs/architecture/infrastructure.md` — **Інфраструктура як код: Terraform для того, що вже є**: Навіщо: продакшн в AWS (один EC2 + Caddy, docs/env-aws-prod/infra-aws.md) налаштовано руками й скриптами scripts/aws/. Terraform фіксує цей стан у…
 - `docs/architecture/modules.md` — **Модулі Pulsar Kids**: Станом на 2026-11-23 (структура репозиторію). Огляд: які частини є, для чого кожна і як нею користуватися. Точні правила — у CLAUDE.md, він…
 - `docs/architecture/path-length.md` — **Довжина шляху гри — з вмісту**: Скільки навчальних кроків (а з ними — рівнів) у шляху гри, береться з її вмісту, а не з числа в налаштуваннях
+- `docs/architecture/plans.md` — **Плани й що вони відкривають**: Чотири плани: Безкоштовний (free), Базовий (basic), Сімейний (family), Максимальний (max). Специфікації: docs/specs/features/four-plans.feature,…
 - `docs/architecture/portals.md` — **Адреси: сайт і гра на одному домені**: З 20.11.2026 (рішення власника) гра живе не на піддоменах, а на шляхах домену сайту. Vercel із проєкту видалено назовсім.
 - `docs/architecture/progress-and-rewards.md` — **Прогрес і нагороди дитини**: Як гра пам’ятає, що дитина вже пройшла й знає, і що вона за це отримує. Усе живе в збереженні дитини (progress — числа, treasures — рядки) і…
 - `docs/architecture/promo-codes.md` — **Промокоди й партнерські посилання**: Промокод партнера — це промокод Stripe (рішення власника 2026-11-24). Наша база кодів не має: ні таблиць кодів, ні лічильника використань, ні…
@@ -152,15 +153,18 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 13 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 16 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
-- `docs/specs/features/admin-gift.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/first-child-wizard.feature` — **language: uk**: Як батьки, які щойно увійшли
 - `docs/specs/features/founders.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/four-plans.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/funnel-events.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/locked-games.feature` — **language: uk**: Як батьки
+- `docs/specs/features/mistake-analytics.feature` — **language: uk**: Як батьки
 - `docs/specs/features/one-game-session.feature` — **language: uk**: Як батьки
+- `docs/specs/features/plans-configurator.feature` — **language: uk**: Як власник
 - `docs/specs/features/promo-codes.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/showcase-offers.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/subscription-cancel.feature` — **language: uk**: Як батьки на плані Family
@@ -168,7 +172,7 @@
 - `docs/specs/features/trial-after-signup.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
-### 11. Тест-кейси — 35 · ч. 2
+### 11. Тест-кейси — 36 · ч. 2
 
 - `docs/test-cases/README.md` — **Тест-кейси Pulsar Kids**: Сценарії перевірки поведінки застосунку в Markdown. Зараз їх проходять вручну; з 2026-11-23 вони лежать у docs/test-cases/ разом з усією…
 - `docs/test-cases/api/state.md` — **Збереження стану й одна гра дитини за раз**: Область: api
@@ -188,6 +192,7 @@
 - `docs/test-cases/parents/login-language.md` — **Мова входу і листів Auth0**: Область: parents
 - `docs/test-cases/parents/mail.md` — **Розсилка — щотижневий дайджест і підписки**: Область: parents
 - `docs/test-cases/parents/parent-login.md` — **Вхід батьків через Auth0: непідтверджена пошта**: Код: game/src/pages/auth/Auth0Login.tsx (freshVisit, WAITINGKEY, WAITINGMS)
+- `docs/test-cases/parents/plans.md` — **Чотири плани, конфігуратор, закриті ігри**: Область: parents
 - `docs/test-cases/parents/printables.md` — **Аркуші для друку**: Область: site
 - `docs/test-cases/parents/promo-codes.md` — **Промокоди й партнерські посилання**: Область: parents
 - `docs/test-cases/parents/showcase-offers.md` — **Вітрина й акції: тема, стрічка, офери, розклад**: Область: parents | site

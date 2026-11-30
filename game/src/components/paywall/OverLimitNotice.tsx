@@ -27,13 +27,13 @@ export function OverLimitNotice({ compact }: { compact?: boolean }) {
   const token = useAuthStore((s) => s.token);
   const profiles = useGameStore((s) => s.children.length);
   const { state, catalog, open, setState } = usePlan();
-  const { restricted } = useAllowance();
+  const { children: room } = useAllowance();
+  // Only Family has places to add; every other plan leads to the plans.
+  const restricted = state?.access !== 'family';
   const [adding, setAdding] = useState(false);
   const [trimming, setTrimming] = useState(false);
 
-  const room = !state?.paidMode ? null : restricted ? 1 : state.access === 'family' ? (state.plan?.children ?? null) : null;
-  // The owner's 2 months over: the plan is the reason, said by `GiftOverNotice` instead.
-  if (room === null || profiles <= room || !token || state?.giftOver) return null;
+  if (room === null || profiles <= room || !token) return null;
 
   const paid = catalog ? paidPlan(catalog) : undefined;
   const shortfall = profiles - room;

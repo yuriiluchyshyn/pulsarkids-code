@@ -45,16 +45,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The weekly digest (spec v2.0 part 1): on Friday from 18:30 in the parent's time zone, one letter per account with a
+ * The weekly digest (spec v2.0 part 1): on Friday at 18:30 in the parent's time zone, one letter per account with a
  * block for every child — what the child did since the last digest (`wk_digest_base`), by galaxy. A week with nothing
- * done gets a short, calm letter (no guilt, no «misses you»). One letter a week (`wk_digest_log`); it goes through the
- * outbox like every other letter. Rules: `mail/core/Digest`.
+ * done gets a short, calm letter (no guilt, no «misses you»). One letter a week (`wk_digest_log`); it is a
+ * template in Resend, handed over from 17:30 and sent by Resend at its hour. Rules: `mail/core/Digest`.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class DigestService {
   private static final String JOIN = ", ";
+  /** The template's alias in Resend, by language (`scripts/resend/digest.<lang>.html`). */
+  private static final String TEMPLATE = "digest-";
 
   private final ParentRepository parents;
   private final ChildRepository children;
@@ -63,7 +65,7 @@ public class DigestService {
   private final MilestoneRepository milestones;
   private final DigestBaseRepository bases;
   private final DigestLogRepository logs;
-  private final MailOutbox outbox;
+  private final MailSender sender;
   private final Messages messages;
   private final SchemaService schema;
   private final TransactionTemplate tx;
@@ -126,7 +128,7 @@ public class DigestService {
   private record ChildWeek(Child child, Digest.Week week, Milestone goal) {}
 
   /** The letter of an account for the week since its children's bases, or empty when no child has ever played. */
-  private Optional<MailOutbox.Letter> compose(Parent parent, List<ChildWeek> weeks, String to, MailKind kind) {
+  private Optional<Made> compose(Parent parent, List<ChildWeek> weeks, String to, MailKind kind) {
     List<ChildWeek> told = weeks.stream().filter((w) -> w.week().everPlayed()).toList();
     if (told.isEmpty()) return Optional.empty();
     Lang lang = Digest.langOf(parent.getLang(), parent.getCountry());
@@ -135,30 +137,42 @@ public class DigestService {
     String subject = quiet ? messages.text(MailText.DIGEST_SUBJECT_QUIET.getKey(), lang) : messages.text(MailText.DIGEST_SUBJECT.getKey(), lang, names);
     if (kind == MailKind.PREVIEW) subject = messages.text(MailText.PREVIEW_PREFIX.getKey(), lang, parent.getEmail()) + subject;
 
-    List<MailHtml.Block> blocks = new ArrayList<>();
-    blocks.add(new MailHtml.Para(messages.text((quiet ? MailText.DIGEST_INTRO_QUIET : MailText.DIGEST_INTRO).getKey(), lang)));
+    StringBuilder body = new StringBuilder();
     for (ChildWeek w : told) {
-      blocks.add(new MailHtml.Heading(w.child().getName()));
+      List<String> lines = new ArrayList<>();
+      lines.add(w.child().getName());
       Digest.Week week = w.week();
       if (week.quiet()) {
-        blocks.add(new MailHtml.Para(messages.text(MailText.DIGEST_QUIET_CHILD.getKey(), lang, w.child().getName())));
+        lines.add(messages.text(MailText.DIGEST_QUIET_CHILD.getKey(), lang, w.child().getName()));
       } else {
-        List<String> lines = new ArrayList<>();
         lines.add(messages.text(MailText.DIGEST_TASKS.getKey(), lang, String.valueOf(week.tasks())));
         if (week.artifacts() > 0) lines.add(messages.text(MailText.DIGEST_ARTIFACTS.getKey(), lang, String.valueOf(week.artifacts())));
         for (Map.Entry<DigestSubject, Integer> s : week.steps().entrySet()) {
           lines.add(messages.text(MailText.DIGEST_STEPS.getKey(), lang, messages.text(s.getKey().textKey(), lang), String.valueOf(s.getValue())));
         }
         if (week.newGames() > 0) lines.add(messages.text(MailText.DIGEST_NEW_GAMES.getKey(), lang, String.valueOf(week.newGames())));
-        blocks.add(new MailHtml.Lines(lines));
       }
-      if (w.goal() != null) blocks.add(new MailHtml.Para(messages.text(MailText.DIGEST_GOAL.getKey(), lang, w.goal().getReward(), String.valueOf(w.goal().getAmount()))));
+      if (w.goal() != null) lines.add(messages.text(MailText.DIGEST_GOAL.getKey(), lang, w.goal().getReward(), String.valueOf(w.goal().getAmount())));
+      String block = MailHtml.escape(String.join("\n", lines));
+      // A template's variable holds so much; a family with more children than fit reads of the first ones.
+      if (body.length() + block.length() + 2 > Mail.MAX_VARIABLE) break;
+      if (!body.isEmpty()) body.append("\n\n");
+      body.append(block);
     }
-    blocks.add(new MailHtml.Button(messages.text(MailText.DIGEST_OPEN.getKey(), lang), MailLinks.cabinet()));
-    blocks.add(new MailHtml.Small(messages.text(MailText.FOOTER_WHY.getKey(), lang), null, null));
-    blocks.add(new MailHtml.Small(messages.text(MailText.FOOTER_MANAGE.getKey(), lang), messages.text(MailText.FOOTER_UNSUBSCRIBE.getKey(), lang), MailLinks.manage(parent.getId())));
-    return Optional.of(new MailOutbox.Letter(kind, parent.getId(), to, lang, subject, MailHtml.text(blocks), MailHtml.page(lang.wire(), subject, blocks),
-        kind == MailKind.PREVIEW ? null : MailLinks.oneClick(parent.getId(), MailKind.DIGEST)));
+    Map<String, String> variables = Map.of(
+        "INTRO", messages.text((quiet ? MailText.DIGEST_INTRO_QUIET : MailText.DIGEST_INTRO).getKey(), lang),
+        "BODY", body.toString(),
+        "CABINET_URL", MailLinks.cabinet(),
+        "MANAGE_URL", MailLinks.manage(parent.getId()));
+    return Optional.of(new Made(kind, to, TEMPLATE + lang.wire(), variables, subject,
+        kind == MailKind.PREVIEW ? Map.of() : MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), MailKind.DIGEST))));
+  }
+
+  /** A digest as Resend is given it: its template and what fills it. */
+  private record Made(MailKind kind, String to, String template, Map<String, String> variables, String subject, Map<String, String> headers) {}
+
+  private void send(Made made, Instant at) {
+    sender.sendTemplate(made.kind(), made.to(), made.template(), made.variables(), made.subject(), made.variables().get("INTRO") + "\n\n" + made.variables().get("BODY"), made.headers(), at);
   }
 
   /** Each child's week since its base (a child with no base yet counts from nothing it has not got now — an empty week). */
@@ -181,7 +195,7 @@ public class DigestService {
 
   /**
    * One pass of the scheduler: every account that wants the digest, whose Friday evening it is and whose week has no
-   * digest yet, gets one queued; its children's bases move to now. Answers how many letters were queued.
+   * digest yet, gets one; its children's bases move to now. Answers how many letters went.
    */
   public int pass(Instant now) {
     schema.ensure();
@@ -197,11 +211,12 @@ public class DigestService {
           if (logs.existsById(new DigestLog.Key(parent.getId(), week))) return null;
           List<ChildWeek> weeks = weeksOf(parent.getId());
           // The letter is Family's (Basic does not show progress): the week still closes, so a later upgrade tells only its own week.
-          Optional<MailOutbox.Letter> letter = perks.progress(parent.getId()) ? compose(parent, weeks, parent.getEmail(), MailKind.DIGEST) : Optional.empty();
-          letter.ifPresent(outbox::queue);
+          Optional<Made> letter = perks.progress(parent.getId()) ? compose(parent, weeks, parent.getEmail(), MailKind.DIGEST) : Optional.empty();
           List<String> ids = weeks.stream().map((w) -> w.child().getId()).toList();
           snapshots(ids).forEach((id, snap) -> bases.save(baseOf(id, snap, now)));
           logs.save(new DigestLog(parent.getId(), week, now));
+          // Last: a letter Resend refused leaves the week open, and the next pass tries again.
+          letter.ifPresent((digest) -> send(digest, Digest.sendAt(now, zone)));
           return letter.isPresent();
         });
         if (Boolean.TRUE.equals(made)) queued++;
@@ -209,7 +224,7 @@ public class DigestService {
         log.error("[mail] digest of account {} not made: {}", parent.getId(), err.getMessage());
       }
     }
-    if (queued > 0) log.info("[mail] {} weekly digests queued", queued);
+    if (queued > 0) log.info("[mail] {} weekly digests handed to Resend", queued);
     return queued;
   }
 
@@ -224,7 +239,7 @@ public class DigestService {
     return Boolean.TRUE.equals(tx.execute((status) -> parents.findById(parentId)
         .flatMap((parent) -> compose(parent, weeksOf(parentId), owner, MailKind.PREVIEW))
         .map((letter) -> {
-          outbox.queue(letter);
+          send(letter, null);
           return true;
         }).orElse(false)));
   }

@@ -46,7 +46,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
  */
 public class AudienceSteps {
   private static final HttpClient HTTP = HttpClient.newHttpClient();
-  private static final String PAID_PLAN = "pulsar_family_pro";
+  private static final String PAID_PLAN = "pulsar_family";
   private static final int CHILDREN = 3;
   private static final long TRIAL_DAYS = 7;
   /** The audiences as the scenarios name them. */
@@ -207,7 +207,7 @@ public class AudienceSteps {
   }
 
   private static JsonNode paid(JsonNode plans) {
-    for (JsonNode plan : plans.get(Fields.PLANS)) if ("paid".equals(plan.path(Fields.KIND).asText())) return plan;
+    for (JsonNode plan : plans.get(Fields.PLANS)) if ("family".equals(plan.path(Fields.TIER).asText())) return plan;
     throw new AssertionError("no paid plan: " + plans);
   }
 

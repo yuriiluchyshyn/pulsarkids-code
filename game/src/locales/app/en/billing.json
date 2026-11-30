@@ -2,8 +2,6 @@
   "billing": {
     "paywall": {
       "title": "Pulsar Kids plans",
-      "chooseTitle": "Choose a plan to continue",
-      "chooseHint": "Both plans open every game. You can change the plan any time in the parents’ area.",
       "upsellTitle": "Try {name}",
       "upsellHint": "The {free} plan is yours now, and you can keep it. Here is what {name} adds:",
       "current": "Your current plan",
@@ -35,7 +33,9 @@
       "introYearFirst": "for the first year",
       "introYearThen": "then {price} per year",
       "includes": "What's included",
-      "plus": "Everything in {name}, plus:"
+      "plus": "Everything in {name}, plus:",
+      "gamesHint": "The games your child is interested in are in the plans: {plans}.",
+      "basicAfter": "You can choose this plan when “{name}” ends."
     },
     "ticker": {
       "black_friday": "BLACK FRIDAY · Up to {percent}% off the Family plan · No 15-minute daily cap",
@@ -94,9 +94,6 @@
       "next": "Next charge — {date}",
       "pastDue": "The payment did not go through. Update your card to keep {name}.",
       "cancelled": "Your account will move to the free plan on {date}. You can renew at any time.",
-      "gift": "{name} is a gift — no payment.",
-      "giftMonths": "The {name} plan is a gift until {date}. To keep the children playing after that, choose a plan by then.",
-      "giftCode": "Code: {code}",
       "upgrade": "Switch to {name}",
       "upgradeWhy": "Switch to {name} and get more for you and your child: you set the play time, more kids, family goals and a weekly letter about progress.",
       "choose": "Choose a plan",
@@ -108,20 +105,14 @@
       "manage": "Manage subscription",
       "saved": "✓ Changed",
       "confirmPeriod": "Change how often you pay? Stripe counts the unused days into your next invoice.",
-      "founder": "Your plan has no limits and no payments.",
       "endsNone": "The {name} plan works until {date}. Then the subscription ends and the children’s profiles and progress are deleted.",
       "endsFree": "The {name} plan works until {date}, then the {free} plan.",
-      "endsFreeKids": "The {name} plan works until {date}, then the {free} plan. Then these are deleted: {names}."
+      "endsFreeKids": "The {name} plan works until {date}, then the {free} plan. Then these are deleted: {names}.",
+      "max": "Every game and feature, at no cost."
     },
     "dialog": {
       "cancel": "Cancel",
       "notNow": "Not now"
-    },
-    "giftOver": {
-      "title": "Your gift has ended",
-      "text": "Your gift of 2 months of the Family plan has ended. Choose a plan and pay so the children can keep playing. You can also choose the free Basic plan.",
-      "textOn": "Your gift of 2 months of the Family plan ended on {date}. The children's accounts are paused: choose a plan and pay so they can keep playing. You can also choose the free Basic plan.",
-      "choose": "Choose a plan"
     },
     "trim": {
       "title": "Who stays?",
@@ -146,13 +137,17 @@
       "current": "Your current plan: {name}.",
       "goals": "Family goals — a reward for what each child collects — come with the {paid} plan.",
       "time": "Screen time on your plan is set: {minutes} a day. Session, break and daily limit can be set on the {paid} plan.",
-      "children": "Your plan has room for one child only. The {paid} plan has room for more."
+      "children": "Your plan has room for one child only. The {paid} plan has room for more.",
+      "progress": "Your child’s progress and the weekly letter are in the {paid} plan.",
+      "level": "The starting level of each game can be chosen in the {paid} plan."
     },
     "lock": {
       "goals": "Family goals — a reward for what each child collects — come with the {paid} plan.",
       "time": "Screen time on your plan is set: {minutes} a day. It can be changed on the {paid} plan.",
       "see": "See the plans",
-      "digest": "The weekly letter about your children’s progress comes with the {paid} plan."
+      "digest": "The weekly letter about your children’s progress comes with the {paid} plan.",
+      "progress": "How the tasks go and the weekly progress letter are in the {paid} plan.",
+      "level": "Choosing where each game starts is in the {paid} plan."
     },
     "manage": {
       "title": "Manage subscription",
@@ -270,28 +265,25 @@
         "trial": "Free trial",
         "pastDue": "Payment failed",
         "cancelled": "Cancellation pending",
-        "gift": "Gift",
         "free": "Free",
-        "none": "Not chosen"
+        "none": "Not chosen",
+        "max": "For ever"
       },
       "kids": "Children",
       "period": "Billing",
       "next": "Next charge",
       "trialEnd": "Free until",
       "ends": "Active until",
-      "giftEnds": "Gift until",
-      "code": "Code",
       "perDay": "Play per day",
       "noBilling": "No payment details — no card needed.",
       "noneText": "Choose a plan to open the game for the whole family.",
       "choose": "Choose a plan",
-      "founderLabel": "Your plan",
-      "founder": "No limits, no payments",
       "price": "Price",
       "priceDiscounted": "Discounted price",
       "priceFrom": "From {date}",
       "firstPayment": "First payment",
-      "extraKids": "Extra children"
+      "extraKids": "Extra children",
+      "anyKids": "Any number"
     },
     "seats": {
       "count": "{taken} of {places} taken",
@@ -352,7 +344,7 @@
     },
     "kidsGone": {
       "titleDown": "The {free} plan has room for {keep}",
-      "textDown": "You have {kids}, and the Basic plan has room for {keep}. Tick the ones to be deleted on {date} with all their progress, rewards and settings.",
+      "textDown": "You have {kids}, and the Free plan has room for {keep}. Tick the ones to be deleted on {date} with all their progress, rewards and settings.",
       "confirmDown": "Delete and switch to {free}",
       "titleNone": "Every child’s profile will be deleted",
       "textNone": "With no plan, the account keeps no children. On {date} these will be deleted: {names}, with all their progress, rewards and settings.",

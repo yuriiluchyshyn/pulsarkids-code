@@ -53,11 +53,16 @@ public class MailSender {
    * and `text` are what the journal shows of it (Resend renders the real one from the template and `variables`).
    */
   public String sendTemplate(MailKind kind, String to, String template, Map<String, String> variables, String subject, String text) {
-    Outgoing letter = new Outgoing(kind, Mail.familyFrom(), to, null, subject, text, null, null, List.of(), Map.of());
+    return sendTemplate(kind, to, template, variables, subject, text, Map.of(), null);
+  }
+
+  /** The same with headers of its own (`List-Unsubscribe`), its own subject, and — `at` — sent by Resend at that moment, not now. */
+  public String sendTemplate(MailKind kind, String to, String template, Map<String, String> variables, String subject, String text, Map<String, String> headers, java.time.Instant at) {
+    Outgoing letter = new Outgoing(kind, Mail.familyFrom(), to, null, subject, text, null, null, List.of(), headers);
     String id = null;
     String error = null;
     try {
-      id = Mail.sendTemplate(letter.from(), to, template, variables);
+      id = Mail.sendTemplate(letter.from(), to, template, variables, headers, subject, at);
       return id;
     } catch (RuntimeException err) {
       error = err.getMessage();

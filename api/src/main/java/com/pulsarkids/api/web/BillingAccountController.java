@@ -120,10 +120,8 @@ public class BillingAccountController extends ApiController {
       if (cancel.isBoolean() && cancel.booleanValue()) {
         CancelReason reason = Wire.of(CancelReason.class, Json.at(body, Fields.REASON));
         JsonNode comment = Json.at(body, Fields.COMMENT);
-        // Absent — Basic after it, as before 2026-11-26 (a tab opened earlier must not delete the children unasked).
-        JsonNode rawThen = Json.at(body, Fields.THEN);
-        AfterCancel then = Json.present(rawThen) ? Wire.of(AfterCancel.class, rawThen) : AfterCancel.FREE;
-        if (then == null) throw new HttpError(ApiError.INVALID_PLAN);
+        // Whatever a tab opened earlier asks for, the free plan comes after: nothing is deleted but what was ticked.
+        AfterCancel then = AfterCancel.FREE;
         int parentId = (int) user.id();
         // Down to Basic: the children it has no room for, as the parent ticked them — only the family's own.
         List<String> remove = new ArrayList<>();

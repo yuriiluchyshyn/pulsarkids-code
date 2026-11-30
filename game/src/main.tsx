@@ -5,6 +5,7 @@ import { App } from './App';
 import { adoptChildHandoff, dropStaleSession, watchSession } from '@/core/account/auth/useAuthStore';
 import { rememberSource } from '@/core/app/attribution';
 import { rememberAdClick } from '@/core/app/adClick';
+import { keepGames } from '@/core/app/closedGames';
 import { rememberOffer } from '@/core/app/offer';
 import { rememberPromo } from '@/core/app/promo';
 import { rememberRef } from '@/core/app/referral';
@@ -48,6 +49,7 @@ rememberAdClick();
 // The plan a link offered (the site's window of prices, an owner's link with a promotion code), kept for the
 // paywall once the parent has signed in.
 rememberOffer();
+keepGames(window.location.search);
 rememberPromo();
 rememberRef();
 

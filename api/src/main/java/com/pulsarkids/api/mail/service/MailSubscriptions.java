@@ -1,12 +1,15 @@
 package com.pulsarkids.api.mail.service;
 
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.Mail;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.service.SchemaService;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,7 @@ public class MailSubscriptions {
   private static final String HIDDEN = "•••";
 
   private final ParentRepository parents;
+  private final com.pulsarkids.api.mail.data.MailEntryRepository journal;
   private final SchemaService schema;
   private final TransactionTemplate tx;
   private final com.pulsarkids.api.mail.data.MailSuppressedRepository suppressed;
@@ -37,6 +41,7 @@ public class MailSubscriptions {
         MailFields.DIGEST, parent.isDigestEmails(),
         MailFields.MARKETING, parent.isMarketingEmails(),
         MailFields.OFFERS, parent.isOfferEmails(),
+        MailFields.LOCKED_GAMES, parent.isBlurredGameEmails(),
         MailFields.TIME_ZONE, parent.getTimeZone());
   }
 
@@ -47,25 +52,37 @@ public class MailSubscriptions {
   }
 
   /** Sets what is given (null — left alone); answers the switches as they are now, null for no account. */
-  public Map<String, Object> update(long parentId, Boolean digest, Boolean marketing, Boolean offers, String timeZone, boolean byLink) {
+  public Map<String, Object> update(long parentId, Boolean digest, Boolean marketing, Boolean offers, Boolean lockedGames, String timeZone, boolean byLink) {
     schema.ensure();
     return tx.execute((status) -> parents.findById((int) parentId).map((p) -> {
       if (digest != null) p.setDigestEmails(digest);
+      if (Boolean.FALSE.equals(digest)) recall(p.getId());
       if (marketing != null) p.setMarketingEmails(marketing);
       if (offers != null) p.setOfferEmails(offers);
+      if (lockedGames != null) p.setBlurredGameEmails(lockedGames);
       if (timeZone != null && Digest.knownZone(timeZone)) p.setTimeZone(timeZone.strip());
       parents.save(p);
       return view(p, byLink);
     }).orElse(null));
   }
 
+  /** A digest Resend was given and has not sent yet is taken back. */
+  private void recall(int parentId) {
+    Instant since = Instant.now().minus(Duration.ofHours(2));
+    journal.handedOver(parentId, MailKind.DIGEST.wire(), since).forEach(Mail::cancel);
+  }
+
   /** The one-click unsubscribe of a letter: that kind of letter off (every kind, for a kind not named). */
   public boolean unsubscribe(long parentId, MailKind kind) {
     schema.ensure();
     return Boolean.TRUE.equals(tx.execute((status) -> parents.findById((int) parentId).map((p) -> {
-      if (kind == null || kind == MailKind.DIGEST) p.setDigestEmails(false);
+      if (kind == null || kind == MailKind.DIGEST) {
+        p.setDigestEmails(false);
+        recall(p.getId());
+      }
       if (kind == null || kind == MailKind.MARKETING) p.setMarketingEmails(false);
       if (kind == null || kind == MailKind.OFFERS) p.setOfferEmails(false);
+      if (kind == null || kind == MailKind.LOCKED_GAMES) p.setBlurredGameEmails(false);
       parents.save(p);
       return true;
     }).orElse(false)));

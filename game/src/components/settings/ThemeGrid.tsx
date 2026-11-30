@@ -3,6 +3,7 @@ import { useLang, useVoiceLang } from '@/core/translator';
 import { localTheme } from '@/core/theme/localTheme';
 import { DEFAULT_THEME_ID, THEME_LIST } from '@/core/theme/themes';
 import { useGameStore } from '@/core/child/store/useGameStore';
+import { useLimits } from '@/core/account/billing/useLimits';
 import { useSound } from '@/core/audio/useSound';
 import { useVoiceSpeak } from '@/core/audio/useSpeech';
 import { changeTheme } from '@/core/theme/themeTransition';
@@ -16,14 +17,19 @@ export function ThemeGrid() {
   const { play } = useSound();
   const announce = useVoiceSpeak('selections');
   const lang = useLang();
+  // The plan gives every theme, or only the first; the one the child is in stays the child's.
+  const closed = useLimits((s) => s.limits?.rights?.customThemes === false);
   const voiceLang = useVoiceLang();
 
   return (
     <div className={styles.grid}>
-      {THEME_LIST.map((spec) => localTheme(spec, lang)).map((t) => (
+      {THEME_LIST.map((spec) => localTheme(spec, lang)).map((t) => {
+        const locked = closed && t.id !== DEFAULT_THEME_ID && t.id !== themeId;
+        return (
         <motion.button
           key={t.id}
-          className={`${styles.tile} ${t.id === themeId ? styles.active : ''}`}
+          className={`${styles.tile} ${t.id === themeId ? styles.active : ''} ${locked ? styles.locked : ''}`}
+          disabled={locked}
           style={{
             background: `linear-gradient(150deg, ${t.palette.bg1}, ${t.palette.bg2})`,
             color: t.palette.text,
@@ -39,8 +45,10 @@ export function ThemeGrid() {
             {t.icon}
           </span>
           <span className={styles.name}>{t.name}</span>
+          {locked && <span className="emoji" aria-hidden>🔒</span>}
         </motion.button>
-      ))}
+        );
+      })}
     </div>
   );
 }

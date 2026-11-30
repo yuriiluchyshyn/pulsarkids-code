@@ -65,7 +65,7 @@ export function JournalScreen({ module, sub, onExit }: Props) {
   const { play } = useSound();
   useVoiceStopsOnLeave();
   // Noting the weather is time with the game too: it counts, like a level does.
-  useScreenTime(true);
+  useScreenTime(true, `${module.id}:${sub.id}`);
 
   const [view, setView] = useState<View>({ kind: 'home' });
   const [opened, setOpened] = useState<string | null>(null);

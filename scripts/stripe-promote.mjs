@@ -8,6 +8,7 @@
 // hand, nor by any other script.
 //
 //   node scripts/stripe-promote.mjs            # DRY RUN: compares the two and prints what --apply would do
+//   node scripts/stripe-promote.mjs --without pulsar_basic   # leaves a product (and its prices) out
 //   node scripts/stripe-promote.mjs --apply    # does it — only after the owner approved the printed plan
 //
 // What it carries (Pulsar Kids' own, `metadata.app = pulsar-kids`):
@@ -33,6 +34,8 @@ import { fileURLToPath } from 'node:url';
 const API = 'https://api.stripe.com/v1';
 const VERSION = '2026-08-26.dahlia';
 const APPLY = process.argv.includes('--apply');
+/** Products left out of this run (`--without pulsar_basic`): the first of the two runs of the move to four plans. */
+const WITHOUT = new Set(process.argv.flatMap((arg, i) => (arg === '--without' ? [process.argv[i + 1]] : [])));
 
 function secretKey(name) {
   if (process.env[name]) return process.env[name].trim();
@@ -93,7 +96,7 @@ const sorted = (meta) => Object.fromEntries(Object.entries(meta ?? {}).sort(([x]
 // ---- products -----------------------------------------------------------------
 
 const ours = (product) => product.metadata?.app === 'pulsar-kids';
-const sandboxProducts = (await all(SANDBOX, '/products')).filter(ours);
+const sandboxProducts = (await all(SANDBOX, '/products')).filter(ours).filter((p) => !WITHOUT.has(p.id));
 const liveProducts = new Map((await all(LIVE, '/products')).filter(ours).map((p) => [p.id, p]));
 for (const product of sandboxProducts) {
   const features = (product.marketing_features ?? []).map((f) => ({ name: f.name }));
@@ -109,6 +112,15 @@ for (const product of sandboxProducts) {
     // A metadata key production has and the sandbox has not is emptied, so a line taken away goes away there too.
     const cleared = Object.fromEntries(Object.keys(there.metadata ?? {}).filter((k) => !(k in (product.metadata ?? {}))).map((k) => [k, '']));
     step(`~ product ${product.id}: words, «what is included» or state`, () => stripe(LIVE, 'POST', `/products/${product.id}`, { ...fields, metadata: { ...cleared, ...product.metadata } }));
+  }
+}
+
+// The free plan stood on pulsar_basic before it became paid: not while a live subscription is still there.
+const basic = sandboxProducts.find((p) => p.id === 'pulsar_basic');
+if (basic?.metadata?.kind === 'paid' && liveProducts.get('pulsar_basic')?.metadata?.kind === 'free') {
+  for (const price of (await all(LIVE, '/prices?product=pulsar_basic')).filter((p) => p.unit_amount === 0)) {
+    const standing = (await all(LIVE, `/subscriptions?price=${price.id}`)).length;
+    if (standing > 0) throw new Error(`pulsar_basic cannot become paid: ${standing} live subscription(s) on its price of 0 — run stripe-four-plans.mjs migrate --live, or this with --without pulsar_basic`);
   }
 }
 

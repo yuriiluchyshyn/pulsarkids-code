@@ -13,7 +13,6 @@ import { ChildIcon } from '@/components/ui/ChildIcon';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Modal } from '@/components/ui/Modal';
-import { NoPlanDialog } from './NoPlanDialog';
 import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
 import { usePlan, useAllowance } from '@/core/account/billing/usePlan';
 import styles from './Parent.module.css';
@@ -86,8 +85,8 @@ export function ChildManager({
   // one is refused). No plan and the free plan are the same: one child — the offer shows the plans. Family has as many
   // as it has places — when they are full the parent chooses how many to add, and pays the difference.
   const { state: plan, catalog, open: openPaywall, setState: setPlanState } = usePlan();
-  const { restricted } = useAllowance();
-  const room = !plan?.paidMode ? null : restricted ? 1 : plan.access === 'family' ? (plan.plan?.children ?? null) : null;
+  const { children: room, goals: noGoals } = useAllowance();
+  const restricted = plan?.access !== 'family';
 
   /** The form of a new child. */
   const startAdd = () => {
@@ -97,30 +96,7 @@ export function ChildManager({
     setAdding(true);
   };
 
-  /** «Додати дитину» opened the plans first (no plan chosen yet): once one is theirs, on to the form. */
-  const [afterPlan, setAfterPlan] = useState(false);
-  const paywallOpen = usePlan((s) => s.paywall !== null);
-  useEffect(() => {
-    if (!afterPlan || paywallOpen) return;
-    setAfterPlan(false);
-    if (usePlan.getState().state?.access !== 'none') startAdd();
-  }, [afterPlan, paywallOpen]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  /** «Спершу оберіть план»: no plan chosen yet — a window with one way on, which cannot be put away. */
-  const [noPlan, setNoPlan] = useState(false);
-  const choosePlan = () => {
-    setNoPlan(false);
-    // The plans (they close with ✕ or Escape); once one is theirs, on to the child's form.
-    openPaywall({ reason: 'upgrade', step: 'plans', view: null });
-    setAfterPlan(true);
-  };
-
   const openAdd = () => {
-    // No plan chosen yet (the first sign-in asks for none): first the window that says so.
-    if (plan?.paidMode && plan.access === 'none') {
-      setNoPlan(true);
-      return;
-    }
     if (room !== null && children.length >= room) {
       if (restricted) openPaywall({ reason: 'upgrade', step: 'plans', view: null, perk: 'children' });
       else if (plan?.plan) setToppingUp(plan.plan.children ?? room);
@@ -193,7 +169,7 @@ export function ChildManager({
       },
     });
     // Goals are the plan's perk: a new child on the free plan starts with none (the server keeps none for it either).
-    if (restricted) useGameStore.getState().setMilestones([]);
+    if (noGoals) useGameStore.getState().setMilestones([]);
     if (!token || !id) {
       setCreateError(t('cm.createFailed'));
       if (id) removeChild(id);
@@ -294,7 +270,6 @@ export function ChildManager({
       )}
 
       {/* ---- No plan chosen yet: what the family gets, one button, no ✕ ---- */}
-      <NoPlanDialog open={noPlan} onChoose={choosePlan} />
 
       {/* ---- Add child ---- */}
       <Modal open={adding} onClose={() => setAdding(false)} title={t('cm.new')} icon={<ChildIcon />}>

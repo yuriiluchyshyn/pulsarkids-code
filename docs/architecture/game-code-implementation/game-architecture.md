@@ -171,7 +171,7 @@ flowchart LR
 | Ігровий час | `POST /api/v1/session/start`, `PUT …/heartbeat`, `POST …/reset` | Гра; `reset` — лише батьки |
 | Голос | `POST /api/tts` | Рушій мовлення |
 | Адмінка | `/api/admin/users`, `/api/admin/speech`, `/api/admin/feedback` (листи з сайту) | Адмінка, ключ `x-admin-key` |
-| Перевірка та країна | `GET /api/health` → `{ ok, country, availability, features }`; `POST`/`PUT` — пробна гра | Моніторинг; гра — доступність ігор і мова країни |
+| Перевірка та країна | `GET /api/health` → `{ ok, country, availability, features }`; `POST` — прихід на `/try` (веде на реєстрацію); `PUT` — кінець пробної гри (вимкнена 2026-11-24) | Моніторинг; гра — доступність ігор і мова країни |
 | **Сайт** (пакет `website/` бекенду) | `GET /api/site/visitor`, `POST /api/site/visits`, `POST`/`PUT /api/site/letters`, `GET /api/site/plans`, `GET /api/site/build` | Лише публічний сайт pulsarkids.com (і його збірка) |
 
 Обидва види входу дають власний JWT, суб'єкт якого — id облікового запису батьків; токен дитини додатково несе `childId`.

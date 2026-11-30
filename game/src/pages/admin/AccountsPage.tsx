@@ -1,6 +1,6 @@
 import { themeOf } from '@/core/theme/localTheme';
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { adminApi, type AdminAccount, type AdminChild, type AdminGift, type SpeechKey } from '@/core/account/api/client';
+import { ApiError, adminApi, type AdminAccount, type AdminChild, type AdminPlan, type SpeechKey } from '@/core/account/api/client';
 import { ErasureWizard } from './ErasureWizard';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
@@ -151,8 +151,8 @@ function ActivityCell({ account }: { account: AdminAccount }) {
 const tasksDone = (account: AdminAccount) => account.children.reduce((n, c) => n + c.tasksCompleted, 0);
 
 /** The plan as the admin page says it. */
-const PLAN_NAME: Record<string, string> = { none: '— не вибрано', free: 'Базовий', family: 'Family', gift: '🎁 Подарунок' };
-const planRank = (account: AdminAccount) => ({ gift: 3, family: 2, free: 1, none: 0 } as Record<string, number>)[account.billing?.access ?? 'none'] ?? 0;
+const PLAN_NAME: Record<string, string> = { none: '— не вибрано', free: 'Безкоштовний', basic: 'Базовий', family: 'Сімейний', max: 'Максимальний' };
+const planRank = (account: AdminAccount) => ({ max: 4, family: 3, basic: 2, free: 1, none: 0 } as Record<string, number>)[account.billing?.access ?? 'none'] ?? 0;
 
 /** Everything the plan cell has room only to hint at. */
 function planDetails(account: AdminAccount): string[] {
@@ -160,14 +160,13 @@ function planDetails(account: AdminAccount): string[] {
   const access = billing?.access ?? 'none';
   return [
     billing?.status === 'trialing' && billing.trialEnd ? `тріал до ${formatDate(billing.trialEnd)}` : null,
-    billing?.status && billing.status !== 'trialing' && access === 'family' ? billing.status : null,
+    billing?.status && billing.status !== 'trialing' && (access === 'family' || access === 'basic') ? billing.status : null,
     billing?.children ? `${billing.children} діт.` : null,
     billing?.period === 'year' ? 'рік' : billing?.period === 'month' ? 'місяць' : null,
-    billing?.cancelAtPeriodEnd ? `→ Базовий ${formatDate(billing.periodEnd)}` : null,
+    billing?.cancelAtPeriodEnd ? `→ Безкоштовний ${formatDate(billing.periodEnd)}` : null,
     billing?.gift === 'promo' && billing.giftCode ? `код ${billing.giftCode}` : null,
-    billing?.gift === 'founder' ? '🌟 засновник: безкоштовно назавжди' : null,
+    billing?.gift === 'founder' ? '🌟 засновник' : null,
     billing?.gift === 'months' && billing.giftUntil ? `🎁 2 місяці до ${formatDate(billing.giftUntil)}` : null,
-    billing?.giftOver ? `⛔ 2 місяці минули ${formatDate(billing.giftUntil ?? null)}: діти зупинені, чекаємо вибору плану` : null,
   ].filter((d): d is string => Boolean(d));
 }
 
@@ -176,7 +175,7 @@ function PlanCell({ account }: { account: AdminAccount }) {
   const details = planDetails(account);
   return (
     <span className={styles.cellStack} title={details.join(' · ')}>
-      <span className={access === 'family' || access === 'gift' ? styles.pillOn : styles.pillOff}>{PLAN_NAME[access]}</span>
+      <span className={access === 'basic' || access === 'family' || access === 'max' ? styles.pillOn : styles.pillOff}>{PLAN_NAME[access]}</span>
       {details.length > 0 && <span className={styles.cellSub}>{details.join(' · ')}</span>}
     </span>
   );
@@ -257,20 +256,25 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
     void act(account, async () => ({ ...account, disabled: (await adminApi.setAccountEnabled(adminKey, account.id, account.disabled)).disabled }));
   };
 
-  /** The gift chosen in each account's dropdown: Family for nothing for ever, or for 2 months. */
-  const [giftChoice, setGiftChoice] = useState<Record<number, '' | AdminGift>>({});
-  const giveGift = (account: AdminAccount) => {
-    const gift = giftChoice[account.id];
-    if (!gift) return;
-    const question =
-      gift === 'free_forever'
-        ? `Подарувати акаунту ${account.email} «Безкоштовно назавжди»? Family буде безкоштовним без кінця (купон FREE_100_FOREVER у Stripe). Якщо родина вже платить за Family, наступних списань не буде; уже сплачене не повертається.`
-        : `Подарувати акаунту ${account.email} «Безкоштовно 2 місяці»? Family буде безкоштовним 2 місяці від сьогодні, без картки. Потім дитячі акаунти зупиняться, доки батьки не оберуть план (Базовий чи оплатять Family).`;
-    if (!window.confirm(question)) return;
+  /** The plan chosen in each account's dropdown, before «Змінити». */
+  const [planChoice, setPlanChoice] = useState<Record<number, '' | AdminPlan>>({});
+  const changePlan = (account: AdminAccount) => {
+    const plan = planChoice[account.id];
+    if (!plan) return;
+    if (!window.confirm(`Перевести ${account.email} на план «${PLAN_NAME[plan]}»?`)) return;
     void act(account, async () => {
-      const given = await adminApi.giveGift(adminKey, account.id, gift);
-      setGiftChoice((was) => ({ ...was, [account.id]: '' }));
-      return { ...account, billing: given.billing ?? account.billing };
+      const set = async (told: boolean) => adminApi.setPlan(adminKey, account.id, plan, told);
+      let answer;
+      try {
+        answer = await set(false);
+      } catch (err) {
+        if (!(err instanceof ApiError) || err.message !== 'paid_subscription_requires_notice') throw err;
+        const told = window.confirm(`У користувача активний платний план. Ви не можете змінити платний план без попереднього повідомлення клієнта.\n\nКлієнта попереджено? ${plan === 'free' ? 'Платний план діятиме до кінця оплаченого періоду, потім — Безкоштовний.' : 'Максимальний почнеться одразу, залишок оплати піде на баланс клієнта в Stripe.'}`);
+        if (!told) return account;
+        answer = await set(true);
+      }
+      setPlanChoice((was) => ({ ...was, [account.id]: '' }));
+      return { ...account, billing: answer.billing ?? account.billing };
     });
   };
 
@@ -352,27 +356,27 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
           План: {PLAN_NAME[account.billing?.access ?? 'none']}
           {planDetails(account).length > 0 && ` · ${planDetails(account).join(' · ')}`}
         </p>
-        {/* The owner's gifts (2026-11-26): Family for nothing for ever, or for 2 months. Not for an account that has a gift already;
-            the 2 months — not for a family that already pays for Family. */}
-        {account.billing?.access !== 'gift' && (
-          <p className={styles.meta}>
-            <label>
-              🎁 Подарунок:{' '}
-              <select
-                value={giftChoice[account.id] ?? ''}
-                disabled={busyId === account.id}
-                onChange={(e) => setGiftChoice((was) => ({ ...was, [account.id]: e.target.value as '' | AdminGift }))}
-              >
-                <option value="">— обрати —</option>
-                <option value="free_forever">Безкоштовно назавжди</option>
-                {account.billing?.access !== 'family' && <option value="free_2_months">Безкоштовно 2 місяці</option>}
-              </select>
-            </label>{' '}
-            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={busyId === account.id || !giftChoice[account.id]} onClick={() => giveGift(account)}>
-              Подарувати
-            </button>
-          </p>
-        )}
+        {/* Basic and Family are bought by the family itself; the owner gives Max or puts an account on the free plan. */}
+        <p className={styles.meta}>
+          <label>
+            Змінити план:{' '}
+            <select
+              value={planChoice[account.id] ?? ''}
+              disabled={busyId === account.id}
+              onChange={(e) => setPlanChoice((was) => ({ ...was, [account.id]: e.target.value as '' | AdminPlan }))}
+            >
+              <option value="">— обрати —</option>
+              {(['free', 'max'] as const).filter((plan) => plan !== account.billing?.access).map((plan) => (
+                <option key={plan} value={plan}>
+                  {PLAN_NAME[plan]}
+                </option>
+              ))}
+            </select>
+          </label>{' '}
+          <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={busyId === account.id || !planChoice[account.id]} onClick={() => changePlan(account)}>
+            Змінити
+          </button>
+        </p>
         {account.disabled && <p className={styles.warn}>⏻ Акаунт вимкнено: ні батьки, ні діти не можуть увійти. Усе, що в ньому є, збережено.</p>}
         {(account.duplicateMailbox || similar.length > 0) && (
           <p className={styles.warn}>

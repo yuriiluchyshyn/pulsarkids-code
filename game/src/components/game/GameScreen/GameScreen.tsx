@@ -92,7 +92,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
     } else helpSaid.current = false;
   }, [stage.playing, stage.play]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const rest = useScreenRest({ phase, session, onPlayAgain });
+  const rest = useScreenRest({ phase, session, onPlayAgain, gameId: `${config.moduleId}:${config.subCategoryId}` });
   const { blocked } = rest;
   const { sayTask, reading } = useTaskVoice({ phase, session, taskLang, introSpeech, blocked });
   const attention = useHelpAttention();

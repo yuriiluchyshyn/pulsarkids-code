@@ -5,6 +5,7 @@ import { featureParts, featuresOf, formatPrice, freePlan, paidPlan, planName, to
 import { ApiError, billingApi, CANCEL_REASONS, type CancelReason, type PlanState } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { blocking } from '@/core/app/busy';
+import { paidTierOf } from './planView';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useLang, useT } from '@/core/translator';
@@ -60,7 +61,8 @@ export function ChangePlanDialog({ onClose, start }: { onClose: () => void; star
   const [reason, setReason] = useState<CancelReason | null>(null);
   const [comment, setComment] = useState('');
   const [gone, setGone] = useState<Set<string>>(() => new Set());
-  const aim = start;
+  // Whatever led here, the free plan comes after (`start` only says which button it was).
+  const aim = (start === 'cancel' ? 'down' : start) as typeof start;
   /** The last windows before Family ends: who of the children is deleted, then «are you sure» about exactly them. */
   const [askKids, setAskKids] = useState(false);
   const [sure, setSure] = useState(false);
@@ -81,9 +83,9 @@ export function ChangePlanDialog({ onClose, start }: { onClose: () => void; star
 
   const ended = step === 'cancelled' || step === 'stayed';
   // A gift and a plan already on its way to Basic have nothing to change here; the paid mode off — nothing of paying.
-  if (!token || (!ended && state && (!state.paidMode || state.access === 'gift' || state.plan?.cancelAtPeriodEnd))) return null;
+  if (!token || (!ended && state && (!state.paidMode || state.access === 'max' || state.plan?.cancelAtPeriodEnd))) return null;
 
-  const paid = catalog ? paidPlan(catalog) : undefined;
+  const paid = catalog ? paidPlan(catalog, paidTierOf(state?.access) ?? undefined) : undefined;
   const free = catalog ? freePlan(catalog) : undefined;
   const paidName = paid ? planName(paid, lang) : '';
   const freeName = free ? planName(free, lang) : '';
@@ -120,7 +122,7 @@ export function ChangePlanDialog({ onClose, start }: { onClose: () => void; star
     void run(
       async () => {
         const said = { reason: reason ?? 'other', comment: reason === 'other' && comment.trim() ? comment.trim() : undefined };
-        setState(await billingApi.cancel(token, aim === 'down' ? { ...said, then: 'free', childrenToRemove: [...gone] } : { ...said, then: 'none' }));
+        setState(await billingApi.cancel(token, { ...said, then: 'free', childrenToRemove: [...gone] }));
       },
       'cancelled',
       'cancel',
@@ -305,7 +307,7 @@ function Lose({ catalog, state, aim, error, working, onStay, onNext }: {
   const t = useT();
   const lang = useLang();
   const free = freePlan(catalog);
-  const paid = paidPlan(catalog);
+  const paid = paidPlan(catalog, paidTierOf(state.access) ?? undefined);
   const freeName = free ? planName(free, lang) : '';
   const paidName = paid ? planName(paid, lang) : '';
   const plan = state.plan;
@@ -449,11 +451,11 @@ function Offer({ catalog, state, error, working, onStay, onCancel }: {
 }) {
   const t = useT();
   const lang = useLang();
-  const paid = paidPlan(catalog);
+  const paid = paidPlan(catalog, paidTierOf(state.access) ?? undefined);
   const plan = state.plan;
   const period = plan?.period ?? 'month';
   const percent = Math.round(paid?.retention?.[period]?.percent ?? 0);
-  const total = plan?.region ? totalOf(catalog, { region: plan.region, period, children: plan.children ?? 1 }) : null;
+  const total = plan?.region ? totalOf(catalog, { region: plan.region, period, children: plan.children ?? 1, plan: paidTierOf(state.access) ?? undefined }) : null;
   const money = (minor: number) => (total ? formatPrice(minor, total.currency, lang) : '');
   return (
     <div className={`${flowStyles.flowStep} ${flowStyles.offerStep}`}>

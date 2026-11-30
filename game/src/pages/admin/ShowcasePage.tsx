@@ -22,7 +22,7 @@ import { errorText } from './shared';
 import styles from './Admin.module.css';
 
 /**
- * The showcase (`/admin/settings/showcase`, the API's `/api/admin/showcase`, `docs/architecture/showcase-themes-and-offers.md`):
+ * The showcase (`/admin/settings/plans`, the API's `/api/admin/showcase`, `docs/architecture/showcase-themes-and-offers.md`):
  * three storefronts each time — the site, an account with no plan or on Basic, an account with a paid plan — each
  * with its look (Classic / Black Friday, the ticker «up to N %») and what each period of Family offers (off / full
  * price / everyday / the season's coupon), and the campaigns that switch them by time. The owner decides who sees
@@ -341,7 +341,7 @@ export function ShowcaseStyle({ adminKey }: { adminKey: string }) {
       <h2>🎨 Стиль сайту та пейволу</h2>
       <NowLine view={view} />
       <div className={styles.actions}>
-        <Link to="/admin/settings/showcase">🏷️ Оформлення, офери й розклад акцій →</Link>
+        <Link to="/admin/settings/plans">🏷️ Оформлення, офери й розклад акцій →</Link>
       </div>
     </div>
   );
@@ -420,7 +420,7 @@ function CampaignEditor({ value, index, now, catalog, offers, onChange, onRemove
   );
 }
 
-/** `/admin/settings/showcase` — «🏷️ Вітрина та офери». */
+/** `/admin/settings/plans` — «🏷️ Вітрина та офери». */
 export function ShowcasePage({ adminKey }: { adminKey: string }) {
   const { view, setView, error } = useShowcase(adminKey);
   const [base, setBase] = useState<ShowcaseStorefronts | null>(null);
@@ -457,9 +457,7 @@ export function ShowcasePage({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>🏷️ Вітрина та офери</h1>
-      </header>
+      <h2>🏷️ Вітрина та офери Сімейного</h2>
       <section className={styles.gamesSection}>
         <div className={styles.editor}>
           <h2>

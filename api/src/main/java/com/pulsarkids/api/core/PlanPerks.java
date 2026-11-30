@@ -10,4 +10,7 @@ public interface PlanPerks {
    * everyone while the paid mode is off; never Basic or no plan.
    */
   boolean progress(int parentId);
+
+  /** Whether a game is open in the account's plan. */
+  boolean open(int parentId, String gameId);
 }

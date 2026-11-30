@@ -2,8 +2,6 @@
   "billing": {
     "paywall": {
       "title": "Plany Pulsar Kids",
-      "chooseTitle": "Wybierz plan, aby kontynuować",
-      "chooseHint": "Oba plany otwierają wszystkie gry. Plan można zmienić w każdej chwili w panelu rodzica.",
       "upsellTitle": "Wypróbuj {name}",
       "upsellHint": "Plan {free} jest już Twój i możesz przy nim zostać. Oto co daje {name}:",
       "current": "Twój obecny plan",
@@ -37,7 +35,9 @@
       "introYearFirst": "pierwszy rok",
       "introYearThen": "potem {price} rocznie",
       "includes": "Co obejmuje",
-      "plus": "Wszystko z planu „{name}”, a także:"
+      "plus": "Wszystko z planu „{name}”, a także:",
+      "gamesHint": "Gry, które interesują Twoje dziecko, są w planach: {plans}.",
+      "basicAfter": "Ten plan można wybrać, gdy skończy się „{name}”."
     },
     "ticker": {
       "black_friday": "BLACK FRIDAY · Zniżki do {percent}% na plan „Rodzinny” · Bez limitu 15 minut dziennie",
@@ -100,9 +100,6 @@
       "next": "Następna płatność — {date}",
       "pastDue": "Płatność nie przeszła. Zaktualizuj kartę, aby zachować {name}.",
       "cancelled": "Twoje konto przejdzie na plan bezpłatny {date}. Subskrypcję można wznowić w dowolnym momencie.",
-      "gift": "{name} działa jako prezent — bez płatności.",
-      "giftMonths": "Plan {name} jest prezentem do {date}. Aby dzieci mogły grać dalej, wybierz plan do tego dnia.",
-      "giftCode": "Kod: {code}",
       "upgrade": "Przejdź na {name}",
       "upgradeWhy": "Przejdź na plan {name} i zyskaj więcej dla siebie i dziecka: sam ustawiasz czas gry, więcej dzieci, rodzinne cele i cotygodniowy list o postępach.",
       "choose": "Wybierz plan",
@@ -114,20 +111,14 @@
       "manage": "Zarządzaj subskrypcją",
       "saved": "✓ Zmieniono",
       "confirmPeriod": "Zmienić częstotliwość płatności? Niewykorzystane dni Stripe uwzględni w następnej fakturze.",
-      "founder": "Twój plan jest bez ograniczeń i bez opłat.",
       "endsNone": "Plan {name} działa do {date}. Wtedy subskrypcja zostanie anulowana, a profile dzieci i ich postępy usunięte.",
       "endsFree": "Plan {name} działa do {date}, potem — plan {free}.",
-      "endsFreeKids": "Plan {name} działa do {date}, potem — plan {free}. Wtedy zostaną usunięte: {names}."
+      "endsFreeKids": "Plan {name} działa do {date}, potem — plan {free}. Wtedy zostaną usunięte: {names}.",
+      "max": "Wszystkie gry i możliwości, bez opłat."
     },
     "dialog": {
       "cancel": "Anuluj",
       "notNow": "Nie teraz"
-    },
-    "giftOver": {
-      "title": "Prezent się skończył",
-      "text": "Prezent — 2 miesiące planu Rodzinnego — się skończył. Wybierz plan i zapłać, aby dzieci mogły grać dalej. Możesz też wybrać darmowy plan Podstawowy.",
-      "textOn": "Prezent — 2 miesiące planu Rodzinnego — skończył się {date}. Konta dzieci są wstrzymane: wybierz plan i zapłać, aby mogły grać dalej. Możesz też wybrać darmowy plan Podstawowy.",
-      "choose": "Wybierz plan"
     },
     "trim": {
       "title": "Kto zostaje?",
@@ -152,13 +143,17 @@
       "current": "Twój obecny plan: {name}.",
       "goals": "Rodzinne cele — nagrody za zebrane dla każdego dziecka — są w planie {paid}.",
       "time": "Czas ekranowy w Twoim planie jest ustalony: {minutes} dziennie. Sesję, przerwę i dzienny limit można ustawić w planie {paid}.",
-      "children": "W Twoim planie jest miejsce tylko dla jednego dziecka. W planie {paid} dzieci może być więcej."
+      "children": "W Twoim planie jest miejsce tylko dla jednego dziecka. W planie {paid} dzieci może być więcej.",
+      "progress": "Postępy dziecka i cotygodniowy list są w planie {paid}.",
+      "level": "Poziom początkowy każdej gry można wybrać w planie {paid}."
     },
     "lock": {
       "goals": "Rodzinne cele — nagrody za zebrane dla każdego dziecka — są w planie {paid}.",
       "time": "Czas ekranowy w Twoim planie jest ustalony: {minutes} dziennie. Można go zmienić w planie {paid}.",
       "see": "Zobacz plany",
-      "digest": "Cotygodniowy list o postępach dzieci jest w planie {paid}."
+      "digest": "Cotygodniowy list o postępach dzieci jest w planie {paid}.",
+      "progress": "Jak idą zadania i cotygodniowy list o postępach — w planie {paid}.",
+      "level": "Wybór poziomu początkowego każdej gry jest w planie {paid}."
     },
     "manage": {
       "title": "Zarządzanie subskrypcją",
@@ -276,28 +271,25 @@
         "trial": "Okres próbny",
         "pastDue": "Płatność nieudana",
         "cancelled": "Oczekuje na anulowanie",
-        "gift": "Prezent",
         "free": "Bezpłatny",
-        "none": "Nie wybrano"
+        "none": "Nie wybrano",
+        "max": "Na zawsze"
       },
       "kids": "Dzieci",
       "period": "Płatność",
       "next": "Następne obciążenie",
       "trialEnd": "Bezpłatnie do",
       "ends": "Aktywna do",
-      "giftEnds": "Prezent do",
-      "code": "Kod",
       "perDay": "Gra dziennie",
       "noBilling": "Bez danych płatniczych — karta nie jest potrzebna.",
       "noneText": "Wybierz plan, aby otworzyć grę dla całej rodziny.",
       "choose": "Wybierz plan",
-      "founderLabel": "Twój plan",
-      "founder": "Bez ograniczeń i bez opłat",
       "price": "Cena",
       "priceDiscounted": "Cena ze zniżką",
       "priceFrom": "Od {date}",
       "firstPayment": "Pierwsza płatność",
-      "extraKids": "Dodatkowe dzieci"
+      "extraKids": "Dodatkowe dzieci",
+      "anyKids": "Bez ograniczeń"
     },
     "seats": {
       "count": "Zajęte: {taken} z {places}",
@@ -358,7 +350,7 @@
     },
     "kidsGone": {
       "titleDown": "W planie {free} — {keep}",
-      "textDown": "Masz teraz {kids}, a w planie Podstawowym jest miejsce dla {keep}. Zaznacz te, które zostaną usunięte {date} razem z całym postępem, nagrodami i ustawieniami.",
+      "textDown": "Masz teraz {kids}, a w planie Darmowym jest miejsce dla {keep}. Zaznacz te, które zostaną usunięte {date} razem z całym postępem, nagrodami i ustawieniami.",
       "confirmDown": "Usuń i przejdź na {free}",
       "titleNone": "Profile wszystkich dzieci zostaną usunięte",
       "textNone": "Bez planu na koncie nie zostaje żadne dziecko. {date} zostaną usunięte: {names}, z całym postępem, nagrodami i ustawieniami.",

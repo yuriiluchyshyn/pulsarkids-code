@@ -15,9 +15,9 @@ import type { GameSession, Phase } from './types';
  * the tank — not from its first answer: a tank that runs dry while the child is
  * still on the first task must not take the game away either.
  */
-export function useScreenRest({ phase, session, onPlayAgain }: { phase: Phase; session: GameSession; onPlayAgain: () => void }) {
+export function useScreenRest({ phase, session, onPlayAgain, gameId }: { phase: Phase; session: GameSession; onPlayAgain: () => void; gameId: string }) {
   const startPlaySession = useGameStore((s) => s.startPlaySession);
-  const screen = useScreenTime(phase === 'play');
+  const screen = useScreenTime(phase === 'play', gameId);
   // `armed` = the tank ran dry (wait for a safe moment); `open` = the cutscene is showing.
   const [armed, setArmed] = useState(false);
   const [open, setOpen] = useState(false);

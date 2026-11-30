@@ -14,7 +14,7 @@ import styles from './MailPage.module.css';
 const LINK_PARAM = 't';
 
 /** The letters a parent can switch on and off: the weekly digest, the news, tips and offers (apart since 2026-11-25). */
-const FIELDS = ['digest', 'marketing', 'offers'] as const;
+const FIELDS = ['digest', 'lockedGames', 'marketing', 'offers'] as const;
 type Field = (typeof FIELDS)[number];
 
 /**
@@ -74,7 +74,7 @@ function Switches() {
   const token = useAuthStore((s) => s.token);
   const lang = useLang();
   // The weekly letter is Family's: a parent of Basic (signed in) is told so beside its switch — the server sends none.
-  const { restricted } = useAllowance();
+  const { progress: restricted } = useAllowance();
   const { state: plan, catalog, load } = usePlan();
   useEffect(() => {
     if (token && !plan) void load(token);

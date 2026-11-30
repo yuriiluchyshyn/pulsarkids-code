@@ -5,7 +5,7 @@
 | Адреса | Що | Звідки береться |
 |---|---|---|
 | `pulsarkids.com/` | публічний сайт | `/srv/pulsar/site` (`website/dist`) |
-| `pulsarkids.com/play/…` | портал дитини: хаб, ігри (`/play/play/math/add`), «Мій світ», вхід `/play/login`, пробна гра `/play/try` | `index.html` гри; `/play/login` — оболонка `login.html` |
+| `pulsarkids.com/play/…` | портал дитини: хаб, ігри (`/play/play/math/add`), «Мій світ», вхід `/play/login`, `/play/try` (пробну гру вимкнено 2026-11-24: веде на реєстрацію батьків) | `index.html` гри; `/play/login` — оболонка `login.html` |
 | `pulsarkids.com/parents/…` | кабінет батьків (`/parents/parent`), вхід `/parents/parent-login`, адмінка `/parents/admin`, «Розсилка» `/parents/parent/mail` | `index.html` гри; `/parents/parent-login` — `parent-login.html` |
 | `pulsarkids.com/app/…` | файли гри: скрипти, картинки, маніфести | `/srv/pulsar/game` (`game/dist`, Vite `base: '/app/'`) |
 | `api.pulsarkids.com` | API | `pulsar-api` :8080 |

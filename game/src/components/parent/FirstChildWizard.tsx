@@ -53,8 +53,8 @@ export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {
   // A new sign-in on the same page is a new chance.
   useEffect(() => setGone(skippedFor() === String(since)), [since]);
 
-  const planReady = plan !== null && (!plan.paidMode || plan.access !== 'none');
-  // From the second sign-in on, like the paywall (`mustChoose`): the first is left to the parent.
+  const planReady = plan !== null;
+  // From the second sign-in on: the first is left to the parent.
   const open = Boolean(token) && !childId && logins >= 2 && children === 0 && !off && !gone && planReady && paywall === null;
 
   const close = () => {

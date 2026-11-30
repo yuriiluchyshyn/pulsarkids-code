@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.core;
 
+import com.pulsarkids.api.core.Weeks;
 import com.pulsarkids.api.mail.model.DigestSubject;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
@@ -9,7 +10,6 @@ import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.time.temporal.IsoFields;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -25,9 +25,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Digest {
   /** The zone of a parent whose browser has not told one yet (the spec's default). */
-  public static final ZoneId DEFAULT_ZONE = ZoneId.of("Europe/Warsaw");
+  public static final ZoneId DEFAULT_ZONE = Weeks.DEFAULT_ZONE;
   public static final DayOfWeek DAY = DayOfWeek.FRIDAY;
+  /** When the letter comes; Resend sends it then. */
   public static final LocalTime AT = LocalTime.of(18, 30);
+  /** From when it is made and handed to Resend: close to its hour, so the week told is the week and little can change meanwhile. */
+  public static final LocalTime FROM = LocalTime.of(17, 30);
   /** The country a language is told by when the parent never chose one: Ukraine and Poland, else English. */
   private static final Map<String, Lang> COUNTRY_LANG = Map.of("ua", Lang.UK, "pl", Lang.PL);
   private static final char KEY_MARK = '#';
@@ -48,12 +51,7 @@ public final class Digest {
 
   /** A zone the browser named, or the default when it named none or none we know. */
   public static ZoneId zoneOf(String name) {
-    if (name == null || name.isBlank()) return DEFAULT_ZONE;
-    try {
-      return ZoneId.of(name.strip());
-    } catch (DateTimeException err) {
-      return DEFAULT_ZONE;
-    }
+    return Weeks.zoneOf(name);
   }
 
   /** Whether a zone's name is one Java knows (what the API keeps). */
@@ -67,16 +65,21 @@ public final class Digest {
     }
   }
 
-  /** It is Friday after 18:30 where the parent is (and still Friday: a late pass does not mail on Saturday). */
+  /** The moment Resend is to send a letter made now; null — its hour is past, at once. */
+  public static Instant sendAt(Instant now, ZoneId zone) {
+    Instant at = now.atZone(zone).with(AT).toInstant();
+    return at.isAfter(now) ? at : null;
+  }
+
+  /** It is Friday after 17:30 where the parent is (and still Friday: a late pass does not mail on Saturday). */
   public static boolean due(Instant now, ZoneId zone) {
     ZonedDateTime local = now.atZone(zone);
-    return local.getDayOfWeek() == DAY && !local.toLocalTime().isBefore(AT);
+    return local.getDayOfWeek() == DAY && !local.toLocalTime().isBefore(FROM);
   }
 
   /** The ISO week the parent is in — one digest each (`2026-W47`). */
   public static String weekKey(Instant now, ZoneId zone) {
-    ZonedDateTime local = now.atZone(zone);
-    return String.format(Locale.ROOT, "%d-W%02d", local.get(IsoFields.WEEK_BASED_YEAR), local.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
+    return Weeks.key(now, zone);
   }
 
   /** The language of a parent's letters: the cabinet's, else the country's, else English. */

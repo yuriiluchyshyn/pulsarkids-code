@@ -48,7 +48,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
  */
 public class CancelSteps {
   private static final HttpClient HTTP = HttpClient.newHttpClient();
-  private static final String PAID_PLAN = "pulsar_family_pro";
+  private static final String PAID_PLAN = "pulsar_family";
   private static final int CHILDREN = 3;
   private static final long TRIAL_DAYS = 7;
 
@@ -125,7 +125,7 @@ public class CancelSteps {
 
   private JsonNode lastAnswer;
 
-  @When("родина {string} переходить на Базовий з причиною {string} і видаляє дитину {string}")
+  @When("родина {string} переходить на Безкоштовний з причиною {string} і видаляє дитину {string}")
   public void goesDown(String email, String reason, String name) throws Exception {
     send("PUT", Routes.BILLING_SUBSCRIPTION,
         Map.of(Fields.CANCEL, true, Fields.REASON, reason, Fields.THEN, AfterCancel.FREE.wire(), Fields.CHILDREN_TO_REMOVE, List.of(idOf(email, name))),
@@ -133,7 +133,7 @@ public class CancelSteps {
     assertEquals(200, lastStatus, "the switch to Basic is taken");
   }
 
-  @When("родина {string} переходить на Базовий і просить видалити чужу дитину")
+  @When("родина {string} переходить на Безкоштовний і просить видалити чужу дитину")
   public void asksToRemoveAnother(String email) throws Exception {
     lastAnswer = send("PUT", Routes.BILLING_SUBSCRIPTION,
         Map.of(Fields.CANCEL, true, Fields.REASON, "other", Fields.THEN, AfterCancel.FREE.wire(), Fields.CHILDREN_TO_REMOVE, List.of("someone-elses-child")),
@@ -299,7 +299,7 @@ public class CancelSteps {
 
   // ---- The owner's gift (admin-gift.feature) --------------------------------------------------------------------
 
-  @Given("родина {string} на Базовому")
+  @Given("родина {string} на Безкоштовному")
   public void onBasic(String email) throws Exception {
     signedIn(email);
     made.add((long) ids.get(email));
@@ -307,10 +307,43 @@ public class CancelSteps {
     assertEquals("free", me(email).get(Fields.ACCESS).asText());
   }
 
-  @When("власник дарує родині {string} «Безкоштовно назавжди»")
-  public void ownerGivesGift(String email) throws Exception {
-    lastAnswer = send("PUT", Routes.ADMIN_USERS, Map.of(Fields.PARENT_ID, ids.get(email), Fields.GIFT, "free_forever"), null, true);
-    if (lastStatus == 200) subscriptions.forget(subscriptions.customerOf(ids.get(email), billing.mode()));
+  @When("власник змінює план родини {string} на {string}")
+  public void ownerSetsPlan(String email, String plan) throws Exception {
+    setPlan(email, plan, false);
+  }
+
+  @When("власник підтверджує, що клієнта попереджено")
+  public void ownerToldThem() throws Exception {
+    setPlan(setFor, setTo, true);
+  }
+
+  @Then("адмінка просить підтвердити, що клієнта попереджено, і план не змінено")
+  public void noticeRequired() throws Exception {
+    assertEquals("paid_subscription_requires_notice", lastAnswer.path(Fields.ERROR).asText(), lastAnswer.toString());
+    assertEquals("family", me(setFor).get(Fields.ACCESS).asText());
+  }
+
+  @Then("купити {string} батьки не можуть")
+  public void notForSale(String plan) throws Exception {
+    JsonNode plans = send("GET", Routes.BILLING_PLANS, null, null, false).get(Fields.PLANS);
+    for (JsonNode one : plans) assertTrue(!TIERS.get(plan).equals(one.path(Fields.TIER).asText()), plan + " is not offered");
+  }
+
+  private static final Map<String, String> TIERS = Map.of("Безкоштовний", "free", "Базовий", "basic", "Сімейний", "family", "Максимальний", "max");
+  private String setFor;
+  private String setTo;
+
+  private void setPlan(String email, String plan, boolean told) throws Exception {
+    setFor = email;
+    setTo = plan;
+    lastAnswer = send("PUT", Routes.ADMIN_USERS, Map.of(Fields.PARENT_ID, ids.get(email), Fields.PLAN, TIERS.get(plan), Fields.TOLD, told), null, true);
+    subscriptions.forget(subscriptions.customerOf(ids.get(email), billing.mode()));
+  }
+
+  @When("нова родина {string} реєструється")
+  public void newFamily(String email) throws Exception {
+    signedIn(email);
+    made.add((long) ids.get(email));
   }
 
   @Given("родина {string} щойно зареєструвалась")

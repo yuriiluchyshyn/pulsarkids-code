@@ -75,7 +75,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
   const sessionId = useRef<string | null>(null);
   /** The plan's start discount is on the session: its line says so in our words. */
   const [intro, setIntro] = useState(false);
-  const plan = paidPlan(catalog);
+  const plan = paidPlan(catalog, view.plan);
   // The session is asked for once per opening of this step — React may run the effect below twice.
   const begun = useRef<Promise<CheckoutBegun> | null>(null);
 
@@ -98,7 +98,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
       if (started.gift) return onGift();
       const total = totalOf(catalog, view);
       track(AnalyticsEvent.BeginCheckout, {
-        [AnalyticsParam.Plan]: 'family',
+        [AnalyticsParam.Plan]: view.plan ?? 'family',
         [AnalyticsParam.Period]: view.period,
         ...(total ? { [AnalyticsParam.Currency]: total.currency.toUpperCase(), [AnalyticsParam.Value]: total.amount / 100 } : {}),
       });

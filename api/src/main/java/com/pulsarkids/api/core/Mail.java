@@ -33,6 +33,9 @@ public final class Mail {
   private static final String REPLY_TO = "reply_to";
   private static final String ATTACHMENTS = "attachments";
   private static final String TEMPLATE = "template";
+  private static final String SCHEDULED_AT = "scheduled_at";
+  /** Resend takes at most 2000 characters in a template's variable. */
+  public static final int MAX_VARIABLE = 2000;
   private static final String VARIABLES = "variables";
   private static final String REASON = "message";
   private static final String AUTHORIZATION = "Authorization";
@@ -147,12 +150,34 @@ public final class Mail {
    * the text are the template's). Templates live in `scripts/resend/` and are put into Resend by
    * `scripts/resend-templates.mjs`. Answers Resend's id of the letter.
    */
-  public static String sendTemplate(String from, String to, String template, Map<String, String> variables) {
+  public static String sendTemplate(String from, String to, String template, Map<String, String> variables, Map<String, String> headers, String subject, java.time.Instant at) {
     String apiKey = Env.get(Vars.RESEND_API_KEY);
     if (apiKey == null || apiKey.isEmpty()) throw new IllegalStateException("mail_not_configured");
     if (to == null || to.isEmpty()) throw new IllegalStateException("no_recipient");
     Map<String, Object> mail = Json.map(FROM, from, TO, List.of(to), TEMPLATE, Json.map(ID, template, VARIABLES, variables));
+    if (!headers.isEmpty()) mail.put(HEADERS, headers);
+    if (subject != null) mail.put(SUBJECT, subject);
+    if (at != null) mail.put(SCHEDULED_AT, at.toString());
     return post(apiKey, mail);
+  }
+
+  /** A letter Resend was given to send later is not sent; false — Resend refused (it went already, or the key may only send). */
+  public static boolean cancel(String resendId) {
+    String apiKey = Env.get(Vars.RESEND_API_KEY);
+    if (apiKey == null || apiKey.isEmpty()) return false;
+    try {
+      HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint() + "/" + resendId + "/cancel"))
+          .timeout(TIMEOUT)
+          .header(AUTHORIZATION, BEARER + apiKey)
+          .POST(HttpRequest.BodyPublishers.noBody())
+          .build();
+      return HTTP.send(request, HttpResponse.BodyHandlers.discarding()).statusCode() / 100 == 2;
+    } catch (InterruptedException err) {
+      Thread.currentThread().interrupt();
+      return false;
+    } catch (java.io.IOException err) {
+      return false;
+    }
   }
 
   private static String post(String apiKey, Map<String, Object> mail) {

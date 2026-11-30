@@ -50,7 +50,7 @@ const HEARTBEAT_MS = 30_000;
 /** How often a child who is resting asks the server whether the rest is still on. */
 const REST_POLL_MS = 15_000;
 
-export function useScreenTime(active: boolean): ScreenTimeStatus {
+export function useScreenTime(active: boolean, gameId?: string): ScreenTimeStatus {
   const timeControl = useGameStore((s) => s.settings.timeControl);
   const screenTime = useGameStore((s) => s.screenTime);
   const startPlaySession = useGameStore((s) => s.startPlaySession);
@@ -75,7 +75,7 @@ export function useScreenTime(active: boolean): ScreenTimeStatus {
       // The server pauses the children when there are more of them than the plan has room for: the game says so at once.
       if (view.blocked) {
         const known = useLimits.getState().limits;
-        useLimits.getState().set({ children: known?.children ?? null, profiles: known?.profiles ?? 0, openClock: known?.openClock ?? false, blocked: true });
+        useLimits.getState().set({ ...known, children: known?.children ?? null, profiles: known?.profiles ?? 0, openClock: known?.openClock ?? false, blocked: true });
       }
       useGameStore.getState().applyServerScreenTime(childId, view, runningRef.current);
     },
@@ -96,7 +96,7 @@ export function useScreenTime(active: boolean): ScreenTimeStatus {
       runningRef.current = true;
       startPlaySession();
       api
-        .sessionStart(token, childId)
+        .sessionStart(token, childId, gameId)
         .then(guarded)
         .catch(() => {})
         .finally(() => {
@@ -127,7 +127,7 @@ export function useScreenTime(active: boolean): ScreenTimeStatus {
       pause();
       alive = false;
     };
-  }, [active, token, childId, apply, startPlaySession, pausePlaySession]);
+  }, [active, token, childId, gameId, apply, startPlaySession, pausePlaySession]);
 
   const endSession = useCallback(() => {
     runningRef.current = false;

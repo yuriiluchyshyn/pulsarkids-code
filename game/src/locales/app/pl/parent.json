@@ -186,6 +186,15 @@
       "busy": "Wylogowujemy…",
       "done": "Gotowe: na innych urządzeniach {name} musi zalogować się ponownie.",
       "failed": "Nie udało się. Spróbuj ponownie."
+    },
+    "quality": {
+      "title": "Jak idą zadania",
+      "hint": "Z ostatnich 8 tygodni: ile zadań udało się od razu, w ilu był pierwszy błąd i ile błędów było po nim w tym samym zadaniu.",
+      "none": "W ostatnich tygodniach nie było jeszcze zadań.",
+      "atOnce": "Od razu",
+      "first": "Pierwsze błędy",
+      "repeat": "Kolejne błędy",
+      "line": "od razu: {atOnce} · pierwsze: {first} · kolejne: {repeat}"
     }
   },
   "cm": {
@@ -212,28 +221,7 @@
     "createFailed": "Profil nie został utworzony. Sprawdź połączenie i spróbuj ponownie.",
     "removeTitle": "Usunąć dziecko?",
     "removeHint": "Wszystkie postępy tego profilu zostaną utracone. Tej czynności nie można cofnąć.",
-    "removeYes": "Tak, usuń",
-    "noPlan": {
-      "title": "Jeszcze jeden krok — i przygoda dziecka się zaczyna",
-      "lead": "Wybierz plan — profil dziecka będzie gotowy w minutę.",
-      "familyTitle": {
-        "one": "{count} dziecko w jednym planie",
-        "few": "{count} dzieci w jednym planie",
-        "many": "{count} dzieci w jednym planie",
-        "other": "{count} dziecka w jednym planie"
-      },
-      "familyText": "Każde z własnym profilem i ścieżką, bez limitu 15 minut.",
-      "trial": {
-        "one": "{count} dzień za darmo",
-        "few": "{count} dni za darmo",
-        "many": "{count} dni za darmo",
-        "other": "{count} dnia za darmo"
-      },
-      "freeTitle": "Zacznij za darmo",
-      "freeText": "Jedno dziecko, kilka minut dziennie — i więcej, gdy gra stanie się nawykiem.",
-      "note": "Plan możesz zmienić lub anulować w każdej chwili w panelu rodzica.",
-      "button": "Wybierz plan"
-    }
+    "removeYes": "Tak, usuń"
   },
   "mail": {
     "title": "Powiadomienia",
@@ -262,6 +250,10 @@
     "offers": {
       "label": "Porady i oferty specjalne",
       "hint": "Przydatne porady dla rodziców i zniżki na plan — od czasu do czasu, bez spamu."
+    },
+    "lockedGames": {
+      "label": "Zamknięte gry, które interesują dziecko",
+      "hint": "Wieczorem, gdy dziecko kilka razy próbuje otworzyć grę, której nie ma w Twoim planie. Najwyżej jedna wiadomość na wieczór."
     }
   }
 }

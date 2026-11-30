@@ -1,6 +1,5 @@
 package com.pulsarkids.api.core;
 
-import com.pulsarkids.api.model.Access;
 import java.math.BigDecimal;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
@@ -16,14 +15,6 @@ public final class Plans {
   private static final String FOREVER = "forever";
   /** What a promotion code looks like (Stripe's own rule, and `@pulsar/platform`'s `PROMO`). */
   private static final Pattern CODE = Pattern.compile("^[A-Za-z0-9_-]{2,64}$");
-  /** From which sign-in on a parent with no plan must choose one. */
-  public static final int ASK_FROM_LOGIN = 2;
-
-  /** Whether the parent must choose a plan before going on: the paid mode is on, nothing is chosen, and this is not their first sign-in. */
-  public static boolean mustChoose(boolean paidMode, Access access, int logins) {
-    return paidMode && access == Access.NONE && logins >= ASK_FROM_LOGIN;
-  }
-
   /** A coupon that takes 100 % off for ever: Family for nothing — no payment form, no card, for as long as the subscription lasts. */
   public static boolean freeForever(BigDecimal percentOff, String duration) {
     return fullDiscount(percentOff) && FOREVER.equals(duration);

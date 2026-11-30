@@ -49,6 +49,11 @@ public final class MailLinks {
     return parents() + "/parent-login?" + MailFields.REF + "=" + q(token);
   }
 
+  /** The cabinet with the window of plans open, for the games named. */
+  public static String plansFor(java.util.List<String> games) {
+    return cabinet() + "?openPaywall=1&games=" + q(String.join(",", games));
+  }
+
   /** The cabinet itself. */
   public static String cabinet() {
     return parents() + "/parent";

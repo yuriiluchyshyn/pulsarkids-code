@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-29 13:23 | `bac2fe26d31f` | змінено 6: `product/00-business-overview.md`, `architecture/emails.md`, `architecture/plans.md`, `architecture/api-code-implementation/billing.md`, `specs/features/four-plans.feature` та ще 1 | ✓ 2026-11-29 13:26 |
+| 2026-11-29 10:51 | `f07f2e8dd099` | +6: `architecture/plans.md`, `specs/features/four-plans.feature`, `specs/features/locked-games.feature`, `specs/features/mistake-analytics.feature`, `specs/features/plans-configurator.feature` та ще 1; змінено 9: `product/00-business-overview.md`, `architecture/README.md`, `architecture/emails.md`, `architecture/showcase-themes-and-offers.md`, `architecture/api-code-implementation/billing.md` та ще 4; −1: `specs/features/admin-gift.feature` | ✓ 2026-11-29 10:55 |
+| 2026-11-29 09:15 | `6e266fb0cb51` | змінено 17: `product/00-business-overview.md`, `architecture/child-avatar.md`, `architecture/modules.md`, `architecture/portals.md`, `architecture/referrals.md` та ще 12 | ✓ 2026-11-29 09:19 |
 | 2026-11-28 15:29 | `90d56ac99bc4` | +1: `test-cases/parents/ad-click-attribution.md`; змінено 1: `architecture/code-guide/analytics.md` | ✓ 2026-11-28 15:32 |
 | 2026-11-28 14:41 | `077406295d54` | змінено 1: `architecture/docs-sync.md` | ✓ 2026-11-28 14:43 |
 | 2026-11-28 14:41 | `565c886ee927` | лише оформлення | — |

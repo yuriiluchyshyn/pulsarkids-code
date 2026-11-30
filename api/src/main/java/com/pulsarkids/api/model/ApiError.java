@@ -77,7 +77,12 @@ public enum ApiError {
   NO_SUBSCRIPTION(409, "no_subscription"),
   /** The right of withdrawal from Family is over (14 days from its start) or there is none (a gift). */
   WITHDRAWAL_CLOSED(409, "withdrawal_closed"),
-  /** The account already has Family as a gift (a founder's, a code's, the owner's). */
+  /** The admin changes the plan of a family that pays without saying the family was told. */
+  PAID_NOTICE_REQUIRED(409, "paid_subscription_requires_notice"),
+  /** A plan's rights as sent cannot be kept. */
+  INVALID_PLAN_RIGHTS(400, "invalid_plan_rights"),
+  /** The game is closed in the family's plan. */
+  GAME_CLOSED(403, "game_closed"),
   GIFT_ALREADY(409, "gift_already"),
   ALREADY_PAID(409, "already_paid"),
   /** The discount offered to stay was already taken on this subscription. */

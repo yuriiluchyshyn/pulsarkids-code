@@ -12,7 +12,7 @@ import type { VisitVia } from '@pulsar/platform';
 import type { MetaIds, SignupSource } from '@/core/app/attribution';
 import type { LangCode } from '@/core/language';
 
-import type { Catalog, CatalogPlan, CatalogRegion, OfferChoice, Offers, Period, ShowcaseAudience, ShowcaseState, SiteTheme, Ticker } from '@pulsar/plans';
+import type { Catalog, CatalogPlan, CatalogRegion, OfferChoice, Offers, Period, ShowcaseAudience, PlanTier, ShowcaseState, SiteTheme, Ticker } from '@pulsar/plans';
 import { blocking } from '@/core/app/busy';
 
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
@@ -135,6 +135,19 @@ async function request<T>(
   return (await res.json()) as T;
 }
 
+/** Tasks done: without a mistake, with a first one, and the mistakes after it. */
+export interface TaskCounts {
+  atOnce: number;
+  firstMistakes: number;
+  repeatMistakes: number;
+}
+export interface QualityRow extends TaskCounts {
+  /** `module:sub`. */
+  game: string;
+  /** ISO week (`2026-W48`). */
+  week: string;
+}
+
 /** The plan's room for children, told with the save (`GET /api/state`). */
 export interface PlanLimits {
   /** Child profiles the plan has room for; null — any number. */
@@ -144,6 +157,10 @@ export interface PlanLimits {
   blocked: boolean;
   /** The child's time runs whenever the child's account is open (Basic), not only while the child plays (Family). */
   openClock: boolean;
+  /** What the plan opens; null or absent — nothing is limited. */
+  rights?: PlanRights | null;
+  /** The games closed in the plan (`module:sub`). */
+  closedGames?: string[];
 }
 
 /** Server-side play-time view returned by every `/api/v1/session/*` call. */
@@ -325,12 +342,26 @@ export const api = {
     return request<{ ok: true }>('/api/state', { method: 'DELETE', token, blocking: true });
   },
 
+  /** A child touched a game closed in the plan: the parents' evening letter counts it. */
+  lockedGame(token: string, childId: string, gameId: string) {
+    return request<{ ok: true }>('/api/child/locked-game', { method: 'POST', token, body: { childId, gameId } });
+  },
+  /** How the tasks of one go of a game went. */
+  taskQuality(token: string, childId: string, gameId: string, counts: TaskCounts) {
+    return request<{ ok: true }>('/api/child/quality', { method: 'POST', token, keepalive: true, body: { childId, gameId, ...counts } });
+  },
+  /** The last eight weeks of a child's tasks, by game; 403 `plan_required` where the plan shows no progress. */
+  qualityOf(token: string, childId: string) {
+    return request<{ rows: QualityRow[] }>(`/api/parent/quality?childId=${encodeURIComponent(childId)}`, { token });
+  },
+
   /** A play segment begins: returns the child's remaining play time. */
-  sessionStart(token: string, childId: string) {
+  /** `gameId` (`module:sub`) — 403 `game_closed` when it is closed in the family's plan. */
+  sessionStart(token: string, childId: string, gameId?: string) {
     return request<SessionView>('/api/v1/session/start', {
       method: 'POST',
       token,
-      body: sessionBody(childId),
+      body: { ...sessionBody(childId), ...(gameId ? { gameId } : {}) },
     });
   },
 
@@ -479,8 +510,6 @@ export interface AdminAccount {
     giftCode: string | null;
     /** The owner's 2 months: the day they end (ISO); null — another gift, or none. */
     giftUntil?: string | null;
-    /** The owner's 2 months are over and no plan was chosen: the children are stopped. */
-    giftOver?: boolean;
     /** The code of the link the parent first came by (`?offer=`) — the Stripe customer's metadata; null — none. */
     offer?: string | null;
     /** The partner's code the account came with (`?promo=`) — the Stripe customer's metadata; null — none. */
@@ -702,7 +731,22 @@ interface FeedbackList {
   mailReady: boolean;
 }
 
+/** A plan as `/admin/settings/plans` edits it: its rights, every game as it stands, and the owner's own choices. */
+export interface AdminPlanRights extends PlanRights {
+  games: Record<string, boolean>;
+  chosen: Record<string, boolean>;
+}
+export type PlansConfig = Record<PlanTier, AdminPlanRights>;
+/** What changes in a plan; a game's null takes the owner's choice back. */
+export type PlanEdit = Partial<Omit<PlanRights, 'tier'>> & { games?: Record<string, boolean | null> };
+
 export const adminApi = {
+  plansConfig(adminKey: string) {
+    return request<{ plans: PlansConfig }>('/api/admin/plans-config', { adminKey });
+  },
+  savePlansConfig(adminKey: string, plans: Partial<Record<PlanTier, PlanEdit>>) {
+    return request<{ plans: PlansConfig }>('/api/admin/plans-config', { method: 'PUT', adminKey, body: { plans } });
+  },
   listAccounts(adminKey: string) {
     return request<{ accounts: AdminAccount[] }>('/api/admin/users', { adminKey });
   },
@@ -731,13 +775,13 @@ export const adminApi = {
     });
   },
 
-  /** The owner's gift to an account: Family for nothing for ever (`FREE_100_FOREVER` in Stripe), or for 2 months. */
-  giveGift(adminKey: string, parentId: number, gift: AdminGift) {
+  /** The owner changes an account's plan; 409 `paid_subscription_requires_notice` — it pays, and `told` is not true. */
+  setPlan(adminKey: string, parentId: number, plan: AdminPlan, told: boolean) {
     return request<{ ok: true; parentId: number; billing: AdminAccount['billing'] }>('/api/admin/users', {
       method: 'PUT',
       adminKey,
       blocking: true,
-      body: { parentId, gift },
+      body: { parentId, plan, told },
     });
   },
   /** Switch Google Speech on/off for one account. */
@@ -858,10 +902,26 @@ export const adminApi = {
 // The plan of the account (billing spec): the paywall and the cabinet
 // ---------------------------------------------------------------------------
 
-/** What an account has: nothing chosen yet, the free plan, Family paid, or Family as a gift. */
-export type Access = 'none' | 'free' | 'family' | 'gift';
-/** The owner's gifts from the admin panel: Family for nothing for ever, or for 2 months from the day given. */
-export type AdminGift = 'free_forever' | 'free_2_months';
+/** What an account has: nothing chosen yet, the free plan, Basic or Family paid, or Max. */
+export type Access = 'none' | 'free' | 'basic' | 'family' | 'max';
+/** The plans the owner may put an account on. */
+export type AdminPlan = 'free' | 'max';
+
+/** What a plan opens in the game (`core/PlanRights` of the API). */
+export interface PlanRights {
+  tier: PlanTier;
+  /** Null — any number (Max). */
+  childrenIncluded: number | null;
+  /** Null — the parents set the time. */
+  dailyMinutes: number | null;
+  onSite: boolean;
+  onPaywall: boolean;
+  timeControl: boolean;
+  familyGoals: boolean;
+  progress: boolean;
+  customThemes: boolean;
+  startLevel: boolean;
+}
 
 /** `GET /api/billing/me`. */
 /** Why a family cancels Family — Stripe's own reasons (`cancellation_details.feedback`). */
@@ -874,12 +934,12 @@ export interface PlanState {
   /** Stripe.js's key of the side of Stripe the owner chose (sandbox or real money); null with the paid mode off. */
   publishableKey?: string | null;
   access: Access;
-  /** The parent must choose a plan now (the paid mode is on, nothing is chosen, not the first sign-in). */
-  mustChoose: boolean;
-  /** The owner's 2 months of Family are over and no plan was chosen: every child is stopped until one is. */
-  giftOver?: boolean;
-  /** The day the owner's 2 months end or ended (ISO); null — no such gift. */
-  giftUntil?: string | null;
+  /** Which plan's rights hold. */
+  tier?: PlanTier;
+  /** The plan's name in every language. */
+  name?: Record<string, string> | null;
+  /** What the plan has room for and opens. */
+  allowance?: PlanLimits;
   /** The paid subscription, as Stripe last told it; null without one. */
   plan: {
     planId: string | null;
@@ -919,15 +979,6 @@ export interface PlanState {
       discountUntil: string | null;
       discountForever: boolean;
     } | null;
-  } | null;
-  gift: {
-    /** `founder` — the account was made before paying was switched on; `promo` — a code of a coupon 100 % off. */
-    /** `months` — the owner's 2 months of Family (`until` says to when). */
-    source: 'promo' | 'founder' | 'months' | null;
-    code: string | null;
-    /** The places of the Family it gives. */
-    children?: number | null;
-    until?: string | null;
   } | null;
 }
 
@@ -1093,6 +1144,8 @@ export interface MailSwitches {
   /** Masked (`m•••@gmail.com`) when the page was opened by a letter's link. */
   email: string;
   digest: boolean;
+  /** The evening letter about closed games a child keeps touching. */
+  lockedGames: boolean;
   /** News: new games, themed planets. */
   marketing: boolean;
   /** Tips for parents and special offers — a switch of their own since 2026-11-25. */
@@ -1109,7 +1162,7 @@ export const mailApi = {
   read(asker: MailAsker) {
     return request<MailSwitches>(mailPath(asker), { token: 'token' in asker ? asker.token : null });
   },
-  save(asker: MailAsker, change: Partial<Pick<MailSwitches, 'digest' | 'marketing' | 'offers'>>) {
+  save(asker: MailAsker, change: Partial<Pick<MailSwitches, 'digest' | 'marketing' | 'offers' | 'lockedGames'>>) {
     return request<MailSwitches>(mailPath(asker), { method: 'PUT', body: change, token: 'token' in asker ? asker.token : null });
   },
   /** An address that is no account (an invited family) stops our letters: `?e=&s=` of the letter's link. */

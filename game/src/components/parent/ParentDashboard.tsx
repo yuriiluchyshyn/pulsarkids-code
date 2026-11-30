@@ -39,9 +39,9 @@ import { LogoutEverywhere } from './LogoutEverywhere';
 import { WantedGameBanner } from './WantedGameBanner';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { BillingSection } from '@/components/paywall/BillingSection';
-import { PlanLock } from '@/components/paywall/PlanLock';
-import { GiftOverNotice } from '@/components/paywall/GiftOverNotice';
+import { Locked, PlanLock } from '@/components/paywall/PlanLock';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
+import { TaskQuality } from './TaskQuality';
 import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
 import { FirstChildWizard } from './FirstChildWizard';
@@ -212,8 +212,8 @@ export function ParentDashboard() {
   const stepsInvalid = badSteps.size > 0;
   const email = useAuthStore((s) => s.user?.email);
   const token = useAuthStore((s) => s.token);
-  // No plan and the free plan are the same: the family's goals and the screen time are the plan's to give (the server holds them too).
-  const { restricted } = useAllowance();
+  // What the plan holds back (the server holds it too).
+  const locked = useAllowance();
 
   // Explicit-save mode: pause the live server-sync while editing here; snapshot
   // the saved state so leaving without "Save" discards unsaved edits.
@@ -436,7 +436,6 @@ export function ParentDashboard() {
 
       {/* More children than the plan has room for: the children's accounts are paused — the way to settle it is one tap away. */}
       {/* The owner's 2 months over: the children are stopped until a plan is chosen. */}
-      <GiftOverNotice />
       <OverLimitNotice compact />
 
       {saveError && (
@@ -572,10 +571,7 @@ export function ParentDashboard() {
         <h4 className={styles.groupTitle}>
           <TitleWithInfo info={t('parent.goals.hint')}>{t('parent.goals.title')}</TitleWithInfo>
         </h4>
-        {restricted ? (
-          <PlanLock perk="goals" />
-        ) : (
-          <>
+        <Locked when={locked.goals} perk="goals">
         <div className="stack">
           {milestones.map((m) => (
             <GoalRow
@@ -592,9 +588,10 @@ export function ParentDashboard() {
             {t('parent.goals.add')}
           </Button>
         </div>
-          </>
-        )}
+        </Locked>
         </div>
+
+        <TaskQuality />
 
         {/* ---- Group 1: learning and play ---- */}
         <div className={styles.group}>
@@ -657,6 +654,7 @@ export function ParentDashboard() {
         <h5 className={styles.subTitle}>
           <TitleWithInfo info={t('parent.games.hint')}>{t('parent.games.title')}</TitleWithInfo>
         </h5>
+        {locked.level && <PlanLock perk="level" />}
         <div className="stack">
           {/* One galaxy at a time: all closed until the parent opens one. */}
           {stepGroups.map((group) => (
@@ -719,7 +717,7 @@ export function ParentDashboard() {
                               </span>
                               {titleFor(sub, settings.country ?? parentCountry)}
                             </label>
-                            {!isFreePlay(sub) && (
+                            {!isFreePlay(sub) && !locked.level && (
                               <StepInput
                                 step={step}
                                 max={maxSteps}
@@ -755,10 +753,7 @@ export function ParentDashboard() {
           <TitleWithInfo info={t('parent.time.hint')}>{t('parent.group.time')}</TitleWithInfo>
         </h4>
 
-        {restricted ? (
-          <PlanLock perk="time" />
-        ) : (
-        <>
+        <Locked when={locked.time} perk="time">
         {/* The three numbers of play time in one row (three columns on a wide screen). */}
         <div className={cn(styles.fieldRow, styles.fieldRow3)}>
           <div>
@@ -837,8 +832,7 @@ export function ParentDashboard() {
             {timeReset ? t('parent.time.refilled') : t('parent.time.refillButton')}
           </Button>
         </div>
-        </>
-        )}
+        </Locked>
         </div>
 
         {/* ---- Group 3: the companion and sound ---- */}

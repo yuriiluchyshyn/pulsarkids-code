@@ -10,11 +10,11 @@
 // in the Stripe Dashboard, and running the script again changes nothing that is
 // already there — unless --force, which writes the values below over Stripe's.
 //
-//   products  pulsar_basic        the free plan: one child profile, 15 minutes a day (no prices)
+//   products  pulsar_free         the free plan (a price of 0); pulsar_basic, pulsar_family — paid; pulsar_max — given by the owner
 //             pulsar_family_pro   Family (paid; three children included) — the id keeps its old name
 //             pulsar_extra_child  a child beyond the included two
 //   prices    one per product × region × period, lookup key
-//             family_pro_<region>_<monthly|yearly> / extra_child_… / basic_<region>_monthly (0 — Basic is a
+//             family_<region>_<monthly|yearly> / basic_… / extra_child_… / free_ and max_<region>_monthly (0 — the free plan is a
 //             subscription of nothing, so the plan chosen is Stripe's); the price's metadata
 //             says its region, the countries that pay it, and which page shows it first
 //   coupons   RETENTION_30_ONCE  the next payment −30 %, offered once to a family about to cancel
@@ -93,12 +93,12 @@ const EU = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PT,RO,SK
  * months, in round numbers (the owner, 2026-11-25: 40–50 % was far too much) — €95.99 ≈ €8 a month, 239.99 zł ≈ 20 zł.
  */
 const REGIONS = {
-  UA: { currency: 'uah', free: { month: 0 }, countries: 'UA', langs: 'uk', plan: { month: 7900, year: 79900 }, extraChild: { month: 1900, year: 18900 } },
-  PL: { currency: 'pln', free: { month: 0 }, countries: 'PL', langs: 'pl', plan: { month: 1999, year: 19999 }, extraChild: { month: 399, year: 3899 } },
+  UA: { currency: 'uah', free: { month: 0 }, basic: { month: 4900, year: 49000 }, countries: 'UA', langs: 'uk', plan: { month: 7900, year: 79900 }, extraChild: { month: 1900, year: 18900 } },
+  PL: { currency: 'pln', free: { month: 0 }, basic: { month: 1199, year: 11999 }, countries: 'PL', langs: 'pl', plan: { month: 1999, year: 19999 }, extraChild: { month: 399, year: 3899 } },
   // Sales tax in the US is added on top of the price (by state), as American shoppers expect; everywhere else the price is final.
-  US: { currency: 'usd', free: { month: 0 }, countries: 'US', langs: 'en', fallback: true, taxBehavior: 'exclusive', plan: { month: 499, year: 4999 }, extraChild: { month: 149, year: 1499 } },
-  CA: { currency: 'cad', free: { month: 0 }, countries: 'CA', plan: { month: 699, year: 6999 }, extraChild: { month: 199, year: 1999 } },
-  EU: { currency: 'eur', free: { month: 0 }, countries: EU, plan: { month: 499, year: 4999 }, extraChild: { month: 149, year: 1499 } },
+  US: { currency: 'usd', free: { month: 0 }, basic: { month: 299, year: 2999 }, countries: 'US', langs: 'en', fallback: true, taxBehavior: 'exclusive', plan: { month: 499, year: 4999 }, extraChild: { month: 149, year: 1499 } },
+  CA: { currency: 'cad', free: { month: 0 }, basic: { month: 399, year: 3999 }, countries: 'CA', plan: { month: 699, year: 6999 }, extraChild: { month: 199, year: 1999 } },
+  EU: { currency: 'eur', free: { month: 0 }, basic: { month: 299, year: 2999 }, countries: EU, plan: { month: 499, year: 4999 }, extraChild: { month: 149, year: 1499 } },
 };
 const PERIOD_NAME = { month: 'monthly', year: 'yearly' };
 
@@ -108,16 +108,16 @@ const perLang = (prefix, byLang) => Object.fromEntries(Object.entries(byLang).ma
 
 const PRODUCTS = [
   {
-    id: 'pulsar_basic',
-    name: 'Pulsar Kids Basic',
+    id: 'pulsar_free',
+    name: 'Pulsar Kids Free',
     description: 'One child profile and up to 15 minutes of learning games a day.',
     features: ['One child profile', 'Up to 15 minutes of play a day', 'Every game and every step of the path', 'No ads and no losing'],
     metadata: {
       app: 'pulsar-kids',
       kind: 'free',
+      tier: 'free',
       order: '1',
-      daily_minutes: '15',
-      ...perLang('name', { uk: 'Базовий', en: 'Basic', pl: 'Podstawowy' }),
+      ...perLang('name', { uk: 'Безкоштовний', en: 'Free', pl: 'Darmowy' }),
       ...perLang('tagline', { uk: 'Щоб познайомитися з грою і грати потроху щодня.', en: 'To get to know the game and play a little every day.', pl: 'Żeby poznać grę i grać po trochu każdego dnia.' }),
       ...featureKeys({
         uk: ["Один профіль дитини", "15 хвилин на день: ліміт задано планом", "Усі {games}: {topics} — математика, мова, логіка, географія та інші", "Без суперечок про час: гра сама прощається", "Без реклами й програшів", "Космічна пригода з нагородами"],
@@ -125,22 +125,53 @@ const PRODUCTS = [
         pl: ["Jeden profil dziecka", "15 minut dziennie: stały limit", "Wszystkie {games}: {topics} — matematyka, język, logika, geografia i inne", "Bez kłótni o czas: gra sama się żegna", "Bez reklam i przegranych", "Kosmiczna przygoda z nagrodami"],
       }),
     },
-    // Basic is a subscription of a price of nothing (monthly), so the plan a family chose is Stripe's (`SubscriptionService`).
+    // The free plan is a subscription of a price of nothing (monthly), so an account's plan is Stripe's (`SubscriptionService`).
     prices: 'free',
     periods: ['month'],
-    lookup: 'basic',
+    lookup: 'free',
   },
   {
-    id: 'pulsar_family_pro',
-    name: 'Pulsar Kids Family',
-    description: 'Learning games for kids 4–10 with no 15-minute daily cap; the parents set the time. Three children included.',
-    features: ['No 15-minute cap: you decide how long they play', '3 kids included; add more any time', 'A weekly letter about your child’s progress', 'Every game and every step of the path', 'All original themes', 'Difficulty matched to your child’s age'],
+    id: 'pulsar_basic',
+    name: 'Pulsar Kids Basic',
+    description: 'Every learning game for one child, up to 15 minutes a day.',
+    features: ['One child profile', 'Up to 15 minutes of play a day', 'Every game and every step of the path', 'No ads and no losing'],
     metadata: {
       app: 'pulsar-kids',
       kind: 'paid',
+      tier: 'basic',
       order: '2',
+      ...perLang('name', { uk: 'Базовий', en: 'Basic', pl: 'Podstawowy' }),
+      ...perLang('tagline', { uk: 'Усі ігри для однієї дитини, потроху щодня.', en: 'Every game for one child, a little every day.', pl: 'Wszystkie gry dla jednego dziecka, po trochu każdego dnia.' }),
+      ...featureKeys({
+        uk: ['Один профіль дитини', '15 хвилин на день: ліміт задано планом', 'Усі {games}: {topics} — математика, мова, логіка, географія та інші', 'Без суперечок про час: гра сама прощається', 'Без реклами й програшів', 'Космічна пригода з нагородами'],
+        en: ['One child profile', '15 minutes a day: a fixed limit', 'All {games}: {topics} — math, language, logic, geography and more', 'No bedtime battles: the game says goodbye itself', 'No ads, no losing', 'A space adventure with rewards'],
+        pl: ['Jeden profil dziecka', '15 minut dziennie: stały limit', 'Wszystkie {games}: {topics} — matematyka, język, logika, geografia i inne', 'Bez kłótni o czas: gra sama się żegna', 'Bez reklam i przegranych', 'Kosmiczna przygoda z nagrodami'],
+      }),
+    },
+    prices: 'basic',
+    lookup: 'basic',
+  },
+  {
+    id: 'pulsar_max',
+    name: 'Pulsar Kids Max',
+    description: 'Everything, for ever. Given by the owner only.',
+    features: [],
+    metadata: { app: 'pulsar-kids', kind: 'admin_only', admin_only: 'true', tier: 'max', order: '4', ...perLang('name', { uk: 'Максимальний', en: 'Max', pl: 'Maksymalny' }) },
+    prices: 'free',
+    periods: ['month'],
+    lookup: 'max',
+  },
+  {
+    id: 'pulsar_family',
+    name: 'Pulsar Kids Family',
+    description: 'Learning games for kids 4–10 with no 15-minute daily cap; the parents set the time. Three children included.',
+    features: ['No 15-minute cap: you decide how long they play', '3 kids included; add more any time', 'A weekly letter about your child’s progress', 'Every game and every step of the path', 'All original themes', 'You choose where each game starts'],
+    metadata: {
+      app: 'pulsar-kids',
+      kind: 'paid',
+      tier: 'family',
+      order: '3',
       trial_days: '7',
-      children_included: '3',
       // A new monthly subscription starts with the first month −30 % (the coupon below); `intro_coupon_year` would do the same for the year.
       intro_coupon_month: 'FIRST_MONTH_30',
       // The season's start discounts, used only while the showcase offers the period as `promo` (`/admin/showcase`):
@@ -155,20 +186,20 @@ const PRODUCTS = [
       ...perLang('tagline', { uk: 'Для сімей, у яких гра стала щоденною звичкою.', en: 'For families where the game has become a daily habit.', pl: 'Dla rodzin, w których gra stała się codziennym nawykiem.' }),
       ...perLang('badge', { uk: 'Для всієї сім’ї', en: 'For the whole family', pl: 'Dla całej rodziny' }),
       ...featureKeys({
-        uk: ["Час гри задаєте ви: без межі у 15 хвилин", "3 дитини в пакеті: можна додати ще", "Усі {games}: {topics} — математика, мова, логіка, географія та інші", "Без суперечок про час: гра сама прощається", "Без реклами й програшів", "Видно прогрес: кабінет і лист щотижня", "Космічна пригода з нагородами", "Усі власні теми: ферма, кубики, крижана казка, блоки", "Складність під вік дитини", "Сімейні цілі: нагороди для всіх дітей"],
-        en: ["You set the play time: no 15-minute cap", "3 kids included: add more any time", "All {games}: {topics} — math, language, logic, geography and more", "No bedtime battles: the game says goodbye itself", "No ads, no losing", "Progress you can see: your area and a weekly letter", "A space adventure with rewards", "All original themes: farm, bricks, ice tale, blocks", "Difficulty matched to age", "Family goals: rewards for all your kids"],
-        pl: ["Czas gry ustawiasz Ty: bez limitu 15 minut", "3 dzieci w pakiecie: można dodać więcej", "Wszystkie {games}: {topics} — matematyka, język, logika, geografia i inne", "Bez kłótni o czas: gra sama się żegna", "Bez reklam i przegranych", "Widać postępy: panel i list co tydzień", "Kosmiczna przygoda z nagrodami", "Wszystkie motywy: farma, klocki, lodowa baśń, bloki", "Poziom dopasowany do wieku", "Rodzinne cele: nagrody dla wszystkich dzieci"],
+        uk: ["Час гри задаєте ви: без межі у 15 хвилин", "3 дитини в пакеті: можна додати ще", "Усі {games}: {topics} — математика, мова, логіка, географія та інші", "Без суперечок про час: гра сама прощається", "Без реклами й програшів", "Видно прогрес: кабінет і лист щотижня", "Космічна пригода з нагородами", "Усі власні теми: ферма, кубики, крижана казка, блоки", "Початковий рівень кожної гри обираєте ви", "Сімейні цілі: нагороди для всіх дітей"],
+        en: ["You set the play time: no 15-minute cap", "3 kids included: add more any time", "All {games}: {topics} — math, language, logic, geography and more", "No bedtime battles: the game says goodbye itself", "No ads, no losing", "Progress you can see: your area and a weekly letter", "A space adventure with rewards", "All original themes: farm, bricks, ice tale, blocks", "You choose where each game starts", "Family goals: rewards for all your kids"],
+        pl: ["Czas gry ustawiasz Ty: bez limitu 15 minut", "3 dzieci w pakiecie: można dodać więcej", "Wszystkie {games}: {topics} — matematyka, język, logika, geografia i inne", "Bez kłótni o czas: gra sama się żegna", "Bez reklam i przegranych", "Widać postępy: panel i list co tydzień", "Kosmiczna przygoda z nagrodami", "Wszystkie motywy: farma, klocki, lodowa baśń, bloki", "Poziom początkowy każdej gry wybierasz Ty", "Rodzinne cele: nagrody dla wszystkich dzieci"],
       }),
     },
     prices: 'plan',
-    lookup: 'family_pro',
+    lookup: 'family',
   },
   {
     id: 'pulsar_extra_child',
     name: 'Pulsar Kids Family — extra child',
     description: 'One more child in Family, beyond the two included.',
     features: [],
-    metadata: { app: 'pulsar-kids', kind: 'extra_child', order: '3', plan: 'pulsar_family_pro' },
+    metadata: { app: 'pulsar-kids', kind: 'extra_child', order: '5', plan: 'pulsar_family' },
     prices: 'extraChild',
     lookup: 'extra_child',
   },

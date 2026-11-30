@@ -5,7 +5,8 @@ import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { ApiError, billingApi, type BillingAddress, type BillingCard, type BillingDetails } from '@/core/account/api/client';
 import { saveState } from '@/core/account/sync/saveState';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { usePlan } from '@/core/account/billing/usePlan';
+import { planNameOf, usePlan } from '@/core/account/billing/usePlan';
+import { paidTierOf } from '@/components/paywall/planView';
 import { useGameStore, type ChildState } from '@/core/child/store/useGameStore';
 import { blocking } from '@/core/app/busy';
 import { useLang, useT } from '@/core/translator';
@@ -16,10 +17,9 @@ import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
 import { Dialog } from '@/components/paywall/Dialog';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
 import { RemoveChildDialog } from '@/components/paywall/RemoveChildDialog';
-import { GiftOverNotice } from '@/components/paywall/GiftOverNotice';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { PlanBadge, type PlanTone } from '@/components/paywall/PlanBadge';
-import { factDate, factLines } from '@/components/paywall/factLines';
+import { factLines } from '@/components/paywall/factLines';
 import { PlanNotices, paymentNotices, type PlanNotice } from '@/components/paywall/planNotices';
 import { endingNote, endOf } from '@/components/paywall/endingNote';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
@@ -56,11 +56,11 @@ export function SubscriptionPage() {
   // «Змінити план» is the one paywall over this page; `?change=1` (the old address `/parent/subscription/plan`) opens it.
   const [search, setSearch] = useSearchParams();
   const { state, catalog, load, setState, open, setGiveUp } = usePlan();
-  const changePlan = () => open({ reason: state?.access === 'family' ? 'change' : 'upgrade', step: 'plans', view: null });
+  const changePlan = () => open({ reason: paidTierOf(state?.access) ? 'change' : 'upgrade', step: 'plans', view: null });
   useEffect(() => {
     if (search.get('change') !== '1' || !state) return;
     setSearch({}, { replace: true });
-    if (state.paidMode && state.access !== 'gift' && !state.plan?.cancelAtPeriodEnd) changePlan();
+    if (state.paidMode && state.access !== 'max' && !state.plan?.cancelAtPeriodEnd) changePlan();
   }, [search, state]);
   const children = useGameStore((s) => s.children);
   const profiles = children.length;
@@ -98,9 +98,12 @@ export function SubscriptionPage() {
   const free = catalog ? freePlan(catalog) : undefined;
   const paidName = paid ? planName(paid, lang) : '';
   const freeName = free ? planName(free, lang) : '';
+  const ownName = planNameOf(state, lang);
   const date = (iso: string | null | undefined) => (iso ? new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(iso)) : '');
   const plan = state.plan;
-  const family = state.access === 'family' && plan !== null;
+  const tier = paidTierOf(state.access);
+  /** A plan paid for: Basic or Family. */
+  const family = tier !== null && plan !== null;
   const ending = family && plan.cancelAtPeriodEnd;
   /** A renewal was not paid: Stripe tries again, and a new card pays it now. */
   const overdue = plan?.status === 'past_due' || plan?.status === 'unpaid';
@@ -121,9 +124,9 @@ export function SubscriptionPage() {
   const cards = details?.cards ?? [];
   const mainCard = cards.find((card) => card.isDefault);
   /** The cards and the address are the account's while it has a plan of Stripe's (Family or Basic); a gift pays nothing. */
-  const billed = state.access === 'family' || state.access === 'free';
+  const billed = family || state.access === 'free';
   /** On Family a card pays the subscription, so the main one stays; on Basic every card may go. */
-  const keepsMain = state.access === 'family';
+  const keepsMain = family;
   /**
    * Cards, address and invoices matter only while a paid plan runs: on Basic and on a plan set to end they stay in view,
    * blurred and out of reach, so the parent sees what is kept.
@@ -156,35 +159,26 @@ export function SubscriptionPage() {
   const makeDefault = (card: BillingCard) => act(async () => setDetails(await billingApi.defaultCard(token, card.id)), t('billing.card.madeMain', { card: cardName(card) }));
 
   // ---- the plan card ----
-  const price = family && catalog && plan.region && plan.period ? totalOf(catalog, { region: plan.region, period: plan.period, children: plan.children ?? 1 }) : null;
+  const price = family && catalog && plan.region && plan.period ? totalOf(catalog, { region: plan.region, period: plan.period, children: plan.children ?? 1, plan: tier ?? undefined }) : null;
   const now = planNow();
-  function planNow(): { tone: PlanTone; name: string; status: 'active' | 'trial' | 'pastDue' | 'cancelled' | 'gift' | 'free' | 'none'; facts: [string, string][] } {
-    if (state!.access === 'gift') {
-      const gift = state!.gift;
-      const facts: [string, string][] = [];
-      if (gift?.children) facts.push([t('billing.now.kids'), kids(gift.children)]);
-      if (gift?.until) facts.push([t('billing.now.giftEnds'), factDate(gift.until, lang)]);
-      if (gift?.code) facts.push([t('billing.now.code'), gift.code]);
-      // Here before paying was switched on: free for ever, and thanked for it.
-      if (gift?.source === 'founder') return { tone: 'gift', name: paidName, status: 'gift', facts: [[t('billing.now.founderLabel'), t('billing.now.founder')]] };
-      return { tone: 'gift', name: paidName, status: 'gift', facts };
-    }
+  function planNow(): { tone: PlanTone; name: string; status: 'active' | 'trial' | 'pastDue' | 'cancelled' | 'max' | 'free' | 'none'; facts: [string, string][] } {
+    if (state!.access === 'max') return { tone: 'max', name: ownName, status: 'max', facts: [[t('billing.now.kids'), t('billing.now.anyKids')]] };
     if (family) {
       // The plan's own settings only; what changes with time (trial, payments, discounts, the end) is in the notices.
       const facts: [string, string][] = [];
       if (plan.children) facts.push([t('billing.now.kids'), kids(plan.children)]);
       if (price) facts.push([t('billing.now.price'), factLines(money(price.amount, price.currency), per(plan.period))]);
-      const extra = catalog && plan.children ? Math.max(0, plan.children - childrenIncluded(catalog)) : 0;
+      const extra = catalog && plan.children ? Math.max(0, plan.children - childrenIncluded(catalog, tier ?? undefined)) : 0;
       if (extra > 0 && price?.extra) facts.push([t('billing.now.extraKids'), factLines(`${extra} × ${money(price.extra.amount, price.extra.currency)}`, per(plan.period))]);
       // Set to end with its period: red, «Очікує скасування».
-      if (plan.cancelAtPeriodEnd) return { tone: 'alert', name: paidName, status: 'cancelled', facts };
-      if (overdue) return { tone: 'alert', name: paidName, status: 'pastDue', facts };
-      return { tone: 'paid', name: paidName, status: plan.status === 'trialing' ? 'trial' : 'active', facts };
+      if (plan.cancelAtPeriodEnd) return { tone: 'alert', name: ownName, status: 'cancelled', facts };
+      if (overdue) return { tone: 'alert', name: ownName, status: 'pastDue', facts };
+      return { tone: 'paid', name: ownName, status: plan.status === 'trialing' ? 'trial' : 'active', facts };
     }
     if (state!.access === 'free') {
       const facts: [string, string][] = [[t('billing.now.kids'), kids(1)]];
       if (free?.facts.dailyMinutes) facts.push([t('billing.now.perDay'), t('parent.time.minutes', { n: free.facts.dailyMinutes })]);
-      return { tone: 'free', name: freeName, status: 'free', facts };
+      return { tone: 'free', name: ownName || freeName, status: 'free', facts };
     }
     return { tone: 'none', name: t('billing.section.none'), status: 'none', facts: [] };
   }
@@ -196,7 +190,7 @@ export function SubscriptionPage() {
       kind: 'alert',
       text: (
         <>
-          {t('billing.section.pastDue', { name: paidName })}{' '}
+          {t('billing.section.pastDue', { name: ownName })}{' '}
           <button type="button" className={styles.linkButton} disabled={details === null} onClick={() => setAddingCard(true)}>
             {t('billing.card.update')}
           </button>
@@ -205,14 +199,14 @@ export function SubscriptionPage() {
     });
   }
   if (family && ending) {
-    notices.push({ kind: 'alert', text: endingNote(t, plan, { paidName, freeName, date: date(endOf(plan)), nameOf: (id) => children.find((c) => c.id === id)?.profile.name ?? null }) });
+    notices.push({ kind: 'alert', text: endingNote(t, plan, { paidName: ownName, freeName, date: date(endOf(plan)), nameOf: (id) => children.find((c) => c.id === id)?.profile.name ?? null }) });
   } else if (family && !overdue) {
     notices.push(...paymentNotices(t, plan, lang));
   }
 
   /** The card's one action, in its corner: change the plan, or keep one that is set to end. A gift has none. */
   const planAction =
-    state.access === 'gift' ? null : ending ? (
+    state.access === 'max' ? null : ending ? (
       <button type="button" className={styles.primary} onClick={() => setResuming(true)}>
         {t('billing.section.resume')}
       </button>
@@ -224,7 +218,7 @@ export function SubscriptionPage() {
 
   // ---- the children's seats ----
   const places = plan?.children ?? profiles;
-  const included = catalog ? childrenIncluded(catalog) : 1;
+  const included = catalog ? childrenIncluded(catalog, tier ?? undefined) : 1;
   const extraPrice = family && price?.extra ? `${money(price.extra.amount, price.extra.currency)} ${per(plan.period)}` : null;
 
   return (
@@ -232,7 +226,6 @@ export function SubscriptionPage() {
       <SubPageHeader title={t('billing.manage.title')} icon={<FeatureIcon id="card" />} backTo="/parent" />
 
       {/* More children than the plan has room for: the children's accounts are paused until this is settled. */}
-      <GiftOverNotice />
       <OverLimitNotice />
 
       {/* ---- The plan: its badge, its name and every message about it right under the name; its facts; its action ---- */}
@@ -249,7 +242,7 @@ export function SubscriptionPage() {
         </div>
 
         {state.access === 'none' && <p className={`${styles.planNowNote} ${styles.planNowLead}`}>{t('billing.now.noneText')}</p>}
-        {state.access === 'gift' && <p className={`${styles.planNowNote} ${styles.planNowLead}`}>{t('billing.now.noBilling')}</p>}
+        {state.access === 'max' && <p className={`${styles.planNowNote} ${styles.planNowLead}`}>{t('billing.now.noBilling')}</p>}
 
         {now.facts.length > 0 && (
           <dl className={styles.planFacts}>
@@ -267,7 +260,7 @@ export function SubscriptionPage() {
       </section>
 
       {/* ---- The children of the plan, as seats: a profile in each taken one, the free ones dashed ---- */}
-      {family && !ending && (
+      {tier === 'family' && plan !== null && !ending && (
         <section className={pStyles.section}>
           <div className={subStyles.sectionHead}>
             <h3 className={pStyles.sectionTitle}>

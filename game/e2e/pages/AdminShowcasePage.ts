@@ -13,10 +13,15 @@ export class AdminShowcasePage {
   constructor(private readonly page: Page) {}
 
   /** Opens a page of the admin panel already signed in with the owner's key, as after the key was typed once. */
-  async open(path: string): Promise<void> {
+  async signIn(path: string): Promise<void> {
     await this.page.addInitScript(([storage, key]) => sessionStorage.setItem(storage, key), [ADMIN_KEY_STORAGE, ADMIN_KEY]);
     await this.page.goto(path);
-    await expect(this.page.getByRole('heading', { level: 1, name: /Вітрина та офери/ })).toBeVisible();
+  }
+
+  /** The showcase: part of «Плани», where its old address leads. */
+  async open(path: string): Promise<void> {
+    await this.signIn(path);
+    await expect(this.page.getByRole('heading', { level: 2, name: /Вітрина та офери/ })).toBeVisible();
   }
 
   /** At least one campaign on the screen (unsaved), so «every campaign» is never an empty claim. */

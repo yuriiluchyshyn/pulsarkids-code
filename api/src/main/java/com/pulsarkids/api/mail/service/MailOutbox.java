@@ -100,13 +100,17 @@ public class MailOutbox {
       case DIGEST -> parent.isDigestEmails();
       case MARKETING -> parent.isMarketingEmails();
       case OFFERS -> parent.isOfferEmails();
+      case LOCKED_GAMES -> parent.isBlurredGameEmails();
       default -> true;
     };
   }
 
   private static Map<String, String> headersOf(MailLetter letter) {
-    if (letter.getUnsubscribeUrl() == null) return Map.of();
-    return Map.of(LIST_UNSUBSCRIBE, "<" + letter.getUnsubscribeUrl() + ">", LIST_UNSUBSCRIBE_POST, ONE_CLICK);
+    return letter.getUnsubscribeUrl() == null ? Map.of() : oneClickHeaders(letter.getUnsubscribeUrl());
+  }
+
+  static Map<String, String> oneClickHeaders(String url) {
+    return Map.of(LIST_UNSUBSCRIBE, "<" + url + ">", LIST_UNSUBSCRIBE_POST, ONE_CLICK);
   }
 
   /**

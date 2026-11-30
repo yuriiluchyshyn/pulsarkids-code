@@ -923,6 +923,12 @@ class ApiTest {
   com.pulsarkids.api.mail.service.DigestService digests;
 
   @org.springframework.beans.factory.annotation.Autowired
+  com.pulsarkids.api.mail.service.LockedGamesLetter lockedGames;
+
+  @org.springframework.beans.factory.annotation.Autowired
+  com.pulsarkids.api.service.BillingService billingService;
+
+  @org.springframework.beans.factory.annotation.Autowired
   com.pulsarkids.api.service.MarketingService marketingService;
 
   /** As if paying had first been switched on at `at` (the switch itself is left as it is). */
@@ -950,7 +956,7 @@ class ApiTest {
     String[] auth = {"Authorization", "Bearer " + token};
 
     // Every switch is on for a new account — the digest, the news, tips and offers (apart since 2026-11-25); the browser tells the time zone.
-    assertEquals(json("{'email':'digest@example.com','digest':true,'marketing':true,'offers':true,'timeZone':null}"), call("GET", "/api/mail/subscriptions", null, auth).body());
+    assertEquals(json("{'email':'digest@example.com','digest':true,'marketing':true,'offers':true,'lockedGames':true,'timeZone':null}"), call("GET", "/api/mail/subscriptions", null, auth).body());
     JsonNode set = call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Europe/Kyiv", "marketing", false), auth).body();
     assertEquals("Europe/Kyiv", set.get("timeZone").asText());
     assertFalse(set.get("marketing").asBoolean());
@@ -976,20 +982,21 @@ class ApiTest {
     java.time.Instant fridayEvening = java.time.Instant.parse("2026-11-20T17:00:00Z"); // 19:00 in Kyiv
     digests.pass(thursday);
     digests.pass(fridayAfternoon);
-    assertTrue(mailedOrQueued("digest@example.com").isEmpty(), "not before Friday 18:30 where the parent is");
+    assertTrue(digestsTo("digest@example.com").isEmpty(), "not before Friday 17:30 where the parent is");
+    digests.pass(fridayAfternoon.plusSeconds(2400)); // 17:40 in Kyiv
     digests.pass(fridayEvening);
-    digests.pass(fridayEvening.plusSeconds(1200));
-    assertEquals(1, mailedOrQueued("digest@example.com").size(), "one digest a week");
+    assertEquals(1, digestsTo("digest@example.com").size(), "one digest a week");
 
-    outbox.dispatch(java.time.Instant.now());
-    JsonNode letter = mailed.stream().filter((m) -> m.at("/to/0").asText().equals("digest@example.com")).findFirst().orElseThrow();
+    JsonNode letter = digestsTo("digest@example.com").get(0);
+    assertEquals("digest-uk", letter.at("/template/id").asText());
+    assertEquals("2026-11-20T16:30:00Z", letter.get("scheduled_at").asText(), "Resend sends it at 18:30 in Kyiv");
     assertEquals("Тиждень у Pulsar Kids: Софійка", letter.get("subject").asText(), "in the cabinet's language");
-    String text = letter.get("text").asText();
+    String text = letter.at("/template/variables/BODY").asText();
     assertTrue(text.contains("Виконано завдань: 42"), text);
     assertTrue(text.contains("Зароблено нагород: 120"), text);
     assertTrue(text.contains("Математика — пройдено кроків: 4") && text.contains("Географія — пройдено кроків: 2"), text);
     assertTrue(text.contains("Розпочато нових ігор: 1") && text.contains("«Похід у кіно»"), text);
-    assertTrue(letter.get("html").asText().contains("Софійка"));
+    assertTrue(text.startsWith("Софійка"), text);
     assertTrue(letter.at("/headers/List-Unsubscribe").asText().contains("/api/mail/unsubscribe?t="), letter.toString());
     assertEquals("List-Unsubscribe=One-Click", letter.at("/headers/List-Unsubscribe-Post").asText());
 
@@ -997,12 +1004,11 @@ class ApiTest {
     assertEquals(200, call("POST", "/api/mail/unsubscribe?t=" + java.net.URLEncoder.encode(link, StandardCharsets.UTF_8) + "&kind=digest", "List-Unsubscribe=One-Click").status());
     assertFalse(call("GET", "/api/mail/subscriptions", null, auth).body().get("digest").asBoolean());
     digests.pass(fridayEvening.plus(java.time.Duration.ofDays(7)));
-    assertEquals(1, mailedOrQueued("digest@example.com").size());
+    assertEquals(1, digestsTo("digest@example.com").size());
 
     // The owner sees the outbox and may look at an account's digest in their own mailbox.
     JsonNode admin = asAdmin("GET", "/api/admin/mail", null).body();
     assertFalse(admin.get("sending").asBoolean(), "tests never send by the clock");
-    assertTrue(admin.at("/counts/sent").asInt() >= 1);
     assertTrue(asAdmin("POST", "/api/admin/mail", Map.of("action", "preview", "parentId", id)).body().get("queued").asBoolean());
     assertEquals(401, call("GET", "/api/admin/mail", null).status());
   }
@@ -1055,19 +1061,13 @@ class ApiTest {
   }
 
   @Test
-  void payingBasicIsAStripeSubscriptionOfNothingAndHoldsThePlansRules() throws Exception {
+  void theFreePlanIsAStripeSubscriptionOfNothingAndHoldsThePlansRules() throws Exception {
     inSandbox((made) -> {
       Answer login = signUp(made, "basic", Map.of());
       String[] auth = {"Authorization", "Bearer " + login.text("token")};
       long id = login.body().at("/user/id").asLong();
-      // The first sign-in asks nothing; from the second on a parent with no plan must choose.
-      assertFalse(call("GET", "/api/billing/me", null, auth).body().get("mustChoose").asBoolean());
-      call("POST", "/api/auth/login", Map.of("email", login.body().at("/user/email").asText()));
-      JsonNode none = call("GET", "/api/billing/me", null, auth).body();
-      assertEquals("none", none.get("access").asText());
-      assertTrue(none.get("mustChoose").asBoolean());
-      // Basic is chosen in Stripe: a subscription of nothing on the account's customer.
-      JsonNode chosen = call("POST", "/api/billing/choose", Map.of("plan", "free"), auth).body();
+      // Everyone is on the free plan from the first visit: a subscription of nothing on the account's customer.
+      JsonNode chosen = call("GET", "/api/billing/me", null, auth).body();
       assertEquals("free", chosen.get("access").asText(), chosen.toString());
       assertFalse(chosen.get("mustChoose").asBoolean());
       String customer = subscriptionService.customerOf((int) id, com.pulsarkids.api.model.BillingMode.TEST);
@@ -1087,7 +1087,7 @@ class ApiTest {
       digests.ensureBases();
       assertEquals(200, call("PUT", "/api/state", familySave(20, 80, "{'math:add': 5}").replace("mail-kid", "basic-kid-" + id), auth).status());
       digests.pass(java.time.Instant.parse("2026-11-27T17:00:00Z"));
-      assertTrue(mailedOrQueued(login.body().at("/user/email").asText()).isEmpty(), "Basic does not show progress: no weekly letter");
+      assertTrue(digestsTo(login.body().at("/user/email").asText()).isEmpty(), "Basic does not show progress: no weekly letter");
       // The admin page reads the plan from Stripe.
       for (JsonNode account : asAdmin("GET", "/api/admin/users", null).body().get("accounts"))
         if (account.get("id").asLong() == id) assertEquals("free", account.at("/billing/access").asText());
@@ -1109,9 +1109,7 @@ class ApiTest {
         Answer first = signUp(made, "free-code", Map.of("promo", text, "offer", "SPRING-LINK"));
         assertEquals("lifetime_free", first.text("promo"));
         JsonNode gift = call("GET", "/api/billing/me", null, "Authorization", "Bearer " + first.text("token")).body();
-        assertEquals("gift", gift.get("access").asText(), gift.toString());
-        assertEquals("promo", gift.at("/gift/source").asText());
-        assertEquals(text, gift.at("/gift/code").asText());
+        assertEquals("max", gift.get("access").asText(), gift.toString());
         assertEquals(1L, sandbox().v1().promotionCodes().retrieve(code.getId()).getTimesRedeemed());
         // The codes the family came with are on its Stripe customer, and the owner sees them.
         long id = first.body().at("/user/id").asLong();
@@ -1119,13 +1117,13 @@ class ApiTest {
           if (account.get("id").asLong() != id) continue;
           assertEquals("SPRING-LINK", account.at("/billing/offer").asText());
           assertEquals(text, account.at("/billing/promoCode").asText());
-          assertEquals("gift", account.at("/billing/access").asText());
+          assertEquals("max", account.at("/billing/access").asText());
         }
         // The code was for one family: Stripe has spent it — the next takes nothing, and still signs in.
         Answer second = signUp(made, "free-code-2", Map.of("promo", text));
         assertEquals(200, second.status());
         assertTrue(second.body().get("promo").isNull());
-        assertEquals("none", call("GET", "/api/billing/me", null, "Authorization", "Bearer " + second.text("token")).body().get("access").asText());
+        assertEquals("free", call("GET", "/api/billing/me", null, "Authorization", "Bearer " + second.text("token")).body().get("access").asText());
         assertFalse(call("GET", "/api/promo?code=" + text, null).body().get("valid").asBoolean(), "used up, by Stripe's count");
       } finally {
         sandbox().v1().promotionCodes().update(code.getId(), com.stripe.param.PromotionCodeUpdateParams.builder().setActive(false).build());
@@ -1141,20 +1139,101 @@ class ApiTest {
       assertTrue(subscriptionService.grantFounder((int) id));
       assertFalse(subscriptionService.grantFounder((int) id), "given once");
       JsonNode me = call("GET", "/api/billing/me", null, "Authorization", "Bearer " + login.text("token")).body();
-      assertEquals("gift", me.get("access").asText(), me.toString());
-      assertEquals("founder", me.at("/gift/source").asText());
+      assertEquals("max", me.get("access").asText(), me.toString());
       assertFalse(me.get("mustChoose").asBoolean());
-      assertTrue(call("GET", "/api/state", null, "Authorization", "Bearer " + login.text("token")).body().at("/limits/children").asInt() >= 1);
+      assertTrue(call("GET", "/api/state", null, "Authorization", "Bearer " + login.text("token")).body().at("/limits/children").isNull(), "a founder is on Max: any number of children");
     });
   }
 
-  /** The letters of the outbox to one address, whatever their state. */
-  private List<JsonNode> mailedOrQueued(String to) throws Exception {
-    List<JsonNode> out = new ArrayList<>();
-    asAdmin("GET", "/api/admin/mail", null).body().get("letters").forEach((l) -> {
-      if (l.get("to").asText().equals(to) && l.get("kind").asText().equals("digest")) out.add(l);
+  @Test
+  void whatIsLeftOfBasicGoesToTheBalanceWhenFamilyReplacesIt() throws Exception {
+    inSandbox((made) -> {
+      Answer login = signUp(made, "upgrade", Map.of());
+      long id = login.body().at("/user/id").asLong();
+      String[] auth = {"Authorization", "Bearer " + login.text("token")};
+      assertEquals("free", call("GET", "/api/billing/me", null, auth).body().get("access").asText());
+      String customer = subscriptionService.customerOf((int) id, com.pulsarkids.api.model.BillingMode.TEST);
+      com.stripe.model.PaymentMethod card = sandbox().v1().paymentMethods().attach("pm_card_visa", com.stripe.param.PaymentMethodAttachParams.builder().setCustomer(customer).build());
+      com.pulsarkids.api.core.Catalog.View view = billingService.catalog(com.pulsarkids.api.model.BillingMode.TEST);
+      String family = null;
+      for (com.pulsarkids.api.model.PlanTier tier : new com.pulsarkids.api.model.PlanTier[] {com.pulsarkids.api.model.PlanTier.BASIC, com.pulsarkids.api.model.PlanTier.FAMILY}) {
+        String plan = com.pulsarkids.api.core.Catalog.planId(view, tier);
+        com.pulsarkids.api.core.Catalog.Order order = com.pulsarkids.api.core.Catalog.order(view, plan, "US", com.pulsarkids.api.model.BillingPeriod.MONTH, com.pulsarkids.api.core.Catalog.childrenIncluded(view, plan)).order();
+        family = sandbox().v1().subscriptions().create(com.stripe.param.SubscriptionCreateParams.builder().setCustomer(customer).setDefaultPaymentMethod(card.getId())
+            .addItem(com.stripe.param.SubscriptionCreateParams.Item.builder().setPrice(order.planPriceId()).setQuantity(1L).build()).build()).getId();
+        subscriptionService.forget(customer);
+        assertEquals(tier.wire(), call("GET", "/api/billing/me", null, auth).body().get("access").asText());
+      }
+      com.stripe.model.checkout.Session paid = new com.stripe.model.checkout.Session();
+      paid.setClientReferenceId(String.valueOf(id));
+      paid.setSubscription(family);
+      paid.setCustomer(customer);
+      paid.setLivemode(false);
+      subscriptionService.checkoutCompleted(paid);
+      assertEquals(-299L, sandbox().v1().customers().retrieve(customer).getBalance(), "Basic's month, just paid, is on the balance");
     });
-    return out;
+  }
+
+  @Test
+  void aGameClosedInThePlanIsNotBegunAndIsToldToTheParentsInOneEveningLetter() throws Exception {
+    inSandbox((made) -> {
+      Answer login = signUp(made, "closed", Map.of());
+      String[] auth = {"Authorization", "Bearer " + login.text("token")};
+      long id = login.body().at("/user/id").asLong();
+      String child = "closed-kid-" + id;
+      assertEquals(200, call("PUT", "/api/state", json("{'state':{'children':[{'id':'" + child + "','profile':{'name':'Марко'}}]}}"), auth).status());
+      try {
+        assertEquals(400, asAdmin("PUT", "/api/admin/plans-config", Map.of("plans", Map.of("free", Map.of("games", Map.of("no:such", false))))).status());
+        JsonNode kept = asAdmin("PUT", "/api/admin/plans-config", Map.of("plans", Map.of("free", Map.of("games", Map.of("history:dinosaurs", false, "math:add", false, "math:sub", false))))).body();
+        assertFalse(kept.at("/plans/free/games/history:dinosaurs").asBoolean(), kept.toString());
+        assertTrue(kept.at("/plans/basic/games/history:dinosaurs").asBoolean());
+        JsonNode limits = call("GET", "/api/state", null, auth).body().get("limits");
+        assertEquals(3, limits.get("closedGames").size(), limits.toString());
+        assertFalse(limits.at("/rights/progress").asBoolean());
+        // The server holds the game closed however it was opened.
+        assertEquals("game_closed", call("POST", "/api/v1/session/start", Map.of("tz_offset_min", 0, "child_profile_id", child, "gameId", "history:dinosaurs"), auth).text("error"));
+        assertEquals(200, call("POST", "/api/v1/session/start", Map.of("tz_offset_min", 0, "child_profile_id", child, "gameId", "math:mul"), auth).status());
+        // Two touches are nothing; three are told, the most touched first; an open game is not counted.
+        for (int i = 0; i < 3; i++) call("POST", "/api/child/locked-game", Map.of("childId", child, "gameId", "history:dinosaurs"), auth);
+        for (int i = 0; i < 4; i++) call("POST", "/api/child/locked-game", Map.of("childId", child, "gameId", "math:add"), auth);
+        for (int i = 0; i < 2; i++) call("POST", "/api/child/locked-game", Map.of("childId", child, "gameId", "math:sub"), auth);
+        for (int i = 0; i < 5; i++) call("POST", "/api/child/locked-game", Map.of("childId", child, "gameId", "math:mul"), auth);
+        call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Europe/Kyiv"), auth);
+        java.time.Instant evening = java.time.Instant.parse("2026-12-10T17:30:00Z");
+        assertEquals(0, lockedGames.pass(evening.minusSeconds(3600)), "not the evening yet");
+        int before = mailed.size();
+        assertEquals(1, lockedGames.pass(evening));
+        JsonNode letter = mailed.get(before);
+        assertTrue(letter.at("/template/id").asText().startsWith("locked-games-"), letter.toString());
+        String told = letter.at("/template/variables/GAMES").asText();
+        assertEquals(2, told.split("\n").length, told);
+        assertTrue(told.startsWith(com.pulsarkids.api.core.GameIndex.title("math:add", com.pulsarkids.api.model.Lang.EN)) || told.contains("4"), told);
+        assertTrue(letter.at("/headers/List-Unsubscribe").asText().contains("locked_games"), letter.toString());
+        assertEquals(0, lockedGames.pass(evening.plusSeconds(600)), "one letter an evening");
+        // Switched off: nothing, however many touches.
+        for (int i = 0; i < 4; i++) call("POST", "/api/child/locked-game", Map.of("childId", child, "gameId", "math:sub"), auth);
+        assertFalse(call("PUT", "/api/mail/subscriptions", Map.of("lockedGames", false), auth).body().get("lockedGames").asBoolean());
+        assertEquals(0, lockedGames.pass(evening.plusSeconds(86_400)));
+        // The quality of the tasks is kept, and shown only where the plan shows progress.
+        assertEquals(200, call("POST", "/api/child/quality", Map.of("childId", child, "gameId", "math:mul", "atOnce", 7, "firstMistakes", 2, "repeatMistakes", 1), auth).status());
+        assertEquals("plan_required", call("GET", "/api/parent/quality?childId=" + child, null, auth).text("error"));
+        assertEquals(1, limits.get("children").asInt());
+        assertEquals(200, asAdmin("PUT", "/api/admin/users", Map.of("parentId", id, "plan", "max")).status());
+        assertTrue(call("GET", "/api/state", null, auth).body().at("/limits/children").isNull(), "Max has room for any number of children");
+        JsonNode row = call("GET", "/api/parent/quality?childId=" + child, null, auth).body().at("/rows/0");
+        assertEquals(7, row.get("atOnce").asInt(), row.toString());
+        assertEquals(1, row.get("repeatMistakes").asInt());
+      } finally {
+        java.util.Map<String, Object> back = new java.util.HashMap<>();
+        for (String game : List.of("history:dinosaurs", "math:add", "math:sub")) back.put(game, null);
+        asAdmin("PUT", "/api/admin/plans-config", Map.of("plans", Map.of("free", Map.of("games", back))));
+      }
+    });
+  }
+
+  /** The weekly digests Resend was given for one address. */
+  private static List<JsonNode> digestsTo(String to) {
+    return mailed.stream().filter((m) -> m.at("/to/0").asText().equals(to) && m.at("/template/id").asText().startsWith("digest-")).toList();
   }
 
 

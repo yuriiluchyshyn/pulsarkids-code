@@ -27,6 +27,18 @@ const TEMPLATES = [
     },
     variables: ['USER_EMAIL', 'CONTRACT', 'RECEIVED_AT', 'REFUND'],
   },
+  {
+    name: 'digest',
+    // The weekly letter (`mail/service/DigestService`); its subject is given with each letter.
+    subject: { uk: 'Тиждень у Pulsar Kids', en: 'A week in Pulsar Kids', pl: 'Tydzień w Pulsar Kids' },
+    variables: ['INTRO', 'BODY', 'CABINET_URL', 'MANAGE_URL'],
+  },
+  {
+    name: 'locked-games',
+    // The evening letter about closed games a child keeps touching (`mail/service/LockedGamesLetter`).
+    subject: { uk: 'Ігри, які цікавлять вашу дитину', en: 'Games your child is interested in', pl: 'Gry, które interesują Twoje dziecko' },
+    variables: ['GAMES', 'PLANS_URL', 'MANAGE_URL'],
+  },
 ];
 
 function keyOf() {
@@ -38,6 +50,8 @@ function keyOf() {
   return key;
 }
 
+/** `--only digest,locked-games`: just these templates. */
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const key = keyOf();
 async function call(method, url, body) {
   const res = await fetch(API + url, {
@@ -52,7 +66,7 @@ async function call(method, url, body) {
 
 const textOf = (html) => html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<br\s*\/?>/g, '\n').replace(/<\/(p|h1|tr)>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/[ \t]+/g, ' ').replace(/\n\s*\n\s*\n+/g, '\n\n').trim();
 
-for (const t of TEMPLATES) {
+for (const t of TEMPLATES.filter((one) => !only || only.includes(one.name))) {
   for (const [lang, subject] of Object.entries(t.subject)) {
     const alias = `${t.name}-${lang}`;
     const html = fs.readFileSync(path.join(here, 'resend', `${t.name}.${lang}.html`), 'utf8');

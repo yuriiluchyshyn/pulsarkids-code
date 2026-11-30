@@ -13,6 +13,7 @@ public final class Routes {
   public static final String ADMIN_BILLING = "/api/admin/billing";
   /** The showcase: GET / PUT { base?, campaigns? }; under it `SHOWCASE_END` — a campaign ended now. */
   public static final String ADMIN_SHOWCASE = "/api/admin/showcase";
+  public static final String ADMIN_PLANS = "/api/admin/plans-config";
   public static final String SHOWCASE_END = "/end";
   public static final String ADMIN_FEEDBACK = "/api/admin/feedback";
   public static final String ADMIN_SPEECH = "/api/admin/speech";
@@ -62,4 +63,7 @@ public final class Routes {
   public static final String HEARTBEAT = "/heartbeat";
   public static final String RESET = "/reset";
   public static final String START = "/start";
+  public static final String LOCKED_GAME = "/api/child/locked-game";
+  public static final String CHILD_QUALITY = "/api/child/quality";
+  public static final String PARENT_QUALITY = "/api/parent/quality";
 }

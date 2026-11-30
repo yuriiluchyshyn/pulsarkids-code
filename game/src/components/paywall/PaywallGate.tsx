@@ -4,6 +4,7 @@ import { billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { dropOffer, pendingOffer } from '@/core/app/offer';
+import { dropGames, pendingGames } from '@/core/app/closedGames';
 import { Paywall } from './Paywall';
 
 /**
@@ -16,11 +17,7 @@ import { Paywall } from './Paywall';
  *    it is made theirs, and a parent who had no plan yet (a new account) is
  *    invited once to Family — the plans, which close with ✕. Once the free
  *    plan is theirs the account is no longer `none`, so it never comes again;
- *  - no plan chosen, and not the first sign-in (`mustChoose` from the server):
- *    the plans, which cannot be closed until one is chosen — then the first
- *    child's wizard (`FirstChildWizard`). On the first sign-in nothing opens by
- *    itself: «Додати дитину» opens the plans, which close with ✕ or Escape
- *;
+ *  - the evening letter about closed games led here (`core/app/closedGames.ts`): the plans;
  *  - Stripe brought the parent back from a payment that had to leave the page
  *    (`?checkout=cs_…`): «done».
  *
@@ -55,21 +52,29 @@ export function PaywallGate() {
       if (offer) {
         dropOffer();
         if (offer.plan === 'free') {
-          if (state.access !== 'none') return;
-          setState(await billingApi.chooseFree(token));
-          if (catalog && paidPlan(catalog)) open({ reason: 'upsell', step: 'plans', view: null });
+          // The free plan is everyone's from the first visit; a new family is invited once to the paid ones.
+          if (state.access === 'none') setState(await billingApi.chooseFree(token));
+          if (state.access === 'none' || state.access === 'free') open({ reason: 'upsell', step: 'plans', view: null });
           return;
         }
         if (catalog && (state.access === 'none' || state.access === 'free')) {
           const first = firstView(catalog);
-          const least = childrenIncluded(catalog);
-          const view: View | null = first && paidPlan(catalog) ? { ...first, period: offer.period ?? first.period, children: Math.max(least, offer.children ?? least) } : null;
+          // A plan named by its Stripe id (Basic); else Family.
+          const tier = catalog.plans.find((plan) => plan.id === offer.planId)?.tier === 'basic' ? ('basic' as const) : ('family' as const);
+          const least = childrenIncluded(catalog, tier);
+          const view: View | null = first && paidPlan(catalog, tier) ? { ...first, period: offer.period ?? first.period, plan: tier, children: tier === 'basic' ? least : Math.max(least, offer.children ?? least) } : null;
           open({ reason: 'offer', step: 'checkout', view, promo: offer.promo });
           return;
         }
       }
 
-      if (state.mustChoose) open({ reason: 'mustChoose', step: 'plans', view: null });
+      // The evening letter about closed games: the plans, unless the family's own opens every one of them already.
+      const games = pendingGames();
+      if (games) {
+        dropGames();
+        const closed = state.allowance?.closedGames ?? [];
+        if (games.some((game) => closed.includes(game))) open({ reason: 'upgrade', step: 'plans', view: null, games });
+      }
     })();
   }, [token, childId, load, open, setState]);
 

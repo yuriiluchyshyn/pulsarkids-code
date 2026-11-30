@@ -13,6 +13,7 @@ import com.pulsarkids.api.model.AdminPart;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.SiteBuildState;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.site.service.SheetLeadService;
@@ -41,10 +42,9 @@ import org.springframework.web.bind.annotation.RestController;
  * Admin: accounts →  GET    /api/admin/users
  *                    PUT    /api/admin/users  { parentId, speechEnabled }
  *                    PUT    /api/admin/users  { parentId, enabled }
- *                    PUT    /api/admin/users  { parentId, gift: "free_2_months" } → 2 months of Family, then a plan to choose (`giveGiftMonths`);
- *                    PUT    /api/admin/users  { parentId, gift: "free_forever" } → { ok, parentId, billing }
- *                           the owner's gift: Family for nothing, for ever (`FREE_100_FOREVER`, `SubscriptionService.giveGift`);
- *                           409 `gift_already` — the account has a gift; 503 `billing_off` — paying is off
+ *                    PUT    /api/admin/users  { parentId, plan: "free" | "max", told? } → { ok, parentId, billing }
+ *                           the owner changes the account's plan (`SubscriptionService.setPlan`); 409
+ *                           `paid_subscription_requires_notice` — it pays, and `told` is not true; 503 `billing_off`
  *                    DELETE /api/admin/users?id=…   (with all children and their data)
  * The PUT switches Google Speech — or, with `enabled`, the whole account —
  * on/off for one account. Keys themselves are managed in /api/admin/speech.
@@ -94,11 +94,6 @@ public class AdminUsersController extends ApiController {
     return text == null || Double.isNaN(value) || value != Math.rint(value) ? null : (int) value;
   }
 
-  /** The one gift the owner gives from the admin panel: Family for nothing, for ever. */
-  static final String GIFT_FREE_FOREVER = "free_forever";
-  /** The owner's other gift: Family for nothing for 2 months from the day it is given; then the family chooses a plan. */
-  static final String GIFT_FREE_2_MONTHS = "free_2_months";
-
   @RequestMapping(method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<Object> users(
       HttpServletRequest request,
@@ -133,24 +128,22 @@ public class AdminUsersController extends ApiController {
         JsonNode parentId = Json.at(body, Fields.PARENT_ID);
         JsonNode speechEnabled = Json.at(body, Fields.SPEECH_ENABLED);
         if (!Json.isInt(parentId)) return refuse(ApiError.INVALID_PARENT_ID);
-        // A gift from the owner: the only one is Family for nothing, for ever (`FREE_100_FOREVER`).
-        JsonNode gift = Json.at(body, Fields.GIFT);
-        if (Json.present(gift)) {
-          boolean months = GIFT_FREE_2_MONTHS.equals(gift.asText());
-          if (!months && !GIFT_FREE_FOREVER.equals(gift.asText())) return refuse(ApiError.INVALID_PLAN);
+        // The owner changes the account's plan; a family that pays only once the owner says it was told.
+        JsonNode rawPlan = Json.at(body, Fields.PLAN);
+        if (Json.present(rawPlan)) {
+          PlanTier tier = Wire.of(PlanTier.class, rawPlan);
+          if (tier == null) return refuse(ApiError.INVALID_PLAN);
           if (!billing.configured() || !marketing.paidModeStored()) return refuse(ApiError.BILLING_OFF);
-          SubscriptionService.Gift given;
+          SubscriptionService.PlanSet set;
           try {
-            int id = (int) Json.intOf(parentId);
-            given = months ? subscriptions.giveGiftMonths(id) : subscriptions.giveGift(id);
+            set = subscriptions.setPlan((int) Json.intOf(parentId), tier, Json.at(body, Fields.TOLD).asBoolean(false));
           } catch (com.stripe.exception.StripeException err) {
-            log.error("[billing] gift to account {} not given: {}", Json.intOf(parentId), err.getMessage());
+            log.error("[billing] plan of account {} not set: {}", Json.intOf(parentId), err.getMessage());
             return refuse(ApiError.BILLING_UNREACHABLE);
           }
-          return switch (given) {
-            case GIVEN -> ok(Fields.OK, true, Fields.PARENT_ID, Json.intOf(parentId), Fields.BILLING, subscriptions.adminViews().get((int) Json.intOf(parentId)));
-            case ALREADY -> refuse(ApiError.GIFT_ALREADY);
-            case ALREADY_PAID -> refuse(ApiError.ALREADY_PAID);
+          return switch (set) {
+            case SET -> ok(Fields.OK, true, Fields.PARENT_ID, Json.intOf(parentId), Fields.BILLING, subscriptions.adminViews().get((int) Json.intOf(parentId)));
+            case NOTICE_REQUIRED -> refuse(ApiError.PAID_NOTICE_REQUIRED);
             case NO_ACCOUNT -> refuse(ApiError.PARENT_NOT_FOUND);
             case NO_PLAN -> refuse(ApiError.INVALID_PLAN);
           };

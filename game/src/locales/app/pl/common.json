@@ -188,6 +188,14 @@
     "groups": {
       "title": "Które gry pokazać?",
       "label": "Wybierz, które gry pokazać"
+    },
+    "closed": {
+      "title": "Na razie zamknięte",
+      "child": "Ta gra jest na razie zamknięta. Wybierz inną!",
+      "parents": "Dla rodziców: listę otwartych gier widać w panelu rodzica.",
+      "ok": "Dobrze",
+      "short": "Na razie zamknięte",
+      "label": "{name}: na razie zamknięte"
     }
   },
   "ages": {

@@ -13,7 +13,9 @@ import type { AnswerResult } from '@/core/game/engine/BaseGameEngine';
 import { childCountryOf, useGameStore, type Arrival } from '@/core/child/store/useGameStore';
 import { keysOf } from '@/core/child/world/games';
 import { contentSteps, pathDone, reachedStep, subSteps, taskStepOf } from '@/core/child/progress/path';
+import { added, countsOf } from '@/core/child/progress/quality';
 import { randInt } from '@/core/utils/random';
+import { useTaskQuality } from './useTaskQuality';
 import type { CurrencyId } from '@/core/game/content/currency';
 import { helpAfter, hintRung } from '@/core/game/hints/script';
 import { cueKey, cuesHidden, hasCues, nextKnown } from '@/core/game/cues/cues';
@@ -261,6 +263,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
   // Guards against double-advancing from rapid taps.
   const advancingRef = useRef(false);
   const mistakesRef = useRef(0);
+  const qualityRef = useTaskQuality(`${moduleId}:${subCategoryId}`);
 
   useEffect(() => {
     setMistakes(0);
@@ -379,6 +382,7 @@ export function useGameSession(config: GameSessionConfig): GameSession {
     advancingRef.current = true;
 
     recordStreak(mistakesRef.current === 0);
+    qualityRef.current = added(qualityRef.current, countsOf(mistakesRef.current));
     engine.submitAnswer(current.id, true);
     setJustSolved(true);
     setSolvedCount((c) => c + 1);

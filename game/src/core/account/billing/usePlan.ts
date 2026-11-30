@@ -11,13 +11,13 @@ import { billingApi, type PlanState } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 
 /**
- * Why the paywall is open: it must be answered (no plan, a second sign-in), an
+ * Why the paywall is open: an
  * offer from a link, the one invitation to Family after a link made the free
  * plan theirs (`upsell`), the parent asked (`upgrade`), or a parent with Family
  * changes its plan (`change` — the subscription's «Змінити план»). Whatever the
  * reason, it is the same window: what it shows follows the account's plan.
  */
-export type PaywallReason = 'mustChoose' | 'offer' | 'upsell' | 'upgrade' | 'change';
+export type PaywallReason = 'offer' | 'upsell' | 'upgrade' | 'change';
 
 /** Giving Family up: down to Basic, or no plan at all (`ChangePlanDialog`). */
 export type GiveUp = 'down' | 'cancel';
@@ -25,6 +25,8 @@ export type GiveUp = 'down' | 'cancel';
 export interface Paywall {
   reason: PaywallReason;
   step: 'plans' | 'checkout' | 'done' | 'gift';
+  /** The closed games the evening letter told of: the window says the plans that open them. */
+  games?: string[];
   view: View | null;
   /** A promotion code the link brought. */
   promo?: string;
@@ -32,17 +34,27 @@ export interface Paywall {
   perk?: Perk;
 }
 
-/** What the free plan (and no plan) does not give: the family's goals, setting the screen time, more than one child. */
-export type Perk = 'goals' | 'time' | 'children';
+/** What a plan may not give: goals, setting the time, more children, the progress, every theme, the starting step. */
+export type Perk = 'goals' | 'time' | 'children' | 'progress' | 'level';
 
 /**
- * What the plan lets the parents do, as the server holds it (`SubscriptionService.allowanceOf`) — the cabinet
- * asks the same to offer the plans in place of a control. No plan chosen and the free plan are the same.
+ * What the plan holds back from the parents, as the server holds it (`SubscriptionService.allowanceOf`) — the cabinet
+ * asks the same to offer the plans in place of a control. Nothing is held back while the paid mode is off.
  */
-export function useAllowance(): { restricted: boolean } {
+export function useAllowance(): { goals: boolean; time: boolean; progress: boolean; level: boolean; children: number | null } {
   const state = usePlan((s) => s.state);
-  return { restricted: state?.paidMode === true && (state.access === 'none' || state.access === 'free') };
+  const rights = state?.paidMode ? state.allowance?.rights : null;
+  return {
+    goals: rights?.familyGoals === false,
+    time: rights?.timeControl === false,
+    progress: rights?.progress === false,
+    level: rights?.startLevel === false,
+    children: state?.paidMode ? (state.allowance?.children ?? null) : null,
+  };
 }
+
+/** The name of the account's plan in a language, as Stripe has it. */
+export const planNameOf = (state: PlanState | null, lang: string): string => state?.name?.[lang] ?? state?.name?.en ?? '';
 
 interface PlanStore {
   state: PlanState | null;

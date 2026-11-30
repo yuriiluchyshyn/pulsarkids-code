@@ -410,3 +410,53 @@ CREATE TABLE IF NOT EXISTS wk_game_locks (
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS sessions_from TIMESTAMPTZ;
 -- «Вийти на всіх пристроях» of one child (2026-11-27): that child's tokens issued before this are not taken.
 ALTER TABLE wk_children ADD COLUMN IF NOT EXISTS sessions_from TIMESTAMPTZ;
+
+-- What each plan opens in the game (docs/specs/features/plans-configurator.feature): `plan_id` is the `tier` of its
+-- product in Stripe; names, texts and prices are Stripe's, a column here is a right.
+CREATE TABLE IF NOT EXISTS wk_plans (
+  plan_id           TEXT PRIMARY KEY,
+  children_included INTEGER NOT NULL,
+  daily_minutes     INTEGER,
+  on_site           BOOLEAN NOT NULL,
+  on_paywall        BOOLEAN NOT NULL,
+  time_control      BOOLEAN NOT NULL,
+  family_goals      BOOLEAN NOT NULL,
+  progress          BOOLEAN NOT NULL,
+  custom_themes     BOOLEAN NOT NULL,
+  start_level       BOOLEAN NOT NULL,
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+INSERT INTO wk_plans (plan_id, children_included, daily_minutes, on_site, on_paywall, time_control, family_goals, progress, custom_themes, start_level) VALUES
+  ('free', 1, 15, false, false, false, false, false, false, false),
+  ('basic', 1, 15, true, true, false, false, false, false, false),
+  ('family', 3, NULL, true, true, true, true, true, true, true),
+  ('max', 3, NULL, false, false, true, true, true, true, true)
+ON CONFLICT (plan_id) DO NOTHING;
+-- The owner's choice of a game in a plan; a game with no row stands as the catalogue says (`games.json`).
+CREATE TABLE IF NOT EXISTS wk_plan_games (
+  plan_id TEXT NOT NULL REFERENCES wk_plans(plan_id),
+  game_id TEXT NOT NULL,
+  is_open BOOLEAN NOT NULL,
+  PRIMARY KEY (plan_id, game_id)
+);
+-- Touches of a game closed in the plan (docs/specs/features/locked-games.feature): the parents' evening letter.
+CREATE TABLE IF NOT EXISTS wk_blurred_game_interest (
+  child_id         TEXT NOT NULL REFERENCES wk_children(id) ON DELETE CASCADE,
+  game_id          TEXT NOT NULL,
+  click_count      INTEGER NOT NULL DEFAULT 0,
+  first_clicked_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_clicked_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  notified_at      TIMESTAMPTZ,
+  PRIMARY KEY (child_id, game_id)
+);
+-- How a child's tasks went, by game and ISO week (docs/specs/features/mistake-analytics.feature).
+CREATE TABLE IF NOT EXISTS wk_task_quality (
+  child_id        TEXT NOT NULL REFERENCES wk_children(id) ON DELETE CASCADE,
+  game_id         TEXT NOT NULL,
+  week_key        TEXT NOT NULL,
+  at_once         INTEGER NOT NULL DEFAULT 0,
+  first_mistakes  INTEGER NOT NULL DEFAULT 0,
+  repeat_mistakes INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (child_id, game_id, week_key)
+);
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS blurred_game_emails BOOLEAN NOT NULL DEFAULT TRUE;

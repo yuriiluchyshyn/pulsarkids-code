@@ -14,8 +14,8 @@ public enum ShowcaseAudience implements Wire {
     return name().toLowerCase();
   }
 
-  /** An account's audience by what it has: nothing or the free plan — newcomers; any paid plan — members. */
+  /** An account's audience by what it has: nothing, the free plan or Basic — newcomers (Family is offered); Family or Max — members. */
   public static ShowcaseAudience of(Access access) {
-    return access == Access.NONE || access == Access.FREE || access == null ? NEWCOMERS : MEMBERS;
+    return access == null || access.tier().compareTo(PlanTier.FAMILY) < 0 ? NEWCOMERS : MEMBERS;
   }
 }

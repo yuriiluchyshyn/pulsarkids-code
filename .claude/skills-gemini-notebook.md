@@ -8,7 +8,7 @@
 - Сторонні скіли (встановлені `npx skills`, у `.agents/skills/`) сюди не входять: вони не наші.
 - Щоб змінити скіл, опишіть зміну в документі й покладіть його в `Pulsar Kids/inbox_NotebookLM` на Диску.
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `e002a001cbf1` · Оновлено: 2026-11-28 15:29 UTC.
+- Версія вмісту: `e713a3e735b5` · Оновлено: 2026-11-29 10:51 UTC.
 
 
 ## 🧭 Мапа навігації
@@ -119,7 +119,7 @@
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-playbook-tiktok-youtube/SKILL.md` — **"pulsar-playbook-tiktok-youtube"**: Довідник TikTok і YouTube (Shorts, довге відео) для Pulsar Kids: довжина, перші секунди, текст, звук, що вмикати й чого уникати, YouTube «made for…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-post-make/SKILL.md` — **pulsar-post-make**: Зробити готовий допис Pulsar Kids за затвердженим планом — фінальний текст, картинку або відео у папці posts/ID/. Використовувати, коли студія…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-post-plan/SKILL.md` — **pulsar-post-plan**: План допису Pulsar Kids для одного ресурсу (сторінки, акаунта, каналу) за брифом власника — що буде в тексті, на картинці чи в кожній секунді відео.…
-- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-sales-funnel/SKILL.md` — **"pulsar-sales-funnel"**: Воронка і продаж Pulsar Kids: від першого контакту до пробної гри, акаунта і платного плану Family з 11.11.2026, з заперечуваннями батьків, етичним…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-sales-funnel/SKILL.md` — **"pulsar-sales-funnel"**: Воронка і продаж Pulsar Kids: від першого контакту до реєстрації, акаунта і платного плану Family з 11.11.2026, з заперечуваннями батьків, етичним…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-skills/SKILL.md` — **pulsar-skills**: Де в проєкті Pulsar Kids (WonderKids) лежать скіли і як додати новий — власний чи сторонній — так, щоб його бачили і Claude Code, і Kiro.…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/SKILL.md` — **pulsar-social**: Спільна база знань соцмереж Pulsar Kids (правила, ціна, ігри, ринки, ремесло) і вхід у бізнес-документ продукту…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/calendar.md` — **Частота, години, рубрики, сезон**: Тижневий план раннера — config/content-plan.json (05 §4.2). Тут описано, за якою логікою його складати й міняти. Через 4 тижні після старту…
@@ -128,9 +128,9 @@
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/games.md` — **Які ігри справді є**: Довідник, щоб дописи не обіцяли ігор, яких немає. Зібрано з локалей гри game/src/locales/app/<мова>/games/.json 28.10.2026. id — це те, що приймають…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/hooks.md` — **Зачіпки: перший рядок тексту і перші 2 секунди відео**: Найважливіше рішення в кожному дописі. Людина вирішує, гортати чи ні, за 1–2 секунди відео або за перший рядок тексту (до ~125 знаків видно до «See…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/images.md` — **Картинки, каруселі, сторіс: ремесло**: Технічно картинка = HTML-сторінка в стилі бренду → PNG через ../projects/pulsar-kids/engine/render.mjs (скіл pulsar-image). Тут описано, якою вона…
-- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/measurement.md` — **Що міряти і як вирішувати**: Головна метрика (05 §8): нові акаунти, де дитина зіграла хоча б одне завдання за 7 днів. Пробні ігри з органіки — головний ранній сигнал. Лайки й…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/measurement.md` — **Що міряти і як вирішувати**: Головна метрика (05 §8): нові акаунти, де дитина зіграла хоча б одне завдання за 7 днів. Переходи на реєстрацію з органіки (/try) — головний ранній…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/open-questions.md` — **Відкриті питання до власника**: Дописуйте сюди все, що скіли не можуть вирішити самі. Вирішене переносьте у відповідний файл з датою рішення і видаляйте звідси.
-- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/pricing-messaging.md` — **Як говорити про ціну**: Рішення власника 28.10.2026: зараз уся гра безкоштовна, реєстрація й гра не потребують оплати. З 11.11.2026 запускається оплата. Безкоштовними…
+- `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/pricing-messaging.md` — **Як говорити про ціну**: Рішення власника 28.10.2026: зараз уся гра безкоштовна, реєстрація й гра не потребують оплати. З 11.11.2026 запускається оплата. Пробної гри без…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/README.md` — **Соцмережі Pulsar Kids — база знань для постів, рілсів і відео**: Тут записано, як робити й публікувати контент у кожній соцмережі для кожного ринку. Цю папку читають студія постів (Claude у SMM Webportal,…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/rules.md` — **Що можна і чого не можна — для кожного допису, у кожній мережі**: Цей файл читається першим, завжди, одразу після бізнес-документа pulsar-kids/docs/product/00-business-overview.md (ядро продукту). Він не замінює…
 - `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/video.md` — **Коротке відео: ремесло для всіх мереж**: Як зробити рілс / Short / TikTok, який дивляться до кінця. Технічно відео збирає рушій ../projects/pulsar-kids/engine/ (скіл pulsar-video). Тут…
@@ -598,7 +598,7 @@ description: Як Pulsar Kids додає гру — від документа г
 
 Що описати (мовою дитини й батьків, без назв класів і селекторів):
 
-- **Як відкривається:** з хабу (галактика → гра) і з пробного посилання сайту (`/try?game=<subject>:<id>`, без акаунта).
+- **Як відкривається:** з хабу (галактика → гра) і зі сторінки гри на сайті (`/try?game=<subject>:<id>` веде на реєстрацію; обрана гра чекає в кабінеті).
 - **Рівень:** 5 нових завдань + 5 на повторення (`level-design.md`), кількість кроків шляху — з паспорта.
 - **Помилка:** дитина чує й бачить «Це X. Шукаймо далі!» — ніколи «не» / «неправильно»; підказки — три щаблі драбини, картки прибирає лише третій (`ПРАВИЛА_ІГОР.md`).
 - **Перемога рівня:** екран перемоги й нагорода кроку — один раз (`progress-and-rewards.md`).
@@ -717,6 +717,18 @@ Console та Bing Webmaster Tools.
 Список робиться з каталогу гри скриптом `game/scripts/skills-catalog.mjs` (запускається з `npm run catalog`) — не правити руками.
 
 Список усіх галактик та ігор (згенерований з каталогу, `npm run catalog`) — [`references/catalog.md`](references/catalog.md). Прочитай перед тим, як місцити нову гру, щоб вона не повторювала наявну.
+
+#### NO_PAYWALL_IN_CHILD_MODE (непорушне, власник 2026-11-29)
+
+У дитячому просторі (екран, картка, гра, вікно, інтро, фініш) ніколи немає: вікна планів, оплати чи Parental Gate на оплату; цін, знижок, кнопок «купити»; посилань на білінг; озвученого тексту для батьків; заклику просити батьків купити («поклич маму»). Закрита гра — нейтральне «Ця гра поки що закрита. Обери іншу!» і неозвучений рядок для батьків без планів і цін. Перевір це перед завершенням кожної гри чи фічі.
+
+#### Плани нової гри
+
+Картка гри може мати `defaultPlans` (`SubCategory`): без нього гра відкрита в Базовому, Сімейному й Максимальному, а в Безкоштовному закрита; стартова безкоштовна гра — `['free', 'basic', 'family', 'max']`. `npm run catalog` дописує гру в `api/src/main/resources/games.json` (наявні не змінює); далі вирішує власник в адмінці. Окремої синхронізації зі Stripe немає (`docs/architecture/plans.md`).
+
+#### Ручні тест-кейси
+
+Після імплементації гри чи фічі — кейси для ручної перевірки у файлі області `docs/test-cases/` (формат — його `README.md`): акаунт, кроки, очікування, телефон 390×844, заборони; посилання на них — у фінальному звіті.
 
 
 ## 📄 pulsar-kids/.claude/skills/game-implementation/references/catalog.md
@@ -1111,7 +1123,7 @@ Console та Bing Webmaster Tools.
 (`.github/workflows/site-availability.yml`, ~1 хв): гра зникає зі сторінок і з усіх чисел.
 
 **7. Після деплою — на живому сайті** (`https://pulsarkids.com/uk/games/<galaxy>/<game>/` і `/`, `/pl/…`):
-те саме, що в п. 2–5, плюс кнопка відкриває саме цю гру в `play.pulsarkids.com/try`. Нагадай власнику подати
+те саме, що в п. 2–5, плюс кнопка веде на реєстрацію батьків, а обрана гра чекає в кабінеті (`/try?game=…`; пробної гри немає). Нагадай власнику подати
 `sitemap.xml` у Google Search Console і Bing Webmaster Tools.
 
 Скажи людині в підсумку, які пункти пройшли, а які — ні і чому.
@@ -1229,6 +1241,14 @@ L рівнів × T завдань, N = T/2 нових на рівень, зап
 Список робиться з каталогу гри скриптом `game/scripts/skills-catalog.mjs` (запускається з `npm run catalog`) — не правити руками.
 
 Список усіх галактик та ігор (згенерований з каталогу, `npm run catalog`) — [`../game-implementation/references/catalog.md`](../game-implementation/references/catalog.md). Прочитай перед тим, як місцити нову гру, щоб вона не повторювала наявну.
+
+#### NO_PAYWALL_IN_CHILD_MODE (непорушне, власник 2026-11-29)
+
+У дитячому просторі (екран, картка, гра, вікно, інтро, фініш) ніколи немає: вікна планів, оплати чи Parental Gate на оплату; цін, знижок, кнопок «купити»; посилань на білінг; озвученого тексту для батьків; заклику просити батьків купити («поклич маму»). Закрита гра — нейтральне «Ця гра поки що закрита. Обери іншу!» і неозвучений рядок для батьків без планів і цін. Перевір це перед завершенням кожної гри чи фічі.
+
+#### Плани нової гри
+
+Картка гри може мати `defaultPlans` (`SubCategory`): без нього гра відкрита в Базовому, Сімейному й Максимальному, а в Безкоштовному закрита; стартова безкоштовна гра — `['free', 'basic', 'family', 'max']`. `npm run catalog` дописує гру в `api/src/main/resources/games.json` (наявні не змінює); далі вирішує власник в адмінці. Окремої синхронізації зі Stripe немає (`docs/architecture/plans.md`).
 
 
 ## 📄 pulsar-kids/.claude/skills/game-task-pack/references/document-template.md
@@ -2271,6 +2291,7 @@ description: Як Pulsar Kids змінює Stripe — будь-яка зміна
   - платіжна адреса й ім'я платника (клієнт Stripe і billing details його карток) — кабінет читає й пише їх прямо в Stripe, ніде не копіює: ні в базу, ні в кеш, ні в логи (власник, 2026-11-26);
   - коди, з якими прийшла родина (metadata клієнта `signup_offer`, `signup_promo`).
 - **У нашій базі — лише id клієнта Stripe** (`wk_parents.stripe_customer_test` / `_live`) і перемикачі `paid_mode` / `stripe_mode` у `wk_settings`.
+- **Виняток — що план відкриває в грі** (власник, 2026-11-29): id плану, права (стовпець на кожне), стан ігор, видимість. Без назв, текстів, цін і без «платний чи ні» — це Stripe. Про акаунт і його підписку в базі нічого. Опис — `docs/architecture/plans.md`.
 - **Не додавай** у базу таблиць чи колонок про плани, коди, подарунки, рахунки, оплати, лічильники. Якщо щось треба знати — читай зі Stripe (`SubscriptionService.plan`, кеш у пам'яті), а не копіюй.
 - Наші в оплаті лише листи (у Stripe немає української), і вони нічого не зберігають (`core/Seen`).
 
@@ -2297,6 +2318,8 @@ description: Як Pulsar Kids змінює Stripe — будь-яка зміна
 Власник може зробити кроки 1–3 і з деплою: пункт меню «Stripe» у `scripts/deploy.sh`, або `./scripts/deploy.sh prod stripe`. Біля пункту видно, скільки змін чекає перенесення. Сам крок іде останнім, коли код уже в продакшні: друкує план і питає «так» навіть з `-y`. Для dev цей пункт не працює, бо dev працює з пісочницею.
 
 4. Вебхук і його секрет: `node scripts/stripe-setup.mjs --live --rotate-webhook --secret-to ../.secrets/aws/api.env`, потім `scripts/deploy.sh prod env`. Каталог `stripe-setup.mjs --live` не пише.
+
+**Виняток — перехід на чотири плани** (власник, 2026-11-29): підписки в live переносить лише `scripts/stripe-four-plans.mjs migrate --live` — сухий прогін → «так» власника → `--apply`; порядок — `docs/architecture/plans.md`.
 
 **Ніколи:**
 - не створюй і не змінюй нічого в продакшн-Stripe руками, своїм кодом чи іншим скриптом;
@@ -2463,7 +2486,7 @@ description: Правила допису на сторінках Facebook Pulsar
 #### Структура (раннер готує щопонеділка, 05 §5.2)
 
 1. **Користь** (80 % тексту): порада або гра **без телефона**, яку можна зробити сьогодні. «Математика на кухні: 3 ложки + 4 ложки».
-2. **Одне речення від першої особи власника**: «Я роблю навчальні ігри для дітей 4–10 (українською, польською, англійською) — пробну гру можна запустити без реєстрації». Якщо дозволено, посилання з кодом `grp-<група>` — у коментарі.
+2. **Одне речення від першої особи власника**: «Я роблю навчальні ігри для дітей 4–10 (українською, польською, англійською) — реєстрація безкоштовна». Якщо дозволено, посилання з кодом `grp-<група>` — у коментарі.
 3. Питання до учасників, щоб почалась розмова: «А як у вас із годинником — вже знає?»
 
 Довжина 500–1200 знаків, природна мова групи. Відповідайте на кожен коментар протягом дня.
@@ -2501,7 +2524,7 @@ description: Правила допису на сторінках Facebook Pulsar
 
 #### Перший коментар
 
-`[Одне речення-заклик] → [посилання з context/links.json]`. Наприклад: «Пробна гра без реєстрації: play.pulsarkids.com/try?l=fb-ua-organic».
+`[Одне речення-заклик] → [посилання з context/links.json]`. Наприклад: «Безкоштовна реєстрація, картка не потрібна: play.pulsarkids.com/try?l=fb-ua-organic».
 
 #### Чекліст
 
@@ -2541,7 +2564,7 @@ description: Правила допису на сторінках Facebook Pulsar
 | 5–8 | Підказка: кубики рахують | «Помилка → підказка» |
 | 8–12 | Правильна відповідь, зірки | «12 — з підказкою» |
 | 12–14 | Кабінет батьків: пісковий годинник | «Час задаєте ви» |
-| 14–16 | Кнопка «Грати» | «Пробна гра без реєстрації» |
+| 14–16 | Кнопка «Грати» | «Безкоштовна реєстрація, картка не потрібна» |
 
 Пастка в рядку 8–12: титр «12! Сама порахувала» — це твердження про конкретну дитину. Пишіть про гру.
 
@@ -2606,7 +2629,7 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > Share their score in the comments!
 
-**Перший коментар:** «Play with no sign-up: play.pulsarkids.com/try?l=fb-ca-organic»
+**Перший коментар:** «Start for free, no card needed: play.pulsarkids.com/try?l=fb-ca-organic»
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/ca/group.md
@@ -2627,7 +2650,7 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > JK and SK kids count pairs; Grade 1–2 can count by twos and take away.
 >
-> I make learning games for kids 4–10 (no ads, a wrong answer turns into a hint). Happy to share a trial game that doesn't need a sign-up, if anyone's interested.
+> I make learning games for kids 4–10 (no ads, a wrong answer turns into a hint). Happy to share the link (signing up is free), if anyone's interested.
 >
 > What do your kids do on snow days?
 
@@ -2660,9 +2683,9 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > Questions like this stick because kids get to guess first. In Pulsar Kids, a wrong guess opens a hint instead of a red X, so they keep trying.
 >
-> Free trial link in the first comment.
+> Link to start for free in the first comment.
 
-**Перший коментар:** «Try a game with no sign-up: play.pulsarkids.com/try?l=fb-ca-organic»
+**Перший коментар:** «Start for free, no card needed: play.pulsarkids.com/try?l=fb-ca-organic»
 **Картинка:** 4:5, кадр «Parade of Planets» з Венерою, заголовок «A day longer than a year».
 
 #### Пастки
@@ -2696,7 +2719,7 @@ description: Правила допису на сторінках Facebook Pulsar
 
 > What colour do you get from blue and yellow? Ask your kid before the game shows 🎨
 >
-> Wrong mix? The game helps them find it. Free trial link in the first comment.
+> Wrong mix? The game helps them find it. Link to start for free in the first comment.
 
 **Титри:** «Blue + yellow = ?» → «Let's mix» → «Green ✨» → «You set the play time» → «Play»
 
@@ -2746,7 +2769,7 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > Napisz w komentarzu, ile wyszło!
 
-**Перший коментар:** «Zagraj w „Zgadnij flagę" bez rejestracji: play.pulsarkids.com/try?l=fb-pl-organic»
+**Перший коментар:** «Zagraj w „Zgadnij flagę", rejestracja za darmo: play.pulsarkids.com/try?l=fb-pl-organic»
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/pl/group.md
@@ -2767,7 +2790,7 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > Dla przedszkolaka wystarczą monety 1 i 2 zł, dla klasy 1–2 — reszta do 10 zł.
 >
-> Robię gry edukacyjne dla dzieci 4–10 lat po polsku, jest tam też „Sklep", w którym dziecko płaci złotówkami, a błąd zamienia się w podpowiedź. Jeśli ktoś chce, podeślę grę próbną bez rejestracji.
+> Robię gry edukacyjne dla dzieci 4–10 lat po polsku, jest tam też „Sklep", w którym dziecko płaci złotówkami, a błąd zamienia się w podpowiedź. Jeśli ktoś chce, podeślę link, rejestracja jest darmowa.
 >
 > A jak u Was — od kiedy dziecko samo liczy resztę?
 
@@ -2802,9 +2825,9 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > W Pulsar Kids błąd nie kończy gry: dziecko dostaje podpowiedź i próbuje jeszcze raz. A ile czasu gra, ustalasz Ty.
 >
-> Link do gry próbnej w pierwszym komentarzu.
+> Link w pierwszym komentarzu.
 
-**Перший коментар:** «Gra próbna po polsku, bez rejestracji: play.pulsarkids.com/try?l=fb-pl-organic»
+**Перший коментар:** «Gra po polsku, rejestracja za darmo, karta nie jest potrzebna: play.pulsarkids.com/try?l=fb-pl-organic»
 **Картинка:** 4:5, екран множення з підказкою, заголовок «Błąd to podpowiedź».
 **Хештеги:** `#tabliczkamnożenia`
 
@@ -2841,7 +2864,7 @@ description: Правила допису на сторінках Facebook Pulsar
 
 > Ile to 7 + 5? Zapytaj dziecko, zanim gra podpowie 👀
 >
-> Pomyłka? Gra pokaże klockami, jak policzyć. Link do gry próbnej w pierwszym komentarzu.
+> Pomyłka? Gra pokaże klockami, jak policzyć. Link w pierwszym komentarzu.
 
 **Назва:** «7 + 5: błąd to podpowiedź»
 **Титри:** «Ile to 7 + 5?» → «Pomyłka? Jest podpowiedź» → «12 ✨» → «Czas ustalasz Ty» → «Graj»
@@ -2892,7 +2915,7 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > Спитайте сьогодні ввечері й напишіть у коментарях, скільки вийшло.
 
-**Перший коментар:** «Зіграти в гру про прапори без реєстрації: play.pulsarkids.com/try?l=fb-ua-organic»
+**Перший коментар:** «Зіграти в гру про прапори, реєстрація безкоштовна: play.pulsarkids.com/try?l=fb-ua-organic»
 **Слайди:** 1 «Знайдіть прапор Польщі» + екран гри; 2 «А Канади?»; 3 «А Японії?»; 4 «Відповіді: …» + підказка гри.
 
 
@@ -2916,7 +2939,7 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > Головне — не виправляти різко, а підказувати: «Подивись, де маленька стрілка».
 >
-> Я роблю навчальні ігри для дітей 4–10 українською. Там є гра саме про годинник, і помилка в ній стає підказкою. Якщо цікаво, напишіть, скину пробну гру без реєстрації.
+> Я роблю навчальні ігри для дітей 4–10 українською. Там є гра саме про годинник, і помилка в ній стає підказкою. Якщо цікаво, напишіть, скину посилання, реєстрація безкоштовна.
 >
 > А як у вас: з якого віку дитина почала розуміти годинник?
 
@@ -2953,9 +2976,9 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > У Pulsar Kids час гри задаєте ви, а закінчується вона м'яко: дитина бачить пісковий годинник, а не раптово згаслий екран.
 >
-> Посилання на пробну гру — у першому коментарі.
+> Посилання — у першому коментарі.
 
-**Перший коментар:** «Пробна гра без реєстрації, українською: play.pulsarkids.com/try?l=fb-ua-organic»
+**Перший коментар:** «Гра українською, реєстрація безкоштовна, картка не потрібна: play.pulsarkids.com/try?l=fb-ua-organic»
 **Картинка:** 4:5, екран кінця часу гри (пісковий годинник), заголовок «Гра закінчується без сварки».
 **Хештеги:** `#екраннийчас`
 
@@ -2990,7 +3013,7 @@ description: Правила допису на сторінках Facebook Pulsar
 
 > Скільки буде 8 + 5? Спитайте дитину, поки гра не підказала 👀
 >
-> Помилилась — гра покаже кубиками, як порахувати. Посилання на пробну гру — у першому коментарі.
+> Помилилась — гра покаже кубиками, як порахувати. Посилання — у першому коментарі.
 
 **Назва:** «8 + 5: помилка стає підказкою»
 **Титри:** «Скільки буде 8 + 5?» → «Помилка? Ось підказка» → «13 ✨» → «Час гри задаєте ви» → «Грати»
@@ -3045,7 +3068,7 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > Tell us their score in the comments!
 
-**Перший коментар:** «Play "Guess the Flag" with no sign-up: play.pulsarkids.com/try?l=fb-us-organic»
+**Перший коментар:** «Play "Guess the Flag", free sign-up: play.pulsarkids.com/try?l=fb-us-organic»
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/group.md
@@ -3066,7 +3089,7 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > It takes zero prep and works for ages 4 to 9.
 >
-> I make learning games for kids 4–10 (no ads, mistakes turn into hints). If anyone wants it, I can share a trial game you can play without signing up.
+> I make learning games for kids 4–10 (no ads, mistakes turn into hints). If anyone wants it, I can share the link; signing up is free.
 >
 > What car games keep your crew learning?
 
@@ -3103,9 +3126,9 @@ description: Правила допису на сторінках Facebook Pulsar
 >
 > In Pulsar Kids, parents set the play time, and the session winds down with an hourglass instead of a sudden black screen. No ads, no in-app purchases.
 >
-> Free trial link in the first comment.
+> Link to start for free in the first comment.
 
-**Перший коментар:** «Try a game with no sign-up: play.pulsarkids.com/try?l=fb-us-organic»
+**Перший коментар:** «Start for free, no card needed: play.pulsarkids.com/try?l=fb-us-organic»
 **Картинка:** 4:5, екран кінця часу гри, заголовок «Screen time that ends without a fight».
 **Хештеги:** `#screentime`
 
@@ -3113,7 +3136,7 @@ description: Правила допису на сторінках Facebook Pulsar
 
 - Не «Is your kid falling behind?» (правило Meta про особисті риси).
 - Не «keeps them busy», «babysitter».
-- «Free» — за [`pricing-messaging.md`](../../pulsar-social/pricing-messaging.md) на дату публікації. «Free trial» правдиве завжди.
+- «Free» — за [`pricing-messaging.md`](../../pulsar-social/pricing-messaging.md) на дату публікації. «Start for free, no card needed» правдиве (реєстрація й Базовий план); «Free trial» про гру — ні: пробної гри немає з 24.11.2026.
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/us/reel.md
@@ -3142,7 +3165,7 @@ description: Правила допису на сторінках Facebook Pulsar
 
 > Can your kid find Japan's flag? Ask before the game gives a hint 👀
 >
-> Wrong tap? The game shows what to look for. Free trial link in the first comment.
+> Wrong tap? The game shows what to look for. Link to start for free in the first comment.
 
 **Назва:** «Find the flag: mistakes turn into hints»
 **Титри:** «Can you find Japan?» → «Oops — here's a hint» → «Got it ✨» → «You set the play time» → «Play»
@@ -3214,10 +3237,10 @@ description: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, 
 
 Тип: **Professional → Business**, категорія «Education». Якщо нік зайнятий — найближчий вільний (`pulsarkids_ua`, `pulsar.kids.ua`). Коди посилань для біо вже створено в `/admin/links`.
 
-**Біо (150 знаків):** речення позиціонування мовою акаунта + «Пробна гра без реєстрації ↓». Приклади:
-- uk: «Навчальні ігри для дітей 4–10 українською 🪐 Помилка — це підказка, час задаєте ви. Без реклами. Пробна гра ↓»
-- pl: «Gry edukacyjne dla dzieci 4–10 po polsku 🪐 Błąd to podpowiedź, czas ustalasz Ty. Bez reklam. Gra próbna ↓»
-- en: «Learning games for kids 4–10 🪐 Mistakes turn into hints. You set the play time. No ads. Free trial ↓»
+**Біо (150 знаків):** речення позиціонування мовою акаунта + «Безкоштовна реєстрація ↓». Приклади:
+- uk: «Навчальні ігри для дітей 4–10 українською 🪐 Помилка — це підказка, час задаєте ви. Без реклами. Почати безкоштовно ↓»
+- pl: «Gry edukacyjne dla dzieci 4–10 po polsku 🪐 Błąd to podpowiedź, czas ustalasz Ty. Bez reklam. Zacznij za darmo ↓»
+- en: «Learning games for kids 4–10 🪐 Mistakes turn into hints. You set the play time. No ads. Start for free ↓»
 
 **Закріплені (pinned) 3 дописи:** 1 рілс «що це за гра» (game), 1 карусель «як працює час батьків» (behind), 1 найкращий рілс за переглядами. Оновлювати раз на місяць.
 
@@ -3281,7 +3304,7 @@ description: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, 
 | 1 | Обкладинка: обіцянка або питання + «→» («5 питань про планети. Скільки знає ваша дитина? →») |
 | 2 | Як грати: «Читайте питання вголос, відповідь — на наступному слайді» |
 | 3–7 | Питання / відповідь по черзі, кадри справжньої гри зі збільшеною вставкою |
-| 8 | Підсумок + заклик: «Збережіть на вечір · Пробна гра — посилання в профілі» |
+| 8 | Підсумок + заклик: «Збережіть на вечір · Почати безкоштовно — посилання в профілі» |
 
 Для порад (tip): 1 обкладинка-проблема, 2–6 по кроку на слайд, 7 підсумок. Кожен слайд читається окремо.
 
@@ -3343,7 +3366,7 @@ description: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, 
 1. Перший рядок = зачіпка, повторює питання з відео іншими словами.
 2. 2–4 короткі абзаци: що за гра, чого вчить, для якого віку.
 3. Заклик **на розмову або поширення**: «Надішліть тому, чия дитина любить планети».
-4. «Пробна гра без реєстрації — посилання в профілі».
+4. «Безкоштовна реєстрація, картка не потрібна — посилання в профілі».
 5. Порожній рядок, 3–5 хештегів.
 
 #### Чекліст
@@ -3454,7 +3477,7 @@ description: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, 
 >
 > Send this to a family that loves art.
 >
-> Free trial, no sign-up — link in bio.
+> Start for free, no card needed — link in bio.
 >
 > #learningthroughplay #canadianparents #jksk #pulsarkids
 
@@ -3495,7 +3518,7 @@ description: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, 
 4. «×10 to dopisanie zera»
 5. «×9 na palcach: zegnij palec nr 3 → 2 i 7 = 27»
 6. «Błąd? Podpowiedź zamiast „źle"» + kadr gry `math:mul`
-7. «Zapisz na wieczór · Gra próbna — link w bio»
+7. «Zapisz na wieczór · Zacznij za darmo — link w bio»
 
 Хештеги: `#tabliczkamnożenia #matematykadladzieci #klasa2 #pulsarkids`.
 
@@ -3540,7 +3563,7 @@ description: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, 
 >
 > Wyślij to komuś, kto uczy dziecko liczyć pieniądze.
 >
-> Gra próbna bez rejestracji — link w bio.
+> Rejestracja za darmo — link w bio.
 >
 > #matematykadladzieci #naukaprzezzabawę #edukacjadomowa #pulsarkids
 
@@ -3634,7 +3657,7 @@ description: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, 
 >
 > Надішліть тому, чия дитина любить «чомучок».
 >
-> Пробна гра без реєстрації — посилання в профілі.
+> Безкоштовна реєстрація, картка не потрібна — посилання в профілі.
 >
 > #навчанняграючись #історіядлядітей #українськоюмовою #pulsarkids
 
@@ -3655,7 +3678,7 @@ description: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, 
 
 - **Вікторина дня:** «Скільки ніг у павука?» → наліпка quiz (6 / 8 / 10) → кадр гри з відповіддю.
 - **Новий рілс:** кадр + «новий рілс ↓».
-- **Актуальне:** «Ігри», «Для батьків», «Як почати» (як відкрити пробну гру за 3 кроки).
+- **Актуальне:** «Ігри», «Для батьків», «Як почати» (як створити батьківський акаунт за 3 кроки).
 
 Делікатно: у дні жалоби сторіс не публікуємо.
 
@@ -3724,7 +3747,7 @@ description: Правила Instagram Pulsar Kids (@pulsarkids, @pulsarkids.ua, 
 >
 > Send this to a parent who's teaching coins right now.
 >
-> Free trial, no sign-up — link in bio.
+> Start for free, no card needed — link in bio.
 >
 > #kidsmath #homeschooling #learningthroughplay #pulsarkids
 
@@ -4501,7 +4524,7 @@ node meta-ads.mjs upload <thumb.jpg>          # → image_hash
 #### 8. Піксель і сайт (довідка)
 
 - Піксель лише на `pulsarkids.com` (`website/src/consent.ts`, `scripts/consent.ts`, `scripts/pixel.ts`): ЄС/ЄЕЗ/UK/CH і невідома країна — спершу згода; США, Канада, Україна — працює одразу, вимикається в «Cookie settings»; GPC = відмова.
-- Події: `PageView`, `ViewContent` (сторінка гри, ціни), `StartTrial` (кнопка «Спробувати гру зараз»).
+- Події: `PageView`, `ViewContent` (сторінка гри, ціни), `Lead` (кнопки «Почати безкоштовно» і «Грати» на сторінці гри — ведуть на реєстрацію; пробної гри немає з 24.11.2026). `StartTrial` тепер шле лише API — пробний період Family.
 - Зміни сайту деплоїть власник: `! cd /Volumes/Private/projects/WonderKids && ./scripts/deploy.sh site` (агенту продакшен-деплой заблоковано).
 - Нова мова/ринок, що змінює збір даних, — оновити політику приватності трьома мовами й `LEGAL_UPDATED` (див. `CLAUDE.md` → «Legal»).
 
@@ -4524,7 +4547,7 @@ description: "Корисні дописи для батьків дітей 4–1
 - Без слів: безлімітно, революційний, найкращий, науково доведено, інноваційний, неправильно. Без «експерти кажуть» і вигаданих чисел.
 - Не називай чужі бренди, комерційні ігри чи персонажів. Лише загальні ігри, що не мають власника: «Я бачу», «Двадцять питань», «Дізнайся предмет на дотик», лічба сходинок.
 - Без облич, імен, віку, шкіл дітей. Про розвиток не обіцяй результат («стане розумнішою»): пиши «тренує», «дає привід поговорити».
-- Продукт: не більше одного речення наприкінці або нічого. Приклад містка: «Якщо хочете те саме на екрані, пробна гра без реєстрації».
+- Продукт: не більше одного речення наприкінці або нічого. Приклад містка: «Якщо хочете те саме на екрані, реєстрація безкоштовна, картка не потрібна».
 - Здоров'я, особливі потреби, гроші сім'ї, порівняння зі школою: зупинись і спитай власника.
 
 #### Три стовпи
@@ -4660,7 +4683,7 @@ description: "Банк тем і кутів для дописів, сторіс 
 #### Як обрати тему
 
 1. Визнач ринок (ua / pl / us / ca) і мову. Не перекладай: тема має відповідати життю читача цієї країни.
-2. Визнач мету допису: охоплення (нові люди), довіра (пояснення), пробна гра (дія), збереження/поширення (користь).
+2. Визнач мету допису: охоплення (нові люди), довіра (пояснення), реєстрація (дія), збереження/поширення (користь).
 3. Візьми тему з банку нижче, перетвори її на конкретну сцену (місце, час, дія) і напиши зачіпку за формулами: питання дитині, конкретна ситуація, несподіваний факт, перевірка-виклик, «як це влаштовано», міні-урок за 5 хвилин.
 4. Перевір, що тема проходить рамки вище.
 
@@ -4671,7 +4694,7 @@ description: "Банк тем і кутів для дописів, сторіс 
 3. **Дитина боїться помилитися.** Сцена: стирає, мовчить. Дати: фрази «спробуємо ще раз», «підказка — це частина гри». Місток: «у Pulsar Kids помилка відкриває підказку, а не червоний хрестик». (Тільки як ситуація, не про «вашу дитину».)
 4. **Як перевірити дитячу гру за 2 хвилини.** Чекліст: реклама, покупки всередині, стеження, чи можна зупинити, мова. Дати: корисність без продукту; потім чесно показати, чим відрізняється Pulsar Kids (без реклами, без сторонніх трекерів у грі, час задають батьки).
 5. **Домашній ритуал екранів.** Дати: ідея «сімейного плану екранів» (спільні правила, без екрана за вечерею та в спальні) з посиланням на джерела: AAP 2016 («clear limits», media-free times), ВООЗ 2019 для малих (≤ 1 год для 2–4 років). Без "доведено". Місток: «ліміт у грі задаєте ви».
-6. **Грати разом 5 хвилин.** Дати: як батько може «співграти» (питання до дитини, не підказки). Місток: «пробна гра без реєстрації — спробуйте разом».
+6. **Грати разом 5 хвилин.** Дати: як батько може «співграти» (питання до дитини, не підказки). Місток: «реєстрація безкоштовна — спробуйте разом».
 7. **Математика на кухні.** Дати: ложки, фрукти, чашки — 3 запитання. Місток: гра «Рахунок» як продовження, не заміна.
 8. **Вечір перед школою / після канікул.** Сезонно: розігрів без стресу, 10 хвилин. Реалії ринку: UA — НУШ, перший клас з 6 років; PL — власні терміни; US/CA — Grade/JK. Не вигадуй шкільних фактів, бери з `../pulsar-social/markets/<ринок>.md`.
 9. **Прапори, планети, тварини.** Рубрика fact: цікавинка + питання до дитини. Факт бери **з самої гри** (`../pulsar-social/games.md`) або перевіряй за надійним джерелом; рекорди й «найбільший у світі» без джерела — ні.
@@ -4769,7 +4792,7 @@ description: "Довідник Facebook, Instagram і Threads для Pulsar Kids
 5. Вшиті субтитри збігаються з голосом?
 
 #### Що вимірювати (заміняє пороги через 4 тижні власними даними)
-Утримання на 3-й секунді, середній час перегляду, надсилання на охоплення, збереження, переходи `?l=`, початі пробні ігри. Рішення — за `../pulsar-social/measurement.md`.
+Утримання на 3-й секунді, середній час перегляду, надсилання на охоплення, збереження, переходи `?l=`, переходи на реєстрацію. Рішення — за `../pulsar-social/measurement.md`.
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-playbook-tiktok-youtube/SKILL.md
@@ -4831,7 +4854,7 @@ description: "Довідник TikTok і YouTube (Shorts, довге відео)
 - Посилання з `?l=`.
 
 #### Що вимірювати
-Утримання на 3-й секунді й на половині, середній час перегляду, збереження/надсилання, переходи `?l=`, початі пробні ігри. Через 4 тижні замінити гіпотези даними.
+Утримання на 3-й секунді й на половині, середній час перегляду, збереження/надсилання, переходи `?l=`, переходи на реєстрацію. Через 4 тижні замінити гіпотези даними.
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-post-make/SKILL.md
@@ -4952,7 +4975,7 @@ description: План допису Pulsar Kids для одного ресурс�
 
 ---
 name: "pulsar-sales-funnel"
-description: "Воронка і продаж Pulsar Kids: від першого контакту до пробної гри, акаунта і платного плану Family з 11.11.2026, з заперечуваннями батьків, етичним переконанням і планом запуску."
+description: "Воронка і продаж Pulsar Kids: від першого контакту до реєстрації, акаунта і платного плану Family з 11.11.2026, з заперечуваннями батьків, етичним переконанням і планом запуску."
 ---
 
 ### Воронка і продаж Pulsar Kids
@@ -4962,7 +4985,8 @@ description: "Воронка і продаж Pulsar Kids: від першого 
 #### Факти про оплату (сталі, звіряй з `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/pricing-messaging.md` — якщо розходяться, правий він)
 
 - До **10.11.2026 включно** уся гра безкоштовна. З **11.11.2026** запускається оплата.
-- Безкоштовними лишаються дві речі: **пробна гра без реєстрації** і **безкоштовний план до 15 хвилин на день на сім'ю** (усі ігри; межа спільна на сім'ю, не на кожну дитину).
+- **Пробної гри без реєстрації немає** (вимкнено 24.11.2026): грають лише після створення батьківського акаунта. Реєстрація безкоштовна, картка не потрібна.
+- Безкоштовний лишається **план до 15 хвилин на день на сім'ю** (усі ігри; межа спільна на сім'ю, не на кожну дитину).
 - Повний доступ без 15-хвилинної межі — платний план **Family**. Ціну числом не називаємо, доки її немає в брифі бренду (ціни різні для країн, їх показує екран тарифів). Кількість дітей у пакеті не називаємо.
 - Забороняється «безлімітно», «безкоштовно назавжди», «безкоштовно» про всю гру після 11.11, «20 хвилин».
 - Перед будь-яким текстом звір **дату публікації**, а не дату написання.
@@ -4972,8 +4996,8 @@ description: "Воронка і продаж Pulsar Kids: від першого 
 | Етап | Що людина робить | Що ми робимо | Показник |
 |---|---|---|---|
 | 1. Побачила | Бачить допис/відео | Тема про її ситуацію, показ справжньої гри | Охоплення, hook rate |
-| 2. Зацікавилась | Клікає з першого коментаря/біо | Чітка обіцянка: «проба без реєстрації» | Кліки за кодом ?l= |
-| 3. Спробувала | Пробна гра (одна гра, перший рівень) | Не заважати; в кінці — мирний заклик «створити акаунт разом із мамою/татом» | Почали пробну гру |
+| 2. Зацікавилась | Клікає з першого коментаря/біо | Чітка обіцянка: «безкоштовна реєстрація, картка не потрібна» | Кліки за кодом ?l= |
+| 3. Відкрила реєстрацію | Натискає «Створити батьківський акаунт» / «Почати безкоштовно» | Нагадати: безкоштовно, без картки | Переходи на реєстрацію |
 | 4. Зареєструвалась | Створює акаунт батька | Просте входження, мова, налаштування часу | Акаунти |
 | 5. Грає | Діти грають | Повертаємо за допомогою корисного контенту, не нагадувань-тиску | Активні сім'ї на 2-му тижні |
 | 6. Платить | Хоче більше 15 хв/день | Спокійно пояснити різницю безкоштовного й Family | Оплати |
@@ -4982,29 +5006,29 @@ description: "Воронка і продаж Pulsar Kids: від першого 
 
 #### Як переконувати етично
 
-Дозволені важелі: **ясність** (що, для кого, скільки), **знижений ризик** («без реєстрації, спробуйте один рівень»), **контроль** («час задаєте ви»), **соціальний доказ лише справжній** (реальні цитати з дозволом, без імен дітей), **конкретні сцени** замість абстракцій.
+Дозволені важелі: **ясність** (що, для кого, скільки), **знижений ризик** («реєстрація безкоштовна, картка не потрібна»), **контроль** («час задаєте ви»), **соціальний доказ лише справжній** (реальні цитати з дозволом, без імен дітей), **конкретні сцени** замість абстракцій.
 Заборонені: фальшивий дефіцит, відлік «встигніть», страх («дитина відстане»), провина, вигадані відгуки/цифри, «найкращий», «науково доведено», зловживання будь-якою «психологічною пасткою». Якщо ідея спрацює лише на страху чи сорому — відкинь її.
 
 #### Заперечення батьків і відповіді (адаптуй до мови й тону)
 
-1. **«Чому платно, якщо раніше було безкоштовно?»** — Спокійно, фактом: пробна гра й 15 хвилин на день на сім'ю лишаються безкоштовними; більше часу й усі теми — у Family. Без виправдань і без тиску.
+1. **«Чому платно, якщо раніше було безкоштовно?»** — Спокійно, фактом: реєстрація й 15 хвилин на день на сім'ю лишаються безкоштовними; більше часу й усі теми — у Family. Без виправдань і без тиску.
 2. **«Це безпечно? Там реклама?»** — Без реклами, без сторонніх трекерів у грі; час задають батьки.
 3. **«Дитина не відірветься»** — Час задаєте ви; гра закінчується м'яко. Не обіцяй відсутності залежності (див. pulsar-child-psychology).
-4. **«Чи варто платити, якщо є безкоштовне?»** — Запропонуй спершу безкоштовну пробу й 15 хвилин; не змушуй. Різниця: більше часу на день і всі ігри без 15-хвилинної межі.
-5. **«Скільки коштує?»** — До 10.11: «Зараз гра безкоштовна й без реклами. З 11 листопада безкоштовними лишаються пробна гра і план до 15 хвилин на день на сім'ю, більше часу — у плані Family». З 11.11: направ на екран тарифів, число не називай, якщо його нема в брифі.
+4. **«Чи варто платити, якщо є безкоштовне?»** — Запропонуй спершу безкоштовний акаунт і 15 хвилин; не змушуй. Різниця: більше часу на день і всі ігри без 15-хвилинної межі.
+5. **«Скільки коштує?»** — До 10.11: «Зараз гра безкоштовна й без реклами. З 11 листопада безкоштовним лишається план до 15 хвилин на день на сім'ю, більше часу — у плані Family». З 11.11: направ на екран тарифів, число не називай, якщо його нема в брифі.
 6. **«Чи підходить для мого віку?»** — 4–10 років; карточки ігор мають вік за зірками. Не вигадуй.
 
 #### Закличні фрази (приклади, за мовою)
 
-- uk: «Спробуйте один рівень разом із дитиною: без реєстрації». / «Зверніть увагу: скільки грати, вирішуєте ви».
-- pl: «Wypróbujcie jeden poziom razem z dzieckiem: bez rejestracji». / «To Wy decydujecie, jak długo dziecko gra».
-- en: «Try one level with your child: no sign-up». / «You decide how long they play».
+- uk: «Створіть батьківський акаунт: безкоштовно, картка не потрібна». / «Зверніть увагу: скільки грати, вирішуєте ви».
+- pl: «Załóż konto rodzica: za darmo, karta nie jest potrzebna». / «To Wy decydujecie, jak długo dziecko gra».
+- en: «Create a free parent account: no card needed». / «You decide how long they play».
 Кожен допис має **одну** дію, не дві.
 
 #### План запуску платного режиму (приклад, коригуй з власником)
 
 - **Тиждень до (4–10.11):** одна спокійна згадка на акаунт («з 11 листопада…», не частіше одного допису на акаунт до 10.11, і це рахується у «1 з 10» реклами); решта контенту — рубрики tip/fact/game без згадки оплати.
-- **День запуску (11.11):** оновити біо акаунтів (прибрати «Free», лишити «Free trial»), оновити шаблони відповідей, перевірити заплановані дописи на «усі ігри безкоштовні».
+- **День запуску (11.11):** оновити біо акаунтів (прибрати «Free», лишити «Start for free»), оновити шаблони відповідей, перевірити заплановані дописи на «усі ігри безкоштовні».
 - **Два тижні після:** показ різниці безкоштовного і Family у вигляді «питання–відповіді», відповіді на коментарі, один допис «як налаштувати час».
 - Рішення про рекламу — тільки через власника.
 
@@ -5276,7 +5300,7 @@ game 40 % · tip 25 % · fact 15 % · behind 10 % · proof 10 % (лише кол
 | Тип | Частота | uk | pl | en |
 |---|---|---|---|---|
 | Розмова | Основний | «Спитайте дитину й напишіть, що відповіла» | «Zapytaj dziecko i napisz, co odpowiedziało» | «Ask your kid — tell us what they said» |
-| Спробувати | Часто | «Спробуйте разом — пробна гра без реєстрації» | «Spróbujcie razem — gra próbna bez rejestracji» | «Try it together — no sign-up needed» |
+| Спробувати | Часто | «Почніть безкоштовно — картка не потрібна» | «Zacznij za darmo — karta nie jest potrzebna» | «Start for free — no card needed» |
 | Зберегти | Каруселі, поради | «Збережіть, щоб спробувати ввечері» | «Zapisz na wieczór» | «Save this for tonight» |
 | Поділитися | Факти | «Надішліть тому, з ким дитина сперечається про планети» | «Wyślij komuś, kto lubi planety» | «Send this to a space-obsessed family» |
 | Зареєструватися, купити | ≤ 1 з 10 | — | — | — |
@@ -5306,7 +5330,7 @@ game 40 % · tip 25 % · fact 15 % · behind 10 % · proof 10 % (лише кол
 
 `<ринок>` — `ua`, `pl`, `us`, `ca` (з поля `market`). `<акаунт>` — `ua`, `pl`, `en`. Усі коди з цієї таблиці вже є в `/admin/links` (створено 28.10.2026). Код групи `grp-<slug>` власник додає в `/admin/links` сам, коли групу позначено `active: true` у `groups.json`: портал коди не створює. Не вигадуйте кодів у тексті.
 
-Цільові адреси: пробна гра — `play.pulsarkids.com/try`; сайт — `pulsarkids.com/` (uk), `pulsarkids.com/pl/`, `pulsarkids.com/en/`.
+Цільові адреси: реєстрація — `play.pulsarkids.com/try` (пробної гри немає, адреса веде на реєстрацію й зберігає код `?l=`); сайт — `pulsarkids.com/` (uk), `pulsarkids.com/pl/`, `pulsarkids.com/en/`.
 
 #### Перевірка тексту перед здачею
 
@@ -5485,7 +5509,7 @@ game 40 % · tip 25 % · fact 15 % · behind 10 % · proof 10 % (лише кол
 
 ### Що міряти і як вирішувати
 
-**Головна метрика (05 §8):** нові акаунти, де дитина зіграла хоча б одне завдання за 7 днів. Пробні ігри з органіки — головний ранній сигнал. Лайки й підписники лише ранній індикатор. Кожен допис має свій код `?l=`, тож звіт бачить не кліки, а пробні ігри й акаунти.
+**Головна метрика (05 §8):** нові акаунти, де дитина зіграла хоча б одне завдання за 7 днів. Переходи на реєстрацію з органіки (`/try`) — головний ранній сигнал. Лайки й підписники лише ранній індикатор. Кожен допис має свій код `?l=`, тож звіт бачить не кліки, а переходи на реєстрацію й акаунти.
 
 Цифри пошуку й аналітики беріть із налаштованих API та MCP: [`connections.md`](connections.md). Якщо вони не налаштовані, запропонуйте підключити, як там описано.
 
@@ -5497,11 +5521,11 @@ game 40 % · tip 25 % · fact 15 % · behind 10 % · proof 10 % (лише кол
 | | Середній % перегляду | ≥ 50 % для ≤ 20 с; ≥ 35 % для 30–45 с |
 | | Поширення + збереження на 1000 переглядів | ≥ 5 |
 | Карусель | Збереження ÷ охоплення; % дійшли до останнього слайда | ≥ 2 %; ≥ 40 % |
-| Допис Facebook | Кліки за посиланням з першого коментаря → пробні ігри | будь-які пробні ігри з `fb-*-organic` |
+| Допис Facebook | Кліки за посиланням з першого коментаря → переходи на реєстрацію | будь-які переходи з `fb-*-organic` |
 | Threads | Відповіді (розмова) ÷ перегляди | ≥ 1 % |
 | YouTube довге | CTR мініатюри; середня тривалість перегляду | 4–8 %; ≥ 40 % тривалості |
 | Сторіс | Відсоток, що дійшли до останнього кадру серії | ≥ 70 % |
-| Усе | Пробні ігри за кодом `?l=` | Порівнюємо ринки між собою |
+| Усе | Переходи на реєстрацію за кодом `?l=` | Порівнюємо ринки між собою |
 
 Пороги — припущення. Через 4 тижні замініть їх **власною середньою** за кожним акаунтом.
 
@@ -5509,13 +5533,13 @@ game 40 % · tip 25 % · fact 15 % · behind 10 % · proof 10 % (лише кол
 
 - **Посилити рекламою:** допис, що за 48 годин зібрав ≥ 2× середню взаємодію акаунта, → «Просувати» 3 дні, 3–5 € на день, ціль — перегляди відео (05 §7.1, етап 2). Рішення ухвалює **власник**: раннер і студія рекламу не змінюють.
 - **Зачіпка не працює:** hook rate нижчий за середній на 30 % два ролики поспіль → тестуйте нову формулу з [`hooks.md`](hooks.md), гру не міняйте.
-- **Ролик дивляться, але не переходять:** утримання добре, пробних ігор 0 → слабкий заклик або не там посилання ([`copy.md`](copy.md)).
-- **Рубрика не працює:** 3 тижні поспіль внизу за пробними іграми → зменшіть її частку в `content-plan.json` у п'ятничному огляді (05 §8.4).
+- **Ролик дивляться, але не переходять:** утримання добре, переходів на реєстрацію 0 → слабкий заклик або не там посилання ([`copy.md`](copy.md)).
+- **Рубрика не працює:** 3 тижні поспіль внизу за переходами на реєстрацію → зменшіть її частку в `content-plan.json` у п'ятничному огляді (05 §8.4).
 - **Малі числа:** до ~1000 переглядів на допис кажіть прямо «вибірка замала», висновків не робіть.
 
 #### Що записувати після кожного допису
 
-У студії — автоматично (таблиця `posts`). Людині у п'ятничному огляді: яка зачіпка, яка рубрика, який ринок → hook rate, % перегляду, пробні ігри. Переможні зачіпки — у таблицю [`hooks.md`](hooks.md) з датою.
+У студії — автоматично (таблиця `posts`). Людині у п'ятничному огляді: яка зачіпка, яка рубрика, який ринок → hook rate, % перегляду, переходи на реєстрацію. Переможні зачіпки — у таблицю [`hooks.md`](hooks.md) з датою.
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/open-questions.md
@@ -5533,7 +5557,7 @@ game 40 % · tip 25 % · fact 15 % · behind 10 % · proof 10 % (лише кол
 
 | Питання | Рішення |
 |---|---|
-| Що безкоштовне з 11.11.2026 | Пробна гра без реєстрації **і** безкоштовний план до 15 хв на день на сім'ю → [`pricing-messaging.md`](pricing-messaging.md) |
+| Що безкоштовне з 11.11.2026 | Безкоштовний план до 15 хв на день на сім'ю (пробної гри без реєстрації немає з 24.11.2026) → [`pricing-messaging.md`](pricing-messaging.md) |
 | Англійський голос | Jessica Anne Bogart (`g6xIsTj2HwM6VR4iXFCw`) |
 | Коди посилань для біо, сторіс і органіки всіх мереж | Створено в `/admin/links` (40 кодів, 28.10.2026) |
 | Довгі відео YouTube | Формат 16:9 (горизонтальний), але без готового сценарію: кожне довге відео — спільна творча робота власника з Claude ([`../youtube/_formats/long.md`](../youtube/_formats/long.md)) |
@@ -5546,7 +5570,7 @@ game 40 % · tip 25 % · fact 15 % · behind 10 % · proof 10 % (лише кол
 
 > **Рішення власника 2.11.2026: дата запуску оплати — внутрішній дедлайн.** Публічно ніде не згадуємо ні дату, ні майбутню оплату, ні план Family, ні межу 15 хвилин: ні в дописах, ні в рекламі, ні у відповідях на коментарі. Доки власник сам не скаже, що оплату ввімкнено, говоримо: Pulsar Kids повністю безкоштовний. Це важливіше за все нижче. Календарна дата сама нічого не змінює.
 
-**Рішення власника 28.10.2026:** зараз уся гра безкоштовна, реєстрація й гра не потребують оплати. **З 11.11.2026** запускається оплата. Безкоштовними лишаються **дві речі**: пробна гра без реєстрації і **безкоштовний план — до 15 хвилин на день на сім'ю** (усі ігри). Повний доступ без 15-хвилинної межі — платний план Family.
+**Рішення власника 28.10.2026:** зараз уся гра безкоштовна, реєстрація й гра не потребують оплати. **З 11.11.2026** запускається оплата. **Пробної гри без реєстрації немає** (вимкнено 24.11.2026): грають лише після безкоштовної реєстрації, картка не потрібна. Безкоштовний — **план до 15 хвилин на день на сім'ю** (усі ігри). Повний доступ без 15-хвилинної межі — платний план Family.
 
 > Перед кожним дописом звірте **дату публікації** (не дату, коли пишете) з таблицею нижче. Допис, написаний 9.11 на 12.11, іде за правилами «з 11.11».
 
@@ -5564,7 +5588,7 @@ game 40 % · tip 25 % · fact 15 % · behind 10 % · proof 10 % (лише кол
 
 | Можна | Не можна |
 |---|---|
-| «Пробна гра безкоштовна, без реєстрації» (`play.pulsarkids.com/try`) | «Безкоштовно» про всю гру без уточнення |
+| «Реєстрація безкоштовна, картка не потрібна» | «Безкоштовно» про всю гру без уточнення |
 | «Можна грати безкоштовно — до 15 хвилин на день на всю сім'ю» | «15 хвилин на кожну дитину» (межа спільна на сім'ю) |
 | «Більше часу й усі теми — у плані Family» | Ціна числом, доки її немає в `brand.md` (ціни різні для країн, їх показує екран тарифів) |
 | «Скільки грати, і далі вирішуєте ви» | «Безлімітно»: межу часу батьки задають і в Pro (04 §5.2) |
@@ -5583,7 +5607,7 @@ game 40 % · tip 25 % · fact 15 % · behind 10 % · proof 10 % (лише кол
 1. Оновити рядок «Ціна» в брифі бренду. Бриф живе в базі порталу, і вона новіша за `config/brand.md`, тому спершу вивантажити його: `./portal.sh config export` (у `smm-webportal/`), змінити рядок у `config-export/brand.md`, скопіювати файл у `config/brand.md` і виконати `./portal.sh config import`.
 2. Оновити шаблони відповідей у `05` §10.2 і цей файл: прибрати розділ «До 10.11», дописати точні формулювання тарифів.
 3. Переглянути заплановані дописи після 11.11 у таймлайні, чи ніде немає «усі ігри безкоштовні».
-4. Біо всіх акаунтів: прибрати «Free» з опису, якщо воно там є, і лишити «Free trial».
+4. Біо всіх акаунтів: прибрати «Free» з опису, якщо воно там є, і лишити «Start for free».
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-social/README.md
@@ -5864,7 +5888,7 @@ Parents in Ontario, BC, Alberta та інших англомовних пров�
 
 #### Акаунти (спільні з US)
 
-Той самий англомовний акаунт, що й для US ([`us.md`](us.md#акаунти-спільні-з-ca)). Код посилання в дописах для Канади — **`<мережа>-ca-organic`** (`fb-ca-organic`, `th-ca-organic`, `yt-ca-organic`). Тоді звіт бачить канадські пробні ігри окремо.
+Той самий англомовний акаунт, що й для US ([`us.md`](us.md#акаунти-спільні-з-ca)). Код посилання в дописах для Канади — **`<мережа>-ca-organic`** (`fb-ca-organic`, `th-ca-organic`, `yt-ca-organic`). Тоді звіт бачить канадські переходи на реєстрацію окремо.
 
 #### Хештеги
 
@@ -6327,7 +6351,7 @@ description: Правила Threads Pulsar Kids — допис до 500 знак
 
 (Факт про лося — загальновідомий, але не з гри. Для fact-допису, що веде в гру, беріть факти з самої гри.)
 
-**Відповідь-продовження:** «Pulsar Kids has learning games for JK to Grade 4, no ads. Try one with no sign-up: play.pulsarkids.com/try?l=th-ca-organic»
+**Відповідь-продовження:** «Pulsar Kids has learning games for JK to Grade 4, no ads. Start for free, no card needed: play.pulsarkids.com/try?l=th-ca-organic»
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/pl/post.md
@@ -6355,7 +6379,7 @@ description: Правила Threads Pulsar Kids — допис до 500 знак
 >
 > Od czego Wy zaczynaliście?
 
-**Відповідь-продовження:** «W Pulsar Kids błąd daje podpowiedź zamiast „źle". Gra próbna: play.pulsarkids.com/try?l=th-pl-organic»
+**Відповідь-продовження:** «W Pulsar Kids błąd daje podpowiedź zamiast „źle". Zacznij za darmo: play.pulsarkids.com/try?l=th-pl-organic»
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/threads/ua/post.md
@@ -6380,7 +6404,7 @@ description: Правила Threads Pulsar Kids — допис до 500 знак
 >
 > А що ви рахуєте з дитиною вдома?
 
-**Відповідь-продовження:** «У Pulsar Kids така сама логіка: помилка показує кубики, які можна порахувати. Пробна гра: play.pulsarkids.com/try?l=th-ua-organic»
+**Відповідь-продовження:** «У Pulsar Kids така сама логіка: помилка показує кубики, які можна порахувати. Почати безкоштовно: play.pulsarkids.com/try?l=th-ua-organic»
 
 **Fact (текст + фото):**
 > На Сатурні немає твердої поверхні — на ньому не можна стояти. Спитайте дитину, на якій планеті можна було б погуляти 🪐
@@ -6415,7 +6439,7 @@ description: Правила Threads Pulsar Kids — допис до 500 знак
 >
 > When do you set the rules at your house?
 
-**Відповідь-продовження:** «Pulsar Kids lets parents set the play time, and the game winds down on its own. Try it with no sign-up: play.pulsarkids.com/try?l=th-us-organic»
+**Відповідь-продовження:** «Pulsar Kids lets parents set the play time, and the game winds down on its own. Start for free, no card needed: play.pulsarkids.com/try?l=th-us-organic»
 
 
 ## 📄 wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/tiktok/SKILL.md
@@ -6948,7 +6972,7 @@ description: Правила YouTube Pulsar Kids (канали UA, PL, EN) — Sh
 #### Приклад
 
 **Назва:** «Learning colours for JK and SK: mix blue and yellow»
-**Опис:** «A learning game for kids 4–10: mix colours and get a hint when the shade isn't right. No ads. Try it with no sign-up: play.pulsarkids.com/try?l=yt-ca-organic»
+**Опис:** «A learning game for kids 4–10: mix colours and get a hint when the shade isn't right. No ads. Start for free, no card needed: play.pulsarkids.com/try?l=yt-ca-organic»
 **Закріплений коментар:** «What colour did your kid guess first? 👇»
 
 
@@ -6987,7 +7011,7 @@ description: Правила YouTube Pulsar Kids (канали UA, PL, EN) — Sh
 #### Приклад
 
 **Назва:** «Tabliczka mnożenia dla klasy 2: gra, w której błąd to podpowiedź»
-**Опис:** «Gra edukacyjna po polsku dla dzieci 4–10 lat: mnożenie z podpowiedziami zamiast „źle". Bez reklam. Gra próbna bez rejestracji: play.pulsarkids.com/try?l=yt-pl-organic»
+**Опис:** «Gra edukacyjna po polsku dla dzieci 4–10 lat: mnożenie z podpowiedziami zamiast „źle". Bez reklam. Rejestracja za darmo, karta nie jest potrzebna: play.pulsarkids.com/try?l=yt-pl-organic»
 **Закріплений коментар:** «Od której tabliczki zaczynaliście? 👇»
 
 
@@ -7025,7 +7049,7 @@ description: Правила YouTube Pulsar Kids (канали UA, PL, EN) — Sh
 #### Приклад
 
 **Назва:** «Математика для 1 класу: гра, де помилка — підказка»
-**Опис:** «Навчальна гра українською для дітей 4–10 років: додавання до 20 з підказками замість "неправильно". Без реклами. Пробна гра без реєстрації: play.pulsarkids.com/try?l=yt-ua-organic»
+**Опис:** «Навчальна гра українською для дітей 4–10 років: додавання до 20 з підказками замість "неправильно". Без реклами. Безкоштовна реєстрація, картка не потрібна: play.pulsarkids.com/try?l=yt-ua-organic»
 **Закріплений коментар:** «Скільки прикладів розв'язала ваша дитина до підказки? 👇»
 
 
@@ -7063,7 +7087,7 @@ description: Правила YouTube Pulsar Kids (канали UA, PL, EN) — Sh
 #### Приклад
 
 **Назва:** «Kindergarten math game with no ads: mistakes turn into hints»
-**Опис:** «A learning game for kids 4–10: addition to 20 with hints instead of a red X. No ads, no in-app purchases. Try it with no sign-up: play.pulsarkids.com/try?l=yt-us-organic»
+**Опис:** «A learning game for kids 4–10: addition to 20 with hints instead of a red X. No ads, no in-app purchases. Start for free, no card needed: play.pulsarkids.com/try?l=yt-us-organic»
 **Закріплений коментар:** «What's your kid's favorite math game? 👇»
 
 
@@ -7602,7 +7626,7 @@ description: "Вільна сесія власника з Claude у консол
 
 - `resourceId` — лише з переліку ресурсів у завданні.
 - `format`: `image` (поле `image.aspect`: `4:5`, `1:1`, `1.91:1`, `2:3`), `video` (поле `video`: `durationSec` 6–20, `aspect` `9:16`/`4:5`/`1:1`, `voice`, `music`), `story`, `text`.
-- `link`: `trial` (пробна гра), `site` або `none`.
+- `link`: `trial` (реєстрація через `/try`; пробної гри немає), `site` або `none`.
 - `when.at` — час UTC, кратний 30 хвилинам, у години з `pulsar-social/calendar.md` за місцем аудиторії; без `when` студія поставить найближчий вільний час.
 - Кілька постів — по одному блоку за хід: після відповіді власника пропонуй наступний.
 
@@ -7977,7 +8001,7 @@ description: "«Діагностика» SMM Webportal: портал збира�
 2. **Соцмережі** (`resources`): для кожної сторінки й акаунта — підписники, охоплення й залученість з останнього знімка, кількість і регулярність дописів (`posts`, `recent`) проти норми з `calendar` (3–4 на тиждень на акаунт), рубрики й формати, які були. Порівняй ринки UA, PL, US/CA між собою.
 3. **Пошук** (`visibility`, `snapshots`): Search Console — покази, кліки, CTR, позиції, сторінки в індексі; Bing і Brave — стан; GA4 — сеанси, джерела, конверсії, якщо є.
 4. **AI-асистенти** (`checks`, `outcomes`): де Pulsar Kids згадують із посиланням, де без посилання, де взагалі ні; хто з конкурентів трапляється замість нас.
-5. **Воронка.** Зв'яжи джерела: охоплення в соцмережах → переходи за кодами `?l=` → пробна гра → акаунт. Де дані розірвані, так і скажи.
+5. **Воронка.** Зв'яжи джерела: охоплення в соцмережах → переходи за кодами `?l=` → реєстрація → акаунт. Де дані розірвані, так і скажи.
 6. **Попередні звіти** (`reports`): що з минулих рекомендацій виконано (видно в даних), а що ні.
 
 #### Правила

@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { adminApi, type BillingStatus, type ProductSettings, type SettingsChange, type StripeMode, type StripeSideStatus } from '@/core/account/api/client';
 import { errorText } from './shared';
 import { siteOrigin } from './links';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { SpeechPage } from './SpeechPage';
 import { AvailabilityPage } from './AvailabilityPage';
-import { ShowcasePage, ShowcaseStyle } from './ShowcasePage';
+import { PlansPage } from './PlansPage';
+import { ShowcaseStyle } from './ShowcasePage';
 import { Tabs } from './Table';
 import styles from './Admin.module.css';
 
@@ -282,12 +283,12 @@ const TABS = [
   { to: '/admin/settings', label: '⚙️ Основне' },
   { to: '/admin/settings/speech', label: '🗣️ Google Speech' },
   { to: '/admin/settings/availability', label: '🌍 Доступність' },
-  { to: '/admin/settings/showcase', label: '🏷️ Вітрина та офери' },
+  { to: '/admin/settings/plans', label: '🧩 Плани та вітрина' },
 ];
 
 /**
  * `/admin/settings/*` — everything the owner sets for the whole product, a tab
- * each: the main settings (paying, the look, Stripe), the Google Speech keys, what is offered where, the showcase
+ * each: the main settings (paying, the look, Stripe), the Google Speech keys, what is offered where, the plans and the showcase
  * (what each period of Family offers, and the campaigns that switch it by time).
  */
 export function SettingsPage({ adminKey }: { adminKey: string }) {
@@ -298,7 +299,8 @@ export function SettingsPage({ adminKey }: { adminKey: string }) {
         <Route index element={<MainSettings adminKey={adminKey} />} />
         <Route path="speech" element={<SpeechPage adminKey={adminKey} />} />
         <Route path="availability" element={<AvailabilityPage adminKey={adminKey} />} />
-        <Route path="showcase" element={<ShowcasePage adminKey={adminKey} />} />
+        <Route path="plans" element={<PlansPage adminKey={adminKey} />} />
+        <Route path="showcase" element={<Navigate to="/admin/settings/plans" replace />} />
       </Routes>
     </>
   );

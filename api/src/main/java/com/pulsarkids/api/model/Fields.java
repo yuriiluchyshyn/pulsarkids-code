@@ -426,4 +426,25 @@ public final class Fields {
   public static final String CONFLICT = "conflict";
   public static final String STOREFRONT = "storefront";
   public static final String CATALOG = "catalog";
+  public static final String TIER = "tier";
+  public static final String CHILDREN_INCLUDED = "childrenIncluded";
+  public static final String DAILY_MINUTES = "dailyMinutes";
+  public static final String ON_SITE = "onSite";
+  public static final String ON_PAYWALL = "onPaywall";
+  public static final String FAMILY_GOALS = "familyGoals";
+  public static final String CUSTOM_THEMES = "customThemes";
+  public static final String START_LEVEL = "startLevel";
+  public static final String RIGHTS = "rights";
+  public static final String CLOSED_GAMES = "closedGames";
+  public static final String GAME_ID = "gameId";
+  public static final String TOLD = "told";
+  public static final String CHOSEN = "chosen";
+  public static final String ALLOWANCE = "allowance";
+  public static final String WEEK = "week";
+  public static final String AT_ONCE = "atOnce";
+  public static final String FIRST_MISTAKES = "firstMistakes";
+  public static final String REPEAT_MISTAKES = "repeatMistakes";
+  public static final String ROWS = "rows";
+  public static final String TITLE = "title";
+  public static final String OFFERED = "offered";
 }

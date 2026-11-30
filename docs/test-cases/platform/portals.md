@@ -11,7 +11,7 @@
 - **Кроки:**
   1. Відкрити `pulsarkids.com/play/login`, `pulsarkids.com/parents/parent-login`, `pulsarkids.com/play/try` (з 2026-11-24 веде на реєстрацію батьків, `trial-after-signup.feature`).
 - **Очікування:**
-  - Вхід дитини, вхід батьків (Auth0 повертає на `/parents/parent-login`), пробна гра; файли гри вантажаться з `/app/…`.
+  - Вхід дитини, вхід батьків (Auth0 повертає на `/parents/parent-login`), `/play/try` відкриває реєстрацію батьків (пробної гри немає); файли гри вантажаться з `/app/…`.
   - Гра за глибокою адресою (`/play/play/math/add`) відкривається після перезавантаження сторінки.
 - **Автоматизація:** `packages/platform/tests/platform.test.ts` (адреси); браузер — немає
 

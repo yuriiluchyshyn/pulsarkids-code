@@ -21,8 +21,10 @@ class MailRulesTest {
 
   @Test
   void theDigestIsDueOnFridayFromHalfPastSixWhereTheParentIs() {
-    assertFalse(Digest.due(Instant.parse("2026-11-20T16:29:00Z"), KYIV), "18:29 in Kyiv");
-    assertTrue(Digest.due(Instant.parse("2026-11-20T16:30:00Z"), KYIV), "18:30 in Kyiv");
+    assertFalse(Digest.due(Instant.parse("2026-11-20T15:29:00Z"), KYIV), "17:29 in Kyiv");
+    assertTrue(Digest.due(Instant.parse("2026-11-20T15:30:00Z"), KYIV), "17:30 in Kyiv");
+    assertEquals(Instant.parse("2026-11-20T16:30:00Z"), Digest.sendAt(Instant.parse("2026-11-20T15:30:00Z"), KYIV), "sent at 18:30");
+    assertNull(Digest.sendAt(Instant.parse("2026-11-20T17:00:00Z"), KYIV), "its hour is past: at once");
     assertTrue(Digest.due(Instant.parse("2026-11-20T21:59:00Z"), KYIV), "23:59 in Kyiv");
     assertFalse(Digest.due(Instant.parse("2026-11-20T22:00:00Z"), KYIV), "already Saturday in Kyiv");
     assertFalse(Digest.due(Instant.parse("2026-11-20T17:00:00Z"), ZoneId.of("America/New_York")), "noon on Friday in New York");

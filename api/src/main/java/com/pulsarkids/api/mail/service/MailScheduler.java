@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 public class MailScheduler {
   private final MailOutbox outbox;
   private final DigestService digests;
+  private final LockedGamesLetter lockedGames;
 
   @Scheduled(initialDelay = 120_000, fixedDelay = 60_000)
   public void dispatch() {
@@ -38,6 +39,16 @@ public class MailScheduler {
       digests.pass(Instant.now());
     } catch (RuntimeException err) {
       log.error("[mail] digests failed: {}", err.getMessage());
+    }
+  }
+
+  @Scheduled(initialDelay = 240_000, fixedDelay = 600_000)
+  public void lockedGames() {
+    if (!MailOutbox.sendingOn()) return;
+    try {
+      lockedGames.pass(Instant.now());
+    } catch (RuntimeException err) {
+      log.error("[mail] closed games failed: {}", err.getMessage());
     }
   }
 }

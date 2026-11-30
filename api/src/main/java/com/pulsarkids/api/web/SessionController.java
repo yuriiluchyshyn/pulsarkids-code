@@ -45,9 +45,11 @@ public class SessionController extends ApiController {
   private final SchemaService schema;
   private final SubscriptionService subscriptions;
 
-  /** A play segment begins. Body: { tz_offset_min, child_profile_id? }. */
+  /** A play segment begins. Body: { tz_offset_min, child_profile_id?, gameId? }; 403 `game_closed` — a game closed in the family's plan. */
   @PostMapping(Routes.START)
   public ResponseEntity<Object> start(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+    Auth.User user = Requests.requireUser(request);
+    if (!subscriptions.allowanceOf((int) user.id()).open(Json.text(Json.at(body, Fields.GAME_ID)))) throw new HttpError(ApiError.GAME_CLOSED);
     return handle(request, body, false, (state, limits, now, tz, b) -> ScreenTime.startSession(state, limits, now, tz));
   }
 

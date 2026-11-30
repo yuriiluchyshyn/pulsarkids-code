@@ -78,16 +78,17 @@ export function pricesForAssistants(catalog: Catalog, urls: PublicUrls, dictiona
   const lang = 'en';
   const words = dictionaries[lang].pricing as Words;
   const free = freePlan(catalog);
-  const paid = paidPlan(catalog);
   // The same lines as the page of prices: the numbers of games filled in, and Family without what Basic already says.
   const of = COUNTS.en;
   const lines_ = (plan: CatalogPlan, base?: CatalogPlan): string =>
     featuresOf(plan, lang, base, { games: counted(words, 'games', of.games, lang), topics: counted(words, 'topics', of.topics, lang) }).join('; ');
   const lines = ['## Prices', '', `- [Prices](${urls.site}/${sitePath('en')}${PRICING_SLUG}): the plans and the price in your country.`];
   if (free) lines.push(`- **${free.name[lang] ?? free.id}**: free, no card. ${lines_(free)}.`);
-  if (paid) {
-    const facts = [paid.facts.trialDays ? `${paid.facts.trialDays}-day free trial` : null, paid.facts.childrenIncluded ? `${paid.facts.childrenIncluded} children included` : null].filter(Boolean);
-    lines.push(`- **${paid.name[lang] ?? paid.id}**: a subscription${facts.length ? ` (${facts.join(', ')})` : ''}, cancel any time. Everything in ${free?.name[lang] ?? 'Basic'}, plus: ${lines_(paid, free)}.`);
+  for (const paid of [paidPlan(catalog, 'basic'), paidPlan(catalog)]) {
+    if (!paid) continue;
+    const base = paid.tier === 'basic' ? free : (paidPlan(catalog, 'basic') ?? free);
+    const facts = [paid.facts.trialDays ? `${paid.facts.trialDays}-day free trial` : null, paid.facts.childrenIncluded ? `${paid.facts.childrenIncluded} ${paid.facts.childrenIncluded === 1 ? 'child' : 'children'} included` : null].filter(Boolean);
+    lines.push(`- **${paid.name[lang] ?? paid.id}**: a subscription${facts.length ? ` (${facts.join(', ')})` : ''}, cancel any time. ${base ? `Everything in ${base.name[lang] ?? base.id}, plus: ` : ''}${lines_(paid, base)}.`);
     for (const region of catalog.regions) {
       const month = paid.prices.find((price) => price.region === region.id && price.period === 'month');
       const year = paid.prices.find((price) => price.region === region.id && price.period === 'year');
