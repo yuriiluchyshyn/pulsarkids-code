@@ -146,7 +146,7 @@ public class MailInbox {
     markRead(to);
   }
 
-  private static Instant asInstant(Object value) {
+  static Instant asInstant(Object value) {
     if (value instanceof Instant instant) return instant;
     if (value instanceof java.sql.Timestamp ts) return ts.toInstant();
     if (value instanceof java.time.OffsetDateTime odt) return odt.toInstant();

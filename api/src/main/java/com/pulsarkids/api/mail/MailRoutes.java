@@ -12,6 +12,8 @@ public final class MailRoutes {
   public static final String SUBSCRIPTIONS = "/api/mail/subscriptions";
   public static final String UNSUBSCRIBE = "/api/mail/unsubscribe";
   public static final String ADMIN_MAIL = "/api/admin/mail";
+  public static final String ADMIN_MAILINGS = "/api/admin/mailings";
+  public static final String ADMIN_ENGAGEMENT = "/api/admin/engagement";
   /** Resend's webhook: a letter to `hello@` was received (`email.received`, signed — Svix). */
   public static final String INBOUND = "/api/mail/inbound";
   /** The cabinet's page of the switches — where every letter's «unsubscribe» leads. */

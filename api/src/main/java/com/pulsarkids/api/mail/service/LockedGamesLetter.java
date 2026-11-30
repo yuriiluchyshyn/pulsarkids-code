@@ -48,6 +48,7 @@ public class LockedGamesLetter {
   private final SchemaService schema;
   private final TransactionTemplate tx;
   private final PlanPerks perks;
+  private final EngagementService engagement;
 
   /** One pass of the scheduler; answers how many letters went. */
   public int pass(Instant now) {
@@ -74,6 +75,8 @@ public class LockedGamesLetter {
         .sorted(Comparator.comparingInt(LockedInterest::getClickCount).reversed())
         .toList();
     if (told.isEmpty()) return false;
+    // One letter of ours an evening: the engagement programme goes first.
+    if (engagement.thisEvening(parent, now)) return false;
     Lang lang = Digest.langOf(parent.getLang(), parent.getCountry());
     List<String> lines = new ArrayList<>();
     for (LockedInterest row : told) {

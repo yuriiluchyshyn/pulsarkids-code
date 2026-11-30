@@ -225,6 +225,12 @@
     "removeYes": "Yes, remove"
   },
   "mail": {
+    "ask": {
+      "title": "Emails",
+      "text": "May we email you tips and offers from Pulsar Kids? You can change this in “Emails”.",
+      "yes": "Yes",
+      "no": "No, thanks"
+    },
     "title": "Emails",
     "intro": "Choose which emails to send to {email}.",
     "digest": {

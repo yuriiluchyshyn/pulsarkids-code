@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { AdminIcon } from './AdminIcon';
 import styles from './Admin.module.css';
 
 export interface Column<Row> {
@@ -90,7 +91,7 @@ export function SortTable<Row>({ columns, rows, rowKey, initial, detail, rowClas
                     <td className={styles.foldCell}>
                       {/* The tap is the row's: this button only gives the keyboard a way in. */}
                       <button type="button" className={styles.foldBtn} aria-expanded={shown} aria-label={shown ? 'Згорнути' : 'Розгорнути'}>
-                        {shown ? '▾' : '▸'}
+                        <AdminIcon id="down" />
                       </button>
                     </td>
                   )}

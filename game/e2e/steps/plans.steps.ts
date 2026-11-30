@@ -26,9 +26,34 @@ Then('панелі збереження немає', async ({ page }) => {
 When('власник закриває одну гру', async ({ page }) => {
   await page.getByRole('tab', { name: /Ігри в планах/ }).click();
   await page.getByRole('searchbox', { name: 'Назва гри' }).fill('Динозаври');
-  await page.getByRole('switch', { name: /Динозаври/ }).first().click();
+  await page.getByRole('switch', { name: /Динозаври: Безкоштовний/ }).click();
 });
 
 Then('панель збереження каже про одну зміну', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Незбережені зміни' })).toContainText('Змінено: 1');
+});
+
+When(/^власник (?:вимикає|вмикає) доступність гри "(.+)"$/, async ({ page }, game: string) => {
+  await page.getByRole('tab', { name: /Ігри в планах/ }).click();
+  await page.getByRole('searchbox', { name: 'Назва гри' }).fill(game);
+  await page.getByRole('switch', { name: `Доступність: ${game}` }).click();
+});
+
+Then(/^плани для гри "(.+)" (активні|неактивні)$/, async ({ page }, game: string, state: string) => {
+  const plan = page.getByRole('switch', { name: `${game}: Безкоштовний` });
+  if (state === 'активні') await expect(plan).toBeEnabled();
+  else await expect(plan).toBeDisabled();
+});
+
+When(/^власник лишає гру "(.+)" лише в Польщі$/, async ({ page }, game: string) => {
+  await page.getByRole('tab', { name: /Ігри в планах/ }).click();
+  await page.getByRole('searchbox', { name: 'Назва гри' }).fill(game);
+  await page.getByRole('button', { name: `Країни: ${game}` }).click();
+  await page.getByLabel(`Де видно: ${game}`).selectOption('only');
+  await page.getByRole('checkbox', { name: /Польща/ }).check();
+  await page.getByRole('button', { name: 'Готово' }).click();
+});
+
+Then(/^у стовпці країн гри "(.+)" написано "(.+)"$/, async ({ page }, game: string, text: string) => {
+  await expect(page.getByRole('button', { name: `Країни: ${game} — ${text}` })).toBeVisible();
 });

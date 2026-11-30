@@ -3,7 +3,7 @@
 # Pulsar Kids on this machine WITH PAYING — the sandbox of Stripe, never real money,
 # never the production database:
 #
-#   1. the local PostgreSQL in Docker (docker-compose.yml, port 54329) — `api/.env.local`
+#   1. Docker, started if it is not running, and the local PostgreSQL in it (docker-compose.yml, port 54329) — `api/.env.local`
 #      points the API there, so nothing touches the Neon database `game/.env.local` names;
 #   2. `api/.env.local` made once (gitignored; it wins over `game/.env.local`): the local
 #      database, a JWT secret and an admin key of its own, the sandbox's Stripe keys
@@ -60,7 +60,26 @@ set_value() {
   fi
 }
 
+# Docker that does not answer is started (Rancher Desktop, else Docker Desktop) and waited for, two minutes at most.
+ensure_docker() {
+  docker info >/dev/null 2>&1 && return 0
+  local app=""
+  for name in "Rancher Desktop" "Docker"; do
+    if [ -d "/Applications/$name.app" ]; then app="$name"; break; fi
+  done
+  [ -n "$app" ] || { echo "✋  Docker не запущений, а Rancher Desktop чи Docker Desktop в /Applications немає — запусти його вручну."; exit 1; }
+  echo "🐳  Docker не запущений — запускаю $app (до двох хвилин)…"
+  open -a "$app" || { echo "✋  Не вдалося запустити $app."; exit 1; }
+  local deadline=$((SECONDS + 120))
+  until docker info >/dev/null 2>&1; do
+    [ "$SECONDS" -lt "$deadline" ] || { echo "✋  Docker не відповів за дві хвилини — подивись, що показує вікно $app."; exit 1; }
+    sleep 2
+  done
+  echo "🐳  Docker готовий."
+}
+
 # --- 1. The local database ---------------------------------------------------
+ensure_docker
 echo "🐘  Локальна база (Docker, порт 54329)…"
 docker compose up -d db >/dev/null
 until docker exec wonderkids-db pg_isready -U wonderkids >/dev/null 2>&1; do sleep 1; done

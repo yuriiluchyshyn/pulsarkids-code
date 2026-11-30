@@ -53,4 +53,27 @@ public final class MailFields {
   public static final String SIGNATURE = "s";
   public static final String REF = "ref";
   public static final String STOPPED = "stopped";
+  public static final String PROGRAMME = "programme";
+  public static final String CONSENT = "consent";
+  public static final String EXISTING = "existing";
+  public static final String NEEDED = "needed";
+  public static final String STARTED_AT = "startedAt";
+  public static final String STOPPED_AT = "stoppedAt";
+  public static final String PLANNED = "planned";
+  public static final String STEP = "step";
+  public static final String BLOCK = "block";
+  public static final String CODE = "code";
+  public static final String UNTIL = "until";
+  public static final String SUBSCRIBED = "subscribed";
+  public static final String SOON = "soon";
+  public static final String PLAN = "plan";
+  public static final String ROWS = "rows";
+  public static final String PAGE_SIZE = "pageSize";
+  public static final String WHO = "who";
+  public static final String MAILINGS = "mailings";
+  public static final String SINCE = "since";
+  public static final String TOTAL = "total";
+  public static final String KINDS = "kinds";
+  public static final String TO_DAY = "to";
+  public static final String ASK_OFFERS = "askOffers";
 }

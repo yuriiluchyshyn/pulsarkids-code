@@ -215,7 +215,9 @@ export function Paywall() {
                   token={token}
                   catalog={catalog}
                   view={view}
+                  key={paywall.promo ?? ''}
                   promo={paywall.promo}
+                  onPromo={(code) => update({ promo: code ?? undefined, view })}
                   onBack={fromLink ? undefined : () => update({ step: 'plans', promo: undefined, view: viewFor(catalog, view, 'family') })}
                   onDone={finished}
                   onGift={() => void gifted()}

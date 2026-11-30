@@ -225,6 +225,12 @@
     "removeYes": "Tak, usuń"
   },
   "mail": {
+    "ask": {
+      "title": "E-maile",
+      "text": "Czy możemy wysyłać Ci e-mailem porady i oferty Pulsar Kids? Zmienisz to w ustawieniach wysyłki.",
+      "yes": "Tak",
+      "no": "Nie, dziękuję"
+    },
     "title": "Powiadomienia",
     "intro": "Wybierz, jakie wiadomości wysyłać na {email}.",
     "digest": {

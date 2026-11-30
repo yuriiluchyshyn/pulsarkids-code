@@ -956,7 +956,10 @@ class ApiTest {
     String[] auth = {"Authorization", "Bearer " + token};
 
     // Every switch is on for a new account — the digest, the news, tips and offers (apart since 2026-11-25); the browser tells the time zone.
-    assertEquals(json("{'email':'digest@example.com','digest':true,'marketing':true,'offers':true,'lockedGames':true,'timeZone':null}"), call("GET", "/api/mail/subscriptions", null, auth).body());
+    JsonNode switches = call("GET", "/api/mail/subscriptions", null, auth).body();
+    // Whether tips and offers are still to be asked about depends on the account's day (`Engagement.ASKED_SINCE`).
+    ((com.fasterxml.jackson.databind.node.ObjectNode) switches).remove("askOffers");
+    assertEquals(json("{'email':'digest@example.com','digest':true,'marketing':true,'offers':true,'lockedGames':true,'timeZone':null}"), switches);
     JsonNode set = call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Europe/Kyiv", "marketing", false), auth).body();
     assertEquals("Europe/Kyiv", set.get("timeZone").asText());
     assertFalse(set.get("marketing").asBoolean());

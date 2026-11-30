@@ -77,7 +77,7 @@ export function BillingSection() {
 
   if (!plan) return null;
   const overdue = plan.status === 'past_due' || plan.status === 'unpaid';
-  const trial = plan.status === 'trialing' && !plan.cancelAtPeriodEnd;
+  const trial = plan.status === 'trialing' && !plan.giftUntil && !plan.cancelAtPeriodEnd;
   // Set to end with its period: red, «Очікує скасування», and the day it ends.
   const tone: PlanTone = plan.cancelAtPeriodEnd || overdue ? 'alert' : 'paid';
   const ends = endOf(plan);
@@ -129,8 +129,8 @@ function PlanTile({ tone, name, status, note, facts, notices, children }: {
           <h4>{name}</h4>
         </div>
         <span className={`${styles.planNowStatus} ${styles.planTileStatus}`}>{status}</span>
+        {note && <div className={styles.planNowNotes}>{note}</div>}
       </div>
-      {note && <div className={styles.planNowNotes}>{note}</div>}
       {facts && facts.length > 0 && (
         <dl className={styles.planFacts}>
           {facts.map(([label, value]) => (

@@ -508,9 +508,9 @@ export interface AdminAccount {
     trialEnd: string | null;
     cancelAtPeriodEnd: boolean;
     /** Why Family costs nothing: a code's coupon 100 % off, or a founder's. */
-    gift: 'promo' | 'founder' | 'months' | null;
+    gift: 'promo' | 'founder' | 'months' | 'free_months' | null;
     giftCode: string | null;
-    /** The owner's 2 months: the day they end (ISO); null — another gift, or none. */
+    /** The owner's free months: the day they end (ISO); null — another gift, or none. */
     giftUntil?: string | null;
     /** The code of the link the parent first came by (`?offer=`) — the Stripe customer's metadata; null — none. */
     offer?: string | null;
@@ -786,6 +786,15 @@ export const adminApi = {
       body: { parentId, plan, told },
     });
   },
+  /** Give 1 or 2 free months of the plan the account pays for. */
+  giveMonths(adminKey: string, parentId: number, giftMonths: GiftMonths) {
+    return request<{ ok: true; parentId: number; billing: AdminAccount['billing'] }>('/api/admin/users', {
+      method: 'PUT',
+      adminKey,
+      blocking: true,
+      body: { parentId, giftMonths },
+    });
+  },
   /** Switch Google Speech on/off for one account. */
   setSpeechEnabled(adminKey: string, parentId: number, speechEnabled: boolean) {
     return request<{ ok: true; speechOff: boolean }>('/api/admin/users', {
@@ -908,6 +917,8 @@ export const adminApi = {
 export type Access = 'none' | 'free' | 'basic' | 'family' | 'max';
 /** The plans the owner may put an account on. */
 export type AdminPlan = 'free' | 'max';
+/** How many free months the owner may give at once. */
+export type GiftMonths = 1 | 2;
 
 /** What a plan opens in the game (`core/PlanRights` of the API). */
 export interface PlanRights {
@@ -962,6 +973,8 @@ export interface PlanState {
     childrenToRemove?: string[];
     /** The lower plan that begins when this period ends, and the ids of the children deleted then; null — it renews as it is. */
     change?: { tier: 'basic'; period: Period; at: string; childrenToRemove: string[] } | null;
+    /** The owner's free months: nothing is charged until this day (ISO); null — none. */
+    giftUntil?: string | null;
     /** When this Family began (ISO). */
     startedAt?: string | null;
     /** The last moment of the right of withdrawal (14 days from the start, ISO); null — none (a gift, or the 14 days are over). */
@@ -1073,6 +1086,10 @@ export const billingApi = {
   checkout(token: string, body: { plan: string; period: Period; children: number; region: string; promo?: string; lang: string }) {
     return request<CheckoutBegun>('/api/billing/checkout', { method: 'POST', token, body });
   },
+  /** A code typed at the payment: what it takes off; a refusal says why (`ApiError.text`). */
+  checkPromo(token: string, code: string, period: Period) {
+    return request<{ code: string; percent: number | null }>('/api/billing/promo', { method: 'POST', token, body: { code, period } });
+  },
   /** The consent ticked in the payment form, told right before the payment is confirmed with Stripe. */
   consent(token: string, body: { session: string; terms: string; lang: string }) {
     return request<{ recorded: boolean }>('/api/billing/checkout/consent', { method: 'POST', token, body: { ...body, consent: true } });
@@ -1159,6 +1176,8 @@ export interface MailSwitches {
   /** Tips for parents and special offers — a switch of their own since 2026-11-25. */
   offers: boolean;
   timeZone: string | null;
+  /** A new family that has not said yet whether it wants tips and offers. */
+  askOffers: boolean;
 }
 
 /** Who asks for the switches: a session, or the token of a letter's «unsubscribe» link. */
@@ -1183,7 +1202,9 @@ export const mailApi = {
   },
 };
 
-export type MailKind = 'digest' | 'marketing' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
+export type MailKind =
+  | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'locked_games' | 'offers' | 'marketing' | 'referral'
+  | 'withdrawal' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
 export type MailStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'received';
 
 export interface AdminMailLetter {
@@ -1213,16 +1234,69 @@ export interface AdminMailOverview {
   letters: AdminMailLetter[];
 }
 
-/** One conversation of «Пошта»: every letter with one address. */
-export interface MailThread {
+/** A letter of the journal, as «Листування» lists it. */
+export interface MailRow {
+  id: number;
   address: string;
   parentId: number | null;
+  direction: 'in' | 'out';
+  kind: MailKind;
   subject: string;
-  lastAt: string;
-  out: number;
-  in: number;
+  status: MailStatus;
+  error: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface MailLogFilter {
+  kinds: string;
+  from: string;
+  to: string;
+  who: string;
+  page: number;
+}
+
+export interface MailLogPage {
+  rows: MailRow[];
+  total: number;
+  page: number;
+  pageSize: number;
   unread: number;
-  lastDirection: 'in' | 'out';
+}
+
+export type MailingId = 'digest' | 'engagement' | 'news';
+export type MailBlock = 'off' | 'disabled' | 'stopped' | 'opted_out' | 'no_consent' | 'paid_plan' | 'no_report' | 'failed' | 'done';
+
+export interface Mailing {
+  id: MailingId;
+  subscribed: number;
+  total: number;
+  enabled: boolean;
+  /** No letters of it yet. */
+  soon: boolean;
+}
+
+export interface MailingPage {
+  rows: { parentId: number; email: string; lang: string; plan: string | null; block: MailBlock | null; existing: boolean; lastAt: string | null }[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export type EngagementStep = 'day_0' | 'day_1' | 'day_3' | 'day_7';
+export type EngagementAction = 'start' | 'stop' | 'resume' | 'send';
+
+/** An account's letters and the engagement programme's state. */
+export interface Timeline {
+  programme: boolean;
+  timeZone: string;
+  consent: { at: string | null; existing: boolean; needed: boolean };
+  startedAt: string | null;
+  stoppedAt: string | null;
+  letters: { id: number; kind: MailKind; step: EngagementStep | null; subject: string; status: MailStatus; error: string | null; createdAt: string }[];
+  planned: { step: EngagementStep; at: string }[];
+  block: MailBlock | null;
+  code: { code: string; until: string | null; active: boolean } | null;
 }
 
 export interface MailLetter {
@@ -1244,8 +1318,33 @@ export const adminMailApi = {
   overview(adminKey: string) {
     return request<AdminMailOverview>('/api/admin/mail', { adminKey });
   },
+  /** How many received letters are unread — the side panel's badge. */
   threads(adminKey: string) {
-    return request<{ threads: MailThread[]; unread: number }>('/api/admin/mail?part=threads', { adminKey });
+    return request<{ unread: number }>('/api/admin/mail?part=threads', { adminKey });
+  },
+  log(adminKey: string, filter: MailLogFilter) {
+    const query = new URLSearchParams({ part: 'log', ...filter, page: String(filter.page) });
+    return request<MailLogPage>(`/api/admin/mail?${query}`, { adminKey });
+  },
+  mailings(adminKey: string) {
+    return request<{ mailings: Mailing[] }>('/api/admin/mailings', { adminKey });
+  },
+  mailing(adminKey: string, id: MailingId, filter: { who: string; subscribed: string; page: number }) {
+    const query = new URLSearchParams({ id, who: filter.who, page: String(filter.page) });
+    if (filter.subscribed) query.set('subscribed', filter.subscribed);
+    return request<MailingPage>(`/api/admin/mailings?${query}`, { adminKey });
+  },
+  engagement(adminKey: string) {
+    return request<{ enabled: boolean; since: string | null }>('/api/admin/engagement', { adminKey });
+  },
+  setEngagement(adminKey: string, enabled: boolean) {
+    return request<{ enabled: boolean; since: string | null }>('/api/admin/engagement', { method: 'PUT', adminKey, body: { enabled } });
+  },
+  timeline(adminKey: string, parentId: number) {
+    return request<Timeline>(`/api/admin/engagement?parentId=${parentId}`, { adminKey });
+  },
+  engage(adminKey: string, parentId: number, action: EngagementAction, step?: EngagementStep) {
+    return request<Timeline>('/api/admin/engagement', { method: 'POST', adminKey, body: step ? { parentId, action, step } : { parentId, action } });
   },
   conversation(adminKey: string, address: string) {
     return request<{ conversation: MailLetter[] }>(`/api/admin/mail?address=${encodeURIComponent(address)}`, { adminKey });

@@ -104,6 +104,33 @@ class PlanOfTest {
     assertEquals(Access.FAMILY, SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(giftMonths("active")), VIEW).access());
   }
 
+  private static Subscription freeMonths(String status) {
+    return ApiResource.GSON.fromJson(ApiResource.GSON.toJson(giftMonths(status)).replace("\"gift_months\"", "\"gift_free_months\""), Subscription.class);
+  }
+
+  @Test
+  void theOwnersFreeMonthsKeepThePlanUntilTheyAreOver() {
+    SubscriptionService.Plan plan = SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(freeMonths("trialing")), VIEW);
+    assertEquals(Access.FAMILY, plan.access(), "the plan they had, not Max");
+    assertEquals(GiftSource.FREE_MONTHS, plan.gift());
+    assertEquals(Instant.ofEpochSecond(TRIAL_END), plan.giftUntil());
+    SubscriptionService.Plan over = SubscriptionService.planOf(BillingMode.TEST, "cus_1", List.of(freeMonths("active")), VIEW);
+    assertEquals(Access.FAMILY, over.access());
+    assertNull(over.gift());
+    assertNull(over.giftUntil());
+  }
+
+  @Test
+  void theRemainderIsThePaidTimeAheadLessItsDiscount() {
+    String invoice = "{\"object\":\"invoice\",\"currency\":\"pln\",\"lines\":{\"object\":\"list\",\"data\":["
+        + "{\"amount\":1200,\"discount_amounts\":[{\"amount\":200}],\"period\":{\"start\":1000,\"end\":2000}},"
+        + "{\"amount\":500,\"period\":{\"start\":0,\"end\":1000}}]}}";
+    SubscriptionService.Remainder left = SubscriptionService.remainderOf(List.of(ApiResource.GSON.fromJson(invoice, com.stripe.model.Invoice.class)), Instant.ofEpochSecond(1250));
+    assertEquals(750, left.amount());
+    assertEquals("pln", left.currency());
+    assertEquals(0, SubscriptionService.remainderOf(List.of(), Instant.now()).amount());
+  }
+
   /** The four plans' products beside the two before them — as they stand while subscriptions move. */
   private static final Catalog.View FOUR = Catalog.build(
       List.of(

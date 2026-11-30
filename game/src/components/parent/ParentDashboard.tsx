@@ -46,6 +46,7 @@ import { TaskQuality } from './TaskQuality';
 import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
 import { FirstChildWizard } from './FirstChildWizard';
+import { MailConsentBar } from './MailConsentBar';
 import { CabinetFooter } from './FamilyData';
 import { AccountSettingsModal } from './AccountSettingsModal';
 import { InfoTip, TitleWithInfo } from '@/components/ui/InfoTip';
@@ -448,6 +449,7 @@ export function ParentDashboard() {
 
       {/* No child yet: the window that tells how to make one (after the plan, when one must be chosen). */}
       <FirstChildWizard onCreate={() => setAddSignal((n) => n + 1)} />
+      <MailConsentBar />
 
       {/* A new profile is saved on the server when it is made: the dashboard's «unsaved» mark starts from there. */}
       <ChildManager

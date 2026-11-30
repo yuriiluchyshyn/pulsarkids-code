@@ -1,0 +1,166 @@
+/* An unfolded account of `AccountsPage`: cards of «name — value» lines, then the children. */
+.detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 10px 0 6px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.card .title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 18px;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.facts dt {
+  color: var(--soft);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The buttons of a card stand along its lower edge, so those of neighbour cards are level. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.foot + .foot {
+  margin-top: 0;
+}
+
+.foot p {
+  margin: 0;
+}
+
+.pick {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.pick select {
+  flex: 1;
+  min-width: 0;
+}
+
+.missing {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ---- Children ---- */
+.child + .child {
+  border-top: 1px solid var(--line);
+}
+
+.childHead {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.2fr) minmax(0, 5fr) auto;
+  align-items: center;
+  gap: 10px 18px;
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.child:first-of-type .childHead {
+  padding-top: 0;
+}
+
+.child:last-child > .childHead:last-child {
+  padding-bottom: 0;
+}
+
+.childName,
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.childName strong,
+.nick {
+  overflow-wrap: anywhere;
+}
+
+.nick,
+.statName {
+  color: var(--soft);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 10px 14px;
+  font-size: 0.9rem;
+}
+
+.caret {
+  display: grid;
+  color: var(--soft);
+}
+
+.caretOpen {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 1000px) {
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .childHead {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .stats {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

@@ -378,47 +378,6 @@
 }
 
 /* ---- Children ---- */
-.child {
-  border-top: 1px solid var(--line);
-}
-
-.childHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  width: 100%;
-  padding: 12px 0;
-  border: none;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.childName {
-  font-weight: 700;
-}
-
-.nick {
-  color: var(--soft);
-  font-weight: 500;
-}
-
-.childStats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-right: auto;
-  color: var(--soft);
-  font-size: 0.88rem;
-}
-
-.caret {
-  color: var(--soft);
-}
-
 .progress {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -1055,6 +1014,14 @@
   cursor: pointer;
 }
 
+.plainTh {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--soft);
+}
+
 .sortBtn:hover,
 .dataTable th[aria-sort='ascending'] .sortBtn,
 .dataTable th[aria-sort='descending'] .sortBtn {
@@ -1124,7 +1091,7 @@
 }
 
 
-/* ---- /admin/availability: rules in rows, games in folding groups ---- */
+/* ---- What is offered where: rules in rows, the conditions of one game ---- */
 .ruleRow {
   display: flex;
   align-items: flex-start;
@@ -1159,39 +1126,11 @@
   max-width: 320px;
 }
 
-.itemGroup {
-  margin-top: 8px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-}
-
-.itemGroup > summary {
-  padding: 12px 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .itemRow {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 170px 170px;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: 8px 10px;
-  padding: 8px 14px;
-  border-top: 1px solid var(--line);
-}
-
-.itemRowHead {
-  background: var(--sunk);
-}
-
-.itemName {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  gap: 10px;
 }
 
 .itemWhere {
@@ -1199,36 +1138,7 @@
   padding: 2px 0 6px;
 }
 
-/* A set of games (a language) inside a galaxy: a head, then its games indented. */
-.itemSet + .itemSet {
-  margin-top: 10px;
-}
-
-.itemSetHead {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 10px 14px;
-  border-top: 1px solid var(--line);
-  background: var(--brand-tint);
-  font-weight: 800;
-}
-
-.itemSet .itemRow {
-  margin-left: 14px;
-  padding-left: 16px;
-  border-left: 3px solid var(--brand-line);
-}
-
 @media (max-width: 640px) {
-  .itemRow {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .itemName {
-    grid-column: 1 / -1;
-  }
-
   .ruleRow {
     flex-direction: column;
   }
@@ -1327,20 +1237,20 @@
   cursor: pointer;
 }
 
+.foldBtn svg {
+  display: block;
+  margin: auto;
+  transform: rotate(-90deg);
+}
+
+.foldBtn[aria-expanded='true'] svg {
+  transform: none;
+}
+
 .dataTable .detailRow td {
-  padding: 4px 16px 12px 40px;
+  padding: 4px 16px 12px;
   background: var(--sunk);
   white-space: normal;
-}
-
-.accountDetail > .meta,
-.accountDetail > .warn {
-  margin: 8px 0;
-  overflow-wrap: anywhere;
-}
-
-.accountDetail .child:first-of-type {
-  border-top: none;
 }
 
 .accountCell {
@@ -1390,7 +1300,7 @@
   color: var(--soft);
 }
 
-.iconBtnOff span {
+.iconBtnOff svg {
   opacity: 0.45;
 }
 
@@ -1784,7 +1694,7 @@
 }
 
 /* A narrow screen keeps the account, its activity and the buttons; the rest moves under the address. */
-@media (max-width: 900px) {
+@media (max-width: 1280px) {
   .fitTable .hideNarrow {
     display: none;
   }
@@ -2021,30 +1931,14 @@
   font-weight: 700;
 }
 
-.itemGroup > summary > span,
 .page h2 > span {
   margin-right: 0;
-}
-
-.itemGroup > summary > span {
-  margin-left: 8px;
 }
 
 .nowList {
   margin: 10px 0 0;
   padding-left: 18px;
   line-height: 1.7;
-}
-
-.planPick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.shell .planPick select {
-  width: auto;
 }
 
 .page .editor > h2,

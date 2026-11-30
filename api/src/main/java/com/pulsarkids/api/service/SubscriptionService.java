@@ -134,6 +134,12 @@ public class SubscriptionService implements PlanPerks {
   static final String PAUSED = "paused";
   /** On the owner's «Безкоштовно 2 місяці»: how many months were given. */
   static final String META_GIFT_MONTHS = "gift_months";
+  /**
+   * The owner's free months of the plan the family has (`giveMonths`): how many, and until when what the family itself
+   * paid for (or its own trial) lasted — ISO. They hold while the subscription is in the trial the gift made of them.
+   */
+  static final String META_FREE_MONTHS = "gift_free_months";
+  static final String META_FREE_FROM = "gift_free_from";
   /** A subscription that charges no more, or never began. */
   private static final Set<String> ENDED = Set.of("canceled", "incomplete_expired", "incomplete");
   private static final String EXPAND_LIST_PROMO_COUPON = "data.promotion.coupon";
@@ -419,6 +425,12 @@ public class SubscriptionService implements PlanPerks {
       gift = GiftSource.MONTHS;
       giftUntil = trialEnd;
     }
+    // The owner's free months: the plan is the same, its next payment is later.
+    Discounted discounted = gift == null ? discountedOf(current, period, trialEnd, end) : null;
+    if (giftUntil == null && freeMonths(current)) {
+      gift = GiftSource.FREE_MONTHS;
+      giftUntil = trialEnd;
+    }
     Access access = !GIVING.contains(current.getStatus()) ? Access.FREE
         : forever || gift == GiftSource.MONTHS ? Access.MAX
         : currentTier == PlanTier.BASIC ? Access.BASIC : Access.FAMILY;
@@ -427,7 +439,7 @@ public class SubscriptionService implements PlanPerks {
         current.getStatus(), trialEnd, end, cancelling, gift, giftCode, meta.containsKey(META_RETENTION),
         cancelling ? Wire.of(AfterCancel.class, meta.get(META_AFTER_CANCEL)) : null, cancelling ? idsOf(meta.get(META_REMOVE_CHILDREN)) : List.of(),
         current.getStartDate() == null ? null : Instant.ofEpochSecond(current.getStartDate()), giftUntil, byOwner,
-        gift == null ? discountedOf(current, period, trialEnd, end) : null, nextOf(current, view));
+        discounted, nextOf(current, view));
   }
 
   /** The lower plan this subscription goes down to: the phase of its schedule still ahead; null — it stays as it is. */
@@ -480,6 +492,11 @@ public class SubscriptionService implements PlanPerks {
   /** A subscription the owner gave as «Безкоштовно 2 місяці» (`META_GIFT_MONTHS` in its metadata). */
   static boolean giftMonths(Subscription subscription) {
     return subscription.getMetadata() != null && subscription.getMetadata().get(META_GIFT_MONTHS) != null;
+  }
+
+  /** The owner's free months last now: their trial is on. */
+  static boolean freeMonths(Subscription subscription) {
+    return TRIALING.equals(subscription.getStatus()) && subscription.getMetadata() != null && subscription.getMetadata().get(META_FREE_MONTHS) != null;
   }
 
   /** The ids written in `META_REMOVE_CHILDREN`, comma-separated. */
@@ -767,6 +784,8 @@ public class SubscriptionService implements PlanPerks {
                 Fields.AT, Json.iso(plan.next().at()),
                 Fields.CHILDREN_TO_REMOVE, plan.next().childrenToRemove()),
             Fields.STARTED_AT, Json.iso(plan.startedAt()),
+            // The owner's free months: until when nothing is charged; null — none.
+            Fields.GIFT_UNTIL, Json.iso(plan.giftUntil()),
             // The last moment of the right of withdrawal (14 days from the start), while it lasts; null — none (gift, over).
             Fields.WITHDRAW_UNTIL, Json.iso(withdrawUntil(plan)),
             Fields.RETENTION_TAKEN, plan.retentionTaken(),
@@ -831,6 +850,51 @@ public class SubscriptionService implements PlanPerks {
   /** Stripe's invoices and receipts follow the language the parent pays in now, not the one of the first payment. */
   private void speak(BillingMode mode, String customerId, Lang lang) throws StripeException {
     billing.client(mode).v1().customers().update(customerId, CustomerUpdateParams.builder().addPreferredLocale(lang.wire()).build());
+  }
+
+  /** The account's customer in the Stripe the paid mode uses, made when it has none; null — no such account. */
+  String customerFor(int parentId, Lang lang) throws StripeException {
+    String email = tx.execute((status) -> parents.findById(parentId).map(Parent::getEmail).orElse(null));
+    return email == null ? null : ensureCustomer(parentId, email, lang, billing.mode());
+  }
+
+  /** Whether the account is on the free plan for sure: Stripe out of reach is «no». */
+  boolean onFree(int parentId) {
+    try {
+      Access access = read(parentId).access();
+      return access == Access.FREE || access == Access.NONE;
+    } catch (StripeException err) {
+      log.error("[billing] plan of account {} not read: {}", parentId, err.getMessage());
+      return false;
+    }
+  }
+
+  /** Why a personal code (the engagement letter's) cannot be taken by this customer for this period; null — it can, or it is not personal. */
+  private ApiError refusalOf(PromotionCode code, String customer, BillingPeriod period) {
+    String meant = code.getMetadata() == null ? null : code.getMetadata().get(EngagementPerksService.META_PERSONAL);
+    if (code.getCustomer() != null && !code.getCustomer().equals(customer)) return ApiError.PROMO_OTHER_ACCOUNT;
+    if (meant == null) return null;
+    if (showcase.active().campaign() != null) return ApiError.PROMO_CAMPAIGN;
+    return period != null && !meant.equals(period.wire()) ? ApiError.PROMO_YEAR_ONLY : null;
+  }
+
+  /** A code typed at the payment: what it takes off, or a refusal that says why. */
+  public Map<String, Object> checkCode(int parentId, String text, BillingPeriod period) {
+    BillingMode mode = billing.mode();
+    try {
+      PromotionCode code = findCode(mode, text);
+      if (code == null) {
+        boolean known = text != null && !text.isBlank() && billing.configured(mode) && !billing.client(mode).v1().promotionCodes()
+            .list(PromotionCodeListParams.builder().setCode(text.strip()).setLimit(1L).build()).getData().isEmpty();
+        throw new HttpError(known ? ApiError.PROMO_EXPIRED : ApiError.PROMO_NOT_FOUND);
+      }
+      ApiError refusal = refusalOf(code, customerOf(parentId, mode), period);
+      if (refusal != null) throw new HttpError(refusal);
+      return Json.map(Fields.CODE, code.getCode(), Fields.PERCENT, couponOf(code).getPercentOff());
+    } catch (StripeException err) {
+      log.error("[billing] code not checked: {}", err.getMessage());
+      throw new HttpError(ApiError.BILLING_UNREACHABLE);
+    }
   }
 
   /** An active promotion code of Stripe by its text, with its coupon — or null for one Stripe has not, or has spent. */
@@ -978,6 +1042,9 @@ public class SubscriptionService implements PlanPerks {
     }
     PromotionCode code = promo == null || promo.isBlank() ? null : findCode(mode, promo);
     if (given && code == null) throw new HttpError(ApiError.OFFER_INACTIVE);
+    ApiError refusal = code == null ? null : refusalOf(code, customer, order.period());
+    if (refusal != null && given) throw new HttpError(refusal);
+    if (refusal != null) code = null;
     boolean fullDiscount = false;
     // A family that pays already begins no trial.
     Integer trialDays = upgrade ? null : order.trialDays();
@@ -1076,6 +1143,7 @@ public class SubscriptionService implements PlanPerks {
       // A paid plan replaced by another: what is left of it goes to the customer's balance, for its next invoice.
       boolean paid = paidItem(other, billing.catalog(mode)) != null && ACTIVE.equals(other.getStatus());
       if (paid) cancelToBalance(mode, other.getId());
+      else if (freeMonths(other)) cancelGifted(mode, other);
       else billing.client(mode).v1().subscriptions().cancel(other.getId());
       log.info("[billing] subscription {} of customer {} ended: {} replaces it", other.getId(), customerId, keep);
     }
@@ -1092,6 +1160,60 @@ public class SubscriptionService implements PlanPerks {
     for (Invoice invoice : client.v1().invoices().list(InvoiceListParams.builder().setSubscription(subscriptionId).setStatus(InvoiceListParams.Status.DRAFT).build()).getData()) {
       client.v1().invoices().finalizeInvoice(invoice.getId());
     }
+  }
+
+  /**
+   * A subscription in the owner's free months ends now. For Stripe it is in a trial, so nothing is left of it; what the
+   * family paid for days still ahead, before the gift began, is put on its balance here.
+   */
+  private void cancelGifted(BillingMode mode, Subscription subscription) throws StripeException {
+    var client = billing.client(mode);
+    Remainder left = remainderOf(client.v1().invoices().list(InvoiceListParams.builder()
+        .setSubscription(subscription.getId()).setStatus(InvoiceListParams.Status.PAID).setLimit(SUBSCRIPTIONS_READ).build()).getData(), Instant.now());
+    if (left.amount() > 0) credit(mode, subscription, left);
+    client.v1().subscriptions().cancel(subscription.getId());
+  }
+
+  /** Once per subscription: two events of one change, or a try again, must not credit it twice. */
+  private void credit(BillingMode mode, Subscription subscription, Remainder left) throws StripeException {
+    try {
+      billing.client(mode).v1().customers().balanceTransactions().create(subscription.getCustomer(), com.stripe.param.CustomerBalanceTransactionCreateParams.builder()
+          .setAmount(-left.amount())
+          .setCurrency(left.currency())
+          .setDescription("Unused paid time of " + subscription.getId())
+          .build(),
+          com.stripe.net.RequestOptions.builder().setIdempotencyKey(CREDIT_KEY + subscription.getId()).build());
+    } catch (com.stripe.exception.IdempotencyException err) {
+      return;
+    }
+    log.info("[billing] {} {} of {} put on the balance of {}", left.amount(), left.currency(), subscription.getId(), subscription.getCustomer());
+  }
+
+  private static final String CREDIT_KEY = "gift-remainder-";
+
+  /** What paid invoices still have ahead of a moment, in minor units. */
+  record Remainder(long amount, String currency) {}
+
+  static Remainder remainderOf(List<Invoice> paid, Instant now) {
+    double left = 0;
+    String currency = null;
+    for (Invoice invoice : paid) {
+      currency = invoice.getCurrency();
+      if (invoice.getLines() == null) continue;
+      double ahead = 0;
+      for (InvoiceLineItem line : invoice.getLines().getData()) {
+        if (line.getPeriod() == null || line.getAmount() == null) continue;
+        long from = line.getPeriod().getStart();
+        long to = line.getPeriod().getEnd();
+        if (to <= from || to <= now.getEpochSecond()) continue;
+        long cost = line.getAmount();
+        if (line.getDiscountAmounts() != null) for (InvoiceLineItem.DiscountAmount off : line.getDiscountAmounts()) cost -= off.getAmount() == null ? 0 : off.getAmount();
+        if (line.getTaxes() != null) for (InvoiceLineItem.Tax tax : line.getTaxes()) if ("exclusive".equals(tax.getTaxBehavior()) && tax.getAmount() != null) cost += tax.getAmount();
+        ahead += cost * Math.min(1, (double) (to - now.getEpochSecond()) / (to - from));
+      }
+      left += Math.max(0, ahead);
+    }
+    return new Remainder((long) Math.floor(left), currency);
   }
 
   /** Change the paid plan: how many children, or the period. Stripe prorates. */
@@ -1410,6 +1532,9 @@ public class SubscriptionService implements PlanPerks {
     var client = billing.client();
     Instant now = Instant.now();
     long end = plan.periodEnd() == null ? now.getEpochSecond() : plan.periodEnd().getEpochSecond();
+    // Free months given by the owner are no part of what was paid for.
+    Subscription held = client.v1().subscriptions().retrieve(plan.subscriptionId());
+    if (freeMonths(held) && held.getMetadata().get(META_FREE_FROM) != null) end = Instant.parse(held.getMetadata().get(META_FREE_FROM)).getEpochSecond();
     long refunded = 0;
     String currency = null;
     for (Invoice invoice : client.v1().invoices().list(InvoiceListParams.builder()
@@ -1980,6 +2105,41 @@ public class SubscriptionService implements PlanPerks {
     endOthers(billing.mode(), made.getCustomer(), made.getId());
     log.info("[billing] the owner put account {} on {} ({})", parentId, tier.wire(), made.getId());
     return PlanSet.SET;
+  }
+
+  /** How many months the owner may give at once. */
+  private static final Set<Integer> GIFT_MONTHS = Set.of(1, 2);
+
+  /**
+   * The owner gives 1 or 2 free months of the plan the account pays for: they come after the time already paid for (or
+   * after its trial), and the next payment is that much later. A trial's end moved by Stripe — nothing is charged or
+   * prorated, the plan, the children and the discounts stay. Refused: no paid plan, one that ends or moves down, a
+   * renewal not paid, free months not over yet.
+   */
+  public void giveMonths(int parentId, int months) throws StripeException {
+    if (!GIFT_MONTHS.contains(months)) throw new HttpError(ApiError.INVALID_GIFT);
+    if (!Boolean.TRUE.equals(tx.execute((status) -> parents.existsById(parentId)))) throw new HttpError(ApiError.PARENT_NOT_FOUND);
+    BillingMode mode = billing.mode();
+    // Asked anew: the dates kept in memory may be of before a payment.
+    forget(customerOf(parentId, mode));
+    Plan plan = read(parentId);
+    // An unpaid renewal Stripe has given up on reads as the free plan already.
+    if (plan.status() != null && OVERDUE.contains(plan.status())) throw new HttpError(ApiError.GIFT_NOT_PAID);
+    if (!plan.paying() || plan.subscriptionId() == null) throw new HttpError(ApiError.GIFT_NO_PLAN);
+    if (plan.cancelAtPeriodEnd() || plan.next() != null) throw new HttpError(ApiError.GIFT_PLAN_ENDS);
+    if (plan.gift() == GiftSource.FREE_MONTHS) throw new HttpError(ApiError.GIFT_ALREADY);
+    Instant from = TRIALING.equals(plan.status()) && plan.trialEnd() != null ? plan.trialEnd() : plan.periodEnd();
+    if (from == null) throw new HttpError(ApiError.GIFT_NO_PLAN);
+    Instant until = from.atZone(java.time.ZoneOffset.UTC).plusMonths(months).toInstant();
+    billing.client(mode).v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder()
+        .setTrialEnd(until.getEpochSecond())
+        .setProrationBehavior(SubscriptionUpdateParams.ProrationBehavior.NONE)
+        .putMetadata(META_FREE_MONTHS, String.valueOf(months))
+        .putMetadata(META_FREE_FROM, from.toString())
+        .putMetadata(META_PARENT, String.valueOf(parentId))
+        .build());
+    forget(plan.customerId());
+    log.info("[billing] the owner gave account {} {} free month(s) of {}: paid next on {}", parentId, months, plan.access().wire(), until);
   }
 
   // ---------------------------------------------------------------------------

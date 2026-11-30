@@ -9,7 +9,9 @@ public enum GiftSource implements Wire {
   PROMO,
   FOUNDER,
   /** The owner's «Безкоштовно 2 місяці» from the admin panel: a Family in a trial of 2 months, with no card (2026-11-26). */
-  MONTHS;
+  MONTHS,
+  /** The owner's 1 or 2 free months of the plan the family already has: its next payment is put off (`SubscriptionService.giveMonths`). */
+  FREE_MONTHS;
 
   @Override
   public String wire() {

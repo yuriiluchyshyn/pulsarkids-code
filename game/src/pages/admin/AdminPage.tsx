@@ -26,7 +26,7 @@ import styles from './Admin.module.css';
  *   /admin/referrals «Запрошення»: every invitation of «Подарунки друзів» and where it is now
  *   /admin/mail      «Пошта»: every letter sent and received, as conversations per address, with answers; `…/outbox` — the queue
  *   /admin/reports   what is only read: where accounts come from (campaigns); `…/games` — the summary of every game
- *   /admin/settings  the trial game's length; `…/speech` — Google Speech keys; `…/availability` — what is offered where
+ *   /admin/settings  the trial game's length; `…/speech` — Google Speech keys; `…/plans` — the plans, what is offered where, the showcase
  *
  * The addresses these pages had while each was a section of its own
  * (`/admin/sources`, `/admin/games`, `/admin/speech`, `/admin/availability`)
@@ -104,7 +104,7 @@ export function AdminPage() {
         <Route path="sources" element={<Navigate to="/admin/reports" replace />} />
         <Route path="games" element={<Navigate to="/admin/reports/games" replace />} />
         <Route path="speech" element={<Navigate to="/admin/settings/speech" replace />} />
-        <Route path="availability" element={<Navigate to="/admin/settings/availability" replace />} />
+        <Route path="availability" element={<Navigate to="/admin/settings/plans?tab=games" replace />} />
       </Routes>
     </AdminShell>
   );

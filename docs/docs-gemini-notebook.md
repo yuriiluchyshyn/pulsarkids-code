@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `e0bdb1d08098` · Оновлено: 2026-11-30 16:26 UTC.
+- Версія вмісту: `8d767bdc489c` · Оновлено: 2026-11-30 19:26 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -90,7 +90,7 @@
 - `docs/architecture/code-guide/admin-area.md` — **Admin area (src/pages/admin/AdminPage.tsx, src/pages/admin/, api/admin/)**: /admin/ is lazy-loaded and not mounted on the child's portal (/play). Every section is drawn inside AdminShell.tsx: a panel on the left lists the…
 - `docs/architecture/code-guide/analytics.md` — **Analytics**: Page views are counted by GA4 alone (below); Vercel Web Analytics went with Vercel (20 November 2026).
 - `docs/architecture/code-guide/api.md` — **API (api/)**: One Spring Boot service (Java 21) and the only API implementation. It is deployed apart from the game — a long-running java -jar service on the…
-- `docs/architecture/code-guide/availability.md` — **What is offered where (Availability.java, src/core/app/availability.ts,…**: The owner decides, per country, which languages and which games there are. The rules are ONE setting (wksettings, key availability), edited whole on…
+- `docs/architecture/code-guide/availability.md` — **What is offered where (Availability.java, src/core/app/availability.ts,…**: The owner decides, per country, which languages and which games there are. The rules are ONE setting (wksettings, key availability), edited on…
 - `docs/architecture/code-guide/childs-world.md` — **The child's world (src/core/child/world, /world)**: «Мій світ» replaced the old single "dream build". world.ts holds the rules (pure, tested):
 - `docs/architecture/code-guide/content-rules.md` — **Content rules (non-negotiable) — повний текст**: Money is never «гривня» in the code of a game. The parent chooses the currency (settings.currency: euro, dollar, pound, złoty, hryvnia) — and until…
 - `docs/architecture/code-guide/conventions.md` — **Conventions — повний текст**: The parents' pages (texts, the two buttons, drop-downs, switches): ../game-code-implementation/cabinet-ui.md.
@@ -154,10 +154,13 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 18 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 21 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
+- `docs/specs/features/admin-gift.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/admin-mailings.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/engagement-letters.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/first-child-wizard.feature` — **language: uk**: Як батьки, які щойно увійшли
 - `docs/specs/features/founders.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/four-plans.feature` — **language: uk**: Як власник Pulsar Kids
@@ -175,7 +178,7 @@
 - `docs/specs/features/trial-after-signup.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
-### 11. Тест-кейси — 36 · ч. 3
+### 11. Тест-кейси — 37 · ч. 3
 
 - `docs/test-cases/README.md` — **Тест-кейси Pulsar Kids**: Сценарії перевірки поведінки застосунку в Markdown. Зараз їх проходять вручну; з 2026-11-23 вони лежать у docs/test-cases/ разом з усією…
 - `docs/test-cases/api/state.md` — **Збереження стану й одна гра дитини за раз**: Область: api
@@ -191,6 +194,7 @@
 - `docs/test-cases/parents/ad-click-attribution.md` — **Реєстрація з реклами Meta зараховується рекламі**: Область: parents
 - `docs/test-cases/parents/billing.md` — **Оплата підписки (Stripe, тестовий режим)**: Область: parents
 - `docs/test-cases/parents/cabinet.md` — **Кабінет батьків — вигляд і секції**: Область: parents
+- `docs/test-cases/parents/engagement-letters.md` — **Програма залучення й особистий код**: Область: parents
 - `docs/test-cases/parents/funnel-events.md` — **Події воронки продажів у GA4 і Meta**: Область: parents
 - `docs/test-cases/parents/login-language.md` — **Мова входу і листів Auth0**: Область: parents
 - `docs/test-cases/parents/mail.md` — **Розсилка — щотижневий дайджест і підписки**: Область: parents
@@ -2238,6 +2242,18 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 
 Один лист на акаунт за вечір (19:00–20:00 за часом батьків), `MailKind.LOCKED_GAMES`, вимикач `blurred_game_emails` (увімкнено за замовчуванням). Правила — [`plans.md`](plans.md), «Закрита гра». Лист — шаблон Resend `locked-games-uk|en|pl` (джерело `scripts/resend/locked-games.<мова>.html`, у Resend кладе `scripts/resend-templates.mjs --apply`). API заповнює лише список ігор і посилання; шле одразу, без черги. Поки шаблонів у Resend немає, лист не йде, а лічильники чекають.
 
+#### Програма залучення
+
+Чотири вечірні листи родині на Безкоштовному: дні 0, 1, 3, 7. Специфікація — `docs/specs/features/engagement-letters.feature`.
+
+- **Правила** без Spring — `mail/core/Engagement`: кому, коли, часовий пояс, згода. **Служба** — `mail/service/EngagementService`, прохід кожні 5 хв (`MailScheduler`, лише `MAIL_SENDING=on`).
+- **Що надіслано** — журнал `wk_mail_log` (`MailKind.ENGAGEMENT_0/1/3/7`), окремої таблиці немає. **Вимикач для всіх** — рядок `engagement` у `wk_settings` (`{ enabled, since }`), типово вимкнено. **Акаунт** — `wk_parents.funnel_started_at` (власник розпочав з початку: давніші листи не рахуються), `funnel_stopped_at`, `offer_consent_at`.
+- **Розклад:** 18:00–20:30 за часом родини; перший лист — не раніше ніж за 3 год після реєстрації; далі через 1, 2 і 4 дні після попереднього. Акаунт, що вже був, коли програму ввімкнули, чекає наступного вечора. Відмову Resend пробуємо три вечори, потім — лише «Переслати».
+- **Згода:** без неї листи йдуть лише в Україну й США; решта країн і невідома — після «Так» (`MailConsentBar` у кабінеті, двічі найбільше; або перемикач «Розсилки»). Акаунти до 2026-12-01 отримують листи за рішенням власника: згоди їм не записуємо, в адмінці — «наявний акаунт». «Ні» і відписка стирають згоду.
+- **Плани, числа, коди** — `core/EngagementPerks` (відповідає `service/EngagementPerksService`). Немає каталогу чи коду — лист чекає наступного проходу. Особистий код — [`promo-codes.md`](promo-codes.md).
+- **Лист** — шаблон Resend `engagement-uk|en|pl` (`scripts/resend/engagement.<мова>.html`); слова — `mail.engagement.*`. Вечір із листом залучення забирає місце в листа про закриті ігри.
+- **Адмінка:** «Акаунти» → акаунт → «Листи» (таймлайн, розпочати / зупинити / продовжити / надіслати зараз / переслати), «Налаштування» → «Програма залучення», «Пошта» → «Розсилки». API — `AdminMailingsController`.
+
 #### Підписки й відписка
 
 - `wk_parents.digest_emails`, `marketing_emails` (новини: нові ігри, тематичні планети), `offer_emails` (поради батькам і спеціальні пропозиції — окремий перемикач з 2026-11-25, `MailKind.OFFERS`) — усі `true` за замовчуванням, і для старих акаунтів теж (рішення власника 2026-11-20: реальних акаунтів, яких це зачепило б, немає). «Відписатися від усього» в листі вимикає всі три.
@@ -2253,6 +2269,8 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 | `POST /api/mail/unsubscribe?t=&kind=` | поштовий клієнт | вимкнути цей вид листів |
 | `POST /api/mail/unsubscribe?e=&s=` | поштовий клієнт або сторінка `/parent/mail?e=&s=` | адреса, що не є акаунтом (запрошена родина), більше не отримує листів (`wk_mail_suppressed`) |
 | `POST /api/mail/inbound` | Resend (підпис Svix) | вхідний лист → журнал |
+| `GET /api/admin/mail?part=log` | `x-admin-key` | журнал за типом, днями, отримувачем, сторінки по 50 (`MailLog`) |
+| `GET /api/admin/mailings`, `GET/PUT/POST /api/admin/engagement` | `x-admin-key` | розсилки й підписані; програма залучення |
 | `GET/POST /api/admin/mail` | `x-admin-key` | черга (`GET`), розмови (`?part=threads`), розмова (`?address=`); `preview`, `retry`, `answer` (відповідь із `hello@`), `read` |
 
 Адмінка: «📬 Пошта» → «📤 Черга» (`MailOutboxPage`).
@@ -2751,6 +2769,16 @@ WonderKids/                         (не git — робоча папка: се�
 
 `/admin/settings/plans` (`PlansPage`, `plansDraft.ts`; API `/api/admin/plans-config`): видимість і вітрина, фічі, ігри. Зберігається лише те, що змінилося. «Акаунти» → «Змінити план»: Безкоштовний або Максимальний; родину, що платить, — лише з підтвердженням, що її попереджено (`paid_subscription_requires_notice`).
 
+#### Безкоштовні місяці від власника
+
+«Акаунти» → акаунт → «Подарувати безкоштовно» — 1 або 2 місяці плану, який родина має (`docs/specs/features/admin-gift.feature`, `SubscriptionService.giveMonths`, `PUT /api/admin/users { giftMonths }`). Лише Базовий і Сімейний, що платитимуть далі: 409 `gift_no_plan`, `gift_plan_ends`, `gift_not_paid`, `gift_already`.
+
+- **У Stripe** переноситься `trial_end` тієї самої підписки: кінець оплаченого (чи пробного) часу + N календарних місяців, `proration_behavior: none`. У metadata — `gift_free_months` і `gift_free_from` (кінець того, що родина має сама). Подарунок діє, поки підписка `trialing` (`GiftSource.FREE_MONTHS`, `plan.giftUntil`). Купонів, нових цін і даних у базі немає. Лист Stripe про кінець пробного періоду прийде й тут.
+- **Батькам** це «Безкоштовно до …» і наступна оплата, без слів «пробний період» і «подарунок».
+- **Базовий → Сімейний** під час подарунка: для Stripe це пробний період без залишку, тож невикористане з оплачених рахунків кладе на баланс `cancelGifted`; подаровані місяці згорають.
+- **Відмова за 14 днів** рахує повернення до `gift_free_from`; **скасування** — план діє до кінця подарунка; **нова дитина** до кінця подарунка безкоштовна.
+- Стара позначка `gift_months` («Безкоштовно 2 місяці», прибрано 2026-11-29) — інше: лише для підписок, даних раніше.
+
 #### Зміна платного плану
 
 Базовий → Сімейний: нова оплата без пробного періоду; Базовий закінчується одразу, залишок Stripe кладе на баланс клієнта й знімає з наступного рахунку (`cancelToBalance` закриває рахунок залишку одразу). Сімейний → Базовий: лише коли Сімейний закінчиться.
@@ -2910,6 +2938,14 @@ Dev — те саме на `dev.pulsarkids.com`. На машині розроб�
 - **Кабінет** → «Налаштування акаунта» → «Промокод» (`POST /api/promo { code }`) — те саме для вже створеного акаунта.
 - **Оплата** сама підставляє партнерський код, якщо посилання не несе свого `?offer=`.
 - Код, якого Stripe не має, або вичерпаний чи вимкнений, ніколи не заважає зареєструватися.
+
+#### Особистий код із листа залучення
+
+`PK-XXXXXX`, −20 % на перший рік Сімейного. Робить сам сервер (`service/EngagementPerksService`) на тій стороні Stripe, якою йде оплата, і в live теж — виняток із правила «лише через `stripe-promote`» (власник, 2026-11-30). Купон `ENGAGEMENT_YEAR_20` (`once`) переноситься звичайним шляхом. У коді: `customer` — лише ця родина, `max_redemptions = 1`, `expires_at` — кінець дня 3, metadata `engagement_period = year`. Мітки `app` немає навмисно: `stripe-promote.mjs` такі коди не переносить.
+
+- Посилання з листа: `/parent-login?plan=family&period=year&offer=PK-…` (механізм `?offer=`).
+- «Маєте промокод?» на екрані оплати (`CheckoutStep`): `POST /api/billing/promo { code, period }`; код починає нову сесію оплати. Відмови: `promo_not_found`, `promo_expired`, `promo_other_account`, `promo_campaign`, `promo_year_only` — ті самі перевірки сервер робить і в `POST /api/billing/checkout`.
+- Місячний Сімейний лишається зі своєю знижкою −30 % на перший місяць без коду.
 
 #### Хто з чим прийшов
 
@@ -3378,7 +3414,7 @@ Stripe приймає одну знижку на сесію, тому промо
 
 ### Оплата: Stripe, сторінка цін, підписка
 
-> **З 2026-11-29 планів чотири** — [`../plans.md`](../plans.md) (він головніший там, де нижче ще сказано «Basic» про безкоштовний план чи «подарунок»): Basic нижче = `free`, подарунок 100 % назавжди = `max`, після скасування завжди `free`, вибору плану під час другого входу й «Безкоштовно 2 місяці» немає.
+> **З 2026-11-29 планів чотири** — [`../plans.md`](../plans.md) (він головніший там, де нижче ще сказано «Basic» про безкоштовний план чи «подарунок»): Basic нижче = `free`, подарунок 100 % назавжди = `max`, після скасування завжди `free`, вибору плану під час другого входу й старого «Безкоштовно 2 місяці» немає; 1–2 безкоштовні місяці поточного плану від власника — у `../plans.md`.
 
 Специфікація — `../../docs/product/Специфікація_ Paywall, Прайсинг, Stripe Native & Java Backend.md`.
 
@@ -3543,7 +3579,7 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 
 #### Знижка на старт: перший місяць −30 %
 
-- **Що:** нова **місячна** підписка Family починається з купона `FIRST_MONTH_30` (−30 %, `repeating`, 1 місяць). Купон рахує місяць від старту підписки, тож після 7-денного тріалу знижка лягає на перше місячне списання, а друге вже повне. Купон `once` не годиться: він згорів би на нульовому рахунку тріалу.
+- **Що:** нова **місячна** підписка Family починається з купона `FIRST_MONTH_30` (−30 %, `repeating`, 1 місяць). Купон рахує місяць від старту підписки, тож після 7-денного тріалу знижка лягає на перше місячне списання, а друге вже повне. Купон `once` теж лягає на перше справжнє списання, а не на нульовий рахунок тріалу (перевірено тестовим годинником у пісочниці 2026-11-30: рік і місяць із 7-денним тріалом).
 - **Де задано:** metadata продукту Family `intro_coupon_month = FIRST_MONTH_30` (для річного було б `intro_coupon_year`). API читає купон зі Stripe разом із каталогом (`BillingService.readCatalog` → `Catalog.Coupon`). Недійсний чи видалений купон не застосовується й не показується.
 - **Як вимкнути чи змінити:** прибрати ключ `intro_coupon_month` у metadata продукту або вказати інший купон. За ≤ 5 хвилин сайт і гра це підхоплять. Вимкнути період цілком або на час акції замінити знижку акційною — в адмінці («🏷️ Вітрина та офери», див. «Акції: Black Friday»).
 - **Оформлення:** `SubscriptionService.checkout` кладе купон у `discounts` сесії, якщо промокоду немає. Stripe приймає одну знижку на сесію, тому промокод із посилання **замінює** знижку на старт. Поля для ручного промокоду при цьому немає (`intro: true` у відповіді, `CheckoutStep` його ховає), а рядок знижки підписано «Перший місяць −30%».
@@ -6516,16 +6552,17 @@ Without those variables parent login is by email only (no password), and with th
 **The look**: a light panel — white cards, calm blue, no decoration on settings — independent of the kids' themes. Every colour is a variable of the first block of `Admin.module.css` (`.shell, .gatePage`), which also sets what the shared parts need (`--text`, `--surface`, `--primary` for `InfoTip`, `Spinner`); a new page adds no colours of its own. Every page starts with `PageHead` (drawn icon from `AdminIcon.tsx`, title, numbers, buttons — shown while loading too); explanations are under «?»; a page of settings saves by `SaveBar`, which floats in the lower right corner only while something is not saved.
 
 - `/admin/settings/plans` — three tabs: **«Плани й фічі»** (a card per plan with where it is shown; the matrix right × plan), **«Ігри в планах»** (a matrix game × plan per galaxy) and **«Вітрина й акції»** (`ShowcasePage`: the three audiences are tabs, the look and the offers are plain rows «name — control», `SettingRow`; kept mounted, so its unsaved changes outlive the other tabs — a dot on the tab says they are there). Below 900 px a matrix shows one plan, chosen by the pills: never a scroll sideways.
-- `/admin` — **«Акаунти»**: every parent account as a row of a sortable table (the plan and, under the address, 🎟️ the code of the link it came by and 🎫 the partner's code — all read from Stripe: `billing.access|offer|promoCode`, `SubscriptionService.adminViews`; an unfolded row has «Відкрити в Auth0» and «Відкрити в Stripe», from `GET /api/admin/users?part=consoles&id=…` → `core/Consoles`) (`SortTable` with `detail`), with **who is here now** (column «Активність», counts «Грають зараз» / «Онлайн», a filter «лише онлайн»; the page asks again every 30 s while in sight): a child is *playing* while the game's heartbeats come (`last_heartbeat_at` within 90 s), an account is *online* while its game or cabinet loaded or saved its state within 5 minutes (`wk_parents.last_seen_at`, written by `GET|PUT /api/state` at most once a minute — `AccountService.markSeen`); otherwise the column says how long ago it was last seen and last played (`core/Activity`); a tap on a row unfolds it — where the account came from, its children and each child's progress per game — and the small buttons at the end of the row act on it: Google Speech on/off, the whole account on/off, delete. The table is `SortTable fit` (`table-layout: fixed`, widths per column, text wraps or is cut — **never a scroll sideways**; below 900 px the date, children, tasks and plan move under the address). **Deleting is a wizard** (🗑️ → `ErasureWizard.tsx`, `GET|POST /api/admin/erasure` — `AdminErasureController`, `AccountErasureService`): seven steps (`ErasureStep`) — Stripe's subscriptions (cancelled) and customers (deleted) on both sides, every Auth0 user of the address (Management API, `core/Auth0Users`, `AUTH0_MGMT_*` — an M2M app made by `scripts/auth0/mgmt-app.sh`), the journal of letters, the worksheets' list, the address in other families' invitations, and last the account with its children (the outbox and the digests cascade). Each step's state (`ErasureStatus` pending / done / failed / off, with Stripe's or Auth0's own words in `error`) is read afresh from the service, never stored, so a step is taken alone, again after a failure, or done by hand in the dashboard and checked again; «delete all» runs them in order and stops at the first failure («continue from step …»). The account step waits until the others are clean unless forced, and after it the wizard lists what is left to do by hand. `DELETE /api/admin/users` and the parent's own `DELETE /api/state` run every step in one go (`eraseAll`; a failure keeps the account, 502). Only the paid invoices stay (tax law). **A switched-off account** (`wk_parents.disabled`, `PUT /api/admin/users { parentId, enabled }`) keeps everything, but nobody signs in to it — parent or child — and its save answers 403 `account_disabled` (`AccountService.requireEnabled`), which ends a session opened earlier (`useRemoteSync` → `expire('account_disabled')`).
+- `/admin` — **«Акаунти»**: every parent account as a row of a sortable table (the plan and, under the address, 🎟️ the code of the link it came by and 🎫 the partner's code — all read from Stripe: `billing.access|offer|promoCode`, `SubscriptionService.adminViews`; an unfolded row is three cards — «Акаунт», «План», «Діти» (`AccountDetail.module.css`) — and has «Відкрити в Auth0» and «Відкрити в Stripe», from `GET /api/admin/users?part=consoles&id=…` → `core/Consoles`) (`SortTable` with `detail`), with **who is here now** (column «Активність», counts «Грають зараз» / «Онлайн», a filter «лише онлайн»; the page asks again every 30 s while in sight): a child is *playing* while the game's heartbeats come (`last_heartbeat_at` within 90 s), an account is *online* while its game or cabinet loaded or saved its state within 5 minutes (`wk_parents.last_seen_at`, written by `GET|PUT /api/state` at most once a minute — `AccountService.markSeen`); otherwise the column says how long ago it was last seen and last played (`core/Activity`); a tap on a row unfolds it — where the account came from, its children and each child's progress per game — and the small buttons at the end of the row act on it: Google Speech on/off, the whole account on/off, delete. The table is `SortTable fit` (`table-layout: fixed`, widths per column, text wraps or is cut — **never a scroll sideways**; below 1280 px the date, children, tasks and plan move under the address). **Deleting is a wizard** (🗑️ → `ErasureWizard.tsx`, `GET|POST /api/admin/erasure` — `AdminErasureController`, `AccountErasureService`): seven steps (`ErasureStep`) — Stripe's subscriptions (cancelled) and customers (deleted) on both sides, every Auth0 user of the address (Management API, `core/Auth0Users`, `AUTH0_MGMT_*` — an M2M app made by `scripts/auth0/mgmt-app.sh`), the journal of letters, the worksheets' list, the address in other families' invitations, and last the account with its children (the outbox and the digests cascade). Each step's state (`ErasureStatus` pending / done / failed / off, with Stripe's or Auth0's own words in `error`) is read afresh from the service, never stored, so a step is taken alone, again after a failure, or done by hand in the dashboard and checked again; «delete all» runs them in order and stops at the first failure («continue from step …»). The account step waits until the others are clean unless forced, and after it the wizard lists what is left to do by hand. `DELETE /api/admin/users` and the parent's own `DELETE /api/state` run every step in one go (`eraseAll`; a failure keeps the account, 502). Only the paid invoices stay (tax law). **A switched-off account** (`wk_parents.disabled`, `PUT /api/admin/users { parentId, enabled }`) keeps everything, but nobody signs in to it — parent or child — and its save answers 403 `account_disabled` (`AccountService.requireEnabled`), which ends a session opened earlier (`useRemoteSync` → `expire('account_disabled')`). «Подарувати безкоштовно» — 1 or 2 free months of a paid plan (`giftMonths.ts`, `SubscriptionService.giveMonths`; `../plans.md`).
+- An account's «Листи» (`EngagementTimeline.tsx`) and the switch for everyone in the main settings (`EngagementSwitch.tsx`): `docs/architecture/emails.md`, «Програма залучення».
 - `/admin/feedback` — **«Звернення»**: the letters from the site (below).
-- `/admin/mail` — **«📬 Пошта»** (`MailboxPage.tsx`, backend `mail/`): «💬 Листування» — every letter we sent (the journal `wk_mail_log`, written by `MailSender`) and every letter to `hello@` (Resend Inbound), as conversations per address, unread counted beside the section, an answer sent from `hello@`; `…/outbox` «📤 Черга» — the outbox of the digests (`/admin/reports/mail` redirects there).
+- `/admin/mail` — **«📬 Пошта»** (`MailboxPage.tsx`, backend `mail/`): «💬 Листування» — every letter we sent (the journal `wk_mail_log`, written by `MailSender`) and every letter to `hello@` (Resend Inbound), filtered by type, days and recipient, 50 a page, the filters in the address (`MailLog`); a letter opens its conversation, with an answer sent from `hello@`; unread counted beside the section; `…/mailings` «Розсилки» (`MailingsPage.tsx`) — the mailings and who is subscribed, read only; `…/outbox` «📤 Черга» — the outbox of the digests (`/admin/reports/mail` redirects there).
 - `/admin/referrals` — **«🎁 Запрошення»** (`ReferralsPage.tsx`, backend `referral/`): every invitation of «Подарунки друзів», its numbers and where it is now.
 - `/admin/leads` — **«📩 Аркуші: пошта»** (`LeadsPage.tsx`, `GET /api/admin/users?part=leads`): the addresses parents left on the site to print the worksheets, newest first, with a CSV download (`/admin/reports/leads` redirects here).
 - `/admin/links` — **«Посилання»**: everything about links in one place — making the owner's own links, the table of them with what each brought, the ready `utm_*` links for the channels, and the visits (see «Where accounts come from»).
 - **Offers and partners' codes are made in Stripe alone** (2026-11-24: the sections «Офери» and «Промокоди», their controllers and tables were removed; `/admin/offers` and `/admin/promocodes` redirect to `/admin`). A link `pulsarkids.com/parents/parent-login?offer=CODE` (or a partner's `?promo=CODE`; any portal or the site — kept on the device by `core/app/offer.ts` / `promo.ts` past Auth0) opens the paywall at the payment with the code applied (`PaywallGate` → `CheckoutStep`): a coupon 100 % off for ever makes a Family subscription of nothing in Stripe at once (`SubscriptionService.freeSubscription`); any other discount is shown in the payment's summary. **Stripe counts every use, never us** (`times_redeemed` / `max_redemptions`). The codes a family came with are written on its Stripe customer at sign-in (`signup_offer`, `signup_promo`). The owner's ten codes `FREE-…` are promotion codes of `FREE_100_FOREVER`, one family each.
 
 - `/admin/reports` — **«Звіти»**, what is only read: «Джерела» (accounts per channel · medium · campaign, counted in the browser from the accounts list) and `…/games` «Ігри» — a live summary of every game (kind, mechanics, path length, stars, tasks per level, how many different tasks overall and per step), computed in the browser from `moduleRegistry` — exact where a module implements `tasksAt` (all template modules), sampled from `generateTask` otherwise; nothing there is hand-maintained.
-- `/admin/settings` — **«Налаштування»**, kept in `wk_settings` and `wk_tts_keys`: «Основне» — **the paid mode** on/off (`paid_mode`, see «The page of prices») and the connection to Stripe (read-only, `GET /api/admin/billing`) — the trial game's length, its voice and the stress tester were removed from it on 2026-11-26 (no guest plays since 2026-11-24; the API still stores `demo_minutes` / `trial_speech`); `…/speech` — the Google Speech keys (add or edit, choose who each one serves — global or selected accounts —, test, delete, plus per-account switches); `…/availability` — what is offered in which country: languages, games, galaxies (see «What is offered where»).
+- `/admin/settings` — **«Налаштування»**, kept in `wk_settings` and `wk_tts_keys`: «Основне» — **the paid mode** on/off (`paid_mode`, see «The page of prices») and the connection to Stripe (read-only, `GET /api/admin/billing`) — the trial game's length, its voice and the stress tester were removed from it on 2026-11-26 (no guest plays since 2026-11-24; the API still stores `demo_minutes` / `trial_speech`); `…/speech` — the Google Speech keys (add or edit, choose who each one serves — global or selected accounts —, test, delete, plus per-account switches); `…/plans` — the plans, with the columns «Країни» and «Доступність» of every game and galaxy; the languages by country are in «Основне» (see «What is offered where»).
 
 It authenticates with a shared `ADMIN_KEY` env var sent as `x-admin-key` — deliberately not with parent tokens, because parent login is email-only.
 
@@ -6595,11 +6632,11 @@ Env vars of the backend: `DATABASE_URL`, `JWT_SECRET`, `ADMIN_KEY` (admin panel;
 
 ## 📄 docs/architecture/code-guide/availability.md
 
-### What is offered where (`Availability.java`, `src/core/app/availability.ts`, `/admin/settings/availability`)
+### What is offered where (`Availability.java`, `src/core/app/availability.ts`, `/admin/settings/plans`)
 
 > Перенесено з `CLAUDE.md` 2026-11-27 (розділ «What is offered where»). Оновлюй тут, не в `CLAUDE.md`.
 
-The owner decides, per country, which languages and which games there are. The rules are ONE setting (`wk_settings`, key `availability`), edited whole on `/admin/settings/availability`:
+The owner decides, per country, which languages and which games there are. The rules are ONE setting (`wk_settings`, key `availability`), edited on `/admin/settings/plans` and saved whole (the old `/admin/settings/availability` leads there). A game's and a galaxy's switch is the column «Доступність» of «Ігри в планах» (off — `hidden`, and the plans' columns of it are inactive, its counters leave it out); the gear beside it opens the conditions (soon, a day, places); the column «Країни» — the places, with the regions in its window (`availabilityParts.tsx`, `availabilityDraft.ts`); the languages by country are on `/admin/settings` («Основне»), saved by their own button:
 
 - `regions` — named groups of countries (ISO alpha-2 codes), so «North America» is said once. A **place** in a rule is a country (`US`) or a region (`@north-america`).
 - `langRules` — in these places only these languages are offered, with a list for the site and a list for the game (an empty list leaves that side alone). The first rule that names the visitor's place decides; no rule — every language.

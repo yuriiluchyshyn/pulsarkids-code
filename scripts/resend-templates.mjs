@@ -34,6 +34,12 @@ const TEMPLATES = [
     variables: ['INTRO', 'BODY', 'CABINET_URL', 'MANAGE_URL'],
   },
   {
+    name: 'engagement',
+    // The engagement programme's letters (`mail/service/EngagementService`); the subject is given with each letter.
+    subject: { uk: 'Pulsar Kids для вашої родини', en: 'Pulsar Kids for your family', pl: 'Pulsar Kids dla Państwa rodziny' },
+    variables: ['TITLE', 'BODY', 'OFFER', 'BUTTON', 'BUTTON_URL', 'MANAGE_URL'],
+  },
+  {
     name: 'locked-games',
     // The evening letter about closed games a child keeps touching (`mail/service/LockedGamesLetter`).
     subject: { uk: 'Ігри, які цікавлять вашу дитину', en: 'Games your child is interested in', pl: 'Gry, które interesują Twoje dziecko' },

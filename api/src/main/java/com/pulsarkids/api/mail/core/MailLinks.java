@@ -54,6 +54,12 @@ public final class MailLinks {
     return cabinet() + "?openPaywall=1&games=" + q(String.join(",", games));
   }
 
+  /** The payment of Family from an engagement letter; with a personal code — of the year, the code applied. */
+  public static String family(String step, String code, int children) {
+    return parents() + "/parent-login?plan=family" + (code == null ? "" : "&period=year&children=" + children + "&offer=" + q(code))
+        + "&utm_source=email&utm_medium=engagement&utm_campaign=" + q(step);
+  }
+
   /** The cabinet itself. */
   public static String cabinet() {
     return parents() + "/parent";

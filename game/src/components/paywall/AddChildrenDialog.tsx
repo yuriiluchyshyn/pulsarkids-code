@@ -3,6 +3,7 @@ import { MAX_CHILDREN, formatPrice, paidPlan, priceOf, type Period } from '@puls
 import type { Catalog } from '@pulsar/plans';
 import { ApiError, billingApi, type ChildrenQuote, type PlanState } from '@/core/account/api/client';
 import { Spinner } from '@/components/ui/Spinner';
+import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import { Dialog } from './Dialog';
 import styles from './Paywall.module.css';
@@ -35,6 +36,8 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
 }) {
   const t = useT();
   const lang = useLang();
+  /** The owner's free months: the extra children cost nothing until they end. */
+  const giftUntil = usePlan((s) => s.state?.plan?.giftUntil ?? null);
   const room = Math.max(0, MAX_CHILDREN - current);
   const [add, setAdd] = useState(Math.max(1, minAdd));
   const [stage, setStage] = useState<Stage>('pick');
@@ -122,7 +125,7 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
             {due && <dd>{money(quote.amount, quote.currency)}</dd>}
           </div>
         </dl>
-        <p className={styles.dialogText}>{quote.trialing ? t('billing.add.trialNote', { date: date(quote.nextCharge) }) : t('billing.add.prorated', { date: date(quote.nextCharge) })}</p>
+        <p className={styles.dialogText}>{quote.trialing ? t(giftUntil ? 'billing.add.freeNote' : 'billing.add.trialNote', { date: date(quote.nextCharge) }) : t('billing.add.prorated', { date: date(quote.nextCharge) })}</p>
         {error && <p className={styles.error}>{error}</p>}
         <div className={styles.dialogActions}>
           <button type="button" className={styles.secondary} disabled={busy} onClick={() => setStage('pick')}>

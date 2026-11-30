@@ -67,6 +67,10 @@
       "planLine": "Plan „{name}”",
       "todayDue": "Do zapłaty dziś",
       "trialTerms": "Okres próbny trwa {days}. Pierwsza płatność: {date}; anulować można w dowolnym momencie przed tym dniem.",
+      "promoHave": "Masz kod promocyjny?",
+      "promoLabel": "Kod promocyjny",
+      "promoApply": "Zastosuj",
+      "promoRemove": "Usuń kod promocyjny",
       "promoApplied": "Kod promocyjny {code}",
       "promoInvalid": "Niestety, Twoja oferta nie jest aktywna",
       "pay": "Zamawiam z obowiązkiem zapłaty",
@@ -217,6 +221,7 @@
       "due": "Do zapłaty teraz",
       "dueNothing": "Dziś nic nie jest pobierane",
       "prorated": "To kwota za dni pozostałe do {date}. Potem dodatkowe dzieci wchodzą w każdą kolejną płatność.",
+      "freeNote": "Dodatkowe dzieci wliczymy w następną płatność, {date}. Do tego dnia nic nie kosztują.",
       "trialNote": "Trwa okres próbny. Dodatkowe dzieci wliczymy w pierwszą płatność, {date}.",
       "back": "Wstecz",
       "confirm": "Potwierdź i zapłać {amount}",
@@ -275,7 +280,7 @@
         "cancelled": "Oczekuje na anulowanie",
         "free": "Bezpłatny",
         "none": "Nie wybrano",
-        "max": "Na zawsze"
+        "max": "Aktywny"
       },
       "kids": "Dzieci",
       "period": "Płatność",
@@ -388,6 +393,7 @@
       "failed": "Nie udało się przyjąć odstąpienia. Spróbuj ponownie albo napisz na {contact}."
     },
     "notice": {
+      "freeUntil": "Bezpłatnie do {date}.",
       "trialLeft": "Okres próbny: zostało {days} — do {date}. Do tego dnia nic nie jest pobierane.",
       "trialToday": "Okres próbny kończy się dziś.",
       "firstPayment": "{date} — pierwsza płatność: {amount}.",

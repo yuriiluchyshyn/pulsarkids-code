@@ -36,7 +36,7 @@ export function GamePage() {
   });
   // Frontier step from the store (advances when a session completes).
   const hiddenGames = useGameStore((s) => s.settings.hiddenGames);
-  // Offered in the visitor's country, and not held back as «soon» (`/admin/settings/availability`).
+  // Offered in the visitor's country, and not held back as «soon» (`/admin/settings/plans`).
   const offered = useAvailability((a) => gameState(a, moduleId, subId) === 'on');
   const closed = useGameClosed(pathKey(moduleId, subId));
   const storedStep = useGameStore((s) => s.progress[pathKey(moduleId, subId)] ?? 1);

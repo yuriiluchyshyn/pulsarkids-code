@@ -1,5 +1,5 @@
 /** The line icons of the admin panel: one stroke, the colour of the text around them. */
-export type AdminIconId = 'tools' | 'users' | 'letter' | 'mail' | 'sheet' | 'link' | 'gift' | 'chart' | 'gear' | 'speech' | 'globe' | 'plans' | 'game' | 'queue' | 'refresh' | 'exit' | 'tag' | 'save' | 'lock';
+export type AdminIconId = 'tools' | 'users' | 'letter' | 'mail' | 'sheet' | 'link' | 'gift' | 'chart' | 'gear' | 'speech' | 'globe' | 'plans' | 'game' | 'queue' | 'refresh' | 'exit' | 'tag' | 'save' | 'lock' | 'power' | 'trash' | 'card' | 'down';
 
 const PATHS: Record<AdminIconId, string> = {
   tools: 'M14.5 6.5a4 4 0 0 0 5 5L21 13a6 6 0 0 1-7.6-.6L6 20a2 2 0 0 1-3-3l7.6-7.4A6 6 0 0 1 10 2l1.5 1.5ZM4 4l5 5',
@@ -21,6 +21,10 @@ const PATHS: Record<AdminIconId, string> = {
   tag: 'M3.5 4.5v7l9 9 8-8-9-9h-7a1 1 0 0 0-1 1ZM8 8h.01',
   save: 'M5 12.5l4.5 4.5L19 7.5',
   lock: 'M6 11h12v9H6ZM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  power: 'M12 3v9M7 6.3a8 8 0 1 0 10 0',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+  card: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM3 10h18M7 15h4',
+  down: 'M6 9l6 6 6-6',
 };
 
 export function AdminIcon({ id }: { id: AdminIconId }) {

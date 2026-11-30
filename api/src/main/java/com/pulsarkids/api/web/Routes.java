@@ -25,6 +25,8 @@ public final class Routes {
   public static final String BILLING_CHECKOUT = "/api/billing/checkout";
   /** Under `BILLING_CHECKOUT`: the consent given in its payment form. */
   public static final String CONSENT = "/consent";
+  /** A code typed at the payment. */
+  public static final String BILLING_PROMO = "/api/billing/promo";
   public static final String BILLING_CHOOSE = "/api/billing/choose";
   public static final String BILLING_CHILDREN = "/api/billing/children";
   public static final String BILLING_CHILDREN_PREVIEW = "/api/billing/children/preview";

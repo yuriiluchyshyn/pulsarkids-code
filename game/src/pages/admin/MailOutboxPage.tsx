@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminApi, adminMailApi, type AdminAccount, type AdminMailOverview, type MailStatus } from '@/core/account/api/client';
 import { errorText, formatMoment } from './shared';
+import { MAIL_KIND } from './mailKinds';
 import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 const STATUS: Record<MailStatus, string> = { pending: '⏳ чекає', sent: '✅ надіслано', failed: '❌ не вдалося', skipped: '🚫 відписались', received: '📥 отримано' };
-const KIND: Record<string, string> = { digest: 'Дайджест', marketing: 'Новини', preview: 'Перегляд' };
 
 /**
  * `/admin/mail/outbox` — the outbox of the mail module (backend `mail/`, `docs/architecture/emails.md`): whether this
@@ -109,7 +109,7 @@ export function MailOutboxPage({ adminKey }: { adminKey: string }) {
               {overview.letters.map((l) => (
                 <tr key={l.id}>
                   <td>{formatMoment(l.sentAt ?? l.createdAt)}</td>
-                  <td>{KIND[l.kind] ?? l.kind}</td>
+                  <td>{MAIL_KIND[l.kind] ?? l.kind}</td>
                   <td>{l.to}</td>
                   <td>{l.subject}</td>
                   <td title={l.error ?? undefined}>

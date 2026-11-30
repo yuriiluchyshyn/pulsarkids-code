@@ -46,7 +46,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
   const step = Math.min(useGameStore((s) => s.progress[pathKey(module.id, sub.id)] ?? 1), totalSteps);
 
   // Publication status comes from the game's publish date (PRD v4.0 §1.2) —
-  // unless the owner has marked the game «soon» here (`/admin/settings/availability`).
+  // unless the owner has marked the game «soon» here (`/admin/settings/plans`).
   const heldBack = useAvailability((a) => gameState(a, module.id, sub.id) === 'soon');
   // …and when the owner set the day it opens on, the card says which.
   const opensOn = useAvailability((a) => gameOpens(a, module.id, sub.id));

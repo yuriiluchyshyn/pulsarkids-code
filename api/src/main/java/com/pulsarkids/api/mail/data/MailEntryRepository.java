@@ -1,12 +1,22 @@
 package com.pulsarkids.api.mail.data;
 
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface MailEntryRepository extends JpaRepository<MailEntry, Long> {
+public interface MailEntryRepository extends JpaRepository<MailEntry, Long>, JpaSpecificationExecutor<MailEntry> {
+  List<MailEntry> findByParentIdAndKindInOrderByCreatedAtAsc(Integer parentId, Collection<String> kinds);
+
+  List<MailEntry> findByParentIdAndDirectionOrderByCreatedAtAsc(Integer parentId, String direction);
+
+  /** When each account's last letter of these kinds went: [parent id, moment]. */
+  @Query("SELECT e.parentId, MAX(e.createdAt) FROM MailEntry e WHERE e.parentId IN :parents AND e.kind IN :kinds AND e.status = 'sent' GROUP BY e.parentId")
+  List<Object[]> lastOf(@Param("parents") Collection<Integer> parents, @Param("kinds") Collection<String> kinds);
+
   boolean existsByResendIdAndDirection(String resendId, String direction);
 
   List<MailEntry> findByAddressOrderByCreatedAtAsc(String address);

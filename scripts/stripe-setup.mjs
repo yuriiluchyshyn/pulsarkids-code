@@ -217,11 +217,13 @@ const COUPONS = [
   // The founders — every account made before paying was first switched on (`SubscriptionService.grantFounders`).
   { id: 'FOUNDER_100_FOREVER', name: 'Founder: Family at no cost', percent_off: 100, duration: 'forever' },
   // The start discount of a monthly subscription (`intro_coupon_month` of Family). One month from the start of the
-  // subscription — after the 7-day trial it takes 30 % off the first monthly charge; `once` would be spent on the trial's 0.
+  // subscription — after the 7-day trial it takes 30 % off the first monthly charge.
   { id: 'FIRST_MONTH_30', name: 'First month −30%', percent_off: 30, duration: 'repeating', duration_in_months: 1 },
   // Black Friday (`promo_coupon_<period>` of Family, the showcase's `promo`). The month as FIRST_MONTH_30: one month from
   // the start, so after the trial it takes half off the first monthly charge; the year `once` — its first yearly charge.
   { id: 'BF_MONTH_50', name: 'Black Friday: 50% off first month', percent_off: 50, duration: 'repeating', duration_in_months: 1, metadata: { app: 'pulsar-kids' } },
+  // The personal code of the engagement letters (`EngagementPerksService.COUPON`): the first yearly charge; `once` skips the trial's 0.
+  { id: 'ENGAGEMENT_YEAR_20', name: 'Welcome: 20% off first year', percent_off: 20, duration: 'once', metadata: { app: 'pulsar-kids' } },
   { id: 'BF_YEAR_35', name: 'Black Friday: 35% off first year', percent_off: 35, duration: 'once', metadata: { app: 'pulsar-kids' } },
 ];
 

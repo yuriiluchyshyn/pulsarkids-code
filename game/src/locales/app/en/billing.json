@@ -61,6 +61,10 @@
       "planLine": "{name} plan",
       "todayDue": "Due today",
       "trialTerms": "The trial lasts {days}. The first charge is on {date}; cancel any time before then.",
+      "promoHave": "Have a promo code?",
+      "promoLabel": "Promo code",
+      "promoApply": "Apply",
+      "promoRemove": "Remove the promo code",
       "promoApplied": "Promotion code {code}",
       "promoInvalid": "Unfortunately, your offer is not active",
       "pay": "Order with obligation to pay",
@@ -211,6 +215,7 @@
       "due": "Due now",
       "dueNothing": "Nothing is charged today",
       "prorated": "This is the amount for the days left until {date}. After that the extra kids are part of every charge.",
+      "freeNote": "The extra kids are included in the next charge, on {date}. Until then they cost nothing.",
       "trialNote": "Your trial is on. The extra kids are included in the first charge, on {date}.",
       "back": "Back",
       "confirm": "Confirm and pay {amount}",
@@ -269,7 +274,7 @@
         "cancelled": "Cancellation pending",
         "free": "Free",
         "none": "Not chosen",
-        "max": "For ever"
+        "max": "Active"
       },
       "kids": "Children",
       "period": "Billing",
@@ -382,6 +387,7 @@
       "failed": "Your withdrawal could not be taken. Try again or write to {contact}."
     },
     "notice": {
+      "freeUntil": "Free until {date}.",
       "trialLeft": "Free trial: {days} left — until {date}. Nothing is charged before then.",
       "trialToday": "The free trial ends today.",
       "firstPayment": "{date} — first payment: {amount}.",

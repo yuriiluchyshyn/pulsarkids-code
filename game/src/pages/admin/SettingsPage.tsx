@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { adminApi, type BillingStatus, type ProductSettings, type SettingsChange, type StripeMode, type StripeSideStatus } from '@/core/account/api/client';
+import { adminApi, type AvailabilityRules, type BillingStatus, type ProductSettings, type SettingsChange, type StripeMode, type StripeSideStatus } from '@/core/account/api/client';
 import { errorText } from './shared';
 import { siteOrigin } from './links';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { SpeechPage } from './SpeechPage';
-import { AvailabilityPage } from './AvailabilityPage';
 import { PlansPage } from './PlansPage';
+import { Languages } from './availabilityParts';
+import { rulesChanged, unfinished } from './availabilityDraft';
 import { ShowcaseStyle } from './ShowcasePage';
 import { PageHead } from './PageHead';
 import { SaveBar } from './SaveBar';
+import { EngagementSwitch } from './EngagementSwitch';
+import { Spinner } from '@/components/ui/Spinner';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
 import styles from './Admin.module.css';
 
@@ -276,6 +279,7 @@ function MainSettings({ adminKey }: { adminKey: string }) {
       {settings && (
         <section className={styles.gamesSection}>
           <BillingSwitch adminKey={adminKey} settings={settings} onSaved={setSettings} />
+          <EngagementSwitch adminKey={adminKey} />
           <ShowcaseStyle adminKey={adminKey} />
         </section>
       )}
@@ -283,13 +287,70 @@ function MainSettings({ adminKey }: { adminKey: string }) {
       <section className={styles.gamesSection}>
         <StripeStatus key={settings ? `${settings.paidMode}:${settings.stripeMode}` : ''} adminKey={adminKey} />
       </section>
+
+      <LanguageRules adminKey={adminKey} />
     </div>
+  );
+}
+
+/** The languages offered by country: part of the rules of availability, which are saved whole. */
+function LanguageRules({ adminKey }: { adminKey: string }) {
+  const [kept, setKept] = useState<AvailabilityRules | null>(null);
+  const [langRules, setLangRules] = useState<AvailabilityRules['langRules']>([]);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    adminApi.getAvailability(adminKey).then(
+      ({ availability }) => {
+        setKept(availability);
+        setLangRules(availability.langRules);
+      },
+      (err) => setNote({ ok: false, text: errorText(err) }),
+    );
+  }, [adminKey]);
+
+  if (!kept) return note && <p className={styles.noteErr}>{note.text}</p>;
+  const dirty = rulesChanged(kept, { ...kept, langRules }) > 0;
+  const save = async () => {
+    setBusy(true);
+    setNote(null);
+    try {
+      // The games' rules are another page's: sent as they are now, not as they were when this one opened.
+      const { availability: now } = await adminApi.getAvailability(adminKey);
+      const { availability } = await adminApi.saveAvailability(adminKey, { ...now, langRules });
+      setKept(availability);
+      setLangRules(availability.langRules);
+      setNote({ ok: true, text: '✓ Збережено. Гра побачить зміни протягом хвилини.' });
+    } catch (err) {
+      setNote({ ok: false, text: errorText(err) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <Languages rules={langRules} regions={kept.regions} onChange={setLangRules} />
+      {note && !dirty && <p className={note.ok ? styles.noteOk : styles.noteErr}>{note.text}</p>}
+      {note && dirty && !note.ok && <p className={styles.noteErr}>{note.text}</p>}
+      {dirty && unfinished({ ...kept, items: {}, langRules }) && <p className={styles.warn}>Правило без місця або без жодної мови не збережеться.</p>}
+      {dirty && (
+        <div className={styles.actions}>
+          <button type="button" className={styles.btn} disabled={busy} onClick={() => setLangRules(kept.langRules)}>
+            Скасувати
+          </button>
+          <button type="button" className={styles.btnPrimary} disabled={busy} onClick={() => void save()}>
+            {busy && <Spinner />} Зберегти мови
+          </button>
+        </div>
+      )}
+    </>
   );
 }
 
 /**
  * `/admin/settings/*` — everything the owner sets for the whole product, a page
- * each: the main settings (paying, the look, Stripe), the Google Speech keys, what is offered where, the plans and the showcase
+ * each: the main settings (paying, the look, Stripe), the Google Speech keys, the plans, what is offered where and the showcase
  * (what each period of Family offers, and the campaigns that switch it by time).
  */
 export function SettingsPage({ adminKey }: { adminKey: string }) {
@@ -297,7 +358,7 @@ export function SettingsPage({ adminKey }: { adminKey: string }) {
     <Routes>
       <Route index element={<MainSettings adminKey={adminKey} />} />
       <Route path="speech" element={<SpeechPage adminKey={adminKey} />} />
-      <Route path="availability" element={<AvailabilityPage adminKey={adminKey} />} />
+      <Route path="availability" element={<Navigate to="/admin/settings/plans?tab=games" replace />} />
       <Route path="plans" element={<PlansPage adminKey={adminKey} />} />
       <Route path="showcase" element={<Navigate to="/admin/settings/plans" replace />} />
     </Routes>

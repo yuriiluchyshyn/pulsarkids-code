@@ -20,6 +20,7 @@ public class MailScheduler {
   private final MailOutbox outbox;
   private final DigestService digests;
   private final LockedGamesLetter lockedGames;
+  private final EngagementService engagement;
 
   @Scheduled(initialDelay = 120_000, fixedDelay = 60_000)
   public void dispatch() {
@@ -49,6 +50,17 @@ public class MailScheduler {
       lockedGames.pass(Instant.now());
     } catch (RuntimeException err) {
       log.error("[mail] closed games failed: {}", err.getMessage());
+    }
+  }
+
+  /** Every five minutes: a letter planned for the evening's last minute still has its pass (`Engagement.evening`). */
+  @Scheduled(initialDelay = 210_000, fixedDelay = 300_000)
+  public void engagement() {
+    if (!MailOutbox.sendingOn()) return;
+    try {
+      engagement.pass(Instant.now());
+    } catch (RuntimeException err) {
+      log.error("[mail] engagement letters failed: {}", err.getMessage());
     }
   }
 }

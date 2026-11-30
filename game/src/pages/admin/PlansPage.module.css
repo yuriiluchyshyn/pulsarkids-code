@@ -105,16 +105,16 @@
 @media (min-width: 901px) {
   .box > summary {
     display: grid;
-    grid-template-columns: 32% repeat(4, minmax(0, 1fr));
+    grid-template-columns: 19% 14% 17% repeat(4, minmax(0, 1fr));
     gap: 0;
     padding: 8px 0;
   }
   .galaxy {
     padding: 0 12px 0 16px;
   }
-  .count,
-  .countOn {
-    margin: 0 8px;
+  .box > summary > small {
+    margin: 0 3px;
+    padding-inline: 4px;
     text-align: center;
   }
 }
@@ -126,6 +126,29 @@
   background: var(--plan-bg);
   font-size: 0.76rem;
   font-weight: 600;
+}
+.countPlaces {
+  padding: 2px 10px;
+  border: 1px solid var(--brand-line);
+  border-radius: 999px;
+  background: var(--brand-tint);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.countAll,
+.countOff {
+  padding: 2px 10px;
+  border: 1px solid var(--ok-line);
+  border-radius: 999px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.countOff {
+  border-color: var(--field-line);
+  background: var(--mute-bg);
+  color: var(--soft);
 }
 .matrix {
   width: 100%;
@@ -151,6 +174,91 @@
   width: 32%;
   text-align: left;
   font-weight: 600;
+}
+.matrix.withAvailability th:first-child {
+  width: 19%;
+}
+.matrix.withAvailability th:nth-child(2) {
+  width: 14%;
+}
+.matrix.withAvailability th:nth-child(3) {
+  width: 17%;
+}
+.matrix.withAvailability :is(th, td):not(:first-child) {
+  padding-inline: 4px;
+}
+.places {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--field-line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.withAvailability :is(.places, .some) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.places:disabled,
+.some:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.placesPhone {
+  display: none;
+}
+.regions summary {
+  min-height: 40px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.on:disabled,
+.off:disabled,
+.gear:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.availability {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.availability > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.gear {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--soft);
+}
+/* The conditions of one game, over the page. */
+.window {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--brand-line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shade);
+}
+.window::backdrop {
+  background: rgb(27 38 56 / 45%);
+}
+.windowBody {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 20px;
 }
 .strongRow {
   background: var(--brand-tint);
@@ -223,9 +331,45 @@
   .matrix th:first-child {
     width: 52%;
   }
+  .placesCol,
+  .countNone {
+    display: none;
+  }
+  .placesPhone {
+    display: block;
+  }
+  .matrix.withAvailability th,
+  .matrix.withAvailability td {
+    padding: 8px 4px;
+  }
+  .matrix.withAvailability th:first-child {
+    width: 34%;
+    padding-left: 10px;
+  }
+  .matrix.withAvailability th:nth-child(3) {
+    width: 34%;
+  }
+  .withAvailability .on,
+  .withAvailability .off,
+  .withAvailability .places,
+  .withAvailability .some {
+    flex: 0 1 auto;
+    max-width: 100%;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+  .availability {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .gear {
+    width: 46px;
+    height: 46px;
+  }
   .on,
   .off,
   .some,
+  .places,
   .stepper button {
     min-height: 46px;
   }

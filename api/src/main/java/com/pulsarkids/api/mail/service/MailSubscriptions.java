@@ -42,7 +42,8 @@ public class MailSubscriptions {
         MailFields.MARKETING, parent.isMarketingEmails(),
         MailFields.OFFERS, parent.isOfferEmails(),
         MailFields.LOCKED_GAMES, parent.isBlurredGameEmails(),
-        MailFields.TIME_ZONE, parent.getTimeZone());
+        MailFields.TIME_ZONE, parent.getTimeZone(),
+        MailFields.ASK_OFFERS, parent.isOfferEmails() && parent.getOfferConsentAt() == null && !EngagementService.accountOf(parent).existing());
   }
 
   /** The switches of an account; null when there is no such account. */
@@ -58,7 +59,11 @@ public class MailSubscriptions {
       if (digest != null) p.setDigestEmails(digest);
       if (Boolean.FALSE.equals(digest)) recall(p.getId());
       if (marketing != null) p.setMarketingEmails(marketing);
-      if (offers != null) p.setOfferEmails(offers);
+      if (offers != null) {
+        p.setOfferEmails(offers);
+        // An answer of the parents' own, in the cabinet or by a letter's link: «yes» is their consent, «no» takes it back.
+        p.setOfferConsentAt(offers ? (p.getOfferConsentAt() == null ? Instant.now() : p.getOfferConsentAt()) : null);
+      }
       if (lockedGames != null) p.setBlurredGameEmails(lockedGames);
       if (timeZone != null && Digest.knownZone(timeZone)) p.setTimeZone(timeZone.strip());
       parents.save(p);
@@ -81,7 +86,10 @@ public class MailSubscriptions {
         recall(p.getId());
       }
       if (kind == null || kind == MailKind.MARKETING) p.setMarketingEmails(false);
-      if (kind == null || kind == MailKind.OFFERS) p.setOfferEmails(false);
+      if (kind == null || kind == MailKind.OFFERS) {
+        p.setOfferEmails(false);
+        p.setOfferConsentAt(null);
+      }
       if (kind == null || kind == MailKind.LOCKED_GAMES) p.setBlurredGameEmails(false);
       parents.save(p);
       return true;

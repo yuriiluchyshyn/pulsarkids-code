@@ -58,6 +58,13 @@ public class Parent {
   /** Tips for parents and special offers — apart from the news since 2026-11-25; on by default. */
   private boolean offerEmails = true;
 
+  /** When the parents said «yes» to tips and offers; NULL — never asked or not answered. Off again is `offerEmails`. */
+  private Instant offerConsentAt;
+  /** The engagement programme: begun anew by the owner (its earlier letters no longer count); NULL — by the rules. */
+  private Instant funnelStartedAt;
+  /** Stopped for this account by the owner; NULL — not stopped. */
+  private Instant funnelStoppedAt;
+
   /** The evening letter about closed games a child keeps touching. */
   private boolean blurredGameEmails = true;
   /** The parent's IANA time zone as the browser tells it; NULL — not known yet. */

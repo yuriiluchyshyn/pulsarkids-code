@@ -1,7 +1,8 @@
 import { themeOf } from '@/core/theme/localTheme';
-import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { ApiError, adminApi, type AdminAccount, type AdminChild, type AdminPlan, type SpeechKey } from '@/core/account/api/client';
+import { useCallback, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { ApiError, adminApi, type AdminAccount, type AdminChild, type AdminPlan, type GiftMonths, type SpeechKey } from '@/core/account/api/client';
 import { ErasureWizard } from './ErasureWizard';
+import { giftDates, giftRefusal } from './giftMonths';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
 import { subSteps } from '@/core/child/progress/path';
@@ -12,9 +13,11 @@ import { computeAge } from '@/core/utils/age';
 import { errorText, formatDate, formatMoment, lookalikes, speechStatus, timeAgo } from './shared';
 import { SortTable, type Column } from './Table';
 import { channelName, channelOf } from './SourcesPage';
-import { AdminIcon } from './AdminIcon';
+import { AdminIcon, type AdminIconId } from './AdminIcon';
 import { PageHead } from './PageHead';
+import { EngagementTimeline } from './EngagementTimeline';
 import styles from './Admin.module.css';
+import detail from './AccountDetail.module.css';
 
 /** A child's progress grouped by subject, with every game listed. */
 function ChildProgress({ child }: { child: AdminChild }) {
@@ -61,6 +64,16 @@ function ChildProgress({ child }: { child: AdminChild }) {
   );
 }
 
+/** One number of a child with its name above it. */
+function Stat({ name, hint, children }: { name: string; hint?: string; children: ReactNode }) {
+  return (
+    <span className={detail.stat} title={hint}>
+      <span className={detail.statName}>{name}</span>
+      <span>{children}</span>
+    </span>
+  );
+}
+
 function ChildRow({ child }: { child: AdminChild }) {
   const [open, setOpen] = useState(false);
   const age = child.birthYear ? computeAge(child.birthYear, child.birthMonth ?? 6) : null;
@@ -68,28 +81,26 @@ function ChildRow({ child }: { child: AdminChild }) {
   const gamesStarted = Object.keys(child.progress).filter((k) => !k.includes('#') && !isResidentKey(k) && !isKeyLedgerKey(k)).length;
 
   return (
-    <div className={styles.child}>
-      <button type="button" className={styles.childHead} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span className={styles.childName}>
-          {child.gender === 'boy' ? '👦' : '👧'} {child.name}
-          {child.nickname && <span className={styles.nick}> @{child.nickname}</span>}
+    <div className={detail.child}>
+      <button type="button" className={detail.childHead} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <span className={detail.childName}>
+          <strong>{child.name}</strong>
+          {child.nickname && <span className={detail.nick}>@{child.nickname}</span>}
         </span>
-        <span className={styles.childStats}>
-          {age !== null && <span>{age} р.</span>}
-          <span title="Тема">{theme ? `${theme.icon} ${theme.name}` : '🌌 без теми'}</span>
-          <span title="Кристалів зароблено за весь час">💎 {child.artifacts}</span>
-          <span title="Завдань виконано">✅ {child.tasksCompleted}</span>
-          <span title="Підказок показано">💡 {child.hintsSurfaced}</span>
-          <span title="Ігор розпочато">🎮 {gamesStarted}</span>
-          <span title={`Зіграно ${child.playedDay || 'сьогодні'}`}>⏳ {Math.round(child.playedTodayMinutes)} хв</span>
-          {child.playing ? (
-            <span className={styles.pillOn}>▶️ грає зараз</span>
-          ) : (
-            <span title={formatMoment(child.lastPlayedAt)}>🕹️ {child.lastPlayedAt ? timeAgo(child.lastPlayedAt) : 'ще не грав'}</span>
-          )}
+        <span className={detail.stats}>
+          <Stat name={child.gender === 'boy' ? 'Хлопчик' : 'Дівчинка'}>{age === null ? '—' : `${age} р.`}</Stat>
+          <Stat name="Тема">{theme ? theme.name : 'без теми'}</Stat>
+          <Stat name="Кристали" hint="Кристалів зароблено за весь час">{child.artifacts}</Stat>
+          <Stat name="Завдання" hint="Завдань виконано">{child.tasksCompleted}</Stat>
+          <Stat name="Підказки" hint="Підказок показано">{child.hintsSurfaced}</Stat>
+          <Stat name="Ігри" hint="Ігор розпочато">{gamesStarted}</Stat>
+          <Stat name="За день" hint={`Зіграно ${child.playedDay || 'сьогодні'}`}>{Math.round(child.playedTodayMinutes)} хв</Stat>
+          <Stat name="Остання гра" hint={formatMoment(child.lastPlayedAt)}>
+            {child.playing ? <span className={styles.pillOn}>грає зараз</span> : child.lastPlayedAt ? timeAgo(child.lastPlayedAt) : 'ще не було'}
+          </Stat>
         </span>
-        <span className={styles.caret} aria-hidden>
-          {open ? '▴' : '▾'}
+        <span className={open ? `${detail.caret} ${detail.caretOpen}` : detail.caret}>
+          <AdminIcon id="down" />
         </span>
       </button>
       {open && (
@@ -105,7 +116,7 @@ function ChildRow({ child }: { child: AdminChild }) {
 }
 
 /** A small round button of a row: a switch when `on` is given, a plain action otherwise. */
-function RowButton({ icon, label, on, danger, busy, onClick }: { icon: string; label: string; on?: boolean; danger?: boolean; busy?: boolean; onClick: () => void }) {
+function RowButton({ icon, label, on, danger, busy, onClick }: { icon: AdminIconId; label: string; on?: boolean; danger?: boolean; busy?: boolean; onClick: () => void }) {
   const look = danger ? styles.iconBtnDanger : on === undefined ? styles.iconBtn : on ? styles.iconBtnOn : styles.iconBtnOff;
   return (
     <button
@@ -118,7 +129,7 @@ function RowButton({ icon, label, on, danger, busy, onClick }: { icon: string; l
       disabled={busy}
       onClick={onClick}
     >
-      <span aria-hidden>{icon}</span>
+      <AdminIcon id={icon} />
     </button>
   );
 }
@@ -154,6 +165,7 @@ const tasksDone = (account: AdminAccount) => account.children.reduce((n, c) => n
 
 /** The plan as the admin page says it. */
 const PLAN_NAME: Record<string, string> = { none: '— не вибрано', free: 'Безкоштовний', basic: 'Базовий', family: 'Сімейний', max: 'Максимальний' };
+const GIFT_NAME: Record<GiftMonths, string> = { 1: '1 місяць', 2: '2 місяці' };
 const planRank = (account: AdminAccount) => ({ max: 4, family: 3, basic: 2, free: 1, none: 0 } as Record<string, number>)[account.billing?.access ?? 'none'] ?? 0;
 
 /** Everything the plan cell has room only to hint at. */
@@ -161,13 +173,14 @@ function planDetails(account: AdminAccount): string[] {
   const billing = account.billing;
   const access = billing?.access ?? 'none';
   return [
-    billing?.status === 'trialing' && billing.trialEnd ? `тріал до ${formatDate(billing.trialEnd)}` : null,
+    billing?.status === 'trialing' && billing.trialEnd && billing.gift !== 'free_months' ? `тріал до ${formatDate(billing.trialEnd)}` : null,
     billing?.status && billing.status !== 'trialing' && (access === 'family' || access === 'basic') ? billing.status : null,
     billing?.children ? `${billing.children} діт.` : null,
     billing?.period === 'year' ? 'рік' : billing?.period === 'month' ? 'місяць' : null,
     billing?.cancelAtPeriodEnd ? `→ Безкоштовний ${formatDate(billing.periodEnd)}` : null,
     billing?.gift === 'promo' && billing.giftCode ? `код ${billing.giftCode}` : null,
     billing?.gift === 'founder' ? '🌟 засновник' : null,
+    billing?.gift === 'free_months' && billing.giftUntil ? `🎁 безкоштовно до ${formatDate(billing.giftUntil)}` : null,
     billing?.gift === 'months' && billing.giftUntil ? `🎁 2 місяці до ${formatDate(billing.giftUntil)}` : null,
   ].filter((d): d is string => Boolean(d));
 }
@@ -280,6 +293,21 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
     });
   };
 
+  /** The free months chosen in each account's dropdown, before «Подарувати». */
+  const [giftChoice, setGiftChoice] = useState<Record<number, GiftMonths | undefined>>({});
+  const giveMonths = (account: AdminAccount) => {
+    const months = giftChoice[account.id];
+    const dates = months && giftDates(account.billing, months);
+    if (!months || !dates) return;
+    const said = `Подарувати ${account.email} ${GIFT_NAME[months]} плану «${PLAN_NAME[account.billing?.access ?? 'none']}»?`;
+    if (!window.confirm(`${said}\n\nНаступна оплата перенесеться з ${formatDate(dates.from.toISOString())} на ${formatDate(dates.until.toISOString())}. План, діти й ціна лишаються ті самі. Скасувати подарунок звідси не можна.`)) return;
+    void act(account, async () => {
+      const answer = await adminApi.giveMonths(adminKey, account.id, months);
+      setGiftChoice((was) => ({ ...was, [account.id]: undefined }));
+      return { ...account, billing: answer.billing ?? account.billing };
+    });
+  };
+
   /** The wizard closed: a deleted account leaves the table. */
   const closeErasure = (gone: boolean) => {
     if (gone && erasing) setAccounts((list) => list.filter((a) => a.id !== erasing.id));
@@ -329,59 +357,24 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
         return (
           // A button acts on the account; it must not also unfold the row.
           <div className={styles.rowActions} onClick={(e: MouseEvent) => e.stopPropagation()}>
-            <RowButton icon="🗣️" on={!a.speechOff} busy={busyId === a.id} label={`Google Speech — ${voice.text}. ${a.speechOff ? 'Увімкнути' : 'Вимкнути'}`} onClick={() => void toggleSpeech(a)} />
-            <RowButton icon="⏻" on={!a.disabled} busy={busyId === a.id} label={a.disabled ? 'Акаунт вимкнено — увімкнути' : 'Акаунт увімкнено — вимкнути'} onClick={() => toggleAccount(a)} />
-            <RowButton icon="🗑️" danger busy={busyId === a.id} label="Видалити акаунт повністю (Stripe, Auth0, розсилки)" onClick={() => setErasing(a)} />
+            <RowButton icon="speech" on={!a.speechOff} busy={busyId === a.id} label={`Google Speech — ${voice.text}. ${a.speechOff ? 'Увімкнути' : 'Вимкнути'}`} onClick={() => void toggleSpeech(a)} />
+            <RowButton icon="power" on={!a.disabled} busy={busyId === a.id} label={a.disabled ? 'Акаунт вимкнено — увімкнути' : 'Акаунт увімкнено — вимкнути'} onClick={() => toggleAccount(a)} />
+            <RowButton icon="trash" danger busy={busyId === a.id} label="Видалити акаунт повністю (Stripe, Auth0, розсилки)" onClick={() => setErasing(a)} />
           </div>
         );
       },
     },
   ];
 
-  const detail = (account: AdminAccount) => {
+  const renderDetail = (account: AdminAccount) => {
     const similar = lookalikes(account, accounts);
     const { signup } = account;
+    const refusal = giftRefusal(account.billing);
     return (
-      <div className={styles.accountDetail}>
-        <p className={styles.meta}>
-          #{account.id} · з {formatDate(account.createdAt)}
-          {signup
-            ? ` · прийшов із: ${[channelName(channelOf(account)), signup.medium, signup.campaign].filter(Boolean).join(' · ')}${signup.link ? ` · посилання ${signup.link}` : ''}`
-            : ' · без мітки джерела'}
-          {` · 🗣️ Google Speech — ${speechStatus(account, keys).text}`}
-        </p>
-        <p className={styles.meta}>
-          🎟️ Офер: {account.billing?.offer ? <b>{account.billing.offer}</b> : '—'} · 🎫 Промокод: {account.billing?.promoCode ? <b>{account.billing.promoCode}</b> : '—'}
-        </p>
-        <ConsoleLinks adminKey={adminKey} parentId={account.id} />
-        <p className={styles.meta}>
-          План: {PLAN_NAME[account.billing?.access ?? 'none']}
-          {planDetails(account).length > 0 && ` · ${planDetails(account).join(' · ')}`}
-        </p>
-        {/* Basic and Family are bought by the family itself; the owner gives Max or puts an account on the free plan. */}
-        <div className={styles.actions}>
-          <label className={styles.planPick}>
-            Змінити план
-            <select
-              value={planChoice[account.id] ?? ''}
-              disabled={busyId === account.id}
-              onChange={(e) => setPlanChoice((was) => ({ ...was, [account.id]: e.target.value as '' | AdminPlan }))}
-            >
-              <option value="">— обрати —</option>
-              {(['free', 'max'] as const).filter((plan) => plan !== account.billing?.access).map((plan) => (
-                <option key={plan} value={plan}>
-                  {PLAN_NAME[plan]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className={styles.btnPrimary} disabled={busyId === account.id || !planChoice[account.id]} onClick={() => changePlan(account)}>
-            Змінити
-          </button>
-        </div>
-        {account.disabled && <p className={styles.warn}>⏻ Акаунт вимкнено: ні батьки, ні діти не можуть увійти. Усе, що в ньому є, збережено.</p>}
+      <div className={detail.detail}>
+        {account.disabled && <p className={`${styles.warn} ${detail.wide}`}>Акаунт вимкнено: ні батьки, ні діти не можуть увійти. Усе, що в ньому є, збережено.</p>}
         {(account.duplicateMailbox || similar.length > 0) && (
-          <p className={styles.warn}>
+          <p className={`${styles.warn} ${detail.wide}`}>
             {account.duplicateMailbox
               ? '⚠️ Дублікат: ця адреса веде до тієї самої поштової скриньки, що й інший акаунт. Вхід уже йде в основний — цей можна видалити.'
               : `⚠️ Дуже схожий на ${similar.map((a) => a.email).join(', ')} — імовірно, одруківка тієї самої людини.${
@@ -389,11 +382,90 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
                 }`}
           </p>
         )}
-        {account.children.length === 0 ? (
-          <p className={styles.meta}>Дітей ще не додано.</p>
-        ) : (
-          account.children.map((child) => <ChildRow key={child.id} child={child} />)
-        )}
+        <section className={detail.card}>
+          <h3 className={detail.title}>Акаунт</h3>
+          <dl className={detail.facts}>
+            <dt>Створено</dt>
+            <dd>{formatDate(account.createdAt)}</dd>
+            <dt>Джерело</dt>
+            <dd>{signup ? [channelName(channelOf(account)), signup.medium, signup.campaign].filter(Boolean).join(' · ') : 'без мітки'}</dd>
+            {signup?.link && (
+              <>
+                <dt>Посилання</dt>
+                <dd>{signup.link}</dd>
+              </>
+            )}
+            <dt>Google Speech</dt>
+            <dd>{speechStatus(account, keys).text}</dd>
+          </dl>
+          <ConsoleLinks adminKey={adminKey} parentId={account.id} />
+        </section>
+        <section className={detail.card}>
+          <h3 className={detail.title}>План</h3>
+          <dl className={detail.facts}>
+            <dt>Зараз</dt>
+            <dd>{[PLAN_NAME[account.billing?.access ?? 'none'], ...planDetails(account)].join(' · ')}</dd>
+            <dt>Офер</dt>
+            <dd>{account.billing?.offer ?? '—'}</dd>
+            <dt>Промокод</dt>
+            <dd>{account.billing?.promoCode ?? '—'}</dd>
+          </dl>
+          {/* Basic and Family are bought by the family itself; the owner gives Max or puts an account on the free plan. */}
+          <div className={detail.foot}>
+            <label className={detail.pick}>
+              Змінити план
+              <select
+                value={planChoice[account.id] ?? ''}
+                disabled={busyId === account.id}
+                onChange={(e) => setPlanChoice((was) => ({ ...was, [account.id]: e.target.value as '' | AdminPlan }))}
+              >
+                <option value="">— обрати —</option>
+                {(['free', 'max'] as const).filter((plan) => plan !== account.billing?.access).map((plan) => (
+                  <option key={plan} value={plan}>
+                    {PLAN_NAME[plan]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className={styles.btnPrimary} disabled={busyId === account.id || !planChoice[account.id]} onClick={() => changePlan(account)}>
+              Змінити
+            </button>
+          </div>
+          <div className={detail.foot}>
+            <label className={detail.pick}>
+              Подарувати безкоштовно
+              <select
+                value={giftChoice[account.id] ?? ''}
+                disabled={busyId === account.id || refusal !== null}
+                onChange={(e) => setGiftChoice((was) => ({ ...was, [account.id]: e.target.value ? (Number(e.target.value) as GiftMonths) : undefined }))}
+              >
+                <option value="">— обрати —</option>
+                {([1, 2] as const).map((months) => (
+                  <option key={months} value={months}>
+                    {GIFT_NAME[months]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className={styles.btnPrimary} disabled={busyId === account.id || refusal !== null || !giftChoice[account.id]} onClick={() => giveMonths(account)}>
+              Подарувати
+            </button>
+          </div>
+          {refusal && <p className={styles.meta}>Подарувати не можна: {refusal}</p>}
+        </section>
+        <EngagementTimeline adminKey={adminKey} parentId={account.id} />
+        <section className={`${detail.card} ${detail.wide}`}>
+          <h3 className={detail.title}>Діти</h3>
+          {account.children.length === 0 ? (
+            <p className={styles.meta}>Дітей ще не додано.</p>
+          ) : (
+            <div>
+              {account.children.map((child) => (
+                <ChildRow key={child.id} child={child} />
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     );
   };
@@ -443,7 +515,7 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
             rowKey={(a) => a.id}
             initial={{ by: 'created', desc: true }}
             fit
-            detail={detail}
+            detail={renderDetail}
             rowClass={(a) => (a.disabled ? styles.rowOff : undefined)}
           />
         </section>
@@ -470,25 +542,25 @@ function ConsoleLinks({ adminKey, parentId }: { adminKey: string; parentId: numb
       alive = false;
     };
   }, [adminKey, parentId]);
-  if (failed) return <p className={styles.noteErr}>Посилання на Auth0 і Stripe не прочитано.</p>;
-  if (!pages) return <p className={styles.meta}>Шукаю в Auth0 і Stripe…</p>;
+  if (failed) return <div className={detail.foot}><p className={styles.noteErr}>Посилання на Auth0 і Stripe не прочитано.</p></div>;
+  if (!pages) return <div className={detail.foot}><p className={styles.meta}>Шукаю в Auth0 і Stripe…</p></div>;
   return (
-    <div className={styles.actions}>
+    <div className={detail.foot}>
       {pages.auth0.length === 0 ? (
-        <span className={styles.btn} aria-disabled="true" style={{ opacity: 0.5 }}>🔐 Auth0 — не знайдено</span>
+        <span className={`${styles.btn} ${detail.missing}`} aria-disabled="true"><AdminIcon id="lock" /> Auth0 — не знайдено</span>
       ) : (
         pages.auth0.map((url, i) => (
           <a key={url} className={styles.btn} href={url} target="_blank" rel="noreferrer">
-            🔐 Відкрити в Auth0{pages.auth0.length > 1 ? ` (${i + 1})` : ''}
+            <AdminIcon id="lock" /> Відкрити в Auth0{pages.auth0.length > 1 ? ` (${i + 1})` : ''}
           </a>
         ))
       )}
       {pages.stripe ? (
         <a className={styles.btn} href={pages.stripe} target="_blank" rel="noreferrer">
-          💳 Відкрити в Stripe
+          <AdminIcon id="card" /> Відкрити в Stripe
         </a>
       ) : (
-        <span className={styles.btn} aria-disabled="true" style={{ opacity: 0.5 }}>💳 Stripe — клієнта немає</span>
+        <span className={`${styles.btn} ${detail.missing}`} aria-disabled="true"><AdminIcon id="card" /> Stripe — клієнта немає</span>
       )}
     </div>
   );

@@ -69,6 +69,13 @@ public enum ApiError {
   STRIPE_MODE_NOT_READY(409, "stripe_mode_not_ready"),
   INVALID_OFFER(400, "invalid_offer"),
   INVALID_PROMO(400, "invalid_promo"),
+  /** A personal code (the engagement letter): over, another family's, not with a campaign, the year only. */
+  PROMO_EXPIRED(400, "promo_expired"),
+  PROMO_OTHER_ACCOUNT(400, "promo_other_account"),
+  PROMO_CAMPAIGN(400, "promo_campaign"),
+  PROMO_YEAR_ONLY(400, "promo_year_only"),
+  /** The engagement programme cannot be begun for this account (`EngagementBlock`). */
+  ENGAGEMENT_BLOCKED(409, "engagement_blocked"),
   PROMO_TAKEN(409, "promo_taken"),
   PROMO_NOT_FOUND(404, "promo_not_found"),
   INVALID_REFERRAL(400, "invalid_referral"),
@@ -84,6 +91,11 @@ public enum ApiError {
   /** The game is closed in the family's plan. */
   GAME_CLOSED(403, "game_closed"),
   GIFT_ALREADY(409, "gift_already"),
+  /** The owner gives free months: 1 or 2 only; and only to a plan that is paid for, goes on and is not overdue. */
+  INVALID_GIFT(400, "invalid_gift"),
+  GIFT_NO_PLAN(409, "gift_no_plan"),
+  GIFT_PLAN_ENDS(409, "gift_plan_ends"),
+  GIFT_NOT_PAID(409, "gift_not_paid"),
   ALREADY_PAID(409, "already_paid"),
   /** The discount offered to stay was already taken on this subscription. */
   RETENTION_TAKEN(409, "retention_taken"),

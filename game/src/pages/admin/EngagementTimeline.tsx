@@ -1,0 +1,137 @@
+import { useEffect, useState } from 'react';
+import { adminMailApi, type EngagementAction, type EngagementStep, type Timeline } from '@/core/account/api/client';
+import { Spinner } from '@/components/ui/Spinner';
+import { TitleWithInfo } from '@/components/ui/InfoTip';
+import { MAIL_BLOCK, MAIL_KIND } from './mailKinds';
+import { errorText } from './shared';
+import styles from './Admin.module.css';
+import detail from './AccountDetail.module.css';
+import mail from './Mail.module.css';
+
+const STEPS: Record<EngagementStep, string> = { day_0: 'день 0', day_1: 'день 1', day_3: 'день 3', day_7: 'день 7' };
+
+/** Every letter of an account — sent, refused, planned — and the owner's buttons of the engagement programme. */
+export function EngagementTimeline({ adminKey, parentId }: { adminKey: string; parentId: number }) {
+  const [line, setLine] = useState<Timeline | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState<EngagementStep | ''>('');
+
+  useEffect(() => {
+    let gone = false;
+    adminMailApi.timeline(adminKey, parentId).then((next) => !gone && setLine(next), (err) => !gone && setError(errorText(err)));
+    return () => {
+      gone = true;
+    };
+  }, [adminKey, parentId]);
+
+  const act = async (action: EngagementAction, which?: EngagementStep) => {
+    setBusy(true);
+    setError(null);
+    try {
+      setLine(await adminMailApi.engage(adminKey, parentId, action, which));
+      setStep('');
+    } catch (err) {
+      setError(errorText(err));
+      setLine(await adminMailApi.timeline(adminKey, parentId).catch(() => line));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const when = (iso: string) => (line ? new Date(iso).toLocaleString('uk-UA', { dateStyle: 'medium', timeStyle: 'short', timeZone: line.timeZone }) : '');
+  const consent = line && (line.consent.at ? `дали ${when(line.consent.at)}` : line.consent.existing ? 'наявний акаунт, згоди не питали' : line.consent.needed ? 'немає' : 'у цій країні не потрібна');
+  const running = line && !line.stoppedAt;
+  // A letter refused is sent again only while nothing of that step has gone after it.
+  const again = (id: number, which: EngagementStep | null) => which !== null && !line!.letters.some((one) => one.id > id && one.step === which);
+
+  return (
+    <section className={`${detail.card} ${detail.wide}`}>
+      <h3 className={detail.title}>
+        <TitleWithInfo label="Листи" info="Усі листи акаунта. Програма залучення: чотири вечірні листи родині на Безкоштовному плані. Час — за часовим поясом родини.">
+          Листи
+        </TitleWithInfo>
+      </h3>
+      {error && <p className={styles.noteErr}>{error}</p>}
+      {!line ? (
+        !error && <Spinner />
+      ) : (
+        <>
+          <dl className={detail.facts}>
+            <dt>Програма залучення</dt>
+            <dd>{line.block ? MAIL_BLOCK[line.block] : 'триває'}</dd>
+            <dt>Згода на пропозиції</dt>
+            <dd>{consent}</dd>
+            <dt>Часовий пояс</dt>
+            <dd>{line.timeZone}</dd>
+            {line.code && (
+              <>
+                <dt>Особистий код</dt>
+                <dd>
+                  {line.code.code} · {line.code.active ? 'діє' : 'не діє'}
+                  {line.code.until ? ` · до ${when(line.code.until)}` : ''}
+                </dd>
+              </>
+            )}
+          </dl>
+          <ol className={mail.line}>
+            {line.letters.length === 0 && line.planned.length === 0 && <li className={mail.item}>Листів ще не було.</li>}
+            {line.letters.map((one) => (
+              <li key={one.id} className={mail.item}>
+                <span>{when(one.createdAt)}</span>
+                <strong>{MAIL_KIND[one.kind] ?? one.kind}</strong>
+                <span className={one.status === 'failed' ? styles.pillBad : styles.pillOn}>{one.status === 'failed' ? 'не надіслано' : 'надіслано'}</span>
+                <p>{one.subject}</p>
+                {one.status === 'failed' && (
+                  <p className={styles.noteErr}>
+                    {one.error}{' '}
+                    {again(one.id, one.step) && (
+                      <button type="button" className={styles.btn} disabled={busy} onClick={() => void act('send', one.step!)}>
+                        Переслати
+                      </button>
+                    )}
+                  </p>
+                )}
+              </li>
+            ))}
+            {line.planned.map((one) => (
+              <li key={one.step} className={`${mail.item} ${mail.planned}`}>
+                <span>{when(one.at)}</span>
+                <strong>Залучення · {STEPS[one.step]}</strong>
+                <span>заплановано</span>
+              </li>
+            ))}
+          </ol>
+          <div className={detail.foot}>
+            <button type="button" className={styles.btnPrimary} disabled={busy} onClick={() => void act('start')}>
+              Розпочати з початку
+            </button>
+            {running ? (
+              <button type="button" className={styles.btn} disabled={busy} onClick={() => void act('stop')}>
+                Зупинити
+              </button>
+            ) : (
+              <button type="button" className={styles.btn} disabled={busy} onClick={() => void act('resume')}>
+                Продовжити
+              </button>
+            )}
+            <label className={detail.pick}>
+              Надіслати зараз
+              <select value={step} disabled={busy} onChange={(e) => setStep(e.target.value as EngagementStep | '')}>
+                <option value="">— обрати —</option>
+                {(Object.keys(STEPS) as EngagementStep[]).map((id) => (
+                  <option key={id} value={id}>
+                    {STEPS[id]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className={styles.btn} disabled={busy || !step} onClick={() => step && void act('send', step)}>
+              {busy && <Spinner />} Надіслати
+            </button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

@@ -28,7 +28,9 @@ export function paymentNotices(t: ReturnType<typeof useT>, plan: Plan, lang: str
   const date = (iso: string) => new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(iso));
   const money = (minor: number, currency: string) => formatPrice(minor, currency.toUpperCase(), lang);
   const per = t(plan.period === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth');
-  const trial = plan.status === 'trialing' && plan.trialEnd;
+  // The owner's free months are a trial for Stripe, not for the parent: the next payment is simply later.
+  const trial = plan.status === 'trialing' && plan.trialEnd && !plan.giftUntil;
+  if (plan.giftUntil) out.push({ kind: 'ok', text: t('billing.notice.freeUntil', { date: date(plan.giftUntil) }) });
   if (trial) {
     const days = Math.max(0, Math.ceil((new Date(plan.trialEnd!).getTime() - now) / DAY_MS));
     out.push({

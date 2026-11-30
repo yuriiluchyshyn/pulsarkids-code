@@ -406,7 +406,11 @@
 }
 
 /* A price in its own frame: the sum big in the middle, beside it two small lines — what it is for and what is paid. */
+/* Beside a taller neighbour the frame grows with it: what is inside stays in its middle. */
 .priceSlot {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding: clamp(5px, 0.9vh, 10px) 10px;
   border: 1px solid rgba(127, 127, 127, 0.35);
   border-radius: 14px;
@@ -420,7 +424,7 @@
 
 .priceSlot .price {
   flex-wrap: nowrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   gap: 10px;
   min-height: 2.2rem;

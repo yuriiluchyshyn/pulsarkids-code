@@ -179,7 +179,7 @@ export function SubscriptionPage() {
       // Set to end with its period: red, «Очікує скасування».
       if (plan.cancelAtPeriodEnd) return { tone: 'alert', name: ownName, status: 'cancelled', facts };
       if (overdue) return { tone: 'alert', name: ownName, status: 'pastDue', facts };
-      return { tone: 'paid', name: ownName, status: plan.status === 'trialing' ? 'trial' : 'active', facts };
+      return { tone: 'paid', name: ownName, status: plan.status === 'trialing' && !plan.giftUntil ? 'trial' : 'active', facts };
     }
     if (state!.access === 'free') {
       const facts: [string, string][] = [[t('billing.now.kids'), kids(1)]];

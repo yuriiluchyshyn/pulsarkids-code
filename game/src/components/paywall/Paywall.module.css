@@ -807,12 +807,24 @@
   margin-top: 12px;
 }
 
+/* With a message: the badge stands beside the name and the message right under it. */
+.planTile .planNowHead:has(> .planNowNotes) {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px 14px;
+}
+
+.planTile .planNowHead:has(> .planNowNotes) > .planTileIcon {
+  grid-row: 1 / span 2;
+}
+
 .planTile .planNowNotes {
-  margin-left: 58px;
+  grid-column: 2 / -1;
+  margin: 0;
 }
 
 .planTile > .chipRow,
-.planTile > div:last-child {
+.planTile > div:last-child:not(.planNowHead) {
   margin-top: 12px;
 }
 

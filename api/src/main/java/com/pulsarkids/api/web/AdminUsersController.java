@@ -45,6 +45,9 @@ import org.springframework.web.bind.annotation.RestController;
  *                    PUT    /api/admin/users  { parentId, plan: "free" | "max", told? } → { ok, parentId, billing }
  *                           the owner changes the account's plan (`SubscriptionService.setPlan`); 409
  *                           `paid_subscription_requires_notice` — it pays, and `told` is not true; 503 `billing_off`
+ *                    PUT    /api/admin/users  { parentId, giftMonths: 1 | 2 } → { ok, parentId, billing }
+ *                           free months of the plan the account pays for (`SubscriptionService.giveMonths`); 400 `invalid_gift`,
+ *                           409 `gift_no_plan` / `gift_plan_ends` / `gift_not_paid` / `gift_already`; 503 `billing_off`
  *                    DELETE /api/admin/users?id=…   (with all children and their data)
  * The PUT switches Google Speech — or, with `enabled`, the whole account —
  * on/off for one account. Keys themselves are managed in /api/admin/speech.
@@ -147,6 +150,19 @@ public class AdminUsersController extends ApiController {
             case NO_ACCOUNT -> refuse(ApiError.PARENT_NOT_FOUND);
             case NO_PLAN -> refuse(ApiError.INVALID_PLAN);
           };
+        }
+        // The owner gives free months of the plan the account has.
+        JsonNode rawMonths = Json.at(body, Fields.GIFT_MONTHS);
+        if (Json.present(rawMonths)) {
+          if (!Json.isInt(rawMonths)) return refuse(ApiError.INVALID_GIFT);
+          if (!billing.configured() || !marketing.paidModeStored()) return refuse(ApiError.BILLING_OFF);
+          try {
+            subscriptions.giveMonths((int) Json.intOf(parentId), (int) Json.intOf(rawMonths));
+          } catch (com.stripe.exception.StripeException err) {
+            log.error("[billing] free months of account {} not given: {}", Json.intOf(parentId), err.getMessage());
+            return refuse(ApiError.BILLING_UNREACHABLE);
+          }
+          return ok(Fields.OK, true, Fields.PARENT_ID, Json.intOf(parentId), Fields.BILLING, subscriptions.adminViews().get((int) Json.intOf(parentId)));
         }
         JsonNode enabled = Json.at(body, Fields.ENABLED);
         if (!enabled.isMissingNode()) {

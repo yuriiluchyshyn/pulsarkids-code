@@ -1,8 +1,8 @@
-# What is offered where (`Availability.java`, `src/core/app/availability.ts`, `/admin/settings/availability`)
+# What is offered where (`Availability.java`, `src/core/app/availability.ts`, `/admin/settings/plans`)
 
 > Перенесено з `CLAUDE.md` 2026-11-27 (розділ «What is offered where»). Оновлюй тут, не в `CLAUDE.md`.
 
-The owner decides, per country, which languages and which games there are. The rules are ONE setting (`wk_settings`, key `availability`), edited whole on `/admin/settings/availability`:
+The owner decides, per country, which languages and which games there are. The rules are ONE setting (`wk_settings`, key `availability`), edited on `/admin/settings/plans` and saved whole (the old `/admin/settings/availability` leads there). A game's and a galaxy's switch is the column «Доступність» of «Ігри в планах» (off — `hidden`, and the plans' columns of it are inactive, its counters leave it out); the gear beside it opens the conditions (soon, a day, places); the column «Країни» — the places, with the regions in its window (`availabilityParts.tsx`, `availabilityDraft.ts`); the languages by country are on `/admin/settings` («Основне»), saved by their own button:
 
 - `regions` — named groups of countries (ISO alpha-2 codes), so «North America» is said once. A **place** in a rule is a country (`US`) or a region (`@north-america`).
 - `langRules` — in these places only these languages are offered, with a list for the site and a list for the game (an empty list leaves that side alone). The first rule that names the visitor's place decides; no rule — every language.

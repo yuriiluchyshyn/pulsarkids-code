@@ -38,9 +38,9 @@ export function preloadStripe(): void {
  * chosen and what it includes, lines, discount, tax, the trial with the day of
  * the first charge) and, under it, the consent and the order button (the owner,
  * 2026-11-26). The amounts are always Stripe's: the page names a plan, a period
- * and the children, never a price. A promotion code comes only by a link
- * (applied by the server) and is then shown, applied; there is no field to type
- * one. A code of a coupon 100 % off for ever makes the
+ * and the children, never a price. A promotion code comes by a link
+ * or is typed here («Маєте промокод?», checked by the server); a new code begins a new
+ * session (the step is mounted anew by `Paywall`). A code of a coupon 100 % off for ever makes the
  * plan a gift and there is nothing to pay (`onGift`).
  *
  * The order button stays shut until the parent ticks the consent (EU consumer
@@ -51,11 +51,13 @@ export function preloadStripe(): void {
  * ordering means paying («Замовляю з обов'язком оплати»), and turns a spinner
  * until Stripe answers — then «done» is shown at once (`onDone`).
  */
-export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGift }: {
+export function CheckoutStep({ token, catalog, view, promo, onPromo, onBack, onDone, onGift }: {
   token: string;
   catalog: Catalog;
   view: View;
   promo?: string;
+  /** A code was typed and taken, or (null) taken off: the order begins again with it. */
+  onPromo: (code: string | null) => void;
   /** Back to the plans; none when a link chose the plan (the parent came to pay for it). */
   onBack?: () => void;
   /** Stripe took the payment; `trialEnd` — when the trial ends (seconds), if there is one. */
@@ -69,7 +71,11 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
   const [session, setSession] = useState<StripeCheckoutSession | null>(null);
   const [actions, setActions] = useState<StripeCheckoutLoadActionsSuccess | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [offerNote, setOfferNote] = useState(false);
+  const [offerNote, setOfferNote] = useState<string | null>(null);
+  const [typing, setTyping] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const sessionId = useRef<string | null>(null);
@@ -87,8 +93,8 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
       const body = { plan: plan?.id ?? '', period: view.period, children: view.children, region: view.region, lang };
       begun.current ??= billingApi.checkout(token, promo ? { ...body, promo } : body).catch((err: unknown) => {
         // A code Stripe does not have active: said neutrally, and the plan is offered without it (spec §3.5).
-        if (err instanceof ApiError && err.message === 'offer_inactive') {
-          setOfferNote(true);
+        if (err instanceof ApiError && (err.code === 'offer_inactive' || err.code.startsWith('promo_'))) {
+          setOfferNote(err.code === 'offer_inactive' ? t('billing.checkout.promoInvalid') : (err.text ?? t('billing.checkout.promoInvalid')));
           return billingApi.checkout(token, body);
         }
         throw err;
@@ -129,6 +135,19 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
     };
     // One session per choice: the choice cannot change while this step is open.
   }, []);
+
+  const applyPromo = async () => {
+    const code = typed.trim().toUpperCase();
+    if (!code || checking) return;
+    setChecking(true);
+    setPromoError(null);
+    try {
+      onPromo((await billingApi.checkPromo(token, code, view.period)).code);
+    } catch (err) {
+      setPromoError((err instanceof ApiError && err.text) || t('billing.checkout.error'));
+      setChecking(false);
+    }
+  };
 
   const pay = async () => {
     if (!actions || !agreed || !sessionId.current || paying) return;
@@ -190,7 +209,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
           </button>
         </div>
       )}
-      {offerNote && <p className={styles.warn}>{t('billing.checkout.promoInvalid')}</p>}
+      {offerNote && <p className={styles.warn}>{offerNote}</p>}
       {/* One wait for the whole step: Stripe's fields are mounted out of sight and the page shows once they are ready. */}
       {loading && <VeilWait label={t('billing.checkout.loading')} />}
       <div className={loading ? `${checkoutStyles.checkoutGrid} ${checkoutStyles.checkoutLoading}` : checkoutStyles.checkoutGrid} aria-hidden={loading || undefined}>
@@ -269,14 +288,35 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                   <b>{formatPrice(firstCharge.total, currency, lang)}</b>
                 </p>
               )}
-              {/* A code comes only by a link; it is shown applied, never typed here. */}
               {appliedCode && (
                 <p className={checkoutStyles.promoApplied}>
                   <FeatureIcon id="gift" className={checkoutStyles.promoAppliedIcon} />
                   <span>{t('billing.checkout.promoApplied', { code: appliedCode })}</span>
-                  <span aria-hidden>✓</span>
+                  <button type="button" className={checkoutStyles.promoRemove} disabled={paying} aria-label={t('billing.checkout.promoRemove')} onClick={() => onPromo(null)}>
+                    ✕
+                  </button>
                 </p>
               )}
+              {!appliedCode &&
+                (typing ? (
+                  <form
+                    className={checkoutStyles.promoForm}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void applyPromo();
+                    }}
+                  >
+                    <input value={typed} maxLength={40} autoFocus autoComplete="off" autoCapitalize="characters" aria-label={t('billing.checkout.promoLabel')} placeholder={t('billing.checkout.promoLabel')} onChange={(e) => setTyped(e.target.value)} />
+                    <button type="submit" disabled={!typed.trim() || checking || paying}>
+                      {checking && <Spinner />} {t('billing.checkout.promoApply')}
+                    </button>
+                    {promoError && <p className={styles.error}>{promoError}</p>}
+                  </form>
+                ) : (
+                  <button type="button" className={checkoutStyles.promoOpen} disabled={paying} onClick={() => setTyping(true)}>
+                    {t('billing.checkout.promoHave')}
+                  </button>
+                ))}
               {/* The terms of the trial — with the day of the first charge — are said here, where the parent pays. */}
               {trial && <p className={checkoutStyles.trialTerms}>{t('billing.checkout.trialTerms', { days: t('billing.days', { count: trial.trialPeriodDays }), date: date(trial.trialEnd) })}</p>}
             </>

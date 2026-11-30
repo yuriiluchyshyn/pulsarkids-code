@@ -27,6 +27,7 @@ export const SECTIONS: Section[] = [
     label: 'Пошта',
     pages: [
       { to: '/admin/mail', icon: 'letter', label: 'Листування' },
+      { to: '/admin/mail/mailings', icon: 'users', label: 'Розсилки' },
       { to: '/admin/mail/outbox', icon: 'queue', label: 'Черга' },
     ],
   },
@@ -49,7 +50,6 @@ export const SECTIONS: Section[] = [
     pages: [
       { to: '/admin/settings', icon: 'gear', label: 'Основне' },
       { to: '/admin/settings/speech', icon: 'speech', label: 'Google Speech' },
-      { to: '/admin/settings/availability', icon: 'globe', label: 'Доступність' },
       { to: '/admin/settings/plans', icon: 'plans', label: 'Плани та вітрина' },
     ],
   },
