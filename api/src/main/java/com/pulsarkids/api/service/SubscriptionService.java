@@ -1957,7 +1957,10 @@ public class SubscriptionService implements PlanPerks {
   // The owner's side
   // ---------------------------------------------------------------------------
 
-  /** Every customer and subscription of a side of Stripe, read at once for the admin page and kept a minute. */
+  /**
+   * Every customer and every subscription not ended of a side of Stripe, read at once for the admin page and kept a
+   * minute. The ended ones are left out: they only pile up (the sandbox's tests, every cancellation) and give nothing.
+   */
   private record Directory(Map<String, Customer> customers, Map<String, List<Subscription>> subscriptions, long at) {}
 
   private final Map<BillingMode, Directory> directories = new ConcurrentHashMap<>();
@@ -1971,12 +1974,25 @@ public class SubscriptionService implements PlanPerks {
     }
     Map<String, List<Subscription>> subscriptions = new HashMap<>();
     for (Subscription subscription : billing.client(mode).v1().subscriptions().list(SubscriptionListParams.builder()
-        .setStatus(SubscriptionListParams.Status.ALL).setLimit(PAGE).addExpand(EXPAND_DISCOUNT_COUPON).addExpand(EXPAND_DISCOUNT_CODE).build()).autoPagingIterable()) {
+        .setLimit(PAGE).addExpand(EXPAND_DISCOUNT_COUPON).addExpand(EXPAND_DISCOUNT_CODE).build()).autoPagingIterable()) {
       subscriptions.computeIfAbsent(subscription.getCustomer(), (id) -> new ArrayList<>()).add(subscription);
     }
     Directory read = new Directory(customers, subscriptions, System.currentTimeMillis());
     directories.put(mode, read);
     return read;
+  }
+
+  /** Customers known to have had a subscription — once true it stays so. */
+  private final Set<String> knownToHaveHad = ConcurrentHashMap.newKeySet();
+
+  /** Whether a customer with no subscription now had one before (then it is on the free plan, not yet to choose). */
+  private boolean hadOne(BillingMode mode, String customerId) throws StripeException {
+    String key = key(mode, customerId);
+    if (knownToHaveHad.contains(key)) return true;
+    boolean had = !billing.client(mode).v1().subscriptions().list(SubscriptionListParams.builder()
+        .setCustomer(customerId).setStatus(SubscriptionListParams.Status.ALL).setLimit(1L).build()).getData().isEmpty();
+    if (had) knownToHaveHad.add(key);
+    return had;
   }
 
   /**
@@ -1993,7 +2009,8 @@ public class SubscriptionService implements PlanPerks {
       for (Parent parent : tx.execute((status) -> parents.findAll())) {
         String customerId = customerOf(parent, mode);
         if (customerId == null) continue;
-        Plan plan = planOf(mode, customerId, directory.subscriptions().getOrDefault(customerId, List.of()), view);
+        List<Subscription> current = directory.subscriptions().getOrDefault(customerId, List.of());
+        Plan plan = current.isEmpty() ? Plan.none(mode, customerId, hadOne(mode, customerId)) : planOf(mode, customerId, current, view);
         Customer customer = directory.customers().get(customerId);
         Map<String, String> meta = customer == null || customer.getMetadata() == null ? Map.of() : customer.getMetadata();
         out.put(parent.getId(), Json.map(

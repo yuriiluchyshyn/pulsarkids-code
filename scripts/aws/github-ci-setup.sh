@@ -8,6 +8,9 @@
 #      (the last two from game/.env.local — public values the game is built with).
 # The private key is kept nowhere but GitHub. Nothing is printed but names.
 #
+#   github-ci-setup.sh stripe   only this: the Stripe SANDBOX key of game/.env.local (never a live one) → secret
+#                               STRIPE_SANDBOX_KEY, so that GitHub runs the tests of paying (deploy.yml, api-tests)
+#
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"   # pulsar-kids/ (the git repository)
@@ -15,6 +18,14 @@ WS="$(cd "$ROOT/.." && pwd)"   # WonderKids/: secrets and credentials stay outsi
 export AWS_CONFIG_FILE="$WS/.aws/config" AWS_SHARED_CREDENTIALS_FILE="$WS/.aws/credentials" AWS_PROFILE=pulsarkids
 REPO=yuriiluchyshyn/wonderkids
 COMMENT=github-actions@wonderkids
+
+if [ "${1:-}" = stripe ]; then
+  key="$(grep '^STRIPE_SECRET_KEY=' "$ROOT/game/.env.local" | head -1 | cut -d= -f2- | tr -d "\"' ")"
+  case "$key" in sk_test_*|rk_test_*) ;; *) echo "❌  STRIPE_SECRET_KEY in game/.env.local is not a sandbox key"; exit 1 ;; esac
+  printf '%s' "$key" | GH_TOKEN="$(gh auth token --user yuriiluchyshyn)" gh secret set STRIPE_SANDBOX_KEY -R "$REPO"
+  echo "✓  GitHub: STRIPE_SANDBOX_KEY (sandbox) — $REPO"
+  exit 0
+fi
 
 HOST="$(aws ec2 describe-instances --filters "Name=tag:Name,Values=pulsarkids-1" "Name=instance-state-name,Values=running" --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)"
 [ -n "$HOST" ] && [ "$HOST" != None ] || { echo "❌  No running instance pulsarkids-1"; exit 1; }

@@ -60,10 +60,11 @@
 - **`ads/creative/`** — вихідники рекламних картинок і відео трьома мовами (слова — у `texts.js`, мова — `?lang=en|pl`; `render.mjs` знімає сторінку headless-браузером, `encode.swift` збирає кадри в mp4); готові файли лежать поруч у `ads/`. Як усе влаштовано — `wonderkids-marketing-handoff/projects/pulsar-kids/docs/strategy/06-meta-ads.md`.
 
 - **`deploy.sh`** (= `aws/deploy.sh`) — деплой на сервер AWS: сайт (`website`), гра (`game`), API (`api`), а також змінні API, Caddyfile, логи, ssh. **Усе питає один раз, на початку**: куди (dev / dev + prod / prod), що, повідомлення коміту (Enter — напише Claude). Після Enter — без жодних запитань:
-  1. чеки: `npm test` (сайт, гра), `mvn test` (API) — червоне зупиняє все (`--skip-checks` — без них);
+  1. швидкі перевірки API (юніт-тести, ArchUnit — секунди); усі тести — на GitHub після пушу (`npm test`, `ApiTest`, сценарії зі Stripe — паралельно). Тут усі тести йдуть, лише коли GitHub їх не запустить: `--no-commit`, інша гілка, немає `gh` чи секрету `STRIPE_SANDBOX_KEY` — або на прохання `--local-checks`; `--skip-checks` — без жодних тут;
   2. **dev**: збирає робочу теку тут і копіює на dev;
   3. коміт усього зміненого в `pulsar-kids/` (від приватного акаунта) з рядком `Deploy: dev` / `Deploy: dev, prod` / `Deploy: prod` і пуш у `main`;
-  4. **prod**: деплоїть GitHub Actions, коли його чеки зелені; скрипт стежить за запуском до кінця (Ctrl+C — перестати стежити). Якщо нового коміту немає — запускає деплой на GitHub сам.
+  4. **prod**: деплоїть GitHub Actions, коли його чеки зелені; скрипт показує кожну джобу GitHub, її крок і скільки лишилось (`aws/run-progress.mjs`; Ctrl+C — перестати стежити). З `dev` так само стежить за перевірками. Якщо нового коміту немає — запускає деплой на GitHub сам.
+  Під час довгого кроку — живий рядок: що саме йде, скільки минуло, скільки лишилось кроку й усьому деплою. Час береться з минулих запусків (`.deploy-times`, поза git); збірки API й гри йдуть одночасно, ssh — одним з’єднанням.
   ```bash
   ./deploy.sh                          # меню
   ./deploy.sh dev game                 # гра в dev; GitHub лише перевірить коміт
@@ -73,7 +74,7 @@
   ./deploy.sh dev game --no-commit     # лише деплой; з prod — деплой у prod звідси, по-старому
   ```
 - **GitHub Actions** (`.github/workflows/deploy.yml` у корені `pulsar-kids/`) — пуш у `main`: тести й збірка, і лише коли все зелене — деплой у **prod** усіх частин, що змінились з останнього деплою в prod (який коміт де стоїть, записано на сервері в `/srv/pulsar[-dev]/.deployed/`). Коміт із `Deploy: dev` лише перевіряється. Пуш у `development` — те саме в dev. Вручну — Actions → Deploy → Run workflow.
-- **`aws/github-ci-setup.sh`** — один раз (і для заміни ключа): окремий SSH-ключ для GitHub на сервері, секрет `DEPLOY_SSH_KEY` і змінні `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `VITE_AUTH0_*` у репозиторії.
+- **`aws/github-ci-setup.sh`** — один раз (і для заміни ключа): окремий SSH-ключ для GitHub на сервері, секрет `DEPLOY_SSH_KEY` і змінні `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `VITE_AUTH0_*` у репозиторії. `github-ci-setup.sh stripe` — лише ключ **пісочниці** Stripe з `game/.env.local` у секрет `STRIPE_SANDBOX_KEY` (тести оплати на GitHub).
 - **`deploy-vercel.sh`** — старий деплой через Vercel (коміт вибраної теки й пуш); з 26.10.2026 не використовується.
 
 ## Одноразове налаштування Vercel після розділення

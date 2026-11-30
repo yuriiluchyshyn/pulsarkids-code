@@ -20,7 +20,7 @@
 
 | Що | Де |
 |---|---|
-| Запуск | `BddTest` (JUnit Platform Suite, рушій `cucumber`), бере `../docs/specs/features`, фільтр `@api`; іде в `mvn test` / `mvn verify`, тож тримає кожен деплой |
+| Запуск | `BddTest` (JUnit Platform Suite, рушій `cucumber`), бере `../docs/specs/features`, фільтр `@api and not @wip` — у `junit-platform.properties`, тож частину сценаріїв вибирає `mvn test -Dtest=BddTest "-Dcucumber.filter.tags=@api and not @stripe and not @wip"` (секунди); іде в `mvn test` / `mvn verify`, тож тримає кожен деплой |
 | Кроки | `api/src/test/java/com/pulsarkids/api/bdd/*Steps.java` — лише через адреси API (як клієнт), ніколи через внутрішні класи |
 | Контекст | `SpringContext`: увесь сервіс на випадковому порту (`@SpringBootTest`), один на всі сценарії |
 | База | `support/TestEnv`: PostgreSQL із jar (`embedded-postgres`), без Docker і ніколи не продакшн; зовнішні сервіси вимкнено |
@@ -34,7 +34,7 @@
 - **BDD:** хук `bdd/StripeHooks` для `@stripe` дає сервісу цей ключ. Без ключа він пропускає сценарій через assumption — це не помилка.
 - **`ApiTest`:** тести оплати (`paying…`, `aCodeFreeForEver…`, `aFounder…`) працюють так само через `inSandbox`.
 - **Прибирання:** усе, що тест створив у Stripe, він прибирає. Акаунти видаляються через видалення акаунта, а з ними клієнти й підписки. Коди вимикаються, тимчасові купони видаляються.
-- **CI:** ключа немає, тож ці тести там пропускаються. Локально вони йдуть із ключем із `game/.env.local`.
+- **CI:** секрет `STRIPE_SANDBOX_KEY` (кладе `scripts/aws/github-ci-setup.sh stripe`); без нього ці тести там пропускаються з попередженням, а `deploy.sh` тоді сам ганяє всі тести API локально.
 
 Відхилення від RFC: замість Testcontainers — вбудований PostgreSQL, як у наявних тестах. Ефект той самий (справжня база для кожного прогону), а Docker не потрібен ні локально, ні в CI.
 

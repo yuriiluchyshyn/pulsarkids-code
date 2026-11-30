@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.annotation.DirtiesContext;
 
 /**
  * The whole service over HTTP, against a real PostgreSQL started for the test
@@ -43,6 +44,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
  * time, the owner's side.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@DirtiesContext
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ApiTest {
   private static final String ADMIN_KEY = "test-admin-key";
@@ -120,7 +122,8 @@ class ApiTest {
   static void stop() throws Exception {
     GeoIp.fix(null);
     outside.stop(0);
-    postgres.close();
+    // The database goes with the JVM (its own shutdown hook): @AfterAll runs before @DirtiesContext stops the service,
+    // whose schedulers would go on asking a database that is gone.
   }
 
   private record Answer(int status, JsonNode body, HttpResponse<String> raw) {

@@ -9,9 +9,9 @@
 # after Enter it asks nothing more. Or name them: ./scripts/aws/deploy.sh both game api -m "feat: …";
 # the shortcuts deploy-prod.sh / deploy-dev.sh name the first.
 #
-#   dev       checks → the working tree built here and copied to dev → commit, push («Deploy: dev»: GitHub only checks)
+#   dev       quick checks → the working tree built here and copied to dev → commit, push («Deploy: dev»: GitHub only checks)
 #   both      the same, then GitHub Actions deploys main to PRODUCTION once its own checks are green
-#   prod      checks → commit, push → GitHub Actions deploys to PRODUCTION once its checks are green
+#   prod      quick checks → commit, push → GitHub Actions deploys to PRODUCTION once its checks are green
 # The site, the game and the API reach production only through GitHub (.github/workflows/deploy.yml); the
 # variables, the Caddyfile, logs and ssh are done from here. Without a push (--no-commit) or off main, production
 # is deployed from here, the old way. The script follows GitHub's run to its end (Ctrl+C stops following only).
@@ -41,13 +41,16 @@
 # Credentials stay in the workspace, never in ~/.aws: .aws/config, .aws/credentials (profile pulsarkids),
 # the SSH key .aws/lightsail_ed25519. Variables are never printed.
 #
-# The checks come first (npm test for the site and the game — their builds type-check them —, mvn test for the
-# API): a red one deploys, commits and pushes nothing. The commit takes everything changed in the repository pulsar-kids/ — website/, game/, api/, packages/, docs/, scripts/ (one commit, as
+# The tests run on GitHub (deploy.yml) after the push: production is never deployed past a red one, dev — which is the
+# developer's copy — is. Before anything goes out only the quick ones run here (the API's unit tests and ArchUnit,
+# seconds). Where GitHub would not run them (--no-commit, another branch, no `gh`, no Stripe sandbox key there) or
+# with --local-checks they all run here first, and a red one deploys, commits and pushes nothing. The commit takes everything changed in the repository pulsar-kids/ — website/, game/, api/, packages/, docs/, scripts/ (one commit, as
 # the private GitHub account) and ends with a «Deploy: dev | dev, prod | prod» line GitHub reads.
 #   -m, --message <text>   the commit message; without it Claude writes one from the diff (a list of the
 #                          changed folders when `claude` is not installed)
 #       --no-ai            do not send the diff to Claude: the folder list only
 #       --no-commit        deploy only, commit and push nothing
+#       --local-checks     all the tests here, before anything goes out
 #       --skip-checks      no tests before the deploy (GitHub still runs them before production)
 #   -y, --yes              ask nothing, not even the Enter to start
 #
@@ -71,7 +74,8 @@ section_end() {
 section() { # title, [what — dim]
   section_end
   SEC_N=$((SEC_N + 1)); SEC_NAME="$1"; SEC_T0=$SECONDS
-  printf '\n%s━━ [%d/%d] %s%s%s%s%s\n' "$C_B$C_CYN" "$SEC_N" "$SEC_TOTAL" "$1" "$C_OFF" "$C_DIM" "${2:+  · $2}" "$C_OFF"
+  local ahead; ahead="$(plan_left)"
+  printf '\n%s━━ [%d/%d] %s%s%s%s%s\n' "$C_B$C_CYN" "$SEC_N" "$SEC_TOTAL" "$1" "$C_OFF" "$C_DIM" "${2:+  · $2}$([ "$ahead" -eq 0 ] || echo "  · до кінця ~$(took "$ahead")")" "$C_OFF"
 }
 ok()   { printf '  %s✓%s %s\n' "$C_GRN" "$C_OFF" "$*"; }
 info() { printf '  %s•%s %s\n' "$C_BLU" "$C_OFF" "$*"; }
@@ -85,11 +89,72 @@ banner() { # colour, title, lines…
   printf '%s┗━━%s\n' "$c$C_B" "$C_OFF"
 }
 
+# ---- how long is left ------------------------------------------------------------------------------------------
+# Every long step has a key; how long it took is kept in .deploy-times (not in git), so the next run tells how long it
+# and the whole deploy have to go. PLAN_KEYS — the steps of this run not begun yet.
+PLAN_KEYS="" CHILD=""
+estimate() { # key → seconds
+  local s=""
+  [ ! -f "$TIMES" ] || s="$(awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$TIMES")"
+  [ -n "$s" ] || case "$1" in
+    test.quick) s=20 ;; test.api) s=480 ;; test.web) s=60 ;; notebooks) s=10 ;; drive) s=40 ;; infra.*) s=30 ;;
+    build) s=60 ;; ship.*) s=25 ;; site) s=30 ;; env|caddy) s=10 ;; commit) s=60 ;; github) s=480 ;; *) s=30 ;;
+  esac
+  echo "$s"
+}
+remember() { # key, seconds — half the old, half the new: one slow run does not spoil the guess
+  local old=""
+  [ ! -f "$TIMES" ] || old="$(awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$TIMES")"
+  { [ ! -f "$TIMES" ] || awk -F'\t' -v k="$1" '$1 != k' "$TIMES"; printf '%s\t%s\n' "$1" "$(( ${old:-$2} / 2 + $2 - $2 / 2 ))"; } > "$TIMES.new" && mv "$TIMES.new" "$TIMES"
+}
+plan_left() { local k n=0; for k in $PLAN_KEYS; do n=$((n + $(estimate "$k"))); done; echo "$n"; }
+begin_key() { # key — it is no longer ahead
+  local k out="" gone=0
+  for k in $PLAN_KEYS; do if [ "$gone" = 0 ] && [ "$k" = "$1" ]; then gone=1; else out="$out $k"; fi; done
+  PLAN_KEYS="$out"
+}
+kill_tree() { local c; for c in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$c"; done; kill "$1" 2>/dev/null || true; }
+# Runs a command with its output in a log and one live line: the step, what it is on, how long it and the whole deploy
+# have to go. Afterwards the lines of outcome (✓ ⚠); a failure shows the log's end and stops the deploy.
+run_step() { # key, label, what to say when it fails, command…
+  local key="$1" label="$2" broken="$3"; shift 3
+  local log est t0=$SECONDS rc=0 after now passed left cols text tick=0
+  log="$(mktemp "$STATE/step.XXXXXX")"; est="$(estimate "$key")"
+  begin_key "$key"; after="$(plan_left)"
+  ( set -e; "$@" ) >"$log" 2>&1 </dev/null & CHILD=$!
+  if [ -t 1 ]; then
+    cols="$(stty size </dev/tty 2>/dev/null | cut -d' ' -f2 || true)"; [ "${cols:-0}" -ge 40 ] || cols=100
+    while kill -0 "$CHILD" 2>/dev/null; do
+      if [ $((tick % 3)) -eq 0 ]; then
+        # Where it is now: the test class or the plugin of Maven, the script of npm, else the last line said.
+        now="$(tail -c 4000 "$log" | tr '\r' '\n' | sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' | grep -E '\[INFO\] Running |^\[INFO\] --- |^> |^# Subtest|^▶|^vite|transforming|✓|•' | tail -1 | sed -e 's/^\[INFO\] //' -e 's/Running com\.pulsarkids\.api\./тест /' -e 's/^--- //' -e 's/^[ >]*//' || true)"
+      fi
+      tick=$((tick + 1)); passed=$((SECONDS - t0)); left=$((est - passed)); [ "$left" -ge 1 ] || left=0
+      text="⏳ $label · $(took "$passed")"
+      if [ "$left" -gt 0 ]; then text="$text · ще ~$(took "$left")"; else text="$text · довше, ніж зазвичай"; fi
+      text="$text · увесь деплой ~$(took $((left + after)))${now:+ · $now}"
+      printf '\r\033[K  %s' "${text:0:$((cols - 4))}"
+      sleep 1
+    done
+    printf '\r\033[K'
+  else
+    info "$label (≈ $(took "$est"))"
+  fi
+  wait "$CHILD" || rc=$?
+  CHILD=""
+  if [ "$rc" -ne 0 ]; then tail -60 "$log"; fail "$broken"; exit 1; fi
+  remember "$key" $((SECONDS - t0))
+  grep -E '^ *(.\[[0-9;]*m)*(✓|⚠)' "$log" || true
+  ok "$label ${C_DIM}· $(took $((SECONDS - t0)))${C_OFF}"
+}
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"   # pulsar-kids/ (the git repository)
 WS="$(cd "$ROOT/.." && pwd)"   # WonderKids/: secrets and credentials stay outside the repository
 APP="$ROOT"   # the npm workspaces root: website/, game/, packages/; the API is api/
 export AWS_CONFIG_FILE="$WS/.aws/config" AWS_SHARED_CREDENTIALS_FILE="$WS/.aws/credentials" AWS_PROFILE=pulsarkids
 INSTANCE=pulsarkids-1
+TIMES="$ROOT/.deploy-times"
+REPO=yuriiluchyshyn/wonderkids
 KEY="$WS/.aws/lightsail_ed25519"
 
 # ---- the menus: ↑/↓ to move, space to tick, Enter to go on (bash 3.2, as on macOS) ----
@@ -159,13 +224,14 @@ checkbox_menu() {
 
 # ---- where, and what -----------------------------------------------------------------
 # The options may stand anywhere; what is left is the environment and the steps.
-MSG="" NO_AI="${NO_AI:-0}" NO_COMMIT="${NO_COMMIT:-0}" SKIP_CHECKS="${SKIP_CHECKS:-0}" ASSUME_YES=0 ARGS=()
+MSG="" NO_AI="${NO_AI:-0}" NO_COMMIT="${NO_COMMIT:-0}" SKIP_CHECKS="${SKIP_CHECKS:-0}" LOCAL_CHECKS="${LOCAL_CHECKS:-0}" ASSUME_YES=0 ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -m|--message) [ $# -ge 2 ] || { printf "✗  Після %s потрібен текст повідомлення.\n" "$1" >&2; exit 1; }; MSG="$2"; shift ;;
     --no-ai)      NO_AI=1 ;;
     --no-commit)  NO_COMMIT=1 ;;
     --skip-checks) SKIP_CHECKS=1 ;;
+    --local-checks) LOCAL_CHECKS=1 ;;
     -y|--yes)     ASSUME_YES=1 ;;
     *)            ARGS+=("$1") ;;
   esac
@@ -252,6 +318,18 @@ COMMIT=0; { [ -n "$CODE" ] || has_step infra; } && [ "$NO_COMMIT" != 1 ] && COMM
 # Production gets the code from GitHub, which deploys main. Without a push, or off main, it is deployed from here.
 PROD_BY_GITHUB=0
 [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && [ "$BRANCH" = main ] && PROD_BY_GITHUB=1
+# Where the tests run: on GitHub when this push makes it run them — the API's need the Stripe sandbox key there
+# (github-ci-setup.sh stripe), or the scenarios of paying would be passed over in silence.
+TESTS_ON_GITHUB=0
+if [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && [ "$LOCAL_CHECKS" != 1 ] && { [ "$BRANCH" = main ] || [ "$BRANCH" = development ]; } && command -v gh >/dev/null 2>&1; then
+  TESTS_ON_GITHUB=1
+  case " $CODE " in *" api "*)
+    GH_TOKEN="$(gh auth token --user yuriiluchyshyn 2>/dev/null || true)" gh secret list -R "$REPO" 2>/dev/null | grep '^STRIPE_SANDBOX_KEY' >/dev/null || {
+      TESTS_ON_GITHUB=0
+      warn "На GitHub немає ключа пісочниці Stripe — усі тести йдуть тут (перенести: scripts/aws/github-ci-setup.sh stripe)"
+    } ;;
+  esac
+fi
 case "$WHERE" in dev) ENVS_HERE=dev ;; both) ENVS_HERE="dev prod" ;; prod) ENVS_HERE=prod ;; esac
 steps_for() { # env → the steps this machine runs there
   local s="$STEPS_CHOSEN"
@@ -266,22 +344,40 @@ steps_for() { # env → the steps this machine runs there
 # The plan, block by block, in the order it will run — and how many blocks there are, for the [n/N] counter.
 PLAN_LINES=()
 plan_add() { PLAN_LINES+=("$1"); SEC_TOTAL=$((SEC_TOTAL + 1)); }
-if [ "$SKIP_CHECKS" != 1 ] && { [ -n "$CODE" ]; }; then plan_add "Перевірки: тести того, що йде ($CODE)"; fi
-if [ "$COMMIT" != 0 ] || has_step drive; then plan_add "Gemini-блокноти: перезібрати з docs/ і .claude/"; fi
-! has_step drive || plan_add "Документи → Google Диск: блокноти, docs/, .claude/ (лише змінене)"
-! has_step infra || plan_add "Інфраструктура: terraform plan (prod, drive), apply — лише якщо є зміни"
+plan_key() { PLAN_KEYS="$PLAN_KEYS $*"; }
+in_code() { case " $CODE " in *" $1 "*) return 0 ;; esac; return 1; }
+if [ "$SKIP_CHECKS" != 1 ] && [ -n "$CODE" ]; then
+  if [ "$TESTS_ON_GITHUB" = 0 ]; then
+    plan_add "Перевірки: тести того, що йде ($CODE)"
+    { ! in_code site && ! in_code game; } || plan_key test.web
+    ! in_code api || plan_key test.api
+  elif in_code api; then
+    plan_add "Швидкі перевірки API (решта тестів — на GitHub)"; plan_key test.quick
+  fi
+fi
+if [ "$COMMIT" != 0 ] || has_step drive; then plan_add "Gemini-блокноти: перезібрати з docs/ і .claude/"; plan_key notebooks; fi
+! has_step drive || { plan_add "Документи → Google Диск: блокноти, docs/, .claude/ (лише змінене)"; plan_key drive; }
+! has_step infra || { plan_add "Інфраструктура: terraform plan (prod, drive), apply — лише якщо є зміни"; plan_key infra.prod infra.drive; }
 for e in $ENVS_HERE; do
   s="$(steps_for "$e")"
-  [ -z "${s// /}" ] || plan_add "Деплой у $e звідси:$s"
+  [ -n "${s// /}" ] || continue
+  plan_add "Деплой у $e звідси:$s"
+  case "$s" in *" api "*|*" game "*) plan_key build ;; esac
+  case "$s" in *" api "*) plan_key ship.api ;; esac
+  case "$s" in *" site "*) plan_key site ;; esac
+  case "$s" in *" game "*) plan_key ship.game ;; esac
+  case "$s" in *" env "*) plan_key env ;; esac
+  case "$s" in *" caddy "*) plan_key caddy ;; esac
 done
-[ "$COMMIT" = 0 ] || plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"
-[ "$PROD_BY_GITHUB" = 0 ] || plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені"
+[ "$COMMIT" = 0 ] || { plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"; plan_key commit; }
+if [ "$TESTS_ON_GITHUB" = 1 ] && [ "$PROD_BY_GITHUB" = 0 ]; then plan_add "Перевірки на GitHub Actions: $CODE — після пушу"; plan_key github; fi
+[ "$PROD_BY_GITHUB" = 0 ] || { plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені"; plan_key github; }
 if has_step stripe; then
   if [ "$WHERE" = dev ]; then warn "Stripe → продакшн лише з prod (dev працює з пісочницею) — пропускаю"
   else plan_add "Stripe → продакшн: план зі stripe-promote.mjs, перенесення — лише після «так»"; fi
 fi
 plan_show=(); i=0; for l in ${PLAN_LINES[@]+"${PLAN_LINES[@]}"}; do i=$((i + 1)); plan_show+=("${C_DIM}$i.${C_OFF} $l"); done
-banner "$C_CYN" "План: $WHERE" ${plan_show[@]+"${plan_show[@]}"}
+banner "$C_CYN" "План: $WHERE · разом ~$(took "$(plan_left)")" ${plan_show[@]+"${plan_show[@]}"}
 if [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$PROD_BY_GITHUB" = 0 ]; then
   warn "ПРОДАКШН звідси, з робочої теки ($([ "$COMMIT" = 0 ] && echo "--no-commit" || echo "гілка $BRANCH, не main"))"
 fi
@@ -307,6 +403,8 @@ use_env() {
 STATE="$(mktemp -d)"
 on_exit() {
   local code=$?
+  [ -z "$CHILD" ] || kill_tree "$CHILD"
+  [ -z "${HOST:-}" ] || ssh -o ControlPath="$STATE/ssh" -O exit "ubuntu@$HOST" >/dev/null 2>&1 || true
   rm -rf "$STATE"
   if [ "$code" -ne 0 ] && [ "$SEC_N" -gt 0 ]; then
     banner "$C_RED" "ДЕПЛОЙ ЗУПИНЕНО на кроці [$SEC_N/$SEC_TOTAL] ${SEC_NAME:-}" \
@@ -316,11 +414,14 @@ on_exit() {
   fi
 }
 trap on_exit EXIT
+trap 'printf "\n"; exit 130' INT TERM
 
 # The server is the EC2 instance tagged Name=pulsarkids-1 (Lightsail is closed to this account).
 HOST="$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$INSTANCE" "Name=instance-state-name,Values=running" --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)"
 [ -n "$HOST" ] && [ "$HOST" != None ] || { fail "Сервер $INSTANCE не запущений"; exit 1; }
-SSH_OPTS=(-i "$KEY" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$WS/.aws/known_hosts" -o ConnectTimeout=15)
+SSH_OPTS=(-i "$KEY" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$WS/.aws/known_hosts" -o ConnectTimeout=15
+  # One connection for the whole deploy: every ssh and rsync after the first starts at once.
+  -o ControlMaster=auto -o ControlPath="$STATE/ssh" -o ControlPersist=120)
 remote() { ssh "${SSH_OPTS[@]}" "ubuntu@$HOST" "$@"; }
 push()   { rsync -az --delete -e "ssh ${SSH_OPTS[*]}" --rsync-path="sudo rsync" "$@"; }
 
@@ -343,6 +444,8 @@ step_env() {
   ok "змінні → $REMOTE_ENV"
 }
 
+step_env_restart() { step_env; remote "sudo systemctl restart $SERVICE"; health; }
+
 step_caddy() {
   push "$ROOT/scripts/aws/Caddyfile" "ubuntu@$HOST:/tmp/pulsar-Caddyfile"
   # `caddy validate` runs as root and opens the access log: a log it creates is root's, and the reload (as caddy) then fails.
@@ -358,8 +461,19 @@ step_setup() {
   remote 'sudo bash /tmp/pulsar-setup.sh'
 }
 
+build_api()  { (cd "$APP/api" && mvn -B -Dmaven.test.skip=true package); }
+build_game() { (cd "$APP" && VITE_SITE_URL="$SITE_URL" VITE_API_URL="$API_URL" npm run build:game); }
+# The API and the game have nothing to do with each other: built side by side. (The site waits: it asks the new API.)
+build_side_by_side() {
+  local one two rc=0
+  build_api & one=$!
+  build_game & two=$!
+  wait "$one" || { echo "✗ збірка API"; rc=1; }
+  wait "$two" || { echo "✗ збірка гри"; rc=1; }
+  return "$rc"
+}
+
 step_api() {
-  (cd "$APP/api" && mvn -q -DskipTests package)
   push "$APP/api/target/pulsar-api.jar" "ubuntu@$HOST:$JAR_DIR/pulsar-api.jar"
   remote "sudo chown pulsar:pulsar $JAR_DIR/pulsar-api.jar && sudo systemctl restart $SERVICE"
   health
@@ -382,7 +496,6 @@ step_site() {
 }
 
 step_game() {
-  (cd "$APP" && VITE_SITE_URL="$SITE_URL" VITE_API_URL="$API_URL" npm run build:game)
   push "$APP/game/dist/" "ubuntu@$HOST:$SRV/game/"
   mark game
   ok "гра → $SITE_URL/play, /parents"
@@ -473,9 +586,9 @@ commit_and_push() (
 
 # ---- production through GitHub ---------------------------------------------------------------
 # Follows the run the push started; when nothing new was pushed, starts one by hand (Run workflow → prod).
-REPO=yuriiluchyshyn/wonderkids
 follow_github() {
   local sha event start id="" _
+  if [ "$PROD_BY_GITHUB" = 0 ] && [ ! -s "$STATE/pushed" ]; then ok "Нового коміту немає — GitHub цей код уже перевіряв"; begin_key github; return 0; fi
   if ! command -v gh >/dev/null 2>&1; then info "Деплой у прод іде на GitHub: https://github.com/$REPO/actions"; return 0; fi
   GH_TOKEN="$(gh auth token --user yuriiluchyshyn 2>/dev/null || true)"; export GH_TOKEN
   sha="$(git -C "$APP" rev-parse HEAD)"
@@ -499,22 +612,18 @@ follow_github() {
   note "https://github.com/$REPO/actions/runs/$id   (Ctrl+C — перестати стежити; деплой на GitHub піде далі)"
   # `gh run watch` also fails when GitHub's API stumbles (HTTP 500 on …/jobs) while the run goes on —
   # so a failed watch is only a question: the run's own conclusion is the answer.
-  local state tries=0
-  while :; do
-    gh run watch "$id" -R "$REPO" --exit-status --interval 10 >/dev/null 2>&1 && state="completed success" \
-      || state="$(gh run view "$id" -R "$REPO" --json status,conclusion --jq '.status + " " + .conclusion' 2>/dev/null || true)"
-    case "$state" in
-      "completed success") ok "ПРОДАКШН: GitHub перевірив і задеплоїв — https://pulsarkids.com"; PROD_DONE=1; return 0 ;;
-      completed\ *) fail "GitHub: чеки або деплой не пройшли (${state#completed }) — https://github.com/$REPO/actions/runs/$id"; return 1 ;;
-    esac
-    tries=$((tries + 1))
-    if [ "$tries" -ge 6 ]; then
-      warn "GitHub API не відповідає — не знаю, чим скінчилось; гляньте самі: https://github.com/$REPO/actions/runs/$id"
-      return 1
-    fi
-    note "GitHub API тимчасово не відповів — стежу далі…"
-    sleep 10
-  done
+  # The jobs, their steps and how long is left (run-progress.mjs) — the run's own conclusion is the answer.
+  local rc=0 t0=$SECONDS options=(--parts "$CODE")
+  [ "$PROD_BY_GITHUB" = 1 ] || options+=(--no-deploy)
+  begin_key github
+  node "$ROOT/scripts/aws/run-progress.mjs" "$REPO" "$id" "${options[@]}" || rc=$?
+  case "$rc" in
+    0) remember github $((SECONDS - t0))
+       if [ "$PROD_BY_GITHUB" = 1 ]; then ok "ПРОДАКШН: GitHub перевірив і задеплоїв — https://pulsarkids.com"; PROD_DONE=1
+       else ok "GitHub: усі тести зелені"; fi ;;
+    1) fail "GitHub: чеки або деплой не пройшли — https://github.com/$REPO/actions/runs/$id"; return 1 ;;
+    *) warn "GitHub API не відповідає — не знаю, чим скінчилось; гляньте самі: https://github.com/$REPO/actions/runs/$id"; return 1 ;;
+  esac
 }
 
 # ---- Stripe: the sandbox carried over to production -----------------------------------------
@@ -546,25 +655,21 @@ step_stripe() {
 }
 
 # ---- checks: nothing red goes out ----------------------------------------------------------
-# The same as GitHub runs before production, here before the deploy: npm test when the site or the game goes
-# (their builds, in step_site / step_game, are the type-check), mvn test when the API does.
+# On GitHub, after the push (TESTS_ON_GITHUB): here only the API's quick ones. Otherwise the same as GitHub runs, here:
+# npm test when the site or the game goes (their builds are the type-check), mvn test when the API does.
+test_web() { [ -d "$APP/node_modules" ] || (cd "$APP" && npm install); (cd "$APP" && npm test); }
+test_api() { (cd "$APP/api" && mvn -B test "$@"); }
 checks() {
   [ -n "$CODE" ] || return 0
-  section "Перевірки" "тести, як на GitHub перед продакшном"
-  case "$STEPS_CHOSEN" in
-    *" site "*|*" game "*)
-      [ -d "$APP/node_modules" ] || (cd "$APP" && npm install)
-      info "npm test (сайт, гра, спільні пакети)…"
-      local log; log="$(mktemp)"
-      (cd "$APP" && npm test) >"$log" 2>&1 || { tail -60 "$log"; rm -f "$log"; fail "npm test не пройшов — нічого не задеплоєно"; exit 1; }
-      rm -f "$log"; ok "npm test" ;;
-  esac
-  case "$STEPS_CHOSEN" in
-    *" api "*)
-      info "mvn test (API, бізнес-специфікації @api, ArchUnit)…"
-      (cd "$APP/api" && mvn -q test) || { fail "mvn test не пройшов — нічого не задеплоєно"; exit 1; }
-      ok "mvn test" ;;
-  esac
+  if [ "$TESTS_ON_GITHUB" = 1 ]; then
+    in_code api || return 0
+    section "Швидкі перевірки" "юніт-тести API й ArchUnit; решта — на GitHub"
+    run_step test.quick "швидкі тести API" "швидкі тести API не пройшли — нічого не задеплоєно" test_api '-Dtest=!BddTest,!ApiTest'
+    return 0
+  fi
+  section "Перевірки" "усі тести тут"
+  if in_code site || in_code game; then run_step test.web "npm test (сайт, гра, спільні пакети)" "npm test не пройшов — нічого не задеплоєно" test_web; fi
+  if in_code api; then run_step test.api "mvn test (API, бізнес-специфікації @api, ArchUnit)" "mvn test не пройшов — нічого не задеплоєно" test_api; fi
 }
 [ "$SKIP_CHECKS" = 1 ] || checks
 
@@ -574,11 +679,11 @@ checks() {
 # «на Диску» mark. Any error stops the whole deploy here: nothing deployed, committed or pushed.
 if [ "$COMMIT" != 0 ] || has_step drive; then
   section "Gemini-блокноти" "з docs/ і .claude/ — docs-notebook.mjs"
-  node "$ROOT/scripts/docs-notebook.mjs" || { fail "Gemini-блокноти не зібрано (вивід вище) — нічого не задеплоєно й не закомічено"; exit 1; }
+  run_step notebooks "Gemini-блокноти" "Gemini-блокноти не зібрано (вивід вище) — нічого не задеплоєно й не закомічено" node "$ROOT/scripts/docs-notebook.mjs"
 fi
 if has_step drive; then
   section "Документи → Google Диск" "блокноти, docs/, .claude/ — лише змінене"
-  node "$ROOT/scripts/docs-sync.mjs" push || { fail "Документи на Google Диск не надіслано (вивід вище) — нічого не задеплоєно й не закомічено"; exit 1; }
+  run_step drive "документи → Google Диск" "Документи на Google Диск не надіслано (вивід вище) — нічого не задеплоєно й не закомічено" node "$ROOT/scripts/docs-sync.mjs" push
 fi
 
 # The infrastructure (docs/architecture/infrastructure.md): for each Terraform environment a plan; only when it
@@ -587,7 +692,7 @@ fi
 if has_step infra; then
   section "Інфраструктура" "terraform: prod (AWS), drive (GCP, секрети GitHub)"
   for tf in prod drive; do
-    info "terraform plan — $tf"
+    info "terraform plan — $tf"; begin_key "infra.$tf"; tf_t0=$SECONDS
     plan="${TMPDIR:-/tmp}/pulsar-$tf-$$.tfplan"
     set +e
     "$ROOT/scripts/terraform.sh" "$tf" plan -input=false -detailed-exitcode -out="$plan"
@@ -601,7 +706,7 @@ if has_step infra; then
          ok "$tf: застосовано" ;;
       *) fail "terraform plan ($tf) не вдався (вивід вище)"; rm -f "$plan"; exit 1 ;;
     esac
-    rm -f "$plan"
+    rm -f "$plan"; remember "infra.$tf" $((SECONDS - tf_t0))
   done
 fi
 
@@ -612,22 +717,28 @@ for e in $ENVS_HERE; do
   [ -n "${here// /}" ] || continue
   use_env "$e"
   section "Деплой у $e" "$SITE_URL —$here"
+  case "$here" in
+    *" api "*" game "*|*" game "*" api "*) run_step build "збірка API і гри (разом)" "Збірка не вдалася — у $e нічого не задеплоєно" build_side_by_side ;;
+    *" api "*)  run_step build "збірка API" "Збірка API не вдалася — у $e нічого не задеплоєно" build_api ;;
+    *" game "*) run_step build "збірка гри" "Збірка гри не вдалася — у $e нічого не задеплоєно" build_game ;;
+  esac
   for step in setup env caddy api site game logs ssh; do
     case "$here" in *" $step "*) ;; *) continue ;; esac
     case "$step" in
       setup) step_setup ;;
-      env)   step_env; remote "sudo systemctl restart $SERVICE"; health ;;
-      caddy) step_caddy ;;
-      api)   step_api ;;
-      site)  step_site ;;
-      game)  step_game ;;
+      env)   run_step env "змінні → $e, перезапуск API" "Змінні не застосовано (вивід вище)" step_env_restart ;;
+      caddy) run_step caddy "Caddyfile" "Caddyfile не застосовано (вивід вище)" step_caddy ;;
+      api)   run_step ship.api "API → $e" "API у $e не піднявся (вивід вище)" step_api ;;
+      site)  run_step site "сайт → $e" "Сайт у $e не задеплоєно (вивід вище)" step_site ;;
+      game)  run_step ship.game "гра → $e" "Гру в $e не задеплоєно (вивід вище)" step_game ;;
       logs)  remote "sudo journalctl -u $SERVICE -n 80 --no-pager" ;;
       ssh)   ssh "${SSH_OPTS[@]}" "ubuntu@$HOST" ;;
     esac
   done
 done
-if [ "$COMMIT" != 0 ]; then section "Коміт і пуш" "pulsar-kids → GitHub ($BRANCH)"; commit_and_push; fi
-if [ "$PROD_BY_GITHUB" != 0 ]; then section "Продакшн через GitHub Actions" "чеки й деплой на GitHub"; follow_github; fi
+if [ "$COMMIT" != 0 ]; then section "Коміт і пуш" "pulsar-kids → GitHub ($BRANCH)"; begin_key commit; commit_t0=$SECONDS; commit_and_push; remember commit $((SECONDS - commit_t0)); fi
+if [ "$PROD_BY_GITHUB" != 0 ]; then section "Продакшн через GitHub Actions" "чеки й деплой на GitHub"; follow_github
+elif [ "$TESTS_ON_GITHUB" = 1 ]; then section "Перевірки на GitHub Actions" "усі тести; ${WHERE} уже оновлено"; follow_github; fi
 # Stripe goes only once the code is surely in production: deployed from here, or GitHub's run seen to succeed.
 if has_step stripe && [ "$WHERE" != dev ]; then
   if [ -z "$CODE" ] || [ "$PROD_BY_GITHUB" = 0 ] || [ "${PROD_DONE:-0}" = 1 ]; then step_stripe

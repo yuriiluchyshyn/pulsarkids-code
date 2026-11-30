@@ -60,3 +60,7 @@ infra/**/*.tfstate*
 !infra/state/*.tfstate.enc
 !infra/state/*.tfstate.sha256
 infra/**/imports.tf
+
+# How long each step of scripts/deploy.sh took last time (its «ще ~…»).
+.deploy-times
+.deploy-times.new

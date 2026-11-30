@@ -11,12 +11,15 @@
 # A push whose head commit says «Deploy: dev» (scripts/deploy.sh, «dev» chosen) is only checked — what
 # changed in it — and deployed nowhere; «Deploy: prod» or «Deploy: dev, prod», or no such line, deploys.
 # A part is deployed only when its checks passed; the API goes first, so the front ends never call an endpoint
-# that is not there yet. The server's variables (/etc/pulsar/api*.env) and the Caddyfile are not touched here.
+# that is not there yet. The tests and the builds run side by side (web-tests, web, api, api-tests), each a job of
+# its own; scripts/deploy.sh shows them live with the time left (scripts/aws/run-progress.mjs). The server's variables (/etc/pulsar/api*.env) and the Caddyfile are not touched here.
 #
 # Settings (repository → Settings → Secrets and variables → Actions):
 #   secret   DEPLOY_SSH_KEY        private key of the server's user ubuntu (made for GitHub only)
 #   variable DEPLOY_HOST           the server's Elastic IP
 #   variable DEPLOY_KNOWN_HOSTS    the server's host keys (a known_hosts line)
+#   secret   STRIPE_SANDBOX_KEY    Stripe's SANDBOX key for the tests of paying (github-ci-setup.sh stripe);
+#                                  without it they are passed over, with a warning
 #   variable VITE_AUTH0_DOMAIN, VITE_AUTH0_CLIENT_ID   the parents' login (public values, built into the game)
 name: Deploy
 
@@ -127,6 +130,23 @@ jobs:
             done
           } | tee -a "$GITHUB_OUTPUT"
 
+  web-tests:
+    needs: plan
+    if: needs.plan.outputs.site == 'true' || needs.plan.outputs.game == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The tests of the site read the pages' dates from git as the build does.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
   web:
     needs: plan
     if: needs.plan.outputs.site == 'true' || needs.plan.outputs.game == 'true'
@@ -141,7 +161,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
       - name: Build the site
         if: needs.plan.outputs.site == 'true'
         env:
@@ -183,8 +202,10 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      # The tests start a PostgreSQL of their own (embedded), never a real database.
-      - run: mvn -B -q verify
+      # The tests start a PostgreSQL of their own (embedded), never a real database. Those that ask Stripe's
+      # sandbox are the long ones: api-tests, beside this job.
+      - name: Quick tests, the jar
+        run: mvn -B -q verify '-Dtest=!ApiTest' '-Dcucumber.filter.tags=@api and not @stripe and not @wip'
         working-directory: api
       - uses: actions/upload-artifact@v4
         with:
@@ -192,8 +213,39 @@ jobs:
           path: api/target/pulsar-api.jar
           retention-days: 3
 
+  # What asks Stripe's sandbox. Two jobs at a time are safe: each has a database of its own and makes (and deletes)
+  # its own customers and codes; no more — the sandbox answers 25 requests a second.
+  api-tests:
+    needs: plan
+    if: needs.plan.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ApiTest
+            args: -Dtest=ApiTest
+          - name: scenarios of paying
+            args: -Dtest=BddTest "-Dcucumber.filter.tags=@api and @stripe and not @wip"
+    name: api-tests (${{ matrix.name }})
+    env:
+      STRIPE_SANDBOX_KEY: ${{ secrets.STRIPE_SANDBOX_KEY }}
+    steps:
+      - if: env.STRIPE_SANDBOX_KEY == ''
+        run: echo "::warning::STRIPE_SANDBOX_KEY is not set — the tests of paying are passed over (scripts/aws/github-ci-setup.sh stripe)"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: ${{ matrix.name }}
+        run: mvn -B -q test ${{ matrix.args }}
+        working-directory: api
+
   deploy:
-    needs: [plan, web, api]
+    needs: [plan, web-tests, web, api, api-tests]
     # Skipped checks (a part that did not change) are fine; failed ones stop everything.
     if: >-
       always() && needs.plan.result == 'success' && needs.plan.outputs.deploy == 'true'
