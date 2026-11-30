@@ -5,16 +5,14 @@
     "logoutBar": "Log out",
     "saved": "Saved!",
     "save": "Save changes",
-    "pickChild": "Choose a child above or add a new one to set up their game.",
     "lang": {
-      "title": "🌐 Languages",
       "hint": "The language of the game, of the voice and of this area can each be chosen separately — for example, a game in Ukrainian with an English voice.",
       "parent": "Language of the parents’ area",
       "game": "Language of the child’s game",
       "voice": "Voice language for the child"
     },
     "profile": {
-      "title": "👤 Child’s profile",
+      "title": "Child’s profile",
       "openGame": "Open the child’s game",
       "openFailed": "The game could not be opened. If the child has just been added, tap “Save changes” first.",
       "name": "Name",
@@ -35,7 +33,7 @@
       "cardTitle": "Child profile: {name}"
     },
     "audio": {
-      "title": "🔊 Sound, voice and labels",
+      "title": "Sound, voice and labels",
       "hint": "All the sounds, voice prompts and text labels in one place.",
       "open": "Open sound settings"
     },
@@ -43,7 +41,7 @@
       "title": "🎨 Theme (world)"
     },
     "rollback": {
-      "title": "🏎️ Companion roll-back",
+      "title": "Companion roll-back",
       "hint": "If your child takes a long time to answer, the companion slowly rolls back. Each whole step it rolls back adds one more task to the level (three extra at most)."
     },
     "tips": {
@@ -52,7 +50,7 @@
       "reset": "Show them again"
     },
     "money": {
-      "title": "💰 Currency in games",
+      "title": "Currency in games",
       "hint": "The coins and bills your child counts and pays with in the games. Until you choose, the money follows the language of the game: hryvnias, dollars or zlotys. Once you choose, changing the language no longer changes it."
     },
     "time": {
@@ -65,18 +63,20 @@
       "cooldownLabel": "Rest length in minutes",
       "daily": "Daily limit (min)",
       "dailyLabel": "Daily limit in minutes",
-      "resting": "😴 Your child is resting. Next game in: {min} min {sec} s",
-      "available": "🎮 Your child can still play: {min} min {sec} s",
-      "dailyLeft": "📅 Today's limit: {min} min {sec} s left",
-      "dailyLimited": "📅 Only the daily limit applies now: {min} min {sec} s left today. Resting does not give it back.",
-      "fullIn": "🔋 Fully recovered in: {min} min {sec} s",
-      "playingNow": "(your child is playing now; recovery starts when they leave the game)",
+      "playingNow": "Your child is playing now; recovery starts when they leave the game.",
       "refillFailed": "Could not refill the time. Check your connection and try again.",
       "refilled": "Time refilled!",
-      "refillButton": "Refill play time"
+      "refillButton": "Refill play time",
+      "clock": "{min} min {sec} s",
+      "barNow": "Can play now",
+      "barDay": "Left for today",
+      "barRest": "Until the next game",
+      "barFull": "Until fully recovered",
+      "dailyOnly": "Only the daily limit applies now: resting does not give it back."
     },
     "goals": {
-      "title": "🎯 Family goals",
+      "sample1": "Bake cookies together",
+      "title": "Family goals",
       "hint": "How many artifacts (from any tasks) need to be collected in the shared basket to earn a reward.",
       "add": "Add a goal",
       "reward": "Reward",
@@ -87,7 +87,7 @@
       "unnamed": "unnamed"
     },
     "games": {
-      "title": "🪜 Games and steps",
+      "title": "Games and steps",
       "hint": "Open a galaxy: the checkbox shows a game to your child or puts it away, and the number is the step they are on. Language games are grouped — a whole language can be switched off with one checkbox.",
       "stepLabel": "Step for {name} (max {max})",
       "showLabel": "Show the game: {name}",
@@ -95,7 +95,7 @@
       "reset": "Reset all progress"
     },
     "password": {
-      "title": "🔑 Password",
+      "title": "Password",
       "sent": "A message with a link has been sent to {email}. Open it and set a new password. Can’t see it? Check your spam folder.",
       "failed": "The message could not be sent. Please try again in a minute.",
       "hint": "We will send {email} a message with a link for setting a new password.",
@@ -117,27 +117,28 @@
       "settings": "Account settings"
     },
     "group": {
-      "learning": "🎓 Learning and play",
-      "time": "⏳ Screen time and rest",
-      "companion": "🎧 Companion and sound"
+      "learning": "Learning and play",
+      "time": "Screen time and rest",
+      "companion": "Companion and sound"
     },
     "interfaceTips": {
-      "title": "💡 Interface tips",
+      "title": "Interface tips",
       "hint": "Pop-up tips on “what to tap where” during the first games. Off by default. The help after mistakes in a task always works.",
       "off": "Off",
       "on": "Show"
     },
     "access": {
+      "open": "Open permissions and tips",
       "title": "Permissions & tips",
       "mic": {
-        "title": "🎙️ Microphone",
+        "title": "Microphone",
         "hint": "Lets the reading-aloud games («Read Aloud») hear your child’s voice. The recording is sent to check the pronunciation and deleted at once — it is never stored. Without permission the game asks the child to come to you.",
         "off": "Not allowed",
         "on": "Allowed"
       }
     },
     "country": {
-      "title": "🌍 Child’s country",
+      "title": "Child’s country",
       "hint": "The country your child lives in. Nature and geography games show its seas, rivers, lakes and places first, and the rest of the world after. Until you choose, the family’s country from “Account settings” is used.",
       "auto": "As the family’s: {name}",
       "none": "As the family’s (not set yet)"
@@ -152,12 +153,12 @@
       "failed": "This code did not work: it is inactive or used up, or the account already has a promo code."
     },
     "mail": {
-      "title": "✉️ Emails",
+      "title": "Emails",
       "hint": "The weekly report on your children’s progress and Pulsar Kids news — what to send to your inbox.",
       "open": "Email settings"
     },
     "familyCountry": {
-      "title": "🌍 Family’s country",
+      "title": "Family’s country",
       "hint": "The country you live in. Games show its own seas, rivers and places sooner — for every child who has no other country chosen in the cabinet.",
       "none": "Not set"
     },

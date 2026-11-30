@@ -222,7 +222,7 @@
 }
 
 /* A phone and a low screen: the bar of the window is as low as its ✕. */
-@media (max-width: 999px), (max-height: 740px) {
+@media (max-width: 1099px), (max-height: 900px) {
   .head {
     padding-block: 4px;
   }
@@ -273,20 +273,53 @@
 .lock {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+  gap: 14px;
+  margin-bottom: 14px;
 }
 
+/* What is held back on the left, the way to the plans on the right; on a phone the button goes under, still at the right. */
+.lockHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.lockText {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.lockIcon {
+  display: inline-flex;
+  flex: none;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.lockHead .primary {
+  min-height: 48px;
+  margin: 0 0 0 auto;
+  font-size: 0.95rem;
+}
+
+/* Out of reach, but what is there can be made out. */
 .lockPreview {
   width: 100%;
-  filter: blur(5px);
-  opacity: 0.6;
+  filter: blur(1.4px);
+  opacity: 0.75;
   pointer-events: none;
   user-select: none;
 }
 :global([data-perf='lite']) .lockPreview {
   filter: none;
-  opacity: 0.25;
+  opacity: 0.5;
 }
 
 .note {
@@ -521,7 +554,7 @@
 
 .planNowTitle h3 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--cab-page);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
@@ -564,14 +597,14 @@
 }
 
 .planFacts dt {
-  font-size: 0.8rem;
+  font-size: var(--cab-label);
   color: var(--text-soft);
 }
 
 .planFacts dd {
   margin: 2px 0 0;
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: var(--cab-group);
+  font-weight: 700;
   line-height: 1.25;
   /* A value comes in at most two whole lines joined with «\n» (`factLines.ts`): «23,98 zł» / «на місяць». */
   white-space: pre-line;
@@ -659,7 +692,7 @@
 
 .planNowTitle h4 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--cab-section);
   line-height: 1.2;
 }
 
@@ -956,4 +989,58 @@
   min-height: 0;
   color: inherit;
   text-decoration: underline;
+}
+
+/* The plan card on a phone: the badge, the name beside it, the state in the corner — one row; the action under them. */
+@media (max-width: 560px) {
+  .planNowHead {
+    gap: 10px;
+  }
+
+  .planNowIcon,
+  .planTileIcon {
+    width: 44px;
+    height: 44px;
+    font-size: 2rem;
+  }
+
+  .planNowTitle {
+    flex: 1 1 0;
+  }
+
+  .planNowTitle h3 {
+    font-size: 1.2rem;
+  }
+
+  .planNowTitle h3 .planNowStatus {
+    margin: 2px 0 2px 4px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+  }
+
+  .planNowLabel {
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+  }
+
+  .planTile .planNowHead {
+    flex-wrap: nowrap;
+  }
+
+  .planTileStatus {
+    padding: 4px 10px;
+    font-size: 0.72rem;
+  }
+
+  .planNowAction {
+    flex: 1 1 100%;
+  }
+}
+
+/* A child's drawn face in a list. */
+.childFace {
+  display: inline-flex;
+  flex: none;
+  font-size: 1.7rem;
+  line-height: 1;
 }

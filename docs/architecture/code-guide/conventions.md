@@ -3,6 +3,7 @@
 > Перенесено з `CLAUDE.md` 2026-11-27. У `CLAUDE.md` — стислий перелік.
 
 
+- The parents' pages (texts, the two buttons, drop-downs, switches): `../game-code-implementation/cabinet-ui.md`.
 - In the game, import via the `@/` alias (→ `game/src/`); the site's modules import each other relatively, with the `.ts` extension.
 - The site and the game never import from one another. What both need goes into `packages/` — and only then.
 - Styling: CSS Modules next to the component + theme CSS variables; no hard-coded theme colours.
@@ -21,3 +22,4 @@
 ## Comments
 
 A comment says what the code does and why, in a sentence or two. It never records who asked for it, when, or quotes the owner («(the owner, 2026-11-26: «…»)»): that history lives in git, the test cases and `docs/` — in code it doubles what every reader (and Claude) must read. Removed from the code on 2026-11-27.
+- Games' icons are drawn (`@pulsar/brand/game-icons`, `GameIcon`): the emoji of the catalogue names the drawing, one not drawn shows the emoji — draw it when a game is added.

@@ -7,12 +7,36 @@ import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { sumByGame, totalOf } from '@/core/child/progress/quality';
 import { PlanLock } from '@/components/paywall/PlanLock';
 import { useLang, useT } from '@/core/translator';
+import { IconTitle } from '@/components/ui/IconTitle';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
 import styles from './Parent.module.css';
 import own from './TaskQuality.module.css';
 
 /** How many games are listed: those with the most mistakes. */
 const SHOWN = 8;
+
+/** The three numbers as a small table: the names over, the numbers in one row. */
+function Totals({ atOnce, first, repeat }: { atOnce: number; first: number; repeat: number }) {
+  const t = useT();
+  return (
+    <table className={own.totals}>
+      <thead>
+        <tr>
+          <th scope="col">{t('parent.quality.atOnce')}</th>
+          <th scope="col">{t('parent.quality.first')}</th>
+          <th scope="col">{t('parent.quality.repeat')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{atOnce}</td>
+          <td>{first}</td>
+          <td>{repeat}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
 
 /**
  * How the child's tasks went over the last eight weeks: done at once, with a first mistake, and the mistakes after it —
@@ -49,37 +73,19 @@ export function TaskQuality() {
   return (
     <div className={styles.group}>
       <h4 className={styles.groupTitle}>
-        <TitleWithInfo info={t('parent.quality.hint')}>{t('parent.quality.title')}</TitleWithInfo>
+        <TitleWithInfo info={t('parent.quality.hint')} label={t('parent.quality.title')}>
+          <IconTitle icon="chart">{t('parent.quality.title')}</IconTitle>
+        </TitleWithInfo>
       </h4>
       {locked ? (
         <PlanLock perk="progress">
-          <dl className={own.totals}>
-            {(['atOnce', 'first', 'repeat'] as const).map((key) => (
-              <div key={key}>
-                <dt>{t(`parent.quality.${key}` as const)}</dt>
-                <dd>00</dd>
-              </div>
-            ))}
-          </dl>
+          <Totals atOnce={24} first={6} repeat={2} />
         </PlanLock>
       ) : games.length === 0 ? (
         <p className={styles.hint}>{rows ? t('parent.quality.none') : '…'}</p>
       ) : (
         <>
-          <dl className={own.totals}>
-            <div>
-              <dt>{t('parent.quality.atOnce')}</dt>
-              <dd>{all.atOnce}</dd>
-            </div>
-            <div>
-              <dt>{t('parent.quality.first')}</dt>
-              <dd>{all.firstMistakes}</dd>
-            </div>
-            <div>
-              <dt>{t('parent.quality.repeat')}</dt>
-              <dd>{all.repeatMistakes}</dd>
-            </div>
-          </dl>
+          <Totals atOnce={all.atOnce} first={all.firstMistakes} repeat={all.repeatMistakes} />
           <ul className={own.games}>
             {games.slice(0, SHOWN).map((game) => (
               <li key={game.game}>

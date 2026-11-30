@@ -1,0 +1,65 @@
+/* One button of two states: on, the theme's colour; off, quiet. */
+.toggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: rgba(127, 127, 127, 0.16);
+  color: var(--surface-ink);
+  font: inherit;
+  font-size: var(--cab-body);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.toggle:active {
+  transform: scale(0.98);
+}
+
+.toggle[aria-checked='true'] {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.word {
+  margin-right: auto;
+}
+
+.track {
+  flex: none;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.knob {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.toggle[aria-checked='true'] .knob {
+  transform: translateX(18px);
+}

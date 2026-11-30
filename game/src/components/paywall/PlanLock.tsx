@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { paidPlan, planName } from '@pulsar/plans';
 import { usePlan, type Perk } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
-import pStyles from '@/components/parent/Parent.module.css';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import styles from './Paywall.module.css';
 
 // React 18's types do not know `inert` yet, the DOM does.
@@ -21,14 +21,16 @@ export function PlanLock({ perk, children }: { perk: Exclude<Perk, 'children'>; 
   const minutes = own ?? 15;
   return (
     <div className={styles.lock}>
-      <p className={pStyles.hint}>
-        <span className="emoji" aria-hidden>🔒</span>{' '}
-        {perk !== 'time' ? t(`billing.lock.${perk}` as const, { paid: paid ? planName(paid, lang) : '' }) : t('billing.lock.time', { minutes: t('parent.time.minutes', { n: minutes }), paid: paid ? planName(paid, lang) : '' })}
-      </p>
-      <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null, perk })}>
-        {t('billing.lock.see')}
-      </button>
-      {/* What the plan would give, seen but out of reach: blurred, and off the keyboard too (`inert`). */}
+      <div className={styles.lockHead}>
+        <p className={styles.lockText}>
+          <FeatureIcon id="lock" className={styles.lockIcon} />
+          <span>{perk !== 'time' ? t(`billing.lock.${perk}` as const, { paid: paid ? planName(paid, lang) : '' }) : t('billing.lock.time', { minutes: t('parent.time.minutes', { n: minutes }), paid: paid ? planName(paid, lang) : '' })}</span>
+        </p>
+        <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null, perk })}>
+          {t('billing.lock.see')}
+        </button>
+      </div>
+      {/* What the plan would give, seen but out of reach: a little blurred (it can still be made out), and off the keyboard too (`inert`). */}
       {children && (
         <div className={styles.lockPreview} {...INERT}>
           {children}

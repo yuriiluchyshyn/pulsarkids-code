@@ -1,21 +1,29 @@
 .totals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  width: 100%;
   margin: 0 0 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
 }
-.totals div {
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
-}
-.totals dt {
-  font-size: 0.8rem;
-}
-.totals dd {
-  margin: 4px 0 0;
-  font-size: 1.4rem;
+.totals th {
+  padding: 8px 6px;
+  background: rgba(127, 127, 127, 0.12);
+  color: var(--text-soft);
+  font-size: clamp(0.66rem, 3vw, 0.85rem);
   font-weight: 700;
+  white-space: nowrap;
+}
+.totals td {
+  padding: 8px 6px;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.totals th + th,
+.totals td + td {
+  border-left: 1px solid rgba(127, 127, 127, 0.25);
 }
 .games {
   display: grid;

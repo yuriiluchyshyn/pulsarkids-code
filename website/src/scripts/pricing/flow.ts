@@ -16,6 +16,20 @@ import { siteApi } from '../visitor.ts';
 
 const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/**
+ * On a phone another plan opens and the one before closes: what moves slides from where it stood (transform only), instead
+ * of jumping. Called before the change; the answer is called after it.
+ */
+function slideFrom(parts: HTMLElement[]): () => void {
+  if (window.innerWidth >= 1100 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => undefined;
+  const before = parts.map((part) => part.getBoundingClientRect().top);
+  return () =>
+    parts.forEach((part, i) => {
+      const dy = before[i] - part.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) part.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    });
+}
+
 class PricingFlow {
   private readonly lang = document.documentElement.lang;
   private readonly words = JSON.parse(document.getElementById('pricing-words')?.textContent ?? '{}') as Words;
@@ -125,7 +139,7 @@ class PricingFlow {
    * period stays (its pill slides), the cards are drawn anew and what changed
    * on them fades in.
    */
-  private redraw(): void {
+  private redraw(animate = true): void {
     const { catalog, view } = this;
     if (!catalog || !view) return;
     const places = [this.inline, this.dialog?.open ? this.body() : null];
@@ -137,7 +151,7 @@ class PricingFlow {
         seg.querySelectorAll<HTMLElement>('[data-period-pick]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.periodPick === view.period)));
       }
       const grid = place.querySelector<HTMLElement>('[data-grid]');
-      if (grid) grid.innerHTML = renderGrid(catalog, view, this.lang, this.words, true, this.picked);
+      if (grid) grid.innerHTML = renderGrid(catalog, view, this.lang, this.words, animate, this.picked);
     }
   }
 
@@ -148,6 +162,7 @@ class PricingFlow {
     this.picked = picked;
     for (const place of [this.inline, this.dialog?.open ? this.body() : null]) {
       if (!place) continue;
+      const slide = slideFrom([...place.querySelectorAll<HTMLElement>('[data-pick], [data-go]')]);
       place.querySelectorAll<HTMLElement>('[data-pick]').forEach((card) => {
         const on = card.dataset.pick === picked;
         card.classList.toggle('plan-on', on);
@@ -156,6 +171,7 @@ class PricingFlow {
       });
       const go = place.querySelector<HTMLElement>('[data-go]');
       if (go) go.innerHTML = renderGo(catalog, this.lang, this.words, picked);
+      slide();
     }
   }
 
@@ -178,7 +194,8 @@ class PricingFlow {
         const next = this.view.children + Number(children.dataset.children);
         this.view = { ...this.view, children: Math.min(MAX_CHILDREN, Math.max(childrenIncluded(this.catalog), next)) };
         this.pick('paid');
-        this.redraw();
+        // The prices of the cards stand as they are: only the number of children and what they cost change.
+        this.redraw(false);
       } else {
         const start = target.closest<HTMLElement>('[data-start]');
         const card = target.closest<HTMLElement>('[data-pick]');

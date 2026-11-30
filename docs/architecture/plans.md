@@ -33,7 +33,7 @@
 | `family_goals` | кабінет, `PUT /api/state` |
 | `progress` | лист щотижня, `GET /api/parent/quality` |
 | `custom_themes` | `ThemeGrid`: відкриті перша тема й та, у якій дитина вже є |
-| `start_level` | «Ігри та сходинки» (лише в інтерфейсі) |
+| `start_level` | «Ігри та сходинки»: без права сходинку видно, але змінити не можна (лише в інтерфейсі) |
 | `on_site`, `on_paywall` | `BillingService.shown`: сайт отримує лише показані, кабінет — усі з `offered` |
 
 ## Адмінка
@@ -50,11 +50,11 @@
 
 ## Числа ігор на картці
 
-`core/PlanGames` → `games: { <мова>: { open, all, topics } }` кожного плану в `GET /api/billing/plans` і `/api/site/plans`: ігри мови без схованих і ще не відкритих (`Availability`), з них відкриті в плані. У рядках Stripe: `{open_games}` («20 ігор із 50» або «Усі 50 ігор»), `{games}`, `{topics}`. Кілька рядків в одному ключі metadata розділяє `|` (у продукту Stripe не більше 50 ключів); рядок із `{keep}` видно на картці кожного плану («Якісна озвучка»). Зміна планів в адмінці чи каталогу Stripe замовляє нову збірку сайту (`ShowcaseBuilds`).
+`core/PlanGames` → `games: { <мова>: { open, all, topics } }` кожного плану в `GET /api/billing/plans` і `/api/site/plans`: ігри мови без схованих і ще не відкритих (`Availability`), з них відкриті в плані. У рядках Stripe: `{open_games}` («33 гри з 42» або «Усі 42 гри»), `{games}`, `{topics}`. Кілька рядків в одному ключі metadata розділяє `|` (у продукту Stripe не більше 50 ключів); рядок із `{keep}` видно на картці кожного плану («Якісна озвучка»). **Рядок про право** починається з мітки `{if_time}`, `{if_minutes}`, `{if_goals}`, `{if_progress}`, `{if_themes}` чи `{if_level}` і видно його лише поки план має це право в адмінці (`core/PlanLines`); `{kids}` і `{minutes}` — числа плану звідти ж. Тобто права й числа редагуються в адмінці (наша база), а картка на сайті й у кабінеті йде за ними сама; слова лишаються в Stripe. Зміна планів в адмінці чи каталогу Stripe замовляє нову збірку сайту (`ShowcaseBuilds`).
 
 ## Закрита гра
 
-Картка з розмитою іконкою й замком; дотик відкриває `ClosedGameModal` — без планів, цін і прохань (правило `NO_PAYWALL_IN_CHILD_MODE` у скілі `game-implementation`). Рядок для батьків не озвучується (`data-no-read`). Сервер не починає сеанс такої гри (`POST /api/v1/session/start` із `gameId` → 403 `game_closed`).
+Уся картка трохи розмита, але читається, замок чіткий; такі ігри стоять останніми (`HubPage`); дотик будь-де по картці відкриває `ClosedGameModal` — без планів, цін і прохань (правило `NO_PAYWALL_IN_CHILD_MODE` у скілі `game-implementation`). Рядок для батьків не озвучується (`data-no-read`). Сервер не починає сеанс такої гри (`POST /api/v1/session/start` із `gameId` → 403 `game_closed`).
 
 Торкання рахує `POST /api/child/locked-game` (`wk_blurred_game_interest`). Увечері 19:00–20:00 за часом батьків іде один лист на акаунт (`mail/service/LockedGamesLetter`, правила — `core/LockedGames`): ігри з 3+ торканнями, повтор не частіше ніж раз на 3 дні. Вимикач — «Розсилка» й відписка в листі. Посилання `?openPaywall=1&games=…` відкриває вікно планів (`core/app/closedGames.ts`).
 

@@ -7,6 +7,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { LegalLinks } from '@/components/legal/LegalLinks';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
 import styles from './LoginPage.module.css';
 
@@ -72,6 +73,19 @@ export function ChildLoginPage() {
         ))}
       </div>
 
+      {/* For the grown-up: into the parents' account, or a new one. */}
+      <div className={styles.parentCorners}>
+      <motion.button
+        type="button"
+        className={styles.parentCorner}
+        whileTap={{ scale: 0.94 }}
+        onClick={() => navigate(`/parent-login?${SIGNUP_PARAM}=1`)}
+      >
+        <span className={styles.parentCornerIcon} aria-hidden>
+          <FeatureIcon id="plus" />
+        </span>
+        <span>{t('childLogin.newAccount')}</span>
+      </motion.button>
       <motion.button
         type="button"
         className={styles.parentCorner}
@@ -82,8 +96,9 @@ export function ChildLoginPage() {
         <span className={styles.parentCornerIcon} aria-hidden>
           <ParentsIcon />
         </span>
-        <span className={styles.parentCornerText}>{t('childLogin.parents')}</span>
+        <span>{t('childLogin.parents')}</span>
       </motion.button>
+      </div>
 
       <div className={styles.card}>
         <div className={styles.logoRow} aria-hidden>
@@ -154,6 +169,19 @@ export function ChildLoginPage() {
             }}
           >
             {t('childLogin.createParent')}
+          </a>
+        </p>
+        <p className={styles.hint}>
+          {t('childLogin.haveParent')}{' '}
+          <a
+            href={portalUrl('parent', '/parent-login')}
+            className={styles.parentLink}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/parent-login');
+            }}
+          >
+            {t('childLogin.signInParent')}
           </a>
         </p>
         {/* For the grown-up beside the child. */}

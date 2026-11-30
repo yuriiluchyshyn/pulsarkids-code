@@ -7,7 +7,9 @@
 }
 
 .sectionTitle {
-  font-size: 1.15rem;
+  font-family: inherit;
+  line-height: 1.25;
+  font-size: var(--cab-section);
   margin-bottom: 12px;
 }
 
@@ -104,7 +106,7 @@
 }
 
 .hint {
-  font-size: 0.9rem;
+  font-size: var(--cab-body);
   color: var(--text-soft);
   margin: -4px 0 10px;
 }
@@ -134,55 +136,6 @@
 .labelNote {
   font-weight: 600;
   color: var(--text-soft);
-}
-
-/* The «i» beside a label: its explanation floats above it while pointed at, focused or tapped. */
-.infoTip {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  margin-left: 4px;
-  border-radius: 50%;
-  border: 1.5px solid var(--text-soft);
-  color: var(--text-soft);
-  font-size: 0.72rem;
-  font-weight: 800;
-  font-style: italic;
-  line-height: 1;
-  vertical-align: 1px;
-  cursor: help;
-}
-.infoTip::after {
-  content: attr(data-tip);
-  position: absolute;
-  z-index: 20;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  width: max-content;
-  max-width: min(260px, 70vw);
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: #1e1b4b;
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  font-size: 0.82rem;
-  font-weight: 500;
-  font-style: normal;
-  line-height: 1.35;
-  text-align: left;
-  white-space: normal;
-  translate: -50% 4px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s, translate 0.15s;
-}
-.infoTip:hover::after,
-.infoTip:focus::after,
-.infoTip:focus-visible::after {
-  opacity: 1;
-  translate: -50% 0;
 }
 
 .inline {
@@ -217,7 +170,7 @@
 }
 
 .stepLabel {
-  font-size: 0.8rem;
+  font-size: var(--cab-label);
   font-weight: 700;
   color: var(--text-soft);
   padding-left: 4px;
@@ -228,11 +181,13 @@
 }
 
 .removeBtn {
-  width: 54px;
-  height: 54px;
+  display: inline-grid;
+  place-items: center;
+  width: var(--cab-field);
+  height: var(--cab-field);
   flex: 0 0 auto;
-  border-radius: var(--radius);
-  font-size: 1.2rem;
+  border-radius: 14px;
+  font-size: 1.4rem;
   background: color-mix(in srgb, var(--ring) 16%, transparent);
 }
 
@@ -251,8 +206,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 56px;
-  font-weight: 800;
+  min-height: 48px;
+  font-size: var(--cab-group);
+  font-weight: 700;
   cursor: pointer;
   list-style: none;
 }
@@ -270,12 +226,18 @@
   transform: rotate(90deg);
 }
 
+/* The galaxy's drawn planet, as in the hub. */
+.stepGroupIcon {
+  flex: none;
+  font-size: 1.7rem;
+}
+
 .stepGroupName {
   flex: 1;
 }
 
 .stepGroupCount {
-  font-size: 0.85rem;
+  font-size: var(--cab-note);
   font-weight: 600;
   opacity: 0.6;
 }
@@ -315,6 +277,7 @@
 /* The head of a set of games (a language): one tick for all of them. */
 .setHead {
   display: flex;
+  font-size: var(--cab-body);
   align-items: center;
   gap: 8px;
   min-height: 44px;
@@ -351,6 +314,11 @@
   }
 }
 
+.stepRow > input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .stepRow > input {
   width: 90px;
   flex: 0 0 auto;
@@ -359,33 +327,23 @@
 
 .textInput {
   width: 100%;
-  min-height: 54px;
-  padding: 0 16px;
+  min-height: var(--cab-field);
+  padding: 0 14px;
   margin-bottom: 10px;
-  border-radius: var(--radius);
-  font-size: 1.15rem;
+  border-radius: 14px;
+  font-size: var(--cab-input);
   font-family: inherit;
   color: var(--surface-ink);
   background: color-mix(in srgb, var(--ring) 14%, var(--surface));
-  border: 2px solid color-mix(in srgb, var(--ring) 45%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ring) 45%, transparent);
 }
 
 .fieldLabel {
   display: block;
-  font-size: 0.95rem;
+  font-size: var(--cab-sub);
   font-weight: 700;
   color: var(--text-soft);
   margin: 4px 0 6px 4px;
-}
-
-/* ---- Who is signed in (+ save / sign out on a wide screen) ---- */
-/* Who is signed in, and «Вийти» beside it — the first line of the «Акаунт» section. */
-.accountBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
 }
 
 .accountWho {
@@ -394,27 +352,17 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 0.95rem;
+  font-size: var(--cab-body);
   color: var(--text-soft);
   overflow-wrap: anywhere;
 }
 
-.accountWho b {
-  color: var(--surface-ink);
-}
-
-/* A compact button: the cabinet is used by adults, with a mouse too. */
-.barButton {
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 0.95rem;
+/* The parent's address stands out wherever it is named. */
+.accountWho b,
+.hint b {
+  color: var(--accent);
   font-weight: 700;
-  color: var(--surface-ink);
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ring) 55%, transparent);
-  cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 /* The plan of the account, under who is signed in (`BillingSection`), set off by a line. */
@@ -444,12 +392,12 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 56px;
-  padding: 0 24px;
+  min-height: 48px;
+  padding: 0 20px;
   border: 0;
   border-radius: 999px;
   font-family: inherit;
-  font-size: 1.05rem;
+  font-size: var(--cab-group);
   font-weight: 800;
   color: var(--primary-ink, #fff);
   background: var(--primary);
@@ -492,24 +440,25 @@
 }
 
 .childAvatar {
-  font-size: 2.4rem;
+  display: inline-flex;
+  font-size: 2.6rem;
   line-height: 1;
 }
 
 .childName {
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: var(--cab-group);
+  font-weight: 700;
 }
 
 .childNick {
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: var(--cab-note);
+  font-weight: 600;
   color: var(--text-soft);
 }
 
 .activeTag {
   margin-top: 4px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -528,7 +477,7 @@
 }
 
 .nickStatus {
-  font-size: 0.85rem;
+  font-size: var(--cab-note);
   font-weight: 600;
   color: var(--text-soft);
   margin: -4px 0 2px 2px;
@@ -590,8 +539,8 @@
     'amount remove';
   align-items: end;
   gap: 8px 10px;
-  padding: 12px;
-  border-radius: var(--radius);
+  padding: 10px;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--ring) 10%, transparent);
 }
 
@@ -600,10 +549,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.goalReward .textInput {
-  font-weight: 700;
 }
 
 .goalAmount {
@@ -653,65 +598,17 @@
 }
 
 .groupTitle {
-  font-size: 1.05rem;
+  font-size: var(--cab-group);
   margin: 0 0 10px;
 }
 
 .subTitle {
-  font-size: 0.95rem;
-  margin: 18px 0 8px;
+  font-size: var(--cab-sub);
+  margin: 14px 0 6px;
 }
 
 .groupTitle + .subTitle {
   margin-top: 4px;
-}
-
-.accountButtons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* «Вийти» at the very bottom of the cabinet. */
-/* «Вийти» at the bottom of «⚙️ Налаштування акаунта»: apart from the settings above it, a door drawn beside it. */
-.logoutGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  padding-top: 14px;
-  border-top: 1px solid rgba(127, 127, 127, 0.2);
-}
-
-.logoutButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 22px;
-  border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--surface-ink);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.logoutButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) {
-  .logoutButton:hover {
-    background: color-mix(in srgb, var(--primary) 12%, transparent);
-  }
-}
-
-.logoutIcon {
-  display: inline-flex;
-  font-size: 1.6rem;
 }
 
 /* A field holding what cannot be saved (an empty step, a step past the path's end). */
@@ -738,4 +635,153 @@
   display: grid;
   gap: 10px;
   border: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+/* ---- the games and their steps, compact ---- */
+.stepGroup > :global(.stack) {
+  gap: 8px;
+}
+
+.stepGroup[open] > :global(.stack) {
+  animation: stepGroupOpen 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes stepGroupOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepGroup[open] > :global(.stack) {
+    animation: none;
+  }
+}
+
+.setGames {
+  gap: 6px;
+}
+
+.stepIcon {
+  flex: none;
+  font-size: 1.5rem;
+}
+
+.stepTitle {
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.stepRow > input {
+  width: 62px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+/* A drop-down with a few short words: no wider than it needs. */
+.shortInput {
+  max-width: 320px;
+}
+
+.footer :global(p) {
+  margin-top: 4px;
+}
+
+.footerLink {
+  padding: 2px 0;
+}
+
+/* A button under lines of text keeps its distance. */
+.group .actions {
+  margin-top: 12px;
+}
+
+/* «Акаунт»: its title at the left, the gear of its settings at the right. */
+.accountHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.accountHead .sectionTitle {
+  margin: 0;
+}
+
+.gearButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ring) 60%, transparent);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.gearButton::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.gearButton:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .gearButton:hover {
+    transform: rotate(30deg);
+  }
+}
+
+/* How much time is left, as bars. */
+.timeBars {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.timeBarHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: var(--cab-note);
+  color: var(--text-soft);
+}
+
+.timeBarHead b {
+  margin-left: auto;
+  color: var(--surface-ink);
+  white-space: nowrap;
+}
+
+.timeBarIcon {
+  display: inline-flex;
+  flex: none;
+  font-size: 1.2rem;
+}
+
+.timeBar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ring) 24%, transparent);
+}
+
+.timeBar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+  transform-origin: left;
+  transition: transform 0.4s ease;
 }

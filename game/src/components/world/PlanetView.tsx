@@ -1,3 +1,4 @@
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -385,7 +386,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             <PlanetArt id={p.id} turned={0} />
             {!p.open && (
               <span className={styles.systemLock} aria-hidden>
-                🔒
+                <FeatureIcon id="lock" />
               </span>
             )}
             {p.done && (
@@ -690,7 +691,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                     <ThingArt shape={state.item.shape} planet={state.item.planet} className={styles.itemEmoji} />
                     {showText && <span className={styles.itemName}>{state.item.name}</span>}
                     <span className={styles.itemPrice}>
-                      {state.status === 'owned' ? '✓' : state.status === 'locked' || !world.open ? '🔒' : `${state.item.cost} ${theme.artifact.emoji}`}
+                      {state.status === 'owned' ? '✓' : state.status === 'locked' || !world.open ? <FeatureIcon id="lock" /> : `${state.item.cost} ${theme.artifact.emoji}`}
                     </span>
                   </button>
                 </li>

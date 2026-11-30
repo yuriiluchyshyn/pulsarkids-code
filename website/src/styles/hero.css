@@ -106,6 +106,26 @@ h1 span {
   }
 }
 
+/* On a phone: the button on one line, what the start asks for on one line under it. */
+@media (max-width: 519px) {
+  .try {
+    margin-top: 22px;
+  }
+  .try .btn {
+    min-height: 60px;
+    padding-inline: 14px;
+    font-size: clamp(1rem, 4.7vw, 1.2rem);
+    white-space: nowrap;
+  }
+  .try-notes {
+    flex-wrap: nowrap;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: clamp(0.72rem, 3.4vw, 0.9rem);
+    white-space: nowrap;
+  }
+}
+
 /* The Solar System the child travels through in the game, seen at an angle: the plane of the orbits is tipped
    back (`rotateX`) and turned a little (`rotate`), so every round orbit reads as an ellipse; the nearer a planet,
    the faster it goes. Each planet always faces us (it turns back by as much as its orbit carries it and undoes the

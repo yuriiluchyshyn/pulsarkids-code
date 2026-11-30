@@ -2,7 +2,9 @@
   "billing": {
     "paywall": {
       "title": "Pulsar Kids plans",
-      "everyPlan": "Included with every plan:",
+      "withVat": "incl. VAT",
+      "withTax": "incl. taxes",
+      "childrenIn": "included",
       "continueWith": "Continue with {name}",
       "never": "Do not show these offers again",
       "current": "Your current plan",
@@ -12,13 +14,14 @@
       "forever": "forever",
       "yearPlan": "Yearly plan",
       "monthPlan": "Monthly plan",
-      "perYear": "per year",
-      "perMonth": "per month",
-      "taxExtra": "+ sales tax where your state charges it",
+      "slashYear": "/ year",
+      "slashMonth": "/ mo",
+      "perYear": "/ year",
+      "perMonth": "/ mo",
       "children": "How many kids",
       "fewer": "Fewer kids",
       "more": "More kids",
-      "extraSum": "Plus for {children}:",
+      "extraSum": "Extra {children}:",
       "loading": "Loading plans…",
       "unavailable": "The plans did not load. Please try again in a minute.",
       "close": "Close",
@@ -27,14 +30,13 @@
         "other": "{count} days free"
       },
       "introFirst": "for the first month",
-      "introThen": "then {price} per month",
+      "introThen": "then {price} / mo",
       "lowest30": "Lowest price in the 30 days before the discount: {price}",
       "introYearFirst": "for the first year",
-      "introYearThen": "then {price} per year",
+      "introYearThen": "then {price} / year",
       "includes": "What's included",
       "plus": "Everything in {name}, plus:",
-      "gamesHint": "The games your child is interested in are in the plans: {plans}.",
-      "basicAfter": "You can choose this plan when “{name}” ends."
+      "gamesHint": "The games your child is interested in are in the plans: {plans}."
     },
     "ticker": {
       "black_friday": "BLACK FRIDAY · Up to {percent}% off the Family plan · No 15-minute daily cap",
@@ -56,6 +58,7 @@
       "discount": "Discount",
       "tax": "Tax",
       "total": "Total",
+      "planLine": "{name} plan",
       "todayDue": "Due today",
       "trialTerms": "The trial lasts {days}. The first charge is on {date}; cancel any time before then.",
       "promoApplied": "Promotion code {code}",
@@ -64,7 +67,7 @@
       "paying": "Processing the payment…",
       "loading": "Preparing checkout…",
       "error": "Checkout could not be opened right now. Please try again in a minute.",
-      "authorize": "The subscription renews automatically: Pulsar Kids charges this card for your plan until you cancel. 🔒 Card details go to Stripe and never reach Pulsar Kids.",
+      "authorize": "The subscription renews automatically: Pulsar Kids charges this card for your plan until you cancel. Card details go to Stripe and never reach Pulsar Kids.",
       "consentBefore": "I accept the ",
       "consentTerms": "Terms of Use",
       "consentAnd": " and the ",
@@ -94,7 +97,7 @@
       "pastDue": "The payment did not go through. Update your card to keep {name}.",
       "cancelled": "Your account will move to the free plan on {date}. You can renew at any time.",
       "upgrade": "Switch to {name}",
-      "upgradeWhy": "Switch to {name} and get more for you and your child: you set the play time, more kids, family goals and a weekly letter about progress.",
+      "upgradeWhy": "Switch to {name} and get more for you and your child.",
       "choose": "Choose a plan",
       "addChild": "Add a child",
       "period": "Billing: {period}",
@@ -158,7 +161,6 @@
       "removeChild": "Remove a child",
       "planTitle": "Plan",
       "giftNote": "Family is a gift, so there is nothing to change here.",
-      "downgradeYes": "Yes, switch to {name}",
       "cardTitle": "Payment method",
       "noCard": "No card found.",
       "loading": "Loading…",
@@ -182,6 +184,7 @@
       "view": "Open"
     },
     "remove": {
+      "confirmNone": "Choose a child",
       "title": "Remove a child",
       "working": "One moment…",
       "doneTitle": "Done ✓",
@@ -194,7 +197,6 @@
       "choose": "Every place in the plan is taken. Which child should be removed?",
       "warn": "The profile “{name}” and all of this child’s progress, rewards and settings will be deleted for good.",
       "confirm": "Delete {name}",
-      "confirmNone": "Choose a child",
       "profileGone": "The profile is deleted, but the plan did not change."
     },
     "add": {
@@ -225,6 +227,7 @@
       "title": "Change plan",
       "hint": "Choose a plan: you can move up or down.",
       "toPlan": "Switch to the {name} plan",
+      "freeByCancel": "You can move to this plan only by cancelling the subscription.",
       "downTitle": "Moving to {name}",
       "downWhen": "{paid} stays until {date}. After that the account moves to {name}.",
       "downNow": "The account moves to {name}.",
@@ -238,7 +241,7 @@
       "add": "Add a card",
       "addTitle": "New card",
       "loading": "Preparing the form…",
-      "note": "🔒 Stripe takes the card details — they never reach Pulsar Kids.",
+      "note": "Stripe takes the card details — they never reach Pulsar Kids.",
       "save": "Add card",
       "saving": "Saving…",
       "error": "The card could not be added right now. Please try again in a minute.",
@@ -288,7 +291,7 @@
       "count": "{taken} of {places} taken",
       "free": "Free seat",
       "extra": "Each extra seat: +{price}",
-      "add": "＋ Add a seat",
+      "add": "Add a seat",
       "remove": "Remove a seat",
       "fill": "Add a child to the free seat",
       "removeChild": "Delete {name}’s profile",
@@ -318,8 +321,6 @@
       "reason_too_complex": "It is hard to figure out",
       "reason_switched_service": "We moved to another app",
       "reason_other": "Something else",
-      "nowTitleNone": "The {name} plan works until {date} — then the account is left with no plan",
-      "doneTextNone": "The {paid} plan works until {date}. Then the subscription ends and the children’s profiles are deleted. Changed your mind? «Keep the subscription» in the parents’ area.",
       "untilTrial": "Until {date} everything works as now, and nothing is charged.",
       "untilPaid": "Until {date} everything works as now, and nothing more is charged. You can keep the subscription until that day."
     },
@@ -341,13 +342,21 @@
       "yes": "Yes, keep it",
       "done": "✓ {name} is on again"
     },
+    "down": {
+      "title": "Switch to {name}?",
+      "text": "{paid} works until {date}, and nothing is charged before that day. Then {name} begins — {price}, renewing automatically.",
+      "kids": "You have {kids}, and the {name} plan has room for {keep}. Tick who to delete: on {date} the profile and all its progress are erased for good.",
+      "yes": "Switch to {name}",
+      "yesKids": "Delete and switch to {name}",
+      "keepTitle": "Keep {name}?",
+      "keepText": "The switch to {next} on {date} will not happen: {name} renews as usual. No child will be deleted.",
+      "keepYes": "Yes, keep it",
+      "keepDone": "✓ You keep {name}"
+    },
     "kidsGone": {
       "titleDown": "The {free} plan has room for {keep}",
       "textDown": "You have {kids}, and the Free plan has room for {keep}. Tick the ones to be deleted on {date} with all their progress, rewards and settings.",
       "confirmDown": "Delete and switch to {free}",
-      "titleNone": "Every child’s profile will be deleted",
-      "textNone": "With no plan, the account keeps no children. On {date} these will be deleted: {names}, with all their progress, rewards and settings.",
-      "confirmNone": "Yes, cancel and delete",
       "back": "Back",
       "sureTitle": "Delete for good?",
       "sureText": "Do you really want to delete {names}? On {date} all their data and game progress will be lost for good — it cannot be restored.",
@@ -383,6 +392,10 @@
       "thenDiscount": "From {date} — {amount} {per}: the discount lasts until {until}.",
       "thenDiscountForever": "From {date} — {amount} {per}: the discount lasts for the whole subscription.",
       "endsAt": "The plan works until {date}."
+    },
+    "minutes": {
+      "one": "{count} minute",
+      "other": "{count} minutes"
     },
     "gamesAll": "All {games}",
     "gamesSome": "{games} out of {all}",

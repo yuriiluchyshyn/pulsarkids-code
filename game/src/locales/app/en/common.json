@@ -30,7 +30,10 @@
     "pending": "Signing in…",
     "submit": "Play!",
     "noAccount": "No account yet? Ask your parents to make a profile for you.",
-    "createParent": "Create a parent account →"
+    "createParent": "Create a parent account →",
+    "haveParent": "Already have a parent account?",
+    "signInParent": "Sign in to the parent account →",
+    "newAccount": "Create an account"
   },
   "parentLogin": {
     "title": "Parents’ area",
@@ -181,8 +184,9 @@
     },
     "closed": {
       "title": "Closed for now",
-      "child": "This game is closed for now. Pick another one!",
-      "parents": "For parents: the games that are open are listed in the parents’ area.",
+      "child": "This game is closed for now. Go to your parents — they can help you!",
+      "parents": "You are on the {plan} plan, which limits the games.",
+      "parentsAny": "Your family’s plan limits the games.",
       "ok": "OK",
       "short": "Closed for now",
       "label": "{name}: closed for now"
@@ -349,17 +353,17 @@
     "hint": "{name} from every task drops into one shared basket!"
   },
   "audio": {
-    "general": "🔈 General",
+    "general": "General",
     "effects": "Sound effects",
     "voice": "Voice",
-    "sections": "🎙️ Voice prompts by section",
+    "sections": "Voice prompts by section",
     "sectionsHint": "Turn the voice on or off for each part separately.",
     "sectionsOff": "First switch on “Voice” above.",
-    "ttsButtons": "🔊 Read-aloud buttons",
+    "ttsButtons": "Read-aloud buttons",
     "ttsHint": "The speaker icon next to text tasks and answers reads them aloud. Turn it off so your child reads on their own.",
     "ttsOn": "Show the buttons",
     "ttsOff": "Off — we read by ourselves",
-    "captions": "🔤 Text labels",
+    "captions": "Text labels",
     "captionsHint": "On — labels for those who can read. Off — pictures only.",
     "captionsOn": "Show",
     "captionsOff": "Hidden"
@@ -526,7 +530,7 @@
       "zoomOut": "Zoom out",
       "closeStory": "Close and stop the story",
       "builtOf": "Built: {have} of {total}",
-      "notReached": "🔒 You have not flown here yet",
+      "notReached": "You have not flown here yet",
       "more": "Tell me more ✨"
     },
     "sun": {
@@ -580,7 +584,7 @@
       "tip": "Tap a picture — I will tell you how to get it."
     },
     "needs": {
-      "first": "🔒 First — the planet {planet}",
+      "first": "First — the planet {planet}",
       "open": "🚀 The way on is open!",
       "toSun": "🚀 To fly to the Sun",
       "to": "🚀 To fly on to {planet}"

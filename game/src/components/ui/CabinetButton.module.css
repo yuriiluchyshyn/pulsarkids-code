@@ -1,0 +1,57 @@
+/* The two buttons of the parents' pages (`CabinetButton.tsx`). */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px 16px 4px 10px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--cab-body);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+/* What can be pressed is taller than what is drawn. */
+.button::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.act {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ring) 60%, transparent);
+  color: var(--surface-ink);
+}
+
+.open {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.button:active {
+  transform: scale(0.96);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+}

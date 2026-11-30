@@ -1,6 +1,27 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '@/core/translator';
 import styles from './InfoTip.module.css';
+
+/** How far a bubble stays from the edge of what it is seen in. */
+const EDGE = 10;
+
+/** Where a bubble may be: the screen, less whatever of it a scrolling or clipping box around the «?» cuts off. */
+function room(of: HTMLElement): { left: number; right: number; top: number; bottom: number } {
+  const seen = { left: 0, right: document.documentElement.clientWidth, top: 0, bottom: window.innerHeight };
+  for (let box = of.parentElement; box && box !== document.body; box = box.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(box);
+    const rect = box.getBoundingClientRect();
+    if (overflowX !== 'visible') {
+      seen.left = Math.max(seen.left, rect.left);
+      seen.right = Math.min(seen.right, rect.right);
+    }
+    if (overflowY !== 'visible') {
+      seen.top = Math.max(seen.top, rect.top);
+      seen.bottom = Math.min(seen.bottom, rect.bottom);
+    }
+  }
+  return seen;
+}
 
 /**
  * A small «?» beside the title of a field: a tap opens a bubble with what the field is for, a tap again,
@@ -13,6 +34,32 @@ export function InfoTip({ text, label }: { text: React.ReactNode; /** What the f
   const [open, setOpen] = useState(false);
   const id = useId();
   const box = useRef<HTMLSpanElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
+
+  // The bubble is moved until it is whole within what can be seen: sideways, and over the «?» where there is no room under it.
+  useLayoutEffect(() => {
+    const el = bubble.current;
+    if (!open || !el || !box.current) return;
+    const put = () => {
+      el.style.maxWidth = '';
+      el.style.left = '0';
+      el.style.top = '';
+      el.style.bottom = '';
+      const seen = room(el);
+      el.style.maxWidth = `${Math.min(320, seen.right - seen.left - 2 * EDGE)}px`;
+      const from = box.current!.getBoundingClientRect();
+      const { width, height } = el.getBoundingClientRect();
+      const left = Math.max(seen.left + EDGE, Math.min(from.left + from.width / 2 - width / 2, seen.right - EDGE - width));
+      el.style.left = `${left - from.left}px`;
+      if (from.bottom + 8 + height > seen.bottom && from.top - 8 - height > seen.top) {
+        el.style.top = 'auto';
+        el.style.bottom = 'calc(100% + 8px)';
+      }
+    };
+    put();
+    window.addEventListener('resize', put);
+    return () => window.removeEventListener('resize', put);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -47,7 +94,7 @@ export function InfoTip({ text, label }: { text: React.ReactNode; /** What the f
         ?
       </button>
       {open && (
-        <span id={id} role="tooltip" className={styles.bubble}>
+        <span ref={bubble} id={id} role="tooltip" className={styles.bubble}>
           {text}
         </span>
       )}

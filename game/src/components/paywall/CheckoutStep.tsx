@@ -150,7 +150,9 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
   };
 
   const date = (seconds: number) => new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(seconds * 1000));
-  const per = (interval: string | undefined) => t(interval === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth');
+  /** A line in the cabinet's language (Stripe has no Ukrainian): the extra children by their price, else the plan. */
+  const extraAmount = totalOf(catalog, view)?.extra?.amount;
+  const lineName = (amount: number) => (amount === extraAmount ? t('billing.now.extraKids') : plan ? t('billing.checkout.planLine', { name: planName(plan, lang) }) : '');
   const trial = session?.recurring?.trial;
   const discounts = session?.discountAmounts ?? [];
   const introPercent = catalog.plans.find((p) => p.kind === 'paid')?.intro?.[view.period]?.percent;
@@ -231,10 +233,11 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                 {session.lineItems.map((line) => (
                   <li key={line.id}>
                     <span className={checkoutStyles.lineName}>
-                      <span>{line.name}</span>
+                      <span>{lineName(line.unitAmount.minorUnitsAmount)}</span>
                       <small>
-                        {line.quantity > 1 ? `${line.quantity} × ${line.unitAmount.amount}` : ''}
-                        {line.recurring ? `${line.quantity > 1 ? ' ' : ''}${per(line.recurring.interval)}` : ''}
+                        {line.quantity > 1 ? `${line.quantity} × ` : ''}
+                        {formatPrice(line.unitAmount.minorUnitsAmount, currency, lang)}
+                        {line.recurring ? ` ${t(line.recurring.interval === 'year' ? 'billing.paywall.slashYear' : 'billing.paywall.slashMonth')}` : ''}
                       </small>
                     </span>
                     <span>{formatPrice(line.unitAmount.minorUnitsAmount * line.quantity, currency, lang)}</span>
@@ -275,7 +278,7 @@ export function CheckoutStep({ token, catalog, view, promo, onBack, onDone, onGi
                 </p>
               )}
               {/* The terms of the trial — with the day of the first charge — are said here, where the parent pays. */}
-              {trial && <p className={styles.note}>{t('billing.checkout.trialTerms', { days: t('billing.days', { count: trial.trialPeriodDays }), date: date(trial.trialEnd) })}</p>}
+              {trial && <p className={checkoutStyles.trialTerms}>{t('billing.checkout.trialTerms', { days: t('billing.days', { count: trial.trialPeriodDays }), date: date(trial.trialEnd) })}</p>}
             </>
           ) : null}
         </aside>

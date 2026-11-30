@@ -7,13 +7,14 @@ import { GroupFilter } from '@/components/hub/GroupFilter';
 import { pathKey } from '@/core/child/progress/path';
 import type { GameGroup } from '@/core/game/kernel/types';
 import { useHubState } from '@/core/app/ui/useHubState';
-import { difficultyRange } from '@/core/game/kernel/gameConfig';
+import { difficultyRange, gameStatus } from '@/core/game/kernel/gameConfig';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ProfileBar } from '@/components/hub/ProfileBar';
 import { GalaxyPicker } from '@/components/hub/GalaxyPicker';
 import { GalaxyBackground } from '@/components/hub/GalaxyBackground';
 import { TaskGrid } from '@/components/hub/TaskGrid';
+import { isClosed, useLimits } from '@/core/account/billing/useLimits';
 import { ThemeBrand, hasOwnScenery } from '@/components/theme/ThemeDecor';
 import { PathModal } from '@/components/hub/PathModal';
 import { buildCatalog, filterCatalog, type CatalogEntry } from '@/components/hub/catalog';
@@ -34,6 +35,8 @@ import styles from './HubPage.module.css';
 
 /** How long the hub is left alone, once opened, before quick access may be offered. */
 const QUICK_ON_HUB_MS = 4000;
+
+const gameId = ({ module, sub }: CatalogEntry) => `${module.id}:${sub.id}`;
 
 /** The adventure "shop window": profile, galaxy picker, planets and path. */
 export function HubPage() {
@@ -131,14 +134,19 @@ export function HubPage() {
     const [min, max] = difficultyRange(entry.sub);
     return stars >= min && stars <= max;
   };
+  const limits = useLimits((s) => s.limits);
   const planets = useMemo(() => {
-    if (stars === null) return allPlanets;
+    // Whatever the filter: the games to play, then those closed in the plan, and at the very end those «soon».
+    const soon = (e: CatalogEntry) => gameState(availability, e.module.id, e.sub.id) === 'soon' || gameStatus(e.sub) === 'soon';
+    const rank = (e: CatalogEntry) => (soon(e) ? 2 : isClosed(limits, gameId(e)) ? 1 : 0);
+    const last = (list: CatalogEntry[]) => [0, 1, 2].flatMap((n) => list.filter((e) => rank(e) === n));
+    if (stars === null) return last(allPlanets);
     const below = (entry: CatalogEntry) => stars - difficultyRange(entry.sub)[0];
-    return [
+    return last([
       ...allPlanets.filter(matchesStars).sort((a, b) => below(a) - below(b)),
       ...allPlanets.filter((e) => !matchesStars(e)),
-    ];
-  }, [allPlanets, stars]); // eslint-disable-line react-hooks/exhaustive-deps
+    ]);
+  }, [allPlanets, stars, limits, availability]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

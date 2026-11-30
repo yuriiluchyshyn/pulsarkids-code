@@ -227,12 +227,19 @@
   text-decoration: underline;
 }
 
-/* Top-right "parent entrance" on the child login. */
-.parentCorner {
+/* Top-right on the child login: the parents' ways in. */
+.parentCorners {
   position: absolute;
   z-index: 2;
   top: calc(14px + env(safe-area-inset-top));
   right: calc(14px + env(safe-area-inset-right));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.parentCorner {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -254,9 +261,15 @@
   line-height: 1;
 }
 
-@media (max-width: 420px) {
-  .parentCornerText {
-    display: none;
+/* A phone: both fit side by side, and the card keeps clear of them. */
+@media (max-width: 520px) {
+  .parentCorner {
+    padding: 6px 12px 6px 8px;
+    font-size: 0.82rem;
+  }
+
+  .parentCornerIcon {
+    font-size: 1.2rem;
   }
 }
 

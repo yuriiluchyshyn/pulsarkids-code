@@ -7,9 +7,8 @@ import { useGameStore } from '@/core/child/store/useGameStore';
 import { useT } from '@/core/translator';
 import { VeilWait } from '@/components/busy/VeilWait';
 import { Dialog } from './Dialog';
+import { GenderIcon } from '@/components/ui/GenderIcon';
 import styles from './Paywall.module.css';
-
-const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 
 type Stage = 'pick' | 'working' | 'done';
 
@@ -136,9 +135,7 @@ export function RemoveChildDialog({ plan, catalog, onClose, onDone }: {
       <div className={styles.pickList} role="radiogroup" aria-label={t('billing.remove.choose')}>
         {profiles.map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={chosen === c.id} className={chosen === c.id ? `${styles.pickItem} ${styles.pickItemOn}` : styles.pickItem} onClick={() => setChosen(c.id)}>
-            <span className="emoji" aria-hidden>
-              {AVATAR[c.profile.gender] ?? AVATAR.girl}
-            </span>
+            <GenderIcon gender={c.profile.gender} className={styles.childFace} />
             <span>
               <b>{c.profile.name}</b>
               {c.profile.nickname && <small> @{c.profile.nickname}</small>}

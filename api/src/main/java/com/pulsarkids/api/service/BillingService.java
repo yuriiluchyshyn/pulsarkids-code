@@ -8,6 +8,7 @@ import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.PlanFact;
 import com.pulsarkids.api.core.PlanGames;
+import com.pulsarkids.api.core.PlanLines;
 import com.pulsarkids.api.core.PlanRights;
 import com.pulsarkids.api.core.Showcase;
 import com.pulsarkids.api.model.ShowcaseAudience;
@@ -186,7 +187,11 @@ public class BillingService {
         if (rights != null && !rights.onSite()) continue;
       }
       Map<String, Object> copy = new java.util.LinkedHashMap<>(plan);
-      if (rights != null) copy.put(Fields.GAMES, PlanGames.counts(rights, availability));
+      if (rights != null) {
+        copy.put(Fields.GAMES, PlanGames.counts(rights, availability));
+        // The lines of the card as the plan's rights stand now.
+        if (plan.get(Fields.FEATURES) instanceof Map<?, ?> features) copy.put(Fields.FEATURES, PlanLines.shown(features, rights));
+      }
       // The cabinet names the family's own plan even where it is not offered.
       if (audience != ShowcaseAudience.SITE) copy.put(Fields.OFFERED, rights == null || rights.onPaywall());
       out.add(copy);

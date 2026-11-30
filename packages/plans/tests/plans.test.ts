@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { featureParts, featuresOf, fillCounts, firstView, formatPrice, totalOf, visitorRegion, yearAgainstMonths, type Catalog } from '../src/index.ts';
+import { cardFeatures, featureParts, featuresOf, fillCounts, firstView, formatPrice, totalOf, visitorRegion, yearAgainstMonths, type Catalog } from '../src/index.ts';
 
 const catalog: Catalog = {
   country: 'UA',
@@ -48,8 +48,8 @@ test('the prices are the visitor\'s country\'s, never the language\'s: unknown c
 });
 
 test('the holes of a line are filled with the words of the counts', () => {
-  assert.equal(fillCounts('Усі {games}: {topics} — математика, мова', { games: '56 ігор', open_games: '', topics: '10 тем' }), 'Усі 56 ігор: 10 тем — математика, мова');
-  assert.equal(fillCounts('All {games}', { games: '', open_games: '', topics: '' }), 'All {games}');
+  assert.equal(fillCounts('Усі {games}: {topics} — математика, мова', { games: '56 ігор', open_games: '', topics: '10 тем', kids: '', minutes: '' }), 'Усі 56 ігор: 10 тем — математика, мова');
+  assert.equal(fillCounts('All {games}', { games: '', open_games: '', topics: '', kids: '', minutes: '' }), 'All {games}');
 });
 
 test('a plan with closed games says its own number, so the higher plan keeps its line', () => {
@@ -64,4 +64,20 @@ test('a line marked {keep} is on every card, without its mark', () => {
   const plan = (id: string) => ({ id, kind: 'paid', name: {}, tagline: {}, badge: {}, features: { uk: ['Один профіль', 'Якісна озвучка{keep}'] }, facts: {}, prices: [], extraChild: [] }) as never;
   assert.deepEqual(featuresOf(plan('basic'), 'uk', plan('free')), ['Якісна озвучка']);
   assert.deepEqual(featuresOf(plan('free'), 'uk'), ['Один профіль', 'Якісна озвучка']);
+});
+
+test('a line whose right the API has not judged is never shown', () => {
+  const plan = { id: 'free', kind: 'free', name: {}, tagline: {}, badge: {}, features: { uk: ['Без реклами', '{if_themes}Усі теми'] }, facts: {}, prices: [], extraChild: [] } as never;
+  assert.deepEqual(featuresOf(plan, 'uk'), ['Без реклами']);
+});
+
+test('children and games are told first; a higher plan says what it adds', () => {
+  const plan = (id: string, more: string[]) => ({ id, kind: 'paid', name: {}, tagline: {}, badge: {}, features: { uk: ['{minutes} на день', '{kids} у плані', '{open_games}: {topics}', ...more] }, facts: {}, prices: [], extraChild: [] }) as never;
+  const words = () => ({ games: '', open_games: 'Усі 47 ігор', topics: '8 тем', kids: '1 дитина', minutes: '15 хвилин' });
+  const main = (line: string) => ({ line, main: true });
+  const other = (line: string) => ({ line, main: false });
+  const all = [main('1 дитина у плані'), main('Усі 47 ігор: 8 тем'), other('15 хвилин на день')];
+  assert.deepEqual(cardFeatures(plan('free', []), 'uk', undefined, words), { lines: all, plus: false });
+  assert.deepEqual(cardFeatures(plan('basic', ['Теми']), 'uk', plan('free', []), words), { lines: [other('Теми')], plus: true });
+  assert.deepEqual(cardFeatures(plan('basic', []), 'uk', plan('free', []), words), { lines: all, plus: false });
 });

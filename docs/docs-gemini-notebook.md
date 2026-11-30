@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `a46505f30a97` · Оновлено: 2026-11-30 11:16 UTC.
+- Версія вмісту: `e0bdb1d08098` · Оновлено: 2026-11-30 16:26 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -67,9 +67,10 @@
 - `docs/architecture/api-code-implementation/billing.md` — **Оплата: Stripe, сторінка цін, підписка**: Специфікація — ../../docs/product/Специфікація Paywall, Прайсинг, Stripe Native & Java Backend.md.
 - `docs/architecture/api-code-implementation/external-services.md` — **Pulsar Kids: зовнішні сервіси та інтеграції**: Станом на 2026-10-12.
 
-### 6. Архітектура: гра — код — 6 · ч. 1
+### 6. Архітектура: гра — код — 7 · ч. 1
 
 - `docs/architecture/game-code-implementation/browser-support.md` — **Браузери, пристрої й анімація: що підтримуємо і чого не робимо**: Станом на 2026-10-16.
+- `docs/architecture/game-code-implementation/cabinet-ui.md` — **Кабінет батьків: тексти, кнопки, поля**: Один вигляд для всіх сторінок і вікон батьків (власник, 2026-11-30). Розміри — змінні в game/src/styles/global.css; у модулях сторінок пишемо…
 - `docs/architecture/game-code-implementation/game-architecture.md` — **Pulsar Kids: архітектура застосунку**: Станом на 2026-10-09.
 - `docs/architecture/game-code-implementation/game-authoring-guide.md` — **Pulsar Kids — Game Authoring Guide**: 1. Architecture in 60 seconds
 - `docs/architecture/game-code-implementation/journal-games.md` — **Journal games (the Observation galaxy)**: A journal game is the second kind of game, next to the task games. A task game asks questions with right answers and climbs a path of steps. A…
@@ -92,7 +93,7 @@
 - `docs/architecture/code-guide/availability.md` — **What is offered where (Availability.java, src/core/app/availability.ts,…**: The owner decides, per country, which languages and which games there are. The rules are ONE setting (wksettings, key availability), edited whole on…
 - `docs/architecture/code-guide/childs-world.md` — **The child's world (src/core/child/world, /world)**: «Мій світ» replaced the old single "dream build". world.ts holds the rules (pure, tested):
 - `docs/architecture/code-guide/content-rules.md` — **Content rules (non-negotiable) — повний текст**: Money is never «гривня» in the code of a game. The parent chooses the currency (settings.currency: euro, dollar, pound, złoty, hryvnia) — and until…
-- `docs/architecture/code-guide/conventions.md` — **Conventions — повний текст**: In the game, import via the @/ alias (→ game/src/); the site's modules import each other relatively, with the .ts extension.
+- `docs/architecture/code-guide/conventions.md` — **Conventions — повний текст**: The parents' pages (texts, the two buttons, drop-downs, switches): ../game-code-implementation/cabinet-ui.md.
 - `docs/architecture/code-guide/engine-and-presentation.md` — **Engine layer vs presentation layer (PRD v4.0 §3)**: Engine — core/game/engine/BaseGameEngine.ts (abstract, as specified) and LevelEngine.ts own one level's task queue. Rules: candidates are…
 - `docs/architecture/code-guide/game-pages.md` — **A page for every game (website/build/games.ts, website/games.html, @pulsar/catalog)**: The growth plan's first move (../wonderkids-marketing-handoff/docs/strategy/02-growth-plan-no-ads.md, «Залучення, хід 1»): a parent searches for…
 - `docs/architecture/code-guide/game-portals.md` — **The game's portals (src/core/app/portal.ts)**: The game is one build with two faces chosen by the first segment of the address (portalOfPath of @pulsar/platform, getPortal in core/app/portal.ts):…
@@ -153,7 +154,7 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 17 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 18 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
@@ -164,6 +165,7 @@
 - `docs/specs/features/locked-games.feature` — **language: uk**: Як батьки
 - `docs/specs/features/mistake-analytics.feature` — **language: uk**: Як батьки
 - `docs/specs/features/one-game-session.feature` — **language: uk**: Як батьки
+- `docs/specs/features/plan-change.feature` — **language: uk**: Як батьки
 - `docs/specs/features/plan-offer.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/plans-configurator.feature` — **language: uk**: Як власник
 - `docs/specs/features/promo-codes.feature` — **language: uk**: Як власник Pulsar Kids
@@ -173,7 +175,7 @@
 - `docs/specs/features/trial-after-signup.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
-### 11. Тест-кейси — 36 · ч. 2
+### 11. Тест-кейси — 36 · ч. 3
 
 - `docs/test-cases/README.md` — **Тест-кейси Pulsar Kids**: Сценарії перевірки поведінки застосунку в Markdown. Зараз їх проходять вручну; з 2026-11-23 вони лежать у docs/test-cases/ разом з усією…
 - `docs/test-cases/api/state.md` — **Збереження стану й одна гра дитини за раз**: Область: api
@@ -2742,7 +2744,7 @@ WonderKids/                         (не git — робоча папка: се�
 | `family_goals` | кабінет, `PUT /api/state` |
 | `progress` | лист щотижня, `GET /api/parent/quality` |
 | `custom_themes` | `ThemeGrid`: відкриті перша тема й та, у якій дитина вже є |
-| `start_level` | «Ігри та сходинки» (лише в інтерфейсі) |
+| `start_level` | «Ігри та сходинки»: без права сходинку видно, але змінити не можна (лише в інтерфейсі) |
 | `on_site`, `on_paywall` | `BillingService.shown`: сайт отримує лише показані, кабінет — усі з `offered` |
 
 #### Адмінка
@@ -2759,11 +2761,11 @@ WonderKids/                         (не git — робоча папка: се�
 
 #### Числа ігор на картці
 
-`core/PlanGames` → `games: { <мова>: { open, all, topics } }` кожного плану в `GET /api/billing/plans` і `/api/site/plans`: ігри мови без схованих і ще не відкритих (`Availability`), з них відкриті в плані. У рядках Stripe: `{open_games}` («20 ігор із 50» або «Усі 50 ігор»), `{games}`, `{topics}`. Кілька рядків в одному ключі metadata розділяє `|` (у продукту Stripe не більше 50 ключів); рядок із `{keep}` видно на картці кожного плану («Якісна озвучка»). Зміна планів в адмінці чи каталогу Stripe замовляє нову збірку сайту (`ShowcaseBuilds`).
+`core/PlanGames` → `games: { <мова>: { open, all, topics } }` кожного плану в `GET /api/billing/plans` і `/api/site/plans`: ігри мови без схованих і ще не відкритих (`Availability`), з них відкриті в плані. У рядках Stripe: `{open_games}` («33 гри з 42» або «Усі 42 гри»), `{games}`, `{topics}`. Кілька рядків в одному ключі metadata розділяє `|` (у продукту Stripe не більше 50 ключів); рядок із `{keep}` видно на картці кожного плану («Якісна озвучка»). **Рядок про право** починається з мітки `{if_time}`, `{if_minutes}`, `{if_goals}`, `{if_progress}`, `{if_themes}` чи `{if_level}` і видно його лише поки план має це право в адмінці (`core/PlanLines`); `{kids}` і `{minutes}` — числа плану звідти ж. Тобто права й числа редагуються в адмінці (наша база), а картка на сайті й у кабінеті йде за ними сама; слова лишаються в Stripe. Зміна планів в адмінці чи каталогу Stripe замовляє нову збірку сайту (`ShowcaseBuilds`).
 
 #### Закрита гра
 
-Картка з розмитою іконкою й замком; дотик відкриває `ClosedGameModal` — без планів, цін і прохань (правило `NO_PAYWALL_IN_CHILD_MODE` у скілі `game-implementation`). Рядок для батьків не озвучується (`data-no-read`). Сервер не починає сеанс такої гри (`POST /api/v1/session/start` із `gameId` → 403 `game_closed`).
+Уся картка трохи розмита, але читається, замок чіткий; такі ігри стоять останніми (`HubPage`); дотик будь-де по картці відкриває `ClosedGameModal` — без планів, цін і прохань (правило `NO_PAYWALL_IN_CHILD_MODE` у скілі `game-implementation`). Рядок для батьків не озвучується (`data-no-read`). Сервер не починає сеанс такої гри (`POST /api/v1/session/start` із `gameId` → 403 `game_closed`).
 
 Торкання рахує `POST /api/child/locked-game` (`wk_blurred_game_interest`). Увечері 19:00–20:00 за часом батьків іде один лист на акаунт (`mail/service/LockedGamesLetter`, правила — `core/LockedGames`): ігри з 3+ торканнями, повтор не частіше ніж раз на 3 дні. Вимикач — «Розсилка» й відписка в листі. Посилання `?openPaywall=1&games=…` відкриває вікно планів (`core/app/closedGames.ts`).
 
@@ -3610,12 +3612,16 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 
 **Ціни нижчі, ніж у конкурентів** (власник, 2026-11-25: «у всіх нижчі») — і місяць, і рік нижчі за Lingokids, ABCmouse, SplashLearn, Prodigy, Homer за їхніми звичайними цінами (порівняння — у розмові 2026-11-25; Khan Academy Kids безкоштовний). Пісочницю оновлено 2026-11-25 (нові Price з тими самими lookup key, старі архівовано); значення сіду — у `REGIONS` `scripts/stripe-setup.mjs`. **У продакшн — лише `scripts/stripe-promote.mjs` після «так» власника.** Тест сайту (`website/tests/site.test.ts`) падає, якщо в будь-якому регіоні фікстури рік економить понад 20 %.
 
+#### Сімейний → Базовий (власник, 2026-11-30)
+
+`PUT /api/billing/subscription { plan: "basic", period, childrenToRemove }` → `SubscriptionService.moveDown`: розклад підписки Stripe (Subscription Schedule, `from_subscription`) — теперішня фаза без змін, далі фаза Базового, потім розклад відпускає підписку. У фазі Базового обов'язковий `billing_cycle_anchor: phase_start`: без нього Stripe перемикає ціну, але **не виставляє рахунку** (перевірено тестовим годинником). Знижки Сімейного на Базовий не переходять. Стан — `plan.change { tier, period, at, childrenToRemove }`, читається з розкладу. Кого видалити — metadata фази (`moved_plan`, `moved_remove_children`, `parentId`), Stripe переносить її на підписку в день переходу; `customer.subscription.updated` → `movedBy`: видаляє лише своїх і не більше, ніж не вміщається, потім відпускає розклад. Поки перехід вибрано, зміна періоду й місць — 409 `plan_changing`; `{ cancel: false }` скасовує перехід; скасування підписки й відмова від договору спершу відпускають розклад. Неоплачене поновлення — 409 `payment_overdue`. Ключ Stripe має мати дозвіл на Subscription Schedules.
+
 #### Скасування й знижка, щоб залишитися (власник, 2026-11-25)
 
 **Скасування й перехід на Базовий діють з кінця оплаченого періоду** (власник, 2026-11-26; до того дня — одразу, і оплачені дні пропадали). Family працює як є до кінця періоду, у тріалі — до кінця пробного; нових списань немає, тож і повертати нічого (`SubscriptionService.cancelAtPeriodEnd`: `cancel_at_period_end=true` і причина в `cancellation_details`). На сторінці підписки й у кабінеті план тим часом **червоний**, зі станом «Очікує скасування», рядком під назвою (`endingNote`: до якої дати діє і що далі) і фактом «Діє до» з датою; на місці «Змінити план» — «Відновити підписку». Що буде після, записано в metadata підписки (`then` у `PUT /api/billing/subscription`, `AfterCancel`):
 
-- **`free` — «Перейти на план «Базовий»»** у вікні планів: коли Family закінчиться, родина на Basic (клієнт, що мав підписку, без чинної падає на Basic — `planOf`), а діти, позначені батьками (`childrenToRemove` → `remove_children` у metadata, лише id дітей цієї родини, інакше `404 child_not_found`), видаляються.
-- **`none` — «Скасувати підписку»** внизу сторінки підписки: коли Family закінчиться, родина **без жодного плану**, як щойно зареєстрована, і **всі її діти видаляються**. Basic, якщо він ще йшов поруч, закінчується одразу з тією ж позначкою; `after_cancel: none` на підписці, що закінчилась останньою, робить `planOf` «немає плану» (`Access.NONE`), а не «Базовий» (`leftWithNone`).
+- **`free` — «Скасувати підписку»** (з 2026-11-30 — єдине, що надсилає кабінет; з платного плану на Безкоштовний у вікні планів перейти не можна): коли Family закінчиться, родина на Basic (клієнт, що мав підписку, без чинної падає на Basic — `planOf`), а діти, позначені батьками (`childrenToRemove` → `remove_children` у metadata, лише id дітей цієї родини, інакше `404 child_not_found`), видаляються.
+- **`none`** — лише на підписках, скасованих до чотирьох планів: коли Family закінчиться, родина **без жодного плану**, як щойно зареєстрована, і **всі її діти видаляються**. Basic, якщо він ще йшов поруч, закінчується одразу з тією ж позначкою; `after_cancel: none` на підписці, що закінчилась останньою, робить `planOf` «немає плану» (`Access.NONE`), а не «Базовий» (`leftWithNone`).
 - `then` немає (вкладка, відкрита до 2026-11-26) — як `free`, без дітей до видалення.
 
 **Кінець періоду.** Stripe сам закінчує підписку й надсилає `customer.subscription.deleted`; `StripeWebhookController` бере з її metadata, що записано (`SubscriptionService.endedBy`), і видаляє дітей (`AccountService.deleteChildren`: усіх — `none`, позначених — `free`). Лише коли клієнт підписки — той самий, що в цій базі в цього акаунта на цьому боці Stripe: пісочниця шле події й на dev, де номер акаунта означає іншу родину. Подія вдруге нічого не ламає. Не дійшов вебхук — діти лишаються, але понад місце плану їхні акаунти на паузі (`overLimit`), доки батьки не приберуть зайвих.
@@ -4405,6 +4411,48 @@ GSAP і Lottie не підключені: жодна анімація гри ї�
 5. **Темний режим** телефона ввімкнено, у Samsung Internet «Темний режим для сайтів» — завжди:
    кольори теми мають лишитися своїми.
 6. **Зменшений рух** (налаштування доступності): жоден цикл не йде.
+
+
+## 📄 docs/architecture/game-code-implementation/cabinet-ui.md
+
+### Кабінет батьків: тексти, кнопки, поля
+
+Один вигляд для всіх сторінок і вікон батьків (власник, 2026-11-30). Розміри — змінні в `game/src/styles/global.css`; у модулях сторінок пишемо змінну, а не число.
+
+#### Тексти
+
+| Рівень | Змінна | Розмір | Жирність | Де |
+|---|---|---|---|---|
+| Назва сторінки, вікна | `--cab-page` | 1.2rem | 700 | `SubPageHeader` підписки, `Modal compact`, назва плану на її сторінці |
+| Назва секції | `--cab-section` | 1.05rem | 700 | «Акаунт», «Діти», «Спосіб оплати» — `.sectionTitle` |
+| Назва групи | `--cab-group` | 0.95rem | 700 | «Профіль дитини», «Сімейні цілі» — `.groupTitle` |
+| Назва поля | `--cab-sub` | 0.88rem | 700 | «Мова гри дитини» — `.subTitle`, `.fieldLabel` |
+| Опис, рядок, кнопка | `--cab-body` | 0.88rem | 400 / 700 у кнопці | `.hint`, рядки перемикачів, `CabinetButton` |
+| Примітка | `--cab-note` | 0.8rem | 400–600 | нік, підписи смуг часу |
+| Підпис | `--cab-label` | 0.78rem | 700 | «Нагорода» над полем, назви фактів плану |
+| Текст у полі | `--cab-input` | 16px | 400 | менше не можна: iOS наближає сторінку |
+
+Пояснення — під «?» (`InfoTip`), не текстом. Бульбашка сама лишається в межах екрана й вікна (`room` в `InfoTip.tsx`). Пошта батьків у тексті — кольором `--accent` (`Rich`).
+
+#### Кнопки — два види (`components/ui/CabinetButton.tsx`)
+
+- `act` — контур: робить щось із секцією (додати, змінити, поповнити, надрукувати, вийти).
+- `open` — заливка: відкриває вікно чи сторінку налаштувань.
+
+Розмір, анімація й місце однакові, різняться лише текст та іконка. Стоять **праворуч** у секції (`.actions`). Виняток — кнопки, що керують підпискою й оплатою: вони з пейвола й стоять де стояли. Налаштування акаунта — шестерня в куті секції «Акаунт».
+
+#### Поля
+
+- Висота — `--cab-field` (44px), радіус 14px.
+- Список — `components/ui/Select.tsx`, ніколи системний `<select>`.
+- Увімкнути/вимкнути — `components/ui/SwitchRow.tsx`: іконка, слова, перемикач.
+- Налаштування з кількох перемикачів — у вікні `Modal compact` («Звук і голос», «Дозволи й підказки»).
+- Скільки лишилось часу — смуга (`TimeBar` у `ParentDashboard`), не речення.
+
+#### Іконки й ціни
+
+- Лише намальовані (`@pulsar/brand/feature-icons`); діти — `GenderIcon`.
+- Період ціни — через скісну риску: «4,17 $ / міс», «49,99 $ / рік», ніколи «на місяць». У річній ціні поруч дрібно: дванадцять місяців закреслено, під ними сума за рік.
 
 
 ## 📄 docs/architecture/game-code-implementation/game-architecture.md
@@ -6463,11 +6511,11 @@ Without those variables parent login is by email only (no password), and with th
 
 > Перенесено з `CLAUDE.md` 2026-11-27 (розділ «Admin area»). Оновлюй тут, не в `CLAUDE.md`.
 
-`/admin/*` is lazy-loaded and not mounted on the child's portal (`/play`). Every section is drawn inside `AdminShell.tsx`: a panel on the left lists the sections (`SECTIONS` — a new section is one line there plus its `<Route>` in `AdminPage.tsx`; a page brings no links to other sections and no logout of its own), the chosen one is on the right; on a phone the panel is a strip along the top. There are ten sections; one with several pages shows them as tabs (`TabbedSection` in `PageHead.tsx`, nested routes in `ReportsPage.tsx` / `SettingsPage.tsx` / `MailboxPage.tsx`), and the addresses those pages had as sections of their own (`/admin/sources`, `/admin/games`, `/admin/speech`, `/admin/availability`) redirect.
+`/admin/*` is lazy-loaded and not mounted on the child's portal (`/play`). Every section is drawn inside `AdminShell.tsx`: a panel on the left lists the sections (`SECTIONS` in `sections.ts` — a new section is one line there plus its `<Route>` in `AdminPage.tsx`; a page brings no links to other sections and no logout of its own), the chosen one is on the right; on a phone the panel is a strip along the top. There are ten sections; one with several pages (`pages` in `sections.ts`) lists them as sub-items under its name while it is open — on a phone as tabs under the title (nested routes in `ReportsPage.tsx` / `SettingsPage.tsx` / `MailboxPage.tsx`), and the addresses those pages had as sections of their own (`/admin/sources`, `/admin/games`, `/admin/speech`, `/admin/availability`) redirect.
 
-**The look**: a light panel — white cards, calm blue, coloured frames — independent of the kids' themes. Every colour is a variable of the first block of `Admin.module.css` (`.shell, .gatePage`), which also sets what the shared parts need (`--text`, `--surface`, `--primary` for `InfoTip`, `Spinner`); a new page adds no colours of its own. Every page starts with `PageHead` (drawn icon from `AdminIcon.tsx`, title, numbers, buttons, the section's tabs — shown while loading too); explanations are under «?»; a page of settings saves by `SaveBar`, which floats in the lower right corner only while something is not saved.
+**The look**: a light panel — white cards, calm blue, no decoration on settings — independent of the kids' themes. Every colour is a variable of the first block of `Admin.module.css` (`.shell, .gatePage`), which also sets what the shared parts need (`--text`, `--surface`, `--primary` for `InfoTip`, `Spinner`); a new page adds no colours of its own. Every page starts with `PageHead` (drawn icon from `AdminIcon.tsx`, title, numbers, buttons — shown while loading too); explanations are under «?»; a page of settings saves by `SaveBar`, which floats in the lower right corner only while something is not saved.
 
-- `/admin/settings/plans` — three tabs: **«Плани й фічі»** (a card per plan with where it is shown; the matrix right × plan), **«Ігри в планах»** (a matrix game × plan per galaxy) and **«Вітрина й акції»** (`ShowcasePage`: the three audiences are tabs, the offers are segments; kept mounted, so its unsaved changes outlive the other tabs — a dot on the tab says they are there). Below 900 px a matrix shows one plan, chosen by the pills: never a scroll sideways.
+- `/admin/settings/plans` — three tabs: **«Плани й фічі»** (a card per plan with where it is shown; the matrix right × plan), **«Ігри в планах»** (a matrix game × plan per galaxy) and **«Вітрина й акції»** (`ShowcasePage`: the three audiences are tabs, the look and the offers are plain rows «name — control», `SettingRow`; kept mounted, so its unsaved changes outlive the other tabs — a dot on the tab says they are there). Below 900 px a matrix shows one plan, chosen by the pills: never a scroll sideways.
 - `/admin` — **«Акаунти»**: every parent account as a row of a sortable table (the plan and, under the address, 🎟️ the code of the link it came by and 🎫 the partner's code — all read from Stripe: `billing.access|offer|promoCode`, `SubscriptionService.adminViews`; an unfolded row has «Відкрити в Auth0» and «Відкрити в Stripe», from `GET /api/admin/users?part=consoles&id=…` → `core/Consoles`) (`SortTable` with `detail`), with **who is here now** (column «Активність», counts «Грають зараз» / «Онлайн», a filter «лише онлайн»; the page asks again every 30 s while in sight): a child is *playing* while the game's heartbeats come (`last_heartbeat_at` within 90 s), an account is *online* while its game or cabinet loaded or saved its state within 5 minutes (`wk_parents.last_seen_at`, written by `GET|PUT /api/state` at most once a minute — `AccountService.markSeen`); otherwise the column says how long ago it was last seen and last played (`core/Activity`); a tap on a row unfolds it — where the account came from, its children and each child's progress per game — and the small buttons at the end of the row act on it: Google Speech on/off, the whole account on/off, delete. The table is `SortTable fit` (`table-layout: fixed`, widths per column, text wraps or is cut — **never a scroll sideways**; below 900 px the date, children, tasks and plan move under the address). **Deleting is a wizard** (🗑️ → `ErasureWizard.tsx`, `GET|POST /api/admin/erasure` — `AdminErasureController`, `AccountErasureService`): seven steps (`ErasureStep`) — Stripe's subscriptions (cancelled) and customers (deleted) on both sides, every Auth0 user of the address (Management API, `core/Auth0Users`, `AUTH0_MGMT_*` — an M2M app made by `scripts/auth0/mgmt-app.sh`), the journal of letters, the worksheets' list, the address in other families' invitations, and last the account with its children (the outbox and the digests cascade). Each step's state (`ErasureStatus` pending / done / failed / off, with Stripe's or Auth0's own words in `error`) is read afresh from the service, never stored, so a step is taken alone, again after a failure, or done by hand in the dashboard and checked again; «delete all» runs them in order and stops at the first failure («continue from step …»). The account step waits until the others are clean unless forced, and after it the wizard lists what is left to do by hand. `DELETE /api/admin/users` and the parent's own `DELETE /api/state` run every step in one go (`eraseAll`; a failure keeps the account, 502). Only the paid invoices stay (tax law). **A switched-off account** (`wk_parents.disabled`, `PUT /api/admin/users { parentId, enabled }`) keeps everything, but nobody signs in to it — parent or child — and its save answers 403 `account_disabled` (`AccountService.requireEnabled`), which ends a session opened earlier (`useRemoteSync` → `expire('account_disabled')`).
 - `/admin/feedback` — **«Звернення»**: the letters from the site (below).
 - `/admin/mail` — **«📬 Пошта»** (`MailboxPage.tsx`, backend `mail/`): «💬 Листування» — every letter we sent (the journal `wk_mail_log`, written by `MailSender`) and every letter to `hello@` (Resend Inbound), as conversations per address, unread counted beside the section, an answer sent from `hello@`; `…/outbox` «📤 Черга» — the outbox of the digests (`/admin/reports/mail` redirects there).
@@ -6623,6 +6671,7 @@ The header has ONE door into «Мій світ» — the artifact purse. (A seco
 > Перенесено з `CLAUDE.md` 2026-11-27. У `CLAUDE.md` — стислий перелік.
 
 
+- The parents' pages (texts, the two buttons, drop-downs, switches): `../game-code-implementation/cabinet-ui.md`.
 - In the game, import via the `@/` alias (→ `game/src/`); the site's modules import each other relatively, with the `.ts` extension.
 - The site and the game never import from one another. What both need goes into `packages/` — and only then.
 - Styling: CSS Modules next to the component + theme CSS variables; no hard-coded theme colours.
@@ -6641,6 +6690,7 @@ The header has ONE door into «Мій світ» — the artifact purse. (A seco
 #### Comments
 
 A comment says what the code does and why, in a sentence or two. It never records who asked for it, when, or quotes the owner («(the owner, 2026-11-26: «…»)»): that history lives in git, the test cases and `docs/` — in code it doubles what every reader (and Claude) must read. Removed from the code on 2026-11-27.
+- Games' icons are drawn (`@pulsar/brand/game-icons`, `GameIcon`): the emoji of the catalogue names the drawing, one not drawn shows the emoji — draw it when a game is added.
 
 
 ## 📄 docs/architecture/code-guide/engine-and-presentation.md
@@ -6891,8 +6941,9 @@ The page — `/pricing/`, `/uk/pricing/`, `/pl/pricing/`, the fourth template �
 
 ##### The plans side by side, one button (2026-11-30)
 
-- The same on the site (`website/src/plans.ts`, `pricing/flow.ts`) and in the paywall (`PlanCards.tsx`): what **every** plan has is said once above the cards (`sharedFeatures`), each card says the rest (`cardFeatures` — what it adds to the lower plan; a plan that adds nothing says its own lines, so no card is empty), a card is chosen by a tap (a radio inside, Family first), and **one button under the cards** goes on with the chosen plan. The plan the parent has is marked on its card and the button says so.
-- The window shows whole, with no scroll: from 1000 px wide Family is the wider column (price beside the children, lines in two columns); narrower, the plans stand one under another and those not chosen are one row — name, price, mark. Checked at 1440×900, 1440×780, 1280×700, 820×1100, 390×844 in uk, en, pl, yearly and monthly; a smaller screen scrolls under the button, which stays in sight.
+- The same on the site (`website/src/plans.ts`, `pricing/flow.ts`) and in the paywall (`PlanCards.tsx`): the first card says all it has, each next one what it adds — its children and games first, with a gold mark (`cardFeatures`; a plan that adds nothing says its own lines, so no card is empty; a `{keep}` line is on every card), a card is chosen by a tap (a radio inside, Family first), and **one button under the cards** goes on with the chosen plan. The plan the parent has is marked on its card and the button says so.
+- The window shows whole, with no scroll: from 1100 px wide three columns of one width, the names, taglines and prices level (subgrid), each price in its own frame (the sum, beside it two small lines: what for, and what is paid with the tax in it — `taxWord`: VAT, in Canada «taxes», in the US nothing: it is not in the price and the payment step shows it), the trial beside the name in place of the plan's badge, the children under the price with what they cost on a line that is always there (nothing moves); narrower, the plans stand one under another and those not chosen are one row — name, price, mark. Checked at 1440×900, 1440×780, 1280×700, 820×1100, 390×844 in uk, en, pl, yearly and monthly; a smaller screen scrolls under the button, which stays in sight.
+- The family's own plan is marked as active and has no radio (its other period can be chosen); a change of the number of children redraws no price.
 
 
 ## 📄 docs/architecture/code-guide/printables.md

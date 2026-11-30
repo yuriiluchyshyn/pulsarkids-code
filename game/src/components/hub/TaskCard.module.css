@@ -162,12 +162,31 @@
   padding-right: 62px;
 }
 
-/* Closed in the family's plan: the picture is veiled, the name stays readable. */
-.closed .icon {
-  filter: blur(4px);
-  opacity: 0.7;
+/* Closed in the family's plan: the whole card a little veiled, still readable; the lock itself is clear. */
+.closed {
+  cursor: pointer;
 }
-:global([data-perf='lite']) .closed .icon {
+
+.closed > *:not(.closedMark) {
+  filter: blur(1.2px);
+  opacity: 0.62;
+}
+
+.closedMark {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 2;
+  display: inline-flex;
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.closed .titleBlock {
+  padding-right: 44px;
+}
+
+:global([data-perf='lite']) .closed > *:not(.closedMark) {
   filter: none;
-  opacity: 0.35;
+  opacity: 0.45;
 }

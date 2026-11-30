@@ -3,13 +3,8 @@ import { Route, Routes } from 'react-router-dom';
 import { adminMailApi, type MailKind, type MailLetter, type MailThread } from '@/core/account/api/client';
 import { MailOutboxPage } from './MailOutboxPage';
 import { errorText, formatMoment } from './shared';
-import { PageHead, TabbedSection, type TabLink } from './PageHead';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
-
-const TABS: TabLink[] = [
-  { to: '/admin/mail', icon: 'letter', label: 'Листування' },
-  { to: '/admin/mail/outbox', icon: 'queue', label: 'Черга' },
-];
 
 const KIND: Record<MailKind, string> = {
   digest: '📊 Щотижневий звіт',
@@ -183,11 +178,9 @@ function Threads({ adminKey }: { adminKey: string }) {
  */
 export function MailboxPage({ adminKey }: { adminKey: string }) {
   return (
-    <TabbedSection label="Пошта" tabs={TABS}>
-      <Routes>
-        <Route index element={<Threads adminKey={adminKey} />} />
-        <Route path="outbox" element={<MailOutboxPage adminKey={adminKey} />} />
-      </Routes>
-    </TabbedSection>
+    <Routes>
+      <Route index element={<Threads adminKey={adminKey} />} />
+      <Route path="outbox" element={<MailOutboxPage adminKey={adminKey} />} />
+    </Routes>
   );
 }

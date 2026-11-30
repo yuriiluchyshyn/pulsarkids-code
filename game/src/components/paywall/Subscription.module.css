@@ -48,7 +48,7 @@
 }
 
 .cardInfo b {
-  font-size: 1.05rem;
+  font-size: var(--cab-group);
 }
 
 .cardInfo small {

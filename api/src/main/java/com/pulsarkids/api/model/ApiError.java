@@ -94,6 +94,10 @@ public enum ApiError {
   CONSENT_REQUIRED(400, "consent_required"),
   CHILDREN_IN_USE(409, "children_in_use"),
   CARD_NOT_FOUND(404, "card_not_found"),
+  /** A lower plan is chosen for the end of the period: this plan is not changed until that is taken back. */
+  PLAN_CHANGING(409, "plan_changing"),
+  /** A renewal is not paid: it is paid first. */
+  PAYMENT_OVERDUE(409, "payment_overdue"),
   CARD_REQUIRED(409, "card_required"),
   /** A billing address without its first line or a two-letter country, or with a part too long. */
   INVALID_ADDRESS(400, "invalid_address"),

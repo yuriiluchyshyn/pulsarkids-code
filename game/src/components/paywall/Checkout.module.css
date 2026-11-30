@@ -269,3 +269,15 @@
 :global(:root:lang(uk)) .chosenList {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
+
+/* The terms of the trial: apart from the sums over them. */
+.trialTerms {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border-top: 2px solid rgba(127, 127, 127, 0.3);
+  border-radius: 0 0 12px 12px;
+  background: rgba(124, 108, 255, 0.14);
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}

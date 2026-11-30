@@ -277,10 +277,12 @@ export function PlansPage({ adminKey }: { adminKey: string }) {
             return (
               <details key={g.id} className={own.box} open={Boolean(query || galaxy) || undefined}>
                 <summary>
-                  <span className="emoji" aria-hidden>
-                    {g.icon}
-                  </span>{' '}
-                  {g.name}
+                  <span className={own.galaxy}>
+                    <span className="emoji" aria-hidden>
+                      {g.icon}
+                    </span>{' '}
+                    {g.name}
+                  </span>
                   {TIERS.map((one) => (
                     <small key={one.id} data-plan={one.id} className={tier === one.id ? own.countOn : own.count}>
                       {one.name}: {openOf(one.id, ids)} з {ids.length}

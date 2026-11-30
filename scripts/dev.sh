@@ -64,6 +64,21 @@ build_api() {
   fi
 }
 
+# An API left behind by an earlier run still holds the port, and the new one would not start: the game and the site would
+# go on talking to old code. Only our own jar is stopped; anything else on the port is named and left alone.
+free_port() {
+  local pid command
+  for pid in $(lsof -tnP -iTCP:"$API_PORT" -sTCP:LISTEN 2>/dev/null); do
+    command="$(ps -o command= -p "$pid")"
+    case "$command" in
+      *pulsar-api.jar*) echo "♻️   Зупиняю старий API (процес $pid), що тримав порт $API_PORT"; kill "$pid" 2>/dev/null || true ;;
+      *) echo "✋  Порт $API_PORT зайнято іншою програмою: $command"; exit 1 ;;
+    esac
+  done
+  for _ in 1 2 3 4 5 6 7 8 9 10; do lsof -tnP -iTCP:"$API_PORT" -sTCP:LISTEN >/dev/null 2>&1 || return 0; sleep 1; done
+  echo "✋  Старий API не зупинився — порт $API_PORT досі зайнято"; exit 1
+}
+
 # The API in the foreground; its working folder is api, where it finds `.env.local` (its own or ../game's).
 serve_api() { (cd "$BACKEND_DIR" && PORT="$API_PORT" exec java -jar target/pulsar-api.jar); }
 
@@ -74,6 +89,7 @@ api_in_background() {
     return
   fi
   build_api
+  free_port
   serve_api &
   echo "☕  API стартує: http://localhost:$API_PORT/api/health"
 }
@@ -97,6 +113,7 @@ case "$WHAT" in
     ;;
   api)
     build_api
+    free_port
     echo "☕  API стартує: http://localhost:$API_PORT/api/health"
     echo ""
     serve_api

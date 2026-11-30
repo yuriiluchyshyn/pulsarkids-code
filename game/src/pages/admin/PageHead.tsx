@@ -1,27 +1,15 @@
-import { createContext, useContext, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { AdminIcon, type AdminIconId } from './AdminIcon';
+import { sectionOf } from './sections';
 import styles from './Admin.module.css';
 
-export interface TabLink {
-  to: string;
-  icon: AdminIconId;
-  label: string;
-}
-
-const SectionTabs = createContext<{ label: string; tabs: TabLink[] } | null>(null);
-
-/** A section of several pages («Налаштування»): every `PageHead` inside shows its pages as tabs under the title. */
-export function TabbedSection({ label, tabs, children }: { label: string; tabs: TabLink[]; children: ReactNode }) {
-  return <SectionTabs.Provider value={{ label, tabs }}>{children}</SectionTabs.Provider>;
-}
-
 /**
- * The top of every admin page: its icon and name, the numbers beside it, its buttons on the right, and — in a section
- * of several pages — the tabs. A page shows it while it is still loading too, so the tabs never jump.
+ * The top of every admin page: its icon and name, the numbers beside it, its buttons on the right. On a phone, where
+ * the side panel is a strip with no room for sub-items, the pages of the section are tabs under it.
  */
 export function PageHead({ icon, title, totals, children }: { icon: AdminIconId; title: ReactNode; totals?: ReactNode; children?: ReactNode }) {
-  const section = useContext(SectionTabs);
+  const section = sectionOf(useLocation().pathname);
   return (
     <>
       <header className={styles.header}>
@@ -31,11 +19,11 @@ export function PageHead({ icon, title, totals, children }: { icon: AdminIconId;
         <div className={styles.totals}>{totals}</div>
         {children}
       </header>
-      {section && (
-        <nav className={styles.tabs} aria-label={section.label}>
-          {section.tabs.map((tab) => (
-            <NavLink key={tab.to} to={tab.to} end className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabOn}` : styles.tab)}>
-              <AdminIcon id={tab.icon} /> {tab.label}
+      {section?.pages && (
+        <nav className={`${styles.tabs} ${styles.phoneTabs}`} aria-label={section.label}>
+          {section.pages.map((page) => (
+            <NavLink key={page.to} to={page.to} end className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabOn}` : styles.tab)}>
+              <AdminIcon id={page.icon} /> {page.label}
             </NavLink>
           ))}
         </nav>

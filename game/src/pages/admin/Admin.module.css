@@ -56,6 +56,9 @@
   --primary: var(--brand-solid);
   --on-primary: var(--on-brand);
   --radius: 12px;
+  --tip-size: 17px;
+  --tip-line: 1px;
+  --tip-font: 0.68rem;
   color-scheme: light;
   color: var(--ink);
   background: linear-gradient(165deg, var(--bg-2), var(--bg-1) 60%);
@@ -103,7 +106,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  margin: 0;
+  margin-block: 0;
   font-size: 1.15rem;
   font-family: inherit;
   color: var(--ink);
@@ -904,7 +907,36 @@
   flex: none;
 }
 
+/* The pages of the open section, under its name. */
+.sideLink.sideLinkOpen {
+  border-color: transparent;
+  background: none;
+}
+
+.sideSub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 6px 19px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.sideSubLink {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--soft);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 @media (hover: hover) {
+  .sideSubLink:hover,
   .sideLink:hover {
     background: var(--brand-tint);
     color: var(--ink);
@@ -960,6 +992,15 @@
 
   .sideNav {
     flex-direction: row;
+  }
+
+  .sideSub {
+    display: none;
+  }
+
+  .sideLink.sideLinkOpen {
+    border-color: var(--brand-line);
+    background: var(--brand-tint);
   }
 
   .sideBadge {
@@ -1207,6 +1248,12 @@
   border-radius: 14px;
   background: var(--card);
   overflow-x: auto;
+}
+
+@media (min-width: 801px) {
+  .phoneTabs {
+    display: none;
+  }
 }
 
 /* The strip starts where the page's column starts, not in its middle. */
@@ -1853,19 +1900,6 @@
   font-weight: 700;
 }
 
-/* ---- Coloured frames: the cards of one page told apart by colour ---- */
-.neonTeal {
-  border-color: var(--teal-line);
-}
-
-.neonPink {
-  border-color: var(--pink-line);
-}
-
-.neonSky {
-  border-color: var(--sky);
-}
-
 /* ---- A tick drawn as a switch ---- */
 .shell input.toggle {
   appearance: none;
@@ -1904,73 +1938,6 @@
   min-height: 42px;
 }
 
-/* ---- One of a few, side by side (the offers of a period) ---- */
-.segments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--sunk);
-}
-
-.segment {
-  position: relative;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 4px 12px;
-  border-radius: 10px;
-  color: var(--soft);
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-}
-
-.segment input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.shell .segment input[type='radio'] {
-  width: 100%;
-  height: 100%;
-}
-
-.segment small {
-  font-size: 0.76rem;
-  font-weight: 500;
-}
-
-.segment:has(input:checked) {
-  background: var(--blue);
-  color: var(--on-brand);
-}
-
-.segment:has(input:focus-visible) {
-  outline: 2px solid var(--teal);
-}
-
-.segmentTitle {
-  margin: 12px 0 6px;
-  font-weight: 600;
-}
-
-.lockedLine {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--mute-bg);
-}
-
 /* ---- The three audiences of a storefront ---- */
 .audienceTabs {
   display: grid;
@@ -1991,65 +1958,56 @@
 }
 
 .audienceTab[aria-selected='true'] {
+  border-color: var(--brand-line);
+  background: var(--brand-tint);
   color: var(--ink);
-}
-
-.audienceTab[data-audience='site'][aria-selected='true'] {
-  border-color: var(--pink-line);
-  background: var(--pink-bg);
-}
-
-.audienceTab[data-audience='newcomers'][aria-selected='true'] {
-  border-color: var(--teal-line);
-  background: var(--teal-bg);
-}
-
-.audienceTab[data-audience='members'][aria-selected='true'] {
-  border-color: var(--sky);
-  background: var(--sky-bg);
 }
 
 .audiencePanel {
   margin-top: 12px;
 }
 
-.audienceGrid {
+/* ---- A list of settings: the name on the left, the control on the right ---- */
+.page .settingsTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 20px 0 2px;
+  font-size: 1rem;
+}
+
+.settingRow {
   display: grid;
-  grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr);
-  gap: 14px;
-  align-items: start;
+  grid-template-columns: minmax(0, 290px) minmax(0, 480px);
+  align-items: center;
+  gap: 4px 20px;
+  min-height: 54px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.audienceGrid > div {
+.settingName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+}
+
+.settingControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settingControl select,
+.settingControl input:not([type='checkbox']) {
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--sky);
-  border-radius: 14px;
-  background: var(--card-2);
 }
 
-.audienceGrid > div:last-child {
-  border-color: var(--teal-line);
-}
-
-.audienceGrid h3,
-.previewTitle {
-  margin: 0 0 12px;
-  font-size: 1.05rem;
-}
-
-.page .previewTitle {
-  margin-top: 18px;
-  color: var(--teal);
-}
-
-.audienceGrid .fields {
-  grid-template-columns: 1fr;
-}
-
-@media (max-width: 1000px) {
-  .audienceGrid {
+@media (max-width: 700px) {
+  .settingRow {
     grid-template-columns: minmax(0, 1fr);
+    padding: 10px 0;
   }
 }
 
@@ -2076,19 +2034,6 @@
   margin: 10px 0 0;
   padding-left: 18px;
   line-height: 1.7;
-}
-
-.percentLine {
-  display: flex;
-  gap: 8px;
-}
-
-.percentLine input {
-  min-width: 0;
-}
-
-.percentLine button {
-  flex: none;
 }
 
 .planPick {

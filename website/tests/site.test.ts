@@ -8,7 +8,7 @@ import { legalText } from '../build/legal.ts';
 import { markdownToHtml } from '../build/markdown.ts';
 import { countedWords, loadDictionaries, renderGamesPage, renderLegalPage, renderPage, renderPricingPage, sitePages } from '../build/pages.ts';
 import { PRICING_SLUG, pricesForAssistants } from '../build/pricing.ts';
-import { cardFeatures, featureParts, paidPlan, sharedFeatures, yearAgainstMonths } from '@pulsar/plans';
+import { cardFeatures, featureParts, paidPlan, yearAgainstMonths } from '@pulsar/plans';
 import { AI_CRAWLERS, llmsTxt, robotsTxt } from '../build/seo.ts';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { LEGAL_DOCS, LEGAL_UPDATED, legalPath } from '../src/legal.ts';
@@ -275,9 +275,7 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
     for (const plan of PLANS.plans) {
       assert.ok(shown(plan.name[lang]), `${lang}: «${plan.name[lang]}» from Stripe`);
       const counts = featureCounts(dictionaries[lang].pricing as Words, lang);
-      const shared = sharedFeatures(PLANS.plans, lang, counts);
-      for (const line of shared) assert.ok(shown(featureParts(line)[0]), `${lang}: «${line}» of every plan`);
-      for (const line of cardFeatures(plan, lang, plan.kind === 'paid' ? PLANS.plans.find((p) => p.kind === 'free') : undefined, shared, counts).lines) {
+      for (const { line } of cardFeatures(plan, lang, plan.kind === 'paid' ? PLANS.plans.find((p) => p.kind === 'free') : undefined, counts).lines) {
         for (const part of featureParts(line)) if (part) assert.ok(shown(part), `${lang}: «${part}» from Stripe`);
       }
     }
@@ -311,14 +309,14 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   assert.ok(/data-children="-1"[^>]*disabled/.test(two), 'no fewer than the included two');
   // A child beyond those included is said apart from the plan's price — never added into it.
   const three = renderPlans(PLANS, { ...view, children: 3 }, 'uk', words);
-  assert.ok(three.includes('class="price-more"') && three.includes(`${formatPrice(18900, 'UAH', 'uk')} на рік`), 'the extra child is said beside the price');
+  assert.ok(three.includes(`<b>${formatPrice(18900, 'UAH', 'uk')}</b> / рік`), 'the extra child is said beside the number of children');
   assert.ok(!three.includes(formatPrice(79900 + 18900, 'UAH', 'uk')), 'the plan’s price does not take the children in');
-  assert.ok(!two.includes('class="price-more"'), 'nothing extra with the included children');
+  assert.ok(two.includes('<small>входить у план</small>'), 'the same line says they are in the plan: nothing moves when one is added');
   // A year is shown against twelve months of the same: the twelve crossed out, the year's price, what it saves; the trial said big.
   const yearCard = renderPlans(PLANS, view, 'uk', words);
-  // Three prices: the month on the monthly plan (crossed out), the month the year comes to, and the year's real price, small.
-  assert.ok(yearCard.includes(`<s>${formatPrice(7900, 'UAH', 'uk')}</s>`) && yearCard.includes(`<b>${formatPrice(Math.round(79900 / 12), 'UAH', 'uk')}</b>`) && yearCard.includes(`${formatPrice(79900, 'UAH', 'uk')} на рік`), 'the yearly price against the monthly plan');
-  assert.ok(yearCard.includes('Річний план') && yearCard.includes('−16%'), 'what the year saves');
+  // Three prices: twelve months of the monthly plan (crossed out), the month the year comes to, and the year's real price, small.
+  assert.ok(yearCard.includes(`<s>${formatPrice(7900 * 12, 'UAH', 'uk')}</s>`) && yearCard.includes(`<b>${formatPrice(Math.round(79900 / 12), 'UAH', 'uk')}</b>`) && yearCard.includes(`${formatPrice(79900, 'UAH', 'uk')} / рік`), 'the yearly price against the monthly plan');
+  assert.ok(yearCard.includes('−16%'), 'what the year saves');
   // A year saves at most 20 % against twelve months, in every region.
   for (const region of PLANS.regions) {
     const saving = yearAgainstMonths(PLANS, { region: region.id, period: 'year', children: view.children })?.saving ?? 0;
@@ -329,15 +327,15 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   // Monthly, only the start discount crosses the usual month out (below); with no coupon nothing is crossed out.
   // The monthly plan's start discount (a Stripe coupon, `intro.month`): said under its price only — the switch carries no pill for the month; never on the year.
   // The first month is the big price, the usual month crossed out beside it and said small beneath.
-  assert.ok(monthCard.includes('class="price price-intro"') && monthCard.includes(`<s>${formatPrice(7900, 'UAH', 'uk')}</s> <b>${formatPrice(Math.round(7900 * 0.7), 'UAH', 'uk')}</b> <span>перший місяць</span>`), 'the first month for less, big');
-  assert.ok(monthCard.includes(`далі ${formatPrice(7900, 'UAH', 'uk')} на місяць`), 'then the usual month, small');
+  assert.ok(monthCard.includes(`<b>${formatPrice(Math.round(7900 * 0.7), 'UAH', 'uk')}</b> <span class="price-side"><span>перший місяць`), 'the first month for less, big');
+  assert.ok(monthCard.includes(`далі ${formatPrice(7900, 'UAH', 'uk')} / міс`), 'then the usual month, small');
   // Family says only what it adds to Basic, under its own heading; the parents' worries are the plans' own lines, never a block above them.
   assert.ok(monthCard.includes('class="plan-features-head">Що входить<') && monthCard.includes('plan-features-plus'), 'what Basic has, and what Family adds');
   assert.ok(!monthCard.includes('class="pains"'), 'no block of worries above the plans');
-  assert.ok(!yearCard.includes('1-й міс.') && !monthCard.includes('1-й міс.') && !yearCard.includes('class="price-intro"'), 'no pill for the month on the switch; the year card says nothing of it');
+  assert.ok(!yearCard.includes('1-й міс.') && !monthCard.includes('1-й міс.'), 'no pill for the month on the switch; the year card says nothing of it');
   const noIntro = structuredClone(PLANS);
   delete noIntro.plans.find((plan) => plan.kind === 'paid')!.intro;
-  assert.ok(!renderPlans(noIntro, { ...view, period: 'month' }, 'uk', words).includes('price-intro'), 'no coupon in Stripe — nothing said');
+  assert.ok(!renderPlans(noIntro, { ...view, period: 'month' }, 'uk', words).includes('перший місяць'), 'no coupon in Stripe — nothing said');
   assert.ok(!renderGrid(noIntro, { ...view, period: 'month' }, 'uk', words).includes('<s>'), 'nothing crossed out monthly with no coupon');
   // No lead and no «prices for» line any more.
   assert.ok(!yearCard.includes('region-note') && !yearCard.includes('class="lead"'));
@@ -351,9 +349,11 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
   paid.prices.find((price) => price.region === 'UA' && price.period === 'year')!.amount = 49900;
   const html = renderPlans(edited, view, 'uk', words);
   assert.ok(html.includes('21 день') && html.includes('499 ₴'), 'the trial and the price follow Stripe');
-  // In the US the sales tax is added on top, and the card says so; elsewhere the price is final.
-  assert.ok(renderPlans(PLANS, { region: 'US', period: 'year', children: 2 }, 'en', dictionaries.en.pricing as Words).includes((dictionaries.en.pricing as Record<string, string>).taxExtra));
-  assert.ok(!html.includes((dictionaries.uk.pricing as Record<string, string>).taxExtra), 'no tax line where the price is final');
+  // The price says the tax in it — VAT, in Canada «taxes»; in the US it is not in the price, and the card says nothing of it.
+  const en = dictionaries.en.pricing as Words;
+  assert.ok(html.includes('з ПДВ'), 'VAT is in the price');
+  assert.ok(renderPlans(PLANS, { region: 'CA', period: 'year', children: 2 }, 'en', en).includes('incl. taxes'));
+  assert.ok(!/incl\. (VAT|taxes)|sales tax/.test(renderPlans(PLANS, { region: 'US', period: 'year', children: 2 }, 'en', en)));
 
   assert.equal(formatPrice(7900, 'UAH', 'uk'), '79 ₴');
   assert.equal(formatPrice(1499, 'PLN', 'pl'), '14,99 zł');

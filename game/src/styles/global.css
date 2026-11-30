@@ -98,6 +98,17 @@ h3 {
   --radius-lg: 32px;
   --radius-xl: 44px;
   --touch: 56px;
+  /* The texts of the parents' pages: one scale (docs/architecture/game-code-implementation/cabinet-ui.md). */
+  --cab-page: 1.2rem;
+  --cab-section: 1.05rem;
+  --cab-group: 0.95rem;
+  --cab-sub: 0.88rem;
+  --cab-body: 0.88rem;
+  --cab-note: 0.8rem;
+  --cab-label: 0.78rem;
+  /* A field: 16 px, or iOS zooms the page in on it. */
+  --cab-input: 16px;
+  --cab-field: 44px;
   --shadow-sm: 0 2px 8px rgba(31, 10, 60, 0.07);
   --shadow: 0 6px 18px rgba(31, 10, 60, 0.09);
   --shadow-lg: 0 14px 36px rgba(31, 10, 60, 0.14);

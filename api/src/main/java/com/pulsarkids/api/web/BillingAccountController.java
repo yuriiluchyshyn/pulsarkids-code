@@ -14,6 +14,7 @@ import com.pulsarkids.api.model.CancelReason;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.PlanChoice;
+import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.WithdrawalReceived;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.AccountErasureService;
@@ -43,6 +44,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   GET  /api/billing/me             → { paidMode, access, mustChoose, plan, gift }
  *   POST /api/billing/choose         { plan: "free" }   the free plan
  *   PUT  /api/billing/subscription   { children?, period? }   change the paid plan (Stripe prorates);
+ *                                    { plan: "basic", period, childrenToRemove? }   Family goes down to Basic when its paid
+ *                                    period ends (`SubscriptionService.moveDown`); the ticked children are deleted that day;
  *                                    { cancel: true, reason?, comment?, then?, childrenToRemove? }   Family is set to end
  *                                    with its paid period (it works until then, nothing more is charged), Stripe is told
  *                                    why (`CancelReason`); when it ends (`StripeWebhookController`), `then` (`AfterCancel`):
@@ -50,7 +53,7 @@ import org.springframework.web.bind.annotation.RestController;
  *                                    404 `child_not_found` otherwise) are deleted; `none` — no plan at all, and every
  *                                    child is deleted for good, with everything of theirs;
  *                                    { cancel: false }   «Відновити підписку»: keep a Family that was set to end with its
- *                                    period — it renews, and nothing written for its end is done
+ *                                    period — it renews, and nothing written for its end is done; also takes back a move down
  *   POST /api/billing/withdrawal     withdrawal from the contract within 14 days: Family ends, refund less the days used,
  *                                    the receipt by email, the account erased whole
  *   POST /api/billing/retention      the discount offered instead of cancelling (`retention_coupon_<period>` of the plan)
@@ -123,18 +126,17 @@ public class BillingAccountController extends ApiController {
         // Whatever a tab opened earlier asks for, the free plan comes after: nothing is deleted but what was ticked.
         AfterCancel then = AfterCancel.FREE;
         int parentId = (int) user.id();
-        // Down to Basic: the children it has no room for, as the parent ticked them — only the family's own.
-        List<String> remove = new ArrayList<>();
-        for (JsonNode id : Json.at(body, Fields.CHILDREN_TO_REMOVE)) {
-          if (!id.isTextual() || !accounts.ownsChild(parentId, id.asText())) throw new HttpError(ApiError.CHILD_NOT_FOUND);
-          remove.add(id.asText());
-        }
+        List<String> remove = ownChildren(parentId, body);
         // Nothing is deleted now: Family works to the end of its period, and then the webhook does what is written on it.
         if (!subscriptions.cancelAtPeriodEnd(parentId, reason, comment.isTextual() ? comment.asText() : null, then, remove)) {
           throw new HttpError(ApiError.NO_SUBSCRIPTION);
         }
       } else if (cancel.isBoolean()) {
         subscriptions.setCancel((int) user.id(), false);
+      } else if (Json.present(Json.at(body, Fields.PLAN))) {
+        BillingPeriod period = Wire.of(BillingPeriod.class, Json.at(body, Fields.PERIOD));
+        if (Wire.of(PlanTier.class, Json.at(body, Fields.PLAN)) != PlanTier.BASIC || period == null) throw new HttpError(ApiError.INVALID_PLAN);
+        subscriptions.moveDown((int) user.id(), period, ownChildren((int) user.id(), body));
       } else {
         JsonNode children = Json.at(body, Fields.CHILDREN);
         BillingPeriod period = Wire.of(BillingPeriod.class, Json.at(body, Fields.PERIOD));
@@ -147,6 +149,16 @@ public class BillingAccountController extends ApiController {
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
     return CheckoutController.fresh(subscriptions.stateOf((int) user.id()));
+  }
+
+  /** The children the parent ticked to be deleted with the end of the period — only the family's own. */
+  private List<String> ownChildren(int parentId, JsonNode body) {
+    List<String> ids = new ArrayList<>();
+    for (JsonNode id : Json.at(body, Fields.CHILDREN_TO_REMOVE)) {
+      if (!id.isTextual() || !accounts.ownsChild(parentId, id.asText())) throw new HttpError(ApiError.CHILD_NOT_FOUND);
+      ids.add(id.asText());
+    }
+    return ids;
   }
 
   /**

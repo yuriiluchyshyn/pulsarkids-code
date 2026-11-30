@@ -1,6 +1,7 @@
 import { useT } from '@/core/translator';
 import { useEffect, useState } from 'react';
 import type { Milestone } from '@/core/child/store/useGameStore';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import styles from './Parent.module.css';
 
 interface GoalRowProps {
@@ -62,7 +63,7 @@ export function GoalRow({ goal, artifact, onChange, onRemove }: GoalRowProps) {
         />
       </label>
       <button type="button" className={styles.removeBtn} onClick={onRemove} aria-label={t('parent.goals.removeLabel', { reward: goal.reward || t('parent.goals.unnamed') })}>
-        🗑️
+        <FeatureIcon id="trash" />
       </button>
     </div>
   );

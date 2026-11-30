@@ -125,7 +125,7 @@ public class CancelSteps {
 
   private JsonNode lastAnswer;
 
-  @When("родина {string} переходить на Безкоштовний з причиною {string} і видаляє дитину {string}")
+  @When("родина {string} скасовує підписку з причиною {string} і видаляє дитину {string}")
   public void goesDown(String email, String reason, String name) throws Exception {
     send("PUT", Routes.BILLING_SUBSCRIPTION,
         Map.of(Fields.CANCEL, true, Fields.REASON, reason, Fields.THEN, AfterCancel.FREE.wire(), Fields.CHILDREN_TO_REMOVE, List.of(idOf(email, name))),
@@ -133,7 +133,7 @@ public class CancelSteps {
     assertEquals(200, lastStatus, "the switch to Basic is taken");
   }
 
-  @When("родина {string} переходить на Безкоштовний і просить видалити чужу дитину")
+  @When("родина {string} скасовує підписку і просить видалити чужу дитину")
   public void asksToRemoveAnother(String email) throws Exception {
     lastAnswer = send("PUT", Routes.BILLING_SUBSCRIPTION,
         Map.of(Fields.CANCEL, true, Fields.REASON, "other", Fields.THEN, AfterCancel.FREE.wire(), Fields.CHILDREN_TO_REMOVE, List.of("someone-elses-child")),
@@ -174,13 +174,18 @@ public class CancelSteps {
    */
   @When("Family родини {string} закінчується")
   public void familyEnds(String email) throws Exception {
-    Subscription ended = billing.client().v1().subscriptions().cancel(family.get(email));
+    webhook("customer.subscription.deleted", billing.client().v1().subscriptions().cancel(family.get(email)));
+    subscriptions.forget(subscriptions.customerOf(ids.get(email), billing.mode()));
+  }
+
+  /** An event of Stripe's about a subscription, signed as Stripe signs it. */
+  private void webhook(String type, Subscription subscription) throws Exception {
     String previous = com.pulsarkids.api.core.Env.get("STRIPE_WEBHOOK_SECRET");
     String secret = "whsec_bdd_cancel";
     com.pulsarkids.api.core.Env.set("STRIPE_WEBHOOK_SECRET", secret);
     try {
       String payload = "{\"id\":\"evt_" + System.nanoTime() + "\",\"object\":\"event\",\"api_version\":\"" + com.stripe.Stripe.API_VERSION
-          + "\",\"type\":\"customer.subscription.deleted\",\"data\":{\"object\":" + ended.toJson() + "}}";
+          + "\",\"type\":\"" + type + "\",\"data\":{\"object\":" + subscription.toJson() + "}}";
       long at = System.currentTimeMillis() / 1000;
       String signature = "t=" + at + ",v1=" + com.stripe.net.Webhook.Util.computeHmacSha256(secret, at + "." + payload);
       HttpResponse<String> res = HTTP.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + Routes.BILLING_WEBHOOK))
@@ -192,7 +197,81 @@ public class CancelSteps {
     } finally {
       com.pulsarkids.api.core.Env.set("STRIPE_WEBHOOK_SECRET", previous);
     }
+  }
+
+  // ---- Down to a lower plan (plan-change.feature) ----------------------------------------------------------------
+
+  private void moveDown(String email, String period, List<String> remove) throws Exception {
+    lastAnswer = send("PUT", Routes.BILLING_SUBSCRIPTION,
+        Map.of(Fields.PLAN, "basic", Fields.PERIOD, period, Fields.CHILDREN_TO_REMOVE, remove), tokens.get(email), false);
+  }
+
+  @When("родина {string} переходить на Базовий з оплатою {string} і видаляє дитину {string}")
+  public void goesToBasic(String email, String period, String name) throws Exception {
+    moveDown(email, period, List.of(idOf(email, name)));
+    assertEquals(200, lastStatus, lastAnswer.toString());
+  }
+
+  @When("родина {string} переходить на Базовий з оплатою {string}")
+  public void goesToBasic(String email, String period) throws Exception {
+    moveDown(email, period, List.of());
+    assertEquals(200, lastStatus, lastAnswer.toString());
+  }
+
+  @When("родина {string} просить Базовий, не вибравши, кого видалити")
+  public void asksBasic(String email) throws Exception {
+    moveDown(email, "month", List.of());
+  }
+
+  @Then("родина {string} чекає на Базовий з оплатою {string}")
+  public void waitsForBasic(String email, String period) throws Exception {
+    JsonNode plan = me(email).path(Fields.PLAN);
+    assertEquals("basic", plan.at("/change/tier").asText(), plan.toString());
+    assertEquals(period, plan.at("/change/period").asText());
+    assertEquals(plan.path(Fields.PERIOD_END).asText(), plan.at("/change/at").asText(), "it begins when the period paid for ends");
+    Subscription subscription = billing.client().v1().subscriptions().retrieve(family.get(email));
+    assertTrue(subscription.getDiscounts() == null || subscription.getDiscounts().isEmpty());
+    assertEquals(1, billing.client().v1().invoices().list(com.stripe.param.InvoiceListParams.builder().setSubscription(family.get(email)).build()).getData().size(), "nothing is charged for choosing it");
+  }
+
+  @Then("родина {string} не чекає на інший план")
+  public void waitsForNothing(String email) throws Exception {
+    assertTrue(me(email).at("/plan/change").isNull(), "the plan stays");
+  }
+
+  /** The current phase of the schedule ends now; what Stripe would say of it reaches the API. */
+  @When("в родини {string} настає день переходу")
+  public void dayOfChange(String email) throws Exception {
+    var schedules = billing.client().v1().subscriptionSchedules();
+    String id = billing.client().v1().subscriptions().retrieve(family.get(email)).getSchedule();
+    var phases = schedules.retrieve(id).getPhases();
+    var next = phases.get(1);
+    var update = com.stripe.param.SubscriptionScheduleUpdateParams.builder()
+        .setProrationBehavior(com.stripe.param.SubscriptionScheduleUpdateParams.ProrationBehavior.NONE)
+        .addPhase(com.stripe.param.SubscriptionScheduleUpdateParams.Phase.builder()
+            .setStartDate(phases.get(0).getStartDate())
+            .setEndDate(com.stripe.param.SubscriptionScheduleUpdateParams.Phase.EndDate.NOW)
+            .addItem(com.stripe.param.SubscriptionScheduleUpdateParams.Phase.Item.builder().setPrice(phases.get(0).getItems().get(0).getPrice()).setQuantity(1L).build())
+            .build())
+        .addPhase(com.stripe.param.SubscriptionScheduleUpdateParams.Phase.builder()
+            .addItem(com.stripe.param.SubscriptionScheduleUpdateParams.Phase.Item.builder().setPrice(next.getItems().get(0).getPrice()).setQuantity(1L).build())
+            .setDuration(com.stripe.param.SubscriptionScheduleUpdateParams.Phase.Duration.builder().setInterval(com.stripe.param.SubscriptionScheduleUpdateParams.Phase.Duration.Interval.MONTH).setIntervalCount(1L).build())
+            .setBillingCycleAnchor(com.stripe.param.SubscriptionScheduleUpdateParams.Phase.BillingCycleAnchor.valueOf(next.getBillingCycleAnchor().toUpperCase()))
+            .setProrationBehavior(com.stripe.param.SubscriptionScheduleUpdateParams.Phase.ProrationBehavior.NONE)
+            .putAllMetadata(next.getMetadata())
+            .build())
+        .build();
+    schedules.update(id, update);
+    webhook("customer.subscription.updated", billing.client().v1().subscriptions().retrieve(family.get(email)));
     subscriptions.forget(subscriptions.customerOf(ids.get(email), billing.mode()));
+  }
+
+  @Then("Базовий родини {string} оплачено")
+  public void basicPaid(String email) throws Exception {
+    var invoices = billing.client().v1().invoices().list(com.stripe.param.InvoiceListParams.builder().setSubscription(family.get(email)).build()).getData();
+    assertEquals(2, invoices.size(), "Family's invoice and Basic's");
+    assertTrue(invoices.get(0).getTotal() > 0 && invoices.get(0).getTotal() < invoices.get(1).getTotal(), "a month of Basic after a year of Family");
+    assertTrue(billing.client().v1().subscriptions().retrieve(family.get(email)).getSchedule() == null, "the subscription goes on by itself");
   }
 
   // ---- The children: deleted only marked; the admin panel sees and restores them --------------------------------

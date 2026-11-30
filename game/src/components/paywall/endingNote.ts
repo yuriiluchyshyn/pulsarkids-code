@@ -24,3 +24,10 @@ export function endingNote(t: ReturnType<typeof useT>, plan: Plan, words: { paid
   }
   return t('billing.section.cancelled', { date });
 }
+
+/** What a plan that goes down to a lower one says under its name: until when it works, what begins then, and who is deleted. */
+export function movingNote(t: ReturnType<typeof useT>, change: NonNullable<Plan['change']>, words: { paidName: string; nextName: string; date: string; nameOf: (id: string) => string | null }): string {
+  const names = change.childrenToRemove.map(words.nameOf).filter((name): name is string => Boolean(name));
+  const said = { name: words.paidName, free: words.nextName, date: words.date };
+  return names.length ? t('billing.section.endsFreeKids', { ...said, names: names.join(', ') }) : t('billing.section.endsFree', said);
+}

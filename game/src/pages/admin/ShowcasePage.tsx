@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   afterCoupon,
@@ -19,7 +19,6 @@ import { adminApi, type AdminShowcase, type ShowcaseCampaign, type ShowcaseStore
 import { translatorOf } from '@/core/translator/app';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { errorText } from './shared';
-import { AdminIcon } from './AdminIcon';
 import { SaveBar } from './SaveBar';
 import styles from './Admin.module.css';
 
@@ -35,7 +34,7 @@ const THEMES: { id: SiteTheme; label: string }[] = [
   { id: 'classic', label: 'Classic' },
   { id: 'black_friday', label: 'Black Friday' },
 ];
-const PERIOD_NAME: Record<Period, string> = { month: 'Місяць', year: 'Рік' };
+const OFFER_NAME: Record<Period, string> = { month: 'Помісячна підписка', year: 'Річна підписка' };
 /** The three audiences, in the order the page shows them, with what each is. */
 const AUDIENCES: { id: ShowcaseAudience; title: string; info: string }[] = [
   { id: 'site', title: '🌐 Головна сторінка (сайт)', info: 'Що бачить відвідувач сайту pulsarkids.com: оформлення, стрічка й ціни на сторінці цін.' },
@@ -94,60 +93,68 @@ function kyivSaid(iso: string): string {
 // The look: theme, ticker, its per cent
 // ---------------------------------------------------------------------------
 
+/** One setting: its name with «?» on the left, its control on the right. */
+function SettingRow({ id, name, info, children }: { id: string; name: string; info: string; children: ReactNode }) {
+  return (
+    <div className={styles.settingRow}>
+      <span className={styles.settingName}>
+        <label htmlFor={id}>{name}</label> <InfoTip label={name} text={info} />
+      </span>
+      <span className={styles.settingControl}>{children}</span>
+    </div>
+  );
+}
+
 /** The theme, the ticker and its per cent of one storefront, with the ticker's words in three languages. */
 export function StyleFields({ value, auto, onChange, idPrefix }: { value: ShowcaseStorefront; auto: number; onChange: (next: ShowcaseStorefront) => void; idPrefix: string }) {
   const percent = value.discountPercent ?? auto;
   return (
     <>
-      <div className={styles.fields}>
-        <label className={styles.field} htmlFor={`${idPrefix}-theme`}>
-          <span>
-            Шаблон оформлення <InfoTip label="Шаблон оформлення" text="Як виглядають сайт і вікно планів у кабінеті: Classic — звичайно, Black Friday — темна космічна картка Family із золотом і фіолетовим. Вибір Black Friday вмикає й стрічку знижок." />
-          </span>
-          <select
-            id={`${idPrefix}-theme`}
-            value={value.theme}
-            onChange={(e) => {
-              const theme = e.target.value as SiteTheme;
-              onChange({ ...value, theme, ticker: theme === 'black_friday' ? true : value.ticker });
-            }}
-          >
-            {THEMES.map((theme) => (
-              <option key={theme.id} value={theme.id}>
-                {theme.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field} htmlFor={`${idPrefix}-ticker`}>
-          <span>
-            Промо-стрічка знижок (сайт + пейвол) <InfoTip label="Промо-стрічка" text="Стрічка «Знижки до N%» над шапкою кожної сторінки сайту і вгорі вікна планів. Показується, лише коли є відсоток: свій або найбільша акційна знижка." />
-          </span>
-          <span className={styles.toggleLine}>
-            <input id={`${idPrefix}-ticker`} className={styles.toggle} type="checkbox" checked={value.ticker} onChange={(e) => onChange({ ...value, ticker: e.target.checked })} />
-            <span className={value.ticker ? styles.pillOn : styles.pillOff}>{value.ticker ? 'Увімкнено' : 'Стрічки немає'}</span>
-          </span>
-        </label>
-        <label className={styles.field} htmlFor={`${idPrefix}-percent`}>
-          <span>
-            Відсоток знижки у стрічці (%) <InfoTip label="Відсоток знижки" text={`Порожнє — «Авто»: найбільша знижка серед періодів на акції (зараз ${auto || '—'}%). Своє число — від 1 до 99.`} />
-          </span>
-          <span className={styles.percentLine}>
-            <input
-              id={`${idPrefix}-percent`}
-              type="number"
-              min={1}
-              max={99}
-              value={value.discountPercent ?? ''}
-              placeholder={auto ? String(auto) : '—'}
-              onChange={(e) => onChange({ ...value, discountPercent: e.target.value === '' ? null : Math.round(Number(e.target.value)) })}
-            />
-            <button type="button" className={styles.btn} disabled={value.discountPercent === null} onClick={() => onChange({ ...value, discountPercent: null })}>
-              Авто ({auto || '—'}%)
+      <SettingRow
+        id={`${idPrefix}-theme`}
+        name="Шаблон оформлення"
+        info="Як виглядають сайт і вікно планів у кабінеті: Classic — звичайно, Black Friday — темна космічна картка Family із золотом і фіолетовим. Вибір Black Friday вмикає й стрічку знижок."
+      >
+        <select
+          id={`${idPrefix}-theme`}
+          value={value.theme}
+          onChange={(e) => {
+            const theme = e.target.value as SiteTheme;
+            onChange({ ...value, theme, ticker: theme === 'black_friday' ? true : value.ticker });
+          }}
+        >
+          {THEMES.map((theme) => (
+            <option key={theme.id} value={theme.id}>
+              {theme.label}
+            </option>
+          ))}
+        </select>
+      </SettingRow>
+      <SettingRow
+        id={`${idPrefix}-ticker`}
+        name="Промо-стрічка «Знижки до N%»"
+        info="Стрічка над шапкою кожної сторінки сайту і вгорі вікна планів. Показується, лише коли є відсоток: свій або найбільша акційна знижка."
+      >
+        <input id={`${idPrefix}-ticker`} className={styles.toggle} type="checkbox" checked={value.ticker} onChange={(e) => onChange({ ...value, ticker: e.target.checked })} />
+      </SettingRow>
+      {value.ticker && (
+        <SettingRow id={`${idPrefix}-percent`} name="Відсоток у стрічці" info={`Порожнє — «Авто»: найбільша знижка серед періодів на акції (зараз ${auto || '—'}%). Своє число — від 1 до 99.`}>
+          <input
+            id={`${idPrefix}-percent`}
+            type="number"
+            min={1}
+            max={99}
+            value={value.discountPercent ?? ''}
+            placeholder={auto ? `Авто: ${auto}` : 'Авто'}
+            onChange={(e) => onChange({ ...value, discountPercent: e.target.value === '' ? null : Math.round(Number(e.target.value)) })}
+          />
+          {value.discountPercent !== null && (
+            <button type="button" className={styles.btn} onClick={() => onChange({ ...value, discountPercent: null })}>
+              Авто
             </button>
-          </span>
-        </label>
-      </div>
+          )}
+        </SettingRow>
+      )}
       {value.ticker && percent > 0 ? (
         <ul className={styles.tickerPreview} aria-label="Стрічка трьома мовами">
           {LANGS.map((lang) => (
@@ -157,7 +164,7 @@ export function StyleFields({ value, auto, onChange, idPrefix }: { value: Showca
           ))}
         </ul>
       ) : (
-        <p className={styles.meta}>{value.ticker ? 'Стрічки не буде: немає акційної знижки і свого відсотка.' : 'Стрічку вимкнено.'}</p>
+        value.ticker && <p className={styles.meta}>Стрічки не буде: немає акційної знижки і свого відсотка.</p>
       )}
     </>
   );
@@ -176,32 +183,31 @@ function couponSaid(period: Period, coupon: { id: string; percent: number } | nu
   return `−${Math.round(coupon.percent)}% перший рік${total ? ` / −${total}% вигоди` : ''} · ${coupon.id}`;
 }
 
+/** What an offer means, as the list says it: «Стандарт: −30% перший місяць · FIRST_MONTH_30». */
+function choiceSaid(choice: OfferChoice, period: Period, catalog: Catalog | null, offers: Offers | undefined): string {
+  if (choice === 'off') return 'період не продається';
+  if (choice === 'plain') return 'повна ціна';
+  if (choice === 'promo' && !offers?.[period]?.promo) return 'купона в Stripe немає, діятиме стандарт';
+  return couponSaid(period, offers?.[period]?.[choice], catalog, offers);
+}
+
 export function OfferFields({ value, onChange, catalog, offers, name }: { value: ShowcaseStorefront; onChange: (next: ShowcaseStorefront) => void; catalog: Catalog | null; offers: Offers | undefined; name: string }) {
-  return (
-    <>
-      <p className={styles.lockedLine}>
-        <AdminIcon id="lock" />
-        <span>
-          <b>Basic</b>: безкоштовний, 15 хв на день — завжди увімкнено <InfoTip label="Basic" text="Базовий план вимкнути не можна: на ньому акаунти без плану й родини, що скасували Family." />
-        </span>
-      </p>
-      {(['month', 'year'] as const).map((period) => (
-        <div key={period}>
-          <p className={styles.segmentTitle}>Family — {PERIOD_NAME[period]}</p>
-          <div className={styles.segments} role="radiogroup" aria-label={`Family — ${PERIOD_NAME[period]}`}>
-            {(['off', 'plain', 'standard', 'promo'] as OfferChoice[]).map((choice) => (
-              <label key={choice} className={styles.segment}>
-                <input type="radio" name={`${name}-${period}`} checked={value[period] === choice} onChange={() => onChange({ ...value, [period]: choice })} />
-                {CHOICE_NAME[choice]}
-                {(choice === 'standard' || choice === 'promo') && <small>{couponSaid(period, offers?.[period]?.[choice], catalog, offers)}</small>}
-                {choice === 'promo' && !offers?.[period]?.promo && <small className={styles.modeBlocked}>у Stripe немає купона, діятиме стандарт</small>}
-              </label>
-            ))}
-          </div>
-        </div>
-      ))}
-    </>
-  );
+  return (['month', 'year'] as const).map((period) => (
+    <SettingRow
+      key={period}
+      id={`${name}-${period}`}
+      name={OFFER_NAME[period]}
+      info="Яку ціну Сімейного бачать у цьому періоді: звичайну знижку, акційну, повну ціну — чи період не показується взагалі. Ціни й купони задано у Stripe."
+    >
+      <select id={`${name}-${period}`} value={value[period]} onChange={(e) => onChange({ ...value, [period]: e.target.value as OfferChoice })}>
+        {(['off', 'plain', 'standard', 'promo'] as OfferChoice[]).map((choice) => (
+          <option key={choice} value={choice}>
+            {CHOICE_NAME[choice]}: {choiceSaid(choice, period, catalog, offers)}
+          </option>
+        ))}
+      </select>
+    </SettingRow>
+  ));
 }
 
 /** What a family sees in each region with this storefront: the month and the year, their prices and pills. */
@@ -266,25 +272,21 @@ export function AudienceFields({ value, onChange, catalog, offers, name }: {
     <>
       <div className={styles.audienceTabs} role="tablist" aria-label="Хто бачить">
         {AUDIENCES.map((one) => (
-          <button key={one.id} type="button" role="tab" className={styles.audienceTab} data-audience={one.id} aria-selected={one.id === chosen} onClick={() => setChosen(one.id)}>
+          <button key={one.id} type="button" role="tab" className={styles.audienceTab} aria-selected={one.id === chosen} onClick={() => setChosen(one.id)}>
             {one.title}
           </button>
         ))}
       </div>
       <div key={chosen} className={styles.audiencePanel} role="tabpanel" aria-label={audience.title}>
-        <div className={styles.audienceGrid}>
-          <div>
-            <h3>
-              Вигляд і стрічка <InfoTip label={audience.title} text={audience.info} />
-            </h3>
-            <StyleFields idPrefix={`${name}-${chosen}`} value={part} auto={autoPercent(catalog, offers, part)} onChange={set} />
-          </div>
-          <div>
-            <h3>Офери періодів Family</h3>
-            <OfferFields name={`${name}-${chosen}`} value={part} onChange={set} catalog={catalog} offers={offers} />
-          </div>
-        </div>
-        <h3 className={styles.previewTitle}>Прев’ю цін по регіонах</h3>
+        <h3 className={styles.settingsTitle}>
+          Оформлення <InfoTip label="Оформлення" text={audience.info} />
+        </h3>
+        <StyleFields idPrefix={`${name}-${chosen}`} value={part} auto={autoPercent(catalog, offers, part)} onChange={set} />
+        <h3 className={styles.settingsTitle}>
+          Ціна Сімейного <InfoTip label="Ціна Сімейного" text="Базовий завжди безкоштовний (15 хв на день), вимкнути його не можна: на ньому акаунти без плану й родини, що скасували підписку." />
+        </h3>
+        <OfferFields name={`${name}-${chosen}`} value={part} onChange={set} catalog={catalog} offers={offers} />
+        <h3 className={styles.settingsTitle}>Що побачать: ціни по регіонах</h3>
         <OfferPreview value={part} catalog={catalog} offers={offers} />
       </div>
     </>
@@ -353,7 +355,7 @@ export function ShowcaseStyle({ adminKey }: { adminKey: string }) {
   if (error) return <p className={styles.noteErr}>{error}</p>;
   if (!view) return null;
   return (
-    <div className={`${styles.editor} ${styles.neonPink}`}>
+    <div className={styles.editor}>
       <h2>
         🎨 Стиль сайту та пейволу
         <NowPill view={view} />
@@ -494,7 +496,7 @@ export function ShowcasePage({ adminKey, onChanged }: { adminKey: string; onChan
           </h2>
           <AudienceFields name="base" value={base} onChange={setBase} catalog={catalog} offers={view.offers} />
         </div>
-        <div className={`${styles.editor} ${styles.neonPink}`}>
+        <div className={styles.editor}>
           <h2>
             🗓 Розклад акцій <InfoTip label="Розклад акцій" text="Акція сама вмикається у свій початок і вимикається у свій кінець (київський час). Дві акції не можуть іти одночасно. Під час акції діють її оформлення й офери — для кожної з трьох аудиторій свої." />
           </h2>

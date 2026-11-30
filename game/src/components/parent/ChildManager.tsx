@@ -11,6 +11,9 @@ import { api, ApiError } from '@/core/account/api/client';
 import { saveState } from '@/core/account/sync/saveState';
 import { ChildIcon } from '@/components/ui/ChildIcon';
 import { Button } from '@/components/ui/Button';
+import { CabinetButton } from '@/components/ui/CabinetButton';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
+import { GenderIcon } from '@/components/ui/GenderIcon';
 import { Chip } from '@/components/ui/Chip';
 import { Modal } from '@/components/ui/Modal';
 import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
@@ -20,13 +23,9 @@ import { ParentsIcon } from '@/components/ui/ParentsIcon';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
 import { blocking } from '@/core/app/busy';
 
-const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 const NICKNAME_RE = /^[a-z0-9_]{3,12}$/;
 
-const GENDER_OPTIONS: { id: Gender; icon: string }[] = [
-  { id: 'girl', icon: '👧' },
-  { id: 'boy', icon: '👦' },
-];
+const GENDER_OPTIONS: { id: Gender }[] = [{ id: 'girl' }, { id: 'boy' }];
 
 type NickStatus = 'idle' | 'invalid' | 'checking' | 'available' | 'taken' | 'error';
 
@@ -213,9 +212,9 @@ export function ChildManager({
             <ParentsIcon /> {t('cm.title')}
           </TitleWithInfo>
         </h3>
-        <Button size="sm" icon="➕" onClick={openAdd}>
+        <CabinetButton icon="plus" onClick={openAdd}>
           {t('cm.add')}
-        </Button>
+        </CabinetButton>
       </div>
 
       <div className={styles.childrenGrid}>
@@ -230,9 +229,7 @@ export function ChildManager({
               onClick={() => setActiveChild(c.id)}
               aria-label={t('cm.edit', { name: c.profile.name })}
             >
-              <span className={`${styles.childAvatar} emoji`} aria-hidden>
-                {AVATAR[c.profile.gender] ?? AVATAR.girl}
-              </span>
+              <GenderIcon gender={c.profile.gender} className={styles.childAvatar} />
               <span className={styles.childName}>{c.profile.name}</span>
               {c.profile.nickname && <span className={styles.childNick}>@{c.profile.nickname}</span>}
               {c.id === activeChildId && <span className={styles.activeTag}>{t('cm.editing')}</span>}
@@ -243,7 +240,7 @@ export function ChildManager({
               onClick={() => setConfirmRemove(c.id)}
               aria-label={t('cm.remove', { name: c.profile.name })}
             >
-              🗑️
+              <FeatureIcon id="trash" />
             </button>
           </div>
         ))}
@@ -272,7 +269,7 @@ export function ChildManager({
       {/* ---- No plan chosen yet: what the family gets, one button, no ✕ ---- */}
 
       {/* ---- Add child ---- */}
-      <Modal open={adding} onClose={() => setAdding(false)} title={t('cm.new')} icon={<ChildIcon />}>
+      <Modal open={adding} onClose={() => setAdding(false)} title={t('cm.new')} icon={<ChildIcon />} compact>
         <div className="stack">
           <div>
             <label className={styles.fieldLabel}>{t('parent.profile.name')}</label>
@@ -334,7 +331,8 @@ export function ChildManager({
               {GENDER_OPTIONS.map((g) => (
                 <Chip
                   key={g.id}
-                  icon={g.icon}
+                  size="sm"
+                  icon={<GenderIcon gender={g.id} />}
                   label={t(`gender.${g.id}`)}
                   active={draft.gender === g.id}
                   onClick={() => setDraft((d) => ({ ...d, gender: g.id }))}
@@ -350,20 +348,20 @@ export function ChildManager({
           )}
 
           {/* The wait for the server turns on this button, not over the window. */}
-          <Button block size="lg" icon="✅" onClick={() => void save()} disabled={!canSave} loading={creating}>
+          <Button block size="sm" icon={<FeatureIcon id="free" />} onClick={() => void save()} disabled={!canSave} loading={creating}>
             {creating ? t('cm.creating') : t('cm.create')}
           </Button>
         </div>
       </Modal>
 
       {/* ---- Remove confirm ---- */}
-      <Modal open={confirmRemove !== null} onClose={() => setConfirmRemove(null)} title={t('cm.removeTitle')} icon="🗑️">
+      <Modal open={confirmRemove !== null} onClose={() => setConfirmRemove(null)} title={t('cm.removeTitle')} icon={<FeatureIcon id="trash" />} compact>
         <p className={styles.hint}>{t('cm.removeHint')}</p>
         <div className="stack">
           <Button
             block
-            size="lg"
-            icon="🗑️"
+            size="sm"
+            icon={<FeatureIcon id="trash" />}
             onClick={() => {
               if (confirmRemove) removeChild(confirmRemove);
               setConfirmRemove(null);
@@ -371,7 +369,7 @@ export function ChildManager({
           >
             {t('cm.removeYes')}
           </Button>
-          <Button block variant="ghost" icon="↩️" onClick={() => setConfirmRemove(null)}>
+          <Button block size="sm" variant="ghost" onClick={() => setConfirmRemove(null)}>
             {t('common.cancel')}
           </Button>
         </div>

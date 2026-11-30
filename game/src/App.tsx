@@ -25,7 +25,6 @@ import { VaultPage } from '@/pages/child/VaultPage';
 import { WorldPage } from '@/pages/child/WorldPage';
 import { ParentPage } from '@/pages/parent/ParentPage';
 import { SubscriptionPage } from '@/pages/parent/SubscriptionPage';
-import { AudioPage } from '@/pages/child/AudioPage';
 import { MailPage } from '@/pages/parent/MailPage';
 import { ChildSelectPage } from '@/pages/auth/ChildSelectPage';
 import { TimeHeader } from '@/components/layout/TimeHeader';
@@ -155,7 +154,7 @@ function SyncedRoutes() {
           <Route path="/parent" element={<ParentPage />} />
           <Route path="/parent/subscription" element={<SubscriptionPage />} />
           <Route path="/parent/subscription/plan" element={<Navigate to="/parent/subscription?change=1" replace />} />
-          <Route path="/parent/audio" element={<AudioPage />} />
+          <Route path="/parent/audio" element={<Navigate to="/parent" replace />} />
           <Route path="*" element={<Navigate to="/parent" replace />} />
         </Routes>
       </InLang>
@@ -184,7 +183,7 @@ function SyncedRoutes() {
       {canReachParent && <Route path="/parent" element={<InLang of="parent"><ParentPage /></InLang>} />}
       {canReachParent && <Route path="/parent/subscription" element={<InLang of="parent"><SubscriptionPage /></InLang>} />}
       {canReachParent && <Route path="/parent/subscription/plan" element={<Navigate to="/parent/subscription?change=1" replace />} />}
-      {canReachParent && <Route path="/parent/audio" element={<InLang of="parent"><AudioPage /></InLang>} />}
+      {canReachParent && <Route path="/parent/audio" element={<Navigate to="/parent" replace />} />}
       <Route path="/who" element={<ChildSelectPage />} />
 
       <Route path="/" element={activeOk ? <HubPage /> : <Navigate to={noActiveFallback} replace />} />

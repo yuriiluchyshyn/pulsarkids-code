@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   MAX_CHILDREN,
@@ -10,12 +10,12 @@ import {
   featureParts,
   cardFeatures,
   formatPrice,
-  freePlan,
   isChildrenLine,
+  freePlan,
   paidPlan,
   periodsOf,
   planName,
-  sharedFeatures,
+  taxWord,
   totalOf,
   yearBadge,
   type Catalog,
@@ -40,8 +40,7 @@ type Pick = 'free' | 'basic' | 'family';
  * The plans of the paywall, drawn from Stripe's catalogue and only those the owner offers: the period,
  * the free plan, Basic, and Family with the trial said big, the year against
  * twelve months, and how many children. A change of period or children slides
- * the price in anew; the switch's pill slides under the period chosen. What every
- * plan has is said once above the cards; a card is chosen by a tap, and one button
+ * the price in anew; the switch's pill slides under the period chosen. A card is chosen by a tap, and one button
  * under them goes on with it — for the plan the parent has now it says so and does nothing. A parent on Family (the cabinet's
  * «Змінити план») sees the other period offered on its card, and no children
  * to pick — those are added and removed on the subscription's page.
@@ -50,7 +49,7 @@ type Pick = 'free' | 'basic' | 'family';
  * left there is no switch; a period on promotion (Black Friday) carries its pill — the month its −50 %, the year what
  * it saves with its −35 % against twelve months (−46 %).
  */
-export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, onFree, onPaid, footer }: {
+export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, onFree, onPaid, onDown, footer }: {
   catalog: Catalog;
   view: View;
   access: Access;
@@ -60,6 +59,8 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   onView: (view: View) => void;
   onFree: () => void;
   onPaid: (plan: PaidTier) => void;
+  /** Family chose Basic: it begins when the period paid for ends. */
+  onDown: () => void;
   /** Under the button: «never show these offers again» of the window that opened by itself. */
   footer?: ReactNode;
 }) {
@@ -81,11 +82,30 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   const monthPromo = paid?.intro?.month?.promo && offerOn('month') ? Math.round(paid.intro.month.percent) : null;
   const periods = periodsOf(catalog, view.region);
   // No subscription yet is the free plan too: its rights hold.
+  /** From a paid plan the free one is not chosen here: only cancelling the subscription leads to it. */
+  const holds = hasPaid || tier !== null;
   const onFreePlan = access === 'free' || access === 'none';
   const shown = [free, basic, paid].filter((plan): plan is CatalogPlan => Boolean(plan));
-  const shared = sharedFeatures(shown, lang, featureCounts(t, lang));
   // Chosen first: the family's own paid plan, else Family.
-  const [picked, setPicked] = useState<Pick>(() => (tier === 'basic' && !paid ? 'basic' : paid ? 'family' : basic ? 'basic' : 'free'));
+  const [picked, choose] = useState<Pick>(() => (tier === 'basic' && !paid ? 'basic' : paid ? 'family' : basic ? 'basic' : 'free'));
+  // The plan the family has as it is chosen now: it stands as active and cannot be chosen again (its other period can).
+  const ownBasic = tier === 'basic' && view.period === currentPeriod;
+  const ownFamily = access === 'max' || (access === 'family' && view.period === currentPeriod);
+  // On a phone another plan opens and the one before closes: what moves slides from where it stood (transform only).
+  const grid = useRef<HTMLDivElement>(null);
+  const stood = useRef<Map<Element, number> | null>(null);
+  const setPicked = (next: Pick) => {
+    if (next !== picked && window.innerWidth < 1100 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      stood.current = new Map([...(grid.current?.children ?? [])].map((card) => [card, card.getBoundingClientRect().top]));
+    choose(next);
+  };
+  useLayoutEffect(() => {
+    stood.current?.forEach((top, card) => {
+      const dy = top - card.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) card.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    });
+    stood.current = null;
+  }, [picked]);
   const own = t('billing.paywall.current');
   const period = t(view.period === 'year' ? 'billing.section.toYearly' : 'billing.section.toMonthly');
   const onWith = (plan: CatalogPlan) => t('billing.paywall.continueWith', { name: planName(plan, lang) });
@@ -93,17 +113,16 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   const go = ((): { label: string; run?: () => void; own?: boolean } | null => {
     if (picked === 'free' && free) {
       if (onFreePlan) return { label: own, own: true };
-      // Going down from a paid plan is a change of plan, not an adventure begun.
-      return { label: hasPaid || tier ? t('billing.change.toPlan', { name: planName(free, lang) }) : onWith(free), run: onFree, own: hasPaid || Boolean(tier) };
+      return { label: onWith(free), run: onFree };
     }
     if (picked === 'basic' && basic) {
-      if (tier === 'basic') return view.period === currentPeriod ? { label: own, own: true } : { label: period, run: () => onPaid('basic') };
-      // Basic after Family: Family is cancelled first, Basic is bought when it ends.
-      if (hasPaid) return { label: t('billing.paywall.basicAfter', { name: paid ? planName(paid, lang) : '' }), own: true };
+      if (tier === 'basic') return ownBasic ? { label: own, own: true } : { label: period, run: () => onPaid('basic') };
+      // Down from Family: Basic begins when the period paid for ends.
+      if (access === 'family') return { label: t('billing.change.toPlan', { name: planName(basic, lang) }), run: onDown };
       return { label: onWith(basic), run: () => onPaid('basic') };
     }
     if (picked === 'family' && paid) {
-      if (access === 'max' || (access === 'family' && view.period === currentPeriod)) return { label: own, own: true };
+      if (ownFamily) return { label: own, own: true };
       return { label: access === 'family' ? period : onWith(paid), run: () => onPaid('family') };
     }
     return null;
@@ -111,14 +130,6 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
 
   return (
     <>
-      {shared.length > 0 && (
-        <div className={cardStyles.shared}>
-          <b>{t('billing.paywall.everyPlan')}</b>
-          {shared.map((line) => (
-            <span key={line}>{featureParts(line)[0]}</span>
-          ))}
-        </div>
-      )}
       {periods.length > 1 && (
         <div className={cardStyles.periods}>
           <div className={cardStyles.seg} role="group" data-period={view.period} aria-label={t('billing.paywall.yearly')}>
@@ -133,47 +144,51 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
         </div>
       )}
 
-      <div className={cardStyles.cards} style={{ '--plans': shown.length } as CSSProperties} role="radiogroup" aria-label={t('billing.paywall.title')}>
+      <div ref={grid} className={cardStyles.cards} style={{ '--plans': shown.length } as CSSProperties} role="radiogroup" aria-label={t('billing.paywall.title')}>
         {free && (
-          <PlanCard plan={free} current={onFreePlan} on={picked === 'free'} onPick={() => setPicked('free')}>
-            <p className={cardStyles.price}>
-              <b>{formatPrice(0, catalog.regions.find((r) => r.id === view.region)?.currency ?? 'USD', lang)}</b> <span>{t('billing.paywall.forever')}</span>
-            </p>
-            <Features plan={free} shared={shared} />
+          <PlanCard plan={free} current={onFreePlan} own={onFreePlan} locked={holds ? t('billing.change.freeByCancel') : null} on={picked === 'free'} onPick={() => setPicked('free')}>
+            <div className={cardStyles.priceSlot}>
+              <PriceBox big={formatPrice(0, catalog.regions.find((r) => r.id === view.region)?.currency ?? 'USD', lang)} side={t('billing.paywall.forever')} />
+            </div>
+            <div className={cardStyles.more}>
+              <Features plan={free} />
+            </div>
           </PlanCard>
         )}
         {basic && (
-          <PlanCard plan={basic} current={tier === 'basic'} on={picked === 'basic'} onPick={() => setPicked('basic')}>
-            <PaidPrice catalog={catalog} view={viewFor(catalog, view, 'basic')} newcomer={false} />
-            <Features plan={basic} base={free} shared={shared} />
+          <PlanCard plan={basic} current={tier === 'basic'} own={ownBasic} on={picked === 'basic'} onPick={() => setPicked('basic')}>
+            <div className={cardStyles.priceSlot}>
+              <PaidPrice catalog={catalog} view={viewFor(catalog, view, 'basic')} newcomer={false} />
+            </div>
+            <div className={cardStyles.more}>
+              <Features plan={basic} base={free} />
+            </div>
           </PlanCard>
         )}
         {paid && (
           <PlanCard
             plan={paid}
             current={hasPaid}
+            own={ownFamily}
             on={picked === 'family'}
             onPick={() => setPicked('family')}
             pro
-            banner={paid.facts.trialDays && !hasPaid && tier !== 'basic' ? t('billing.paywall.freeDays', { count: paid.facts.trialDays }) : null}
+            trial={paid.facts.trialDays && !hasPaid && tier !== 'basic' ? t('billing.paywall.freeDays', { count: paid.facts.trialDays }) : null}
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div className={cardStyles.priceSlot} key={`${view.period}:${view.children}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
+              <motion.div className={cardStyles.priceSlot} key={view.period} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
                 <PaidPrice catalog={catalog} view={view} newcomer={offerOn(view.period)} />
               </motion.div>
             </AnimatePresence>
-            {!hasPaid && (
-              <div className={`${cardStyles.more} ${cardStyles.childrenSlot}`}>
-                <ChildrenPick catalog={catalog} view={view} onView={onView} />
-              </div>
-            )}
-            <Features
-              plan={paid}
-              base={base}
-              shared={shared}
-              childrenNote={childrenNoteOf(catalog, view, lang, t('billing.paywall.perMonth'), t('billing.paywall.perYear'))}
-              included={childrenIncluded(catalog)}
-            />
+            <div className={cardStyles.more}>
+              {!hasPaid && <ChildrenPick catalog={catalog} view={view} onView={onView} />}
+              <Features
+                plan={paid}
+                base={base}
+                childrenNote={childrenNoteOf(catalog, view, lang, t('billing.paywall.perMonth'), t('billing.paywall.perYear'))}
+                included={childrenIncluded(catalog)}
+              />
+            </div>
           </PlanCard>
         )}
       </div>
@@ -190,30 +205,34 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   );
 }
 
-function PlanCard({ plan, current, on, onPick, pro, banner, children }: {
+function PlanCard({ plan, current, own, locked, on, onPick, pro, trial, children }: {
   plan: CatalogPlan;
+  /** The family's plan, whatever its period. */
   current: boolean;
+  /** …as it is: active, not to be chosen. */
+  own: boolean;
+  /** Why this plan cannot be chosen here. */
+  locked?: string | null;
   on: boolean;
   onPick: () => void;
   pro?: boolean;
-  /** The trial, said on the card. */
-  banner?: string | null;
+  /** The trial, beside the name. */
+  trial?: string | null;
   children: ReactNode;
 }) {
   const t = useT();
   const lang = useLang();
   const name = planName(plan, lang);
   return (
-    // A tap anywhere on the card chooses it; the radio is what the keyboard and a screen reader use.
-    <article className={[cardStyles.card, pro && cardStyles.cardPro, on && cardStyles.cardOn].filter(Boolean).join(' ')} onClick={onPick}>
-      {/* The name and the badge on one line. */}
+    // A tap anywhere on the card chooses it; the radio is what the keyboard and a screen reader use. The family's own plan
+    // has no radio: it stands as active.
+    <article className={[cardStyles.card, pro && cardStyles.cardPro, on && !own && cardStyles.cardOn, own && cardStyles.cardOwn, own && on && cardStyles.cardOpen, locked && cardStyles.cardLocked].filter(Boolean).join(' ')} onClick={own || locked ? undefined : onPick}>
       <div className={cardStyles.planHead}>
         <h3 className={cardStyles.planName}>{name}</h3>
-        {current ? <span className={cardStyles.currentTag}>{t('billing.paywall.current')}</span> : plan.badge[lang] ? <span className={cardStyles.badge}>{plan.badge[lang]}</span> : null}
-        <input type="radio" name="paywall-plan" checked={on} onChange={onPick} aria-label={name} />
+        {current ? <span className={cardStyles.currentTag}>{t('billing.paywall.current')}</span> : trial ? <span className={cardStyles.trialBanner}>{trial}</span> : null}
+        {!own && !locked && <input type="radio" name="paywall-plan" checked={on} onChange={onPick} aria-label={name} />}
       </div>
-      {plan.tagline[lang] && <p className={cardStyles.tagline}>{plan.tagline[lang]}</p>}
-      {banner && <p className={cardStyles.trialBanner}>{banner}</p>}
+      <p className={cardStyles.tagline}>{locked || plan.tagline[lang]}</p>
       {children}
     </article>
   );
@@ -221,24 +240,24 @@ function PlanCard({ plan, current, on, onPick, pro, banner, children }: {
 
 /**
  * A plan's lines (Stripe's `feature_<n>_<lang>`) under a heading — «What's included», or «Everything in Basic, plus:»
- * without the lines Basic already says; what every plan has is said once above the cards (`cardFeatures` of
+ * without the lines Basic already says (`cardFeatures` of
  * `@pulsar/plans`, the same as the site's). A line is its title and its detail («No 15-minute cap: you set the screen
  * time…» → the title bold, the rest smaller beneath). `childrenNote` — what a child beyond those included costs; it
  * goes with the line of children.
  */
-function Features({ plan, base, shared, childrenNote, included }: { plan: CatalogPlan; base?: CatalogPlan; shared: readonly string[]; childrenNote?: string; included?: number }) {
+function Features({ plan, base, childrenNote, included }: { plan: CatalogPlan; base?: CatalogPlan; childrenNote?: string; included?: number }) {
   const t = useT();
   const lang = useLang();
-  const { lines, plus } = cardFeatures(plan, lang, base, shared, featureCounts(t, lang));
-  const noted = childrenNote && included ? lines.findIndex((line) => isChildrenLine(line, included)) : -1;
+  const { lines, plus } = cardFeatures(plan, lang, base, featureCounts(t, lang));
+  const noted = childrenNote && included ? lines.findIndex(({ line }) => isChildrenLine(line, included)) : -1;
   return lines.length ? (
-    <div className={`${cardStyles.featureBox} ${cardStyles.more}`}>
+    <div className={cardStyles.featureBox}>
       <p className={cardStyles.featureHead}>{base && plus ? t('billing.paywall.plus', { name: planName(base, lang) }) : t('billing.paywall.includes')}</p>
       <ul className={base && plus ? `${cardStyles.features} ${cardStyles.featuresPlus}` : cardStyles.features}>
-        {lines.map((line, i) => {
+        {lines.map(({ line, main }, i) => {
           const [title, detail] = featureParts(i === noted ? `${line}${childrenNote}` : line);
           return (
-            <li key={line}>
+            <li key={line} className={main ? cardStyles.featureMain : undefined}>
               <b>{title}</b>
               {detail && <span>{detail}</span>}
             </li>
@@ -249,13 +268,11 @@ function Features({ plan, base, shared, childrenNote, included }: { plan: Catalo
   ) : null;
 }
 
-/** « — +1,25 € на місяць (14,99 € на рік)»: what each child beyond those included costs, for the period chosen. */
+/** « — +14,99 € на рік»: what each child beyond those included costs, for the period chosen. */
 function childrenNoteOf(catalog: Catalog, view: View, lang: string, month: string, year: string): string {
   const extra = totalOf(catalog, view)?.extra;
   if (!extra) return '';
-  return view.period === 'year'
-    ? ` — +${formatPrice(Math.round(extra.amount / 12), extra.currency, lang)} ${month} (${formatPrice(extra.amount, extra.currency, lang)} ${year})`
-    : ` — +${formatPrice(extra.amount, extra.currency, lang)} ${month}`;
+  return ` — +${formatPrice(extra.amount, extra.currency, lang)} ${view.period === 'year' ? year : month}`;
 }
 
 /**
@@ -266,91 +283,88 @@ function childrenNoteOf(catalog: Catalog, view: View, lang: string, month: strin
 function PaidPrice({ catalog, view, newcomer }: { catalog: Catalog; view: View; newcomer: boolean }) {
   const t = useT();
   const lang = useLang();
-  // The big price is the plan's own; the children beyond those included are said apart, never added into it.
+  // The big price is the plan's own; the children beyond those included are said beside their number, never added into it.
   const total = baseOf(catalog, view);
   if (!total) return null;
+  const money = (amount: number) => formatPrice(amount, total.currency, lang);
   const monthly = view.period === 'year' ? baseOf(catalog, { ...view, period: 'month' }) : null;
   const full = monthly ? monthly.amount * 12 : 0;
-  const more = extraOf(catalog, view);
   // The start discount: the month's (−30 %, Black Friday −50 %) or — on promotion — the first year's (−35 %).
   const intro = newcomer ? introOf(catalog, view) : null;
   const lowest = newcomer ? lowestBeforeOf(catalog, view) : null;
-  const yearPaid = intro && view.period === 'year' ? intro.amount : total.amount;
-  const year = monthly ? { saving: full > yearPaid ? Math.round((1 - yearPaid / full) * 100) : 0 } : null;
+  const paidNow = intro ? intro.amount : total.amount;
+  const saving = monthly ? (full > paidNow ? Math.round((1 - paidNow / full) * 100) : 0) : (intro?.percent ?? 0);
+  const tax = taxWord(total);
+  const withTax = tax ? t(tax === 'vat' ? 'billing.paywall.withVat' : 'billing.paywall.withTax') : '';
+  // The month the year comes to, or the month itself; crossed out — twelve months of the monthly plan.
+  const big = monthly || view.period === 'year' ? Math.round(paidNow / 12) : paidNow;
+  const was = view.period === 'year' && saving && monthly ? full : null;
+  // What is really paid: once a year; on promotion the first year, then as always; after the first month's discount.
+  const real =
+    view.period === 'year'
+      ? intro
+        ? `${money(intro.amount)} ${t('billing.paywall.introYearFirst')} · ${t('billing.paywall.introYearThen', { price: money(total.amount) })}`
+        : `${money(total.amount)} ${t('billing.paywall.perYear')}`
+      : intro
+        ? t('billing.paywall.introThen', { price: money(total.amount) })
+        : '';
   return (
-    <div className={cardStyles.priceBlock}>
-      <p className={cardStyles.pricePlan}>
-        {t(view.period === 'year' ? 'billing.paywall.yearPlan' : 'billing.paywall.monthPlan')}
-        {year?.saving ? <span className={cardStyles.savePill}>{t('billing.paywall.save', { percent: year.saving })}</span> : null}
-        {intro && view.period === 'month' ? <span className={cardStyles.savePill}>{t('billing.paywall.save', { percent: intro.percent })}</span> : null}
-      </p>
-      {view.period === 'year' ? (
+    <PriceBox
+      big={money(big)}
+      per={view.period === 'month' && intro ? undefined : t('billing.paywall.perMonth')}
+      side={
         <>
-          {/* Three prices, in the middle: the month as the monthly plan charges it (crossed out), the month the year comes to, and — small — what is really paid, once a year. */}
-          <p className={cardStyles.price}>
-            {year?.saving && monthly ? <s>{formatPrice(monthly.amount, total.currency, lang)}</s> : null} <b>{formatPrice(Math.round(yearPaid / 12), total.currency, lang)}</b>{' '}
-            <span>{t('billing.paywall.perMonth')}</span>
-          </p>
-          {intro ? (
-            // The first year with its discount (Black Friday), then the everyday year (the coupon is `once`).
-            <p className={cardStyles.real}>
-              {formatPrice(intro.amount, intro.currency, lang)} {t('billing.paywall.introYearFirst')} · {t('billing.paywall.introYearThen', { price: formatPrice(total.amount, total.currency, lang) })}
-            </p>
-          ) : (
-            <p className={cardStyles.real}>
-              {formatPrice(total.amount, total.currency, lang)} {t('billing.paywall.perYear')}
-            </p>
-          )}
+          {was !== null && <s>{money(was)}</s>} {view.period === 'month' && intro ? t('billing.paywall.introFirst') : null}
+          {saving ? <span className={cardStyles.savePill}>{t('billing.paywall.save', { percent: saving })}</span> : null}
         </>
-      ) : (
-        intro ? (
-          <>
-            {/* The start discount (a Stripe coupon) is what is paid first, so it is the big price; the usual month is said small beneath. */}
-            <p className={cardStyles.price}>
-              <s>{formatPrice(total.amount, total.currency, lang)}</s> <b>{formatPrice(intro.amount, intro.currency, lang)}</b> <span>{t('billing.paywall.introFirst')}</span>
-            </p>
-            <p className={cardStyles.real}>{t('billing.paywall.introThen', { price: formatPrice(total.amount, total.currency, lang) })}</p>
-          </>
-        ) : (
-          <p className={cardStyles.price}>
-            <b>{formatPrice(total.amount, total.currency, lang)}</b> <span>{t('billing.paywall.perMonth')}</span>
-          </p>
-        )
-      )}
-      {/* «+ …» for the children chosen beyond those included — beside the plan's price, not in it. */}
-      {more && (
-        <p className={cardStyles.extra}>
-          {t('billing.paywall.extraSum', { children: t('billing.kids', { count: more.count }) })}{' '}
-          {view.period === 'year' ? (
-            <>
-              <b>+{formatPrice(Math.round(more.amount / 12), more.currency, lang)}</b> {t('billing.paywall.perMonth')}{' '}
-              <small>
-                ({formatPrice(more.amount, more.currency, lang)} {t('billing.paywall.perYear')})
-              </small>
-            </>
-          ) : (
-            <>
-              <b>+{formatPrice(more.amount, more.currency, lang)}</b> {t('billing.paywall.perMonth')}
-            </>
-          )}
-        </p>
-      )}
-      {/* EU «Omnibus»: a season's price says the lowest price of the 30 days before it. */}
-      {intro && lowest && <p className={styles.note}>{t('billing.paywall.lowest30', { price: formatPrice(lowest.amount, lowest.currency, lang) })}</p>}
-      {!total.taxIncluded && <p className={styles.note}>{t('billing.paywall.taxExtra')}</p>}
-    </div>
+      }
+      real={[real, withTax].filter(Boolean).join(', ')}
+      // EU «Omnibus»: a season's price says the lowest price of the 30 days before it.
+      note={intro && lowest ? t('billing.paywall.lowest30', { price: formatPrice(lowest.amount, lowest.currency, lang) }) : ''}
+    />
+  );
+}
+
+/** A price in its own frame: the sum big, beside it two small lines — what it is for, and what is really paid. */
+function PriceBox({ big, per, side, real, note }: { big: string; /** «/ міс», beside the sum. */ per?: string; side: ReactNode; real?: string; note?: string }) {
+  return (
+    <>
+      <p className={cardStyles.price}>
+        <b>{big}</b>
+        {per && <span className={cardStyles.per}>{per}</span>}
+        <span className={cardStyles.priceSide}>
+          <span>{side}</span>
+          {real ? <span className={cardStyles.real}>{real}</span> : null}
+        </span>
+      </p>
+      {note ? <p className={cardStyles.priceNote}>{note}</p> : null}
+    </>
   );
 }
 
 function ChildrenPick({ catalog, view, onView }: { catalog: Catalog; view: View; onView: (view: View) => void }) {
   const t = useT();
+  const lang = useLang();
   const total = totalOf(catalog, view);
   if (!total?.extra) return null;
   const least = childrenIncluded(catalog);
+  const more = extraOf(catalog, view);
   return (
     <>
       <div className={cardStyles.childrenPick}>
-        <span>{t('billing.paywall.children')}</span>
+        <span>
+          {t('billing.paywall.children')}
+          {/* Always one line, so nothing moves when a child is added. */}
+          <small>
+            {more ? (
+              <>
+                {t('billing.paywall.extraSum', { children: t('billing.kids', { count: more.count }) })} <b>{formatPrice(more.amount, more.currency, lang)}</b> {t(view.period === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth')}
+              </>
+            ) : (
+              t('billing.paywall.childrenIn')
+            )}
+          </small>
+        </span>
         <div className={styles.stepper}>
           <button type="button" aria-label={t('billing.paywall.fewer')} disabled={view.children <= least} onClick={() => onView({ ...view, children: view.children - 1 })}>
             −

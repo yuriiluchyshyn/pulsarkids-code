@@ -193,7 +193,7 @@ function Languages({ rules, regions, onChange }: { rules: LangRule[]; regions: R
   const set = (index: number, patch: Partial<LangRule>) => onChange(rules.map((rule, i) => (i === index ? { ...rule, ...patch } : rule)));
   return (
     <section className={styles.gamesSection}>
-      <div className={`${styles.editor} ${styles.neonPink}`}>
+      <div className={styles.editor}>
         <h2>
           <TitleWithInfo
             label="Мови за країнами"
@@ -320,7 +320,7 @@ function Games({ items, regions, onChange }: { items: AvailabilityRules['items']
   const changed = Object.values(items).filter(isSet).length;
 
   return (
-    <section className={`${styles.gamesSection} ${styles.editor} ${styles.neonTeal}`}>
+    <section className={`${styles.gamesSection} ${styles.editor}`}>
       <h2>
         <TitleWithInfo
           label="Ігри й розділи"

@@ -161,6 +161,8 @@ export interface PlanLimits {
   rights?: PlanRights | null;
   /** The games closed in the plan (`module:sub`). */
   closedGames?: string[];
+  /** The plan's name in every language, as Stripe has it — for the parents' line of a closed game; null with the paid mode off. */
+  planName?: Record<string, string> | null;
 }
 
 /** Server-side play-time view returned by every `/api/v1/session/*` call. */
@@ -958,6 +960,8 @@ export interface PlanState {
     afterCancel?: 'free' | 'none' | null;
     /** The ids of the children deleted when it ends (on its way to Basic). */
     childrenToRemove?: string[];
+    /** The lower plan that begins when this period ends, and the ids of the children deleted then; null — it renews as it is. */
+    change?: { tier: 'basic'; period: Period; at: string; childrenToRemove: string[] } | null;
     /** When this Family began (ISO). */
     startedAt?: string | null;
     /** The last moment of the right of withdrawal (14 days from the start, ISO); null — none (a gift, or the 14 days are over). */
@@ -1093,7 +1097,11 @@ export const billingApi = {
   withdraw(token: string) {
     return request<{ ok: true; refunded: { amount: number; currency: string } | null }>('/api/billing/withdrawal', { method: 'POST', token, blocking: true });
   },
-  /** Keep a Family that was set to end with its period (subscriptions cancelled that way before 2026-11-25). */
+  /** Down to Basic when the period paid for ends; the ticked children are deleted that day. `resume` takes it back until then. */
+  moveDown(token: string, body: { plan: 'basic'; period: Period; childrenToRemove: string[] }) {
+    return request<PlanState>('/api/billing/subscription', { method: 'PUT', token, body, blocking: true });
+  },
+  /** Keep a plan that was set to end with its period, or to go down to a lower one. */
   resume(token: string) {
     return request<PlanState>('/api/billing/subscription', { method: 'PUT', token, body: { cancel: false }, blocking: true });
   },

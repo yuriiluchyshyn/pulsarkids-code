@@ -1,3 +1,4 @@
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { motion } from 'framer-motion';
 import { useLang, useVoiceLang } from '@/core/translator';
 import { localTheme } from '@/core/theme/localTheme';
@@ -45,7 +46,7 @@ export function ThemeGrid() {
             {t.icon}
           </span>
           <span className={styles.name}>{t.name}</span>
-          {locked && <span className="emoji" aria-hidden>🔒</span>}
+          {locked && <FeatureIcon id="lock" className={styles.lock} />}
         </motion.button>
         );
       })}

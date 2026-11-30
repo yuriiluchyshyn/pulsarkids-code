@@ -1,46 +1,29 @@
-.section {
-  padding: 16px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow-sm);
+/* The child's sound and text, in a window of the cabinet: two columns, one on a phone. */
+.sections {
+  display: grid;
+  gap: 16px;
 }
 
 .sectionTitle {
-  font-size: 1.15rem;
-  margin-bottom: 10px;
+  margin: 0 0 8px;
+  font-family: inherit;
+  font-size: var(--cab-sub);
+  line-height: 1.25;
 }
 
 .hint {
-  font-size: 0.9rem;
+  margin: 0 0 8px;
+  font-size: var(--cab-note);
   color: var(--text-soft);
-  margin-bottom: 12px;
 }
 
-.chipRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.grid {
+  display: grid;
+  gap: 8px 12px;
 }
 
-.list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.rowLabel {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  font-size: 1rem;
-  font-weight: 600;
+@media (min-width: 621px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }

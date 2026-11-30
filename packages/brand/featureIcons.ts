@@ -13,7 +13,12 @@
 export type FeatureIconId =
   | 'hint' | 'voice' | 'steps' | 'free' | 'sessions' | 'rest' | 'time' | 'children' | 'goals' | 'settings' | 'gift'
   // The parents' cabinet: the subscription's page and its plan card, the way out (2026-11-25).
-  | 'card' | 'badge' | 'hourglass' | 'sprout' | 'alert' | 'door';
+  | 'card' | 'badge' | 'hourglass' | 'sprout' | 'alert' | 'door'
+  // What is closed, and the settings of a child in the cabinet (2026-11-30).
+  | 'lock' | 'mic' | 'micOff' | 'headphones' | 'sliders' | 'globe' | 'coin' | 'chart' | 'play' | 'calendar' | 'battery' | 'eyeOff'
+  | 'stop' | 'snail' | 'turtle' | 'walk' | 'bolt' | 'study' | 'person' | 'plus' | 'printer' | 'mail' | 'phone' | 'key'
+  // The child's sound, its settings and the children themselves (2026-11-30).
+  | 'voiceOff' | 'effects' | 'effectsOff' | 'speech' | 'speechOff' | 'tap' | 'numbers' | 'book' | 'letters' | 'lettersOff' | 'girl' | 'boy' | 'trash';
 
 interface Drawing {
   /** The light and the deep colour of the thing; the glow behind it is the light one. */
@@ -28,6 +33,9 @@ interface Drawing {
 const W = '#ffffff';
 const SUN = '#fde047';
 const SUN_EDGE = '#f59e0b';
+/** A child's face: its skin, and its eyes and smile. */
+const SKIN = '#ffe0c2';
+const FACE = '#3b2a5a';
 
 const DRAWINGS: Record<FeatureIconId, Drawing> = {
   // A mistake is a hint: a comet — a light that shows the way.
@@ -208,6 +216,302 @@ const DRAWINGS: Record<FeatureIconId, Drawing> = {
     <circle cx="54" cy="52" r="4.5" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.2"/>
     <path d="M70 50h20M81 40l10 10-10 10" stroke="$" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
     star: [84, 12],
+  },
+
+  // Closed: a padlock, its keyhole a star.
+  lock: {
+    from: '#c4b5fd',
+    to: '#6d28d9',
+    art: `<path d="M32 46V34a18 18 0 0 1 36 0v12" stroke="${W}" stroke-width="8" stroke-linecap="round" fill="none"/><rect x="20" y="44" width="60" height="42" rx="12" fill="%"/><path d="M50 54l3.4 7.6 7.6 3.4-7.6 3.4L50 76l-3.4-7.6L39 65l7.6-3.4Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.4" stroke-linejoin="round"/>`,
+    star: [86, 16],
+  },
+
+  // The microphone.
+  mic: {
+    from: '#93c5fd',
+    to: '#1d4ed8',
+    art: `<rect x="38" y="12" width="24" height="44" rx="12" fill="%"/><path d="M44 24h12M44 34h12" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity="0.8"/><path d="M26 46a24 24 0 0 0 48 0M50 70v16M36 86h28" stroke="${W}" stroke-width="6" stroke-linecap="round" fill="none"/>`,
+    star: [84, 16],
+  },
+
+  // The microphone put away.
+  micOff: {
+    from: '#cbd5e1',
+    to: '#475569',
+    art: `<rect x="38" y="12" width="24" height="44" rx="12" fill="%"/><path d="M26 46a24 24 0 0 0 48 0M50 70v16M36 86h28" stroke="${W}" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M18 18l64 64" stroke="#f87171" stroke-width="7" stroke-linecap="round"/>`,
+    star: [84, 16],
+  },
+
+  // The companion and its sound.
+  headphones: {
+    from: '#f9a8d4',
+    to: '#be185d',
+    art: `<path d="M18 62V50a32 32 0 0 1 64 0v12" stroke="${W}" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="12" y="56" width="20" height="30" rx="9" fill="%"/><rect x="68" y="56" width="20" height="30" rx="9" fill="%"/>`,
+    star: [50, 48],
+  },
+
+  // Sliders: the settings of sound.
+  sliders: {
+    from: '#67e8f9',
+    to: '#0e7490',
+    art: `<path d="M16 28h68M16 50h68M16 72h68" stroke="${W}" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="28" r="10" fill="%"/><circle cx="34" cy="50" r="10" fill="%"/><circle cx="68" cy="72" r="10" fill="%"/>`,
+    star: [86, 12],
+  },
+
+  // Countries and languages: a globe of lines.
+  globe: {
+    from: '#86efac',
+    to: '#15803d',
+    art: `<circle cx="50" cy="52" r="34" fill="%"/><path d="M16 52h68M50 18c-22 22-22 46 0 68M50 18c22 22 22 46 0 68" stroke="${W}" stroke-width="4" fill="none" opacity="0.9"/>`,
+    star: [86, 14],
+  },
+
+  // The money of the games: a coin.
+  coin: {
+    from: '#fde68a',
+    to: '#d97706',
+    art: `<circle cx="50" cy="52" r="34" fill="%"/><circle cx="50" cy="52" r="25" stroke="${W}" stroke-width="3" fill="none" opacity="0.7"/><path d="M50 36l4.8 10.4 11.2 1.5-8.2 7.8 2.1 11.2L50 61.4 40.1 66.9l2.1-11.2-8.2-7.8 11.2-1.5Z" fill="${W}"/>`,
+    star: [86, 14],
+  },
+
+  // How the tasks go: columns that grow.
+  chart: {
+    from: '#5eead4',
+    to: '#0f766e',
+    art: `<rect x="16" y="54" width="18" height="30" rx="5" fill="${W}"/><rect x="41" y="38" width="18" height="46" rx="5" fill="%"/><rect x="66" y="20" width="18" height="64" rx="5" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.5"/>`,
+    star: [22, 30],
+  },
+
+  // A game: a pad.
+  play: {
+    from: '#a5b4fc',
+    to: '#4f46e5',
+    art: `<path d="M30 32h40c12 0 20 12 20 28 0 12-6 20-13 20-8 0-10-10-17-10H40c-7 0-9 10-17 10-7 0-13-8-13-20 0-16 8-28 20-28Z" fill="%"/><path d="M34 44v16M26 52h16" stroke="${W}" stroke-width="6" stroke-linecap="round"/><circle cx="64" cy="47" r="4.5" fill="${SUN}"/><circle cx="74" cy="56" r="4.5" fill="${W}"/>`,
+    star: [50, 20],
+  },
+
+  // A day.
+  calendar: {
+    from: '#fda4af',
+    to: '#be123c',
+    art: `<rect x="14" y="22" width="72" height="64" rx="10" fill="${W}"/><path d="M14 32a10 10 0 0 1 10-10h52a10 10 0 0 1 10 10v10H14Z" fill="%"/><path d="M32 14v14M68 14v14" stroke="$" stroke-width="6" stroke-linecap="round"/><path d="M50 50l3.6 7.6 8.2 1.1-6 5.7 1.5 8.2-7.3-4-7.3 4 1.5-8.2-6-5.7 8.2-1.1Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.4"/>`,
+    star: [90, 12],
+  },
+
+  // Strength coming back: a battery.
+  battery: {
+    from: '#86efac',
+    to: '#16a34a',
+    art: `<rect x="10" y="32" width="72" height="40" rx="9" stroke="${W}" stroke-width="6" fill="none"/><path d="M88 44v16" stroke="${W}" stroke-width="7" stroke-linecap="round"/><rect x="18" y="40" width="42" height="24" rx="4" fill="%"/><path d="M46 36L34 54h10l-4 14 14-18H44Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.2" stroke-linejoin="round"/>`,
+    star: [84, 16],
+  },
+
+  // Out of sight.
+  eyeOff: {
+    from: '#cbd5e1',
+    to: '#475569',
+    art: `<path d="M10 52c12-20 26-28 40-28s28 8 40 28c-12 20-26 28-40 28S22 72 10 52Z" fill="%"/><circle cx="50" cy="52" r="14" fill="${W}"/><path d="M18 18l64 66" stroke="#f87171" stroke-width="7" stroke-linecap="round"/>`,
+    star: [88, 18],
+  },
+
+  // Standing still.
+  stop: {
+    from: '#fca5a5',
+    to: '#b91c1c',
+    art: `<path d="M36 14h28l22 22v28L64 86H36L14 64V36Z" fill="%"/><path d="M34 50h32" stroke="${W}" stroke-width="9" stroke-linecap="round"/>`,
+    star: [88, 14],
+  },
+
+  // Very slow: a snail.
+  snail: {
+    from: '#fdba74',
+    to: '#c2410c',
+    art: `<path d="M10 76h62c10 0 14-6 14-14V40" stroke="${W}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="46" cy="50" r="26" fill="%"/><path d="M46 50c0-6 9-6 9 1 0 9-17 10-18-2-1-13 17-17 26-8" stroke="${W}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M86 40l-5-12M86 40l7-11" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`,
+    star: [18, 18],
+  },
+
+  // Slow: a turtle.
+  turtle: {
+    from: '#86efac',
+    to: '#15803d',
+    art: `<path d="M22 70l-6 12M62 70l6 12M76 58c8 0 14-4 14-10s-6-9-10-6l-8 8" stroke="${W}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M12 66c0-22 14-36 31-36s31 14 31 36Z" fill="%"/><path d="M30 64l6-20h14l6 20" stroke="${W}" stroke-width="3.5" fill="none" opacity="0.85"/>`,
+    star: [84, 18],
+  },
+
+  // Moderate: steps of two feet.
+  walk: {
+    from: '#93c5fd',
+    to: '#1d4ed8',
+    art: `<circle cx="54" cy="18" r="10" fill="${W}"/><path d="M52 34L46 56l14 12 4 18M46 56L32 84M50 38l-16 8-4 14M54 38l8 12 14 4" stroke="%" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    star: [84, 20],
+  },
+
+  // Fast: a bolt.
+  bolt: {
+    from: '#fde68a',
+    to: '#f59e0b',
+    art: `<path d="M58 8L20 56h24l-6 36 42-52H54Z" fill="%" stroke="${W}" stroke-width="3" stroke-linejoin="round"/>`,
+    star: [84, 18],
+  },
+
+  // Learning: a cap.
+  study: {
+    from: '#c4b5fd',
+    to: '#6d28d9',
+    art: `<path d="M26 52v18c0 8 48 8 48 0V52" fill="$"/><path d="M50 22L92 42 50 62 8 42Z" fill="%"/><path d="M84 46v22" stroke="${SUN}" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="72" r="5" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.2"/>`,
+    star: [20, 18],
+  },
+
+  // A profile.
+  person: {
+    from: '#a5b4fc',
+    to: '#4338ca',
+    art: `<circle cx="50" cy="34" r="17" fill="${W}"/><path d="M16 88c0-20 14-32 34-32s34 12 34 32Z" fill="%"/>`,
+    star: [84, 18],
+  },
+
+  // Add one more.
+  plus: {
+    from: '#86efac',
+    to: '#16a34a',
+    art: `<circle cx="50" cy="52" r="34" fill="%"/><path d="M50 34v36M32 52h36" stroke="${W}" stroke-width="9" stroke-linecap="round"/>`,
+    star: [86, 14],
+  },
+
+  // Print.
+  printer: {
+    from: '#cbd5e1',
+    to: '#475569',
+    art: `<rect x="28" y="12" width="44" height="26" rx="4" fill="${W}"/><rect x="12" y="34" width="76" height="34" rx="9" fill="%"/><rect x="28" y="56" width="44" height="32" rx="4" fill="${W}"/><path d="M36 68h28M36 78h18" stroke="$" stroke-width="4" stroke-linecap="round"/>`,
+    star: [86, 16],
+  },
+
+  // Letters.
+  mail: {
+    from: '#93c5fd',
+    to: '#1d4ed8',
+    art: `<rect x="10" y="24" width="80" height="56" rx="9" fill="%"/><path d="M14 30l36 28 36-28" stroke="${W}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    star: [86, 14],
+  },
+
+  // The home screen of a phone.
+  phone: {
+    from: '#c4b5fd',
+    to: '#6d28d9',
+    art: `<rect x="28" y="8" width="44" height="84" rx="10" fill="%"/><rect x="34" y="18" width="32" height="58" rx="4" fill="${W}"/><path d="M50 30v24M40 46l10 10 10-10" stroke="$" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    star: [84, 16],
+  },
+
+  // The password: a key.
+  key: {
+    from: '#fde68a',
+    to: '#d97706',
+    art: `<circle cx="32" cy="50" r="20" fill="%"/><circle cx="32" cy="50" r="8" fill="#0b1026" opacity="0.6"/><path d="M50 50h40M76 50v14M88 50v12" stroke="%" stroke-width="10" stroke-linecap="round"/>`,
+    star: [84, 18],
+  },
+
+  // The voice put away.
+  voiceOff: {
+    from: '#cbd5e1',
+    to: '#475569',
+    art: `<path d="M18 40h12l18-15v50L30 60H18Z" fill="%" stroke="%" stroke-width="3" stroke-linejoin="round"/><path d="M62 40l22 22M84 40L62 62" stroke="#f87171" stroke-width="7" stroke-linecap="round"/>`,
+    star: [84, 16],
+  },
+
+  // The sounds of the game: a note.
+  effects: {
+    from: '#f9a8d4',
+    to: '#be185d',
+    art: `<path d="M40 70V24l36-8v46" stroke="%" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="30" cy="72" r="13" fill="%"/><circle cx="66" cy="64" r="13" fill="%"/><circle cx="26" cy="68" r="4" fill="${W}" opacity="0.6"/>`,
+    star: [88, 18],
+  },
+
+  // …put away.
+  effectsOff: {
+    from: '#cbd5e1',
+    to: '#475569',
+    art: `<path d="M40 70V24l36-8v46" stroke="%" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="30" cy="72" r="13" fill="%"/><circle cx="66" cy="64" r="13" fill="%"/><path d="M18 18l64 64" stroke="#f87171" stroke-width="7" stroke-linecap="round"/>`,
+    star: [88, 18],
+  },
+
+  // Said aloud: a bubble with the waves of a voice.
+  speech: {
+    from: '#a5b4fc',
+    to: '#4338ca',
+    art: `<path d="M20 18h60a10 10 0 0 1 10 10v32a10 10 0 0 1-10 10H46L28 86V70h-8a10 10 0 0 1-10-10V28a10 10 0 0 1 10-10Z" fill="%"/><path d="M30 38v12M43 32v24M57 36v16M70 40v8" stroke="${W}" stroke-width="6" stroke-linecap="round"/>`,
+    star: [88, 16],
+  },
+
+  // …put away.
+  speechOff: {
+    from: '#cbd5e1',
+    to: '#475569',
+    art: `<path d="M20 18h60a10 10 0 0 1 10 10v32a10 10 0 0 1-10 10H46L28 86V70h-8a10 10 0 0 1-10-10V28a10 10 0 0 1 10-10Z" fill="%"/><path d="M18 14l64 64" stroke="#f87171" stroke-width="7" stroke-linecap="round"/>`,
+    star: [88, 16],
+  },
+
+  // A choice made: a finger on it.
+  tap: {
+    from: '#fde68a',
+    to: '#d97706',
+    art: `<circle cx="42" cy="28" r="19" stroke="%" stroke-width="5" fill="none" opacity="0.7"/><path d="M36 60V28a6.5 6.5 0 0 1 13 0v22l20 5c6 1.5 9 5 8 11l-4 22H44L26 70c-4-5 3-13 10-10Z" fill="%"/>`,
+    star: [82, 18],
+  },
+
+  // A task: numbers on a card.
+  numbers: {
+    from: '#93c5fd',
+    to: '#1d4ed8',
+    art: `<rect x="12" y="18" width="76" height="64" rx="14" fill="%"/><path d="M28 38l8-5v34M28 67h16M60 40v20M50 50h20" stroke="${W}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    star: [88, 12],
+  },
+
+  // What a task is about: an open book.
+  book: {
+    from: '#86efac',
+    to: '#15803d',
+    art: `<path d="M50 28C40 20 26 18 12 20v56c14-2 28 0 38 8 10-8 24-10 38-8V20c-14-2-28 0-38 8Z" fill="%"/><path d="M50 28v56M22 36c6 0 12 1 18 4M22 50c6 0 12 1 18 4M78 36c-6 0-12 1-18 4M78 50c-6 0-12 1-18 4" stroke="${W}" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.85"/>`,
+    star: [88, 12],
+  },
+
+  // Words under the pictures.
+  letters: {
+    from: '#67e8f9',
+    to: '#0e7490',
+    art: `<rect x="10" y="22" width="80" height="56" rx="14" fill="%"/><path d="M24 64l12-30 12 30M28 54h16" stroke="${W}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="65" cy="54" r="9" stroke="${W}" stroke-width="6" fill="none"/><path d="M75 44v20" stroke="${W}" stroke-width="6" stroke-linecap="round"/>`,
+    star: [88, 14],
+  },
+
+  // …put away.
+  lettersOff: {
+    from: '#cbd5e1',
+    to: '#475569',
+    art: `<rect x="10" y="22" width="80" height="56" rx="14" fill="%"/><path d="M24 64l12-30 12 30M28 54h16" stroke="${W}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M18 14l64 72" stroke="#f87171" stroke-width="7" stroke-linecap="round"/>`,
+    star: [88, 14],
+  },
+
+  // A girl.
+  girl: {
+    from: '#f9a8d4',
+    to: '#be185d',
+    art: `<path d="M24 92c0-13 11-20 26-20s26 7 26 20Z" fill="$"/><path d="M22 46c0-21 11-32 28-32s28 11 28 32v20c0 7-9 8-12 2H34c-3 6-12 5-12-2Z" fill="%"/><circle cx="50" cy="52" r="21" fill="${SKIN}"/><path d="M28 50c1-16 10-24 22-24s21 8 22 24c-9-1-16-5-20-11-5 6-13 10-24 11Z" fill="%"/><circle cx="42" cy="55" r="2.8" fill="${FACE}"/><circle cx="58" cy="55" r="2.8" fill="${FACE}"/><path d="M43 62c4 4 10 4 14 0" stroke="${FACE}" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M62 20l12-6v14Zm0 0l-8-7v13Z" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.2" stroke-linejoin="round"/>`,
+    star: [88, 22],
+  },
+
+  // A boy.
+  boy: {
+    from: '#93c5fd',
+    to: '#1d4ed8',
+    art: `<path d="M24 92c0-13 11-20 26-20s26 7 26 20Z" fill="$"/><circle cx="29" cy="54" r="5" fill="${SKIN}"/><circle cx="71" cy="54" r="5" fill="${SKIN}"/><circle cx="50" cy="52" r="22" fill="${SKIN}"/><path d="M27 50c-4-22 6-36 24-36 8 0 12 3 14 6 8 2 12 12 8 30-2-7-5-11-9-13-8 4-20 4-28 0-5 2-8 6-9 13Z" fill="%"/><circle cx="42" cy="55" r="2.8" fill="${FACE}"/><circle cx="58" cy="55" r="2.8" fill="${FACE}"/><path d="M43 62c4 4 10 4 14 0" stroke="${FACE}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`,
+    star: [88, 22],
+  },
+
+  // Taken away: a bin.
+  trash: {
+    from: '#fca5a5',
+    to: '#b91c1c',
+    art: `<path d="M24 34h52l-5 50a8 8 0 0 1-8 7H37a8 8 0 0 1-8-7Z" fill="%"/><path d="M16 28h68M40 28v-8a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v8" stroke="%" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M42 48l2 28M58 48l-2 28" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity="0.85"/>`,
+    star: [88, 12],
   },
 };
 

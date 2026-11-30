@@ -100,4 +100,12 @@ class PlanRightsTest {
     assertEquals((int) all.get("topics") - 1, left.get("topics"));
     assertTrue((int) left.get("all") < (int) all.get("all") - 1);
   }
+
+  @Test
+  void aLineOfARightIsOnTheCardOnlyWhileThePlanHasIt() {
+    java.util.List<String> lines = java.util.List.of("Без реклами", "{if_minutes}{minutes} на день", "{if_time}Час задаєте ви", "{if_themes} Усі теми", "{if_nothing}Обіцянка");
+    assertEquals(java.util.List.of("Без реклами", "{minutes} на день"), PlanLines.shown(lines, PlanRights.defaults(PlanTier.BASIC)));
+    assertEquals(java.util.List.of("Без реклами", "Час задаєте ви", "Усі теми"), PlanLines.shown(lines, PlanRights.defaults(PlanTier.FAMILY)));
+    assertEquals(java.util.List.of("Без реклами", "{minutes} на день", "Усі теми"), PlanLines.shown(lines, edit(PlanTier.BASIC, Map.of("customThemes", true))));
+  }
 }

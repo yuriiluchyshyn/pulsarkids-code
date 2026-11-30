@@ -5,16 +5,14 @@
     "logoutBar": "Wyloguj",
     "saved": "Zapisano!",
     "save": "Zapisz zmiany",
-    "pickChild": "Wybierz dziecko powyżej albo dodaj nowe, żeby ustawić jego grę.",
     "lang": {
-      "title": "🌐 Języki",
       "hint": "Język gry, głosu i tego panelu można wybrać osobno — na przykład gra po ukraińsku, a głos po angielsku.",
       "parent": "Język panelu rodzica",
       "game": "Język gry dziecka",
       "voice": "Język głosu dla dziecka"
     },
     "profile": {
-      "title": "👤 Profil dziecka",
+      "title": "Profil dziecka",
       "openGame": "Otwórz grę dziecka",
       "openFailed": "Nie udało się otworzyć gry. Jeśli dziecko zostało dodane przed chwilą, najpierw kliknij „Zapisz zmiany”.",
       "name": "Imię",
@@ -35,7 +33,7 @@
       "cardTitle": "Profil dziecka: {name}"
     },
     "audio": {
-      "title": "🔊 Dźwięk, głos i podpisy",
+      "title": "Dźwięk, głos i podpisy",
       "hint": "Wszystkie dźwięki, podpowiedzi głosowe i podpisy w jednym miejscu.",
       "open": "Otwórz ustawienia dźwięku"
     },
@@ -43,7 +41,7 @@
       "title": "🎨 Motyw (świat)"
     },
     "rollback": {
-      "title": "🏎️ Cofanie się towarzysza",
+      "title": "Cofanie się towarzysza",
       "hint": "Gdy dziecko długo nie odpowiada, towarzysz powoli się cofa. Za każdy pełny krok wstecz w poziomie pojawia się jedno dodatkowe zadanie (najwyżej trzy)."
     },
     "tips": {
@@ -52,7 +50,7 @@
       "reset": "Pokaż ponownie"
     },
     "money": {
-      "title": "💰 Waluta w grach",
+      "title": "Waluta w grach",
       "hint": "Jakimi monetami i banknotami dziecko liczy i płaci w grach. Dopóki nic nie wybierzesz, pieniądze odpowiadają językowi gry: hrywny, dolary albo złote. Gdy wybierzesz sam(a), zmiana języka już ich nie zmieni."
     },
     "time": {
@@ -65,18 +63,20 @@
       "cooldownLabel": "Długość przerwy w minutach",
       "daily": "Limit dzienny (min)",
       "dailyLabel": "Limit dzienny w minutach",
-      "resting": "😴 Dziecko odpoczywa. Do następnej gry: {min} min {sec} s",
-      "available": "🎮 Dziecko może jeszcze grać: {min} min {sec} s",
-      "dailyLeft": "📅 Limit na dziś: zostało {min} min {sec} s",
-      "dailyLimited": "📅 Gra ogranicza tylko limit dzienny: na dziś zostało {min} min {sec} s. Odpoczynek go nie przywraca.",
-      "fullIn": "🔋 Pełne odnowienie za: {min} min {sec} s",
-      "playingNow": "(dziecko gra teraz, odnawianie zaczyna się, gdy wyjdzie z gry)",
+      "playingNow": "Dziecko gra teraz; odnawianie zacznie się, gdy wyjdzie z gry.",
       "refillFailed": "Nie udało się uzupełnić czasu. Sprawdź połączenie i spróbuj ponownie.",
       "refilled": "Czas uzupełniony!",
-      "refillButton": "Uzupełnij czas gry"
+      "refillButton": "Uzupełnij czas gry",
+      "clock": "{min} min {sec} s",
+      "barNow": "Może grać teraz",
+      "barDay": "Zostało na dziś",
+      "barRest": "Do następnej gry",
+      "barFull": "Do pełnego odnowienia",
+      "dailyOnly": "Teraz działa tylko limit dzienny: odpoczynek go nie przywraca."
     },
     "goals": {
-      "title": "🎯 Rodzinne cele",
+      "sample1": "Wspólne pieczenie ciastek",
+      "title": "Rodzinne cele",
       "hint": "Ile artefaktów (z dowolnych zadań) trzeba zebrać do wspólnego koszyka, żeby zdobyć nagrodę.",
       "add": "Dodaj cel",
       "reward": "Nagroda",
@@ -87,7 +87,7 @@
       "unnamed": "bez nazwy"
     },
     "games": {
-      "title": "🪜 Gry i kroki",
+      "title": "Gry i kroki",
       "hint": "Otwórz galaktykę: pole wyboru pokazuje grę dziecku albo ją chowa, a liczba to krok, na którym dziecko teraz jest. Gry językowe są pogrupowane — cały język można wyłączyć jednym polem.",
       "stepLabel": "Krok dla {name} (maks. {max})",
       "showLabel": "Pokazuj grę: {name}",
@@ -95,7 +95,7 @@
       "reset": "Wyzeruj wszystkie postępy"
     },
     "password": {
-      "title": "🔑 Hasło",
+      "title": "Hasło",
       "sent": "Wiadomość z linkiem została wysłana na {email}. Otwórz ją i ustaw nowe hasło. Nie widzisz jej? Sprawdź folder „Spam”.",
       "failed": "Nie udało się wysłać wiadomości. Spróbuj ponownie za minutę.",
       "hint": "Wyślemy na {email} wiadomość z linkiem do ustawienia nowego hasła.",
@@ -117,27 +117,28 @@
       "settings": "Ustawienia konta"
     },
     "group": {
-      "learning": "🎓 Nauka i gra",
-      "time": "⏳ Czas przed ekranem i odpoczynek",
-      "companion": "🎧 Towarzysz i dźwięk"
+      "learning": "Nauka i gra",
+      "time": "Czas przed ekranem i odpoczynek",
+      "companion": "Towarzysz i dźwięk"
     },
     "interfaceTips": {
-      "title": "💡 Podpowiedzi interfejsu",
+      "title": "Podpowiedzi interfejsu",
       "hint": "Wyskakujące podpowiedzi „co gdzie nacisnąć” podczas pierwszych gier. Domyślnie wyłączone. Pomoc po błędach w zadaniu działa zawsze.",
       "off": "Wyłączone",
       "on": "Pokazuj"
     },
     "access": {
+      "open": "Otwórz uprawnienia i podpowiedzi",
       "title": "Zgody i podpowiedzi",
       "mic": {
-        "title": "🎙️ Mikrofon",
+        "title": "Mikrofon",
         "hint": "Pozwala grom w czytanie na głos («Czytajek») słyszeć głos dziecka. Nagranie trafia do sprawdzenia wymowy i jest od razu usuwane — nigdzie się go nie przechowuje. Bez zgody gra poprosi dziecko, by przyszło do ciebie.",
         "off": "Zabronione",
         "on": "Dozwolone"
       }
     },
     "country": {
-      "title": "🌍 Kraj dziecka",
+      "title": "Kraj dziecka",
       "hint": "Kraj, w którym mieszka dziecko. Gry o przyrodzie i geografii najpierw pokażą jego morza, rzeki, jeziora i miejsca, a dopiero potem resztę świata. Dopóki nic nie wybierzesz, obowiązuje kraj rodziny z „Ustawień konta”.",
       "auto": "Jak u rodziny: {name}",
       "none": "Jak u rodziny (jeszcze nie podano)"
@@ -152,12 +153,12 @@
       "failed": "Ten kod nie zadziałał: jest nieaktywny lub wykorzystany albo konto ma już kod promocyjny."
     },
     "mail": {
-      "title": "✉️ Powiadomienia",
+      "title": "Powiadomienia",
       "hint": "Cotygodniowy raport o postępach dzieci i nowości Pulsar Kids — co wysyłać na Twoją skrzynkę.",
       "open": "Ustawienia powiadomień"
     },
     "familyCountry": {
-      "title": "🌍 Kraj rodziny",
+      "title": "Kraj rodziny",
       "hint": "Kraj, w którym mieszkacie. Gry wcześniej pokazują jego „swoje” morza, rzeki i miejsca — każdemu dziecku, któremu w panelu nie wybrano innego kraju.",
       "none": "Nie podano"
     },

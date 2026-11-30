@@ -1,3 +1,4 @@
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useLang, useT } from '@/core/translator';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useEffect, useRef, useState } from 'react';
@@ -9,9 +10,9 @@ import { endDemo, useDemo } from '@/core/app/demo';
 import { themeOf } from '@/core/theme/localTheme';
 import { useSound } from '@/core/audio/useSound';
 import { Button } from '@/components/ui/Button';
+import { GenderIcon } from '@/components/ui/GenderIcon';
 import styles from './ChildSelectPage.module.css';
 
-const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 const PIN_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
 
 /**
@@ -147,7 +148,7 @@ export function ChildSelectPage() {
           </span>
           <h1 className={styles.emptyTitle}>{t('who.empty')}</h1>
           <p className="muted">{t('who.emptyHint')}</p>
-          <Button size="lg" icon="⚙️" onClick={() => navigate('/parent')}>
+          <Button size="lg" icon={<FeatureIcon id="settings" />} onClick={() => navigate('/parent')}>
             {t('who.openParents')}
           </Button>
           {logoutButton}
@@ -171,14 +172,12 @@ export function ChildSelectPage() {
               whileTap={{ scale: 0.94 }}
               onClick={() => enter(c.id)}
             >
-              <span className={`${styles.cardAvatar} emoji`} aria-hidden>
-                {AVATAR[c.profile.gender] ?? AVATAR.girl}
-              </span>
+              <GenderIcon gender={c.profile.gender} className={styles.cardAvatar} />
               <span className={styles.cardName}>{c.profile.name}</span>
               {c.profile.nickname && <span className={styles.cardNick}>@{c.profile.nickname}</span>}
               {c.profile.pin && (
                 <span className={styles.cardLock} aria-hidden>
-                  🔒
+                  <FeatureIcon id="lock" />
                 </span>
               )}
             </motion.button>
@@ -208,9 +207,7 @@ export function ChildSelectPage() {
               exit={{ y: 40, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <span className={`${styles.pinAvatar} emoji`} aria-hidden>
-                {AVATAR[selected.profile.gender] ?? AVATAR.girl}
-              </span>
+              <GenderIcon gender={selected.profile.gender} className={styles.pinAvatar} />
               <p className={styles.pinName}>{t('who.hello', { name: selected.profile.name })}</p>
               <p className="muted">{t('who.enterCode')}</p>
 

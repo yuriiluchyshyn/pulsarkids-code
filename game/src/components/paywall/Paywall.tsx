@@ -13,6 +13,7 @@ import { VeilWait } from '@/components/busy/VeilWait';
 import { Spinner } from '@/components/ui/Spinner';
 import { CheckoutStep, preloadStripe } from './CheckoutStep';
 import { ChangePlanDialog } from './ChangePlanDialog';
+import { MoveDownDialog } from './MoveDownDialog';
 import { Dialog } from './Dialog';
 import { viewOf } from './planView';
 import { PlanCards } from './PlanCards';
@@ -75,6 +76,8 @@ export function Paywall() {
   const free = catalog ? freePlan(catalog) : undefined;
   const freeName = free ? planName(free, lang) : '';
   const freeMinutes = free?.facts.dailyMinutes ?? 15;
+  /** Family chose Basic: asked first, with the day, the price and the children. */
+  const [movingDown, setMovingDown] = useState(false);
   /** The plan being paid for. */
   const bought = catalog ? paidPlan(catalog, view?.plan) : undefined;
   /** «Done»: a small window with no title bar — what happened and one button. */
@@ -84,13 +87,6 @@ export function Paywall() {
   /** The account has Family: the window is «Змінити план». */
   const holder = state?.access === 'family' || state?.access === 'basic';
 
-  const onFree = () => {
-    if (holder) {
-      // Down to Basic goes the way of giving Family up: why, what changes, an offer to stay, the children.
-      close();
-      setGiveUp('down');
-    } else void chooseFree();
-  };
   const onPaid = (plan: PaidTier) => {
     if (!view || !catalog) return;
     track(AnalyticsEvent.PlanChoose, { [AnalyticsParam.Plan]: plan, [AnalyticsParam.Period]: view.period });
@@ -197,8 +193,9 @@ export function Paywall() {
                       currentPeriod={state?.plan?.period ?? null}
                       busy={busy}
                       onView={(next) => update({ view: next })}
-                      onFree={onFree}
+                      onFree={() => void chooseFree()}
                       onPaid={onPaid}
+                      onDown={() => setMovingDown(true)}
                       footer={
                         reminder ? (
                           <label className={styles.never}>
@@ -260,7 +257,17 @@ export function Paywall() {
         </div>
       </Dialog>
     )}
-    {giveUp && <ChangePlanDialog start={giveUp} onClose={() => setGiveUp(null)} />}
+    {paywall && movingDown && view && (
+      <MoveDownDialog
+        period={view.period}
+        onClose={() => setMovingDown(false)}
+        onDone={() => {
+          setMovingDown(false);
+          close();
+        }}
+      />
+    )}
+    {giveUp && <ChangePlanDialog onClose={() => setGiveUp(false)} />}
     </>,
     document.body,
   );

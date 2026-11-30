@@ -62,6 +62,7 @@ public final class Fields {
   /** A Family set to end with its period: what comes after it (`free` / `none`). */
   public static final String AFTER_CANCEL = "afterCancel";
   /** The ids of the children deleted when a Family set to end on its way to Basic ends. */
+  public static final String CHANGE = "change";
   public static final String CHILDREN_TO_REMOVE = "childrenToRemove";
   /** When a Family began (ISO). */
   public static final String STARTED_AT = "startedAt";
@@ -256,6 +257,7 @@ public final class Fields {
   public static final String PARENT_LANG = "parentLang";
   /** The account's «never show the first child's wizard again». */
   public static final String CHILD_WIZARD_OFF = "childWizardOff";
+  public static final String PLAN_NAME = "planName";
   public static final String PLAN_OFFER_OFF = "planOfferOff";
   /** How many times the parent has signed in (`wk_parents.logins`) — the cabinet's windows wait for the second. */
   public static final String LOGINS = "logins";

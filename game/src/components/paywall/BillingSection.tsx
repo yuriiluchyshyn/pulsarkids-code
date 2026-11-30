@@ -7,7 +7,7 @@ import { useLang, useT } from '@/core/translator';
 import { PlanBadge, type PlanTone } from './PlanBadge';
 import { factLines } from './factLines';
 import { PlanNotices, paymentNotices, type PlanNotice } from './planNotices';
-import { endingNote, endOf } from './endingNote';
+import { endingNote, endOf, movingNote } from './endingNote';
 import { paidTierOf } from './planView';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import pStyles from '@/components/parent/Parent.module.css';
@@ -40,7 +40,8 @@ export function BillingSection() {
   const tier = paidTierOf(state.access) ?? 'family';
   const date = (iso: string | null | undefined) => (iso ? new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(iso)) : '');
   const money = (minor: number, currency: string) => formatPrice(minor, currency, lang);
-  const per = (period: string | null | undefined) => t(period === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth');
+  /** «49,99 $ / рік»: the price and its period on one line. */
+  const slash = (period: string | null | undefined) => t(period === 'year' ? 'billing.paywall.slashYear' : 'billing.paywall.slashMonth');
   const plan = state.plan;
   const manage = () => navigate('/parent/subscription');
   const choose = () => open({ reason: 'upgrade', step: 'plans', view: null });
@@ -80,6 +81,7 @@ export function BillingSection() {
   // Set to end with its period: red, «Очікує скасування», and the day it ends.
   const tone: PlanTone = plan.cancelAtPeriodEnd || overdue ? 'alert' : 'paid';
   const ends = endOf(plan);
+  const nextPlan = plan.change && catalog ? paidPlan(catalog, plan.change.tier) : undefined;
   const status = t(plan.cancelAtPeriodEnd ? 'billing.now.status.cancelled' : overdue ? 'billing.now.status.pastDue' : trial ? 'billing.now.status.trial' : 'billing.now.status.active');
   const total = catalog && plan.region && plan.period ? totalOf(catalog, { region: plan.region, period: plan.period, children: plan.children ?? 1, plan: tier }) : null;
   const extra = catalog && plan.children ? Math.max(0, plan.children - childrenIncluded(catalog, tier)) : 0;
@@ -87,11 +89,13 @@ export function BillingSection() {
   // The plan's own settings; what changes with time (trial, payments, discounts, the end) is in the notices under them.
   const facts: [string, string][] = [];
   if (plan.children) facts.push([t('billing.now.kids'), factLines(t('billing.kids', { count: plan.children }))]);
-  if (total) facts.push([t('billing.now.price'), factLines(money(total.amount, total.currency), per(plan.period))]);
-  if (extra > 0 && total?.extra) facts.push([t('billing.now.extraKids'), factLines(`${extra} × ${money(total.extra.amount, total.extra.currency)}`, per(plan.period))]);
+  if (total) facts.push([t('billing.now.price'), factLines(`${money(total.amount, total.currency)} ${slash(plan.period)}`)]);
+  if (extra > 0 && total?.extra) facts.push([t('billing.now.extraKids'), factLines(`${extra} × ${money(total.extra.amount, total.extra.currency)} ${slash(plan.period)}`)]);
 
   const notices: PlanNotice[] = plan.cancelAtPeriodEnd
     ? [{ kind: 'alert', text: endingNote(t, plan, { paidName: ownName, freeName, date: date(ends), nameOf: (id) => kids.find((c) => c.id === id)?.profile.name ?? null }) }]
+    : plan.change
+      ? [{ kind: 'price', text: movingNote(t, plan.change, { paidName: ownName, nextName: nextPlan ? planName(nextPlan, lang) : '', date: date(plan.change.at), nameOf: (id) => kids.find((c) => c.id === id)?.profile.name ?? null }) }]
     : overdue
       ? [{ kind: 'alert', text: t('billing.section.pastDue', { name: ownName }) }]
       : paymentNotices(t, plan, lang);
@@ -117,13 +121,11 @@ function PlanTile({ tone, name, status, note, facts, notices, children }: {
   notices?: PlanNotice[];
   children?: React.ReactNode;
 }) {
-  const t = useT();
   return (
     <div className={`${pStyles.accountPlan} ${styles.planTile}`} data-tone={tone}>
       <div className={styles.planNowHead}>
         <PlanBadge tone={tone} className={styles.planTileIcon} />
         <div className={styles.planNowTitle}>
-          <span className={styles.planNowLabel}>{t('billing.manage.current')}</span>
           <h4>{name}</h4>
         </div>
         <span className={`${styles.planNowStatus} ${styles.planTileStatus}`}>{status}</span>

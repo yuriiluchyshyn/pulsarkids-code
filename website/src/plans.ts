@@ -13,7 +13,7 @@
  */
 
 import { spaceLoaderHtml } from '@pulsar/brand/space-loader';
-import { MAX_CHILDREN, PERIODS, baseOf, cardFeatures, childrenIncluded, extraOf, featureParts, formatPrice, freePlan, gamesOf, introOf, isChildrenLine, lowestBeforeOf, paidPlan, viewFor, periodsOf, sharedFeatures, yearBadge, type Catalog, type CatalogPlan, type FeatureCounts, type View } from '@pulsar/plans';
+import { MAX_CHILDREN, PERIODS, baseOf, cardFeatures, childrenIncluded, extraOf, featureParts, formatPrice, freePlan, gamesOf, introOf, isChildrenLine, lowestBeforeOf, paidPlan, viewFor, periodsOf, taxWord, yearBadge, type Catalog, type CatalogPlan, type FeatureCounts, type View } from '@pulsar/plans';
 import COUNTS from '@pulsar/catalog/counts' with { type: 'json' };
 
 // The plans' data and sums are shared with the game's paywall (`@pulsar/plans`); here they are only drawn.
@@ -44,6 +44,8 @@ export const featureCounts = (words: Words, lang: string) => (plan: CatalogPlan)
   const of = gamesOf(plan, lang, COUNTS[lang as keyof typeof COUNTS] ?? COUNTS.en);
   const games = counted(words, 'games', of.open, lang);
   return {
+    kids: counted(words, 'children', plan.facts.childrenIncluded ?? 1, lang),
+    minutes: counted(words, 'minutes', plan.facts.dailyMinutes ?? 0, lang),
     games,
     open_games: of.open < of.all ? say(words, 'gamesSome', { shown: games, all: of.all }) : say(words, 'gamesAll', { shown: games }),
     topics: counted(words, 'topics', of.topics, lang),
@@ -66,6 +68,11 @@ export function factsOf(catalog: Catalog, words: Words, lang: string): Record<st
 /** A block whose content changes with a choice: drawn anew, it fades in (`.swap` in pricing.css) when `animate`. */
 const swap = (animate: boolean): string => (animate ? ' swap' : '');
 
+/** A price in its own frame: the sum big, beside it two small lines — what it is for, and what is really paid. `side` and `real` are HTML. */
+function priceBox(big: string, side: string, real = '', note = '', animate = false, per = ''): string {
+  return `<div class="price-block${swap(animate)}"><p class="price"><b>${esc(big)}</b>${per ? ` <span class="price-per">${esc(per)}</span>` : ''} <span class="price-side"><span>${side}</span>${real ? `<span class="price-real">${real}</span>` : ''}</span></p>${note ? `<p class="price-note">${note}</p>` : ''}</div>`;
+}
+
 function planCard(plan: CatalogPlan, catalog: Catalog, chosen: View, lang: string, words: Words, facts: Record<string, string>, animate: boolean, picked: Picked): string {
   const paid = plan.kind === 'paid';
   // Basic is seen for the same period and region, with its own children.
@@ -77,75 +84,57 @@ function planCard(plan: CatalogPlan, catalog: Catalog, chosen: View, lang: strin
   const lines: string[] = [`<article class="card plan${pro ? ' plan-pro' : ''}${pick === picked ? ' plan-on' : ''}" data-plan="${esc(plan.id)}" data-pick="${pick}">`];
   // What a narrow screen shows of the chosen plan alone: the tagline, the trial, the children, the lines.
   const folded: string[] = [];
-  // The name and the badge on one line, and the mark of the chosen plan.
-  const badge = plan.badge[lang];
-  lines.push(`<div class="plan-head"><h2>${esc(plan.name[lang] ?? plan.name.en ?? plan.id)}</h2>${badge ? `<span class="plan-badge">${esc(badge)}</span>` : ''}<input type="radio" name="plan" value="${pick}"${pick === picked ? ' checked' : ''} aria-label="${esc(plan.name[lang] ?? plan.name.en ?? plan.id)}"></div>`);
+  // The name, the trial beside it, and the mark of the chosen plan.
+  const name = esc(plan.name[lang] ?? plan.name.en ?? plan.id);
+  const trial = pro && facts.days && plan.facts.trialDays ? `<span class="trial-banner">${esc(say(words, 'freeDays', facts))}</span>` : '';
+  lines.push(`<div class="plan-head"><h2>${name}</h2>${trial}<input type="radio" name="plan" value="${pick}"${pick === picked ? ' checked' : ''} aria-label="${name}"></div>`);
   // What a child beyond those included costs, said in the line of «what is included» that speaks of the children.
   let childrenNote = '';
   const tagline = plan.tagline[lang];
-  if (tagline) lines.push(`<p class="plan-for">${esc(tagline)}</p>`);
+  lines.push(`<p class="plan-for">${esc(tagline ?? '')}</p>`);
 
   if (!paid) {
-    lines.push(`<div class="price-block"><p class="price"><b>${esc(formatPrice(0, currency, lang))}</b> <span>${esc(say(words, 'forever'))}</span></p></div>`);
+    lines.push(priceBox(formatPrice(0, currency, lang), esc(say(words, 'forever'))));
   } else {
-    // The trial, said big: the first thing a parent should see on the paid card.
-    if (facts.days && plan.facts.trialDays) lines.push(`<p class="trial-banner">${esc(say(words, 'freeDays', facts))}</p>`);
-    // The big price is the plan's own; the children beyond those included are said apart, never added into it.
+    // The big price is the plan's own; the children beyond those included are said beside their number, never added into it.
     const total = baseOf(catalog, view);
     if (total) {
-      const block: string[] = [`<div class="price-block${swap(animate)}">`];
-      if (view.period === 'year') {
-        // Three prices, in the middle: the month as the monthly plan would charge it (crossed out), the month the year comes to
-        // (the big one), and — small, under them — what is really paid, once a year.
-        // On promotion (Black Friday) the first year has its own discount: the year is paid less once, then as always.
-        const monthly = baseOf(catalog, { ...view, period: 'month' });
-        const full = monthly ? monthly.amount * 12 : 0;
-        const intro = introOf(catalog, view);
-        const paidNow = intro ? intro.amount : total.amount;
-        const saving = full > paidNow ? Math.round((1 - paidNow / full) * 100) : 0;
-        block.push(`<p class="price-plan">${esc(say(words, 'yearPlan'))}${saving ? ` <span class="save-pill">${esc(say(words, 'save', { percent: saving }))}</span>` : ''}</p>`);
-        block.push(`<p class="price">${saving && monthly ? `<s>${esc(formatPrice(monthly.amount, total.currency, lang))}</s> ` : ''}<b>${esc(formatPrice(Math.round(paidNow / 12), total.currency, lang))}</b> <span>${esc(say(words, 'perMonth'))}</span></p>`);
-        block.push(
-          intro
-            ? `<p class="price-note price-real">${esc(formatPrice(intro.amount, intro.currency, lang))} ${esc(say(words, 'introYearFirst'))} · ${esc(say(words, 'introYearThen', { price: formatPrice(total.amount, total.currency, lang) }))}</p>`
-            : `<p class="price-note price-real">${esc(formatPrice(total.amount, total.currency, lang))} ${esc(say(words, 'perYear'))}</p>`,
-        );
-      } else {
-        // The start discount (a Stripe coupon) is what is paid first, so it is the big price; the usual month small beneath
-        //.
-        const intro = introOf(catalog, view);
-        block.push(`<p class="price-plan">${esc(say(words, 'monthPlan'))}${intro ? ` <span class="save-pill">${esc(say(words, 'save', { percent: intro.percent }))}</span>` : ''}</p>`);
-        if (intro) {
-          block.push(`<p class="price price-intro"><s>${esc(formatPrice(total.amount, total.currency, lang))}</s> <b>${esc(formatPrice(intro.amount, intro.currency, lang))}</b> <span>${esc(say(words, 'introFirst'))}</span></p>`);
-          block.push(`<p class="price-note price-real">${esc(say(words, 'introThen', { price: formatPrice(total.amount, total.currency, lang) }))}</p>`);
-        } else {
-          block.push(`<p class="price"><b>${esc(formatPrice(total.amount, total.currency, lang))}</b> <span>${esc(say(words, 'perMonth'))}</span></p>`);
-        }
-      }
+      const intro = introOf(catalog, view);
+      const tax = taxWord(total);
+      const money = (amount: number) => esc(formatPrice(amount, total.currency, lang));
+      const pill = (percent: number) => (percent ? ` <span class="save-pill">${esc(say(words, 'save', { percent }))}</span>` : '');
+      const withTax = tax ? `, ${esc(say(words, tax === 'vat' ? 'withVat' : 'withTax'))}` : '';
       // EU «Omnibus»: a season's price says the lowest price of the 30 days before it.
       const lowest = lowestBeforeOf(catalog, view);
-      if (lowest) block.push(`<p class="price-note">${esc(say(words, 'lowest30', { price: formatPrice(lowest.amount, lowest.currency, lang) }))}</p>`);
-      // «+ …» for the children chosen beyond those included — beside the plan's price, not in it.
-      const more = extraOf(catalog, view);
-      if (more) {
-        const kids = esc(say(words, 'extraSum', { children: counted(words, 'children', more.count, lang) }));
-        const sum = view.period === 'year'
-          ? `<b>+${esc(formatPrice(Math.round(more.amount / 12), more.currency, lang))}</b> ${esc(say(words, 'perMonth'))} <small>(${esc(formatPrice(more.amount, more.currency, lang))} ${esc(say(words, 'perYear'))})</small>`
-          : `<b>+${esc(formatPrice(more.amount, more.currency, lang))}</b> ${esc(say(words, 'perMonth'))}`;
-        block.push(`<p class="price-more">${kids} ${sum}</p>`);
+      const note = lowest ? esc(say(words, 'lowest30', { price: formatPrice(lowest.amount, lowest.currency, lang) })) : '';
+      if (view.period === 'year') {
+        // The month the year comes to (the big one); beside it twelve months of the monthly plan (crossed out) and what is really
+        // paid, once a year. On promotion (Black Friday) the first year has its own discount, then it is as always.
+        const monthly = baseOf(catalog, { ...view, period: 'month' });
+        const full = monthly ? monthly.amount * 12 : 0;
+        const paidNow = intro ? intro.amount : total.amount;
+        const saving = full > paidNow ? Math.round((1 - paidNow / full) * 100) : 0;
+        const real = intro
+          ? `${money(intro.amount)} ${esc(say(words, 'introYearFirst'))} · ${esc(say(words, 'introYearThen', { price: formatPrice(total.amount, total.currency, lang) }))}`
+          : `${money(total.amount)} ${esc(say(words, 'perYear'))}`;
+        lines.push(priceBox(formatPrice(Math.round(paidNow / 12), total.currency, lang), `${saving && monthly ? `<s>${money(full)}</s>` : ''}${pill(saving)}`, real + withTax, note, animate, say(words, 'perMonth')));
+      } else if (intro) {
+        // The start discount (a Stripe coupon) is what is paid first, so it is the big price; the usual month beside it.
+        lines.push(priceBox(formatPrice(intro.amount, intro.currency, lang), `${esc(say(words, 'introFirst'))}${pill(intro.percent)}`, esc(say(words, 'introThen', { price: formatPrice(total.amount, total.currency, lang) })) + withTax, note, animate));
+      } else {
+        lines.push(priceBox(formatPrice(total.amount, total.currency, lang), tax ? esc(say(words, tax === 'vat' ? 'withVat' : 'withTax')) : '', '', note, animate, say(words, 'perMonth')));
       }
-      if (!total.taxIncluded) block.push(`<p class="price-note">${esc(say(words, 'taxExtra'))}</p>`);
-      block.push('</div>');
-      lines.push(block.join(''));
       // How many children: from those the plan includes up; every one beyond is a slot of its own.
       if (total.extra) {
         const least = childrenIncluded(catalog);
         const extra = total.extra;
-        childrenNote = view.period === 'year'
-          ? ` — +${formatPrice(Math.round(extra.amount / 12), extra.currency, lang)} ${say(words, 'perMonth')} (${formatPrice(extra.amount, extra.currency, lang)} ${say(words, 'perYear')})`
-          : ` — +${formatPrice(extra.amount, extra.currency, lang)} ${say(words, 'perMonth')}`;
+        const per = esc(say(words, view.period === 'year' ? 'perYear' : 'perMonth'));
+        childrenNote = ` — +${formatPrice(extra.amount, extra.currency, lang)} ${say(words, view.period === 'year' ? 'perYear' : 'perMonth')}`;
+        // What the children beyond those included cost stands under the label, always one line: nothing moves when one is added.
+        const more = extraOf(catalog, view);
+        const status = more ? `${esc(say(words, 'extraSum', { children: counted(words, 'children', more.count, lang) }))} <b>${esc(formatPrice(more.amount, more.currency, lang))}</b> ${per}` : esc(say(words, 'childrenIn'));
         folded.push(
-          `<div class="children-pick"><span class="children-label">${esc(say(words, 'children'))}</span>`,
+          `<div class="children-pick"><span class="children-label">${esc(say(words, 'children'))}<small>${status}</small></span>`,
           `<div class="stepper"><button type="button" data-children="-1" aria-label="${esc(say(words, 'fewer'))}"${view.children <= least ? ' disabled' : ''}>−</button>`,
           `<output aria-live="polite">${view.children}</output>`,
           `<button type="button" data-children="1" aria-label="${esc(say(words, 'more'))}"${view.children >= MAX_CHILDREN ? ' disabled' : ''}>+</button></div></div>`,
@@ -155,17 +144,16 @@ function planCard(plan: CatalogPlan, catalog: Catalog, chosen: View, lang: strin
   }
 
   lines.push('<div class="plan-more">', ...folded);
-  // «Everything in Basic, plus:» for Family, without the lines Basic already says and those every plan has (said above the
-  // cards) — each line its title bold and its detail beneath (`@pulsar/plans`, the same as the game's paywall).
+  // «Everything in Basic, plus:» for Family, without the lines Basic already says — each line its title bold and its detail beneath (`@pulsar/plans`, the same as the game's paywall).
   const base = pro ? (paidPlan(catalog, 'basic') ?? freePlan(catalog)) : paid ? freePlan(catalog) : undefined;
   const counts = featureCounts(words, lang);
-  const { lines: features, plus } = cardFeatures(plan, lang, base, sharedFeatures(catalog.plans, lang, counts), counts);
+  const { lines: features, plus } = cardFeatures(plan, lang, base, counts);
   if (features.length > 0) {
-    const noted = childrenNote ? features.findIndex((line) => isChildrenLine(line, childrenIncluded(catalog))) : -1;
+    const noted = childrenNote ? features.findIndex(({ line }) => isChildrenLine(line, childrenIncluded(catalog))) : -1;
     const heading = base && plus ? say(words, 'plus', { name: base.name[lang] ?? base.name.en ?? base.id }) : say(words, 'includes');
-    const items = features.map((line, i) => {
+    const items = features.map(({ line, main }, i) => {
       const [title, detail] = featureParts(i === noted ? line + childrenNote : line);
-      return `<li><b>${esc(title)}</b>${detail ? `<span>${esc(detail)}</span>` : ''}</li>`;
+      return `<li${main ? ' class="plan-feature-main"' : ''}><b>${esc(title)}</b>${detail ? `<span>${esc(detail)}</span>` : ''}</li>`;
     });
     lines.push(`<p class="plan-features-head">${esc(heading)}</p><ul class="plan-features${base && plus ? ' plan-features-plus' : ''}">${items.join('')}</ul>`);
   }
@@ -180,13 +168,6 @@ const pickOf = (plan: CatalogPlan): Picked => (plan.kind === 'free' ? 'free' : p
 
 /** What is chosen first: Family, else the last plan shown. */
 export const firstPicked = (catalog: Catalog): Picked => (paidPlan(catalog) ? 'paid' : pickOf(catalog.plans[catalog.plans.length - 1]));
-
-/** What every plan has, above the cards. */
-function renderShared(catalog: Catalog, lang: string, words: Words): string {
-  const shared = sharedFeatures(catalog.plans, lang, featureCounts(words, lang));
-  if (shared.length === 0) return '';
-  return `<div class="plans-shared"><b>${esc(say(words, 'everyPlan'))}</b>${shared.map((line) => `<span>${esc(featureParts(line)[0])}</span>`).join('')}</div>`;
-}
 
 /** The one button under the cards: on with the chosen plan. */
 export function renderGo(catalog: Catalog, lang: string, words: Words, picked: Picked): string {
@@ -222,7 +203,7 @@ export function renderPeriods(catalog: Catalog, view: View, words: Words): strin
 }
 
 /**
- * The plans: what every plan has, the switch of the period, the cards with the visitor's
+ * The plans: the switch of the period, the cards with the visitor's
  * region's prices and the children chosen, and one button — on with the chosen plan. Without a catalogue (Stripe or the
  * API out of reach) — a line saying the prices could not be loaded.
  */
@@ -234,7 +215,7 @@ export function renderPlans(catalog: Catalog | null, view: View | null, lang: st
       : `<p class="lead plans-state" data-plans-state>${esc(say(words, 'unavailable'))}</p>`;
   }
   // A form of its own: the page's plans and the window's are two groups of radios.
-  return `<form class="plans-form" data-plans-form>${renderShared(catalog, lang, words)}${renderPeriods(catalog, view, words)}<div data-grid>${renderGrid(catalog, view, lang, words, false, picked)}</div><div class="plans-go" data-go>${renderGo(catalog, lang, words, picked)}</div></form>`;
+  return `<form class="plans-form" data-plans-form>${renderPeriods(catalog, view, words)}<div data-grid>${renderGrid(catalog, view, lang, words, false, picked)}</div><div class="plans-go" data-go>${renderGo(catalog, lang, words, picked)}</div></form>`;
 }
 
 /** The structured data of the page: the page and each plan as a `Product` with an `Offer` per price. */

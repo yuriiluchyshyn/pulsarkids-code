@@ -7,7 +7,7 @@ import { SpeechPage } from './SpeechPage';
 import { AvailabilityPage } from './AvailabilityPage';
 import { PlansPage } from './PlansPage';
 import { ShowcaseStyle } from './ShowcasePage';
-import { PageHead, TabbedSection, type TabLink } from './PageHead';
+import { PageHead } from './PageHead';
 import { SaveBar } from './SaveBar';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
 import styles from './Admin.module.css';
@@ -287,28 +287,19 @@ function MainSettings({ adminKey }: { adminKey: string }) {
   );
 }
 
-const TABS: TabLink[] = [
-  { to: '/admin/settings', icon: 'gear', label: 'Основне' },
-  { to: '/admin/settings/speech', icon: 'speech', label: 'Google Speech' },
-  { to: '/admin/settings/availability', icon: 'globe', label: 'Доступність' },
-  { to: '/admin/settings/plans', icon: 'plans', label: 'Плани та вітрина' },
-];
-
 /**
- * `/admin/settings/*` — everything the owner sets for the whole product, a tab
+ * `/admin/settings/*` — everything the owner sets for the whole product, a page
  * each: the main settings (paying, the look, Stripe), the Google Speech keys, what is offered where, the plans and the showcase
  * (what each period of Family offers, and the campaigns that switch it by time).
  */
 export function SettingsPage({ adminKey }: { adminKey: string }) {
   return (
-    <TabbedSection label="Налаштування" tabs={TABS}>
-      <Routes>
-        <Route index element={<MainSettings adminKey={adminKey} />} />
-        <Route path="speech" element={<SpeechPage adminKey={adminKey} />} />
-        <Route path="availability" element={<AvailabilityPage adminKey={adminKey} />} />
-        <Route path="plans" element={<PlansPage adminKey={adminKey} />} />
-        <Route path="showcase" element={<Navigate to="/admin/settings/plans" replace />} />
-      </Routes>
-    </TabbedSection>
+    <Routes>
+      <Route index element={<MainSettings adminKey={adminKey} />} />
+      <Route path="speech" element={<SpeechPage adminKey={adminKey} />} />
+      <Route path="availability" element={<AvailabilityPage adminKey={adminKey} />} />
+      <Route path="plans" element={<PlansPage adminKey={adminKey} />} />
+      <Route path="showcase" element={<Navigate to="/admin/settings/plans" replace />} />
+    </Routes>
   );
 }

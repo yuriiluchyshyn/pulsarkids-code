@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-30 16:26 | `e0bdb1d08098` | +1: `architecture/game-code-implementation/cabinet-ui.md`; змінено 8: `architecture/api-code-implementation/billing.md`, `architecture/code-guide/conventions.md`, `specs/features/plan-change.feature`, `specs/features/subscription-cancel.feature`, `specs/features/games/history_250_upgrade.feature` та ще 3 | ✓ 2026-11-30 16:30 |
+| 2026-11-30 14:57 | `b52d1181d700` | +1: `specs/features/plan-change.feature`; змінено 6: `architecture/plans.md`, `architecture/code-guide/conventions.md`, `architecture/code-guide/pricing-and-stripe.md`, `specs/features/locked-games.feature`, `test-cases/parents/login-language.md` та ще 1 | ✓ 2026-11-30 15:00 |
+| 2026-11-30 12:27 | `48dd91924b21` | змінено 4: `architecture/plans.md`, `architecture/code-guide/admin-area.md`, `architecture/code-guide/pricing-and-stripe.md`, `test-cases/parents/plans.md` | ✓ 2026-11-30 12:35 |
 | 2026-11-30 11:16 | `a46505f30a97` | змінено 5: `architecture/plans.md`, `architecture/code-guide/admin-area.md`, `architecture/code-guide/pricing-and-stripe.md`, `specs/features/plan-offer.feature`, `test-cases/parents/plans.md` | ✓ 2026-11-30 11:18 |
 | 2026-11-30 10:05 | `f44a14f6dbc7` | +1: `specs/features/plan-offer.feature`; змінено 4: `architecture/plans.md`, `architecture/website-code-implementation/analytics.md`, `architecture/code-guide/pricing-and-stripe.md`, `test-cases/parents/plans.md` | ✓ 2026-11-30 10:07 |
 | 2026-11-30 09:27 | `f5b0cee44641` | змінено 4: `architecture/showcase-themes-and-offers.md`, `architecture/code-guide/admin-area.md`, `test-cases/parents/plans.md`, `test-cases/parents/showcase-offers.md` | ✓ 2026-11-30 09:29 |

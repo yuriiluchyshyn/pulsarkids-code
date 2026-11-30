@@ -39,6 +39,7 @@ import com.stripe.model.PromotionCode;
 import com.stripe.model.SetupIntent;
 import com.stripe.model.Subscription;
 import com.stripe.model.SubscriptionItem;
+import com.stripe.model.SubscriptionSchedule;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.CustomerListParams;
@@ -58,6 +59,8 @@ import com.stripe.param.SubscriptionCancelParams;
 import com.stripe.param.SubscriptionCreateParams;
 import com.stripe.param.SubscriptionListParams;
 import com.stripe.param.SubscriptionRetrieveParams;
+import com.stripe.param.SubscriptionScheduleCreateParams;
+import com.stripe.param.SubscriptionScheduleUpdateParams;
 import com.stripe.param.SubscriptionUpdateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import java.time.Instant;
@@ -107,6 +110,12 @@ public class SubscriptionService implements PlanPerks {
   static final String META_AFTER_CANCEL = "after_cancel";
   /** On a Family set to end on its way to Basic: the ids of the children Basic has no room for, deleted when it ends. */
   static final String META_REMOVE_CHILDREN = "remove_children";
+  /**
+   * On the phase of a schedule that begins when a family goes down to a lower plan (`moveDown`), so on the subscription
+   * from that day on: which plan it is, and the ids of the children deleted then.
+   */
+  static final String META_MOVED = "moved_plan";
+  static final String META_MOVED_REMOVE = "moved_remove_children";
   /** What Stripe keeps of what a family wrote when cancelling. */
   private static final int COMMENT_MAX = 500;
   /** The coupon of the founders: Family for nothing, for ever. */
@@ -131,6 +140,9 @@ public class SubscriptionService implements PlanPerks {
   private static final String EXPAND_DISCOUNT_COUPON = "data.discounts.source.coupon";
   private static final String EXPAND_DISCOUNT_CODE = "data.discounts.promotion_code";
   private static final String EXPAND_ONE_DISCOUNT_COUPON = "discounts.source.coupon";
+  private static final String EXPAND_SCHEDULE = "data.schedule";
+  private static final String SCHEDULE_ACTIVE = "active";
+  private static final String SCHEDULE_NOT_STARTED = "not_started";
   private static final String INTEGRATION = "pulsar_family_";
   private static final String EXPAND_LATEST_INVOICE = "latest_invoice";
   /** How long the moment a quote was worked out at may be used for the charge. */
@@ -168,9 +180,9 @@ public class SubscriptionService implements PlanPerks {
   public record Plan(BillingMode mode, String customerId, String subscriptionId, Access access, String planId, String period, String region,
       Integer children, String status, Instant trialEnd, Instant periodEnd, boolean cancelAtPeriodEnd, GiftSource gift, String giftCode,
       boolean retentionTaken, AfterCancel afterCancel, List<String> childrenToRemove, Instant startedAt, Instant giftUntil, boolean byOwner,
-      Discounted discount) {
+      Discounted discount, NextPlan next) {
     static Plan none(BillingMode mode, String customerId, boolean hadOne) {
-      return new Plan(mode, customerId, null, hadOne ? Access.FREE : Access.NONE, null, null, null, null, null, null, null, false, null, null, false, null, List.of(), null, null, false, null);
+      return new Plan(mode, customerId, null, hadOne ? Access.FREE : Access.NONE, null, null, null, null, null, null, null, false, null, null, false, null, List.of(), null, null, false, null, null);
     }
     /** A plan over the free one: Basic, Family or Max. */
     boolean held() {
@@ -182,6 +194,9 @@ public class SubscriptionService implements PlanPerks {
       return access == Access.BASIC || access == Access.FAMILY;
     }
   }
+
+  /** The lower plan a family goes down to when its paid period (or its trial) ends, and the children deleted that day. */
+  public record NextPlan(PlanTier tier, String planId, String period, Instant at, List<String> childrenToRemove) {}
 
   private record Kept(Plan plan, long at) {}
 
@@ -308,6 +323,7 @@ public class SubscriptionService implements PlanPerks {
         .setLimit(SUBSCRIPTIONS_READ)
         .addExpand(EXPAND_DISCOUNT_COUPON)
         .addExpand(EXPAND_DISCOUNT_CODE)
+        .addExpand(EXPAND_SCHEDULE)
         .build()).getData();
     Plan plan = planOf(mode, customerId, subscriptions, billing.catalog(mode));
     PaymentSchedule.Payments next = paymentsOf(mode, plan, subscriptions);
@@ -322,7 +338,7 @@ public class SubscriptionService implements PlanPerks {
    * preview Stripe refuses leaves the plan without it rather than failing.
    */
   private PaymentSchedule.Payments paymentsOf(BillingMode mode, Plan plan, List<Subscription> subscriptions) {
-    if (!plan.paying() || plan.cancelAtPeriodEnd() || plan.subscriptionId() == null) return null;
+    if (!plan.paying() || plan.cancelAtPeriodEnd() || plan.next() != null || plan.subscriptionId() == null) return null;
     if (!TRIALING.equals(plan.status()) && !ACTIVE.equals(plan.status())) return null;
     Instant next = TRIALING.equals(plan.status()) && plan.trialEnd() != null ? plan.trialEnd() : plan.periodEnd();
     if (next == null) return null;
@@ -375,7 +391,7 @@ public class SubscriptionService implements PlanPerks {
     Instant end = periodEnd > 0 ? Instant.ofEpochSecond(periodEnd) : null;
     boolean byOwner = current.getMetadata() != null && current.getMetadata().get(META_SET_BY) != null;
     if (currentTier == PlanTier.FREE) {
-      return new Plan(mode, customerId, current.getId(), Access.FREE, null, null, null, 1, current.getStatus(), trialEnd, end, cancelling, null, null, false, null, List.of(), null, null, byOwner, null);
+      return new Plan(mode, customerId, current.getId(), Access.FREE, null, null, null, 1, current.getStatus(), trialEnd, end, cancelling, null, null, false, null, List.of(), null, null, byOwner, null, null);
     }
     SubscriptionItem plan = heldItem(current, view);
     int extra = 0;
@@ -411,7 +427,24 @@ public class SubscriptionService implements PlanPerks {
         current.getStatus(), trialEnd, end, cancelling, gift, giftCode, meta.containsKey(META_RETENTION),
         cancelling ? Wire.of(AfterCancel.class, meta.get(META_AFTER_CANCEL)) : null, cancelling ? idsOf(meta.get(META_REMOVE_CHILDREN)) : List.of(),
         current.getStartDate() == null ? null : Instant.ofEpochSecond(current.getStartDate()), giftUntil, byOwner,
-        gift == null ? discountedOf(current, period, trialEnd, end) : null);
+        gift == null ? discountedOf(current, period, trialEnd, end) : null, nextOf(current, view));
+  }
+
+  /** The lower plan this subscription goes down to: the phase of its schedule still ahead; null — it stays as it is. */
+  static NextPlan nextOf(Subscription current, Catalog.View view) {
+    SubscriptionSchedule schedule = current.getScheduleObject();
+    if (schedule == null || !SCHEDULE_ACTIVE.equals(schedule.getStatus()) || schedule.getCurrentPhase() == null || schedule.getPhases() == null) return null;
+    for (SubscriptionSchedule.Phase phase : schedule.getPhases()) {
+      if (phase.getStartDate() <= schedule.getCurrentPhase().getStartDate()) continue;
+      for (SubscriptionSchedule.Phase.Item item : phase.getItems()) {
+        Catalog.Price price = Catalog.priceById(view, item.getPrice());
+        PlanTier tier = price == null ? null : Catalog.tierOf(view, price.productId());
+        if (tier == null) continue;
+        Map<String, String> meta = phase.getMetadata() == null ? Map.of() : phase.getMetadata();
+        return new NextPlan(tier, price.productId(), price.interval(), Instant.ofEpochSecond(phase.getStartDate()), idsOf(meta.get(META_MOVED_REMOVE)));
+      }
+    }
+    return null;
   }
 
   /**
@@ -477,6 +510,39 @@ public class SubscriptionService implements PlanPerks {
       return null;
     }
     return new Ended(parent, then, idsOf(meta.get(META_REMOVE_CHILDREN)));
+  }
+
+  /**
+   * A subscription that has just gone down to the lower plan chosen for it (`moveDown`): the children to delete now —
+   * never more than the plan has no room for, should the family have changed meanwhile —, or null. Its schedule has done
+   * its work and lets the subscription go, so this is read once.
+   */
+  public Ended movedBy(Subscription subscription) throws StripeException {
+    if (subscription == null || subscription.getSchedule() == null || subscription.getMetadata() == null) return null;
+    PlanTier moved = Wire.of(PlanTier.class, subscription.getMetadata().get(META_MOVED));
+    Integer parent = whole(subscription.getMetadata().get(META_PARENT));
+    if (moved == null || parent == null) return null;
+    BillingMode mode = Boolean.TRUE.equals(subscription.getLivemode()) ? BillingMode.LIVE : BillingMode.TEST;
+    String customer = customerOf(parent, mode);
+    if (customer == null || !customer.equals(subscription.getCustomer())) {
+      log.warn("[billing] subscription {} moved for account {}, whose customer here is not {}: nothing deleted", subscription.getId(), parent, subscription.getCustomer());
+      return null;
+    }
+    SubscriptionItem held = heldItem(subscription, billing.catalog(mode));
+    if (held == null || Catalog.tierOf(billing.catalog(mode), held.getPrice().getProduct()) != moved) return null;
+    long over = 0;
+    if (!planRights.of(moved).unlimitedChildren()) {
+      over = tx.execute((status) -> childProfiles.countByParentId(parent)) - Catalog.childrenIncluded(billing.catalog(mode), held.getPrice().getProduct());
+    }
+    List<String> own = idsOf(subscription.getMetadata().get(META_MOVED_REMOVE)).stream()
+        .filter((id) -> Boolean.TRUE.equals(tx.execute((status) -> childProfiles.existsByIdAndParentId(id, parent)))).toList();
+    return new Ended(parent, AfterCancel.FREE, own.subList(0, (int) Math.min(own.size(), Math.max(0, over))));
+  }
+
+  /** The schedule of a subscription that moved has nothing more to do: the subscription goes on by itself. */
+  public void settled(Subscription subscription) throws StripeException {
+    release(Boolean.TRUE.equals(subscription.getLivemode()) ? BillingMode.LIVE : BillingMode.TEST, subscription.getSchedule());
+    forget(subscription.getCustomer());
   }
 
   /** A subscription in its trial (Stripe's status `trialing`). */
@@ -658,7 +724,9 @@ public class SubscriptionService implements PlanPerks {
         Fields.OPEN_CLOCK, !allowance.screenTime(),
         // What the plan opens (null — nothing is limited) and the games closed in it.
         Fields.RIGHTS, allowance.rights() == null ? null : allowance.rights().view(),
-        Fields.CLOSED_GAMES, allowance.rights() == null ? List.of() : GameIndex.ids().stream().filter((id) -> !allowance.open(id)).toList());
+        Fields.CLOSED_GAMES, allowance.rights() == null ? List.of() : GameIndex.ids().stream().filter((id) -> !allowance.open(id)).toList(),
+        // Said to the parents under a closed game.
+        Fields.PLAN_NAME, allowance.rights() == null ? null : planNames(allowance.rights().tier()));
   }
 
   /**
@@ -692,6 +760,12 @@ public class SubscriptionService implements PlanPerks {
             // Set to end: what comes after (`free` / `none`; null — set to end before 2026-11-26) and who is deleted then.
             Fields.AFTER_CANCEL, plan.afterCancel() == null ? null : plan.afterCancel().wire(),
             Fields.CHILDREN_TO_REMOVE, plan.childrenToRemove(),
+            // The lower plan that begins when this period ends, and who is deleted then; null — it renews as it is.
+            Fields.CHANGE, plan.next() == null ? null : Json.map(
+                Fields.TIER, plan.next().tier().wire(),
+                Fields.PERIOD, plan.next().period(),
+                Fields.AT, Json.iso(plan.next().at()),
+                Fields.CHILDREN_TO_REMOVE, plan.next().childrenToRemove()),
             Fields.STARTED_AT, Json.iso(plan.startedAt()),
             // The last moment of the right of withdrawal (14 days from the start), while it lasts; null — none (gift, over).
             Fields.WITHDRAW_UNTIL, Json.iso(withdrawUntil(plan)),
@@ -1023,6 +1097,7 @@ public class SubscriptionService implements PlanPerks {
   /** Change the paid plan: how many children, or the period. Stripe prorates. */
   public void change(int parentId, Integer children, BillingPeriod period) throws StripeException {
     Plan plan = familyOrFail(parentId);
+    if (plan.next() != null) throw new HttpError(ApiError.PLAN_CHANGING);
     Subscription subscription = billing.client().v1().subscriptions().retrieve(plan.subscriptionId());
     Catalog.View view = billing.catalog();
     BillingPeriod nextPeriod = period != null ? period : Wire.of(BillingPeriod.class, plan.period());
@@ -1050,6 +1125,91 @@ public class SubscriptionService implements PlanPerks {
     }
     billing.client().v1().subscriptions().update(subscription.getId(), update.build());
     forget(plan.customerId());
+  }
+
+  // ---------------------------------------------------------------------------
+  // Down to a lower paid plan: at the end of the period paid for
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Family goes down to Basic when its paid period (or its trial) ends: until then all is as it is and nothing is charged,
+   * that day Stripe's schedule of the subscription puts Basic's price in its place and charges it, and the webhook deletes
+   * the children Basic has no room for (`movedBy`). A discount of Family's does not go to Basic. Chosen anew — the choice
+   * before it is replaced. Refused: not on Family, set to end, a renewal not paid, more children left than there is room.
+   */
+  public void moveDown(int parentId, BillingPeriod period, List<String> childrenToRemove) throws StripeException {
+    Plan plan = familyOrFail(parentId);
+    if (plan.access() != Access.FAMILY || plan.cancelAtPeriodEnd()) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    if (OVERDUE.contains(plan.status())) throw new HttpError(ApiError.PAYMENT_OVERDUE);
+    Catalog.View view = billing.catalog();
+    String basic = Catalog.planId(view, PlanTier.BASIC);
+    Catalog.Order order = basic == null ? null : Catalog.order(view, basic, plan.region(), period, Catalog.childrenIncluded(view, basic)).order();
+    if (order == null) throw new HttpError(ApiError.INVALID_PLAN);
+    long left = tx.execute((status) -> childProfiles.countByParentId(parentId)) - childrenToRemove.stream().distinct().count();
+    if (!planRights.of(PlanTier.BASIC).unlimitedChildren() && left > order.children()) throw new HttpError(ApiError.CHILDREN_IN_USE);
+    unschedule(plan);
+    var client = billing.client();
+    SubscriptionSchedule schedule = client.v1().subscriptionSchedules().create(SubscriptionScheduleCreateParams.builder().setFromSubscription(plan.subscriptionId()).build());
+    try {
+      SubscriptionSchedule.Phase now = schedule.getPhases().stream()
+          .filter((phase) -> phase.getStartDate().equals(schedule.getCurrentPhase().getStartDate())).findFirst().orElseThrow();
+      client.v1().subscriptionSchedules().update(schedule.getId(), SubscriptionScheduleUpdateParams.builder()
+          .setEndBehavior(SubscriptionScheduleUpdateParams.EndBehavior.RELEASE)
+          .setProrationBehavior(SubscriptionScheduleUpdateParams.ProrationBehavior.NONE)
+          .addPhase(same(now))
+          .addPhase(SubscriptionScheduleUpdateParams.Phase.builder()
+              .addItem(SubscriptionScheduleUpdateParams.Phase.Item.builder().setPrice(order.planPriceId()).setQuantity(1L).build())
+              .setDuration(SubscriptionScheduleUpdateParams.Phase.Duration.builder()
+                  .setInterval(period == BillingPeriod.YEAR ? SubscriptionScheduleUpdateParams.Phase.Duration.Interval.YEAR : SubscriptionScheduleUpdateParams.Phase.Duration.Interval.MONTH)
+                  .setIntervalCount(1L)
+                  .build())
+              // Basic's own period begins that day: without this Stripe keeps Family's and does not charge for Basic.
+              .setBillingCycleAnchor(SubscriptionScheduleUpdateParams.Phase.BillingCycleAnchor.PHASE_START)
+              .setProrationBehavior(SubscriptionScheduleUpdateParams.Phase.ProrationBehavior.NONE)
+              .setDiscounts(com.stripe.param.common.EmptyParam.EMPTY)
+              .putMetadata(META_PARENT, String.valueOf(parentId))
+              .putMetadata(META_MOVED, PlanTier.BASIC.wire())
+              .putMetadata(META_MOVED_REMOVE, String.join(",", childrenToRemove))
+              .build())
+          .build());
+    } catch (StripeException err) {
+      release(billing.mode(), schedule.getId());
+      throw err;
+    } finally {
+      forget(plan.customerId());
+    }
+    log.info("[billing] account {} goes down to Basic ({}) with the end of its period", parentId, period.wire());
+  }
+
+  /** The phase of a schedule that is on now, unchanged. */
+  private static SubscriptionScheduleUpdateParams.Phase same(SubscriptionSchedule.Phase now) {
+    SubscriptionScheduleUpdateParams.Phase.Builder phase = SubscriptionScheduleUpdateParams.Phase.builder()
+        .setStartDate(now.getStartDate())
+        .setEndDate(now.getEndDate());
+    if (now.getTrialEnd() != null) phase.setTrialEnd(now.getTrialEnd());
+    for (SubscriptionSchedule.Phase.Item item : now.getItems()) {
+      phase.addItem(SubscriptionScheduleUpdateParams.Phase.Item.builder().setPrice(item.getPrice()).setQuantity(item.getQuantity()).build());
+    }
+    for (SubscriptionSchedule.Phase.Discount had : now.getDiscounts() == null ? List.<SubscriptionSchedule.Phase.Discount>of() : now.getDiscounts()) {
+      SubscriptionScheduleUpdateParams.Phase.Discount.Builder discount = SubscriptionScheduleUpdateParams.Phase.Discount.builder();
+      if (had.getDiscount() != null) discount.setDiscount(had.getDiscount());
+      else if (had.getPromotionCode() != null) discount.setPromotionCode(had.getPromotionCode());
+      else discount.setCoupon(had.getCoupon());
+      phase.addDiscount(discount.build());
+    }
+    return phase.build();
+  }
+
+  /** The subscription goes on as it is: whatever its schedule was to change is forgotten. */
+  private void unschedule(Plan plan) throws StripeException {
+    release(billing.mode(), billing.client().v1().subscriptions().retrieve(plan.subscriptionId()).getSchedule());
+  }
+
+  private void release(BillingMode mode, String scheduleId) throws StripeException {
+    if (scheduleId == null) return;
+    var schedules = billing.client(mode).v1().subscriptionSchedules();
+    String status = schedules.retrieve(scheduleId).getStatus();
+    if (SCHEDULE_ACTIVE.equals(status) || SCHEDULE_NOT_STARTED.equals(status)) schedules.release(scheduleId);
   }
 
   // ---------------------------------------------------------------------------
@@ -1107,6 +1267,7 @@ public class SubscriptionService implements PlanPerks {
   private Quoted quote(int parentId, int add, Long givenDate) throws StripeException {
     Plan plan = familyOrFail(parentId);
     if (plan.cancelAtPeriodEnd()) throw new HttpError(ApiError.NO_SUBSCRIPTION);
+    if (plan.next() != null) throw new HttpError(ApiError.PLAN_CHANGING);
     if (add < 1) throw new HttpError(ApiError.INVALID_CHILDREN);
     Subscription subscription = billing.client().v1().subscriptions().retrieve(plan.subscriptionId());
     Catalog.View view = billing.catalog();
@@ -1205,6 +1366,7 @@ public class SubscriptionService implements PlanPerks {
     String said = comment == null ? null : comment.strip();
     if (said != null && !said.isEmpty()) why.setComment(said.length() > COMMENT_MAX ? said.substring(0, COMMENT_MAX) : said);
     var client = billing.client();
+    unschedule(plan);
     client.v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder()
         .setCancelAtPeriodEnd(true)
         .setCancellationDetails(why.build())
@@ -1274,6 +1436,7 @@ public class SubscriptionService implements PlanPerks {
         break;
       }
     }
+    unschedule(plan);
     client.v1().subscriptions().update(plan.subscriptionId(), SubscriptionUpdateParams.builder()
         .putMetadata(META_WITHDRAWN_AT, now.toString())
         .putMetadata(META_PARENT, String.valueOf(parentId))
@@ -1297,7 +1460,7 @@ public class SubscriptionService implements PlanPerks {
    */
   public Retention takeRetention(int parentId) throws StripeException {
     Plan plan = familyOrFail(parentId);
-    if (plan.access() == Access.MAX || plan.cancelAtPeriodEnd()) return Retention.NOT_FAMILY;
+    if (plan.access() == Access.MAX || plan.cancelAtPeriodEnd() || plan.next() != null) return Retention.NOT_FAMILY;
     if (plan.retentionTaken()) return Retention.TAKEN;
     Catalog.Coupon coupon = Catalog.retentionOf(billing.catalog(), plan.planId(), Wire.of(BillingPeriod.class, plan.period()));
     if (coupon == null) return Retention.NONE;
@@ -1315,10 +1478,12 @@ public class SubscriptionService implements PlanPerks {
 
   /**
    * «Відновити підписку»: keep a Family that was set to end with its period — it renews again, and what it was to
-   * leave behind (no plan, the children to delete) is forgotten.
+   * leave behind (no plan, the children to delete) is forgotten. A lower plan chosen for the end of the period
+   * (`moveDown`) is forgotten too.
    */
   public void setCancel(int parentId, boolean cancel) throws StripeException {
     Plan plan = familyOrFail(parentId);
+    unschedule(plan);
     SubscriptionUpdateParams.Builder update = SubscriptionUpdateParams.builder().setCancelAtPeriodEnd(cancel);
     // An empty value takes a key off Stripe's metadata.
     if (!cancel) update.putMetadata(META_AFTER_CANCEL, "").putMetadata(META_REMOVE_CHILDREN, "");

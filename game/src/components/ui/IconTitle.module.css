@@ -1,0 +1,13 @@
+/* A title with its drawn icon (`IconTitle.tsx`): the icon is a little larger than the words and stands level with them. */
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  font-size: 1.35em;
+  line-height: 1;
+}

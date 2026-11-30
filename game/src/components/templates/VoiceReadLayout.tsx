@@ -1,3 +1,4 @@
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
@@ -163,7 +164,7 @@ export function VoiceReadLayout({ payload, callbacks, hintActive }: LayoutProps<
           ) : (
             <button type="button" className={cn(styles.mic, !allowed && styles.micLocked)} onClick={start} disabled={phase === 'checking'} data-no-read>
               <span className={styles.micIcon} aria-hidden>
-                {allowed ? '🎙️' : '🔒'}
+                {allowed ? <FeatureIcon id="mic" /> : <FeatureIcon id="lock" />}
               </span>
               <span>{phase === 'checking' ? tr('voiceRead.checking') : tr('voiceRead.record')}</span>
             </button>

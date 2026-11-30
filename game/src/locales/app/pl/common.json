@@ -30,7 +30,10 @@
     "pending": "Logujemy…",
     "submit": "Gramy!",
     "noAccount": "Nie masz konta? Poproś rodziców, żeby założyli ci profil.",
-    "createParent": "Załóż konto rodzica →"
+    "createParent": "Załóż konto rodzica →",
+    "haveParent": "Masz już konto rodzica?",
+    "signInParent": "Zaloguj się na konto rodzica →",
+    "newAccount": "Załóż konto"
   },
   "parentLogin": {
     "title": "Panel rodzica",
@@ -191,8 +194,9 @@
     },
     "closed": {
       "title": "Na razie zamknięte",
-      "child": "Ta gra jest na razie zamknięta. Wybierz inną!",
-      "parents": "Dla rodziców: listę otwartych gier widać w panelu rodzica.",
+      "child": "Ta gra jest na razie zamknięta. Podejdź do rodziców — mogą ci pomóc!",
+      "parents": "Jesteś na planie {plan}, który ogranicza gry.",
+      "parentsAny": "Plan Twojej rodziny ogranicza gry.",
       "ok": "Dobrze",
       "short": "Na razie zamknięte",
       "label": "{name}: na razie zamknięte"
@@ -359,17 +363,17 @@
     "hint": "{name} z każdego zadania wpada do wspólnego koszyka!"
   },
   "audio": {
-    "general": "🔈 Ogólne",
+    "general": "Ogólne",
     "effects": "Efekty dźwiękowe",
     "voice": "Głos lektora",
-    "sections": "🎙️ Podpowiedzi głosowe według sekcji",
+    "sections": "Podpowiedzi głosowe według sekcji",
     "sectionsHint": "Włącz lub wyłącz głos osobno dla każdej części.",
     "sectionsOff": "Najpierw włącz „Głos lektora” powyżej.",
-    "ttsButtons": "🔊 Przyciski czytania na głos",
+    "ttsButtons": "Przyciski czytania na głos",
     "ttsHint": "Ikona głośnika przy zadaniach i odpowiedziach tekstowych czyta je na głos. Wyłącz ją, żeby dziecko czytało samodzielnie.",
     "ttsOn": "Pokazuj przyciski",
     "ttsOff": "Wyłączone — czytamy sami",
-    "captions": "🔤 Podpisy",
+    "captions": "Podpisy",
     "captionsHint": "Włączone — podpisy dla czytających. Wyłączone — same obrazki.",
     "captionsOn": "Pokazuj",
     "captionsOff": "Ukryte"
@@ -554,7 +558,7 @@
       "zoomOut": "Oddal",
       "closeStory": "Zamknij i zatrzymaj opowieść",
       "builtOf": "Zbudowano {have} z {total}",
-      "notReached": "🔒 Tu jeszcze nie dotarła twoja rakieta",
+      "notReached": "Tu jeszcze nie dotarła twoja rakieta",
       "more": "Opowiedz jeszcze ✨"
     },
     "sun": {
@@ -608,7 +612,7 @@
       "tip": "Dotknij obrazka — opowiem, jak to zdobyć."
     },
     "needs": {
-      "first": "🔒 Najpierw — planeta {planet}",
+      "first": "Najpierw — planeta {planet}",
       "open": "🚀 Droga dalej jest otwarta!",
       "toSun": "🚀 Żeby polecieć do Słońca",
       "to": "🚀 Żeby polecieć dalej: {planet}"

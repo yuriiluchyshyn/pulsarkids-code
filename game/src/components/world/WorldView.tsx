@@ -1,3 +1,4 @@
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import confetti from 'canvas-confetti';
 import { useState } from 'react';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
@@ -97,7 +98,7 @@ function Stations({ world }: { world: World }) {
               <button type="button" className={styles.stationFace} aria-label={station.name} onClick={() => select(state)}>
                 <ThingArt shape="station" planet={station.planet} glyph={station.glyph} className={styles.stationEmoji} />
                 {showText && <span className={styles.stationName}>{station.name}</span>}
-                <span className={styles.stationPrice}>{status === 'open' ? '✓' : !world.open ? '🔒' : `${cost} ${KEY}`}</span>
+                <span className={styles.stationPrice}>{status === 'open' ? '✓' : !world.open ? <FeatureIcon id="lock" /> : `${cost} ${KEY}`}</span>
               </button>
               {ready && selectedId === station.id && (
                 // The price is on the card just above: with words the button says only «Open» and its 🔊 (no 🗝 —

@@ -21,9 +21,6 @@ import { keepSettled, offerDue, settledFor } from './planOffer';
  */
 export type PaywallReason = 'offer' | 'reminder' | 'upgrade' | 'change';
 
-/** Giving Family up: down to Basic, or no plan at all (`ChangePlanDialog`). */
-export type GiveUp = 'down' | 'cancel';
-
 export interface Paywall {
   reason: PaywallReason;
   step: 'plans' | 'checkout' | 'done' | 'gift';
@@ -76,8 +73,8 @@ interface PlanStore {
   offerSettledFor: string | null;
   settleOffer: (since: number | null) => void;
   /** The steps of giving Family up, when open. */
-  giveUp: GiveUp | null;
-  setGiveUp: (giveUp: GiveUp | null) => void;
+  giveUp: boolean;
+  setGiveUp: (giveUp: boolean) => void;
   /** Ask the server anew what the account has (and the plans, once). */
   load: (token: string) => Promise<PlanState | null>;
   setState: (state: PlanState) => void;
@@ -90,7 +87,7 @@ export const usePlan = create<PlanStore>((set, get) => ({
   state: null,
   catalog: null,
   paywall: null,
-  giveUp: null,
+  giveUp: false,
   offerSettledFor: settledFor(),
   settleOffer: (since) => {
     keepSettled(since);

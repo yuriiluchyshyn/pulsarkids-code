@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useT } from '@/core/translator';
+import { Rich, useT } from '@/core/translator';
 import { Button } from '@/components/ui/Button';
+import { CabinetButton } from '@/components/ui/CabinetButton';
 import { Modal } from '@/components/ui/Modal';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { auth0Enabled, auth0SendPasswordReset } from '@/core/account/auth/auth0';
@@ -10,6 +11,7 @@ import { cleanPromo } from '@/core/app/promo';
 import { useNavigate } from 'react-router-dom';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
+import { IconTitle } from '@/components/ui/IconTitle';
 import styles from './Parent.module.css';
 
 /**
@@ -70,7 +72,7 @@ export function AccountSettingsModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={t('parent.account.settings')} icon="⚙️">
+    <Modal open={open} onClose={onClose} title={t('parent.account.settings')} icon={<FeatureIcon id="settings" />} compact>
       <div className="stack">
         {/* ---- Quick access: the cabinet and the child's game on the home screen ---- */}
         <div className={styles.group}>
@@ -83,16 +85,16 @@ export function AccountSettingsModal({
                 </>
               }
             >
-              <span className="emoji" aria-hidden>📲</span> {t('quick.section.title')}
+              <IconTitle icon="phone">{t('quick.section.title')}</IconTitle>
             </TitleWithInfo>
           </h4>
-          <div className={styles.buttonRow}>
-            <Button block size="sm" icon="⚙️" onClick={() => askQuickAccess('parent')}>
+          <div className={styles.actions}>
+            <CabinetButton icon="settings" onClick={() => askQuickAccess('parent')}>
               {t('quick.section.parent')}
-            </Button>
-            <Button block size="sm" variant="accent" icon="🎮" onClick={onAddGame}>
+            </CabinetButton>
+            <CabinetButton icon="play" onClick={onAddGame}>
               {t('quick.section.kid')}
-            </Button>
+            </CabinetButton>
           </div>
         </div>
 
@@ -101,12 +103,12 @@ export function AccountSettingsModal({
         {/* ---- «Розсилка»: the weekly digest and the news ---- */}
         <div className={styles.group}>
           <h4 className={styles.groupTitle}>
-            <TitleWithInfo info={t('parent.mail.hint')}>{t('parent.mail.title')}</TitleWithInfo>
+            <TitleWithInfo info={t('parent.mail.hint')} label={t('parent.mail.title')}><IconTitle icon="mail">{t('parent.mail.title')}</IconTitle></TitleWithInfo>
           </h4>
           <div className={styles.actions}>
-            <Button size="sm" variant="ghost" icon="✉️" onClick={() => navigate('/parent/mail')}>
+            <CabinetButton kind="open" icon="sliders" onClick={() => navigate('/parent/mail')}>
               {t('parent.mail.open')}
-            </Button>
+            </CabinetButton>
           </div>
         </div>
 
@@ -147,27 +149,25 @@ export function AccountSettingsModal({
         {/* ---- Password ---- */}
         {auth0Enabled && email && hasPassword && (
           <div className={styles.group}>
-            <h4 className={styles.groupTitle}>{t('parent.password.title')}</h4>
+            <h4 className={styles.groupTitle}><IconTitle icon="key">{t('parent.password.title')}</IconTitle></h4>
             <p className={styles.hint}>
-              {reset === 'sent'
-                ? t('parent.password.sent', { email })
-                : reset === 'failed'
-                  ? t('parent.password.failed')
-                  : t('parent.password.hint', { email })}
+              {reset === 'failed' ? t('parent.password.failed') : <Rich k={reset === 'sent' ? 'parent.password.sent' : 'parent.password.hint'} name="email" value={email} />}
             </p>
             <div className={styles.actions}>
-              <Button size="sm" variant="ghost" icon="✉️" onClick={sendPasswordReset} disabled={reset === 'sending'}>
+              <CabinetButton icon="mail" onClick={() => void sendPasswordReset()} disabled={reset === 'sending'}>
                 {reset === 'sending' ? t('parent.password.sending') : reset === 'sent' ? t('parent.password.again') : t('parent.password.change')}
-              </Button>
+              </CabinetButton>
             </div>
           </div>
         )}
 
         {/* ---- «Вийти»: here, with the account's other settings — no longer at the foot of the cabinet (2026-11-25) ---- */}
-        <div className={`${styles.group} ${styles.logoutGroup}`}>
-          <button type="button" className={styles.logoutButton} onClick={logout}>
-            <FeatureIcon id="door" className={styles.logoutIcon} /> {t('parent.logoutBar')}
-          </button>
+        <div className={styles.group}>
+          <div className={styles.actions}>
+            <CabinetButton icon="door" onClick={logout}>
+              {t('parent.logoutBar')}
+            </CabinetButton>
+          </div>
         </div>
       </div>
     </Modal>

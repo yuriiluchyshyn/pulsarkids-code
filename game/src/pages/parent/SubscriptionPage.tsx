@@ -21,16 +21,16 @@ import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { PlanBadge, type PlanTone } from '@/components/paywall/PlanBadge';
 import { factLines } from '@/components/paywall/factLines';
 import { PlanNotices, paymentNotices, type PlanNotice } from '@/components/paywall/planNotices';
-import { endingNote, endOf } from '@/components/paywall/endingNote';
+import { endingNote, endOf, movingNote } from '@/components/paywall/endingNote';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
 import { Spinner } from '@/components/ui/Spinner';
 import { ChildManager } from '@/components/parent/ChildManager';
 import pStyles from '@/components/parent/Parent.module.css';
+import { GenderIcon } from '@/components/ui/GenderIcon';
+import { CabinetButton } from '@/components/ui/CabinetButton';
 import styles from '@/components/paywall/Paywall.module.css';
 import subStyles from '@/components/paywall/Subscription.module.css';
-
-const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 
 /**
  * «Керувати підпискою»: the subscription on a page of its own, in the cabinet's look.
@@ -60,7 +60,7 @@ export function SubscriptionPage() {
   useEffect(() => {
     if (search.get('change') !== '1' || !state) return;
     setSearch({}, { replace: true });
-    if (state.paidMode && state.access !== 'max' && !state.plan?.cancelAtPeriodEnd) changePlan();
+    if (state.paidMode && state.access !== 'max' && !state.plan?.cancelAtPeriodEnd && !state.plan?.change) changePlan();
   }, [search, state]);
   const children = useGameStore((s) => s.children);
   const profiles = children.length;
@@ -105,11 +105,17 @@ export function SubscriptionPage() {
   /** A plan paid for: Basic or Family. */
   const family = tier !== null && plan !== null;
   const ending = family && plan.cancelAtPeriodEnd;
+  /** A lower plan begins when this period ends (`MoveDownDialog`). */
+  const moving = family && plan.change ? plan.change : null;
+  const movingPlan = moving && catalog ? paidPlan(catalog, moving.tier) : undefined;
+  const movingName = movingPlan ? planName(movingPlan, lang) : '';
   /** A renewal was not paid: Stripe tries again, and a new card pays it now. */
   const overdue = plan?.status === 'past_due' || plan?.status === 'unpaid';
   const kids = (count: number) => t('billing.kids', { count });
   const money = (minor: number, currency: string) => formatPrice(minor, currency.toUpperCase(), lang);
   const per = (period: string | null | undefined) => t(period === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth');
+  /** «49,99 $ / рік»: the price and its period on one line. */
+  const slash = (period: string | null | undefined) => t(period === 'year' ? 'billing.paywall.slashYear' : 'billing.paywall.slashMonth');
 
   /** A change the server answered: said under the plan's name. */
   const act = async (work: () => Promise<void>, done?: string) => {
@@ -167,9 +173,9 @@ export function SubscriptionPage() {
       // The plan's own settings only; what changes with time (trial, payments, discounts, the end) is in the notices.
       const facts: [string, string][] = [];
       if (plan.children) facts.push([t('billing.now.kids'), kids(plan.children)]);
-      if (price) facts.push([t('billing.now.price'), factLines(money(price.amount, price.currency), per(plan.period))]);
+      if (price) facts.push([t('billing.now.price'), factLines(`${money(price.amount, price.currency)} ${slash(plan.period)}`)]);
       const extra = catalog && plan.children ? Math.max(0, plan.children - childrenIncluded(catalog, tier ?? undefined)) : 0;
-      if (extra > 0 && price?.extra) facts.push([t('billing.now.extraKids'), factLines(`${extra} × ${money(price.extra.amount, price.extra.currency)}`, per(plan.period))]);
+      if (extra > 0 && price?.extra) facts.push([t('billing.now.extraKids'), factLines(`${extra} × ${money(price.extra.amount, price.extra.currency)} ${slash(plan.period)}`)]);
       // Set to end with its period: red, «Очікує скасування».
       if (plan.cancelAtPeriodEnd) return { tone: 'alert', name: ownName, status: 'cancelled', facts };
       if (overdue) return { tone: 'alert', name: ownName, status: 'pastDue', facts };
@@ -200,6 +206,8 @@ export function SubscriptionPage() {
   }
   if (family && ending) {
     notices.push({ kind: 'alert', text: endingNote(t, plan, { paidName: ownName, freeName, date: date(endOf(plan)), nameOf: (id) => children.find((c) => c.id === id)?.profile.name ?? null }) });
+  } else if (moving) {
+    notices.push({ kind: 'price', text: movingNote(t, moving, { paidName: ownName, nextName: movingName, date: date(moving.at), nameOf: (id) => children.find((c) => c.id === id)?.profile.name ?? null }) });
   } else if (family && !overdue) {
     notices.push(...paymentNotices(t, plan, lang));
   }
@@ -209,6 +217,10 @@ export function SubscriptionPage() {
     state.access === 'max' ? null : ending ? (
       <button type="button" className={styles.primary} onClick={() => setResuming(true)}>
         {t('billing.section.resume')}
+      </button>
+    ) : moving ? (
+      <button type="button" className={styles.primary} onClick={() => setResuming(true)}>
+        {t('billing.cancel.keep', { name: ownName })}
       </button>
     ) : (
       <button type="button" className={styles.primary} onClick={changePlan}>
@@ -260,7 +272,7 @@ export function SubscriptionPage() {
       </section>
 
       {/* ---- The children of the plan, as seats: a profile in each taken one, the free ones dashed ---- */}
-      {tier === 'family' && plan !== null && !ending && (
+      {tier === 'family' && plan !== null && !ending && !moving && (
         <section className={pStyles.section}>
           <div className={subStyles.sectionHead}>
             <h3 className={pStyles.sectionTitle}>
@@ -275,9 +287,7 @@ export function SubscriptionPage() {
               return child ? (
                 <li key={child.id}>
                   <button type="button" className={subStyles.seat} aria-label={t('billing.seats.removeChild', { name: child.profile.name })} title={t('billing.seats.removeChild', { name: child.profile.name })} onClick={() => setChildToRemove(child)}>
-                    <span className="emoji" aria-hidden>
-                      {AVATAR[child.profile.gender] ?? AVATAR.girl}
-                    </span>
+                    <GenderIcon gender={child.profile.gender} className={styles.childFace} />
                     <b>{child.profile.name}</b>
                     <span className={subStyles.seatRemove} aria-hidden>
                       ✕
@@ -303,10 +313,10 @@ export function SubscriptionPage() {
           {extraPrice && <p className={pStyles.hint}>{t('billing.seats.extra', { price: extraPrice })}</p>}
           {/* A taken seat is removed by tapping it; a free one beyond the package by its ✕. */}
           {(plan.children ?? 0) < MAX_CHILDREN && (
-            <div className={pStyles.chipRow}>
-              <button type="button" className={styles.primary} onClick={() => setAdding(true)}>
+            <div className={pStyles.actions}>
+              <CabinetButton icon="plus" onClick={() => setAdding(true)}>
                 {t('billing.seats.add')}
-              </button>
+              </CabinetButton>
             </div>
           )}
         </section>
@@ -350,10 +360,10 @@ export function SubscriptionPage() {
               ))}
             </ul>
           )}
-          <div className={pStyles.chipRow}>
-            <button type="button" className={styles.secondary} disabled={details === null} onClick={() => setAddingCard(true)}>
-              <span aria-hidden>＋</span> {t('billing.card.add')}
-            </button>
+          <div className={pStyles.actions}>
+            <CabinetButton icon="plus" disabled={details === null} onClick={() => setAddingCard(true)}>
+              {t('billing.card.add')}
+            </CabinetButton>
           </div>
         </section>
       )}
@@ -371,10 +381,10 @@ export function SubscriptionPage() {
           ) : (
             <p className={pStyles.hint}>{t('billing.manage.noAddress')}</p>
           )}
-          <div className={pStyles.chipRow}>
-            <button type="button" className={styles.secondary} disabled={details === null} onClick={() => setEditingAddress(true)}>
+          <div className={pStyles.actions}>
+            <CabinetButton icon="settings" disabled={details === null} onClick={() => setEditingAddress(true)}>
               {details?.address ? t('billing.manage.addressEdit') : t('billing.manage.addressAdd')}
-            </button>
+            </CabinetButton>
           </div>
         </section>
       )}
@@ -424,10 +434,10 @@ export function SubscriptionPage() {
         </section>
       )}
 
-      {/* ---- At the very bottom: cancelling — the same way down as going to Basic (reason → what goes → an offer) ---- */}
+      {/* ---- At the very bottom: cancelling — the only way to the free plan (reason → what goes → an offer) ---- */}
       {family && !ending && (
         <div className={subStyles.cancelRow}>
-          <button type="button" className={`${styles.linkButton} ${styles.linkDanger}`} onClick={() => setGiveUp('cancel')}>
+          <button type="button" className={`${styles.linkButton} ${styles.linkDanger}`} onClick={() => setGiveUp(true)}>
             {t('billing.cancel.button')}
           </button>
         </div>
@@ -490,8 +500,8 @@ export function SubscriptionPage() {
 
       {/* Keep Family after all: asked first, then the window is veiled until Stripe answers. */}
       {resuming && plan && (
-        <Dialog title={t('billing.resume.title', { name: paidName })} onClose={() => setResuming(false)}>
-          <p className={styles.dialogText}>{t('billing.resume.text', { name: paidName, date: date(endOf(plan)) })}</p>
+        <Dialog title={t(moving ? 'billing.down.keepTitle' : 'billing.resume.title', { name: ownName })} onClose={() => setResuming(false)}>
+          <p className={styles.dialogText}>{moving ? t('billing.down.keepText', { name: ownName, next: movingName, date: date(moving.at) }) : t('billing.resume.text', { name: paidName, date: date(endOf(plan)) })}</p>
           <div className={styles.dialogActions}>
             <button type="button" className={styles.secondary} onClick={() => setResuming(false)}>
               {t('billing.dialog.notNow')}
@@ -501,10 +511,10 @@ export function SubscriptionPage() {
               className={styles.primary}
               onClick={() => {
                 setResuming(false);
-                void act(async () => setState(await billingApi.resume(token)), t('billing.resume.done', { name: paidName }));
+                void act(async () => setState(await billingApi.resume(token)), t(moving ? 'billing.down.keepDone' : 'billing.resume.done', { name: ownName }));
               }}
             >
-              {t('billing.resume.yes')}
+              {t(moving ? 'billing.down.keepYes' : 'billing.resume.yes')}
             </button>
           </div>
         </Dialog>

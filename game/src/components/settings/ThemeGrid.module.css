@@ -34,3 +34,8 @@
 .locked .icon {
   filter: blur(3px);
 }
+
+.lock {
+  display: inline-flex;
+  font-size: 1.4rem;
+}

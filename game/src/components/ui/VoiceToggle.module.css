@@ -28,3 +28,9 @@
   font-size: 0.95rem;
   font-weight: 600;
 }
+
+.icon {
+  display: inline-flex;
+  font-size: 1.3em;
+  line-height: 1;
+}

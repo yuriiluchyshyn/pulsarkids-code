@@ -98,6 +98,26 @@
   font-weight: 700;
   cursor: pointer;
 }
+.galaxy {
+  overflow-wrap: anywhere;
+}
+/* The counters stand over the columns of the matrix that opens below. */
+@media (min-width: 901px) {
+  .box > summary {
+    display: grid;
+    grid-template-columns: 32% repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 8px 0;
+  }
+  .galaxy {
+    padding: 0 12px 0 16px;
+  }
+  .count,
+  .countOn {
+    margin: 0 8px;
+    text-align: center;
+  }
+}
 .count,
 .countOn {
   padding: 2px 10px;

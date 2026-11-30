@@ -1,3 +1,4 @@
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useLang, useT } from '@/core/translator';
@@ -150,7 +151,7 @@ function Switches() {
                   )}
                 </strong>
                 <small>{t(`mail.${field}.hint`)}</small>
-                {field === 'digest' && restricted && <small>🔒 {t('billing.lock.digest', { paid: paid ? planName(paid, lang) : '' })}</small>}
+                {field === 'digest' && restricted && <small><FeatureIcon id="lock" /> {t('billing.lock.digest', { paid: paid ? planName(paid, lang) : '' })}</small>}
               </span>
             </label>
           ))}

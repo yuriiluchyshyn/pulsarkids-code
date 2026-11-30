@@ -1,89 +1,74 @@
+import type { FeatureIconId } from '@pulsar/brand/feature-icons';
 import { useT } from '@/core/translator';
+import { IconTitle } from '@/components/ui/IconTitle';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
+import { SwitchRow } from '@/components/ui/SwitchRow';
 import { useGameStore } from '@/core/child/store/useGameStore';
-import { VOICE_CHANNELS } from '@/core/audio/voiceChannels';
-import { Chip } from '@/components/ui/Chip';
-import { VoiceToggle } from '@/components/ui/VoiceToggle';
+import { useVoiceChannel } from '@/core/audio/useSpeech';
+import { VOICE_CHANNELS, type VoiceChannel } from '@/core/audio/voiceChannels';
 import styles from './AudioSettings.module.css';
 
-/**
- * All sound, voice and text-label settings in one place (PRD §8/§10). Kept on a
- * dedicated page so the child doesn't stumble into it. Per-section voice
- * toggles mirror the inline ones in the app and persist to local storage.
- */
+const CHANNEL_ICON: Record<VoiceChannel, FeatureIconId> = { selections: 'tap', taskPrompt: 'numbers', taskIntro: 'book', hint: 'hint' };
+
+/** The voice of one part of the game: on only while the whole voice is. */
+function ChannelSwitch({ channel }: { channel: VoiceChannel }) {
+  const t = useT();
+  const { channelOn, masterOn, toggle } = useVoiceChannel(channel);
+  const name = t(`voiceChannel.${channel}`);
+  return <SwitchRow icon={CHANNEL_ICON[channel]} label={name} text={name} on={masterOn && channelOn} disabled={!masterOn} onToggle={toggle} />;
+}
+
+/** All of the child's sound, voice and text labels — the content of a window of the parents' cabinet. */
 export function AudioSettings() {
   const t = useT();
   const settings = useGameStore((s) => s.settings);
   const updateSettings = useGameStore((s) => s.updateSettings);
 
   return (
-    <div className="stack">
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('audio.general')}</h3>
-        <div className={styles.chipRow}>
-          <Chip
-            icon={settings.soundOn ? '🔊' : '🔇'}
-            label={t('audio.effects')}
-            active={settings.soundOn}
-            onClick={() => updateSettings({ soundOn: !settings.soundOn })}
-          />
-          <Chip
-            icon={settings.voiceOn ? '🗣️' : '🤐'}
-            label={t('audio.voice')}
-            active={settings.voiceOn}
-            onClick={() => updateSettings({ voiceOn: !settings.voiceOn })}
-          />
+    <div className={styles.sections}>
+      <section>
+        <h3 className={styles.sectionTitle}>
+          <IconTitle icon="voice">{t('audio.general')}</IconTitle>
+        </h3>
+        <div className={styles.grid}>
+          <SwitchRow icon="effects" off="effectsOff" label={t('audio.effects')} text={t('audio.effects')} on={settings.soundOn} onToggle={(soundOn) => updateSettings({ soundOn })} />
+          <SwitchRow icon="speech" off="speechOff" label={t('audio.voice')} text={t('audio.voice')} on={settings.voiceOn} onToggle={(voiceOn) => updateSettings({ voiceOn })} />
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section>
         <h3 className={styles.sectionTitle}>
-          <TitleWithInfo info={t('audio.sectionsHint')}>{t('audio.sections')}</TitleWithInfo>
+          <TitleWithInfo info={t('audio.sectionsHint')} label={t('audio.sections')}>
+            <IconTitle icon="mic">{t('audio.sections')}</IconTitle>
+          </TitleWithInfo>
         </h3>
         {/* With the voice off this is not an explanation but what is going on: it stays in sight. */}
         {!settings.voiceOn && <p className={styles.hint}>{t('audio.sectionsOff')}</p>}
-        <ul className={styles.list}>
+        <div className={styles.grid}>
           {VOICE_CHANNELS.map((ch) => (
-            <li key={ch.id} className={styles.row}>
-              <span className={styles.rowLabel}>
-                <span className="emoji" aria-hidden>
-                  {ch.icon}
-                </span>
-                {t(`voiceChannel.${ch.id}`)}
-              </span>
-              <VoiceToggle channel={ch.id} size="md" />
-            </li>
+            <ChannelSwitch key={ch.id} channel={ch.id} />
           ))}
-        </ul>
-      </section>
-
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>
-          <TitleWithInfo info={t('audio.ttsHint')}>{t('audio.ttsButtons')}</TitleWithInfo>
-        </h3>
-        <div className={styles.chipRow}>
-          <Chip
-            icon={settings.ttsButtons ? '🔊' : '📖'}
-            label={settings.ttsButtons ? t('audio.ttsOn') : t('audio.ttsOff')}
-            active={settings.ttsButtons}
-            onClick={() => updateSettings({ ttsButtons: !settings.ttsButtons })}
-          />
         </div>
       </section>
 
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>
-          <TitleWithInfo info={t('audio.captionsHint')}>{t('audio.captions')}</TitleWithInfo>
-        </h3>
-        <div className={styles.chipRow}>
-          <Chip
-            icon={settings.showText ? '🔤' : '🙈'}
-            label={settings.showText ? t('audio.captionsOn') : t('audio.captionsOff')}
-            active={settings.showText}
-            onClick={() => updateSettings({ showText: !settings.showText })}
-          />
-        </div>
-      </section>
+      <div className={styles.grid}>
+        <section>
+          <h3 className={styles.sectionTitle}>
+            <TitleWithInfo info={t('audio.ttsHint')} label={t('audio.ttsButtons')}>
+              <IconTitle icon="voice">{t('audio.ttsButtons')}</IconTitle>
+            </TitleWithInfo>
+          </h3>
+          <SwitchRow icon="voice" off="voiceOff" label={t('audio.ttsButtons')} text={settings.ttsButtons ? t('audio.ttsOn') : t('audio.ttsOff')} on={settings.ttsButtons} onToggle={(ttsButtons) => updateSettings({ ttsButtons })} />
+        </section>
+        <section>
+          <h3 className={styles.sectionTitle}>
+            <TitleWithInfo info={t('audio.captionsHint')} label={t('audio.captions')}>
+              <IconTitle icon="letters">{t('audio.captions')}</IconTitle>
+            </TitleWithInfo>
+          </h3>
+          <SwitchRow icon="letters" off="lettersOff" label={t('audio.captions')} text={settings.showText ? t('audio.captionsOn') : t('audio.captionsOff')} on={settings.showText} onToggle={(showText) => updateSettings({ showText })} />
+        </section>
+      </div>
     </div>
   );
 }

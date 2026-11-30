@@ -5,9 +5,8 @@ import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useT } from '@/core/translator';
 import { Dialog } from './Dialog';
+import { GenderIcon } from '@/components/ui/GenderIcon';
 import styles from './Paywall.module.css';
-
-const AVATAR: Record<string, string> = { girl: '👧', boy: '👦' };
 
 /**
  * Which children stay. The parent ticks those to delete; «Підтвердити» is
@@ -99,9 +98,7 @@ export function ChildrenToRemove({ keep, gone, busy, onToggle }: { keep: number;
           return (
             <label key={c.id} className={marked ? `${styles.pickItem} ${styles.pickItemOn}` : styles.pickItem}>
               <input type="checkbox" checked={marked} disabled={busy || (!marked && left <= keep)} onChange={() => onToggle(c.id)} aria-label={t('billing.trim.mark', { name: c.profile.name })} />
-              <span className="emoji" aria-hidden>
-                {AVATAR[c.profile.gender] ?? AVATAR.girl}
-              </span>
+              <GenderIcon gender={c.profile.gender} className={styles.childFace} />
               <span>
                 <b>{c.profile.name}</b>
                 {c.profile.nickname && <small> @{c.profile.nickname}</small>}

@@ -22,25 +22,17 @@ import flowStyles from '@/components/paywall/ChangePlan.module.css';
 type Step = 'reason' | 'lose' | 'offer' | 'cancelled' | 'stayed';
 
 /**
- * Where giving Family up leads: `down` — to Basic (the plans' «Перейти на план «Базовий»»); `cancel` — to no plan at
- * all («Скасувати підписку» at the bottom of the page), and then every child of the account is deleted.
- */
-export type Aim = 'down' | 'cancel';
-
-/**
- * Giving Family up, in a window over the subscription's page: down to Basic (the paywall's «Перейти на план «Базовий»»,
- * `start="down"`) or «Скасувати підписку» at the bottom of the page (`start="cancel"`). The plans themselves are the
- * paywall's (`Paywall`, reason `change`) — one window of plans for every place that offers them. One way, in this order:
+ * «Скасувати підписку», in a window over the subscription's page: the only way from a paid plan to the free one (a lower
+ * paid plan is chosen in the paywall, `MoveDownDialog`). One way, in this order:
  *  1. **why** — Stripe's own reasons (`CancelReason`), a few words of their own for «other»;
- *  2. **what changes** — Family works until the end of its paid period and charges nothing more (said plainly, with the day), and what
- *     becomes unavailable: what Basic lacks, or — cancelling — everything Family gave;
- *  3. **an offer to stay** — the next payment −30 % (the plan's coupon in Stripe), once per subscription; taking it keeps Family;
- *  4. **the children, last, in a window of its own** — down: Basic has room for fewer, so the parent ticks who is
- *     deleted; cancelling: every child is deleted, named one by one. Only then Family ends — to Basic, or to no plan.
- * The children who go are deleted for good on Family's last day, by the server (the webhook of its end; the privacy policy, §7).
+ *  2. **what changes** — the plan works until the end of its paid period and charges nothing more (said plainly, with the
+ *     day), and what the free plan lacks;
+ *  3. **an offer to stay** — the next payment −30 % (the plan's coupon in Stripe), once per subscription; taking it keeps the plan;
+ *  4. **the children, last, in a window of its own** — the free plan has room for fewer, so the parent ticks who is deleted.
+ * The children who go are deleted for good on the plan's last day, by the server (the webhook of its end; the privacy policy, §7).
  * Closed by ✕, Escape or a tap outside.
  */
-export function ChangePlanDialog({ onClose, start }: { onClose: () => void; start: Aim }) {
+export function ChangePlanDialog({ onClose }: { onClose: () => void }) {
   const t = useT();
   const lang = useLang();
   const token = useAuthStore((s) => s.token);
@@ -61,8 +53,6 @@ export function ChangePlanDialog({ onClose, start }: { onClose: () => void; star
   const [reason, setReason] = useState<CancelReason | null>(null);
   const [comment, setComment] = useState('');
   const [gone, setGone] = useState<Set<string>>(() => new Set());
-  // Whatever led here, the free plan comes after (`start` only says which button it was).
-  const aim = (start === 'cancel' ? 'down' : start) as typeof start;
   /** The last windows before Family ends: who of the children is deleted, then «are you sure» about exactly them. */
   const [askKids, setAskKids] = useState(false);
   const [sure, setSure] = useState(false);
@@ -111,12 +101,12 @@ export function ChangePlanDialog({ onClose, start }: { onClose: () => void; star
   };
 
   const keep = free?.facts.childrenIncluded ?? 1;
-  /** Whether the last window must ask about the children: more than Basic has room for, or any at all when cancelling. */
-  const kidsToAsk = aim === 'cancel' ? profiles.length > 0 : profiles.length > keep;
+  /** Whether the last window must ask about the children: more than the free plan has room for. */
+  const kidsToAsk = profiles.length > keep;
 
   /**
    * Family is set to end with its paid period; the pressed button spins meanwhile. Nothing is deleted now: the
-   * children stay until that day, and then the server deletes the ticked ones (down to Basic) or all (no plan).
+   * children stay until that day, and then the server deletes the ticked ones (the free plan has no room for).
    */
   const cancelNow = () =>
     void run(
@@ -179,7 +169,6 @@ export function ChangePlanDialog({ onClose, start }: { onClose: () => void; star
                 <Lose
                   catalog={catalog}
                   state={state}
-                  aim={aim}
                   error={askKids ? null : error}
                   working={working === 'cancel' && !askKids}
                   onStay={onClose}
@@ -191,7 +180,7 @@ export function ChangePlanDialog({ onClose, start }: { onClose: () => void; star
                 <div className={styles.done}>
                   <FeatureIcon id="sprout" className={styles.doneIcon} />
                   <h3>{t('billing.cancel.doneTitle')}</h3>
-                  <p>{aim === 'cancel' ? t('billing.cancel.doneTextNone', { paid: paidName, date: endDate }) : t('billing.cancel.doneText', { free: freeName, paid: paidName, date: endDate })}</p>
+                  <p>{t('billing.cancel.doneText', { free: freeName, paid: paidName, date: endDate })}</p>
                   <button type="button" className={styles.primary} onClick={onClose}>
                     {t('billing.done.cta')}
                   </button>
@@ -211,7 +200,6 @@ export function ChangePlanDialog({ onClose, start }: { onClose: () => void; star
 
           {askKids && !sure && step !== 'cancelled' && (
             <KidsToGo
-              aim={aim}
               keep={keep}
               freeName={freeName}
               date={endDate}
@@ -227,7 +215,7 @@ export function ChangePlanDialog({ onClose, start }: { onClose: () => void; star
 
           {askKids && sure && step !== 'cancelled' && (
             <SureToDelete
-              names={profiles.filter((c) => aim === 'cancel' || gone.has(c.id)).map((c) => c.profile.name)}
+              names={profiles.filter((c) => gone.has(c.id)).map((c) => c.profile.name)}
               date={endDate}
               error={error}
               working={working === 'cancel'}
@@ -294,10 +282,9 @@ function Reason({ reason, comment, onReason, onComment, onStay, onNext }: {
  * becomes unavailable — the lines of Family that Basic lacks, or, cancelling, all of Family's —, as Stripe words them.
  * Who of the children goes is asked last, in a window of its own (`KidsToGo`).
  */
-function Lose({ catalog, state, aim, error, working, onStay, onNext }: {
+function Lose({ catalog, state, error, working, onStay, onNext }: {
   catalog: Catalog;
   state: PlanState;
-  aim: Aim;
   error: string | null;
   /** The cancelling is being done (no offer to stay and no children to ask about came first): the confirm button spins. */
   working: boolean;
@@ -315,14 +302,14 @@ function Lose({ catalog, state, aim, error, working, onStay, onNext }: {
   const until = trial ? plan?.trialEnd : plan?.periodEnd;
   const date = until ? new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(until)) : '';
   const counts = featureCounts(t, lang);
-  const lost = paid ? (aim === 'cancel' ? featuresOf(paid, lang, undefined, counts) : featuresOf(paid, lang, free, counts)) : [];
+  const lost = paid ? featuresOf(paid, lang, free, counts) : [];
 
   return (
     <div className={flowStyles.flowStep}>
       <div className={flowStyles.flowNotice}>
         <FeatureIcon id="hourglass" className={flowStyles.flowNoticeIcon} />
         <div>
-          <b>{aim === 'cancel' ? t('billing.cancel.nowTitleNone', { name: paidName, date }) : t('billing.cancel.nowTitle', { name: paidName, free: freeName, date })}</b>
+          <b>{t('billing.cancel.nowTitle', { name: paidName, free: freeName, date })}</b>
           <p>{trial ? t('billing.cancel.untilTrial', { date }) : t('billing.cancel.untilPaid', { date })}</p>
         </div>
       </div>
@@ -368,8 +355,7 @@ function Lose({ catalog, state, aim, error, working, onStay, onNext }: {
  * room for fewer, so the parent ticks who is deleted, and the button waits until enough are; cancelling — every child
  * is deleted, named one by one. Its button does the cancelling and spins while the server answers.
  */
-function KidsToGo({ aim, keep, freeName, date, gone, onToggle, onBack, onNext }: {
-  aim: Aim;
+function KidsToGo({ keep, freeName, date, gone, onToggle, onBack, onNext }: {
   keep: number;
   freeName: string;
   /** The day Family ends — and the children go. */
@@ -382,25 +368,17 @@ function KidsToGo({ aim, keep, freeName, date, gone, onToggle, onBack, onNext }:
 }) {
   const t = useT();
   const children = useGameStore((s) => s.children);
-  const all = aim === 'cancel';
-  const ready = all || children.length - gone.size <= keep;
-  const names = children.map((c) => c.profile.name).join(', ');
+  const ready = children.length - gone.size <= keep;
   return (
-    <Dialog title={all ? t('billing.kidsGone.titleNone') : t('billing.kidsGone.titleDown', { free: freeName, keep: t('billing.kids', { count: keep }) })} onClose={onBack}>
-      {all ? (
-        <p className={styles.dialogText}>{t('billing.kidsGone.textNone', { names, date })}</p>
-      ) : (
-        <>
-          <p className={styles.dialogText}>{t('billing.kidsGone.textDown', { kids: t('billing.kids', { count: children.length }), keep: t('billing.kids', { count: keep }), date })}</p>
-          <ChildrenToRemove keep={keep} gone={gone} busy={false} onToggle={onToggle} />
-        </>
-      )}
+    <Dialog title={t('billing.kidsGone.titleDown', { free: freeName, keep: t('billing.kids', { count: keep }) })} onClose={onBack}>
+      <p className={styles.dialogText}>{t('billing.kidsGone.textDown', { kids: t('billing.kids', { count: children.length }), keep: t('billing.kids', { count: keep }), date })}</p>
+      <ChildrenToRemove keep={keep} gone={gone} busy={false} onToggle={onToggle} />
       <div className={styles.dialogActions}>
         <button type="button" className={styles.secondary} onClick={onBack}>
           {t('billing.kidsGone.back')}
         </button>
         <button type="button" className={styles.danger} disabled={!ready} onClick={onNext}>
-          {all ? t('billing.kidsGone.confirmNone') : t('billing.kidsGone.confirmDown', { free: freeName })}
+          {t('billing.kidsGone.confirmDown', { free: freeName })}
         </button>
       </div>
     </Dialog>

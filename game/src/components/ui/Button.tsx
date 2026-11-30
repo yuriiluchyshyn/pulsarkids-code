@@ -86,7 +86,7 @@ export function Button({
     >
       {loading && <Spinner />}
       {icon && !loading && (
-        <span className={cn(styles.icon, 'emoji')} aria-hidden>
+        <span className={cn(styles.icon, typeof icon === 'string' && 'emoji')} aria-hidden>
           {icon}
         </span>
       )}

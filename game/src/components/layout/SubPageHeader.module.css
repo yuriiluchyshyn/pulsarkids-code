@@ -1,22 +1,32 @@
+/* The way back stands left of the title, always on its line; a control goes to the right end, on a phone under them. */
 .header {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   margin-bottom: 4px;
 }
 
-/* The way back: the drawn arrow (`BackIcon`) on a round tile of the theme. */
-
+/* No way back (the parents' portal): the title is alone. */
+.header > .title:first-child {
+  grid-column: 1 / 3;
+}
 
 .title {
-  font-size: 1.7rem;
+  margin: 0;
+  font-size: clamp(1.15rem, 5.2vw, 1.7rem);
+  line-height: 1.2;
   color: var(--text);
 }
 
-/* Pushed to the right end; on a narrow phone it wraps under the title. */
 .action {
   margin-left: auto;
+}
+
+@media (max-width: 560px) {
+  .action {
+    grid-column: 1 / -1;
+  }
 }
 
 /* A drawn icon (`FeatureIcon`) beside the title: as tall as a capital letter and a bit, sitting on its line. */

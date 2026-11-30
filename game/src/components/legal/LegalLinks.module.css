@@ -25,3 +25,17 @@
   /* A finger finds it: the line is tall enough to tap. */
   padding: 6px 0;
 }
+
+/* In the cabinet's footer the rows stand close. */
+footer .legal {
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+footer .links {
+  gap: 0 14px;
+}
+
+footer .links a {
+  padding: 2px 0;
+}

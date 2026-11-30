@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import qrcode from 'qrcode-generator';
@@ -19,7 +21,7 @@ import { cn } from '@/core/utils/cn';
 import { GiftArt } from './art/WorldArt';
 import styles from './FriendGifts.module.css';
 
-const BADGE: Record<GiftState, string> = { locked: '🔒✨', invite_sent: '🕊️✉️', ready: '🎁✨', placed: '' };
+const BADGE: Record<GiftState, ReactNode> = { locked: <><FeatureIcon id="lock" />✨</>, invite_sent: '🕊️✉️', ready: '🎁✨', placed: '' };
 
 /** The ways of sending, in the order the owner set (2026-11-21): the share sheet, SMS, a QR code, email, copy. */
 type Way = 'share' | 'sms' | 'qr' | 'mail' | 'copy';

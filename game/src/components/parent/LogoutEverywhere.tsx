@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useT } from '@/core/translator';
-import { Button } from '@/components/ui/Button';
+import { CabinetButton } from '@/components/ui/CabinetButton';
 import { Dialog } from '@/components/paywall/Dialog';
 import pStyles from '@/components/paywall/Paywall.module.css';
 
@@ -27,9 +27,9 @@ export function LogoutEverywhere({ childId, name }: { childId: string; name: str
   };
   return (
     <>
-      <Button size="sm" variant="ghost" icon="🚪" onClick={() => setStep('asked')}>
+      <CabinetButton icon="door" onClick={() => setStep('asked')}>
         {t('parent.logoutAll.button')}
-      </Button>
+      </CabinetButton>
       {step !== 'idle' && (
         <Dialog title={t('parent.logoutAll.title', { name })} locked={step === 'busy'} onClose={() => setStep('idle')}>
           <p className={step === 'failed' ? pStyles.error : pStyles.warn}>

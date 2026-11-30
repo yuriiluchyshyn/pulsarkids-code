@@ -64,8 +64,9 @@ public class StripeWebhookController extends ApiController {
   private static final String INVOICE_PAID = "invoice.paid";
   private static final String CHECKOUT_COMPLETED = "checkout.session.completed";
   private static final String SUBSCRIPTION_CREATED = "customer.subscription.created";
+  private static final String SUBSCRIPTION_UPDATED = "customer.subscription.updated";
   private static final String SUBSCRIPTION_DELETED = "customer.subscription.deleted";
-  private static final Set<String> SUBSCRIPTION_EVENTS = Set.of(SUBSCRIPTION_CREATED, "customer.subscription.updated", "customer.subscription.paused", "customer.subscription.resumed", SUBSCRIPTION_DELETED);
+  private static final Set<String> SUBSCRIPTION_EVENTS = Set.of(SUBSCRIPTION_CREATED, SUBSCRIPTION_UPDATED, "customer.subscription.paused", "customer.subscription.resumed", SUBSCRIPTION_DELETED);
 
   private final AccountService accounts;
   private final ConversionsService conversions;
@@ -114,6 +115,13 @@ public class StripeWebhookController extends ApiController {
         if (ended != null) {
           int gone = accounts.deleteChildren(ended.parentId(), ended.childrenToRemove());
           log.info("[billing] Family of account {} ended ({}): {} children deleted", ended.parentId(), ended.then().wire(), gone);
+        }
+        // A Family that went down to a lower plan: the children it has no room for go now.
+        SubscriptionService.Ended moved = SUBSCRIPTION_UPDATED.equals(type) ? subscriptions.movedBy(subscription) : null;
+        if (moved != null) {
+          int gone = accounts.deleteChildren(moved.parentId(), moved.childrenToRemove());
+          subscriptions.settled(subscription);
+          log.info("[billing] account {} is on a lower plan now: {} children deleted", moved.parentId(), gone);
         }
         funnel(type, subscription);
       }

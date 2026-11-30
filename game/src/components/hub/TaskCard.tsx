@@ -1,3 +1,4 @@
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useLang, useT } from '@/core/translator';
 import { useSayT } from '@/core/audio/useSpeech';
 import { forwardRef, useState, type CSSProperties } from 'react';
@@ -13,6 +14,7 @@ import { useGameClosed } from '@/core/account/billing/useLimits';
 import { gameOpens, gameState, openingDay, useAvailability } from '@/core/app/availability';
 import { DIFFICULTY_AGES } from '@/core/game/kernel/types';
 import { Button } from '@/components/ui/Button';
+import { GameIcon } from '@/components/ui/GameIcon';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { cn } from '@/core/utils/cn';
 import { ClosedGameModal } from './ClosedGameModal';
@@ -85,6 +87,8 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
       data-game={`${entry.module.id}:${sub.id}`}
       className={cn(styles.card, !showText && styles.compact, locked && styles.locked, closed && styles.closed, dimmed && styles.dimmed)}
       aria-disabled={locked}
+      // A closed game is opened by a tap anywhere on its card — the window, which is drawn elsewhere, not counted.
+      onClick={closed ? (e) => e.currentTarget.contains(e.target as Node) && setClosedOpen(true) : undefined}
       // Only the place glides, never the size: a card that grew (a font that
       // arrived late, a longer title) used to be stretched into its new shape.
       layout="position"
@@ -95,7 +99,8 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
       // re-sorts the grid) glides instead — a spring made it leap up the page.
       transition={{ type: 'spring', stiffness: 260, damping: 22, layout: { duration: 0.6, ease: [0.3, 0, 0.2, 1] } }}
     >
-      {status === 'new' && (
+      {closed && <FeatureIcon id="lock" className={styles.closedMark} />}
+      {status === 'new' && !closed && (
         <span className={styles.badgeNew} aria-label={t('hub.card.newLabel')}>
           {t('hub.card.new')}
         </span>
@@ -107,11 +112,11 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
             still: a filter is worked out again on every frame of what moves
             inside it. */}
         <span
-          className={cn(styles.icon, 'emoji', !locked && !dimmed && 'loop-sway')}
+          className={cn(styles.icon, !locked && !dimmed && !closed && 'loop-sway')}
           style={{ '--loop': '3.4s', '--loop-y': '-3px', '--loop-rot': '5deg' } as CSSProperties}
           aria-hidden
         >
-          {sub.icon}
+          <GameIcon emoji={sub.icon} />
         </span>
         {showText && (
           <div className={styles.titleBlock}>
@@ -171,12 +176,12 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
       )}
 
       {closed ? (
-        <Button icon="🔒" variant="ghost" block onClick={start} ariaLabel={t('hub.closed.label', { name: sub.label })}>
+        <Button icon={<FeatureIcon id="lock" />} variant="ghost" block onClick={start} ariaLabel={t('hub.closed.label', { name: sub.label })}>
           {showText ? t('hub.closed.short') : ''}
         </Button>
       ) : locked ? (
         <Button
-          icon={opensText ? '📅' : '🔒'}
+          icon={<FeatureIcon id={opensText ? 'calendar' : 'lock'} />}
           variant="ghost"
           block
           onClick={start}

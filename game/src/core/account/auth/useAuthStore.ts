@@ -50,6 +50,16 @@ function auth0Provider(idToken: string): string | undefined {
   }
 }
 
+/**
+ * Whose login takes over when a session ends here: the page's own — the child's on the child's portal, the parents' in
+ * the cabinet. On a developer's machine both live on one origin, so there the address says it, and else the session.
+ */
+function endsAtChildLogin(childId: string | null): boolean {
+  const portal = getPortal();
+  if (portal !== 'dev') return portal === 'kid';
+  return !window.location.pathname.startsWith('/parent') && childId !== null;
+}
+
 export type LoginOutcome =
   | { status: 'ok' }
   | { status: 'error' }
@@ -174,6 +184,7 @@ export const useAuthStore = create<AuthState>()(
 
       logout: () => {
         const hadSession = Boolean(get().token);
+        const asChild = endsAtChildLogin(get().childId);
         // Tell the other portal (and other tabs) this account is gone.
         markAuth(0);
         // Before the session is cleared: the parent login it reveals must
@@ -181,10 +192,10 @@ export const useAuthStore = create<AuthState>()(
         // shared tablet the parent's Auth0 session would otherwise sign the
         // same parent straight back in. Each goes back to their own login:
         // a child to the child's, a parent to the parents' (Auth0's form).
-        if (hadSession && auth0Enabled) auth0Logout(get().childId ? 'kid' : 'parent');
+        if (hadSession && auth0Enabled) auth0Logout(asChild ? 'kid' : 'parent');
         // Drop the signed-in child's data so the next login starts clean.
         useGameStore.getState().resetAll();
-        set({ token: null, user: null, childId: null, since: null, endedAsChild: Boolean(get().childId), error: null });
+        set({ token: null, user: null, childId: null, since: null, endedAsChild: asChild, error: null });
         wipeDevice();
       },
 
@@ -192,7 +203,7 @@ export const useAuthStore = create<AuthState>()(
       // of ours ran out is signed in again by Auth0 without typing anything.
       expire: (code) => {
         useGameStore.getState().resetAll();
-        set({ token: null, user: null, childId: null, since: null, endedAsChild: Boolean(get().childId), error: code ? loginError(code) : null });
+        set({ token: null, user: null, childId: null, since: null, endedAsChild: endsAtChildLogin(get().childId), error: code ? loginError(code) : null });
       },
 
       clearError: () => set({ error: null }),
@@ -228,7 +239,7 @@ export function dropStaleSession(): boolean {
   const { token, since, user, childId } = useAuthStore.getState();
   if (!token || !isStale(since, user?.id)) return false;
   useGameStore.getState().resetAll();
-  useAuthStore.setState({ token: null, user: null, childId: null, since: null, endedAsChild: Boolean(childId), error: null });
+  useAuthStore.setState({ token: null, user: null, childId: null, since: null, endedAsChild: endsAtChildLogin(childId), error: null });
   wipeDevice();
   return true;
 }

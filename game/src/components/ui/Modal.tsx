@@ -17,6 +17,8 @@ interface ModalProps {
   dismissible?: boolean;
   /** A wider sheet (640 px) for a window that has more to say. */
   wide?: boolean;
+  /** A window of the parents' pages: the cabinet's own sizes of texts (docs/architecture/game-code-implementation/cabinet-ui.md). */
+  compact?: boolean;
   /**
    * The sheet itself never scrolls: it is a column that fits the screen, and
    * the content picks one part to scroll (`flex: 1; min-height: 0; overflow-y: auto`).
@@ -64,7 +66,7 @@ function useRestingPage(open: boolean): void {
 }
 
 /** Spring-animated bottom-safe modal sheet. */
-export function Modal({ open, onClose, title, icon, children, dismissible = true, fit = false, raised = false, wide = false }: ModalProps) {
+export function Modal({ open, onClose, title, icon, children, dismissible = true, fit = false, raised = false, wide = false, compact = false }: ModalProps) {
   const t = useT();
   // The page rests until the sheet is gone — not from the moment it starts to
   // leave: everything under it waking up while it still fades out made the
@@ -108,7 +110,7 @@ export function Modal({ open, onClose, title, icon, children, dismissible = true
           onClick={() => dismissible && dismiss()}
         >
           <motion.div
-            className={[styles.sheet, fit ? styles.fit : '', wide ? styles.wide : ''].filter(Boolean).join(' ')}
+            className={[styles.sheet, fit ? styles.fit : '', wide ? styles.wide : '', compact ? styles.compact : ''].filter(Boolean).join(' ')}
             role="dialog"
             aria-modal="true"
             initial={SHEET.from}

@@ -35,10 +35,10 @@ Then(/^в кожному розділі — оформлення, стрічка
       const section = sections.nth(i);
       await expect(section.getByRole('combobox', { name: /Шаблон оформлення/ })).toBeVisible();
       await expect(section.getByRole('checkbox', { name: /Промо-стрічка/ })).toBeVisible();
-      for (const period of ['місяць', 'рік']) {
-        const row = section.getByRole('radiogroup', { name: new RegExp(`Family — ${period}`, 'i') });
-        for (const choice of choices) await expect(row.getByRole('radio', { name: new RegExp(`^${choice}`) })).toHaveCount(1);
-        await expect(row.getByRole('radio')).toHaveCount(choices.length);
+      for (const period of ['Помісячна підписка', 'Річна підписка']) {
+        const options = section.getByRole('combobox', { name: period }).getByRole('option');
+        for (const choice of choices) await expect(options.filter({ hasText: new RegExp(`^${choice}`) })).toHaveCount(1);
+        await expect(options).toHaveCount(choices.length);
       }
     }
   }

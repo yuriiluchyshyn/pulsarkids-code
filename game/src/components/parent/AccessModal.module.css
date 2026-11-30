@@ -1,0 +1,20 @@
+/* «Дозволи й підказки»: a setting in a column, two columns on a desktop, one on a phone. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 620px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--cab-sub);
+  font-weight: 700;
+}
