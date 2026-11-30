@@ -212,7 +212,11 @@ changes_of() { # paths… → «· змін: 3 файли» or «· без зм�
 STRIPE_PENDING=""
 stripe_changes() {
   local out
-  out="$(cd "$ROOT" && node scripts/stripe-promote.mjs 2>/dev/null)" || { STRIPE_PENDING=""; printf '%s· не вдалося перевірити%s' "$C_RED" "$C_OFF"; return; }
+  local rc=0
+  out="$(cd "$ROOT" && node scripts/stripe-promote.mjs 2>/dev/null)" || rc=$?
+  # 3 — the script refused: another step must come first.
+  [ "$rc" -ne 3 ] || { STRIPE_PENDING=0; printf '%s· зачекає: %s%s' "$C_YEL" "$(printf '%s' "$out" | sed -n 's/^Next: \(.*[^ ]\)   (.*/спершу \1/p')" "$C_OFF"; return; }
+  [ "$rc" -eq 0 ] || { STRIPE_PENDING=""; printf '%s· не вдалося перевірити%s' "$C_RED" "$C_OFF"; return; }
   if printf '%s' "$out" | grep -q 'nothing to carry over'; then STRIPE_PENDING=0; printf '%s· без змін%s' "$C_DIM" "$C_OFF"; return; fi
   STRIPE_PENDING="$(printf '%s' "$out" | sed -n 's/.*carry over (\([0-9]*\)):.*/\1/p' | head -1)"
   printf '%s· змін: %s%s' "$C_YEL" "${STRIPE_PENDING:-?}" "$C_OFF"
@@ -519,10 +523,13 @@ follow_github() {
 # in production: the products' words may hold placeholders only the new code fills.
 step_stripe() {
   section "Stripe → продакшн" "пісочниця → живий Stripe (scripts/stripe-promote.mjs)"
-  local out ans
+  local out ans rc=0
   out="$(mktemp)"
-  (cd "$ROOT" && node scripts/stripe-promote.mjs) | tee "$out" | sed 's/^/    /'
-  [ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$out"; fail "Сухий прогін Stripe не вдався (вивід вище) — Stripe не змінено"; exit 1; }
+  (cd "$ROOT" && node scripts/stripe-promote.mjs) >"$out" 2>&1 || rc=$?
+  sed 's/^/    /' "$out"
+  # 3 — the script refused: another step must come first; the deploy goes on.
+  [ "$rc" -ne 3 ] || { rm -f "$out"; warn "Stripe поки не переношу: спершу інший крок (рядок «Next» вище). Stripe не змінено"; return 0; }
+  [ "$rc" -eq 0 ] || { rm -f "$out"; fail "Сухий прогін Stripe не вдався (вивід вище) — Stripe не змінено"; exit 1; }
   if grep -q 'nothing to carry over' "$out"; then rm -f "$out"; ok "Stripe у продакшні вже такий, як у пісочниці"; return 0; fi
   rm -f "$out"
   if [ ! -r /dev/tty ]; then

@@ -12,6 +12,8 @@ import { computeAge } from '@/core/utils/age';
 import { errorText, formatDate, formatMoment, lookalikes, speechStatus, timeAgo } from './shared';
 import { SortTable, type Column } from './Table';
 import { channelName, channelOf } from './SourcesPage';
+import { AdminIcon } from './AdminIcon';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 /** A child's progress grouped by subject, with every game listed. */
@@ -357,9 +359,9 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
           {planDetails(account).length > 0 && ` · ${planDetails(account).join(' · ')}`}
         </p>
         {/* Basic and Family are bought by the family itself; the owner gives Max or puts an account on the free plan. */}
-        <p className={styles.meta}>
-          <label>
-            Змінити план:{' '}
+        <div className={styles.actions}>
+          <label className={styles.planPick}>
+            Змінити план
             <select
               value={planChoice[account.id] ?? ''}
               disabled={busyId === account.id}
@@ -372,11 +374,11 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
                 </option>
               ))}
             </select>
-          </label>{' '}
-          <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={busyId === account.id || !planChoice[account.id]} onClick={() => changePlan(account)}>
+          </label>
+          <button type="button" className={styles.btnPrimary} disabled={busyId === account.id || !planChoice[account.id]} onClick={() => changePlan(account)}>
             Змінити
           </button>
-        </p>
+        </div>
         {account.disabled && <p className={styles.warn}>⏻ Акаунт вимкнено: ні батьки, ні діти не можуть увійти. Усе, що в ньому є, збережено.</p>}
         {(account.duplicateMailbox || similar.length > 0) && (
           <p className={styles.warn}>
@@ -398,20 +400,24 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={`${styles.page} ${styles.wide}`}>
-      <header className={styles.header}>
-        <h1>👨‍👩‍👧 Акаунти</h1>
-        <div className={styles.totals}>
+      <PageHead
+        icon="users"
+        title="Акаунти"
+        totals={
+          <>
           <span>👨‍👩‍👧 Батьків: {accounts.length}</span>
           <span>🧒 Дітей: {childCount}</span>
           <span>🗣️ Google Speech: {voiceOn}</span>
           {off > 0 && <span>⏻ Вимкнено: {off}</span>}
           <span title="Діти, що зараз проходять рівень">▶️ Грають зараз: {playingNow}</span>
           <span title="Гра або кабінет відкриті протягом останніх 5 хвилин">🟢 Онлайн: {onlineNow}</span>
-        </div>
+          </>
+        }
+      >
         <button type="button" className={styles.btn} onClick={() => void load()} disabled={loading}>
-          ↻ Оновити
+          <AdminIcon id="refresh" /> Оновити
         </button>
-      </header>
+      </PageHead>
 
       <input
         className={styles.search}
@@ -421,8 +427,8 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
         placeholder="Пошук за email, іменем або ніком дитини"
         aria-label="Пошук"
       />
-      <label className={`${styles.radio} ${styles.pageRow}`}>
-        <input type="checkbox" checked={onlineOnly} onChange={(e) => setOnlineOnly(e.target.checked)} />
+      <label className={styles.toggleLine}>
+        <input className={styles.toggle} type="checkbox" checked={onlineOnly} onChange={(e) => setOnlineOnly(e.target.checked)} />
         <span>Лише ті, хто зараз онлайн ({onlineNow})</span>
       </label>
       {error && <p className={styles.noteErr}>{error}</p>}
@@ -467,7 +473,7 @@ function ConsoleLinks({ adminKey, parentId }: { adminKey: string; parentId: numb
   if (failed) return <p className={styles.noteErr}>Посилання на Auth0 і Stripe не прочитано.</p>;
   if (!pages) return <p className={styles.meta}>Шукаю в Auth0 і Stripe…</p>;
   return (
-    <div className={styles.pageRow} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <div className={styles.actions}>
       {pages.auth0.length === 0 ? (
         <span className={styles.btn} aria-disabled="true" style={{ opacity: 0.5 }}>🔐 Auth0 — не знайдено</span>
       ) : (

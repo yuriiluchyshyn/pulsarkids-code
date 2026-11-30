@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { adminApi, adminMailApi } from '@/core/account/api/client';
+import { AdminIcon, type AdminIconId } from './AdminIcon';
 import styles from './Admin.module.css';
 
 /**
@@ -8,15 +9,15 @@ import styles from './Admin.module.css';
  * A new section is one line here plus its `<Route>` in `AdminPage`. A section
  * with several pages («Звіти», «Налаштування») shows them as tabs of its own.
  */
-export const SECTIONS: { path: string; icon: string; label: string }[] = [
-  { path: '/admin', icon: '👨‍👩‍👧', label: 'Акаунти' },
-  { path: '/admin/feedback', icon: '✉️', label: 'Звернення' },
-  { path: '/admin/mail', icon: '📬', label: 'Пошта' },
-  { path: '/admin/leads', icon: '📩', label: 'Аркуші: пошта' },
-  { path: '/admin/links', icon: '🔗', label: 'Посилання' },
-  { path: '/admin/referrals', icon: '🎁', label: 'Запрошення' },
-  { path: '/admin/reports', icon: '📊', label: 'Звіти' },
-  { path: '/admin/settings', icon: '⚙️', label: 'Налаштування' },
+export const SECTIONS: { path: string; icon: AdminIconId; label: string }[] = [
+  { path: '/admin', icon: 'users', label: 'Акаунти' },
+  { path: '/admin/feedback', icon: 'letter', label: 'Звернення' },
+  { path: '/admin/mail', icon: 'mail', label: 'Пошта' },
+  { path: '/admin/leads', icon: 'sheet', label: 'Аркуші: пошта' },
+  { path: '/admin/links', icon: 'link', label: 'Посилання' },
+  { path: '/admin/referrals', icon: 'gift', label: 'Запрошення' },
+  { path: '/admin/reports', icon: 'chart', label: 'Звіти' },
+  { path: '/admin/settings', icon: 'gear', label: 'Налаштування' },
 ];
 
 /** Letters nobody has answered yet — shown as a badge next to «Звернення». */
@@ -64,7 +65,7 @@ export function AdminShell({ adminKey, onLogout, children }: { adminKey: string;
   return (
     <div className={styles.shell}>
       <aside className={styles.side}>
-        <strong className={styles.sideTitle}>🛠️ Адмінпанель</strong>
+        <strong className={styles.sideTitle}><AdminIcon id="tools" /> Адмінпанель</strong>
         <nav className={styles.sideNav} aria-label="Розділи адмінпанелі">
           {SECTIONS.map(({ path, icon, label }) => (
             <NavLink
@@ -74,7 +75,7 @@ export function AdminShell({ adminKey, onLogout, children }: { adminKey: string;
               end={path === '/admin'}
               className={({ isActive }) => (isActive ? `${styles.sideLink} ${styles.sideLinkOn}` : styles.sideLink)}
             >
-              <span aria-hidden>{icon}</span>
+              <AdminIcon id={icon} />
               {label}
               {path === '/admin/mail' && unreadMail > 0 && (
                 <span className={styles.sideBadge} title="Непрочитаних листів">
@@ -90,7 +91,7 @@ export function AdminShell({ adminKey, onLogout, children }: { adminKey: string;
           ))}
         </nav>
         <button type="button" className={`${styles.btn} ${styles.sideOut}`} onClick={onLogout}>
-          Вийти
+          <AdminIcon id="exit" /> Вийти
         </button>
       </aside>
       <main className={styles.shellMain}>{children}</main>

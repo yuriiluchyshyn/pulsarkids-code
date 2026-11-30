@@ -34,6 +34,8 @@ import { fileURLToPath } from 'node:url';
 const API = 'https://api.stripe.com/v1';
 const VERSION = '2026-08-26.dahlia';
 const APPLY = process.argv.includes('--apply');
+/** The exit code of a refusal: not a failure, another step must come first (scripts/aws/deploy.sh tells them apart). */
+const REFUSED = 3;
 /** Products left out of this run (`--without pulsar_basic`): the first of the two runs of the move to four plans. */
 const WITHOUT = new Set(process.argv.flatMap((arg, i) => (arg === '--without' ? [process.argv[i + 1]] : [])));
 
@@ -118,9 +120,17 @@ for (const product of sandboxProducts) {
 // The free plan stood on pulsar_basic before it became paid: not while a live subscription is still there.
 const basic = sandboxProducts.find((p) => p.id === 'pulsar_basic');
 if (basic?.metadata?.kind === 'paid' && liveProducts.get('pulsar_basic')?.metadata?.kind === 'free') {
+  let standing = 0;
   for (const price of (await all(LIVE, '/prices?product=pulsar_basic')).filter((p) => p.unit_amount === 0)) {
-    const standing = (await all(LIVE, `/subscriptions?price=${price.id}`)).length;
-    if (standing > 0) throw new Error(`pulsar_basic cannot become paid: ${standing} live subscription(s) on its price of 0 — run stripe-four-plans.mjs migrate --live, or this with --without pulsar_basic`);
+    standing += (await all(LIVE, `/subscriptions?price=${price.id}`)).length;
+  }
+  if (standing > 0) {
+    // Where the subscriptions move to comes first: the products the first run (`--without`) makes.
+    const ready = ['pulsar_free', 'pulsar_family', 'pulsar_max'].every((id) => liveProducts.has(id));
+    const next = ready ? 'node scripts/stripe-four-plans.mjs migrate --live' : 'node scripts/stripe-promote.mjs --without pulsar_basic';
+    console.log(`REFUSED: pulsar_basic cannot become paid yet — ${standing} live subscription(s) on its price of 0. Production was not changed.`);
+    console.log(`Next: ${next}   (a dry run; --apply only after the owner's «yes»; the order: docs/architecture/plans.md)`);
+    process.exit(REFUSED);
   }
 }
 

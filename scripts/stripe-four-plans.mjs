@@ -175,10 +175,18 @@ async function seen(id) {
   const sub = await stripe('GET', `/subscriptions/${id}?expand[]=discounts`);
   let next = null;
   if (!sub.cancel_at_period_end && ['active', 'trialing'].includes(sub.status)) {
-    const preview = await stripe('POST', '/invoices/create_preview', { subscription: id, customer: sub.customer });
-    next = { total: preview.total, due: preview.amount_due, at: preview.next_payment_attempt ?? preview.period_end };
+    try {
+      const preview = await stripe('POST', '/invoices/create_preview', { subscription: id, customer: sub.customer });
+      next = { total: preview.total, due: preview.amount_due, at: preview.next_payment_attempt ?? preview.period_end };
+    } catch (error) {
+      // A trial with no card pauses at its end: there is no next invoice to preview, `lines` and `trialEnd` are what is compared.
+      if (sub.status !== 'trialing' || sub.trial_settings?.end_behavior?.missing_payment_method !== 'pause' || !/will pause at the end of the trial/.test(error.message)) throw error;
+      next = 'pauses';
+    }
   }
   return JSON.stringify({
+    lines: sub.items.data.map((i) => [i.price.unit_amount, i.price.currency, i.price.recurring.interval, i.price.recurring.interval_count, i.quantity].join(' ')).sort(),
+    trialEnd: sub.trial_settings?.end_behavior?.missing_payment_method ?? null,
     status: sub.status, trial: sub.trial_end, cancel: sub.cancel_at_period_end, cancelAt: sub.cancel_at,
     ends: sub.items.data.map((i) => i.current_period_end), places: sub.items.data.reduce((n, i) => n + i.quantity, 0),
     discounts: (sub.discounts ?? []).map((d) => d.source?.coupon?.id ?? d.source?.coupon ?? d.id).sort(), next,

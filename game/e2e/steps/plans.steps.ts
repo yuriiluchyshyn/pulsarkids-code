@@ -12,7 +12,7 @@ When('власник відкриває конфігуратор планів н
 });
 
 Then('сторінка не прокручується вбік', async ({ page }) => {
-  for (const tab of ['Видимість', 'Фічі', 'Ігри']) {
+  for (const tab of ['Плани й фічі', 'Ігри в планах', 'Вітрина й акції']) {
     await page.getByRole('tab', { name: new RegExp(tab) }).click();
     const wider = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(wider, `${tab}: wider than the phone`).toBeLessThanOrEqual(0);
@@ -24,7 +24,7 @@ Then('панелі збереження немає', async ({ page }) => {
 });
 
 When('власник закриває одну гру', async ({ page }) => {
-  await page.getByRole('tab', { name: /Ігри/ }).click();
+  await page.getByRole('tab', { name: /Ігри в планах/ }).click();
   await page.getByRole('searchbox', { name: 'Назва гри' }).fill('Динозаври');
   await page.getByRole('switch', { name: /Динозаври/ }).first().click();
 });

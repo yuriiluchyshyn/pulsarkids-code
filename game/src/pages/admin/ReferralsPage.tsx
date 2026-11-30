@@ -5,6 +5,7 @@ import { giftsOf } from '@/core/child/world/friendGifts';
 import WORLD from '@/locales/app/uk/world.json';
 import { errorText, formatMoment } from './shared';
 import { SortTable, type Column } from './Table';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 const CHANNEL: Record<ReferralChannel, string> = { email: '✉️ Email', sms_native: '📱 SMS (з телефона батьків)', copy_link: '📋 Копія', messenger_share: '💬 Месенджер', qr: '📷 QR' };
@@ -39,16 +40,30 @@ export function ReferralsPage({ adminKey }: { adminKey: string }) {
     [],
   );
 
-  if (error) return <p className={styles.noteErr}>{error}</p>;
-  if (!data) return <p className={styles.meta}>Завантаження…</p>;
+  if (!data)
+    return (
+      <div className={styles.page}>
+        <PageHead icon="gift" title="Запрошення" />
+        <p className={error ? styles.noteErr : styles.meta}>{error ?? 'Завантаження…'}</p>
+      </div>
+    );
   const c = data.counts;
   return (
     <div className={styles.page}>
-      <h1>🎁 Запрошення</h1>
-      <p className={styles.meta}>
-        Усього: <b>{c.total}</b> · успішних реєстрацій: <b>{c.completed + c.claimed}</b> ({c.conversion} %) · активні: <b>{c.sent + c.clicked}</b> · анульовані: <b>{c.expired}</b> ·
-        чекають розпакування: <b>{c.completed}</b> · відкрито: <b>{c.claimed}</b>. Тип механіки — подарунок на планеті (у майбутньому — знижка на підписку).
-      </p>
+      <PageHead
+        icon="gift"
+        title="Запрошення"
+        totals={
+          <>
+            <span>Усього: {c.total}</span>
+            <span>Реєстрацій: {c.completed + c.claimed} ({c.conversion} %)</span>
+            <span>Активні: {c.sent + c.clicked}</span>
+            <span>Анульовані: {c.expired}</span>
+            <span>Чекають розпакування: {c.completed}</span>
+            <span>Відкрито: {c.claimed}</span>
+          </>
+        }
+      />
       {data.referrals.length === 0 ? (
         <p className={styles.empty}>Запрошень ще не було.</p>
       ) : (

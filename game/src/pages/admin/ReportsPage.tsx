@@ -1,11 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { SourcesPage } from './SourcesPage';
 import { GamesPage } from './GamesPage';
-import { Tabs } from './Table';
+import { TabbedSection, type TabLink } from './PageHead';
 
-const TABS = [
-  { to: '/admin/reports', label: '📊 Джерела' },
-  { to: '/admin/reports/games', label: '🎮 Ігри' },
+const TABS: TabLink[] = [
+  { to: '/admin/reports', icon: 'chart', label: 'Джерела' },
+  { to: '/admin/reports/games', icon: 'game', label: 'Ігри' },
 ];
 
 /**
@@ -14,14 +14,13 @@ const TABS = [
  */
 export function ReportsPage({ adminKey }: { adminKey: string }) {
   return (
-    <>
-      <Tabs label="Звіти" tabs={TABS} />
+    <TabbedSection label="Звіти" tabs={TABS}>
       <Routes>
         <Route index element={<SourcesPage adminKey={adminKey} />} />
         <Route path="games" element={<GamesPage />} />
         <Route path="leads" element={<Navigate to="/admin/leads" replace />} />
         <Route path="mail" element={<Navigate to="/admin/mail/outbox" replace />} />
       </Routes>
-    </>
+    </TabbedSection>
   );
 }

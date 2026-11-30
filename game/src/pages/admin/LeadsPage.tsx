@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { adminApi, type SheetLead } from '@/core/account/api/client';
 import { errorText, formatMoment } from './shared';
+import { TitleWithInfo } from '@/components/ui/InfoTip';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 /** A CSV of the list, to load into a mailing tool. */
@@ -35,20 +37,24 @@ export function LeadsPage({ adminKey }: { adminKey: string }) {
     URL.revokeObjectURL(url);
   };
 
-  if (error) return <p className={styles.noteErr}>{error}</p>;
-  if (!leads) return <p className={styles.meta}>Завантаження…</p>;
+  if (!leads)
+    return (
+      <div className={styles.page}>
+        <PageHead icon="sheet" title="Аркуші: пошта" />
+        <p className={error ? styles.noteErr : styles.meta}>{error ?? 'Завантаження…'}</p>
+      </div>
+    );
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <p className={styles.meta}>
-          Адреси, які батьки залишили на сайті, щоб друкувати аркуші: <b>{leads.length}</b>. Одна адреса — один рядок; зберігаються 24 місяці.
-        </p>
-        <div className={styles.actions}>
-          <button type="button" className={styles.btn} onClick={download} disabled={leads.length === 0}>
-            ⬇️ CSV
-          </button>
-        </div>
-      </div>
+      <PageHead
+        icon="sheet"
+        title={<TitleWithInfo info="Адреси, які батьки залишили на сайті, щоб друкувати аркуші. Одна адреса — один рядок; зберігаються 24 місяці.">Аркуші: пошта</TitleWithInfo>}
+        totals={<span>📩 Адрес: {leads.length}</span>}
+      >
+        <button type="button" className={styles.btn} onClick={download} disabled={leads.length === 0}>
+          ⬇️ CSV
+        </button>
+      </PageHead>
       {leads.length === 0 ? (
         <p className={styles.empty}>Ще ніхто не залишив адреси.</p>
       ) : (

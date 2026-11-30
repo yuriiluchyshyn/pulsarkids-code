@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { adminApi, type BillingStatus, type ProductSettings, type SettingsChange, type StripeMode, type StripeSideStatus } from '@/core/account/api/client';
 import { errorText } from './shared';
 import { siteOrigin } from './links';
@@ -7,7 +7,9 @@ import { SpeechPage } from './SpeechPage';
 import { AvailabilityPage } from './AvailabilityPage';
 import { PlansPage } from './PlansPage';
 import { ShowcaseStyle } from './ShowcasePage';
-import { Tabs } from './Table';
+import { PageHead, TabbedSection, type TabLink } from './PageHead';
+import { SaveBar } from './SaveBar';
+import { TitleWithInfo } from '@/components/ui/InfoTip';
 import styles from './Admin.module.css';
 
 /** Billing as the owner chooses it: off, or on — through the sandbox or with real money. */
@@ -39,8 +41,7 @@ function BillingSwitch({ adminKey, settings, onSaved }: { adminKey: string; sett
   // What the server has is what the choice shows once it has answered.
   useEffect(() => setWanted(saved), [saved]);
 
-  const save = async (e: FormEvent) => {
-    e.preventDefault();
+  const save = async () => {
     setBusy(true);
     setNote(null);
     try {
@@ -60,17 +61,26 @@ function BillingSwitch({ adminKey, settings, onSaved }: { adminKey: string; sett
 
   const current = BILLING_CHOICES.find((c) => c.id === saved)!;
   return (
-    <form className={styles.editor} onSubmit={save}>
+    <div className={styles.editor}>
       <h2>
-        💳 Білінг — {current.icon} {current.label.toLowerCase()}
+        <TitleWithInfo
+          label="Білінг"
+          info={
+            <>
+              Увімкнений білінг — це сторінка цін на сайті (
+              <a href={`${siteOrigin()}/pricing/`} target="_blank" rel="noreferrer">
+                <code>/pricing/</code>
+              </a>
+              ), пейвол, оплата й ліміт безкоштовного плану в грі. Зміна діє на сайті й у грі протягом пів хвилини.
+            </>
+          }
+        >
+          💳 Білінг
+        </TitleWithInfo>
+        <span className={saved === 'off' ? styles.pillOff : styles.pillOn}>
+          {current.icon} {current.label.toLowerCase()}
+        </span>
       </h2>
-      <p className={styles.meta}>
-        Увімкнений білінг — це сторінка цін на сайті (
-        <a href={`${siteOrigin()}/pricing/`} target="_blank" rel="noreferrer">
-          <code>/pricing/</code>
-        </a>
-        ), пейвол, оплата й ліміт безкоштовного плану в грі. Зміна діє на сайті й у грі протягом пів хвилини.
-      </p>
       <div className={styles.modeChoices} role="radiogroup" aria-label="Білінг">
         {BILLING_CHOICES.map((choice) => {
           const blocked = choice.id !== 'off' && !ready(choice.id);
@@ -88,6 +98,7 @@ function BillingSwitch({ adminKey, settings, onSaved }: { adminKey: string; sett
               />
               <strong>
                 {choice.icon} {choice.label}
+                {saved === choice.id && <span className={choice.id === 'off' ? styles.pillOff : styles.pillOn}>вибрано</span>}
               </strong>
               <small>{choice.text}</small>
               {blocked && <small className={styles.modeBlocked}>Немає ключів на сервері — див. картку Stripe нижче.</small>}
@@ -123,18 +134,9 @@ function BillingSwitch({ adminKey, settings, onSaved }: { adminKey: string; sett
           )}
         </p>
       )}
-      <div className={styles.actions}>
-        <button type="submit" className={styles.btnPrimary} disabled={busy || !changed}>
-          {busy ? 'Зберігаю…' : 'Зберегти'}
-        </button>
-        {changed && (
-          <button type="button" className={styles.btn} disabled={busy} onClick={() => setWanted(saved)}>
-            Скасувати
-          </button>
-        )}
-        {note && <span className={note.ok ? styles.noteOk : styles.noteErr}>{note.text}</span>}
-      </div>
-    </form>
+      {note && <p className={note.ok ? styles.noteOk : styles.noteErr}>{note.text}</p>}
+      {changed && <SaveBar busy={busy} onSave={() => void save()} onCancel={() => setWanted(saved)} />}
+    </div>
   );
 }
 
@@ -154,7 +156,7 @@ function StripeSide({ mode, side, chosen }: { mode: StripeMode; side: StripeSide
     </li>
   );
   return (
-    <div className={chosen ? `${styles.side} ${styles.sideChosen}` : styles.side}>
+    <div className={chosen ? `${styles.stripeSide} ${styles.stripeSideChosen}` : styles.stripeSide}>
       <h3>
         {mode === 'live' ? '💰 Продакшн' : '🧪 Тестовий (sandbox)'}
         {chosen && <span className={styles.pillOn}>вибрано</span>}
@@ -212,7 +214,19 @@ function StripeStatus({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.editor}>
-      <h2>🔌 Stripe</h2>
+      <h2>
+        <TitleWithInfo
+          label="Stripe"
+          info={
+            <>
+              Плани, ціни й «що входить» живуть у Stripe, окремо в кожному режимі — сторінка цін і гра беруть їх із вибраного (за 5 хвилин після зміни).
+              Ключі задаються на сервері (<code>.secrets/aws/api.env</code> → <code>./scripts/deploy.sh prod env</code>), сюди вони не потрапляють.
+            </>
+          }
+        >
+          🔌 Stripe
+        </TitleWithInfo>
+      </h2>
       {error && <p className={styles.noteErr}>{error}</p>}
       {!status && !error && <p className={styles.meta}>Перевіряю з’єднання…</p>}
       {status && (
@@ -222,10 +236,6 @@ function StripeStatus({ adminKey }: { adminKey: string }) {
           ))}
         </div>
       )}
-      <p className={styles.meta}>
-        Плани, ціни й «що входить» живуть у Stripe, окремо в кожному режимі — сторінка цін і гра беруть їх із вибраного (за 5 хвилин після зміни).
-        Ключі задаються на сервері (<code>.secrets/aws/api.env</code> → <code>./scripts/deploy.sh prod env</code>), сюди вони не потрапляють.
-      </p>
       <div className={styles.actions}>
         <button type="button" className={styles.btn} onClick={() => void load()}>
           Перевірити ще раз
@@ -259,9 +269,7 @@ function MainSettings({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>⚙️ Основні налаштування</h1>
-      </header>
+      <PageHead icon="gear" title="Основні налаштування" />
 
       {error && <p className={styles.noteErr}>{error}</p>}
 
@@ -279,11 +287,11 @@ function MainSettings({ adminKey }: { adminKey: string }) {
   );
 }
 
-const TABS = [
-  { to: '/admin/settings', label: '⚙️ Основне' },
-  { to: '/admin/settings/speech', label: '🗣️ Google Speech' },
-  { to: '/admin/settings/availability', label: '🌍 Доступність' },
-  { to: '/admin/settings/plans', label: '🧩 Плани та вітрина' },
+const TABS: TabLink[] = [
+  { to: '/admin/settings', icon: 'gear', label: 'Основне' },
+  { to: '/admin/settings/speech', icon: 'speech', label: 'Google Speech' },
+  { to: '/admin/settings/availability', icon: 'globe', label: 'Доступність' },
+  { to: '/admin/settings/plans', icon: 'plans', label: 'Плани та вітрина' },
 ];
 
 /**
@@ -293,8 +301,7 @@ const TABS = [
  */
 export function SettingsPage({ adminKey }: { adminKey: string }) {
   return (
-    <>
-      <Tabs label="Налаштування" tabs={TABS} />
+    <TabbedSection label="Налаштування" tabs={TABS}>
       <Routes>
         <Route index element={<MainSettings adminKey={adminKey} />} />
         <Route path="speech" element={<SpeechPage adminKey={adminKey} />} />
@@ -302,6 +309,6 @@ export function SettingsPage({ adminKey }: { adminKey: string }) {
         <Route path="plans" element={<PlansPage adminKey={adminKey} />} />
         <Route path="showcase" element={<Navigate to="/admin/settings/plans" replace />} />
       </Routes>
-    </>
+    </TabbedSection>
   );
 }

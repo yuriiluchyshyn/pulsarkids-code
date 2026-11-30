@@ -12,6 +12,7 @@ import { ReportsPage } from './ReportsPage';
 import { SettingsPage } from './SettingsPage';
 import { AdminShell } from './AdminShell';
 import { ADMIN_KEY_STORAGE, errorText } from './shared';
+import { AdminIcon } from './AdminIcon';
 import styles from './Admin.module.css';
 
 /**
@@ -64,9 +65,11 @@ export function AdminPage() {
 
   if (!adminKey) {
     return (
-      <div className={styles.page}>
+      <div className={styles.gatePage}>
         <form className={styles.gate} onSubmit={submit}>
-          <h1>🛠️ Адмінпанель</h1>
+          <h1>
+            <AdminIcon id="tools" /> Адмінпанель
+          </h1>
           <p>Введи ключ адміністратора (ADMIN_KEY із налаштувань сервера).</p>
           <input
             type="password"

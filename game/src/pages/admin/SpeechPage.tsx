@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { adminApi, type AdminAccount, type SpeechKey, type SpeechKeyDraft } from '@/core/account/api/client';
 import { SpeechSwitch } from './SpeechSwitch';
 import { errorFor, errorText, speechStatus } from './shared';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 const emptyDraft = (): SpeechKeyDraft => ({ label: '', key: '', scope: 'accounts', accountIds: [] });
@@ -261,15 +262,13 @@ export function SpeechPage({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>🗣️ Google Speech</h1>
-        <span className={styles.totals} />
+      <PageHead icon="speech" title="Google Speech">
         {mode === null && (
           <button type="button" className={styles.btnPrimary} onClick={() => setMode('new')}>
             ＋ Додати ключ
           </button>
         )}
-      </header>
+      </PageHead>
 
       <Guide />
       {note && <p className={note.ok ? styles.noteOk : styles.noteErr}>{note.text}</p>}

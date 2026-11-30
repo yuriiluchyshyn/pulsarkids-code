@@ -7,6 +7,9 @@ import { LANG_CODES, language } from '@/core/language';
 import { tApp } from '@/core/translator';
 import { errorText } from './shared';
 import { countryName } from './links';
+import { PageHead } from './PageHead';
+import { SaveBar } from './SaveBar';
+import { InfoTip, TitleWithInfo } from '@/components/ui/InfoTip';
 import styles from './Admin.module.css';
 
 type Item = AvailabilityRules['items'][string];
@@ -136,11 +139,14 @@ function Regions({ regions, onChange }: { regions: Region[]; onChange: (regions:
   return (
     <section className={styles.gamesSection}>
       <div className={styles.editor}>
-        <h2>🗺️ Регіони</h2>
-        <p className={styles.meta}>
-          Регіон — це названа група країн, щоб не перелічувати їх у кожному правилі. Країна пишеться двобуквеним кодом:
-          UA, PL, US, GB, DE. Правила нижче можна задавати і для регіону, і для окремих країн.
-        </p>
+        <h2>
+          <TitleWithInfo
+            label="Регіони"
+            info="Регіон — це названа група країн, щоб не перелічувати їх у кожному правилі. Країна пишеться двобуквеним кодом: UA, PL, US, GB, DE. Правила нижче можна задавати і для регіону, і для окремих країн."
+          >
+            🗺️ Регіони
+          </TitleWithInfo>
+        </h2>
         {regions.map((region) => (
           <div key={region.id} className={styles.ruleRow}>
             <div className={styles.fields}>
@@ -158,7 +164,7 @@ function Regions({ regions, onChange }: { regions: Region[]; onChange: (regions:
         <div className={styles.actions}>
           <input className={styles.inline} value={name} maxLength={60} placeholder="Назва нового регіону, напр. Європа" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
           <button type="button" className={styles.btn} onClick={add} disabled={!name.trim()}>
-            ➕ Додати регіон
+            + Додати регіон
           </button>
         </div>
       </div>
@@ -187,13 +193,15 @@ function Languages({ rules, regions, onChange }: { rules: LangRule[]; regions: R
   const set = (index: number, patch: Partial<LangRule>) => onChange(rules.map((rule, i) => (i === index ? { ...rule, ...patch } : rule)));
   return (
     <section className={styles.gamesSection}>
-      <div className={styles.editor}>
-        <h2>🌐 Мови за країнами</h2>
-        <p className={styles.meta}>
-          Які мови пропонувати відвідувачам із певних місць — окремо на сайті й окремо в грі (кабінет батьків, мова гри та
-          озвучки). Де правила немає — доступні всі мови. Якщо місце підходить під кілька правил, діє перше зі списку.
-          Мова, яку родина вже вибрала раніше, у неї залишається.
-        </p>
+      <div className={`${styles.editor} ${styles.neonPink}`}>
+        <h2>
+          <TitleWithInfo
+            label="Мови за країнами"
+            info="Які мови пропонувати відвідувачам із певних місць — окремо на сайті й окремо в грі (кабінет батьків, мова гри та озвучки). Де правила немає — доступні всі мови. Якщо місце підходить під кілька правил, діє перше зі списку. Мова, яку родина вже вибрала раніше, у неї залишається."
+          >
+            🗣️ Мови за країнами
+          </TitleWithInfo>
+        </h2>
         {rules.map((rule, index) => (
           <div key={index} className={styles.ruleRow}>
             <div className={styles.ruleBody}>
@@ -210,7 +218,7 @@ function Languages({ rules, regions, onChange }: { rules: LangRule[]; regions: R
         ))}
         <div className={styles.actions}>
           <button type="button" className={styles.btn} onClick={() => onChange([...rules, { where: [], site: [], game: [] }])}>
-            ➕ Додати правило
+            + Додати правило
           </button>
         </div>
       </div>
@@ -312,19 +320,24 @@ function Games({ items, regions, onChange }: { items: AvailabilityRules['items']
   const changed = Object.values(items).filter(isSet).length;
 
   return (
-    <section className={styles.gamesSection}>
+    <section className={`${styles.gamesSection} ${styles.editor} ${styles.neonTeal}`}>
       <h2>
-        🎮 Ігри й розділи
-        <span className={styles.gamesCount}>змінено: {changed}</span>
+        <TitleWithInfo
+          label="Ігри й розділи"
+          info={
+            <>
+              Статус діє всюди: «Незабаром» — картка видна, але замкнена; «Сховано» — гри чи розділу немає зовсім. Другий список — де це
+              взагалі доступно: всюди, тільки в певних країнах чи регіонах, або всюди, крім них. Сховати чи притримати розділ — означає
+              сховати всі його ігри. «📅 З дати…» — гра (чи розділ) відкривається сама в обраний день о 00:00 за Києвом, а до того дня —
+              як ти обереш: не показується, показується замкненою з написом «Відкриється 1 грудня» або вже відкрита. Розділ, у якому не
+              лишилося жодної видимої гри, дітям не показується зовсім.
+            </>
+          }
+        >
+          🎮 Ігри й розділи
+        </TitleWithInfo>
+        <span className={styles.pillOff}>змінено: {changed}</span>
       </h2>
-      <p className={styles.meta}>
-        Статус діє всюди: «Незабаром» — картка видна, але замкнена; «Сховано» — гри чи розділу немає зовсім. Другий
-        список — де це взагалі доступно: всюди, тільки в певних країнах чи регіонах, або всюди, крім них. Сховати чи
-        притримати розділ — означає сховати всі його ігри. «📅 З дати…» — гра (чи розділ) відкривається сама в
-        обраний день о 00:00 за Києвом, а до того дня — як ти обереш: не показується, показується замкненою з
-        написом «Відкриється 1 грудня» або вже відкрита. Розділ, у якому не лишилося жодної видимої гри, дітям не
-        показується зовсім.
-      </p>
       {galaxies.map(({ galaxy, name, games, sets }) => {
         const own = items[`galaxy:${galaxy.id}`] ?? ON;
         return (
@@ -334,11 +347,11 @@ function Games({ items, regions, onChange }: { items: AvailabilityRules['items']
             title={
               <>
                 {name}
-                <span className={styles.gamesCount}>
-                  {galaxy.comingSoon ? 'ще не відкрито в коді' : `ігор: ${games.length}`}
-                  {isSet(own) ? ` · ${ruleText(own)}` : ''}
-                  {!galaxy.comingSoon && games.length > 0 && isSet(own) === false && games.every((game) => (items[game.key] ?? ON).status === 'hidden') ? ' · 🚫 усі ігри сховано — розділ не видно' : ''}
-                </span>
+                <span className={galaxy.comingSoon ? styles.pillOff : styles.pillOn}>{galaxy.comingSoon ? 'ще не відкрито в коді' : `ігор: ${games.length}`}</span>
+                {isSet(own) && <span className={own.status === 'hidden' ? styles.pillBad : styles.pillOff}>{ruleText(own)}</span>}
+                {!galaxy.comingSoon && games.length > 0 && !isSet(own) && games.every((game) => (items[game.key] ?? ON).status === 'hidden') && (
+                  <span className={styles.pillBad}>🚫 усі ігри сховано — розділ не видно</span>
+                )}
               </>
             }
           >
@@ -417,16 +430,24 @@ export function AvailabilityPage({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>🌍 Доступність</h1>
-        <div className={styles.totals}>
-          <span>🗺️ Регіонів: {rules.regions.length}</span>
-          <span>🌐 Правил мов: {rules.langRules.length}</span>
-        </div>
-        <button type="button" className={styles.btnPrimary} onClick={() => void save()} disabled={busy || !dirty}>
-          {busy ? 'Зачекай…' : 'Зберегти'}
-        </button>
-      </header>
+      <PageHead
+        icon="globe"
+        title={
+          <>
+            Доступність{' '}
+            <InfoTip
+              label="Доступність"
+              text="Публічний сайт pulsarkids.com показує лише ігри, відкриті хоча б десь: сховані чи ще не відкриті (з датою в майбутньому) не мають сторінки, не потрапляють у списки й не рахуються в жодному числі на сайті; розділ без ігор зникає разом із карткою на головній. Сайт перезбирається сам після «Зберегти» і щоночі о 00:05 за Києвом. Країну відвідувача визначає сервер за його адресою в мережі. Якщо країну визначити не вдалося, мовні правила до нього не застосовуються, а те, що доступне «тільки в…», йому не показується."
+            />
+          </>
+        }
+        totals={
+          <>
+            <span>🗺️ Регіонів: {rules.regions.length}</span>
+            <span>🌐 Правил мов: {rules.langRules.length}</span>
+          </>
+        }
+      />
 
       {error && <p className={styles.noteErr}>{error}</p>}
       {saved && !dirty && <p className={styles.noteOk}>✓ Збережено. У грі відвідувачі побачать зміни протягом хвилини.</p>}
@@ -437,13 +458,6 @@ export function AvailabilityPage({ adminKey }: { adminKey: string }) {
           Під час збереження такі правила не зберігаються.
         </p>
       )}
-      <p className={styles.gamesNote}>
-        Публічний сайт pulsarkids.com показує лише ігри, відкриті хоча б десь: сховані чи ще не відкриті (з датою в
-        майбутньому) не мають сторінки, не потрапляють у списки й не рахуються в жодному числі на сайті; розділ без
-        ігор зникає разом із карткою на головній. Сайт перезбирається сам після «Зберегти» і щоночі о 00:05 за Києвом.
-        Країну відвідувача визначає сервер за його адресою в мережі. Якщо країну визначити не вдалося, мовні правила до
-        нього не застосовуються, а те, що доступне «тільки в…», йому не показується.
-      </p>
 
       <Regions
         regions={rules.regions}
@@ -461,16 +475,7 @@ export function AvailabilityPage({ adminKey }: { adminKey: string }) {
       <Languages rules={rules.langRules} regions={rules.regions} onChange={(langRules) => change({ langRules })} />
       <Games items={rules.items} regions={rules.regions} onChange={(items) => change({ items })} />
 
-      <div className={`${styles.actions} ${styles.gamesSection}`}>
-        <button type="button" className={styles.btnPrimary} onClick={() => void save()} disabled={busy || !dirty}>
-          Зберегти
-        </button>
-        {dirty && (
-          <button type="button" className={styles.btn} onClick={() => setRules(kept)} disabled={busy}>
-            Скасувати зміни
-          </button>
-        )}
-      </div>
+      {dirty && <SaveBar busy={busy} onSave={() => void save()} onCancel={() => setRules(kept)} />}
     </div>
   );
 }

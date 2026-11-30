@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adminApi, type AdminAccount } from '@/core/account/api/client';
 import { errorText } from './shared';
+import { AdminIcon } from './AdminIcon';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 /** Channels with a name of their own; anything else is shown as its label. */
@@ -150,16 +152,20 @@ export function SourcesPage({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>📊 Джерела</h1>
-        <div className={styles.totals}>
+      <PageHead
+        icon="chart"
+        title="Звіти: джерела"
+        totals={
+          <>
           <span>👨‍👩‍👧 Нових акаунтів: {inPeriod.length}</span>
           <span>🏷️ З міткою: {labelled}</span>
-        </div>
+          </>
+        }
+      >
         <button type="button" className={styles.btn} onClick={() => void load()} disabled={loading}>
-          ↻ Оновити
+          <AdminIcon id="refresh" /> Оновити
         </button>
-      </header>
+      </PageHead>
 
       <div className={`${styles.actions} ${styles.empty} ${styles.filters}`}>
         {PERIODS.map(([days, label]) => (

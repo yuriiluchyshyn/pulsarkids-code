@@ -3,12 +3,12 @@ import { Route, Routes } from 'react-router-dom';
 import { adminMailApi, type MailKind, type MailLetter, type MailThread } from '@/core/account/api/client';
 import { MailOutboxPage } from './MailOutboxPage';
 import { errorText, formatMoment } from './shared';
-import { Tabs } from './Table';
+import { PageHead, TabbedSection, type TabLink } from './PageHead';
 import styles from './Admin.module.css';
 
-const TABS = [
-  { to: '/admin/mail', label: '💬 Листування' },
-  { to: '/admin/mail/outbox', label: '📤 Черга' },
+const TABS: TabLink[] = [
+  { to: '/admin/mail', icon: 'letter', label: 'Листування' },
+  { to: '/admin/mail/outbox', icon: 'queue', label: 'Черга' },
 ];
 
 const KIND: Record<MailKind, string> = {
@@ -125,14 +125,19 @@ function Threads({ adminKey }: { adminKey: string }) {
   }, [adminKey]);
   useEffect(load, [load]);
 
-  if (error) return <p className={styles.noteErr}>{error}</p>;
-  if (!threads) return <p className={styles.meta}>Завантаження…</p>;
+  if (!threads)
+    return (
+      <div className={styles.page}>
+        <PageHead icon="mail" title="Пошта" />
+        <p className={error ? styles.noteErr : styles.meta}>{error ?? 'Завантаження…'}</p>
+      </div>
+    );
   const shown = threads.filter((t) => !filter || t.address.includes(filter.toLowerCase()) || t.subject.toLowerCase().includes(filter.toLowerCase()));
   return (
     <div className={styles.page}>
-      <div className={styles.actions}>
-        <input value={filter} placeholder="Пошук: адреса або тема" onChange={(e) => setFilter(e.target.value)} aria-label="Пошук" />
-      </div>
+      <PageHead icon="mail" title="Пошта" totals={<span>Розмов: {threads.length}</span>} />
+      <input className={styles.search} type="search" value={filter} placeholder="Пошук: адреса або тема" onChange={(e) => setFilter(e.target.value)} aria-label="Пошук" />
+      {error && <p className={styles.noteErr}>{error}</p>}
       {chosen && <Conversation adminKey={adminKey} address={chosen} onChanged={load} />}
       {shown.length === 0 ? (
         <p className={styles.empty}>Листів ще немає.</p>
@@ -178,12 +183,11 @@ function Threads({ adminKey }: { adminKey: string }) {
  */
 export function MailboxPage({ adminKey }: { adminKey: string }) {
   return (
-    <>
-      <Tabs label="Пошта" tabs={TABS} />
+    <TabbedSection label="Пошта" tabs={TABS}>
       <Routes>
         <Route index element={<Threads adminKey={adminKey} />} />
         <Route path="outbox" element={<MailOutboxPage adminKey={adminKey} />} />
       </Routes>
-    </>
+    </TabbedSection>
   );
 }

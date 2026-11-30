@@ -18,8 +18,8 @@ Then(/^у звичайній вітрині й у кожній акції є р�
   await adminShowcase.addCampaign();
   const counts: number[] = [];
   for (const title of titles) {
-    await expect(adminShowcase.base().getByRole('heading', { level: 3, name: new RegExp(title.replace(/[()]/g, '\\$&')) })).toHaveCount(1);
-    counts.push(await adminShowcase.sections(title).count());
+    await expect(adminShowcase.base().getByRole('tab', { name: new RegExp(title.replace(/[()]/g, '\\$&')) })).toHaveCount(1);
+    counts.push(await adminShowcase.tabs(title).count());
   }
   // The usual storefront and at least the campaign just added — and as many of each audience as of the others.
   expect(counts[0]).toBeGreaterThanOrEqual(2);
@@ -29,13 +29,14 @@ Then(/^у звичайній вітрині й у кожній акції є р�
 Then(/^в кожному розділі — оформлення, стрічка й для місяця та року «(.+)»$/, async ({ adminShowcase }, said: string) => {
   const choices = said.split(' / ');
   for (const title of AUDIENCES) {
-    const sections = adminShowcase.sections(title);
+    const sections = await adminShowcase.sections(title);
+    expect(await sections.count()).toBe(await adminShowcase.tabs(title).count());
     for (let i = 0; i < (await sections.count()); i++) {
       const section = sections.nth(i);
       await expect(section.getByRole('combobox', { name: /Шаблон оформлення/ })).toBeVisible();
       await expect(section.getByRole('checkbox', { name: /Промо-стрічка/ })).toBeVisible();
       for (const period of ['місяць', 'рік']) {
-        const row = section.getByRole('row', { name: new RegExp(`Family — ${period}`, 'i') });
+        const row = section.getByRole('radiogroup', { name: new RegExp(`Family — ${period}`, 'i') });
         for (const choice of choices) await expect(row.getByRole('radio', { name: new RegExp(`^${choice}`) })).toHaveCount(1);
         await expect(row.getByRole('radio')).toHaveCount(choices.length);
       }

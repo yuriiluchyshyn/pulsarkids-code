@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminApi, adminMailApi, type AdminAccount, type AdminMailOverview, type MailStatus } from '@/core/account/api/client';
 import { errorText, formatMoment } from './shared';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 const STATUS: Record<MailStatus, string> = { pending: '⏳ чекає', sent: '✅ надіслано', failed: '❌ не вдалося', skipped: '🚫 відписались', received: '📥 отримано' };
@@ -46,21 +47,36 @@ export function MailOutboxPage({ adminKey }: { adminKey: string }) {
     void load();
   };
 
-  if (!overview) return <p className={styles.meta}>{note?.text ?? 'Завантаження…'}</p>;
+  if (!overview)
+    return (
+      <div className={styles.page}>
+        <PageHead icon="mail" title="Пошта: черга" />
+        <p className={styles.meta}>{note?.text ?? 'Завантаження…'}</p>
+      </div>
+    );
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <p className={styles.meta}>
-          Відправник: <b>{overview.from}</b>. {overview.receiving ? '📥 Вхідні листи підключено.' : '📥 Вхідні не підключено (RESEND_INBOUND_SECRET).'}{' '}
-          {overview.sending ? '🟢 Цей сервер надсилає листи (MAIL_SENDING=on).' : '⚪ Цей сервер не надсилає листи за розкладом (MAIL_SENDING не on): вони лише чекають у черзі.'} Ліміт —{' '}
-          <b>{overview.dailyLimit}</b> на добу. Чекає <b>{overview.counts.pending}</b>, надіслано <b>{overview.counts.sent}</b>, не вдалося <b>{overview.counts.failed}</b>,
-          відписались <b>{overview.counts.skipped}</b>.
-        </p>
-      </div>
+      <PageHead
+        icon="mail"
+        title="Пошта: черга"
+        totals={
+          <>
+            <span>⏳ Чекає: {overview.counts.pending}</span>
+            <span>✅ Надіслано: {overview.counts.sent}</span>
+            <span>❌ Не вдалося: {overview.counts.failed}</span>
+            <span>🚫 Відписались: {overview.counts.skipped}</span>
+            <span>Ліміт на добу: {overview.dailyLimit}</span>
+          </>
+        }
+      />
+      <p className={styles.gamesNote}>
+        Відправник: <b>{overview.from}</b>. {overview.receiving ? '📥 Вхідні листи підключено.' : '📥 Вхідні не підключено (RESEND_INBOUND_SECRET).'}{' '}
+        {overview.sending ? '🟢 Цей сервер надсилає листи (MAIL_SENDING=on).' : '⚪ Цей сервер не надсилає листи за розкладом (MAIL_SENDING не on): вони лише чекають у черзі.'}
+      </p>
       <section className={styles.editor}>
         <h2>👀 Переглянути дайджест акаунта</h2>
         <div className={styles.actions}>
-          <select className={styles.select} value={parentId} onChange={(e) => setParentId(e.target.value)} aria-label="Акаунт">
+          <select className={`${styles.select} ${styles.inline}`} value={parentId} onChange={(e) => setParentId(e.target.value)} aria-label="Акаунт">
             <option value="">Оберіть акаунт…</option>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>

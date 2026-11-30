@@ -9,6 +9,7 @@ import { taskKey } from '@/core/game/engine/LevelEngine';
 import { contentSteps, subSteps } from '@/core/child/progress/path';
 import { setsOf } from '@/core/game/kernel/sets';
 import { formatDate } from './shared';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 const MECHANICS: Record<MechanicsType, string> = {
@@ -130,9 +131,11 @@ export function GamesPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>🎮 Ігри</h1>
-        <div className={styles.totals}>
+      <PageHead
+        icon="game"
+        title="Звіти: ігри"
+        totals={
+          <>
           <span>🌌 Галактик: {galaxies.filter((g) => g.rows.length > 0).length}</span>
           <span>🎮 Ігор: {rows.length}</span>
           <span>🪜 Сходинок: {sum((r) => (r.free ? 0 : r.steps))}</span>
@@ -140,8 +143,9 @@ export function GamesPage() {
             🧩 Завдань: {sum((r) => r.tasks)}
             {anyEstimated && '+'}
           </span>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <p className={styles.gamesNote}>
         Сторінка будується з реєстру ігрових модулів (<code>src/games</code>) у момент відкриття — тут немає

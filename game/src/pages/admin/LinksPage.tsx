@@ -3,6 +3,8 @@ import { adminApi, type LinkMode, type MarketingLink, type MarketingVisit } from
 import { errorText } from './shared';
 import { MODE_NAME, countryName, linkUrl, siteOrigin } from './links';
 import { CopyButton, SortTable, type Column } from './Table';
+import { AdminIcon } from './AdminIcon';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 type Period = 7 | 30 | 90 | 0;
@@ -387,16 +389,20 @@ export function LinksPage({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>🔗 Посилання</h1>
-        <div className={styles.totals}>
+      <PageHead
+        icon="link"
+        title="Посилання"
+        totals={
+          <>
           <span>🔗 Посилань: {links.length}</span>
           <span>👣 Візитів за період: {visits.length}</span>
-        </div>
+          </>
+        }
+      >
         <button type="button" className={styles.btn} onClick={() => void load()} disabled={busy}>
-          ↻ Оновити
+          <AdminIcon id="refresh" /> Оновити
         </button>
-      </header>
+      </PageHead>
 
       {error && <p className={styles.noteErr}>{error}</p>}
 

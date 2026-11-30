@@ -1,5 +1,4 @@
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
 import styles from './Admin.module.css';
 
 export interface Column<Row> {
@@ -128,20 +127,5 @@ export function CopyButton({ text }: { text: string }) {
     >
       {copied ? '✓ Скопійовано' : 'Копіювати'}
     </button>
-  );
-}
-
-/** The pages of one section, as a strip above the chosen one. */
-export function Tabs({ label, tabs }: { label: string; tabs: { to: string; label: string }[] }) {
-  return (
-    <div className={styles.tabsBar}>
-      <nav className={styles.tabs} aria-label={label}>
-        {tabs.map((tab) => (
-          <NavLink key={tab.to} to={tab.to} end className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabOn}` : styles.tab)}>
-            {tab.label}
-          </NavLink>
-        ))}
-      </nav>
-    </div>
   );
 }

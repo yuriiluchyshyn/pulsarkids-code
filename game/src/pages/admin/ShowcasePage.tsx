@@ -19,6 +19,8 @@ import { adminApi, type AdminShowcase, type ShowcaseCampaign, type ShowcaseStore
 import { translatorOf } from '@/core/translator/app';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { errorText } from './shared';
+import { AdminIcon } from './AdminIcon';
+import { SaveBar } from './SaveBar';
 import styles from './Admin.module.css';
 
 /**
@@ -121,13 +123,16 @@ export function StyleFields({ value, auto, onChange, idPrefix }: { value: Showca
           <span>
             Промо-стрічка знижок (сайт + пейвол) <InfoTip label="Промо-стрічка" text="Стрічка «Знижки до N%» над шапкою кожної сторінки сайту і вгорі вікна планів. Показується, лише коли є відсоток: свій або найбільша акційна знижка." />
           </span>
-          <input id={`${idPrefix}-ticker`} type="checkbox" checked={value.ticker} onChange={(e) => onChange({ ...value, ticker: e.target.checked })} />
+          <span className={styles.toggleLine}>
+            <input id={`${idPrefix}-ticker`} className={styles.toggle} type="checkbox" checked={value.ticker} onChange={(e) => onChange({ ...value, ticker: e.target.checked })} />
+            <span className={value.ticker ? styles.pillOn : styles.pillOff}>{value.ticker ? 'Увімкнено' : 'Стрічки немає'}</span>
+          </span>
         </label>
         <label className={styles.field} htmlFor={`${idPrefix}-percent`}>
           <span>
             Відсоток знижки у стрічці (%) <InfoTip label="Відсоток знижки" text={`Порожнє — «Авто»: найбільша знижка серед періодів на акції (зараз ${auto || '—'}%). Своє число — від 1 до 99.`} />
           </span>
-          <span className={styles.actions}>
+          <span className={styles.percentLine}>
             <input
               id={`${idPrefix}-percent`}
               type="number"
@@ -173,33 +178,29 @@ function couponSaid(period: Period, coupon: { id: string; percent: number } | nu
 
 export function OfferFields({ value, onChange, catalog, offers, name }: { value: ShowcaseStorefront; onChange: (next: ShowcaseStorefront) => void; catalog: Catalog | null; offers: Offers | undefined; name: string }) {
   return (
-    <table className={styles.offerTable}>
-      <tbody>
-        <tr>
-          <th>Basic</th>
-          <td colSpan={3}>
-            <label>
-              <input type="checkbox" checked disabled /> Безкоштовний, 15 хв на день — завжди увімкнено <InfoTip label="Basic" text="Базовий план вимкнути не можна: на ньому акаунти без плану й родини, що скасували Family." />
-            </label>
-          </td>
-        </tr>
-        {(['month', 'year'] as const).map((period) => (
-          <tr key={period}>
-            <th>Family — {PERIOD_NAME[period]}</th>
+    <>
+      <p className={styles.lockedLine}>
+        <AdminIcon id="lock" />
+        <span>
+          <b>Basic</b>: безкоштовний, 15 хв на день — завжди увімкнено <InfoTip label="Basic" text="Базовий план вимкнути не можна: на ньому акаунти без плану й родини, що скасували Family." />
+        </span>
+      </p>
+      {(['month', 'year'] as const).map((period) => (
+        <div key={period}>
+          <p className={styles.segmentTitle}>Family — {PERIOD_NAME[period]}</p>
+          <div className={styles.segments} role="radiogroup" aria-label={`Family — ${PERIOD_NAME[period]}`}>
             {(['off', 'plain', 'standard', 'promo'] as OfferChoice[]).map((choice) => (
-              <td key={choice}>
-                <label>
-                  <input type="radio" name={`${name}-${period}`} checked={value[period] === choice} onChange={() => onChange({ ...value, [period]: choice })} />{' '}
-                  {CHOICE_NAME[choice]}
-                  {(choice === 'standard' || choice === 'promo') && <small> ({couponSaid(period, offers?.[period]?.[choice], catalog, offers)})</small>}
-                  {choice === 'promo' && !offers?.[period]?.promo && <small className={styles.modeBlocked}> — у Stripe немає купона, діятиме стандарт</small>}
-                </label>
-              </td>
+              <label key={choice} className={styles.segment}>
+                <input type="radio" name={`${name}-${period}`} checked={value[period] === choice} onChange={() => onChange({ ...value, [period]: choice })} />
+                {CHOICE_NAME[choice]}
+                {(choice === 'standard' || choice === 'promo') && <small>{couponSaid(period, offers?.[period]?.[choice], catalog, offers)}</small>}
+                {choice === 'promo' && !offers?.[period]?.promo && <small className={styles.modeBlocked}>у Stripe немає купона, діятиме стандарт</small>}
+              </label>
             ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+          </div>
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -249,9 +250,7 @@ export function OfferPreview({ value, catalog, offers }: { value: ShowcaseStoref
   );
 }
 
-/**
- * The three storefronts of the base or a campaign, one section each: its look, its offers and what it shows per region.
- */
+/** The three storefronts of the base or a campaign, a tab each: its look, its offers and what it shows per region. */
 export function AudienceFields({ value, onChange, catalog, offers, name }: {
   value: ShowcaseStorefronts;
   onChange: (next: ShowcaseStorefronts) => void;
@@ -259,22 +258,35 @@ export function AudienceFields({ value, onChange, catalog, offers, name }: {
   offers: Offers | undefined;
   name: string;
 }) {
+  const [chosen, setChosen] = useState<ShowcaseAudience>('site');
+  const audience = AUDIENCES.find((one) => one.id === chosen)!;
+  const part = value[chosen];
+  const set = (next: ShowcaseStorefront) => onChange({ ...value, [chosen]: next });
   return (
     <>
-      {AUDIENCES.map((audience) => {
-        const part = value[audience.id];
-        const set = (next: ShowcaseStorefront) => onChange({ ...value, [audience.id]: next });
-        return (
-          <div key={audience.id} className={styles.campaign}>
+      <div className={styles.audienceTabs} role="tablist" aria-label="Хто бачить">
+        {AUDIENCES.map((one) => (
+          <button key={one.id} type="button" role="tab" className={styles.audienceTab} data-audience={one.id} aria-selected={one.id === chosen} onClick={() => setChosen(one.id)}>
+            {one.title}
+          </button>
+        ))}
+      </div>
+      <div key={chosen} className={styles.audiencePanel} role="tabpanel" aria-label={audience.title}>
+        <div className={styles.audienceGrid}>
+          <div>
             <h3>
-              {audience.title} <InfoTip label={audience.title} text={audience.info} />
+              Вигляд і стрічка <InfoTip label={audience.title} text={audience.info} />
             </h3>
-            <StyleFields idPrefix={`${name}-${audience.id}`} value={part} auto={autoPercent(catalog, offers, part)} onChange={set} />
-            <OfferFields name={`${name}-${audience.id}`} value={part} onChange={set} catalog={catalog} offers={offers} />
-            <OfferPreview value={part} catalog={catalog} offers={offers} />
+            <StyleFields idPrefix={`${name}-${chosen}`} value={part} auto={autoPercent(catalog, offers, part)} onChange={set} />
           </div>
-        );
-      })}
+          <div>
+            <h3>Офери періодів Family</h3>
+            <OfferFields name={`${name}-${chosen}`} value={part} onChange={set} catalog={catalog} offers={offers} />
+          </div>
+        </div>
+        <h3 className={styles.previewTitle}>Прев’ю цін по регіонах</h3>
+        <OfferPreview value={part} catalog={catalog} offers={offers} />
+      </div>
     </>
   );
 }
@@ -305,13 +317,17 @@ function useShowcase(adminKey: string) {
   return { view, setView, error, load };
 }
 
-/** What holds now: the campaign or the base, and what each audience sees. */
-function NowLine({ view }: { view: AdminShowcase }) {
+/** What holds now: the campaign or the usual storefront. */
+function NowPill({ view }: { view: AdminShowcase }) {
   const campaign = view.campaigns.find((c) => c.id === view.active.campaignId);
+  return <span className={styles.pillOn}>Зараз діє: {campaign ? `акція «${campaign.name}» до ${kyivSaid(campaign.endsAt)}` : 'звичайна вітрина'}</span>;
+}
+
+/** What each audience sees now. */
+function NowLine({ view }: { view: AdminShowcase }) {
   return (
     <div className={styles.meta}>
-      Зараз діє: <b>{campaign ? `акція «${campaign.name}» до ${kyivSaid(campaign.endsAt)}` : 'звичайна вітрина'}</b>
-      <ul>
+      <ul className={styles.nowList}>
         {AUDIENCES.map((audience) => {
           const part = view.active.storefronts[audience.id];
           const ticker = view.seen?.[audience.id]?.ticker;
@@ -337,11 +353,14 @@ export function ShowcaseStyle({ adminKey }: { adminKey: string }) {
   if (error) return <p className={styles.noteErr}>{error}</p>;
   if (!view) return null;
   return (
-    <div className={styles.editor}>
-      <h2>🎨 Стиль сайту та пейволу</h2>
+    <div className={`${styles.editor} ${styles.neonPink}`}>
+      <h2>
+        🎨 Стиль сайту та пейволу
+        <NowPill view={view} />
+      </h2>
       <NowLine view={view} />
       <div className={styles.actions}>
-        <Link to="/admin/settings/plans">🏷️ Оформлення, офери й розклад акцій →</Link>
+        <Link className={styles.btn} to="/admin/settings/plans">🏷️ Оформлення, офери й розклад акцій →</Link>
       </div>
     </div>
   );
@@ -420,29 +439,35 @@ function CampaignEditor({ value, index, now, catalog, offers, onChange, onRemove
   );
 }
 
-/** `/admin/settings/plans` — «🏷️ Вітрина та офери». */
-export function ShowcasePage({ adminKey }: { adminKey: string }) {
+/** `/admin/settings/plans` — «🏷️ Вітрина та офери». `onChanged` hears whether something is not saved yet. */
+export function ShowcasePage({ adminKey, onChanged }: { adminKey: string; onChanged?: (changed: boolean) => void }) {
   const { view, setView, error } = useShowcase(adminKey);
   const [base, setBase] = useState<ShowcaseStorefronts | null>(null);
   const [campaigns, setCampaigns] = useState<ShowcaseCampaign[]>([]);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     setBase(view?.base ?? null);
     setCampaigns(view?.campaigns ?? []);
   }, [view]);
   const catalog = catalogOf(view);
 
-  if (error) return <div className={styles.page}><p className={styles.noteErr}>{error}</p></div>;
+  const changed = view !== null && base !== null && (JSON.stringify(base) !== JSON.stringify(view.base) || JSON.stringify(campaigns) !== JSON.stringify(view.campaigns));
+  useEffect(() => onChanged?.(changed), [changed, onChanged]);
+
+  if (error) return <p className={styles.noteErr}>{error}</p>;
   if (!view || !base) return null;
-  const changed = JSON.stringify(base) !== JSON.stringify(view.base) || JSON.stringify(campaigns) !== JSON.stringify(view.campaigns);
 
   const save = async () => {
     setNote(null);
+    setSaving(true);
     try {
       setView(await adminApi.saveShowcase(adminKey, { base, campaigns }));
       setNote({ ok: true, text: '✓ Вітрину збережено. Сайт і гра побачать зміни протягом хвилини.' });
     } catch (err) {
       setNote({ ok: false, text: errorText(err) });
+    } finally {
+      setSaving(false);
     }
   };
   const end = async (campaign: ShowcaseCampaign) => {
@@ -456,17 +481,20 @@ export function ShowcasePage({ adminKey }: { adminKey: string }) {
   };
 
   return (
-    <div className={styles.page}>
-      <h2>🏷️ Вітрина та офери Сімейного</h2>
+    <>
+      <h2>
+        🏷️ Вітрина та офери Сімейного
+        <NowPill view={view} />
+      </h2>
+      {note && <p className={note.ok ? styles.noteOk : styles.noteErr}>{note.text}</p>}
       <section className={styles.gamesSection}>
         <div className={styles.editor}>
           <h2>
             Звичайна вітрина <InfoTip label="Звичайна вітрина" text="Що діє, коли немає жодної акції — окремо для сайту, для акаунтів без плану або на «Базовому» і для акаунтів з платним планом. Ціни й купони — у Stripe; тут лише вибір." />
           </h2>
-          <NowLine view={view} />
           <AudienceFields name="base" value={base} onChange={setBase} catalog={catalog} offers={view.offers} />
         </div>
-        <div className={styles.editor}>
+        <div className={`${styles.editor} ${styles.neonPink}`}>
           <h2>
             🗓 Розклад акцій <InfoTip label="Розклад акцій" text="Акція сама вмикається у свій початок і вимикається у свій кінець (київський час). Дві акції не можуть іти одночасно. Під час акції діють її оформлення й офери — для кожної з трьох аудиторій свої." />
           </h2>
@@ -492,18 +520,17 @@ export function ShowcasePage({ adminKey }: { adminKey: string }) {
             </button>
           </div>
         </div>
-        <div className={styles.actions}>
-          <button type="button" className={styles.btnPrimary} disabled={!changed} onClick={() => void save()}>
-            Зберегти зміни вітрини
-          </button>
-          {changed && (
-            <button type="button" className={styles.btn} onClick={() => { setBase(view.base); setCampaigns(view.campaigns); }}>
-              Скасувати
-            </button>
-          )}
-          {note && <span className={note.ok ? styles.noteOk : styles.noteErr}>{note.text}</span>}
-        </div>
       </section>
-    </div>
+      {changed && (
+        <SaveBar
+          busy={saving}
+          onSave={() => void save()}
+          onCancel={() => {
+            setBase(view.base);
+            setCampaigns(view.campaigns);
+          }}
+        />
+      )}
+    </>
   );
 }

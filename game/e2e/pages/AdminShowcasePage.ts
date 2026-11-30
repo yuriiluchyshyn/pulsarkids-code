@@ -21,6 +21,7 @@ export class AdminShowcasePage {
   /** The showcase: part of «Плани», where its old address leads. */
   async open(path: string): Promise<void> {
     await this.signIn(path);
+    await this.page.getByRole('tab', { name: /Вітрина й акції/ }).click();
     await expect(this.page.getByRole('heading', { level: 2, name: /Вітрина та офери/ })).toBeVisible();
   }
 
@@ -34,9 +35,15 @@ export class AdminShowcasePage {
     return this.page.getByRole('heading', { level: 2, name: /Звичайна вітрина/ }).locator('xpath=..');
   }
 
-  /** Every section of one audience on the page: one in the usual storefront and one in each campaign. */
-  sections(title: string): Locator {
-    return this.page.getByRole('heading', { level: 3, name: new RegExp(escape(title)) }).locator('xpath=..');
+  /** The tabs of one audience on the page: one in the usual storefront and one in each campaign. */
+  tabs(title: string): Locator {
+    return this.page.getByRole('tab', { name: new RegExp(escape(title)) });
+  }
+
+  /** The sections of one audience, each opened by its tab. */
+  async sections(title: string): Promise<Locator> {
+    for (const tab of await this.tabs(title).all()) await tab.click();
+    return this.page.getByRole('tabpanel', { name: new RegExp(escape(title)) });
   }
 }
 

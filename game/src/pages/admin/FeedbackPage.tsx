@@ -7,6 +7,8 @@ import {
   type FeedbackStatus,
 } from '@/core/account/api/client';
 import { errorText } from './shared';
+import { AdminIcon } from './AdminIcon';
+import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
 const KIND: Record<FeedbackKind, string> = {
@@ -207,17 +209,21 @@ export function FeedbackPage({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>✉️ Звернення</h1>
-        <div className={styles.totals}>
+      <PageHead
+        icon="letter"
+        title="Звернення"
+        totals={
+          <>
           <span>Нових: {count('new')}</span>
           <span>З відповіддю: {count('answered')}</span>
           <span>Закритих: {count('done')}</span>
-        </div>
+          </>
+        }
+      >
         <button type="button" className={styles.btn} onClick={() => void load()} disabled={loading}>
-          ↻ Оновити
+          <AdminIcon id="refresh" /> Оновити
         </button>
-      </header>
+      </PageHead>
 
       {!mailReady && (
         <p className={`${styles.warn} ${styles.empty}`}>
