@@ -192,7 +192,7 @@
     },
     "cost": {
       "title": "How much does Pulsar Kids cost?",
-      "text": "You can start for free: the Free plan costs nothing and never runs out. Family is a subscription with a free trial: several kids, play time you set yourself and family goals. The price in your country is on the prices page, and you can cancel any time in the parents’ area. There are no ads and no in-app purchases."
+      "text": "You can start for free: the Free plan costs nothing and never runs out. Basic and Family are subscriptions; Family comes with a free trial: several kids, play time you set yourself and family goals. The price in your country is on the prices page, and you can cancel any time in the parents’ area. Quality voice-over comes with every plan. There are no ads and no in-app purchases."
     },
     "try": {
       "title": "How do we start playing?",
@@ -444,6 +444,10 @@
     "perYear": "per year",
     "perMonth": "per month",
     "extraSum": "Plus for {children}:",
+    "everyPlan": "Included with every plan:",
+    "continueWith": "Continue with {name}",
+    "gamesAll": "All {shown}",
+    "gamesSome": "{shown} out of {all}",
     "unit": {
       "minutes": {
         "one": "{count} minute",
@@ -474,7 +478,6 @@
     "children": "How many kids",
     "fewer": "Fewer kids",
     "more": "More kids",
-    "start": "Start the adventure",
     "modalTitle": "Pulsar Kids plans",
     "close": "Close",
     "taxExtra": "+ sales tax where your state charges it",

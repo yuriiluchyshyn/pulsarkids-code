@@ -192,7 +192,7 @@
     },
     "cost": {
       "title": "Ile kosztuje Pulsar Kids?",
-      "text": "Zacząć można bezpłatnie: plan Darmowy nic nie kosztuje i jest bezterminowy. Family to subskrypcja z okresem próbnym: kilkoro dzieci, czas gry ustawiany przez rodziców i cele rodzinne. Cenę w Twoim kraju pokazuje strona cen, a subskrypcję można anulować w każdej chwili w panelu rodzica. Nie ma reklam ani zakupów w grze."
+      "text": "Zacząć można bezpłatnie: plan Darmowy nic nie kosztuje i jest bezterminowy. Podstawowy i Rodzinny to subskrypcje; Rodzinny ma okres próbny: kilkoro dzieci, czas gry ustawiany przez rodziców i cele rodzinne. Cenę w Twoim kraju pokazuje strona cen, a subskrypcję można anulować w każdej chwili w panelu rodzica. Wysokiej jakości lektor jest w każdym planie. Nie ma reklam ani zakupów w grze."
     },
     "try": {
       "title": "Jak zacząć grać?",
@@ -450,6 +450,10 @@
     "perYear": "rocznie",
     "perMonth": "miesięcznie",
     "extraSum": "Dodatkowo za {children}:",
+    "everyPlan": "W każdym planie:",
+    "continueWith": "Dalej z planem „{name}”",
+    "gamesAll": "Wszystkie {shown}",
+    "gamesSome": "{shown} z {all}",
     "unit": {
       "minutes": {
         "one": "{count} minuta",
@@ -490,7 +494,6 @@
     "children": "Ile dzieci",
     "fewer": "Mniej dzieci",
     "more": "Więcej dzieci",
-    "start": "Rozpocznij przygodę",
     "modalTitle": "Plany Pulsar Kids",
     "close": "Zamknij",
     "taxExtra": "+ podatek od sprzedaży, jeśli obowiązuje w Twoim stanie",

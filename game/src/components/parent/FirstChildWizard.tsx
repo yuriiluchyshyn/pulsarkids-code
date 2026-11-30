@@ -4,7 +4,7 @@ import { Modal } from '@/components/ui/Modal';
 import { ChildIcon } from '@/components/ui/ChildIcon';
 import { api } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { usePlan } from '@/core/account/billing/usePlan';
+import { usePlan, usePlanOfferDue } from '@/core/account/billing/usePlan';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useT } from '@/core/translator';
 import styles from './FirstChildWizard.module.css';
@@ -34,7 +34,7 @@ function skip(since: number | null): void {
  * показувати» ticked never again (`childWizardOff`, kept with the account on the server).
  *
  * Nothing opens by itself on the first sign-in: the wizard comes from the second one
- * on, after the plan — with the paid mode on and no plan chosen the paywall comes first (`PaywallGate`).
+ * on, after the window of plans where that opens by itself (`PaywallGate`, `planOffer.ts`).
  */
 export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {
   const t = useT();
@@ -47,6 +47,8 @@ export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {
   const setOff = useGameStore((s) => s.setChildWizardOff);
   const plan = usePlan((s) => s.state);
   const paywall = usePlan((s) => s.paywall);
+  // The window of plans comes first, the wizard once it is closed.
+  const offer = usePlanOfferDue();
   const [never, setNever] = useState(false);
   const [gone, setGone] = useState(() => skippedFor() === String(since));
 
@@ -55,7 +57,7 @@ export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {
 
   const planReady = plan !== null;
   // From the second sign-in on: the first is left to the parent.
-  const open = Boolean(token) && !childId && logins >= 2 && children === 0 && !off && !gone && planReady && paywall === null;
+  const open = Boolean(token) && !childId && logins >= 2 && children === 0 && !off && !gone && planReady && paywall === null && !offer;
 
   const close = () => {
     skip(since);

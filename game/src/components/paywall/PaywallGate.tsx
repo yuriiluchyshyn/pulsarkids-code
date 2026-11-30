@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { childrenIncluded, firstView, paidPlan, type View } from '@pulsar/plans';
 import { billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { usePlan } from '@/core/account/billing/usePlan';
+import { usePlan, usePlanOfferDue } from '@/core/account/billing/usePlan';
 import { dropOffer, pendingOffer } from '@/core/app/offer';
 import { dropGames, pendingGames } from '@/core/app/closedGames';
 import { Paywall } from './Paywall';
@@ -14,24 +14,34 @@ import { Paywall } from './Paywall';
  *  - a link offered a plan (the site's «Розпочати пригоду», an owner's link —
  *    `core/app/offer.ts`): the paid plan → straight to its payment, with the
  *    children and period of the link and its promotion code; the free plan →
- *    it is made theirs, and a parent who had no plan yet (a new account) is
- *    invited once to Family — the plans, which close with ✕. Once the free
- *    plan is theirs the account is no longer `none`, so it never comes again;
+ *    it is made theirs;
  *  - the evening letter about closed games led here (`core/app/closedGames.ts`): the plans;
  *  - Stripe brought the parent back from a payment that had to leave the page
- *    (`?checkout=cs_…`): «done».
+ *    (`?checkout=cs_…`): «done»;
+ *  - on the cabinet (`remind`), from the second sign-in on, a family on the free plan or Basic: the plans with «never
+ *    again» (`planOffer.ts`) — unless one of the above opened in this sign-in.
  *
  * Nothing at all while the paid mode is off.
  */
-export function PaywallGate() {
+export function PaywallGate({ remind = false }: { remind?: boolean }) {
   const token = useAuthStore((s) => s.token);
   const childId = useAuthStore((s) => s.childId);
-  const { load, open, setState } = usePlan();
+  const since = useAuthStore((s) => s.since);
+  const { load, open, setState, settleOffer } = usePlan();
+  const paywall = usePlan((s) => s.paywall);
+  const due = usePlanOfferDue();
+  /** What a link or a payment brought is dealt with: the reminder may come. */
+  const [ready, setReady] = useState(false);
   const asked = useRef(false);
 
   useEffect(() => {
     if (!token || childId || asked.current) return;
     asked.current = true;
+    /** A link or a payment opens the window: no reminder after it in this sign-in. */
+    const openFor: typeof open = (next) => {
+      settleOffer(since);
+      open(next);
+    };
     void (async () => {
       const state = await load(token);
       if (!state?.paidMode) {
@@ -44,7 +54,7 @@ export function PaywallGate() {
       const back = new URLSearchParams(window.location.search).get('checkout');
       if (back) {
         window.history.replaceState(null, '', window.location.pathname);
-        open({ reason: 'upgrade', step: 'done', view: null });
+        openFor({ reason: 'upgrade', step: 'done', view: null });
         return;
       }
 
@@ -52,9 +62,8 @@ export function PaywallGate() {
       if (offer) {
         dropOffer();
         if (offer.plan === 'free') {
-          // The free plan is everyone's from the first visit; a new family is invited once to the paid ones.
+          // The free plan is everyone's from the first visit; this asks for it where Stripe failed then.
           if (state.access === 'none') setState(await billingApi.chooseFree(token));
-          if (state.access === 'none' || state.access === 'free') open({ reason: 'upsell', step: 'plans', view: null });
           return;
         }
         if (catalog && (state.access === 'none' || state.access === 'free')) {
@@ -63,7 +72,7 @@ export function PaywallGate() {
           const tier = catalog.plans.find((plan) => plan.id === offer.planId)?.tier === 'basic' ? ('basic' as const) : ('family' as const);
           const least = childrenIncluded(catalog, tier);
           const view: View | null = first && paidPlan(catalog, tier) ? { ...first, period: offer.period ?? first.period, plan: tier, children: tier === 'basic' ? least : Math.max(least, offer.children ?? least) } : null;
-          open({ reason: 'offer', step: 'checkout', view, promo: offer.promo });
+          openFor({ reason: 'offer', step: 'checkout', view, promo: offer.promo });
           return;
         }
       }
@@ -73,10 +82,16 @@ export function PaywallGate() {
       if (games) {
         dropGames();
         const closed = state.allowance?.closedGames ?? [];
-        if (games.some((game) => closed.includes(game))) open({ reason: 'upgrade', step: 'plans', view: null, games });
+        if (games.some((game) => closed.includes(game))) openFor({ reason: 'upgrade', step: 'plans', view: null, games });
       }
-    })();
-  }, [token, childId, load, open, setState]);
+    })().finally(() => setReady(true));
+  }, [token, childId, since, load, open, setState, settleOffer]);
+
+  useEffect(() => {
+    if (!remind || !ready || !due || !token || childId || paywall) return;
+    settleOffer(since);
+    open({ reason: 'reminder', step: 'plans', view: null });
+  }, [remind, ready, due, token, childId, since, paywall, open, settleOffer]);
 
   // The owner may switch the paid mode while the cabinet is open: asked again whenever the page comes back into sight.
   useEffect(() => {

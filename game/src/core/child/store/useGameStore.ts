@@ -279,6 +279,8 @@ export interface PersistableState {
   parentCountry?: string | null;
   /** The parent ticked «never show again» in the first child's wizard — the account's own setting, kept by the server (`PUT /api/state/prefs`). */
   childWizardOff?: boolean;
+  /** The parent ticked «never show these offers again» in the window of plans — kept by the server like `childWizardOff`. */
+  planOfferOff?: boolean;
   /** How many times the parent has signed in (the server's count; read only) — the cabinet's own windows wait for the second. */
   logins?: number;
 }
@@ -389,6 +391,7 @@ export interface GameState extends ActiveChildView, PersistableState {
   setParentCountry: (country: string | null) => void;
   /** The first child's wizard: «never show again» (the server is told by the wizard itself). */
   setChildWizardOff: (off: boolean) => void;
+  setPlanOfferOff: (off: boolean) => void;
 
   /** Replace the save with server-loaded data layered over defaults. */
   hydrate: (data: Partial<PersistableState> | Record<string, unknown>) => void;
@@ -805,7 +808,7 @@ function patchActive(s: GameState, fn: (c: ChildState) => ChildState): Partial<G
 
 /** A brand-new account: no children yet (the parent adds the first one). */
 function createInitialState(): PersistableState {
-  return { children: [], activeChildId: null, parentLang: null };
+  return { children: [], activeChildId: null, parentLang: null, childWizardOff: false, planOfferOff: false, logins: 0 };
 }
 
 /**
@@ -833,6 +836,7 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
       parentLang: isLang(d.parentLang) ? d.parentLang : null,
       parentCountry: typeof d.parentCountry === 'string' ? d.parentCountry : null,
       childWizardOff: d.childWizardOff === true,
+      planOfferOff: d.planOfferOff === true,
       logins: typeof d.logins === 'number' ? d.logins : 0,
     };
   }
@@ -1270,6 +1274,7 @@ export const useGameStore = create<GameState>()((set) => ({
   setParentLang: (lang) => set(() => ({ parentLang: lang })),
   setParentCountry: (country) => set(() => ({ parentCountry: country })),
   setChildWizardOff: (off) => set(() => ({ childWizardOff: off })),
+  setPlanOfferOff: (off) => set(() => ({ planOfferOff: off })),
 
   hydrate: (data) =>
     set(() => {

@@ -250,10 +250,14 @@ export function ParentDashboard() {
         // Play time is not an edit: the server owns it, and «Заправити» and the
         // refresh below move it. Putting the old copy back would bring back a
         // rest that was lifted, or hide the one that is going on.
-        const live = useGameStore.getState().children;
+        const { children: live, logins, childWizardOff, planOfferOff } = useGameStore.getState();
         const snapshot = savedSnapshot.current;
         useGameStore.getState().hydrate({
           ...snapshot,
+          // The account's own, never an edit of this page: the sign-ins the server counted, what was ticked «never again».
+          logins,
+          childWizardOff,
+          planOfferOff,
           children: snapshot.children.map((c) => {
             const now = live.find((l) => l.id === c.id);
             return now ? { ...c, screenTime: now.screenTime } : c;

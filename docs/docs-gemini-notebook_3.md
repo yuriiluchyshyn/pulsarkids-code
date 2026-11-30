@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `f5b0cee44641` · Оновлено: 2026-11-30 09:27 UTC.
+- Версія вмісту: `a46505f30a97` · Оновлено: 2026-11-30 11:16 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -153,7 +153,7 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 16 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 17 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
@@ -164,6 +164,7 @@
 - `docs/specs/features/locked-games.feature` — **language: uk**: Як батьки
 - `docs/specs/features/mistake-analytics.feature` — **language: uk**: Як батьки
 - `docs/specs/features/one-game-session.feature` — **language: uk**: Як батьки
+- `docs/specs/features/plan-offer.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/plans-configurator.feature` — **language: uk**: Як власник
 - `docs/specs/features/promo-codes.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/showcase-offers.feature` — **language: uk**: Як власник Pulsar Kids

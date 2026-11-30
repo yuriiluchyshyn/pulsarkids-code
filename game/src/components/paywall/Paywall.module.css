@@ -16,7 +16,7 @@
 .sheet {
   display: flex;
   flex-direction: column;
-  width: min(100%, 1080px);
+  width: min(100%, 1240px);
   max-height: calc(100dvh - 16px);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -221,6 +221,13 @@
   cursor: pointer;
 }
 
+/* A phone and a low screen: the bar of the window is as low as its ✕. */
+@media (max-width: 999px), (max-height: 740px) {
+  .head {
+    padding-block: 4px;
+  }
+}
+
 /* The body takes what the screen leaves and is compact enough to fit it; it scrolls only where it cannot. */
 .body {
   flex: 1;
@@ -228,6 +235,24 @@
   padding: clamp(8px, 2vh, 18px) 22px clamp(12px, 2.4vh, 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* «Never show these offers again», under the plans of the window that opened by itself. */
+.never {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.never input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
 }
 
 .hint {

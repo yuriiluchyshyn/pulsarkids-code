@@ -13,7 +13,7 @@
  */
 
 import { spaceLoaderHtml } from '@pulsar/brand/space-loader';
-import { MAX_CHILDREN, PERIODS, baseOf, childrenIncluded, extraOf, featureParts, featuresOf, formatPrice, freePlan, introOf, isChildrenLine, lowestBeforeOf, paidPlan, viewFor, periodsOf, yearBadge, type Catalog, type CatalogPlan, type View } from '@pulsar/plans';
+import { MAX_CHILDREN, PERIODS, baseOf, cardFeatures, childrenIncluded, extraOf, featureParts, formatPrice, freePlan, gamesOf, introOf, isChildrenLine, lowestBeforeOf, paidPlan, viewFor, periodsOf, sharedFeatures, yearBadge, type Catalog, type CatalogPlan, type FeatureCounts, type View } from '@pulsar/plans';
 import COUNTS from '@pulsar/catalog/counts' with { type: 'json' };
 
 // The plans' data and sums are shared with the game's paywall (`@pulsar/plans`); here they are only drawn.
@@ -39,6 +39,17 @@ export function counted(words: Words, unit: string, count: number, lang: string)
   return (forms[rule] ?? forms.other ?? '{count}').replace('{count}', String(count));
 }
 
+/** The words for the holes of a plan's lines (`{games}`, `{open_games}`, `{topics}`): the numbers of the plan itself. */
+export const featureCounts = (words: Words, lang: string) => (plan: CatalogPlan): FeatureCounts => {
+  const of = gamesOf(plan, lang, COUNTS[lang as keyof typeof COUNTS] ?? COUNTS.en);
+  const games = counted(words, 'games', of.open, lang);
+  return {
+    games,
+    open_games: of.open < of.all ? say(words, 'gamesSome', { shown: games, all: of.all }) : say(words, 'gamesAll', { shown: games }),
+    topics: counted(words, 'topics', of.topics, lang),
+  };
+};
+
 /** The facts the sentences speak of, each with its unit: `{minutes}` → «15 хвилин». */
 export function factsOf(catalog: Catalog, words: Words, lang: string): Record<string, string> {
   const free = catalog.plans.find((plan) => plan.kind === 'free');
@@ -55,17 +66,20 @@ export function factsOf(catalog: Catalog, words: Words, lang: string): Record<st
 /** A block whose content changes with a choice: drawn anew, it fades in (`.swap` in pricing.css) when `animate`. */
 const swap = (animate: boolean): string => (animate ? ' swap' : '');
 
-function planCard(plan: CatalogPlan, catalog: Catalog, chosen: View, lang: string, words: Words, facts: Record<string, string>, animate: boolean): string {
+function planCard(plan: CatalogPlan, catalog: Catalog, chosen: View, lang: string, words: Words, facts: Record<string, string>, animate: boolean, picked: Picked): string {
   const paid = plan.kind === 'paid';
   // Basic is seen for the same period and region, with its own children.
   const tier = paid && plan.tier === 'basic' ? 'basic' : 'family';
   const view = paid ? viewFor(catalog, chosen, tier) : chosen;
   const pro = paid && tier === 'family';
   const currency = catalog.regions.find((region) => region.id === view.region)?.currency ?? 'USD';
-  const lines: string[] = [`<article class="card plan${pro ? ' plan-pro' : ''}" data-plan="${esc(plan.id)}">`];
-  // The name and the badge on one line.
+  const pick = pickOf(plan);
+  const lines: string[] = [`<article class="card plan${pro ? ' plan-pro' : ''}${pick === picked ? ' plan-on' : ''}" data-plan="${esc(plan.id)}" data-pick="${pick}">`];
+  // What a narrow screen shows of the chosen plan alone: the tagline, the trial, the children, the lines.
+  const folded: string[] = [];
+  // The name and the badge on one line, and the mark of the chosen plan.
   const badge = plan.badge[lang];
-  lines.push(`<div class="plan-head"><h2>${esc(plan.name[lang] ?? plan.name.en ?? plan.id)}</h2>${badge ? `<span class="plan-badge">${esc(badge)}</span>` : ''}</div>`);
+  lines.push(`<div class="plan-head"><h2>${esc(plan.name[lang] ?? plan.name.en ?? plan.id)}</h2>${badge ? `<span class="plan-badge">${esc(badge)}</span>` : ''}<input type="radio" name="plan" value="${pick}"${pick === picked ? ' checked' : ''} aria-label="${esc(plan.name[lang] ?? plan.name.en ?? plan.id)}"></div>`);
   // What a child beyond those included costs, said in the line of «what is included» that speaks of the children.
   let childrenNote = '';
   const tagline = plan.tagline[lang];
@@ -130,7 +144,7 @@ function planCard(plan: CatalogPlan, catalog: Catalog, chosen: View, lang: strin
         childrenNote = view.period === 'year'
           ? ` — +${formatPrice(Math.round(extra.amount / 12), extra.currency, lang)} ${say(words, 'perMonth')} (${formatPrice(extra.amount, extra.currency, lang)} ${say(words, 'perYear')})`
           : ` — +${formatPrice(extra.amount, extra.currency, lang)} ${say(words, 'perMonth')}`;
-        lines.push(
+        folded.push(
           `<div class="children-pick"><span class="children-label">${esc(say(words, 'children'))}</span>`,
           `<div class="stepper"><button type="button" data-children="-1" aria-label="${esc(say(words, 'fewer'))}"${view.children <= least ? ' disabled' : ''}>−</button>`,
           `<output aria-live="polite">${view.children}</output>`,
@@ -140,37 +154,51 @@ function planCard(plan: CatalogPlan, catalog: Catalog, chosen: View, lang: strin
     }
   }
 
-  // «What's included» for Basic; «Everything in Basic, plus:» for Family, without the lines Basic already says — each line
-  // its title bold and its detail beneath (`featuresOf` / `featureParts` of `@pulsar/plans`, the same as the game's paywall).
+  lines.push('<div class="plan-more">', ...folded);
+  // «Everything in Basic, plus:» for Family, without the lines Basic already says and those every plan has (said above the
+  // cards) — each line its title bold and its detail beneath (`@pulsar/plans`, the same as the game's paywall).
   const base = pro ? (paidPlan(catalog, 'basic') ?? freePlan(catalog)) : paid ? freePlan(catalog) : undefined;
-  const of = COUNTS[lang as keyof typeof COUNTS] ?? COUNTS.en;
-  const features = featuresOf(plan, lang, base, { games: counted(words, 'games', of.games, lang), topics: counted(words, 'topics', of.topics, lang) });
+  const counts = featureCounts(words, lang);
+  const { lines: features, plus } = cardFeatures(plan, lang, base, sharedFeatures(catalog.plans, lang, counts), counts);
   if (features.length > 0) {
     const noted = childrenNote ? features.findIndex((line) => isChildrenLine(line, childrenIncluded(catalog))) : -1;
-    const heading = base ? say(words, 'plus', { name: base.name[lang] ?? base.name.en ?? base.id }) : say(words, 'includes');
+    const heading = base && plus ? say(words, 'plus', { name: base.name[lang] ?? base.name.en ?? base.id }) : say(words, 'includes');
     const items = features.map((line, i) => {
       const [title, detail] = featureParts(i === noted ? line + childrenNote : line);
       return `<li><b>${esc(title)}</b>${detail ? `<span>${esc(detail)}</span>` : ''}</li>`;
     });
-    lines.push(`<p class="plan-features-head">${esc(heading)}</p><ul class="plan-features${base ? ' plan-features-plus' : ''}">${items.join('')}</ul>`);
+    lines.push(`<p class="plan-features-head">${esc(heading)}</p><ul class="plan-features${base && plus ? ' plan-features-plus' : ''}">${items.join('')}</ul>`);
   }
-  // Every plan has its way in, at the bottom of its card: the paid one to its payment, the free one straight to the sign-in.
-  // The terms of the trial are said where the parent pays (the game's payment step), not on the card.
-  lines.push(
-    paid && !pro
-      ? `<button type="button" class="btn btn-parent" data-start="basic">${esc(say(words, 'start'))}</button>`
-      : paid
-      ? `<button type="button" class="btn btn-try" data-start="paid">${esc(say(words, 'start'))} <span class="emoji" aria-hidden="true">🚀</span></button>`
-      : `<button type="button" class="btn btn-parent" data-start="free">${esc(say(words, 'start'))}</button>`,
-  );
-  lines.push('</article>');
+  lines.push('</div></article>');
   return lines.join('');
 }
 
-/** The two cards for a choice; `animate` — they are drawn anew after a choice changed, and what changed fades in. */
-export function renderGrid(catalog: Catalog, view: View, lang: string, words: Words, animate = false): string {
+/** Which plan is chosen on the cards. */
+export type Picked = 'free' | 'basic' | 'paid';
+
+const pickOf = (plan: CatalogPlan): Picked => (plan.kind === 'free' ? 'free' : plan.tier === 'basic' ? 'basic' : 'paid');
+
+/** What is chosen first: Family, else the last plan shown. */
+export const firstPicked = (catalog: Catalog): Picked => (paidPlan(catalog) ? 'paid' : pickOf(catalog.plans[catalog.plans.length - 1]));
+
+/** What every plan has, above the cards. */
+function renderShared(catalog: Catalog, lang: string, words: Words): string {
+  const shared = sharedFeatures(catalog.plans, lang, featureCounts(words, lang));
+  if (shared.length === 0) return '';
+  return `<div class="plans-shared"><b>${esc(say(words, 'everyPlan'))}</b>${shared.map((line) => `<span>${esc(featureParts(line)[0])}</span>`).join('')}</div>`;
+}
+
+/** The one button under the cards: on with the chosen plan. */
+export function renderGo(catalog: Catalog, lang: string, words: Words, picked: Picked): string {
+  const plan = catalog.plans.find((p) => pickOf(p) === picked);
+  if (!plan) return '';
+  return `<button type="button" class="btn btn-try" data-start="${picked}">${esc(say(words, 'continueWith', { name: plan.name[lang] ?? plan.name.en ?? plan.id }))}</button>`;
+}
+
+/** The cards for a choice; `animate` — they are drawn anew after a choice changed, and what changed fades in. */
+export function renderGrid(catalog: Catalog, view: View, lang: string, words: Words, animate = false, picked: Picked = firstPicked(catalog)): string {
   const facts = factsOf(catalog, words, lang);
-  return `<div class="plans-grid">${catalog.plans.map((plan) => planCard(plan, catalog, view, lang, words, facts, animate)).join('')}</div>`;
+  return `<div class="plans-grid" style="--plans: ${catalog.plans.length}">${catalog.plans.map((plan) => planCard(plan, catalog, view, lang, words, facts, animate, picked)).join('')}</div>`;
 }
 
 /** The switch of the period — its pill slides to the period chosen (`.seg[data-period]`); kept in place while the cards are redrawn. */
@@ -194,18 +222,19 @@ export function renderPeriods(catalog: Catalog, view: View, words: Words): strin
 }
 
 /**
- * The plans: the switch of the period, then the two cards with the visitor's
- * region's prices and the children chosen. Without a catalogue (Stripe or the
+ * The plans: what every plan has, the switch of the period, the cards with the visitor's
+ * region's prices and the children chosen, and one button — on with the chosen plan. Without a catalogue (Stripe or the
  * API out of reach) — a line saying the prices could not be loaded.
  */
-export function renderPlans(catalog: Catalog | null, view: View | null, lang: string, words: Words): string {
+export function renderPlans(catalog: Catalog | null, view: View | null, lang: string, words: Words, picked: Picked = catalog?.plans.length ? firstPicked(catalog) : 'paid'): string {
   // While the prices load, the Solar System of every wait turns above the words (`@pulsar/brand/space-loader`).
   if (!catalog || !view || catalog.plans.length === 0) {
     return catalog === null
       ? `<div class="lead plans-state" data-plans-state>${spaceLoaderHtml(say(words, 'loading'))}</div>`
       : `<p class="lead plans-state" data-plans-state>${esc(say(words, 'unavailable'))}</p>`;
   }
-  return `${renderPeriods(catalog, view, words)}<div data-grid>${renderGrid(catalog, view, lang, words)}</div>`;
+  // A form of its own: the page's plans and the window's are two groups of radios.
+  return `<form class="plans-form" data-plans-form>${renderShared(catalog, lang, words)}${renderPeriods(catalog, view, words)}<div data-grid>${renderGrid(catalog, view, lang, words, false, picked)}</div><div class="plans-go" data-go>${renderGo(catalog, lang, words, picked)}</div></form>`;
 }
 
 /** The structured data of the page: the page and each plan as a `Product` with an `Offer` per price. */

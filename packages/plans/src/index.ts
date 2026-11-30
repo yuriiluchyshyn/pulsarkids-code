@@ -38,6 +38,13 @@ export type PlanTier = 'free' | 'basic' | 'family' | 'max';
 /** The plans a family can pay for. */
 export type PaidTier = 'basic' | 'family';
 
+/** The games of a plan in a language: those it opens, all there are, the subjects of the open ones. */
+export interface PlanGames {
+  open: number;
+  all: number;
+  topics: number;
+}
+
 export interface CatalogPlan {
   id: string;
   kind: 'free' | 'paid';
@@ -49,6 +56,8 @@ export interface CatalogPlan {
   tagline: Record<string, string | null>;
   badge: Record<string, string | null>;
   features: Record<string, string[]>;
+  /** How many games it opens in a language of those there are, and their subjects (`/admin/settings/plans`); absent in an answer of an older API. */
+  games?: Record<string, PlanGames>;
   facts: { dailyMinutes?: number; trialDays?: number; childrenIncluded?: number };
   /**
    * The discount a NEW subscription of a period starts with, as the showcase offers the period now (a Stripe coupon:
@@ -216,17 +225,26 @@ export function extraOf(catalog: Catalog, view: View): { count: number; amount: 
 }
 
 /**
- * The words a front end puts into a line of «what is included» for its holes — `{games}` («56 ігор»), `{topics}`
- * («10 тем») — counted from the catalogue of games (`@pulsar/catalog/counts`), worded in its own language.
+ * The words a front end puts into a line of «what is included» for its holes — `{games}` («20 ігор»),
+ * `{open_games}` («Усі 50 ігор», or «20 ігор із 50» where the plan has closed games), `{topics}` («8 тем») — of the plan
+ * itself (`gamesOf`), worded in its own language.
  */
 export interface FeatureCounts {
   games: string;
+  open_games: string;
   topics: string;
 }
 
+/** The numbers a plan's lines say: the API's of the plan, else (an older API) the whole catalogue's. */
+export const gamesOf = (plan: CatalogPlan, lang: string, catalogue: { games: number; topics: number }): PlanGames =>
+  plan.games?.[lang] ?? plan.games?.en ?? { open: catalogue.games, all: catalogue.games, topics: catalogue.topics };
+
+/** A line marked so is said on every plan's card, whatever the lower plan says («Якісна озвучка»); the mark itself is never shown. */
+const KEEP = '{keep}';
+
 /** A line with its holes filled; a hole with no word stays as it is. */
 export function fillCounts(line: string, counts: FeatureCounts): string {
-  return line.replace(/\{(games|topics)\}/g, (hole, name: keyof FeatureCounts) => counts[name] || hole);
+  return line.replace(/\{(games|open_games|topics)\}/g, (hole, name: keyof FeatureCounts) => counts[name] || hole);
 }
 
 /** The line of «what is included» that speaks of the children the plan includes («2 дитини в пакеті…»): the one with that number in it. */
@@ -234,12 +252,35 @@ export const isChildrenLine = (line: string, included: number): boolean => new R
 
 /**
  * A plan's lines in a language, without those `base` already says — the paid plan is shown as «everything in
- * Basic, plus:», so what is paid for stands apart. The same on the site and in the game.
+ * Basic, plus:», so what is paid for stands apart. `counts` — each plan's own words, so a line that differs only by its
+ * numbers stays. The same on the site and in the game.
  */
-export function featuresOf(plan: CatalogPlan, lang: string, base?: CatalogPlan, counts?: FeatureCounts): string[] {
-  const own = (p: CatalogPlan): string[] => (p.features[lang] ?? p.features.en ?? []).map((line) => (counts ? fillCounts(line, counts) : line));
+export function featuresOf(plan: CatalogPlan, lang: string, base?: CatalogPlan, counts?: (plan: CatalogPlan) => FeatureCounts): string[] {
+  const own = (p: CatalogPlan): string[] => {
+    const words = counts?.(p);
+    return (p.features[lang] ?? p.features.en ?? []).map((line) => (words ? fillCounts(line, words) : line));
+  };
   const known = new Set((base ? own(base) : []).map((line) => line.trim().toLowerCase()));
-  return own(plan).filter((line) => !known.has(line.trim().toLowerCase()));
+  return own(plan)
+    .filter((line) => line.includes(KEEP) || !known.has(line.trim().toLowerCase()))
+    .map((line) => line.replace(KEEP, '').trim());
+}
+
+/** What every plan shown has, word for word — said once above the cards («Входить у кожен план»); a single plan shares nothing. */
+export function sharedFeatures(plans: readonly CatalogPlan[], lang: string, counts?: (plan: CatalogPlan) => FeatureCounts): string[] {
+  if (plans.length < 2) return [];
+  const [first, ...rest] = plans.map((plan) => featuresOf(plan, lang, undefined, counts));
+  return first.filter((line) => rest.every((lines) => lines.includes(line)));
+}
+
+/**
+ * The lines of a plan's card: what it has over `base`, without those said above the cards. A plan that adds nothing to
+ * `base` says its own lines, so no card is ever empty (`plus` — whether the lines are what it adds).
+ */
+export function cardFeatures(plan: CatalogPlan, lang: string, base: CatalogPlan | undefined, shared: readonly string[], counts?: (plan: CatalogPlan) => FeatureCounts): { lines: string[]; plus: boolean } {
+  const own = (over?: CatalogPlan) => featuresOf(plan, lang, over, counts).filter((line) => !shared.includes(line));
+  const added = base ? own(base) : [];
+  return added.length > 0 ? { lines: added, plus: true } : { lines: own(), plus: false };
 }
 
 /** «No 15-minute cap: you set…» → [«No 15-minute cap», «You set…»] — a line's title and its detail, cut at the first «: », « — » or «; ». */

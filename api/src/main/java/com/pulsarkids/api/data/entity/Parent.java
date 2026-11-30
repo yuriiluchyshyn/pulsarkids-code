@@ -65,6 +65,9 @@ public class Parent {
   /** The parent ticked «never show again» in the first child's wizard (`first-child-wizard.feature`). */
   private boolean childWizardOff;
 
+  /** The parent ticked «never show these offers again» in the window of plans that opens by itself (`plan-offer.feature`). */
+  private boolean planOfferOff;
+
   /**
    * The account's customer in Stripe on each side (the sandbox, real money) — the ONLY thing about paying kept here:
    * the plan, the gifts, the codes, the cards and the invoices are Stripe's (`SubscriptionService`). NULL — none yet.

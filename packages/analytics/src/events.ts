@@ -47,7 +47,7 @@ export const AnalyticsEvent = {
   FirstTask: 'first_task',
   /** The day's limit of play ran out (`plan`), once a day a child. */
   DailyLimitReached: 'daily_limit_reached',
-  /** The plans were shown to a parent (`reason`: mustChoose, upgrade, offer, upsell, change). */
+  /** The plans were shown to a parent (`reason`: upgrade, offer, reminder, change). */
   PaywallView: 'paywall_view',
   /** A parent chose a plan (`plan`: basic, family; `period`). */
   PlanChoose: 'plan_choose',

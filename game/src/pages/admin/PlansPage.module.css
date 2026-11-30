@@ -1,19 +1,23 @@
 /* Each plan has a colour of its own: on its card, its column and its pill. */
 .page [data-plan='free'] {
   --plan: var(--soft);
-  --plan-bg: rgb(148 140 190 / 14%);
+  --plan-line: var(--field-line);
+  --plan-bg: var(--sunk);
 }
 .page [data-plan='basic'] {
   --plan: var(--blue);
-  --plan-bg: rgb(59 130 246 / 16%);
+  --plan-line: var(--sky);
+  --plan-bg: var(--sky-bg);
 }
 .page [data-plan='family'] {
   --plan: var(--teal);
-  --plan-bg: rgb(45 212 191 / 14%);
+  --plan-line: var(--teal-line);
+  --plan-bg: var(--teal-bg);
 }
 .page [data-plan='max'] {
   --plan: var(--pink);
-  --plan-bg: rgb(217 70 239 / 15%);
+  --plan-line: var(--pink-line);
+  --plan-bg: var(--pink-bg);
 }
 .page .blockTitle {
   margin-top: 22px;
@@ -32,7 +36,7 @@
 }
 .card {
   padding: 16px;
-  border: 1px solid var(--plan);
+  border: 1px solid var(--plan-line);
   border-radius: 16px;
   background: var(--plan-bg);
 }
@@ -97,7 +101,7 @@
 .count,
 .countOn {
   padding: 2px 10px;
-  border: 1px solid var(--plan);
+  border: 1px solid var(--plan-line);
   border-radius: 999px;
   background: var(--plan-bg);
   font-size: 0.76rem;

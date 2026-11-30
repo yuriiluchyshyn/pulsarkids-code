@@ -52,7 +52,7 @@ public final class Routes {
   public static final String NICKNAME = "/api/nickname";
   public static final String QUICK_ACCESS = "/api/quick-access";
   public static final String STATE = "/api/state";
-  /** Under `STATE`: the account's own settings (`PUT { childWizardOff }`). */
+  /** Under `STATE`: the account's own settings (`PUT { childWizardOff?, planOfferOff? }`). */
   public static final String PREFS = "/prefs";
   public static final String AD_CONSENT = "/ad-consent";
   public static final String TTS = "/api/tts";

@@ -1,53 +1,62 @@
-/* The admin panel is a tool for adults with one look of its own — a night sky with neon frames —
+/* The admin panel is a tool for adults with one look of its own — light, white cards, a calm blue —
    whichever kids' theme was last active. Every colour of it is a variable of this block. */
 .shell,
 .gatePage {
-  --bg-1: #0b0a26;
-  --bg-2: #100c33;
-  --side-1: #2a1853;
-  --side-2: #170f38;
-  --card: #15143d;
-  --card-2: #1b1947;
-  --sunk: #100f30;
-  --ink: #f0eeff;
-  --soft: #aca6d4;
-  --line: rgb(148 132 255 / 20%);
-  --field-line: rgb(148 132 255 / 34%);
-  --mute-bg: #35325c;
-  --brand: #b4a5ff;
-  --brand-solid: #6a4dff;
-  --brand-deep: #5046e5;
-  --brand-tint: rgb(124 92 255 / 18%);
-  --brand-line: rgb(148 116 255 / 60%);
+  --bg-1: #f3f6fa;
+  --bg-2: #f9fbfd;
+  --side: #fff;
+  --card: #fff;
+  --card-2: #fff;
+  --sunk: #f6f8fb;
+  --ink: #1b2638;
+  --soft: #556277;
+  --line: #e1e7ef;
+  --field-line: #c5cfdd;
+  --mute-bg: #e9eef4;
+  --track: #b9c4d3;
+  --brand: #1d5fd1;
+  --brand-solid: #2563eb;
+  --brand-deep: #1d5fd1;
+  --brand-tint: #ebf2fe;
+  --brand-line: #a9c6f7;
   --on-brand: #fff;
-  --violet: #8b5cf6;
-  --teal: #2dd4bf;
-  --pink: #d946ef;
-  --blue: #3b82f6;
-  --ok: #7ef0b0;
-  --ok-bg: rgb(34 160 96 / 24%);
-  --ok-line: rgb(52 211 153 / 50%);
-  --ok-solid: #1fa463;
-  --bad: #ff9c9c;
-  --bad-bg: rgb(239 68 68 / 16%);
-  --bad-line: rgb(248 113 113 / 45%);
-  --warn: #fcd34d;
-  --warn-bg: rgb(245 158 11 / 13%);
-  --warn-line: rgb(245 158 11 / 42%);
-  --info: #8ed8ff;
-  --info-bg: rgb(56 189 248 / 16%);
+  --sky: #8fb4f0;
+  --sky-bg: #ebf2fe;
+  --teal: #0f857b;
+  --teal-line: #86cdc3;
+  --teal-bg: #e6f6f3;
+  --pink: #d0487f;
+  --pink-line: #efb3cb;
+  --pink-bg: #fdeff4;
+  --blue: #2563eb;
+  --ok: #12713f;
+  --ok-bg: #e4f6ea;
+  --ok-line: #93d5ad;
+  --ok-solid: #1f9d5c;
+  --bad: #bd2626;
+  --bad-bg: #fdecec;
+  --bad-line: #efb0b0;
+  --warn: #8a5400;
+  --warn-bg: #fff6e0;
+  --warn-line: #eccb85;
+  --info: #0b6299;
+  --info-bg: #e3f2fc;
   --paper: #fff;
-  --shade: 0 8px 28px rgb(0 0 0 / 40%);
+  --ticker-bg: #22304a;
+  --ticker-ink: #fcd34d;
+  --veil: rgb(27 38 56 / 45%);
+  --shade: 0 8px 28px rgb(27 38 56 / 16%);
+  --shade-low: 0 1px 3px rgb(27 38 56 / 25%);
   --col: 1280px;
   /* What the shared parts (`InfoTip`, `Spinner`) are drawn with. */
   --text: var(--ink);
   --text-soft: var(--soft);
-  --surface: #262255;
+  --surface: #fff;
   --border: var(--brand-line);
   --primary: var(--brand-solid);
   --on-primary: var(--on-brand);
   --radius: 12px;
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--ink);
   background: linear-gradient(165deg, var(--bg-2), var(--bg-1) 60%);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -260,7 +269,7 @@
   padding: 3px;
   border: none;
   border-radius: 999px;
-  background: var(--mute-bg);
+  background: var(--track);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -272,7 +281,7 @@
   height: 24px;
   border-radius: 50%;
   background: var(--paper);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  box-shadow: var(--shade-low);
   transition: transform 0.15s;
 }
 
@@ -330,7 +339,7 @@
   border-color: transparent;
   background: linear-gradient(135deg, var(--brand-solid), var(--brand-deep));
   color: var(--on-brand);
-  box-shadow: 0 4px 16px rgb(106 77 255 / 35%);
+  box-shadow: var(--shade-low);
 }
 
 .btnDanger {
@@ -859,7 +868,7 @@
   height: 100dvh;
   padding: 20px 10px max(16px, env(safe-area-inset-bottom));
   border-right: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--side-1), var(--side-2));
+  background: var(--side);
   overflow-y: auto;
 }
 
@@ -1507,9 +1516,8 @@
 }
 
 .modeChoiceOn[data-mode='live'] {
-  border-color: var(--teal);
+  border-color: var(--teal-line);
   background: var(--ok-bg);
-  box-shadow: 0 0 18px rgb(45 212 191 / 25%);
 }
 
 .modeChoiceOn[data-mode='off'] {
@@ -1537,16 +1545,15 @@
 .stripeSide {
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid var(--violet);
+  border: 1px solid var(--sky);
   border-radius: 14px;
   background: var(--card);
   overflow-wrap: anywhere;
 }
 
 .stripeSideChosen {
-  border-color: var(--teal);
+  border-color: var(--teal-line);
   background: var(--ok-bg);
-  box-shadow: 0 0 18px rgb(45 212 191 / 20%);
 }
 
 .stripeSide h3 {
@@ -1763,8 +1770,8 @@
   margin: 10px 0 0;
   padding: 8px 12px;
   border-radius: 10px;
-  background: linear-gradient(90deg, var(--side-1), var(--violet));
-  color: var(--warn);
+  background: var(--ticker-bg);
+  color: var(--ticker-ink);
   font-weight: 700;
   list-style: none;
 }
@@ -1801,7 +1808,7 @@
   background: var(--sunk);
 }
 .campaign[data-state='running'] {
-  border-color: var(--pink);
+  border-color: var(--pink-line);
 }
 .campaign[data-state='over'] {
   opacity: 0.7;
@@ -1846,17 +1853,17 @@
   font-weight: 700;
 }
 
-/* ---- Neon frames: the cards of one page told apart by colour ---- */
+/* ---- Coloured frames: the cards of one page told apart by colour ---- */
 .neonTeal {
-  border-color: var(--teal);
+  border-color: var(--teal-line);
 }
 
 .neonPink {
-  border-color: var(--pink);
+  border-color: var(--pink-line);
 }
 
-.neonViolet {
-  border-color: var(--violet);
+.neonSky {
+  border-color: var(--sky);
 }
 
 /* ---- A tick drawn as a switch ---- */
@@ -1866,7 +1873,7 @@
   width: 46px;
   height: 26px;
   border-radius: 999px;
-  background: var(--mute-bg);
+  background: var(--track);
   cursor: pointer;
 }
 
@@ -1988,18 +1995,18 @@
 }
 
 .audienceTab[data-audience='site'][aria-selected='true'] {
-  border-color: var(--pink);
-  background: rgb(217 70 239 / 16%);
+  border-color: var(--pink-line);
+  background: var(--pink-bg);
 }
 
 .audienceTab[data-audience='newcomers'][aria-selected='true'] {
-  border-color: var(--teal);
-  background: rgb(45 212 191 / 16%);
+  border-color: var(--teal-line);
+  background: var(--teal-bg);
 }
 
 .audienceTab[data-audience='members'][aria-selected='true'] {
-  border-color: var(--violet);
-  background: rgb(139 92 246 / 22%);
+  border-color: var(--sky);
+  background: var(--sky-bg);
 }
 
 .audiencePanel {
@@ -2016,13 +2023,13 @@
 .audienceGrid > div {
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--violet);
+  border: 1px solid var(--sky);
   border-radius: 14px;
   background: var(--card-2);
 }
 
 .audienceGrid > div:last-child {
-  border-color: var(--teal);
+  border-color: var(--teal-line);
 }
 
 .audienceGrid h3,

@@ -7,6 +7,7 @@ import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.PlanFact;
+import com.pulsarkids.api.core.PlanGames;
 import com.pulsarkids.api.core.PlanRights;
 import com.pulsarkids.api.core.Showcase;
 import com.pulsarkids.api.model.ShowcaseAudience;
@@ -172,22 +173,22 @@ public class BillingService {
         Fields.COUNTRY, country,
         Fields.REGION, region == null ? null : region.id(),
         Fields.REGIONS, view.regions().stream().map(Catalog::regionView).toList(),
-        Fields.PLANS, shown(Catalog.offered(view, storefront::of), audience),
+        Fields.PLANS, shown(Catalog.offered(view, storefront::of), audience, marketing.availabilityOf(country)),
         Fields.SHOWCASE, shown);
   }
-  /** The plans shown to an audience: those the owner shows on the site, or in the game's window of plans. */
-  private List<Map<String, Object>> shown(List<Map<String, Object>> plans, ShowcaseAudience audience) {
+  /** The plans shown to an audience: those the owner shows on the site, or in the game's window of plans; each with how many games it opens. */
+  private List<Map<String, Object>> shown(List<Map<String, Object>> plans, ShowcaseAudience audience, Map<String, Object> availability) {
     List<Map<String, Object>> out = new ArrayList<>();
     for (Map<String, Object> plan : plans) {
       PlanTier tier = Wire.of(PlanTier.class, (String) plan.get(Fields.TIER));
       PlanRights rights = tier == null ? null : planRights.of(tier);
       if (audience == ShowcaseAudience.SITE) {
-        if (rights == null || rights.onSite()) out.add(plan);
-        continue;
+        if (rights != null && !rights.onSite()) continue;
       }
-      // The cabinet names the family's own plan even where it is not offered.
       Map<String, Object> copy = new java.util.LinkedHashMap<>(plan);
-      copy.put(Fields.OFFERED, rights == null || rights.onPaywall());
+      if (rights != null) copy.put(Fields.GAMES, PlanGames.counts(rights, availability));
+      // The cabinet names the family's own plan even where it is not offered.
+      if (audience != ShowcaseAudience.SITE) copy.put(Fields.OFFERED, rights == null || rights.onPaywall());
       out.add(copy);
     }
     return out;

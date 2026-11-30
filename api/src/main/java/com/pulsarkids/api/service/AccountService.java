@@ -344,6 +344,7 @@ public class AccountService {
     // Where the account signed up from — only when known: the save keeps its shape otherwise.
     if (parent.getCountry() != null) state.put(Fields.PARENT_COUNTRY, parent.getCountry());
     state.put(Fields.CHILD_WIZARD_OFF, parent.isChildWizardOff());
+    state.put(Fields.PLAN_OFFER_OFF, parent.isPlanOfferOff());
     state.put(Fields.LOGINS, parent.getLogins());
     return state;
   }
@@ -737,6 +738,12 @@ public class AccountService {
   @Transactional
   public void setChildWizardOff(int parentId, boolean off) {
     parents.findById(parentId).ifPresent(parent -> parent.setChildWizardOff(off));
+  }
+
+  /** The parent's «never show again» of the window of plans that opens by itself; kept with the account, on every device. */
+  @Transactional
+  public void setPlanOfferOff(int parentId, boolean off) {
+    parents.findById(parentId).ifPresent(parent -> parent.setPlanOfferOff(off));
   }
 
   /** The account was just seen — its game or cabinet loaded or saved its state (`Activity`). */

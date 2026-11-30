@@ -48,6 +48,20 @@ test('the prices are the visitor\'s country\'s, never the language\'s: unknown c
 });
 
 test('the holes of a line are filled with the words of the counts', () => {
-  assert.equal(fillCounts('Усі {games}: {topics} — математика, мова', { games: '56 ігор', topics: '10 тем' }), 'Усі 56 ігор: 10 тем — математика, мова');
-  assert.equal(fillCounts('All {games}', { games: '', topics: '' }), 'All {games}');
+  assert.equal(fillCounts('Усі {games}: {topics} — математика, мова', { games: '56 ігор', open_games: '', topics: '10 тем' }), 'Усі 56 ігор: 10 тем — математика, мова');
+  assert.equal(fillCounts('All {games}', { games: '', open_games: '', topics: '' }), 'All {games}');
+});
+
+test('a plan with closed games says its own number, so the higher plan keeps its line', () => {
+  const plan = (id: string, open: number) => ({ id, kind: 'paid', name: {}, tagline: {}, badge: {}, features: { uk: ['Один профіль', '{open_games}'] }, facts: {}, prices: [], extraChild: [], games: { uk: { open, all: 50, topics: 8 } } }) as never;
+  const words = (p: { games?: Record<string, { open: number; all: number }> }) => ({ games: '', topics: '', open_games: p.games!.uk.open < p.games!.uk.all ? `${p.games!.uk.open} із ${p.games!.uk.all}` : 'Усі' });
+  assert.deepEqual(featuresOf(plan('free', 20), 'uk', undefined, words as never), ['Один профіль', '20 із 50']);
+  assert.deepEqual(featuresOf(plan('basic', 50), 'uk', plan('free', 20), words as never), ['Усі']);
+  assert.deepEqual(featuresOf(plan('family', 50), 'uk', plan('basic', 50), words as never), []);
+});
+
+test('a line marked {keep} is on every card, without its mark', () => {
+  const plan = (id: string) => ({ id, kind: 'paid', name: {}, tagline: {}, badge: {}, features: { uk: ['Один профіль', 'Якісна озвучка{keep}'] }, facts: {}, prices: [], extraChild: [] }) as never;
+  assert.deepEqual(featuresOf(plan('basic'), 'uk', plan('free')), ['Якісна озвучка']);
+  assert.deepEqual(featuresOf(plan('free'), 'uk'), ['Один профіль', 'Якісна озвучка']);
 });

@@ -327,8 +327,8 @@ export const api = {
     return request<{ ok: true }>('/api/auth/logout-child', { method: 'POST', token, blocking: true, body: { childId } });
   },
 
-  /** The account's own settings (a parent's session): `childWizardOff` — the first child's wizard is never shown again. */
-  savePrefs(token: string, prefs: { childWizardOff?: boolean }) {
+  /** The account's own settings (a parent's session): `childWizardOff` — the first child's wizard is never shown again, `planOfferOff` — the window of plans never opens by itself. */
+  savePrefs(token: string, prefs: { childWizardOff?: boolean; planOfferOff?: boolean }) {
     return request<{ ok: true }>('/api/state/prefs', { method: 'PUT', token, body: prefs });
   },
 

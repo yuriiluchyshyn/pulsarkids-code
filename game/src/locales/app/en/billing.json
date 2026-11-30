@@ -2,21 +2,20 @@
   "billing": {
     "paywall": {
       "title": "Pulsar Kids plans",
-      "upsellTitle": "Try {name}",
-      "upsellHint": "The {free} plan is yours now, and you can keep it. Here is what {name} adds:",
+      "everyPlan": "Included with every plan:",
+      "continueWith": "Continue with {name}",
+      "never": "Do not show these offers again",
       "current": "Your current plan",
       "yearly": "Yearly",
       "monthly": "Monthly",
       "save": "Save {percent}%",
       "forever": "forever",
-      "start": "Start the adventure",
       "yearPlan": "Yearly plan",
       "monthPlan": "Monthly plan",
       "perYear": "per year",
       "perMonth": "per month",
       "taxExtra": "+ sales tax where your state charges it",
       "children": "How many kids",
-      "inPlan": "In the plan: {kids}",
       "fewer": "Fewer kids",
       "more": "More kids",
       "extraSum": "Plus for {children}:",
@@ -385,6 +384,8 @@
       "thenDiscountForever": "From {date} — {amount} {per}: the discount lasts for the whole subscription.",
       "endsAt": "The plan works until {date}."
     },
+    "gamesAll": "All {games}",
+    "gamesSome": "{games} out of {all}",
     "games": {
       "one": "{count} game",
       "other": "{count} games"

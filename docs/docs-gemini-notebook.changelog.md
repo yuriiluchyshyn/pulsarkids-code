@@ -6,6 +6,8 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-30 11:16 | `a46505f30a97` | змінено 5: `architecture/plans.md`, `architecture/code-guide/admin-area.md`, `architecture/code-guide/pricing-and-stripe.md`, `specs/features/plan-offer.feature`, `test-cases/parents/plans.md` | ✓ 2026-11-30 11:18 |
+| 2026-11-30 10:05 | `f44a14f6dbc7` | +1: `specs/features/plan-offer.feature`; змінено 4: `architecture/plans.md`, `architecture/website-code-implementation/analytics.md`, `architecture/code-guide/pricing-and-stripe.md`, `test-cases/parents/plans.md` | ✓ 2026-11-30 10:07 |
 | 2026-11-30 09:27 | `f5b0cee44641` | змінено 4: `architecture/showcase-themes-and-offers.md`, `architecture/code-guide/admin-area.md`, `test-cases/parents/plans.md`, `test-cases/parents/showcase-offers.md` | ✓ 2026-11-30 09:29 |
 | 2026-11-29 13:23 | `bac2fe26d31f` | змінено 6: `product/00-business-overview.md`, `architecture/emails.md`, `architecture/plans.md`, `architecture/api-code-implementation/billing.md`, `specs/features/four-plans.feature` та ще 1 | ✓ 2026-11-29 13:26 |
 | 2026-11-29 10:51 | `f07f2e8dd099` | +6: `architecture/plans.md`, `specs/features/four-plans.feature`, `specs/features/locked-games.feature`, `specs/features/mistake-analytics.feature`, `specs/features/plans-configurator.feature` та ще 1; змінено 9: `product/00-business-overview.md`, `architecture/README.md`, `architecture/emails.md`, `architecture/showcase-themes-and-offers.md`, `architecture/api-code-implementation/billing.md` та ще 4; −1: `specs/features/admin-gift.feature` | ✓ 2026-11-29 10:55 |

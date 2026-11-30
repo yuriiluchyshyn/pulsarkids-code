@@ -38,7 +38,7 @@ import lombok.NoArgsConstructor;
  *   name_<lang>          its name in a language (else the product's name)
  *   tagline_<lang>       who it is for, one line
  *   badge_<lang>         a mark over the card («For the whole family»), optional
- *   feature_<n>_<lang>   what it includes, line n = 1, 2, … (else the product's
+ *   feature_<n>_<lang>   what it includes, line n = 1, 2, … — several lines in one key with «|» between them (else the product's
  *                        marketing features, for a language with no lines of its own)
  *   daily_minutes, trial_days, children_included   its numbers (`PlanFact`)
  *   intro_coupon_<period>  a Stripe coupon a NEW subscription of that period (month | year) starts with, unless a
@@ -71,6 +71,8 @@ public final class Catalog {
   private static final String TAGLINE = "tagline_";
   private static final String BADGE = "badge_";
   private static final String FEATURE = "feature_";
+  /** Between the lines of one `feature_<n>_<lang>`. */
+  private static final String LINES = "\\|";
   private static final String INTRO_COUPON = "intro_coupon_";
   private static final String RETENTION_COUPON = "retention_coupon_";
   private static final String PROMO_COUPON = "promo_coupon_";
@@ -513,7 +515,8 @@ public final class Catalog {
     List<String> lines = new ArrayList<>();
     for (int n = 1; n <= MAX_FEATURES; n++) {
       String line = meta(product, FEATURE + n + LANG_SEPARATOR + lang.wire());
-      if (line != null && !line.isBlank()) lines.add(line.strip());
+      // A key may hold several lines: a product has room for 50 keys.
+      if (line != null) for (String part : line.split(LINES)) if (!part.isBlank()) lines.add(part.strip());
     }
     return lines.isEmpty() && product.marketingFeatures() != null ? product.marketingFeatures() : lines;
   }

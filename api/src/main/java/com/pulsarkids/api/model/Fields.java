@@ -160,6 +160,10 @@ public final class Fields {
   public static final String GALAXIES = "galaxies";
   public static final String GAME = "game";
   public static final String GAMES = "games";
+  /** Of a plan's `games`: how many it opens, how many there are, the subjects of those it opens. */
+  public static final String OPEN_COUNT = "open";
+  public static final String ALL_COUNT = "all";
+  public static final String TOPICS = "topics";
   public static final String GAME_LANG = "gameLang";
   public static final String GAME_MODE = "gameMode";
   public static final String GENDER = "gender";
@@ -252,6 +256,7 @@ public final class Fields {
   public static final String PARENT_LANG = "parentLang";
   /** The account's «never show the first child's wizard again». */
   public static final String CHILD_WIZARD_OFF = "childWizardOff";
+  public static final String PLAN_OFFER_OFF = "planOfferOff";
   /** How many times the parent has signed in (`wk_parents.logins`) — the cabinet's windows wait for the second. */
   public static final String LOGINS = "logins";
   public static final String PART = "part";

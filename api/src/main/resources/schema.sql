@@ -273,6 +273,8 @@ ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS offer_emails BOOLEAN NOT NULL DE
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS time_zone TEXT;
 -- «Більше не показувати» of the first child's wizard (the cabinet's window after a sign-in with no child).
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS child_wizard_off BOOLEAN NOT NULL DEFAULT FALSE;
+-- «Більше не показувати ці пропозиції» in the window of plans that opens by itself (plan-offer.feature).
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS plan_offer_off BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS wk_mail_outbox (
   id              BIGSERIAL PRIMARY KEY,
   kind            TEXT NOT NULL,

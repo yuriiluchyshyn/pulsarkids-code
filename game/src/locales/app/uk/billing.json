@@ -2,21 +2,20 @@
   "billing": {
     "paywall": {
       "title": "Плани Pulsar Kids",
-      "upsellTitle": "Спробуйте {name}",
-      "upsellHint": "План {free} уже ваш, і ним можна користуватися й далі. А ось що додає {name}:",
+      "everyPlan": "Входить у кожен план:",
+      "continueWith": "Продовжити з планом «{name}»",
+      "never": "Більше не показувати ці пропозиції",
       "current": "Ваш поточний план",
       "yearly": "За рік",
       "monthly": "Щомісяця",
       "save": "−{percent}%",
       "forever": "назавжди",
-      "start": "Розпочати пригоду",
       "yearPlan": "Річний план",
       "monthPlan": "Щомісячний план",
       "perYear": "на рік",
       "perMonth": "на місяць",
       "taxExtra": "+ податок з продажів, якщо він діє у вашому штаті",
       "children": "Скільки дітей",
-      "inPlan": "У плані — {kids}",
       "fewer": "Менше дітей",
       "more": "Більше дітей",
       "extraSum": "Ще {children}:",
@@ -391,6 +390,8 @@
       "thenDiscountForever": "З {date} — {amount} {per}: знижка діє весь час підписки.",
       "endsAt": "План діє до {date}."
     },
+    "gamesAll": "Усі {games}",
+    "gamesSome": "{games} із {all}",
     "games": {
       "one": "{count} гра",
       "few": "{count} гри",

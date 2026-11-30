@@ -49,7 +49,7 @@
 | `child_created` | гра | батьки додали дитину й профіль збережено | `children` (скільки дітей тепер) |
 | `first_task` | гра | дитина виконала своє перше завдання (лічильник дитини був 0; не в пробній) | `game` |
 | `daily_limit_reached` | гра | скінчилась денна межа (не межа сеансу), раз на день для дитини на пристрої | `plan` (`basic`, `family`) |
-| `paywall_view` | гра | відкрито плани чи оплату (`usePlan.open`) | `reason` (`mustChoose`, `upgrade`, `offer`, `upsell`, `change`) |
+| `paywall_view` | гра | відкрито плани чи оплату (`usePlan.open`) | `reason` (`upgrade`, `offer`, `reminder`, `change`) |
 | `plan_choose` | гра | обрано план | `plan`, `period` (для Family) |
 | `begin_checkout` | гра | відкрито форму оплати Stripe для Family | `plan`, `period`, `currency`, `value` (повна ціна без знижок) |
 | `campaign_details` | гра | перша подія сесії вкладки, відкритої з utm чи `?l=`: дає сесії GA4 її джерело | `source`, `medium`, `campaign` |

@@ -1,9 +1,8 @@
 import type { Dict } from '@pulsar/i18n';
 import { TRIAL_PATH, type PublicUrls } from '@pulsar/platform';
 import { sitePath, type SiteLang } from '../src/languages.ts';
-import COUNTS from '@pulsar/catalog/counts' with { type: 'json' };
 import { featuresOf, freePlan, type CatalogPlan } from '@pulsar/plans';
-import { counted, formatPrice, paidPlan, pricingLd, regionOfLang, viewIn, renderPlans, say, type Catalog, type Words } from '../src/plans.ts';
+import { featureCounts, formatPrice, paidPlan, pricingLd, regionOfLang, viewIn, renderPlans, say, type Catalog, type Words } from '../src/plans.ts';
 import type { Dictionaries } from './pages.ts';
 
 /**
@@ -79,9 +78,8 @@ export function pricesForAssistants(catalog: Catalog, urls: PublicUrls, dictiona
   const words = dictionaries[lang].pricing as Words;
   const free = freePlan(catalog);
   // The same lines as the page of prices: the numbers of games filled in, and Family without what Basic already says.
-  const of = COUNTS.en;
   const lines_ = (plan: CatalogPlan, base?: CatalogPlan): string =>
-    featuresOf(plan, lang, base, { games: counted(words, 'games', of.games, lang), topics: counted(words, 'topics', of.topics, lang) }).join('; ');
+    featuresOf(plan, lang, base, featureCounts(words, lang)).join('; ');
   const lines = ['## Prices', '', `- [Prices](${urls.site}/${sitePath('en')}${PRICING_SLUG}): the plans and the price in your country.`];
   if (free) lines.push(`- **${free.name[lang] ?? free.id}**: free, no card. ${lines_(free)}.`);
   for (const paid of [paidPlan(catalog, 'basic'), paidPlan(catalog)]) {

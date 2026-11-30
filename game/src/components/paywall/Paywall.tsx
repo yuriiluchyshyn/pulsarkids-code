@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { freePlan, offeredView, paidPlan, planName, viewFor, type PaidTier, type View } from '@pulsar/plans';
-import { ApiError, billingApi } from '@/core/account/api/client';
+import { ApiError, api, billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { planNameOf, usePlan } from '@/core/account/billing/usePlan';
+import { useGameStore } from '@/core/child/store/useGameStore';
 import { useLang, useT } from '@/core/translator';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { VeilWait } from '@/components/busy/VeilWait';
@@ -34,8 +35,19 @@ export function Paywall() {
   const t = useT();
   const lang = useLang();
   const token = useAuthStore((s) => s.token);
-  const { paywall, catalog, state, update, close, setState, load, giveUp, setGiveUp } = usePlan();
+  const { paywall, catalog, state, update, close: shut, setState, load, giveUp, setGiveUp } = usePlan();
   const [busy, setBusy] = useState(false);
+  /** «Never show these offers again», in the window that opened by itself; kept with the account when the window closes. */
+  const [never, setNever] = useState(false);
+  const reminder = paywall?.reason === 'reminder';
+  const close = useCallback(() => {
+    if (reminder && never && token) {
+      useGameStore.getState().setPlanOfferOff(true);
+      void api.savePrefs(token, { planOfferOff: true }).catch(() => undefined);
+    }
+    setNever(false);
+    shut();
+  }, [reminder, never, token, shut]);
   /** A parent with Family chose its other period: asked first, the button spins while Stripe switches it. */
   const [askPeriod, setAskPeriod] = useState(false);
   const [switching, setSwitching] = useState(false);
@@ -65,7 +77,6 @@ export function Paywall() {
   const freeMinutes = free?.facts.dailyMinutes ?? 15;
   /** The plan being paid for. */
   const bought = catalog ? paidPlan(catalog, view?.plan) : undefined;
-  const upsell = paywall?.reason === 'upsell' && paywall.step === 'plans';
   /** «Done»: a small window with no title bar — what happened and one button. */
   const finale = paywall?.step === 'done' || paywall?.step === 'gift';
   /** A link chose the plan (the site's «Розпочати пригоду», an owner's offer): its payment has no way back to the plans. */
@@ -160,13 +171,7 @@ export function Paywall() {
             {!finale && (
               <div className={styles.head}>
                 <h2 id="paywall-title">
-                  {upsell
-                      ? t('billing.paywall.upsellTitle', { name: paid ? planName(paid, lang) : '' })
-                      : paywall.step === 'checkout'
-                        ? t('billing.checkout.title')
-                        : holder
-                          ? t('billing.change.title')
-                          : t('billing.paywall.title')}
+                  {paywall.step === 'checkout' ? t('billing.checkout.title') : holder ? t('billing.change.title') : t('billing.paywall.title')}
                 </h2>
                   <button type="button" className={styles.close} onClick={close} aria-label={t('billing.paywall.close')}>
                   ✕
@@ -185,7 +190,6 @@ export function Paywall() {
                       </p>
                     )}
                     {holder && <p className={styles.hint}>{t('billing.change.hint')}</p>}
-                    {upsell && <p className={styles.hint}>{t('billing.paywall.upsellHint', { free: free ? planName(free, lang) : '', name: paid ? planName(paid, lang) : '' })}</p>}
                     <PlanCards
                       catalog={catalog}
                       view={view}
@@ -195,6 +199,14 @@ export function Paywall() {
                       onView={(next) => update({ view: next })}
                       onFree={onFree}
                       onPaid={onPaid}
+                      footer={
+                        reminder ? (
+                          <label className={styles.never}>
+                            <input type="checkbox" checked={never} onChange={(e) => setNever(e.target.checked)} />
+                            {t('billing.paywall.never')}
+                          </label>
+                        ) : null
+                      }
                     />
                     {error && !askPeriod && <p className={styles.error}>{error}</p>}
                   </>

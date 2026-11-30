@@ -9,15 +9,17 @@ import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import type { Catalog, View } from '@pulsar/plans';
 import { billingApi, type PlanState } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
+import { useGameStore } from '@/core/child/store/useGameStore';
+import { keepSettled, offerDue, settledFor } from './planOffer';
 
 /**
  * Why the paywall is open: an
- * offer from a link, the one invitation to Family after a link made the free
- * plan theirs (`upsell`), the parent asked (`upgrade`), or a parent with Family
+ * offer from a link, the reminder that opens by itself from the second sign-in on
+ * (`reminder`, `planOffer.ts`), the parent asked (`upgrade`), or a parent with Family
  * changes its plan (`change` — the subscription's «Змінити план»). Whatever the
  * reason, it is the same window: what it shows follows the account's plan.
  */
-export type PaywallReason = 'offer' | 'upsell' | 'upgrade' | 'change';
+export type PaywallReason = 'offer' | 'reminder' | 'upgrade' | 'change';
 
 /** Giving Family up: down to Basic, or no plan at all (`ChangePlanDialog`). */
 export type GiveUp = 'down' | 'cancel';
@@ -53,6 +55,16 @@ export function useAllowance(): { goals: boolean; time: boolean; progress: boole
   };
 }
 
+/** Whether the window of plans is to open by itself in this sign-in. */
+export function usePlanOfferDue(): boolean {
+  const state = usePlan((s) => s.state);
+  const offerSettledFor = usePlan((s) => s.offerSettledFor);
+  const since = useAuthStore((s) => s.since);
+  const logins = useGameStore((s) => s.logins ?? 0);
+  const off = useGameStore((s) => s.planOfferOff === true);
+  return state !== null && offerDue({ paidMode: state.paidMode, access: state.access, logins, off, since, settledFor: offerSettledFor });
+}
+
 /** The name of the account's plan in a language, as Stripe has it. */
 export const planNameOf = (state: PlanState | null, lang: string): string => state?.name?.[lang] ?? state?.name?.en ?? '';
 
@@ -60,6 +72,9 @@ interface PlanStore {
   state: PlanState | null;
   catalog: Catalog | null;
   paywall: Paywall | null;
+  /** The sign-in the reminder of the plans was settled for (`planOffer.ts`). */
+  offerSettledFor: string | null;
+  settleOffer: (since: number | null) => void;
   /** The steps of giving Family up, when open. */
   giveUp: GiveUp | null;
   setGiveUp: (giveUp: GiveUp | null) => void;
@@ -76,6 +91,11 @@ export const usePlan = create<PlanStore>((set, get) => ({
   catalog: null,
   paywall: null,
   giveUp: null,
+  offerSettledFor: settledFor(),
+  settleOffer: (since) => {
+    keepSettled(since);
+    set({ offerSettledFor: String(since) });
+  },
   setGiveUp: (giveUp) => set({ giveUp }),
   load: async (token) => {
     try {

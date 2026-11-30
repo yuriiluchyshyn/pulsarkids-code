@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-11-30 11:16 | `f382fe7059b4` | змінено 1: `.claude/skills/pulsar-ui-rules/references/billing-ui.md` | ✓ 2026-11-30 11:19 |
 | 2026-11-29 10:51 | `e713a3e735b5` | змінено 3: `.claude/skills/game-implementation/SKILL.md`, `.claude/skills/game-task-pack/SKILL.md`, `.claude/skills/stripe-changes/SKILL.md` | ✓ 2026-11-29 10:56 |
 | 2026-11-29 09:15 | `3dc674079dbd` | змінено 51: `.claude/skills/game-implementation/SKILL.md`, `.claude/skills/game-implementation/references/post-implementation.md`, `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/group.md`, `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/post.md`, `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/facebook-page/_formats/reel.md` та ще 46 | ✓ 2026-11-29 09:20 |
 | 2026-11-28 15:29 | `e002a001cbf1` | змінено 1: `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/pulsar-meta-campaign/SKILL.md` | ✓ 2026-11-28 15:33 |

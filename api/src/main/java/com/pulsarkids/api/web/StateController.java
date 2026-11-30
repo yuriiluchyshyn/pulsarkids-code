@@ -125,7 +125,7 @@ public class StateController extends ApiController {
    * letters to the address; with Stripe or Auth0 out of reach nothing is deleted (502 `billing_unreachable` /
    * `erasure_failed`). A child's session cannot do this.
    */
-  /** The account's own settings — a parent's session only: `{ childWizardOff: true|false }` (absent — unchanged). */
+  /** The account's own settings — a parent's session only: `{ childWizardOff?, planOfferOff?: true|false }` (absent — unchanged). */
   @PutMapping(Routes.PREFS)
   public ResponseEntity<Object> prefs(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
@@ -133,6 +133,8 @@ public class StateController extends ApiController {
     schema.ensure();
     JsonNode off = Json.at(body, Fields.CHILD_WIZARD_OFF);
     if (off.isBoolean()) accounts.setChildWizardOff((int) user.id(), off.booleanValue());
+    JsonNode offer = Json.at(body, Fields.PLAN_OFFER_OFF);
+    if (offer.isBoolean()) accounts.setPlanOfferOff((int) user.id(), offer.booleanValue());
     return ok(Fields.OK, true);
   }
 

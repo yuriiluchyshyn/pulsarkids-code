@@ -1,17 +1,17 @@
 /**
  * The window of prices. Every page opens it from its «Ціни» links
  * (`src/scripts/pricing-links.ts`); the page of prices also draws the plans in
- * itself. It shows the two plans with the visitor's region's prices (Stripe's,
+ * itself. It shows the plans with the visitor's region's prices (Stripe's,
  * by `GET /api/site/plans`), the period and how many children.
  *
- * Paying is not done here: «Розпочати пригоду» leads to the parents' sign-in
+ * Paying is not done here: The one button leads to the parents' sign-in
  * with the choice in the link (`queryOfOffer` of `@pulsar/platform` — and a
  * promotion code the visitor came with, `?offer=…`). Once signed in, the game's
  * paywall opens at the payment of that plan (`game/src/components/paywall`).
  */
 import { LANG_PARAM, OFFER_PARAMS, SIGNUP_PARAM, queryOfOffer } from '@pulsar/platform';
 import { rememberLangChoice } from '@pulsar/platform/browser';
-import { firstView, MAX_CHILDREN, childrenIncluded, paidPlan, renderGrid, renderPlans, say, type Catalog, type Period, type View, type Words } from '../../plans.ts';
+import { firstPicked, firstView, MAX_CHILDREN, childrenIncluded, paidPlan, renderGo, renderGrid, renderPlans, say, type Catalog, type Period, type Picked, type View, type Words } from '../../plans.ts';
 import { siteApi } from '../visitor.ts';
 
 const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -21,6 +21,8 @@ class PricingFlow {
   private readonly words = JSON.parse(document.getElementById('pricing-words')?.textContent ?? '{}') as Words;
   private catalog: Catalog | null = null;
   private view: View | null = null;
+  /** The plan chosen on the cards; the button under them goes on with it. */
+  private picked: Picked = 'paid';
   private loading: Promise<void> | null = null;
   private dialog: HTMLDialogElement | null = null;
   private inline: HTMLElement | null = null;
@@ -35,6 +37,7 @@ class PricingFlow {
         if (!response.ok) throw new Error(String(response.status));
         this.catalog = (await response.json()) as Catalog;
         this.view = firstView(this.catalog);
+        if (this.catalog.plans.length) this.picked = firstPicked(this.catalog);
       } catch {
         this.catalog = { country: null, region: null, regions: [], plans: [] };
       }
@@ -47,7 +50,7 @@ class PricingFlow {
     this.inline = container;
     this.listen(container);
     await this.load();
-    container.innerHTML = renderPlans(this.catalog, this.view, this.lang, this.words);
+    container.innerHTML = renderPlans(this.catalog, this.view, this.lang, this.words, this.picked);
   }
 
   /** Open the window at the plans. */
@@ -113,7 +116,7 @@ class PricingFlow {
   private render(): void {
     const body = this.body();
     if (!body) return;
-    body.innerHTML = renderPlans(this.catalog, this.view, this.lang, this.words);
+    body.innerHTML = renderPlans(this.catalog, this.view, this.lang, this.words, this.picked);
     body.scrollTo?.({ top: 0 });
   }
 
@@ -134,13 +137,36 @@ class PricingFlow {
         seg.querySelectorAll<HTMLElement>('[data-period-pick]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.periodPick === view.period)));
       }
       const grid = place.querySelector<HTMLElement>('[data-grid]');
-      if (grid) grid.innerHTML = renderGrid(catalog, view, this.lang, this.words, true);
+      if (grid) grid.innerHTML = renderGrid(catalog, view, this.lang, this.words, true, this.picked);
+    }
+  }
+
+  /** Another plan chosen: its card is marked and the button names it; nothing is drawn anew, so the focus stays. */
+  private pick(picked: Picked): void {
+    const { catalog } = this;
+    if (!catalog || picked === this.picked) return;
+    this.picked = picked;
+    for (const place of [this.inline, this.dialog?.open ? this.body() : null]) {
+      if (!place) continue;
+      place.querySelectorAll<HTMLElement>('[data-pick]').forEach((card) => {
+        const on = card.dataset.pick === picked;
+        card.classList.toggle('plan-on', on);
+        const radio = card.querySelector<HTMLInputElement>('input[type="radio"]');
+        if (radio) radio.checked = on;
+      });
+      const go = place.querySelector<HTMLElement>('[data-go]');
+      if (go) go.innerHTML = renderGo(catalog, this.lang, this.words, picked);
     }
   }
 
   // ---- choices ---------------------------------------------------------------
 
   private listen(root: HTMLElement): void {
+    root.addEventListener('submit', (e) => e.preventDefault());
+    root.addEventListener('change', (e) => {
+      const radio = e.target as HTMLInputElement;
+      if (radio.name === 'plan') this.pick(radio.value as Picked);
+    });
     root.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
       const period = target.closest<HTMLElement>('[data-period-pick]');
@@ -151,10 +177,13 @@ class PricingFlow {
       } else if (children && this.view && this.catalog) {
         const next = this.view.children + Number(children.dataset.children);
         this.view = { ...this.view, children: Math.min(MAX_CHILDREN, Math.max(childrenIncluded(this.catalog), next)) };
+        this.pick('paid');
         this.redraw();
       } else {
         const start = target.closest<HTMLElement>('[data-start]');
+        const card = target.closest<HTMLElement>('[data-pick]');
         if (start) this.start(start.dataset.start === 'free' ? 'free' : start.dataset.start === 'basic' ? 'basic' : 'paid');
+        else if (card) this.pick(card.dataset.pick as Picked);
       }
     });
   }
@@ -162,7 +191,7 @@ class PricingFlow {
   // ---- on to the sign-in ----------------------------------------------------
 
   /**
-   * «Розпочати пригоду»: to the parents' sign-in with the choice — the plan, and
+   * The button under the cards: to the parents' sign-in with the choice — the plan, and
    * for the paid one the period, the children and the promotion code the
    * visitor came with; the free one is made theirs once they are signed in.
    * The parents' link of the page already knows where the portal is and

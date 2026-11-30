@@ -64,7 +64,7 @@
 .cards {
   display: grid;
   gap: clamp(10px, 1.8vh, 16px);
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  grid-template-columns: repeat(var(--plans, 2), minmax(0, 1fr));
   align-items: stretch;
 }
 
@@ -104,7 +104,6 @@
 .planHead {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 6px 12px;
 }
 
@@ -127,11 +126,11 @@
 /* The trial, said big. */
 .trialBanner {
   margin: 4px 0;
-  padding: clamp(4px, 1vh, 10px) 14px;
+  padding: clamp(3px, 0.6vh, 6px) 14px;
   border-radius: var(--radius-sm);
   background: linear-gradient(135deg, #fde047, #ffb347);
   color: #2a1060;
-  font-size: clamp(1.15rem, 3.2vh, 1.45rem);
+  font-size: clamp(1rem, 2.2vh, 1.15rem);
   font-weight: 800;
   line-height: 1.15;
   text-align: center;
@@ -183,19 +182,8 @@
   color: var(--text-soft);
 }
 
-/* The paid card's prices stand in the middle: the crossed-out month, the month it comes to, and the real price small beneath. */
-.cardPro .priceBlock {
-  align-items: center;
-  text-align: center;
-}
-
-.cardPro .priceBlock .price,
-.cardPro .priceBlock .pricePlan {
-  justify-content: center;
-}
-
 /* «+ …» for the children beyond those included: beside the plan's price, never in it. */
-.more {
+.extra {
   margin: 6px 0 0;
   padding: 4px 12px;
   border-radius: 999px;
@@ -204,11 +192,11 @@
   font-size: 0.92rem;
 }
 
-.more b {
+.extra b {
   color: var(--text);
 }
 
-.more small {
+.extra small {
   font-size: 0.85rem;
 }
 
@@ -298,10 +286,77 @@
   font-weight: 800;
 }
 
-/* The button of a plan: the whole width, at the bottom of its card — the two cards' buttons stand level. */
-.planButton {
-  width: 100%;
-  margin-top: auto;
+/* What every plan has, said once above the cards. */
+.shared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-bottom: clamp(6px, 1.4vh, 14px);
+  padding: clamp(6px, 1.2vh, 12px) 18px;
+  border-radius: var(--radius-sm);
+  background: rgba(127, 127, 127, 0.14);
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+.shared b {
+  color: var(--surface-ink);
+}
+
+/* A card is chosen by a tap anywhere on it. */
+.card {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.cardPro:not(.cardOn) {
+  border-width: 1px;
+}
+
+.cardOn {
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 0 1px var(--primary), var(--shadow-lg);
+}
+
+.planHead input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 auto;
+  border: 2px solid rgba(127, 127, 127, 0.5);
+  border-radius: 50%;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.planHead input:checked {
+  border: 7px solid var(--primary);
+}
+
+@media (hover: hover) {
+  .card:not(.cardOn):hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* The one button, and what stands under it: always in sight, over what scrolls under it on a small screen. */
+.go {
+  position: sticky;
+  bottom: calc(-1 * clamp(12px, 2.4vh, 24px));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 -22px calc(-1 * clamp(12px, 2.4vh, 24px));
+  padding: clamp(8px, 1.6vh, 16px) 22px clamp(8px, 1.6vh, 16px);
+  background: var(--surface);
+}
+
+.goButton {
+  width: min(100%, 480px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -347,24 +402,194 @@
   font-weight: 800;
 }
 
-/* The whole window of plans fits the screen: on a wide but
-   not tall screen the lists go in two columns, and on a short one the small lines under each title step aside. */
-@media (min-width: 900px) and (max-height: 1000px) {
-  .features {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(6px, 1.1vh, 10px) 16px;
-    }
-  .features li,
-  .features li + li {
-      margin: 0;
-    }
+/* Three plans side by side: Family is wider — its price beside the children, its lines in two columns. */
+@media (min-width: 1000px) {
+  .cards {
+    grid-template-columns: repeat(calc(var(--plans, 2) - 1), minmax(0, 1fr)) minmax(0, 1.75fr);
+  }
+
+  .cardPro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    column-gap: 20px;
+  }
+
+  .cardPro > * {
+    grid-column: 1 / -1;
+  }
+
+  .cardPro > .priceSlot {
+    grid-column: 1;
+  }
+
+  .cardPro > .childrenSlot {
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .cardPro .features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2px, 0.8vh, 8px) 20px;
+  }
+
+  .cardPro .features li,
+  .cardPro .features li + li {
+    margin: 0;
+  }
 }
 
-@media (max-height: 760px) {
+/* A low window: the details step aside, the titles stay. */
+@media (max-height: 820px) {
   .features li span {
-      display: none;
-    }
+    display: none;
+  }
+}
+
+@media (max-height: 740px) {
+  .go {
+    padding-block: 4px 0;
+  }
+
+  .featureBox {
+    margin: 2px 0 0;
+  }
+}
+
+/* A phone: the plans one under another, the chosen one open — the others are their name and price. */
+@media (max-width: 999px) {
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .shared {
+    justify-content: flex-start;
+    gap: 0 10px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+
+  .tagline,
+  .features li span,
+  .card:not(.cardOn) :is(.more, .trialBanner, .pricePlan, .real, .extra, .badge, .price s) {
+    display: none;
+  }
+
+  /* One row: the name, the price, the mark. */
+  .card:not(.cardOn) {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding-block: 8px;
+  }
+
+  .card:not(.cardOn) .planHead {
+    display: contents;
+  }
+
+  .card:not(.cardOn) .planName {
+    font-size: 1.2rem;
+  }
+
+  .card:not(.cardOn) .currentTag {
+    min-width: 0;
+    padding: 3px 8px;
+    font-size: 0.68rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .card:not(.cardOn):has(.currentTag) .price span {
+    display: none;
+  }
+
+  .periods {
+    margin: 0 0 8px;
+  }
+
+  .seg button {
+    min-height: 40px;
+  }
+
+  .shared {
+    margin-bottom: 8px;
+  }
+
+  .cardOn {
+    gap: 3px;
+    padding-block: 10px;
+  }
+
+  .trialBanner {
+    margin: 0;
+    padding-block: 2px;
+    font-size: 0.95rem;
+  }
+
+  .priceBlock {
+    gap: 0;
+  }
+
+  .pricePlan,
+  .real,
+  .childrenPick {
+    margin-top: 0;
+  }
+
+  .childrenPick {
+    padding-block: 0;
+  }
+
+  .featureBox {
+    margin: 2px 0 0;
+  }
+
+  .featureHead {
+    margin-bottom: 2px;
+    font-size: 0.64rem;
+  }
+
+  .features {
+    margin: 0;
+  }
+
+  .features li {
+    margin: 0;
+  }
+
+  .go {
+    padding-block: 6px 2px;
+  }
+
+  .card:not(.cardOn) :is(.price, .priceBlock) {
+    margin-left: auto;
+    font-size: 0.85rem;
+  }
+
+  .card:not(.cardOn) .planHead input {
+    order: 2;
+    margin: 0;
+  }
+
+  .card:not(.cardOn) .price b {
+    font-size: 1.25rem;
+  }
+
+  .card:not(.cardOn) .priceSlot {
+    margin-left: auto;
+  }
+
+  .planHead .badge {
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .features li + li {
+    margin-top: 1px;
+  }
 }
 
 /* Black Friday names itself on the paid card too, not only in the ribbon. */

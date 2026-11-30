@@ -85,7 +85,7 @@
 .plans-grid {
   display: grid;
   gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(var(--plans, 2), minmax(0, 1fr));
   align-items: stretch;
 }
 .plan {
@@ -100,9 +100,6 @@
 .plan-for {
   color: var(--soft);
   margin: 0;
-}
-.plan .btn {
-  margin-top: auto;
 }
 .plan-pro {
   border: 2px solid rgba(53, 214, 232, 0.6);
@@ -234,19 +231,9 @@
   text-align: center;
   font: 800 1.5rem 'Baloo 2', sans-serif;
 }
-/* The way in of each plan, at the bottom of its card — the two stand level. */
-.plan [data-start] {
-  margin-top: auto;
-  width: 100%;
-  cursor: pointer;
-}
-.plan .btn-try[data-start] {
-  border: 0;
-}
-
 /* ---- the window of prices and of paying ---- */
 .pricing-modal {
-  width: min(100% - 16px, 1040px);
+  width: min(100% - 16px, 1240px);
   max-height: calc(100dvh - 16px);
   padding: 0;
   overflow: hidden;
@@ -357,7 +344,7 @@
   font-size: clamp(1.3rem, 3vh, 1.7rem);
 }
 .plans-grid .price b {
-  font-size: clamp(2rem, 5.2vh, 3rem);
+  font-size: clamp(1.7rem, 4vh, 2.4rem);
 }
 .plans-grid .stepper button {
   width: clamp(36px, 4.6vh, 44px);
@@ -378,11 +365,11 @@
 /* The trial, said big on the paid card — a ribbon across it (`.plan` raises it over `.card p`). */
 .plan .trial-banner {
   margin: 4px 0 2px;
-  padding: clamp(4px, 1vh, 10px) 16px;
-  border-radius: 16px;
+  padding: clamp(3px, 0.6vh, 6px) 14px;
+  border-radius: 12px;
   background: linear-gradient(135deg, var(--sun), #ffb347);
   color: var(--bg-1);
-  font: 800 clamp(1.25rem, 3.4vh, 2rem) 'Baloo 2', sans-serif;
+  font: 800 clamp(1rem, 2.2vh, 1.2rem) 'Baloo 2', sans-serif;
   line-height: 1.1;
   text-align: center;
   text-transform: uppercase;
@@ -414,15 +401,6 @@
   color: var(--soft);
   font-size: 1.25rem;
   text-decoration-thickness: 2px;
-}
-/* The paid card's prices stand in the middle: the crossed-out month, the month it comes to, and the real price small beneath. */
-.plan-pro .price-block {
-  align-items: center;
-  text-align: center;
-}
-.plan-pro .price-block .price,
-.plan-pro .price-block .price-plan {
-  justify-content: center;
 }
 /* «+ …» for the children beyond those included: beside the plan's price, never in it. */
 .plan .price-more {
@@ -483,5 +461,280 @@
   }
   .seg::before {
     transition: none;
+  }
+}
+
+/* ---- what every plan has, the chosen card, the one button ---- */
+.plans-shared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-bottom: clamp(6px, 1.4vh, 14px);
+  padding: clamp(6px, 1.2vh, 12px) 18px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(124, 108, 255, 0.24), rgba(53, 214, 232, 0.16));
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+.plans-shared b {
+  color: var(--ink);
+}
+.plan {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.plan-pro:not(.plan-on) {
+  border-color: rgba(53, 214, 232, 0.3);
+}
+.plan.plan-on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 26px rgba(53, 214, 232, 0.22);
+}
+@media (hover: hover) {
+  .plan:not(.plan-on):hover {
+    transform: translateY(-2px);
+  }
+}
+.plan-head {
+  cursor: pointer;
+}
+.plan-head input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 auto;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+.plan-head input:checked {
+  border: 7px solid var(--accent);
+}
+.plan-more {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+.plans-grid .plan-features {
+  margin-bottom: 0;
+}
+.plans-go {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding-top: clamp(8px, 1.6vh, 18px);
+}
+.plans-go .btn {
+  width: min(100%, 480px);
+  min-height: 56px;
+  border: 0;
+  cursor: pointer;
+}
+/* In the window the button stands on the window's own colour, over what scrolls under it on a small screen. */
+.pricing-modal .plans-go {
+  bottom: calc(-1 * clamp(12px, 2.4vh, 26px));
+  margin: 0 -22px calc(-1 * clamp(12px, 2.4vh, 26px));
+  padding: clamp(8px, 1.4vh, 14px) 22px clamp(10px, 2vh, 20px);
+  background: #24105c;
+}
+.pricing-modal .plans-grid {
+  margin-top: clamp(8px, 1.6vh, 18px);
+}
+/* Three plans side by side: the chosen-first Family is wider — its price beside the children, its lines in two columns. */
+@media (min-width: 1000px) {
+  .plans-grid {
+    grid-template-columns: repeat(calc(var(--plans, 2) - 1), minmax(0, 1fr)) minmax(0, 1.75fr);
+  }
+  .plan-pro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    column-gap: 20px;
+  }
+  .plan-pro > *,
+  .plan-pro .plan-more > * {
+    grid-column: 1 / -1;
+  }
+  .plan-pro .plan-more {
+    display: contents;
+  }
+  .plan-pro > .price-block {
+    grid-column: 1;
+  }
+  .plan-pro .plan-more > .children-pick {
+    grid-column: 2;
+    align-self: center;
+  }
+  .plan-pro .plan-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2px, 0.8vh, 8px) 20px;
+  }
+}
+/* A low wide window: the details step aside, the titles stay. */
+@media (max-height: 820px) {
+  .pricing-modal .plan-features li span {
+    display: none;
+  }
+}
+/* A phone: the plans one under another, the chosen one open — the others are their name and price. */
+@media (max-width: 999px) {
+  .plans-grid {
+    grid-template-columns: 1fr;
+  }
+  .plans-shared {
+    justify-content: flex-start;
+    gap: 0 10px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+  .plan:not(.plan-on) :is(.plan-more, .plan-for, .trial-banner, .price-plan, .price-note, .price-more) {
+    display: none;
+  }
+  /* One row: the name, the price, the mark. */
+  .plan:not(.plan-on) {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding-block: 8px;
+  }
+  .plan:not(.plan-on) .plan-head {
+    display: contents;
+  }
+  .plan:not(.plan-on) .plan-head h2 {
+    margin-right: auto;
+    font-size: 1.2rem;
+  }
+  .plan:not(.plan-on) .plan-head input {
+    order: 2;
+    margin: 0;
+  }
+  .plan:not(.plan-on) :is(.plan-badge, .price s) {
+    display: none;
+  }
+  .plan:not(.plan-on) .price {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  .plan:not(.plan-on) .price b {
+    font-size: 1.25rem;
+  }
+  .plan .plan-head {
+    flex-wrap: nowrap;
+  }
+  .plan-head .plan-badge {
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+  .plan .plan-for {
+    display: none;
+  }
+  .plans-form .plans-grid {
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .plans-form .plan {
+    gap: 4px;
+  }
+  .plans-form .plan.plan-on {
+    padding-block: 12px;
+  }
+  .plans-form .plan-features-head {
+    margin: 4px 0 0;
+  }
+  .pricing-modal .plan-features li span {
+    display: none;
+  }
+  .plans-form .plan-features li {
+    margin: 1px 0;
+  }
+  .pricing-modal-head {
+    padding-block: 8px;
+  }
+  .pricing-modal-body {
+    padding-inline: 12px;
+  }
+  .pricing-modal .plans-go {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+}
+
+/* The lists of the cards keep to their card: no indent and no gap of a text's list. */
+.plans-form .plan-features {
+  margin-block: 2px 0;
+  padding: 0;
+}
+.plans-form .plan-features-head {
+  margin: clamp(2px, 0.8vh, 8px) 0 0;
+}
+/* The window takes its gaps from its own height, so that a low screen still shows it whole. */
+.pricing-modal .plans-form .children-pick,
+.pricing-modal .plans-form .price-block p {
+  margin-top: 0;
+}
+@media (max-height: 740px) {
+  .pricing-modal-head {
+    padding-block: 6px;
+  }
+  .pricing-modal .plans-go .btn {
+    min-height: 48px;
+    padding-block: 8px;
+  }
+}
+@media (max-width: 999px) {
+  .pricing-modal .plans-go {
+    padding-block: 8px;
+  }
+  .pricing-modal .plans-go .btn {
+    min-height: 52px;
+    padding-block: 8px;
+  }
+  .plans-form .children-pick {
+    padding-block: 0;
+  }
+  .plans-form .trial-banner {
+    padding-block: 2px;
+    font-size: 0.95rem;
+  }
+}
+@media (min-width: 1000px) and (min-height: 741px) {
+  .pricing-modal .plans-grid {
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 999px) {
+  .plans-form .plan-features-head {
+    font-size: 0.64rem;
+  }
+}
+@media (max-width: 999px) {
+  .pricing-modal .pricing-modal-body {
+    padding-top: 8px;
+  }
+  .plans-form .plans-shared {
+    margin-bottom: 6px;
+  }
+  .plans-form .pricing-controls {
+    margin-top: 0;
+  }
+  .pricing-modal .plans-go {
+    padding-block: 6px;
+  }
+}
+@media (max-width: 999px) {
+  .plans-form .plans-grid {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .plans-form .plan-features li {
+    margin: 0;
   }
 }

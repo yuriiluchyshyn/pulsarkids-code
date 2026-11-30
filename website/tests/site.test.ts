@@ -8,12 +8,12 @@ import { legalText } from '../build/legal.ts';
 import { markdownToHtml } from '../build/markdown.ts';
 import { countedWords, loadDictionaries, renderGamesPage, renderLegalPage, renderPage, renderPricingPage, sitePages } from '../build/pages.ts';
 import { PRICING_SLUG, pricesForAssistants } from '../build/pricing.ts';
-import { featureParts, featuresOf, paidPlan, yearAgainstMonths } from '@pulsar/plans';
+import { cardFeatures, featureParts, paidPlan, sharedFeatures, yearAgainstMonths } from '@pulsar/plans';
 import { AI_CRAWLERS, llmsTxt, robotsTxt } from '../build/seo.ts';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../src/languages.ts';
 import { LEGAL_DOCS, LEGAL_UPDATED, legalPath } from '../src/legal.ts';
 import { OPERATOR, operatorGaps } from '../src/operator.ts';
-import { firstView, formatPrice, regionOfLang, renderGrid, renderPlans, totalOf, type Catalog, type Words } from '../src/plans.ts';
+import { featureCounts, firstView, formatPrice, regionOfLang, renderGrid, renderPlans, totalOf, type Catalog, type Words } from '../src/plans.ts';
 
 const read = (file: string): string => readFileSync(new URL(file, import.meta.url), 'utf8');
 const URLS = publicUrls();
@@ -274,13 +274,18 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
     const shown = (text: string) => page.includes(text.replace(/&/g, '&amp;').replace(/"/g, '&quot;'));
     for (const plan of PLANS.plans) {
       assert.ok(shown(plan.name[lang]), `${lang}: «${plan.name[lang]}» from Stripe`);
-      for (const line of featuresOf(plan, lang, plan.kind === 'paid' ? PLANS.plans.find((p) => p.kind === 'free') : undefined)) {
+      const counts = featureCounts(dictionaries[lang].pricing as Words, lang);
+      const shared = sharedFeatures(PLANS.plans, lang, counts);
+      for (const line of shared) assert.ok(shown(featureParts(line)[0]), `${lang}: «${line}» of every plan`);
+      for (const line of cardFeatures(plan, lang, plan.kind === 'paid' ? PLANS.plans.find((p) => p.kind === 'free') : undefined, shared, counts).lines) {
         for (const part of featureParts(line)) if (part) assert.ok(shown(part), `${lang}: «${part}» from Stripe`);
       }
     }
-    // A way on under every plan — «start the adventure», the paid one to its payment, the free one to the sign-in; no «create an account», no «start the trial».
-    assert.equal(drawn.match(/data-start="paid"/g)?.length, 1, `${lang}: the paid plan's start button`);
-    assert.equal(drawn.match(/data-start="free"/g)?.length, PLANS.plans.filter((plan) => plan.kind === 'free').length, `${lang}: the free plan's start button`);
+    // One button under the cards, on with the chosen plan (Family first); every plan can be chosen; no «create an account», no «start the trial».
+    assert.equal(drawn.match(/data-start="/g)?.length, 1, `${lang}: one button`);
+    assert.ok(drawn.includes('data-start="paid"'), `${lang}: Family is chosen first`);
+    assert.equal(drawn.match(/<input type="radio" name="plan"/g)?.length, PLANS.plans.length, `${lang}: every plan can be chosen`);
+    assert.equal(drawn.match(/ checked aria-label/g)?.length, 1, `${lang}: one plan is chosen`);
     assert.ok(!/data-portal="parents" href="[^"]*">/.test(drawn.slice(drawn.indexOf('data-plans'), drawn.indexOf('class="final"'))), `${lang}: the plans lead to no account page`);
     // Copy rules: never «unlimited».
     assert.ok(!/безліміт|unlimited|bez ograniczeń|nielimit/i.test(page), `${lang}: no «unlimited»`);

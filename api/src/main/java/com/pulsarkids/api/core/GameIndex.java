@@ -54,6 +54,11 @@ public final class GameIndex {
     return GAMES.containsKey(gameId);
   }
 
+  /** Whether a game is in a language's catalogue. */
+  public static boolean inLang(String gameId, Lang lang) {
+    return TITLES.getOrDefault(gameId, Map.of()).containsKey(lang.wire());
+  }
+
   /** A game's name in a language, else in any it has, else its id. */
   public static String title(String gameId, Lang lang) {
     Map<String, String> titles = TITLES.getOrDefault(gameId, Map.of());

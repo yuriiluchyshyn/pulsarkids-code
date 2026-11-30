@@ -83,4 +83,21 @@ class PlanRightsTest {
     assertTrue(LockedGames.evening(at.plusSeconds(1800), ZoneId.of("Europe/Warsaw")), "19:00");
     assertFalse(LockedGames.evening(at.plusSeconds(1800), ZoneId.of("Europe/Kyiv")), "20:00");
   }
+
+  @Test
+  void aPlanSaysHowManyGamesItOpensOfThoseOffered() {
+    Map<String, Object> nothingAway = Availability.forCountry(Availability.empty(), null);
+    Map<String, Object> away = Map.of("games", Map.of("hidden", java.util.List.of("math:sub"), "soon", java.util.List.of()), "galaxies", Map.of("hidden", java.util.List.of("ecology"), "soon", java.util.List.of()));
+    PlanRights free = edit(PlanTier.FREE, Map.of("games", Map.of("math:add", false, "math:sub", false)));
+    Map<?, ?> all = (Map<?, ?>) PlanGames.counts(PlanRights.defaults(PlanTier.BASIC), nothingAway).get("uk");
+    Map<?, ?> some = (Map<?, ?>) PlanGames.counts(free, nothingAway).get("uk");
+    assertEquals(all.get("all"), all.get("open"));
+    assertEquals((int) all.get("open") - 2, some.get("open"));
+    assertEquals(all.get("all"), some.get("all"));
+    // A game put away counts nowhere, a galaxy put away takes its games and its subject with it.
+    Map<?, ?> left = (Map<?, ?>) PlanGames.counts(free, away).get("uk");
+    assertEquals((int) left.get("all") - 1, left.get("open"));
+    assertEquals((int) all.get("topics") - 1, left.get("topics"));
+    assertTrue((int) left.get("all") < (int) all.get("all") - 1);
+  }
 }

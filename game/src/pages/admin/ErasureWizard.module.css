@@ -7,7 +7,7 @@
   place-items: start center;
   padding: 4vh 12px;
   overflow-y: auto;
-  background: rgb(4 3 18 / 75%);
+  background: var(--veil);
 }
 
 .dialog {
@@ -19,7 +19,7 @@
   color: var(--ink);
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 15px;
-  box-shadow: 0 20px 50px rgb(0 0 0 / 50%);
+  box-shadow: var(--shade);
 }
 
 .head {

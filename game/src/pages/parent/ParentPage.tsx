@@ -18,7 +18,7 @@ export function ParentPage() {
     <div className="page stack">
       <ParentDashboard />
       {/* The paywall: an offer from a link, a plan to choose, the cabinet's «Підписка» (paid mode only). */}
-      <PaywallGate />
+      <PaywallGate remind />
       {/* Quick access to the cabinet: offered by itself once the visit has lasted a while, or from its section. */}
       <QuickAccess audience="parent" offerByItself />
       {/* A parent from a Meta ad: the cookie question, after the sign-up — a quiet bar at the bottom. */}

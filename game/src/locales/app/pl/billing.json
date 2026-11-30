@@ -2,21 +2,20 @@
   "billing": {
     "paywall": {
       "title": "Plany Pulsar Kids",
-      "upsellTitle": "Wypróbuj {name}",
-      "upsellHint": "Plan {free} jest już Twój i możesz przy nim zostać. Oto co daje {name}:",
+      "everyPlan": "W każdym planie:",
+      "continueWith": "Dalej z planem „{name}”",
+      "never": "Nie pokazuj więcej tych ofert",
       "current": "Twój obecny plan",
       "yearly": "Rocznie",
       "monthly": "Co miesiąc",
       "save": "−{percent}%",
       "forever": "na zawsze",
-      "start": "Rozpocznij przygodę",
       "yearPlan": "Plan roczny",
       "monthPlan": "Plan miesięczny",
       "perYear": "rocznie",
       "perMonth": "miesięcznie",
       "taxExtra": "+ podatek od sprzedaży, jeśli obowiązuje w Twoim stanie",
       "children": "Ile dzieci",
-      "inPlan": "W planie: {kids}",
       "fewer": "Mniej dzieci",
       "more": "Więcej dzieci",
       "extraSum": "Dodatkowo za {children}:",
@@ -391,6 +390,8 @@
       "thenDiscountForever": "Od {date} — {amount} {per}: zniżka obowiązuje przez całą subskrypcję.",
       "endsAt": "Plan działa do {date}."
     },
+    "gamesAll": "Wszystkie {games}",
+    "gamesSome": "{games} z {all}",
     "games": {
       "one": "{count} gra",
       "few": "{count} gry",
