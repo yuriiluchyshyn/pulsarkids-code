@@ -48,26 +48,17 @@ public final class MailLinks {
   }
 
   private static final String UTM = "utm_source=email&utm_medium=engagement&utm_campaign=";
+  /** The letter with the survey, as the address of its plans names it. */
+  public static final String SURVEY = "survey";
 
   /** The payment of Family for a period from an engagement letter, its personal code applied (null — none). */
   public static String family(String step, BillingPeriod period, String code, int children) {
     return parents() + "/parent-login?plan=family&period=" + period.wire() + "&children=" + children + (code == null ? "" : "&offer=" + q(code)) + "&" + UTM + q(step);
   }
 
-  /** The payment of Family from the letter with the survey: the period is chosen there. */
-  public static String survey() {
-    return parents() + "/parent-login?plan=family&" + UTM + "survey";
-  }
-
   /** The way to the game from an engagement letter: the cabinet, where the children are. */
   public static String play(String step) {
     return cabinet() + "?" + UTM + q(step);
-  }
-
-  /** The site's page of plans and prices. */
-  public static String pricing(String step, Lang lang) {
-    String site = parents().replaceFirst(com.pulsarkids.api.core.Portals.PARENTS_PATH + "$", "");
-    return site + "/" + (lang == Lang.EN ? "" : lang.wire() + "/") + "pricing/?" + UTM + q(step);
   }
 
   /** The page where a letter's question is answered, this answer picked; nothing is recorded until it is sent there. */

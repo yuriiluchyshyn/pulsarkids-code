@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `df2c59ea87d5` · Оновлено: 2026-12-01 22:42 UTC.
+- Версія вмісту: `2691b4709f33` · Оновлено: 2026-12-01 23:48 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -7924,21 +7924,35 @@ L = 200, нових на рівень 3 (рівень — 5 лабіринтів
         | виконала 37 завдань  | day_14 | engagement-day-fourteen-played-uk |
 
     @api
-    Структура сценарію: Лист-опитувальник має кнопку «Відкрити гру та обрати план»
-      # Під п'ятьма відповідями; ціни й знижки в листі немає. Підпис під кнопкою: план «Безкоштовний» лишається.
+    Структура сценарію: До дня 7 кожен лист веде до оплати «Сімейного» на рік і на місяць
+      # Окрема картка з двома кнопками; цін і знижок немає. Підпис: план «Безкоштовний» лишається. Кнопка гри — окремо.
       Припустимо програму залучення ввімкнено "2026-12-01 12:00"
       І родина "en-cta@example.com": країна "UA", реєстрація "2026-12-07 09:00"
-      І родина "en-cta@example.com" ще не грала
-      Коли власник "2026-12-07 10:00" надсилає родині "en-cta@example.com" лист "day_3" зараз
-      Тоді останній лист родини "en-cta@example.com" містить "/parents/parent-login?plan=family"
-      І останній лист родини "en-cta@example.com" містить "utm_campaign=survey"
-      І шаблон "engagement-day-three-new.<мова>.html" містить "<кнопка>"
-      І шаблон "engagement-day-three-new.<мова>.html" містить "<підпис>"
+      І родина "en-cta@example.com" <гра>
+      Коли власник "2026-12-07 10:00" надсилає родині "en-cta@example.com" лист "<лист>" зараз
+      Тоді останній лист родини "en-cta@example.com" містить "/parents/parent-login?plan=family&period=year"
+      І останній лист родини "en-cta@example.com" містить "/parents/parent-login?plan=family&period=month"
+      І останній лист родини "en-cta@example.com" містить "utm_campaign=<кампанія>"
       Приклади:
-        | мова | кнопка                         | підпис                                      |
-        | uk   | Відкрити гру та обрати план    | План «Безкоштовний» лишається з вами        |
-        | en   | Open the game & choose a plan  | The Free plan stays with you                |
-        | pl   | Otwórz grę i wybierz plan      | Plan Darmowy zostaje z Państwem             |
+        | лист  | гра                 | кампанія |
+        | day_0 | ще не грала         | day_0    |
+        | day_1 | ще не грала         | day_1    |
+        | day_1 | виконала 37 завдань | day_1    |
+        | day_3 | ще не грала         | survey   |
+        | day_3 | виконала 37 завдань | day_3    |
+
+    @api
+    Структура сценарію: Картка плану — дві кнопки й слова, що «Безкоштовний» лишається
+      Тоді шаблон "engagement-day-<лист>.<мова>.html" містить "{{{YEAR_URL}}}"
+      І шаблон "engagement-day-<лист>.<мова>.html" містить "{{{MONTH_URL}}}"
+      І шаблон "engagement-day-<лист>.<мова>.html" містить "<підпис>"
+      Приклади:
+        | лист         | мова | підпис                               |
+        | zero         | uk   | План «Безкоштовний» лишається з вами |
+        | one-new      | en   | The Free plan stays with you         |
+        | one-played   | pl   | Plan Darmowy zostaje z Państwem      |
+        | three-new    | uk   | План «Безкоштовний» лишається з вами |
+        | three-played | en   | The Free plan stays with you         |
 
     @api
     Структура сценарію: День 1 показує три завдання справжньої гри
@@ -7946,10 +7960,22 @@ L = 200, нових на рівень 3 (рівень — 5 лабіринтів
       Приклади:
         | мова | картинка |
         | uk   | shop     |
-        | uk   | mixer    |
-        | uk   | mystery  |
+        | uk   | flags    |
+        | uk   | oceans   |
         | en   | shop     |
-        | pl   | mystery  |
+        | pl   | oceans   |
+
+    @api
+    Структура сценарію: День 3 розповідає про сімейні цілі й початковий рівень
+      Тоді шаблон "engagement-day-three-played.<мова>.html" містить "<картка>"
+      Приклади:
+        | мова | картка             |
+        | uk   | Сімейні цілі       |
+        | uk   | Початковий рівень  |
+        | en   | Family goals       |
+        | en   | The starting level |
+        | pl   | Rodzinne cele      |
+        | pl   | Poziom początkowy  |
 
     @api
     Сценарій: Старих шаблонів програми немає

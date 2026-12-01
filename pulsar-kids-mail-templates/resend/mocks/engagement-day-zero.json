@@ -8,7 +8,9 @@
       "values": {
         "all": {
           "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_0",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_0",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_0"
         },
         "uk": {
           "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день."

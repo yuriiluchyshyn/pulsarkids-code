@@ -3,10 +3,13 @@
 // Used by engagement-templates.mjs and service-templates.mjs, which write pulsar-kids-mail-templates/resend/.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PULSAR } from '../pulsar-kids-ui/src/colors.ts';
 
 export const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'pulsar-kids-mail-templates', 'resend');
 export const PICTURES = 'https://pulsarkids.com/brand/mail/';
 export const C = { page: '#F4F2FB', paper: '#FFFFFF', box: '#F8F7FC', line: '#E9E5F5', title: '#1E1B4B', text: '#374151', soft: '#6B7280', accent: '#7C3AED', tint: '#F5F3FF', link: '#6D28D9', head: '#2E1065', sun: '#FACC15' };
+/** The paywall's colours (`game/src/components/paywall/{Paywall,PlanCards}.module.css` on the default theme): its card, the frame, the gold button. */
+export const PAY = { ground: '#0b1026', frame: '#1b2036', edge: PULSAR.brand, ink: PULSAR.ink, soft: PULSAR.soft, accent: PULSAR.accent, pill: PULSAR.sun, gold: '#fecb4a', goldFrom: '#fde047', goldTo: '#ffb347', onGold: '#2a1060' };
 export const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const MONO = "'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace";
 
@@ -17,10 +20,17 @@ export const small = (text) => p(text, ` font-size:13px; line-height:1.5; color:
 export const lines = (name, style = '') => p(`{{{${name}}}}`, ` white-space:pre-line;${style}`);
 export const link = (url, text) => `<a href="{{{${url}}}}" target="_blank" style="color:${C.link}; text-decoration:underline;">${text}</a>`;
 
-export const button = (url, text, margin = '6px 0 22px 0') => `<table role="presentation" class="wide" cellpadding="0" cellspacing="0" border="0" style="margin:${margin};"><tr><td>
-<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{{${url}}}}" style="height:48px;v-text-anchor:middle;width:300px;" arcsize="25%" stroke="f" fillcolor="${C.accent}"><w:anchorlock/><center style="color:#FFFFFF;font-family:sans-serif;font-size:16px;font-weight:bold;">${text}</center></v:roundrect><![endif]-->
-<!--[if !mso]><!--><a href="{{{${url}}}}" target="_blank" class="cta" style="display:inline-block; background-color:${C.accent}; color:#FFFFFF; font-family:${FONT}; font-weight:700; font-size:16px; line-height:1.25; text-align:center; text-decoration:none; padding:15px 28px; border-radius:12px;">${text}</a><!--<![endif]-->
+/** What a button looks like: `play` — the way to the game; `pay` — the paywall's gold pill, the way to a plan. */
+const LOOK = {
+  play: { ground: C.accent, ink: '#FFFFFF', image: '', radius: 12, weight: 700, arc: 25 },
+  pay: { ground: PAY.gold, ink: PAY.onGold, image: ` background-image:linear-gradient(135deg, ${PAY.goldFrom}, ${PAY.goldTo});`, radius: 999, weight: 800, arc: 50 },
+};
+export const button = (url, text, margin = '6px 0 22px 0', look = LOOK.play) => `<table role="presentation" class="wide" cellpadding="0" cellspacing="0" border="0" style="margin:${margin};"><tr><td>
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{{${url}}}}" style="height:48px;v-text-anchor:middle;width:320px;" arcsize="${look.arc}%" stroke="f" fillcolor="${look.ground}"><w:anchorlock/><center style="color:${look.ink};font-family:sans-serif;font-size:16px;font-weight:bold;">${text}</center></v:roundrect><![endif]-->
+<!--[if !mso]><!--><a href="{{{${url}}}}" target="_blank" class="cta" style="display:inline-block; background-color:${look.ground};${look.image} color:${look.ink}; font-family:${FONT}; font-weight:${look.weight}; font-size:16px; line-height:1.3; text-align:center; text-decoration:none; padding:15px 28px; border-radius:${look.radius}px;">${text}</a><!--<![endif]-->
 </td></tr></table>`;
+/** The button that leads to a plan. */
+export const payButton = (url, text, margin) => button(url, text, margin, LOOK.pay);
 
 /** A thesis and a line under it, its picture on the left. */
 export const point = (icon, title, text) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px 0;"><tr><td bgcolor="${C.box}" style="background-color:${C.box}; border:1px solid ${C.line}; border-left:4px solid ${C.accent}; border-radius:12px; padding:14px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -35,13 +45,28 @@ ${title ? `<p style="margin:0 0 6px 0; font-family:${FONT}; font-size:16px; font
 /** The text inside a card. */
 export const inCard = (text) => p(text, ' margin:0; white-space:pre-line;');
 
-/** A period of a plan: its name as a badge, the price, the lowest price of 30 days (empty where it is not said), the price after, the code (empty — none). */
-export const period = (name, text) => card('', `<p style="margin:0 0 8px 0;"><span style="display:inline-block; background-color:${C.title}; color:${C.sun}; font-family:${FONT}; font-size:13px; font-weight:800; line-height:1.3; padding:5px 12px; border-radius:999px;">{{{${name}_TITLE}}}</span></p>
-<p style="margin:0; font-family:${FONT}; font-size:18px; font-weight:700; line-height:1.4; color:${C.title};">{{{${name}_PRICE}}}</p>
-<p style="margin:0; font-family:${FONT}; font-size:13px; line-height:1.45; color:${C.text};">{{{${name}_LOWEST}}}</p>
-<p style="margin:0; font-family:${FONT}; font-size:13px; line-height:1.45; color:${C.soft};">{{{${name}_THEN}}}</p>
-<p style="margin:8px 0 0 0; font-family:${MONO}; font-size:22px; font-weight:700; letter-spacing:1px; line-height:1.3; color:${C.accent};">{{{${name}_CODE}}}</p>
-${button(`${name}_URL`, text, '10px 0 0 0')}`);
+/** A card of the paywall: its night ground and an even edge. */
+export const payCard = (body) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0; border-collapse:separate;"><tr><td bgcolor="${PAY.ground}" style="background-color:${PAY.ground}; border:2px solid ${PAY.edge}; border-radius:20px; padding:18px;">
+${body}
+</td></tr></table>`;
+/** A small line on it. */
+export const payLine = (text, colour = PAY.soft) => `<p style="margin:4px 0 0 0; font-family:${FONT}; font-size:14px; line-height:1.45; color:${colour};">${text}</p>`;
+
+/** The way to the payment of Family from a letter without prices: its two periods side by side, one under another on a phone. */
+export const planCard = (title, year, month, note) => payCard(`<p style="margin:0 0 12px 0; font-family:${FONT}; font-size:17px; font-weight:800; line-height:1.35; color:${PAY.ink};">${title}</p>
+<table role="presentation" class="wide" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" valign="top" style="padding:0 10px 0 0;">${payButton('YEAR_URL', year, '0')}</td><td class="stack" valign="top" style="padding:0;">${payButton('MONTH_URL', month, '0')}</td></tr></table>
+${payLine(note)}`);
+
+/** «Just for you»: the line over the periods when the letter carries personal codes (empty without them). */
+export const personal = (name) => `<p style="margin:0 0 12px 0; font-family:${FONT}; font-size:16px; font-weight:800; line-height:1.4; color:${C.link};">{{{${name}}}}</p>`;
+
+/** A period of a plan as the paywall shows it: its name as a pill, the sum big with the usual (in the EU, the lowest of 30 days) struck through beside it with what it is for beside it, the lowest price of 30 days right under it (empty where it is not said), the price after, the code (empty — none). */
+export const period = (name, text) => payCard(`<p style="margin:0 0 10px 0;"><span style="display:inline-block; background-color:${PAY.pill}; color:${PAY.onGold}; font-family:${FONT}; font-size:14px; font-weight:800; line-height:1.3; padding:4px 12px; border-radius:999px;">{{{${name}_TITLE}}}</span></p>
+<p style="margin:0; font-family:${FONT}; font-size:16px; line-height:1.3; color:${PAY.ink};"><strong style="font-size:30px; font-weight:800; white-space:nowrap; color:${PAY.ink};">{{{${name}_PRICE}}}</strong> <s style="font-size:18px; white-space:nowrap; color:${PAY.soft};">{{{${name}_WAS}}}</s> {{{${name}_FOR}}}</p>
+${payLine(`{{{${name}_LOWEST}}}`, PAY.ink)}
+${payLine(`{{{${name}_THEN}}}`)}
+<p style="margin:10px 0 0 0; font-family:${MONO}; font-size:20px; font-weight:700; letter-spacing:2px; line-height:1.3; color:${PAY.accent};">{{{${name}_CODE}}}</p>
+${payButton(`${name}_URL`, text, '14px 0 0 0')}`);
 
 /**
  * Pictures side by side, one under another on a phone. Where a mail client keeps radio buttons (Apple Mail) they become
@@ -61,7 +86,7 @@ export function gallery(items) {
     ${on} { background-color: ${C.accent} !important; color: #FFFFFF !important; }
   </style>`;
   const radios = marks.map((n) => `<input type="radio" name="pk-tasks" id="pk-r${n}" class="pk-r${n}"${n === 1 ? ' checked="checked"' : ''} style="display:none; max-height:0; visibility:hidden; mso-hide:all;" />`).join('');
-  const tabs = `<div class="pk-tabs" style="display:none; max-height:0; overflow:hidden; mso-hide:all; text-align:center; padding:0 0 12px 0;">${items.map((one, i) => `<label for="pk-r${i + 1}" class="pk-t${i + 1}" style="display:inline-block; margin:0 3px 6px 3px; padding:8px 14px; border-radius:999px; background-color:${C.line}; font-family:${FONT}; font-size:14px; font-weight:700; color:${C.title}; cursor:pointer;">${one.title}</label>`).join('')}</div>`;
+  const tabs = `<div class="pk-tabs" style="display:none; max-height:0; overflow:hidden; mso-hide:all; text-align:center; white-space:nowrap; padding:0 0 12px 0;">${items.map((one, i) => `<label for="pk-r${i + 1}" class="pk-t${i + 1}" style="display:inline-block; margin:0 3px; padding:8px 14px; border-radius:999px; background-color:${C.line}; font-family:${FONT}; font-size:14px; font-weight:700; color:${C.title}; cursor:pointer;">${one.title}</label>`).join('')}</div>`;
   const cards = items
     .map((one, i) => `${i ? '<!--[if mso]></td><td width="172" valign="top"><![endif]-->' : ''}<div class="pk-c pk-c${i + 1}" style="display:inline-block; width:100%; max-width:172px; vertical-align:top; margin:0 0 14px 0;"><a href="{{{BUTTON_URL}}}" target="_blank" style="text-decoration:none;"><img src="${PICTURES}tasks/${one.picture}.png" width="150" alt="${one.alt}" class="pk-shot" style="display:block; width:150px; max-width:100%; height:auto; margin:0 auto 10px auto;" /></a><p style="margin:0; padding:0 8px; font-family:${FONT}; font-size:14px; line-height:1.45; text-align:center; color:${C.text};"><strong style="display:block; color:${C.title};">${one.title}</strong>${one.text}</p></div>`)
     .join('\n');
@@ -86,7 +111,8 @@ export const page = (lang, body, foot) => `<!DOCTYPE html>
     table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
     img { border: 0; outline: none; text-decoration: none; }
     body { margin: 0; padding: 0; width: 100% !important; background-color: ${C.page}; }
-    @media only screen and (max-width: 480px) { .pad { padding: 22px 18px !important; } .outer { padding: 0 !important; } .sheet { border-radius: 0 !important; } .wide { width: 100% !important; } .cta { display: block !important; width: 100% !important; box-sizing: border-box !important; } .pk-c { max-width: 100% !important; } .pk-shot { width: 200px !important; } }
+    @media only screen and (max-width: 480px) { .pad { padding: 22px 18px !important; } .outer { padding: 0 !important; } .sheet { border-radius: 0 !important; } .wide { width: 100% !important; } .cta { display: block !important; width: 100% !important; box-sizing: border-box !important; } .stack { display: block !important; width: 100% !important; padding: 0 0 10px 0 !important; } .pk-tabs label { font-size: 12px !important; padding: 8px 9px !important; margin: 0 1px !important; } .pk-c { max-width: 100% !important; } .pk-shot { width: 200px !important; } }
+    @media only screen and (max-width: 350px) { .pk-tabs label { font-size: 11px !important; padding: 7px 6px !important; } }
   </style>
 </head>
 <body bgcolor="${C.page}" style="margin:0; padding:0; background-color:${C.page};">
@@ -95,7 +121,7 @@ export const page = (lang, body, foot) => `<!DOCTYPE html>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="sheet" bgcolor="${C.paper}" style="max-width:600px; width:100%; background-color:${C.paper}; border-radius:18px; overflow:hidden;">
       <tr><td bgcolor="${C.head}" class="head" align="left" style="background-color:${C.head}; background-image:linear-gradient(100deg, #1e0a45, #4c1d95); border-radius:18px 18px 0 0; padding:16px 24px;">
         <a href="https://pulsarkids.com" target="_blank" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-          <td valign="middle" style="padding-right:12px;"><img src="${PICTURES}logo-orbit.gif" width="48" height="48" alt="" style="display:block; width:48px; height:48px;" /></td>
+          <td valign="middle" style="padding-right:12px;"><img src="${PICTURES}logo-spin.gif" width="48" height="48" alt="" style="display:block; width:48px; height:48px;" /></td>
           <td valign="middle" style="font-family:${FONT}; font-size:22px; font-weight:800; line-height:1;"><span style="color:#FFFFFF;">Pulsar</span> <span style="color:${C.sun};">Kids</span></td>
         </tr></table></a>
       </td></tr>

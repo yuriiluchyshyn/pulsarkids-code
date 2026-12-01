@@ -15,55 +15,55 @@
     "name": "engagement-day-zero",
     "about": "The engagement programme, day 0: how to begin, nothing sold (mail/service/EngagementService); the subject is given with each letter",
     "subject": { "uk": "Перша гра за 10 хвилин", "en": "Your first game in 10 minutes", "pl": "Pierwsza gra w 10 minut" },
-    "variables": ["PLAN", "BUTTON_URL", "MANAGE_URL"]
+    "variables": ["PLAN", "BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
   },
   {
     "name": "engagement-day-one-played",
     "about": "The engagement programme, day 1, the family plays: what happens after a mistake (mail/service/EngagementService); the subject is given with each letter",
     "subject": { "uk": "Що стається після помилки", "en": "What happens after a mistake", "pl": "Co się dzieje po błędzie" },
-    "variables": ["INTRO", "BUTTON_URL", "MANAGE_URL"]
+    "variables": ["INTRO", "BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
   },
   {
     "name": "engagement-day-one-new",
     "about": "The engagement programme, day 1, not begun: three steps to the first level (mail/service/EngagementService); the subject is given with each letter",
     "subject": { "uk": "Один рівень сьогодні ввечері?", "en": "One level this evening?", "pl": "Jeden poziom dziś wieczorem?" },
-    "variables": ["BUTTON_URL", "MANAGE_URL"]
+    "variables": ["BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
   },
   {
     "name": "engagement-day-three-played",
     "about": "The engagement programme, day 3, the family plays: what Family adds (mail/service/EngagementService); the subject is given with each letter",
-    "subject": { "uk": "Скільки грати, вирішуєте ви", "en": "You decide how long they play", "pl": "O czasie gry decydują Państwo" },
-    "variables": ["INTRO", "GAMES", "CHILDREN", "BUTTON_URL", "MANAGE_URL"]
+    "subject": { "uk": "Сімейні цілі та початковий рівень", "en": "Family goals and the starting level", "pl": "Rodzinne cele i poziom początkowy" },
+    "variables": ["GAMES", "CHILDREN", "BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
   },
   {
     "name": "engagement-day-three-new",
     "about": "The engagement programme, day 3, not begun: the question what got in the way, and the way to the game and the plans (mail/service/EngagementService); the subject is given with each letter",
     "subject": { "uk": "Що завадило почати?", "en": "What got in the way?", "pl": "Co przeszkodziło zacząć?" },
-    "variables": ["ASK", "ANSWER_NO_TIME", "ANSWER_NO_SIGN_IN", "ANSWER_NO_GAME", "ANSWER_NOT_NOW", "ANSWER_OTHER", "BUTTON_URL", "MANAGE_URL"]
+    "variables": ["ASK", "ANSWER_NO_TIME", "ANSWER_NO_SIGN_IN", "ANSWER_NO_GAME", "ANSWER_NOT_NOW", "ANSWER_OTHER", "BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
   },
   {
     "name": "engagement-day-seven-played",
     "about": "The engagement programme, day 7, the family plays: the year and the month of Family (mail/service/EngagementService); the subject is given with each letter",
     "subject": { "uk": "Дві пропозиції на план «Сімейний»", "en": "Two offers on the Family plan", "pl": "Plan Rodzinny: oferta dla Państwa" },
-    "variables": ["INTRO", "YEAR_TITLE", "YEAR_PRICE", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "MANAGE_URL"]
+    "variables": ["INTRO", "PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "MANAGE_URL"]
   },
   {
     "name": "engagement-day-seven-new",
     "about": "The engagement programme, day 7, not begun: the free days, the year and the month (mail/service/EngagementService); the subject is given with each letter",
     "subject": { "uk": "План «Сімейний» для вашої родини", "en": "The Family plan for your family", "pl": "Plan Rodzinny dla Państwa rodziny" },
-    "variables": ["INTRO", "YEAR_TITLE", "YEAR_PRICE", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "PLAY_URL", "MANAGE_URL"]
+    "variables": ["INTRO", "PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "PLAY_URL", "MANAGE_URL"]
   },
   {
     "name": "engagement-day-fourteen-played",
     "about": "The engagement programme, day 14, the family plays: the reminder and the question, the last letter (mail/service/EngagementService); the subject is given with each letter",
     "subject": { "uk": "Що далі з Pulsar Kids", "en": "What’s next with Pulsar Kids", "pl": "Co dalej z Pulsar Kids" },
-    "variables": ["YEAR_TITLE", "YEAR_PRICE", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "ASK", "ANSWER_FREE_ENOUGH", "ANSWER_TOO_EXPENSIVE", "ANSWER_STILL_LOOKING", "ANSWER_MISSING", "MANAGE_URL"]
+    "variables": ["PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "ASK", "ANSWER_FREE_ENOUGH", "ANSWER_TOO_EXPENSIVE", "ANSWER_STILL_LOOKING", "ANSWER_MISSING", "MANAGE_URL"]
   },
   {
     "name": "engagement-day-fourteen-new",
     "about": "The engagement programme, day 14, not begun: the account stays, the offer, the last letter (mail/service/EngagementService); the subject is given with each letter",
     "subject": { "uk": "Ваш акаунт чекає на вас", "en": "Your account is waiting for you", "pl": "Konto czeka na Państwa" },
-    "variables": ["PLAN", "BUTTON_URL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "MANAGE_URL"]
+    "variables": ["PLAN", "BUTTON_URL", "PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "MANAGE_URL"]
   },
   {
     "name": "locked-games",

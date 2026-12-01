@@ -13,7 +13,7 @@ import { logoMarkSvg } from '../pulsar-kids-ui/src/icons/icons.ts';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUT = path.join(ROOT, 'website/public/brand/mail');
 /** The icons the letters use; shown at 40 px, drawn at three times that for sharp phone screens. */
-const ICONS = ['time', 'chart', 'children', 'play', 'gift', 'hint', 'steps', 'rest', 'sprout', 'calendar'];
+const ICONS = ['time', 'chart', 'children', 'goals', 'play', 'gift', 'hint', 'steps', 'rest', 'sprout', 'calendar'];
 const SIZE = 120;
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mail-icons-'));

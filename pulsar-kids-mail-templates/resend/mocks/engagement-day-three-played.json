@@ -7,21 +7,20 @@
       "name": "Звичайний стан",
       "values": {
         "all": {
-          "BUTTON_URL": "https://pulsarkids.com/uk/pricing/?utm_source=email&utm_medium=engagement&utm_campaign=day_3",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_3",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_3",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_3"
         },
         "uk": {
-          "INTRO": "Зараз у вас 15 хв гри на день. У плані «Сімейний» час задаєте ви: скільки триває гра, яка перерва й скільки на день.",
           "GAMES": "усі 42 гри",
           "CHILDREN": "до 3 дитячих профілів"
         },
         "en": {
-          "INTRO": "You have 15 minutes of play a day now. On the Family plan you set the time: how long a game lasts, how long the break is and how much a day.",
           "GAMES": "all 42 games",
           "CHILDREN": "up to 3 child profiles"
         },
         "pl": {
-          "INTRO": "Teraz mają Państwo 15 min gry dziennie. W planie Rodzinnym czas ustalają Państwo: ile trwa gra, jaka jest przerwa i ile dziennie.",
           "GAMES": "wszystkie 42 gry",
           "CHILDREN": "do 3 profili dzieci"
         }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The pictures of the engagement letter of day 1: three tasks of the real game in a phone frame — the shop's tray of
-// money, the colour mixer, the detective's case with its clues — website/public/brand/mail/tasks/<task>-<lang>.png.
+// money, the flags to choose from, the globe of waters — website/public/brand/mail/tasks/<task>-<lang>.png.
 // It plays as a child of a throwaway account on the browser tests' own servers (nothing of a developer's or
 // production's is touched):
 //   (cd api && PORT=4390 mvn -q -Pe2e test-compile exec:java) &
@@ -19,11 +19,10 @@ const GAME = process.env.GAME_URL ?? 'http://localhost:4391';
 const OUT = path.join(ROOT, 'website/public/brand/mail/tasks');
 const PIN = '2468';
 const SCREEN = { width: 393, height: 700 };
-/** A task with `board` is opened step after step until the detective's case comes. */
 const TASKS = {
   shop: { module: 'math', sub: 'shop', step: 12, steps: 100 },
-  mixer: { module: 'art', sub: 'mixer', step: 8, steps: 100 },
-  mystery: { module: 'history', sub: 'world_figures', step: 1, steps: 100, board: 'mystery' },
+  flags: { module: 'geography', sub: 'flags', step: 6, steps: 210 },
+  oceans: { module: 'geography', sub: 'oceans', step: 8, steps: 200 },
 };
 
 async function call(method, url, body, token) {
@@ -62,7 +61,7 @@ try {
           await page.waitForTimeout(400);
         }
         await page.waitForTimeout(800);
-        found = (await page.locator('[data-tip="board"]').count()) > 0 && (!task.board || (await page.locator('[data-clue]').count()) > 0);
+        found = (await page.locator('[data-tip="board"]').count()) > 0;
       }
       if (!found) throw new Error(`${lang} ${name}: no such board came`);
       await page.waitForTimeout(2600);

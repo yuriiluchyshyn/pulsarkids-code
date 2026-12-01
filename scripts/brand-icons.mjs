@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The mark of Pulsar Kids (`LOGO` of pulsar-kids-ui/src/icons/icons.ts) as files: the favicons and home-screen icons of
 // the game and of the parents' cabinet and the sender's avatar (pulsar-kids-ui/assets/), and the letters' pictures
-// (website/public/brand/mail/): planet.png and logo-orbit.gif — the star going round the ring, its first frame the whole
-// mark, since Outlook shows only that one.
+// (website/public/brand/mail/): planet.png and logo-spin.gif — the sender's mark of Gmail (the round one with the golden
+// planet; owner, 2026-12-02), a spark going round its ring; its first frame is the whole mark, since Outlook shows only that one.
 // Run: node scripts/brand-icons.mjs  (needs rsvg-convert and ffmpeg: brew install librsvg ffmpeg)
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -60,21 +60,36 @@ const alone = (inside, under = '') => `<svg xmlns="http://www.w3.org/2000/svg" v
 fs.mkdirSync(MAIL, { recursive: true });
 png(alone(mark()), 96, path.join(MAIL, 'planet.png'));
 
-// GIF knows only «seen» and «unseen» points: the soft edges are painted over the colour of the letter's head.
-const FRAMES = 24;
-const SIZE = 80;
-const MATTE = '#2e1065';
-for (let i = 0; i < FRAMES; i++) {
-  const inside = mark({ turn: i / FRAMES, twinkle: 1 + 0.18 * Math.sin((i / FRAMES) * 6 * Math.PI) });
-  const n = String(i).padStart(2, '0');
-  png(alone(inside, `<rect width="36" height="36" fill="${MATTE}"/>`), SIZE, path.join(tmp, `c${n}.png`));
-  png(alone(inside), SIZE, path.join(tmp, `a${n}.png`));
+/**
+ * The mark beside «Pulsar Kids» in Gmail (the photo of the Google account of hello@): a round violet sky, a golden planet,
+ * a pink ring, a white star. `turn` — where the spark is on its way round the ring, `twinkle` — the size of the star.
+ */
+function avatar(turn, twinkle) {
+  const at = 2 * Math.PI * turn;
+  const [x, y] = [50 + 40 * Math.cos(at), 54 + 11 * Math.sin(at)];
+  const near = Math.sin(at) >= 0;
+  const spark = (r, opacity) => `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="#fff" opacity="${opacity}"/>`;
+  const rider = `<g transform="rotate(-18 50 54)">${near ? spark(8, 0.35) + spark(5, 1) : spark(6, 0.3) + spark(3.8, 1)}</g>`;
+  const ring = 'fill="none" stroke="#f0abfc" stroke-width="6" transform="rotate(-18 50 54)"';
+  return `<defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#9333ea"/></linearGradient><linearGradient id="planet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#sky)"/><g transform="translate(50 50) scale(0.84) translate(-50 -50)"><ellipse cx="50" cy="54" rx="40" ry="11" ${ring}/>${near ? '' : rider}<circle cx="50" cy="54" r="24" fill="url(#planet)"/><path d="M 10 54 A 40 11 0 0 0 90 54" stroke-linecap="round" ${ring}/>${near ? rider : ''}<path d="M0-10.5 3-3 10.5 0 3 3 0 10.5-3 3-10.5 0-3-3Z" fill="#fff" transform="translate(78 22.5) scale(${twinkle.toFixed(2)})"/><circle cx="20" cy="22" r="3" fill="#fff" opacity="0.9"/><circle cx="86" cy="84" r="2.2" fill="#fff" opacity="0.8"/></g>`;
 }
-const gif = path.join(MAIL, 'logo-orbit.gif');
+const badge = (inside, under = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${under}${inside}</svg>`;
+
+// GIF knows only «seen» and «unseen» points: the soft edges are painted over the colour the letter's head has there.
+const FRAMES = 24;
+const SIZE = 96;
+const MATTE = '#230d4d';
+for (let i = 0; i < FRAMES; i++) {
+  const inside = avatar(i / FRAMES, 1 + 0.15 * Math.sin((i / FRAMES) * 4 * Math.PI));
+  const n = String(i).padStart(2, '0');
+  png(badge(inside, `<rect width="100" height="100" fill="${MATTE}"/>`), SIZE, path.join(tmp, `c${n}.png`));
+  png(badge(inside), SIZE, path.join(tmp, `a${n}.png`));
+}
+const gif = path.join(MAIL, 'logo-spin.gif');
 execFileSync('ffmpeg', [
-  '-y', '-loglevel', 'error', '-framerate', '8', '-i', path.join(tmp, 'c%02d.png'), '-framerate', '8', '-i', path.join(tmp, 'a%02d.png'),
-  '-filter_complex', "[1]alphaextract,lut=y='if(gt(val,70),255,0)'[a];[0][a]alphamerge,split[x][y];[x]palettegen=max_colors=24:reserve_transparent=1:stats_mode=full[p];[y][p]paletteuse=dither=none:alpha_threshold=128",
+  '-y', '-loglevel', 'error', '-framerate', '10', '-i', path.join(tmp, 'c%02d.png'), '-framerate', '10', '-i', path.join(tmp, 'a%02d.png'),
+  '-filter_complex', "[1]alphaextract,lut=y='if(gt(val,70),255,0)'[a];[0][a]alphamerge,split[x][y];[x]palettegen=max_colors=96:reserve_transparent=1:stats_mode=full[p];[y][p]paletteuse=dither=none:alpha_threshold=128",
   '-loop', '0', gif,
 ]);
 fs.rmSync(tmp, { recursive: true, force: true });
-console.log(`icons → ${path.relative(ROOT, ASSETS)}; planet.png, logo-orbit.gif (${(fs.statSync(gif).size / 1024).toFixed(1)} KB) → ${path.relative(ROOT, MAIL)}`);
+console.log(`icons → ${path.relative(ROOT, ASSETS)}; planet.png, logo-spin.gif (${(fs.statSync(gif).size / 1024).toFixed(1)} KB) → ${path.relative(ROOT, MAIL)}`);

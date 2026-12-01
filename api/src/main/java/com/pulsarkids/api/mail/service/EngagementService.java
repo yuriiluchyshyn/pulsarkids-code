@@ -178,6 +178,9 @@ public class EngagementService {
   private static final String NOTE = "NOTE";
   private static final String TITLE_OF = "_TITLE";
   private static final String PRICE_OF = "_PRICE";
+  private static final String FOR_OF = "_FOR";
+  private static final String WAS_OF = "_WAS";
+  private static final String PERSONAL = "PERSONAL";
   private static final String LOWEST_OF = "_LOWEST";
   private static final String THEN_OF = "_THEN";
   private static final String URL_OF = "_URL";
@@ -314,22 +317,28 @@ public class EngagementService {
       boolean year = period == BillingPeriod.YEAR;
       EngagementPerks.Price price = offer.prices().get(period);
       boolean reduced = offer.terms() == Terms.PERCENT || offer.terms() == Terms.LOWEST;
-      String said = switch (offer.terms()) {
-        case CAMPAIGN -> say(MailText.ENGAGEMENT_CAMPAIGN, lang);
-        case PLAIN -> say(year ? MailText.ENGAGEMENT_YEAR_PLAIN : MailText.ENGAGEMENT_MONTH_PLAIN, lang, money(price.full(), price, lang));
-        default -> year ? say(MailText.ENGAGEMENT_YEAR_PRICE, lang, money(price.withCode(), price, lang), aMonth(price.withCode(), price.currency(), lang))
-            : say(MailText.ENGAGEMENT_MONTH_PRICE, lang, money(price.withCode(), price, lang));
-      };
+      boolean campaign = offer.terms() == Terms.CAMPAIGN;
+      MailText spell = reduced ? (year ? MailText.ENGAGEMENT_YEAR_FIRST : MailText.ENGAGEMENT_MONTH_FIRST)
+          : (year ? MailText.ENGAGEMENT_YEAR_PLAIN : MailText.ENGAGEMENT_MONTH_PLAIN);
       String name = period.name();
       words.put(name + TITLE_OF, offer.terms() == Terms.PERCENT ? say(year ? MailText.ENGAGEMENT_YEAR_TITLE_PERCENT : MailText.ENGAGEMENT_MONTH_TITLE_PERCENT, lang, price.percent())
           : say(year ? MailText.ENGAGEMENT_YEAR_TITLE : MailText.ENGAGEMENT_MONTH_TITLE, lang));
-      words.put(name + PRICE_OF, said);
+      words.put(name + PRICE_OF, campaign ? "" : money(reduced ? price.withCode() : price.full(), price, lang));
+      // Struck through beside the sum: in the EU the lowest price of 30 days (Directive 98/6/EC art. 6a), elsewhere the usual one.
+      words.put(name + WAS_OF, reduced ? money(offer.terms() == Terms.LOWEST ? price.lowest() : price.full(), price, lang) : "");
+      words.put(name + FOR_OF, say(campaign ? MailText.ENGAGEMENT_CAMPAIGN : spell, lang));
       words.put(name + LOWEST_OF, offer.terms() == Terms.LOWEST ? say(MailText.ENGAGEMENT_LOWEST, lang, money(price.lowest(), price, lang)) : "");
-      words.put(name + THEN_OF, reduced ? say(year ? MailText.ENGAGEMENT_YEAR_THEN : MailText.ENGAGEMENT_MONTH_THEN, lang, money(price.full(), price, lang)) : "");
+      words.put(name + THEN_OF, reduced ? thenOf(price, year, lang) : "");
       EngagementPerks.Code code = offer.codes().get(period);
       words.put(name + CODE_OF, code == null ? "" : code.code());
       urls.put(name + URL_OF, MailLinks.family(step.wire(), period, code == null ? null : code.code(), children));
     }
+  }
+
+  /** Under a reduced price: what it makes a month (a year's), and the usual price after it. */
+  private String thenOf(EngagementPerks.Price price, boolean year, Lang lang) {
+    String full = money(price.full(), price, lang);
+    return year ? say(MailText.ENGAGEMENT_YEAR_THEN, lang, aMonth(price.withCode(), price.currency(), lang), full) : say(MailText.ENGAGEMENT_MONTH_THEN, lang, full);
   }
 
   /** Under the offer: the free days, until when it is good, how to cancel. */
@@ -379,14 +388,10 @@ public class EngagementService {
       case DAY_3 -> {
         subject = say(played ? MailText.ENGAGEMENT_3_PLAYED_SUBJECT : MailText.ENGAGEMENT_3_NEW_SUBJECT, lang);
         if (played) {
-          words.put(INTRO, say(MailText.ENGAGEMENT_3_PLAYED_INTRO, lang, facts.freeMinutes()));
           words.put(GAMES, games);
           words.put(CHILDREN, count(MailText.ENGAGEMENT_CHILDREN, lang, facts.children()));
-          urls.put(BUTTON_URL, MailLinks.pricing(step.wire(), lang));
-        } else {
-          question(parent, step, lang, words, urls);
-          urls.put(BUTTON_URL, MailLinks.survey());
-        }
+        } else question(parent, step, lang, words, urls);
+        urls.put(BUTTON_URL, MailLinks.play(step.wire()));
       }
       case DAY_7 -> {
         if (played) {
@@ -415,8 +420,12 @@ public class EngagementService {
       }
       default -> throw new IllegalStateException(step.name());
     }
-    if (offer != null) {
+    if (offer == null) {
+      String from = step == EngagementStep.DAY_3 && !played ? MailLinks.SURVEY : step.wire();
+      for (BillingPeriod period : BillingPeriod.values()) urls.put(period.name() + URL_OF, MailLinks.family(from, period, null, facts.children()));
+    } else {
       offer(offer, lang, step, facts.children(), words, urls);
+      words.put(PERSONAL, offer.codes().isEmpty() ? "" : say(MailText.ENGAGEMENT_PERSONAL, lang));
       words.put(NOTE, noteOf(offer, facts, zone, lang));
     }
     return new Made(templateOf(step, played), subject, words, urls);

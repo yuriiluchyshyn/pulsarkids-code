@@ -40,6 +40,9 @@ class RulesTest {
     assertEquals(BillingMode.TEST, Billing.modeOf(null));
     assertEquals("$59.99", Billing.formatAmount(5999, "usd", Lang.EN));
     assertTrue(Billing.formatAmount(59900, "UAH", Lang.UK).startsWith("599,00"));
+    assertEquals("139,99 zł", Billing.formatAmount(13999, "PLN", Lang.UK));
+    assertEquals("139,99 zł", Billing.formatAmount(13999, "PLN", Lang.PL));
+    assertEquals("599,00 ₴", Billing.formatAmount(59900, "UAH", Lang.UK));
   }
 
   @Test

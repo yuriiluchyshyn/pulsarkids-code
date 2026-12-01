@@ -396,7 +396,7 @@ public class EngagementSteps {
 
   @Then("шаблон {string} містить {string}")
   public void templateHas(String file, String text) throws Exception {
-    assertTrue(java.nio.file.Files.readString(TEMPLATES.resolve(file)).contains(text), file);
+    assertTrue(java.nio.file.Files.readString(TEMPLATES.resolve(file)).replace('\u00a0', ' ').contains(text), file);
   }
 
   @Then("шаблони програми — рівно: день 0 і дні 1, 3, 7, 14 у двох варіантах")
