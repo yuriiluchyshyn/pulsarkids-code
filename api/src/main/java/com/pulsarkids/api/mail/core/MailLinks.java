@@ -54,6 +54,11 @@ public final class MailLinks {
     return parents() + "/parent-login?plan=family&period=" + period.wire() + "&children=" + children + (code == null ? "" : "&offer=" + q(code)) + "&" + UTM + q(step);
   }
 
+  /** The payment of Family from the letter with the survey: the period is chosen there. */
+  public static String survey() {
+    return parents() + "/parent-login?plan=family&" + UTM + "survey";
+  }
+
   /** The way to the game from an engagement letter: the cabinet, where the children are. */
   public static String play(String step) {
     return cabinet() + "?" + UTM + q(step);

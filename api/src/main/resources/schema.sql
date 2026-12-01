@@ -466,6 +466,14 @@ CREATE TABLE IF NOT EXISTS wk_task_quality (
   repeat_mistakes INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (child_id, game_id, week_key)
 );
+-- The facts of the games told to a child since the last weekly letter, which retells one or two; gone once it is made.
+CREATE TABLE IF NOT EXISTS wk_child_facts (
+  child_id TEXT NOT NULL REFERENCES wk_children(id) ON DELETE CASCADE,
+  fact_id  TEXT NOT NULL,
+  game_id  TEXT NOT NULL,
+  told_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (child_id, fact_id)
+);
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS blurred_game_emails BOOLEAN NOT NULL DEFAULT TRUE;
 -- Who was told of a change of the terms, a price or the privacy policy, and who read it (mail/service/NoticeService).
 CREATE TABLE IF NOT EXISTS wk_notice_recipients (

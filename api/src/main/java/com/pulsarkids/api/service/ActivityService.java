@@ -1,22 +1,26 @@
 package com.pulsarkids.api.service;
 
+import com.pulsarkids.api.core.FactBook;
 import com.pulsarkids.api.core.GameIndex;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Weeks;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.entity.TaskQuality;
+import com.pulsarkids.api.data.repo.ChildFactRepository;
 import com.pulsarkids.api.data.repo.LockedInterestRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.data.repo.TaskQualityRepository;
 import com.pulsarkids.api.model.Fields;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** What a child does that only the parents are told: closed games touched, and how the tasks went. */
+/** What a child does that only the parents are told: closed games touched, how the tasks went, the facts told. */
 @Service
 @RequiredArgsConstructor
 public class ActivityService {
@@ -25,6 +29,7 @@ public class ActivityService {
 
   private final LockedInterestRepository interest;
   private final TaskQualityRepository quality;
+  private final ChildFactRepository facts;
   private final ParentRepository parents;
   private final SubscriptionService subscriptions;
   private final TransactionTemplate tx;
@@ -39,6 +44,16 @@ public class ActivityService {
   public void played(int parentId, String childId, String gameId, int atOnce, int first, int repeat) {
     String week = Weeks.key(Instant.now(), zoneOf(parentId));
     tx.executeWithoutResult((status) -> quality.add(childId, gameId, week, atOnce, first, repeat));
+  }
+
+  /** Facts told to a child, by the ids the game gives them; kept only where a weekly letter will retell them. */
+  public void told(int parentId, String childId, String gameId, Collection<String> ids) {
+    List<String> known = ids.stream().map(FactBook::kept).flatMap(Optional::stream).distinct().sorted().toList();
+    if (known.isEmpty() || !subscriptions.allowanceOf(parentId).progress()) return;
+    tx.executeWithoutResult((status) -> {
+      if (!parents.findById(parentId).map(Parent::isDigestEmails).orElse(false)) return;
+      known.forEach((id) -> facts.tell(childId, id, gameId));
+    });
   }
 
   public List<Map<String, Object>> qualityOf(int parentId, String childId) {

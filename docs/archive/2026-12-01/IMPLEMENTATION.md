@@ -28,3 +28,35 @@
 - Тест-кейси: `docs/test-cases/parents/engagement-letters.md` (нові TC-ENG-006, 007)
 - Архітектура: `docs/architecture/emails.md`, `docs/architecture/code-guide/admin-area.md`
 - Специфікація: `docs/specs/features/admin-mail-templates.feature`
+
+---
+
+# Листи воронки v2 і щотижневий звіт-розповідь
+
+## Документи і розкладання
+- `[PK] SPEC_Email_Funnel_And_Weekly_Digest_v2` — реалізовано
+  - вигляд листів, карусель, кнопка опитування, старі шаблони → `docs/architecture/emails.md`, `mail-templates.md`, скіл `mail-templates`, `engagement-letters.feature`
+  - звіт і `DigestNarrativeEngine` (нове) → `docs/architecture/emails.md`, `docs/specs/features/weekly-digest.feature`
+  - знак Pulsar Kids → `site-structure.md`, `code-guide/workspace-commands-hosting.md`
+  - відкладено: конкретні кольори, прапори й слова завдань у звіті → `docs/future/architecture/digest-task-details.md`
+
+## Що зроблено
+- Знак: `pulsar-kids-ui/src/icons/icons.ts` (`LOGO`, `logoMarkSvg`), `src/styles/logo.css`, `scripts/brand-icons.mjs` (favicon, іконки, аватар, `logo-orbit.gif` 17 КБ), сайт, вхід батьків і дитини, кабінет.
+- Листи: `scripts/mail-layout.mjs`, `engagement-templates.mjs`, `service-templates.mjs`, `mail-tasks.mjs`; усі 42 шаблони; змінні `YEAR_CODE`, `MONTH_CODE`, `BUTTON_URL` (день 3), `STORY`, `FOCUS_TITLE`, `FOCUS`, `TALK`, `NUMBERS`.
+- Звіт: `mail/core/DigestNarrativeEngine`, `core/FactBook`, `facts.tsv` (`game/scripts/facts.mjs`), `POST /api/child/facts`, таблиця `wk_child_facts`, `useToldFacts`.
+- Політика конфіденційності (uk, en, pl), `docs/legal/data-retention-policy.md`.
+- Resend: видалено 12 старих шаблонів (`engagement-*`, `engagement-day-one|three|seven-*`, по 3 мови).
+
+## Відхилення від документа (рішення власника 2026-12-01, якщо не сказано інше)
+- Факти — окрема таблиця `wk_child_facts` (новий дозвіл на схему); замість тижня зберігаємо час, після звіту факти стираються.
+- Знак — фіолетова планета з листів, усюди, і в іконках застосунку.
+- У списку документа назв `engagement-three-*` у Resend не було: видалено справжні, і `engagement-day-one-*`.
+- Підпис під кнопкою опитування каже про «Безкоштовний»: «Базовий» платний. Посилання — на оплату «Сімейного»; `utm_medium=engagement`, як у решті листів.
+- Технічні: `packages/brand` немає → `pulsar-kids-ui`; `templates/resend` → `pulsar-kids-mail-templates/resend`; картинки — `/brand/mail/`, не `/assets/` (вічний кеш збірки); рушій — у `mail/core`; `hint-*.jpg` лишено, бо на них посилаються вже перенесені шаблони.
+- Тексти: «я б звернув» → без особи; «практично не робив помилок» → частка числом; «задач закритих ігор» у листі немає — за замовчуванням ці ігри відкриті, закриває власник.
+
+## Перевірки
+- `mvn test` 521, 0 помилок (98 пропущено: Stripe / `@wip`) ✅ · ArchUnit ✅ · `npm run build` ✅ · `npm test` ✅ · `resend-templates.test.mjs` ✅
+- PITest: `DigestNarrativeEngine` 60 з 61 мутації ✅; увесь набір 69 % при порозі 70 ❌ — через класи без модульних тестів (`Inactive`, `MailLinks`, `Engagement`), не через цю зміну.
+- `npm run e2e` ❌ не генерується: 31 крок `first-child-wizard.feature` без коду (було до зміни). З пропуском таких сценаріїв — 14 пройшло, 9 пропущено.
+- Листи переглянуто в Chromium на 700 і 390 px; у Gmail, Apple Mail, Outlook — TC-ENG-006.

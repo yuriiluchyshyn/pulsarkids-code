@@ -23,9 +23,9 @@ const AFTER_FACT_MS = 350;
  * — even its repeat within the level — tells a new story; the voice tells the
  * same one from its twin's pool. A task that says how its fact is read part by
  * part (`payload.told`) has it played on the stage, the parts of the board each
- * part names blinking as it is said.
+ * part names blinking as it is said. `onTold` hears every fact as it is told.
  */
-export function useOutro({ session, taskLang, stage }: { session: GameSession; taskLang: LangCode; stage: HintStage }) {
+export function useOutro({ session, taskLang, stage, onTold }: { session: GameSession; taskLang: LangCode; stage: HintStage; onTold: (fact: string) => void }) {
   const { task } = session;
   // Picked once per showing; the last one stays up while the level finishes.
   const pick = useRef<{ at: number; text?: string; said?: string; lang?: LangCode }>({ at: -1 });
@@ -49,6 +49,7 @@ export function useOutro({ session, taskLang, stage }: { session: GameSession; t
       outroDone();
       return;
     }
+    if (picked) onTold(picked);
     const told = toldOf(task?.payload);
     if (told) {
       // Part by part; with the voice off, each part is given time to be read by its length.

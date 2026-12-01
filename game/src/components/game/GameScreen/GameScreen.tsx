@@ -31,6 +31,7 @@ import { useHelpAttention } from './useHelpAttention';
 import { useHelpFlow } from './useHelpFlow';
 import { useIdleExplain } from './useIdleExplain';
 import { useLevelEnd } from './useLevelEnd';
+import { useToldFacts } from '../useToldFacts';
 import { useOutro } from './useOutro';
 import { useRestAfterLevel, useScreenRest } from './useScreenRest';
 import { useTaskCallbacks } from './useTaskCallbacks';
@@ -103,7 +104,8 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   const coaching = coachingTip || lessonOpen || held;
   const { progress, markActivity } = useCompanionPace(session, phase !== 'play' || blocked || coaching);
   useIdleExplain(session, phase !== 'play' || blocked || coaching);
-  const outro = useOutro({ session, taskLang, stage });
+  const onTold = useToldFacts(`${config.moduleId}:${config.subCategoryId}`);
+  const outro = useOutro({ session, taskLang, stage, onTold });
   const end = useLevelEnd({ config, sub, session, blocked });
   useRestAfterLevel(rest, end.seen);
   // Quick access is offered (if it is due) only between levels: once the reward has been seen and

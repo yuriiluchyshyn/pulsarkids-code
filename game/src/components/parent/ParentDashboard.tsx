@@ -36,6 +36,7 @@ import { WantedGameBanner } from './WantedGameBanner';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { BillingSection } from '@/components/paywall/BillingSection';
 import { Locked, PlanLock } from '@/components/paywall/PlanLock';
+import { LogoMark } from '@/components/ui/LogoMark';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { GalaxyIcon } from '@/components/ui/GalaxyIcon';
 import { GameIcon } from '@/components/ui/GameIcon';
@@ -423,7 +424,8 @@ export function ParentDashboard() {
       <section className={styles.section}>
         <div className={styles.accountHead}>
         <h3 className={styles.sectionTitle}>
-          <IconTitle icon="person">{t('parent.account.title')}</IconTitle>
+          <LogoMark className={styles.accountMark} />
+          {t('parent.account.title')}
         </h3>
           <button type="button" className={styles.gearButton} aria-label={t('parent.account.settings')} title={t('parent.account.settings')} onClick={() => setAccountOpen(true)}>
             <FeatureIcon id="settings" />

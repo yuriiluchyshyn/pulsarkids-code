@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-01 22:42 | `df2c59ea87d5` | +1: `specs/features/weekly-digest.feature`; змінено 10: `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/plans.md`, `architecture/website-code-implementation/site-structure.md`, `architecture/code-guide/game-pages.md` та ще 5 | ✓ 2026-12-01 22:46 |
 | 2026-12-01 17:32 | `3e704f480198` | змінено 7: `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/promo-codes.md`, `specs/README.md`, `specs/features/admin-mail-templates.feature` та ще 2 | ✓ 2026-12-01 17:40 |
 | 2026-12-01 15:40 | `645d64cd38be` | змінено 3: `architecture/emails.md`, `architecture/mail-templates.md`, `test-cases/parents/engagement-letters.md` | ✓ 2026-12-01 15:43 |
 | 2026-12-01 14:27 | `00980b3bc3ee` | змінено 18: `architecture/README.md`, `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/modules.md`, `architecture/api-code-implementation/billing.md` та ще 13 | ✓ 2026-12-01 14:30 |

@@ -13,7 +13,9 @@
           "ANSWER_TOO_EXPENSIVE": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=too_expensive&lang=uk",
           "ANSWER_STILL_LOOKING": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=still_looking&lang=uk",
           "ANSWER_MISSING": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=missing&lang=uk",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "PK-7KQ2M9",
+          "MONTH_CODE": "PK-8WR3NA"
         },
         "uk": {
           "ASK": "Що для вас вирішальне? Торкніться відповіді:",
@@ -64,7 +66,9 @@
           "ANSWER_TOO_EXPENSIVE": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=too_expensive&lang=uk",
           "ANSWER_STILL_LOOKING": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=still_looking&lang=uk",
           "ANSWER_MISSING": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=missing&lang=uk",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "PK-7KQ2M9",
+          "MONTH_CODE": "PK-8WR3NA"
         },
         "uk": {
           "ASK": "Що для вас вирішальне? Торкніться відповіді:",
@@ -109,13 +113,15 @@
       "name": "ЄС, знижки вимкнено",
       "values": {
         "all": {
-          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "ANSWER_FREE_ENOUGH": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=free_enough&lang=uk",
           "ANSWER_TOO_EXPENSIVE": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=too_expensive&lang=uk",
           "ANSWER_STILL_LOOKING": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=still_looking&lang=uk",
           "ANSWER_MISSING": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=missing&lang=uk",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "",
+          "MONTH_CODE": ""
         },
         "uk": {
           "ASK": "Що для вас вирішальне? Торкніться відповіді:",
@@ -160,13 +166,15 @@
       "name": "Під час акції (без кодів)",
       "values": {
         "all": {
-          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "ANSWER_FREE_ENOUGH": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=free_enough&lang=uk",
           "ANSWER_TOO_EXPENSIVE": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=too_expensive&lang=uk",
           "ANSWER_STILL_LOOKING": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=still_looking&lang=uk",
           "ANSWER_MISSING": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=missing&lang=uk",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "",
+          "MONTH_CODE": ""
         },
         "uk": {
           "ASK": "Що для вас вирішальне? Торкніться відповіді:",

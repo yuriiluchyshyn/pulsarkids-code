@@ -12,7 +12,8 @@
           "ANSWER_NO_GAME": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=no_game&lang=uk",
           "ANSWER_NOT_NOW": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=not_now&lang=uk",
           "ANSWER_OTHER": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=other&lang=uk",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent-login?plan=family&utm_source=email&utm_medium=engagement&utm_campaign=survey"
         },
         "uk": {
           "ASK": "Що завадило? Торкніться відповіді:"

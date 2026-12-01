@@ -68,5 +68,6 @@ public final class Routes {
   public static final String START = "/start";
   public static final String LOCKED_GAME = "/api/child/locked-game";
   public static final String CHILD_QUALITY = "/api/child/quality";
+  public static final String CHILD_FACTS = "/api/child/facts";
   public static final String PARENT_QUALITY = "/api/parent/quality";
 }

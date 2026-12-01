@@ -2,6 +2,7 @@ package com.pulsarkids.api.mail.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.pulsarkids.api.core.FactBook;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Mail;
 import com.pulsarkids.api.core.PlanPerks;
@@ -10,12 +11,15 @@ import com.pulsarkids.api.data.entity.ChildProgress;
 import com.pulsarkids.api.data.entity.ChildStats;
 import com.pulsarkids.api.data.entity.Milestone;
 import com.pulsarkids.api.data.entity.Parent;
+import com.pulsarkids.api.data.repo.ChildFactRepository;
 import com.pulsarkids.api.data.repo.ChildProgressRepository;
 import com.pulsarkids.api.data.repo.ChildRepository;
 import com.pulsarkids.api.data.repo.ChildStatsRepository;
 import com.pulsarkids.api.data.repo.MilestoneRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.data.repo.TaskQualityRepository;
 import com.pulsarkids.api.mail.core.Digest;
+import com.pulsarkids.api.mail.core.DigestNarrativeEngine;
 import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.mail.data.DigestBase;
@@ -25,7 +29,9 @@ import com.pulsarkids.api.mail.data.DigestLogRepository;
 import com.pulsarkids.api.mail.model.DigestSubject;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailText;
+import com.pulsarkids.api.model.Gender;
 import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.Messages;
 import com.pulsarkids.api.service.SchemaService;
 import java.time.Instant;
@@ -34,11 +40,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -46,7 +55,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The weekly digest (spec v2.0 part 1): on Friday at 18:30 in the parent's time zone, one letter per account with a
- * block for every child — what the child did since the last digest (`wk_digest_base`), by galaxy. A week with nothing
+ * story of every child (`mail/core/DigestNarrativeEngine`) — what the child did since the last digest (`wk_digest_base`), how
+ * the tasks of the ISO week went (`wk_task_quality`) and the facts told (`wk_child_facts`, forgotten once the letter is made). A week with nothing
  * done gets a short, calm letter (no guilt, no «misses you»). One letter a week (`wk_digest_log`); it is a
  * template in Resend, handed over from 17:30 and sent by Resend at its hour. Rules: `mail/core/Digest`.
  */
@@ -57,6 +67,12 @@ public class DigestService {
   private static final String JOIN = ", ";
   /** The template's alias in Resend, by language (`pulsar-kids-mail-templates/resend/digest.<lang>.html`). */
   private static final String TEMPLATE = "digest-";
+  private static final String INTRO = "INTRO";
+  private static final String STORY = "STORY";
+  private static final String FOCUS_TITLE = "FOCUS_TITLE";
+  private static final String FOCUS = "FOCUS";
+  private static final String TALK = "TALK";
+  private static final String NUMBERS = "NUMBERS";
 
   private final ParentRepository parents;
   private final ChildRepository children;
@@ -65,6 +81,8 @@ public class DigestService {
   private final MilestoneRepository milestones;
   private final DigestBaseRepository bases;
   private final DigestLogRepository logs;
+  private final TaskQualityRepository quality;
+  private final ChildFactRepository facts;
   private final MailSender sender;
   private final Messages messages;
   private final SchemaService schema;
@@ -125,58 +143,109 @@ public class DigestService {
   }
 
   /** A child's part of a letter. */
-  private record ChildWeek(Child child, Digest.Week week, Milestone goal) {}
+  private record ChildWeek(Child child, Digest.Week week, Milestone goal, Digest.Snapshot now, List<DigestNarrativeEngine.Played> played, List<String> facts) {}
+
+  private DigestNarrativeEngine.Words wordsIn(Lang lang) {
+    return new DigestNarrativeEngine.Words() {
+      @Override
+      public Lang lang() {
+        return lang;
+      }
+
+      @Override
+      public String say(MailText text, Object... holes) {
+        return messages.text(text.getKey(), lang, holes);
+      }
+
+      @Override
+      public String key(String key) {
+        return messages.text(key, lang);
+      }
+    };
+  }
+
+  /** The week's counters of a child, a line each: the story is above them. */
+  private String numbersOf(ChildWeek w, DigestNarrativeEngine.Words words) {
+    Digest.Week week = w.week();
+    List<String> lines = new ArrayList<>();
+    if (!week.quiet()) {
+      lines.add(words.say(MailText.DIGEST_TASKS, String.valueOf(week.tasks())));
+      if (week.artifacts() > 0) lines.add(words.say(MailText.DIGEST_ARTIFACTS, String.valueOf(week.artifacts())));
+      for (Map.Entry<DigestSubject, Integer> s : week.steps().entrySet()) {
+        lines.add(words.say(MailText.DIGEST_STEPS, words.key(s.getKey().textKey()), String.valueOf(s.getValue())));
+      }
+      if (week.newGames() > 0) lines.add(words.say(MailText.DIGEST_NEW_GAMES, String.valueOf(week.newGames())));
+    }
+    if (w.goal() != null) lines.add(words.say(MailText.DIGEST_GOAL, w.goal().getReward(), String.valueOf(w.goal().getAmount())));
+    return lines.isEmpty() ? "" : String.join("\n", lines);
+  }
 
   /** The letter of an account for the week since its children's bases, or empty when no child has ever played. */
   private Optional<Made> compose(Parent parent, List<ChildWeek> weeks, String to, MailKind kind) {
     List<ChildWeek> told = weeks.stream().filter((w) -> w.week().everPlayed()).toList();
     if (told.isEmpty()) return Optional.empty();
     Lang lang = Digest.langOf(parent.getLang(), parent.getCountry());
+    DigestNarrativeEngine.Words words = wordsIn(lang);
     boolean quiet = told.stream().allMatch((w) -> w.week().quiet());
     String names = told.stream().map((w) -> w.child().getName()).collect(Collectors.joining(JOIN));
-    String subject = quiet ? messages.text(MailText.DIGEST_SUBJECT_QUIET.getKey(), lang) : messages.text(MailText.DIGEST_SUBJECT.getKey(), lang, names);
-    if (kind == MailKind.PREVIEW) subject = messages.text(MailText.PREVIEW_PREFIX.getKey(), lang, parent.getEmail()) + subject;
+    String subject = quiet ? words.say(MailText.DIGEST_SUBJECT_QUIET) : words.say(MailText.DIGEST_SUBJECT, names);
+    if (kind == MailKind.PREVIEW) subject = words.say(MailText.PREVIEW_PREFIX, parent.getEmail()) + subject;
 
-    StringBuilder body = new StringBuilder();
+    boolean several = told.size() > 1;
+    boolean hard = false;
+    Map<String, String> parts = new LinkedHashMap<>();
+    for (String part : List.of(STORY, FOCUS, TALK, NUMBERS)) parts.put(part, "");
     for (ChildWeek w : told) {
-      List<String> lines = new ArrayList<>();
-      lines.add(w.child().getName());
-      Digest.Week week = w.week();
-      if (week.quiet()) {
-        lines.add(messages.text(MailText.DIGEST_QUIET_CHILD.getKey(), lang, w.child().getName()));
-      } else {
-        lines.add(messages.text(MailText.DIGEST_TASKS.getKey(), lang, String.valueOf(week.tasks())));
-        if (week.artifacts() > 0) lines.add(messages.text(MailText.DIGEST_ARTIFACTS.getKey(), lang, String.valueOf(week.artifacts())));
-        for (Map.Entry<DigestSubject, Integer> s : week.steps().entrySet()) {
-          lines.add(messages.text(MailText.DIGEST_STEPS.getKey(), lang, messages.text(s.getKey().textKey(), lang), String.valueOf(s.getValue())));
-        }
-        if (week.newGames() > 0) lines.add(messages.text(MailText.DIGEST_NEW_GAMES.getKey(), lang, String.valueOf(week.newGames())));
-      }
-      if (w.goal() != null) lines.add(messages.text(MailText.DIGEST_GOAL.getKey(), lang, w.goal().getReward(), String.valueOf(w.goal().getAmount())));
-      String block = MailHtml.escape(String.join("\n", lines));
+      DigestNarrativeEngine.Told says = DigestNarrativeEngine.tell(new DigestNarrativeEngine.Input(w.child().getName(), Wire.of(Gender.class, w.child().getGender()), w.week(), w.played(),
+          textsOf(w.facts(), lang), w.now().steps()), words);
+      Map<String, String> next = new LinkedHashMap<>();
+      next.put(STORY, joined(parts.get(STORY), says.story()));
+      next.put(FOCUS, joined(parts.get(FOCUS), several ? words.say(MailText.DIGEST_NAMED, w.child().getName(), says.focus()) : says.focus()));
+      // A question for dinner about each child who played; a quiet week has one for the whole family.
+      boolean asks = quiet ? parts.get(TALK).isEmpty() : !w.week().quiet();
+      String question = several && !quiet ? words.say(MailText.DIGEST_NAMED, w.child().getName(), says.talk()) : says.talk();
+      next.put(TALK, asks ? joined(parts.get(TALK), question) : parts.get(TALK));
+      String numbers = numbersOf(w, words);
+      next.put(NUMBERS, numbers.isEmpty() ? parts.get(NUMBERS) : joined(parts.get(NUMBERS), w.child().getName() + "\n" + numbers));
       // A template's variable holds so much; a family with more children than fit reads of the first ones.
-      if (body.length() + block.length() + 2 > Mail.MAX_VARIABLE) break;
-      if (!body.isEmpty()) body.append("\n\n");
-      body.append(block);
+      if (next.values().stream().anyMatch((text) -> text.length() > Mail.MAX_VARIABLE)) break;
+      parts.putAll(next);
+      hard |= says.hard();
     }
-    Map<String, String> variables = Map.of(
-        "INTRO", messages.text((quiet ? MailText.DIGEST_INTRO_QUIET : MailText.DIGEST_INTRO).getKey(), lang),
-        "BODY", body.toString(),
-        "CABINET_URL", MailLinks.cabinet(),
-        "MANAGE_URL", MailLinks.manage(parent.getId()));
+    Map<String, String> variables = new LinkedHashMap<>(parts);
+    variables.put(INTRO, words.say(quiet ? MailText.DIGEST_INTRO_QUIET : MailText.DIGEST_INTRO));
+    variables.put(FOCUS_TITLE, words.say(quiet ? MailText.DIGEST_TITLE_QUIET : hard ? MailText.DIGEST_TITLE_REVIEW : MailText.DIGEST_TITLE_NEXT));
+    variables.put("CABINET_URL", MailLinks.cabinet());
+    variables.put("MANAGE_URL", MailLinks.manage(parent.getId()));
     return Optional.of(new Made(kind, to, TEMPLATE + lang.wire(), variables, subject,
         kind == MailKind.PREVIEW ? Map.of() : MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), MailKind.DIGEST))));
+  }
+
+  /** The text put after what is there, escaped for the letter's HTML, as a paragraph of its own. */
+  private static String joined(String before, String text) {
+    if (text.isEmpty()) return before;
+    return before.isEmpty() ? MailHtml.escape(text) : before + "\n\n" + MailHtml.escape(text);
+  }
+
+  private static List<String> textsOf(List<String> ids, Lang lang) {
+    Map<String, String> texts = FactBook.texts(ids, lang);
+    return ids.stream().map(texts::get).filter(Objects::nonNull).toList();
   }
 
   /** A digest as Resend is given it: its template and what fills it. */
   private record Made(MailKind kind, String to, String template, Map<String, String> variables, String subject, Map<String, String> headers) {}
 
   private void send(Made made, Instant at) {
-    sender.sendTemplate(made.kind(), made.to(), made.template(), made.variables(), made.subject(), made.variables().get("INTRO") + "\n\n" + made.variables().get("BODY"), made.headers(), at);
+    sender.sendTemplate(made.kind(), made.to(), made.template(), made.variables(), made.subject(), textOf(made), made.headers(), at);
+  }
+
+  /** The letter's text twin: as the journal keeps it and as a mail client without HTML shows it. */
+  private static String textOf(Made made) {
+    return Stream.of(INTRO, STORY, FOCUS_TITLE, FOCUS, TALK, NUMBERS).map(made.variables()::get).filter((part) -> !part.isEmpty()).collect(Collectors.joining("\n\n"));
   }
 
   /** Each child's week since its base (a child with no base yet counts from nothing it has not got now — an empty week). */
-  private List<ChildWeek> weeksOf(int parentId) {
+  private List<ChildWeek> weeksOf(int parentId, String week) {
     List<Child> kids = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(parentId);
     if (kids.isEmpty()) return List.of();
     List<String> ids = kids.stream().map(Child::getId).toList();
@@ -184,11 +253,16 @@ public class DigestService {
     Map<String, DigestBase> base = bases.findByChildIdIn(ids).stream().collect(Collectors.toMap(DigestBase::getChildId, Function.identity()));
     Map<String, Milestone> goal = new HashMap<>();
     for (Milestone m : milestones.findOf(ids)) goal.putIfAbsent(m.getId().childId(), m);
+    Map<String, List<DigestNarrativeEngine.Played>> played = new HashMap<>();
+    for (String id : ids) {
+      played.put(id, quality.since(id, week).stream().map((row) -> new DigestNarrativeEngine.Played(row.getId().gameId(), row.getAtOnce(), row.getFirstMistakes(), row.getRepeatMistakes())).toList());
+    }
+    Map<String, List<String>> told = facts.of(ids).stream().collect(Collectors.groupingBy((fact) -> fact.getId().childId(), Collectors.mapping((fact) -> fact.getId().factId(), Collectors.toList())));
     List<ChildWeek> out = new ArrayList<>();
     for (Child kid : kids) {
       Digest.Snapshot current = now.get(kid.getId());
       Digest.Snapshot before = base.containsKey(kid.getId()) ? snapshotOf(base.get(kid.getId())) : current;
-      out.add(new ChildWeek(kid, Digest.between(before, current), goal.get(kid.getId())));
+      out.add(new ChildWeek(kid, Digest.between(before, current), goal.get(kid.getId()), current, played.get(kid.getId()), told.getOrDefault(kid.getId(), List.of())));
     }
     return out;
   }
@@ -209,11 +283,12 @@ public class DigestService {
       try {
         Boolean made = tx.execute((status) -> {
           if (logs.existsById(new DigestLog.Key(parent.getId(), week))) return null;
-          List<ChildWeek> weeks = weeksOf(parent.getId());
+          List<ChildWeek> weeks = weeksOf(parent.getId(), week);
           // The letter is Family's (Basic does not show progress): the week still closes, so a later upgrade tells only its own week.
           Optional<Made> letter = perks.progress(parent.getId()) ? compose(parent, weeks, parent.getEmail(), MailKind.DIGEST) : Optional.empty();
           List<String> ids = weeks.stream().map((w) -> w.child().getId()).toList();
           snapshots(ids).forEach((id, snap) -> bases.save(baseOf(id, snap, now)));
+          if (!ids.isEmpty()) facts.forget(ids);
           logs.save(new DigestLog(parent.getId(), week, now));
           // Last: a letter Resend refused leaves the week open, and the next pass tries again.
           letter.ifPresent((digest) -> send(digest, Digest.sendAt(now, zone)));
@@ -237,7 +312,7 @@ public class DigestService {
     String owner = Mail.ownerMailbox();
     if (owner.isEmpty()) return false;
     return Boolean.TRUE.equals(tx.execute((status) -> parents.findById(parentId)
-        .flatMap((parent) -> compose(parent, weeksOf(parentId), owner, MailKind.PREVIEW))
+        .flatMap((parent) -> compose(parent, weeksOf(parentId, Digest.weekKey(Instant.now(), Digest.zoneOf(parent.getTimeZone()))), owner, MailKind.PREVIEW))
         .map((letter) -> {
           send(letter, null);
           return true;

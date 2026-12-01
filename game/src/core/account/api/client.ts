@@ -376,6 +376,10 @@ export const api = {
   taskQuality(token: string, childId: string, gameId: string, counts: TaskCounts) {
     return request<{ ok: true }>('/api/child/quality', { method: 'POST', token, keepalive: true, body: { childId, gameId, ...counts } });
   },
+  /** The facts told to the child in one go of a game, by their ids (`core/game/content/factId.ts`): the parents' weekly letter retells them. */
+  factsTold(token: string, childId: string, gameId: string, facts: string[]) {
+    return request<{ ok: true }>('/api/child/facts', { method: 'POST', token, keepalive: true, body: { childId, gameId, facts } });
+  },
   /** The last eight weeks of a child's tasks, by game; 403 `plan_required` where the plan shows no progress. */
   qualityOf(token: string, childId: string) {
     return request<{ rows: QualityRow[] }>(`/api/parent/quality?childId=${encodeURIComponent(childId)}`, { token });

@@ -10,7 +10,9 @@
           "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
           "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
           "PLAY_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_7",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "PK-7KQ2M9",
+          "MONTH_CODE": "PK-8WR3NA"
         },
         "uk": {
           "INTRO": "Гра ще чекає на першу спробу. Почніть на «Безкоштовному» або відкрийте все одразу: перші 7 днів «Сімейного» безкоштовні. Далі на вибір:",
@@ -58,7 +60,9 @@
           "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
           "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
           "PLAY_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_7",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "PK-7KQ2M9",
+          "MONTH_CODE": "PK-8WR3NA"
         },
         "uk": {
           "INTRO": "Гра ще чекає на першу спробу. Почніть на «Безкоштовному» або відкрийте все одразу: перші 7 днів «Сімейного» безкоштовні. Далі на вибір:",
@@ -103,10 +107,12 @@
       "name": "ЄС, знижки вимкнено",
       "values": {
         "all": {
-          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
-          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
           "PLAY_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_7",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "",
+          "MONTH_CODE": ""
         },
         "uk": {
           "INTRO": "Гра ще чекає на першу спробу. Почніть на «Безкоштовному» або відкрийте все одразу: перші 7 днів «Сімейного» безкоштовні. Далі на вибір:",
@@ -151,10 +157,12 @@
       "name": "Під час акції (без кодів)",
       "values": {
         "all": {
-          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
-          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_7",
           "PLAY_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_7",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "",
+          "MONTH_CODE": ""
         },
         "uk": {
           "INTRO": "Гра ще чекає на першу спробу. Почніть на «Безкоштовному» або відкрийте все одразу: перші 7 днів «Сімейного» безкоштовні. Далі на вибір:",

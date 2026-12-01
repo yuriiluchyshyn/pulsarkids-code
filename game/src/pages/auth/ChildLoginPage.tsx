@@ -6,6 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
+import { LogoMark } from '@/components/ui/LogoMark';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
@@ -102,9 +103,7 @@ export function ChildLoginPage() {
 
       <div className={styles.card}>
         <div className={styles.logoRow} aria-hidden>
-          <span className={styles.logoIcon}>🪐</span>
-          <span className={styles.logoIcon}>🚀</span>
-          <span className={styles.logoIcon}>⭐</span>
+          <LogoMark className={styles.logoIcon} />
         </div>
 
         <h1 className={styles.title}>Pulsar Kids</h1>

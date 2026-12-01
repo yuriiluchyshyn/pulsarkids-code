@@ -70,7 +70,7 @@
 
 ## Якість завдань
 
-`useTaskQuality` шле підсумок гри під час виходу з неї (`POST /api/child/quality` → `wk_task_quality`, тиждень за часом батьків). Кабінет: `TaskQuality`, останні 8 тижнів.
+`useToldFacts` так само шле номери розказаних фактів (`POST /api/child/facts`, [`emails.md`](emails.md)). `useTaskQuality` шле підсумок гри під час виходу з неї (`POST /api/child/quality` → `wk_task_quality`, тиждень за часом батьків). Кабінет: `TaskQuality`, останні 8 тижнів.
 
 ## Нова гра
 

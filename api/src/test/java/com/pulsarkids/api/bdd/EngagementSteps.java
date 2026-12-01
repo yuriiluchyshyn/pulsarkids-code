@@ -392,6 +392,23 @@ public class EngagementSteps {
     assertTrue(last(email).at("/template/variables/MANAGE_URL").asText().contains("/parent/mail?t="));
   }
 
+  private static final java.nio.file.Path TEMPLATES = java.nio.file.Path.of("../pulsar-kids-mail-templates/resend");
+
+  @Then("шаблон {string} містить {string}")
+  public void templateHas(String file, String text) throws Exception {
+    assertTrue(java.nio.file.Files.readString(TEMPLATES.resolve(file)).contains(text), file);
+  }
+
+  @Then("шаблони програми — рівно: день 0 і дні 1, 3, 7, 14 у двох варіантах")
+  public void templatesAre() throws Exception {
+    List<String> wanted = new ArrayList<>(List.of("zero"));
+    for (String day : List.of("one", "three", "seven", "fourteen")) for (String wording : List.of("new", "played")) wanted.add(day + "-" + wording);
+    List<String> names = wanted.stream().flatMap((name) -> java.util.Arrays.stream(Lang.values()).map((lang) -> "engagement-day-" + name + "." + lang.wire() + ".html")).sorted().toList();
+    try (var files = java.nio.file.Files.list(TEMPLATES)) {
+      assertEquals(names, files.map((f) -> f.getFileName().toString()).filter((f) -> f.startsWith("engagement")).sorted().toList());
+    }
+  }
+
   /** Every word the letters can say: their texts and the fixed words of their templates (pulsar-kids-mail-templates/resend/engagement-day-*). */
   private List<String> words() {
     List<String> out = new ArrayList<>();

@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `3e704f480198` · Оновлено: 2026-12-01 17:32 UTC.
+- Версія вмісту: `df2c59ea87d5` · Оновлено: 2026-12-01 22:42 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -155,7 +155,7 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 25 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 26 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
@@ -181,6 +181,7 @@
 - `docs/specs/features/subscription-cancel.feature` — **language: uk**: Як батьки на плані Family
 - `docs/specs/features/subscription-withdrawal.feature` — **language: uk**: Як батьки, що оформили Family онлайн
 - `docs/specs/features/trial-after-signup.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/weekly-digest.feature` — **language: uk**: Як батьки
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
 ### 11. Тест-кейси — 37 · ч. 3
@@ -2328,9 +2329,9 @@
 - **Пріоритет:** P1
 - **Тип:** manual
 - **Мова:** усі
-- **Передумови:** шаблони `engagement-day-*` перенесено в Resend, сайт із `brand/mail/planet.png` задеплоєно; два тестові акаунти: діти грали / ще ні
+- **Передумови:** шаблони `engagement-day-*` перенесено в Resend, сайт із `brand/mail/logo-orbit.gif` і `brand/mail/tasks/` задеплоєно; два тестові акаунти: діти грали / ще ні
 - **Кроки:** адмінка → «Акаунти» → тестовий акаунт → «Листи» → «Надіслати зараз» по черзі дні 0, 1, 3, 7, 14 на обох акаунтах; відкрити кожен у Gmail (веб і телефон), Apple Mail, Outlook.
-- **Очікування:** одна колонка, мала планета зверху, одна кнопка (дні 7 і 14 — дві картки: рік і місяць), підпис «Команда Pulsar Kids»; у дні 1 «уже грали» — кадр гри з підказками мовою листа; до дня 7 знижок немає; суми з валютою країни, «далі» — звичайна ціна; у Польщі з увімкненими знижками ЄС — без відсотка, під сумою «Najniższa cena z 30 dni przed obniżką»; з вимкненими — звичайна ціна без кодів; під акцією — «Зараз діє акція»; у підвалі — «Керувати листами або відписатися».
+- **Очікування:** темна шапка зі знаком (зірка летить кільцем; в Outlook — нерухомий повний знак) і «Pulsar Kids» двома кольорами, тези картками, одна кнопка на всю ширину телефона (дні 7 і 14 — дві картки: рік і місяць, з бірками й особистими кодами), підпис «Команда Pulsar Kids»; у дні 1 «уже грали» — три завдання мовою листа: в Apple Mail карусель із вкладками, у Gmail і Outlook видно всі три; у дні 3 «ще не грали» під відповідями — «Відкрити гру та обрати план →» (вхід → оплата «Сімейного») і рядок про «Безкоштовний»; до дня 7 знижок немає; суми з валютою країни, «далі» — звичайна ціна; у Польщі з увімкненими знижками ЄС — без відсотка, під сумою «Najniższa cena z 30 dni przed obniżką»; з вимкненими — звичайна ціна без кодів; під акцією — «Зараз діє акція»; у підвалі — «Керувати листами або відписатися».
 
 #### TC-ENG-008 — відповідь на питання листа
 - **Пріоритет:** P1
@@ -2350,6 +2351,7 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
+| 2026-12-01 | TC-ENG-006 | новий вигляд, карусель завдань, кнопка в опитуванні, коди в картках | `docs/archive/2026-12-01/[PK] SPEC_Email_Funnel_And_Weekly_Digest_v2` |
 | 2026-11-30 | TC-ENG-001…004 | створено | `docs/archive/2026-11-30/[PK] SPEC_Sales_Funnel_Email_Sequence_v1.md` |
 | 2026-12-01 | TC-ENG-006 | листи світлі й компактні — на один екран | прохання власника |
 | 2026-12-01 | TC-ENG-007 | перегляд шаблону з прикладом даних і панеллю значень | прохання власника |
@@ -2564,7 +2566,7 @@
 - **Кроки:**
   1. Дочекатися п’ятниці 18:30 за часовим поясом батьків (або в тесті — `DigestService.pass` з часом п’ятниці).
 - **Очікування:**
-  - Один лист «Тиждень у Pulsar Kids: <імена>»: для кожної дитини — виконано завдань, зароблено нагород, пройдено кроків по галактиках, нові ігри, сімейна ціль.
+  - Один лист «Тиждень у Pulsar Kids: <імена>»: розповідь про кожну дитину (як ішли завдання, чого вчилася, факти з гри), картка «На що звернути увагу» / «Що далі», «Ідея для розмови з дитиною», кнопка в кабінет, нижче — числа (завдання, нагороди, кроки, нові ігри, сімейна ціль). Слова перевіряє `docs/specs/features/weekly-digest.feature`.
   - До 18:30 і в інші дні — нічого; повторні проходи планувальника того ж вечора нового листа не роблять.
   - Унизу «Відписатися від розсилки» веде на `/parent/mail?t=…`; у листі є заголовок `List-Unsubscribe` (відписка одним кліком у Gmail).
 - **Автоматизація:** `ApiTest.theWeeklyDigestTellsTheWeekOnFridayEveningOnceAndCanBeSwitchedOff`, `mail/MailRulesTest`
@@ -2671,6 +2673,7 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
+| 2026-12-01 | TC-MAIL-002 | звіт — розповідь замість таблиці чисел | `docs/archive/2026-12-01/[PK] SPEC_Email_Funnel_And_Weekly_Digest_v2` |
 | 2026-11-20 | TC-MAIL-008…010 | відправник hello@, журнал листування, вхідні листи, відповідь з адмінки; TC-MAIL-006 — черга тепер у «📬 Пошта → 📤 Черга» | прохання власника 2026-11-20 |
 | 2026-11-20 | TC-MAIL-001…007 | створено | `docs/archive/2026-11-20/ui_pulsar_kids_v2_0.md` ч. 1 |
 
@@ -5026,9 +5029,10 @@ Pulsar Kids keeps a child's personal information only as long as reasonably nece
 |---|---|---|---|
 | Profile: name or nickname, sign-in nickname, PIN, gender, year and month of birth, theme, settings | Sign-in; tasks for the age; grammar of the texts | With the profile or the account | Parent in the cabinet, or on request; `wk_children` and what cascades from it |
 | Play data: progress, rewards, goals, play time, journals, task quality, touches of locked games | Progress on every device; screen-time limits; showing the parent how it goes | With the profile or the account | Cascade from `wk_children` |
+| Facts of the games told since the last weekly report (numbers from our list; only where the plan has the report and it is on) | Retelling one or two to the parent | When the next weekly report is made; with the profile or the account | `wk_child_facts`, emptied by `DigestService`; cascade from `wk_children` |
 | Voice recording and the words recognised | Reading aloud: telling which syllable was read differently | At once, when the answer is given | Memory of one request only; never written to the database, a file or a log |
 | A friend's first name in an invitation (optional) | Showing the child whom the gift waits for | With the inviting account | Cascade from `wk_parents` |
-| Weekly report as sent (child's name and totals of the week) | Proof of what was sent; answering a parent | 24 months, or with the account | `wk_mail_log`; `wk_mail_outbox` — 90 days |
+| Weekly report as sent (child's name and the story of the week: totals, what was learned, what to repeat, facts) | Proof of what was sent; answering a parent | 24 months, or with the account | `wk_mail_log`; `wk_mail_outbox` — 90 days |
 | Random device identifier (quick access, server-side statistics) | Not offering the icon twice; counting screens without identifying | Server row: with the account. Google Analytics: 14 months, as a keyed hash | Cascade; property setting |
 | Backups | Recovering the service | 14 days (the newest copy is always kept) | `db-backup.yml`, encrypted, Google Drive |
 

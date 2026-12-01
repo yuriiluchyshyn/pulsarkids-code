@@ -10,7 +10,9 @@
           "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "PK-7KQ2M9",
+          "MONTH_CODE": "PK-8WR3NA"
         },
         "uk": {
           "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день.",
@@ -58,7 +60,9 @@
           "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "PK-7KQ2M9",
+          "MONTH_CODE": "PK-8WR3NA"
         },
         "uk": {
           "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день.",
@@ -104,9 +108,11 @@
       "values": {
         "all": {
           "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "",
+          "MONTH_CODE": ""
         },
         "uk": {
           "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день.",
@@ -152,9 +158,11 @@
       "values": {
         "all": {
           "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
+          "YEAR_CODE": "",
+          "MONTH_CODE": ""
         },
         "uk": {
           "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день.",

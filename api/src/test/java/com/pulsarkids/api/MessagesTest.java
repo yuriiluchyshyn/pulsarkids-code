@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Currency;
 import com.pulsarkids.api.model.FeedbackKind;
+import com.pulsarkids.api.core.GameIndex;
+import com.pulsarkids.api.mail.core.DigestNarrativeEngine;
 import com.pulsarkids.api.mail.model.DigestSubject;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Lang;
@@ -52,7 +54,11 @@ class MessagesTest {
     for (Text text : Text.values()) keys.add(text.getKey());
     for (FeedbackKind kind : FeedbackKind.values()) keys.add(Text.keyOf(kind));
     for (MailText text : MailText.values()) keys.addAll(text.keys());
-    for (DigestSubject subject : DigestSubject.values()) keys.add(subject.textKey());
+    for (DigestSubject subject : DigestSubject.values()) {
+      keys.add(subject.textKey());
+      keys.add(DigestNarrativeEngine.talkKey(subject));
+    }
+    for (String game : GameIndex.ids()) keys.add(DigestNarrativeEngine.skillKey(game));
     return keys;
   }
 

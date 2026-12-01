@@ -5,6 +5,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuthStore, type LoginOutcome } from '@/core/account/auth/useAuthStore';
 import { auth0Enabled } from '@/core/account/auth/auth0';
 import { getPortal } from '@/core/app/portal';
+import { LogoMark } from '@/components/ui/LogoMark';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import { InviteBanner, PromoBanner, promoOfAddress } from './PromoBanner';
 import { refOfAddress } from '@/core/app/referral';
@@ -25,9 +26,6 @@ const Auth0Login = lazy(() => import('./Auth0Login').then((m) => ({ default: m.A
  * it has its own styling — the night sky of the neutral «Галактика» theme,
  * the same as the public front page.
  */
-
-/** Small logo cluster above the name. */
-const LOGO_ICONS = ['🪐', '🚀', '⭐'];
 
 /**
  * Floating background decorations — things of the sky.
@@ -110,11 +108,7 @@ export function LoginPage() {
 
       <div className={styles.card}>
         <div className={styles.logoRow} aria-hidden>
-          {LOGO_ICONS.map((icon, i) => (
-            <span key={i} className={styles.logoIcon}>
-              {icon}
-            </span>
-          ))}
+          <LogoMark className={styles.logoIcon} />
         </div>
 
         <h1 className={styles.title}>Pulsar Kids</h1>

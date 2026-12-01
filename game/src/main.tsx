@@ -18,6 +18,7 @@ import { getPortal } from '@/core/app/portal';
 import { listenForQuickAccess } from '@/core/app/quickAccess';
 import '@pulsar/ui/fonts.css';
 import '@pulsar/ui/night-sky.css';
+import '@pulsar/ui/logo.css';
 import './styles/theme-fonts.css';
 import './styles/global.css';
 

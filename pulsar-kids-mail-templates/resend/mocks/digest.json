@@ -2,14 +2,18 @@
   "about": "Щотижневий звіт у п’ятницю, 18:30 за часом родини (DigestService). Тему API дає з кожним листом.",
   "hints": {
     "INTRO": "Вступ: звичайний тиждень або тихий",
-    "BODY": "Блоки дітей, кожен рядок окремо (white-space: pre-line)",
+    "STORY": "Розповідь про тиждень кожної дитини (DigestNarrativeEngine)",
+    "FOCUS_TITLE": "Назва картки: що повторити, що далі або одна гра на 10 хвилин",
+    "FOCUS": "Порада; кілька дітей — з іменем кожної",
+    "TALK": "Ідея для розмови за вечерею",
+    "NUMBERS": "Лічильники тижня, кожен рядок окремо; буває порожнім",
     "CABINET_URL": "Кабінет батьків",
     "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
   },
   "examples": [
     {
       "id": "week",
-      "name": "Звичайний тиждень",
+      "name": "Тиждень високої точності, факти",
       "values": {
         "all": {
           "CABINET_URL": "https://pulsarkids.com/parents/parent",
@@ -17,15 +21,61 @@
         },
         "uk": {
           "INTRO": "Ось що діти встигли в Pulsar Kids за останні 7 днів.",
-          "BODY": "Софійка\n✅ Виконано завдань: 42\n💎 Зароблено нагород: 120\n🔢 Математика — пройдено кроків: 4\n🌍 Географія — пройдено кроків: 2\n🚀 Розпочато нових ігор: 1"
+          "STORY": "Цього тижня Софійка дуже добре попрацювала: 91 % завдань вдалося з першої спроби. Вивчала додавання, розрахунок грошима й решту в магазині, сузір’я. Серед цікавого, що трапилося у грі: «У Центаврі є найближча до Сонця зоря — Проксима.» і «Більшість акул мусять постійно плисти, щоб дихати.»",
+          "FOCUS_TITLE": "Що далі",
+          "FOCUS": "Наступного тижня можна сміливо братися за складніші рівні гри «Додавання».",
+          "TALK": "За вечерею пригадайте факт із гри: «Старе місто Таллінна в Естонії зберегло середньовічні фортечні мури з вежами та червоними черепичними дахами, немов декорації до казки.» І спитайте: «А що ще ти про це знаєш?»",
+          "NUMBERS": "Софійка\n✅ Виконано завдань: 42\n💎 Зароблено нагород: 120\n🔢 Математика — пройдено кроків: 4\n🌍 Географія — пройдено кроків: 2\n🚀 Розпочато нових ігор: 1"
         },
         "en": {
           "INTRO": "Here is what your children did in Pulsar Kids over the last 7 days.",
-          "BODY": "Sophie\n✅ Tasks completed: 42\n💎 Rewards earned: 120\n🔢 Maths — steps climbed: 4\n🌍 Geography — steps climbed: 2\n🚀 New games started: 1"
+          "STORY": "Sophie did very well this week: 91% of the tasks worked out at the first try. Worked on: addition, paying and giving change in the shop, constellations. Interesting things that came up in the game: “Centaurus holds the nearest star to the Sun, Proxima.” and “Most sharks have to keep swimming all the time in order to breathe.”",
+          "FOCUS_TITLE": "What comes next",
+          "FOCUS": "Next week is a good time for harder levels of “Addition”.",
+          "TALK": "At dinner, recall a fact from the game: “Tallinn's Old Town in Estonia preserves medieval stone walls, watchtowers, and red-tiled roofs looking straight out of a fairy tale.” Then ask: “What else do you know about it?”",
+          "NUMBERS": "Sophie\n✅ Tasks completed: 42\n💎 Rewards earned: 120\n🔢 Maths — steps climbed: 4\n🌍 Geography — steps climbed: 2\n🚀 New games started: 1"
         },
         "pl": {
           "INTRO": "Oto, co dzieci zrobiły w Pulsar Kids w ciągu ostatnich 7 dni.",
-          "BODY": "Zosia\n✅ Wykonane zadania: 42\n💎 Zdobyte nagrody: 120\n🔢 Matematyka — pokonane kroki: 4\n🌍 Geografia — pokonane kroki: 2\n🚀 Rozpoczęte nowe gry: 1"
+          "STORY": "Zosia ma za sobą bardzo dobry tydzień: 91% zadań udało się za pierwszym razem. Poznawała: dodawanie, płacenie i wydawanie reszty w sklepie, gwiazdozbiory. Wśród ciekawostek z gry: „W Centaurze jest najbliższa Słońcu gwiazda — Proxima.” i „Większość rekinów musi stale płynąć, żeby oddychać.”",
+          "FOCUS_TITLE": "Co dalej",
+          "FOCUS": "W przyszłym tygodniu można śmiało próbować trudniejszych poziomów gry „Dodawanie”.",
+          "TALK": "Przy kolacji można przypomnieć ciekawostkę z gry: „Stare Miasto w Tallinnie zachowało średniowieczne mury obronne, baszty i czerwone dachy niczym z baśni.” i zapytać: „A co jeszcze o tym wiesz?”",
+          "NUMBERS": "Zosia\n✅ Wykonane zadania: 42\n💎 Zdobyte nagrody: 120\n🔢 Matematyka — pokonane kroki: 4\n🌍 Geografia — pokonane kroki: 2\n🚀 Rozpoczęte nowe gry: 1"
+        }
+      }
+    },
+    {
+      "id": "review",
+      "name": "Є що повторити",
+      "values": {
+        "all": {
+          "CABINET_URL": "https://pulsarkids.com/parents/parent",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "INTRO": "Ось що діти встигли в Pulsar Kids за останні 7 днів.",
+          "STORY": "Цього тижня Софійка впевнено рухалася вперед, а коли траплялися складніші завдання, уважно розбиралася з підказками й доводила справу до кінця. Вивчала множення, час на годиннику.",
+          "FOCUS_TITLE": "На що звернути увагу",
+          "FOCUS": "Можна трохи повторити множення, а також час на годиннику. Тут знадобилося більше підказок. Гра й сама повертає пройдене в контрольних рівнях.",
+          "TALK": "Порахуйте разом щось на столі й спитайте: «Як ти це порахуєш найшвидше?»",
+          "NUMBERS": "Софійка\n✅ Виконано завдань: 42\n💎 Зароблено нагород: 120\n🔢 Математика — пройдено кроків: 4\n🌍 Географія — пройдено кроків: 2\n🚀 Розпочато нових ігор: 1"
+        },
+        "en": {
+          "INTRO": "Here is what your children did in Pulsar Kids over the last 7 days.",
+          "STORY": "Sophie moved ahead with confidence this week, and when harder tasks came, worked through the hints and finished the job. Worked on: multiplication, telling the time.",
+          "FOCUS_TITLE": "Worth a little attention",
+          "FOCUS": "It may help to go over multiplication and telling the time a little: more hints were needed there. The game also brings back what was learned in its checkpoint levels.",
+          "TALK": "Count something on the table together and ask: “What is your quickest way to count it?”",
+          "NUMBERS": "Sophie\n✅ Tasks completed: 42\n💎 Rewards earned: 120\n🔢 Maths — steps climbed: 4\n🌍 Geography — steps climbed: 2\n🚀 New games started: 1"
+        },
+        "pl": {
+          "INTRO": "Oto, co dzieci zrobiły w Pulsar Kids w ciągu ostatnich 7 dni.",
+          "STORY": "W tym tygodniu Zosia pewnie szła do przodu, a gdy trafiały się trudniejsze zadania, uważnie korzystała z podpowiedzi i doprowadzała sprawę do końca. Poznawała: mnożenie, odczytywanie godzin.",
+          "FOCUS_TITLE": "Na co zwrócić uwagę",
+          "FOCUS": "Można trochę powtórzyć: mnożenie oraz odczytywanie godzin. Tu potrzeba było więcej podpowiedzi. Gra sama wraca do poznanych rzeczy w poziomach kontrolnych.",
+          "TALK": "Proszę policzyć razem coś na stole i zapytać: „Jak policzysz to najszybciej?”",
+          "NUMBERS": "Zosia\n✅ Wykonane zadania: 42\n💎 Zdobyte nagrody: 120\n🔢 Matematyka — pokonane kroki: 4\n🌍 Geografia — pokonane kroki: 2\n🚀 Rozpoczęte nowe gry: 1"
         }
       }
     },
@@ -39,15 +89,27 @@
         },
         "uk": {
           "INTRO": "Цього тижня в Pulsar Kids було тихо — так буває. Шлях збережено, і він чекає саме там, де ви зупинились.",
-          "BODY": "Цього тижня в профілі «Софійка» нових завдань не було. Вистачить і 10 хвилин разом, щоб пройти ще один крок."
+          "STORY": "Цього тижня в профілі «Софійка» нових завдань не було. Вистачить і 10 хвилин разом, щоб пройти ще один крок.",
+          "FOCUS_TITLE": "Одна гра на 10 хвилин",
+          "FOCUS": "Для початку досить однієї гри на 10 хвилин: «Додавання».",
+          "TALK": "Спитайте сьогодні: «У яку гру зіграємо разом?» Досить 10 хвилин.",
+          "NUMBERS": ""
         },
         "en": {
           "INTRO": "It was a quiet week in Pulsar Kids — that happens. The path is saved and waits right where you stopped.",
-          "BODY": "There were no new tasks in Sophie’s profile this week. Ten minutes together are enough for one more step."
+          "STORY": "No new tasks in Sophie’s profile this week. Ten minutes together are enough for one more step.",
+          "FOCUS_TITLE": "One game for 10 minutes",
+          "FOCUS": "One ten-minute game is enough to start with: “Addition”.",
+          "TALK": "Ask today: “Which game shall we play together?” Ten minutes are enough.",
+          "NUMBERS": ""
         },
         "pl": {
           "INTRO": "W tym tygodniu w Pulsar Kids było spokojnie — tak bywa. Ścieżka jest zapisana i czeka dokładnie tam, gdzie skończyliście.",
-          "BODY": "W tym tygodniu w profilu „Zosia” nie było nowych zadań. Wystarczy 10 minut razem, by przejść kolejny krok."
+          "STORY": "W profilu „Zosia” w tym tygodniu nie było nowych zadań. Wystarczy 10 minut razem, by pokonać kolejny krok.",
+          "FOCUS_TITLE": "Jedna gra na 10 minut",
+          "FOCUS": "Na początek wystarczy jedna gra na 10 minut: „Dodawanie”.",
+          "TALK": "Proszę dziś zapytać: „W którą grę zagramy razem?” Wystarczy 10 minut.",
+          "NUMBERS": ""
         }
       }
     }

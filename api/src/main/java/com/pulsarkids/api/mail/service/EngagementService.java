@@ -181,6 +181,7 @@ public class EngagementService {
   private static final String LOWEST_OF = "_LOWEST";
   private static final String THEN_OF = "_THEN";
   private static final String URL_OF = "_URL";
+  private static final String CODE_OF = "_CODE";
   private static final String ANSWER_OF = "ANSWER_";
   private static final String BUTTON_URL = "BUTTON_URL";
   private static final String PLAY_URL = "PLAY_URL";
@@ -326,6 +327,7 @@ public class EngagementService {
       words.put(name + LOWEST_OF, offer.terms() == Terms.LOWEST ? say(MailText.ENGAGEMENT_LOWEST, lang, money(price.lowest(), price, lang)) : "");
       words.put(name + THEN_OF, reduced ? say(year ? MailText.ENGAGEMENT_YEAR_THEN : MailText.ENGAGEMENT_MONTH_THEN, lang, money(price.full(), price, lang)) : "");
       EngagementPerks.Code code = offer.codes().get(period);
+      words.put(name + CODE_OF, code == null ? "" : code.code());
       urls.put(name + URL_OF, MailLinks.family(step.wire(), period, code == null ? null : code.code(), children));
     }
   }
@@ -383,6 +385,7 @@ public class EngagementService {
           urls.put(BUTTON_URL, MailLinks.pricing(step.wire(), lang));
         } else {
           question(parent, step, lang, words, urls);
+          urls.put(BUTTON_URL, MailLinks.survey());
         }
       }
       case DAY_7 -> {

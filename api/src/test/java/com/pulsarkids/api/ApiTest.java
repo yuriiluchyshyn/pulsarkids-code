@@ -998,12 +998,15 @@ class ApiTest {
     assertEquals("digest-uk", letter.at("/template/id").asText());
     assertEquals("2026-11-20T16:30:00Z", letter.get("scheduled_at").asText(), "Resend sends it at 18:30 in Kyiv");
     assertEquals("Тиждень у Pulsar Kids: Софійка", letter.get("subject").asText(), "in the cabinet's language");
-    String text = letter.at("/template/variables/BODY").asText();
+    JsonNode told = letter.at("/template/variables");
+    String text = told.get("NUMBERS").asText();
     assertTrue(text.contains("Виконано завдань: 42"), text);
     assertTrue(text.contains("Зароблено нагород: 120"), text);
     assertTrue(text.contains("Математика — пройдено кроків: 4") && text.contains("Географія — пройдено кроків: 2"), text);
     assertTrue(text.contains("Розпочато нових ігор: 1") && text.contains("«Похід у кіно»"), text);
     assertTrue(text.startsWith("Софійка"), text);
+    assertTrue(told.get("STORY").asText().contains("Софійка"), told.toString());
+    for (String part : List.of("INTRO", "FOCUS_TITLE", "FOCUS", "TALK")) assertFalse(told.get(part).asText().isBlank(), part);
     assertTrue(letter.at("/headers/List-Unsubscribe").asText().contains("/api/mail/unsubscribe?t="), letter.toString());
     assertEquals("List-Unsubscribe=One-Click", letter.at("/headers/List-Unsubscribe-Post").asText());
 

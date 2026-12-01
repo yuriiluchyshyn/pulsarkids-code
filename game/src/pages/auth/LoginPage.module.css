@@ -102,25 +102,19 @@
   text-align: center;
 }
 
-/* A small cluster of space things above the name. */
+/* The mark above the name. */
 .logoRow {
   display: flex;
   justify-content: center;
-  gap: 6px;
 }
 
 .logoIcon {
-  font-size: 2.4rem;
+  font-size: 4rem;
   line-height: 1;
-  filter: drop-shadow(0 0 10px rgba(53, 214, 232, 0.4));
 }
 
-.logoIcon:nth-child(odd) {
-  transform: translateY(-4px) rotate(-6deg);
-}
-
-.logoIcon:nth-child(even) {
-  transform: translateY(2px) rotate(6deg);
+.logoIcon svg {
+  display: block;
 }
 
 .title {

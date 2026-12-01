@@ -86,9 +86,40 @@ export const PERMISSIONS = {
 } as const;
 
 /**
- * The mark of Pulsar Kids beside its name in the bar of every page: the ringed «wonder planet» of the app's icon (`assets/favicon.svg`), drawn
- * on its night-sky tile. The one place a planet stands for the product itself rather than a galaxy of games.
+ * The mark of Pulsar Kids — the one place a planet stands for the product itself rather than a galaxy of games: a violet
+ * planet, a golden ring and a four-pointed star that travels along the ring. The same shapes make the pages' mark
+ * (below), the app icons and the letters' picture (`scripts/brand-icons.mjs`).
  */
+export const LOGO = {
+  viewBox: '0 0 36 36',
+  planet: { cx: 18, cy: 18, r: 9.5, from: '#A78BFA', to: '#7C3AED' },
+  shine: { cx: 14.5, cy: 14.5, r: 2.5 },
+  /** The ring, before it is tilted. */
+  ring: { cx: 18, cy: 18, rx: 15, ry: 5.2, tilt: -22, color: '#FACC15' },
+  /** The star round its own centre. */
+  star: 'M0-3.4.85-.85 3.4 0 .85.85 0 3.4-.85.85-3.4 0-.85-.85Z',
+} as const;
+
+/** Where the star is, in the ring's own (tilted) frame, `turn` of the way round (0 — the right tip, at rest; the near half comes first). */
+export function starAt(turn: number): { x: number; y: number; near: boolean } {
+  const angle = turn * 2 * Math.PI;
+  return { x: LOGO.ring.rx * Math.cos(angle), y: LOGO.ring.ry * Math.sin(angle), near: turn % 1 < 0.5 };
+}
+
+/** What the mark is drawn of, from the far to the near: `far` and `near` are put where the star is. */
+export function logoShapes(id: string, far: string, near: string): string {
+  const { planet, shine, ring } = LOGO;
+  const tilted = `transform="translate(${ring.cx} ${ring.cy}) rotate(${ring.tilt})"`;
+  const half = (sweep: 0 | 1) => `<path d="M${ring.rx} 0A${ring.rx} ${ring.ry} 0 0 ${sweep} ${-ring.rx} 0" fill="none" stroke="${ring.color}" stroke-width="2.3" stroke-linecap="round"${sweep ? '' : ' stroke-opacity="0.45"'}/>`;
+  return `<defs><linearGradient id="${id}" x1="8" y1="8" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${planet.from}"/><stop offset="1" stop-color="${planet.to}"/></linearGradient></defs><g ${tilted}>${half(0)}${far}</g><circle cx="${planet.cx}" cy="${planet.cy}" r="${planet.r}" fill="url(#${id})"/><circle cx="${shine.cx}" cy="${shine.cy}" r="${shine.r}" fill="#fff" fill-opacity="0.22"/><g ${tilted}>${half(1)}${near}</g>`;
+}
+
+/** The star itself, upright wherever it is on the tilted ring. */
+export const logoStar = (attributes = '') => `<path d="${LOGO.star}" fill="#FEF08A" transform="rotate(${-LOGO.ring.tilt})"${attributes}/>`;
+
+/** The mark as SVG markup. The star is drawn behind and before the planet; `styles/logo.css` shows the one whose half it is on and moves both. */
 export function logoMarkSvg(className = 'icon-logo'): string {
-  return `<svg class="${className}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" focusable="false"><defs><linearGradient id="pk-logo-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#9333ea"/></linearGradient><linearGradient id="pk-logo-planet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#pk-logo-sky)"/><ellipse cx="50" cy="54" rx="40" ry="11" fill="none" stroke="#f0abfc" stroke-width="6" transform="rotate(-18 50 54)"/><circle cx="50" cy="54" r="24" fill="url(#pk-logo-planet)"/><path d="M10 54A40 11 0 0 0 90 54" fill="none" stroke="#f0abfc" stroke-width="6" stroke-linecap="round" transform="rotate(-18 50 54)"/><path d="M78 12l3 7.5 7.5 3-7.5 3-3 7.5-3-7.5-7.5-3 7.5-3z" fill="#fff"/><circle cx="20" cy="22" r="3" fill="#fff" opacity="0.9"/><circle cx="86" cy="84" r="2.2" fill="#fff" opacity="0.8"/></svg>`;
+  const { x } = starAt(0);
+  const star = (name: string, shown: boolean) => `<g transform="translate(${x} 0)"${shown ? '' : ' opacity="0"'} class="${name}">${logoStar()}</g>`;
+  return `<svg class="${className} pk-logo" xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO.viewBox}" width="1em" height="1em" aria-hidden="true" focusable="false">${logoShapes('pk-logo-planet', star('pk-logo-far', false), star('pk-logo-near', true))}</svg>`;
 }

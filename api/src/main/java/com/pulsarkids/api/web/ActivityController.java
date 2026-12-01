@@ -14,6 +14,8 @@ import com.pulsarkids.api.service.GameSessionService;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.service.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  *   POST /api/child/locked-game  { childId?, gameId }   a game closed in the plan was touched
  *   POST /api/child/quality      { childId?, gameId, atOnce, firstMistakes, repeatMistakes }   tasks of one go of a game
+ *   POST /api/child/facts        { childId?, gameId, facts: [id] }   the facts told in one go of a game (`core/FactBook`)
  *   GET  /api/parent/quality?childId=…  → { rows: [{ game, week, atOnce, firstMistakes, repeatMistakes }] }
  *                                a parent's session; 403 `plan_required` where the plan shows no progress
  */
@@ -36,6 +39,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class ActivityController extends ApiController {
   /** No go of a game has more tasks than this. */
   private static final int MOST = 200;
+  /** Nor does one go tell more facts. */
+  private static final int MOST_FACTS = 50;
 
   private final ActivityService activity;
   private final GameSessionService games;
@@ -74,6 +79,18 @@ public class ActivityController extends ApiController {
     schema.ensure();
     String child = childOf(user, Json.text(Json.at(body, Fields.CHILD_ID)));
     activity.played((int) user.id(), child, gameOf(body), count(body, Fields.AT_ONCE), count(body, Fields.FIRST_MISTAKES), count(body, Fields.REPEAT_MISTAKES));
+    return ok(Fields.OK, true);
+  }
+
+  @PostMapping(Routes.CHILD_FACTS)
+  public ResponseEntity<Object> told(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+    Auth.User user = Requests.requireUser(request);
+    schema.ensure();
+    JsonNode ids = Json.at(body, Fields.FACTS);
+    if (ids == null || !ids.isArray() || ids.size() > MOST_FACTS) throw new HttpError(ApiError.INVALID_REQUEST);
+    List<String> told = new ArrayList<>();
+    for (JsonNode id : ids) if (id.isTextual()) told.add(id.textValue());
+    activity.told((int) user.id(), childOf(user, Json.text(Json.at(body, Fields.CHILD_ID))), gameOf(body), told);
     return ok(Fields.OK, true);
   }
 
