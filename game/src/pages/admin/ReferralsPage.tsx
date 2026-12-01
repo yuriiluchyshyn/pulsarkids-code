@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { referralApi, type AdminReferral, type ReferralChannel, type ReferralStatus } from '@/core/account/api/client';
+import { referralApi, type AdminReferral, type ReferralStatus } from '@/core/account/api/client';
 import { PLANET_IDS } from '@/core/child/world/planetWorlds';
 import { giftsOf } from '@/core/child/world/friendGifts';
 import WORLD from '@/locales/app/uk/world.json';
@@ -8,7 +8,7 @@ import { SortTable, type Column } from './Table';
 import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 
-const CHANNEL: Record<ReferralChannel, string> = { email: '✉️ Email', sms_native: '📱 SMS (з телефона батьків)', copy_link: '📋 Копія', messenger_share: '💬 Месенджер', qr: '📷 QR' };
+const CHANNEL: Record<AdminReferral['channel'], string> = { email: '✉️ Email', sms_native: '📱 SMS (з телефона батьків)', copy_link: '📋 Копія', messenger_share: '💬 Месенджер', qr: '📷 QR' };
 const STATUS: Record<ReferralStatus, string> = { sent: '📤 надіслано', clicked: '👀 відкрито посилання', completed: '🎁 чекає розпакування', claimed: '✅ відкрито', expired: '⌛ анульовано' };
 
 /**

@@ -47,6 +47,7 @@ import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
 import { FirstChildWizard } from './FirstChildWizard';
 import { MailConsentBar } from './MailConsentBar';
+import { NoticeBar } from './NoticeBar';
 import { CabinetFooter } from './FamilyData';
 import { AccountSettingsModal } from './AccountSettingsModal';
 import { InfoTip, TitleWithInfo } from '@/components/ui/InfoTip';
@@ -445,6 +446,7 @@ export function ParentDashboard() {
       )}
 
       {/* The game chosen on the site before signing up: open it for the child, or make a profile first. */}
+      <NoticeBar />
       <WantedGameBanner onOpen={openChildGame} />
 
       {/* No child yet: the window that tells how to make one (after the plan, when one must be chosen). */}
@@ -512,16 +514,23 @@ export function ParentDashboard() {
         <div>
         <label className={styles.fieldLabel}>
           {t('parent.profile.pin')} <InfoTip text={t('parent.profile.pinHint')} />
+          <span className={styles.labelNote}> · {profile.clearPin ? t('parent.profile.pinOff') : profile.hasPin ? t('parent.profile.pinSet') : t('parent.profile.pinNone')}</span>
         </label>
         <input
           className={styles.textInput}
           value={profile.pin}
           inputMode="numeric"
           maxLength={4}
-          placeholder={t('parent.profile.pinPlaceholder')}
+          placeholder={profile.hasPin && !profile.clearPin ? t('parent.profile.pinNew') : t('parent.profile.pinPlaceholder')}
+          autoComplete="off"
           onChange={(e) => setProfile({ pin: e.target.value })}
           aria-label={t('parent.profile.pinLabel')}
         />
+        {profile.hasPin && (
+          <button type="button" className={styles.pinClear} onClick={() => setProfile({ pin: '', clearPin: !profile.clearPin })}>
+            {profile.clearPin ? t('parent.profile.pinKeep') : t('parent.profile.pinClear')}
+          </button>
+        )}
         </div>
 
         <div>
@@ -676,7 +685,7 @@ export function ParentDashboard() {
                                 onChange={(e) => setGamesHidden([key], !e.target.checked)}
                                 aria-label={t('parent.games.showLabel', { name: titleFor(sub, settings.country ?? parentCountry) })}
                               />
-                              <GameIcon emoji={sub.icon || group.icon} className={styles.stepIcon} />
+                              <GameIcon emoji={sub.icon || group.icon} flag={sub.group?.icon} className={styles.stepIcon} />
                               <span className={styles.stepTitle}>{titleFor(sub, settings.country ?? parentCountry)}</span>
                             </label>
                             {!isFreePlay(sub) && (

@@ -54,7 +54,6 @@ public class MailOutbox {
   private final SchemaService schema;
   private final TransactionTemplate tx;
   private final MailSender sender;
-  private final com.pulsarkids.api.mail.data.MailSuppressedRepository suppressed;
 
   /** Whether this instance sends (`MAIL_SENDING=on`). */
   public static boolean sendingOn() {
@@ -69,8 +68,18 @@ public class MailOutbox {
     }
   }
 
-  /** A letter waiting to be sent. */
-  public record Letter(MailKind kind, Integer parentId, String to, Lang lang, String subject, String text, String html, String unsubscribeUrl) {}
+  /** A letter waiting to be sent: its own HTML, or — `template` — one of Resend's with these variables (`text` is then for the journal). */
+  public record Letter(MailKind kind, Integer parentId, String to, Lang lang, String subject, String text, String html, String unsubscribeUrl,
+      String template, Map<String, String> variables) {
+    public static Letter ofTemplate(MailKind kind, Integer parentId, String to, Lang lang, String subject, String text, String template, Map<String, String> variables) {
+      return new Letter(kind, parentId, to, lang, subject, text, null, null, template, variables);
+    }
+  }
+
+  /** Where a letter of a template keeps it in the row: `body_html` is then this JSON, for the kinds of `TEMPLATED`. */
+  private static final String TEMPLATE = "template";
+  private static final String VARIABLES = "variables";
+  private static final java.util.Set<MailKind> TEMPLATED = java.util.EnumSet.of(MailKind.INACTIVE, MailKind.NOTICE);
 
   /** Puts a letter into the outbox; it leaves with the next pass of the dispatcher. */
   public MailLetter queue(Letter letter) {
@@ -82,7 +91,7 @@ public class MailOutbox {
     row.setLang(letter.lang().wire());
     row.setSubject(letter.subject());
     row.setBodyText(letter.text());
-    row.setBodyHtml(letter.html());
+    row.setBodyHtml(letter.template() == null ? letter.html() : Json.write(Json.map(TEMPLATE, letter.template(), VARIABLES, letter.variables())));
     row.setUnsubscribeUrl(letter.unsubscribeUrl());
     row.setStatus(MailStatus.PENDING.wire());
     row.setDueAt(Instant.now());
@@ -92,14 +101,15 @@ public class MailOutbox {
   /** Whether the account still wants this kind of letter (and exists, and is not switched off). */
   private boolean stillWanted(MailLetter letter) {
     MailKind kind = Wire.of(MailKind.class, letter.getKind());
-    if (kind == MailKind.REFERRAL) return !suppressed.existsById(letter.getToEmail().toLowerCase(java.util.Locale.ROOT));
+    // Invitations are no longer mailed: one still waiting does not leave.
+    if (kind == MailKind.REFERRAL) return false;
     if (kind == null || kind == MailKind.PREVIEW || letter.getParentId() == null) return true;
     Parent parent = parents.findById(letter.getParentId()).orElse(null);
     if (parent == null || parent.isDisabled()) return false;
     return switch (kind) {
       case DIGEST -> parent.isDigestEmails();
       case MARKETING -> parent.isMarketingEmails();
-      case OFFERS -> parent.isOfferEmails();
+      case OFFERS, ENGAGEMENT_0, ENGAGEMENT_1, ENGAGEMENT_3, ENGAGEMENT_7 -> parent.isOfferEmails();
       case LOCKED_GAMES -> parent.isBlurredGameEmails();
       default -> true;
     };
@@ -134,7 +144,8 @@ public class MailOutbox {
       }
       try {
         MailKind kind = Wire.of(MailKind.class, letter.getKind());
-        sender.send(new MailSender.Outgoing(kind == null ? MailKind.DIGEST : kind, Mail.familyFrom(), letter.getToEmail(), null, letter.getSubject(),
+        if (TEMPLATED.contains(kind)) sendTemplate(kind, letter);
+        else sender.send(new MailSender.Outgoing(kind == null ? MailKind.DIGEST : kind, Mail.familyFrom(), letter.getToEmail(), null, letter.getSubject(),
             letter.getBodyText(), letter.getBodyHtml(), null, List.of(), headersOf(letter)));
         letter.setStatus(MailStatus.SENT.wire());
         letter.setSentAt(Instant.now());
@@ -156,6 +167,13 @@ public class MailOutbox {
       tx.execute((status) -> letters.save(letter));
     }
     return sent;
+  }
+
+  private void sendTemplate(MailKind kind, MailLetter letter) {
+    com.fasterxml.jackson.databind.JsonNode made = Json.parse(letter.getBodyHtml());
+    Map<String, String> variables = new LinkedHashMap<>();
+    made.path(VARIABLES).properties().forEach((v) -> variables.put(v.getKey(), v.getValue().asText()));
+    sender.sendTemplate(kind, letter.getToEmail(), made.path(TEMPLATE).asText(), variables, letter.getSubject(), letter.getBodyText(), headersOf(letter), null);
   }
 
   /** A failed (or skipped) letter goes back into the queue. */

@@ -198,14 +198,10 @@
   gap: 8px;
 }
 
-.note,
-.ok {
+.note {
   margin: 0;
   text-align: center;
   font-weight: 700;
-}
-
-.note {
   color: var(--text-soft);
 }
 

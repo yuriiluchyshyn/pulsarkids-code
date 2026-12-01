@@ -60,6 +60,16 @@ export class ApiError extends Error {
   }
 }
 
+/** A profile of the family, as «Хто грає?» shows it. */
+export interface Player {
+  id: string;
+  name: string;
+  nickname: string;
+  gender: 'boy' | 'girl';
+  themeId: string | null;
+  hasPin: boolean;
+}
+
 /** Whose quick access, on which device: a child's game (a parent's session names the child) or the parents' cabinet. */
 export interface QuickAccessTarget {
   device: string;
@@ -244,6 +254,20 @@ export const api = {
       method: 'POST',
       token,
       body: { childId },
+    });
+  },
+
+  /** «Хто грає?»: the family's profiles. */
+  players(token: string) {
+    return request<{ players: Player[] }>('/api/auth/child-login/players', { token });
+  },
+
+  /** A profile tapped on «Хто грає?», with its code (`''` — it has none): a session of that child. */
+  playAs(token: string, childId: string, pin: string) {
+    return request<{ token: string; childId: string; user: AuthUser }>('/api/auth/child-login', {
+      method: 'POST',
+      token,
+      body: { childId, pin },
     });
   },
 
@@ -1178,6 +1202,8 @@ export interface MailSwitches {
   timeZone: string | null;
   /** A new family that has not said yet whether it wants tips and offers. */
   askOffers: boolean;
+  /** The family's country needs no consent first: it is told of the letters and may leave them. */
+  offersByDefault: boolean;
 }
 
 /** Who asks for the switches: a session, or the token of a letter's «unsubscribe» link. */
@@ -1204,7 +1230,7 @@ export const mailApi = {
 
 export type MailKind =
   | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'locked_games' | 'offers' | 'marketing' | 'referral'
-  | 'withdrawal' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
+  | 'withdrawal' | 'inactive' | 'notice' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
 export type MailStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'received';
 
 export interface AdminMailLetter {
@@ -1314,6 +1340,87 @@ export interface MailLetter {
   createdAt: string;
 }
 
+export type NoticeKind = 'terms' | 'price' | 'privacy';
+type NoticeTexts = Record<'uk' | 'en' | 'pl', string>;
+
+/** A change told to the families, as the owner sees it; `sentAt` null — a draft. */
+export interface Notice {
+  id: string;
+  kind: NoticeKind;
+  plan: 'basic' | 'family' | null;
+  effective: string;
+  text: NoticeTexts;
+  preview: NoticeTexts;
+  createdAt: string;
+  sentAt: string | null;
+  total: number;
+  out: number;
+  failed: number;
+  read: number;
+}
+
+export interface NoticeRow {
+  parentId: number;
+  letter: number | null;
+  address: string | null;
+  status: MailStatus | null;
+  error: string | null;
+  sentAt: string | null;
+  readAt: string | null;
+}
+
+/** A change the cabinet's bar tells of. */
+export interface FamilyNotice {
+  id: string;
+  subject: string;
+  text: string;
+  right: string;
+  url: string;
+}
+
+export type InactiveStatus = 'warn' | 'queued' | 'warned' | 'delete' | 'undelivered';
+
+export interface InactiveAccounts {
+  enabled: boolean;
+  since: string | null;
+  /** `kept` — not on the free plan (or the plan was not read): never deleted. */
+  rows: { parentId: number; address: string; status: InactiveStatus; lastAt: string; sentAt: string | null; dueAt: string | null; kept: boolean }[];
+}
+
+/** Changes of the terms, prices and the policy told to the families, and the accounts nobody opens. */
+export const noticesApi = {
+  unread(token: string) {
+    return request<{ notices: FamilyNotice[] }>('/api/notices', { token });
+  },
+  read(token: string, id: string) {
+    return request<{ ok: true }>('/api/notices', { method: 'POST', token, body: { id } });
+  },
+  list(adminKey: string) {
+    return request<{ notices: Notice[] }>('/api/admin/notices', { adminKey });
+  },
+  told(adminKey: string, id: string) {
+    return request<{ rows: NoticeRow[] }>(`/api/admin/notices?id=${encodeURIComponent(id)}`, { adminKey });
+  },
+  create(adminKey: string, draft: { kind: NoticeKind; plan?: 'basic' | 'family'; effective: string; text: NoticeTexts }) {
+    return request<Notice>('/api/admin/notices', { method: 'POST', adminKey, body: draft });
+  },
+  send(adminKey: string, id: string) {
+    return request<Notice>('/api/admin/notices', { method: 'PUT', adminKey, body: { id } });
+  },
+  drop(adminKey: string, id: string) {
+    return request<{ ok: true }>(`/api/admin/notices?id=${encodeURIComponent(id)}`, { method: 'DELETE', adminKey });
+  },
+  inactive(adminKey: string) {
+    return request<InactiveAccounts>('/api/admin/inactive', { adminKey });
+  },
+  setInactive(adminKey: string, enabled: boolean) {
+    return request<InactiveAccounts>('/api/admin/inactive', { method: 'PUT', adminKey, body: { enabled } });
+  },
+  warnAgain(adminKey: string, parentId: number) {
+    return request<InactiveAccounts>('/api/admin/inactive', { method: 'POST', adminKey, body: { parentId } });
+  },
+};
+
 export const adminMailApi = {
   overview(adminKey: string) {
     return request<AdminMailOverview>('/api/admin/mail', { adminKey });
@@ -1383,7 +1490,7 @@ export const promoApi = {
 // «Подарунки друзів» (backend `referral/`)
 // ---------------------------------------------------------------------------
 
-export type ReferralChannel = 'email' | 'sms_native' | 'copy_link' | 'messenger_share' | 'qr';
+export type ReferralChannel = 'sms_native' | 'copy_link' | 'messenger_share' | 'qr';
 export type ReferralStatus = 'sent' | 'clicked' | 'completed' | 'claimed' | 'expired';
 
 /** A gift that is not locked: an invitation on its way, ready to open, or standing on the planet. */
@@ -1405,7 +1512,8 @@ export interface AdminReferral {
   planet: number;
   slot: number;
   rewardType: string;
-  channel: ReferralChannel;
+  /** `email` — an invitation made before 2026-12-02. */
+  channel: ReferralChannel | 'email';
   recipientName: string | null;
   recipientEmail: string | null;
   locale: string;
@@ -1420,7 +1528,7 @@ export const referralApi = {
   gifts(token: string, childId: string) {
     return request<{ gifts: GiftView[] }>(`/api/v1/play/referrals?childId=${encodeURIComponent(childId)}`, { token });
   },
-  send(token: string, body: { childId: string; planet: number; slot: number; channel: ReferralChannel; recipientName?: string; recipientCall?: string; recipientEmail?: string; giftName: string; lang: string }) {
+  send(token: string, body: { childId: string; planet: number; slot: number; channel: ReferralChannel; recipientName?: string; lang: string }) {
     return request<{ token: string; url: string }>('/api/v1/play/referrals/send', { method: 'POST', token, body });
   },
   claim(token: string, childId: string, planet: number, slot: number) {

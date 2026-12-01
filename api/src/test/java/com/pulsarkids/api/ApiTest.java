@@ -250,7 +250,7 @@ class ApiTest {
     assertEquals("pl", state.get("parentLang").asText());
     JsonNode marko = state.at("/children/0");
     assertEquals(
-        json("{'name':'Марко','nickname':'marko_speed','pin':'1234','email':'','password':'','birthYear':2019,'gender':'boy'}"),
+        json("{'name':'Марко','nickname':'marko_speed','hasPin':true,'email':'','password':'','birthYear':2019,'gender':'boy'}"),
         marko.get("profile"));
     assertEquals("lego", marko.get("themeId").asText());
     assertEquals(12, marko.get("artifacts").asInt());
@@ -273,7 +273,7 @@ class ApiTest {
     assertEquals(json("{'minutesUsedToday':0,'sessionElapsedMs':0,'sessionStartedAt':null,'cooldownUntil':null,'restedMs':0,'lastSessionEndedAt':null}"), marko.get("screenTime"));
 
     JsonNode olia = state.at("/children/1");
-    assertEquals(json("{'name':'Оля','nickname':'','pin':'','email':'','password':'','gender':'girl'}"), olia.get("profile"));
+    assertEquals(json("{'name':'Оля','nickname':'','hasPin':false,'email':'','password':'','gender':'girl'}"), olia.get("profile"));
     assertTrue(olia.get("themeId").isNull());
     assertFalse(olia.get("settings").has("currencyChosen"));
     assertEquals(json("{'sessionDurationMinutes':15,'cooldownMinutes':45,'maxDailyMinutes':60}"), olia.at("/settings/timeControl"));
@@ -309,9 +309,9 @@ class ApiTest {
     assertEquals(parentId, in.body().at("/user/id").asLong());
     childToken = in.text("token");
 
-    // The parent opens a child's game without the PIN; a child's token cannot, nor can another account.
+    // The parent opens a child's game without the PIN, and no other account does.
     assertEquals("kid-2", asParent("POST", "/api/auth/child-login", Map.of("childId", "kid-2")).text("childId"));
-    assertEquals(401, call("POST", "/api/auth/child-login", Map.of("childId", "kid-2"), "Authorization", "Bearer " + childToken).status());
+    assertEquals(401, call("POST", "/api/auth/child-login", Map.of("childId", "kid-2")).status());
     assertEquals(404, call("POST", "/api/auth/child-login", Map.of("childId", "kid-2"), "Authorization", "Bearer " + other).status());
   }
 
@@ -365,7 +365,8 @@ class ApiTest {
     // …and the child is where it was, with its name, its PIN and its progress.
     JsonNode marko = asParent("GET", "/api/state", null).body().at("/state/children/0");
     assertEquals("Марко", marko.at("/profile/name").asText());
-    assertEquals("1234", marko.at("/profile/pin").asText());
+    assertTrue(marko.at("/profile/hasPin").asBoolean());
+    assertFalse(marko.get("profile").has("pin"));
     assertEquals(json("{'math:add':4,'math:add#plays':7}"), marko.get("progress"));
     assertEquals(401, call("POST", "/api/auth/child-login", Map.of("identifier", "marko_speed", "pin", "0000")).status());
     assertEquals(200, call("POST", "/api/auth/child-login", Map.of("identifier", "marko_speed", "pin", "1234")).status());
@@ -962,7 +963,7 @@ class ApiTest {
     JsonNode switches = call("GET", "/api/mail/subscriptions", null, auth).body();
     // Whether tips and offers are still to be asked about depends on the account's day (`Engagement.ASKED_SINCE`).
     ((com.fasterxml.jackson.databind.node.ObjectNode) switches).remove("askOffers");
-    assertEquals(json("{'email':'digest@example.com','digest':true,'marketing':true,'offers':true,'lockedGames':true,'timeZone':null}"), switches);
+    assertEquals(json("{'email':'digest@example.com','digest':true,'marketing':true,'offers':true,'lockedGames':true,'timeZone':null,'offersByDefault':false}"), switches, "an unknown country is asked first");
     JsonNode set = call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Europe/Kyiv", "marketing", false), auth).body();
     assertEquals("Europe/Kyiv", set.get("timeZone").asText());
     assertFalse(set.get("marketing").asBoolean());
@@ -1312,20 +1313,13 @@ class ApiTest {
     assertEquals(0, call("GET", "/api/v1/play/referrals?childId=vasyl", null, auth).body().get("gifts").size(), "every gift locked");
     assertEquals("child_not_found", call("GET", "/api/v1/play/referrals?childId=somebody-else", null, auth).text("error"));
     assertEquals("invalid_referral", call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 9, "slot", 1, "channel", "copy_link"), auth).text("error"));
-    assertEquals("invalid_referral", call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 1, "slot", 2, "channel", "email", "recipientEmail", "nope"), auth).text("error"));
+    assertEquals("invalid_referral", call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 1, "slot", 2, "channel", "email", "recipientEmail", "friend@example.com"), auth).text("error"));
 
-    // By email: the letter waits in the outbox, written in the child's language, with a way out for a family that is no client.
-    Answer byMail = call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 1, "slot", 2, "channel", "email", "recipientName", "Степанко",
-        "recipientCall", "Степанку", "recipientEmail", "Friend@Example.com", "giftName", "Вітрова арфа", "lang", "uk"), auth);
-    assertEquals(200, byMail.status(), byMail.body().toString());
-    String first = byMail.text("token");
-    assertTrue(byMail.text("url").endsWith("/parent-login?ref=" + first));
-    outbox.dispatch(java.time.Instant.now());
-    JsonNode invitation = mailed.stream().filter((m) -> m.at("/to/0").asText().equals("friend@example.com")).findFirst().orElseThrow();
-    assertEquals("🚀 Василько запрошує вас у Pulsar Kids — допоможіть відкрити «Вітрова арфа»!", invitation.get("subject").asText());
-    assertTrue(invitation.get("text").asText().contains("ref=" + first));
-    assertTrue(invitation.get("text").asText().contains("Привіт, Степанку!"));
-    assertTrue(invitation.at("/headers/List-Unsubscribe").asText().contains("?e=friend%40example.com&s="));
+    // The link is made here and sent from the family's own device; by email nothing is sent and no address is taken.
+    Answer shared = call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 1, "slot", 2, "channel", "messenger_share", "recipientName", "Степанко", "lang", "uk"), auth);
+    assertEquals(200, shared.status(), shared.body().toString());
+    String first = shared.text("token");
+    assertTrue(shared.text("url").endsWith("/parent-login?ref=" + first));
     assertEquals(json("[{'planet':1,'slot':2,'state':'invite_sent','recipientName':'Степанко'}]"), call("GET", "/api/v1/play/referrals?childId=vasyl", null, auth).body().get("gifts"));
 
     // «Надіслати ще раз»: a new link; the old one no longer counts (signing up by it is still allowed).
@@ -1355,18 +1349,9 @@ class ApiTest {
     assertEquals("stepan-tato@example.com", admin.at("/referrals/0/invitedEmail").asText());
     assertEquals("vasyl-mama@example.com", admin.at("/referrals/0/inviterEmail").asText());
 
-    // The friend asks for no more letters: the next invitation to that address is not mailed.
+    // An invitation mailed before still lets its reader ask for no more letters.
     String stop = com.pulsarkids.api.mail.core.MailTokens.signAddress("friend@example.com");
     assertEquals(401, call("POST", "/api/mail/unsubscribe?e=friend%40example.com&s=AAAA", "").status());
     assertTrue(call("POST", "/api/mail/unsubscribe?e=friend%40example.com&s=" + java.net.URLEncoder.encode(stop, StandardCharsets.UTF_8), "").body().get("stopped").asBoolean());
-    long before = mailedOrQueuedAll("friend@example.com");
-    call("POST", "/api/v1/play/referrals/send", Map.of("childId", "vasyl", "planet", 2, "slot", 1, "channel", "email", "recipientEmail", "friend@example.com", "giftName", "x", "lang", "uk"), auth);
-    assertEquals(before, mailedOrQueuedAll("friend@example.com"));
-  }
-
-  private long mailedOrQueuedAll(String to) throws Exception {
-    long n = 0;
-    for (JsonNode l : asAdmin("GET", "/api/admin/mail", null).body().get("letters")) if (l.get("to").asText().equals(to)) n++;
-    return n;
   }
 }

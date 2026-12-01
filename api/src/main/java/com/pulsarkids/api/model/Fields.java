@@ -266,6 +266,11 @@ public final class Fields {
   public static final String PERIOD = "period";
   public static final String PERIOD_END = "periodEnd";
   public static final String PIN = "pin";
+  public static final String PLAYERS = "players";
+  /** A profile has a PIN (the PIN itself is never sent). */
+  public static final String HAS_PIN = "hasPin";
+  /** The parent takes the PIN off. */
+  public static final String CLEAR_PIN = "clearPin";
   public static final String PLAN = "plan";
   public static final String POSTAL_CODE = "postalCode";
   public static final String PLANS = "plans";

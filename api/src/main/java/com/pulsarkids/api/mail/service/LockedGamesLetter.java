@@ -37,7 +37,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 @RequiredArgsConstructor
 public class LockedGamesLetter {
-  /** The template's alias in Resend, by language (`scripts/resend/locked-games.<lang>.html`). */
+  /** The template's alias in Resend, by language (`templates/resend/locked-games.<lang>.html`). */
   private static final String TEMPLATE = "locked-games-";
 
   private final LockedInterestRepository interest;

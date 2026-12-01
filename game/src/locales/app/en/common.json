@@ -96,6 +96,8 @@
     "today": "Who’s playing today?",
     "hello": "Hi, {name}!",
     "enterCode": "Type your code",
+    "failed": "That did not work. Try again.",
+    "done": "Done",
     "erase": "Delete"
   },
   "page": {
@@ -258,14 +260,14 @@
   "drawer": {
     "label": "Profile and treasure box",
     "inVault": "in the treasure box",
-    "goals": "🎯 Goals",
+    "goals": "Goals",
     "goalReached": "Goal: {goal}. Reached! You have collected {amount}.",
     "goalPending": "Goal: {goal}. Not reached yet. Still to collect: {amount}.",
     "familyGoal": "family goal",
     "familyGoalTitle": "Family goal",
     "goalLeft": "{left} {emoji} to go ({have} / {need})",
-    "theme": "🎨 Theme",
-    "sound": "🔈 Sound",
+    "theme": "Theme",
+    "sound": "Sound",
     "muted": "Sound is off",
     "mute": "Turn all sound off",
     "voiceOff": "Turn the voice off",
@@ -857,7 +859,7 @@
         "step3": "Under “🎙️ Microphone” tap “Allowed” and save.",
         "step4": "Come back to the game — when the phone asks for the microphone, allow it."
       },
-      "privacy": "The recording is sent only to check the pronunciation and deleted at once — it is never stored.",
+      "privacy": "The recording is sent only to check the pronunciation (to Google Speech-to-Text, without the child’s name) and is never stored.",
       "back": "Got it"
     }
   },
@@ -875,16 +877,12 @@
     "parent": {
       "lead": "Send a friend an invitation — and “{gift}” opens as soon as their family signs up for Pulsar Kids. Not sure how? Ask mum or dad to help.",
       "name": "Your friend’s name (you can skip it)",
-      "email": "Email of your friend or their parents",
-      "send": "Send the invitation",
-      "sent": "The invitation is on its way! ✈️",
       "how": "Choose how to send the invitation:",
       "copy": "📋 Copy",
       "copied": "✓ Copied",
       "share": "💬 Share",
       "sms": "📱 Send an SMS",
       "qr": "📷 QR code",
-      "mail": "✉️ Email",
       "qrHint": "Point a phone camera at the code",
       "failed": "That did not work. Try again.",
       "back": "Back"

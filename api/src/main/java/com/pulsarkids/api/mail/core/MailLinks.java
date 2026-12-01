@@ -34,16 +34,6 @@ public final class MailLinks {
     return com.pulsarkids.api.core.Portals.api() + MailRoutes.UNSUBSCRIBE + "?" + MailFields.TOKEN + "=" + q(MailTokens.sign(parentId)) + "&" + MailFields.KIND + "=" + kind.wire();
   }
 
-  /** The page that stops our letters to an address that is no account (`/parent/mail?e=…&s=…`). */
-  public static String stopFor(String address) {
-    return parents() + MailRoutes.PAGE + "?" + MailFields.ADDRESS_PARAM + "=" + q(address) + "&" + MailFields.SIGNATURE + "=" + q(MailTokens.signAddress(address));
-  }
-
-  /** The one-click stop of a letter to such an address (RFC 8058). */
-  public static String oneClickStop(String address) {
-    return com.pulsarkids.api.core.Portals.api() + MailRoutes.UNSUBSCRIBE + "?" + MailFields.ADDRESS_PARAM + "=" + q(address) + "&" + MailFields.SIGNATURE + "=" + q(MailTokens.signAddress(address));
-  }
-
   /** The parents' sign-in with an invitation in it. */
   public static String invite(String token) {
     return parents() + "/parent-login?" + MailFields.REF + "=" + q(token);

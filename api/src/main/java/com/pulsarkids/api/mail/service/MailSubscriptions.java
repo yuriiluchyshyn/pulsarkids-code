@@ -6,6 +6,7 @@ import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
+import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.service.SchemaService;
 import java.time.Duration;
@@ -43,7 +44,8 @@ public class MailSubscriptions {
         MailFields.OFFERS, parent.isOfferEmails(),
         MailFields.LOCKED_GAMES, parent.isBlurredGameEmails(),
         MailFields.TIME_ZONE, parent.getTimeZone(),
-        MailFields.ASK_OFFERS, parent.isOfferEmails() && parent.getOfferConsentAt() == null && !EngagementService.accountOf(parent).existing());
+        MailFields.ASK_OFFERS, parent.isOfferEmails() && parent.getOfferConsentAt() == null && !EngagementService.accountOf(parent).existing(),
+        MailFields.OFFERS_BY_DEFAULT, !Engagement.consentNeeded(parent.getCountry()));
   }
 
   /** The switches of an account; null when there is no such account. */
@@ -103,10 +105,5 @@ public class MailSubscriptions {
     tx.executeWithoutResult((status) -> {
       if (!suppressed.existsById(clean)) suppressed.save(new com.pulsarkids.api.mail.data.MailSuppressed(clean));
     });
-  }
-
-  public boolean isSuppressed(String address) {
-    schema.ensure();
-    return Boolean.TRUE.equals(tx.execute((status) -> suppressed.existsById(address.strip().toLowerCase(java.util.Locale.ROOT))));
   }
 }

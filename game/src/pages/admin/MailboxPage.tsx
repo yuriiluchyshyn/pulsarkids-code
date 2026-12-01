@@ -4,6 +4,7 @@ import { adminMailApi, type MailLetter, type MailLogPage } from '@/core/account/
 import { Spinner } from '@/components/ui/Spinner';
 import { MAIL_KIND } from './mailKinds';
 import { MailingsPage } from './MailingsPage';
+import { NoticesPage } from './NoticesPage';
 import { Pages } from './Pages';
 import { MailOutboxPage } from './MailOutboxPage';
 import { errorText, formatMoment } from './shared';
@@ -226,6 +227,7 @@ export function MailboxPage({ adminKey }: { adminKey: string }) {
     <Routes>
       <Route index element={<Letters adminKey={adminKey} />} />
       <Route path="mailings" element={<MailingsPage adminKey={adminKey} />} />
+      <Route path="notices" element={<NoticesPage adminKey={adminKey} />} />
       <Route path="outbox" element={<MailOutboxPage adminKey={adminKey} />} />
     </Routes>
   );

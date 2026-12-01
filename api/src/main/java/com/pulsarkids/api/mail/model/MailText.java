@@ -40,15 +40,16 @@ public enum MailText {
   ENGAGEMENT_7_BODY("mail.engagement.7.body"),
   FOOTER_UNSUBSCRIBE("mail.footer.unsubscribe"),
   PREVIEW_PREFIX("mail.preview.prefix"),
-  REFERRAL_SUBJECT("mail.referral.subject"),
-  REFERRAL_TITLE("mail.referral.title"),
-  REFERRAL_HELLO("mail.referral.hello"),
-  REFERRAL_HELLO_NAMED("mail.referral.helloNamed"),
-  REFERRAL_BODY("mail.referral.body"),
-  REFERRAL_HOW("mail.referral.how"),
-  REFERRAL_CTA("mail.referral.cta"),
-  REFERRAL_WHY("mail.referral.why"),
-  REFERRAL_STOP("mail.referral.stop");
+  INACTIVE_SUBJECT("mail.inactive.subject"),
+  INACTIVE_BODY("mail.inactive.body"),
+  INACTIVE_KEEP("mail.inactive.keep"),
+  NOTICE_SUBJECT_TERMS("mail.notice.subject.terms"),
+  NOTICE_SUBJECT_PRICE("mail.notice.subject.price"),
+  NOTICE_SUBJECT_PRIVACY("mail.notice.subject.privacy"),
+  NOTICE_RIGHT_TERMS("mail.notice.right.terms"),
+  NOTICE_RIGHT_PRICE("mail.notice.right.price"),
+  NOTICE_RIGHT_PRIVACY("mail.notice.right.privacy"),
+  NOTICE_FROM("mail.notice.from");
 
   private final String key;
 }

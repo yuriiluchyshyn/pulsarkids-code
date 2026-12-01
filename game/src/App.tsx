@@ -81,7 +81,9 @@ function GameBusy({ taken }: { taken: boolean }) {
   const t = useT();
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
-  const several = useGameStore((s) => s.children.length > 1);
+  // A child's session holds its own profile only: «Хто грає?» itself shows whether there are others.
+  const own = useAuthStore((s) => s.childId !== null);
+  const several = useGameStore((s) => s.children.length > 1) || own;
   return (
     <SpaceScreen>
       <span className="emoji" style={{ fontSize: '3rem' }} aria-hidden>

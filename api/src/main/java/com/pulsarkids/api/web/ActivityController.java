@@ -44,7 +44,7 @@ public class ActivityController extends ApiController {
 
   private String childOf(Auth.User user, String named) {
     String childId = named == null ? user.childId() : named;
-    if (!games.isOwn((int) user.id(), childId)) throw new HttpError(ApiError.INVALID_CHILD_PROFILE_ID);
+    if (!games.mayPlay(user, childId)) throw new HttpError(ApiError.INVALID_CHILD_PROFILE_ID);
     return childId;
   }
 

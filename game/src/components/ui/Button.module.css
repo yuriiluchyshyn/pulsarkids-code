@@ -67,6 +67,7 @@
 }
 
 .icon {
+  display: inline-flex;
   font-size: 1.4em;
 }
 

@@ -22,6 +22,8 @@ import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { endDemo, goCreateAccount, useDemo } from '@/core/app/demo';
 import styles from './ChildDrawer.module.css';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
+import { IconTitle } from '@/components/ui/IconTitle';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
 
 
@@ -153,7 +155,9 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
             </div>
 
             {/* ---- Goals — below ---- */}
-            <h3 className={styles.sectionTitle}>{t('drawer.goals')}</h3>
+            <h3 className={styles.sectionTitle}>
+              <IconTitle icon="goals">{t('drawer.goals')}</IconTitle>
+            </h3>
             <div className={styles.goals}>
               {milestones.map((m) => {
                 const reached = artifacts >= m.amount;
@@ -192,19 +196,23 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
               })}
             </div>
 
-            <h3 className={styles.sectionTitle}>{t('drawer.theme')}</h3>
+            <h3 className={styles.sectionTitle}>
+              <IconTitle icon="palette">{t('drawer.theme')}</IconTitle>
+            </h3>
             <ThemeGrid />
 
-            <h3 className={styles.sectionTitle}>{t('drawer.sound')}</h3>
+            <h3 className={styles.sectionTitle}>
+              <IconTitle icon="voice">{t('drawer.sound')}</IconTitle>
+            </h3>
             <div className={styles.sound}>
               <Chip
-                icon={muted ? '🔇' : '🔊'}
+                icon={<FeatureIcon id={muted ? 'voiceOff' : 'voice'} />}
                 label={muted ? t('drawer.muted') : t('drawer.mute')}
                 active={muted}
                 onClick={toggleMute}
               />
               <Chip
-                icon={voiceOn ? '🗣️' : '🤐'}
+                icon={<FeatureIcon id={voiceOn ? 'speech' : 'speechOff'} />}
                 label={voiceOn ? t('drawer.voiceOff') : t('drawer.voiceIsOff')}
                 active={!voiceOn}
                 onClick={() => {
@@ -213,7 +221,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
                 }}
               />
               <Chip
-                icon={ttsButtons ? '🔈' : '📖'}
+                icon={<FeatureIcon id={ttsButtons ? 'tap' : 'book'} />}
                 label={ttsButtons ? t('drawer.hideTts') : t('drawer.ttsHidden')}
                 active={!ttsButtons}
                 onClick={() => updateSettings({ ttsButtons: !ttsButtons })}
@@ -226,11 +234,11 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
                   {t('demo.create')}
                 </Button>
               ) : (
-                <Button block icon="🔄" variant="ghost" onClick={switchPlayer}>
+                <Button block icon={<FeatureIcon id="swap" />} variant="ghost" onClick={switchPlayer}>
                   {t('drawer.switchPlayer')}
                 </Button>
               )}
-              <Button block icon="🚪" variant="ghost" onClick={doLogout}>
+              <Button block icon={<FeatureIcon id="door" />} variant="ghost" onClick={doLogout}>
                 {demo ? t('demo.leave') : t('common.logout')}
               </Button>
             </div>

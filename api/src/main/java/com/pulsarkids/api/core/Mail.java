@@ -147,7 +147,7 @@ public final class Mail {
 
   /**
    * Send one email made of a template kept in Resend (`template`: its alias, `variables`: what fills it; the subject and
-   * the text are the template's). Templates live in `scripts/resend/` and are put into Resend by
+   * the text are the template's). Templates live in `templates/resend/` and are put into Resend by
    * `scripts/resend-templates.mjs`. Answers Resend's id of the letter.
    */
   public static String sendTemplate(String from, String to, String template, Map<String, String> variables, Map<String, String> headers, String subject, java.time.Instant at) {

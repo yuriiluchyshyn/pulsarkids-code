@@ -21,6 +21,7 @@ public final class Routes {
   /** Deleting an account step by step: GET ?id= — the steps and what each still has; POST { parentId, step, force? } — one step taken. */
   public static final String ADMIN_ERASURE = "/api/admin/erasure";
   public static final String AUTH_CHILD_LOGIN = "/api/auth/child-login";
+  public static final String PLAYERS = "/players";
   public static final String AUTH_LOGIN = "/api/auth/login";
   public static final String BILLING_CHECKOUT = "/api/billing/checkout";
   /** Under `BILLING_CHECKOUT`: the consent given in its payment form. */

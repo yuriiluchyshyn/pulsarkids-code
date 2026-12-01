@@ -79,7 +79,7 @@ public class StateController extends ApiController {
     long version = accounts.stateVersion((int) user.id());
     // `features` tells the client what the account has switched on — never
     // the credentials themselves — and whether the paid mode is on (off: the game shows nothing of paying).
-    return ok(Fields.STATE, accounts.getState((int) user.id(), ScreenTime.clampTzOffset(Json.number(tzOffsetMin))),
+    return ok(Fields.STATE, accounts.getState((int) user.id(), ScreenTime.clampTzOffset(Json.number(tzOffsetMin)), user.childId()),
         Fields.FEATURES, features((int) user.id()),
         // The plan's room for children, and whether the children are paused for want of it.
         Fields.LIMITS, subscriptions.limitsOf((int) user.id()),
@@ -97,11 +97,13 @@ public class StateController extends ApiController {
     if (user.childId() != null && subscriptions.overLimit((int) user.id())) throw new HttpError(ApiError.CHILDREN_BLOCKED);
     accounts.markSeen((int) user.id());
     String scope = Json.text(Json.at(body, Fields.SCOPE));
+    // A child's session writes its own game and nothing of the family.
+    if (user.childId() != null && !SCOPE_GAME.equals(scope)) throw new HttpError(ApiError.PARENT_ONLY);
     if (SCOPE_GAME.equals(scope)) {
       // The game of one child, from the tab that holds it — another tab's save of that child's play is refused.
       String childId = Json.text(Json.at(body, Fields.CHILD_ID));
       String sessionId = Json.text(Json.at(body, Fields.SESSION_ID));
-      if (childId == null || sessionId == null || !games.isOwn((int) user.id(), childId)) throw new HttpError(ApiError.INVALID_REQUEST);
+      if (childId == null || sessionId == null || !games.mayPlay(user, childId)) throw new HttpError(ApiError.INVALID_REQUEST);
       if (!games.claim(childId, sessionId)) throw new HttpError(ApiError.GAME_BUSY);
       accounts.saveGame((int) user.id(), childId, state);
       return ok(Fields.OK, true, Fields.UPDATED_AT, Json.iso(java.time.Instant.now()));

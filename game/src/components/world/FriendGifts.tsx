@@ -23,13 +23,13 @@ import styles from './FriendGifts.module.css';
 
 const BADGE: Record<GiftState, ReactNode> = { locked: <><FeatureIcon id="lock" />✨</>, invite_sent: '🕊️✉️', ready: '🎁✨', placed: '' };
 
-/** The ways of sending, in the order the owner set (2026-11-21): the share sheet, SMS, a QR code, email, copy. */
-type Way = 'share' | 'sms' | 'qr' | 'mail' | 'copy';
+/** The ways of sending, in this order: the share sheet, SMS, a QR code, copy. All are the family's own device's: no friend's address is typed in or sent to the server. */
+type Way = 'share' | 'sms' | 'qr' | 'copy';
 
 /**
  * The step of sending. The friend's name stands on top, always: every way greets the friend by it, called in the
  * vocative of the child's language («Привіт, Якове!», `Language.vocative`). Below it, the ways to send; a tap on one
- * either does it at once (the share sheet, SMS, copy) or opens what it needs (the email field, the QR code).
+ * either does it at once (the share sheet, SMS, copy) or opens what it needs (the QR code).
  * A child who can (an eight-year-old with a phone of their own) sends it alone; one who cannot asks a parent — no
  * check for grown-ups stands before it.
  */
@@ -48,12 +48,9 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const nameId = useId();
-  const emailId = useId();
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [way, setWay] = useState<Way | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   /** The link of the quick ways: made once, on the first of them used. */
   const [link, setLink] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
@@ -62,15 +59,14 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
   const friend = name.trim();
   /** The friend's name as one calls them; none when no name was written. */
   const call = friend ? language(lang).vocative(friend) : undefined;
-  const who = () => ({ recipientName: friend || undefined, recipientCall: call });
 
-  const send = async (channel: ReferralChannel, extra: { recipientEmail?: string } = {}) => {
+  const send = async (channel: ReferralChannel) => {
     if (!token) throw new Error('no_session');
-    const { url } = await referralApi.send(token, { childId, planet: gift.planet, slot: gift.slot, channel, giftName: gift.name, lang, ...who(), ...extra });
+    const { url } = await referralApi.send(token, { childId, planet: gift.planet, slot: gift.slot, channel, recipientName: friend || undefined, lang });
     onSent();
     return url;
   };
-  const failed = (err: unknown) => setNote({ ok: false, text: err instanceof ApiError && err.text ? err.text : t('gifts.parent.failed') });
+  const failed = (err: unknown) => setNote(err instanceof ApiError && err.text ? err.text : t('gifts.parent.failed'));
   const message = (url: string) =>
     tg('gifts.message', { hello: call ? tg('gifts.helloNamed', { name: call }) : tg('gifts.hello'), child: childName, gift: gift.name, url });
   const quickLink = async (channel: ReferralChannel) => {
@@ -78,20 +74,6 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
     const url = await send(channel);
     setLink(url);
     return url;
-  };
-
-  const byEmail = async () => {
-    setBusy(true);
-    setNote(null);
-    try {
-      await send('email', { recipientEmail: email.trim() });
-      setNote({ ok: true, text: t('gifts.parent.sent') });
-      setEmail('');
-    } catch (err) {
-      failed(err);
-    } finally {
-      setBusy(false);
-    }
   };
 
   const quick = async (channel: ReferralChannel, act: (url: string) => void | Promise<void>) => {
@@ -129,7 +111,6 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
     ...(typeof navigator.share === 'function' ? [{ id: 'share' as const, label: t('gifts.parent.share') }] : []),
     { id: 'sms', label: t('gifts.parent.sms') },
     { id: 'qr', label: t('gifts.parent.qr') },
-    { id: 'mail', label: t('gifts.parent.mail') },
     { id: 'copy', label: copied ? t('gifts.parent.copied') : t('gifts.parent.copy') },
   ];
 
@@ -151,27 +132,6 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
           </Button>
         ))}
       </div>
-      {way === 'mail' && (
-        <>
-          <div className={styles.field}>
-            <span id={emailId} className={styles.label}>
-              {t('gifts.parent.email')}
-            </span>
-            <input
-              aria-labelledby={emailId}
-              type="email"
-              inputMode="email"
-              value={email}
-              maxLength={200}
-              autoComplete="off"
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <Button block icon="✉️" disabled={busy || !email.includes('@')} onClick={() => void byEmail()}>
-            {t('gifts.parent.send')}
-          </Button>
-        </>
-      )}
       {way === 'qr' && qr && (
         <figure className={styles.qr}>
           {/* The SVG is made here from our own link; nothing of anyone else's goes into it. */}
@@ -179,7 +139,7 @@ function SendStep({ gift, childName, childId, onSent }: { gift: FriendGift; chil
           <figcaption>{t('gifts.parent.qrHint')}</figcaption>
         </figure>
       )}
-      {note && <p className={note.ok ? styles.ok : styles.note}>{note.text}</p>}
+      {note && <p className={styles.note}>{note}</p>}
     </div>
   );
 }

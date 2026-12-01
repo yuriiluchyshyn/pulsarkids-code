@@ -88,8 +88,12 @@ export interface ChildProfile {
   name: string;
   /** Unique low-text handle shown in the child drawer (`^[a-z0-9_]{3,12}$`). */
   nickname: string;
-  /** Simple 3–4 digit PIN for the in-account profile switcher (`''` = none). */
+  /** A NEW 3–4 digit PIN, as the parent types it (`''` — none typed: the kept one stays). The server never sends a PIN. */
   pin: string;
+  /** The profile has a PIN. */
+  hasPin: boolean;
+  /** The parent takes the PIN off with the next save. */
+  clearPin: boolean;
   /** Optional login email the parent assigns to the child (`''` = none). */
   email: string;
   /** Login password set by the parent — the child signs in with nick/email + this. */
@@ -288,6 +292,8 @@ export interface PersistableState {
 export interface GameState extends ActiveChildView, PersistableState {
   // ---- active-child actions (operate on the currently selected child) ----
   setProfile: (patch: Partial<ChildProfile>) => void;
+  /** The server has this save: the PINs typed in it are no longer kept here. */
+  pinsSaved: (sent: PersistableState) => void;
   setTheme: (id: ThemeId) => void;
   awardArtifacts: (amount: number) => void;
   /** Add a treasure (by fully-qualified id) to the collection, deduped. */
@@ -430,6 +436,8 @@ const DEFAULT_PROFILE: ChildProfile = {
   name: NO_NAME,
   nickname: '',
   pin: '',
+  hasPin: false,
+  clearPin: false,
   email: '',
   password: '',
   birthYear: CURRENT_YEAR - 5,
@@ -531,7 +539,7 @@ function sanitizeProfile(p: Partial<ChildProfile>): ChildProfile {
     Math.max(CURRENT_YEAR - 14, Math.round(p.birthYear ?? CURRENT_YEAR - 5)),
   );
   const gender: Gender = p.gender === 'boy' ? 'boy' : 'girl';
-  return { name, nickname, pin, email, password, birthYear, birthMonth, gender };
+  return { name, nickname, pin, hasPin: p.hasPin === true, clearPin: p.clearPin === true && pin === '', email, password, birthYear, birthMonth, gender };
 }
 
 /** A fresh child with all defaults (plus any overrides from the parent form). */
@@ -850,6 +858,20 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
   return createInitialState();
 }
 
+/** A save as it stands once the server has it: the PIN typed is kept there, and here is only that there is one. */
+export function withPinsKept(save: PersistableState): PersistableState {
+  if (!save.children.some((c) => c.profile.pin || c.profile.clearPin)) return save;
+  return {
+    ...save,
+    children: save.children.map((c) => {
+      const { pin, clearPin, hasPin } = c.profile;
+      if (!pin && !clearPin) return c;
+      // Fewer than three digits are no PIN: the server keeps the one it had.
+      return { ...c, profile: { ...c.profile, pin: '', clearPin: false, hasPin: clearPin ? false : hasPin || pin.length >= 3 } };
+    }),
+  };
+}
+
 /** Extract just the persistable save from the live store (for syncing). */
 export function selectPersistable(s: Pick<GameState, 'children' | 'activeChildId' | 'parentLang' | 'parentCountry' | 'childWizardOff'>): PersistableState {
   return { children: s.children, activeChildId: s.activeChildId, parentLang: s.parentLang, parentCountry: s.parentCountry ?? null, childWizardOff: s.childWizardOff === true };
@@ -875,6 +897,20 @@ export const useGameStore = create<GameState>()((set) => ({
   ...resolveView([], null),
   // Seed the splash theme from the last session (null → galaxy for new users).
   themeId: readLastTheme(),
+
+  pinsSaved: (sent) =>
+    set((s) => {
+      const kept = withPinsKept(sent);
+      if (kept === sent) return {};
+      const children = s.children.map((c) => {
+        const was = sent.children.find((k) => k.id === c.id)?.profile;
+        const now = kept.children.find((k) => k.id === c.id)?.profile;
+        // Typed anew while the save was on its way: what is typed stays for the next one.
+        if (!was || !now || was.pin !== c.profile.pin || was.clearPin !== c.profile.clearPin) return c;
+        return { ...c, profile: { ...c.profile, pin: now.pin, clearPin: now.clearPin, hasPin: now.hasPin } };
+      });
+      return { children, ...resolveView(children, s.activeChildId) };
+    }),
 
   setProfile: (patch) => set((s) => patchActive(s, (c) => ({ ...c, profile: sanitizeProfile({ ...c.profile, ...patch }) }))),
 

@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `f6707ccc6bed` · Оновлено: 2026-11-30 20:00 UTC.
+- Версія вмісту: `35673eb7e88d` · Оновлено: 2026-12-01 01:27 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -154,17 +154,20 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 21 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 24 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
 - `docs/specs/features/admin-gift.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/admin-mailings.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/child-pin.feature` — **language: uk**: Як батьки
 - `docs/specs/features/engagement-letters.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/first-child-wizard.feature` — **language: uk**: Як батьки, які щойно увійшли
 - `docs/specs/features/founders.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/four-plans.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/funnel-events.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/inactive-accounts.feature` — **language: uk**: Як власник
+- `docs/specs/features/legal-notices.feature` — **language: uk**: Як власник
 - `docs/specs/features/locked-games.feature` — **language: uk**: Як батьки
 - `docs/specs/features/mistake-analytics.feature` — **language: uk**: Як батьки
 - `docs/specs/features/one-game-session.feature` — **language: uk**: Як батьки
@@ -222,6 +225,13 @@
 
 - `docs/rfc/RFC-001-ai-driven-document-driven-development.md` — **RFC-001: Перехід монорепозиторію на AI-Driven Document-Driven Development**: Статус: Ready for Execution (AI-Agent Prompt & Spec)
 
+### 13. Інші документи — 4 · ч. 3
+
+- `docs/legal/README.md` — **Юридичні документи**: Внутрішні документи, які вимагає закон. Публічні тексти (політика, умови) — website/src/legal/<мова>/.
+- `docs/legal/data-retention-policy.md` — **Children's data retention policy (COPPA, 16 CFR § 312.10)**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
+- `docs/legal/how-to-adopt.md` — **Як «підписати» документи**: Нікуди нічого надсилати чи реєструвати не треба. Закон США про дитячі дані (COPPA) вимагає, щоб у Pulsar Kids були два письмові документи, які…
+- `docs/legal/information-security-program.md` — **Information security program for children's data (COPPA, 16 CFR § 312.8(b))**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
+
 
 # Карта документації
 
@@ -246,6 +256,7 @@
 | `games/implemented/` | **Живий опис кожної гри** (`<гра>/README.md`), `ПРАВИЛА_ІГОР.md` — правила всіх ігор; пакети вмісту, з яких скрипти гри імпортують завдання (`pack/`, `build/`, `*.md` з `<!-- game-task-pack v1 -->`) | так |
 | `test-cases/` | Тест-кейси застосунку в Markdown (формат — `test-cases/README.md`) | так |
 | `specs/` | **Виконувані бізнес-специфікації**: `features/*.feature` (Gherkin українською). Пишуться й погоджуються до коду; їх виконують Cucumber (`@api`) і Playwright-BDD (`@ui`) — `specs/README.md`, `architecture/testing.md` | так |
+| `legal/` | Юридичні документи: політика зберігання й програма захисту даних дітей (COPPA) | так |
 | `rfc/` | Технічні специфікації великих змін (RFC) з рішеннями власника | так |
 | `inbox/` | **Вхідні документи** (PRD, TRS, оновлення ігор, баги). «Переглянь нові документи» → скіл `inbox-processor`. Затверджене в Gemini приходить сюди з Google Диска сам. Після прогону порожня | у черзі |
 | `future/` | Непогоджене й відкладене з `inbox/`: `games/`, `architecture/`, `product/` | ні, план |
@@ -1798,6 +1809,15 @@ createdb pulsar_restore && pg_restore --no-owner -d pulsar_restore pulsar.dump
 
 Після відновлення файл `pulsar.dump` видалити: у ньому дані дітей у відкритому вигляді.
 
+#### Ключі
+
+База без ключів сервера відновлюється не вся: без `SECRETS_KEY` не прочитати ключі Google Speech (`wk_tts_keys`), а всі PIN дітей треба задати знову; без `JWT_SECRET` усі мають увійти ще раз. Ключі лежать у двох місцях: `WonderKids/.secrets/aws/api.env` на Mac і файл оточення на сервері.
+
+- **Копія робиться сама перед кожним деплоєм** (`scripts/aws/deploy.sh`, крок «Копія ключів»; перегляд логів і SSH — без неї): `scripts/secrets-backup.sh` шифрує весь `.secrets` (AES-256, PBKDF2), читає архів до кінця й кладе в `~/PulsarKidsKeys` (папка лише для власника, 30 найновіших). Не вийшло — деплой зупиняється.
+- **Пароль** власник задає один раз (деплой спитає сам, або `--set-pass`); він у Keychain цього Mac, служба `pulsar-secrets-backup`. Записати його ще й у менеджер паролів: зникне Mac — зникне й Keychain. Пароль інший, ніж у бекапів бази.
+- **Поза цим Mac** — `scripts/secrets-backup.sh <папка>` (флешка, менеджер паролів) після зміни ключів: `~/PulsarKidsKeys` — на тому ж диску. Не поруч із бекапами бази: хто має і базу, і ключі, має дані дітей.
+- **Відновити** — `--restore <файл> <порожня папка>`, подивитись — `--list <файл>`.
+
 #### Таймер на сервері
 
 `scripts/aws/server-setup.sh` ставить ще й нічний `pg_dump` на сам сервер (`/var/backups/pulsar`, 14 днів, таймер `pulsar-db-backup.timer`). 2026-11-23 з'ясувалося, що таймер **не ввімкнений**: setup вмикає його, лише коли база вже є, а запускали його до перенесення бази. Бекапи на Диск від нього не залежать. Увімкнути — повторний `scripts/aws/deploy.sh prod setup` (безпечний) — рішення власника; копії на тому самому диску від загибелі диска все одно не рятують.
@@ -2124,7 +2144,7 @@ NotebookLM і Gemini працюють під **другим** акаунтом. 
 
 **Правило (власник, 2026-11-25):** листи, які вміє надсилати сервіс, яким ми користуємося, надсилає він — оплата → Stripe, вхід → Auth0; наш модуль — лише для листів, яких жоден сервіс не вміє.
 
-Модуль листів API — `api/src/main/java/com/pulsarkids/api/mail/` — окремий пакет зі своїми адресами, правилами, таблицями й планувальником. **Кожен наш** лист іде через нього: дайджести й запрошення — через чергу, решта (листи з сайту власнику, відповіді) — одразу через `MailSender`. Листи про оплату (квитанції, невдале поновлення, 3-D Secure, кінець тріалу) з 2026-11-25 шле Stripe, не цей модуль (`api-code-implementation/billing.md`, «Листи про оплату»). Усі записуються в журнал листування, і разом із вхідними листами на `hello@` власник бачить їх в адмінці «📬 Пошта».
+Модуль листів API — `api/src/main/java/com/pulsarkids/api/mail/` — окремий пакет зі своїми адресами, правилами, таблицями й планувальником. **Кожен наш** лист іде через нього: дайджести — через чергу, решта (листи з сайту власнику, відповіді) — одразу через `MailSender`. Листи про оплату (квитанції, невдале поновлення, 3-D Secure, кінець тріалу) з 2026-11-25 шле Stripe, не цей модуль (`api-code-implementation/billing.md`, «Листи про оплату»). Усі записуються в журнал листування, і разом із вхідними листами на `hello@` власник бачить їх в адмінці «📬 Пошта».
 
 #### Відправник
 
@@ -2230,9 +2250,20 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 4. Додати в `.secrets/aws/api.env` рядок `RESEND_INBOUND_SECRET=whsec_…` і задеплоїти змінні: `./scripts/deploy.sh prod env`.
 5. Перевірити: написати лист на `hello@pulsarkids.com` з особистої пошти → за хвилину він в адмінці «📬 Пошта» (і в Gmail, як раніше). У «📤 Черга» видно «📥 Вхідні листи підключено».
 
+#### Шаблони в Resend
+
+Усі листи родинам зі сталим виглядом — шаблони Resend: `withdrawal`, `digest`, `engagement`, `locked-games`, `inactive`, `notice`, кожен `-uk|en|pl`. **Джерело — `templates/resend/`**: `templates.json` (назви, теми, змінні) і `<назва>.<мова>.html`. Правити тут, а не в дашборді Resend: наступне перенесення перезапише зроблене там руками.
+
+- **Перенесення** — `scripts/deploy.sh` → «Шаблони листів» (`deploy.sh prod templates`): у меню видно, скільки шаблонів відрізняється; на кроці — які саме й рядки, що зміняться, далі «так». Лише змінене: створює або оновлює, публікує, перечитує. Нічого не видаляє. Лише з prod (у Resend шаблони одні на prod і dev) і після коду.
+- **Без деплою:** `node scripts/resend-templates.mjs` (лише показує), `--apply`, `--only digest,engagement`.
+- **Ключ** — `RESEND_ADMIN_KEY` («Full access») у `WonderKids/.secrets/resend.env` (`chmod 600`): лише на цій машині, на сервер не їде. Ключ API в `api.env` і далі вміє тільки надсилати.
+- **Тест** `scripts/resend-templates.test.mjs`: три мови, змінні в HTML = `templates.json`, назви в API = наявні шаблони.
+- **Не шаблони:** відповіді власника й пересилання листів із сайту — вільний текст (змінна шаблону — до 2000 символів). Листи Auth0 і Stripe шлють вони самі.
+- **Terraform** цього не веде: у провайдерів Resend немає ресурсу шаблону й публікації (перевірено 2026-12-01).
+
 #### Щотижневий дайджест
 
-- **Коли:** п'ятниця, 18:30 за часовим поясом батьків. Лист — шаблон Resend `digest-uk|en|pl` (джерело `scripts/resend/digest.<мова>.html`); з 17:30 API рахує тиждень і передає Resend дані й час (`scheduled_at`), а надсилає Resend. Планувальник лишається лише щоб порахувати тиждень кожної родини. `wk_digest_log` — не більше одного листа за ISO-тиждень; відмову Resend пробуємо знову наступним проходом. Хто відписався між 17:30 і 18:30 — лист скасовуємо (`Mail.cancel`), якщо ключ API це дозволяє. Через чергу `wk_mail_outbox` дайджест більше не йде.
+- **Коли:** п'ятниця, 18:30 за часовим поясом батьків. Лист — шаблон Resend `digest-uk|en|pl` (джерело `templates/resend/digest.<мова>.html`); з 17:30 API рахує тиждень і передає Resend дані й час (`scheduled_at`), а надсилає Resend. Планувальник лишається лише щоб порахувати тиждень кожної родини. `wk_digest_log` — не більше одного листа за ISO-тиждень; відмову Resend пробуємо знову наступним проходом. Хто відписався між 17:30 і 18:30 — лист скасовуємо (`Mail.cancel`), якщо ключ API це дозволяє. Через чергу `wk_mail_outbox` дайджест більше не йде.
 - **Що:** блок на кожну дитину, яка колись грала: виконано завдань, зароблено нагород (артефактів), пройдено кроків по галактиках, розпочато нових ігор, перша сімейна ціль. Різниця між тим, що є зараз, і знімком `wk_digest_base` (завдання, артефакти, крок кожної гри), зробленим під час попереднього листа. Нова дитина отримує знімок протягом 10 хв після появи, тож перший лист розповідає справжній тиждень.
 - **Лише для Family** (власник, 2026-11-24): поки платний режим увімкнено, дайджест іде лише тим, чий план показує прогрес — Family, подарунок, засновник (`SubscriptionService.Allowance.progress` через `core/PlanPerks`). Базовий і акаунт без плану листа не отримують, але тиждень закривається, тож після переходу на Family перший лист розповідає лише свій тиждень. З вимкненим платним режимом дайджест іде всім. У «Розсилці» Базовий бачить 🔒 біля перемикача.
 - **Тихий тиждень** — спокійний лист «шлях чекає на продовження», без «маскот сумує» (правило власника про рекламу: без тиску й докорів). Діти, які не грали ніколи, у лист не потрапляють.
@@ -2240,7 +2271,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 
 #### Лист про закриті ігри
 
-Один лист на акаунт за вечір (19:00–20:00 за часом батьків), `MailKind.LOCKED_GAMES`, вимикач `blurred_game_emails` (увімкнено за замовчуванням). Правила — [`plans.md`](plans.md), «Закрита гра». Лист — шаблон Resend `locked-games-uk|en|pl` (джерело `scripts/resend/locked-games.<мова>.html`, у Resend кладе `scripts/resend-templates.mjs --apply`). API заповнює лише список ігор і посилання; шле одразу, без черги. Поки шаблонів у Resend немає, лист не йде, а лічильники чекають.
+Один лист на акаунт за вечір (19:00–20:00 за часом батьків), `MailKind.LOCKED_GAMES`, вимикач `blurred_game_emails` (увімкнено за замовчуванням). Правила — [`plans.md`](plans.md), «Закрита гра». Лист — шаблон Resend `locked-games-uk|en|pl` (джерело `templates/resend/locked-games.<мова>.html`, у Resend — пункт деплою «Шаблони листів»). API заповнює лише список ігор і посилання; шле одразу, без черги. Поки шаблонів у Resend немає, лист не йде, а лічильники чекають.
 
 #### Програма залучення
 
@@ -2249,10 +2280,18 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 - **Правила** без Spring — `mail/core/Engagement`: кому, коли, часовий пояс, згода. **Служба** — `mail/service/EngagementService`, прохід кожні 5 хв (`MailScheduler`, лише `MAIL_SENDING=on`).
 - **Що надіслано** — журнал `wk_mail_log` (`MailKind.ENGAGEMENT_0/1/3/7`), окремої таблиці немає. **Вимикач для всіх** — рядок `engagement` у `wk_settings` (`{ enabled, since }`), типово вимкнено. **Акаунт** — `wk_parents.funnel_started_at` (власник розпочав з початку: давніші листи не рахуються), `funnel_stopped_at`, `offer_consent_at`.
 - **Розклад:** 18:00–20:30 за часом родини; перший лист — не раніше ніж за 3 год після реєстрації; далі через 1, 2 і 4 дні після попереднього. Акаунт, що вже був, коли програму ввімкнули, чекає наступного вечора. Відмову Resend пробуємо три вечори, потім — лише «Переслати».
-- **Згода:** без неї листи йдуть лише в Україну й США; решта країн і невідома — після «Так» (`MailConsentBar` у кабінеті, двічі найбільше; або перемикач «Розсилки»). Акаунти до 2026-12-01 отримують листи за рішенням власника: згоди їм не записуємо, в адмінці — «наявний акаунт». «Ні» і відписка стирають згоду.
+- **Згода:** без неї листи йдуть лише в Україну й США; решта країн і невідома — після «Так» (`MailConsentBar` у кабінеті, двічі найбільше; або перемикач «Розсилки»). Акаунти до 2026-12-01 отримують листи за рішенням власника: згоди їм не записуємо, в адмінці — «наявний акаунт». «Ні» і відписка стирають згоду. Де згода не потрібна (`offersByDefault`), та сама смуга каже, що листи йтимуть, із «Відписатися» і «Зрозуміло»; «Зрозуміло» згодою не записується — лише ховає смугу в цьому браузері.
 - **Плани, числа, коди** — `core/EngagementPerks` (відповідає `service/EngagementPerksService`). Немає каталогу чи коду — лист чекає наступного проходу. Особистий код — [`promo-codes.md`](promo-codes.md).
-- **Лист** — шаблон Resend `engagement-uk|en|pl` (`scripts/resend/engagement.<мова>.html`); слова — `mail.engagement.*`. Вечір із листом залучення забирає місце в листа про закриті ігри.
+- **Лист** — шаблон Resend `engagement-uk|en|pl` (`templates/resend/engagement.<мова>.html`); слова — `mail.engagement.*`. Вечір із листом залучення забирає місце в листа про закриті ігри.
 - **Адмінка:** «Акаунти» → акаунт → «Листи» (таймлайн, розпочати / зупинити / продовжити / надіслати зараз / переслати), «Налаштування» → «Програма залучення», «Пошта» → «Розсилки». API — `AdminMailingsController`.
+
+#### Службові листи: неактивні акаунти й зміни умов
+
+Ідуть через чергу `wk_mail_outbox` (повтори, ліміт на добу), але виглядають за шаблонами Resend `inactive-*` і `notice-*`: у таких рядках `body_html` — JSON `{ template, variables }` (`MailOutbox.Letter.ofTemplate`). Вимикачі розсилок їх не зупиняють. Текст, який пише власник, — до 2000 символів.
+
+- **Неактивні акаунти** — `docs/specs/features/inactive-accounts.feature`, `mail/core/Inactive`, `InactiveService`; прохід щогодини, лише `MAIL_SENDING=on`. Вимикач — рядок `inactive` у `wk_settings`, типово вимкнено; керування й список — «Налаштування» → «Неактивні акаунти». Видаляє `AccountErasureService.eraseAll`, не більше п'яти акаунтів за прохід, лише з планом, напевно прочитаним як Безкоштовний.
+- **Зміни умов, цін, політики** — `docs/specs/features/legal-notices.feature`, `NoticeService`; самі повідомлення — рядок `notices` у `wk_settings`, кому й коли та хто прочитав — `wk_notice_recipients` (доказ; листи `notice` з черги не стираються). Адмінка — «Пошта» → «Зміни умов»; у кабінеті — `NoticeBar`.
+- **Повернений лист:** подія Resend `email.bounced` на той самий вебхук `POST /api/mail/inbound` робить запис журналу «не надіслано». Подію вмикає власник: Resend → Webhooks → наш endpoint → `email.bounced`.
 
 #### Підписки й відписка
 
@@ -2281,7 +2320,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 
 #### Що далі
 
-- Реферальні запрошення вже йдуть цією чергою (`MailKind.REFERRAL`, `referrals.md`).
+- Запрошення друзів листами не надсилаються (з 2026-12-02, `referrals.md`).
 - Web-Push батькам — `docs/future/architecture/web-push.md`.
 - BIMI — логотип відправника в усіх поштовиках (умови й ціна — «Логотип відправника» вище).
 
@@ -2980,21 +3019,21 @@ Stripe → промокод → **Archive / Deactivate**: нових викор�
 #### Надсилання — дитина сама або з батьками
 
 - **Перевірки для дорослих немає** (власник, 2026-11-21; до того — множення двоцифрових чисел, рішення 2026-11-20): восьмирічна дитина з власним телефоном надсилає запрошення сама. Вікно й голос кажуть: «Надішли друзям запрошення в гру — і подарунок відкриється! Не знаєш як? Попроси маму чи тата допомогти.», а крок надсилання сам зачитує, що робити (`gifts.parent.lead`).
-- **Надсилання** (слайд зліва направо, `transform` 300 мс): угорі завжди ім'я друга (необов'язково) — ним вітається кожен спосіб, у кличному відмінку мови гри дитини («Привіт, Якове!», `Language.vocative` у `core/language/<мова>/names.ts`; гра шле його як `recipientCall`, лист бере `mail.referral.helloNamed`); під ним кнопки способів у порядку власника (2026-11-21): «Розшарити», «SMS», «QR-код», «Email», «Копіювати». «Email» відкриває поле пошти → лист через чергу модуля листів; решта — «Копіювати» (готовий текст із посиланням), «Розшарити» (`navigator.share`, де він є), «Надіслати SMS» (`sms:?&body=…` — з телефона, на якому грають, без шлюзу), «QR-код» (`qrcode-generator`, SVG у вікні). Швидкі способи в одному вікні мають одне посилання.
+- **Надсилання** (слайд зліва направо, `transform` 300 мс): угорі завжди ім'я друга (необов'язково) — ним вітається кожен спосіб, у кличному відмінку мови гри дитини («Привіт, Якове!», `Language.vocative` у `core/language/<мова>/names.ts`; на сервер іде лише саме ім'я); під ним кнопки способів у порядку власника (2026-11-21): «Розшарити», «SMS», «QR-код», «Копіювати». Усе надсилає пристрій родини: «Копіювати» (готовий текст із посиланням), «Розшарити» (`navigator.share`, де він є), «Надіслати SMS» (`sms:?&body=…` — з телефона, на якому грають, без шлюзу), «QR-код» (`qrcode-generator`, SVG у вікні). Швидкі способи в одному вікні мають одне посилання.
 
 #### Як влаштовано на сервері
 
-- **`wk_referrals`**: токен (`tok_…`, 96 біт), хто запросив (акаунт і дитина), `reward_type` (`planet_landmark_unlock`, з запасом на знижку підписки), планета 1–8, подарунок 1–3, ім'я й адреса отримувача, канал (`ReferralChannel`), мова, статус (`ReferralStatus`: `sent` → `clicked` → `completed` → `claimed` | `expired`), `superseded_by_id`, запрошений акаунт, дати.
+- **`wk_referrals`**: токен (`tok_…`, 96 біт), хто запросив (акаунт і дитина), `reward_type` (`planet_landmark_unlock`, з запасом на знижку підписки), планета 1–8, подарунок 1–3, ім'я отримувача (необов'язкове), канал (`ReferralChannel`), мова, статус (`ReferralStatus`: `sent` → `clicked` → `completed` → `claimed` | `expired`), `superseded_by_id`, запрошений акаунт, дати.
 - **Стан подарунка** — за найновішим запрошенням слота (`ReferralRules.stateOf`).
 - **«Надіслати ще раз»**: нове запрошення анулює попередні відкриті (`expired`, `superseded_by_id`). Реєстрація за старим посиланням дозволена, але не зараховується; плашка на вході каже, що запрошення неактивне.
 - **Зарахування**: посилання `pulsarkids.com/parents/parent-login?ref=tok_…` → гра зберігає токен (`core/app/referral.ts`, 14 днів, переживає Auth0; з порталу дитини передається) і показує плашку (`GET /api/referrals/invite`, перше відкриття → `clicked`); Auth0 відкривається на формі реєстрації → `POST /api/auth/login { ref }`. Рахується лише **новий** акаунт, не той, хто запросив. Подарунок стає `ready`, щойно запрошена родина зареєструвалась — профіль дитини не потрібен (власник, 2026-11-21; до того чекали на профіль дитини). Перевіряється під час читання — без окремих хуків.
-- **Лист-запрошення** — `MailKind.REFERRAL` через чергу (`emails.md`), мовою дитини, без «твій друг»: тема «🚀 {дитина} запрошує вас у Pulsar Kids — допоможіть відкрити «{подарунок}»!». Імена стоять у називному відмінку (в лапках чи після тире): у тексті з документа відмінки ламались. Внизу — «Не хочете отримувати запрошень?» → `/parent/mail?e=…&s=…`; заголовок `List-Unsubscribe` → `POST /api/mail/unsubscribe?e=&s=`. Адреса потрапляє в `wk_mail_suppressed` і більше не отримує листів. QR-картинки в листі немає (пошта блокує вбудовані картинки), є кнопка-посилання.
+- **Листів-запрошень немає** (з 2026-12-02, рішення власника: дитина не вводить чужої пошти — COPPA, ePrivacy). `channel: email` → 400 `invalid_referral`; лист, що лишився в черзі, не йде. У рядках до цієї дати канал може бути `email`, а `recipient_email` — заповненим (адмінка їх показує). Посилання відмови зі старих листів (`/parent/mail?e=…&s=…`) працюють.
 - **Ліміт**: 20 запрошень на дитину за 24 години (429 `referral_limit`).
 
 | Адреса | Хто | Що |
 |---|---|---|
 | `GET /api/v1/play/referrals[?childId=]` | сесія дитини або батьків | `{ gifts: [{ planet, slot, state, recipientName }] }` (не названі — `locked`) |
-| `POST /api/v1/play/referrals/send` | те саме | `{ planet, slot, channel, recipientName?, recipientEmail?, giftName, lang }` → `{ token, url }` |
+| `POST /api/v1/play/referrals/send` | те саме | `{ planet, slot, channel, recipientName?, lang }` → `{ token, url }` |
 | `POST /api/v1/play/referrals/claim` | те саме | відкрити готовий подарунок → `{ gifts }`; 409 `referral_not_ready` |
 | `GET /api/referrals/invite?ref=` | усі | `{ valid, expired, childName }` |
 | `GET /api/admin/referrals` | `x-admin-key` | лічильники й усі запрошення |
@@ -3669,7 +3708,7 @@ Stripe CLI 1.53 застарий для `stripe trigger` з версією API �
 - **Кнопка** «Відмовитися від договору» — внизу кабінету, поруч із «Видалити акаунт» (`CabinetFooter`), лише поки `plan.withdrawUntil` (14 днів від `startedAt` — початку підписки Family; подарунок права не має).
 - **Вікно** (`WithdrawDialog`): хто відмовляється (адреса), від якого договору (план, помісячна / річна, дата початку), що станеться (підписку припинено одразу, повернення від Stripe, акаунт з дітьми поіменно й прогресом стерто, підтвердження прийде листом, копію даних — попросити до підтвердження). Лише «Підтвердити відмову» відмовляє; спінер на кнопці; потім вихід.
 - **API** `POST /api/billing/withdrawal` (`BillingAccountController.withdraw`): `SubscriptionService.withdraw` — кожен оплачений рахунок підписки повертається за часткою свого часу, що ще попереду (Stripe Refund, metadata `reason: withdrawal`; лист про повернення шле Stripe), у metadata підписки — `withdrawn_at`, підписка скасовується одразу; потім подія `WithdrawalReceived` → `mail/service/WithdrawalLetter` шле підтвердження; потім `AccountErasureService.eraseAll` стирає акаунт повністю — доступу більше немає, тож нічого не лишається (власник). `409 withdrawal_closed` — 14 днів минули чи це подарунок; `409 no_subscription` — немає Family.
-- **Лист-підтвердження** — наш, бо Stripe не знає про відмову як юридичну дію (бачить лише скасовану підписку й повернення, а в тріалі — нічого): що заявлено, від якого договору, дата й час (UTC). Це **шаблон у Resend** (`withdrawal-uk|en|pl`, змінні `USER_EMAIL`, `CONTRACT`, `RECEIVED_AT`, `REFUND`); джерело — `scripts/resend/withdrawal.<мова>.html`, у Resend його кладе `RESEND_ADMIN_KEY=… node scripts/resend-templates.mjs --apply` (ключ API в `api.env` може лише надсилати й таким лишається). Не пішов лист — відмова все одно діє, а в лозі сервера є все, щоб надіслати його руками.
+- **Лист-підтвердження** — наш, бо Stripe не знає про відмову як юридичну дію (бачить лише скасовану підписку й повернення, а в тріалі — нічого): що заявлено, від якого договору, дата й час (UTC). Це **шаблон у Resend** (`withdrawal-uk|en|pl`, змінні `USER_EMAIL`, `CONTRACT`, `RECEIVED_AT`, `REFUND`); джерело — `templates/resend/withdrawal.<мова>.html`, у Resend його кладе пункт деплою «Шаблони листів» (`docs/architecture/emails.md`, «Шаблони в Resend») (ключ API в `api.env` може лише надсилати й таким лишається). Не пішов лист — відмова все одно діє, а в лозі сервера є все, щоб надіслати його руками.
 
 **Видалена дитина стирається назавжди** (власник, 2026-11-26; так обіцяє політика конфіденційності, §7). Будь-яке видалення — збереження стану без дитини (дотик до місця) чи кінець Family з дітьми до видалення — видаляє рядок `wk_children`, а з ним каскадом усе дитини: прогрес, нагороди, налаштування, щоденники. Відновити видалену дитину не можна, тому кабінет перед видаленням двічі питає й називає дітей поіменно. Варіант «лише позначати видаленою, адмінка відновлює» розглядали й відкинули того ж дня: він суперечить політиці, а для даних дітей зберігання після видалення потребувало б строку й окремого запису в політиці.
 
@@ -6608,7 +6647,7 @@ Layout, under `api/src/main/java/com/pulsarkids/api/`:
 - **`website/` — the public site's API, a module of its own** (pulsarkids.com and its build ask only here; the game never does): `SiteRoutes` (every address under `/api/site`, all public), `site/web/` — `SiteVisitorController` (`GET /api/site/visitor` → `{ country, langs, paid }`), `SiteVisitsController` (`POST /api/site/visits` — an arrival by one of the owner's links), `SiteLettersController` (`POST`/`PUT /api/site/letters` — «Написати нам» and its files), `SitePlansController` (`GET /api/site/plans` — the page of prices and its build), `SiteBuildController` (`GET /api/site/build` — what the static site is built from); `site/service/` — `SiteLetterService` (forwarding a letter, answering it), `SiteBuildService` (what the site shows, ordering a new build); `site/core/` — `SiteBuild` (GitHub's `workflow_dispatch`). It uses the shared parts (`core/Availability`, `MarketingService`, `BillingService`, `FeedbackService`, `VisitService` — arrivals, shared with the game's trial game —, `web/ApiController`, `web/Requests`). Something new the site needs is a new address here, never a field added to a game's answer.
 - **A service we use does itself everything it can — we never duplicate it** (the owner, 2026-11-25, a hard rule). Its letters and flows are its own; we only configure it. Our code does only what no service can be configured to do. Payments → Stripe sends every letter about paying (its «update your card» links lead to our cabinet); sign-in → Auth0 sends confirmation, password-reset and code letters and hosts the login (`scripts/auth0/emails.sh`); our `mail/` sends only what no service can (digests, invitations, the site's letters, replies, tips). A language the service lacks is no reason to write our own *letter* (Ukrainian families get Stripe's English) — but the pages a parent works with (cards, invoices, plan, children, cancelling) stay ours in uk/en/pl, since Stripe's portal has no Ukrainian; the service's letters link to our page. Before a new letter or feature around a service, check that the service cannot do it; if writing our own, record why in the decision document. Rule in the skill `architecture-docs`.
 - **`mail/` — every letter of ours to parents, a module of its own** (`docs/architecture/emails.md`): `MailRoutes`, `MailFields`, `mail/model` (`MailKind`, `MailStatus`, `MailText`, `DigestSubject`), `mail/core` (`Digest` — when a digest is due, the week, the language, a child's week as the difference of two snapshots; `MailTokens` — the signed token of a letter's «unsubscribe» link, never a session; `MailLinks`, `MailHtml`), `mail/data` (`wk_mail_outbox`, `wk_digest_base`, `wk_digest_log`), `mail/service` (`MailOutbox` — every letter is first a row, then handed to Resend by `dispatch`: retries, `failed` after five, the parent's switches checked again, `MAIL_DAILY_LIMIT` a day; `DigestService` — the weekly digest on Friday from 18:30 in the parent's time zone, `wk_parents.time_zone` told by the game after each load; `MailSubscriptions`; `MailScheduler` — `@Scheduled`, not lazy, and idle unless `MAIL_SENDING=on`, which only production has: dev's database holds real addresses), `mail/web` (`GET|PUT /api/mail/subscriptions` — a parent's session or a letter's `?t=` token; `POST /api/mail/unsubscribe` — RFC 8058 one click; `GET|POST /api/admin/mail`). The parents' page is `/parent/mail` (`MailPage`, reachable with no session through a letter's token): three switches — the weekly digest (`digest_emails`), the news (`marketing_emails`, `MailKind.MARKETING`) and, apart since 2026-11-25, tips and special offers (`offer_emails`, `MailKind.OFFERS`) — each saved at once with a small wait and «saved» beside it. Not SQS / Lambda / SES (the owner's decision, 2026-11-20): a new kind of letter is a `MailKind` and a `MailOutbox.queue`. **Every letter leaves through `MailSender`** (never `Mail.send` directly): it is sent from `Mail.familyFrom()` — `MAIL_FROM`, `Pulsar Kids <hello@pulsarkids.com>` — to families, or `Mail.ownerFrom()` (`FEEDBACK_FROM`) for forwards to the owner, and written into `wk_mail_log`, the conversations of «📬 Пошта». Letters to `hello@` come in through Resend Inbound: ImprovMX forwards a copy to the Resend receiving address, Resend calls `POST /api/mail/inbound` (Svix-signed, `RESEND_INBOUND_SECRET`, `mail/core/WebhookSignature`), `MailInbox` reads the letter (`Mail.received`) into the journal. An address that is no account (an invited family) can stop our letters: `MailTokens.signAddress`, `?e=&s=`, `wk_mail_suppressed`, checked by the outbox.
-- **`referral/` — «Подарунки друзів»** (`docs/architecture/referrals.md`): `wk_referrals` (one row per invitation; a new one for the same gift expires the open ones), `ReferralService` (gifts of a child — the newest invitation of each slot decides `locked | invite_sent | ready | placed`; an invitation counts for a NEW account that is not the inviter's, made with `ref` at `POST /api/auth/login`, and is `completed` as soon as that account exists (no child's profile needed since 2026-11-21) — checked when read; `claim`; 20 a day), `GET /api/v1/play/referrals`, `POST …/send`, `POST …/claim` (a child's session or a parent's naming the child), `GET /api/referrals/invite?ref=` (public, the sign-in banner), `GET /api/admin/referrals`. The invitation letter goes through the outbox as `MailKind.REFERRAL`; its texts keep names in the nominative (in quotes or after a dash).
+- **`referral/` — «Подарунки друзів»** (`docs/architecture/referrals.md`): `wk_referrals` (one row per invitation; a new one for the same gift expires the open ones), `ReferralService` (gifts of a child — the newest invitation of each slot decides `locked | invite_sent | ready | placed`; an invitation counts for a NEW account that is not the inviter's, made with `ref` at `POST /api/auth/login`, and is `completed` as soon as that account exists (no child's profile needed since 2026-11-21) — checked when read; `claim`; 20 a day), `GET /api/v1/play/referrals`, `POST …/send`, `POST …/claim` (a child's session or a parent's naming the child), `GET /api/referrals/invite?ref=` (public, the sign-in banner), `GET /api/admin/referrals`. No invitation is mailed and no friend's address is taken since 2026-12-02 (`channel: email` is refused); `MailKind.REFERRAL` only names old rows of the journal.
 - **`promo/` — a partner's code, which is a promotion code of Stripe** (`docs/architecture/promo-codes.md`; no table of codes): `GET /api/promo?code=` (public, the sign-in page's banner — `SubscriptionService.codeView`), `POST /api/promo` (a parent's session, a code typed in the cabinet — `takeCode`). `POST /api/auth/login` takes `promo` and `offer`, writes them on the account's Stripe customer and answers what the partner's code gives (`PromoReward`); a code that cannot be taken never stops a sign-in.
 
 **The API answers in the client's language.** Every text meant for a person is in `api/src/main/resources/messages.properties` (English, and the fallback), `messages_uk.properties`, `messages_pl.properties` — keys `error.<ApiError constant>` and those of `Text` — and is read through `Messages` (`service/`), never written in the code; `MessagesTest` fails when a language lacks a key, has a spare one, or has other `{0}` holes (the holes of a refusal are filled from the rule's own limits in `Messages.holes`). The language is the one the client names in `Accept-Language` (`LangResolver`: the first of the list that is a `Lang`, else `Lang.FALLBACK` — English): the game's client sends the language of the screen (`<html lang>`, kept by `LangProvider`), the site's letter form the page's. A refusal is `{ error, message }`: the code never changes and is what the clients branch on (the game still shows its own dictionary's text for the codes it knows; `ApiError.text` in `client.ts` is the server's, for the rest). The API's own letters are multilingual too: a letter from the site is forwarded to the owner in `OWNER_LANG` (Ukrainian by default), and its sender is answered in the language they wrote in (`wk_feedback.lang`); a voice key is tried with a phrase of the voice's own language.
@@ -6886,7 +6925,8 @@ The operator is a business in Poland, so the texts follow Polish law and the GDP
 - **A parent's own data** — a copy of everything kept for the account is sent on request by email (the cabinet no longer has a download: removed 2026-11-12 at the owner's request; the policy says so); deleting the account with all its children — and its Stripe subscriptions and customers, Auth0 users and the address in our mailing lists (`AccountErasureService.eraseAll`, `docs/architecture/account-erasure.md`) — (`DELETE /api/state`, a parent's session only; `ApiTest.aParentDeletesTheirOwnAccountAndAChildCannot`) is a small link in the cabinet's footer (`CabinetFooter`, beside the privacy policy and the terms), asked once more in a window over the page (`Dialog`), the window veiled while it runs.
 - **What is kept for a while** — arrivals (`wk_visits`) and letters (`wk_feedback`) are deleted after 24 months by the last lines of `schema.sql`; the policy states the same number.
 - **Nothing is fetched from another company when a page opens**: the fonts are files of our own (`@pulsar/brand/fonts.css`, `game/src/styles/theme-fonts.css` — Fontsource packages; a request to Google Fonts would hand over the visitor's IP address unasked), the game has no pixel and no tracker, and the site loads the Meta pixel only as «Analytics» says. Both Vite configs keep fonts out of the stylesheet (`assetsInlineLimit`). A test of the site fails on a `<link>` or `<script>` to a foreign host.
-- **Headers** — both `vercel.json` files send HSTS, `nosniff`, a frame rule, `Referrer-Policy` and a `Permissions-Policy` that switches the camera, microphone and location off.
+- **Documents of the law that are not pages** — `docs/legal/` (COPPA: retention policy, security program).
+- **Headers** — `scripts/aws/Caddyfile` sends HSTS, `nosniff`, a frame rule, `Referrer-Policy` and a `Permissions-Policy` that switches the camera, microphone and location off.
 
 
 ## 📄 docs/architecture/code-guide/micro-kernel-plugins.md
@@ -7094,6 +7134,10 @@ That is what lets one draw be told on the screen in one language and by the voic
 
 Two login kinds, both yielding a JWT whose subject is the **parent account id**: parent = Auth0 (email only while Auth0 is not configured — see Accounts); child = nickname + PIN, token also carries `childId`, which is auto-selected after load.
 
+**The PIN** (`docs/specs/features/child-pin.feature`): kept as `wk_children.pin_hash` — Argon2id, a salt per child, keyed with `SECRETS_KEY` (`core/Pins`; change that key and every PIN must be set anew). It never leaves the server: the save says `hasPin`, the cabinet sends `pin` (a new one) or `clearPin`; none sent — the kept one stays. The column `pin` is emptied by `SchemaService` at the first start and is to be dropped later; an API older than 2026-12-02 must not be started on such a database (it would read an empty PIN as «no PIN»). `ChildLoginService`: by nickname only with a PIN, 5 wrong codes per child and 20 per address, then 15 minutes (in memory).
+
+**A child's session** gets its own profile only (`GET /api/state`), saves only its own game (`scope: game`), and holds only its own seat. «Хто грає?» reads `GET /api/auth/child-login/players` and takes a session of the picked child (`{ childId, pin }`).
+
 
 ## 📄 docs/architecture/code-guide/themes-reshape-ui.md
 
@@ -7225,7 +7269,7 @@ cd game && node --test tests/engine.test.ts   # a single test file
 
 - Tests run on plain Node (≥ 22.18 for `.ts` type-stripping), so anything they import must be free of React and `@/` imports — that is why `core/game/engine/*` and `core/game/templates/validate.ts` use relative `.ts` imports. `check:content` loads modules through Vite instead, so it can import anything; run it after touching any generator or content file.
 - `npm run lint` does not exist (ESLint is neither installed nor configured). `npm run build` is the type-check; `noUnusedLocals` / `noUnusedParameters` are on, so unused symbols fail the build.
-- **Deploying**: `scripts/deploy.sh` (= `scripts/aws/deploy.sh`) `[dev|both|prod] [site game api env caddy logs ssh setup | all]` — without arguments it asks everything once, at the start (where: dev / dev + prod / prod; what; the commit message), then runs with no questions: the API's quick tests (unit, ArchUnit; red stops everything — **all the tests run on GitHub after the push**, and here only when GitHub would not run them: `--no-commit`, another branch, no `STRIPE_SANDBOX_KEY` secret, or `--local-checks`), dev built from **the working tree** here and copied over (rsync), one commit of everything changed in `app/` ending with a `Deploy: dev|dev, prod|prod` line, pushed to `main`, and it follows GitHub's run to its end — every job, its step and the time left (`scripts/aws/run-progress.mjs`); local steps show a live line with the time left too (`.deploy-times`). See «Hosting». **Production's code is deployed only by GitHub Actions** (`.github/workflows/deploy.yml`): on a push to `main` it tests and builds, and only when green deploys every part changed since that part's last production deploy (the commit recorded in `/srv/pulsar[-dev]/.deployed/<part>` on the server); a head commit saying `Deploy: dev` is only checked. A push to `development` goes to dev the same way; «Run workflow» deploys anywhere. `--no-commit` (or a branch other than `main`) deploys production from here instead; `-m`, `-y`, `--no-ai`, `--skip-checks`. The workflow's SSH key and variables are written by `scripts/aws/github-ci-setup.sh`. `scripts/autopush.sh` commits and pushes every workspace repo whole. All of them commit with a per-command identity (`git -c user.name/user.email`, see the scripts) and push straight to `main`; don't run any of them unless asked.
+- **Deploying**: `scripts/deploy.sh` (= `scripts/aws/deploy.sh`) `[dev|both|prod] [site game api templates env caddy logs ssh setup | all]` — without arguments it asks everything once, at the start (where: dev / dev + prod / prod; what; the commit message), then runs with no questions: the API's quick tests (unit, ArchUnit; red stops everything — **all the tests run on GitHub after the push**, and here only when GitHub would not run them: `--no-commit`, another branch, no `STRIPE_SANDBOX_KEY` secret, or `--local-checks`), dev built from **the working tree** here and copied over (rsync), one commit of everything changed in `app/` ending with a `Deploy: dev|dev, prod|prod` line, pushed to `main`, and it follows GitHub's run to its end — every job, its step and the time left (`scripts/aws/run-progress.mjs`); local steps show a live line with the time left too (`.deploy-times`). See «Hosting». **Production's code is deployed only by GitHub Actions** (`.github/workflows/deploy.yml`): on a push to `main` it tests and builds, and only when green deploys every part changed since that part's last production deploy (the commit recorded in `/srv/pulsar[-dev]/.deployed/<part>` on the server); a head commit saying `Deploy: dev` is only checked. A push to `development` goes to dev the same way; «Run workflow» deploys anywhere. `--no-commit` (or a branch other than `main`) deploys production from here instead; `-m`, `-y`, `--no-ai`, `--skip-checks`. The workflow's SSH key and variables are written by `scripts/aws/github-ci-setup.sh`. `scripts/autopush.sh` commits and pushes every workspace repo whole. All of them commit with a per-command identity (`git -c user.name/user.email`, see the scripts) and push straight to `main`; don't run any of them unless asked.
 - Health check: `curl https://api.pulsarkids.com/api/health` (dev: `api.dev.pulsarkids.com`; the site's domain has no `/api` — the game calls `api.` directly).
 
 ### Hosting

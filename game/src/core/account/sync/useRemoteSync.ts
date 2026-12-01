@@ -49,8 +49,11 @@ export function useRemoteSync(): SyncStatus {
         adoptLoaded(selectPersistable(useGameStore.getState()), version);
         // Child session: auto-select the child the token logged in as, so the
         // hub shows immediately (no profile picker).
+        // Its save holds this child alone; a device that remembers another one is put right.
         const childId = useAuthStore.getState().childId;
-        if (childId) useGameStore.getState().setActiveChild(childId);
+        const own = useGameStore.getState().children;
+        if (childId && !own.some((c) => c.id === childId) && own.length === 1) useAuthStore.setState({ childId: own[0].id });
+        else if (childId) useGameStore.getState().setActiveChild(childId);
         setStatus('ready');
         // The weekly digest comes on Friday evening where the family is: the browser tells its zone (backend `mail/`).
         const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -87,13 +90,7 @@ export function useRemoteSync(): SyncStatus {
       });
     };
 
-    const unsubscribe = useGameStore.subscribe((state, prev) => {
-      // A child session follows the player picked on «Хто грає?»: the next
-      // load selects that child, not the one the session signed in as.
-      const auth = useAuthStore.getState();
-      if (state.activeChildId && state.activeChildId !== prev.activeChildId && auth.childId && auth.childId !== state.activeChildId) {
-        useAuthStore.setState({ childId: state.activeChildId });
-      }
+    const unsubscribe = useGameStore.subscribe(() => {
       if (timer) clearTimeout(timer);
       timer = setTimeout(save, SAVE_DELAY_MS);
     });

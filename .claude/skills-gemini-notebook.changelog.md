@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-01 01:27 | `9893ab2dfb66` | змінено 2: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-12-01 01:32 |
 | 2026-11-30 16:26 | `00d23606411e` | змінено 2: `.claude/skills/pulsar-ui-rules/SKILL.md`, `.claude/skills/pulsar-ui-rules/references/billing-ui.md` | ✓ 2026-11-30 16:31 |
 | 2026-11-30 14:57 | `86aff7751cdf` | змінено 3: `.claude/skills/game-implementation/SKILL.md`, `.claude/skills/game-task-pack/SKILL.md`, `.claude/skills/pulsar-ui-rules/references/billing-ui.md` | ✓ 2026-11-30 15:01 |
 | 2026-11-30 12:27 | `188cf363ba4f` | змінено 2: `.claude/skills/pulsar-ui-rules/SKILL.md`, `.claude/skills/pulsar-ui-rules/references/billing-ui.md` | ✓ 2026-11-30 12:35 |

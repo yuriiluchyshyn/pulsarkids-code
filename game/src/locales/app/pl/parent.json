@@ -23,8 +23,14 @@
       "nickHint": "Tylko małe litery, cyfry i „_” (3–12 znaków). Widoczny w panelu profilu.",
       "pin": "PIN do logowania (3–4 cyfry)",
       "pinPlaceholder": "np. 1234",
+      "pinSet": "ustawiony",
+      "pinNone": "nieustawiony",
+      "pinOff": "zostanie usunięty",
+      "pinNew": "nowy PIN",
+      "pinClear": "Usuń PIN",
+      "pinKeep": "Zostaw PIN",
       "pinLabel": "PIN dziecka",
-      "pinHint": "Dziecko loguje się nickiem i tym PIN-em.",
+      "pinHint": "Dziecko loguje się nickiem i tym PIN-em. PIN-u nikt nie widzi, nawet Państwo: w razie zapomnienia wystarczy ustawić nowy. Bez PIN-u grę otwiera się tylko z panelu rodzica albo z „Kto gra?”.",
       "birth": "Data urodzenia",
       "birthMonth": "Miesiąc urodzenia",
       "birthYear": "Rok urodzenia",
@@ -132,7 +138,7 @@
       "title": "Zgody i podpowiedzi",
       "mic": {
         "title": "Mikrofon",
-        "hint": "Pozwala grom w czytanie na głos («Czytajek») słyszeć głos dziecka. Nagranie trafia do sprawdzenia wymowy i jest od razu usuwane — nigdzie się go nie przechowuje. Bez zgody gra poprosi dziecko, by przyszło do ciebie.",
+        "hint": "Pozwala grom w czytanie na głos («Czytajek») słyszeć głos dziecka. Nagranie (do 8 sekund) trafia przez nasz serwer do Google Speech-to-Text, żeby sprawdzić wymowę, bez imienia dziecka, i nigdzie nie jest przechowywane. Zgodę można wycofać w każdej chwili. Bez zgody gra poprosi dziecko, by przyszło do ciebie.",
         "off": "Zabronione",
         "on": "Dozwolone"
       }
@@ -215,7 +221,7 @@
     "add": "Dodaj dziecko",
     "new": "Nowe dziecko",
     "namePlaceholder": "np. Marek",
-    "pinOk": "Dziecko loguje się nickiem i tym PIN-em.",
+    "pinOk": "Dziecko loguje się nickiem i tym PIN-em. Bez PIN-u grę otwiera rodzic z panelu.",
     "pinBad": "✋ PIN ma mieć 3 lub 4 cyfry.",
     "create": "Utwórz profil",
     "creating": "Tworzę…",
@@ -225,9 +231,16 @@
     "removeYes": "Tak, usuń"
   },
   "mail": {
+    "notice": {
+      "read": "Przeczytaj pełny tekst",
+      "gotIt": "Rozumiem"
+    },
     "ask": {
       "title": "E-maile",
       "text": "Czy możemy wysyłać Ci e-mailem porady i oferty Pulsar Kids? Zmienisz to w ustawieniach wysyłki.",
+      "told": "Będziemy wysyłać Ci e-mailem porady i oferty Pulsar Kids. Możesz zrezygnować teraz lub w dowolnej chwili w ustawieniach wysyłki.",
+      "leave": "Zrezygnuj",
+      "gotIt": "Rozumiem",
       "yes": "Tak",
       "no": "Nie, dziękuję"
     },

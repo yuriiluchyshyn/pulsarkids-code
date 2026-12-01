@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service;
 
+import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.data.entity.Child;
 import com.pulsarkids.api.data.repo.ChildRepository;
 import com.pulsarkids.api.data.repo.GameLockRepository;
@@ -43,6 +44,11 @@ public class GameSessionService {
   public boolean isOwn(int parentId, String childId) {
     if (childId == null || childId.isBlank()) return false;
     return children.findById(childId).map(Child::getParentId).filter((p) -> p == parentId).isPresent();
+  }
+
+  /** Whether this session may play as the child: the parents — any child of theirs, a child — itself. */
+  public boolean mayPlay(Auth.User user, String childId) {
+    return isOwn((int) user.id(), childId) && (user.childId() == null || user.childId().equals(childId));
   }
 
   /** Take or keep the child's game for this tab; false — another tab has it. */

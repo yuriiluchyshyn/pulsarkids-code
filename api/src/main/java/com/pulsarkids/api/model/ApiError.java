@@ -31,6 +31,9 @@ public enum ApiError {
   EMAIL_NOT_VERIFIED(403, "email_not_verified"),
   INVALID_CREDENTIALS(400, "invalid_credentials"),
   INVALID_PIN(401, "invalid_pin"),
+  /** The child has no PIN: a nickname alone opens nothing. */
+  PIN_NOT_SET(403, "pin_not_set"),
+  TOO_MANY_PINS(429, "too_many_pins"),
   CHILD_NOT_FOUND(404, "child_not_found"),
   INVALID_CHILD_PROFILE_ID(400, "invalid_child_profile_id"),
   PARENT_ONLY(403, "parent_only"),
@@ -76,6 +79,8 @@ public enum ApiError {
   PROMO_YEAR_ONLY(400, "promo_year_only"),
   /** The engagement programme cannot be begun for this account (`EngagementBlock`). */
   ENGAGEMENT_BLOCKED(409, "engagement_blocked"),
+  NOTICE_TOO_LATE(400, "notice_too_late"),
+  NOTICE_NOBODY(409, "notice_nobody"),
   PROMO_TAKEN(409, "promo_taken"),
   PROMO_NOT_FOUND(404, "promo_not_found"),
   INVALID_REFERRAL(400, "invalid_referral"),

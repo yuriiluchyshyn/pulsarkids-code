@@ -8,6 +8,8 @@ interface Drawing {
   to: string;
   /** `%` — the gradient of the two colours, `$` — the deep one. */
   art: string;
+  /** The drawing in a flag's colours, where the plain one would hide the flag or be lost on it. */
+  flagArt?: string;
 }
 
 const W = '#ffffff';
@@ -52,13 +54,13 @@ const DRAWINGS: Record<string, Drawing> = {
   '🏠': { from: '#fda4af', to: '#be123c', art: `<path d="M20 46h60v42H20Z" fill="${W}"/><path d="M50 10L92 48H8Z" fill="%"/><rect x="42" y="60" width="16" height="28" rx="3" fill="$"/><rect x="26" y="56" width="11" height="11" fill="#93c5fd"/><rect x="63" y="56" width="11" height="11" fill="#93c5fd"/>` },
   '🛠': { from: '#cbd5e1', to: '#64748b', art: `<path d="M22 84L68 38" stroke="#b45309" stroke-width="11" stroke-linecap="round"/><path d="M54 20l14-8 22 22-8 14-12-4-12-12Z" fill="%"/><path d="M80 84L40 44" stroke="${W}" stroke-width="9" stroke-linecap="round"/><path d="M14 22a18 18 0 0 0 22 24l10-10A18 18 0 0 0 22 14l12 12-8 8Z" fill="${W}"/>` },
   // Language
-  '🔠': { from: '#f9a8d4', to: '#be185d', art: `<rect x="10" y="10" width="80" height="80" rx="18" fill="%"/><path d="M30 72l20-46 20 46M38 56h24" stroke="${W}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` },
-  '🫧': { from: '#a5f3fc', to: '#22d3ee', art: `<g fill="%" fill-opacity="0.55" stroke="${W}" stroke-width="3"><circle cx="38" cy="56" r="28"/><circle cx="74" cy="32" r="17"/><circle cx="76" cy="76" r="11"/></g><path d="M22 48a18 18 0 0 1 12-11M64 26a11 11 0 0 1 7-5" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>` },
-  '🔗': { from: '#c4b5fd', to: '#6d28d9', art: `<g fill="none" stroke-width="11" stroke-linecap="round"><path d="M44 56L30 70a15 15 0 0 1-21-21l18-18a15 15 0 0 1 21 0" transform="translate(6 2)" stroke="%"/><path d="M56 44l14-14a15 15 0 0 1 21 21L73 69a15 15 0 0 1-21 0" transform="translate(-6 -2)" stroke="${W}"/></g>` },
-  '🎶': { from: '#f9a8d4', to: '#db2777', art: `<path d="M38 74V24l42-10v50" stroke="${W}" stroke-width="7" stroke-linejoin="round" fill="none"/><path d="M38 36l42-10" stroke="${W}" stroke-width="7"/><ellipse cx="28" cy="76" rx="14" ry="11" fill="%"/><ellipse cx="70" cy="66" rx="14" ry="11" fill="%"/>` },
+  '🔠': { from: '#f9a8d4', to: '#be185d', art: `<rect x="10" y="10" width="80" height="80" rx="18" fill="%"/><path d="M30 72l20-46 20 46M38 56h24" stroke="${W}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`, flagArt: `<rect x="8" y="8" width="84" height="84" rx="18" fill="%" stroke="${W}" stroke-width="4"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M30 72l20-46 20 46M38 56h24" stroke="${W}" stroke-width="19"/><path d="M30 72l20-46 20 46M38 56h24" stroke="#312e81" stroke-width="10"/></g>` },
+  '🫧': { from: '#a5f3fc', to: '#22d3ee', art: `<g fill="%" fill-opacity="0.55" stroke="${W}" stroke-width="3"><circle cx="38" cy="56" r="28"/><circle cx="74" cy="32" r="17"/><circle cx="76" cy="76" r="11"/></g><path d="M22 48a18 18 0 0 1 12-11M64 26a11 11 0 0 1 7-5" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>`, flagArt: `<g fill="%" stroke="${W}" stroke-width="3"><circle cx="38" cy="56" r="28"/><circle cx="74" cy="32" r="17"/><circle cx="76" cy="76" r="11"/></g><path d="M22 48a18 18 0 0 1 12-11M64 26a11 11 0 0 1 7-5" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>` },
+  '🔗': { from: '#c4b5fd', to: '#6d28d9', art: `<g fill="none" stroke-width="11" stroke-linecap="round"><path d="M44 56L30 70a15 15 0 0 1-21-21l18-18a15 15 0 0 1 21 0" transform="translate(6 2)" stroke="%"/><path d="M56 44l14-14a15 15 0 0 1 21 21L73 69a15 15 0 0 1-21 0" transform="translate(-6 -2)" stroke="${W}"/></g>`, flagArt: `<g fill="%" stroke="${W}" stroke-width="3" fill-rule="evenodd"><path d="M22 34h24a20 20 0 0 1 0 40H22a20 20 0 0 1 0-40Zm2 13a7 7 0 0 0 0 14h20a7 7 0 0 0 0-14Z" transform="rotate(-45 34 54) translate(-2 4)"/><path d="M54 26h24a20 20 0 0 1 0 40H54a20 20 0 0 1 0-40Zm2 13a7 7 0 0 0 0 14h20a7 7 0 0 0 0-14Z" transform="rotate(-45 66 46) translate(2 -4)"/></g>` },
+  '🎶': { from: '#f9a8d4', to: '#db2777', art: `<path d="M38 74V24l42-10v50" stroke="${W}" stroke-width="7" stroke-linejoin="round" fill="none"/><path d="M38 36l42-10" stroke="${W}" stroke-width="7"/><ellipse cx="28" cy="76" rx="14" ry="11" fill="%"/><ellipse cx="70" cy="66" rx="14" ry="11" fill="%"/>`, flagArt: `<path d="M40 70V26l42-10v46" stroke="${W}" stroke-width="7" stroke-linejoin="round" fill="none"/><path d="M40 38l42-10" stroke="${W}" stroke-width="7"/><g fill="%" stroke="${W}" stroke-width="3"><ellipse cx="26" cy="74" rx="21" ry="17"/><ellipse cx="68" cy="66" rx="21" ry="17"/></g>` },
   '🧱': { from: '#fdba74', to: '#c2410c', art: `<g fill="%"><rect x="8" y="20" width="38" height="18" rx="4"/><rect x="50" y="20" width="42" height="18" rx="4"/><rect x="8" y="42" width="24" height="18" rx="4"/><rect x="36" y="42" width="34" height="18" rx="4"/><rect x="74" y="42" width="18" height="18" rx="4"/><rect x="8" y="64" width="38" height="18" rx="4"/><rect x="50" y="64" width="42" height="18" rx="4"/></g>` },
-  '🔎': { from: '#67e8f9', to: '#0e7490', art: `<path d="M62 62l26 26" stroke="$" stroke-width="13" stroke-linecap="round"/><circle cx="42" cy="42" r="30" fill="%"/><circle cx="42" cy="42" r="21" fill="${W}" opacity="0.92"/><path d="M32 50l10-22 10 22M36 43h12" stroke="$" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` },
-  '🎙': { from: '#93c5fd', to: '#1d4ed8', art: `<rect x="35" y="8" width="30" height="50" rx="15" fill="%"/><path d="M22 46a28 28 0 0 0 56 0M50 74v16M34 92h32" stroke="${W}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M42 24h16M42 36h16" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity="0.8"/>` },
+  '🔎': { from: '#67e8f9', to: '#0e7490', art: `<path d="M62 62l26 26" stroke="$" stroke-width="13" stroke-linecap="round"/><circle cx="42" cy="42" r="30" fill="%"/><circle cx="42" cy="42" r="21" fill="${W}" opacity="0.92"/><path d="M32 50l10-22 10 22M36 43h12" stroke="$" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`, flagArt: `<path d="M62 62l26 26" stroke="$" stroke-width="13" stroke-linecap="round"/><circle cx="42" cy="42" r="33" fill="$"/><circle cx="42" cy="42" r="27" fill="%" stroke="${W}" stroke-width="3"/>` },
+  '🎙': { from: '#93c5fd', to: '#1d4ed8', art: `<rect x="35" y="8" width="30" height="50" rx="15" fill="%"/><path d="M22 46a28 28 0 0 0 56 0M50 74v16M34 92h32" stroke="${W}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M42 24h16M42 36h16" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity="0.8"/>`, flagArt: `<rect x="30" y="6" width="40" height="56" rx="20" fill="%" stroke="${W}" stroke-width="3"/><path d="M20 46a30 30 0 0 0 60 0M50 76v14M34 92h32" stroke="${W}" stroke-width="7" stroke-linecap="round" fill="none"/>` },
   // Logic
   '🔁': { from: '#c4b5fd', to: '#7c3aed', art: `<path d="M18 46c0-14 8-20 20-20h40M82 54c0 14-8 20-20 20H22" stroke="%" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M72 10l18 16-18 16ZM28 58L10 74l18 16Z" fill="${W}"/>` },
   '👤': { from: '#94a3b8', to: '#334155', art: `<circle cx="50" cy="32" r="20" fill="%"/><path d="M12 92c0-24 16-38 38-38s38 14 38 38Z" fill="%"/><path d="M62 20a20 20 0 0 1 2 24" stroke="${W}" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.6"/>` },
@@ -71,16 +73,33 @@ const DRAWINGS: Record<string, Drawing> = {
   '🌈': { from: '#f87171', to: '#dc2626', art: `<g fill="none" stroke-width="10"><path d="M10 78a40 40 0 0 1 80 0" stroke="#ef4444"/><path d="M20 78a30 30 0 0 1 60 0" stroke="${SUN}"/><path d="M30 78a20 20 0 0 1 40 0" stroke="#22c55e"/><path d="M40 78a10 10 0 0 1 20 0" stroke="#3b82f6"/></g><ellipse cx="22" cy="80" rx="16" ry="9" fill="${W}"/><ellipse cx="78" cy="80" rx="16" ry="9" fill="${W}"/>` },
 };
 
+/** The flags a game's drawing may wear (60 × 40), by the emoji of its set: a language game is told by its country. */
+const FLAGS: Record<string, string> = {
+  '🇺🇦': '<path d="M0 0h60v40H0Z" fill="#1d6fe0"/><path d="M0 20h60v20H0Z" fill="#ffd500"/>',
+  '🇵🇱': '<path d="M0 0h60v40H0Z" fill="#ffffff"/><path d="M0 20h60v20H0Z" fill="#dc143c"/>',
+  '🇬🇧': '<path d="M0 0h60v40H0Z" fill="#1c3f94"/><path d="M0 0l60 40M60 0L0 40" stroke="#ffffff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#d8112c" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#ffffff" stroke-width="14"/><path d="M30 0v40M0 20h60" stroke="#d8112c" stroke-width="8"/>',
+};
+
 /** An emoji without its variation mark: `🗺️` and `🗺` are the same thing. */
 const bare = (emoji: string): string => emoji.replace(/️/g, '');
 
-/** The drawing of a game's emoji as SVG markup; null — none drawn, the emoji is shown. */
-export function gameIconSvg(emoji: string): string | null {
+/**
+ * The drawing of a game's emoji as SVG markup; null — none drawn, the emoji is shown. `flag` — the emoji of the game's set:
+ * when it is a flag we draw, every painted part of the drawing wears it.
+ */
+export function gameIconSvg(emoji: string, flag?: string): string | null {
   const key = bare(emoji);
   const d = DRAWINGS[key];
   if (!d) return null;
   // The same icon may stand on a page many times: its gradient is the same wherever the id is found first.
   const fill = `game-${[...key].map((c) => c.codePointAt(0)!.toString(16)).join('-')}`;
+  const flagArt = flag && FLAGS[flag];
+  if (flagArt) {
+    const id = `flag-${[...flag].map((c) => c.codePointAt(0)!.toString(16)).join('-')}`;
+    // The pattern is laid over each part by itself, so every brick and bubble is a whole flag.
+    const painted = (d.flagArt ?? d.art).split('%').join(`url(#${id})`).split('$').join(d.to);
+    return `<svg class="icon-game" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" focusable="false"><defs><pattern id="${id}" width="1" height="1" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice">${flagArt}</pattern></defs>${painted}</svg>`;
+  }
   const art = d.art.split('%').join(`url(#${fill})`).split('$').join(d.to);
   return `<svg class="icon-game" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true" focusable="false"><defs><linearGradient id="${fill}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d.from}"/><stop offset="1" stop-color="${d.to}"/></linearGradient></defs>${art}</svg>`;
 }

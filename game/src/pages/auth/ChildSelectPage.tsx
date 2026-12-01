@@ -4,29 +4,41 @@ import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { api, ApiError, type Player } from '@/core/account/api/client';
+import { saveState } from '@/core/account/sync/saveState';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { endDemo, useDemo } from '@/core/app/demo';
 import { themeOf } from '@/core/theme/localTheme';
+import type { ThemeId } from '@/core/theme/theme.types';
 import { useSound } from '@/core/audio/useSound';
 import { Button } from '@/components/ui/Button';
+import { Spinner } from '@/components/ui/Spinner';
 import { GenderIcon } from '@/components/ui/GenderIcon';
 import styles from './ChildSelectPage.module.css';
 
-const PIN_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
+const PIN_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '✓', '0', '⌫'];
+/** A code is three or four digits: at four it goes by itself, at three — with ✓. */
+const PIN_MIN = 3;
+const PIN_MAX = 4;
 
 /**
  * Child portal entry (Tech Spec v2.1 US-1/FR-AUTH-04): pick your face, then tap
  * your simple PIN. Low-text and tappable — a pre-reader logs in alone. The
- * parent sets names, nicknames and PINs in the parent portal. On a computer the
- * code can be typed on the keyboard too.
+ * parent sets names, nicknames and PINs in the parent portal; the code is checked
+ * by the server, which never sends it. On a computer it can be typed on the
+ * keyboard too.
  */
 export function ChildSelectPage() {
   const t = useT();
   const lang = useLang();
   usePageMeta({ title: t('who.title') });
   const navigate = useNavigate();
-  const children = useGameStore((s) => s.children);
+  const token = useAuthStore((s) => s.token);
+  const playAs = useAuthStore((s) => s.playAs);
+  const [children, setChildren] = useState<Player[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const setActiveChild = useGameStore((s) => s.setActiveChild);
   const logout = useAuthStore((s) => s.logout);
   const demo = useDemo((s) => s.active);
@@ -41,7 +53,19 @@ export function ChildSelectPage() {
   const entryRef = useRef('');
   const checking = useRef(false);
 
-  const selected = children.find((c) => c.id === selectedId) ?? null;
+  useEffect(() => {
+    if (!token) return;
+    let alive = true;
+    api
+      .players(token)
+      .then(({ players }) => alive && setChildren(players))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [token]);
+
+  const selected = children?.find((c) => c.id === selectedId) ?? null;
 
   const setCode = (code: string) => {
     entryRef.current = code;
@@ -51,16 +75,40 @@ export function ChildSelectPage() {
   const close = () => {
     setSelectedId(null);
     setCode('');
+    setNote(null);
+  };
+
+  /** What is played so far is saved first: the session that may save it ends here. */
+  const begin = async (id: string, pin: string) => {
+    checking.current = true;
+    try {
+      if (token) await saveState(token).catch(() => undefined);
+      await playAs(id, pin);
+      play('success');
+      setActiveChild(id);
+      navigate('/', { replace: true });
+    } catch (err) {
+      const wrong = err instanceof ApiError && err.code === 'invalid_pin';
+      play('sad');
+      setNote(wrong ? null : (err instanceof ApiError && err.text) || t('who.failed'));
+      setShake(true);
+      window.setTimeout(() => {
+        setShake(false);
+        setCode('');
+      }, 500);
+    } finally {
+      window.setTimeout(() => (checking.current = false), 500);
+    }
   };
 
   const enter = (id: string) => {
-    const child = children.find((c) => c.id === id);
-    if (!child) return;
+    const child = children?.find((c) => c.id === id);
+    if (!child || checking.current) return;
     play('tap');
-    if (!child.profile.pin) {
+    setNote(null);
+    if (!child.hasPin) {
       // No PIN set → straight in.
-      setActiveChild(id);
-      navigate('/', { replace: true });
+      void begin(id, '');
       return;
     }
     setSelectedId(id);
@@ -69,30 +117,15 @@ export function ChildSelectPage() {
 
   const press = (key: string) => {
     if (!selected || key === '' || checking.current) return;
+    if (key === '✓' && entryRef.current.length < PIN_MIN) return;
     play('tap');
     if (key === '⌫') {
       setCode(entryRef.current.slice(0, -1));
       return;
     }
-    const length = selected.profile.pin.length || 4;
-    const next = (entryRef.current + key).slice(0, length);
+    const next = key === '✓' ? entryRef.current : (entryRef.current + key).slice(0, PIN_MAX);
     setCode(next);
-    if (next.length < length) return;
-
-    if (next === selected.profile.pin) {
-      play('success');
-      setActiveChild(selected.id);
-      navigate('/', { replace: true });
-    } else {
-      play('sad');
-      setShake(true);
-      checking.current = true;
-      window.setTimeout(() => {
-        checking.current = false;
-        setShake(false);
-        setCode('');
-      }, 500);
-    }
+    if (key === '✓' || next.length === PIN_MAX) void begin(selected.id, next);
   };
 
   // The keyboard while the pad is open: digits (top row and numpad), Backspace,
@@ -106,6 +139,7 @@ export function ChildSelectPage() {
       let key: string | null = null;
       if (/^[0-9]$/.test(e.key)) key = e.key;
       else if (e.key === 'Backspace' || e.key === 'Delete') key = '⌫';
+      else if (e.key === 'Enter') key = '✓';
       else if (e.key === 'Escape') {
         e.preventDefault();
         close();
@@ -138,6 +172,15 @@ export function ChildSelectPage() {
     </div>
   );
 
+  if (children === null) {
+    return (
+      <div className="page center" style={{ minHeight: '70dvh' }}>
+        {failed ? <p className="muted">{t('who.failed')}</p> : <Spinner />}
+        {failed && logoutButton}
+      </div>
+    );
+  }
+
   // No profiles yet → point the grown-up to the parent portal.
   if (children.length === 0) {
     return (
@@ -163,7 +206,7 @@ export function ChildSelectPage() {
 
       <div className={styles.grid}>
         {children.map((c) => {
-          const theme = themeOf(c.themeId, lang);
+          const theme = themeOf(c.themeId as ThemeId | null, lang);
           return (
             <motion.button
               key={c.id}
@@ -172,10 +215,10 @@ export function ChildSelectPage() {
               whileTap={{ scale: 0.94 }}
               onClick={() => enter(c.id)}
             >
-              <GenderIcon gender={c.profile.gender} className={styles.cardAvatar} />
-              <span className={styles.cardName}>{c.profile.name}</span>
-              {c.profile.nickname && <span className={styles.cardNick}>@{c.profile.nickname}</span>}
-              {c.profile.pin && (
+              <GenderIcon gender={c.gender} className={styles.cardAvatar} />
+              <span className={styles.cardName}>{c.name}</span>
+              {c.nickname && <span className={styles.cardNick}>@{c.nickname}</span>}
+              {c.hasPin && (
                 <span className={styles.cardLock} aria-hidden>
                   <FeatureIcon id="lock" />
                 </span>
@@ -201,14 +244,14 @@ export function ChildSelectPage() {
               className={styles.pinSheet}
               role="dialog"
               aria-modal="true"
-              aria-label={t('who.hello', { name: selected.profile.name })}
+              aria-label={t('who.hello', { name: selected.name })}
               initial={{ y: 40, scale: 0.92, opacity: 0 }}
               animate={{ y: 0, scale: 1, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <GenderIcon gender={selected.profile.gender} className={styles.pinAvatar} />
-              <p className={styles.pinName}>{t('who.hello', { name: selected.profile.name })}</p>
+              <GenderIcon gender={selected.gender} className={styles.pinAvatar} />
+              <p className={styles.pinName}>{t('who.hello', { name: selected.name })}</p>
               <p className="muted">{t('who.enterCode')}</p>
 
               <motion.div
@@ -216,7 +259,7 @@ export function ChildSelectPage() {
                 animate={shake ? { x: [0, -10, 10, -8, 8, 0] } : {}}
                 transition={{ duration: 0.45 }}
               >
-                {Array.from({ length: selected.profile.pin.length || 4 }, (_, i) => (
+                {Array.from({ length: PIN_MAX }, (_, i) => (
                   <span key={i} className={`${styles.pinDot} ${i < entry.length ? styles.pinDotOn : ''}`} />
                 ))}
               </motion.div>
@@ -226,15 +269,17 @@ export function ChildSelectPage() {
                   <button
                     key={i}
                     type="button"
-                    className={`${styles.key} ${k === '' ? styles.keyGhost : ''} ${k !== '' && lit === k ? styles.keyLit : ''}`}
-                    disabled={k === ''}
+                    className={`${styles.key} ${lit === k ? styles.keyLit : ''}`}
+                    disabled={k === '✓' && entry.length < PIN_MIN}
                     onClick={() => press(k)}
-                    aria-label={k === '⌫' ? t('who.erase') : k || undefined}
+                    aria-label={k === '⌫' ? t('who.erase') : k === '✓' ? t('who.done') : k}
                   >
                     {k}
                   </button>
                 ))}
               </div>
+
+              {note && <p className={styles.pinNote}>{note}</p>}
 
               <button type="button" className={styles.pinCancel} onClick={close}>
                 {t('common.back')}

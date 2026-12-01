@@ -12,6 +12,8 @@ export const MAIL_KIND: Record<MailKind, string> = {
   marketing: 'Новини',
   referral: 'Запрошення друзів',
   withdrawal: 'Відмова від договору',
+  inactive: 'Неактивний акаунт',
+  notice: 'Зміни умов',
   preview: 'Перегляд звіту',
   feedback: 'Лист із сайту',
   reply: 'Відповідь на лист із сайту',

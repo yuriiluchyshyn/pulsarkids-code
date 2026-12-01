@@ -96,6 +96,8 @@
     "today": "Kto dzisiaj gra?",
     "hello": "Cześć, {name}!",
     "enterCode": "Wpisz swój kod",
+    "failed": "Nie udało się. Spróbuj jeszcze raz.",
+    "done": "Gotowe",
     "erase": "Usuń"
   },
   "page": {
@@ -268,14 +270,14 @@
   "drawer": {
     "label": "Profil i skarbonka",
     "inVault": "w skarbonce",
-    "goals": "🎯 Cele",
+    "goals": "Cele",
     "goalReached": "Cel: {goal}. Osiągnięty! W skarbonce: {amount}.",
     "goalPending": "Cel: {goal}. Jeszcze nie osiągnięty. Brakuje: {amount}.",
     "familyGoal": "rodzinny cel",
     "familyGoalTitle": "Rodzinny cel",
     "goalLeft": "jeszcze {left} {emoji} ({have} / {need})",
-    "theme": "🎨 Motyw",
-    "sound": "🔈 Dźwięk",
+    "theme": "Motyw",
+    "sound": "Dźwięk",
     "muted": "Dźwięk wyłączony",
     "mute": "Wyłącz cały dźwięk",
     "voiceOff": "Wyłącz głos",
@@ -891,7 +893,7 @@
         "step3": "W punkcie „🎙️ Mikrofon” dotknij „Dozwolone” i zapisz.",
         "step4": "Wróć do gry — gdy telefon zapyta o mikrofon, zezwól."
       },
-      "privacy": "Nagranie trafia tylko do sprawdzenia wymowy i jest od razu usuwane — nigdzie się go nie przechowuje.",
+      "privacy": "Nagranie trafia tylko do sprawdzenia wymowy (do Google Speech-to-Text, bez imienia dziecka) i nigdzie nie jest przechowywane.",
       "back": "Rozumiem"
     }
   },
@@ -909,16 +911,12 @@
     "parent": {
       "lead": "Wyślij koledze zaproszenie — a „{gift}” otworzy się, gdy tylko jego rodzina zarejestruje się w Pulsar Kids. Nie wiesz jak? Poproś mamę albo tatę o pomoc.",
       "name": "Imię kolegi (nie musisz wpisywać)",
-      "email": "E-mail kolegi albo jego rodziców",
-      "send": "Wyślij zaproszenie",
-      "sent": "Zaproszenie poleciało! ✈️",
       "how": "Wybierz, jak wysłać zaproszenie:",
       "copy": "📋 Kopiuj",
       "copied": "✓ Skopiowano",
       "share": "💬 Udostępnij",
       "sms": "📱 Wyślij SMS",
       "qr": "📷 Kod QR",
-      "mail": "✉️ E-mail",
       "qrHint": "Skieruj aparat telefonu na kod",
       "failed": "Nie udało się. Spróbuj jeszcze raz.",
       "back": "Wstecz"

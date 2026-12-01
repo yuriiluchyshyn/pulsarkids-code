@@ -5,7 +5,7 @@
 # Deploys to the one EC2 server (no Vercel: removed from the project for good on 2026-11-20).
 #
 # Run it bare — ./scripts/deploy.sh or ./scripts/aws/deploy.sh — and it asks, once, at the start: where to
-# (dev / dev + prod / prod), what (ticks: site, game, API, variables, Caddyfile, logs, ssh) and the commit's message;
+# (dev / dev + prod / prod), what (ticks: site, game, API, templates, variables, Caddyfile, logs, ssh) and the commit's message;
 # after Enter it asks nothing more. Or name them: ./scripts/aws/deploy.sh both game api -m "feat: …";
 # the shortcuts deploy-prod.sh / deploy-dev.sh name the first.
 #
@@ -29,6 +29,8 @@
 #   deploy.sh prod infra   # Terraform (infra/: AWS, GitHub secrets, GCP): plan, and apply only what changed (off by default)
 #   deploy.sh prod stripe  # Stripe's sandbox → production (scripts/stripe-promote.mjs): the plan, then «так» to apply it;
 #                          # runs last, once the code is in production; never with dev (dev uses the sandbox)
+#   deploy.sh prod templates  # the letters' templates, templates/resend/ → Resend (scripts/resend-templates.mjs): what
+#                          # differs, then «так» to carry it over; once the code is in production, never with dev
 # drive and infra are not per environment: they run once, after the checks and BEFORE anything is deployed — an error
 # in either stops everything (docs/architecture/docs-sync.md, docs/architecture/infrastructure.md).
 #
@@ -98,7 +100,7 @@ estimate() { # key → seconds
   [ ! -f "$TIMES" ] || s="$(awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$TIMES")"
   [ -n "$s" ] || case "$1" in
     test.quick) s=20 ;; test.api) s=480 ;; test.web) s=60 ;; notebooks) s=10 ;; drive) s=40 ;; infra.*) s=30 ;;
-    build) s=60 ;; ship.*) s=25 ;; site) s=30 ;; env|caddy) s=10 ;; commit) s=60 ;; github) s=480 ;; *) s=30 ;;
+    build) s=60 ;; keys) s=3 ;; ship.*) s=25 ;; site) s=30 ;; env|caddy) s=10 ;; commit) s=60 ;; github) s=480 ;; *) s=30 ;;
   esac
   echo "$s"
 }
@@ -288,12 +290,27 @@ stripe_changes() {
   printf '%s· змін: %s%s' "$C_YEL" "${STRIPE_PENDING:-?}" "$C_OFF"
 }
 
+# The letters' templates: how many differ from Resend's — a dry run of resend-templates.mjs (it changes nothing).
+TEMPLATES_PENDING=""
+templates_changes() { # sets TEMPLATES_PENDING and CH_TEMPLATES
+  local out rc=0
+  out="$(cd "$ROOT" && node scripts/resend-templates.mjs 2>/dev/null)" || rc=$?
+  [ "$rc" -ne 3 ] || { CH_TEMPLATES="${C_YEL}· немає ключа: .secrets/resend.env${C_OFF}"; return 0; }
+  [ "$rc" -eq 0 ] || { CH_TEMPLATES="${C_RED}· не вдалося перевірити${C_OFF}"; return 0; }
+  TEMPLATES_PENDING="$(printf '%s\n' "$out" | sed -n 's/^changes: \([0-9]*\)$/\1/p')"
+  if [ "${TEMPLATES_PENDING:-0}" = 0 ]; then CH_TEMPLATES="${C_DIM}· без змін${C_OFF}"; else CH_TEMPLATES="${C_YEL}· змін: ${TEMPLATES_PENDING}${C_OFF}"; fi
+}
+
 if [ -z "$STEPS_CHOSEN" ]; then
-  printf '\n%sДивлюсь, що змінилось (відносно GitHub, origin/%s) і що чекає в Stripe…%s\n' "$C_DIM" "$BRANCH" "$C_OFF" >/dev/tty
+  printf '\n%sДивлюсь, що змінилось (відносно GitHub, origin/%s) і що чекає в Stripe та Resend…%s\n' "$C_DIM" "$BRANCH" "$C_OFF" >/dev/tty
   CH_STRIPE="$(stripe_changes)"
+  templates_changes
   DEFAULTS="site game api drive"
   # Stripe is ticked when something waits there and production is deployed; the plan is still asked about before it is applied.
   [ "$WHERE" = dev ] || [ "${STRIPE_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS stripe"
+  [ "$WHERE" = dev ] || [ "${TEMPLATES_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS templates"
+  TEMPLATES_ITEM="templates|Шаблони листів — templates/resend → Resend (що змінилось, потім «так»; після коду)  $CH_TEMPLATES"
+  [ "$WHERE" != dev ] || TEMPLATES_ITEM="templates|Шаблони листів — лише з prod: у Resend вони одні на prod і dev  $CH_TEMPLATES"
   STRIPE_ITEM="stripe|Stripe       — пісочниця → продакшн-Stripe (план, потім «так»; після коду)  $CH_STRIPE"
   [ "$WHERE" != dev ] || STRIPE_ITEM="stripe|Stripe       — лише з prod: dev працює з пісочницею  $CH_STRIPE"
   checkbox_menu "Що деплоїмо?" "$DEFAULTS" \
@@ -303,6 +320,7 @@ if [ -z "$STEPS_CHOSEN" ]; then
     "drive|Документи    — Gemini-блокноти, docs/, .claude/ → Google Диск  $(changes_of docs .claude)" \
     "infra|Інфраструктура — Terraform: AWS, секрети GitHub, GCP (plan; apply, лише якщо є зміни)  $(changes_of infra)" \
     "$STRIPE_ITEM" \
+    "$TEMPLATES_ITEM" \
     "env|Змінні       — .secrets/aws/api[.dev].env → сервер, перезапуск API" \
     "caddy|Caddyfile    — домени, редіректи (спільний для prod і dev)  $(changes_of scripts/aws/Caddyfile)" \
     "logs|Логи API     — останні 80 рядків" \
@@ -334,18 +352,29 @@ case "$WHERE" in dev) ENVS_HERE=dev ;; both) ENVS_HERE="dev prod" ;; prod) ENVS_
 steps_for() { # env → the steps this machine runs there
   local s="$STEPS_CHOSEN"
   # Not per environment: run once, before the rest (below).
-  s="${s// drive / }"; s="${s// infra / }"; s="${s// stripe / }"
+  s="${s// drive / }"; s="${s// infra / }"; s="${s// stripe / }"; s="${s// templates / }"
   if [ "$1" = prod ] && [ "$PROD_BY_GITHUB" = 1 ]; then s="${s// api / }"; s="${s// site / }"; s="${s// game / }"; fi
   # One Caddyfile serves both: once is enough.
   if [ "$1" = prod ] && [ "$WHERE" = both ]; then s="${s// caddy / }"; fi
   echo "$s"
 }
 
+# Before anything is deployed the keys are copied, encrypted, to this Mac (scripts/secrets-backup.sh); looking at logs
+# or the server changes nothing and needs no copy.
+KEYS_COPY=0
+for s in $STEPS_CHOSEN; do case "$s" in logs|ssh) ;; *) KEYS_COPY=1 ;; esac; done
+if [ "$KEYS_COPY" = 1 ] && ! "$ROOT/scripts/secrets-backup.sh" --has-pass; then
+  # Only the first time, and before the last Enter: after it nothing more is asked.
+  { : </dev/tty; } 2>/dev/null || { fail "Немає пароля копії ключів. Один раз: scripts/secrets-backup.sh --set-pass"; exit 1; }
+  "$ROOT/scripts/secrets-backup.sh" --set-pass
+fi
+
 # The plan, block by block, in the order it will run — and how many blocks there are, for the [n/N] counter.
 PLAN_LINES=()
 plan_add() { PLAN_LINES+=("$1"); SEC_TOTAL=$((SEC_TOTAL + 1)); }
 plan_key() { PLAN_KEYS="$PLAN_KEYS $*"; }
 in_code() { case " $CODE " in *" $1 "*) return 0 ;; esac; return 1; }
+[ "$KEYS_COPY" = 0 ] || { plan_add "Копія ключів: .secrets → ~/PulsarKidsKeys, зашифровано"; plan_key keys; }
 if [ "$SKIP_CHECKS" != 1 ] && [ -n "$CODE" ]; then
   if [ "$TESTS_ON_GITHUB" = 0 ]; then
     plan_add "Перевірки: тести того, що йде ($CODE)"
@@ -375,6 +404,10 @@ if [ "$TESTS_ON_GITHUB" = 1 ] && [ "$PROD_BY_GITHUB" = 0 ]; then plan_add "Пе�
 if has_step stripe; then
   if [ "$WHERE" = dev ]; then warn "Stripe → продакшн лише з prod (dev працює з пісочницею) — пропускаю"
   else plan_add "Stripe → продакшн: план зі stripe-promote.mjs, перенесення — лише після «так»"; fi
+fi
+if has_step templates; then
+  if [ "$WHERE" = dev ]; then warn "Шаблони листів → Resend лише з prod (вони одні на prod і dev) — пропускаю"
+  else plan_add "Шаблони листів → Resend: що змінилось, перенесення — лише після «так»"; fi
 fi
 plan_show=(); i=0; for l in ${PLAN_LINES[@]+"${PLAN_LINES[@]}"}; do i=$((i + 1)); plan_show+=("${C_DIM}$i.${C_OFF} $l"); done
 banner "$C_CYN" "План: $WHERE · разом ~$(took "$(plan_left)")" ${plan_show[@]+"${plan_show[@]}"}
@@ -654,6 +687,33 @@ step_stripe() {
   esac
 }
 
+# ---- the letters' templates: templates/resend/ carried over to Resend -----------------------
+# Only scripts/resend-templates.mjs changes them: its dry run shows what differs, and it is carried over after the
+# owner's «так» — asked even with -y, for it also overwrites what was edited in Resend by hand. After the code: a
+# template's variables are the ones the code in production fills.
+step_templates() {
+  section "Шаблони листів → Resend" "templates/resend → Resend (scripts/resend-templates.mjs)"
+  local out ans rc=0
+  out="$(mktemp)"
+  (cd "$ROOT" && node scripts/resend-templates.mjs) >"$out" 2>&1 || rc=$?
+  sed 's/^/    /' "$out"
+  [ "$rc" -eq 0 ] || { rm -f "$out"; fail "Шаблони не перевірено (вивід вище) — Resend не змінено"; exit 1; }
+  if grep -q '^changes: 0$' "$out"; then rm -f "$out"; ok "Шаблони в Resend такі самі, як у templates/resend"; return 0; fi
+  rm -f "$out"
+  if ! { : </dev/tty; } 2>/dev/null; then
+    warn "Немає термінала, щоб спитати «так» — Resend не змінено. Застосувати: node scripts/resend-templates.mjs --apply"
+    return 0
+  fi
+  read -r -p "  Перенести ці зміни в Resend (листи одразу підуть за новими шаблонами)? (так / ні): " ans </dev/tty
+  case "$ans" in
+    так|Так|ТАК|т|Т|y|Y|yes|Yes)
+      (cd "$ROOT" && node scripts/resend-templates.mjs --apply) || { fail "Resend: перенесення не вдалося (вивід вище)"; exit 1; }
+      ok "Шаблони перенесено в Resend й опубліковано"
+      [ -z "$(git -C "$ROOT" status --porcelain -- templates)" ] || warn "templates/ ще не закомічено — піде з наступним деплоєм коду" ;;
+    *) warn "Resend не змінено (відповідь «${ans:-порожньо}»)" ;;
+  esac
+}
+
 # ---- checks: nothing red goes out ----------------------------------------------------------
 # On GitHub, after the push (TESTS_ON_GITHUB): here only the API's quick ones. Otherwise the same as GitHub runs, here:
 # npm test when the site or the game goes (their builds are the type-check), mvn test when the API does.
@@ -671,6 +731,10 @@ checks() {
   if in_code site || in_code game; then run_step test.web "npm test (сайт, гра, спільні пакети)" "npm test не пройшов — нічого не задеплоєно" test_web; fi
   if in_code api; then run_step test.api "mvn test (API, бізнес-специфікації @api, ArchUnit)" "mvn test не пройшов — нічого не задеплоєно" test_api; fi
 }
+if [ "$KEYS_COPY" = 1 ]; then
+  section "Копія ключів" "scripts/secrets-backup.sh"
+  run_step keys "копія ключів" "Копію ключів не зроблено (вивід вище) — нічого не задеплоєно й не закомічено" "$ROOT/scripts/secrets-backup.sh"
+fi
 [ "$SKIP_CHECKS" = 1 ] || checks
 
 # The Gemini notebooks and the documents on Google Drive (docs/architecture/docs-sync.md) — before anything is
@@ -743,6 +807,10 @@ elif [ "$TESTS_ON_GITHUB" = 1 ]; then section "Перевірки на GitHub Ac
 if has_step stripe && [ "$WHERE" != dev ]; then
   if [ -z "$CODE" ] || [ "$PROD_BY_GITHUB" = 0 ] || [ "${PROD_DONE:-0}" = 1 ]; then step_stripe
   else warn "Stripe не чіпаю: не бачу, що код дійшов до продакшну. Коли дійде — ./scripts/deploy.sh prod stripe"; fi
+fi
+if has_step templates && [ "$WHERE" != dev ]; then
+  if [ -z "$CODE" ] || [ "$PROD_BY_GITHUB" = 0 ] || [ "${PROD_DONE:-0}" = 1 ]; then step_templates
+  else warn "Шаблони листів не чіпаю: не бачу, що код дійшов до продакшну. Коли дійде — ./scripts/deploy.sh prod templates"; fi
 fi
 section_end
 banner "$C_GRN" "ГОТОВО за $(took $((SECONDS - T0)))" "${DONE_LINES[@]+"${DONE_LINES[@]}"}"

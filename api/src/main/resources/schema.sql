@@ -399,7 +399,8 @@ CREATE INDEX IF NOT EXISTS wk_parents_stripe_customer_live ON wk_parents (stripe
 DELETE FROM wk_visits WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_feedback WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_sheet_leads WHERE created_at < now() - INTERVAL '24 months';
-DELETE FROM wk_mail_outbox WHERE created_at < now() - INTERVAL '90 days';
+-- The letters about changes stay: they are the proof that the families were told (`wk_notice_recipients`).
+DELETE FROM wk_mail_outbox WHERE created_at < now() - INTERVAL '90 days' AND kind <> 'notice';
 DELETE FROM wk_mail_log WHERE created_at < now() - INTERVAL '24 months';
 -- The version of the family's save: every save of the cabinet (and of a game older than the save's kinds) adds one.
 -- The cabinet names the version it loaded; one made from an older copy (another cabinet saved since) is refused whole
@@ -466,3 +467,17 @@ CREATE TABLE IF NOT EXISTS wk_task_quality (
   PRIMARY KEY (child_id, game_id, week_key)
 );
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS blurred_game_emails BOOLEAN NOT NULL DEFAULT TRUE;
+-- Who was told of a change of the terms, a price or the privacy policy, and who read it (mail/service/NoticeService).
+CREATE TABLE IF NOT EXISTS wk_notice_recipients (
+  notice_id TEXT NOT NULL,
+  parent_id INTEGER NOT NULL REFERENCES wk_parents(id) ON DELETE CASCADE,
+  letter_id BIGINT,
+  read_at   TIMESTAMPTZ,
+  PRIMARY KEY (notice_id, parent_id)
+);
+-- A child's PIN, hashed (core/Pins); `SchemaService` moves there what is still in `pin` and empties it.
+ALTER TABLE wk_children ADD COLUMN IF NOT EXISTS pin_hash TEXT;
+-- Friends' addresses of the invitations once sent by email (none is since 2026-12-02): not kept.
+UPDATE wk_referrals SET recipient_email = NULL WHERE recipient_email IS NOT NULL;
+DELETE FROM wk_mail_outbox WHERE kind = 'referral';
+DELETE FROM wk_mail_log WHERE kind = 'referral';

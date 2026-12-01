@@ -18,7 +18,9 @@ export type FeatureIconId =
   | 'lock' | 'mic' | 'micOff' | 'headphones' | 'sliders' | 'globe' | 'coin' | 'chart' | 'play' | 'calendar' | 'battery' | 'eyeOff'
   | 'stop' | 'snail' | 'turtle' | 'walk' | 'bolt' | 'study' | 'person' | 'plus' | 'printer' | 'mail' | 'phone' | 'key'
   // The child's sound, its settings and the children themselves (2026-11-30).
-  | 'voiceOff' | 'effects' | 'effectsOff' | 'speech' | 'speechOff' | 'tap' | 'numbers' | 'book' | 'letters' | 'lettersOff' | 'girl' | 'boy' | 'trash';
+  | 'voiceOff' | 'effects' | 'effectsOff' | 'speech' | 'speechOff' | 'tap' | 'numbers' | 'book' | 'letters' | 'lettersOff' | 'girl' | 'boy' | 'trash'
+  // The child's drawer: another player, the look of the world.
+  | 'swap' | 'palette';
 
 interface Drawing {
   /** The light and the deep colour of the thing; the glow behind it is the light one. */
@@ -216,6 +218,25 @@ const DRAWINGS: Record<FeatureIconId, Drawing> = {
     <circle cx="54" cy="52" r="4.5" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="1.2"/>
     <path d="M70 50h20M81 40l10 10-10 10" stroke="$" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
     star: [84, 12],
+  },
+
+  // Another player: one child's place taken by another.
+  swap: {
+    from: '#67e8f9',
+    to: '#2563eb',
+    art: `<circle cx="50" cy="42" r="11" fill="${W}"/><path d="M30 70c0-12 8-19 20-19s20 7 20 19Z" fill="${W}"/>
+    <path d="M14 44a37 37 0 0 1 66-16M86 58a37 37 0 0 1-66 16" stroke="%" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M86 14v20H66ZM14 88V68h20Z" fill="%" stroke="%" stroke-width="4" stroke-linejoin="round"/>`,
+    star: [88, 84],
+  },
+
+  // The look of the world: a painter's palette.
+  palette: {
+    from: '#f9a8d4',
+    to: '#be185d',
+    art: `<path d="M50 14c-25 0-40 17-40 37s17 37 40 37c9 0 11-8 7-13s0-13 10-13h9c8 0 14-6 14-15C90 27 71 14 50 14Z" fill="%"/>
+    <circle cx="32" cy="42" r="7" fill="${W}"/><circle cx="51" cy="30" r="7" fill="${SUN}"/><circle cx="70" cy="42" r="7" fill="#67e8f9"/><circle cx="31" cy="63" r="7" fill="#86efac"/>`,
+    star: [86, 80],
   },
 
   // Closed: a padlock, its keyhole a star.

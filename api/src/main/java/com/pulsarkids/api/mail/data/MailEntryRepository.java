@@ -19,6 +19,13 @@ public interface MailEntryRepository extends JpaRepository<MailEntry, Long>, Jpa
 
   boolean existsByResendIdAndDirection(String resendId, String direction);
 
+  /** A letter taken by Resend and given back by the recipient's mail since. */
+  boolean existsByParentIdAndKindAndStatusAndResendIdNotNullAndCreatedAtAfter(Integer parentId, String kind, String status, java.time.Instant since);
+
+  @Modifying
+  @Query("UPDATE MailEntry e SET e.status = 'failed', e.error = :why WHERE e.resendId = :id AND e.direction = 'out'")
+  int gaveBack(@Param("id") String id, @Param("why") String why);
+
   List<MailEntry> findByAddressOrderByCreatedAtAsc(String address);
 
   /** The ids in Resend of the letters of a kind handed over for an account since a moment. */

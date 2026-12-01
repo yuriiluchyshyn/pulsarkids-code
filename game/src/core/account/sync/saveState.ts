@@ -1,7 +1,7 @@
 import { ApiError, api, type SaveScope } from '@/core/account/api/client';
 import { gameTabId, seatTaken, useGameSeat } from '@/core/account/sync/gameSeat';
 import { getPortal } from '@/core/app/portal';
-import { selectPersistable, useGameStore, type PersistableState } from '@/core/child/store/useGameStore';
+import { selectPersistable, useGameStore, withPinsKept, type PersistableState } from '@/core/child/store/useGameStore';
 
 /**
  * The one way this tab writes the account's save (docs/specs/features/one-game-session.feature).
@@ -77,9 +77,10 @@ async function send(token: string, keepalive: boolean): Promise<PersistableState
   }
   try {
     const saved = await api.putState(token, local, how, keepalive);
-    base = local;
+    base = withPinsKept(local);
+    useGameStore.getState().pinsSaved(local);
     if (how.scope === 'cabinet' && typeof saved.version === 'number') version = saved.version;
-    return local;
+    return base;
   } catch (err) {
     if (err instanceof ApiError && err.code === 'game_busy') seatTaken();
     if (err instanceof ApiError && err.code === 'state_conflict' && !keepalive) await reload(token).catch(() => undefined);

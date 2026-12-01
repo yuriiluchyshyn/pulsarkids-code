@@ -29,13 +29,17 @@ public enum MailKind implements Wire {
   BILLING,
   ANSWER,
   INBOUND,
-  /** An invitation a family sends a friend («Подарунки друзів»), to an address that may be no client's: it answers to the suppression list. */
+  /** An invitation a family sent a friend by our letter; none is sent since 2026-12-02 — kept so the journal still reads old rows. */
   REFERRAL,
   /**
    * The receipt of a withdrawal from the contract (EU 2011/83, art. 11a): what was declared, when, of which contract.
    * Ours, not Stripe's — Stripe knows no withdrawal, only a cancelled subscription and a refund.
    */
-  WITHDRAWAL;
+  WITHDRAWAL,
+  /** An account nobody opens is to be deleted (`Inactive`): a letter of the service, no switch stops it. */
+  INACTIVE,
+  /** A change of the terms, a price or the privacy policy (`NoticeKind`): a letter of the service, no switch stops it. */
+  NOTICE;
 
   @Override
   public String wire() {

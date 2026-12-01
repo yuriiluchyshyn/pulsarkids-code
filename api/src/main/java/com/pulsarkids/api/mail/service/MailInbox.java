@@ -34,6 +34,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class MailInbox {
   private static final String TYPE = "type";
   private static final String RECEIVED = "email.received";
+  private static final String BOUNCED = "email.bounced";
   private static final String DATA = "data";
   private static final String EMAIL_ID = "email_id";
   private static final String FROM = "from";
@@ -56,10 +57,16 @@ public class MailInbox {
 
   /** One event of Resend's webhook; answers whether a new letter was kept. Other events are left alone. */
   public boolean take(JsonNode event) {
-    if (!RECEIVED.equals(Json.text(Json.at(event, TYPE)))) return false;
+    String type = Json.text(Json.at(event, TYPE));
+    boolean bounced = BOUNCED.equals(type);
+    if (!bounced && !RECEIVED.equals(type)) return false;
     String id = Json.text(Json.at(Json.at(event, DATA), EMAIL_ID));
     if (id == null || id.isBlank()) return false;
     schema.ensure();
+    if (bounced) {
+      tx.executeWithoutResult((status) -> journal.gaveBack(id, BOUNCED));
+      return false;
+    }
     if (Boolean.TRUE.equals(tx.execute((status) -> journal.existsByResendIdAndDirection(id, MailDirection.IN.wire())))) return false;
     JsonNode letter = Mail.received(id);
     String fromHeader = Json.text(Json.at(Json.at(letter, HEADERS), FROM));

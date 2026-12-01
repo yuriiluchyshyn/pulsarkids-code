@@ -185,6 +185,12 @@ function planDetails(account: AdminAccount): string[] {
   ].filter((d): d is string => Boolean(d));
 }
 
+/** What «Подарувати» shows before a choice: the free months that already run. */
+function giftNow(billing: AdminAccount['billing']): string {
+  const runs = billing?.gift === 'free_months' || billing?.gift === 'months' ? billing.giftUntil : null;
+  return runs ? `безкоштовно до ${formatDate(runs)} (зараз)` : '— обрати —';
+}
+
 function PlanCell({ account }: { account: AdminAccount }) {
   const access = account.billing?.access ?? 'none';
   const details = planDetails(account);
@@ -419,7 +425,8 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
                 disabled={busyId === account.id}
                 onChange={(e) => setPlanChoice((was) => ({ ...was, [account.id]: e.target.value as '' | AdminPlan }))}
               >
-                <option value="">— обрати —</option>
+                {/* Not chosen yet: the plan the account has. */}
+                <option value="">{account.billing && account.billing.access !== 'none' ? `${PLAN_NAME[account.billing.access]} (зараз)` : '— обрати —'}</option>
                 {(['free', 'max'] as const).filter((plan) => plan !== account.billing?.access).map((plan) => (
                   <option key={plan} value={plan}>
                     {PLAN_NAME[plan]}
@@ -439,7 +446,7 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
                 disabled={busyId === account.id || refusal !== null}
                 onChange={(e) => setGiftChoice((was) => ({ ...was, [account.id]: e.target.value ? (Number(e.target.value) as GiftMonths) : undefined }))}
               >
-                <option value="">— обрати —</option>
+                <option value="">{giftNow(account.billing)}</option>
                 {([1, 2] as const).map((months) => (
                   <option key={months} value={months}>
                     {GIFT_NAME[months]}

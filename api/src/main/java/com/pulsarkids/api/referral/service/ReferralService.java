@@ -1,17 +1,11 @@
 package com.pulsarkids.api.referral.service;
 
-import com.pulsarkids.api.core.Emails;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.data.entity.Child;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.repo.ChildRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
-import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.core.MailLinks;
-import com.pulsarkids.api.mail.model.MailKind;
-import com.pulsarkids.api.mail.model.MailText;
-import com.pulsarkids.api.mail.service.MailOutbox;
-import com.pulsarkids.api.mail.service.MailSubscriptions;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.referral.ReferralFields;
@@ -22,7 +16,6 @@ import com.pulsarkids.api.referral.model.GiftState;
 import com.pulsarkids.api.referral.model.ReferralChannel;
 import com.pulsarkids.api.referral.model.ReferralStatus;
 import com.pulsarkids.api.referral.model.RewardType;
-import com.pulsarkids.api.service.Messages;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.model.HttpError;
 import java.time.Duration;
@@ -40,8 +33,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * «Подарунки друзів» (spec v3.0): three gifts on every planet of a child's world. The parents invite a family (our
- * email, an SMS from their phone, the copied text, a messenger, a QR code); when that family signs up through the
+ * «Подарунки друзів» (spec v3.0): three gifts on every planet of a child's world. The family invites another one (an
+ * SMS from its own phone, the copied text, a messenger, a QR code — no letter of ours and no friend's address here); when that family signs up through the
  * link, the gift is ready, and the child opens it. A new invitation for the same gift
  * expires the one before — signing up by the old link is still allowed, it just does not count.
  */
@@ -54,9 +47,6 @@ public class ReferralService {
   private final ReferralRepository referrals;
   private final ChildRepository children;
   private final ParentRepository parents;
-  private final MailOutbox outbox;
-  private final MailSubscriptions subscriptions;
-  private final Messages messages;
   private final SchemaService schema;
   private final TransactionTemplate tx;
 
@@ -97,16 +87,12 @@ public class ReferralService {
   public record Sent(String token, String url) {}
 
   /**
-   * The parents invite a family for one gift. Refuses 400 `invalid_referral`, 429 `referral_limit`. An email goes
-   * through the outbox (unless the address asked for no letters); the other ways are the browser's, given the link.
+   * A family is invited for one gift: the link is made here, the sending is the family's own device's. Refuses 400
+   * `invalid_referral` (an unknown way too — `email`, which is gone), 429 `referral_limit`.
    */
-  public Sent send(int parentId, String childId, int planet, int slot, ReferralChannel channel, String recipientName, String recipientCall, String recipientEmail, String giftName, Lang lang) {
+  public Sent send(int parentId, String childId, int planet, int slot, ReferralChannel channel, String recipientName, Lang lang) {
     if (!ReferralRules.validSlot(planet, slot) || channel == null) throw new HttpError(ApiError.INVALID_REFERRAL);
-    String email = recipientEmail == null ? null : Emails.normalise(recipientEmail);
-    if (channel == ReferralChannel.EMAIL && !Emails.isValid(email)) throw new HttpError(ApiError.INVALID_REFERRAL);
     String name = ReferralRules.cleanName(recipientName);
-    String call = name == null ? null : ReferralRules.cleanName(recipientCall);
-    String gift = ReferralRules.cleanName(giftName);
     schema.ensure();
     Referral made = tx.execute((status) -> {
       if (referrals.countByInviterChildIdAndCreatedAtAfter(childId, Instant.now().minus(Duration.ofDays(1))) >= ReferralRules.DAILY_LIMIT) {
@@ -120,7 +106,6 @@ public class ReferralService {
       row.setPlanet(planet);
       row.setSlot(slot);
       row.setRecipientName(name);
-      row.setRecipientEmail(channel == ReferralChannel.EMAIL ? email : null);
       row.setChannel(channel.wire());
       row.setLocale(lang.wire());
       row.setStatus(ReferralStatus.SENT.wire());
@@ -135,25 +120,7 @@ public class ReferralService {
       }
       return saved;
     });
-    String url = MailLinks.invite(made.getToken());
-    if (channel == ReferralChannel.EMAIL && !subscriptions.isSuppressed(email)) {
-      String childName = children.findById(childId).map(Child::getName).orElse("");
-      outbox.queue(letter(email, childName, call != null ? call : name, gift == null ? "" : gift, url, lang));
-    }
-    return new Sent(made.getToken(), url);
-  }
-
-  private MailOutbox.Letter letter(String to, String child, String friend, String gift, String url, Lang lang) {
-    String subject = messages.text(MailText.REFERRAL_SUBJECT.getKey(), lang, child, gift);
-    List<MailHtml.Block> blocks = List.of(
-        new MailHtml.Heading(messages.text(MailText.REFERRAL_TITLE.getKey(), lang, child)),
-        new MailHtml.Para(friend == null ? messages.text(MailText.REFERRAL_HELLO.getKey(), lang) : messages.text(MailText.REFERRAL_HELLO_NAMED.getKey(), lang, friend)),
-        new MailHtml.Para(messages.text(MailText.REFERRAL_BODY.getKey(), lang, child, gift)),
-        new MailHtml.Para(messages.text(MailText.REFERRAL_HOW.getKey(), lang, child)),
-        new MailHtml.Button(messages.text(MailText.REFERRAL_CTA.getKey(), lang, child), url),
-        new MailHtml.Small(messages.text(MailText.REFERRAL_WHY.getKey(), lang, child), null, null),
-        new MailHtml.Small(messages.text(MailText.REFERRAL_STOP.getKey(), lang), messages.text(MailText.FOOTER_UNSUBSCRIBE.getKey(), lang), MailLinks.stopFor(to)));
-    return new MailOutbox.Letter(MailKind.REFERRAL, null, to, lang, subject, MailHtml.text(blocks), MailHtml.page(lang.wire(), subject, blocks), MailLinks.oneClickStop(to));
+    return new Sent(made.getToken(), MailLinks.invite(made.getToken()));
   }
 
   /** The child opens a ready gift: it stands on the planet. Refuses 409 `referral_not_ready`. */

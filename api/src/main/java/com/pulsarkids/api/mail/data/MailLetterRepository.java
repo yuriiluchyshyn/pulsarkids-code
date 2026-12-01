@@ -16,6 +16,8 @@ public interface MailLetterRepository extends JpaRepository<MailLetter, Long> {
 
   List<MailLetter> findAllByOrderByIdDesc(Pageable page);
 
+  java.util.Optional<MailLetter> findFirstByParentIdAndKindOrderByIdDesc(Integer parentId, String kind);
+
   /** [status, count] of every letter kept. */
   @Query("SELECT m.status, COUNT(m) FROM MailLetter m GROUP BY m.status")
   List<Object[]> countByStatus();

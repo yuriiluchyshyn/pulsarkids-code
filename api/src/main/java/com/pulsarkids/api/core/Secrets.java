@@ -103,6 +103,11 @@ public final class Secrets {
     }
   }
 
+  /** `data` keyed with the server's secret, for one purpose: what is made of it cannot be made without the server. */
+  public static byte[] keyed(String purpose, byte[] data) {
+    return hmacSha256(hmacSha256(key(), purpose.getBytes(StandardCharsets.UTF_8)), data);
+  }
+
   /** A ticket only the server can make: HMAC-SHA256 of `message` under the session secret, in hex. */
   public static String ticket(String message) {
     return HexFormat.of().formatHex(hmacSha256(Env.jwtSecret().getBytes(StandardCharsets.UTF_8), message.getBytes(StandardCharsets.UTF_8)));

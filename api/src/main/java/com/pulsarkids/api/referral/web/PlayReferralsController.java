@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * A child's «Подарунки друзів» →
  *   GET  /api/v1/play/referrals[?childId=]   → { gifts: [{ planet, slot, state: invite_sent|ready|placed, recipientName }] }  (a gift not listed is locked)
- *   POST /api/v1/play/referrals/send  { childId?, planet, slot, channel, recipientName?, recipientCall?, recipientEmail?, giftName, lang } → { token, url }
+ *   POST /api/v1/play/referrals/send  { childId?, planet, slot, channel, recipientName?, lang } → { token, url }
  *   POST /api/v1/play/referrals/claim { childId?, planet, slot } → { gifts }
  * A child's session acts on its own profile; a parent's names one of the account's children (`childId`).
  */
@@ -64,9 +64,7 @@ public class PlayReferralsController extends ApiController {
     Who who = who(Json.text(Json.at(body, ReferralFields.CHILD_ID)));
     Lang lang = Wire.of(Lang.class, Json.at(body, ReferralFields.LANG), messages.lang());
     ReferralService.Sent sent = referrals.send((int) who.parentId(), who.childId(), number(body, ReferralFields.PLANET), number(body, ReferralFields.SLOT),
-        Wire.of(ReferralChannel.class, Json.at(body, ReferralFields.CHANNEL)), Json.text(Json.at(body, ReferralFields.RECIPIENT_NAME)),
-        Json.text(Json.at(body, ReferralFields.RECIPIENT_CALL)),
-        Json.text(Json.at(body, ReferralFields.RECIPIENT_EMAIL)), Json.text(Json.at(body, ReferralFields.GIFT_NAME)), lang);
+        Wire.of(ReferralChannel.class, Json.at(body, ReferralFields.CHANNEL)), Json.text(Json.at(body, ReferralFields.RECIPIENT_NAME)), lang);
     return ok(ReferralFields.TOKEN, sent.token(), ReferralFields.URL, sent.url());
   }
 

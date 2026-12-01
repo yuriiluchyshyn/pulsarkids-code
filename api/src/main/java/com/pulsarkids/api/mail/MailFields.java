@@ -76,4 +76,13 @@ public final class MailFields {
   public static final String KINDS = "kinds";
   public static final String TO_DAY = "to";
   public static final String ASK_OFFERS = "askOffers";
+  public static final String OFFERS_BY_DEFAULT = "offersByDefault";
+  public static final String NOTICES = "notices";
+  public static final String PREVIEW = "preview";
+  public static final String FAILED = "failed";
+  public static final String READ = "read";
+  public static final String LETTER = "letter";
+  public static final String RIGHT = "right";
+  public static final String URL = "url";
+  public static final String KEPT = "kept";
 }

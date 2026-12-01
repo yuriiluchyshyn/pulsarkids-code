@@ -138,6 +138,14 @@
   color: var(--text-soft);
 }
 
+.pinClear {
+  margin-top: 6px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--text-soft);
+  text-decoration: underline;
+}
+
 .inline {
   display: flex;
   gap: 10px;

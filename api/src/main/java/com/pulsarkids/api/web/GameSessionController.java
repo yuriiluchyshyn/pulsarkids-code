@@ -29,8 +29,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   POST /api/auth/logout-all        a parent's session: every session of the family ends, but this one —
  *                                    answered with this device's new token
  *
- * A child's session may name any child of its family (the hub's «Хто грає?» lets it switch); a child of another
- * account is 400 `invalid_child_profile_id`.
+ * A child's session names itself only («Хто грає?» gives the other child a session of its own); another child, of
+ * the family or not, is 400 `invalid_child_profile_id`.
  */
 @RestController
 @RequiredArgsConstructor
@@ -47,7 +47,7 @@ public class GameSessionController extends ApiController {
     if (sessionId == null || sessionId.isBlank() || sessionId.length() > 100) throw new HttpError(ApiError.INVALID_REQUEST);
     String childId = Json.text(Json.at(body, Fields.CHILD_ID));
     if (childId == null) childId = user.childId();
-    if (!games.isOwn((int) user.id(), childId)) throw new HttpError(ApiError.INVALID_CHILD_PROFILE_ID);
+    if (!games.mayPlay(user, childId)) throw new HttpError(ApiError.INVALID_CHILD_PROFILE_ID);
     return new Seat(childId, sessionId);
   }
 

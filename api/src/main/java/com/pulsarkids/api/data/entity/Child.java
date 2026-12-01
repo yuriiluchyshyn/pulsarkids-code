@@ -24,7 +24,8 @@ public class Child {
   /** Unique across all accounts: the child signs in with it. */
   private String nickname;
   private String email;
-  private String pin = "";
+  /** The PIN, hashed (`core/Pins`); NULL — none set: the child does not sign in by nickname. */
+  private String pinHash;
   private String password = "";
   private String gender = Gender.GIRL.wire();
   private Integer birthYear;

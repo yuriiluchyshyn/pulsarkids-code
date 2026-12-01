@@ -23,8 +23,14 @@
       "nickHint": "Lowercase letters, digits and “_” only (3–12 characters). Shown in the profile panel.",
       "pin": "Login PIN (3–4 digits)",
       "pinPlaceholder": "e.g. 1234",
+      "pinSet": "set",
+      "pinNone": "not set",
+      "pinOff": "will be removed",
+      "pinNew": "new PIN",
+      "pinClear": "Remove the PIN",
+      "pinKeep": "Keep the PIN",
       "pinLabel": "Child’s PIN",
-      "pinHint": "Your child signs in with the nickname and this PIN.",
+      "pinHint": "Your child signs in with the nickname and this PIN. Nobody can see the PIN, not even you: if you forget it, set a new one. Without a PIN the game opens only from the parents’ area or from “Who is playing?”.",
       "birth": "Date of birth",
       "birthMonth": "Month of birth",
       "birthYear": "Year of birth",
@@ -132,7 +138,7 @@
       "title": "Permissions & tips",
       "mic": {
         "title": "Microphone",
-        "hint": "Lets the reading-aloud games («Read Aloud») hear your child’s voice. The recording is sent to check the pronunciation and deleted at once — it is never stored. Without permission the game asks the child to come to you.",
+        "hint": "Lets the reading-aloud games («Read Aloud») hear your child’s voice. The recording (up to 8 seconds) goes through our server to Google Speech-to-Text to check the pronunciation, without the child’s name, and is never stored. You can take the permission back at any time. Without permission the game asks the child to come to you.",
         "off": "Not allowed",
         "on": "Allowed"
       }
@@ -215,7 +221,7 @@
     "add": "Add a child",
     "new": "New child",
     "namePlaceholder": "e.g. Mark",
-    "pinOk": "Your child signs in with the nickname and this PIN.",
+    "pinOk": "Your child signs in with the nickname and this PIN. Without one, you open the game from the parents’ area.",
     "pinBad": "✋ A PIN is 3 or 4 digits.",
     "create": "Create the profile",
     "creating": "Creating…",
@@ -225,9 +231,16 @@
     "removeYes": "Yes, remove"
   },
   "mail": {
+    "notice": {
+      "read": "Read the full text",
+      "gotIt": "Got it"
+    },
     "ask": {
       "title": "Emails",
       "text": "May we email you tips and offers from Pulsar Kids? You can change this in “Emails”.",
+      "told": "You will get tips and offers from Pulsar Kids by email. Unsubscribe now or any time in “Emails”.",
+      "leave": "Unsubscribe",
+      "gotIt": "Got it",
       "yes": "Yes",
       "no": "No, thanks"
     },

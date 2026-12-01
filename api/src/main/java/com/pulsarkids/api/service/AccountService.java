@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.pulsarkids.api.core.Activity;
 import com.pulsarkids.api.core.Emails;
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.Pins;
 import com.pulsarkids.api.core.ScreenTime;
 import com.pulsarkids.api.core.Source;
 import com.pulsarkids.api.core.Journal;
@@ -27,7 +28,6 @@ import com.pulsarkids.api.data.repo.MilestoneRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.data.repo.ScreenTimeRepository;
 import com.pulsarkids.api.model.ApiError;
-import com.pulsarkids.api.model.ChildLoginStatus;
 import com.pulsarkids.api.model.Currency;
 import com.pulsarkids.api.model.Defaults;
 import com.pulsarkids.api.model.Fields;
@@ -163,28 +163,6 @@ public class AccountService {
     return exceptParentId == null ? !children.nicknameTaken(nick) : !children.nicknameTakenByOther(nick, exceptParentId);
   }
 
-  /** How a child's sign-in ended, and — when it worked — whose child it is. */
-  public record ChildLogin(ChildLoginStatus status, Integer parentId, String childId) {
-    static ChildLogin failed(ChildLoginStatus status) {
-      return new ChildLogin(status, null, null);
-    }
-  }
-
-  
-
-  /** Resolve a child login by unique nickname (or email) + parent-set PIN. */
-  @Transactional(readOnly = true)
-  public ChildLogin resolveChildLogin(String identifier, String pin) {
-    String id = identifier == null ? "" : identifier.strip().toLowerCase();
-    if (id.isEmpty()) return ChildLogin.failed(ChildLoginStatus.NOT_FOUND);
-    List<Child> found = children.findByLogin(id);
-    if (found.isEmpty()) return ChildLogin.failed(ChildLoginStatus.NOT_FOUND);
-    for (Child child : found) {
-      if ((child.getPin() == null ? "" : child.getPin()).equals(pin == null ? "" : pin)) return new ChildLogin(ChildLoginStatus.OK, child.getParentId(), child.getId());
-    }
-    return ChildLogin.failed(ChildLoginStatus.BAD_PIN);
-  }
-
   /**
    * The children a Family that ended was set to take with it, deleted for good with everything
    * of theirs (the tables cascade): `ids` null — every child (no plan after it); else those ids (down to Basic). As the
@@ -197,6 +175,14 @@ public class AccountService {
       if (parent.getActiveChildId() != null && !children.existsByIdAndParentId(parent.getActiveChildId(), parentId)) parent.setActiveChildId(null);
     });
     return deleted;
+  }
+
+  /** The cards of «Хто грає?»: who plays in this family — no play, no settings. */
+  @Transactional(readOnly = true)
+  public List<Map<String, Object>> players(int parentId) {
+    return children.findByParentIdOrderBySortIndexAscCreatedAtAsc(parentId).stream().map((c) -> Json.map(
+        Fields.ID, c.getId(), Fields.NAME, c.getName(), Fields.NICKNAME, c.getNickname() == null ? "" : c.getNickname(),
+        Fields.GENDER, c.getGender(), Fields.THEME_ID, c.getThemeId(), Fields.HAS_PIN, c.getPinHash() != null)).toList();
   }
 
   /** Whether this child profile belongs to this parent account. */
@@ -239,7 +225,7 @@ public class AccountService {
         limits,
         now);
 
-    Map<String, Object> profile = Json.map(Fields.NAME, row.getName(), Fields.NICKNAME, row.getNickname() == null ? "" : row.getNickname(), Fields.PIN, row.getPin() == null ? "" : row.getPin());
+    Map<String, Object> profile = Json.map(Fields.NAME, row.getName(), Fields.NICKNAME, row.getNickname() == null ? "" : row.getNickname(), Fields.HAS_PIN, row.getPinHash() != null);
     profile.put(Fields.EMAIL, row.getEmail() == null ? "" : row.getEmail());
     profile.put(Fields.PASSWORD, row.getPassword() == null ? "" : row.getPassword());
     // Not known — the field is not there at all (the client tells that from null).
@@ -302,14 +288,14 @@ public class AccountService {
   /**
    * Load a parent's whole save, reassembled into the client blob (or null for
    * an unknown account). `tzOffsetMin` is the device's `Date#getTimezoneOffset()`:
-   * it says which day it is for the child.
+   * it says which day it is for the child. `onlyChild` — a child's session: its own profile and no one else's.
    */
   @Transactional(readOnly = true)
-  public Map<String, Object> getState(int userId, int tzOffsetMin) {
+  public Map<String, Object> getState(int userId, int tzOffsetMin, String onlyChild) {
     Parent parent = parents.findById(userId).orElse(null);
     if (parent == null) return null;
 
-    List<Child> rows = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(userId);
+    List<Child> rows = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(userId).stream().filter((c) -> onlyChild == null || c.getId().equals(onlyChild)).toList();
     List<Map<String, Object>> assembled = new ArrayList<>();
     if (!rows.isEmpty()) {
       SubscriptionService.Allowance allowance = subscriptions.allowanceOf(userId);
@@ -340,7 +326,7 @@ public class AccountService {
             allowance));
       }
     }
-    Map<String, Object> state = Json.map(Fields.CHILDREN, assembled, Fields.ACTIVE_CHILD_ID, parent.getActiveChildId(), Fields.PARENT_LANG, parent.getLang());
+    Map<String, Object> state = Json.map(Fields.CHILDREN, assembled, Fields.ACTIVE_CHILD_ID, onlyChild == null ? parent.getActiveChildId() : onlyChild, Fields.PARENT_LANG, parent.getLang());
     // Where the account signed up from — only when known: the save keeps its shape otherwise.
     if (parent.getCountry() != null) state.put(Fields.PARENT_COUNTRY, parent.getCountry());
     state.put(Fields.CHILD_WIZARD_OFF, parent.isChildWizardOff());
@@ -531,7 +517,10 @@ public class AccountService {
       child.setName(str(p.get(Fields.NAME), messages.of(Text.CHILD_DEFAULT_NAME, lang)));
       child.setNickname(lowerOrNull(p.get(Fields.NICKNAME)));
       child.setEmail(lowerOrNull(p.get(Fields.EMAIL)));
-      child.setPin(str(p.get(Fields.PIN), ""));
+      // The PIN only ever comes in: a new one is hashed, none sent — the one kept stays.
+      String pin = str(p.get(Fields.PIN), "");
+      if (bool(p.get(Fields.CLEAR_PIN), false)) child.setPinHash(null);
+      else if (Pins.isValid(pin) && !Pins.matches(pin, child.getPinHash())) child.setPinHash(Pins.hash(pin));
       child.setPassword(str(p.get(Fields.PASSWORD), ""));
       child.setGender(str(p.get(Fields.GENDER), Gender.GIRL.wire()));
       child.setBirthYear(wholeOrNull(p.get(Fields.BIRTH_YEAR)));

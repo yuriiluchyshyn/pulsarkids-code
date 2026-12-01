@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `f6707ccc6bed` · Оновлено: 2026-11-30 20:00 UTC.
+- Версія вмісту: `35673eb7e88d` · Оновлено: 2026-12-01 01:27 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -154,17 +154,20 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 21 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 24 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
 - `docs/specs/features/admin-gift.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/admin-mailings.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/child-pin.feature` — **language: uk**: Як батьки
 - `docs/specs/features/engagement-letters.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/first-child-wizard.feature` — **language: uk**: Як батьки, які щойно увійшли
 - `docs/specs/features/founders.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/four-plans.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/funnel-events.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/inactive-accounts.feature` — **language: uk**: Як власник
+- `docs/specs/features/legal-notices.feature` — **language: uk**: Як власник
 - `docs/specs/features/locked-games.feature` — **language: uk**: Як батьки
 - `docs/specs/features/mistake-analytics.feature` — **language: uk**: Як батьки
 - `docs/specs/features/one-game-session.feature` — **language: uk**: Як батьки
@@ -221,6 +224,13 @@
 ### 12. RFC — 1 · ч. 3
 
 - `docs/rfc/RFC-001-ai-driven-document-driven-development.md` — **RFC-001: Перехід монорепозиторію на AI-Driven Document-Driven Development**: Статус: Ready for Execution (AI-Agent Prompt & Spec)
+
+### 13. Інші документи — 4 · ч. 3
+
+- `docs/legal/README.md` — **Юридичні документи**: Внутрішні документи, які вимагає закон. Публічні тексти (політика, умови) — website/src/legal/<мова>/.
+- `docs/legal/data-retention-policy.md` — **Children's data retention policy (COPPA, 16 CFR § 312.10)**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
+- `docs/legal/how-to-adopt.md` — **Як «підписати» документи**: Нікуди нічого надсилати чи реєструвати не треба. Закон США про дитячі дані (COPPA) вимагає, щоб у Pulsar Kids були два письмові документи, які…
+- `docs/legal/information-security-program.md` — **Information security program for children's data (COPPA, 16 CFR § 312.8(b))**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
 
 
 # Тест-кейси
@@ -2221,10 +2231,37 @@
   - Розділ доступу називається «Дозволи й підказки» з намальованим щитом із галочкою (не ♿).
 - **Автоматизація:** немає
 
+#### TC-CABINET-016 — PIN дитини в кабінеті й на «Хто грає?»
+
+- **Пріоритет:** P1
+- **Тип:** e2e
+- **Мова:** усі
+- **Кроки:**
+  1. Кабінет → дитина з PIN: поле порожнє, біля назви «задано», у полі «новий PIN». Ввести 4 цифри → «Зберегти зміни».
+  2. «Прибрати PIN» → «Зберегти зміни»; «Лишити PIN» до збереження скасовує.
+  3. Гра дитини → меню → інша дитина: «Хто грає?» — картки всіх, 🔒 у тих, хто має PIN.
+  4. Натиснути картку: 4 цифри надсилаються самі, 3 цифри — кнопкою ✓; хибний код → цифри трясуться; п'ять разів → «Відпочиньмо трошки…».
+- **Очікування:** після збереження поле порожнє, PIN ніде не видно; перехід до іншої дитини відкриває її гру, а прогрес попередньої збережено.
+- **Автоматизація:** `docs/specs/features/child-pin.feature` (правила)
+
+#### TC-CABINET-017 — смуга про зміну умов
+
+- **Пріоритет:** P1
+- **Тип:** e2e
+- **Мова:** усі
+- **Передумови:** власник надіслав повідомлення («Пошта» → «Зміни умов»)
+- **Кроки:**
+  1. Відкрити кабінет родини, яка його отримала.
+  2. «Зрозуміло», оновити сторінку.
+- **Очікування:** угорі смуга: що змінюється, з якої дати, право відмовитись, посилання на текст мовою кабінету; після «Зрозуміло» смуги немає, в адмінці стоїть час.
+- **Автоматизація:** `docs/specs/features/legal-notices.feature` (правила)
+
 #### Історія змін
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
+| 2026-12-01 | TC-CABINET-017 | смуга про зміну умов | погоджено власником |
+| 2026-12-01 | TC-CABINET-016 | PIN: хеш, «задано», «Хто грає?» через сервер | погоджено власником |
 | 2026-11-12 | TC-CABINET-001…006 | створено | `docs/archive/2026-11-12/1/code_artifact (3).md` |
 | 2026-11-12 | TC-CABINET-001, 002, 007 | «Вийти» внизу сторінки, без «Копії даних родини», сімейні цілі окремим розділом перед «Навчання та гра», валюта списком | запит власника |
 | 2026-11-17 | TC-CABINET-008…010 | без підказок під полями (нік і PIN — в «i»), вік біля дати народження, мови й екранний час рядами, без «Поповнити час зараз» і «Шкала повна», сходинку можна стерти — «Зберегти» неактивна | запит власника (скриншоти) |
@@ -2250,10 +2287,18 @@
 - **Тип:** manual
 - **Мова:** усі
 - **Кроки:**
-  1. Зареєструвати новий акаунт, відкрити кабінет.
+  1. Зареєструвати новий акаунт з Польщі (країна зі згодою наперед), відкрити кабінет.
   2. Натиснути «Ні, дякую»; відкрити «Розсилку».
   3. На іншому новому акаунті натиснути «Так».
 - **Очікування:** смуга внизу з двома однаковими кнопками, лише коли не відкрито вікна планів; після відповіді зникає; «Поради та спеціальні пропозиції» вимкнено / увімкнено відповідно; без відповіді — ще раз під час наступного входу, потім ніколи.
+
+#### TC-ENG-005 — смуга «ви підписані» в Україні й США
+
+- **Пріоритет:** P1
+- **Тип:** manual
+- **Мова:** усі
+- **Кроки:** новий акаунт з України, кабінет: 1) «Зрозуміло», оновити сторінку, увійти знову; 2) інший браузер — «Відписатися», відкрити «Розсилку».
+- **Очікування:** смуга яскрава, кнопка «Зберегти зміни» під нею доступна; після «Зрозуміло» не з'являється, в адмінці згоди немає; після «Відписатися» «Поради та спеціальні пропозиції» вимкнено.
 
 #### TC-ENG-002 — код із листа на екрані оплати
 
@@ -2282,6 +2327,7 @@
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
 | 2026-11-30 | TC-ENG-001…004 | створено | `docs/archive/2026-11-30/[PK] SPEC_Sales_Funnel_Email_Sequence_v1.md` |
+| 2026-12-01 | TC-ENG-001, 005 | смуга помітніша; в Україні й США — «ви підписані», а не питання | `improvements/36` |
 
 
 ## 📄 docs/test-cases/parents/funnel-events.md
@@ -3444,19 +3490,19 @@
   2. «Поділитись грою».
 - **Очікування:**
   - Крок 1: великий малюнок, назва, звучить «Надішли друзям запрошення в гру — і подарунок відкриється! Не знаєш як? Попроси маму чи тата допомогти.»; кнопка «Поділитись грою» має 🔊.
-  - Крок 2: одразу слайд до надсилання — **без прикладу для дорослих**; звучить «Надішли запрошення другові — і «…» відкриється… Не знаєш як? Попроси маму чи тата допомогти.»; завжди видно поле «Ім’я друга (можна не писати)», під ним «Обери, як надіслати запрошення:» і кнопки в порядку «💬 Розшарити» (де є системне меню), «📱 Надіслати SMS», «📷 QR-код», «✉️ Email», «📋 Копіювати»; поля пошти до вибору «Email» немає. Дотик до заголовка поля читає його вголос (Tap-to-Read, золоте кільце).
+  - Крок 2: одразу слайд до надсилання — **без прикладу для дорослих**; звучить «Надішли запрошення другові — і «…» відкриється… Не знаєш як? Попроси маму чи тата допомогти.»; завжди видно поле «Ім’я друга (можна не писати)», під ним «Обери, як надіслати запрошення:» і кнопки в порядку «💬 Розшарити» (де є системне меню), «📱 Надіслати SMS», «📷 QR-код», «📋 Копіювати»; способу «Email» і поля пошти немає. Дотик до заголовка поля читає його вголос (Tap-to-Read, золоте кільце).
 - **Автоматизація:** немає
 
-#### TC-GIFT-003 — запрошення поштою та швидкі способи
+#### TC-GIFT-003 — способи надсилання
 
 - **Пріоритет:** P1
 - **Тип:** e2e
 - **Кроки:**
-  1. На кроці надсилання ввести ім'я «Яків» → «✉️ Email» → з'являється поле «Email друга або його батьків» і «Надіслати запрошення» → ввести пошту й надіслати.
+  1. На кроці надсилання ввести ім'я «Яків» → «📋 Копіювати».
   2. «📷 QR-код», «📋 Копіювати», «📱 Надіслати SMS» (на телефоні), «💬 Розшарити».
   3. Те саме без імені; те саме з мовою гри дитини English («Jacob») і Polski («Kuba»).
 - **Очікування:**
-  - Крок 1: обрана кнопка підсвічена; «Запрошення полетіло! ✈️»; подарунок — пунктирний золотий контур і 🕊️✉️; лист мовою дитини, що вітається «Привіт, Якове!», з кнопкою реєстрації й посиланням `parent-login?ref=…`, унизу «Не хочете отримувати запрошень?».
+  - Крок 1: обрана кнопка підсвічена; подарунок — пунктирний золотий контур і 🕊️✉️; у тексті посилання `parent-login?ref=…`.
   - Крок 2: QR-код посилання (під кнопками); скопійований текст «Привіт, Якове! 👋 {дитина} зараз розбудовує… доступ до розвивальних ігор: {посилання} 🚀» — без переліку предметів; SMS відкриває додаток повідомлень із цим текстом; Розшарити — системне меню з ним же.
   - Крок 3: без імені — «Привіт! 👋 …»; англійською — «Hi, Jacob! 👋 …», польською — «Cześć, Kubo! 👋 …» (ім'я в кличному відмінку мови гри дитини, `Language.vocative`; текст — мовою гри дитини, не екрана).
 - **Автоматизація:** `ApiTest.aFriendsGiftOpensWhenTheInvitedFamilySignsUp`
@@ -3487,15 +3533,14 @@
   - Той, хто запросив, своїм же посиланням подарунок не відкриє.
 - **Автоматизація:** `ApiTest.aFriendsGiftOpensWhenTheInvitedFamilySignsUp`
 
-#### TC-GIFT-006 — запрошена адреса може відмовитись від листів
+#### TC-GIFT-006 — відмова зі старого листа-запрошення (до 2026-12-02) працює
 
 - **Пріоритет:** P2
 - **Тип:** e2e
 - **Кроки:**
   1. У листі-запрошенні натиснути «Відписатися від розсилки» → «Більше не надсилати».
-  2. Надіслати на ту саму адресу нове запрошення.
 - **Очікування:**
-  - «Готово: листів на цю адресу більше не буде»; нового листа немає (інші способи — копіювання, QR — працюють).
+  - «Готово: листів на цю адресу більше не буде».
 - **Автоматизація:** `ApiTest.aFriendsGiftOpensWhenTheInvitedFamilySignsUp`
 
 #### TC-GIFT-007 — адмінка «🎁 Запрошення»
@@ -3524,6 +3569,7 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
+| 2026-12-01 | TC-GIFT-002, 003, 006 | запрошення поштою прибрано | рішення власника після правового аудиту |
 | 2026-11-21 | TC-GIFT-005 | подарунок готовий одразу після реєстрації запрошеної родини — профіль дитини не потрібен | запит власника 2026-11-21 |
 | 2026-11-21 | TC-GIFT-002, 003, 007 | без перевірки для дорослих — дитина надсилає сама або з допомогою батьків; картки однакової висоти | запит власника (скриншоти, `improvements/21`) |
 | 2026-11-20 | TC-GIFT-001…007 | створено | `docs/archive/2026-11-20/pulsar_kids_v3_0.md` |
@@ -4918,4 +4964,148 @@ Feature: Розрахунок корпоративної знижки при о�
 | 14 | DevContainer | Б (Node 22 LTS) | `.devcontainer/devcontainer.json` |
 | 15 | `CLAUDE.md` | Оновлено наявний, не створено новий | `CLAUDE.md` |
 | 16 | Приклади азартних механік у RFC | Не для Pulsar Kids; приклади — з наших ігор | `docs/future/architecture/rfc-001-deferred.md` |
+
+
+# Інші документи
+
+
+## 📄 docs/legal/README.md
+
+### Юридичні документи
+
+Внутрішні документи, які вимагає закон. Публічні тексти (політика, умови) — `website/src/legal/<мова>/`.
+
+| Документ | Навіщо | Стан |
+|---|---|---|
+| [`data-retention-policy.md`](data-retention-policy.md) | COPPA, 16 CFR § 312.10: письмова політика зберігання даних дітей (стислий виклад — у політиці конфіденційності, §7) | чернетка, підписує власник |
+| [`information-security-program.md`](information-security-program.md) | COPPA, 16 CFR § 312.8(b): письмова програма захисту даних дітей | чернетка, підписує власник |
+| [`how-to-adopt.md`](how-to-adopt.md) | Що означає «підписати» ці документи, по кроках | чинний |
+
+Юрист їх не читав. Англійською, бо їх показують американському регуляторові. Міняється те, що збираємо, де лежить чи хто отримує, — міняються і вони, і політика (`LEGAL_UPDATED`).
+
+
+## 📄 docs/legal/data-retention-policy.md
+
+### Children's data retention policy (COPPA, 16 CFR § 312.10)
+
+**Draft — in force once adopted by the operator.** Adopted on: ____ · by: ____ · next review: ____ (at least once a year).
+
+Pulsar Kids keeps a child's personal information only as long as reasonably necessary for the purpose it was collected for, never indefinitely, and deletes it so that it cannot be recovered from the live service. The summary for parents is in the privacy policy, sections 3 and 7.
+
+#### What, why, how long
+
+| Information | Purpose and business need | Deleted | How |
+|---|---|---|---|
+| Profile: name or nickname, sign-in nickname, PIN, gender, year and month of birth, theme, settings | Sign-in; tasks for the age; grammar of the texts | With the profile or the account | Parent in the cabinet, or on request; `wk_children` and what cascades from it |
+| Play data: progress, rewards, goals, play time, journals, task quality, touches of locked games | Progress on every device; screen-time limits; showing the parent how it goes | With the profile or the account | Cascade from `wk_children` |
+| Voice recording and the words recognised | Reading aloud: telling which syllable was read differently | At once, when the answer is given | Memory of one request only; never written to the database, a file or a log |
+| A friend's first name in an invitation (optional) | Showing the child whom the gift waits for | With the inviting account | Cascade from `wk_parents` |
+| Weekly report as sent (child's name and totals of the week) | Proof of what was sent; answering a parent | 24 months, or with the account | `wk_mail_log`; `wk_mail_outbox` — 90 days |
+| Random device identifier (quick access, server-side statistics) | Not offering the icon twice; counting screens without identifying | Server row: with the account. Google Analytics: 14 months, as a keyed hash | Cascade; property setting |
+| Backups | Recovering the service | 14 days (the newest copy is always kept) | `db-backup.yml`, encrypted, Google Drive |
+
+#### Deletion on request
+
+A parent deletes a profile or the account in the cabinet, or writes to hello@pulsarkids.com; a request is carried out within 30 days. Deleting the account also cancels the subscription and deletes the Stripe customer and the Auth0 user (`docs/architecture/account-erasure.md`). Invoices stay at Stripe as tax law requires; they hold no child's data.
+
+#### Open — to be decided before adoption
+
+1. **Inactive accounts.** Deleted after a fixed period: 24 months without opening, a letter at least 30 days before (`inactive-accounts.feature`) — built; switch it on in the admin area («Налаштування» → «Неактивні акаунти»). Until it is on, this policy does not meet the ban on indefinite retention.
+2. **The development database** (`pulsar_dev`) began as a copy of production: a deletion there does not follow. Empty it or fill it with invented data.
+3. **The old database at Neon (USA)**, left after the move of 2026-10-26: confirm it is deleted.
+4. **A dump on the server**, `/var/backups/pulsar/before-old-billing-drop-2026-11-26*`: delete.
+5. **Invitations mailed before 2026-12-02** still hold friends' addresses: deleted by `schema.sql` with the next deploy.
+6. **Sounds of texts** (`wk_tts_cache`) have no period; a family goal or a friend's first name may be among them. Proposed: 12 months.
+7. Columns `wk_children.password` and `wk_children.email` are not asked for by the game: empty and drop.
+
+
+## 📄 docs/legal/how-to-adopt.md
+
+### Як «підписати» документи
+
+Нікуди нічого надсилати чи реєструвати не треба. Закон США про дитячі дані (COPPA) вимагає, щоб у Pulsar Kids **були два письмові документи, які власник прийняв**: [`data-retention-policy.md`](data-retention-policy.md) і [`information-security-program.md`](information-security-program.md). Доки рядок угорі порожній, це чернетки.
+
+1. Прочитати обидва й переконатися, що там правда. Що не так — виправити до прийняття.
+2. Заповнити рядок угорі: `Adopted on` — дата, `by` — ім'я власника, `next review` — не пізніше ніж за рік.
+3. Зберегти (коміт — доказ дати). Надійніше — ще роздрукувати, підписати ручкою й тримати скан у папці юридичних документів.
+4. Поступово заповнити таблицю договорів із сервісами в програмі захисту (розділ 5).
+5. Раз на рік: переглянути, вписати рядок у «Record of reviews», поставити нову дату.
+
+**До деплою:** політика конфіденційності (§9) каже, що письмова програма вже є.
+
+Юристу варто показати обидва, але чекати на нього не обов'язково.
+
+
+## 📄 docs/legal/information-security-program.md
+
+### Information security program for children's data (COPPA, 16 CFR § 312.8(b))
+
+**Draft — in force once adopted by the operator.** Adopted on: ____ · by: ____ · next review: ____ (at least once a year).
+
+Proportionate to a one-person operator and to the data held: no card data, no photos, no location, no stored voice.
+
+#### 1. Coordinator
+
+Coordinator of the program: the operator of Pulsar Kids, hello@pulsarkids.com.
+
+#### 2. Safeguards in place
+
+| Area | Safeguard | Where |
+|---|---|---|
+| Transport | HTTPS only, HSTS two years | `scripts/aws/Caddyfile` |
+| Database | PostgreSQL listens on localhost only; a role of its own for each environment | `docs/architecture/environment.md` |
+| Parents' sign-in | Auth0; no password reaches Pulsar Kids; sign out on all devices | `code-guide/sync-and-auth.md` |
+| Access to a child's data | A session of the family only; a child's session cannot delete, pay or change the account | `ApiTest` |
+| Admin area | One shared key, compared in constant time | `http/Requests.java` |
+| Third-party keys | AES-256-GCM, key derived by scrypt | `core/Secrets.java` |
+| Payments | Cards are typed into Stripe's window and never reach Pulsar Kids | `billing.md` |
+| Voice | A parent's permission checked by the server on every request; nothing written | `SpeechController` |
+| Child-directed pages | No third-party scripts, pixels or fonts | `code-guide/analytics.md` |
+| Site log | Written without IP address, query and cookies; 30 days | `Caddyfile` |
+| Backups | Nightly, encrypted (AES-256, PBKDF2), 14 days | `docs/architecture/backups.md` |
+| Development | Tests and architecture rules; secrets outside the repository; production database changed only with the owner's approval | `CLAUDE.md` |
+
+#### 3. Risks known on 2026-12-01
+
+| Risk | Level | Measure | Done |
+|---|---|---|---|
+| Child's PIN in plain text | High | Salted hash (Argon2id keyed with a server secret, `core/Pins`) | ☑ in code, goes live with the next deploy |
+| No limit on PIN attempts; nicknames can be guessed | High | 5 wrong codes per child, 20 per address, then 15 minutes (`ChildLoginService`) | ☑ in code |
+| A child with no PIN signs in by the nickname alone | High | Sign-in by nickname only with a PIN | ☑ in code |
+| A child's session receives the whole family's save (siblings' profiles and PINs) | High | Return only the child's own profile to a child's session; it saves only its own game | ☑ in code |
+| One shared admin key, no second factor, no log of who saw what | Medium | Sign-in of the owner through Auth0 with a second factor | ☐ |
+| `pulsar_dev` holds copied production data | Medium | Invented data | ☐ |
+| Single server | Medium | Restore drill twice a year | ☐ |
+| Encryption of the server's disk not confirmed | Medium | Check the EBS volume | ☐ |
+
+#### 4. Assessment, testing, review
+
+- Risks are assessed at least once a year and whenever a new kind of data, service or provider appears.
+- Every deploy runs the automated tests. Twice a year: a restore of a backup, a review of who has access (AWS, GitHub, Google, Auth0, Stripe, Resend, ImprovMX, Meta), two-factor sign-in confirmed on each.
+- The result of each review is written below.
+
+#### 5. Providers
+
+Before a provider receives children's data: its written assurance of confidentiality and security is obtained and kept (data processing agreement), and the privacy policy names it. Table of agreements — to be filled in by the operator:
+
+| Provider | Children's data it receives | Agreement on file (date) |
+|---|---|---|
+| Amazon Web Services | all (hosting) | ☐ |
+| Google Cloud (speech) | texts; a recording, with permission | ☐ |
+| Google (Drive, Analytics) | encrypted backup; statistics without identity | ☐ |
+| GitHub | the database in transit during the backup | ☐ |
+| Resend | weekly report (child's name, totals) | ☐ |
+| Auth0, Stripe, ImprovMX, Meta | none about a child | ☐ |
+
+#### 6. Incident
+
+1. Contain: revoke keys, sign everyone out, close the access.
+2. Write down: when, what data, how many families, which countries.
+3. Within 72 hours of becoming aware — the supervisory authority (UODO) unless a risk is unlikely (GDPR art. 33); families without undue delay when the risk is high (art. 34); US states and Quebec by their own law — ask counsel.
+4. Correct and add to section 3.
+
+#### 7. Record of reviews
+
+| Date | Who | What was found | What changed |
+|---|---|---|---|
 

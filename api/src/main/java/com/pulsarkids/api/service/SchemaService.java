@@ -2,9 +2,14 @@ package com.pulsarkids.api.service;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import com.pulsarkids.api.core.Pins;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.HashMap;
+import java.util.Map;
 import javax.sql.DataSource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -50,10 +55,27 @@ public class SchemaService {
     }
     try (Connection conn = dataSource.getConnection(); Statement statement = conn.createStatement()) {
       statement.execute(ddl);
+      hashPins(conn);
     } catch (SQLException err) {
       // A failure is not remembered: the next request tries again (the database may be back).
       throw new IllegalStateException("schema not applied: " + err.getMessage(), err);
     }
     ready = true;
+  }
+
+  /** The PINs kept as they were typed (before 2026-12-02): hashed, and the open ones emptied. */
+  private static void hashPins(Connection conn) throws SQLException {
+    Map<String, String> open = new HashMap<>();
+    try (Statement read = conn.createStatement(); ResultSet rows = read.executeQuery("SELECT id, pin FROM wk_children WHERE pin <> ''")) {
+      while (rows.next()) open.put(rows.getString(1), rows.getString(2));
+    }
+    try (PreparedStatement write = conn.prepareStatement("UPDATE wk_children SET pin_hash = ?, pin = '' WHERE id = ? AND pin = ?")) {
+      for (Map.Entry<String, String> row : open.entrySet()) {
+        write.setString(1, Pins.hash(row.getValue()));
+        write.setString(2, row.getKey());
+        write.setString(3, row.getValue());
+        write.executeUpdate();
+      }
+    }
   }
 }

@@ -116,7 +116,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
           style={{ '--loop': '3.4s', '--loop-y': '-3px', '--loop-rot': '5deg' } as CSSProperties}
           aria-hidden
         >
-          <GameIcon emoji={sub.icon} />
+          <GameIcon emoji={sub.icon} flag={sub.group?.icon} />
         </span>
         {showText && (
           <div className={styles.titleBlock}>

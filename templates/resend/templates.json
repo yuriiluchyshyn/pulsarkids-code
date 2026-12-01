@@ -1,0 +1,38 @@
+[
+  {
+    "name": "withdrawal",
+    "about": "EU 2011/83, art. 11a(3): the receipt of a withdrawal from the contract (mail/service/WithdrawalLetter)",
+    "subject": { "uk": "Ми отримали вашу відмову від договору", "en": "We have received your withdrawal from the contract", "pl": "Otrzymaliśmy Twoje odstąpienie od umowy" },
+    "variables": ["USER_EMAIL", "CONTRACT", "RECEIVED_AT", "REFUND"]
+  },
+  {
+    "name": "digest",
+    "about": "The weekly letter, on Friday (mail/service/DigestService); the subject is given with each letter",
+    "subject": { "uk": "Тиждень у Pulsar Kids", "en": "A week in Pulsar Kids", "pl": "Tydzień w Pulsar Kids" },
+    "variables": ["INTRO", "BODY", "CABINET_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement",
+    "about": "The engagement programme's letters (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Pulsar Kids для вашої родини", "en": "Pulsar Kids for your family", "pl": "Pulsar Kids dla Państwa rodziny" },
+    "variables": ["TITLE", "BODY", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "locked-games",
+    "about": "The evening letter about closed games a child keeps touching (mail/service/LockedGamesLetter)",
+    "subject": { "uk": "Ігри, які цікавлять вашу дитину", "en": "Games your child is interested in", "pl": "Gry, które interesują Twoje dziecko" },
+    "variables": ["GAMES", "PLANS_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "inactive",
+    "about": "An account nobody has opened for 23 months is to be deleted (mail/service/InactiveService); the subject is given with each letter",
+    "subject": { "uk": "Ваш акаунт Pulsar Kids буде видалено", "en": "Your Pulsar Kids account will be deleted", "pl": "Państwa konto Pulsar Kids zostanie usunięte" },
+    "variables": ["TITLE", "BODY", "KEEP", "CABINET_URL"]
+  },
+  {
+    "name": "notice",
+    "about": "A change of the terms, a price or the privacy policy (mail/service/NoticeService); the subject is given with each letter",
+    "subject": { "uk": "Зміни в Pulsar Kids", "en": "Changes at Pulsar Kids", "pl": "Zmiany w Pulsar Kids" },
+    "variables": ["TITLE", "TEXT", "FROM", "RIGHT", "PAGE_URL"]
+  }
+]

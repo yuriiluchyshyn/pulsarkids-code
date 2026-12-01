@@ -1,4 +1,4 @@
-/* One button of two states: on, the theme's colour; off, quiet. */
+/* One button of two states: the row stays quiet, only the switch takes the theme's colour. */
 .toggle {
   display: flex;
   align-items: center;
@@ -26,11 +26,6 @@
   transform: scale(0.98);
 }
 
-.toggle[aria-checked='true'] {
-  background: var(--primary);
-  color: var(--primary-ink);
-}
-
 .icon {
   display: inline-flex;
   flex: none;
@@ -48,7 +43,8 @@
   height: 24px;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(127, 127, 127, 0.45);
+  transition: background-color 0.2s ease;
 }
 
 .knob {
@@ -58,6 +54,10 @@
   border-radius: 50%;
   background: #fff;
   transition: transform 0.2s ease;
+}
+
+.toggle[aria-checked='true'] .track {
+  background: var(--primary);
 }
 
 .toggle[aria-checked='true'] .knob {

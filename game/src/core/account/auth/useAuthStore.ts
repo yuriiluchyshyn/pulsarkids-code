@@ -94,6 +94,8 @@ export interface AuthState {
   loginWithAuth0: (idToken: string, accessToken?: string) => Promise<string | null>;
   /** Child login by unique nickname + parent-set PIN. */
   childLogin: (identifier: string, pin: string) => Promise<boolean>;
+  /** A profile picked on «Хто грає?»: a child's session becomes that child's; the parents' stays theirs. Throws the server's refusal. */
+  playAs: (childId: string, pin: string) => Promise<void>;
   /**
    * Clear the session, the in-memory save and everything the device keeps
    * (storage, cookies, caches) — here and, through the shared mark, on the
@@ -180,6 +182,14 @@ export const useAuthStore = create<AuthState>()(
           });
           return false;
         }
+      },
+
+      playAs: async (id, pin) => {
+        const before = get();
+        if (!before.token) return;
+        const { token, childId } = await api.playAs(before.token, id, pin);
+        if (before.childId === null) return;
+        set({ token, childId, since: Date.now(), error: null });
       },
 
       logout: () => {

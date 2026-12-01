@@ -56,7 +56,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class EngagementService {
   public static final String SETTING = "engagement";
   private static final String SINCE = "since";
-  /** The template's alias in Resend, by language (`scripts/resend/engagement.<lang>.html`). */
+  /** The template's alias in Resend, by language (`templates/resend/engagement.<lang>.html`). */
   private static final String TEMPLATE = "engagement-";
   private static final String DAY = "d MMMM";
   private static final List<String> KINDS = Arrays.stream(EngagementStep.values()).map((step) -> step.getKind().wire()).toList();

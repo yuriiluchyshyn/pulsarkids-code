@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
  * not Stripe's: Stripe knows only a cancelled subscription and a refund, and sends its own letter about the refund.
  *
  * The letter is a template kept in Resend (`withdrawal-uk`, `withdrawal-en`, `withdrawal-pl`; their source is
- * `scripts/resend/withdrawal.<lang>.html`, put into Resend by `scripts/resend-templates.mjs`); this fills its
+ * `templates/resend/withdrawal.<lang>.html`, put into Resend by `scripts/resend-templates.mjs`); this fills its
  * variables. A letter that did not go is logged for the owner to send by hand — the withdrawal itself still stands.
  */
 @Slf4j

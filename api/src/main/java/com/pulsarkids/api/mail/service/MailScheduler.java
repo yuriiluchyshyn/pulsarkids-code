@@ -21,6 +21,7 @@ public class MailScheduler {
   private final DigestService digests;
   private final LockedGamesLetter lockedGames;
   private final EngagementService engagement;
+  private final InactiveService inactive;
 
   @Scheduled(initialDelay = 120_000, fixedDelay = 60_000)
   public void dispatch() {
@@ -50,6 +51,16 @@ public class MailScheduler {
       lockedGames.pass(Instant.now());
     } catch (RuntimeException err) {
       log.error("[mail] closed games failed: {}", err.getMessage());
+    }
+  }
+
+  @Scheduled(initialDelay = 300_000, fixedDelay = 3_600_000)
+  public void inactive() {
+    if (!MailOutbox.sendingOn()) return;
+    try {
+      inactive.pass(Instant.now());
+    } catch (RuntimeException err) {
+      log.error("[mail] inactive accounts failed: {}", err.getMessage());
     }
   }
 

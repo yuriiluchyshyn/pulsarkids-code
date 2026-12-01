@@ -176,10 +176,14 @@
     transform 0.12s ease;
 }
 
-.keyGhost {
-  background: transparent;
-  box-shadow: none;
-  pointer-events: none;
+.key:disabled {
+  opacity: 0.4;
+}
+
+.pinNote {
+  margin: 12px 0 0;
+  text-align: center;
+  font-weight: 700;
 }
 
 .pinCancel {
