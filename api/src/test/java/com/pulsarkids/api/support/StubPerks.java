@@ -1,10 +1,12 @@
 package com.pulsarkids.api.support;
 
 import com.pulsarkids.api.core.EngagementPerks;
+import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.service.EngagementPerksService;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -16,7 +18,7 @@ import org.springframework.context.annotation.Primary;
 public class StubPerks {
   public static boolean on;
   public static boolean campaign;
-  public static EngagementPerks.Code code;
+  public static final Map<BillingPeriod, EngagementPerks.Code> CODES = new EnumMap<>(BillingPeriod.class);
   public static final Map<Integer, PlanTier> TIERS = new HashMap<>();
 
   @Bean
@@ -44,20 +46,27 @@ public class StubPerks {
       }
 
       @Override
-      public EngagementPerks.Code code(int parentId, Lang lang, Instant until) {
-        if (!on) return real.code(parentId, lang, until);
-        if (code == null) code = new EngagementPerks.Code("PK-TEST22", until, true);
-        return code;
+      public EngagementPerks.Code code(int parentId, Lang lang, BillingPeriod period, Instant until) {
+        if (!on) return real.code(parentId, lang, period, until);
+        return CODES.computeIfAbsent(period, (p) -> new EngagementPerks.Code(p == BillingPeriod.YEAR ? "PK-YEAR22" : "PK-MONTH2", until, true));
       }
 
       @Override
-      public EngagementPerks.Code lastCode(int parentId) {
-        return on ? code : real.lastCode(parentId);
+      public Map<BillingPeriod, EngagementPerks.Code> lastCodes(int parentId) {
+        return on ? CODES : real.lastCodes(parentId);
+      }
+
+      @Override
+      public Map<BillingPeriod, Price> prices(String country) {
+        if (!on) return real.prices(country);
+        return "pl".equals(country)
+            ? Map.of(BillingPeriod.MONTH, new Price(1999, 1199, 1399, 40, "pln", true), BillingPeriod.YEAR, new Price(19999, 13999, 19999, 30, "pln", true))
+            : Map.of(BillingPeriod.MONTH, new Price(7900, 4740, 5530, 40, "uah", true), BillingPeriod.YEAR, new Price(79900, 55930, 79900, 30, "uah", true));
       }
 
       @Override
       public Facts facts(Lang lang, String country) {
-        return on ? new Facts(15, 28, 42, 3, 7, 30) : real.facts(lang, country);
+        return on ? new Facts(15, 28, 42, 3, 7) : real.facts(lang, country);
       }
     };
   }

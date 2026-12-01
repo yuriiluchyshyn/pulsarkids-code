@@ -1,0 +1,198 @@
+{
+  "about": "Програма залучення, день 14, ще не грали: акаунт лишається, пропозиція, останній лист. Надсилає EngagementService родині на Безкоштовному.",
+  "hints": {},
+  "examples": [
+    {
+      "id": "percent",
+      "name": "Особисті коди, відсотки (Україна, США, Канада)",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день.",
+          "YEAR_TITLE": "На рік: −30 %",
+          "YEAR_PRICE": "559,30 ₴ за перший рік, близько 47 ₴ на місяць",
+          "YEAR_LOWEST": "",
+          "YEAR_THEN": "Далі 799,00 ₴ на рік.",
+          "MONTH_TITLE": "Помісячно: −40 %",
+          "MONTH_PRICE": "47,40 ₴ за перший місяць",
+          "MONTH_LOWEST": "",
+          "MONTH_THEN": "Далі 79,00 ₴ на місяць.",
+          "NOTE": "Обидві починаються із 7 днів безкоштовно. Пропозиція діє до 23 грудня включно, кнопка вже застосує її. Скасувати можна будь-коли в кабінеті батьків."
+        },
+        "en": {
+          "PLAN": "On the Free plan you have 22 games and 15 minutes of play a day.",
+          "YEAR_TITLE": "Yearly: 30% off",
+          "YEAR_PRICE": "$34.99 for the first year, about $2.92 a month",
+          "YEAR_LOWEST": "",
+          "YEAR_THEN": "Then $49.99 a year.",
+          "MONTH_TITLE": "Monthly: 40% off",
+          "MONTH_PRICE": "$2.99 for the first month",
+          "MONTH_LOWEST": "",
+          "MONTH_THEN": "Then $4.99 a month.",
+          "NOTE": "Both start with 7 days for free. The offer is good through 23 December, and the button applies it for you. You can cancel any time in the parents’ cabinet."
+        },
+        "pl": {
+          "PLAN": "W planie Darmowym mają Państwo: 22 gry i 15 min gry dziennie.",
+          "YEAR_TITLE": "Na rok: −30%",
+          "YEAR_PRICE": "139,99 zł za pierwszy rok, ok. 11,67 zł miesięcznie",
+          "YEAR_LOWEST": "",
+          "YEAR_THEN": "Potem 199,99 zł rocznie.",
+          "MONTH_TITLE": "Na miesiąc: −40%",
+          "MONTH_PRICE": "11,99 zł za pierwszy miesiąc",
+          "MONTH_LOWEST": "",
+          "MONTH_THEN": "Potem 19,99 zł miesięcznie.",
+          "NOTE": "Obie opcje zaczynają się od 7 dni za darmo. Oferta jest ważna do 23 grudnia włącznie, przycisk od razu ją zastosuje. Zrezygnować można w każdej chwili w panelu rodzica."
+        }
+      }
+    },
+    {
+      "id": "lowest",
+      "name": "Особисті коди, ЄС: найнижча ціна за 30 днів",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день.",
+          "YEAR_TITLE": "На рік",
+          "YEAR_PRICE": "559,30 ₴ за перший рік, близько 47 ₴ на місяць",
+          "YEAR_LOWEST": "Найнижча ціна за 30 днів до знижки: 799,00 ₴",
+          "YEAR_THEN": "Далі 799,00 ₴ на рік.",
+          "MONTH_TITLE": "Помісячно",
+          "MONTH_PRICE": "47,40 ₴ за перший місяць",
+          "MONTH_LOWEST": "Найнижча ціна за 30 днів до знижки: 55,30 ₴",
+          "MONTH_THEN": "Далі 79,00 ₴ на місяць.",
+          "NOTE": "Обидві починаються із 7 днів безкоштовно. Пропозиція діє до 23 грудня включно, кнопка вже застосує її. Скасувати можна будь-коли в кабінеті батьків."
+        },
+        "en": {
+          "PLAN": "On the Free plan you have 22 games and 15 minutes of play a day.",
+          "YEAR_TITLE": "Yearly",
+          "YEAR_PRICE": "$34.99 for the first year, about $2.92 a month",
+          "YEAR_LOWEST": "Lowest price in the 30 days before the discount: $49.99",
+          "YEAR_THEN": "Then $49.99 a year.",
+          "MONTH_TITLE": "Monthly",
+          "MONTH_PRICE": "$2.99 for the first month",
+          "MONTH_LOWEST": "Lowest price in the 30 days before the discount: $3.49",
+          "MONTH_THEN": "Then $4.99 a month.",
+          "NOTE": "Both start with 7 days for free. The offer is good through 23 December, and the button applies it for you. You can cancel any time in the parents’ cabinet."
+        },
+        "pl": {
+          "PLAN": "W planie Darmowym mają Państwo: 22 gry i 15 min gry dziennie.",
+          "YEAR_TITLE": "Na rok",
+          "YEAR_PRICE": "139,99 zł za pierwszy rok, ok. 11,67 zł miesięcznie",
+          "YEAR_LOWEST": "Najniższa cena z 30 dni przed obniżką: 199,99 zł",
+          "YEAR_THEN": "Potem 199,99 zł rocznie.",
+          "MONTH_TITLE": "Na miesiąc",
+          "MONTH_PRICE": "11,99 zł za pierwszy miesiąc",
+          "MONTH_LOWEST": "Najniższa cena z 30 dni przed obniżką: 13,99 zł",
+          "MONTH_THEN": "Potem 19,99 zł miesięcznie.",
+          "NOTE": "Obie opcje zaczynają się od 7 dni za darmo. Oferta jest ważna do 23 grudnia włącznie, przycisk od razu ją zastosuje. Zrezygnować można w każdej chwili w panelu rodzica."
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "name": "ЄС, знижки вимкнено",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день.",
+          "YEAR_TITLE": "На рік",
+          "YEAR_PRICE": "799,00 ₴ за рік",
+          "YEAR_LOWEST": "",
+          "YEAR_THEN": "",
+          "MONTH_TITLE": "Помісячно",
+          "MONTH_PRICE": "79,00 ₴ за місяць",
+          "MONTH_LOWEST": "",
+          "MONTH_THEN": "",
+          "NOTE": "Обидві починаються із 7 днів безкоштовно. Скасувати можна будь-коли в кабінеті батьків."
+        },
+        "en": {
+          "PLAN": "On the Free plan you have 22 games and 15 minutes of play a day.",
+          "YEAR_TITLE": "Yearly",
+          "YEAR_PRICE": "$49.99 a year",
+          "YEAR_LOWEST": "",
+          "YEAR_THEN": "",
+          "MONTH_TITLE": "Monthly",
+          "MONTH_PRICE": "$4.99 a month",
+          "MONTH_LOWEST": "",
+          "MONTH_THEN": "",
+          "NOTE": "Both start with 7 days for free. You can cancel any time in the parents’ cabinet."
+        },
+        "pl": {
+          "PLAN": "W planie Darmowym mają Państwo: 22 gry i 15 min gry dziennie.",
+          "YEAR_TITLE": "Na rok",
+          "YEAR_PRICE": "199,99 zł za rok",
+          "YEAR_LOWEST": "",
+          "YEAR_THEN": "",
+          "MONTH_TITLE": "Na miesiąc",
+          "MONTH_PRICE": "19,99 zł za miesiąc",
+          "MONTH_LOWEST": "",
+          "MONTH_THEN": "",
+          "NOTE": "Obie opcje zaczynają się od 7 dni za darmo. Zrezygnować można w każdej chwili w panelu rodzica."
+        }
+      }
+    },
+    {
+      "id": "campaign",
+      "name": "Під час акції (без кодів)",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день.",
+          "YEAR_TITLE": "На рік",
+          "YEAR_PRICE": "Зараз діє акція, умови ви побачите перед оплатою.",
+          "YEAR_LOWEST": "",
+          "YEAR_THEN": "",
+          "MONTH_TITLE": "Помісячно",
+          "MONTH_PRICE": "Зараз діє акція, умови ви побачите перед оплатою.",
+          "MONTH_LOWEST": "",
+          "MONTH_THEN": "",
+          "NOTE": "Обидві починаються із 7 днів безкоштовно. Скасувати можна будь-коли в кабінеті батьків."
+        },
+        "en": {
+          "PLAN": "On the Free plan you have 22 games and 15 minutes of play a day.",
+          "YEAR_TITLE": "Yearly",
+          "YEAR_PRICE": "A special offer is on now; you will see its terms before paying.",
+          "YEAR_LOWEST": "",
+          "YEAR_THEN": "",
+          "MONTH_TITLE": "Monthly",
+          "MONTH_PRICE": "A special offer is on now; you will see its terms before paying.",
+          "MONTH_LOWEST": "",
+          "MONTH_THEN": "",
+          "NOTE": "Both start with 7 days for free. You can cancel any time in the parents’ cabinet."
+        },
+        "pl": {
+          "PLAN": "W planie Darmowym mają Państwo: 22 gry i 15 min gry dziennie.",
+          "YEAR_TITLE": "Na rok",
+          "YEAR_PRICE": "Trwa promocja, warunki zobaczą Państwo przed płatnością.",
+          "YEAR_LOWEST": "",
+          "YEAR_THEN": "",
+          "MONTH_TITLE": "Na miesiąc",
+          "MONTH_PRICE": "Trwa promocja, warunki zobaczą Państwo przed płatnością.",
+          "MONTH_LOWEST": "",
+          "MONTH_THEN": "",
+          "NOTE": "Obie opcje zaczynają się od 7 dni za darmo. Zrezygnować można w każdej chwili w panelu rodzica."
+        }
+      }
+    }
+  ]
+}

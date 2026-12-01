@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 /**
  * The token of a letter's «unsubscribe» link: `<parent id>.<signature>`, an HMAC of JWT_SECRET over a purpose of its
  * own. It never expires (an old letter's link must still work) and it is NOT a session: it opens only the parent's
- * mail switches (`MailSubscriptionsController`), never the account — `Auth.verify` rejects it, having no JWT shape.
+ * mail switches (`MailSubscriptionsController`) and the question of a letter (`MailAnswersController`), never the account — `Auth.verify` rejects it, having no JWT shape.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MailTokens {

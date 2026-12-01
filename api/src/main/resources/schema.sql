@@ -481,3 +481,12 @@ ALTER TABLE wk_children ADD COLUMN IF NOT EXISTS pin_hash TEXT;
 UPDATE wk_referrals SET recipient_email = NULL WHERE recipient_email IS NOT NULL;
 DELETE FROM wk_mail_outbox WHERE kind = 'referral';
 DELETE FROM wk_mail_log WHERE kind = 'referral';
+-- What a family answered to a letter's question (mail/service/MailAnswers): one answer a letter, the last one given.
+CREATE TABLE IF NOT EXISTS wk_mail_answers (
+  parent_id   INTEGER NOT NULL REFERENCES wk_parents(id) ON DELETE CASCADE,
+  letter      TEXT NOT NULL,
+  answer      TEXT NOT NULL,
+  comment     TEXT,
+  answered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (parent_id, letter)
+);

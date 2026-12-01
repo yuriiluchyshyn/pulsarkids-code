@@ -28,6 +28,7 @@ export const SECTIONS: Section[] = [
     pages: [
       { to: '/admin/mail', icon: 'letter', label: 'Листування' },
       { to: '/admin/mail/mailings', icon: 'users', label: 'Розсилки' },
+      { to: '/admin/mail/answers', icon: 'chart', label: 'Відповіді' },
       { to: '/admin/mail/notices', icon: 'sheet', label: 'Зміни умов' },
       { to: '/admin/mail/outbox', icon: 'queue', label: 'Черга' },
       { to: '/admin/mail/templates', icon: 'sheet', label: 'Шаблони' },

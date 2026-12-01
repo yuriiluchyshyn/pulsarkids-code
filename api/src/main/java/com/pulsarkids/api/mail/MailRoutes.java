@@ -11,6 +11,9 @@ import lombok.NoArgsConstructor;
 public final class MailRoutes {
   public static final String SUBSCRIPTIONS = "/api/mail/subscriptions";
   public static final String UNSUBSCRIBE = "/api/mail/unsubscribe";
+  /** The answer to a letter's question. */
+  public static final String ANSWER = "/api/mail/answer";
+  public static final String ADMIN_ANSWERS = "/api/admin/mail-answers";
   public static final String ADMIN_MAIL = "/api/admin/mail";
   public static final String ADMIN_MAILINGS = "/api/admin/mailings";
   public static final String ADMIN_ENGAGEMENT = "/api/admin/engagement";
@@ -23,4 +26,6 @@ public final class MailRoutes {
   public static final String INBOUND = "/api/mail/inbound";
   /** The cabinet's page of the switches — where every letter's «unsubscribe» leads. */
   public static final String PAGE = "/parent/mail";
+  /** The page where a letter's question is answered. */
+  public static final String ANSWER_PAGE = "/parent/mail-answer";
 }

@@ -14,11 +14,13 @@ import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.ShowcaseAudience;
 import com.pulsarkids.api.model.Wire;
 import com.stripe.exception.StripeException;
+import com.stripe.model.Coupon;
 import com.stripe.model.PromotionCode;
 import com.stripe.param.PromotionCodeCreateParams;
 import com.stripe.param.PromotionCodeListParams;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -34,17 +36,18 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class EngagementPerksService implements EngagementPerks {
-  /** −20 % on the first yearly charge (`scripts/stripe-setup.mjs`). */
-  public static final String COUPON = "ENGAGEMENT_YEAR_20";
+  /** The coupons of the personal codes: what they take off the first charge of a period (`scripts/stripe-setup.mjs`). */
+  public static final Map<BillingPeriod, String> COUPONS = Map.of(BillingPeriod.MONTH, "ENGAGEMENT_MONTH_40", BillingPeriod.YEAR, "ENGAGEMENT_YEAR_30");
   /** The mark of a personal code and the period it is for. */
   public static final String META_PERSONAL = "engagement_period";
+  private static final String EXCLUSIVE = "exclusive";
   private static final String PREFIX = "PK-";
   private static final int LETTERS = 6;
   /** Nothing that reads as something else: no 0/O, 1/I/L. */
   private static final String ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
   private static final SecureRandom RANDOM = new SecureRandom();
   /** A code about to end is not worth sending again. */
-  private static final long FEW = 5;
+  private static final long FEW = 10;
 
   private final SubscriptionService subscriptions;
   private final BillingService billing;
@@ -79,20 +82,20 @@ public class EngagementPerksService implements EngagementPerks {
   }
 
   @Override
-  public Code code(int parentId, Lang lang, Instant until) {
+  public Code code(int parentId, Lang lang, BillingPeriod period, Instant until) {
     try {
-      Code last = last(parentId);
+      Code last = last(parentId).get(period);
       if (last != null && last.active()) return last;
       BillingMode mode = billing.mode();
       String customer = subscriptions.customerFor(parentId, lang);
       if (customer == null) return null;
       PromotionCode made = billing.client(mode).v1().promotionCodes().create(PromotionCodeCreateParams.builder()
-          .setPromotion(PromotionCodeCreateParams.Promotion.builder().setType(PromotionCodeCreateParams.Promotion.Type.COUPON).setCoupon(COUPON).build())
+          .setPromotion(PromotionCodeCreateParams.Promotion.builder().setType(PromotionCodeCreateParams.Promotion.Type.COUPON).setCoupon(COUPONS.get(period)).build())
           .setCode(PREFIX + random())
           .setCustomer(customer)
           .setMaxRedemptions(1L)
           .setExpiresAt(until.getEpochSecond())
-          .putMetadata(META_PERSONAL, BillingPeriod.YEAR.wire())
+          .putMetadata(META_PERSONAL, period.wire())
           .build());
       return view(made);
     } catch (StripeException | HttpError err) {
@@ -102,23 +105,26 @@ public class EngagementPerksService implements EngagementPerks {
   }
 
   @Override
-  public Code lastCode(int parentId) {
+  public Map<BillingPeriod, Code> lastCodes(int parentId) {
     try {
       return last(parentId);
     } catch (StripeException err) {
-      log.error("[engagement] code of account {} not read: {}", parentId, err.getMessage());
-      return null;
+      log.error("[engagement] codes of account {} not read: {}", parentId, err.getMessage());
+      return Map.of();
     }
   }
 
-  private Code last(int parentId) throws StripeException {
+  /** Stripe lists the newest first. */
+  private Map<BillingPeriod, Code> last(int parentId) throws StripeException {
+    Map<BillingPeriod, Code> out = new EnumMap<>(BillingPeriod.class);
     BillingMode mode = billing.mode();
-    if (!billing.configured(mode)) return null;
-    String customer = subscriptions.customerOf(parentId, mode);
-    if (customer == null) return null;
-    return billing.client(mode).v1().promotionCodes().list(PromotionCodeListParams.builder().setCustomer(customer).setLimit(FEW).build()).getData().stream()
-        .filter((code) -> code.getMetadata() != null && code.getMetadata().containsKey(META_PERSONAL))
-        .findFirst().map(EngagementPerksService::view).orElse(null);
+    String customer = billing.configured(mode) ? subscriptions.customerOf(parentId, mode) : null;
+    if (customer == null) return out;
+    for (PromotionCode code : billing.client(mode).v1().promotionCodes().list(PromotionCodeListParams.builder().setCustomer(customer).setLimit(FEW).build()).getData()) {
+      BillingPeriod period = code.getMetadata() == null ? null : Wire.of(BillingPeriod.class, code.getMetadata().get(META_PERSONAL));
+      if (period != null) out.putIfAbsent(period, view(code));
+    }
+    return out;
   }
 
   private static Code view(PromotionCode code) {
@@ -140,19 +146,49 @@ public class EngagementPerksService implements EngagementPerks {
       PlanRights free = plans.of(PlanTier.FREE);
       PlanRights family = plans.of(PlanTier.FAMILY);
       Map<String, Object> availability = marketing.availabilityOf(country);
-      Catalog.View view = billing.catalog();
-      String plan = Catalog.planId(view, PlanTier.FAMILY);
-      Catalog.Region region = Catalog.regionFor(view.regions(), country);
-      if (region == null) region = view.regions().stream().filter(Catalog.Region::fallback).findFirst().orElse(null);
-      Catalog.Order month = plan == null || region == null ? null
-          : Catalog.order(view, plan, region.id(), BillingPeriod.MONTH, family.childrenIncluded(), showcase.active().of(ShowcaseAudience.NEWCOMERS).of(BillingPeriod.MONTH)).order();
-      Catalog.Coupon intro = month == null || month.introCouponId() == null ? null : view.coupons().get(month.introCouponId());
+      Catalog.Order month = order(billing.catalog(), country, BillingPeriod.MONTH);
       return new Facts(free.dailyMinutes() == null ? 0 : free.dailyMinutes(), open(free, availability, lang), open(family, availability, lang), family.childrenIncluded(),
-          month == null || month.trialDays() == null ? 0 : month.trialDays(), intro == null ? 0 : (int) Math.round(intro.percentOff()));
+          month == null || month.trialDays() == null ? 0 : month.trialDays());
     } catch (StripeException | RuntimeException err) {
       log.error("[engagement] plans not read: {}", err.getMessage());
       return null;
     }
+  }
+
+  @Override
+  public Map<BillingPeriod, Price> prices(String country) {
+    try {
+      Catalog.View view = billing.catalog();
+      Map<BillingPeriod, Price> out = new EnumMap<>(BillingPeriod.class);
+      for (BillingPeriod period : BillingPeriod.values()) {
+        Catalog.Order order = order(view, country, period);
+        Catalog.Price price = order == null ? null : view.prices().stream().filter((one) -> one.id().equals(order.planPriceId())).findFirst().orElse(null);
+        Coupon coupon = billing.client(billing.mode()).v1().coupons().retrieve(COUPONS.get(period));
+        if (price == null || coupon.getPercentOff() == null || !Boolean.TRUE.equals(coupon.getValid())) return null;
+        double percent = coupon.getPercentOff().doubleValue();
+        Catalog.Coupon everyday = order.introCouponId() == null ? null : view.coupons().get(order.introCouponId());
+        out.put(period, new Price(price.amount(), after(price.amount(), percent), everyday == null ? price.amount() : after(price.amount(), everyday.percentOff()),
+            (int) Math.round(percent), price.currency(), !EXCLUSIVE.equals(price.taxBehavior())));
+      }
+      return out;
+    } catch (StripeException | RuntimeException err) {
+      log.error("[engagement] prices not read: {}", err.getMessage());
+      return null;
+    }
+  }
+
+  /** A new Family for the children it includes, where the family is, as the showcase offers it now; null — not on offer. */
+  private Catalog.Order order(Catalog.View view, String country, BillingPeriod period) {
+    String plan = Catalog.planId(view, PlanTier.FAMILY);
+    Catalog.Region region = Catalog.regionFor(view.regions(), country);
+    if (region == null) region = view.regions().stream().filter(Catalog.Region::fallback).findFirst().orElse(null);
+    if (plan == null || region == null) return null;
+    return Catalog.order(view, plan, region.id(), period, plans.of(PlanTier.FAMILY).childrenIncluded(), showcase.active().of(ShowcaseAudience.NEWCOMERS).of(period)).order();
+  }
+
+  /** What is paid once a coupon is off, as Stripe counts it: the discount rounded to a whole minor unit, then taken away. */
+  private static long after(long amount, double percent) {
+    return amount - Math.round(amount * percent / 100);
   }
 
   private static int open(PlanRights rights, Map<String, Object> availability, Lang lang) {

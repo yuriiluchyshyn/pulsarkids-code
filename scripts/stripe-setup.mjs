@@ -222,7 +222,10 @@ const COUPONS = [
   // Black Friday (`promo_coupon_<period>` of Family, the showcase's `promo`). The month as FIRST_MONTH_30: one month from
   // the start, so after the trial it takes half off the first monthly charge; the year `once` — its first yearly charge.
   { id: 'BF_MONTH_50', name: 'Black Friday: 50% off first month', percent_off: 50, duration: 'repeating', duration_in_months: 1, metadata: { app: 'pulsar-kids' } },
-  // The personal code of the engagement letters (`EngagementPerksService.COUPON`): the first yearly charge; `once` skips the trial's 0.
+  // The personal codes of the engagement letters (`EngagementPerksService.COUPONS`): the first monthly and the first yearly
+  // charge, the trial's 0 skipped. ENGAGEMENT_YEAR_20 stays in Stripe (a coupon is never changed), no code is made of it.
+  { id: 'ENGAGEMENT_MONTH_40', name: 'Welcome: 40% off first month', percent_off: 40, duration: 'repeating', duration_in_months: 1, metadata: { app: 'pulsar-kids' } },
+  { id: 'ENGAGEMENT_YEAR_30', name: 'Welcome: 30% off first year', percent_off: 30, duration: 'once', metadata: { app: 'pulsar-kids' } },
   { id: 'ENGAGEMENT_YEAR_20', name: 'Welcome: 20% off first year', percent_off: 20, duration: 'once', metadata: { app: 'pulsar-kids' } },
   { id: 'BF_YEAR_35', name: 'Black Friday: 35% off first year', percent_off: 35, duration: 'once', metadata: { app: 'pulsar-kids' } },
 ];

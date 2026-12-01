@@ -109,7 +109,7 @@ public class MailOutbox {
     return switch (kind) {
       case DIGEST -> parent.isDigestEmails();
       case MARKETING -> parent.isMarketingEmails();
-      case OFFERS, ENGAGEMENT_0, ENGAGEMENT_1, ENGAGEMENT_3, ENGAGEMENT_7 -> parent.isOfferEmails();
+      case OFFERS, ENGAGEMENT_0, ENGAGEMENT_1, ENGAGEMENT_3, ENGAGEMENT_7, ENGAGEMENT_14 -> parent.isOfferEmails();
       case LOCKED_GAMES -> parent.isBlurredGameEmails();
       default -> true;
     };

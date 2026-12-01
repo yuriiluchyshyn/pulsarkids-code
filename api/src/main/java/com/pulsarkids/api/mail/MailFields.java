@@ -62,7 +62,6 @@ public final class MailFields {
   public static final String PLANNED = "planned";
   public static final String STEP = "step";
   public static final String BLOCK = "block";
-  public static final String CODE = "code";
   public static final String UNTIL = "until";
   public static final String SUBSCRIBED = "subscribed";
   public static final String SOON = "soon";
@@ -89,5 +88,12 @@ public final class MailFields {
   public static final String TEMPLATE = "template";
   public static final String ALIAS = "alias";
   public static final String VARIABLES = "variables";
+  public static final String ANSWER = "answer";
+  public static final String COMMENT = "comment";
+  public static final String GIVEN = "given";
+  public static final String SENT = "sent";
+  public static final String ANSWERED = "answered";
+  public static final String CODES = "codes";
+  public static final String EU_DISCOUNTS = "euDiscounts";
   public static final String PUBLISHED_AT = "publishedAt";
 }

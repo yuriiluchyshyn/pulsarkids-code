@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * A code typed at the payment: POST /api/billing/promo { code, period } → { code, percent }, a parent signed in.
- * 404 `promo_not_found`, 400 `promo_expired`, `promo_other_account`, `promo_campaign`, `promo_year_only`.
+ * 404 `promo_not_found`, 400 `promo_expired`, `promo_other_account`, `promo_campaign`, `promo_year_only`, `promo_month_only`.
  */
 @RestController
 @RequiredArgsConstructor

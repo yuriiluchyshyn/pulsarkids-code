@@ -214,7 +214,8 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
   const [keys, setKeys] = useState<SpeechKey[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState('');
+  /** A link of another section names an account: `?who=`. */
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('who') ?? '');
   /** The account a button is working on, so it cannot be pressed twice. */
   const [busyId, setBusyId] = useState<number | null>(null);
   const [onlineOnly, setOnlineOnly] = useState(false);

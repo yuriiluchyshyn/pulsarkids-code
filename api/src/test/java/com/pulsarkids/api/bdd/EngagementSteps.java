@@ -93,13 +93,12 @@ public class EngagementSteps {
   private HttpServer resend;
   private volatile boolean refusing;
   private Integer refusedWith;
-  private String code;
   private JsonNode page;
 
   @Before(value = "@api and not @stripe", order = 50)
   public void clean() {
     StubPerks.campaign = false;
-    StubPerks.code = null;
+    StubPerks.CODES.clear();
     StubPerks.TIERS.clear();
   }
 
@@ -250,9 +249,26 @@ public class EngagementSteps {
     StubPerks.campaign = true;
   }
 
-  @When("код родини вже не діє")
-  public void codeOver() {
-    StubPerks.code = new EngagementPerks.Code("PK-TEST22", Instant.now(), false);
+  @Given("знижки в листах для ЄС увімкнено")
+  public void euDiscounts() {
+    engagement.discountsInEu(true);
+  }
+
+  @Given("родина {string} ще не грала")
+  public void newcomer(String email) {
+    assertTrue(ids.containsKey(email));
+  }
+
+  @Given("родина {string} виконала {int} завдань")
+  public void played(String email, int tasks) {
+    String child = "en-child-" + ids.get(email);
+    db.update("INSERT INTO wk_children (id, parent_id, name) VALUES (?, ?, 'Оля')", child, ids.get(email));
+    db.update("INSERT INTO wk_child_stats (child_id, tasks_completed) VALUES (?, ?) ON CONFLICT (child_id) DO UPDATE SET tasks_completed = EXCLUDED.tasks_completed", child, tasks);
+  }
+
+  @Then("останній лист родини {string} — шаблон {string}")
+  public void lastTemplate(String email, String template) {
+    assertEquals(template, last(email).at("/template/id").asText());
   }
 
   @Given("пошта не приймає листів")
@@ -428,25 +444,29 @@ public class EngagementSteps {
     }
   }
 
-  @When("сервер робить родині {string} особистий код")
-  public void makes(String email) {
-    EngagementPerks.Code made = perks.code(ids.get(email), Lang.UK, Instant.now().plusSeconds(3 * 86_400));
-    assertNotNull(made, "the coupon of the letters is in the sandbox (scripts/stripe-setup.mjs)");
-    assertTrue(made.code().matches("PK-[2-9A-HJ-NP-Z]{6}"), made.code());
-    code = made.code();
-    codeOf = email;
-  }
-
+  private final Map<BillingPeriod, String> personal = new HashMap<>();
   private String codeOf;
 
-  @Then("другий раз для неї той самий код")
-  public void same() {
-    assertEquals(code, perks.code(ids.get(codeOf), Lang.UK, Instant.now().plusSeconds(86_400)).code());
+  @When("сервер робить родині {string} особисті коди")
+  public void makes(String email) {
+    codeOf = email;
+    for (BillingPeriod period : BillingPeriod.values()) {
+      EngagementPerks.Code made = perks.code(ids.get(email), Lang.UK, period, Instant.now().plusSeconds(3 * 86_400));
+      assertNotNull(made, "the coupons of the letters are in the sandbox (scripts/stripe-setup.mjs)");
+      assertTrue(made.code().matches("PK-[2-9A-HJ-NP-Z]{6}"), made.code());
+      personal.put(period, made.code());
+    }
   }
 
-  @Then("код родини {string} для року дає {int} %")
-  public void gives(String email, int percent) {
-    assertEquals(percent, ((Number) subscriptions.checkCode(ids.get(email), code, BillingPeriod.YEAR).get(Fields.PERCENT)).intValue());
+  @Then("другий раз для неї ті самі коди")
+  public void same() {
+    personal.forEach((period, code) -> assertEquals(code, perks.code(ids.get(codeOf), Lang.UK, period, Instant.now().plusSeconds(86_400)).code()));
+  }
+
+  @Then("код родини {string} для {string} дає {int} %")
+  public void gives(String email, String period, int percent) {
+    BillingPeriod of = Wire.of(BillingPeriod.class, period);
+    assertEquals(percent, ((Number) subscriptions.checkCode(ids.get(email), personal.get(of), of).get(Fields.PERCENT)).intValue());
   }
 
   private static String refusalOf(Runnable what) {
@@ -458,19 +478,100 @@ public class EngagementSteps {
     }
   }
 
-  @Then("код родини {string} для місяця відхилено з {string}")
+  @Then("річний код родини {string} для місяця відхилено з {string}")
   public void notMonth(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), code, BillingPeriod.MONTH)));
+    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), personal.get(BillingPeriod.YEAR), BillingPeriod.MONTH)));
   }
 
-  @Then("родині {string} цей код відхилено з {string}")
+  @Then("місячний код родини {string} для року відхилено з {string}")
+  public void notYear(String email, String error) {
+    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), personal.get(BillingPeriod.MONTH), BillingPeriod.YEAR)));
+  }
+
+  @Then("родині {string} ці коди відхилено з {string}")
   public void notOther(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), code, BillingPeriod.YEAR)));
+    personal.forEach((period, code) -> assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), code, period))));
   }
 
   @Then("невідомий код родині {string} відхилено з {string}")
   public void unknown(String email, String error) {
     assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), "PK-NONE99", BillingPeriod.YEAR)));
+  }
+
+  // ---- The answers -------------------------------------------------------------------------------------------------
+
+  private void answers(String token, String letter, String answer, String comment) throws Exception {
+    send("POST", MailRoutes.ANSWER + "?t=" + token, Map.of("letter", letter, "answer", answer, "comment", comment), null);
+  }
+
+  private List<JsonNode> answersOf(String email) throws Exception {
+    List<JsonNode> out = new ArrayList<>();
+    for (JsonNode row : send("GET", MailRoutes.ADMIN_ANSWERS, null, null).get("rows")) if (email.equals(row.get("email").asText())) out.add(row);
+    return out;
+  }
+
+  @When("родина {string} лише відкриває посилання {string} з листа {string}")
+  public void opensLink(String email, String answer, String letter) throws Exception {
+    send("GET", MailRoutes.ANSWER + "?t=" + MailTokens.sign(ids.get(email)) + "&letter=" + letter, null, null);
+    assertEquals(200, refusedWith);
+  }
+
+  @When("родина {string} надсилає відповідь {string} на лист {string} з коментарем {string}")
+  public void answer(String email, String answer, String letter, String comment) throws Exception {
+    answers(MailTokens.sign(ids.get(email)), letter, answer, comment);
+    assertEquals(200, refusedWith);
+  }
+
+  @When("родина {string} надсилає відповідь з підробленим посиланням")
+  public void forged(String email) throws Exception {
+    answers(ids.get(email) + ".AAAAAAAAAAAAAAAAAAAAAA", "day_3", "no_time", "");
+  }
+
+  @When("родина {string} надсилає відповідь дня 14 на лист дня 3")
+  public void ofAnother(String email) throws Exception {
+    answers(MailTokens.sign(ids.get(email)), "day_3", "too_expensive", "");
+  }
+
+  @When("родина {string} надсилає коментар, довший за 1000 знаків")
+  public void tooLong(String email) throws Exception {
+    answers(MailTokens.sign(ids.get(email)), "day_3", "other", "а".repeat(1001));
+  }
+
+  @Then("відповідь відхилено")
+  public void answerRefused() {
+    assertTrue(refusedWith == 400 || refusedWith == 401, String.valueOf(refusedWith));
+  }
+
+  @Then("відповідей родини {string} немає")
+  public void noAnswers(String email) throws Exception {
+    assertEquals(List.of(), answersOf(email));
+  }
+
+  @Then("власник бачить відповідь {string} родини {string} на лист {string} з коментарем {string}")
+  public void seesAnswer(String answer, String email, String letter, String comment) throws Exception {
+    JsonNode row = answersOf(email).get(0);
+    assertEquals(List.of(answer, letter, comment), List.of(row.get("answer").asText(), row.get("letter").asText(), row.get("comment").isNull() ? "" : row.get("comment").asText()));
+  }
+
+  @Then("власник бачить {int} відповідь родини {string}")
+  public void seesCount(int count, String email) throws Exception {
+    assertEquals(count, answersOf(email).size());
+  }
+
+  @Then("в підсумку листа {string} надіслано {int}, відповіли {int}, {string} — {int}")
+  public void summary(String letter, int sent, int answered, String answer, int count) throws Exception {
+    for (JsonNode one : send("GET", MailRoutes.ADMIN_ANSWERS + "?letter=" + letter, null, null).get("letters")) {
+      if (!letter.equals(one.get("letter").asText())) continue;
+      assertEquals(List.of(sent, answered, count), List.of(one.get("sent").asInt(), one.get("answered").asInt(), one.at("/counts/" + answer).asInt()));
+      return;
+    }
+    throw new AssertionError(letter);
+  }
+
+  @When("акаунт {string} видалено")
+  public void gone(String email) throws Exception {
+    send("DELETE", Routes.ADMIN_USERS + "?id=" + ids.get(email), null, null);
+    assertEquals(200, refusedWith);
   }
 
   // ---- admin-mailings.feature --------------------------------------------------------------------------------------

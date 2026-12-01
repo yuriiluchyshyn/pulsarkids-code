@@ -1,0 +1,25 @@
+{
+  "about": "Програма залучення, день 1, уже грали: що стається після помилки. Надсилає EngagementService родині на Безкоштовному.",
+  "hints": {},
+  "examples": [
+    {
+      "id": "main",
+      "name": "Звичайний стан",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_1",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "INTRO": "Виконано вже 37 завдань. Гарний початок!"
+        },
+        "en": {
+          "INTRO": "37 tasks are done already. A good start!"
+        },
+        "pl": {
+          "INTRO": "Wykonano już 37 zadań. Dobry początek!"
+        }
+      }
+    }
+  ]
+}

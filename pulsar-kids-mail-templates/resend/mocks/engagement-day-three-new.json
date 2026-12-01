@@ -1,0 +1,29 @@
+{
+  "about": "Програма залучення, день 3, ще не грали: опитування «Що завадило почати?». Надсилає EngagementService родині на Безкоштовному.",
+  "hints": {},
+  "examples": [
+    {
+      "id": "main",
+      "name": "Звичайний стан",
+      "values": {
+        "all": {
+          "ANSWER_NO_TIME": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=no_time&lang=uk",
+          "ANSWER_NO_SIGN_IN": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=no_sign_in&lang=uk",
+          "ANSWER_NO_GAME": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=no_game&lang=uk",
+          "ANSWER_NOT_NOW": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=not_now&lang=uk",
+          "ANSWER_OTHER": "https://pulsarkids.com/parents/parent/mail-answer?t=example&answer=other&lang=uk",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "ASK": "Що завадило? Торкніться відповіді:"
+        },
+        "en": {
+          "ASK": "What got in the way? Tap an answer:"
+        },
+        "pl": {
+          "ASK": "Co przeszkodziło? Wystarczy dotknąć odpowiedzi:"
+        }
+      }
+    }
+  ]
+}

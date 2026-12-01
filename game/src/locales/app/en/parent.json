@@ -260,6 +260,33 @@
     "signIn": "Sign in",
     "back": "Back to the parents’ area",
     "loading": "Loading…",
+    "answer": {
+      "title": "Your answer",
+      "ask_day_3": "What got in the way?",
+      "ask_day_14": "What matters most to you?",
+      "more": "Tell us more (optional)",
+      "send": "Send",
+      "done": "Thank you! We read every answer.",
+      "badLink": "The link from the letter is broken. Write to us at hello@pulsarkids.com.",
+      "failed": "It could not be sent. Please try again.",
+      "pick": "Choose an answer",
+      "nextPlay": "Open the game",
+      "nextHelp": "Write to us about signing in",
+      "nextGames": "See the games",
+      "nextStop": "Turn off tips and offers",
+      "stopped": "Done: tips and offers are off."
+    },
+    "answers": {
+      "is_no_time": "No time yet",
+      "is_no_sign_in": "Could not sign in",
+      "is_no_game": "No game for our age",
+      "is_not_now": "Not relevant now",
+      "is_other": "Something else",
+      "is_free_enough": "Free is enough",
+      "is_too_expensive": "Too expensive",
+      "is_still_looking": "Still looking",
+      "is_missing": "Something is missing"
+    },
     "stop": {
       "title": "Invitations",
       "text": "Stop sending Pulsar Kids emails to {email}?",

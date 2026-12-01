@@ -1,0 +1,19 @@
+{
+  "about": "Програма залучення, день 1, ще не грали: три кроки до першого рівня. Надсилає EngagementService родині на Безкоштовному.",
+  "hints": {},
+  "examples": [
+    {
+      "id": "main",
+      "name": "Звичайний стан",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_1",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {},
+        "en": {},
+        "pl": {}
+      }
+    }
+  ]
+}

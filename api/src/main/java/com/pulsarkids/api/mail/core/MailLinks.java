@@ -2,7 +2,10 @@ package com.pulsarkids.api.mail.core;
 
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
+import com.pulsarkids.api.mail.model.MailAnswer;
 import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.model.Lang;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import lombok.AccessLevel;
@@ -44,10 +47,27 @@ public final class MailLinks {
     return cabinet() + "?openPaywall=1&games=" + q(String.join(",", games));
   }
 
-  /** The payment of Family from an engagement letter; with a personal code — of the year, the code applied. */
-  public static String family(String step, String code, int children) {
-    return parents() + "/parent-login?plan=family" + (code == null ? "" : "&period=year&children=" + children + "&offer=" + q(code))
-        + "&utm_source=email&utm_medium=engagement&utm_campaign=" + q(step);
+  private static final String UTM = "utm_source=email&utm_medium=engagement&utm_campaign=";
+
+  /** The payment of Family for a period from an engagement letter, its personal code applied (null — none). */
+  public static String family(String step, BillingPeriod period, String code, int children) {
+    return parents() + "/parent-login?plan=family&period=" + period.wire() + "&children=" + children + (code == null ? "" : "&offer=" + q(code)) + "&" + UTM + q(step);
+  }
+
+  /** The way to the game from an engagement letter: the cabinet, where the children are. */
+  public static String play(String step) {
+    return cabinet() + "?" + UTM + q(step);
+  }
+
+  /** The site's page of plans and prices. */
+  public static String pricing(String step, Lang lang) {
+    String site = parents().replaceFirst(com.pulsarkids.api.core.Portals.PARENTS_PATH + "$", "");
+    return site + "/" + (lang == Lang.EN ? "" : lang.wire() + "/") + "pricing/?" + UTM + q(step);
+  }
+
+  /** The page where a letter's question is answered, this answer picked; nothing is recorded until it is sent there. */
+  public static String answer(long parentId, MailAnswer answer, Lang lang) {
+    return parents() + MailRoutes.ANSWER_PAGE + "?" + MailFields.TOKEN + "=" + q(MailTokens.sign(parentId)) + "&" + MailFields.ANSWER + "=" + answer.wire() + "&" + MailFields.LANG + "=" + lang.wire();
   }
 
   /** The cabinet itself. */

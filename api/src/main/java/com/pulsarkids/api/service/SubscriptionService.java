@@ -875,7 +875,8 @@ public class SubscriptionService implements PlanPerks {
     if (code.getCustomer() != null && !code.getCustomer().equals(customer)) return ApiError.PROMO_OTHER_ACCOUNT;
     if (meant == null) return null;
     if (showcase.active().campaign() != null) return ApiError.PROMO_CAMPAIGN;
-    return period != null && !meant.equals(period.wire()) ? ApiError.PROMO_YEAR_ONLY : null;
+    if (period == null || meant.equals(period.wire())) return null;
+    return BillingPeriod.MONTH.wire().equals(meant) ? ApiError.PROMO_MONTH_ONLY : ApiError.PROMO_YEAR_ONLY;
   }
 
   /** A code typed at the payment: what it takes off, or a refusal that says why. */

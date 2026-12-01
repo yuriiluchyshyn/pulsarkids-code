@@ -22,12 +22,13 @@ class EngagementRulesTest {
 
   @Test
   void aLetterPlannedForTheLastMinuteGoesWithThePassAfterItAndNoLater() {
-    Engagement.Account late = new Engagement.Account(Instant.parse("2026-12-07T15:30:00Z"), "ua", KYIV, true, false, null, null, null);
+    Engagement.Account late = new Engagement.Account(Instant.parse("2026-12-07T07:00:00Z"), "ua", KYIV, true, false, null, null, null);
+    List<Engagement.Sent> sent = List.of(new Engagement.Sent(EngagementStep.DAY_0, Instant.parse("2026-12-06T18:30:00Z"), true));
     Instant after = Instant.parse("2026-12-07T18:34:00Z");
-    Engagement.Planned planned = Engagement.plan(ON, late, List.of(), after).get(0);
+    Engagement.Planned planned = Engagement.plan(ON, late, sent, after).get(0);
     assertTrue(Engagement.due(planned, after, KYIV), "20:34 in Kyiv");
     Instant tooLate = Instant.parse("2026-12-07T18:50:00Z");
-    assertFalse(Engagement.due(Engagement.plan(ON, late, List.of(), tooLate).get(0), tooLate, KYIV), "20:50 in Kyiv");
+    assertFalse(Engagement.due(Engagement.plan(ON, late, sent, tooLate).get(0), tooLate, KYIV), "20:50 in Kyiv");
   }
 
   @Test
@@ -48,7 +49,16 @@ class EngagementRulesTest {
   }
 
   @Test
-  void theCodeEndsWithTheDayOfItsReminder() {
-    assertEquals(Instant.parse("2026-12-10T22:00:00Z"), Engagement.codeUntil(Instant.parse("2026-12-08T16:05:00Z"), KYIV), "midnight after 10 December in Kyiv");
+  void aCodeWorksTenDaysTheDayOfItsLetterIncluded() {
+    assertEquals(Instant.parse("2026-12-23T22:00:00Z"), Engagement.codeUntil(Instant.parse("2026-12-14T16:05:00Z"), KYIV), "midnight after 23 December in Kyiv");
+  }
+
+  @Test
+  void theLowestPriceIsSaidInTheEuOnly() {
+    assertTrue(Engagement.lowestPriceShown("PL"));
+    assertTrue(Engagement.lowestPriceShown("de"));
+    assertFalse(Engagement.lowestPriceShown("ua"));
+    assertFalse(Engagement.lowestPriceShown("us"));
+    assertFalse(Engagement.lowestPriceShown(null));
   }
 }

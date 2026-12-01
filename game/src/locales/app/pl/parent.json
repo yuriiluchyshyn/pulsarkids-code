@@ -260,6 +260,33 @@
     "signIn": "Zaloguj się",
     "back": "Do panelu rodzica",
     "loading": "Ładowanie…",
+    "answer": {
+      "title": "Państwa odpowiedź",
+      "ask_day_3": "Co przeszkodziło zacząć?",
+      "ask_day_14": "Co jest dla Państwa najważniejsze?",
+      "more": "Proszę napisać więcej (opcjonalnie)",
+      "send": "Wyślij",
+      "done": "Dziękujemy! Czytamy każdą odpowiedź.",
+      "badLink": "Link z listu jest uszkodzony. Proszę napisać na hello@pulsarkids.com.",
+      "failed": "Nie udało się wysłać. Proszę spróbować jeszcze raz.",
+      "pick": "Proszę wybrać odpowiedź",
+      "nextPlay": "Otwórz grę",
+      "nextHelp": "Napisz do nas o logowaniu",
+      "nextGames": "Zobacz gry",
+      "nextStop": "Wyłącz porady i oferty",
+      "stopped": "Gotowe: porady i oferty są wyłączone."
+    },
+    "answers": {
+      "is_no_time": "Nie było czasu",
+      "is_no_sign_in": "Nie udało się zalogować",
+      "is_no_game": "Brak gry dla naszego wieku",
+      "is_not_now": "Na razie nieaktualne",
+      "is_other": "Inne",
+      "is_free_enough": "Darmowy wystarcza",
+      "is_too_expensive": "Za drogo",
+      "is_still_looking": "Jeszcze się rozglądamy",
+      "is_missing": "Czegoś brakuje"
+    },
     "stop": {
       "title": "Zaproszenia",
       "text": "Nie wysyłać więcej wiadomości Pulsar Kids na {email}?",

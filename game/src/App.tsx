@@ -25,6 +25,7 @@ import { VaultPage } from '@/pages/child/VaultPage';
 import { WorldPage } from '@/pages/child/WorldPage';
 import { ParentPage } from '@/pages/parent/ParentPage';
 import { SubscriptionPage } from '@/pages/parent/SubscriptionPage';
+import { MailAnswerPage } from '@/pages/parent/MailAnswerPage';
 import { MailPage } from '@/pages/parent/MailPage';
 import { ChildSelectPage } from '@/pages/auth/ChildSelectPage';
 import { TimeHeader } from '@/components/layout/TimeHeader';
@@ -342,6 +343,8 @@ export function App() {
             <Route path="/printables" element={<ToWorksheets />} />
             {/* «Розсилка»: every letter's «unsubscribe» lands here with its own token, signed in or not. */}
             {getPortal() !== 'kid' && <Route path="/parent/mail" element={<MailPage />} />}
+            {/* The question of a letter: its answer is sent here, with the letter's own token. */}
+            {getPortal() !== 'kid' && <Route path="/parent/mail-answer" element={<MailAnswerPage />} />}
             {/* A partner's old-style link (spec v2.0 §3.2) — the parents' sign-in, its promo code kept. */}
             <Route path="/register" element={<Navigate to={`/parent-login${window.location.search}`} replace />} />
             <Route path="/*" element={<ProtectedApp />} />

@@ -13,27 +13,57 @@
   },
   {
     "name": "engagement-day-zero",
-    "about": "The engagement programme, day 0: what Family opens (mail/service/EngagementService); the subject is given with each letter",
-    "subject": { "uk": "Що дає план «Сімейний» у Pulsar Kids", "en": "What the Family plan gives you in Pulsar Kids", "pl": "Co daje plan Rodzinny w Pulsar Kids" },
-    "variables": ["TITLE", "INTRO", "PLAN", "CHILDREN", "GAMES", "OFFER_BADGE", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
+    "about": "The engagement programme, day 0: how to begin, nothing sold (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Перша гра за 10 хвилин", "en": "Your first game in 10 minutes", "pl": "Pierwsza gra w 10 minut" },
+    "variables": ["PLAN", "BUTTON_URL", "MANAGE_URL"]
   },
   {
-    "name": "engagement-day-one",
-    "about": "The engagement programme, day 1: the personal code, or the campaign (mail/service/EngagementService); the subject is given with each letter",
-    "subject": { "uk": "−20 % на перший рік плану «Сімейний», особисто для вас", "en": "20% off your first year of Family, just for you", "pl": "−20% na pierwszy rok planu Rodzinnego, specjalnie dla Państwa" },
-    "variables": ["TITLE", "CODE_LABEL", "CODE", "CODE_LINE", "CODE_NOTE", "CHILDREN", "GAMES", "OFFER_BADGE", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
+    "name": "engagement-day-one-played",
+    "about": "The engagement programme, day 1, the family plays: what happens after a mistake (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Що стається після помилки", "en": "What happens after a mistake", "pl": "Co się dzieje po błędzie" },
+    "variables": ["INTRO", "BUTTON_URL", "MANAGE_URL"]
   },
   {
-    "name": "engagement-day-three",
-    "about": "The engagement programme, day 3: how the game keeps a child curious, the code's reminder (mail/service/EngagementService); the subject is given with each letter",
-    "subject": { "uk": "Чому в Pulsar Kids помилка стає підказкою", "en": "Why a mistake becomes a hint in Pulsar Kids", "pl": "Dlaczego w Pulsar Kids błąd staje się podpowiedzią" },
-    "variables": ["TITLE", "OFFER_BADGE", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
+    "name": "engagement-day-one-new",
+    "about": "The engagement programme, day 1, not begun: three steps to the first level (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Один рівень сьогодні ввечері?", "en": "One level this evening?", "pl": "Jeden poziom dziś wieczorem?" },
+    "variables": ["BUTTON_URL", "MANAGE_URL"]
   },
   {
-    "name": "engagement-day-seven",
-    "about": "The engagement programme, day 7: the Free plan stays, what Family adds; the last letter (mail/service/EngagementService); the subject is given with each letter",
-    "subject": { "uk": "Pulsar Kids: ваш план і що далі", "en": "Pulsar Kids: your plan and what’s next", "pl": "Pulsar Kids: Państwa plan i co dalej" },
-    "variables": ["TITLE", "INTRO", "PLAN", "CHILDREN", "OFFER_BADGE", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
+    "name": "engagement-day-three-played",
+    "about": "The engagement programme, day 3, the family plays: what Family adds (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Скільки грати, вирішуєте ви", "en": "You decide how long they play", "pl": "O czasie gry decydują Państwo" },
+    "variables": ["INTRO", "GAMES", "CHILDREN", "BUTTON_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-three-new",
+    "about": "The engagement programme, day 3, not begun: the question what got in the way (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Що завадило почати?", "en": "What got in the way?", "pl": "Co przeszkodziło zacząć?" },
+    "variables": ["ASK", "ANSWER_NO_TIME", "ANSWER_NO_SIGN_IN", "ANSWER_NO_GAME", "ANSWER_NOT_NOW", "ANSWER_OTHER", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-seven-played",
+    "about": "The engagement programme, day 7, the family plays: the year and the month of Family (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Дві пропозиції на план «Сімейний»", "en": "Two offers on the Family plan", "pl": "Plan Rodzinny: oferta dla Państwa" },
+    "variables": ["INTRO", "YEAR_TITLE", "YEAR_PRICE", "YEAR_LOWEST", "YEAR_THEN", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_LOWEST", "MONTH_THEN", "MONTH_URL", "NOTE", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-seven-new",
+    "about": "The engagement programme, day 7, not begun: the free days, the year and the month (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "План «Сімейний» для вашої родини", "en": "The Family plan for your family", "pl": "Plan Rodzinny dla Państwa rodziny" },
+    "variables": ["INTRO", "YEAR_TITLE", "YEAR_PRICE", "YEAR_LOWEST", "YEAR_THEN", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_LOWEST", "MONTH_THEN", "MONTH_URL", "NOTE", "PLAY_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-fourteen-played",
+    "about": "The engagement programme, day 14, the family plays: the reminder and the question, the last letter (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Що далі з Pulsar Kids", "en": "What’s next with Pulsar Kids", "pl": "Co dalej z Pulsar Kids" },
+    "variables": ["YEAR_TITLE", "YEAR_PRICE", "YEAR_LOWEST", "YEAR_THEN", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_LOWEST", "MONTH_THEN", "MONTH_URL", "NOTE", "ASK", "ANSWER_FREE_ENOUGH", "ANSWER_TOO_EXPENSIVE", "ANSWER_STILL_LOOKING", "ANSWER_MISSING", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-fourteen-new",
+    "about": "The engagement programme, day 14, not begun: the account stays, the offer, the last letter (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Ваш акаунт чекає на вас", "en": "Your account is waiting for you", "pl": "Konto czeka na Państwa" },
+    "variables": ["PLAN", "BUTTON_URL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_LOWEST", "YEAR_THEN", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_LOWEST", "MONTH_THEN", "MONTH_URL", "NOTE", "MANAGE_URL"]
   },
   {
     "name": "locked-games",

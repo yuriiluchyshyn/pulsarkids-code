@@ -16,11 +16,12 @@ public enum MailKind implements Wire {
   OFFERS,
   /** Closed games a child keeps touching (`blurred_game_emails`). */
   LOCKED_GAMES,
-  /** The engagement programme's four letters (`EngagementStep`); they answer to `offer_emails`. */
+  /** The engagement programme's five letters (`EngagementStep`); they answer to `offer_emails`. */
   ENGAGEMENT_0,
   ENGAGEMENT_1,
   ENGAGEMENT_3,
   ENGAGEMENT_7,
+  ENGAGEMENT_14,
   PREVIEW,
   FEEDBACK,
   REPLY,

@@ -33,8 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
  *
  *   GET  /api/admin/mailings                                        → { mailings: [{ id, subscribed, total, enabled, soon }] }
  *   GET  /api/admin/mailings?id=digest&who=&subscribed=&page=1      → { rows, total, page, pageSize }
- *   GET  /api/admin/engagement                                      → { enabled, since }   the programme for everyone
- *   PUT  /api/admin/engagement { enabled }                          → the same
+ *   GET  /api/admin/engagement                                      → { enabled, since, euDiscounts }   the programme for everyone
+ *   PUT  /api/admin/engagement { enabled?, euDiscounts? }                          → the same
  *   GET  /api/admin/engagement?parentId=7                           → the account's timeline
  *   POST /api/admin/engagement { parentId, action, step? }          → the timeline after it; 409 `engagement_blocked`, 502 `mail_failed`
  */
@@ -56,7 +56,7 @@ public class AdminMailingsController extends ApiController {
   }
 
   private static Map<String, Object> view(Engagement.Programme programme) {
-    return Json.map(Fields.ENABLED, programme.on(), MailFields.SINCE, Json.iso(programme.since()));
+    return Json.map(Fields.ENABLED, programme.on(), MailFields.SINCE, Json.iso(programme.since()), MailFields.EU_DISCOUNTS, programme.euDiscounts());
   }
 
   @GetMapping(MailRoutes.ADMIN_ENGAGEMENT)
@@ -69,8 +69,11 @@ public class AdminMailingsController extends ApiController {
   public ResponseEntity<Object> switchTo(@RequestBody(required = false) JsonNode body) {
     Requests.requireAdmin(request);
     JsonNode on = Json.at(body, Fields.ENABLED);
-    if (!on.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
-    return ok(view(engagement.switchTo(on.booleanValue(), Instant.now())));
+    JsonNode eu = Json.at(body, MailFields.EU_DISCOUNTS);
+    if (!on.isBoolean() && !eu.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
+    if (eu.isBoolean()) engagement.discountsInEu(eu.booleanValue());
+    if (on.isBoolean()) engagement.switchTo(on.booleanValue(), Instant.now());
+    return ok(view(engagement.programme()));
   }
 
   @PostMapping(MailRoutes.ADMIN_ENGAGEMENT)

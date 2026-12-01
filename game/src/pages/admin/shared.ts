@@ -13,6 +13,8 @@ const ERRORS: Record<string, string> = {
   tts_unreachable: 'Не вдалося з’єднатися з Google.',
   no_key: 'Ключ не збережено.',
   mail_failed: 'Лист не надіслано.',
+  templates_not_configured: 'Сервер не має ключа Resend з повним доступом: додайте RESEND_ADMIN_KEY в api.env і застосуйте змінні (scripts/deploy.sh prod env).',
+  templates_unreachable: 'Resend зараз не віддає шаблони — спробуй ще раз за хвилину.',
   no_reply_address: 'Автор не залишив пошти.',
   invalid_reply: 'Напиши відповідь (до 4000 знаків).',
   not_found: 'Цього звернення вже немає.',

@@ -11,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 public interface MailEntryRepository extends JpaRepository<MailEntry, Long>, JpaSpecificationExecutor<MailEntry> {
   List<MailEntry> findByParentIdAndKindInOrderByCreatedAtAsc(Integer parentId, Collection<String> kinds);
 
+  List<MailEntry> findByKindAndStatus(String kind, String status);
+
   List<MailEntry> findByParentIdAndDirectionOrderByCreatedAtAsc(Integer parentId, String direction);
 
   /** When each account's last letter of these kinds went: [parent id, moment]. */

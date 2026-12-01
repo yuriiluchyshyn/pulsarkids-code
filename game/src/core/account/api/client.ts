@@ -1222,6 +1222,13 @@ export const mailApi = {
   stop(address: string, signature: string) {
     return request<{ stopped: boolean }>(`/api/mail/unsubscribe?e=${encodeURIComponent(address)}&s=${encodeURIComponent(signature)}`, { method: 'POST', body: {} });
   },
+  /** What the family answered to a letter's question before; null — nothing. */
+  answered(link: string, letter: AskingLetter) {
+    return request<{ given: { answer: MailAnswer; comment: string | null } | null }>(`/api/mail/answer?t=${encodeURIComponent(link)}&letter=${letter}`, {});
+  },
+  answer(link: string, letter: AskingLetter, answer: MailAnswer, comment: string) {
+    return request<{ ok: boolean }>(`/api/mail/answer?t=${encodeURIComponent(link)}`, { method: 'POST', body: { letter, answer, comment } });
+  },
   /** The browser's time zone, told once a session (the digest comes on Friday evening where the parent is). */
   tellTimeZone(token: string, timeZone: string) {
     return request<{ timeZone: string | null }>('/api/mail/subscriptions', { method: 'PUT', body: { timeZone }, token });
@@ -1229,7 +1236,7 @@ export const mailApi = {
 };
 
 export type MailKind =
-  | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'locked_games' | 'offers' | 'marketing' | 'referral'
+  | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'engagement_14' | 'locked_games' | 'offers' | 'marketing' | 'referral'
   | 'withdrawal' | 'inactive' | 'notice' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
 export type MailStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'received';
 
@@ -1309,7 +1316,7 @@ export interface MailingPage {
   pageSize: number;
 }
 
-export type EngagementStep = 'day_0' | 'day_1' | 'day_3' | 'day_7';
+export type EngagementStep = 'day_0' | 'day_1' | 'day_3' | 'day_7' | 'day_14';
 /** A letter's template as Resend keeps it (`GET /api/admin/mail-templates`); kind and language come from its alias. */
 export interface MailTemplate {
   id: string;
@@ -1339,7 +1346,40 @@ export interface Timeline {
   letters: { id: number; kind: MailKind; step: EngagementStep | null; subject: string; status: MailStatus; error: string | null; createdAt: string }[];
   planned: { step: EngagementStep; at: string }[];
   block: MailBlock | null;
-  code: { code: string; until: string | null; active: boolean } | null;
+  codes: { period: 'month' | 'year'; code: string; until: string | null; active: boolean }[];
+}
+
+/** The programme for everyone: on or off, and whether its letters offer discounts in the EU. */
+export interface EngagementProgramme {
+  enabled: boolean;
+  since: string | null;
+  euDiscounts: boolean;
+}
+
+/** The letters that ask a question, and its answers. */
+export const MAIL_ANSWERS = {
+  day_3: ['no_time', 'no_sign_in', 'no_game', 'not_now', 'other'],
+  day_14: ['free_enough', 'too_expensive', 'still_looking', 'missing'],
+} as const;
+export type AskingLetter = keyof typeof MAIL_ANSWERS;
+export type MailAnswer = (typeof MAIL_ANSWERS)[AskingLetter][number];
+
+export interface MailAnswersPage {
+  letters: { letter: AskingLetter; sent: number; answered: number; counts: Partial<Record<MailAnswer, number>> }[];
+  countries: string[];
+  rows: { parentId: number; email: string; lang: string; country: string | null; letter: AskingLetter; answer: MailAnswer; comment: string | null; at: string }[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface MailAnswersFilter {
+  letter: string;
+  lang: string;
+  country: string;
+  from: string;
+  to: string;
+  page: number;
 }
 
 export interface MailLetter {
@@ -1466,10 +1506,16 @@ export const adminMailApi = {
     return request<MailingPage>(`/api/admin/mailings?${query}`, { adminKey });
   },
   engagement(adminKey: string) {
-    return request<{ enabled: boolean; since: string | null }>('/api/admin/engagement', { adminKey });
+    return request<EngagementProgramme>('/api/admin/engagement', { adminKey });
   },
-  setEngagement(adminKey: string, enabled: boolean) {
-    return request<{ enabled: boolean; since: string | null }>('/api/admin/engagement', { method: 'PUT', adminKey, body: { enabled } });
+  setEngagement(adminKey: string, change: { enabled?: boolean; euDiscounts?: boolean }) {
+    return request<EngagementProgramme>('/api/admin/engagement', { method: 'PUT', adminKey, body: change });
+  },
+  /** What families answered to the questions of the letters. */
+  answers(adminKey: string, filter: MailAnswersFilter) {
+    const query = new URLSearchParams({ page: String(filter.page) });
+    for (const name of ['letter', 'lang', 'country', 'from', 'to'] as const) if (filter[name]) query.set(name, filter[name]);
+    return request<MailAnswersPage>(`/api/admin/mail-answers?${query}`, { adminKey });
   },
   timeline(adminKey: string, parentId: number) {
     return request<Timeline>(`/api/admin/engagement?parentId=${parentId}`, { adminKey });

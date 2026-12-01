@@ -109,3 +109,78 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* The question of a letter: the answers one under another, then a field and «send». */
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.answers legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 14px;
+  border: 2px solid color-mix(in srgb, var(--primary) 25%, transparent);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.answerOn {
+  border-color: var(--primary);
+}
+
+.answer input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+}
+
+.comment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.comment textarea {
+  padding: 12px;
+  border: 2px solid color-mix(in srgb, var(--primary) 25%, transparent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.wait {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  border: 2.5px solid color-mix(in srgb, var(--primary-ink) 35%, transparent);
+  border-top-color: var(--primary-ink);
+  border-radius: 50%;
+  animation: mail-spin 0.8s linear infinite;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

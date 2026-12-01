@@ -6,6 +6,8 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-01 17:32 | `3e704f480198` | змінено 7: `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/promo-codes.md`, `specs/README.md`, `specs/features/admin-mail-templates.feature` та ще 2 | ✓ 2026-12-01 17:40 |
+| 2026-12-01 15:40 | `645d64cd38be` | змінено 3: `architecture/emails.md`, `architecture/mail-templates.md`, `test-cases/parents/engagement-letters.md` | ✓ 2026-12-01 15:43 |
 | 2026-12-01 14:27 | `00980b3bc3ee` | змінено 18: `architecture/README.md`, `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/modules.md`, `architecture/api-code-implementation/billing.md` та ще 13 | ✓ 2026-12-01 14:30 |
 | 2026-12-01 13:38 | `688b209db64c` | +2: `architecture/mail-templates.md`, `specs/features/admin-mail-templates.feature`; змінено 4: `architecture/README.md`, `architecture/emails.md`, `architecture/code-guide/admin-area.md`, `test-cases/parents/engagement-letters.md` | ✓ 2026-12-01 13:41 |
 | 2026-12-01 01:27 | `35673eb7e88d` | +4: `specs/features/child-pin.feature`, `specs/features/inactive-accounts.feature`, `specs/features/legal-notices.feature`, `legal/how-to-adopt.md`; змінено 12: `architecture/backups.md`, `architecture/emails.md`, `architecture/api-code-implementation/billing.md`, `architecture/code-guide/sync-and-auth.md`, `architecture/code-guide/workspace-commands-hosting.md` та ще 7 | ✓ 2026-12-01 01:32 |

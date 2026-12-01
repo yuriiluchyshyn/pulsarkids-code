@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { adminMailApi, type EngagementAction, type EngagementStep, type Timeline } from '@/core/account/api/client';
 import { Spinner } from '@/components/ui/Spinner';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
@@ -8,7 +8,7 @@ import styles from './Admin.module.css';
 import detail from './AccountDetail.module.css';
 import mail from './Mail.module.css';
 
-const STEPS: Record<EngagementStep, string> = { day_0: 'день 0', day_1: 'день 1', day_3: 'день 3', day_7: 'день 7' };
+const STEPS: Record<EngagementStep, string> = { day_0: 'день 0', day_1: 'день 1', day_3: 'день 3', day_7: 'день 7', day_14: 'день 14' };
 
 /** Every letter of an account — sent, refused, planned — and the owner's buttons of the engagement programme. */
 export function EngagementTimeline({ adminKey, parentId }: { adminKey: string; parentId: number }) {
@@ -48,7 +48,7 @@ export function EngagementTimeline({ adminKey, parentId }: { adminKey: string; p
   return (
     <section className={`${detail.card} ${detail.wide}`}>
       <h3 className={detail.title}>
-        <TitleWithInfo label="Листи" info="Усі листи акаунта. Програма залучення: чотири вечірні листи родині на Безкоштовному плані. Час — за часовим поясом родини.">
+        <TitleWithInfo label="Листи" info="Усі листи акаунта. Програма залучення: п’ять листів родині на Безкоштовному плані: дні 0, 1, 3, 7, 14. Текст залежить від того, чи грала родина. Час — за часовим поясом родини.">
           Листи
         </TitleWithInfo>
       </h3>
@@ -64,15 +64,15 @@ export function EngagementTimeline({ adminKey, parentId }: { adminKey: string; p
             <dd>{consent}</dd>
             <dt>Часовий пояс</dt>
             <dd>{line.timeZone}</dd>
-            {line.code && (
-              <>
-                <dt>Особистий код</dt>
+            {line.codes.map((one) => (
+              <Fragment key={one.period}>
+                <dt>{one.period === 'year' ? 'Код на рік' : 'Код на місяць'}</dt>
                 <dd>
-                  {line.code.code} · {line.code.active ? 'діє' : 'не діє'}
-                  {line.code.until ? ` · до ${when(line.code.until)}` : ''}
+                  {one.code} · {one.active ? 'діє' : 'не діє'}
+                  {one.until ? ` · до ${when(one.until)}` : ''}
                 </dd>
-              </>
-            )}
+              </Fragment>
+            ))}
           </dl>
           <ol className={mail.line}>
             {line.letters.length === 0 && line.planned.length === 0 && <li className={mail.item}>Листів ще не було.</li>}

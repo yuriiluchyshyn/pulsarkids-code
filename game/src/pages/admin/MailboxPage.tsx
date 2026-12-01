@@ -4,6 +4,7 @@ import { adminMailApi, type MailLetter, type MailLogPage } from '@/core/account/
 import { Spinner } from '@/components/ui/Spinner';
 import { MAIL_KIND } from './mailKinds';
 import { MailTemplatesPage } from './MailTemplatesPage';
+import { MailAnswersPage } from './MailAnswersPage';
 import { MailingsPage } from './MailingsPage';
 import { NoticesPage } from './NoticesPage';
 import { Pages } from './Pages';
@@ -109,7 +110,7 @@ function Letters({ adminKey }: { adminKey: string }) {
   const who = query.get('who') ?? '';
   const page = Number(query.get('page')) || 1;
   const [shown, setShown] = useState<MailLogPage | null>(null);
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(query.get('open'));
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
@@ -227,6 +228,7 @@ export function MailboxPage({ adminKey }: { adminKey: string }) {
   return (
     <Routes>
       <Route index element={<Letters adminKey={adminKey} />} />
+      <Route path="answers" element={<MailAnswersPage adminKey={adminKey} />} />
       <Route path="mailings" element={<MailingsPage adminKey={adminKey} />} />
       <Route path="notices" element={<NoticesPage adminKey={adminKey} />} />
       <Route path="outbox" element={<MailOutboxPage adminKey={adminKey} />} />

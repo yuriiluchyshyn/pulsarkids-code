@@ -28,13 +28,13 @@
 - **Оплата** сама підставляє партнерський код, якщо посилання не несе свого `?offer=`.
 - Код, якого Stripe не має, або вичерпаний чи вимкнений, ніколи не заважає зареєструватися.
 
-## Особистий код із листа залучення
+## Особисті коди з листів залучення
 
-`PK-XXXXXX`, −20 % на перший рік Сімейного. Робить сам сервер (`service/EngagementPerksService`) на тій стороні Stripe, якою йде оплата, і в live теж — виняток із правила «лише через `stripe-promote`» (власник, 2026-11-30). Купон `ENGAGEMENT_YEAR_20` (`once`) переноситься звичайним шляхом. У коді: `customer` — лише ця родина, `max_redemptions = 1`, `expires_at` — кінець дня 3, metadata `engagement_period = year`. Мітки `app` немає навмисно: `stripe-promote.mjs` такі коди не переносить.
+`PK-XXXXXX`, два на родину: −30 % на перший рік і −40 % на перший місяць Сімейного (дні 7 і 14). Роблять їх листи, сам сервер (`service/EngagementPerksService`) на тій стороні Stripe, якою йде оплата, і в live теж — виняток із правила «лише через `stripe-promote`» (власник, 2026-11-30). Купони `ENGAGEMENT_YEAR_30` (`once`) і `ENGAGEMENT_MONTH_40` (`repeating`, 1 міс.) переносяться звичайним шляхом; `ENGAGEMENT_YEAR_20` більше не береться. У коді: `customer` — лише ця родина, `max_redemptions = 1`, `expires_at` — кінець десятого дня, metadata `engagement_period = year | month`. Мітки `app` немає навмисно: `stripe-promote.mjs` такі коди не переносить.
 
-- Посилання з листа: `/parent-login?plan=family&period=year&offer=PK-…` (механізм `?offer=`).
-- «Маєте промокод?» на екрані оплати (`CheckoutStep`): `POST /api/billing/promo { code, period }`; код починає нову сесію оплати. Відмови: `promo_not_found`, `promo_expired`, `promo_other_account`, `promo_campaign`, `promo_year_only` — ті самі перевірки сервер робить і в `POST /api/billing/checkout`.
-- Місячний Сімейний лишається зі своєю знижкою −30 % на перший місяць без коду.
+- Кнопка листа: `/parent-login?plan=family&period=year|month&offer=PK-…` (механізм `?offer=`), код уже застосовано.
+- «Маєте промокод?» на екрані оплати (`CheckoutStep`): `POST /api/billing/promo { code, period }`; код починає нову сесію оплати. Відмови: `promo_not_found`, `promo_expired`, `promo_other_account`, `promo_campaign`, `promo_year_only`, `promo_month_only` — ті самі перевірки сервер робить і в `POST /api/billing/checkout`.
+- На сайті місячний Сімейний лишається зі своєю знижкою −30 % на перший місяць без коду; код із листа її замінює.
 
 ## Хто з чим прийшов
 

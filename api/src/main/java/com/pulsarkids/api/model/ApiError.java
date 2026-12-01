@@ -72,11 +72,12 @@ public enum ApiError {
   STRIPE_MODE_NOT_READY(409, "stripe_mode_not_ready"),
   INVALID_OFFER(400, "invalid_offer"),
   INVALID_PROMO(400, "invalid_promo"),
-  /** A personal code (the engagement letter): over, another family's, not with a campaign, the year only. */
+  /** A personal code (the engagement letter): over, another family's, not with a campaign, the other period's. */
   PROMO_EXPIRED(400, "promo_expired"),
   PROMO_OTHER_ACCOUNT(400, "promo_other_account"),
   PROMO_CAMPAIGN(400, "promo_campaign"),
   PROMO_YEAR_ONLY(400, "promo_year_only"),
+  PROMO_MONTH_ONLY(400, "promo_month_only"),
   /** The engagement programme cannot be begun for this account (`EngagementBlock`). */
   ENGAGEMENT_BLOCKED(409, "engagement_blocked"),
   NOTICE_TOO_LATE(400, "notice_too_late"),

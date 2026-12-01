@@ -1,95 +1,23 @@
 {
-  "about": "Програма залучення, день 0: що відкриває план «Сімейний». Надсилає EngagementService родині на Безкоштовному.",
-  "hints": {
-    "TITLE": "Заголовок листа (= тема)",
-    "INTRO": "Вступ: скільки завдань діти вже виконали, або порада пройти перший рівень разом",
-    "PLAN": "Що є зараз: хвилини й відкриті ігри Безкоштовного плану",
-    "CHILDREN": "Рядок про профілі дітей у Сімейному (число в правильній формі)",
-    "GAMES": "Рядок про всі ігри Сімейного (число в правильній формі)",
-    "OFFER_BADGE": "Жовта бірка пропозиції: пробний період, знижка на місяць або акція",
-    "OFFER": "Текст пропозиції",
-    "BUTTON": "Напис на кнопці",
-    "BUTTON_URL": "Куди веде кнопка: вхід батьків з обраним Сімейним",
-    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
-  },
+  "about": "Програма залучення, день 0: як почати; без продажу. Надсилає EngagementService родині на Безкоштовному.",
+  "hints": {},
   "examples": [
     {
-      "id": "new",
-      "name": "Ще не грали",
+      "id": "main",
+      "name": "Звичайний стан",
       "values": {
         "all": {
-          "BUTTON_URL": "https://pulsarkids.com/parents/parent-login?plan=family&utm_source=email&utm_medium=engagement&utm_campaign=day_0",
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_0",
           "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
         },
         "uk": {
-          "TITLE": "Що дає план «Сімейний» у Pulsar Kids",
-          "INTRO": "Коли матимете 10 вільних хвилин увечері, спробуйте пройти перший рівень разом із дитиною.",
-          "PLAN": "Зараз у вас план «Безкоштовний»: 15 хв гри на день і 22 відкриті гри.",
-          "CHILDREN": "До 3 дитячих профілів",
-          "GAMES": "Усі 42 гри",
-          "OFFER_BADGE": "7 днів безкоштовно · −30 % на перший місяць",
-          "OFFER": "Почніть із 7 днів безкоштовного пробного періоду. Перший місяць зі знижкою −30 %, без коду.",
-          "BUTTON": "Спробувати план «Сімейний»"
+          "PLAN": "У плані «Безкоштовний» у вас 22 гри і 15 хв на день."
         },
         "en": {
-          "TITLE": "What the Family plan gives you in Pulsar Kids",
-          "INTRO": "When you have ten free minutes in the evening, try the first level together with your child.",
-          "PLAN": "You are on the Free plan: 15 minutes of play a day and 22 open games.",
-          "CHILDREN": "Up to 3 child profiles",
-          "GAMES": "All 42 games",
-          "OFFER_BADGE": "7 days free · 30% off the first month",
-          "OFFER": "Start with a free 7-day trial. The first month is 30% off, no code needed.",
-          "BUTTON": "Try the Family plan"
+          "PLAN": "On the Free plan you have 22 games and 15 minutes of play a day."
         },
         "pl": {
-          "TITLE": "Co daje plan Rodzinny w Pulsar Kids",
-          "INTRO": "Gdy znajdą Państwo wieczorem dziesięć minut, warto przejść pierwszy poziom razem z dzieckiem.",
-          "PLAN": "Mają Państwo plan Darmowy: 15 min gry dziennie i 22 dostępne gry.",
-          "CHILDREN": "Do 3 profili dzieci",
-          "GAMES": "Wszystkie 42 gry",
-          "OFFER_BADGE": "7 dni za darmo · −30% za pierwszy miesiąc",
-          "OFFER": "Na początek 7 dni bezpłatnego okresu próbnego. Pierwszy miesiąc taniej o 30%, bez kodu.",
-          "BUTTON": "Wypróbuj plan Rodzinny"
-        }
-      }
-    },
-    {
-      "id": "playing",
-      "name": "Уже грають",
-      "values": {
-        "all": {
-          "BUTTON_URL": "https://pulsarkids.com/parents/parent-login?plan=family&utm_source=email&utm_medium=engagement&utm_campaign=day_0",
-          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
-        },
-        "uk": {
-          "TITLE": "Що дає план «Сімейний» у Pulsar Kids",
-          "INTRO": "Ваші діти вже виконали завдань: 37. Чудовий початок!",
-          "PLAN": "Зараз у вас план «Безкоштовний»: 15 хв гри на день і 21 відкрита гра.",
-          "CHILDREN": "До 3 дитячих профілів",
-          "GAMES": "Усі 45 ігор",
-          "OFFER_BADGE": "Акція на план «Сімейний»",
-          "OFFER": "Зараз на план «Сімейний» діє акція, умови ви побачите перед оплатою.",
-          "BUTTON": "Спробувати план «Сімейний»"
-        },
-        "en": {
-          "TITLE": "What the Family plan gives you in Pulsar Kids",
-          "INTRO": "Tasks your children have completed so far: 37. A great start!",
-          "PLAN": "You are on the Free plan: 15 minutes of play a day and 21 open games.",
-          "CHILDREN": "Up to 3 child profiles",
-          "GAMES": "All 45 games",
-          "OFFER_BADGE": "Special offer on Family",
-          "OFFER": "There is a special offer on Family right now; you will see it before you pay.",
-          "BUTTON": "Try the Family plan"
-        },
-        "pl": {
-          "TITLE": "Co daje plan Rodzinny w Pulsar Kids",
-          "INTRO": "Zadania wykonane dotąd przez Państwa dzieci: 37. Świetny początek!",
-          "PLAN": "Mają Państwo plan Darmowy: 15 min gry dziennie i 21 dostępnych gier.",
-          "CHILDREN": "Do 3 profili dzieci",
-          "GAMES": "Wszystkie 45 gier",
-          "OFFER_BADGE": "Promocja na plan Rodzinny",
-          "OFFER": "Na plan Rodzinny trwa teraz promocja, warunki zobaczą Państwo przed płatnością.",
-          "BUTTON": "Wypróbuj plan Rodzinny"
+          "PLAN": "W planie Darmowym mają Państwo: 22 gry i 15 min gry dziennie."
         }
       }
     }
