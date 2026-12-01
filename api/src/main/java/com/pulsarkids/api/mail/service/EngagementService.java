@@ -152,7 +152,7 @@ public class EngagementService {
   // The letter
   // ---------------------------------------------------------------------------
 
-  /** The variables of the letters' templates; each template takes only its own (`templates/resend/templates.json`). */
+  /** The variables of the letters' templates; each template takes only its own (`pulsar-kids-mail-templates/resend/templates.json`). */
   private static final String TITLE = "TITLE";
   private static final String INTRO = "INTRO";
   private static final String PLAN = "PLAN";
@@ -182,7 +182,7 @@ public class EngagementService {
     }
   }
 
-  /** The template of a step's letter in Resend, without its language (`templates/resend/<name>.<lang>.html`). */
+  /** The template of a step's letter in Resend, without its language (`pulsar-kids-mail-templates/resend/<name>.<lang>.html`). */
   private static String templateOf(EngagementStep step) {
     return switch (step) {
       case DAY_0 -> "engagement-day-zero-";

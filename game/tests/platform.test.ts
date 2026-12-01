@@ -52,7 +52,7 @@ function files(dir: string, ext: RegExp): string[] {
 
 const styles = files(SRC, /\.css$/).map((path) => ({ path: path.slice(SRC.length + 1), text: readFileSync(path, 'utf8') }));
 const code = files(SRC, /\.tsx?$/).map((path) => ({ path: path.slice(SRC.length + 1), text: readFileSync(path, 'utf8') }));
-const brand = readFileSync(new URL('../../packages/brand/night-sky.css', import.meta.url), 'utf8');
+const brand = readFileSync(new URL('../../pulsar-kids-ui/src/styles/night-sky.css', import.meta.url), 'utf8');
 
 test('a stylesheet uses only custom properties that someone sets', () => {
   // `--bg2` for `--bg-2` once left the play-time bar with no background at all.

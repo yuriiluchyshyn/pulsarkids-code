@@ -3,6 +3,7 @@
  * they come in: the public site, the game's sign-in pages, the Solar System.
  * Kept once, so the way in looks like one place. Each side names its own
  * tokens after these (`--ink: var(--pulsar-ink)`) and styles itself.
+ * The same values for code are `PULSAR` in `../colors.ts` (a test keeps them equal).
  */
 :root {
   --pulsar-ink: #e8ecff;
@@ -11,4 +12,6 @@
   --pulsar-brand-light: #a79bff;
   --pulsar-accent: #35d6e8;
   --pulsar-sun: #fde047;
+  --pulsar-sky-1: #1e0a45;
+  --pulsar-sky-2: #4c1d95;
 }

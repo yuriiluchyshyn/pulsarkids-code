@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { PLANETS, loaderLabel, type SpaceLoaderSize } from '@pulsar/brand/space-loader';
-import '@pulsar/brand/space-loader.css';
+import { PLANETS, loaderLabel, type SpaceLoaderSize } from '@pulsar/ui/space-loader';
+import '@pulsar/ui/space-loader.css';
 import styles from './SpaceLoader.module.css';
 
 /**
  * The loading scene: the Solar System of the site's front page — the Sun and
- * eight planets, the nearer the faster (`@pulsar/brand/space-loader`, shared
+ * eight planets, the nearer the faster (`@pulsar/ui/space-loader`, shared
  * with the site). Every wait shows it: `big` while the game starts (`index.html`
  * shows the same scene before the app boots, so there is no flash from one to
  * the other), `small` inside a page or a window (the plans, the payment, a sum

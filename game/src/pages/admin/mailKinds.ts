@@ -42,7 +42,7 @@ export const MAIL_BLOCK: Record<MailBlock, string> = {
   done: 'усі листи надіслано',
 };
 
-/** The kinds of the letters' templates in Resend (the alias without its language, `templates/resend/templates.json`). */
+/** The kinds of the letters' templates in Resend (the alias without its language, `pulsar-kids-mail-templates/resend/templates.json`). */
 export const TEMPLATE_KIND: Record<string, string> = {
   'engagement-day-zero': 'Залучення · день 0',
   'engagement-day-one': 'Залучення · день 1',

@@ -2,7 +2,7 @@
  * The drawn icons of the main page's cards («Для чого Pulsar Kids», «Кабінет батьків») in place of emoji, which
  * look different on every phone and do not wear the night sky's colours.
  *
- * **They are never planets.** A planet stands for a galaxy of games (`@pulsar/brand/galaxies`), so it is drawn only
+ * **They are never planets.** A planet stands for a galaxy of games (`@pulsar/ui/galaxies`), so it is drawn only
  * where there are games (the galaxies' cards, the hub). These cards tell what the product does for a child and for a
  * parent, so each is a plain picture of what the card says (a bulb, a speaker, steps, a shield, a gear…), drawn in the
  * night sky's way — stars in it, on a soft glow of its colour, with the mark's four-pointed star beside it, so the set still reads

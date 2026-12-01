@@ -2,10 +2,12 @@
   "name": "pulsar-kids",
   "private": true,
   "version": "0.1.0",
-  "description": "Pulsar Kids — the public site (website/), the game (game/) and what they share (packages/); the API is api/ (Java, Maven)",
+  "description": "Pulsar Kids — the public site (website/), the game (game/), the look they share (pulsar-kids-ui/), the letters' templates (pulsar-kids-mail-templates/) and the code they share (packages/); the API is api/ (Java, Maven)",
   "workspaces": [
     "website",
     "game",
+    "pulsar-kids-ui",
+    "pulsar-kids-mail-templates",
     "packages/*"
   ],
   "engines": {

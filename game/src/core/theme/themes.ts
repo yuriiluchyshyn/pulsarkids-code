@@ -1,3 +1,4 @@
+import { PULSAR } from '@pulsar/ui/colors';
 import type { ThemeId, ThemeSpec } from './theme.types';
 
 /**
@@ -49,13 +50,13 @@ export const THEMES: Record<ThemeId, ThemeSpec> = {
       bg1: '#0b1026',
       bg2: '#2b1a52',
       surface: '#18213f',
-      surfaceInk: '#e8ecff',
-      primary: '#7c6cff',
+      surfaceInk: PULSAR.ink,
+      primary: PULSAR.brand,
       primaryInk: '#ffffff',
-      accent: '#35d6e8',
+      accent: PULSAR.accent,
       accentInk: '#052c33',
-      text: '#e8ecff',
-      textSoft: '#aab2db',
+      text: PULSAR.ink,
+      textSoft: PULSAR.soft,
       ring: '#8b7cff',
     },
   },

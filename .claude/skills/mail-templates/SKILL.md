@@ -1,6 +1,6 @@
 ---
 name: mail-templates
-description: Як у Pulsar Kids створити чи змінити шаблон листа в Resend — HTML трьома мовами в стилі сайту, змінні, тексти в messages*.properties, приклади даних для перегляду в адмінці («Пошта» → «Шаблони»), тести й перенесення в Resend. Використовувати, коли просять «новий лист», «новий шаблон листа», «змінити вигляд листа», «додати змінну в лист», «приклад даних для шаблону», «чому шаблон в адмінці без даних», або перед будь-якою зміною templates/resend/.
+description: Як у Pulsar Kids створити чи змінити шаблон листа в Resend — HTML трьома мовами в стилі сайту, змінні, тексти в messages*.properties, приклади даних для перегляду в адмінці («Пошта» → «Шаблони»), тести й перенесення в Resend. Використовувати, коли просять «новий лист», «новий шаблон листа», «змінити вигляд листа», «додати змінну в лист», «приклад даних для шаблону», «чому шаблон в адмінці без даних», або перед будь-якою зміною pulsar-kids-mail-templates/resend/.
 ---
 
 # Шаблон листа: від ідеї до Resend і перегляду в адмінці
@@ -18,19 +18,19 @@ description: Як у Pulsar Kids створити чи змінити шабло
 
 ## 2. HTML трьома мовами
 
-- `templates/resend/<назва>.uk.html`, `.en.html`, `.pl.html`. Таблиці й inline-стилі, ширина 600, `@media (max-width: 480px)`, кнопка з VML для Outlook. Без SVG, без скриптів, без шрифтів із Google.
+- `pulsar-kids-mail-templates/resend/<назва>.uk.html`, `.en.html`, `.pl.html`. Таблиці й inline-стилі, ширина 600, `@media (max-width: 480px)`, кнопка з VML для Outlook. Без SVG, без скриптів, без шрифтів із Google.
 - Стиль сайту (нічне небо, Baloo 2 / Fredoka, жовта кнопка-«пігулка», іконки сайту) — візьми блоки з `scripts/engagement-templates.mjs`. Схожих листів кілька — генеруй їх цим скриптом або таким самим поруч, а не копіюй HTML руками.
-- Іконка — лише PNG з `https://pulsarkids.com/brand/mail/<id>.png`: потрібна нова — додай id у `ICONS` у `scripts/mail-icons.mjs` (id з `packages/brand/featureIcons.ts`) і запусти `node scripts/mail-icons.mjs`.
+- Іконка — лише PNG з `https://pulsarkids.com/brand/mail/<id>.png`: потрібна нова — додай id у `ICONS` у `scripts/mail-icons.mjs` (id з `pulsar-kids-ui/src/icons/featureIcons.ts`) і запусти `node scripts/mail-icons.mjs`.
 - Підвал: чому прийшов лист + `{{{MANAGE_URL}}}` «Керувати листами або відписатися» (для розсилок), адреса компанії й `hello@pulsarkids.com`.
 - Правила бренду: без тиску, страху й вигаданих доказів, без «безліміт», «необмежено», «безкоштовно назавжди»; ціну числом — лише з продукту (скіл `pulsar-sales-funnel`).
 
 ## 3. Зареєструвати шаблон
 
-`templates/resend/templates.json` — новий об'єкт: `name`, `about` (англійською: що за лист і хто його шле), `subject` трьома мовами, `variables` — точний список змінних HTML.
+`pulsar-kids-mail-templates/resend/templates.json` — новий об'єкт: `name`, `about` (англійською: що за лист і хто його шле), `subject` трьома мовами, `variables` — точний список змінних HTML.
 
 ## 4. Приклади даних для адмінки
 
-`templates/resend/mocks/<назва>.json` — без нього тест не пройде:
+`pulsar-kids-mail-templates/resend/mocks/<назва>.json` — без нього тест не пройде:
 
 ```json
 {

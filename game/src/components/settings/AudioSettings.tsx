@@ -1,4 +1,4 @@
-import type { FeatureIconId } from '@pulsar/brand/feature-icons';
+import type { FeatureIconId } from '@pulsar/ui/feature-icons';
 import { useT } from '@/core/translator';
 import { IconTitle } from '@/components/ui/IconTitle';
 import { TitleWithInfo } from '@/components/ui/InfoTip';

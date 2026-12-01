@@ -1,7 +1,7 @@
-import { PARENTS } from '@pulsar/brand/icons';
+import { PARENTS } from '@pulsar/ui/icons';
 
 /**
- * «Parents» — a grown-up and a child with a little heart (`@pulsar/brand/icons`,
+ * «Parents» — a grown-up and a child with a little heart (`@pulsar/ui/icons`,
  * the same on the site), in place of 👨‍👩‍👧. The two are the colour of the text;
  * the heart is the theme's accent. Sized by the font: `1em`.
  */

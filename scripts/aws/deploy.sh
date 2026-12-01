@@ -29,7 +29,7 @@
 #   deploy.sh prod infra   # Terraform (infra/: AWS, GitHub secrets, GCP): plan, and apply only what changed (off by default)
 #   deploy.sh prod stripe  # Stripe's sandbox → production (scripts/stripe-promote.mjs): the plan, then «так» to apply it;
 #                          # runs last, once the code is in production; never with dev (dev uses the sandbox)
-#   deploy.sh prod templates  # the letters' templates, templates/resend/ → Resend (scripts/resend-templates.mjs): what
+#   deploy.sh prod templates  # the letters' templates, pulsar-kids-mail-templates/resend/ → Resend (scripts/resend-templates.mjs): what
 #                          # differs, then «так» to carry it over; once the code is in production, never with dev
 # drive and infra are not per environment: they run once, after the checks and BEFORE anything is deployed — an error
 # in either stops everything (docs/architecture/docs-sync.md, docs/architecture/infrastructure.md).
@@ -152,7 +152,7 @@ run_step() { # key, label, what to say when it fails, command…
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"   # pulsar-kids/ (the git repository)
 WS="$(cd "$ROOT/.." && pwd)"   # WonderKids/: secrets and credentials stay outside the repository
-APP="$ROOT"   # the npm workspaces root: website/, game/, packages/; the API is api/
+APP="$ROOT"   # the npm workspaces root: website/, game/, pulsar-kids-ui/, pulsar-kids-mail-templates/, packages/; the API is api/
 export AWS_CONFIG_FILE="$WS/.aws/config" AWS_SHARED_CREDENTIALS_FILE="$WS/.aws/credentials" AWS_PROFILE=pulsarkids
 INSTANCE=pulsarkids-1
 TIMES="$ROOT/.deploy-times"
@@ -309,13 +309,13 @@ if [ -z "$STEPS_CHOSEN" ]; then
   # Stripe is ticked when something waits there and production is deployed; the plan is still asked about before it is applied.
   [ "$WHERE" = dev ] || [ "${STRIPE_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS stripe"
   [ "$WHERE" = dev ] || [ "${TEMPLATES_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS templates"
-  TEMPLATES_ITEM="templates|Шаблони листів — templates/resend → Resend (що змінилось, потім «так»; після коду)  $CH_TEMPLATES"
+  TEMPLATES_ITEM="templates|Шаблони листів — pulsar-kids-mail-templates/resend → Resend (що змінилось, потім «так»; після коду)  $CH_TEMPLATES"
   [ "$WHERE" != dev ] || TEMPLATES_ITEM="templates|Шаблони листів — лише з prod: у Resend вони одні на prod і dev  $CH_TEMPLATES"
   STRIPE_ITEM="stripe|Stripe       — пісочниця → продакшн-Stripe (план, потім «так»; після коду)  $CH_STRIPE"
   [ "$WHERE" != dev ] || STRIPE_ITEM="stripe|Stripe       — лише з prod: dev працює з пісочницею  $CH_STRIPE"
   checkbox_menu "Що деплоїмо?" "$DEFAULTS" \
-    "site|Сайт        — website → pulsarkids.com  $(changes_of website packages)" \
-    "game|Гра         — game → pulsarkids.com/play, /parents  $(changes_of game packages)" \
+    "site|Сайт        — website → pulsarkids.com  $(changes_of website packages pulsar-kids-ui)" \
+    "game|Гра         — game → pulsarkids.com/play, /parents  $(changes_of game packages pulsar-kids-ui pulsar-kids-mail-templates)" \
     "api|API         — api → api.  $(changes_of api)" \
     "drive|Документи    — Gemini-блокноти, docs/, .claude/ → Google Диск  $(changes_of docs .claude)" \
     "infra|Інфраструктура — Terraform: AWS, секрети GitHub, GCP (plan; apply, лише якщо є зміни)  $(changes_of infra)" \
@@ -687,18 +687,18 @@ step_stripe() {
   esac
 }
 
-# ---- the letters' templates: templates/resend/ carried over to Resend -----------------------
+# ---- the letters' templates: pulsar-kids-mail-templates/resend/ carried over to Resend -----------------------
 # Only scripts/resend-templates.mjs changes them: its dry run shows what differs, and it is carried over after the
 # owner's «так» — asked even with -y, for it also overwrites what was edited in Resend by hand. After the code: a
 # template's variables are the ones the code in production fills.
 step_templates() {
-  section "Шаблони листів → Resend" "templates/resend → Resend (scripts/resend-templates.mjs)"
+  section "Шаблони листів → Resend" "pulsar-kids-mail-templates/resend → Resend (scripts/resend-templates.mjs)"
   local out ans rc=0
   out="$(mktemp)"
   (cd "$ROOT" && node scripts/resend-templates.mjs) >"$out" 2>&1 || rc=$?
   sed 's/^/    /' "$out"
   [ "$rc" -eq 0 ] || { rm -f "$out"; fail "Шаблони не перевірено (вивід вище) — Resend не змінено"; exit 1; }
-  if grep -q '^changes: 0$' "$out"; then rm -f "$out"; ok "Шаблони в Resend такі самі, як у templates/resend"; return 0; fi
+  if grep -q '^changes: 0$' "$out"; then rm -f "$out"; ok "Шаблони в Resend такі самі, як у pulsar-kids-mail-templates/resend"; return 0; fi
   rm -f "$out"
   if ! { : </dev/tty; } 2>/dev/null; then
     warn "Немає термінала, щоб спитати «так» — Resend не змінено. Застосувати: node scripts/resend-templates.mjs --apply"

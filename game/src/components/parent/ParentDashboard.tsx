@@ -60,7 +60,7 @@ import { GenderIcon } from '@/components/ui/GenderIcon';
 import { Select } from '@/components/ui/Select';
 import { Modal } from '@/components/ui/Modal';
 import { AudioSettings } from '@/components/settings/AudioSettings';
-import type { FeatureIconId } from '@pulsar/brand/feature-icons';
+import type { FeatureIconId } from '@pulsar/ui/feature-icons';
 import styles from './Parent.module.css';
 import { blocking } from '@/core/app/busy';
 

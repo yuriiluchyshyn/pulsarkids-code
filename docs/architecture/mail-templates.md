@@ -6,9 +6,9 @@
 
 | Частина | Де | Хто читає |
 |---|---|---|
-| **Джерело** — HTML на кожну мову, назва, тема, змінні | `templates/resend/<назва>.<мова>.html`, `templates/resend/templates.json` | `scripts/resend-templates.mjs` переносить у Resend |
+| **Джерело** — HTML на кожну мову, назва, тема, змінні | `pulsar-kids-mail-templates/resend/<назва>.<мова>.html`, `pulsar-kids-mail-templates/resend/templates.json` | `scripts/resend-templates.mjs` переносить у Resend |
 | **Шаблон у Resend** — те, що справді надсилається | resend.com → Templates, псевдонім `<назва>-<мова>` | API (`core/Mail.sendTemplate`) і адмінка «Шаблони» |
-| **Приклади даних** — значення змінних для перегляду | `templates/resend/mocks/<назва>.json` | адмінка «Шаблони» (вбудовані в збірку гри) |
+| **Приклади даних** — значення змінних для перегляду | `pulsar-kids-mail-templates/resend/mocks/<назва>.json` | адмінка «Шаблони» (вбудовані в збірку гри) |
 
 Шаблони програми залучення (`engagement-day-*`) руками не правлять: їх пише `scripts/engagement-templates.mjs` з одного макета і слів, що не змінюються. Іконки листів — PNG у `website/public/brand/mail/` (`scripts/mail-icons.mjs`), поштовики не показують SVG.
 
@@ -19,7 +19,7 @@
 - Що залежить від родини, плану чи дня — змінна; її слова лежать у `api/src/main/resources/messages*.properties`. Слова, що не змінюються, — у самому шаблоні, своїми для кожної мови.
 - Слова з числом мають форму на кожне число (`<ключ>.one|few|many`, `core/Plural`): «22 відкриті гри», «25 відкритих ігор».
 
-## Приклади даних (`templates/resend/mocks/<назва>.json`)
+## Приклади даних (`pulsar-kids-mail-templates/resend/mocks/<назва>.json`)
 
 ```json
 {
@@ -43,7 +43,7 @@
 ```
 Resend ──GET /templates──► API (core/MailTemplates, RESEND_ADMIN_KEY) ──GET /api/admin/mail-templates──► MailTemplatesPage
                                                                                                          │ шаблон: тема, HTML, змінні
-templates/resend/mocks/*.json ──(у збірці гри, mailMocks.ts)────────────────────────────────────────────► MailTemplatePreview
+pulsar-kids-mail-templates/resend/mocks/*.json ──(у збірці гри, mailMocks.ts)────────────────────────────────────────────► MailTemplatePreview
                                                                                                          │ mailPreview.ts: fill()
                                                                                                          ▼
                                                                                       лист у пісочниці + панель значень
@@ -62,7 +62,7 @@ templates/resend/mocks/*.json ──(у збірці гри, mailMocks.ts)──
 ## Обмеження
 
 - Приклади вбудовуються в збірку гри: новий чи змінений файл прикладів видно в адмінці після деплою гри. Без файлу шаблон однаково відкривається — значення можна ввести руками.
-- Адмінка лише показує: правити шаблон — у `templates/resend/` і переносити `deploy.sh prod templates`, правки в дашборді Resend наступне перенесення перезапише.
+- Адмінка лише показує: правити шаблон — у `pulsar-kids-mail-templates/resend/` і переносити `deploy.sh prod templates`, правки в дашборді Resend наступне перенесення перезапише.
 - Картинки в листі (`https://pulsarkids.com/brand/mail/…`) видно в перегляді лише після деплою сайту з ними.
 
 Код: `api/…/core/MailTemplates.java`, `api/…/mail/service/MailTemplatesService.java`, `api/…/mail/web/AdminMailTemplatesController.java`, `game/src/pages/admin/{MailTemplatesPage,MailTemplatePreview}.tsx`, `mailPreview.ts`, `mailMocks.ts`. Специфікація — `docs/specs/features/admin-mail-templates.feature`. Тест-кейси — `docs/test-cases/parents/engagement-letters.md` (TC-ENG-007).

@@ -1,4 +1,4 @@
-import type { FeatureIconId } from '@pulsar/brand/feature-icons';
+import type { FeatureIconId } from '@pulsar/ui/feature-icons';
 import { FeatureIcon } from './FeatureIcon';
 import styles from './SwitchRow.module.css';
 

@@ -1,4 +1,4 @@
-import type { FeatureIconId } from '@pulsar/brand/feature-icons';
+import type { FeatureIconId } from '@pulsar/ui/feature-icons';
 import { useSound } from '@/core/audio/useSound';
 import { cn } from '@/core/utils/cn';
 import { FeatureIcon } from './FeatureIcon';

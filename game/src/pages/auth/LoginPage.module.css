@@ -2,7 +2,7 @@
  * Standalone styling: the login screen is shown before a child's world/theme
  * is known, so it cannot read the theme variables. It wears the colours of the
  * neutral «Галактика» theme (core/theme/themes.ts) — the same night sky as the
- * public site, so the way in looks like one place (`@pulsar/brand/night-sky.css`).
+ * public site, so the way in looks like one place (`@pulsar/ui/night-sky.css`).
  */
 
 .wrap {

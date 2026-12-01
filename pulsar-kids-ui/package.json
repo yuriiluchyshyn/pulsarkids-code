@@ -1,0 +1,31 @@
+{
+  "name": "@pulsar/ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The look of Pulsar Kids, shared by the site, the game and the letters: its drawn icons, its typefaces, its colours and the styles both sides wear.",
+  "exports": {
+    "./colors": "./src/colors.ts",
+    "./icons": "./src/icons/icons.ts",
+    "./admin-icons": "./src/icons/adminIcons.ts",
+    "./feature-icons": "./src/icons/featureIcons.ts",
+    "./game-icons": "./src/icons/gameIcons.ts",
+    "./galaxies": "./src/icons/galaxies.ts",
+    "./space-loader": "./src/spaceLoader.ts",
+    "./vite": "./src/vite.ts",
+    "./fonts.css": "./src/styles/fonts.css",
+    "./night-sky.css": "./src/styles/night-sky.css",
+    "./space-loader.css": "./src/styles/space-loader.css",
+    "./assets/*": "./assets/*"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "peerDependencies": {
+    "vite": "^5.4.11"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^5.3.0",
+    "@fontsource/fredoka": "^5.3.0"
+  }
+}

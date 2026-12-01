@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `688b209db64c` · Оновлено: 2026-12-01 13:38 UTC.
+- Версія вмісту: `00980b3bc3ee` · Оновлено: 2026-12-01 14:27 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -7531,7 +7531,7 @@ L = 200, нових на рівень 3 (рівень — 5 лабіринтів
       Тоді відповідь "invalid_admin_key"
 
   Rule: Шаблон видно з прикладом даних, які власник міняє
-    # Приклади — templates/resend/mocks/<тип>.json (у збірці адмінки); рушій — game/src/pages/admin/mailPreview.ts.
+    # Приклади — pulsar-kids-mail-templates/resend/mocks/<тип>.json (у збірці адмінки); рушій — game/src/pages/admin/mailPreview.ts.
     # Що кожен шаблон має приклад для кожної змінної кожною мовою, перевіряє game/tests/mail-preview.test.ts.
 
     @ui @wip

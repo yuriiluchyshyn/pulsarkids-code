@@ -87,7 +87,7 @@ jobs:
             if [ -z "$1" ] || [[ "$1" =~ ^0*$ ]] || ! git cat-file -e "$1^{commit}" 2>/dev/null; then echo " site game api "; return; fi
             files="$(git diff --name-only "$1" HEAD)"   # docs/ and scripts/ deploy nothing
             # The folders were renamed on 2026-11-23 (site/ → website/, backend/ → api/): both names count.
-            shared='^(packages/|package\.json$|package-lock\.json$)'
+            shared='^(packages/|pulsar-kids-ui/|pulsar-kids-mail-templates/|package\.json$|package-lock\.json$)'
             if grep -qE "^(website|site)/|$shared" <<<"$files"; then out+="site "; fi
             if grep -qE "^game/|$shared" <<<"$files"; then out+="game "; fi
             if grep -qE '^(api|backend)/' <<<"$files"; then out+="api "; fi

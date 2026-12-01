@@ -1,3 +1,4 @@
+import { PULSAR } from '@pulsar/ui/colors';
 import type { Appearance, StripeConstructorOptions } from '@stripe/stripe-js';
 import type { StripeCheckoutPaymentElementOptions } from '@stripe/stripe-js';
 
@@ -54,9 +55,9 @@ function lightness(hex: string): number {
 export function stripeAppearance(): Appearance {
   const page = colour('--bg-1', '#0b1026');
   const surface = colour('--surface', '#18213f');
-  const text = colour('--text', '#e8ecff');
-  const soft = colour('--text-soft', '#aab2db');
-  const primary = colour('--primary', '#7c6cff');
+  const text = colour('--text', PULSAR.ink);
+  const soft = colour('--text-soft', PULSAR.soft);
+  const primary = colour('--primary', PULSAR.brand);
   const radius = getComputedStyle(document.documentElement).getPropertyValue('--radius-sm').trim() || '14px';
   const dark = lightness(page) < 0.5;
   const line = dark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.18)';

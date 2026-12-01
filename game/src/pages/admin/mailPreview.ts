@@ -1,7 +1,7 @@
 /**
  * The engine of «Пошта» → «Шаблони»: a letter's template as Resend keeps it, filled with example values the owner may
  * change. It knows nothing of any one letter — a template brings its `{{{VARIABLES}}}` (Resend's syntax), its examples
- * come from `templates/resend/mocks/<kind>.json` (`MailMocks`); a new template needs a mock file and nothing here.
+ * come from `pulsar-kids-mail-templates/resend/mocks/<kind>.json` (`MailMocks`); a new template needs a mock file and nothing here.
  * Plain TypeScript, no React: `tests/mail-preview.test.ts` runs it on Node. Docs: `docs/architecture/mail-templates.md`.
  */
 
@@ -18,7 +18,7 @@ export interface MockExample {
   values: MockValues;
 }
 
-/** One file of `templates/resend/mocks/`: what the letter is, what each variable holds, and its examples. */
+/** One file of `pulsar-kids-mail-templates/resend/mocks/`: what the letter is, what each variable holds, and its examples. */
 export interface MailMock {
   about?: string;
   hints?: Record<string, string>;

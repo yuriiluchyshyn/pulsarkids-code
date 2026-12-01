@@ -12,7 +12,7 @@
  * No DOM here: the build and the page's script both use it.
  */
 
-import { spaceLoaderHtml } from '@pulsar/brand/space-loader';
+import { spaceLoaderHtml } from '@pulsar/ui/space-loader';
 import { MAX_CHILDREN, PERIODS, baseOf, cardFeatures, childrenIncluded, extraOf, featureParts, formatPrice, freePlan, gamesOf, introOf, isChildrenLine, lowestBeforeOf, paidPlan, viewFor, periodsOf, taxWord, yearBadge, type Catalog, type CatalogPlan, type FeatureCounts, type View } from '@pulsar/plans';
 import COUNTS from '@pulsar/catalog/counts' with { type: 'json' };
 
@@ -208,7 +208,7 @@ export function renderPeriods(catalog: Catalog, view: View, words: Words): strin
  * API out of reach) — a line saying the prices could not be loaded.
  */
 export function renderPlans(catalog: Catalog | null, view: View | null, lang: string, words: Words, picked: Picked = catalog?.plans.length ? firstPicked(catalog) : 'paid'): string {
-  // While the prices load, the Solar System of every wait turns above the words (`@pulsar/brand/space-loader`).
+  // While the prices load, the Solar System of every wait turns above the words (`@pulsar/ui/space-loader`).
   if (!catalog || !view || catalog.plans.length === 0) {
     return catalog === null
       ? `<div class="lead plans-state" data-plans-state>${spaceLoaderHtml(say(words, 'loading'))}</div>`

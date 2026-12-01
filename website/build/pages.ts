@@ -1,7 +1,7 @@
 import { createTranslator, type Dict, type Params } from '@pulsar/i18n';
-import { FEATURE_ICON_IDS, featureIconSvg } from '@pulsar/brand/feature-icons';
-import { backArrowSvg, childSvg, logoMarkSvg, parentsSvg } from '@pulsar/brand/icons';
-import { GALAXY_ICON_IDS, galaxyIconSvg } from '@pulsar/brand/galaxies';
+import { FEATURE_ICON_IDS, featureIconSvg } from '@pulsar/ui/feature-icons';
+import { backArrowSvg, childSvg, logoMarkSvg, parentsSvg } from '@pulsar/ui/icons';
+import { GALAXY_ICON_IDS, galaxyIconSvg } from '@pulsar/ui/galaxies';
 import { CONTACT_EMAIL, type PublicUrls } from '@pulsar/platform';
 import { RELEASE } from '../src/release.ts';
 import { readFileSync } from 'node:fs';
@@ -44,11 +44,11 @@ import type { Catalog } from '../src/plans.ts';
  *   {{json:section}}       a whole section as a JSON object — the words of a script
  *   {{@lang}} {{@path}} {{@home}} {{@ogLocale}} {{@langShort}}  facts about the page (`@home` — the language's main page; on it the same as `@path`)
  *   {{@email}}                                                  where to write
- *   {{@backIcon}}                                               the drawn «back» arrow (`@pulsar/brand/icons`) — never an emoji or «←»
+ *   {{@backIcon}}                                               the drawn «back» arrow (`@pulsar/ui/icons`) — never an emoji or «←»
  *   {{@logoIcon}}                                               the mark beside «Pulsar Kids» in the bar (`logoMarkSvg`) — never 🪐
  *   {{@parentsIcon}} {{@childIcon}}                             the drawn «parents» (a grown-up and a child) and «child» — never 👨‍👩‍👧
- *   {{@iconMath}} {{@iconLanguage}} …                            a galaxy's drawn planet (`@pulsar/brand/galaxies`) — never its emoji
- *   {{@featHint}} {{@featTime}} …                               the drawn icon of a card of the main page (`@pulsar/brand/feature-icons`) — never an emoji
+ *   {{@iconMath}} {{@iconLanguage}} …                            a galaxy's drawn planet (`@pulsar/ui/galaxies`) — never its emoji
+ *   {{@featHint}} {{@featTime}} …                               the drawn icon of a card of the main page (`@pulsar/ui/feature-icons`) — never an emoji
  *   {{@gamesCount}} {{@levelsCount}} {{@galaxiesCount}}         how many games, steps and galaxies the language has (`@pulsar/catalog`)
  *   {{@countMath}} {{@countArt}} …                              how many games a galaxy has, in words («14 ігор»), one fact per galaxy of the catalogue
  *   {{@aboutMath}} {{@aboutArt}} …                              what a galaxy's card says: what it is about, from the catalogue (`galaxyAboutHtml`)
@@ -172,7 +172,7 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
     childIcon: childSvg(),
     // Each galaxy's drawn planet: `{{@iconMath}}`, `{{@iconScience}}` …
     ...Object.fromEntries(GALAXY_ICON_IDS.map((id) => [`icon${id[0].toUpperCase()}${id.slice(1)}`, galaxyIconSvg(id)])),
-    // The drawn icons of the main page's cards: `{{@featHint}}`, `{{@featTime}}` … (`@pulsar/brand/feature-icons`).
+    // The drawn icons of the main page's cards: `{{@featHint}}`, `{{@featTime}}` … (`@pulsar/ui/feature-icons`).
     ...Object.fromEntries(FEATURE_ICON_IDS.map((id) => [`feat${id[0].toUpperCase()}${id.slice(1)}`, featureIconSvg(id)])),
     // How many games, steps and galaxies there are — counted from the game's own catalogue, never typed: they change with the game.
     gamesCount: String(counted.params.games),

@@ -15,7 +15,7 @@ const kindName = (kind: string | null) => (kind ? (TEMPLATE_KIND[kind] ?? kind) 
 
 /**
  * «Шаблони» (`/admin/mail/templates`): every letter's template as Resend keeps it — read from Resend on every visit, never
- * from a copy of ours (`templates/resend/` is the source they are carried over from). Filters by language and kind; a
+ * from a copy of ours (`pulsar-kids-mail-templates/resend/` is the source they are carried over from). Filters by language and kind; a
  * template opens filled with example values that can be changed beside it (`MailTemplatePreview`).
  */
 export function MailTemplatesPage({ adminKey }: { adminKey: string }) {

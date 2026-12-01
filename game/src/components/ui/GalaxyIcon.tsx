@@ -1,7 +1,7 @@
-import { galaxyIconBody, galaxyIconOf } from '@pulsar/brand/galaxies';
+import { galaxyIconBody, galaxyIconOf } from '@pulsar/ui/galaxies';
 
 /**
- * A galaxy's drawn icon (`@pulsar/brand/galaxies`, the same on the site and in
+ * A galaxy's drawn icon (`@pulsar/ui/galaxies`, the same on the site and in
  * the videos): its planet with the subject's sign. Sized by the font: `1em`.
  * A galaxy with no drawing keeps its emoji.
  */

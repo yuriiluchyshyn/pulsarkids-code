@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { fill, startingValues, valuesOf, variablesOf, type MailMock } from '../src/pages/admin/mailPreview.ts';
 
-const TEMPLATES = new URL('../../templates/resend/', import.meta.url);
+const TEMPLATES = new URL('../../pulsar-kids-mail-templates/resend/', import.meta.url);
 const list: { name: string; subject: Record<string, string>; variables: string[] }[] = JSON.parse(fs.readFileSync(new URL('templates.json', TEMPLATES), 'utf8'));
 const mockOf = (name: string): MailMock => JSON.parse(fs.readFileSync(new URL(`mocks/${name}.json`, TEMPLATES), 'utf8'));
 

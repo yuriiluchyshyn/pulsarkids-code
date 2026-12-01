@@ -17,7 +17,7 @@ const ASSETS: Record<string, string> = {
   'parents-icon-maskable-512.png': 'image/png',
 };
 
-const read = (name: string): Buffer => readFileSync(new URL(`./assets/${name}`, import.meta.url));
+const read = (name: string): Buffer => readFileSync(new URL(`../assets/${name}`, import.meta.url));
 
 /**
  * Puts the brand's icons at the root of a deployment (`/favicon.svg`,

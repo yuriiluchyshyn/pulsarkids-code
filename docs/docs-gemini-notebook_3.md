@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `688b209db64c` · Оновлено: 2026-12-01 13:38 UTC.
+- Версія вмісту: `00980b3bc3ee` · Оновлено: 2026-12-01 14:27 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -4487,7 +4487,7 @@
 ### Сайт: мова за країною, логотип, посилання з цін
 
 Область: site
-Код: `website/src/scripts/language.ts` (`countryFirst`), `website/src/scripts/pricing/flow.ts` (`start`), `packages/brand/icons.ts` (`logoMarkSvg`), `website/build/pages.ts` (`{{@logoIcon}}`), `scripts/aws/Caddyfile`
+Код: `website/src/scripts/language.ts` (`countryFirst`), `website/src/scripts/pricing/flow.ts` (`start`), `pulsar-kids-ui/src/icons/icons.ts` (`logoMarkSvg`), `website/build/pages.ts` (`{{@logoIcon}}`), `scripts/aws/Caddyfile`
 Опис: `docs/architecture/code-guide/public-site.md`, `pricing-and-stripe.md`; `docs/architecture/website-code-implementation/site-structure.md`
 
 #### TC-SITELANG-001 — у Польщі сайт польський, хоч браузер український

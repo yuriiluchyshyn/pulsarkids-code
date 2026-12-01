@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-01 14:27 | `3ebcf39f368c` | змінено 3: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/mail-templates/SKILL.md`, `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-12-01 14:32 |
 | 2026-12-01 13:38 | `29f752d09554` | +1: `.claude/skills/mail-templates/SKILL.md`; змінено 1: `.claude/skills/README.md` | ✓ 2026-12-01 13:42 |
 | 2026-12-01 01:27 | `9893ab2dfb66` | змінено 2: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-12-01 01:32 |
 | 2026-11-30 16:26 | `00d23606411e` | змінено 2: `.claude/skills/pulsar-ui-rules/SKILL.md`, `.claude/skills/pulsar-ui-rules/references/billing-ui.md` | ✓ 2026-11-30 16:31 |

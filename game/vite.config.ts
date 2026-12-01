@@ -1,6 +1,8 @@
-import { brandAssets } from '@pulsar/brand/vite';
+import { brandAssets } from '@pulsar/ui/vite';
 import { DEV_PORT, GAME_BASE, publicUrls } from '@pulsar/platform';
 import react from '@vitejs/plugin-react';
+import { createRequire } from 'node:module';
+import { dirname } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import { seo } from './seo-plugin';
@@ -27,6 +29,8 @@ export default defineConfig(({ command, mode }) => {
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
+        // The letters' templates (the dependency @pulsar/mail-templates): the admin's preview bundles their examples (`pages/admin/mailMocks.ts`).
+        '@mail-templates': dirname(createRequire(import.meta.url).resolve('@pulsar/mail-templates/templates.json')),
       },
     },
     server: {

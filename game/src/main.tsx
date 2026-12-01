@@ -16,8 +16,8 @@ import { loadAvailability } from '@/core/app/availability';
 import { markPlatform } from '@/core/app/platform';
 import { getPortal } from '@/core/app/portal';
 import { listenForQuickAccess } from '@/core/app/quickAccess';
-import '@pulsar/brand/fonts.css';
-import '@pulsar/brand/night-sky.css';
+import '@pulsar/ui/fonts.css';
+import '@pulsar/ui/night-sky.css';
 import './styles/theme-fonts.css';
 import './styles/global.css';
 

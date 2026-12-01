@@ -1,7 +1,7 @@
 /*
  * Standalone colours, like the login: the loader shows before a child's world
- * is known. The night sky as on the public site (`@pulsar/brand/night-sky.css`);
- * the Solar System itself is `@pulsar/brand/space-loader.css`.
+ * is known. The night sky as on the public site (`@pulsar/ui/night-sky.css`);
+ * the Solar System itself is `@pulsar/ui/space-loader.css`.
  */
 
 /* ---- The full-screen night sky ---- */

@@ -15,11 +15,11 @@
   },
   "dependencies": {
     "@pulsar/analytics": "*",
-    "@pulsar/brand": "*",
     "@pulsar/catalog": "*",
     "@pulsar/i18n": "*",
     "@pulsar/plans": "*",
-    "@pulsar/platform": "*"
+    "@pulsar/platform": "*",
+    "@pulsar/ui": "*"
   },
   "devDependencies": {
     "@types/node": "^22.20.4",

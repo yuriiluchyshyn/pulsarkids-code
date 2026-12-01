@@ -14,7 +14,7 @@ Pulsar Kids (кодова назва WonderKids) працює на одинад�
 
 Один деплой обслуговує чотири «обличчя» за іменем хоста: `pulsarkids.com` (посадкова), `pulsarkids.com/play` (дитячий хаб), `pulsarkids.com/parents` (кабінет батьків та адмінка) і localhost / `*.vercel.app` (усе разом).
 
-Браузер ніколи не звертається до Neon, Google Cloud TTS чи Resend напряму — лише через `/api`. Напряму з браузера йдуть тільки Auth0 (вхід) і Vercel Analytics; шрифти — власні файли (`@pulsar/brand/fonts.css`), до Google Fonts ніхто не звертається.
+Браузер ніколи не звертається до Neon, Google Cloud TTS чи Resend напряму — лише через `/api`. Напряму з браузера йдуть тільки Auth0 (вхід) і Vercel Analytics; шрифти — власні файли (`@pulsar/ui/fonts.css`), до Google Fonts ніхто не звертається.
 
 ```mermaid
 flowchart TD
@@ -125,7 +125,7 @@ Auth0 лише підтверджує, що людина володіє пошт
 
 ### Шрифти (власні файли)
 
-Baloo 2, Fredoka, Handjet і Press Start 2P більше не вантажаться з Google Fonts: з 2026-10-12 це файли з пакетів Fontsource (ліцензія SIL OFL), які збираються разом із сайтом і грою — `packages/brand/fonts.css` (спільні два) і `game/src/styles/theme-fonts.css` (шрифти теми «Світ блоків»). Причина юридична: запит до Google Fonts передає Google IP-адресу відвідувача — і дитини — без згоди. Зовнішнім сервісом шрифти вже не є.
+Baloo 2, Fredoka, Handjet і Press Start 2P більше не вантажаться з Google Fonts: з 2026-10-12 це файли з пакетів Fontsource (ліцензія SIL OFL), які збираються разом із сайтом і грою — `pulsar-kids-ui/src/styles/fonts.css` (спільні два) і `game/src/styles/theme-fonts.css` (шрифти теми «Світ блоків»). Причина юридична: запит до Google Fonts передає Google IP-адресу відвідувача — і дитини — без згоди. Зовнішнім сервісом шрифти вже не є.
 
 ### GitHub
 

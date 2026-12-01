@@ -1,4 +1,4 @@
-import type { FeatureIconId } from '@pulsar/brand/feature-icons';
+import type { FeatureIconId } from '@pulsar/ui/feature-icons';
 import { MIC_ON, TIPS_ON, useGameStore } from '@/core/child/store/useGameStore';
 import { useT } from '@/core/translator';
 import { IconTitle } from '@/components/ui/IconTitle';

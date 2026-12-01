@@ -1,4 +1,4 @@
-import type { FeatureIconId } from '@pulsar/brand/feature-icons';
+import type { FeatureIconId } from '@pulsar/ui/feature-icons';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 
 /** The look of the account's plan: Family, Max, a plan that is ending or overdue, Basic, none. */
@@ -8,7 +8,7 @@ const ICON: Record<PlanTone, FeatureIconId> = { paid: 'badge', max: 'badge', war
 
 /**
  * The drawn picture of the account's plan beside its name: a medal for Family and Max, an hourglass for one that ends, a sign for one not paid, a sprout for
- * Basic. Drawn like every icon of ours (`@pulsar/brand/feature-icons`) — never an emoji.
+ * Basic. Drawn like every icon of ours (`@pulsar/ui/feature-icons`) — never an emoji.
  */
 export function PlanBadge({ tone, className }: { tone: PlanTone; className?: string }) {
   return <FeatureIcon id={ICON[tone]} className={className} />;

@@ -399,7 +399,7 @@
   align-self: center;
 }
 
-/* The loading state: the Solar System of every wait over the words (`@pulsar/brand/space-loader.css`). */
+/* The loading state: the Solar System of every wait over the words (`@pulsar/ui/space-loader.css`). */
 .plans-state {
   display: flex;
   flex-direction: column;

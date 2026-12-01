@@ -1,0 +1,12 @@
+{
+  "name": "@pulsar/mail-templates",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The letters' templates the API sends through Resend: resend/<name>.<lang>.html, their list (resend/templates.json) and the example values the admin's preview fills them with (resend/mocks/). Put into Resend by scripts/resend-templates.mjs.",
+  "exports": {
+    "./templates.json": "./resend/templates.json",
+    "./mocks/*": "./resend/mocks/*",
+    "./*": "./resend/*"
+  }
+}

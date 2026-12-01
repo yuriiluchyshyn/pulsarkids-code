@@ -1,6 +1,6 @@
-import { gameIconSvg } from '@pulsar/brand/game-icons';
+import { gameIconSvg } from '@pulsar/ui/game-icons';
 
-/** A game's drawn icon (`@pulsar/brand/game-icons`) by its emoji in the catalogue; one not drawn yet shows the emoji. `flag` — the icon of its set: a language game wears its country's flag. */
+/** A game's drawn icon (`@pulsar/ui/game-icons`) by its emoji in the catalogue; one not drawn yet shows the emoji. `flag` — the icon of its set: a language game wears its country's flag. */
 export function GameIcon({ emoji, flag, className = '' }: { emoji: string; flag?: string; className?: string }) {
   const svg = gameIconSvg(emoji, flag);
   return svg ? (

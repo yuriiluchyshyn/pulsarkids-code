@@ -1,7 +1,7 @@
-import { BACK_ARROW } from '@pulsar/brand/icons';
+import { BACK_ARROW } from '@pulsar/ui/icons';
 
 /**
- * «Back» — the arrow with a little star at its tail (`@pulsar/brand/icons`,
+ * «Back» — the arrow with a little star at its tail (`@pulsar/ui/icons`,
  * the same on the site). The arrow is the colour of the text; the star is the
  * theme's accent. Sized by the font: `1em`.
  */

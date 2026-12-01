@@ -368,7 +368,7 @@ test('the operator is named before the legal pages go out', () => {
 });
 
 test('nothing is fetched from another company’s servers when the page opens', () => {
-  // Fonts are our own files (`@pulsar/brand/fonts.css`): a request to Google Fonts hands over the visitor's IP address unasked.
+  // Fonts are our own files (`@pulsar/ui/fonts.css`): a request to Google Fonts hands over the visitor's IP address unasked.
   for (const page of [template, legalTemplate, gamesTemplate, pricingTemplate]) {
     const foreign = [...page.matchAll(/<(?:link|script|img)\b[^>]*\b(?:href|src)="(https?:[^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(foreign, []);

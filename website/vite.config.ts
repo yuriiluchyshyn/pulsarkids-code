@@ -1,4 +1,4 @@
-import { brandAssets } from '@pulsar/brand/vite';
+import { brandAssets } from '@pulsar/ui/vite';
 import { DEV_PORT, publicUrls } from '@pulsar/platform';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';

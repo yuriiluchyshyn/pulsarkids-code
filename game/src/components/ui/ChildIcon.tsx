@@ -1,7 +1,7 @@
-import { CHILD } from '@pulsar/brand/icons';
+import { CHILD } from '@pulsar/ui/icons';
 
 /**
- * «Child» — a little figure with a four-pointed star beside it (`@pulsar/brand/icons`, the same on the site), in place
+ * «Child» — a little figure with a four-pointed star beside it (`@pulsar/ui/icons`, the same on the site), in place
  * of 🧒. The figure is the colour of the
  * text, the star the theme's accent. Sized by the font: `1em`.
  */

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Auto-commit & push for the Pulsar Kids repository (pulsar-kids/: website/, game/, api/, packages/, docs/, scripts/).
+# Auto-commit & push for the Pulsar Kids repository (pulsar-kids/: website/, game/, api/, pulsar-kids-ui/, pulsar-kids-mail-templates/, packages/, docs/, scripts/).
 #
 # Checks each repo for changes and, if there are any, stages everything,
 # commits with a timestamped message (authored as the owner's private account),
@@ -76,7 +76,7 @@ for repo in "${REPOS[@]}"; do
   if [ "$repo" = "$ROOT" ]; then
     files="$(git diff-tree --no-commit-id --name-only -r HEAD)"
     shared=0
-    if echo "$files" | grep -qE '^(packages/|package(-lock)?\.json$)'; then shared=1; fi
+    if echo "$files" | grep -qE '^(packages/|pulsar-kids-ui/|pulsar-kids-mail-templates/|package(-lock)?\.json$)'; then shared=1; fi
     if [ "$shared" -eq 1 ] || echo "$files" | grep -q '^website/'; then rebuilt="$rebuilt сайт"; fi
     if [ "$shared" -eq 1 ] || echo "$files" | grep -q '^game/'; then rebuilt="$rebuilt гра"; fi
     if echo "$files" | grep -q '^api/'; then rebuilt="$rebuilt API"; fi

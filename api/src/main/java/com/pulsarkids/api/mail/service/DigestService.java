@@ -55,7 +55,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @RequiredArgsConstructor
 public class DigestService {
   private static final String JOIN = ", ";
-  /** The template's alias in Resend, by language (`templates/resend/digest.<lang>.html`). */
+  /** The template's alias in Resend, by language (`pulsar-kids-mail-templates/resend/digest.<lang>.html`). */
   private static final String TEMPLATE = "digest-";
 
   private final ParentRepository parents;

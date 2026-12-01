@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { FeatureIconId } from '@pulsar/brand/feature-icons';
+import type { FeatureIconId } from '@pulsar/ui/feature-icons';
 import { FeatureIcon } from './FeatureIcon';
 import styles from './IconTitle.module.css';
 

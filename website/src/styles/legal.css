@@ -18,7 +18,7 @@
   text-decoration: none;
   color: var(--accent);
 }
-/* The drawn arrow (`@pulsar/brand/icons`): its star in the sun's colour. */
+/* The drawn arrow (`@pulsar/ui/icons`): its star in the sun's colour. */
 .legal .legal-back .icon-back {
   font-size: 1.25em;
 }

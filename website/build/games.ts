@@ -1,4 +1,4 @@
-import { galaxyIconOf, galaxyIconSvg } from '@pulsar/brand/galaxies';
+import { galaxyIconOf, galaxyIconSvg } from '@pulsar/ui/galaxies';
 import { fullCatalog, siteCatalog } from './visibility.ts';
 import { agesOf, gameSlug, loadArt, type CatalogFace, type CatalogGalaxy, type CatalogGame, type CatalogGlyph, type CatalogPicture, type CatalogSample } from '@pulsar/catalog';
 import { createTranslator, type Params } from '@pulsar/i18n';
@@ -10,7 +10,7 @@ import type { Dictionaries } from './pages.ts';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-/** A galaxy's drawn planet (`@pulsar/brand/galaxies`, as in the game), or its emoji when it has no drawing. */
+/** A galaxy's drawn planet (`@pulsar/ui/galaxies`, as in the game), or its emoji when it has no drawing. */
 function galaxyMark(galaxy: { id: string; icon: string }): string {
   const drawn = galaxyIconOf(galaxy.id);
   return drawn ? galaxyIconSvg(drawn) : `<span class="emoji" aria-hidden="true">${esc(galaxy.icon)}</span>`;

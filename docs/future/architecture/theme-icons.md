@@ -13,5 +13,5 @@
 
 ## Що вже є, від чого відштовхуватись
 
-- Намальовані планети галактик — `@pulsar/brand` (`GalaxyIcon`), речі «Мого світу» — `components/world/art` (форми + стиль планети).
+- Намальовані планети галактик — `@pulsar/ui` (`GalaxyIcon`), речі «Мого світу» — `components/world/art` (форми + стиль планети).
 - Правила анімацій — `docs/architecture/game-code-implementation/browser-support.md` (тест `game/tests/` перевіряє keyframes).

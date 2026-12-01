@@ -63,7 +63,7 @@ h1 span {
     width: 100%;
   }
 }
-/* The drawn «parents» (`@pulsar/brand/icons`): its heart in the accent's colour. */
+/* The drawn «parents» (`@pulsar/ui/icons`): its heart in the accent's colour. */
 .icon-parents {
   vertical-align: -0.15em;
 }

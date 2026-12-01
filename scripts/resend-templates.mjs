@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The letters the API sends through Resend templates (`core/Mail.sendTemplate`). Their source is templates/resend/:
+// The letters the API sends through Resend templates (`core/Mail.sendTemplate`). Their source is pulsar-kids-mail-templates/resend/:
 // templates.json (names, subjects, variables) and <name>.<lang>.html. Resend keeps the copy that is sent; this script
 // compares the two and carries the source over: creates, updates and publishes (a draft does not send). It never deletes.
 //   node scripts/resend-templates.mjs            — shows what differs, changes nothing
@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SOURCE = path.join(here, '..', 'templates', 'resend');
+const SOURCE = path.join(here, '..', 'pulsar-kids-mail-templates', 'resend');
 const KEY_FILE = path.join(here, '..', '..', '.secrets', 'resend.env');
 const API = 'https://api.resend.com';
 
@@ -23,7 +23,7 @@ export const textOf = (html) => html.replace(/<style[\s\S]*?<\/style>/g, '').rep
 /** The variables an HTML uses, sorted. */
 export const variablesIn = (html) => [...new Set([...html.matchAll(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g)].map((m) => m[1]))].sort();
 
-/** Every template of templates/resend/, as Resend is to have it. */
+/** Every template of pulsar-kids-mail-templates/resend/, as Resend is to have it. */
 export function local(only = null) {
   const list = JSON.parse(fs.readFileSync(path.join(SOURCE, 'templates.json'), 'utf8'));
   for (const name of only ?? []) if (!list.some((t) => t.name === name)) throw new Error(`no template «${name}» in templates.json`);
@@ -143,7 +143,7 @@ async function main() {
     let after = '';
     for (;;) {
       const page = good(await call('GET', `/templates?limit=100${after}`), 'list');
-      for (const t of page.data) if (!known.has(t.alias)) console.log(`  ⚠ ${t.alias ?? t.name}: є в Resend, але немає в templates/resend (не чіпаю)`);
+      for (const t of page.data) if (!known.has(t.alias)) console.log(`  ⚠ ${t.alias ?? t.name}: є в Resend, але немає в pulsar-kids-mail-templates/resend (не чіпаю)`);
       if (!page.has_more || !page.data.length) break;
       after = `&after=${page.data.at(-1).id}`;
     }

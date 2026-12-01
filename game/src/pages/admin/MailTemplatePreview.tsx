@@ -16,7 +16,7 @@ const isAddress = (name: string) => /_URL$/.test(name);
 const isLong = (value: string) => value.length > 60 || value.includes('\n');
 
 /**
- * One template of «Шаблони»: the letter on the left, filled with an example (`templates/resend/mocks/<kind>.json`), and on
+ * One template of «Шаблони»: the letter on the left, filled with an example (`pulsar-kids-mail-templates/resend/mocks/<kind>.json`), and on
  * the right a panel of every variable the template has, each value changeable — the letter follows at once. Nothing is
  * saved: a changed value lives until another template or example is chosen (the page mounts it with `key={template.id}`).
  * Engine — `mailPreview.ts`.
@@ -102,7 +102,7 @@ export function MailTemplatePreview({ template, onClose }: { template: MailTempl
           {mock?.about && <p className={styles.meta}>{mock.about}</p>}
           {!mock && (
             <p className={styles.noteErr}>
-              Для цього типу ще немає прикладів: додайте <code>templates/resend/mocks/{template.kind ?? '…'}.json</code> (скіл <code>mail-templates</code>). Поки що значення можна ввести руками.
+              Для цього типу ще немає прикладів: додайте <code>pulsar-kids-mail-templates/resend/mocks/{template.kind ?? '…'}.json</code> (скіл <code>mail-templates</code>). Поки що значення можна ввести руками.
             </p>
           )}
           {exampleId !== RAW && (

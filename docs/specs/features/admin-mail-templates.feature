@@ -44,7 +44,7 @@
       Тоді відповідь "invalid_admin_key"
 
   Rule: Шаблон видно з прикладом даних, які власник міняє
-    # Приклади — templates/resend/mocks/<тип>.json (у збірці адмінки); рушій — game/src/pages/admin/mailPreview.ts.
+    # Приклади — pulsar-kids-mail-templates/resend/mocks/<тип>.json (у збірці адмінки); рушій — game/src/pages/admin/mailPreview.ts.
     # Що кожен шаблон має приклад для кожної змінної кожною мовою, перевіряє game/tests/mail-preview.test.ts.
 
     @ui @wip

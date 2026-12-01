@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes the engagement programme's four letters (days 0, 1, 3, 7) in three languages into templates/resend/
+// Writes the engagement programme's four letters (days 0, 1, 3, 7) in three languages into pulsar-kids-mail-templates/resend/
 // (engagement-day-<n>.<lang>.html) from one layout: the site's night sky, its fonts, its pill button and its drawn icons
 // (PNG from website/public/brand/mail/, made by scripts/mail-icons.mjs — mail clients show no SVG).
 // The fixed words are here; what changes from family to family comes from the API as {{{VARIABLES}}}
@@ -8,14 +8,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PULSAR } from '../pulsar-kids-ui/src/colors.ts';
 
-const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'resend');
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'pulsar-kids-mail-templates', 'resend');
 const ICONS = 'https://pulsarkids.com/brand/mail/';
 
-/** The site's colours (packages/brand/night-sky.css, website/src/styles/tokens.css, pricing.css). */
+/** The site's colours: the shared ones from `pulsar-kids-ui` (`src/colors.ts`), the letters' own shades of the sky (website/src/styles/tokens.css, pricing.css). */
+const up = (hex) => hex.toUpperCase();
 const C = {
-  sky1: '#1E0A45', sky2: '#4C1D95', card: '#2A1464', deep: '#24105C', line: '#3D2580', box: '#33196F',
-  ink: '#E8ECFF', soft: '#AAB2DB', faint: '#8C93BF', accent: '#35D6E8', sun: '#FDE047', sun2: '#FFB347',
+  sky1: up(PULSAR.sky1), sky2: up(PULSAR.sky2), card: '#2A1464', deep: '#24105C', line: '#3D2580', box: '#33196F',
+  ink: up(PULSAR.ink), soft: up(PULSAR.soft), faint: '#8C93BF', accent: up(PULSAR.accent), sun: up(PULSAR.sun), sun2: '#FFB347',
 };
 const HEAD = "'Baloo 2', 'Fredoka', 'Trebuchet MS', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 const TEXT = "'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -266,4 +268,4 @@ for (const [day, body] of Object.entries(DAYS)) {
     written++;
   }
 }
-console.log(`${written} templates → templates/resend/engagement-day-*.html`);
+console.log(`${written} templates → pulsar-kids-mail-templates/resend/engagement-day-*.html`);

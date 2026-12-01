@@ -10,7 +10,9 @@ WonderKids/                         (не git — робоча папка: се�
 │   ├── website/   pulsarkids.com     публічний сайт, сторінка на мову, ціни, сторінки ігор (статичний)
 │   ├── game/      /play, /parents    гра дитини, кабінет батьків, адмінка (Vite + React 18 + TS)
 │   ├── api/       api.               єдиний API (Java 21, Spring Boot, PostgreSQL)
-│   ├── packages/                     лише те, що використовують і гра, і сайт
+│   ├── pulsar-kids-ui/               @pulsar/ui: іконки, шрифти, кольори, спільні стилі сайту й гри
+│   ├── pulsar-kids-mail-templates/   @pulsar/mail-templates: шаблони листів для Resend
+│   ├── packages/                     спільний код гри й сайту
 │   ├── docs/                         уся документація (architecture/{api,game,website}-code-implementation, test-cases…)
 │   ├── scripts/                      деплой, сервер (aws/), dev.sh, Stripe, GA4, скіли, документи ↔ Google Диск
 │   └── .claude/skills/               скіли саме цього проєкту
@@ -24,7 +26,9 @@ WonderKids/                         (не git — робоча папка: се�
 | **Гра** `game/` | Хаб дитини з «галактиками» предметів, ігри, «Мій світ», кабінет батьків, адмінка. Один білд, обличчя обирається за хостом (`play.` / `parents.`) | `npm run dev:game` (порт 4321, API через `scripts/dev.sh`) | `CLAUDE.md` → «Architecture» |
 | **Сайт** `website/` | Посадкова сторінка uk/en/pl, ціни, сторінка кожної гри, юридичні сторінки, форма листа | `npm run dev:site` (порт 4322) | «The public site», «A page for every game» |
 | **API** `api/` | Вхід (Auth0 для батьків, свій JWT для дитини), збереження стану, ігровий час, голос (Google TTS), оплата Stripe, листи, адмінка, аналітика | `cd api && mvn test`; запуск — `scripts/dev.sh` (порт 4323) | «API (`api/`)», `docs/architecture/api-code-implementation/billing.md` |
-| **Спільні пакети** `packages/` | `@pulsar/i18n` (переклад), `@pulsar/platform` (хости, мова, легальні сторінки), `@pulsar/catalog` (каталог ігор для сайту — генерується), `@pulsar/brand` (іконки, шрифти, кольори) | імпортуються з вихідного коду, без збірки | «Workspace layout» |
+| **Спільні пакети** `packages/` | `@pulsar/i18n` (переклад), `@pulsar/platform` (хости, мова, легальні сторінки), `@pulsar/catalog` (каталог ігор для сайту — генерується), `@pulsar/plans`, `@pulsar/analytics` | імпортуються з вихідного коду, без збірки | «Workspace layout» |
+| **UI** `pulsar-kids-ui/` (`@pulsar/ui`) | Іконки, шрифти, кольори (`--pulsar-*`, `PULSAR`), нічне небо, лоадер, favicon | залежність сайту й гри; `npm install` кладе в `node_modules/@pulsar/ui` | «Workspace layout» |
+| **Шаблони листів** `pulsar-kids-mail-templates/` (`@pulsar/mail-templates`) | HTML листів трьома мовами, `templates.json`, моки для адмінки | `node scripts/resend-templates.mjs`, `deploy.sh prod templates` | `docs/architecture/emails.md` |
 
 ### Усередині гри (`game/src/`)
 

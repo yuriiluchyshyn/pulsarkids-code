@@ -376,14 +376,14 @@ public class EngagementSteps {
     assertTrue(last(email).at("/template/variables/MANAGE_URL").asText().contains("/parent/mail?t="));
   }
 
-  /** Every word the letters can say: their texts and the fixed words of their templates (templates/resend/engagement-day-*). */
+  /** Every word the letters can say: their texts and the fixed words of their templates (pulsar-kids-mail-templates/resend/engagement-day-*). */
   private List<String> words() {
     List<String> out = new ArrayList<>();
     for (MailText text : MailText.values()) {
       if (!text.name().startsWith("ENGAGEMENT")) continue;
       for (String key : text.keys()) for (Lang lang : Lang.values()) out.add(messages.text(key, lang, "1").toLowerCase());
     }
-    try (var files = java.nio.file.Files.list(java.nio.file.Path.of("../templates/resend"))) {
+    try (var files = java.nio.file.Files.list(java.nio.file.Path.of("../pulsar-kids-mail-templates/resend"))) {
       for (var file : files.filter((f) -> f.getFileName().toString().startsWith("engagement-day-")).toList()) {
         out.add(java.nio.file.Files.readString(file).replaceAll("<[^>]+>", " ").toLowerCase());
       }
