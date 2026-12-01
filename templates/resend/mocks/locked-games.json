@@ -1,0 +1,23 @@
+{
+  "about": "Вечірній лист про закриті ігри, які дитина торкає (LockedGamesLetter).",
+  "hints": {
+    "GAMES": "Ігри: «дитина — гра, разів: N», кожна з нового рядка",
+    "PLANS_URL": "Сторінка планів у кабінеті",
+    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
+  },
+  "examples": [
+    {
+      "id": "two",
+      "name": "Дві гри",
+      "values": {
+        "all": {
+          "PLANS_URL": "https://pulsarkids.com/parents/parent?plans=1",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": { "GAMES": "Софійка — «Похід у кіно», разів: 3\nМарко — «Мапа світу», разів: 2" },
+        "en": { "GAMES": "Sophie — “A trip to the cinema”, times: 3\nMark — “Map of the world”, times: 2" },
+        "pl": { "GAMES": "Zosia — „Wyjście do kina”, razy: 3\nMarek — „Mapa świata”, razy: 2" }
+      }
+    }
+  ]
+}

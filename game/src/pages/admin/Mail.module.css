@@ -160,3 +160,113 @@
     grid-column: 1;
   }
 }
+
+/* ---- «Шаблони»: one template as Resend keeps it ---- */
+.template {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.templateHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.templateSubject {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.templateTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.templateTools > div {
+  margin-bottom: 0;
+}
+
+.templateFrame {
+  width: 100%;
+  height: 75vh;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+/* The letter on the left, the panel of its example values on the right; one under the other on a narrow screen. */
+.previewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .previewGrid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.mockPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--brand-tint);
+}
+
+.mockFields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mockField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--soft);
+}
+
+.mockField > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mockField code {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mockText {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+}

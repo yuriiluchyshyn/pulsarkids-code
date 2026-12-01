@@ -12,10 +12,28 @@
     "variables": ["INTRO", "BODY", "CABINET_URL", "MANAGE_URL"]
   },
   {
-    "name": "engagement",
-    "about": "The engagement programme's letters (mail/service/EngagementService); the subject is given with each letter",
-    "subject": { "uk": "Pulsar Kids для вашої родини", "en": "Pulsar Kids for your family", "pl": "Pulsar Kids dla Państwa rodziny" },
-    "variables": ["TITLE", "BODY", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
+    "name": "engagement-day-zero",
+    "about": "The engagement programme, day 0: what Family opens (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Що дає план «Сімейний» у Pulsar Kids", "en": "What the Family plan gives you in Pulsar Kids", "pl": "Co daje plan Rodzinny w Pulsar Kids" },
+    "variables": ["TITLE", "INTRO", "PLAN", "CHILDREN", "GAMES", "OFFER_BADGE", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-one",
+    "about": "The engagement programme, day 1: the personal code, or the campaign (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "−20 % на перший рік плану «Сімейний», особисто для вас", "en": "20% off your first year of Family, just for you", "pl": "−20% na pierwszy rok planu Rodzinnego, specjalnie dla Państwa" },
+    "variables": ["TITLE", "CODE_LABEL", "CODE", "CODE_LINE", "CODE_NOTE", "CHILDREN", "GAMES", "OFFER_BADGE", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-three",
+    "about": "The engagement programme, day 3: how the game keeps a child curious, the code's reminder (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Чому в Pulsar Kids помилка стає підказкою", "en": "Why a mistake becomes a hint in Pulsar Kids", "pl": "Dlaczego w Pulsar Kids błąd staje się podpowiedzią" },
+    "variables": ["TITLE", "OFFER_BADGE", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-seven",
+    "about": "The engagement programme, day 7: the Free plan stays, what Family adds; the last letter (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Pulsar Kids: ваш план і що далі", "en": "Pulsar Kids: your plan and what’s next", "pl": "Pulsar Kids: Państwa plan i co dalej" },
+    "variables": ["TITLE", "INTRO", "PLAN", "CHILDREN", "OFFER_BADGE", "OFFER", "BUTTON", "BUTTON_URL", "MANAGE_URL"]
   },
   {
     "name": "locked-games",

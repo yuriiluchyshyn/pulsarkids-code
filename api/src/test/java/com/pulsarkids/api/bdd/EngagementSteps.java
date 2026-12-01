@@ -361,7 +361,8 @@ public class EngagementSteps {
 
   @Then("останній лист родини {string} містить {string}")
   public void lastHas(String email, String text) {
-    assertTrue(last(email).at("/template/variables").toString().contains(text), last(email).toString());
+    // A letter keeps «−30 %» together with a non-breaking space; the specification writes a plain one.
+    assertTrue(last(email).at("/template/variables").toString().replace('\u00a0', ' ').contains(text), last(email).toString());
   }
 
   @Then("останній лист родини {string} не містить {string}")
@@ -375,9 +376,20 @@ public class EngagementSteps {
     assertTrue(last(email).at("/template/variables/MANAGE_URL").asText().contains("/parent/mail?t="));
   }
 
+  /** Every word the letters can say: their texts and the fixed words of their templates (templates/resend/engagement-day-*). */
   private List<String> words() {
     List<String> out = new ArrayList<>();
-    for (MailText text : MailText.values()) if (text.name().startsWith("ENGAGEMENT")) for (Lang lang : Lang.values()) out.add(messages.text(text.getKey(), lang).toLowerCase());
+    for (MailText text : MailText.values()) {
+      if (!text.name().startsWith("ENGAGEMENT")) continue;
+      for (String key : text.keys()) for (Lang lang : Lang.values()) out.add(messages.text(key, lang, "1").toLowerCase());
+    }
+    try (var files = java.nio.file.Files.list(java.nio.file.Path.of("../templates/resend"))) {
+      for (var file : files.filter((f) -> f.getFileName().toString().startsWith("engagement-day-")).toList()) {
+        out.add(java.nio.file.Files.readString(file).replaceAll("<[^>]+>", " ").toLowerCase());
+      }
+    } catch (java.io.IOException err) {
+      throw new IllegalStateException(err);
+    }
     return out;
   }
 

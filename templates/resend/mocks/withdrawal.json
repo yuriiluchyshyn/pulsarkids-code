@@ -1,0 +1,55 @@
+{
+  "about": "Підтвердження відмови від договору (EU 2011/83, ст. 11a(3)), WithdrawalLetter.",
+  "hints": {
+    "USER_EMAIL": "Пошта батьків",
+    "CONTRACT": "Який договір: план, період, дата оформлення",
+    "RECEIVED_AT": "Коли отримано відмову (UTC)",
+    "REFUND": "Скільки повертаємо або чому нічого"
+  },
+  "examples": [
+    {
+      "id": "refund",
+      "name": "З поверненням грошей",
+      "values": {
+        "all": { "USER_EMAIL": "mama@example.com" },
+        "uk": {
+          "CONTRACT": "план «Сімейний», помісячна підписка, оформлена 20 листопада 2026 р.",
+          "RECEIVED_AT": "1 грудня 2026 р., 10:15 UTC",
+          "REFUND": "Повертаємо 5,20 €: сплачене за вирахуванням днів, коли план уже діяв. Про повернення Stripe надішле окремий лист; гроші надійдуть на картку протягом 5–10 робочих днів."
+        },
+        "en": {
+          "CONTRACT": "the Family plan, monthly subscription, taken out on 20 November 2026",
+          "RECEIVED_AT": "1 December 2026, 10:15 UTC",
+          "REFUND": "We are refunding €5.20: what you paid less the days the plan already ran. Stripe will send a separate email about the refund; the money reaches your card within 5–10 business days."
+        },
+        "pl": {
+          "CONTRACT": "plan Rodzinny, subskrypcja miesięczna, zawarta 20 listopada 2026",
+          "RECEIVED_AT": "1 grudnia 2026, 10:15 UTC",
+          "REFUND": "Zwracamy 5,20 €: zapłaconą kwotę pomniejszoną o dni, w których plan już działał. O zwrocie Stripe wyśle osobny e-mail; pieniądze wrócą na kartę w ciągu 5–10 dni roboczych."
+        }
+      }
+    },
+    {
+      "id": "trial",
+      "name": "У пробному періоді",
+      "values": {
+        "all": { "USER_EMAIL": "mama@example.com" },
+        "uk": {
+          "CONTRACT": "план «Сімейний», річна підписка, оформлена 28 листопада 2026 р.",
+          "RECEIVED_AT": "1 грудня 2026 р., 10:15 UTC",
+          "REFUND": "Ви ще нічого не сплачували (пробний період), тож повертати нічого."
+        },
+        "en": {
+          "CONTRACT": "the Family plan, yearly subscription, taken out on 28 November 2026",
+          "RECEIVED_AT": "1 December 2026, 10:15 UTC",
+          "REFUND": "Nothing had been paid yet (a free trial), so there is nothing to refund."
+        },
+        "pl": {
+          "CONTRACT": "plan Rodzinny, subskrypcja roczna, zawarta 28 listopada 2026",
+          "RECEIVED_AT": "1 grudnia 2026, 10:15 UTC",
+          "REFUND": "Nic jeszcze nie zostało zapłacone (okres próbny), więc nie ma czego zwracać."
+        }
+      }
+    }
+  ]
+}

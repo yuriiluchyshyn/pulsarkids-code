@@ -85,4 +85,9 @@ public final class MailFields {
   public static final String RIGHT = "right";
   public static final String URL = "url";
   public static final String KEPT = "kept";
+  public static final String TEMPLATES = "templates";
+  public static final String TEMPLATE = "template";
+  public static final String ALIAS = "alias";
+  public static final String VARIABLES = "variables";
+  public static final String PUBLISHED_AT = "publishedAt";
 }

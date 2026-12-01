@@ -41,3 +41,18 @@ export const MAIL_BLOCK: Record<MailBlock, string> = {
   failed: 'лист не приймають: надішли ще раз',
   done: 'усі листи надіслано',
 };
+
+/** The kinds of the letters' templates in Resend (the alias without its language, `templates/resend/templates.json`). */
+export const TEMPLATE_KIND: Record<string, string> = {
+  'engagement-day-zero': 'Залучення · день 0',
+  'engagement-day-one': 'Залучення · день 1',
+  'engagement-day-three': 'Залучення · день 3',
+  'engagement-day-seven': 'Залучення · день 7',
+  engagement: 'Залучення (старий, один на всі дні)',
+  digest: 'Щотижневий звіт',
+  'locked-games': 'Закриті ігри',
+  withdrawal: 'Відмова від договору',
+  inactive: 'Неактивний акаунт',
+  notice: 'Зміни умов',
+};
+export const TEMPLATE_LANG: Record<string, string> = { uk: 'Українська', en: 'English', pl: 'Polski' };

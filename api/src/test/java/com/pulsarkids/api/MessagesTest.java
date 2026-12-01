@@ -51,7 +51,7 @@ class MessagesTest {
     for (ApiError error : ApiError.values()) keys.add(error.messageKey());
     for (Text text : Text.values()) keys.add(text.getKey());
     for (FeedbackKind kind : FeedbackKind.values()) keys.add(Text.keyOf(kind));
-    for (MailText text : MailText.values()) keys.add(text.getKey());
+    for (MailText text : MailText.values()) keys.addAll(text.keys());
     for (DigestSubject subject : DigestSubject.values()) keys.add(subject.textKey());
     return keys;
   }

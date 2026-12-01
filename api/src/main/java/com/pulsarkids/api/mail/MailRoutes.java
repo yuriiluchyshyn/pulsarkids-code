@@ -16,6 +16,8 @@ public final class MailRoutes {
   public static final String ADMIN_ENGAGEMENT = "/api/admin/engagement";
   public static final String ADMIN_NOTICES = "/api/admin/notices";
   public static final String ADMIN_INACTIVE = "/api/admin/inactive";
+  /** The letters' templates, read from Resend. */
+  public static final String ADMIN_TEMPLATES = "/api/admin/mail-templates";
   public static final String NOTICES = "/api/notices";
   /** Resend's webhook: a letter to `hello@` was received (`email.received`, signed — Svix). */
   public static final String INBOUND = "/api/mail/inbound";

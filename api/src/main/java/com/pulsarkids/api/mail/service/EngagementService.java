@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.core.EngagementPerks;
 import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.Plural;
 import com.pulsarkids.api.data.entity.Child;
 import com.pulsarkids.api.data.entity.ChildStats;
 import com.pulsarkids.api.data.entity.Parent;
@@ -35,6 +36,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -56,8 +58,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class EngagementService {
   public static final String SETTING = "engagement";
   private static final String SINCE = "since";
-  /** The template's alias in Resend, by language (`templates/resend/engagement.<lang>.html`). */
-  private static final String TEMPLATE = "engagement-";
   private static final String DAY = "d MMMM";
   private static final List<String> KINDS = Arrays.stream(EngagementStep.values()).map((step) -> step.getKind().wire()).toList();
 
@@ -152,7 +152,45 @@ public class EngagementService {
   // The letter
   // ---------------------------------------------------------------------------
 
-  private record Made(String subject, String title, String body, String offer, String button, String url) {}
+  /** The variables of the letters' templates; each template takes only its own (`templates/resend/templates.json`). */
+  private static final String TITLE = "TITLE";
+  private static final String INTRO = "INTRO";
+  private static final String PLAN = "PLAN";
+  private static final String CHILDREN = "CHILDREN";
+  private static final String GAMES = "GAMES";
+  private static final String CODE_LABEL = "CODE_LABEL";
+  private static final String CODE = "CODE";
+  private static final String CODE_LINE = "CODE_LINE";
+  private static final String CODE_NOTE = "CODE_NOTE";
+  private static final String OFFER_BADGE = "OFFER_BADGE";
+  private static final String OFFER = "OFFER";
+  private static final String BUTTON = "BUTTON";
+  private static final String BUTTON_URL = "BUTTON_URL";
+  private static final String MANAGE_URL = "MANAGE_URL";
+  private static final String BADGE_JOIN = " · ";
+
+  /** A letter: its subject, the words for its template (in the template's order) and the address of its button. */
+  private record Made(String subject, Map<String, String> words, String url, String cancel) {
+    /** The letter's text twin, kept in the journal. */
+    String text() {
+      List<String> parts = new ArrayList<>();
+      words.forEach((name, value) -> {
+        if (!value.isEmpty() && !TITLE.equals(name) && !BUTTON.equals(name)) parts.add(value);
+      });
+      parts.add(cancel);
+      return String.join("\n\n", parts);
+    }
+  }
+
+  /** The template of a step's letter in Resend, without its language (`templates/resend/<name>.<lang>.html`). */
+  private static String templateOf(EngagementStep step) {
+    return switch (step) {
+      case DAY_0 -> "engagement-day-zero-";
+      case DAY_1 -> "engagement-day-one-";
+      case DAY_3 -> "engagement-day-three-";
+      case DAY_7 -> "engagement-day-seven-";
+    };
+  }
 
   private boolean send(Parent parent, EngagementStep step, Instant now) {
     String once = parent.getId() + ":" + step + ":" + parent.getFunnelStartedAt();
@@ -160,14 +198,11 @@ public class EngagementService {
     Lang lang = Digest.langOf(parent.getLang(), parent.getCountry());
     Made made = compose(parent, step, lang, now);
     if (made == null) return false;
-    Map<String, String> variables = Map.of(
-        "TITLE", MailHtml.escape(made.title()),
-        "BODY", MailHtml.escape(made.body()),
-        "OFFER", MailHtml.escape(made.offer()),
-        "BUTTON", MailHtml.escape(made.button()),
-        "BUTTON_URL", made.url(),
-        "MANAGE_URL", MailLinks.manage(parent.getId()));
-    sender.sendTemplate(step.getKind(), parent.getEmail(), TEMPLATE + lang.wire(), variables, made.subject(), made.body() + "\n\n" + made.offer(),
+    Map<String, String> variables = new LinkedHashMap<>();
+    made.words().forEach((name, value) -> variables.put(name, MailHtml.escape(value)));
+    variables.put(BUTTON_URL, made.url());
+    variables.put(MANAGE_URL, MailLinks.manage(parent.getId()));
+    sender.sendTemplate(step.getKind(), parent.getEmail(), templateOf(step) + lang.wire(), variables, made.subject(), made.text(),
         MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), com.pulsarkids.api.mail.model.MailKind.OFFERS)), null);
     if (sentOf(parent.getId()).stream().noneMatch((one) -> one.ok() && one.step() == step)) unrecorded.add(once);
     return true;
@@ -177,6 +212,11 @@ public class EngagementService {
     return messages.text(text.getKey(), lang, Arrays.stream(holes).map(String::valueOf).toArray());
   }
 
+  /** A text with a number in it, in the form the number asks for. */
+  private String count(MailText text, Lang lang, int n) {
+    return messages.text(Plural.key(text.getKey(), lang, n), lang, String.valueOf(n));
+  }
+
   private static String day(Instant until, ZoneId zone, Lang lang) {
     return DateTimeFormatter.ofPattern(DAY, lang.locale()).format(until.minusSeconds(1).atZone(zone));
   }
@@ -184,6 +224,27 @@ public class EngagementService {
   private int tasksOf(int parentId) {
     List<String> ids = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(parentId).stream().map(Child::getId).toList();
     return stats.findAllById(ids).stream().mapToInt(ChildStats::getTasksCompleted).sum();
+  }
+
+  /** The offer of every letter: its badge and its words — the trial, then the first month or the campaign. */
+  private record Offer(String badge, String text) {}
+
+  private Offer offerOf(EngagementPerks.Facts facts, boolean campaign, Lang lang) {
+    List<String> badge = new ArrayList<>();
+    List<String> text = new ArrayList<>();
+    if (facts.trialDays() > 0) {
+      badge.add(count(MailText.ENGAGEMENT_BADGE_TRIAL, lang, facts.trialDays()));
+      text.add(count(MailText.ENGAGEMENT_OFFER_TRIAL, lang, facts.trialDays()));
+    }
+    if (campaign) {
+      badge.add(say(MailText.ENGAGEMENT_BADGE_CAMPAIGN, lang));
+      text.add(say(MailText.ENGAGEMENT_CAMPAIGN, lang));
+    } else if (facts.monthPercent() > 0) {
+      badge.add(say(MailText.ENGAGEMENT_BADGE_MONTH, lang, facts.monthPercent()));
+      text.add(say(MailText.ENGAGEMENT_MONTH, lang, facts.monthPercent()));
+    }
+    if (badge.isEmpty()) badge.add(say(MailText.ENGAGEMENT_BADGE_PLAN, lang));
+    return new Offer(String.join(BADGE_JOIN, badge), String.join(" ", text));
   }
 
   /** Null — the plans or the code could not be had now: the next pass tries again. */
@@ -201,29 +262,78 @@ public class EngagementService {
       code = perks.lastCode(parent.getId());
       if (code != null && !code.active()) code = null;
     }
-    List<String> trial = new ArrayList<>();
-    if (facts.trialDays() > 0) trial.add(say(MailText.ENGAGEMENT_TRIAL, lang, facts.trialDays()));
-    if (campaign) trial.add(say(MailText.ENGAGEMENT_CAMPAIGN, lang));
-    else if (facts.monthPercent() > 0) trial.add(say(MailText.ENGAGEMENT_MONTH, lang, facts.monthPercent()));
-    trial.add(say(MailText.ENGAGEMENT_CANCEL, lang));
-    String offer = String.join(" ", trial);
+    Offer offer = offerOf(facts, campaign, lang);
     String until = code == null || code.until() == null ? "" : day(code.until(), zone, lang);
-    if (code != null) offer = say(step == EngagementStep.DAY_1 ? MailText.ENGAGEMENT_CODE : MailText.ENGAGEMENT_CODE_REMINDER, lang, code.code(), until) + "\n\n" + offer;
     String url = MailLinks.family(step.wire(), code == null ? null : code.code(), facts.children());
-    String button = say(code == null ? MailText.ENGAGEMENT_BUTTON : MailText.ENGAGEMENT_BUTTON_CODE, lang);
-    int tasks = tasksOf(parent.getId());
-    String progress = tasks > 0 ? say(MailText.ENGAGEMENT_PROGRESS, lang, tasks) : say(MailText.ENGAGEMENT_NO_PROGRESS, lang);
-    return switch (step) {
-      case DAY_0 -> new Made(say(MailText.ENGAGEMENT_0_SUBJECT, lang), say(MailText.ENGAGEMENT_0_SUBJECT, lang),
-          progress + "\n\n" + say(MailText.ENGAGEMENT_0_BODY, lang, facts.freeMinutes(), facts.freeGames(), facts.children(), facts.games()), offer, button, url);
-      case DAY_1 -> {
-        String subject = say(code == null ? MailText.ENGAGEMENT_1_SUBJECT_CAMPAIGN : MailText.ENGAGEMENT_1_SUBJECT, lang);
-        yield new Made(subject, subject, say(MailText.ENGAGEMENT_1_BODY, lang, facts.children(), facts.games()), offer, button, url);
+    String button = say(code != null ? MailText.ENGAGEMENT_BUTTON_CODE : step == EngagementStep.DAY_0 ? MailText.ENGAGEMENT_BUTTON_TRY : MailText.ENGAGEMENT_BUTTON, lang);
+    String cancel = say(MailText.ENGAGEMENT_CANCEL, lang);
+    String childrenRow = count(MailText.ENGAGEMENT_CHILDREN, lang, facts.children());
+    String gamesRow = count(MailText.ENGAGEMENT_GAMES, lang, facts.games());
+    Map<String, String> words = new LinkedHashMap<>();
+    String subject;
+    switch (step) {
+      case DAY_0 -> {
+        subject = say(MailText.ENGAGEMENT_0_SUBJECT, lang);
+        words.put(TITLE, subject);
+        words.put(INTRO, progressOf(parent, lang));
+        words.put(PLAN, say(MailText.ENGAGEMENT_0_PLAN, lang, facts.freeMinutes(), count(MailText.ENGAGEMENT_FREE_GAMES, lang, facts.freeGames())));
+        words.put(CHILDREN, childrenRow);
+        words.put(GAMES, gamesRow);
+        words.put(OFFER_BADGE, offer.badge());
+        words.put(OFFER, offer.text());
       }
-      case DAY_3 -> new Made(say(MailText.ENGAGEMENT_3_SUBJECT, lang), say(MailText.ENGAGEMENT_3_SUBJECT, lang), say(MailText.ENGAGEMENT_3_BODY, lang), offer, button, url);
-      case DAY_7 -> new Made(say(MailText.ENGAGEMENT_7_SUBJECT, lang), say(MailText.ENGAGEMENT_7_SUBJECT, lang),
-          progress + "\n\n" + say(MailText.ENGAGEMENT_7_BODY, lang, facts.freeMinutes()), offer, button, url);
-    };
+      case DAY_1 -> {
+        subject = say(code == null ? MailText.ENGAGEMENT_1_SUBJECT_CAMPAIGN : MailText.ENGAGEMENT_1_SUBJECT, lang);
+        words.put(TITLE, code == null ? subject : say(MailText.ENGAGEMENT_1_TITLE, lang));
+        if (code == null) {
+          words.put(CODE_LABEL, say(MailText.ENGAGEMENT_CAMPAIGN_LABEL, lang));
+          words.put(CODE, say(MailText.ENGAGEMENT_CAMPAIGN_BIG, lang));
+          words.put(CODE_LINE, say(MailText.ENGAGEMENT_CAMPAIGN_LINE, lang));
+          words.put(CODE_NOTE, say(MailText.ENGAGEMENT_CAMPAIGN_NOTE, lang));
+        } else {
+          words.put(CODE_LABEL, say(MailText.ENGAGEMENT_CODE_LABEL, lang));
+          words.put(CODE, code.code());
+          words.put(CODE_LINE, say(MailText.ENGAGEMENT_CODE_LINE, lang, until));
+          words.put(CODE_NOTE, say(MailText.ENGAGEMENT_CODE_NOTE, lang));
+        }
+        words.put(CHILDREN, childrenRow);
+        words.put(GAMES, gamesRow);
+        if (code == null) {
+          words.put(OFFER_BADGE, offer.badge());
+          words.put(OFFER, offer.text());
+        } else {
+          // The code is for the year; the month keeps its own discount, said beside it.
+          words.put(OFFER_BADGE, say(MailText.ENGAGEMENT_BADGE_CODE, lang));
+          List<String> monthly = new ArrayList<>();
+          if (facts.monthPercent() > 0) monthly.add(say(MailText.ENGAGEMENT_MONTHLY, lang) + " " + say(MailText.ENGAGEMENT_MONTH, lang, facts.monthPercent()));
+          if (facts.trialDays() > 0) monthly.add(count(MailText.ENGAGEMENT_OFFER_TRIAL, lang, facts.trialDays()));
+          words.put(OFFER, String.join(" ", monthly));
+        }
+      }
+      case DAY_3 -> {
+        subject = say(MailText.ENGAGEMENT_3_SUBJECT, lang);
+        words.put(TITLE, subject);
+        words.put(OFFER_BADGE, code == null ? offer.badge() : say(MailText.ENGAGEMENT_BADGE_REMINDER, lang, code.code()));
+        words.put(OFFER, code == null ? offer.text() : say(MailText.ENGAGEMENT_CODE_REMINDER, lang, code.code(), until));
+      }
+      case DAY_7 -> {
+        subject = say(MailText.ENGAGEMENT_7_SUBJECT, lang);
+        words.put(TITLE, say(MailText.ENGAGEMENT_7_TITLE, lang));
+        words.put(INTRO, progressOf(parent, lang));
+        words.put(PLAN, say(MailText.ENGAGEMENT_7_PLAN, lang, facts.freeMinutes()));
+        words.put(CHILDREN, childrenRow);
+        words.put(OFFER_BADGE, offer.badge());
+        words.put(OFFER, offer.text());
+      }
+      default -> throw new IllegalStateException(step.name());
+    }
+    words.put(BUTTON, button);
+    return new Made(subject, words, url, cancel);
+  }
+
+  private String progressOf(Parent parent, Lang lang) {
+    int tasks = tasksOf(parent.getId());
+    return tasks > 0 ? say(MailText.ENGAGEMENT_PROGRESS, lang, tasks) : say(MailText.ENGAGEMENT_NO_PROGRESS, lang);
   }
 
   // ---------------------------------------------------------------------------

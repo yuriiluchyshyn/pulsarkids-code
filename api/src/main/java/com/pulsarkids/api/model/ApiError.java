@@ -162,7 +162,9 @@ public enum ApiError {
   INVALID_PART(400, "invalid_part"),
   INVALID_REPLY(400, "invalid_reply"),
   NO_REPLY_ADDRESS(400, "no_reply_address"),
-  MAIL_FAILED(502, "mail_failed");
+  MAIL_FAILED(502, "mail_failed"),
+  TEMPLATES_NOT_CONFIGURED(503, "templates_not_configured"),
+  TEMPLATES_UNREACHABLE(502, "templates_unreachable");
 
   /** The HTTP status this refusal is answered with. */
   private final int status;

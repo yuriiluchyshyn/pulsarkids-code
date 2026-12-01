@@ -8,7 +8,7 @@
 - Сторонні скіли (встановлені `npx skills`, у `.agents/skills/`) сюди не входять: вони не наші.
 - Щоб змінити скіл, опишіть зміну в документі й покладіть його в `Pulsar Kids/inbox_NotebookLM` на Диску.
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `9893ab2dfb66` · Оновлено: 2026-12-01 01:27 UTC.
+- Версія вмісту: `29f752d09554` · Оновлено: 2026-12-01 13:38 UTC.
 
 
 ## 🧭 Мапа навігації
@@ -20,7 +20,7 @@
 
 - `.claude/skills/README.md` — **Де який скіл**: Читай це перед тим, як додати, перенести чи встановити скіл. Покрокові команди — скіл pulsar-skills. Один скіл живе в одному місці; копій і дзеркал…
 
-### 2. Pulsar Kids: сайт, гра, документація — 30
+### 2. Pulsar Kids: сайт, гра, документація — 31
 
 - `pulsar-kids/.claude/skills/architecture-docs/SKILL.md` — **architecture-docs**: Як у Pulsar Kids пишуться архітектурні документи — документ технічного рішення (docs/architecture/тема.md, роль ADR), RFC великої зміни (docs/rfc/),…
 - `pulsar-kids/.claude/skills/architecture-docs/references/c4-mermaid.md` — **Діаграми C4 у Mermaid**: GitHub і Gemini малюють Mermaid прямо з Markdown. Діаграма — блок mermaid усередині документа, не картинка й не окремий файл. Підписи — українською,…
@@ -46,6 +46,7 @@
 - `pulsar-kids/.claude/skills/game-task-pack/references/mechanics.md` — **6. Механіки (дошки), що вже є в грі**: Малюнки геометрії (плоскі фігури з позначками, кути, сітки, об’ємні тіла, розгортки, будиночки з кубиків) — GeoArt (Card.geo, stimulus.geo, сцена…
 - `pulsar-kids/.claude/skills/game-task-pack/references/task-rules.md` — **3. Правила завдання**: Опис гри на картці (blurb) — одне коротке мотиваційне речення про те, що це за гра (власник, 2026-11-21):
 - `pulsar-kids/.claude/skills/inbox-processor/SKILL.md` — **inbox-processor**: Як Pulsar Kids (WonderKids) опрацьовує нові документи — docs/inbox → розкласти кожен документ на ігрові й технічні частини (карта розкладання) →…
+- `pulsar-kids/.claude/skills/mail-templates/SKILL.md` — **mail-templates**: Як у Pulsar Kids створити чи змінити шаблон листа в Resend — HTML трьома мовами в стилі сайту, змінні, тексти в messages.properties, приклади даних…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/SKILL.md` — **pulsar-ui-rules**: Правила інтерфейсу Pulsar Kids, які власник уже раз виправляв на скриншотах — пояснення поля під «?» біля назви (не сірим текстом під нею), ряди…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/billing-ui.md` — **4ґ. План, оплата, підписка (власник, 2026-11-24, 2026-11-25)**: Картка плану: намальований значок (PlanBadge), назва й стан на одному рядку, під назвою — усі повідомлення про план (тріал, неоплачене поновлення,…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/waiting.md` — **5а. Очікування бекенду: лоадер завжди, але двох видів (власник, 2026-11-25)**: Будь-яка кнопка, після якої людина чекає відповіді сервера, показує, що йде робота, і не дає натиснути щось іще. Не вирішуй це в кожному компоненті…
@@ -250,6 +251,7 @@
 - `inbox-processor` — нові документи з `pulsar-kids/docs/inbox` → розкласти на ігрові й технічні частини → план і approve → імплементація → тест-кейси → частини в `docs/games` і `docs/architecture` → оригінали в `docs/archive/<дата>`, `docs/inbox` порожня
 - `game-task-pack`, `game-implementation` — вміст нової гри і її імпорт у застосунок (оновлює скрипт `skills-catalog.mjs`)
 - `pulsar-ui-rules` — правила інтерфейсу, які власник уже виправляв
+- `mail-templates` — новий чи змінений шаблон листа в Resend: HTML трьома мовами в стилі сайту, змінні й тексти, приклади даних для перегляду в адмінці «Пошта» → «Шаблони», тести й перенесення
 - `architecture-docs` — як писати документ рішення, RFC, діаграми C4 (Mermaid) і зміну інфраструктури; чернетка → approve → код
 
 **Сторонні:**
@@ -1968,6 +1970,84 @@ description: Як Pulsar Kids (WonderKids) опрацьовує нові док�
 - Не створюй другий документ для гри чи рішення, які вже мають свій, — оновлюй наявний.
 - Не змінюй `docs/product/` без прямого дозволу.
 - Не залишай живу документацію в стані «до змін» і не пиши туди те, чого немає в коді (це — `docs/future/`).
+
+
+## 📄 pulsar-kids/.claude/skills/mail-templates/SKILL.md
+
+---
+name: mail-templates
+description: Як у Pulsar Kids створити чи змінити шаблон листа в Resend — HTML трьома мовами в стилі сайту, змінні, тексти в messages*.properties, приклади даних для перегляду в адмінці («Пошта» → «Шаблони»), тести й перенесення в Resend. Використовувати, коли просять «новий лист», «новий шаблон листа», «змінити вигляд листа», «додати змінну в лист», «приклад даних для шаблону», «чому шаблон в адмінці без даних», або перед будь-якою зміною templates/resend/.
+---
+
+### Шаблон листа: від ідеї до Resend і перегляду в адмінці
+
+Шляхи — від `pulsar-kids/`. Як усе влаштовано — `docs/architecture/mail-templates.md`; черга, відписка, домен — `docs/architecture/emails.md`. Лист, який уміє надіслати сервіс, яким ми користуємося (оплата — Stripe, вхід — Auth0), шаблоном у нас не робиться.
+
+#### 1. Вирішити, що буде змінною
+
+- Назва шаблону — латиницею через дефіс, **без цифр** (`engagement-day-one`, не `engagement-1`): тест шукає назви в Java за `[a-z]+-`. Псевдонім у Resend — `<назва>-<мова>`.
+- Змінна — те, що різниться від родини до родини або залежить від плану, дня, акції: імена, числа, код, дата, адреси, пропозиція. Слова змінної пишуться в `api/src/main/resources/messages{,_uk,_pl}.properties` (ключ у `MailText`), не в Java.
+- Слова, що однакові для всіх, — прямо в HTML шаблону, своїми для кожної мови.
+- Число в тексті — форми на кожне число: ключі `<ключ>.one|few|many` і `MailText(…, true)` (`core/Plural`). «Днів: 7» замість форми не пиши.
+- Resend не вміє умов: якщо частини листа може не бути, зроби стан, де ця частина має інші слова (день 1 під акцією — «Акція» замість коду), або окремий шаблон.
+- Змінна до 2000 символів (`Mail.MAX_VARIABLE`).
+
+#### 2. HTML трьома мовами
+
+- `templates/resend/<назва>.uk.html`, `.en.html`, `.pl.html`. Таблиці й inline-стилі, ширина 600, `@media (max-width: 480px)`, кнопка з VML для Outlook. Без SVG, без скриптів, без шрифтів із Google.
+- Стиль сайту (нічне небо, Baloo 2 / Fredoka, жовта кнопка-«пігулка», іконки сайту) — візьми блоки з `scripts/engagement-templates.mjs`. Схожих листів кілька — генеруй їх цим скриптом або таким самим поруч, а не копіюй HTML руками.
+- Іконка — лише PNG з `https://pulsarkids.com/brand/mail/<id>.png`: потрібна нова — додай id у `ICONS` у `scripts/mail-icons.mjs` (id з `packages/brand/featureIcons.ts`) і запусти `node scripts/mail-icons.mjs`.
+- Підвал: чому прийшов лист + `{{{MANAGE_URL}}}` «Керувати листами або відписатися» (для розсилок), адреса компанії й `hello@pulsarkids.com`.
+- Правила бренду: без тиску, страху й вигаданих доказів, без «безліміт», «необмежено», «безкоштовно назавжди»; ціну числом — лише з продукту (скіл `pulsar-sales-funnel`).
+
+#### 3. Зареєструвати шаблон
+
+`templates/resend/templates.json` — новий об'єкт: `name`, `about` (англійською: що за лист і хто його шле), `subject` трьома мовами, `variables` — точний список змінних HTML.
+
+#### 4. Приклади даних для адмінки
+
+`templates/resend/mocks/<назва>.json` — без нього тест не пройде:
+
+```json
+{
+  "about": "Що це за лист і хто його надсилає (українською, для власника)",
+  "hints": { "NAME": "що в змінній" },
+  "examples": [
+    { "id": "main", "name": "Звичайний стан",
+      "values": { "all": { "BUTTON_URL": "https://pulsarkids.com/…", "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example" },
+                  "uk": { … }, "en": { … }, "pl": { … } } }
+  ]
+}
+```
+
+- Кожен приклад дає значення **кожній** змінній кожною мовою, без зайвих (порожній рядок — теж значення). `all` — спільне, мова — зверху.
+- Значення — такі, які дав би API: ті самі слова з `messages*.properties`, правдоподібні числа й дати, адреси на `pulsarkids.com`, пошта `…@example.com`, без справжніх людей.
+- Окремий приклад на кожен стан листа (з кодом / без коду, звичайний / тихий тиждень, з поверненням грошей / без).
+
+#### 5. API
+
+- Лист шле служба модуля `mail/` через `MailSender.sendTemplate(kind, to, "<назва>-" + lang.wire(), variables, subject, text, …)`; назва — рядковим літералом у `mail/service/` (тест шукає її там). Новий вид листа — константа `MailKind` і рядок у `game/src/pages/admin/mailKinds.ts` (`MAIL_KIND`), тип шаблону — рядок у `TEMPLATE_KIND`.
+- Передавай рівно ті змінні, що в `templates.json`; слова — через `MailHtml.escape`, адреси — як є.
+- Нова поведінка — спершу сценарій у `docs/specs/features/` (spec-first), потім код і кроки `@api`.
+
+#### 6. Перевірити
+
+```bash
+node --test scripts/resend-templates.test.mjs        # три мови, змінні = templates.json, назви з Java
+(cd game && node --test tests/mail-preview.test.ts)  # приклади заповнюють кожну змінну
+node scripts/resend-templates.mjs                     # що зміниться в Resend (нічого не змінює)
+(cd api && mvn test -Dtest=MessagesTest)              # тексти є всіма мовами
+```
+
+Переглянути лист: відкрий HTML із підставленими значеннями прикладу (рушій — `game/src/pages/admin/mailPreview.ts`, `fill`) у браузері на 600 і 375 px, або після деплою — адмінка «Пошта» → «Шаблони».
+
+#### 7. Перенести
+
+Лише коли власник просить деплой, і в такому порядку: сайт (якщо є нові іконки) → `scripts/deploy.sh` «Шаблони листів» (`deploy.sh prod templates`) → API. API, що кличе шаблон, якого ще немає в Resend, отримає відмову. Старі шаблони скрипт не видаляє — це робить власник у Resend.
+
+#### 8. Документація
+
+`docs/architecture/emails.md` — розділ листа (коли, кому, що); `docs/architecture/mail-templates.md` — лише якщо змінився сам механізм; тест-кейс у `docs/test-cases/parents/` (як лист виглядає в Gmail, Apple Mail, Outlook).
 
 
 ## 📄 pulsar-kids/.claude/skills/pulsar-ui-rules/SKILL.md

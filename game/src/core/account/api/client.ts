@@ -1310,6 +1310,23 @@ export interface MailingPage {
 }
 
 export type EngagementStep = 'day_0' | 'day_1' | 'day_3' | 'day_7';
+/** A letter's template as Resend keeps it (`GET /api/admin/mail-templates`); kind and language come from its alias. */
+export interface MailTemplate {
+  id: string;
+  name: string | null;
+  alias: string | null;
+  kind: string | null;
+  lang: string | null;
+  status: string | null;
+  updatedAt: string | null;
+  publishedAt: string | null;
+}
+export interface MailTemplateDetail extends MailTemplate {
+  subject: string | null;
+  html: string | null;
+  text: string | null;
+  variables: string[];
+}
 export type EngagementAction = 'start' | 'stop' | 'resume' | 'send';
 
 /** An account's letters and the engagement programme's state. */
@@ -1422,6 +1439,13 @@ export const noticesApi = {
 };
 
 export const adminMailApi = {
+  /** Every template Resend keeps — read from Resend each time, no copy of ours. */
+  templates(adminKey: string) {
+    return request<{ templates: MailTemplate[] }>('/api/admin/mail-templates', { adminKey });
+  },
+  template(adminKey: string, id: string) {
+    return request<MailTemplateDetail>(`/api/admin/mail-templates?id=${encodeURIComponent(id)}`, { adminKey });
+  },
   overview(adminKey: string) {
     return request<AdminMailOverview>('/api/admin/mail', { adminKey });
   },

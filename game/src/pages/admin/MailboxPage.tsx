@@ -3,6 +3,7 @@ import { Route, Routes, useSearchParams } from 'react-router-dom';
 import { adminMailApi, type MailLetter, type MailLogPage } from '@/core/account/api/client';
 import { Spinner } from '@/components/ui/Spinner';
 import { MAIL_KIND } from './mailKinds';
+import { MailTemplatesPage } from './MailTemplatesPage';
 import { MailingsPage } from './MailingsPage';
 import { NoticesPage } from './NoticesPage';
 import { Pages } from './Pages';
@@ -220,7 +221,7 @@ function Letters({ adminKey }: { adminKey: string }) {
 /**
  * «📬 Пошта» (`/admin/mail`): every letter of ours (the journal `wk_mail_log`, written by `MailSender`) and every letter
  * to hello@ (Resend Inbound), by filters, a letter's conversation with an answer from hello@; the mailings and who is subscribed; and the outbox of the
- * weekly digests. Backend `mail/`, `docs/architecture/emails.md`.
+ * weekly digests; the letters' templates as Resend keeps them. Backend `mail/`, `docs/architecture/emails.md`.
  */
 export function MailboxPage({ adminKey }: { adminKey: string }) {
   return (
@@ -229,6 +230,7 @@ export function MailboxPage({ adminKey }: { adminKey: string }) {
       <Route path="mailings" element={<MailingsPage adminKey={adminKey} />} />
       <Route path="notices" element={<NoticesPage adminKey={adminKey} />} />
       <Route path="outbox" element={<MailOutboxPage adminKey={adminKey} />} />
+      <Route path="templates" element={<MailTemplatesPage adminKey={adminKey} />} />
     </Routes>
   );
 }

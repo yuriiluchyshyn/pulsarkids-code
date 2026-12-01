@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-01 13:38 | `688b209db64c` | +2: `architecture/mail-templates.md`, `specs/features/admin-mail-templates.feature`; змінено 4: `architecture/README.md`, `architecture/emails.md`, `architecture/code-guide/admin-area.md`, `test-cases/parents/engagement-letters.md` | ✓ 2026-12-01 13:41 |
 | 2026-12-01 01:27 | `35673eb7e88d` | +4: `specs/features/child-pin.feature`, `specs/features/inactive-accounts.feature`, `specs/features/legal-notices.feature`, `legal/how-to-adopt.md`; змінено 12: `architecture/backups.md`, `architecture/emails.md`, `architecture/api-code-implementation/billing.md`, `architecture/code-guide/sync-and-auth.md`, `architecture/code-guide/workspace-commands-hosting.md` та ще 7 | ✓ 2026-12-01 01:32 |
 | 2026-12-01 00:30 | `f167717228b1` | +3: `legal/README.md`, `legal/data-retention-policy.md`, `legal/information-security-program.md`; змінено 7: `README.md`, `architecture/emails.md`, `architecture/referrals.md`, `architecture/code-guide/api.md`, `architecture/code-guide/legal.md` та ще 2 | ✓ 2026-12-01 00:32 |
 | 2026-11-30 20:00 | `f6707ccc6bed` | змінено 2: `architecture/testing.md`, `architecture/code-guide/workspace-commands-hosting.md` | ✓ 2026-11-30 20:02 |

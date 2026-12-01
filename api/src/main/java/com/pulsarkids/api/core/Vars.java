@@ -64,6 +64,10 @@ public final class Vars {
   public static final String PORT = "PORT";
   /** Resend's key: without it no letter is mailed. */
   public static final String RESEND_API_KEY = "RESEND_API_KEY";
+  /** Resend's key with full access: only the admin's «Шаблони» use it, to read the letters' templates. */
+  public static final String RESEND_ADMIN_KEY = "RESEND_ADMIN_KEY";
+  /** Another address for Resend's templates (tests). */
+  public static final String RESEND_TEMPLATES_ENDPOINT = "RESEND_TEMPLATES_ENDPOINT";
   /** Another address for Resend (tests). */
   public static final String RESEND_ENDPOINT = "RESEND_ENDPOINT";
   /** Encrypts stored Google keys; never changes once keys are saved. */

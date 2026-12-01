@@ -30,6 +30,7 @@ export const SECTIONS: Section[] = [
       { to: '/admin/mail/mailings', icon: 'users', label: 'Розсилки' },
       { to: '/admin/mail/notices', icon: 'sheet', label: 'Зміни умов' },
       { to: '/admin/mail/outbox', icon: 'queue', label: 'Черга' },
+      { to: '/admin/mail/templates', icon: 'sheet', label: 'Шаблони' },
     ],
   },
   { path: '/admin/leads', icon: 'sheet', label: 'Аркуші: пошта' },

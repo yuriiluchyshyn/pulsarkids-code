@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Прев’ю листа · Pulsar Kids</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .preview-shell {
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Custom subtle scrollbar for code viewer */
+    .code-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .code-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    .code-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col antialiased">
+
+  <!-- Top Toolbar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Left: Brand Label -->
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-violet-100 text-violet-700">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+        </span>
+        <span class="text-sm font-semibold text-slate-800 tracking-tight">Прев’ю листа · Pulsar Kids</span>
+      </div>
+
+      <!-- Center: Segmented Width Toggle -->
+      <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" role="group" aria-label="Ширина прев’ю">
+        <button
+          id="btn-desktop"
+          type="button"
+          class="px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span>Десктоп (600px)</span>
+        </button>
+        <button
+          id="btn-mobile"
+          type="button"
+          class="px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+          <span>Мобільний (375px)</span>
+        </button>
+      </div>
+
+      <!-- Right: Actions -->
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-toggle-code"
+          type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>Показати код</span>
+        </button>
+
+        <button
+          id="btn-copy-html"
+          type="button"
+          class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg id="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="label-copy">Скопіювати HTML листа</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Preview Stage -->
+  <main class="flex-1 flex flex-col items-center px-3 sm:px-6 py-6 sm:py-10 overflow-x-hidden">
+    <!-- Email Client Mockup Chrome -->
+    <div id="preview-container" class="preview-shell w-full max-w-[664px] bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden">
+      <!-- Subtle Email Metadata Bar -->
+      <div class="bg-slate-50 border-b border-slate-200/80 px-4 py-2.5 flex items-center justify-between text-xs text-slate-500">
+        <div class="flex items-center gap-2 truncate">
+          <span class="font-semibold text-slate-700">Від:</span>
+          <span class="truncate">Pulsar Kids &lt;hello@pulsarkids.com&gt;</span>
+        </div>
+        <span id="width-indicator" class="shrink-0 ml-2 px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-600 font-medium">600px</span>
+      </div>
+
+      <!-- Isolated Email Render Iframe -->
+      <iframe
+        id="email-iframe"
+        title="Прев’ю HTML-листа Pulsar Kids"
+        class="w-full block border-0 bg-[#F5F3FF]"
+        style="min-height: 820px;"
+      ></iframe>
+    </div>
+  </main>
+
+  <!-- Raw HTML Code Drawer / Modal -->
+  <div id="code-modal" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+    <div id="code-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+    <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+      <div class="w-full max-w-4xl bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-700/80 overflow-hidden flex flex-col max-h-[85vh]">
+        <!-- Modal Header -->
+        <div class="px-5 py-3.5 bg-slate-800/90 border-b border-slate-700/80 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>
+            <h2 class="text-sm font-semibold text-white">Готовий HTML-шаблон листа (Resend / Gmail / Apple Mail / Outlook)</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-modal-copy"
+              type="button"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-violet-600 hover:bg-violet-500 text-white transition-colors cursor-pointer"
+            >
+              Скопіювати код
+            </button>
+            <button
+              id="btn-close-modal"
+              type="button"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+              aria-label="Закрити"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Code Body -->
+        <div class="p-4 overflow-auto code-scroll flex-1 bg-slate-950">
+          <pre class="text-xs leading-relaxed text-slate-300 font-mono whitespace-pre"><code id="raw-html-code"></code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Standalone, email-client-safe HTML document (table layout + inline CSS + MSO fallbacks).
+     * Ready for Resend, Gmail, Apple Mail, and Outlook.
+     */
+    const EMAIL_HTML = `<!DOCTYPE html>
+<html lang="uk" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <title>Що дає план «Сімейний» у Pulsar Kids</title>
+  <!--[if mso]>
+  <noscript>
+    <xml>
+      <o:OfficeDocumentSettings>
+        <o:PixelsPerInch>96</o:PixelsPerInch>
+      </o:OfficeDocumentSettings>
+    </xml>
+  </noscript>
+  <![endif]-->
+  <style type="text/css">
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
+    body { margin: 0; padding: 0; width: 100% !important; height: 100% !important; background-color: #F5F3FF; }
+    @media only screen and (max-width: 480px) {
+      .outer-pad { padding: 16px 10px !important; }
+      .header-pad { padding: 20px 20px !important; }
+      .body-pad { padding: 24px 20px 20px 20px !important; }
+      .footer-pad { padding: 18px 20px 24px 20px !important; }
+      .offer-pad { padding: 18px 16px !important; }
+      .h1-title { font-size: 21px !important; line-height: 1.28 !important; }
+      .cta-btn { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 14px 16px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0; padding:0; background-color:#F5F3FF; font-family:system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#374151;">
+  <!-- Preheader (hidden preview text) -->
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#F5F3FF;">
+    7 днів безкоштовно та −30% на перший місяць: час гри задаєте ви, до 3 дитячих профілів та всі 42 гри без реклами.
+  </div>
+
+  <!-- Outer Wrapper Table -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F3FF; width:100%;">
+    <tr>
+      <td align="center" class="outer-pad" style="padding:32px 16px;">
+        <!--[if mso]>
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center">
+        <tr><td>
+        <![endif]-->
+
+        <!-- Main Email Card Container -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:#FFFFFF; border-radius:16px; border:1px solid #E9E5F5; overflow:hidden; box-shadow:0 4px 20px rgba(30, 10, 69, 0.06);">
+
+          <!-- Cosmic Header Block -->
+          <tr>
+            <td class="header-pad" style="background-color:#2E1065; background-image:radial-gradient(circle at 86% 24%, rgba(250, 204, 21, 0.35) 0, rgba(250, 204, 21, 0.35) 1.5px, transparent 2px), radial-gradient(circle at 92% 68%, rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0.45) 1px, transparent 1.5px), radial-gradient(circle at 74% 78%, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.3) 1.2px, transparent 1.8px), linear-gradient(135deg, #1E0A45 0%, #4C1D95 100%); padding:24px 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td valign="middle" style="padding-right:12px;">
+                    <!-- Inline SVG Planet Logo Mark (no emoji) -->
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+                      <defs>
+                        <linearGradient id="pkPlanet" x1="8" y1="8" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#A78BFA"/>
+                          <stop offset="100%" stop-color="#7C3AED"/>
+                        </linearGradient>
+                      </defs>
+                      <!-- Back ring arc -->
+                      <ellipse cx="18" cy="18" rx="15" ry="5.2" transform="rotate(-22 18 18)" stroke="#FACC15" stroke-width="2.2" stroke-opacity="0.45"/>
+                      <!-- Planet body -->
+                      <circle cx="18" cy="18" r="9.5" fill="url(#pkPlanet)"/>
+                      <circle cx="14.5" cy="14.5" r="2.5" fill="#FFFFFF" fill-opacity="0.22"/>
+                      <!-- Front ring arc -->
+                      <path d="M4.4 23.5C6.5 25.4 12.6 24.4 19.3 21.7C26 19 30.8 15.2 31.6 12.5" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round"/>
+                      <!-- Tiny 4-point star -->
+                      <path d="M29.5 5.5L30.3 7.7L32.5 8.5L30.3 9.3L29.5 11.5L28.7 9.3L26.5 8.5L28.7 7.7L29.5 5.5Z" fill="#FACC15"/>
+                    </svg>
+                  </td>
+                  <td valign="middle">
+                    <span style="font-size:21px; font-weight:800; letter-spacing:-0.02em; color:#FFFFFF; line-height:1;">Pulsar</span><span style="font-size:21px; font-weight:800; letter-spacing:-0.02em; color:#FACC15; line-height:1;"> Kids</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Main Body Content -->
+          <tr>
+            <td class="body-pad" style="padding:32px 32px 24px 32px;">
+
+              <!-- H1 -->
+              <h1 class="h1-title" style="margin:0 0 16px 0; font-size:24px; font-weight:700; color:#1E1B4B; line-height:1.25; letter-spacing:-0.015em;">
+                Що дає план «Сімейний» у Pulsar Kids
+              </h1>
+
+              <!-- Intro Paragraph -->
+              <p style="margin:0 0 20px 0; font-size:15px; color:#374151; line-height:1.6;">
+                Коли матимете 10 вільних хвилин увечері, спробуйте пройти перший рівень разом із дитиною.
+              </p>
+
+              <!-- Current Plan Callout -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;">
+                <tr>
+                  <td style="background-color:#F8F7FC; border-radius:10px; padding:14px 16px; font-size:14px; color:#4B5563; line-height:1.55;">
+                    Зараз у вас план <strong style="color:#1E1B4B;">«Безкоштовний»</strong>: 15 хв гри на день та 22 відкриті гри.
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Subheading -->
+              <p style="margin:20px 0 12px 0; font-size:15px; font-weight:700; color:#1E1B4B; line-height:1.4;">
+                У плані «Сімейний» відкривається:
+              </p>
+
+              <!-- 4 Scannable Benefit Rows -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <!-- Benefit 1 -->
+                <tr>
+                  <td style="padding:12px 0; border-bottom:1px solid #F3F0FA;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="44" valign="top" style="padding-top:2px;">
+                          <div style="width:32px; height:32px; border-radius:8px; background-color:#F3E8FF; text-align:center; line-height:32px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-top:-2px;">
+                              <circle cx="12" cy="12" r="9"></circle>
+                              <polyline points="12 7 12 12 15.5 14"></polyline>
+                            </svg>
+                          </div>
+                        </td>
+                        <td valign="top" style="font-size:15px; color:#374151; line-height:1.55;">
+                          <strong style="color:#1E1B4B;">Час гри задаєте ви</strong> — коли він спливає, гра сама прощається, спокійно й без суперечок.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Benefit 2 -->
+                <tr>
+                  <td style="padding:12px 0; border-bottom:1px solid #F3F0FA;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="44" valign="top" style="padding-top:2px;">
+                          <div style="width:32px; height:32px; border-radius:8px; background-color:#F3E8FF; text-align:center; line-height:32px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-top:-2px;">
+                              <line x1="18" y1="20" x2="18" y2="10"></line>
+                              <line x1="12" y1="20" x2="12" y2="4"></line>
+                              <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg>
+                          </div>
+                        </td>
+                        <td valign="top" style="font-size:15px; color:#374151; line-height:1.55;">
+                          <strong style="color:#1E1B4B;">Щоп’ятниці лист про прогрес</strong> — щотижневий підсумок, що дитина встигла засвоїти за тиждень.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Benefit 3 -->
+                <tr>
+                  <td style="padding:12px 0; border-bottom:1px solid #F3F0FA;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="44" valign="top" style="padding-top:2px;">
+                          <div style="width:32px; height:32px; border-radius:8px; background-color:#F3E8FF; text-align:center; line-height:32px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-top:-2px;">
+                              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                              <circle cx="9" cy="7" r="4"></circle>
+                              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                          </div>
+                        </td>
+                        <td valign="top" style="font-size:15px; color:#374151; line-height:1.55;">
+                          <strong style="color:#1E1B4B;">До 3 дитячих профілів</strong> — у кожної дитини свій шлях, прогрес і власні нагороди.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Benefit 4 -->
+                <tr>
+                  <td style="padding:12px 0 4px 0;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="44" valign="top" style="padding-top:2px;">
+                          <div style="width:32px; height:32px; border-radius:8px; background-color:#F3E8FF; text-align:center; line-height:32px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-top:-2px;">
+                              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                            </svg>
+                          </div>
+                        </td>
+                        <td valign="top" style="font-size:15px; color:#374151; line-height:1.55;">
+                          <strong style="color:#1E1B4B;">Усі 42 гри</strong> — повний доступ без реклами й програшів.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Accent Offer Box -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0 0;">
+                <tr>
+                  <td class="offer-pad" style="background-color:#F5F3FF; border-left:4px solid #7C3AED; border-radius:0 12px 12px 0; padding:20px 22px;">
+                    <!-- Top Pill Badge -->
+                    <div style="margin-bottom:10px;">
+                      <span style="display:inline-block; background-color:#EDE9FE; color:#6D28D9; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; letter-spacing:0.01em;">
+                        7 днів безкоштовно · −30% на перший місяць
+                      </span>
+                    </div>
+
+                    <!-- Offer Text -->
+                    <p style="margin:0; font-size:15px; color:#1E1B4B; line-height:1.55;">
+                      Почніть із 7 днів безкоштовного пробного періоду. Перший місяць — зі знижкою <strong>−30%</strong>, промокод не потрібен.
+                    </p>
+
+                    <!-- Primary CTA Button -->
+                    <div style="margin-top:18px;">
+                      <!--[if mso]>
+                      <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{{CTA_URL}}}" style="height:46px;v-text-anchor:middle;width:270px;" arcsize="22%" stroke="f" fillcolor="#7C3AED">
+                        <w:anchorlock/>
+                        <center style="color:#FFFFFF;font-family:sans-serif;font-size:15px;font-weight:bold;">Спробувати план «Сімейний» →</center>
+                      </v:roundrect>
+                      <![endif]-->
+                      <!--[if !mso]><!-->
+                      <a href="{{{CTA_URL}}}" target="_blank" class="cta-btn" style="display:inline-block; background-color:#7C3AED; color:#FFFFFF; font-weight:700; font-size:15px; line-height:1.2; text-decoration:none; padding:14px 28px; border-radius:10px;">
+                        Спробувати план «Сімейний» →
+                      </a>
+                      <!--<![endif]-->
+                    </div>
+
+                    <!-- Calm Risk-Reversal Note -->
+                    <p style="margin:10px 0 0 0; font-size:13px; color:#6B7280; line-height:1.45;">
+                      Скасувати можна в будь-який момент у кабінеті батьків.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td class="footer-pad" style="background-color:#FAFAFE; border-top:1px solid #EEEAF8; padding:20px 32px 28px 32px;">
+              <p style="margin:0 0 10px 0; font-size:12px; color:#6B7280; line-height:1.55;">
+                Ви отримуєте цей лист, бо в «Розсилці» увімкнено поради та спеціальні пропозиції.
+                <a href="{{{MANAGE_URL}}}" target="_blank" style="color:#6D28D9; text-decoration:underline;">Керувати листами</a> або
+                <a href="{{{MANAGE_URL}}}" target="_blank" style="color:#6D28D9; text-decoration:underline;">відписатися</a>
+              </p>
+              <p style="margin:0; font-size:12px; color:#9CA3AF; line-height:1.5;">
+                Pulsar Kids, ul. Józefa Chełmońskiego 146/25, 31-348 Kraków, Poland ·
+                <a href="mailto:hello@pulsarkids.com" style="color:#9CA3AF; text-decoration:none;">hello@pulsarkids.com</a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+        <!-- /Main Email Card Container -->
+
+        <!--[if mso]>
+        </td></tr>
+        </table>
+        <![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+    // DOM references
+    const iframe = document.getElementById('email-iframe');
+    const previewContainer = document.getElementById('preview-container');
+    const widthIndicator = document.getElementById('width-indicator');
+    const btnDesktop = document.getElementById('btn-desktop');
+    const btnMobile = document.getElementById('btn-mobile');
+    const btnCopyHtml = document.getElementById('btn-copy-html');
+    const labelCopy = document.getElementById('label-copy');
+    const btnToggleCode = document.getElementById('btn-toggle-code');
+    const codeModal = document.getElementById('code-modal');
+    const codeBackdrop = document.getElementById('code-backdrop');
+    const btnCloseModal = document.getElementById('btn-close-modal');
+    const btnModalCopy = document.getElementById('btn-modal-copy');
+    const rawHtmlCode = document.getElementById('raw-html-code');
+
+    // Render email inside isolated iframe and auto-fit height
+    function loadEmailPreview() {
+      iframe.srcdoc = EMAIL_HTML;
+      rawHtmlCode.textContent = EMAIL_HTML;
+    }
+
+    function resizeIframe() {
+      try {
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        if (doc && doc.body) {
+          const height = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight);
+          if (height > 0) {
+            iframe.style.height = height + 'px';
+          }
+        }
+      } catch (e) {
+        // Ignore cross-origin errors if any
+      }
+    }
+
+    iframe.addEventListener('load', () => {
+      resizeIframe();
+      setTimeout(resizeIframe, 120);
+    });
+
+    // Switch between Desktop (600px email / 664px frame) and Mobile (375px)
+    function setPreviewMode(mode) {
+      if (mode === 'mobile') {
+        previewContainer.style.maxWidth = '375px';
+        widthIndicator.textContent = '375px';
+        btnMobile.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        btnMobile.classList.remove('text-slate-600');
+        btnDesktop.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        btnDesktop.classList.add('text-slate-600');
+      } else {
+        previewContainer.style.maxWidth = '664px';
+        widthIndicator.textContent = '600px';
+        btnDesktop.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        btnDesktop.classList.remove('text-slate-600');
+        btnMobile.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        btnMobile.classList.add('text-slate-600');
+      }
+      // Recalculate iframe height after CSS transition finishes
+      setTimeout(resizeIframe, 380);
+    }
+
+    btnDesktop.addEventListener('click', () => setPreviewMode('desktop'));
+    btnMobile.addEventListener('click', () => setPreviewMode('mobile'));
+
+    // Copy HTML to clipboard (iFrame-safe using execCommand)
+    function copyEmailHtml(triggerBtnLabel, defaultText) {
+      const textarea = document.createElement('textarea');
+      textarea.value = EMAIL_HTML;
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        triggerBtnLabel.textContent = 'Скопійовано ✓';
+        setTimeout(() => {
+          triggerBtnLabel.textContent = defaultText;
+        }, 2000);
+      } catch (err) {
+        triggerBtnLabel.textContent = 'Помилка копіювання';
+        setTimeout(() => {
+          triggerBtnLabel.textContent = defaultText;
+        }, 2000);
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    btnCopyHtml.addEventListener('click', () => {
+      copyEmailHtml(labelCopy, 'Скопіювати HTML листа');
+    });
+
+    btnModalCopy.addEventListener('click', () => {
+      copyEmailHtml(btnModalCopy, 'Скопіювати код');
+    });
+
+    // Code modal controls
+    function openCodeModal() {
+      codeModal.classList.remove('hidden');
+      codeModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCodeModal() {
+      codeModal.classList.add('hidden');
+      codeModal.setAttribute('aria-hidden', 'true');
+    }
+
+    btnToggleCode.addEventListener('click', openCodeModal);
+    btnCloseModal.addEventListener('click', closeCodeModal);
+    codeBackdrop.addEventListener('click', closeCodeModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !codeModal.classList.contains('hidden')) {
+        closeCodeModal();
+      }
+    });
+
+    // Initialize
+    loadEmailPreview();
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "about": "Щотижневий звіт у п’ятницю, 18:30 за часом родини (DigestService). Тему API дає з кожним листом.",
+  "hints": {
+    "INTRO": "Вступ: звичайний тиждень або тихий",
+    "BODY": "Блоки дітей, кожен рядок окремо (white-space: pre-line)",
+    "CABINET_URL": "Кабінет батьків",
+    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
+  },
+  "examples": [
+    {
+      "id": "week",
+      "name": "Звичайний тиждень",
+      "values": {
+        "all": {
+          "CABINET_URL": "https://pulsarkids.com/parents/parent",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "INTRO": "Ось що діти встигли в Pulsar Kids за останні 7 днів.",
+          "BODY": "Софійка\n✅ Виконано завдань: 42\n💎 Зароблено нагород: 120\n🔢 Математика — пройдено кроків: 4\n🌍 Географія — пройдено кроків: 2\n🚀 Розпочато нових ігор: 1"
+        },
+        "en": {
+          "INTRO": "Here is what your children did in Pulsar Kids over the last 7 days.",
+          "BODY": "Sophie\n✅ Tasks completed: 42\n💎 Rewards earned: 120\n🔢 Maths — steps climbed: 4\n🌍 Geography — steps climbed: 2\n🚀 New games started: 1"
+        },
+        "pl": {
+          "INTRO": "Oto, co dzieci zrobiły w Pulsar Kids w ciągu ostatnich 7 dni.",
+          "BODY": "Zosia\n✅ Wykonane zadania: 42\n💎 Zdobyte nagrody: 120\n🔢 Matematyka — pokonane kroki: 4\n🌍 Geografia — pokonane kroki: 2\n🚀 Rozpoczęte nowe gry: 1"
+        }
+      }
+    },
+    {
+      "id": "quiet",
+      "name": "Тихий тиждень",
+      "values": {
+        "all": {
+          "CABINET_URL": "https://pulsarkids.com/parents/parent",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "INTRO": "Цього тижня в Pulsar Kids було тихо — так буває. Шлях збережено, і він чекає саме там, де ви зупинились.",
+          "BODY": "Цього тижня в профілі «Софійка» нових завдань не було. Вистачить і 10 хвилин разом, щоб пройти ще один крок."
+        },
+        "en": {
+          "INTRO": "It was a quiet week in Pulsar Kids — that happens. The path is saved and waits right where you stopped.",
+          "BODY": "There were no new tasks in Sophie’s profile this week. Ten minutes together are enough for one more step."
+        },
+        "pl": {
+          "INTRO": "W tym tygodniu w Pulsar Kids było spokojnie — tak bywa. Ścieżka jest zapisana i czeka dokładnie tam, gdzie skończyliście.",
+          "BODY": "W tym tygodniu w profilu „Zosia” nie było nowych zadań. Wystarczy 10 minut razem, by przejść kolejny krok."
+        }
+      }
+    }
+  ]
+}

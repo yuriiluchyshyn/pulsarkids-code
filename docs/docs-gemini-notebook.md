@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `35673eb7e88d` · Оновлено: 2026-12-01 01:27 UTC.
+- Версія вмісту: `688b209db64c` · Оновлено: 2026-12-01 13:38 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,7 +33,7 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 26 · ч. 1
+### 4. Архітектура: технічні рішення — 27 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
@@ -49,6 +49,7 @@
 - `docs/architecture/globe.md` — **3D-глобус (UIGLOBEEXPLORER)**: Глобус — спільний модуль components/globe/EarthGlobe.tsx (власник, 2026-11-21: «глобус має бути глобальним модулем, бо ми його будемо багато де…
 - `docs/architecture/history-interactive-boards.md` — **Інтерактивні дошки: фігурний пазл і детективна валіза**: Дві спільні дошки (game/src/components/templates/), зроблені для історії (2026-11-25), але придатні для будь-якої
 - `docs/architecture/infrastructure.md` — **Інфраструктура як код: Terraform для того, що вже є**: Навіщо: продакшн в AWS (один EC2 + Caddy, docs/env-aws-prod/infra-aws.md) налаштовано руками й скриптами scripts/aws/. Terraform фіксує цей стан у…
+- `docs/architecture/mail-templates.md` — **Шаблони листів: джерело, Resend, приклади й перегляд в адмінці**: Як влаштовані листи зі сталим виглядом (дайджест, програма залучення, закриті ігри, відмова від договору, неактивні акаунти, зміни умов) і як…
 - `docs/architecture/modules.md` — **Модулі Pulsar Kids**: Станом на 2026-11-23 (структура репозиторію). Огляд: які частини є, для чого кожна і як нею користуватися. Точні правила — у CLAUDE.md, він…
 - `docs/architecture/path-length.md` — **Довжина шляху гри — з вмісту**: Скільки навчальних кроків (а з ними — рівнів) у шляху гри, береться з її вмісту, а не з числа в налаштуваннях
 - `docs/architecture/plans.md` — **Плани й що вони відкривають**: Чотири плани: Безкоштовний (free), Базовий (basic), Сімейний (family), Максимальний (max). Специфікації: docs/specs/features/four-plans.feature,…
@@ -154,11 +155,12 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 24 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 25 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
 - `docs/specs/features/admin-gift.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/admin-mail-templates.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/admin-mailings.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/child-pin.feature` — **language: uk**: Як батьки
 - `docs/specs/features/engagement-letters.feature` — **language: uk**: Як власник Pulsar Kids
@@ -1633,6 +1635,7 @@ public class SubscriptionSyncService {
 | [`history-interactive-boards.md`](history-interactive-boards.md) | Дошки `UI_TILE_PUZZLE` (фігурний пазл: лоток або поле зі злипанням) і `UI_MYSTERY_CASE` (детективна валіза); паки, що змішують дошки |
 | [`child-avatar.md`](child-avatar.md) | Аватар дитини: шість намальованих героїв її статі, вибір у шторці профілю |
 | [`voice-ui.md`](voice-ui.md) | Озвучення інтерфейсу: текст без дії читається тапом, кнопка з текстом має 🔊; вимикачі батьків |
+| [`mail-templates.md`](mail-templates.md) | Шаблони листів: джерело в `templates/resend/`, Resend, приклади даних (`mocks/`), перегляд в адмінці «Пошта» → «Шаблони» з панеллю значень; як додати шаблон — скіл `mail-templates` |
 | [`emails.md`](emails.md) | Модуль листів: черга в базі → Resend, щотижневий дайджест у п'ятницю ввечері, «Розсилка» й відписка, SPF/DKIM/DMARC, логотип відправника (акаунт Google на `hello@`; BIMI — ні) |
 | [`referrals.md`](referrals.md) | «Подарунки друзів»: 3 подарунки на кожній планеті за запрошення іншої родини, перевірка для дорослого, листи, QR, SMS, адмінка запрошень |
 | [`testing.md`](testing.md) | Перевірки: бізнес-специфікації Gherkin (`docs/specs/features`) на двох рівнях — Cucumber (API) і Playwright-BDD (браузер), ArchUnit, PITest, цикл Spec-First |
@@ -2252,13 +2255,15 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 
 #### Шаблони в Resend
 
-Усі листи родинам зі сталим виглядом — шаблони Resend: `withdrawal`, `digest`, `engagement`, `locked-games`, `inactive`, `notice`, кожен `-uk|en|pl`. **Джерело — `templates/resend/`**: `templates.json` (назви, теми, змінні) і `<назва>.<мова>.html`. Правити тут, а не в дашборді Resend: наступне перенесення перезапише зроблене там руками.
+Усі листи родинам зі сталим виглядом — шаблони Resend: `withdrawal`, `digest`, `engagement-day-zero|one|three|seven`, `locked-games`, `inactive`, `notice`, кожен `-uk|en|pl`. **Джерело — `templates/resend/`**: `templates.json` (назви, теми, змінні) і `<назва>.<мова>.html`. Правити тут, а не в дашборді Resend: наступне перенесення перезапише зроблене там руками.
 
 - **Перенесення** — `scripts/deploy.sh` → «Шаблони листів» (`deploy.sh prod templates`): у меню видно, скільки шаблонів відрізняється; на кроці — які саме й рядки, що зміняться, далі «так». Лише змінене: створює або оновлює, публікує, перечитує. Нічого не видаляє. Лише з prod (у Resend шаблони одні на prod і dev) і після коду.
 - **Без деплою:** `node scripts/resend-templates.mjs` (лише показує), `--apply`, `--only digest,engagement`.
 - **Ключ** — `RESEND_ADMIN_KEY` («Full access») у `WonderKids/.secrets/resend.env` (`chmod 600`): лише на цій машині, на сервер не їде. Ключ API в `api.env` і далі вміє тільки надсилати.
 - **Тест** `scripts/resend-templates.test.mjs`: три мови, змінні в HTML = `templates.json`, назви в API = наявні шаблони.
 - **Не шаблони:** відповіді власника й пересилання листів із сайту — вільний текст (змінна шаблону — до 2000 символів). Листи Auth0 і Stripe шлють вони самі.
+- **Шаблони програми залучення** (`engagement-day-*`) не правлять руками: їх пише `node scripts/engagement-templates.mjs` з одного макета (нічне небо сайту, шрифти Baloo 2 / Fredoka, кнопка-«пігулка», намальовані іконки сайту) і слів, що не змінюються, трьома мовами. Іконки — PNG у `website/public/brand/mail/` (`node scripts/mail-icons.mjs` з `packages/brand/featureIcons.ts`; SVG поштовики не показують), лист бере їх з `https://pulsarkids.com/brand/mail/…` — тож вони мають бути на сайті до того, як шаблони підуть у Resend. Старий шаблон `engagement-uk|en|pl` у Resend лишається (скрипт нічого не видаляє), API його більше не кличе.
+- **Перегляд в адмінці:** «Пошта» → «Шаблони» — усі шаблони з Resend, кожен із прикладом даних, які власник міняє в панелі праворуч; приклади — `templates/resend/mocks/<назва>.json`. Як усе влаштовано — [`mail-templates.md`](mail-templates.md); новий шаблон — скіл `mail-templates`.
 - **Terraform** цього не веде: у провайдерів Resend немає ресурсу шаблону й публікації (перевірено 2026-12-01).
 
 #### Щотижневий дайджест
@@ -2282,7 +2287,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 - **Розклад:** 18:00–20:30 за часом родини; перший лист — не раніше ніж за 3 год після реєстрації; далі через 1, 2 і 4 дні після попереднього. Акаунт, що вже був, коли програму ввімкнули, чекає наступного вечора. Відмову Resend пробуємо три вечори, потім — лише «Переслати».
 - **Згода:** без неї листи йдуть лише в Україну й США; решта країн і невідома — після «Так» (`MailConsentBar` у кабінеті, двічі найбільше; або перемикач «Розсилки»). Акаунти до 2026-12-01 отримують листи за рішенням власника: згоди їм не записуємо, в адмінці — «наявний акаунт». «Ні» і відписка стирають згоду. Де згода не потрібна (`offersByDefault`), та сама смуга каже, що листи йтимуть, із «Відписатися» і «Зрозуміло»; «Зрозуміло» згодою не записується — лише ховає смугу в цьому браузері.
 - **Плани, числа, коди** — `core/EngagementPerks` (відповідає `service/EngagementPerksService`). Немає каталогу чи коду — лист чекає наступного проходу. Особистий код — [`promo-codes.md`](promo-codes.md).
-- **Лист** — шаблон Resend `engagement-uk|en|pl` (`templates/resend/engagement.<мова>.html`); слова — `mail.engagement.*`. Вечір із листом залучення забирає місце в листа про закриті ігри.
+- **Лист** — свій шаблон Resend на кожен день: `engagement-day-zero|one|three|seven-uk|en|pl` (`templates/resend/engagement-day-<день>.<мова>.html`, пише `scripts/engagement-templates.mjs`). Сталі слова — у шаблоні; усе, що залежить від родини й плану (вступ, план, числа, бірка й текст пропозиції, код, кнопка), API передає змінними зі слів `mail.engagement.*`. Слова з числом мають форму на кожне число (`.one|few|many`, `core/Plural`): «22 відкриті гри», «25 відкритих ігор». День 1 без коду (діє акція) — та сама рамка з «Акція» замість коду; день 3 нагадує код, лише поки він діє. Вечір із листом залучення забирає місце в листа про закриті ігри.
 - **Адмінка:** «Акаунти» → акаунт → «Листи» (таймлайн, розпочати / зупинити / продовжити / надіслати зараз / переслати), «Налаштування» → «Програма залучення», «Пошта» → «Розсилки». API — `AdminMailingsController`.
 
 #### Службові листи: неактивні акаунти й зміни умов
@@ -2316,7 +2321,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 
 #### Змінні середовища
 
-`RESEND_API_KEY` (без нього листи чекають), `MAIL_FROM` (відправник листів родинам; без неї `Pulsar Kids <hello@pulsarkids.com>`), `RESEND_INBOUND_SECRET` (вхідні), `FEEDBACK_FROM` (пересилання власнику), `FEEDBACK_TO` (куди перегляд дайджесту й пересилання), `PARENTS_URL` (адреса кабінету в листах; без неї — `https://pulsarkids.com/parents`), **`MAIL_SENDING=on`** (лише production), `MAIL_DAILY_LIMIT` (100).
+`RESEND_API_KEY` (без нього листи чекають), `RESEND_ADMIN_KEY` (ключ Resend з повним доступом — лише для «Пошта» → «Шаблони»), `MAIL_FROM` (відправник листів родинам; без неї `Pulsar Kids <hello@pulsarkids.com>`), `RESEND_INBOUND_SECRET` (вхідні), `FEEDBACK_FROM` (пересилання власнику), `FEEDBACK_TO` (куди перегляд дайджесту й пересилання), `PARENTS_URL` (адреса кабінету в листах; без неї — `https://pulsarkids.com/parents`), **`MAIL_SENDING=on`** (лише production), `MAIL_DAILY_LIMIT` (100).
 
 #### Що далі
 
@@ -2637,6 +2642,78 @@ scripts/terraform.sh plan -generate-config-out=generated.tf
 
 - Будь-яка зміна сервера, тривог чи DNS — правкою `.tf`, `plan`, потім `apply` власником. Руками в консолі AWS — лише з наступним `plan`, щоб файли не відстали.
 - `terraform apply` ніколи не запускає Claude чи скрипт деплою.
+
+
+## 📄 docs/architecture/mail-templates.md
+
+### Шаблони листів: джерело, Resend, приклади й перегляд в адмінці
+
+Як влаштовані листи зі сталим виглядом (дайджест, програма залучення, закриті ігри, відмова від договору, неактивні акаунти, зміни умов) і як власник бачить кожен шаблон із прикладом даних, які сам міняє. Як додати новий шаблон крок за кроком — скіл `mail-templates` (`.claude/skills/mail-templates/SKILL.md`). Черга, відписка, домен і решта модуля листів — [`emails.md`](emails.md).
+
+#### Три частини одного шаблону
+
+| Частина | Де | Хто читає |
+|---|---|---|
+| **Джерело** — HTML на кожну мову, назва, тема, змінні | `templates/resend/<назва>.<мова>.html`, `templates/resend/templates.json` | `scripts/resend-templates.mjs` переносить у Resend |
+| **Шаблон у Resend** — те, що справді надсилається | resend.com → Templates, псевдонім `<назва>-<мова>` | API (`core/Mail.sendTemplate`) і адмінка «Шаблони» |
+| **Приклади даних** — значення змінних для перегляду | `templates/resend/mocks/<назва>.json` | адмінка «Шаблони» (вбудовані в збірку гри) |
+
+Шаблони програми залучення (`engagement-day-*`) руками не правлять: їх пише `scripts/engagement-templates.mjs` з одного макета і слів, що не змінюються. Іконки листів — PNG у `website/public/brand/mail/` (`scripts/mail-icons.mjs`), поштовики не показують SVG.
+
+#### Змінні
+
+- Синтаксис Resend — потрійні дужки: `{{{NAME}}}`. Resend вставляє значення як є, тому API екранує слова (`MailHtml.escape`) і не екранує адреси.
+- Список змінних шаблону — у `templates.json`; тест `scripts/resend-templates.test.mjs` перевіряє, що HTML кожної мови використовує саме їх.
+- Що залежить від родини, плану чи дня — змінна; її слова лежать у `api/src/main/resources/messages*.properties`. Слова, що не змінюються, — у самому шаблоні, своїми для кожної мови.
+- Слова з числом мають форму на кожне число (`<ключ>.one|few|many`, `core/Plural`): «22 відкриті гри», «25 відкритих ігор».
+
+#### Приклади даних (`templates/resend/mocks/<назва>.json`)
+
+```json
+{
+  "about": "Що це за лист і хто його надсилає",
+  "hints": { "CODE": "Сам промокод" },
+  "examples": [
+    { "id": "code", "name": "З особистим кодом",
+      "values": { "all": { "BUTTON_URL": "https://…" }, "uk": { "CODE_LINE": "…" }, "en": { … }, "pl": { … } } }
+  ]
+}
+```
+
+- `<назва>` — назва шаблону з `templates.json`, тобто псевдонім без мови.
+- `values.all` — однакове для всіх мов (адреси, код); `values.<мова>` додається зверху.
+- Прикладів може бути кілька: кожен — окремий стан листа (з кодом / під акцією, звичайний / тихий тиждень). Значення — такі, які дав би API, тими самими словами з `messages*.properties`.
+- `hints` — що в кожній змінній; панель показує їх під назвою.
+- Тест `game/tests/mail-preview.test.ts`: кожен шаблон із `templates.json` має файл прикладів; кожен приклад дає значення **кожній** змінній кожною мовою і жодної зайвої; заповнений HTML не лишає `{{{…}}}`; файлів прикладів без шаблону немає; підказки — лише для наявних змінних.
+
+#### Перегляд в адмінці: «Пошта» → «Шаблони»
+
+```
+Resend ──GET /templates──► API (core/MailTemplates, RESEND_ADMIN_KEY) ──GET /api/admin/mail-templates──► MailTemplatesPage
+                                                                                                         │ шаблон: тема, HTML, змінні
+templates/resend/mocks/*.json ──(у збірці гри, mailMocks.ts)────────────────────────────────────────────► MailTemplatePreview
+                                                                                                         │ mailPreview.ts: fill()
+                                                                                                         ▼
+                                                                                      лист у пісочниці + панель значень
+```
+
+- **Список** (`MailTemplatesPage.tsx`) — усі шаблони, як їх зберігає Resend, щоразу з Resend (копії шаблонів у нас немає). Фільтри «Мова» і «Тип» беруться з псевдоніма `<тип>-<мова>`, лишаються в адресі. API — `GET /api/admin/mail-templates[?id=]` (`AdminMailTemplatesController`, `MailTemplatesService`); читати шаблони вміє лише ключ із повним доступом `RESEND_ADMIN_KEY`, без нього — `templates_not_configured`, Resend не відповідає — `templates_unreachable`.
+- **Шаблон** (`MailTemplatePreview.tsx`): ліворуч лист у `iframe sandbox` на 600 або 375 px, праворуч панель:
+  - «Приклад» — приклади з файлу цього типу і «Як у Resend, без даних» (шаблон із незаповненими `{{{…}}}`);
+  - поле на кожну змінну шаблону (довгий текст — багаторядкове), з підказкою; лист змінюється одразу під час введення;
+  - «Повернути приклад» і «Скопіювати як JSON» — щоб перенести вдалі значення у файл прикладів;
+  - попередження: змінна без значення (у листі підсвічено жовтим), значення для змінної, якої шаблон не має, немає файлу прикладів для цього типу.
+  Нічого не зберігається: змінене живе, доки не обрано інший приклад чи шаблон.
+- **Рушій** (`game/src/pages/admin/mailPreview.ts`) не знає жодного листа: `variablesOf` знаходить змінні в HTML, `valuesOf` / `startingValues` складають значення прикладу для мови, `fill` вставляє їх, як Resend (екранує; порожнє — порожнє; немає значення — fallback `{{{NAME|…}}}` або підсвічений `{{{NAME}}}`), `fillText` — для теми. Новий шаблон працює в перегляді без змін коду — досить файлу прикладів.
+- Тема — та, що в шаблоні Resend; API може дати листу свою (дайджест, програма залучення).
+
+#### Обмеження
+
+- Приклади вбудовуються в збірку гри: новий чи змінений файл прикладів видно в адмінці після деплою гри. Без файлу шаблон однаково відкривається — значення можна ввести руками.
+- Адмінка лише показує: правити шаблон — у `templates/resend/` і переносити `deploy.sh prod templates`, правки в дашборді Resend наступне перенесення перезапише.
+- Картинки в листі (`https://pulsarkids.com/brand/mail/…`) видно в перегляді лише після деплою сайту з ними.
+
+Код: `api/…/core/MailTemplates.java`, `api/…/mail/service/MailTemplatesService.java`, `api/…/mail/web/AdminMailTemplatesController.java`, `game/src/pages/admin/{MailTemplatesPage,MailTemplatePreview}.tsx`, `mailPreview.ts`, `mailMocks.ts`. Специфікація — `docs/specs/features/admin-mail-templates.feature`. Тест-кейси — `docs/test-cases/parents/engagement-letters.md` (TC-ENG-007).
 
 
 ## 📄 docs/architecture/modules.md
@@ -6594,7 +6671,7 @@ Without those variables parent login is by email only (no password), and with th
 - `/admin` — **«Акаунти»**: every parent account as a row of a sortable table (the plan and, under the address, 🎟️ the code of the link it came by and 🎫 the partner's code — all read from Stripe: `billing.access|offer|promoCode`, `SubscriptionService.adminViews`; an unfolded row is three cards — «Акаунт», «План», «Діти» (`AccountDetail.module.css`) — and has «Відкрити в Auth0» and «Відкрити в Stripe», from `GET /api/admin/users?part=consoles&id=…` → `core/Consoles`) (`SortTable` with `detail`), with **who is here now** (column «Активність», counts «Грають зараз» / «Онлайн», a filter «лише онлайн»; the page asks again every 30 s while in sight): a child is *playing* while the game's heartbeats come (`last_heartbeat_at` within 90 s), an account is *online* while its game or cabinet loaded or saved its state within 5 minutes (`wk_parents.last_seen_at`, written by `GET|PUT /api/state` at most once a minute — `AccountService.markSeen`); otherwise the column says how long ago it was last seen and last played (`core/Activity`); a tap on a row unfolds it — where the account came from, its children and each child's progress per game — and the small buttons at the end of the row act on it: Google Speech on/off, the whole account on/off, delete. The table is `SortTable fit` (`table-layout: fixed`, widths per column, text wraps or is cut — **never a scroll sideways**; below 1280 px the date, children, tasks and plan move under the address). **Deleting is a wizard** (🗑️ → `ErasureWizard.tsx`, `GET|POST /api/admin/erasure` — `AdminErasureController`, `AccountErasureService`): seven steps (`ErasureStep`) — Stripe's subscriptions (cancelled) and customers (deleted) on both sides, every Auth0 user of the address (Management API, `core/Auth0Users`, `AUTH0_MGMT_*` — an M2M app made by `scripts/auth0/mgmt-app.sh`), the journal of letters, the worksheets' list, the address in other families' invitations, and last the account with its children (the outbox and the digests cascade). Each step's state (`ErasureStatus` pending / done / failed / off, with Stripe's or Auth0's own words in `error`) is read afresh from the service, never stored, so a step is taken alone, again after a failure, or done by hand in the dashboard and checked again; «delete all» runs them in order and stops at the first failure («continue from step …»). The account step waits until the others are clean unless forced, and after it the wizard lists what is left to do by hand. `DELETE /api/admin/users` and the parent's own `DELETE /api/state` run every step in one go (`eraseAll`; a failure keeps the account, 502). Only the paid invoices stay (tax law). **A switched-off account** (`wk_parents.disabled`, `PUT /api/admin/users { parentId, enabled }`) keeps everything, but nobody signs in to it — parent or child — and its save answers 403 `account_disabled` (`AccountService.requireEnabled`), which ends a session opened earlier (`useRemoteSync` → `expire('account_disabled')`). «Подарувати безкоштовно» — 1 or 2 free months of a paid plan (`giftMonths.ts`, `SubscriptionService.giveMonths`; `../plans.md`).
 - An account's «Листи» (`EngagementTimeline.tsx`) and the switch for everyone in the main settings (`EngagementSwitch.tsx`): `docs/architecture/emails.md`, «Програма залучення».
 - `/admin/feedback` — **«Звернення»**: the letters from the site (below).
-- `/admin/mail` — **«📬 Пошта»** (`MailboxPage.tsx`, backend `mail/`): «💬 Листування» — every letter we sent (the journal `wk_mail_log`, written by `MailSender`) and every letter to `hello@` (Resend Inbound), filtered by type, days and recipient, 50 a page, the filters in the address (`MailLog`); a letter opens its conversation, with an answer sent from `hello@`; unread counted beside the section; `…/mailings` «Розсилки» (`MailingsPage.tsx`) — the mailings and who is subscribed, read only; `…/outbox` «📤 Черга» — the outbox of the digests (`/admin/reports/mail` redirects there).
+- `/admin/mail` — **«📬 Пошта»** (`MailboxPage.tsx`, backend `mail/`): «💬 Листування» — every letter we sent (the journal `wk_mail_log`, written by `MailSender`) and every letter to `hello@` (Resend Inbound), filtered by type, days and recipient, 50 a page, the filters in the address (`MailLog`); a letter opens its conversation, with an answer sent from `hello@`; unread counted beside the section; `…/mailings` «Розсилки» (`MailingsPage.tsx`) — the mailings and who is subscribed, read only; `…/outbox` «📤 Черга» — the outbox of the digests (`/admin/reports/mail` redirects there); `…/templates` «Шаблони» (`MailTemplatesPage.tsx`) — every letter's template as Resend keeps it, read from Resend on every visit (`GET /api/admin/mail-templates`, needs `RESEND_ADMIN_KEY`), filtered by language and kind; one opens in a sandboxed frame at 600 / 375 px filled with an example (`templates/resend/mocks/<kind>.json`), beside it a panel of every variable to change (`MailTemplatePreview.tsx`, engine `mailPreview.ts`) — `docs/architecture/mail-templates.md`.
 - `/admin/referrals` — **«🎁 Запрошення»** (`ReferralsPage.tsx`, backend `referral/`): every invitation of «Подарунки друзів», its numbers and where it is now.
 - `/admin/leads` — **«📩 Аркуші: пошта»** (`LeadsPage.tsx`, `GET /api/admin/users?part=leads`): the addresses parents left on the site to print the worksheets, newest first, with a CSV download (`/admin/reports/leads` redirects here).
 - `/admin/links` — **«Посилання»**: everything about links in one place — making the owner's own links, the table of them with what each brought, the ready `utm_*` links for the channels, and the visits (see «Where accounts come from»).
