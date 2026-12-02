@@ -7,7 +7,6 @@
       "name": "Особисті коди, відсотки (Україна, США, Канада)",
       "values": {
         "all": {
-          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
@@ -72,7 +71,6 @@
       "name": "Особисті коди, ЄС: найнижча ціна за 30 днів",
       "values": {
         "all": {
-          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&offer=PK-7KQ2M9&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&offer=PK-8WR3NA&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
@@ -137,7 +135,6 @@
       "name": "ЄС, знижки вимкнено",
       "values": {
         "all": {
-          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",
@@ -202,7 +199,6 @@
       "name": "Під час акції (без кодів)",
       "values": {
         "all": {
-          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "YEAR_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=year&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MONTH_URL": "https://pulsarkids.com/parents/parent-login?plan=family&period=month&children=3&utm_source=email&utm_medium=engagement&utm_campaign=day_14",
           "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example",

@@ -8,8 +8,8 @@ import { PULSAR } from '../pulsar-kids-ui/src/colors.ts';
 export const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'pulsar-kids-mail-templates', 'resend');
 export const PICTURES = 'https://pulsarkids.com/brand/mail/';
 export const C = { page: '#F4F2FB', paper: '#FFFFFF', box: '#F8F7FC', line: '#E9E5F5', title: '#1E1B4B', text: '#374151', soft: '#6B7280', accent: '#7C3AED', tint: '#F5F3FF', link: '#6D28D9', head: '#2E1065', sun: '#FACC15' };
-/** The paywall's colours (`game/src/components/paywall/{Paywall,PlanCards}.module.css` on the default theme): its card, the frame, the gold button. */
-export const PAY = { ground: '#0b1026', frame: '#1b2036', edge: PULSAR.brand, ink: PULSAR.ink, soft: PULSAR.soft, accent: PULSAR.accent, pill: PULSAR.sun, gold: '#fecb4a', goldFrom: '#fde047', goldTo: '#ffb347', onGold: '#2a1060' };
+/** The plan card's colours: the brand's purple sky of the head and the site (`PULSAR.sky1 → sky2`, a solid `C.head` under it), and the paywall's gold button and pill (`game/src/components/paywall/{Paywall,PlanCards}.module.css`). */
+export const PAY = { sky1: PULSAR.sky1, sky2: PULSAR.sky2, ground: C.head, edge: '#7C3AED', ink: '#FFFFFF', soft: '#DDD6FE', accent: PULSAR.sun, pill: PULSAR.sun, gold: '#fecb4a', goldFrom: '#fde047', goldTo: '#ffb347', onGold: '#2a1060' };
 export const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const MONO = "'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace";
 
@@ -20,17 +20,13 @@ export const small = (text) => p(text, ` font-size:13px; line-height:1.5; color:
 export const lines = (name, style = '') => p(`{{{${name}}}}`, ` white-space:pre-line;${style}`);
 export const link = (url, text) => `<a href="{{{${url}}}}" target="_blank" style="color:${C.link}; text-decoration:underline;">${text}</a>`;
 
-/** What a button looks like: `play` — the way to the game; `pay` — the paywall's gold pill, the way to a plan. */
-const LOOK = {
-  play: { ground: C.accent, ink: '#FFFFFF', image: '', radius: 12, weight: 700, arc: 25 },
-  pay: { ground: PAY.gold, ink: PAY.onGold, image: ` background-image:linear-gradient(135deg, ${PAY.goldFrom}, ${PAY.goldTo});`, radius: 999, weight: 800, arc: 50 },
-};
-export const button = (url, text, margin = '6px 0 22px 0', look = LOOK.play) => `<table role="presentation" class="wide" cellpadding="0" cellspacing="0" border="0" style="margin:${margin};"><tr><td>
-<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{{${url}}}}" style="height:48px;v-text-anchor:middle;width:320px;" arcsize="${look.arc}%" stroke="f" fillcolor="${look.ground}"><w:anchorlock/><center style="color:${look.ink};font-family:sans-serif;font-size:16px;font-weight:bold;">${text}</center></v:roundrect><![endif]-->
-<!--[if !mso]><!--><a href="{{{${url}}}}" target="_blank" class="cta" style="display:inline-block; background-color:${look.ground};${look.image} color:${look.ink}; font-family:${FONT}; font-weight:${look.weight}; font-size:16px; line-height:1.3; text-align:center; text-decoration:none; padding:15px 28px; border-radius:${look.radius}px;">${text}</a><!--<![endif]-->
+/** Every button of every letter: the paywall's gold pill (owner, 2026-12-02). */
+export const button = (url, text, margin = '6px 0 22px 0') => `<table role="presentation" class="wide" cellpadding="0" cellspacing="0" border="0" style="margin:${margin};"><tr><td>
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{{${url}}}}" style="height:48px;v-text-anchor:middle;width:320px;" arcsize="50%" stroke="f" fillcolor="${PAY.gold}"><w:anchorlock/><center style="color:${PAY.onGold};font-family:sans-serif;font-size:16px;font-weight:bold;">${text}</center></v:roundrect><![endif]-->
+<!--[if !mso]><!--><a href="{{{${url}}}}" target="_blank" class="cta" style="display:inline-block; background-color:${PAY.gold}; background-image:linear-gradient(135deg, ${PAY.goldFrom}, ${PAY.goldTo}); color:${PAY.onGold}; font-family:${FONT}; font-weight:800; font-size:16px; line-height:1.3; text-align:center; text-decoration:none; padding:15px 28px; border-radius:999px;">${text}</a><!--<![endif]-->
 </td></tr></table>`;
-/** The button that leads to a plan. */
-export const payButton = (url, text, margin) => button(url, text, margin, LOOK.pay);
+/** The same button, inside a plan card. */
+export const payButton = button;
 
 /** A thesis and a line under it, its picture on the left. */
 export const point = (icon, title, text) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px 0;"><tr><td bgcolor="${C.box}" style="background-color:${C.box}; border:1px solid ${C.line}; border-left:4px solid ${C.accent}; border-radius:12px; padding:14px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -45,8 +41,8 @@ ${title ? `<p style="margin:0 0 6px 0; font-family:${FONT}; font-size:16px; font
 /** The text inside a card. */
 export const inCard = (text) => p(text, ' margin:0; white-space:pre-line;');
 
-/** A card of the paywall: its night ground and an even edge. */
-export const payCard = (body) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0; border-collapse:separate;"><tr><td bgcolor="${PAY.ground}" style="background-color:${PAY.ground}; border:2px solid ${PAY.edge}; border-radius:20px; padding:18px;">
+/** A plan card: the brand's purple sky and an even edge. */
+export const payCard = (body) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0; border-collapse:separate;"><tr><td bgcolor="${PAY.ground}" style="background-color:${PAY.ground}; background-image:linear-gradient(135deg, ${PAY.sky1}, ${PAY.sky2}); border:2px solid ${PAY.edge}; border-radius:20px; padding:18px;">
 ${body}
 </td></tr></table>`;
 /** A small line on it. */

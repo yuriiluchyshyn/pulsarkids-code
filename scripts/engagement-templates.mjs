@@ -42,7 +42,6 @@ const WORDS = {
     remind: 'Нагадуємо про план «Сімейний»:',
     stays: 'Якщо «Безкоштовного» вам досить, він лишається з вами.',
     last: 'Це останній лист серії. Дякуємо, що ви з нами!',
-    lastNew: 'Це останній лист серії. Акаунт лишається з вами.',
     all: 'Хочете одразу все? Ось план «Сімейний»:',
     sign: 'Команда Pulsar Kids',
     answers: { NO_TIME: 'Не було часу', NO_SIGN_IN: 'Не вдалося увійти', NO_GAME: 'Не знайшли гру для свого віку', NOT_NOW: 'Поки неактуально', OTHER: 'Інше', FREE_ENOUGH: 'Вистачає безкоштовного', TOO_EXPENSIVE: 'Задорого', STILL_LOOKING: 'Ще придивляємося', MISSING: 'Бракує чогось' },
@@ -80,7 +79,6 @@ const WORDS = {
     remind: 'A reminder about the Family plan:',
     stays: 'If Free is enough for you, it stays with you.',
     last: 'This is the last letter of the series. Thank you for being with us!',
-    lastNew: 'This is the last letter of the series. Your account stays with you.',
     all: 'Would you like everything at once? Here is the Family plan:',
     sign: 'The Pulsar Kids team',
     answers: { NO_TIME: 'No time yet', NO_SIGN_IN: 'Could not sign in', NO_GAME: 'No game for our age', NOT_NOW: 'Not relevant now', OTHER: 'Something else', FREE_ENOUGH: 'Free is enough', TOO_EXPENSIVE: 'Too expensive', STILL_LOOKING: 'Still looking', MISSING: 'Something is missing' },
@@ -118,7 +116,6 @@ const WORDS = {
     remind: 'Przypominamy o planie Rodzinnym:',
     stays: 'Jeśli plan Darmowy wystarcza, zostaje z Państwem.',
     last: 'To ostatni list z serii. Dziękujemy, że są Państwo z nami!',
-    lastNew: 'To ostatni list z serii. Konto zostaje z Państwem.',
     all: 'A może wszystko od razu? Oto plan Rodzinny:',
     sign: 'Zespół Pulsar Kids',
     answers: { NO_TIME: 'Nie było czasu', NO_SIGN_IN: 'Nie udało się zalogować', NO_GAME: 'Brak gry dla naszego wieku', NOT_NOW: 'Na razie nieaktualne', OTHER: 'Inne', FREE_ENOUGH: 'Darmowy wystarcza', TOO_EXPENSIVE: 'Za drogo', STILL_LOOKING: 'Jeszcze się rozglądamy', MISSING: 'Czegoś brakuje' },
@@ -158,7 +155,7 @@ const LETTERS = {
   'seven-played': (w) => [p('{{{INTRO}}}'), offer(w), sign(w)],
   'seven-new': (w) => [p('{{{INTRO}}}'), offer(w), p(link('PLAY_URL', w.orFree)), sign(w)],
   'fourteen-played': (w) => [p(w.remind), offer(w), p(w.stays), question(w, ['FREE_ENOUGH', 'TOO_EXPENSIVE', 'STILL_LOOKING', 'MISSING']), p(w.last), sign(w)],
-  'fourteen-new': (w) => [p('{{{PLAN}}}'), button('BUTTON_URL', w.open), p(w.all), offer(w), p(w.lastNew), sign(w)],
+  'fourteen-new': (w) => [p('{{{PLAN}}}'), p(w.all), offer(w), sign(w)],
 };
 
 for (const file of fs.readdirSync(OUT)) if (/^engagement-day-.*\.html$/.test(file)) fs.unlinkSync(path.join(OUT, file));

@@ -1,8 +1,8 @@
 /*
- * The star of the Pulsar Kids mark (`logoMarkSvg`) going round the planet's ring, twinkling as it goes: behind the
- * planet on the far half, before it on the near one. Two stars move together; each is seen on its own half.
+ * The spark of the Pulsar Kids mark (`logoMarkSvg`) going round the planet's ring, twinkling as it goes: behind the
+ * planet on the far half, before it on the near one. Two sparks move together; each is seen on its own half.
  * Only `transform` and `opacity` move. Still for those who ask for less motion and on weak devices.
- * The path is the ring of `LOGO` (`src/icons/icons.ts`): 15 × 5.2 in the mark's own units.
+ * The path is the ring of `LOGO` (`src/icons/icons.ts`): 33.6 × 9.2 in the mark's own units (viewBox 100).
  */
 .pk-logo {
   overflow: visible;
@@ -16,40 +16,40 @@
   }
 }
 @keyframes pk-logo-near {
-  0% { transform: translate(15.00px, 0.00px) scale(1.00); opacity: 1; }
-  6.25% { transform: translate(13.86px, 1.99px) scale(1.17); opacity: 1; }
-  12.5% { transform: translate(10.61px, 3.68px) scale(1.13); opacity: 1; }
-  18.75% { transform: translate(5.74px, 4.80px) scale(0.93); opacity: 1; }
-  25% { transform: translate(0.00px, 5.20px) scale(0.82); opacity: 1; }
-  31.25% { transform: translate(-5.74px, 4.80px) scale(0.93); opacity: 1; }
-  37.5% { transform: translate(-10.61px, 3.68px) scale(1.13); opacity: 1; }
-  43.75% { transform: translate(-13.86px, 1.99px) scale(1.17); opacity: 1; }
-  50% { transform: translate(-15.00px, 0.00px) scale(0.72); opacity: 0; }
-  56.25% { transform: translate(-13.86px, -1.99px) scale(0.60); opacity: 0; }
-  62.5% { transform: translate(-10.61px, -3.68px) scale(0.63); opacity: 0; }
-  68.75% { transform: translate(-5.74px, -4.80px) scale(0.77); opacity: 0; }
-  75% { transform: translate(-0.00px, -5.20px) scale(0.85); opacity: 0; }
-  81.25% { transform: translate(5.74px, -4.80px) scale(0.77); opacity: 0; }
-  87.5% { transform: translate(10.61px, -3.68px) scale(0.63); opacity: 0; }
-  93.75% { transform: translate(13.86px, -1.99px) scale(0.60); opacity: 0; }
-  100% { transform: translate(15.00px, -0.00px) scale(1.00); opacity: 1; }
+  0% { transform: translate(33.60px, 0.00px) scale(1.15); opacity: 1; }
+  6.25% { transform: translate(31.04px, 3.52px) scale(1.22); opacity: 1; }
+  12.5% { transform: translate(23.76px, 6.51px) scale(1.25); opacity: 1; }
+  18.75% { transform: translate(12.86px, 8.50px) scale(1.22); opacity: 1; }
+  25% { transform: translate(0.00px, 9.20px) scale(1.15); opacity: 1; }
+  31.25% { transform: translate(-12.86px, 8.50px) scale(1.08); opacity: 1; }
+  37.5% { transform: translate(-23.76px, 6.51px) scale(1.05); opacity: 1; }
+  43.75% { transform: translate(-31.04px, 3.52px) scale(1.08); opacity: 1; }
+  50% { transform: translate(-33.60px, 0.00px) scale(0.80); opacity: 0; }
+  56.25% { transform: translate(-31.04px, -3.52px) scale(0.87); opacity: 0; }
+  62.5% { transform: translate(-23.76px, -6.51px) scale(0.90); opacity: 0; }
+  68.75% { transform: translate(-12.86px, -8.50px) scale(0.87); opacity: 0; }
+  75% { transform: translate(-0.00px, -9.20px) scale(0.80); opacity: 0; }
+  81.25% { transform: translate(12.86px, -8.50px) scale(0.73); opacity: 0; }
+  87.5% { transform: translate(23.76px, -6.51px) scale(0.70); opacity: 0; }
+  93.75% { transform: translate(31.04px, -3.52px) scale(0.73); opacity: 0; }
+  100% { transform: translate(33.60px, -0.00px) scale(0.80); opacity: 1; }
 }
 @keyframes pk-logo-far {
-  0% { transform: translate(15.00px, 0.00px) scale(1.00); opacity: 0; }
-  6.25% { transform: translate(13.86px, 1.99px) scale(1.17); opacity: 0; }
-  12.5% { transform: translate(10.61px, 3.68px) scale(1.13); opacity: 0; }
-  18.75% { transform: translate(5.74px, 4.80px) scale(0.93); opacity: 0; }
-  25% { transform: translate(0.00px, 5.20px) scale(0.82); opacity: 0; }
-  31.25% { transform: translate(-5.74px, 4.80px) scale(0.93); opacity: 0; }
-  37.5% { transform: translate(-10.61px, 3.68px) scale(1.13); opacity: 0; }
-  43.75% { transform: translate(-13.86px, 1.99px) scale(1.17); opacity: 0; }
-  50% { transform: translate(-15.00px, 0.00px) scale(0.72); opacity: 1; }
-  56.25% { transform: translate(-13.86px, -1.99px) scale(0.60); opacity: 1; }
-  62.5% { transform: translate(-10.61px, -3.68px) scale(0.63); opacity: 1; }
-  68.75% { transform: translate(-5.74px, -4.80px) scale(0.77); opacity: 1; }
-  75% { transform: translate(-0.00px, -5.20px) scale(0.85); opacity: 1; }
-  81.25% { transform: translate(5.74px, -4.80px) scale(0.77); opacity: 1; }
-  87.5% { transform: translate(10.61px, -3.68px) scale(0.63); opacity: 1; }
-  93.75% { transform: translate(13.86px, -1.99px) scale(0.60); opacity: 1; }
-  100% { transform: translate(15.00px, -0.00px) scale(1.00); opacity: 0; }
+  0% { transform: translate(33.60px, 0.00px) scale(1.15); opacity: 0; }
+  6.25% { transform: translate(31.04px, 3.52px) scale(1.22); opacity: 0; }
+  12.5% { transform: translate(23.76px, 6.51px) scale(1.25); opacity: 0; }
+  18.75% { transform: translate(12.86px, 8.50px) scale(1.22); opacity: 0; }
+  25% { transform: translate(0.00px, 9.20px) scale(1.15); opacity: 0; }
+  31.25% { transform: translate(-12.86px, 8.50px) scale(1.08); opacity: 0; }
+  37.5% { transform: translate(-23.76px, 6.51px) scale(1.05); opacity: 0; }
+  43.75% { transform: translate(-31.04px, 3.52px) scale(1.08); opacity: 0; }
+  50% { transform: translate(-33.60px, 0.00px) scale(0.80); opacity: 1; }
+  56.25% { transform: translate(-31.04px, -3.52px) scale(0.87); opacity: 1; }
+  62.5% { transform: translate(-23.76px, -6.51px) scale(0.90); opacity: 1; }
+  68.75% { transform: translate(-12.86px, -8.50px) scale(0.87); opacity: 1; }
+  75% { transform: translate(-0.00px, -9.20px) scale(0.80); opacity: 1; }
+  81.25% { transform: translate(12.86px, -8.50px) scale(0.73); opacity: 1; }
+  87.5% { transform: translate(23.76px, -6.51px) scale(0.70); opacity: 1; }
+  93.75% { transform: translate(31.04px, -3.52px) scale(0.73); opacity: 1; }
+  100% { transform: translate(33.60px, -0.00px) scale(0.80); opacity: 0; }
 }

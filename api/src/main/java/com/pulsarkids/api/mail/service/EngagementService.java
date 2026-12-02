@@ -415,7 +415,6 @@ public class EngagementService {
         } else {
           subject = say(percent ? MailText.ENGAGEMENT_14_NEW_SUBJECT : MailText.ENGAGEMENT_14_NEW_SUBJECT_PLAIN, lang);
           words.put(PLAN, freePlan);
-          urls.put(BUTTON_URL, MailLinks.play(step.wire()));
         }
       }
       default -> throw new IllegalStateException(step.name());

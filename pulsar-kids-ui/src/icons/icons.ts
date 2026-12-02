@@ -86,40 +86,49 @@ export const PERMISSIONS = {
 } as const;
 
 /**
- * The mark of Pulsar Kids — the one place a planet stands for the product itself rather than a galaxy of games: a violet
- * planet, a golden ring and a four-pointed star that travels along the ring. The same shapes make the pages' mark
- * (below), the app icons and the letters' picture (`scripts/brand-icons.mjs`).
+ * The mark of Pulsar Kids — the one place a planet stands for the product itself rather than a galaxy of games: a round
+ * violet sky, a golden planet with a pink ring, a white four-pointed star, and a spark that travels along the ring (the
+ * owner, 2026-12-02: the mark beside «Pulsar Kids» in Gmail, everywhere). The same shapes make the pages' mark (below),
+ * the app icons, the sender's avatar and the letters' picture (`scripts/brand-icons.mjs`).
  */
 export const LOGO = {
-  viewBox: '0 0 36 36',
-  planet: { cx: 18, cy: 18, r: 9.5, from: '#A78BFA', to: '#7C3AED' },
-  shine: { cx: 14.5, cy: 14.5, r: 2.5 },
+  viewBox: '0 0 100 100',
+  sky: { from: '#4f46e5', to: '#9333ea' },
+  planet: { cx: 50, cy: 53.4, r: 20.2, from: '#fde047', to: '#fb923c' },
   /** The ring, before it is tilted. */
-  ring: { cx: 18, cy: 18, rx: 15, ry: 5.2, tilt: -22, color: '#FACC15' },
-  /** The star round its own centre. */
-  star: 'M0-3.4.85-.85 3.4 0 .85.85 0 3.4-.85.85-3.4 0-.85-.85Z',
+  ring: { cx: 50, cy: 53.4, rx: 33.6, ry: 9.2, tilt: -18, color: '#f0abfc', width: 5 },
+  /** The star, at rest beside the planet. */
+  star: { x: 73.5, y: 26.9, path: 'M0-8.8 2.5-2.5 8.8 0 2.5 2.5 0 8.8-2.5 2.5-8.8 0-2.5-2.5Z' },
+  dots: [
+    { cx: 25.2, cy: 26.7, r: 2.5, opacity: 0.9 },
+    { cx: 80.2, cy: 78.6, r: 1.8, opacity: 0.8 },
+  ],
 } as const;
 
-/** Where the star is, in the ring's own (tilted) frame, `turn` of the way round (0 — the right tip, at rest; the near half comes first). */
+/** Where the spark is, in the ring's own (tilted) frame, `turn` of the way round (0 — the right tip, at rest; the near half comes first). */
 export function starAt(turn: number): { x: number; y: number; near: boolean } {
   const angle = turn * 2 * Math.PI;
   return { x: LOGO.ring.rx * Math.cos(angle), y: LOGO.ring.ry * Math.sin(angle), near: turn % 1 < 0.5 };
 }
 
-/** What the mark is drawn of, from the far to the near: `far` and `near` are put where the star is. */
-export function logoShapes(id: string, far: string, near: string): string {
-  const { planet, shine, ring } = LOGO;
+/**
+ * What the mark is drawn of, from the far to the near: `far` and `near` are put where the spark is (in the ring's
+ * frame). `sky` — the round violet ground (a tile that has its own ground draws it without).
+ */
+export function logoShapes(id: string, far: string, near: string, { sky = true } = {}): string {
+  const { planet, ring, star, dots } = LOGO;
   const tilted = `transform="translate(${ring.cx} ${ring.cy}) rotate(${ring.tilt})"`;
-  const half = (sweep: 0 | 1) => `<path d="M${ring.rx} 0A${ring.rx} ${ring.ry} 0 0 ${sweep} ${-ring.rx} 0" fill="none" stroke="${ring.color}" stroke-width="2.3" stroke-linecap="round"${sweep ? '' : ' stroke-opacity="0.45"'}/>`;
-  return `<defs><linearGradient id="${id}" x1="8" y1="8" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${planet.from}"/><stop offset="1" stop-color="${planet.to}"/></linearGradient></defs><g ${tilted}>${half(0)}${far}</g><circle cx="${planet.cx}" cy="${planet.cy}" r="${planet.r}" fill="url(#${id})"/><circle cx="${shine.cx}" cy="${shine.cy}" r="${shine.r}" fill="#fff" fill-opacity="0.22"/><g ${tilted}>${half(1)}${near}</g>`;
+  const half = (sweep: 0 | 1) => `<path d="M${ring.rx} 0A${ring.rx} ${ring.ry} 0 0 ${sweep} ${-ring.rx} 0" fill="none" stroke="${ring.color}" stroke-width="${ring.width}" stroke-linecap="round"/>`;
+  const ground = sky ? `<circle cx="50" cy="50" r="50" fill="url(#${id}-sky)"/>` : '';
+  return `<defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${LOGO.sky.from}"/><stop offset="1" stop-color="${LOGO.sky.to}"/></linearGradient><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${planet.from}"/><stop offset="1" stop-color="${planet.to}"/></linearGradient></defs>${ground}<g ${tilted}>${half(0)}${far}</g><circle cx="${planet.cx}" cy="${planet.cy}" r="${planet.r}" fill="url(#${id})"/><g ${tilted}>${half(1)}${near}</g><path d="${star.path}" fill="#fff" transform="translate(${star.x} ${star.y})"/>${dots.map((d) => `<circle cx="${d.cx}" cy="${d.cy}" r="${d.r}" fill="#fff" opacity="${d.opacity}"/>`).join('')}`;
 }
 
-/** The star itself, upright wherever it is on the tilted ring. */
-export const logoStar = (attributes = '') => `<path d="${LOGO.star}" fill="#FEF08A" transform="rotate(${-LOGO.ring.tilt})"${attributes}/>`;
+/** The spark itself: a white point with a soft glow. */
+export const logoStar = (attributes = '') => `<g${attributes}><circle r="6" fill="#fff" opacity="0.35"/><circle r="3.6" fill="#fff"/></g>`;
 
-/** The mark as SVG markup. The star is drawn behind and before the planet; `styles/logo.css` shows the one whose half it is on and moves both. */
+/** The mark as SVG markup. The spark is drawn behind and before the planet; `styles/logo.css` shows the one whose half it is on and moves both. */
 export function logoMarkSvg(className = 'icon-logo'): string {
   const { x } = starAt(0);
-  const star = (name: string, shown: boolean) => `<g transform="translate(${x} 0)"${shown ? '' : ' opacity="0"'} class="${name}">${logoStar()}</g>`;
-  return `<svg class="${className} pk-logo" xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO.viewBox}" width="1em" height="1em" aria-hidden="true" focusable="false">${logoShapes('pk-logo-planet', star('pk-logo-far', false), star('pk-logo-near', true))}</svg>`;
+  const spark = (name: string, shown: boolean) => `<g transform="translate(${x} 0)"${shown ? '' : ' opacity="0"'} class="${name}">${logoStar()}</g>`;
+  return `<svg class="${className} pk-logo" xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO.viewBox}" width="1em" height="1em" aria-hidden="true" focusable="false">${logoShapes('pk-logo-planet', spark('pk-logo-far', false), spark('pk-logo-near', true))}</svg>`;
 }

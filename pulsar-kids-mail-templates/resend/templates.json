@@ -63,7 +63,7 @@
     "name": "engagement-day-fourteen-new",
     "about": "The engagement programme, day 14, not begun: the account stays, the offer, the last letter (mail/service/EngagementService); the subject is given with each letter",
     "subject": { "uk": "Ваш акаунт чекає на вас", "en": "Your account is waiting for you", "pl": "Konto czeka na Państwa" },
-    "variables": ["PLAN", "BUTTON_URL", "PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "MANAGE_URL"]
+    "variables": ["PLAN", "PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "MANAGE_URL"]
   },
   {
     "name": "locked-games",
