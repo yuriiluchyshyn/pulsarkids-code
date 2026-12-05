@@ -94,7 +94,8 @@ public class InactiveService {
   }
 
   private InactiveState stateOf(Parent parent, Instant now) {
-    return parent.isDisabled() ? InactiveState.ACTIVE : Inactive.stateOf(seenOf(parent), warningOf(parent), now);
+    // A demo is not warned: unused, it is deleted after 30 days (`DemoService.sweep`).
+    return parent.isDisabled() || !parent.isConfirmed() ? InactiveState.ACTIVE : Inactive.stateOf(seenOf(parent), warningOf(parent), now);
   }
 
   /** One pass of the scheduler; answers how many accounts were deleted. */

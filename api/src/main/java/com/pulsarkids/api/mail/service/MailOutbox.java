@@ -106,6 +106,8 @@ public class MailOutbox {
     if (kind == null || kind == MailKind.PREVIEW || letter.getParentId() == null) return true;
     Parent parent = parents.findById(letter.getParentId()).orElse(null);
     if (parent == null || parent.isDisabled()) return false;
+    // A demo (an address not proved) gets its one letter of the service and nothing else.
+    if (!parent.isConfirmed() && kind != MailKind.DEMO) return false;
     return switch (kind) {
       case DIGEST -> parent.isDigestEmails();
       case MARKETING -> parent.isMarketingEmails();

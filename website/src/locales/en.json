@@ -277,7 +277,7 @@
     "answers": "Answers on the board",
     "right": "Right answer",
     "try": "Play this game",
-    "tryNote": "First a free parent account, no card, and the game opens right after.",
+    "tryNote": "Just a parent’s email, no card, and the game opens right away.",
     "more": "More games in the {galaxy} galaxy",
     "otherGalaxies": "Other galaxies",
     "gamesCount": {
@@ -439,5 +439,23 @@
     "goPaid": "Cancel in your account any time.",
     "goFree": "No card. Move to a paid plan whenever you like.",
     "safe": "No ads or in-game purchases · secure payment by Stripe"
+  },
+  "demo": {
+    "title": "Let’s start the game",
+    "sub": "Enter a parent’s email and the game opens right away. No card needed.",
+    "email": "Parent’s email",
+    "placeholder": "mum@example.com",
+    "start": "Open the game",
+    "starting": "Opening…",
+    "consentBefore": "By pressing, you agree to the ",
+    "consentTerms": "terms",
+    "consentAnd": " and the ",
+    "consentPrivacy": "privacy policy",
+    "consentAfter": ".",
+    "close": "Close",
+    "invalid": "Please check the email address: it looks mistyped.",
+    "failed": "The game didn’t open just now. Please try again in a minute.",
+    "signIn": "Sign in to the parents’ area",
+    "confirm": "Confirm account"
   }
 }

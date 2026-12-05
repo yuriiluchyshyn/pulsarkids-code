@@ -341,3 +341,24 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* A demo account before paying (`email-demo-access.feature`): one card — what is asked and why, «Підтвердити акаунт». */
+.confirmBox {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin: 8px auto;
+  padding: 24px 20px;
+  text-align: center;
+}
+.confirmBox h3 {
+  margin: 0;
+}
+.confirmBox p {
+  margin: 0;
+  color: var(--text-soft, inherit);
+}
+.confirmIcon {
+  font-size: 3rem;
+}

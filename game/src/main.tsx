@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';
 import { App } from './App';
-import { adoptChildHandoff, dropStaleSession, watchSession } from '@/core/account/auth/useAuthStore';
+import { adoptChildHandoff, adoptDemoHandoff, dropStaleSession, watchSession } from '@/core/account/auth/useAuthStore';
 import { rememberSource } from '@/core/app/attribution';
 import { rememberAdClick } from '@/core/app/adClick';
 import { keepGames } from '@/core/app/closedGames';
@@ -32,6 +32,8 @@ import './games';
 // Opened from the parent cabinet as one of the children: sign in before the
 // first render, so the login page never flashes.
 adoptChildHandoff();
+// A demo begun on the site: its sessions arrive in the fragment the same way.
+adoptDemoHandoff();
 // Quick access (an icon on the home screen): keep the browser's install prompt
 // for when the family says «Add», and open the offer if the address asks for it
 // (the cabinet's «add the child's game» arrives with `?quick`).

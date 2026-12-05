@@ -498,3 +498,18 @@ CREATE TABLE IF NOT EXISTS wk_mail_answers (
   answered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (parent_id, letter)
 );
+
+-- 2026-12-05 (the owner's yes): a demo account by email alone (docs/specs/features/email-demo-access.feature). NULL —
+-- the address is not confirmed yet (a demo begun on the site); confirmed by signing in through Auth0. Every account
+-- made before is confirmed from its creation — once: the block runs only while the column is missing.
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'wk_parents'
+      AND column_name = 'confirmed_at') THEN
+    ALTER TABLE wk_parents
+      ADD COLUMN confirmed_at TIMESTAMPTZ;
+    UPDATE wk_parents
+      SET confirmed_at = created_at;
+  END IF;
+END $$;

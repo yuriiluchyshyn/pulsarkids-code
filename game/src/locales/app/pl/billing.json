@@ -57,6 +57,10 @@
       "other": "{count} dziecka"
     },
     "checkout": {
+      "confirmTitle": "Potwierdź konto, aby zapłacić",
+      "confirmText": "To zajmie minutę: Pulsar Kids otworzy rejestrację z Twoim adresem. Potem wrócisz tutaj z tym samym planem, a profil dziecka z postępami zostanie.",
+      "confirmButton": "Potwierdź konto",
+      "confirmBack": "Wróć do planów",
       "back": "Wróć do planów",
       "address": "Adres rozliczeniowy",
       "card": "Metoda płatności",

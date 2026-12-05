@@ -137,7 +137,7 @@ public class NoticeService {
   }
 
   private List<Parent> audience(Notice notice) {
-    List<Parent> open = tx.execute((status) -> parents.findAll()).stream().filter((p) -> !p.isDisabled()).toList();
+    List<Parent> open = tx.execute((status) -> parents.findAll()).stream().filter((p) -> !p.isDisabled() && p.isConfirmed()).toList();
     if (notice.kind() != NoticeKind.PRICE) return open;
     Map<Integer, PlanTier> tiers = perks.tiers();
     return open.stream().filter((p) -> tiers.get(p.getId()) == notice.plan()).toList();

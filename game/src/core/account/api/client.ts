@@ -1240,7 +1240,8 @@ export const mailApi = {
 };
 
 export type MailKind =
-  | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'engagement_14' | 'locked_games' | 'offers' | 'marketing' | 'referral'
+  | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'engagement_14' | 'locked_games'
+  | 'demo' | 'offers' | 'marketing' | 'referral'
   | 'withdrawal' | 'inactive' | 'notice' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
 export type MailStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'received';
 

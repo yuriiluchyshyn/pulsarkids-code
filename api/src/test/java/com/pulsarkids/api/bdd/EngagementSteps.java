@@ -186,8 +186,10 @@ public class EngagementSteps {
     int id = in.at("/user/id").asInt();
     ids.put(email, id);
     tokens.put(email, in.get("token").asText());
-    db.update("UPDATE wk_parents SET country = ?, created_at = ?, lang = 'uk', time_zone = 'Europe/Kyiv' WHERE id = ?",
-        country.isEmpty() ? null : country.toLowerCase(), Timestamp.from(at(moment)), id);
+    // Made then, and confirmed then — as every account but a demo is.
+    Timestamp made = Timestamp.from(at(moment));
+    db.update("UPDATE wk_parents SET country = ?, created_at = ?, confirmed_at = ?, lang = 'uk', time_zone = 'Europe/Kyiv' WHERE id = ?",
+        country.isEmpty() ? null : country.toLowerCase(), made, made, id);
   }
 
   @Given("родина {string} має план {string}")

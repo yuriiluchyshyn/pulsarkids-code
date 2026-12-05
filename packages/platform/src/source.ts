@@ -25,6 +25,19 @@ export const LINK_PARAM = 'l';
 export const SIGNUP_PARAM = 'signup';
 
 /**
+ * The address the parents' login fills in on Auth0's form (`login_hint`): `parents.…/parent-login?signup=1&email=…` —
+ * how a demo begun with that address is confirmed (`docs/specs/features/email-demo-access.feature`).
+ */
+export const LOGIN_HINT_PARAM = 'email';
+
+/**
+ * The fragment the site hands a begun demo to the game with: `play.…/#demo=<parents' session>~<child's session>` —
+ * never sent to a server (the game's `adoptDemoHandoff`).
+ */
+export const DEMO_HANDOFF = '#demo=';
+export const DEMO_HANDOFF_SPLIT = '~';
+
+/**
  * Set on the parents' cabinet to open the form of a new child at once: `parents.…/parent?add=child` — where step 2
  * of «How to start» on the site leads. The cabinet takes it out of the address once read.
  */

@@ -83,6 +83,10 @@ public final class Fields {
   public static final String CHILDREN_AFTER = "childrenAfter";
   public static final String CHILD_ID = "childId";
   public static final String PARENT_COUNTRY = "parentCountry";
+  /** The account's address is proved (`Parent.confirmedAt`); false — a demo. */
+  public static final String CONFIRMED = "confirmed";
+  /** The demo's child session (`DemoController`). */
+  public static final String CHILD_TOKEN = "childToken";
   public static final String TRANSCRIPT = "transcript";
   public static final String SYLLABLES = "syllables";
   public static final String STAGE = "stage";

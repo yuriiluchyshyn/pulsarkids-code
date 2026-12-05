@@ -73,6 +73,9 @@ import org.springframework.web.bind.annotation.RestController;
  * with it is the invited family (the inviter's gift is ready once it has a child's profile); the answer says whether
  * it counted as `referral`.
  *
+ * A demo account begun on the site with the address alone (`DemoService`) is confirmed by the first sign-in here: it
+ * keeps its child and play and counts as a sign-up (`created`).
+ *
  * An account the owner switched off answers 403 `account_disabled`.
  */
 @RestController
@@ -136,7 +139,8 @@ public class LoginController extends ApiController {
 
     schema.ensure();
     Parent user = accounts.findParentByEmail(email);
-    if (user != null) return session(user, false, body);
+    // Without Auth0 (a developer's machine, the tests) signing in by the address confirms a demo account.
+    if (user != null) return session(user, accounts.confirm(user), body);
 
     JsonNode create = Json.at(body, Fields.CREATE);
     if (!(create.isBoolean() && create.booleanValue())) {
@@ -176,6 +180,9 @@ public class LoginController extends ApiController {
     Parent user = accounts.findParentByEmail(email);
     boolean created = user == null;
     if (created) user = created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), Wire.of(Lang.class, Json.text(claims.get(Fields.LANG_CLAIM))));
+    // A demo begun on the site (`email-demo-access.feature`): Auth0 has proved the address, so the demo — its child and
+    // play — is the parents' now, and it counts as a new sign-up.
+    else created = accounts.confirm(user);
     return session(user, created, body);
   }
 }

@@ -10,8 +10,10 @@ import { wirePortalLinks } from './portals.ts';
 import { wireSheet } from './sheets.ts';
 import { wireSheetGate } from './sheet-gate.ts';
 import { wireFaq } from './faq.ts';
+import { wireDemo } from './demo.ts';
 
 wirePortalLinks();
+wireDemo();
 wireAnalytics();
 wireLanguageMenu();
 void showPricingLinks();

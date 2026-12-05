@@ -11,8 +11,10 @@ import { countArrival } from './visit.ts';
 import { wireFaq } from './faq.ts';
 import { wireShowcase } from './showcase.ts';
 import { wireCue } from './cue.ts';
+import { wireDemo } from './demo.ts';
 
 wirePortalLinks();
+wireDemo();
 countArrival();
 wireAnalytics();
 wireLanguageMenu();

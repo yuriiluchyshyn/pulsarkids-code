@@ -281,7 +281,7 @@
     "answers": "Odpowiedzi na planszy",
     "right": "Poprawna odpowiedź",
     "try": "Zagraj w tę grę",
-    "tryNote": "Najpierw darmowe konto rodzica, bez karty — i gra otworzy się od razu.",
+    "tryNote": "Tylko e-mail rodzica, bez karty — i gra otworzy się od razu.",
     "more": "Więcej gier z galaktyki „{galaxy}”",
     "otherGalaxies": "Inne galaktyki",
     "gamesCount": {
@@ -455,5 +455,23 @@
     "goPaid": "Anulujesz w panelu w każdej chwili.",
     "goFree": "Bez karty. Na płatny plan przejdziesz, kiedy chcesz.",
     "safe": "Bez reklam i zakupów w grze · bezpieczna płatność przez Stripe"
+  },
+  "demo": {
+    "title": "Zaczynamy grę",
+    "sub": "Podaj e-mail rodzica, a gra otworzy się od razu. Karta nie jest potrzebna.",
+    "email": "E-mail rodzica",
+    "placeholder": "mama@example.com",
+    "start": "Otwórz grę",
+    "starting": "Otwieramy…",
+    "consentBefore": "Naciskając, akceptujesz ",
+    "consentTerms": "regulamin",
+    "consentAnd": " i ",
+    "consentPrivacy": "politykę prywatności",
+    "consentAfter": ".",
+    "close": "Zamknij",
+    "invalid": "Sprawdź adres e-mail: wygląda na to, że jest w nim błąd.",
+    "failed": "Gra nie otworzyła się teraz. Spróbuj ponownie za minutę.",
+    "signIn": "Zaloguj się do panelu rodzica",
+    "confirm": "Potwierdź konto"
   }
 }

@@ -237,7 +237,7 @@ class ApiTest {
   void theSaveIsTakenApartAndPutTogetherAgain() throws Exception {
     assertEquals(401, call("GET", "/api/state", null).status());
     Answer empty = asParent("GET", "/api/state", null);
-    assertEquals(json("{'children':[],'activeChildId':null,'parentLang':null,'childWizardOff':false,'planOfferOff':false,'logins':2}"), empty.body().get("state"));
+    assertEquals(json("{'children':[],'activeChildId':null,'parentLang':null,'childWizardOff':false,'planOfferOff':false,'logins':2,'confirmed':true}"), empty.body().get("state"));
     assertFalse(empty.body().at("/features/cloudTts").asBoolean());
     assertEquals("invalid_state", asParent("PUT", "/api/state", Map.of("state", List.of())).text("error"));
 

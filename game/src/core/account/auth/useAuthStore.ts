@@ -1,6 +1,8 @@
 import { tApp, useDeviceLang, type AppKey } from '@/core/translator';
 import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { getPortal } from '@/core/app/portal';
+import { DEMO_HANDOFF, DEMO_HANDOFF_SPLIT } from '@pulsar/platform';
+import { markDemoArrival } from '@/core/app/demoArrival';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { api, ApiError, type AuthUser } from '@/core/account/api/client';
@@ -303,4 +305,47 @@ export function adoptChildHandoff(): void {
   } catch {
     /* not a token — ignore, the login page shows as usual */
   }
+}
+
+/** What a session token says of itself: the account, and the child for a child's session. */
+function tokenOf(token: string): { user: number; childId: string | null; email?: string } | null {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    const user = Number(payload.sub);
+    if (!Number.isInteger(user)) return null;
+    return { user, childId: typeof payload.childId === 'string' ? payload.childId : null, ...(typeof payload.email === 'string' ? { email: payload.email } : {}) };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A demo begun on the site with the address alone (`docs/specs/features/email-demo-access.feature`): the site hands
+ * both sessions over in the fragment — `#demo=<parents'>~<child's>` — which never reaches a server. The child's
+ * becomes this portal's (the game opens at once, on the page the address names: the hub, or a game), the parents'
+ * goes where the cabinet keeps its own (one origin), so «Батькам» opens the cabinet without signing in. Both are
+ * wiped from the address bar and history.
+ */
+export function adoptDemoHandoff(): void {
+  const { hash, pathname, search } = window.location;
+  if (!hash.startsWith(DEMO_HANDOFF)) return;
+  window.history.replaceState(null, '', pathname + search);
+  const [grown, child] = hash.slice(DEMO_HANDOFF.length).split(DEMO_HANDOFF_SPLIT);
+  const parent = grown ? tokenOf(grown) : null;
+  const kid = child ? tokenOf(child) : null;
+  if (!parent || !kid || parent.user !== kid.user || !kid.childId) return;
+  if (storedAccounts().some((id) => id !== parent.user)) wipeDevice();
+  useGameStore.getState().resetAll();
+  const since = Date.now();
+  markAuth(parent.user);
+  try {
+    localStorage.setItem(AUTH_STORAGE_KEYS.other, JSON.stringify({ state: { token: grown, user: { id: parent.user, email: parent.email }, childId: null, since }, version: 0 }));
+  } catch {
+    /* no storage: the cabinet asks to sign in */
+  }
+  // On a developer's machine both portals are one: the child plays unless the address is the cabinet's.
+  const playing = getPortal() === 'kid' || (getPortal() === 'dev' && !pathname.startsWith('/parent'));
+  const own = playing ? { token: child, user: { id: parent.user }, childId: kid.childId } : { token: grown, user: { id: parent.user, email: parent.email }, childId: null };
+  useAuthStore.setState({ ...own, since, error: null });
+  if (playing) markDemoArrival();
 }

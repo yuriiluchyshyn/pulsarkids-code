@@ -65,7 +65,7 @@ public class LockedGamesLetter {
   }
 
   private boolean tell(Parent parent, Instant now) {
-    if (!parent.isBlurredGameEmails() || parent.isDisabled() || !LockedGames.evening(now, Digest.zoneOf(parent.getTimeZone()))) return false;
+    if (!parent.isBlurredGameEmails() || parent.isDisabled() || !parent.isConfirmed() || !LockedGames.evening(now, Digest.zoneOf(parent.getTimeZone()))) return false;
     Map<String, Child> kids = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(parent.getId()).stream().collect(Collectors.toMap(Child::getId, (kid) -> kid));
     List<LockedInterest> rows = interest.findOf(kids.keySet());
     if (rows.stream().anyMatch((row) -> LockedGames.toldThisEvening(row.getNotifiedAt(), now))) return false;

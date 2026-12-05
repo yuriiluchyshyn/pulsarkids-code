@@ -24,6 +24,8 @@ public enum Text {
   MAIL_REPLY_YOU_WROTE("mail.reply.youWrote"),
   SPEECH_SAMPLE("speech.sample"),
   CHILD_DEFAULT_NAME("child.defaultName"),
+  /** The name of the demo's child until the parents rename it (`AccountService.addDemoChild`). */
+  DEMO_CHILD_NAME("child.demoName"),
   /** The receipt of a withdrawal from the contract (`MailKind.WITHDRAWAL`): the pieces the Resend template is filled with. */
   WITHDRAWAL_SUBJECT("withdrawal.subject"),
   WITHDRAWAL_CONTRACT("withdrawal.contract"),

@@ -108,8 +108,10 @@ public class EngagementService {
   }
 
   static Engagement.Account accountOf(Parent parent) {
-    return new Engagement.Account(parent.getCreatedAt(), parent.getCountry(), Engagement.zoneOf(parent.getTimeZone(), parent.getCountry()),
-        parent.isOfferEmails(), parent.isDisabled(), parent.getOfferConsentAt(), parent.getFunnelStartedAt(), parent.getFunnelStoppedAt());
+    // A demo is outside the programme; a confirmed demo begins it from the day it was confirmed.
+    Instant start = parent.getConfirmedAt() != null && parent.getCreatedAt() != null && parent.getConfirmedAt().isAfter(parent.getCreatedAt()) ? parent.getConfirmedAt() : parent.getCreatedAt();
+    return new Engagement.Account(start, parent.getCountry(), Engagement.zoneOf(parent.getTimeZone(), parent.getCountry()),
+        parent.isOfferEmails(), parent.isDisabled() || !parent.isConfirmed(), parent.getOfferConsentAt(), parent.getFunnelStartedAt(), parent.getFunnelStoppedAt());
   }
 
   private List<Engagement.Sent> sentOf(int parentId) {

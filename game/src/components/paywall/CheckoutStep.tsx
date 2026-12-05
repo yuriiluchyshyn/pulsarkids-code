@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import type { StripeCheckoutElementsSdk, StripeCheckoutLoadActionsSuccess, StripeCheckoutSession } from '@stripe/stripe-js';
 import { afterCoupon, featureParts, featuresOf, formatPrice, paidPlan, planName, totalOf, type Catalog, type View } from '@pulsar/plans';
-import { LEGAL_UPDATED, legalUrl } from '@pulsar/platform';
-import { siteOrigin } from '@/core/app/portal';
+import { LEGAL_UPDATED, LOGIN_HINT_PARAM, SIGNUP_PARAM, legalUrl, queryOfOffer } from '@pulsar/platform';
+import { portalUrl, siteOrigin } from '@/core/app/portal';
+import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { blocking } from '@/core/app/busy';
 import { ApiError, billingApi, type CheckoutBegun } from '@/core/account/api/client';
 import { usePlan } from '@/core/account/billing/usePlan';
@@ -78,6 +79,8 @@ export function CheckoutStep({ token, catalog, view, promo, onPromo, onBack, onD
   const [promoError, setPromoError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  /** A demo account: its address is to be confirmed (Auth0) before it may pay (`email-demo-access.feature`). */
+  const [confirm, setConfirm] = useState(false);
   const sessionId = useRef<string | null>(null);
   /** The plan's start discount is on the session: its line says so in our words. */
   const [intro, setIntro] = useState(false);
@@ -125,8 +128,10 @@ export function CheckoutStep({ token, catalog, view, promo, onPromo, onBack, onD
       if (loaded.type === 'error') throw new Error(loaded.error.message);
       setActions(loaded.actions);
       setSession(loaded.actions.getSession());
-    })().catch(() => {
-      if (!gone) setError(t('billing.checkout.error'));
+    })().catch((err: unknown) => {
+      if (gone) return;
+      if (err instanceof ApiError && err.code === 'confirm_required') setConfirm(true);
+      else setError(t('billing.checkout.error'));
     });
     return () => {
       gone = true;
@@ -168,6 +173,19 @@ export function CheckoutStep({ token, catalog, view, promo, onPromo, onBack, onD
     setError(result?.type === 'error' ? result.error.message : t('billing.checkout.error'));
   };
 
+  /**
+   * «Підтвердити акаунт»: to Auth0's sign-up with the demo's address filled in, and the choice — plan, period,
+   * children, code — in the address as an offer (`@pulsar/platform` offer), so the payment opens again just as it was.
+   * Our session of the demo is let go first, so the parents' login goes on to Auth0; the account stays the same.
+   */
+  const confirmAccount = () => {
+    const email = useAuthStore.getState().user?.email ?? '';
+    const offer = queryOfOffer({ plan: 'paid', ...(plan ? { planId: plan.id } : {}), period: view.period, children: view.children, ...(promo ? { promo } : {}) });
+    const hint = email ? `&${LOGIN_HINT_PARAM}=${encodeURIComponent(email)}` : '';
+    useAuthStore.getState().expire();
+    window.location.assign(`${portalUrl('parent', '/parent-login')}?${SIGNUP_PARAM}=1${hint}&${offer}`);
+  };
+
   const date = (seconds: number) => new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(seconds * 1000));
   /** A line in the cabinet's language (Stripe has no Ukrainian): the extra children by their price, else the plan. */
   const extraAmount = totalOf(catalog, view)?.extra?.amount;
@@ -199,6 +217,24 @@ export function CheckoutStep({ token, catalog, view, promo, onPromo, onBack, onD
   /** The start discount in our words: «Перший місяць −30 %», for the year «Перший рік −35 %». */
   const introLabel = (percent: number | null | undefined) =>
     t(view.period === 'year' ? 'billing.checkout.introYearLine' : 'billing.checkout.introLine', { percent: percent ? Math.round(percent) : '' });
+
+  if (confirm) {
+    return (
+      <div className={checkoutStyles.confirmBox}>
+        <FeatureIcon id="badge" className={checkoutStyles.confirmIcon} />
+        <h3>{t('billing.checkout.confirmTitle')}</h3>
+        <p>{t('billing.checkout.confirmText')}</p>
+        <button type="button" className={styles.primary} onClick={confirmAccount}>
+          {t('billing.checkout.confirmButton')}
+        </button>
+        {onBack && (
+          <button type="button" className={styles.secondary} onClick={onBack}>
+            {t('billing.checkout.confirmBack')}
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={checkoutStyles.checkout}>

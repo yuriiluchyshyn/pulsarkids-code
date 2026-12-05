@@ -72,6 +72,12 @@
     "variables": ["GAMES", "PLANS_URL", "MANAGE_URL"]
   },
   {
+    "name": "demo-started",
+    "about": "The one letter of a demo begun on the site with the address alone (mail/service/DemoLetter)",
+    "subject": { "uk": "Демо Pulsar Kids відкрите", "en": "Your Pulsar Kids demo is open", "pl": "Demo Pulsar Kids jest otwarte" },
+    "variables": ["CABINET_URL"]
+  },
+  {
     "name": "inactive",
     "about": "An account nobody has opened for 23 months is to be deleted (mail/service/InactiveService); the subject is given with each letter",
     "subject": { "uk": "Ваш акаунт Pulsar Kids буде видалено", "en": "Your Pulsar Kids account will be deleted", "pl": "Państwa konto Pulsar Kids zostanie usunięte" },

@@ -16,6 +16,8 @@ public enum MailKind implements Wire {
   OFFERS,
   /** Closed games a child keeps touching (`blurred_game_emails`). */
   LOCKED_GAMES,
+  /** The one letter of a demo begun on the site (`DemoLetter`): a letter of the service, no switch stops it. */
+  DEMO,
   /** The engagement programme's five letters (`EngagementStep`); they answer to `offer_emails`. */
   ENGAGEMENT_0,
   ENGAGEMENT_1,

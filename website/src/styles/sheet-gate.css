@@ -115,3 +115,18 @@
     text-align: center;
   }
 }
+
+/* ---- the demo by a parent's email (`scripts/demo.ts`): the same window, with the consent line under the button ---- */
+.demo-consent {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  opacity: 0.75;
+  text-align: center;
+}
+.demo-consent a {
+  color: inherit;
+  text-decoration: underline;
+}
+.demo-gate .btn-ghost[hidden] {
+  display: none;
+}

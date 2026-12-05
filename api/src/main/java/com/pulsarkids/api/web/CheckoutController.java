@@ -18,6 +18,7 @@ import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
+import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.ConsentService;
 import com.pulsarkids.api.service.MarketingService;
@@ -67,6 +68,7 @@ public class CheckoutController extends ApiController {
   /** The day of the terms the page showed (`LEGAL_UPDATED.terms`). */
   private static final Pattern TERMS_DAY = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
 
+  private final AccountService accounts;
   private final BillingService billing;
   private final MarketingService marketing;
   private final SubscriptionService subscriptions;
@@ -93,6 +95,8 @@ public class CheckoutController extends ApiController {
   @PostMapping
   public ResponseEntity<Object> start(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = requireParent(request);
+    // A demo pays only once its address is proved: the cabinet sends the parents through Auth0 first.
+    if (!accounts.isConfirmed((int) user.id())) throw new HttpError(ApiError.CONFIRM_REQUIRED);
     requireOn();
     BillingPeriod period = Wire.of(BillingPeriod.class, Json.at(body, Fields.PERIOD));
     String planId = Json.text(Json.at(body, Fields.PLAN));

@@ -160,6 +160,14 @@ public enum ApiError {
   FILE_TOO_BIG(400, "file_too_big"),
   FILES_TOO_BIG(400, "files_too_big"),
   TOO_MANY(429, "too_many"),
+  /** A demo asked with an address whose account is confirmed: sign in instead (`email-demo-access.feature`). */
+  ACCOUNT_EXISTS(409, "account_exists"),
+  /** A demo asked again with the address of a demo begun elsewhere: confirm the account to go on with it. */
+  DEMO_EXISTS(409, "demo_exists"),
+  /** Paying needs a confirmed address: a demo account confirms it through Auth0 first. */
+  CONFIRM_REQUIRED(403, "confirm_required"),
+  /** More demos asked from one address of the network in an hour than `DemoService.PER_HOUR`. */
+  TOO_MANY_DEMOS(429, "too_many_demos"),
   INVALID_PART(400, "invalid_part"),
   INVALID_REPLY(400, "invalid_reply"),
   NO_REPLY_ADDRESS(400, "no_reply_address"),

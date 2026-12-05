@@ -41,6 +41,9 @@ public enum MailText {
   DIGEST_NAMED("mail.digest.named"),
   LOCKED_SUBJECT("mail.locked.subject"),
   LOCKED_LINE("mail.locked.line"),
+  /** The one letter a demo account gets (`DemoLetter`). */
+  DEMO_SUBJECT("mail.demo.subject"),
+  DEMO_TEXT("mail.demo.text"),
   /** Texts with a number keep a key per form (`core/Plural`): `<key>.one|few|many`. */
   ENGAGEMENT_PROGRESS("mail.engagement.progress", true),
   ENGAGEMENT_PROGRESS_WEEK("mail.engagement.progressWeek", true),

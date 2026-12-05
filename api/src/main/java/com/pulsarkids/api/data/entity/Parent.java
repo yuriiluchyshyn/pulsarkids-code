@@ -72,6 +72,18 @@ public class Parent {
   /** The parent ticked «never show again» in the first child's wizard (`first-child-wizard.feature`). */
   private boolean childWizardOff;
 
+  /**
+   * When the address was proved the parents' own — signing in through Auth0 (`email-demo-access.feature`); NULL — a
+   * demo begun on the site with the address alone: it plays on the free plan, gets one letter of the service, pays
+   * nothing and is deleted after 30 days unused.
+   */
+  private Instant confirmedAt;
+
+  /** The address is proved: mailings, payment and a life beyond 30 unused days are for such accounts only. */
+  public boolean isConfirmed() {
+    return confirmedAt != null;
+  }
+
   /** The parent ticked «never show these offers again» in the window of plans that opens by itself (`plan-offer.feature`). */
   private boolean planOfferOff;
 

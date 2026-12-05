@@ -50,7 +50,7 @@ public class MailingsService {
 
   /** Why the account gets none of the mailing: its switches, consent and plan (`tier` null — not known); null — it does. */
   private EngagementBlock blockOf(Mailing mailing, Engagement.Programme programme, Parent parent, PlanTier tier) {
-    if (parent.isDisabled()) return EngagementBlock.DISABLED;
+    if (parent.isDisabled() || !parent.isConfirmed()) return EngagementBlock.DISABLED;
     return switch (mailing) {
       case DIGEST -> !parent.isDigestEmails() ? EngagementBlock.OPTED_OUT : tier != null && !perks.report(tier) ? EngagementBlock.NO_REPORT : null;
       case ENGAGEMENT -> {

@@ -282,7 +282,7 @@ public class DigestService {
     List<Parent> all = tx.execute((status) -> parents.findAll());
     int queued = 0;
     for (Parent parent : all) {
-      if (!parent.isDigestEmails() || parent.isDisabled()) continue;
+      if (!parent.isDigestEmails() || parent.isDisabled() || !parent.isConfirmed()) continue;
       ZoneId zone = Digest.zoneOf(parent.getTimeZone());
       if (!Digest.due(now, zone)) continue;
       String week = Digest.weekKey(now, zone);

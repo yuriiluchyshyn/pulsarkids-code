@@ -2,6 +2,7 @@ package com.pulsarkids.api.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.core.Activity;
 import com.pulsarkids.api.core.Emails;
 import com.pulsarkids.api.core.Json;
@@ -45,6 +46,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -107,6 +109,56 @@ public class AccountService {
    */
   @Transactional
   public Parent createParent(String email, Source source) {
+    Parent parent = insertParent(email, source);
+    // Made by a sign-in: the address is proved (Auth0 lets in only a verified one).
+    if (parent != null && !parent.isConfirmed()) {
+      parent.setConfirmedAt(Instant.now());
+      parents.save(parent);
+    }
+    return parent;
+  }
+
+  /**
+   * A demo account (`email-demo-access.feature`): made from the address typed on the site, NOT confirmed — it plays on
+   * the free plan, pays nothing and is deleted after 30 days unused, until the parents sign in through Auth0.
+   */
+  @Transactional
+  public Parent createDemoParent(String email, Source source) {
+    return insertParent(email, source);
+  }
+
+  /** The demo account's address is proved now (Auth0): it stays with its children and play. True — it was a demo. */
+  @Transactional
+  public boolean confirm(Parent parent) {
+    if (parent == null || parent.isConfirmed()) return false;
+    parent.setConfirmedAt(Instant.now());
+    parents.save(parent);
+    return true;
+  }
+
+  /** Whether the account's address is proved (a demo's is not). */
+  @Transactional(readOnly = true)
+  public boolean isConfirmed(int parentId) {
+    return parents.findById(parentId).map(Parent::isConfirmed).orElse(false);
+  }
+
+  /**
+   * The demo's child: one profile with a name of the language (`child.demoName`, «Зірочка»), no PIN, chosen to play.
+   * Saved like any child the cabinet adds, so its play, time and plan are the same code's. Answers its id.
+   */
+  @Transactional
+  public String addDemoChild(int parentId, Lang lang) {
+    String id = "child_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+    ObjectNode kid = Json.object().put(Fields.ID, id);
+    kid.set(Fields.PROFILE, Json.object().put(Fields.NAME, messages.of(Text.DEMO_CHILD_NAME, lang)));
+    kid.set(Fields.SETTINGS, Json.object());
+    ObjectNode state = Json.object().put(Fields.ACTIVE_CHILD_ID, id);
+    state.set(Fields.CHILDREN, Json.array().add(kid));
+    saveState(parentId, state, lang);
+    return id;
+  }
+
+  private Parent insertParent(String email, Source source) {
     parents.insertIfAbsent(
         Emails.normalise(email),
         Emails.key(email),
@@ -332,6 +384,8 @@ public class AccountService {
     state.put(Fields.CHILD_WIZARD_OFF, parent.isChildWizardOff());
     state.put(Fields.PLAN_OFFER_OFF, parent.isPlanOfferOff());
     state.put(Fields.LOGINS, parent.getLogins());
+    // A demo account: the cabinet asks to confirm the address before paying.
+    state.put(Fields.CONFIRMED, parent.isConfirmed());
     return state;
   }
 

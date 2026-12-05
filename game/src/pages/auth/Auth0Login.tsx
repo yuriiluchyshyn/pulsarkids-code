@@ -2,7 +2,7 @@ import { useDeviceLang, useLang, useT } from '@/core/translator';
 import { isLang } from '@/core/language';
 import { useEffect, useRef, useState } from 'react';
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
-import { SIGNUP_PARAM } from '@pulsar/platform';
+import { LOGIN_HINT_PARAM, SIGNUP_PARAM } from '@pulsar/platform';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { portalUrl } from '@/core/app/portal';
 import { adClickForAuth0, keepAccountAdClick } from '@/core/app/adClick';
@@ -147,10 +147,13 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
     if (!useDeviceLang.getState().chosen) useDeviceLang.getState().choose(pageLang);
     // `ext-fbc`: the click of a Meta ad that brought them, kept by Auth0 with the new account (`adClick.ts`).
     const fbc = adClickForAuth0();
+    // `?email=`: the address of a demo begun on the site — Auth0's form opens with it filled in.
+    const hint = new URLSearchParams(window.location.search).get(LOGIN_HINT_PARAM)?.trim();
     void loginWithRedirect({
       authorizationParams: {
         ...(signup ? { screen_hint: 'signup' } : reuse ? { prompt: undefined } : {}),
         ...(fbc ? { 'ext-fbc': fbc } : {}),
+        ...(hint ? { login_hint: hint } : {}),
       },
       openUrl: (url) => window.location.replace(url),
     });

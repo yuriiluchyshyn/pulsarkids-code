@@ -429,6 +429,21 @@
       <p class="wrap footer-release">© <span id="year">2026</span> · {{footer.released}}: <time datetime="{{@releaseIso}}">{{@release}}</time></p>
     </footer>
 
+    <!-- The demo by a parent's email (src/scripts/demo.ts): the start buttons open it; the game opens at once. -->
+    <dialog class="sheet-gate demo-gate" data-demo data-play="__PLAY_URL__" data-parents="__PARENTS_URL__" data-invalid="{{demo.invalid}}" data-failed="{{demo.failed}}" data-starting="{{demo.starting}}" data-sign-in="{{demo.signIn}}" data-confirm="{{demo.confirm}}" aria-labelledby="demo-title">
+      <form class="sheet-gate-box" novalidate>
+        <button class="sheet-gate-close" type="button" data-demo-close aria-label="{{demo.close}}">✕</button>
+        <h2 id="demo-title">{{demo.title}}</h2>
+        <p>{{demo.sub}}</p>
+        <label class="sheet-gate-label" for="demo-email">{{demo.email}}</label>
+        <input id="demo-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="{{demo.placeholder}}" />
+        <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
+        <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
+        <button class="btn btn-try" type="submit" data-demo-submit>{{demo.start}}</button>
+        <p class="demo-consent">{{demo.consentBefore}}<a href="/{{@home}}terms/" target="_blank" rel="noopener">{{demo.consentTerms}}</a>{{demo.consentAnd}}<a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{demo.consentPrivacy}}</a>{{demo.consentAfter}}</p>
+      </form>
+    </dialog>
+
     <!-- The words of the window of prices (src/scripts/pricing/flow.ts). -->
     <script type="application/json" id="pricing-words">{{@pricingWords}}</script>
     <script type="module" src="/src/scripts/main.ts"></script>

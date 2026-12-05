@@ -1,6 +1,7 @@
 package com.pulsarkids.api.data.repo;
 
 import com.pulsarkids.api.data.entity.Parent;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +11,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ParentRepository extends JpaRepository<Parent, Integer> {
+  /** Demo accounts nobody used since `before` (their last visit, or their making): to be deleted (`DemoService.sweep`). */
+  @Query("SELECT p.id FROM Parent p WHERE p.confirmedAt IS NULL AND COALESCE(p.lastSeenAt, p.createdAt) < :before")
+  List<Integer> unconfirmedUnusedSince(@Param("before") Instant before);
+
   /** The account of a Stripe customer of the sandbox, or of real money. */
   Optional<Parent> findFirstByStripeCustomerTest(String customerId);
 

@@ -1,6 +1,6 @@
 import { useLang, useT } from '@/core/translator';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { GameScreen } from '@/components/game/GameScreen';
 import { JournalScreen } from '@/components/journal/JournalScreen';
@@ -13,6 +13,7 @@ import { GALAXIES } from '@/core/game/galaxies';
 import { useHubState } from '@/core/app/ui/useHubState';
 import { useGameClosed } from '@/core/account/billing/useLimits';
 import { ClosedGameModal } from '@/components/hub/ClosedGameModal';
+import { demoArrived, forgetDemoArrival } from '@/core/app/demoArrival';
 import { gameState, useAvailability } from '@/core/app/availability';
 import { AnalyticsEvent, AnalyticsParam, useTrackOpen } from '@/core/app/analytics';
 import { BackButton } from '@/components/ui/BackButton';
@@ -61,6 +62,14 @@ export function GamePage() {
     if (galaxy) useHubState.getState().setGalaxy(galaxy.id);
     navigate('/', { state: { focusGame: `${moduleId}:${subId}` } });
   };
+
+  // A demo begun on this game's page of the site, the game closed in the free plan: straight to its galaxy.
+  const [quiet] = useState(demoArrived);
+  useEffect(() => {
+    forgetDemoArrival();
+    if (quiet && closed && module && sub && offered) backToHub();
+  }, [quiet, closed, module, sub, offered]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (quiet && closed && module && sub && offered) return null;
 
   // Closed in the family's plan, opened by its address: the same window, then the galaxy.
   if (closed && module && sub && offered) return <ClosedGameModal gameId={pathKey(moduleId, subId)} open onClose={backToHub} />;

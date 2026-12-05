@@ -51,6 +51,10 @@
       "other": "{count} kids"
     },
     "checkout": {
+      "confirmTitle": "Confirm your account to pay",
+      "confirmText": "It takes a minute: Pulsar Kids opens the sign-up with your address. Afterwards you come back here with the same plan, and your child’s profile and progress stay.",
+      "confirmButton": "Confirm account",
+      "confirmBack": "Back to the plans",
       "back": "Back to plans",
       "address": "Billing address",
       "card": "Payment method",
