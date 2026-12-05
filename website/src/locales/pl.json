@@ -7,12 +7,14 @@
     "menu": "Menu"
   },
   "hero": {
-    "title": "Nauka, która wciąga jak <span>przygoda</span>",
-    "lead": "Pulsar Kids to gra edukacyjna, w której czas przed ekranem mija z pożytkiem: dziecko uczy się we własnym tempie, bez reklam i przegranych, a Ty spokojnie decydujesz o czasie gry.",
+    "title": "Gry edukacyjne dla dzieci <span>4–10 lat</span>",
+    "lead": "Bez reklam. Błąd staje się podpowiedzią, a czas gry jest pod Twoją kontrolą.",
     "systemLabel": "Układ Słoneczny: Słońce i osiem planet, po których podróżuje dziecko",
-    "tryAsk": "Gotowi, by zacząć?",
-    "tryFree": "Start za darmo",
-    "tryNote": "Karta nie jest potrzebna"
+    "tryFree": "Za darmo, bez karty",
+    "tryNote": "Konto zakłada dorosły",
+    "tryLangs": "Polski · Українська · English",
+    "plans": "Plany i ceny",
+    "plansFree": "Darmowy plan jest zawsze"
   },
   "showcase": {
     "title": "Zobacz, jak gra dziecko",
@@ -42,35 +44,22 @@
   },
   "about": {
     "title": "Czas przed ekranem bez wyrzutów sumienia",
-    "sub": "Drobne codzienne troski — i proste odpowiedzi.",
     "worth": {
-      "title": "Gra, która uczy myśleć",
-      "text": "Matematyka, język, logika, astronomia, geografia, historia, przyroda — dziecko rozwiązuje samo i cieszy się, gdy się udaje."
+      "title": "Błąd to podpowiedź",
+      "text": "Gra delikatnie podpowiada, a dziecko samo dochodzi do odpowiedzi. Bez przegranych."
     },
     "minutes": {
       "title": "Wieczory bez „jeszcze pięć minut”",
-      "text": "Gra sama przyjaźnie się żegna, gdy poziom jest skończony. Nie musisz już być „złym policjantem”."
+      "text": "Poziom skończony — gra przyjaźnie się żegna. Bez kłótni."
     },
     "voice": {
       "title": "Samodzielnie, jeszcze przed czytaniem",
-      "text": "Gra czyta zadania na głos, więc dziecko gra bez Twojej pomocy, a Ty masz chwilę dla siebie."
-    },
-    "battle": {
-      "title": "Nauka, o którą dziecko samo prosi",
-      "text": "Matematyka i czytanie stają się kosmiczną podróżą z nagrodami — i dziecko samo prosi, żeby zagrać."
-    },
-    "learned": {
-      "title": "Postępy, które widać",
-      "text": "W panelu rodzica widać, co dziecko już umie, a raz w tygodniu przychodzi list o jego sukcesach."
-    },
-    "ads": {
-      "title": "Spokojna gra bez reklam",
-      "text": "Bez reklam, przegranych i stresujących liczników — po grze dziecko jest spokojne i zadowolone."
+      "text": "Gra czyta każde zadanie na głos, więc dziecko radzi sobie samo."
     }
   },
   "games": {
-    "title": "{games} gier w dziewięciu galaktykach",
-    "sub": "Przedmioty to tutaj galaktyki, a gry — planety. Oto, co na nich czeka. A z każdym ukończonym zadaniem dziecko zbiera kryształy i rozbudowuje za nie własną planetę.",
+    "title": "{gamesWord} w {galaxies} galaktykach",
+    "sub": "Za każde zadanie dziecko zbiera kryształy i buduje własną planetę.",
     "math": {
       "title": "Matematyka"
     },
@@ -102,19 +91,11 @@
       "title": "Obserwacje"
     }
   },
-  "numbers": {
-    "games": "gry edukacyjne",
-    "galaxies": "przedmiotów",
-    "levels": "poziomów we wszystkich grach",
-    "ages": "grupy wiekowe",
-    "themes": "motywów graficznych",
-    "languages": "języki aplikacji"
-  },
   "parents": {
     "sub": "Osobne wejście dla dorosłych. Dziecko tu nie trafi — w grze po prostu go nie ma.",
     "time": {
       "title": "Czas przed ekranem bez łez",
-      "text": "Ustawiasz długość sesji, przerwę i dzienny limit. Dziecko nie widzi stopera, tylko klepsydry, które powoli znikają. Zaczęty poziom zawsze może dokończyć, a potem bohater „idzie odpocząć”."
+      "text": "Sesja, przerwa i dzienny limit. Dziecko widzi klepsydrę, a nie stoper."
     },
     "children": {
       "title": "Każde dziecko ma swój profil",
@@ -126,26 +107,22 @@
     },
     "settings": {
       "title": "Ustawienia dopasowane do dziecka",
-      "text": "Dźwięk, lektor, podpisy, przyciski czytania na głos, liczba odpowiedzi do wyboru, krok w każdej grze."
+      "text": "Dźwięk, lektor, podpisy, liczba odpowiedzi i krok w każdej grze."
     }
   },
   "start": {
     "title": "Jak zacząć",
     "parent": {
-      "title": "Załóż konto rodzica",
-      "text": "Adresem e-mail — to nic nie kosztuje."
+      "title": "Załóż konto",
+      "text": "Za darmo, bez karty."
     },
     "child": {
-      "title": "Załóż konto dziecku",
-      "text": "Kliknij „Dodaj dziecko”, wymyśl nick i krótki PIN."
-    },
-    "login": {
-      "title": "Dziecko się loguje",
-      "text": "Na stronie gry wpisuje swój nick i PIN."
+      "title": "Dodaj dziecko",
+      "text": "Nick i krótki PIN."
     },
     "play": {
-      "title": "Zacznijcie grać",
-      "text": "Dziecko wybiera motyw i pierwszą planetę — i rusza w przygodę."
+      "title": "Dziecko gra",
+      "text": "Loguje się swoim nickiem i rusza w przygodę."
     }
   },
   "faq": {
@@ -236,12 +213,12 @@
     "released": "Ostatnia aktualizacja"
   },
   "consent": {
-    "title": "Cenimy Twoją prywatność",
-    "text": "Używamy plików cookie i podobnych technologii do analityki oraz zapewnienia najlepszego doświadczenia na stronie dla rodziców. W samej grze dla dzieci nie ma reklam ani trackerów.",
-    "more": "Dowiedz się więcej",
+    "title": "Cookies",
+    "text": "Tylko do analityki strony. W grze dziecka nie ma reklam ani trackerów.",
+    "more": "Więcej",
     "accept": "Akceptuj",
     "decline": "Odrzuć",
-    "manage": "Zarządzaj preferencjami",
+    "manage": "Ustawienia",
     "essential": "Niezbędne pliki cookie",
     "always": "(zawsze aktywne)",
     "essentialText": "Wymagane do działania strony, bezpieczeństwa, logowania rodziców i zapamiętania języka.",
@@ -261,7 +238,6 @@
   "cta": {
     "parents": "Panel rodzica",
     "try": "Zacznij za darmo",
-    "signup": "Załóż konto rodzica",
     "signin": "Zaloguj się",
     "signinParent": "Konto rodzica",
     "signinChild": "Konto dziecka"
@@ -336,7 +312,7 @@
     "answers": "Odpowiedzi na planszy",
     "right": "Poprawna odpowiedź",
     "try": "Zagraj w tę grę",
-    "tryNote": "Karta nie jest potrzebna.",
+    "tryNote": "Najpierw darmowe konto rodzica, bez karty — i gra otworzy się od razu.",
     "more": "Więcej gier z galaktyki „{galaxy}”",
     "otherGalaxies": "Inne galaktyki",
     "gamesCount": {
@@ -439,7 +415,7 @@
   },
   "pricing": {
     "eyebrow": "Cennik Pulsar Kids",
-    "title": "Wszystkie gry w obu planach. Ile grać, decydujesz Ty",
+    "title": "Czas przed ekranem, który uczy. Zacznij za darmo",
     "loading": "Wczytuję ceny…",
     "unavailable": "Nie udało się wczytać cen. Odśwież stronę za minutę.",
     "periodLabel": "Płatność",
@@ -505,6 +481,10 @@
     "introYearFirst": "pierwszy rok",
     "introYearThen": "potem {price} / rok",
     "includes": "Co obejmuje",
-    "plus": "Wszystko z planu „{name}”, a także:"
+    "plus": "Wszystko z planu „{name}”, a także:",
+    "goTrial": "{days} za darmo. Przypomnimy e-mailem przed pierwszą płatnością, anulujesz w panelu w każdej chwili.",
+    "goPaid": "Anulujesz w panelu w każdej chwili.",
+    "goFree": "Bez karty. Na płatny plan przejdziesz, kiedy chcesz.",
+    "safe": "Bez reklam i zakupów w grze · bezpieczna płatność przez Stripe"
   }
 }

@@ -58,8 +58,6 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
     '',
     `## ${text(about, 'title')}`,
     '',
-    text(about, 'sub'),
-    '',
     ...cards(about),
     '',
     `## ${text(games, 'title')}`,

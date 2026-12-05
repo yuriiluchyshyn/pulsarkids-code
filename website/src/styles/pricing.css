@@ -960,3 +960,45 @@
 .plans-form .price-side > span:empty {
   display: none;
 }
+
+/* ---- under the button: what happens after it, and the shield line (`renderAssurance`, src/plans.ts) ---- */
+/* Small and calm, but never grey-on-grey small print: a parent reads it at the moment of deciding. */
+.plans-go {
+  flex-direction: column;
+  align-items: center;
+}
+.plans-assure,
+.plans-safe {
+  max-width: 480px;
+  margin: 8px auto 0;
+  color: var(--soft);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  text-align: center;
+}
+.plans-safe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.plans-safe svg {
+  flex: none;
+  color: var(--accent);
+}
+/* In the window, on a low screen, only what happens after the button: the window must still fit. */
+.pricing-modal .plans-assure {
+  margin-top: 6px;
+  font-size: 0.82rem;
+}
+.pricing-modal .plans-safe {
+  font-size: 0.8rem;
+}
+@media (max-height: 740px) {
+  .pricing-modal .plans-safe {
+    display: none;
+  }
+}

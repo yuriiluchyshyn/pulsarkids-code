@@ -102,14 +102,15 @@ const isTrialPath = (pathname: string): boolean => appPath(pathname).replace(/\/
 
 /**
  * Called once at start-up, before the first render. An address that asks for
- * the trial starts one (and is counted); a tab already in a trial goes on —
- * unless it now asks for a login, which ends the trial.
+ * the trial is counted and sent on to the sign-up — then it returns `true`, and
+ * the app must not render: its own «no session → login» redirect would
+ * overtake this one.
  * The trial is the same clean game for everyone: a signed-in child's
  * theme, progress and settings take no part in it, and nothing of it reaches
  * their save (`DemoRoutes` never loads or syncs one). Their own game is back
  * once the trial is left (`endDemo`).
  */
-export function beginDemo(): void {
+export function beginDemo(): boolean {
   const { pathname, search } = window.location;
   const asked = isTrialPath(pathname);
 
@@ -126,11 +127,12 @@ export function beginDemo(): void {
     // Counted as before (the page is leaving: `keepalive` lets the request finish), then the sign-up.
     api.visit({ link, mode: 'demo', via, lang: useDeviceLang.getState().lang, referrer: referrerHost(), game: game ? `${game.module}:${game.sub}` : null }, true).catch(() => {});
     window.location.replace(signupUrl(link, via));
-    return;
+    return true;
   }
 
   // A tab that was in a trial before it was switched off: the trial is over for it too.
   if (readSession()) writeSession(null);
+  return false;
 }
 
 /**

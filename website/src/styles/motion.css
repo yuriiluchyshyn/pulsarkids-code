@@ -161,3 +161,72 @@
     transform: none;
   }
 }
+
+/* ---- the star that flies into the main button (src/scripts/cue.ts) ---- */
+/* A layer over the page that nothing can tap; the star and its sparks move by `transform` alone, from the corner. */
+.cue-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cue-star,
+.cue-spark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+.cue-star {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: #fff6c2;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 4px #facc15);
+}
+.cue-spark {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #facc15;
+}
+/* The button it touches glows once: a ring of light that swells and fades (`opacity` and `transform` only). */
+[data-cue-target] {
+  position: relative;
+}
+[data-cue-target]::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  box-shadow: 0 0 26px 6px rgba(250, 204, 21, 0.65);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-cue-target].cue-hit::after {
+  animation: cue-glow 0.9s ease-out;
+}
+@keyframes cue-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cue-layer {
+    display: none;
+  }
+  [data-cue-target].cue-hit::after {
+    animation: none;
+  }
+}

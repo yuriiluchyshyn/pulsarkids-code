@@ -108,8 +108,8 @@ const homeChanged = (lang: SiteLang): string => changedOn('website/index.html', 
  * What the game's catalogue counts, in `lang` — so that no number of games is
  * ever typed into the site by hand:
  *
- *   `params`     `{games}`, `{levels}` and `{galaxies}`, filled into every
- *                text of the dictionary that says them
+ *   `params`     `{games}`, `{gamesWord}` («42 гри»), `{levels}` and `{galaxies}`,
+ *                filled into every text of the dictionary that says them
  *   `perGalaxy`  a galaxy's own count in its language's words, as a fact per
  *                galaxy: `countMath` → «14 ігор» (`{{@countMath}}`)
  *
@@ -121,7 +121,8 @@ export function countedWords(lang: SiteLang, dictionaries: Dictionaries = loadDi
   const numbers = catalogNumbers(lang);
   const fact = (galaxy: string): string => `count${galaxy.charAt(0).toUpperCase()}${galaxy.slice(1)}`;
   return {
-    params: { games: numbers.games, levels: numbers.steps, galaxies: numbers.galaxies },
+    // `{gamesWord}` — the number with its word in the language's form («42 гри», «45 ігор»), for a text that starts with it.
+    params: { games: numbers.games, gamesWord: t(lang, 'catalog.gamesCount', { count: numbers.games }), levels: numbers.steps, galaxies: numbers.galaxies },
     perGalaxy: Object.fromEntries(Object.entries(numbers.perGalaxy).map(([galaxy, count]) => [fact(galaxy), html(t(lang, 'catalog.gamesCount', { count }))])),
   };
 }

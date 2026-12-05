@@ -133,7 +133,7 @@
           <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printablesShort}}</span></a>
           <!-- The two doors are one button: «Sign in» → the parent's account or the child's. -->
           <details class="signin">
-            <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
+            <summary class="btn btn-ghost btn-small">{{cta.signin}}</summary>
             <ul>
               <li><a data-portal="parents" href="__PARENTS_URL__/">{{@parentsIcon}} {{cta.signinParent}}</a></li>
               <li><a data-portal="play" href="__PLAY_URL__/login">{{@childIcon}} {{cta.signinChild}}</a></li>
@@ -170,20 +170,21 @@
     <main>
       <div class="wrap hero">
         <div>
-          <!-- One heading, short: what it feels like. The words people search by are in the title and the lead. -->
+          <!-- What it is and for whom, in the first five seconds: the heading says games and the age, the lead (≤ 75
+               characters) what a parent worries about. Heading, lead and the button fit a phone's first screen. -->
           <h1>{{{hero.title}}}</h1>
-          <p class="lead">
-            {{hero.lead}}
-          </p>
-          <!-- One big way in: a new parent account (a game is played only after signing up). A short question above it,
-               small labels under it (free to start, no card); signing in is «Sign in» in the bar. -->
+          <p class="lead">{{hero.lead}}</p>
+          <!-- The one way in on the first screen (a game is played only after signing up): the only warm button here, the
+               end of the eye's path. Under it what the start asks for (nothing paid; a grown-up signs up), the languages,
+               and — in the paid mode — the way to the plans. Signing in is «Sign in» in the bar. -->
           <div class="try">
-            <p class="try-ask">{{hero.tryAsk}}</p>
-            <a class="btn btn-try" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
+            <a class="btn btn-try" data-portal="parents" data-signup data-cue-target href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.try}}</a>
             <ul class="try-notes">
               <li>{{hero.tryFree}}</li>
               <li>{{hero.tryNote}}</li>
+              <li>{{hero.tryLangs}}</li>
             </ul>
+            <p class="try-plans" data-pricing-link hidden>{{hero.plansFree}} · <a href="/{{@home}}pricing/">{{hero.plans}} →</a></p>
           </div>
         </div>
 
@@ -203,12 +204,11 @@
         </div>
       </div>
 
-      <!-- «Why Pulsar Kids»: each card is a worry parents know and what Pulsar Kids does about it (the owner, 2026-11-24:
-           the former «Sound familiar?» and «Why» sections rewritten as one), with the way to an account under it. -->
+      <!-- «Why Pulsar Kids»: three worries parents know and what the game does about each — three, not six: a short list
+           is read, a long one is skimmed (the owner's research 2026-12-04). No button here: one at the top, one at the end. -->
       <section id="about">
         <div class="wrap">
           <h2>{{about.title}}</h2>
-          <p class="sub">{{about.sub}}</p>
           <div class="grid grid-three">
             <article class="card">
               <div class="icon" aria-hidden="true">{{@featHint}}</div>
@@ -225,24 +225,6 @@
               <h3>{{about.voice.title}}</h3>
               <p>{{about.voice.text}}</p>
             </article>
-            <article class="card">
-              <div class="icon" aria-hidden="true">{{@featSteps}}</div>
-              <h3>{{about.battle.title}}</h3>
-              <p>{{about.battle.text}}</p>
-            </article>
-            <article class="card">
-              <div class="icon" aria-hidden="true">{{@featGoals}}</div>
-              <h3>{{about.learned.title}}</h3>
-              <p>{{about.learned.text}}</p>
-            </article>
-            <article class="card">
-              <div class="icon" aria-hidden="true">{{@featFree}}</div>
-              <h3>{{about.ads.title}}</h3>
-              <p>{{about.ads.text}}</p>
-            </article>
-          </div>
-          <div class="cta pains-cta">
-            <a class="btn btn-try" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
           </div>
         </div>
       </section>
@@ -327,82 +309,62 @@
         <div class="wrap">
           <h2>{{games.title}}</h2>
           <p class="sub">{{games.sub}}</p>
-          <div class="grid">
+          <!-- Compact: a galaxy is its planet, its name and how many games — what each teaches is on its own page. -->
+          <div class="grid galaxies">
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconMath}}</div>
               <h3><a href="/{{@home}}games/math/">{{games.math.title}}</a></h3>
-              {{@aboutMath}}
               <span class="tag">{{@countMath}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconLanguage}}</div>
               <h3><a href="/{{@home}}games/language/">{{games.language.title}}</a></h3>
-              {{@aboutLanguage}}
               <span class="tag">{{@countLanguage}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconLogic}}</div>
               <h3><a href="/{{@home}}games/logic/">{{games.logic.title}}</a></h3>
-              {{@aboutLogic}}
               <span class="tag">{{@countLogic}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconAstronomy}}</div>
               <h3><a href="/{{@home}}games/astronomy/">{{games.astronomy.title}}</a></h3>
-              {{@aboutAstronomy}}
               <span class="tag">{{@countAstronomy}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconArt}}</div>
               <h3><a href="/{{@home}}games/art/">{{games.art.title}}</a></h3>
-              {{@aboutArt}}
               <span class="tag">{{@countArt}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconGeography}}</div>
               <h3><a href="/{{@home}}games/geography/">{{games.geography.title}}</a></h3>
-              {{@aboutGeography}}
               <span class="tag">{{@countGeography}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconHistory}}</div>
               <h3><a href="/{{@home}}games/history/">{{games.history.title}}</a></h3>
-              {{@aboutHistory}}
               <span class="tag">{{@countHistory}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconEcology}}</div>
               <h3><a href="/{{@home}}games/ecology/">{{games.ecology.title}}</a></h3>
-              {{@aboutEcology}}
               <span class="tag">{{@countEcology}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconScience}}</div>
               <h3><a href="/{{@home}}games/nature/">{{games.nature.title}}</a></h3>
-              {{@aboutNature}}
               <span class="tag">{{@countNature}}</span>
             </article>
             <article class="card">
               <div class="icon" aria-hidden="true">{{@iconObservation}}</div>
               <h3><a href="/{{@home}}games/observation/">{{games.observation.title}}</a></h3>
-              {{@aboutObservation}}
               <span class="tag">{{@countObservation}}</span>
             </article>
           </div>
 
           <!-- Every game has a page of its own, with real tasks from it (`build/games.ts`). -->
           <p class="all-games"><a class="btn btn-parent" href="/{{@home}}games/">{{catalog.all}} →</a></p>
-
-          <div class="band" style="margin-top: 26px">
-            <div class="numbers">
-              <div><b>{{@gamesCount}}</b><span>{{numbers.games}}</span></div>
-              <div><b>{{@galaxiesCount}}</b><span>{{numbers.galaxies}}</span></div>
-              <div><b>{{@levelsCount}}</b><span>{{numbers.levels}}</span></div>
-              <div><b>3</b><span>{{numbers.ages}}</span></div>
-              <div><b>3</b><span>{{numbers.languages}}</span></div>
-              <div><b>10</b><span>{{numbers.themes}}</span></div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -440,10 +402,9 @@
       <section id="start">
         <div class="wrap">
           <h2>{{start.title}}</h2>
-          <!-- Every step is a door to where it is done (the owner, 2026-11-25): the sign-up, the form of a new child in the
-               cabinet (`?add=child`, ADD_CHILD_PARAM of @pulsar/platform), the child's login, and the game through it
-               (a child signed in already goes straight on to the hub). -->
-          <div class="steps steps-four">
+          <!-- Three steps, each a door to where it is done: the sign-up, the form of a new child in the cabinet
+               (`?add=child`, ADD_CHILD_PARAM of @pulsar/platform), the child's login (a child signed in goes on to the hub). -->
+          <div class="steps">
             <a class="card step-link" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">
               <h3>{{start.parent.title}}</h3>
               <p>{{start.parent.text}}</p>
@@ -455,19 +416,10 @@
               <span class="step-go" aria-hidden="true">→</span>
             </a>
             <a class="card step-link" data-portal="play" href="__PLAY_URL__/login">
-              <h3>{{start.login.title}}</h3>
-              <p>{{start.login.text}}</p>
-              <span class="step-go" aria-hidden="true">→</span>
-            </a>
-            <a class="card step-link" data-portal="play" href="__PLAY_URL__/login">
               <h3>{{start.play.title}}</h3>
               <p>{{start.play.text}}</p>
               <span class="step-go" aria-hidden="true">→</span>
             </a>
-          </div>
-          <!-- The first step done here: the parents' sign-up (the owner, 2026-11-25). -->
-          <div class="cta pains-cta">
-            <a class="btn btn-try" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.signup}}</a>
           </div>
         </div>
       </section>
@@ -501,7 +453,7 @@
           <h2>{{final.title}}</h2>
           <p class="sub" style="margin-inline: auto">{{final.sub}}</p>
           <div class="cta">
-            <a class="btn btn-try" data-portal="play" data-trial href="__PLAY_URL__/try"><span class="emoji" aria-hidden="true">🚀</span> {{cta.try}}</a>
+            <a class="btn btn-try" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.try}}</a>
           </div>
         </div>
       </section>

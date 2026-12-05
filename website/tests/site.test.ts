@@ -100,7 +100,9 @@ test('llms.txt tells the page in plain words, with the page’s own numbers', ()
   const en = dictionaries.en as { games: { title: string; math: { title: string } } };
   // Its numbers are the catalogue's, counted — the dictionary says `{games}`, never a number of its own.
   assert.ok(!text.includes('{games}'), 'every number is filled in');
-  assert.ok(text.includes(`## ${en.games.title.replace('{games}', String(catalogNumbers('en').games))}`));
+  const words = countedWords('en', dictionaries).params;
+  assert.ok(text.includes(`## ${en.games.title.replace(/\{(\w+)\}/g, (all, name: string) => String(words[name] ?? all))}`));
+  assert.ok(!/\{\w+\}/.test(text.split('\n').find((line) => line.startsWith('## ')) ?? ''), 'no hole is left in a heading');
   assert.ok(text.includes(`### ${en.games.math.title} (${countedWords('en', dictionaries).perGalaxy.countMath})`));
   for (const lang of SITE_LANGS) assert.ok(text.includes(`(${URLS.site}/${sitePath(lang)})`), `names the ${lang} page`);
   assert.ok(text.includes(`(${URLS.play}${TRIAL_PATH})`));
@@ -232,7 +234,7 @@ test('every game has a page of its own, with real tasks from it and a way straig
     // into a text: the build counts them (`countedWords`), so adding a game to the game changes the page.
     const words = dictionaries[lang] as { games: Record<string, Record<string, string> | string>; meta: { description: string }; faq: { what: { text: string } } };
     for (const [where, text] of [['meta.description', words.meta.description], ['faq.what.text', words.faq.what.text], ['games.title', String(words.games.title)]] as const)
-      assert.ok(text.includes('{games}'), `${lang}: ${where} writes down how many games there are — say «{games}» and let the build count them`);
+      assert.ok(/\{games(Word)?\}/.test(text), `${lang}: ${where} writes down how many games there are — say «{games}» or «{gamesWord}» and let the build count them`);
     const home = renderPage(template, lang, URLS.site, dictionaries);
     const counted = countedWords(lang, dictionaries);
     for (const [galaxy, count] of Object.entries(numbers.perGalaxy)) {
@@ -241,7 +243,8 @@ test('every game has a page of its own, with real tasks from it and a way straig
       assert.ok(home.includes(`>${tag}<`), `${lang}: the ${galaxy} card does not show «${tag}» — index.html asks for another key than {{@count…}}`);
     }
     // And the main page leads to the pages of games.
-    assert.ok(home.includes(`<b>${numbers.games}</b>`) && home.includes(`<b>${numbers.steps}</b>`) && home.includes(`<b>${numbers.galaxies}</b>`), `${lang}: the main page counts its games, steps and galaxies`);
+    // The heading of the games says how many there are, in the words of the language («42 гри», never «42 ігор»).
+    assert.ok(home.includes(`${counted.params.gamesWord} `) && home.includes(String(numbers.galaxies)), `${lang}: the main page counts its games and galaxies`);
     assert.ok(home.includes(`href="/${sitePath(lang)}${GAMES_SLUG}"`));
     for (const galaxy of Object.keys(numbers.perGalaxy)) assert.ok(home.includes(`href="/${sitePath(lang)}${GAMES_SLUG}${galaxy}/"`), `${lang}: the main page leads to ${galaxy}`);
   }
@@ -257,6 +260,9 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
     assert.ok(page.includes(`<html lang="${lang}">`) && page.includes(`rel="canonical" href="__SITE_URL__/${sitePath(lang)}${PRICING_SLUG}"`));
     for (const other of SITE_LANGS) assert.ok(page.includes(`hreflang="${other}" href="${URLS.site}/${sitePath(other)}${PRICING_SLUG}"`), `${lang}: names its ${other} page`);
     assert.equal(page.match(/<h1[\s>]/g)?.length, 1, `${lang}: one main heading`);
+    // Under the button: what happens after it (the trial, the letter before paying, cancelling) and the shield line.
+    const words = dictionaries[lang].pricing as Record<string, string>;
+    assert.ok(page.includes('class="plans-assure"') && page.includes(`<span>${words.safe}</span>`), `${lang}: the button says what follows it`);
     const description = /<meta name="description" content="([^"]*)"/.exec(page)?.[1] ?? '';
     assert.ok(description.length >= 120 && description.length <= 160, `${lang}: the description is ${description.length} characters`);
     // No table of every country and no questions: one region's prices, the language's until the visitor's country is known.

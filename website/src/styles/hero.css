@@ -27,10 +27,12 @@
   line-height: 1.55;
 }
 h1 {
-  font-size: clamp(2.3rem, 7vw, 3.9rem);
+  font-size: clamp(2.3rem, 5.4vw, 3.5rem);
   font-weight: 800;
 }
 h1 span {
+  /* The age is one unit: «4–10 років» never breaks, so no word is left alone on a line. */
+  white-space: nowrap;
   background: linear-gradient(135deg, var(--brand-light), var(--accent));
   -webkit-background-clip: text;
   background-clip: text;
@@ -73,13 +75,6 @@ h1 span {
 .icon-parents .icon-heart {
   fill: var(--accent);
 }
-/* A short question above the button, so the button reads as its answer. */
-.try-ask {
-  margin: 0 0 14px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--soft);
-}
 /* What the start asks of a visitor: nothing. Small labels right under the button, each with a tick. */
 .try-notes {
   display: flex;
@@ -98,9 +93,6 @@ h1 span {
   color: var(--accent);
 }
 @media (max-width: 519px) {
-  .try-ask {
-    text-align: center;
-  }
   .try-notes {
     justify-content: center;
   }
@@ -118,11 +110,42 @@ h1 span {
     white-space: nowrap;
   }
   .try-notes {
-    flex-wrap: nowrap;
-    gap: 14px;
+    gap: 6px 14px;
     margin-top: 10px;
-    font-size: clamp(0.72rem, 3.4vw, 0.9rem);
-    white-space: nowrap;
+    font-size: clamp(0.8rem, 3.6vw, 0.92rem);
+  }
+}
+/* In the paid mode, one quiet line to the plans under the notes: the price is never more than a tap away. */
+.try-plans {
+  margin: 12px 0 0;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+.try-plans[hidden] {
+  display: none;
+}
+.try-plans a {
+  display: inline-block;
+  padding-block: 10px;
+  color: var(--accent);
+  font-weight: 700;
+}
+@media (max-width: 519px) {
+  .try-plans {
+    margin-top: 2px;
+    text-align: center;
+  }
+}
+/* On a phone the heading, the lead and the button are the first screen: less air above and between them. */
+@media (max-width: 519px) {
+  .hero {
+    padding: 22px 0 28px;
+  }
+  h1 {
+    font-size: clamp(2rem, 8.6vw, 2.5rem);
+  }
+  .lead {
+    margin-top: 10px;
   }
 }
 

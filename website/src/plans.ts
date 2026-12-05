@@ -173,8 +173,23 @@ export const firstPicked = (catalog: Catalog): Picked => (paidPlan(catalog) ? 'p
 export function renderGo(catalog: Catalog, lang: string, words: Words, picked: Picked): string {
   const plan = catalog.plans.find((p) => pickOf(p) === picked);
   if (!plan) return '';
-  return `<button type="button" class="btn btn-try" data-start="${picked}">${esc(say(words, 'continueWith', { name: plan.name[lang] ?? plan.name.en ?? plan.id }))}</button>`;
+  return `<button type="button" class="btn btn-try" data-start="${picked}">${esc(say(words, 'continueWith', { name: plan.name[lang] ?? plan.name.en ?? plan.id }))}</button>${renderAssurance(catalog, lang, words, plan)}`;
 }
+
+/**
+ * Right under the button, what takes the fear out of it: what happens after it (the trial, the letter before the first
+ * payment — Stripe's `trial_will_end` — and cancelling in the cabinet; or, for the free plan, that no card is asked),
+ * and a shield line — no ads, nothing to buy inside the game, the payment is Stripe's. Only what is really so.
+ */
+function renderAssurance(catalog: Catalog, lang: string, words: Words, plan: CatalogPlan): string {
+  const facts = factsOf(catalog, words, lang);
+  const trial = plan.kind === 'paid' && plan.tier !== 'basic' && plan.facts.trialDays && facts.days;
+  const what = plan.kind === 'free' ? say(words, 'goFree') : trial ? say(words, 'goTrial', facts) : say(words, 'goPaid');
+  return `<p class="plans-assure">${esc(what)}</p><p class="plans-safe">${SHIELD}<span>${esc(say(words, 'safe'))}</span></p>`;
+}
+
+/** A small shield with a tick, drawn in the line's own colour. */
+const SHIELD = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.7 7.5 10 4.3-1.3 7.5-5.4 7.5-10v-6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /** The cards for a choice; `animate` — they are drawn anew after a choice changed, and what changed fades in. */
 export function renderGrid(catalog: Catalog, view: View, lang: string, words: Words, animate = false, picked: Picked = firstPicked(catalog)): string {

@@ -61,18 +61,19 @@ installAnalytics();
 // Pictures of the game for the site (a dev server only, `core/app/shots.ts`) — before the trial strips the address.
 startShots();
 
-// The trial game: an address that asks for it (`/try`), or a tab already in one.
-beginDemo();
+// The trial's address only passes the visitor on to the sign-up: nothing else may start, or the app's own
+// «no session → login» redirect would overtake that one and land them on the login instead.
+const leaving = beginDemo();
 
 // Where the visitor is: what the owner offers there (languages, games), and
 // the language of that country — unless they have chosen one.
-void loadAvailability((import.meta.env.VITE_API_URL ?? '').replace(/\/$/, ''));
+if (!leaving) void loadAvailability((import.meta.env.VITE_API_URL ?? '').replace(/\/$/, ''));
 
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Root element #root not found');
 
-createRoot(rootEl).render(
+if (!leaving) createRoot(rootEl).render(
   <StrictMode>
     {/* A device set to reduce motion gets framer-motion's moves as fades too,
         as the stylesheets already do for CSS (`prefers-reduced-motion`). */}

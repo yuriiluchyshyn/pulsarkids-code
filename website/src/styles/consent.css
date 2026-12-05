@@ -88,3 +88,34 @@
   margin-top: 2px;
   accent-color: var(--brand-light);
 }
+
+/* On a phone it is a slim bar, not a card: one line of text, the two equal answers side by side, «Manage» a link. */
+@media (max-width: 719px) {
+  .consent {
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;
+    padding: 10px 12px;
+    border-width: 1.5px;
+  }
+  .consent .consent-title {
+    display: none;
+  }
+  .consent p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+  .consent-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .consent-actions .btn {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+  .consent-manage {
+    margin-top: 4px;
+    padding: 10px 8px;
+    font-size: 0.85rem;
+  }
+}

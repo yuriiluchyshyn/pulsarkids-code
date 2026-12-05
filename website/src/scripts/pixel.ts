@@ -3,13 +3,14 @@
  * the game, where a child plays. It is loaded from Meta's server at that moment, not by the page.
  *
  * What it tells Meta: `PageView` on every page, `ViewContent` on a game's page and on the page of
- * prices, `Lead` when a `[data-trial]` button («Почати безкоштовно», a game's «Грати») is pressed —
+ * prices, `Lead` when a way to start is pressed (`START_LINKS`: «Почати безкоштовно», a game's «Грати») —
  * it leads to the parents' sign-up (since 2026-11-24 there is no trial game without an account). Ad sets
  * are optimised for `CompleteRegistration`, which the API tells Meta when the account is made (Conversions
  * API). Meta's automatic collection of buttons and page data is switched off.
  */
 import { GAME_PARAM } from '@pulsar/platform';
 import { META_PIXEL_ID } from '../consent.ts';
+import { START_LINKS } from './start-links.ts';
 
 type Fbq = ((...args: unknown[]) => void) & { queue?: unknown[][]; loaded?: boolean; version?: string; push?: unknown; callMethod?: (...args: unknown[]) => void };
 
@@ -66,7 +67,7 @@ export function startPixel(): void {
   fbq('track', 'PageView');
   const content = viewedContent();
   if (content) fbq('track', 'ViewContent', content);
-  document.querySelectorAll<HTMLAnchorElement>('a[data-trial]').forEach((link) => {
+  document.querySelectorAll<HTMLAnchorElement>(START_LINKS).forEach((link) => {
     link.addEventListener('click', () => window.fbq?.('track', 'Lead', { content_name: gameOf(link) ?? 'site', value: 0, currency: 'USD' }));
   });
 }

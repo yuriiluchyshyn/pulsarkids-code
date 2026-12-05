@@ -7,12 +7,14 @@
     "menu": "Menu"
   },
   "hero": {
-    "title": "Learning that feels like an <span>adventure</span>",
-    "lead": "Pulsar Kids is a learning game where screen time is time well spent: your child learns at their own pace, with no ads and no losing, and you stay calmly in charge of screen time.",
+    "title": "Learning games for kids <span>aged 4–10</span>",
+    "lead": "No ads. Mistakes turn into hints, and screen time stays in your hands.",
     "systemLabel": "The Solar System: the Sun and the eight planets your child travels through",
-    "tryAsk": "Ready to start?",
-    "tryFree": "Free to start",
-    "tryNote": "No card needed"
+    "tryFree": "Free, no card",
+    "tryNote": "A grown-up signs up",
+    "tryLangs": "English · Українська · Polski",
+    "plans": "Plans and prices",
+    "plansFree": "There is always a free plan"
   },
   "showcase": {
     "title": "See how your child plays",
@@ -42,35 +44,22 @@
   },
   "about": {
     "title": "Screen time you can feel good about",
-    "sub": "Small everyday worries — and simple answers.",
     "worth": {
-      "title": "A game that teaches thinking",
-      "text": "Math, language, logic, astronomy, geography, history, nature — your child solves it on their own and lights up when it clicks."
+      "title": "A mistake is a hint",
+      "text": "The game gently hints, and your child finds the answer on their own. No losing."
     },
     "minutes": {
       "title": "Evenings without “five more minutes”",
-      "text": "The game says a friendly goodbye once the level is done. You no longer have to be the bad guy."
+      "text": "Once the level is done, the game says a friendly goodbye. No arguing needed."
     },
     "voice": {
       "title": "On their own, even before reading",
-      "text": "The game reads tasks aloud, so your child plays without your help — and you get a few quiet minutes."
-    },
-    "battle": {
-      "title": "Learning they ask for",
-      "text": "Maths and reading become a space journey with rewards — and your child asks to play."
-    },
-    "learned": {
-      "title": "Progress you can see",
-      "text": "Your parents’ area shows what your child can already do, and a weekly letter sums up their wins."
-    },
-    "ads": {
-      "title": "Calm, ad-free play",
-      "text": "No ads, no losing, no pressure timers — your child comes away calm and happy."
+      "text": "The game reads every task aloud, so your child manages on their own."
     }
   },
   "games": {
-    "title": "{games} games across nine galaxies",
-    "sub": "Here subjects are galaxies and games are planets. This is what awaits on them. And with every task they finish, children collect crystals and use them to build up a planet of their own.",
+    "title": "{gamesWord} in {galaxies} galaxies",
+    "sub": "Every task earns crystals to build a planet of their own.",
     "math": {
       "title": "Math"
     },
@@ -102,19 +91,11 @@
       "title": "Observation"
     }
   },
-  "numbers": {
-    "games": "learning games",
-    "galaxies": "subject",
-    "levels": "levels across all games",
-    "ages": "age groups",
-    "themes": "visual themes",
-    "languages": "app languages"
-  },
   "parents": {
     "sub": "A separate entrance for grown-ups. Your child can’t wander in — the game simply has no door to it.",
     "time": {
       "title": "Screen time without tears",
-      "text": "You set the session length, the break and the daily limit. Your child sees no timer — just hourglasses that slowly disappear. A level already started is always finished, and then the hero “goes for a rest”."
+      "text": "Session, break and daily limit. Your child sees an hourglass, not a timer."
     },
     "children": {
       "title": "A profile for each child",
@@ -126,26 +107,22 @@
     },
     "settings": {
       "title": "Settings that fit your child",
-      "text": "Sound, voice, labels, read-aloud buttons, the number of answer options, the step in every game."
+      "text": "Sound, voice, labels, how many answers, and the step in every game."
     }
   },
   "start": {
     "title": "How to start",
     "parent": {
-      "title": "Create a parent account",
-      "text": "With your email — it’s free."
+      "title": "Create an account",
+      "text": "Free, no card."
     },
     "child": {
-      "title": "Create your child’s account",
-      "text": "Tap “Add a child” and choose a nickname and a short PIN."
-    },
-    "login": {
-      "title": "Your child signs in",
-      "text": "On the game page they type their nickname and PIN."
+      "title": "Add your child",
+      "text": "A nickname and a short PIN."
     },
     "play": {
-      "title": "Start playing",
-      "text": "Your child picks a theme and a first planet — and the adventure begins."
+      "title": "Your child plays",
+      "text": "They sign in with their nickname and set off on the adventure."
     }
   },
   "faq": {
@@ -236,12 +213,12 @@
     "released": "Last updated"
   },
   "consent": {
-    "title": "We value your privacy",
-    "text": "We use cookies and similar technologies to collect analytics and give you the best experience on our website for parents. The kids’ game itself has no ads and no trackers.",
+    "title": "Cookies",
+    "text": "Only for site analytics. Your child’s game has no ads and no trackers.",
     "more": "Learn more",
     "accept": "Accept",
     "decline": "Decline",
-    "manage": "Manage preferences",
+    "manage": "Manage",
     "essential": "Essential cookies",
     "always": "(always active)",
     "essentialText": "Needed for the site to work, for security, for parents to sign in and to remember the language.",
@@ -261,7 +238,6 @@
   "cta": {
     "parents": "Parents’ area",
     "try": "Start for free",
-    "signup": "Create a parent account",
     "signin": "Sign in",
     "signinParent": "Parent account",
     "signinChild": "Child account"
@@ -332,7 +308,7 @@
     "answers": "Answers on the board",
     "right": "Right answer",
     "try": "Play this game",
-    "tryNote": "No card needed.",
+    "tryNote": "First a free parent account, no card, and the game opens right after.",
     "more": "More games in the {galaxy} galaxy",
     "otherGalaxies": "Other galaxies",
     "gamesCount": {
@@ -433,7 +409,7 @@
   },
   "pricing": {
     "eyebrow": "Pulsar Kids pricing",
-    "title": "Every game in both plans. You decide how long they play",
+    "title": "Screen time that teaches. Start free",
     "loading": "Loading prices…",
     "unavailable": "The prices did not load. Please refresh the page in a minute.",
     "periodLabel": "Billing",
@@ -489,6 +465,10 @@
     "introYearFirst": "for the first year",
     "introYearThen": "then {price} / year",
     "includes": "What's included",
-    "plus": "Everything in {name}, plus:"
+    "plus": "Everything in {name}, plus:",
+    "goTrial": "{days} free. We email you before the first payment, and you can cancel in your account any time.",
+    "goPaid": "Cancel in your account any time.",
+    "goFree": "No card. Move to a paid plan whenever you like.",
+    "safe": "No ads or in-game purchases · secure payment by Stripe"
   }
 }

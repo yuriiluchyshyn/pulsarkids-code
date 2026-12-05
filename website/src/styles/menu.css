@@ -175,17 +175,37 @@
   .menu {
     display: block;
   }
-  .bar-actions .print-link,
-  .bar-actions .langs {
+  .bar-actions .print-link {
     display: none;
   }
   .bar-actions {
-    gap: 8px;
+    gap: 6px;
+  }
+  /* The language stays in the bar on a phone — its short code, one tap away (a visitor from an ad in another
+     language must find theirs without ☰); the globe drops out to make room. */
+  .bar-actions .langs summary {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  .bar-actions .langs summary .emoji {
+    display: none;
+  }
+  .bar-actions .signin summary {
+    padding-inline: 14px;
+  }
+  /* …and ☰ no longer repeats the languages. */
+  .menu-head,
+  .menu-langs {
+    display: none;
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .logo {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
+  }
+  .bar-actions .signin summary {
+    padding-inline: 10px;
+    font-size: 0.95rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

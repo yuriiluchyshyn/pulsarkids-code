@@ -121,15 +121,45 @@ h2 {
 #faq {
   padding-bottom: 22px;
 }
-/* «How to start» in four steps: four in a row on a wide screen, two by two on a middle one. */
-@media (min-width: 560px) and (max-width: 999px) {
-  .steps-four {
-    grid-template-columns: repeat(2, 1fr);
+/* «How to start» in three steps: in a row from a middle screen up. */
+@media (min-width: 720px) {
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
-@media (min-width: 1000px) {
-  .steps-four {
-    grid-template-columns: repeat(4, 1fr);
+/* The galaxies, compact: the planet, the name, how many games — a whole subject at a glance, all of them on about one
+   screen of a phone (two in a row there). What each teaches is on its own page. The whole card is the link's target. */
+.galaxies {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.galaxies .card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 16px 12px;
+  text-align: center;
+}
+.galaxies .card .icon {
+  margin: 0;
+}
+.galaxies .card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.galaxies .card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.galaxies .tag {
+  margin: 0;
+}
+@media (max-width: 519px) {
+  .galaxies {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 /* A step is a door: the whole card is a link, lifted a little on hover, with an arrow that moves on. */

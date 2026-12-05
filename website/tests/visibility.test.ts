@@ -104,15 +104,14 @@ test('2 · the numbers the main site states are the numbers of games there are',
   for (const lang of SITE_LANGS) {
     const galaxies = CATALOG[lang];
     const games = galaxies.flatMap((galaxy) => galaxy.games);
-    const steps = games.reduce((sum, game) => sum + game.steps, 0);
     const home = renderPage(homeTemplate, lang, URLS.site, dictionaries);
     const counted = countedWords(lang, dictionaries);
-    const fix = `— say «{games}» in the text and let the build count them (website/build/pages.ts, countedWords)`;
+    const fix = `— say «{games}» (or «{gamesWord}», «42 гри») in the text and let the build count them (website/build/pages.ts, countedWords)`;
 
-    // The band of big numbers: all three are counted from the catalogue.
-    assert.ok(home.includes(`<b>${games.length}</b>`), `${lang}: the main page does not show ${games.length} games`);
-    assert.ok(home.includes(`<b>${steps}</b>`), `${lang}: the main page does not show ${steps} steps`);
-    assert.ok(home.includes(`<b>${galaxies.length}</b>`), `${lang}: the main page does not show ${galaxies.length} galaxies`);
+    // The heading of the games says both counts, from the catalogue, the number of games in the language's words.
+    const heading = /<section id="games">[\s\S]*?<h2>([^<]*)<\/h2>/.exec(home)?.[1] ?? '';
+    assert.ok(heading.startsWith(`${counted.params.gamesWord} `), `${lang}: the main page does not show ${games.length} games («${heading}»)`);
+    assert.ok(heading.includes(String(galaxies.length)), `${lang}: the main page does not show ${galaxies.length} galaxies («${heading}»)`);
 
     // Wherever the copy says how many games there are, it asks the catalogue — a number of its own would go stale.
     const said: [where: string, text: unknown][] = [
@@ -122,7 +121,8 @@ test('2 · the numbers the main site states are the numbers of games there are',
       ['meta.ogDescription', words(lang).meta.ogDescription],
       ['meta.twitterDescription', words(lang).meta.twitterDescription],
     ];
-    for (const [where, text] of said) assert.ok(String(text).includes('{games}'), `${lang}: ${where} writes down how many games there are ${fix}`);
+    for (const [where, text] of said) assert.ok(/\{games(Word)?\}/.test(String(text)), `${lang}: ${where} writes down how many games there are ${fix}`);
+    assert.ok(!home.includes('{gamesWord}'), `${lang}: the main page still says «{gamesWord}» — the build did not fill it`);
     // And the page comes out with the number, not with the word for it.
     assert.ok(!home.includes('{games}'), `${lang}: the main page still says «{games}» — the build did not fill it`);
 

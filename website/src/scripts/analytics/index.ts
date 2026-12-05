@@ -5,6 +5,7 @@
 import { AnalyticsEvent, AnalyticsParam, createAnalytics } from '@pulsar/analytics';
 import { GAME_PARAM } from '@pulsar/platform';
 import { trackInteractions } from './interactions.ts';
+import { START_LINKS } from '../start-links.ts';
 import { SITE_TRACKERS } from './trackers.ts';
 
 const analytics = createAnalytics(() => ({ [AnalyticsParam.Lang]: document.documentElement.lang }));
@@ -15,7 +16,8 @@ export const countSheetPrint = (game: string): void => analytics.track(Analytics
 export function wireAnalytics(): void {
   analytics.install(SITE_TRACKERS);
   analytics.track(AnalyticsEvent.SiteVisit, { [AnalyticsParam.PagePath]: window.location.pathname });
-  document.querySelectorAll<HTMLAnchorElement>('a[data-trial]').forEach((link) => {
+  // The ways to start: the trial's address (a game's page) and the sign-up itself (the main page's buttons).
+  document.querySelectorAll<HTMLAnchorElement>(START_LINKS).forEach((link) => {
     link.addEventListener('click', () =>
       analytics.track(AnalyticsEvent.TrialClick, { [AnalyticsParam.Game]: new URL(link.href).searchParams.get(GAME_PARAM) ?? '' }),
     );

@@ -3,6 +3,7 @@
  * remembered where the game reads it too, and «/» sends a returning visitor
  * to their language (`scripts/aws/Caddyfile`).
  */
+import { LINK_PARAM } from '@pulsar/platform';
 import { readLangChoice, rememberLangChoice } from '@pulsar/platform/browser';
 import { DEFAULT_LANG, SITE_LANGS, sitePath, type SiteLang } from '../languages.ts';
 import { visitor } from './visitor.ts';
@@ -49,6 +50,12 @@ async function countryFirst(): Promise<void> {
   if (readLangChoice()) return;
   const here = document.documentElement.lang as SiteLang;
   if (window.location.pathname !== `/${sitePath(here)}`) return;
+  // An ad's or a campaign's link names its language on purpose (a Ukrainian ad shown in Poland opens `/uk/`): the
+  // page keeps it and remembers it as the visitor's choice, so the game and the sign-up speak it too.
+  if (campaignLink(window.location.search)) {
+    rememberLangChoice(here);
+    return;
+  }
   try {
     if (document.referrer && new URL(document.referrer).origin === window.location.origin) return;
   } catch {
@@ -60,6 +67,12 @@ async function countryFirst(): Promise<void> {
   if (Array.isArray(answer?.langs) && !answer.langs.includes(wanted)) return;
   window.location.replace(`/${wanted === DEFAULT_LANG ? '' : sitePath(wanted)}${window.location.search}${window.location.hash}`);
 }
+
+/** Whether the address came from an ad or a campaign: its labels (`utm_*`), an ad's click (`fbclid`, `gclid`) or an owner's link (`l`). */
+export const campaignLink = (search: string): boolean => {
+  const query = new URLSearchParams(search);
+  return [...query.keys()].some((key) => key.startsWith('utm_') || key === 'fbclid' || key === 'gclid' || key === LINK_PARAM);
+};
 
 export function wireLanguageMenu(): void {
   void countryFirst();

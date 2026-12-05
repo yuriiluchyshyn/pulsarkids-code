@@ -10,6 +10,7 @@ import { animateOnScroll } from './reveal.ts';
 import { countArrival } from './visit.ts';
 import { wireFaq } from './faq.ts';
 import { wireShowcase } from './showcase.ts';
+import { wireCue } from './cue.ts';
 
 wirePortalLinks();
 countArrival();
@@ -22,6 +23,7 @@ wirePricingLinks();
 animateOnScroll();
 wireFaq();
 wireShowcase();
+wireCue();
 
 const year = document.getElementById('year');
 if (year) year.textContent = String(new Date().getFullYear());
