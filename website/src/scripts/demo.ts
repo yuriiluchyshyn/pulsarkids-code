@@ -159,12 +159,15 @@ export function wireDemo(): void {
   inlineButton?.addEventListener('click', (e) => {
     if (!plainClick(e) || !inlineForm || !inPlace) return;
     e.preventDefault();
+    // The button stays the same button: same height and size, it only slides aside to make room for the field.
+    const from = inlineButton.getBoundingClientRect();
     inline?.classList.add('open');
     inlineButton.hidden = true;
     inlineForm.hidden = false;
     document.documentElement.classList.add(DEMO_OPEN);
     inPlace.reset();
     inPlace.focus();
+    slideAside(inlineForm.querySelector<HTMLElement>('[data-demo-submit]'), from);
   });
 
   // The other ways in: the window.
@@ -180,4 +183,14 @@ export function wireDemo(): void {
       windowed.focus();
     });
   });
+}
+
+/** The field's button starts where the first button was and slides to its own place (FLIP: `transform` only). */
+function slideAside(button: HTMLElement | null, from: DOMRect): void {
+  if (!button || typeof button.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const to = button.getBoundingClientRect();
+  const dx = from.left - to.left;
+  const dy = from.top - to.top;
+  if (!dx && !dy) return;
+  button.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
 }

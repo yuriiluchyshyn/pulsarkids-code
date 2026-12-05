@@ -139,9 +139,8 @@
       <form class="sheet-gate-box" novalidate>
         <button class="sheet-gate-close" type="button" data-demo-close aria-label="{{demo.close}}">✕</button>
         <h2 id="demo-title">{{demo.title}}</h2>
-        <p>{{demo.sub}}</p>
-        <label class="sheet-gate-label" for="demo-email">{{demo.email}}</label>
-        <input id="demo-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="{{demo.placeholder}}" />
+        <label class="visually-hidden" for="demo-email">{{demo.email}}</label>
+        <input id="demo-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="{{demo.email}}" />
         <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
         <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
         <button class="btn btn-try" type="submit" data-demo-submit>{{demo.start}}</button>

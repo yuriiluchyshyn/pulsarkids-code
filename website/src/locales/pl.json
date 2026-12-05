@@ -39,7 +39,6 @@
   },
   "about": {
     "title": "Czas przed ekranem bez wyrzutów sumienia",
-    "sub": "Spokojna gra, w której dziecko uczy się samo",
     "worth": {
       "title": "Błąd to podpowiedź"
     },
@@ -462,7 +461,6 @@
   },
   "demo": {
     "title": "Zaczynamy grę",
-    "sub": "Podaj e-mail rodzica, a gra otworzy się od razu. Karta nie jest potrzebna.",
     "email": "E-mail rodzica",
     "placeholder": "Twój e-mail",
     "start": "Otwórz grę",
@@ -477,6 +475,6 @@
     "failed": "Gra nie otworzyła się teraz. Spróbuj ponownie za minutę.",
     "signIn": "Zaloguj się do panelu rodzica",
     "confirm": "Potwierdź konto",
-    "inlineNote": "Bez hasła i karty · Tylko aby zapisać postępy dziecka."
+    "inlineNote": "Bez hasła i karty."
   }
 }

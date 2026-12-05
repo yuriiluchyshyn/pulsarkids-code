@@ -183,11 +183,11 @@
                Without the script it leads to the parents' sign-up. -->
           <div class="try" data-demo-inline>
             <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-demo-start data-cue-target href="__PARENTS_URL__/parent-login">{{hero.demo}} <span aria-hidden="true">→</span></a>
-            <form class="demo-inline" novalidate hidden>
+            <form class="demo-inline" name="demo" method="post" novalidate hidden>
               <label class="visually-hidden" for="demo-inline-email">{{demo.email}}</label>
               <div class="demo-inline-row">
-                <input id="demo-inline-email" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="{{demo.placeholder}}" />
-                <button class="btn btn-try" type="submit" data-demo-submit>{{demo.start}} <span aria-hidden="true">→</span></button>
+                <input id="demo-inline-email" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="{{demo.placeholder}}" />
+                <button class="btn btn-try" type="submit" data-demo-submit>{{hero.demo}} <span aria-hidden="true">→</span></button>
               </div>
               <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
               <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
@@ -225,7 +225,6 @@
       <section id="about">
         <div class="wrap">
           <h2>{{about.title}}</h2>
-          <p class="sub">{{about.sub}}</p>
           <div class="grid tiles">
             <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featHint}}</div>
@@ -456,9 +455,8 @@
       <form class="sheet-gate-box" novalidate>
         <button class="sheet-gate-close" type="button" data-demo-close aria-label="{{demo.close}}">✕</button>
         <h2 id="demo-title">{{demo.title}}</h2>
-        <p>{{demo.sub}}</p>
-        <label class="sheet-gate-label" for="demo-email">{{demo.email}}</label>
-        <input id="demo-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="{{demo.placeholder}}" />
+        <label class="visually-hidden" for="demo-email">{{demo.email}}</label>
+        <input id="demo-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="{{demo.email}}" />
         <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
         <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
         <button class="btn btn-try" type="submit" data-demo-submit>{{demo.start}}</button>

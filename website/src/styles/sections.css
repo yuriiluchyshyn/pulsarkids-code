@@ -474,9 +474,3 @@ footer {
   min-height: calc(100vh - var(--bar-h));
   min-height: calc(100svh - var(--bar-h));
 }
-#about .wrap {
-  width: 100%;
-}
-#about .sub {
-  margin-bottom: 8px;
-}

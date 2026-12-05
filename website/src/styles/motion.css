@@ -172,7 +172,8 @@
   pointer-events: none;
 }
 .cue-star,
-.cue-shard {
+.cue-shard,
+.cue-spark {
   position: absolute;
   top: 0;
   left: 0;
@@ -202,12 +203,21 @@
 }
 /* A shard: a tiny golden splinter of the star. */
 .cue-shard {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  background: #facc15;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: #fff3a8;
   clip-path: polygon(50% 0, 100% 100%, 0 70%);
-  filter: drop-shadow(0 0 3px #fde047);
+  filter: drop-shadow(0 0 4px #fde047);
+}
+/* A spark off the button's edge: a small glowing dot. */
+.cue-spark {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: #fffbe0;
+  box-shadow: 0 0 10px 4px rgba(253, 224, 71, 0.9);
 }
 /* The target breathes on its own; the hit makes it flare up brighter: a wide ring of light and a short swell. */
 [data-cue-target] {

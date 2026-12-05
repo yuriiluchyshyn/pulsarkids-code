@@ -39,7 +39,6 @@
   },
   "about": {
     "title": "Screen time you can feel good about",
-    "sub": "A calm game where your child learns on their own",
     "worth": {
       "title": "A mistake is a hint"
     },
@@ -446,7 +445,6 @@
   },
   "demo": {
     "title": "Let’s start the game",
-    "sub": "Enter a parent’s email and the game opens right away. No card needed.",
     "email": "Parent’s email",
     "placeholder": "Your email",
     "start": "Open the game",
@@ -461,6 +459,6 @@
     "failed": "The game didn’t open just now. Please try again in a minute.",
     "signIn": "Sign in to the parents’ area",
     "confirm": "Confirm account",
-    "inlineNote": "No password or card · Just to save your child’s progress."
+    "inlineNote": "No password or card."
   }
 }
