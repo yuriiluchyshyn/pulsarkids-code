@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `688e72b260b9` · Оновлено: 2026-12-05 14:38 UTC.
+- Версія вмісту: `90115b44f685` · Оновлено: 2026-12-05 19:31 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,7 +33,7 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 27 · ч. 1
+### 4. Архітектура: технічні рішення — 28 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
@@ -42,6 +42,7 @@
 - `docs/architecture/child-avatar.md` — **Аватар дитини**: Хто дитина в грі: один із шести намальованих мультяшних дітей ≈8 років її статі (стать задають батьки в кабінеті).
 - `docs/architecture/child-country-game-filtering.md` — **Ігри за країною дитини**: Як гра бере вміст і назву від країни дитини (2026-11-25). Звідки береться сама країна — child-country.md:
 - `docs/architecture/child-country.md` — **Країна дитини**: Від країни дитини залежить, що в іграх «рідне» й приходить раніше: Чорне море й Дніпро для дитини з України, Балтика й Вісла — з Польщі, Міссісіпі —…
+- `docs/architecture/demo-access.md` — **Демо за email**: Батьки вводять на сайті лише пошту, і гра відкривається одразу. Auth0 потрібен тільки перед оплатою: він підтверджує, що адреса їхня.
 - `docs/architecture/docs-sync.md` — **Документи ↔ Google Диск ↔ Gemini**: Навіщо: власник працює з документацією в блокноті Gemini і там же створює нові документи (архітектура, ігри, продукт). Тож:
 - `docs/architecture/emails.md` — **Листи: черга, щотижневий дайджест, підписки**: Правило (власник, 2026-11-25): листи, які вміє надсилати сервіс, яким ми користуємося, надсилає він — оплата → Stripe, вхід → Auth0; наш модуль —…
 - `docs/architecture/environment.md` — **Середовища й сервіси Pulsar Kids**: Станом на 2026-11-12. Огляд: де працює застосунок, які сервіси використовує і як перевірити, що все живе. Повна картина сервера (IP, акаунти, DNS,…
@@ -185,7 +186,7 @@
 - `docs/specs/features/weekly-digest.feature` — **language: uk**: Як батьки
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
-### 11. Тест-кейси — 38 · ч. 3
+### 11. Тест-кейси — 39 · ч. 3
 
 - `docs/test-cases/README.md` — **Тест-кейси Pulsar Kids**: Сценарії перевірки поведінки застосунку в Markdown. Зараз їх проходять вручну; з 2026-11-23 вони лежать у docs/test-cases/ разом з усією…
 - `docs/test-cases/api/state.md` — **Збереження стану й одна гра дитини за раз**: Область: api
@@ -221,6 +222,7 @@
 - `docs/test-cases/platform/tap-to-read.md` — **Tap-to-Read**: Область: platform
 - `docs/test-cases/platform/timeline.md` — **Часова лінія (UICHRONOSEQUENCE)**: Область: platform
 - `docs/test-cases/site/consent.md` — **Сайт: питання про cookie**: Область: site
+- `docs/test-cases/site/email-demo.md` — **Демо за email: вікно на сайті, гра одразу, підтвердження перед оплатою**: Область: site, parents, api
 - `docs/test-cases/site/faq-header-footer.md` — **Сайт — запитання, шапка, футер**: Область: site
 - `docs/test-cases/site/landing-simplification.md` — **Сайт: простіший перший екран, одна кнопка, зірка, cookie-смуга, гарантії біля оплати**: Область: site
 - `docs/test-cases/site/language-pricing-links.md` — **Сайт: мова за країною, логотип, посилання з цін**: Область: site
@@ -1697,6 +1699,7 @@ public class SubscriptionSyncService {
 | [`child-avatar.md`](child-avatar.md) | Аватар дитини: шість намальованих героїв її статі, вибір у шторці профілю |
 | [`voice-ui.md`](voice-ui.md) | Озвучення інтерфейсу: текст без дії читається тапом, кнопка з текстом має 🔊; вимикачі батьків |
 | [`mail-templates.md`](mail-templates.md) | Шаблони листів: джерело в `pulsar-kids-mail-templates/resend/`, Resend, приклади даних (`mocks/`), перегляд в адмінці «Пошта» → «Шаблони» з панеллю значень; як додати шаблон — скіл `mail-templates` |
+| [`demo-access.md`](demo-access.md) | Демо за email: акаунт без підтвердження, сесії у фрагменті `#demo=`, Auth0 лише перед оплатою, один лист, видалення через 30 днів |
 | [`emails.md`](emails.md) | Модуль листів: черга в базі → Resend, щотижневий дайджест у п'ятницю ввечері, «Розсилка» й відписка, SPF/DKIM/DMARC, логотип відправника (акаунт Google на `hello@`; BIMI — ні) |
 | [`referrals.md`](referrals.md) | «Подарунки друзів»: 3 подарунки на кожній планеті за запрошення іншої родини, перевірка для дорослого, листи, QR, SMS, адмінка запрошень |
 | [`testing.md`](testing.md) | Перевірки: бізнес-специфікації Gherkin (`docs/specs/features`) на двох рівнях — Cucumber (API) і Playwright-BDD (браузер), ArchUnit, PITest, цикл Spec-First |
@@ -2067,6 +2070,68 @@ createdb pulsar_restore && pg_restore --no-owner -d pulsar_restore pulsar.dump
 Тест-кейси: `docs/test-cases/parents/cabinet.md` (TC-CABINET-013), `games/geo_oceans.md` (TC-OCEANS-004), `games/history.md` (TC-HIST-009).
 
 
+## 📄 docs/architecture/demo-access.md
+
+### Демо за email
+
+> **Статус:** зроблено 2026-12-05, ще не розгорнуто. **Специфікація:** `docs/specs/features/email-demo-access.feature` (погоджена власником 2026-12-05). **Чернетка й історія рішень:** `docs/future/architecture/demo-by-email.md`.
+
+Батьки вводять на сайті лише пошту, і гра відкривається одразу. Auth0 потрібен тільки перед оплатою: він підтверджує, що адреса їхня.
+
+#### Як це влаштовано
+
+```mermaid
+sequenceDiagram
+  participant S as Сайт (demo.ts)
+  participant A as API (DemoService)
+  participant G as Гра (adoptDemoHandoff)
+  participant M as Resend
+  S->>A: POST /api/demo/start {email, lang, source}
+  A->>A: wk_parents (confirmed_at = NULL) + дитина «Зірочка» + Безкоштовний план
+  A-->>M: подія DemoBegun → лист demo-started-<мова>
+  A-->>S: token (батьки), childToken (дитина)
+  S->>G: /play/…#demo=<token>~<childToken>
+  G->>G: сесія дитини — у грі, сесія батьків — у сховищі кабінету
+```
+
+- **Демо-акаунт — це звичайний рядок `wk_parents` з порожнім `confirmed_at`.** Окремої таблиці немає. Прогрес, діти, час, план і листи працюють тим самим кодом. Підтвердження лише ставить дату. У стовпця `confirmed_at` (`TIMESTAMPTZ`, SQL погоджено 2026-12-05) для всіх наявних акаунтів стоїть дата створення.
+- **Початок демо — `POST /api/demo/start`** (`web/DemoController`, `service/DemoService`). Що відповідає API:
+
+  | Ситуація | Відповідь | Що далі |
+  |---|---|---|
+  | Підтверджений акаунт уже є | `account_exists` (409) | вікно веде на вхід із `login_hint` |
+  | Демо з цією адресою вже почали | `demo_exists` (409) | вікно веде на «Підтвердити акаунт»: реєстрація Auth0 з адресою |
+  | 11-та спроба за годину з однієї IP-адреси | `too_many_demos` (429) | (`PER_HOUR = 10`, лічильник у пам'яті) |
+  | Інакше | 200 | `{ token, childToken, childId, user }` |
+
+  Чужий акаунт демо не відкриває ніколи.
+- **Сесії передаються у фрагменті адреси** (`DEMO_HANDOFF` = `#demo=`, `@pulsar/platform`). Фрагмент не потрапляє на сервер. Гра одразу прибирає його з адреси та історії.
+  - `adoptDemoHandoff` (`core/account/auth/useAuthStore.ts`, викликається в `main.tsx`) кладе сесію дитини в портал гри, а сесію батьків — у сховище кабінету. Тож «Батькам» відкривається без входу.
+  - Зі сторінки гри відкривається саме ця гра (`/play/<module>/<sub>`). Якщо Безкоштовний план її закриває, дитина без вікна «закрито» потрапляє в галактику цієї гри (`core/app/demoArrival.ts`, `GamePage`).
+- **Сайт** (`website/src/scripts/demo.ts`), два кроки. На першому екрані кнопка «Спробувати демо →» (`[data-demo-inline]`) на місці стає полем пошти з рядком «Без пароля і картки · Лише збережемо прогрес дитини» і згодою з умовами й політикою. Кнопка внизу головної (`a[data-demo-start]`) і «Грати в цю гру» (`a[data-trial]`) відкривають те саме поле у вікні `dialog[data-demo]` (є в шаблонах `index.html` і `games.html`). Поки поле відкрите, падуча зірка не падає. Без JavaScript посилання ведуть, як і раніше, на реєстрацію. `Lead` для пікселя й `trial_click` для GA4 рахуються під час натискання кнопки (`START_LINKS`).
+- **Підтвердження — тільки через Auth0.**
+  - Якщо демо-акаунт намагається почати оплату, `POST /api/billing/checkout` відповідає `confirm_required` (403).
+  - `CheckoutStep` тоді показує «Підтвердьте акаунт, щоб оплатити» і кнопку «Підтвердити акаунт». Кнопка закриває сесію демо й веде на `parent-login?signup=1&email=<адреса>&plan=…&period=…&children=…&offer=…`.
+  - Auth0 відкривається з `login_hint` (`LOGIN_HINT_PARAM`).
+  - Після входу `LoginController` викликає `AccountService.confirm`. Вхід рахується як реєстрація (`created = true`). Дитина з прогресом лишається, бо акаунт той самий: ключ — адреса, а Auth0 підтвердив, що вона належить цій людині.
+  - Вибір плану повертається через звичайний офер у посиланні (`PaywallGate`).
+- **Листи.**
+  - На непідтверджену адресу йде лише один лист: `demo-started` (`MailKind.DEMO`, `mail/service/DemoLetter`, подія `DemoService.DemoBegun` — модуль `service` не залежить від `mail`).
+  - Звіт, закриті ігри, залучення, неактивність, зміни умов і розсилки непідтверджений акаунт оминають (`MailOutbox.stillWanted` та фільтри сервісів).
+  - Програма залучення рахує дні від підтвердження.
+- **Прибирання.** `DemoService.sweepHourly` щогодини видаляє через `AccountErasureService` кожен непідтверджений акаунт, яким не користувались 30 днів (`COALESCE(last_seen_at, created_at)`).
+
+#### Що свідомо інакше, ніж у чернетці
+
+- Сесія демо — звичайні JWT нашого API у фрагменті адреси, а не cookie `pk_demo`. На проді API живе на іншому піддомені, тож cookie туди не доходила б без зміни Caddy. Окремий хеш токена в базі теж не потрібен.
+- Демо-дитина «Зірочка» (Starry / Gwiazdka) — звичайний профіль. Батьки перейменовують її або додають свою дитину в кабінеті.
+
+#### Що ще не зроблено
+
+- `@ui`-сценарії специфікації позначені `@wip`. Шлях сайт → email → гра → кабінет 2026-12-05 перевірено вручну (Playwright, 390×844). Вікно «Підтвердити акаунт» на оплаті локально не перевірено, бо платний режим там вимкнено. Відповідь API `confirm_required` покриває `@api`.
+- Розгортання: спершу шаблони листів у Resend (пункт деплою «Шаблони листів»), потім API, потім сайт і гра.
+
+
 ## 📄 docs/architecture/docs-sync.md
 
 ### Документи ↔ Google Диск ↔ Gemini
@@ -2346,6 +2411,14 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 #### Лист про закриті ігри
 
 Один лист на акаунт за вечір (19:00–20:00 за часом батьків), `MailKind.LOCKED_GAMES`, вимикач `blurred_game_emails` (увімкнено за замовчуванням). Правила — [`plans.md`](plans.md), «Закрита гра». Лист — шаблон Resend `locked-games-uk|en|pl` (джерело `pulsar-kids-mail-templates/resend/locked-games.<мова>.html`, у Resend — пункт деплою «Шаблони листів»). API заповнює лише список ігор і посилання; шле одразу, без черги. Поки шаблонів у Resend немає, лист не йде, а лічильники чекають.
+
+#### Лист «Ви почали демо»
+
+Єдиний лист на непідтверджену адресу (`docs/architecture/demo-access.md`). Тип `MailKind.DEMO`, шаблон Resend `demo-started-uk|en|pl` (змінна `CABINET_URL`). Шле `mail/service/DemoLetter` за подією `DemoService.DemoBegun` одразу після початку демо, без черги й лише коли `MAIL_SENDING=on`. Помилка відправки тільки записується в журнал, а демо однаково починається.
+
+Що в листі: Безкоштовний план (15 хв на день, один профіль, прогрес зберігається), шлях у кабінет батьків, одне м'яке речення про «Сімейний» і рядок «Це були не ви? Просто проігноруйте лист — без підтвердження акаунт видалиться за 30 днів».
+
+Інших листів (звіт, закриті ігри, залучення, неактивність, зміни умов, розсилки) непідтверджений акаунт не отримує: `MailOutbox.stillWanted` та фільтри сервісів. Програма залучення рахує дні від підтвердження (`confirmed_at`).
 
 #### Програма залучення
 
@@ -6585,7 +6658,7 @@ site» і «A page for every game». Перевірки поведінки — `
 `/games/`), «🖨 Аркуші», «Увійти», мова. **Сторінка, на якій ви є, підсвічена**: «Ігри» — на сторінках ігор,
 «Аркуші» — на аркушах, «Ціни» — на цінах (`<header data-page>` + `src/styles/header.css`). До 720 px — логотип,
 «Увійти», **мова** (код «Укр», «Pol», «Eng» — одним дотиком, не в ☰) і ☰ (меню `<details class="menu">` з тими самими
-розділами, без мов). «Увійти» — **контурна** кнопка (`.btn-ghost`), щоб яскравою на екрані лишалась одна — головна (2026-12-05).
+розділами, без мов і без «Усі ігри» — це те саме, що «Ігри»). «Увійти» — **контурна** кнопка (`.btn-ghost`), щоб яскравою на екрані лишалась одна — головна (2026-12-05).
 
 ##### Футер — однаковий на кожній сторінці
 1. **Один рядок «Правова інформація:»** — політика конфіденційності · умови користування · **контакти** (сторінка `/contacts/`, з 2026-11-25 замість адреси пошти) · (ціни, лише в
@@ -6600,14 +6673,14 @@ site» і «A page for every game». Перевірки поведінки — `
 
 | # | Розділ | Що в ньому | Звідки |
 |---|---|---|---|
-| 1 | Hero | Заголовок «Навчальні ігри для дітей 4–10 років» (вік — одним цілим, не розривається), опис до 75 знаків («Без реклами. Помилка стає підказкою, а час гри — під вашим контролем.»); **одна** жовта кнопка «Почати безкоштовно» (реєстрація батьків, `signup=1`) — єдина яскрава кнопка першого екрана; під нею три галочки: «Безкоштовно, без картки», «Акаунт створює дорослий», «Українська · Polski · English»; у платному режимі — рядок «Безкоштовний план є завжди · Плани й ціни →». Раз на 5–7 с зірка з неба летить у кнопку, розсипається іскрами, кнопка один раз світиться (`src/scripts/cue.ts`). На телефоні 390×844 і 360×800 заголовок, опис і кнопка — у першому екрані без гортання (кнопка закінчується на ~311 px); Сонячна система — бліде тло праворуч, на комп’ютері — праворуч від слів (2026-12-05) | `hero.*`, `cta.try`; система — `src/styles/hero.css`; зірка — `motion.css` |
-| 2 | `#about` «Екранний час, за який спокійно» | Три картки (було шість), у кожній одне коротке речення: «Помилка — це підказка» (лампочка), «Вечори без «ще п’ять хвилин»» (подушка з місяцем), «Самостійно — ще до читання» (динамік). Без підзаголовка й без кнопки (2026-12-05) | `about.<worth|minutes|voice>.{title,text}` (порядок ключів = порядок у `llms.txt`); іконки — `pulsar-kids-ui/src/icons/featureIcons.ts` |
-| 3 | `#games` «42 гри у 8 галактиках» | Заголовок — число ігор словами мови (`{gamesWord}`: «42 гри», «45 ігор») і галактик; одне речення про кристали; **компактна картка** на кожну галактику — планета, назва, «N ігор», уся картка — посилання (на телефоні по дві в ряд); опис галактики — на її сторінці; кнопка «Усі ігри». Блоку великих чисел більше немає (2026-12-05) | число — `{{@countX}}`, `{gamesWord}` — `countedWords` у `build/pages.ts` |
-| 4 | `#parents` «Кабінет батьків» | 4 картки з іконками | `parents.*`; іконки — `pulsar-kids-ui/src/icons/featureIcons.ts` |
-| 5 | `#start` | Як почати: **три** кроки — «Створіть акаунт» (безкоштовно, без картки), «Додайте дитину» (нікнейм і PIN), «Дитина грає»; від середнього екрана в ряд; кожна картка — посилання туди, де це робиться: реєстрація (`signup=1`), форма нової дитини в кабінеті (`?add=child`), вхід дитини (`/play/login`). Кнопки під кроками немає — вона в останньому розділі (2026-12-05) | `start.{parent,child,play}.*` |
+| 1 | Hero | Перший екран — лише hero, заввишки з вікно під шапкою (`100svh − --bar-h`); усе вміщається на 390×844 і 360×640 (за скетчем власника 2026-12-05 і `SPEC_Website_TwoStep_Demo…`). Заголовок «Навчальні ігри для дітей 4–10 років», опис до 75 знаків; **три телефони** віялом зі справжніми кадрами гри (постери `#play`: «Магазин», «Математичні ваги», «Водойми»); **одна** жовта пульсуюча кнопка «Спробувати демо →» — **два кроки**: натиснута, вона на місці стає полем пошти з кнопкою «Відкрити гру →» і рядком «Без пароля і картки · Лише збережемо прогрес дитини» + згода з умовами й політикою (`src/scripts/demo.ts`, `docs/architecture/demo-access.md`); під нею в один рядок три галочки «Без картки», «Гра одразу», «Прогрес зберігається»; унизу тихо «Дізнатися більше ↓» (`#about`) і «Або створити акаунт батьків» (реєстрація). На широкому екрані слова й кнопка ліворуч, телефони праворуч, Сонячна система бліда за ними; на телефоні — бліда вгорі праворуч. Раз на 5–7 с падуча зірка під кутом комет влучає в кнопку й розсипається (`src/scripts/cue.ts`); поки поле пошти відкрите, зірка не падає | `hero.*`, `demo.*`; `src/styles/hero.css`; пульс — `buttons.css`; зірка — `motion.css` |
+| 2 | `#about` «Екранний час, за який спокійно» | Займає цілий екран (`100svh − --bar-h`), наступного розділу під ним не видно. Підзаголовок «Спокійна гра, в якій дитина вчиться сама» і чотири плитки: ліворуч іконка, праворуч назва, **без опису** — «Помилка — це підказка», «Вечори без «ще п’ять хвилин»», «Самостійно — ще до читання», «Без реклами й покупок у грі» (2026-12-05) | `about.sub`, `about.<worth|minutes|voice|ads>.title`; плитка — `.tiles`/`.tile` у `sections.css` |
+| 3 | `#play` «Подивіться, як виглядає гра» | Карусель: телефон із записами гри, під ним іконка галактики й назва гри (посилання на її сторінку) і крапки; свайп чи крапка — інша гра, назва виїжджає з того боку; без описів (2026-12-05). Див. нижче | `showcase.*` |
+| 4 | `#games` «42 гри у 8 галактиках» | Заголовок — число ігор словами мови (`{gamesWord}`) і галактик; одне речення про кристали; **компактна картка** на кожну галактику — планета, назва, «N ігор», уся картка — посилання (на телефоні по дві в ряд, рівні); кнопка «Усі ігри». Сітка — клас `.galaxy-grid`: `.galaxies` належить рядку пігулок на сторінці гри (`games.css`) і ламав картки. Падуча зірка влучає й у картку галактики, коли кнопки не видно — картка спалахує | число — `{{@countX}}`, `{gamesWord}` — `countedWords` у `build/pages.ts` |
+| 5 | `#parents` «Кабінет батьків» | 4 плитки, як у «Екранний час…»: іконка ліворуч, назва праворуч, без підзаголовка й описів (2026-12-05) | `parents.*.title` |
 | 6 | `#faq` | 3 перші запитання + «Усі запитання батьків» | `faq.*` |
-| 7 | `.final` | «Готові до пригоди?» і кнопка «Почати безкоштовно» — просто на реєстрацію батьків (не через `/play/try`) | `final.*`, `cta.try` |
-| 8 | Футер | див. §2 | |
+| 7 | `.final` | «Готові до пригоди?» і пульсуюча кнопка «Почати безкоштовно» — просто на реєстрацію батьків (не через `/play/try`). Розділу «Як почати» більше немає (2026-12-05) | `final.*`, `cta.try` |
+| 8 | Футер | див. §2; дрібний (0,78rem), щільні рядки, приглушений (`opacity: .6`) — частина тла (2026-12-05) | |
 
 ##### Ритм низу сторінки
 Запитання й останній заклик мають **одну ширину** — ширину `.wrap` — тож їхні краї стоять на одній
@@ -6622,13 +6695,12 @@ site» і «A page for every game». Перевірки поведінки — `
   сімейні цілі — сузір’я, налаштування — шестерня із зіркою. Кожна — на м’якому сяйві свого кольору, із
   чотирипроменевою зірочкою знака. Образ має читатися без підпису.
 
-##### «Подивіться, як грає дитина» (`#play`)
-Окремий розділ між «Для чого» і «Іграми» (рішення власника 2026-11-25, після спроб у hero, «Для чого» й «Іграх»;
-ті секції — як були). Праворуч телефон заввишки з заголовок і список поруч (до 680 px) із записами гри, один за одним; ліворуч чотири ігри списком —
-галактика, назва; та, що грає, розгорнута: що вона вчить, «Про гру →» на її сторінку і смужка, скільки лишилось
-ролика. Ролик скінчився — розгортається наступна гра; дотик до гри в списку або свайп по телефону — до неї. На
-вузькому екрані: заголовок, телефон, список (`src/styles/showcase.css`, `src/scripts/showcase.ts`,
-слова `showcase.*`: `title`, `sub`, `more`, `label`, для кожної гри `title`, `text`, `page` — шлях її сторінки,
+##### «Подивіться, як виглядає гра» (`#play`)
+Карусель (власник, 2026-12-05): по центру телефон із записами справжньої гри, один за одним; під ним іконка
+галактики, галактика й назва гри — посилання на її сторінку; під назвою крапки, крапка гри, що грає, довга й
+заповнюється, поки йде ролик. Ролик скінчився — наступна гра; свайп по телефону або дотик до крапки — інша гра,
+назва виїжджає з того боку, куди гортали. Описів ігор і підзаголовка немає (`src/styles/showcase.css`,
+`src/scripts/showcase.ts`, слова `showcase.*`: `title`, `label`, для кожної гри `title`, `page` — шлях її сторінки,
 у «Лопни бульбашку» свій для кожної мови).
 
 Чотири ролики на мову (`public/clips/<uk|en|pl>/<balance|shop|bubbles|oceans>.mp4` + постер `.jpg`, 520×960,
@@ -6636,7 +6708,7 @@ H.264 без звуку, 8–13 с, 0,2–0,7 МБ) — записи справ�
 `../wonderkids-marketing-handoff/projects/pulsar-kids/engine/recording/site-clips.mjs` (гра на :4399,
 `AD_W=390 AD_H=720 AD_LANG=<мова>`; вигадана дитина, голос вимкнено). Гроші в «Магазині» — у валюті мови. Ролик
 вантажиться, лише коли от-от покажеться; поза екраном нічого не грає; зі «зменшеним рухом» стоять постери, дотик
-до телефона запускає ролик. Інша гра — новий ключ у `CLIPS` записувача, `<video>` і пункт списку в `index.html`,
+до телефона запускає ролик. Інша гра — новий ключ у `CLIPS` записувача, `<video>`, підпис `.play-cap` і крапка `.play-dot` в `index.html`,
 `showcase.<гра>` у трьох словниках.
 
 ##### Сонячна система в hero
@@ -6713,11 +6785,14 @@ H.264 без звуку, 8–13 с, 0,2–0,7 МБ) — записи справ�
 | 2026-11-25 | «Знайшли помилку чи маєте ідею?» з головної перенесено на нову сторінку «Контакти» (форма листа, пошта, запитання); у футері всіх сторінок — «Контакти» замість адреси пошти; «Як почати» — чотири кроки | `/contacts/` (`build/extras.ts`, `letter.html`), шаблони футера, `#start` |
 | 2026-11-25 | Кроки «Як почати» — посилання (реєстрація, «Додати дитину» в кабінеті, вхід дитини, гра); логотип у шапці — легка анімація при наведенні; шрифти першого екрана вантажаться наперед, щоб назва не стрибала | `index.html` `#start`, `?add=child`, `header.css`, `preloadFonts` |
 | 2026-12-05 | Сайт переписано за специфікацією спрощення (`docs/archive/2026-12-05/`) і посібником UX/CRO: перший екран — вік у заголовку, опис ≤ 75 знаків, одна кнопка «Почати безкоштовно», три галочки (безкоштовно без картки · акаунт створює дорослий · три мови), рядок до цін; зірка летить у кнопку; «Для чого» — три картки без кнопки; галактики — компактні картки без опису (опис — на сторінці галактики; рішення 2026-11-17 про опис на картці замінено); блок великих чисел прибрано; «Як почати» — три кроки; кнопка лише вгорі й унизу. На телефоні сторінка — ~7 екранів замість 12, ~460 слів замість 845 | `index.html`, `src/locales/*.json`, `src/styles/{hero,sections,motion}.css`, `src/scripts/cue.ts` |
+| 2026-12-05 | Правки власника за скриншотами телефона: hero на весь перший екран, кнопка посередині й пульсує, під нею в рядок що дає безкоштовний акаунт (мови й рядок до цін прибрано); падуча зірка під кутом комет тла зліва направо, уламки відлітають від кнопки, кнопка спалахує, влучає й у картки галактик; «Екранний час…» і «Кабінет батьків» — плитки «іконка + назва» без описів; «Подивіться, як виглядає гра» — карусель (іконка, назва, крапки) без описів; сітку галактик виправлено (конфлікт класу `.galaxies`); «Як почати» прибрано; футер дрібний і приглушений; кнопка «Готові до пригоди?» пульсує | `index.html`, `src/styles/{hero,sections,showcase,buttons,motion}.css`, `src/scripts/{cue,showcase}.ts`, `build/{seo,pages}.ts` |
 | 2026-12-05 | Шапка: «Увійти» — контурна; мова видна на телефоні (код мови), у ☰ мов більше немає | `buttons.css` `.btn-ghost`, `menu.css` |
 | 2026-12-05 | Банер cookie на телефоні — смуга внизу (≤ 18 % екрана замість 31 %): одне речення, «Прийняти» / «Відхилити» поруч і рівноцінні, «Налаштувати» — посиланням | `consent.css`, `consent.*` |
 | 2026-12-05 | Ціни: заголовок «Екранний час, що вчить. Почніть безкоштовно» (було «в обох планах» — планів чотири); під кнопкою — що буде далі (7 днів безкоштовно, лист перед першою оплатою, скасування в кабінеті; для безкоштовного — без картки) і рядок-щит «Без реклами й покупок у грі · безпечна оплата через Stripe» | `pricing.*`, `renderAssurance` у `src/plans.ts`, `pricing.css` |
 | 2026-12-05 | Посилання з реклами чи кампанії (`utm_*`, `fbclid`, `gclid`, `l`) лишає мову своєї адреси: українська реклама в Польщі відкриває `/uk/`, а не `/pl/`; мова запам’ятовується як вибір | `src/scripts/language.ts` `campaignLink` |
 | 2026-12-05 | Сторінка гри: під «Грати в цю гру» — «Спершу безкоштовний акаунт для батьків, без картки — і гра відкриється одразу» | `catalog.tryNote` |
+| 2026-12-05 | Демо за email (`docs/architecture/demo-access.md`): «Почати безкоштовно» внизу головної й «Грати в цю гру» на сторінці гри відкривають вікно з полем пошти; під «Грати в цю гру» — «Лише пошта батьків, без картки — і гра відкриється одразу» | `src/scripts/demo.ts`, `dialog[data-demo]` в `index.html`/`games.html`, `catalog.tryNote` |
+| 2026-12-05 | За скетчем власника й `SPEC_Website_TwoStep_Demo…`: перший екран — три телефони з кадрами гри, «Спробувати демо →» на місці стає полем пошти, «Дізнатися більше ↓», «Або створити акаунт батьків»; галочки «Без картки · Гра одразу · Прогрес зберігається» («Без реєстрації» й «16 ігор» зі скетчу не взято: перше неправда — акаунт створюється, друге не відповідає жодному плану). «Екранний час…» — на весь екран, підзаголовок і четверта плитка «Без реклами й покупок у грі». У ☰ прибрано «Усі ігри» (те саме, що «Ігри»). Вікно планів на телефоні — завжди заввишки з екран, під кнопкою лише щит (рядок про 7 днів, лист і скасування прибрано) | `index.html`, `src/scripts/{demo,cue}.ts`, `src/styles/{hero,sections,pricing,sheet-gate}.css`, `src/plans.ts` |
 
 
 # Архітектура: гайд по коду
@@ -6747,6 +6822,8 @@ A link from an ad or a profile carries `utm_source` / `utm_medium` / `utm_campai
 **Parent login goes through Auth0** once `VITE_AUTH0_DOMAIN` and `VITE_AUTH0_CLIENT_ID` are set (production: `auth.pulsarkids.com`, the custom domain of the project's own Auth0 tenant — tokens are issued and verified under that name, so the variable must be the custom domain, not the `*.auth0.com` one) (both public; the frontend and the backend read the same two variables — they are set for the API in `../.secrets/aws/api.env` and given to the game's build by `deploy.sh`). `pages/auth/Auth0Login.tsx` (lazy — the SDK is not in the child's bundle) sends a parent without a session **straight** to Auth0 Universal Login (no button; it stops only on an Auth0 error or a refused account, where going again would loop) and back to `/parent-login`, then trades the Auth0 **ID token** for our own JWT at `POST /api/auth/login { idToken }` (`Auth0.java` checks signature, issuer, audience). Auth0 only proves the mailbox: the account is still found by `email_key`, so everything downstream (child login, sync, tokens) is unchanged. The address must be `email_verified` — the email is the identity, so an unverified one would open someone else's account. The «confirm your email» box that follows belongs to one sign-in: an Auth0 session found on load is used only right after Auth0's callback or within 10 minutes of that box (`sessionStorage` `pk.auth0.waitingUntil`, cleared when the page is left); otherwise — and always with `?signup=1` — the parent goes to Auth0's form (TC-PARENTLOGIN in `docs/test-cases/parents/parent-login.md`). A logout also ends the Auth0 session (`auth0Logout`) and returns each to their own login: a child's to the child login (`/play/login`), a parent's (and «Sign in with another email») to the parent login, which opens Auth0's form (the owner, 2026-11-24). The confirmation email's «email confirmed» page sends the parent to `/parents/parent-login?verified=1` (`resultUrl`, set by `scripts/auth0/emails/build.mjs`): there Auth0 is asked without `prompt: 'login'`, so the session of the sign-up just confirmed signs in with no password typed again. Universal Login opens in the language of the login page (`ui_locales`, `auth0Locale` — the device's language, i.e. the site's language the parent came from by the `pk_lang` cookie); a language the tenant has not enabled (Tenant Settings → Languages) falls back to the tenant's default without an error — on 2026-11-13 `pl` was missing and Polish visitors got Ukrainian. **The login pages have no language switch** (removed 2026-11-25 at the owner's request): they speak `useDeviceLang`; `?lang=xx` in the address is a choice (`LANG_PARAM` of `@pulsar/platform` — the site's pricing links carry it), and **going to Auth0 is a choice too**: `Auth0Login` remembers the page's language before it leaves, so the «confirm your email» box and the cabinet on the way back speak the language Auth0 was opened in (the owner saw a Ukrainian sign-up come back English). That box says only «confirm your email first»; the second sentence is gone. Auth0's own page has no switch: the row of languages in `scripts/auth0/login-page.liquid` (back to `/parent-login?lang=xx`, the portal from `ext-return`) needs a page template, **a paid Auth0 feature — the Free tenant answers 402, so it is not live**. **Auth0's emails speak the parent's language**: the confirmation, the password reset and the code are built by `scripts/auth0/emails/build.mjs` from `emails/words.json` and uploaded by `scripts/auth0/emails.sh` (never edited in the dashboard); they read `user.user_metadata.lang`, which the Action `actions/remember-lang.js` sets from `ui_locales` on sign-up and on every sign-in. Every address a parent signs in on needs its `…/parent-login` in the Auth0 application's callback URLs (`https://pulsarkids.com/parents/parent-login`; `scripts/auth0/app-urls.sh` adds the portals' addresses), and the child login (`https://pulsarkids.com/play/login`, `http://localhost:4321/login`) and the parent login (`…/parent-login` — «Sign in with another email» signs out of Auth0 and returns there, to Auth0's form) in its logout URLs.
 
 Without those variables parent login is by email only (no password), and with them an email-only `POST /api/auth/login` answers 403 `auth0_required`. **One mailbox = one account**: `Emails.java` derives `email_key` (Gmail dots, `+tags` and `googlemail.com` collapse), unique in `wk_parents`. In the email-only mode signing in never creates an account: an unknown address answers `account_not_found` (with a `suggestion` for a mistyped domain) and the account is created only after the parent confirms (`create: true`). Look-alike accounts that are genuinely different addresses cannot be merged automatically — the admin page flags them and can delete an account.
+
+**A demo account is an unconfirmed account** (`wk_parents.confirmed_at IS NULL`; `docs/architecture/demo-access.md`): the site's email window (`POST /api/demo/start`) makes it with a demo child and hands both sessions to the game in `#demo=`. Signing in through Auth0 with that address confirms it (`AccountService.confirm`; the login counts as a sign-up), and the child and progress stay. Until then it cannot pay (`confirm_required`), gets only the `demo-started` letter, and is erased after 30 unused days (`DemoService.sweepHourly`). Every other account is confirmed when it is made.
 
 
 ## 📄 docs/architecture/code-guide/admin-area.md
@@ -7211,7 +7288,7 @@ The page — `/pricing/`, `/uk/pricing/`, `/pl/pricing/`, the fourth template �
 A deployment of its own on the root domain — **static HTML, no React**, so crawlers get real content. **`docs/architecture/website-code-implementation/site-structure.md` is the map of the site** — its pages, the sections of the main page, the footer, the owner's decisions about its look; every change of the site's structure or look is recorded there in the same task. **It is one template for three pages** (a second, `legal.html`, for the legal texts — see «Legal» —, and a third, `games.html`, for the pages of games — see «A page for every game»): `website/index.html` holds no text, only keys of the site's dictionary `website/src/locales/<lang>.json` — `{{section.key}}` (escaped for HTML, or for JSON inside the JSON-LD block), `{{{key}}}` for a text with markup of its own, `{{json:js}}` for the words of the letter form's script (a `<script type="application/json">` the script reads), `{{@lang}}` / `{{@path}}` / `{{@alternates}}` / `{{@langLinks}}` for facts about the page. `website/build/pages.ts` (a Vite plugin) renders it at the end of the build into `/` (English — `dist/index.html`, `DEFAULT_LANG` of `website/src/languages.ts`), `/uk/` and `/pl/` (`dist/<lang>/index.html`), and in dev serves the same at `/` (`?lang=pl`), `/uk/`, `/pl/`; a key the dictionary lacks fails the build, and `website/tests/site.test.ts` checks that every language has every key, that the page and the form's script use them all. The copy is marketing copy — written for the reader of that language, not translated word for word; the Ukrainian is the original. Its copy states concrete numbers (games, flags, tasks) — keep them true when content changes.
 
 - **Styles** — `website/src/styles/*.css`, one file per part of the page (`tokens`, `base`, `sky`, `header`, `buttons`, `hero`, `sections`, `langs`, `letter`, `motion`), joined in `main.css`. The site's look is its own; only the night-sky colours come from `@pulsar/ui`.
-- **Scripts** — `website/src/scripts`, plain TypeScript modules, each minding one thing: `portals.ts` (the links into the game: where the game is on a developer's machine, the visitor's source), `language.ts` (the menu, remembering the choice), `reveal.ts` (scroll animations), `letter/` (the form: `limits`, `words`, `attachments`, `post`, `dialog`), `consent.ts` + `pixel.ts` (the Meta pixel — see «Analytics»; a way to start is `START_LINKS` of `start-links.ts`: `[data-trial]` or `[data-signup]` — GA4 `trial_click`, pixel `Lead`), `cue.ts` (the star that flies into the hero's button every 5–7 s; rests off screen, in a hidden tab, with a field in focus, and for reduced motion). `main.ts` only starts them.
+- **Scripts** — `website/src/scripts`, plain TypeScript modules, each minding one thing: `portals.ts` (the links into the game: where the game is on a developer's machine, the visitor's source), `language.ts` (the menu, remembering the choice), `reveal.ts` (scroll animations), `letter/` (the form: `limits`, `words`, `attachments`, `post`, `dialog`), `consent.ts` + `pixel.ts` (the Meta pixel — see «Analytics»; a way to start is `START_LINKS` of `start-links.ts`: `[data-trial]` or `[data-signup]` — GA4 `trial_click`, pixel `Lead`), `cue.ts` (a falling star at the background comets' angle, left to right, that hits the main button — or a galaxy card when no button is in sight — every 5–7 s, shatters and makes the target flare; rests with no target in sight, in a hidden tab, with a field in focus, and for reduced motion), `showcase.ts` (the carousel of game clips: phone, icon + name, dots). `main.ts` only starts them.
 - **The trial game** (switched off 2026-11-24: `/play/try` leads to the parents' sign-up, see «The trial game») — since 2026-12-05 the main page's warm buttons («Почати безкоштовно», in the hero and in the last section, `a[data-portal][data-signup]`) go straight to the sign-up; a game's page and the sheets still lead to `pulsarkids.com/play/try?game=…&via=page`, carrying the code of the link that brought the visitor; `visit.ts` counts an arrival by one of the owner's links (`?l=…`) at the site's API, `POST /api/site/visits` (every page names the site's API on `<body data-api="…/api/site">`; `siteApi()` of `src/scripts/visitor.ts` makes an address of it).
 - **Where the game is** — the links (`a[data-portal]`) and the form's `data-api` are written at build time from `VITE_SITE_URL` (`publicUrls`: the portals are its `play.` / `parents.` subdomains; `VITE_PLAY_URL` / `VITE_PARENTS_URL` override). On a developer's machine the page points them at the game's dev server on the same host (`DEV_PORT.game`).
 - **The country before the browser** (the owner, 2026-11-25 — in Kraków with a Ukrainian browser the site was Ukrainian and its prices Polish): Caddy knows only the browser; `countryFirst` in `website/src/scripts/language.ts` takes a visitor who chose no language (no `pk_lang`) and arrived from outside the site on a language's MAIN page, in a country with a language of ours (UA → uk, PL → pl), to that language's main page (only if offered there). A choice in the menu is never overruled; inner pages stay what their address says; an address from an ad or a campaign (`utm_*`, `fbclid`, `gclid`, `l` — `campaignLink`) keeps its language and remembers it as the choice (2026-12-05: a Ukrainian ad shown in Poland opens `/uk/`).
@@ -7332,6 +7409,8 @@ A theme is a deep skin (palette, mascot, goal, artifact, time token, chest, trea
 ## 📄 docs/architecture/code-guide/trial-game.md
 
 ### The trial game (`src/core/app/demo.ts`, `components/demo`)
+
+> **Since 2026-12-05 the site's buttons start a demo by email instead** (`docs/architecture/demo-access.md`): «Почати безкоштовно» and a game page's «Грати в цю гру» open the email window (`website/src/scripts/demo.ts`), and the game opens at once on a real, unconfirmed account. `/try` below is what those links lead to without JavaScript, and what ads, QR codes and the owner's links still lead to.
 
 > Перенесено з `CLAUDE.md` 2026-11-27 (розділ «The trial game»). Оновлюй тут, не в `CLAUDE.md`.
 

@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-05 19:31 | `90115b44f685` | змінено 4: `architecture/demo-access.md`, `architecture/website-code-implementation/site-structure.md`, `test-cases/site/email-demo.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-05 19:33 |
+| 2026-12-05 18:51 | `9b89f17d9728` | +2: `architecture/demo-access.md`, `test-cases/site/email-demo.md`; змінено 4: `architecture/README.md`, `architecture/emails.md`, `architecture/code-guide/accounts.md`, `architecture/code-guide/trial-game.md` | ✓ 2026-12-05 18:53 |
+| 2026-12-05 18:38 | `2e631b36f556` | змінено 4: `architecture/website-code-implementation/site-structure.md`, `architecture/code-guide/public-site.md`, `specs/features/email-demo-access.feature`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-05 18:40 |
 | 2026-12-05 14:38 | `688e72b260b9` | +2: `specs/features/email-demo-access.feature`, `test-cases/site/landing-simplification.md`; змінено 5: `product/00-business-overview.md`, `architecture/website-code-implementation/analytics.md`, `architecture/website-code-implementation/site-structure.md`, `architecture/code-guide/public-site.md`, `architecture/code-guide/trial-game.md` | ✓ 2026-12-05 14:41 |
 | 2026-12-04 20:59 | `3a01690d67aa` | +57: `games/talk/README.md`, `games/talk/art-colors.md`, `games/talk/art-mixer.md`, `games/talk/astronomy-constellations.md`, `games/talk/astronomy-planets.md` та ще 52; змінено 12: `README.md`, `architecture/emails.md`, `games/implemented/арифметика/README.md`, `games/implemented/вгадай_прапор/README.md`, `games/implemented/змішувач_кольорів/README.md` та ще 7 | ✓ 2026-12-04 21:02 |
 | 2026-12-04 17:47 | `ef808038e611` | змінено 1: `test-cases/parents/mail.md` | ✓ 2026-12-04 17:50 |

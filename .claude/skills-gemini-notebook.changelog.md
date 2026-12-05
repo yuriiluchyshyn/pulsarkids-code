@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-05 19:32 | `9686951dfa9b` | змінено 1: `wonderkids-marketing-handoff/.claude/skills/ux-research-analysis/science.md` | ✓ 2026-12-05 19:34 |
+| 2026-12-05 19:31 | `1fb2a458399e` | +1: `wonderkids-marketing-handoff/.claude/skills/ux-research-funnels/SKILL.md`; змінено 2: `.claude/skills/README.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-persona-walk/SKILL.md` | ✓ 2026-12-05 19:34 |
+| 2026-12-05 18:38 | `da92e7fbfa82` | змінено 1: `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-12-05 18:42 |
 | 2026-12-05 10:14 | `4fbe3cc20f19` | змінено 3: `wonderkids-marketing-handoff/.claude/skills/ux-research-analysis/SKILL.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-persona-walk/SKILL.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-workflow/SKILL.md` | ✓ 2026-12-05 10:14 |
 | 2026-12-05 09:43 | `85a49b491613` | +1: `wonderkids-marketing-handoff/.claude/skills/ux-research-baseline/SKILL.md`; змінено 3: `wonderkids-marketing-handoff/.claude/skills/ux-research-goal-registration/SKILL.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-persona-walk/SKILL.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-site-map/SKILL.md` | ✓ 2026-12-05 09:44 |
 | 2026-12-04 21:37 | `d1cfed7f1fe5` | +1: `wonderkids-marketing-handoff/.claude/skills/ux-research-improvements/SKILL.md`; змінено 4: `wonderkids-marketing-handoff/.claude/skills/ux-research-analysis/SKILL.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-analysis/report-template.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-persona/SKILL.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-persona-walk/SKILL.md` | ✓ 2026-12-04 21:38 |
