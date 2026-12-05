@@ -173,19 +173,12 @@ export const firstPicked = (catalog: Catalog): Picked => (paidPlan(catalog) ? 'p
 export function renderGo(catalog: Catalog, lang: string, words: Words, picked: Picked): string {
   const plan = catalog.plans.find((p) => pickOf(p) === picked);
   if (!plan) return '';
-  return `<button type="button" class="btn btn-try" data-start="${picked}">${esc(say(words, 'continueWith', { name: plan.name[lang] ?? plan.name.en ?? plan.id }))}</button>${renderAssurance(catalog, lang, words, plan)}`;
+  return `<button type="button" class="btn btn-try" data-start="${picked}">${esc(say(words, 'continueWith', { name: plan.name[lang] ?? plan.name.en ?? plan.id }))}</button>${renderAssurance(words)}`;
 }
 
-/**
- * Right under the button, what takes the fear out of it: what happens after it (the trial, the letter before the first
- * payment — Stripe's `trial_will_end` — and cancelling in the cabinet; or, for the free plan, that no card is asked),
- * and a shield line — no ads, nothing to buy inside the game, the payment is Stripe's. Only what is really so.
- */
-function renderAssurance(catalog: Catalog, lang: string, words: Words, plan: CatalogPlan): string {
-  const facts = factsOf(catalog, words, lang);
-  const trial = plan.kind === 'paid' && plan.tier !== 'basic' && plan.facts.trialDays && facts.days;
-  const what = plan.kind === 'free' ? say(words, 'goFree') : trial ? say(words, 'goTrial', facts) : say(words, 'goPaid');
-  return `<p class="plans-assure">${esc(what)}</p><p class="plans-safe">${SHIELD}<span>${esc(say(words, 'safe'))}</span></p>`;
+/** Right under the button, a shield line: no ads, nothing to buy inside the game, the payment is Stripe's. Only what is really so. */
+function renderAssurance(words: Words): string {
+  return `<p class="plans-safe">${SHIELD}<span>${esc(say(words, 'safe'))}</span></p>`;
 }
 
 /** A small shield with a tick, drawn in the line's own colour. */

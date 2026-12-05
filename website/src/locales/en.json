@@ -11,8 +11,11 @@
     "lead": "No ads. Mistakes turn into hints, and screen time stays in your hands.",
     "systemLabel": "The Solar System: the Sun and the eight planets your child travels through",
     "freeCard": "No card",
-    "freeAds": "No ads",
-    "freeMinutes": "15 min of play a day"
+    "demo": "Try the demo",
+    "more": "Learn more",
+    "orAccount": "Or create a parent account",
+    "freeGame": "Play right away",
+    "freeProgress": "Progress is saved"
   },
   "showcase": {
     "title": "See what the game looks like",
@@ -36,6 +39,7 @@
   },
   "about": {
     "title": "Screen time you can feel good about",
+    "sub": "A calm game where your child learns on their own",
     "worth": {
       "title": "A mistake is a hint"
     },
@@ -44,6 +48,9 @@
     },
     "voice": {
       "title": "On their own, even before reading"
+    },
+    "ads": {
+      "title": "No ads or in-game purchases"
     }
   },
   "games": {
@@ -435,16 +442,13 @@
     "introYearThen": "then {price} / year",
     "includes": "What's included",
     "plus": "Everything in {name}, plus:",
-    "goTrial": "{days} free. We email you before the first payment, and you can cancel in your account any time.",
-    "goPaid": "Cancel in your account any time.",
-    "goFree": "No card. Move to a paid plan whenever you like.",
     "safe": "No ads or in-game purchases · secure payment by Stripe"
   },
   "demo": {
     "title": "Let’s start the game",
     "sub": "Enter a parent’s email and the game opens right away. No card needed.",
     "email": "Parent’s email",
-    "placeholder": "mum@example.com",
+    "placeholder": "Your email",
     "start": "Open the game",
     "starting": "Opening…",
     "consentBefore": "By pressing, you agree to the ",
@@ -456,6 +460,7 @@
     "invalid": "Please check the email address: it looks mistyped.",
     "failed": "The game didn’t open just now. Please try again in a minute.",
     "signIn": "Sign in to the parents’ area",
-    "confirm": "Confirm account"
+    "confirm": "Confirm account",
+    "inlineNote": "No password or card · Just to save your child’s progress."
   }
 }

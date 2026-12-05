@@ -260,9 +260,9 @@ test('the page of prices draws Stripe’s plans in the visitor’s region, and i
     assert.ok(page.includes(`<html lang="${lang}">`) && page.includes(`rel="canonical" href="__SITE_URL__/${sitePath(lang)}${PRICING_SLUG}"`));
     for (const other of SITE_LANGS) assert.ok(page.includes(`hreflang="${other}" href="${URLS.site}/${sitePath(other)}${PRICING_SLUG}"`), `${lang}: names its ${other} page`);
     assert.equal(page.match(/<h1[\s>]/g)?.length, 1, `${lang}: one main heading`);
-    // Under the button: what happens after it (the trial, the letter before paying, cancelling) and the shield line.
+    // Under the button only the shield line — no note of the trial and its letter.
     const words = dictionaries[lang].pricing as Record<string, string>;
-    assert.ok(page.includes('class="plans-assure"') && page.includes(`<span>${words.safe}</span>`), `${lang}: the button says what follows it`);
+    assert.ok(!page.includes('class="plans-assure"') && page.includes(`<span>${words.safe}</span>`), `${lang}: the button has the shield line alone`);
     const description = /<meta name="description" content="([^"]*)"/.exec(page)?.[1] ?? '';
     assert.ok(description.length >= 120 && description.length <= 160, `${lang}: the description is ${description.length} characters`);
     // No table of every country and no questions: one region's prices, the language's until the visitor's country is known.

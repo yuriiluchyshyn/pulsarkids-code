@@ -435,3 +435,250 @@ h1 span {
     scroll-behavior: auto;
   }
 }
+
+/* ---- the first screen after the owner's sketch (2026-12-05): heading, lead, three phones of the real game, one button,
+   the ticks, then quietly «learn more ↓» and the account. All of it fits a phone's first screen. ---- */
+.hero > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.hero .lead {
+  margin-inline: auto;
+}
+/* Three phones fanned out: the middle one in front, the others turned away behind it. */
+.hero-phones {
+  position: relative;
+  width: min(100%, 360px);
+  height: clamp(130px, 28svh, 320px);
+  margin: clamp(12px, 2.4svh, 24px) auto 0;
+}
+.hero-phone {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 520 / 960;
+  border: 4px solid #1b1640;
+  border-radius: clamp(14px, 2.6svh, 24px);
+  background: #1b1640;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 14px 34px rgba(0, 0, 0, 0.5);
+}
+.hero-phone.main {
+  z-index: 2;
+  transform: translateX(-50%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 18px 44px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(124, 108, 255, 0.35);
+}
+.hero-phone.side {
+  z-index: 1;
+  height: 84%;
+  opacity: 0.85;
+}
+.hero-phone.left {
+  transform: translateX(-122%) rotate(-9deg);
+}
+.hero-phone.right {
+  transform: translateX(22%) rotate(9deg);
+}
+.hero .try {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: clamp(14px, 2.6svh, 28px);
+}
+.hero .try .btn span {
+  transition: transform 0.2s ease;
+}
+@media (hover: hover) {
+  .hero .try .btn:hover span {
+    transform: translateX(4px);
+  }
+}
+.hero .try-notes {
+  justify-content: center;
+}
+/* Step two: the button's place, one field and its button in a row, the line of trust and consent under it. */
+.demo-inline {
+  width: min(100%, 520px);
+}
+.demo-inline[hidden] {
+  display: none;
+}
+.hero .try.open .demo-inline {
+  animation: demo-unfold 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes demo-unfold {
+  from {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+}
+.demo-inline-row {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.demo-inline-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+}
+.demo-inline-row input:focus {
+  outline: none;
+}
+.demo-inline-row:focus-within {
+  border-color: var(--accent);
+}
+.hero .try .demo-inline-row .btn {
+  width: auto;
+  min-height: 52px;
+  padding-inline: 18px;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  border: 0;
+  cursor: pointer;
+}
+.demo-inline .sheet-gate-error,
+.demo-inline .demo-consent {
+  margin: 8px 0 0;
+}
+.demo-inline .btn-ghost {
+  margin-top: 8px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* At the bottom of the first screen, quiet: on to the page, or the account itself. */
+.hero-more {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: clamp(14px, 3svh, 32px);
+  padding: 6px 12px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.hero-more span {
+  order: -1;
+  color: var(--soft);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.hero-account {
+  padding: 6px 12px;
+  color: var(--soft);
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .try.open .demo-inline {
+    animation: none;
+  }
+}
+@media (max-width: 519px) {
+  .hero {
+    padding: 12px 0;
+  }
+  .hero-more {
+    margin-top: 10px;
+  }
+}
+/* A wide screen: the words and the button on the left, the phones on the right with the Solar System faint behind. */
+@media (min-width: 860px) {
+  .hero {
+    position: relative;
+    grid-template-columns: 1fr;
+  }
+  .hero > div:first-child {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    grid-template-areas: 'title phones' 'lead phones' 'try phones' 'more phones' 'account phones';
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 48px;
+    align-items: start;
+    justify-items: start;
+    text-align: left;
+  }
+  .hero h1 {
+    grid-area: title;
+  }
+  .hero .lead {
+    grid-area: lead;
+    margin-inline: 0;
+  }
+  .hero .try {
+    grid-area: try;
+    align-items: flex-start;
+  }
+  .hero .try-notes {
+    justify-content: flex-start;
+  }
+  .hero-more {
+    grid-area: more;
+    align-items: flex-start;
+    padding-inline: 0;
+  }
+  .hero-account {
+    grid-area: account;
+    padding-inline: 0;
+  }
+  .hero-phones {
+    grid-area: phones;
+    align-self: center;
+    justify-self: center;
+    height: clamp(300px, 52svh, 480px);
+    width: 100%;
+    margin: 0;
+  }
+  .hero .system {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    right: 0;
+    width: min(46vw, 560px);
+    opacity: 0.4;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+/* `hidden` wins over the buttons' own display. */
+.hero .try .btn[hidden],
+.demo-inline .btn-ghost[hidden] {
+  display: none;
+}
+/* The field never widens the column: it takes what the button leaves. */
+.hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+.demo-inline-row input {
+  width: 0;
+}

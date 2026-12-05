@@ -11,8 +11,11 @@
     "lead": "Bez reklam. Błąd staje się podpowiedzią, a czas gry jest pod Twoją kontrolą.",
     "systemLabel": "Układ Słoneczny: Słońce i osiem planet, po których podróżuje dziecko",
     "freeCard": "Bez karty",
-    "freeAds": "Bez reklam",
-    "freeMinutes": "15 min gry dziennie"
+    "demo": "Wypróbuj demo",
+    "more": "Dowiedz się więcej",
+    "orAccount": "Lub utwórz konto rodzica",
+    "freeGame": "Gra od razu",
+    "freeProgress": "Postępy są zapisywane"
   },
   "showcase": {
     "title": "Zobacz, jak wygląda gra",
@@ -36,6 +39,7 @@
   },
   "about": {
     "title": "Czas przed ekranem bez wyrzutów sumienia",
+    "sub": "Spokojna gra, w której dziecko uczy się samo",
     "worth": {
       "title": "Błąd to podpowiedź"
     },
@@ -44,6 +48,9 @@
     },
     "voice": {
       "title": "Samodzielnie, jeszcze przed czytaniem"
+    },
+    "ads": {
+      "title": "Bez reklam i zakupów w grze"
     }
   },
   "games": {
@@ -451,16 +458,13 @@
     "introYearThen": "potem {price} / rok",
     "includes": "Co obejmuje",
     "plus": "Wszystko z planu „{name}”, a także:",
-    "goTrial": "{days} za darmo. Przypomnimy e-mailem przed pierwszą płatnością, anulujesz w panelu w każdej chwili.",
-    "goPaid": "Anulujesz w panelu w każdej chwili.",
-    "goFree": "Bez karty. Na płatny plan przejdziesz, kiedy chcesz.",
     "safe": "Bez reklam i zakupów w grze · bezpieczna płatność przez Stripe"
   },
   "demo": {
     "title": "Zaczynamy grę",
     "sub": "Podaj e-mail rodzica, a gra otworzy się od razu. Karta nie jest potrzebna.",
     "email": "E-mail rodzica",
-    "placeholder": "mama@example.com",
+    "placeholder": "Twój e-mail",
     "start": "Otwórz grę",
     "starting": "Otwieramy…",
     "consentBefore": "Naciskając, akceptujesz ",
@@ -472,6 +476,7 @@
     "invalid": "Sprawdź adres e-mail: wygląda na to, że jest w nim błąd.",
     "failed": "Gra nie otworzyła się teraz. Spróbuj ponownie za minutę.",
     "signIn": "Zaloguj się do panelu rodzica",
-    "confirm": "Potwierdź konto"
+    "confirm": "Potwierdź konto",
+    "inlineNote": "Bez hasła i karty · Tylko aby zapisać postępy dziecka."
   }
 }

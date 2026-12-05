@@ -8,6 +8,7 @@
  * (`docs/architecture/game-code-implementation/browser-support.md`), and it rests while no target is in sight, while
  * the tab is hidden, while a field has the focus, and always for a visitor who asked for less motion.
  */
+import { DEMO_OPEN } from './demo.ts';
 
 /** The angle of the background comets (sky.css, `.comets b`), here mirrored: down and to the right. */
 const ANGLE = (28 * Math.PI) / 180;
@@ -32,7 +33,8 @@ export function wireCue(): void {
   layer.setAttribute('aria-hidden', 'true');
   document.body.append(layer);
 
-  const resting = (): boolean => still.matches || document.hidden || document.activeElement instanceof HTMLInputElement;
+  // …and while the demo's email field is open (`demo.ts`).
+  const resting = (): boolean => still.matches || document.hidden || document.activeElement instanceof HTMLInputElement || document.documentElement.classList.contains(DEMO_OPEN);
   // A main button in sight is always the one; otherwise any card in sight.
   const pick = (): HTMLElement | undefined => {
     const seen = targets.filter((target) => inSight.has(target));

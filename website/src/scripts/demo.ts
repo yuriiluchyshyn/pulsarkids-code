@@ -1,11 +1,16 @@
 /**
  * The demo by a parent's email (`docs/specs/features/email-demo-access.feature`, `docs/architecture/demo-access.md`).
- * «Почати безкоштовно» and a game page's «Грати в цю гру» open a window with one field — the address — and the line
- * that pressing means agreeing to the terms and the privacy policy. `POST /api/demo/start` makes an account to be
- * confirmed later with a demo child, and its two sessions go to the game in the fragment
- * (`#demo=<parents'>~<child's>`, read by the game's `adoptDemoHandoff`): the hub opens at once, or the game the page
- * is about. An address with an account leads to the parents' sign-in; one whose demo was begun elsewhere — to the
- * confirmation (Auth0's sign-up with the address filled in). Without this script the links still lead to the sign-up.
+ *
+ * Two steps: the first screen shows one button, «Спробувати демо →» (`[data-demo-inline]`); pressed, it turns in its
+ * place into one email field with the line of trust and consent. The other ways in — the button at the end of the main
+ * page (`a[data-demo-start]`) and a game page's «Грати в цю гру» (`a[data-trial]`, naming its game) — open the same
+ * field in a window (`dialog[data-demo]`).
+ *
+ * `POST /api/demo/start` makes an account to be confirmed later, with a demo child, and its two sessions go to the game
+ * in the fragment (`#demo=<parents'>~<child's>`, read by the game's `adoptDemoHandoff`): the hub opens at once, or the
+ * game the page is about. An address with an account leads to the parents' sign-in; one whose demo was begun
+ * elsewhere — to the confirmation (Auth0's sign-up with the address filled in). Without this script the links still
+ * lead to the sign-up.
  */
 import { DEMO_HANDOFF, DEMO_HANDOFF_SPLIT, GAME_PARAM, LANG_PARAM, LOGIN_HINT_PARAM, SIGNUP_PARAM, gameOfId, sourceOfQuery } from '@pulsar/platform';
 import { readSource } from '@pulsar/platform/browser';
@@ -15,10 +20,23 @@ import { siteApi } from './visitor.ts';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** The API's address of the demo, beside the site's own (`/api/site`). */
 const START = '/api/demo/start';
+/** On the page while the email field is open: the falling star rests (`cue.ts`). */
+export const DEMO_OPEN = 'demo-open';
 
 interface Begun {
   token: string;
   childToken: string;
+}
+
+/** The words and addresses the page was built with (`dialog[data-demo]`'s data). */
+interface Words {
+  play?: string;
+  parents?: string;
+  invalid?: string;
+  failed?: string;
+  starting?: string;
+  signIn?: string;
+  confirm?: string;
 }
 
 /** Where the game opens: a game's own page (`/play/math/add` in the game's router), else the hub. */
@@ -41,20 +59,13 @@ function parentsUrl(parents: string, email: string, confirm: boolean): string {
   return url.toString();
 }
 
-export function wireDemo(): void {
-  const box = document.querySelector<HTMLDialogElement>('dialog[data-demo]');
-  const form = box?.querySelector('form');
-  const site = siteApi('');
-  if (!box || !form || !site) return;
-  const words = box.dataset;
+/** One email form — the window's or the first screen's: checks the address, starts the demo, says what went wrong. */
+function wireForm(form: HTMLFormElement, api: string, words: Words, game: () => string | null): { reset: () => void; focus: () => void } {
   const input = form.querySelector<HTMLInputElement>('input[type="email"]');
   const error = form.querySelector<HTMLElement>('[data-demo-error]');
   const next = form.querySelector<HTMLAnchorElement>('[data-demo-next]');
   const submit = form.querySelector<HTMLButtonElement>('[data-demo-submit]');
-  const submitText = submit?.textContent ?? '';
-  const api = site.replace(/\/api\/site\/?$/, START);
-  /** The game the window was opened for (a game's page), or null — the hub. */
-  let game: string | null = null;
+  const submitHtml = submit?.innerHTML ?? '';
 
   const say = (text: string | null, link?: { href: string; text: string }): void => {
     if (error) {
@@ -72,24 +83,9 @@ export function wireDemo(): void {
   const busy = (on: boolean): void => {
     if (!submit) return;
     submit.disabled = on;
-    submit.textContent = on ? (words.starting ?? submitText) : submitText;
+    if (on) submit.textContent = words.starting ?? '';
+    else submit.innerHTML = submitHtml;
   };
-
-  // The ways to start: the main page's buttons (`data-signup`) and a game page's (`data-trial` naming its game).
-  document.querySelectorAll<HTMLAnchorElement>('a[data-signup], a[data-trial]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-      e.preventDefault();
-      game = 'trial' in link.dataset ? new URL(link.href, window.location.href).searchParams.get(GAME_PARAM) : null;
-      say(null);
-      busy(false);
-      box.showModal();
-      input?.focus();
-    });
-  });
-  box.querySelector('[data-demo-close]')?.addEventListener('click', () => box.close());
-  // A tap on the dark around the window closes it.
-  box.addEventListener('click', (e) => e.target === box && box.close());
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -111,8 +107,7 @@ export function wireDemo(): void {
       .then(async (res) => {
         const body = (await res.json().catch(() => ({}))) as Partial<Begun> & { error?: string; message?: string };
         if (res.ok && body.token && body.childToken) {
-          const play = gameUrl(words.play ?? '', game);
-          window.location.assign(`${play}${DEMO_HANDOFF}${body.token}${DEMO_HANDOFF_SPLIT}${body.childToken}`);
+          window.location.assign(`${gameUrl(words.play ?? '', game())}${DEMO_HANDOFF}${body.token}${DEMO_HANDOFF_SPLIT}${body.childToken}`);
           return;
         }
         busy(false);
@@ -127,5 +122,62 @@ export function wireDemo(): void {
         busy(false);
         say(words.failed ?? '');
       });
+  });
+
+  return {
+    reset: () => {
+      say(null);
+      busy(false);
+    },
+    focus: () => input?.focus(),
+  };
+}
+
+const plainClick = (e: MouseEvent): boolean => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0);
+
+export function wireDemo(): void {
+  const box = document.querySelector<HTMLDialogElement>('dialog[data-demo]');
+  const site = siteApi('');
+  if (!box || !site) return;
+  const words = box.dataset as Words;
+  const api = site.replace(/\/api\/site\/?$/, START);
+  /** The game the window was opened for (a game's page), or null — the hub. */
+  let game: string | null = null;
+
+  const boxForm = box.querySelector('form');
+  const windowed = boxForm ? wireForm(boxForm, api, words, () => game) : null;
+  box.querySelector('[data-demo-close]')?.addEventListener('click', () => box.close());
+  // A tap on the dark around the window closes it.
+  box.addEventListener('click', (e) => e.target === box && box.close());
+  box.addEventListener('close', () => document.documentElement.classList.remove(DEMO_OPEN));
+
+  // The first screen: the button gives its place to the field.
+  const inline = document.querySelector<HTMLElement>('[data-demo-inline]');
+  const inlineForm = inline?.querySelector<HTMLFormElement>('form.demo-inline');
+  const inlineButton = inline?.querySelector<HTMLAnchorElement>('a[data-demo-start]');
+  const inPlace = inlineForm ? wireForm(inlineForm, api, words, () => null) : null;
+  inlineButton?.addEventListener('click', (e) => {
+    if (!plainClick(e) || !inlineForm || !inPlace) return;
+    e.preventDefault();
+    inline?.classList.add('open');
+    inlineButton.hidden = true;
+    inlineForm.hidden = false;
+    document.documentElement.classList.add(DEMO_OPEN);
+    inPlace.reset();
+    inPlace.focus();
+  });
+
+  // The other ways in: the window.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-demo-start], a[data-trial]').forEach((link) => {
+    if (link === inlineButton) return;
+    link.addEventListener('click', (e) => {
+      if (!plainClick(e) || !windowed) return;
+      e.preventDefault();
+      game = 'trial' in link.dataset ? new URL(link.href, window.location.href).searchParams.get(GAME_PARAM) : null;
+      windowed.reset();
+      box.showModal();
+      document.documentElement.classList.add(DEMO_OPEN);
+      windowed.focus();
+    });
   });
 }

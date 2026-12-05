@@ -961,13 +961,11 @@
   display: none;
 }
 
-/* ---- under the button: what happens after it, and the shield line (`renderAssurance`, src/plans.ts) ---- */
-/* Small and calm, but never grey-on-grey small print: a parent reads it at the moment of deciding. */
+/* ---- under the button: the shield line (`renderAssurance`, src/plans.ts) ---- */
 .plans-go {
   flex-direction: column;
   align-items: center;
 }
-.plans-assure,
 .plans-safe {
   max-width: 480px;
   margin: 8px auto 0;
@@ -989,16 +987,27 @@
   flex: none;
   color: var(--accent);
 }
-/* In the window, on a low screen, only what happens after the button: the window must still fit. */
-.pricing-modal .plans-assure {
-  margin-top: 6px;
-  font-size: 0.82rem;
-}
 .pricing-modal .plans-safe {
   font-size: 0.8rem;
 }
 @media (max-height: 740px) {
   .pricing-modal .plans-safe {
     display: none;
+  }
+}
+
+/* A phone: the window is always the screen's height, whichever plan is open — it never jumps when the choice changes.
+   A plan with fewer lines leaves room under them; the button stays at the bottom. */
+@media (max-width: 1099px) {
+  .pricing-modal[open] {
+    height: calc(100dvh - 16px);
+  }
+  .pricing-modal .plans-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .pricing-modal .plans-form .plans-go {
+    margin-top: auto;
   }
 }

@@ -155,7 +155,6 @@
               <a class="menu-item" href="/{{@home}}pricing/" data-pricing-link hidden>{{nav.pricing}}</a>
               <hr />
               <a class="menu-item" href="/{{@home}}worksheets/"><span class="emoji" aria-hidden="true">🖨</span> {{header.printables}}</a>
-              <a class="menu-item" href="/{{@home}}games/"><span class="emoji" aria-hidden="true">🎮</span> {{catalog.all}}</a>
               <a class="menu-item" href="/{{@home}}faq/"><span class="emoji" aria-hidden="true">💬</span> {{faqPage.link}}</a>
               <p class="menu-head">{{lang.label}}</p>
               <ul class="menu-langs">
@@ -174,17 +173,35 @@
                characters) what a parent worries about. Heading, lead and the button fit a phone's first screen. -->
           <h1>{{{hero.title}}}</h1>
           <p class="lead">{{hero.lead}}</p>
-          <!-- The one way in on the first screen, in the middle of it and breathing (`.btn-pulse`): the only warm button
-               here. The first screen is the hero alone — the next section starts below it (hero.css). -->
-          <div class="try">
-            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-cue-target href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.try}}</a>
-            <!-- What the free account gives: one row of ticks under the button. -->
+          <!-- Real screens of the game, three phones fanned out: what it is, before anything is asked (posters of the clips of #play). -->
+          <div class="hero-phones" aria-hidden="true">
+            <img class="hero-phone side left" src="/clips/{{@lang}}/shop.jpg" alt="" width="520" height="960" decoding="async" />
+            <img class="hero-phone side right" src="/clips/{{@lang}}/oceans.jpg" alt="" width="520" height="960" decoding="async" />
+            <img class="hero-phone main" src="/clips/{{@lang}}/balance.jpg" alt="" width="520" height="960" decoding="async" fetchpriority="high" />
+          </div>
+          <!-- Two steps (src/scripts/demo.ts): the one warm button first; pressed, it turns into one email field in its place.
+               Without the script it leads to the parents' sign-up. -->
+          <div class="try" data-demo-inline>
+            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-demo-start data-cue-target href="__PARENTS_URL__/parent-login">{{hero.demo}} <span aria-hidden="true">→</span></a>
+            <form class="demo-inline" novalidate hidden>
+              <label class="visually-hidden" for="demo-inline-email">{{demo.email}}</label>
+              <div class="demo-inline-row">
+                <input id="demo-inline-email" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="{{demo.placeholder}}" />
+                <button class="btn btn-try" type="submit" data-demo-submit>{{demo.start}} <span aria-hidden="true">→</span></button>
+              </div>
+              <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
+              <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
+              <p class="demo-consent">{{demo.inlineNote}} {{demo.consentBefore}}<a href="/{{@home}}terms/" target="_blank" rel="noopener">{{demo.consentTerms}}</a>{{demo.consentAnd}}<a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{demo.consentPrivacy}}</a>{{demo.consentAfter}}</p>
+            </form>
             <ul class="try-notes">
               <li>{{hero.freeCard}}</li>
-              <li>{{hero.freeAds}}</li>
-              <li>{{hero.freeMinutes}}</li>
+              <li>{{hero.freeGame}}</li>
+              <li>{{hero.freeProgress}}</li>
             </ul>
           </div>
+          <!-- Quiet, at the bottom of the first screen: on to the rest of the page, or the account itself. -->
+          <a class="hero-more" href="#about">{{hero.more}} <span aria-hidden="true">↓</span></a>
+          <a class="hero-account" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{hero.orAccount}}</a>
         </div>
 
         <!-- The Solar System seen at an angle (src/styles/hero.css): elliptic orbits, every planet turning on its own axis, the larger ones with their moons. -->
@@ -208,6 +225,7 @@
       <section id="about">
         <div class="wrap">
           <h2>{{about.title}}</h2>
+          <p class="sub">{{about.sub}}</p>
           <div class="grid tiles">
             <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featHint}}</div>
@@ -220,6 +238,10 @@
             <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featVoice}}</div>
               <h3>{{about.voice.title}}</h3>
+            </article>
+            <article class="card tile">
+              <div class="icon" aria-hidden="true">{{@featEyeOff}}</div>
+              <h3>{{about.ads.title}}</h3>
             </article>
           </div>
         </div>
@@ -383,7 +405,7 @@
           <h2>{{final.title}}</h2>
           <p class="sub" style="margin-inline: auto">{{final.sub}}</p>
           <div class="cta">
-            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-cue-target href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.try}}</a>
+            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-demo-start data-cue-target href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.try}}</a>
           </div>
         </div>
       </section>

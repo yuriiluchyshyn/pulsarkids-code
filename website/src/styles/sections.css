@@ -466,3 +466,17 @@ footer {
   justify-content: center;
   margin-top: 28px;
 }
+
+/* «Екранний час, за який спокійно» takes a whole screen of its own: the next section never peeks in under it. */
+#about {
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - var(--bar-h));
+  min-height: calc(100svh - var(--bar-h));
+}
+#about .wrap {
+  width: 100%;
+}
+#about .sub {
+  margin-bottom: 8px;
+}
