@@ -52,3 +52,7 @@
 Змінити завдання: виправ `art_color_mixer.md` і перенеси знову —
 `cd game && node scripts/pack.mjs import ../../docs/games/not_implemented/змішувач_кольорів/art_color_mixer.md --subject art --game mixer`,
 потім `npm test`, `npm run check:content`, `npm run catalog`. Руками `mixer.ts` не правити.
+
+## Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`art:mixer`](../../talk/art-mixer.md). Змінювати там і запускати `npm run talk` у `game/`.

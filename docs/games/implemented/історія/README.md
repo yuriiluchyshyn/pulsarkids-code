@@ -231,3 +231,7 @@
 ## Тест-кейси
 
 `docs/test-cases/games/history.md` (TC-HIST-001…010), бізнес-специфікація — `docs/specs/features/games/history_250_upgrade.feature`.
+
+## Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`history:world_figures`](../../talk/history-world_figures.md), [`history:inventions`](../../talk/history-inventions.md), [`history:home_figures`](../../talk/history-home_figures.md), [`history:home_inventions`](../../talk/history-home_inventions.md), [`history:dinosaurs`](../../talk/history-dinosaurs.md), [`history:epochs`](../../talk/history-epochs.md). Змінювати там і запускати `npm run talk` у `game/`.

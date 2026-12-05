@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-04 20:59 | `3a01690d67aa` | +57: `games/talk/README.md`, `games/talk/art-colors.md`, `games/talk/art-mixer.md`, `games/talk/astronomy-constellations.md`, `games/talk/astronomy-planets.md` та ще 52; змінено 12: `README.md`, `architecture/emails.md`, `games/implemented/арифметика/README.md`, `games/implemented/вгадай_прапор/README.md`, `games/implemented/змішувач_кольорів/README.md` та ще 7 | ✓ 2026-12-04 21:02 |
+| 2026-12-04 17:47 | `ef808038e611` | змінено 1: `test-cases/parents/mail.md` | ✓ 2026-12-04 17:50 |
+| 2026-12-02 07:10 | `20b164070638` | змінено 2: `architecture/emails.md`, `architecture/website-code-implementation/site-structure.md` | ✓ 2026-12-02 07:23 |
 | 2026-12-02 00:11 | `f27e366700e2` | змінено 2: `architecture/emails.md`, `specs/features/engagement-letters.feature` | ✓ 2026-12-02 00:14 |
 | 2026-12-01 23:48 | `2691b4709f33` | змінено 3: `architecture/emails.md`, `specs/features/engagement-letters.feature`, `test-cases/parents/engagement-letters.md` | ✓ 2026-12-01 23:52 |
 | 2026-12-01 22:42 | `df2c59ea87d5` | +1: `specs/features/weekly-digest.feature`; змінено 10: `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/plans.md`, `architecture/website-code-implementation/site-structure.md`, `architecture/code-guide/game-pages.md` та ще 5 | ✓ 2026-12-01 22:46 |

@@ -5,7 +5,7 @@
     "STORY": "Розповідь про тиждень кожної дитини (DigestNarrativeEngine)",
     "FOCUS_TITLE": "Назва картки: що повторити, що далі або одна гра на 10 хвилин",
     "FOCUS": "Порада; кілька дітей — з іменем кожної",
-    "TALK": "Ідея для розмови за вечерею",
+    "TALK": "Ідеї для розмови: запитання про факт тижня (якщо був) і набір речень гри тижня — два запитання, що зробити разом, тема (core/TalkBook)",
     "NUMBERS": "Лічильники тижня, кожен рядок окремо; буває порожнім",
     "CABINET_URL": "Кабінет батьків",
     "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
@@ -21,26 +21,26 @@
         },
         "uk": {
           "INTRO": "Ось що діти встигли в Pulsar Kids за останні 7 днів.",
-          "STORY": "Цього тижня Софійка дуже добре попрацювала: 91 % завдань вдалося з першої спроби. Вивчала додавання, розрахунок грошима й решту в магазині, сузір’я. Серед цікавого, що трапилося у грі: «У Центаврі є найближча до Сонця зоря — Проксима.» і «Більшість акул мусять постійно плисти, щоб дихати.»",
+          "STORY": "Цього тижня Софійка дуже добре попрацювала: 91 % завдань вдалося з першої спроби. Пройшла нові кроки шляху: 🔢 Математика (+3), 🔭 Астрономія (+1). Вивчала додавання, розрахунок грошима й решту в магазині, сузір’я. Цього тижня Софійка тренувалася додавати на рівнях 21–25. Серед цікавого, що трапилося у грі: «У Центаврі є найближча до Сонця зоря — Проксима.» і «Більшість акул мусять постійно плисти, щоб дихати.»",
           "FOCUS_TITLE": "Що далі",
           "FOCUS": "Наступного тижня можна сміливо братися за складніші рівні гри «Додавання».",
-          "TALK": "За вечерею пригадайте факт із гри: «Старе місто Таллінна в Естонії зберегло середньовічні фортечні мури з вежами та червоними черепичними дахами, немов декорації до казки.» І спитайте: «А що ще ти про це знаєш?»",
+          "TALK": "За вечерею пригадайте факт із гри: «Старе місто Таллінна в Естонії зберегло середньовічні фортечні мури з вежами та червоними черепичними дахами, немов декорації до казки.» І спитайте: «А що ще ти про це знаєш?»\n\nЗапитайте: «Розкажи, як ти розв’язуєш такий приклад: „Скільки буде 3 + 68?“»\n\nЗапитайте: «Яке число найлегше додавати й чому?»\n\nЗробіть разом: на прогулянці додавайте разом кроки, вікна чи машини одного кольору.\n\nТема для розмови: як рахували люди, коли ще не було калькуляторів: на пальцях, паличками, на рахівниці.",
           "NUMBERS": "Софійка\n✅ Виконано завдань: 42\n💎 Зароблено нагород: 120\n🔢 Математика — пройдено кроків: 4\n🌍 Географія — пройдено кроків: 2\n🚀 Розпочато нових ігор: 1"
         },
         "en": {
           "INTRO": "Here is what your children did in Pulsar Kids over the last 7 days.",
-          "STORY": "Sophie did very well this week: 91% of the tasks worked out at the first try. Worked on: addition, paying and giving change in the shop, constellations. Interesting things that came up in the game: “Centaurus holds the nearest star to the Sun, Proxima.” and “Most sharks have to keep swimming all the time in order to breathe.”",
+          "STORY": "Sophie did very well this week: 91% of the tasks worked out at the first try. New steps on the path: 🔢 Maths (+3), 🔭 Astronomy (+1). Worked on: addition, paying and giving change in the shop, constellations. This week Sophie practised adding at levels 21–25. Interesting things that came up in the game: “Centaurus holds the nearest star to the Sun, Proxima.” and “Most sharks have to keep swimming all the time in order to breathe.”",
           "FOCUS_TITLE": "What comes next",
           "FOCUS": "Next week is a good time for harder levels of “Addition”.",
-          "TALK": "At dinner, recall a fact from the game: “Tallinn's Old Town in Estonia preserves medieval stone walls, watchtowers, and red-tiled roofs looking straight out of a fairy tale.” Then ask: “What else do you know about it?”",
+          "TALK": "At dinner, recall a fact from the game: “Tallinn's Old Town in Estonia preserves medieval stone walls, watchtowers, and red-tiled roofs looking straight out of a fairy tale.” Then ask: “What else do you know about it?”\n\nAsk: “Tell me how you solve a problem like this: ‘What is 3 + 68?’”\n\nAsk: “Which number is the easiest to add, and why?”\n\nDo it together: on a walk, add up steps, windows or cars of one colour.\n\nA topic to talk about: how people counted before calculators — on fingers, with sticks, on an abacus.",
           "NUMBERS": "Sophie\n✅ Tasks completed: 42\n💎 Rewards earned: 120\n🔢 Maths — steps climbed: 4\n🌍 Geography — steps climbed: 2\n🚀 New games started: 1"
         },
         "pl": {
           "INTRO": "Oto, co dzieci zrobiły w Pulsar Kids w ciągu ostatnich 7 dni.",
-          "STORY": "Zosia ma za sobą bardzo dobry tydzień: 91% zadań udało się za pierwszym razem. Poznawała: dodawanie, płacenie i wydawanie reszty w sklepie, gwiazdozbiory. Wśród ciekawostek z gry: „W Centaurze jest najbliższa Słońcu gwiazda — Proxima.” i „Większość rekinów musi stale płynąć, żeby oddychać.”",
+          "STORY": "Zosia ma za sobą bardzo dobry tydzień: 91% zadań udało się za pierwszym razem. Nowe kroki na ścieżce: 🔢 Matematyka (+3), 🔭 Astronomia (+1). Poznawała: dodawanie, płacenie i wydawanie reszty w sklepie, gwiazdozbiory. W tym tygodniu Zosia ćwiczyła dodawanie na poziomach 21–25. Wśród ciekawostek z gry: „W Centaurze jest najbliższa Słońcu gwiazda — Proxima.” i „Większość rekinów musi stale płynąć, żeby oddychać.”",
           "FOCUS_TITLE": "Co dalej",
           "FOCUS": "W przyszłym tygodniu można śmiało próbować trudniejszych poziomów gry „Dodawanie”.",
-          "TALK": "Przy kolacji można przypomnieć ciekawostkę z gry: „Stare Miasto w Tallinnie zachowało średniowieczne mury obronne, baszty i czerwone dachy niczym z baśni.” i zapytać: „A co jeszcze o tym wiesz?”",
+          "TALK": "Przy kolacji można przypomnieć ciekawostkę z gry: „Stare Miasto w Tallinnie zachowało średniowieczne mury obronne, baszty i czerwone dachy niczym z baśni.” i zapytać: „A co jeszcze o tym wiesz?”\n\nProszę zapytać: „Opowiedz, jak rozwiązujesz taki przykład: «Ile to jest 3 + 68?»”\n\nProszę zapytać: „Jaką liczbę najłatwiej dodawać i dlaczego?”\n\nRazem: na spacerze dodawajcie kroki, okna albo auta jednego koloru.\n\nTemat do rozmowy: jak liczono, zanim były kalkulatory — na palcach, patyczkami, na liczydle.",
           "NUMBERS": "Zosia\n✅ Wykonane zadania: 42\n💎 Zdobyte nagrody: 120\n🔢 Matematyka — pokonane kroki: 4\n🌍 Geografia — pokonane kroki: 2\n🚀 Rozpoczęte nowe gry: 1"
         }
       }
@@ -55,26 +55,26 @@
         },
         "uk": {
           "INTRO": "Ось що діти встигли в Pulsar Kids за останні 7 днів.",
-          "STORY": "Цього тижня Софійка впевнено рухалася вперед, а коли траплялися складніші завдання, уважно розбиралася з підказками й доводила справу до кінця. Вивчала множення, час на годиннику.",
+          "STORY": "Цього тижня Софійка впевнено рухалася вперед, а коли траплялися складніші завдання, уважно розбиралася з підказками й доводила справу до кінця. Вивчала множення, час на годиннику. На рівнях 11–15 Софійка множила, наприклад: «Скільки буде 10 × 20?»",
           "FOCUS_TITLE": "На що звернути увагу",
           "FOCUS": "Можна трохи повторити множення, а також час на годиннику. Тут знадобилося більше підказок. Гра й сама повертає пройдене в контрольних рівнях.",
-          "TALK": "Порахуйте разом щось на столі й спитайте: «Як ти це порахуєш найшвидше?»",
+          "TALK": "Запитайте: «Що таке множення: як його пояснити через додавання?»\n\nЗапитайте: «Яке число в таблиці множення тобі найлегше? А найважче?»\n\nЗробіть разом: порахуйте ніжки в стільців на кухні — кількість стільців помножте на чотири.\n\nТема для розмови: множення ховається в упаковках — яйця в лотку, цукерки в коробці рядами.",
           "NUMBERS": "Софійка\n✅ Виконано завдань: 42\n💎 Зароблено нагород: 120\n🔢 Математика — пройдено кроків: 4\n🌍 Географія — пройдено кроків: 2\n🚀 Розпочато нових ігор: 1"
         },
         "en": {
           "INTRO": "Here is what your children did in Pulsar Kids over the last 7 days.",
-          "STORY": "Sophie moved ahead with confidence this week, and when harder tasks came, worked through the hints and finished the job. Worked on: multiplication, telling the time.",
+          "STORY": "Sophie moved ahead with confidence this week, and when harder tasks came, worked through the hints and finished the job. Worked on: multiplication, telling the time. At levels 11–15, Sophie multiplied, for example: “What is 10 × 20?”",
           "FOCUS_TITLE": "Worth a little attention",
           "FOCUS": "It may help to go over multiplication and telling the time a little: more hints were needed there. The game also brings back what was learned in its checkpoint levels.",
-          "TALK": "Count something on the table together and ask: “What is your quickest way to count it?”",
+          "TALK": "Ask: “What is multiplying: how would you explain it with adding?”\n\nAsk: “Which number of the times table is easiest for you? And the hardest?”\n\nDo it together: count the legs of the kitchen chairs — the number of chairs times four.\n\nA topic to talk about: multiplying hides in packs — eggs in a tray, sweets in a box in rows.",
           "NUMBERS": "Sophie\n✅ Tasks completed: 42\n💎 Rewards earned: 120\n🔢 Maths — steps climbed: 4\n🌍 Geography — steps climbed: 2\n🚀 New games started: 1"
         },
         "pl": {
           "INTRO": "Oto, co dzieci zrobiły w Pulsar Kids w ciągu ostatnich 7 dni.",
-          "STORY": "W tym tygodniu Zosia pewnie szła do przodu, a gdy trafiały się trudniejsze zadania, uważnie korzystała z podpowiedzi i doprowadzała sprawę do końca. Poznawała: mnożenie, odczytywanie godzin.",
+          "STORY": "W tym tygodniu Zosia pewnie szła do przodu, a gdy trafiały się trudniejsze zadania, uważnie korzystała z podpowiedzi i doprowadzała sprawę do końca. Poznawała: mnożenie, odczytywanie godzin. Na poziomach 11–15 Zosia mnożyła, na przykład: „Ile to jest 10 × 20?”",
           "FOCUS_TITLE": "Na co zwrócić uwagę",
           "FOCUS": "Można trochę powtórzyć: mnożenie oraz odczytywanie godzin. Tu potrzeba było więcej podpowiedzi. Gra sama wraca do poznanych rzeczy w poziomach kontrolnych.",
-          "TALK": "Proszę policzyć razem coś na stole i zapytać: „Jak policzysz to najszybciej?”",
+          "TALK": "Proszę zapytać: „Co to jest mnożenie: jak je wytłumaczyć przez dodawanie?”\n\nProszę zapytać: „Która liczba z tabliczki mnożenia jest dla ciebie najłatwiejsza? A najtrudniejsza?”\n\nRazem: policzcie nogi krzeseł w kuchni — liczba krzeseł razy cztery.\n\nTemat do rozmowy: mnożenie chowa się w opakowaniach — jajka w wytłaczance, cukierki w pudełku rzędami.",
           "NUMBERS": "Zosia\n✅ Wykonane zadania: 42\n💎 Zdobyte nagrody: 120\n🔢 Matematyka — pokonane kroki: 4\n🌍 Geografia — pokonane kroki: 2\n🚀 Rozpoczęte nowe gry: 1"
         }
       }

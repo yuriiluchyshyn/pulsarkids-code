@@ -1,6 +1,7 @@
 package com.pulsarkids.api.mail.core;
 
 import com.pulsarkids.api.core.GameIndex;
+import com.pulsarkids.api.core.TalkBook;
 import com.pulsarkids.api.mail.model.DigestSubject;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Gender;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -33,6 +35,7 @@ public final class DigestNarrativeEngine {
   static final int MOST_FACTS = 2;
   private static final int WHOLE = 100;
   private static final String SPACE = " ";
+  private static final String PARAGRAPH = "\n\n";
   private static final String COMMA = ", ";
   private static final String SEPARATOR = ":";
   private static final String FIRST_GAME = "math:add";
@@ -43,7 +46,11 @@ public final class DigestNarrativeEngine {
 
     String say(MailText text, Object... holes);
 
-    String key(String key);
+    /** A text by its key; holes, when given, fill it (the child's gender as 0 — a boy, 1 — a girl). */
+    String key(String key, Object... holes);
+
+    /** One set of a game's words for parents at a level (`core/TalkBook`); `pick` chooses the set. */
+    Optional<TalkBook.Said> talk(String game, int level, String name, int gender, int pick);
   }
 
   /** How the tasks of one game went in the week. */
@@ -61,8 +68,11 @@ public final class DigestNarrativeEngine {
     }
   }
 
-  /** A child's week: `facts` are the texts told, the newest first; `paths` the step of every game. */
-  public record Input(String name, Gender gender, Digest.Week week, List<Played> played, List<String> facts, Map<String, Integer> paths) {}
+  /**
+   * A child's week: `facts` are the texts told, the newest first; `paths` the level of every game; `moved` the levels
+   * climbed in the week by game; `seed` chooses which of a block's sets the letter tells (the same all the week).
+   */
+  public record Input(String name, Gender gender, Digest.Week week, List<Played> played, List<String> facts, Map<String, Integer> paths, Map<String, Integer> moved, long seed) {}
 
   /** What the letter says of a child; `hard` — something is named to repeat. */
   public record Told(String story, String focus, boolean hard, String talk) {}
@@ -88,14 +98,33 @@ public final class DigestNarrativeEngine {
         .sorted(Comparator.comparingInt(Played::mistakes).reversed().thenComparing(Played::game)).limit(MOST_HARD).toList();
     List<String> story = new ArrayList<>();
     story.add(summary(child, played, words));
+    if (!child.week().steps().isEmpty()) story.add(words.say(MailText.DIGEST_CLIMBED, gender(child), climbed(child.week(), words)));
     if (!played.isEmpty()) {
       String skills = String.join(COMMA, played.stream().limit(MOST_SKILLS).map((one) -> words.key(skillKey(one.game()))).toList());
       story.add(words.say(MailText.DIGEST_LEARNED, gender(child), skills));
     }
+    Optional<TalkBook.Said> said = said(child, played, words);
+    said.ifPresent((set) -> story.add(set.learned()));
     List<String> facts = child.facts().stream().limit(MOST_FACTS).toList();
     if (facts.size() == 1) story.add(words.say(MailText.DIGEST_FACT, facts.get(0)));
     if (facts.size() > 1) story.add(words.say(MailText.DIGEST_FACTS, facts.get(0), facts.get(1)));
-    return new Told(String.join(SPACE, story), focus(child, played, hard, words), !hard.isEmpty(), talk(child, played, words));
+    List<String> talk = new ArrayList<>();
+    if (!child.facts().isEmpty() || said.isEmpty()) talk.add(talk(child, played, words));
+    said.ifPresent((set) -> talk.addAll(set.questions()));
+    return new Told(String.join(SPACE, story), focus(child, played, hard, words), !hard.isEmpty(), String.join(PARAGRAPH, talk));
+  }
+
+  /** The game of the week: the one with most tasks, else the one climbed most, else the one walked farthest. */
+  static String gameOfWeek(Input child, List<Played> played) {
+    if (!played.isEmpty()) return played.get(0).game();
+    return child.moved().entrySet().stream().filter((m) -> GameIndex.has(m.getKey()) && m.getValue() > 0)
+        .max(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey(Comparator.reverseOrder()))).map(Map.Entry::getKey).orElseGet(() -> favourite(child));
+  }
+
+  /** One set of the game of the week's words for parents, for the block the child is in. */
+  private static Optional<TalkBook.Said> said(Input child, List<Played> played, Words words) {
+    String game = gameOfWeek(child, played);
+    return words.talk(game, child.paths().getOrDefault(game, 1), child.name(), gender(child), (int) Math.floorMod(child.seed(), (long) Integer.MAX_VALUE));
   }
 
   private static int gender(Input child) {
@@ -104,11 +133,19 @@ public final class DigestNarrativeEngine {
 
   private static String summary(Input child, List<Played> played, Words words) {
     int tasks = played.stream().mapToInt(Played::tasks).sum();
-    if (tasks == 0) return words.say(MailText.DIGEST_PLAYED, child.name(), gender(child));
+    if (tasks == 0) {
+      int done = child.week().tasks();
+      return done > 0 ? words.say(MailText.DIGEST_PLAYED_COUNT, child.name(), gender(child), done) : words.say(MailText.DIGEST_PLAYED, child.name(), gender(child));
+    }
     if (Math.max(tasks, child.week().tasks()) < LITTLE) return words.say(MailText.DIGEST_LITTLE, child.name(), gender(child));
     int rate = played.stream().mapToInt(Played::atOnce).sum() * WHOLE / tasks;
     if (rate >= STRONG) return words.say(MailText.DIGEST_STRONG, child.name(), gender(child), rate);
     return words.say(rate >= STEADY ? MailText.DIGEST_STEADY : MailText.DIGEST_BRAVE, child.name(), gender(child));
+  }
+
+  /** The galaxies the child climbed in, the farthest first: «🔢 Maths (+3), 🧩 Logic (+1)». */
+  private static String climbed(Digest.Week week, Words words) {
+    return String.join(COMMA, week.steps().entrySet().stream().map((s) -> words.say(MailText.DIGEST_CLIMBED_ONE, words.key(s.getKey().textKey()), s.getValue())).toList());
   }
 
   private static String focus(Input child, List<Played> played, List<Played> hard, Words words) {
@@ -130,6 +167,6 @@ public final class DigestNarrativeEngine {
     if (!facts.isEmpty()) return words.say(MailText.DIGEST_TALK_FACT, facts.get(facts.size() > MOST_FACTS ? MOST_FACTS : 0));
     DigestSubject subject = played.stream().findFirst().map((one) -> Wire.of(DigestSubject.class, one.game().substring(0, one.game().indexOf(SEPARATOR))))
         .orElseGet(() -> child.week().steps().keySet().stream().findFirst().orElse(null));
-    return subject == null ? words.say(MailText.DIGEST_TALK_QUIET) : words.key(talkKey(subject));
+    return subject == null ? words.say(MailText.DIGEST_TALK_QUIET) : words.key(talkKey(subject), gender(child));
   }
 }

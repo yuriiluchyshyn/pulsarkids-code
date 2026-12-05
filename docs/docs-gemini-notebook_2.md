@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `f27e366700e2` · Оновлено: 2026-12-02 00:11 UTC.
+- Версія вмісту: `3a01690d67aa` · Оновлено: 2026-12-04 20:59 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -228,8 +228,65 @@
 
 - `docs/rfc/RFC-001-ai-driven-document-driven-development.md` — **RFC-001: Перехід монорепозиторію на AI-Driven Document-Driven Development**: Статус: Ready for Execution (AI-Agent Prompt & Spec)
 
-### 13. Інші документи — 4 · ч. 3
+### 13. Інші документи — 61 · ч. 3
 
+- `docs/games/talk/README.md` — **Розмова з дитиною — що батьки бачать у тижневому листі**: Згенеровано npm run talk (game/scripts/talk.mjs) з game/src/games/<галактика>/talk.ts — не редагувати руками.
+- `docs/games/talk/art-colors.md` — **Вивчаємо кольори — розмова з дитиною**: Гра art:colors; рівнів — 25, блоків по 5 — 5. Джерело: game/src/games/art/talk.ts.
+- `docs/games/talk/art-mixer.md` — **Змішувач Кольорів — розмова з дитиною**: Гра art:mixer; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/art/talk.ts.
+- `docs/games/talk/astronomy-constellations.md` — **Космічний Навігатор — розмова з дитиною**: Гра astronomy:constellations; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/astronomy/talk.ts.
+- `docs/games/talk/astronomy-planets.md` — **Парад Планет — розмова з дитиною**: Гра astronomy:planets; рівнів — 37, блоків по 5 — 8. Джерело: game/src/games/astronomy/talk.ts.
+- `docs/games/talk/ecology-recycling.md` — **Еко-патруль — розмова з дитиною**: Гра ecology:recycling; вільна гра без рівнів. Джерело: game/src/games/ecology/talk.ts.
+- `docs/games/talk/ecology-why.md` — **Чому так? — розмова з дитиною**: Гра ecology:why; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/ecology/talk.ts.
+- `docs/games/talk/geography-biomes.md` — **Тварини і Природні Зони — розмова з дитиною**: Гра geography:biomes; рівнів — 61, блоків по 5 — 13. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/geography-capitals.md` — **Столиці — розмова з дитиною**: Гра geography:capitals; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/geography-continents.md` — **Склади Карту — розмова з дитиною**: Гра geography:continents; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/geography-flags.md` — **Вгадай Прапор — розмова з дитиною**: Гра geography:flags; рівнів — 262, блоків по 5 — 53. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/geography-oceans.md` — **Водойми — розмова з дитиною**: Гра geography:oceans; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/history-dinosaurs.md` — **Динозаври — розмова з дитиною**: Гра history:dinosaurs; вільна гра без рівнів. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-epochs.md` — **Часова Машина — розмова з дитиною**: Гра history:epochs; вільна гра без рівнів. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-home_figures.md` — **Видатні Постаті Країни — розмова з дитиною**: Гра history:homefigures; рівнів — 96, блоків по 5 — 20. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-home_inventions.md` — **Видатні Винаходи Країни — розмова з дитиною**: Гра history:homeinventions; рівнів — 88, блоків по 5 — 18. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-inventions.md` — **Видатні Винаходи Світу — розмова з дитиною**: Гра history:inventions; рівнів — 143, блоків по 5 — 29. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-world_figures.md` — **Видатні Постаті Світу — розмова з дитиною**: Гра history:worldfigures; рівнів — 196, блоків по 5 — 40. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/language-alphabet.md` — **Абетка — розмова з дитиною**: Гра language:alphabet; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-bubbles.md` — **Лопни Бульбашку — розмова з дитиною**: Гра language:bubbles; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-chain.md` — **Ланцюжок Слів — розмова з дитиною**: Гра language:chain; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_alphabet.md` — **Alphabet — розмова з дитиною**: Гра language:enalphabet; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_bubbles.md` — **Bubble Pop — розмова з дитиною**: Гра language:enbubbles; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_chain.md` — **Word Chain — розмова з дитиною**: Гра language:enchain; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_rhymes.md` — **Rhyme Matcher — розмова з дитиною**: Гра language:enrhymes; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_sentences.md` — **Sentence Builder — розмова з дитиною**: Гра language:ensentences; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_wordsearch.md` — **Word Search — розмова з дитиною**: Гра language:enwordsearch; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_alphabet.md` — **Alfabet — розмова з дитиною**: Гра language:plalphabet; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_bubbles.md` — **Bańki mydlane — розмова з дитиною**: Гра language:plbubbles; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_chain.md` — **Łańcuszek słów — розмова з дитиною**: Гра language:plchain; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_reading.md` — **Czytajek — розмова з дитиною**: Гра language:plreading; рівнів — 172, блоків по 5 — 35. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_rhymes.md` — **Szukamy rymów — розмова з дитиною**: Гра language:plrhymes; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_sentences.md` — **Budujemy zdania — розмова з дитиною**: Гра language:plsentences; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_wordsearch.md` — **Szukanie słów — розмова з дитиною**: Гра language:plwordsearch; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-reading.md` — **Читайко — розмова з дитиною**: Гра language:reading; рівнів — 172, блоків по 5 — 35. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-rhymes.md` — **Шукач Рим — розмова з дитиною**: Гра language:rhymes; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-sentences.md` — **Будівельник Речень — розмова з дитиною**: Гра language:sentences; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-wordsearch.md` — **Пошук слів — розмова з дитиною**: Гра language:wordsearch; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/logic-clock.md` — **Котра година? — розмова з дитиною**: Гра logic:clock; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/logic-mirror.md` — **Дзеркало — розмова з дитиною**: Гра logic:mirror; рівнів — 12, блоків по 5 — 3. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/logic-patterns.md` — **Ритм і Візерунки — розмова з дитиною**: Гра logic:patterns; рівнів — 12, блоків по 5 — 3. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/logic-riddles.md` — **Логічні Задачі — розмова з дитиною**: Гра logic:riddles; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/logic-shadows.md` — **Тіньове Лото — розмова з дитиною**: Гра logic:shadows; рівнів — 12, блоків по 5 — 3. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/math-add.md` — **Додавання — розмова з дитиною**: Гра math:add; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-balance.md` — **Математичні Ваги — розмова з дитиною**: Гра math:balance; рівнів — 300, блоків по 5 — 60. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-compare.md` — **Більше, менше, дорівнює — розмова з дитиною**: Гра math:compare; рівнів — 125, блоків по 5 — 25. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-div.md` — **Ділення — розмова з дитиною**: Гра math:div; рівнів — 147, блоків по 5 — 30. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-fractions.md` — **Смачні Дроби — розмова з дитиною**: Гра math:fractions; рівнів — 150, блоків по 5 — 30. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-geometry.md` — **Геометричний Конструктор — розмова з дитиною**: Гра math:geometry; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-maze.md` — **Числовий Лабіринт — розмова з дитиною**: Гра math:maze; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-mixed.md` — **Усний Рахунок — розмова з дитиною**: Гра math:mixed; рівнів — 300, блоків по 5 — 60. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-mul.md` — **Множення — розмова з дитиною**: Гра math:mul; рівнів — 147, блоків по 5 — 30. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-shop.md` — **Магазин — розмова з дитиною**: Гра math:shop; рівнів — 75, блоків по 5 — 15. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-star_path.md` — **Зоряна Стежка — розмова з дитиною**: Гра math:starpath; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-sub.md` — **Віднімання — розмова з дитиною**: Гра math:sub; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-word_problems.md` — **Задачі — розмова з дитиною**: Гра math:wordproblems; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/nature-seasons.md` — **Пори року і місяці — розмова з дитиною**: Гра nature:seasons; рівнів — 12, блоків по 5 — 3. Джерело: game/src/games/nature/talk.ts.
 - `docs/legal/README.md` — **Юридичні документи**: Внутрішні документи, які вимагає закон. Публічні тексти (політика, умови) — website/src/legal/<мова>/.
 - `docs/legal/data-retention-policy.md` — **Children's data retention policy (COPPA, 16 CFR § 312.10)**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
 - `docs/legal/how-to-adopt.md` — **Як «підписати» документи**: Нікуди нічого надсилати чи реєструвати не треба. Закон США про дитячі дані (COPPA) вимагає, щоб у Pulsar Kids були два письмові документи, які…
@@ -648,6 +705,10 @@ node write.mjs
 1. Ви читаєте плани й відповідаєте на питання вище.
 2. Пишемо шаблони підказок і вступи трьома мовами; погоджуємо вигляд нових сцен (`columns`, `tenths`, `area`, `lift`).
 3. Генеруємо паки (`math_add.md` тощо) тим самим скриптом, `game-implementation` переносить їх у гру.
+
+#### Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`math:add`](../../talk/math-add.md), [`math:sub`](../../talk/math-sub.md), [`math:mul`](../../talk/math-mul.md), [`math:div`](../../talk/math-div.md), [`math:mixed`](../../talk/math-mixed.md). Змінювати там і запускати `npm run talk` у `game/`.
 
 
 ## 📄 docs/games/implemented/арифметика/від_ємні_числа_ліфт.md
@@ -4926,6 +4987,10 @@ U₀ = 500, запас 20 % → U = 600; підказок: 1 800; фактів: 
 
 `docs/test-cases/games/geo_flags_quiz.md`
 
+#### Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`geography:flags`](../../talk/geography-flags.md). Змінювати там і запускати `npm run talk` у `game/`.
+
 
 ## 📄 docs/games/implemented/геометричний_конструктор/math_geometry_builder.md
 
@@ -5076,6 +5141,10 @@ L = 200, N = 5 → U₀ = 1 000. Списки: 60 фігур із частин (
 Змінити завдання: виправ `art_color_mixer.md` і перенеси знову —
 `cd game && node scripts/pack.mjs import ../../docs/games/not_implemented/змішувач_кольорів/art_color_mixer.md --subject art --game mixer`,
 потім `npm test`, `npm run check:content`, `npm run catalog`. Руками `mixer.ts` не правити.
+
+#### Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`art:mixer`](../../talk/art-mixer.md). Змінювати там і запускати `npm run talk` у `game/`.
 
 
 ## 📄 docs/games/implemented/змішувач_кольорів/кольори_за_складністю.md
@@ -5909,6 +5978,10 @@ L = 200, нових на рівень 3 (рівень — 5 стежок) → U�
 
 `docs/test-cases/games/history.md` (TC-HIST-001…010), бізнес-специфікація — `docs/specs/features/games/history_250_upgrade.feature`.
 
+#### Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`history:world_figures`](../../talk/history-world_figures.md), [`history:inventions`](../../talk/history-inventions.md), [`history:home_figures`](../../talk/history-home_figures.md), [`history:home_inventions`](../../talk/history-home_inventions.md), [`history:dinosaurs`](../../talk/history-dinosaurs.md), [`history:epochs`](../../talk/history-epochs.md). Змінювати там і запускати `npm run talk` у `game/`.
+
 
 ## 📄 docs/games/implemented/космічний_навігатор/README.md
 
@@ -5957,6 +6030,10 @@ L = 200, нових на рівень 3 (рівень — 5 стежок) → U�
 #### Тест-кейси
 
 `docs/test-cases/games/astro_space_navigator.md`
+
+#### Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`astronomy:constellations`](../../talk/astronomy-constellations.md). Змінювати там і запускати `npm run talk` у `game/`.
 
 
 ## 📄 docs/games/implemented/котра_година/Котра година.md
@@ -6606,6 +6683,10 @@ L = 240, N = 5 → U₀ = 1 200 нових; запас — не 20 %, а **1 200
 
 `docs/test-cases/games/geo_oceans.md`
 
+#### Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`geography:oceans`](../../talk/geography-oceans.md). Змінювати там і запускати `npm run talk` у `game/`.
+
 
 ## 📄 docs/games/implemented/склади_карту/README.md
 
@@ -6657,6 +6738,10 @@ L = 240, N = 5 → U₀ = 1 200 нових; запас — не 20 %, а **1 200
 - **Форма деталі / нова карта** — у `build/specs*.txt` (формат — на початку `specs1.txt`), потім збирач (`build/README.md`). Кожна деталь кожної карти мусить мати джерело: збирач падає, якщо назви немає в даних або деталь вийшла порожньою.
 - **Вигляд деталі** (`style`) — `content/mapLooks.ts`: кольори, смуги прапорів (`flagDesign`), картинки пам'яток.
 - Після змін: `npm run check:content` (перевіряє, що в кожного завдання є малюнок з контуром для кожної деталі), `(cd game && npm run catalog)`.
+
+#### Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`geography:continents`](../../talk/geography-continents.md). Змінювати там і запускати `npm run talk` у `game/`.
 
 
 ## 📄 docs/games/implemented/склади_карту/geography_continents.md
@@ -7086,6 +7171,10 @@ node pack.mjs --import                 # пише ../pack/fractions.json і game
 ```
 Той самий скрипт завжди дає той самий пак (генератор з фіксованим зерном). Рецепти рівнів — масив `SPECS` на початку `pack.mjs`.
 
+#### Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`math:fractions`](../../talk/math-fractions.md). Змінювати там і запускати `npm run talk` у `game/`.
+
 
 ## 📄 docs/games/implemented/числовий_лабіринт/math_number_maze.md
 
@@ -7218,6 +7307,10 @@ L = 200, нових на рівень 3 (рівень — 5 лабіринтів
 #### Тест-кейси
 
 `docs/test-cases/games/language_reading.md`
+
+#### Розмова з дитиною
+
+Що батьки бачать у п'ятничному листі після тижня цієї гри: на кожен блок із 5 рівнів — 5 наборів по 5 речень (що вивчив/вивчила, два запитання, що зробити разом, тема) трьома мовами, зі справжніми завданнями блоку. Джерело — `talk.ts` галактики в `game/src/games/`, згенерований опис — [`language:reading`](../../talk/language-reading.md), [`language:pl_reading`](../../talk/language-pl_reading.md). Змінювати там і запускати `npm run talk` у `game/`.
 
 
 # Бізнес-специфікації (Gherkin)

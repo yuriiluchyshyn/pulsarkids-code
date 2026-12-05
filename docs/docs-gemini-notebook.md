@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `f27e366700e2` · Оновлено: 2026-12-02 00:11 UTC.
+- Версія вмісту: `3a01690d67aa` · Оновлено: 2026-12-04 20:59 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -228,8 +228,65 @@
 
 - `docs/rfc/RFC-001-ai-driven-document-driven-development.md` — **RFC-001: Перехід монорепозиторію на AI-Driven Document-Driven Development**: Статус: Ready for Execution (AI-Agent Prompt & Spec)
 
-### 13. Інші документи — 4 · ч. 3
+### 13. Інші документи — 61 · ч. 3
 
+- `docs/games/talk/README.md` — **Розмова з дитиною — що батьки бачать у тижневому листі**: Згенеровано npm run talk (game/scripts/talk.mjs) з game/src/games/<галактика>/talk.ts — не редагувати руками.
+- `docs/games/talk/art-colors.md` — **Вивчаємо кольори — розмова з дитиною**: Гра art:colors; рівнів — 25, блоків по 5 — 5. Джерело: game/src/games/art/talk.ts.
+- `docs/games/talk/art-mixer.md` — **Змішувач Кольорів — розмова з дитиною**: Гра art:mixer; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/art/talk.ts.
+- `docs/games/talk/astronomy-constellations.md` — **Космічний Навігатор — розмова з дитиною**: Гра astronomy:constellations; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/astronomy/talk.ts.
+- `docs/games/talk/astronomy-planets.md` — **Парад Планет — розмова з дитиною**: Гра astronomy:planets; рівнів — 37, блоків по 5 — 8. Джерело: game/src/games/astronomy/talk.ts.
+- `docs/games/talk/ecology-recycling.md` — **Еко-патруль — розмова з дитиною**: Гра ecology:recycling; вільна гра без рівнів. Джерело: game/src/games/ecology/talk.ts.
+- `docs/games/talk/ecology-why.md` — **Чому так? — розмова з дитиною**: Гра ecology:why; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/ecology/talk.ts.
+- `docs/games/talk/geography-biomes.md` — **Тварини і Природні Зони — розмова з дитиною**: Гра geography:biomes; рівнів — 61, блоків по 5 — 13. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/geography-capitals.md` — **Столиці — розмова з дитиною**: Гра geography:capitals; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/geography-continents.md` — **Склади Карту — розмова з дитиною**: Гра geography:continents; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/geography-flags.md` — **Вгадай Прапор — розмова з дитиною**: Гра geography:flags; рівнів — 262, блоків по 5 — 53. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/geography-oceans.md` — **Водойми — розмова з дитиною**: Гра geography:oceans; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/geography/talk.ts.
+- `docs/games/talk/history-dinosaurs.md` — **Динозаври — розмова з дитиною**: Гра history:dinosaurs; вільна гра без рівнів. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-epochs.md` — **Часова Машина — розмова з дитиною**: Гра history:epochs; вільна гра без рівнів. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-home_figures.md` — **Видатні Постаті Країни — розмова з дитиною**: Гра history:homefigures; рівнів — 96, блоків по 5 — 20. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-home_inventions.md` — **Видатні Винаходи Країни — розмова з дитиною**: Гра history:homeinventions; рівнів — 88, блоків по 5 — 18. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-inventions.md` — **Видатні Винаходи Світу — розмова з дитиною**: Гра history:inventions; рівнів — 143, блоків по 5 — 29. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/history-world_figures.md` — **Видатні Постаті Світу — розмова з дитиною**: Гра history:worldfigures; рівнів — 196, блоків по 5 — 40. Джерело: game/src/games/history/talk.ts.
+- `docs/games/talk/language-alphabet.md` — **Абетка — розмова з дитиною**: Гра language:alphabet; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-bubbles.md` — **Лопни Бульбашку — розмова з дитиною**: Гра language:bubbles; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-chain.md` — **Ланцюжок Слів — розмова з дитиною**: Гра language:chain; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_alphabet.md` — **Alphabet — розмова з дитиною**: Гра language:enalphabet; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_bubbles.md` — **Bubble Pop — розмова з дитиною**: Гра language:enbubbles; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_chain.md` — **Word Chain — розмова з дитиною**: Гра language:enchain; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_rhymes.md` — **Rhyme Matcher — розмова з дитиною**: Гра language:enrhymes; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_sentences.md` — **Sentence Builder — розмова з дитиною**: Гра language:ensentences; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-en_wordsearch.md` — **Word Search — розмова з дитиною**: Гра language:enwordsearch; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_alphabet.md` — **Alfabet — розмова з дитиною**: Гра language:plalphabet; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_bubbles.md` — **Bańki mydlane — розмова з дитиною**: Гра language:plbubbles; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_chain.md` — **Łańcuszek słów — розмова з дитиною**: Гра language:plchain; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_reading.md` — **Czytajek — розмова з дитиною**: Гра language:plreading; рівнів — 172, блоків по 5 — 35. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_rhymes.md` — **Szukamy rymów — розмова з дитиною**: Гра language:plrhymes; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_sentences.md` — **Budujemy zdania — розмова з дитиною**: Гра language:plsentences; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-pl_wordsearch.md` — **Szukanie słów — розмова з дитиною**: Гра language:plwordsearch; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-reading.md` — **Читайко — розмова з дитиною**: Гра language:reading; рівнів — 172, блоків по 5 — 35. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-rhymes.md` — **Шукач Рим — розмова з дитиною**: Гра language:rhymes; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-sentences.md` — **Будівельник Речень — розмова з дитиною**: Гра language:sentences; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/language-wordsearch.md` — **Пошук слів — розмова з дитиною**: Гра language:wordsearch; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/language/talk.ts.
+- `docs/games/talk/logic-clock.md` — **Котра година? — розмова з дитиною**: Гра logic:clock; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/logic-mirror.md` — **Дзеркало — розмова з дитиною**: Гра logic:mirror; рівнів — 12, блоків по 5 — 3. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/logic-patterns.md` — **Ритм і Візерунки — розмова з дитиною**: Гра logic:patterns; рівнів — 12, блоків по 5 — 3. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/logic-riddles.md` — **Логічні Задачі — розмова з дитиною**: Гра logic:riddles; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/logic-shadows.md` — **Тіньове Лото — розмова з дитиною**: Гра logic:shadows; рівнів — 12, блоків по 5 — 3. Джерело: game/src/games/logic/talk.ts.
+- `docs/games/talk/math-add.md` — **Додавання — розмова з дитиною**: Гра math:add; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-balance.md` — **Математичні Ваги — розмова з дитиною**: Гра math:balance; рівнів — 300, блоків по 5 — 60. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-compare.md` — **Більше, менше, дорівнює — розмова з дитиною**: Гра math:compare; рівнів — 125, блоків по 5 — 25. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-div.md` — **Ділення — розмова з дитиною**: Гра math:div; рівнів — 147, блоків по 5 — 30. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-fractions.md` — **Смачні Дроби — розмова з дитиною**: Гра math:fractions; рівнів — 150, блоків по 5 — 30. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-geometry.md` — **Геометричний Конструктор — розмова з дитиною**: Гра math:geometry; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-maze.md` — **Числовий Лабіринт — розмова з дитиною**: Гра math:maze; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-mixed.md` — **Усний Рахунок — розмова з дитиною**: Гра math:mixed; рівнів — 300, блоків по 5 — 60. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-mul.md` — **Множення — розмова з дитиною**: Гра math:mul; рівнів — 147, блоків по 5 — 30. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-shop.md` — **Магазин — розмова з дитиною**: Гра math:shop; рівнів — 75, блоків по 5 — 15. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-star_path.md` — **Зоряна Стежка — розмова з дитиною**: Гра math:starpath; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-sub.md` — **Віднімання — розмова з дитиною**: Гра math:sub; рівнів — 250, блоків по 5 — 50. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/math-word_problems.md` — **Задачі — розмова з дитиною**: Гра math:wordproblems; рівнів — 62, блоків по 5 — 13. Джерело: game/src/games/math/talk.ts.
+- `docs/games/talk/nature-seasons.md` — **Пори року і місяці — розмова з дитиною**: Гра nature:seasons; рівнів — 12, блоків по 5 — 3. Джерело: game/src/games/nature/talk.ts.
 - `docs/legal/README.md` — **Юридичні документи**: Внутрішні документи, які вимагає закон. Публічні тексти (політика, умови) — website/src/legal/<мова>/.
 - `docs/legal/data-retention-policy.md` — **Children's data retention policy (COPPA, 16 CFR § 312.10)**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
 - `docs/legal/how-to-adopt.md` — **Як «підписати» документи**: Нікуди нічого надсилати чи реєструвати не треба. Закон США про дитячі дані (COPPA) вимагає, щоб у Pulsar Kids були два письмові документи, які…
@@ -262,6 +319,7 @@
 | `legal/` | Юридичні документи: політика зберігання й програма захисту даних дітей (COPPA) | так |
 | `rfc/` | Технічні специфікації великих змін (RFC) з рішеннями власника | так |
 | `inbox/` | **Вхідні документи** (PRD, TRS, оновлення ігор, баги). «Переглянь нові документи» → скіл `inbox-processor`. Затверджене в Gemini приходить сюди з Google Диска сам. Після прогону порожня | у черзі |
+| `games/talk/` | Що батьки можуть запитати й зробити з дитиною після тижня гри — блоки по 5 рівнів, 5 наборів по 5 речень (п'ятничний лист). Генерує `npm run talk` з `game/src/games/<галактика>/talk.ts`, руками не правити | так |
 | `future/` | Непогоджене й відкладене з `inbox/`: `games/`, `architecture/`, `product/` | ні, план |
 | `archive/` | **Історія**: `<дата>/` — оригінали опрацьованих документів з `IMPLEMENTATION.md`; `legacy/` — застарілі матеріали (до 2026-11-23 тут були дві папки, `old/` і `archive/`) | ні, історія |
 | `env-aws-prod/` | Сервер AWS: як влаштовано, ціни, наступні кроки. **Поза git** (`.gitignore`) і поза Google Диском: IP сервера й номери акаунтів | так, лише локально |
@@ -2218,7 +2276,7 @@ for n in pulsarkids.com _dmarc.pulsarkids.com resend._domainkey.pulsarkids.com s
 
 **Як є зараз (з 2026-11-23): акаунт Google на `hello@pulsarkids.com`** з фото профілю — логотипом. Це звичайний безкоштовний акаунт Google з наявною адресою (не Gmail-скринька і не Workspace): пошта як і раніше йде через ImprovMX і Resend, MX-записи не змінювались. Ім'я в акаунті — «Pulsar Kids»; власник акаунта — власник проєкту (його дата народження, пароль у нього). Фото бачать отримувачі в **Gmail** (з'являється за кілька годин — день-два); Apple Mail, Outlook і Yahoo його не бачать.
 
-- Картинка — `pulsar-kids-ui/assets/email-avatar-1024.png` (1024×1024, квадрат без заокруглень, знак займає 68 %, щоб усе влізло в коло Gmail), джерело — `LOGO` (`pulsar-kids-ui/src/icons/icons.ts`), малює `node scripts/brand-icons.mjs`. З 2026-12-01 знак новий (фіолетова планета, золоте кільце, зірка): картинку треба ще раз поставити в профіль акаунта (myaccount.google.com → «Особиста інформація» → «Зображення профілю», під `hello@`).
+- Картинка — `pulsar-kids-ui/assets/email-avatar-1024.png` (1024×1024, квадрат того самого фіолетового неба, тож коло Gmail обрізає лише фон), джерело — `LOGO` (`pulsar-kids-ui/src/icons/icons.ts`), малює `node scripts/brand-icons.mjs`. Знак — той, що вже стояв у профілі Google (кругле фіолетове небо, золота планета, рожеве кільце, біла зірка); з 2026-12-02 він той самий на сайті, у грі, в іконках і в листах (власник), тож міняти фото профілю не треба, хіба для однакових відтінків.
 - `feedback@pulsarkids.com` акаунта Google не має: її листи бачить лише власник.
 
 **BIMI (логотип у всіх поштовиках) — не зроблено, свідомо.** Потрібні: DMARC `p=quarantine` або `reject` (зараз `p=none`, див. вище), логотип у SVG Tiny PS, запис `default._bimi.pulsarkids.com`. Без сертифіката логотип покажуть лише Yahoo/AOL; Gmail і Apple вимагають **VMC** (≈1000–1600 $/рік, потрібна зареєстрована торгова марка — її немає) або **CMC** (≈1000 $/рік, логотип має бути публічно на сайті щонайменше 12 місяців — сайт молодший). Ціни приблизні, перевірити перед купівлею. Повернутись — коли DMARC буде `quarantine` і з'явиться торгова марка або мине рік.
@@ -2273,10 +2331,11 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 #### Щотижневий дайджест
 
 - **Коли:** п'ятниця, 18:30 за часовим поясом батьків. Лист — шаблон Resend `digest-uk|en|pl` (джерело `pulsar-kids-mail-templates/resend/digest.<мова>.html`); з 17:30 API рахує тиждень і передає Resend дані й час (`scheduled_at`), а надсилає Resend. Планувальник лишається лише щоб порахувати тиждень кожної родини. `wk_digest_log` — не більше одного листа за ISO-тиждень; відмову Resend пробуємо знову наступним проходом. Хто відписався між 17:30 і 18:30 — лист скасовуємо (`Mail.cancel`), якщо ключ API це дозволяє. Через чергу `wk_mail_outbox` дайджест більше не йде.
-- **Що:** розповідь про кожну дитину, яка колись грала (`mail/core/DigestNarrativeEngine`, без мовних моделей: ті самі дані дають ті самі слова). Змінні шаблону: `STORY` (як ішли завдання, чого вчилася, 1–2 факти), `FOCUS_TITLE` і `FOCUS` (що повторити, або наступний крок, або одна гра на 10 хвилин), `TALK` (ідея для розмови за вечерею), `NUMBERS` (лічильники: завдання, нагороди, кроки по галактиках, нові ігри, сімейна ціль; буває порожнім). Кілька дітей — порада й розмова з іменем кожної; родина, що не вміщається у 2000 символів змінної, читає про перших.
+- **Що:** розповідь про кожну дитину, яка колись грала (`mail/core/DigestNarrativeEngine`, без мовних моделей: ті самі дані дають ті самі слова). Змінні шаблону: `STORY` (як ішли завдання, чого вчилася, 1–2 факти), `FOCUS_TITLE` і `FOCUS` (що повторити, або наступний крок, або одна гра на 10 хвилин), `TALK` (ідеї для розмови: запитання про факт і набір речень гри тижня — див. «Розмова з дитиною»), `NUMBERS` (лічильники: завдання, нагороди, кроки по галактиках, нові ігри, сімейна ціль; буває порожнім). Кілька дітей — порада з іменем кожної, а розмова — під іменем кожної окремим рядком; родина, що не вміщається у 2000 символів змінної, читає про перших.
 - **Звідки дані:** лічильники — різниця між тим, що є зараз, і знімком `wk_digest_base` під час попереднього листа (нова дитина отримує знімок протягом 10 хв); якість — `wk_task_quality` поточного ISO-тижня; факти — `wk_child_facts`.
 - **Правила слів:** до 20 завдань — підтримка без частки; від 85 % з першої спроби — частка числом; 60–84 % — «впевнено рухався»; менше — «узявся за складніші». Повторити радимо гру, де є повторна помилка, разом помилок від 2 і вони хоч раз у 30 % завдань; найбільше дві. Немає таких — гра, що вдається найкраще. Навички ігор — ключі `mail.digest.skill.<галактика>.<гра>` (у формі «повторити …»), питання галактик — `mail.digest.talk.*`; слова роду — `{n,choice,0#хлопчик|1#дівчинка}`. Нова гра без ключа навички не пройде `MessagesTest`.
 - **Факти:** гра каже серверу, які факти справді прозвучали (`useToldFacts` → `POST /api/child/facts`, лише номери: `core/game/content/factId.ts`), коли дитина виходить із гри. Сервер знає лише факти свого списку `api/src/main/resources/facts.tsv` (`core/FactBook`; пише `npm run facts` у `game/` — три мови поруч; перезапускати після зміни фактів), тож лист розповідає їх мовою батьків, якою б мовою не грала дитина. Зберігаємо лише там, де план має звіт і його ввімкнено; після листа факти стираються.
+- **Розмова з дитиною (`TALK`):** гра тижня — та, де найбільше завдань, інакше та, де найбільше пройдено рівнів, інакше та, де дитина найдалі. Її шлях ділиться на блоки по 5 рівнів; у кожного блоку 5 наборів по 5 речень: що вивчив/вивчила (іде в `STORY`), два запитання, що зробити разом, тема для розмови (ідуть у `TALK`, після запитання про факт, якщо факт був). Набір лист бере навмання (зерно — дитина + ISO-тиждень, тож перегляд і справжній лист однакові), щоб дитина, яка тиждень-два в тому самому блоці, отримувала нові слова. Речення пишуться в коді гри — `game/src/games/<галактика>/talk.ts` (правила й позначки `{name}`, `[хлопчик|дівчинка]`, `{ex1}`, `{from}`–`{to}` — `game/src/games/shared/talk.ts`) — і `npm run talk` у `game/` переносить їх у `api/src/main/resources/talk.tsv` (`core/TalkBook`, шаблони MessageFormat) разом зі справжніми завданнями кожного блоку трьома мовами, а для людей — у `docs/games/talk/<гра>.md`. Гра без речень не пройде `npm run talk` і `TalkBookTest`.
 - **Обмеження:** які саме кольори, прапори чи слова були в завданнях, сервер не зберігає — про них лист не каже. Гра після листа в п'ятницю ввечері й у вихідні рахується в лічильниках наступного звіту, але її якість лишається в минулому ISO-тижні.
 - **Лише для Family** (власник, 2026-11-24): поки платний режим увімкнено, дайджест іде лише тим, чий план показує прогрес — Family, подарунок, засновник (`SubscriptionService.Allowance.progress` через `core/PlanPerks`). Базовий і акаунт без плану листа не отримують, але тиждень закривається, тож після переходу на Family перший лист розповідає лише свій тиждень. З вимкненим платним режимом дайджест іде всім. У «Розсилці» Базовий бачить 🔒 біля перемикача.
 - **Тихий тиждень** — спокійний лист «шлях чекає на продовження», без «маскот сумує» (правило власника про рекламу: без тиску й докорів). Діти, які не грали ніколи, у лист не потрапляють.
@@ -6520,7 +6579,7 @@ site» і «A page for every game». Перевірки поведінки — `
 #### 2. Спільне для всіх сторінок
 
 ##### Шапка — однакова на кожній сторінці
-Логотип — намальований знак Pulsar Kids: фіолетова планета, золоте кільце й зірка, що летить кільцем (`logoMarkSvg`, `{{@logoIcon}}`, рух — `@pulsar/ui/logo.css`, спиняється для `prefers-reduced-motion`; файли іконок — `scripts/brand-icons.mjs`; не емодзі 🪐) і «Pulsar Kids» (`.logo-text`; при наведенні знак трохи більшає й нахиляється, назва трохи більшає — лише `transform`, без зсуву сусідів; шрифти першого екрана — Baloo 2 800 і Fredoka 400, латиниця — вантажаться наперед `<link rel="preload">` у кожній сторінці, `preloadFonts` у `build/pages.ts`, щоб назва не стрибала при заміні запасного шрифту), розділи «Для чого» · «Ігри» · «Батькам» (на інших сторінках вони ведуть на головну й на
+Логотип — намальований знак Pulsar Kids: кругле фіолетове небо, золота планета з рожевим кільцем, біла зірка й іскра, що летить кільцем (власник, 2026-12-02 — як біля «Pulsar Kids» у Gmail) (`logoMarkSvg`, `{{@logoIcon}}`, рух — `@pulsar/ui/logo.css`, спиняється для `prefers-reduced-motion`; файли іконок — `scripts/brand-icons.mjs`; не емодзі 🪐) і «Pulsar Kids» (`.logo-text`; при наведенні знак трохи більшає й нахиляється, назва трохи більшає — лише `transform`, без зсуву сусідів; шрифти першого екрана — Baloo 2 800 і Fredoka 400, латиниця — вантажаться наперед `<link rel="preload">` у кожній сторінці, `preloadFonts` у `build/pages.ts`, щоб назва не стрибала при заміні запасного шрифту), розділи «Для чого» · «Ігри» · «Батькам» (на інших сторінках вони ведуть на головну й на
 `/games/`), «🖨 Аркуші», «Увійти», мова. **Сторінка, на якій ви є, підсвічена**: «Ігри» — на сторінках ігор,
 «Аркуші» — на аркушах, «Ціни» — на цінах (`<header data-page>` + `src/styles/header.css`). До 720 px — лише логотип,
 «Увійти» і ☰ (меню `<details class="menu">` з тими самими розділами).

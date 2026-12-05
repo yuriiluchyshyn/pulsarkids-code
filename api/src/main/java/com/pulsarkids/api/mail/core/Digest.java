@@ -99,6 +99,17 @@ public final class Digest {
     return module + SEPARATOR + sub;
   }
 
+  /** The levels climbed in each game between two snapshots (`module:sub` → levels), only the games climbed. */
+  public static Map<String, Integer> moved(Snapshot base, Snapshot now) {
+    Map<String, Integer> out = new LinkedHashMap<>();
+    for (Map.Entry<String, Integer> path : now.steps().entrySet()) {
+      Integer before = base.steps().get(path.getKey());
+      int climbed = path.getValue() - (before == null ? 1 : before);
+      if (climbed > 0) out.put(path.getKey(), climbed);
+    }
+    return out;
+  }
+
   /** What changed between two snapshots; a counter that went down (a parent moved a path back) counts as nothing. */
   public static Week between(Snapshot base, Snapshot now) {
     Map<DigestSubject, Integer> steps = new EnumMap<>(DigestSubject.class);

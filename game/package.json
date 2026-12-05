@@ -15,6 +15,7 @@
     "check:content": "node tests/content.check.mjs",
     "catalog": "node scripts/catalog.mjs && node scripts/skills-catalog.mjs",
     "facts": "node scripts/facts.mjs",
+    "talk": "node scripts/talk.mjs",
     "stress": "node scripts/said.mjs",
     "e2e": "bddgen && playwright test",
     "e2e:install": "playwright install chromium"
