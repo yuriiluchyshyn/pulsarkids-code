@@ -1,90 +1,114 @@
 /**
- * A star that flies into the main button (`[data-cue-target]`): every 5–7 seconds one small star leaves the sky on a
- * curve, touches the button's edge, breaks into a few golden sparks, and the button glows once. Motion the eye
- * follows by itself, so the button is found without a word pointing at it.
+ * A falling star that hits what to tap (`[data-cue-target]`): every 5–7 seconds a shooting star — drawn like the
+ * comets of the background sky (sky.css), at their angle, but falling from the left to the right — flies straight
+ * into the main button, or, when no main button is in sight, into a galaxy card. On the hit it breaks into small
+ * shards that fly off away from the target, and the target flares up brighter than its own pulse.
  *
  * It never gets in the way: nothing to tap (the layer takes no pointer), only `transform` and `opacity` move
- * (`docs/architecture/game-code-implementation/browser-support.md`), and it rests while the button is off the screen,
- * while the tab is hidden, while a field has the focus, and always for a visitor who asked for less motion.
+ * (`docs/architecture/game-code-implementation/browser-support.md`), and it rests while no target is in sight, while
+ * the tab is hidden, while a field has the focus, and always for a visitor who asked for less motion.
  */
 
-const SPARKS = 8;
-const FLIGHT_MS = 1100;
-const SPARK_MS = 450;
+/** The angle of the background comets (sky.css, `.comets b`), here mirrored: down and to the right. */
+const ANGLE = (28 * Math.PI) / 180;
+const SHARDS = 12;
+const FLIGHT_MS = 900;
+const SHARD_MS = 650;
 
 export function wireCue(): void {
-  const target = document.querySelector<HTMLElement>('[data-cue-target]');
-  if (!target || typeof target.animate !== 'function') return;
+  const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-cue-target]'));
+  if (!targets.length || typeof targets[0].animate !== 'function') return;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let seen = false;
-  new IntersectionObserver(([entry]) => (seen = entry.isIntersecting), { threshold: 0.6 }).observe(target);
+  const inSight = new Set<HTMLElement>();
+  const watch = new IntersectionObserver(
+    (entries) => entries.forEach((entry) => (entry.isIntersecting ? inSight.add(entry.target as HTMLElement) : inSight.delete(entry.target as HTMLElement))),
+    { threshold: 0.6 },
+  );
+  targets.forEach((target) => watch.observe(target));
 
   const layer = document.createElement('div');
   layer.className = 'cue-layer';
   layer.setAttribute('aria-hidden', 'true');
   document.body.append(layer);
 
-  const resting = (): boolean => still.matches || document.hidden || !seen || document.activeElement instanceof HTMLInputElement;
+  const resting = (): boolean => still.matches || document.hidden || document.activeElement instanceof HTMLInputElement;
+  // A main button in sight is always the one; otherwise any card in sight.
+  const pick = (): HTMLElement | undefined => {
+    const seen = targets.filter((target) => inSight.has(target));
+    const buttons = seen.filter((target) => target.classList.contains('btn'));
+    const from = buttons.length ? buttons : seen;
+    return from[Math.floor(Math.random() * from.length)];
+  };
 
   const next = (): void => {
     window.setTimeout(() => {
-      if (!resting()) fly(layer, target);
+      const target = resting() ? undefined : pick();
+      if (target) fly(layer, target);
       next();
     }, 5000 + Math.random() * 2000);
   };
   next();
 }
 
-/** One flight: from a point of the sky above and to the side, along a curve, to the nearest edge of the button. */
+/** One flight: a straight fall at the comets' angle onto the upper edge of the target. */
 function fly(layer: HTMLElement, target: HTMLElement): void {
   const box = target.getBoundingClientRect();
-  const fromRight = Math.random() < 0.6;
-  const start = {
-    x: fromRight ? Math.min(window.innerWidth - 24, box.right + 80 + Math.random() * 160) : Math.max(24, box.left - 60 - Math.random() * 120),
-    y: Math.max(16, box.top - 160 - Math.random() * 140),
-  };
-  // Where it lands: the button's upper edge, a little off its middle towards where it came from.
-  const end = { x: box.left + box.width * (fromRight ? 0.7 : 0.3), y: box.top + 4 };
-  // The curve's handle: above the straight line, so the star arcs down onto the button.
-  const handle = { x: (start.x + end.x) / 2 + (fromRight ? 40 : -40), y: Math.min(start.y, end.y) - 60 };
+  const end = { x: box.left + box.width * (0.3 + Math.random() * 0.4), y: box.top + 2 };
+  const reach = Math.min(420, Math.max(220, end.y / Math.sin(ANGLE)));
+  const start = { x: end.x - Math.cos(ANGLE) * reach, y: end.y - Math.sin(ANGLE) * reach };
+  const at = (p: { x: number; y: number }) => `translate(${p.x}px, ${p.y}px) rotate(28deg)`;
 
   const star = document.createElement('i');
   star.className = 'cue-star';
   layer.append(star);
-  const steps = 14;
-  const frames: Keyframe[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const x = (1 - t) ** 2 * start.x + 2 * (1 - t) * t * handle.x + t ** 2 * end.x;
-    const y = (1 - t) ** 2 * start.y + 2 * (1 - t) * t * handle.y + t ** 2 * end.y;
-    frames.push({ transform: `translate(${x}px, ${y}px) scale(${0.6 + 0.5 * t}) rotate(${t * 180}deg)`, opacity: Math.min(1, t * 4) });
-  }
-  star.animate(frames, { duration: FLIGHT_MS, easing: 'cubic-bezier(0.45, 0, 0.75, 1)' }).finished.then(
-    () => {
-      star.remove();
-      burst(layer, end);
-      target.classList.remove('cue-hit');
-      void target.offsetWidth; // the glow runs again even when the class was just there
-      target.classList.add('cue-hit');
-    },
-    () => star.remove(),
-  );
+  star
+    .animate(
+      [
+        { transform: at(start), opacity: 0 },
+        { opacity: 1, offset: 0.15 },
+        { transform: at(end), opacity: 1 },
+      ],
+      { duration: FLIGHT_MS, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
+    )
+    .finished.then(
+      () => {
+        star.remove();
+        shatter(layer, end);
+        target.classList.remove('cue-hit');
+        void target.offsetWidth; // the flare runs again even when the class was just there
+        target.classList.add('cue-hit');
+        // Taken off again, so the button goes back to its own breathing.
+        window.setTimeout(() => target.classList.remove('cue-hit'), 1100);
+      },
+      () => star.remove(),
+    );
 }
 
-/** The star breaks into sparks that fly apart and fade. */
-function burst(layer: HTMLElement, at: { x: number; y: number }): void {
-  for (let i = 0; i < SPARKS; i++) {
-    const spark = document.createElement('i');
-    spark.className = 'cue-spark';
-    layer.append(spark);
-    const angle = (Math.PI * 2 * i) / SPARKS + Math.random() * 0.4;
-    const reach = 18 + Math.random() * 16;
-    const from = `translate(${at.x}px, ${at.y}px) scale(1)`;
-    const to = `translate(${at.x + Math.cos(angle) * reach}px, ${at.y + Math.sin(angle) * reach}px) scale(0.3)`;
-    spark.animate([{ transform: from, opacity: 1 }, { transform: to, opacity: 0 }], { duration: SPARK_MS, easing: 'ease-out' }).finished.then(
-      () => spark.remove(),
-      () => spark.remove(),
-    );
+/** The star breaks into shards that fly off upwards and to the sides — away from the target — and fade. */
+function shatter(layer: HTMLElement, at: { x: number; y: number }): void {
+  for (let i = 0; i < SHARDS; i++) {
+    const shard = document.createElement('i');
+    shard.className = 'cue-shard';
+    layer.append(shard);
+    // Spread over the upper half, leaning the way the star was going (to the right).
+    const angle = Math.PI + (Math.PI * (i + 0.5)) / SHARDS + (Math.random() - 0.5) * 0.3;
+    const reach = 34 + Math.random() * 46;
+    const dx = Math.cos(angle) * reach + 10;
+    const dy = Math.sin(angle) * reach;
+    const spin = (Math.random() - 0.5) * 540;
+    shard
+      .animate(
+        [
+          { transform: `translate(${at.x}px, ${at.y}px) rotate(0deg) scale(1)`, opacity: 1 },
+          { transform: `translate(${at.x + dx}px, ${at.y + dy}px) rotate(${spin * 0.7}deg) scale(0.8)`, opacity: 0.9, offset: 0.6 },
+          { transform: `translate(${at.x + dx * 1.15}px, ${at.y + dy + 14}px) rotate(${spin}deg) scale(0.3)`, opacity: 0 },
+        ],
+        { duration: SHARD_MS + Math.random() * 200, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+      )
+      .finished.then(
+        () => shard.remove(),
+        () => shard.remove(),
+      );
   }
 }

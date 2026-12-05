@@ -221,7 +221,7 @@ export function renderPage(template: string, lang: SiteLang, site: string, dicti
   return withoutGalaxies(filled, galaxiesOffSite(lang));
 }
 
-const GALAXY_CARD = /[ \t]*<article class="card">((?:(?!<\/article>)[\s\S])*)<\/article>\n?/g;
+const GALAXY_CARD = /[ \t]*<article class="card"[^>]*>((?:(?!<\/article>)[\s\S])*)<\/article>\n?/g;
 
 /** A plain link to a galaxy's page on a line of its own: `<a href="/uk/games/art/">…</a>`. */
 const GALAXY_LINK = /[ \t]*<a href="[^"]*\/games\/([\w-]+)\/">[^<]*<\/a>\n?/g;

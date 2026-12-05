@@ -1,14 +1,18 @@
 /* ---- hero ---- */
+/* The first screen is the hero alone: it fills the window under the bar, its words and the button in the middle,
+   and the next section starts below the fold. */
 .hero {
   display: grid;
   gap: 28px;
   align-items: center;
-  padding: 44px 0 36px;
+  align-content: center;
+  min-height: calc(100vh - var(--bar-h));
+  min-height: calc(100svh - var(--bar-h));
+  padding: 36px 0;
 }
 @media (min-width: 860px) {
   .hero {
     grid-template-columns: 1.15fr 1fr;
-    padding: 70px 0 56px;
   }
 }
 /* The first line of the heading: said small, in a pill of its own, above the big words. */
@@ -78,14 +82,17 @@ h1 span {
 /* What the start asks of a visitor: nothing. Small labels right under the button, each with a tick. */
 .try-notes {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
+  flex-wrap: nowrap;
+  gap: 8px 18px;
   margin: 14px 0 0;
   padding: 0;
   list-style: none;
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--soft);
+}
+.try-notes li {
+  white-space: nowrap;
 }
 .try-notes li::before {
   content: "✓";
@@ -110,9 +117,9 @@ h1 span {
     white-space: nowrap;
   }
   .try-notes {
-    gap: 6px 14px;
-    margin-top: 10px;
-    font-size: clamp(0.8rem, 3.6vw, 0.92rem);
+    gap: 6px 12px;
+    margin-top: 14px;
+    font-size: clamp(0.74rem, 3.3vw, 0.9rem);
   }
 }
 /* In the paid mode, one quiet line to the plans under the notes: the price is never more than a tap away. */
@@ -137,9 +144,14 @@ h1 span {
   }
 }
 /* On a phone the heading, the lead and the button are the first screen: less air above and between them. */
+/* On a phone everything stands in the middle line of the screen. */
 @media (max-width: 519px) {
   .hero {
-    padding: 22px 0 28px;
+    padding: 20px 0;
+    text-align: center;
+  }
+  .hero .lead {
+    margin-inline: auto;
   }
   h1 {
     font-size: clamp(2rem, 8.6vw, 2.5rem);

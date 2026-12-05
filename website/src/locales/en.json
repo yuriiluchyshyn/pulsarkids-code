@@ -10,51 +10,40 @@
     "title": "Learning games for kids <span>aged 4–10</span>",
     "lead": "No ads. Mistakes turn into hints, and screen time stays in your hands.",
     "systemLabel": "The Solar System: the Sun and the eight planets your child travels through",
-    "tryFree": "Free, no card",
-    "tryNote": "A grown-up signs up",
-    "tryLangs": "English · Українська · Polski",
-    "plans": "Plans and prices",
-    "plansFree": "There is always a free plan"
+    "freeCard": "No card",
+    "freeAds": "No ads",
+    "freeMinutes": "15 min of play a day"
   },
   "showcase": {
-    "title": "See how your child plays",
-    "sub": "Real games, recorded as they are: a child thinks, taps and finds the answer.",
-    "more": "About the game",
+    "title": "See what the game looks like",
     "label": "The game in action",
     "balance": {
       "title": "Math Scales",
-      "page": "math/balance",
-      "text": "A sum sits on one pan, and your child finds the weight that balances it. Mental math becomes something you can see: the beam tilts, levels out and glows green."
+      "page": "math/balance"
     },
     "shop": {
       "title": "The Shop",
-      "page": "math/shop",
-      "text": "Your child pays for toys and treats with notes and coins, exactly the price. Adding up, change and a feel for real money — the way it is needed in a real shop."
+      "page": "math/shop"
     },
     "bubbles": {
       "title": "Bubble Pop",
-      "page": "language/en-bubbles",
-      "text": "Letters float in bubbles, and your child pops them in order to spell the word under the picture. From the alphabet to syllables and whole words, step by step."
+      "page": "language/en-bubbles"
     },
     "oceans": {
       "title": "Bodies of Water",
-      "page": "geography/oceans",
-      "text": "A real 3D globe: your child turns the Earth and finds the ocean, sea, river or lake the game asks about. Geography learned by exploring, with a fact after every find."
+      "page": "geography/oceans"
     }
   },
   "about": {
     "title": "Screen time you can feel good about",
     "worth": {
-      "title": "A mistake is a hint",
-      "text": "The game gently hints, and your child finds the answer on their own. No losing."
+      "title": "A mistake is a hint"
     },
     "minutes": {
-      "title": "Evenings without “five more minutes”",
-      "text": "Once the level is done, the game says a friendly goodbye. No arguing needed."
+      "title": "Evenings without “five more minutes”"
     },
     "voice": {
-      "title": "On their own, even before reading",
-      "text": "The game reads every task aloud, so your child manages on their own."
+      "title": "On their own, even before reading"
     }
   },
   "games": {
@@ -92,37 +81,17 @@
     }
   },
   "parents": {
-    "sub": "A separate entrance for grown-ups. Your child can’t wander in — the game simply has no door to it.",
     "time": {
-      "title": "Screen time without tears",
-      "text": "Session, break and daily limit. Your child sees an hourglass, not a timer."
+      "title": "Screen time without tears"
     },
     "children": {
-      "title": "A profile for each child",
-      "text": "Their own nickname and PIN, their own theme, progress and settings."
+      "title": "A profile for each child"
     },
     "goals": {
-      "title": "Family goals",
-      "text": "Agree on real-life rewards and watch your child get closer to them."
+      "title": "Family goals"
     },
     "settings": {
-      "title": "Settings that fit your child",
-      "text": "Sound, voice, labels, how many answers, and the step in every game."
-    }
-  },
-  "start": {
-    "title": "How to start",
-    "parent": {
-      "title": "Create an account",
-      "text": "Free, no card."
-    },
-    "child": {
-      "title": "Add your child",
-      "text": "A nickname and a short PIN."
-    },
-    "play": {
-      "title": "Your child plays",
-      "text": "They sign in with their nickname and set off on the adventure."
+      "title": "Settings that fit your child"
     }
   },
   "faq": {

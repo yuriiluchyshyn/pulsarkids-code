@@ -10,51 +10,40 @@
     "title": "Gry edukacyjne dla dzieci <span>4–10 lat</span>",
     "lead": "Bez reklam. Błąd staje się podpowiedzią, a czas gry jest pod Twoją kontrolą.",
     "systemLabel": "Układ Słoneczny: Słońce i osiem planet, po których podróżuje dziecko",
-    "tryFree": "Za darmo, bez karty",
-    "tryNote": "Konto zakłada dorosły",
-    "tryLangs": "Polski · Українська · English",
-    "plans": "Plany i ceny",
-    "plansFree": "Darmowy plan jest zawsze"
+    "freeCard": "Bez karty",
+    "freeAds": "Bez reklam",
+    "freeMinutes": "15 min gry dziennie"
   },
   "showcase": {
-    "title": "Zobacz, jak gra dziecko",
-    "sub": "Prawdziwe gry, nagrane tak, jak są: dziecko myśli, dotyka i znajduje odpowiedź.",
-    "more": "O grze",
+    "title": "Zobacz, jak wygląda gra",
     "label": "Gra w akcji",
     "balance": {
       "title": "Matematyczna waga",
-      "page": "math/balance",
-      "text": "Na jednej szalce jest działanie, a dziecko szuka odważnika, który zrównoważy wagę. Liczenie w pamięci staje się widoczne: belka się przechyla, wyrównuje i świeci na zielono."
+      "page": "math/balance"
     },
     "shop": {
       "title": "Sklep",
-      "page": "math/shop",
-      "text": "Dziecko płaci za zabawki i smakołyki banknotami i monetami — dokładnie tyle, ile kosztują. Dodawanie, reszta i wyczucie prawdziwych pieniędzy — tak, jak przyda się w sklepie."
+      "page": "math/shop"
     },
     "bubbles": {
       "title": "Bańki mydlane",
-      "page": "language/pl-bubbles",
-      "text": "Litery pływają w bańkach, a dziecko przebija je po kolei i układa słowo pod obrazkiem. Od alfabetu do sylab i całych słów, krok po kroku."
+      "page": "language/pl-bubbles"
     },
     "oceans": {
       "title": "Wody świata",
-      "page": "geography/oceans",
-      "text": "Prawdziwy globus 3D: dziecko obraca Ziemię i odnajduje ocean, morze, rzekę lub jezioro, o które pyta gra. Geografia przez odkrywanie — i ciekawostka po każdym znalezisku."
+      "page": "geography/oceans"
     }
   },
   "about": {
     "title": "Czas przed ekranem bez wyrzutów sumienia",
     "worth": {
-      "title": "Błąd to podpowiedź",
-      "text": "Gra delikatnie podpowiada, a dziecko samo dochodzi do odpowiedzi. Bez przegranych."
+      "title": "Błąd to podpowiedź"
     },
     "minutes": {
-      "title": "Wieczory bez „jeszcze pięć minut”",
-      "text": "Poziom skończony — gra przyjaźnie się żegna. Bez kłótni."
+      "title": "Wieczory bez „jeszcze pięć minut”"
     },
     "voice": {
-      "title": "Samodzielnie, jeszcze przed czytaniem",
-      "text": "Gra czyta każde zadanie na głos, więc dziecko radzi sobie samo."
+      "title": "Samodzielnie, jeszcze przed czytaniem"
     }
   },
   "games": {
@@ -92,37 +81,17 @@
     }
   },
   "parents": {
-    "sub": "Osobne wejście dla dorosłych. Dziecko tu nie trafi — w grze po prostu go nie ma.",
     "time": {
-      "title": "Czas przed ekranem bez łez",
-      "text": "Sesja, przerwa i dzienny limit. Dziecko widzi klepsydrę, a nie stoper."
+      "title": "Czas przed ekranem bez łez"
     },
     "children": {
-      "title": "Każde dziecko ma swój profil",
-      "text": "Własny nick i PIN, swój motyw, swoje postępy i własne ustawienia."
+      "title": "Każde dziecko ma swój profil"
     },
     "goals": {
-      "title": "Rodzinne cele",
-      "text": "Umówcie się na nagrody z prawdziwego życia i obserwuj, jak dziecko się do nich zbliża."
+      "title": "Rodzinne cele"
     },
     "settings": {
-      "title": "Ustawienia dopasowane do dziecka",
-      "text": "Dźwięk, lektor, podpisy, liczba odpowiedzi i krok w każdej grze."
-    }
-  },
-  "start": {
-    "title": "Jak zacząć",
-    "parent": {
-      "title": "Załóż konto",
-      "text": "Za darmo, bez karty."
-    },
-    "child": {
-      "title": "Dodaj dziecko",
-      "text": "Nick i krótki PIN."
-    },
-    "play": {
-      "title": "Dziecko gra",
-      "text": "Loguje się swoim nickiem i rusza w przygodę."
+      "title": "Ustawienia dopasowane do dziecka"
     }
   },
   "faq": {

@@ -1,171 +1,24 @@
-/* ---- «See how your child plays» (#play) ----
-   The owner, 2026-11-25: a section of its own before the games. On the left four games — the one playing is opened with
-   what it teaches, a link to its page and a bar of how much of its clip is left; on the right a phone with the clips.
-   On a narrow screen the phone comes under the heading, the list under it. */
+/* ---- «See what the game looks like» (#play) ----
+   A carousel: the phone with the clips in the middle, under it the shown game's icon and name and a dot per game.
+   A swipe or a dot turns to another game; the name slides in from the side the turn came from. */
 .play {
-  display: flex;
-  flex-direction: column;
-}
-.play-words {
-  display: contents;
-}
-.play-words > h2 {
-  order: 1;
-}
-.play-words > .sub {
-  order: 2;
+  display: grid;
+  justify-items: center;
+  text-align: center;
 }
 .play > .showcase {
-  order: 3;
-  margin-top: 26px;
-}
-.play-list {
-  order: 4;
-}
-@media (min-width: 900px) {
-  .play {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
-    gap: 48px;
-    align-items: stretch;
-  }
-  .play-words {
-    display: block;
-  }
-  /* The phone is as tall as the heading and the list beside it. */
-  .play > .showcase {
-    display: flex;
-    justify-content: center;
-    margin-top: 0;
-    min-height: 560px;
-  }
-}
-
-/* The four games: a heading each, only the one playing opened. */
-.play-list {
-  display: grid;
-  gap: 10px;
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.play-item {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.03);
-  transition: background 0.3s, border-color 0.3s;
-}
-.play-item.on {
-  background: rgba(124, 108, 255, 0.14);
-  border-color: rgba(167, 155, 255, 0.45);
-}
-.play-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 14px 18px;
-  border: 0;
-  background: none;
-  color: var(--soft);
-  font-family: 'Baloo 2', 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: left;
-  cursor: pointer;
-  transition: color 0.3s;
-}
-.play-item.on .play-head,
-.play-head:hover {
-  color: #fff;
-}
-.play-head small {
-  display: block;
-  font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--accent);
-  opacity: 0.85;
-}
-.play-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  font-size: 2rem;
-  opacity: 0.6;
-  transition: opacity 0.3s, transform 0.3s;
-}
-.play-icon svg {
-  width: 100%;
-  height: 100%;
-}
-.play-item.on .play-icon {
-  opacity: 1;
-  transform: scale(1.08);
-}
-/* The opened text: it grows from nothing (a grid row from 0fr to 1fr), so the list moves smoothly. */
-.play-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s ease;
-}
-.play-item.on .play-body {
-  grid-template-rows: 1fr;
-}
-.play-body > div {
-  overflow: hidden;
-  padding: 0 18px 0 72px;
-}
-.play-item.on .play-body > div {
-  padding-bottom: 18px;
-}
-.play-body p {
-  margin: 0 0 10px;
-  color: var(--soft);
-}
-.play-body a {
-  font-weight: 700;
-  color: var(--accent);
-  text-decoration: none;
-}
-.play-body a:hover {
-  text-decoration: underline;
-}
-/* How much of the clip is left: a thin bar along the bottom of the opened game. */
-.play-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.play-item.on .play-bar {
-  opacity: 1;
-}
-.play-bar i {
-  display: block;
-  width: calc(var(--done, 0) * 100%);
-  height: 100%;
-  background: linear-gradient(90deg, var(--brand-light), var(--accent));
+  margin-top: 24px;
 }
 
 /* ---- the game in a phone ---- */
 .showcase {
   display: grid;
   justify-items: center;
+  gap: 14px;
 }
 .phone {
   position: relative;
-  width: min(56vw, 230px);
+  width: min(62vw, 260px);
   aspect-ratio: 390 / 720;
   padding: 6px;
   border-radius: 30px;
@@ -175,13 +28,6 @@
     0 22px 50px rgba(0, 0, 0, 0.5),
     0 0 80px rgba(124, 108, 255, 0.28);
   touch-action: pan-y;
-}
-@media (min-width: 900px) {
-  .phone {
-    width: auto;
-    height: 100%;
-    max-height: 680px;
-  }
 }
 .phone video {
   position: absolute;
@@ -197,10 +43,103 @@
 .phone video.on {
   opacity: 1;
 }
+
+/* The shown game: its galaxy's icon and its name, stacked in one place; only the shown one is there. */
+.play-caps {
+  display: grid;
+  width: min(100%, 360px);
+}
+.play-cap {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  color: #fff;
+  font-family: 'Baloo 2', 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(calc(var(--from, 1) * 40px));
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease,
+    visibility 0s 0.35s;
+}
+.play-cap.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.play-cap small {
+  display: block;
+  font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.play-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 2.1rem;
+}
+.play-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* A dot per game; the shown one is long and fills as its clip plays. The button is a full tap target, the dot inside it small. */
+.play-dots {
+  display: flex;
+  justify-content: center;
+}
+.play-dot {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.play-dot i {
+  position: relative;
+  overflow: hidden;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: width 0.3s ease;
+}
+.play-dot.on i {
+  width: 30px;
+}
+.play-dot.on i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--brand-light), var(--accent));
+  transform-origin: left;
+  transform: scaleX(var(--done, 0));
+}
 @media (prefers-reduced-motion: reduce) {
   .phone video,
-  .play-body,
-  .play-item {
+  .play-cap,
+  .play-dot i {
     transition: none;
   }
 }

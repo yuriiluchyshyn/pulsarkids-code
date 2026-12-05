@@ -174,17 +174,16 @@
                characters) what a parent worries about. Heading, lead and the button fit a phone's first screen. -->
           <h1>{{{hero.title}}}</h1>
           <p class="lead">{{hero.lead}}</p>
-          <!-- The one way in on the first screen (a game is played only after signing up): the only warm button here, the
-               end of the eye's path. Under it what the start asks for (nothing paid; a grown-up signs up), the languages,
-               and — in the paid mode — the way to the plans. Signing in is «Sign in» in the bar. -->
+          <!-- The one way in on the first screen, in the middle of it and breathing (`.btn-pulse`): the only warm button
+               here. The first screen is the hero alone — the next section starts below it (hero.css). -->
           <div class="try">
-            <a class="btn btn-try" data-portal="parents" data-signup data-cue-target href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.try}}</a>
+            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-cue-target href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.try}}</a>
+            <!-- What the free account gives: one row of ticks under the button. -->
             <ul class="try-notes">
-              <li>{{hero.tryFree}}</li>
-              <li>{{hero.tryNote}}</li>
-              <li>{{hero.tryLangs}}</li>
+              <li>{{hero.freeCard}}</li>
+              <li>{{hero.freeAds}}</li>
+              <li>{{hero.freeMinutes}}</li>
             </ul>
-            <p class="try-plans" data-pricing-link hidden>{{hero.plansFree}} · <a href="/{{@home}}pricing/">{{hero.plans}} →</a></p>
           </div>
         </div>
 
@@ -209,97 +208,60 @@
       <section id="about">
         <div class="wrap">
           <h2>{{about.title}}</h2>
-          <div class="grid grid-three">
-            <article class="card">
+          <div class="grid tiles">
+            <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featHint}}</div>
               <h3>{{about.worth.title}}</h3>
-              <p>{{about.worth.text}}</p>
             </article>
-            <article class="card">
+            <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featRest}}</div>
               <h3>{{about.minutes.title}}</h3>
-              <p>{{about.minutes.text}}</p>
             </article>
-            <article class="card">
+            <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featVoice}}</div>
               <h3>{{about.voice.title}}</h3>
-              <p>{{about.voice.text}}</p>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- «See how your child plays» (the owner, 2026-11-25): a section of its own before the games — on the left four games,
-           the one playing opened with what it teaches and a bar of how much of its clip is left; on the right a phone
-           with short silent loops of real play, one after another (src/scripts/showcase.ts, src/styles/showcase.css).
-           The clips are recorded in each language by the reel engine,
+      <!-- «See what the game looks like»: a carousel of short silent loops of real play in a phone. A swipe (or a dot)
+           turns to the next game, and the icon and the name under the phone turn with it (src/scripts/showcase.ts,
+           src/styles/showcase.css). The clips are recorded in each language by the reel engine,
            ../wonderkids-marketing-handoff/projects/pulsar-kids/engine/recording/site-clips.mjs → public/clips/<lang>/. -->
       <section id="play">
         <div class="wrap play" data-showcase>
-          <div class="play-words">
-            <h2>{{showcase.title}}</h2>
-            <p class="sub">{{showcase.sub}}</p>
-            <ol class="play-list">
-              <li class="play-item on" data-game>
-                <button type="button" class="play-head" aria-expanded="true">
-                  <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
-                  <span><small>{{games.math.title}}</small>{{showcase.balance.title}}</span>
-                </button>
-                <div class="play-body">
-                  <div>
-                    <p>{{showcase.balance.text}}</p>
-                    <a href="/{{@home}}games/{{showcase.balance.page}}/">{{showcase.more}} →</a>
-                  </div>
-                </div>
-                <span class="play-bar" aria-hidden="true"><i></i></span>
-              </li>
-              <li class="play-item" data-game>
-                <button type="button" class="play-head" aria-expanded="false">
-                  <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
-                  <span><small>{{games.math.title}}</small>{{showcase.shop.title}}</span>
-                </button>
-                <div class="play-body">
-                  <div>
-                    <p>{{showcase.shop.text}}</p>
-                    <a href="/{{@home}}games/{{showcase.shop.page}}/">{{showcase.more}} →</a>
-                  </div>
-                </div>
-                <span class="play-bar" aria-hidden="true"><i></i></span>
-              </li>
-              <li class="play-item" data-game>
-                <button type="button" class="play-head" aria-expanded="false">
-                  <span class="play-icon" aria-hidden="true">{{@iconLanguage}}</span>
-                  <span><small>{{games.language.title}}</small>{{showcase.bubbles.title}}</span>
-                </button>
-                <div class="play-body">
-                  <div>
-                    <p>{{showcase.bubbles.text}}</p>
-                    <a href="/{{@home}}games/{{showcase.bubbles.page}}/">{{showcase.more}} →</a>
-                  </div>
-                </div>
-                <span class="play-bar" aria-hidden="true"><i></i></span>
-              </li>
-              <li class="play-item" data-game>
-                <button type="button" class="play-head" aria-expanded="false">
-                  <span class="play-icon" aria-hidden="true">{{@iconGeography}}</span>
-                  <span><small>{{games.geography.title}}</small>{{showcase.oceans.title}}</span>
-                </button>
-                <div class="play-body">
-                  <div>
-                    <p>{{showcase.oceans.text}}</p>
-                    <a href="/{{@home}}games/{{showcase.oceans.page}}/">{{showcase.more}} →</a>
-                  </div>
-                </div>
-                <span class="play-bar" aria-hidden="true"><i></i></span>
-              </li>
-            </ol>
-          </div>
+          <h2>{{showcase.title}}</h2>
           <div class="showcase" role="region" aria-roledescription="carousel" aria-label="{{showcase.label}}">
             <div class="phone">
               <video class="on" muted playsinline preload="metadata" poster="/clips/{{@lang}}/balance.jpg" data-src="/clips/{{@lang}}/balance.mp4" aria-label="{{showcase.balance.title}}"></video>
               <video muted playsinline preload="none" poster="/clips/{{@lang}}/shop.jpg" data-src="/clips/{{@lang}}/shop.mp4" aria-label="{{showcase.shop.title}}"></video>
               <video muted playsinline preload="none" poster="/clips/{{@lang}}/bubbles.jpg" data-src="/clips/{{@lang}}/bubbles.mp4" aria-label="{{showcase.bubbles.title}}"></video>
               <video muted playsinline preload="none" poster="/clips/{{@lang}}/oceans.jpg" data-src="/clips/{{@lang}}/oceans.mp4" aria-label="{{showcase.oceans.title}}"></video>
+            </div>
+            <div class="play-caps" aria-live="polite">
+                <a class="play-cap on" data-game href="/{{@home}}games/{{showcase.balance.page}}/">
+                  <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
+                  <span><small>{{games.math.title}}</small>{{showcase.balance.title}}</span>
+                </a>
+                <a class="play-cap" data-game href="/{{@home}}games/{{showcase.shop.page}}/" tabindex="-1" aria-hidden="true">
+                  <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
+                  <span><small>{{games.math.title}}</small>{{showcase.shop.title}}</span>
+                </a>
+                <a class="play-cap" data-game href="/{{@home}}games/{{showcase.bubbles.page}}/" tabindex="-1" aria-hidden="true">
+                  <span class="play-icon" aria-hidden="true">{{@iconLanguage}}</span>
+                  <span><small>{{games.language.title}}</small>{{showcase.bubbles.title}}</span>
+                </a>
+                <a class="play-cap" data-game href="/{{@home}}games/{{showcase.oceans.page}}/" tabindex="-1" aria-hidden="true">
+                  <span class="play-icon" aria-hidden="true">{{@iconGeography}}</span>
+                  <span><small>{{games.geography.title}}</small>{{showcase.oceans.title}}</span>
+                </a>
+            </div>
+            <div class="play-dots">
+                <button type="button" class="play-dot on" aria-label="{{showcase.balance.title}}" aria-current="true"><i></i></button>
+                <button type="button" class="play-dot" aria-label="{{showcase.shop.title}}"><i></i></button>
+                <button type="button" class="play-dot" aria-label="{{showcase.bubbles.title}}"><i></i></button>
+                <button type="button" class="play-dot" aria-label="{{showcase.oceans.title}}"><i></i></button>
             </div>
           </div>
         </div>
@@ -310,53 +272,53 @@
           <h2>{{games.title}}</h2>
           <p class="sub">{{games.sub}}</p>
           <!-- Compact: a galaxy is its planet, its name and how many games — what each teaches is on its own page. -->
-          <div class="grid galaxies">
-            <article class="card">
+          <div class="grid galaxy-grid">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconMath}}</div>
               <h3><a href="/{{@home}}games/math/">{{games.math.title}}</a></h3>
               <span class="tag">{{@countMath}}</span>
             </article>
-            <article class="card">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconLanguage}}</div>
               <h3><a href="/{{@home}}games/language/">{{games.language.title}}</a></h3>
               <span class="tag">{{@countLanguage}}</span>
             </article>
-            <article class="card">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconLogic}}</div>
               <h3><a href="/{{@home}}games/logic/">{{games.logic.title}}</a></h3>
               <span class="tag">{{@countLogic}}</span>
             </article>
-            <article class="card">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconAstronomy}}</div>
               <h3><a href="/{{@home}}games/astronomy/">{{games.astronomy.title}}</a></h3>
               <span class="tag">{{@countAstronomy}}</span>
             </article>
-            <article class="card">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconArt}}</div>
               <h3><a href="/{{@home}}games/art/">{{games.art.title}}</a></h3>
               <span class="tag">{{@countArt}}</span>
             </article>
-            <article class="card">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconGeography}}</div>
               <h3><a href="/{{@home}}games/geography/">{{games.geography.title}}</a></h3>
               <span class="tag">{{@countGeography}}</span>
             </article>
-            <article class="card">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconHistory}}</div>
               <h3><a href="/{{@home}}games/history/">{{games.history.title}}</a></h3>
               <span class="tag">{{@countHistory}}</span>
             </article>
-            <article class="card">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconEcology}}</div>
               <h3><a href="/{{@home}}games/ecology/">{{games.ecology.title}}</a></h3>
               <span class="tag">{{@countEcology}}</span>
             </article>
-            <article class="card">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconScience}}</div>
               <h3><a href="/{{@home}}games/nature/">{{games.nature.title}}</a></h3>
               <span class="tag">{{@countNature}}</span>
             </article>
-            <article class="card">
+            <article class="card" data-cue-target>
               <div class="icon" aria-hidden="true">{{@iconObservation}}</div>
               <h3><a href="/{{@home}}games/observation/">{{games.observation.title}}</a></h3>
               <span class="tag">{{@countObservation}}</span>
@@ -371,55 +333,23 @@
       <section id="parents">
         <div class="wrap">
           <h2>{{cta.parents}}</h2>
-          <p class="sub">{{parents.sub}}</p>
-          <div class="grid">
-            <article class="card">
+          <div class="grid tiles">
+            <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featTime}}</div>
               <h3>{{parents.time.title}}</h3>
-              <p>
-                {{parents.time.text}}
-              </p>
             </article>
-            <article class="card">
+            <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featChildren}}</div>
               <h3>{{parents.children.title}}</h3>
-              <p>{{parents.children.text}}</p>
             </article>
-            <article class="card">
+            <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featGoals}}</div>
               <h3>{{parents.goals.title}}</h3>
-              <p>{{parents.goals.text}}</p>
             </article>
-            <article class="card">
+            <article class="card tile">
               <div class="icon" aria-hidden="true">{{@featSettings}}</div>
               <h3>{{parents.settings.title}}</h3>
-              <p>{{parents.settings.text}}</p>
             </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="start">
-        <div class="wrap">
-          <h2>{{start.title}}</h2>
-          <!-- Three steps, each a door to where it is done: the sign-up, the form of a new child in the cabinet
-               (`?add=child`, ADD_CHILD_PARAM of @pulsar/platform), the child's login (a child signed in goes on to the hub). -->
-          <div class="steps">
-            <a class="card step-link" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">
-              <h3>{{start.parent.title}}</h3>
-              <p>{{start.parent.text}}</p>
-              <span class="step-go" aria-hidden="true">→</span>
-            </a>
-            <a class="card step-link" data-portal="parents" href="__PARENTS_URL__/parent?add=child">
-              <h3>{{start.child.title}}</h3>
-              <p>{{start.child.text}}</p>
-              <span class="step-go" aria-hidden="true">→</span>
-            </a>
-            <a class="card step-link" data-portal="play" href="__PLAY_URL__/login">
-              <h3>{{start.play.title}}</h3>
-              <p>{{start.play.text}}</p>
-              <span class="step-go" aria-hidden="true">→</span>
-            </a>
           </div>
         </div>
       </section>
@@ -453,7 +383,7 @@
           <h2>{{final.title}}</h2>
           <p class="sub" style="margin-inline: auto">{{final.sub}}</p>
           <div class="cta">
-            <a class="btn btn-try" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.try}}</a>
+            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-cue-target href="__PARENTS_URL__/parent-login">{{@parentsIcon}} {{cta.try}}</a>
           </div>
         </div>
       </section>

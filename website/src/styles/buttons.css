@@ -61,3 +61,36 @@
   padding-inline: 18px;
   font-size: 1rem;
 }
+/* The main button breathes: a slow swell and a halo that brightens with it (`scale` and `opacity` only), so the eye
+   finds it at once. Its halo is its own `::before`; the flare of a falling star is `::after` (motion.css). */
+.btn-pulse {
+  isolation: isolate;
+  animation: btn-breathe 2.2s ease-in-out infinite;
+}
+.btn-pulse::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 34px 10px rgba(253, 224, 71, 0.55);
+  opacity: 0.25;
+  animation: btn-halo 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes btn-breathe {
+  50% {
+    scale: 1.04;
+  }
+}
+@keyframes btn-halo {
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-pulse,
+  .btn-pulse::before {
+    animation: none;
+  }
+}

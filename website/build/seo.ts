@@ -29,8 +29,9 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
   const numbers = (line: string): string => line.replace(/\{(\w+)\}/g, (all, name: string) => (name in counted.params ? String(counted.params[name]) : all));
   const text = (of: Dict, key: string): string => numbers(String(of[key]).replace(/<[^>]+>/g, ''));
   /** The cards of a section — each a `title` and a `text` —, as a list. */
-  const cards = (of: Dict): string[] => Object.values(of).flatMap((card) => (typeof card === 'string' ? [] : [`- **${text(card, 'title')}**: ${text(card, 'text')}`]));
-  const [meta, ld, hero, about, games, parents, start, faq, cta] = ['meta', 'ld', 'hero', 'about', 'games', 'parents', 'start', 'faq', 'cta'].map(group);
+  // The same as the page: a card is its title alone.
+  const cards = (of: Dict): string[] => Object.values(of).flatMap((card) => (typeof card === 'string' ? [] : [`- ${text(card, 'title')}`]));
+  const [meta, ld, hero, about, games, parents, faq, cta] = ['meta', 'ld', 'hero', 'about', 'games', 'parents', 'faq', 'cta'].map(group);
   /** Questions with their answers: a heading each, so one can be quoted whole. */
   const answers = Object.values(faq).flatMap((pair) => (typeof pair === 'string' ? [] : ['', `### ${text(pair, 'title')}`, '', text(pair, 'text')]));
 
@@ -67,13 +68,7 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
     '',
     `## ${text(cta, 'parents')}`,
     '',
-    text(parents, 'sub'),
-    '',
     ...cards(parents),
-    '',
-    `## ${text(start, 'title')}`,
-    '',
-    ...cards(start),
     '',
     `## ${text(faq, 'title')}`,
     ...answers,
@@ -86,7 +81,7 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
     '## Links',
     '',
     ...SITE_LANGS.map((lang) => `- [${text(dictionaries[lang].meta as Dict, 'title')}](${urls.site}/${sitePath(lang)}) — ${LANGUAGES[lang].name}`),
-    `- [${text(cta, 'try')}](${urls.play}${TRIAL_PATH}): ${text(hero, 'tryNote')}`,
+    `- [${text(cta, 'try')}](${urls.play}${TRIAL_PATH}): ${['freeCard', 'freeAds', 'freeMinutes'].map((key) => text(hero, key)).join(' · ')}`,
     `- [${text(group('catalog'), 'all')}](${urls.site}/${sitePath(lang)}${GAMES_SLUG})`,
     // Who makes it, the guides that answer a parent's question, and the sheets to print.
     ...extraPages(lang, urls, dictionaries).filter((page) => page.kind !== 'sheet').map((page) => `- [${page.name}](${urls.site}/${sitePath(lang)}${page.slug}): ${page.line}`),

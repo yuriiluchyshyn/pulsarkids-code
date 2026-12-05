@@ -162,8 +162,8 @@
   }
 }
 
-/* ---- the star that flies into the main button (src/scripts/cue.ts) ---- */
-/* A layer over the page that nothing can tap; the star and its sparks move by `transform` alone, from the corner. */
+/* ---- the falling star that hits the main button or a galaxy card (src/scripts/cue.ts) ---- */
+/* A layer over the page that nothing can tap; the star and its shards move by `transform` alone, from the corner. */
 .cue-layer {
   position: fixed;
   inset: 0;
@@ -172,28 +172,44 @@
   pointer-events: none;
 }
 .cue-star,
-.cue-spark {
+.cue-shard {
   position: absolute;
   top: 0;
   left: 0;
   opacity: 0;
 }
+/* Drawn like the background comets (sky.css): a bright head with a tail fading behind it. The head is the point
+   that moves (the right end, where the element turns round). */
 .cue-star {
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  background: #fff6c2;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  filter: drop-shadow(0 0 4px #facc15);
+  width: 110px;
+  height: 2.5px;
+  margin: -1.25px 0 0 -110px;
+  transform-origin: 100% 50%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.5) 60%, #fff7c2);
 }
-.cue-spark {
-  width: 5px;
-  height: 5px;
-  margin: -2.5px 0 0 -2.5px;
+.cue-star::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 8px;
+  aspect-ratio: 1;
+  translate: 0 -50%;
   border-radius: 50%;
-  background: #facc15;
+  background: #fff;
+  box-shadow: 0 0 10px 3px rgba(253, 224, 71, 0.85);
 }
-/* The button it touches glows once: a ring of light that swells and fades (`opacity` and `transform` only). */
+/* A shard: a tiny golden splinter of the star. */
+.cue-shard {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #facc15;
+  clip-path: polygon(50% 0, 100% 100%, 0 70%);
+  filter: drop-shadow(0 0 3px #fde047);
+}
+/* The target breathes on its own; the hit makes it flare up brighter: a wide ring of light and a short swell. */
 [data-cue-target] {
   position: relative;
 }
@@ -202,30 +218,41 @@
   position: absolute;
   inset: -4px;
   border-radius: inherit;
-  box-shadow: 0 0 26px 6px rgba(250, 204, 21, 0.65);
+  box-shadow:
+    0 0 22px 8px rgba(253, 224, 71, 0.85),
+    0 0 60px 22px rgba(250, 204, 21, 0.45);
   opacity: 0;
   pointer-events: none;
 }
 [data-cue-target].cue-hit::after {
-  animation: cue-glow 0.9s ease-out;
+  animation: cue-glow 1s ease-out;
+}
+[data-cue-target].cue-hit {
+  animation: cue-swell 0.5s ease-out;
 }
 @keyframes cue-glow {
   0% {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
-  30% {
+  20% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: scale(1.08);
+    transform: scale(1.1);
+  }
+}
+@keyframes cue-swell {
+  40% {
+    scale: 1.06;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .cue-layer {
     display: none;
   }
+  [data-cue-target].cue-hit,
   [data-cue-target].cue-hit::after {
     animation: none;
   }
