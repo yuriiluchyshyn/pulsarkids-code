@@ -55,3 +55,40 @@
     transform: translateY(-2px);
   }
 }
+
+/* The one thing to press next: a ring of light that breathes (`opacity` only) and a gentle swell. */
+.glow {
+  background: var(--primary);
+  color: var(--primary-ink, #fff);
+  box-shadow: none;
+  animation: cab-swell 1.6s ease-in-out infinite;
+}
+.glow::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 55%, transparent), 0 0 22px 6px color-mix(in srgb, var(--primary) 60%, transparent);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: cab-glow 1.6s ease-in-out infinite;
+}
+@keyframes cab-glow {
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes cab-swell {
+  50% {
+    transform: scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .glow::after {
+    animation: none;
+  }
+  .glow::after {
+    opacity: 1;
+  }
+}

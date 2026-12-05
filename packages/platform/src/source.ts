@@ -31,6 +31,14 @@ export const SIGNUP_PARAM = 'signup';
 export const LOGIN_HINT_PARAM = 'email';
 
 /**
+ * Set on the parents' login to open Auth0 on its one-time code by email (Passwordless Email, `connection: 'email'`)
+ * for the address in `?email=`: `parents.…/parent-login?otp=1&email=…` — how a demo account (not confirmed yet) is
+ * confirmed or entered again, with six digits from the letter and no password
+ * (`docs/architecture/demo-access.md`, «Вхід кодом із пошти»).
+ */
+export const OTP_PARAM = 'otp';
+
+/**
  * The fragment the site hands a begun demo to the game with: `play.…/#demo=<parents' session>~<child's session>` —
  * never sent to a server (the game's `adoptDemoHandoff`).
  */

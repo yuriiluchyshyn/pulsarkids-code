@@ -67,6 +67,11 @@ public final class MailLinks {
   }
 
   /** The cabinet itself. */
+  /** The «Ви почали демо» letter's button: the demo's parents' area, opened without signing in (`core/DemoTokens`). */
+  public static String demo(long parentId) {
+    return com.pulsarkids.api.core.Portals.api() + com.pulsarkids.api.web.Routes.DEMO_RESUME + "?" + com.pulsarkids.api.model.Fields.TOKEN + "=" + q(com.pulsarkids.api.core.DemoTokens.sign(parentId));
+  }
+
   public static String cabinet() {
     return parents() + "/parent";
   }

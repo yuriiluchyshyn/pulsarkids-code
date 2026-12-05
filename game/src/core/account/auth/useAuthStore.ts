@@ -1,7 +1,8 @@
 import { tApp, useDeviceLang, type AppKey } from '@/core/translator';
 import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { getPortal } from '@/core/app/portal';
-import { DEMO_HANDOFF, DEMO_HANDOFF_SPLIT } from '@pulsar/platform';
+import { DEMO_HANDOFF, DEMO_HANDOFF_SPLIT, GAME_PARAM, gameOfQuery } from '@pulsar/platform';
+import { rememberWantedGame } from '@/core/app/wantedGame';
 import { markDemoArrival } from '@/core/app/demoArrival';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -324,7 +325,8 @@ function tokenOf(token: string): { user: number; childId: string | null; email?:
  * both sessions over in the fragment — `#demo=<parents'>~<child's>` — which never reaches a server. The child's
  * becomes this portal's (the game opens at once, on the page the address names: the hub, or a game), the parents'
  * goes where the cabinet keeps its own (one origin), so «Батькам» opens the cabinet without signing in. Both are
- * wiped from the address bar and history.
+ * wiped from the address bar and history. The «Ви почали демо» letter's button lands here too, on the cabinet
+ * (the API's `/api/demo/resume` redirects with the same fragment).
  */
 export function adoptDemoHandoff(): void {
   const { hash, pathname, search } = window.location;
@@ -333,7 +335,20 @@ export function adoptDemoHandoff(): void {
   const [grown, child] = hash.slice(DEMO_HANDOFF.length).split(DEMO_HANDOFF_SPLIT);
   const parent = grown ? tokenOf(grown) : null;
   const kid = child ? tokenOf(child) : null;
-  if (!parent || !kid || parent.user !== kid.user || !kid.childId) return;
+  if (!parent || (kid && (parent.user !== kid.user || !kid.childId))) return;
+  // On a developer's machine both portals are one: the child plays unless the address is the cabinet's.
+  const playing = getPortal() === 'kid' || (getPortal() === 'dev' && !pathname.startsWith('/parent'));
+  // The demo letter's button opens the cabinet, and may come without a child (every profile deleted): the child's
+  // portal needs one, the cabinet does not.
+  if (playing && !kid) return;
+  // A game's page on the site names its game: the cabinet offers it once the child is made (`WantedGameBanner`).
+  const wanted = gameOfQuery(search);
+  if (wanted) {
+    rememberWantedGame(wanted);
+    const url = new URL(window.location.href);
+    url.searchParams.delete(GAME_PARAM);
+    window.history.replaceState(null, '', url.pathname + url.search);
+  }
   if (storedAccounts().some((id) => id !== parent.user)) wipeDevice();
   useGameStore.getState().resetAll();
   const since = Date.now();
@@ -343,9 +358,27 @@ export function adoptDemoHandoff(): void {
   } catch {
     /* no storage: the cabinet asks to sign in */
   }
-  // On a developer's machine both portals are one: the child plays unless the address is the cabinet's.
-  const playing = getPortal() === 'kid' || (getPortal() === 'dev' && !pathname.startsWith('/parent'));
-  const own = playing ? { token: child, user: { id: parent.user }, childId: kid.childId } : { token: grown, user: { id: parent.user, email: parent.email }, childId: null };
+  const own = playing && kid ? { token: child, user: { id: parent.user }, childId: kid.childId } : { token: grown, user: { id: parent.user, email: parent.email }, childId: null };
   useAuthStore.setState({ ...own, since, error: null });
   if (playing) markDemoArrival();
+}
+
+/**
+ * «Зберегти назавжди» of a demo (`components/demo/DemoModeBadge`): the parents' session of the demo is let go, so the
+ * parents' login goes on to Auth0 (whose sign-up confirms the account, which keeps its children and play); the child's
+ * session, on the child's portal, stays. Answers the demo's address, to fill in on Auth0's form.
+ */
+export function letParentsSessionGo(): string {
+  if (getPortal() !== 'kid') {
+    const email = useAuthStore.getState().user?.email ?? '';
+    useAuthStore.getState().expire();
+    return email;
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEYS.other) ?? 'null') as { state?: { user?: { email?: unknown } } } | null;
+    localStorage.removeItem(AUTH_STORAGE_KEYS.other);
+    return typeof saved?.state?.user?.email === 'string' ? saved.state.user.email : '';
+  } catch {
+    return '';
+  }
 }

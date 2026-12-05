@@ -1,6 +1,7 @@
 import { useT } from '@/core/translator';
 import { AnalyticsEvent, useTrackOpen } from '@/core/app/analytics';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
+import { DemoModeBadge } from '@/components/demo/DemoModeBadge';
 import { ParentDashboard } from '@/components/parent/ParentDashboard';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
 import { QuickAccess } from '@/components/quick/QuickAccess';
@@ -16,6 +17,8 @@ export function ParentPage() {
   useTrackOpen(AnalyticsEvent.ParentOpen, undefined, true);
   return (
     <div className="page stack">
+      {/* A demo account: «Демо-режим» and «Зберегти назавжди», above everything. */}
+      <DemoModeBadge />
       <ParentDashboard />
       {/* The paywall: an offer from a link, a plan to choose, the cabinet's «Підписка» (paid mode only). */}
       <PaywallGate remind />

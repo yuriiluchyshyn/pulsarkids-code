@@ -1,5 +1,6 @@
 /** Everything the public page does once it is read. Each part minds one thing and knows nothing of the others. */
 import { wireAnalytics } from './analytics/index.ts';
+import { wireTwinkles } from './twinkle.ts';
 import { wireConsent } from './consent.ts';
 import { showPricingLinks } from './visitor.ts';
 import { wireTicker } from './ticker.ts';
@@ -16,6 +17,7 @@ import { wireDemo } from './demo.ts';
 wirePortalLinks();
 wireDemo();
 countArrival();
+wireTwinkles();
 wireAnalytics();
 wireLanguageMenu();
 void showPricingLinks();

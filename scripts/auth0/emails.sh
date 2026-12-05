@@ -7,11 +7,16 @@
 #      so user_metadata.lang always holds the language the parent last signed in in;
 #   3. the same for actions/remember-ad-click.js — the click on a Meta ad kept with the account for a week
 #      (app_metadata.fbc → the ID token's claim), so a sign-up confirmed in another browser is still the ad's.
+#   4. the one-time code by email (Passwordless «Email», mode Code — six digits, ten minutes): the connection `email`
+#      with its three-language letter (emails/dist/connections/email.json), sign-up allowed, turned on for the
+#      parents' app «Pulsar Kids Parents» — how a demo account is confirmed with no password (`?otp=1` of the login);
+#      and the tenant's Identifier First, without which Auth0 shows the password form even for `connection=email`.
 # Run it again after changing the words (emails/words.json) or the Action: it updates in place.
-# First: auth0 login --scopes read:email_templates,update:email_templates,read:actions,create:actions,update:actions
-#   ./scripts/auth0/emails.sh            all of it
-#   ./scripts/auth0/emails.sh templates  only the emails
-#   ./scripts/auth0/emails.sh actions    only the Actions
+# First: auth0 login --scopes read:email_templates,update:email_templates,read:actions,create:actions,update:actions,read:connections,create:connections,update:connections,read:clients,read:prompts,update:prompts
+#   ./scripts/auth0/emails.sh              all of it
+#   ./scripts/auth0/emails.sh templates    only the emails
+#   ./scripts/auth0/emails.sh actions      only the Actions
+#   ./scripts/auth0/emails.sh passwordless only the code by email
 set -euo pipefail
 TENANT=dev-7l08kilgmxhlt387.us.auth0.com
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -63,9 +68,37 @@ actions() {
   action "Remember ad click (sign-in)" post-login remember-ad-click.js
 }
 
+# The Passwordless connection `email` (strategy email): its letter and code from emails/dist/connections/email.json —
+# the rest of its options kept as they are — and the parents' app among its applications.
+APP_NAME="Pulsar Kids Parents"
+passwordless() {
+  node "$HERE/emails/build.mjs" >/dev/null
+  local file="$HERE/emails/dist/connections/email.json" client id
+  client="$(api get clients | jq -r --arg n "$APP_NAME" '.[] | select(.name == $n) | .client_id')"
+  [ -n "$client" ] || { echo "✗  no application «${APP_NAME}» in $TENANT" >&2; exit 1; }
+  id="$(api get "connections?strategy=email" | jq -r '.[] | select(.name == "email") | .id')"
+  if [ -z "$id" ]; then
+    id="$(jq '{name: "email", strategy: "email", options: (. + {name: "email", disable_signup: false, brute_force_protection: true})}' "$file" \
+      | apiIn post connections | jq -r .id)"
+  else
+    api get "connections/$id" | jq --slurpfile mine "$file" '{options: (.options + $mine[0] + {disable_signup: false, brute_force_protection: true})}' \
+      | apiIn patch "connections/$id" >/dev/null
+  fi
+  # The applications of a connection: its own endpoint (`enabled_clients` on the connection is gone from the API).
+  jq -n --arg c "$client" '[{client_id: $c, status: true}]' | apiIn patch "connections/$id/clients" >/dev/null
+  api get "connections/$id/clients" | jq -e --arg c "$client" '.clients | map(.client_id) | index($c)' >/dev/null \
+    || { echo "✗  the connection «email» is not on for «${APP_NAME}»" >&2; exit 1; }
+  # Universal Login opens the code screen for `connection=email` only with Identifier First (Authentication Profile):
+  # the usual sign-in then asks the address first (Google on that screen), the password next. Owner's «так» 2026-12-06.
+  echo '{"identifier_first": true}' | apiIn patch prompts >/dev/null
+  api get prompts | jq -e '.identifier_first == true' >/dev/null || { echo "✗  Identifier First is off" >&2; exit 1; }
+  echo "✓  passwordless «email» (code, 6 digits) on for «${APP_NAME}», Identifier First on"
+}
+
 case "${1:-all}" in
-  all)       templates; actions ;;
-  templates) templates ;;
-  actions)   actions ;;
-  *)         sed -n '2,12p' "${BASH_SOURCE[0]}"; exit 1 ;;
+  all)          templates; actions; passwordless ;;
+  templates)    templates ;;
+  actions)      actions ;;
+  passwordless) passwordless ;;
+  *)            sed -n '2,19p' "${BASH_SOURCE[0]}"; exit 1 ;;
 esac

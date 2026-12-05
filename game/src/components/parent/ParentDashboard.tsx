@@ -233,6 +233,12 @@ export function ParentDashboard() {
   const [saveError, setSaveError] = useState<string | null>(null);
   /** Bumped by the first child's wizard: `ChildManager` opens its form of a new child. */
   const [addSignal, setAddSignal] = useState(0);
+  /** A child was just made: its card's «Відкрити гру» glows (and is brought into sight) until it is pressed. */
+  const [playLit, setPlayLit] = useState(false);
+  const playRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (playLit) playRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [playLit]);
   // The site's «How to start» leads here with `?add=child` (step 2): the form of a new child opens at once, and the
   // address forgets it, so a reload does not open it again.
   useEffect(() => {
@@ -255,7 +261,7 @@ export function ParentDashboard() {
         // Play time is not an edit: the server owns it, and «Заправити» and the
         // refresh below move it. Putting the old copy back would bring back a
         // rest that was lifted, or hide the one that is going on.
-        const { children: live, logins, childWizardOff, planOfferOff } = useGameStore.getState();
+        const { children: live, logins, childWizardOff, planOfferOff, confirmed } = useGameStore.getState();
         const snapshot = savedSnapshot.current;
         useGameStore.getState().hydrate({
           ...snapshot,
@@ -263,6 +269,7 @@ export function ParentDashboard() {
           logins,
           childWizardOff,
           planOfferOff,
+          confirmed,
           children: snapshot.children.map((c) => {
             const now = live.find((l) => l.id === c.id);
             return now ? { ...c, screenTime: now.screenTime } : c;
@@ -462,6 +469,7 @@ export function ParentDashboard() {
           const data = selectPersistable(useGameStore.getState());
           savedSnapshot.current = data;
           setSavedJson(settingsJson(data));
+          setPlayLit(true);
         }}
       />
 
@@ -474,8 +482,15 @@ export function ParentDashboard() {
             {profile.nickname && <span className={styles.childNick}> @{profile.nickname}</span>}
           </h3>
           {/* The way into this child's game — a child's action, so it is here and nowhere above. */}
-          <div className={styles.actions}>
-            <CabinetButton icon="play" onClick={() => openChildGame()}>
+          <div className={styles.actions} ref={playRef}>
+            <CabinetButton
+              icon="play"
+              glow={playLit}
+              onClick={() => {
+                setPlayLit(false);
+                openChildGame();
+              }}
+            >
               {t('parent.profile.openGame')}
             </CabinetButton>
             {/* This child's games end on every device — the child's own action, so here. */}

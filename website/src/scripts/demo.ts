@@ -3,16 +3,16 @@
  *
  * Every way in — «Спробувати демо →» on the first screen and at the end of the main page (`a[data-demo-start]`), a game
  * page's «Грати в цю гру» (`a[data-trial]`, naming its game) — opens one email window (`dialog[data-demo]`). Sent, the
- * window breaks into stars (`starburst.ts`) while the API makes the account; ready, the stars streak away into the
- * game's night sky and the game opens on that same sky. A refusal gathers the stars back into the window, which says why.
+ * window breaks into stars (`starburst.ts`) while the API makes the account; ready, the stars streak away and the
+ * parents' cabinet opens. A refusal gathers the stars back into the window, which says why.
  *
- * `POST /api/demo/start` makes an account to be confirmed later, with a demo child, and its two sessions go to the game
- * in the fragment (`#demo=<parents'>~<child's>`, read by the game's `adoptDemoHandoff`): the hub opens at once, or the
- * game the page is about. An address with an account leads to the parents' sign-in; one whose demo was begun
- * elsewhere — to the confirmation (Auth0's sign-up with the address filled in). Without this script the links still
+ * `POST /api/demo/start` makes an account to be confirmed later, with no child, and its session goes to the cabinet in
+ * the fragment (`#demo=<parents'>~`, read by the game's `adoptDemoHandoff`): the form of the first child opens at once
+ * (`?add=child`); made, the child's card lights up «Відкрити гру», and a game's page's game is offered there. An address with an account leads to the parents' sign-in; one whose demo was begun
+ * elsewhere — to Auth0's one-time code by email for that address (`?otp=1`). Without this script the links still
  * lead to the sign-up.
  */
-import { DEMO_HANDOFF, DEMO_HANDOFF_SPLIT, GAME_PARAM, LANG_PARAM, LOGIN_HINT_PARAM, SIGNUP_PARAM, gameOfId, sourceOfQuery } from '@pulsar/platform';
+import { ADD_CHILD_PARAM, ADD_CHILD_VALUE, DEMO_HANDOFF, DEMO_HANDOFF_SPLIT, GAME_PARAM, LANG_PARAM, LOGIN_HINT_PARAM, OTP_PARAM, gameOfId, sourceOfQuery } from '@pulsar/platform';
 import { readSource } from '@pulsar/platform/browser';
 import { localGameOrigin } from './portals.ts';
 import { burst } from './starburst.ts';
@@ -26,7 +26,6 @@ export const DEMO_OPEN = 'demo-open';
 
 interface Begun {
   token: string;
-  childToken: string;
 }
 
 /** The words and addresses the page was built with (`dialog[data-demo]`'s data). */
@@ -40,21 +39,29 @@ interface Words {
   confirm?: string;
 }
 
-/** Where the game opens: a game's own page (`/play/math/add` in the game's router), else the hub. */
-function gameUrl(play: string, game: string | null): string {
-  const ref = gameOfId(game);
-  const path = ref ? `/play/${ref.module}/${ref.sub}` : '/';
+/**
+ * Where a begun demo opens: the parents' cabinet with the form of the first child (`?add=child`) — the parents make
+ * their child, and then the cabinet lights up «Відкрити гру». A game's page passes its game on (`?game=`), and the
+ * cabinet offers to open that very game once the child is there.
+ */
+function cabinetUrl(parents: string, game: string | null): string {
   const local = localGameOrigin();
-  const url = new URL(local ? local + path : `${play.replace(/\/+$/, '')}${path}`);
+  const url = new URL(local ? `${local}/parent` : `${parents.replace(/\/+$/, '')}/parent`);
+  url.searchParams.set(ADD_CHILD_PARAM, ADD_CHILD_VALUE);
+  const ref = gameOfId(game);
+  if (ref) url.searchParams.set(GAME_PARAM, `${ref.module}:${ref.sub}`);
   url.searchParams.set(LANG_PARAM, document.documentElement.lang);
   return url.toString();
 }
 
-/** The parents' login: its sign-up form with the address filled in (`confirm`), or its sign-in. */
-function parentsUrl(parents: string, email: string, confirm: boolean): string {
+/**
+ * The parents' login with the address filled in: for a demo begun elsewhere (`code`) — Auth0's one-time code by email
+ * (`?otp=1`, six digits, no password); for a confirmed account — its sign-in (password or Google).
+ */
+function parentsUrl(parents: string, email: string, code: boolean): string {
   const local = localGameOrigin();
   const url = new URL(local ? `${local}/parent-login` : `${parents.replace(/\/+$/, '')}/parent-login`);
-  if (confirm) url.searchParams.set(SIGNUP_PARAM, '1');
+  if (code) url.searchParams.set(OTP_PARAM, '1');
   url.searchParams.set(LOGIN_HINT_PARAM, email);
   url.searchParams.set(LANG_PARAM, document.documentElement.lang);
   return url.toString();
@@ -140,7 +147,7 @@ export function wireDemo(): void {
     }
     busy(true);
     say(null);
-    const target = gameUrl(words.play ?? '', game);
+    const target = cabinetUrl(words.parents ?? '', game);
     prefetch(target);
     const flying = burst(box, words.starting ?? '');
     stars = flying;
@@ -156,9 +163,9 @@ export function wireDemo(): void {
     // The stars fly for their whole flight however fast the API answers; then they leave, or come back.
     Promise.all([begun, flying.settled])
       .then(async ([{ ok, body }]) => {
-        if (ok && body.token && body.childToken) {
+        if (ok && body.token) {
           await flying.warp();
-          window.location.assign(`${target}${DEMO_HANDOFF}${body.token}${DEMO_HANDOFF_SPLIT}${body.childToken}`);
+          window.location.assign(`${target}${DEMO_HANDOFF}${body.token}${DEMO_HANDOFF_SPLIT}`);
           return;
         }
         const parents = words.parents ?? '';

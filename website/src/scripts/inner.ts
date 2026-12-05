@@ -1,6 +1,7 @@
 /** What an inner page — a legal text, a page of a game — does once it is read: its links into the game and its language menu, nothing else of the main page. */
 import { rememberLangChoice } from '@pulsar/platform/browser';
 import { wireAnalytics } from './analytics/index.ts';
+import { wireTwinkles } from './twinkle.ts';
 import { wireConsent } from './consent.ts';
 import { showPricingLinks } from './visitor.ts';
 import { wireTicker } from './ticker.ts';
@@ -14,6 +15,7 @@ import { wireDemo } from './demo.ts';
 
 wirePortalLinks();
 wireDemo();
+wireTwinkles();
 wireAnalytics();
 wireLanguageMenu();
 void showPricingLinks();

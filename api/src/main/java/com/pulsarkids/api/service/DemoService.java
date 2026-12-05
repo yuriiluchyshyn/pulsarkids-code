@@ -1,6 +1,8 @@
 package com.pulsarkids.api.service;
 
 import com.pulsarkids.api.core.Auth;
+import com.pulsarkids.api.core.DemoTokens;
+import com.pulsarkids.api.core.Portals;
 import com.pulsarkids.api.core.Emails;
 import com.pulsarkids.api.core.Source;
 import com.pulsarkids.api.data.entity.Parent;
@@ -9,6 +11,8 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
@@ -24,8 +28,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * A demo by the address alone (`docs/specs/features/email-demo-access.feature`): the site's window takes an email, and
- * the game opens at once — an account of the parents that is NOT confirmed, on the free plan, with one child of a
- * name of the language, and one letter to the address. Auth0 comes only before paying (`LoginController` confirms it).
+ * the parents' cabinet opens at once with the form of a new child — an account of the parents that is NOT confirmed,
+ * on the free plan, with no child until the parents make one, and one letter to the address. Auth0 comes only before paying (`LoginController` confirms it).
  *
  * Someone else's address can be typed in, so: an address whose account is confirmed gets no demo (sign in instead);
  * one with a demo begun elsewhere gets no second one, nor that one (confirm the account to go on with it); an address
@@ -53,8 +57,8 @@ public class DemoService {
   /** A demo was begun: the mail module sends its letter (`mail/service/DemoLetter`) — this module knows no letters. */
   public record DemoBegun(Parent parent, Lang lang) {}
 
-  /** What a begun demo hands to the browser: the parents' session, the child's, and which child it is. */
-  public record Begun(Parent parent, String token, String childToken, String childId) {}
+  /** What a begun demo hands to the browser: the parents' session (the account has no child yet). */
+  public record Begun(Parent parent, String token) {}
 
   public Begun start(String email, Lang lang, Source source, String address, String country) {
     if (!Emails.isValid(email)) throw new HttpError(ApiError.INVALID_EMAIL);
@@ -68,10 +72,38 @@ public class DemoService {
     if (parent == null) throw new HttpError(ApiError.SERVER_ERROR);
     accounts.rememberLang(parent, lang);
     accounts.rememberCountry(parent, country);
-    String childId = accounts.addDemoChild(parent.getId(), lang);
+    // No child is made: the parents make their own in the cabinet's form (the site opens it), then open the game.
     events.publishEvent(new DemoBegun(parent, lang));
     log.info("[demo] account {} begun a demo", parent.getId());
-    return new Begun(parent, Auth.signToken(parent.getId(), parent.getEmail()), Auth.signChildToken(parent.getId(), childId), childId);
+    return new Begun(parent, Auth.signToken(parent.getId(), parent.getEmail()));
+  }
+
+  /** The parents' sign-in, the cabinet, and how a begun demo is handed to the game (`@pulsar/platform` `DEMO_HANDOFF`). */
+  private static final String SIGN_IN = "/parent-login";
+  private static final String CABINET = "/parent";
+  private static final String HANDOFF = "#demo=";
+  private static final String HANDOFF_SPLIT = "~";
+
+  /**
+   * Where the letter's button leads (`core/DemoTokens`): a demo not yet confirmed — straight into its parents' area,
+   * signed in (both sessions in the address's fragment, as the site hands a begun demo over; the child's is the first
+   * profile, if any is left); a confirmed account — the ordinary sign-in with the address filled in; anything else —
+   * the sign-in. Opening it counts as a visit, so a demo in use is not deleted.
+   */
+  public String resume(String token) {
+    String signIn = Portals.parents() + SIGN_IN;
+    Long id = DemoTokens.verify(token);
+    if (id == null) return signIn;
+    schema.ensure();
+    Parent parent = parents.findById(id.intValue()).orElse(null);
+    if (parent == null) return signIn;
+    if (parent.isConfirmed()) return signIn + "?" + Fields.EMAIL + "=" + URLEncoder.encode(parent.getEmail(), StandardCharsets.UTF_8);
+    accounts.markSeen(parent.getId());
+    String childId = accounts.players(parent.getId()).stream().map((kid) -> String.valueOf(kid.get(Fields.ID))).findFirst().orElse(null);
+    String grown = Auth.signToken(parent.getId(), parent.getEmail());
+    String child = childId == null ? "" : Auth.signChildToken(parent.getId(), childId);
+    log.info("[demo] account {} came back from the letter", parent.getId());
+    return Portals.parents() + CABINET + HANDOFF + grown + HANDOFF_SPLIT + child;
   }
 
   /** One more demo from this address of the network — refused past `PER_HOUR` in the last hour. */

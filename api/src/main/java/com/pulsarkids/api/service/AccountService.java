@@ -142,22 +142,6 @@ public class AccountService {
     return parents.findById(parentId).map(Parent::isConfirmed).orElse(false);
   }
 
-  /**
-   * The demo's child: one profile with a name of the language (`child.demoName`, «Зірочка»), no PIN, chosen to play.
-   * Saved like any child the cabinet adds, so its play, time and plan are the same code's. Answers its id.
-   */
-  @Transactional
-  public String addDemoChild(int parentId, Lang lang) {
-    String id = "child_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-    ObjectNode kid = Json.object().put(Fields.ID, id);
-    kid.set(Fields.PROFILE, Json.object().put(Fields.NAME, messages.of(Text.DEMO_CHILD_NAME, lang)));
-    kid.set(Fields.SETTINGS, Json.object());
-    ObjectNode state = Json.object().put(Fields.ACTIVE_CHILD_ID, id);
-    state.set(Fields.CHILDREN, Json.array().add(kid));
-    saveState(parentId, state, lang);
-    return id;
-  }
-
   private Parent insertParent(String email, Source source) {
     parents.insertIfAbsent(
         Emails.normalise(email),

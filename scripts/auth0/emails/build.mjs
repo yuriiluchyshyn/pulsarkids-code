@@ -5,9 +5,14 @@
  * words by the parent's language — and writes `dist/<template>.json`, the
  * bodies `PATCH email-templates/<template>` takes. Uploaded by ../emails.sh.
  *
+ * Also the letter of the one-time code by email (`passwordless_email` → `dist/connections/email.json`): a demo account
+ * is confirmed or entered again with six digits, no password (`docs/architecture/demo-access.md`). It is no email
+ * template of the tenant but part of the Passwordless connection `email` (`options.email`), put up by ../emails.sh.
+ *
  * Which language: `user.user_metadata.lang` (the language of the last sign-in,
  * saved by the Action ../actions/remember-lang.js), else the request's
- * (`request_language`, not filled for every email), else Ukrainian. Russian and
+ * (`request_language` in the tenant's templates, `request.language` — from `ui_locales` — in the Passwordless
+ * letter; not filled for every email), else Ukrainian. Russian and
  * Belarusian browsers read Ukrainian; any other language not ours reads English.
  *
  * The words are words.json (`after` begins with its own space, or with none
@@ -31,7 +36,7 @@ const LOGO = 'https://pulsarkids.com/apple-touch-icon.png';
 
 /** Sets `lang` to uk / en / pl. */
 const PICK_LANG =
-  '{%- assign lang = user.user_metadata.lang | default: request_language | default: "uk" | downcase | slice: 0, 2 -%}' +
+  '{%- assign lang = user.user_metadata.lang | default: request.language | default: request_language | default: "uk" | downcase | slice: 0, 2 -%}' +
   '{%- case lang -%}{%- when "pl" -%}{%- assign lang = "pl" -%}{%- when "en" -%}{%- assign lang = "en" -%}' +
   '{%- when "uk", "ru", "be" -%}{%- assign lang = "uk" -%}{%- else -%}{%- assign lang = "en" -%}{%- endcase -%}';
 
@@ -72,15 +77,22 @@ const linkNote = `<tr><td align="center" style="padding:14px 28px 30px;${FONT}fo
 
 const withEmail = `<tr><td align="center" style="padding:12px 28px 4px;${FONT}font-size:16px;line-height:1.5;color:#aab2db;">{{ t_before }} <b style="color:#e8ecff;">{{ user.email }}</b>{{ t_after }}</td></tr>`;
 
-const BODIES = {
-  verify_email: `${withEmail}\n${button}\n${linkNote}`,
-  reset_email: `${withEmail}\n${button}\n${linkNote}`,
-  mfa_oob_code: `<tr><td align="center" style="padding:12px 28px 4px;${FONT}font-size:16px;line-height:1.5;color:#aab2db;">{{ t_lead }}</td></tr>
+const codeBody = `<tr><td align="center" style="padding:12px 28px 4px;${FONT}font-size:16px;line-height:1.5;color:#aab2db;">{{ t_lead }}</td></tr>
 <tr><td align="center" style="padding:18px 28px 8px;">
 <div style="display:inline-block;padding:14px 28px;border-radius:16px;background:#0f1530;border:2px solid #3a3676;font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:bold;letter-spacing:8px;color:#5fc8f0;">{{ code }}</div>
 </td></tr>
-<tr><td align="center" style="padding:14px 28px 30px;${FONT}font-size:13px;line-height:1.5;color:#8088b3;">{{ t_note }}</td></tr>`,
+<tr><td align="center" style="padding:14px 28px 30px;${FONT}font-size:13px;line-height:1.5;color:#8088b3;">{{ t_note }}</td></tr>`;
+
+const BODIES = {
+  verify_email: `${withEmail}\n${button}\n${linkNote}`,
+  reset_email: `${withEmail}\n${button}\n${linkNote}`,
+  mfa_oob_code: codeBody,
+  passwordless_email: codeBody,
 };
+/** Not the tenant's email templates: the letter of the Passwordless connection `email` (`options.email`). */
+const CONNECTION_LETTERS = { passwordless_email: 'email' };
+/** The code of the Passwordless letter: six digits, ten minutes. */
+const OTP = { length: 6, time_step: 600 };
 
 function page(template) {
   const words = { ...WORDS[template], ...WORDS.common };
@@ -107,8 +119,15 @@ ${BODIES[template]}
 `;
 }
 
-mkdirSync(join(HERE, 'dist'), { recursive: true });
+mkdirSync(join(HERE, 'dist', 'connections'), { recursive: true });
 for (const template of Object.keys(BODIES)) {
+  const connection = CONNECTION_LETTERS[template];
+  if (connection) {
+    const email = { syntax: 'liquid', from: FROM, subject: subjectOf(WORDS[template].subject), body: page(template) };
+    writeFileSync(join(HERE, 'dist', 'connections', `${connection}.json`), `${JSON.stringify({ email, totp: OTP }, null, 2)}\n`);
+    console.log(`✓  dist/connections/${connection}.json`);
+    continue;
+  }
   const body = { template, enabled: true, syntax: 'liquid', from: FROM, subject: subjectOf(WORDS[template].subject), body: page(template) };
   writeFileSync(join(HERE, 'dist', `${template}.json`), `${JSON.stringify(body, null, 2)}\n`);
   console.log(`✓  dist/${template}.json`);

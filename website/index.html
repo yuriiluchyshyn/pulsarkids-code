@@ -182,16 +182,17 @@
           <!-- The one warm button (src/scripts/demo.ts): pressed, it opens the email window; without the script it leads to the parents' sign-up. -->
           <div class="try">
             <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-demo-start data-cue-target href="__PARENTS_URL__/parent-login">{{hero.demo}} <span aria-hidden="true">→</span></a>
+            <!-- Right under the button, quiet: the other way in — a parents' account straight away. -->
+            <a class="hero-account" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{hero.orAccount}}</a>
             <ul class="try-notes">
               <li>{{hero.freeCard}}</li>
               <li>{{hero.freeGame}}</li>
               <li>{{hero.freeProgress}}</li>
             </ul>
           </div>
-          <!-- Quiet, at the bottom of the first screen: on to the rest of the page, or the account itself. -->
-          <a class="hero-more" href="#about">{{hero.more}} <span aria-hidden="true">↓</span></a>
-          <a class="hero-account" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{hero.orAccount}}</a>
         </div>
+        <!-- At the bottom of the first screen, in its middle: on to the rest of the page. -->
+        <a class="hero-more" href="#about">{{hero.more}} <span aria-hidden="true">↓</span></a>
 
         <!-- The Solar System seen at an angle (src/styles/hero.css): elliptic orbits, every planet turning on its own axis, the larger ones with their moons. -->
         <div class="system" role="img" aria-label="{{hero.systemLabel}}">

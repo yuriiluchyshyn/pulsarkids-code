@@ -96,5 +96,27 @@
       "en": "https://pulsarkids.com/",
       "pl": "https://pulsarkids.com/pl/"
     }
+  },
+  "passwordless_email": {
+    "subject": {
+      "uk": "Ваш код входу в Pulsar Kids: {{ code }}",
+      "en": "Your Pulsar Kids verification code: {{ code }}",
+      "pl": "Twój kod logowania do Pulsar Kids: {{ code }}"
+    },
+    "title": {
+      "uk": "Ваш код входу",
+      "en": "Your verification code",
+      "pl": "Twój kod logowania"
+    },
+    "lead": {
+      "uk": "Введіть ці 6 цифр на сторінці входу — і гра продовжиться з усім, що дитина вже зібрала. Пароль не потрібен.",
+      "en": "Enter these 6 digits on the sign-in page, and the game goes on with everything your child has collected. No password needed.",
+      "pl": "Wpisz te 6 cyfr na stronie logowania, a gra potoczy się dalej ze wszystkim, co dziecko już zebrało. Hasło nie jest potrzebne."
+    },
+    "note": {
+      "uk": "Код діє 10 хвилин. Якщо ви зараз не входили в Pulsar Kids, не зважайте на цей лист і нікому не повідомляйте код.",
+      "en": "The code works for 10 minutes. If you are not signing in to Pulsar Kids right now, ignore this email and do not share the code with anyone.",
+      "pl": "Kod działa 10 minut. Jeśli nie logujesz się teraz do Pulsar Kids, zignoruj tę wiadomość i nikomu nie podawaj kodu."
+    }
   }
 }

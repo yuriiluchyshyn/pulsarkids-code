@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import type { StripeCheckoutElementsSdk, StripeCheckoutLoadActionsSuccess, StripeCheckoutSession } from '@stripe/stripe-js';
 import { afterCoupon, featureParts, featuresOf, formatPrice, paidPlan, planName, totalOf, type Catalog, type View } from '@pulsar/plans';
-import { LEGAL_UPDATED, LOGIN_HINT_PARAM, SIGNUP_PARAM, legalUrl, queryOfOffer } from '@pulsar/platform';
+import { LEGAL_UPDATED, LOGIN_HINT_PARAM, OTP_PARAM, SIGNUP_PARAM, legalUrl, queryOfOffer } from '@pulsar/platform';
 import { portalUrl, siteOrigin } from '@/core/app/portal';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { blocking } from '@/core/app/busy';
@@ -174,16 +174,17 @@ export function CheckoutStep({ token, catalog, view, promo, onPromo, onBack, onD
   };
 
   /**
-   * «Підтвердити акаунт»: to Auth0's sign-up with the demo's address filled in, and the choice — plan, period,
+   * «Підтвердити акаунт»: to Auth0's one-time code by email for the demo's address (`?otp=1` — six digits, no password;
+   * with no address known, Auth0's sign-up), and the choice — plan, period,
    * children, code — in the address as an offer (`@pulsar/platform` offer), so the payment opens again just as it was.
    * Our session of the demo is let go first, so the parents' login goes on to Auth0; the account stays the same.
    */
   const confirmAccount = () => {
     const email = useAuthStore.getState().user?.email ?? '';
     const offer = queryOfOffer({ plan: 'paid', ...(plan ? { planId: plan.id } : {}), period: view.period, children: view.children, ...(promo ? { promo } : {}) });
-    const hint = email ? `&${LOGIN_HINT_PARAM}=${encodeURIComponent(email)}` : '';
+    const way = email ? `${OTP_PARAM}=1&${LOGIN_HINT_PARAM}=${encodeURIComponent(email)}` : `${SIGNUP_PARAM}=1`;
     useAuthStore.getState().expire();
-    window.location.assign(`${portalUrl('parent', '/parent-login')}?${SIGNUP_PARAM}=1${hint}&${offer}`);
+    window.location.assign(`${portalUrl('parent', '/parent-login')}?${way}&${offer}`);
   };
 
   const date = (seconds: number) => new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(seconds * 1000));

@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-05 23:55 | `0ddd4025a9ca` | змінено 3: `architecture/demo-access.md`, `specs/features/email-demo-access.feature`, `test-cases/site/email-demo.md` | ✓ 2026-12-05 23:57 |
+| 2026-12-05 23:26 | `8e4fb94e3dca` | змінено 4: `architecture/demo-access.md`, `architecture/emails.md`, `specs/features/email-demo-access.feature`, `test-cases/site/email-demo.md` | ✓ 2026-12-05 23:28 |
+| 2026-12-05 23:09 | `cc7524d0da01` | змінено 1: `specs/features/email-demo-access.feature` | ✓ 2026-12-05 23:11 |
 | 2026-12-05 22:56 | `83c9eb32c114` | змінено 3: `architecture/demo-access.md`, `architecture/emails.md`, `specs/features/email-demo-access.feature` | ✓ 2026-12-05 22:59 |
 | 2026-12-05 19:31 | `90115b44f685` | змінено 4: `architecture/demo-access.md`, `architecture/website-code-implementation/site-structure.md`, `test-cases/site/email-demo.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-05 19:33 |
 | 2026-12-05 18:51 | `9b89f17d9728` | +2: `architecture/demo-access.md`, `test-cases/site/email-demo.md`; змінено 4: `architecture/README.md`, `architecture/emails.md`, `architecture/code-guide/accounts.md`, `architecture/code-guide/trial-game.md` | ✓ 2026-12-05 18:53 |

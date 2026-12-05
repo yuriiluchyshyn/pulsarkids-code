@@ -457,7 +457,7 @@
     "invalid": "Please check the email address: it looks mistyped.",
     "failed": "The game didn’t open just now. Please try again in a minute.",
     "signIn": "Sign in to the parents’ area",
-    "confirm": "Confirm account",
+    "confirm": "Get a code by email",
     "inlineNote": "No password or card."
   }
 }

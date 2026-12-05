@@ -1,3 +1,4 @@
+import { DemoModeBadge } from '@/components/demo/DemoModeBadge';
 import { useLang, useT } from '@/core/translator';
 import { GalaxyIcon } from '@/components/ui/GalaxyIcon';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
@@ -154,6 +155,7 @@ export function HubPage() {
       <div className="page stack" style={{ position: 'relative', zIndex: 1 }}>
       <ProfileBar />
       <DemoBanner />
+      <DemoModeBadge />
 
       <ThemeBrand />
 

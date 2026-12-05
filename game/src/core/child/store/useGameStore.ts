@@ -287,6 +287,8 @@ export interface PersistableState {
   planOfferOff?: boolean;
   /** How many times the parent has signed in (the server's count; read only) — the cabinet's own windows wait for the second. */
   logins?: number;
+  /** False only for a demo account whose address is not confirmed yet (the server's word; read only): «Демо-режим». */
+  confirmed?: boolean;
 }
 
 export interface GameState extends ActiveChildView, PersistableState {
@@ -846,6 +848,7 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
       childWizardOff: d.childWizardOff === true,
       planOfferOff: d.planOfferOff === true,
       logins: typeof d.logins === 'number' ? d.logins : 0,
+      confirmed: d.confirmed !== false,
     };
   }
 

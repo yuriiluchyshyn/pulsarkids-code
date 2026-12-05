@@ -805,7 +805,9 @@
       "parents": "Dla rodziców: w grze próbnej postępy nie są zapisywane. Załóżcie konto i dodajcie profil dziecka — będzie grać dalej, a jego postępy zostaną zapisane.",
       "login": "Mamy już konto"
     },
-    "next": "Dalej"
+    "next": "Dalej",
+    "mode": "Tryb demo: postępy są zapisane na tym urządzeniu",
+    "keep": "Zapisz na stałe"
   },
   "legal": {
     "note": "Logując się lub zakładając konto, akceptujesz regulamin i politykę prywatności:",

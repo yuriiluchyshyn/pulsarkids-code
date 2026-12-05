@@ -25,6 +25,8 @@ public final class Routes {
   public static final String AUTH_LOGIN = "/api/auth/login";
   /** A demo by the address alone, from the site (`DemoController`). */
   public static final String DEMO_START = "/api/demo/start";
+  /** The «Ви почали демо» letter's button: `?token=` (`core/DemoTokens`) → a redirect into the demo's parents' area. */
+  public static final String DEMO_RESUME = "/api/demo/resume";
   public static final String BILLING_CHECKOUT = "/api/billing/checkout";
   /** Under `BILLING_CHECKOUT`: the consent given in its payment form. */
   public static final String CONSENT = "/consent";

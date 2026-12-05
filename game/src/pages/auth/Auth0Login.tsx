@@ -2,7 +2,7 @@ import { useDeviceLang, useLang, useT } from '@/core/translator';
 import { isLang } from '@/core/language';
 import { useEffect, useRef, useState } from 'react';
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
-import { LOGIN_HINT_PARAM, SIGNUP_PARAM } from '@pulsar/platform';
+import { LOGIN_HINT_PARAM, OTP_PARAM, SIGNUP_PARAM } from '@pulsar/platform';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { portalUrl } from '@/core/app/portal';
 import { adClickForAuth0, keepAccountAdClick } from '@/core/app/adClick';
@@ -32,6 +32,12 @@ const WAITING_KEY = 'pk.auth0.waitingUntil';
  * an address still unconfirmed gets the «confirm your email» box as usual.
  */
 const VERIFIED_PARAM = 'verified';
+/**
+ * Auth0's Passwordless connection of a one-time code by email (`scripts/auth0/emails.sh passwordless`): six digits in a
+ * letter in the parent's language, no password. A demo account (`?otp=1&email=…`) is confirmed or entered again by it;
+ * its ID token comes with `email_verified: true`, and the API confirms that very account (`AccountService.confirm`).
+ */
+const OTP_CONNECTION = 'email';
 /** The ID token's claim of the sign-up's language (`scripts/auth0/actions/remember-lang.js`, `Fields.LANG_CLAIM` of the API). */
 const LANG_CLAIM = 'https://pulsarkids.com/lang';
 /** The ID token's claim of a Meta ad's click kept with the account (`scripts/auth0/actions/remember-ad-click.js`). */
@@ -63,7 +69,7 @@ function setWaitingUntil(until: number | null): void {
  */
 function freshVisit(): boolean {
   const q = new URLSearchParams(window.location.search);
-  if (q.has(SIGNUP_PARAM)) {
+  if (q.has(SIGNUP_PARAM) || q.has(OTP_PARAM)) {
     setWaitingUntil(null);
     return false;
   }
@@ -141,7 +147,9 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
   // (which would send them straight to Auth0 again). `signup` opens Auth0 on
   // its sign-up form — the way in of «Create a parent account» (`?signup=1`).
   // `reuse`: no `prompt: 'login'` — an Auth0 session of this browser signs in by itself.
-  const signIn = (signup = false, reuse = false) => {
+  // `otp`: a demo's address (`?otp=1&email=…`) — straight to Auth0's code by email for it, no choice of a way in;
+  // without the address the usual form (password or Google).
+  const signIn = (signup = false, reuse = false, otp = false) => {
     // Auth0 opens in the language of this page; going there is choosing it — so the page that greets the parent on the
     // way back (the «confirm your email» box, the cabinet) speaks it too, not the browser's.
     if (!useDeviceLang.getState().chosen) useDeviceLang.getState().choose(pageLang);
@@ -149,9 +157,10 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
     const fbc = adClickForAuth0();
     // `?email=`: the address of a demo begun on the site — Auth0's form opens with it filled in.
     const hint = new URLSearchParams(window.location.search).get(LOGIN_HINT_PARAM)?.trim();
+    const code = otp && Boolean(hint);
     void loginWithRedirect({
       authorizationParams: {
-        ...(signup ? { screen_hint: 'signup' } : reuse ? { prompt: undefined } : {}),
+        ...(code ? { connection: OTP_CONNECTION } : signup ? { screen_hint: 'signup' } : reuse ? { prompt: undefined } : {}),
         ...(fbc ? { 'ext-fbc': fbc } : {}),
         ...(hint ? { login_hint: hint } : {}),
       },
@@ -168,7 +177,7 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
     if (isLoading || (fresh && isAuthenticated) || refused || auth0Error || leaving.current || auth0LoggingOut()) return;
     leaving.current = true;
     const q = new URLSearchParams(window.location.search);
-    signIn(q.has(SIGNUP_PARAM), q.has(VERIFIED_PARAM));
+    signIn(q.has(SIGNUP_PARAM), q.has(VERIFIED_PARAM), q.has(OTP_PARAM));
   }, [isLoading, isAuthenticated, refused, auth0Error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Waiting for the parent to confirm their address (the link in the email

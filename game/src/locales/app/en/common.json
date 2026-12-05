@@ -771,7 +771,9 @@
       "parents": "For parents: progress is not saved in the trial game. Create an account and add your child’s profile — they will keep playing, and their progress will be saved.",
       "login": "We already have an account"
     },
-    "next": "Next"
+    "next": "Next",
+    "mode": "Demo mode: progress is saved on this device",
+    "keep": "Keep it for good"
   },
   "legal": {
     "note": "By signing in or creating an account you accept the terms and the privacy policy:",

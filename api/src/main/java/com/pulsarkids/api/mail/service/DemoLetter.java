@@ -36,7 +36,8 @@ public class DemoLetter {
   public void send(Parent parent, Lang lang) {
     if (!MailOutbox.sendingOn()) return;
     try {
-      String cabinet = MailLinks.cabinet();
+      // The button signs the parents in to the demo itself — no sign-in page (`DemoService.resume`).
+      String cabinet = MailLinks.demo(parent.getId());
       sender.sendTemplate(MailKind.DEMO, parent.getEmail(), TEMPLATE + lang.wire(), Map.of("CABINET_URL", cabinet),
           messages.text(MailText.DEMO_SUBJECT.getKey(), lang), messages.text(MailText.DEMO_TEXT.getKey(), lang, cabinet));
     } catch (RuntimeException err) {

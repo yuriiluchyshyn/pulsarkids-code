@@ -473,7 +473,7 @@
     "invalid": "Sprawdź adres e-mail: wygląda na to, że jest w nim błąd.",
     "failed": "Gra nie otworzyła się teraz. Spróbuj ponownie za minutę.",
     "signIn": "Zaloguj się do panelu rodzica",
-    "confirm": "Potwierdź konto",
+    "confirm": "Wyślij kod na e-mail",
     "inlineNote": "Bez hasła i karty."
   }
 }

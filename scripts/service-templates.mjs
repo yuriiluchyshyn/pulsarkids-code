@@ -16,7 +16,7 @@ const WORDS = {
     locked: { title: 'Ігри, які цікавлять вашу дитину', intro: 'За останні дні дитина кілька разів відкривала ігри, яких немає у вашому плані:', after: 'Які ігри й можливості є в кожному плані, видно в кабінеті батьків.', button: 'Переглянути плани', why: 'Ви отримуєте цей лист, бо в «Розсилці» увімкнено повідомлення про закриті ігри.' },
     demo: {
       title: 'Ви обрали демо Pulsar Kids',
-      intro: 'Ви (або хтось із вашою адресою) обрали демо Pulsar Kids. Гра вже відкрита: дитина може грати просто зараз.',
+      intro: 'Ви обрали демо Pulsar Kids. Гра вже відкрита: дитина може грати просто зараз.',
       what: 'Що є в демо',
       free: 'Безкоштовний план: 15 хвилин гри на день, один профіль дитини. Прогрес зберігається.',
       adds: 'Ось що додає платний план «Сімейний»:',
@@ -44,7 +44,7 @@ const WORDS = {
     locked: { title: 'Games your child is interested in', intro: 'Over the last days your child has opened games that are not in your plan several times:', after: 'The parents’ area shows which games and features each plan has.', button: 'See the plans', why: 'You get this email because notices about locked games are on in “Emails”.' },
     demo: {
       title: 'You chose the Pulsar Kids demo',
-      intro: 'You (or someone with your address) chose the Pulsar Kids demo. The game is already open: your child can play right now.',
+      intro: 'You chose the Pulsar Kids demo. The game is already open: your child can play right now.',
       what: 'What the demo has',
       free: 'The free plan: 15 minutes of play a day, one child profile. Progress is saved.',
       adds: 'Here is what the paid Family plan adds:',
@@ -72,7 +72,7 @@ const WORDS = {
     locked: { title: 'Gry, które interesują Twoje dziecko', intro: 'W ostatnich dniach dziecko kilka razy otwierało gry, których nie ma w Twoim planie:', after: 'W panelu rodzica widać, jakie gry i możliwości ma każdy plan.', button: 'Zobacz plany', why: 'Otrzymujesz tę wiadomość, bo w powiadomieniach włączone są wiadomości o zamkniętych grach.' },
     demo: {
       title: 'Wybrali Państwo demo Pulsar Kids',
-      intro: 'Państwo (lub ktoś z Państwa adresem) wybrali demo Pulsar Kids. Gra jest już otwarta: dziecko może grać od razu.',
+      intro: 'Państwo wybrali demo Pulsar Kids. Gra jest już otwarta: dziecko może grać od razu.',
       what: 'Co jest w demo',
       free: 'Darmowy plan: 15 minut gry dziennie, jeden profil dziecka. Postępy są zapisywane.',
       adds: 'Oto co daje płatny plan Rodzinny:',

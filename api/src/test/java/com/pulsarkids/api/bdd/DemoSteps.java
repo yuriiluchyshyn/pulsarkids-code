@@ -8,10 +8,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Auth;
+import com.pulsarkids.api.core.Auth0;
+import com.pulsarkids.api.core.DemoTokens;
 import com.pulsarkids.api.core.Env;
+import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.Vars;
 import com.pulsarkids.api.mail.service.EngagementService;
 import com.pulsarkids.api.mail.service.LockedGamesLetter;
+import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.mail.service.MailOutbox;
+import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.service.Messages;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.service.DemoService;
@@ -21,6 +28,18 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
+import java.security.interfaces.RSAPublicKey;
+import java.util.Arrays;
+import java.util.Base64;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -35,6 +54,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /** The steps of docs/specs/features/email-demo-access.feature: a demo begun by the address alone, against the real API. */
 public class DemoSteps {
   private static final String MAIL_SENDING = "MAIL_SENDING";
+  /** A stand-in Auth0 tenant for the one-time code by email (Passwordless `email`): its key set is served here. */
+  private static final String TENANT = "tenant.example.auth0.com";
+  private static final String CLIENT_ID = "spa-client";
+  private static final String KEY_ID = "key-1";
+  private static final Base64.Encoder B64 = Base64.getUrlEncoder().withoutPadding();
 
   @LocalServerPort
   int port;
@@ -54,12 +78,19 @@ public class DemoSteps {
   @Autowired
   LockedGamesLetter lockedGames;
 
+  @Autowired
+  Messages messages;
+
   private LegalWorld world;
   private String sendingBefore;
   private final List<String> emails = new ArrayList<>();
   private JsonNode answer;
   private String email;
   private int parent;
+  /** Whether a scenario stood up the Auth0 stand-in, and the values it covered. */
+  private boolean auth0;
+  private String auth0DomainBefore;
+  private String auth0ClientBefore;
 
   @Before("@api")
   public void begin() throws Exception {
@@ -83,6 +114,12 @@ public class DemoSteps {
     for (String each : emails) db.update("DELETE FROM wk_parents WHERE email = ?", each);
     world.close();
     Env.set(MAIL_SENDING, sendingBefore);
+    if (auth0) {
+      Env.set(Vars.VITE_AUTH0_DOMAIN, auth0DomainBefore);
+      Env.set(Vars.VITE_AUTH0_CLIENT_ID, auth0ClientBefore);
+      Auth0.useKeySource(null);
+      auth0 = false;
+    }
     demos.forgetCounts();
   }
 
@@ -119,20 +156,30 @@ public class DemoSteps {
     assertNull(confirmedAt());
   }
 
+  @Then("дитини в ньому ще немає — її створюють батьки")
+  public void noChildYet() {
+    assertEquals(0, db.queryForObject("SELECT count(*) FROM wk_children WHERE parent_id = ?", Integer.class, parent));
+  }
+
+  @Given("демо-батьки створили дитину {string}")
+  public void parentsMadeAChild(String name) throws Exception {
+    String id = "demo_kid_" + parent;
+    world().send("PUT", Routes.STATE, Map.of(Fields.STATE, Map.of(Fields.ACTIVE_CHILD_ID, id, Fields.CHILDREN, List.of(Map.of(Fields.ID, id, Fields.PROFILE, Map.of(Fields.NAME, name))))), answer.get(Fields.TOKEN).asText());
+    assertEquals(200, world.status);
+  }
+
   @Then("в ньому одна дитина на ім'я {string}")
   public void oneChild(String name) {
     assertEquals(List.of(name), db.queryForList("SELECT name FROM wk_children WHERE parent_id = ?", String.class, parent));
   }
 
-  @Then("відповідь дає сесію батьків і сесію дитини")
+  @Then("відповідь дає сесію батьків")
   public void sessions() {
     Auth.User grown = Auth.verify(answer.get(Fields.TOKEN).asText());
-    Auth.User child = Auth.verify(answer.get(Fields.CHILD_TOKEN).asText());
     assertNotNull(grown);
-    assertNotNull(child);
     assertEquals(parent, grown.id());
     assertNull(grown.childId());
-    assertEquals(answer.get(Fields.CHILD_ID).asText(), child.childId());
+    assertFalse(answer.has(Fields.CHILD_TOKEN));
   }
 
   @Given("є підтверджений акаунт батьків")
@@ -187,7 +234,8 @@ public class DemoSteps {
     List<JsonNode> got = world.to(parent);
     assertEquals(1, got.size(), got.toString());
     assertEquals(template, got.get(0).at("/template/id").asText());
-    assertTrue(got.get(0).at("/template/variables").toString().contains("/parent"), got.get(0).toString());
+    // The button opens the demo's parents' area itself, no sign-in page (`DemoService.resume`).
+    assertTrue(got.get(0).at("/template/variables/CABINET_URL").asText().contains(Routes.DEMO_RESUME + "?" + Fields.TOKEN + "=" + DemoTokens.sign(parent)), got.get(0).toString());
   }
 
   @Then("інших листів — залучення, звіту, новин — непідтверджена адреса не отримує")
@@ -214,6 +262,45 @@ public class DemoSteps {
   public void signsIn() throws Exception {
     answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email), null);
     assertEquals(200, world.status, answer.toString());
+  }
+
+  /**
+   * Auth0's one-time code by email (`?otp=1` of the parents' login): the ID token of the Passwordless connection — `sub`
+   * `email|…`, `email_verified` true — signs the demo's parents in and confirms that very account; no password.
+   */
+  @When("демо-батьки вводять код із пошти")
+  public void entersCode() throws Exception {
+    KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+    generator.initialize(2048);
+    KeyPair keys = generator.generateKeyPair();
+    auth0DomainBefore = Env.get(Vars.VITE_AUTH0_DOMAIN, null);
+    auth0ClientBefore = Env.get(Vars.VITE_AUTH0_CLIENT_ID, null);
+    auth0 = true;
+    Env.set(Vars.VITE_AUTH0_DOMAIN, TENANT);
+    Env.set(Vars.VITE_AUTH0_CLIENT_ID, CLIENT_ID);
+    RSAPublicKey key = (RSAPublicKey) keys.getPublic();
+    Auth0.useKeySource((domain) -> {
+      var jwks = Json.object();
+      jwks.putArray("keys").addObject().put("kty", "RSA").put("kid", KEY_ID).put("use", "sig").put("alg", "RS256")
+          .put("n", B64.encodeToString(unsigned(key.getModulus().toByteArray())))
+          .put("e", B64.encodeToString(unsigned(key.getPublicExponent().toByteArray())));
+      return jwks;
+    });
+    long now = Instant.now().getEpochSecond();
+    var claims = Json.object().put("iss", "https://" + TENANT + "/").put("aud", CLIENT_ID).put("sub", "email|" + UUID.randomUUID())
+        .put(Fields.EMAIL, email).put(Fields.EMAIL_VERIFIED, true).put("iat", now).put("exp", now + 300);
+    String signed = B64.encodeToString(("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"" + KEY_ID + "\"}").getBytes(StandardCharsets.UTF_8))
+        + "." + B64.encodeToString(Json.write(claims).getBytes(StandardCharsets.UTF_8));
+    Signature signer = Signature.getInstance("SHA256withRSA");
+    signer.initSign(keys.getPrivate());
+    signer.update(signed.getBytes(StandardCharsets.US_ASCII));
+    String idToken = signed + "." + B64.encodeToString(signer.sign());
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, idToken), null);
+    assertEquals(200, world.status, answer.toString());
+  }
+
+  private static byte[] unsigned(byte[] bytes) {
+    return bytes.length > 1 && bytes[0] == 0 ? Arrays.copyOfRange(bytes, 1, bytes.length) : bytes;
   }
 
   @Then("акаунт підтверджено і вхід рахується як реєстрація")
@@ -259,5 +346,50 @@ public class DemoSteps {
   @Then("акаунт лишається")
   public void stays() {
     assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM wk_parents WHERE id = ?", Integer.class, parent));
+  }
+
+  /** Where the letter's button led last (the redirect's `Location`). */
+  private String landed;
+
+  private String pressLetterButton() throws Exception {
+    HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + Routes.DEMO_RESUME + "?" + Fields.TOKEN + "=" + DemoTokens.sign(parent))).GET().build();
+    HttpResponse<Void> res = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding());
+    assertEquals(302, res.statusCode());
+    return res.headers().firstValue("Location").orElseThrow();
+  }
+
+  @When("батьки натискають кнопку листа «Ви почали демо»")
+  public void pressesLetterButton() throws Exception {
+    landed = pressLetterButton();
+  }
+
+  @Then("вони потрапляють у кабінет батьків уже з сесією свого демо-акаунта")
+  public void inTheCabinet() {
+    assertTrue(landed.contains("/parent#demo="), landed);
+    String[] sessions = landed.substring(landed.indexOf("#demo=") + "#demo=".length()).split("~");
+    Auth.User grown = Auth.verify(sessions[0]);
+    assertNotNull(grown);
+    assertEquals(parent, grown.id());
+    assertNull(grown.childId());
+    Auth.User child = Auth.verify(sessions[1]);
+    assertNotNull(child);
+    assertEquals(parent, child.id());
+  }
+
+  @Then("коли акаунт уже підтверджено, та сама кнопка веде на звичайний вхід з цією адресою")
+  public void confirmedGoesToSignIn() throws Exception {
+    db.update("UPDATE wk_parents SET confirmed_at = now() WHERE id = ?", parent);
+    landed = pressLetterButton();
+    assertFalse(landed.contains("#demo="), landed);
+    assertTrue(landed.contains("/parent-login?" + Fields.EMAIL + "="), landed);
+    assertEquals(email, URLDecoder.decode(landed.substring(landed.indexOf('=') + 1), StandardCharsets.UTF_8));
+  }
+
+  @Then("в листі сказано, що обрано демо, і перелічено, що додає платний план «Сімейний»")
+  public void letterSays() {
+    JsonNode letter = world.to(parent).get(0);
+    assertTrue(letter.get("subject").asText().contains("демо"), letter.toString());
+    String text = messages.text(MailText.DEMO_TEXT.getKey(), Lang.UK, "");
+    assertTrue(text.contains("демо") && text.contains("«Сімейний»"), text);
   }
 }
