@@ -26,3 +26,32 @@
 - Ціна «за день», «оберуть 78 % батьків», рейтинги, «50 000 батьків» з посібника — немає справжніх даних; вигадані цифри не пишемо.
 - «Поки ви відпочиваєте» — суперечить правилу реклами (навчання, а не «займіть дитину»).
 - Декой-тариф на 6 місяців, упорядкування від дорожчого — зміна каталогу Stripe, окреме рішення власника (скіл `stripe-changes`).
+
+---
+
+# 2026-12-05 (вечір) — `[PK] SPEC_Website_TwoStep_Demo_And_Cognitive_Funnels_v1`
+
+Реалізовано частково; решту перекрито вже зробленим або відкладено (власник погодив план 2026-12-05: «Так.»).
+
+## Розкладання
+- §1–2 сайт: Two-Step CTA, перший екран, скорочення тексту, зірка → `website/` (коміт `ee7bc97`), `docs/architecture/website-code-implementation/site-structure.md`, `docs/architecture/demo-access.md`, TC-LAND-001/002/006, TC-DEMO-001.
+- §3 API (`wk_demo_sessions`, cookie `pk_demo`, `GET/PUT /api/demo/state`) — **перекрито** `docs/architecture/demo-access.md`: демо — звичайний непідтверджений `wk_parents` (`confirmed_at`), сесії — JWT у фрагменті адреси; окремої таблиці й стану не треба (коміт `9a3d246`).
+- §4 наука → `wonderkids-marketing-handoff/.claude/skills/ux-research-analysis/science.md` (усе вже було; додано «мідріаз», а «понад 80 % фіксацій» позначено як без джерела).
+- §5 рушій, акаунти, сценарії, персона → наявний модуль UX-досліджень у handoff: новий `tools/ux-research/login-state.mjs` + `audit-accounts.env.example`, розділ «Ролі з акаунтом» у `ux-research-persona-walk`, рядок у `docs/ux-research/technical.md`. Сценарії й персона — наявні кроки `ux-research-persona` / сценарії майстра.
+- §6.1 зовнішні скіли: поставлено `frontend-design` (anthropics/skills) і `ui-ux-pro-max` (nextlevelbuilder) у `WonderKids/.agents/skills/` після прочитання; `page-cro`, `signup-flow-cro`, `paywall-upgrade-cro` не ставились — дублюють `cro`, `signup`, `paywalls`.
+- §6.2–6.3 скіли `cognitive-ui-audit` / `sales-funnel-architect` → не окремими скілами: аудит — це наявний `ux-research-analysis`, воронки — новий `wonderkids-marketing-handoff/.claude/skills/ux-research-funnels` (`FUNNELS_PLAN.md`, CR1–CR4 зі справжніми подіями GA4 і пікселя).
+- §7 перший прогін і звіти — відкладено → `docs/future/architecture/cognitive-audit-first-run.md` (потрібні акаунти власника).
+
+## Відхилення від документа
+- «Як почати» (3 кроки) не повернуто — власник прибрав його 2026-12-05.
+- «16 ігор у Basic» і «Без реєстрації» не взято (кількість ігор не з каталогу; правило «ніколи не казати "без реєстрації"»).
+- `scripts/audit-capture.mjs` не створено: знімки й прохід уже робить `tools/ux-research/` у handoff; додано лише вхід під роллю.
+
+## Перевірки
+- `node --check login-state.mjs` ✅; справжній вхід не перевірено — акаунтів ще нема.
+- `ui-ux-pro-max` `search.py` запускається (Python без залежностей, мережі не використовує, крім посилань на Google Fonts у прев'ю).
+
+## Оновлена документація
+- handoff: `docs/ux-research/technical.md`, `ux-research-persona-walk/SKILL.md`, `ux-research-analysis/science.md`, новий `ux-research-funnels/SKILL.md`.
+- корінь: `.claude/skills/README.md` (рядок про `frontend-design`, `ui-ux-pro-max`).
+- `docs/future/architecture/cognitive-audit-first-run.md`.
