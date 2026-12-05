@@ -51,6 +51,10 @@
         document.querySelector('link[rel="icon"]').href = '%BASE_URL%parents-favicon.svg';
       }
     </script>
+    <script>
+      // A demo handed over by the site (`#demo=`, read later by adoptDemoHandoff): the boot screen arrives animated.
+      if (location.hash.indexOf('#demo=') === 0) document.documentElement.classList.add('demo-arrive');
+    </script>
     <style>
       /* Shown until the app boots: the same night sky and Solar System the app
          shows while it loads the save (components/ui/SpaceLoader), so there is
@@ -120,6 +124,32 @@
         border-radius: 50%;
         background: var(--c);
         box-shadow: inset calc(var(--s) * -0.16) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(0, 0, 0, 0.5);
+      }
+      /* Arriving from the site's demo window (its stars left this same sky, website/src/scripts/starburst.ts):
+         the stars come out and the Solar System rises out of the dark. */
+      html.demo-arrive #boot::before {
+        animation: boot-stars 1.1s ease-out both;
+      }
+      html.demo-arrive #boot i {
+        animation: boot-arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+      }
+      @keyframes boot-stars {
+        from {
+          opacity: 0;
+          transform: scale(1.15);
+        }
+      }
+      @keyframes boot-arrive {
+        from {
+          opacity: 0;
+          transform: scale(0.55) rotate(-25deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html.demo-arrive #boot::before,
+        html.demo-arrive #boot i {
+          animation: none;
+        }
       }
       @keyframes boot-turn {
         to {

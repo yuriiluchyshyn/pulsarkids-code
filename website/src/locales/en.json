@@ -446,7 +446,6 @@
   "demo": {
     "title": "Let’s start the game",
     "email": "Parent’s email",
-    "placeholder": "Your email",
     "start": "Open the game",
     "starting": "Opening…",
     "consentBefore": "By pressing, you agree to the ",

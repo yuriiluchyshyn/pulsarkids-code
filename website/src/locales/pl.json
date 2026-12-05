@@ -462,7 +462,6 @@
   "demo": {
     "title": "Zaczynamy grę",
     "email": "E-mail rodzica",
-    "placeholder": "Twój e-mail",
     "start": "Otwórz grę",
     "starting": "Otwieramy…",
     "consentBefore": "Naciskając, akceptujesz ",

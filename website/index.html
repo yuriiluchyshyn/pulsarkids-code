@@ -149,13 +149,13 @@
           <details class="menu">
             <summary class="menu-btn" aria-label="{{header.menu}}"><span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span></summary>
             <div class="menu-panel">
-              <a class="menu-item" href="#about">{{nav.about}}</a>
-              <a class="menu-item" href="#games">{{nav.games}}</a>
-              <a class="menu-item" href="#parents">{{nav.parents}}</a>
-              <a class="menu-item" href="/{{@home}}pricing/" data-pricing-link hidden>{{nav.pricing}}</a>
+              <a class="menu-item" href="#about"><span class="menu-icon">{{@featGoals}}</span>{{nav.about}}</a>
+              <a class="menu-item" href="#games"><span class="menu-icon">{{@featPlay}}</span>{{nav.games}}</a>
+              <a class="menu-item" href="#parents"><span class="menu-icon">{{@featChildren}}</span>{{nav.parents}}</a>
+              <a class="menu-item" href="/{{@home}}pricing/" data-pricing-link hidden><span class="menu-icon">{{@featCoin}}</span>{{nav.pricing}}</a>
               <hr />
-              <a class="menu-item" href="/{{@home}}worksheets/"><span class="emoji" aria-hidden="true">🖨</span> {{header.printables}}</a>
-              <a class="menu-item" href="/{{@home}}faq/"><span class="emoji" aria-hidden="true">💬</span> {{faqPage.link}}</a>
+              <a class="menu-item" href="/{{@home}}worksheets/"><span class="menu-icon">{{@featPrinter}}</span>{{header.printables}}</a>
+              <a class="menu-item" href="/{{@home}}faq/"><span class="menu-icon">{{@featSpeech}}</span>{{faqPage.link}}</a>
               <p class="menu-head">{{lang.label}}</p>
               <ul class="menu-langs">
                 {{@langLinks}}
@@ -179,20 +179,9 @@
             <img class="hero-phone side right" src="/clips/{{@lang}}/oceans.jpg" alt="" width="520" height="960" decoding="async" />
             <img class="hero-phone main" src="/clips/{{@lang}}/balance.jpg" alt="" width="520" height="960" decoding="async" fetchpriority="high" />
           </div>
-          <!-- Two steps (src/scripts/demo.ts): the one warm button first; pressed, it turns into one email field in its place.
-               Without the script it leads to the parents' sign-up. -->
-          <div class="try" data-demo-inline>
+          <!-- The one warm button (src/scripts/demo.ts): pressed, it opens the email window; without the script it leads to the parents' sign-up. -->
+          <div class="try">
             <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-demo-start data-cue-target href="__PARENTS_URL__/parent-login">{{hero.demo}} <span aria-hidden="true">→</span></a>
-            <form class="demo-inline" name="demo" method="post" novalidate hidden>
-              <label class="visually-hidden" for="demo-inline-email">{{demo.email}}</label>
-              <div class="demo-inline-row">
-                <input id="demo-inline-email" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="{{demo.placeholder}}" />
-                <button class="btn btn-try" type="submit" data-demo-submit>{{hero.demo}} <span aria-hidden="true">→</span></button>
-              </div>
-              <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
-              <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
-              <p class="demo-consent">{{demo.inlineNote}} {{demo.consentBefore}}<a href="/{{@home}}terms/" target="_blank" rel="noopener">{{demo.consentTerms}}</a>{{demo.consentAnd}}<a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{demo.consentPrivacy}}</a>{{demo.consentAfter}}</p>
-            </form>
             <ul class="try-notes">
               <li>{{hero.freeCard}}</li>
               <li>{{hero.freeGame}}</li>
@@ -456,11 +445,11 @@
         <button class="sheet-gate-close" type="button" data-demo-close aria-label="{{demo.close}}">✕</button>
         <h2 id="demo-title">{{demo.title}}</h2>
         <label class="visually-hidden" for="demo-email">{{demo.email}}</label>
-        <input id="demo-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="{{demo.email}}" />
+        <input id="demo-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="{{demo.email}}" />
         <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
         <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
         <button class="btn btn-try" type="submit" data-demo-submit>{{demo.start}}</button>
-        <p class="demo-consent">{{demo.consentBefore}}<a href="/{{@home}}terms/" target="_blank" rel="noopener">{{demo.consentTerms}}</a>{{demo.consentAnd}}<a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{demo.consentPrivacy}}</a>{{demo.consentAfter}}</p>
+        <p class="demo-consent">{{demo.inlineNote}} {{demo.consentBefore}}<a href="/{{@home}}terms/" target="_blank" rel="noopener">{{demo.consentTerms}}</a>{{demo.consentAnd}}<a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{demo.consentPrivacy}}</a>{{demo.consentAfter}}</p>
       </form>
     </dialog>
 

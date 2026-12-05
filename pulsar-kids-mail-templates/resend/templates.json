@@ -74,7 +74,7 @@
   {
     "name": "demo-started",
     "about": "The one letter of a demo begun on the site with the address alone (mail/service/DemoLetter)",
-    "subject": { "uk": "Демо Pulsar Kids відкрите", "en": "Your Pulsar Kids demo is open", "pl": "Demo Pulsar Kids jest otwarte" },
+    "subject": { "uk": "Ви обрали демо Pulsar Kids", "en": "You chose the Pulsar Kids demo", "pl": "Wybrali Państwo demo Pulsar Kids" },
     "variables": ["CABINET_URL"]
   },
   {

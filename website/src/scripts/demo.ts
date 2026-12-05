@@ -1,10 +1,10 @@
 /**
  * The demo by a parent's email (`docs/specs/features/email-demo-access.feature`, `docs/architecture/demo-access.md`).
  *
- * Two steps: the first screen shows one button, «Спробувати демо →» (`[data-demo-inline]`); pressed, it turns in its
- * place into one email field with the line of trust and consent. The other ways in — the button at the end of the main
- * page (`a[data-demo-start]`) and a game page's «Грати в цю гру» (`a[data-trial]`, naming its game) — open the same
- * field in a window (`dialog[data-demo]`).
+ * Every way in — «Спробувати демо →» on the first screen and at the end of the main page (`a[data-demo-start]`), a game
+ * page's «Грати в цю гру» (`a[data-trial]`, naming its game) — opens one email window (`dialog[data-demo]`). Sent, the
+ * window breaks into stars (`starburst.ts`) while the API makes the account; ready, the stars streak away into the
+ * game's night sky and the game opens on that same sky. A refusal gathers the stars back into the window, which says why.
  *
  * `POST /api/demo/start` makes an account to be confirmed later, with a demo child, and its two sessions go to the game
  * in the fragment (`#demo=<parents'>~<child's>`, read by the game's `adoptDemoHandoff`): the hub opens at once, or the
@@ -15,12 +15,13 @@
 import { DEMO_HANDOFF, DEMO_HANDOFF_SPLIT, GAME_PARAM, LANG_PARAM, LOGIN_HINT_PARAM, SIGNUP_PARAM, gameOfId, sourceOfQuery } from '@pulsar/platform';
 import { readSource } from '@pulsar/platform/browser';
 import { localGameOrigin } from './portals.ts';
+import { burst } from './starburst.ts';
 import { siteApi } from './visitor.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** The API's address of the demo, beside the site's own (`/api/site`). */
 const START = '/api/demo/start';
-/** On the page while the email field is open: the falling star rests (`cue.ts`). */
+/** On the page while the email window is open: the falling star rests (`cue.ts`). */
 export const DEMO_OPEN = 'demo-open';
 
 interface Begun {
@@ -59,8 +60,28 @@ function parentsUrl(parents: string, email: string, confirm: boolean): string {
   return url.toString();
 }
 
-/** One email form — the window's or the first screen's: checks the address, starts the demo, says what went wrong. */
-function wireForm(form: HTMLFormElement, api: string, words: Words, game: () => string | null): { reset: () => void; focus: () => void } {
+/** Warms the game's page while the stars fly (the document only; the sessions go in the fragment later). */
+function prefetch(url: string): void {
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.href = url;
+  document.head.append(link);
+}
+
+const plainClick = (e: MouseEvent): boolean => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0);
+
+export function wireDemo(): void {
+  const box = document.querySelector<HTMLDialogElement>('dialog[data-demo]');
+  const site = siteApi('');
+  const form = box?.querySelector('form');
+  if (!box || !site || !form) return;
+  const words = box.dataset as Words;
+  const api = site.replace(/\/api\/site\/?$/, START);
+  /** The game the window was opened for (a game's page), or null — the hub. */
+  let game: string | null = null;
+  /** The stars of the last sending, until the page leaves or the window is back. */
+  let stars: ReturnType<typeof burst> | null = null;
+
   const input = form.querySelector<HTMLInputElement>('input[type="email"]');
   const error = form.querySelector<HTMLElement>('[data-demo-error]');
   const next = form.querySelector<HTMLAnchorElement>('[data-demo-next]');
@@ -86,9 +107,31 @@ function wireForm(form: HTMLFormElement, api: string, words: Words, game: () => 
     if (on) submit.textContent = words.starting ?? '';
     else submit.innerHTML = submitHtml;
   };
+  const open = (again: boolean): void => {
+    box.classList.toggle('demo-reformed', again);
+    box.showModal();
+    document.documentElement.classList.add(DEMO_OPEN);
+  };
+
+  box.querySelector('[data-demo-close]')?.addEventListener('click', () => box.close());
+  // A tap on the dark around the window closes it.
+  box.addEventListener('click', (e) => e.target === box && box.close());
+  box.addEventListener('close', () => {
+    // The window closes under the stars too: the falling star rests while they fly.
+    if (!stars) document.documentElement.classList.remove(DEMO_OPEN);
+  });
+  // Back from the game by the browser's «back» (the back/forward cache): the page as it was before the window.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted || !stars) return;
+    stars.dispose();
+    stars = null;
+    busy(false);
+    document.documentElement.classList.remove(DEMO_OPEN);
+  });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (stars) return;
     const email = input?.value.trim() ?? '';
     if (!EMAIL.test(email)) {
       say(words.invalid ?? '');
@@ -97,100 +140,59 @@ function wireForm(form: HTMLFormElement, api: string, words: Words, game: () => 
     }
     busy(true);
     say(null);
+    const target = gameUrl(words.play ?? '', game);
+    prefetch(target);
+    const flying = burst(box, words.starting ?? '');
+    stars = flying;
+    document.documentElement.classList.add(DEMO_OPEN);
     const source = sourceOfQuery(window.location.search) ?? readSource();
     const lang = document.documentElement.lang;
-    fetch(api, {
+    const begun = fetch(api, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept-Language': lang },
       body: JSON.stringify({ email, lang, ...(source ? { source } : {}) }),
-    })
-      .then(async (res) => {
-        const body = (await res.json().catch(() => ({}))) as Partial<Begun> & { error?: string; message?: string };
-        if (res.ok && body.token && body.childToken) {
-          window.location.assign(`${gameUrl(words.play ?? '', game())}${DEMO_HANDOFF}${body.token}${DEMO_HANDOFF_SPLIT}${body.childToken}`);
+    }).then(async (res) => ({ ok: res.ok, body: (await res.json().catch(() => ({}))) as Partial<Begun> & { error?: string; message?: string } }));
+
+    // The stars fly for their whole flight however fast the API answers; then they leave, or come back.
+    Promise.all([begun, flying.settled])
+      .then(async ([{ ok, body }]) => {
+        if (ok && body.token && body.childToken) {
+          await flying.warp();
+          window.location.assign(`${target}${DEMO_HANDOFF}${body.token}${DEMO_HANDOFF_SPLIT}${body.childToken}`);
           return;
         }
-        busy(false);
         const parents = words.parents ?? '';
         // The API's own words say what happened, in the page's language; the button leads on.
         if (body.error === 'account_exists') say(body.message ?? '', { href: parentsUrl(parents, email, false), text: words.signIn ?? '' });
         else if (body.error === 'demo_exists') say(body.message ?? '', { href: parentsUrl(parents, email, true), text: words.confirm ?? '' });
         else if (body.error === 'invalid_email') say(words.invalid ?? '');
         else say(body.message ?? words.failed ?? '');
+        await back(flying);
       })
-      .catch(() => {
-        busy(false);
+      .catch(async () => {
         say(words.failed ?? '');
+        await back(flying);
       });
   });
 
-  return {
-    reset: () => {
-      say(null);
-      busy(false);
-    },
-    focus: () => input?.focus(),
+  /** The stars gather into the window, which is there again with what went wrong. */
+  const back = async (flying: ReturnType<typeof burst>): Promise<void> => {
+    busy(false);
+    await flying.gather();
+    stars = null;
+    open(true);
   };
-}
 
-const plainClick = (e: MouseEvent): boolean => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0);
-
-export function wireDemo(): void {
-  const box = document.querySelector<HTMLDialogElement>('dialog[data-demo]');
-  const site = siteApi('');
-  if (!box || !site) return;
-  const words = box.dataset as Words;
-  const api = site.replace(/\/api\/site\/?$/, START);
-  /** The game the window was opened for (a game's page), or null — the hub. */
-  let game: string | null = null;
-
-  const boxForm = box.querySelector('form');
-  const windowed = boxForm ? wireForm(boxForm, api, words, () => game) : null;
-  box.querySelector('[data-demo-close]')?.addEventListener('click', () => box.close());
-  // A tap on the dark around the window closes it.
-  box.addEventListener('click', (e) => e.target === box && box.close());
-  box.addEventListener('close', () => document.documentElement.classList.remove(DEMO_OPEN));
-
-  // The first screen: the button gives its place to the field.
-  const inline = document.querySelector<HTMLElement>('[data-demo-inline]');
-  const inlineForm = inline?.querySelector<HTMLFormElement>('form.demo-inline');
-  const inlineButton = inline?.querySelector<HTMLAnchorElement>('a[data-demo-start]');
-  const inPlace = inlineForm ? wireForm(inlineForm, api, words, () => null) : null;
-  inlineButton?.addEventListener('click', (e) => {
-    if (!plainClick(e) || !inlineForm || !inPlace) return;
-    e.preventDefault();
-    // The button stays the same button: same height and size, it only slides aside to make room for the field.
-    const from = inlineButton.getBoundingClientRect();
-    inline?.classList.add('open');
-    inlineButton.hidden = true;
-    inlineForm.hidden = false;
-    document.documentElement.classList.add(DEMO_OPEN);
-    inPlace.reset();
-    inPlace.focus();
-    slideAside(inlineForm.querySelector<HTMLElement>('[data-demo-submit]'), from);
-  });
-
-  // The other ways in: the window.
+  // Every way in: the window.
   document.querySelectorAll<HTMLAnchorElement>('a[data-demo-start], a[data-trial]').forEach((link) => {
-    if (link === inlineButton) return;
     link.addEventListener('click', (e) => {
-      if (!plainClick(e) || !windowed) return;
+      if (!plainClick(e)) return;
       e.preventDefault();
       game = 'trial' in link.dataset ? new URL(link.href, window.location.href).searchParams.get(GAME_PARAM) : null;
-      windowed.reset();
-      box.showModal();
-      document.documentElement.classList.add(DEMO_OPEN);
-      windowed.focus();
+      say(null);
+      busy(false);
+      open(false);
+      input?.focus();
     });
   });
-}
-
-/** The field's button starts where the first button was and slides to its own place (FLIP: `transform` only). */
-function slideAside(button: HTMLElement | null, from: DOMRect): void {
-  if (!button || typeof button.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const to = button.getBoundingClientRect();
-  const dx = from.left - to.left;
-  const dy = from.top - to.top;
-  if (!dx && !dy) return;
-  button.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
 }

@@ -57,12 +57,12 @@
   right: 12px;
   z-index: 20;
   display: grid;
-  gap: 2px;
+  gap: 0;
   max-height: calc(100dvh - var(--bar-h) - var(--ticker-h, 0px) - 24px);
   overflow-y: auto;
-  padding: 8px;
+  padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 18px;
   background: #2a1263;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
   /* It unfolds from under ☰, its lines one after another; it folds back the same way (`.closing`, `scripts/disclosure.ts`). */
@@ -115,11 +115,34 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px;
+  min-height: 48px;
+  padding: 6px 12px;
   border-radius: 12px;
   color: var(--ink);
+  font-size: 1rem;
   font-weight: 700;
   text-decoration: none;
+}
+/* A drawn icon of the site (`@pulsar/ui/feature-icons`) in a soft round tile — never an emoji. */
+.menu-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(124, 108, 255, 0.16);
+  line-height: 0;
+}
+.menu-icon .icon-feature {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+@media (hover: hover) {
+  .menu-item:hover .menu-icon {
+    background: rgba(124, 108, 255, 0.3);
+  }
 }
 .menu-item:hover {
   color: var(--accent);
@@ -131,8 +154,8 @@
   display: none;
 }
 .menu-panel hr {
-  width: 100%;
-  margin: 4px 0;
+  width: calc(100% - 24px);
+  margin: 4px 12px;
   border: 0;
   border-top: 1px solid var(--line);
 }
