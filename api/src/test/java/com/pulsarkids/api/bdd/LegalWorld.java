@@ -42,6 +42,7 @@ final class LegalWorld {
     this.db = db;
     this.port = port;
     StubPerks.on = true;
+    StubPerks.trialDays = 7;
     StubPerks.TIERS.clear();
     // Only this scenario's families and letters: others left by earlier scenarios would be told too.
     db.update("DELETE FROM wk_mail_outbox");
@@ -63,6 +64,7 @@ final class LegalWorld {
 
   void close() {
     StubPerks.on = false;
+    StubPerks.trialDays = 7;
     StubPerks.TIERS.clear();
     resend.stop(0);
     before.forEach(Env::set);

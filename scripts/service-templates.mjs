@@ -4,7 +4,7 @@
 // mail-layout.mjs. Run after changing this file or the layout: node scripts/service-templates.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { C, OUT, button, card, h1, inCard, lines, manage, p, page, point, small } from './mail-layout.mjs';
+import { C, FONT, OUT, PAY, button, card, gallery, h1, inCard, lines, manage, p, page, payCard, payLine, point, small } from './mail-layout.mjs';
 
 const SUN = { edge: '#F59E0B', ground: '#FFFBEB' };
 const SEA = { edge: '#0E9F8E', ground: '#ECFDF8' };
@@ -15,22 +15,29 @@ const WORDS = {
     digest: { title: 'Тиждень у Pulsar Kids', talk: 'Ідея для розмови з дитиною', why: 'Ви отримуєте цей лист, бо в кабінеті батьків Pulsar Kids увімкнено щотижневі звіти.' },
     locked: { title: 'Ігри, які цікавлять вашу дитину', intro: 'За останні дні дитина кілька разів відкривала ігри, яких немає у вашому плані:', after: 'Які ігри й можливості є в кожному плані, видно в кабінеті батьків.', button: 'Переглянути плани', why: 'Ви отримуєте цей лист, бо в «Розсилці» увімкнено повідомлення про закриті ігри.' },
     demo: {
-      title: 'Ви обрали демо Pulsar Kids',
-      intro: 'Ви обрали демо Pulsar Kids. Гра вже відкрита: дитина може грати просто зараз.',
-      what: 'Що є в демо',
-      free: 'Безкоштовний план: 15 хвилин гри на день, один профіль дитини. Прогрес зберігається.',
-      adds: 'Ось що додає платний план «Сімейний»:',
+      title: 'Демо відкрито — усі ігри на 7 днів',
+      intro: 'Демо-доступ для <strong>{{{EMAIL}}}</strong> вже працює. На перші 7 днів відкриті всі ігри, а далі безкоштовно залишаться базові ігри (15 хв/день) — без картки і без пароля.',
+      open: 'Відкрити кабінет і&nbsp;гру&nbsp;→',
+      how: 'Як влаштовано ваше демо',
+      week: ['Дні 1–7:', 'відкриті всі ігри в усіх галактиках, 15 хв гри на день, прогрес дитини зберігається.'],
+      after: ['З 8-го дня:', 'безкоштовно залишаються базові ігри без обмеження по днях.'],
+      try: 'Спробуйте ці інтерактивні завдання вже сьогодні:',
+      tasks: {
+        shop: ['Збери суму в магазині', 'Покласти на тацю купюри й монети рівно на ціну — без решти.'],
+        mixer: ['Сформуй колір', 'Змішати фарби на палітрі й отримати потрібний колір.'],
+        mystery: ['Винаходи та історія', 'Розгадати загадку за підказками й знайти, про що вона.'],
+      },
+      taskAlt: 'Екран гри',
       points: [
-        ['time', 'Час гри задаєте ви', 'Скільки грати щодня, вирішуєте ви в кабінеті батьків, а не ліміт демо.'],
-        ['children', 'Для кожної дитини', 'Кілька дітей в одному акаунті, у кожної свій профіль і свій прогрес.'],
-        ['goals', 'Сімейні цілі', 'Домовтеся про справжню нагороду, наприклад спекти печиво разом, і дитина збиратиме на неї у грі.'],
-        ['steps', 'Початковий рівень', 'Дитина вже знає перші кроки? Оберіть у кожній грі сходинку, з якої їй почати.'],
-        ['calendar', 'П’ятничний звіт', 'Щоп’ятниці приходить лист про те, що дитина встигла за тиждень.'],
+        ['time', 'Комфортний час гри задаєте ви', 'Ви самі обираєте денний ліміт для кожної дитини, а пісочний годинник м’яко завершує гру без сліз.'],
+        ['children', 'До 3 дітей + сімейні цілі', 'У кожної дитини свій профіль, стартовий рівень, прогрес і справжні домашні нагороди за зібрані ключі.'],
+        ['calendar', 'П’ятничний звіт прогресу та всі ігри завжди', 'Щоп’ятниці на пошту приходить детальний підсумок: що дитина засвоїла, а що варто повторити.'],
       ],
-      plans: 'Плани й ціни для вашої країни видно в кабінеті батьків. Перед оплатою ми попросимо підтвердити пошту, і прогрес дитини залишиться з нею.',
-      button: 'Перейти в кабінет батьків',
-      stays: 'Безкоштовний план лишається з вами: грати можна вже зараз.',
-      foot: 'Це були не ви? Просто проігноруйте лист — без підтвердження акаунт видалиться за 30 днів.',
+      plan: 'План «Сімейний» Pulsar Kids',
+      planText: 'Збережіть повний доступ до всіх ігор і налаштувань контролю часу після демо-тижня. Перед оплатою підтвердимо пошту 6-значним кодом — увесь прогрес дитини залишиться з нею. Скасувати можна в 2 кліки.',
+      stays: 'Безкоштовний базовий набір ігор лишається з вами без оплати.',
+      team: 'Команда Pulsar Kids',
+      foot: 'Це були не ви? Просто проігноруйте лист — без підтвердження акаунт видалиться автоматично за 30 днів без активності.',
     },
     manage: 'Керувати листами або відписатися',
     account: 'Це повідомлення про ваш акаунт; воно надходить незалежно від увімкнених розсилок.',
@@ -43,22 +50,29 @@ const WORDS = {
     digest: { title: 'A week in Pulsar Kids', talk: 'Something to talk about', why: 'You are receiving this email because weekly reports are switched on in the Pulsar Kids parents’ area.' },
     locked: { title: 'Games your child is interested in', intro: 'Over the last days your child has opened games that are not in your plan several times:', after: 'The parents’ area shows which games and features each plan has.', button: 'See the plans', why: 'You get this email because notices about locked games are on in “Emails”.' },
     demo: {
-      title: 'You chose the Pulsar Kids demo',
-      intro: 'You chose the Pulsar Kids demo. The game is already open: your child can play right now.',
-      what: 'What the demo has',
-      free: 'The free plan: 15 minutes of play a day, one child profile. Progress is saved.',
-      adds: 'Here is what the paid Family plan adds:',
+      title: 'Your demo is open — every game for 7 days',
+      intro: 'Demo access for <strong>{{{EMAIL}}}</strong> already works. For the first 7 days every game is open, and after that the basic games stay free (15 min a day) — no card and no password.',
+      open: 'Open the parents’ area and the&nbsp;game&nbsp;→',
+      how: 'How your demo works',
+      week: ['Days 1–7:', 'every game in every galaxy is open, 15 minutes of play a day, your child’s progress is saved.'],
+      after: ['From day 8:', 'the basic games stay free, with no limit on the number of days.'],
+      try: 'Try these interactive tasks today:',
+      tasks: {
+        shop: ['Pay the exact sum in the shop', 'Put notes and coins on the tray to match the price exactly — no change.'],
+        mixer: ['Mix the colour', 'Mix paints on the palette to get the colour asked for.'],
+        mystery: ['Inventions and history', 'Solve a riddle from its clues and find what it is about.'],
+      },
+      taskAlt: 'A screen of the game',
       points: [
-        ['time', 'You set the play time', 'How long to play each day is up to you in the parents’ area, not the demo’s limit.'],
-        ['children', 'For every child', 'Several children in one account, each with their own profile and progress.'],
-        ['goals', 'Family goals', 'Agree on a real-life reward, such as baking cookies together, and your child collects towards it in the game.'],
-        ['steps', 'The starting level', 'Your child already knows the first steps? Choose in each game the step to start from.'],
-        ['calendar', 'The Friday report', 'Every Friday a letter tells what your child did that week.'],
+        ['time', 'You set a comfortable play time', 'You choose the daily limit for each child, and the hourglass ends the game gently, with no tears.'],
+        ['children', 'Up to 3 children + family goals', 'Each child has their own profile, starting level, progress and real home rewards for the keys they collect.'],
+        ['calendar', 'The Friday progress report and every game, always', 'Every Friday a detailed summary comes by email: what your child has learnt and what is worth repeating.'],
       ],
-      plans: 'The plans and prices for your country are in the parents’ area. Before paying we will ask you to confirm your email, and your child’s progress stays with it.',
-      button: 'Go to the parents’ area',
-      stays: 'The free plan stays with you: your child can play right now.',
-      foot: 'Wasn’t you? Just ignore this email — without confirmation the account is deleted in 30 days.',
+      plan: 'The Pulsar Kids Family plan',
+      planText: 'Keep full access to every game and to the play-time settings after the demo week. Before paying we confirm your email with a 6-digit code — all your child’s progress stays with it. You can cancel in 2 clicks.',
+      stays: 'The free set of basic games stays with you, no payment needed.',
+      team: 'The Pulsar Kids team',
+      foot: 'Wasn’t you? Just ignore this email — without confirmation the account is deleted automatically after 30 days of no activity.',
     },
     manage: 'Manage emails or unsubscribe',
     account: 'This is a message about your account, sent whatever mailings are switched on.',
@@ -71,22 +85,29 @@ const WORDS = {
     digest: { title: 'Tydzień w Pulsar Kids', talk: 'Pomysł na rozmowę z dzieckiem', why: 'Otrzymujesz tę wiadomość, ponieważ w panelu rodzica Pulsar Kids włączone są cotygodniowe raporty.' },
     locked: { title: 'Gry, które interesują Twoje dziecko', intro: 'W ostatnich dniach dziecko kilka razy otwierało gry, których nie ma w Twoim planie:', after: 'W panelu rodzica widać, jakie gry i możliwości ma każdy plan.', button: 'Zobacz plany', why: 'Otrzymujesz tę wiadomość, bo w powiadomieniach włączone są wiadomości o zamkniętych grach.' },
     demo: {
-      title: 'Wybrali Państwo demo Pulsar Kids',
-      intro: 'Państwo wybrali demo Pulsar Kids. Gra jest już otwarta: dziecko może grać od razu.',
-      what: 'Co jest w demo',
-      free: 'Darmowy plan: 15 minut gry dziennie, jeden profil dziecka. Postępy są zapisywane.',
-      adds: 'Oto co daje płatny plan Rodzinny:',
+      title: 'Demo otwarte — wszystkie gry przez 7 dni',
+      intro: 'Dostęp demo dla <strong>{{{EMAIL}}}</strong> już działa. Przez pierwsze 7 dni otwarte są wszystkie gry, a potem za darmo zostaną gry podstawowe (15 min dziennie) — bez karty i bez hasła.',
+      open: 'Otwórz panel rodzica i&nbsp;grę&nbsp;→',
+      how: 'Jak działa Państwa demo',
+      week: ['Dni 1–7:', 'otwarte są wszystkie gry we wszystkich galaktykach, 15 minut gry dziennie, postępy dziecka są zapisywane.'],
+      after: ['Od 8. dnia:', 'za darmo zostają gry podstawowe, bez limitu dni.'],
+      try: 'Wypróbujcie te interaktywne zadania już dziś:',
+      tasks: {
+        shop: ['Odlicz kwotę w sklepie', 'Położyć na tacy banknoty i monety dokładnie na cenę — bez reszty.'],
+        mixer: ['Wymieszaj kolor', 'Zmieszać farby na palecie, aby uzyskać potrzebny kolor.'],
+        mystery: ['Wynalazki i historia', 'Rozwiązać zagadkę z podpowiedzi i odkryć, o czym jest.'],
+      },
+      taskAlt: 'Ekran gry',
       points: [
-        ['time', 'Czas gry ustalają Państwo', 'Ile grać każdego dnia, decydują Państwo w panelu rodzica, a nie limit demo.'],
-        ['children', 'Dla każdego dziecka', 'Kilkoro dzieci na jednym koncie, każde z własnym profilem i postępami.'],
-        ['goals', 'Rodzinne cele', 'Umówcie się na prawdziwą nagrodę, na przykład wspólne pieczenie ciastek, a dziecko będzie na nią zbierać w grze.'],
-        ['steps', 'Poziom początkowy', 'Dziecko zna już pierwsze kroki? W każdej grze można wybrać stopień, od którego zacznie.'],
-        ['calendar', 'Piątkowy raport', 'W każdy piątek przychodzi list o tym, co dziecko zrobiło w tym tygodniu.'],
+        ['time', 'Wygodny czas gry ustalają Państwo', 'Sami wybierają Państwo dzienny limit dla każdego dziecka, a klepsydra łagodnie kończy grę, bez łez.'],
+        ['children', 'Do 3 dzieci + rodzinne cele', 'Każde dziecko ma własny profil, poziom początkowy, postępy i prawdziwe domowe nagrody za zebrane klucze.'],
+        ['calendar', 'Piątkowy raport postępów i wszystkie gry zawsze', 'W każdy piątek na e-mail przychodzi szczegółowe podsumowanie: czego dziecko się nauczyło, a co warto powtórzyć.'],
       ],
-      plans: 'Plany i ceny dla Państwa kraju są w panelu rodzica. Przed płatnością poprosimy o potwierdzenie adresu e-mail, a postępy dziecka zostaną przy nim.',
-      button: 'Przejdź do panelu rodzica',
-      stays: 'Plan Darmowy zostaje z Państwem: grać można już teraz.',
-      foot: 'To nie Państwo? Wystarczy zignorować tę wiadomość — bez potwierdzenia konto zostanie usunięte za 30 dni.',
+      plan: 'Plan Rodzinny Pulsar Kids',
+      planText: 'Zachowajcie pełny dostęp do wszystkich gier i ustawień czasu gry po tygodniu demo. Przed płatnością potwierdzimy adres e-mail 6-cyfrowym kodem — wszystkie postępy dziecka zostaną przy nim. Anulować można w 2 kliknięciach.',
+      stays: 'Darmowy zestaw gier podstawowych zostaje z Państwem bez płatności.',
+      team: 'Zespół Pulsar Kids',
+      foot: 'To nie Państwo? Wystarczy zignorować tę wiadomość — bez potwierdzenia konto zostanie usunięte automatycznie po 30 dniach bez aktywności.',
     },
     manage: 'Zarządzaj wiadomościami lub wypisz się',
     account: 'To wiadomość o Państwa koncie; wysyłamy ją niezależnie od włączonych powiadomień.',
@@ -102,9 +123,24 @@ const LETTERS = {
     foot: manage(w.digest.why, w.manage),
   }),
   'locked-games': (w) => ({ body: [h1(w.locked.title), p(w.locked.intro), card('', inCard('{{{GAMES}}}')), p(w.locked.after), button('PLANS_URL', w.locked.button)], foot: manage(w.locked.why, w.manage) }),
-  // The demo: what the free plan gives now, then what the paid one adds (the Family plan's points of the engagement letters, no numbers that differ by country).
-  'demo-started': ({ demo: d }) => ({
-    body: [h1(d.title), p(d.intro), card(d.what, inCard(d.free)), p(`<strong>${d.adds}</strong>`, ' margin-bottom:12px;'), ...d.points.map(([icon, title, text]) => point(icon, title, text)), p(d.plans, ' margin-top:16px;'), button('CABINET_URL', d.button), small(d.stays)],
+  // The demo: the way in first, how the demo goes (every game for a week, then the free plan's), three tasks, Family with its own button.
+  // Family's badge and button are variables: its free days come from Stripe (none — no word of a trial).
+  'demo-started': ({ demo: d }, lang) => ({
+    body: [
+      h1(d.title),
+      p(d.intro),
+      button('CABINET_URL', d.open),
+      card(d.how, inCard(`<strong>${d.week[0]}</strong> ${d.week[1]}\n<strong>${d.after[0]}</strong> ${d.after[1]}`)),
+      p(`<strong>${d.try}</strong>`, ' margin:8px 0 12px 0;'),
+      gallery(Object.entries(d.tasks).map(([name, [title, text]]) => ({ title, text, picture: `${name}-${lang}`, alt: `${d.taskAlt}: ${title}` })), 'CABINET_URL'),
+      ...d.points.map(([icon, title, text]) => point(icon, title, text)),
+      payCard(`<p style="margin:0 0 10px 0;"><span style="display:inline-block; background-color:${PAY.pill}; color:${PAY.onGold}; font-family:${FONT}; font-size:13px; font-weight:800; line-height:1.3; padding:4px 12px; border-radius:999px;">{{{TRIAL_BADGE}}}</span></p>
+<p style="margin:0 0 6px 0; font-family:${FONT}; font-size:19px; font-weight:800; line-height:1.3; color:${PAY.ink};">${d.plan}</p>
+${payLine(d.planText)}
+${button('UPGRADE_URL', '{{{UPGRADE_BUTTON}}}&nbsp;→', '14px 0 0 0')}`),
+      small(d.stays),
+      p(d.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`),
+    ],
     foot: d.foot,
   }),
   inactive: (w) => ({ body: [h1('{{{TITLE}}}'), lines('BODY'), card('', inCard('{{{KEEP}}}')), button('CABINET_URL', w.open)], foot: w.account }),
@@ -114,7 +150,7 @@ const LETTERS = {
 
 for (const [name, letter] of Object.entries(LETTERS)) {
   for (const [lang, w] of Object.entries(WORDS)) {
-    const { body, foot } = letter(w);
+    const { body, foot } = letter(w, lang);
     fs.writeFileSync(path.join(OUT, `${name}.${lang}.html`), page(lang, body, foot));
   }
 }

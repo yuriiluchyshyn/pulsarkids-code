@@ -1,20 +1,8 @@
 /* ---- the journey button (`.journey`, src/scripts/journey.ts) ---- */
-/* Always at the bottom of the screen, in its middle: the next stop of the page. Its colours are two registered
-   properties, so a change of stop blends them instead of jumping; the words and icons cross-fade in place and the
-   pill eases to the width of the new words. */
-@property --j1 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #a79bff;
-}
-@property --j2 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #35d6e8;
-}
+/* A quiet see-through pill at the bottom of the screen, in its middle: what comes next on the page. No fill and no glow,
+   so the warm demo button stays the only bright one; the words cross-fade in place and the pill eases to their width,
+   the arrow breathes downwards (upwards on the way back to the start). */
 .journey {
-  --j1: #a79bff;
-  --j2: #35d6e8;
   position: fixed;
   z-index: 40;
   bottom: calc(14px + env(safe-area-inset-bottom));
@@ -22,27 +10,27 @@
   translate: -50% 0;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 18px 6px 6px;
-  border: 1.5px solid color-mix(in srgb, var(--j1) 60%, transparent);
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
   border-radius: 999px;
-  background: rgba(36, 16, 84, 0.86);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.45),
-    0 0 22px color-mix(in srgb, var(--j2) 35%, transparent);
-  color: var(--ink);
+  background: rgba(30, 10, 69, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.78);
   font-weight: 600;
+  font-size: 0.95rem;
   text-decoration: none;
   transition:
-    --j1 0.6s ease,
-    --j2 0.6s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
     scale 0.2s ease;
 }
 @media (hover: hover) {
   .journey:hover {
-    scale: 1.04;
+    color: var(--ink);
+    border-color: rgba(255, 255, 255, 0.6);
   }
 }
 .journey:active {
@@ -52,55 +40,20 @@
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-.journey[data-stop='play'] {
-  --j1: #f472b6;
-  --j2: #a855f7;
-}
-.journey[data-stop='games'] {
-  --j1: #35d6e8;
-  --j2: #34d399;
-}
-.journey[data-stop='parents'] {
-  --j1: #fb923c;
-  --j2: #f472b6;
-}
-.journey[data-stop='faq'] {
-  --j1: #a78bfa;
-  --j2: #60a5fa;
-}
-.journey[data-stop='final'] {
-  --j1: #fbbf24;
-  --j2: #f97316;
-}
-.journey[data-stop='top'] {
-  --j1: #35d6e8;
-  --j2: #a79bff;
-}
-.journey-icon {
-  position: relative;
+.journey-arrow {
   flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--j1), var(--j2));
+  width: 18px;
+  height: 18px;
+  animation: journey-breathe 1.8s ease-in-out infinite;
+  transition: rotate 0.4s ease;
 }
-.journey-icon svg {
-  position: absolute;
-  inset: 8px;
-  width: 22px;
-  height: 22px;
-  opacity: 0;
-  scale: 0.4;
-  rotate: -90deg;
-  transition:
-    opacity 0.35s ease,
-    scale 0.45s cubic-bezier(0.3, 1.4, 0.5, 1),
-    rotate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+.journey[data-stop='top'] .journey-arrow {
+  rotate: 180deg;
 }
-.journey-icon svg.on {
-  opacity: 1;
-  scale: 1;
-  rotate: 0deg;
+@keyframes journey-breathe {
+  50% {
+    translate: 0 3px;
+  }
 }
 /* All the words stand in one cell; the script sets the cell's width to the shown words. */
 .journey-text {
@@ -125,71 +78,13 @@
 .journey-text span.off {
   translate: 0 -0.7em;
 }
-/* A wide screen: once the page moves, the button flies up into the bar — into the free space between the logo and
-   the sections' links (`--dock-x`, set by the script) — and grows a touch smaller there; back at the very top it flies
-   down again. It is placed from the top in both states, so the flight is one smooth move. */
-@media (min-width: 960px) {
-  .journey {
-    bottom: auto;
-    top: calc(100% - 14px);
-    translate: -50% -100%;
-    transition:
-      --j1 0.6s ease,
-      --j2 0.6s ease,
-      scale 0.2s ease,
-      top 0.6s cubic-bezier(0.5, 0, 0.2, 1),
-      left 0.6s cubic-bezier(0.5, 0, 0.2, 1),
-      translate 0.6s cubic-bezier(0.5, 0, 0.2, 1),
-      padding 0.4s ease,
-      box-shadow 0.4s ease,
-      font-size 0.4s ease;
-  }
-  .journey.docked {
-    top: calc(var(--ticker-h, 0px) + var(--bar-h) / 2);
-    left: var(--dock-x, 50%);
-    translate: -50% -50%;
-    padding: 3px 14px 3px 3px;
-    font-size: 0.95rem;
-    box-shadow: 0 0 16px color-mix(in srgb, var(--j2) 30%, transparent);
-  }
-  .journey-icon {
-    transition:
-      width 0.4s ease,
-      height 0.4s ease;
-  }
-  .journey.docked .journey-icon {
-    width: 32px;
-    height: 32px;
-  }
-  .journey.docked .journey-icon svg {
-    inset: 6px;
-    width: 20px;
-    height: 20px;
-  }
-}
-@media (max-width: 519px) {
-  .journey {
-    gap: 8px;
-    padding-right: 14px;
-    font-size: 0.95rem;
-  }
-  .journey-icon {
-    width: 34px;
-    height: 34px;
-  }
-  .journey-icon svg {
-    inset: 7px;
-    width: 20px;
-    height: 20px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .journey,
-  .journey-icon,
-  .journey-icon svg,
+  .journey-arrow,
   .journey-text,
   .journey-text span {
     transition: none;
+    animation: none;
   }
 }
 @media print {

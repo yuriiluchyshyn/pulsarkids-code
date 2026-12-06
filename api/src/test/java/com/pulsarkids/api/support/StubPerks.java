@@ -18,6 +18,8 @@ import org.springframework.context.annotation.Primary;
 public class StubPerks {
   public static boolean on;
   public static boolean campaign;
+  /** Family's free days the stand-in's plans have. */
+  public static int trialDays = 7;
   public static final Map<BillingPeriod, EngagementPerks.Code> CODES = new EnumMap<>(BillingPeriod.class);
   public static final Map<Integer, PlanTier> TIERS = new HashMap<>();
 
@@ -66,7 +68,7 @@ public class StubPerks {
 
       @Override
       public Facts facts(Lang lang, String country) {
-        return on ? new Facts(15, 28, 42, 3, 7) : real.facts(lang, country);
+        return on ? new Facts(15, 28, 42, 3, trialDays) : real.facts(lang, country);
       }
     };
   }

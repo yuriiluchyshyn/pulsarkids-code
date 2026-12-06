@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The «Ви почали демо» letter's button → GET /api/demo/resume?token=… (`DemoService.resume`): a redirect into the demo's
+ * The «Ви почали демо» letter's buttons → GET /api/demo/resume?token=…[&next=family] (`DemoService.resume`): a redirect into the demo's
  * parents' area, signed in — or to the sign-in once the account is confirmed. Nothing to read, only where to go.
  */
 @RestController
@@ -27,7 +27,7 @@ public class DemoResumeController {
   private final DemoService demos;
 
   @GetMapping
-  public ResponseEntity<Void> resume(@RequestParam(name = Fields.TOKEN, required = false) String token) {
-    return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(demos.resume(token))).cacheControl(CacheControl.noStore()).header(REFERRER_POLICY, NO_REFERRER).build();
+  public ResponseEntity<Void> resume(@RequestParam(name = Fields.TOKEN, required = false) String token, @RequestParam(name = Fields.NEXT, required = false) String next) {
+    return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(demos.resume(token, next))).cacheControl(CacheControl.noStore()).header(REFERRER_POLICY, NO_REFERRER).build();
   }
 }

@@ -28,6 +28,14 @@
     "ua:scroll": {
       "ad": "120253981709840257",
       "creative": "1939059674111659"
+    },
+    "us:zoo": {
+      "ad": "120253982563420257",
+      "creative": "4546792148933996"
+    },
+    "pl:zoo": {
+      "ad": "120253982576820257",
+      "creative": "1153963094283727"
     }
   },
   "media": {
@@ -36,7 +44,10 @@
     "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/kitchen-xmas/cuts/kitchen-xmas-pl.mp4": "1874309153582161",
     "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/kitchen-xmas/cuts/kitchen-xmas-uk.mp4": "1950245036348423",
     "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/scroll-xmas-happy/cuts/scroll-xmas-happy-pl.mp4": "4724273144472527",
-    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/scroll-xmas-happy/cuts/scroll-xmas-happy-uk.mp4": "1966613137635533"
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/scroll-xmas-happy/cuts/scroll-xmas-happy-uk.mp4": "1966613137635533",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/zoo-trip-kling/cuts/zoo-01-08-kling-en.mp4": "1655419669467452",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/zoo-trip-kling/cuts/zoo-01-08-kling-pl.mp4": "2035148040487749",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/zoo-trip-kling/cuts/zoo-01-08-kling-uk.mp4": "3237379126461940"
   },
   "campaign": "120253981641510257"
 }

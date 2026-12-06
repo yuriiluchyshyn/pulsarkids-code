@@ -20,6 +20,8 @@ public final class Defaults {
   public static final int MAX_DAILY_MINUTES = 60;
   /** A day's play on the free plan when Stripe's `daily_minutes` is not there to say. */
   public static final int FREE_DAILY_MINUTES = 15;
+  /** The days from its start a demo not yet confirmed plays by Basic's rights (every game); then by the free plan's. */
+  public static final int DEMO_FULL_GAMES_DAYS = 7;
   /** The most games a parent's list of put-away games is kept with. */
   public static final int MAX_HIDDEN_GAMES = 500;
 }

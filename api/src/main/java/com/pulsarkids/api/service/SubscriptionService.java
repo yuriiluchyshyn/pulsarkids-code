@@ -63,6 +63,7 @@ import com.stripe.param.SubscriptionScheduleCreateParams;
 import com.stripe.param.SubscriptionScheduleUpdateParams;
 import com.stripe.param.SubscriptionUpdateParams;
 import com.stripe.param.checkout.SessionCreateParams;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -661,9 +662,10 @@ public class SubscriptionService implements PlanPerks {
    * @param screenTime the parents may set the screen time (and top the tank up)
    * @param dailyMinutes the day's play when they may not
    * @param progress   the parents are shown the children's progress — the weekly letter (Family only)
+   * @param demoFullGamesUntil a demo not yet confirmed, in its first week: until when it plays by Basic's rights; else null
    */
-  public record Allowance(Integer children, boolean goals, boolean screenTime, int dailyMinutes, boolean progress, PlanRights rights) {
-    static final Allowance UNLIMITED = new Allowance(null, true, true, 0, true, null);
+  public record Allowance(Integer children, boolean goals, boolean screenTime, int dailyMinutes, boolean progress, PlanRights rights, Instant demoFullGamesUntil) {
+    static final Allowance UNLIMITED = new Allowance(null, true, true, 0, true, null, null);
 
     /** Every theme, and moving a game's starting step (no rights — nothing is limited). */
     public boolean themes() {
@@ -695,10 +697,35 @@ public class SubscriptionService implements PlanPerks {
       plan = lastKnown(parentId);
       if (plan == null) return Allowance.UNLIMITED;
     }
-    PlanRights rights = planRights.of(plan.access().tier());
+    PlanTier tier = plan.access().tier();
+    // A demo's first week (the reverse trial): Basic's rights — every game — on no subscription, then the free plan's.
+    Instant demoUntil = tier == PlanTier.FREE ? demoFullGamesUntil(parentId) : null;
+    PlanRights rights = planRights.of(demoUntil != null ? PlanTier.BASIC : tier);
     Integer children = rights.unlimitedChildren() ? null : plan.held() && plan.children() != null ? plan.children() : Integer.valueOf(rights.childrenIncluded());
     int minutes = rights.timeControl() ? 0 : rights.dailyMinutes() == null ? Defaults.FREE_DAILY_MINUTES : rights.dailyMinutes();
-    return new Allowance(children, rights.familyGoals(), rights.timeControl(), minutes, rights.progress(), rights);
+    return new Allowance(children, rights.familyGoals(), rights.timeControl(), minutes, rights.progress(), rights, demoUntil);
+  }
+
+  /**
+   * Until when a demo not yet confirmed has every game: `Defaults.DEMO_FULL_GAMES_DAYS` from its start; null — the
+   * account is confirmed, the week is over, or there is no such account. Confirming the address does not carry the week on.
+   */
+  private Instant demoFullGamesUntil(int parentId) {
+    Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
+    return demoFullGamesUntil(parent, Instant.now());
+  }
+
+  /** The same for an account already read; `now` — the moment asked of. */
+  public static Instant demoFullGamesUntil(Parent parent, Instant now) {
+    if (parent == null || parent.isConfirmed() || parent.getCreatedAt() == null) return null;
+    Instant until = parent.getCreatedAt().plus(Duration.ofDays(Defaults.DEMO_FULL_GAMES_DAYS));
+    return now.isBefore(until) ? until : null;
+  }
+
+  /** What the account's state tells the game of a demo's first week: the moment it ends, or null (paid mode off — nothing is limited). */
+  public Instant demoFullGamesUntilOf(Parent parent) {
+    if (!marketing.paidModeOn() || !billing.configured()) return null;
+    return demoFullGamesUntil(parent, Instant.now());
   }
 
   @Override

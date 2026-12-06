@@ -23,6 +23,10 @@ import com.pulsarkids.api.service.Messages;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.service.DemoService;
+import com.pulsarkids.api.service.MarketingService;
+import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.core.GameIndex;
+import com.pulsarkids.api.model.Defaults;
 import com.pulsarkids.api.web.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
@@ -82,6 +86,20 @@ public class DemoSteps {
   @Autowired
   Messages messages;
 
+  @Autowired
+  MarketingService marketing;
+
+  @Autowired
+  SubscriptionService subscriptions;
+
+  @Autowired
+  com.pulsarkids.api.data.repo.SettingRepository settings;
+
+  /** The paid mode stored before a scenario switched it on; null — the scenario left it alone. */
+  private Boolean paidBefore;
+  /** The first switch-on of paying stored before the scenario (null — none). */
+  private JsonNode paidSinceBefore;
+
   private LegalWorld world;
   private String sendingBefore;
   private final List<String> emails = new ArrayList<>();
@@ -128,6 +146,13 @@ public class DemoSteps {
       auth0 = false;
     }
     demos.forgetCounts();
+    if (paidBefore != null) {
+      if (paidSinceBefore == null) settings.deleteById(MarketingService.PAID_SINCE_KEY);
+      else marketing.setSetting(MarketingService.PAID_SINCE_KEY, paidSinceBefore);
+      marketing.setPaidMode(paidBefore);
+      paidBefore = null;
+      paidSinceBefore = null;
+    }
   }
 
   private JsonNode start(String address, String lang) throws Exception {
@@ -490,11 +515,125 @@ public class DemoSteps {
     assertEquals(email, URLDecoder.decode(landed.substring(landed.indexOf('=') + 1), StandardCharsets.UTF_8));
   }
 
-  @Then("в листі сказано, що обрано демо, і перелічено, що додає платний план «Сімейний»")
+  @Then("лист каже, що демо відкрито з усіма іграми на 7 днів, і пропонує «Сімейний» окремою кнопкою")
   public void letterSays() {
     JsonNode letter = world.to(parent).get(0);
-    assertTrue(letter.get("subject").asText().contains("демо"), letter.toString());
-    String text = messages.text(MailText.DEMO_TEXT.getKey(), Lang.UK, "");
-    assertTrue(text.contains("демо") && text.contains("«Сімейний»"), text);
+    String subject = letter.get("subject").asText().toLowerCase();
+    assertTrue(subject.contains("демо") && subject.contains("7 днів"), letter.toString());
+    assertEquals(email, letter.at("/template/variables/EMAIL").asText(), letter.toString());
+    String upgrade = letter.at("/template/variables/UPGRADE_URL").asText();
+    assertTrue(upgrade.contains(Routes.DEMO_RESUME + "?" + Fields.TOKEN + "=" + DemoTokens.sign(parent)) && upgrade.endsWith("&" + Fields.NEXT + "=" + PlanTier.FAMILY.wire()), upgrade);
+    String text = messages.text(MailText.DEMO_TEXT.getKey(), Lang.UK, email, "", "", "");
+    assertTrue(text.contains("усі ігри на 7 днів") && text.contains("«Сімейний»") && text.contains(email), text);
+    // Family's free days come from the plans (the stand-in has 7), in the form the number takes.
+    assertEquals("7 днів безкоштовно · Без реклами", letter.at("/template/variables/TRIAL_BADGE").asText(), letter.toString());
+    assertEquals("Спробувати «Сімейний» 7 днів безкоштовно", letter.at("/template/variables/UPGRADE_BUTTON").asText(), letter.toString());
+  }
+
+  @Given("у Stripe «Сімейний» без пробного періоду")
+  public void noTrial() throws Exception {
+    world();
+    com.pulsarkids.api.support.StubPerks.trialDays = 0;
+  }
+
+  @Then("картка «Сімейного» в листі не обіцяє безкоштовних днів")
+  public void noTrialInLetter() {
+    JsonNode letter = world.to(parent).get(0);
+    assertEquals("Без реклами", letter.at("/template/variables/TRIAL_BADGE").asText(), letter.toString());
+    assertEquals("Обрати «Сімейний»", letter.at("/template/variables/UPGRADE_BUTTON").asText(), letter.toString());
+  }
+
+  // ---------------------------------------------------------------------------
+  // The demo's week of every game
+  // ---------------------------------------------------------------------------
+
+  @Given("оплату ввімкнено")
+  public void paidModeOn() {
+    if (paidBefore == null) {
+      paidBefore = marketing.paidModeStored();
+      paidSinceBefore = settings.findById(MarketingService.PAID_SINCE_KEY).map((row) -> row.getValue()).orElse(null);
+    }
+    // Paying began long ago, as on the live site: a demo begun days ago is no founder (made before paying, Max).
+    marketing.setSetting(MarketingService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(Instant.now().minus(Duration.ofDays(60)).toString()));
+    marketing.setPaidMode(true);
+  }
+
+  @Given("демо почали {int} днів тому")
+  public void startedDaysAgo(int days) throws Exception {
+    started();
+    // A minute past the day, so the seventh day is over and the sixth not yet.
+    Timestamp at = Timestamp.from(Instant.now().minus(Duration.ofDays(days)).minus(Duration.ofMinutes(days == 0 ? 0 : 1)));
+    db.update("UPDATE wk_parents SET created_at = ? WHERE id = ?", at, parent);
+  }
+
+  @Then("в демо відкриті всі ігри, одна дитина і 15 хвилин гри на день")
+  public void everyGame() {
+    SubscriptionService.Allowance allowance = subscriptions.allowanceOf(parent);
+    assertEquals(PlanTier.BASIC, allowance.rights().tier(), allowance.toString());
+    assertTrue(GameIndex.ids().stream().allMatch(allowance::open), "every game is open in the demo's first week");
+    assertEquals(1, allowance.children());
+    assertFalse(allowance.screenTime());
+    assertEquals(Defaults.FREE_DAILY_MINUTES, allowance.dailyMinutes());
+    assertNotNull(allowance.demoFullGamesUntil());
+  }
+
+  private JsonNode state() throws Exception {
+    return world().send("GET", Routes.STATE, null, answer.get(Fields.TOKEN).asText());
+  }
+
+  @Then("стан акаунта каже, до якого часу відкриті всі ігри")
+  public void stateSaysUntil() throws Exception {
+    JsonNode state = state();
+    String until = state.findPath(Fields.DEMO_FULL_GAMES_UNTIL).asText();
+    Instant created = db.queryForObject("SELECT created_at FROM wk_parents WHERE id = ?", Timestamp.class, parent).toInstant();
+    assertEquals(created.plus(Duration.ofDays(Defaults.DEMO_FULL_GAMES_DAYS)), Instant.parse(until), state.toString());
+  }
+
+  @Then("в демо відкриті лише ігри Безкоштовного плану")
+  public void freeGamesOnly() {
+    SubscriptionService.Allowance allowance = subscriptions.allowanceOf(parent);
+    assertEquals(PlanTier.FREE, allowance.rights().tier(), allowance.toString());
+    assertNull(allowance.demoFullGamesUntil());
+  }
+
+  @Then("стан акаунта більше не каже, до якого часу відкриті всі ігри")
+  public void stateSaysNoUntil() throws Exception {
+    JsonNode state = state();
+    assertTrue(state.findPath(Fields.DEMO_FULL_GAMES_UNTIL).isMissingNode(), state.toString());
+    assertFalse(state.findPath(Fields.CONFIRMED).asBoolean(true), state.toString());
+  }
+
+  // ---------------------------------------------------------------------------
+  // The letter's second button
+  // ---------------------------------------------------------------------------
+
+  private String pressFamilyButton() throws Exception {
+    HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + Routes.DEMO_RESUME + "?" + Fields.TOKEN + "=" + DemoTokens.sign(parent) + "&" + Fields.NEXT + "=" + PlanTier.FAMILY.wire())).GET().build();
+    HttpResponse<Void> res = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding());
+    assertEquals(302, res.statusCode());
+    return res.headers().firstValue("Location").orElseThrow();
+  }
+
+  private static final String FAMILY_YEAR = Fields.PLAN + "=" + PlanTier.FAMILY.wire() + "&" + Fields.PERIOD + "=year";
+
+  @When("батьки натискають у листі «Спробувати «Сімейний» 7 днів безкоштовно»")
+  public void pressesFamilyButton() throws Exception {
+    landed = pressFamilyButton();
+  }
+
+  @Then("вони потрапляють у кабінет свого демо, де відкривається оплата «Сімейного» на рік")
+  public void inTheCabinetWithFamily() {
+    assertTrue(landed.contains("/parent?" + FAMILY_YEAR + "#demo="), landed);
+    Auth.User grown = Auth.verify(landed.substring(landed.indexOf("#demo=") + "#demo=".length()).split("~")[0]);
+    assertNotNull(grown);
+    assertEquals(parent, grown.id());
+  }
+
+  @Then("коли акаунт уже підтверджено, ця кнопка веде на вхід з цією адресою і тим самим планом")
+  public void confirmedFamilyGoesToSignIn() throws Exception {
+    db.update("UPDATE wk_parents SET confirmed_at = now() WHERE id = ?", parent);
+    landed = pressFamilyButton();
+    assertFalse(landed.contains("#demo="), landed);
+    assertTrue(landed.contains("/parent-login?") && landed.contains(Fields.EMAIL + "=" + java.net.URLEncoder.encode(email, StandardCharsets.UTF_8)) && landed.endsWith("&" + FAMILY_YEAR), landed);
   }
 }

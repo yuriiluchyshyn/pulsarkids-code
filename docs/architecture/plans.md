@@ -23,6 +23,8 @@
 
 ## Права
 
+**Демо-тиждень:** непідтверджений демо-акаунт на Безкоштовному перші 7 днів отримує права Базового (усі ігри), далі — Безкоштовного (`allowanceOf`, `Defaults.DEMO_FULL_GAMES_DAYS`; [`demo-access.md`](demo-access.md)).
+
 У Максимальному дітей без обмежень (`PlanRights.unlimitedChildren`; число в рядку `max` таблиці не діє). Купити його не можна: `admin_only`, у каталозі клієнтів його немає, `Catalog.order` відмовляє.
 
 `core/PlanRights` (типові значення й перевірка правок), `service/PlansService` (читання раз на 10 с), `Allowance` (`SubscriptionService.allowanceOf`) — що діє для акаунта. Клієнти отримують `limits.rights` і `limits.closedGames` (`GET /api/state`) та `allowance` (`GET /api/billing/me`). Діти й хвилини йдуть і в каталог планів (`BillingService.withRights`), тож картки й ліміти не розходяться.

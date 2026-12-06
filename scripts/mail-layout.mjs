@@ -68,7 +68,7 @@ ${payButton(`${name}_URL`, text, '14px 0 0 0')}`);
  * Pictures side by side, one under another on a phone. Where a mail client keeps radio buttons (Apple Mail) they become
  * a carousel: everything that hides a card asks for `:checked`, so a client that drops it shows all the cards.
  */
-export function gallery(items) {
+export function gallery(items, url = 'BUTTON_URL') {
   const marks = items.map((_, i) => i + 1);
   const shown = marks.map((n) => `.pk-r${n}:checked ~ .pk-tabs`).join(', ');
   const others = marks.flatMap((n) => marks.filter((m) => m !== n).map((m) => `.pk-r${n}:checked ~ .pk-cards .pk-c${m}`)).join(', ');
@@ -84,7 +84,7 @@ export function gallery(items) {
   const radios = marks.map((n) => `<input type="radio" name="pk-tasks" id="pk-r${n}" class="pk-r${n}"${n === 1 ? ' checked="checked"' : ''} style="display:none; max-height:0; visibility:hidden; mso-hide:all;" />`).join('');
   const tabs = `<div class="pk-tabs" style="display:none; max-height:0; overflow:hidden; mso-hide:all; text-align:center; white-space:nowrap; padding:0 0 12px 0;">${items.map((one, i) => `<label for="pk-r${i + 1}" class="pk-t${i + 1}" style="display:inline-block; margin:0 3px; padding:8px 14px; border-radius:999px; background-color:${C.line}; font-family:${FONT}; font-size:14px; font-weight:700; color:${C.title}; cursor:pointer;">${one.title}</label>`).join('')}</div>`;
   const cards = items
-    .map((one, i) => `${i ? '<!--[if mso]></td><td width="172" valign="top"><![endif]-->' : ''}<div class="pk-c pk-c${i + 1}" style="display:inline-block; width:100%; max-width:172px; vertical-align:top; margin:0 0 14px 0;"><a href="{{{BUTTON_URL}}}" target="_blank" style="text-decoration:none;"><img src="${PICTURES}tasks/${one.picture}.png" width="150" alt="${one.alt}" class="pk-shot" style="display:block; width:150px; max-width:100%; height:auto; margin:0 auto 10px auto;" /></a><p style="margin:0; padding:0 8px; font-family:${FONT}; font-size:14px; line-height:1.45; text-align:center; color:${C.text};"><strong style="display:block; color:${C.title};">${one.title}</strong>${one.text}</p></div>`)
+    .map((one, i) => `${i ? '<!--[if mso]></td><td width="172" valign="top"><![endif]-->' : ''}<div class="pk-c pk-c${i + 1}" style="display:inline-block; width:100%; max-width:172px; vertical-align:top; margin:0 0 14px 0;"><a href="{{{${url}}}}" target="_blank" style="text-decoration:none;"><img src="${PICTURES}tasks/${one.picture}.png" width="150" alt="${one.alt}" class="pk-shot" style="display:block; width:150px; max-width:100%; height:auto; margin:0 auto 10px auto;" /></a><p style="margin:0; padding:0 8px; font-family:${FONT}; font-size:14px; line-height:1.45; text-align:center; color:${C.text};"><strong style="display:block; color:${C.title};">${one.title}</strong>${one.text}</p></div>`)
     .join('\n');
   return `${style}
 <div style="margin:0 0 8px 0;">${'<!--[if !mso]><!-->'}${radios}${tabs}${'<!--<![endif]-->'}<div class="pk-cards" style="text-align:center; font-size:0;"><!--[if mso]><table role="presentation" width="516" cellpadding="0" cellspacing="0" border="0"><tr><td width="172" valign="top"><![endif]-->

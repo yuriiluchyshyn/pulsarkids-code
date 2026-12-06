@@ -60,6 +60,21 @@
   cursor: pointer;
 }
 
+/* One button, or two side by side after the demo's week. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* «Відкрити всі ігри»: the same pill, outlined, so «Зберегти назавжди» stays the first. */
+.second {
+  color: var(--surface-ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
 @keyframes badge-rise {
   from {
     opacity: 0;

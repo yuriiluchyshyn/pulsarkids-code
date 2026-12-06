@@ -1,19 +1,57 @@
 {
-  "about": "Єдиний лист демо, яке почали на сайті з самою адресою (DemoLetter): що дає безкоштовний план, що додає платний «Сімейний» (п'ять карток без цін), шлях у кабінет і «це були не ви?».",
+  "about": "Єдиний лист демо, яке почали на сайті з самою адресою (DemoLetter): угорі вхід у кабінет і гру, як влаштоване демо (7 днів усі ігри, далі безкоштовні базові), три завдання, картка плану «Сімейний» зі своєю кнопкою і «це були не ви?».",
   "hints": {
-    "CABINET_URL": "Кабінет батьків"
+    "EMAIL": "Адреса, з якою почали демо",
+    "CABINET_URL": "Вхід у демо-кабінет без логіна (/api/demo/resume?token=…)",
+    "UPGRADE_URL": "Той самий вхід, далі оплата «Сімейного» на рік (…&next=family); перед оплатою — код із пошти",
+    "TRIAL_BADGE": "Бейдж картки «Сімейного»: пробні дні зі Stripe для країни родини; без пробного періоду — лише «Без реклами»",
+    "UPGRADE_BUTTON": "Напис другої кнопки: «Спробувати «Сімейний» N днів безкоштовно» або, без пробного періоду, «Обрати «Сімейний»»"
   },
   "examples": [
     {
       "id": "main",
-      "name": "Звичайний стан",
+      "name": "Пробний період 7 днів",
       "values": {
         "all": {
-          "CABINET_URL": "https://pulsarkids.com/parents/parent"
+          "EMAIL": "mama@example.com",
+          "CABINET_URL": "https://api.pulsarkids.com/api/demo/resume?token=example",
+          "UPGRADE_URL": "https://api.pulsarkids.com/api/demo/resume?token=example&next=family"
         },
-        "uk": {},
-        "en": {},
-        "pl": {}
+        "uk": {
+          "TRIAL_BADGE": "7 днів безкоштовно · Без реклами",
+          "UPGRADE_BUTTON": "Спробувати «Сімейний» 7 днів безкоштовно"
+        },
+        "en": {
+          "TRIAL_BADGE": "7 days free · No ads",
+          "UPGRADE_BUTTON": "Try Family free for 7 days"
+        },
+        "pl": {
+          "TRIAL_BADGE": "7 dni za darmo · Bez reklam",
+          "UPGRADE_BUTTON": "Wypróbuj plan Rodzinny przez 7 dni za darmo"
+        }
+      }
+    },
+    {
+      "id": "no-trial",
+      "name": "Без пробного періоду",
+      "values": {
+        "all": {
+          "EMAIL": "mama@example.com",
+          "CABINET_URL": "https://api.pulsarkids.com/api/demo/resume?token=example",
+          "UPGRADE_URL": "https://api.pulsarkids.com/api/demo/resume?token=example&next=family"
+        },
+        "uk": {
+          "TRIAL_BADGE": "Без реклами",
+          "UPGRADE_BUTTON": "Обрати «Сімейний»"
+        },
+        "en": {
+          "TRIAL_BADGE": "No ads",
+          "UPGRADE_BUTTON": "Choose Family"
+        },
+        "pl": {
+          "TRIAL_BADGE": "Bez reklam",
+          "UPGRADE_BUTTON": "Wybierz plan Rodzinny"
+        }
       }
     }
   ]

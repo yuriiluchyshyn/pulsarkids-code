@@ -478,6 +478,8 @@ class ApiTest {
     assertEquals(json("{'source':'instagram','medium':'social','campaign':null,'link':'insta-bio'}"), mama.get("signup"));
     assertFalse(mama.get("duplicateMailbox").asBoolean());
     assertTrue(mama.get("createdAt").asText().endsWith("Z"));
+    // Signed up straight away: confirmed the moment the account was made (the report tells a later-confirmed demo by the gap).
+    assertTrue(mama.get("confirmedAt").asText().endsWith("Z"));
     // Mama's game loaded and saved its state earlier: she is online, and her last visit is known; no child plays a level now.
     assertTrue(mama.get("online").asBoolean());
     assertTrue(mama.get("lastSeenAt").asText().endsWith("Z"));

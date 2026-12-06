@@ -111,3 +111,102 @@ header[data-page='sheet'] .print-link {
 .print-link {
   white-space: nowrap;
 }
+
+/* ---- the demo button of the bar (`.bar-demo`, src/scripts/bar-demo.ts) ----
+   It stands between the logo and the sections, in the middle of the free room (`auto` margins on both sides), and
+   keeps its place while hidden, so nothing in the bar moves when it slides in from above. */
+.bar-demo {
+  position: relative;
+  flex: none;
+  margin-right: auto;
+  min-height: 42px;
+  padding-inline: 18px;
+  font-size: 1rem;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -14px;
+  pointer-events: none;
+  box-shadow: 0 0 16px rgba(253, 224, 71, 0.3);
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s ease,
+    visibility 0s linear 0.25s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+header.demo-on .bar-demo {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  pointer-events: auto;
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s ease,
+    visibility 0s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.bar-demo-short {
+  display: none;
+}
+/* Where the bar is tight (a phone, and a wide screen just past the sections' links coming in): one short word.
+   On a phone the logo also keeps only its mark while the button is in the bar, to make room. */
+@media (max-width: 1100px) {
+  .bar-demo {
+    padding-inline: 14px;
+    gap: 6px;
+  }
+  .bar-demo-long {
+    display: none;
+  }
+  .bar-demo-short {
+    display: inline;
+  }
+}
+@media (max-width: 520px) {
+  .bar {
+    position: relative;
+  }
+  /* Over the logo's name, right after its mark (1.5em of the logo's type and its 8px gap). */
+  .bar-demo {
+    position: absolute;
+    top: 50%;
+    left: calc(1.5 * 1.4rem + 10px);
+    translate: 0 calc(-50% - 14px);
+  }
+  header.demo-on .bar-demo {
+    translate: 0 -50%;
+  }
+  .logo .logo-text {
+    transition:
+      opacity 0.25s ease,
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  header.demo-on .logo .logo-text {
+    opacity: 0;
+  }
+}
+@media (max-width: 720px) {
+  .bar-demo {
+    min-height: 40px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .bar-demo {
+    left: calc(1.5 * 1.1rem + 8px);
+    padding-inline: 10px;
+    gap: 4px;
+    font-size: 0.95rem;
+  }
+  /* The narrowest phones: the word alone, so «Sign in» keeps its room. */
+  .bar-demo .btn-check {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-demo,
+  header.demo-on .bar-demo {
+    transition: none;
+  }
+}

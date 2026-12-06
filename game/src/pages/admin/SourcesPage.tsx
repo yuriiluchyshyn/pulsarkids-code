@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adminApi, type AdminAccount } from '@/core/account/api/client';
 import { errorText } from './shared';
+import { accountKind, type AccountKind } from './accountKind';
 import { AdminIcon } from './AdminIcon';
 import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
@@ -44,6 +45,8 @@ interface Row {
   key: string;
   label: string;
   accounts: number;
+  /** How the accounts began (`accountKind`). */
+  kinds: Record<AccountKind, number>;
   withChildren: number;
   children: number;
   playing: number;
@@ -55,8 +58,9 @@ function group(accounts: AdminAccount[], keyOf: (a: AdminAccount) => string, lab
   const rows = new Map<string, Row>();
   for (const account of accounts) {
     const key = keyOf(account);
-    const row = rows.get(key) ?? { key, label: labelOf(key), accounts: 0, withChildren: 0, children: 0, playing: 0, tasks: 0 };
+    const row = rows.get(key) ?? { key, label: labelOf(key), accounts: 0, kinds: { demo: 0, demoConfirmed: 0, account: 0 }, withChildren: 0, children: 0, playing: 0, tasks: 0 };
     row.accounts += 1;
+    row.kinds[accountKind(account)] += 1;
     if (account.children.length > 0) row.withChildren += 1;
     row.children += account.children.length;
     row.playing += account.children.filter((c) => c.tasksCompleted > 0).length;
@@ -75,6 +79,9 @@ function StatsTable({ first, rows, total }: { first: string; rows: Row[]; total:
             <th>{first}</th>
             <th>Акаунтів</th>
             <th>Частка</th>
+            <th title="Почали демо за поштою й ще не підтвердили акаунт">Демо</th>
+            <th title="Почали з демо, потім підтвердили пошту через вхід">Демо → підтвердили</th>
+            <th title="Зареєструвалися одразу, без демо">Одразу акаунт</th>
             <th>З дітьми</th>
             <th>Дітей</th>
             <th>Діти, що грали</th>
@@ -89,6 +96,9 @@ function StatsTable({ first, rows, total }: { first: string; rows: Row[]; total:
               </td>
               <td>{row.accounts}</td>
               <td>{total > 0 ? `${Math.round((row.accounts / total) * 100)}%` : '—'}</td>
+              <td>{row.kinds.demo}</td>
+              <td>{row.kinds.demoConfirmed}</td>
+              <td>{row.kinds.account}</td>
               <td>{row.withChildren}</td>
               <td>{row.children}</td>
               <td>{row.playing}</td>
@@ -149,6 +159,11 @@ export function SourcesPage({ adminKey }: { adminKey: string }) {
     [inPeriod],
   );
   const labelled = inPeriod.filter((a) => a.signup).length;
+  const kinds = useMemo(() => {
+    const counts: Record<AccountKind, number> = { demo: 0, demoConfirmed: 0, account: 0 };
+    for (const a of inPeriod) counts[accountKind(a)] += 1;
+    return counts;
+  }, [inPeriod]);
 
   return (
     <div className={styles.page}>
@@ -159,6 +174,9 @@ export function SourcesPage({ adminKey }: { adminKey: string }) {
           <>
           <span>👨‍👩‍👧 Нових акаунтів: {inPeriod.length}</span>
           <span>🏷️ З міткою: {labelled}</span>
+          <span>✉️ Демо: {kinds.demo}</span>
+          <span>✅ Демо → підтвердили: {kinds.demoConfirmed}</span>
+          <span>👤 Одразу акаунт: {kinds.account}</span>
           </>
         }
       >
@@ -187,7 +205,8 @@ export function SourcesPage({ adminKey }: { adminKey: string }) {
         <h2>Кампанії</h2>
         <p className={styles.meta}>
           Канал · тип переходу · кампанія — за мітками <code>utm_*</code> посилання, яким прийшли батьки, що створили
-          акаунт за цей час. Акаунти без мітки (зайшли напряму чи з пошуку) сюди не потрапляють. Що принесло кожне
+          акаунт за цей час. «Демо» — почали демо за поштою й ще не підтвердили; «Демо → підтвердили» — почали з демо, потім
+          увійшли й підтвердили пошту; «Одразу акаунт» — зареєструвалися без демо. Акаунти без мітки (зайшли напряму чи з пошуку) сюди не потрапляють. Що принесло кожне
           твоє посилання — у розділі «Посилання».
         </p>
         {campaigns.length > 0 ? (

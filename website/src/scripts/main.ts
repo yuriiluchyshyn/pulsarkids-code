@@ -15,6 +15,7 @@ import { wireCue } from './cue.ts';
 import { wireDemo } from './demo.ts';
 import { rememberAdClick } from '@pulsar/platform/browser';
 import { wireJourney } from './journey.ts';
+import { wireBarDemo } from './bar-demo.ts';
 
 // A click on a Meta ad (`fbclid`), kept for the demo it may lead to: the demo's cabinet tells Meta of the account.
 rememberAdClick();
@@ -33,6 +34,7 @@ wireFaq();
 wireShowcase();
 wireCue();
 wireJourney();
+wireBarDemo();
 
 const year = document.getElementById('year');
 if (year) year.textContent = String(new Date().getFullYear());

@@ -289,6 +289,8 @@ export interface PersistableState {
   logins?: number;
   /** False only for a demo account whose address is not confirmed yet (the server's word; read only): «Демо-режим». */
   confirmed?: boolean;
+  /** A demo's first week: until when every game is open (ISO; the server's word, read only); null — the free plan's games. */
+  demoFullGamesUntil?: string | null;
 }
 
 export interface GameState extends ActiveChildView, PersistableState {
@@ -849,6 +851,7 @@ function fromPersisted(data: Partial<PersistableState> | Record<string, unknown>
       planOfferOff: d.planOfferOff === true,
       logins: typeof d.logins === 'number' ? d.logins : 0,
       confirmed: d.confirmed !== false,
+      demoFullGamesUntil: typeof d.demoFullGamesUntil === 'string' ? d.demoFullGamesUntil : null,
     };
   }
 

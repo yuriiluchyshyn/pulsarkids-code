@@ -118,6 +118,9 @@
         <a class="logo" href="/{{@path}}" aria-label="{{header.logoLabel}}">
           {{@logoIcon}} <span class="logo-text">Pulsar Kids</span>
         </a>
+        <!-- The demo button of the bar (src/scripts/bar-demo.ts): it slides in once the first screen's demo button
+             has scrolled away, and leaves while a demo button of the page is in sight — never two at once. -->
+        <a class="btn btn-try btn-small bar-demo" data-portal="parents" data-signup data-demo-start data-bar-demo href="__PARENTS_URL__/parent-login" aria-hidden="true" tabindex="-1"><span class="bar-demo-long">{{hero.demo}}</span><span class="bar-demo-short">{{hero.demoShort}}</span> <svg class="btn-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="9.5" fill="#2a1464"/><path d="M6.6 13.2l3 3 5.8-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 0.6l0.9 2.5 2.5 0.9-2.5 0.9-0.9 2.5-0.9-2.5-2.5-0.9 2.5-0.9z" fill="#fff"/></svg></a>
         <!-- The sections of the page; «write a message» is in its own section and the footer. -->
         <nav aria-label="{{header.navLabel}}">
           <a href="#about">{{nav.about}}</a>
@@ -383,19 +386,10 @@
         </div>
       </section>
     </main>
-    <!-- The journey button (src/scripts/journey.ts): always at the bottom of the screen, it leads to the next section of
-         the page — its words, icon and colours name that stop and change smoothly as the page scrolls; after the last
-         section it leads back to the start. Without the script it is a plain link to #about. -->
+    <!-- The journey button (src/scripts/journey.ts): a quiet pill at the bottom of the screen naming what comes next on
+         the page; its words change smoothly as the page scrolls, after the last section it leads back to the start.
+         Without the script it is a plain link to #about. -->
     <a class="journey" href="#about" data-journey data-stop="about">
-      <span class="journey-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" data-for="about" class="on"><g transform="rotate(180 12 12)"><path d="M12 2.5c3 2.2 4.5 5.6 4.5 9.5v4h-9v-4c0-3.9 1.5-7.3 4.5-9.5z" fill="#fff"/><circle cx="12" cy="9.6" r="1.7" fill="var(--j1)"/><path d="M7.5 12.6 4.6 15.6v3l2.9-1.6zM16.5 12.6l2.9 3v3l-2.9-1.6z" fill="#fff"/><path d="M10 17.2h4l-2 4.3z" fill="#fde047"/></g></svg>
-          <svg viewBox="0 0 24 24" data-for="play"><path d="M9 6.8v10.4c0 .7.8 1.1 1.4.7l8-5.2a.8.8 0 0 0 0-1.4l-8-5.2c-.6-.4-1.4 0-1.4.7z" fill="#fff"/></svg>
-          <svg viewBox="0 0 24 24" data-for="games"><circle cx="12" cy="12" r="5.4" fill="#fff"/><ellipse cx="12" cy="12" rx="10" ry="3.2" transform="rotate(-20 12 12)" fill="none" stroke="#fff" stroke-width="1.8"/></svg>
-          <svg viewBox="0 0 24 24" data-for="parents"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#fff"/></svg>
-          <svg viewBox="0 0 24 24" data-for="faq"><path d="M9.2 9a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.4 1.2-1.4 2.2v.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.5" fill="#fff"/></svg>
-          <svg viewBox="0 0 24 24" data-for="final"><path d="M7 21V4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M7.5 4.5h10l-2.4 3.6 2.4 3.6h-10z" fill="#fff"/></svg>
-          <svg viewBox="0 0 24 24" data-for="top"><path d="M12 2.5c3 2.2 4.5 5.6 4.5 9.5v4h-9v-4c0-3.9 1.5-7.3 4.5-9.5z" fill="#fff"/><circle cx="12" cy="9.6" r="1.7" fill="var(--j1)"/><path d="M7.5 12.6 4.6 15.6v3l2.9-1.6zM16.5 12.6l2.9 3v3l-2.9-1.6z" fill="#fff"/><path d="M10 17.2h4l-2 4.3z" fill="#fde047"/></svg>
-      </span>
       <span class="journey-text">
           <span data-for="about" class="on">{{journey.about}}</span>
           <span data-for="play" aria-hidden="true">{{journey.play}}</span>
@@ -405,6 +399,7 @@
           <span data-for="final" aria-hidden="true">{{journey.final}}</span>
           <span data-for="top" aria-hidden="true">{{journey.top}}</span>
       </span>
+      <svg class="journey-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
 
 

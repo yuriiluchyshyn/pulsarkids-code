@@ -147,6 +147,7 @@ for (const [market, m] of Object.entries(spec.markets)) {
     console.log(`  → ad set ${state.adsets[market]}`)
   }
   for (const [key, v] of Object.entries(spec.videos)) {
+    if (v.markets && !v.markets.includes(market)) continue
     const id = `${market}:${key}`
     console.log(`  ${id}: ${state.ads[id]?.ad ?? 'no ad yet'}`)
     if (create && !state.ads[id]) {

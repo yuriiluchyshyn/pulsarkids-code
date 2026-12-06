@@ -66,12 +66,17 @@ public final class MailLinks {
     return parents() + MailRoutes.ANSWER_PAGE + "?" + MailFields.TOKEN + "=" + q(MailTokens.sign(parentId)) + "&" + MailFields.ANSWER + "=" + answer.wire() + "&" + MailFields.LANG + "=" + lang.wire();
   }
 
-  /** The cabinet itself. */
   /** The «Ви почали демо» letter's button: the demo's parents' area, opened without signing in (`core/DemoTokens`). */
   public static String demo(long parentId) {
     return com.pulsarkids.api.core.Portals.api() + com.pulsarkids.api.web.Routes.DEMO_RESUME + "?" + com.pulsarkids.api.model.Fields.TOKEN + "=" + q(com.pulsarkids.api.core.DemoTokens.sign(parentId));
   }
 
+  /** The letter's second button: the same way in, then Family's payment for a year (the code by email first). */
+  public static String demoFamily(long parentId) {
+    return demo(parentId) + "&" + com.pulsarkids.api.model.Fields.NEXT + "=" + com.pulsarkids.api.model.PlanTier.FAMILY.wire();
+  }
+
+  /** The cabinet itself. */
   public static String cabinet() {
     return parents() + "/parent";
   }

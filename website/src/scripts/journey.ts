@@ -1,11 +1,10 @@
 /**
- * The journey button (`a[data-journey]`, journey.css): fixed at the bottom of the screen, it always leads to the next
- * section of the main page. Which one is decided by the scroll: the last section whose top has come up to the bar is
- * where the visitor is, the one after it is the next stop; past the last section (or at the page's very
- * end) the stop is the start of the page. The stop is written to `data-stop` — the colours follow it in CSS — and the
- * words and icon of that stop get `on`; the words' cell eases to the new words' width, so nothing jumps.
- * On a wide screen, once the page has moved, the button docks into the bar (`docked`): in the middle of the free space
- * between the logo and the sections' links, near the screen's middle — or, if that space is too narrow, it stays at the bottom.
+ * The journey button (`a[data-journey]`, journey.css): a quiet pill fixed at the bottom of the screen that names what
+ * comes next on the main page and leads there. Which section that is is decided by the scroll: the last section whose
+ * top has come up to the bar is where the visitor is, the one after it is the next stop; past the last section (or at
+ * the page's very end) the stop is the start of the page. The stop is written to `data-stop` and its words get `on`;
+ * the words' cell eases to the new words' width, so nothing jumps. It stays at the bottom: the bar holds the demo
+ * button (`bar-demo.ts`), the one that sells.
  */
 export function wireJourney(): void {
   const button = document.querySelector<HTMLAnchorElement>('a[data-journey]');
@@ -17,28 +16,6 @@ export function wireJourney(): void {
     .filter((el): el is HTMLElement => el !== null);
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let stop = '';
-  const wide = window.matchMedia('(min-width: 960px)');
-  const logo = document.querySelector<HTMLElement>('header .logo');
-  const nav = document.querySelector<HTMLElement>('header nav');
-
-  /** Where the docked button's middle goes: as near the screen's middle as the free space between the logo and the
-   *  sections' links allows, or null when the button would not fit there. */
-  const dockX = (): number | null => {
-    if (!logo || !nav) return null;
-    const room = 16;
-    const half = ((text?.getBoundingClientRect().width ?? 0) + 70) / 2;
-    const from = logo.getBoundingClientRect().right + room + half;
-    const to = nav.getBoundingClientRect().left - room - half;
-    if (to < from) return null;
-    return Math.min(to, Math.max(from, window.innerWidth / 2));
-  };
-
-  const dock = (): void => {
-    const x = wide.matches && window.scrollY > 24 ? dockX() : null;
-    if (x !== null) button.style.setProperty('--dock-x', `${Math.round(x)}px`);
-    button.classList.toggle('docked', x !== null);
-  };
-
   const fitWidth = (): void => {
     const shown = text?.querySelector<HTMLElement>('span.on');
     if (text && shown) text.style.width = `${Math.ceil(shown.getBoundingClientRect().width)}px`;
@@ -83,7 +60,6 @@ export function wireJourney(): void {
     requestAnimationFrame(() => {
       queued = false;
       show(nextStop());
-      dock();
     });
   };
 
@@ -103,5 +79,4 @@ export function wireJourney(): void {
   void document.fonts?.ready.then(fitWidth);
   show(nextStop());
   fitWidth();
-  dock();
 }

@@ -82,7 +82,9 @@ export function PaywallGate({ remind = false }: { remind?: boolean }) {
       if (games) {
         dropGames();
         const closed = state.allowance?.closedGames ?? [];
-        if (games.some((game) => closed.includes(game))) openFor({ reason: 'upgrade', step: 'plans', view: null, games });
+        if (!games.length) {
+          if (closed.length) openFor({ reason: 'upgrade', step: 'plans', view: null });
+        } else if (games.some((game) => closed.includes(game))) openFor({ reason: 'upgrade', step: 'plans', view: null, games });
       }
     })().finally(() => setReady(true));
   }, [token, childId, since, load, open, setState, settleOffer]);

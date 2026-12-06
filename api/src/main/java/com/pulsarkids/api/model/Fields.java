@@ -85,6 +85,8 @@ public final class Fields {
   public static final String PARENT_COUNTRY = "parentCountry";
   /** The account's address is proved (`Parent.confirmedAt`); false — a demo. */
   public static final String CONFIRMED = "confirmed";
+  /** Until when a demo not yet confirmed has every game (`Defaults.DEMO_FULL_GAMES_DAYS`); null — it has the free plan's. */
+  public static final String DEMO_FULL_GAMES_UNTIL = "demoFullGamesUntil";
   /** The demo's child session (`DemoController`). */
   public static final String CHILD_TOKEN = "childToken";
   public static final String TRANSCRIPT = "transcript";
@@ -113,6 +115,8 @@ public final class Fields {
   public static final String CREATE = "create";
   public static final String CREATED = "created";
   public static final String CREATED_AT = "createdAt";
+  /** When the account's address was proved; null — a demo not confirmed yet. */
+  public static final String CONFIRMED_AT = "confirmedAt";
   public static final String CTA = "cta";
   public static final String CTA_AT = "ctaAt";
   public static final String CURRENCY = "currency";

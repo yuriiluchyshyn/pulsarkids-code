@@ -511,6 +511,8 @@ export interface AdminAccount {
   id: number;
   email: string;
   createdAt: string;
+  /** When the address was proved; null — a demo not confirmed yet (`pages/admin/accountKind.ts`). */
+  confirmedAt?: string | null;
   /** An older row sharing its mailbox with another account — safe to remove. */
   duplicateMailbox: boolean;
   /** Switched off by the owner: nobody signs in to it until it is switched on again. */

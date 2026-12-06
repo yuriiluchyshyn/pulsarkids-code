@@ -807,7 +807,10 @@
     },
     "next": "Dalej",
     "mode": "Tryb demo: postępy są zapisane na tym urządzeniu",
-    "keep": "Zapisz na stałe"
+    "keep": "Zapisz na stałe",
+    "week": "Tydzień demo: wszystkie gry otwarte (zostało {days} dn.)",
+    "basic": "Tryb demo: otwarte są gry podstawowe",
+    "openAll": "Otwórz wszystkie gry"
   },
   "legal": {
     "note": "Logując się lub zakładając konto, akceptujesz regulamin i politykę prywatności:",

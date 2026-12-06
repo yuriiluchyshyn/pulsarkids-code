@@ -6,26 +6,47 @@
   "pixel": "1622060529422703",
   "videoRoot": "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads",
   "videos": {
-    "kitchen": { "title": "Kitchen Xmas", "file": "kitchen-xmas/cuts/kitchen-xmas-{lang}.mp4" },
-    "scroll": { "title": "Scroll Xmas happy", "file": "scroll-xmas-happy/cuts/scroll-xmas-happy-{lang}.mp4" }
+    "kitchen": {
+      "title": "Kitchen Xmas",
+      "file": "kitchen-xmas/cuts/kitchen-xmas-{lang}.mp4"
+    },
+    "scroll": {
+      "title": "Scroll Xmas happy",
+      "file": "scroll-xmas-happy/cuts/scroll-xmas-happy-{lang}.mp4"
+    },
+    "zoo": {
+      "title": "Zoo trip Kling",
+      "file": "zoo-trip-kling/cuts/zoo-01-08-kling-{lang}.mp4",
+      "markets": [
+        "us",
+        "pl"
+      ]
+    }
   },
   "copy": {
     "uk": {
-      "locales": [52],
+      "locales": [
+        52
+      ],
       "link": "https://pulsarkids.com/uk/",
       "message": "Математика, мова, логіка та інше — у космічній пригоді для дітей 4–10 років. Помилка тут стає дружньою підказкою, тож дитина пробує ще раз і вчиться. Гра працює просто в браузері: для демо досить пошти батьків, картка не потрібна. А зараз план «Сімейний» на перший місяць −30 %.",
       "headline": "Космічна пригода, де дитина вчиться",
       "description": "4–10 років · демо за поштою батьків"
     },
     "pl": {
-      "locales": [15],
+      "locales": [
+        15
+      ],
       "link": "https://pulsarkids.com/pl/",
       "message": "Matematyka, język, logika i więcej — jako kosmiczna przygoda dla dzieci 4–10 lat. Błąd zamienia się tu w przyjazną podpowiedź, więc dziecko próbuje jeszcze raz i się uczy. Gra działa w przeglądarce: do demo wystarczy e-mail rodzica, karta nie jest potrzebna. A teraz plan Rodzinny −30% na pierwszy miesiąc.",
       "headline": "Kosmiczna przygoda, która uczy",
       "description": "4–10 lat · demo przez e-mail rodzica"
     },
     "en": {
-      "locales": [6, 24],
+      "locales": [
+        6,
+        24
+      ],
       "link": "https://pulsarkids.com/en/",
       "message": "Math, language, logic and more, as a space adventure for kids 4–10. Here a mistake turns into a friendly hint, so your child tries again and learns. It runs right in the browser: the demo needs only a parent's email, no card. And right now the Family plan is 30% off for the first month.",
       "headline": "A space adventure that teaches",
@@ -33,14 +54,44 @@
     }
   },
   "markets": {
-    "us": { "from": "120253811801620257", "budget": 12000, "tz": "-0600", "langs": ["en"], "default": "en",
-            "page": "1408039472387465", "instagram": "17841471945024257",
-            "name": "US TX+FL+GA+NC+UT — мами дітей 3–12, 25–45, англ. інтерфейс, mobile — Leads → сайт" },
-    "pl": { "from": "Polska", "budget": 9000, "tz": "+0100", "langs": ["pl", "uk", "en"], "default": "pl",
-            "page": "1355888407616094", "instagram": "17841414719673903",
-            "name": "Polska — Warszawa, Kraków, Gdańsk, Wrocław — mamy dzieci 3–12, 27–45, інтерфейс pl / uk / en → ролик і сайт тією ж мовою — Leads → сайт" },
-    "ua": { "from": "Україна", "budget": 9000, "tz": "+0200", "langs": ["uk", "en"], "default": "uk",
-            "page": "1476861398833449", "instagram": "17841457968193958",
-            "name": "Україна — 8 міст — мами дітей 3–12, 25–45, інтерфейс uk / en → ролик і сайт тією ж мовою — Leads → сайт" }
+    "us": {
+      "from": "120253811801620257",
+      "budget": 12000,
+      "tz": "-0600",
+      "langs": [
+        "en"
+      ],
+      "default": "en",
+      "page": "1408039472387465",
+      "instagram": "17841471945024257",
+      "name": "US TX+FL+GA+NC+UT — мами дітей 3–12, 25–45, англ. інтерфейс, mobile — Leads → сайт"
+    },
+    "pl": {
+      "from": "Polska",
+      "budget": 9000,
+      "tz": "+0100",
+      "langs": [
+        "pl",
+        "uk",
+        "en"
+      ],
+      "default": "pl",
+      "page": "1355888407616094",
+      "instagram": "17841414719673903",
+      "name": "Polska — Warszawa, Kraków, Gdańsk, Wrocław — mamy dzieci 3–12, 27–45, інтерфейс pl / uk / en → ролик і сайт тією ж мовою — Leads → сайт"
+    },
+    "ua": {
+      "from": "Україна",
+      "budget": 9000,
+      "tz": "+0200",
+      "langs": [
+        "uk",
+        "en"
+      ],
+      "default": "uk",
+      "page": "1476861398833449",
+      "instagram": "17841457968193958",
+      "name": "Україна — 8 міст — мами дітей 3–12, 25–45, інтерфейс uk / en → ролик і сайт тією ж мовою — Leads → сайт"
+    }
   }
 }

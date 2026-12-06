@@ -370,6 +370,9 @@ public class AccountService {
     state.put(Fields.LOGINS, parent.getLogins());
     // A demo account: the cabinet asks to confirm the address before paying.
     state.put(Fields.CONFIRMED, parent.isConfirmed());
+    // A demo's first week: every game until then (`SubscriptionService.allowanceOf`), the badge counts the days.
+    Instant demoUntil = parent.isConfirmed() ? null : subscriptions.demoFullGamesUntilOf(parent);
+    if (demoUntil != null) state.put(Fields.DEMO_FULL_GAMES_UNTIL, demoUntil.toString());
     return state;
   }
 
@@ -825,6 +828,8 @@ public class AccountService {
           Fields.ID, p.getId(),
           Fields.EMAIL, p.getEmail(),
           Fields.CREATED_AT, Json.iso(p.getCreatedAt()),
+          // Null — a demo not confirmed yet; well after `createdAt` — a demo confirmed later (`accountKind` in the admin).
+          Fields.CONFIRMED_AT, Json.iso(p.getConfirmedAt()),
           // NULL key = an older row that shares its mailbox with another account.
           Fields.DUPLICATE_MAILBOX, p.getEmailKey() == null,
           Fields.DISABLED, p.isDisabled(),

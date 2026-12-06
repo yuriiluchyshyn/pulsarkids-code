@@ -11,7 +11,10 @@ import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
+import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.Wire;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -93,9 +96,14 @@ public class DemoService {
    * signed in (both sessions in the address's fragment, as the site hands a begun demo over; the child's is the first
    * profile, if any is left); a confirmed account — the ordinary sign-in with the address filled in (the code by email,
    * `?otp=1`, when that is the only way the address signs in to Auth0); anything else —
-   * the sign-in. Opening it counts as a visit, so a demo in use is not deleted.
+   * the sign-in. Opening it counts as a visit, so a demo in use is not deleted. `next` = `family` (the letter's second
+   * button): the window of plans opens on Family's payment for a year (`core/app/offer.ts`), which asks for the code by
+   * email first while the account is a demo.
    */
-  public String resume(String token) {
+  public String resume(String token, String next) {
+    String offer = Wire.of(PlanTier.class, next) == PlanTier.FAMILY
+        ? Fields.PLAN + "=" + PlanTier.FAMILY.wire() + "&" + Fields.PERIOD + "=" + BillingPeriod.YEAR.wire()
+        : null;
     String signIn = Portals.parents() + SIGN_IN;
     Long id = DemoTokens.verify(token);
     if (id == null) return signIn;
@@ -105,14 +113,14 @@ public class DemoService {
     if (parent.isConfirmed()) {
       String address = Fields.EMAIL + "=" + URLEncoder.encode(parent.getEmail(), StandardCharsets.UTF_8);
       // Confirmed by the code by email only — the code again, not a password form.
-      return signIn + "?" + (Auth0Users.codeOnly(parent.getEmail()) ? Fields.OTP + "=1&" : "") + address;
+      return signIn + "?" + (Auth0Users.codeOnly(parent.getEmail()) ? Fields.OTP + "=1&" : "") + address + (offer == null ? "" : "&" + offer);
     }
     accounts.markSeen(parent.getId());
     String childId = accounts.players(parent.getId()).stream().map((kid) -> String.valueOf(kid.get(Fields.ID))).findFirst().orElse(null);
     String grown = Auth.signToken(parent.getId(), parent.getEmail());
     String child = childId == null ? "" : Auth.signChildToken(parent.getId(), childId);
     log.info("[demo] account {} came back from the letter", parent.getId());
-    return Portals.parents() + CABINET + HANDOFF + grown + HANDOFF_SPLIT + child;
+    return Portals.parents() + CABINET + (offer == null ? "" : "?" + offer) + HANDOFF + grown + HANDOFF_SPLIT + child;
   }
 
   /** One more demo from this address of the network — refused past `PER_HOUR` in the last hour. */

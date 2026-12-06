@@ -11,18 +11,19 @@
     "lead": "No ads. Mistakes turn into hints, and screen time stays in your hands.",
     "freeCard": "No card",
     "demo": "Try the demo",
+    "demoShort": "Demo",
     "orAccount": "Or create a parent account",
     "freeGame": "Play right away",
     "freeProgress": "Progress is saved"
   },
   "journey": {
-    "about": "Start the journey",
+    "about": "Learn more",
     "play": "See the game",
-    "games": "To the games",
-    "parents": "For parents",
+    "games": "{gamesWord} inside",
+    "parents": "Parent dashboard",
     "faq": "Parents' questions",
-    "final": "To the finish",
-    "top": "Back to start"
+    "final": "How to start",
+    "top": "Back to top"
   },
   "showcase": {
     "title": "See what the game looks like",

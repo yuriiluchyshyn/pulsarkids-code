@@ -44,6 +44,11 @@ public enum MailText {
   /** The one letter a demo account gets (`DemoLetter`). */
   DEMO_SUBJECT("mail.demo.subject"),
   DEMO_TEXT("mail.demo.text"),
+  /** Family's card in it: the badge and the button, with Family's free days from Stripe or without them. */
+  DEMO_BADGE("mail.demo.badge"),
+  DEMO_BADGE_TRIAL("mail.demo.badge.trial", true),
+  DEMO_UPGRADE("mail.demo.upgrade"),
+  DEMO_UPGRADE_TRIAL("mail.demo.upgrade.trial", true),
   /** Texts with a number keep a key per form (`core/Plural`): `<key>.one|few|many`. */
   ENGAGEMENT_PROGRESS("mail.engagement.progress", true),
   ENGAGEMENT_PROGRESS_WEEK("mail.engagement.progressWeek", true),

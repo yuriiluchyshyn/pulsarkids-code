@@ -773,7 +773,10 @@
     },
     "next": "Next",
     "mode": "Demo mode: progress is saved on this device",
-    "keep": "Keep it for good"
+    "keep": "Keep it for good",
+    "week": "Demo week: every game is open ({days} d left)",
+    "basic": "Demo mode: the basic games are open",
+    "openAll": "Open every game"
   },
   "legal": {
     "note": "By signing in or creating an account you accept the terms and the privacy policy:",
