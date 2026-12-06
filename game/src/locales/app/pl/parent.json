@@ -221,7 +221,7 @@
     "add": "Dodaj dziecko",
     "new": "Dodaj dziecko",
     "namePlaceholder": "np. Marek",
-    "pinOk": "Dziecko loguje się nickiem i tym PIN-em. Bez PIN-u grę otwiera rodzic z panelu.",
+    "pinOk": "Wymagany: dziecko wchodzi do gry nickiem i tym PIN-em.",
     "pinBad": "✋ PIN ma mieć 4 cyfry.",
     "create": "Utwórz profil",
     "creating": "Tworzę…",

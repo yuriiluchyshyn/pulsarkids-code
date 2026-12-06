@@ -8,13 +8,10 @@
   },
   "hero": {
     "title": "Learning games for kids <span>aged 4–10</span>",
-    "lead": "No ads. Mistakes turn into hints, and screen time stays in your hands.",
-    "freeCard": "No card",
+    "lead": "Screen time you can feel good about: your child plays — and really learns.",
     "demo": "Try the demo",
     "demoShort": "Demo",
-    "orAccount": "Or create a parent account",
-    "freeGame": "Play right away",
-    "freeProgress": "Progress is saved"
+    "orAccount": "Or create a parent account"
   },
   "journey": {
     "about": "Learn more",

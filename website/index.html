@@ -120,7 +120,7 @@
         </a>
         <!-- The demo button of the bar (src/scripts/bar-demo.ts): it slides in once the first screen's demo button
              has scrolled away, and leaves while a demo button of the page is in sight — never two at once. -->
-        <a class="btn btn-try btn-small bar-demo" data-portal="parents" data-signup data-demo-start data-bar-demo href="__PARENTS_URL__/parent-login" aria-hidden="true" tabindex="-1"><span class="bar-demo-long">{{hero.demo}}</span><span class="bar-demo-short">{{hero.demoShort}}</span> <svg class="btn-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="9.5" fill="#2a1464"/><path d="M6.6 13.2l3 3 5.8-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 0.6l0.9 2.5 2.5 0.9-2.5 0.9-0.9 2.5-0.9-2.5-2.5-0.9 2.5-0.9z" fill="#fff"/></svg></a>
+        <a class="btn btn-try btn-small bar-demo" data-portal="parents" data-signup data-demo-start data-bar-demo href="__PARENTS_URL__/parent-login" aria-hidden="true" tabindex="-1"><span class="bar-demo-long">{{hero.demo}}</span><span class="bar-demo-short">{{hero.demoShort}}</span> <svg class="btn-check" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ck-bar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="11" cy="13" r="9.5" fill="url(#ck-bar)" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><path d="M6.6 13.2l3 3 5.8-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 0.6l0.9 2.5 2.5 0.9-2.5 0.9-0.9 2.5-0.9-2.5-2.5-0.9 2.5-0.9z" fill="#fff"/></svg></a>
         <!-- The sections of the page; «write a message» is in its own section and the footer. -->
         <nav aria-label="{{header.navLabel}}">
           <a href="#about">{{nav.about}}</a>
@@ -184,14 +184,9 @@
           </div>
           <!-- The one warm button (src/scripts/demo.ts): pressed, it opens the email window; without the script it leads to the parents' sign-up. -->
           <div class="try">
-            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-demo-start data-cue-target href="__PARENTS_URL__/parent-login">{{hero.demo}} <svg class="btn-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="9.5" fill="#2a1464"/><path d="M6.6 13.2l3 3 5.8-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 0.6l0.9 2.5 2.5 0.9-2.5 0.9-0.9 2.5-0.9-2.5-2.5-0.9 2.5-0.9z" fill="#fff"/></svg></a>
+            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-demo-start data-cue-target href="__PARENTS_URL__/parent-login">{{hero.demo}} <svg class="btn-check" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ck-hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="11" cy="13" r="9.5" fill="url(#ck-hero)" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><path d="M6.6 13.2l3 3 5.8-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 0.6l0.9 2.5 2.5 0.9-2.5 0.9-0.9 2.5-0.9-2.5-2.5-0.9 2.5-0.9z" fill="#fff"/></svg></a>
             <!-- Right under the button, quiet: the other way in — a parents' account straight away. -->
             <a class="hero-account" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{hero.orAccount}}</a>
-            <ul class="try-notes">
-              <li>{{hero.freeCard}}</li>
-              <li>{{hero.freeGame}}</li>
-              <li>{{hero.freeProgress}}</li>
-            </ul>
           </div>
         </div>
 

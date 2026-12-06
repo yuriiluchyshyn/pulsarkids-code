@@ -8,13 +8,10 @@
   },
   "hero": {
     "title": "Gry edukacyjne dla dzieci <span>4–10 lat</span>",
-    "lead": "Bez reklam. Błąd staje się podpowiedzią, a czas gry jest pod Twoją kontrolą.",
-    "freeCard": "Bez karty",
+    "lead": "Czas przed ekranem bez wyrzutów sumienia: dziecko gra i naprawdę się uczy.",
     "demo": "Wypróbuj demo",
     "demoShort": "Demo",
-    "orAccount": "Lub utwórz konto rodzica",
-    "freeGame": "Gra od razu",
-    "freeProgress": "Postępy są zapisywane"
+    "orAccount": "Lub utwórz konto rodzica"
   },
   "journey": {
     "about": "Dowiedz się więcej",

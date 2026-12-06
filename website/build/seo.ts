@@ -82,7 +82,7 @@ export function llmsTxt(urls: PublicUrls, dictionaries: Dictionaries = loadDicti
     '## Links',
     '',
     ...SITE_LANGS.map((lang) => `- [${text(dictionaries[lang].meta as Dict, 'title')}](${urls.site}/${sitePath(lang)}) — ${LANGUAGES[lang].name}`),
-    `- [${text(cta, 'try')}](${urls.play}${TRIAL_PATH}): ${['freeCard', 'freeGame', 'freeProgress'].map((key) => text(hero, key)).join(' · ')}`,
+    `- [${text(cta, 'try')}](${urls.play}${TRIAL_PATH}): ${text(hero, 'lead')}`,
     `- [${text(group('catalog'), 'all')}](${urls.site}/${sitePath(lang)}${GAMES_SLUG})`,
     // Who makes it, the guides that answer a parent's question, and the sheets to print.
     ...extraPages(lang, urls, dictionaries).filter((page) => page.kind !== 'sheet').map((page) => `- [${page.name}](${urls.site}/${sitePath(lang)}${page.slug}): ${page.line}`),

@@ -221,7 +221,7 @@
     "add": "Add a child",
     "new": "Add a child",
     "namePlaceholder": "e.g. Mark",
-    "pinOk": "Your child signs in with the nickname and this PIN. Without one, you open the game from the parents’ area.",
+    "pinOk": "Required: your child signs in with the nickname and this PIN.",
     "pinBad": "✋ A PIN is 4 digits.",
     "create": "Create the profile",
     "creating": "Creating…",

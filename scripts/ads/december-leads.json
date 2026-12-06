@@ -1,6 +1,6 @@
 {
-  "campaignName": "Pulsar Kids — Грудень 8.12–7.01 — США · Польща · Україна — Leads (CompleteRegistration: демо + акаунт) → сайт — FB + IG + Threads — €300",
-  "start": "2026-12-08T00:00:00",
+  "campaignName": "Pulsar Kids — Грудень 7.12–7.01 — США · Польща · Україна — Leads (CompleteRegistration: демо + акаунт) → сайт — FB + IG + Threads — €300",
+  "start": "2026-12-07T06:00:00",
   "end": "2027-01-07T23:59:00",
   "cta": "LEARN_MORE",
   "pixel": "1622060529422703",
@@ -64,7 +64,7 @@
       "default": "en",
       "page": "1408039472387465",
       "instagram": "17841471945024257",
-      "name": "US TX+FL+GA+NC+UT — мами дітей 3–12, 25–45, англ. інтерфейс, mobile — Leads → сайт"
+      "name": "US TX+FL+GA+NC+UT — батьки дітей 3–12, 25–45, англ. інтерфейс, mobile — Leads → сайт"
     },
     "pl": {
       "from": "Polska",
@@ -78,7 +78,22 @@
       "default": "pl",
       "page": "1355888407616094",
       "instagram": "17841414719673903",
-      "name": "Polska — Warszawa, Kraków, Gdańsk, Wrocław — mamy dzieci 3–12, 27–45, інтерфейс pl / uk / en → ролик і сайт тією ж мовою — Leads → сайт"
+      "name": "Polska — Warszawa (20 км), Kraków, Gdańsk, Wrocław, Poznań, Katowice, Łódź, Lublin, Rzeszów, Szczecin, Bydgoszcz (17 км) — rodzice dzieci 3–12, 27–45, інтерфейс pl / uk / en → ролик і сайт тією ж мовою — Leads → сайт",
+      "geo": {
+        "cities": [
+          "Warszawa 20 km",
+          "Kraków",
+          "Gdańsk",
+          "Wrocław",
+          "Poznań",
+          "Katowice",
+          "Łódź",
+          "Lublin",
+          "Rzeszów",
+          "Szczecin",
+          "Bydgoszcz (17 km)"
+        ]
+      }
     },
     "ua": {
       "from": "Україна",
@@ -91,7 +106,50 @@
       "default": "uk",
       "page": "1476861398833449",
       "instagram": "17841457968193958",
-      "name": "Україна — 8 міст — мами дітей 3–12, 25–45, інтерфейс uk / en → ролик і сайт тією ж мовою — Leads → сайт"
+      "name": "Україна — Київ + Київська обл., Львів, Тернопіль, Рівне, Івано-Франківськ, Вінниця, Луцьк, Хмельницький, Одеса, Дніпро, Харків, Житомир (17 км) — батьки дітей 3–12, 25–45, інтерфейс uk / en → ролик і сайт тією ж мовою — Leads → сайт",
+      "geo": {
+        "regions": [
+          "4290 Kyiv",
+          "3790 Kyiv Oblast"
+        ],
+        "cities17km": [
+          "Lviv",
+          "Ternopil",
+          "Rivne",
+          "Ivano-Frankivsk",
+          "Vinnytsia",
+          "Lutsk",
+          "Khmelnytskyi",
+          "Odesa",
+          "Dnipro",
+          "Kharkiv",
+          "Zhytomyr"
+        ]
+      }
     }
-  }
+  },
+  "schedule": [
+    {
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start_minute": 1020,
+      "end_minute": 1260,
+      "timezone_type": "USER"
+    },
+    {
+      "days": [
+        0,
+        6
+      ],
+      "start_minute": 540,
+      "end_minute": 1260,
+      "timezone_type": "USER"
+    }
+  ],
+  "genders": "all (owner 2026-12-06)"
 }

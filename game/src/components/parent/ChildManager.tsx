@@ -143,7 +143,10 @@ export function ChildManager({
     return () => window.clearTimeout(timer);
   }, [draft.nickname, adding, token]);
 
-  const pinValid = draft.pin === '' || /^\d{4}$/.test(draft.pin);
+  // A new profile needs its PIN: the child signs in with the nickname and these 4 digits, so «Створити профіль»
+  // stays off until all four are there. Only a typed-but-short PIN is called out; an empty field just waits.
+  const pinValid = /^\d{4}$/.test(draft.pin);
+  const pinShort = draft.pin !== '' && !pinValid;
   const canSave =
     draft.name.trim().length > 0 &&
     NICKNAME_RE.test(draft.nickname.trim().toLowerCase()) &&
@@ -317,11 +320,11 @@ export function ChildManager({
                 setDraft((d) => ({ ...d, pin: e.target.value.replace(/\D/g, '').slice(0, 4) }))
               }
               aria-label={t('parent.profile.pinLabel')}
+              aria-required="true"
+              aria-invalid={pinShort}
             />
             <p className={styles.nickStatus}>
-              {pinValid
-                ? t('cm.pinOk')
-                : t('cm.pinBad')}
+              {pinShort ? t('cm.pinBad') : t('cm.pinOk')}
             </p>
           </div>
 

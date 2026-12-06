@@ -1,6 +1,6 @@
 /* ---- the journey button (`.journey`, src/scripts/journey.ts) ---- */
-/* A quiet see-through pill at the bottom of the screen, in its middle: what comes next on the page. No fill and no glow,
-   so the warm demo button stays the only bright one; the words cross-fade in place and the pill eases to their width,
+/* A third-plan hint at the bottom of the screen, in its middle: what comes next on the page. Plain soft words, no
+   border, no fill and no glow, so the warm demo button stays the only one that calls; the words cross-fade in place and the pill eases to their width,
    the arrow breathes downwards (upwards on the way back to the start). */
 .journey {
   position: fixed;
@@ -12,25 +12,23 @@
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  padding: 0 14px 0 18px;
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  padding: 0 12px;
+  border: 0;
   border-radius: 999px;
-  background: rgba(30, 10, 69, 0.55);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: rgba(255, 255, 255, 0.78);
-  font-weight: 600;
-  font-size: 0.95rem;
+  background: none;
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 500;
+  font-size: 0.88rem;
   text-decoration: none;
+  /* Readable over any section without a pill behind it. */
+  text-shadow: 0 1px 6px rgba(14, 5, 36, 0.9);
   transition:
     color 0.2s ease,
-    border-color 0.2s ease,
     scale 0.2s ease;
 }
 @media (hover: hover) {
   .journey:hover {
     color: var(--ink);
-    border-color: rgba(255, 255, 255, 0.6);
   }
 }
 .journey:active {
@@ -42,8 +40,9 @@
 }
 .journey-arrow {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 1px 4px rgba(14, 5, 36, 0.9));
   animation: journey-breathe 1.8s ease-in-out infinite;
   transition: rotate 0.4s ease;
 }
@@ -92,11 +91,13 @@
     display: none;
   }
 }
-/* The tick inside the warm demo button, in place of the arrow. */
+/* The tick inside the warm demo button, in place of the arrow: a green badge (light to deep green, thin white rim,
+   white sparkle) with a soft green glow — «it's safe, go» on the yellow. */
 .btn-check {
   flex: none;
-  width: 1.25em;
-  height: 1.25em;
-  margin-left: 2px;
-  vertical-align: -0.25em;
+  width: 1.3em;
+  height: 1.3em;
+  margin-left: 4px;
+  vertical-align: -0.27em;
+  filter: drop-shadow(0 2px 4px rgba(5, 150, 105, 0.45));
 }

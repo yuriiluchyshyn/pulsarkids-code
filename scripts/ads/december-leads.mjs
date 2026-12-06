@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * December 8.12.2026–7.01.2027 leads campaign: the Black Friday leads set-up (same countries, audiences, placements,
+ * December 7.12.2026–7.01.2027 leads campaign: the Black Friday leads set-up (same countries, audiences, placements,
  * the same Kitchen and Scroll videos without the Black Friday ribbon), but the ad leads to the site's main page,
  * and the video, texts and page follow the language of the viewer's Facebook / Instagram interface
  * (Meta's multi-language ads: asset_feed_spec + locales rules). Success = CompleteRegistration — a demo by email or
@@ -63,6 +63,7 @@ const bfSet = (from) => bfSets.find((s) => s.id === from || s.name.startsWith(fr
 function targetingOf(m) {
   const t = structuredClone(bfSet(m.from).targeting)
   delete t.geo_locations.location_types
+  delete t.genders // mothers and fathers alike
   t.locales = m.langs.flatMap((l) => spec.copy[l].locales)
   return t
 }
@@ -137,6 +138,8 @@ for (const [market, m] of Object.entries(spec.markets)) {
     state.adsets[market] = metaJson('post', `${ACT}/adsets`, JSON.stringify({
       name: m.name, campaign_id: state.campaign, status: 'PAUSED',
       lifetime_budget: m.budget, start_time: at(spec.start, m.tz), end_time: at(spec.end, m.tz),
+      // Only the parents' hours, by the viewer's own clock (day parting needs a lifetime budget).
+      pacing_type: ['day_parting'], adset_schedule: spec.schedule,
       optimization_goal: 'OFFSITE_CONVERSIONS', billing_event: 'IMPRESSIONS', bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
       destination_type: 'WEBSITE',
       promoted_object: { pixel_id: spec.pixel, custom_event_type: 'COMPLETE_REGISTRATION' },
