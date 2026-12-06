@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The machine-to-machine application the API deletes a parent's Auth0 users with, when an account is deleted
-# (`core/Auth0Users`, `AccountErasureService`): «Pulsar Kids API (delete users)», granted read:users + delete:users on
+# (`core/Auth0Users`, `AccountErasureService`): «Pulsar Kids API (delete users)», granted read:users + delete:users + update:users (marking a password user confirmed after the code by email) on
 # the tenant's Management API and nothing else. Run again, it keeps the application and only re-checks the grant.
 # It writes AUTH0_MGMT_DOMAIN / _CLIENT_ID / _CLIENT_SECRET into ../.secrets/aws/api.env and api.dev.env (replacing
 # old values); upload them with `scripts/deploy.sh prod env` / `dev env`. Without them deleting an account leaves the
@@ -10,7 +10,7 @@ set -euo pipefail
 TENANT="dev-7l08kilgmxhlt387.us.auth0.com"
 NAME="Pulsar Kids API (delete users)"
 AUDIENCE="https://$TENANT/api/v2/"
-SCOPES='["read:users","delete:users"]'
+SCOPES='["read:users","delete:users","update:users"]'
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SECRETS="$HERE/../../../.secrets/aws"
 api() { auth0 api "$@" --tenant "$TENANT" < /dev/null; }
@@ -30,7 +30,7 @@ if [ -z "$grant" ]; then
 else
   jq -n --argjson s "$SCOPES" '{scope: $s}' | apiIn patch "client-grants/$grant" >/dev/null
 fi
-echo "✓  grant: read:users, delete:users"
+echo "✓  grant: read:users, delete:users, update:users"
 
 secret="$(api get "clients/$id" -q 'fields=client_secret' | jq -r .client_secret)"
 [ -n "$secret" ] && [ "$secret" != null ] || { echo "the secret was not read (auth0 login with read:client_keys)"; exit 1; }

@@ -304,34 +304,105 @@ public class DemoSteps {
    */
   @When("демо-батьки вводять код із пошти")
   public void entersCode() throws Exception {
-    KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-    generator.initialize(2048);
-    KeyPair keys = generator.generateKeyPair();
-    auth0DomainBefore = Env.get(Vars.VITE_AUTH0_DOMAIN, null);
-    auth0ClientBefore = Env.get(Vars.VITE_AUTH0_CLIENT_ID, null);
-    auth0 = true;
-    Env.set(Vars.VITE_AUTH0_DOMAIN, TENANT);
-    Env.set(Vars.VITE_AUTH0_CLIENT_ID, CLIENT_ID);
-    RSAPublicKey key = (RSAPublicKey) keys.getPublic();
-    Auth0.useKeySource((domain) -> {
-      var jwks = Json.object();
-      jwks.putArray("keys").addObject().put("kty", "RSA").put("kid", KEY_ID).put("use", "sig").put("alg", "RS256")
-          .put("n", B64.encodeToString(unsigned(key.getModulus().toByteArray())))
-          .put("e", B64.encodeToString(unsigned(key.getPublicExponent().toByteArray())));
-      return jwks;
-    });
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, auth0Token("email|" + UUID.randomUUID(), true)), null);
+    assertEquals(200, world.status, answer.toString());
+  }
+
+  /** The users of Auth0 as the API asks them (`Auth0Users`): none with a password; the confirmed ones noted. */
+  private final List<String> markedConfirmed = new ArrayList<>();
+
+  @Given("в Auth0 у цієї адреси ще немає пароля")
+  public void noPasswordYet() {
+    auth0Users = true;
+    markedConfirmed.clear();
+    Auth0Users.useDirectory(new Auth0Users.Directory() {
+      @Override
+      public List<String> idsOf(Auth0Users.Config config, String asked) {
+        return List.of("email|" + UUID.randomUUID());
+      }
+
+      @Override
+      public void delete(Auth0Users.Config config, String userId) {}
+
+      @Override
+      public void verifyEmail(Auth0Users.Config config, String userId) {
+        markedConfirmed.add(userId);
+      }
+    }, new Auth0Users.Config(TENANT, "mgmt", "secret"));
+  }
+
+  @Then("вхід просить задати пароль на реєстрації Auth0")
+  public void asksPassword() {
+    assertTrue(answer.path(Fields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
+    assertFalse(answer.path(Fields.PROOF).asText("").isBlank(), answer.toString());
+    assertNotNull(confirmedAt());
+  }
+
+  @When("батьки задають пароль на реєстрації Auth0 і повертаються")
+  public void setsPassword() throws Exception {
+    String proof = answer.path(Fields.PROOF).asText();
+    // Auth0's sign-up makes a password user whose address it has not confirmed yet (its letter is on the way).
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, auth0Token(PASSWORD_USER, false), Fields.PROOF, proof), null);
+  }
+
+  @When("хтось без коду реєструє цю адресу з паролем на Auth0")
+  public void signsUpWithoutCode() throws Exception {
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, auth0Token(PASSWORD_USER, false)), null);
+  }
+
+  @Then("вони входять, і Auth0 знає, що адресу підтверджено")
+  public void inAndConfirmed() {
+    assertEquals(200, world.status, answer.toString());
+    assertFalse(answer.path(Fields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
+    assertEquals(parent, answer.at("/user/id").asInt());
+    assertEquals(List.of(PASSWORD_USER), markedConfirmed);
+  }
+
+  @Then("вхід чекає підтвердження пошти листом Auth0")
+  public void waitsForLetter() {
+    assertEquals("email_not_verified", answer.path(Fields.ERROR).asText(), answer.toString());
+    assertTrue(markedConfirmed.isEmpty());
+  }
+
+  private static final String PASSWORD_USER = "auth0|password-user";
+
+  /**
+   * An ID token of the stand-in Auth0 tenant (`sub`: `email|…` — the code by email, `auth0|…` — a password), the tenant
+   * stood up the first time.
+   */
+  private String auth0Token(String sub, boolean verified) throws Exception {
+    if (keys == null) {
+      KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+      generator.initialize(2048);
+      keys = generator.generateKeyPair();
+    }
+    if (!auth0) {
+      auth0DomainBefore = Env.get(Vars.VITE_AUTH0_DOMAIN, null);
+      auth0ClientBefore = Env.get(Vars.VITE_AUTH0_CLIENT_ID, null);
+      auth0 = true;
+      Env.set(Vars.VITE_AUTH0_DOMAIN, TENANT);
+      Env.set(Vars.VITE_AUTH0_CLIENT_ID, CLIENT_ID);
+      RSAPublicKey key = (RSAPublicKey) keys.getPublic();
+      Auth0.useKeySource((domain) -> {
+        var jwks = Json.object();
+        jwks.putArray("keys").addObject().put("kty", "RSA").put("kid", KEY_ID).put("use", "sig").put("alg", "RS256")
+            .put("n", B64.encodeToString(unsigned(key.getModulus().toByteArray())))
+            .put("e", B64.encodeToString(unsigned(key.getPublicExponent().toByteArray())));
+        return jwks;
+      });
+    }
     long now = Instant.now().getEpochSecond();
-    var claims = Json.object().put("iss", "https://" + TENANT + "/").put("aud", CLIENT_ID).put("sub", "email|" + UUID.randomUUID())
-        .put(Fields.EMAIL, email).put(Fields.EMAIL_VERIFIED, true).put("iat", now).put("exp", now + 300);
+    var claims = Json.object().put("iss", "https://" + TENANT + "/").put("aud", CLIENT_ID).put(Fields.SUB, sub)
+        .put(Fields.EMAIL, email).put(Fields.EMAIL_VERIFIED, verified).put("iat", now).put("exp", now + 300);
     String signed = B64.encodeToString(("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"" + KEY_ID + "\"}").getBytes(StandardCharsets.UTF_8))
         + "." + B64.encodeToString(Json.write(claims).getBytes(StandardCharsets.UTF_8));
     Signature signer = Signature.getInstance("SHA256withRSA");
     signer.initSign(keys.getPrivate());
     signer.update(signed.getBytes(StandardCharsets.US_ASCII));
-    String idToken = signed + "." + B64.encodeToString(signer.sign());
-    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, idToken), null);
-    assertEquals(200, world.status, answer.toString());
+    return signed + "." + B64.encodeToString(signer.sign());
   }
+
+  private static KeyPair keys;
 
   private static byte[] unsigned(byte[] bytes) {
     return bytes.length > 1 && bytes[0] == 0 ? Arrays.copyOfRange(bytes, 1, bytes.length) : bytes;
