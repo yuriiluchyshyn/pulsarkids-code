@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { legalUrl } from '@pulsar/platform';
 import { api } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { adClickToAsk, adConsentNeeded, answerAdConsent, reportAdClick } from '@/core/app/adClick';
+import { adClickToReport, adClickUndecided, adConsentNeeded, answerAdConsent, reportAdClick } from '@/core/app/adClick';
 import { siteOrigin } from '@/core/app/portal';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useLang, useT } from '@/core/translator';
@@ -14,7 +14,7 @@ import styles from './AdConsentBar.module.css';
  * privacy policy (the details are there — the layered notice the GDPR allows); «Відхилити» and «Дозволити» stand side
  * by side and alike, as the law asks. The answer is the visitor's cookie choice, so the site does not ask again; a
  * «yes» lets the API tell Meta of the sign-up (`reportAdClick`). Where the rules need no question, the click is
- * settled by the country and told without one.
+ * settled by the country and told without one; a demo begun on the site from an ad is told the same way.
  */
 export function AdConsentBar() {
   const t = useT();
@@ -23,7 +23,14 @@ export function AdConsentBar() {
   const [ask, setAsk] = useState(false);
 
   useEffect(() => {
-    if (!token || !adClickToAsk()) return;
+    if (!token) return;
+    // Allowed already (a «yes» given before, or a demo begun from an ad outside the GDPR): told without a question.
+    if (adClickToReport()) {
+      void reportAdClick((fbc) => api.adConsent(token, { fbc }));
+      return;
+    }
+    // Undecided: settled by a choice made since (the site's cookie card), by the country, or by asking here.
+    if (!adClickUndecided()) return;
     let alive = true;
     void adConsentNeeded().then((needed) => {
       if (!alive) return;

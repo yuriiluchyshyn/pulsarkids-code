@@ -1,7 +1,7 @@
 /**
  * The demo by a parent's email (`docs/specs/features/email-demo-access.feature`, `docs/architecture/demo-access.md`).
  *
- * Every way in — «Спробувати демо →» on the first screen and at the end of the main page (`a[data-demo-start]`), a game
+ * Every way in — «Спробувати демо ✓» on the first screen and at the end of the main page (`a[data-demo-start]`), a game
  * page's «Грати в цю гру» (`a[data-trial]`, naming its game) — opens one email window (`dialog[data-demo]`). Sent, the
  * window breaks into stars (`starburst.ts`) while the API makes the account; ready, the stars streak away and the
  * parents' cabinet opens. A refusal gathers the stars back into the window, which says why.

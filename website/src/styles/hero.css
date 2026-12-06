@@ -280,31 +280,10 @@ h1 span {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* At the bottom of the first screen, in its middle: on to the page. The screen keeps room for it. */
+/* The screen keeps room at its bottom for the journey button (journey.css). */
 .hero {
   position: relative;
   padding-bottom: 76px;
-}
-.hero-more {
-  position: absolute;
-  z-index: 1;
-  bottom: 12px;
-  left: 50%;
-  translate: -50% 0;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 6px 12px;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-.hero-more span {
-  order: -1;
-  color: var(--soft);
-  font-size: 1.3rem;
-  line-height: 1;
 }
 /* Under the demo button: the other way in, quiet. */
 .hero-account {
@@ -376,7 +355,20 @@ h1 span {
 /* On a phone and a tablet the heading sits high, right under the bar, not in the middle of the screen. */
 @media (max-width: 859px) {
   .hero {
-    align-content: start;
+    align-content: stretch;
     padding-top: clamp(14px, 2.6svh, 28px);
+  }
+  /* The column fills the screen: the phones take what height is spare (no wider than the screen lets the fan be),
+     and whatever is left is shared evenly between the heading, the phones and the button — no crowd at the top and
+     no empty floor at the bottom. */
+  .hero > div:first-child {
+    align-self: stretch;
+    justify-content: space-evenly;
+  }
+  .hero-phones {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: clamp(120px, 24svh, 260px);
+    max-height: min(42svh, 80vw);
   }
 }

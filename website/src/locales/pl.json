@@ -11,10 +11,18 @@
     "lead": "Bez reklam. Błąd staje się podpowiedzią, a czas gry jest pod Twoją kontrolą.",
     "freeCard": "Bez karty",
     "demo": "Wypróbuj demo",
-    "more": "Dowiedz się więcej",
     "orAccount": "Lub utwórz konto rodzica",
     "freeGame": "Gra od razu",
     "freeProgress": "Postępy są zapisywane"
+  },
+  "journey": {
+    "about": "Zacznij podróż",
+    "play": "Zobacz grę",
+    "games": "Do gier",
+    "parents": "Dla rodziców",
+    "faq": "Pytania rodziców",
+    "final": "Do mety",
+    "top": "Na start"
   },
   "showcase": {
     "title": "Zobacz, jak wygląda gra",

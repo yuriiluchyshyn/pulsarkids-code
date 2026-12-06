@@ -1,0 +1,42 @@
+{
+  "adsets": {
+    "us": "120253981641800257",
+    "pl": "120253981669540257",
+    "ua": "120253981698140257"
+  },
+  "ads": {
+    "us:kitchen": {
+      "ad": "120253981660990257",
+      "creative": "1061281590315278"
+    },
+    "us:scroll": {
+      "ad": "120253981669420257",
+      "creative": "959932107050366"
+    },
+    "pl:kitchen": {
+      "ad": "120253981686950257",
+      "creative": "1499202664983460"
+    },
+    "pl:scroll": {
+      "ad": "120253981697730257",
+      "creative": "2361746507998131"
+    },
+    "ua:kitchen": {
+      "ad": "120253981703160257",
+      "creative": "1535117528482737"
+    },
+    "ua:scroll": {
+      "ad": "120253981709840257",
+      "creative": "1939059674111659"
+    }
+  },
+  "media": {
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/kitchen-xmas/cuts/kitchen-xmas-en.mp4": "1954587822183631",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/scroll-xmas-happy/cuts/scroll-xmas-happy-en.mp4": "1140277068911151",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/kitchen-xmas/cuts/kitchen-xmas-pl.mp4": "1874309153582161",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/kitchen-xmas/cuts/kitchen-xmas-uk.mp4": "1950245036348423",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/scroll-xmas-happy/cuts/scroll-xmas-happy-pl.mp4": "4724273144472527",
+    "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/video-kit/ads/scroll-xmas-happy/cuts/scroll-xmas-happy-uk.mp4": "1966613137635533"
+  },
+  "campaign": "120253981641510257"
+}
