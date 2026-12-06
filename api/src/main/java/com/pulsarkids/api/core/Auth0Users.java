@@ -15,7 +15,9 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Auth0's Management API, for one job: when an account is deleted, its Auth0 users go too — every user of the
+ * Auth0's Management API. When an account is deleted, its Auth0 users go too; a parent who proved the address with the
+ * one-time code by email is asked for a password (`hasPassword`), and that password user is marked confirmed
+ * (`verifyEmail`, `update:users`). Deleting: every user of the
  * address (a password sign-up and a Google one are two users of one mailbox). A machine-to-machine token is asked
  * for each deletion (they are rare; the Free plan's quota of tokens is far away).
  */
@@ -33,6 +35,8 @@ public final class Auth0Users {
   private static final String AUDIENCE = "audience";
   private static final String ACCESS_TOKEN = "access_token";
   private static final String USER_ID = "user_id";
+  private static final String EMAIL_VERIFIED = "email_verified";
+  private static final String PATCH = "PATCH";
   private static final String MESSAGE = "message";
   private static final String ERROR_DESCRIPTION = "error_description";
   private static final String AUTHORIZATION = "Authorization";
@@ -48,6 +52,11 @@ public final class Auth0Users {
     List<String> idsOf(Config config, String email) throws Exception;
 
     void delete(Config config, String userId) throws Exception;
+
+    /** Mark the user's address confirmed (`email_verified`), with no letter sent. */
+    default void verifyEmail(Config config, String userId) throws Exception {
+      throw new UnsupportedOperationException("verifyEmail");
+    }
   }
 
   public record Config(String domain, String clientId, String clientSecret) {}
@@ -72,6 +81,15 @@ public final class Auth0Users {
         if (id != null && !id.isBlank()) ids.add(id);
       }
       return ids;
+    }
+
+    @Override
+    public void verifyEmail(Config config, String userId) throws Exception {
+      String url = HTTPS + config.domain() + API_PATH + USERS_PATH + URLEncoder.encode(userId, StandardCharsets.UTF_8);
+      String body = Json.MAPPER.writeValueAsString(Json.map(EMAIL_VERIFIED, true));
+      HttpResponse<byte[]> res = HTTP.send(authorised(config, HttpRequest.newBuilder(URI.create(url)))
+          .header(CONTENT_TYPE, JSON).method(PATCH, HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofByteArray());
+      if (res.statusCode() / 100 != 2) throw refused("verify email", res);
     }
 
     @Override
@@ -144,6 +162,57 @@ public final class Auth0Users {
     if (config == null) throw new IllegalStateException("auth0_mgmt_not_configured");
     if (email == null || email.isBlank()) return List.of();
     return directory.idsOf(config, email.strip().toLowerCase(Locale.ROOT));
+  }
+
+  /** The prefix of a user of the Passwordless connection `email` (one-time code by email). */
+  private static final String CODE_USER = "email|";
+
+  /**
+   * Whether this address signs in to Auth0 by the one-time code by email only: it has users, and every one of them is
+   * of the Passwordless connection `email` — no password and no Google to sign in with (a demo confirmed by its code).
+   * Not set up, or Auth0 not answering — false: the ordinary sign-in, as before.
+   */
+  public static boolean codeOnly(String email) {
+    try {
+      if (!enabled()) return false;
+      List<String> ids = find(email);
+      return !ids.isEmpty() && ids.stream().allMatch(Auth0Users::isCodeUser);
+    } catch (Exception err) {
+      return false;
+    }
+  }
+
+  /** The prefix of a user of the database connection (email + password). */
+  private static final String PASSWORD_USER = "auth0|";
+
+  /**
+   * Whether this address has a password to sign in to Auth0 with (a user of the database connection). Not set up, or
+   * Auth0 not answering — true: nobody is held at a password step because Auth0 could not be asked.
+   */
+  public static boolean hasPassword(String email) {
+    try {
+      if (!enabled()) return true;
+      return find(email).stream().anyMatch((id) -> id.startsWith(PASSWORD_USER));
+    } catch (Exception err) {
+      return true;
+    }
+  }
+
+  /** Whether a user id is of the database connection (`auth0|…`). */
+  public static boolean isPasswordUser(String userId) {
+    return userId != null && userId.startsWith(PASSWORD_USER);
+  }
+
+  /** Whether a user id is of the Passwordless connection `email` (`email|…`). */
+  public static boolean isCodeUser(String userId) {
+    return userId != null && userId.startsWith(CODE_USER);
+  }
+
+  /** Tell Auth0 this user's address is confirmed (`update:users`). Throws when Auth0 cannot be asked, or is not set up. */
+  public static void verifyEmail(String userId) throws Exception {
+    Config config = current();
+    if (config == null) throw new IllegalStateException("auth0_mgmt_not_configured");
+    directory.verifyEmail(config, userId);
   }
 
   /** Each Auth0 user of this address as a page of Auth0's dashboard (`Consoles.auth0User`); empty when not set up. */

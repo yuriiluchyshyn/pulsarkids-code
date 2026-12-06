@@ -88,7 +88,7 @@ export interface ChildProfile {
   name: string;
   /** Unique low-text handle shown in the child drawer (`^[a-z0-9_]{3,12}$`). */
   nickname: string;
-  /** A NEW 3–4 digit PIN, as the parent types it (`''` — none typed: the kept one stays). The server never sends a PIN. */
+  /** A NEW 4-digit PIN (one of 3 digits set before still opens its child), as the parent types it (`''` — none typed: the kept one stays). The server never sends a PIN. */
   pin: string;
   /** The profile has a PIN. */
   hasPin: boolean;
@@ -869,8 +869,8 @@ export function withPinsKept(save: PersistableState): PersistableState {
     children: save.children.map((c) => {
       const { pin, clearPin, hasPin } = c.profile;
       if (!pin && !clearPin) return c;
-      // Fewer than three digits are no PIN: the server keeps the one it had.
-      return { ...c, profile: { ...c.profile, pin: '', clearPin: false, hasPin: clearPin ? false : hasPin || pin.length >= 3 } };
+      // Fewer than four digits are no new PIN: the server keeps the one it had.
+      return { ...c, profile: { ...c.profile, pin: '', clearPin: false, hasPin: clearPin ? false : hasPin || pin.length >= 4 } };
     }),
   };
 }

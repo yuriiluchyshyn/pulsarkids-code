@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Auth;
 import com.pulsarkids.api.core.Auth0;
+import com.pulsarkids.api.core.Auth0Users;
 import com.pulsarkids.api.core.DemoTokens;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Json;
@@ -89,6 +90,8 @@ public class DemoSteps {
   private int parent;
   /** Whether a scenario stood up the Auth0 stand-in, and the values it covered. */
   private boolean auth0;
+  /** Whether a scenario stood up the stand-in of Auth0's users (`Auth0Users`). */
+  private boolean auth0Users;
   private String auth0DomainBefore;
   private String auth0ClientBefore;
 
@@ -114,6 +117,10 @@ public class DemoSteps {
     for (String each : emails) db.update("DELETE FROM wk_parents WHERE email = ?", each);
     world.close();
     Env.set(MAIL_SENDING, sendingBefore);
+    if (auth0Users) {
+      Auth0Users.useDirectory(null, null);
+      auth0Users = false;
+    }
     if (auth0) {
       Env.set(Vars.VITE_AUTH0_DOMAIN, auth0DomainBefore);
       Env.set(Vars.VITE_AUTH0_CLIENT_ID, auth0ClientBefore);
@@ -186,6 +193,33 @@ public class DemoSteps {
   public void confirmedAccount() throws Exception {
     parent = world().family("confirmed", PlanTier.FREE, "uk");
     email = world.emailOf(parent);
+  }
+
+  /** Its only Auth0 user is of the Passwordless connection `email`: no password, no Google. */
+  @Given("є акаунт батьків, підтверджений лише кодом із пошти")
+  public void confirmedByCode() throws Exception {
+    confirmedAccount();
+    auth0Users = true;
+    String address = email.toLowerCase(java.util.Locale.ROOT);
+    Auth0Users.useDirectory(new Auth0Users.Directory() {
+      @Override
+      public List<String> idsOf(Auth0Users.Config config, String asked) {
+        return asked.equals(address) ? List.of("email|" + UUID.randomUUID()) : List.of();
+      }
+
+      @Override
+      public void delete(Auth0Users.Config config, String userId) {}
+    }, new Auth0Users.Config("tenant.example.auth0.com", "mgmt", "secret"));
+  }
+
+  @Then("відповідь веде на вхід кодом із пошти")
+  public void leadsToCode() {
+    assertTrue(answer.path(Fields.BY_CODE).asBoolean(false), answer.toString());
+  }
+
+  @Then("відповідь веде на звичайний вхід")
+  public void leadsToPassword() {
+    assertFalse(answer.path(Fields.BY_CODE).asBoolean(false), answer.toString());
   }
 
   @When("хтось починає демо з адресою цього акаунта")

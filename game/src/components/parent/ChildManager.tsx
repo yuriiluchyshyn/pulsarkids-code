@@ -143,7 +143,7 @@ export function ChildManager({
     return () => window.clearTimeout(timer);
   }, [draft.nickname, adding, token]);
 
-  const pinValid = draft.pin === '' || /^\d{3,4}$/.test(draft.pin);
+  const pinValid = draft.pin === '' || /^\d{4}$/.test(draft.pin);
   const canSave =
     draft.name.trim().length > 0 &&
     NICKNAME_RE.test(draft.nickname.trim().toLowerCase()) &&

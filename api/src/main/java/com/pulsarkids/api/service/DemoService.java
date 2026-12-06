@@ -1,6 +1,7 @@
 package com.pulsarkids.api.service;
 
 import com.pulsarkids.api.core.Auth;
+import com.pulsarkids.api.core.Auth0Users;
 import com.pulsarkids.api.core.DemoTokens;
 import com.pulsarkids.api.core.Portals;
 import com.pulsarkids.api.core.Emails;
@@ -65,7 +66,10 @@ public class DemoService {
     schema.ensure();
     Parent known = accounts.findParentByEmail(email);
     if (known != null) {
-      throw new HttpError(known.isConfirmed() ? ApiError.ACCOUNT_EXISTS : ApiError.DEMO_EXISTS, Map.of(Fields.EMAIL, Emails.normalise(email)));
+      if (!known.isConfirmed()) throw new HttpError(ApiError.DEMO_EXISTS, Map.of(Fields.EMAIL, Emails.normalise(email)));
+      // Confirmed by the code by email only: Auth0's ordinary sign-in would ask a password there is none of — the site
+      // leads to the code again (`?otp=1`).
+      throw new HttpError(ApiError.ACCOUNT_EXISTS, Map.of(Fields.EMAIL, Emails.normalise(email), Fields.BY_CODE, Auth0Users.codeOnly(email)));
     }
     count(address);
     Parent parent = accounts.createDemoParent(email, source);
@@ -87,7 +91,8 @@ public class DemoService {
   /**
    * Where the letter's button leads (`core/DemoTokens`): a demo not yet confirmed — straight into its parents' area,
    * signed in (both sessions in the address's fragment, as the site hands a begun demo over; the child's is the first
-   * profile, if any is left); a confirmed account — the ordinary sign-in with the address filled in; anything else —
+   * profile, if any is left); a confirmed account — the ordinary sign-in with the address filled in (the code by email,
+   * `?otp=1`, when that is the only way the address signs in to Auth0); anything else —
    * the sign-in. Opening it counts as a visit, so a demo in use is not deleted.
    */
   public String resume(String token) {
@@ -97,7 +102,11 @@ public class DemoService {
     schema.ensure();
     Parent parent = parents.findById(id.intValue()).orElse(null);
     if (parent == null) return signIn;
-    if (parent.isConfirmed()) return signIn + "?" + Fields.EMAIL + "=" + URLEncoder.encode(parent.getEmail(), StandardCharsets.UTF_8);
+    if (parent.isConfirmed()) {
+      String address = Fields.EMAIL + "=" + URLEncoder.encode(parent.getEmail(), StandardCharsets.UTF_8);
+      // Confirmed by the code by email only — the code again, not a password form.
+      return signIn + "?" + (Auth0Users.codeOnly(parent.getEmail()) ? Fields.OTP + "=1&" : "") + address;
+    }
     accounts.markSeen(parent.getId());
     String childId = accounts.players(parent.getId()).stream().map((kid) -> String.valueOf(kid.get(Fields.ID))).findFirst().orElse(null);
     String grown = Auth.signToken(parent.getId(), parent.getEmail());

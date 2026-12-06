@@ -8,9 +8,14 @@ import org.junit.jupiter.api.Test;
 
 class PinsTest {
   @Test
-  void aPinIsThreeOrFourDigits() {
-    assertTrue(Pins.isValid("123") && Pins.isValid("0000"));
-    for (String bad : new String[] {null, "", "12", "12345", "12a4"}) assertFalse(Pins.isValid(bad));
+  void aNewPinIsFourDigits() {
+    assertTrue(Pins.isValid("1234") && Pins.isValid("0000"));
+    for (String bad : new String[] {null, "", "12", "123", "12345", "12a4"}) assertFalse(Pins.isValid(bad));
+  }
+
+  @Test
+  void aThreeDigitPinSetBeforeStillOpensItsChild() {
+    assertTrue(Pins.matches("246", Pins.hash("246")));
   }
 
   @Test

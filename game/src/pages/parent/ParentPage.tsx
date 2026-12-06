@@ -17,8 +17,6 @@ export function ParentPage() {
   useTrackOpen(AnalyticsEvent.ParentOpen, undefined, true);
   return (
     <div className="page stack">
-      {/* A demo account: «Демо-режим» and «Зберегти назавжди», above everything. */}
-      <DemoModeBadge />
       <ParentDashboard />
       {/* The paywall: an offer from a link, a plan to choose, the cabinet's «Підписка» (paid mode only). */}
       <PaywallGate remind />
@@ -26,6 +24,8 @@ export function ParentPage() {
       <QuickAccess audience="parent" offerByItself />
       {/* A parent from a Meta ad: the cookie question, after the sign-up — a quiet bar at the bottom. */}
       <AdConsentBar />
+      {/* A demo account: «Демо-режим» and «Зберегти назавжди», a small card at the bottom of the screen. */}
+      <DemoModeBadge place="bottom" />
     </div>
   );
 }

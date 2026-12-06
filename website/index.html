@@ -194,20 +194,6 @@
         <!-- At the bottom of the first screen, in its middle: on to the rest of the page. -->
         <a class="hero-more" href="#about">{{hero.more}} <span aria-hidden="true">↓</span></a>
 
-        <!-- The Solar System seen at an angle (src/styles/hero.css): elliptic orbits, every planet turning on its own axis, the larger ones with their moons. -->
-        <div class="system" role="img" aria-label="{{hero.systemLabel}}">
-          <div class="plane">
-            <div class="sun"></div>
-            <div class="orbit" style="--d: 25%; --t: 12s; --from: -3s"><i class="mercury"></i></div>
-            <div class="orbit" style="--d: 33%; --t: 17s; --from: -21s"><i class="venus"></i></div>
-            <div class="orbit" style="--d: 42%; --t: 23s; --from: -9s"><i class="earth"><span class="moon" style="--r: 2.3; --mt: 5s; --ms: 1.4cqw; --mfrom: 0s"><span></span></span></i></div>
-            <div class="orbit" style="--d: 50%; --t: 30s; --from: -40s"><i class="mars"><span class="moon" style="--r: 1.9; --mt: 2.6s; --ms: 0.8cqw; --mfrom: 0s"><span></span></span><span class="moon" style="--r: 2.6; --mt: 4.4s; --ms: 0.6cqw; --mfrom: -2s"><span></span></span></i></div>
-            <div class="orbit" style="--d: 63%; --t: 48s; --from: -70s"><i class="jupiter"><span class="moon" style="--r: 1.5; --mt: 3s; --ms: 0.9cqw; --mfrom: 0s"><span></span></span><span class="moon" style="--r: 1.8; --mt: 4.2s; --ms: 0.8cqw; --mfrom: -1s"><span></span></span><span class="moon" style="--r: 2.15; --mt: 6s; --ms: 1.1cqw; --mfrom: -4s"><span></span></span><span class="moon" style="--r: 2.5; --mt: 9s; --ms: 1cqw; --mfrom: -2s"><span></span></span></i></div>
-            <div class="orbit" style="--d: 78%; --t: 68s; --from: -25s"><i class="saturn"><span class="ring"></span><span class="ring front"></span><span class="moon" style="--r: 3; --mt: 8s; --ms: 1.1cqw; --mfrom: -3s"><span></span></span></i></div>
-            <div class="orbit" style="--d: 88%; --t: 93s; --from: -120s"><i class="uranus"><span class="moon" style="--r: 2.1; --mt: 5s; --ms: 0.8cqw; --mfrom: -1s"><span></span></span></i></div>
-            <div class="orbit" style="--d: 96%; --t: 120s; --from: -60s"><i class="neptune"><span class="moon back" style="--r: 2.2; --mt: 6s; --ms: 0.9cqw; --mfrom: -2s"><span></span></span></i></div>
-          </div>
-        </div>
       </div>
 
       <!-- «Why Pulsar Kids»: three worries parents know and what the game does about each — three, not six: a short list
@@ -450,6 +436,9 @@
         <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
         <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
         <button class="btn btn-try" type="submit" data-demo-submit>{{demo.start}}</button>
+        <!-- Or no email at all: Google only, through Auth0 (`?google=1`; src/scripts/portals.ts adds the source and language). -->
+        <div class="demo-or" aria-hidden="true"><span>{{demo.or}}</span></div>
+        <a class="btn btn-google" data-portal="parents" href="__PARENTS_URL__/parent-login?google=1"><svg viewBox="0 0 18 18" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg> {{demo.google}}</a>
         <p class="demo-consent">{{demo.inlineNote}} {{demo.consentBefore}}<a href="/{{@home}}terms/" target="_blank" rel="noopener">{{demo.consentTerms}}</a>{{demo.consentAnd}}<a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{demo.consentPrivacy}}</a>{{demo.consentAfter}}</p>
       </form>
     </dialog>

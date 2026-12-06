@@ -156,3 +156,32 @@
 .sheet-gate.demo-reformed[open] {
   animation: none;
 }
+
+/* «або» between the email and Google: a thin line with the word in its middle. */
+.demo-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+.demo-or::before,
+.demo-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+/* Google's own look: white, its four-coloured «G», quiet next to the warm button. */
+.sheet-gate-box .btn-google {
+  gap: 10px;
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 600;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .sheet-gate-box .btn-google:hover {
+    background: #f2f2f2;
+  }
+}

@@ -343,6 +343,16 @@ public final class Fields {
   public static final String STATUS = "status";
   public static final String SUGGESTION = "suggestion";
   public static final String SUGGESTION_EXISTS = "suggestionExists";
+  /** `account_exists` of a demo: the account signs in by Auth0's one-time code by email only (no password, no Google). */
+  public static final String BY_CODE = "byCode";
+  /** The login's answer: the address was proved by the code, and a password is still to be set on Auth0's sign-up. */
+  public static final String NEEDS_PASSWORD = "needsPassword";
+  /** The proof of the code that goes with it, brought back with the password user's ID token (`core/CodeProofs`). */
+  public static final String PROOF = "proof";
+  /** The subject of an Auth0 ID token: the user id, `auth0|…` (password), `email|…` (code by email), `google-oauth2|…`. */
+  public static final String SUB = "sub";
+  /** The parents' login query that opens Auth0's one-time code by email (`@pulsar/platform` `OTP_PARAM`). */
+  public static final String OTP = "otp";
   public static final String T = "t";
   public static final String TAGLINE = "tagline";
   public static final String TASKS_COMPLETED = "tasksCompleted";

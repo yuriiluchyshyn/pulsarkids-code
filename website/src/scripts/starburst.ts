@@ -154,8 +154,9 @@ export function burst(dialog: HTMLDialogElement, label: string): Burst {
   }
   ctx.scale(dpr, dpr);
 
-  // The mosaic: square pieces over the window (its rounded corners left out), ~14 px each: some 500 on a phone.
-  const cell = Math.max(12, Math.round(box.width / 26));
+  // The mosaic: square pieces over the window (its rounded corners left out), ~7 px each: some 2 000 on a phone —
+  // a whole sky of stars out of one window.
+  const cell = Math.max(6, Math.round(box.width / 50));
   const corner = 18;
   const bx = button.left + button.width / 2;
   const by = button.top + button.height / 2;
@@ -169,11 +170,12 @@ export function burst(dialog: HTMLDialogElement, label: string): Burst {
       const dy = Math.max(box.top + corner - y, 0, y - (box.bottom - corner));
       if (dx * dx + dy * dy > corner * corner) continue;
       const from = pick(colours(x, y));
-      // Out from the window's middle, spread over the whole sky; some stay near, most go far.
+      // Out from the window's middle, spread over the whole sky: some stay near and hang there, the far ones fly on
+      // past the screen's edge — nothing is held at the edge.
       const angle = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 1.6;
-      const far = reach * (0.15 + Math.random() ** 0.7 * 0.95);
-      const x1 = Math.min(W - 8, Math.max(8, x + Math.cos(angle) * far));
-      const y1 = Math.min(H - 8, Math.max(8, y + Math.sin(angle) * far));
+      const far = reach * (0.15 + Math.random() ** 0.7 * 1.7);
+      const x1 = x + Math.cos(angle) * far;
+      const y1 = y + Math.sin(angle) * far;
       const gold = GOLD.includes(from);
       pieces.push({
         x0: x,
@@ -184,7 +186,7 @@ export function burst(dialog: HTMLDialogElement, label: string): Burst {
         y,
         from,
         to: gold ? pick(['#fde047', '#fff3a3']) : pick(STAR),
-        radius: gold ? 2.6 + Math.random() * 2.6 : 1.2 + Math.random() * 2.4,
+        radius: gold ? 1.8 + Math.random() * 2.2 : 0.9 + Math.random() * 1.8,
         // The window breaks from its button outward.
         delay: (Math.hypot(x - bx, y - by) / Math.max(box.width, box.height)) * 260,
         spin: (Math.random() - 0.5) * 3,

@@ -540,9 +540,11 @@ export function ParentDashboard() {
           maxLength={4}
           placeholder={profile.hasPin && !profile.clearPin ? t('parent.profile.pinNew') : t('parent.profile.pinPlaceholder')}
           autoComplete="off"
-          onChange={(e) => setProfile({ pin: e.target.value })}
+          onChange={(e) => setProfile({ pin: e.target.value.replace(/\D/g, '').slice(0, 4) })}
           aria-label={t('parent.profile.pinLabel')}
         />
+        {/* A new PIN is four digits: fewer is said at once (the server would keep the old one). */}
+        {profile.pin.length > 0 && profile.pin.length < 4 && <p className={styles.hint}>{t('cm.pinBad')}</p>}
         {profile.hasPin && (
           <button type="button" className={styles.pinClear} onClick={() => setProfile({ pin: '', clearPin: !profile.clearPin })}>
             {profile.clearPin ? t('parent.profile.pinKeep') : t('parent.profile.pinClear')}

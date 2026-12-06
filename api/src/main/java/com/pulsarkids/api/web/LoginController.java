@@ -6,6 +6,8 @@ import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Auth0;
 import com.pulsarkids.api.core.Auth;
+import com.pulsarkids.api.core.Auth0Users;
+import com.pulsarkids.api.core.CodeProofs;
 import com.pulsarkids.api.core.Emails;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.MetaConversions;
@@ -106,6 +108,11 @@ public class LoginController extends ApiController {
   }
 
   private ResponseEntity<Object> session(Parent user, boolean created, JsonNode body) {
+    return session(user, created, body, false);
+  }
+
+  /** `passwordWanted`: signed in by the code by email, and the address has no password user in Auth0 yet. */
+  private ResponseEntity<Object> session(Parent user, boolean created, JsonNode body, boolean passwordWanted) {
     if (user.isDisabled()) throw new HttpError(ApiError.ACCOUNT_DISABLED);
     accounts.rememberCountry(user, Requests.country(request));
     if (created) {
@@ -127,7 +134,8 @@ public class LoginController extends ApiController {
       log.error("[login] invitation not taken for account {}: {}", user.getId(), err.getMessage());
     }
     return ok(Fields.TOKEN, Auth.signToken(user.getId(), user.getEmail()), Fields.USER, Json.map(Fields.ID, user.getId(), Fields.EMAIL, user.getEmail()), Fields.CREATED, created,
-        PromoFields.PROMO, promo == null ? null : promo.wire(), ReferralFields.REFERRAL, invited);
+        PromoFields.PROMO, promo == null ? null : promo.wire(), ReferralFields.REFERRAL, invited,
+        Fields.NEEDS_PASSWORD, passwordWanted, Fields.PROOF, passwordWanted ? CodeProofs.sign(user.getId(), user.getEmail()) : null);
   }
 
   @PostMapping
@@ -174,6 +182,10 @@ public class LoginController extends ApiController {
     boolean confirmed = verified != null && verified.isBoolean() && verified.booleanValue();
     // The ID token says how it was at sign-in; a link confirmed since is asked of Auth0 itself.
     if (!confirmed) confirmed = Auth0.confirmedNow(claims, Json.text(Json.at(body, Fields.ACCESS_TOKEN)));
+    String sub = Json.text(claims.get(Fields.SUB));
+    // The password just set on Auth0's sign-up after the code by email: the address was proved minutes ago in this
+    // browser (`CodeProofs`), so the new password user is confirmed now — and Auth0 is told, so no link is needed.
+    if (!confirmed && Auth0Users.isPasswordUser(sub)) confirmed = provedByCode(sub, email, Json.text(Json.at(body, Fields.PROOF)));
     if (!confirmed) throw new HttpError(ApiError.EMAIL_NOT_VERIFIED, Json.map(Fields.EMAIL, email));
 
     schema.ensure();
@@ -183,6 +195,22 @@ public class LoginController extends ApiController {
     // A demo begun on the site (`email-demo-access.feature`): Auth0 has proved the address, so the demo — its child and
     // play — is the parents' now, and it counts as a new sign-up.
     else created = accounts.confirm(user);
-    return session(user, created, body);
+    // Proved by the code by email, with no password yet: the browser goes on to Auth0's sign-up for one.
+    boolean passwordWanted = Auth0Users.isCodeUser(sub) && Auth0Users.enabled() && !Auth0Users.hasPassword(email);
+    return session(user, created, body, passwordWanted);
+  }
+
+  /** Whether the proof of the code names this address's account; then Auth0 is told the password user is confirmed. */
+  private boolean provedByCode(String sub, String email, String proof) {
+    Long proved = CodeProofs.verify(proof, email);
+    Parent account = proved == null ? null : accounts.findParentByEmail(email);
+    if (account == null || account.getId() != proved.longValue()) return false;
+    try {
+      Auth0Users.verifyEmail(sub);
+    } catch (Exception err) {
+      // The sign-in goes on (the address is proved); the next one with this password asks Auth0's link again.
+      log.error("[login] Auth0 user of account {} not marked confirmed: {}", account.getId(), err.getMessage());
+    }
+    return true;
   }
 }

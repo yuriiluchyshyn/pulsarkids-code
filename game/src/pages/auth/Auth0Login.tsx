@@ -2,8 +2,8 @@ import { useDeviceLang, useLang, useT } from '@/core/translator';
 import { isLang } from '@/core/language';
 import { useEffect, useRef, useState } from 'react';
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
-import { LOGIN_HINT_PARAM, OTP_PARAM, SIGNUP_PARAM } from '@pulsar/platform';
-import { useAuthStore } from '@/core/account/auth/useAuthStore';
+import { LOGIN_HINT_PARAM, OTP_PARAM, SIGNUP_PARAM, GOOGLE_PARAM } from '@pulsar/platform';
+import { PASSWORD_NEEDED, useAuthStore } from '@/core/account/auth/useAuthStore';
 import { portalUrl } from '@/core/app/portal';
 import { adClickForAuth0, keepAccountAdClick } from '@/core/app/adClick';
 import { AUTH0_CLIENT_ID, AUTH0_DOMAIN, auth0LoggingOut, auth0Logout, auth0ReturnUrl } from '@/core/account/auth/auth0';
@@ -38,6 +38,39 @@ const VERIFIED_PARAM = 'verified';
  * its ID token comes with `email_verified: true`, and the API confirms that very account (`AccountService.confirm`).
  */
 const OTP_CONNECTION = 'email';
+/**
+ * The database connection (email + password). After the code by email a parent with no password yet is sent to Auth0's
+ * own sign-up form of it, the address filled in: the password is typed there only — never through our pages or API.
+ */
+const PASSWORD_CONNECTION = 'Username-Password-Authentication';
+/** The `sub` of a user of that connection: `email|…`. */
+const OTP_USER = 'email|';
+
+/**
+ * The address this device last signed in with by the code by email. Auth0 cannot offer the code on its ordinary
+ * sign-in (a password form, and no way from it to the code), so a parent with no password would be stuck there:
+ * «Увійти» on this device goes straight to the code for this address instead. A sign-in by password or Google
+ * forgets it; so does «Інша пошта». Another device: the site's email window leads to the code (`byCode` of the API).
+ */
+const CODE_EMAIL_KEY = 'pk.auth0.codeEmail';
+
+function codeEmail(): string | null {
+  try {
+    return localStorage.getItem(CODE_EMAIL_KEY);
+  } catch {
+    return null;
+  }
+}
+function setCodeEmail(email: string | null): void {
+  try {
+    if (email) localStorage.setItem(CODE_EMAIL_KEY, email);
+    else localStorage.removeItem(CODE_EMAIL_KEY);
+  } catch {
+    /* storage off — the ordinary sign-in, as before */
+  }
+}
+/** Auth0's Google connection: the demo window's «Увійти через Google» (`?google=1`) goes straight to it. */
+const GOOGLE_CONNECTION = 'google-oauth2';
 /** The ID token's claim of the sign-up's language (`scripts/auth0/actions/remember-lang.js`, `Fields.LANG_CLAIM` of the API). */
 const LANG_CLAIM = 'https://pulsarkids.com/lang';
 /** The ID token's claim of a Meta ad's click kept with the account (`scripts/auth0/actions/remember-ad-click.js`). */
@@ -138,7 +171,18 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
       // The ad's click comes back the same way to a browser that never saw the ad: the cabinet then settles it as its own.
       keepAccountAdClick(claims?.[AD_CLICK_CLAIM]);
       const held = await tokens();
-      setRefused(await loginWithAuth0(held?.idToken ?? '', held?.accessToken));
+      const code = await loginWithAuth0(held?.idToken ?? '', held?.accessToken);
+      // The code proved the address; the way in opens once a password is set on Auth0's sign-up (`setPassword`).
+      if (code === PASSWORD_NEEDED && typeof claims?.email === 'string') {
+        setCodeEmail(claims.email);
+        setPassword(claims.email);
+        return;
+      }
+      setRefused(code);
+      if (code === null) {
+        const sub = typeof claims?.sub === 'string' ? claims.sub : '';
+        setCodeEmail(sub.startsWith(OTP_USER) && typeof claims?.email === 'string' ? claims.email : null);
+      }
     })();
   }, [isAuthenticated, getIdTokenClaims, loginWithAuth0]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -149,21 +193,32 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
   // `reuse`: no `prompt: 'login'` — an Auth0 session of this browser signs in by itself.
   // `otp`: a demo's address (`?otp=1&email=…`) — straight to Auth0's code by email for it, no choice of a way in;
   // without the address the usual form (password or Google).
-  const signIn = (signup = false, reuse = false, otp = false) => {
+  const signIn = (signup = false, reuse = false, otp = false, remembered?: string) => {
     // Auth0 opens in the language of this page; going there is choosing it — so the page that greets the parent on the
     // way back (the «confirm your email» box, the cabinet) speaks it too, not the browser's.
     if (!useDeviceLang.getState().chosen) useDeviceLang.getState().choose(pageLang);
     // `ext-fbc`: the click of a Meta ad that brought them, kept by Auth0 with the new account (`adClick.ts`).
     const fbc = adClickForAuth0();
     // `?email=`: the address of a demo begun on the site — Auth0's form opens with it filled in.
-    const hint = new URLSearchParams(window.location.search).get(LOGIN_HINT_PARAM)?.trim();
-    const code = otp && Boolean(hint);
+    const hint = remembered ?? new URLSearchParams(window.location.search).get(LOGIN_HINT_PARAM)?.trim();
+    // A new account begins with the code by email too (`signup`): the address first, then a password on Auth0's sign-up.
+    const code = (otp && Boolean(hint)) || signup;
+    const google = new URLSearchParams(window.location.search).has(GOOGLE_PARAM);
     void loginWithRedirect({
       authorizationParams: {
-        ...(code ? { connection: OTP_CONNECTION } : signup ? { screen_hint: 'signup' } : reuse ? { prompt: undefined } : {}),
+        ...(google ? { connection: GOOGLE_CONNECTION } : code ? { connection: OTP_CONNECTION } : reuse ? { prompt: undefined } : {}),
         ...(fbc ? { 'ext-fbc': fbc } : {}),
         ...(hint ? { login_hint: hint } : {}),
       },
+      openUrl: (url) => window.location.replace(url),
+    });
+  };
+
+  // The step after the code by email: Auth0's sign-up of a password for this very address. Back here, the API counts
+  // the new password user as confirmed by the proof of the code (`CodeProofs`), and the cabinet opens.
+  const setPassword = (email: string) => {
+    void loginWithRedirect({
+      authorizationParams: { connection: PASSWORD_CONNECTION, screen_hint: 'signup', login_hint: email },
       openUrl: (url) => window.location.replace(url),
     });
   };
@@ -177,7 +232,10 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
     if (isLoading || (fresh && isAuthenticated) || refused || auth0Error || leaving.current || auth0LoggingOut()) return;
     leaving.current = true;
     const q = new URLSearchParams(window.location.search);
-    signIn(q.has(SIGNUP_PARAM), q.has(VERIFIED_PARAM), q.has(OTP_PARAM));
+    // A plain «Увійти» on a device that signed in by the code: the code again (`CODE_EMAIL_KEY`).
+    const remembered = q.has(SIGNUP_PARAM) || q.has(OTP_PARAM) || q.has(VERIFIED_PARAM) || q.has(LOGIN_HINT_PARAM) ? null : codeEmail();
+    if (remembered) signIn(false, false, true, remembered);
+    else signIn(q.has(SIGNUP_PARAM), q.has(VERIFIED_PARAM), q.has(OTP_PARAM));
   }, [isLoading, isAuthenticated, refused, auth0Error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Waiting for the parent to confirm their address (the link in the email
@@ -240,7 +298,10 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
             {waiting ? t('parentLogin.confirmed') : t('common.retry')}
           </button>
           {/* Signs out of Auth0 first, or it would return the same account; back here, on Auth0's form. */}
-          <button className={styles.secondary} type="button" onClick={() => auth0Logout('parent')}>
+          <button className={styles.secondary} type="button" onClick={() => {
+              setCodeEmail(null);
+              auth0Logout('parent');
+            }}>
             {t('parentLogin.otherEmail')}
           </button>
         </div>

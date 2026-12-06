@@ -276,7 +276,7 @@
         "trial": "Free trial",
         "pastDue": "Payment failed",
         "cancelled": "Cancellation pending",
-        "free": "Free",
+        "free": "Active",
         "none": "Not chosen",
         "max": "Active"
       },

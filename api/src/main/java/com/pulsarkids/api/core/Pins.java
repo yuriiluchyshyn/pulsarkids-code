@@ -19,7 +19,7 @@ import org.bouncycastle.crypto.params.Argon2Parameters;
 public final class Pins {
   private static final String V1 = "v1";
   private static final String PURPOSE = "child-pin.v1";
-  private static final Pattern VALID = Pattern.compile("^\\d{3,4}$");
+  private static final Pattern VALID = Pattern.compile("^\\d{4}$");
   private static final int SALT_BYTES = 16;
   private static final int HASH_BYTES = 32;
   private static final int MEMORY_KB = 19_456;
@@ -28,7 +28,7 @@ public final class Pins {
   private static final Base64.Decoder UNB64 = Base64.getUrlDecoder();
   private static final SecureRandom RANDOM = new SecureRandom();
 
-  /** What a parent may set: 3 or 4 digits. */
+  /** What a parent may set now: 4 digits. A 3-digit PIN set before still opens its child (`matches`). */
   public static boolean isValid(String pin) {
     return pin != null && VALID.matcher(pin).matches();
   }

@@ -158,7 +158,7 @@ export function wireDemo(): void {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept-Language': lang },
       body: JSON.stringify({ email, lang, ...(source ? { source } : {}) }),
-    }).then(async (res) => ({ ok: res.ok, body: (await res.json().catch(() => ({}))) as Partial<Begun> & { error?: string; message?: string } }));
+    }).then(async (res) => ({ ok: res.ok, body: (await res.json().catch(() => ({}))) as Partial<Begun> & { error?: string; message?: string; byCode?: boolean } }));
 
     // The stars fly for their whole flight however fast the API answers; then they leave, or come back.
     Promise.all([begun, flying.settled])
@@ -170,7 +170,9 @@ export function wireDemo(): void {
         }
         const parents = words.parents ?? '';
         // The API's own words say what happened, in the page's language; the button leads on.
-        if (body.error === 'account_exists') say(body.message ?? '', { href: parentsUrl(parents, email, false), text: words.signIn ?? '' });
+        // An account confirmed by the code by email only (`byCode`) has no password to sign in with: the code again.
+        if (body.error === 'account_exists' && body.byCode) say(body.message ?? '', { href: parentsUrl(parents, email, true), text: words.confirm ?? '' });
+        else if (body.error === 'account_exists') say(body.message ?? '', { href: parentsUrl(parents, email, false), text: words.signIn ?? '' });
         else if (body.error === 'demo_exists') say(body.message ?? '', { href: parentsUrl(parents, email, true), text: words.confirm ?? '' });
         else if (body.error === 'invalid_email') say(words.invalid ?? '');
         else say(body.message ?? words.failed ?? '');

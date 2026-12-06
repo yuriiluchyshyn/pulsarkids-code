@@ -1,0 +1,74 @@
+/* The demo's badge: one small line of text, the small button under it, all in the middle; see-through. */
+.badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 10px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  color: var(--surface-ink);
+  text-align: center;
+}
+
+/* The cabinet: over the page at the bottom, never wider than a phone. */
+.bottom {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  transform: translateX(-50%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  animation: badge-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Room at the page's end for the card over it. */
+.room {
+  height: 96px;
+}
+
+/* The hub: at the top, in the page's flow. */
+.top {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.text {
+  max-width: 100%;
+  overflow: hidden;
+  /* One line even on a narrow phone: the size follows the screen's width. */
+  font-size: clamp(0.7rem, 3.2vw, 0.82rem);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cta {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--primary-ink, #fff);
+  background: var(--primary);
+  cursor: pointer;
+}
+
+@keyframes badge-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom {
+    animation: none;
+  }
+}

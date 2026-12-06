@@ -111,6 +111,31 @@ export interface AuthState {
   clearError: () => void;
 }
 
+/** `loginWithAuth0`'s answer when the address was proved by the code by email and a password is still to be set. */
+export const PASSWORD_NEEDED = 'password_needed';
+
+/**
+ * The API's proof that this browser has just proved the address by the code (`core/CodeProofs`, 30 min), kept for the
+ * way to Auth0's sign-up and back: the password user made there is then confirmed with no letter's link.
+ */
+const CODE_PROOF_KEY = 'pk.auth0.codeProof';
+
+function codeProof(): string | null {
+  try {
+    return sessionStorage.getItem(CODE_PROOF_KEY);
+  } catch {
+    return null;
+  }
+}
+function setCodeProof(proof: string | null): void {
+  try {
+    if (proof) sessionStorage.setItem(CODE_PROOF_KEY, proof);
+    else sessionStorage.removeItem(CODE_PROOF_KEY);
+  } catch {
+    /* storage off — Auth0's letter confirms the password user instead */
+  }
+}
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
@@ -156,10 +181,18 @@ export const useAuthStore = create<AuthState>()(
       loginWithAuth0: async (idToken, accessToken) => {
         set({ pending: true, error: null });
         try {
-          const { token, user, created } = await api.auth0Login(idToken, signupSource(), metaIds(), pendingPromo(), pendingRef(), accessToken, pendingOffer()?.promo ?? null);
+          const { token, user, created, needsPassword, proof } = await api.auth0Login(idToken, signupSource(), metaIds(), pendingPromo(), pendingRef(), accessToken, pendingOffer()?.promo ?? null, codeProof());
+          if (created) track(AnalyticsEvent.SignUp, { [AnalyticsParam.Method]: 'auth0' });
+          // Proved by the code by email, no password yet: no way in until it is set on Auth0's sign-up (`PASSWORD_NEEDED`).
+          // The promo, the invitation and the offer wait for that sign-in.
+          if (needsPassword && proof) {
+            setCodeProof(proof);
+            set({ pending: false, error: null });
+            return PASSWORD_NEEDED;
+          }
+          setCodeProof(null);
           dropPromo();
           dropRef();
-          if (created) track(AnalyticsEvent.SignUp, { [AnalyticsParam.Method]: 'auth0' });
           startSession(user.id);
           set({ token, user: { ...user, provider: auth0Provider(idToken) }, childId: null, since: Date.now(), pending: false, error: null });
           return null;

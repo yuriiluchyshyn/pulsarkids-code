@@ -31,6 +31,12 @@ export const SIGNUP_PARAM = 'signup';
 export const LOGIN_HINT_PARAM = 'email';
 
 /**
+ * «Увійти через Google» in the site's demo window: `parents.…/parent-login?google=1` — the parents' login sends straight
+ * to Google through Auth0 (`connection=google-oauth2`), no form of a password or a code on the way.
+ */
+export const GOOGLE_PARAM = 'google';
+
+/**
  * Set on the parents' login to open Auth0 on its one-time code by email (Passwordless Email, `connection: 'email'`)
  * for the address in `?email=`: `parents.…/parent-login?otp=1&email=…` — how a demo account (not confirmed yet) is
  * confirmed or entered again, with six digits from the letter and no password

@@ -65,7 +65,44 @@ function countUpNumbers(): void {
   });
 }
 
+/**
+ * Tied to the scroll itself, not a one-time show: every section of the page below the first screen grows clearer as
+ * it comes up — from nearly see-through at the screen's bottom edge to whole by the time it reaches the lower third —
+ * and «Дізнатися більше» fades away over the first steps of the scroll. Only `opacity` (and a few pixels of
+ * `transform`) change, once a frame at most.
+ */
+function fadeWithScroll(): void {
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section'));
+  const more = document.querySelector<HTMLElement>('.hero-more');
+  let queued = false;
+  const paint = (): void => {
+    queued = false;
+    const tall = window.innerHeight;
+    for (const section of sections) {
+      const top = section.getBoundingClientRect().top;
+      // 0 while its top is at the bottom edge, 1 once it has risen 40% of the screen.
+      const k = Math.max(0, Math.min(1, (tall - top) / (tall * 0.4)));
+      section.style.opacity = String(0.08 + 0.92 * k);
+      section.style.transform = k < 1 ? `translateY(${Math.round((1 - k) * 24)}px)` : '';
+    }
+    if (more) {
+      const gone = Math.max(0, Math.min(1, window.scrollY / (tall * 0.22)));
+      more.style.opacity = String(1 - gone);
+      more.style.visibility = gone >= 1 ? 'hidden' : '';
+    }
+  };
+  const ask = (): void => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(paint);
+  };
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  paint();
+}
+
 export function animateOnScroll(): void {
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) fadeWithScroll();
   // Without the observer nothing was hidden to begin with (the page's first script decides that).
   if (!('IntersectionObserver' in window)) return;
   staggerGrids();

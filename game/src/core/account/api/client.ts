@@ -232,11 +232,12 @@ export const api = {
    * the visitor came from — is saved only if this sign-in creates the account;
    * `meta` (the site's Meta pixel cookies) then tells Meta of the new account.
    */
-  auth0Login(idToken: string, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null, accessToken?: string, offer?: string | null) {
-    return request<{ token: string; user: AuthUser; created: boolean; promo: PromoReward | null; referral?: boolean }>('/api/auth/login', {
+  auth0Login(idToken: string, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null, accessToken?: string, offer?: string | null, proof?: string | null) {
+    return request<{ token: string; user: AuthUser; created: boolean; promo: PromoReward | null; referral?: boolean; needsPassword?: boolean; proof?: string | null }>('/api/auth/login', {
       method: 'POST',
       // `accessToken` lets the API ask Auth0 whether an address unconfirmed at sign-in is confirmed by now.
-      body: { idToken, accessToken, source, meta, promo: promo ?? undefined, ref: ref ?? undefined, offer: offer ?? undefined },
+      // `proof`: the code by email proved this address minutes ago — the password user just made on Auth0 counts as confirmed.
+      body: { idToken, accessToken, source, meta, promo: promo ?? undefined, ref: ref ?? undefined, offer: offer ?? undefined, proof: proof ?? undefined },
     });
   },
 

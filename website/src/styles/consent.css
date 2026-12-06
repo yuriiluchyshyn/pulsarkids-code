@@ -119,3 +119,40 @@
     font-size: 0.85rem;
   }
 }
+
+/* On a wide screen it is a small card in the corner, not a panel across the page: the first screen stays the
+   page's, and the two equal answers still sit side by side. */
+@media (min-width: 720px) {
+  .consent {
+    inset: auto auto calc(16px + env(safe-area-inset-bottom)) 16px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: 14px 16px;
+    border-width: 1.5px;
+  }
+  .consent .consent-title {
+    margin-bottom: 4px;
+    font-size: 1rem;
+  }
+  .consent p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  .consent-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .consent-actions .btn {
+    flex: 1 1 0;
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: 0.95rem;
+  }
+  .consent-manage {
+    margin-top: 6px;
+    font-size: 0.85rem;
+  }
+}
