@@ -232,12 +232,13 @@ export const api = {
    * the visitor came from — is saved only if this sign-in creates the account;
    * `meta` (the site's Meta pixel cookies) then tells Meta of the new account.
    */
-  auth0Login(idToken: string, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null, accessToken?: string, offer?: string | null, proof?: string | null) {
+  auth0Login(idToken: string, source?: SignupSource, meta?: MetaIds, promo?: string | null, ref?: string | null, accessToken?: string, offer?: string | null, proof?: string | null, mailOffers?: boolean) {
     return request<{ token: string; user: AuthUser; created: boolean; promo: PromoReward | null; referral?: boolean; needsPassword?: boolean; proof?: string | null }>('/api/auth/login', {
       method: 'POST',
       // `accessToken` lets the API ask Auth0 whether an address unconfirmed at sign-in is confirmed by now.
       // `proof`: the code by email proved this address minutes ago — the password user just made on Auth0 counts as confirmed.
-      body: { idToken, accessToken, source, meta, promo: promo ?? undefined, ref: ref ?? undefined, offer: offer ?? undefined, proof: proof ?? undefined },
+      // `mailOffers`: the sign-up's «don't want letters» (`core/app/mailOffers.ts`), kept only for a new account.
+      body: { idToken, accessToken, source, meta, promo: promo ?? undefined, ref: ref ?? undefined, offer: offer ?? undefined, proof: proof ?? undefined, mailOffers },
     });
   },
 
@@ -1348,13 +1349,27 @@ export type EngagementAction = 'start' | 'stop' | 'resume' | 'send';
 export interface Timeline {
   programme: boolean;
   timeZone: string;
-  consent: { at: string | null; existing: boolean; needed: boolean };
+  /** `basis`: `signup` — «don't want letters» left unticked at the sign-up; `answer` — the parents' own «yes» later. */
+  consent: { at: string | null; basis: 'signup' | 'answer' | null; existing: boolean; needed: boolean };
   startedAt: string | null;
   stoppedAt: string | null;
   letters: { id: number; kind: MailKind; step: EngagementStep | null; subject: string; status: MailStatus; error: string | null; createdAt: string }[];
   planned: { step: EngagementStep; at: string }[];
   block: MailBlock | null;
   codes: { period: 'month' | 'year'; code: string; until: string | null; active: boolean }[];
+  /** The family's contact in Brevo: its page, the last refusal, the letters Brevo sent; null — Brevo is off. */
+  brevo?: BrevoContact | null;
+}
+
+/** What Brevo's statistics say became of a letter: the furthest it got, or what stopped it. */
+export type BrevoState =
+  | 'requests' | 'deferred' | 'delivered' | 'opened' | 'clicks'
+  | 'softBounces' | 'hardBounces' | 'blocked' | 'spam' | 'invalid' | 'unsubscribed' | 'error';
+
+export interface BrevoContact {
+  contact: string | null;
+  failure: { error: string; at: string } | null;
+  history: { subject: string | null; at: string; state: BrevoState; error: string | null }[];
 }
 
 /** The programme for everyone: on or off, and whether its letters offer discounts in the EU. */

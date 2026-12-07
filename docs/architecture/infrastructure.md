@@ -15,7 +15,7 @@
 | Провайдер | `hashicorp/aws ~> 6.70.0`, версія закріплена в `.terraform.lock.hcl` (у git) |
 | Доступи | `WonderKids/.aws`, профіль `pulsarkids` (як `scripts/aws/deploy.sh`), регіон `eu-north-1` (SCP акаунта дозволяє лише його) |
 
-**Права.** Ключ `claude-deployer` (через нього працює Terraform): власна вбудована політика (EC2 t4g, бюджети, CloudWatch) + з 2026-11-23 керована `ReadOnlyAccess` (за рішенням власника) — тож `plan` читає все. Для `apply` змінених IAM, Route 53, SNS, Resource Groups потрібні права на запис — їх дає власник окремо, коли дійде до змін.
+**Права.** Ключ `claude-deployer` (через нього працює Terraform): власна вбудована політика (EC2 t4g, бюджети, CloudWatch) + з 2026-11-23 керована `ReadOnlyAccess` (за рішенням власника) — тож `plan` читає все. Для `apply` змінених IAM, Route 53, SNS, Resource Groups потрібні права на запис — їх дає власник окремо, коли дійде до змін. З 2026-12-07 є вбудована політика `route53-pulsarkids-records`: `route53:ChangeResourceRecordSets` лише на зону `pulsarkids.com` + `route53:GetChange` (записи DNS Brevo — `infra/environments/prod/brevo.tf`).
 
 Поза Terraform свідомо: IAM-користувач `claude-deployer` і його політика (через нього Terraform і працює), S3 для медіа маркетингу (проєкт `wonderkids-marketing-handoff`), реєстрація домену (у Vercel / Name.com до перенесення).
 

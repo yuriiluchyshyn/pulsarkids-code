@@ -237,12 +237,9 @@
     },
     "ask": {
       "title": "Emails",
-      "text": "May we email you tips and offers from Pulsar Kids? You can change this in “Emails”.",
-      "told": "You will get tips and offers from Pulsar Kids by email. Unsubscribe now or any time in “Emails”.",
-      "leave": "Unsubscribe",
-      "gotIt": "Got it",
-      "yes": "Yes",
-      "no": "No, thanks"
+      "tick": "I don't want tips and offers from Pulsar Kids by email",
+      "hint": "You can change this any time in “Emails”.",
+      "confirm": "Confirm"
     },
     "title": "Emails",
     "intro": "Choose which emails to send to {email}.",

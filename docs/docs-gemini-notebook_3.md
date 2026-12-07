@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `40a6b077ec3c` · Оновлено: 2026-12-07 10:49 UTC.
+- Версія вмісту: `15e54c67d85c` · Оновлено: 2026-12-07 18:54 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -156,13 +156,14 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 27 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 28 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
 - `docs/specs/features/admin-gift.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/admin-mail-templates.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/admin-mailings.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/brevo-letters.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/child-pin.feature` — **language: uk**: Як батьки
 - `docs/specs/features/email-demo-access.feature` — **language: uk**: Як мама чи тато дитини 4–10 років
 - `docs/specs/features/engagement-letters.feature` — **language: uk**: Як власник Pulsar Kids
@@ -2351,18 +2352,22 @@
 - **Тип:** manual
 - **Мова:** усі
 - **Кроки:**
-  1. Зареєструвати новий акаунт з Польщі (країна зі згодою наперед), відкрити кабінет.
-  2. Натиснути «Ні, дякую»; відкрити «Розсилку».
-  3. На іншому новому акаунті натиснути «Так».
-- **Очікування:** смуга внизу з двома однаковими кнопками, лише коли не відкрито вікна планів; після відповіді зникає; «Поради та спеціальні пропозиції» вимкнено / увімкнено відповідно; без відповіді — ще раз під час наступного входу, потім ніколи.
+  1. Створити акаунт не через вікно демо («Створити акаунт батьків» на сайті), відкрити кабінет.
+  2. Відмітити галочку «Не хочу отримувати поради й пропозиції…», натиснути «Підтвердити»; відкрити «Розсилку».
+  3. На іншому новому акаунті натиснути «Підтвердити», галочки не чіпаючи.
+- **Очікування:** смуга внизу з не відміченою галочкою й кнопкою «Підтвердити», лише коли не відкрито вікна планів; після «Підтвердити» зникає; крок 2 — поради, пропозиції й новини вимкнено, звіт увімкнено; крок 3 — поради увімкнено, в адмінці згода «дали …»; без «Підтвердити» — ще раз під час наступного входу, потім ніколи. Однаково в усіх країнах.
 
-#### TC-ENG-005 — смуга «ви підписані» в Україні й США
+#### TC-ENG-009 — галочка «Не хочу листів» у вікні демо
 
 - **Пріоритет:** P1
 - **Тип:** manual
 - **Мова:** усі
-- **Кроки:** новий акаунт з України, кабінет: 1) «Зрозуміло», оновити сторінку, увійти знову; 2) інший браузер — «Відписатися», відкрити «Розсилку».
-- **Очікування:** смуга яскрава, кнопка «Зберегти зміни» під нею доступна; після «Зрозуміло» не з'являється, в адмінці згоди немає; після «Відписатися» «Поради та спеціальні пропозиції» вимкнено.
+- **Кроки:**
+  1. Сайт з Польщі → «Спробувати демо»: під полем пошти не відмічена галочка «Не хочу отримувати поради й пропозиції Pulsar Kids на пошту». Почати демо з новою адресою, галочку не чіпати.
+  2. Адмінка → акаунт → «Листи»: згода «дали … — при реєстрації»; у кабінеті смуги «Надсилати вам поради…?» немає.
+  3. Інша нова адреса, галочку відмітити → «Розсилка»: поради й пропозиції та новини вимкнено, звіт увімкнено.
+  4. Відмітити галочку й натиснути «Продовжити з Google» (новий акаунт Google) → «Розсилка»: так само вимкнено.
+- **Очікування:** як у кроках; галочка не міняє нічого для адреси, що вже має акаунт.
 
 #### TC-ENG-002 — код із листа на екрані оплати
 
@@ -2412,6 +2417,8 @@
 
 | Дата | Кейси | Що | Джерело |
 |---|---|---|---|
+| 2026-12-07 | TC-ENG-001, 005 | смуга в кабінеті — та сама галочка й «Підтвердити» в усіх країнах; TC-ENG-005 знято | рішення власника |
+| 2026-12-07 | TC-ENG-009 | галочка відмови у вікні демо замість питання в кабінеті | рішення власника (як у Brevo) |
 | 2026-12-01 | TC-ENG-006 | новий вигляд, карусель завдань, кнопка в опитуванні, коди в картках | `docs/archive/2026-12-01/[PK] SPEC_Email_Funnel_And_Weekly_Digest_v2` |
 | 2026-11-30 | TC-ENG-001…004 | створено | `docs/archive/2026-11-30/[PK] SPEC_Sales_Funnel_Email_Sequence_v1.md` |
 | 2026-12-01 | TC-ENG-006 | листи світлі й компактні — на один екран | прохання власника |
@@ -2602,7 +2609,7 @@
 ### Розсилка — щотижневий дайджест і підписки
 
 Область: parents
-Код: `api/…/mail/` (`MailOutbox`, `DigestService`, `MailSubscriptions`, `MailScheduler`, контролери), `game/src/pages/parent/MailPage.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`, `game/src/pages/admin/MailOutboxPage.tsx`
+Код: `api/…/mail/` (`MailOutbox`, `DigestService`, `MailSubscriptions`, `asyncjobs/MailJobs`, контролери), `game/src/pages/parent/MailPage.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`, `game/src/pages/admin/MailOutboxPage.tsx`
 Опис: `docs/architecture/emails.md`
 
 #### TC-MAIL-001 — у кабінеті є «Розсилка» з трьома перемикачами, усі увімкнені
@@ -9156,7 +9163,7 @@ Coordinator of the program: the operator of Pulsar Kids, hello@pulsarkids.com.
 #### 4. Assessment, testing, review
 
 - Risks are assessed at least once a year and whenever a new kind of data, service or provider appears.
-- Every deploy runs the automated tests. Twice a year: a restore of a backup, a review of who has access (AWS, GitHub, Google, Auth0, Stripe, Resend, ImprovMX, Meta), two-factor sign-in confirmed on each.
+- Every deploy runs the automated tests. Twice a year: a restore of a backup, a review of who has access (AWS, GitHub, Google, Auth0, Stripe, Resend, Brevo, ImprovMX, Meta), two-factor sign-in confirmed on each.
 - The result of each review is written below.
 
 #### 5. Providers
@@ -9170,6 +9177,7 @@ Before a provider receives children's data: its written assurance of confidentia
 | Google (Drive, Analytics) | encrypted backup; statistics without identity | ☐ |
 | GitHub | the database in transit during the backup | ☐ |
 | Resend | weekly report (child's name, totals) | ☐ |
+| Brevo | none about a child (address, language, plan, dates, «has played») | ✅ 2026-12-07 — DPA = Appendix 3 of Brevo's Terms of Use, accepted with the account |
 | Auth0, Stripe, ImprovMX, Meta | none about a child | ☐ |
 
 #### 6. Incident

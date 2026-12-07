@@ -24,6 +24,8 @@ public final class MailRoutes {
   public static final String NOTICES = "/api/notices";
   /** Resend's webhook: a letter to `hello@` was received (`email.received`, signed — Svix). */
   public static final String INBOUND = "/api/mail/inbound";
+  /** Brevo's webhook: a family unsubscribed in one of Brevo's letters (`?token=` — `BREVO_WEBHOOK_TOKEN`). */
+  public static final String BREVO = "/api/mail/brevo";
   /** The cabinet's page of the switches — where every letter's «unsubscribe» leads. */
   public static final String PAGE = "/parent/mail";
   /** The page where a letter's question is answered. */

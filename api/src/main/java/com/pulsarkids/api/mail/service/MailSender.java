@@ -88,7 +88,19 @@ public class MailSender {
     }
   }
 
+  /**
+   * Writes into the journal a letter that did not leave through Resend: one Brevo sent (`id` — Brevo's id of it), or
+   * one not sent at all (`SKIPPED`, `error` — why), so the admin's «Листи» shows every letter of an account.
+   */
+  public void note(MailKind kind, String to, String subject, String text, String id, MailStatus status, String error) {
+    record(Outgoing.toFamily(kind, to, subject, text), id, status, error);
+  }
+
   private void record(Outgoing letter, String resendId, String error) {
+    record(letter, resendId, error == null ? MailStatus.SENT : MailStatus.FAILED, error);
+  }
+
+  private void record(Outgoing letter, String resendId, MailStatus outcome, String error) {
     try {
       schema.ensure();
       String about = Mail.addressOf(letter.about() == null ? letter.to() : letter.about());
@@ -111,7 +123,7 @@ public class MailSender {
           entry.setAttachments(names);
         }
         entry.setResendId(resendId);
-        entry.setStatus((error == null ? MailStatus.SENT : MailStatus.FAILED).wire());
+        entry.setStatus(outcome.wire());
         entry.setError(error);
         journal.save(entry);
       });

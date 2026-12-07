@@ -8,6 +8,7 @@ import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
+import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.DemoService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * A demo by the address alone → POST /api/demo/start, body `{ email, lang?, source? }` (`DemoService`). Answers the
+ * A demo by the address alone → POST /api/demo/start, body `{ email, lang?, source?, mailOffers? }` (`DemoService`). Answers the
  * parents' session `token` and `user`; the site hands the session to the cabinet in the address's fragment, and the
  * cabinet opens the form of the first child. Refusals: `invalid_email`, `account_exists` (sign in), `demo_exists` (confirm
  * the account), `too_many_demos`.
@@ -34,7 +35,7 @@ public class DemoController extends ApiController {
   public ResponseEntity<Object> start(@RequestBody(required = false) JsonNode body) {
     Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), messages.lang());
     DemoService.Begun begun = demos.start(Json.text(Json.at(body, Fields.EMAIL)), lang, Source.clean(Json.at(body, Fields.SOURCE)),
-        Requests.clientIp(request), Requests.country(request));
+        AccountService.mailOffersOf(body), Requests.clientIp(request), Requests.country(request));
     return ok(Fields.TOKEN, begun.token(),
         Fields.USER, Json.map(Fields.ID, begun.parent().getId(), Fields.EMAIL, begun.parent().getEmail()));
   }

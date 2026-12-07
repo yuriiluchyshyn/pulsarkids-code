@@ -14,7 +14,7 @@ export type LegalDoc = (typeof LEGAL_DOCS)[number];
  * once.
  */
 export const LEGAL_UPDATED: Record<LegalDoc, string> = {
-  privacy: '2026-12-06',
+  privacy: '2026-12-07',
   terms: '2026-11-29',
 };
 

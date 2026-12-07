@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-07 18:54 | `15e54c67d85c` | +1: `specs/features/brevo-letters.feature`; змінено 12: `architecture/demo-access.md`, `architecture/emails.md`, `architecture/infrastructure.md`, `architecture/showcase-themes-and-offers.md`, `architecture/code-guide/accounts.md` та ще 7 | — |
 | 2026-12-07 10:49 | `40a6b077ec3c` | змінено 2: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 10:51 |
 | 2026-12-07 10:36 | `1a5f97587664` | змінено 2: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 10:38 |
 | 2026-12-07 10:11 | `90522bbcf35a` | змінено 1: `architecture/emails.md` | ✓ 2026-12-07 10:13 |

@@ -366,7 +366,7 @@ resource "aws_route53_record" "parents_dev_a" {
 # __generated__ by Terraform
 resource "aws_route53_record" "apex_txt" {
   name    = "pulsarkids.com"
-  records = ["google-site-verification=t0mS8rXlzDhm-4c9ABBVPjB9DYggl-OtLaHWTlo-ueU", "v=spf1 include:spf.improvmx.com include:_spf.google.com ~all"]
+  records = ["brevo-code:4cf1351937ddfb6f81123963e069faf3", "google-site-verification=t0mS8rXlzDhm-4c9ABBVPjB9DYggl-OtLaHWTlo-ueU", "v=spf1 include:spf.improvmx.com include:_spf.google.com ~all"]
   ttl     = 300
   type    = "TXT"
   zone_id = "Z0968984125QT640LUNFP"

@@ -3,6 +3,7 @@ package com.pulsarkids.api.mail.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.core.Billing;
+import com.pulsarkids.api.core.Brevo;
 import com.pulsarkids.api.core.EngagementPerks;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Plural;
@@ -75,6 +76,7 @@ public class EngagementService {
   private final SchemaService schema;
   private final MarketingService settings;
   private final EngagementPerks perks;
+  private final BrevoSync brevo;
   private final TransactionTemplate tx;
   /** Letters that went though the journal could not record them: they are not sent twice. */
   private final Set<String> unrecorded = ConcurrentHashMap.newKeySet();
@@ -491,13 +493,43 @@ public class EngagementService {
     return Json.map(
         MailFields.PROGRAMME, programme.on(),
         MailFields.TIME_ZONE, state.account().zone().getId(),
-        MailFields.CONSENT, Json.map(Fields.AT, Json.iso(parent.getOfferConsentAt()), MailFields.EXISTING, state.account().existing(), MailFields.NEEDED, Engagement.consentNeeded(parent.getCountry())),
+        MailFields.CONSENT, Json.map(Fields.AT, Json.iso(parent.getOfferConsentAt()), MailFields.BASIS, parent.getOfferConsentBasis(), MailFields.EXISTING, state.account().existing(), MailFields.NEEDED, Engagement.consentNeeded(parent.getCountry())),
         MailFields.STARTED_AT, Json.iso(parent.getFunnelStartedAt()),
         MailFields.STOPPED_AT, Json.iso(parent.getFunnelStoppedAt()),
         MailFields.LETTERS, letters,
         MailFields.PLANNED, state.planned().stream().map((one) -> Json.map(MailFields.STEP, one.step().wire(), Fields.AT, Json.iso(one.at()))).toList(),
         MailFields.BLOCK, state.block() == null ? null : state.block().wire(),
-        MailFields.CODES, codes);
+        MailFields.CODES, codes,
+        MailFields.BREVO, brevoOf(parent));
+  }
+
+  /** The order Brevo's states of a letter come in: a letter shows the furthest it got. */
+  private static final List<String> STATES = List.of("requests", "deferred", "delivered", "opened", "clicks");
+
+  /** The family's contact in Brevo for «Листи»; null while Brevo is off. Brevo out of reach is said in `failure`. */
+  private Map<String, Object> brevoOf(Parent parent) {
+    if (!Brevo.on()) return null;
+    BrevoSync.Failure failure = brevo.failureOf(parent.getId());
+    Map<String, Object> out = Json.map(
+        MailFields.CONTACT, brevo.contactPage(parent.getEmail()),
+        MailFields.FAILURE, failure == null ? null : Json.map(MailFields.ERROR, failure.error(), Fields.AT, Json.iso(failure.at())));
+    List<Map<String, Object>> letters = new ArrayList<>();
+    try {
+      Map<String, List<Brevo.Happening>> byLetter = new LinkedHashMap<>();
+      for (Brevo.Happening one : Brevo.history(parent.getEmail())) {
+        byLetter.computeIfAbsent(one.messageId() == null ? one.at() : one.messageId(), (key) -> new ArrayList<>()).add(one);
+      }
+      for (List<Brevo.Happening> one : byLetter.values()) {
+        Brevo.Happening first = one.get(one.size() - 1);
+        Brevo.Happening furthest = one.stream().filter((h) -> !STATES.contains(h.event())).findFirst()
+            .orElse(one.stream().max(java.util.Comparator.comparingInt((h) -> STATES.indexOf(h.event()))).orElse(first));
+        letters.add(Json.map(MailFields.SUBJECT, first.subject(), Fields.AT, first.at(), MailFields.STATE, furthest.event(), MailFields.ERROR, furthest.reason()));
+      }
+    } catch (RuntimeException err) {
+      out.put(MailFields.FAILURE, Json.map(MailFields.ERROR, err.getMessage(), Fields.AT, Json.iso(Instant.now())));
+    }
+    out.put(MailFields.HISTORY, letters);
+    return out;
   }
 
   private static Map<String, Object> view(MailEntry entry) {

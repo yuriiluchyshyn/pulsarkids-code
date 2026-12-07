@@ -237,12 +237,9 @@
     },
     "ask": {
       "title": "E-maile",
-      "text": "Czy możemy wysyłać Ci e-mailem porady i oferty Pulsar Kids? Zmienisz to w ustawieniach wysyłki.",
-      "told": "Będziemy wysyłać Ci e-mailem porady i oferty Pulsar Kids. Możesz zrezygnować teraz lub w dowolnej chwili w ustawieniach wysyłki.",
-      "leave": "Zrezygnuj",
-      "gotIt": "Rozumiem",
-      "yes": "Tak",
-      "no": "Nie, dziękuję"
+      "tick": "Nie chcę otrzymywać porad i ofert od Pulsar Kids e-mailem",
+      "hint": "Zmienisz to w dowolnej chwili w ustawieniach wysyłki.",
+      "confirm": "Potwierdź"
     },
     "title": "Powiadomienia",
     "intro": "Wybierz, jakie wiadomości wysyłać na {email}.",

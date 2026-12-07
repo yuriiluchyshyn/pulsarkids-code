@@ -12,7 +12,6 @@ import com.stripe.exception.StripeException;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 /**
  * The page of prices is drawn into the static site when it is built (for crawlers; a visitor's browser asks the API
@@ -27,7 +26,7 @@ public class ShowcaseBuilds {
   private final BillingService billing;
   private final MarketingService marketing;
   private volatile Map<String, Object> seen;
-  @Scheduled(initialDelay = 60_000, fixedDelay = 60_000)
+  /** One look (once a minute: `asyncjobs/ShowcaseBuildsJob`). */
   public void look() {
     Showcase.Active active = showcase.active();
     Object plans = null;

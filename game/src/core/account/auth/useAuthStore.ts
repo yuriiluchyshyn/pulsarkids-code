@@ -12,6 +12,7 @@ import { metaIds, signupSource } from '@/core/app/attribution';
 import { dropPromo, pendingPromo } from '@/core/app/promo';
 import { pendingOffer } from '@/core/app/offer';
 import { dropRef, pendingRef } from '@/core/app/referral';
+import { dropMailOffers, pendingMailOffers } from '@/core/app/mailOffers';
 import { auth0Enabled, auth0Logout } from './auth0';
 import { isStale, markAuth, wipeDevice } from './wipe';
 
@@ -181,7 +182,7 @@ export const useAuthStore = create<AuthState>()(
       loginWithAuth0: async (idToken, accessToken) => {
         set({ pending: true, error: null });
         try {
-          const { token, user, created, needsPassword, proof } = await api.auth0Login(idToken, signupSource(), metaIds(), pendingPromo(), pendingRef(), accessToken, pendingOffer()?.promo ?? null, codeProof());
+          const { token, user, created, needsPassword, proof } = await api.auth0Login(idToken, signupSource(), metaIds(), pendingPromo(), pendingRef(), accessToken, pendingOffer()?.promo ?? null, codeProof(), pendingMailOffers());
           if (created) track(AnalyticsEvent.SignUp, { [AnalyticsParam.Method]: 'auth0' });
           // Proved by the code by email, no password yet: no way in until it is set on Auth0's sign-up (`PASSWORD_NEEDED`).
           // The promo, the invitation and the offer wait for that sign-in.
@@ -193,6 +194,7 @@ export const useAuthStore = create<AuthState>()(
           setCodeProof(null);
           dropPromo();
           dropRef();
+          dropMailOffers();
           startSession(user.id);
           set({ token, user: { ...user, provider: auth0Provider(idToken) }, childId: null, since: Date.now(), pending: false, error: null });
           return null;

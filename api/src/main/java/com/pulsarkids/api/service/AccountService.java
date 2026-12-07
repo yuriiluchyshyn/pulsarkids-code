@@ -29,6 +29,7 @@ import com.pulsarkids.api.data.repo.MilestoneRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.data.repo.ScreenTimeRepository;
 import com.pulsarkids.api.model.ApiError;
+import com.pulsarkids.api.model.ConsentBasis;
 import com.pulsarkids.api.model.Currency;
 import com.pulsarkids.api.model.Defaults;
 import com.pulsarkids.api.model.Fields;
@@ -125,6 +126,27 @@ public class AccountService {
   @Transactional
   public Parent createDemoParent(String email, Source source) {
     return insertParent(email, source);
+  }
+
+  /** The sign-up's answer about tips and offers in a request's body (`mailOffers`); null — the form had no tick. */
+  public static Boolean mailOffersOf(JsonNode body) {
+    JsonNode answer = Json.at(body, Fields.MAIL_OFFERS);
+    return answer.isBoolean() ? answer.booleanValue() : null;
+  }
+
+  /**
+   * What the sign-up said about letters: «don't want letters» left unticked is the consent to tips and offers, kept
+   * with its moment and basis; ticked — tips, offers and news off. The report on the child is a letter of the service
+   * and stays. Null — the form had no tick: the cabinet asks later.
+   */
+  @Transactional
+  public void signupLetters(Parent parent, Boolean offers) {
+    if (parent == null || offers == null) return;
+    parent.setOfferEmails(offers);
+    parent.setMarketingEmails(offers);
+    parent.setOfferConsentAt(offers ? Instant.now() : null);
+    parent.setOfferConsentBasis(offers ? ConsentBasis.SIGNUP.wire() : null);
+    parents.save(parent);
   }
 
   /** The demo account's address is proved now (Auth0): it stays with its children and play. True — it was a demo. */

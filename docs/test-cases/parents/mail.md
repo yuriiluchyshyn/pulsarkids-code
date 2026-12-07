@@ -1,7 +1,7 @@
 # Розсилка — щотижневий дайджест і підписки
 
 Область: parents
-Код: `api/…/mail/` (`MailOutbox`, `DigestService`, `MailSubscriptions`, `MailScheduler`, контролери), `game/src/pages/parent/MailPage.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`, `game/src/pages/admin/MailOutboxPage.tsx`
+Код: `api/…/mail/` (`MailOutbox`, `DigestService`, `MailSubscriptions`, `asyncjobs/MailJobs`, контролери), `game/src/pages/parent/MailPage.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`, `game/src/pages/admin/MailOutboxPage.tsx`
 Опис: `docs/architecture/emails.md`
 
 ## TC-MAIL-001 — у кабінеті є «Розсилка» з трьома перемикачами, усі увімкнені

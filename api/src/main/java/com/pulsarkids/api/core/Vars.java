@@ -62,6 +62,14 @@ public final class Vars {
   public static final String PGSSL_INSECURE = "PGSSL_INSECURE";
   /** The port to listen on. */
   public static final String PORT = "PORT";
+  /** Brevo's key (restricted: transactional email, contacts, events, webhooks, account read): `core/Brevo`. */
+  public static final String BREVO_API_KEY = "BREVO_API_KEY";
+  /** `on` — families are kept as Brevo contacts and the demo letter goes through Brevo; anything else — Brevo is not asked. */
+  public static final String BREVO_SYNC = "BREVO_SYNC";
+  /** Another address for Brevo's API (tests). */
+  public static final String BREVO_ENDPOINT = "BREVO_ENDPOINT";
+  /** The secret Brevo's webhook carries (`?token=`): without it the webhook is refused. */
+  public static final String BREVO_WEBHOOK_TOKEN = "BREVO_WEBHOOK_TOKEN";
   /** Resend's key: without it no letter is mailed. */
   public static final String RESEND_API_KEY = "RESEND_API_KEY";
   /** Resend's key with full access: only the admin's «Шаблони» use it, to read the letters' templates. */

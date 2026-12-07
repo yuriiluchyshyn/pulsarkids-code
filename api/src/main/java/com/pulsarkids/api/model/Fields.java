@@ -333,6 +333,8 @@ public final class Fields {
   public static final String SIZE = "size";
   public static final String SOUND_ON = "soundOn";
   public static final String SOURCE = "source";
+  /** The sign-up's answer about tips and offers: false — «don't want letters» ticked; missing — the form had no tick. */
+  public static final String MAIL_OFFERS = "mailOffers";
   /** The Meta pixel's browser and click ids (`_fbp`, `_fbc` cookies of the site), sent with a parent's sign-in: `{ fbp?, fbc? }`. */
   public static final String META = "meta";
   /** The site page a worksheet address was left on, and the list of those addresses. */

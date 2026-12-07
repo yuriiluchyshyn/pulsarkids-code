@@ -31,6 +31,12 @@ export const SIGNUP_PARAM = 'signup';
 export const LOGIN_HINT_PARAM = 'email';
 
 /**
+ * The answer of «don't want letters» in the site's demo window, on its Google button: `?mailOffers=0` ticked,
+ * `?mailOffers=1` left unticked. The game keeps it past Auth0 and sends it with the sign-in that creates the account.
+ */
+export const MAIL_OFFERS_PARAM = 'mailOffers';
+
+/**
  * «Увійти через Google» in the site's demo window: `parents.…/parent-login?google=1` — the parents' login sends straight
  * to Google through Auth0 (`connection=google-oauth2`), no form of a password or a code on the way.
  */

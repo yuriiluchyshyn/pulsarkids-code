@@ -23,9 +23,9 @@ const WORDS = {
       after: ['З 8-го дня:', 'безкоштовно залишаються базові ігри без обмеження по днях.'],
       try: 'Спробуйте ці інтерактивні завдання вже сьогодні:',
       tasks: {
-        shop: ['Збери суму в магазині', 'Покласти на тацю купюри й монети рівно на ціну — без решти.'],
-        mixer: ['Сформуй колір', 'Змішати фарби на палітрі й отримати потрібний колір.'],
-        mystery: ['Винаходи та історія', 'Розгадати загадку за підказками й знайти, про що вона.'],
+        oceans: ['Водойми на глобусі', 'Знайти океан, море, річку чи озеро на справжньому глобусі.'],
+        maze: ['Числовий лабіринт', 'Пробігти лабіринтом лише по прикладах, у яких виходить потрібне число.'],
+        mul: ['Множення', 'Множити числа й крок за кроком підкорити таблицю множення.'],
       },
       taskAlt: 'Екран гри',
       points: [
@@ -58,9 +58,9 @@ const WORDS = {
       after: ['From day 8:', 'the basic games stay free, with no limit on the number of days.'],
       try: 'Try these interactive tasks today:',
       tasks: {
-        shop: ['Pay the exact sum in the shop', 'Put notes and coins on the tray to match the price exactly — no change.'],
-        mixer: ['Mix the colour', 'Mix paints on the palette to get the colour asked for.'],
-        mystery: ['Inventions and history', 'Solve a riddle from its clues and find what it is about.'],
+        oceans: ['Waters on the globe', 'Find an ocean, a sea, a river or a lake on a real globe.'],
+        maze: ['Number maze', 'Run through the maze only on the problems that make the number asked for.'],
+        mul: ['Multiplication', 'Multiply numbers and conquer the times table step by step.'],
       },
       taskAlt: 'A screen of the game',
       points: [
@@ -93,9 +93,9 @@ const WORDS = {
       after: ['Od 8. dnia:', 'za darmo zostają gry podstawowe, bez limitu dni.'],
       try: 'Wypróbujcie te interaktywne zadania już dziś:',
       tasks: {
-        shop: ['Odlicz kwotę w sklepie', 'Położyć na tacy banknoty i monety dokładnie na cenę — bez reszty.'],
-        mixer: ['Wymieszaj kolor', 'Zmieszać farby na palecie, aby uzyskać potrzebny kolor.'],
-        mystery: ['Wynalazki i historia', 'Rozwiązać zagadkę z podpowiedzi i odkryć, o czym jest.'],
+        oceans: ['Wody na globusie', 'Odnaleźć ocean, morze, rzekę czy jezioro na prawdziwym globusie.'],
+        maze: ['Liczbowy labirynt', 'Przebiec labirynt tylko po przykładach, w których wychodzi podana liczba.'],
+        mul: ['Mnożenie', 'Mnożyć liczby i krok po kroku podbić tabliczkę mnożenia.'],
       },
       taskAlt: 'Ekran gry',
       points: [

@@ -1,5 +1,10 @@
-package com.pulsarkids.api.mail.service;
+package com.pulsarkids.api.asyncjobs;
 
+import com.pulsarkids.api.mail.service.DigestService;
+import com.pulsarkids.api.mail.service.EngagementService;
+import com.pulsarkids.api.mail.service.InactiveService;
+import com.pulsarkids.api.mail.service.LockedGamesLetter;
+import com.pulsarkids.api.mail.service.MailOutbox;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -9,14 +14,14 @@ import org.springframework.stereotype.Component;
 
 /**
  * The mail module's clock — only where `MAIL_SENDING=on` (production): every minute the outbox is handed to Resend,
- * every ten minutes the digests that are due are made. Not lazy (the service starts beans on demand, and nothing would
- * ever ask for this one); its first runs wait a few minutes, so start-up never touches the database.
+ * every ten minutes the digests and the letters of closed games that are due, every five the engagement letters,
+ * every hour the warnings to accounts nobody opens.
  */
 @Slf4j
 @Lazy(false)
 @Component
 @RequiredArgsConstructor
-public class MailScheduler {
+public class MailJobs {
   private final MailOutbox outbox;
   private final DigestService digests;
   private final LockedGamesLetter lockedGames;

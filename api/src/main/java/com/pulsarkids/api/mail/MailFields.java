@@ -57,6 +57,7 @@ public final class MailFields {
   public static final String CONSENT = "consent";
   public static final String EXISTING = "existing";
   public static final String NEEDED = "needed";
+  public static final String BASIS = "basis";
   public static final String STARTED_AT = "startedAt";
   public static final String STOPPED_AT = "stoppedAt";
   public static final String PLANNED = "planned";
@@ -65,6 +66,13 @@ public final class MailFields {
   public static final String UNTIL = "until";
   public static final String SUBSCRIBED = "subscribed";
   public static final String SOON = "soon";
+  /** The family's contact in Brevo, in an account's «Листи»: its page, the last refusal, what became of Brevo's letters. */
+  public static final String BREVO = "brevo";
+  public static final String CONTACT = "contact";
+  public static final String FAILURE = "failure";
+  public static final String HISTORY = "history";
+  public static final String EVENTS = "events";
+  public static final String STATE = "state";
   public static final String PLAN = "plan";
   public static final String ROWS = "rows";
   public static final String PAGE_SIZE = "pageSize";

@@ -156,9 +156,13 @@ public class DemoSteps {
   }
 
   private JsonNode start(String address, String lang) throws Exception {
+    return start(address, Map.of(Fields.EMAIL, address, Fields.LANG, lang));
+  }
+
+  private JsonNode start(String address, Map<String, Object> body) throws Exception {
     db.update("DELETE FROM wk_parents WHERE email = ?", address);
     emails.add(address);
-    answer = world().send("POST", Routes.DEMO_START, Map.of(Fields.EMAIL, address, Fields.LANG, lang), null);
+    answer = world().send("POST", Routes.DEMO_START, body, null);
     email = address;
     if (answer.has(Fields.TOKEN)) parent = answer.at("/user/id").asInt();
     return answer;
@@ -176,6 +180,45 @@ public class DemoSteps {
   public void startsWith(String address, String lang) throws Exception {
     start(address, lang);
     assertEquals(200, world.status, answer.toString());
+  }
+
+  private static final String TICKED = "відмічено";
+  private static final String UNTICKED = "не відмічено";
+  private static final String ON = "увімкнено";
+
+  @When("^відвідувач починає демо з адресою \"([^\"]*)\" і галочкою «Не хочу листів» (не відмічено|відмічено|без галочки)$")
+  public void startsWithTick(String address, String tick) throws Exception {
+    Map<String, Object> body = new java.util.HashMap<>(Map.of(Fields.EMAIL, address, Fields.LANG, "uk"));
+    if (TICKED.equals(tick)) body.put(Fields.MAIL_OFFERS, false);
+    if (UNTICKED.equals(tick)) body.put(Fields.MAIL_OFFERS, true);
+    start(address, body);
+    assertEquals(200, world.status, answer.toString());
+  }
+
+  @Then("^поради й пропозиції (увімкнено|вимкнено), новини (увімкнено|вимкнено), звіт про дитину увімкнено$")
+  public void lettersAre(String offers, String news) {
+    Map<String, Object> row = db.queryForMap("SELECT offer_emails, marketing_emails, digest_emails FROM wk_parents WHERE id = ?", parent);
+    assertEquals(ON.equals(offers), row.get("offer_emails"));
+    assertEquals(ON.equals(news), row.get("marketing_emails"));
+    assertEquals(true, row.get("digest_emails"));
+  }
+
+  @Then("^згода на поради — (?:записана, підстава «(\\w+)»|не записана)$")
+  public void consentIs(String basis) {
+    Map<String, Object> row = db.queryForMap("SELECT offer_consent_at, offer_consent_basis FROM wk_parents WHERE id = ?", parent);
+    if (basis == null) {
+      assertNull(row.get("offer_consent_at"));
+      assertNull(row.get("offer_consent_basis"));
+    } else {
+      assertNotNull(row.get("offer_consent_at"));
+      assertEquals(basis, row.get("offer_consent_basis"));
+    }
+  }
+
+  @When("батьки вмикають поради й пропозиції в «Розсилці»")
+  public void parentsSwitchOffersOn() throws Exception {
+    world().send("PUT", com.pulsarkids.api.mail.MailRoutes.SUBSCRIPTIONS, Map.of(Fields.OFFERS, true), answer.get(Fields.TOKEN).asText());
+    assertEquals(200, world.status);
   }
 
   @Given("відвідувач почав демо")

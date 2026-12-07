@@ -277,6 +277,8 @@ ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS child_wizard_off BOOLEAN NOT NUL
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS plan_offer_off BOOLEAN NOT NULL DEFAULT FALSE;
 -- The engagement programme (engagement-letters.feature): the parents' «yes» to tips and offers, and the owner's start and stop.
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS offer_consent_at TIMESTAMPTZ;
+-- Why that consent counts: `signup` (the sign-up's «don't want letters» left unticked) or `answer` (ConsentBasis).
+ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS offer_consent_basis TEXT;
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS funnel_started_at TIMESTAMPTZ;
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS funnel_stopped_at TIMESTAMPTZ;
 CREATE TABLE IF NOT EXISTS wk_mail_outbox (

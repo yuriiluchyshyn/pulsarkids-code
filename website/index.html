@@ -439,6 +439,8 @@
         <h2 id="demo-title">{{demo.title}}</h2>
         <label class="visually-hidden" for="demo-email">{{demo.email}}</label>
         <input id="demo-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="{{demo.email}}" />
+        <!-- «Don't want letters», unticked by default: unticked is the consent to tips and offers (a soft opt-in); it goes for the Google button too. -->
+        <label class="demo-letters"><input type="checkbox" name="noLetters" data-demo-no-letters /> <span>{{demo.noLetters}}</span></label>
         <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
         <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
         <button class="btn btn-try" type="submit" data-demo-submit>{{demo.start}}</button>

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
-import { adminMailApi, type EngagementAction, type EngagementStep, type Timeline } from '@/core/account/api/client';
+import { adminMailApi, type BrevoState, type EngagementAction, type EngagementStep, type MailStatus, type Timeline } from '@/core/account/api/client';
 import { Spinner } from '@/components/ui/Spinner';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
 import { MAIL_BLOCK, MAIL_KIND } from './mailKinds';
@@ -9,6 +9,28 @@ import detail from './AccountDetail.module.css';
 import mail from './Mail.module.css';
 
 const STEPS: Record<EngagementStep, string> = { day_0: 'день 0', day_1: 'день 1', day_3: 'день 3', day_7: 'день 7', day_14: 'день 14' };
+
+/** How a letter of the journal stands. */
+const STATUS: Partial<Record<MailStatus, string>> = { sent: 'надіслано', failed: 'не надіслано', skipped: 'пропущено' };
+
+/** Why a letter was skipped, in words: the API's codes. */
+const SKIP_REASONS: Record<string, string> = { mail_sending_off: 'пошту на сервері вимкнено' };
+
+const BREVO_STATES: Record<BrevoState, string> = {
+  requests: 'прийнято Brevo',
+  deferred: 'відкладено',
+  delivered: 'доставлено',
+  opened: 'відкрито',
+  clicks: 'натиснули посилання',
+  softBounces: 'тимчасово не доставлено',
+  hardBounces: 'не доставлено',
+  blocked: 'заблоковано',
+  spam: 'позначено як спам',
+  invalid: 'неправильна адреса',
+  unsubscribed: 'відписалися',
+  error: 'помилка',
+};
+const BREVO_GOOD: BrevoState[] = ['requests', 'deferred', 'delivered', 'opened', 'clicks'];
 
 /** Every letter of an account — sent, refused, planned — and the owner's buttons of the engagement programme. */
 export function EngagementTimeline({ adminKey, parentId }: { adminKey: string; parentId: number }) {
@@ -40,7 +62,7 @@ export function EngagementTimeline({ adminKey, parentId }: { adminKey: string; p
   };
 
   const when = (iso: string) => (line ? new Date(iso).toLocaleString('uk-UA', { dateStyle: 'medium', timeStyle: 'short', timeZone: line.timeZone }) : '');
-  const consent = line && (line.consent.at ? `дали ${when(line.consent.at)}` : line.consent.existing ? 'наявний акаунт, згоди не питали' : line.consent.needed ? 'немає' : 'у цій країні не потрібна');
+  const consent = line && (line.consent.at ? `дали ${when(line.consent.at)}${line.consent.basis === 'signup' ? ' — при реєстрації (галочку «Не хочу листів» не відмітили)' : ''}` : line.consent.existing ? 'наявний акаунт, згоди не питали' : line.consent.needed ? 'немає' : 'у цій країні не потрібна');
   const running = line && !line.stoppedAt;
   // A letter refused is sent again only while nothing of that step has gone after it.
   const again = (id: number, which: EngagementStep | null) => which !== null && !line!.letters.some((one) => one.id > id && one.step === which);
@@ -48,7 +70,7 @@ export function EngagementTimeline({ adminKey, parentId }: { adminKey: string; p
   return (
     <section className={`${detail.card} ${detail.wide}`}>
       <h3 className={detail.title}>
-        <TitleWithInfo label="Листи" info="Усі листи акаунта. Програма залучення: п’ять листів родині на Безкоштовному плані: дні 0, 1, 3, 7, 14. Текст залежить від того, чи грала родина. Час — за часовим поясом родини.">
+        <TitleWithInfo label="Листи" info="Усі листи акаунта: наші (надіслані, не надіслані, пропущені) і ті, що надіслав Brevo, зі станом доставки. Програма залучення: п’ять листів родині на Безкоштовному плані: дні 0, 1, 3, 7, 14. Текст залежить від того, чи грала родина. Час — за часовим поясом родини.">
           Листи
         </TitleWithInfo>
       </h3>
@@ -74,14 +96,36 @@ export function EngagementTimeline({ adminKey, parentId }: { adminKey: string; p
               </Fragment>
             ))}
           </dl>
+          {line.brevo && (
+            <div className={detail.foot}>
+              {line.brevo.contact ? (
+                <a className={styles.btnPrimary} href={line.brevo.contact} target="_blank" rel="noreferrer">
+                  Відкрити в Brevo →
+                </a>
+              ) : (
+                <>
+                  <button type="button" className={styles.btn} disabled>
+                    Відкрити в Brevo
+                  </button>
+                  <span className={styles.meta}>Контакту в Brevo ще немає: з’явиться з найближчим проходом (до 10 хвилин).</span>
+                </>
+              )}
+            </div>
+          )}
+          {line.brevo?.failure && (
+            <p className={styles.noteErr}>
+              Brevo не прийняв дані родини ({when(line.brevo.failure.at)}): {line.brevo.failure.error}. Наступна спроба — за 10 хвилин.
+            </p>
+          )}
           <ol className={mail.line}>
-            {line.letters.length === 0 && line.planned.length === 0 && <li className={mail.item}>Листів ще не було.</li>}
+            {line.letters.length === 0 && line.planned.length === 0 && !line.brevo?.history.length && <li className={mail.item}>Листів ще не було.</li>}
             {line.letters.map((one) => (
               <li key={one.id} className={mail.item}>
                 <span>{when(one.createdAt)}</span>
                 <strong>{MAIL_KIND[one.kind] ?? one.kind}</strong>
-                <span className={one.status === 'failed' ? styles.pillBad : styles.pillOn}>{one.status === 'failed' ? 'не надіслано' : 'надіслано'}</span>
+                <span className={one.status === 'failed' ? styles.pillBad : one.status === 'skipped' ? styles.pillOff : styles.pillOn}>{STATUS[one.status] ?? one.status}</span>
                 <p>{one.subject}</p>
+                {one.status === 'skipped' && one.error && <p>{SKIP_REASONS[one.error] ?? one.error}</p>}
                 {one.status === 'failed' && (
                   <p className={styles.noteErr}>
                     {one.error}{' '}
@@ -92,6 +136,15 @@ export function EngagementTimeline({ adminKey, parentId }: { adminKey: string; p
                     )}
                   </p>
                 )}
+              </li>
+            ))}
+            {line.brevo?.history.map((one, i) => (
+              <li key={`brevo-${i}`} className={mail.item}>
+                <span>{when(one.at)}</span>
+                <strong>Brevo</strong>
+                <span className={BREVO_GOOD.includes(one.state) ? styles.pillOn : styles.pillBad}>{BREVO_STATES[one.state] ?? one.state}</span>
+                <p>{one.subject}</p>
+                {one.error && <p className={styles.noteErr}>{one.error}</p>}
               </li>
             ))}
             {line.planned.map((one) => (

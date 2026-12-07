@@ -9,12 +9,14 @@
 # after Enter it asks nothing more. Or name them: ./scripts/aws/deploy.sh both game api -m "feat: …";
 # the shortcuts deploy-prod.sh / deploy-dev.sh name the first.
 #
-#   dev       quick checks → the working tree built here and copied to dev → commit, push («Deploy: dev»: GitHub only checks)
-#   both      the same, then GitHub Actions deploys main to PRODUCTION once its own checks are green
-#   prod      quick checks → commit, push → GitHub Actions deploys to PRODUCTION once its checks are green
-# The site, the game and the API reach production only through GitHub (.github/workflows/deploy.yml); the
-# variables, the Caddyfile, logs and ssh are done from here. Without a push (--no-commit) or off main, production
-# is deployed from here, the old way. The script follows GitHub's run to its end (Ctrl+C stops following only).
+#   dev       the working tree built here and copied to dev → commit, push («Deploy: dev»: GitHub only checks;
+#             the script does not wait for it — the link to the run is printed)
+#   both      the same, then GitHub Actions deploys this branch to PRODUCTION once its own checks are green
+#   prod      commit, push → GitHub Actions deploys to PRODUCTION once its checks are green
+# No tests run here: every check is GitHub's (deploy.yml), from any branch. The site, the game and the API reach
+# production only through GitHub; the variables, the Caddyfile, logs and ssh are done from here. Only without a push
+# (--no-commit) is production deployed from here, the old way, and then its tests run here first.
+# The script follows GitHub's production run to its end (Ctrl+C stops following only).
 #
 #   deploy-prod.sh setup   # once (and safe again): Java, Caddy, swap, services, the Caddyfile, the variables
 #   deploy-prod.sh api     # mvn package → the jar → restart the API → its /api/health
@@ -43,17 +45,16 @@
 # Credentials stay in the workspace, never in ~/.aws: .aws/config, .aws/credentials (profile pulsarkids),
 # the SSH key .aws/lightsail_ed25519. Variables are never printed.
 #
-# The tests run on GitHub (deploy.yml) after the push: production is never deployed past a red one, dev — which is the
-# developer's copy — is. Before anything goes out only the quick ones run here (the API's unit tests and ArchUnit,
-# seconds). Where GitHub would not run them (--no-commit, another branch, no `gh`, no Stripe sandbox key there) or
-# with --local-checks they all run here first, and a red one deploys, commits and pushes nothing. The commit takes everything changed in the repository pulsar-kids/ — website/, game/, api/, packages/, docs/, scripts/ (one commit, as
+# The tests run on GitHub (deploy.yml) after the push, whatever the branch: production is never deployed past a red
+# one, dev — which is the developer's copy — is. Nothing is tested here, unless GitHub cannot (--no-commit to
+# production) or --local-checks asks for it: then they all run here first, and a red one deploys, commits and pushes nothing. The commit takes everything changed in the repository pulsar-kids/ — website/, game/, api/, packages/, docs/, scripts/ (one commit, as
 # the private GitHub account) and ends with a «Deploy: dev | dev, prod | prod» line GitHub reads.
 #   -m, --message <text>   the commit message; without it Claude writes one from the diff (a list of the
 #                          changed folders when `claude` is not installed)
 #       --no-ai            do not send the diff to Claude: the folder list only
 #       --no-commit        deploy only, commit and push nothing
-#       --local-checks     all the tests here, before anything goes out
-#       --skip-checks      no tests before the deploy (GitHub still runs them before production)
+#       --local-checks     all the tests here too, before anything goes out
+#       --skip-checks      no tests here even with --no-commit to production
 #   -y, --yes              ask nothing, not even the Enter to start
 #
 set -euo pipefail
@@ -99,7 +100,7 @@ estimate() { # key → seconds
   local s=""
   [ ! -f "$TIMES" ] || s="$(awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$TIMES")"
   [ -n "$s" ] || case "$1" in
-    test.quick) s=20 ;; test.api) s=480 ;; test.web) s=60 ;; notebooks) s=10 ;; drive) s=40 ;; infra.*) s=30 ;;
+    test.api) s=480 ;; test.web) s=60 ;; notebooks) s=10 ;; drive) s=40 ;; infra.*) s=30 ;;
     build) s=60 ;; keys) s=3 ;; ship.*) s=25 ;; site) s=30 ;; env|caddy) s=10 ;; commit) s=60 ;; github) s=480 ;; *) s=30 ;;
   esac
   echo "$s"
@@ -333,20 +334,17 @@ has_step() { case "$STEPS_CHOSEN" in *" $1 "*) return 0 ;; esac; return 1; }
 # Terraform's state travels in git (encrypted, infra/state/): an infrastructure run is committed like code.
 COMMIT=0; { [ -n "$CODE" ] || has_step infra; } && [ "$NO_COMMIT" != 1 ] && COMMIT=1
 
-# Production gets the code from GitHub, which deploys main. Without a push, or off main, it is deployed from here.
+# Production gets the code from GitHub, which deploys the pushed branch (deploy.yml: main always; another branch
+# when its head commit's «Deploy:» line names prod). Only without a push is it deployed from here.
 PROD_BY_GITHUB=0
-[ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && [ "$BRANCH" = main ] && PROD_BY_GITHUB=1
-# Where the tests run: on GitHub when this push makes it run them — the API's need the Stripe sandbox key there
-# (github-ci-setup.sh stripe), or the scenarios of paying would be passed over in silence.
-TESTS_ON_GITHUB=0
-if [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && [ "$LOCAL_CHECKS" != 1 ] && { [ "$BRANCH" = main ] || [ "$BRANCH" = development ]; } && command -v gh >/dev/null 2>&1; then
-  TESTS_ON_GITHUB=1
-  case " $CODE " in *" api "*)
-    GH_TOKEN="$(gh auth token --user yuriiluchyshyn 2>/dev/null || true)" gh secret list -R "$REPO" 2>/dev/null | grep '^STRIPE_SANDBOX_KEY' >/dev/null || {
-      TESTS_ON_GITHUB=0
-      warn "На GitHub немає ключа пісочниці Stripe — усі тести йдуть тут (перенести: scripts/aws/github-ci-setup.sh stripe)"
-    } ;;
-  esac
+[ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && PROD_BY_GITHUB=1
+# The tests are GitHub's: every push runs them (deploy.yml), from any branch. Here only when GitHub cannot — no push
+# while production is deployed from here — or when --local-checks asks; --skip-checks drops even those.
+TESTS_ON_GITHUB=0; [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && TESTS_ON_GITHUB=1
+TESTS_HERE=0
+if [ -n "$CODE" ] && [ "$SKIP_CHECKS" != 1 ]; then
+  if [ "$LOCAL_CHECKS" = 1 ]; then TESTS_HERE=1
+  elif [ "$TESTS_ON_GITHUB" = 0 ] && [ "$WHERE" != dev ]; then TESTS_HERE=1; fi
 fi
 case "$WHERE" in dev) ENVS_HERE=dev ;; both) ENVS_HERE="dev prod" ;; prod) ENVS_HERE=prod ;; esac
 steps_for() { # env → the steps this machine runs there
@@ -375,14 +373,10 @@ plan_add() { PLAN_LINES+=("$1"); SEC_TOTAL=$((SEC_TOTAL + 1)); }
 plan_key() { PLAN_KEYS="$PLAN_KEYS $*"; }
 in_code() { case " $CODE " in *" $1 "*) return 0 ;; esac; return 1; }
 [ "$KEYS_COPY" = 0 ] || { plan_add "Копія ключів: .secrets → ~/PulsarKidsKeys, зашифровано"; plan_key keys; }
-if [ "$SKIP_CHECKS" != 1 ] && [ -n "$CODE" ]; then
-  if [ "$TESTS_ON_GITHUB" = 0 ]; then
-    plan_add "Перевірки: тести того, що йде ($CODE)"
-    { ! in_code site && ! in_code game; } || plan_key test.web
-    ! in_code api || plan_key test.api
-  elif in_code api; then
-    plan_add "Швидкі перевірки API (решта тестів — на GitHub)"; plan_key test.quick
-  fi
+if [ "$TESTS_HERE" = 1 ]; then
+  plan_add "Перевірки тут: тести того, що йде ($CODE)"
+  { ! in_code site && ! in_code game; } || plan_key test.web
+  ! in_code api || plan_key test.api
 fi
 if [ "$COMMIT" != 0 ] || has_step drive; then plan_add "Gemini-блокноти: перезібрати з docs/ і .claude/"; plan_key notebooks; fi
 ! has_step drive || { plan_add "Документи → Google Диск: блокноти, docs/, .claude/ (лише змінене)"; plan_key drive; }
@@ -399,7 +393,6 @@ for e in $ENVS_HERE; do
   case "$s" in *" caddy "*) plan_key caddy ;; esac
 done
 [ "$COMMIT" = 0 ] || { plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"; plan_key commit; }
-if [ "$TESTS_ON_GITHUB" = 1 ] && [ "$PROD_BY_GITHUB" = 0 ]; then plan_add "Перевірки на GitHub Actions: $CODE — після пушу"; plan_key github; fi
 [ "$PROD_BY_GITHUB" = 0 ] || { plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені"; plan_key github; }
 if has_step stripe; then
   if [ "$WHERE" = dev ]; then warn "Stripe → продакшн лише з prod (dev працює з пісочницею) — пропускаю"
@@ -412,8 +405,9 @@ fi
 plan_show=(); i=0; for l in ${PLAN_LINES[@]+"${PLAN_LINES[@]}"}; do i=$((i + 1)); plan_show+=("${C_DIM}$i.${C_OFF} $l"); done
 banner "$C_CYN" "План: $WHERE · разом ~$(took "$(plan_left)")" ${plan_show[@]+"${plan_show[@]}"}
 if [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$PROD_BY_GITHUB" = 0 ]; then
-  warn "ПРОДАКШН звідси, з робочої теки ($([ "$COMMIT" = 0 ] && echo "--no-commit" || echo "гілка $BRANCH, не main"))"
+  warn "ПРОДАКШН звідси, з робочої теки (--no-commit)"
 fi
+[ "$PROD_BY_GITHUB" = 0 ] || [ "$BRANCH" = main ] || warn "ПРОДАКШН з гілки $BRANCH, не з main (GitHub деплоїть цю гілку)"
 if [ "$ASSUME_YES" != 1 ] && [ -t 0 ]; then
   if [ "$COMMIT" = 1 ] && [ -z "$MSG" ]; then
     read -r -p "Повідомлення коміту (Enter — напише Claude; Ctrl+C — скасувати): " MSG </dev/tty
@@ -631,7 +625,7 @@ follow_github() {
   else
     info "Нового коміту немає — запускаю деплой у прод на GitHub (Run workflow)…"
     start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    gh workflow run deploy.yml -R "$REPO" --ref main -f environment=prod >/dev/null
+    gh workflow run deploy.yml -R "$REPO" --ref "$BRANCH" -f environment=prod >/dev/null
     event=workflow_dispatch
   fi
   info "Чекаю на GitHub Actions…"
@@ -695,19 +689,12 @@ step_templates() {
   ok "Шаблони перенесено в Resend й опубліковано"
 }
 
-# ---- checks: nothing red goes out ----------------------------------------------------------
-# On GitHub, after the push (TESTS_ON_GITHUB): here only the API's quick ones. Otherwise the same as GitHub runs, here:
+# ---- checks: GitHub's, after the push ------------------------------------------------------
+# Here only when TESTS_HERE (no push to production, or --local-checks): the same as GitHub runs —
 # npm test when the site or the game goes (their builds are the type-check), mvn test when the API does.
 test_web() { [ -d "$APP/node_modules" ] || (cd "$APP" && npm install); (cd "$APP" && npm test); }
 test_api() { (cd "$APP/api" && mvn -B test "$@"); }
 checks() {
-  [ -n "$CODE" ] || return 0
-  if [ "$TESTS_ON_GITHUB" = 1 ]; then
-    in_code api || return 0
-    section "Швидкі перевірки" "юніт-тести API й ArchUnit; решта — на GitHub"
-    run_step test.quick "швидкі тести API" "швидкі тести API не пройшли — нічого не задеплоєно" test_api '-Dtest=!BddTest,!ApiTest'
-    return 0
-  fi
   section "Перевірки" "усі тести тут"
   if in_code site || in_code game; then run_step test.web "npm test (сайт, гра, спільні пакети)" "npm test не пройшов — нічого не задеплоєно" test_web; fi
   if in_code api; then run_step test.api "mvn test (API, бізнес-специфікації @api, ArchUnit)" "mvn test не пройшов — нічого не задеплоєно" test_api; fi
@@ -716,7 +703,7 @@ if [ "$KEYS_COPY" = 1 ]; then
   section "Копія ключів" "scripts/secrets-backup.sh"
   run_step keys "копія ключів" "Копію ключів не зроблено (вивід вище) — нічого не задеплоєно й не закомічено" "$ROOT/scripts/secrets-backup.sh"
 fi
-[ "$SKIP_CHECKS" = 1 ] || checks
+[ "$TESTS_HERE" = 0 ] || checks
 
 # The Gemini notebooks and the documents on Google Drive (docs/architecture/docs-sync.md) — before anything is
 # deployed or committed. The notebooks are rebuilt for every commit (git keeps them current); they and docs/,
@@ -783,7 +770,10 @@ for e in $ENVS_HERE; do
 done
 if [ "$COMMIT" != 0 ]; then section "Коміт і пуш" "pulsar-kids → GitHub ($BRANCH)"; begin_key commit; commit_t0=$SECONDS; commit_and_push; remember commit $((SECONDS - commit_t0)); fi
 if [ "$PROD_BY_GITHUB" != 0 ]; then section "Продакшн через GitHub Actions" "чеки й деплой на GitHub"; follow_github
-elif [ "$TESTS_ON_GITHUB" = 1 ]; then section "Перевірки на GitHub Actions" "усі тести; ${WHERE} уже оновлено"; follow_github; fi
+elif [ "$TESTS_ON_GITHUB" = 1 ]; then
+  # dev is already out: the checks go on on GitHub without us waiting for them.
+  info "Тести йдуть на GitHub без очікування: https://github.com/$REPO/actions?query=branch%3A$BRANCH"
+fi
 # Stripe goes only once the code is surely in production: deployed from here, or GitHub's run seen to succeed.
 if has_step stripe && [ "$WHERE" != dev ]; then
   if [ -z "$CODE" ] || [ "$PROD_BY_GITHUB" = 0 ] || [ "${PROD_DONE:-0}" = 1 ]; then step_stripe

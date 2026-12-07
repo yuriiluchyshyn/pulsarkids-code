@@ -3,6 +3,8 @@
 #
 #   push to main         → tests and builds → only when all are green, deploy to PRODUCTION (pulsarkids.com)
 #   push to development  → the same, to dev (dev.pulsarkids.com)
+#   push to another branch → only checked; deployed to PRODUCTION only when its head commit's «Deploy:» line names
+#                          prod (scripts/deploy.sh, «prod» or «dev + prod» chosen on that branch)
 #   «Run workflow»       → any environment (dev or prod) and any parts, from the chosen branch
 #
 # What is deployed: every part that changed since the commit that part last went out with — recorded on the
@@ -24,8 +26,9 @@
 name: Deploy
 
 on:
+  # Every branch: all the checks run here, never on the developer's machine (scripts/deploy.sh).
   push:
-    branches: [main, development]
+    branches: ['**']
   workflow_dispatch:
     inputs:
       environment:
@@ -39,7 +42,12 @@ on:
         default: auto
 
 concurrency:
-  group: deploy-${{ inputs.environment || (github.ref_name == 'main' && 'prod' || 'dev') }}
+  # Another branch whose head commit names prod shares production's queue.
+  group: >-
+    deploy-${{ inputs.environment
+      || (github.ref_name == 'main' && 'prod')
+      || (github.ref_name != 'development' && (contains(github.event.head_commit.message, 'Deploy: prod') || contains(github.event.head_commit.message, 'Deploy: dev, prod')) && 'prod')
+      || 'dev' }}
   cancel-in-progress: false
 
 permissions:
@@ -96,9 +104,15 @@ jobs:
           if [ "$EVENT" = workflow_dispatch ]; then
             env="$IN_ENV"; mode="$IN_PARTS"; deploy=true
           else
-            [ "$GITHUB_REF_NAME" = main ] && env=prod || env=dev
             mode=auto; deploy=true
             line="$(grep -iE '^deploy:' <<<"$HEAD_MESSAGE" | tail -1 || true)"
+            case "$GITHUB_REF_NAME" in
+              main)        env=prod ;;
+              development) env=dev ;;
+              # Another branch: dev is deployed from the developer's machine; GitHub deploys only production,
+              # and only when the head commit asks for it — otherwise the push is just checked.
+              *) if grep -qiw prod <<<"$line"; then env=prod; else env=dev; deploy=false; fi ;;
+            esac
             if [ -n "$line" ] && ! grep -qiw "$env" <<<"$line"; then deploy=false; fi
           fi
           case "$env" in

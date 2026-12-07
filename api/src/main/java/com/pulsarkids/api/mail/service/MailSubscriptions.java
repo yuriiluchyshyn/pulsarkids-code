@@ -9,6 +9,7 @@ import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.service.SchemaService;
+import com.pulsarkids.api.model.ConsentBasis;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
@@ -64,7 +65,9 @@ public class MailSubscriptions {
       if (offers != null) {
         p.setOfferEmails(offers);
         // An answer of the parents' own, in the cabinet or by a letter's link: «yes» is their consent, «no» takes it back.
-        p.setOfferConsentAt(offers ? (p.getOfferConsentAt() == null ? Instant.now() : p.getOfferConsentAt()) : null);
+        boolean fresh = offers && p.getOfferConsentAt() == null;
+        p.setOfferConsentAt(offers ? (fresh ? Instant.now() : p.getOfferConsentAt()) : null);
+        p.setOfferConsentBasis(offers ? (fresh ? ConsentBasis.ANSWER.wire() : p.getOfferConsentBasis()) : null);
       }
       if (lockedGames != null) p.setBlurredGameEmails(lockedGames);
       if (timeZone != null && Digest.knownZone(timeZone)) p.setTimeZone(timeZone.strip());
@@ -91,6 +94,7 @@ public class MailSubscriptions {
       if (kind == null || kind == MailKind.OFFERS) {
         p.setOfferEmails(false);
         p.setOfferConsentAt(null);
+        p.setOfferConsentBasis(null);
       }
       if (kind == null || kind == MailKind.LOCKED_GAMES) p.setBlurredGameEmails(false);
       parents.save(p);

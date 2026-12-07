@@ -27,7 +27,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
@@ -64,7 +63,7 @@ public class DemoService {
   /** What a begun demo hands to the browser: the parents' session (the account has no child yet). */
   public record Begun(Parent parent, String token) {}
 
-  public Begun start(String email, Lang lang, Source source, String address, String country) {
+  public Begun start(String email, Lang lang, Source source, Boolean mailOffers, String address, String country) {
     if (!Emails.isValid(email)) throw new HttpError(ApiError.INVALID_EMAIL);
     schema.ensure();
     Parent known = accounts.findParentByEmail(email);
@@ -79,6 +78,7 @@ public class DemoService {
     if (parent == null) throw new HttpError(ApiError.SERVER_ERROR);
     accounts.rememberLang(parent, lang);
     accounts.rememberCountry(parent, country);
+    accounts.signupLetters(parent, mailOffers);
     // No child is made: the parents make their own in the cabinet's form (the site opens it), then open the game.
     events.publishEvent(new DemoBegun(parent, lang));
     log.info("[demo] account {} begun a demo", parent.getId());
@@ -140,16 +140,7 @@ public class DemoService {
     begun.clear();
   }
 
-  /** Every hour: the demos nobody used for `UNUSED` go, with their children and play. Answers how many. */
-  @Scheduled(initialDelay = 330_000, fixedDelay = 3_600_000)
-  public void sweepHourly() {
-    try {
-      sweep(Instant.now());
-    } catch (RuntimeException err) {
-      log.error("[demo] unused demos not deleted: {}", err.getMessage());
-    }
-  }
-
+  /** The demos nobody used for `UNUSED` go, with their children and play (hourly: `asyncjobs/DemoSweepJob`). Answers how many. */
   public int sweep(Instant now) {
     schema.ensure();
     List<Integer> unused = parents.unconfirmedUnusedSince(now.minus(UNUSED));

@@ -53,6 +53,12 @@ class ArchitectureTest {
   static final ArchRule servicesDoNotUseControllers = FreezingArchRule.freeze(
       noClasses().that().areAnnotatedWith(Service.class).should().dependOnClassesThat().areAnnotatedWith(RestController.class));
 
+  /** Every job on a clock lives in `asyncjobs`: one place to see what the service does by itself, and none of them lazy. */
+  @ArchTest
+  static final ArchRule scheduledOnlyInAsyncJobs = com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods()
+      .that().areAnnotatedWith(org.springframework.scheduling.annotation.Scheduled.class)
+      .should().beDeclaredInClassesThat().resideInAPackage("..asyncjobs..");
+
   /** The words of the wire (`model`: enums, field names) stand alone — anything may use them, they use nothing of the app's logic. */
   @ArchTest
   static final ArchRule modelStandsAlone = FreezingArchRule.freeze(

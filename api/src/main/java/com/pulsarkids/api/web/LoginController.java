@@ -65,6 +65,9 @@ import org.springframework.web.bind.annotation.RestController;
  * call creates the account and they are there, Meta's Conversions API hears a `CompleteRegistration`
  * (`core/MetaConversions` — no cookies, nothing sent).
  *
+ * Both may carry `mailOffers` — the sign-up's «don't want letters»: false ticked, true left unticked (the consent to
+ * tips and offers, `AccountService.signupLetters`); kept only when this call creates the account.
+ *
  * Both may carry `promo` — a partner's code (`?promo=CODE`) — and `offer` — the code of the link the parent came by
  * (`?offer=CODE`). Both are promotion codes of Stripe (made there alone); the first of each is written on the account's
  * Stripe customer (`signup_promo`, `signup_offer`) and shown on /admin. A partner's code free for ever makes Family
@@ -101,9 +104,10 @@ public class LoginController extends ApiController {
    * `LANG_CLAIM`), else null: then the language of the screen the sign-in came from (`Accept-Language`, which the game
    * sets to it). Nothing named — nothing kept, and the cabinet asks the device as before.
    */
-  private Parent created(Parent user, Lang signedUpIn) {
+  private Parent created(Parent user, Lang signedUpIn, JsonNode body) {
     accounts.rememberLang(user, signedUpIn != null ? signedUpIn
         : request.getHeader(HttpHeaders.ACCEPT_LANGUAGE) == null ? null : Lang.firstOf(request.getLocales()));
+    accounts.signupLetters(user, AccountService.mailOffersOf(body));
     return user;
   }
 
@@ -159,7 +163,7 @@ public class LoginController extends ApiController {
           // Lets the UI say "you probably meant X — that account exists".
           Fields.SUGGESTION_EXISTS, suggestion != null && accounts.findParentByEmail(suggestion) != null));
     }
-    return session(created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), null), true, body);
+    return session(created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), null, body), true, body);
   }
 
   private ResponseEntity<Object> auth0Login(JsonNode body) {
@@ -191,7 +195,7 @@ public class LoginController extends ApiController {
     schema.ensure();
     Parent user = accounts.findParentByEmail(email);
     boolean created = user == null;
-    if (created) user = created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), Wire.of(Lang.class, Json.text(claims.get(Fields.LANG_CLAIM))));
+    if (created) user = created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), Wire.of(Lang.class, Json.text(claims.get(Fields.LANG_CLAIM))), body);
     // A demo begun on the site (`email-demo-access.feature`): Auth0 has proved the address, so the demo — its child and
     // play — is the parents' now, and it counts as a new sign-up.
     else created = accounts.confirm(user);

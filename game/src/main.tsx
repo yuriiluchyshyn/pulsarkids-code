@@ -9,6 +9,7 @@ import { keepGames } from '@/core/app/closedGames';
 import { rememberOffer } from '@/core/app/offer';
 import { rememberPromo } from '@/core/app/promo';
 import { rememberRef } from '@/core/app/referral';
+import { rememberMailOffers } from '@/core/app/mailOffers';
 import { beginDemo } from '@/core/app/demo';
 import { startShots } from '@/core/app/shots';
 import { installAnalytics } from '@/core/app/analytics';
@@ -55,6 +56,8 @@ rememberOffer();
 keepGames(window.location.search);
 rememberPromo();
 rememberRef();
+// The sign-up's «don't want letters», from the site's demo window by its Google button.
+rememberMailOffers();
 
 // What is counted goes to the trackers listed in `core/app/analytics/trackers.ts`
 // (Google Analytics through our API — never a script of Google's in the game).
