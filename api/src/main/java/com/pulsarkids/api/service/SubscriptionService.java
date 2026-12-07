@@ -717,9 +717,14 @@ public class SubscriptionService implements PlanPerks {
 
   /** The same for an account already read; `now` — the moment asked of. */
   public static Instant demoFullGamesUntil(Parent parent, Instant now) {
+    Instant until = demoWeekEnd(parent);
+    return until != null && now.isBefore(until) ? until : null;
+  }
+
+  /** When a demo not yet confirmed has (or had) its every-game week end, past or not; null — confirmed or unknown. */
+  public static Instant demoWeekEnd(Parent parent) {
     if (parent == null || parent.isConfirmed() || parent.getCreatedAt() == null) return null;
-    Instant until = parent.getCreatedAt().plus(Duration.ofDays(Defaults.DEMO_FULL_GAMES_DAYS));
-    return now.isBefore(until) ? until : null;
+    return parent.getCreatedAt().plus(Duration.ofDays(Defaults.DEMO_FULL_GAMES_DAYS));
   }
 
   /** What the account's state tells the game of a demo's first week: the moment it ends, or null (paid mode off — nothing is limited). */
