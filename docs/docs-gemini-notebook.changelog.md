@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-07 10:36 | `1a5f97587664` | змінено 2: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 10:38 |
 | 2026-12-07 10:11 | `90522bbcf35a` | змінено 1: `architecture/emails.md` | ✓ 2026-12-07 10:13 |
 | 2026-12-07 09:17 | `03f9c5885fbb` | змінено 4: `architecture/demo-access.md`, `architecture/website-code-implementation/site-structure.md`, `test-cases/site/email-demo.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 09:19 |
 | 2026-12-06 20:18 | `459fbe8f0cfc` | змінено 2: `test-cases/parents/cabinet.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-06 20:21 |
