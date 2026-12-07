@@ -1,18 +1,16 @@
 /* ---- the cookie question (`#consent`, src/scripts/consent.ts) ---- */
-/* A quiet, slim bar at the bottom of the screen: no border, no title, one line of text, «Manage» as a link and
-   «Accept» as the only button. It sits over the page without blocking it or pulling the eye from it. */
+/* A bar across the whole bottom of the screen, as on big sites: one sentence and «Learn more» on the left, on the
+   right «Manage» (outlined), «Decline» and «Accept» (the same filled button, so a «no» is as easy as a «yes»)
+   and × to close it. */
 .consent {
   position: fixed;
-  inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+  inset: auto 0 0 0;
   z-index: 50;
-  max-width: 880px;
-  margin-inline: auto;
-  padding: 10px 12px 10px 18px;
-  border: 0;
-  border-radius: 14px;
-  background: rgba(30, 14, 74, 0.96);
+  padding: 14px max(24px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  border-top: 1px solid var(--line);
+  background: rgba(20, 8, 50, 0.97);
   color: var(--soft);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.3);
   animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .consent[hidden] {
@@ -29,55 +27,74 @@
 .consent-bar {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
 }
 .consent-bar p {
   flex: 1 1 auto;
+  max-width: 760px;
   margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.4;
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
 .consent a {
   color: var(--brand-light);
+  font-weight: 700;
 }
 .consent-actions {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
+  margin-left: auto;
 }
-/* «Manage» — a plain text link; «Accept» — a small soft pill. */
-.consent-manage,
-.consent-accept {
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 999px;
+.consent-btn {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 2px solid var(--brand-light);
+  border-radius: 8px;
+  background: var(--brand-light);
+  color: #1e0a45;
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
 }
-.consent-manage {
-  background: none;
-  color: var(--soft);
-  font-weight: 600;
+.consent-btn[hidden] {
+  display: none;
 }
-.consent-accept {
-  background: rgba(255, 255, 255, 0.12);
+.consent-btn-outline {
+  background: transparent;
   color: var(--ink);
 }
+.consent-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
 @media (hover: hover) {
-  .consent-manage:hover {
+  .consent-btn:hover {
+    filter: brightness(1.08);
+  }
+  .consent-btn-outline:hover {
+    background: rgba(167, 155, 255, 0.14);
+  }
+  .consent-close:hover {
     color: var(--ink);
   }
-  .consent-accept:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
 }
-.consent-manage:focus-visible,
-.consent-accept:focus-visible {
-  outline: 2px solid var(--brand-light);
+.consent-btn:focus-visible,
+.consent-close:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 .consent-prefs {
@@ -116,25 +133,32 @@
   accent-color: var(--brand-light);
 }
 
-/* On a phone the text sits above the two actions, which keep to the right. */
+/* On a phone the text sits above the buttons, which share the width; × stays in the top right corner. */
 @media (max-width: 719px) {
   .consent {
-    inset: auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;
-    padding: 10px 12px;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
   }
   .consent-bar {
+    position: relative;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 10px;
   }
   .consent-bar p {
     flex-basis: 100%;
-    font-size: 0.8rem;
+    padding-right: 32px;
   }
   .consent-actions {
-    margin-left: auto;
+    flex: 1 1 100%;
+    margin-left: 0;
   }
-  .consent-manage,
-  .consent-accept {
-    min-height: 40px;
+  .consent-btn {
+    flex: 1 1 0;
+    min-height: 42px;
+    padding-inline: 8px;
+  }
+  .consent-close {
+    position: absolute;
+    top: -6px;
+    right: -6px;
   }
 }

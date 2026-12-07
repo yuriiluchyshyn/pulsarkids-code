@@ -1,7 +1,9 @@
 /**
- * The cookie question (`#consent`, in every template) and the footer's «cookie settings» that asks it again: «We
- * value your privacy», Accept and Decline side by side, and «Manage preferences» below them, which opens a switch
- * for each kind — analytics (Google Analytics) and marketing (the Meta pixel); the essential storage is always on.
+ * The cookie question (`#consent`, in every template) and the footer's «cookie settings» that asks it again: a bar
+ * across the bottom with one sentence, «Manage», «Accept» and × to close it; where the GDPR asks first, «Decline»
+ * between them, as easy as «Accept». × keeps nothing: what counts stays as it was, and the next page asks again.
+ * «Manage» opens a switch for each kind — analytics (Google Analytics) and marketing (the Meta pixel); the essential
+ * storage is always on.
  * Who is asked first and what may count is decided by `../consent.ts`; the choice is kept in local storage
  * (`CONSENT_PREFS_KEY`, the older single answer under `CONSENT_KEY` still read). The country comes from the API
  * (`visitor.ts`), so a visitor whose choice is unknown waits for that answer.
@@ -46,13 +48,18 @@ function showPrefs(banner: HTMLElement, prefs: ConsentPrefs): void {
     input.checked = prefs[input.dataset.consentPref as keyof ConsentPrefs] === true;
   });
 }
-/** Shows the question; its buttons are wired once, by `wireBanner`. */
-function ask(banner: HTMLElement, prefs: ConsentPrefs): void {
+/**
+ * Shows the question; its buttons are wired once, by `wireBanner`. Where the GDPR asks first, «Decline» stands
+ * next to «Manage» as plain text, as easy as «Accept»; elsewhere a «no» is made in «Manage».
+ */
+function ask(banner: HTMLElement, prefs: ConsentPrefs, withDecline: boolean): void {
   showPrefs(banner, prefs);
+  const decline = banner.querySelector<HTMLButtonElement>('[data-consent="denied"]');
+  if (decline) decline.hidden = !withDecline;
   banner.hidden = false;
   banner.querySelector<HTMLButtonElement>('[data-consent="granted"]')?.focus({ preventScroll: true });
 }
-function wireBanner(banner: HTMLElement, current: () => ConsentPrefs): void {
+function wireBanner(banner: HTMLElement, current: () => ConsentPrefs, withDecline: () => boolean): void {
   const choose = (prefs: ConsentPrefs) => {
     storePrefs(prefs);
     banner.hidden = true;
@@ -63,6 +70,9 @@ function wireBanner(banner: HTMLElement, current: () => ConsentPrefs): void {
       const yes = button.dataset.consent === 'granted';
       choose({ analytics: yes, marketing: yes });
     });
+  });
+  banner.querySelector<HTMLButtonElement>('[data-consent-close]')?.addEventListener('click', () => {
+    banner.hidden = true;
   });
   const manage = banner.querySelector<HTMLButtonElement>('[data-consent-manage]');
   const panel = banner.querySelector<HTMLElement>('#consent-prefs');
@@ -79,7 +89,7 @@ function wireBanner(banner: HTMLElement, current: () => ConsentPrefs): void {
     link.hidden = false;
     link.addEventListener('click', (event) => {
       event.preventDefault();
-      ask(banner, current());
+      ask(banner, current(), withDecline());
     });
   });
 }
@@ -88,7 +98,11 @@ export async function wireConsent(): Promise<void> {
   if (!banner || isLocalHost(window.location.hostname)) return;
   const gpc = navigator.globalPrivacyControl === true;
   let country: string | null | undefined = null;
-  wireBanner(banner, () => allowedBy(storedPrefs(), country, gpc));
+  wireBanner(
+    banner,
+    () => allowedBy(storedPrefs(), country, gpc),
+    () => asksFirst(country),
+  );
   const chosen = storedPrefs();
   if (chosen) {
     apply(chosen);
@@ -96,5 +110,5 @@ export async function wireConsent(): Promise<void> {
   }
   country = (await visitor())?.country;
   apply(allowedBy(null, country, gpc));
-  if (asksFirst(country) && !gpc) ask(banner, allowedBy(null, country, gpc));
+  if (asksFirst(country) && !gpc) ask(banner, allowedBy(null, country, gpc), true);
 }

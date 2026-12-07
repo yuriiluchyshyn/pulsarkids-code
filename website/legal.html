@@ -122,9 +122,11 @@
       <div class="consent-bar">
         <p id="consent-title"><span class="visually-hidden">{{consent.title}}. </span>{{consent.text}} <a href="/{{@home}}privacy/">{{consent.more}}</a></p>
         <div class="consent-actions">
-          <button class="consent-manage" type="button" data-consent-manage aria-expanded="false" aria-controls="consent-prefs">{{consent.manage}}</button>
-          <button class="consent-accept" type="button" data-consent="granted">{{consent.accept}}</button>
+          <button class="consent-btn consent-btn-outline" type="button" data-consent-manage aria-expanded="false" aria-controls="consent-prefs">{{consent.manage}}</button>
+          <button class="consent-btn" type="button" data-consent="denied" hidden>{{consent.decline}}</button>
+          <button class="consent-btn" type="button" data-consent="granted">{{consent.accept}}</button>
         </div>
+        <button class="consent-close" type="button" data-consent-close aria-label="{{consent.close}}">&times;</button>
       </div>
       <div class="consent-prefs" id="consent-prefs" hidden>
         <label class="consent-pref">
