@@ -1,7 +1,7 @@
 {
   "about": "Єдиний лист демо, яке почали на сайті з самою адресою (DemoLetter): угорі вхід у кабінет і гру, як влаштоване демо (7 днів усі ігри, далі безкоштовні базові), три завдання, картка плану «Сімейний» зі своєю кнопкою і «це були не ви?».",
   "hints": {
-    "EMAIL": "Адреса, з якою почали демо",
+    "USER_EMAIL": "Адреса, з якою почали демо",
     "CABINET_URL": "Вхід у демо-кабінет без логіна (/api/demo/resume?token=…)",
     "UPGRADE_URL": "Той самий вхід, далі оплата «Сімейного» на рік (…&next=family); перед оплатою — код із пошти",
     "TRIAL_BADGE": "Бейдж картки «Сімейного»: пробні дні зі Stripe для країни родини; без пробного періоду — лише «Без реклами»",
@@ -13,7 +13,7 @@
       "name": "Пробний період 7 днів",
       "values": {
         "all": {
-          "EMAIL": "mama@example.com",
+          "USER_EMAIL": "mama@example.com",
           "CABINET_URL": "https://api.pulsarkids.com/api/demo/resume?token=example",
           "UPGRADE_URL": "https://api.pulsarkids.com/api/demo/resume?token=example&next=family"
         },
@@ -36,7 +36,7 @@
       "name": "Без пробного періоду",
       "values": {
         "all": {
-          "EMAIL": "mama@example.com",
+          "USER_EMAIL": "mama@example.com",
           "CABINET_URL": "https://api.pulsarkids.com/api/demo/resume?token=example",
           "UPGRADE_URL": "https://api.pulsarkids.com/api/demo/resume?token=example&next=family"
         },

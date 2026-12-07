@@ -16,7 +16,7 @@ const WORDS = {
     locked: { title: 'Ігри, які цікавлять вашу дитину', intro: 'За останні дні дитина кілька разів відкривала ігри, яких немає у вашому плані:', after: 'Які ігри й можливості є в кожному плані, видно в кабінеті батьків.', button: 'Переглянути плани', why: 'Ви отримуєте цей лист, бо в «Розсилці» увімкнено повідомлення про закриті ігри.' },
     demo: {
       title: 'Демо відкрито — усі ігри на 7 днів',
-      intro: 'Демо-доступ для <strong>{{{EMAIL}}}</strong> вже працює. На перші 7 днів відкриті всі ігри, а далі безкоштовно залишаться базові ігри (15 хв/день) — без картки і без пароля.',
+      intro: 'Демо-доступ для <strong>{{{USER_EMAIL}}}</strong> вже працює. На перші 7 днів відкриті всі ігри, а далі безкоштовно залишаться базові ігри (15 хв/день) — без картки і без пароля.',
       open: 'Відкрити кабінет і&nbsp;гру&nbsp;→',
       how: 'Як влаштовано ваше демо',
       week: ['Дні 1–7:', 'відкриті всі ігри в усіх галактиках, 15 хв гри на день, прогрес дитини зберігається.'],
@@ -51,7 +51,7 @@ const WORDS = {
     locked: { title: 'Games your child is interested in', intro: 'Over the last days your child has opened games that are not in your plan several times:', after: 'The parents’ area shows which games and features each plan has.', button: 'See the plans', why: 'You get this email because notices about locked games are on in “Emails”.' },
     demo: {
       title: 'Your demo is open — every game for 7 days',
-      intro: 'Demo access for <strong>{{{EMAIL}}}</strong> already works. For the first 7 days every game is open, and after that the basic games stay free (15 min a day) — no card and no password.',
+      intro: 'Demo access for <strong>{{{USER_EMAIL}}}</strong> already works. For the first 7 days every game is open, and after that the basic games stay free (15 min a day) — no card and no password.',
       open: 'Open the parents’ area and the&nbsp;game&nbsp;→',
       how: 'How your demo works',
       week: ['Days 1–7:', 'every game in every galaxy is open, 15 minutes of play a day, your child’s progress is saved.'],
@@ -86,7 +86,7 @@ const WORDS = {
     locked: { title: 'Gry, które interesują Twoje dziecko', intro: 'W ostatnich dniach dziecko kilka razy otwierało gry, których nie ma w Twoim planie:', after: 'W panelu rodzica widać, jakie gry i możliwości ma każdy plan.', button: 'Zobacz plany', why: 'Otrzymujesz tę wiadomość, bo w powiadomieniach włączone są wiadomości o zamkniętych grach.' },
     demo: {
       title: 'Demo otwarte — wszystkie gry przez 7 dni',
-      intro: 'Dostęp demo dla <strong>{{{EMAIL}}}</strong> już działa. Przez pierwsze 7 dni otwarte są wszystkie gry, a potem za darmo zostaną gry podstawowe (15 min dziennie) — bez karty i bez hasła.',
+      intro: 'Dostęp demo dla <strong>{{{USER_EMAIL}}}</strong> już działa. Przez pierwsze 7 dni otwarte są wszystkie gry, a potem za darmo zostaną gry podstawowe (15 min dziennie) — bez karty i bez hasła.',
       open: 'Otwórz panel rodzica i&nbsp;grę&nbsp;→',
       how: 'Jak działa Państwa demo',
       week: ['Dni 1–7:', 'otwarte są wszystkie gry we wszystkich galaktykach, 15 minut gry dziennie, postępy dziecka są zapisywane.'],

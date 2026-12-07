@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `03f9c5885fbb` · Оновлено: 2026-12-07 09:17 UTC.
+- Версія вмісту: `90522bbcf35a` · Оновлено: 2026-12-07 10:11 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -2420,7 +2420,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 
 Усі листи родинам зі сталим виглядом — шаблони Resend: `withdrawal`, `digest`, `engagement-day-*` (дев’ять), `locked-games`, `inactive`, `notice`, кожен `-uk|en|pl`. **Джерело — `pulsar-kids-mail-templates/resend/`**: `templates.json` (назви, теми, змінні) і `<назва>.<мова>.html`. Правити тут, а не в дашборді Resend: наступне перенесення перезапише зроблене там руками.
 
-- **Перенесення** — `scripts/deploy.sh` → «Шаблони листів» (`deploy.sh prod templates`): у меню видно, скільки шаблонів відрізняється; на кроці — які саме й рядки, що зміняться, далі «так». Лише змінене: створює або оновлює, публікує, перечитує. Нічого не видаляє. Лише з prod (у Resend шаблони одні на prod і dev) і після коду.
+- **Перенесення** — `scripts/deploy.sh` → «Шаблони листів» (`deploy.sh prod templates`): у меню видно, скільки шаблонів відрізняється; на кроці — які саме й рядки, що зміняться, і одразу перенесення (вибір пункту в меню деплою — це і є згода власника). Зарезервовані в Resend назви змінних (`EMAIL`, `FIRST_NAME`, `LAST_NAME`, `UNSUBSCRIBE_URL`…) скрипт відхиляє ще на сухому прогоні — адресу передаємо як `USER_EMAIL`. Лише змінене: створює або оновлює, публікує, перечитує. Нічого не видаляє. Лише з prod (у Resend шаблони одні на prod і dev) і після коду.
 - **Без деплою:** `node scripts/resend-templates.mjs` (лише показує), `--apply`, `--only digest,engagement`.
 - **Ключ** — `RESEND_ADMIN_KEY` («Full access») у `WonderKids/.secrets/resend.env` (`chmod 600`): лише на цій машині, на сервер не їде. Ключ API в `api.env` і далі вміє тільки надсилати.
 - **Тест** `scripts/resend-templates.test.mjs`: три мови, змінні в HTML = `templates.json`, назви в API = наявні шаблони.

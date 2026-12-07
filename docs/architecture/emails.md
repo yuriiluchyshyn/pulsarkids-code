@@ -112,7 +112,7 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 
 Усі листи родинам зі сталим виглядом — шаблони Resend: `withdrawal`, `digest`, `engagement-day-*` (дев’ять), `locked-games`, `inactive`, `notice`, кожен `-uk|en|pl`. **Джерело — `pulsar-kids-mail-templates/resend/`**: `templates.json` (назви, теми, змінні) і `<назва>.<мова>.html`. Правити тут, а не в дашборді Resend: наступне перенесення перезапише зроблене там руками.
 
-- **Перенесення** — `scripts/deploy.sh` → «Шаблони листів» (`deploy.sh prod templates`): у меню видно, скільки шаблонів відрізняється; на кроці — які саме й рядки, що зміняться, далі «так». Лише змінене: створює або оновлює, публікує, перечитує. Нічого не видаляє. Лише з prod (у Resend шаблони одні на prod і dev) і після коду.
+- **Перенесення** — `scripts/deploy.sh` → «Шаблони листів» (`deploy.sh prod templates`): у меню видно, скільки шаблонів відрізняється; на кроці — які саме й рядки, що зміняться, і одразу перенесення (вибір пункту в меню деплою — це і є згода власника). Зарезервовані в Resend назви змінних (`EMAIL`, `FIRST_NAME`, `LAST_NAME`, `UNSUBSCRIBE_URL`…) скрипт відхиляє ще на сухому прогоні — адресу передаємо як `USER_EMAIL`. Лише змінене: створює або оновлює, публікує, перечитує. Нічого не видаляє. Лише з prod (у Resend шаблони одні на prod і dev) і після коду.
 - **Без деплою:** `node scripts/resend-templates.mjs` (лише показує), `--apply`, `--only digest,engagement`.
 - **Ключ** — `RESEND_ADMIN_KEY` («Full access») у `WonderKids/.secrets/resend.env` (`chmod 600`): лише на цій машині, на сервер не їде. Ключ API в `api.env` і далі вміє тільки надсилати.
 - **Тест** `scripts/resend-templates.test.mjs`: три мови, змінні в HTML = `templates.json`, назви в API = наявні шаблони.

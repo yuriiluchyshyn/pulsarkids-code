@@ -75,7 +75,7 @@
     "name": "demo-started",
     "about": "The one letter of a demo begun on the site with the address alone: the way in, the demo week with every game, Family's trial (mail/service/DemoLetter)",
     "subject": { "uk": "Демо Pulsar Kids відкрито — усі ігри на 7 днів", "en": "Your Pulsar Kids demo is open — every game for 7 days", "pl": "Demo Pulsar Kids otwarte — wszystkie gry przez 7 dni" },
-    "variables": ["EMAIL", "CABINET_URL", "UPGRADE_URL", "TRIAL_BADGE", "UPGRADE_BUTTON"]
+    "variables": ["USER_EMAIL", "CABINET_URL", "UPGRADE_URL", "TRIAL_BADGE", "UPGRADE_BUTTON"]
   },
   {
     "name": "inactive",

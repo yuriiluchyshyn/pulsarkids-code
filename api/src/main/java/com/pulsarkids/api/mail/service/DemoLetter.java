@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service;
 public class DemoLetter {
   /** The template's alias in Resend, by language (`pulsar-kids-mail-templates/resend/demo-started.<lang>.html`). */
   private static final String TEMPLATE = "demo-started-";
-  private static final String EMAIL = "EMAIL";
+  private static final String EMAIL = "USER_EMAIL";
   private static final String CABINET_URL = "CABINET_URL";
   private static final String UPGRADE_URL = "UPGRADE_URL";
   private static final String TRIAL_BADGE = "TRIAL_BADGE";

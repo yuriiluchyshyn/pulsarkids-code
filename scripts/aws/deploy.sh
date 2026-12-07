@@ -27,10 +27,10 @@
 #   deploy-prod.sh ssh     # a shell on the server
 #   deploy.sh prod drive   # the Gemini notebooks, docs/ and .claude/ → the owner's Google Drive (on by default in the menu)
 #   deploy.sh prod infra   # Terraform (infra/: AWS, GitHub secrets, GCP): plan, and apply only what changed (off by default)
-#   deploy.sh prod stripe  # Stripe's sandbox → production (scripts/stripe-promote.mjs): the plan, then «так» to apply it;
+#   deploy.sh prod stripe  # Stripe's sandbox → production (scripts/stripe-promote.mjs): the plan, then applied at once;
 #                          # runs last, once the code is in production; never with dev (dev uses the sandbox)
 #   deploy.sh prod templates  # the letters' templates, pulsar-kids-mail-templates/resend/ → Resend (scripts/resend-templates.mjs): what
-#                          # differs, then «так» to carry it over; once the code is in production, never with dev
+#                          # differs, then carried over at once; once the code is in production, never with dev
 # drive and infra are not per environment: they run once, after the checks and BEFORE anything is deployed — an error
 # in either stops everything (docs/architecture/docs-sync.md, docs/architecture/infrastructure.md).
 #
@@ -306,12 +306,12 @@ if [ -z "$STEPS_CHOSEN" ]; then
   CH_STRIPE="$(stripe_changes)"
   templates_changes
   DEFAULTS="site game api drive"
-  # Stripe is ticked when something waits there and production is deployed; the plan is still asked about before it is applied.
+  # Stripe is ticked when something waits there and production is deployed; the plan is printed and applied.
   [ "$WHERE" = dev ] || [ "${STRIPE_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS stripe"
   [ "$WHERE" = dev ] || [ "${TEMPLATES_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS templates"
-  TEMPLATES_ITEM="templates|Шаблони листів — pulsar-kids-mail-templates/resend → Resend (що змінилось, потім «так»; після коду)  $CH_TEMPLATES"
+  TEMPLATES_ITEM="templates|Шаблони листів — pulsar-kids-mail-templates/resend → Resend (що змінилось і перенесення; після коду)  $CH_TEMPLATES"
   [ "$WHERE" != dev ] || TEMPLATES_ITEM="templates|Шаблони листів — лише з prod: у Resend вони одні на prod і dev  $CH_TEMPLATES"
-  STRIPE_ITEM="stripe|Stripe       — пісочниця → продакшн-Stripe (план, потім «так»; після коду)  $CH_STRIPE"
+  STRIPE_ITEM="stripe|Stripe       — пісочниця → продакшн-Stripe (план і перенесення; після коду)  $CH_STRIPE"
   [ "$WHERE" != dev ] || STRIPE_ITEM="stripe|Stripe       — лише з prod: dev працює з пісочницею  $CH_STRIPE"
   checkbox_menu "Що деплоїмо?" "$DEFAULTS" \
     "site|Сайт        — website → pulsarkids.com  $(changes_of website packages pulsar-kids-ui)" \
@@ -403,11 +403,11 @@ if [ "$TESTS_ON_GITHUB" = 1 ] && [ "$PROD_BY_GITHUB" = 0 ]; then plan_add "Пе�
 [ "$PROD_BY_GITHUB" = 0 ] || { plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені"; plan_key github; }
 if has_step stripe; then
   if [ "$WHERE" = dev ]; then warn "Stripe → продакшн лише з prod (dev працює з пісочницею) — пропускаю"
-  else plan_add "Stripe → продакшн: план зі stripe-promote.mjs, перенесення — лише після «так»"; fi
+  else plan_add "Stripe → продакшн: план зі stripe-promote.mjs і одразу перенесення"; fi
 fi
 if has_step templates; then
   if [ "$WHERE" = dev ]; then warn "Шаблони листів → Resend лише з prod (вони одні на prod і dev) — пропускаю"
-  else plan_add "Шаблони листів → Resend: що змінилось, перенесення — лише після «так»"; fi
+  else plan_add "Шаблони листів → Resend: що змінилось і одразу перенесення"; fi
 fi
 plan_show=(); i=0; for l in ${PLAN_LINES[@]+"${PLAN_LINES[@]}"}; do i=$((i + 1)); plan_show+=("${C_DIM}$i.${C_OFF} $l"); done
 banner "$C_CYN" "План: $WHERE · разом ~$(took "$(plan_left)")" ${plan_show[@]+"${plan_show[@]}"}
@@ -660,12 +660,12 @@ follow_github() {
 }
 
 # ---- Stripe: the sandbox carried over to production -----------------------------------------
-# Only scripts/stripe-promote.mjs changes production's Stripe (skill stripe-changes): its dry run prints the plan,
-# and it is applied only after the owner's «так» to that very plan — asked even with -y. Runs after the code is
-# in production: the products' words may hold placeholders only the new code fills.
+# Only scripts/stripe-promote.mjs changes production's Stripe (skill stripe-changes): its dry run prints the plan
+# and it is applied at once — choosing «Stripe» in the deploy is the owner's yes. Runs after the code is in
+# production: the products' words may hold placeholders only the new code fills.
 step_stripe() {
   section "Stripe → продакшн" "пісочниця → живий Stripe (scripts/stripe-promote.mjs)"
-  local out ans rc=0
+  local out rc=0
   out="$(mktemp)"
   (cd "$ROOT" && node scripts/stripe-promote.mjs) >"$out" 2>&1 || rc=$?
   sed 's/^/    /' "$out"
@@ -674,44 +674,25 @@ step_stripe() {
   [ "$rc" -eq 0 ] || { rm -f "$out"; fail "Сухий прогін Stripe не вдався (вивід вище) — Stripe не змінено"; exit 1; }
   if grep -q 'nothing to carry over' "$out"; then rm -f "$out"; ok "Stripe у продакшні вже такий, як у пісочниці"; return 0; fi
   rm -f "$out"
-  if [ ! -r /dev/tty ]; then
-    warn "Немає термінала, щоб спитати «так» — Stripe не змінено. План вище; застосувати: node scripts/stripe-promote.mjs --apply"
-    return 0
-  fi
-  read -r -p "  Перенести саме цей план у продакшн-Stripe? (так / ні): " ans </dev/tty
-  case "$ans" in
-    так|Так|ТАК|т|Т|y|Y|yes|Yes)
-      (cd "$ROOT" && node scripts/stripe-promote.mjs --apply) || { fail "Stripe: перенесення не вдалося (вивід вище)"; exit 1; }
-      ok "Stripe: план перенесено в продакшн" ;;
-    *) warn "Stripe не змінено (відповідь «${ans:-порожньо}»)" ;;
-  esac
+  (cd "$ROOT" && node scripts/stripe-promote.mjs --apply) || { fail "Stripe: перенесення не вдалося (вивід вище)"; exit 1; }
+  ok "Stripe: план перенесено в продакшн"
 }
 
 # ---- the letters' templates: pulsar-kids-mail-templates/resend/ carried over to Resend -----------------------
-# Only scripts/resend-templates.mjs changes them: its dry run shows what differs, and it is carried over after the
-# owner's «так» — asked even with -y, for it also overwrites what was edited in Resend by hand. After the code: a
-# template's variables are the ones the code in production fills.
+# Only scripts/resend-templates.mjs changes them: its dry run shows what differs and it is carried over at once —
+# choosing «Шаблони листів» in the deploy is the owner's yes (it also overwrites what was edited in Resend by hand).
+# After the code: a template's variables are the ones the code in production fills.
 step_templates() {
   section "Шаблони листів → Resend" "pulsar-kids-mail-templates/resend → Resend (scripts/resend-templates.mjs)"
-  local out ans rc=0
+  local out rc=0
   out="$(mktemp)"
   (cd "$ROOT" && node scripts/resend-templates.mjs) >"$out" 2>&1 || rc=$?
   sed 's/^/    /' "$out"
   [ "$rc" -eq 0 ] || { rm -f "$out"; fail "Шаблони не перевірено (вивід вище) — Resend не змінено"; exit 1; }
   if grep -q '^changes: 0$' "$out"; then rm -f "$out"; ok "Шаблони в Resend такі самі, як у pulsar-kids-mail-templates/resend"; return 0; fi
   rm -f "$out"
-  if ! { : </dev/tty; } 2>/dev/null; then
-    warn "Немає термінала, щоб спитати «так» — Resend не змінено. Застосувати: node scripts/resend-templates.mjs --apply"
-    return 0
-  fi
-  read -r -p "  Перенести ці зміни в Resend (листи одразу підуть за новими шаблонами)? (так / ні): " ans </dev/tty
-  case "$ans" in
-    так|Так|ТАК|т|Т|y|Y|yes|Yes)
-      (cd "$ROOT" && node scripts/resend-templates.mjs --apply) || { fail "Resend: перенесення не вдалося (вивід вище)"; exit 1; }
-      ok "Шаблони перенесено в Resend й опубліковано"
-      [ -z "$(git -C "$ROOT" status --porcelain -- templates)" ] || warn "templates/ ще не закомічено — піде з наступним деплоєм коду" ;;
-    *) warn "Resend не змінено (відповідь «${ans:-порожньо}»)" ;;
-  esac
+  (cd "$ROOT" && node scripts/resend-templates.mjs --apply) || { fail "Resend: перенесення не вдалося (вивід вище)"; exit 1; }
+  ok "Шаблони перенесено в Resend й опубліковано"
 }
 
 # ---- checks: nothing red goes out ----------------------------------------------------------

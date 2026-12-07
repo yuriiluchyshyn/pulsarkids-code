@@ -520,7 +520,7 @@ public class DemoSteps {
     JsonNode letter = world.to(parent).get(0);
     String subject = letter.get("subject").asText().toLowerCase();
     assertTrue(subject.contains("демо") && subject.contains("7 днів"), letter.toString());
-    assertEquals(email, letter.at("/template/variables/EMAIL").asText(), letter.toString());
+    assertEquals(email, letter.at("/template/variables/USER_EMAIL").asText(), letter.toString());
     String upgrade = letter.at("/template/variables/UPGRADE_URL").asText();
     assertTrue(upgrade.contains(Routes.DEMO_RESUME + "?" + Fields.TOKEN + "=" + DemoTokens.sign(parent)) && upgrade.endsWith("&" + Fields.NEXT + "=" + PlanTier.FAMILY.wire()), upgrade);
     String text = messages.text(MailText.DEMO_TEXT.getKey(), Lang.UK, email, "", "", "");

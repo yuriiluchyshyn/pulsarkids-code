@@ -23,9 +23,16 @@ export const textOf = (html) => html.replace(/<style[\s\S]*?<\/style>/g, '').rep
 /** The variables an HTML uses, sorted. */
 export const variablesIn = (html) => [...new Set([...html.matchAll(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g)].map((m) => m[1]))].sort();
 
+/** Names Resend keeps for its own contact fields: a template that lists one is refused with 422. */
+export const RESERVED = ['FIRST_NAME', 'LAST_NAME', 'EMAIL', 'UNSUBSCRIBE_URL', 'RESEND_UNSUBSCRIBE_URL', 'CONTACT', 'THIS'];
+
 /** Every template of pulsar-kids-mail-templates/resend/, as Resend is to have it. */
 export function local(only = null) {
   const list = JSON.parse(fs.readFileSync(path.join(SOURCE, 'templates.json'), 'utf8'));
+  for (const t of list) {
+    const bad = t.variables.filter((v) => RESERVED.includes(v.toUpperCase()));
+    if (bad.length) throw new Error(`${t.name}: ${bad.join(', ')} — зарезервовано в Resend, дайте змінній іншу назву (напр. USER_EMAIL)`);
+  }
   for (const name of only ?? []) if (!list.some((t) => t.name === name)) throw new Error(`no template «${name}» in templates.json`);
   return list.filter((t) => !only || only.includes(t.name)).flatMap((t) =>
     Object.entries(t.subject).map(([lang, subject]) => {
