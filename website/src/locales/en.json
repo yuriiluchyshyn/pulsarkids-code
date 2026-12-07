@@ -8,7 +8,7 @@
   },
   "hero": {
     "title": "Learning games for kids <span>aged 4–10</span>",
-    "lead": "Screen time you can feel good about: your child plays — and really learns.",
+    "lead": "A screen that teaches — at their own pace, no addiction: your child plays and learns.",
     "demo": "Try the demo",
     "demoShort": "Demo",
     "orAccount": "Or create a parent account"
@@ -463,7 +463,6 @@
     "failed": "The game didn’t open just now. Please try again in a minute.",
     "signIn": "Sign in to the parents’ area",
     "confirm": "Get a code by email",
-    "inlineNote": "No password or card.",
     "or": "or",
     "google": "Continue with Google"
   }

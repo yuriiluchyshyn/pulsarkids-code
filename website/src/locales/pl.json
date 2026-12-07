@@ -8,7 +8,7 @@
   },
   "hero": {
     "title": "Gry edukacyjne dla dzieci <span>4–10 lat</span>",
-    "lead": "Czas przed ekranem bez wyrzutów sumienia: dziecko gra i naprawdę się uczy.",
+    "lead": "Ekran, który uczy — we własnym tempie, bez uzależnienia: dziecko gra i się uczy.",
     "demo": "Wypróbuj demo",
     "demoShort": "Demo",
     "orAccount": "Lub utwórz konto rodzica"
@@ -479,7 +479,6 @@
     "failed": "Gra nie otworzyła się teraz. Spróbuj ponownie za minutę.",
     "signIn": "Zaloguj się do panelu rodzica",
     "confirm": "Wyślij kod na e-mail",
-    "inlineNote": "Bez hasła i karty.",
     "or": "lub",
     "google": "Zaloguj się przez Google"
   }

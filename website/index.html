@@ -120,7 +120,7 @@
         </a>
         <!-- The demo button of the bar (src/scripts/bar-demo.ts): it slides in once the first screen's demo button
              has scrolled away, and leaves while a demo button of the page is in sight — never two at once. -->
-        <a class="btn btn-try btn-small bar-demo" data-portal="parents" data-signup data-demo-start data-bar-demo href="__PARENTS_URL__/parent-login" aria-hidden="true" tabindex="-1"><span class="bar-demo-long">{{hero.demo}}</span><span class="bar-demo-short">{{hero.demoShort}}</span> <svg class="btn-check" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ck-bar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="11" cy="13" r="9.5" fill="url(#ck-bar)" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><path d="M6.6 13.2l3 3 5.8-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 0.6l0.9 2.5 2.5 0.9-2.5 0.9-0.9 2.5-0.9-2.5-2.5-0.9 2.5-0.9z" fill="#fff"/></svg></a>
+        <a class="btn btn-try btn-small bar-demo" data-portal="parents" data-signup data-demo-start data-bar-demo href="__PARENTS_URL__/parent-login" aria-hidden="true" tabindex="-1"><span class="bar-demo-long">{{hero.demo}}</span><span class="bar-demo-short">{{hero.demoShort}}</span> <svg class="btn-check" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ck-bar" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="23" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs><path d="M3 13.5l6 6.2L22 3" fill="none" stroke="url(#ck-bar)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <!-- The sections of the page; «write a message» is in its own section and the footer. -->
         <nav aria-label="{{header.navLabel}}">
           <a href="#about">{{nav.about}}</a>
@@ -152,13 +152,8 @@
           <details class="menu">
             <summary class="menu-btn" aria-label="{{header.menu}}"><span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span></summary>
             <div class="menu-panel">
-              <a class="menu-item" href="#about"><span class="menu-icon">{{@featGoals}}</span>{{nav.about}}</a>
-              <a class="menu-item" href="#games"><span class="menu-icon">{{@featPlay}}</span>{{nav.games}}</a>
-              <a class="menu-item" href="#parents"><span class="menu-icon">{{@featChildren}}</span>{{nav.parents}}</a>
               <a class="menu-item" href="/{{@home}}pricing/" data-pricing-link hidden><span class="menu-icon">{{@featCoin}}</span>{{nav.pricing}}</a>
-              <hr />
               <a class="menu-item" href="/{{@home}}worksheets/"><span class="menu-icon">{{@featPrinter}}</span>{{header.printables}}</a>
-              <a class="menu-item" href="/{{@home}}faq/"><span class="menu-icon">{{@featSpeech}}</span>{{faqPage.link}}</a>
               <p class="menu-head">{{lang.label}}</p>
               <ul class="menu-langs">
                 {{@langLinks}}
@@ -184,7 +179,7 @@
           </div>
           <!-- The one warm button (src/scripts/demo.ts): pressed, it opens the email window; without the script it leads to the parents' sign-up. -->
           <div class="try">
-            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-demo-start data-cue-target href="__PARENTS_URL__/parent-login">{{hero.demo}} <svg class="btn-check" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ck-hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="11" cy="13" r="9.5" fill="url(#ck-hero)" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><path d="M6.6 13.2l3 3 5.8-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 0.6l0.9 2.5 2.5 0.9-2.5 0.9-0.9 2.5-0.9-2.5-2.5-0.9 2.5-0.9z" fill="#fff"/></svg></a>
+            <a class="btn btn-try btn-pulse" data-portal="parents" data-signup data-demo-start data-cue-target href="__PARENTS_URL__/parent-login">{{hero.demo}} <svg class="btn-check" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ck-hero" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="23" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs><path d="M3 13.5l6 6.2L22 3" fill="none" stroke="url(#ck-hero)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <!-- Right under the button, quiet: the other way in — a parents' account straight away. -->
             <a class="hero-account" data-portal="parents" data-signup href="__PARENTS_URL__/parent-login">{{hero.orAccount}}</a>
           </div>
@@ -450,7 +445,7 @@
         <!-- Or no email at all: Google only, through Auth0 (`?google=1`; src/scripts/portals.ts adds the source and language). -->
         <div class="demo-or" aria-hidden="true"><span>{{demo.or}}</span></div>
         <a class="btn btn-google" data-portal="parents" href="__PARENTS_URL__/parent-login?google=1"><svg viewBox="0 0 18 18" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg> {{demo.google}}</a>
-        <p class="demo-consent">{{demo.inlineNote}} {{demo.consentBefore}}<a href="/{{@home}}terms/" target="_blank" rel="noopener">{{demo.consentTerms}}</a>{{demo.consentAnd}}<a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{demo.consentPrivacy}}</a>{{demo.consentAfter}}</p>
+        <p class="demo-consent">{{demo.consentBefore}}<a href="/{{@home}}terms/" target="_blank" rel="noopener">{{demo.consentTerms}}</a>{{demo.consentAnd}}<a href="/{{@home}}privacy/" target="_blank" rel="noopener">{{demo.consentPrivacy}}</a>{{demo.consentAfter}}</p>
       </form>
     </dialog>
 

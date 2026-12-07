@@ -118,8 +118,11 @@
 
 /* ---- the demo by a parent's email (`scripts/demo.ts`): the same window, with the consent line under the button ---- */
 .demo-consent {
-  font-size: 0.82rem;
-  line-height: 1.45;
+  /* Stretched to the box's edges and set small, so the consent takes two short lines, not four. */
+  margin-inline: -12px;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  text-wrap: balance;
   opacity: 0.75;
   text-align: center;
 }

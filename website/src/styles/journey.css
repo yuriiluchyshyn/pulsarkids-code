@@ -91,8 +91,8 @@
     display: none;
   }
 }
-/* The tick inside the warm demo button, in place of the arrow: a green badge (light to deep green, thin white rim,
-   white sparkle) with a soft green glow — «it's safe, go» on the yellow. */
+/* The tick inside the warm demo button, in place of the arrow: a bold green check without a badge, its long stroke
+   reaching the top-right corner, with a soft green glow — «it's safe, go» on the yellow. */
 .btn-check {
   flex: none;
   width: 1.3em;
