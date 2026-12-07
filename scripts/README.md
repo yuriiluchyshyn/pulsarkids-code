@@ -25,6 +25,14 @@
   ```
   Коміти створюються від імені приватного акаунта (через `git -c`, без зміни глобального конфіга).
 
+- **`claude-account.sh`** — перемикач акаунтів Claude Code (macOS). Токени кожного акаунта — у Keychain (сервіс `claude-account-switch`), профіль без токенів — у `~/.claude-accounts/`. Після перемикання перезапустити відкриті сесії claude.
+  ```bash
+  ./claude-account.sh              # меню
+  ./claude-account.sh add          # увійти в ще один акаунт і запам'ятати
+  ./claude-account.sh use tinykits # перемкнутися (повна пошта або її частина)
+  ./claude-account.sh list         # * — поточний
+  ```
+
 - **`auth0/`** — тенант Auth0 Pulsar Kids (`dev-7l08kilgmxhlt387`; спершу `auth0 login`, обрати цей тенант):
   - `emails.sh` — листи Auth0 (підтвердження пошти, зміна пароля, код) трьома мовами: збирає `emails/build.mjs` зі слів `emails/words.json` і завантажує; ставить Action `actions/remember-lang.js` (мова входу → `user_metadata.lang`, за нею й обирається мова листа). Тексти листів правити тут, не в дашборді. `./auth0/emails.sh [templates|actions]`.
   - `login-page.sh` — сторінка `auth.pulsarkids.com` навколо форми (`login-page.liquid`: посилання на сайт, вхід дитини, вибір мови). **Потрібен платний план Auth0** — на Free API відповідає 402, тож зараз її немає.
