@@ -830,6 +830,10 @@ public class AccountService {
           Fields.CREATED_AT, Json.iso(p.getCreatedAt()),
           // Null — a demo not confirmed yet; well after `createdAt` — a demo confirmed later (`accountKind` in the admin).
           Fields.CONFIRMED_AT, Json.iso(p.getConfirmedAt()),
+          // An unconfirmed demo: the day it is deleted if nobody comes back (`DemoService.endsAt`).
+          // …and the end of its every-game week (`SubscriptionService.demoWeekEnd`), past or not.
+          Fields.DEMO_WEEK_ENDS_AT, Json.iso(SubscriptionService.demoWeekEnd(p)),
+          Fields.DEMO_ENDS_AT, Json.iso(DemoService.endsAt(p)),
           // NULL key = an older row that shares its mailbox with another account.
           Fields.DUPLICATE_MAILBOX, p.getEmailKey() == null,
           Fields.DISABLED, p.isDisabled(),

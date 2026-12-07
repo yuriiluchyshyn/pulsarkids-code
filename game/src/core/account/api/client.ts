@@ -513,6 +513,10 @@ export interface AdminAccount {
   createdAt: string;
   /** When the address was proved; null — a demo not confirmed yet (`pages/admin/accountKind.ts`). */
   confirmedAt?: string | null;
+  /** A demo not confirmed yet: the day it is deleted if nobody comes back (30 days after the last visit); null otherwise. */
+  demoEndsAt?: string | null;
+  /** A demo not confirmed yet: when its every-game week ends (7 days after the start), past or not; null otherwise. */
+  demoWeekEndsAt?: string | null;
   /** An older row sharing its mailbox with another account — safe to remove. */
   duplicateMailbox: boolean;
   /** Switched off by the owner: nobody signs in to it until it is switched on again. */

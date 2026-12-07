@@ -47,6 +47,17 @@ public class DemoService {
   public static final int PER_HOUR = 10;
   /** A demo unused this long is deleted with its children and play. */
   public static final Duration UNUSED = Duration.ofDays(30);
+  /**
+   * When an unconfirmed demo is deleted if nobody comes back: `UNUSED` after the last visit (or the creation) —
+   * the rule of `ParentRepository.unconfirmedUnusedSince`; the hourly sweep takes it within the hour after. Null for a
+   * confirmed account, which is never swept.
+   */
+  public static Instant endsAt(Parent parent) {
+    if (parent.getConfirmedAt() != null) return null;
+    Instant last = parent.getLastSeenAt() != null ? parent.getLastSeenAt() : parent.getCreatedAt();
+    return last == null ? null : last.plus(UNUSED);
+  }
+
   private static final long HOUR_MS = Duration.ofHours(1).toMillis();
 
   private final AccountService accounts;

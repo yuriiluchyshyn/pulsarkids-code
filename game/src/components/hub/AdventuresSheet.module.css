@@ -1,0 +1,185 @@
+/*
+ * The panel's height and its place (a `transform`) come from `AdventuresSheet.tsx`: measured from its adventures,
+ * and following the wheel or a finger while pulled.
+ */
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px 28px 0 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 30%, var(--bg-1)) 0%,
+    color-mix(in srgb, var(--primary) 12%, var(--bg-1)) 40%,
+    var(--bg-1) 100%
+  );
+  border-top: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+  box-shadow: 0 -10px 30px color-mix(in srgb, var(--bg-1) 70%, transparent);
+}
+
+/* The planets dim while the panel is open; touching them folds it (the hub's stage does that). */
+/* Dims the whole window, also beside the hub's column on a wide screen. */
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: color-mix(in srgb, var(--bg-1) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.shadeOn {
+  opacity: 1;
+}
+
+/* The tab: a bump on the panel's top edge, of the panel's own glass, with a golden arrow and bar. */
+.grip {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  flex: none;
+  height: 12px;
+  touch-action: none;
+}
+
+.tab {
+  position: absolute;
+  bottom: calc(100% - 14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 76px;
+  height: 30px;
+  padding: 3px 0 0;
+  border: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  background: color-mix(in srgb, var(--primary) 30%, var(--bg-1));
+  color: var(--pulsar-sun, #fde047);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chevron {
+  width: 18px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: nudge 1.6s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+
+.open .chevron {
+  animation: none;
+  transform: rotate(180deg);
+}
+
+.bar {
+  position: relative;
+  width: 30px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--pulsar-sun, #fde047), color-mix(in srgb, var(--pulsar-sun, #fde047) 72%, red));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pulsar-sun, #fde047) 60%, transparent);
+}
+
+/* A glow that keeps calling to pull the tab (folded only). */
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: -3px -4px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--pulsar-sun, #fde047) 45%, transparent);
+  opacity: 0;
+  animation: call 2.4s ease-out infinite;
+}
+
+.open .bar::after {
+  animation: none;
+}
+
+/* The tab is small to look at, but a finger finds it easily. */
+.tab::before {
+  content: '';
+  position: absolute;
+  inset: -16px -14px -12px;
+}
+
+.tab:active .bar {
+  transform: scaleX(0.9);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  padding: 0 calc(14px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  scrollbar-width: none;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.body::-webkit-scrollbar {
+  display: none;
+}
+
+.open .body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@keyframes call {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(1.35, 2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::after,
+  .chevron {
+    animation: none;
+  }
+
+  .shade {
+    transition-duration: 0.01s;
+  }
+}
+
+:global([data-perf='lite']) .bar::after,
+:global([data-perf='lite']) .chevron {
+  animation: none;
+}

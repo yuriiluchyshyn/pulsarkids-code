@@ -1,61 +1,42 @@
-.hero {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 6px;
-  /* Tighter than the page's 16px rhythm: the greeting belongs to the filters right under it. */
-  margin: -6px 0;
+/* The hub fills the screen exactly: the top and the orbit stay, the adventures' panel lies over the bottom. */
+:global(.app-shell):has(.hub) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hub {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+/* The orbit takes what is left between the top and the folded panel. */
+.stage {
+  flex: 1;
+  min-height: 0;
+  margin-top: -6px;
+  /* The planets stack among themselves only: the adventures' panel always lies over all of them. */
+  position: relative;
+  isolation: isolate;
+  z-index: 0;
 }
 
 .filters {
   display: flex;
   flex-wrap: wrap;
-  /* The languages on the left, the stars on the right — also when they are alone. */
-  justify-content: space-between;
   align-items: center;
+  justify-content: center;
   gap: 6px 12px;
 }
 
-.stars {
-  margin-left: auto;
+.filters:has(> :not(.soonNote)) {
+  justify-content: flex-start;
 }
 
-.heroMascot {
-  font-size: 1.7rem;
-  text-shadow: 0 4px 6px rgba(0, 0, 0, 0.14);
-}
-
-.heroSub {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-/* Coming-soon galaxy placeholder (planets not built yet). */
-.comingSoon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+/* A planet still to come: when its adventures open, over the «Скоро буде» cards. */
+.soonNote {
+  margin: 0;
   text-align: center;
-  padding: 40px 20px;
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.comingSoonIcon {
-  font-size: 5rem;
-  line-height: 1;
-}
-
-.comingSoonTitle {
-  font-size: 1.4rem;
-  font-weight: 900;
-  color: var(--surface-ink);
-}
-
-.comingSoonText {
-  font-size: 1.1rem;
+  font-weight: 700;
   color: var(--text-soft);
 }

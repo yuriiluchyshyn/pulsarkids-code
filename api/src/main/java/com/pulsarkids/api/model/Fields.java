@@ -117,6 +117,8 @@ public final class Fields {
   public static final String CREATED_AT = "createdAt";
   /** When the account's address was proved; null — a demo not confirmed yet. */
   public static final String CONFIRMED_AT = "confirmedAt";
+  public static final String DEMO_ENDS_AT = "demoEndsAt";
+  public static final String DEMO_WEEK_ENDS_AT = "demoWeekEndsAt";
   public static final String CTA = "cta";
   public static final String CTA_AT = "ctaAt";
   public static final String CURRENCY = "currency";

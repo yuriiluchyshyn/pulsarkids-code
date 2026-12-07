@@ -1,0 +1,10 @@
+{
+  "galaxy": "language",
+  "order": 5,
+  "name": { "uk": "Мова", "en": "Language", "pl": "Język" },
+  "say": { "uk": "Планета Мова", "en": "Planet Language", "pl": "Planeta Język" },
+  "onSelect": "adventures",
+  "images": { "galaxy": "scenes/galaxy/planets/language.webp" },
+  "scale": 1,
+  "visible": true
+}

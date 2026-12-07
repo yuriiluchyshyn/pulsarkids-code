@@ -1,81 +1,82 @@
+/* A pane of lilac glass over the sky: title on top, the picture fills the rest. */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow-sm);
-}
-
-/* Cards in a grid row share a height; the button sits at the bottom of each,
-   so every Play / My path button lines up in one row whatever the text above. */
-.card > button:last-child {
-  margin-top: auto;
-}
-
-.top {
-  display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
+  aspect-ratio: 5 / 4;
+  padding: 14px 12px 12px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--primary) 42%, transparent),
+    color-mix(in srgb, var(--primary) 20%, transparent)
+  );
+  border: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 25%, transparent),
+    0 10px 28px color-mix(in srgb, var(--bg-1) 55%, transparent);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.compact .top {
-  justify-content: center;
-}
-
-.icon {
-  font-size: 3.2rem;
-  line-height: 1;
-}
-
-.compact .icon {
-  font-size: 4.2rem;
-}
-
-.titleBlock {
-  flex: 1;
-  min-width: 0;
+.card:focus-visible {
+  outline: 3px solid var(--ring, var(--primary));
+  outline-offset: 3px;
 }
 
 .title {
-  font-size: 1.3rem;
+  margin: 0;
+  font-size: clamp(1.05rem, 3.6vw, 1.4rem);
   font-weight: 800;
-  margin-bottom: 2px;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
-.blurb {
-  font-size: 0.95rem;
-  color: var(--text-soft);
-}
-
-.pathRow {
-  display: flex;
-  /* Top-aligned: the mascot stands level with the BAR, not with the middle of
-     bar + caption. */
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.pathMascot {
-  font-size: 1.6rem;
-  line-height: 1;
-  margin-top: -5px;
-}
-
-.pathBar {
+.picture {
   flex: 1;
-  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.picture img {
+  max-width: 92%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.compact {
+  padding-top: 12px;
+}
+
+.note {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-soft);
 }
 
 /* ---- Game config marks (PRD v4.0 §1.2) ---- */
 .badgeNew,
 .badgeSoon {
+  /* Sits on the card's top edge, clear of the title. */
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   z-index: 2;
   padding: 3px 10px;
   border-radius: 999px;
@@ -101,92 +102,17 @@
   opacity: 0.7;
 }
 
-.stars {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  line-height: 1;
-}
-
-.star {
-  font-size: 1.15rem;
-  color: color-mix(in srgb, var(--text-soft) 30%, transparent);
-}
-
-.starOn {
-  color: #f59e0b;
-}
-
-/* Upper end of a difficulty range: the game grows into these stars. */
-.starHalf {
-  color: #fcd34d;
-}
-
-.ages {
-  margin-left: 8px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-soft);
-}
-
-/* Free-play games: no ladder, just an "unlimited" note where the path would be. */
-.freeNote {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-soft);
-}
-
-/* Not the difficulty the child picked in the star filter: toned down so the
-   matching games stand out, yet every button still works. */
-.dimmed {
-  /* !important: the card's entrance animation sets an inline opacity. */
-  opacity: 0.58 !important;
-  filter: saturate(0.45);
-  box-shadow: none;
-}
-
-.dimmed:focus-within {
-  opacity: 0.92 !important;
-}
-
-@media (hover: hover) {
-  .dimmed:hover {
-    opacity: 0.92 !important;
-  }
-}
-
-/* Keep long titles clear of the corner badge. */
-.card:has(.badgeNew) .titleBlock,
-.card:has(.badgeSoon) .titleBlock {
-  padding-right: 62px;
-}
-
-/* Closed in the family's plan: the whole card a little veiled, still readable; the lock itself is clear. */
+/* Closed in the family's plan: the whole card a little veiled, still readable. */
 .closed {
   cursor: pointer;
 }
 
-.closed > *:not(.closedMark) {
+.closed > * {
   filter: blur(1.2px);
   opacity: 0.62;
 }
 
-.closedMark {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  z-index: 2;
-  display: inline-flex;
-  font-size: 2.2rem;
-  line-height: 1;
-}
-
-.closed .titleBlock {
-  padding-right: 44px;
-}
-
-:global([data-perf='lite']) .closed > *:not(.closedMark) {
+:global([data-perf='lite']) .closed > * {
   filter: none;
   opacity: 0.45;
 }

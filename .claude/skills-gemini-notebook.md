@@ -8,7 +8,7 @@
 - Сторонні скіли (встановлені `npx skills`, у `.agents/skills/`) сюди не входять: вони не наші.
 - Щоб змінити скіл, опишіть зміну в документі й покладіть його в `Pulsar Kids/inbox_NotebookLM` на Диску.
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `96c7bb442643` · Оновлено: 2026-12-07 10:11 UTC.
+- Версія вмісту: `e7357f22456c` · Оновлено: 2026-12-07 16:10 UTC.
 
 
 ## 🧭 Мапа навігації
@@ -20,13 +20,14 @@
 
 - `.claude/skills/README.md` — **Де який скіл**: Читай це перед тим, як додати, перенести чи встановити скіл. Покрокові команди — скіл pulsar-skills. Один скіл живе в одному місці; копій і дзеркал…
 
-### 2. Pulsar Kids: сайт, гра, документація — 31
+### 2. Pulsar Kids: сайт, гра, документація — 32
 
 - `pulsar-kids/.claude/skills/architecture-docs/SKILL.md` — **architecture-docs**: Як у Pulsar Kids пишуться архітектурні документи — документ технічного рішення (docs/architecture/тема.md, роль ADR), RFC великої зміни (docs/rfc/),…
 - `pulsar-kids/.claude/skills/architecture-docs/references/c4-mermaid.md` — **Діаграми C4 у Mermaid**: GitHub і Gemini малюють Mermaid прямо з Markdown. Діаграма — блок mermaid усередині документа, не картинка й не окремий файл. Підписи — українською,…
 - `pulsar-kids/.claude/skills/architecture-docs/templates/decision.md` — **<Назва рішення>**: Що є зараз (посилання на код і документи).
 - `pulsar-kids/.claude/skills/architecture-docs/templates/infra-change.md` — **Зміна інфраструктури: <що>**: 1. Правка infra/environments/prod/.tf (або нового модуля).
 - `pulsar-kids/.claude/skills/architecture-docs/templates/rfc.md` — **RFC-<NNN>: <Назва>**: Статус: чернетка | погоджено <дата> | виконується | виконано <дата>
+- `pulsar-kids/.claude/skills/card-art/SKILL.md` — **card-art**: Як у Pulsar Kids робляться картинки для карток ігор (пригод) у хабі й інші картинки-іконки гри в тому самому стилі — гладкий глянцевий 3D у бузковій…
 - `pulsar-kids/.claude/skills/game-implementation/SKILL.md` — **game-implementation**: Як Pulsar Kids додає гру — від документа гри до гри в застосунку. Паспорт і бізнес-специфікація гри в Gherkin…
 - `pulsar-kids/.claude/skills/game-implementation/references/catalog.md` — **Галактики та ігри Pulsar Kids**: Розділів (галактик): 10, ігор: 56. Мова назв — українська.
 - `pulsar-kids/.claude/skills/game-implementation/references/check-document.md` — **Етап 1. Прочитати і перевірити документ**: Скрипт уже є: game/scripts/pack.mjs (node scripts/pack.mjs check <file.md> [--sides]). Він розбирає документ:
@@ -627,6 +628,93 @@ sequenceDiagram
 
 | № | Питання | Рішення | Де тепер |
 |---|---|---|---|
+
+
+## 📄 pulsar-kids/.claude/skills/card-art/SKILL.md
+
+---
+name: card-art
+description: Як у Pulsar Kids робляться картинки для карток ігор (пригод) у хабі й інші картинки-іконки гри в тому самому стилі — гладкий глянцевий 3D у бузковій гамі, нейтральний для хлопчиків і дівчаток. Аркуш 3×3 одним запитом у Kling (модель GPT-Image-2.5 зі зразком стилю) на зеленому тлі → вирізання тла й нарізка скриптом → WebP у game/public/cards/ → id у cardArt.ts. Використовувати, коли просять «картинки для карток», «згенеруй картинки для ігор», «зроби іконки в такому стилі», «перегенеруй картинку гри», або коли додається нова гра без картинки.
+---
+
+### Картинки карток ігор
+
+Затверджено власником 2026-12-07 після чотирьох спроб. Картка гри в хабі: **назва зверху, картинка під нею**,
+без зірок складності й без динаміка; натиск на назву лише озвучує її, натиск деінде — озвучує й відкриває гру
+(`game/src/components/hub/TaskCard.tsx`).
+
+#### Правило перед генерацією
+
+Генерація платна. Спершу — **текстовий опис аркуша** власнику (модель, ціна, що в кожній клітинці), і лише після
+його «так» — запит. Без пробних запусків.
+
+#### Стиль (що сподобалось)
+
+- Гладкий глянцевий 3D, м'які градієнти, округлі чисті форми, м'яке студійне світло, легкі відблиски — як ваги
+  й каса на `reference/style-ref.png`.
+- Гама **нейтральна**: основа бузковий і фіолетовий (кольори застосунку), акценти небесно-блакитний, синій,
+  теплий помаранчевий, м'яке золото, трохи кремового. **Жодного рожевого** («занадто дівчаче»), жодного
+  зеленого чи м'ятного (зникне разом із тлом).
+- Одна проста композиція на клітинку: предмет + знак дії, якщо він є (`+ − × ÷`). Без тексту.
+- Готовий результат — `reference/approved-sheet-math.jpg` (дев'ять ігор «Математики»).
+
+Відкинуто: Kling Image 4.0 — і яскравий насичений пластик (вибивається з гами), і матовий фактурний «пластилін».
+
+#### Як згенерувати
+
+1. **Модель**: `gpt-image-2.5` через Kling `image_to_image`, `quality: high`, `aspect_ratio: 1:1`,
+   `img_resolution: 4k` (приходить ~2880 px), `imageCount: 1`. ~25 кредитів за аркуш.
+2. **Зразок стилю**: завантаж `reference/style-ref.png` через `file_upload` (POST multipart: `ticket` +
+   `file`; у curl — `--form-string` для ticket) і передай URL як `image_1`. Можна додати
+   `reference/approved-sheet-math.jpg` як `image_2`, щоб новий аркуш вийшов в одному ряду з наявними.
+3. **Запит** (англійською), каркас:
+
+   > Use the attached image ONLY as a style reference: copy exactly the 3D rendering style of the balance scale
+   > and the cash register — smooth glossy 3D icons with soft gradients, rounded clean shapes, soft studio light,
+   > gentle highlights. Do not copy the cards, the dark background, the text or the stars. Color palette:
+   > gender-neutral, base of lilac and violet, accents of sky blue, royal blue, warm orange, soft gold and a
+   > little cream. Absolutely NO pink, NO magenta, NO green and NO mint anywhere on the objects. Create a NEW
+   > image: a sprite sheet of nine separate icons in that exact style, arranged in a strict 3 columns x 3 rows
+   > grid, each icon centered in its own equal square cell with wide empty gaps. Background: solid flat pure
+   > chroma green (#00FF00) everywhere, completely uniform, no panels, no divider lines, no floor, no cast
+   > shadows, no gradients, no frames, no text, no letters, no labels. Row 1: (1) … (2) … (3) … Row 2: … Row 3: …
+   > Every object fully inside its cell, nothing touching the cell edges.
+
+   Кожну клітинку опиши конкретно: предмет, його кольори з гами, знак дії. Якщо гра на зелень (природа) —
+   зелене не можна: дерево дай бузково-блакитним або обери інший символ.
+4. Опитуй `query_tasks` (через ~1 хв), завантаж `urlWithoutWatermark` — посилання живе 24 години.
+
+#### Як нарізати
+
+У тимчасовій папці: `npm i sharp`, потім
+
+```bash
+NO_GREEN=1 COLS=3 ROWS=3 node <repo>/scripts/card-art/cut-sheet.mjs sheet.png out <id1> … <id9>
+node <repo>/scripts/card-art/contact-sheet.mjs out <id1> … <id9>    # out/contact.jpg
+```
+
+- Імена — `<module>-<sub>` (як `math-add`), у порядку клітинок зліва направо, згори вниз.
+- `NO_GREEN=1` — коли в предметах немає зеленого (наша гама): вирізає будь-який зелений відтінок, і сяйво
+  лампочки стає м'яким білим. Без нього скрипт обережний (м'ятні предмети, листочки на піці лишаються), але
+  сяйво на зеленому може лишити пляму.
+- Скрипт відкидає 1,5 % краю кожної клітинки (тонкі лінії між клітинками), обрізає порожнє, лишає форму
+  предмета (широке — широким) і зменшує до 640 px. Перший прогін, що різав до квадрата, губив половину знаків.
+- Перевір `out/contact.jpg` через `scripts/img-preview.sh` (великі картинки напряму не відкривати).
+
+#### Планети хабу
+
+- Той самий стиль: глянцева куля з одним нахиленим кільцем світлішого тону й великим білим чи золотим символом
+  предмета. Зелень тут потрібна (Екологія, Природа), тож тло **пурпурне `#FF00FF`** (у запиті: «NO pink and NO
+  magenta on the objects»), нарізка з `KEY=magenta` замість `NO_GREEN=1`.
+- Готовий аркуш — `reference/approved-sheet-planets.jpg`; файли → `game/public/scenes/<тема>/planets/<galaxyId>.webp`,
+  шлях → поле `images` у файлі планети `game/src/core/app/hub/planets/<galaxyId>.json` (`{ "galaxy": "scenes/galaxy/planets/<galaxyId>.webp" }`).
+
+#### Куди класти
+
+- Файли → `game/public/cards/<module>-<sub>.webp` (~30–100 КБ кожен).
+- id гри (`math:add`) → набір `ART` у `game/src/components/hub/cardArt.ts`. Гра без картинки показує свою
+  іконку.
+- `npx tsc -b` у `game/`.
 
 
 ## 📄 pulsar-kids/.claude/skills/game-implementation/SKILL.md

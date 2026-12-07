@@ -21,7 +21,6 @@ export function hubTips(): CoachTip[] {
   return enabled([
     { id: 'hub.card', anchor: '[data-tip="cards"] article' },
     { id: 'hub.galaxy', anchor: '[data-tip="galaxy"]' },
-    { id: 'hub.stars', anchor: '[data-tip="stars"]' },
     { id: 'hub.artifacts', anchor: '[data-tip="artifacts"]' },
     { id: 'hub.keys', anchor: '[data-tip="keys"]' },
     { id: 'hub.profile', anchor: '[data-tip="profile"]' },

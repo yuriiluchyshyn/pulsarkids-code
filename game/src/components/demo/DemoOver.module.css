@@ -48,6 +48,16 @@
   font-weight: 700;
   color: var(--surface-ink);
   background: color-mix(in srgb, var(--ring) 22%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.listenIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
 }
 
 /* What the parent reads when the child brings them. */

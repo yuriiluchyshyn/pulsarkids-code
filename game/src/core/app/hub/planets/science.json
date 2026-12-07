@@ -1,0 +1,10 @@
+{
+  "galaxy": "science",
+  "order": 9,
+  "name": { "uk": "Природа", "en": "Nature", "pl": "Przyroda" },
+  "say": { "uk": "Планета Природа", "en": "Planet Nature", "pl": "Planeta Przyroda" },
+  "onSelect": "adventures",
+  "images": { "galaxy": "scenes/galaxy/planets/science.webp" },
+  "scale": 1,
+  "visible": true
+}

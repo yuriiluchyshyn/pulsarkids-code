@@ -1,0 +1,25 @@
+/* The orbit's line and focus ring in the theme's colours (`@pulsar/orbit` reads these). */
+.orbit {
+  --orbit-line: color-mix(in srgb, var(--pulsar-sun, #fde047) 60%, transparent);
+  --orbit-focus: var(--ring, var(--primary));
+  color: var(--text);
+}
+
+.body {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.body img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.icon {
+  width: 86%;
+  height: 86%;
+}

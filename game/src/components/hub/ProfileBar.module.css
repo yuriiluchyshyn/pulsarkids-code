@@ -1,86 +1,124 @@
 .bar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 10px;
-  padding: 4px 2px;
+  padding: 2px 2px 0;
 }
 
-.identity {
+.left {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 6px 12px 6px 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
 }
 
-.name {
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: var(--text);
-  max-width: 32vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.caret {
-  font-size: 0.85rem;
-  color: var(--text-soft);
-  flex: 0 0 auto;
-}
-
-.badges {
+/* One pane of lilac glass: the avatar and the child's three counts. */
+.pill {
   display: flex;
   align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
+  gap: 2px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--primary) 42%, transparent),
+    color-mix(in srgb, var(--primary) 22%, transparent)
+  );
+  border: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 25%, transparent);
+  width: max-content;
+  max-width: 100%;
 }
 
-.badge {
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-right: 2px;
+  border-radius: 50%;
+}
+
+.count {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 44px;
-  padding: 0 11px;
+  gap: 4px;
+  min-width: 52px;
+  height: 56px;
+  padding: 0 8px;
   border-radius: 999px;
-  font-size: 1rem;
-  color: var(--surface-ink);
-  background: color-mix(in srgb, var(--ring) 20%, var(--surface));
-  box-shadow: var(--shadow-sm);
+  color: var(--text);
 }
 
-/* The artifact piggy stands out — it opens the profile drawer. */
-.piggy {
-  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
-}
-
-.badgeIcon {
-  font-size: 1.2rem;
+.countIcon {
+  font-size: 1.35rem;
   line-height: 1;
 }
 
-.badgeCount {
-  font-size: 0.95rem;
+.countValue {
+  font-size: 1.1rem;
   font-weight: 800;
 }
 
-.piggy .badgeCount {
-  font-size: 1.1rem;
+.greet {
+  margin: 0;
+  padding: 0 6px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
 }
 
-@media (max-width: 360px) {
-  .badge {
-    padding: 0 9px;
-    gap: 3px;
+.right {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+/* «Мій світ»: the ship and its name. */
+.world {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  color: var(--text);
+}
+
+.worldIcon {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.worldName {
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Held sideways (and on a computer): the greeting beside the pill, not under it — height is short there. */
+@media (orientation: landscape) {
+  .left {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 370px) {
+  .count {
+    min-width: 44px;
+    padding: 0 5px;
   }
 
-  .badgeCount {
-    font-size: 0.85rem;
+  .countIcon {
+    font-size: 1.15rem;
   }
 
-  .name {
-    max-width: 26vw;
+  .countValue {
+    font-size: 1rem;
   }
 }

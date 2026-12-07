@@ -6,6 +6,10 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-07 16:10 | `39b18370041b` | змінено 3: `architecture/hub-scene.md`, `specs/features/hub-orbit.feature`, `test-cases/platform/hub.md` | — |
+| 2026-12-07 13:17 | `19f93f9cd1fc` | змінено 7: `architecture/hub-scene.md`, `architecture/game-code-implementation/browser-support.md`, `architecture/code-guide/micro-kernel-plugins.md`, `architecture/code-guide/screen-time.md`, `architecture/code-guide/workspace-commands-hosting.md` та ще 2 | ✓ 2026-12-07 13:19 |
+| 2026-12-07 12:08 | `b2a8aa8bb965` | +2: `architecture/hub-scene.md`, `specs/features/hub-orbit.feature`; змінено 2: `architecture/README.md`, `architecture/code-guide/micro-kernel-plugins.md` | ✓ 2026-12-07 12:11 |
+| 2026-12-07 11:00 | `13da312683a8` | змінено 5: `architecture/code-guide/admin-area.md`, `architecture/code-guide/engine-and-presentation.md`, `test-cases/platform/hub.md`, `test-cases/platform/tap-to-read.md`, `test-cases/site/email-demo.md` | ✓ 2026-12-07 11:02 |
 | 2026-12-07 10:49 | `40a6b077ec3c` | змінено 2: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 10:51 |
 | 2026-12-07 10:36 | `1a5f97587664` | змінено 2: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 10:38 |
 | 2026-12-07 10:11 | `90522bbcf35a` | змінено 1: `architecture/emails.md` | ✓ 2026-12-07 10:13 |

@@ -1,0 +1,10 @@
+{
+  "galaxy": "art",
+  "order": 8,
+  "name": { "uk": "Творчість", "en": "Art", "pl": "Sztuka" },
+  "say": { "uk": "Планета Творчість", "en": "Planet Art", "pl": "Planeta Sztuka" },
+  "onSelect": "adventures",
+  "images": { "galaxy": "scenes/galaxy/planets/art.webp" },
+  "scale": 1,
+  "visible": true
+}

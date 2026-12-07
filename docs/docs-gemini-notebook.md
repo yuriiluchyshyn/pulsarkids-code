@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `40a6b077ec3c` · Оновлено: 2026-12-07 10:49 UTC.
+- Версія вмісту: `39b18370041b` · Оновлено: 2026-12-07 16:10 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,7 +33,7 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 28 · ч. 1
+### 4. Архітектура: технічні рішення — 29 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
@@ -49,6 +49,7 @@
 - `docs/architecture/game-screen.md` — **Екран гри: підказки інтерфейсу й місце на екрані**: Загальна поведінка екрана, на якому грається будь-яка гра (game/src/components/game/GameScreen/). Деталі рушія —…
 - `docs/architecture/globe.md` — **3D-глобус (UIGLOBEEXPLORER)**: Глобус — спільний модуль components/globe/EarthGlobe.tsx (власник, 2026-11-21: «глобус має бути глобальним модулем, бо ми його будемо багато де…
 - `docs/architecture/history-interactive-boards.md` — **Інтерактивні дошки: фігурний пазл і детективна валіза**: Дві спільні дошки (game/src/components/templates/), зроблені для історії (2026-11-25), але придатні для будь-якої
+- `docs/architecture/hub-scene.md` — **Сцена хабу: планети на орбіті й вигляд за темою дитини**: Головна сторінка дитини показує всі її планети (колишні галактики) на орбіті, яку дитина крутить пальцем, а під
 - `docs/architecture/infrastructure.md` — **Інфраструктура як код: Terraform для того, що вже є**: Навіщо: продакшн в AWS (один EC2 + Caddy, docs/env-aws-prod/infra-aws.md) налаштовано руками й скриптами scripts/aws/. Terraform фіксує цей стан у…
 - `docs/architecture/mail-templates.md` — **Шаблони листів: джерело, Resend, приклади й перегляд в адмінці**: Як влаштовані листи зі сталим виглядом (дайджест, програма залучення, закриті ігри, відмова від договору, неактивні акаунти, зміни умов) і як…
 - `docs/architecture/modules.md` — **Модулі Pulsar Kids**: Станом на 2026-11-23 (структура репозиторію). Огляд: які частини є, для чого кожна і як нею користуватися. Точні правила — у CLAUDE.md, він…
@@ -156,7 +157,7 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 27 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 28 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
@@ -170,6 +171,7 @@
 - `docs/specs/features/founders.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/four-plans.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/funnel-events.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/hub-orbit.feature` — **language: uk**: Як дитина
 - `docs/specs/features/inactive-accounts.feature` — **language: uk**: Як власник
 - `docs/specs/features/legal-notices.feature` — **language: uk**: Як власник
 - `docs/specs/features/locked-games.feature` — **language: uk**: Як батьки
@@ -216,7 +218,7 @@
 - `docs/test-cases/platform/checkpoints.md` — **Контрольні рівні в усіх іграх-шляхах**: Область: platform
 - `docs/test-cases/platform/friend-gifts.md` — **«Подарунки друзів» — реферальні подарунки на планеті**: Область: platform
 - `docs/test-cases/platform/game-screen.md` — **Екран гри: шапка, картки, факт унизу**: Область: platform
-- `docs/test-cases/platform/hub.md` — **Хаб: шапка, привітання, картки ігор, ряди карток**: Область: platform
+- `docs/test-cases/platform/hub.md` — **Хаб: плашка, орбіта планет, картки ігор, ряди карток**: Область: platform
 - `docs/test-cases/platform/my-world.md` — **«Мій світ»: планети, будівлі, станції, мешканці**: Область: platform
 - `docs/test-cases/platform/portals.md` — **Адреси порталів на домені сайту**: Область: platform
 - `docs/test-cases/platform/tap-to-read.md` — **Tap-to-Read**: Область: platform
@@ -1688,6 +1690,7 @@ public class SubscriptionSyncService {
 | [`environment.md`](environment.md) | Середовища (prod, dev, локальне), сервер, зовнішні сервіси, деплой і як перевірити, що все працює |
 | [`progress-and-rewards.md`](progress-and-rewards.md) | Прогрес дитини: кроки, нагорода кроку — один раз (повтор без артефактів, подарунка й скрині), серії `streak` для завдань, відкритих знанням |
 | [`timeline.md`](timeline.md) | Часова лінія — дошка всіх завдань на порядок: вісь, місця, лоток, два режими перевірки |
+| [`hub-scene.md`](hub-scene.md) | Головна сторінка дитини: планети на орбіті (розрахунок `orbitLayout`, сцена `GalaxyOrbitScene`) і вигляд хабу за темою дитини (`sceneFor`); плашка профілю з мешканцями |
 | [`game-screen.md`](game-screen.md) | Екран гри: підказки інтерфейсу (вимкнені, перемикач у кабінеті), нове завдання завжди в кадрі |
 | [`speech-reading.md`](speech-reading.md) | Читання вголос: запис голосу, розпізнавання Google, оцінка прочитаного, дозвіл батьків на мікрофон і приватність |
 | [`globe.md`](globe.md) | 3D-глобус: проєкція без бібліотек, дотик до води, підказки на глобусі, дані Natural Earth |
@@ -2780,6 +2783,154 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 - `game/tests/checkpoints.test.ts` — геометрія пазла, злипання, порядок.
 - `npm run check:content` — кожне завдання на цих дошках (поля, тексти, підказки ↔ `boards`).
 - Тест-кейси: `docs/test-cases/games/history.md` (TC-HIST-003…006).
+
+
+## 📄 docs/architecture/hub-scene.md
+
+### Сцена хабу: планети на орбіті й вигляд за темою дитини
+
+Головна сторінка дитини показує всі її планети (колишні галактики) на орбіті, яку дитина крутить пальцем, а під
+орбітою — пригоди вибраної планети. Вигляд цієї сцени залежить від теми, яку обрала дитина: зараз є лише
+галактична орбіта, нові сцени додаються по одній, не чіпаючи хаба й інших тем.
+
+#### Контекст
+
+- **Зараз:** хаб (`game/src/pages/child/HubPage.tsx`) — плашка профілю (`ProfileBar`), привітання з ракетою,
+  шторка вибору галактики (`GalaxyPicker`), сітка карток (`TaskGrid`, `TaskCard`); прокручується лише сітка. Тло —
+  `GalaxyBackground` (небо, зорі, іскри). Вибрана галактика — `useHubState.galaxyId` (sessionStorage). Галактик 11
+  (`core/game/galaxies.ts`), одна з них анонсована (`music`).
+- **Теми:** `core/theme/themes.ts` — палітра й емодзі; `lego` і `minecraft` ще й міняють форму й тло
+  (`code-guide/themes-reshape-ui.md`, `ThemeDecor`, `hasOwnScenery`). Своєї сцени хабу немає в жодної.
+- **Обмеження:** слабкі Android-телефони — анімуються лише `transform` і `opacity`, без `filter` і
+  `backdrop-filter`, `data-perf='lite'` і `prefers-reduced-motion` вимикають зайвий рух
+  (`game-code-implementation/browser-support.md`); зона натиску — не менше 56 px; іконки намальовані, не емодзі
+  (`pulsar-ui-rules`); слова для дитини — трьома мовами.
+- **Макет власника 2026-12-07** і рішення: на орбіті видно **всі** планети; що більше планет — то більша орбіта й
+  менші далекі планети; стиль — за вибором дитини, поки лише галактичний.
+
+#### Варіанти
+
+| | А. Картинки + розрахунок у JS (`framer-motion`) | Б. Справжній 3D (Three.js / WebGL) | В. Canvas 2D |
+|---|---|---|---|
+| Суть | планета — `<img>`; один кут орбіти, з нього на кадр — місце, розмір і глибина кожної планети | кулі з текстурами в 3D-сцені | уся орбіта малюється на полотні |
+| Ціна | нічого нового: `framer-motion` уже в грі; 11 картинок по ~50 КБ | +~150 КБ бібліотеки; WebGL на слабких Android гальмує й гріє | без бібліотек, але свій рушій натиску й доступності |
+| Реалістичність | «несправжній 3D»: перспектива еліпса, масштаб, затемнення, накладання — як у дитячих застосунках | справжнє світло й обертання, але наші планети — ілюстрації, з будь-якого боку однакові | як А |
+| Ризики | мало: відомі техніки | продуктивність, батарея, складність | читач екрана й натиски — вручну |
+| Тема дитини | сцена — звичайний React-компонент, легко підмінити | сцена — 3D-сцена, кожна тема — окрема 3D-робота | кожна тема — свій малюнок на полотні |
+
+**Рекомендація:** А. Дає потрібну глибину без нових залежностей, тримає 60 кадрів на слабких телефонах і лишає
+кожну планету звичайною кнопкою (натиск, озвучка, читач екрана).
+
+#### Як влаштовано
+
+```mermaid
+flowchart TB
+  HubPage["HubPage<br/>плашка · орбіта · картки"] -->|themeId| scenes["scenes.ts<br/>sceneFor(themeId)"]
+  scenes -->|galaxy і всі теми без своєї сцени| Orbit["GalaxyOrbitScene"]
+  scenes -.->|майбутні: unicorns, cars…| Other["&lt;Тема&gt;Scene<br/>той самий контракт"]
+  Orbit -->|n, кут, ширина| layout["@pulsar/orbit<br/>OrbitScene + layout.ts, конфіг HUB_ORBIT"]
+  Hub -->|galaxyId, themeId| art["core/app/hub/planets/*.json<br/>файл на планету"]
+  art --> files["public/scenes/&lt;тема&gt;/planets/&lt;планета&gt;.webp<br/>→ galaxy → намальована заглушка"]
+  Orbit -->|onSelect id| hubState["useHubState.galaxyId"]
+  hubState --> grid["TaskGrid пригод вибраної планети"]
+```
+
+- **`packages/orbit/src/layout.ts`** — без React і DOM, тести `packages/orbit/tests/layout.test.ts`. Вхід: кількість
+  планет `n`, ширина й висота сцени. Вихід: для кожної планети на кожен кут — `x`, `y`, `scale` (частка передньої),
+  `depth` (0 — найдальша, 1 — спереду), порядок накладання, чи вона в задній половині; пунктир — `orbitPath`
+  (задня й передня половини). Плюс `snapAngle(angle, n)` — кут, на якому орбіта стає після свайпу, `angleFor(index,
+  n)` — кут, що ставить наперед планету `index`, `swipeAngle` — поворот від руху пальця.
+  - **Окремий модуль `@pulsar/orbit`** (`packages/orbit/`, README там): орбіта не знає про планети й гру —
+    `OrbitScene` бере речі `{ id, label }`, `renderItem`, `onSelect` і `config`; гра підключає його в
+    `GalaxyOrbitScene` (картинки планет, погойдування, звук) і задає вигляд у `core/app/hub/orbitConfig.ts`
+    (`HUB_ORBIT`).
+  - **Три екрани — три набори:** `HUB_ORBIT` і `HUB_SHEET` мають `mobilePortrait`, `mobileLandscape`, `desktop`;
+    який діє — `useScreenMode()` (`core/app/hub/screenMode.ts`: миша → десктоп, інакше за орієнтацією; стежить
+    за поворотом телефона). Пунктир орбіти — `lineOpacity` (0 — схований).
+  - **Нижня панель — `HUB_SHEET` у `game/src/core/app/hub/sheetConfig.ts`:** `peekBody` — висота тіла згорнутої
+    панелі під язичком, частка висоти екрана (однакова на всіх планетах), `openMax` — найбільша висота
+    розгорнутої, частка екрана.
+  - **Налаштування вручну — `HUB_ORBIT` у `game/src/core/app/hub/orbitConfig.ts`.** Якір — передня планета: її
+    розмір і місце задають лише `frontSize` (частка ширини екрана) і `frontY` (центр, частка висоти сцени згори);
+    решта параметрів розтягує орбіту позаду неї й передню планету не зсуває:
+    `width` — на скільки ліній орбіти сягає вбік від середини, частка ширини екрана (0,5 — від краю до краю;
+    більше — боки виходять за екран і повертаються далеко на тлі; `'fit'` — по ширині сцени з бічними планетами);
+    `depth` — наскільки орбіта йде вглиб, у ширинах екрана, окремо від ширини (більше — задні планети далі, менші,
+    вище); `pitchDeg` — нахил камери (0 — точно збоку, більше — вищий еліпс); `cameraDistance` — відстань камери
+    до всієї орбіти: 0,5 — розміри як задано (`frontSize`, `width`), менше — орбіта ближче й усі планети більші,
+    більше — далі й менші; `backScale` — розмір найдальшої планети проти передньої (0,05 — крапка): розміри спадають за тією ж
+    перспективою, що й місця (`cameraDistance`), лише крутіше чи пологіше, щоб найдальша вийшла такою;
+    `'perspective'` — точно як бачить камера; `backOpacity` — видимість найдальшої
+    планети (0…1), до передньої рівномірно зростає до 1. Ще `planetScale` — усі планети більші (1,2 — на п'яту),
+    `frontScale` — лише передня (росте, поки повертається наперед), `frontLift` — на скільки px лише передня планета вище свого
+    місця на орбіті (вся орбіта рухається `frontY`), `sideShift` — наскільки ліва й права сусідні планети
+    зсуваються до передньої вздовж орбіти (0,3 — на 30 % кроку між планетами; лишаються на лінії).
+  - **Камера збоку:** орбіта — еліпс у просторі (півширина `a`, півглибина `b`), камера стоїть `D` перед передньою
+    точкою на висоті, яку дає лише нахил (`pitchDeg`; глибина камеру не піднімає — глибша орбіта лише йде
+    далі до горизонту), у справжній перспективі (`project`): кожна планета менша
+    за передню в `D / z` разів і вище на екрані, що далі вона. `a` підбирається так, щоб лінія сягала `width`.
+  - **Місця на кільці — за розміром, а не рівними кутами** (`makeWarp`): кожна планета займає відрізок лінії,
+    пропорційний своєму розміру, біля передньої — додатковий простір; інакше дальні, маленькі й видні збоку,
+    злипались би. `evenSpacing` змішує це з рівними кутами (0 — лише за розміром, 1 — рівні): на широкій
+    орбіті за самим розміром сусіди передньої лишаються майже такими ж близькими. З кількох розсувів береться той, за якого планети найменше закривають одна одну.
+  - Телефон 375 × 430, 11 планет, `HUB_ORBIT`: передня ~311 px, найдальша ~35 px, пунктир ~526 px ушир.
+- **`components/hub/scene/`** — сцени. Контракт `HubSceneProps`:
+  `{ planets: HubPlanet[]; selectedId: string; onSelect(id: string): void }`, де `HubPlanet` — id, назва, іконка,
+  колір, чи анонсована.
+  - **`GalaxyOrbitScene`** — один `MotionValue` кута орбіти; кожна планета на кадр бере своє місце з
+    `layout.ts` (`useTransform`). Свайп — `pan` з інерцією, після відпускання — пружина до `snapAngle`; торкання
+    далекої планети — пружина до `angleFor`; стрілки ←/→ на клавіатурі — сусідня планета. Сама орбіта не дрейфує (зсунула б вибрану планету з переднього місця, а під нею — її пригоди): живість дає легке погойдування кожної планети (`loop-bob`, кожна у своєму ритмі). Пунктир — SVG-лінія `orbitPath`
+    двома половинками: задня під планетами, передня над задніми й під передньою. Далекі блідіші (`opacity` від `backOpacity` до 1), не `filter`. Підписів під планетами немає: назву вимовляє голос («Планета …»), коли планета стає спереду; читач екрана
+    бере її з `aria-label`. `data-perf='lite'` і
+    `prefers-reduced-motion`: без погойдування й без інерції, на місце — коротким рухом.
+  - **`scenes.ts`** — `sceneFor(themeId)`; тема без своєї сцени → `GalaxyOrbitScene` у своїх кольорах (кольори —
+    змінні теми `--primary`, `--text`…). Нова тема = новий компонент із тим самим контрактом + рядок тут.
+  - **Планети — окремі файли `game/src/core/app/hub/planets/<галактика>.json`** (опис полів — `README.md` там):
+    `galaxy`, `order` (місце на орбіті), `name` і `say` (назва й фраза голосу при виборі, uk/en/pl — загальної
+    фрази й назв планет у коді немає), `onSelect` (`'adventures'` чи сторінка `'/…'`), `images` (картинка на кожну тему; тема без своєї бере галактичну, без
+    жодної — `GalaxyIcon`), `scale` (розмір цієї планети проти інших), `visible`. Нова планета = новий файл +
+    галактика з тим самим `id` у `core/game/galaxies.ts` (назва, пригоди, «скоро»); галактика без файлу на орбіті
+    не стоїть. Читає їх `core/app/hub/planets.ts` (`onOrbit`, `planetImage`, `planetOf`), перевіряє
+    `tests/hubPlanets.test.ts`. `OrbitScene` бере розмір кожної речі з її `scale`. Картинки — за скілом `card-art`.
+- **Хаб:** `HubPage` — плашка `ProfileBar` (аватар → шухляда профілю, ключі → станції «Мого світу», артефакти й
+  мешканці → «Мій світ»; мешканці — сума `residentCount` по всіх планетах), під нею привітання; праворуч «Мій світ»
+  (налаштування — у шухляді аватара). Далі сцена з `sceneFor` займає все місце до згорнутої панелі пригод (сцена
+  заповнює свою коробку). `GalaxyPicker` і рядок із ракетою прибрано.
+- **Панель пригод** (`components/hub/AdventuresSheet.tsx`): лежить поверх низу хабу. Її висоти міряються з
+  самих пригод: згорнута — язичок і тіло висотою `peekBody` екрана, однакове на всіх планетах (хоч скільки там пригод; фільтр
+  мов і день відкриття видно лише в розгорнутій), розгорнута — до `openMax` екрана (`HUB_SHEET`), але не вище за
+  всі пригоди, тож під останнім рядом не лишається порожнечі; якщо всі пригоди вміщаються в згорнуту панель,
+  вона нижча, а язичка немає. У сітці завжди щонайменше 3 картки: бракує пригод — на їх місці «Скоро буде»
+  (`TaskGrid`), тож висота панелі не стрибає, коли крутиш планети; анонсована планета — день відкриття над
+  трьома такими картками. Згорнута не прокручується. На її верхньому краї — язичок зі скла
+  панелі без слів, невеликий (76×30 px, зона натиску більша): золота стрілка, що підстрибує, над золотою
+  смужкою, що світиться (кличе потягнути). Язичок, свайп угору по панелі чи коліщатко миші вниз над нею розгортає панель до `--sheet-open` (64 % висоти) поверх планет, планети
+  тьмяніють; тоді пригоди прокручуються коліщатком і пальцем. Язичок (стрілка тепер униз), дотик чи свайп по
+  планетах (орбіта при цьому крутиться як завжди) або прокрутка вгору, коли список уже на самому верху, — назад.
+  Коліщатко й палець не перемикають панель одразу: вона повільно йде за ними (коліщатко — 0,35 px на піксель,
+  палець — 0,6), і лише після 70 px сама доїжджає до кінця; відпустити раніше — пружно повертається; нова планета теж
+  згортає. Сцена планет — окремий шар (`isolation`), тож панель завжди над усіма планетами. Рух — лише `transform`, без руху при «менше руху» й `data-perf='lite'`.
+- **Картинки планет:** `game/public/scenes/galaxy/planets/<galaxyId>.webp` — дев'ять планет (аркуш 1, скіл
+  `card-art`, пурпурне тло `KEY=magenta`). Спостереження, Музика й «Мій світ» (🛸) поки без картинок — аркуш 2.
+- **Дані:** без змін у базі й на сервері — вибір планети той самий `useHubState.galaxyId`.
+
+#### Перевірка
+
+- Бізнес-специфікація: `docs/specs/features/hub-orbit.feature` (`@ui @wip`, поки кроків Playwright немає).
+- Розкладка орбіти: `packages/orbit/tests/layout.test.ts` — усі планети в межах сцени на 360 px, передня — спереду й
+  найбільша, глибина спадає монотонно, `snapAngle` ставить наперед найближчу, висота й `minScale` за `n`.
+- Ручні тест-кейси — `docs/test-cases/platform/hub.md` (свайп, торкання, «менше руху», тема без своєї сцени).
+
+#### Обмеження й відкрите
+
+- Галактики в хабі — планети (рішення 2026-12-05, `[PK] SPEC_Star_Path_Map_UI_v1.md`): тексти хабу трьома мовами
+  кажуть «планета» й «пригоди»; у коді й даних — досі `galaxy`/`galaxyId`. Планети «Мого світу» — окрема річ.
+- Справжні картинки планет — після погодження руху на прототипі (2 аркуші в Kling, ~50 кредитів).
+- Сцени інших тем — по одній, окремими завданнями.
+- Екран шляху гри (`PathModal`, `[PK] SPEC_Star_Path_Map_UI_v1.md`) — окрема хвиля, свій документ.
+
+---
+Статус: погоджено власником 2026-12-07 → прототип 2026-12-07 (заглушки замість картинок планет).
 
 
 ## 📄 docs/architecture/infrastructure.md
@@ -4723,7 +4874,7 @@ GSAP і Lottie не підключені: жодна анімація гри ї�
 | Місце | Що було | Що стало |
 |---|---|---|
 | Панель часу (`TimeHeader`) — на кожному дитячому екрані | `var(--bg2)` замість `var(--bg-2)`: фону не було взагалі, лишалося тільки `backdrop-filter: blur(8px)` на липкій панелі | суцільний фон теми, без розмиття |
-| Жетони часу (`TimeBudget`) | `will-change` на кожному з десяти — десять постійних шарів | без `will-change` |
+| Смуга часу (`TimeBar`) | заповнення — `transform: scaleX`, один шар | без `will-change` |
 | Фон сторінки (`body`) | градієнт із `background-attachment: fixed` і переходом `background` | нерухомий шар `body::before` висотою `100lvh` |
 | Екран відпочинку (`Cutscene`) | `var(--bg1)` / `var(--bg2)` — фон прозорий, під ним розмиття | суцільний градієнт теми |
 | Скриня (`TreasureReveal`), вибір дитини, оповідь про планету | `backdrop-filter` | щільна заливка |
@@ -6880,7 +7031,7 @@ Without those variables parent login is by email only (no password), and with th
 **The look**: a light panel — white cards, calm blue, no decoration on settings — independent of the kids' themes. Every colour is a variable of the first block of `Admin.module.css` (`.shell, .gatePage`), which also sets what the shared parts need (`--text`, `--surface`, `--primary` for `InfoTip`, `Spinner`); a new page adds no colours of its own. Every page starts with `PageHead` (drawn icon from `AdminIcon.tsx`, title, numbers, buttons — shown while loading too); explanations are under «?»; a page of settings saves by `SaveBar`, which floats in the lower right corner only while something is not saved.
 
 - `/admin/settings/plans` — three tabs: **«Плани й фічі»** (a card per plan with where it is shown; the matrix right × plan), **«Ігри в планах»** (a matrix game × plan per galaxy) and **«Вітрина й акції»** (`ShowcasePage`: the three audiences are tabs, the look and the offers are plain rows «name — control», `SettingRow`; kept mounted, so its unsaved changes outlive the other tabs — a dot on the tab says they are there). Below 900 px a matrix shows one plan, chosen by the pills: never a scroll sideways.
-- `/admin` — **«Акаунти»**: every parent account as a row of a sortable table (the plan and, under the address, 🎟️ the code of the link it came by and 🎫 the partner's code — all read from Stripe: `billing.access|offer|promoCode`, `SubscriptionService.adminViews`; an unfolded row is three cards — «Акаунт», «План», «Діти» (`AccountDetail.module.css`) — and has «Відкрити в Auth0» and «Відкрити в Stripe», from `GET /api/admin/users?part=consoles&id=…` → `core/Consoles`) (`SortTable` with `detail`), with **who is here now** (column «Активність», counts «Грають зараз» / «Онлайн», a filter «лише онлайн»; the page asks again every 30 s while in sight): a child is *playing* while the game's heartbeats come (`last_heartbeat_at` within 90 s), an account is *online* while its game or cabinet loaded or saved its state within 5 minutes (`wk_parents.last_seen_at`, written by `GET|PUT /api/state` at most once a minute — `AccountService.markSeen`); otherwise the column says how long ago it was last seen and last played (`core/Activity`); a tap on a row unfolds it — where the account came from, its children and each child's progress per game — and the small buttons at the end of the row act on it: Google Speech on/off, the whole account on/off, delete. The table is `SortTable fit` (`table-layout: fixed`, widths per column, text wraps or is cut — **never a scroll sideways**; below 1280 px the date, children, tasks and plan move under the address). **Deleting is a wizard** (🗑️ → `ErasureWizard.tsx`, `GET|POST /api/admin/erasure` — `AdminErasureController`, `AccountErasureService`): seven steps (`ErasureStep`) — Stripe's subscriptions (cancelled) and customers (deleted) on both sides, every Auth0 user of the address (Management API, `core/Auth0Users`, `AUTH0_MGMT_*` — an M2M app made by `scripts/auth0/mgmt-app.sh`), the journal of letters, the worksheets' list, the address in other families' invitations, and last the account with its children (the outbox and the digests cascade). Each step's state (`ErasureStatus` pending / done / failed / off, with Stripe's or Auth0's own words in `error`) is read afresh from the service, never stored, so a step is taken alone, again after a failure, or done by hand in the dashboard and checked again; «delete all» runs them in order and stops at the first failure («continue from step …»). The account step waits until the others are clean unless forced, and after it the wizard lists what is left to do by hand. `DELETE /api/admin/users` and the parent's own `DELETE /api/state` run every step in one go (`eraseAll`; a failure keeps the account, 502). Only the paid invoices stay (tax law). **A switched-off account** (`wk_parents.disabled`, `PUT /api/admin/users { parentId, enabled }`) keeps everything, but nobody signs in to it — parent or child — and its save answers 403 `account_disabled` (`AccountService.requireEnabled`), which ends a session opened earlier (`useRemoteSync` → `expire('account_disabled')`). «Подарувати безкоштовно» — 1 or 2 free months of a paid plan (`giftMonths.ts`, `SubscriptionService.giveMonths`; `../plans.md`).
+- `/admin` — **«Акаунти»**: every parent account as a row of a sortable table (the plan and, under the address, 🎟️ the code of the link it came by and 🎫 the partner's code — all read from Stripe: `billing.access|offer|promoCode`, `SubscriptionService.adminViews`; an unfolded row is three cards — «Акаунт», «План», «Діти» (`AccountDetail.module.css`) — and has «Відкрити в Auth0» and «Відкрити в Stripe», from `GET /api/admin/users?part=consoles&id=…` → `core/Consoles`) (`SortTable` with `detail`), with **who is here now** (column «Активність», counts «Грають зараз» / «Онлайн», a filter «лише онлайн»; the page asks again every 30 s while in sight): a child is *playing* while the game's heartbeats come (`last_heartbeat_at` within 90 s), an account is *online* while its game or cabinet loaded or saved its state within 5 minutes (`wk_parents.last_seen_at`, written by `GET|PUT /api/state` at most once a minute — `AccountService.markSeen`); otherwise the column says how long ago it was last seen and last played (`core/Activity`); a tap on a row unfolds it — where the account came from, its children and each child's progress per game — and the small buttons at the end of the row act on it: Google Speech on/off, the whole account on/off, delete. The table is `SortTable fit` (`table-layout: fixed`, widths per column, text wraps or is cut — **never a scroll sideways**; below 1280 px the date, children, tasks and plan move under the address). **Deleting is a wizard** (🗑️ → `ErasureWizard.tsx`, `GET|POST /api/admin/erasure` — `AdminErasureController`, `AccountErasureService`): seven steps (`ErasureStep`) — Stripe's subscriptions (cancelled) and customers (deleted) on both sides, every Auth0 user of the address (Management API, `core/Auth0Users`, `AUTH0_MGMT_*` — an M2M app made by `scripts/auth0/mgmt-app.sh`), the journal of letters, the worksheets' list, the address in other families' invitations, and last the account with its children (the outbox and the digests cascade). Each step's state (`ErasureStatus` pending / done / failed / off, with Stripe's or Auth0's own words in `error`) is read afresh from the service, never stored, so a step is taken alone, again after a failure, or done by hand in the dashboard and checked again; «delete all» runs them in order and stops at the first failure («continue from step …»). The account step waits until the others are clean unless forced, and after it the wizard lists what is left to do by hand. `DELETE /api/admin/users` and the parent's own `DELETE /api/state` run every step in one go (`eraseAll`; a failure keeps the account, 502). Only the paid invoices stay (tax law). **A switched-off account** (`wk_parents.disabled`, `PUT /api/admin/users { parentId, enabled }`) keeps everything, but nobody signs in to it — parent or child — and its save answers 403 `account_disabled` (`AccountService.requireEnabled`), which ends a session opened earlier (`useRemoteSync` → `expire('account_disabled')`). **A demo** (address not confirmed yet, `accountKind` in `pages/admin/accountKind.ts`) carries a yellow mark under the address — «демо · до <date>» while its every-game week lasts, «демо · базові» after it — and its «Акаунт» card says «Тип»: the end of that week (`demoWeekEndsAt` = `SubscriptionService.demoWeekEnd`, 7 days from the start, past or not) and the day it is deleted if nobody comes back (`demoEndsAt` = `DemoService.endsAt`: 30 days after `last_seen_at`, or after creation; every visit moves it on; the hourly sweep deletes it within the hour after); otherwise «Почали з демо» with the day the address was confirmed, or «Реєстрація одразу акаунтом». «Подарувати безкоштовно» — 1 or 2 free months of a paid plan (`giftMonths.ts`, `SubscriptionService.giveMonths`; `../plans.md`).
 - An account's «Листи» (`EngagementTimeline.tsx`) and the switch for everyone in the main settings (`EngagementSwitch.tsx`): `docs/architecture/emails.md`, «Програма залучення».
 - `/admin/feedback` — **«Звернення»**: the letters from the site (below).
 - `/admin/mail` — **«📬 Пошта»** (`MailboxPage.tsx`, backend `mail/`): «💬 Листування» — every letter we sent (the journal `wk_mail_log`, written by `MailSender`) and every letter to `hello@` (Resend Inbound), filtered by type, days and recipient, 50 a page, the filters in the address (`MailLog`); a letter opens its conversation, with an answer sent from `hello@`; unread counted beside the section; `…/mailings` «Розсилки» (`MailingsPage.tsx`) — the mailings and who is subscribed, read only; `…/outbox` «📤 Черга» — the outbox of the digests (`/admin/reports/mail` redirects there); `…/templates` «Шаблони» (`MailTemplatesPage.tsx`) — every letter's template as Resend keeps it, read from Resend on every visit (`GET /api/admin/mail-templates`, needs `RESEND_ADMIN_KEY`), filtered by language and kind; one opens in a sandboxed frame at 600 / 375 px filled with an example (`pulsar-kids-mail-templates/resend/mocks/<kind>.json`), beside it a panel of every variable to change (`MailTemplatePreview.tsx`, engine `mailPreview.ts`) — `docs/architecture/mail-templates.md`.
@@ -7079,7 +7230,7 @@ Feedback is unified (PRD v4.0 §3.3): the engine's `AnswerResult` names a sound 
 - **How to answer is told once, not printed on every task.** The tap / drag / swap instruction is a first-run tip per board type (`components/coach/tips.ts`; its words are `tip.how.<board>` in the dictionary), drag targets light up while a card hovers over them (`useDragDrop().over`), and when there is a single thing to place a tap on the target is enough (`soleItem`). Prompts must be explicit instructions a child can act on.
 - **First-run tips** (`components/coach/CoachTips.tsx`) — **off unless a parent turned them on** (CR v5.6 §7): the cabinet's «Дозволи й підказки» → «💡 Підказки інтерфейсу» puts `tips:on` (`TIPS_ON`) into the child's `treasures` (`store.setInterfaceTips`; on shows them all again from the first). When on, only those play cannot do without (the first card, how to answer on a board): the tips that merely name a control are off for good (`BUTTON_TIPS_ENABLED` in `components/coach/tips.ts`, Spec v2.6). The help after mistakes is not a tip and always works. One at a time, each spotlighting a control via a `data-tip="…"` anchor and read aloud; it stays until the child closes it and never returns. Seen tips are `tip:<id>` keys in the child's `treasures` (so they sync with no schema change); the parent cabinet can reset them.
 - **Never interrupt a level — but never start one on an empty tank.** Nothing automatic (play time, the daily cap, a rest, the server) ever takes away a level in progress — base rule 9 of `docs/games/implemented/ПРАВИЛА_ІГОР.md`. (The trial game, which had no clock, was switched off on 2026-11-24 — see «The trial game».) A level is in progress from the moment it began playing with time left in the tank (`started` in `GameScreen/useScreenRest.ts`), **not from its first answer** — a tank that ran dry on the first task used to take the game away. A level that opens on an empty gauge (a fresh level after «Наступний рівень!» / «Ще раз», or coming back) goes straight to the rest screen (`outOfTime`, trusted only after the server answered — `screen.synced`); otherwise play would go on for ever. Running out of play time mid-level only takes effect once the level in progress is finished (the server allows `DEPLETION_GRACE_MS` of overrun for that); while the rest screen is up nothing speaks or runs underneath.
-- **Tap-to-Read** (PRD v4.1 §1.1, `core/audio/tapToRead.ts`, mounted as `TapToRead` in `App` on the child's screens only): a tap on any plain text — a heading, a label, a badge, a sum — reads it in its own language with a soft golden ring (`.tap-reading`); **what is read is the SAID form, never the shown one when they differ**: a text made of numbers and signs («Сходинка 3 / 140») carries its spoken twin — the key `<key>Said` («Позаду 2 сходинки з 140») in `data-read` (`ProgressBar`'s `said`) — and the twin is a sentence a person would say (`docs/architecture/voice-ui.md`, «Показане і промовлене»); controls (buttons, links, fields, drop targets, anything with a hand cursor, `data-no-read`) only do their job; `data-read` gives a spoken form. A tap is a finger put down and lifted in place (`pointerdown` → `pointerup`, never `click` — iOS sends no `click` for plain text in a sheet portalled to `body`); what is read is the text under the finger, also a word drawn in an SVG or a text with `pointer-events: none`. A tap cuts whatever is being said — an earlier tap, a task being read out, an intro — except a **firm** phrase: a help or a fact, which is said to its end (`voice.speak(text, onEnd, lang, { firm: true })`; `voice.say(…, 'hint')` is firm by itself; `voice.firm` tells). A new phrase that must not give way to a tap is marked firm.
+- **Tap-to-Read** (PRD v4.1 §1.1, `core/audio/tapToRead.ts`, mounted as `TapToRead` in `App` on the child's screens only): a tap on any plain text — a heading, a label, a badge, a sum — reads it in its own language with a soft golden ring (`.tap-reading`); **what is read is the SAID form, never the shown one when they differ**: a text made of numbers and signs («ще 5 🍎 (12 / 20)») carries its spoken twin — the key `<key>Said` («Ще 5 яблук — і ціль твоя! Уже є 12 з 20.») in `data-read` (`ProgressBar`'s `said`) — and the twin is a sentence a person would say (`docs/architecture/voice-ui.md`, «Показане і промовлене»); controls (buttons, links, fields, drop targets, anything with a hand cursor, `data-no-read`) only do their job; `data-read` gives a spoken form. A tap is a finger put down and lifted in place (`pointerdown` → `pointerup`, never `click` — iOS sends no `click` for plain text in a sheet portalled to `body`); what is read is the text under the finger, also a word drawn in an SVG or a text with `pointer-events: none`. A tap cuts whatever is being said — an earlier tap, a task being read out, an intro — except a **firm** phrase: a help or a fact, which is said to its end (`voice.speak(text, onEnd, lang, { firm: true })`; `voice.say(…, 'hint')` is firm by itself; `voice.firm` tells). A new phrase that must not give way to a tap is marked firm.
 - **Text and voice** (`docs/architecture/voice-ui.md` — two states of a text): text cards and prompts get a tap-to-hear `SpeakButton` (hidden when the parent turns `settings.ttsButtons` off); so does every action with visible text on a child's screen — the shared `Button` adds a small 🔊 by itself where `useChildScreen()` (`core/app/childScreen.ts`, the same test as Tap-to-Read) says it is a child's page and its child is a string (`speak` — other words to read, `speak={false}` — none), and a bare `<button>` with words puts `<SpeakButton>` inside (the bar of «Мій світ»): a tap on 🔊 reads and does not act, a tap on the button acts and does not read; the voice off hides them all and silences Tap-to-Read; games with `hasText` get the one-time tip pointing at them. `TaskInstance.outro` is a short fact spoken and shown after a correct answer — the level waits until it has been read to the end (`session.awaitingOutro` / `outroDone`), never a guessed delay. It is a pool of **exactly three different facts of the task's correct answer and of nothing else** (`string[]`; the owner, 2026-11-21: the flag of Japan tells of Japan — never a general fact of the topic, the category or the game, never another country; `docs/architecture/game-code-implementation/level-design.md` §6); `core/game/content/outro.ts` starts at a random one and rotates so a replay tells a new story; `check:content` rejects empty, repeated or broken texts. The speech engine silences itself when the page is hidden (phone locked, app switched).
 
 
@@ -7231,7 +7382,7 @@ A subject is a `LearningModule` (`core/game/kernel/types.ts`): sub-categories (o
 
 `src/core/game/galaxies.ts` is the Hub's subject list ("galaxies"); a galaxy is live when its `moduleId` points at a registered module, otherwise it renders as "coming soon". The owner can also put a galaxy or a game away, or mark it «soon», for everyone or for some countries — see «What is offered where».
 
-Each `SubCategory` carries the declarative game config from PRD v4.0 §1.2 (`gameId`, `difficulty` 1–3 stars, `publishDate`, `tasksPerLevel`, `mechanics`, `hintDelaySec`, `hasText`, `progression`); `core/game/kernel/gameConfig.ts` converts it to the PRD's wire shape (`toGameConfig`) so the catalog can move to a CMS/DB later. The hub's star filter (`core/app/ui/useHubState`, kept in sessionStorage together with the selected galaxy) sorts and dims — it never hides a game. Both hub filters are deliberately small chips on one row — the language flags on the left, the stars on the right —, and the galaxy picker a slim bar (its sheet keeps its title and ✕ in place and scrolls only the list of galaxies): the first game card should start around mid-screen on a phone. Card status is derived from `publishDate` only (`core/game/engine/publish.ts`): before it → locked «Скоро»; for 60 days after → "NEW" badge.
+Each `SubCategory` carries the declarative game config from PRD v4.0 §1.2 (`gameId`, `difficulty` 1–3 stars, `publishDate`, `tasksPerLevel`, `mechanics`, `hintDelaySec`, `hasText`, `progression`); `core/game/kernel/gameConfig.ts` converts it to the PRD's wire shape (`toGameConfig`) so the catalog can move to a CMS/DB later. The hub shows no difficulty: no star filter and no stars on the cards (the `stars` field left in `core/app/ui/useHubState` is unused). The hub's top — the profile pill (avatar, keys, artifacts, residents), the greeting and the planets on their orbit (`docs/architecture/hub-scene.md`: the pluggable `@pulsar/orbit` configured by `HUB_ORBIT`, the theme's scene from `sceneFor`) — fills the screen; the language filter and the game cards lie in a folding panel over its bottom (`components/hub/AdventuresSheet.tsx`: folded shows the first row and a pull tab, unfolded covers the planets and scrolls; the wheel and a finger pull it). A game card (`components/hub/TaskCard.tsx`) is its name on top and its picture below (`cardArt.ts`, `public/cards/`, made by `scripts/card-art/cut-sheet.mjs`); a tap on the name only reads it, a tap elsewhere reads it and opens the game. Card status is derived from `publishDate` only (`core/game/engine/publish.ts`): before it → locked «Скоро»; for 60 days after → "NEW" badge.
 
 Two words that are easy to confuse:
 
@@ -7255,7 +7406,7 @@ Two kinds of games (`SubCategory.progression`):
 - **`path`** (default) — every next step is harder; the card opens the path modal.
 - **`free`** — content with no difficulty to grow (sorting rubbish, feeding dinosaurs, the 100 random tasks of «Часова Машина» in `games/history/content/timeMachine.ts`). Its card shows how many tasks exist (`LearningModule.taskCount`). No ladder, no step gifts/chests: the card starts play directly, all content is in the pool, unlimited replays. `subSteps()` returns 1 for these.
 
-**The Language galaxy** (`games/language`, Tech Spec v6 §2.1) is one set of five game mechanics (`tasks.ts`) instantiated per `LangPack` — `content/uk.ts` and `content/en.ts` (`content/assoc.ts` holds the word pairs both share) — so the Ukrainian and English versions cannot drift apart; adding a language is adding a pack to `content/` and listing it in `PACKS` in `config.ts`. The step on which each stage of a game begins is `STAGE` in `tasks.ts`; `config.ts` reads it to introduce the stage. Every game has 50 steps, each opening up to 25 new questions (`PER_STEP` / `opened` — fewer where a word list is shorter); a level still asks 5 new + 5 recalled (`recallLevel`), so a replayed level rarely repeats itself. «Абетка» (`Mechanics.LetterGrid`) has no word list at all: its tables are made up by a seeded generator (`alphabetTables`) so that a step always opens the same ones — ten letters with a pale copy in each empty cell → no pale letters → eighteen letters → two swapped letters to find → the whole alphabet, emptier every step. Each pack carries a `flag` and `name`, which become the game's `SubCategory.group`: a galaxy whose games have two or more groups gets a filter in the hub (`GroupFilter`: a chip that opens a sheet of checkboxes, kept per galaxy in `useHubState`) that — unlike the star filter — hides the groups not ticked. Sentences are not written out: `content/uk.ts` builds them with the phrase engine (who × what they do × present / past / future, the verb agreeing in gender). English cards carry `Card.lang: 'en'`: the speaker reads them with an English voice (`speechEngine.speak(text, onEnd, lang)`, `POST /api/tts { lang: 'en' }`), while prompts, hints and facts stay Ukrainian and deliberately contain no English words — the Ukrainian voice would mispronounce them.
+**The Language galaxy** (`games/language`, Tech Spec v6 §2.1) is one set of five game mechanics (`tasks.ts`) instantiated per `LangPack` — `content/uk.ts` and `content/en.ts` (`content/assoc.ts` holds the word pairs both share) — so the Ukrainian and English versions cannot drift apart; adding a language is adding a pack to `content/` and listing it in `PACKS` in `config.ts`. The step on which each stage of a game begins is `STAGE` in `tasks.ts`; `config.ts` reads it to introduce the stage. Every game has 50 steps, each opening up to 25 new questions (`PER_STEP` / `opened` — fewer where a word list is shorter); a level still asks 5 new + 5 recalled (`recallLevel`), so a replayed level rarely repeats itself. «Абетка» (`Mechanics.LetterGrid`) has no word list at all: its tables are made up by a seeded generator (`alphabetTables`) so that a step always opens the same ones — ten letters with a pale copy in each empty cell → no pale letters → eighteen letters → two swapped letters to find → the whole alphabet, emptier every step. Each pack carries a `flag` and `name`, which become the game's `SubCategory.group`: a galaxy whose games have two or more groups gets a filter in the hub (`GroupFilter`: a chip that opens a sheet of checkboxes, kept per galaxy in `useHubState`) that hides the groups not ticked. Sentences are not written out: `content/uk.ts` builds them with the phrase engine (who × what they do × present / past / future, the verb agreeing in gender). English cards carry `Card.lang: 'en'`: the speaker reads them with an English voice (`speechEngine.speak(text, onEnd, lang)`, `POST /api/tts { lang: 'en' }`), while prompts, hints and facts stay Ukrainian and deliberately contain no English words — the Ukrainian voice would mispronounce them.
 
 
 ## 📄 docs/architecture/code-guide/my-world.md
@@ -7356,7 +7507,7 @@ An icon on the home screen (a shortcut or bookmark on a computer) that opens the
 
 > Перенесено з `CLAUDE.md` 2026-11-27 (розділ «Screen time»). Оновлюй тут, не в `CLAUDE.md`.
 
-The server owns the play-time budget (PRD v4.0 §2.2). `components/game/useScreenTime.ts` calls `POST /api/v1/session/start` when a game becomes active, `PUT /api/v1/session/heartbeat` every 30 s, and a final beat with `end: 'pause' | 'depleted'`; parents refill via `POST /api/v1/session/reset`. The rules are pure functions in `ScreenTime.java` (`api/…/core`) (day roll-over in the child's time zone, a >90 s gap between beats counts as a pause, time away from the game gives the session tank back little by little even if it never ran dry — a rest as long as the cooldown returns a whole session, a third of it a third (`refillIfRested`; a gap within the heartbeat window is not a rest, and the daily cap still counts every minute played) —, cooldown, daily cap → rest until local midnight, forced end after a grace period if the client never ends the session). `PUT /api/state` never writes `wk_screen_time`. The store's `screenTime` is only a local mirror that animates the gauge between beats (`applyServerScreenTime`); `core/child/time/screenTime.ts` turns it into the fuel percentage. The child sees a draining row of the theme's `timeToken` — an hourglass or time crystal, never a star (stars mean progress, difficulty and rewards only).
+The server owns the play-time budget (PRD v4.0 §2.2). `components/game/useScreenTime.ts` calls `POST /api/v1/session/start` when a game becomes active, `PUT /api/v1/session/heartbeat` every 30 s, and a final beat with `end: 'pause' | 'depleted'`; parents refill via `POST /api/v1/session/reset`. The rules are pure functions in `ScreenTime.java` (`api/…/core`) (day roll-over in the child's time zone, a >90 s gap between beats counts as a pause, time away from the game gives the session tank back little by little even if it never ran dry — a rest as long as the cooldown returns a whole session, a third of it a third (`refillIfRested`; a gap within the heartbeat window is not a rest, and the daily cap still counts every minute played) —, cooldown, daily cap → rest until local midnight, forced end after a grace period if the client never ends the session). `PUT /api/state` never writes `wk_screen_time`. The store's `screenTime` is only a local mirror that animates the gauge between beats (`applyServerScreenTime`); `core/child/time/screenTime.ts` turns it into the fuel percentage. The child sees one thin glowing bar at the top of every child screen that shortens as time burns (`components/layout/TimeBar.tsx` in `TimeHeader`) — no number, never stars (stars mean progress, difficulty and rewards only).
 
 
 ## 📄 docs/architecture/code-guide/seo.md
@@ -7533,11 +7684,12 @@ The repo itself is an npm-workspaces monorepo plus a Maven project — **three d
 - `packages/` — only what BOTH use; neither project imports from the other:
   - `@pulsar/i18n` — the translation engine (`createTranslator`) and the check both test suites run over their dictionaries (`dictionaryProblems`). It has no texts and no list of languages: each project brings its own.
   - `@pulsar/platform` — what the site and the game agree on: the hosts and ports (`publicUrls`, `portalHost`, `isLocalHost`, `DEV_PORT`), the cookie of a visitor's language (`LANG_COOKIE`), a visitor's source (`sourceOfQuery`), the legal pages and the address to write to (`LEGAL_DOCS`, `legalUrl`, `CONTACT_EMAIL`). The entry is pure; what touches cookies and `localStorage` is `@pulsar/platform/browser`.
+  - `@pulsar/orbit` — the one exception to «both use it»: a pluggable module by the owner's decision (2026-12-07). Things on an orbit seen from the side in perspective, turned by a swipe — `OrbitScene` (React + framer-motion as peer dependencies) and its pure `layout.ts`, configured by the app (`OrbitConfig`: tilt, width, depth, camera). The game plugs it into the hub (`components/hub/scene/GalaxyOrbitScene.tsx`, config `core/app/hub/orbitConfig.ts`); `packages/orbit/README.md`, `docs/architecture/hub-scene.md`.
   - `@pulsar/catalog` — the catalogue of games, **written by the game for the site**: `src/<lang>.json` lists every game written in that language — its card and real tasks from the first, the middle and the last step — and is made by `game/scripts/catalog.mjs` (`npm run catalog` in `game/`). Never edited by hand; `game/tests/catalog.test.mjs` fails when it is stale. See «A page for every game».
 - `pulsar-kids-ui/` (`@pulsar/ui`, a dependency of the site and the game) — the look both wear. `LOGO`/`logoMarkSvg` (`src/icons/icons.ts`) — the one mark of Pulsar Kids, its orbiting star in `src/styles/logo.css`, its files written by `scripts/brand-icons.mjs`; `src/icons/`: the galaxies' drawn planets (`galaxies.ts`: `galaxyIconSvg` on the site, `GalaxyIcon` in the game — never the galaxy's emoji where it has a drawing; exported for the videos to `../wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/brand/galaxies/`), the icons (`brandAssets()` Vite plugin puts `/favicon.svg` and `/apple-touch-icon.png` into each build), the two typefaces as our own files (`fonts.css` — see «Legal») and the colours of the night sky (`src/styles/night-sky.css`: `--pulsar-ink`, `--pulsar-accent`, `--pulsar-sky-1`, … — used by the site, the game's login pages and the Solar System; the same values for code are `PULSAR` in `@pulsar/ui/colors`, and `tests/colors.test.ts` keeps the two equal). The admin panel's line icons are `@pulsar/ui/admin-icons`. A screen's own styles and the pictures of the tasks stay in `website/` and `game/`.
 - `pulsar-kids-mail-templates/` (`@pulsar/mail-templates`) — the letters' templates: `resend/<name>.<lang>.html`, `resend/templates.json`, `resend/mocks/`. The game depends on it (the admin bundles the mocks through the Vite alias `@mail-templates`); the API and `scripts/resend-templates.mjs` read the folder.
 
-A package is plain TypeScript read from source (`exports` → `./src/*.ts`, no build step); inside a package relative imports carry the `.ts` extension, because Node and the Vite config load them as they are. **Something goes into `packages/` only when both projects really use it** — the site's buttons and the game's components are different things and stay where they are.
+A package is plain TypeScript read from source (`exports` → `./src/*.ts`, no build step); inside a package relative imports carry the `.ts` extension, because Node and the Vite config load them as they are. **Something goes into `packages/` only when both projects really use it** (the one exception — `@pulsar/orbit`, a pluggable module) — the site's buttons and the game's components are different things and stay where they are.
 
 ### Commands
 

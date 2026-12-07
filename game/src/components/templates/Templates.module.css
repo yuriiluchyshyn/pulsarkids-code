@@ -35,9 +35,6 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  font-size: 1rem;
-  background: color-mix(in srgb, var(--ring) 22%, transparent);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   position: relative;
@@ -49,8 +46,10 @@
   font-size: 1.1rem;
 }
 
-.speaking {
+/* Doubled class: wins over the shared disc whatever order the sheets load in. */
+.speak.speaking {
   background: #fde047;
+  color: #4c1d95;
 }
 
 /* The halo of a speaker that is talking: a ring that swells and fades. Drawn

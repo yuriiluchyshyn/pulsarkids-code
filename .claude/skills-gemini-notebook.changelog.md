@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-07 16:10 | `e7357f22456c` | змінено 1: `.claude/skills/card-art/SKILL.md` | — |
+| 2026-12-07 13:17 | `19e1ec4b2ff6` | змінено 1: `.claude/skills/card-art/SKILL.md` | ✓ 2026-12-07 13:20 |
+| 2026-12-07 12:08 | `6c04205624a3` | +1: `.claude/skills/card-art/SKILL.md` | ✓ 2026-12-07 12:12 |
 | 2026-12-07 10:11 | `96c7bb442643` | змінено 1: `.claude/skills/stripe-changes/SKILL.md` | ✓ 2026-12-07 10:14 |
 | 2026-12-05 19:32 | `9686951dfa9b` | змінено 1: `wonderkids-marketing-handoff/.claude/skills/ux-research-analysis/science.md` | ✓ 2026-12-05 19:34 |
 | 2026-12-05 19:31 | `1fb2a458399e` | +1: `wonderkids-marketing-handoff/.claude/skills/ux-research-funnels/SKILL.md`; змінено 2: `.claude/skills/README.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-persona-walk/SKILL.md` | ✓ 2026-12-05 19:34 |
