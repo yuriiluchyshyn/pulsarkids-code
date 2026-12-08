@@ -118,7 +118,7 @@ public class NoticeSteps {
   public void toAll() {
     for (String[] one : new String[][] {{"free", "uk"}, {"paid", "pl"}}) {
       JsonNode letter = world.to(world.ids.get(one[0])).get(0);
-      assertEquals("notice", letter.at("/template/id").asText(), letter.toString());
+      assertEquals("NOTICE-terms-change", letter.at("/template/id").asText(), letter.toString());
       assertEquals(one[1], letter.at("/template/variables/LANG").asText(), letter.toString());
     }
     assertEquals(0, world.to(world.ids.get("off")).size());

@@ -373,6 +373,7 @@ public final class Fields {
   public static final String U = "u";
   public static final String UPDATED_AT = "updatedAt";
   public static final String VERSION = "version";
+  public static final String BUILT_AT = "builtAt";
   public static final String URL = "url";
   public static final String USER = "user";
   public static final String USER_AGENT = "userAgent";
@@ -408,6 +409,7 @@ public final class Fields {
   public static final String PROMO_CODE = "promoCode";
   public static final String AUTH0 = "auth0";
   public static final String BREVO = "brevo";
+  public static final String TIMELINE = "timeline";
   public static final String STRIPE_CUSTOMER_ID = "stripeCustomerId";
   public static final String PERCENT_OFF = "percentOff";
   public static final String STRIPE = "stripe";

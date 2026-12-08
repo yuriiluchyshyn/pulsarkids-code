@@ -1,4 +1,4 @@
-import { brandAssets } from '@pulsar/ui/vite';
+import { brandAssets, versionStamp } from '@pulsar/ui/vite';
 import { DEV_PORT, GAME_BASE, publicUrls } from '@pulsar/platform';
 import react from '@vitejs/plugin-react';
 import { createRequire } from 'node:module';
@@ -25,7 +25,7 @@ export default defineConfig(({ command, mode }) => {
     base: command === 'build' ? GAME_BASE : '/',
     // A font is a file of its own, never text inside the stylesheet: a browser then fetches only the subsets a screen uses.
     build: { assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined) },
-    plugins: [react(), brandAssets(), seo(urls)],
+    plugins: [react(), brandAssets(), versionStamp(root), seo(urls)],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -44,7 +44,10 @@ public enum MailKind implements Wire {
   /** A change of the terms, a price or the privacy policy (`NoticeKind`): a letter of the service, no switch stops it. */
   NOTICE,
   /** A plan bought or changed: what it opens (`PlanWelcomeLetter`); a letter of the service, no switch stops it. */
-  PLAN_WELCOME;
+  PLAN_WELCOME,
+  /** A letter of the information programmes (`InfoProgramme`); they answer to `MailSwitch.OFFERS`. */
+  START_PROGRAM,
+  RETURN_PROGRAM;
 
   @Override
   public String wire() {

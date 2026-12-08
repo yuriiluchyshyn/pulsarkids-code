@@ -13,7 +13,7 @@
 
   <groupId>com.pulsarkids</groupId>
   <artifactId>pulsar-api</artifactId>
-  <version>0.1.0</version>
+  <version>1.1.0</version>
   <packaging>jar</packaging>
   <name>Pulsar Kids API</name>
   <description>The API of Pulsar Kids: one Spring Boot service behind /api, deployed apart from the game and the site</description>
@@ -150,6 +150,14 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <executions>
+          <!-- META-INF/build-info.properties: the version /api/health tells (docs/architecture/versions.md). -->
+          <execution>
+            <goals>
+              <goal>build-info</goal>
+            </goals>
+          </execution>
+        </executions>
         <configuration>
           <excludes>
             <exclude>

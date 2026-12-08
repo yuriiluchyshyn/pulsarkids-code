@@ -15,6 +15,8 @@ import { startShots } from '@/core/app/shots';
 import { installAnalytics } from '@/core/app/analytics';
 import { loadAvailability } from '@/core/app/availability';
 import { markPlatform } from '@/core/app/platform';
+import { API_ROOT } from '@/core/account/api/client';
+import { stampApiInfo } from '@pulsar/platform/browser';
 import { getPortal } from '@/core/app/portal';
 import { listenForQuickAccess } from '@/core/app/quickAccess';
 import '@pulsar/ui/fonts.css';
@@ -26,6 +28,8 @@ import './styles/global.css';
 // What the game runs on — the stylesheets ask before the first paint
 // (`../docs/architecture/game-code-implementation/browser-support.md`).
 markPlatform();
+// What API the game works with, on <html> beside the game's own version (docs/architecture/versions.md).
+void stampApiInfo(API_ROOT);
 
 // Register all learning modules with the micro-kernel before the UI mounts.
 import './games';

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { SCHEDULE, CODE_LEAD_DAYS, STATUS, WORKFLOWS, engagement, shape, stage, keepIds } from './brevo-workflow.mjs';
 
-const templates = { 'engagement-day-zero': 1, 'engagement-day-one': 2, 'engagement-day-three': 3, 'engagement-day-seven': 4, 'engagement-day-fourteen': 5 };
+const templates = { 'ENGAGEMENT-day-zero': 1, 'ENGAGEMENT-day-one': 2, 'ENGAGEMENT-day-three': 3, 'ENGAGEMENT-day-seven': 4, 'ENGAGEMENT-day-fourteen': 5 };
 const lists = Object.fromEntries(SCHEDULE.map(({ day }, i) => [stage(day), { id: 100 + i, name: stage(day) }]));
 const steps = (day) => JSON.parse(shape(engagement(day, templates, lists))).steps;
 const days = (iso) => (iso.startsWith('PT') ? 0 : Number(/^P(\d+)D$/.exec(iso)[1]));

@@ -29,6 +29,9 @@ public final class Mail {
   private static final String TEMPLATE_ID = "templateId";
   private static final String PARAMS = "params";
   private static final String SCHEDULED_AT = "scheduledAt";
+  private static final String TAGS = "tags";
+  /** A template's name starts with its scenario's keyword and a dash (`START_PROGRAM-first-game`). */
+  private static final java.util.regex.Pattern SCENARIO = java.util.regex.Pattern.compile("^([A-Z][A-Z_]*)-");
   /** A template's variable is kept short: what the owner writes goes into one. */
   public static final int MAX_VARIABLE = 2000;
 
@@ -133,11 +136,19 @@ public final class Mail {
     if (id == null) throw new IllegalStateException("mail_no_template: " + template);
     Map<String, Object> mail = Json.map(SENDER, party(from), TO, List.of(party(to)), TEMPLATE_ID, id, PARAMS, variables);
     if (!headers.isEmpty()) mail.put(HEADERS, headers);
+    String scenario = scenarioOf(template);
+    if (scenario != null) mail.put(TAGS, List.of(scenario));
     if (subject != null) mail.put(SUBJECT, subject);
     if (at != null) mail.put(SCHEDULED_AT, at.toString());
     if (replyTo != null && !replyTo.isEmpty()) mail.put(REPLY_TO, party(replyTo));
     if (!attachments.isEmpty()) mail.put(ATTACHMENT, attachments.stream().map((file) -> Json.map(NAME, file.filename(), CONTENT, file.content())).toList());
     return Brevo.sendMail(mail);
+  }
+
+  /** The scenario a template belongs to — the keyword its name starts with, which Brevo shows as the letter's tag — or null. */
+  public static String scenarioOf(String template) {
+    java.util.regex.Matcher m = template == null ? null : SCENARIO.matcher(template);
+    return m != null && m.find() ? m.group(1) : null;
   }
 
   /** A letter Brevo was given to send later is not sent; false — Brevo refused (it went already). */

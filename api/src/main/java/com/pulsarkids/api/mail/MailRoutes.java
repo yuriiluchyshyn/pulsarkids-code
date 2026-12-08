@@ -17,6 +17,8 @@ public final class MailRoutes {
   public static final String ADMIN_MAIL = "/api/admin/mail";
   public static final String ADMIN_MAILINGS = "/api/admin/mailings";
   public static final String ADMIN_ENGAGEMENT = "/api/admin/engagement";
+  /** The information programmes START_PROGRAM / RETURN_PROGRAM (`ProgrammeLetters`). */
+  public static final String ADMIN_PROGRAMMES = "/api/admin/programmes";
   public static final String ADMIN_NOTICES = "/api/admin/notices";
   public static final String ADMIN_INACTIVE = "/api/admin/inactive";
   /** The letters' templates, read from Brevo. */

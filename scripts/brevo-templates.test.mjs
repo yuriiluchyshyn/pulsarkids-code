@@ -4,12 +4,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { local, generated, toBrevo, attributeOf, BREVO_TEMPLATES, AUTOMATED } from './brevo-templates.mjs';
 
-const ENGAGEMENT = ['engagement-day-fourteen', 'engagement-day-one', 'engagement-day-seven', 'engagement-day-three', 'engagement-day-zero'];
+const PROGRAMME_PREFIXES = ['START_PROGRAM-', 'RETURN_PROGRAM-'];
+
+const ENGAGEMENT = ['ENGAGEMENT-day-fourteen', 'ENGAGEMENT-day-one', 'ENGAGEMENT-day-seven', 'ENGAGEMENT-day-three', 'ENGAGEMENT-day-zero'];
 
 test('one template a letter, its three languages inside, no Resend braces', () => {
   const all = local();
   assert.deepEqual(all.map((t) => t.templateName).sort(), [...BREVO_TEMPLATES].sort());
-  assert.deepEqual(BREVO_TEMPLATES.filter((n) => n.startsWith('engagement-')).sort(), ENGAGEMENT);
+  assert.deepEqual(BREVO_TEMPLATES.filter((n) => n.startsWith('ENGAGEMENT-')).sort(), ENGAGEMENT);
   assert.equal(toBrevo('<a href="{{{CABINET_URL}}}">'), '<a href="{{ params.CABINET_URL | safe }}">');
   for (const one of all) {
     assert.ok(!/\{\{\{/.test(one.htmlContent), `${one.templateName} keeps Resend's braces`);
@@ -30,7 +32,7 @@ test('every source is in three languages and uses exactly the variables template
 });
 
 test('a letter of the server reads params and chooses its language by params.LANG', () => {
-  for (const name of ['withdrawal', 'locked-games', 'inactive', 'notice']) {
+  for (const name of ['WITHDRAWAL-receipt', 'LOCKED_GAMES-evening', 'INACTIVE-account-deletion', 'NOTICE-terms-change']) {
     const one = local([name])[0];
     assert.ok(!/contact\./.test(one.htmlContent), name);
     assert.match(one.subject, /^\{% if params\.LANG == "pl" %\}[^{]+\{% elif params\.LANG == "en" %\}[^{]+\{% else %\}[^{]+\{% endif %\}$/, name);
@@ -61,16 +63,16 @@ test('an engagement day: played and new by PLAYED, three languages each', () => 
 });
 
 test('attribute names match EngagementService.attributeOf', () => {
-  assert.equal(attributeOf('engagement-day-zero', 'SUBJECT'), 'E0_SUBJECT');
-  assert.equal(attributeOf('engagement-day-seven-played', 'INTRO'), 'E7_INTRO_P');
-  assert.equal(attributeOf('engagement-day-three-new', 'YEAR_URL'), 'E3_YEAR_URL_N');
-  assert.equal(attributeOf('engagement-day-fourteen-new', 'YEAR_PRICE'), 'E14_YEAR_PRICE');
-  assert.equal(attributeOf('engagement-day-one-played', 'MANAGE_URL'), 'MANAGE_URL');
+  assert.equal(attributeOf('ENGAGEMENT-day-zero', 'SUBJECT'), 'E0_SUBJECT');
+  assert.equal(attributeOf('ENGAGEMENT-day-seven-played', 'INTRO'), 'E7_INTRO_P');
+  assert.equal(attributeOf('ENGAGEMENT-day-three-new', 'YEAR_URL'), 'E3_YEAR_URL_N');
+  assert.equal(attributeOf('ENGAGEMENT-day-fourteen-new', 'YEAR_PRICE'), 'E14_YEAR_PRICE');
+  assert.equal(attributeOf('ENGAGEMENT-day-one-played', 'MANAGE_URL'), 'MANAGE_URL');
 });
 
 test('the engagement automations take a day\'s template each, and the waits are kept on update', async () => {
   const { engagement, keepIds, stage, SCHEDULE } = await import('./brevo-workflow.mjs');
-  const ids = { 'engagement-day-zero': 10, 'engagement-day-one': 11, 'engagement-day-three': 13, 'engagement-day-seven': 17, 'engagement-day-fourteen': 24 };
+  const ids = { 'ENGAGEMENT-day-zero': 10, 'ENGAGEMENT-day-one': 11, 'ENGAGEMENT-day-three': 13, 'ENGAGEMENT-day-seven': 17, 'ENGAGEMENT-day-fourteen': 24 };
   const lists = Object.fromEntries(SCHEDULE.map(({ day }, i) => [stage(day), { id: 50 + i, name: stage(day) }]));
   assert.deepEqual(SCHEDULE.map(({ day }) => engagement(day, ids, lists).steps.find((s) => s.type === 'send_email').send_email.template_id), [10, 11, 13, 17, 24]);
   const b = engagement('1', ids, lists);
@@ -80,7 +82,7 @@ test('the engagement automations take a day\'s template each, and the waits are 
   const kept = keepIds(b, stored);
   assert.equal(kept.triggers[0].id, 5);
   assert.deepEqual(kept.steps.slice(0, 2).map((s) => [s.id, s.next]), [[100, 'letter'], ['letter', 'sent']]);
-  assert.throws(() => engagement('0', {}, lists), /engagement-day-zero/);
+  assert.throws(() => engagement('0', {}, lists), /ENGAGEMENT-day-zero/);
 });
 
 test('the automations of one letter: sent on joining, then the contact leaves the list', async () => {
@@ -88,7 +90,7 @@ test('the automations of one letter: sent on joining, then the contact leaves th
   const singles = WORKFLOWS.filter((w) => !w.exits);
   assert.deepEqual(singles.map((w) => w.name), ['Лист демо', 'Звіт тижня', 'Новий план']);
   const list = { id: 9, name: 'Лист демо' };
-  const demo = singles[0].build({ 'demo-started': 40 }, { 'Лист демо': list });
+  const demo = singles[0].build({ 'DEMO-started': 40 }, { 'Лист демо': list });
   assert.deepEqual(demo.triggers, [{ type: 'added_to_lists', lists: [list] }]);
   assert.deepEqual(demo.steps.map((s) => s.type), ['send_email', 'remove_from_list']);
   assert.equal(demo.steps[0].send_email.template_id, 40);
@@ -98,9 +100,28 @@ test('the automations of one letter: sent on joining, then the contact leaves th
 
 test('every template the API names (mail/model/MailTemplate) is built here, and nothing else', () => {
   const java = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/MailTemplate.java', import.meta.url), 'utf8');
-  const named = [...java.matchAll(/^\s+[A-Z_]+\("([a-z-]+)", /gm)].map((m) => m[1]);
-  assert.deepEqual([...named].sort(), [...BREVO_TEMPLATES].sort());
+  const named = [...java.matchAll(/^\s+[A-Z_]+\("([A-Za-z_-]+)", /gm)].map((m) => m[1]);
+  assert.deepEqual([...named].sort(), BREVO_TEMPLATES.filter((n) => !PROGRAMME_PREFIXES.some((p) => n.startsWith(p))).sort());
   for (const [name, { prefix }] of Object.entries(AUTOMATED)) assert.ok(java.includes(`("${name}", "${prefix}", `), `${name}: prefix ${prefix} as in MailTemplate`);
+});
+
+test('every template starts with the keyword of its scenario: upper case, then a dash; the keyword is its tag in Brevo', () => {
+  for (const name of BREVO_TEMPLATES) assert.match(name, /^[A-Z][A-Z_]*-[a-z0-9-]+$/, name);
+  for (const one of local()) assert.equal(one.tag, one.templateName.split('-')[0], one.templateName);
+});
+
+test('the information programmes: a template a topic, named with the prefix InfoProgramme gives, a letter of the server with its description', () => {
+  const java = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/InfoProgramme.java', import.meta.url), 'utf8');
+  const prefixes = [...java.matchAll(/^\s+[A-Z]+\("([A-Z_]+-)", /gm)].map((m) => m[1]);
+  assert.deepEqual(prefixes.sort(), [...PROGRAMME_PREFIXES].sort());
+  const ours = local().filter((t) => PROGRAMME_PREFIXES.some((p) => t.templateName.startsWith(p)));
+  assert.ok(ours.length >= 40, `${ours.length} letters`);
+  for (const one of ours) {
+    assert.match(one.templateName, /^(START|RETURN)_PROGRAM-[a-z0-9-]+$/);
+    assert.match(one.subject, /^\{% if params\.LANG == "pl" %\}/, one.templateName);
+    assert.ok(one.htmlContent.startsWith(`<!-- ${one.templateName}: `), `${one.templateName}: the description opens the HTML`);
+    assert.match(one.htmlContent, /params\.MANAGE_URL/, one.templateName);
+  }
 });
 
 test('email-templates/brevo/ is built from the sources as they are (node scripts/brevo-templates.mjs --build)', () => {

@@ -26,6 +26,7 @@
 | [`referrals.md`](referrals.md) | «Подарунки друзів»: 3 подарунки на кожній планеті за запрошення іншої родини, перевірка для дорослого, листи, QR, SMS, адмінка запрошень |
 | [`testing.md`](testing.md) | Перевірки: бізнес-специфікації Gherkin (`docs/specs/features`) на двох рівнях — Cucumber (API) і Playwright-BDD (браузер), ArchUnit, PITest, цикл Spec-First |
 | [`backups.md`](backups.md) | Бекапи бази: щоночі GitHub Actions, `pg_dump` по SSH, шифрування паролем власника, приватна папка «Pulsar Kids Backups» на Google Диску, 14 днів; як відновити |
+| [`versions.md`](versions.md) | Версії частин (API, гра, сайт, шаблони листів, інфраструктура): де живуть, як `scripts/version.mjs` визначає major/minor/patch, що робить деплой, де видно в продакшні |
 | [`infrastructure.md`](infrastructure.md) | Terraform для того, що вже є в AWS: `import`, локальний стан поза git, `scripts/terraform.sh` |
 | [`docs-sync.md`](docs-sync.md) | Документи ↔ Google Диск ↔ Gemini: `docs-gemini-notebook.md` і `skills-gemini-notebook.md` (зібрані джерела, частини `_2`…), дзеркало `docs/` на Диску, затверджене в Gemini → `docs/inbox/`; `scripts/docs-notebook.mjs`, `scripts/docs-sync.mjs` |
 | [`account-erasure.md`](account-erasure.md) | Видалення акаунта: сім кроків (Stripe, Auth0, розсилки, база), стан читається наново, майстер в адмінці з повтором і ручними кроками, `eraseAll` для батьків |

@@ -26,7 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { autoName } from './brevo-templates.mjs';
+import { autoName, scenarioOf } from './brevo-templates.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const KEY_FILE = path.join(here, '..', '..', '.secrets', 'brevo.env');
@@ -75,7 +75,7 @@ export function engagement(day, templates, lists) {
   const wait = day === '7' ? `P${CODE_LEAD_DAYS}D` : SCHEDULE[i].wait;
   const steps = [
     { id: 'wait', type: 'time_delay', time_delay: { duration: wait }, next: 'letter' },
-    { id: 'letter', type: 'send_email', send_email: { template_id: need(templates, autoName(day)), tags: ['engagement', `day-${day}`] }, next: 'sent' },
+    { id: 'letter', type: 'send_email', send_email: { template_id: need(templates, autoName(day)), tags: ['ENGAGEMENT', `day-${day}`] }, next: 'sent' },
   ];
   if (day === '3') {
     steps.push(setStatus('sent', status(day, 'sent'), 'until_codes'));
@@ -107,7 +107,7 @@ export function single(workflow, templates, list) {
     reentry: { allowed: true },
     triggers: [{ type: 'added_to_lists', lists: [list] }],
     steps: [
-      { id: 'letter', type: 'send_email', send_email: { template_id: need(templates, workflow.template), tags: [workflow.tag] }, next: 'leave' },
+      { id: 'letter', type: 'send_email', send_email: { template_id: need(templates, workflow.template), tags: [scenarioOf(workflow.template)] }, next: 'leave' },
       { id: 'leave', type: 'remove_from_list', remove_from_list: { lists: [list] }, next: null },
     ],
   };
@@ -117,9 +117,9 @@ export function single(workflow, templates, list) {
 export const WORKFLOWS = [
   ...SCHEDULE.map(({ day }) => ({ name: stage(day), list: stage(day), exits: true, build: (templates, lists) => engagement(day, templates, lists) })),
   ...[
-    { name: 'Лист демо', list: 'Лист демо', template: 'demo-started', tag: 'demo', about: 'Лист «Демо відкрито» одразу, як почали демо.' },
-    { name: 'Звіт тижня', list: 'Звіт тижня', template: 'digest', tag: 'digest', about: 'П’ятничний звіт про дитину, о 18:30 за часом родини.' },
-    { name: 'Новий план', list: 'Новий план', template: 'plan-welcome', tag: 'plan', about: 'Привітання з купленим чи зміненим планом: що він відкриває.' },
+    { name: 'Лист демо', list: 'Лист демо', template: 'DEMO-started', about: 'Лист «Демо відкрито» одразу, як почали демо.' },
+    { name: 'Звіт тижня', list: 'Звіт тижня', template: 'WEEKLY_REPORT-digest', about: 'П’ятничний звіт про дитину, о 18:30 за часом родини.' },
+    { name: 'Новий план', list: 'Новий план', template: 'PLAN_WELCOME-new-plan', about: 'Привітання з купленим чи зміненим планом: що він відкриває.' },
   ].map((w) => ({ ...w, exits: false, build: (templates, lists) => single(w, templates, lists[w.list]) })),
 ];
 

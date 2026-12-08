@@ -70,6 +70,9 @@
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 	@pages path / *.html */ /play /play/* /parents /parents/*
 	header @pages Cache-Control "public, max-age=0, must-revalidate"
+	# What version is live (scripts/version.mjs check): always asked again.
+	@version path /version.json /app/version.json
+	header @version Cache-Control "no-cache"
 }
 
 # Nothing of the developer's copy is offered to search engines.

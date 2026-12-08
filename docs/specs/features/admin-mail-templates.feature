@@ -15,33 +15,33 @@
 
     @api
     Сценарій: Усі шаблони з типом і мовою
-      Припустимо у Brevo лежать шаблони "notice, engagement-day-zero, old-template"
+      Припустимо у Brevo лежать шаблони "NOTICE-terms-change, ENGAGEMENT-day-zero, old-template"
       Коли власник відкриває шаблони
       Тоді він бачить 7 шаблонів
-      І шаблон "notice-pl" має тип "notice" і мову "pl"
-      І шаблон "engagement-day-zero-pl" має тип "engagement-day-zero" і мову "pl"
+      І шаблон "NOTICE-terms-change-pl" має тип "NOTICE-terms-change" і мову "pl"
+      І шаблон "ENGAGEMENT-day-zero-pl" має тип "ENGAGEMENT-day-zero" і мову "pl"
       І шаблон "old-template" має тип "old-template" і не має мови
 
     @api
     Сценарій: Шаблон із темою, HTML і змінними — частина своєї мови
-      Припустимо у Brevo лежать шаблони "notice"
-      Коли власник відкриває шаблон "notice-uk"
+      Припустимо у Brevo лежать шаблони "NOTICE-terms-change"
+      Коли власник відкриває шаблон "NOTICE-terms-change-uk"
       Тоді він бачить тему "Тема", HTML і змінні "INTRO, MANAGE_URL" цього шаблону
 
     @api
     Сценарій: Лист сценарію Brevo читає все з контакту, а видно його змінні як у прикладах
-      Припустимо у Brevo лежать шаблони "digest"
-      Коли власник відкриває шаблон "digest-en"
+      Припустимо у Brevo лежать шаблони "WEEKLY_REPORT-digest"
+      Коли власник відкриває шаблон "WEEKLY_REPORT-digest-en"
       Тоді він бачить тему "{{{SUBJECT}}}", HTML і змінні "INTRO, MANAGE_URL" цього шаблону
 
     @api
     Сценарій: Шаблон сценарію Brevo видно кожним листом і мовою
-      Припустимо у Brevo лежать шаблони "engagement-day-one"
+      Припустимо у Brevo лежать шаблони "ENGAGEMENT-day-one"
       Коли власник відкриває шаблони
       Тоді він бачить 6 шаблонів
-      І шаблон "engagement-day-one-played-pl" має тип "engagement-day-one-played" і мову "pl"
-      І шаблон "engagement-day-one-new-uk" має тип "engagement-day-one-new" і мову "uk"
-      Коли власник відкриває шаблон "engagement-day-one-new-en"
+      І шаблон "ENGAGEMENT-day-one-played-pl" має тип "ENGAGEMENT-day-one-played" і мову "pl"
+      І шаблон "ENGAGEMENT-day-one-new-uk" має тип "ENGAGEMENT-day-one-new" і мову "uk"
+      Коли власник відкриває шаблон "ENGAGEMENT-day-one-new-en"
       Тоді він бачить англійську частину зі змінними "INTRO, BUTTON_URL"
 
     @api
@@ -52,14 +52,14 @@
 
     @api
     Сценарій: Brevo не відповідає
-      Припустимо у Brevo лежать шаблони "digest-uk"
+      Припустимо у Brevo лежать шаблони "WEEKLY_REPORT-digest-uk"
       І Brevo не віддає шаблони
       Коли власник відкриває шаблони
       Тоді відповідь "templates_unreachable"
 
     @api
     Сценарій: Без ключа адмінки шаблонів не видно
-      Припустимо у Brevo лежать шаблони "digest-uk"
+      Припустимо у Brevo лежать шаблони "WEEKLY_REPORT-digest-uk"
       Коли шаблони відкриває хтось без ключа адмінки
       Тоді відповідь "invalid_admin_key"
 
@@ -69,13 +69,13 @@
 
     @ui @wip
     Сценарій: Шаблон відкривається заповненим
-      Припустимо власник відкрив шаблон "engagement-day-seven-played-uk"
+      Припустимо власник відкрив шаблон "ENGAGEMENT-day-seven-played-uk"
       Тоді лист заповнено першим прикладом «Особисті коди, відсотки (Україна, США, Канада)»
       І праворуч панель з полем на кожну змінну шаблону й підказкою, що в ній
 
     @ui @wip
     Сценарій: Власник міняє значення
-      Припустимо власник відкрив шаблон "engagement-day-seven-played-uk"
+      Припустимо власник відкрив шаблон "ENGAGEMENT-day-seven-played-uk"
       Коли він обирає приклад «Під час акції (без кодів)» і змінює NOTE
       Тоді лист одразу показує нове значення
       І «Повернути приклад» повертає значення прикладу

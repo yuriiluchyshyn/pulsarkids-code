@@ -41,7 +41,7 @@ public final class BrevoMailStub {
     long id = 1000;
     // One template a letter, its languages inside; an engagement day's played and new letters share one (scripts/brevo-templates.mjs).
     for (JsonNode one : Json.parse(Files.readString(TEMPLATES))) {
-      String name = one.get("name").asText().replaceFirst("^(engagement-day-[a-z]+)-(played|new)$", "$1");
+      String name = one.get("name").asText().replaceFirst("^(ENGAGEMENT-day-[a-z]+)-(played|new)$", "$1");
       if (!stub.names.containsValue(name)) stub.names.put(++id, name);
     }
     Brevo.forgetTemplates();

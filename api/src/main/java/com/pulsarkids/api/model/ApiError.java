@@ -169,7 +169,9 @@ public enum ApiError {
   TEMPLATES_NOT_CONFIGURED(503, "templates_not_configured"),
   TEMPLATES_UNREACHABLE(502, "templates_unreachable"),
   /** The family's mail switches live in Brevo, and Brevo is off or out of reach (`mail/service/MailSwitches`). */
-  SUBSCRIPTIONS_UNAVAILABLE(503, "subscriptions_unavailable");
+  SUBSCRIPTIONS_UNAVAILABLE(503, "subscriptions_unavailable"),
+  /** An account's timeline of letters reads Brevo, and Brevo is off or out of reach (`mail/service/MailTimelineService`). */
+  MAIL_TIMELINE_UNAVAILABLE(503, "mail_timeline_unavailable");
 
   /** The HTTP status this refusal is answered with. */
   private final int status;

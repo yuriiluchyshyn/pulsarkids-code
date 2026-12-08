@@ -4,9 +4,9 @@
 // What goes to Brevo is first written to email-templates/brevo/ — generated, never edited: <template>.html (the HTML
 // with its three languages inside) and subjects.json; every run builds it anew, and Brevo gets exactly those files.
 // One template a letter in Brevo, its three languages inside, named as the letter (no language in the name):
-//  - a letter of the server (withdrawal, locked-games, inactive, notice): the API sends it with its data, the language
+//  - a letter of the server (WITHDRAWAL-, LOCKED_GAMES-, INACTIVE-, NOTICE-, OWNER_ANSWER-, SITE_LETTER-, START_PROGRAM-, RETURN_PROGRAM-…): the API sends it with its data, the language
 //    is {{ params.LANG }} and {{{NAME}}} becomes {{ params.NAME | safe }} (the API escapes the values itself);
-//  - a letter of Brevo's automations (scripts/brevo-workflow.mjs: engagement-day-*, demo-started, digest, plan-welcome):
+//  - a letter of Brevo's automations (scripts/brevo-workflow.mjs: ENGAGEMENT-day-*, DEMO-started, WEEKLY_REPORT-digest, PLAN_WELCOME-new-plan):
 //    every variable is read from the contact, where the server wrote it (`mail/service/BrevoLetters`,
 //    `EngagementService.forBrevo`), the language is {{ contact.MAIL_LANG }}. An engagement day holds its played and its
 //    new letter (chosen by {{ contact.PLAYED }}: the automation's API has no branches); its attributes are
@@ -15,7 +15,7 @@
 //   node scripts/brevo-templates.mjs --build         — writes email-templates/brevo/ only (no key needed)
 //   node scripts/brevo-templates.mjs                 — builds brevo/, shows what differs from Brevo, changes nothing there
 //   node scripts/brevo-templates.mjs --apply         — creates or updates what differs (active), then reads it back
-//   --only demo-started,digest                       — just these (the default: every template)
+//   --only DEMO-started,WEEKLY_REPORT-digest         — just these (the default: every template)
 //   --prune                                          — lists Brevo's templates no letter uses (the old <name>-<lang>,
 //   --prune --apply                                    auto-…); with --apply deletes them — only on the owner's yes
 // Its last line is «changes: N»; exit 3 — no key. The key: BREVO_API_KEY in the environment or in
@@ -41,9 +41,9 @@ export { LANGS };
  * one attribute: the API keeps each under 2000 characters (`Mail.MAX_VARIABLE`), Brevo takes 10 000.
  */
 export const AUTOMATED = {
-  'demo-started': { prefix: 'DEMO_', subject: false },
-  digest: { prefix: 'WEEK_', subject: true },
-  'plan-welcome': { prefix: 'PLAN_', subject: true },
+  'DEMO-started': { prefix: 'DEMO_', subject: false },
+  'WEEKLY_REPORT-digest': { prefix: 'WEEK_', subject: true },
+  'PLAN_WELCOME-new-plan': { prefix: 'PLAN_', subject: true },
 };
 
 /** The engagement letters Brevo's automation sends: day and variant of each (null — one letter that day). */
@@ -52,7 +52,7 @@ export const DAYS = { zero: '0', one: '1', three: '3', seven: '7', fourteen: '14
 const BY_VARIANT = new Set(['SUBJECT', 'INTRO', 'YEAR_URL', 'MONTH_URL']);
 
 export function engagementOf(name) {
-  const m = /^engagement-day-([a-z]+)(?:-(played|new))?$/.exec(name);
+  const m = /^ENGAGEMENT-day-([a-z]+)(?:-(played|new))?$/.exec(name);
   if (!m || !DAYS[m[1]]) return null;
   return { day: DAYS[m[1]], variant: m[2] === 'played' ? 'P' : m[2] === 'new' ? 'N' : null };
 }
@@ -68,10 +68,14 @@ export function attributeOf(name, variable) {
 /** The name of the template of a letter in Brevo: an engagement day's two letters share one. */
 export const brevoName = (name) => {
   const e = engagementOf(name);
-  return e ? `engagement-day-${Object.keys(DAYS).find((k) => DAYS[k] === e.day)}` : name;
+  return e ? `ENGAGEMENT-day-${Object.keys(DAYS).find((k) => DAYS[k] === e.day)}` : name;
 };
 /** The template of an engagement day (`EngagementService`, scripts/brevo-workflow.mjs). */
-export const autoName = (day) => `engagement-day-${Object.keys(DAYS).find((k) => DAYS[k] === day)}`;
+export const autoName = (day) => `ENGAGEMENT-day-${Object.keys(DAYS).find((k) => DAYS[k] === day)}`;
+
+/** The scenario of a template — the keyword its name starts with (`START_PROGRAM-first-game` → START_PROGRAM): Brevo
+ *  shows it as the template's tag, and every letter sent of it carries it as its tag too (`core/Mail`, brevo-workflow.mjs). */
+export const scenarioOf = (name) => /^([A-Z][A-Z_]*)-/.exec(name)?.[1] ?? null;
 
 /** Resend's triple braces → Brevo's parameters, put in as they are (the API escapes them). */
 export const toBrevo = (html) => html.replace(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g, '{{ params.$1 | safe }}');
@@ -127,17 +131,20 @@ export function local(only = SOURCES.map((t) => t.name)) {
       const { prefix, subject } = AUTOMATED[t.name];
       out.push({ templateName: t.name, subject: subject ? `{{ contact.${prefix}SUBJECT }}` : subjects(t, CONTACT_LANG), htmlContent: languages(t, CONTACT_LANG, automatedFill(t)) });
     } else {
-      out.push({ templateName: t.name, subject: subjects(t, PARAMS_LANG), htmlContent: languages(t, PARAMS_LANG, toBrevo) });
+      const note = t.description ? `<!-- ${t.name}: ${t.description.replace(/--/g, '—')} -->\n` : '';
+      out.push({ templateName: t.name, subject: subjects(t, PARAMS_LANG), htmlContent: note + languages(t, PARAMS_LANG, toBrevo) });
     }
   }
   for (const letters of days.values()) out.push(day(letters));
-  return out;
+  return out.map((t) => ({ ...t, tag: scenarioOf(t.templateName) }));
 }
 
 /** The generated folder: each template as Brevo gets it. */
 export const GENERATED = path.join(SOURCE, 'brevo');
 const SUBJECTS = 'subjects.json';
-const NOTE = '# Generated — never edit\n\nEach letter exactly as Brevo gets it: `<template>.html` (its three languages inside) and `subjects.json`.\nBuilt by `node scripts/brevo-templates.mjs --build` (deploy.sh runs it) from `../<lang>/<name>.html` and `../templates.json`.\n';
+/** The tag of each template in Brevo: its scenario's keyword (`scenarioOf`). */
+const TAGS = 'tags.json';
+const NOTE = '# Generated — never edit\n\nEach letter exactly as Brevo gets it: `<template>.html` (its three languages inside), `subjects.json` and `tags.json` (each template’s scenario, Brevo’s tag).\nBuilt by `node scripts/brevo-templates.mjs --build` (deploy.sh runs it) from `../<lang>/<name>.html` and `../templates.json`.\n';
 
 /** Writes email-templates/brevo/ from the sources: returns how many files changed. */
 export function build() {
@@ -145,6 +152,7 @@ export function build() {
   const all = local();
   const want = new Map(all.map((t) => [`${t.templateName}.html`, t.htmlContent]));
   want.set(SUBJECTS, JSON.stringify(Object.fromEntries(all.map((t) => [t.templateName, t.subject]).sort()), null, 2) + '\n');
+  want.set(TAGS, JSON.stringify(Object.fromEntries(all.filter((t) => t.tag).map((t) => [t.templateName, t.tag]).sort()), null, 2) + '\n');
   want.set('README.md', NOTE);
   let changed = 0;
   for (const file of fs.readdirSync(GENERATED)) if (!want.has(file)) { fs.unlinkSync(path.join(GENERATED, file)); changed++; }
@@ -160,9 +168,11 @@ export function build() {
 /** The templates as the generated folder holds them: what is carried over to Brevo. */
 export function generated(only) {
   const subjects = JSON.parse(fs.readFileSync(path.join(GENERATED, SUBJECTS), 'utf8'));
+  const tagsFile = path.join(GENERATED, TAGS);
+  const tags = fs.existsSync(tagsFile) ? JSON.parse(fs.readFileSync(tagsFile, 'utf8')) : {};
   return Object.keys(subjects)
     .filter((name) => !only || only.some((o) => o === name || brevoName(o) === name))
-    .map((name) => ({ templateName: name, subject: subjects[name], htmlContent: fs.readFileSync(path.join(GENERATED, `${name}.html`), 'utf8') }));
+    .map((name) => ({ templateName: name, subject: subjects[name], htmlContent: fs.readFileSync(path.join(GENERATED, `${name}.html`), 'utf8'), ...(tags[name] ? { tag: tags[name] } : {}) }));
 }
 
 /** The names of every template the letters use in Brevo. */
@@ -176,6 +186,7 @@ export function differences(ours, remote) {
   if ((remote.subject ?? '') !== ours.subject) out.push('subject');
   if (lines(remote.htmlContent) !== lines(ours.htmlContent)) out.push('html');
   if (!remote.isActive) out.push('inactive');
+  if (ours.tag && (remote.tag ?? '') !== ours.tag) out.push('tag');
   return out;
 }
 
@@ -245,7 +256,7 @@ async function main() {
     changes++;
     console.log(`${theirs ? '~' : '+'} ${ours.templateName}: ${diff.join(', ')}`);
     if (!apply) continue;
-    const body = { templateName: ours.templateName, subject: ours.subject, htmlContent: ours.htmlContent, sender: SENDER, replyTo: SENDER.email, isActive: true };
+    const body = { templateName: ours.templateName, subject: ours.subject, htmlContent: ours.htmlContent, sender: SENDER, replyTo: SENDER.email, isActive: true, ...(ours.tag ? { tag: ours.tag } : {}) };
     if (theirs) await call(apiKey, 'PUT', `/smtp/templates/${theirs.id}`, body);
     else await call(apiKey, 'POST', '/smtp/templates', body);
   }

@@ -76,6 +76,11 @@ public final class MailLinks {
     return demo(parentId) + "&" + com.pulsarkids.api.model.Fields.NEXT + "=" + com.pulsarkids.api.model.PlanTier.FAMILY.wire();
   }
 
+  /** The way to the game from a letter of an information programme (`InfoProgramme`): the cabinet, where the children are. */
+  public static String programme(com.pulsarkids.api.mail.model.InfoProgramme programme, String topic) {
+    return cabinet() + "?utm_source=email&utm_medium=" + programme.getKind().wire() + "&utm_campaign=" + q(topic);
+  }
+
   /** The cabinet itself. */
   public static String cabinet() {
     return parents() + "/parent";

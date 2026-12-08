@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-08 15:18 | `790f6f065c6b` | змінено 2: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-08 15:19 |
 | 2026-12-08 11:03 | `96d6bb3465c9` | змінено 1: `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-08 11:06 |
 | 2026-12-08 10:29 | `3cbeba4e4e18` | змінено 3: `.claude/skills/add-language/SKILL.md`, `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-08 10:32 |
 | 2026-12-08 09:08 | `6e58ff32a060` | змінено 2: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-08 09:12 |

@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `8ecdcf2fbd08` · Оновлено: 2026-12-08 11:29 UTC.
+- Версія вмісту: `60d8b9495e2f` · Оновлено: 2026-12-08 15:18 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,7 +33,7 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 28 · ч. 1
+### 4. Архітектура: технічні рішення — 29 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
@@ -62,6 +62,7 @@
 - `docs/architecture/speech-reading.md` — **Читання вголос: мікрофон, розпізнавання, оцінка**: Як гра слухає дитину («Читайко», Game Spec & Speech Architecture v1.0). Опис гри — docs/games/implemented/читайко/.
 - `docs/architecture/testing.md` — **Перевірки: бізнес-специфікації, архітектура, мутації**: Навіщо: вимоги бізнесу мають перевірятися не тестами, які той самий агент дописав під власний код, а окремим документом, який власник погодив…
 - `docs/architecture/timeline.md` — **Часова лінія — дошка UICHRONOSEQUENCE**: Усе, де дитина розставляє речі по порядку — епохи, винаходи, місяці й пори року, ріст рослини, планети від Сонця чи за розміром, слова в реченні, —…
+- `docs/architecture/versions.md` — **Версії**: Кожна частина, що йде в продакшн, має свою семантичну версію major.minor.patch. Деплой (scripts/deploy.sh) підіймає її сам, скрипт…
 - `docs/architecture/voice-ui.md` — **Озвучення інтерфейсу: два стани тексту**: Стандарт для всього дитячого інтерфейсу (play.; хаб, гра, «Мій світ», сховище). На сторінках дорослих (кабінет, адмінка, входи, /parent/mail) його…
 
 ### 5. Архітектура: API — код — 2 · ч. 1
@@ -156,12 +157,13 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 30 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 32 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
 - `docs/specs/features/admin-gift.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/admin-mail-templates.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/admin-mail-timeline.feature` — **language: uk**: Як власник
 - `docs/specs/features/admin-mailings.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/brevo-letters.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/child-pin.feature` — **language: uk**: Як батьки
@@ -172,6 +174,7 @@
 - `docs/specs/features/four-plans.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/funnel-events.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/inactive-accounts.feature` — **language: uk**: Як власник
+- `docs/specs/features/info-programmes.feature` — **language: uk**: Як батьки
 - `docs/specs/features/legal-notices.feature` — **language: uk**: Як власник
 - `docs/specs/features/locked-games.feature` — **language: uk**: Як батьки
 - `docs/specs/features/mail-subscriptions-brevo.feature` — **language: uk**: Як власник Pulsar Kids
@@ -189,7 +192,7 @@
 - `docs/specs/features/weekly-digest.feature` — **language: uk**: Як батьки
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
-### 11. Тест-кейси — 39 · ч. 3
+### 11. Тест-кейси — 40 · ч. 3
 
 - `docs/test-cases/README.md` — **Тест-кейси Pulsar Kids**: Сценарії перевірки поведінки застосунку в Markdown. Зараз їх проходять вручну; з 2026-11-23 вони лежать у docs/test-cases/ разом з усією…
 - `docs/test-cases/api/state.md` — **Збереження стану й одна гра дитини за раз**: Область: api
@@ -207,6 +210,7 @@
 - `docs/test-cases/parents/cabinet.md` — **Кабінет батьків — вигляд і секції**: Область: parents
 - `docs/test-cases/parents/engagement-letters.md` — **Програма залучення й особистий код**: Область: parents
 - `docs/test-cases/parents/funnel-events.md` — **Події воронки продажів у GA4 і Meta**: Область: parents
+- `docs/test-cases/parents/info-programmes.md` — **Інформаційні програми STARTPROGRAM і RETURNPROGRAM**: Область: parents
 - `docs/test-cases/parents/login-language.md` — **Мова входу і листів Auth0**: Область: parents
 - `docs/test-cases/parents/mail.md` — **Розсилка — щотижневий дайджест і підписки**: Область: parents
 - `docs/test-cases/parents/parent-login.md` — **Вхід батьків через Auth0: непідтверджена пошта**: Код: game/src/pages/auth/Auth0Login.tsx (freshVisit, WAITINGKEY, WAITINGMS)
@@ -2510,6 +2514,39 @@
   - Крок 2: `subscription_cancelled` з `plan`, `period` і `reason`, якщо батьки її назвали.
   - Засновник, код `FREE-…` чи «2 місяці» власника — жодної з цих подій.
 - **Автоматизація:** `AnalyticsTest`, `MetaConversionsTest` (що саме йде в Google і Meta); рішення «рахувати чи ні» — немає (пісочниця не шле livemode)
+
+
+## 📄 docs/test-cases/parents/info-programmes.md
+
+### Інформаційні програми START_PROGRAM і RETURN_PROGRAM
+
+Область: parents
+Код: `api/…/mail/core/Programmes.java`, `mail/model/InfoProgramme.java`, `mail/service/ProgrammeLetters.java`, `asyncjobs/MailJobs.programmes`, `game/src/pages/admin/ProgrammesSwitch.tsx`, `scripts/programme-templates.mjs`, `pulsar-kids-mail-templates/programmes/`
+Опис: `docs/architecture/emails.md` («Інформаційні програми»), `docs/specs/features/info-programmes.feature` (сценарії `@api` виконуються самі)
+
+#### TC-PROG-001 — вимикач в адмінці
+
+- **Пріоритет:** P1
+- **Тип:** manual
+- **Кроки:** адмінка → «Налаштування» → «Інформаційні програми»: подивитися число листів у Brevo; увімкнути, вимкнути.
+- **Очікування:** START_PROGRAM 17, RETURN_PROGRAM 30 (після деплою шаблонів); перемикання питає підтвердження й зберігається; Brevo недоступний — «—» замість чисел, вимикач працює.
+
+#### TC-PROG-002 — лист START_PROGRAM приходить і не повторюється
+
+- **Пріоритет:** P1
+- **Тип:** manual (prod, тестовий акаунт)
+- **Кроки:**
+  1. Тестовий акаунт, діти не грали; у Brevo в контакті поставити `START_PROGRAM_AT` на 4 дні тому (або чекати 3 дні після реєстрації); програми ввімкнено.
+  2. Дочекатися вечора 17:00–21:00 за часом акаунта.
+  3. Відкрити контакт у Brevo.
+- **Очікування:** прийшов один лист `START_PROGRAM-…` мовою кабінету, кнопка веде в кабінет з `utm_medium=start_program`; у контакті тема додалася до `START_PROGRAM_SENT`, `START_PROGRAM_AT` — час листа; наступного вечора листа немає.
+
+#### TC-PROG-003 — вигляд у поштовиках
+
+- **Пріоритет:** P2
+- **Тип:** manual
+- **Кроки:** надіслати собі по одному листу кожної програми (з картинкою й без) у Gmail (веб і телефон), Apple Mail, Outlook.
+- **Очікування:** шапка зі знаком, тези з іконками, картинка гри по центру, одна золота кнопка, підвал із «Керувати листами або відписатися»; прехедер видно в списку листів, а в самому листі — ні.
 
 
 ## 📄 docs/test-cases/parents/login-language.md

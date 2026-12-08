@@ -270,3 +270,80 @@
   font-size: 0.9rem;
   resize: vertical;
 }
+
+/* «Сценарії»: a card a scenario, two in a row on a wide screen. */
+.scenarios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scenario {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.scenario header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.scenario h3,
+.scenario p {
+  margin: 0;
+}
+
+.scenario h3 {
+  font-size: 1rem;
+}
+
+.scenario dl {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.scenario dt {
+  color: var(--soft);
+}
+
+.scenario dd {
+  margin: 0;
+}
+
+.scenarioKey {
+  font-weight: 700;
+}
+
+.scenarioBy {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.scenarioTemplates {
+  margin: 6px 0;
+  padding-left: 18px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 800px) {
+  .scenarios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scenario dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

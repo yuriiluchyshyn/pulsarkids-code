@@ -53,12 +53,12 @@ public class MailTemplatesSteps {
   private Map<String, Object> template(String name) {
     boolean server = SERVER.contains(name);
     boolean plain = name.equals(PLAIN);
-    String prefix = name.equals("digest") ? "WEEK_" : "E0_";
+    String prefix = name.equals("WEEKLY_REPORT-digest") ? "WEEK_" : "E0_";
     String subject = plain ? "Стара тема" : server ? byLang("params.LANG", SUBJECTS::get) : "{{ contact." + prefix + "SUBJECT }}";
     Map<String, Object> one = Json.map("id", (long) aliases.indexOf(name) + 1, "name", name, "subject", subject, "isActive", true,
         "modifiedAt", "2026-12-01T10:00:00.000Z");
     String html = plain ? "<p>{{ params.INTRO | safe }}</p>"
-        : name.startsWith("engagement-day-one") ? AUTO_HTML
+        : name.startsWith("ENGAGEMENT-day-one") ? AUTO_HTML
         : server ? byLang("params.LANG", (lang) -> "<p>" + lang.toUpperCase() + " {{ params.INTRO | safe }}</p><a href=\"{{ params.MANAGE_URL | safe }}\">x</a>")
         : byLang("contact.MAIL_LANG", (lang) -> "<p>" + lang.toUpperCase() + " {{ contact." + prefix + "INTRO | safe }}</p><a href=\"{{ contact.MANAGE_URL | safe }}\">x</a>");
     one.put("htmlContent", html);
@@ -66,7 +66,7 @@ public class MailTemplatesSteps {
   }
 
   /** The letters the server sends (their language by `params.LANG`); `old-template` — one of before, of one language. */
-  private static final List<String> SERVER = List.of("withdrawal", "locked-games", "inactive", "notice");
+  private static final List<String> SERVER = List.of("WITHDRAWAL-receipt", "LOCKED_GAMES-evening", "INACTIVE-account-deletion", "NOTICE-terms-change");
   private static final String PLAIN = "old-template";
   private static final Map<String, String> SUBJECTS = Map.of("pl", "Temat", "en", "Subject", "uk", "Тема");
 

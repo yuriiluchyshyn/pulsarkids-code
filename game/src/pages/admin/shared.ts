@@ -6,6 +6,7 @@ const ERRORS: Record<string, string> = {
   invalid_admin_key: 'Невірний ключ адміністратора.',
   admin_not_configured: 'На сервері не задано ADMIN_KEY (мінімум 8 символів).',
   network_error: 'Немає зв’язку із сервером.',
+  mail_timeline_unavailable: 'Brevo не відповідає — листи не прочитано.',
   invalid_voice: 'Назва голосу має вигляд uk-UA-Wavenet-A.',
   invalid_key: 'Вкажи API-ключ (до 200 символів).',
   key_not_found: 'Цей ключ уже видалено.',

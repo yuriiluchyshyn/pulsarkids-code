@@ -378,7 +378,7 @@ public class EngagementSteps {
   @Then("у контакті родини {string} є посилання керування листами")
   public void manageLink(String email) throws Exception {
     assertTrue(String.valueOf(contact(email).attributes().get("MANAGE_URL")).contains("/parent/mail?t="), contact(email).attributes().toString());
-    assertTrue(java.nio.file.Files.readString(TEMPLATES.resolve("uk/engagement-day-zero.html")).contains("MANAGE_URL"));
+    assertTrue(java.nio.file.Files.readString(TEMPLATES.resolve("uk/ENGAGEMENT-day-zero.html")).contains("MANAGE_URL"));
   }
 
   private static final java.util.regex.Pattern WAIT = java.util.regex.Pattern.compile("\\{ day: '(\\d+)', wait: '([A-Z0-9]+)' }");
@@ -414,15 +414,15 @@ public class EngagementSteps {
   public void templatesAre() throws Exception {
     List<String> wanted = new ArrayList<>(List.of("zero"));
     for (String day : List.of("one", "three", "seven", "fourteen")) for (String wording : List.of("new", "played")) wanted.add(day + "-" + wording);
-    List<String> names = wanted.stream().map((name) -> "engagement-day-" + name + ".html").sorted().toList();
+    List<String> names = wanted.stream().map((name) -> "ENGAGEMENT-day-" + name + ".html").sorted().toList();
     for (Lang lang : Lang.values()) {
       try (var files = java.nio.file.Files.list(TEMPLATES.resolve(lang.wire()))) {
-        assertEquals(names, files.map((f) -> f.getFileName().toString()).filter((f) -> f.startsWith("engagement")).sorted().toList(), lang.wire());
+        assertEquals(names, files.map((f) -> f.getFileName().toString()).filter((f) -> f.startsWith("ENGAGEMENT-")).sorted().toList(), lang.wire());
       }
     }
   }
 
-  /** Every word the letters can say: their texts and the fixed words of their templates (pulsar-kids-mail-templates/email-templates/<lang>/engagement-day-*). */
+  /** Every word the letters can say: their texts and the fixed words of their templates (pulsar-kids-mail-templates/email-templates/<lang>/ENGAGEMENT-day-*). */
   private List<String> words() {
     List<String> out = new ArrayList<>();
     for (MailText text : MailText.values()) {
@@ -431,7 +431,7 @@ public class EngagementSteps {
     }
     for (Lang lang : Lang.values()) {
       try (var files = java.nio.file.Files.list(TEMPLATES.resolve(lang.wire()))) {
-        for (var file : files.filter((f) -> f.getFileName().toString().startsWith("engagement-day-")).toList()) {
+        for (var file : files.filter((f) -> f.getFileName().toString().startsWith("ENGAGEMENT-day-")).toList()) {
           out.add(java.nio.file.Files.readString(file).replaceAll("<[^>]+>", " ").toLowerCase());
         }
       } catch (java.io.IOException err) {

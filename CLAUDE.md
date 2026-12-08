@@ -86,6 +86,7 @@ All in `docs/architecture/code-guide/`:
 | Rules of particular games and boards (Art mixer, compare, balance, shop, maze, geometry, map, planets, arithmetic, clock, word search) | `game-rules.md` |
 | Content rules — full text with examples | `content-rules.md` |
 | Conventions — full text | `conventions.md` |
+| Versions of the parts, raised by the deploy (`scripts/version.mjs`) | `../versions.md` |
 
 Other technical docs: `docs/architecture/README.md`.
 

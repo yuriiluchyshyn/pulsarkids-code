@@ -555,7 +555,7 @@ public class CancelSteps {
   @Then("родині {string} надіслано лист-підтвердження відмови з датою й часом")
   public void receiptSent(String email) {
     JsonNode letter = letters.stream().filter((l) -> l.path("to").path(0).asText().equals(email)).findFirst().orElseThrow(() -> new AssertionError("no receipt was sent to " + email));
-    assertEquals("withdrawal", letter.path("template").path("id").asText(), "the Brevo template of the receipt: " + letter);
+    assertEquals("WITHDRAWAL-receipt", letter.path("template").path("id").asText(), "the Brevo template of the receipt: " + letter);
     JsonNode vars = letter.path("template").path("variables");
     assertEquals(email, vars.path("USER_EMAIL").asText());
     assertTrue(vars.path("RECEIVED_AT").asText().contains("UTC"), "the date and the time it was received");

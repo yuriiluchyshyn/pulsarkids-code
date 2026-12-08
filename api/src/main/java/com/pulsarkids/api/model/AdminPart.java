@@ -13,7 +13,9 @@ public enum AdminPart implements Wire {
   LINKS("links"),
   AVAILABILITY("availability"),
   /** Where an account is in Auth0's and Stripe's dashboards: `?part=consoles&id=<parentId>`. */
-  CONSOLES("consoles");
+  CONSOLES("consoles"),
+  /** An account's letters on one line of time — sent, failed, planned — and its mailings: `?part=mail-timeline&id=<parentId>`. */
+  MAIL_TIMELINE("mail-timeline");
 
   private final String wire;
 }

@@ -32,7 +32,23 @@ public enum BrevoAttribute {
   /** Where the family is in the engagement letters (`EngagementStatus`: day_3_sent, day_7_no_code…); empty — not begun. */
   ENGAGEMENT_LETTER_STATUS(Brevo.AttributeType.TEXT),
   /** How many times in a row the personal codes of the coming letter could not be made (`EngagementService.CODE_RETRIES`); 0 — made. */
-  ENGAGEMENT_CODE_TRIES(Brevo.AttributeType.FLOAT);
+  ENGAGEMENT_CODE_TRIES(Brevo.AttributeType.FLOAT),
+  /** On how many days its children played, as the information programmes counted them (`ProgrammeLetters`). */
+  PLAY_DAYS(Brevo.AttributeType.FLOAT),
+  /** The last of those days, yyyy-MM-dd where the family is. */
+  PLAY_LAST_DAY(Brevo.AttributeType.TEXT),
+  /** The topics of `InfoProgramme.START` the family got, comma-separated. */
+  START_PROGRAM_SENT(Brevo.AttributeType.TEXT),
+  /** When its last letter went (an instant, ISO-8601). */
+  START_PROGRAM_AT(Brevo.AttributeType.TEXT),
+  /** The topics of `InfoProgramme.RETURN` the family got, comma-separated. */
+  RETURN_PROGRAM_SENT(Brevo.AttributeType.TEXT),
+  /** When its last letter went (an instant, ISO-8601). */
+  RETURN_PROGRAM_AT(Brevo.AttributeType.TEXT),
+  /** When the family last switched its mailings on or off (an instant, ISO-8601) — a mark on the admin's timeline of letters. */
+  SUBSCRIPTIONS_CHANGED_AT(Brevo.AttributeType.TEXT),
+  /** What that change was: `news:off, digest:on`. */
+  SUBSCRIPTIONS_CHANGE(Brevo.AttributeType.TEXT);
 
   private final Brevo.AttributeType type;
 }

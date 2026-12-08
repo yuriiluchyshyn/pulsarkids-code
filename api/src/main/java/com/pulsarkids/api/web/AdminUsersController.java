@@ -29,6 +29,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.pulsarkids.api.mail.service.MailTimelineService;
+import com.pulsarkids.api.mail.timeline.MailTimeline;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -65,6 +67,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   POST   ?part=links     { name, mode, code?, note? }   a new link
  *   PUT    ?part=links     { id, name, note? }             rename one
  *   DELETE ?part=links&id=…                                its visits stay
+ *   GET    ?part=mail-timeline&id=…             → { timeline }   the account's letters: sent, failed, planned, its mailings (503 mail_timeline_unavailable)
  *   GET    ?part=availability                    → { availability }   what is offered where
  *   PUT    ?part=availability  { availability }  → { availability, siteBuild }   as it was kept (cleaned); siteBuild — was the public site ordered built anew (`SiteBuildState`)
  *
@@ -84,6 +87,7 @@ public class AdminUsersController extends ApiController {
   private final AccountErasureService erasure;
   private final BillingService billing;
   private final SiteBuildService siteBuild;
+  private final MailTimelineService mailTimeline;
 
   private ResponseEntity<Object> notAllowed(RequestMethod... allowed) {
     String allow = Arrays.stream(allowed).map(Enum::name).collect(Collectors.joining(", "));
@@ -115,6 +119,7 @@ public class AdminUsersController extends ApiController {
         case LINKS -> links(method, body, rawId, rawDays);
         case AVAILABILITY -> availability(method, body);
         case CONSOLES -> method == RequestMethod.GET ? consoles(whole(rawId)) : notAllowed(RequestMethod.GET);
+        case MAIL_TIMELINE -> method == RequestMethod.GET ? mailTimeline(whole(rawId)) : notAllowed(RequestMethod.GET);
       };
     }
 
@@ -302,6 +307,17 @@ public class AdminUsersController extends ApiController {
       log.error("[admin] Auth0 users of account {} not read: {}", parentId, err.getMessage());
     }
     return ok(Fields.AUTH0, auth0, Fields.STRIPE, subscriptions.stripeDashboardPage(parentId), Fields.BREVO, Brevo.contactPage(email));
+  }
+
+  /** The account's letters on one line of time and its mailings (`mail/service/MailTimelineService`); 503 when Brevo cannot be read. */
+  private ResponseEntity<Object> mailTimeline(Integer parentId) {
+    if (parentId == null) return refuse(ApiError.INVALID_ID);
+    try {
+      MailTimeline timeline = mailTimeline.of(parentId, java.time.Instant.now());
+      return timeline == null ? refuse(ApiError.ACCOUNT_NOT_FOUND) : ok(Fields.TIMELINE, timeline);
+    } catch (MailTimelineService.Unavailable err) {
+      return refuse(ApiError.MAIL_TIMELINE_UNAVAILABLE);
+    }
   }
 
   private ResponseEntity<Object> availability(RequestMethod method, JsonNode body) {

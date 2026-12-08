@@ -100,5 +100,8 @@ public final class MailFields {
   public static final String ANSWERED = "answered";
   public static final String CODES = "codes";
   public static final String EU_DISCOUNTS = "euDiscounts";
+  /** How many topics each information programme has in Brevo now; null — Brevo out of reach. */
+  public static final String START_TOPICS = "startTopics";
+  public static final String RETURN_TOPICS = "returnTopics";
   public static final String PUBLISHED_AT = "publishedAt";
 }

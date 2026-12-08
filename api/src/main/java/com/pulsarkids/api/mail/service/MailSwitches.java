@@ -2,6 +2,7 @@ package com.pulsarkids.api.mail.service;
 
 import com.pulsarkids.api.core.Brevo;
 import com.pulsarkids.api.data.entity.Parent;
+import com.pulsarkids.api.mail.model.BrevoAttribute;
 import com.pulsarkids.api.mail.model.BrevoList;
 import com.pulsarkids.api.mail.model.MailSwitch;
 import java.time.Duration;
@@ -100,6 +101,23 @@ public class MailSwitches implements com.pulsarkids.api.service.DigestWanted {
       throw unavailable(err.getMessage());
     }
     learned(parent.getEmail(), all);
+    marked(parent.getEmail(), changes);
+  }
+
+  private static final String ON = "on";
+  private static final String OFF = "off";
+  private static final String JOIN = ", ";
+
+  /** Writes on the contact when and what changed: the mark «Змінила підписки» of the admin's timeline of letters. */
+  private static void marked(String email, Map<MailSwitch, Boolean> changes) {
+    String what = changes.entrySet().stream().map((one) -> one.getKey().name().toLowerCase(Locale.ROOT) + ':' + (one.getValue() ? ON : OFF))
+        .collect(java.util.stream.Collectors.joining(JOIN));
+    try {
+      Brevo.saveContact(email, Map.of(BrevoAttribute.SUBSCRIPTIONS_CHANGED_AT.name(), Instant.now().toString(), BrevoAttribute.SUBSCRIPTIONS_CHANGE.name(), what), List.of(), List.of());
+    } catch (RuntimeException err) {
+      // The change itself is in Brevo; only its mark on the timeline is missing.
+      log.warn("[mail] the change of mailings is not marked on the contact: {}", err.getMessage());
+    }
   }
 
   public void set(Parent parent, MailSwitch kind, boolean on) {

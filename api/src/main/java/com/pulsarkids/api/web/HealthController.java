@@ -20,6 +20,8 @@ import com.pulsarkids.api.service.VisitService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,7 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
  * of arrivals into the trial game. Open to any origin. The public site has its
  * own addresses (`website/`, `/api/site/*`) and does not ask here.
  *
- *   GET  /api/health  → { ok, country, availability, features: { paid, siteTheme, ticker: { enabled, discountPercent, autoDiscountPercent } } }
+ *   GET  /api/health  → { ok, version, country, availability, features: { paid, siteTheme, ticker: { enabled, discountPercent, autoDiscountPercent } } }
  *   POST /api/health  { link?, mode, via?, lang?, referrer?, game? }  an arrival into the trial game
  *                     → { ok, demoMinutes, visit?, token? }   (`mode: site` is the site's: not counted here)
  *   PUT  /api/health  { visit, token, event }                  how that trial game ended
@@ -54,6 +56,7 @@ public class HealthController extends ApiController {
   private final BillingService billing;
   private final VisitService visits;
   private final SchemaService schema;
+  private final ObjectProvider<BuildProperties> build;
 
   private static ResponseEntity<Object> fresh(Object... pairs) {
     return fresh(Json.map(pairs));
@@ -69,10 +72,16 @@ public class HealthController extends ApiController {
     out.putAll(billing.showcase(ShowcaseAudience.SITE));
     return out;
   }
+  /** The API's version (api/pom.xml, raised by scripts/version.mjs on a release); null when run without Maven's build-info. */
+  private String version() {
+    BuildProperties info = build.getIfAvailable();
+    return info == null ? null : info.getVersion();
+  }
+
   @GetMapping
   public ResponseEntity<Object> health(HttpServletRequest request) {
     String country = Requests.country(request);
-    return fresh(Fields.OK, true, Fields.COUNTRY, country, Fields.AVAILABILITY, marketing.availabilityOf(country),
+    return fresh(Fields.OK, true, Fields.VERSION, version(), Fields.COUNTRY, country, Fields.AVAILABILITY, marketing.availabilityOf(country),
         Fields.FEATURES, features());
   }
 

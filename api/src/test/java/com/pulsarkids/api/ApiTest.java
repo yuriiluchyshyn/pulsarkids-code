@@ -152,11 +152,27 @@ class ApiTest {
 
   @Test
   @Order(1)
+  void infoTellsTheVersionAndWhenTheApiWasBuiltAndStarted() throws Exception {
+    Answer info = call("GET", "/api/info", null, "Origin", "https://example.org");
+    assertEquals(200, info.status());
+    assertEquals("pulsar-api", info.text("name"));
+    assertTrue(info.text("version").matches("\\d+\\.\\d+\\.\\d+"), info.text("version"));
+    assertNotNull(java.time.Instant.parse(info.text("builtAt")));
+    assertTrue(java.time.Instant.parse(info.text("startedAt")).isBefore(java.time.Instant.now()));
+    assertEquals("no-store", info.raw().headers().firstValue("Cache-Control").orElse(""));
+    // Open to any page: the front ends and anyone checking what runs.
+    assertEquals("*", info.raw().headers().firstValue("Access-Control-Allow-Origin").orElse(""));
+  }
+
+  @Test
+  @Order(1)
   void healthAnswersAndTellsWhatIsOffered() throws Exception {
     Answer health = call("GET", "/api/health", null, "x-forwarded-for", PL_ADDRESS);
     assertEquals(200, health.status());
     assertTrue(health.body().get("ok").asBoolean());
     assertEquals("PL", health.text("country"));
+    // The API's version (api/pom.xml, Maven's build-info): what scripts/version.mjs compares with this copy.
+    assertTrue(health.text("version").matches("\\d+\\.\\d+\\.\\d+"), health.text("version"));
     assertEquals(json("{'langs':{'site':null,'game':null},'games':{'hidden':[],'soon':[],'opens':{}},'galaxies':{'hidden':[],'soon':[],'opens':{}}}"), health.body().get("availability"));
     assertEquals("no-store", health.raw().headers().firstValue("Cache-Control").orElse(""));
     assertTrue(call("GET", "/api/health", null).body().get("country").isNull());
@@ -685,7 +701,7 @@ class ApiTest {
     assertEquals("mama@example.com", mail.get("reply_to").asText());
     assertTrue(mail.get("subject").asText().startsWith("Pulsar Kids · Ідея №"));
     // Brevo's template `site-letter`, in the owner's language; the owner answers in their mailbox: the Reply-To is the sender.
-    assertEquals("site-letter", mail.at("/template/id").asText());
+    assertEquals("SITE_LETTER-to-owner", mail.at("/template/id").asText());
     assertEquals("uk", mail.at("/template/variables/LANG").asText());
     assertEquals("Додайте гру про космос", mail.at("/template/variables/TEXT").asText());
     String details = mail.at("/template/variables/DETAILS").asText();
@@ -955,7 +971,7 @@ class ApiTest {
     assertEquals(1, digestsTo("digest@example.com").size(), "one digest a week");
 
     JsonNode letter = digestsTo("digest@example.com").get(0);
-    assertEquals("digest", letter.at("/template/id").asText());
+    assertEquals("WEEKLY_REPORT-digest", letter.at("/template/id").asText());
     assertEquals("Звіт тижня", letter.get("list").asText(), "Brevo's automation «Звіт тижня» sends it");
     assertEquals("Тиждень у Pulsar Kids: Софійка", letter.get("subject").asText(), "in the cabinet's language");
     JsonNode told = letter.at("/template/variables");
@@ -1173,7 +1189,7 @@ class ApiTest {
         int before = mailed.size();
         assertEquals(1, lockedGames.pass(evening));
         JsonNode letter = mailed.get(before);
-        assertEquals("locked-games", letter.at("/template/id").asText(), letter.toString());
+        assertEquals("LOCKED_GAMES-evening", letter.at("/template/id").asText(), letter.toString());
         assertTrue(List.of("uk", "en", "pl").contains(letter.at("/template/variables/LANG").asText()), letter.toString());
         String told = letter.at("/template/variables/GAMES").asText();
         assertEquals(2, told.split("\n").length, told);
@@ -1255,7 +1271,7 @@ class ApiTest {
     assertEquals("Pulsar Kids <hello@pulsarkids.com>", sent.get("from").asText());
     assertEquals("Re: Питання про звіт", sent.get("subject").asText());
     // In the look of our letters: Brevo's template `answer` with the owner's words.
-    assertEquals("answer", sent.at("/template/id").asText());
+    assertEquals("OWNER_ANSWER-reply", sent.at("/template/id").asText());
     assertEquals("Поки що раз на тиждень 🙂", sent.at("/template/variables/TEXT").asText());
     letters = asAdmin("GET", "/api/admin/mail?address=mama@example.com", null).body().get("conversation");
     assertEquals(before + 1, letters.size());

@@ -121,14 +121,14 @@ const WORDS = {
 };
 
 const LETTERS = {
-  digest: (w) => ({
+  'WEEKLY_REPORT-digest': (w) => ({
     body: [h1(w.digest.title), lines('INTRO'), card('', inCard('{{{STORY}}}')), card('{{{FOCUS_TITLE}}}', inCard('{{{FOCUS}}}'), SUN), card(w.digest.talk, inCard('{{{TALK}}}'), SEA), button('CABINET_URL', w.cabinet), p('{{{NUMBERS}}}', ` margin:0; font-size:14px; line-height:1.7; white-space:pre-line; color:${C.soft};`)],
     foot: manage(w.digest.why, w.manage),
   }),
-  'locked-games': (w) => ({ body: [h1(w.locked.title), p(w.locked.intro), card('', inCard('{{{GAMES}}}')), p(w.locked.after), button('PLANS_URL', w.locked.button)], foot: manage(w.locked.why, w.manage) }),
+  'LOCKED_GAMES-evening': (w) => ({ body: [h1(w.locked.title), p(w.locked.intro), card('', inCard('{{{GAMES}}}')), p(w.locked.after), button('PLANS_URL', w.locked.button)], foot: manage(w.locked.why, w.manage) }),
   // The demo: the way in first, how the demo goes (every game for a week, then the free plan's), three tasks, Family with its own button.
   // Family's badge and button are variables: its free days come from Stripe (none — no word of a trial).
-  'demo-started': (w, lang, d = w.demo) => ({
+  'DEMO-started': (w, lang, d = w.demo) => ({
     body: [
       h1(d.title),
       p(d.intro),
@@ -148,17 +148,17 @@ ${button('UPGRADE_URL', '{{{UPGRADE_BUTTON}}}&nbsp;→', '14px 0 0 0')}`),
   }),
   // A plan bought or changed: what it opens, as the plan's card of the prices page says it (Stripe's catalogue, FEATURES),
   // its trial if it has one (TRIAL, else empty). Invoices and receipts are Stripe's own letters.
-  'plan-welcome': (w) => ({
+  'PLAN_WELCOME-new-plan': (w) => ({
     body: [h1('{{{TITLE}}}'), lines('INTRO'), card(w.planWelcome.what, inCard('{{{FEATURES}}}')), lines('TRIAL'), button('CABINET_URL', w.open), small(w.planWelcome.receipts), p(w.planWelcome.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`)],
     foot: manage(w.account, w.manage),
   }),
-  inactive: (w) => ({ body: [h1('{{{TITLE}}}'), lines('BODY'), card('', inCard('{{{KEEP}}}')), button('CABINET_URL', w.open)], foot: manage(w.account, w.manage) }),
-  notice: (w) => ({ body: [h1('{{{TITLE}}}'), lines('TEXT'), lines('FROM'), card('', inCard('{{{RIGHT}}}')), button('PAGE_URL', w.read)], foot: manage(w.account, w.manage) }),
+  'INACTIVE-account-deletion': (w) => ({ body: [h1('{{{TITLE}}}'), lines('BODY'), card('', inCard('{{{KEEP}}}')), button('CABINET_URL', w.open)], foot: manage(w.account, w.manage) }),
+  'NOTICE-terms-change': (w) => ({ body: [h1('{{{TITLE}}}'), lines('TEXT'), lines('FROM'), card('', inCard('{{{RIGHT}}}')), button('PAGE_URL', w.read)], foot: manage(w.account, w.manage) }),
   // The owner's own answer from the admin's «Пошта»: their words (TEXT) in our look; a reply, not a mailing.
-  answer: (w) => ({ body: [lines('TEXT'), p(w.planWelcome.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`)], foot: '' }),
+  'OWNER_ANSWER-reply': (w) => ({ body: [lines('TEXT'), p(w.planWelcome.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`)], foot: '' }),
   // A letter of the site's form «Написати нам», to the owner's mailbox: the message, then who wrote and how (DETAILS).
-  'site-letter': () => ({ body: [h1('{{{TITLE}}}'), card('', inCard('{{{TEXT}}}')), lines('DETAILS', ` font-size:13px; line-height:1.5; color:${C.soft};`)], foot: '' }),
-  withdrawal: ({ withdrawal: [title, received, notice, ended, ask] }) => ({ body: [h1(title), p(received), card('', inCard(notice)), p(ended), p('{{{REFUND}}}'), small(ask)], foot: '' }),
+  'SITE_LETTER-to-owner': () => ({ body: [h1('{{{TITLE}}}'), card('', inCard('{{{TEXT}}}')), lines('DETAILS', ` font-size:13px; line-height:1.5; color:${C.soft};`)], foot: '' }),
+  'WITHDRAWAL-receipt': ({ withdrawal: [title, received, notice, ended, ask] }) => ({ body: [h1(title), p(received), card('', inCard(notice)), p(ended), p('{{{REFUND}}}'), small(ask)], foot: '' }),
 };
 
 for (const [name, letter] of Object.entries(LETTERS)) {

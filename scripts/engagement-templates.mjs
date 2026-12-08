@@ -158,12 +158,12 @@ const LETTERS = {
   'fourteen-new': (w) => [p('{{{PLAN}}}'), p(w.all), offer(w), sign(w)],
 };
 
-for (const lang of ['uk', 'en', 'pl']) for (const file of fs.readdirSync(path.join(OUT, lang))) if (/^engagement-day-.*\.html$/.test(file)) fs.unlinkSync(path.join(OUT, lang, file));
+for (const lang of ['uk', 'en', 'pl']) for (const file of fs.readdirSync(path.join(OUT, lang))) if (/^ENGAGEMENT-day-.*\.html$/.test(file)) fs.unlinkSync(path.join(OUT, lang, file));
 let written = 0;
 for (const [name, body] of Object.entries(LETTERS)) {
   for (const [lang, w] of Object.entries(WORDS)) {
-    fs.writeFileSync(path.join(OUT, lang, `engagement-day-${name}.html`), page(lang, body(w, lang), manage(w.why, w.manage)));
+    fs.writeFileSync(path.join(OUT, lang, `ENGAGEMENT-day-${name}.html`), page(lang, body(w, lang), manage(w.why, w.manage)));
     written++;
   }
 }
-console.log(`${written} templates → pulsar-kids-mail-templates/email-templates/<lang>/engagement-day-*.html`);
+console.log(`${written} templates → pulsar-kids-mail-templates/email-templates/<lang>/ENGAGEMENT-day-*.html`);

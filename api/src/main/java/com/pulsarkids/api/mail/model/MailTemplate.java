@@ -10,28 +10,29 @@ import lombok.RequiredArgsConstructor;
  * Every letter's template in Brevo (`scripts/brevo-templates.mjs`): one a letter, its three languages inside. A letter
  * of the server chooses its language by the parameter `LANG`; a letter of Brevo's automations reads all it says from
  * the family's contact — `prefix` + the variable's name (`MANAGE_URL` as it is) — and its language from `MAIL_LANG`
- * (`mail/service/BrevoLetters`). An automation starts when the contact joins `list`.
+ * (`mail/service/BrevoLetters`). An automation starts when the contact joins `list`. Every name starts with the
+ * keyword of its scenario (`START_PROGRAM-…` alike); `legacy` — the name before that, which letters queued earlier carry.
  */
 @Getter
 @RequiredArgsConstructor
 public enum MailTemplate {
-  WITHDRAWAL("withdrawal", null, null),
-  LOCKED_GAMES("locked-games", null, null),
-  INACTIVE("inactive", null, null),
-  NOTICE("notice", null, null),
+  WITHDRAWAL("WITHDRAWAL-receipt", null, null, "withdrawal"),
+  LOCKED_GAMES("LOCKED_GAMES-evening", null, null, "locked-games"),
+  INACTIVE("INACTIVE-account-deletion", null, null, "inactive"),
+  NOTICE("NOTICE-terms-change", null, null, "notice"),
   /** The owner's answer from the admin's «Пошта». */
-  ANSWER("answer", null, null),
+  ANSWER("OWNER_ANSWER-reply", null, null, "answer"),
   /** A letter of the site's form, to the owner. */
-  SITE_LETTER("site-letter", null, null),
-  DEMO_STARTED("demo-started", "DEMO_", BrevoList.DEMO_LETTER),
-  DIGEST("digest", "WEEK_", BrevoList.WEEK),
-  PLAN_WELCOME("plan-welcome", "PLAN_", BrevoList.NEW_PLAN),
+  SITE_LETTER("SITE_LETTER-to-owner", null, null, "site-letter"),
+  DEMO_STARTED("DEMO-started", "DEMO_", BrevoList.DEMO_LETTER, "demo-started"),
+  DIGEST("WEEKLY_REPORT-digest", "WEEK_", BrevoList.WEEK, "digest"),
+  PLAN_WELCOME("PLAN_WELCOME-new-plan", "PLAN_", BrevoList.NEW_PLAN, "plan-welcome"),
   /** The engagement days: Brevo's automations «Залучення · день N» send them; the attributes are `EngagementService`'s. */
-  ENGAGEMENT_DAY_ZERO("engagement-day-zero", null, BrevoList.ENGAGEMENT_0),
-  ENGAGEMENT_DAY_ONE("engagement-day-one", null, BrevoList.ENGAGEMENT_1),
-  ENGAGEMENT_DAY_THREE("engagement-day-three", null, BrevoList.ENGAGEMENT_3),
-  ENGAGEMENT_DAY_SEVEN("engagement-day-seven", null, BrevoList.ENGAGEMENT_7),
-  ENGAGEMENT_DAY_FOURTEEN("engagement-day-fourteen", null, BrevoList.ENGAGEMENT_14);
+  ENGAGEMENT_DAY_ZERO("ENGAGEMENT-day-zero", null, BrevoList.ENGAGEMENT_0, "engagement-day-zero"),
+  ENGAGEMENT_DAY_ONE("ENGAGEMENT-day-one", null, BrevoList.ENGAGEMENT_1, "engagement-day-one"),
+  ENGAGEMENT_DAY_THREE("ENGAGEMENT-day-three", null, BrevoList.ENGAGEMENT_3, "engagement-day-three"),
+  ENGAGEMENT_DAY_SEVEN("ENGAGEMENT-day-seven", null, BrevoList.ENGAGEMENT_7, "engagement-day-seven"),
+  ENGAGEMENT_DAY_FOURTEEN("ENGAGEMENT-day-fourteen", null, BrevoList.ENGAGEMENT_14, "engagement-day-fourteen");
 
   /** The parameter a letter of the server names its language by. */
   public static final String LANG = "LANG";
@@ -44,6 +45,7 @@ public enum MailTemplate {
   private final String brevoName;
   private final String prefix;
   private final BrevoList list;
+  private final String legacy;
 
   /** The contact attribute of a variable of an automation's letter. */
   public String attribute(String variable) {
@@ -52,12 +54,12 @@ public enum MailTemplate {
 
   /**
    * The template a name stands for — also the name of a letter queued before a template held its three languages
-   * (`inactive-uk`); null when there is none.
+   * (`inactive-uk`) or before it began with its scenario's keyword (`inactive`); null when there is none.
    */
   public static MailTemplate of(String name) {
     if (name == null) return null;
     String bare = langOf(name) == null ? name : name.substring(0, name.lastIndexOf(LANG_MARK));
-    return Arrays.stream(values()).filter((one) -> one.brevoName.equals(bare)).findFirst().orElse(null);
+    return Arrays.stream(values()).filter((one) -> one.brevoName.equals(bare) || one.legacy.equals(bare)).findFirst().orElse(null);
   }
 
   /** The language a name of a queued letter carried (`inactive-uk`), or null. */

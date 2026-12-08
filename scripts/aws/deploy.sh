@@ -36,8 +36,12 @@
 #                          # builds email-templates/brevo/ and carries over what differs); then every automation whose steps,
 #                          # waits, lists or letters' copies differ from the code is saved anew, new ones as drafts
 #                          # (scripts/brevo-workflow.mjs --stale --apply); what only Brevo's editor can do is shown in orange
-#                          # with what to do; with the API's code the templates no letter names are deleted (--prune --apply);
+#                          # with what to do; the templates no letter names are deleted (--prune --apply) when the API goes
+#                          # too, or production already runs this very API (scripts/version.mjs live);
 #                          # once the code is in production, never with dev
+# Versions (docs/architecture/versions.md): a production release with a commit raises each part it carries (api, site,
+# game; mail with templates, infra with infra) by what changed — major, minor or patch, scripts/version.mjs decides; the
+# plan shows it, the commit carries it and is tagged <part>-v<version>; at the end, what production runs is shown.
 # drive and infra are not per environment: they run once, after the checks and BEFORE anything is deployed — an error
 # in either stops everything (docs/architecture/docs-sync.md, docs/architecture/infrastructure.md).
 # Meanwhile the first environment's build (API, game) already runs in the background; it only makes files here.
@@ -431,6 +435,22 @@ plan_add() { PLAN_LINES+=("$1"); SEC_TOTAL=$((SEC_TOTAL + 1)); }
 plan_key() { PLAN_KEYS="$PLAN_KEYS $*"; }
 in_code() { case " $CODE " in *" $1 "*) return 0 ;; esac; return 1; }
 [ "$KEYS_COPY" = 0 ] || { plan_add "Копія ключів: .secrets → ~/PulsarKidsKeys, зашифровано"; plan_key keys; }
+# The versions (scripts/version.mjs, docs/architecture/versions.md): every part that goes to production with a commit
+# is raised by what changed in it since its last release — major, minor or patch, the script decides. A deploy to dev
+# only raises nothing: the next production release counts those changes too.
+VERSION_PARTS=""
+if [ "$COMMIT" = 1 ] && [ "$WHERE" != dev ]; then
+  VERSION_PARTS="$CODE"
+  ! has_step templates || VERSION_PARTS="$VERSION_PARTS mail"
+  ! has_step infra || VERSION_PARTS="$VERSION_PARTS infra"
+fi
+VERSION_PLAN="" VERSION_SUMMARY=""
+if [ -n "${VERSION_PARTS// /}" ]; then
+  VERSION_PLAN="$(cd "$ROOT" && node scripts/version.mjs plan --parts "$VERSION_PARTS" --base "origin/$BRANCH" ${MSG:+--message "$MSG"})" \
+    || { fail "Версії не визначено (scripts/version.mjs plan)"; exit 1; }
+  VERSION_SUMMARY="$(printf '%s\n' "$VERSION_PLAN" | awk -F'\t' '$3 != "=" { printf "%s%s %s → %s (%s)", (n++ ? ", " : ""), $1, $2, $3, $4 } END { if (!n) printf "без змін" }')"
+  plan_add "Версії: $VERSION_SUMMARY"; plan_key versions
+fi
 if [ "$TESTS_HERE" = 1 ]; then
   plan_add "Перевірки тут: тести того, що йде ($CODE)"
   # With both, they run side by side: the API's (the longer) is the time.
@@ -648,6 +668,10 @@ commit_and_push() (
       fi
       [ -s "$tmp/message" ] || staged diff --cached --name-status | fallback_message > "$tmp/message"
     fi
+    if [ -n "$VERSION_PLAN" ]; then
+      versions="$(printf '%s\n' "$VERSION_PLAN" | awk -F'\t' '$3 != "=" { printf "%s%s %s", (n++ ? ", " : ""), $1, $3 }')"
+      [ -z "$versions" ] || printf '\nVersions: %s\n' "$versions" >> "$tmp/message"
+    fi
     printf '\n%s\n' "$DEPLOY_LINE" >> "$tmp/message"
     echo ""
     sed 's/^/    /' "$tmp/message"
@@ -669,6 +693,15 @@ commit_and_push() (
     git push -q origin "HEAD:$branch" || { fail "git push не вдався (cd pulsar-kids && git push — щоб побачити чому)"; exit 1; }
   fi
   if [ "$before" = "$(git rev-parse HEAD)" ]; then ok "GitHub уже має все"; else git rev-parse HEAD > "$STATE/pushed"; ok "запушено в origin/$branch"; fi
+  # Each raised part's release is tagged <part>-v<version> on this commit: the next release counts changes from it.
+  if [ -n "$VERSION_PLAN" ]; then
+    tags="$(node scripts/version.mjs tag --parts "$VERSION_PARTS")" || { fail "Теги версій не створено (scripts/version.mjs tag)"; exit 1; }
+    if [ -n "$tags" ]; then
+      # shellcheck disable=SC2086
+      git push -q origin $tags || { fail "Теги версій не запушено: $(echo $tags)"; exit 1; }
+      ok "теги версій: $(echo $tags)"
+    fi
+  fi
 )
 
 # ---- production through GitHub ---------------------------------------------------------------
@@ -763,12 +796,15 @@ step_templates() {
   esac
   while IFS= read -r line; do manual "${line#MANUAL: }"; done < <(grep '^MANUAL: ' "$out")
   rm -f "$out"
-  # The templates no letter names any more go once the API that named them is replaced in production.
-  if in_code api; then
+  # The templates no letter names any more go once production runs the API that names only these: the one just
+  # deployed, or the same version as here with nothing changed in it since its tag (scripts/version.mjs live).
+  local live_api=""
+  in_code api || live_api="$(cd "$ROOT" && node scripts/version.mjs live --part api --url "https://api.pulsarkids.com/api/health" 2>&1)" && live_api="ok"
+  if in_code api || [ "$live_api" = ok ]; then
     (cd "$ROOT" && node scripts/brevo-templates.mjs --prune --apply) || { fail "Старі шаблони Brevo не видалено (вивід вище)"; exit 1; }
     ok "Шаблони, яких жоден лист більше не називає, видалено з Brevo"
   else
-    info "Старі шаблони Brevo не чіпаю: API в цьому деплої не йде (їх може ще називати код у продакшні)"
+    info "Старі шаблони Brevo не чіпаю: у продакшні не цей API ($live_api) — їх може ще називати код там"
   fi
 }
 
@@ -797,6 +833,16 @@ checks() {
 if [ "$KEYS_COPY" = 1 ]; then
   section "Копія ключів" "scripts/secrets-backup.sh"
   run_step keys "копія ключів" "Копію ключів не зроблено (вивід вище) — нічого не задеплоєно й не закомічено" "$ROOT/scripts/secrets-backup.sh"
+fi
+if [ -n "$VERSION_PLAN" ]; then
+  section "Версії" "scripts/version.mjs — major / minor / patch за змінами"
+  begin_key versions
+  printf '%s\n' "$VERSION_PLAN" | while IFS=$'\t' read -r part from to level why; do
+    if [ "$to" = "=" ]; then note "$part $from — $why"; else info "$part $from → $to  ($level: $why)"; fi
+  done
+  (cd "$ROOT" && node scripts/version.mjs apply --parts "$VERSION_PARTS" --base "origin/$BRANCH" ${MSG:+--message "$MSG"} >/dev/null) \
+    || { fail "Версії не записано (scripts/version.mjs apply) — нічого не задеплоєно й не закомічено"; exit 1; }
+  ok "версії записано у файли частин (піде в коміт)"
 fi
 [ "$TESTS_HERE" = 0 ] || checks
 
@@ -891,6 +937,13 @@ fi
 if has_step templates && [ "$WHERE" != dev ]; then
   if [ -z "$CODE" ] || [ "$PROD_BY_GITHUB" = 0 ] || [ "${PROD_DONE:-0}" = 1 ]; then step_templates
   else warn "Шаблони листів не чіпаю: не бачу, що код дійшов до продакшну. Коли дійде — ./scripts/deploy.sh prod templates"; fi
+fi
+# What production runs now, part by part, beside what was meant to go (scripts/version.mjs check).
+if [ "$WHERE" != dev ] && [ -n "$CODE" ] && { [ "$PROD_BY_GITHUB" = 0 ] || [ "${PROD_DONE:-0}" = 1 ]; }; then
+  info "Що працює в продакшні:"
+  (cd "$ROOT" && node scripts/version.mjs check --parts "$CODE" || true) | while IFS=$'\t' read -r part here there state; do
+    if [ "$state" = ok ]; then ok "$part $there"; else warn "$part: у продакшні $there, а мало бути $here"; fi
+  done
 fi
 section_end
 banner "$C_GRN" "ГОТОВО за $(took $((SECONDS - T0)))" "${DONE_LINES[@]+"${DONE_LINES[@]}"}"

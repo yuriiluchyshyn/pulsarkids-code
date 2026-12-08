@@ -1,0 +1,293 @@
+/* The card «Листи» of an unfolded account (`MailTimeline.tsx`): a strip of time scrolled sideways, its height pulled by
+   the corner. Colours are the admin's variables (`Admin.module.css`): sent — ok, failed — bad, planned — brand, dashed. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  color: var(--soft);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1.5px solid var(--c-line);
+  background: var(--c-bg);
+}
+
+.sent {
+  --c-ink: var(--ok);
+  --c-bg: var(--ok-bg);
+  --c-line: var(--ok-solid);
+}
+
+.failed {
+  --c-ink: var(--bad);
+  --c-bg: var(--bad-bg);
+  --c-line: var(--bad);
+}
+
+.planned {
+  --c-ink: var(--brand-deep);
+  --c-bg: var(--brand-tint);
+  --c-line: var(--brand);
+  --c-style: dashed;
+}
+
+.mark {
+  --c-ink: var(--soft);
+  --c-bg: var(--sunk);
+  --c-line: var(--track);
+}
+
+.stripBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.toolButtons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* The window onto the strip: scrolls sideways (that is the strip's point), its height pulled by the lower right corner. */
+.view {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: auto;
+  min-height: 140px;
+  max-height: 80vh;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-2);
+  cursor: grab;
+  overscroll-behavior-x: contain;
+}
+
+.view:active {
+  cursor: grabbing;
+}
+
+.canvas {
+  position: relative;
+  height: 100%;
+}
+
+.axis {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 26px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.tick {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  padding-left: 4px;
+  font-size: 0.72rem;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.tick.major {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.grid {
+  position: absolute;
+  top: 26px;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.grid.major {
+  background: var(--track);
+}
+
+.now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 2px;
+  background: var(--bad);
+  pointer-events: none;
+}
+
+.now span {
+  position: absolute;
+  top: 28px;
+  left: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--on-brand);
+  background: var(--bad);
+}
+
+/* A letter: its left edge is its moment (the marker), the label runs to the right. */
+.item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 160px;
+  padding: 4px 8px 5px 10px;
+  border: 1.5px var(--c-style, solid) var(--c-line);
+  border-left-width: 4px;
+  border-radius: 4px 8px 8px 4px;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-size: 0.74rem;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.item:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  a.item:hover {
+    z-index: 4;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+  }
+
+  a.chip:hover {
+    border-color: var(--brand);
+  }
+}
+
+.when {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.name,
+.scenario {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  color: var(--ink);
+}
+
+.scenario {
+  color: var(--soft);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+}
+
+.scenarios {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scenarioRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: 6px 14px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .scenarioRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.scenarioHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.86rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 3px 9px;
+  border: 1.5px var(--c-style, solid) var(--c-line, var(--line));
+  border-radius: 999px;
+  background: var(--c-bg, var(--card));
+  color: var(--c-ink, var(--soft));
+  font-size: 0.76rem;
+  text-decoration: none;
+}
+
+.mailings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+}
+
+.mailings label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

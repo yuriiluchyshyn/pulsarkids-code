@@ -45,6 +45,12 @@ public final class Brevo {
   private static final String EVENTS = "/events";
   private static final String TEMPLATES = "/smtp/templates";
   private static final String SEND = "/smtp/email";
+  /** What became of each letter: requests, delivered, opened, bounces… (at most 90 days back). */
+  private static final String HISTORY = "/smtp/statistics/events";
+  private static final String WORKFLOWS = "/automation/workflows";
+  /** The longest Brevo's log of events reaches back. */
+  public static final int HISTORY_DAYS = 90;
+  private static final int HISTORY_PAGE = 2500;
   /** The log of the transactional letters, by message id or address (`DELETE` forgets it). */
   private static final String LOG = "/smtp/log";
 
@@ -258,6 +264,23 @@ public final class Brevo {
   public static String sendTemplate(String to, long templateId, Map<String, Object> params) {
     JsonNode sent = call(POST, SEND, Json.map(TO, List.of(Json.map(EMAIL, to)), TEMPLATE_ID, templateId, PARAMS, params));
     return Json.text(sent.get(MESSAGE_ID));
+  }
+
+  /** Every event of the letters sent to an address in the last `HISTORY_DAYS` days, newest first, as Brevo gives them. */
+  public static List<JsonNode> history(String email) {
+    List<JsonNode> all = new ArrayList<>();
+    for (int offset = 0;; offset += HISTORY_PAGE) {
+      JsonNode events = call(GET, HISTORY + "?limit=" + HISTORY_PAGE + "&offset=" + offset + "&days=" + HISTORY_DAYS + "&sort=desc&email=" + q(email), null).path("events");
+      events.forEach(all::add);
+      if (events.size() < HISTORY_PAGE) return all;
+    }
+  }
+
+  /** Brevo's automations: `id`, `name`, `status`… */
+  public static List<JsonNode> workflows() {
+    List<JsonNode> all = new ArrayList<>();
+    call(GET, WORKFLOWS + "?limit=50", null).path("workflows").forEach(all::add);
+    return all;
   }
 
   private static JsonNode callOrNull(String method, String path) {

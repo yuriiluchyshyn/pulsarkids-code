@@ -41,7 +41,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class CorsFilter extends OncePerRequestFilter {
   private static final String DEFAULT_ORIGINS = "pulsarkids.com,wonderkids.yluch.app";
   /** The game's public addresses; every address of the site (`SiteRoutes.ROOT`) is public too. */
-  private static final Set<String> PUBLIC_PATHS = Set.of(Routes.HEALTH, Routes.BILLING_PLANS);
+  private static final Set<String> PUBLIC_PATHS = Set.of(Routes.HEALTH, Routes.INFO, Routes.BILLING_PLANS);
   private static final String SITE_PREFIX = SiteRoutes.ROOT + "/";
   private static final String ANY_ORIGIN = "*";
   private static final String OUR_METHODS = "GET, POST, PUT, DELETE, OPTIONS";

@@ -16,6 +16,8 @@ import type { Catalog, CatalogPlan, CatalogRegion, OfferChoice, Offers, Period, 
 import { blocking } from '@/core/app/busy';
 
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+/** The API's address as the game calls it ('' — this origin): what `/api/info` is asked of. */
+export const API_ROOT = BASE;
 
 /**
  * The language on the screen right now (`LangProvider` keeps it on `<html lang>`):
@@ -854,6 +856,11 @@ export const adminApi = {
     return request<{ auth0: string[]; stripe: string | null; brevo?: string | null }>(`/api/admin/users?part=consoles&id=${parentId}`, { adminKey });
   },
 
+  /** The account's letters on one line of time — sent, failed, planned for 90 days — with its templates and mailings. */
+  mailTimeline(adminKey: string, parentId: number) {
+    return request<{ timeline: MailTimelineData }>(`/api/admin/users?part=mail-timeline&id=${parentId}`, { adminKey });
+  },
+
   getAvailability(adminKey: string) {
     return request<{ availability: AvailabilityRules }>('/api/admin/users?part=availability', { adminKey });
   },
@@ -1189,7 +1196,7 @@ export const mailApi = {
 export type MailKind =
   | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'engagement_14' | 'locked_games'
   | 'demo' | 'offers' | 'marketing' | 'referral'
-  | 'withdrawal' | 'inactive' | 'notice' | 'plan_welcome' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
+  | 'withdrawal' | 'inactive' | 'notice' | 'plan_welcome' | 'start_program' | 'return_program' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
 export type MailStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'received';
 
 export interface AdminMailLetter {
@@ -1286,6 +1293,13 @@ export interface MailTemplateDetail extends MailTemplate {
   text: string | null;
   variables: string[];
 }
+/** The information programmes: on or off; the letters' counts are null while Brevo is out of reach. */
+export interface InfoProgrammes {
+  enabled: boolean;
+  startTopics: number | null;
+  returnTopics: number | null;
+}
+
 /** The programme for everyone: on or off, and whether its letters offer discounts in the EU. */
 export interface EngagementProgramme {
   enabled: boolean;
@@ -1448,6 +1462,13 @@ export const adminMailApi = {
   setEngagement(adminKey: string, change: { enabled?: boolean; euDiscounts?: boolean }) {
     return request<EngagementProgramme>('/api/admin/engagement', { method: 'PUT', adminKey, body: change });
   },
+  /** The information programmes START_PROGRAM / RETURN_PROGRAM: on or off, and how many letters each has in Brevo. */
+  programmes(adminKey: string) {
+    return request<InfoProgrammes>('/api/admin/programmes', { adminKey });
+  },
+  setProgrammes(adminKey: string, enabled: boolean) {
+    return request<InfoProgrammes>('/api/admin/programmes', { method: 'PUT', adminKey, body: { enabled } });
+  },
   /** What families answered to the questions of the letters. */
   answers(adminKey: string, filter: MailAnswersFilter) {
     const query = new URLSearchParams({ page: String(filter.page) });
@@ -1543,3 +1564,30 @@ export const referralApi = {
     return request<{ counts: Record<'total' | ReferralStatus | 'conversion', number>; referrals: AdminReferral[] }>('/api/admin/referrals', { adminKey });
   },
 };
+
+/** A point of an account's timeline of letters (`mail/timeline/MailTimelineItem`). */
+export interface MailTimelineItem {
+  id: string;
+  /** The Brevo template; a planned programme letter — its scenario's keyword; a mark — empty. */
+  name: string;
+  scenario: string;
+  status: 'SENT' | 'FAILED' | 'PLANNED' | 'MARK';
+  at: string;
+  approximate: boolean;
+  url: string | null;
+  /** The subject of a sent letter, Brevo's reason of a failure, or what a mark changed. */
+  detail: string | null;
+  note: 'UNSUBSCRIBED' | 'UNSUBSCRIBED_BY_ADMIN' | 'SPAM' | 'SUBSCRIPTIONS_CHANGED' | 'RANDOM_TOPIC' | null;
+}
+
+/** An account's timeline of letters (`GET /api/admin/users?part=mail-timeline`). */
+export interface MailTimelineData {
+  now: string;
+  until: string;
+  contactUrl: string | null;
+  items: MailTimelineItem[];
+  templates: { name: string; scenario: string; url: string; state: MailTimelineItem['status'] | null; at: string | null }[];
+  /** When each scenario's next letter is expected, also beyond `until`. */
+  next: Record<string, string>;
+  subscriptions: { mailing: string; title: string; on: boolean }[];
+}

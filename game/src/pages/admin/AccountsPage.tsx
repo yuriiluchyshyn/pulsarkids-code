@@ -15,6 +15,7 @@ import { SortTable, type Column } from './Table';
 import { channelName, channelOf } from './SourcesPage';
 import { AdminIcon, type AdminIconId } from './AdminIcon';
 import { PageHead } from './PageHead';
+import { MailTimeline } from './MailTimeline';
 import styles from './Admin.module.css';
 import detail from './AccountDetail.module.css';
 
@@ -472,6 +473,7 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
             </div>
           )}
         </section>
+        <MailTimeline adminKey={adminKey} parentId={account.id} />
       </div>
     );
   };

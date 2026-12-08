@@ -114,7 +114,7 @@ public class InactiveSteps {
   public void service() {
     pass();
     JsonNode letter = world.to(family).get(0);
-    assertEquals("inactive", letter.at("/template/id").asText(), letter.toString());
+    assertEquals("INACTIVE-account-deletion", letter.at("/template/id").asText(), letter.toString());
     assertEquals("uk", letter.at("/template/variables/LANG").asText(), letter.toString());
     String words = letter.at("/template/variables").toString().toLowerCase();
     for (String word : new String[] {"знижк", "план", "підписк", "купи", "%"}) assertFalse(words.contains(word), words);

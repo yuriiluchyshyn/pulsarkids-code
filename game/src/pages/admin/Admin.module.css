@@ -923,6 +923,14 @@
   margin-top: auto;
 }
 
+.sideVersion {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
 /* On a phone the panel is a strip along the top that scrolls sideways. */
 @media (max-width: 800px) {
   .shell {

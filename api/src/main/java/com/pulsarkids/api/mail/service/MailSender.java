@@ -74,6 +74,25 @@ public class MailSender {
   }
 
   /**
+   * Sends a letter whose subject is the template's own (Brevo chooses it by `LANG`); `journal` is what the journal shows
+   * as its subject.
+   */
+  public String sendWithOwnSubject(MailKind kind, String to, String template, Map<String, String> variables, String journal, Map<String, String> headers) {
+    Outgoing letter = new Outgoing(kind, Mail.familyFrom(), to, null, journal, journal, null, null, List.of(), headers);
+    String id = null;
+    String error = null;
+    try {
+      id = Mail.sendTemplate(letter.from(), to, template, variables, headers, null, null);
+      return id;
+    } catch (RuntimeException err) {
+      error = err.getMessage();
+      throw err;
+    } finally {
+      record(letter, id, error);
+    }
+  }
+
+  /**
    * Sends `letter` made of a template kept in Brevo — its sender, Reply-To and files as they are, the template's look
    * with `variables` (its own `LANG` among them) — and records it like any other: `text` is what the journal shows.
    */

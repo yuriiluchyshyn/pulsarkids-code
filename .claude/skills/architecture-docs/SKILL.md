@@ -61,7 +61,13 @@ description: Як у Pulsar Kids пишуться архітектурні до�
 2. Запис у `templates.json` + три HTML: таблиця в один стовпець, стилі лише в рядку, без картинок; рядок з адресою компанії внизу; у розсилок — посилання `{{{MANAGE_URL}}}`.
 3. API: назва — нове значення `MailTemplate` (тест `scripts/brevo-templates.test.mjs` звіряє їх із `templates.json`). Лист сервера — `MailSender.sendTemplate(kind, to, MailTemplate.X.getBrevoName(), змінні + LANG, …)`; лист сценарію Brevo — префікс і список у `MailTemplate`, запис в `AUTOMATED` скрипта шаблонів, сценарій у `WORKFLOWS` `scripts/brevo-workflow.mjs`, і `BrevoLetters.hand(...)`. `MailHtml.escape` для тексту в змінних; змінна — до 2000 символів; для розсилок — заголовки відписки й перемикач батьків (`MailKind`, `MailOutbox.stillWanted`).
 4. Змінні в джерелі: `{{{НАЗВА}}}`, великими літерами (скрипт робить з них `{{ params.НАЗВА | safe }}`); адресу передаємо як `USER_EMAIL`. API заповнює кожну завжди. Нова змінна листа залучення — ще й атрибут контакту: `EngagementService.forBrevo` пише його сам (`attributeOf`), а `scripts/brevo-templates.mjs` (`attributeOf`) називає так само.
-5. Рядок про лист — в `emails.md`.
+5. Лист у таймлайні акаунта (адмінка, «Листи»):
+   - назва шаблону з ключовим словом сценарію;
+   - новий сценарій — `MailScenario` + рядок у `mailScenarios.ts`;
+   - рівно одне джерело в `mail/timeline/MailTimelineSources.ALL`: планувальник за тими самими правилами, що надсилають, або `EventLetters` для листа за подією.
+
+   Тест `admin-mail-timeline.feature` це перевіряє (`emails.md`, «Таймлайн листів акаунта»).
+6. Рядок про лист — в `emails.md`.
 
 **Прибрати лист.** Спершу код і джерело; шаблони, яких жоден лист не вживає, показує `node scripts/brevo-templates.mjs --prune`, видаляє `--prune --apply` — лише з «так» власника на цей список.
 

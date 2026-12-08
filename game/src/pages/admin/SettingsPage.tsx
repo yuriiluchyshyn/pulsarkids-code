@@ -11,6 +11,7 @@ import { ShowcaseStyle } from './ShowcasePage';
 import { PageHead } from './PageHead';
 import { SaveBar } from './SaveBar';
 import { EngagementSwitch } from './EngagementSwitch';
+import { ProgrammesSwitch } from './ProgrammesSwitch';
 import { InactiveSwitch } from './InactiveSwitch';
 import { Spinner } from '@/components/ui/Spinner';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
@@ -281,6 +282,7 @@ function MainSettings({ adminKey }: { adminKey: string }) {
         <section className={styles.gamesSection}>
           <BillingSwitch adminKey={adminKey} settings={settings} onSaved={setSettings} />
           <EngagementSwitch adminKey={adminKey} />
+          <ProgrammesSwitch adminKey={adminKey} />
           <InactiveSwitch adminKey={adminKey} />
           <ShowcaseStyle adminKey={adminKey} />
         </section>

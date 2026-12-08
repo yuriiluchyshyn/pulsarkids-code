@@ -9,6 +9,8 @@ import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.model.Mailing;
 import com.pulsarkids.api.mail.service.EngagementService;
+import com.pulsarkids.api.mail.service.ProgrammeLetters;
+import com.pulsarkids.api.mail.model.InfoProgramme;
 import com.pulsarkids.api.mail.service.MailingsService;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
@@ -32,12 +34,15 @@ import org.springframework.web.bind.annotation.RestController;
  *   GET  /api/admin/mailings?id=digest&who=&subscribed=&page=1      → { rows, total, page, pageSize }
  *   GET  /api/admin/engagement                                      → { enabled, since, euDiscounts }   the programme for everyone
  *   PUT  /api/admin/engagement { enabled?, euDiscounts? }                          → the same
+ *   GET  /api/admin/programmes                                      → { enabled, startTopics, returnTopics }   START_PROGRAM / RETURN_PROGRAM
+ *   PUT  /api/admin/programmes { enabled }                                         → the same
  */
 @RestController
 @RequiredArgsConstructor
 public class AdminMailingsController extends ApiController {
   private final MailingsService mailings;
   private final EngagementService engagement;
+  private final ProgrammeLetters programmes;
   private final HttpServletRequest request;
 
   @GetMapping(MailRoutes.ADMIN_MAILINGS)
@@ -69,5 +74,37 @@ public class AdminMailingsController extends ApiController {
     if (eu.isBoolean()) engagement.discountsInEu(eu.booleanValue());
     if (on.isBoolean()) engagement.switchTo(on.booleanValue(), Instant.now());
     return ok(view(engagement.programme()));
+  }
+
+  @GetMapping(MailRoutes.ADMIN_PROGRAMMES)
+  public ResponseEntity<Object> programmes() {
+    Requests.requireAdmin(request);
+    return ok(programmesView());
+  }
+
+  @PutMapping(MailRoutes.ADMIN_PROGRAMMES)
+  public ResponseEntity<Object> switchProgrammes(@RequestBody(required = false) JsonNode body) {
+    Requests.requireAdmin(request);
+    JsonNode on = Json.at(body, Fields.ENABLED);
+    if (!on.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
+    programmes.switchTo(on.booleanValue());
+    return ok(programmesView());
+  }
+
+  private Map<String, Object> programmesView() {
+    Integer start = null;
+    Integer back = null;
+    try {
+      Map<InfoProgramme, java.util.Set<String>> topics = programmes.topics(true, Instant.now());
+      start = topics.get(InfoProgramme.START).size();
+      back = topics.get(InfoProgramme.RETURN).size();
+    } catch (RuntimeException err) {
+      // Brevo out of reach: the switch still shows, the counts do not.
+    }
+    Map<String, Object> out = new java.util.LinkedHashMap<>();
+    out.put(Fields.ENABLED, programmes.on());
+    out.put(MailFields.START_TOPICS, start);
+    out.put(MailFields.RETURN_TOPICS, back);
+    return out;
   }
 }
