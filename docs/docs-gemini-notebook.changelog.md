@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-08 15:38 | `e6e79a19fd84` | змінено 3: `architecture/api-code-implementation/billing.md`, `architecture/code-guide/pricing-and-stripe.md`, `architecture/code-guide/workspace-commands-hosting.md` | ✓ 2026-12-08 15:40 |
 | 2026-12-08 15:18 | `60d8b9495e2f` | +1: `specs/features/admin-mail-timeline.feature`; змінено 2: `architecture/emails.md`, `architecture/code-guide/admin-area.md` | ✓ 2026-12-08 15:20 |
 | 2026-12-08 13:50 | `53cc80eee9aa` | змінено 5: `specs/features/admin-mail-templates.feature`, `specs/features/brevo-letters.feature`, `specs/features/email-demo-access.feature`, `specs/features/engagement-letters.feature`, `specs/features/plan-welcome-letter.feature` | ✓ 2026-12-08 13:51 |
 | 2026-12-08 13:41 | `cf820b9753b7` | +3: `architecture/versions.md`, `specs/features/info-programmes.feature`, `test-cases/parents/info-programmes.md`; змінено 3: `architecture/README.md`, `architecture/emails.md`, `specs/README.md` | ✓ 2026-12-08 13:42 |

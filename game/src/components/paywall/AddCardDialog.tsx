@@ -13,14 +13,13 @@ import styles from './Paywall.module.css';
  * «Додати картку»: Stripe's own card field in the cabinet's window. The server
  * opens a SetupIntent of the account's customer, Stripe confirms it here (a
  * bank's 3-D Secure, if it asks, opens over the page) and the card joins the
- * account; the card number never reaches the API. An account with no card yet
- * pays with the new one from now on (`first`); otherwise the parent chooses
- * which card is the main one on the page.
+ * account; the card number never reaches the API. The new card becomes the
+ * main one at once — the subscription and every invoice are paid with it from
+ * now on (`PUT /api/billing/cards`; an unpaid renewal is paid with it too).
+ * The parent can still make an older card the main one on the page.
  */
-export function AddCardDialog({ token, first, onClose, onDone }: {
+export function AddCardDialog({ token, onClose, onDone }: {
   token: string;
-  /** The account has no card: the new one becomes the one the subscription is paid with. */
-  first: boolean;
   onClose: () => void;
   /** The cards of the account, with the new one among them. */
   onDone: (details: BillingDetails) => void;
@@ -72,7 +71,7 @@ export function AddCardDialog({ token, first, onClose, onDone }: {
       }
       const method = result.setupIntent.payment_method;
       const id = typeof method === 'string' ? method : method?.id;
-      onDone(first && id ? await billingApi.defaultCard(token, id) : await billingApi.details(token));
+      onDone(id ? await billingApi.defaultCard(token, id) : await billingApi.details(token));
       onClose();
     } catch (err) {
       setError(words(err));

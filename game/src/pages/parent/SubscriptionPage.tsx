@@ -457,8 +457,7 @@ export function SubscriptionPage() {
       {addingCard && (
         <AddCardDialog
           token={token}
-          // A renewal left unpaid: the new card becomes the default at once, and the server pays the open invoice with it.
-          first={cards.length === 0 || overdue}
+          // The new card becomes the main one at once; a renewal left unpaid is paid with it by the server.
           onClose={() => setAddingCard(false)}
           onDone={(next) => {
             setDetails(next);

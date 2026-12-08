@@ -642,11 +642,31 @@ fallback_message() { # name-status listing on stdin
     END { printf "chore: deploy to %s\n\n", env; for (d in c) printf "- %s: %d file(s)\n", d, c[d] }'
 }
 
+# A file renamed only in letter case (engagement-… → ENGAGEMENT-…) is no change to macOS's disk, so `git add -A`
+# keeps the old name and Linux CI then misses the file. Every tracked path whose name on disk differs only in
+# case is renamed in the index here, before anything is committed.
+fix_case_renames() {
+  git ls-files -z | python3 -c '
+import os, sys
+for p in sys.stdin.buffer.read().decode().split("\0"):
+    if not p: continue
+    d, b = os.path.split(p)
+    try: names = os.listdir(d or ".")
+    except OSError: continue
+    if b in names: continue
+    same = [n for n in names if n.lower() == b.lower()]
+    if len(same) == 1: sys.stdout.write(p + "\t" + os.path.join(d, same[0]) + "\0")
+' | while IFS=$'\t' read -r -d '' old new; do
+    git mv -f "$old" "$new" && note "регістр імені: $old → $new"
+  done
+}
+
 # A subshell: it changes the folder and may stop early without touching the rest of the script.
 commit_and_push() (
   cd "$ROOT"
   branch="$(git rev-parse --abbrev-ref HEAD)"
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+  fix_case_renames
   if [ -n "$(git status --porcelain)" ]; then
     # The message is written from a throwaway copy of the index, so a «no» leaves the real one as it was.
     cp "$(git rev-parse --git-path index)" "$tmp/index"
