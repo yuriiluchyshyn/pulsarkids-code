@@ -416,6 +416,12 @@ async function pull() {
 // One live line for scripts/deploy.sh (PULSAR_LIVE_PROGRESS=1): what every part of the push is on, «▶ …», printed at
 // most every 0.7 s; deploy.sh shows the last such line of its log beside the step's time.
 const LIVE = process.env.PULSAR_LIVE_PROGRESS === '1';
+/** «1 файл», «3 файли», «12 файлів». */
+const many = (n, [one, few, lots]) => {
+  const m10 = n % 10, m100 = n % 100;
+  return `${n} ${m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : lots}`;
+};
+const FILES = ['файл', 'файли', 'файлів'], FOLDERS = ['папка', 'папки', 'папок'];
 const liveParts = new Map();
 let liveShown = 0, liveTimer = null;
 function live(key, text) {
@@ -443,7 +449,7 @@ class Progress {
     if (this.tty || now - this.shown >= 10_000 || this.done === this.total) this.show(now);
   }
   show(now = Date.now()) {
-    if (this.total) live(this.label.trim(), `${this.label.trim()}: ${this.done}/${this.total} файлів`);
+    if (this.total) live(this.label.trim(), `${this.label.trim()}: ${this.done} з ${many(this.total, FILES)}`);
     if (HOOK || !this.total) return;
     this.shown = now;
     const pct = Math.floor((this.done / this.total) * 100);
@@ -503,7 +509,7 @@ async function remoteTree(rootId, name = '') {
     const next = [];
     level.forEach(([rel], i) => walkFolder(rel, listed[i], next));
     level = next;
-    live(`tree:${name}`, `«${name}»: читаю Диск — ${dirs.size} папок, ${files.size} файлів${level.length ? '…' : ''}`);
+    live(`tree:${name}`, `«${name}»: читаю Диск — ${many(dirs.size, FOLDERS)}, ${many(files.size, FILES)}${level.length ? '…' : ''}`);
   }
   return { files, dirs };
 
@@ -566,7 +572,7 @@ async function pushMirror(mirror, folderId) {
     }
   }
   const gone = [...remote.files].filter(([rel]) => !local.has(rel));
-  live(`tree:${mirror.name}`, `«${mirror.name}»: ${local.size} файлів, ${same} без змін`);
+  live(`tree:${mirror.name}`, `«${mirror.name}»: ${many(local.size, FILES)}, ${same} без змін`);
   const progress = new Progress(`  «${mirror.name}» на Диск`, todo.length + gone.length);
   progress.show();
 
@@ -670,19 +676,21 @@ const NOTEBOOK_TIMEOUT_MS = 300_000; // Google turns a big Markdown into a Googl
 const NOTEBOOK_SETTLE = [15_000, 30_000, 60_000]; // after a timeout: look whether Google finished it anyway
 
 /** One notebook part → its Google Doc. Says what it sends and how it went, every line at once. */
+/** Sends one part; → its Drive id. */
 async function sendNotebook({ root, old, title, buf, props, key }) {
   const size = `${(buf.length / 1024 / 1024).toFixed(1)} МБ`;
   const label = `«${title}» (${size})`;
   const t0 = Date.now();
   if (!HOOK) console.log(`  → надсилаю ${label}…`);
   const opts = { query: { uploadType: 'multipart', fields: 'id' }, timeoutMs: NOTEBOOK_TIMEOUT_MS, label, retryTimeout: false };
+  let id = old?.id;
   try {
     if (old) {
       const { body, headers } = multipart({ name: title, appProperties: props }, buf, 'text/markdown');
       await drive('PATCH', `${UPLOAD}/files/${old.id}`, { ...opts, body, headers });
     } else {
       const { body, headers } = multipart({ name: title, parents: [root], mimeType: GDOC, appProperties: props }, buf, 'text/markdown');
-      await drive('POST', `${UPLOAD}/files`, { ...opts, body, headers });
+      id = (await drive('POST', `${UPLOAD}/files`, { ...opts, body, headers }))?.id;
     }
   } catch (e) {
     if (!e.timeout) {
@@ -694,15 +702,17 @@ async function sendNotebook({ root, old, title, buf, props, key }) {
     for (const wait of NOTEBOOK_SETTLE) {
       await new Promise((r) => setTimeout(r, wait));
       const now = await list(`'${root}' in parents and trashed=false and appProperties has { key='part' and value='${esc(key)}' }`);
-      if (now.some((f) => f.appProperties?.md5 === props.md5)) {
+      const done = now.find((f) => f.appProperties?.md5 === props.md5);
+      if (done) {
         if (!HOOK) console.log(`  ✓ ${label}: на Диску, Google дописав його сам · ${clock(Date.now() - t0)}`);
-        return;
+        return done.id;
       }
     }
     console.log(`  ✗ ${label}: не завантажено — Google не відповів за ${NOTEBOOK_TIMEOUT_MS / 1000} с і файл на Диску старий`);
     throw new Error(`«${title}» (${size}): Google не відповів за ${NOTEBOOK_TIMEOUT_MS / 1000} с, файл на Диску не оновився — запустіть ще раз: node scripts/docs-sync.mjs push`);
   }
   if (!HOOK) console.log(`  ✓ ${label} · ${clock(Date.now() - t0)}`);
+  return id;
 }
 
 async function pushNotebooks(root) {
@@ -712,6 +722,7 @@ async function pushNotebooks(root) {
   const have = await list(`'${root}' in parents and trashed=false and appProperties has { key='pulsar' and value='notebook' }`);
   const wanted = new Set();
   let sent = 0, total = 0, notebooksDone = 0;
+  const links = new Map(); // part → { title, id }: printed at the end, for adding them to Gemini
   // Every part that changed, of every notebook, is sent at once (Google converts each into a Doc for a long while);
   // a notebook is marked as sent in its changelog only once all of its parts are on Drive.
   const sending = built.map(({ notebook, files }) => {
@@ -724,12 +735,14 @@ async function pushNotebooks(root) {
       const buf = Buffer.from(text, 'utf8');
       const md5 = createHash('md5').update(buf).digest('hex');
       const old = have.find((f) => f.appProperties?.part === key);
+      if (old) links.set(key, { title, id: old.id });
       // Unchanged since it was sent: not sent again.
       if (old && old.appProperties?.md5 === md5 && old.name === title) continue;
       const props = { pulsar: 'notebook', part: key, md5 };
       sent++;
       if (DRY) continue;
-      parts.push(sendNotebook({ root, old, title, buf, props, key }).then(() => {
+      parts.push(sendNotebook({ root, old, title, buf, props, key }).then((id) => {
+        if (id) links.set(key, { title, id });
         notebooksDone++;
         live('notebooks', `блокноти Gemini: ${notebooksDone}/${sent} надіслано`);
       }));
@@ -749,6 +762,27 @@ async function pushNotebooks(root) {
     if (wanted.has(f.appProperties?.part)) continue;
     removed++;
     if (!DRY) await drive('DELETE', `${API}/files/${f.id}`);
+  }
+  if (!HOOK) {
+    // The order of the notebooks and their parts; «✓» so that scripts/deploy.sh shows these lines.
+    console.log(`  ✓ Блокноти для Gemini (усі частини підключити як джерела): https://drive.google.com/drive/folders/${root}`);
+    const clip = [];
+    for (const { notebook, files } of built) {
+      files.forEach((_, i) => {
+        const l = links.get(`${notebook.id}:${i + 1}`);
+        if (!l) return;
+        const url = `https://docs.google.com/document/d/${l.id}/edit`;
+        console.log(`  ✓ ${l.title}: ${url}`);
+        clip.push(`${l.title}\n${url}`);
+      });
+    }
+    // Under scripts/deploy.sh on the Mac: the links are also put on the clipboard — a terminal has no copy buttons.
+    if (LIVE && clip.length && process.platform === 'darwin') {
+      try {
+        execFileSync('pbcopy', { input: `${clip.join('\n\n')}\n` });
+        console.log(`  ✓ 📋 Усі ${many(clip.length, ['посилання', 'посилання', 'посилань'])} — у буфері обміну (⌘V)`);
+      } catch { /* no clipboard: the lines above are enough */ }
+    }
   }
   if (sent || removed || !HOOK) console.log(`Google Drive, Gemini notebooks${DRY ? ' (dry run)' : ''}: ${sent} з ${total} надіслано, ${total - sent} без змін, ${removed} видалено — ${built.map((b) => b.files.map((f) => f.title).join(', ')).join('; ')}.`);
 }

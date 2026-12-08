@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-08 11:29 | `8ecdcf2fbd08` | змінено 1: `architecture/docs-sync.md` | ✓ 2026-12-08 11:30 |
 | 2026-12-08 11:15 | `5e3269c91274` | змінено 1: `architecture/docs-sync.md` | ✓ 2026-12-08 11:16 |
 | 2026-12-08 11:03 | `491828c83487` | змінено 1: `architecture/emails.md` | ✓ 2026-12-08 11:05 |
 | 2026-12-08 10:58 | `031f5fec5fac` | змінено 4: `architecture/emails.md`, `specs/features/brevo-letters.feature`, `specs/features/engagement-letters.feature`, `test-cases/parents/engagement-letters.md` | ✓ 2026-12-08 11:01 |

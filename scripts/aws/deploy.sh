@@ -152,10 +152,9 @@ run_step() { # key, label, what to say when it fails, command…
   if [ -t 1 ]; then
     cols="$(stty size </dev/tty 2>/dev/null | cut -d' ' -f2 || true)"; [ "${cols:-0}" -ge 40 ] || cols=100
     while kill -0 "$CHILD" 2>/dev/null; do
-      if true; then
-        # Where it is now (every second; a script's own «▶ …» lines say how far it has got): the test class or the plugin of Maven, the script of npm, else the last line said.
-        now="$(tail -c 4000 "$log" | tr '\r' '\n' | sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' | grep -E '\[INFO\] Running |^\[INFO\] --- |^> |^# Subtest|^▶|^vite|transforming|✓|•' | tail -1 | sed -e 's/^\[INFO\] //' -e 's/Running com\.pulsarkids\.api\./тест /' -e 's/^--- //' -e 's/^[ >]*//' || true)"
-      fi
+      # Where it is now, every second: a script's own «▶ …» line (how far it has got: files, folders, parts) when it
+      # prints one; else the test class or the plugin of Maven, the script of npm, the last line said.
+      now="$(tail -c 4000 "$log" | tr '\r' '\n' | sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' > "$log.tail"; { grep '^▶' "$log.tail" || grep -E '\[INFO\] Running |^\[INFO\] --- |^> |^# Subtest|^vite|transforming|✓|•' "$log.tail"; } | tail -1 | sed -e 's/^\[INFO\] //' -e 's/Running com\.pulsarkids\.api\./тест /' -e 's/^--- //' -e 's/^[ >]*//' -e 's/^▶ //' || true)"
       tick=$((tick + 1)); passed=$((SECONDS - t0)); left=$((est - passed)); [ "$left" -ge 1 ] || left=0
       text="⏳ $label · $(took "$passed")"
       if [ "$left" -gt 0 ]; then text="$text · ще ~$(took "$left")"; else text="$text · довше, ніж зазвичай"; fi
