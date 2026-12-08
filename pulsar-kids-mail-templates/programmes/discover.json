@@ -1,0 +1,2858 @@
+[
+  {
+    "slug": "family-goals",
+    "planNote": true,
+    "description": "Discover: батькам дитини, що вже грає, без сімейної цілі — як поставити спільну нагороду з життя і ідеї спільного часу",
+    "about": "Shows how to set a family goal: a real-life shared reward filled by artifacts from all children",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Сімейна ціль: спільна нагорода за ігри дітей",
+      "preheader": "Артефакти всіх дітей збираються в один кошик. Налаштування — хвилина.",
+      "title": "Нагорода, яку ви отримаєте разом",
+      "intro": "У кабінеті батьків можна поставити сімейну ціль — справжню нагороду з життя. Артефакти, які дитина заробляє за завдання, падають у спільний кошик. Коли він повний, нагорода дістається всій родині.",
+      "points": [
+        [
+          "goals",
+          "Один кошик на всіх",
+          "Артефакти з будь-яких ігор і від усіх дітей родини йдуть в одну ціль. Множення чи прапори — кожна нова сходинка наближає нагороду."
+        ],
+        [
+          "gift",
+          "Нагорода — це спільний час",
+          "Обирайте те, що робите разом, а не покупку: спекти печиво, вечір настільних ігор, пікнік або прогулянка в парк."
+        ],
+        [
+          "steps",
+          "Налаштування за хвилину",
+          "Кабінет батьків → «Сімейні цілі». Напишіть нагороду і скільки артефактів для неї потрібно."
+        ]
+      ],
+      "card": {
+        "title": "Ідеї для першої цілі",
+        "text": "Збудувати фортецю з подушок.\nСімейний вечір кіно.\nДитина обирає маршрут наступної вихідної прогулянки."
+      },
+      "outro": "Розкажіть дитині про ціль — і стежте за кошиком разом.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "A family goal: one shared reward for everyone",
+      "preheader": "Artifacts from all your children fill one basket. Setting it up takes a minute.",
+      "title": "A reward you earn together",
+      "intro": "In the parents' area you can set a family goal: a real-life reward. The artifacts your child earns for tasks drop into a shared basket. When it is full, the whole family gets the reward together.",
+      "points": [
+        [
+          "goals",
+          "One basket for the family",
+          "Artifacts from any game and from every child in the family go toward the same goal. Multiplication or flags, every new step brings the reward closer."
+        ],
+        [
+          "gift",
+          "The reward is time together",
+          "Pick something you do together rather than something you buy: baking cookies, a board game evening, a picnic or a trip to the park."
+        ],
+        [
+          "steps",
+          "Set it up in a minute",
+          "Parents' area → Family goals. Write the reward and how many artifacts it needs."
+        ]
+      ],
+      "card": {
+        "title": "Ideas for a first goal",
+        "text": "Build a pillow fort.\nA family movie night.\nYour child picks the route for next weekend's walk."
+      },
+      "outro": "Tell your child about the goal and watch the basket fill up together.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Rodzinny cel: wspólna nagroda za naukę",
+      "preheader": "Artefakty wszystkich dzieci trafiają do jednego koszyka. Ustawienie zajmuje minutę.",
+      "title": "Nagroda, którą zdobywają Państwo razem",
+      "intro": "W panelu rodzica mogą Państwo ustawić rodzinny cel, czyli prawdziwą nagrodę z życia. Artefakty, które dziecko zdobywa za zadania, trafiają do wspólnego koszyka. Gdy się zapełni, nagroda czeka na całą rodzinę.",
+      "points": [
+        [
+          "goals",
+          "Jeden koszyk dla rodziny",
+          "Artefakty z każdej gry i od wszystkich dzieci w rodzinie zasilają ten sam cel. Mnożenie czy flagi — każdy nowy stopień przybliża nagrodę."
+        ],
+        [
+          "gift",
+          "Nagroda to wspólny czas",
+          "Warto wybrać coś, co robią Państwo razem, a nie zakup: pieczenie ciasteczek, wieczór gier planszowych, piknik albo wyjście do parku."
+        ],
+        [
+          "steps",
+          "Ustawienie w minutę",
+          "Panel rodzica → „Rodzinne cele”. Proszę wpisać nagrodę i liczbę potrzebnych artefaktów."
+        ]
+      ],
+      "card": {
+        "title": "Pomysły na pierwszy cel",
+        "text": "Zbudować fort z poduszek.\nRodzinny wieczór filmowy.\nDziecko wybiera trasę najbliższego weekendowego spaceru."
+      },
+      "outro": "Warto opowiedzieć dziecku o celu i razem patrzeć, jak koszyk się zapełnia.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "second-child",
+    "planNote": true,
+    "description": "Discover: батькам, у кабінеті яких одна дитина — кожна дитина має свій профіль, нікнейм, PIN і прогрес; як додати дитину",
+    "about": "Explains that each child can have an own profile, nickname, PIN and progress, and how to add a child",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "У кожної дитини може бути свій шлях у грі",
+      "preheader": "Окремий профіль, нікнейм, PIN і прогрес для кожної дитини в родині.",
+      "title": "Кожній дитині — свій профіль",
+      "intro": "У кабінеті батьків можна додати ще одну дитину. Кожна отримує власний профіль, нікнейм і PIN, а її прогрес зберігається окремо.",
+      "points": [
+        [
+          "children",
+          "Свій темп для кожної",
+          "Одна дитина може розв'язувати множення, інша — вивчати кольори. Кожна йде своїми сходинками і своєю швидкістю."
+        ],
+        [
+          "planet",
+          "Свій «Мій світ»",
+          "Артефакти, ключі знань і мешканці в кожної дитини свої. І подорож планетами до Сонця теж своя."
+        ],
+        [
+          "steps",
+          "Як додати",
+          "Кабінет батьків → «Діти» → «Додати дитину». Задайте нікнейм і PIN — і можна грати."
+        ]
+      ],
+      "card": {
+        "title": "Порада",
+        "text": "Вигадайте нікнейм разом із дитиною. Так його легше запам'ятати, і дитина зможе заходити в гру сама."
+      },
+      "outro": "Сімейну ціль тоді наповнюють артефакти всіх дітей разом.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "Each child can have their own path in the game",
+      "preheader": "A separate profile, nickname, PIN and progress for every child in the family.",
+      "title": "A profile for each child",
+      "intro": "In the parents' area you can add another child. Each one gets their own profile, nickname and PIN, and their progress is kept separately.",
+      "points": [
+        [
+          "children",
+          "Each at their own pace",
+          "One child can work on multiplication while another learns colors. Each climbs their own steps at their own speed."
+        ],
+        [
+          "planet",
+          "Their own My World",
+          "Every child collects their own artifacts, knowledge keys and residents, and travels the planets toward the Sun on their own journey."
+        ],
+        [
+          "steps",
+          "How to add a child",
+          "Parents' area → Children → Add a child. Set a nickname and a PIN, and they are ready to play."
+        ]
+      ],
+      "card": {
+        "title": "A tip",
+        "text": "Make up the nickname together with your child. It is easier to remember, and your child can sign in on their own."
+      },
+      "outro": "A family goal then fills up with artifacts from all your children together.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Każde dziecko może mieć własną ścieżkę w grze",
+      "preheader": "Osobny profil, nick, PIN i postępy dla każdego dziecka w rodzinie.",
+      "title": "Każde dziecko z własnym profilem",
+      "intro": "W panelu rodzica mogą Państwo dodać kolejne dziecko. Każde dostaje własny profil, nick i PIN, a jego postępy zapisują się osobno.",
+      "points": [
+        [
+          "children",
+          "Każde we własnym tempie",
+          "Jedno dziecko może ćwiczyć mnożenie, a drugie poznawać kolory. Każde wspina się po swoich stopniach i we własnym tempie."
+        ],
+        [
+          "planet",
+          "Własny Mój świat",
+          "Artefakty, klucze wiedzy i mieszkańcy są osobne dla każdego dziecka. Podróż przez planety aż do Słońca też jest jego własna."
+        ],
+        [
+          "steps",
+          "Jak dodać dziecko",
+          "Panel rodzica → „Dzieci” → „Dodaj dziecko”. Wystarczy ustawić nick i PIN."
+        ]
+      ],
+      "card": {
+        "title": "Wskazówka",
+        "text": "Warto wymyślić nick razem z dzieckiem. Łatwiej go wtedy zapamiętać, a dziecko może samo wchodzić do gry."
+      },
+      "outro": "Rodzinny cel zapełniają wtedy artefakty wszystkich dzieci razem.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "screen-limits",
+    "planNote": true,
+    "description": "Discover: батькам, що ще не налаштовували час гри — сесія, перерва, денний ліміт, шкала пального і м'яке завершення",
+    "about": "Shows how parents set session length, rest between sessions and a daily limit, and how the game ends gently",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Час гри задаєте ви: сесія, перерва і день",
+      "preheader": "Дитина бачить шкалу пального замість цифр, а гра завершується спокійно.",
+      "title": "Скільки грати — вирішують батьки",
+      "intro": "У кабінеті батьків можна задати три речі: скільки триває одна сесія, яка перерва між сесіями і скільки гри на день загалом.",
+      "points": [
+        [
+          "time",
+          "Шкала пального замість цифр",
+          "Дитина бачить шкалу пального в стилі гри. Таймера і відліку на екрані немає."
+        ],
+        [
+          "rest",
+          "М'яке завершення",
+          "Гра завершується на межі рівня, а не посередині. Короткий мультик — і спокійний відпочинок."
+        ],
+        [
+          "calendar",
+          "Час рахує сервер",
+          "Час рахується на сервері, тож зміна телефону на планшет його не скидає."
+        ]
+      ],
+      "card": {
+        "title": "Як налаштувати",
+        "text": "1. Кабінет батьків → налаштування дитини.\n2. «Час гри»: сесія, перерва, денний ліміт.\n3. Якщо хочеться пограти ще — «Поповнити ігровий час»."
+      },
+      "outro": "Покажіть дитині шкалу пального заздалегідь — тоді кінець гри буде очікуваним.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "You set play time: session, rest and daily limit",
+      "preheader": "Your child sees a fuel bar instead of numbers, and the game ends calmly.",
+      "title": "Parents decide how long to play",
+      "intro": "In the parents' area you can set three things: how long one session lasts, how long the rest between sessions is, and how much play there is in a day.",
+      "points": [
+        [
+          "time",
+          "A fuel bar, not numbers",
+          "Your child sees a fuel bar in the game's style. There is no timer or countdown on the screen."
+        ],
+        [
+          "rest",
+          "A gentle ending",
+          "The game stops between levels, never in the middle of one. A short cartoon plays, then calm rest."
+        ],
+        [
+          "calendar",
+          "Counted on the server",
+          "Time is counted on our server, so switching from a phone to a tablet does not reset it."
+        ]
+      ],
+      "card": {
+        "title": "How to set it",
+        "text": "1. Parents' area → your child's settings.\n2. Play time: session, rest, daily limit.\n3. For a little extra on a special day, use Top up play time."
+      },
+      "outro": "Show your child the fuel bar ahead of time, so the end of play feels expected.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Czas gry ustawiają Państwo: sesja, przerwa, dzień",
+      "preheader": "Dziecko widzi pasek paliwa zamiast liczb, a gra kończy się spokojnie.",
+      "title": "O czasie gry decydują rodzice",
+      "intro": "W panelu rodzica można ustawić trzy rzeczy: jak długo trwa jedna sesja, ile trwa przerwa między sesjami i ile gry przypada na cały dzień.",
+      "points": [
+        [
+          "time",
+          "Pasek paliwa zamiast liczb",
+          "Dziecko widzi pasek paliwa w stylu gry. Na ekranie nie ma zegara ani odliczania."
+        ],
+        [
+          "rest",
+          "Łagodne zakończenie",
+          "Gra kończy się między poziomami, nigdy w połowie. Krótka kreskówka, a potem spokojny odpoczynek."
+        ],
+        [
+          "calendar",
+          "Czas liczy serwer",
+          "Czas jest liczony na serwerze, więc przejście z telefonu na tablet go nie zeruje."
+        ]
+      ],
+      "card": {
+        "title": "Jak to ustawić",
+        "text": "1. Panel rodzica → ustawienia dziecka.\n2. „Czas gry”: sesja, przerwa, limit dzienny.\n3. Na wyjątkowy dzień: „Doładuj czas gry”."
+      },
+      "outro": "Warto wcześniej pokazać dziecku pasek paliwa — wtedy koniec gry nie jest zaskoczeniem.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "weather-diary",
+    "planNote": false,
+    "description": "Discover: батькам дитини, яка ще не грала в «Погоду» — щоранку відмічати погоду, маленька звичка спостерігати",
+    "about": "Introduces the Weather game in the Observation galaxy as a small daily habit of noticing the world",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Гра «Погода»: щоранку подивитися у вікно",
+      "preheader": "У галактиці «Спостереження» дитина щоранку відмічає, яка сьогодні погода.",
+      "title": "Яка сьогодні погода?",
+      "intro": "У галактиці «Спостереження» є гра «Погода». Щоранку дитина відмічає, яка погода за вікном. Маленький щоденний ритуал, з якого починається звичка помічати світ навколо.",
+      "points": [
+        [
+          "planet",
+          "Де знайти",
+          "У грі дитина обирає на мапі галактику «Спостереження», а в ній — гру «Погода»."
+        ],
+        [
+          "sprout",
+          "Звичка спостерігати",
+          "Сонце, хмари, дощ чи сніг. Дитина вчиться дивитися уважно й називати те, що бачить."
+        ],
+        [
+          "calendar",
+          "Щодня потроху",
+          "Одна коротка дія зранку легко стає частиною дня, так само як сніданок."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте завтра вранці",
+        "text": "Підійдіть до вікна разом.\nЗапитайте: що на небі? Чи гойдаються дерева від вітру?\nПотім дитина відмічає погоду в грі."
+      },
+      "outro": "А ввечері можна пригадати разом, чи змінилася погода за день.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "The Weather game: a morning look out the window",
+      "preheader": "In the Observation galaxy, your child notes each morning what the weather is like.",
+      "title": "What's the weather today?",
+      "intro": "The Observation galaxy has a game called Weather. Each morning your child notes what the weather is like outside. It is a small daily ritual that grows into a habit of noticing the world.",
+      "points": [
+        [
+          "planet",
+          "Where to find it",
+          "In the game, your child picks the Observation galaxy on the map and then the Weather game."
+        ],
+        [
+          "sprout",
+          "A habit of observing",
+          "Sun, clouds, rain or snow. Your child learns to look closely and name what they see."
+        ],
+        [
+          "calendar",
+          "A little every day",
+          "One short step in the morning easily becomes part of the day, just like breakfast."
+        ]
+      ],
+      "card": {
+        "title": "Try it tomorrow morning",
+        "text": "Go to the window together.\nAsk: what's in the sky? Are the trees moving in the wind?\nThen your child notes the weather in the game."
+      },
+      "outro": "In the evening, you can look back together on whether the weather changed.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Gra „Pogoda”: poranne spojrzenie za okno",
+      "preheader": "W galaktyce Obserwacje dziecko co rano zaznacza, jaka jest pogoda.",
+      "title": "Jaka dziś pogoda?",
+      "intro": "W galaktyce „Obserwacje” jest gra „Pogoda”. Co rano dziecko zaznacza, jaka pogoda jest za oknem. To mały codzienny rytuał, od którego zaczyna się nawyk zauważania świata.",
+      "points": [
+        [
+          "planet",
+          "Gdzie ją znaleźć",
+          "W grze dziecko wybiera na mapie galaktykę „Obserwacje”, a w niej grę „Pogoda”."
+        ],
+        [
+          "sprout",
+          "Nawyk obserwacji",
+          "Słońce, chmury, deszcz czy śnieg. Dziecko uczy się uważnie patrzeć i nazywać to, co widzi."
+        ],
+        [
+          "calendar",
+          "Codziennie po trochu",
+          "Jedna krótka czynność rano łatwo staje się częścią dnia, tak jak śniadanie."
+        ]
+      ],
+      "card": {
+        "title": "Proszę spróbować jutro rano",
+        "text": "Podejdźcie razem do okna.\nZapytajcie: co jest na niebie? Czy drzewa kołyszą się na wietrze?\nPotem dziecko zaznacza pogodę w grze."
+      },
+      "outro": "Wieczorem można razem sprawdzić, czy pogoda w ciągu dnia się zmieniła.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "quick-access",
+    "planNote": false,
+    "description": "Discover: батькам дитини, що грає з браузера — додати гру на головний екран телефону чи планшета, вхід одним дотиком",
+    "about": "Shows how to add the game to the home screen of the child's device so it opens in one tap, already signed in",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Гра на екрані телефону: вхід одним дотиком",
+      "preheader": "Без введення нікнейма й PIN щоразу. Гра сама пропонує «Додати на екран».",
+      "title": "Гра — в один дотик",
+      "intro": "Гру можна додати на головний екран телефону чи планшета дитини. Тоді вона відкривається одним дотиком, і дитина вже увійшла — без нікнейма й PIN щоразу.",
+      "points": [
+        [
+          "steps",
+          "Як додати",
+          "Відкрийте гру на пристрої дитини. Гра сама запропонує кнопку «Додати на екран» — натисніть її."
+        ],
+        [
+          "play",
+          "Одразу до завдань",
+          "Значок з'явиться поруч з іншими. Дитина торкається його і продовжує свій шлях з тієї сходинки, де зупинилася."
+        ],
+        [
+          "planet",
+          "На комп'ютері",
+          "Додайте гру в закладки браузера — і вона завжди під рукою."
+        ]
+      ],
+      "card": null,
+      "outro": "Встановлювати нічого не треба: це та сама гра в браузері, просто ближче.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "Put the game on the home screen: one tap to play",
+      "preheader": "No typing the nickname and PIN every time. The game offers Add to Home Screen.",
+      "title": "The game, one tap away",
+      "intro": "You can add the game to the home screen of your child's phone or tablet. Then it opens in one tap with your child already signed in, so there is no nickname or PIN to type each time.",
+      "points": [
+        [
+          "steps",
+          "How to add it",
+          "Open the game on your child's device. The game itself offers an Add to Home Screen button. Tap it."
+        ],
+        [
+          "play",
+          "Straight to the tasks",
+          "An icon appears next to the other apps. Your child taps it and carries on from the step where they stopped."
+        ],
+        [
+          "planet",
+          "On a computer",
+          "Bookmark the game in your browser so it is always close at hand."
+        ]
+      ],
+      "card": null,
+      "outro": "There is nothing to install: it is the same game in the browser, just closer.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Gra na ekranie telefonu: wejście jednym dotknięciem",
+      "preheader": "Bez wpisywania nicku i PIN-u za każdym razem. Gra sama proponuje „Dodaj do ekranu”.",
+      "title": "Gra na jedno dotknięcie",
+      "intro": "Grę można dodać do ekranu głównego telefonu lub tabletu dziecka. Otwiera się wtedy jednym dotknięciem, a dziecko jest już zalogowane — bez wpisywania nicku i PIN-u za każdym razem.",
+      "points": [
+        [
+          "steps",
+          "Jak ją dodać",
+          "Proszę otworzyć grę na urządzeniu dziecka. Gra sama zaproponuje przycisk „Dodaj do ekranu” — wystarczy go nacisnąć."
+        ],
+        [
+          "play",
+          "Prosto do zadań",
+          "Ikona pojawi się obok innych. Dziecko ją dotyka i kontynuuje ścieżkę od stopnia, na którym skończyło."
+        ],
+        [
+          "planet",
+          "Na komputerze",
+          "Wystarczy dodać grę do zakładek przeglądarki — zawsze będzie pod ręką."
+        ]
+      ],
+      "card": null,
+      "outro": "Nic nie trzeba instalować: to ta sama gra w przeglądarce, tylko bliżej.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "child-theme",
+    "planNote": true,
+    "description": "Discover: батькам дитини, що грає в стандартній темі — дитина може обрати вигляд світу (Кубики, Крижана казка тощо)",
+    "about": "Tells parents the child can choose a world theme: the same games in a look the child likes",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Дитина може обрати вигляд свого світу",
+      "preheader": "«Кубики», «Крижана казка», «Підводний світ» — ті самі ігри в улюбленому вигляді.",
+      "title": "Ігри ті самі, світ — на смак дитини",
+      "intro": "У грі дитина може обрати тему свого світу. Завдання, сходинки й нагороди лишаються ті самі, змінюється лише те, як усе виглядає.",
+      "points": [
+        [
+          "planet",
+          "Теми на вибір",
+          "«Кубики», «Блоковий світ», «Крижана казка», «Підводний світ», «Галактика», «Динозаври» та інші."
+        ],
+        [
+          "sprout",
+          "Власний вибір",
+          "Світ, який дитина обрала сама, стає її світом. До завдань у ньому повертатися приємніше."
+        ],
+        [
+          "steps",
+          "Де це",
+          "Дитина обирає тему в грі. Вибрану тему видно в налаштуваннях дитини в кабінеті батьків."
+        ]
+      ],
+      "card": {
+        "title": "Привід для розмови",
+        "text": "Запитайте дитину, який світ їй подобається найбільше і чому. Нехай опише його кількома словами — це теж вправа."
+      },
+      "outro": "Тему можна змінити будь-коли, коли захочеться чогось нового.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "Your child can choose how their world looks",
+      "preheader": "Blocks, Ice Tale, Underwater World: the same games in a look your child likes.",
+      "title": "Same games, a world your child picks",
+      "intro": "In the game, your child can choose a theme for their world. The tasks, steps and rewards stay the same. Only the look changes.",
+      "points": [
+        [
+          "planet",
+          "Themes to choose from",
+          "Blocks, Block World, Ice Tale, Underwater World, Galaxy, Dinosaurs and more."
+        ],
+        [
+          "sprout",
+          "Their own choice",
+          "A world your child picked becomes their world, and coming back to the tasks there feels good."
+        ],
+        [
+          "steps",
+          "Where to find it",
+          "Your child chooses the theme in the game. You can see the chosen theme in your child's settings in the parents' area."
+        ]
+      ],
+      "card": {
+        "title": "Something to talk about",
+        "text": "Ask your child which world they like best and why. Let them describe it in a few words. That is good practice too."
+      },
+      "outro": "The theme can be changed any time your child wants something new.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Dziecko może wybrać wygląd swojego świata",
+      "preheader": "Klocki, Lodowa baśń, Podwodny świat — te same gry w wyglądzie, który dziecko lubi.",
+      "title": "Te same gry, świat do wyboru",
+      "intro": "W grze dziecko może wybrać motyw swojego świata. Zadania, stopnie i nagrody zostają takie same, zmienia się tylko wygląd.",
+      "points": [
+        [
+          "planet",
+          "Motywy do wyboru",
+          "„Klocki”, „Świat z bloków”, „Lodowa baśń”, „Podwodny świat”, „Galaktyka”, „Dinozaury” i inne."
+        ],
+        [
+          "sprout",
+          "Własny wybór",
+          "Świat wybrany przez dziecko staje się jego światem, a powroty do zadań są przyjemniejsze."
+        ],
+        [
+          "steps",
+          "Gdzie to jest",
+          "Dziecko wybiera motyw w grze. Wybrany motyw widać w ustawieniach dziecka w panelu rodzica."
+        ]
+      ],
+      "card": {
+        "title": "Temat do rozmowy",
+        "text": "Warto zapytać dziecko, który świat lubi najbardziej i dlaczego. Niech opisze go kilkoma słowami — to też dobre ćwiczenie."
+      },
+      "outro": "Motyw można zmienić w każdej chwili, gdy dziecko zechce czegoś nowego.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "weekly-report",
+    "planNote": true,
+    "description": "Discover: батькам, які ще не отримують п'ятничний звіт — що в ньому і як увімкнути в «Розсилці»",
+    "about": "Introduces the Friday report: tasks done, new words, flags, family goal progress and a dinner conversation idea",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "П'ятничний лист: тиждень дитини в одному місці",
+      "preheader": "Завдання, нові слова, прапори, сімейна ціль і тема для розмови за вечерею.",
+      "title": "Щоп'ятниці — короткий звіт про тиждень",
+      "intro": "Щоп'ятниці на пошту може приходити лист про тиждень дитини в Pulsar Kids. Він короткий, а тем для розмови в ньому вистачить на весь вечір.",
+      "points": [
+        [
+          "chart",
+          "Що зроблено",
+          "Скільки завдань дитина виконала, які нові слова й прапори вивчила за тиждень."
+        ],
+        [
+          "goals",
+          "Шлях до сімейної цілі",
+          "Скільки артефактів уже в спільному кошику і скільки лишилося до нагороди."
+        ],
+        [
+          "children",
+          "Ідея для розмови",
+          "Готова підказка, про що поговорити з дитиною за вечерею."
+        ]
+      ],
+      "card": {
+        "title": "Як увімкнути",
+        "text": "Кабінет батьків → «Розсилка». Увімкніть щотижневий звіт — і перший лист прийде в п'ятницю."
+      },
+      "outro": "Запитайте дитину про нове слово тижня — і нехай вона розкаже про нього сама.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "The Friday letter: your child's week in one place",
+      "preheader": "Tasks, new words, flags, the family goal and an idea for dinner conversation.",
+      "title": "A short report every Friday",
+      "intro": "Every Friday, a letter about your child's week in Pulsar Kids can arrive in your inbox. It is short, and it holds enough to talk about for a whole evening.",
+      "points": [
+        [
+          "chart",
+          "What got done",
+          "How many tasks your child finished, and which new words and flags they learned this week."
+        ],
+        [
+          "goals",
+          "Toward the family goal",
+          "How many artifacts are already in the shared basket and how many are left before the reward."
+        ],
+        [
+          "children",
+          "A conversation idea",
+          "A ready suggestion for what to talk about with your child over dinner."
+        ]
+      ],
+      "card": {
+        "title": "How to turn it on",
+        "text": "Parents' area → Mailing. Turn on the weekly report, and the first letter arrives on Friday."
+      },
+      "outro": "Ask your child about the new word of the week and let them explain it to you.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Piątkowy list: tydzień dziecka w jednym miejscu",
+      "preheader": "Zadania, nowe słowa, flagi, rodzinny cel i pomysł na rozmowę przy kolacji.",
+      "title": "W każdy piątek krótkie podsumowanie",
+      "intro": "W każdy piątek może przychodzić do Państwa list o tygodniu dziecka w Pulsar Kids. Jest krótki, a tematów do rozmowy wystarczy w nim na cały wieczór.",
+      "points": [
+        [
+          "chart",
+          "Co zostało zrobione",
+          "Ile zadań dziecko wykonało oraz jakie nowe słowa i flagi poznało w tym tygodniu."
+        ],
+        [
+          "goals",
+          "Droga do rodzinnego celu",
+          "Ile artefaktów jest już we wspólnym koszyku i ile brakuje do nagrody."
+        ],
+        [
+          "children",
+          "Pomysł na rozmowę",
+          "Gotowa podpowiedź, o czym porozmawiać z dzieckiem przy kolacji."
+        ]
+      ],
+      "card": {
+        "title": "Jak to włączyć",
+        "text": "Panel rodzica → „Wysyłka”. Wystarczy włączyć cotygodniowe podsumowanie, a pierwszy list przyjdzie w piątek."
+      },
+      "outro": "Warto zapytać dziecko o nowe słowo tygodnia i pozwolić mu je wyjaśnić.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "companion-speed",
+    "planNote": false,
+    "description": "Discover: батькам дитини, що грає — як працює відкочування супутника, коли його вмикати чи вимикати",
+    "about": "Explains the satellite roll-back that adds up to three tasks when a child thinks long, and how to switch it",
+    "button": "cabinet",
+    "picture": "hint",
+    "uk": {
+      "subject": "Що робить супутник, коли дитина довго думає",
+      "preheader": "Відкочування супутника вмикається й вимикається в налаштуваннях дитини.",
+      "title": "Супутник, який відкочується назад",
+      "intro": "Коли дитина дуже довго думає над завданням, супутник на шляху повільно відкочується. Якщо він відкотиться на цілу сходинку, у рівні з'явиться ще одне завдання — щонайбільше три додаткові.",
+      "points": [
+        [
+          "hint",
+          "Трохи більше практики",
+          "Додаткове завдання — ще одна нагода закріпити тему, яка поки дається складніше."
+        ],
+        [
+          "time",
+          "Без цифр і відліку",
+          "Дитина бачить лише, як рухається супутник. Таймера на завданнях немає."
+        ],
+        [
+          "steps",
+          "Як змінити",
+          "Кабінет батьків → налаштування дитини → «Відкочування супутника». Увімкніть або вимкніть."
+        ]
+      ],
+      "card": {
+        "title": "Коли що обрати",
+        "text": "Увімкнено — якщо хочеться легкого стимулу тримати темп і трохи більше практики.\nВимкнено — якщо дитина любить думати довго й ретельно або тільки знайомиться з новою грою."
+      },
+      "outro": "Налаштування можна змінювати будь-коли, дивлячись, як дитині зручніше.",
+      "button": "Відкрити кабінет",
+      "pictureCaption": "Підказки звучать уголос і підсвічують потрібне на картинці"
+    },
+    "en": {
+      "subject": "What the satellite does when your child thinks long",
+      "preheader": "The satellite roll-back can be switched on or off in your child's settings.",
+      "title": "The satellite that rolls back",
+      "intro": "When your child thinks about a task for a very long time, the satellite on the path slowly rolls back. If it rolls back a whole step, one more task is added to the level, at most three extra.",
+      "points": [
+        [
+          "hint",
+          "A bit more practice",
+          "An extra task is one more chance to settle a topic that still feels tricky."
+        ],
+        [
+          "time",
+          "No numbers, no countdown",
+          "Your child only sees the satellite move. There is no timer on the tasks."
+        ],
+        [
+          "steps",
+          "How to change it",
+          "Parents' area → your child's settings → Satellite roll-back. Switch it on or off."
+        ]
+      ],
+      "card": {
+        "title": "When to choose which",
+        "text": "On: when you'd like a light nudge to keep the pace and a little more practice.\nOff: when your child likes to think slowly and carefully, or is just getting to know a new game."
+      },
+      "outro": "You can change this any time, depending on what suits your child.",
+      "button": "Open parents' area",
+      "pictureCaption": "Hints are read aloud and light up the right part of the picture"
+    },
+    "pl": {
+      "subject": "Co robi satelita, gdy dziecko długo myśli",
+      "preheader": "Cofanie satelity można włączyć lub wyłączyć w ustawieniach dziecka.",
+      "title": "Satelita, który się cofa",
+      "intro": "Gdy dziecko bardzo długo myśli nad zadaniem, satelita na ścieżce powoli się cofa. Jeśli cofnie się o cały stopień, do poziomu dochodzi jeszcze jedno zadanie — najwyżej trzy dodatkowe.",
+      "points": [
+        [
+          "hint",
+          "Trochę więcej ćwiczeń",
+          "Dodatkowe zadanie to kolejna okazja, by utrwalić temat, który na razie sprawia trudność."
+        ],
+        [
+          "time",
+          "Bez liczb i odliczania",
+          "Dziecko widzi tylko, jak porusza się satelita. Zadania nie mają zegara."
+        ],
+        [
+          "steps",
+          "Jak to zmienić",
+          "Panel rodzica → ustawienia dziecka → „Cofanie satelity”. Wystarczy włączyć lub wyłączyć."
+        ]
+      ],
+      "card": {
+        "title": "Kiedy co wybrać",
+        "text": "Włączone — gdy chcą Państwo lekko zachęcić do utrzymania tempa i dać trochę więcej ćwiczeń.\nWyłączone — gdy dziecko lubi myśleć długo i dokładnie albo dopiero poznaje nową grę."
+      },
+      "outro": "To ustawienie można zmienić w każdej chwili, zależnie od tego, co dziecku odpowiada.",
+      "button": "Otwórz panel rodzica",
+      "pictureCaption": "Podpowiedzi brzmią na głos i podświetlają właściwą część obrazka"
+    }
+  },
+  {
+    "slug": "voice-choice",
+    "planNote": false,
+    "description": "Discover: батькам дитини, що грає — мова гри, голосу й кабінету обираються окремо; голос англійською для англійських слів",
+    "about": "Explains that game, voice and parents' area languages are set separately, e.g. an English voice to learn English words",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Голос гри може говорити англійською",
+      "preheader": "Мова гри, голосу і кабінету обираються окремо. Наприклад, голос англійською.",
+      "title": "Три мови — три окремі налаштування",
+      "intro": "У кабінеті батьків мова гри, мова голосу і мова кабінету обираються окремо. Можна, наприклад, лишити гру українською, а голос увімкнути англійською.",
+      "points": [
+        [
+          "play",
+          "Англійські слова на слух",
+          "Голос читає завдання, підказки й факти вголос. Англійською дитина чує нові слова в іграх, які вже знає."
+        ],
+        [
+          "sprout",
+          "Знайома гра, нова мова",
+          "Правила гри дитині вже зрозумілі, тож вона може зосередитися на тому, як звучать слова."
+        ],
+        [
+          "steps",
+          "Як змінити",
+          "Кабінет батьків → «Мова». Оберіть мову голосу, а мову гри й кабінету лишіть як є."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте так",
+        "text": "Почніть з гри, яку дитина добре знає, наприклад «Вивчаємо кольори». Повторюйте англійські слова разом уголос."
+      },
+      "outro": "Повернути голос українською можна в тому ж місці будь-коли.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "The game's voice can speak another language",
+      "preheader": "Game, voice and parents' area languages are set separately.",
+      "title": "Three languages, three separate settings",
+      "intro": "In the parents' area, the language of the game, of the voice and of the parents' area are chosen separately. If your family also speaks Ukrainian or Polish at home, the voice can speak it while everything else stays in English.",
+      "points": [
+        [
+          "play",
+          "Words heard aloud",
+          "The voice reads tasks, hints and facts aloud. In a second language, your child hears new words in games they already know."
+        ],
+        [
+          "sprout",
+          "A familiar game, a new language",
+          "Your child already knows how the game works, so they can focus on how the words sound."
+        ],
+        [
+          "steps",
+          "How to change it",
+          "Parents' area → Language. Pick the voice language and leave the game and parents' area languages as they are."
+        ]
+      ],
+      "card": {
+        "title": "Try it this way",
+        "text": "Start with a game your child knows well, such as Learning colors. Say the new words together out loud."
+      },
+      "outro": "You can switch the voice back to English in the same place any time.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Głos w grze może mówić po angielsku",
+      "preheader": "Język gry, głosu i panelu rodzica wybiera się osobno. Na przykład głos po angielsku.",
+      "title": "Trzy języki, trzy osobne ustawienia",
+      "intro": "W panelu rodzica język gry, język głosu i język panelu wybiera się osobno. Można na przykład zostawić grę po polsku, a głos włączyć po angielsku.",
+      "points": [
+        [
+          "play",
+          "Angielskie słowa ze słuchu",
+          "Głos czyta na głos zadania, podpowiedzi i ciekawostki. Po angielsku dziecko słyszy nowe słowa w grach, które już zna."
+        ],
+        [
+          "sprout",
+          "Znana gra, nowy język",
+          "Zasady gry są dziecku już znane, więc może skupić się na tym, jak brzmią słowa."
+        ],
+        [
+          "steps",
+          "Jak to zmienić",
+          "Panel rodzica → „Język”. Proszę wybrać język głosu, a język gry i panelu zostawić bez zmian."
+        ]
+      ],
+      "card": {
+        "title": "Proszę spróbować tak",
+        "text": "Warto zacząć od gry, którą dziecko dobrze zna, na przykład „Poznajemy kolory”. Powtarzajcie razem angielskie słowa na głos."
+      },
+      "outro": "Polski głos można przywrócić w tym samym miejscu w każdej chwili.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "galaxy-math",
+    "description": "Discover: запрошення в галактику Математика (Магазин зі справжніми монетами) — для сімей, де діти ще не грали в ігри цієї галактики",
+    "about": "Invites the family to the Math galaxy: The Shop with real coins, fractions, Number Maze.",
+    "button": "cabinet",
+    "picture": "shop",
+    "planNote": false,
+    "uk": {
+      "subject": "Галактика Математика: рахунок монетами вашої країни",
+      "preheader": "Магазин, Смачні Дроби, Числовий Лабіринт — і як відкрити галактику з кабінету",
+      "title": "Математика з монетами, піцою й лабіринтами",
+      "intro": "У Pulsar Kids є галактика Математика. Тут дитина рахує, порівнює, ділить на частини й розплачується в магазині. Кожна наступна сходинка трохи складніша.",
+      "points": [
+        [
+          "play",
+          "Магазин",
+          "Дитина купує товари й платить справжніми монетами й купюрами вашої країни. Які саме гроші рахувати, обирається в кабінеті батьків."
+        ],
+        [
+          "steps",
+          "Смачні Дроби і Числовий Лабіринт",
+          "Дроби видно на шматочках піци, а лабіринт тренує рахунок, поки дитина шукає шлях. Вивчене згодом повертається для повторення."
+        ],
+        [
+          "children",
+          "Молодшим і старшим",
+          "Молодшим добре почати з Додавання, старшим — із Множення та Смачних Дробів. Зірки на картці гри показують складність."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні ввечері",
+        "text": "1. Кабінет батьків → «Ігри та сходинки» → Математика.\n2. Перевірте, що Магазин увімкнений.\n3. Покладіть поруч кілька справжніх монет: хай дитина знайде такі самі на екрані."
+      },
+      "outro": "Кожна розв'язана задача ще й просуває подорож у «Моєму світі».",
+      "button": "Відкрити кабінет",
+      "pictureCaption": "Магазин: дитина платить монетами своєї країни"
+    },
+    "en": {
+      "subject": "The Math galaxy: counting with real coins",
+      "preheader": "The Shop, Tasty Fractions, Number Maze, and how to open the galaxy from your parents' area",
+      "title": "Math with coins, pizza slices and mazes",
+      "intro": "Pulsar Kids has a Math galaxy. Here your child counts, compares, splits things into parts and pays at a shop. Each next step is a little harder.",
+      "points": [
+        [
+          "play",
+          "The Shop",
+          "Your child buys things and pays with the real coins and bills of your country. You choose which money to count in the parents' area."
+        ],
+        [
+          "steps",
+          "Tasty Fractions and Number Maze",
+          "Fractions come alive as pizza slices, and the maze trains counting while your child finds the way. What was learned comes back later for practice."
+        ],
+        [
+          "children",
+          "For younger and older kids",
+          "Younger children do well starting with adding; older ones with Tasty Fractions and multiplication. The stars on each game card show its difficulty."
+        ]
+      ],
+      "card": {
+        "title": "Try it tonight",
+        "text": "1. Parents' area → Games and steps → Math.\n2. Check that The Shop is switched on.\n3. Put a few real coins on the table and let your child find the same ones on the screen."
+      },
+      "outro": "Every solved task also moves the journey in My World forward.",
+      "button": "Open parents' area",
+      "pictureCaption": "The Shop: paying with your country's coins"
+    },
+    "pl": {
+      "subject": "Galaktyka Matematyka: liczenie prawdziwymi monetami",
+      "preheader": "Sklep, Smaczne ułamki, Liczbowy labirynt — i jak otworzyć galaktykę w panelu rodzica",
+      "title": "Matematyka z monetami, pizzą i labiryntami",
+      "intro": "W Pulsar Kids jest galaktyka Matematyka. Dziecko liczy, porównuje, dzieli na części i płaci w sklepie. Każdy kolejny stopień jest odrobinę trudniejszy.",
+      "points": [
+        [
+          "play",
+          "Sklep",
+          "Dziecko kupuje towary i płaci prawdziwymi monetami i banknotami Państwa kraju. Jakie pieniądze liczyć, ustawiają Państwo w panelu rodzica."
+        ],
+        [
+          "steps",
+          "Smaczne ułamki i Liczbowy labirynt",
+          "Ułamki widać na kawałkach pizzy, a labirynt ćwiczy liczenie, gdy dziecko szuka drogi. To, czego się nauczyło, wraca później do powtórki."
+        ],
+        [
+          "children",
+          "Dla młodszych i starszych",
+          "Młodszym dzieciom dobrze zacząć od dodawania, starszym od Smacznych ułamków i mnożenia. Gwiazdki na karcie gry pokazują poziom trudności."
+        ]
+      ],
+      "card": {
+        "title": "Propozycja na dziś wieczór",
+        "text": "1. Panel rodzica → „Gry i stopnie” → Matematyka.\n2. Proszę sprawdzić, czy Sklep jest włączony.\n3. Połóżcie na stole kilka prawdziwych monet: niech dziecko znajdzie takie same na ekranie."
+      },
+      "outro": "Każde rozwiązane zadanie przybliża też podróż w „Moim świecie”.",
+      "button": "Otwórz panel rodzica",
+      "pictureCaption": "Sklep: płacimy monetami swojego kraju"
+    }
+  },
+  {
+    "slug": "galaxy-geography",
+    "description": "Discover: запрошення в галактику Географія (прапори, карта, глобус, столиці; спершу своя країна) — для сімей без ігор цієї галактики",
+    "about": "Invites the family to the Geography galaxy: flags, map, oceans on a globe, capitals.",
+    "button": "cabinet",
+    "picture": "oceans",
+    "planNote": false,
+    "uk": {
+      "subject": "Галактика Географія: прапори, карта і глобус",
+      "preheader": "Вгадай Прапор, Склади Карту, Водойми і Столиці — і спершу своя країна",
+      "title": "Світ на долоні: прапори, материки, океани",
+      "intro": "У Pulsar Kids є галактика Географія. Дитина впізнає прапори, складає карту з материків і шукає океани на справжньому глобусі.",
+      "points": [
+        [
+          "planet",
+          "Водойми і Склади Карту",
+          "На глобусі дитина знаходить океан, море, річку чи озеро, а з частин складає материки. Якщо вибір інший, гра називає його: «Це Тихий океан. Шукаймо далі!»"
+        ],
+        [
+          "goals",
+          "Спершу своя країна",
+          "Країну дитини вказують у кабінеті, і ігри показують її моря, річки й місця першими. Факти свої для кожної країни, як-от Говерла."
+        ],
+        [
+          "children",
+          "Молодшим і старшим",
+          "Вгадай Прапор має всі прапори світу і легко починається з кількох знайомих. Столиці краще пасують старшим дітям."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні ввечері",
+        "text": "1. Кабінет батьків → «Ігри та сходинки» → Географія.\n2. Дитина грає в Водойми.\n3. Потім знайдіть разом знайоме море чи річку на справжній карті або глобусі вдома."
+      },
+      "outro": "Кожна сходинка тут теж додає артефакти для «Мого світу».",
+      "button": "Відкрити кабінет",
+      "pictureCaption": "Водойми: океан на справжньому глобусі"
+    },
+    "en": {
+      "subject": "The Geography galaxy: flags, maps and a globe",
+      "preheader": "Guess the Flag, Put the Map Together, Bodies of Water, Capitals: your country first",
+      "title": "The world in your hands: flags, continents, oceans",
+      "intro": "Pulsar Kids has a Geography galaxy. Your child recognizes flags, puts continents together into a map and finds oceans on a real globe.",
+      "points": [
+        [
+          "planet",
+          "Bodies of Water and the map",
+          "On the globe your child finds an ocean, sea, river or lake, and in Put the Map Together builds the continents. A different pick gets named: \"That's the Pacific Ocean. Let's keep looking!\""
+        ],
+        [
+          "goals",
+          "Your own country first",
+          "You set your child's country in the parents' area, and its seas, rivers and places come first. Each country gets its own facts."
+        ],
+        [
+          "children",
+          "For younger and older kids",
+          "Guess the Flag has every flag in the world and starts easy with a few familiar ones. Capitals suits older children best."
+        ]
+      ],
+      "card": {
+        "title": "Try it tonight",
+        "text": "1. Parents' area → Games and steps → Geography.\n2. Your child plays Bodies of Water.\n3. Afterwards, find a familiar sea or river together on a real map or globe at home."
+      },
+      "outro": "Every step here earns artifacts for My World too.",
+      "button": "Open parents' area",
+      "pictureCaption": "Bodies of Water: an ocean on a real globe"
+    },
+    "pl": {
+      "subject": "Galaktyka Geografia: flagi, mapa i globus",
+      "preheader": "Zgadnij flagę, Ułóż mapę, Wody świata i Stolice — najpierw własny kraj",
+      "title": "Świat na dłoni: flagi, kontynenty, oceany",
+      "intro": "W Pulsar Kids jest galaktyka Geografia. Dziecko rozpoznaje flagi, układa mapę z kontynentów i szuka oceanów na prawdziwym globusie.",
+      "points": [
+        [
+          "planet",
+          "Wody świata i Ułóż mapę",
+          "Na globusie dziecko znajduje ocean, morze, rzekę lub jezioro, a z części układa kontynenty. Gdy wybierze coś innego, gra to nazywa: „To Ocean Spokojny. Szukamy dalej!”"
+        ],
+        [
+          "goals",
+          "Najpierw własny kraj",
+          "Kraj dziecka ustawiają Państwo w panelu rodzica, a gry pokazują najpierw jego morza, rzeki i miejsca. Fakty są własne dla każdego kraju, jak Rysy."
+        ],
+        [
+          "children",
+          "Dla młodszych i starszych",
+          "Zgadnij flagę ma wszystkie flagi świata i zaczyna się łatwo, od kilku znanych. Stolice najlepiej pasują starszym dzieciom."
+        ]
+      ],
+      "card": {
+        "title": "Propozycja na dziś wieczór",
+        "text": "1. Panel rodzica → „Gry i stopnie” → Geografia.\n2. Dziecko gra w Wody świata.\n3. Potem poszukajcie razem znanego morza lub rzeki na prawdziwej mapie albo globusie."
+      },
+      "outro": "Każdy stopień tutaj daje też artefakty do „Mojego świata”.",
+      "button": "Otwórz panel rodzica",
+      "pictureCaption": "Wody świata: ocean na prawdziwym globusie"
+    }
+  },
+  {
+    "slug": "galaxy-language",
+    "description": "Discover: запрошення в галактику Мова (ігри зі словами, Читайко в uk, англійська) — для сімей без ігор цієї галактики",
+    "about": "Invites the family to the Language galaxy: own-language word games plus English word games.",
+    "button": "cabinet",
+    "picture": null,
+    "planNote": false,
+    "uk": {
+      "subject": "Галактика Мова: літери, рими і перше читання",
+      "preheader": "Абетка, Шукач Рим, Читайко — і англійські слова для всіх",
+      "title": "Від літери до речення",
+      "intro": "У Pulsar Kids є галактика Мова. Тут дитина впізнає літери, складає слова, шукає рими й будує речення — голос читає кожне завдання вголос.",
+      "points": [
+        [
+          "sprout",
+          "Абетка, Лопни Бульбашку, Шукач Рим",
+          "Молодшим добре почати з Абетки й бульбашок із літерами. Старшим цікаві Ланцюжок Слів, Будівельник Речень і Пошук слів."
+        ],
+        [
+          "play",
+          "Читайко",
+          "Дитина читає вголос, а гра слухає через мікрофон. Мікрофон працює, лише якщо ви дозволили його в кабінеті батьків."
+        ],
+        [
+          "planet",
+          "Англійська теж тут",
+          "Будь-яка сім'я може вчити англійські слова в англійських іграх. У кабінеті можна окремо обрати мову гри й мову голосу."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні ввечері",
+        "text": "1. Кабінет батьків → «Ігри та сходинки» → Мова.\n2. Якщо хочете Читайко, дозвольте мікрофон у налаштуваннях дитини.\n3. Після гри попросіть дитину прочитати вам одне слово з книжки."
+      },
+      "outro": "Нові слова з ігор теж просувають подорож у «Моєму світі».",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "The Language galaxy: letters, rhymes, sentences",
+      "preheader": "Alphabet, Rhyme Matcher, Sentence Builder and more word games in your parents' area",
+      "title": "From a letter to a whole sentence",
+      "intro": "Pulsar Kids has a Language galaxy. Here your child recognizes letters, builds words, matches rhymes and puts sentences together. A voice reads every task aloud.",
+      "points": [
+        [
+          "sprout",
+          "Alphabet, Bubble Pop, Rhyme Matcher",
+          "Younger children do well starting with Alphabet and popping letter bubbles. Older ones enjoy Word Chain, Sentence Builder and Word Search."
+        ],
+        [
+          "steps",
+          "Step by step",
+          "Each next step is a little harder, and words learned earlier come back later for practice. A hint is spoken aloud if your child needs it."
+        ],
+        [
+          "planet",
+          "Two languages if you like",
+          "In the parents' area you choose the game language and the voice language separately, so English word games can sit next to another language the family speaks."
+        ]
+      ],
+      "card": {
+        "title": "Try it tonight",
+        "text": "1. Parents' area → Games and steps → Language.\n2. Your child plays Rhyme Matcher.\n3. At bedtime, take turns finding a word that rhymes with one from the game."
+      },
+      "outro": "Every new word also moves the journey in My World forward.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Galaktyka Język: litery, rymy i zdania",
+      "preheader": "Alfabet, Szukamy rymów, Budujemy zdania — oraz angielskie słówka dla chętnych",
+      "title": "Od litery do całego zdania",
+      "intro": "W Pulsar Kids jest galaktyka Język. Dziecko rozpoznaje litery, układa słowa, szuka rymów i buduje zdania. Głos czyta każde zadanie na głos.",
+      "points": [
+        [
+          "sprout",
+          "Alfabet, Bańki mydlane, Szukamy rymów",
+          "Młodszym dzieciom dobrze zacząć od Alfabetu i baniek z literami. Starsze polubią Łańcuszek słów, Budujemy zdania i Szukanie słów."
+        ],
+        [
+          "planet",
+          "Angielski też tu jest",
+          "Każda rodzina może uczyć się angielskich słówek w angielskich grach słownych. W panelu rodzica język gry i język głosu wybiera się osobno."
+        ],
+        [
+          "steps",
+          "Krok po kroku",
+          "Każdy kolejny stopień jest odrobinę trudniejszy, a poznane słowa wracają później do powtórki. Podpowiedź gra wypowiada na głos."
+        ]
+      ],
+      "card": {
+        "title": "Propozycja na dziś wieczór",
+        "text": "1. Panel rodzica → „Gry i stopnie” → Język.\n2. Dziecko gra w Szukamy rymów.\n3. Przed snem szukajcie na zmianę rymu do słowa z gry."
+      },
+      "outro": "Każde nowe słowo przybliża też podróż w „Moim świecie”.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "galaxy-logic",
+    "description": "Discover: запрошення в галактику Логіка (візерунки, Тіньове Лото, Логічні Задачі, Котра година?) — для сімей без ігор цієї галактики",
+    "about": "Invites the family to the Logic galaxy: patterns, shadows, riddles and reading a clock.",
+    "button": "cabinet",
+    "picture": "mystery",
+    "planNote": false,
+    "uk": {
+      "subject": "Галактика Логіка: візерунки, тіні й годинник",
+      "preheader": "Тіньове Лото, Логічні Задачі, Котра година? — і як відкрити галактику",
+      "title": "Думати крок за кроком",
+      "intro": "У Pulsar Kids є галактика Логіка. Тут дитина продовжує візерунки, шукає тінь предмета, відображає малюнок у дзеркалі й розгадує загадки.",
+      "points": [
+        [
+          "sprout",
+          "Тіньове Лото і Ритм і Візерунки",
+          "Добрий початок для молодших: знайти, чия це тінь, і що буде далі у візерунку. Дзеркало вчить бачити симетрію."
+        ],
+        [
+          "time",
+          "Котра година?",
+          "Дитина вчиться читати годинник. Якщо потрібна підказка, стрілки на циферблаті блимають, а голос пояснює, куди дивитися."
+        ],
+        [
+          "hint",
+          "Логічні Задачі",
+          "Загадки для старших дітей. Підказка стає конкретнішою з кожною спробою, і пропущене завдання повертається в кінці рівня."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні ввечері",
+        "text": "1. Кабінет батьків → «Ігри та сходинки» → Логіка.\n2. Дитина грає в «Котра година?».\n3. Перед сном спитайте, котра година на кухонному годиннику."
+      },
+      "outro": "Логічні сходинки теж приносять артефакти для «Мого світу».",
+      "button": "Відкрити кабінет",
+      "pictureCaption": "Загадка з галактики Логіка"
+    },
+    "en": {
+      "subject": "The Logic galaxy: patterns, shadows and clocks",
+      "preheader": "Shadow Lotto, Logic Riddles, What Time Is It? and how to open the galaxy",
+      "title": "Thinking it through, step by step",
+      "intro": "Pulsar Kids has a Logic galaxy. Here your child continues patterns, finds an object's shadow, mirrors a picture and solves riddles.",
+      "points": [
+        [
+          "sprout",
+          "Shadow Lotto and Rhythm and Patterns",
+          "A good start for younger kids: whose shadow is this, and what comes next in the pattern? The Mirror teaches symmetry."
+        ],
+        [
+          "time",
+          "What Time Is It?",
+          "Your child learns to read a clock. When a hint is needed, the hands on the clock face blink and the voice explains where to look."
+        ],
+        [
+          "hint",
+          "Logic Riddles",
+          "Riddles for older children. The hint gets more concrete with each try, and a missed task comes back at the end of the level."
+        ]
+      ],
+      "card": {
+        "title": "Try it tonight",
+        "text": "1. Parents' area → Games and steps → Logic.\n2. Your child plays What Time Is It?\n3. Before bed, ask what time the kitchen clock shows."
+      },
+      "outro": "Logic steps earn artifacts for My World too.",
+      "button": "Open parents' area",
+      "pictureCaption": "A riddle from the Logic galaxy"
+    },
+    "pl": {
+      "subject": "Galaktyka Logika: wzory, cienie i zegar",
+      "preheader": "Lotto z cieniami, Zagadki logiczne, Która godzina? — i jak otworzyć galaktykę",
+      "title": "Myślimy krok po kroku",
+      "intro": "W Pulsar Kids jest galaktyka Logika. Dziecko kontynuuje wzory, szuka cienia przedmiotu, odbija obrazek w lustrze i rozwiązuje zagadki.",
+      "points": [
+        [
+          "sprout",
+          "Lotto z cieniami, Rytm i wzory",
+          "Dobry początek dla młodszych: czyj to cień i co będzie dalej we wzorze? Lustro uczy dostrzegać symetrię."
+        ],
+        [
+          "time",
+          "Która godzina?",
+          "Dziecko uczy się odczytywać zegar. Gdy potrzebna jest podpowiedź, wskazówki na tarczy migają, a głos wyjaśnia, gdzie patrzeć."
+        ],
+        [
+          "hint",
+          "Zagadki logiczne",
+          "Zagadki dla starszych dzieci. Podpowiedź z każdą próbą jest konkretniejsza, a pominięte zadanie wraca na końcu poziomu."
+        ]
+      ],
+      "card": {
+        "title": "Propozycja na dziś wieczór",
+        "text": "1. Panel rodzica → „Gry i stopnie” → Logika.\n2. Dziecko gra w Która godzina?\n3. Przed snem zapytajcie, którą godzinę pokazuje zegar w kuchni."
+      },
+      "outro": "Stopnie z logiki też dają artefakty do „Mojego świata”.",
+      "button": "Otwórz panel rodzica",
+      "pictureCaption": "Zagadka z galaktyki Logika"
+    }
+  },
+  {
+    "slug": "galaxy-astronomy",
+    "description": "Discover: запрошення в галактику Астрономія (Парад Планет, Космічний Навігатор; зв'язок з подорожжю до Сонця) — для сімей без ігор цієї галактики",
+    "about": "Invites the family to the Astronomy galaxy: Parade of Planets, Space Navigator, tied to My World.",
+    "button": "cabinet",
+    "picture": null,
+    "planNote": false,
+    "uk": {
+      "subject": "Галактика Астрономія: планети й сузір'я",
+      "preheader": "Парад Планет і Космічний Навігатор — поруч із подорожжю до Сонця в «Моєму світі»",
+      "title": "Планети, які дитина вже знає з подорожі",
+      "intro": "У «Моєму світі» дитина летить від Нептуна до Меркурія, а мета — Сонце. У галактиці Астрономія можна дізнатися більше про ці планети й зорі.",
+      "points": [
+        [
+          "planet",
+          "Парад Планет",
+          "Дитина знайомиться з планетами Сонячної системи і їхнім порядком. Ті самі планети вона бачить у своїй подорожі."
+        ],
+        [
+          "goals",
+          "Космічний Навігатор",
+          "Гра про сузір'я: дитина вчиться впізнавати візерунки зір на небі. Зірки на картці гри показують складність."
+        ],
+        [
+          "steps",
+          "Кожна сходинка рахується",
+          "Артефакти з цих ігор ідуть на будівлі в «Моєму світі», а ключі знань відкривають станції на планетах."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні ввечері",
+        "text": "1. Кабінет батьків → «Ігри та сходинки» → Астрономія.\n2. Дитина грає в Космічний Навігатор.\n3. Якщо небо ясне, вийдіть на кілька хвилин і пошукайте зорі разом."
+      },
+      "outro": "",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "The Astronomy galaxy: planets and stars",
+      "preheader": "Parade of Planets and Space Navigator, right next to the journey to the Sun in My World",
+      "title": "The planets from your child's own journey",
+      "intro": "In My World your child travels from Neptune to Mercury, heading for the Sun. The Astronomy galaxy is where to learn more about those planets and stars.",
+      "points": [
+        [
+          "planet",
+          "Parade of Planets",
+          "Your child gets to know the planets of the Solar System and their order. These are the same planets from their own journey."
+        ],
+        [
+          "goals",
+          "Space Navigator",
+          "A game about constellations: your child learns to recognize star patterns in the sky. The stars on the game card show its difficulty."
+        ],
+        [
+          "steps",
+          "Every step counts",
+          "Artifacts from these games go toward buildings in My World, and knowledge keys open stations on the planets."
+        ]
+      ],
+      "card": {
+        "title": "Try it tonight",
+        "text": "1. Parents' area → Games and steps → Astronomy.\n2. Your child plays Space Navigator.\n3. If the sky is clear, step outside for a few minutes and look for stars together."
+      },
+      "outro": "",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Galaktyka Astronomia: planety i gwiazdozbiory",
+      "preheader": "Parada planet i Kosmiczny nawigator — tuż obok podróży do Słońca w „Moim świecie”",
+      "title": "Planety, które dziecko zna już z podróży",
+      "intro": "W „Moim świecie” dziecko leci od Neptuna do Merkurego, a celem jest Słońce. W galaktyce Astronomia można dowiedzieć się więcej o tych planetach i gwiazdach.",
+      "points": [
+        [
+          "planet",
+          "Parada planet",
+          "Dziecko poznaje planety Układu Słonecznego i ich kolejność. To te same planety, które odwiedza w swojej podróży."
+        ],
+        [
+          "goals",
+          "Kosmiczny nawigator",
+          "Gra o gwiazdozbiorach: dziecko uczy się rozpoznawać układy gwiazd na niebie. Gwiazdki na karcie gry pokazują poziom trudności."
+        ],
+        [
+          "steps",
+          "Każdy stopień się liczy",
+          "Artefakty z tych gier idą na budowle w „Moim świecie”, a klucze wiedzy otwierają stacje na planetach."
+        ]
+      ],
+      "card": {
+        "title": "Propozycja na dziś wieczór",
+        "text": "1. Panel rodzica → „Gry i stopnie” → Astronomia.\n2. Dziecko gra w Kosmiczny nawigator.\n3. Jeśli niebo jest czyste, wyjdźcie na kilka minut i poszukajcie razem gwiazd."
+      },
+      "outro": "",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "galaxy-history",
+    "description": "Discover: запрошення в галактику Історія (динозаври, часова машина, видатні постаті й винаходи світу і своєї країни) — для сімей без ігор цієї галактики",
+    "about": "Invites the family to the History galaxy: dinosaurs, time machine, great people and inventions.",
+    "button": "cabinet",
+    "picture": null,
+    "planNote": false,
+    "uk": {
+      "subject": "Галактика Історія: від динозаврів до винаходів",
+      "preheader": "Динозаври, Часова Машина, видатні постаті й винаходи світу і вашої країни",
+      "title": "Подорож у часі, крок за кроком",
+      "intro": "У Pulsar Kids є галактика Історія. Тут дитина знайомиться з динозаврами, мандрує епохами й дізнається про людей і винаходи, що змінили світ.",
+      "points": [
+        [
+          "sprout",
+          "Динозаври",
+          "Добрий початок для молодших дітей. Голос читає кожне завдання й факт уголос, тож читати самій не потрібно."
+        ],
+        [
+          "time",
+          "Часова Машина",
+          "Дитина розкладає епохи по порядку й бачить, що було раніше, а що пізніше. Кожна наступна сходинка трохи складніша."
+        ],
+        [
+          "children",
+          "Видатні постаті й винаходи",
+          "Марія Кюрі, Леонардо да Вінчі, Ніл Армстронг — і окремі ігри про видатних людей та винаходи своєї країни. Ці ігри пасують старшим."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні ввечері",
+        "text": "1. Кабінет батьків → «Ігри та сходинки» → Історія.\n2. Дитина грає в Видатні Винаходи Країни.\n3. За вечерею спитайте, який винахід їй запам'ятався і чому."
+      },
+      "outro": "Кожна сходинка в історії теж приносить артефакти для «Мого світу».",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "The History galaxy: from dinosaurs to inventions",
+      "preheader": "Dinosaurs, Time Machine, and great people and inventions of the world and your country",
+      "title": "A trip through time, one step at a time",
+      "intro": "Pulsar Kids has a History galaxy. Here your child meets dinosaurs, travels through the ages and learns about people and inventions that changed the world.",
+      "points": [
+        [
+          "sprout",
+          "Dinosaurs",
+          "A good start for younger children. The voice reads every task and fact aloud, so your child doesn't need to read alone."
+        ],
+        [
+          "time",
+          "Time Machine",
+          "Your child puts epochs in order and sees what came earlier and what came later. Each next step is a little harder."
+        ],
+        [
+          "children",
+          "Great people and inventions",
+          "Marie Curie, Leonardo da Vinci, Neil Armstrong, plus separate games about great people and inventions of your own country. These suit older kids."
+        ]
+      ],
+      "card": {
+        "title": "Try it tonight",
+        "text": "1. Parents' area → Games and steps → History.\n2. Your child plays Great Inventions of Your Country.\n3. At dinner, ask which invention they remember and why."
+      },
+      "outro": "Every history step earns artifacts for My World too.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Galaktyka Historia: od dinozaurów do wynalazków",
+      "preheader": "Dinozaury, Wehikuł czasu, wybitne postaci i wynalazki świata oraz Państwa kraju",
+      "title": "Podróż w czasie, stopień po stopniu",
+      "intro": "W Pulsar Kids jest galaktyka Historia. Dziecko poznaje dinozaury, podróżuje przez epoki i dowiaduje się o ludziach i wynalazkach, które zmieniły świat.",
+      "points": [
+        [
+          "sprout",
+          "Dinozaury",
+          "Dobry początek dla młodszych dzieci. Głos czyta każde zadanie i ciekawostkę na głos, więc dziecko nie musi czytać samo."
+        ],
+        [
+          "time",
+          "Wehikuł czasu",
+          "Dziecko układa epoki po kolei i widzi, co było wcześniej, a co później. Każdy kolejny stopień jest odrobinę trudniejszy."
+        ],
+        [
+          "children",
+          "Wybitne postaci i wynalazki",
+          "Maria Skłodowska-Curie, Leonardo da Vinci, Neil Armstrong — oraz osobne gry o wybitnych postaciach i wynalazkach własnego kraju. Pasują starszym dzieciom."
+        ]
+      ],
+      "card": {
+        "title": "Propozycja na dziś wieczór",
+        "text": "1. Panel rodzica → „Gry i stopnie” → Historia.\n2. Dziecko gra w Wielkie wynalazki kraju.\n3. Przy kolacji zapytajcie, który wynalazek zapamiętało i dlaczego."
+      },
+      "outro": "Każdy stopień z historii daje też artefakty do „Mojego świata”.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "galaxy-ecology",
+    "description": "Discover: запрошення в галактику Екологія (Еко-патруль — сортування сміття, Чому так?) — для сімей без ігор цієї галактики",
+    "about": "Invites the family to the Ecology galaxy: Eco Patrol waste sorting and Why Is That?",
+    "button": "cabinet",
+    "picture": null,
+    "planNote": false,
+    "uk": {
+      "subject": "Галактика Екологія: сортуємо і питаємо «чому?»",
+      "preheader": "Еко-патруль і Чому так? — і як перенести гру на свою кухню",
+      "title": "Скло, папір, пластик — куди що?",
+      "intro": "У Pulsar Kids є галактика Екологія. Тут дитина вчиться сортувати відходи й шукає відповіді на прості питання про природу навколо.",
+      "points": [
+        [
+          "sprout",
+          "Еко-патруль",
+          "Дитина розкладає відходи: скло, папір, пластик, метал і органіку. Якщо вибір інший, гра спершу називає його, а потім підказує."
+        ],
+        [
+          "hint",
+          "Чому так?",
+          "Гра про те, чому в природі все відбувається саме так. Голос читає питання й підказки вголос."
+        ],
+        [
+          "children",
+          "Молодшим і старшим",
+          "Кожна гра — шлях зі сходинок, і наступна трохи складніша. Зірки на картці показують складність, тож легко вибрати, з чого почати."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні ввечері",
+        "text": "1. Кабінет батьків → «Ігри та сходинки» → Екологія.\n2. Дитина грає в Еко-патруль.\n3. Після вечері хай вона сама розкладе кілька упаковок по ваших домашніх контейнерах."
+      },
+      "outro": "Сходинки Еко-патруля теж приносять артефакти для «Мого світу».",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "The Ecology galaxy: sorting and asking why",
+      "preheader": "Eco Patrol and Why Is That?, and how to bring the game into your kitchen",
+      "title": "Glass, paper, plastic: where does it go?",
+      "intro": "Pulsar Kids has an Ecology galaxy. Here your child learns to sort waste and looks for answers to simple questions about nature all around.",
+      "points": [
+        [
+          "sprout",
+          "Eco Patrol",
+          "Your child sorts waste into glass, paper, plastic, metal and organic. If the pick is different, the game first names it, then gives a hint."
+        ],
+        [
+          "hint",
+          "Why Is That?",
+          "A game about why things in nature happen the way they do. The voice reads questions and hints aloud."
+        ],
+        [
+          "children",
+          "For younger and older kids",
+          "Each game is a path of steps, each a little harder. The stars on the card show difficulty, so it's easy to choose where to start."
+        ]
+      ],
+      "card": {
+        "title": "Try it tonight",
+        "text": "1. Parents' area → Games and steps → Ecology.\n2. Your child plays Eco Patrol.\n3. After dinner, let your child sort a few packages into your own recycling bins."
+      },
+      "outro": "Eco Patrol steps earn artifacts for My World too.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Galaktyka Ekologia: segregujemy i pytamy „dlaczego?”",
+      "preheader": "Eko-patrol i Dlaczego tak? — i jak przenieść grę do własnej kuchni",
+      "title": "Szkło, papier, plastik — co gdzie?",
+      "intro": "W Pulsar Kids jest galaktyka Ekologia. Dziecko uczy się segregować odpady i szuka odpowiedzi na proste pytania o przyrodę wokół.",
+      "points": [
+        [
+          "sprout",
+          "Eko-patrol",
+          "Dziecko segreguje odpady: szkło, papier, plastik, metal i bio. Gdy wybierze inaczej, gra najpierw to nazywa, a potem podpowiada."
+        ],
+        [
+          "hint",
+          "Dlaczego tak?",
+          "Gra o tym, dlaczego w przyrodzie wszystko dzieje się właśnie tak. Głos czyta pytania i podpowiedzi na głos."
+        ],
+        [
+          "children",
+          "Dla młodszych i starszych",
+          "Każda gra to ścieżka stopni, a każdy kolejny jest odrobinę trudniejszy. Gwiazdki na karcie pokazują trudność, więc łatwo wybrać początek."
+        ]
+      ],
+      "card": {
+        "title": "Propozycja na dziś wieczór",
+        "text": "1. Panel rodzica → „Gry i stopnie” → Ekologia.\n2. Dziecko gra w Eko-patrol.\n3. Po kolacji niech samo posegreguje kilka opakowań do Państwa domowych pojemników."
+      },
+      "outro": "Stopnie Eko-patrolu dają też artefakty do „Mojego świata”.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "galaxy-nature",
+    "description": "Discover: запрошення в галактику Природа (Пори року і місяці + ідея прогулянки) — для сімей без ігор цієї галактики",
+    "about": "Invites the family to the Nature galaxy: Seasons and Months, plus a walk to look at the season.",
+    "button": "cabinet",
+    "picture": null,
+    "planNote": false,
+    "uk": {
+      "subject": "Галактика Природа: пори року і місяці",
+      "preheader": "Гра «Пори року і місяці» і прогулянка, щоб побачити сезон на власні очі",
+      "title": "Зима, весна, літо, осінь — і всі місяці",
+      "intro": "У Pulsar Kids є галактика Природа. У грі «Пори року і місяці» дитина вчиться, яка пора року зараз, які місяці до неї належать і як змінюється природа.",
+      "points": [
+        [
+          "calendar",
+          "Пори року і місяці",
+          "Дитина розкладає місяці по порах року й упізнає їхні прикмети. Гра добре пасує молодшим дітям."
+        ],
+        [
+          "planet",
+          "Своя країна першою",
+          "Країну дитини вказують у кабінеті, і ігри про природу показують спершу її місця."
+        ],
+        [
+          "steps",
+          "Крок за кроком",
+          "Кожна наступна сходинка трохи складніша, а вивчене згодом повертається для повторення."
+        ]
+      ],
+      "card": {
+        "title": "Ідея для прогулянки",
+        "text": "1. Кабінет батьків → «Ігри та сходинки» → Природа.\n2. Дитина грає в «Пори року і місяці».\n3. На прогулянці пошукайте разом три прикмети цієї пори року: сніг чи листя, птахів, одяг людей."
+      },
+      "outro": "Сходинки з природи теж приносять артефакти для «Мого світу».",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "The Nature galaxy: seasons and months",
+      "preheader": "Seasons and Months, plus a walk to see the season with your own eyes",
+      "title": "Winter, spring, summer, fall, and every month",
+      "intro": "Pulsar Kids has a Nature galaxy. In Seasons and Months your child learns which season it is now, which months belong to it and how nature changes.",
+      "points": [
+        [
+          "calendar",
+          "Seasons and Months",
+          "Your child sorts the months into seasons and recognizes the signs of each. This game suits younger children well."
+        ],
+        [
+          "planet",
+          "Your own country first",
+          "You set your child's country in the parents' area, and nature games show its places first."
+        ],
+        [
+          "steps",
+          "Step by step",
+          "Each next step is a little harder, and what was learned comes back later for practice."
+        ]
+      ],
+      "card": {
+        "title": "An idea for a walk",
+        "text": "1. Parents' area → Games and steps → Nature.\n2. Your child plays Seasons and Months.\n3. On your next walk, look together for three signs of this season: snow or leaves, birds, what people wear."
+      },
+      "outro": "Nature steps earn artifacts for My World too.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Galaktyka Przyroda: pory roku i miesiące",
+      "preheader": "Gra Pory roku i miesiące oraz spacer, by zobaczyć porę roku na własne oczy",
+      "title": "Zima, wiosna, lato, jesień — i wszystkie miesiące",
+      "intro": "W Pulsar Kids jest galaktyka Przyroda. W grze Pory roku i miesiące dziecko uczy się, jaka jest teraz pora roku, które miesiące do niej należą i jak zmienia się przyroda.",
+      "points": [
+        [
+          "calendar",
+          "Pory roku i miesiące",
+          "Dziecko układa miesiące według pór roku i rozpoznaje ich oznaki. Ta gra dobrze pasuje młodszym dzieciom."
+        ],
+        [
+          "planet",
+          "Najpierw własny kraj",
+          "Kraj dziecka ustawiają Państwo w panelu rodzica, a gry o przyrodzie pokazują najpierw jego miejsca."
+        ],
+        [
+          "steps",
+          "Krok po kroku",
+          "Każdy kolejny stopień jest odrobinę trudniejszy, a to, czego dziecko się nauczyło, wraca później do powtórki."
+        ]
+      ],
+      "card": {
+        "title": "Pomysł na spacer",
+        "text": "1. Panel rodzica → „Gry i stopnie” → Przyroda.\n2. Dziecko gra w Pory roku i miesiące.\n3. Na spacerze poszukajcie razem trzech oznak tej pory roku: śnieg lub liście, ptaki, ubrania ludzi."
+      },
+      "outro": "Stopnie z przyrody dają też artefakty do „Mojego świata”.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "galaxy-art",
+    "description": "Discover: запрошення в галактику Творчість (Змішувач Кольорів, Вивчаємо кольори) — для сімей без ігор цієї галактики",
+    "about": "Invites the family to the Art galaxy: Color Mixer and Learning colors.",
+    "button": "cabinet",
+    "picture": "mixer",
+    "planNote": false,
+    "uk": {
+      "subject": "Галактика Творчість: змішуємо кольори",
+      "preheader": "Змішувач Кольорів і Вивчаємо кольори — і фарби на кухонному столі",
+      "title": "Що вийде, якщо змішати синій і жовтий?",
+      "intro": "У Pulsar Kids є галактика Творчість. Тут дитина вивчає кольори й пробує, які нові відтінки виходять, коли їх змішати.",
+      "points": [
+        [
+          "sprout",
+          "Вивчаємо кольори",
+          "Добрий початок для молодших: назви кольорів, і голос читає кожне завдання вголос."
+        ],
+        [
+          "play",
+          "Змішувач Кольорів",
+          "Дитина змішує фарби й бачить, як із двох кольорів народжується третій. Кожна наступна сходинка трохи складніша."
+        ],
+        [
+          "hint",
+          "Підказки без поспіху",
+          "Якщо вибір інший, гра спершу називає колір, який обрала дитина, а потім підказує. На завданнях немає відліку часу."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні ввечері",
+        "text": "1. Кабінет батьків → «Ігри та сходинки» → Творчість.\n2. Дитина грає в Змішувач Кольорів.\n3. Потім візьміть дві фарби й перевірте разом на папері, чи вийде той самий колір."
+      },
+      "outro": "Сходинки з творчості теж приносять артефакти для «Мого світу».",
+      "button": "Відкрити кабінет",
+      "pictureCaption": "Змішувач Кольорів: два кольори дають третій"
+    },
+    "en": {
+      "subject": "The Art galaxy: mixing colors",
+      "preheader": "Color Mixer and Learning colors, plus real paints on the kitchen table",
+      "title": "What happens when you mix blue and yellow?",
+      "intro": "Pulsar Kids has an Art galaxy. Here your child learns colors and tries out which new shades appear when they're mixed.",
+      "points": [
+        [
+          "sprout",
+          "Learning colors",
+          "A good start for younger kids: color names, with the voice reading every task aloud."
+        ],
+        [
+          "play",
+          "Color Mixer",
+          "Your child mixes paints and sees how two colors make a third. Each next step is a little harder."
+        ],
+        [
+          "hint",
+          "Hints, no rush",
+          "If the pick is different, the game first names the color your child chose, then gives a hint. There's no countdown on tasks."
+        ]
+      ],
+      "card": {
+        "title": "Try it tonight",
+        "text": "1. Parents' area → Games and steps → Art.\n2. Your child plays Color Mixer.\n3. Then grab two paints and check together on paper whether you get the same color."
+      },
+      "outro": "Art steps earn artifacts for My World too.",
+      "button": "Open parents' area",
+      "pictureCaption": "Color Mixer: two colors make a third"
+    },
+    "pl": {
+      "subject": "Galaktyka Sztuka: mieszamy kolory",
+      "preheader": "Mieszalnik Kolorów i Poznajemy kolory — oraz prawdziwe farby na stole",
+      "title": "Co wyjdzie z niebieskiego i żółtego?",
+      "intro": "W Pulsar Kids jest galaktyka Sztuka. Dziecko poznaje kolory i sprawdza, jakie nowe odcienie powstają, gdy się je zmiesza.",
+      "points": [
+        [
+          "sprout",
+          "Poznajemy kolory",
+          "Dobry początek dla młodszych: nazwy kolorów, a głos czyta każde zadanie na głos."
+        ],
+        [
+          "play",
+          "Mieszalnik Kolorów",
+          "Dziecko miesza farby i widzi, jak z dwóch kolorów powstaje trzeci. Każdy kolejny stopień jest odrobinę trudniejszy."
+        ],
+        [
+          "hint",
+          "Podpowiedzi bez pośpiechu",
+          "Gdy dziecko wybierze inaczej, gra najpierw nazywa wybrany kolor, a potem podpowiada. Na zadaniach nie ma odliczania czasu."
+        ]
+      ],
+      "card": {
+        "title": "Propozycja na dziś wieczór",
+        "text": "1. Panel rodzica → „Gry i stopnie” → Sztuka.\n2. Dziecko gra w Mieszalnik Kolorów.\n3. Potem weźcie dwie farby i sprawdźcie razem na papierze, czy wyjdzie ten sam kolor."
+      },
+      "outro": "Stopnie ze sztuki dają też artefakty do „Mojego świata”.",
+      "button": "Otwórz panel rodzica",
+      "pictureCaption": "Mieszalnik Kolorów: z dwóch kolorów powstaje trzeci"
+    }
+  },
+  {
+    "slug": "talk-at-dinner",
+    "planNote": false,
+    "description": "Discover: три питання за вечерею про те, що дитина дізналася в грі (про факт, а не бали). Для всіх родин, де дитина грає.",
+    "about": "Three dinner-table questions about what the child learned in the game today, about facts rather than scores.",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Три питання за вечерею про сьогоднішню гру",
+      "preheader": "Розмова на п'ять хвилин про прапор, планету чи нове слово, а не про бали",
+      "title": "Три питання за вечерею",
+      "intro": "Після гри в дитини свіжі факти: прапор, океан, динозавр, нове слово. Коротка розмова за вечерею допомагає їх повторити. Питайте про те, що дитина побачила й дізналася, а не про кількість нагород.",
+      "points": [
+        [
+          "planet",
+          "Що було найцікавішим?",
+          "Дитина сама обере тему, а ви почуєте, що їй запам'яталося. Іноді це прапор, іноді планета, іноді слово, яке смішно звучить."
+        ],
+        [
+          "sprout",
+          "Розкажи мені один факт",
+          "«Розкажи мені щось, чого я, може, ще не знаю». Пояснюючи вам, дитина ще раз проговорює вивчене своїми словами."
+        ],
+        [
+          "steps",
+          "Яке завдання було складним?",
+          "«Яке завдання довелося розв'язувати кілька разів? Як вийшло зрештою?» Так розмова йде про шлях до відповіді, а не про оцінку."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні",
+        "text": "Одне питання за вечерею — і дослухайте відповідь до кінця. Якщо дитина захоче показати, відкрийте гру разом після їжі."
+      },
+      "outro": "Тему для розмови підкаже кабінет: у «Ігри та сходинки» видно, на якій сходинці дитина в кожній грі.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "Three dinner questions about today's game",
+      "preheader": "A five-minute talk about a flag, a planet or a new word, not about points",
+      "title": "Three questions for dinner",
+      "intro": "After playing, your child is full of fresh facts: a flag, an ocean, a new word. A short chat at dinner is a nice way to go over them. Ask what your child saw and learned, not about rewards.",
+      "points": [
+        [
+          "planet",
+          "What was the most fun?",
+          "Your child picks the topic, and you hear what stuck: a flag, a planet, a funny-sounding word."
+        ],
+        [
+          "sprout",
+          "Tell me one fact",
+          "“Tell me something I might not know.” Explaining it, your child puts it into their own words."
+        ],
+        [
+          "steps",
+          "What was tricky?",
+          "“Which task took a few tries? How did it go?” The talk is about the way, not a score."
+        ]
+      ],
+      "card": {
+        "title": "Try it tonight",
+        "text": "Ask one question at dinner and listen to the whole answer. If your child wants to show you, open the game together after the meal."
+      },
+      "outro": "Need a topic? In the parents' area, “Games and steps” shows which step your child is on in each game.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Trzy pytania przy kolacji o dzisiejszą grę",
+      "preheader": "Pięć minut rozmowy o fladze, planecie albo nowym słowie, a nie o punktach",
+      "title": "Trzy pytania przy kolacji",
+      "intro": "Po grze dziecko ma w głowie świeże wiadomości: flagę, ocean, dinozaura, nowe słowo. Krótka rozmowa przy kolacji to dobra okazja, żeby je powtórzyć. Warto pytać o to, co dziecko zobaczyło i czego się dowiedziało, a nie o nagrody.",
+      "points": [
+        [
+          "planet",
+          "Co było najciekawsze?",
+          "Dziecko samo wybiera temat, a Państwo słyszą, co zapamiętało. Czasem to flaga, czasem planeta, a czasem słowo, które zabawnie brzmi."
+        ],
+        [
+          "sprout",
+          "Opowiedz mi jedną rzecz",
+          "„Opowiedz mi coś, czego może jeszcze nie wiem”. Tłumacząc to Państwu, dziecko powtarza wiedzę własnymi słowami."
+        ],
+        [
+          "steps",
+          "Co było trudne?",
+          "„Które zadanie wymagało kilku prób? Jak w końcu poszło?” Rozmowa dotyczy drogi do odpowiedzi, a nie oceny."
+        ]
+      ],
+      "card": {
+        "title": "Na dziś wieczór",
+        "text": "Jedno pytanie przy kolacji i cierpliwe wysłuchanie odpowiedzi. Jeśli dziecko zechce coś pokazać, mogą Państwo po posiłku otworzyć grę razem."
+      },
+      "outro": "Temat podpowie panel rodzica: w „Gry i stopnie” widać, na którym stopniu jest dziecko w każdej grze.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "praise-the-effort",
+    "planNote": false,
+    "description": "Discover: як хвалити зусилля й спосіб, а не «розумницю»; приклади фраз. Для всіх родин, де дитина грає.",
+    "about": "Praise effort and strategy instead of saying the child is smart, with example phrases.",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Як хвалити дитину після складної сходинки",
+      "preheader": "Назвіть зусилля і спосіб — кілька фраз, які легко запам'ятати",
+      "title": "Хвалимо зусилля, а не «розумницю»",
+      "intro": "Дитина пройшла складну сходинку, і хочеться сказати: «Ти в мене розумниця». Спробуйте натомість назвати те, що дитина зробила: шукала уважно, придумала спосіб, дослухала підказку. Так похвала показує, що саме варто робити і наступного разу.",
+      "points": [
+        [
+          "goals",
+          "Назвіть зусилля",
+          "«Бачу, як уважно ти шукаєш». Дитина чує, що цінують її старання, а воно є завжди, навіть коли завдання важке."
+        ],
+        [
+          "hint",
+          "Назвіть спосіб",
+          "«Рахувати скибочки по одній — гарний спосіб!» Так дитина помічає свою стратегію й зможе повторити її в іншій задачі."
+        ],
+        [
+          "sprout",
+          "Попросіть показати",
+          "«Покажи, як ти це рахуєш». Пояснюючи, дитина ще раз проходить свій шлях до відповіді."
+        ]
+      ],
+      "card": {
+        "title": "Фрази на тиждень",
+        "text": "«Бачу, як уважно ти шукаєш»\n«Гарний спосіб — рахувати по одній»\n«Покажи, як ти це робиш»\n«Ще одна спроба — і ти ближче»"
+      },
+      "outro": "У грі так само: після кожної спроби дитина чує, що вона обрала, і підказку, а не оцінку.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "How to praise your child after a hard step",
+      "preheader": "Name the effort and the strategy: a few phrases that are easy to remember",
+      "title": "Praise the effort, not “so smart”",
+      "intro": "After a hard step, “You're so smart!” is on the tip of your tongue. Try naming what your child did instead: looked carefully, found a way, listened to the hint. That shows what to do next time too.",
+      "points": [
+        [
+          "goals",
+          "Name the effort",
+          "“I can see how carefully you're looking.” Your child hears that trying counts, even when the task is hard."
+        ],
+        [
+          "hint",
+          "Name the strategy",
+          "“Counting the slices one by one is a great way to do it!” Your child notices the method and can reuse it."
+        ],
+        [
+          "sprout",
+          "Ask them to show you",
+          "“Show me how you count it.” Explaining it, your child walks the way to the answer once more."
+        ]
+      ],
+      "card": {
+        "title": "Phrases for this week",
+        "text": "“I can see how carefully you're looking”\n“Counting one by one is a great way”\n“Show me how you do it”\n“One more try and you're closer”"
+      },
+      "outro": "In the game, too, each try brings a hint, never a grade.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Jak chwalić dziecko po trudnym stopniu",
+      "preheader": "Nazwać wysiłek i sposób: kilka zdań, które łatwo zapamiętać",
+      "title": "Chwalimy wysiłek, a nie „mądrą głowę”",
+      "intro": "Dziecko przeszło trudny stopień i od razu ciśnie się na usta: „Ale z ciebie mądrala!”. Warto zamiast tego nazwać to, co dziecko zrobiło: uważnie szukało, znalazło sposób, wysłuchało podpowiedzi. Taka pochwała pokazuje, co robić także następnym razem.",
+      "points": [
+        [
+          "goals",
+          "Nazwać wysiłek",
+          "„Widzę, jak uważnie szukasz”. Dziecko słyszy, że liczą się starania, a one są zawsze, nawet gdy zadanie jest trudne."
+        ],
+        [
+          "hint",
+          "Nazwać sposób",
+          "„Liczenie kawałków po kolei to świetny sposób!” Dziecko zauważa swoją strategię i może jej użyć w innym zadaniu."
+        ],
+        [
+          "sprout",
+          "Poprosić o pokazanie",
+          "„Pokaż mi, jak to liczysz”. Tłumacząc, dziecko jeszcze raz przechodzi swoją drogę do odpowiedzi."
+        ]
+      ],
+      "card": {
+        "title": "Zdania na ten tydzień",
+        "text": "„Widzę, jak uważnie szukasz”\n„Liczenie po kolei to świetny sposób”\n„Pokaż mi, jak to robisz”\n„Jeszcze jedna próba i jesteś bliżej”"
+      },
+      "outro": "W grze jest tak samo: po każdej próbie dziecko słyszy, co wybrało, i podpowiedź, a nigdy ocenę.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "game-to-real-life",
+    "planNote": false,
+    "description": "Discover: перенести гру в життя — Магазин у справжній крамниці, «Котра година?» з кухонним годинником, прапори в подорожі.",
+    "about": "Carry the game into real life: The Shop at a real store, What Time Is It? with the kitchen clock, flags on a trip.",
+    "button": "cabinet",
+    "picture": "shop",
+    "uk": {
+      "subject": "Як перенести гру з екрана в життя",
+      "preheader": "Магазин біля дому, кухонний годинник і прапори в дорозі",
+      "title": "Гра виходить у справжнє життя",
+      "intro": "Те, що дитина вчить у грі, легко знайти навколо. Коли знання з екрана стає в пригоді в магазині чи на кухні, дитина бачить, навіщо воно.",
+      "points": [
+        [
+          "play",
+          "Магазин → справжня каса",
+          "У грі «Магазин» дитина платить монетами й купюрами вашої валюти. У крамниці дайте їй кілька монет і попросіть заплатити за булочку самостійно."
+        ],
+        [
+          "time",
+          "«Котра година?» → кухня",
+          "Запитайте біля кухонного годинника: «Котра зараз година? А коли вечеря?» Стрілки ті самі, що в грі."
+        ],
+        [
+          "planet",
+          "Прапори → подорож",
+          "У дорозі шукайте прапори на будівлях, на вокзалі чи в аеропорту. «Чий це прапор?» — і дитина пригадує гру «Вгадай Прапор»."
+        ]
+      ],
+      "card": {
+        "title": "Як налаштувати гроші",
+        "text": "Кабінет батьків → налаштування дитини → гроші в іграх. Оберіть валюту, якою ви справді платите, — і монети в грі будуть такі самі, як у гаманці."
+      },
+      "outro": "",
+      "button": "Відкрити кабінет",
+      "pictureCaption": "Гра «Магазин»: дитина платить монетами й купюрами вашої країни"
+    },
+    "en": {
+      "subject": "Take the game off the screen and into real life",
+      "preheader": "A store nearby, the kitchen clock and flags on the road",
+      "title": "The game steps into real life",
+      "intro": "What your child learns in the game is all around you. When it comes in handy at the store or in the kitchen, your child sees what it's for.",
+      "points": [
+        [
+          "play",
+          "The Shop → a real checkout",
+          "In The Shop your child pays with your country's coins and bills. At a store, hand over a few coins and let your child pay for a muffin on their own."
+        ],
+        [
+          "time",
+          "What Time Is It? → kitchen",
+          "Ask by the kitchen clock: “What time is it now? And when is dinner?” The hands are the same as in the game."
+        ],
+        [
+          "planet",
+          "Flags → on a trip",
+          "On the road, look for flags on buildings, at a station or an airport. “Whose flag is that?” and Guess the Flag comes back to mind."
+        ]
+      ],
+      "card": {
+        "title": "Setting up the money",
+        "text": "Parents' area → your child's settings → money in games. Choose the currency you pay with, and the game's coins will match your wallet."
+      },
+      "outro": "",
+      "button": "Open parents' area",
+      "pictureCaption": "The Shop: your child pays with your country's coins and bills"
+    },
+    "pl": {
+      "subject": "Jak przenieść grę z ekranu do życia",
+      "preheader": "Sklep za rogiem, zegar w kuchni i flagi w podróży",
+      "title": "Gra wychodzi do prawdziwego życia",
+      "intro": "To, czego dziecko uczy się w grze, łatwo znaleźć wokół siebie. Kiedy wiedza z ekranu przydaje się w sklepie albo w kuchni, dziecko widzi, po co mu ona.",
+      "points": [
+        [
+          "play",
+          "Sklep → prawdziwa kasa",
+          "W grze „Sklep” dziecko płaci monetami i banknotami w Państwa walucie. W sklepie warto dać mu kilka monet i pozwolić samodzielnie zapłacić za bułkę."
+        ],
+        [
+          "time",
+          "„Która godzina?” → kuchnia",
+          "Przy kuchennym zegarze można zapytać: „Która jest teraz godzina? A kiedy kolacja?” Wskazówki są takie same jak w grze."
+        ],
+        [
+          "planet",
+          "Flagi → podróż",
+          "W drodze warto szukać flag na budynkach, na dworcu czy lotnisku. „Czyja to flaga?” i od razu wraca „Zgadnij flagę”."
+        ]
+      ],
+      "card": {
+        "title": "Jak ustawić pieniądze",
+        "text": "Panel rodzica → ustawienia dziecka → pieniądze w grach. Wystarczy wybrać walutę, którą Państwo naprawdę płacą, a monety w grze będą takie jak w portfelu."
+      },
+      "outro": "",
+      "button": "Otwórz panel rodzica",
+      "pictureCaption": "Gra „Sklep”: dziecko płaci monetami i banknotami Państwa kraju"
+    }
+  },
+  {
+    "slug": "replay-is-training",
+    "planNote": false,
+    "description": "Discover: повтор сходинки — це тренування («Чудове тренування!»), без нових нагород, і чому повторювати корисно.",
+    "about": "Replaying a step is training: no new rewards, and why repetition helps learning.",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Чому дитина грає ту саму сходинку ще раз",
+      "preheader": "Повтор у грі — це тренування, і ось чому воно корисне",
+      "title": "Повтор — це тренування",
+      "intro": "Буває, дитина повертається до сходинки, яку вже пройшла. Гра зустрічає її словами «Чудове тренування!». Нових нагород за повтор немає: вони даються, коли сходинку проходять уперше. Зате є вправа.",
+      "points": [
+        [
+          "steps",
+          "Навичка стає легшою",
+          "Коли дитина вдруге додає ті самі числа чи шукає той самий прапор, вона робить це швидше й спокійніше. Знайоме завдання дає відчуття «я вмію»."
+        ],
+        [
+          "sprout",
+          "Гра теж повторює",
+          "Вивчене потім повертається на дальших сходинках, а завдання, яке не вдалося з першого разу, ще раз з'являється в кінці рівня."
+        ],
+        [
+          "chart",
+          "Можна повернути сходинку",
+          "У кабінеті батьків у «Ігри та сходинки» число біля гри — це сходинка дитини. Її можна пересунути назад, якщо хочете, щоб дитина ще потренувалася."
+        ]
+      ],
+      "card": null,
+      "outro": "Якщо дитина вибирає знайоме завдання, це гарний знак: їй хочеться відчути, що вона вже вміє.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "Why your child plays the same step again",
+      "preheader": "Replaying in the game is training, and here is why it helps",
+      "title": "Replaying is training",
+      "intro": "Sometimes your child goes back to a step they've already passed. The game greets them with “Great practice!” Replays bring no new rewards; those come the first time a step is passed. What they do bring is practice.",
+      "points": [
+        [
+          "steps",
+          "The skill gets easier",
+          "Adding the same numbers or finding the same flag a second time goes faster and feels calmer. A familiar task gives that “I can do this” feeling."
+        ],
+        [
+          "sprout",
+          "The game repeats too",
+          "What was learned comes back on later steps, and a task that didn't work out the first time shows up again at the end of the level."
+        ],
+        [
+          "chart",
+          "You can move a step back",
+          "In the parents' area, under “Games and steps”, the number next to a game is your child's step. You can move it back if you'd like more practice."
+        ]
+      ],
+      "card": null,
+      "outro": "If your child picks a familiar task, that's a good sign: they want to feel what they already know.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Dlaczego dziecko gra ten sam stopień jeszcze raz",
+      "preheader": "Powtórka w grze to trening, a oto dlaczego się przydaje",
+      "title": "Powtórka to trening",
+      "intro": "Zdarza się, że dziecko wraca do stopnia, który już przeszło. Gra wita je słowami „Świetny trening!”. Za powtórkę nie ma nowych nagród, bo te dostaje się przy pierwszym przejściu stopnia. Jest za to ćwiczenie.",
+      "points": [
+        [
+          "steps",
+          "Umiejętność staje się łatwiejsza",
+          "Kiedy dziecko drugi raz dodaje te same liczby albo szuka tej samej flagi, robi to szybciej i spokojniej. Znajome zadanie daje poczucie „umiem to”."
+        ],
+        [
+          "sprout",
+          "Gra też powtarza",
+          "Poznane rzeczy wracają na dalszych stopniach, a zadanie, które za pierwszym razem się nie udało, pojawia się ponownie na końcu poziomu."
+        ],
+        [
+          "chart",
+          "Stopień można cofnąć",
+          "W panelu rodzica, w „Gry i stopnie”, liczba przy grze to stopień dziecka. Można go cofnąć, jeśli chcą Państwo, żeby dziecko jeszcze poćwiczyło."
+        ]
+      ],
+      "card": null,
+      "outro": "Jeśli dziecko wybiera znajome zadanie, to dobry znak: chce poczuć, że już coś umie.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "keys-and-stations",
+    "planNote": false,
+    "description": "Discover: що таке ключі знань і станції знань у «Мій світ» і як дитина їх заробляє.",
+    "about": "What knowledge keys and knowledge stations are in My World and how the child earns them.",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Ключі знань і станції знань у «Мій світ»",
+      "preheader": "Що відкривають ключі на шляху гри і навіщо станції на кожній планеті",
+      "title": "Ключі знань відкривають станції",
+      "intro": "У «Мій світ» дитина подорожує справжньою Сонячною системою, від Нептуна до Меркурія. Крім артефактів, там є друга валюта — ключі знань. Ось як вони працюють.",
+      "points": [
+        [
+          "steps",
+          "Де лежать ключі",
+          "Ключі знань чекають на деяких сходинках шляху кожної гри, приблизно на кожній шостій. Шлях заздалегідь показує, де лежить ключ."
+        ],
+        [
+          "planet",
+          "Що вони відкривають",
+          "Ключ відкриває станцію знань. На кожній планеті їх десять, і кожна в дусі планети: на Марсі, наприклад, майстерня марсоходів."
+        ],
+        [
+          "goals",
+          "Навіщо станції",
+          "Щоб полетіти на наступну планету, треба відкрити щонайменше шість станцій із десяти. Тож кожна гра, від множення до прапорів, рухає подорож уперед."
+        ]
+      ],
+      "card": {
+        "title": "Запитайте дитину",
+        "text": "«Яку станцію ти відкриєш наступною?» Нехай дитина покаже свою планету — так легко побачити, куди ведуть її ключі."
+      },
+      "outro": "Ключ дається, коли сходинку проходять уперше, тому він завжди означає нове вивчене.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "Knowledge keys and stations in My World",
+      "preheader": "What the keys on a game's path open, and why every planet has stations",
+      "title": "Knowledge keys open stations",
+      "intro": "In My World your child travels through the real Solar System, from Neptune to Mercury. Besides artifacts, there is a second currency there: knowledge keys. Here's how they work.",
+      "points": [
+        [
+          "steps",
+          "Where the keys are",
+          "Knowledge keys wait on some steps of every game's path, roughly every sixth step. The path shows in advance where a key is waiting."
+        ],
+        [
+          "planet",
+          "What they open",
+          "A key opens a knowledge station. Each planet has ten, each in the planet's spirit: on Mars, for example, a Mars rover workshop."
+        ],
+        [
+          "goals",
+          "Why stations matter",
+          "To fly on to the next planet, at least six of its ten stations must be open. So every game, from multiplication to flags, moves the journey forward."
+        ]
+      ],
+      "card": {
+        "title": "Ask your child",
+        "text": "“Which station will you open next?” Let your child show you their planet. It's an easy way to see where the keys are leading."
+      },
+      "outro": "A key comes the first time a step is passed, so it always stands for something newly learned.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Klucze wiedzy i stacje wiedzy w „Moim świecie”",
+      "preheader": "Co otwierają klucze na ścieżce gry i po co każdej planecie stacje",
+      "title": "Klucze wiedzy otwierają stacje",
+      "intro": "W „Moim świecie” dziecko podróżuje przez prawdziwy Układ Słoneczny, od Neptuna do Merkurego. Oprócz artefaktów jest tam druga waluta: klucze wiedzy. Oto jak działają.",
+      "points": [
+        [
+          "steps",
+          "Gdzie leżą klucze",
+          "Klucze wiedzy czekają na niektórych stopniach ścieżki każdej gry, mniej więcej na co szóstym. Ścieżka z góry pokazuje, gdzie leży klucz."
+        ],
+        [
+          "planet",
+          "Co otwierają",
+          "Klucz otwiera stację wiedzy. Na każdej planecie jest ich dziesięć, każda w jej duchu: na Marsie na przykład warsztat łazików marsjańskich."
+        ],
+        [
+          "goals",
+          "Po co stacje",
+          "Żeby polecieć na kolejną planetę, trzeba otworzyć co najmniej sześć stacji z dziesięciu. Każda gra, od mnożenia po flagi, posuwa więc podróż naprzód."
+        ]
+      ],
+      "card": {
+        "title": "Warto zapytać dziecko",
+        "text": "„Którą stację otworzysz jako następną?” Niech dziecko pokaże swoją planetę. To prosty sposób, żeby zobaczyć, dokąd prowadzą jego klucze."
+      },
+      "outro": "Klucz dostaje się przy pierwszym przejściu stopnia, więc zawsze oznacza coś nowo poznanego.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "residents-and-chests",
+    "planNote": false,
+    "description": "Discover: мешканці й скрині, що чекають на шляхах ігор; шлях показує, де чекає нагорода.",
+    "about": "Residents and chests waiting on the game paths; the path shows where each reward waits.",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Хто чекає на шляху гри: мешканці й скрині",
+      "preheader": "Шлях заздалегідь показує, де на дитину чекає мешканець чи скриня",
+      "title": "Мешканці й скрині на шляху",
+      "intro": "Кожна гра в Pulsar Kids — це шлях сходинок. На деяких із них дитину чекають не лише завдання, а й нові друзі для її планети та скрині зі скарбами.",
+      "points": [
+        [
+          "children",
+          "Мешканці",
+          "Приблизно на кожній сьомій сходинці чекає мешканець. Коли дитина його здобуває, він переселяється на планету, де вона зараз живе у «Мій світ»."
+        ],
+        [
+          "gift",
+          "Скрині",
+          "На сходинках також стоять скрині зі скарбами й подарунками. Скарби складаються в колекцію планети."
+        ],
+        [
+          "steps",
+          "Видно заздалегідь",
+          "Шлях показує наперед, де чекає кожна нагорода. На одній сходинці — одна нагорода, тож у дитини завжди є зрозуміла найближча мета."
+        ]
+      ],
+      "card": {
+        "title": "Цікаво для подорожі",
+        "text": "Щоб полетіти далі, на планеті треба зібрати її мешканців і частину колекції скарбів. А планети різні: крига й бурульки на Урані, кільця й золото на Сатурні, білі модулі на червоному Марсі."
+      },
+      "outro": "Попросіть дитину познайомити вас зі своїми мешканцями — їй буде що розповісти.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "Who waits on the game path: residents and chests",
+      "preheader": "The path shows ahead of time where a resident or a chest is waiting",
+      "title": "Residents and chests on the path",
+      "intro": "Every game in Pulsar Kids is a path of steps. On some of them your child finds more than a task: new friends for their planet and chests full of treasure.",
+      "points": [
+        [
+          "children",
+          "Residents",
+          "Roughly every seventh step, a resident is waiting. Once your child earns one, it moves to the planet where your child currently lives in My World."
+        ],
+        [
+          "gift",
+          "Chests",
+          "Some steps also hold chests with treasures and gifts. The treasures go into the planet's collection."
+        ],
+        [
+          "steps",
+          "Visible ahead of time",
+          "The path shows in advance where each reward waits. One reward per step, so your child always has a clear next goal."
+        ]
+      ],
+      "card": {
+        "title": "Good to know for the journey",
+        "text": "To fly on, a planet needs its residents gathered and part of its treasure collection found. And each planet is different: ice and icicles on Uranus, rings and gold on Saturn, white modules on red Mars."
+      },
+      "outro": "Ask your child to introduce you to their residents. They'll have plenty to tell.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Kto czeka na ścieżce gry: mieszkańcy i skrzynie",
+      "preheader": "Ścieżka z góry pokazuje, gdzie czeka mieszkaniec albo skrzynia",
+      "title": "Mieszkańcy i skrzynie na ścieżce",
+      "intro": "Każda gra w Pulsar Kids to ścieżka stopni. Na niektórych z nich dziecko znajduje nie tylko zadanie, ale też nowych przyjaciół dla swojej planety i skrzynie ze skarbami.",
+      "points": [
+        [
+          "children",
+          "Mieszkańcy",
+          "Mniej więcej na co siódmym stopniu czeka mieszkaniec. Kiedy dziecko go zdobędzie, przeprowadza się na planetę, na której dziecko teraz jest w „Moim świecie”."
+        ],
+        [
+          "gift",
+          "Skrzynie",
+          "Na stopniach stoją też skrzynie ze skarbami i prezentami. Skarby trafiają do kolekcji planety."
+        ],
+        [
+          "steps",
+          "Widać z góry",
+          "Ścieżka pokazuje z wyprzedzeniem, gdzie czeka każda nagroda. Jeden stopień, jedna nagroda, więc dziecko zawsze ma jasny najbliższy cel."
+        ]
+      ],
+      "card": {
+        "title": "Warto wiedzieć o podróży",
+        "text": "Żeby polecieć dalej, trzeba zebrać mieszkańców planety i część jej kolekcji skarbów. A planety są różne: lód i sople na Uranie, pierścienie i złoto na Saturnie, białe moduły na czerwonym Marsie."
+      },
+      "outro": "Warto poprosić dziecko, żeby przedstawiło Państwu swoich mieszkańców. Będzie miało dużo do opowiedzenia.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "a-time-for-play",
+    "planNote": false,
+    "description": "Discover: постійне місце гри в розпорядку дня (після прогулянки, перед вечерею) і ритуал завершення, щоб зупинка була спокійною.",
+    "about": "A fixed anchor in the day for play and a small ending ritual so stopping is calm.",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Свій час для гри в розпорядку дня",
+      "preheader": "Постійне місце в дні й маленький ритуал завершення",
+      "title": "Гра має свій час у дні",
+      "intro": "Коли в гри є постійне місце в дні — після прогулянки чи перед вечерею, — дитина знає, коли вона почнеться і що буде після. Завершувати тоді легше. Ось як це влаштувати.",
+      "points": [
+        [
+          "calendar",
+          "Оберіть якір",
+          "Прив'яжіть гру до події, а не до годинника: «після прогулянки», «поки готується вечеря». Подія повторюється щодня, і ритм складається сам."
+        ],
+        [
+          "time",
+          "Шкала пального",
+          "Дитина бачить у грі тематичну шкалу пального замість цифр. Коли пальне закінчується, гра показує короткий мультик і м'яко прощається, ніколи посеред рівня."
+        ],
+        [
+          "rest",
+          "Що буде далі",
+          "Заздалегідь скажіть, що буде після гри: вечеря, книжка, ванна. Коли наступна справа відома, перехід до неї спокійніший."
+        ]
+      ],
+      "card": {
+        "title": "Ритуал завершення",
+        "text": "1. Дитина розповідає, що встигла зробити.\n2. Ви разом дивитеся на планету в «Мій світ».\n3. Пристрій лягає на своє місце, і починається наступна справа."
+      },
+      "outro": "",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "A set time for play in your day",
+      "preheader": "A steady place in the day and a small ritual for ending",
+      "title": "Play has its own time of day",
+      "intro": "When play has a steady place in the day, after a walk or before dinner, your child knows when it starts and what comes next. That makes ending easier.",
+      "points": [
+        [
+          "calendar",
+          "Pick an anchor",
+          "Tie play to an event, not the clock: “after our walk”, “while dinner is cooking”. The rhythm builds itself."
+        ],
+        [
+          "time",
+          "The fuel bar",
+          "Your child sees a themed fuel bar in the game instead of numbers. When the fuel runs out, a short cartoon plays and the game says goodbye gently, never in the middle of a level."
+        ],
+        [
+          "rest",
+          "Say what's next",
+          "Tell your child ahead of time what comes after play: dinner, a book, bath time. When the next thing is known, moving on is calmer."
+        ]
+      ],
+      "card": {
+        "title": "An ending ritual",
+        "text": "1. Your child tells you what they did today.\n2. You look at their planet in My World together.\n3. The device goes back to its spot, and the next thing begins."
+      },
+      "outro": "",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Stała pora na grę w ciągu dnia",
+      "preheader": "Stałe miejsce w dniu i mały rytuał na zakończenie",
+      "title": "Gra ma swoją porę dnia",
+      "intro": "Kiedy gra ma stałe miejsce w dniu, na przykład po spacerze albo przed kolacją, dziecko wie, kiedy się zacznie i co będzie potem. Wtedy łatwiej ją zakończyć. Oto jak to zorganizować.",
+      "points": [
+        [
+          "calendar",
+          "Wybrać kotwicę",
+          "Warto powiązać grę z wydarzeniem, a nie z zegarem: „po spacerze”, „kiedy gotuje się kolacja”. Wydarzenie powtarza się codziennie i rytm układa się sam."
+        ],
+        [
+          "time",
+          "Pasek paliwa",
+          "Zamiast liczb dziecko widzi w grze tematyczny pasek paliwa. Gdy paliwo się kończy, gra pokazuje krótką kreskówkę i łagodnie się żegna, nigdy w środku poziomu."
+        ],
+        [
+          "rest",
+          "Powiedzieć, co dalej",
+          "Dobrze z góry zapowiedzieć, co będzie po grze: kolacja, książka, kąpiel. Kiedy wiadomo, co następne, przejście jest spokojniejsze."
+        ]
+      ],
+      "card": {
+        "title": "Rytuał zakończenia",
+        "text": "1. Dziecko opowiada, co dziś zrobiło.\n2. Razem oglądają Państwo jego planetę w „Moim świecie”.\n3. Urządzenie wraca na swoje miejsce i zaczyna się kolejna rzecz."
+      },
+      "outro": "",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "screen-free-voice-games",
+    "planNote": false,
+    "description": "Discover: три голосові ігри без екрана для машини чи черги за темами гри — рахунок, рими, «Я бачу щось…».",
+    "about": "Three screen-free voice games for the car or a queue, inspired by the game's topics.",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Три ігри без екрана для дороги й черги",
+      "preheader": "Рахунок, рими й кольори — за темами, які дитина вже знає з гри",
+      "title": "Граємо голосом: машина, черга, прогулянка",
+      "intro": "Теми з гри чудово працюють і без екрана. Ось три ігри, для яких потрібні лише ви, дитина і те, що навколо.",
+      "points": [
+        [
+          "children",
+          "Рахуємо в дорозі",
+          "«Скільки червоних машин ми побачимо до світлофора?» Для старших: додавайте цифри з номерів автомобілів або рахуйте вікна в будинку."
+        ],
+        [
+          "sprout",
+          "Шукаємо рими",
+          "Ви кажете слово, дитина шукає риму: кіт — рот, сік — бік. Як у грі «Шукач Рим», тільки вголос."
+        ],
+        [
+          "planet",
+          "«Я бачу щось синє»",
+          "Назвіть колір, а дитина шукає довкола предмет такого кольору. Потім міняєтеся ролями. Знайомо з гри «Вивчаємо кольори»."
+        ]
+      ],
+      "card": {
+        "title": "Ще ідея",
+        "text": "У черзі запитайте: «Котра зараз година, як думаєш?» — і разом перевірте на годиннику. Або «Яка зараз пора року і які місяці в неї входять?»"
+      },
+      "outro": "А вдома ці самі теми чекають на дитину в грі.",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "Three screen-free games for the car or a line",
+      "preheader": "Counting, rhymes and colors, from topics your child already knows",
+      "title": "Voice games for the car, a line, a walk",
+      "intro": "The game's topics work just as well without a screen. Here are three games that need only you, your child and whatever is around.",
+      "points": [
+        [
+          "children",
+          "Counting on the road",
+          "“How many red cars will we see before the light?” For older kids: add up the digits on a license plate or count the windows of a building."
+        ],
+        [
+          "sprout",
+          "Rhyme time",
+          "You say a word, your child finds a rhyme: cat, hat; tree, bee. Just like Rhyme Matcher, only out loud."
+        ],
+        [
+          "planet",
+          "“I spy something blue”",
+          "Name a color, and your child looks for something that color nearby. Then swap roles. Familiar from Learning colors."
+        ]
+      ],
+      "card": {
+        "title": "One more idea",
+        "text": "In a line, ask: “What time do you think it is?” and check a clock together. Or: “What season is it, and which months belong to it?”"
+      },
+      "outro": "Back home, the same topics are waiting for your child in the game.",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Trzy zabawy bez ekranu na drogę i do kolejki",
+      "preheader": "Liczenie, rymy i kolory, z tematów, które dziecko zna już z gry",
+      "title": "Zabawy głosem: w aucie, w kolejce, na spacerze",
+      "intro": "Tematy z gry świetnie sprawdzają się także bez ekranu. Oto trzy zabawy, do których potrzeba tylko Państwa, dziecka i tego, co dookoła.",
+      "points": [
+        [
+          "children",
+          "Liczymy w drodze",
+          "„Ile czerwonych aut zobaczymy do świateł?” Dla starszych: dodawanie cyfr z tablic rejestracyjnych albo liczenie okien w bloku."
+        ],
+        [
+          "sprout",
+          "Szukamy rymów",
+          "Państwo mówią słowo, dziecko szuka rymu: kot, płot; mysz, cisz. Jak w grze „Szukamy rymów”, tylko na głos."
+        ],
+        [
+          "planet",
+          "„Szukam czegoś niebieskiego”",
+          "Państwo podają kolor, a dziecko szuka w pobliżu czegoś w tym kolorze. Potem zamiana ról. Znane z gry „Poznajemy kolory”."
+        ]
+      ],
+      "card": {
+        "title": "Jeszcze jeden pomysł",
+        "text": "W kolejce można zapytać: „Jak myślisz, która jest godzina?” i razem sprawdzić na zegarze. Albo: „Jaka jest teraz pora roku i jakie miesiące do niej należą?”"
+      },
+      "outro": "A w domu te same tematy czekają na dziecko w grze.",
+      "button": "Otwórz panel rodzica"
+    }
+  },
+  {
+    "slug": "worksheets-weekend",
+    "planNote": false,
+    "description": "Discover: безкоштовні аркуші для друку (математика й прапори) на вихідні чи в дорогу; кнопка веде на сторінку аркушів.",
+    "about": "Free printable worksheets (math and flags) for the weekend or a trip; button opens the worksheets page.",
+    "button": "worksheets",
+    "picture": null,
+    "uk": {
+      "subject": "Аркуші для друку на вихідні та в дорогу",
+      "preheader": "Математика й прапори на папері — безкоштовно, за рівнем дитини",
+      "title": "Аркуші для друку: гра на папері",
+      "intro": "На сайті Pulsar Kids є сторінка «Аркуші для друку». Це безкоштовні завдання, які ви друкуєте вдома — для поїздки, дачі чи тихого вечора без екрана.",
+      "points": [
+        [
+          "chart",
+          "Математика",
+          "Додавання, віднімання, множення й ділення. П'ять рівнів складності за віком, від 5–6 до 9–10 років."
+        ],
+        [
+          "planet",
+          "Прапори",
+          "Аркуші з прапорами світу — продовження гри «Вгадай Прапор» олівцем."
+        ],
+        [
+          "steps",
+          "Як надрукувати",
+          "Відкрийте «Аркуші для друку», оберіть тему й рівень, кількість сторінок від 1 до 10 — і друкуйте. Остання сторінка з відповідями, для вас."
+        ]
+      ],
+      "card": {
+        "title": "Ідея на вихідні",
+        "text": "Покладіть у рюкзак два аркуші й олівець. У дорозі дитина розв'язує, а ви разом перевіряєте за сторінкою відповідей."
+      },
+      "outro": "",
+      "button": "Надрукувати аркуш"
+    },
+    "en": {
+      "subject": "Printable worksheets for the weekend or a trip",
+      "preheader": "Math and flags on paper, free and matched to your child's level",
+      "title": "Worksheets: the game on paper",
+      "intro": "The Pulsar Kids website has a Worksheets page. These are free tasks you print at home, for a trip, a weekend away or a quiet evening without a screen.",
+      "points": [
+        [
+          "chart",
+          "Math",
+          "Addition, subtraction, multiplication and division. Five difficulty levels by age, from 5–6 up to 9–10."
+        ],
+        [
+          "planet",
+          "Flags",
+          "Sheets with flags of the world: Guess the Flag, continued with a pencil."
+        ],
+        [
+          "steps",
+          "How to print",
+          "Open Worksheets, choose the topic and level, pick 1 to 10 pages, and print. The last page has the answers, for you."
+        ]
+      ],
+      "card": {
+        "title": "A weekend idea",
+        "text": "Put two sheets and a pencil in the backpack. Your child solves them on the way, and you check together with the answer page."
+      },
+      "outro": "",
+      "button": "Print a worksheet"
+    },
+    "pl": {
+      "subject": "Arkusze do druku na weekend i w podróż",
+      "preheader": "Matematyka i flagi na papierze, za darmo i na poziomie dziecka",
+      "title": "Arkusze do druku: gra na papierze",
+      "intro": "Na stronie Pulsar Kids jest zakładka „Arkusze do druku”. To bezpłatne zadania, które drukuje się w domu: na wyjazd, na działkę albo na spokojny wieczór bez ekranu.",
+      "points": [
+        [
+          "chart",
+          "Matematyka",
+          "Dodawanie, odejmowanie, mnożenie i dzielenie. Pięć poziomów trudności według wieku, od 5–6 do 9–10 lat."
+        ],
+        [
+          "planet",
+          "Flagi",
+          "Arkusze z flagami świata, czyli „Zgadnij flagę” z ołówkiem w ręku."
+        ],
+        [
+          "steps",
+          "Jak wydrukować",
+          "Wystarczy otworzyć „Arkusze do druku”, wybrać temat i poziom, liczbę stron od 1 do 10 i wydrukować. Ostatnia strona z odpowiedziami jest dla Państwa."
+        ]
+      ],
+      "card": {
+        "title": "Pomysł na weekend",
+        "text": "Dwa arkusze i ołówek do plecaka. W drodze dziecko rozwiązuje zadania, a potem razem sprawdzają Państwo wynik ze stroną odpowiedzi."
+      },
+      "outro": "",
+      "button": "Wydrukuj arkusz"
+    }
+  },
+  {
+    "slug": "mistake-at-home",
+    "planNote": false,
+    "description": "Discover: удома теж — спершу назвати, що дитина обрала, потім підказка; та сама драбина з трьох щаблів у домашніх завданнях.",
+    "about": "At home too: name what the child chose, then a hint; the same three-rung hint ladder for homework.",
+    "button": "cabinet",
+    "picture": "hint",
+    "uk": {
+      "subject": "Підказки вдома: як це робить гра",
+      "preheader": "Спершу назвати, що дитина обрала, потім підказка — три щаблі",
+      "title": "Драбина підказок для домашніх завдань",
+      "intro": "Коли дитина в грі обирає іншу відповідь, гра спершу називає її вибір: «Це Тихий океан. Шукаймо далі!» Так навіть такий вибір чогось навчає. Потім іде підказка. Цей самий підхід легко взяти в домашні завдання.",
+      "points": [
+        [
+          "hint",
+          "Назвіть вибір",
+          "Дитина написала 12 замість 14? Скажіть: «Тут виходить 12. Шукаймо далі!» Спокійно, без оцінки — просто факт."
+        ],
+        [
+          "steps",
+          "Три щаблі підказки",
+          "Перший щабель загальний: «Подивись ще раз на другий доданок». Другий — конкретніший: «Скільки буде 9 і ще 5?» Третій звужує вибір: «Це 13 чи 14?»"
+        ],
+        [
+          "sprout",
+          "Покажіть на картинці",
+          "Гра підсвічує частини малюнка, про які говорить підказка. Удома так само: покажіть пальцем, порахуйте разом предмети чи пальці."
+        ]
+      ],
+      "card": {
+        "title": "Спробуйте сьогодні",
+        "text": "На наступній помилці в домашньому: 1) назвіть, що вийшло; 2) дайте найзагальнішу підказку; 3) конкретизуйте, лише якщо треба."
+      },
+      "outro": "",
+      "button": "Відкрити кабінет",
+      "pictureCaption": "Підказка в грі: голос пояснює, потрібні частини малюнка світяться"
+    },
+    "en": {
+      "subject": "Hints at home, the way the game does it",
+      "preheader": "First name what your child picked, then a hint, in three rungs",
+      "title": "A hint ladder for homework",
+      "intro": "When your child picks a different answer in the game, it first names the choice: “That's the Pacific Ocean. Let's keep looking!” So even that pick teaches something. Then comes a hint. The same approach works for homework.",
+      "points": [
+        [
+          "hint",
+          "Name the choice",
+          "Your child wrote 12 instead of 14? Say: “Here you got 12. Let's keep looking!” Calm, no grade, just the fact."
+        ],
+        [
+          "steps",
+          "Three rungs of hints",
+          "Rung one is general: “Look at the second number again.” Rung two is more specific: “What's 9 plus 5?” Rung three narrows it down: “Is it 13 or 14?”"
+        ],
+        [
+          "sprout",
+          "Point to it",
+          "The game lights up the parts of the picture the hint talks about. At home, do the same: point with a finger, count objects or fingers together."
+        ]
+      ],
+      "card": {
+        "title": "Try it today",
+        "text": "Next time homework goes off track: 1) say what came out; 2) give the most general hint; 3) get more specific only if needed."
+      },
+      "outro": "",
+      "button": "Open parents' area",
+      "pictureCaption": "A hint: a voice explains, the right parts light up"
+    },
+    "pl": {
+      "subject": "Podpowiedzi w domu, tak jak w grze",
+      "preheader": "Najpierw nazwać wybór dziecka, potem podpowiedź w trzech krokach",
+      "title": "Drabinka podpowiedzi do zadań domowych",
+      "intro": "Kiedy dziecko wybiera w grze inną odpowiedź, gra najpierw nazywa ten wybór: „To Ocean Spokojny. Szukamy dalej!”. Dzięki temu nawet taki wybór czegoś uczy. Potem przychodzi podpowiedź. To samo podejście sprawdza się przy zadaniach domowych.",
+      "points": [
+        [
+          "hint",
+          "Nazwać wybór",
+          "Dziecko napisało 12 zamiast 14? Można powiedzieć: „Tu wychodzi 12. Szukamy dalej!”. Spokojnie, bez oceny, sam fakt."
+        ],
+        [
+          "steps",
+          "Trzy szczeble podpowiedzi",
+          "Pierwszy jest ogólny: „Spójrz jeszcze raz na drugą liczbę”. Drugi bardziej konkretny: „Ile to 9 i jeszcze 5?”. Trzeci zawęża wybór: „13 czy 14?”."
+        ],
+        [
+          "sprout",
+          "Pokazać palcem",
+          "Gra podświetla części obrazka, o których mówi podpowiedź. W domu można tak samo: pokazać palcem, policzyć razem przedmioty albo palce."
+        ]
+      ],
+      "card": {
+        "title": "Na dziś",
+        "text": "Przy następnym potknięciu w zadaniu domowym: 1) nazwać, co wyszło; 2) dać najogólniejszą podpowiedź; 3) doprecyzować tylko wtedy, gdy trzeba."
+      },
+      "outro": "",
+      "button": "Otwórz panel rodzica",
+      "pictureCaption": "Podpowiedź w grze: głos tłumaczy, właściwe części obrazka świecą"
+    }
+  },
+  {
+    "slug": "learning-together",
+    "planNote": false,
+    "description": "Discover: десять хвилин гри поруч із дитиною — питати замість пояснювати, давати грі підказувати.",
+    "about": "Play alongside your child for ten minutes: ask instead of telling, let the game give the hints.",
+    "button": "cabinet",
+    "picture": "maze",
+    "uk": {
+      "subject": "Десять хвилин гри поруч із дитиною",
+      "preheader": "Питайте замість пояснювати, а підказки нехай дає гра",
+      "title": "Граємо поруч: десять хвилин разом",
+      "intro": "Іноді варто просто сісти поруч, поки дитина грає. Ви побачите, як вона думає, а дитина відчує ваш інтерес. Головне — залишити кермо їй.",
+      "points": [
+        [
+          "children",
+          "Питайте, а не пояснюйте",
+          "«Що ти тут бачиш?», «Куди підеш далі?» У «Числовому лабіринті» дитина сама прокладає шлях, а ваші питання допомагають їй проговорити хід думок."
+        ],
+        [
+          "hint",
+          "Нехай підказує гра",
+          "Коли дитина вагається, дайте спрацювати підказці: голос пояснює, а потрібні частини малюнка світяться. Так дитина доходить до відповіді сама."
+        ],
+        [
+          "goals",
+          "Радійте разом",
+          "Пройдена сходинка — привід усміхнутися й сказати, що ви помітили: «Бачу, як уважно ти рахуєш»."
+        ]
+      ],
+      "card": {
+        "title": "Як почати",
+        "text": "Запитайте: «Покажеш мені свою улюблену гру?» Дитина обирає, ви дивитеся й питаєте. Десяти хвилин досить."
+      },
+      "outro": "",
+      "button": "Відкрити кабінет",
+      "pictureCaption": "«Числовий лабіринт»: дитина сама шукає шлях крізь числа"
+    },
+    "en": {
+      "subject": "Ten minutes of play side by side",
+      "preheader": "Ask instead of explaining, and let the game give the hints",
+      "title": "Side by side: ten minutes together",
+      "intro": "Sometimes it's worth just sitting next to your child while they play. You'll see how they think, and your child will feel your interest. The key is to leave them at the wheel.",
+      "points": [
+        [
+          "children",
+          "Ask, don't explain",
+          "“What do you see here?” “Where will you go next?” In Number Maze your child finds the way, and your questions help them say their thinking out loud."
+        ],
+        [
+          "hint",
+          "Let the game hint",
+          "When your child hesitates, let the hint do its job: a voice explains and the right parts of the picture light up. Your child reaches the answer on their own."
+        ],
+        [
+          "goals",
+          "Celebrate together",
+          "A step passed is a reason to smile and say what you noticed: “You found a shortcut!” or simply “I can see how carefully you're counting.”"
+        ]
+      ],
+      "card": {
+        "title": "How to start",
+        "text": "Ask: “Will you show me your favorite game?” Your child chooses, you watch and ask. Ten minutes is enough."
+      },
+      "outro": "",
+      "button": "Open parents' area",
+      "pictureCaption": "Number Maze: your child finds a path through the numbers"
+    },
+    "pl": {
+      "subject": "Dziesięć minut gry razem z dzieckiem",
+      "preheader": "Pytać zamiast tłumaczyć, a podpowiedzi zostawić grze",
+      "title": "Obok siebie: dziesięć minut razem",
+      "intro": "Czasem warto po prostu usiąść obok, kiedy dziecko gra. Zobaczą Państwo, jak myśli, a dziecko poczuje Państwa zainteresowanie. Najważniejsze, żeby to ono trzymało ster.",
+      "points": [
+        [
+          "children",
+          "Pytać, a nie tłumaczyć",
+          "„Co tu widzisz?”, „Dokąd pójdziesz dalej?”. W „Liczbowym labiryncie” dziecko samo szuka drogi, a pytania pomagają mu nazwać swój tok myślenia."
+        ],
+        [
+          "hint",
+          "Niech podpowiada gra",
+          "Gdy dziecko się waha, warto dać działać podpowiedzi: głos tłumaczy, a właściwe części obrazka świecą. Dziecko dochodzi do odpowiedzi samo."
+        ],
+        [
+          "goals",
+          "Cieszyć się razem",
+          "Przejście stopnia to okazja, żeby się uśmiechnąć i powiedzieć, co Państwo zauważyli: „Widzę, jak uważnie liczysz”."
+        ]
+      ],
+      "card": {
+        "title": "Jak zacząć",
+        "text": "Wystarczy zapytać: „Pokażesz mi swoją ulubioną grę?”. Dziecko wybiera, Państwo patrzą i pytają. Dziesięć minut w zupełności wystarczy."
+      },
+      "outro": "",
+      "button": "Otwórz panel rodzica",
+      "pictureCaption": "„Liczbowy labirynt”: dziecko samo szuka drogi przez liczby"
+    }
+  },
+  {
+    "slug": "ten-minutes-a-day",
+    "planNote": false,
+    "description": "Discover: короткі регулярні сесії — маленькі кроки щодня складаються; шкала пального замість цифр.",
+    "about": "Short regular sessions: small daily steps add up; the fuel bar instead of numbers.",
+    "button": "cabinet",
+    "picture": null,
+    "uk": {
+      "subject": "Десять хвилин щодня: маленькі кроки складаються",
+      "preheader": "Чому короткі регулярні сесії працюють і як гра їх підтримує",
+      "title": "Потроху, але щодня",
+      "intro": "Для навчання довгі сесії не обов'язкові. Десять спокійних хвилин щодня можуть дати більше, ніж година раз на тиждень, бо вивчене встигає повторитися до того, як забудеться.",
+      "points": [
+        [
+          "steps",
+          "Сходинка за сходинкою",
+          "Кожна наступна сходинка трохи складніша за попередню. Коротка сесія — це одна-дві сходинки, і дитина щодня трохи просувається вперед."
+        ],
+        [
+          "sprout",
+          "Повтор вбудований",
+          "Вивчене згодом повертається на дальших сходинках. Коли дитина грає регулярно, ці повтори припадають саме на час, коли знання ще свіжі."
+        ],
+        [
+          "time",
+          "Шкала пального",
+          "Дитина бачить у грі тематичну шкалу пального, а не цифри. Коли пальне закінчується, гра м'яко завершується, ніколи посеред рівня, і можна спокійно чекати завтра."
+        ]
+      ],
+      "card": {
+        "title": "Невелика звичка",
+        "text": "Одна-дві сходинки в той самий час дня. Наприкінці тижня запитайте дитину, що нового вона дізналася, — і разом подивіться на її планету."
+      },
+      "outro": "",
+      "button": "Відкрити кабінет"
+    },
+    "en": {
+      "subject": "Ten minutes a day: small steps add up",
+      "preheader": "Why short, regular sessions work and how the game supports them",
+      "title": "A little, every day",
+      "intro": "Learning doesn't need long sessions. Ten calm minutes a day can do more than an hour once a week, because what was learned gets practiced again before it fades.",
+      "points": [
+        [
+          "steps",
+          "Step by step",
+          "Each new step is a little harder than the one before. A short session is one or two steps, and your child moves a bit further every day."
+        ],
+        [
+          "sprout",
+          "Review is built in",
+          "What was learned comes back on later steps. When your child plays regularly, those reviews land while the knowledge is still fresh."
+        ],
+        [
+          "time",
+          "The fuel bar",
+          "Your child sees a themed fuel bar in the game, not numbers. When the fuel runs out, the game ends gently, never mid-level, and tomorrow is something to look forward to."
+        ]
+      ],
+      "card": {
+        "title": "A small habit",
+        "text": "One or two steps at the same time each day. At the end of the week, ask your child what new things they learned, and look at their planet together."
+      },
+      "outro": "",
+      "button": "Open parents' area"
+    },
+    "pl": {
+      "subject": "Dziesięć minut dziennie: małe kroki się sumują",
+      "preheader": "Dlaczego krótkie, regularne sesje działają i jak gra je wspiera",
+      "title": "Po trochu, ale codziennie",
+      "intro": "Do nauki nie potrzeba długich sesji. Dziesięć spokojnych minut dziennie może dać więcej niż godzina raz w tygodniu, bo poznane rzeczy wracają, zanim zdążą się ulotnić.",
+      "points": [
+        [
+          "steps",
+          "Stopień po stopniu",
+          "Każdy kolejny stopień jest odrobinę trudniejszy od poprzedniego. Krótka sesja to jeden lub dwa stopnie, a dziecko każdego dnia posuwa się trochę dalej."
+        ],
+        [
+          "sprout",
+          "Powtórki są wbudowane",
+          "Poznane rzeczy wracają na dalszych stopniach. Gdy dziecko gra regularnie, te powtórki trafiają akurat wtedy, kiedy wiedza jest jeszcze świeża."
+        ],
+        [
+          "time",
+          "Pasek paliwa",
+          "Dziecko widzi w grze tematyczny pasek paliwa, a nie liczby. Gdy paliwo się kończy, gra łagodnie się zamyka, nigdy w środku poziomu, i można spokojnie czekać na jutro."
+        ]
+      ],
+      "card": {
+        "title": "Mały nawyk",
+        "text": "Jeden lub dwa stopnie o tej samej porze dnia. Na koniec tygodnia warto zapytać dziecko, czego nowego się dowiedziało, i razem obejrzeć jego planetę."
+      },
+      "outro": "",
+      "button": "Otwórz panel rodzica"
+    }
+  }
+]

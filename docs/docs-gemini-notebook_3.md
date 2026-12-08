@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `e6e79a19fd84` · Оновлено: 2026-12-08 15:38 UTC.
+- Версія вмісту: `433342bfe9b6` · Оновлено: 2026-12-08 17:16 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -157,7 +157,7 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 32 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 33 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
@@ -167,6 +167,7 @@
 - `docs/specs/features/admin-mailings.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/brevo-letters.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/child-pin.feature` — **language: uk**: Як батьки
+- `docs/specs/features/discover-programme.feature` — **language: uk**: Як батьки, чия дитина вже грає
 - `docs/specs/features/email-demo-access.feature` — **language: uk**: Як мама чи тато дитини 4–10 років
 - `docs/specs/features/engagement-letters.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/first-child-wizard.feature` — **language: uk**: Як батьки, які щойно увійшли
@@ -192,7 +193,7 @@
 - `docs/specs/features/weekly-digest.feature` — **language: uk**: Як батьки
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
-### 11. Тест-кейси — 40 · ч. 3
+### 11. Тест-кейси — 41 · ч. 3
 
 - `docs/test-cases/README.md` — **Тест-кейси Pulsar Kids**: Сценарії перевірки поведінки застосунку в Markdown. Зараз їх проходять вручну; з 2026-11-23 вони лежать у docs/test-cases/ разом з усією…
 - `docs/test-cases/api/state.md` — **Збереження стану й одна гра дитини за раз**: Область: api
@@ -208,6 +209,7 @@
 - `docs/test-cases/parents/ad-click-attribution.md` — **Реєстрація з реклами Meta зараховується рекламі**: Область: parents
 - `docs/test-cases/parents/billing.md` — **Оплата підписки (Stripe, тестовий режим)**: Область: parents
 - `docs/test-cases/parents/cabinet.md` — **Кабінет батьків — вигляд і секції**: Область: parents
+- `docs/test-cases/parents/discover-programme.md` — **Тест-кейси: програма DISCOVER**: Специфікація — docs/specs/features/discover-programme.feature; як влаштовано — docs/architecture/emails.md, «Програма DISCOVER».
 - `docs/test-cases/parents/engagement-letters.md` — **Програма залучення й особистий код**: Область: parents
 - `docs/test-cases/parents/funnel-events.md` — **Події воронки продажів у GA4 і Meta**: Область: parents
 - `docs/test-cases/parents/info-programmes.md` — **Інформаційні програми STARTPROGRAM і RETURNPROGRAM**: Область: parents
@@ -2342,6 +2344,31 @@
 | 2026-11-20 | TC-CABINET-013 | створено: країна дитини | рішення власника 2026-11-20 |
 | 2026-11-21 | TC-CABINET-013 | змінено: країна й валюта в два стовпці, «Як у родини» | запит власника (скриншоти, `improvements/20`) |
 | 2026-11-21 | TC-CABINET-014, 015 | створено: пояснення під «?», країна родини, розділ «Дозволи й підказки» | запит власника (скриншоти, `improvements/20`) |
+
+
+## 📄 docs/test-cases/parents/discover-programme.md
+
+### Тест-кейси: програма DISCOVER
+
+Специфікація — `docs/specs/features/discover-programme.feature`; як влаштовано — `docs/architecture/emails.md`, «Програма DISCOVER».
+
+#### TC-DISC-001. Вимикач у «Розсилці»
+1. Адмінка → «Налаштування» → «Розсилка».
+2. Очікується: три вимикачі — «Програма залучення», «Інформаційні програми», «Програма DISCOVER» (з кількістю листів у Brevo); в «Основному» їх більше немає.
+3. Увімкнути DISCOVER → вікно підтвердження → стан «увімкнено».
+
+#### TC-DISC-002. Лист із приміткою про план
+1. У «Шаблонах» відкрити `DISCOVER-family-goals`, приклад «Плану бракує».
+2. Очікується: під заголовком рядок «Є в плані «Сімейний»»; приклад «План уже має» — без рядка й без порожнього відступу, що впадає в око.
+3. Перевірити uk/en/pl у Gmail (веб і телефон), Apple Mail, Outlook.
+
+#### TC-DISC-003. Таймлайн
+1. Акаунт, чиї діти грали вчора, DISCOVER увімкнено.
+2. Очікується: на таймлайні листів акаунта — запланований лист DISCOVER «якщо діти гратимуть», увечері за часом родини, не в п’ятницю.
+
+#### TC-DISC-004. «Сценарії»
+1. «Пошта» → «Сценарії».
+2. Очікується: картка DISCOVER — хто, коли, кому, що вмикає, і 30 шаблонів `DISCOVER-…` (після перенесення в Brevo).
 
 
 ## 📄 docs/test-cases/parents/engagement-letters.md

@@ -5,6 +5,7 @@ import com.pulsarkids.api.mail.service.InactiveService;
 import com.pulsarkids.api.mail.service.LockedGamesLetter;
 import com.pulsarkids.api.mail.service.MailOutbox;
 import com.pulsarkids.api.mail.service.ProgrammeLetters;
+import com.pulsarkids.api.mail.service.DiscoverLetters;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * The mail module's clock — only where `MAIL_SENDING=on` (production): every minute the outbox is handed to Brevo,
- * every ten minutes the digests, the letters of closed games and of the information programmes that are due, every hour the warnings to accounts
+ * every ten minutes the digests, the letters of closed games and of the information programmes and DISCOVER that are due, every hour the warnings to accounts
  * nobody opens. The engagement letters are timed by Brevo's automation (`BrevoSync`, `EngagementService.forBrevo`).
  */
 @Slf4j
@@ -27,6 +28,7 @@ public class MailJobs {
   private final LockedGamesLetter lockedGames;
   private final InactiveService inactive;
   private final ProgrammeLetters programmes;
+  private final DiscoverLetters discover;
 
   @Scheduled(initialDelay = 120_000, fixedDelay = 60_000)
   public void dispatch() {
@@ -76,6 +78,12 @@ public class MailJobs {
       programmes.pass(Instant.now());
     } catch (RuntimeException err) {
       log.error("[mail] information programmes failed: {}", err.getMessage());
+    }
+    // After the programmes: a letter they just sent keeps DISCOVER away (`Discover.GAP`).
+    try {
+      discover.pass(Instant.now());
+    } catch (RuntimeException err) {
+      log.error("[mail] DISCOVER failed: {}", err.getMessage());
     }
   }
 }

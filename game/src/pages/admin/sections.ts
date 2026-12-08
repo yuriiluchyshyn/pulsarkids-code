@@ -51,6 +51,7 @@ export const SECTIONS: Section[] = [
     label: 'Налаштування',
     pages: [
       { to: '/admin/settings', icon: 'gear', label: 'Основне' },
+      { to: '/admin/settings/mailing', icon: 'mail', label: 'Розсилка' },
       { to: '/admin/settings/speech', icon: 'speech', label: 'Google Speech' },
       { to: '/admin/settings/plans', icon: 'plans', label: 'Плани та вітрина' },
     ],

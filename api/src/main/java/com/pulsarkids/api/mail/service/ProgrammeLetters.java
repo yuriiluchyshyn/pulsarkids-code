@@ -14,6 +14,7 @@ import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.data.repo.ScreenTimeRepository;
 import com.pulsarkids.api.data.repo.TaskQualityRepository;
 import com.pulsarkids.api.mail.core.Digest;
+import com.pulsarkids.api.mail.core.Discover;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.mail.core.Programmes;
@@ -150,7 +151,7 @@ public class ProgrammeLetters {
     int playDays = countPlayDays(parent, attrs, lastPlay, zone);
     Programmes.Family family = new Programmes.Family(true, account.createdAt(), lastPlay, playDays, zone,
         instant(attrs, BrevoAttribute.START_PROGRAM_AT), Programmes.topics(text(attrs, BrevoAttribute.START_PROGRAM_SENT)),
-        instant(attrs, BrevoAttribute.RETURN_PROGRAM_AT), Programmes.topics(text(attrs, BrevoAttribute.RETURN_PROGRAM_SENT)),
+        instant(attrs, BrevoAttribute.RETURN_PROGRAM_AT), returnHad(attrs),
         engagementTime(contact, account, programme));
     Programmes.Letter letter = Programmes.decide(family, topics.get(InfoProgramme.START), topics.get(InfoProgramme.RETURN), now, random);
     if (letter == null) return false;
@@ -162,7 +163,7 @@ public class ProgrammeLetters {
         MailTemplate.LANG, lang.wire());
     sender.sendWithOwnSubject(which.getKind(), parent.getEmail(), letter.template(), variables, letter.template(),
         MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), which.getKind())));
-    Set<String> got = new LinkedHashSet<>(which == InfoProgramme.START ? family.startSent() : family.returnSent());
+    Set<String> got = new LinkedHashSet<>(which == InfoProgramme.START ? family.startSent() : Programmes.topics(text(attrs, BrevoAttribute.RETURN_PROGRAM_SENT)));
     got.add(letter.topic());
     Map<String, Object> keep = new LinkedHashMap<>();
     keep.put(which.getSent().name(), Programmes.keep(got));
@@ -191,12 +192,12 @@ public class ProgrammeLetters {
         : lastDay == null ? Math.max(weeksWithTasks(parent.getId()), 1) : Programmes.playDaysAfter(days, lastDay, lastPlay, zone);
     return new Programmes.Family(wanted, account.createdAt(), lastPlay, playDays, zone,
         instant(attrs, BrevoAttribute.START_PROGRAM_AT), Programmes.topics(text(attrs, BrevoAttribute.START_PROGRAM_SENT)),
-        instant(attrs, BrevoAttribute.RETURN_PROGRAM_AT), Programmes.topics(text(attrs, BrevoAttribute.RETURN_PROGRAM_SENT)),
+        instant(attrs, BrevoAttribute.RETURN_PROGRAM_AT), returnHad(attrs),
         contact == null ? null : engagementTime(contact, account, programme));
   }
 
   /** When a child of the account last played; null — never. */
-  private Instant lastPlayOf(Integer parentId) {
+  Instant lastPlayOf(Integer parentId) {
     Long last = null;
     for (Child kid : tx.execute((status) -> children.findByParentIdOrderBySortIndexAscCreatedAtAsc(parentId))) {
       ScreenTimeRow row = tx.execute((status) -> screenTime.findById(kid.getId()).orElse(null));
@@ -240,7 +241,7 @@ public class ProgrammeLetters {
    * When the family's engagement letters come each day, or null when it is in none of their lists: Brevo's automations
    * wait whole days from the moment the family joined the first list — the programme's start, or its last switching on.
    */
-  private Instant engagementTime(JsonNode contact, Engagement.Account account, Engagement.Programme programme) {
+  Instant engagementTime(JsonNode contact, Engagement.Account account, Engagement.Programme programme) {
     Set<Long> in = new HashSet<>();
     contact.path(LIST_IDS).forEach((id) -> in.add(id.asLong()));
     boolean waiting = false;
@@ -249,6 +250,13 @@ public class ProgrammeLetters {
     Instant began = Engagement.began(account);
     if (programme.since() != null && (began == null || programme.since().isAfter(began))) began = programme.since();
     return began;
+  }
+
+  /** The topics of RETURN_PROGRAM the family had: its own letters and those DISCOVER told it about (`Discover.returnHad`). */
+  private static Set<String> returnHad(JsonNode attrs) {
+    Set<String> out = Programmes.topics(text(attrs, BrevoAttribute.RETURN_PROGRAM_SENT));
+    out.addAll(Discover.returnHad(Programmes.topics(text(attrs, BrevoAttribute.DISCOVER_SENT))));
+    return out;
   }
 
   private static String text(JsonNode attrs, BrevoAttribute name) {

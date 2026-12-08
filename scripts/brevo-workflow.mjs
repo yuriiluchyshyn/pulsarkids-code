@@ -26,7 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { autoName, scenarioOf } from './brevo-templates.mjs';
+import { autoName, scenarioOf, fail } from './brevo-templates.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const KEY_FILE = path.join(here, '..', '..', '.secrets', 'brevo.env');
@@ -348,7 +348,4 @@ async function staleLetters(apiKey, workflowId, templates) {
   return stale;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((err) => {
-  console.error(err.message);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch(fail);

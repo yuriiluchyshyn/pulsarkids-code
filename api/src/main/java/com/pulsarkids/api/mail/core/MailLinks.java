@@ -81,6 +81,11 @@ public final class MailLinks {
     return cabinet() + "?utm_source=email&utm_medium=" + programme.getKind().wire() + "&utm_campaign=" + q(topic);
   }
 
+  /** The way to the game from a letter of DISCOVER: the cabinet, with the topic it came from. */
+  public static String discover(String topic) {
+    return cabinet() + "?utm_source=email&utm_medium=" + com.pulsarkids.api.mail.model.MailKind.DISCOVER.wire() + "&utm_campaign=" + q(topic);
+  }
+
   /** The cabinet itself. */
   public static String cabinet() {
     return parents() + "/parent";

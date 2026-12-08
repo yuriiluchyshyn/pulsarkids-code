@@ -1,0 +1,19 @@
+{
+  "about": "Discover: запрошення в галактику Математика (Магазин зі справжніми монетами) — для сімей, де діти ще не грали в ігри цієї галактики",
+  "hints": {
+    "BUTTON_URL": "Кабінет батьків із міткою листа (utm)",
+    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
+  },
+  "examples": [
+    {
+      "id": "default",
+      "name": "Лист",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=start_program&utm_campaign=example",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        }
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ public final class MailTimelineSources {
   public static final List<MailTimelineSource> ALL = List.of(
       new BrevoHistory(),
       new InfoProgrammeLetters(),
+      new DiscoverProgrammeLetters(),
       new EngagementLetters(),
       new WeeklyReport(),
       new InactiveWarning(),

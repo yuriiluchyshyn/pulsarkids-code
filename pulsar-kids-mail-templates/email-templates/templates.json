@@ -1010,5 +1010,429 @@
       "BUTTON_URL",
       "MANAGE_URL"
     ]
+  },
+  {
+    "name": "DISCOVER-family-goals",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Shows how to set a family goal: a real-life shared reward filled by artifacts from all children (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що вже грає, без сімейної цілі — як поставити спільну нагороду з життя і ідеї спільного часу",
+    "subject": {
+      "uk": "Сімейна ціль: спільна нагорода за ігри дітей",
+      "en": "A family goal: one shared reward for everyone",
+      "pl": "Rodzinny cel: wspólna nagroda za naukę"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-second-child",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Explains that each child can have an own profile, nickname, PIN and progress, and how to add a child (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам, у кабінеті яких одна дитина — кожна дитина має свій профіль, нікнейм, PIN і прогрес; як додати дитину",
+    "subject": {
+      "uk": "У кожної дитини може бути свій шлях у грі",
+      "en": "Each child can have their own path in the game",
+      "pl": "Każde dziecko może mieć własną ścieżkę w grze"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-screen-limits",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Shows how parents set session length, rest between sessions and a daily limit, and how the game ends gently (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам, що ще не налаштовували час гри — сесія, перерва, денний ліміт, шкала пального і м'яке завершення",
+    "subject": {
+      "uk": "Час гри задаєте ви: сесія, перерва і день",
+      "en": "You set play time: session, rest and daily limit",
+      "pl": "Czas gry ustawiają Państwo: sesja, przerwa, dzień"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-weather-diary",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Introduces the Weather game in the Observation galaxy as a small daily habit of noticing the world (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, яка ще не грала в «Погоду» — щоранку відмічати погоду, маленька звичка спостерігати",
+    "subject": {
+      "uk": "Гра «Погода»: щоранку подивитися у вікно",
+      "en": "The Weather game: a morning look out the window",
+      "pl": "Gra „Pogoda”: poranne spojrzenie za okno"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-quick-access",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Shows how to add the game to the home screen of the child's device so it opens in one tap, already signed in (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що грає з браузера — додати гру на головний екран телефону чи планшета, вхід одним дотиком",
+    "subject": {
+      "uk": "Гра на екрані телефону: вхід одним дотиком",
+      "en": "Put the game on the home screen: one tap to play",
+      "pl": "Gra na ekranie telefonu: wejście jednym dotknięciem"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-child-theme",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Tells parents the child can choose a world theme: the same games in a look the child likes (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що грає в стандартній темі — дитина може обрати вигляд світу (Кубики, Крижана казка тощо)",
+    "subject": {
+      "uk": "Дитина може обрати вигляд свого світу",
+      "en": "Your child can choose how their world looks",
+      "pl": "Dziecko może wybrać wygląd swojego świata"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-weekly-report",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Introduces the Friday report: tasks done, new words, flags, family goal progress and a dinner conversation idea (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам, які ще не отримують п'ятничний звіт — що в ньому і як увімкнути в «Розсилці»",
+    "subject": {
+      "uk": "П'ятничний лист: тиждень дитини в одному місці",
+      "en": "The Friday letter: your child's week in one place",
+      "pl": "Piątkowy list: tydzień dziecka w jednym miejscu"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-companion-speed",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Explains the satellite roll-back that adds up to three tasks when a child thinks long, and how to switch it (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що грає — як працює відкочування супутника, коли його вмикати чи вимикати",
+    "subject": {
+      "uk": "Що робить супутник, коли дитина довго думає",
+      "en": "What the satellite does when your child thinks long",
+      "pl": "Co robi satelita, gdy dziecko długo myśli"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-voice-choice",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Explains that game, voice and parents' area languages are set separately, e.g. an English voice to learn English words (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що грає — мова гри, голосу й кабінету обираються окремо; голос англійською для англійських слів",
+    "subject": {
+      "uk": "Голос гри може говорити англійською",
+      "en": "The game's voice can speak another language",
+      "pl": "Głos w grze może mówić po angielsku"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-math",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Math galaxy: The Shop with real coins, fractions, Number Maze. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Математика (Магазин зі справжніми монетами) — для сімей, де діти ще не грали в ігри цієї галактики",
+    "subject": {
+      "uk": "Галактика Математика: рахунок монетами вашої країни",
+      "en": "The Math galaxy: counting with real coins",
+      "pl": "Galaktyka Matematyka: liczenie prawdziwymi monetami"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-geography",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Geography galaxy: flags, map, oceans on a globe, capitals. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Географія (прапори, карта, глобус, столиці; спершу своя країна) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Географія: прапори, карта і глобус",
+      "en": "The Geography galaxy: flags, maps and a globe",
+      "pl": "Galaktyka Geografia: flagi, mapa i globus"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-language",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Language galaxy: own-language word games plus English word games. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Мова (ігри зі словами, Читайко в uk, англійська) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Мова: літери, рими і перше читання",
+      "en": "The Language galaxy: letters, rhymes, sentences",
+      "pl": "Galaktyka Język: litery, rymy i zdania"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-logic",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Logic galaxy: patterns, shadows, riddles and reading a clock. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Логіка (візерунки, Тіньове Лото, Логічні Задачі, Котра година?) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Логіка: візерунки, тіні й годинник",
+      "en": "The Logic galaxy: patterns, shadows and clocks",
+      "pl": "Galaktyka Logika: wzory, cienie i zegar"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-astronomy",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Astronomy galaxy: Parade of Planets, Space Navigator, tied to My World. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Астрономія (Парад Планет, Космічний Навігатор; зв'язок з подорожжю до Сонця) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Астрономія: планети й сузір'я",
+      "en": "The Astronomy galaxy: planets and stars",
+      "pl": "Galaktyka Astronomia: planety i gwiazdozbiory"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-history",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the History galaxy: dinosaurs, time machine, great people and inventions. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Історія (динозаври, часова машина, видатні постаті й винаходи світу і своєї країни) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Історія: від динозаврів до винаходів",
+      "en": "The History galaxy: from dinosaurs to inventions",
+      "pl": "Galaktyka Historia: od dinozaurów do wynalazków"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-ecology",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Ecology galaxy: Eco Patrol waste sorting and Why Is That? (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Екологія (Еко-патруль — сортування сміття, Чому так?) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Екологія: сортуємо і питаємо «чому?»",
+      "en": "The Ecology galaxy: sorting and asking why",
+      "pl": "Galaktyka Ekologia: segregujemy i pytamy „dlaczego?”"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-nature",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Nature galaxy: Seasons and Months, plus a walk to look at the season. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Природа (Пори року і місяці + ідея прогулянки) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Природа: пори року і місяці",
+      "en": "The Nature galaxy: seasons and months",
+      "pl": "Galaktyka Przyroda: pory roku i miesiące"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-art",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Art galaxy: Color Mixer and Learning colors. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Творчість (Змішувач Кольорів, Вивчаємо кольори) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Творчість: змішуємо кольори",
+      "en": "The Art galaxy: mixing colors",
+      "pl": "Galaktyka Sztuka: mieszamy kolory"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-talk-at-dinner",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Three dinner-table questions about what the child learned in the game today, about facts rather than scores. (mail/service/ProgrammeLetters)",
+    "description": "Discover: три питання за вечерею про те, що дитина дізналася в грі (про факт, а не бали). Для всіх родин, де дитина грає.",
+    "subject": {
+      "uk": "Три питання за вечерею про сьогоднішню гру",
+      "en": "Three dinner questions about today's game",
+      "pl": "Trzy pytania przy kolacji o dzisiejszą grę"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-praise-the-effort",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Praise effort and strategy instead of saying the child is smart, with example phrases. (mail/service/ProgrammeLetters)",
+    "description": "Discover: як хвалити зусилля й спосіб, а не «розумницю»; приклади фраз. Для всіх родин, де дитина грає.",
+    "subject": {
+      "uk": "Як хвалити дитину після складної сходинки",
+      "en": "How to praise your child after a hard step",
+      "pl": "Jak chwalić dziecko po trudnym stopniu"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-game-to-real-life",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Carry the game into real life: The Shop at a real store, What Time Is It? with the kitchen clock, flags on a trip. (mail/service/ProgrammeLetters)",
+    "description": "Discover: перенести гру в життя — Магазин у справжній крамниці, «Котра година?» з кухонним годинником, прапори в подорожі.",
+    "subject": {
+      "uk": "Як перенести гру з екрана в життя",
+      "en": "Take the game off the screen and into real life",
+      "pl": "Jak przenieść grę z ekranu do życia"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-replay-is-training",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Replaying a step is training: no new rewards, and why repetition helps learning. (mail/service/ProgrammeLetters)",
+    "description": "Discover: повтор сходинки — це тренування («Чудове тренування!»), без нових нагород, і чому повторювати корисно.",
+    "subject": {
+      "uk": "Чому дитина грає ту саму сходинку ще раз",
+      "en": "Why your child plays the same step again",
+      "pl": "Dlaczego dziecko gra ten sam stopień jeszcze raz"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-keys-and-stations",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): What knowledge keys and knowledge stations are in My World and how the child earns them. (mail/service/ProgrammeLetters)",
+    "description": "Discover: що таке ключі знань і станції знань у «Мій світ» і як дитина їх заробляє.",
+    "subject": {
+      "uk": "Ключі знань і станції знань у «Мій світ»",
+      "en": "Knowledge keys and stations in My World",
+      "pl": "Klucze wiedzy i stacje wiedzy w „Moim świecie”"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-residents-and-chests",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Residents and chests waiting on the game paths; the path shows where each reward waits. (mail/service/ProgrammeLetters)",
+    "description": "Discover: мешканці й скрині, що чекають на шляхах ігор; шлях показує, де чекає нагорода.",
+    "subject": {
+      "uk": "Хто чекає на шляху гри: мешканці й скрині",
+      "en": "Who waits on the game path: residents and chests",
+      "pl": "Kto czeka na ścieżce gry: mieszkańcy i skrzynie"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-a-time-for-play",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): A fixed anchor in the day for play and a small ending ritual so stopping is calm. (mail/service/ProgrammeLetters)",
+    "description": "Discover: постійне місце гри в розпорядку дня (після прогулянки, перед вечерею) і ритуал завершення, щоб зупинка була спокійною.",
+    "subject": {
+      "uk": "Свій час для гри в розпорядку дня",
+      "en": "A set time for play in your day",
+      "pl": "Stała pora na grę w ciągu dnia"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-screen-free-voice-games",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Three screen-free voice games for the car or a queue, inspired by the game's topics. (mail/service/ProgrammeLetters)",
+    "description": "Discover: три голосові ігри без екрана для машини чи черги за темами гри — рахунок, рими, «Я бачу щось…».",
+    "subject": {
+      "uk": "Три ігри без екрана для дороги й черги",
+      "en": "Three screen-free games for the car or a line",
+      "pl": "Trzy zabawy bez ekranu na drogę i do kolejki"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-worksheets-weekend",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Free printable worksheets (math and flags) for the weekend or a trip; button opens the worksheets page. (mail/service/ProgrammeLetters)",
+    "description": "Discover: безкоштовні аркуші для друку (математика й прапори) на вихідні чи в дорогу; кнопка веде на сторінку аркушів.",
+    "subject": {
+      "uk": "Аркуші для друку на вихідні та в дорогу",
+      "en": "Printable worksheets for the weekend or a trip",
+      "pl": "Arkusze do druku na weekend i w podróż"
+    },
+    "variables": [
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-mistake-at-home",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): At home too: name what the child chose, then a hint; the same three-rung hint ladder for homework. (mail/service/ProgrammeLetters)",
+    "description": "Discover: удома теж — спершу назвати, що дитина обрала, потім підказка; та сама драбина з трьох щаблів у домашніх завданнях.",
+    "subject": {
+      "uk": "Підказки вдома: як це робить гра",
+      "en": "Hints at home, the way the game does it",
+      "pl": "Podpowiedzi w domu, tak jak w grze"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-learning-together",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Play alongside your child for ten minutes: ask instead of telling, let the game give the hints. (mail/service/ProgrammeLetters)",
+    "description": "Discover: десять хвилин гри поруч із дитиною — питати замість пояснювати, давати грі підказувати.",
+    "subject": {
+      "uk": "Десять хвилин гри поруч із дитиною",
+      "en": "Ten minutes of play side by side",
+      "pl": "Dziesięć minut gry razem z dzieckiem"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-ten-minutes-a-day",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Short regular sessions: small daily steps add up; the fuel bar instead of numbers. (mail/service/ProgrammeLetters)",
+    "description": "Discover: короткі регулярні сесії — маленькі кроки щодня складаються; шкала пального замість цифр.",
+    "subject": {
+      "uk": "Десять хвилин щодня: маленькі кроки складаються",
+      "en": "Ten minutes a day: small steps add up",
+      "pl": "Dziesięć minut dziennie: małe kroki się sumują"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
   }
 ]

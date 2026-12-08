@@ -47,7 +47,9 @@ public enum MailKind implements Wire {
   PLAN_WELCOME,
   /** A letter of the information programmes (`InfoProgramme`); they answer to `MailSwitch.OFFERS`. */
   START_PROGRAM,
-  RETURN_PROGRAM;
+  RETURN_PROGRAM,
+  /** A letter of the programme DISCOVER (`mail/core/Discover`): what the playing family has not tried; answers to `MailSwitch.OFFERS`. */
+  DISCOVER;
 
   @Override
   public String wire() {

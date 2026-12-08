@@ -103,5 +103,6 @@ public final class MailFields {
   /** How many topics each information programme has in Brevo now; null — Brevo out of reach. */
   public static final String START_TOPICS = "startTopics";
   public static final String RETURN_TOPICS = "returnTopics";
+  public static final String TOPICS = "topics";
   public static final String PUBLISHED_AT = "publishedAt";
 }

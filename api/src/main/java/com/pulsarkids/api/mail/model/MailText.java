@@ -46,6 +46,10 @@ public enum MailText {
   PLAN_WELCOME_TITLE("mail.plan_welcome.title"),
   PLAN_WELCOME_INTRO("mail.plan_welcome.intro"),
   PLAN_WELCOME_TRIAL("mail.plan_welcome.trial"),
+  /** The note of a DISCOVER letter about what the family's plan lacks: the plan that has it. */
+  DISCOVER_PLAN_BASIC("mail.discover.plan.basic"),
+  DISCOVER_PLAN_FAMILY("mail.discover.plan.family"),
+  DISCOVER_PLAN_MAX("mail.discover.plan.max"),
   /** The one letter a demo account gets (`DemoLetter`). */
   DEMO_SUBJECT("mail.demo.subject"),
   DEMO_TEXT("mail.demo.text"),

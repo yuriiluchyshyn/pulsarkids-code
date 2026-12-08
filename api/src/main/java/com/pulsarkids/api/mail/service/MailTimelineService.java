@@ -8,6 +8,7 @@ import com.pulsarkids.api.core.PlanPerks;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.mail.core.Engagement;
+import com.pulsarkids.api.mail.core.Discover;
 import com.pulsarkids.api.mail.core.Programmes;
 import com.pulsarkids.api.mail.model.BrevoAttribute;
 import com.pulsarkids.api.mail.model.EngagementStatus;
@@ -61,6 +62,7 @@ public class MailTimelineService {
   private final MailSwitches switches;
   private final EngagementPerks engagementPerks;
   private final PlanPerks planPerks;
+  private final DiscoverLetters discover;
   private final BillingService billing;
   private final MarketingService marketing;
   private final TransactionTemplate tx;
@@ -137,6 +139,8 @@ public class MailTimelineService {
         .templateNames(names).templates(active).automations(automations)
         .subscriptions(subscriptions)
         .family(family).topics(fromBrevo(parent.getId(), () -> programmes.topics(false, now)))
+        .discover(discoverOf(parent, contact, offers, account, programme, now))
+        .discoverTopics(fromBrevo(parent.getId(), () -> discover.topics(false, now)))
         .engagementBlock(Engagement.blocked(programme, account))
         .free(!paying || engagementPerks.free(parent.getId()))
         .engagementStatus(Wire.of(EngagementStatus.class, Json.text(attrs.get(BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name()))))
@@ -145,6 +149,13 @@ public class MailTimelineService {
         .confirmed(parent.isConfirmed()).disabled(parent.isDisabled())
         .inactiveOn(inactive.programme().on()).lastSeen(seen)
         .build();
+  }
+
+  /** What DISCOVER knows of the family, the other letters of its last week taken from our journal. */
+  private Discover.Family discoverOf(Parent parent, JsonNode contact, boolean offers, Engagement.Account account, Engagement.Programme programme, Instant now) {
+    boolean wanted = Programmes.wanted(discover.on(), offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(account));
+    List<List<Instant>> letters = discover.lettersOf(parent.getId(), now);
+    return discover.familyOf(parent, contact, wanted, programme, letters.get(0), letters.get(1));
   }
 
   private static List<BrevoEvent> events(List<JsonNode> history) {

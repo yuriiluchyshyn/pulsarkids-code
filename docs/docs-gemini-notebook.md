@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `e6e79a19fd84` · Оновлено: 2026-12-08 15:38 UTC.
+- Версія вмісту: `433342bfe9b6` · Оновлено: 2026-12-08 17:16 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -157,7 +157,7 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 32 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 33 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
@@ -167,6 +167,7 @@
 - `docs/specs/features/admin-mailings.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/brevo-letters.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/child-pin.feature` — **language: uk**: Як батьки
+- `docs/specs/features/discover-programme.feature` — **language: uk**: Як батьки, чия дитина вже грає
 - `docs/specs/features/email-demo-access.feature` — **language: uk**: Як мама чи тато дитини 4–10 років
 - `docs/specs/features/engagement-letters.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/first-child-wizard.feature` — **language: uk**: Як батьки, які щойно увійшли
@@ -192,7 +193,7 @@
 - `docs/specs/features/weekly-digest.feature` — **language: uk**: Як батьки
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
-### 11. Тест-кейси — 40 · ч. 3
+### 11. Тест-кейси — 41 · ч. 3
 
 - `docs/test-cases/README.md` — **Тест-кейси Pulsar Kids**: Сценарії перевірки поведінки застосунку в Markdown. Зараз їх проходять вручну; з 2026-11-23 вони лежать у docs/test-cases/ разом з усією…
 - `docs/test-cases/api/state.md` — **Збереження стану й одна гра дитини за раз**: Область: api
@@ -208,6 +209,7 @@
 - `docs/test-cases/parents/ad-click-attribution.md` — **Реєстрація з реклами Meta зараховується рекламі**: Область: parents
 - `docs/test-cases/parents/billing.md` — **Оплата підписки (Stripe, тестовий режим)**: Область: parents
 - `docs/test-cases/parents/cabinet.md` — **Кабінет батьків — вигляд і секції**: Область: parents
+- `docs/test-cases/parents/discover-programme.md` — **Тест-кейси: програма DISCOVER**: Специфікація — docs/specs/features/discover-programme.feature; як влаштовано — docs/architecture/emails.md, «Програма DISCOVER».
 - `docs/test-cases/parents/engagement-letters.md` — **Програма залучення й особистий код**: Область: parents
 - `docs/test-cases/parents/funnel-events.md` — **Події воронки продажів у GA4 і Meta**: Область: parents
 - `docs/test-cases/parents/info-programmes.md` — **Інформаційні програми STARTPROGRAM і RETURNPROGRAM**: Область: parents
@@ -2548,6 +2550,18 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 - **Стан лише в Brevo** (поля контакту, `BrevoAttribute`): `START_PROGRAM_SENT` / `RETURN_PROGRAM_SENT` — надіслані теми через кому; `START_PROGRAM_AT` / `RETURN_PROGRAM_AT` — коли пішов останній лист (ISO-8601); `PLAY_DAYS` і `PLAY_LAST_DAY` — у скільки днів грали діти. Дні рахує сам прохід: остання гра припала на новий день — +1. Контакт, що ще не рахував, починає з кількості тижнів із завданнями (`wk_task_quality`: у кожному щонайменше день). Щоб надіслати родині лист ще раз — прибрати тему з поля в Brevo. Brevo недоступний — помилка в лозі, листи чекають наступного проходу; лист пішов, а поле не записалось — теж помилка в лозі (тему можуть надіслати вдруге).
 - **Шаблони:** один шаблон на лист, назва `START_PROGRAM-<тема>` / `RETURN_PROGRAM-<тема>`, три мови всередині за `params.LANG`; змінні `BUTTON_URL` (кабінет з міткою `utm_medium=start_program|return_program`, `utm_campaign=<тема>`) і `MANAGE_URL`; лист про аркуші веде на сторінку аркушів сайту своєю мовою. Опис призначення — коментарем на початку HTML і в `templates.json`; тег шаблону в Brevo — ключове слово програми. Тема листа — власна тема шаблону; журнал «Пошта» показує назву шаблону.
 - **Слова листів** — `pulsar-kids-mail-templates/programmes/start.json` і `return.json` (тема, прехедер, заголовок, тези з іконками, порада-картка, кнопка — трьома мовами, опис українською). `node scripts/programme-templates.mjs` пише з них HTML, `mocks/` і рядки `templates.json`, далі `node scripts/brevo-templates.mjs --build`. Сервер шле кожен **увімкнений** шаблон Brevo з префіксом програми, тож новий лист — новий об'єкт у JSON і деплой «Шаблони листів»; вимкнений у Brevo шаблон не йде. Шаблон із префіксом, якого немає в `templates.json`, деплой із API видаляє (`--prune`), тож листи додаються через JSON, а не в редакторі Brevo.
+
+#### Програма DISCOVER
+
+Листи родинам, чиї діти **грають**: що ще є в Pulsar Kids, чого родина ще не пробувала (специфікація `docs/specs/features/discover-programme.feature`, правила — `mail/core/Discover`, теми — `mail/model/DiscoverTopic`, сервіс — `mail/service/DiscoverLetters`, прохід кожні 10 хвилин після START/RETURN — `asyncjobs/MailJobs.programmes`).
+
+- **Кому:** діти грали сьогодні, вчора чи позавчора (хто не грає 3 дні й більше — у START/RETURN); підтверджена пошта, «Поради й пропозиції», згода, де вона потрібна; вимикач — «Налаштування» → «Розсилка» → «Програма DISCOVER» (рядок `discover` у `wk_settings`, типово вимкнено; `GET/PUT /api/admin/discover`).
+- **Коли:** раз на 10 днів, увечері 17:00–21:00 за часом родини, **щоб не перетинатись з іншими**: не в п’ятницю (звіт тижня); не поки родина в списку програми залучення і не раніше ніж через 2 дні після її листа дня 14; щонайменше 2 дні після будь-якого іншого листа порад, пропозицій, вітання з планом, закритих ігор чи демо (журнал `wk_mail_log`); не більше 2 листів порад і пропозицій за 7 днів з усіх програм разом. Не більше 25 листів за прохід.
+- **Яка тема:** спершу персональні — про те, чого родина ще не пробувала (наша база): сімейна ціль (`wk_milestones`), друга дитина, змінені ліміти часу, погода в щоденнику (`wk_child_journal`), гра на екрані пристрою дитини (`wk_quick_access`, `kid`/`added`), обраний світ (`theme_id`), п’ятничний звіт (план без нього), супутник і голос (`wk_child_settings` не за замовчуванням), галактики, де ще не грали (`wk_task_quality`, `wk_child_progress`). Коли таких не лишилось — загальні (шаблон `DISCOVER-<тема>`, якої немає в `DiscoverTopic`). Випадкова з доступних; кожна — раз.
+- **Без повторів з RETURN_PROGRAM:** тема DISCOVER не йде, якщо родина отримала лист RETURN з тією самою назвою теми чи її «двійника» (`DiscoverTopic.returnTwin`, напр. `family-goals` ↔ `first-family-goal`), і навпаки (`Discover.returnHad` у `ProgrammeLetters`).
+- **Примітка про план:** можливість, якої немає в плані родини (`DiscoverTopic.right` за `PlanRights`), лист показує з рядком під заголовком `PLAN_NOTE` — найдешевший план, що її має (`mail.discover.plan.*`: «Є в плані «Сімейний»»); у плані є — рядок порожній. План родини — `EngagementPerks.tiers`.
+- **Стан лише в Brevo:** `DISCOVER_SENT` (теми через кому), `DISCOVER_AT` (коли пішов останній). Таймлайн акаунта показує наступний лист DISCOVER з позначкою «якщо діти гратимуть» (`mail/timeline/DiscoverProgrammeLetters`).
+- **Слова листів** — `pulsar-kids-mail-templates/programmes/discover.json` (30 листів; `planNote: true` — з приміткою), далі `node scripts/programme-templates.mjs` і `node scripts/brevo-templates.mjs --build`. Нова персональна тема — рядок у `DiscoverTopic` (і умова в `Discover.untried`); нова загальна — лише лист у JSON.
 
 #### Службові листи: неактивні акаунти й зміни умов
 
@@ -7054,7 +7068,7 @@ Without those variables parent login is by email only (no password), and with th
   - every family template of Brevo with its newest state, by scenario;
   - the mailings as checkboxes, shown only.
 
-  Brevo out of reach — `mail_timeline_unavailable`. How letters get there and the rule for new letters: `docs/architecture/emails.md`, «Таймлайн листів акаунта». A family's programme is still stopped or begun anew in Brevo; the switch for everyone is in the main settings (`EngagementSwitch.tsx`).
+  Brevo out of reach — `mail_timeline_unavailable`. How letters get there and the rule for new letters: `docs/architecture/emails.md`, «Таймлайн листів акаунта». A family's programme is still stopped or begun anew in Brevo; the switch for everyone is in «Налаштування» → «Розсилка» (`EngagementSwitch.tsx`).
 - The site form's letters have no admin page (since 2026-12-08; `/admin/feedback` leads to «Акаунти»): they reach the owner's mailbox through Brevo (template `site-letter`) with the sender as Reply-To — `site-letters.md`.
 - `/admin/mail` — **«📬 Пошта»** (`MailboxPage.tsx`, backend `mail/`): «💬 Листування» — every letter we sent (the journal `wk_mail_log`, written by `MailSender`) and every letter to `hello@` (Resend Inbound), filtered by type, days and recipient, 50 a page, the filters in the address (`MailLog`); a letter opens its conversation, with an answer sent from `hello@`; unread counted beside the section; `…/mailings` «Розсилки» (`MailingsPage.tsx`) — the mailings and who is subscribed, read only; `…/outbox` «📤 Черга» — the outbox of the digests (`/admin/reports/mail` redirects there); `…/templates` «Шаблони» (`MailTemplatesPage.tsx`) — every letter's template as Resend keeps it, read from Resend on every visit (`GET /api/admin/mail-templates`, needs `RESEND_ADMIN_KEY`), filtered by language and kind; one opens in a sandboxed frame at 600 / 375 px filled with an example (`pulsar-kids-mail-templates/email-templates/mocks/<kind>.json`), beside it a panel of every variable to change (`MailTemplatePreview.tsx`, engine `mailPreview.ts`) — `docs/architecture/mail-templates.md`.
 - `/admin/referrals` — **«🎁 Запрошення»** (`ReferralsPage.tsx`, backend `referral/`): every invitation of «Подарунки друзів», its numbers and where it is now.
@@ -7063,7 +7077,7 @@ Without those variables parent login is by email only (no password), and with th
 - **Offers and partners' codes are made in Stripe alone** (2026-11-24: the sections «Офери» and «Промокоди», their controllers and tables were removed; `/admin/offers` and `/admin/promocodes` redirect to `/admin`). A link `pulsarkids.com/parents/parent-login?offer=CODE` (or a partner's `?promo=CODE`; any portal or the site — kept on the device by `core/app/offer.ts` / `promo.ts` past Auth0) opens the paywall at the payment with the code applied (`PaywallGate` → `CheckoutStep`): a coupon 100 % off for ever makes a Family subscription of nothing in Stripe at once (`SubscriptionService.freeSubscription`); any other discount is shown in the payment's summary. **Stripe counts every use, never us** (`times_redeemed` / `max_redemptions`). The codes a family came with are written on its Stripe customer at sign-in (`signup_offer`, `signup_promo`). The owner's ten codes `FREE-…` are promotion codes of `FREE_100_FOREVER`, one family each.
 
 - `/admin/reports` — **«Звіти»**, what is only read: «Джерела» (accounts per channel · medium · campaign, counted in the browser from the accounts list) and `…/games` «Ігри» — a live summary of every game (kind, mechanics, path length, stars, tasks per level, how many different tasks overall and per step), computed in the browser from `moduleRegistry` — exact where a module implements `tasksAt` (all template modules), sampled from `generateTask` otherwise; nothing there is hand-maintained.
-- `/admin/settings` — **«Налаштування»**, kept in `wk_settings` and `wk_tts_keys`: «Основне» — **the paid mode** on/off (`paid_mode`, see «The page of prices») and the connection to Stripe (read-only, `GET /api/admin/billing`) — the trial game's length, its voice and the stress tester were removed from it on 2026-11-26 (no guest plays since 2026-11-24; the API still stores `demo_minutes` / `trial_speech`); `…/speech` — the Google Speech keys (add or edit, choose who each one serves — global or selected accounts —, test, delete, plus per-account switches); `…/plans` — the plans, with the columns «Країни» and «Доступність» of every game and galaxy; the languages by country are in «Основне» (see «What is offered where»).
+- `/admin/settings` — **«Налаштування»**, kept in `wk_settings` and `wk_tts_keys`: «Основне» — **the paid mode** on/off (`paid_mode`, see «The page of prices») and the connection to Stripe (read-only, `GET /api/admin/billing`) — the trial game's length, its voice and the stress tester were removed from it on 2026-11-26 (no guest plays since 2026-11-24; the API still stores `demo_minutes` / `trial_speech`); `…/mailing` — **«Розсилка»**: every programme of letters switched on or off for all accounts (`EngagementSwitch`, `ProgrammesSwitch`, `DiscoverSwitch`); `…/speech` — the Google Speech keys (add or edit, choose who each one serves — global or selected accounts —, test, delete, plus per-account switches); `…/plans` — the plans, with the columns «Країни» and «Доступність» of every game and galaxy; the languages by country are in «Основне» (see «What is offered where»).
 
 It authenticates with a shared `ADMIN_KEY` env var sent as `x-admin-key` — deliberately not with parent tokens, because parent login is email-only.
 

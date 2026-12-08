@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Writes the letters of the information programmes START_PROGRAM / RETURN_PROGRAM (docs/specs/features/info-programmes.feature)
-// from their words in pulsar-kids-mail-templates/programmes/{start,return}.json into email-templates/: <lang>/<NAME>.html
+// and DISCOVER (discover-programme.feature; a letter with `planNote` shows {{{PLAN_NOTE}}} under its heading — the plan that has the thing)
+// from their words in pulsar-kids-mail-templates/programmes/{start,return,discover}.json into email-templates/: <lang>/<NAME>.html
 // in the look of mail-layout.mjs, mocks/<NAME>.json (the admin's examples) and their rows of templates.json (other rows kept).
 // NAME is START_PROGRAM-<slug> / RETURN_PROGRAM-<slug>: the server sends every active template of Brevo with that prefix
 // (`mail/service/ProgrammeLetters`), so a letter added here joins its programme after «Шаблони листів» carries it over.
@@ -15,6 +16,7 @@ const WORDS = path.join(here, '..', 'pulsar-kids-mail-templates', 'programmes');
 export const PROGRAMMES = [
   { file: 'start.json', prefix: 'START_PROGRAM-', what: 'START_PROGRAM: the children have not started yet — why to begin' },
   { file: 'return.json', prefix: 'RETURN_PROGRAM-', what: 'RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do' },
+  { file: 'discover.json', prefix: 'DISCOVER-', what: 'DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters)' },
 ];
 const LANGS = ['uk', 'en', 'pl'];
 const ICONS = new Set(['calendar', 'chart', 'children', 'gift', 'goals', 'hint', 'planet', 'play', 'rest', 'sprout', 'steps', 'time']);
@@ -25,6 +27,7 @@ const COMMON = {
   en: { team: 'The Pulsar Kids team', why: 'You are receiving this email because “Tips and special offers” are switched on in “Emails”.', manage: 'Manage emails or unsubscribe' },
   pl: { team: 'Zespół Pulsar Kids', why: 'Otrzymują Państwo ten e-mail, ponieważ w „Wiadomościach” włączone są „Porady i oferty specjalne”.', manage: 'Zarządzaj wiadomościami lub wypisz się' },
 };
+const NOTE = { uk: 'Є в плані «Сімейний»', en: 'Included in the Family plan', pl: 'Dostępne w planie „Rodzinny”' };
 const EXAMPLE = { BUTTON_URL: 'https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=start_program&utm_campaign=example', MANAGE_URL: 'https://pulsarkids.com/parents/parent/mail?t=example' };
 
 /** The words as they are, but HTML-safe: only <strong> stays a tag. */
@@ -66,6 +69,7 @@ export function htmlOf(one, lang) {
   const target = one.button === 'worksheets' ? 'WORKSHEETS_URL' : 'BUTTON_URL';
   const body = [
     h1(safe(w.title)),
+    ...(one.planNote ? [p('{{{PLAN_NOTE}}}', ` margin:-8px 0 14px 0; font-size:13px; font-weight:700; color:${C.soft};`)] : []),
     p(safe(w.intro)),
     ...pictureOf(one, lang),
     ...w.points.map(([icon, title, text]) => point(icon, safe(title), safe(text))),
@@ -82,11 +86,17 @@ export function htmlOf(one, lang) {
   return html;
 }
 
-const variablesOf = (one) => (one.button === 'worksheets' ? ['MANAGE_URL'] : ['BUTTON_URL', 'MANAGE_URL']);
+const variablesOf = (one) => [...(one.planNote ? ['PLAN_NOTE'] : []), ...(one.button === 'worksheets' ? ['MANAGE_URL'] : ['BUTTON_URL', 'MANAGE_URL'])];
 
 function mockOf(one) {
-  const all = Object.fromEntries(variablesOf(one).map((v) => [v, EXAMPLE[v]]));
-  const hints = { BUTTON_URL: 'Кабінет батьків із міткою листа (utm)', MANAGE_URL: 'Сторінка «Розсилка» за токеном листа' };
+  const hints = { PLAN_NOTE: 'Примітка про план, у якому є ця можливість; порожня, коли план родини її має', BUTTON_URL: 'Кабінет батьків із міткою листа (utm)', MANAGE_URL: 'Сторінка «Розсилка» за токеном листа' };
+  const all = Object.fromEntries(variablesOf(one).filter((v) => v !== 'PLAN_NOTE').map((v) => [v, EXAMPLE[v]]));
+  if (one.planNote) {
+    const noted = Object.fromEntries(LANGS.map((lang) => [lang, { PLAN_NOTE: NOTE[lang] }]));
+    const none = Object.fromEntries(LANGS.map((lang) => [lang, { PLAN_NOTE: '' }]));
+    return { about: one.description, hints: Object.fromEntries(variablesOf(one).map((v) => [v, hints[v]])),
+      examples: [{ id: 'note', name: 'Плану бракує', values: { all, ...noted } }, { id: 'in-plan', name: 'План уже має', values: { all, ...none } }] };
+  }
   return { about: one.description, hints: Object.fromEntries(variablesOf(one).map((v) => [v, hints[v]])), examples: [{ id: 'default', name: 'Лист', values: { all } }] };
 }
 

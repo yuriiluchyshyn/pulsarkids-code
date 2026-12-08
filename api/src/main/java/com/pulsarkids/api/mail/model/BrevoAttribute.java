@@ -45,6 +45,10 @@ public enum BrevoAttribute {
   RETURN_PROGRAM_SENT(Brevo.AttributeType.TEXT),
   /** When its last letter went (an instant, ISO-8601). */
   RETURN_PROGRAM_AT(Brevo.AttributeType.TEXT),
+  /** The topics of DISCOVER the family got, comma-separated (`mail/core/Discover`). */
+  DISCOVER_SENT(Brevo.AttributeType.TEXT),
+  /** When the last letter of DISCOVER went (ISO-8601). */
+  DISCOVER_AT(Brevo.AttributeType.TEXT),
   /** When the family last switched its mailings on or off (an instant, ISO-8601) — a mark on the admin's timeline of letters. */
   SUBSCRIPTIONS_CHANGED_AT(Brevo.AttributeType.TEXT),
   /** What that change was: `news:off, digest:on`. */

@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 public enum MailScenario {
   START_PROGRAM(true, false),
   RETURN_PROGRAM(true, false),
+  DISCOVER(true, false),
   ENGAGEMENT(true, true),
   DEMO(true, true),
   WEEKLY_REPORT(true, true),

@@ -13,7 +13,9 @@ public enum TimelineMark implements Wire {
   /** The family switched mailings on or off (the cabinet, the link «manage» of a letter); only the last change is known. */
   SUBSCRIPTIONS_CHANGED,
   /** A planned letter of an information programme: one of the topics not sent yet, picked at random when it goes. */
-  RANDOM_TOPIC;
+  RANDOM_TOPIC,
+  /** The next letter of DISCOVER: it goes then if the children keep playing, about something the family has not tried. */
+  IF_PLAYING;
 
   @Override
   public String wire() {

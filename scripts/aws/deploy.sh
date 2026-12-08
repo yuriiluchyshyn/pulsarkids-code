@@ -359,7 +359,8 @@ templates_changes() { # sets TEMPLATES_PENDING and CH_TEMPLATES
   local out rc
   out="$(cat "$DRY_DIR/brevo")"; rc="$(cat "$DRY_DIR/brevo.rc")"
   [ "$rc" -ne 3 ] || { CH_TEMPLATES="${C_YEL}· немає ключа: .secrets/brevo.env${C_OFF}"; return 0; }
-  [ "$rc" -eq 0 ] || { CH_TEMPLATES="${C_RED}· не вдалося перевірити${C_OFF}"; return 0; }
+  # A failed run ends with «error: <why and what to do>» (brevo-templates.mjs failure()).
+  [ "$rc" -eq 0 ] || { CH_TEMPLATES="${C_RED}· $(printf '%s\n' "$out" | sed -n 's/^error: //p' | tail -1)${C_OFF}"; [ "$CH_TEMPLATES" != "${C_RED}· ${C_OFF}" ] || CH_TEMPLATES="${C_RED}· не вдалося перевірити${C_OFF}"; return 0; }
   TEMPLATES_PENDING="$(printf '%s\n' "$out" | sed -n 's/^changes: \([0-9]*\)$/\1/p')"
   if [ "${TEMPLATES_PENDING:-0}" = 0 ]; then CH_TEMPLATES="${C_DIM}· без змін${C_OFF}"; else CH_TEMPLATES="${C_YEL}· змін: ${TEMPLATES_PENDING}${C_OFF}"; fi
 }
@@ -795,7 +796,7 @@ step_templates() {
   out="$(mktemp)"
   (cd "$ROOT" && node scripts/brevo-templates.mjs) >"$out" 2>&1 || rc=$?
   sed 's/^/    /' "$out"
-  [ "$rc" -eq 0 ] || { rm -f "$out"; fail "Шаблони не перевірено (вивід вище) — Brevo не змінено"; exit 1; }
+  [ "$rc" -eq 0 ] || { local why; why="$(sed -n 's/^error: //p' "$out" | tail -1)"; rm -f "$out"; fail "Шаблони не перевірено: ${why:-вивід вище} — Brevo не змінено"; exit 1; }
   if grep -q '^changes: 0$' "$out"; then ok "Шаблони в Brevo такі самі, як у pulsar-kids-mail-templates/email-templates"
   else
     (cd "$ROOT" && node scripts/brevo-templates.mjs --apply) || { rm -f "$out"; fail "Brevo: перенесення не вдалося (вивід вище)"; exit 1; }

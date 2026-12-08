@@ -10,6 +10,7 @@ import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.model.Mailing;
 import com.pulsarkids.api.mail.service.EngagementService;
 import com.pulsarkids.api.mail.service.ProgrammeLetters;
+import com.pulsarkids.api.mail.service.DiscoverLetters;
 import com.pulsarkids.api.mail.model.InfoProgramme;
 import com.pulsarkids.api.mail.service.MailingsService;
 import com.pulsarkids.api.model.ApiError;
@@ -36,6 +37,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   PUT  /api/admin/engagement { enabled?, euDiscounts? }                          → the same
  *   GET  /api/admin/programmes                                      → { enabled, startTopics, returnTopics }   START_PROGRAM / RETURN_PROGRAM
  *   PUT  /api/admin/programmes { enabled }                                         → the same
+ *   GET  /api/admin/discover                                        → { enabled, topics }   DISCOVER
+ *   PUT  /api/admin/discover { enabled }                                           → the same
  */
 @RestController
 @RequiredArgsConstructor
@@ -43,6 +46,7 @@ public class AdminMailingsController extends ApiController {
   private final MailingsService mailings;
   private final EngagementService engagement;
   private final ProgrammeLetters programmes;
+  private final DiscoverLetters discover;
   private final HttpServletRequest request;
 
   @GetMapping(MailRoutes.ADMIN_MAILINGS)
@@ -105,6 +109,34 @@ public class AdminMailingsController extends ApiController {
     out.put(Fields.ENABLED, programmes.on());
     out.put(MailFields.START_TOPICS, start);
     out.put(MailFields.RETURN_TOPICS, back);
+    return out;
+  }
+
+  @GetMapping(MailRoutes.ADMIN_DISCOVER)
+  public ResponseEntity<Object> discover() {
+    Requests.requireAdmin(request);
+    return ok(discoverView());
+  }
+
+  @PutMapping(MailRoutes.ADMIN_DISCOVER)
+  public ResponseEntity<Object> switchDiscover(@RequestBody(required = false) JsonNode body) {
+    Requests.requireAdmin(request);
+    JsonNode on = Json.at(body, Fields.ENABLED);
+    if (!on.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
+    discover.switchTo(on.booleanValue());
+    return ok(discoverView());
+  }
+
+  private Map<String, Object> discoverView() {
+    Integer topics = null;
+    try {
+      topics = discover.topics(true, Instant.now()).size();
+    } catch (RuntimeException err) {
+      // Brevo out of reach: the switch still shows, the count does not.
+    }
+    Map<String, Object> out = new java.util.LinkedHashMap<>();
+    out.put(Fields.ENABLED, discover.on());
+    out.put(MailFields.TOPICS, topics);
     return out;
   }
 }

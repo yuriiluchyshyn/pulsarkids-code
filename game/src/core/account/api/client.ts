@@ -1196,7 +1196,7 @@ export const mailApi = {
 export type MailKind =
   | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'engagement_14' | 'locked_games'
   | 'demo' | 'offers' | 'marketing' | 'referral'
-  | 'withdrawal' | 'inactive' | 'notice' | 'plan_welcome' | 'start_program' | 'return_program' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
+  | 'withdrawal' | 'inactive' | 'notice' | 'plan_welcome' | 'start_program' | 'return_program' | 'discover' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
 export type MailStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'received';
 
 export interface AdminMailLetter {
@@ -1298,6 +1298,11 @@ export interface InfoProgrammes {
   enabled: boolean;
   startTopics: number | null;
   returnTopics: number | null;
+}
+/** The programme DISCOVER: on or off; how many letters it has in Brevo (null while Brevo is out of reach). */
+export interface DiscoverProgramme {
+  enabled: boolean;
+  topics: number | null;
 }
 
 /** The programme for everyone: on or off, and whether its letters offer discounts in the EU. */
@@ -1469,6 +1474,13 @@ export const adminMailApi = {
   setProgrammes(adminKey: string, enabled: boolean) {
     return request<InfoProgrammes>('/api/admin/programmes', { method: 'PUT', adminKey, body: { enabled } });
   },
+  /** The programme DISCOVER (families whose children play): on or off, and how many letters it has in Brevo. */
+  discover(adminKey: string) {
+    return request<DiscoverProgramme>('/api/admin/discover', { adminKey });
+  },
+  setDiscover(adminKey: string, enabled: boolean) {
+    return request<DiscoverProgramme>('/api/admin/discover', { method: 'PUT', adminKey, body: { enabled } });
+  },
   /** What families answered to the questions of the letters. */
   answers(adminKey: string, filter: MailAnswersFilter) {
     const query = new URLSearchParams({ page: String(filter.page) });
@@ -1577,7 +1589,7 @@ export interface MailTimelineItem {
   url: string | null;
   /** The subject of a sent letter, Brevo's reason of a failure, or what a mark changed. */
   detail: string | null;
-  note: 'UNSUBSCRIBED' | 'UNSUBSCRIBED_BY_ADMIN' | 'SPAM' | 'SUBSCRIPTIONS_CHANGED' | 'RANDOM_TOPIC' | null;
+  note: 'UNSUBSCRIBED' | 'UNSUBSCRIBED_BY_ADMIN' | 'SPAM' | 'SUBSCRIPTIONS_CHANGED' | 'RANDOM_TOPIC' | 'IF_PLAYING' | null;
 }
 
 /** An account's timeline of letters (`GET /api/admin/users?part=mail-timeline`). */

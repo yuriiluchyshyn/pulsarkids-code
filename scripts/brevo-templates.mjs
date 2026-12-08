@@ -18,7 +18,7 @@
 //   --only DEMO-started,WEEKLY_REPORT-digest         — just these (the default: every template)
 //   --prune                                          — lists Brevo's templates no letter uses (the old <name>-<lang>,
 //   --prune --apply                                    auto-…); with --apply deletes them — only on the owner's yes
-// Its last line is «changes: N»; exit 3 — no key. The key: BREVO_API_KEY in the environment or in
+// Its last line is «changes: N», or on failure «error: <why, in words the owner can act on>» (exit 1); exit 3 — no key. The key: BREVO_API_KEY in the environment or in
 // WonderKids/.secrets/brevo.env — outside git, never printed.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -270,7 +270,22 @@ async function main() {
   console.log(`changes: ${changes}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((err) => {
-  console.error(err.message);
+/** A failed run's result line: what went wrong and what to do, not Brevo's raw answer (that stays on stderr). */
+export function failure(err) {
+  const msg = String(err?.message ?? err);
+  const ip = msg.match(/unrecognised IP address ([0-9a-fA-F.:]*[0-9a-fA-F])/);
+  if (ip) return `Brevo не приймає ключ з IP ${ip[1]} — додай його в https://app.brevo.com/security/authorised_ips (або підтвердь листом від Brevo) і повтори`;
+  if (/: 401 /.test(msg)) return 'Brevo не прийняв ключ (401) — перевір BREVO_API_KEY у WonderKids/.secrets/brevo.env';
+  if (/: 429 /.test(msg)) return 'Brevo: забагато запитів (429) — повтори за хвилину';
+  if (/fetch failed|ENOTFOUND|ECONNRESET|ETIMEDOUT/.test(msg)) return 'немає зв’язку з api.brevo.com — перевір інтернет і повтори';
+  return `Brevo: ${msg}`;
+}
+
+/** Ends a script on failure: the raw error to stderr, the readable result as the last stdout line. */
+export function fail(err) {
+  console.error(String(err?.message ?? err));
+  console.log(`error: ${failure(err)}`);
   process.exit(1);
-});
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch(fail);
