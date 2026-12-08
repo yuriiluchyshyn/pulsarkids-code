@@ -144,16 +144,17 @@ ALTER TABLE wk_child_settings ADD COLUMN IF NOT EXISTS currency_chosen BOOLEAN;
 ALTER TABLE wk_child_settings ADD COLUMN IF NOT EXISTS voice_lang TEXT;
 -- Games the parent has put away for this child: ["<moduleId>:<subId>", …].
 ALTER TABLE wk_child_settings ADD COLUMN IF NOT EXISTS hidden_games JSONB NOT NULL DEFAULT '[]'::jsonb;
--- Letters from the public site («Написати нам»). The text stays here;
+-- Letters from the public site («Написати нам»), on their way to the owner's mailbox (Brevo). The text stays here;
 -- photos and videos are only forwarded by email: they wait in
 -- wk_feedback_parts (base64 pieces) until the letter has left.
+-- The owner answers in the mailbox: no replies or statuses are kept here.
+DROP TABLE IF EXISTS wk_feedback_replies;
 CREATE TABLE IF NOT EXISTS wk_feedback (
   id         SERIAL PRIMARY KEY,
   kind       TEXT NOT NULL,
   message    TEXT NOT NULL,
   email      TEXT NOT NULL DEFAULT '',
   files      JSONB NOT NULL DEFAULT '[]',
-  status     TEXT NOT NULL DEFAULT 'new',
   closed     BOOLEAN NOT NULL DEFAULT false,
   mailed_at  TIMESTAMPTZ,
   mail_error TEXT,
@@ -161,6 +162,7 @@ CREATE TABLE IF NOT EXISTS wk_feedback (
   user_agent TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE wk_feedback DROP COLUMN IF EXISTS status;
 CREATE TABLE IF NOT EXISTS wk_feedback_parts (
   feedback_id INTEGER NOT NULL REFERENCES wk_feedback(id) ON DELETE CASCADE,
   file_no     INTEGER NOT NULL,
@@ -168,13 +170,6 @@ CREATE TABLE IF NOT EXISTS wk_feedback_parts (
   data        TEXT NOT NULL,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (feedback_id, file_no, part_no)
-);
-CREATE TABLE IF NOT EXISTS wk_feedback_replies (
-  id          SERIAL PRIMARY KEY,
-  feedback_id INTEGER NOT NULL REFERENCES wk_feedback(id) ON DELETE CASCADE,
-  body        TEXT NOT NULL,
-  mailed      BOOLEAN NOT NULL DEFAULT false,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 -- Where a new account came from: the utm_* labels of the link that
 -- brought the parent (see source.js). NULL = registered without one.
@@ -222,21 +217,8 @@ CREATE TABLE IF NOT EXISTS wk_settings (
 ALTER TABLE wk_feedback ADD COLUMN IF NOT EXISTS lang TEXT;
 -- The game a trial was opened in — a game's page on the site leads straight into it.
 ALTER TABLE wk_visits ADD COLUMN IF NOT EXISTS game TEXT;
--- A parent's address left on the site to print the worksheets (`/api/site/leads`): one row per mailbox.
-CREATE TABLE IF NOT EXISTS wk_sheet_leads (
-  id         BIGSERIAL PRIMARY KEY,
-  email      TEXT NOT NULL,
-  email_key  TEXT NOT NULL UNIQUE,
-  lang       TEXT,
-  country    TEXT,
-  page       TEXT,
-  source     TEXT,
-  link_code  TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS wk_sheet_leads_created_at ON wk_sheet_leads (created_at DESC);
 -- What is kept only for a while — the privacy policy on the site promises it:
--- arrivals and the letters from the site (with their replies), two years.
+-- arrivals and the letters from the site, two years.
 -- How many times the parent signed in: the plan is asked for from the second sign-in on.
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS logins INTEGER NOT NULL DEFAULT 0;
 
@@ -264,23 +246,21 @@ CREATE TABLE IF NOT EXISTS wk_child_journal (
 
 -- The mail module (`mail/`, docs/architecture/emails.md): what a parent agreed to receive, the outbox every
 -- letter of ours waits in until the dispatcher hands it to Resend, and the weekly digest's bookkeeping.
--- Both switches are on by default — for accounts made before them too (owner's decision 2026-11-20).
-ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS digest_emails BOOLEAN NOT NULL DEFAULT TRUE;
-ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS marketing_emails BOOLEAN NOT NULL DEFAULT TRUE;
--- Tips for parents and special offers: a switch of their own, apart from the news (2026-11-25).
-ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS offer_emails BOOLEAN NOT NULL DEFAULT TRUE;
+-- Which letters a family wants lives only in Brevo's lists (mail/service/MailSwitches): the old switches are gone.
+ALTER TABLE wk_parents DROP COLUMN IF EXISTS digest_emails, DROP COLUMN IF EXISTS marketing_emails,
+  DROP COLUMN IF EXISTS offer_emails, DROP COLUMN IF EXISTS blurred_game_emails;
 -- The parent's IANA time zone (`Europe/Kyiv`), told by the browser; NULL — not known yet (the digest assumes Europe/Warsaw).
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS time_zone TEXT;
 -- «Більше не показувати» of the first child's wizard (the cabinet's window after a sign-in with no child).
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS child_wizard_off BOOLEAN NOT NULL DEFAULT FALSE;
 -- «Більше не показувати ці пропозиції» in the window of plans that opens by itself (plan-offer.feature).
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS plan_offer_off BOOLEAN NOT NULL DEFAULT FALSE;
--- The engagement programme (engagement-letters.feature): the parents' «yes» to tips and offers, and the owner's start and stop.
+-- The engagement programme (engagement-letters.feature): the parents' «yes» to tips and offers.
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS offer_consent_at TIMESTAMPTZ;
 -- Why that consent counts: `signup` (the sign-up's «don't want letters» left unticked) or `answer` (ConsentBasis).
 ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS offer_consent_basis TEXT;
-ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS funnel_started_at TIMESTAMPTZ;
-ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS funnel_stopped_at TIMESTAMPTZ;
+-- The programme of one family is stopped or begun anew in Brevo (its contact, its place in the automation).
+ALTER TABLE wk_parents DROP COLUMN IF EXISTS funnel_started_at, DROP COLUMN IF EXISTS funnel_stopped_at;
 CREATE TABLE IF NOT EXISTS wk_mail_outbox (
   id              BIGSERIAL PRIMARY KEY,
   kind            TEXT NOT NULL,
@@ -400,7 +380,6 @@ CREATE INDEX IF NOT EXISTS wk_parents_stripe_customer_live ON wk_parents (stripe
 
 DELETE FROM wk_visits WHERE created_at < now() - INTERVAL '24 months';
 DELETE FROM wk_feedback WHERE created_at < now() - INTERVAL '24 months';
-DELETE FROM wk_sheet_leads WHERE created_at < now() - INTERVAL '24 months';
 -- The letters about changes stay: they are the proof that the families were told (`wk_notice_recipients`).
 DELETE FROM wk_mail_outbox WHERE created_at < now() - INTERVAL '90 days' AND kind <> 'notice';
 DELETE FROM wk_mail_log WHERE created_at < now() - INTERVAL '24 months';
@@ -476,7 +455,6 @@ CREATE TABLE IF NOT EXISTS wk_child_facts (
   told_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (child_id, fact_id)
 );
-ALTER TABLE wk_parents ADD COLUMN IF NOT EXISTS blurred_game_emails BOOLEAN NOT NULL DEFAULT TRUE;
 -- Who was told of a change of the terms, a price or the privacy policy, and who read it (mail/service/NoticeService).
 CREATE TABLE IF NOT EXISTS wk_notice_recipients (
   notice_id TEXT NOT NULL,

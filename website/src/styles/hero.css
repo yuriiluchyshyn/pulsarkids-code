@@ -328,3 +328,16 @@ h1 span {
     max-height: min(42svh, 80vw);
   }
 }
+
+/* The lead (owner 2026-12-07): tighter lines, and more air between it and the phones of the game under it. */
+.hero .lead {
+  line-height: 1.32;
+}
+.hero-phones {
+  margin-top: clamp(26px, 4.4svh, 44px);
+}
+@media (min-width: 860px) {
+  .hero-phones {
+    margin-top: 0;
+  }
+}

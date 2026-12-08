@@ -1,0 +1,41 @@
+{
+  "about": "Повідомлення про зміну умов, ціни чи політики конфіденційності (NoticeService). Текст пише власник в адмінці.",
+  "hints": {
+    "TITLE": "Заголовок листа (= тема)",
+    "TEXT": "Що змінюється — текст власника, до 2000 символів",
+    "FROM": "З якого дня діє зміна",
+    "RIGHT": "Що родина може зробити, якщо не згодна",
+    "PAGE_URL": "Сторінка документа на сайті",
+    "MANAGE_URL": "Керувати листами або відписатися"
+  },
+  "examples": [
+    {
+      "id": "terms",
+      "name": "Нові умови користування",
+      "values": {
+        "all": {
+          "PAGE_URL": "https://pulsarkids.com/terms/",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "TITLE": "1 січня 2027 р. змінюються умови користування Pulsar Kids",
+          "TEXT": "Ми додали розділ про подарункові місяці й уточнили, як повертаємо гроші після відмови від договору.",
+          "FROM": "Зміна діє з 1 січня 2027 р.",
+          "RIGHT": "Якщо ви не приймаєте зміну, акаунт можна безкоштовно видалити в кабінеті батьків до дня, коли вона набуде чинності."
+        },
+        "en": {
+          "TITLE": "Our terms of use change on 1 January 2027",
+          "TEXT": "We added a section on gift months and made clearer how we refund after a withdrawal from the contract.",
+          "FROM": "The change takes effect on 1 January 2027.",
+          "RIGHT": "If you do not accept the change, you can delete the account in the parents’ area before it takes effect, free of charge."
+        },
+        "pl": {
+          "TITLE": "1 stycznia 2027 r. zmienia się regulamin Pulsar Kids",
+          "TEXT": "Dodaliśmy rozdział o miesiącach w prezencie i doprecyzowaliśmy, jak zwracamy pieniądze po odstąpieniu od umowy.",
+          "FROM": "Zmiana obowiązuje od 1 stycznia 2027 r.",
+          "RIGHT": "Jeśli nie akceptują Państwo zmiany, mogą Państwo bezpłatnie usunąć konto w panelu rodzica przed dniem jej wejścia w życie."
+        }
+      }
+    }
+  ]
+}

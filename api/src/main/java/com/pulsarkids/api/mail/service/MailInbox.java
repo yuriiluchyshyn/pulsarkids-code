@@ -8,11 +8,15 @@ import com.pulsarkids.api.core.Mail;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.mail.MailFields;
+import com.pulsarkids.api.mail.core.Digest;
+import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.data.MailEntry;
 import com.pulsarkids.api.mail.data.MailEntryRepository;
 import com.pulsarkids.api.mail.model.MailDirection;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailStatus;
+import com.pulsarkids.api.mail.model.MailTemplate;
+import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.service.SchemaService;
 import java.time.Instant;
 import java.util.List;
@@ -23,29 +27,32 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Letters received (Resend Inbound): ImprovMX forwards `hello@pulsarkids.com` to the owner's Gmail and a copy to the
- * Resend receiving address; Resend tells us (`email.received`, only the letter's id and metadata) and we read the
- * letter itself (`Mail.received`) into the journal. The same letter told twice is kept once. Also the conversations
- * the admin's «Пошта» shows.
+ * Letters received (Brevo Inbound): ImprovMX forwards `hello@pulsarkids.com` to the owner's Gmail and a copy to
+ * `hello@in.pulsarkids.com`, whose MX is Brevo's; Brevo parses it and posts it whole to our webhook
+ * (`MailInboundController`), and we keep it in the journal. The same letter told twice is kept once. Also the
+ * conversations the admin's «Пошта» shows.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class MailInbox {
-  private static final String TYPE = "type";
-  private static final String RECEIVED = "email.received";
-  private static final String BOUNCED = "email.bounced";
-  private static final String DATA = "data";
-  private static final String EMAIL_ID = "email_id";
-  private static final String FROM = "from";
-  private static final String TO = "to";
-  private static final String SUBJECT = "subject";
-  private static final String TEXT = "text";
-  private static final String HTML = "html";
-  private static final String HEADERS = "headers";
-  private static final String ATTACHMENTS = "attachments";
+  /** Brevo Inbound's payload: `items`, each one letter. */
+  private static final String ITEMS = "items";
+  private static final String MESSAGE_ID = "MessageId";
+  private static final String UUID = "Uuid";
+  private static final String FROM = "From";
+  private static final String TO = "To";
+  private static final String RECIPIENTS = "Recipients";
+  private static final String ADDRESS = "Address";
+  private static final String NAME = "Name";
+  private static final String SUBJECT = "Subject";
+  private static final String TEXT = "RawTextBody";
+  private static final String MARKDOWN = "ExtractedMarkdownMessage";
+  private static final String HTML = "RawHtmlBody";
+  private static final String ATTACHMENTS = "Attachments";
+  private static final String CONTENT_TYPE = "ContentType";
+  private static final String LENGTH = "ContentLength";
   private static final String FILENAME = "filename";
-  private static final String CONTENT_TYPE = "content_type";
   private static final String SIZE = "size";
   private static final String REPLY_PREFIX = "Re: ";
 
@@ -55,28 +62,62 @@ public class MailInbox {
   private final SchemaService schema;
   private final TransactionTemplate tx;
 
-  /** One event of Resend's webhook; answers whether a new letter was kept. Other events are left alone. */
-  public boolean take(JsonNode event) {
-    String type = Json.text(Json.at(event, TYPE));
-    boolean bounced = BOUNCED.equals(type);
-    if (!bounced && !RECEIVED.equals(type)) return false;
-    String id = Json.text(Json.at(Json.at(event, DATA), EMAIL_ID));
-    if (id == null || id.isBlank()) return false;
+  /** A letter of an automation comes back within this time of being handed over, or it is no longer ours to find. */
+  private static final java.time.Duration HANDED_RECENTLY = java.time.Duration.ofDays(3);
+
+  /**
+   * A letter Brevo could not deliver (`hard_bounce`, `blocked`, `invalid_email`…): its journal row says «not sent» and
+   * why. A letter of Brevo's automations has no id of Brevo in the journal (`BrevoLetters`): the last one handed over
+   * to that address in the last days is it.
+   */
+  public boolean gaveBack(String messageId, String email, String why) {
     schema.ensure();
-    if (bounced) {
-      tx.executeWithoutResult((status) -> journal.gaveBack(id, BOUNCED));
-      return false;
+    if (messageId != null && !messageId.isBlank()) {
+      Integer changed = tx.execute((status) -> journal.gaveBack(messageId, why));
+      if (changed != null && changed > 0) return true;
     }
-    if (Boolean.TRUE.equals(tx.execute((status) -> journal.existsByResendIdAndDirection(id, MailDirection.IN.wire())))) return false;
-    JsonNode letter = Mail.received(id);
-    String fromHeader = Json.text(Json.at(Json.at(letter, HEADERS), FROM));
-    String from = Mail.addressOf(fromHeader != null ? fromHeader : Json.text(Json.at(letter, FROM)));
-    JsonNode to = Json.at(letter, TO);
-    String ours = Mail.addressOf(to.isArray() && !to.isEmpty() ? to.get(0).asText() : Json.text(to));
+    String address = Mail.addressOf(email);
+    if (address == null) return false;
+    java.time.Instant since = java.time.Instant.now().minus(HANDED_RECENTLY);
+    return Boolean.TRUE.equals(tx.execute((status) -> {
+      List<MailEntry> all = journal.findByAddressOrderByCreatedAtAsc(address);
+      for (int i = all.size() - 1; i >= 0; i--) {
+        MailEntry entry = all.get(i);
+        if (entry.getCreatedAt().isBefore(since)) break;
+        if (!MailDirection.OUT.wire().equals(entry.getDirection()) || entry.getResendId() != null || !MailStatus.SENT.wire().equals(entry.getStatus())) continue;
+        entry.setStatus(MailStatus.FAILED.wire());
+        entry.setError(why);
+        journal.save(entry);
+        return true;
+      }
+      return false;
+    }));
+  }
+
+  /** One call of Brevo Inbound's webhook; answers whether a new letter was kept. */
+  public boolean take(JsonNode payload) {
+    boolean kept = false;
+    for (JsonNode letter : Json.at(payload, ITEMS)) kept |= keep(letter);
+    return kept;
+  }
+
+  private boolean keep(JsonNode letter) {
+    String id = Json.text(Json.at(letter, MESSAGE_ID));
+    if (id == null || id.isBlank()) id = Json.text(Json.at(letter, UUID).path(0));
+    if (id == null || id.isBlank()) return false;
+    String key = id;
+    schema.ensure();
+    if (Boolean.TRUE.equals(tx.execute((status) -> journal.existsByResendIdAndDirection(key, MailDirection.IN.wire())))) return false;
+    String from = Mail.addressOf(Json.text(Json.at(Json.at(letter, FROM), ADDRESS)));
+    JsonNode to = Json.at(letter, RECIPIENTS).isArray() && !Json.at(letter, RECIPIENTS).isEmpty() ? Json.at(letter, RECIPIENTS).get(0) : Json.at(letter, TO).path(0);
+    String ours = Mail.addressOf(to.isTextual() ? to.asText() : Json.text(to.get(ADDRESS)));
     ArrayNode files = Json.array();
     for (JsonNode file : Json.at(letter, ATTACHMENTS)) {
-      files.addObject().put(FILENAME, Json.text(file.get(FILENAME))).put(MailFields.CONTENT_TYPE, Json.text(file.get(CONTENT_TYPE))).put(SIZE, file.path(SIZE).asLong());
+      files.addObject().put(FILENAME, Json.text(file.get(NAME))).put(MailFields.CONTENT_TYPE, Json.text(file.get(CONTENT_TYPE))).put(SIZE, file.path(LENGTH).asLong());
     }
+    String text = Json.text(Json.at(letter, TEXT));
+    if (text == null || text.isBlank()) text = Json.text(Json.at(letter, MARKDOWN));
+    String body = text;
     String address = from == null ? "" : from;
     try {
       tx.executeWithoutResult((status) -> {
@@ -88,10 +129,10 @@ public class MailInbox {
         entry.setParentId(parents.findByMailbox(Emails.key(address), address).map(Parent::getId).orElse(null));
         String subject = Json.text(Json.at(letter, SUBJECT));
         entry.setSubject(subject == null ? "" : subject);
-        entry.setBodyText(Json.text(Json.at(letter, TEXT)));
+        entry.setBodyText(body);
         entry.setBodyHtml(Json.text(Json.at(letter, HTML)));
         entry.setAttachments(files.isEmpty() ? null : files);
-        entry.setResendId(id);
+        entry.setResendId(key);
         entry.setStatus(MailStatus.RECEIVED.wire());
         journal.save(entry);
       });
@@ -144,12 +185,17 @@ public class MailInbox {
     tx.executeWithoutResult((status) -> journal.markRead(clean));
   }
 
-  /** The owner answers from «Пошта»: a plain letter from `hello@` to the address, recorded in its conversation. */
+  /**
+   * The owner answers from «Пошта»: their words in the look of our letters (Brevo's template `answer`), from `hello@`
+   * to the address, in the family's language when the address is a family's; recorded in its conversation.
+   */
   public void answer(String address, String subject, String text) {
     String to = Mail.addressOf(address);
     if (to == null || text == null || text.isBlank()) throw new IllegalArgumentException("no_answer");
     String title = subject == null || subject.isBlank() ? "Pulsar Kids" : subject.startsWith(REPLY_PREFIX) ? subject : REPLY_PREFIX + subject;
-    sender.send(MailSender.Outgoing.toFamily(MailKind.ANSWER, to, title, text));
+    Lang lang = tx.execute((status) -> parents.findByMailbox(Emails.key(to), to).map((p) -> Digest.langOf(p.getLang(), p.getCountry())).orElse(Lang.DEFAULT));
+    sender.sendTemplate(MailSender.Outgoing.toFamily(MailKind.ANSWER, to, title, text), MailTemplate.ANSWER,
+        Map.of("TEXT", MailHtml.escape(text), MailTemplate.LANG, lang.wire()));
     markRead(to);
   }
 

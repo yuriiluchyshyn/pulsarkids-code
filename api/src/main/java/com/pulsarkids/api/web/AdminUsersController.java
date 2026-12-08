@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.IntNode;
 import com.pulsarkids.api.core.Auth0Users;
 import com.pulsarkids.api.core.Availability;
+import com.pulsarkids.api.core.Brevo;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.core.Marketing;
 import com.pulsarkids.api.core.Secrets;
@@ -16,7 +17,6 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.SiteBuildState;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.site.service.SheetLeadService;
 import com.pulsarkids.api.service.AccountErasureService;
 import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.BillingService;
@@ -84,7 +84,6 @@ public class AdminUsersController extends ApiController {
   private final AccountErasureService erasure;
   private final BillingService billing;
   private final SiteBuildService siteBuild;
-  private final SheetLeadService sheetLeads;
 
   private ResponseEntity<Object> notAllowed(RequestMethod... allowed) {
     String allow = Arrays.stream(allowed).map(Enum::name).collect(Collectors.joining(", "));
@@ -115,7 +114,6 @@ public class AdminUsersController extends ApiController {
         case SETTINGS -> settings(method, body);
         case LINKS -> links(method, body, rawId, rawDays);
         case AVAILABILITY -> availability(method, body);
-        case LEADS -> method == RequestMethod.GET ? ok(Fields.LEADS, sheetLeads.list()) : notAllowed(RequestMethod.GET);
         case CONSOLES -> method == RequestMethod.GET ? consoles(whole(rawId)) : notAllowed(RequestMethod.GET);
       };
     }
@@ -291,7 +289,7 @@ public class AdminUsersController extends ApiController {
 
   /**
    * Where an account is in the dashboards: its Auth0 users (one per way of signing in) and its Stripe customer on the
-   * chosen side — `{ auth0: [url…], stripe: url|null }`. Auth0 out of reach leaves its list empty; it never fails the answer.
+   * chosen side, and its Brevo contact — `{ auth0: [url…], stripe: url|null, brevo: url|null }`. Auth0 out of reach leaves its list empty; it never fails the answer.
    */
   private ResponseEntity<Object> consoles(Integer parentId) {
     if (parentId == null) return refuse(ApiError.INVALID_ID);
@@ -303,7 +301,7 @@ public class AdminUsersController extends ApiController {
     } catch (Exception err) {
       log.error("[admin] Auth0 users of account {} not read: {}", parentId, err.getMessage());
     }
-    return ok(Fields.AUTH0, auth0, Fields.STRIPE, subscriptions.stripeDashboardPage(parentId));
+    return ok(Fields.AUTH0, auth0, Fields.STRIPE, subscriptions.stripeDashboardPage(parentId), Fields.BREVO, Brevo.contactPage(email));
   }
 
   private ResponseEntity<Object> availability(RequestMethod method, JsonNode body) {

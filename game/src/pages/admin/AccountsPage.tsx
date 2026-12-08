@@ -15,7 +15,6 @@ import { SortTable, type Column } from './Table';
 import { channelName, channelOf } from './SourcesPage';
 import { AdminIcon, type AdminIconId } from './AdminIcon';
 import { PageHead } from './PageHead';
-import { EngagementTimeline } from './EngagementTimeline';
 import styles from './Admin.module.css';
 import detail from './AccountDetail.module.css';
 
@@ -461,7 +460,6 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
           </div>
           {refusal && <p className={styles.meta}>Подарувати не можна: {refusal}</p>}
         </section>
-        <EngagementTimeline adminKey={adminKey} parentId={account.id} />
         <section className={`${detail.card} ${detail.wide}`}>
           <h3 className={detail.title}>Діти</h3>
           {account.children.length === 0 ? (
@@ -538,7 +536,7 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
  * the account says so on its button.
  */
 function ConsoleLinks({ adminKey, parentId }: { adminKey: string; parentId: number }) {
-  const [pages, setPages] = useState<{ auth0: string[]; stripe: string | null } | null>(null);
+  const [pages, setPages] = useState<{ auth0: string[]; stripe: string | null; brevo?: string | null } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -550,8 +548,8 @@ function ConsoleLinks({ adminKey, parentId }: { adminKey: string; parentId: numb
       alive = false;
     };
   }, [adminKey, parentId]);
-  if (failed) return <div className={detail.foot}><p className={styles.noteErr}>Посилання на Auth0 і Stripe не прочитано.</p></div>;
-  if (!pages) return <div className={detail.foot}><p className={styles.meta}>Шукаю в Auth0 і Stripe…</p></div>;
+  if (failed) return <div className={detail.foot}><p className={styles.noteErr}>Посилання на Auth0, Stripe і Brevo не прочитано.</p></div>;
+  if (!pages) return <div className={detail.foot}><p className={styles.meta}>Шукаю в Auth0, Stripe і Brevo…</p></div>;
   return (
     <div className={detail.foot}>
       {pages.auth0.length === 0 ? (
@@ -569,6 +567,13 @@ function ConsoleLinks({ adminKey, parentId }: { adminKey: string; parentId: numb
         </a>
       ) : (
         <span className={`${styles.btn} ${detail.missing}`} aria-disabled="true"><AdminIcon id="card" /> Stripe — клієнта немає</span>
+      )}
+      {pages.brevo ? (
+        <a className={styles.btn} href={pages.brevo} target="_blank" rel="noreferrer">
+          <AdminIcon id="mail" /> Відкрити в Brevo
+        </a>
+      ) : (
+        <span className={`${styles.btn} ${detail.missing}`} aria-disabled="true"><AdminIcon id="mail" /> Brevo — контакту немає</span>
       )}
     </div>
   );

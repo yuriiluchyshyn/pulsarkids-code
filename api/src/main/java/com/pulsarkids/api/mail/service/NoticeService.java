@@ -11,11 +11,13 @@ import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.MailHtml;
+import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.mail.data.MailLetter;
 import com.pulsarkids.api.mail.data.MailLetterRepository;
 import com.pulsarkids.api.mail.data.NoticeRecipient;
 import com.pulsarkids.api.mail.data.NoticeRecipientRepository;
 import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.mail.model.NoticeKind;
@@ -54,7 +56,7 @@ public class NoticeService {
   private static final ZoneId ZONE = ZoneId.of("Europe/Warsaw");
   private static final String DAY = "d MMMM yyyy";
   private static final String EFFECTIVE = "effective";
-  /** What a variable of a Resend template holds. */
+  /** What a variable of a Brevo template holds. */
   private static final int MAX_TEXT = 2000;
 
   private final ParentRepository parents;
@@ -188,9 +190,9 @@ public class NoticeService {
   private MailOutbox.Letter letterOf(Notice notice, Parent parent) {
     Lang lang = Digest.langOf(parent.getLang(), parent.getCountry());
     String subject = subject(notice, lang);
-    return MailOutbox.Letter.ofTemplate(MailKind.NOTICE, parent.getId(), parent.getEmail(), lang, subject, words(notice, lang), "notice-" + lang.wire(), Map.of(
+    return MailOutbox.Letter.ofTemplate(MailKind.NOTICE, parent.getId(), parent.getEmail(), lang, subject, words(notice, lang), MailTemplate.NOTICE, Map.of(
         "TITLE", MailHtml.escape(subject), "TEXT", MailHtml.escape(notice.text().get(lang)), "FROM", MailHtml.escape(from(notice, lang)),
-        "RIGHT", MailHtml.escape(right(notice, lang)), "PAGE_URL", page(notice, lang)));
+        "RIGHT", MailHtml.escape(right(notice, lang)), "PAGE_URL", page(notice, lang), MailTemplate.MANAGE_URL, MailLinks.manage(parent.getId())));
   }
 
   // ---------------------------------------------------------------------------

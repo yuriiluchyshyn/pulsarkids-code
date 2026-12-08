@@ -12,7 +12,6 @@ public enum AdminPart implements Wire {
   SETTINGS("settings"),
   LINKS("links"),
   AVAILABILITY("availability"),
-  LEADS("leads"),
   /** Where an account is in Auth0's and Stripe's dashboards: `?part=consoles&id=<parentId>`. */
   CONSOLES("consoles");
 

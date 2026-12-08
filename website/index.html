@@ -133,10 +133,10 @@
              the game's bare address would send a visitor without a session to the parents' login. -->
         <div class="bar-actions">
           <!-- The sheets to print (PRD v4.1 §4.5): always in the bar, on a phone too; the sheets are made by the game, free for everyone. -->
-          <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printablesShort}}</span></a>
+          <a class="print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="print-text">{{header.printablesShort}}</span></a>
           <!-- The two doors are one button: «Sign in» → the parent's account or the child's. -->
           <details class="signin">
-            <summary class="btn btn-ghost btn-small">{{cta.signin}}</summary>
+            <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
             <ul>
               <li><a data-portal="parents" href="__PARENTS_URL__/">{{@parentsIcon}} {{cta.signinParent}}</a></li>
               <li><a data-portal="play" href="__PLAY_URL__/login">{{@childIcon}} {{cta.signinChild}}</a></li>
@@ -231,18 +231,22 @@
                 <a class="play-cap on" data-game href="/{{@home}}games/{{showcase.balance.page}}/">
                   <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
                   <span><small>{{games.math.title}}</small>{{showcase.balance.title}}</span>
+                  <span class="play-desc">{{showcase.balance.desc}}</span>
                 </a>
                 <a class="play-cap" data-game href="/{{@home}}games/{{showcase.shop.page}}/" tabindex="-1" aria-hidden="true">
                   <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
                   <span><small>{{games.math.title}}</small>{{showcase.shop.title}}</span>
+                  <span class="play-desc">{{showcase.shop.desc}}</span>
                 </a>
                 <a class="play-cap" data-game href="/{{@home}}games/{{showcase.bubbles.page}}/" tabindex="-1" aria-hidden="true">
                   <span class="play-icon" aria-hidden="true">{{@iconLanguage}}</span>
                   <span><small>{{games.language.title}}</small>{{showcase.bubbles.title}}</span>
+                  <span class="play-desc">{{showcase.bubbles.desc}}</span>
                 </a>
                 <a class="play-cap" data-game href="/{{@home}}games/{{showcase.oceans.page}}/" tabindex="-1" aria-hidden="true">
                   <span class="play-icon" aria-hidden="true">{{@iconGeography}}</span>
                   <span><small>{{games.geography.title}}</small>{{showcase.oceans.title}}</span>
+                  <span class="play-desc">{{showcase.oceans.desc}}</span>
                 </a>
             </div>
             <div class="play-dots">

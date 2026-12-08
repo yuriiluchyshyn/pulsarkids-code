@@ -254,6 +254,7 @@
     "saved": "Zapisano",
     "failed": "Nie udało się zapisać. Spróbuj ponownie.",
     "badLink": "Link z wiadomości jest nieaktualny lub uszkodzony. Zaloguj się do panelu rodzica, aby zarządzać powiadomieniami.",
+    "unavailable": "Nie można teraz otworzyć ustawień wiadomości. Spróbuj ponownie za kilka minut.",
     "signIn": "Zaloguj się",
     "back": "Do panelu rodzica",
     "loading": "Ładowanie…",

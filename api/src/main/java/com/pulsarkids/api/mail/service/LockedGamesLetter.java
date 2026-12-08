@@ -13,6 +13,8 @@ import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.model.MailTemplate;
+import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.service.Messages;
@@ -37,18 +39,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 @RequiredArgsConstructor
 public class LockedGamesLetter {
-  /** The template's alias in Resend, by language (`pulsar-kids-mail-templates/resend/locked-games.<lang>.html`). */
-  private static final String TEMPLATE = "locked-games-";
+  /** The template's name in Brevo, by language (`pulsar-kids-mail-templates/email-templates/<lang>/locked-games.html`). */
 
   private final LockedInterestRepository interest;
   private final ParentRepository parents;
+  private final MailSwitches switches;
   private final ChildRepository children;
   private final MailSender sender;
   private final Messages messages;
   private final SchemaService schema;
   private final TransactionTemplate tx;
   private final PlanPerks perks;
-  private final EngagementService engagement;
 
   /** One pass of the scheduler; answers how many letters went. */
   public int pass(Instant now) {
@@ -57,6 +58,8 @@ public class LockedGamesLetter {
     for (Integer parentId : tx.execute((status) -> interest.parentsWith(LockedGames.TOUCHES))) {
       try {
         if (Boolean.TRUE.equals(tx.execute((status) -> parents.findById(parentId).map((parent) -> tell(parent, now)).orElse(false)))) sent++;
+      } catch (MailSwitches.Unavailable err) {
+        return sent;
       } catch (RuntimeException err) {
         log.error("[mail] closed games of account {} not told: {}", parentId, err.getMessage());
       }
@@ -65,7 +68,8 @@ public class LockedGamesLetter {
   }
 
   private boolean tell(Parent parent, Instant now) {
-    if (!parent.isBlurredGameEmails() || parent.isDisabled() || !parent.isConfirmed() || !LockedGames.evening(now, Digest.zoneOf(parent.getTimeZone()))) return false;
+    if (parent.isDisabled() || !parent.isConfirmed() || !LockedGames.evening(now, Digest.zoneOf(parent.getTimeZone()))) return false;
+    if (!switches.on(parent, MailSwitch.LOCKED_GAMES)) return false;
     Map<String, Child> kids = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(parent.getId()).stream().collect(Collectors.toMap(Child::getId, (kid) -> kid));
     List<LockedInterest> rows = interest.findOf(kids.keySet());
     if (rows.stream().anyMatch((row) -> LockedGames.toldThisEvening(row.getNotifiedAt(), now))) return false;
@@ -75,8 +79,6 @@ public class LockedGamesLetter {
         .sorted(Comparator.comparingInt(LockedInterest::getClickCount).reversed())
         .toList();
     if (told.isEmpty()) return false;
-    // One letter of ours an evening: the engagement programme goes first.
-    if (engagement.thisEvening(parent, now)) return false;
     Lang lang = Digest.langOf(parent.getLang(), parent.getCountry());
     List<String> lines = new ArrayList<>();
     for (LockedInterest row : told) {
@@ -84,9 +86,9 @@ public class LockedGamesLetter {
     }
     String games = String.join("\n", lines);
     String plans = MailLinks.plansFor(told.stream().map((row) -> row.getId().gameId()).distinct().toList());
-    // Sent at once, not sent: what is told is marked told only when Resend took the letter (a refusal is tried on the next pass).
-    sender.sendTemplate(MailKind.LOCKED_GAMES, parent.getEmail(), TEMPLATE + lang.wire(),
-        Map.of("GAMES", MailHtml.escape(games), "PLANS_URL", plans, "MANAGE_URL", MailLinks.manage(parent.getId())),
+    // Sent at once, not sent: what is told is marked told only when Brevo took the letter (a refusal is tried on the next pass).
+    sender.sendTemplate(MailKind.LOCKED_GAMES, parent.getEmail(), MailTemplate.LOCKED_GAMES.getBrevoName(),
+        Map.of("GAMES", MailHtml.escape(games), "PLANS_URL", plans, "MANAGE_URL", MailLinks.manage(parent.getId()), MailTemplate.LANG, lang.wire()),
         messages.text(MailText.LOCKED_SUBJECT.getKey(), lang), games,
         MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), MailKind.LOCKED_GAMES)), null);
     for (LockedInterest row : told) {

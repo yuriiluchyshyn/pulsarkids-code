@@ -322,7 +322,8 @@ function Auth0Form({ fresh }: { fresh: boolean }) {
 
   return (
     <div className={styles.form}>
-      <p className={styles.sub} role="status">
+      <p className={styles.status} role="status">
+        <span className={styles.ring} aria-hidden />
         {isAuthenticated || pending ? t('parentLogin.pending') : t('parentLogin.redirecting')}
       </p>
     </div>

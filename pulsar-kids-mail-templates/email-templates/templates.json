@@ -1,0 +1,110 @@
+[
+  {
+    "name": "answer",
+    "about": "The owner's answer from the admin's «Пошта» (mail/service/MailInbox.answer): their own words; the subject is given with each letter",
+    "subject": { "uk": "Відповідь від Pulsar Kids", "en": "An answer from Pulsar Kids", "pl": "Odpowiedź od Pulsar Kids" },
+    "variables": ["TEXT"]
+  },
+  {
+    "name": "site-letter",
+    "about": "A letter of the site's form «Написати нам», to the owner's mailbox in the owner's language (site/service/SiteLetterService.deliver); Reply-To is the sender; the subject is given with each letter",
+    "subject": { "uk": "Pulsar Kids · лист із сайту", "en": "Pulsar Kids · a letter from the site", "pl": "Pulsar Kids · wiadomość ze strony" },
+    "variables": ["TITLE", "TEXT", "DETAILS"]
+  },
+  {
+    "name": "withdrawal",
+    "about": "EU 2011/83, art. 11a(3): the receipt of a withdrawal from the contract (mail/service/WithdrawalLetter)",
+    "subject": { "uk": "Ми отримали вашу відмову від договору", "en": "We have received your withdrawal from the contract", "pl": "Otrzymaliśmy Twoje odstąpienie od umowy" },
+    "variables": ["USER_EMAIL", "CONTRACT", "RECEIVED_AT", "REFUND"]
+  },
+  {
+    "name": "digest",
+    "about": "The weekly letter, on Friday (mail/service/DigestService); the subject is given with each letter",
+    "subject": { "uk": "Тиждень у Pulsar Kids", "en": "A week in Pulsar Kids", "pl": "Tydzień w Pulsar Kids" },
+    "variables": ["INTRO", "STORY", "FOCUS_TITLE", "FOCUS", "TALK", "NUMBERS", "CABINET_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-zero",
+    "about": "The engagement programme, day 0: how to begin, nothing sold (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Перша гра за 10 хвилин", "en": "Your first game in 10 minutes", "pl": "Pierwsza gra w 10 minut" },
+    "variables": ["PLAN", "BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-one-played",
+    "about": "The engagement programme, day 1, the family plays: what happens after a mistake (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Що стається після помилки", "en": "What happens after a mistake", "pl": "Co się dzieje po błędzie" },
+    "variables": ["INTRO", "BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-one-new",
+    "about": "The engagement programme, day 1, not begun: three steps to the first level (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Один рівень сьогодні ввечері?", "en": "One level this evening?", "pl": "Jeden poziom dziś wieczorem?" },
+    "variables": ["BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-three-played",
+    "about": "The engagement programme, day 3, the family plays: what Family adds (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Сімейні цілі та початковий рівень", "en": "Family goals and the starting level", "pl": "Rodzinne cele i poziom początkowy" },
+    "variables": ["GAMES", "CHILDREN", "BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-three-new",
+    "about": "The engagement programme, day 3, not begun: the question what got in the way, and the way to the game and the plans (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Що завадило почати?", "en": "What got in the way?", "pl": "Co przeszkodziło zacząć?" },
+    "variables": ["ASK", "ANSWER_NO_TIME", "ANSWER_NO_SIGN_IN", "ANSWER_NO_GAME", "ANSWER_NOT_NOW", "ANSWER_OTHER", "BUTTON_URL", "YEAR_URL", "MONTH_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-seven-played",
+    "about": "The engagement programme, day 7, the family plays: the year and the month of Family (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Дві пропозиції на план «Сімейний»", "en": "Two offers on the Family plan", "pl": "Plan Rodzinny: oferta dla Państwa" },
+    "variables": ["INTRO", "PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-seven-new",
+    "about": "The engagement programme, day 7, not begun: the free days, the year and the month (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "План «Сімейний» для вашої родини", "en": "The Family plan for your family", "pl": "Plan Rodzinny dla Państwa rodziny" },
+    "variables": ["INTRO", "PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "PLAY_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-fourteen-played",
+    "about": "The engagement programme, day 14, the family plays: the reminder and the question, the last letter (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Що далі з Pulsar Kids", "en": "What’s next with Pulsar Kids", "pl": "Co dalej z Pulsar Kids" },
+    "variables": ["PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "ASK", "ANSWER_FREE_ENOUGH", "ANSWER_TOO_EXPENSIVE", "ANSWER_STILL_LOOKING", "ANSWER_MISSING", "MANAGE_URL"]
+  },
+  {
+    "name": "engagement-day-fourteen-new",
+    "about": "The engagement programme, day 14, not begun: the account stays, the offer, the last letter (mail/service/EngagementService); the subject is given with each letter",
+    "subject": { "uk": "Ваш акаунт чекає на вас", "en": "Your account is waiting for you", "pl": "Konto czeka na Państwa" },
+    "variables": ["PLAN", "PERSONAL", "YEAR_TITLE", "YEAR_PRICE", "YEAR_WAS", "YEAR_FOR", "YEAR_LOWEST", "YEAR_THEN", "YEAR_CODE", "YEAR_URL", "MONTH_TITLE", "MONTH_PRICE", "MONTH_WAS", "MONTH_FOR", "MONTH_LOWEST", "MONTH_THEN", "MONTH_CODE", "MONTH_URL", "NOTE", "MANAGE_URL"]
+  },
+  {
+    "name": "locked-games",
+    "about": "The evening letter about closed games a child keeps touching (mail/service/LockedGamesLetter)",
+    "subject": { "uk": "Ігри, які цікавлять вашу дитину", "en": "Games your child is interested in", "pl": "Gry, które interesują Twoje dziecko" },
+    "variables": ["GAMES", "PLANS_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "demo-started",
+    "about": "The one letter of a demo begun on the site with the address alone: the way in, the demo week with every game, Family's trial (mail/service/DemoLetter)",
+    "subject": { "uk": "Демо Pulsar Kids відкрито — усі ігри на 7 днів", "en": "Your Pulsar Kids demo is open — every game for 7 days", "pl": "Demo Pulsar Kids otwarte — wszystkie gry przez 7 dni" },
+    "variables": ["USER_EMAIL", "CABINET_URL", "UPGRADE_URL", "TRIAL_BADGE", "UPGRADE_BUTTON", "MANAGE_URL"]
+  },
+  {
+    "name": "plan-welcome",
+    "about": "A plan bought or changed (Basic, Family, Max): what it opens, from the plan's lines in Stripe's catalogue, and its trial; sent by Brevo's automation «Новий план» (mail/service/PlanWelcomeLetter); the subject is given with each letter",
+    "subject": { "uk": "Вітаємо з планом «Сімейний»", "en": "Welcome to the Family plan", "pl": "Witamy w planie „Rodzinny”" },
+    "variables": ["TITLE", "INTRO", "FEATURES", "TRIAL", "CABINET_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "inactive",
+    "about": "An account nobody has opened for 23 months is to be deleted (mail/service/InactiveService); the subject is given with each letter",
+    "subject": { "uk": "Ваш акаунт Pulsar Kids буде видалено", "en": "Your Pulsar Kids account will be deleted", "pl": "Państwa konto Pulsar Kids zostanie usunięte" },
+    "variables": ["TITLE", "BODY", "KEEP", "CABINET_URL", "MANAGE_URL"]
+  },
+  {
+    "name": "notice",
+    "about": "A change of the terms, a price or the privacy policy (mail/service/NoticeService); the subject is given with each letter",
+    "subject": { "uk": "Зміни в Pulsar Kids", "en": "Changes at Pulsar Kids", "pl": "Zmiany w Pulsar Kids" },
+    "variables": ["TITLE", "TEXT", "FROM", "RIGHT", "PAGE_URL", "MANAGE_URL"]
+  }
+]

@@ -5,8 +5,9 @@
 # Deploys to the one EC2 server (no Vercel: removed from the project for good on 2026-11-20).
 #
 # Run it bare — ./scripts/deploy.sh or ./scripts/aws/deploy.sh — and it asks, once, at the start: where to
-# (dev / dev + prod / prod), what (ticks: site, game, API, templates, variables, Caddyfile, logs, ssh) and the commit's message;
-# after Enter it asks nothing more. Or name them: ./scripts/aws/deploy.sh both game api -m "feat: …";
+# (dev / dev + prod / prod) and what (ticks: site, game, API, templates, variables, Caddyfile, logs, ssh); what is ticked
+# is the owner's yes to all of it — deploys and carrying data into Stripe, Brevo, Terraform — so it asks nothing more
+# (the commit's message Claude writes, or -m). Or name them: ./scripts/aws/deploy.sh both game api -m "feat: …";
 # the shortcuts deploy-prod.sh / deploy-dev.sh name the first.
 #
 #   dev       the working tree built here and copied to dev → commit, push («Deploy: dev»: GitHub only checks;
@@ -31,10 +32,16 @@
 #   deploy.sh prod infra   # Terraform (infra/: AWS, GitHub secrets, GCP): plan, and apply only what changed (off by default)
 #   deploy.sh prod stripe  # Stripe's sandbox → production (scripts/stripe-promote.mjs): the plan, then applied at once;
 #                          # runs last, once the code is in production; never with dev (dev uses the sandbox)
-#   deploy.sh prod templates  # the letters' templates, pulsar-kids-mail-templates/resend/ → Resend (scripts/resend-templates.mjs): what
-#                          # differs, then carried over at once; once the code is in production, never with dev
+#   deploy.sh prod templates  # the letters' templates, pulsar-kids-mail-templates/email-templates/ → Brevo (scripts/brevo-templates.mjs
+#                          # builds email-templates/brevo/ and carries over what differs); then every automation whose steps,
+#                          # waits, lists or letters' copies differ from the code is saved anew, new ones as drafts
+#                          # (scripts/brevo-workflow.mjs --stale --apply); what only Brevo's editor can do is shown in orange
+#                          # with what to do; with the API's code the templates no letter names are deleted (--prune --apply);
+#                          # once the code is in production, never with dev
 # drive and infra are not per environment: they run once, after the checks and BEFORE anything is deployed — an error
 # in either stops everything (docs/architecture/docs-sync.md, docs/architecture/infrastructure.md).
+# Meanwhile the first environment's build (API, game) already runs in the background; it only makes files here.
+# The Stripe and Brevo dry runs before the menu, and npm test with mvn test (when both run here), go side by side.
 #
 #              prod                          dev
 #   addresses  pulsarkids.com, play. …       dev.pulsarkids.com, play.dev. …
@@ -55,17 +62,19 @@
 #       --no-commit        deploy only, commit and push nothing
 #       --local-checks     all the tests here too, before anything goes out
 #       --skip-checks      no tests here even with --no-commit to production
-#   -y, --yes              ask nothing, not even the Enter to start
+#   -y, --yes              no question after the plan: go at once (otherwise Enter under the plan starts the deploy)
 #
 set -euo pipefail
+# The whole script is one block, read to its end before it starts: editing this file while a deploy runs cannot break it.
+{
 
 # ---- how it looks: numbered blocks, colours, one line per outcome --------------------------------------------
 # ━━ [2/6] Block — what is being done now · ✓ done · • what happens · ⚠ worth a look · ✗ stopped here.
 # Colours only on a terminal (and never with NO_COLOR): a log or CI gets the plain text.
 if { [ -t 1 ] || [ -n "${FORCE_COLOR:-}" ]; } && [ -z "${NO_COLOR:-}" ]; then
-  C_B=$'\033[1m' C_DIM=$'\033[2m' C_RED=$'\033[31m' C_GRN=$'\033[32m' C_YEL=$'\033[33m' C_BLU=$'\033[34m' C_CYN=$'\033[36m' C_OFF=$'\033[0m'
+  C_B=$'\033[1m' C_DIM=$'\033[2m' C_RED=$'\033[31m' C_GRN=$'\033[32m' C_YEL=$'\033[33m' C_BLU=$'\033[34m' C_CYN=$'\033[36m' C_ORG=$'\033[38;5;208m' C_OFF=$'\033[0m'
 else
-  C_B='' C_DIM='' C_RED='' C_GRN='' C_YEL='' C_BLU='' C_CYN='' C_OFF=''
+  C_B='' C_DIM='' C_RED='' C_GRN='' C_YEL='' C_BLU='' C_CYN='' C_ORG='' C_OFF=''
 fi
 T0=$SECONDS SEC_N=0 SEC_TOTAL=0 SEC_NAME="" SEC_T0=$SECONDS
 DONE_LINES=()
@@ -84,6 +93,8 @@ ok()   { printf '  %s✓%s %s\n' "$C_GRN" "$C_OFF" "$*"; }
 info() { printf '  %s•%s %s\n' "$C_BLU" "$C_OFF" "$*"; }
 note() { printf '  %s%s%s\n' "$C_DIM" "$*" "$C_OFF"; }
 warn() { printf '  %s⚠  %s%s\n' "$C_YEL" "$*" "$C_OFF"; }
+# Something only the owner can do by hand (Brevo's editor…): orange, with what to do.
+manual() { printf '  %s✋ Зробіть руками: %s%s\n' "$C_ORG$C_B" "$*" "$C_OFF"; }
 fail() { printf '  %s✗  %s%s\n' "$C_RED$C_B" "$*" "$C_OFF" >&2; }
 banner() { # colour, title, lines…
   local c="$1" t="$2"; shift 2
@@ -119,17 +130,30 @@ begin_key() { # key — it is no longer ahead
 kill_tree() { local c; for c in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$c"; done; kill "$1" 2>/dev/null || true; }
 # Runs a command with its output in a log and one live line: the step, what it is on, how long it and the whole deploy
 # have to go. Afterwards the lines of outcome (✓ ⚠); a failure shows the log's end and stops the deploy.
+# A step may be started early in the background (bg_start): run_step with its key then only waits for it.
+BG_KEY="" BG_PID="" BG_LOG="" BG_T0=0
+bg_start() { # key, command…
+  BG_KEY="$1"; shift
+  BG_LOG="$(mktemp "$STATE/step.XXXXXX")"; BG_T0=$SECONDS
+  begin_key "$BG_KEY"
+  ( set -e; "$@" ) >"$BG_LOG" 2>&1 </dev/null & BG_PID=$!
+}
 run_step() { # key, label, what to say when it fails, command…
   local key="$1" label="$2" broken="$3"; shift 3
   local log est t0=$SECONDS rc=0 after now passed left cols text tick=0
-  log="$(mktemp "$STATE/step.XXXXXX")"; est="$(estimate "$key")"
+  est="$(estimate "$key")"
   begin_key "$key"; after="$(plan_left)"
-  ( set -e; "$@" ) >"$log" 2>&1 </dev/null & CHILD=$!
+  if [ -n "$BG_PID" ] && [ "$key" = "$BG_KEY" ]; then
+    log="$BG_LOG" t0=$BG_T0 CHILD=$BG_PID; BG_KEY="" BG_PID=""
+  else
+    log="$(mktemp "$STATE/step.XXXXXX")"
+    ( set -e; "$@" ) >"$log" 2>&1 </dev/null & CHILD=$!
+  fi
   if [ -t 1 ]; then
     cols="$(stty size </dev/tty 2>/dev/null | cut -d' ' -f2 || true)"; [ "${cols:-0}" -ge 40 ] || cols=100
     while kill -0 "$CHILD" 2>/dev/null; do
-      if [ $((tick % 3)) -eq 0 ]; then
-        # Where it is now: the test class or the plugin of Maven, the script of npm, else the last line said.
+      if true; then
+        # Where it is now (every second; a script's own «▶ …» lines say how far it has got): the test class or the plugin of Maven, the script of npm, else the last line said.
         now="$(tail -c 4000 "$log" | tr '\r' '\n' | sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' | grep -E '\[INFO\] Running |^\[INFO\] --- |^> |^# Subtest|^▶|^vite|transforming|✓|•' | tail -1 | sed -e 's/^\[INFO\] //' -e 's/Running com\.pulsarkids\.api\./тест /' -e 's/^--- //' -e 's/^[ >]*//' || true)"
       fi
       tick=$((tick + 1)); passed=$((SECONDS - t0)); left=$((est - passed)); [ "$left" -ge 1 ] || left=0
@@ -278,40 +302,75 @@ changes_of() { # paths… → «· змін: 3 файли» or «· без зм�
   if [ "$n" -gt 0 ]; then printf '%s· змін: %s%s' "$C_YEL" "$(files_word "$n")" "$C_OFF"; else printf '%s· без змін%s' "$C_DIM" "$C_OFF"; fi
 }
 # Stripe: how many things the sandbox has that production lacks — a dry run of stripe-promote.mjs (it changes nothing).
+# Both dry runs (Stripe's and Brevo's) are started side by side by dry_runs; these read what they printed.
 STRIPE_PENDING=""
+DRY_DIR=""
+# Shown live on the terminal: what each check compares, how long it has been at it, and then what it found.
+dry_runs() { # → $DRY_DIR/{stripe,brevo} and their exit codes in *.rc; CH_STRIPE, CH_TEMPLATES
+  DRY_DIR="$(mktemp -d)"
+  local t0=$SECONDS first=1 st_done="" br_done="" st_line br_line git_line n
+  ( rc=0; cd "$ROOT" && node scripts/stripe-promote.mjs >"$DRY_DIR/stripe" 2>/dev/null || rc=$?; echo "$rc" >"$DRY_DIR/stripe.tmp"; mv "$DRY_DIR/stripe.tmp" "$DRY_DIR/stripe.rc" ) &
+  ( rc=0; cd "$ROOT" && node scripts/brevo-templates.mjs >"$DRY_DIR/brevo" 2>/dev/null || rc=$?; echo "$rc" >"$DRY_DIR/brevo.tmp"; mv "$DRY_DIR/brevo.tmp" "$DRY_DIR/brevo.rc" ) &
+  # Git is local and instant: the files that differ from what GitHub had at the last fetch.
+  n="$(changed_files .)"
+  if [ "$n" -gt 0 ]; then git_line="${C_GRN}✓${C_OFF} Git     — файли, що відрізняються від origin/$BRANCH (GitHub на час останнього fetch) ${C_YEL}· $(files_word "$n")${C_OFF}"
+  else git_line="${C_GRN}✓${C_OFF} Git     — файли, що відрізняються від origin/$BRANCH (GitHub на час останнього fetch) ${C_DIM}· без змін${C_OFF}"; fi
+  tput civis 2>/dev/null >/dev/tty || true
+  while :; do
+    if [ -z "$st_done" ] && [ -f "$DRY_DIR/stripe.rc" ]; then stripe_changes; st_done=$((SECONDS - t0)); fi
+    if [ -z "$br_done" ] && [ -f "$DRY_DIR/brevo.rc" ]; then
+      templates_changes; br_done=$((SECONDS - t0))
+      n="$(grep -cE '^. [a-z0-9-]+$' "$DRY_DIR/brevo" || true)"; [ "$n" -gt 0 ] && BR_COUNT="$n " || BR_COUNT=""
+    fi
+    st_line="Stripe  — пісочниця ↔ продакшн: продукти, ціни, купони, промокоди, портал клієнта"
+    if [ -n "$st_done" ]; then st_line="${C_GRN}✓${C_OFF} $st_line $CH_STRIPE ${C_DIM}· $(took "$st_done")${C_OFF}"
+    else st_line="⏳ $st_line ${C_DIM}· $(took $((SECONDS - t0)))${C_OFF}"; fi
+    br_line="Brevo   — ${BR_COUNT:-}шаблонів листів email-templates (uk, en, pl) ↔ Brevo"
+    if [ -n "$br_done" ]; then br_line="${C_GRN}✓${C_OFF} $br_line $CH_TEMPLATES ${C_DIM}· $(took "$br_done")${C_OFF}"
+    else br_line="⏳ $br_line ${C_DIM}· $(took $((SECONDS - t0)))${C_OFF}"; fi
+    [ "$first" = 1 ] || printf '\033[3A' >/dev/tty
+    printf '\r\033[K  %s\n\r\033[K  %s\n\r\033[K  %s\n' "$git_line" "$st_line" "$br_line" >/dev/tty
+    first=0
+    { [ -n "$st_done" ] && [ -n "$br_done" ]; } && break
+    sleep 0.5
+  done
+  tput cnorm 2>/dev/null >/dev/tty || true
+  wait
+}
+# Sets STRIPE_PENDING and CH_STRIPE in this shell (not through $(…): a subshell would lose STRIPE_PENDING, and with it
+# the menu's tick on «Stripe»).
 stripe_changes() {
-  local out
-  local rc=0
-  out="$(cd "$ROOT" && node scripts/stripe-promote.mjs 2>/dev/null)" || rc=$?
+  local out rc
+  out="$(cat "$DRY_DIR/stripe")"; rc="$(cat "$DRY_DIR/stripe.rc")"
   # 3 — the script refused: another step must come first.
-  [ "$rc" -ne 3 ] || { STRIPE_PENDING=0; printf '%s· зачекає: %s%s' "$C_YEL" "$(printf '%s' "$out" | sed -n 's/^Next: \(.*[^ ]\)   (.*/спершу \1/p')" "$C_OFF"; return; }
-  [ "$rc" -eq 0 ] || { STRIPE_PENDING=""; printf '%s· не вдалося перевірити%s' "$C_RED" "$C_OFF"; return; }
-  if printf '%s' "$out" | grep -q 'nothing to carry over'; then STRIPE_PENDING=0; printf '%s· без змін%s' "$C_DIM" "$C_OFF"; return; fi
+  [ "$rc" -ne 3 ] || { STRIPE_PENDING=0; CH_STRIPE="${C_YEL}· зачекає: $(printf '%s' "$out" | sed -n 's/^Next: \(.*[^ ]\)   (.*/спершу \1/p')${C_OFF}"; return 0; }
+  [ "$rc" -eq 0 ] || { STRIPE_PENDING=""; CH_STRIPE="${C_RED}· не вдалося перевірити${C_OFF}"; return 0; }
+  if printf '%s' "$out" | grep -q 'nothing to carry over'; then STRIPE_PENDING=0; CH_STRIPE="${C_DIM}· без змін${C_OFF}"; return 0; fi
   STRIPE_PENDING="$(printf '%s' "$out" | sed -n 's/.*carry over (\([0-9]*\)):.*/\1/p' | head -1)"
-  printf '%s· змін: %s%s' "$C_YEL" "${STRIPE_PENDING:-?}" "$C_OFF"
+  CH_STRIPE="${C_YEL}· змін: ${STRIPE_PENDING:-?}${C_OFF}"
 }
 
-# The letters' templates: how many differ from Resend's — a dry run of resend-templates.mjs (it changes nothing).
+# The letters' templates: how many differ from Brevo's — a dry run of brevo-templates.mjs (it changes nothing).
 TEMPLATES_PENDING=""
 templates_changes() { # sets TEMPLATES_PENDING and CH_TEMPLATES
-  local out rc=0
-  out="$(cd "$ROOT" && node scripts/resend-templates.mjs 2>/dev/null)" || rc=$?
-  [ "$rc" -ne 3 ] || { CH_TEMPLATES="${C_YEL}· немає ключа: .secrets/resend.env${C_OFF}"; return 0; }
+  local out rc
+  out="$(cat "$DRY_DIR/brevo")"; rc="$(cat "$DRY_DIR/brevo.rc")"
+  [ "$rc" -ne 3 ] || { CH_TEMPLATES="${C_YEL}· немає ключа: .secrets/brevo.env${C_OFF}"; return 0; }
   [ "$rc" -eq 0 ] || { CH_TEMPLATES="${C_RED}· не вдалося перевірити${C_OFF}"; return 0; }
   TEMPLATES_PENDING="$(printf '%s\n' "$out" | sed -n 's/^changes: \([0-9]*\)$/\1/p')"
   if [ "${TEMPLATES_PENDING:-0}" = 0 ]; then CH_TEMPLATES="${C_DIM}· без змін${C_OFF}"; else CH_TEMPLATES="${C_YEL}· змін: ${TEMPLATES_PENDING}${C_OFF}"; fi
 }
 
 if [ -z "$STEPS_CHOSEN" ]; then
-  printf '\n%sДивлюсь, що змінилось (відносно GitHub, origin/%s) і що чекає в Stripe та Resend…%s\n' "$C_DIM" "$BRANCH" "$C_OFF" >/dev/tty
-  CH_STRIPE="$(stripe_changes)"
-  templates_changes
+  printf '\n%sПеревіряю, що змінилось і що чекає перенесення:%s\n' "$C_B" "$C_OFF" >/dev/tty
+  dry_runs
+  rm -rf "$DRY_DIR"
   DEFAULTS="site game api drive"
   # Stripe is ticked when something waits there and production is deployed; the plan is printed and applied.
   [ "$WHERE" = dev ] || [ "${STRIPE_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS stripe"
   [ "$WHERE" = dev ] || [ "${TEMPLATES_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS templates"
-  TEMPLATES_ITEM="templates|Шаблони листів — pulsar-kids-mail-templates/resend → Resend (що змінилось і перенесення; після коду)  $CH_TEMPLATES"
-  [ "$WHERE" != dev ] || TEMPLATES_ITEM="templates|Шаблони листів — лише з prod: у Resend вони одні на prod і dev  $CH_TEMPLATES"
+  TEMPLATES_ITEM="templates|Шаблони листів — pulsar-kids-mail-templates/email-templates → Brevo (що змінилось і перенесення; після коду)  $CH_TEMPLATES"
+  [ "$WHERE" != dev ] || TEMPLATES_ITEM="templates|Шаблони листів — лише з prod: у Brevo вони одні на prod і dev  $CH_TEMPLATES"
   STRIPE_ITEM="stripe|Stripe       — пісочниця → продакшн-Stripe (план і перенесення; після коду)  $CH_STRIPE"
   [ "$WHERE" != dev ] || STRIPE_ITEM="stripe|Stripe       — лише з prod: dev працює з пісочницею  $CH_STRIPE"
   checkbox_menu "Що деплоїмо?" "$DEFAULTS" \
@@ -375,8 +434,8 @@ in_code() { case " $CODE " in *" $1 "*) return 0 ;; esac; return 1; }
 [ "$KEYS_COPY" = 0 ] || { plan_add "Копія ключів: .secrets → ~/PulsarKidsKeys, зашифровано"; plan_key keys; }
 if [ "$TESTS_HERE" = 1 ]; then
   plan_add "Перевірки тут: тести того, що йде ($CODE)"
-  { ! in_code site && ! in_code game; } || plan_key test.web
-  ! in_code api || plan_key test.api
+  # With both, they run side by side: the API's (the longer) is the time.
+  if in_code api; then plan_key test.api; elif in_code site || in_code game; then plan_key test.web; fi
 fi
 if [ "$COMMIT" != 0 ] || has_step drive; then plan_add "Gemini-блокноти: перезібрати з docs/ і .claude/"; plan_key notebooks; fi
 ! has_step drive || { plan_add "Документи → Google Диск: блокноти, docs/, .claude/ (лише змінене)"; plan_key drive; }
@@ -399,8 +458,8 @@ if has_step stripe; then
   else plan_add "Stripe → продакшн: план зі stripe-promote.mjs і одразу перенесення"; fi
 fi
 if has_step templates; then
-  if [ "$WHERE" = dev ]; then warn "Шаблони листів → Resend лише з prod (вони одні на prod і dev) — пропускаю"
-  else plan_add "Шаблони листів → Resend: що змінилось і одразу перенесення"; fi
+  if [ "$WHERE" = dev ]; then warn "Шаблони листів → Brevo лише з prod (вони одні на prod і dev) — пропускаю"
+  else plan_add "Шаблони листів → Brevo: перенесення змінених, оновлення сценаріїв, що їх шлють, видалення непотрібних (з API)"; fi
 fi
 plan_show=(); i=0; for l in ${PLAN_LINES[@]+"${PLAN_LINES[@]}"}; do i=$((i + 1)); plan_show+=("${C_DIM}$i.${C_OFF} $l"); done
 banner "$C_CYN" "План: $WHERE · разом ~$(took "$(plan_left)")" ${plan_show[@]+"${plan_show[@]}"}
@@ -408,12 +467,13 @@ if [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$PROD_BY_GITHUB" = 0 ]; then
   warn "ПРОДАКШН звідси, з робочої теки (--no-commit)"
 fi
 [ "$PROD_BY_GITHUB" = 0 ] || [ "$BRANCH" = main ] || warn "ПРОДАКШН з гілки $BRANCH, не з main (GitHub деплоїть цю гілку)"
-if [ "$ASSUME_YES" != 1 ] && [ -t 0 ]; then
-  if [ "$COMMIT" = 1 ] && [ -z "$MSG" ]; then
-    read -r -p "Повідомлення коміту (Enter — напише Claude; Ctrl+C — скасувати): " MSG </dev/tty
-  else
-    read -r -p "Enter — почати, Ctrl+C — скасувати: " _ </dev/tty
-  fi
+# The owner's one yes: Enter under the plan. After it nothing more is asked — every step below runs on its own.
+if [ "$ASSUME_YES" != 1 ] && { : </dev/tty; } 2>/dev/null; then
+  printf '\n  %sEnter — почати деплой за цим планом (далі нічого не питаю), q — вийти%s\n' "$C_B" "$C_OFF" >/dev/tty
+  while true; do
+    menu_keys
+    case "$MENU_KEY" in enter) break ;; quit) menu_quit ;; esac
+  done
 fi
 
 # What the commit tells GitHub: «Deploy: dev» — checks only; with prod — deploy to production.
@@ -431,6 +491,7 @@ STATE="$(mktemp -d)"
 on_exit() {
   local code=$?
   [ -z "$CHILD" ] || kill_tree "$CHILD"
+  [ -z "$BG_PID" ] || kill_tree "$BG_PID"
   [ -z "${HOST:-}" ] || ssh -o ControlPath="$STATE/ssh" -O exit "ubuntu@$HOST" >/dev/null 2>&1 || true
   rm -rf "$STATE"
   if [ "$code" -ne 0 ] && [ "$SEC_N" -gt 0 ]; then
@@ -672,21 +733,44 @@ step_stripe() {
   ok "Stripe: план перенесено в продакшн"
 }
 
-# ---- the letters' templates: pulsar-kids-mail-templates/resend/ carried over to Resend -----------------------
-# Only scripts/resend-templates.mjs changes them: its dry run shows what differs and it is carried over at once —
-# choosing «Шаблони листів» in the deploy is the owner's yes (it also overwrites what was edited in Resend by hand).
+# ---- the letters' templates: pulsar-kids-mail-templates/email-templates/ carried over to Brevo ------------------------
+# Only scripts/brevo-templates.mjs changes them: its dry run shows what differs and it is carried over at once —
+# choosing «Шаблони листів» in the deploy is the owner's yes (it also overwrites what was edited in Brevo by hand).
 # After the code: a template's variables are the ones the code in production fills.
 step_templates() {
-  section "Шаблони листів → Resend" "pulsar-kids-mail-templates/resend → Resend (scripts/resend-templates.mjs)"
+  section "Шаблони листів → Brevo" "pulsar-kids-mail-templates/email-templates → Brevo (scripts/brevo-templates.mjs, brevo-workflow.mjs)"
   local out rc=0
   out="$(mktemp)"
-  (cd "$ROOT" && node scripts/resend-templates.mjs) >"$out" 2>&1 || rc=$?
+  (cd "$ROOT" && node scripts/brevo-templates.mjs) >"$out" 2>&1 || rc=$?
   sed 's/^/    /' "$out"
-  [ "$rc" -eq 0 ] || { rm -f "$out"; fail "Шаблони не перевірено (вивід вище) — Resend не змінено"; exit 1; }
-  if grep -q '^changes: 0$' "$out"; then rm -f "$out"; ok "Шаблони в Resend такі самі, як у pulsar-kids-mail-templates/resend"; return 0; fi
+  [ "$rc" -eq 0 ] || { rm -f "$out"; fail "Шаблони не перевірено (вивід вище) — Brevo не змінено"; exit 1; }
+  if grep -q '^changes: 0$' "$out"; then ok "Шаблони в Brevo такі самі, як у pulsar-kids-mail-templates/email-templates"
+  else
+    (cd "$ROOT" && node scripts/brevo-templates.mjs --apply) || { rm -f "$out"; fail "Brevo: перенесення не вдалося (вивід вище)"; exit 1; }
+    ok "Шаблони перенесено в Brevo"
+  fi
   rm -f "$out"
-  (cd "$ROOT" && node scripts/resend-templates.mjs --apply) || { fail "Resend: перенесення не вдалося (вивід вище)"; exit 1; }
-  ok "Шаблони перенесено в Resend й опубліковано"
+  # Brevo's automations (scripts/brevo-workflow.mjs): those whose steps, waits or lists differ from the code, or whose
+  # letters are stale copies of the templates, are saved anew (their state — draft or on — stays; families waiting keep
+  # their place); new ones come as drafts. What only Brevo's editor can do comes back as MANUAL lines: shown in orange.
+  rc=0
+  out="$(mktemp)"
+  (cd "$ROOT" && node scripts/brevo-workflow.mjs --stale --apply) >"$out" 2>&1 || rc=$?
+  grep -v '^MANUAL: ' "$out" | sed 's/^/    /'
+  case "$rc" in
+    0) ok "Сценарії Brevo такі, як у коді, і шлють шаблони такими, як вони є" ;;
+    3) warn "Сценарії Brevo не оновлено: немає повного ключа (BREVO_ADMIN_API_KEY у .secrets/brevo.env)" ;;
+    *) rm -f "$out"; fail "Сценарії Brevo не оновлено (вивід вище)"; exit 1 ;;
+  esac
+  while IFS= read -r line; do manual "${line#MANUAL: }"; done < <(grep '^MANUAL: ' "$out")
+  rm -f "$out"
+  # The templates no letter names any more go once the API that named them is replaced in production.
+  if in_code api; then
+    (cd "$ROOT" && node scripts/brevo-templates.mjs --prune --apply) || { fail "Старі шаблони Brevo не видалено (вивід вище)"; exit 1; }
+    ok "Шаблони, яких жоден лист більше не називає, видалено з Brevo"
+  else
+    info "Старі шаблони Brevo не чіпаю: API в цьому деплої не йде (їх може ще називати код у продакшні)"
+  fi
 }
 
 # ---- checks: GitHub's, after the push ------------------------------------------------------
@@ -694,16 +778,45 @@ step_templates() {
 # npm test when the site or the game goes (their builds are the type-check), mvn test when the API does.
 test_web() { [ -d "$APP/node_modules" ] || (cd "$APP" && npm install); (cd "$APP" && npm test); }
 test_api() { (cd "$APP/api" && mvn -B test "$@"); }
+# npm test and mvn test have nothing in common: side by side, each with its own log; a red one shows its end.
+tests_side_by_side() {
+  local one two rc=0
+  test_web >"$STATE/test.web.log" 2>&1 & one=$!
+  test_api >"$STATE/test.api.log" 2>&1 & two=$!
+  wait "$one" || { tail -60 "$STATE/test.web.log"; echo "✗ npm test"; rc=1; }
+  wait "$two" || { tail -60 "$STATE/test.api.log"; echo "✗ mvn test"; rc=1; }
+  grep -hE '^ *(.\[[0-9;]*m)*(✓|⚠)' "$STATE/test.web.log" "$STATE/test.api.log" || true
+  return "$rc"
+}
 checks() {
   section "Перевірки" "усі тести тут"
-  if in_code site || in_code game; then run_step test.web "npm test (сайт, гра, спільні пакети)" "npm test не пройшов — нічого не задеплоєно" test_web; fi
-  if in_code api; then run_step test.api "mvn test (API, бізнес-специфікації @api, ArchUnit)" "mvn test не пройшов — нічого не задеплоєно" test_api; fi
+  if in_code api && { in_code site || in_code game; }; then
+    run_step test.api "npm test і mvn test (разом)" "Тести не пройшли — нічого не задеплоєно" tests_side_by_side
+  elif in_code site || in_code game; then run_step test.web "npm test (сайт, гра, спільні пакети)" "npm test не пройшов — нічого не задеплоєно" test_web
+  elif in_code api; then run_step test.api "mvn test (API, бізнес-специфікації @api, ArchUnit)" "mvn test не пройшов — нічого не задеплоєно" test_api; fi
 }
 if [ "$KEYS_COPY" = 1 ]; then
   section "Копія ключів" "scripts/secrets-backup.sh"
   run_step keys "копія ключів" "Копію ключів не зроблено (вивід вище) — нічого не задеплоєно й не закомічено" "$ROOT/scripts/secrets-backup.sh"
 fi
 [ "$TESTS_HERE" = 0 ] || checks
+
+# The first environment's build (the API, the game) only makes files here, so it starts now, side by side with
+# the notebooks, Drive and Terraform; it is waited for under «Деплой у …». An error before that kills it.
+build_for() { # « steps » → the build: «key|label|function», or nothing
+  case "$1" in
+    *" api "*" game "*|*" game "*" api "*) echo "збірка API і гри (разом)|build_side_by_side" ;;
+    *" api "*)  echo "збірка API|build_api" ;;
+    *" game "*) echo "збірка гри|build_game" ;;
+  esac
+}
+for e in $ENVS_HERE; do
+  here=" $(steps_for "$e") "
+  [ -n "${here// /}" ] || continue
+  b="$(build_for "$here")"
+  if [ -n "$b" ]; then use_env "$e"; bg_start build "${b#*|}"; fi
+  break
+done
 
 # The Gemini notebooks and the documents on Google Drive (docs/architecture/docs-sync.md) — before anything is
 # deployed or committed. The notebooks are rebuilt for every commit (git keeps them current); they and docs/,
@@ -715,7 +828,7 @@ if [ "$COMMIT" != 0 ] || has_step drive; then
 fi
 if has_step drive; then
   section "Документи → Google Диск" "блокноти, docs/, .claude/ — лише змінене"
-  run_step drive "документи → Google Диск" "Документи на Google Диск не надіслано (вивід вище) — нічого не задеплоєно й не закомічено" node "$ROOT/scripts/docs-sync.mjs" push
+  run_step drive "документи → Google Диск" "Документи на Google Диск не надіслано (вивід вище) — нічого не задеплоєно й не закомічено" env PULSAR_LIVE_PROGRESS=1 node "$ROOT/scripts/docs-sync.mjs" push
 fi
 
 # The infrastructure (docs/architecture/infrastructure.md): for each Terraform environment a plan; only when it
@@ -749,11 +862,8 @@ for e in $ENVS_HERE; do
   [ -n "${here// /}" ] || continue
   use_env "$e"
   section "Деплой у $e" "$SITE_URL —$here"
-  case "$here" in
-    *" api "*" game "*|*" game "*" api "*) run_step build "збірка API і гри (разом)" "Збірка не вдалася — у $e нічого не задеплоєно" build_side_by_side ;;
-    *" api "*)  run_step build "збірка API" "Збірка API не вдалася — у $e нічого не задеплоєно" build_api ;;
-    *" game "*) run_step build "збірка гри" "Збірка гри не вдалася — у $e нічого не задеплоєно" build_game ;;
-  esac
+  b="$(build_for "$here")"
+  [ -z "$b" ] || run_step build "${b%%|*}" "Збірка не вдалася — у $e нічого не задеплоєно" "${b#*|}"
   for step in setup env caddy api site game logs ssh; do
     case "$here" in *" $step "*) ;; *) continue ;; esac
     case "$step" in
@@ -785,3 +895,5 @@ if has_step templates && [ "$WHERE" != dev ]; then
 fi
 section_end
 banner "$C_GRN" "ГОТОВО за $(took $((SECONDS - T0)))" "${DONE_LINES[@]+"${DONE_LINES[@]}"}"
+exit
+}

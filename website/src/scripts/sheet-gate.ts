@@ -81,6 +81,7 @@ export function wireSheetGate(): void {
   const form = box.querySelector('form');
   const input = box.querySelector<HTMLInputElement>('input[type="email"]');
   const trap = box.querySelector<HTMLInputElement>('input[name="website"]');
+  const noNews = box.querySelector<HTMLInputElement>('[data-gate-no-news]');
   const error = box.querySelector<HTMLElement>('[data-gate-error]');
   const submit = box.querySelector<HTMLButtonElement>('[data-gate-submit]');
   const submitText = submit?.textContent ?? '';
@@ -132,6 +133,8 @@ export function wireSheetGate(): void {
       source,
       link: linkOfQuery(search) ?? source?.link,
       trap: trap?.value ?? '',
+      // The address joins Brevo's «Аркуші» and, unless ticked away, its news.
+      news: !noNews?.checked,
     };
     const sent = api
       ? fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept-Language': document.documentElement.lang }, body: JSON.stringify(body) })

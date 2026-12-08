@@ -102,14 +102,27 @@ header[data-page='pricing'] nav a[data-nav='pricing'] {
 }
 header[data-page='sheets'] .print-link,
 header[data-page='sheet'] .print-link {
-  background: linear-gradient(135deg, var(--brand-light), var(--accent));
-  border-color: transparent;
-  color: var(--bg-1);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
 }
 
-/* «Аркуші» in the bar: an icon and one short word (its full name is its aria-label); on a phone it is in ☰ (`menu.css`). */
+/* «Аркуші» in the bar: a plain word like the sections (its full name is its aria-label), so «Увійти» beside it is
+   the one lit button (owner 2026-12-07); on a phone it is in ☰ (`menu.css`). */
 .print-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 6px;
+  color: var(--soft);
+  font-weight: 600;
+  text-decoration: none;
   white-space: nowrap;
+}
+.print-link:hover {
+  color: var(--accent);
 }
 
 /* ---- the demo button of the bar (`.bar-demo`, src/scripts/bar-demo.ts) ----

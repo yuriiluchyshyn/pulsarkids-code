@@ -6,7 +6,7 @@ import { paidPlan, planName } from '@pulsar/plans';
 import { useAllowance, usePlan } from '@/core/account/billing/usePlan';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { mailApi, type MailAsker, type MailSwitches } from '@/core/account/api/client';
+import { ApiError, mailApi, type MailAsker, type MailSwitches } from '@/core/account/api/client';
 import { portalUrl } from '@/core/app/portal';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
 import { SpaceLoader } from '@/components/ui/SpaceLoader';
@@ -86,7 +86,7 @@ function Switches() {
   const asker: MailAsker | null = link ? { link } : token && !isChild ? { token } : null;
 
   const [switches, setSwitches] = useState<MailSwitches | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'bad'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'bad' | 'unavailable'>('loading');
   /** The switch being saved now, and how the last save of each ended — said beside that switch, not under the list. */
   const [saving, setSaving] = useState<Field | null>(null);
   const [saved, setSaved] = useState<{ field: Field; ok: boolean } | null>(null);
@@ -99,7 +99,8 @@ function Switches() {
         setSwitches(answer);
         setState('ready');
       })
-      .catch(() => setState('bad'));
+      // Brevo, which keeps the switches, out of reach: the link is fine, the page says so.
+      .catch((err) => setState(err instanceof ApiError && err.code === 'subscriptions_unavailable' ? 'unavailable' : 'bad'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [link, token]);
 
@@ -125,6 +126,11 @@ function Switches() {
     <div className="page stack">
       <SubPageHeader title={t('mail.title')} icon="✉️" backTo={token && !isChild ? '/parent' : null} backLabel={t('mail.back')} />
       {state === 'loading' && <SpaceLoader />}
+      {state === 'unavailable' && (
+        <div className={styles.card}>
+          <p>{t('mail.unavailable')}</p>
+        </div>
+      )}
       {state === 'bad' && (
         <div className={styles.card}>
           <p>{t('mail.badLink')}</p>
@@ -133,7 +139,7 @@ function Switches() {
           </a>
         </div>
       )}
-      {switches && state !== 'bad' && (
+      {switches && state === 'ready' && (
         <div className={styles.card}>
           <p className={styles.intro}>{t('mail.intro', { email: switches.email })}</p>
           {FIELDS.map((field) => (

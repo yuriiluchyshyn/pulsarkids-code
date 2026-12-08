@@ -4,19 +4,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.FeedbackRules;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.data.entity.Feedback;
-import com.pulsarkids.api.data.entity.FeedbackReply;
 import com.pulsarkids.api.data.repo.FeedbackPartRepository;
-import com.pulsarkids.api.data.repo.FeedbackReplyRepository;
 import com.pulsarkids.api.data.repo.FeedbackRepository;
-import com.pulsarkids.api.model.FeedbackStatus;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class FeedbackService {
   private final FeedbackRepository letters;
   private final FeedbackPartRepository parts;
-  private final FeedbackReplyRepository replies;
 
   /** The files a letter announced. */
   public static List<FeedbackRules.FileInfo> filesOf(Feedback letter) {
@@ -36,21 +29,6 @@ public class FeedbackService {
       for (JsonNode file : letter.getFiles()) files.add(new FeedbackRules.FileInfo(file.path(Fields.NAME).asText(), file.path(Fields.TYPE).asText(), file.path(Fields.SIZE).asLong()));
     }
     return files;
-  }
-
-  private static Map<String, Object> present(Feedback row) {
-    return Json.map(
-        Fields.ID, row.getId(),
-        Fields.KIND, row.getKind(),
-        Fields.MESSAGE, row.getMessage(),
-        Fields.EMAIL, row.getEmail(),
-        Fields.FILES, row.getFiles() == null ? Json.array() : row.getFiles(),
-        Fields.STATUS, row.getStatus(),
-        Fields.CLOSED, row.isClosed(),
-        Fields.MAILED_AT, Json.iso(row.getMailedAt()),
-        Fields.MAIL_ERROR, row.getMailError(),
-        Fields.USER_AGENT, row.getUserAgent(),
-        Fields.CREATED_AT, Json.iso(row.getCreatedAt()));
   }
 
   @Transactional(readOnly = true)
@@ -107,44 +85,5 @@ public class FeedbackService {
     }
     letters.markMailed(id, Instant.now());
     parts.deleteOf(id);
-  }
-
-  /** Every letter with its replies, newest first. */
-  @Transactional(readOnly = true)
-  public List<Map<String, Object>> list() {
-    List<FeedbackReply> allReplies = replies.findAllByOrderByIdAsc();
-    Set<Integer> withFiles = new HashSet<>(parts.lettersWithFiles());
-    List<Map<String, Object>> out = new ArrayList<>();
-    for (Feedback row : letters.findTop500ByOrderByIdDesc()) {
-      Map<String, Object> letter = present(row);
-      // The attached files are still here, so the letter can be sent once more.
-      letter.put(Fields.FILES_WAITING, withFiles.contains(row.getId()));
-      letter.put(Fields.REPLIES, allReplies.stream()
-          .filter((r) -> row.getId().equals(r.getFeedbackId()))
-          .map((r) -> Json.map(Fields.ID, r.getId(), Fields.BODY, r.getBody(), Fields.MAILED, r.isMailed(), Fields.CREATED_AT, Json.iso(r.getCreatedAt())))
-          .toList());
-      out.add(letter);
-    }
-    return out;
-  }
-
-  @Transactional
-  public void addReply(int id, String body, boolean mailed) {
-    FeedbackReply reply = new FeedbackReply();
-    reply.setFeedbackId(id);
-    reply.setBody(body);
-    reply.setMailed(mailed);
-    replies.saveAndFlush(reply);
-    letters.markAnswered(id);
-  }
-
-  @Transactional
-  public boolean setStatus(int id, FeedbackStatus status) {
-    return letters.setStatus(id, status.wire()) > 0;
-  }
-
-  @Transactional
-  public boolean delete(int id) {
-    return letters.remove(id) > 0;
   }
 }

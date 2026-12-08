@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.core.Env;
 import com.pulsarkids.api.core.Json;
@@ -20,6 +19,7 @@ import com.pulsarkids.api.mail.service.BrevoSync;
 import com.pulsarkids.api.mail.service.DemoLetter;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.support.StubPerks;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.cucumber.java.After;
@@ -36,7 +36,6 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +63,12 @@ public class BrevoSteps {
   private int port;
 
   @Autowired
+  private com.pulsarkids.api.mail.service.MailSwitches switches;
+
+  @Autowired
+  private com.pulsarkids.api.data.repo.ParentRepository switchParents;
+
+  @Autowired
   private JdbcTemplate db;
 
   @Autowired
@@ -71,6 +76,12 @@ public class BrevoSteps {
 
   @Autowired
   private com.pulsarkids.api.service.DemoService demos;
+
+  @Autowired
+  private com.pulsarkids.api.mail.service.EngagementService engagement;
+
+  /** The engagement programme was switched on by the scenario: switched off after it. */
+  private boolean programmeOn;
 
   private LegalWorld world;
   private HttpServer brevo;
@@ -88,26 +99,38 @@ public class BrevoSteps {
   private final List<JsonNode> events = new CopyOnWriteArrayList<>();
   private final List<JsonNode> sent = new CopyOnWriteArrayList<>();
   private final Map<String, Long> templates = new ConcurrentHashMap<>();
-  private final Map<String, ArrayNode> history = new ConcurrentHashMap<>();
   private final AtomicLong ids = new AtomicLong(100);
   private final List<String> calls = new CopyOnWriteArrayList<>();
+  /** Addresses whose log of letters was deleted. */
+  private final Set<String> forgottenLogs = ConcurrentHashMap.newKeySet();
+  /** Addresses on Brevo's blocklist (`emailBlacklisted`). */
+  private final Set<String> blocked = ConcurrentHashMap.newKeySet();
   private volatile boolean down;
 
   @Before("@api")
   public void reset() {
     world = null;
     brevo = null;
+    com.pulsarkids.api.support.StubSwitches.clear();
   }
 
   @After("@api")
   public void end() {
+    if (programmeOn) {
+      engagement.switchTo(false, java.time.Instant.now());
+      StubPerks.on = false;
+      StubPerks.noCodes = false;
+      StubPerks.CODES.clear();
+      programmeOn = false;
+    }
     if (brevo == null && world == null) return;
     for (String each : emails) db.update("DELETE FROM wk_mail_log WHERE address = ?", each);
     for (String each : emails) db.update("DELETE FROM wk_parents WHERE email = ?", each);
     if (brevo != null) brevo.stop(0);
-    if (world != null) world.close();
+    // Brevo's settings were remembered after the world set its own: ours back first, then the world puts back the ones before it.
     before.forEach(Env::set);
     before.clear();
+    if (world != null) world.close();
     sync.forget();
   }
 
@@ -135,6 +158,7 @@ public class BrevoSteps {
     Env.set(Vars.BREVO_SYNC, on ? "on" : "off");
     Env.set(Vars.BREVO_ENDPOINT, "http://127.0.0.1:" + brevo.getAddress().getPort() + "/v3");
     Env.set(Vars.BREVO_WEBHOOK_TOKEN, WEBHOOK_TOKEN);
+    com.pulsarkids.api.core.Brevo.forgetTemplates();
   }
 
   // ---- the stand-in Brevo ----
@@ -172,7 +196,7 @@ public class BrevoSteps {
       long list = Long.parseLong(m.group(1));
       List<Object> in = new ArrayList<>();
       member.forEach((email, of) -> {
-        if (of.contains(list)) in.add(Json.map("email", email));
+        if (of.contains(list)) in.add(Json.map("email", email, "emailBlacklisted", blocked.contains(email), "listIds", List.copyOf(of), "attributes", contacts.getOrDefault(email, Json.object())));
       });
       reply(exchange, 200, Json.map("contacts", in, "count", in.size()));
     } else if ("POST".equals(method) && "/v3/contacts".equals(path)) {
@@ -182,6 +206,7 @@ public class BrevoSteps {
       Set<Long> of = member.computeIfAbsent(email, (k) -> new LinkedHashSet<>());
       body.path("listIds").forEach((id) -> of.add(id.asLong()));
       body.path("unlinkListIds").forEach((id) -> of.remove(id.asLong()));
+      if (body.path("emailBlacklisted").asBoolean(false)) blocked.add(email);
       reply(exchange, 204, null);
     } else if ((m = CONTACT.matcher(path)).matches()) {
       String email = URLDecoder.decode(m.group(1), StandardCharsets.UTF_8).toLowerCase();
@@ -192,8 +217,11 @@ public class BrevoSteps {
         member.remove(email);
         reply(exchange, 204, null);
       } else {
-        reply(exchange, 200, Json.map("id", Math.abs(email.hashCode()), "email", email));
+        reply(exchange, 200, Json.map("id", Math.abs(email.hashCode()), "email", email, "listIds", List.copyOf(member.getOrDefault(email, Set.of())), "attributes", contacts.get(email)));
       }
+    } else if ("DELETE".equals(method) && path.startsWith("/v3/smtp/log/")) {
+      forgottenLogs.add(URLDecoder.decode(path.substring("/v3/smtp/log/".length()), StandardCharsets.UTF_8).toLowerCase());
+      reply(exchange, 204, null);
     } else if ("POST".equals(method) && "/v3/events".equals(path)) {
       events.add(body);
       reply(exchange, 204, null);
@@ -202,9 +230,6 @@ public class BrevoSteps {
     } else if ("POST".equals(method) && "/v3/smtp/email".equals(path)) {
       sent.add(body);
       reply(exchange, 201, Json.map("messageId", "<brevo-" + ids.incrementAndGet() + "@smtp-relay.mailin.fr>"));
-    } else if ("GET".equals(method) && "/v3/smtp/statistics/events".equals(path)) {
-      String email = query == null ? "" : URLDecoder.decode(query.replaceAll(".*email=([^&]*).*", "$1"), StandardCharsets.UTF_8);
-      reply(exchange, 200, Json.map("events", history.getOrDefault(email, Json.array())));
     } else {
       reply(exchange, 404, Json.map("message", "no route " + method + " " + path));
     }
@@ -261,16 +286,6 @@ public class BrevoSteps {
     templates.put(name, ids.incrementAndGet());
   }
 
-  @Given("Brevo доставив і відкрито лист «Ви почали демо» для {string}")
-  public void delivered(String email) {
-    ArrayNode all = Json.array();
-    String id = "<brevo-history@smtp-relay.mailin.fr>";
-    for (String event : List.of("opened", "delivered", "requests")) {
-      all.addObject().put("event", event).put("date", Instant.now().toString()).put("subject", "Ви почали демо").put("messageId", id).put("email", email);
-    }
-    history.put(email, all);
-  }
-
   private void startDemo(String email, String lang) throws Exception {
     db.update("DELETE FROM wk_parents WHERE email = ?", email);
     demos.forgetCounts();
@@ -303,6 +318,8 @@ public class BrevoSteps {
   @When("Brevo знову працює і минає прохід синхронізації з Brevo")
   public void backAndPass() {
     down = false;
+    // A minute later: Brevo is asked again (`MailSwitches.RETRY`).
+    switches.forget();
     sync.pass();
   }
 
@@ -314,8 +331,24 @@ public class BrevoSteps {
 
   @When("Brevo повідомляє вебхуком, що {string} відписалася")
   public void unsubscribedInBrevo(String email) throws Exception {
+    blocked.add(email.toLowerCase());
     answer = world.send("POST", MailRoutes.BREVO + "?token=" + WEBHOOK_TOKEN, Map.of("event", "unsubscribe", "email", email), null);
     assertEquals(200, world.status, answer.toString());
+  }
+
+  @When("Brevo повідомляє вебхуком, що лист демо для {string} повернувся")
+  public void bounced(String email) throws Exception {
+    // Brevo's id of a letter of its automation: one the journal does not know.
+    answer = world.send("POST", MailRoutes.BREVO + "?token=" + WEBHOOK_TOKEN, Map.of("event", "hard_bounce", "email", email, "message-id", "<automation-1@smtp-relay.mailin.fr>"), null);
+    assertEquals(200, world.status, answer.toString());
+    assertTrue(answer.path("changed").asBoolean(), answer.toString());
+  }
+
+  @Then("у журналі листів акаунта лист «Демо почато» не надіслано з причиною {string}")
+  public void journalBounced(String why) throws Exception {
+    JsonNode demo = demoLine();
+    assertEquals("failed", demo.get(MailFields.STATUS).asText(), demo.toString());
+    assertEquals(why, demo.get(MailFields.ERROR).asText());
   }
 
   @When("хтось надсилає вебхук Brevo без правильного секрету")
@@ -330,13 +363,39 @@ public class BrevoSteps {
     assertEquals(200, world.status);
   }
 
-  @When("власник відкриває блок «Листи» акаунта")
-  public void opensLetters() throws Exception {
-    answer = timeline();
+  @When("власник відкриває майстер видалення акаунта")
+  public void opensErasure() throws Exception {
+    answer = world.send("GET", Routes.ADMIN_ERASURE + "?id=" + parent, null, null);
+    assertEquals(200, world.status, answer.toString());
   }
 
-  private JsonNode timeline() throws Exception {
-    return world.send("GET", MailRoutes.ADMIN_ENGAGEMENT + "?" + MailFields.PARENT_ID + "=" + parent, null, null);
+  private JsonNode erasureStep(String step) {
+    for (JsonNode one : answer.get("steps")) if (step.equals(one.get("step").asText())) return one;
+    throw new AssertionError("no step " + step + " in " + answer);
+  }
+
+  @Then("у майстрі крок {string} чекає з адресою {string}")
+  public void erasureStepPending(String step, String email) {
+    JsonNode one = erasureStep(step);
+    assertEquals("pending", one.get("status").asText(), one.toString());
+    assertEquals(email, one.at("/items/0/email").asText(), one.toString());
+  }
+
+  @When("власник виконує в майстрі крок {string}")
+  public void runsErasureStep(String step) throws Exception {
+    answer = world.send("POST", Routes.ADMIN_ERASURE, Map.of("parentId", parent, "step", step), null);
+    assertEquals(200, world.status, answer.toString());
+  }
+
+  @Then("крок {string} виконано")
+  public void erasureStepDone(String step) {
+    assertEquals(step, answer.at("/step/step").asText(), answer.toString());
+    assertEquals("done", answer.at("/step/status").asText(), answer.toString());
+  }
+
+  @Then("журнал листів Brevo до {string} стерто")
+  public void logForgotten(String email) {
+    assertTrue(forgottenLogs.contains(email.toLowerCase()), forgottenLogs.toString());
   }
 
   @Then("у Brevo є контакт {string}")
@@ -395,21 +454,53 @@ public class BrevoSteps {
     assertEquals("", attrs.get(BrevoAttribute.DEMO_URL.name()).asText());
   }
 
+  /** The worksheets' window of the site (`website/src/scripts/sheet-gate.ts`): `POST /api/site/leads`. */
+  private void leaveForSheets(String email, String lang, boolean news) throws Exception {
+    emails.add(email);
+    answer = world().send("POST", com.pulsarkids.api.site.SiteRoutes.LEADS, Map.of(Fields.EMAIL, email, Fields.LANG, lang, Fields.NEWS, news), null);
+  }
+
+  @When("відвідувач лишає пошту {string} мовою {string}, щоб друкувати аркуші")
+  public void sheets(String email, String lang) throws Exception {
+    leaveForSheets(email, lang, true);
+  }
+
+  @When("відвідувач лишає пошту {string} мовою {string}, щоб друкувати аркуші, і відмічає «Не хочу новин»")
+  public void sheetsNoNews(String email, String lang) throws Exception {
+    leaveForSheets(email, lang, false);
+  }
+
+  @Autowired
+  private com.pulsarkids.api.site.service.SheetLeadService sheetLeads;
+
+  /** An address kept by our database before the worksheets' list moved to Brevo (the table as it was). */
+  @Given("у старій таблиці аркушів є пошта {string} мовою {string}")
+  public void oldSheetLead(String email, String lang) {
+    emails.add(email);
+    db.execute("CREATE TABLE IF NOT EXISTS wk_sheet_leads (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL, email_key TEXT NOT NULL UNIQUE, "
+        + "lang TEXT, country TEXT, page TEXT, source TEXT, link_code TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())");
+    db.update("INSERT INTO wk_sheet_leads (email, email_key, lang, page) VALUES (?, ?, ?, '/worksheets/')", email, email, lang);
+  }
+
+  @When("сервер переносить старі адреси аркушів")
+  public void moveOldSheetLeads() {
+    assertEquals(1, sheetLeads.moveOld());
+  }
+
+  @Then("старої таблиці аркушів більше немає")
+  public void oldSheetLeadsGone() {
+    assertEquals(Boolean.FALSE, db.queryForObject("SELECT to_regclass('wk_sheet_leads') IS NOT NULL", Boolean.class));
+  }
+
+  @Then("сайт відповідає, що все гаразд")
+  public void siteOk() {
+    assertEquals(200, world.status, answer.toString());
+    assertTrue(answer.get(Fields.OK).asBoolean(), answer.toString());
+  }
+
   @Then("демо починається як звичайно")
   public void demoWorks() {
     assertTrue(answer.has(Fields.TOKEN), answer.toString());
-  }
-
-  @Then("у блоці «Листи» акаунта видно помилку Brevo")
-  public void failureShown() throws Exception {
-    JsonNode line = timeline();
-    assertTrue(line.at("/brevo/failure/error").asText().contains("brevo_rejected (503)"), line.toString());
-  }
-
-  @Then("у блоці «Листи» акаунта помилки Brevo вже немає")
-  public void failureGone() throws Exception {
-    JsonNode line = timeline();
-    assertTrue(line.at("/brevo/failure").isNull() || line.at("/brevo/failure").isMissingNode(), line.toString());
   }
 
   @Then("контакт {string} виходить зі списку «Поради й пропозиції»")
@@ -424,14 +515,14 @@ public class BrevoSteps {
 
   @Then("в акаунті вимкнено «Поради й пропозиції» і «Новини»")
   public void switchedOff() {
-    Map<String, Object> row = db.queryForMap("SELECT offer_emails, marketing_emails FROM wk_parents WHERE id = ?", parent);
-    assertEquals(false, row.get("offer_emails"));
-    assertEquals(false, row.get("marketing_emails"));
+    java.util.Set<com.pulsarkids.api.mail.model.MailSwitch> on = com.pulsarkids.api.support.StubSwitches.of(switches, switchParents, parent);
+    assertFalse(on.contains(com.pulsarkids.api.mail.model.MailSwitch.OFFERS), on.toString());
+    assertFalse(on.contains(com.pulsarkids.api.mail.model.MailSwitch.NEWS), on.toString());
   }
 
   @Then("звіт про дитину лишається увімкненим")
   public void digestStays() {
-    assertEquals(true, db.queryForObject("SELECT digest_emails FROM wk_parents WHERE id = ?", Boolean.class, parent));
+    assertTrue(com.pulsarkids.api.support.StubSwitches.of(switches, switchParents, parent).contains(com.pulsarkids.api.mail.model.MailSwitch.DIGEST));
   }
 
   @Then("вебхук відхилено з помилкою {string}")
@@ -440,60 +531,272 @@ public class BrevoSteps {
     assertEquals(code, answer.path(Fields.ERROR).asText());
   }
 
-  @Then("Brevo надсилає {string} шаблон {string} з кнопкою входу в демо")
-  public void brevoSent(String email, String template) {
-    JsonNode letter = sent.stream().filter((l) -> email.equals(l.at("/to/0/email").asText())).findFirst().orElse(null);
-    assertNotNull(letter, sent.toString());
-    assertEquals(templates.get(template).longValue(), letter.get("templateId").asLong());
-    assertTrue(letter.at("/params/CABINET_URL").asText().contains(Routes.DEMO_RESUME), letter.toString());
-  }
-
-  @Then("через Resend лист демо не йде")
-  public void notByResend() {
-    assertTrue(world.letters.stream().noneMatch((l) -> l.at("/template/id").asText().startsWith("demo-started")), world.letters.toString());
-  }
-
-  @Then("у блоці «Листи» акаунта лист «Демо почато» надіслано")
+  @Then("у журналі листів акаунта лист «Демо почато» надіслано")
   public void journalSent() throws Exception {
     JsonNode demo = demoLine();
     assertEquals("sent", demo.get(MailFields.STATUS).asText(), demo.toString());
   }
 
-  @Then("лист демо йде через Resend шаблоном {string}")
-  public void byResend(String template) {
-    assertTrue(world.letters.stream().anyMatch((l) -> template.equals(l.at("/template/id").asText())), world.letters.toString());
-    assertTrue(sent.isEmpty());
+  @Then("лист демо не пішов, і в журналі листів видно відмову Brevo")
+  public void notHanded() throws Exception {
+    JsonNode demo = demoLine();
+    assertEquals("failed", demo.get(MailFields.STATUS).asText(), demo.toString());
+    assertTrue(demo.get(MailFields.ERROR).asText().contains("brevo_rejected (503)"), demo.toString());
   }
 
-  @Then("у блоці є лист Brevo «Ви почали демо» зі станом {string}")
-  public void historyShown(String state) {
-    JsonNode letters = answer.at("/brevo/history");
-    assertEquals(1, letters.size(), answer.toString());
-    assertEquals("Ви почали демо", letters.get(0).get(MailFields.SUBJECT).asText());
-    assertEquals(state, letters.get(0).get(MailFields.STATE).asText());
-  }
-
-  @Then("є посилання на контакт у Brevo")
-  public void contactLink() {
-    assertTrue(answer.at("/brevo/contact").asText().startsWith("https://app.brevo.com/contact/index/"), answer.toString());
-  }
-
-  @Then("у блоці «Листи» акаунта лист «Демо почато» пропущено, бо пошту на сервері вимкнено")
+  @Then("у журналі листів акаунта лист «Демо почато» пропущено, бо пошту на сервері вимкнено")
   public void journalSkipped() throws Exception {
     JsonNode demo = demoLine();
     assertEquals("skipped", demo.get(MailFields.STATUS).asText(), demo.toString());
     assertEquals(DemoLetter.SENDING_OFF, demo.get(MailFields.ERROR).asText());
   }
 
-  private JsonNode demoLine() throws Exception {
-    JsonNode line = timeline();
-    for (JsonNode one : line.get(MailFields.LETTERS)) if ("demo".equals(one.get(MailFields.KIND).asText())) return one;
-    throw new AssertionError("no demo letter in " + line);
+  /** The demo letter in the account's journal of letters («📬 Пошта»): its status and error. */
+  private JsonNode demoLine() {
+    Map<String, Object> row = db.queryForMap("SELECT status, error FROM wk_mail_log WHERE parent_id = ? AND kind = 'demo' ORDER BY id DESC LIMIT 1", parent);
+    return Json.MAPPER.valueToTree(Json.map(MailFields.STATUS, row.get("status"), MailFields.ERROR, row.get("error")));
   }
 
-  @Then("у Brevo нічого не надсилається")
+  @Then("у Brevo не з'являється ні контакту, ні подій")
   public void nothingToBrevo() {
-    assertTrue(calls.isEmpty(), calls.toString());
+    assertTrue(calls.stream().noneMatch((c) -> c.contains("/v3/contacts") || c.contains("/v3/events")), calls.toString());
     assertNull(answer.get(Fields.ERROR));
+  }
+
+  // ---- the engagement programme in Brevo ----
+
+  @Given("програму залучення ввімкнено")
+  public void programmeOn() {
+    StubPerks.on = true;
+    engagement.switchTo(true, java.time.Instant.now().minus(java.time.Duration.ofDays(30)));
+    programmeOn = true;
+  }
+
+  @Given("акаунт підтверджено {int} дн. тому, і батьки погодились на поради")
+  public void confirmedAgo(int days) {
+    db.update("UPDATE wk_parents SET confirmed_at = now() - make_interval(days => ?), created_at = now() - make_interval(days => ?), "
+        + "offer_consent_at = now() - make_interval(days => ?), offer_consent_basis = 'signup' WHERE id = ?", days, days, days, parent);
+  }
+
+  @When("власник вимикає програму залучення")
+  public void programmeOff() {
+    engagement.switchTo(false, java.time.Instant.now());
+  }
+
+  @Then("контакт {string} у списку {string}")
+  public void inList(String email, String name) {
+    Long list = listId(name);
+    assertNotNull(list, lists.toString());
+    assertTrue(member.getOrDefault(email, Set.of()).contains(list), member.toString());
+  }
+
+  @Then("контакт {string} не в жодному списку листів залучення")
+  public void outOfProgramme(String email) {
+    for (com.pulsarkids.api.mail.model.EngagementStep step : com.pulsarkids.api.mail.model.EngagementStep.values()) {
+      Long list = listId(com.pulsarkids.api.mail.model.BrevoList.of(step).getTitle());
+      assertTrue(list == null || !member.getOrDefault(email, Set.of()).contains(list), member.toString());
+    }
+  }
+
+  /** What a letter's automation in Brevo leaves: the contact's status, and the contact out of the engagement lists. */
+  @Given("у Brevo статус листів контакту {string} — {string}, і він ні в якому списку залучення")
+  public void statusInBrevo(String email, String status) {
+    contacts.computeIfAbsent(email, (k) -> Json.object()).put(com.pulsarkids.api.mail.model.BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name(), status);
+    for (com.pulsarkids.api.mail.model.EngagementStep step : com.pulsarkids.api.mail.model.EngagementStep.values()) {
+      Long list = listId(com.pulsarkids.api.mail.model.BrevoList.of(step).getTitle());
+      if (list != null) member.getOrDefault(email, new java.util.HashSet<>()).remove(list);
+    }
+  }
+
+  @When("минає ще {int} проходів синхронізації з Brevo")
+  public void passes(int count) {
+    for (int i = 0; i < count; i++) sync.pass();
+  }
+
+  @Then("у журналі листів акаунта {string} лист «Залучення · день 7» не надіслано з причиною {string}")
+  public void engagementGivenUp(String email, String why) {
+    Map<String, Object> row = db.queryForMap("SELECT l.status, l.error, l.subject FROM wk_mail_log l JOIN wk_parents p ON p.id = l.parent_id WHERE lower(p.email) = lower(?) AND l.kind = 'engagement_7' ORDER BY l.id DESC LIMIT 1", email);
+    assertEquals("failed", row.get("status"));
+    assertEquals("Залучення · день 7", row.get("subject"));
+    assertTrue(String.valueOf(row.get("error")).startsWith(why), String.valueOf(row.get("error")));
+  }
+
+  @Then("у журналі листів акаунта {string} лише один такий рядок")
+  public void oneGivenUp(String email) {
+    assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM wk_mail_log l JOIN wk_parents p ON p.id = l.parent_id WHERE lower(p.email) = lower(?) AND l.kind = 'engagement_7'", Integer.class, email));
+  }
+
+  /** What the server's own engagement letters left before Brevo's automations: rows of the journal. */
+  @Given("наш сервер до переходу на Brevo вже надіслав {string} листи {string} і {string}")
+  public void sentByServer(String email, String first, String second) {
+    Integer id = db.queryForObject("SELECT id FROM wk_parents WHERE lower(email) = lower(?)", Integer.class, email);
+    for (String day : List.of(first, second)) {
+      com.pulsarkids.api.mail.model.EngagementStep step = com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.mail.model.EngagementStep.class, day);
+      db.update("INSERT INTO wk_mail_log (direction, kind, address, parent_id, subject, status) VALUES ('out', ?, ?, ?, ?, 'sent')",
+          step.getKind().wire(), email, id, day);
+    }
+  }
+
+  @Then("статус листів контакту {string} — {string}")
+  public void statusOf(String email, String status) {
+    assertEquals(status, contacts.get(email).path(com.pulsarkids.api.mail.model.BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name()).asText(), contacts.get(email).toString());
+  }
+
+  @Then("у контакті {string} заповнено {string}")
+  public void filled(String email, String names) {
+    ObjectNode attrs = contacts.get(email);
+    assertNotNull(attrs, contacts.keySet().toString());
+    for (String name : names.split(", ")) {
+      assertTrue(attrs.hasNonNull(name) && !attrs.get(name).asText().isBlank(), name + " in " + attrs);
+      assertTrue(attributes.contains(name), "attribute " + name + " made in Brevo");
+    }
+  }
+
+  @Then("у контакті {string} ще немає {string}")
+  public void notYet(String email, String names) {
+    ObjectNode attrs = contacts.get(email);
+    for (String name : names.split(", ")) assertFalse(attrs.hasNonNull(name) && !attrs.get(name).asText().isBlank(), name + " in " + attrs);
+  }
+
+  @Then("атрибут MAIL_LANG контакту {string} — {string}")
+  public void mailLang(String email, String lang) {
+    assertEquals(lang, contacts.get(email).path("MAIL_LANG").asText());
+  }
+
+  // ---- subscriptions live in Brevo (mail-subscriptions-brevo.feature) ----
+
+  private static final Map<String, com.pulsarkids.api.mail.model.MailSwitch> KINDS = Map.of("Звіт про дитину", com.pulsarkids.api.mail.model.MailSwitch.DIGEST, "Новини", com.pulsarkids.api.mail.model.MailSwitch.NEWS,
+      "Поради й пропозиції", com.pulsarkids.api.mail.model.MailSwitch.OFFERS, "Закриті ігри", com.pulsarkids.api.mail.model.MailSwitch.LOCKED_GAMES);
+  private static final Map<String, String> FIELDS = Map.of("Звіт про дитину", MailFields.DIGEST, "Новини", MailFields.MARKETING,
+      "Поради й пропозиції", MailFields.OFFERS, "Закриті ігри", MailFields.LOCKED_GAMES);
+  private long letter;
+
+  @Autowired
+  private com.pulsarkids.api.mail.service.MailOutbox outbox;
+
+  private void startWith(String email, boolean offers) throws Exception {
+    db.update("DELETE FROM wk_parents WHERE email = ?", email);
+    demos.forgetCounts();
+    emails.add(email);
+    answer = world().send("POST", Routes.DEMO_START, Map.of(Fields.EMAIL, email, Fields.LANG, "uk", Fields.MAIL_OFFERS, offers), null);
+    assertEquals(200, world.status, answer.toString());
+    parent = answer.at("/user/id").asInt();
+  }
+
+  @When("відвідувач починає демо в Brevo з адресою {string} і погоджується на листи")
+  public void startsAgreeing(String email) throws Exception {
+    startWith(email, true);
+  }
+
+  @When("відвідувач починає демо в Brevo з адресою {string} і відмовляється від листів")
+  public void startsRefusing(String email) throws Exception {
+    startWith(email, false);
+  }
+
+  private static List<String> titles(String list) {
+    return List.of(list.replace("«", "").replace("»", "").split(",\\s*"));
+  }
+
+  @Then("^контакт \"([^\"]+)\" у списках (.+)$")
+  public void inLists(String email, String list) {
+    Set<Long> of = member.getOrDefault(email.toLowerCase(), Set.of());
+    for (String title : titles(list)) assertTrue(of.contains(listId(title)), title + " " + of);
+  }
+
+  @Then("^контакт \"([^\"]+)\" не в списках (.+)$")
+  public void notInLists(String email, String list) {
+    Set<Long> of = member.getOrDefault(email.toLowerCase(), Set.of());
+    for (String title : titles(list)) assertFalse(of.contains(listId(title)), title + " " + of);
+  }
+
+  private JsonNode cabinet(String method, Map<String, Object> body) throws Exception {
+    return world.send(method, MailRoutes.SUBSCRIPTIONS + "?" + MailFields.TOKEN + "=" + MailTokens.sign(parent), body, null);
+  }
+
+  @When("^батьки (вимикають|вмикають) «([^»]+)» в кабінеті$")
+  public void switchInCabinet(String how, String title) throws Exception {
+    answer = cabinet("PUT", Map.of(FIELDS.get(title), how.equals("вмикають")));
+    assertEquals(200, world.status, answer.toString());
+  }
+
+  @When("батьки відкривають «Розсилку» в кабінеті")
+  public void openCabinet() throws Exception {
+    answer = cabinet("GET", null);
+  }
+
+  @Then("^кабінет показує «([^»]+)» (?:вимкненими|вимкненим)$")
+  public void shownOff(String title) {
+    assertEquals(200, world.status, answer.toString());
+    assertFalse(answer.path(FIELDS.get(title)).asBoolean(true), answer.toString());
+  }
+
+  @Then("кабінет відповідає помилкою {string}")
+  public void cabinetError(String code) {
+    assertEquals(503, world.status, answer.toString());
+    assertEquals(code, answer.path(Fields.ERROR).asText());
+  }
+
+  @Given("^в самому Brevo \"([^\"]+)\" прибрали зі списку «([^»]+)», і минуло кілька хвилин$")
+  public void removedInBrevo(String email, String title) {
+    member.get(email.toLowerCase()).remove(listId(title));
+    switches.forget();
+  }
+
+  @Given("Brevo перестав відповідати")
+  public void brevoStops() {
+    down = true;
+    switches.forget();
+  }
+
+  @When("в черзі є лист новин для цього акаунта і минає прохід відправки")
+  public void newsQueued() {
+    String email = emails.get(emails.size() - 1);
+    letter = outbox.queue(new com.pulsarkids.api.mail.service.MailOutbox.Letter(com.pulsarkids.api.mail.model.MailKind.MARKETING, parent, email,
+        com.pulsarkids.api.model.Lang.UK, "Новини", "Новини", "<p>Новини</p>", null, null, null)).getId();
+    outbox.dispatch(Instant.now());
+  }
+
+  private String letterStatus() {
+    return db.queryForObject("SELECT status FROM wk_mail_outbox WHERE id = ?", String.class, letter);
+  }
+
+  @Then("лист новин пропущено")
+  public void newsSkipped() {
+    assertEquals("skipped", letterStatus());
+  }
+
+  @Then("лист новин чекає в черзі")
+  public void newsWaits() {
+    assertEquals("pending", letterStatus());
+    db.update("DELETE FROM wk_mail_outbox WHERE id = ?", letter);
+  }
+
+  @Then("згоди на поради в акаунті немає")
+  public void noConsent() {
+    assertNull(db.queryForObject("SELECT offer_consent_at FROM wk_parents WHERE id = ?", java.sql.Timestamp.class, parent));
+  }
+
+  @Then("згоду на поради записано з підставою {string}")
+  public void consentWith(String basis) {
+    assertEquals(basis, db.queryForObject("SELECT offer_consent_basis FROM wk_parents WHERE id = ?", String.class, parent));
+  }
+
+  @When("{string} просить більше не писати за посиланням з листа")
+  public void strangerStops(String email) throws Exception {
+    emails.add(email);
+    answer = world.send("POST", MailRoutes.UNSUBSCRIBE + "?" + MailFields.ADDRESS_PARAM + "=" + java.net.URLEncoder.encode(email, StandardCharsets.UTF_8)
+        + "&" + MailFields.SIGNATURE + "=" + MailTokens.signAddress(email), null, null);
+    assertEquals(200, world.status, answer.toString());
+  }
+
+  @Then("адреса {string} у блок-листі Brevo")
+  public void inBlocklist(String email) {
+    assertTrue(blocked.contains(email.toLowerCase()), blocked.toString());
+  }
+
+  @Then("в нашій базі цієї адреси немає")
+  public void notInOurDatabase() {
+    String email = emails.get(emails.size() - 1);
+    assertEquals(0, db.queryForObject("SELECT count(*) FROM wk_mail_suppressed WHERE address = ?", Integer.class, email));
   }
 }

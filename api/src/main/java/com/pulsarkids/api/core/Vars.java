@@ -16,7 +16,7 @@ public final class Vars {
   public static final String DB_POOL_MAX = "DB_POOL_MAX";
   /** A developer's file of variables to read instead of .env.local. */
   public static final String ENV_FILE = "ENV_FILE";
-  /** The sender of our mail, on a domain verified in Resend. */
+  /** The sender of our mail, on a domain authenticated in Brevo. */
   public static final String FEEDBACK_FROM = "FEEDBACK_FROM";
   /** The owner's mailbox, where letters from the site are forwarded. */
   public static final String FEEDBACK_TO = "FEEDBACK_TO";
@@ -44,16 +44,12 @@ public final class Vars {
   public static final String JWT_SECRET = "JWT_SECRET";
   /** The language the owner reads forwarded letters in (uk). */
   public static final String OWNER_LANG = "OWNER_LANG";
-  /** `on` — the mail module's scheduler hands the outbox to Resend and makes the weekly digests; anything else — letters only wait (dev, tests). */
+  /** `on` — the mail module's scheduler hands the outbox to Brevo and makes the weekly digests; anything else — letters only wait (dev, tests). */
   public static final String MAIL_SENDING = "MAIL_SENDING";
-  /** How many letters of the outbox may leave in 24 hours (100 — Resend's free plan a day). */
+  /** How many letters of the outbox may leave in 24 hours (100 by default; Brevo's free plan sends 300 a day, its automations included). */
   public static final String MAIL_DAILY_LIMIT = "MAIL_DAILY_LIMIT";
   /** The sender of letters to families (digests, news, invoices, answers): `Pulsar Kids <hello@pulsarkids.com>` when unset. */
   public static final String MAIL_FROM = "MAIL_FROM";
-  /** The signing secret (`whsec_…`) of the Resend webhook that tells of received letters (`email.received`). */
-  public static final String RESEND_INBOUND_SECRET = "RESEND_INBOUND_SECRET";
-  /** Another address for Resend's received letters (tests). */
-  public static final String RESEND_RECEIVING_ENDPOINT = "RESEND_RECEIVING_ENDPOINT";
   /** Where a forwarded letter says the owner answers. */
   public static final String PARENTS_URL = "PARENTS_URL";
   /** `true` forces TLS to the database. */
@@ -62,22 +58,14 @@ public final class Vars {
   public static final String PGSSL_INSECURE = "PGSSL_INSECURE";
   /** The port to listen on. */
   public static final String PORT = "PORT";
-  /** Brevo's key (restricted: transactional email, contacts, events, webhooks, account read): `core/Brevo`. */
+  /** Brevo's key (restricted: transactional email, templates, contacts, events, webhooks, account read): every letter goes out with it (`core/Mail`, `core/Brevo`). */
   public static final String BREVO_API_KEY = "BREVO_API_KEY";
-  /** `on` — families are kept as Brevo contacts and the demo letter goes through Brevo; anything else — Brevo is not asked. */
+  /** `on` — families are kept as Brevo contacts (its lists, attributes and the engagement automation); anything else — Brevo knows of no family. */
   public static final String BREVO_SYNC = "BREVO_SYNC";
   /** Another address for Brevo's API (tests). */
   public static final String BREVO_ENDPOINT = "BREVO_ENDPOINT";
-  /** The secret Brevo's webhook carries (`?token=`): without it the webhook is refused. */
+  /** The secret Brevo's webhooks carry (`?token=`: unsubscribes and bounces, incoming letters): without it they are refused. */
   public static final String BREVO_WEBHOOK_TOKEN = "BREVO_WEBHOOK_TOKEN";
-  /** Resend's key: without it no letter is mailed. */
-  public static final String RESEND_API_KEY = "RESEND_API_KEY";
-  /** Resend's key with full access: only the admin's «Шаблони» use it, to read the letters' templates. */
-  public static final String RESEND_ADMIN_KEY = "RESEND_ADMIN_KEY";
-  /** Another address for Resend's templates (tests). */
-  public static final String RESEND_TEMPLATES_ENDPOINT = "RESEND_TEMPLATES_ENDPOINT";
-  /** Another address for Resend (tests). */
-  public static final String RESEND_ENDPOINT = "RESEND_ENDPOINT";
   /** Encrypts stored Google keys; never changes once keys are saved. */
   public static final String SECRETS_KEY = "SECRETS_KEY";
   /** A fine-grained GitHub token of the repository («Actions: read and write» only): lets a save of what is offered order the public site built anew (`SiteBuild`). Without it the site waits for its nightly build. */

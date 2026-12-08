@@ -351,31 +351,23 @@ public class CancelSteps {
 
   /** What the stand-in for Resend received: the body of each letter sent. */
   private final List<JsonNode> letters = new java.util.concurrent.CopyOnWriteArrayList<>();
-  private com.sun.net.httpserver.HttpServer resend;
+  private com.pulsarkids.api.support.BrevoMailStub brevo;
   private final Map<String, String> mailBefore = new HashMap<>();
 
-  /** Letters go to a stand-in for Resend on this machine for the scenario (`RESEND_ENDPOINT`), never to Resend itself. */
+  /** Letters go to a stand-in for Brevo on this machine for the scenario (`BREVO_ENDPOINT`), never to Brevo itself. */
   private void catchLetters() throws Exception {
-    if (resend != null) return;
-    resend = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
-    resend.createContext("/emails", (exchange) -> {
-      letters.add(Json.parse(new String(exchange.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)));
-      byte[] answer = "{\"id\":\"re_test\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
-      exchange.sendResponseHeaders(200, answer.length);
-      exchange.getResponseBody().write(answer);
-      exchange.close();
-    });
-    resend.start();
-    for (String name : List.of("RESEND_API_KEY", "RESEND_ENDPOINT")) mailBefore.put(name, com.pulsarkids.api.core.Env.get(name));
-    com.pulsarkids.api.core.Env.set("RESEND_API_KEY", "re_test_key");
-    com.pulsarkids.api.core.Env.set("RESEND_ENDPOINT", "http://127.0.0.1:" + resend.getAddress().getPort() + "/emails");
+    if (brevo != null) return;
+    brevo = com.pulsarkids.api.support.BrevoMailStub.start(letters::add, () -> false);
+    for (String name : List.of("BREVO_API_KEY", "BREVO_ENDPOINT")) mailBefore.put(name, com.pulsarkids.api.core.Env.get(name));
+    com.pulsarkids.api.core.Env.set("BREVO_API_KEY", "xkeysib-test");
+    com.pulsarkids.api.core.Env.set("BREVO_ENDPOINT", brevo.endpoint());
   }
 
   @After(value = "@stripe", order = 200)
   public void stopCatchingLetters() {
-    if (resend == null) return;
-    resend.stop(0);
-    resend = null;
+    if (brevo == null) return;
+    brevo.stop();
+    brevo = null;
     mailBefore.forEach(com.pulsarkids.api.core.Env::set);
     mailBefore.clear();
   }
@@ -563,7 +555,7 @@ public class CancelSteps {
   @Then("родині {string} надіслано лист-підтвердження відмови з датою й часом")
   public void receiptSent(String email) {
     JsonNode letter = letters.stream().filter((l) -> l.path("to").path(0).asText().equals(email)).findFirst().orElseThrow(() -> new AssertionError("no receipt was sent to " + email));
-    assertTrue(letter.path("template").path("id").asText().startsWith("withdrawal-"), "the Resend template of the receipt: " + letter);
+    assertEquals("withdrawal", letter.path("template").path("id").asText(), "the Brevo template of the receipt: " + letter);
     JsonNode vars = letter.path("template").path("variables");
     assertEquals(email, vars.path("USER_EMAIL").asText());
     assertTrue(vars.path("RECEIVED_AT").asText().contains("UTC"), "the date and the time it was received");

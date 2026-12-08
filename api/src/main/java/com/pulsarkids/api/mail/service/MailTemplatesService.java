@@ -17,9 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * The admin's «Пошта» → «Шаблони»: every template Resend keeps, with its kind and language read from its alias
- * (`<kind>-<lang>`, as `scripts/resend-templates.mjs` names them), and one template's subject, HTML and variables.
- * Nothing is kept here: every call asks Resend.
+ * The admin's «Пошта» → «Шаблони»: every template Brevo keeps, with its kind and language read from its alias
+ * (`<kind>-<lang>`: a template of Brevo holds its three languages, `core/MailTemplates` shows each as a row), and one
+ * template's subject, HTML and variables. Nothing is kept here: every call asks Brevo.
  */
 @Slf4j
 @Service
@@ -42,7 +42,8 @@ public class MailTemplatesService {
       if (alias == null) return new Named(null, null);
       int cut = alias.lastIndexOf(LANG_MARK);
       Lang lang = cut < 0 ? null : Wire.of(Lang.class, alias.substring(cut + 1));
-      return lang == null ? new Named(alias, null) : new Named(alias.substring(0, cut), lang);
+      String kind = lang == null ? alias : alias.substring(0, cut);
+      return new Named(kind, lang);
     }
   }
 
@@ -78,7 +79,7 @@ public class MailTemplatesService {
     return out;
   }
 
-  /** One template as Resend will send it: its subject, HTML, text and the names of its variables. */
+  /** One template as Brevo will send it: its subject, HTML, text and the names of its variables. */
   public Map<String, Object> one(String id) {
     JsonNode template = read(() -> MailTemplates.one(id));
     Map<String, Object> out = head(template);

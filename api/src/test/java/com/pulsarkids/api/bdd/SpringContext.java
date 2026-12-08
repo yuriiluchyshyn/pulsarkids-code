@@ -10,7 +10,7 @@ import org.springframework.test.context.ContextConfiguration;
 /** The one Spring context every scenario of BddTest runs in: the whole service on a random port, its own database. */
 @CucumberContextConfiguration
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@org.springframework.context.annotation.Import(com.pulsarkids.api.support.StubPerks.class)
+@org.springframework.context.annotation.Import({com.pulsarkids.api.support.StubPerks.class, com.pulsarkids.api.support.StubSwitches.class, com.pulsarkids.api.support.StubLetters.class})
 @ContextConfiguration(initializers = SpringContext.OwnDatabase.class)
 public class SpringContext {
   /** Starts the test's own PostgreSQL before the context is made: the service reads its database address then. */

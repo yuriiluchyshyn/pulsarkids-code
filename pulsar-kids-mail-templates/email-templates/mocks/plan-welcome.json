@@ -1,0 +1,67 @@
+{
+  "about": "Лист після купівлі чи зміни плану (Базовий, Сімейний, Макс), шле сценарій Brevo «Новий план» (PlanWelcomeLetter): що тепер відкрито — ті самі рядки, що на картці плану (каталог Stripe), пробний період, якщо він є, і кнопка в кабінет. Рахунки й квитанції — окремі листи Stripe.",
+  "hints": {
+    "TITLE": "Заголовок з назвою плану мовою листа",
+    "INTRO": "Подяка і що план уже діє",
+    "FEATURES": "Рядки «що входить» плану з каталогу Stripe (feature_<n>_<мова>), кожен з нового рядка",
+    "TRIAL": "До якого дня пробний період і що до нього оплати не буде; без пробного періоду — порожньо",
+    "CABINET_URL": "Кабінет батьків",
+    "MANAGE_URL": "Керувати листами або відписатися"
+  },
+  "examples": [
+    {
+      "id": "trial",
+      "name": "«Сімейний» з пробним періодом",
+      "values": {
+        "all": {
+          "CABINET_URL": "https://pulsarkids.com/parents/parent",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "TITLE": "Вітаємо з планом «Сімейний»!",
+          "INTRO": "Дякуємо, що обрали Pulsar Kids. План «Сімейний» уже діє — дитина може грати просто зараз.",
+          "FEATURES": "Усі ігри в усіх галактиках\nДо 3 дітей, у кожної свій профіль\nЧас гри на день задаєте ви\nП’ятничний звіт про прогрес дитини",
+          "TRIAL": "Пробний період триває до 14 грудня 2026: до цього дня оплати не буде, а скасувати можна будь-коли в кабінеті батьків."
+        },
+        "en": {
+          "TITLE": "Welcome to the Family plan!",
+          "INTRO": "Thank you for choosing Pulsar Kids. The Family plan is already on — your child can play right now.",
+          "FEATURES": "Every game in every galaxy\nUp to 3 children, each with their own profile\nYou set the daily play time\nThe Friday report on your child’s progress",
+          "TRIAL": "Your trial runs until 14 December 2026: nothing is charged before then, and you can cancel any time in the parents’ area."
+        },
+        "pl": {
+          "TITLE": "Witamy w planie „Rodzinny”!",
+          "INTRO": "Dziękujemy za wybór Pulsar Kids. Plan „Rodzinny” już działa — dziecko może grać od razu.",
+          "FEATURES": "Wszystkie gry we wszystkich galaktykach\nDo 3 dzieci, każde z własnym profilem\nDzienny czas gry ustalają Państwo\nPiątkowy raport o postępach dziecka",
+          "TRIAL": "Okres próbny trwa do 14 grudnia 2026: do tego dnia nie pobierzemy płatności, a anulować można w każdej chwili w panelu rodzica."
+        }
+      }
+    },
+    {
+      "id": "basic",
+      "name": "«Базовий» без пробного періоду",
+      "values": {
+        "all": {
+          "CABINET_URL": "https://pulsarkids.com/parents/parent",
+          "TRIAL": "",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "TITLE": "Вітаємо з планом «Базовий»!",
+          "INTRO": "Дякуємо, що обрали Pulsar Kids. План «Базовий» уже діє — дитина може грати просто зараз.",
+          "FEATURES": "Більше ігор, ніж у безкоштовному плані\nБез реклами"
+        },
+        "en": {
+          "TITLE": "Welcome to the Basic plan!",
+          "INTRO": "Thank you for choosing Pulsar Kids. The Basic plan is already on — your child can play right now.",
+          "FEATURES": "More games than the free plan\nNo ads"
+        },
+        "pl": {
+          "TITLE": "Witamy w planie „Podstawowy”!",
+          "INTRO": "Dziękujemy za wybór Pulsar Kids. Plan „Podstawowy” już działa — dziecko może grać od razu.",
+          "FEATURES": "Więcej gier niż w planie darmowym\nBez reklam"
+        }
+      }
+    }
+  ]
+}

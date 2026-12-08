@@ -2,6 +2,7 @@ package com.pulsarkids.api.mail.service;
 
 import com.pulsarkids.api.core.Billing;
 import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Text;
 import com.pulsarkids.api.model.WithdrawalReceived;
@@ -20,19 +21,14 @@ import org.springframework.stereotype.Service;
  * saying what was declared, of which contract, and the date and time it was received. Ours,
  * not Stripe's: Stripe knows only a cancelled subscription and a refund, and sends its own letter about the refund.
  *
- * The letter is a template kept in Resend (`withdrawal-uk`, `withdrawal-en`, `withdrawal-pl`; their source is
- * `pulsar-kids-mail-templates/resend/withdrawal.<lang>.html`, put into Resend by `scripts/resend-templates.mjs`); this fills its
+ * The letter is a template kept in Brevo (`withdrawal-uk`, `withdrawal-en`, `withdrawal-pl`; their source is
+ * `pulsar-kids-mail-templates/email-templates/<lang>/withdrawal.html`, put into Brevo by `scripts/brevo-templates.mjs`); this fills its
  * variables. A letter that did not go is logged for the owner to send by hand — the withdrawal itself still stands.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class WithdrawalLetter {
-  /** The template's alias in Resend for a language. */
-  static String templateOf(Lang lang) {
-    return "withdrawal-" + lang.wire();
-  }
-
   private final MailSender sender;
   private final Messages messages;
 
@@ -48,9 +44,9 @@ public class WithdrawalLetter {
     String refund = withdrawal.refunded() > 0 && withdrawal.currency() != null
         ? messages.of(Text.WITHDRAWAL_REFUND, lang, Billing.formatAmount(withdrawal.refunded(), withdrawal.currency(), lang))
         : messages.of(Text.WITHDRAWAL_NO_REFUND, lang);
-    Map<String, String> variables = Map.of("USER_EMAIL", withdrawal.email(), "CONTRACT", contract, "RECEIVED_AT", at, "REFUND", refund);
+    Map<String, String> variables = Map.of("USER_EMAIL", withdrawal.email(), "CONTRACT", contract, "RECEIVED_AT", at, "REFUND", refund, MailTemplate.LANG, lang.wire());
     try {
-      sender.sendTemplate(MailKind.WITHDRAWAL, withdrawal.email(), templateOf(lang), variables,
+      sender.sendTemplate(MailKind.WITHDRAWAL, withdrawal.email(), MailTemplate.WITHDRAWAL.getBrevoName(), variables,
           messages.of(Text.WITHDRAWAL_SUBJECT, lang), messages.of(Text.WITHDRAWAL_JOURNAL, lang, at, contract, withdrawal.email(), refund));
     } catch (RuntimeException err) {
       log.error("[mail] the receipt of a withdrawal by {} ({}, {}) did not go — send it by hand: {}", withdrawal.email(), contract, at, err.getMessage());

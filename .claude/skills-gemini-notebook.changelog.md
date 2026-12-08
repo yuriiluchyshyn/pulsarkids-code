@@ -6,6 +6,13 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-08 11:03 | `96d6bb3465c9` | змінено 1: `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-08 11:06 |
+| 2026-12-08 10:29 | `3cbeba4e4e18` | змінено 3: `.claude/skills/add-language/SKILL.md`, `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-08 10:32 |
+| 2026-12-08 09:08 | `6e58ff32a060` | змінено 2: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-08 09:12 |
+| 2026-12-08 02:35 | `73eebf6b71fe` | +1: `.claude/skills/add-language/SKILL.md`; змінено 1: `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-08 02:39 |
+| 2026-12-08 01:04 | `1617354fd24a` | змінено 2: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-08 01:07 |
+| 2026-12-07 22:20 | `356170231979` | змінено 1: `.claude/skills/architecture-docs/SKILL.md` | ✓ 2026-12-07 22:24 |
+| 2026-12-07 21:19 | `a9d539110abc` | змінено 3: `.claude/skills/architecture-docs/SKILL.md`, `.claude/skills/architecture-docs/references/c4-mermaid.md`, `.claude/skills/mail-templates/SKILL.md` | ✓ 2026-12-07 21:22 |
 | 2026-12-07 10:11 | `96c7bb442643` | змінено 1: `.claude/skills/stripe-changes/SKILL.md` | ✓ 2026-12-07 10:14 |
 | 2026-12-05 19:32 | `9686951dfa9b` | змінено 1: `wonderkids-marketing-handoff/.claude/skills/ux-research-analysis/science.md` | ✓ 2026-12-05 19:34 |
 | 2026-12-05 19:31 | `1fb2a458399e` | +1: `wonderkids-marketing-handoff/.claude/skills/ux-research-funnels/SKILL.md`; змінено 2: `.claude/skills/README.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-persona-walk/SKILL.md` | ✓ 2026-12-05 19:34 |

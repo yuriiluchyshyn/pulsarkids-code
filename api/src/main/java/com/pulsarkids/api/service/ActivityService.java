@@ -31,6 +31,7 @@ public class ActivityService {
   private final TaskQualityRepository quality;
   private final ChildFactRepository facts;
   private final ParentRepository parents;
+  private final DigestWanted digest;
   private final SubscriptionService subscriptions;
   private final TransactionTemplate tx;
 
@@ -51,7 +52,7 @@ public class ActivityService {
     List<String> known = ids.stream().map(FactBook::kept).flatMap(Optional::stream).distinct().sorted().toList();
     if (known.isEmpty() || !subscriptions.allowanceOf(parentId).progress()) return;
     tx.executeWithoutResult((status) -> {
-      if (!parents.findById(parentId).map(Parent::isDigestEmails).orElse(false)) return;
+      if (!parents.findById(parentId).map(digest::digest).orElse(false)) return;
       known.forEach((id) -> facts.tell(childId, id, gameId));
     });
   }

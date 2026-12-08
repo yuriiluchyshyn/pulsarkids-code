@@ -34,7 +34,7 @@ public final class TestEnv {
     Env.set("ADMIN_KEY", ADMIN_KEY);
     Env.set("VITE_AUTH0_DOMAIN", "");
     Env.set("VITE_AUTH0_CLIENT_ID", "");
-    Env.set("RESEND_API_KEY", "");
+    Env.set("BREVO_API_KEY", "");
     Env.set("FEEDBACK_FROM", "");
     Env.set("PARENTS_URL", "");
     GeoIp.fix(Map.of());

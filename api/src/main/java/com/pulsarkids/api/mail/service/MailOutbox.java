@@ -10,6 +10,8 @@ import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.data.MailLetter;
 import com.pulsarkids.api.mail.data.MailLetterRepository;
 import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.model.MailTemplate;
+import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
@@ -27,8 +29,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The outbox: every letter of the mail module is first a row of `wk_mail_outbox`, written whole (subject, text,
- * HTML, its unsubscribe address), and only then handed to Resend by `dispatch` — so a letter survives a restart, an
- * outage of Resend is tried again later, and no request of a parent waits for the mail. A letter about an account
+ * HTML, its unsubscribe address), and only then handed to Brevo by `dispatch` — so a letter survives a restart, an
+ * outage of Brevo is tried again later, and no request of a parent waits for the mail. A letter about an account
  * is checked against the account's switches once more right before it leaves.
  */
 @Slf4j
@@ -49,6 +51,7 @@ public class MailOutbox {
   private static final String LIST_UNSUBSCRIBE_POST = "List-Unsubscribe-Post";
   private static final String ONE_CLICK = "List-Unsubscribe=One-Click";
 
+  private final MailSwitches switches;
   private final MailLetterRepository letters;
   private final ParentRepository parents;
   private final SchemaService schema;
@@ -68,11 +71,13 @@ public class MailOutbox {
     }
   }
 
-  /** A letter waiting to be sent: its own HTML, or — `template` — one of Resend's with these variables (`text` is then for the journal). */
+  /** A letter waiting to be sent: its own HTML, or — `template` — one of Brevo's with these variables (`text` is then for the journal). */
   public record Letter(MailKind kind, Integer parentId, String to, Lang lang, String subject, String text, String html, String unsubscribeUrl,
       String template, Map<String, String> variables) {
-    public static Letter ofTemplate(MailKind kind, Integer parentId, String to, Lang lang, String subject, String text, String template, Map<String, String> variables) {
-      return new Letter(kind, parentId, to, lang, subject, text, null, null, template, variables);
+    public static Letter ofTemplate(MailKind kind, Integer parentId, String to, Lang lang, String subject, String text, MailTemplate template, Map<String, String> variables) {
+      Map<String, String> all = new LinkedHashMap<>(variables);
+      all.put(MailTemplate.LANG, lang.wire());
+      return new Letter(kind, parentId, to, lang, subject, text, null, null, template.getBrevoName(), all);
     }
   }
 
@@ -108,13 +113,9 @@ public class MailOutbox {
     if (parent == null || parent.isDisabled()) return false;
     // A demo (an address not proved) gets its one letter of the service and nothing else.
     if (!parent.isConfirmed() && kind != MailKind.DEMO) return false;
-    return switch (kind) {
-      case DIGEST -> parent.isDigestEmails();
-      case MARKETING -> parent.isMarketingEmails();
-      case OFFERS, ENGAGEMENT_0, ENGAGEMENT_1, ENGAGEMENT_3, ENGAGEMENT_7, ENGAGEMENT_14 -> parent.isOfferEmails();
-      case LOCKED_GAMES -> parent.isBlurredGameEmails();
-      default -> true;
-    };
+    // The kind's list in Brevo (`MailSwitches`); Brevo out of reach throws, and the letter waits.
+    MailSwitch wanted = MailSwitch.of(kind);
+    return wanted == null || switches.on(parent, wanted);
   }
 
   private static Map<String, String> headersOf(MailLetter letter) {
@@ -126,11 +127,11 @@ public class MailOutbox {
   }
 
   /**
-   * One pass: the letters whose time has come, up to the batch and to the day's limit, are handed to Resend.
-   * Answers how many left. Without Resend's key nothing is tried — the letters wait.
+   * One pass: the letters whose time has come, up to the batch and to the day's limit, are handed to Brevo.
+   * Answers how many left. Without Brevo's key nothing is tried — the letters wait.
    */
   public synchronized int dispatch(Instant now) {
-    String key = Env.get(Vars.RESEND_API_KEY);
+    String key = Env.get(Vars.BREVO_API_KEY);
     if (key == null || key.isBlank()) return 0;
     schema.ensure();
     long sentToday = tx.execute((status) -> letters.countByStatusAndSentAtAfter(MailStatus.SENT.wire(), now.minus(Duration.ofDays(1))));
@@ -139,7 +140,13 @@ public class MailOutbox {
     List<MailLetter> due = tx.execute((status) -> letters.findDue(MailStatus.PENDING.wire(), now, PageRequest.of(0, Math.min(BATCH, room))));
     int sent = 0;
     for (MailLetter letter : due) {
-      if (!tx.execute((status) -> stillWanted(letter))) {
+      boolean wanted;
+      try {
+        wanted = tx.execute((status) -> stillWanted(letter));
+      } catch (MailSwitches.Unavailable err) {
+        break;
+      }
+      if (!wanted) {
         letter.setStatus(MailStatus.SKIPPED.wire());
         tx.execute((status) -> letters.save(letter));
         continue;
@@ -175,7 +182,13 @@ public class MailOutbox {
     com.fasterxml.jackson.databind.JsonNode made = Json.parse(letter.getBodyHtml());
     Map<String, String> variables = new LinkedHashMap<>();
     made.path(VARIABLES).properties().forEach((v) -> variables.put(v.getKey(), v.getValue().asText()));
-    sender.sendTemplate(kind, letter.getToEmail(), made.path(TEMPLATE).asText(), variables, letter.getSubject(), letter.getBodyText(), headersOf(letter), null);
+    // A letter queued before one template held its three languages names its language in the template (`inactive-uk`).
+    String stored = made.path(TEMPLATE).asText();
+    MailTemplate template = MailTemplate.of(stored);
+    Lang lang = MailTemplate.langOf(stored);
+    if (lang == null) lang = Wire.of(Lang.class, letter.getLang());
+    if (lang != null) variables.putIfAbsent(MailTemplate.LANG, lang.wire());
+    sender.sendTemplate(kind, letter.getToEmail(), template == null ? stored : template.getBrevoName(), variables, letter.getSubject(), letter.getBodyText(), headersOf(letter), null);
   }
 
   /** A failed (or skipped) letter goes back into the queue. */
@@ -211,7 +224,7 @@ public class MailOutbox {
           MailFields.DUE_AT, Json.iso(m.getDueAt()),
           MailFields.SENT_AT, Json.iso(m.getSentAt()))).toList();
       return Json.map(MailFields.SENDING, sendingOn(), MailFields.DAILY_LIMIT, dailyLimit(), MailFields.FROM, Mail.familyFrom(),
-          MailFields.RECEIVING, !Env.get(Vars.RESEND_INBOUND_SECRET, "").isBlank(), MailFields.COUNTS, counts, MailFields.LETTERS, latest);
+          MailFields.RECEIVING, com.pulsarkids.api.mail.core.WebhookToken.configured(), MailFields.COUNTS, counts, MailFields.LETTERS, latest);
     });
   }
 }

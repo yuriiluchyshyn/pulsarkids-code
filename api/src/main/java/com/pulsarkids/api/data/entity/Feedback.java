@@ -1,7 +1,6 @@
 package com.pulsarkids.api.data.entity;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.model.FeedbackStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,7 +31,6 @@ public class Feedback {
   @JdbcTypeCode(SqlTypes.JSON)
   private JsonNode files;
 
-  private String status = FeedbackStatus.NEW.wire();
   /** No more files will come. */
   private boolean closed;
   private Instant mailedAt;

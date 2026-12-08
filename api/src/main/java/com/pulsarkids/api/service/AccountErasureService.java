@@ -1,7 +1,7 @@
 package com.pulsarkids.api.service;
 
 import com.pulsarkids.api.core.Auth0Users;
-import com.pulsarkids.api.core.Emails;
+import com.pulsarkids.api.core.Brevo;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.repo.ParentRepository;
@@ -100,8 +100,12 @@ public class AccountErasureService {
           List<Map<String, Object>> users = Auth0Users.find(who.email()).stream().map((id) -> Json.map(Fields.ID, id)).toList();
           yield new StepView(step, users.isEmpty() ? ErasureStatus.DONE : ErasureStatus.PENDING, users, null, null);
         }
+        case BREVO -> {
+          if (!Brevo.configured()) yield new StepView(step, ErasureStatus.OFF, List.of(), null, "brevo_not_configured");
+          boolean there = !who.email().isEmpty() && Brevo.contactId(who.email()) != null;
+          yield new StepView(step, there ? ErasureStatus.PENDING : ErasureStatus.DONE, there ? List.of(Json.map(Fields.EMAIL, who.email())) : List.of(), null, null);
+        }
         case LETTERS -> counted(step, tx.execute((s) -> parents.countLetters(who.id(), who.email())));
-        case SHEET_LEADS -> counted(step, who.email().isEmpty() ? 0L : tx.execute((s) -> parents.countSheetLeads(Emails.key(who.email()), who.email())));
         case INVITATIONS -> counted(step, tx.execute((s) -> parents.countInvitations(who.id(), who.email())));
         case ACCOUNT -> {
           Object[] row = tx.execute((s) -> parents.cascadeOf(who.id()).get(0));
@@ -173,10 +177,18 @@ public class AccountErasureService {
       case AUTH0 -> {
         for (String id : Auth0Users.find(who.email())) Auth0Users.delete(id);
       }
-      case LETTERS -> tx.executeWithoutResult((s) -> parents.forgetLetters(who.id(), who.email()));
-      case SHEET_LEADS -> {
-        if (!who.email().isEmpty()) tx.executeWithoutResult((s) -> parents.forgetSheetLead(Emails.key(who.email()), who.email()));
+      case BREVO -> {
+        if (who.email().isEmpty()) return;
+        for (String id : tx.execute((s) -> parents.recentBrevoLetters(who.id(), who.email()))) {
+          try {
+            Brevo.cancelMail(id);
+          } catch (RuntimeException sentAlready) {
+            // Only a letter still waiting can be cancelled; the log below forgets the rest.
+          }
+        }
+        Brevo.forget(who.email());
       }
+      case LETTERS -> tx.executeWithoutResult((s) -> parents.forgetLetters(who.id(), who.email()));
       case INVITATIONS -> tx.executeWithoutResult((s) -> parents.forgetInvitations(who.id(), who.email()));
       case ACCOUNT -> accounts.deleteParent(who.id());
     }
@@ -192,6 +204,10 @@ public class AccountErasureService {
     for (ErasureStep step : ErasureStep.values()) {
       if (step == ErasureStep.AUTH0 && !Auth0Users.enabled()) {
         log.error("[erase] account {}: its Auth0 users are not deleted, AUTH0_MGMT_* are not set", parentId);
+        continue;
+      }
+      if (step == ErasureStep.BREVO && !Brevo.configured()) {
+        log.error("[erase] account {}: nothing is deleted in Brevo, BREVO_API_KEY is not set", parentId);
         continue;
       }
       StepView done = run(parentId, step, true);

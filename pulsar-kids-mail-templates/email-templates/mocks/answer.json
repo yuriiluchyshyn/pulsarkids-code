@@ -1,0 +1,24 @@
+{
+  "about": "Відповідь власника з «Пошти» в адмінці (MailInbox.answer).",
+  "hints": {
+    "TEXT": "Слова власника"
+  },
+  "examples": [
+    {
+      "id": "reply",
+      "name": "Відповідь на запитання",
+      "values": {
+        "all": {},
+        "uk": {
+          "TEXT": "Добрий день!\n\nДякуємо за лист. Так, прогрес дитини зберігається, навіть якщо змінити план.\n\nГарного дня!"
+        },
+        "en": {
+          "TEXT": "Hello!\n\nThank you for your email. Yes, the child's progress stays even if you change the plan.\n\nHave a good day!"
+        },
+        "pl": {
+          "TEXT": "Dzień dobry!\n\nDziękujemy za wiadomość. Tak, postępy dziecka zostają, nawet po zmianie planu.\n\nMiłego dnia!"
+        }
+      }
+    }
+  ]
+}

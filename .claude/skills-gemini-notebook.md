@@ -8,7 +8,7 @@
 - Сторонні скіли (встановлені `npx skills`, у `.agents/skills/`) сюди не входять: вони не наші.
 - Щоб змінити скіл, опишіть зміну в документі й покладіть його в `Pulsar Kids/inbox_NotebookLM` на Диску.
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `96c7bb442643` · Оновлено: 2026-12-07 10:11 UTC.
+- Версія вмісту: `96d6bb3465c9` · Оновлено: 2026-12-08 11:03 UTC.
 
 
 ## 🧭 Мапа навігації
@@ -20,8 +20,9 @@
 
 - `.claude/skills/README.md` — **Де який скіл**: Читай це перед тим, як додати, перенести чи встановити скіл. Покрокові команди — скіл pulsar-skills. Один скіл живе в одному місці; копій і дзеркал…
 
-### 2. Pulsar Kids: сайт, гра, документація — 31
+### 2. Pulsar Kids: сайт, гра, документація — 32
 
+- `pulsar-kids/.claude/skills/add-language/SKILL.md` — **add-language**: Як додати в Pulsar Kids нову мову (зараз uk, en, pl) — повний перелік місць, де потрібні тексти й код, у правильному порядку — гра, сайт, API, листи…
 - `pulsar-kids/.claude/skills/architecture-docs/SKILL.md` — **architecture-docs**: Як у Pulsar Kids пишуться архітектурні документи — документ технічного рішення (docs/architecture/тема.md, роль ADR), RFC великої зміни (docs/rfc/),…
 - `pulsar-kids/.claude/skills/architecture-docs/references/c4-mermaid.md` — **Діаграми C4 у Mermaid**: GitHub і Gemini малюють Mermaid прямо з Markdown. Діаграма — блок mermaid усередині документа, не картинка й не окремий файл. Підписи — українською,…
 - `pulsar-kids/.claude/skills/architecture-docs/templates/decision.md` — **<Назва рішення>**: Що є зараз (посилання на код і документи).
@@ -46,7 +47,7 @@
 - `pulsar-kids/.claude/skills/game-task-pack/references/mechanics.md` — **6. Механіки (дошки), що вже є в грі**: Малюнки геометрії (плоскі фігури з позначками, кути, сітки, об’ємні тіла, розгортки, будиночки з кубиків) — GeoArt (Card.geo, stimulus.geo, сцена…
 - `pulsar-kids/.claude/skills/game-task-pack/references/task-rules.md` — **3. Правила завдання**: Опис гри на картці (blurb) — одне коротке мотиваційне речення про те, що це за гра (власник, 2026-11-21):
 - `pulsar-kids/.claude/skills/inbox-processor/SKILL.md` — **inbox-processor**: Як Pulsar Kids (WonderKids) опрацьовує нові документи — docs/inbox → розкласти кожен документ на ігрові й технічні частини (карта розкладання) →…
-- `pulsar-kids/.claude/skills/mail-templates/SKILL.md` — **mail-templates**: Як у Pulsar Kids створити чи змінити шаблон листа в Resend — HTML трьома мовами в стилі сайту, змінні, тексти в messages.properties, приклади даних…
+- `pulsar-kids/.claude/skills/mail-templates/SKILL.md` — **mail-templates**: Як у Pulsar Kids створити чи змінити шаблон листа в Brevo (раніше Resend) — HTML трьома мовами в стилі сайту, змінні, тексти в messages.properties,…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/SKILL.md` — **pulsar-ui-rules**: Правила інтерфейсу Pulsar Kids, які власник уже раз виправляв на скриншотах — пояснення поля під «?» біля назви (не сірим текстом під нею), ряди…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/billing-ui.md` — **4ґ. План, оплата, підписка (власник, 2026-11-24, 2026-11-25)**: Картка плану: намальований значок (PlanBadge), назва й стан на одному рядку, під назвою — усі повідомлення про план (тріал, неоплачене поновлення,…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/waiting.md` — **5а. Очікування бекенду: лоадер завжди, але двох видів (власник, 2026-11-25)**: Будь-яка кнопка, після якої людина чекає відповіді сервера, показує, що йде робота, і не дає натиснути щось іще. Не вирішуй це в кожному компоненті…
@@ -351,11 +352,118 @@
 # Pulsar Kids: сайт, гра, документація
 
 
+## 📄 pulsar-kids/.claude/skills/add-language/SKILL.md
+
+---
+name: add-language
+description: Як додати в Pulsar Kids нову мову (зараз uk, en, pl) — повний перелік місць, де потрібні тексти й код, у правильному порядку — гра, сайт, API, листи Brevo, Auth0, Stripe, Caddy, SEO, юридичні документи, голос. Використовувати, коли власник каже «додай мову», «нова мова», «перекласти на <мову>», «запускаємо ринок <країна> іншою мовою», або перед будь-якою зміною списку мов.
+---
+
+### Нова мова в Pulsar Kids
+
+Мова — це тексти **в кожному сервісі**, який бачить батько чи дитина. Пропущене місце не ламає збірку: людина просто отримує текст українською чи англійською. Тому йди за цим списком від початку до кінця. Позначай кожен пункт у плані, а наприкінці запусти перевірки з розділу «Перевірка».
+
+Код мови нижче позначено `xx` (ISO 639-1, наприклад `de`). Мова за замовчуванням: на сайті та в Stripe це англійська, у листах — українська (гілка `else`).
+
+#### 0. Спершу узгодь із власником
+
+- Які аудиторії отримують мову: сайт, кабінет батьків, гра дитини, листи. Можна додати мову не всюди: сайт має власний список мов, гра — власний.
+- Країни, де ця мова пропонується першою (`countries`), і валюта за замовчуванням.
+- Хто перекладає і хто вичитує на слух. Тексти для дитини мають ті самі правила: без «не», спершу називаємо, що дитина обрала (див. `code-guide/content-rules.md`).
+- Голос: який голос Google Cloud TTS (`xx-XX-…`) і чи є для мови голоси ElevenLabs. Генерацію без «так» власника не запускати.
+
+#### 1. Гра і кабінет батьків (`game/`)
+
+| Що | Де |
+|---|---|
+| Двигун мови | нова тека `src/core/language/xx/`: `config.ts` (назва, `short`, прапор, `locale`, `currency`, `countries`), `numbers.ts`, `letters.ts`, `voice.ts` (правила читання), `index.ts` |
+| Реєстр | `LANG_CODES` у `src/core/language/types.ts`, рядок у `LANGUAGES` (`src/core/language/index.ts`) |
+| Тексти інтерфейсу | `src/locales/app/xx/`: `common.json`, `billing.json`, `parent.json`, `themes.json`, `world.json`, `games/<subject>.json`; злиття відбувається в `core/translator/app.ts`. Тест `tests/i18n.test.ts` показує пропущені ключі, плейсхолдери й форми множини |
+| SEO гри | `src/locales/seo/xx.json` |
+| Слова самих ігор | `games/*/grammar/xx.ts`, `games/*/talk.ts` (рід дитини, див. пам'ять про рід), `games/shared/talk.ts`, `games/language/config.ts` і `tasks.ts`, `games/history/boards.ts`, `core/child/world/planetWorlds.ts`, `geography/content/mapLooks.ts`. Шукай за `'uk', 'en', 'pl'` та `lang === '…'` |
+| Друковані аркуші | `src/core/printables/data.ts` |
+| Скрипти контенту | `game/scripts/catalog.mjs` (`LANGS`), `talk.mjs`, `facts.mjs`, `arithmetic.mjs`, `balance.mjs`; потім запусти `(cd game && npm run catalog)`. `packages/catalog` генерується, руками його не правлять (`CATALOG_LANGS`) |
+| Адмінка | лишається українською, але `pages/admin/NoticesPage.tsx` і `mailKinds.ts` перелічують мови листів і оголошень |
+| Клієнт API | тип `Lang` у `src/core/account/api/client.ts` |
+
+#### 2. Публічний сайт (`website/`)
+
+- `src/languages.ts`: `SITE_LANGS` і рядок у `LANGUAGES` (`name`, `short`, `ogLocale`).
+- Словник `src/locales/xx.json`, `src/locales/pages/xx.json`, `src/locales/seo/xx.json`.
+- Юридичні сторінки: `src/legal/xx/`. Тексти погоджує власник; дату зміни записують у `LEGAL_UPDATED`.
+- Генератори збірки: `build/games.ts`, `build/extras.ts`, `src/scripts/faq.ts`. hreflang і sitemap (`build/pages.ts`, `build/seo.ts`) беруть мови з `SITE_LANGS` самі.
+- `tests/printables.test.ts`.
+
+#### 3. Адреси й переадресації (`scripts/aws/Caddyfile`)
+
+- Перехід із `/` за cookie `pk_lang` і за `Accept-Language` (`@chooseXx`, `@browserXx`).
+- Кожен `path_regexp` вигляду `^/((uk|pl)/)?…` треба доповнити: `(uk|pl|xx)`.
+- `header /xx/ Link …index.md`.
+- Зміни в Caddy набирають чинності після деплою, який запускає власник.
+
+#### 4. API (`api/`)
+
+- Константа в `model/Lang.java` (код, голос Google, локалі). Більше ніде немає списку, який треба доповнювати.
+- `src/main/resources/messages_xx.properties`: усі ключі з `messages.properties`, разом із `mail.*`. Тест `MessagesTest` знаходить пропуски.
+- `core/Plural.java`: правило множини мови (`case XX ->`).
+- `core/Tts.java` / `Lang`: хмарний голос.
+- `facts.tsv`, `talk.tsv`: колонка мови.
+- Портал оплати Stripe: `SubscriptionService.portal…`, `.setLocale(...)` біля рядка `Locale.PL`. Додай гілку, бо інакше буде англійська.
+- Країна → мова: `core/GeoIp` + `offeredLang` (гра) і `Lang.of(locale)`.
+- `ApiTest` і всі `*.feature`, які перелічують мови.
+
+#### 5. Листи (Brevo)
+
+Усі листи йдуть через Brevo, один шаблон містить усі мови (`skill mail-templates`, `docs/architecture/emails.md`).
+
+- `pulsar-kids-mail-templates/email-templates/templates.json`: у кожного листа є `subject.xx`.
+- HTML кожною мовою: `pulsar-kids-mail-templates/email-templates/xx/<name>.html` (нова тека мови; `LANGS` і `byLanguage` у `scripts/brevo-templates.mjs` — нова гілка `{% elif … == "xx" %}`, потім `--build` для `brevo/`). Генератори: `scripts/service-templates.mjs`, `scripts/engagement-templates.mjs`, `scripts/mail-tasks.mjs`, `scripts/mail-layout.mjs` (підвал, «Налаштувати листи»). Приклади даних для перегляду лежать у `email-templates/mocks/`.
+- `scripts/brevo-templates.mjs`: `LANGS`. Порядок має значення: гілки `{% if params.LANG == "xx" %}` / `{% elif … %}` пишуться в цьому порядку, а **`else` — завжди українська**.
+- `core/MailTemplates.java` (`OTHERWISE`) розбирає ці гілки для адмінки. Нова мова з'являється там сама, якщо шаблон має гілку.
+- Атрибут контакту `MAIL_LANG` у Brevo — текстовий, нового значення не потребує. Але сценарії (`scripts/brevo-workflow.mjs`) нічого не знають про мову, бо мова живе в шаблоні.
+- Після змін: `node scripts/brevo-templates.mjs` (сухий прогін), потім `--apply`. Старі шаблони видаляються тільки за «так» власника.
+
+#### 6. Auth0 (вхід, листи Auth0)
+
+- `scripts/auth0/emails/words.json`: слова листів підтвердження, скидання пароля й одноразового коду для `xx`; `emails/build.mjs` (список мов).
+- `scripts/auth0/login-look.sh`: тексти сторінки входу (`text xx …`); `login-page.liquid`.
+- `scripts/auth0/actions/remember-lang.js`: список мов, які запам'ятовуються в `user_metadata.lang`.
+- Мову тенанта Auth0 треба ввімкнути в Tenant Settings → Languages. Завжди передавай `--tenant` для Pulsar Kids: CLI за замовчуванням дивиться в TinyKits.
+- Запуск: `./scripts/auth0/emails.sh` і `login-look.sh` (оновлюють на місці).
+
+#### 7. Stripe (лише пісочниця → `stripe-promote.mjs`, skill `stripe-changes`)
+
+- Метадані продуктів: `name_xx`, `tagline_xx`, `feature_<n>_xx`, `badge_xx`. Джерело — `scripts/stripe-four-plans.mjs` / `stripe-setup.mjs`.
+- Ціни: якщо в країні мови своя валюта, потрібна ціна з `countries` і `langs`.
+- Мова Checkout і порталу — див. пункт 4. Рахунки Stripe шле сам, мовою клієнта (`preferred_locales`).
+- У продакшн переносити тільки після сухого прогону й «так» власника.
+
+#### 8. Решта
+
+- `packages/i18n` нічого не знає про мови. Зміни не потрібні, але `check.ts` перевіряє форми множини мови (`Intl.PluralRules`).
+- Аналітика (GA4): мова передається як параметр; нового налаштування немає.
+- Маркетинг (реклама, допис, ролики) — окремий репозиторій `wonderkids-marketing-handoff`, skill `pulsar-video-languages`.
+- Документи: `code-guide/languages-and-texts.md`, `voice.md`, `public-site.md`, `seo.md`, `emails.md`, рядок «Three languages» у `CLAUDE.md`.
+
+#### Перевірка
+
+```bash
+npm test                         # i18n.test.ts, printables, catalog, mail-templates
+npm run build                    # типи: LangCode / SiteLang з новим кодом
+(cd game && npm run catalog) && npm run check:content
+(cd api && mvn -o test)          # MessagesTest, ApiTest, специфікації листів
+node --test scripts/brevo-templates.test.mjs
+grep -rn "'uk', 'en', 'pl'\|(uk|pl)" --include=*.ts --include=*.mjs --include=Caddyfile .   # що ще перелічує мови
+```
+
+Потім передай власнику: що задеплоїти (сайт, гра, API, Caddy), що запустити (Brevo `--apply`, Auth0 скрипти, `stripe-promote.mjs`) і які тексти він має вичитати.
+
+
 ## 📄 pulsar-kids/.claude/skills/architecture-docs/SKILL.md
 
 ---
 name: architecture-docs
-description: Як у Pulsar Kids пишуться архітектурні документи — документ технічного рішення (docs/architecture/тема.md, роль ADR), RFC великої зміни (docs/rfc/), діаграми C4 у Mermaid і опис зміни інфраструктури (infra/, сервер AWS). Чернетка → approve власника → лише потім код. Використовувати, коли треба спроєктувати нову підсистему, сервіс, схему даних, API, інфраструктуру, порівняти підходи чи технології, записати рішення або власник просить «опиши архітектуру», «напиши RFC», «зроби діаграму», «як краще зробити X технічно». Також — ПІСЛЯ будь-якої технічної чи архітектурної зміни (код, схема, API, інфраструктура, DNS, пошта, зовнішній сервіс чи акаунт, ручне налаштування, файли бренду): вона вноситься у відповідні документи docs/ і скіли в тому ж завданні. Також — коли треба додати, змінити чи прибрати лист родинам або його шаблон у Resend (pulsar-kids-mail-templates/resend/, п'ятничний звіт, листи залучення), або лист не йде з «Template not found».
+description: Як у Pulsar Kids пишуться архітектурні документи — документ технічного рішення (docs/architecture/тема.md, роль ADR), RFC великої зміни (docs/rfc/), діаграми C4 у Mermaid і опис зміни інфраструктури (infra/, сервер AWS). Чернетка → approve власника → лише потім код. Використовувати, коли треба спроєктувати нову підсистему, сервіс, схему даних, API, інфраструктуру, порівняти підходи чи технології, записати рішення або власник просить «опиши архітектуру», «напиши RFC», «зроби діаграму», «як краще зробити X технічно». Також — ПІСЛЯ будь-якої технічної чи архітектурної зміни (код, схема, API, інфраструктура, DNS, пошта, зовнішній сервіс чи акаунт, ручне налаштування, файли бренду): вона вноситься у відповідні документи docs/ і скіли в тому ж завданні. Також — коли треба додати, змінити чи прибрати лист родинам або його шаблон у Brevo (pulsar-kids-mail-templates/email-templates/, п'ятничний звіт, листи залучення), або лист не йде з «Template not found».
 ---
 
 ### Архітектурні документи Pulsar Kids
@@ -379,7 +487,7 @@ description: Як у Pulsar Kids пишуться архітектурні до�
 
 #### Кожна технічна зміна — у документах і скілах, у тому ж завданні
 
-**Будь-яка технічна чи архітектурна зміна проєкту** — код, схема бази, API, інфраструктура, DNS, пошта, зовнішній сервіс чи акаунт (Google, Resend, Auth0, Stripe, AWS…), ключ середовища, ручний крок налаштування, логотип чи інший файл бренду, шаблон листа — **вноситься у відповідні документи та скіли в тому ж завданні**, не «потім». Завдання не завершене, доки цього не зроблено.
+**Будь-яка технічна чи архітектурна зміна проєкту** — код, схема бази, API, інфраструктура, DNS, пошта, зовнішній сервіс чи акаунт (Google, Brevo, Auth0, Stripe, AWS…), ключ середовища, ручний крок налаштування, логотип чи інший файл бренду, шаблон листа — **вноситься у відповідні документи та скіли в тому ж завданні**, не «потім». Завдання не завершене, доки цього не зроблено.
 
 1. **Знайди, де це вже описано**: `docs/architecture/README.md` (карта документів), Grep по `docs/` (зокрема `docs/architecture/code-guide/`) і `.claude/skills/`. Оновлюй наявний розділ; новий документ — лише коли теми ще немає (і рядок у `README.md`).
 2. **Документ** (`docs/architecture/<тема>.md`, `infrastructure.md`, `environment.md`, `docs/test-cases/…`) — як є зараз: що зроблено, де лежить (шляхи до коду й файлів), хто власник акаунта, що робить власник руками, що свідомо не зроблено й чому (з умовами, коли повернутись).
@@ -405,28 +513,28 @@ description: Як у Pulsar Kids пишуться архітектурні до�
 - **Перевірка.** Якщо рішення змінює поведінку — до коду пишеться `.feature` (`docs/specs/README.md`); правило форми коду — у `ArchitectureTest`.
 - **Інфраструктура** описується Terraform-ом у `infra/`; `terraform apply` запускає лише власник (`infrastructure.md`).
 
-#### Шаблони листів (Resend)
+#### Шаблони листів (Brevo)
 
-Повний опис — `docs/architecture/emails.md`, «Шаблони в Resend». **Джерело — `pulsar-kids-mail-templates/resend/`** (`templates.json` — назва, теми, змінні; `<назва>.<мова>.html`), у Resend — копія, за якою йдуть листи. Не плутай із `templates/` цього скіла (шаблони документів).
+З 2026-12-07 усю пошту шле Brevo, Resend вимкнено. Повний опис — `docs/architecture/emails.md`, «З 2026-12-07 усю пошту шле Brevo». **Джерело — `pulsar-kids-mail-templates/email-templates/`** (`templates.json` — назва, теми, змінні; `<мова>/<назва>.html` — джерела; `brevo/` — автогенерована, кожен лист рівно таким, яким іде в Brevo), у Brevo — копія, за якою йдуть листи: **один шаблон на лист, три мови всередині**, назва — назва листа (`mail/model/MailTemplate`). Лист сервера (`withdrawal`, `locked-games`, `inactive`, `notice`) обирає мову за `params.LANG`, змінні `{{ params.X | safe }}`; лист сценарію Brevo (`demo-started`, `digest`, `plan-welcome`, `engagement-day-<день>`) читає все з контакту (`DEMO_X`, `WEEK_X`, `PLAN_X`, `E<день>_X`) і мову з `MAIL_LANG`; день залучення тримає ще листи «грали» і «ще не грали» (за `PLAYED`). Сценарії (ланцюжок «Залучення · день 0/1/3/7/14» — етап родини в полі контакту `ENGAGEMENT_LETTER_STATUS`; «Лист демо», «Звіт тижня», «Новий план») будує `scripts/brevo-workflow.mjs`; деплой («Шаблони листів») сам оновлює ті, у яких змінились кроки, паузи чи копії листів (Brevo копіює шаблон у сценарій), а що вміє лише редактор Brevo — показує помаранчевим «✋ Зробіть руками». Не плутай із `templates/` цього скіла (шаблони документів).
 
-**Змінити лист.** Правиш HTML у всіх трьох мовах (uk, en, pl) і, якщо треба, тему чи змінні в `templates.json`. У дашборді Resend не правимо: наступне перенесення це перезапише. Слова, які підставляє API (текст дня, назви, кнопка), — у `messages*.properties` (`mail.*`), їх несе деплой API.
+**Змінити лист.** Правиш HTML у всіх трьох мовах (uk, en, pl) і, якщо треба, тему чи змінні в `templates.json`. У редакторі Brevo не правимо: наступне перенесення це перезапише. Слова, які підставляє API (текст дня, назви, кнопка), — у `messages*.properties` (`mail.*`), їх несе деплой API.
 
 **Новий лист.**
 1. Чи не вміє цього Stripe, Auth0 або інший сервіс (правило вище). Новий лист — функція: спершу `.feature` і approve.
 2. Запис у `templates.json` + три HTML: таблиця в один стовпець, стилі лише в рядку, без картинок; рядок з адресою компанії внизу; у розсилок — посилання `{{{MANAGE_URL}}}`.
-3. API: `MailSender.sendTemplate` з `<назва>-` + мова; `MailHtml.escape` для тексту в змінних; змінна — до 2000 символів; для розсилок — заголовки відписки й перемикач батьків (`MailKind`, `MailOutbox.stillWanted`).
-4. Змінні: `{{{НАЗВА}}}`, великими літерами; зарезервовані Resend — `FIRST_NAME`, `LAST_NAME`, `EMAIL`, `RESEND_UNSUBSCRIBE_URL`, `contact`, `this`. API заповнює кожну завжди.
+3. API: назва — нове значення `MailTemplate` (тест `scripts/brevo-templates.test.mjs` звіряє їх із `templates.json`). Лист сервера — `MailSender.sendTemplate(kind, to, MailTemplate.X.getBrevoName(), змінні + LANG, …)`; лист сценарію Brevo — префікс і список у `MailTemplate`, запис в `AUTOMATED` скрипта шаблонів, сценарій у `WORKFLOWS` `scripts/brevo-workflow.mjs`, і `BrevoLetters.hand(...)`. `MailHtml.escape` для тексту в змінних; змінна — до 2000 символів; для розсилок — заголовки відписки й перемикач батьків (`MailKind`, `MailOutbox.stillWanted`).
+4. Змінні в джерелі: `{{{НАЗВА}}}`, великими літерами (скрипт робить з них `{{ params.НАЗВА | safe }}`); адресу передаємо як `USER_EMAIL`. API заповнює кожну завжди. Нова змінна листа залучення — ще й атрибут контакту: `EngagementService.forBrevo` пише його сам (`attributeOf`), а `scripts/brevo-templates.mjs` (`attributeOf`) називає так само.
 5. Рядок про лист — в `emails.md`.
 
-**Прибрати лист.** Спершу код і джерело; сам шаблон у Resend видаляє власник (скрипт нічого не видаляє, лише показує зайвий).
+**Прибрати лист.** Спершу код і джерело; шаблони, яких жоден лист не вживає, показує `node scripts/brevo-templates.mjs --prune`, видаляє `--prune --apply` — лише з «так» власника на цей список.
 
 **Перевірити й перенести.**
-- `node --test scripts/resend-templates.test.mjs` — три мови, змінні, назви з API.
-- `node scripts/resend-templates.mjs` — що відрізняється (нічого не міняє); `--only digest,engagement` — лише ці.
-- Переносить власник: `scripts/deploy.sh` → «Шаблони листів» (`deploy.sh prod templates`), лише prod і після коду. `--apply` сам запускай лише після його «так» на показані зміни: листи одразу йдуть родинам.
-- Ключ — `RESEND_ADMIN_KEY` у `WonderKids/.secrets/resend.env`: кладе власник; не читай, не друкуй, не клади в `api.env` (той їде на сервер, його ключ лише надсилає).
+- `node --test scripts/brevo-templates.test.mjs` — три мови, змінні, назви з API, вигляд у Brevo.
+- `node scripts/brevo-templates.mjs` — що відрізняється (нічого не міняє); `--only digest,demo-started` — лише ці.
+- Переносить власник: `scripts/deploy.sh` → «Шаблони листів» (`deploy.sh prod templates`), лише prod і після коду; крок сам оновлює сценарії Brevo зі застарілими копіями й видаляє непотрібні шаблони (з API в деплої), без запитань — вибір у меню і є згода. Поза деплоєм `--apply` сам запускай лише після його «так» на показані зміни: листи одразу йдуть родинам.
+- Ключ — `BREVO_API_KEY` у `WonderKids/.secrets/brevo.env`: не друкуй.
 
-**`404: Template not found`** в адмінці — шаблону немає в Resend або його не опубліковано: перенести, тоді «Переслати». У Terraform шаблонів не тримаємо: у провайдерів немає такого ресурсу.
+**`mail_no_template: …`** у журналі — шаблону немає в Brevo або його вимкнено: перенести, тоді «Переслати». У Terraform шаблонів не тримаємо: у провайдерів немає такого ресурсу.
 
 #### Чого не робити
 
@@ -460,7 +568,7 @@ C4Context
   System_Ext(auth0, "Auth0", "вхід батьків")
   System_Ext(stripe, "Stripe", "оплата")
   System_Ext(google, "Google TTS / Speech", "голос")
-  System_Ext(resend, "Resend", "листи")
+  System_Ext(brevo, "Brevo", "листи")
   Rel(child, pulsar, "грає")
   Rel(parent, pulsar, "керує")
   Rel(pulsar, auth0, "перевіряє вхід")
@@ -2026,40 +2134,44 @@ description: Як Pulsar Kids (WonderKids) опрацьовує нові док�
 
 ---
 name: mail-templates
-description: Як у Pulsar Kids створити чи змінити шаблон листа в Resend — HTML трьома мовами в стилі сайту, змінні, тексти в messages*.properties, приклади даних для перегляду в адмінці («Пошта» → «Шаблони»), тести й перенесення в Resend. Використовувати, коли просять «новий лист», «новий шаблон листа», «змінити вигляд листа», «додати змінну в лист», «приклад даних для шаблону», «чому шаблон в адмінці без даних», або перед будь-якою зміною pulsar-kids-mail-templates/resend/.
+description: Як у Pulsar Kids створити чи змінити шаблон листа в Brevo (раніше Resend) — HTML трьома мовами в стилі сайту, змінні, тексти в messages*.properties, приклади даних для перегляду в адмінці («Пошта» → «Шаблони»), тести й перенесення в Resend. Використовувати, коли просять «новий лист», «новий шаблон листа», «змінити вигляд листа», «додати змінну в лист», «приклад даних для шаблону», «чому шаблон в адмінці без даних», або перед будь-якою зміною pulsar-kids-mail-templates/email-templates/.
 ---
 
-### Шаблон листа: від ідеї до Resend і перегляду в адмінці
+### Шаблон листа: від ідеї до Brevo і перегляду в адмінці
+
+З 2026-12-07 листи шле Brevo (`docs/architecture/emails.md`, «З 2026-12-07 усю пошту шле Brevo»); тека джерела — `pulsar-kids-mail-templates/email-templates/` (до 2026-12-08 — `resend/`): `uk/`, `en/`, `pl/` — джерела кожною мовою, `templates.json`, `mocks/`, а **`brevo/` — автогенерована** (`node scripts/brevo-templates.mjs --build`; кожен лист рівно таким, яким іде в Brevo, — руками не правити); синтаксис джерела `{{{X}}}`. **У Brevo один шаблон на лист, три мови всередині** (`scripts/brevo-templates.mjs`): лист сервера (`withdrawal`, `locked-games`, `inactive`, `notice`, `answer`, `site-letter`) обирає мову за `params.LANG`, а `{{{X}}}` стає `{{ params.X | safe }}`; лист сценарію Brevo (`demo-started`, `digest`, `plan-welcome`, `engagement-day-…`) читає все з атрибутів контакту (`DEMO_X`, `WEEK_X`, `PLAN_X`, `E<день>_X`; їх пише `mail/service/BrevoLetters` чи `EngagementService.forBrevo`), мову — з `contact.MAIL_LANG`.
 
 Шляхи — від `pulsar-kids/`. Як усе влаштовано — `docs/architecture/mail-templates.md`; черга, відписка, домен — `docs/architecture/emails.md`. Лист, який уміє надіслати сервіс, яким ми користуємося (оплата — Stripe, вхід — Auth0), шаблоном у нас не робиться.
 
 #### 1. Вирішити, що буде змінною
 
-- Назва шаблону — латиницею через дефіс, **без цифр** (`engagement-day-one-new`, не `engagement-1`): тест шукає назви в Java за `[a-z]+-`. Псевдонім у Resend — `<назва>-<мова>`.
+- Назва шаблону — латиницею через дефіс, **без цифр** (`engagement-day-one-new`, не `engagement-1`). Назва в Brevo — сама назва листа, без мови; її знає `mail/model/MailTemplate` (тест звіряє з `templates.json`).
+- Лист сервера чи лист сценарію Brevo? Лист у відповідь на дію, який має піти одразу з нашими даними (квитанція відмови, попередження) — сервер. Лист, час і долю якого власник хоче бачити й міняти в Brevo (демо, звіт, план, залучення) — сценарій: префікс атрибутів і список у `MailTemplate`, запис в `AUTOMATED` (`scripts/brevo-templates.mjs`) і сценарій у `WORKFLOWS` (`scripts/brevo-workflow.mjs`).
 - Змінна — те, що різниться від родини до родини або залежить від плану, дня, акції: імена, числа, код, дата, адреси, пропозиція. Слова змінної пишуться в `api/src/main/resources/messages{,_uk,_pl}.properties` (ключ у `MailText`), не в Java.
 - Слова, що однакові для всіх, — прямо в HTML шаблону, своїми для кожної мови.
 - Число в тексті — форми на кожне число: ключі `<ключ>.one|few|many` і `MailText(…, true)` (`core/Plural`). «Днів: 7» замість форми не пиши.
-- Resend не вміє умов: якщо частини листа може не бути, зроби змінну, що буває порожньою (`YEAR_LOWEST` поза ЄС), або окремий шаблон (`-played` / `-new`).
+- Не покладайся на умови в шаблоні (`{% if %}` ставить лише скрипт — мова, `PLAYED` дня залучення): якщо частини листа може не бути, зроби змінну, що буває порожньою (`YEAR_LOWEST` поза ЄС, `TRIAL` у `plan-welcome`), або окреме джерело (`-played` / `-new`).
 - Змінна до 2000 символів (`Mail.MAX_VARIABLE`).
 
 #### 2. HTML трьома мовами
 
-- `pulsar-kids-mail-templates/resend/<назва>.uk.html`, `.en.html`, `.pl.html` пишуть скрипти: `scripts/engagement-templates.mjs` (програма залучення) і `scripts/service-templates.mjs` (решта). Вигляд спільний — `scripts/mail-layout.mjs`; HTML руками не правити. Таблиці й inline-стилі, 600 px, `@media (max-width: 480px)`, кнопка з VML для Outlook. Без SVG, без скриптів, без шрифтів із Google.
+- `pulsar-kids-mail-templates/email-templates/uk/<назва>.html`, `en/<назва>.html`, `pl/<назва>.html` пишуть скрипти (після них — `node scripts/brevo-templates.mjs --build`, щоб оновити `brevo/`): `scripts/engagement-templates.mjs` (програма залучення) і `scripts/service-templates.mjs` (решта). Вигляд спільний — `scripts/mail-layout.mjs`; HTML руками не правити. Таблиці й inline-стилі, 600 px, `@media (max-width: 480px)`, кнопка з VML для Outlook. Без SVG, без скриптів, без шрифтів із Google.
 - Вигляд (власник, 2026-12-01, SPEC_Email_Funnel v2): темно-фіолетова шапка `#1e0a45 → #4c1d95` (під градієнтом суцільний `#2E1065`) зі знаком `logo-spin.gif` і «Pulsar» білим, «Kids» жовтим; одна думка; тези — картками з іконкою й жирним заголовком (`point`); акцент — картка з фіолетовою рамкою зліва (`card`), пропозиція з кодом — `period`; кнопка в усіх листах одна — золота «пігулка» пейволу (`button`), картка плану — фіолетове небо бренду з градієнтом і рівною рамкою (`payCard`, `payLine`, кольори `PAY`; власник, 2026-12-02); на телефоні кнопки на всю ширину, довгий напис ділиться на два цілі рядки (нерозривні пробіли), без самотньої стрілки; підпис «Команда Pulsar Kids» (без імен людей).
 - Кілька картинок — `gallery`: усе, що ховає картку, питає `:checked`, бо Gmail і Outlook радіокнопки викидають і мають показати всі.
 - Знижка для Польщі та ЄС — сума без відсотка й одразу під нею «Найнижча ціна за 30 днів до знижки»; для решти — відсоток і сума. Завжди «далі звичайна ціна».
 - Питання в листі — посилання-кнопки на сторінку, де відповідь надсилають (`MailAnswerPage`); форм у листі немає, сам клік нічого не записує (сканери пошти відкривають посилання).
 - Картинка — лише PNG чи JPEG з `https://pulsarkids.com/brand/mail/` (шапка — `logo-spin.gif`, `node scripts/brand-icons.mjs`; іконки — `node scripts/mail-icons.mjs`; завдання гри — `tasks/`, `node scripts/mail-tasks.mjs`); GIF — лише знак у шапці, перший кадр повний.
-- Підвал: чому прийшов лист + `{{{MANAGE_URL}}}` «Керувати листами або відписатися» (для розсилок), адреса компанії й `hello@pulsarkids.com`.
+- **Шаблон сценарію Brevo** (`demo-started`, `digest`, `plan-welcome`, `engagement-day-…`): сценарій шле власну копію шаблону — після `brevo-templates.mjs --apply` ще `node scripts/brevo-workflow.mjs --only "<сценарій>" --apply`, інакше родини отримають стару версію (`emails.md`).
+- Підвал: чому прийшов лист + `{{{MANAGE_URL}}}` «Керувати листами або відписатися» — **у кожному листі родині** (і в службових: `manage(w.account, w.manage)`; без нього лише `withdrawal`, особиста відповідь `answer` і лист власнику `site-letter`), адреса компанії й `hello@pulsarkids.com`. Жодного листа з HTML у Java-коді: новий лист — новий шаблон.
 - Правила бренду: без тиску, страху й вигаданих доказів, без «безліміт», «необмежено», «безкоштовно назавжди»; ціну числом — лише з продукту (скіл `pulsar-sales-funnel`).
 
 #### 3. Зареєструвати шаблон
 
-`pulsar-kids-mail-templates/resend/templates.json` — новий об'єкт: `name`, `about` (англійською: що за лист і хто його шле), `subject` трьома мовами, `variables` — точний список змінних HTML.
+`pulsar-kids-mail-templates/email-templates/templates.json` — новий об'єкт: `name`, `about` (англійською: що за лист і хто його шле), `subject` трьома мовами, `variables` — точний список змінних HTML.
 
 #### 4. Приклади даних для адмінки
 
-`pulsar-kids-mail-templates/resend/mocks/<назва>.json` — без нього тест не пройде:
+`pulsar-kids-mail-templates/email-templates/mocks/<назва>.json` — без нього тест не пройде:
 
 ```json
 {
@@ -2079,16 +2191,16 @@ description: Як у Pulsar Kids створити чи змінити шабло
 
 #### 5. API
 
-- Лист шле служба модуля `mail/` через `MailSender.sendTemplate(kind, to, "<назва>-" + lang.wire(), variables, subject, text, …)`; назва — рядковим літералом у `mail/service/` (тест шукає її там). Новий вид листа — константа `MailKind` і рядок у `game/src/pages/admin/mailKinds.ts` (`MAIL_KIND`), тип шаблону — рядок у `TEMPLATE_KIND`.
+- Лист сервера: `MailSender.sendTemplate(kind, to, MailTemplate.X.getBrevoName(), variables + MailTemplate.LANG → lang.wire(), subject, text, …)` (через чергу — `MailOutbox.Letter.ofTemplate(…, MailTemplate.X, …)`, `LANG` додає вона). Лист сценарію Brevo: `BrevoLetters.hand(new BrevoLetters.Letter(kind, MailTemplate.X, to, variables, subject, text))` — слова в контакт, контакт у список сценарію. Новий вид листа — константа `MailKind` і рядок у `game/src/pages/admin/mailKinds.ts` (`MAIL_KIND`), тип шаблону — рядок у `TEMPLATE_KIND`.
 - Передавай рівно ті змінні, що в `templates.json`; слова — через `MailHtml.escape`, адреси — як є.
 - Нова поведінка — спершу сценарій у `docs/specs/features/` (spec-first), потім код і кроки `@api`.
 
 #### 6. Перевірити
 
 ```bash
-node --test scripts/resend-templates.test.mjs        # три мови, змінні = templates.json, назви з Java
+node --test scripts/brevo-templates.test.mjs  # три мови, змінні = templates.json, назви = MailTemplate, вигляд у Brevo
 (cd game && node --test tests/mail-preview.test.ts)  # приклади заповнюють кожну змінну
-node scripts/resend-templates.mjs                     # що зміниться в Resend (нічого не змінює)
+node scripts/brevo-templates.mjs                      # що зміниться в Brevo (нічого не змінює)
 (cd api && mvn test -Dtest=MessagesTest)              # тексти є всіма мовами
 ```
 
@@ -2096,7 +2208,7 @@ node scripts/resend-templates.mjs                     # що зміниться 
 
 #### 7. Перенести
 
-Лише коли власник просить деплой, і в такому порядку: сайт (якщо є нові іконки) → `scripts/deploy.sh` «Шаблони листів» (`deploy.sh prod templates`) → API. API, що кличе шаблон, якого ще немає в Resend, отримає відмову. Старі шаблони скрипт не видаляє — лише з окремого «так» власника на точний список.
+Лише коли власник просить деплой, і в такому порядку: сайт (якщо є нові іконки) → API → `scripts/deploy.sh` «Шаблони листів» (`deploy.sh prod templates`, іде після коду): переносить змінені шаблони, сам зберігає знову сценарії зі застарілими копіями (`brevo-workflow.mjs --stale --apply`) і, коли в деплої йде API, видаляє шаблони, яких жоден лист не називає (`--prune --apply`). Згода власника — один Enter під планом деплою; після нього більше нічого не питається. Поза деплоєм `--apply`/`--prune --apply` сам не запускай без «так» власника.
 
 #### 8. Документація
 

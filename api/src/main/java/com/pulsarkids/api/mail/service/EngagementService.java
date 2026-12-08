@@ -18,19 +18,15 @@ import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.core.MailLinks;
-import com.pulsarkids.api.mail.data.MailEntry;
-import com.pulsarkids.api.mail.data.MailEntryRepository;
-import com.pulsarkids.api.mail.model.EngagementAction;
+import com.pulsarkids.api.mail.model.BrevoAttribute;
+import com.pulsarkids.api.mail.model.EngagementStatus;
+import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.mail.model.EngagementBlock;
 import com.pulsarkids.api.mail.model.EngagementStep;
 import com.pulsarkids.api.mail.model.MailAnswer;
-import com.pulsarkids.api.mail.model.MailDirection;
-import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.mail.model.MailText;
-import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingPeriod;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.Messages;
@@ -45,8 +41,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -54,9 +48,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The engagement programme (docs/specs/features/engagement-letters.feature): five letters to a family on the free
- * plan, each in two wordings: for a family that plays and for one that has not begun. When and to whom — `mail/core/Engagement`; what went — the journal (`wk_mail_log`); the switch for everyone — the
- * row `engagement` of `wk_settings`; plans, numbers and personal codes — `core/EngagementPerks`. Resend sends each letter
- * from its template, at once.
+ * plan, each in two wordings: for a family that plays and for one that has not begun. Brevo times and sends them: a
+ * chain of automations «Залучення · день N», one a letter, each started by its own list; `forBrevo` decides who may get
+ * them, writes each letter's words into the contact and puts a family into the list of its next letter. Where a family
+ * is lives only in Brevo (`EngagementStatus`). The server sends none of them itself.
+ * The switch for everyone — the row `engagement` of `wk_settings`; plans, numbers and personal codes — `core/EngagementPerks`.
  */
 @Slf4j
 @Service
@@ -65,21 +61,16 @@ public class EngagementService {
   public static final String SETTING = "engagement";
   private static final String SINCE = "since";
   private static final String DAY = "d MMMM";
-  private static final List<String> KINDS = Arrays.stream(EngagementStep.values()).map((step) -> step.getKind().wire()).toList();
 
   private final ParentRepository parents;
   private final ChildRepository children;
   private final ChildStatsRepository stats;
-  private final MailEntryRepository journal;
-  private final MailSender sender;
   private final Messages messages;
   private final SchemaService schema;
   private final MarketingService settings;
   private final EngagementPerks perks;
-  private final BrevoSync brevo;
+  private final MailSwitches switches;
   private final TransactionTemplate tx;
-  /** Letters that went though the journal could not record them: they are not sent twice. */
-  private final Set<String> unrecorded = ConcurrentHashMap.newKeySet();
 
   /** The programme as the owner set it; off until they switch it on. */
   public Engagement.Programme programme() {
@@ -109,71 +100,23 @@ public class EngagementService {
     return programme;
   }
 
-  static Engagement.Account accountOf(Parent parent) {
+  /** The account as the programme sees it; offers — whether the family wants offers (`MailSwitches`, Brevo). */
+  private Engagement.Account account(Parent parent) {
+    return accountOf(parent, switches.on(parent, MailSwitch.OFFERS));
+  }
+
+  static Engagement.Account accountOf(Parent parent, boolean offers) {
     // A demo is outside the programme; a confirmed demo begins it from the day it was confirmed.
     Instant start = parent.getConfirmedAt() != null && parent.getCreatedAt() != null && parent.getConfirmedAt().isAfter(parent.getCreatedAt()) ? parent.getConfirmedAt() : parent.getCreatedAt();
     return new Engagement.Account(start, parent.getCountry(), Engagement.zoneOf(parent.getTimeZone(), parent.getCountry()),
-        parent.isOfferEmails(), parent.isDisabled() || !parent.isConfirmed(), parent.getOfferConsentAt(), parent.getFunnelStartedAt(), parent.getFunnelStoppedAt());
+        offers, parent.isDisabled() || !parent.isConfirmed(), parent.getOfferConsentAt());
   }
 
-  private List<Engagement.Sent> sentOf(int parentId) {
-    return journal.findByParentIdAndKindInOrderByCreatedAtAsc(parentId, KINDS).stream()
-        .map((entry) -> new Engagement.Sent(EngagementStep.of(entry.getKind()), entry.getCreatedAt(), MailStatus.SENT.wire().equals(entry.getStatus())))
-        .toList();
-  }
-
-  /** The state of an account: why nothing goes, or what is planned. */
-  private record State(Engagement.Account account, EngagementBlock block, List<Engagement.Planned> planned) {}
-
-  private State stateOf(Engagement.Programme programme, Parent parent, Instant now) {
-    Engagement.Account account = accountOf(parent);
-    List<Engagement.Sent> sent = sentOf(parent.getId());
-    List<Engagement.Planned> planned = Engagement.plan(programme, account, sent, now);
-    EngagementBlock block = Engagement.blocked(programme, account);
-    if (block == null && planned.isEmpty()) block = EngagementBlock.DONE;
-    if (block == null && !perks.free(parent.getId())) block = EngagementBlock.PAID_PLAN;
-    if (block == null && Engagement.givenUp(account, sent, planned.get(0).step())) block = EngagementBlock.FAILED;
-    return new State(account, block, block == null ? planned : List.of());
-  }
-
-  /** One pass of the scheduler; answers how many letters went. */
-  public synchronized int pass(Instant now) {
-    Engagement.Programme programme = programme();
-    if (!programme.on()) return 0;
-    int sent = 0;
-    for (Parent parent : tx.execute((status) -> parents.findAll())) {
-      try {
-        // Cheap first: the switches, the moment — the plan is asked of Stripe only for a letter that would go now.
-        Engagement.Account account = accountOf(parent);
-        if (Engagement.blocked(programme, account) != null) continue;
-        List<Engagement.Planned> planned = Engagement.plan(programme, account, sentOf(parent.getId()), now);
-        if (planned.isEmpty() || !Engagement.due(planned.get(0), now, account.zone())) continue;
-        State state = stateOf(programme, parent, now);
-        if (state.block() != null || !Engagement.due(state.planned().get(0), now, state.account().zone())) continue;
-        if (send(parent, state.planned().get(0).step(), now)) sent++;
-      } catch (RuntimeException err) {
-        log.error("[engagement] account {}: {}", parent.getId(), err.getMessage());
-      }
-    }
-    return sent;
-  }
-
-  /** Whether a letter of the programme goes (or went) to the account this evening: the other letters wait for the next one. */
-  public boolean thisEvening(Parent parent, Instant now) {
-    Engagement.Programme programme = programme();
-    if (!programme.on() || Engagement.blocked(programme, accountOf(parent)) != null) return false;
-    ZoneId zone = accountOf(parent).zone();
-    var today = now.atZone(zone).toLocalDate();
-    if (sentOf(parent.getId()).stream().anyMatch((one) -> one.ok() && one.at().atZone(zone).toLocalDate().equals(today))) return true;
-    State state = stateOf(programme, parent, now);
-    return state.block() == null && state.planned().get(0).at().atZone(zone).toLocalDate().equals(today);
-  }
-
-  // ---------------------------------------------------------------------------
+      // ---------------------------------------------------------------------------
   // The letter
   // ---------------------------------------------------------------------------
 
-  /** The variables of the letters' templates; each template takes only its own (`pulsar-kids-mail-templates/resend/templates.json`). */
+  /** The variables of the letters' templates; each template takes only its own (`pulsar-kids-mail-templates/email-templates/templates.json`). */
   private static final String INTRO = "INTRO";
   private static final String PLAN = "PLAN";
   private static final String GAMES = "GAMES";
@@ -193,63 +136,24 @@ public class EngagementService {
   private static final String BUTTON_URL = "BUTTON_URL";
   private static final String PLAY_URL = "PLAY_URL";
   private static final String MANAGE_URL = "MANAGE_URL";
+  /** The subject of a letter, as a contact attribute of Brevo: its template's subject reads it. */
+  public static final String SUBJECT_VAR = "SUBJECT";
   private static final String SPACE = " ";
   private static final int MONTHS = 12;
   /** «about 47 a month»: from this many minor units on, the sum is said without its small change. */
   private static final long ROUND_FROM = 2000;
   private static final long WHOLE = 100;
 
-  /** A letter: its template without the language, its subject, its words and its addresses. */
-  private record Made(String template, String subject, Map<String, String> words, Map<String, String> urls) {
-    /** The letter's text twin, kept in the journal. */
-    String text() {
-      return words.values().stream().filter((word) -> !word.isEmpty()).collect(Collectors.joining("\n\n"));
-    }
-  }
+  /** A letter of one variant: which of the two, its subject, words and addresses. */
+  private record Made(boolean played, String subject, Map<String, String> words, Map<String, String> urls) {}
 
-  /** The template of a step's letter in Resend, without its language (`pulsar-kids-mail-templates/resend/<name>.<lang>.html`). */
-  private static String templateOf(EngagementStep step, boolean played) {
-    return switch (step) {
-      case DAY_0 -> "engagement-day-zero-";
-      case DAY_1 -> played ? ONE_PLAYED : ONE_NEW;
-      case DAY_3 -> played ? THREE_PLAYED : THREE_NEW;
-      case DAY_7 -> played ? SEVEN_PLAYED : SEVEN_NEW;
-      case DAY_14 -> played ? FOURTEEN_PLAYED : FOURTEEN_NEW;
-    };
-  }
-
-  private static final String ONE_PLAYED = "engagement-day-one-played-";
-  private static final String ONE_NEW = "engagement-day-one-new-";
-  private static final String THREE_PLAYED = "engagement-day-three-played-";
-  private static final String THREE_NEW = "engagement-day-three-new-";
-  private static final String SEVEN_PLAYED = "engagement-day-seven-played-";
-  private static final String SEVEN_NEW = "engagement-day-seven-new-";
-  private static final String FOURTEEN_PLAYED = "engagement-day-fourteen-played-";
-  private static final String FOURTEEN_NEW = "engagement-day-fourteen-new-";
-
-  /** The question a letter asks, or null: the families' answers are `MailAnswers`. */
+    /** The question a letter asks, or null: the families' answers are `MailAnswers`. */
   static MailText question(EngagementStep step) {
     return switch (step) {
       case DAY_3 -> MailText.ENGAGEMENT_3_ASK;
       case DAY_14 -> MailText.ENGAGEMENT_14_ASK;
       default -> null;
     };
-  }
-
-  private boolean send(Parent parent, EngagementStep step, Instant now) {
-    String once = parent.getId() + ":" + step + ":" + parent.getFunnelStartedAt();
-    if (unrecorded.contains(once)) return false;
-    Lang lang = Digest.langOf(parent.getLang(), parent.getCountry());
-    Made made = compose(parent, step, lang, now);
-    if (made == null) return false;
-    Map<String, String> variables = new LinkedHashMap<>();
-    made.words().forEach((name, value) -> variables.put(name, MailHtml.escape(value)));
-    variables.putAll(made.urls());
-    variables.put(MANAGE_URL, MailLinks.manage(parent.getId()));
-    sender.sendTemplate(step.getKind(), parent.getEmail(), made.template() + lang.wire(), variables, made.subject(), made.text(),
-        MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), com.pulsarkids.api.mail.model.MailKind.OFFERS)), null);
-    if (sentOf(parent.getId()).stream().noneMatch((one) -> one.ok() && one.step() == step)) unrecorded.add(once);
-    return true;
   }
 
   private String say(MailText text, Lang lang, Object... holes) {
@@ -359,13 +263,11 @@ public class EngagementService {
     for (MailAnswer answer : MailAnswer.of(step)) urls.put(ANSWER_OF + answer.name(), MailLinks.answer(parent.getId(), answer, lang));
   }
 
-  /** Null — the plans, the prices or the codes could not be had now: the next pass tries again. */
-  private Made compose(Parent parent, EngagementStep step, Lang lang, Instant now) {
+    /** The letter of one variant: `played` — the template of a family that plays, told `tasks` done. */
+  private Made compose(Parent parent, EngagementStep step, Lang lang, Instant now, int tasks, boolean played) {
     EngagementPerks.Facts facts = perks.facts(lang, parent.getCountry());
     if (facts == null) return null;
-    ZoneId zone = accountOf(parent).zone();
-    int tasks = tasksOf(parent.getId());
-    boolean played = tasks > 0;
+    ZoneId zone = account(parent).zone();
     Map<String, String> words = new LinkedHashMap<>();
     Map<String, String> urls = new LinkedHashMap<>();
     String subject;
@@ -431,121 +333,122 @@ public class EngagementService {
       words.put(PERSONAL, offer.codes().isEmpty() ? "" : say(MailText.ENGAGEMENT_PERSONAL, lang));
       words.put(NOTE, noteOf(offer, facts, zone, lang));
     }
-    return new Made(templateOf(step, played), subject, words, urls);
+    return new Made(played, subject, words, urls);
   }
 
   // ---------------------------------------------------------------------------
-  // The owner
+  // Brevo runs the programme
   // ---------------------------------------------------------------------------
 
-  private Parent parentOf(int parentId) {
-    schema.ensure();
-    Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
-    if (parent == null) throw new HttpError(ApiError.ACCOUNT_NOT_FOUND);
-    return parent;
-  }
+  /**
+   * What Brevo has of a family's contact: where it is in the letters (`ENGAGEMENT_LETTER_STATUS`, null — not begun) and
+   * the engagement list it is in (null — none).
+   */
+  public record Contact(EngagementStatus status, EngagementStep list, int codeTries) {
+    public static final Contact NONE = new Contact(null, null, 0);
 
-  /** Begins anew, stops, goes on or sends a letter now; a family that refused, must be asked first or pays is never written to. */
-  public synchronized Map<String, Object> act(int parentId, EngagementAction action, EngagementStep step, Instant now) {
-    Parent parent = parentOf(parentId);
-    if (action != EngagementAction.STOP) {
-      Engagement.Account account = accountOf(parent);
-      EngagementBlock block = Engagement.blocked(new Engagement.Programme(true, null), account);
-      if (block == EngagementBlock.STOPPED) block = null;
-      if (block == null && !perks.free(parentId)) block = EngagementBlock.PAID_PLAN;
-      if (block != null) throw new HttpError(ApiError.ENGAGEMENT_BLOCKED);
+    public Contact(EngagementStatus status, EngagementStep list) {
+      this(status, list, 0);
     }
-    switch (action) {
-      case START -> keep(parentId, now, null);
-      case RESUME -> keep(parentId, parent.getFunnelStartedAt(), null);
-      case STOP -> keep(parentId, parent.getFunnelStartedAt(), now);
-      case SEND -> {
-        if (step == null) throw new HttpError(ApiError.INVALID_REQUEST);
-        boolean sent;
-        try {
-          sent = send(parent, step, now);
-        } catch (RuntimeException err) {
-          log.error("[engagement] account {}: {}", parentId, err.getMessage());
-          throw new HttpError(ApiError.MAIL_FAILED);
-        }
-        if (!sent) throw new HttpError(ApiError.MAIL_FAILED);
-      }
+  }
+
+  /**
+   * What the server gives Brevo: `member` — may get the letters; `list` — the engagement list the contact must be in
+   * (null — none: left all of them); `attributes` — the letters' words, and the new status when the server moved it;
+   * `gaveUp` — the letter given up on just now for want of codes (null — none): the journal records it.
+   */
+  public record ForBrevo(boolean member, EngagementStep list, Map<String, Object> attributes, EngagementStep gaveUp) {
+    public ForBrevo(boolean member, EngagementStep list, Map<String, Object> attributes) {
+      this(member, list, attributes, null);
     }
-    return timeline(parentId, now);
   }
 
-  private void keep(int parentId, Instant startedAt, Instant stoppedAt) {
-    tx.executeWithoutResult((status) -> parents.findById(parentId).ifPresent((parent) -> {
-      parent.setFunnelStartedAt(startedAt);
-      parent.setFunnelStoppedAt(stoppedAt);
-      parents.save(parent);
-    }));
+  /** How many more times the personal codes are tried after the first failure (a pass of `BrevoSync` each, 10 min apart). */
+  public static final int CODE_RETRIES = 5;
+
+  /** The variables a step's two templates say differently: they carry the variant in their attribute's name. */
+  private static final Set<String> BY_VARIANT = Set.of(SUBJECT_VAR, INTRO, "YEAR" + URL_OF, "MONTH" + URL_OF);
+
+  /**
+   * The contact attribute of a template's variable (`scripts/brevo-templates.mjs` names them the same way):
+   * `E7_PRICE…`, with `_P` / `_N` for what the played / new letters of a step say differently; `MANAGE_URL` is one for all.
+   */
+  public static String attributeOf(EngagementStep step, Boolean played, String variable) {
+    if (MANAGE_URL.equals(variable)) return MANAGE_URL;
+    String base = "E" + step.name().substring(step.name().indexOf('_') + 1) + "_" + variable;
+    if (played == null || !BY_VARIANT.contains(variable)) return base;
+    return base + (played ? "_P" : "_N");
   }
 
-  /** Every letter of the account, oldest first, what is planned, or why nothing is. */
-  public Map<String, Object> timeline(int parentId, Instant now) {
-    Parent parent = parentOf(parentId);
+  /**
+   * Who belongs in the engagement letters and where (`docs/specs/features/engagement-letters.feature`): Brevo's chain of
+   * automations times and sends them (scripts/brevo-workflow.mjs); the server decides who may get them
+   * (`Engagement.blocked`, the free plan), writes their words into the contact and puts a family into the list of its
+   * next letter when it is in none — a new one into day 0's, one that came back (the programme on again, a plan given
+   * up) into the one after its status. The letters of days 7 and 14 carry personal codes from Stripe: they are made and
+   * written only when one of those letters is next; without them the family is held (`DAY_7_NO_CODE`, an error in the
+   * log) and tried again on the next passes, `CODE_RETRIES` times; then the letter is given up (`DAY_7_CODE_FAILED`, a
+   * failed row in the journal).
+   */
+  public ForBrevo forBrevo(Parent parent, boolean free, Contact contact, Instant now) {
     Engagement.Programme programme = programme();
-    State state = stateOf(programme, parent, now);
-    List<Map<String, Object>> letters = journal.findByParentIdAndDirectionOrderByCreatedAtAsc(parentId, MailDirection.OUT.wire()).stream().map(EngagementService::view).toList();
-    List<Map<String, Object>> codes = perks.lastCodes(parentId).entrySet().stream().map((one) -> Json.map(
-        Fields.PERIOD, one.getKey().wire(), Fields.CODE, one.getValue().code(), MailFields.UNTIL, Json.iso(one.getValue().until()), Fields.ACTIVE, one.getValue().active())).toList();
-    return Json.map(
-        MailFields.PROGRAMME, programme.on(),
-        MailFields.TIME_ZONE, state.account().zone().getId(),
-        MailFields.CONSENT, Json.map(Fields.AT, Json.iso(parent.getOfferConsentAt()), MailFields.BASIS, parent.getOfferConsentBasis(), MailFields.EXISTING, state.account().existing(), MailFields.NEEDED, Engagement.consentNeeded(parent.getCountry())),
-        MailFields.STARTED_AT, Json.iso(parent.getFunnelStartedAt()),
-        MailFields.STOPPED_AT, Json.iso(parent.getFunnelStoppedAt()),
-        MailFields.LETTERS, letters,
-        MailFields.PLANNED, state.planned().stream().map((one) -> Json.map(MailFields.STEP, one.step().wire(), Fields.AT, Json.iso(one.at()))).toList(),
-        MailFields.BLOCK, state.block() == null ? null : state.block().wire(),
-        MailFields.CODES, codes,
-        MailFields.BREVO, brevoOf(parent));
-  }
-
-  /** The order Brevo's states of a letter come in: a letter shows the furthest it got. */
-  private static final List<String> STATES = List.of("requests", "deferred", "delivered", "opened", "clicks");
-
-  /** The family's contact in Brevo for «Листи»; null while Brevo is off. Brevo out of reach is said in `failure`. */
-  private Map<String, Object> brevoOf(Parent parent) {
-    if (!Brevo.on()) return null;
-    BrevoSync.Failure failure = brevo.failureOf(parent.getId());
-    Map<String, Object> out = Json.map(
-        MailFields.CONTACT, brevo.contactPage(parent.getEmail()),
-        MailFields.FAILURE, failure == null ? null : Json.map(MailFields.ERROR, failure.error(), Fields.AT, Json.iso(failure.at())));
-    List<Map<String, Object>> letters = new ArrayList<>();
-    try {
-      Map<String, List<Brevo.Happening>> byLetter = new LinkedHashMap<>();
-      for (Brevo.Happening one : Brevo.history(parent.getEmail())) {
-        byLetter.computeIfAbsent(one.messageId() == null ? one.at() : one.messageId(), (key) -> new ArrayList<>()).add(one);
+    Engagement.Account account = account(parent);
+    Map<String, Object> out = new LinkedHashMap<>();
+    if (!free || Engagement.blocked(programme, account) != null) return new ForBrevo(false, null, out);
+    Lang lang = Digest.langOf(parent.getLang(), parent.getCountry());
+    int tasks = tasksOf(parent.getId());
+    for (EngagementStep step : List.of(EngagementStep.DAY_0, EngagementStep.DAY_1, EngagementStep.DAY_3)) words(out, parent, step, lang, now, tasks);
+    out.put(MANAGE_URL, MailLinks.manage(parent.getId()));
+    EngagementStatus status = contact.status();
+    EngagementStep list = contact.list() != null ? contact.list() : status == null ? EngagementStep.DAY_0 : status.getNext();
+    if (list != EngagementStep.DAY_7 && list != EngagementStep.DAY_14) return new ForBrevo(true, list, out);
+    if (contact.list() == null && status != null && status.gaveUp()) return new ForBrevo(true, null, out);
+    Map<String, Object> offers = new LinkedHashMap<>();
+    boolean made = words(offers, parent, EngagementStep.DAY_7, lang, now, tasks) && words(offers, parent, EngagementStep.DAY_14, lang, now, tasks);
+    if (made) out.putAll(offers);
+    if (contact.list() != null) return new ForBrevo(true, list, out);
+    if (!made) {
+      int tries = status == EngagementStatus.noCode(list) ? contact.codeTries() + 1 : 1;
+      out.put(BrevoAttribute.ENGAGEMENT_CODE_TRIES.name(), tries);
+      if (tries > CODE_RETRIES) {
+        log.error("[engagement] account {}: no personal codes for the letter of {} after {} tries — the letter is given up", parent.getId(), list.wire(), tries);
+        out.put(BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name(), EngagementStatus.failed(list).wire());
+        return new ForBrevo(true, null, out, list);
       }
-      for (List<Brevo.Happening> one : byLetter.values()) {
-        Brevo.Happening first = one.get(one.size() - 1);
-        Brevo.Happening furthest = one.stream().filter((h) -> !STATES.contains(h.event())).findFirst()
-            .orElse(one.stream().max(java.util.Comparator.comparingInt((h) -> STATES.indexOf(h.event()))).orElse(first));
-        letters.add(Json.map(MailFields.SUBJECT, first.subject(), Fields.AT, first.at(), MailFields.STATE, furthest.event(), MailFields.ERROR, furthest.reason()));
-      }
-    } catch (RuntimeException err) {
-      out.put(MailFields.FAILURE, Json.map(MailFields.ERROR, err.getMessage(), Fields.AT, Json.iso(Instant.now())));
+      // The error is logged once, when the family gets held; the retries after it only note themselves.
+      if (tries == 1) log.error("[engagement] account {}: no personal codes for the letter of {} — it waits, {} more tries", parent.getId(), list.wire(), CODE_RETRIES);
+      else log.info("[engagement] account {}: still no personal codes for the letter of {} (try {})", parent.getId(), list.wire(), tries);
+      out.put(BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name(), EngagementStatus.noCode(list).wire());
+      return new ForBrevo(true, null, out);
     }
-    out.put(MailFields.HISTORY, letters);
-    return out;
+    out.put(BrevoAttribute.ENGAGEMENT_CODE_TRIES.name(), 0);
+    out.put(BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name(), EngagementStatus.waiting(list).wire());
+    return new ForBrevo(true, list, out);
   }
 
-  private static Map<String, Object> view(MailEntry entry) {
-    EngagementStep step = EngagementStep.of(entry.getKind());
-    return Json.map(
-        MailFields.ID, entry.getId(),
-        MailFields.KIND, entry.getKind(),
-        MailFields.STEP, step == null ? null : step.wire(),
-        MailFields.SUBJECT, entry.getSubject(),
-        MailFields.STATUS, entry.getStatus(),
-        MailFields.ERROR, entry.getError(),
-        MailFields.CREATED_AT, Json.iso(entry.getCreatedAt()));
+  /** Writes a step's letters (day 0's one, the others' two): false — they could not be made (Stripe). */
+  private boolean words(Map<String, Object> out, Parent parent, EngagementStep step, Lang lang, Instant now, int tasks) {
+    if (step == EngagementStep.DAY_0) {
+      Made made = compose(parent, step, lang, now, tasks, tasks > 0);
+      write(out, step, null, made);
+      return made != null;
+    }
+    Made played = compose(parent, step, lang, now, tasks, true);
+    Made fresh = compose(parent, step, lang, now, 0, false);
+    write(out, step, true, played);
+    write(out, step, false, fresh);
+    return played != null && fresh != null;
+  }
+
+  private static void write(Map<String, Object> out, EngagementStep step, Boolean played, Made made) {
+    if (made == null) return;
+    out.put(attributeOf(step, played, SUBJECT_VAR), made.subject());
+    made.words().forEach((name, value) -> out.put(attributeOf(step, played, name), MailHtml.escape(value)));
+    made.urls().forEach((name, value) -> out.put(attributeOf(step, played, name), value));
   }
 
   /** Why the account gets no letters of the programme, or null — for the list of the mailing. The plan is not asked here. */
   public EngagementBlock blockOf(Engagement.Programme programme, Parent parent) {
-    return Engagement.blocked(new Engagement.Programme(true, programme.since(), programme.euDiscounts()), accountOf(parent));
+    return Engagement.blocked(new Engagement.Programme(true, programme.since(), programme.euDiscounts()), account(parent));
   }
 }

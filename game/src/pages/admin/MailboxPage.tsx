@@ -77,7 +77,7 @@ function Conversation({ adminKey, address, onChanged }: { adminKey: string; addr
             </>
           )}
           {l.attachments && l.attachments.length > 0 && (
-            <p className={styles.meta}>📎 {l.attachments.map((a) => a.filename).join(', ')} (файли — у Gmail і 30 днів у Resend)</p>
+            <p className={styles.meta}>📎 {l.attachments.map((a) => a.filename).join(', ')} (файли — у Gmail)</p>
           )}
         </article>
       ))}
@@ -221,8 +221,8 @@ function Letters({ adminKey }: { adminKey: string }) {
 
 /**
  * «📬 Пошта» (`/admin/mail`): every letter of ours (the journal `wk_mail_log`, written by `MailSender`) and every letter
- * to hello@ (Resend Inbound), by filters, a letter's conversation with an answer from hello@; the mailings and who is subscribed; and the outbox of the
- * weekly digests; the letters' templates as Resend keeps them. Backend `mail/`, `docs/architecture/emails.md`.
+ * to hello@ (Brevo Inbound), by filters, a letter's conversation with an answer from hello@; the mailings and who is subscribed; and the outbox of the
+ * weekly digests; the letters' templates as Brevo keeps them. Backend `mail/`, `docs/architecture/emails.md`.
  */
 export function MailboxPage({ adminKey }: { adminKey: string }) {
   return (

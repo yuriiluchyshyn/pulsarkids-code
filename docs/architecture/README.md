@@ -20,7 +20,7 @@
 | [`history-interactive-boards.md`](history-interactive-boards.md) | Дошки `UI_TILE_PUZZLE` (фігурний пазл: лоток або поле зі злипанням) і `UI_MYSTERY_CASE` (детективна валіза); паки, що змішують дошки |
 | [`child-avatar.md`](child-avatar.md) | Аватар дитини: шість намальованих героїв її статі, вибір у шторці профілю |
 | [`voice-ui.md`](voice-ui.md) | Озвучення інтерфейсу: текст без дії читається тапом, кнопка з текстом має 🔊; вимикачі батьків |
-| [`mail-templates.md`](mail-templates.md) | Шаблони листів: джерело в `pulsar-kids-mail-templates/resend/`, Resend, приклади даних (`mocks/`), перегляд в адмінці «Пошта» → «Шаблони» з панеллю значень; як додати шаблон — скіл `mail-templates` |
+| [`mail-templates.md`](mail-templates.md) | Шаблони листів: джерело в `pulsar-kids-mail-templates/email-templates/`, Resend, приклади даних (`mocks/`), перегляд в адмінці «Пошта» → «Шаблони» з панеллю значень; як додати шаблон — скіл `mail-templates` |
 | [`demo-access.md`](demo-access.md) | Демо за email: акаунт без підтвердження, сесії у фрагменті `#demo=`, Auth0 лише перед оплатою, один лист, видалення через 30 днів |
 | [`emails.md`](emails.md) | Модуль листів: черга в базі → Resend, щотижневий дайджест у п'ятницю ввечері, «Розсилка» й відписка, SPF/DKIM/DMARC, логотип відправника (акаунт Google на `hello@`; BIMI — ні) |
 | [`referrals.md`](referrals.md) | «Подарунки друзів»: 3 подарунки на кожній планеті за запрошення іншої родини, перевірка для дорослого, листи, QR, SMS, адмінка запрошень |

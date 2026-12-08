@@ -29,6 +29,8 @@ import com.pulsarkids.api.mail.data.DigestLog;
 import com.pulsarkids.api.mail.data.DigestLogRepository;
 import com.pulsarkids.api.mail.model.DigestSubject;
 import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.model.MailSwitch;
+import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Gender;
 import com.pulsarkids.api.model.Lang;
@@ -58,16 +60,14 @@ import org.springframework.transaction.support.TransactionTemplate;
  * The weekly digest (spec v2.0 part 1): on Friday at 18:30 in the parent's time zone, one letter per account with a
  * story of every child (`mail/core/DigestNarrativeEngine`) — what the child did since the last digest (`wk_digest_base`), how
  * the tasks of the ISO week went (`wk_task_quality`) and the facts told (`wk_child_facts`, forgotten once the letter is made). A week with nothing
- * done gets a short, calm letter (no guilt, no «misses you»). One letter a week (`wk_digest_log`); it is a
- * template in Resend, handed over from 17:30 and sent by Resend at its hour. Rules: `mail/core/Digest`.
+ * done gets a short, calm letter (no guilt, no «misses you»). One letter a week (`wk_digest_log`): from 18:30 its
+ * words go on the family's contact and Brevo's automation «Звіт тижня» sends it (`BrevoLetters`). Rules: `mail/core/Digest`.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class DigestService {
   private static final String JOIN = ", ";
-  /** The template's alias in Resend, by language (`pulsar-kids-mail-templates/resend/digest.<lang>.html`). */
-  private static final String TEMPLATE = "digest-";
   private static final String INTRO = "INTRO";
   private static final String STORY = "STORY";
   private static final String FOCUS_TITLE = "FOCUS_TITLE";
@@ -76,6 +76,7 @@ public class DigestService {
   private static final String NUMBERS = "NUMBERS";
 
   private final ParentRepository parents;
+  private final MailSwitches switches;
   private final ChildRepository children;
   private final ChildStatsRepository stats;
   private final ChildProgressRepository progress;
@@ -84,7 +85,7 @@ public class DigestService {
   private final DigestLogRepository logs;
   private final TaskQualityRepository quality;
   private final ChildFactRepository facts;
-  private final MailSender sender;
+  private final BrevoLetters letters;
   private final Messages messages;
   private final SchemaService schema;
   private final TransactionTemplate tx;
@@ -223,8 +224,7 @@ public class DigestService {
     variables.put(FOCUS_TITLE, words.say(quiet ? MailText.DIGEST_TITLE_QUIET : hard ? MailText.DIGEST_TITLE_REVIEW : MailText.DIGEST_TITLE_NEXT));
     variables.put("CABINET_URL", MailLinks.cabinet());
     variables.put("MANAGE_URL", MailLinks.manage(parent.getId()));
-    return Optional.of(new Made(kind, to, TEMPLATE + lang.wire(), variables, subject,
-        kind == MailKind.PREVIEW ? Map.of() : MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), MailKind.DIGEST))));
+    return Optional.of(new Made(kind, to, lang, variables, subject));
   }
 
   /** The text put after what is there, escaped for the letter's HTML, as a paragraph of its own. */
@@ -238,11 +238,11 @@ public class DigestService {
     return ids.stream().map(texts::get).filter(Objects::nonNull).toList();
   }
 
-  /** A digest as Resend is given it: its template and what fills it. */
-  private record Made(MailKind kind, String to, String template, Map<String, String> variables, String subject, Map<String, String> headers) {}
-
-  private void send(Made made, Instant at) {
-    sender.sendTemplate(made.kind(), made.to(), made.template(), made.variables(), made.subject(), textOf(made), made.headers(), at);
+  /** A digest as Brevo is given it: what fills its template (`MailTemplate.DIGEST`). */
+  private record Made(MailKind kind, String to, Lang lang, Map<String, String> variables, String subject) {
+    BrevoLetters.Letter letter() {
+      return new BrevoLetters.Letter(kind, MailTemplate.DIGEST, to, variables, subject, textOf(this));
+    }
   }
 
   /** The letter's text twin: as the journal keeps it and as a mail client without HTML shows it. */
@@ -282,9 +282,16 @@ public class DigestService {
     List<Parent> all = tx.execute((status) -> parents.findAll());
     int queued = 0;
     for (Parent parent : all) {
-      if (!parent.isDigestEmails() || parent.isDisabled() || !parent.isConfirmed()) continue;
+      if (parent.isDisabled() || !parent.isConfirmed()) continue;
+      try {
+        if (!switches.on(parent, MailSwitch.DIGEST)) continue;
+      } catch (MailSwitches.Unavailable err) {
+        // Brevo out of reach: no report goes without knowing it is wanted; the weeks stay open for the next pass.
+        return queued;
+      }
       ZoneId zone = Digest.zoneOf(parent.getTimeZone());
-      if (!Digest.due(now, zone)) continue;
+      // Brevo's automation sends at once: the letter is handed over from its hour (18:30), not before.
+      if (!Digest.due(now, zone) || Digest.sendAt(now, zone) != null) continue;
       String week = Digest.weekKey(now, zone);
       try {
         Boolean made = tx.execute((status) -> {
@@ -296,8 +303,8 @@ public class DigestService {
           snapshots(ids).forEach((id, snap) -> bases.save(baseOf(id, snap, now)));
           if (!ids.isEmpty()) facts.forget(ids);
           logs.save(new DigestLog(parent.getId(), week, now));
-          // Last: a letter Resend refused leaves the week open, and the next pass tries again.
-          letter.ifPresent((digest) -> send(digest, Digest.sendAt(now, zone)));
+          // Last: a letter Brevo did not take leaves the week open, and the next pass tries again.
+          if (letter.isPresent() && !letters.hand(letter.get().letter())) throw new IllegalStateException("digest_not_handed");
           return letter.isPresent();
         });
         if (Boolean.TRUE.equals(made)) queued++;
@@ -305,7 +312,7 @@ public class DigestService {
         log.error("[mail] digest of account {} not made: {}", parent.getId(), err.getMessage());
       }
     }
-    if (queued > 0) log.info("[mail] {} weekly digests handed to Resend", queued);
+    if (queued > 0) log.info("[mail] {} weekly digests handed to Brevo's automation", queued);
     return queued;
   }
 
@@ -323,7 +330,7 @@ public class DigestService {
           return compose(parent, weeksOf(parentId, week), owner, MailKind.PREVIEW, week);
         })
         .map((letter) -> {
-          send(letter, null);
+          letters.now(letter.letter(), letter.lang(), Map.of());
           return true;
         }).orElse(false)));
   }

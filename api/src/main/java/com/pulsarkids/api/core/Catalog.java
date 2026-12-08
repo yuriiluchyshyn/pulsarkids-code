@@ -511,6 +511,14 @@ public final class Catalog {
     return productId;
   }
 
+  /** What a plan includes in a language, line by line (its card on the prices page); empty when it is not in the catalogue. */
+  public static List<String> features(View view, String productId, Lang lang) {
+    for (Product product : view.products()) {
+      if (product.id().equals(productId)) return features(product, lang);
+    }
+    return List.of();
+  }
+
   private static List<String> features(Product product, Lang lang) {
     List<String> lines = new ArrayList<>();
     for (int n = 1; n <= MAX_FEATURES; n++) {

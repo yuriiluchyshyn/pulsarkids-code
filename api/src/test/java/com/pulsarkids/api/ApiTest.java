@@ -44,6 +44,7 @@ import org.springframework.test.annotation.DirtiesContext;
  * time, the owner's side.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@org.springframework.context.annotation.Import({com.pulsarkids.api.support.StubSwitches.class, com.pulsarkids.api.support.StubLetters.class})
 @DirtiesContext
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ApiTest {
@@ -54,7 +55,8 @@ class ApiTest {
   private static final String US_ADDRESS = "192.0.2.1";
   private static final String WEBHOOK_SECRET = "whsec_test_secret";
   private static final String LIVE_WEBHOOK_SECRET = "whsec_live_e2e";
-  private static final String INBOUND_SECRET = "whsec_" + Base64.getEncoder().encodeToString("inbound-secret-for-tests".getBytes(StandardCharsets.UTF_8));
+  /** The secret Brevo's webhooks carry in their address (`BREVO_WEBHOOK_TOKEN`). */
+  private static final String INBOUND_SECRET = "inbound-secret-for-tests";
   private static final HttpClient HTTP = HttpClient.newHttpClient();
 
   private static EmbeddedPostgres postgres;
@@ -62,6 +64,8 @@ class ApiTest {
   /** What was asked of Google Speech and of Resend. */
   private static final List<JsonNode> spoken = new CopyOnWriteArrayList<>();
   private static final List<JsonNode> mailed = new CopyOnWriteArrayList<>();
+  /** Brevo's mail on this machine: every letter the API sends lands in `mailed`. */
+  private static com.pulsarkids.api.support.BrevoMailStub mailStub;
 
   private static String parentToken;
   private static String childToken;
@@ -81,23 +85,6 @@ class ApiTest {
       exchange.getResponseBody().write(answer);
       exchange.close();
     });
-    outside.createContext("/mail", (exchange) -> {
-      mailed.add(Json.MAPPER.readTree(exchange.getRequestBody()));
-      byte[] answer = "{\"id\":\"1\"}".getBytes(StandardCharsets.UTF_8);
-      exchange.sendResponseHeaders(200, answer.length);
-      exchange.getResponseBody().write(answer);
-      exchange.close();
-    });
-    outside.createContext("/receiving", (exchange) -> {
-      String id = exchange.getRequestURI().getPath().replaceFirst(".*/", "");
-      byte[] answer = ("{\"object\":\"email\",\"id\":\"" + id + "\",\"from\":\"mama@example.com\",\"to\":[\"hello@pulsarkids.com\"],"
-          + "\"subject\":\"Питання про звіт\",\"text\":\"Дякуємо за звіт! А можна щодня?\",\"html\":\"<p>Дякуємо</p>\","
-          + "\"headers\":{\"from\":\"Mama <Mama@Example.com>\"},\"attachments\":[{\"id\":\"a1\",\"filename\":\"photo.jpg\",\"content_type\":\"image/jpeg\",\"size\":1200}]}")
-          .getBytes(StandardCharsets.UTF_8);
-      exchange.sendResponseHeaders(200, answer.length);
-      exchange.getResponseBody().write(answer);
-      exchange.close();
-    });
     outside.start();
     String there = "http://127.0.0.1:" + outside.getAddress().getPort();
 
@@ -107,10 +94,10 @@ class ApiTest {
     Env.set("VITE_AUTH0_DOMAIN", "");
     Env.set("VITE_AUTH0_CLIENT_ID", "");
     Env.set("GOOGLE_TTS_ENDPOINT", there + "/tts");
-    Env.set("RESEND_ENDPOINT", there + "/mail");
-    Env.set("RESEND_API_KEY", "re_test");
-    Env.set("RESEND_RECEIVING_ENDPOINT", there + "/receiving");
-    Env.set("RESEND_INBOUND_SECRET", INBOUND_SECRET);
+    mailStub = com.pulsarkids.api.support.BrevoMailStub.start(mailed::add, () -> false);
+    Env.set("BREVO_ENDPOINT", mailStub.endpoint());
+    Env.set("BREVO_API_KEY", "xkeysib-test");
+    Env.set("BREVO_WEBHOOK_TOKEN", INBOUND_SECRET);
     Env.set("FEEDBACK_TO", "owner@example.com");
     Env.set("FEEDBACK_FROM", "");
     Env.set("PARENTS_URL", "");
@@ -558,16 +545,10 @@ class ApiTest {
     assertEquals("invalid_event", call("PUT", "/api/health", Map.of("visit", visit, "token", arrival.text("token"), "event", "won")).text("error"));
     assertEquals(200, call("PUT", "/api/health", Map.of("visit", visit, "token", arrival.text("token"), "event", "cta")).status());
 
-    // A worksheet address: refused when it is not one, kept once per mailbox, a robot's field keeps nothing.
+    // A worksheet address: refused when it is not one; a good one goes to Brevo only (`brevo-letters.feature`).
     assertEquals("invalid_email", call("POST", "/api/site/leads", Map.of("email", "not-an-address")).text("error"));
     assertEquals(json("{'ok':true}"), call("POST", "/api/site/leads", Map.of("email", "Mom.Sheets@Gmail.com", "lang", "en", "page", "/worksheets/", "link", "instahram-bio")).body());
-    call("POST", "/api/site/leads", Map.of("email", "momsheets@gmail.com", "page", "/uk/worksheets/"));
-    call("POST", "/api/site/leads", Map.of("email", "robot@example.com", "trap", "x"));
-    JsonNode leads = asAdmin("GET", "/api/admin/users?part=leads", null).body().get("leads");
-    assertEquals(1, leads.size());
-    assertEquals("/worksheets/", leads.at("/0/page").asText());
-    assertEquals("instahram-bio", leads.at("/0/link").asText());
-    assertEquals(401, call("GET", "/api/admin/users?part=leads", null).status());
+    assertEquals(json("{'ok':true}"), call("POST", "/api/site/leads", Map.of("email", "robot@example.com", "trap", "x")).body());
 
     JsonNode page = asAdmin("GET", "/api/admin/users?part=links&days=0", null).body();
     JsonNode link = page.at("/links/0");
@@ -703,7 +684,13 @@ class ApiTest {
     assertEquals(json("['owner@example.com']"), mail.get("to"));
     assertEquals("mama@example.com", mail.get("reply_to").asText());
     assertTrue(mail.get("subject").asText().startsWith("Pulsar Kids · Ідея №"));
-    assertTrue(mail.get("text").asText().contains("Відповісти: https://pulsarkids.com/parents/admin/feedback"), mail.get("text").asText());
+    // Brevo's template `site-letter`, in the owner's language; the owner answers in their mailbox: the Reply-To is the sender.
+    assertEquals("site-letter", mail.at("/template/id").asText());
+    assertEquals("uk", mail.at("/template/variables/LANG").asText());
+    assertEquals("Додайте гру про космос", mail.at("/template/variables/TEXT").asText());
+    String details = mail.at("/template/variables/DETAILS").asText();
+    assertTrue(details.contains("просто відповідайте на цей лист"), details);
+    assertTrue(details.contains("Тип: Ідея"), details);
     assertFalse(mail.has("attachments"));
 
     byte[] picture = new byte[2000];
@@ -722,37 +709,10 @@ class ApiTest {
     assertEquals(json("[{'filename':'знімок.png','content':'" + data + "'}]"), mailed.get(1).get("attachments"));
     assertEquals("invalid_part", call("PUT", "/api/site/letters", Map.of("id", id, "token", token, "file", 0, "part", 0, "data", data)).text("error"), "a closed letter takes no more files");
 
-    // The owner's side needs the key.
-    assertEquals(401, call("GET", "/api/admin/feedback", null).status());
-    // The letters have two sides now: the site's (`/api/site/letters`) and the owner's; the old address is gone.
+    // The letters live in the owner's mailbox and in Brevo's log; the admin has no page of them any more.
+    assertEquals(404, asAdmin("GET", "/api/admin/feedback", null).status());
+    // The old address of the form is gone too.
     assertEquals(404, call("POST", "/api/feedback", Map.of("kind", "idea", "message", "Стара адреса листів")).status());
-    assertEquals(401, call("PUT", "/api/admin/feedback", Map.of("id", 1, "status", "done")).status());
-    JsonNode list = asAdmin("GET", "/api/admin/feedback", null).body();
-    assertTrue(list.get("mailReady").asBoolean());
-    assertEquals(2, list.get("letters").size());
-    JsonNode bug = list.at("/letters/0");
-    assertEquals(id, bug.get("id").asInt());
-    assertEquals(json("[{'name':'знімок.png','type':'image/png','size':2000}]"), bug.get("files"));
-    assertFalse(bug.get("mailedAt").isNull());
-    assertFalse(bug.get("filesWaiting").asBoolean(), "the files are gone once the letter has left");
-    assertEquals("no_reply_address", asAdmin("PUT", "/api/admin/feedback", Map.of("id", id, "reply", "Дякуємо!")).text("error"));
-
-    int ideaId = list.at("/letters/1/id").asInt();
-    JsonNode answered = asAdmin("PUT", "/api/admin/feedback", Map.of("id", ideaId, "reply", " Дякуємо, зробимо! ")).body();
-    assertEquals("answered", answered.at("/letters/1/status").asText());
-    assertEquals("Дякуємо, зробимо!", answered.at("/letters/1/replies/0/body").asText());
-    assertEquals(json("['mama@example.com']"), mailed.get(2).get("to"));
-    assertTrue(mailed.get(2).get("text").asText().contains("> Додайте гру про космос"));
-    // The owner reads their mail in their own language; the sender is answered in the one they wrote in.
-    assertTrue(mail.get("text").asText().contains("Тип: Ідея"), mail.get("text").asText());
-    assertEquals("Odpowiedź od Pulsar Kids", mailed.get(2).get("subject").asText());
-    assertTrue(mailed.get(2).get("text").asText().contains("napisano:"), mailed.get(2).get("text").asText());
-    assertEquals("done", asAdmin("PUT", "/api/admin/feedback", Map.of("id", ideaId, "status", "done")).body().at("/letters/1/status").asText());
-    assertEquals("invalid_request", asAdmin("PUT", "/api/admin/feedback", Map.of("id", ideaId, "status", "lost")).text("error"));
-    assertEquals(200, asAdmin("PUT", "/api/admin/feedback", Map.of("id", ideaId, "resend", true)).status());
-    assertEquals(4, mailed.size());
-    assertEquals(1, asAdmin("DELETE", "/api/admin/feedback?id=" + ideaId, null).body().get("letters").size());
-    assertEquals(404, asAdmin("DELETE", "/api/admin/feedback?id=" + ideaId, null).status());
   }
 
   @Test
@@ -795,8 +755,7 @@ class ApiTest {
   @Test
   @Order(15)
   void anAccountIsRemovedWithEverythingOfIts() throws Exception {
-    // Its address on the worksheets' mailing list (typed otherwise) and its two Auth0 users go with it — step by step.
-    call("POST", "/api/site/leads", Map.of("email", "mama.test@gmail.com", "page", "/worksheets/"));
+    // Its two Auth0 users go with it — step by step.
     List<String> auth0Users = new CopyOnWriteArrayList<>(List.of("auth0|1", "google-oauth2|2"));
     boolean[] auth0Down = {true};
     Auth0Users.useDirectory(new Auth0Users.Directory() {
@@ -815,11 +774,10 @@ class ApiTest {
     try {
       JsonNode plan = asAdmin("GET", "/api/admin/erasure?id=" + parentId, null).body();
       assertEquals("mama.test+kids@gmail.com", plan.get("email").asText());
-      assertEquals(List.of("stripe_subscriptions", "stripe_customers", "auth0", "letters", "sheet_leads", "invitations", "account"), plan.get("steps").findValuesAsText("step"));
+      assertEquals(List.of("stripe_subscriptions", "stripe_customers", "auth0", "brevo", "letters", "invitations", "account"), plan.get("steps").findValuesAsText("step"));
       assertEquals("done", plan.at("/steps/0/status").asText(), "no subscription — nothing to do");
       assertEquals("pending", plan.at("/steps/2/status").asText());
       assertEquals(2, plan.at("/steps/2/items").size());
-      assertEquals(1, plan.at("/steps/4/count").asInt());
       assertEquals(1, plan.at("/steps/6/items/0/children").asInt());
 
       // A step that fails says why, and nothing else is touched; the account waits for the others.
@@ -827,13 +785,12 @@ class ApiTest {
       assertEquals("failed", failed.get("status").asText());
       assertTrue(failed.get("error").asText().contains("429"));
       JsonNode blocked = asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "account")).body();
-      assertTrue(blocked.at("/step/error").asText().startsWith("steps_left: auth0, sheet_leads"));
+      assertTrue(blocked.at("/step/error").asText().startsWith("steps_left: auth0"));
       assertFalse(blocked.get("gone").asBoolean());
 
       // Taken again, one by one.
       auth0Down[0] = false;
       assertEquals("done", asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "auth0")).body().at("/step/status").asText());
-      assertEquals("done", asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "sheet_leads")).body().at("/step/status").asText());
       assertEquals("invalid_step", asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "everything")).text("error"));
       JsonNode gone = asAdmin("POST", "/api/admin/erasure", Map.of("parentId", parentId, "step", "account")).body();
       assertTrue(gone.get("gone").asBoolean());
@@ -841,7 +798,6 @@ class ApiTest {
       Auth0Users.useDirectory(null, null);
     }
     assertTrue(auth0Users.isEmpty());
-    assertTrue(asAdmin("GET", "/api/admin/users?part=leads", null).body().findValuesAsText("email").stream().noneMatch((e) -> e.contains("mama")));
     assertEquals(404, asAdmin("GET", "/api/admin/erasure?id=" + parentId, null).status());
     assertEquals(404, asAdmin("DELETE", "/api/admin/users?id=" + parentId, null).status());
     assertEquals(1, asAdmin("GET", "/api/admin/users", null).body().get("accounts").size());
@@ -991,14 +947,16 @@ class ApiTest {
     java.time.Instant fridayEvening = java.time.Instant.parse("2026-11-20T17:00:00Z"); // 19:00 in Kyiv
     digests.pass(thursday);
     digests.pass(fridayAfternoon);
-    assertTrue(digestsTo("digest@example.com").isEmpty(), "not before Friday 17:30 where the parent is");
+    assertTrue(digestsTo("digest@example.com").isEmpty(), "not before Friday where the parent is");
     digests.pass(fridayAfternoon.plusSeconds(2400)); // 17:40 in Kyiv
+    assertTrue(digestsTo("digest@example.com").isEmpty(), "Brevo's automation sends at once: handed over from 18:30 in Kyiv");
     digests.pass(fridayEvening);
+    digests.pass(fridayEvening.plusSeconds(600));
     assertEquals(1, digestsTo("digest@example.com").size(), "one digest a week");
 
     JsonNode letter = digestsTo("digest@example.com").get(0);
-    assertEquals("digest-uk", letter.at("/template/id").asText());
-    assertEquals("2026-11-20T16:30:00Z", letter.get("scheduled_at").asText(), "Resend sends it at 18:30 in Kyiv");
+    assertEquals("digest", letter.at("/template/id").asText());
+    assertEquals("Звіт тижня", letter.get("list").asText(), "Brevo's automation «Звіт тижня» sends it");
     assertEquals("Тиждень у Pulsar Kids: Софійка", letter.get("subject").asText(), "in the cabinet's language");
     JsonNode told = letter.at("/template/variables");
     String text = told.get("NUMBERS").asText();
@@ -1009,10 +967,9 @@ class ApiTest {
     assertTrue(text.startsWith("Софійка"), text);
     assertTrue(told.get("STORY").asText().contains("Софійка"), told.toString());
     for (String part : List.of("INTRO", "FOCUS_TITLE", "FOCUS", "TALK")) assertFalse(told.get(part).asText().isBlank(), part);
-    assertTrue(letter.at("/headers/List-Unsubscribe").asText().contains("/api/mail/unsubscribe?t="), letter.toString());
-    assertEquals("List-Unsubscribe=One-Click", letter.at("/headers/List-Unsubscribe-Post").asText());
+    assertTrue(told.get("MANAGE_URL").asText().contains("/parents/parent/mail?t="), told.toString());
 
-    // The one-click unsubscribe of the header switches the digest off; the next Friday brings nothing.
+    // The one-click unsubscribe of a letter's link switches the digest off; the next Friday brings nothing.
     assertEquals(200, call("POST", "/api/mail/unsubscribe?t=" + java.net.URLEncoder.encode(link, StandardCharsets.UTF_8) + "&kind=digest", "List-Unsubscribe=One-Click").status());
     assertFalse(call("GET", "/api/mail/subscriptions", null, auth).body().get("digest").asBoolean());
     digests.pass(fridayEvening.plus(java.time.Duration.ofDays(7)));
@@ -1216,7 +1173,8 @@ class ApiTest {
         int before = mailed.size();
         assertEquals(1, lockedGames.pass(evening));
         JsonNode letter = mailed.get(before);
-        assertTrue(letter.at("/template/id").asText().startsWith("locked-games-"), letter.toString());
+        assertEquals("locked-games", letter.at("/template/id").asText(), letter.toString());
+        assertTrue(List.of("uk", "en", "pl").contains(letter.at("/template/variables/LANG").asText()), letter.toString());
         String told = letter.at("/template/variables/GAMES").asText();
         assertEquals(2, told.split("\n").length, told);
         assertTrue(told.startsWith(com.pulsarkids.api.core.GameIndex.title("math:add", com.pulsarkids.api.model.Lang.EN)) || told.contains("4"), told);
@@ -1244,29 +1202,34 @@ class ApiTest {
   }
 
   /** The weekly digests Resend was given for one address. */
+  /** The weekly letters handed to Brevo's automation for an address (`StubLetters`): list, template, subject, words. */
   private static List<JsonNode> digestsTo(String to) {
-    return mailed.stream().filter((m) -> m.at("/to/0").asText().equals(to) && m.at("/template/id").asText().startsWith("digest-")).toList();
+    return com.pulsarkids.api.support.StubLetters.to(to).stream().filter((one) -> one.template() == com.pulsarkids.api.mail.model.MailTemplate.DIGEST).map((one) -> {
+      com.fasterxml.jackson.databind.node.ObjectNode out = Json.object();
+      out.put("subject", one.subject());
+      out.put("list", one.template().getList().getTitle());
+      out.putObject("template").put("id", one.template().getBrevoName()).set("variables", Json.MAPPER.valueToTree(one.variables()));
+      return (JsonNode) out;
+    }).toList();
   }
 
 
   @Test
   @Order(32)
   void aLetterToHelloIsKeptInItsConversationAndTheOwnerAnswersFromHello() throws Exception {
-    String event = "{\"type\":\"email.received\",\"created_at\":\"2026-11-20T18:00:00Z\",\"data\":{\"email_id\":\"rcv_1\",\"from\":\"mama@example.com\",\"to\":[\"hello@pulsarkids.com\"],\"subject\":\"Питання про звіт\"}}";
-    String id = "msg_1";
-    String ts = String.valueOf(System.currentTimeMillis() / 1000);
-    // Unsigned, wrongly signed or stale: refused.
+    // Brevo Inbound posts the letter whole.
+    String event = "{\"items\":[{\"Uuid\":[\"rcv_1\"],\"MessageId\":\"<rcv_1@mail.example.com>\",\"From\":{\"Name\":\"Mama\",\"Address\":\"Mama@Example.com\"},"
+        + "\"To\":[{\"Name\":null,\"Address\":\"hello@in.pulsarkids.com\"}],\"Recipients\":[\"hello@pulsarkids.com\"],\"Subject\":\"Питання про звіт\","
+        + "\"RawTextBody\":\"Дякуємо за звіт! А можна щодня?\",\"RawHtmlBody\":\"<p>Дякуємо</p>\","
+        + "\"Attachments\":[{\"Name\":\"photo.jpg\",\"ContentType\":\"image/jpeg\",\"ContentLength\":1200,\"DownloadToken\":\"t\"}]}]}";
+    // Without the secret, or with a wrong one: refused.
     assertEquals(400, call("POST", "/api/mail/inbound", event).status());
-    assertEquals(400, call("POST", "/api/mail/inbound", event, "svix-id", id, "svix-timestamp", ts, "svix-signature", "v1,AAAA").status());
-    String stale = String.valueOf(System.currentTimeMillis() / 1000 - 3600);
-    assertEquals(400, call("POST", "/api/mail/inbound", event, "svix-id", id, "svix-timestamp", stale,
-        "svix-signature", com.pulsarkids.api.mail.core.WebhookSignature.sign(INBOUND_SECRET, id, stale, event)).status());
+    assertEquals(400, call("POST", "/api/mail/inbound?token=guess", event).status());
 
-    String signature = "v0,ignored " + com.pulsarkids.api.mail.core.WebhookSignature.sign(INBOUND_SECRET, id, ts, event);
-    Answer kept = call("POST", "/api/mail/inbound", event, "svix-id", id, "svix-timestamp", ts, "svix-signature", signature);
+    Answer kept = call("POST", "/api/mail/inbound?token=" + INBOUND_SECRET, event);
     assertEquals(200, kept.status(), kept.body().toString());
     assertTrue(kept.body().get("kept").asBoolean());
-    assertFalse(call("POST", "/api/mail/inbound", event, "svix-id", id, "svix-timestamp", ts, "svix-signature", signature).body().get("kept").asBoolean(), "told twice, kept once");
+    assertFalse(call("POST", "/api/mail/inbound?token=" + INBOUND_SECRET, event).body().get("kept").asBoolean(), "told twice, kept once");
 
     JsonNode threads = asAdmin("GET", "/api/admin/mail?part=threads", null).body();
     assertTrue(threads.get("unread").asInt() >= 1);
@@ -1291,6 +1254,9 @@ class ApiTest {
     assertEquals("mama@example.com", sent.at("/to/0").asText());
     assertEquals("Pulsar Kids <hello@pulsarkids.com>", sent.get("from").asText());
     assertEquals("Re: Питання про звіт", sent.get("subject").asText());
+    // In the look of our letters: Brevo's template `answer` with the owner's words.
+    assertEquals("answer", sent.at("/template/id").asText());
+    assertEquals("Поки що раз на тиждень 🙂", sent.at("/template/variables/TEXT").asText());
     letters = asAdmin("GET", "/api/admin/mail?address=mama@example.com", null).body().get("conversation");
     assertEquals(before + 1, letters.size());
     JsonNode answer = letters.get(letters.size() - 1);

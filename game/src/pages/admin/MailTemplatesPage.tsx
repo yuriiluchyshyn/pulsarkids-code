@@ -9,13 +9,13 @@ import { PageHead } from './PageHead';
 import styles from './Admin.module.css';
 import mail from './Mail.module.css';
 
-/** Resend writes moments as `2026-12-01 01:55:40.017+00`; a browser reads only ISO. */
+/** A moment as the mail service wrote it (`2026-12-01 01:55:40.017+00` or ISO); a browser reads only ISO. */
 const momentOf = (when: string | null) => (when ? formatMoment(when.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')) : '—');
 const kindName = (kind: string | null) => (kind ? (TEMPLATE_KIND[kind] ?? kind) : '—');
 
 /**
- * «Шаблони» (`/admin/mail/templates`): every letter's template as Resend keeps it — read from Resend on every visit, never
- * from a copy of ours (`pulsar-kids-mail-templates/resend/` is the source they are carried over from). Filters by language and kind; a
+ * «Шаблони» (`/admin/mail/templates`): every letter's template as Brevo keeps it — read from Brevo on every visit, never
+ * from a copy of ours (`pulsar-kids-mail-templates/email-templates/` is the source they are carried over from). Filters by language and kind; a
  * template opens filled with example values that can be changed beside it (`MailTemplatePreview`).
  */
 export function MailTemplatesPage({ adminKey }: { adminKey: string }) {
@@ -60,7 +60,7 @@ export function MailTemplatesPage({ adminKey }: { adminKey: string }) {
 
   return (
     <div className={styles.page}>
-      <PageHead icon="sheet" title="Шаблони" totals={all ? <span>У Resend: {all.length}</span> : undefined}>
+      <PageHead icon="sheet" title="Шаблони" totals={all ? <span>У Brevo: {all.length}</span> : undefined}>
         <button type="button" className={styles.btn} onClick={load} disabled={!all && !error}>
           Оновити
         </button>
@@ -104,7 +104,7 @@ export function MailTemplatesPage({ adminKey }: { adminKey: string }) {
       {!all ? (
         !error && <Spinner />
       ) : rows.length === 0 ? (
-        <p className={styles.empty}>{all.length === 0 ? 'У Resend немає жодного шаблону.' : 'Таких шаблонів немає.'}</p>
+        <p className={styles.empty}>{all.length === 0 ? 'У Brevo немає жодного шаблону.' : 'Таких шаблонів немає.'}</p>
       ) : (
         <div className={mail.box}>
           <table className={styles.gamesTable}>
@@ -112,7 +112,7 @@ export function MailTemplatesPage({ adminKey }: { adminKey: string }) {
               <tr>
                 <th>Тип</th>
                 <th>Мова</th>
-                <th>Назва в Resend</th>
+                <th>Назва в Brevo</th>
                 <th>Стан</th>
                 <th>Оновлено</th>
               </tr>

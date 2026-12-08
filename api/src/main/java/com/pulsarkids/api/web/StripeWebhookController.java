@@ -7,6 +7,7 @@ import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.BillingMode;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.PlanChosen;
 import com.pulsarkids.api.service.AccountService;
 import com.pulsarkids.api.service.BillingService;
 import com.pulsarkids.api.service.ConsentService;
@@ -27,6 +28,7 @@ import com.stripe.model.Invoice;
 import com.stripe.model.StripeObject;
 import com.stripe.net.Webhook;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -49,10 +51,11 @@ import org.springframework.web.bind.annotation.RestController;
  *   given in the payment form is written on it (`ConsentService`);
  * - `customer.subscription.created|updated|deleted` — the account's plan follows its subscription;
  * - `invoice.paid` — a real payment is a purchase for Meta and Google Analytics;
- * - a paid Family's trial began / it ended — `trial_started` (+ Meta's `StartTrial`) / `subscription_cancelled` (`funnel`).
+ * - a paid Family's trial began / it ended — `trial_started` (+ Meta's `StartTrial`) / `subscription_cancelled` (`funnel`);
+ * - a plan begun or changed — the family's greeting with what it opens (`PlanChosen`, `mail/service/PlanWelcomeLetter`).
  *
- * Every letter about paying — the receipt, a renewal not paid, 3-D Secure, the trial ending, a refund — is Stripe's own
- *; the API sends none.
+ * Every letter about paying — the receipt, a renewal not paid, 3-D Secure, the trial ending, a refund — is Stripe's own;
+ * the API sends none of them.
  *
  * Other events are acknowledged and left alone, so Stripe does not send them again. An event that could not be
  * handled because Stripe was out of reach answers 502, and Stripe sends it again later.
@@ -66,6 +69,7 @@ public class StripeWebhookController extends ApiController {
   private static final String SUBSCRIPTION_CREATED = "customer.subscription.created";
   private static final String SUBSCRIPTION_UPDATED = "customer.subscription.updated";
   private static final String SUBSCRIPTION_DELETED = "customer.subscription.deleted";
+  private static final String PLAN = "plan:";
   private static final Set<String> SUBSCRIPTION_EVENTS = Set.of(SUBSCRIPTION_CREATED, SUBSCRIPTION_UPDATED, "customer.subscription.paused", "customer.subscription.resumed", SUBSCRIPTION_DELETED);
 
   private final AccountService accounts;
@@ -73,6 +77,7 @@ public class StripeWebhookController extends ApiController {
   private final AnalyticsService analytics;
   private final SubscriptionService subscriptions;
   private final ConsentService consents;
+  private final ApplicationEventPublisher events;
   /** The subscriptions whose trial or end was already told (Stripe may send an event again): told once while the API runs. */
   private final Set<String> told = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -124,6 +129,7 @@ public class StripeWebhookController extends ApiController {
           log.info("[billing] account {} is on a lower plan now: {} children deleted", moved.parentId(), gone);
         }
         funnel(type, subscription);
+        greet(type, event, subscription);
       }
     } catch (StripeException err) {
       // Stripe sends the event again later: answer that it did not land.
@@ -159,6 +165,22 @@ public class StripeWebhookController extends ApiController {
     } else {
       analytics.subscriptionCancelled(email, family.period(), family.reason());
     }
+  }
+
+  /**
+   * A plan begun or changed: the mail side greets the family with what it opens (`PlanChosen`). Once per subscription
+   * and plan while the API runs (Stripe may send an event again). A greeting never holds up the webhook.
+   */
+  private void greet(String type, Event event, Subscription subscription) {
+    if (!SUBSCRIPTION_CREATED.equals(type) && !SUBSCRIPTION_UPDATED.equals(type)) return;
+    PlanChosen chosen;
+    try {
+      chosen = subscriptions.chosen(subscription, event.getData() == null ? null : event.getData().getPreviousAttributes(), SUBSCRIPTION_CREATED.equals(type));
+    } catch (StripeException | RuntimeException err) {
+      log.error("[billing] the plan of {} not greeted: {}", subscription.getId(), err.getMessage());
+      return;
+    }
+    if (chosen != null && told.add(PLAN + subscription.getId() + ":" + chosen.tier().wire())) events.publishEvent(chosen);
   }
 
   /** The event's object — also when it was written by another API version than the library's. */

@@ -319,3 +319,73 @@
   line-height: 1.4;
   text-align: center;
 }
+
+/* ---- «Taking you to the sign-in page…», the hint and the small print (owner 2026-12-07: was a wall of plain text) ---- */
+/* The wait: centred in a soft pill, a turning ring before the words. */
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--login-line);
+  border-radius: 999px;
+  background: rgba(124, 108, 255, 0.14);
+  color: var(--login-ink);
+  font-size: 1.02rem;
+  font-weight: 600;
+  text-align: center;
+}
+.ring {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--login-accent);
+  border-radius: 50%;
+  animation: login-ring 0.9s linear infinite;
+}
+@keyframes login-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation-duration: 2.4s;
+  }
+}
+/* The hint: one short paragraph, its lines balanced, readable at a glance. */
+.hint {
+  max-width: 30em;
+  margin: 20px auto 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+/* The small print under a thin line: the note quiet and short-lined, the two documents as small pills. */
+.legal {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--login-line);
+  color: var(--login-soft);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  opacity: 1;
+}
+.legal > span:first-child {
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+.legal a {
+  padding: 6px 12px;
+  border: 1px solid var(--login-line);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+.legal a:hover {
+  border-color: var(--login-accent);
+  color: var(--login-accent);
+}

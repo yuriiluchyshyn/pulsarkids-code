@@ -25,12 +25,16 @@
   ```
   Коміти створюються від імені приватного акаунта (через `git -c`, без зміни глобального конфіга).
 
-- **`claude-account.sh`** — перемикач акаунтів Claude Code (macOS). Токени кожного акаунта — у Keychain (сервіс `claude-account-switch`), профіль без токенів — у `~/.claude-accounts/`. Після перемикання перезапустити відкриті сесії claude.
+- **`claude-account.sh`** — інтерактивний перемикач акаунтів Claude (macOS): 1) hello@pulsarkids.com — Pulsarkids (Team), 2) hello@pulsarkids.com — особистий (та сама пошта, інша організація), 3) Gmail через SSO (пошту спитає при першому вході). Акаунт обирається стрілками, а «де перемкнути» — галочками (усі ввімкнені): консоль (Claude Code), сайт claude.ai, розширення Claude в Chrome, програма на компі (Claude.app).
+  - консоль: токени кожного акаунта — у Keychain (сервіс `claude-account-switch`), профіль — у `~/.claude-accounts/<акаунт>/`;
+  - сайт: кожному акаунту — свій профіль Chrome (спитає один раз), claude.ai відкривається в ньому;
+  - розширення Claude в Chrome: скрипт закриває Chrome, ставить вхід розширення потрібного акаунта (копія в `~/.claude-accounts/<акаунт>/chrome-ext/`) і відкриває Chrome з тими самими вкладками;
+  - програма: скрипт закриває Claude.app, ставить файли входу потрібного акаунта (копія в `~/.claude-accounts/<акаунт>/app/`) і відкриває знову.
   ```bash
-  ./claude-account.sh              # меню
-  ./claude-account.sh add          # увійти в ще один акаунт і запам'ятати
-  ./claude-account.sh use tinykits # перемкнутися (повна пошта або її частина)
-  ./claude-account.sh list         # * — поточний
+  ./claude-account.sh          # меню: ↑/↓ + Enter — акаунт, Пробіл — галочки «де»
+  ./claude-account.sh 3        # одразу все на Gmail
+  ./claude-account.sh status   # хто де увійшов
+  ./claude-account.sh save     # запам'ятати поточні входи
   ```
 
 - **`auth0/`** — тенант Auth0 Pulsar Kids (`dev-7l08kilgmxhlt387`; спершу `auth0 login`, обрати цей тенант):
@@ -40,7 +44,7 @@
 - **Бекапи бази** — `.github/workflows/db-backup.yml` щоночі; `node docs-sync.mjs backup-list` — список копій на Диску, `backup-upload <файл>` — покласти зашифрований дамп (`docs/architecture/backups.md`).
 - **Як читати вивід `deploy.sh`**: спершу блок «План» (усі кроки по порядку), далі кожен крок — `━━ [n/N] Назва · що робить`; у кроці `✓` — зроблено, `•` — що відбувається, `⚠` — варто глянути, `✗` — тут зупинилось. Наприкінці — зелений «ГОТОВО за …» з часом кожного кроку або червоний «ДЕПЛОЙ ЗУПИНЕНО на кроці [n/N] …» з тим, що встигло пройти. Кольори — лише в терміналі (`NO_COLOR=1` вимикає, `FORCE_COLOR=1` вмикає в лозі).
 - **`deploy.sh` → пункти «Документи» й «Інфраструктура»** — блокноти й документи на Google Диск (за замовчуванням увімкнено) і Terraform (`plan`, `apply` лише змін; за замовчуванням вимкнено); обидва — до деплою коду, помилка зупиняє все. З командного рядка: `./deploy.sh prod drive infra`.
-- **`resend-templates.mjs`** (`deploy.sh` → «Шаблони листів») — порівнює `pulsar-kids-mail-templates/resend/` з Resend і переносить змінене (`--apply`); ключ — `WonderKids/.secrets/resend.env` (`docs/architecture/emails.md`, «Шаблони в Resend»).
+- **`brevo-templates.mjs`** (`deploy.sh` → «Шаблони листів») — збирає з `pulsar-kids-mail-templates/email-templates/<мова>/` автогенеровану `email-templates/brevo/` (`--build`; кожен лист таким, яким іде в Brevo), порівнює її з Brevo і переносить змінене (`--apply`); **`brevo-workflow.mjs`** — сценарії Brevo як код: ланцюжок «Залучення · день N» і листи демо, звіту, плану; `--stale --apply` оновлює лише ті, що відрізняються будовою чи копіями листів, а ручні кроки пише рядками `MANUAL:` (у деплої — помаранчевим); ключі — `WonderKids/.secrets/brevo.env` (`docs/architecture/emails.md`, § Brevo).
 - `secrets-backup.sh` — зашифрована копія `.secrets` у `~/PulsarKidsKeys`, сама перед кожним деплоєм (`docs/architecture/backups.md`).
 - **`terraform.sh`** — Terraform (`docs/architecture/infrastructure.md`); стан у git лише зашифрований (`infra/state/`), розшифровує й шифрує сам.
 - **`docs-notebook.mjs`** — збирає джерела для блокнота Gemini: `docs/docs-gemini-notebook.md` (уся чинна документація, без історії, неопрацьованого, планів і даних сервера) і `.claude/skills-gemini-notebook.md` (усі наші скіли). Те, що не вміщається в один Google Doc, продовжується у файлах `_2`, `_3`… Запускається перед кожним комітом (`deploy.sh`, `autopush.sh`); `--check` — лише перевірити, чи він актуальний.
@@ -69,7 +73,7 @@
 
 - **`ads/creative/`** — вихідники рекламних картинок і відео трьома мовами (слова — у `texts.js`, мова — `?lang=en|pl`; `render.mjs` знімає сторінку headless-браузером, `encode.swift` збирає кадри в mp4); готові файли лежать поруч у `ads/`. Як усе влаштовано — `wonderkids-marketing-handoff/projects/pulsar-kids/docs/strategy/06-meta-ads.md`.
 
-- **`deploy.sh`** (= `aws/deploy.sh`) — деплой на сервер AWS: сайт (`website`), гра (`game`), API (`api`), а також змінні API, Caddyfile, логи, ssh. **Усе питає один раз, на початку**: куди (dev / dev + prod / prod), що, повідомлення коміту (Enter — напише Claude). Після Enter — без жодних запитань:
+- **`deploy.sh`** (= `aws/deploy.sh`) — деплой на сервер AWS: сайт (`website`), гра (`game`), API (`api`), а також змінні API, Caddyfile, логи, ssh. **Питає лише в меню, на початку**: куди (dev / dev + prod / prod) і що. Вибір у меню — це згода на все вибране (деплой, перенесення в Stripe, Brevo, Terraform); далі — без жодних запитань, повідомлення коміту пише Claude (своє — `-m "…"`):
   1. **тут тестів немає** — усі перевірки йдуть на GitHub після пушу, з будь-якої гілки (`npm test`, `mvn verify`, `ApiTest`, сценарії зі Stripe — паралельно). Тут — лише з `--no-commit` у прод (GitHub коду не бачить) або на прохання `--local-checks`; `--skip-checks` — без жодних тут;
   2. **dev**: збирає робочу теку тут і копіює на dev;
   3. коміт усього зміненого в `pulsar-kids/` (від приватного акаунта) з рядком `Deploy: dev` / `Deploy: dev, prod` / `Deploy: prod` і пуш у поточну гілку;

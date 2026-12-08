@@ -26,6 +26,12 @@ public class NoticeSteps {
   int port;
 
   @Autowired
+  private com.pulsarkids.api.mail.service.MailSwitches switches;
+
+  @Autowired
+  private com.pulsarkids.api.data.repo.ParentRepository switchParents;
+
+  @Autowired
   JdbcTemplate db;
 
   @Autowired
@@ -40,7 +46,7 @@ public class NoticeSteps {
     world.family("free", PlanTier.FREE, "uk");
     world.family("paid", PlanTier.FAMILY, "pl");
     world.family("off", PlanTier.FREE, "uk");
-    db.update("UPDATE wk_parents SET offer_emails = FALSE, marketing_emails = FALSE WHERE id = ?", world.ids.get("free"));
+    com.pulsarkids.api.support.StubSwitches.set(switches, switchParents, world.ids.get("free"), Map.of(com.pulsarkids.api.mail.model.MailSwitch.OFFERS, false, com.pulsarkids.api.mail.model.MailSwitch.NEWS, false));
     db.update("UPDATE wk_parents SET disabled = TRUE WHERE id = ?", world.ids.get("off"));
   }
 
@@ -110,8 +116,11 @@ public class NoticeSteps {
 
   @Then("лист мовою родини йде кожному незакритому акаунту, навіть тим, хто відписався від розсилок")
   public void toAll() {
-    assertEquals("notice-uk", world.to(world.ids.get("free")).get(0).at("/template/id").asText());
-    assertEquals("notice-pl", world.to(world.ids.get("paid")).get(0).at("/template/id").asText());
+    for (String[] one : new String[][] {{"free", "uk"}, {"paid", "pl"}}) {
+      JsonNode letter = world.to(world.ids.get(one[0])).get(0);
+      assertEquals("notice", letter.at("/template/id").asText(), letter.toString());
+      assertEquals(one[1], letter.at("/template/variables/LANG").asText(), letter.toString());
+    }
     assertEquals(0, world.to(world.ids.get("off")).size());
   }
 

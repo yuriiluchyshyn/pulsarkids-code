@@ -1,8 +1,8 @@
 import type { MailMock } from './mailPreview';
 
 /**
- * The example values of every letter's template — `pulsar-kids-mail-templates/resend/mocks/<kind>.json`, put into the admin's bundle when
- * it is built (they are ours; the templates themselves are read from Resend). `<kind>` is the template's alias without
+ * The example values of every letter's template — `pulsar-kids-mail-templates/email-templates/mocks/<kind>.json`, put into the admin's bundle when
+ * it is built (they are ours; the templates themselves are read from Brevo). `<kind>` is the template's alias without
  * its language: `engagement-day-zero` for `engagement-day-zero-uk`.
  */
 const FILES = import.meta.glob<MailMock>('@mail-templates/mocks/*.json', { eager: true, import: 'default' });

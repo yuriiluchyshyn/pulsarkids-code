@@ -9,6 +9,7 @@ import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.data.MailEntryRepository;
 import com.pulsarkids.api.mail.model.EngagementBlock;
+import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.mail.model.EngagementStep;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.Mailing;
@@ -36,6 +37,7 @@ public class MailingsService {
   private final ParentRepository parents;
   private final MailEntryRepository journal;
   private final EngagementService engagement;
+  private final MailSwitches switches;
   private final EngagementPerks perks;
   private final SchemaService schema;
   private final TransactionTemplate tx;
@@ -51,13 +53,21 @@ public class MailingsService {
   /** Why the account gets none of the mailing: its switches, consent and plan (`tier` null — not known); null — it does. */
   private EngagementBlock blockOf(Mailing mailing, Engagement.Programme programme, Parent parent, PlanTier tier) {
     if (parent.isDisabled() || !parent.isConfirmed()) return EngagementBlock.DISABLED;
+    try {
+      return subscribedOrWhy(mailing, programme, parent, tier);
+    } catch (MailSwitches.Unavailable err) {
+      return EngagementBlock.UNKNOWN;
+    }
+  }
+
+  private EngagementBlock subscribedOrWhy(Mailing mailing, Engagement.Programme programme, Parent parent, PlanTier tier) {
     return switch (mailing) {
-      case DIGEST -> !parent.isDigestEmails() ? EngagementBlock.OPTED_OUT : tier != null && !perks.report(tier) ? EngagementBlock.NO_REPORT : null;
+      case DIGEST -> !switches.on(parent, MailSwitch.DIGEST) ? EngagementBlock.OPTED_OUT : tier != null && !perks.report(tier) ? EngagementBlock.NO_REPORT : null;
       case ENGAGEMENT -> {
         EngagementBlock block = engagement.blockOf(programme, parent);
         yield block == null && tier != null && tier != PlanTier.FREE ? EngagementBlock.PAID_PLAN : block;
       }
-      case NEWS -> !parent.isMarketingEmails() ? EngagementBlock.OPTED_OUT : Engagement.consented(EngagementService.accountOf(parent)) ? null : EngagementBlock.NO_CONSENT;
+      case NEWS -> !switches.on(parent, MailSwitch.NEWS) ? EngagementBlock.OPTED_OUT : Engagement.consented(EngagementService.accountOf(parent, false)) ? null : EngagementBlock.NO_CONSENT;
     };
   }
 
@@ -98,7 +108,7 @@ public class MailingsService {
           MailFields.LANG, Digest.langOf(parent.getLang(), parent.getCountry()).wire(),
           MailFields.PLAN, tiers.containsKey(parent.getId()) ? tiers.get(parent.getId()).wire() : null,
           MailFields.BLOCK, block == null ? null : block.wire(),
-          MailFields.EXISTING, mailing == Mailing.ENGAGEMENT && parent.getOfferConsentAt() == null && EngagementService.accountOf(parent).existing(),
+          MailFields.EXISTING, mailing == Mailing.ENGAGEMENT && parent.getOfferConsentAt() == null && EngagementService.accountOf(parent, false).existing(),
           MailFields.LAST_AT, Json.iso(MailInbox.asInstant(last.get(parent.getId()))));
     }).toList();
     return Json.map(MailFields.ROWS, rows, MailFields.TOTAL, found.size(), Fields.PAGE, page, MailFields.PAGE_SIZE, PAGE);

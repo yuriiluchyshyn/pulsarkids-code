@@ -16,6 +16,7 @@ import com.pulsarkids.api.mail.data.MailLetter;
 import com.pulsarkids.api.mail.data.MailLetterRepository;
 import com.pulsarkids.api.mail.model.InactiveState;
 import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.ApiError;
@@ -132,7 +133,8 @@ public class InactiveService {
     String body = messages.text(MailText.INACTIVE_BODY.getKey(), lang, day);
     String keep = messages.text(MailText.INACTIVE_KEEP.getKey(), lang);
     outbox.queue(MailOutbox.Letter.ofTemplate(MailKind.INACTIVE, parent.getId(), parent.getEmail(), lang, subject, body + "\n\n" + keep,
-        "inactive-" + lang.wire(), Map.of("TITLE", MailHtml.escape(subject), "BODY", MailHtml.escape(body), "KEEP", MailHtml.escape(keep), "CABINET_URL", MailLinks.cabinet())));
+        MailTemplate.INACTIVE, Map.of("TITLE", MailHtml.escape(subject), "BODY", MailHtml.escape(body), "KEEP", MailHtml.escape(keep), "CABINET_URL", MailLinks.cabinet(),
+        MailTemplate.MANAGE_URL, MailLinks.manage(parent.getId()))));
   }
 
   /** The owner sends the letter that did not arrive once more. */

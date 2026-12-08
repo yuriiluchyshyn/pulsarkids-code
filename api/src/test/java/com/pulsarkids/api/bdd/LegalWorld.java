@@ -34,7 +34,8 @@ final class LegalWorld {
   private final Map<String, String> before = new HashMap<>();
   private final JdbcTemplate db;
   private final int port;
-  private HttpServer resend;
+  /** Brevo's mail on this machine. */
+  private com.pulsarkids.api.support.BrevoMailStub brevo;
   boolean refusing;
   int status;
 
@@ -46,27 +47,18 @@ final class LegalWorld {
     StubPerks.TIERS.clear();
     // Only this scenario's families and letters: others left by earlier scenarios would be told too.
     db.update("DELETE FROM wk_mail_outbox");
-    resend = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    resend.createContext("/emails", (exchange) -> {
-      JsonNode letter = Json.parse(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-      if (!refusing) letters.add(letter);
-      byte[] answer = (refusing ? "{\"message\":\"no such mailbox\"}" : "{\"id\":\"re_" + UUID.randomUUID() + "\"}").getBytes(StandardCharsets.UTF_8);
-      exchange.sendResponseHeaders(refusing ? 422 : 200, answer.length);
-      exchange.getResponseBody().write(answer);
-      exchange.close();
-    });
-    resend.start();
-    for (String name : List.of("RESEND_API_KEY", "RESEND_ENDPOINT", "MAIL_DAILY_LIMIT")) before.put(name, Env.get(name));
-    Env.set("RESEND_API_KEY", "re_test_key");
+    brevo = com.pulsarkids.api.support.BrevoMailStub.start(letters::add, () -> refusing);
+    for (String name : List.of("BREVO_API_KEY", "BREVO_ENDPOINT", "MAIL_DAILY_LIMIT")) before.put(name, Env.get(name));
+    Env.set("BREVO_API_KEY", "xkeysib-test");
     Env.set("MAIL_DAILY_LIMIT", "10000");
-    Env.set("RESEND_ENDPOINT", "http://127.0.0.1:" + resend.getAddress().getPort() + "/emails");
+    Env.set("BREVO_ENDPOINT", brevo.endpoint());
   }
 
   void close() {
     StubPerks.on = false;
     StubPerks.trialDays = 7;
     StubPerks.TIERS.clear();
-    resend.stop(0);
+    brevo.stop();
     before.forEach(Env::set);
     db.update("DELETE FROM wk_settings WHERE key IN ('inactive', 'notices')");
     ids.values().forEach((id) -> db.update("DELETE FROM wk_parents WHERE id = ?", id));

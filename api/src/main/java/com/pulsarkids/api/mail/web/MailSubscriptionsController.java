@@ -75,4 +75,10 @@ public class MailSubscriptionsController extends ApiController {
     if (asker.child()) return ok(MailFields.TIME_ZONE, view.get(MailFields.TIME_ZONE));
     return ok(view);
   }
+
+  /** Brevo, which keeps the switches, is off or out of reach (logged by `MailSwitches`). */
+  @org.springframework.web.bind.annotation.ExceptionHandler(com.pulsarkids.api.mail.service.MailSwitches.Unavailable.class)
+  public ResponseEntity<Object> unavailable(com.pulsarkids.api.mail.service.MailSwitches.Unavailable err) {
+    return refuse(ApiError.SUBSCRIPTIONS_UNAVAILABLE);
+  }
 }

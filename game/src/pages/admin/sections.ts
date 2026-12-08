@@ -20,7 +20,6 @@ export interface Section {
  */
 export const SECTIONS: Section[] = [
   { path: '/admin', icon: 'users', label: 'Акаунти' },
-  { path: '/admin/feedback', icon: 'letter', label: 'Звернення' },
   {
     path: '/admin/mail',
     icon: 'mail',
@@ -34,7 +33,6 @@ export const SECTIONS: Section[] = [
       { to: '/admin/mail/templates', icon: 'sheet', label: 'Шаблони' },
     ],
   },
-  { path: '/admin/leads', icon: 'sheet', label: 'Аркуші: пошта' },
   { path: '/admin/links', icon: 'link', label: 'Посилання' },
   { path: '/admin/referrals', icon: 'gift', label: 'Запрошення' },
   {

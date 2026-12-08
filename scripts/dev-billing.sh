@@ -109,8 +109,8 @@ STRIPE_LIVE_SECRET_KEY=
 STRIPE_LIVE_PUBLISHABLE_KEY=
 STRIPE_LIVE_WEBHOOK_SECRET=
 # Letters are not sent from this machine: they are kept in /admin/mail («Пошта»).
-# To get them into your own mailbox, put a Resend key here (they go to the account's address).
-RESEND_API_KEY=
+# To get them into your own mailbox, put a Brevo key here (they go to the account's address).
+BREVO_API_KEY=
 FEEDBACK_TO=owner@localhost
 # The links in letters lead to the local cabinet.
 PARENTS_URL=http://localhost:4321

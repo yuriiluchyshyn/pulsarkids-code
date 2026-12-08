@@ -4,7 +4,7 @@ import com.pulsarkids.api.model.Wire;
 
 /**
  * What a letter is. In the outbox it says which of the parent's switches may stop it: the weekly digest
- * (`digest_emails`), news (`marketing_emails`), tips and offers (`offer_emails`); a preview the owner asked for answers to no switch. In the
+ * (`MailSwitch.DIGEST`), news (`NEWS`), tips and offers (`OFFERS`); a preview the owner asked for answers to no switch. In the
  * journal (`wk_mail_log`) it also names the letters sent past the outbox — a letter of the site's form forwarded to
  * the owner, the owner's answer to it, an invoice, a change of plan — the owner's answer from «Пошта», and a letter
  * received.
@@ -12,13 +12,13 @@ import com.pulsarkids.api.model.Wire;
 public enum MailKind implements Wire {
   DIGEST,
   MARKETING,
-  /** Tips for parents and special offers (`offer_emails`). */
+  /** Tips for parents and special offers (`MailSwitch.OFFERS`). */
   OFFERS,
-  /** Closed games a child keeps touching (`blurred_game_emails`). */
+  /** Closed games a child keeps touching (`MailSwitch.LOCKED_GAMES`). */
   LOCKED_GAMES,
   /** The one letter of a demo begun on the site (`DemoLetter`): a letter of the service, no switch stops it. */
   DEMO,
-  /** The engagement programme's five letters (`EngagementStep`); they answer to `offer_emails`. */
+  /** The engagement programme's five letters (`EngagementStep`); they answer to `MailSwitch.OFFERS`. */
   ENGAGEMENT_0,
   ENGAGEMENT_1,
   ENGAGEMENT_3,
@@ -42,7 +42,9 @@ public enum MailKind implements Wire {
   /** An account nobody opens is to be deleted (`Inactive`): a letter of the service, no switch stops it. */
   INACTIVE,
   /** A change of the terms, a price or the privacy policy (`NoticeKind`): a letter of the service, no switch stops it. */
-  NOTICE;
+  NOTICE,
+  /** A plan bought or changed: what it opens (`PlanWelcomeLetter`); a letter of the service, no switch stops it. */
+  PLAN_WELCOME;
 
   @Override
   public String wire() {

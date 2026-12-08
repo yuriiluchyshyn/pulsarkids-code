@@ -22,6 +22,7 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.GiftSource;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.PlanKind;
+import com.pulsarkids.api.model.PlanChosen;
 import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.PromoReward;
 import com.pulsarkids.api.model.Wire;
@@ -592,6 +593,60 @@ public class SubscriptionService implements PlanPerks {
     Subscription.CancellationDetails why = event.getCancellationDetails();
     String reason = why == null ? null : why.getFeedback() != null ? why.getFeedback() : why.getReason();
     return new PaidFamily(parent, period, reason);
+  }
+
+  /** The fields of Stripe's `previous_attributes` a plan's beginning or change shows in. */
+  private static final String STATUS_FIELD = "status";
+  private static final String ITEMS_FIELD = "items";
+  private static final String DATA_FIELD = "data";
+  private static final String PRICE_FIELD = "price";
+  private static final String PRODUCT_FIELD = "product";
+  /** A subscription in these was not begun yet: its first payment had not gone through. */
+  private static final Set<String> NOT_BEGUN = Set.of("incomplete", "incomplete_expired");
+
+  /**
+   * The plan a subscription has just begun or moved to (`PlanChosen`), or null: it is active or in its trial, and it
+   * was made now (`created`), its first payment went through (`status` was incomplete), or its plan is another one
+   * (`items` with another plan's product — more children on the same plan are no new plan). `previous` — Stripe's
+   * `previous_attributes` of the event.
+   */
+  public PlanChosen chosen(Subscription subscription, Map<String, Object> previous, boolean created) throws StripeException {
+    String status = subscription.getStatus();
+    if (!ACTIVE.equals(status) && !TRIALING.equals(status)) return null;
+    return chosenIn(subscription, previous, created, billing.catalog(BillingMode.ofLivemode(subscription.getLivemode())));
+  }
+
+  /** `chosen` with the catalogue at hand. */
+  public static PlanChosen chosenIn(Subscription subscription, Map<String, Object> previous, boolean created, Catalog.View view) {
+    String status = subscription.getStatus();
+    if (!ACTIVE.equals(status) && !TRIALING.equals(status)) return null;
+    Integer parentId = subscription.getMetadata() == null ? null : whole(subscription.getMetadata().get(META_PARENT));
+    if (parentId == null) return null;
+    SubscriptionItem item = heldItem(subscription, view);
+    if (item == null) return null;
+    String product = item.getPrice().getProduct();
+    boolean begun = created || (previous != null && NOT_BEGUN.contains(String.valueOf(previous.get(STATUS_FIELD))));
+    boolean moved = previous != null && previous.containsKey(ITEMS_FIELD) && !productsIn(previous.get(ITEMS_FIELD)).contains(product);
+    if (!begun && !moved) return null;
+    Map<Lang, String> names = new java.util.EnumMap<>(Lang.class);
+    Map<Lang, List<String>> features = new java.util.EnumMap<>(Lang.class);
+    for (Lang lang : Lang.values()) {
+      names.put(lang, Catalog.planName(view, product, lang));
+      features.put(lang, Catalog.features(view, product, lang));
+    }
+    Instant trialEnd = TRIALING.equals(status) && subscription.getTrialEnd() != null ? Instant.ofEpochSecond(subscription.getTrialEnd()) : null;
+    return new PlanChosen(parentId, Catalog.tierOf(view, product), names, features, trialEnd);
+  }
+
+  /** The products of the items Stripe's `previous_attributes` holds. */
+  private static Set<String> productsIn(Object items) {
+    Set<String> out = new java.util.HashSet<>();
+    if (items instanceof Map<?, ?> list && list.get(DATA_FIELD) instanceof List<?> data) {
+      for (Object one : data) {
+        if (one instanceof Map<?, ?> item && item.get(PRICE_FIELD) instanceof Map<?, ?> price && price.get(PRODUCT_FIELD) != null) out.add(String.valueOf(price.get(PRODUCT_FIELD)));
+      }
+    }
+    return out;
   }
 
   /** The line of the paid plan in a subscription, or null (a subscription of Basic). */

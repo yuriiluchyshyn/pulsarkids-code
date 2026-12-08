@@ -1,0 +1,16 @@
+{
+  "answer": "{% if params.LANG == \"pl\" %}Odpowiedź od Pulsar Kids{% elif params.LANG == \"en\" %}An answer from Pulsar Kids{% else %}Відповідь від Pulsar Kids{% endif %}",
+  "demo-started": "{% if contact.MAIL_LANG == \"pl\" %}Demo Pulsar Kids otwarte — wszystkie gry przez 7 dni{% elif contact.MAIL_LANG == \"en\" %}Your Pulsar Kids demo is open — every game for 7 days{% else %}Демо Pulsar Kids відкрито — усі ігри на 7 днів{% endif %}",
+  "digest": "{{ contact.WEEK_SUBJECT }}",
+  "engagement-day-fourteen": "{% if contact.PLAYED %}{{ contact.E14_SUBJECT_P }}{% else %}{{ contact.E14_SUBJECT_N }}{% endif %}",
+  "engagement-day-one": "{% if contact.PLAYED %}{{ contact.E1_SUBJECT_P }}{% else %}{{ contact.E1_SUBJECT_N }}{% endif %}",
+  "engagement-day-seven": "{% if contact.PLAYED %}{{ contact.E7_SUBJECT_P }}{% else %}{{ contact.E7_SUBJECT_N }}{% endif %}",
+  "engagement-day-three": "{% if contact.PLAYED %}{{ contact.E3_SUBJECT_P }}{% else %}{{ contact.E3_SUBJECT_N }}{% endif %}",
+  "engagement-day-zero": "{{ contact.E0_SUBJECT }}",
+  "inactive": "{% if params.LANG == \"pl\" %}Państwa konto Pulsar Kids zostanie usunięte{% elif params.LANG == \"en\" %}Your Pulsar Kids account will be deleted{% else %}Ваш акаунт Pulsar Kids буде видалено{% endif %}",
+  "locked-games": "{% if params.LANG == \"pl\" %}Gry, które interesują Twoje dziecko{% elif params.LANG == \"en\" %}Games your child is interested in{% else %}Ігри, які цікавлять вашу дитину{% endif %}",
+  "notice": "{% if params.LANG == \"pl\" %}Zmiany w Pulsar Kids{% elif params.LANG == \"en\" %}Changes at Pulsar Kids{% else %}Зміни в Pulsar Kids{% endif %}",
+  "plan-welcome": "{{ contact.PLAN_SUBJECT }}",
+  "site-letter": "{% if params.LANG == \"pl\" %}Pulsar Kids · wiadomość ze strony{% elif params.LANG == \"en\" %}Pulsar Kids · a letter from the site{% else %}Pulsar Kids · лист із сайту{% endif %}",
+  "withdrawal": "{% if params.LANG == \"pl\" %}Otrzymaliśmy Twoje odstąpienie od umowy{% elif params.LANG == \"en\" %}We have received your withdrawal from the contract{% else %}Ми отримали вашу відмову від договору{% endif %}"
+}

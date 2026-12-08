@@ -254,6 +254,7 @@
     "saved": "Saved",
     "failed": "Could not save. Please try again.",
     "badLink": "The link from the email is out of date or broken. Sign in to the parents’ area to manage emails.",
+    "unavailable": "Your email settings cannot be opened right now. Please try again in a few minutes.",
     "signIn": "Sign in",
     "back": "Back to the parents’ area",
     "loading": "Loading…",

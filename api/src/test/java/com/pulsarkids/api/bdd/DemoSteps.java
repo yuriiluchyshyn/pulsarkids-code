@@ -69,6 +69,12 @@ public class DemoSteps {
   int port;
 
   @Autowired
+  private com.pulsarkids.api.mail.service.MailSwitches switches;
+
+  @Autowired
+  private com.pulsarkids.api.data.repo.ParentRepository switchParents;
+
+  @Autowired
   JdbcTemplate db;
 
   @Autowired
@@ -117,6 +123,21 @@ public class DemoSteps {
   public void begin() throws Exception {
     world = null;
     emails.clear();
+    com.pulsarkids.api.support.StubLetters.clear();
+  }
+
+  /** The demo's letter as Brevo's automation is handed it (`StubLetters`): its automation's list, template, subject and words. */
+  private JsonNode demoLetter() {
+    List<com.pulsarkids.api.mail.service.BrevoLetters.Letter> got = com.pulsarkids.api.support.StubLetters.to(email);
+    assertEquals(1, got.size(), got.toString());
+    com.pulsarkids.api.mail.service.BrevoLetters.Letter one = got.get(0);
+    com.fasterxml.jackson.databind.node.ObjectNode out = com.pulsarkids.api.core.Json.object();
+    out.put("subject", one.subject());
+    out.put("list", one.template().getList().getTitle());
+    com.fasterxml.jackson.databind.node.ObjectNode template = out.putObject("template");
+    template.put("id", one.template().getBrevoName());
+    template.set("variables", com.pulsarkids.api.core.Json.MAPPER.valueToTree(one.variables()));
+    return out;
   }
 
   private LegalWorld world() throws Exception {
@@ -197,10 +218,10 @@ public class DemoSteps {
 
   @Then("^поради й пропозиції (увімкнено|вимкнено), новини (увімкнено|вимкнено), звіт про дитину увімкнено$")
   public void lettersAre(String offers, String news) {
-    Map<String, Object> row = db.queryForMap("SELECT offer_emails, marketing_emails, digest_emails FROM wk_parents WHERE id = ?", parent);
-    assertEquals(ON.equals(offers), row.get("offer_emails"));
-    assertEquals(ON.equals(news), row.get("marketing_emails"));
-    assertEquals(true, row.get("digest_emails"));
+    java.util.Set<com.pulsarkids.api.mail.model.MailSwitch> on = com.pulsarkids.api.support.StubSwitches.of(switches, switchParents, parent);
+    assertEquals(ON.equals(offers), on.contains(com.pulsarkids.api.mail.model.MailSwitch.OFFERS));
+    assertEquals(ON.equals(news), on.contains(com.pulsarkids.api.mail.model.MailSwitch.NEWS));
+    assertTrue(on.contains(com.pulsarkids.api.mail.model.MailSwitch.DIGEST));
   }
 
   @Then("^згода на поради — (?:записана, підстава «(\\w+)»|не записана)$")
@@ -331,22 +352,24 @@ public class DemoSteps {
     assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM wk_parents WHERE id = ? AND (stripe_customer_test IS NOT NULL OR stripe_customer_live IS NOT NULL)", Integer.class, parent));
   }
 
-  @Then("на цю адресу йде один лист {string}")
-  public void oneLetter(String template) {
-    List<JsonNode> got = world.to(parent);
-    assertEquals(1, got.size(), got.toString());
-    assertEquals(template, got.get(0).at("/template/id").asText());
+  @Then("сценарій Brevo {string} отримує для цієї адреси один лист {string}")
+  public void oneLetter(String automation, String template) {
+    JsonNode letter = demoLetter();
+    assertEquals(automation, letter.get("list").asText(), letter.toString());
+    assertEquals(template, letter.at("/template/id").asText());
     // The button opens the demo's parents' area itself, no sign-in page (`DemoService.resume`).
-    assertTrue(got.get(0).at("/template/variables/CABINET_URL").asText().contains(Routes.DEMO_RESUME + "?" + Fields.TOKEN + "=" + DemoTokens.sign(parent)), got.get(0).toString());
+    assertTrue(letter.at("/template/variables/CABINET_URL").asText().contains(Routes.DEMO_RESUME + "?" + Fields.TOKEN + "=" + DemoTokens.sign(parent)), letter.toString());
   }
 
   @Then("інших листів — залучення, звіту, новин — непідтверджена адреса не отримує")
   public void noOtherLetters() {
     Instant later = Instant.now().plus(Duration.ofDays(2));
-    engagement.pass(later);
+    // The engagement letters are Brevo's: an unconfirmed address never gets into the programme's list.
+    assertFalse(engagement.forBrevo(switchParents.findById(parent).orElseThrow(), true, com.pulsarkids.api.mail.service.EngagementService.Contact.NONE, later).member());
     lockedGames.pass(later);
     world.deliver(outbox);
-    assertEquals(1, world.to(parent).size());
+    assertEquals(0, world.to(parent).size(), world.to(parent).toString());
+    assertEquals(1, com.pulsarkids.api.support.StubLetters.to(email).size());
   }
 
   @When("демо-батьки починають оплату плану")
@@ -560,7 +583,7 @@ public class DemoSteps {
 
   @Then("лист каже, що демо відкрито з усіма іграми на 7 днів, і пропонує «Сімейний» окремою кнопкою")
   public void letterSays() {
-    JsonNode letter = world.to(parent).get(0);
+    JsonNode letter = demoLetter();
     String subject = letter.get("subject").asText().toLowerCase();
     assertTrue(subject.contains("демо") && subject.contains("7 днів"), letter.toString());
     assertEquals(email, letter.at("/template/variables/USER_EMAIL").asText(), letter.toString());
@@ -581,7 +604,7 @@ public class DemoSteps {
 
   @Then("картка «Сімейного» в листі не обіцяє безкоштовних днів")
   public void noTrialInLetter() {
-    JsonNode letter = world.to(parent).get(0);
+    JsonNode letter = demoLetter();
     assertEquals("Без реклами", letter.at("/template/variables/TRIAL_BADGE").asText(), letter.toString());
     assertEquals("Обрати «Сімейний»", letter.at("/template/variables/UPGRADE_BUTTON").asText(), letter.toString());
   }

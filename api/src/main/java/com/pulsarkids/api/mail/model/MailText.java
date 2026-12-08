@@ -41,6 +41,11 @@ public enum MailText {
   DIGEST_NAMED("mail.digest.named"),
   LOCKED_SUBJECT("mail.locked.subject"),
   LOCKED_LINE("mail.locked.line"),
+  /** The greeting of a plan bought or changed (`PlanWelcomeLetter`): the plan's name in each; the trial's last day. */
+  PLAN_WELCOME_SUBJECT("mail.plan_welcome.subject"),
+  PLAN_WELCOME_TITLE("mail.plan_welcome.title"),
+  PLAN_WELCOME_INTRO("mail.plan_welcome.intro"),
+  PLAN_WELCOME_TRIAL("mail.plan_welcome.trial"),
   /** The one letter a demo account gets (`DemoLetter`). */
   DEMO_SUBJECT("mail.demo.subject"),
   DEMO_TEXT("mail.demo.text"),

@@ -203,18 +203,6 @@ const sessionBody = (childId: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-/** An address left on the site to print the worksheets (`/api/site/leads`). */
-export interface SheetLead {
-  id: number;
-  email: string;
-  lang: string | null;
-  country: string | null;
-  page: string | null;
-  source: string | null;
-  link: string | null;
-  createdAt: string;
-}
-
 export const api = {
   /**
    * Email-only PARENT login. An unknown address fails with `account_not_found`
@@ -482,7 +470,7 @@ export interface AdminChild {
 }
 
 /** The steps of deleting an account whole, in the order they are taken (`/api/admin/erasure`). */
-export type ErasureStepId = 'stripe_subscriptions' | 'stripe_customers' | 'auth0' | 'letters' | 'sheet_leads' | 'invitations' | 'account';
+export type ErasureStepId = 'stripe_subscriptions' | 'stripe_customers' | 'auth0' | 'brevo' | 'letters' | 'invitations' | 'account';
 /** pending — something is left; done — nothing is; failed — see `error`; off — the service is not set up on the server. */
 export type ErasureStatus = 'pending' | 'done' | 'failed' | 'off';
 
@@ -502,7 +490,7 @@ export interface ErasureStepView {
   step: ErasureStepId;
   status: ErasureStatus;
   items: ErasureItem[];
-  /** Rows of ours the step deletes (letters, the worksheets' list, invitations). */
+  /** Rows of ours the step deletes (letters, invitations). */
   count: number | null;
   /** Why it failed, in the service's own words; `steps_left: …` — the account waits for these steps. */
   error: string | null;
@@ -736,35 +724,6 @@ interface LinksPage {
   visits: MarketingVisit[];
 }
 
-export type FeedbackKind = 'bug' | 'idea' | 'game' | 'other';
-export type FeedbackStatus = 'new' | 'answered' | 'done';
-
-/** A letter from the «Написати нам» form of the public site. */
-export interface FeedbackLetter {
-  id: number;
-  kind: FeedbackKind;
-  message: string;
-  /** Empty when the sender left no address — then there is nowhere to answer. */
-  email: string;
-  /** What was attached. The files themselves exist only in the forwarded email. */
-  files: { name: string; type: string; size: number }[];
-  status: FeedbackStatus;
-  /** When the letter reached the owner's mailbox (null = it has not). */
-  mailedAt: string | null;
-  mailError: string | null;
-  /** The attached files are still on the server, waiting to be mailed. */
-  filesWaiting: boolean;
-  userAgent: string;
-  createdAt: string;
-  replies: { id: number; body: string; mailed: boolean; createdAt: string }[];
-}
-
-/** `mailReady` is false while the server has no mail key or owner address. */
-interface FeedbackList {
-  letters: FeedbackLetter[];
-  mailReady: boolean;
-}
-
 /** A plan as `/admin/settings/plans` edits it: its rights, every game as it stands, and the owner's own choices. */
 export interface AdminPlanRights extends PlanRights {
   games: Record<string, boolean>;
@@ -890,9 +849,9 @@ export const adminApi = {
     return request<BillingStatus>('/api/admin/billing', { adminKey });
   },
 
-  /** Where an account is in the dashboards: its Auth0 users and its Stripe customer on the chosen side. */
+  /** Where an account is in the dashboards: its Auth0 users, its Stripe customer on the chosen side, its Brevo contact. */
   accountConsoles(adminKey: string, parentId: number) {
-    return request<{ auth0: string[]; stripe: string | null }>(`/api/admin/users?part=consoles&id=${parentId}`, { adminKey });
+    return request<{ auth0: string[]; stripe: string | null; brevo?: string | null }>(`/api/admin/users?part=consoles&id=${parentId}`, { adminKey });
   },
 
   getAvailability(adminKey: string) {
@@ -904,10 +863,6 @@ export const adminApi = {
     return request<{ availability: AvailabilityRules; siteBuild?: SiteBuildState }>('/api/admin/users?part=availability', { method: 'PUT', adminKey, body: { availability } });
   },
 
-  /** The addresses parents left on the site to print the worksheets, newest first. */
-  listSheetLeads(adminKey: string) {
-    return request<{ leads: SheetLead[] }>('/api/admin/users?part=leads', { adminKey });
-  },
 
   /** The owner's links and the arrivals of the last `days` days (0 — all time). */
   listLinks(adminKey: string, days: number) {
@@ -927,18 +882,6 @@ export const adminApi = {
     return request<LinksPage>(`/api/admin/users?part=links&days=${days}&id=${id}`, { method: 'DELETE', adminKey });
   },
 
-  listFeedback(adminKey: string) {
-    return request<FeedbackList>('/api/admin/feedback', { adminKey });
-  },
-
-  /** Answer a letter by email, file it (`status`) or forward it to the mailbox again (`resend`). */
-  updateFeedback(adminKey: string, id: number, change: { reply: string } | { status: FeedbackStatus } | { resend: true }) {
-    return request<FeedbackList>('/api/admin/feedback', { method: 'PUT', adminKey, body: { id, ...change } });
-  },
-
-  deleteFeedback(adminKey: string, id: number) {
-    return request<FeedbackList>(`/api/admin/feedback?id=${id}`, { method: 'DELETE', adminKey });
-  },
 };
 
 // ---------------------------------------------------------------------------
@@ -1246,7 +1189,7 @@ export const mailApi = {
 export type MailKind =
   | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'engagement_14' | 'locked_games'
   | 'demo' | 'offers' | 'marketing' | 'referral'
-  | 'withdrawal' | 'inactive' | 'notice' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
+  | 'withdrawal' | 'inactive' | 'notice' | 'plan_welcome' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
 export type MailStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'received';
 
 export interface AdminMailLetter {
@@ -1269,7 +1212,7 @@ export interface AdminMailOverview {
   sending: boolean;
   /** Who letters to families come from (`MAIL_FROM`). */
   from: string;
-  /** Resend Inbound is connected (`RESEND_INBOUND_SECRET`). */
+  /** Brevo's webhooks (incoming letters among them) have their secret (`BREVO_WEBHOOK_TOKEN`). */
   receiving: boolean;
   dailyLimit: number;
   counts: Record<MailStatus, number>;
@@ -1307,7 +1250,7 @@ export interface MailLogPage {
 }
 
 export type MailingId = 'digest' | 'engagement' | 'news';
-export type MailBlock = 'off' | 'disabled' | 'stopped' | 'opted_out' | 'no_consent' | 'paid_plan' | 'no_report' | 'failed' | 'done';
+export type MailBlock = 'off' | 'disabled' | 'opted_out' | 'no_consent' | 'paid_plan' | 'no_report' | 'unknown';
 
 export interface Mailing {
   id: MailingId;
@@ -1326,7 +1269,7 @@ export interface MailingPage {
 }
 
 export type EngagementStep = 'day_0' | 'day_1' | 'day_3' | 'day_7' | 'day_14';
-/** A letter's template as Resend keeps it (`GET /api/admin/mail-templates`); kind and language come from its alias. */
+/** A letter's template as Brevo keeps it (`GET /api/admin/mail-templates`); kind and language come from its alias. */
 export interface MailTemplate {
   id: string;
   name: string | null;
@@ -1343,35 +1286,6 @@ export interface MailTemplateDetail extends MailTemplate {
   text: string | null;
   variables: string[];
 }
-export type EngagementAction = 'start' | 'stop' | 'resume' | 'send';
-
-/** An account's letters and the engagement programme's state. */
-export interface Timeline {
-  programme: boolean;
-  timeZone: string;
-  /** `basis`: `signup` — «don't want letters» left unticked at the sign-up; `answer` — the parents' own «yes» later. */
-  consent: { at: string | null; basis: 'signup' | 'answer' | null; existing: boolean; needed: boolean };
-  startedAt: string | null;
-  stoppedAt: string | null;
-  letters: { id: number; kind: MailKind; step: EngagementStep | null; subject: string; status: MailStatus; error: string | null; createdAt: string }[];
-  planned: { step: EngagementStep; at: string }[];
-  block: MailBlock | null;
-  codes: { period: 'month' | 'year'; code: string; until: string | null; active: boolean }[];
-  /** The family's contact in Brevo: its page, the last refusal, the letters Brevo sent; null — Brevo is off. */
-  brevo?: BrevoContact | null;
-}
-
-/** What Brevo's statistics say became of a letter: the furthest it got, or what stopped it. */
-export type BrevoState =
-  | 'requests' | 'deferred' | 'delivered' | 'opened' | 'clicks'
-  | 'softBounces' | 'hardBounces' | 'blocked' | 'spam' | 'invalid' | 'unsubscribed' | 'error';
-
-export interface BrevoContact {
-  contact: string | null;
-  failure: { error: string; at: string } | null;
-  history: { subject: string | null; at: string; state: BrevoState; error: string | null }[];
-}
-
 /** The programme for everyone: on or off, and whether its letters offer discounts in the EU. */
 export interface EngagementProgramme {
   enabled: boolean;
@@ -1388,7 +1302,7 @@ export type AskingLetter = keyof typeof MAIL_ANSWERS;
 export type MailAnswer = (typeof MAIL_ANSWERS)[AskingLetter][number];
 
 export interface MailAnswersPage {
-  letters: { letter: AskingLetter; sent: number; answered: number; counts: Partial<Record<MailAnswer, number>> }[];
+  letters: { letter: AskingLetter; answered: number; counts: Partial<Record<MailAnswer, number>> }[];
   countries: string[];
   rows: { parentId: number; email: string; lang: string; country: string | null; letter: AskingLetter; answer: MailAnswer; comment: string | null; at: string }[];
   total: number;
@@ -1502,7 +1416,7 @@ export const noticesApi = {
 };
 
 export const adminMailApi = {
-  /** Every template Resend keeps — read from Resend each time, no copy of ours. */
+  /** Every template Brevo keeps — read from Brevo each time, no copy of ours. */
   templates(adminKey: string) {
     return request<{ templates: MailTemplate[] }>('/api/admin/mail-templates', { adminKey });
   },
@@ -1539,12 +1453,6 @@ export const adminMailApi = {
     const query = new URLSearchParams({ page: String(filter.page) });
     for (const name of ['letter', 'lang', 'country', 'from', 'to'] as const) if (filter[name]) query.set(name, filter[name]);
     return request<MailAnswersPage>(`/api/admin/mail-answers?${query}`, { adminKey });
-  },
-  timeline(adminKey: string, parentId: number) {
-    return request<Timeline>(`/api/admin/engagement?parentId=${parentId}`, { adminKey });
-  },
-  engage(adminKey: string, parentId: number, action: EngagementAction, step?: EngagementStep) {
-    return request<Timeline>('/api/admin/engagement', { method: 'POST', adminKey, body: step ? { parentId, action, step } : { parentId, action } });
   },
   conversation(adminKey: string, address: string) {
     return request<{ conversation: MailLetter[] }>(`/api/admin/mail?address=${encodeURIComponent(address)}`, { adminKey });

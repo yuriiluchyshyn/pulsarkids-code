@@ -43,4 +43,10 @@ public class MailUnsubscribeController extends ApiController {
     if (!subscriptions.unsubscribe(id, Wire.of(MailKind.class, kind))) throw new HttpError(ApiError.ACCOUNT_NOT_FOUND);
     return ok(MailFields.KIND, kind);
   }
+
+  /** Brevo, which keeps the switches, is off or out of reach (logged by `MailSwitches`). */
+  @org.springframework.web.bind.annotation.ExceptionHandler(com.pulsarkids.api.mail.service.MailSwitches.Unavailable.class)
+  public ResponseEntity<Object> unavailable(com.pulsarkids.api.mail.service.MailSwitches.Unavailable err) {
+    return refuse(ApiError.SUBSCRIPTIONS_UNAVAILABLE);
+  }
 }

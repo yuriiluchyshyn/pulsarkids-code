@@ -10,6 +10,7 @@ import com.pulsarkids.api.mail.data.MailEntry;
 import com.pulsarkids.api.mail.data.MailEntryRepository;
 import com.pulsarkids.api.mail.model.MailDirection;
 import com.pulsarkids.api.mail.model.MailKind;
+import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.service.SchemaService;
 import java.util.List;
@@ -21,7 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The one door every letter of ours leaves by: hands it to Resend (`core/Mail`) and writes it into the journal
+ * The one door every letter of ours leaves by: hands it to Brevo (`core/Mail`) and writes it into the journal
  * (`wk_mail_log`) — sent or not, with its text — so the owner sees every conversation in the admin's «Пошта».
  * Letters to families go from `Mail.familyFrom()` (`hello@`), the forwards to the owner from `Mail.ownerFrom()`.
  */
@@ -49,14 +50,14 @@ public class MailSender {
   }
 
   /**
-   * Sends a letter made of a template kept in Resend (`Mail.sendTemplate`) and records it like any other: `subject`
-   * and `text` are what the journal shows of it (Resend renders the real one from the template and `variables`).
+   * Sends a letter made of a template kept in Brevo (`Mail.sendTemplate`) and records it like any other: `subject`
+   * and `text` are what the journal shows of it (Brevo renders the real one from the template and `variables`).
    */
   public String sendTemplate(MailKind kind, String to, String template, Map<String, String> variables, String subject, String text) {
     return sendTemplate(kind, to, template, variables, subject, text, Map.of(), null);
   }
 
-  /** The same with headers of its own (`List-Unsubscribe`), its own subject, and — `at` — sent by Resend at that moment, not now. */
+  /** The same with headers of its own (`List-Unsubscribe`), its own subject, and — `at` — sent by Brevo at that moment, not now. */
   public String sendTemplate(MailKind kind, String to, String template, Map<String, String> variables, String subject, String text, Map<String, String> headers, java.time.Instant at) {
     Outgoing letter = new Outgoing(kind, Mail.familyFrom(), to, null, subject, text, null, null, List.of(), headers);
     String id = null;
@@ -72,7 +73,26 @@ public class MailSender {
     }
   }
 
-  /** Sends and records; answers Resend's id. A refusal is recorded too, then thrown on. */
+  /**
+   * Sends `letter` made of a template kept in Brevo — its sender, Reply-To and files as they are, the template's look
+   * with `variables` (its own `LANG` among them) — and records it like any other: `text` is what the journal shows.
+   */
+  public String sendTemplate(Outgoing letter, MailTemplate template, Map<String, String> variables) {
+    String id = null;
+    String error = null;
+    try {
+      id = Mail.sendTemplate(letter.from(), letter.to(), template.getBrevoName(), variables, letter.headers() == null ? Map.of() : letter.headers(),
+          letter.subject(), null, letter.replyTo(), letter.attachments() == null ? List.of() : letter.attachments());
+      return id;
+    } catch (RuntimeException err) {
+      error = err.getMessage();
+      throw err;
+    } finally {
+      record(letter, id, error);
+    }
+  }
+
+  /** Sends and records; answers Brevo's id. A refusal is recorded too, then thrown on. */
   public String send(Outgoing letter) {
     String id = null;
     String error = null;
@@ -89,7 +109,7 @@ public class MailSender {
   }
 
   /**
-   * Writes into the journal a letter that did not leave through Resend: one Brevo sent (`id` — Brevo's id of it), or
+   * Writes into the journal a letter that was not handed over by this door: one Brevo sent by itself (`id` — Brevo's id of it), or
    * one not sent at all (`SKIPPED`, `error` — why), so the admin's «Листи» shows every letter of an account.
    */
   public void note(MailKind kind, String to, String subject, String text, String id, MailStatus status, String error) {

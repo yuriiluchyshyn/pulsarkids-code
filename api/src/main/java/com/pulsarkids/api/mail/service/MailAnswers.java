@@ -8,20 +8,15 @@ import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.data.MailAnswerEntry;
 import com.pulsarkids.api.mail.data.MailAnswerRepository;
-import com.pulsarkids.api.mail.data.MailEntry;
-import com.pulsarkids.api.mail.data.MailEntryRepository;
 import com.pulsarkids.api.mail.model.EngagementStep;
 import com.pulsarkids.api.mail.model.MailAnswer;
-import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.Messages;
 import com.pulsarkids.api.service.SchemaService;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -40,9 +35,7 @@ public class MailAnswers {
   public static final int MAX_COMMENT = 1000;
 
   private final MailAnswerRepository answers;
-  private final MailEntryRepository journal;
   private final ParentRepository parents;
-  private final Messages messages;
   private final SchemaService schema;
   private final TransactionTemplate tx;
 
@@ -87,18 +80,7 @@ public class MailAnswers {
     return (filter.from() == null || !day.isBefore(filter.from())) && (filter.to() == null || !day.isAfter(filter.to()));
   }
 
-  /** Whether the journal's letter asked: its text holds the question in one of the languages. */
-  private boolean asked(MailEntry entry, EngagementStep letter) {
-    return entry.getBodyText() != null && Arrays.stream(Lang.values()).anyMatch((lang) -> entry.getBodyText().contains(messages.text(EngagementService.question(letter).getKey(), lang)));
-  }
-
-  private long sentTo(EngagementStep letter, Filter filter, Map<Integer, Parent> everyone) {
-    return journal.findByKindAndStatus(letter.getKind().wire(), MailStatus.SENT.wire()).stream()
-        .filter((one) -> one.getParentId() != null && suits(filter, everyone.get(one.getParentId())) && within(filter, one.getCreatedAt()) && asked(one, letter))
-        .map(MailEntry::getParentId).distinct().count();
-  }
-
-  /** How many answered what, of how many asked, and a page of the answers, newest first. */
+  /** How many answered what (Brevo sends the letters, so who got one is seen in Brevo), and a page of the answers, newest first. */
   public Map<String, Object> all(Filter filter) {
     schema.ensure();
     return tx.execute((status) -> {
@@ -109,7 +91,7 @@ public class MailAnswers {
         List<MailAnswerEntry> of = found.stream().filter((one) -> letter.wire().equals(one.getId().letter())).toList();
         Map<String, Object> counts = new LinkedHashMap<>();
         MailAnswer.of(letter).forEach((answer) -> counts.put(answer.wire(), of.stream().filter((one) -> answer.wire().equals(one.getAnswer())).count()));
-        return Json.map(MailFields.LETTER, letter.wire(), MailFields.SENT, sentTo(letter, filter, everyone), MailFields.ANSWERED, of.size(), MailFields.COUNTS, counts);
+        return Json.map(MailFields.LETTER, letter.wire(), MailFields.ANSWERED, of.size(), MailFields.COUNTS, counts);
       }).toList();
       List<MailAnswerEntry> listed = filter.letter() == null ? found : found.stream().filter((one) -> filter.letter().wire().equals(one.getId().letter())).toList();
       List<Map<String, Object>> rows = listed.stream().skip((long) (Math.max(1, filter.page()) - 1) * PAGE).limit(PAGE).map((one) -> {

@@ -50,25 +50,11 @@ public class Parent {
   /** How many times the parent signed in (`POST /api/auth/login`); the plan is asked for from the second on. */
   private int logins;
 
-  /** The weekly digest of the children's progress (the cabinet's «Розсилка»); on by default. */
-  private boolean digestEmails = true;
-  /** News: new games, themed planets; on by default. */
-  private boolean marketingEmails = true;
-
-  /** Tips for parents and special offers — apart from the news since 2026-11-25; on by default. */
-  private boolean offerEmails = true;
-
-  /** When the parents said «yes» to tips and offers; NULL — never asked or not answered. Off again is `offerEmails`. */
+  /** When the parents said «yes» to tips and offers (the proof Brevo keeps none of); NULL — never asked, not answered or taken back. */
   private Instant offerConsentAt;
   /** Why that «yes» counts (`ConsentBasis` wire); NULL with no consent. */
   private String offerConsentBasis;
-  /** The engagement programme: begun anew by the owner (its earlier letters no longer count); NULL — by the rules. */
-  private Instant funnelStartedAt;
-  /** Stopped for this account by the owner; NULL — not stopped. */
-  private Instant funnelStoppedAt;
 
-  /** The evening letter about closed games a child keeps touching. */
-  private boolean blurredGameEmails = true;
   /** The parent's IANA time zone as the browser tells it; NULL — not known yet. */
   private String timeZone;
   /** The parent ticked «never show again» in the first child's wizard (`first-child-wizard.feature`). */

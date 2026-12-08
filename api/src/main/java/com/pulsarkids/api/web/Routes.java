@@ -15,7 +15,6 @@ public final class Routes {
   public static final String ADMIN_SHOWCASE = "/api/admin/showcase";
   public static final String ADMIN_PLANS = "/api/admin/plans-config";
   public static final String SHOWCASE_END = "/end";
-  public static final String ADMIN_FEEDBACK = "/api/admin/feedback";
   public static final String ADMIN_SPEECH = "/api/admin/speech";
   public static final String ADMIN_USERS = "/api/admin/users";
   /** Deleting an account step by step: GET ?id= — the steps and what each still has; POST { parentId, step, force? } — one step taken. */

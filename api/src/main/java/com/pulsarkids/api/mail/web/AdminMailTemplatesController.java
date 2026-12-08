@@ -13,12 +13,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The letters' templates as Resend keeps them, for the owner (`x-admin-key`):
+ * The letters' templates as Brevo keeps them, for the owner (`x-admin-key`):
  *
  *   GET /api/admin/mail-templates          → { templates: [{ id, name, alias, kind, lang, status, updatedAt, publishedAt }] }
  *   GET /api/admin/mail-templates?id=…     → { id, …, subject, html, text, variables }
  *
- * 503 `templates_not_configured` — the server has no `RESEND_ADMIN_KEY`; 502 `templates_unreachable` — Resend refused.
+ * 503 `templates_not_configured` — the server has no `BREVO_API_KEY`; 502 `templates_unreachable` — Brevo refused.
  */
 @RestController
 @RequiredArgsConstructor

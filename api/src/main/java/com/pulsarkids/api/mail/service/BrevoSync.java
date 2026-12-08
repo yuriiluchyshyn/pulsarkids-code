@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.Brevo;
 import com.pulsarkids.api.core.Emails;
 import com.pulsarkids.api.core.EngagementPerks;
@@ -9,11 +10,20 @@ import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.repo.ChildRepository;
 import com.pulsarkids.api.data.repo.ChildStatsRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.MailLinks;
+import com.pulsarkids.api.mail.data.MailEntryRepository;
 import com.pulsarkids.api.mail.model.BrevoAttribute;
 import com.pulsarkids.api.mail.model.BrevoList;
+import com.pulsarkids.api.mail.model.EngagementStatus;
+import com.pulsarkids.api.mail.model.EngagementStep;
+import com.pulsarkids.api.mail.model.MailDirection;
+import com.pulsarkids.api.mail.model.MailStatus;
+import com.pulsarkids.api.mail.model.MailSwitch;
+import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.DemoService;
 import com.pulsarkids.api.service.SchemaService;
 import com.pulsarkids.api.service.SubscriptionService;
@@ -38,7 +48,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Keeps every family as a contact of Brevo (`docs/specs/features/brevo-letters.feature`), so the owner builds letters,
  * their schedule and their history in Brevo itself: the contact's attributes (`BrevoAttribute`) are what its templates
- * read, its lists (`BrevoList`) are the parents' switches. Our side pushes, Brevo pulls nothing: a pass every ten
+ * read. The lists of the kinds of letters (`MailSwitch`) are the family's subscriptions and live in Brevo
+ * (`MailSwitches`): a push puts them in only when it makes the contact, and takes them away from a disabled account.
+ * Our side pushes, Brevo pulls nothing: a pass every ten
  * minutes (`asyncjobs/BrevoSyncJob`) sends each contact whose facts changed (a refusal is tried again on the next pass and shown in the admin),
  * and deletes the contacts of accounts that are gone. A begun demo is pushed at once. Off unless `Brevo.on()`.
  */
@@ -52,41 +64,46 @@ public class BrevoSync {
   private static final String DEMO = "demo";
   private static final String CONFIRMED = "confirmed";
   private static final String NONE = "";
-  private static final String CONTACT_PAGE = "https://app.brevo.com/contact/index/";
   private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC);
 
   private final ParentRepository parents;
   private final ChildRepository children;
   private final ChildStatsRepository stats;
   private final EngagementPerks perks;
+  /** The programme's list and letters; asked lazily, the programme itself asks this service for the admin. */
+  private final org.springframework.beans.factory.ObjectProvider<EngagementService> engagement;
   private final SchemaService schema;
   private final TransactionTemplate tx;
+  private final BrevoLists lists;
+  private final MailSwitches switches;
+  private final MailEntryRepository journal;
 
-  /** Why the last push of an account failed, and when; gone once a push succeeds. */
-  public record Failure(String error, Instant at) {}
-
-  private final Map<BrevoList, Long> lists = new EnumMap<>(BrevoList.class);
+  /** The contact attributes Brevo has; the engagement letters' ones are made as they first come. */
+  private final Set<String> attributes = ConcurrentHashMap.newKeySet();
   private volatile boolean ready;
   /** What was last pushed of each account: a contact whose facts are the same is not sent again. */
   private final Map<Integer, String> pushed = new ConcurrentHashMap<>();
-  private final Map<Integer, Failure> failures = new ConcurrentHashMap<>();
 
   /** Makes the attributes, the folder and the lists Brevo lacks; once per run of the service. */
   private synchronized void prepare() {
     if (ready) return;
-    Set<String> have = new HashSet<>(Brevo.attributes());
-    for (BrevoAttribute one : BrevoAttribute.values()) if (!have.contains(one.name())) Brevo.createAttribute(one.name(), one.getType());
-    long folder = Brevo.folder(BrevoList.FOLDER);
-    for (BrevoList one : BrevoList.values()) lists.put(one, Brevo.list(one.getTitle(), folder));
+    attributes.clear();
+    attributes.addAll(Brevo.attributes());
+    for (BrevoAttribute one : BrevoAttribute.values()) if (!attributes.contains(one.name())) {
+      Brevo.createAttribute(one.name(), one.getType());
+      attributes.add(one.name());
+    }
+    lists.id(BrevoList.FAMILIES);
     ready = true;
   }
 
   /** For tests: Brevo is set up anew on the next push and every contact is sent again. */
   public synchronized void forget() {
     ready = false;
-    lists.clear();
+    lists.forget();
+    switches.forget();
     pushed.clear();
-    failures.clear();
+    attributes.clear();
   }
 
   @EventListener
@@ -94,7 +111,7 @@ public class BrevoSync {
     if (!Brevo.on()) return;
     Lang lang = demo.lang();
     Parent parent = parents.findById(demo.parent().getId()).orElse(demo.parent());
-    if (push(parent, tierOf(parent, null))) {
+    if (push(parent, tierOf(parent, null), null)) {
       try {
         Brevo.track(parent.getEmail(), DEMO_STARTED, Map.of(LANG, lang.wire()));
       } catch (RuntimeException err) {
@@ -109,15 +126,19 @@ public class BrevoSync {
     prepare();
     List<Parent> all = tx.execute((status) -> parents.findAll());
     Map<Integer, PlanTier> tiers = perks.tiers();
+    // Every family's contact as Brevo has it: where it is in the engagement letters is kept there only.
+    Map<String, JsonNode> known = Brevo.contacts(lists.id(BrevoList.FAMILIES));
+    Map<Integer, EngagementStep> before = sentBefore(null);
     int sent = 0;
     Set<String> ours = new HashSet<>();
     for (Parent parent : all) {
       if (parent.getEmail() == null) continue;
-      ours.add(parent.getEmail().toLowerCase(Locale.ROOT));
-      if (push(parent, tierOf(parent, tiers))) sent++;
+      String email = parent.getEmail().toLowerCase(Locale.ROOT);
+      ours.add(email);
+      if (push(parent, tierOf(parent, tiers), carried(contactOf(known.get(email)), before.get(parent.getId())))) sent++;
     }
-    for (String email : Brevo.listed(lists.get(BrevoList.FAMILIES))) {
-      if (email == null || ours.contains(email.toLowerCase(Locale.ROOT))) continue;
+    for (String email : known.keySet()) {
+      if (ours.contains(email)) continue;
       try {
         Brevo.deleteContact(email);
       } catch (RuntimeException err) {
@@ -128,23 +149,108 @@ public class BrevoSync {
     return sent;
   }
 
-  /** Sends one account's contact when its facts changed since the last push; false — nothing went (unchanged or refused). */
-  private boolean push(Parent parent, PlanTier tier) {
+  /** Where a contact Brevo has is in the engagement letters: its status and its engagement list. */
+  private EngagementService.Contact contactOf(JsonNode contact) {
+    if (contact == null) return EngagementService.Contact.NONE;
+    EngagementStatus status = Wire.of(EngagementStatus.class, contact.path("attributes").get(BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name()));
+    Set<Long> in = new HashSet<>();
+    contact.path("listIds").forEach((id) -> in.add(id.asLong()));
+    EngagementStep list = null;
+    for (EngagementStep step : EngagementStep.values()) if (in.contains(lists.id(BrevoList.of(step)))) list = step;
+    int tries = contact.path("attributes").path(BrevoAttribute.ENGAGEMENT_CODE_TRIES.name()).asInt(0);
+    return new EngagementService.Contact(status, list, tries);
+  }
+
+  /**
+   * The engagement letters the server itself sent before Brevo's automations took them over: they stand in the journal
+   * (`wk_mail_log`, kinds `engagement_N`), and Brevo has no status for those families. The last one per account (all
+   * accounts, or just `parent`); a migration — no letter of the programme enters the journal any more.
+   */
+  private Map<Integer, EngagementStep> sentBefore(Integer parent) {
+    List<String> kinds = java.util.Arrays.stream(EngagementStep.values()).map((step) -> step.getKind().wire()).toList();
+    List<Object[]> rows = parent == null ? journal.sentOf(kinds)
+        : journal.findByParentIdAndKindInOrderByCreatedAtAsc(parent, kinds).stream()
+            .filter((e) -> MailStatus.SENT.wire().equals(e.getStatus()) && MailDirection.OUT.wire().equals(e.getDirection()))
+            .map((e) -> new Object[] {e.getParentId(), e.getKind()}).toList();
+    Map<Integer, EngagementStep> last = new java.util.HashMap<>();
+    for (Object[] row : rows) {
+      Integer id = (Integer) row[0];
+      EngagementStep step = EngagementStep.of((String) row[1]);
+      if (step != null && (last.get(id) == null || step.ordinal() > last.get(id).ordinal())) last.put(id, step);
+    }
+    return last;
+  }
+
+  /** Why a letter of the programme was given up, as the journal («Пошта») shows it. */
+  static final String NO_CODES = "no_promo_codes: Stripe gave no personal codes after " + (EngagementService.CODE_RETRIES + 1)
+      + " tries; to try again, set ENGAGEMENT_LETTER_STATUS of the contact in Brevo to day_7_code_needed";
+
+  /** The letter `step` is given up for want of codes: a failed row in the journal, so the owner sees it in «Пошта». */
+  private void gaveUp(Parent parent, EngagementStep step) {
+    try {
+      tx.executeWithoutResult((status) -> {
+        com.pulsarkids.api.mail.data.MailEntry entry = new com.pulsarkids.api.mail.data.MailEntry();
+        entry.setDirection(MailDirection.OUT.wire());
+        entry.setKind(step.getKind().wire());
+        entry.setAddress(parent.getEmail().toLowerCase(Locale.ROOT));
+        entry.setParentId(parent.getId());
+        entry.setSubject(BrevoList.of(step).getTitle());
+        entry.setStatus(MailStatus.FAILED.wire());
+        entry.setError(NO_CODES);
+        journal.save(entry);
+      });
+    } catch (RuntimeException err) {
+      log.error("[engagement] account {}: the given-up letter of {} is not in the journal: {}", parent.getId(), step.wire(), err.getMessage());
+    }
+  }
+
+  /** A contact with no status and no list whose last letter the server sent before the switch: it goes on after that letter. */
+  private static EngagementService.Contact carried(EngagementService.Contact contact, EngagementStep before) {
+    if (before == null || contact.status() != null || contact.list() != null) return contact;
+    return new EngagementService.Contact(EngagementStatus.sent(before), null);
+  }
+
+  /**
+   * Sends one account's contact when its facts changed since the last push; false — nothing went (unchanged or
+   * refused). `contact` — what Brevo has of it (null — ask Brevo).
+   */
+  private boolean push(Parent parent, PlanTier tier, EngagementService.Contact contact) {
     try {
       prepare();
+      EngagementService.Contact there = contact != null ? contact : carried(contactOf(Brevo.contact(parent.getEmail())), sentBefore(parent.getId()).get(parent.getId()));
       Map<String, Object> attributes = attributesOf(parent, tier);
       List<Long> join = new ArrayList<>();
       List<Long> leave = new ArrayList<>();
-      join.add(lists.get(BrevoList.FAMILIES));
-      boolean live = !parent.isDisabled();
-      (live && parent.isOfferEmails() ? join : leave).add(lists.get(BrevoList.OFFERS));
-      (live && parent.isMarketingEmails() ? join : leave).add(lists.get(BrevoList.NEWS));
-      (live && parent.isDigestEmails() ? join : leave).add(lists.get(BrevoList.DIGEST));
-      String print = attributes + "|" + join;
+      join.add(lists.id(BrevoList.FAMILIES));
+      // The kinds' lists are Brevo's: put in only with a contact Brevo lacks, taken away from a disabled account.
+      Map<MailSwitch, Boolean> kinds = new EnumMap<>(MailSwitch.class);
+      if (parent.isDisabled()) {
+        for (MailSwitch kind : MailSwitch.values()) kinds.put(kind, false);
+      } else if (!switches.knows(parent)) {
+        Set<MailSwitch> seed = switches.seed(parent);
+        for (MailSwitch kind : MailSwitch.values()) kinds.put(kind, seed.contains(kind));
+      }
+      kinds.forEach((kind, on) -> (on ? join : leave).add(lists.id(kind.getList())));
+      EngagementService.ForBrevo programme = engagement.getObject().forBrevo(parent, tier == null || tier == PlanTier.FREE, there, Instant.now());
+      attributes.putAll(programme.attributes());
+      // One engagement list at most: joining it starts that letter's automation, so a list the contact is in is not joined again.
+      for (EngagementStep step : EngagementStep.values()) {
+        if (step == programme.list()) {
+          if (step != there.list()) join.add(lists.id(BrevoList.of(step)));
+        } else {
+          leave.add(lists.id(BrevoList.of(step)));
+        }
+      }
+      String print = attributes + "|" + join + "|" + leave;
       if (print.equals(pushed.get(parent.getId()))) return false;
+      for (String name : attributes.keySet()) if (!this.attributes.contains(name)) {
+        Brevo.createAttribute(name, Brevo.AttributeType.TEXT);
+        this.attributes.add(name);
+      }
       Brevo.saveContact(parent.getEmail(), attributes, join, leave);
+      if (programme.gaveUp() != null) gaveUp(parent, programme.gaveUp());
+      switches.learned(parent.getEmail(), kinds);
       pushed.put(parent.getId(), print);
-      failures.remove(parent.getId());
       return true;
     } catch (RuntimeException err) {
       fail(parent.getId(), err);
@@ -153,7 +259,6 @@ public class BrevoSync {
   }
 
   private void fail(int parentId, RuntimeException err) {
-    failures.put(parentId, new Failure(err.getMessage(), Instant.now()));
     log.error("[brevo] account {}: {}", parentId, err.getMessage());
   }
 
@@ -167,6 +272,7 @@ public class BrevoSync {
     Map<String, Object> out = new LinkedHashMap<>();
     boolean demo = !parent.isConfirmed();
     out.put(BrevoAttribute.LANG.name(), parent.getLang() == null ? NONE : parent.getLang());
+    out.put(BrevoAttribute.MAIL_LANG.name(), Digest.langOf(parent.getLang(), parent.getCountry()).wire());
     out.put(BrevoAttribute.COUNTRY.name(), parent.getCountry() == null ? NONE : parent.getCountry());
     out.put(BrevoAttribute.ACCOUNT.name(), demo ? DEMO : CONFIRMED);
     if (tier != null) out.put(BrevoAttribute.PLAN.name(), tier.wire());
@@ -175,6 +281,8 @@ public class BrevoSync {
     day(out, BrevoAttribute.DEMO_UNTIL, SubscriptionService.demoWeekEnd(parent));
     out.put(BrevoAttribute.DEMO_URL.name(), demo ? MailLinks.demo(parent.getId()) : NONE);
     out.put(BrevoAttribute.PLAYED.name(), played(parent.getId()));
+    // Every letter carries the way to its settings; the automations' letters read it from the contact.
+    out.put(MailTemplate.MANAGE_URL, MailLinks.manage(parent.getId()));
     return out;
   }
 
@@ -188,33 +296,48 @@ public class BrevoSync {
   }
 
   /**
-   * Brevo's webhook: the family unsubscribed in one of Brevo's letters — advice and news are switched off here too.
-   * The letters of the service (the demo, deletion, the terms) keep going: they answer to no switch.
+   * Brevo's webhook: the family unsubscribed in one of Brevo's letters. Brevo itself now blocks news and offers (its
+   * blocklist is what `MailSwitches` reads); here only the proof of consent to offers is withdrawn. The report, closed games and the letters of the service keep going.
    */
   public boolean unsubscribed(String email) {
     if (email == null || email.isBlank()) return false;
+    switches.blocked(email);
     Boolean done = tx.execute((status) -> parents.findByMailbox(Emails.key(email), email).map((parent) -> {
-      parent.setOfferEmails(false);
-      parent.setMarketingEmails(false);
+      parent.setOfferConsentAt(null);
+      parent.setOfferConsentBasis(null);
       parents.save(parent);
       return true;
     }).orElse(false));
     return Boolean.TRUE.equals(done);
   }
 
-  /** The last refusal of Brevo for this account, or null. */
-  public Failure failureOf(int parentId) {
-    return failures.get(parentId);
+  /**
+   * Writes attributes on a contact (made where Brevo has none) and moves it between lists: what `BrevoLetters` hands
+   * an automation. Attributes Brevo lacks are made first, as text.
+   */
+  public void write(String email, Map<String, Object> attributes, List<Long> join, List<Long> leave) {
+    prepare();
+    for (String name : attributes.keySet()) if (!this.attributes.contains(name)) {
+      Brevo.createAttribute(name, Brevo.AttributeType.TEXT);
+      this.attributes.add(name);
+    }
+    Brevo.saveContact(email, attributes, join, leave);
   }
 
-  /** The page of the family's contact in Brevo, or null (Brevo off, no contact yet, out of reach). */
-  public String contactPage(String email) {
-    if (!Brevo.on() || email == null) return null;
-    try {
-      Long id = Brevo.contactId(email);
-      return id == null ? null : CONTACT_PAGE + id;
-    } catch (RuntimeException err) {
-      return null;
+  /**
+   * An address left on the site to print the worksheets: a contact in «Аркуші», and in «Новини» unless the visitor
+   * ticked «no news». A contact Brevo already has (a family) keeps its language and its own choice of news. Brevo is the
+   * only place the address is kept: a refusal is thrown to the caller, which logs it.
+   */
+  public void sheetLead(String email, Lang lang, boolean news) {
+    if (!Brevo.on()) throw new IllegalStateException("brevo_off");
+    prepare();
+    List<Long> join = new ArrayList<>(List.of(lists.id(BrevoList.SHEETS)));
+    Map<String, Object> attributes = new LinkedHashMap<>();
+    if (Brevo.contactId(email) == null) {
+      attributes.put(BrevoAttribute.MAIL_LANG.name(), lang.wire());
+      if (news) join.add(lists.id(BrevoList.NEWS));
     }
+    Brevo.saveContact(email, attributes, join, List.of());
   }
 }

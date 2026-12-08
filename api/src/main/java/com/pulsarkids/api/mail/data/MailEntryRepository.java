@@ -19,9 +19,13 @@ public interface MailEntryRepository extends JpaRepository<MailEntry, Long>, Jpa
   @Query("SELECT e.parentId, MAX(e.createdAt) FROM MailEntry e WHERE e.parentId IN :parents AND e.kind IN :kinds AND e.status = 'sent' GROUP BY e.parentId")
   List<Object[]> lastOf(@Param("parents") Collection<Integer> parents, @Param("kinds") Collection<String> kinds);
 
+  /** [parent id, kind] of every letter of these kinds that went out. */
+  @Query("SELECT e.parentId, e.kind FROM MailEntry e WHERE e.kind IN :kinds AND e.status = 'sent' AND e.direction = 'out' AND e.parentId IS NOT NULL")
+  List<Object[]> sentOf(@Param("kinds") Collection<String> kinds);
+
   boolean existsByResendIdAndDirection(String resendId, String direction);
 
-  /** A letter taken by Resend and given back by the recipient's mail since. */
+  /** A letter taken by Brevo and given back by the recipient's mail since. */
   boolean existsByParentIdAndKindAndStatusAndResendIdNotNullAndCreatedAtAfter(Integer parentId, String kind, String status, java.time.Instant since);
 
   @Modifying
@@ -30,7 +34,7 @@ public interface MailEntryRepository extends JpaRepository<MailEntry, Long>, Jpa
 
   List<MailEntry> findByAddressOrderByCreatedAtAsc(String address);
 
-  /** The ids in Resend of the letters of a kind handed over for an account since a moment. */
+  /** The ids in Brevo of the letters of a kind handed over for an account since a moment. */
   @Query("SELECT e.resendId FROM MailEntry e WHERE e.parentId = :parentId AND e.kind = :kind AND e.createdAt >= :since AND e.resendId IS NOT NULL")
   List<String> handedOver(@Param("parentId") int parentId, @Param("kind") String kind, @Param("since") java.time.Instant since);
 

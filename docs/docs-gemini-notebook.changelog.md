@@ -6,6 +6,16 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-08 11:15 | `5e3269c91274` | змінено 1: `architecture/docs-sync.md` | ✓ 2026-12-08 11:16 |
+| 2026-12-08 11:03 | `491828c83487` | змінено 1: `architecture/emails.md` | ✓ 2026-12-08 11:05 |
+| 2026-12-08 10:58 | `031f5fec5fac` | змінено 4: `architecture/emails.md`, `specs/features/brevo-letters.feature`, `specs/features/engagement-letters.feature`, `test-cases/parents/engagement-letters.md` | ✓ 2026-12-08 11:01 |
+| 2026-12-08 10:29 | `6476ffe35bc1` | змінено 10: `architecture/README.md`, `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/api-code-implementation/billing.md`, `architecture/code-guide/admin-area.md` та ще 5 | ✓ 2026-12-08 10:31 |
+| 2026-12-08 09:08 | `3c5de81f0d83` | змінено 15: `architecture/account-erasure.md`, `architecture/emails.md`, `architecture/environment.md`, `architecture/mail-templates.md`, `architecture/modules.md` та ще 10 | ✓ 2026-12-08 09:11 |
+| 2026-12-08 02:35 | `765f27bcf2d8` | змінено 10: `architecture/account-erasure.md`, `architecture/emails.md`, `architecture/portals.md`, `architecture/api-code-implementation/external-services.md`, `architecture/game-code-implementation/game-architecture.md` та ще 5 | ✓ 2026-12-08 02:37 |
+| 2026-12-08 01:04 | `a9b14e1b4584` | +1: `specs/features/plan-welcome-letter.feature`; змінено 6: `architecture/emails.md`, `architecture/mail-templates.md`, `specs/features/admin-mail-templates.feature`, `specs/features/brevo-letters.feature`, `specs/features/email-demo-access.feature` та ще 1 | ✓ 2026-12-08 01:06 |
+| 2026-12-07 22:20 | `4cf15bf52807` | +1: `specs/features/mail-subscriptions-brevo.feature`; змінено 3: `architecture/emails.md`, `specs/features/admin-mail-templates.feature`, `specs/features/brevo-letters.feature` | ✓ 2026-12-07 22:23 |
+| 2026-12-07 21:19 | `40697ba18dcc` | змінено 2: `architecture/emails.md`, `specs/features/brevo-letters.feature` | ✓ 2026-12-07 21:21 |
+| 2026-12-07 20:58 | `e9cf06b8c2ee` | змінено 3: `architecture/api-code-implementation/external-services.md`, `specs/features/admin-mail-templates.feature`, `specs/features/brevo-letters.feature` | ✓ 2026-12-07 21:01 |
 | 2026-12-07 19:16 | `7de7ad9757a4` | змінено 3: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/consent.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 19:19 |
 | 2026-12-07 19:11 | `cc69dacefe6b` | змінено 3: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/consent.md`, `test-cases/site/landing-simplification.md` | — |
 | 2026-12-07 18:54 | `15e54c67d85c` | +1: `specs/features/brevo-letters.feature`; змінено 12: `architecture/demo-access.md`, `architecture/emails.md`, `architecture/infrastructure.md`, `architecture/showcase-themes-and-offers.md`, `architecture/code-guide/accounts.md` та ще 7 | ✓ 2026-12-07 18:58 |

@@ -45,7 +45,8 @@ public final class Brevo {
   private static final String EVENTS = "/events";
   private static final String TEMPLATES = "/smtp/templates";
   private static final String SEND = "/smtp/email";
-  private static final String HISTORY = "/smtp/statistics/events";
+  /** The log of the transactional letters, by message id or address (`DELETE` forgets it). */
+  private static final String LOG = "/smtp/log";
 
   private static final String EMAIL = "email";
   private static final String NAME = "name";
@@ -55,6 +56,7 @@ public final class Brevo {
   private static final String ATTRS = "attributes";
   private static final String LIST_IDS = "listIds";
   private static final String UNLINK = "unlinkListIds";
+  private static final String BLOCKED = "emailBlacklisted";
   private static final String UPDATE_ENABLED = "updateEnabled";
   private static final String EVENT_NAME = "event_name";
   private static final String IDENTIFIERS = "identifiers";
@@ -67,20 +69,34 @@ public final class Brevo {
 
   /** The type of a contact attribute in Brevo. */
   public enum AttributeType {
-    TEXT, DATE, BOOLEAN;
+    TEXT, DATE, BOOLEAN, FLOAT;
 
     String wire() {
       return name().toLowerCase();
     }
   }
 
-  /** One thing that happened to a letter Brevo sent: `event` — requests, delivered, opened, clicks, bounces, blocked… */
-  public record Happening(String event, String at, String subject, Long templateId, String messageId, String reason) {}
+  private static final String CONTACT_PAGE = "https://app.brevo.com/contact/index/";
 
   /** Whether this instance keeps families in Brevo. */
   public static boolean on() {
     String key = Env.get(Vars.BREVO_API_KEY);
     return ON.equalsIgnoreCase(Env.get(Vars.BREVO_SYNC, "").strip()) && key != null && !key.isBlank();
+  }
+
+  /** Whether this instance can talk to Brevo at all (its key), keeping families there or not. */
+  public static boolean configured() {
+    String key = Env.get(Vars.BREVO_API_KEY);
+    return key != null && !key.isBlank();
+  }
+
+  /**
+   * Everything Brevo holds of an address, for the erasure of an account: the contact (with it its lists and its place
+   * in every automation) and the log of the letters sent to it. A contact already gone is no error.
+   */
+  public static void forget(String email) {
+    callOrNull(DELETE, CONTACTS + "/" + q(email) + "?identifierType=email_id");
+    callOrNull(DELETE, LOG + "/" + q(email));
   }
 
   private static String endpoint() {
@@ -129,6 +145,17 @@ public final class Brevo {
     return found == null || !found.has(ID) ? null : found.get(ID).asLong();
   }
 
+  /** The page of the contact in Brevo's dashboard, or null (Brevo off, no contact, out of reach). */
+  public static String contactPage(String email) {
+    if (!on() || email == null) return null;
+    try {
+      Long id = contactId(email);
+      return id == null ? null : CONTACT_PAGE + id;
+    } catch (RuntimeException err) {
+      return null;
+    }
+  }
+
   /** Deletes the contact with what Brevo knew of it; one already gone is no error. */
   public static void deleteContact(String email) {
     callOrNull(DELETE, CONTACTS + "/" + q(email) + "?identifierType=email_id");
@@ -136,13 +163,41 @@ public final class Brevo {
 
   /** Every address in a list. */
   public static List<String> listed(long listId) {
-    List<String> emails = new ArrayList<>();
+    return new ArrayList<>(members(listId).keySet());
+  }
+
+  /** Every contact in a list as Brevo keeps it (`email`, `attributes`, `listIds`…), by its address in lower case. */
+  public static Map<String, JsonNode> contacts(long listId) {
+    Map<String, JsonNode> out = new java.util.LinkedHashMap<>();
+    for (int offset = 0;; offset += PAGE) {
+      JsonNode contacts = call(GET, LISTS + "/" + listId + CONTACTS + "?limit=" + PAGE + "&offset=" + offset, null).path("contacts");
+      for (JsonNode one : contacts) {
+        String email = Json.text(one.get(EMAIL));
+        if (email != null) out.put(email.toLowerCase(java.util.Locale.ROOT), one);
+      }
+      if (contacts.size() < PAGE) return out;
+    }
+  }
+
+  /** One contact as Brevo keeps it, or null when Brevo has none. */
+  public static JsonNode contact(String email) {
+    return callOrNull(GET, CONTACTS + "/" + q(email) + "?identifierType=email_id");
+  }
+
+  /** Every address in a list, with whether Brevo blocks campaigns to it (`emailBlacklisted`: unsubscribed from all). */
+  public static Map<String, Boolean> members(long listId) {
+    Map<String, Boolean> out = new java.util.LinkedHashMap<>();
     for (int offset = 0;; offset += PAGE) {
       JsonNode page = call(GET, LISTS + "/" + listId + CONTACTS + "?limit=" + PAGE + "&offset=" + offset, null);
       JsonNode contacts = page.path("contacts");
-      for (JsonNode one : contacts) emails.add(Json.text(one.get(EMAIL)));
-      if (contacts.size() < PAGE) return emails;
+      for (JsonNode one : contacts) out.put(Json.text(one.get(EMAIL)), one.path(BLOCKED).asBoolean(false));
+      if (contacts.size() < PAGE) return out;
     }
+  }
+
+  /** Puts an address on Brevo's blocklist: no letter of Brevo's campaigns reaches it; the contact is made if missing. */
+  public static void block(String email) {
+    call(POST, CONTACTS, Json.map(EMAIL, email, BLOCKED, true, UPDATE_ENABLED, true));
   }
 
   /** Tells Brevo something happened to a contact: its automations that start with this event start. */
@@ -158,20 +213,51 @@ public final class Brevo {
     return null;
   }
 
+  /** Template ids by name, read once and again when a name is missing: templates are made rarely, letters often. */
+  private static final Map<String, Long> TEMPLATE_IDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** The id of the active template with this name, or null; from memory when it was seen before. */
+  public static Long templateId(String name) {
+    Long known = TEMPLATE_IDS.get(name);
+    if (known != null) return known;
+    // An automation keeps its own copy of a template it sends (same name, a newer id): the oldest of a name is ours.
+    for (JsonNode one : call(GET, TEMPLATES + "?templateStatus=true&limit=1000", null).path("templates")) {
+      TEMPLATE_IDS.merge(Json.text(one.get(NAME)), one.get(ID).asLong(), Math::min);
+    }
+    return TEMPLATE_IDS.get(name);
+  }
+
+  /** For tests: template ids are read anew. */
+  public static void forgetTemplates() {
+    TEMPLATE_IDS.clear();
+  }
+
+  /** Every template Brevo keeps, with its HTML: `id`, `name`, `subject`, `isActive`, `htmlContent`, `modifiedAt`… */
+  public static List<JsonNode> templates() {
+    List<JsonNode> all = new ArrayList<>();
+    call(GET, TEMPLATES + "?limit=1000", null).path("templates").forEach(all::add);
+    return all;
+  }
+
+  /** One template of Brevo, with its HTML. */
+  public static JsonNode template(long id) {
+    return call(GET, TEMPLATES + "/" + id, null);
+  }
+
+  /** Sends one letter as Brevo's API takes it (`POST /smtp/email`); answers Brevo's id of it. */
+  public static String sendMail(Map<String, Object> letter) {
+    return Json.text(call(POST, SEND, letter).get(MESSAGE_ID));
+  }
+
+  /** A letter scheduled for later is not sent. */
+  public static void cancelMail(String messageId) {
+    call(DELETE, SEND + "/" + q(messageId), null);
+  }
+
   /** Sends a letter made of a Brevo template, filled with `params`; answers Brevo's id of the letter. */
   public static String sendTemplate(String to, long templateId, Map<String, Object> params) {
     JsonNode sent = call(POST, SEND, Json.map(TO, List.of(Json.map(EMAIL, to)), TEMPLATE_ID, templateId, PARAMS, params));
     return Json.text(sent.get(MESSAGE_ID));
-  }
-
-  /** What happened to the letters Brevo sent this address, newest first. */
-  public static List<Happening> history(String email) {
-    List<Happening> all = new ArrayList<>();
-    for (JsonNode one : call(GET, HISTORY + "?limit=100&sort=desc&email=" + q(email), null).path("events")) {
-      all.add(new Happening(Json.text(one.get("event")), Json.text(one.get("date")), Json.text(one.get("subject")),
-          one.hasNonNull(TEMPLATE_ID) ? one.get(TEMPLATE_ID).asLong() : null, Json.text(one.get(MESSAGE_ID)), Json.text(one.get("reason"))));
-    }
-    return all;
   }
 
   private static JsonNode callOrNull(String method, String path) {

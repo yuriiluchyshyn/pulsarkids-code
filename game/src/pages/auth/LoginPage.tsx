@@ -146,7 +146,7 @@ export function LoginPage() {
           )}
         </p>
         {/* An account begins here: what a parent agrees to is one tap away. */}
-        <LegalLinks note />
+        <LegalLinks note className={styles.legal} />
       </div>
     </div>
   );

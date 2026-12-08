@@ -15,10 +15,13 @@ public enum ErasureStep implements Wire {
   STRIPE_CUSTOMERS("stripe_customers"),
   /** Every Auth0 user of the address. */
   AUTH0("auth0"),
+  /**
+   * Everything Brevo holds of the address: letters it was given and not sent yet are cancelled, then the contact (its
+   * lists — the subscriptions — and its place in every automation) and the log of its letters are deleted.
+   */
+  BREVO("brevo"),
   /** The journal of letters («📬 Пошта») to and from the address. */
   LETTERS("letters"),
-  /** The worksheets' mailing list («📩 Аркуші: пошта»). */
-  SHEET_LEADS("sheet_leads"),
   /** The address and name in other families' invitations. */
   INVITATIONS("invitations"),
   /** The account itself, with its children, their data, the outbox and the digests (cascade). */

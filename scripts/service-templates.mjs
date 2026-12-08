@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Writes the letters that are not of the engagement programme — the weekly report, locked games, a begun demo, an inactive account, a
-// change of the terms, a withdrawal — in three languages into pulsar-kids-mail-templates/resend/, in the look of
+// Writes the letters that are not of the engagement programme — the weekly report, locked games, a begun demo, a plan bought, an inactive account, a
+// change of the terms, a withdrawal, the owner's answer, a letter of the site's form — in three languages into pulsar-kids-mail-templates/email-templates/, in the look of
 // mail-layout.mjs. Run after changing this file or the layout: node scripts/service-templates.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +39,7 @@ const WORDS = {
       team: 'Команда Pulsar Kids',
       foot: 'Це були не ви? Просто проігноруйте лист — без підтвердження акаунт видалиться автоматично за 30 днів без активності.',
     },
+    planWelcome: { what: 'Що тепер відкрито вашій родині', receipts: 'Рахунки й квитанції про оплату надсилає Stripe окремими листами.', team: 'Команда Pulsar Kids' },
     manage: 'Керувати листами або відписатися',
     account: 'Це повідомлення про ваш акаунт; воно надходить незалежно від увімкнених розсилок.',
     open: 'Відкрити кабінет',
@@ -74,6 +75,7 @@ const WORDS = {
       team: 'The Pulsar Kids team',
       foot: 'Wasn’t you? Just ignore this email — without confirmation the account is deleted automatically after 30 days of no activity.',
     },
+    planWelcome: { what: 'What your family has now', receipts: 'Invoices and payment receipts come from Stripe in separate emails.', team: 'The Pulsar Kids team' },
     manage: 'Manage emails or unsubscribe',
     account: 'This is a message about your account, sent whatever mailings are switched on.',
     open: 'Open the parents’ area',
@@ -109,6 +111,7 @@ const WORDS = {
       team: 'Zespół Pulsar Kids',
       foot: 'To nie Państwo? Wystarczy zignorować tę wiadomość — bez potwierdzenia konto zostanie usunięte automatycznie po 30 dniach bez aktywności.',
     },
+    planWelcome: { what: 'Co jest teraz otwarte dla Państwa rodziny', receipts: 'Faktury i potwierdzenia płatności Stripe wysyła w osobnych wiadomościach.', team: 'Zespół Pulsar Kids' },
     manage: 'Zarządzaj wiadomościami lub wypisz się',
     account: 'To wiadomość o Państwa koncie; wysyłamy ją niezależnie od włączonych powiadomień.',
     open: 'Otwórz panel rodzica',
@@ -125,7 +128,7 @@ const LETTERS = {
   'locked-games': (w) => ({ body: [h1(w.locked.title), p(w.locked.intro), card('', inCard('{{{GAMES}}}')), p(w.locked.after), button('PLANS_URL', w.locked.button)], foot: manage(w.locked.why, w.manage) }),
   // The demo: the way in first, how the demo goes (every game for a week, then the free plan's), three tasks, Family with its own button.
   // Family's badge and button are variables: its free days come from Stripe (none — no word of a trial).
-  'demo-started': ({ demo: d }, lang) => ({
+  'demo-started': (w, lang, d = w.demo) => ({
     body: [
       h1(d.title),
       p(d.intro),
@@ -141,17 +144,27 @@ ${button('UPGRADE_URL', '{{{UPGRADE_BUTTON}}}&nbsp;→', '14px 0 0 0')}`),
       small(d.stays),
       p(d.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`),
     ],
-    foot: d.foot,
+    foot: manage(d.foot, w.manage),
   }),
-  inactive: (w) => ({ body: [h1('{{{TITLE}}}'), lines('BODY'), card('', inCard('{{{KEEP}}}')), button('CABINET_URL', w.open)], foot: w.account }),
-  notice: (w) => ({ body: [h1('{{{TITLE}}}'), lines('TEXT'), lines('FROM'), card('', inCard('{{{RIGHT}}}')), button('PAGE_URL', w.read)], foot: w.account }),
+  // A plan bought or changed: what it opens, as the plan's card of the prices page says it (Stripe's catalogue, FEATURES),
+  // its trial if it has one (TRIAL, else empty). Invoices and receipts are Stripe's own letters.
+  'plan-welcome': (w) => ({
+    body: [h1('{{{TITLE}}}'), lines('INTRO'), card(w.planWelcome.what, inCard('{{{FEATURES}}}')), lines('TRIAL'), button('CABINET_URL', w.open), small(w.planWelcome.receipts), p(w.planWelcome.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`)],
+    foot: manage(w.account, w.manage),
+  }),
+  inactive: (w) => ({ body: [h1('{{{TITLE}}}'), lines('BODY'), card('', inCard('{{{KEEP}}}')), button('CABINET_URL', w.open)], foot: manage(w.account, w.manage) }),
+  notice: (w) => ({ body: [h1('{{{TITLE}}}'), lines('TEXT'), lines('FROM'), card('', inCard('{{{RIGHT}}}')), button('PAGE_URL', w.read)], foot: manage(w.account, w.manage) }),
+  // The owner's own answer from the admin's «Пошта»: their words (TEXT) in our look; a reply, not a mailing.
+  answer: (w) => ({ body: [lines('TEXT'), p(w.planWelcome.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`)], foot: '' }),
+  // A letter of the site's form «Написати нам», to the owner's mailbox: the message, then who wrote and how (DETAILS).
+  'site-letter': () => ({ body: [h1('{{{TITLE}}}'), card('', inCard('{{{TEXT}}}')), lines('DETAILS', ` font-size:13px; line-height:1.5; color:${C.soft};`)], foot: '' }),
   withdrawal: ({ withdrawal: [title, received, notice, ended, ask] }) => ({ body: [h1(title), p(received), card('', inCard(notice)), p(ended), p('{{{REFUND}}}'), small(ask)], foot: '' }),
 };
 
 for (const [name, letter] of Object.entries(LETTERS)) {
   for (const [lang, w] of Object.entries(WORDS)) {
     const { body, foot } = letter(w, lang);
-    fs.writeFileSync(path.join(OUT, `${name}.${lang}.html`), page(lang, body, foot));
+    fs.writeFileSync(path.join(OUT, lang, `${name}.html`), page(lang, body, foot));
   }
 }
-console.log(`${Object.keys(LETTERS).length * Object.keys(WORDS).length} templates → pulsar-kids-mail-templates/resend/`);
+console.log(`${Object.keys(LETTERS).length * Object.keys(WORDS).length} templates → pulsar-kids-mail-templates/email-templates/<lang>/`);

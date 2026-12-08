@@ -13,9 +13,8 @@ const ERRORS: Record<string, string> = {
   tts_unreachable: 'Не вдалося з’єднатися з Google.',
   no_key: 'Ключ не збережено.',
   mail_failed: 'Лист не надіслано.',
-  templates_not_configured: 'Сервер не має ключа Resend з повним доступом: додайте RESEND_ADMIN_KEY в api.env і застосуйте змінні (scripts/deploy.sh prod env).',
-  templates_unreachable: 'Resend зараз не віддає шаблони — спробуй ще раз за хвилину.',
-  no_reply_address: 'Автор не залишив пошти.',
+  templates_not_configured: 'Сервер не має ключа Brevo: додайте BREVO_API_KEY в api.env і застосуйте змінні (scripts/deploy.sh prod env).',
+  templates_unreachable: 'Brevo зараз не віддає шаблони — спробуй ще раз за хвилину.',
   invalid_reply: 'Напиши відповідь (до 4000 знаків).',
   not_found: 'Цього звернення вже немає.',
   invalid_demo_minutes: 'Тривалість пробної гри — ціле число хвилин від 1 до 60.',
@@ -25,8 +24,6 @@ const ERRORS: Record<string, string> = {
   code_taken: 'Посилання з таким кодом уже є — впиши інший код.',
   invalid_availability: 'Правила доступності не збережено: сервер їх не розібрав.',
   link_not_found: 'Цього посилання вже немає.',
-  offer_not_found: 'У Stripe немає промокоду з таким кодом. Перевір написання або створи його в купоні (Promotion codes).',
-  invalid_offer: 'Кількість дітей — від 1 до 20, період — рік або місяць.',
   stripe_mode_not_ready: 'Для цього режиму на сервері ще немає всіх трьох ключів Stripe.',
   billing_off: 'Stripe не підключено: на сервері немає STRIPE_SECRET_KEY.',
   invalid_gift: 'Подарувати можна 1 або 2 місяці.',
@@ -34,7 +31,6 @@ const ERRORS: Record<string, string> = {
   gift_plan_ends: 'План скасовано або він переходить на нижчий — наступної оплати за нього немає.',
   gift_not_paid: 'Поновлення ще не оплачено — спершу має пройти оплата.',
   gift_already: 'Цей акаунт уже має безкоштовні місяці, які ще тривають.',
-  engagement_blocked: 'Цьому акаунту листи надсилати не можна: відписався, немає згоди або має платний план.',
   billing_unreachable: 'Stripe не відповів — спробуй ще раз.',
 };
 

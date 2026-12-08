@@ -7,8 +7,6 @@ import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.Engagement;
-import com.pulsarkids.api.mail.model.EngagementAction;
-import com.pulsarkids.api.mail.model.EngagementStep;
 import com.pulsarkids.api.mail.model.Mailing;
 import com.pulsarkids.api.mail.service.EngagementService;
 import com.pulsarkids.api.mail.service.MailingsService;
@@ -22,7 +20,6 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,8 +32,6 @@ import org.springframework.web.bind.annotation.RestController;
  *   GET  /api/admin/mailings?id=digest&who=&subscribed=&page=1      → { rows, total, page, pageSize }
  *   GET  /api/admin/engagement                                      → { enabled, since, euDiscounts }   the programme for everyone
  *   PUT  /api/admin/engagement { enabled?, euDiscounts? }                          → the same
- *   GET  /api/admin/engagement?parentId=7                           → the account's timeline
- *   POST /api/admin/engagement { parentId, action, step? }          → the timeline after it; 409 `engagement_blocked`, 502 `mail_failed`
  */
 @RestController
 @RequiredArgsConstructor
@@ -60,9 +55,9 @@ public class AdminMailingsController extends ApiController {
   }
 
   @GetMapping(MailRoutes.ADMIN_ENGAGEMENT)
-  public ResponseEntity<Object> engagement(@RequestParam(name = MailFields.PARENT_ID, required = false) Integer parentId) {
+  public ResponseEntity<Object> engagement() {
     Requests.requireAdmin(request);
-    return ok(parentId == null ? view(engagement.programme()) : engagement.timeline(parentId, Instant.now()));
+    return ok(view(engagement.programme()));
   }
 
   @PutMapping(MailRoutes.ADMIN_ENGAGEMENT)
@@ -74,14 +69,5 @@ public class AdminMailingsController extends ApiController {
     if (eu.isBoolean()) engagement.discountsInEu(eu.booleanValue());
     if (on.isBoolean()) engagement.switchTo(on.booleanValue(), Instant.now());
     return ok(view(engagement.programme()));
-  }
-
-  @PostMapping(MailRoutes.ADMIN_ENGAGEMENT)
-  public ResponseEntity<Object> act(@RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
-    JsonNode parent = Json.at(body, MailFields.PARENT_ID);
-    EngagementAction action = Wire.of(EngagementAction.class, Json.at(body, MailFields.ACTION));
-    if (!Json.isInt(parent) || action == null) throw new HttpError(ApiError.INVALID_REQUEST);
-    return ok(engagement.act((int) Json.intOf(parent), action, Wire.of(EngagementStep.class, Json.at(body, MailFields.STEP)), Instant.now()));
   }
 }

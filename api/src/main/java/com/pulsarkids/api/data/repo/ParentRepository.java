@@ -101,11 +101,6 @@ public interface ParentRepository extends JpaRepository<Parent, Integer> {
   @Query(value = "DELETE FROM wk_mail_log WHERE parent_id = :id OR address = :address", nativeQuery = true)
   int forgetLetters(@Param("id") Integer id, @Param("address") String address);
 
-  /** The worksheets' mailing list («📩 Аркуші: пошта»): the mailbox, however its address was typed. */
-  @Modifying
-  @Query(value = "DELETE FROM wk_sheet_leads WHERE email_key = :key OR lower(email) = :address", nativeQuery = true)
-  int forgetSheetLead(@Param("key") String key, @Param("address") String address);
-
   /** Invitations sent TO the account by other families keep their row (the inviter's gift), not the address and name. */
   @Modifying
   @Query(
@@ -114,11 +109,12 @@ public interface ParentRepository extends JpaRepository<Parent, Integer> {
       nativeQuery = true)
   int forgetInvitations(@Param("id") Integer id, @Param("address") String address);
 
+  /** Brevo's ids of the letters of the account handed over this week: one scheduled for later is cancelled on erasure. */
+  @Query(value = "SELECT resend_id FROM wk_mail_log WHERE (parent_id = :id OR address = :address) AND resend_id IS NOT NULL AND created_at > now() - interval '7 days'", nativeQuery = true)
+  java.util.List<String> recentBrevoLetters(@Param("id") Integer id, @Param("address") String address);
+
   @Query(value = "SELECT COUNT(*) FROM wk_mail_log WHERE parent_id = :id OR address = :address", nativeQuery = true)
   long countLetters(@Param("id") Integer id, @Param("address") String address);
-
-  @Query(value = "SELECT COUNT(*) FROM wk_sheet_leads WHERE email_key = :key OR lower(email) = :address", nativeQuery = true)
-  long countSheetLeads(@Param("key") String key, @Param("address") String address);
 
   @Query(
       value = "SELECT COUNT(*) FROM wk_referrals WHERE (invited_parent_id = :id OR lower(recipient_email) = :address) "

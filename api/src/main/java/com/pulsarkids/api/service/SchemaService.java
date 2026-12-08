@@ -31,8 +31,8 @@ import org.springframework.stereotype.Service;
  *   wk_milestones       family goals
  *   wk_screen_time      play-time bookkeeping — server-owned, see ScreenTime
  *   wk_tts_keys         Google Speech keys (+ wk_tts_cache — phrases already spoken)
- *   wk_feedback         letters from the public site (+ _replies, and _parts —
- *                       attached files on their way to the mailbox)
+ *   wk_feedback         letters from the public site (+ _parts — attached files
+ *                       on their way to the mailbox)
  *   wk_links            the owner's own links, handed out to tell visits apart
  *   wk_visits           arrivals by those links and into the trial game
  *   wk_settings         settings of the whole product (the trial game's length)

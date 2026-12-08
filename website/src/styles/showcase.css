@@ -143,3 +143,79 @@
     transition: none;
   }
 }
+
+/* The heading on one line, from the left (owner 2026-12-07). */
+.play > h2 {
+  justify-self: stretch;
+  text-align: left;
+}
+@media (max-width: 859px) {
+  .play > h2 {
+    font-size: clamp(1.3rem, 6vw, 2.2rem);
+    white-space: nowrap;
+  }
+}
+
+/* A short word about the game shown: only on a wide screen, where it stands to the right of the phone. */
+.play-desc {
+  display: none;
+}
+@media (min-width: 860px) {
+  .play > .showcase {
+    margin-top: 36px;
+  }
+  .showcase {
+    grid-template-columns: auto minmax(0, 30rem);
+    grid-template-areas: 'phone caps' 'phone dots';
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    column-gap: clamp(40px, 6vw, 88px);
+    row-gap: 18px;
+    justify-content: center;
+  }
+  .phone {
+    grid-area: phone;
+    width: 280px;
+  }
+  .play-caps {
+    grid-area: caps;
+    align-self: end;
+    width: 100%;
+  }
+  .play-cap {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    grid-template-areas: 'icon name' 'desc desc';
+    align-items: center;
+    justify-content: start;
+    column-gap: 14px;
+    row-gap: 16px;
+    font-size: 1.7rem;
+  }
+  .play-cap .play-icon {
+    grid-area: icon;
+    width: 56px;
+    height: 56px;
+  }
+  .play-cap > span:not(.play-icon):not(.play-desc) {
+    grid-area: name;
+  }
+  .play-cap small {
+    font-size: 0.8rem;
+  }
+  .play-desc {
+    grid-area: desc;
+    display: block;
+    color: var(--soft);
+    font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 1.12rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .play-dots {
+    grid-area: dots;
+    align-self: start;
+    justify-content: flex-start;
+    margin-left: -17px;
+  }
+}

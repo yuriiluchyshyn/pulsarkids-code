@@ -18,3 +18,13 @@ resource "aws_route53_record" "brevo" {
   type     = "CNAME"
   zone_id  = "Z0968984125QT640LUNFP"
 }
+
+# Incoming letters (Brevo Inbound): ImprovMX forwards hello@pulsarkids.com also to hello@in.pulsarkids.com, whose MX is
+# Brevo's; Brevo posts each letter to https://api.pulsarkids.com/api/mail/inbound (docs/architecture/emails.md).
+resource "aws_route53_record" "brevo_inbound_mx" {
+  name    = "in.pulsarkids.com"
+  records = ["10 inbound1.sendinblue.com.", "20 inbound2.sendinblue.com."]
+  ttl     = 300
+  type    = "MX"
+  zone_id = "Z0968984125QT640LUNFP"
+}

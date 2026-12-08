@@ -1,27 +1,9 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { adminApi, adminMailApi } from '@/core/account/api/client';
+import { adminMailApi } from '@/core/account/api/client';
 import { AdminIcon } from './AdminIcon';
 import { SECTIONS, sectionOf } from './sections';
 import styles from './Admin.module.css';
-
-/** Letters nobody has answered yet — shown as a badge next to «Звернення». */
-function useNewLetters(adminKey: string): number {
-  const { pathname } = useLocation();
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    adminApi
-      .listFeedback(adminKey)
-      .then(({ letters }) => alive && setCount(letters.filter((l) => l.status === 'new').length))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-    // Asked again on every change of section: a letter may have been answered meanwhile.
-  }, [adminKey, pathname]);
-  return count;
-}
 
 /** Letters to hello@ nobody has opened in «Пошта» yet. */
 function useUnreadMail(adminKey: string): number {
@@ -45,7 +27,6 @@ function useUnreadMail(adminKey: string): number {
  * the open one under it, the chosen page on the right.
  */
 export function AdminShell({ adminKey, onLogout, children }: { adminKey: string; onLogout: () => void; children: ReactNode }) {
-  const newLetters = useNewLetters(adminKey);
   const unreadMail = useUnreadMail(adminKey);
   const opened = sectionOf(useLocation().pathname);
   return (
@@ -66,11 +47,6 @@ export function AdminShell({ adminKey, onLogout, children }: { adminKey: string;
                 {path === '/admin/mail' && unreadMail > 0 && (
                   <span className={styles.sideBadge} title="Непрочитаних листів">
                     {unreadMail}
-                  </span>
-                )}
-                {path === '/admin/feedback' && newLetters > 0 && (
-                  <span className={styles.sideBadge} title="Нових звернень">
-                    {newLetters}
                   </span>
                 )}
               </NavLink>

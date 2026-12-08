@@ -69,6 +69,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AccountService {
   private static final java.util.regex.Pattern COUNTRY_CODE = java.util.regex.Pattern.compile("^[a-z]{2}$");
   private final ParentRepository parents;
+  private final org.springframework.context.ApplicationEventPublisher events;
   private final ChildRepository children;
   private final ChildSettingsRepository settingsRepo;
   private final ChildStatsRepository statsRepo;
@@ -142,12 +143,14 @@ public class AccountService {
   @Transactional
   public void signupLetters(Parent parent, Boolean offers) {
     if (parent == null || offers == null) return;
-    parent.setOfferEmails(offers);
-    parent.setMarketingEmails(offers);
     parent.setOfferConsentAt(offers ? Instant.now() : null);
     parent.setOfferConsentBasis(offers ? ConsentBasis.SIGNUP.wire() : null);
     parents.save(parent);
+    events.publishEvent(new LettersAnswered(parent, offers));
   }
+
+  /** The sign-up's answer about tips, offers and news: the mail module puts it in Brevo's lists (`MailSubscriptions`). */
+  public record LettersAnswered(Parent parent, boolean offers) {}
 
   /** The demo account's address is proved now (Auth0): it stays with its children and play. True — it was a demo. */
   @Transactional

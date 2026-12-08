@@ -73,6 +73,7 @@ const TAKEN_NAME = 'taken';
 const SKIP_DIRS = new Set(['.venv', 'node_modules', '__pycache__', 'dist']); // at any depth
 const MIRROR_EXT = new Set(['.md', '.svg', '.feature', '.txt', '.json']);
 const MIRROR_PARALLEL = 6; // uploads at a time
+const TREE_PARALLEL = 8; // folders listed at a time when reading what Drive has
 // Characters a text may have to become a Google Doc. A Doc holds about 1 020 000, but Google converts one of
 // 700 000 for minutes or never answers (2026-11-25: the history packs hung the deploy) — a bigger text stays a file.
 const DOC_MAX = 300_000;
@@ -412,6 +413,20 @@ async function pull() {
 // ---------- push: docs/ and .claude/ → Drive ----------
 
 /** Shows how far a long job is: done / all, per cent and about how long is left. One line, redrawn on a terminal. */
+// One live line for scripts/deploy.sh (PULSAR_LIVE_PROGRESS=1): what every part of the push is on, «▶ …», printed at
+// most every 0.7 s; deploy.sh shows the last such line of its log beside the step's time.
+const LIVE = process.env.PULSAR_LIVE_PROGRESS === '1';
+const liveParts = new Map();
+let liveShown = 0, liveTimer = null;
+function live(key, text) {
+  if (!LIVE) return;
+  if (text == null) liveParts.delete(key); else liveParts.set(key, text);
+  const print = () => { liveTimer = null; liveShown = Date.now(); if (liveParts.size) console.log(`▶ ${[...liveParts.values()].join(' · ')}`); };
+  const wait = 700 - (Date.now() - liveShown);
+  if (wait <= 0) print();
+  else if (!liveTimer) { liveTimer = setTimeout(print, wait); liveTimer.unref(); }
+}
+
 class Progress {
   constructor(label, total) {
     this.label = label;
@@ -428,6 +443,7 @@ class Progress {
     if (this.tty || now - this.shown >= 10_000 || this.done === this.total) this.show(now);
   }
   show(now = Date.now()) {
+    if (this.total) live(this.label.trim(), `${this.label.trim()}: ${this.done}/${this.total} файлів`);
     if (HOOK || !this.total) return;
     this.shown = now;
     const pct = Math.floor((this.done / this.total) * 100);
@@ -475,13 +491,24 @@ function localFiles(mirror, unreadable) {
 }
 
 // Remote tree: rel path of the source file → Drive file; folders by rel path.
-async function remoteTree(rootId) {
+async function remoteTree(rootId, name = '') {
   const files = new Map();
   const dirs = new Map([['', rootId]]);
-  const queue = [['', rootId]];
-  while (queue.length) {
-    const [rel, id] = queue.shift();
-    for (const f of await children(id)) {
+  // Level by level: the folders of one level are listed TREE_PARALLEL at a time, then read in the same order a
+  // one-by-one walk would read them — the maps (and which copy of a duplicate is «#dup») come out the same.
+  let level = [['', rootId]];
+  while (level.length) {
+    const listed = new Array(level.length);
+    await inParallel(level.map((entry, i) => [entry, i]), TREE_PARALLEL, async ([[, id], i]) => { listed[i] = await children(id); });
+    const next = [];
+    level.forEach(([rel], i) => walkFolder(rel, listed[i], next));
+    level = next;
+    live(`tree:${name}`, `«${name}»: читаю Диск — ${dirs.size} папок, ${files.size} файлів${level.length ? '…' : ''}`);
+  }
+  return { files, dirs };
+
+  function walkFolder(rel, list, queue) {
+    for (const f of list) {
       if (f.mimeType === FOLDER) {
         const r = rel ? `${rel}/${f.name}` : f.name;
         dirs.set(r, f.id);
@@ -494,7 +521,6 @@ async function remoteTree(rootId) {
       }
     }
   }
-  return { files, dirs };
 }
 
 function multipart(meta, buf, type) {
@@ -514,7 +540,7 @@ async function pushMirror(mirror, folderId) {
   const problems = [];
   const local = localFiles(mirror, problems);
   if (!HOOK) console.log(`Google Drive «${mirror.name}»: ${local.size} файлів тут, дивлюся, що вже є на Диску…`);
-  const remote = DRY && folderId.startsWith('dry:') ? { files: new Map(), dirs: new Map([['', folderId]]) } : await remoteTree(folderId);
+  const remote = DRY && folderId.startsWith('dry:') ? { files: new Map(), dirs: new Map([['', folderId]]) } : await remoteTree(folderId, mirror.name);
   let created = 0, updated = 0, removed = 0, same = 0;
 
   async function dirId(rel) {
@@ -540,6 +566,7 @@ async function pushMirror(mirror, folderId) {
     }
   }
   const gone = [...remote.files].filter(([rel]) => !local.has(rel));
+  live(`tree:${mirror.name}`, `«${mirror.name}»: ${local.size} файлів, ${same} без змін`);
   const progress = new Progress(`  «${mirror.name}» на Диск`, todo.length + gone.length);
   progress.show();
 
@@ -607,13 +634,18 @@ async function pushMirror(mirror, folderId) {
 async function push() {
   const { root, mirrors } = await folders();
   const problems = [];
-  try {
-    await pushNotebooks(root);
-  } catch (e) {
+  // The notebooks (a few big Docs Google converts slowly) go side by side with the mirrors (many small files).
+  const notebooks = pushNotebooks(root).then(() => [], (e) => {
     if (e instanceof NoLogin) throw e;
-    problems.push(`Gemini notebooks: ${e.message.split('\n')[0]}`);
-  }
-  for (const m of MIRRORS) problems.push(...(await pushMirror(m, mirrors[m.key])));
+    return [`Gemini notebooks: ${e.message.split('\n')[0]}`];
+  });
+  const mirrored = (async () => {
+    const out = [];
+    for (const m of MIRRORS) out.push(...(await pushMirror(m, mirrors[m.key])));
+    return out;
+  })();
+  const [fromNotebooks, fromMirrors] = await Promise.all([notebooks, mirrored]);
+  problems.push(...fromNotebooks, ...fromMirrors);
   if (problems.length) {
     console.log(`\n⚠️  Не надіслано на Диск: ${problems.length}`);
     for (const p of problems) console.log(`   • ${p}`);
@@ -679,8 +711,11 @@ async function pushNotebooks(root) {
   const built = PREBUILT ? committedNotebooks(NOTEBOOKS, partFile, partTitle) : writeAll({ check: DRY });
   const have = await list(`'${root}' in parents and trashed=false and appProperties has { key='pulsar' and value='notebook' }`);
   const wanted = new Set();
-  let sent = 0, total = 0;
-  for (const { notebook, files } of built) {
+  let sent = 0, total = 0, notebooksDone = 0;
+  // Every part that changed, of every notebook, is sent at once (Google converts each into a Doc for a long while);
+  // a notebook is marked as sent in its changelog only once all of its parts are on Drive.
+  const sending = built.map(({ notebook, files }) => {
+    const parts = [];
     for (let i = 0; i < files.length; i++) {
       const { title, text } = files[i];
       const key = `${notebook.id}:${i + 1}`;
@@ -694,13 +729,21 @@ async function pushNotebooks(root) {
       const props = { pulsar: 'notebook', part: key, md5 };
       sent++;
       if (DRY) continue;
-      await sendNotebook({ root, old, title, buf, props, key });
+      parts.push(sendNotebook({ root, old, title, buf, props, key }).then(() => {
+        notebooksDone++;
+        live('notebooks', `блокноти Gemini: ${notebooksDone}/${sent} надіслано`);
+      }));
     }
-    // Every part of this notebook is on Drive now (an error above would have stopped here): the changelog says so.
-    if (!DRY && files.length && markSynced(notebook, versionOf(files[0].text)) && !HOOK) {
-      console.log(`  ${notebook.title}: версію ${versionOf(files[0].text)} позначено в журналі як надіслану`);
-    }
-  }
+    return Promise.all(parts).then(() => {
+      // Every part of this notebook is on Drive now: the changelog says so.
+      if (!DRY && files.length && markSynced(notebook, versionOf(files[0].text)) && !HOOK) {
+        console.log(`  ${notebook.title}: версію ${versionOf(files[0].text)} позначено в журналі як надіслану`);
+      }
+    });
+  });
+  if (sent && !DRY) live('notebooks', `блокноти Gemini: 0/${sent} надіслано`);
+  const failed = (await Promise.allSettled(sending)).find((r) => r.status === 'rejected');
+  if (failed) throw failed.reason;
   let removed = 0;
   for (const f of have) {
     if (wanted.has(f.appProperties?.part)) continue;

@@ -102,7 +102,6 @@ public final class Fields {
   public static final String CITY = "city";
   public static final String CLIENT = "client";
   public static final String CLIENT_SECRET = "clientSecret";
-  public static final String CLOSED = "closed";
   public static final String CLOUD_TTS = "cloudTts";
   public static final String CODE = "code";
   public static final String COMPANION_SPEED = "companionSpeed";
@@ -161,7 +160,6 @@ public final class Fields {
   public static final String FEATURES = "features";
   public static final String FILE = "file";
   public static final String FILES = "files";
-  public static final String FILES_WAITING = "filesWaiting";
   public static final String FINISH = "finish";
   public static final String FOUND = "found";
   public static final String FUN_FACTS = "funFacts";
@@ -225,10 +223,6 @@ public final class Fields {
   public static final String LINK_NAME = "linkName";
   public static final String LOCAL = "local";
   public static final String M = "m";
-  public static final String MAILED = "mailed";
-  public static final String MAILED_AT = "mailedAt";
-  public static final String MAIL_ERROR = "mailError";
-  public static final String MAIL_READY = "mailReady";
   public static final String MAX_DAILY_MINUTES = "maxDailyMinutes";
   public static final String MEDIUM = "medium";
   public static final String MESSAGE = "message";
@@ -306,11 +300,8 @@ public final class Fields {
   public static final String REGION = "region";
   public static final String REGIONS = "regions";
   public static final String REMAINING_TIME_SECONDS = "remaining_time_seconds";
-  public static final String REPLIES = "replies";
   public static final String REPLY = "reply";
-  public static final String RESEND = "resend";
   public static final String RESTED_MS = "restedMs";
-  public static final String RETURN_URL = "returnUrl";
   public static final String REWARD = "reward";
   public static final String S = "s";
   public static final String SCOPE = "scope";
@@ -335,11 +326,12 @@ public final class Fields {
   public static final String SOURCE = "source";
   /** The sign-up's answer about tips and offers: false — «don't want letters» ticked; missing — the form had no tick. */
   public static final String MAIL_OFFERS = "mailOffers";
+  /** Whether an address left for the worksheets also gets the news (`SheetLeadService`); absent — yes. */
+  public static final String NEWS = "news";
   /** The Meta pixel's browser and click ids (`_fbp`, `_fbc` cookies of the site), sent with a parent's sign-in: `{ fbp?, fbc? }`. */
   public static final String META = "meta";
   /** The site page a worksheet address was left on, and the list of those addresses. */
   public static final String PAGE = "page";
-  public static final String LEADS = "leads";
   public static final String FBP = "fbp";
   public static final String FBC = "fbc";
   public static final String SPEECH_ENABLED = "speechEnabled";
@@ -407,29 +399,18 @@ public final class Fields {
   public static final String ACTIVE = "active";
   public static final String AMOUNT_OFF = "amountOff";
   public static final String CARD_REQUIRED = "cardRequired";
-  public static final String COUPON_ID = "couponId";
-  public static final String COUPON_NAME = "couponName";
-  public static final String DURATION = "duration";
-  public static final String DURATION_IN_MONTHS = "durationInMonths";
-  public static final String EXPIRES_AT = "expiresAt";
-  public static final String FULL_DISCOUNT = "fullDiscount";
-  public static final String GIFT_CHILDREN = "giftChildren";
   public static final String GIFT_MONTHS = "giftMonths";
   public static final String GIFT_UNTIL = "giftUntil";
-  public static final String GIFT_OVER = "giftOver";
-  public static final String GIFTABLE = "giftable";
   public static final String GIFTS = "gifts";
-  public static final String MAX_REDEMPTIONS = "maxRedemptions";
   public static final String OFFERS = "offers";
   /** The Stripe promotion code a link brought (`?offer=`), sent with the sign-in and kept on the account. */
   public static final String OFFER = "offer";
   public static final String PROMO_CODE = "promoCode";
   public static final String AUTH0 = "auth0";
+  public static final String BREVO = "brevo";
   public static final String STRIPE_CUSTOMER_ID = "stripeCustomerId";
   public static final String PERCENT_OFF = "percentOff";
-  public static final String PROMOTION_CODE_ID = "promotionCodeId";
   public static final String STRIPE = "stripe";
-  public static final String TIMES_REDEEMED = "timesRedeemed";
   public static final String UNTIL = "until";
 
   // Stripe's two sides (the sandbox and real money), as the admin panel sees them.

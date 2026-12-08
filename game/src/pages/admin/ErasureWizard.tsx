@@ -24,16 +24,16 @@ const STEPS: Record<ErasureStepId, { title: string; where: string; what: string;
     what: 'Видаляє всіх користувачів Auth0 з цією адресою (пароль, Google…), щоб із неї можна було зареєструватися заново.',
     manual: 'Вручну: Auth0 → User Management → Users → пошук за email → Delete.',
   },
+  brevo: {
+    title: 'Контакт Brevo',
+    where: 'Brevo',
+    what: 'Скасовує листи, які ще чекають відправки, і видаляє контакт (а з ним усі розсилки — списки «Новини», «Аркуші», «Звіт про дитину»… — і місце в сценаріях) та журнал листів Brevo до цієї адреси.',
+    manual: 'Вручну: Brevo → Contacts → пошук за email → Delete.',
+  },
   letters: {
     title: 'Журнал листів',
     where: 'Пошта (наша база)',
     what: 'Стирає всі листи до цієї адреси й від неї в розділі «📬 Пошта».',
-    manual: 'Цей крок можна виконати лише тут.',
-  },
-  sheet_leads: {
-    title: 'Розсилка аркушів',
-    where: 'Пошта (наша база)',
-    what: 'Прибирає адресу зі списку «📩 Аркуші: пошта» (як би її не набрали — з крапками чи +).',
     manual: 'Цей крок можна виконати лише тут.',
   },
   invitations: {
@@ -116,6 +116,15 @@ function StepItems({ view }: { view: ErasureStepView }) {
           </li>
         ))}
       </ul>
+    );
+  }
+  if (view.step === 'brevo') {
+    if (view.status === 'off') return null;
+    if (view.items.length === 0) return <p className={styles.none}>Контакту з цією адресою в Brevo немає.</p>;
+    return (
+      <p className={styles.none}>
+        <code>{view.items[0].email}</code>
+      </p>
     );
   }
   if (view.step === 'account') {

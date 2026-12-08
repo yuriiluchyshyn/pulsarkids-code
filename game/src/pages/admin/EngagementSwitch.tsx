@@ -42,7 +42,7 @@ export function EngagementSwitch({ adminKey }: { adminKey: string }) {
   return (
     <div className={styles.editor}>
       <h2>
-        <TitleWithInfo label="Програма залучення" info="П’ять листів родинам на Безкоштовному плані: дні 0, 1, 3, 7, 14. Вимкнена програма не надсилає нічого нікому; уже видані коди діють до свого строку.">
+        <TitleWithInfo label="Програма залучення" info="П’ять листів родинам на Безкоштовному плані: дні 0, 1, 3, 7, 14. Вимкнена програма не надсилає нічого нікому, а кожна родина пам’ятає, на якому листі зупинилась: після вмикання вона продовжує з наступного. Уже видані коди діють до свого строку.">
           Програма залучення
         </TitleWithInfo>
         {state && <span className={state.enabled ? styles.pillOn : styles.pillOff}>{state.enabled ? `увімкнено з ${formatMoment(state.since)}` : 'вимкнено'}</span>}

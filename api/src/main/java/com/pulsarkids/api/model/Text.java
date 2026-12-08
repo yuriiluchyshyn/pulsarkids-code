@@ -19,13 +19,11 @@ public enum Text {
   MAIL_LETTER_MEGABYTES("mail.letter.megabytes"),
   MAIL_LETTER_LOST("mail.letter.lost"),
   MAIL_LETTER_BROWSER("mail.letter.browser"),
-  MAIL_LETTER_ANSWER_AT("mail.letter.answerAt"),
-  MAIL_REPLY_SUBJECT("mail.reply.subject"),
-  MAIL_REPLY_YOU_WROTE("mail.reply.youWrote"),
+  MAIL_LETTER_REPLY_HERE("mail.letter.replyHere"),
   SPEECH_SAMPLE("speech.sample"),
   CHILD_DEFAULT_NAME("child.defaultName"),
   /** The name of the demo's child until the parents rename it (`AccountService.addDemoChild`). */
-  /** The receipt of a withdrawal from the contract (`MailKind.WITHDRAWAL`): the pieces the Resend template is filled with. */
+  /** The receipt of a withdrawal from the contract (`MailKind.WITHDRAWAL`): the pieces the Brevo template is filled with. */
   WITHDRAWAL_SUBJECT("withdrawal.subject"),
   WITHDRAWAL_CONTRACT("withdrawal.contract"),
   WITHDRAWAL_MONTH("withdrawal.month"),

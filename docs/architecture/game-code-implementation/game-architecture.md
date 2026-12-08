@@ -170,7 +170,7 @@ flowchart LR
 | Стан | `GET /api/state`, `PUT /api/state` | Застосунок після входу |
 | Ігровий час | `POST /api/v1/session/start`, `PUT …/heartbeat`, `POST …/reset` | Гра; `reset` — лише батьки |
 | Голос | `POST /api/tts` | Рушій мовлення |
-| Адмінка | `/api/admin/users`, `/api/admin/speech`, `/api/admin/feedback` (листи з сайту) | Адмінка, ключ `x-admin-key` |
+| Адмінка | `/api/admin/users`, `/api/admin/speech`, `/api/admin/mail*` | Адмінка, ключ `x-admin-key` |
 | Перевірка та країна | `GET /api/health` → `{ ok, country, availability, features }`; `POST` — прихід на `/try` (веде на реєстрацію); `PUT` — кінець пробної гри (вимкнена 2026-11-24) | Моніторинг; гра — доступність ігор і мова країни |
 | **Сайт** (пакет `website/` бекенду) | `GET /api/site/visitor`, `POST /api/site/visits`, `POST`/`PUT /api/site/letters`, `GET /api/site/plans`, `GET /api/site/build` | Лише публічний сайт pulsarkids.com (і його збірка) |
 
@@ -214,7 +214,6 @@ erDiagram
   wk_children ||--o{ wk_child_treasures : "скарби, покупки, підказки"
   wk_children ||--o{ wk_milestones : "сімейні цілі"
   wk_feedback ||--o{ wk_feedback_parts : "шматки файлів"
-  wk_feedback ||--o{ wk_feedback_replies : "відповіді"
 ```
 
 Окремо стоїть `wk_tts_cache` — кеш озвучених фраз за хешем. Мови зберігаються в `wk_parents.lang` (кабінет) і `wk_child_settings.game_lang` / `voice_lang` (дитина); приховані ігри — у `wk_child_settings.hidden_games`.

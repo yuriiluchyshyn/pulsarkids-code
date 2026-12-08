@@ -33,8 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   POST /api/site/letters  { id, token, finish: true }       forward it, files attached
  *
  * Photos and videos are never kept: they wait in the database only until the
- * email with them has left (`FeedbackRules` holds the limits). The owner's side
- * is `/api/admin/feedback` (`AdminFeedbackController`).
+ * email with them has left (`FeedbackRules` holds the limits). The owner reads
+ * and answers them in their mailbox: the letter's Reply-To is the sender.
  */
 @RestController
 @RequiredArgsConstructor
@@ -53,7 +53,7 @@ public class SiteLettersController extends ApiController {
       if (!Json.isInt(id) || !Secrets.safeEqual(Json.text(Json.at(body, Fields.TOKEN)), SiteLetterService.uploadToken(Json.intOf(id)))) return refuse(ApiError.INVALID_TICKET);
       Feedback letter = feedback.get((int) Json.intOf(id));
       if (letter == null) return refuse(ApiError.NOT_FOUND);
-      if (feedback.close(letter.getId())) letters.deliver(letter, Requests.host(request));
+      if (feedback.close(letter.getId())) letters.deliver(letter);
       return ok(Fields.OK, true);
     }
 
@@ -70,7 +70,7 @@ public class SiteLettersController extends ApiController {
     String agent = Requests.userAgent(request);
     Feedback letter = feedback.create(checked.letter(), checked.letter().files().isEmpty(), sender, agent.length() > 300 ? agent.substring(0, 300) : agent, messages.lang());
     if (letter.isClosed()) {
-      letters.deliver(letter, Requests.host(request));
+      letters.deliver(letter);
       return ok(Fields.OK, true);
     }
     return ok(Fields.OK, true, Fields.ID, letter.getId(), Fields.TOKEN, SiteLetterService.uploadToken(letter.getId()));

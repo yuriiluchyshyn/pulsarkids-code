@@ -1,0 +1,32 @@
+{
+  "about": "Лист із форми «Написати нам» на сайті — власнику (SiteLetterService.deliver).",
+  "hints": {
+    "TITLE": "Тема: тип і номер листа",
+    "TEXT": "Що написали",
+    "DETAILS": "Тип, від кого, файли, браузер, як відповісти"
+  },
+  "examples": [
+    {
+      "id": "idea",
+      "name": "Ідея з адресою",
+      "values": {
+        "all": {},
+        "uk": {
+          "TITLE": "Pulsar Kids · Ідея №12",
+          "TEXT": "Додайте гру про космос",
+          "DETAILS": "—\nТип: Ідея\nВід: mama@example.com\nБраузер: Mozilla/5.0 (iPhone)\nЩоб відповісти, просто відповідайте на цей лист: відповідь піде тому, хто написав."
+        },
+        "en": {
+          "TITLE": "Pulsar Kids · Idea #12",
+          "TEXT": "Please add a space game",
+          "DETAILS": "—\nKind: Idea\nFrom: mama@example.com\nBrowser: Mozilla/5.0 (iPhone)\nTo answer, just reply to this email: it goes to the person who wrote."
+        },
+        "pl": {
+          "TITLE": "Pulsar Kids · Pomysł nr 12",
+          "TEXT": "Dodajcie grę o kosmosie",
+          "DETAILS": "—\nRodzaj: Pomysł\nOd: mama@example.com\nPrzeglądarka: Mozilla/5.0 (iPhone)\nAby odpowiedzieć, wystarczy odpowiedzieć na tę wiadomość: odpowiedź trafi do autora."
+        }
+      }
+    }
+  ]
+}

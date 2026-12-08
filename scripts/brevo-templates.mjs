@@ -1,11 +1,23 @@
 #!/usr/bin/env node
-// The letters Brevo sends with its own templates (`core/Brevo.sendTemplate`; today the demo letter, `DemoLetter`).
-// Their source is the same as Resend's: pulsar-kids-mail-templates/resend/templates.json + <name>.<lang>.html. In Brevo a
-// template is named <name>-<lang> (the name the API looks it up by); Resend's {{{NAME}}} becomes Brevo's {{ params.NAME }}.
-// Once in Brevo the owner may edit it there: this script carries the source over only when asked, and never deletes.
-//   node scripts/brevo-templates.mjs                 — shows what differs, changes nothing
+// Every letter's template in Brevo (Brevo sends all our mail since 2026-12-07; `core/Mail.sendTemplate`).
+// Source: pulsar-kids-mail-templates/email-templates/templates.json + <lang>/<name>.html (uk, en, pl).
+// What goes to Brevo is first written to email-templates/brevo/ — generated, never edited: <template>.html (the HTML
+// with its three languages inside) and subjects.json; every run builds it anew, and Brevo gets exactly those files.
+// One template a letter in Brevo, its three languages inside, named as the letter (no language in the name):
+//  - a letter of the server (withdrawal, locked-games, inactive, notice): the API sends it with its data, the language
+//    is {{ params.LANG }} and {{{NAME}}} becomes {{ params.NAME | safe }} (the API escapes the values itself);
+//  - a letter of Brevo's automations (scripts/brevo-workflow.mjs: engagement-day-*, demo-started, digest, plan-welcome):
+//    every variable is read from the contact, where the server wrote it (`mail/service/BrevoLetters`,
+//    `EngagementService.forBrevo`), the language is {{ contact.MAIL_LANG }}. An engagement day holds its played and its
+//    new letter (chosen by {{ contact.PLAYED }}: the automation's API has no branches); its attributes are
+//    E<day>_<NAME>, with _P / _N for what the two say differently. MANAGE_URL is shared.
+// Once in Brevo the owner may edit it there: this script carries the source over only when asked.
+//   node scripts/brevo-templates.mjs --build         — writes email-templates/brevo/ only (no key needed)
+//   node scripts/brevo-templates.mjs                 — builds brevo/, shows what differs from Brevo, changes nothing there
 //   node scripts/brevo-templates.mjs --apply         — creates or updates what differs (active), then reads it back
-//   --only demo-started                              — just these (the default: BREVO_TEMPLATES below)
+//   --only demo-started,digest                       — just these (the default: every template)
+//   --prune                                          — lists Brevo's templates no letter uses (the old <name>-<lang>,
+//   --prune --apply                                    auto-…); with --apply deletes them — only on the owner's yes
 // Its last line is «changes: N»; exit 3 — no key. The key: BREVO_API_KEY in the environment or in
 // WonderKids/.secrets/brevo.env — outside git, never printed.
 import fs from 'node:fs';
@@ -13,26 +25,148 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SOURCE = path.join(here, '..', 'pulsar-kids-mail-templates', 'resend');
+const SOURCE = path.join(here, '..', 'pulsar-kids-mail-templates', 'email-templates');
 const KEY_FILE = path.join(here, '..', '..', '.secrets', 'brevo.env');
 const API = process.env.BREVO_ENDPOINT || 'https://api.brevo.com/v3';
-/** The templates the API sends through Brevo today. */
-export const BREVO_TEMPLATES = ['demo-started'];
+const SOURCES = JSON.parse(fs.readFileSync(path.join(SOURCE, 'templates.json'), 'utf8'));
 const SENDER = { name: 'Pulsar Kids', email: 'hello@pulsarkids.com' };
 
-/** Resend's triple braces → Brevo's parameters. */
-export const toBrevo = (html) => html.replace(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g, '{{ params.$1 }}');
+/** The order the languages are asked in: the last is what any other language gets. */
+const LANGS = ['pl', 'en', 'uk'];
+export { LANGS };
 
-export function local(only = BREVO_TEMPLATES) {
-  const list = JSON.parse(fs.readFileSync(path.join(SOURCE, 'templates.json'), 'utf8'));
-  for (const name of only) if (!list.some((t) => t.name === name)) throw new Error(`no template «${name}» in templates.json`);
-  return list.filter((t) => only.includes(t.name)).flatMap((t) =>
-    Object.entries(t.subject).map(([lang, subject]) => ({
-      templateName: `${t.name}-${lang}`,
-      subject,
-      htmlContent: toBrevo(fs.readFileSync(path.join(SOURCE, `${t.name}.${lang}.html`), 'utf8')),
-    })));
+/**
+ * The letters Brevo's automations send: the prefix of their contact attributes (`mail/service/BrevoLetters.Letter`),
+ * and whether the subject is written on the contact too (else it is the template's own, by language). A variable fits
+ * one attribute: the API keeps each under 2000 characters (`Mail.MAX_VARIABLE`), Brevo takes 10 000.
+ */
+export const AUTOMATED = {
+  'demo-started': { prefix: 'DEMO_', subject: false },
+  digest: { prefix: 'WEEK_', subject: true },
+  'plan-welcome': { prefix: 'PLAN_', subject: true },
+};
+
+/** The engagement letters Brevo's automation sends: day and variant of each (null — one letter that day). */
+export const DAYS = { zero: '0', one: '1', three: '3', seven: '7', fourteen: '14' };
+/** What the played and the new letter of a day say differently: their attributes carry _P / _N (`EngagementService.BY_VARIANT`). */
+const BY_VARIANT = new Set(['SUBJECT', 'INTRO', 'YEAR_URL', 'MONTH_URL']);
+
+export function engagementOf(name) {
+  const m = /^engagement-day-([a-z]+)(?:-(played|new))?$/.exec(name);
+  if (!m || !DAYS[m[1]]) return null;
+  return { day: DAYS[m[1]], variant: m[2] === 'played' ? 'P' : m[2] === 'new' ? 'N' : null };
 }
+
+/** The contact attribute of a variable of an engagement letter (`EngagementService.attributeOf`). */
+export function attributeOf(name, variable) {
+  if (variable === 'MANAGE_URL') return variable;
+  const { day, variant } = engagementOf(name);
+  const base = `E${day}_${variable}`;
+  return variant && BY_VARIANT.has(variable) ? `${base}_${variant}` : base;
+}
+
+/** The name of the template of a letter in Brevo: an engagement day's two letters share one. */
+export const brevoName = (name) => {
+  const e = engagementOf(name);
+  return e ? `engagement-day-${Object.keys(DAYS).find((k) => DAYS[k] === e.day)}` : name;
+};
+/** The template of an engagement day (`EngagementService`, scripts/brevo-workflow.mjs). */
+export const autoName = (day) => `engagement-day-${Object.keys(DAYS).find((k) => DAYS[k] === day)}`;
+
+/** Resend's triple braces → Brevo's parameters, put in as they are (the API escapes them). */
+export const toBrevo = (html) => html.replace(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g, '{{ params.$1 | safe }}');
+
+/** A variable of an automation's letter, read from the contact: <prefix><NAME>, MANAGE_URL shared (`BrevoLetters`). */
+function fromContact(name, variable) {
+  if (engagementOf(name)) return `{{ contact.${attributeOf(name, variable)} | safe }}`;
+  return `{{ contact.${variable === 'MANAGE_URL' ? variable : AUTOMATED[name].prefix + variable} | safe }}`;
+}
+
+/** `{% if <by> == "pl" %}…{% elif <by> == "en" %}…{% else %}…{% endif %}` — Ukrainian for any other language. */
+function byLanguage(by, part) {
+  return `{% if ${by} == "pl" %}\n${part('pl')}\n{% elif ${by} == "en" %}\n${part('en')}\n{% else %}\n${part('uk')}\n{% endif %}\n`;
+}
+const inline = (text) => text.replace(/\n/g, '');
+
+/** One letter in its three languages, every variable as `fill` reads it. */
+function languages(t, by, fill) {
+  return byLanguage(by, (lang) => fill(fs.readFileSync(path.join(SOURCE, lang, `${t.name}.html`), 'utf8')));
+}
+const subjects = (t, by) => inline(byLanguage(by, (lang) => t.subject[lang]));
+
+const automatedFill = (t) => (html) => html.replace(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g, (_, v) => fromContact(t.name, v));
+const CONTACT_LANG = 'contact.MAIL_LANG';
+const PARAMS_LANG = 'params.LANG';
+
+/** An engagement day: its one letter, or its played and new letters chosen by the contact's PLAYED. */
+function day(letters) {
+  const played = letters.find((t) => engagementOf(t.name).variant === 'P');
+  const fresh = letters.find((t) => engagementOf(t.name).variant === 'N');
+  const subject = (t) => `{{ contact.${attributeOf(t.name, 'SUBJECT')} }}`;
+  const html = (t) => languages(t, CONTACT_LANG, automatedFill(t));
+  const templateName = brevoName(letters[0].name);
+  if (!played || !fresh) return { templateName, subject: subject(letters[0]), htmlContent: html(letters[0]) };
+  return {
+    templateName,
+    subject: `{% if contact.PLAYED %}${subject(played)}{% else %}${subject(fresh)}{% endif %}`,
+    htmlContent: `{% if contact.PLAYED %}\n${html(played)}{% else %}\n${html(fresh)}{% endif %}\n`,
+  };
+}
+
+/** Every template of the letters as Brevo gets it: `only` — letters by their source name (or their Brevo name). */
+export function local(only = SOURCES.map((t) => t.name)) {
+  for (const name of only) if (!SOURCES.some((t) => t.name === name || brevoName(t.name) === name)) throw new Error(`no template «${name}» in templates.json`);
+  const chosen = SOURCES.filter((t) => only.includes(t.name) || only.includes(brevoName(t.name)));
+  const out = [];
+  const days = new Map();
+  for (const t of chosen) {
+    if (!LANGS.every((l) => t.subject[l])) throw new Error(`«${t.name}» lacks a language`);
+    if (engagementOf(t.name)) {
+      days.set(brevoName(t.name), SOURCES.filter((s) => brevoName(s.name) === brevoName(t.name)));
+    } else if (AUTOMATED[t.name]) {
+      const { prefix, subject } = AUTOMATED[t.name];
+      out.push({ templateName: t.name, subject: subject ? `{{ contact.${prefix}SUBJECT }}` : subjects(t, CONTACT_LANG), htmlContent: languages(t, CONTACT_LANG, automatedFill(t)) });
+    } else {
+      out.push({ templateName: t.name, subject: subjects(t, PARAMS_LANG), htmlContent: languages(t, PARAMS_LANG, toBrevo) });
+    }
+  }
+  for (const letters of days.values()) out.push(day(letters));
+  return out;
+}
+
+/** The generated folder: each template as Brevo gets it. */
+export const GENERATED = path.join(SOURCE, 'brevo');
+const SUBJECTS = 'subjects.json';
+const NOTE = '# Generated — never edit\n\nEach letter exactly as Brevo gets it: `<template>.html` (its three languages inside) and `subjects.json`.\nBuilt by `node scripts/brevo-templates.mjs --build` (deploy.sh runs it) from `../<lang>/<name>.html` and `../templates.json`.\n';
+
+/** Writes email-templates/brevo/ from the sources: returns how many files changed. */
+export function build() {
+  fs.mkdirSync(GENERATED, { recursive: true });
+  const all = local();
+  const want = new Map(all.map((t) => [`${t.templateName}.html`, t.htmlContent]));
+  want.set(SUBJECTS, JSON.stringify(Object.fromEntries(all.map((t) => [t.templateName, t.subject]).sort()), null, 2) + '\n');
+  want.set('README.md', NOTE);
+  let changed = 0;
+  for (const file of fs.readdirSync(GENERATED)) if (!want.has(file)) { fs.unlinkSync(path.join(GENERATED, file)); changed++; }
+  for (const [file, text] of want) {
+    const at = path.join(GENERATED, file);
+    if (fs.existsSync(at) && fs.readFileSync(at, 'utf8') === text) continue;
+    fs.writeFileSync(at, text);
+    changed++;
+  }
+  return changed;
+}
+
+/** The templates as the generated folder holds them: what is carried over to Brevo. */
+export function generated(only) {
+  const subjects = JSON.parse(fs.readFileSync(path.join(GENERATED, SUBJECTS), 'utf8'));
+  return Object.keys(subjects)
+    .filter((name) => !only || only.some((o) => o === name || brevoName(o) === name))
+    .map((name) => ({ templateName: name, subject: subjects[name], htmlContent: fs.readFileSync(path.join(GENERATED, `${name}.html`), 'utf8') }));
+}
+
+/** The names of every template the letters use in Brevo. */
+export const BREVO_TEMPLATES = [...new Set(SOURCES.map((t) => brevoName(t.name)))];
 
 const lines = (s) => (s ?? '').replace(/\r\n/g, '\n').split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
 
@@ -63,20 +197,46 @@ async function call(apiKey, method, url, body) {
   return text ? JSON.parse(text) : {};
 }
 
+/** A name's template of ours: the oldest — an automation keeps its own copy of a template it sends (same name, a newer id, not editable). */
+const ourOf = (remote, name) => remote.filter((t) => t.name === name).sort((a, b) => a.id - b.id)[0];
+
 async function main() {
   const args = process.argv.slice(2);
   const apply = args.includes('--apply');
   const at = args.indexOf('--only');
-  const only = at >= 0 ? args[at + 1].split(',') : BREVO_TEMPLATES;
+  const only = at >= 0 ? args[at + 1].split(',') : SOURCES.map((t) => t.name);
+  const rebuilt = build();
+  console.log(`brevo/: ${rebuilt ? `${rebuilt} file(s) rebuilt` : 'up to date'}`);
+  if (args.includes('--build')) return;
   const apiKey = key();
   if (!apiKey) {
     console.log('No BREVO_API_KEY (environment or WonderKids/.secrets/brevo.env)');
     process.exit(3);
   }
   const remote = (await call(apiKey, 'GET', '/smtp/templates?limit=1000')).templates ?? [];
+  if (args.includes('--prune')) {
+    const unused = remote.filter((t) => !BREVO_TEMPLATES.includes(t.name));
+    let deleted = 0;
+    for (const t of unused) {
+      console.log(`- ${t.name} (${t.id})`);
+      if (!apply) continue;
+      // Brevo deletes only a template that is not active.
+      try {
+        if (t.isActive) await call(apiKey, 'PUT', `/smtp/templates/${t.id}`, { isActive: false });
+        await call(apiKey, 'DELETE', `/smtp/templates/${t.id}`);
+        deleted++;
+      } catch (err) {
+        // An automation's own copy of a template: Brevo lets it go only in its editor (404 / 405 here).
+        if (!/: 40[45] /.test(err.message)) throw err;
+        console.log(`  ~ ${t.name} (${t.id}) — a copy an automation keeps: only Brevo's editor deletes it`);
+      }
+    }
+    console.log(`${apply ? 'deleted' : 'unused'}: ${apply ? deleted : unused.length}`);
+    return;
+  }
   let changes = 0;
-  for (const ours of local(only)) {
-    const theirs = remote.find((t) => t.name === ours.templateName);
+  for (const ours of generated(only)) {
+    const theirs = ourOf(remote, ours.templateName);
     const diff = differences(ours, theirs);
     if (!diff.length) {
       console.log(`= ${ours.templateName}`);
@@ -91,8 +251,8 @@ async function main() {
   }
   if (apply && changes) {
     const after = (await call(apiKey, 'GET', '/smtp/templates?limit=1000')).templates ?? [];
-    for (const ours of local(only)) {
-      const left = differences(ours, after.find((t) => t.name === ours.templateName));
+    for (const ours of generated(only)) {
+      const left = differences(ours, ourOf(after, ours.templateName));
       if (left.length) console.log(`! ${ours.templateName} still differs: ${left.join(', ')}`);
     }
   }
