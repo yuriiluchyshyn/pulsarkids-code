@@ -81,7 +81,7 @@
 
 - `mvn -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage` (з `api/`); у CI — `quality.yml`. Звіт — `api/target/pit-reports/index.html`.
 - Мутує класи, правила яких закріплені модульними тестами (`core.Pauses`, `Reading`, `ScreenTime`, `RateWindow`, `FeedbackRules`, `Emails`, `Analytics`, `MetaConversions`, `Secrets`, `mail.core.*`), а не Spring-контекст: так прогін займає ~20 с.
-- Базовий рівень 2026-11-23: 506 мутантів, знищено 73%, сила тестів 84%. Поріг — 70% (`mutationThreshold` у `pom.xml`): нижче — збірка падає. Піднімати разом із тестами; новий клас із модульними тестами додавати в `targetClasses`.
+- Базовий рівень 2026-11-23: 506 мутантів, знищено 73%, сила тестів 84%. 2026-12-09: 907 мутантів, знищено 84% (модульні тести `mail/core`: `ProgrammesRulesTest`, `DiscoverRulesTest`, `RhythmRulesTest`). Поріг — 80% (`mutationThreshold` у `pom.xml`): нижче — збірка падає. Піднімати разом із тестами; новий клас із модульними тестами додавати в `targetClasses`.
 
 ## Цикл нової фічі чи гри (Spec-First)
 

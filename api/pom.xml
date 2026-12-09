@@ -278,8 +278,8 @@
                 <param>com.pulsarkids.api.common.**.*Test</param>
                 <param>com.pulsarkids.api.mail.*Test</param>
               </targetTests>
-              <!-- 2026-11-23: 73% killed, 84% test strength (506 mutants). The build fails below this — raise it as tests grow. -->
-              <mutationThreshold>70</mutationThreshold>
+              <!-- 2026-12-09: 84% killed (907 mutants). The build fails below this — raise it as tests grow. -->
+              <mutationThreshold>80</mutationThreshold>
               <timestampedReports>false</timestampedReports>
               <outputFormats>
                 <param>HTML</param>

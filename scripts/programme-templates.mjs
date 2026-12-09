@@ -98,11 +98,11 @@ export function htmlOf(one, lang) {
   return html;
 }
 
-const variablesOf = (one) => [...(one.hook ? ['HOOK'] : []), ...(one.planNote ? ['PLAN_NOTE'] : []), ...(one.button === 'worksheets' ? ['MANAGE_URL'] : ['BUTTON_URL', 'MANAGE_URL'])];
+const variablesOf = (one) => [...(one.hook ? ['HOOK', 'SUBJECT_HOOK'] : []), ...(one.planNote ? ['PLAN_NOTE'] : []), ...(one.button === 'worksheets' ? ['MANAGE_URL'] : ['BUTTON_URL', 'MANAGE_URL'])];
 
 function mockOf(one) {
-  const hints = { HOOK: 'Перший рядок за станом родини (затихли, рідко, регулярно, перед продовженням); тема листа починається з SUBJECT_HOOK', PLAN_NOTE: 'Примітка про план, у якому є ця можливість; порожня, коли план родини її має', BUTTON_URL: 'Кабінет батьків із міткою листа (utm)', MANAGE_URL: 'Сторінка «Розсилка» за токеном листа' };
-  const all = Object.fromEntries(variablesOf(one).filter((v) => v !== 'PLAN_NOTE').map((v) => [v, EXAMPLE[v]]));
+  const hints = { HOOK: 'Перший рядок за станом родини (затихли, рідко, регулярно, перед продовженням); тема листа починається з SUBJECT_HOOK', SUBJECT_HOOK: 'Початок теми листа за тим самим станом родини', PLAN_NOTE: 'Примітка про план, у якому є ця можливість; порожня, коли план родини її має', BUTTON_URL: 'Кабінет батьків із міткою листа (utm)', MANAGE_URL: 'Сторінка «Розсилка» за токеном листа' };
+  const all = Object.fromEntries(variablesOf(one).filter((v) => v in EXAMPLE).map((v) => [v, EXAMPLE[v]]));
   if (one.planNote) {
     const noted = Object.fromEntries(LANGS.map((lang) => [lang, { PLAN_NOTE: NOTE[lang] }]));
     const none = Object.fromEntries(LANGS.map((lang) => [lang, { PLAN_NOTE: '' }]));

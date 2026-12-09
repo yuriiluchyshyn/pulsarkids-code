@@ -1446,6 +1446,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1461,6 +1462,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1476,6 +1478,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1491,6 +1494,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1506,6 +1510,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1521,6 +1526,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1536,6 +1542,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1551,6 +1558,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1566,6 +1574,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1581,6 +1590,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1596,6 +1606,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1611,6 +1622,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1626,6 +1638,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1641,6 +1654,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1656,6 +1670,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1671,6 +1686,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1686,6 +1702,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
@@ -1701,6 +1718,7 @@
     },
     "variables": [
       "HOOK",
+      "SUBJECT_HOOK",
       "BUTTON_URL",
       "MANAGE_URL"
     ]
