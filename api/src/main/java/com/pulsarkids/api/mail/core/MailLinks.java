@@ -81,6 +81,12 @@ public final class MailLinks {
     return cabinet() + "?utm_source=email&utm_medium=" + programme.getKind().wire() + "&utm_campaign=" + q(topic);
   }
 
+  /** The way to the game from a letter of PLAN_RHYTHM: the cabinet, with the stage and the game it came from. */
+  public static String rhythm(com.pulsarkids.api.mail.model.RhythmStage stage, String slug) {
+    return cabinet() + "?utm_source=email&utm_medium=" + com.pulsarkids.api.mail.model.MailKind.PLAN_RHYTHM.wire() + "&utm_campaign=" + q(slug)
+        + "&utm_content=" + q(stage.wire());
+  }
+
   /** The way to the game from a letter of DISCOVER: the cabinet, with the topic it came from. */
   public static String discover(String topic) {
     return cabinet() + "?utm_source=email&utm_medium=" + com.pulsarkids.api.mail.model.MailKind.DISCOVER.wire() + "&utm_campaign=" + q(topic);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { local, generated, toBrevo, attributeOf, BREVO_TEMPLATES, AUTOMATED } from './brevo-templates.mjs';
 
-const PROGRAMME_PREFIXES = ['START_PROGRAM-', 'RETURN_PROGRAM-', 'DISCOVER-'];
+const PROGRAMME_PREFIXES = ['START_PROGRAM-', 'RETURN_PROGRAM-', 'DISCOVER-', 'PLAN_RHYTHM-'];
 
 const ENGAGEMENT = ['ENGAGEMENT-day-fourteen', 'ENGAGEMENT-day-one', 'ENGAGEMENT-day-seven', 'ENGAGEMENT-day-three', 'ENGAGEMENT-day-zero'];
 
@@ -115,11 +115,13 @@ test('the information programmes and DISCOVER: a template a topic, named with th
   const prefixes = [...java.matchAll(/^\s+[A-Z]+\("([A-Z_]+-)", /gm)].map((m) => m[1]);
   const discover = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/core/Discover.java', import.meta.url), 'utf8');
   prefixes.push(/PREFIX = "([A-Z_]+-)"/.exec(discover)[1]);
+  const rhythm = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/core/Rhythm.java', import.meta.url), 'utf8');
+  prefixes.push(/PREFIX = "([A-Z_]+-)"/.exec(rhythm)[1]);
   assert.deepEqual(prefixes.sort(), [...PROGRAMME_PREFIXES].sort());
   const ours = local().filter((t) => PROGRAMME_PREFIXES.some((p) => t.templateName.startsWith(p)));
   assert.ok(ours.length >= 70, `${ours.length} letters`);
   for (const one of ours) {
-    assert.match(one.templateName, /^((START|RETURN)_PROGRAM|DISCOVER)-[a-z0-9-]+$/);
+    assert.match(one.templateName, /^((START|RETURN)_PROGRAM|DISCOVER|PLAN_RHYTHM)-[a-z0-9-]+$/);
     assert.match(one.subject, /^\{% if params\.LANG == "pl" %\}/, one.templateName);
     assert.ok(one.htmlContent.startsWith(`<!-- ${one.templateName}: `), `${one.templateName}: the description opens the HTML`);
     assert.match(one.htmlContent, /params\.MANAGE_URL/, one.templateName);
@@ -130,6 +132,18 @@ test('the information programmes and DISCOVER: a template a topic, named with th
     const one = ours.find((t) => t.templateName === `DISCOVER-${slug}`);
     assert.ok(one, `DISCOVER-${slug}: no letter`);
     assert.equal(/params\.PLAN_NOTE/.test(one.htmlContent), right !== 'null', `DISCOVER-${slug}: the plan note`);
+  }
+});
+
+test('PLAN_RHYTHM: a letter a game of the catalogue, the hook under its heading and before its subject', () => {
+  const catalog = JSON.parse(fs.readFileSync(new URL('../packages/catalog/src/uk.json', import.meta.url), 'utf8'));
+  const games = new Set(catalog.flatMap((galaxy) => galaxy.games.map((game) => game.id.replace(':', '-').replaceAll('_', '-'))));
+  const ours = local().filter((t) => t.templateName.startsWith('PLAN_RHYTHM-'));
+  assert.ok(ours.length >= 15, `${ours.length} letters`);
+  for (const one of ours) {
+    assert.ok(games.has(one.templateName.slice('PLAN_RHYTHM-'.length)), `${one.templateName}: no such game`);
+    assert.match(one.htmlContent, /params\.HOOK/, one.templateName);
+    assert.equal((one.subject.match(/\{\{ params\.SUBJECT_HOOK \}\} · /g) ?? []).length, 3, one.templateName);
   }
 });
 

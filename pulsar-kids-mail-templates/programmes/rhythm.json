@@ -1,0 +1,1076 @@
+[
+ {
+  "slug": "math-shop",
+  "game": "math:shop",
+  "description": "PLAN_RHYTHM: гра «Магазин» — покупки й здача справжніми монетами й купюрами вашої країни",
+  "about": "Introduces The Shop: paying with real coins and bills of your country, then counting change",
+  "button": "cabinet",
+  "picture": "shop",
+  "uk": {
+   "subject": "«Магазин»: рахуємо справжні гроші",
+   "preheader": "Ціна, гаманець і здача — як на справжніх покупках.",
+   "title": "Перші покупки з власним гаманцем",
+   "intro": "У грі «Магазин» дитина купує фрукти, іграшки й солодощі та платить монетами й купюрами вашої країни. Спершу кладе на тацю рівно стільки, скільки коштує покупка, а згодом рахує здачу.",
+   "points": [
+    ["play", "Гроші як у гаманці", "Монети й купюри на екрані такі самі, як у вашому гаманці. Валюту можна обрати в кабінеті батьків."],
+    ["steps", "Від ціни до здачі", "Перші сходинки — прості суми, далі — здача, а на останніх дитина рахує купюри разом із дрібними монетами."],
+    ["children", "Пограйте в покупця", "Сядьте поруч: ви називаєте ціну, а дитина викладає суму на тацю. Потім поміняйтеся ролями."]
+   ],
+   "card": {
+    "title": "Магазин на кухонному столі",
+    "text": "Розкладіть кілька речей і приклейте до них цінники.\nДайте дитині жменю справжніх монет.\nДитина купує одну річ, а ви разом рахуєте здачу."
+   },
+   "outro": "Після кількох покупок у грі похід до справжнього магазину стає маленьким уроком математики.",
+   "button": "Відкрити кабінет",
+   "pictureCaption": "«Магазин»: оплата монетами вашої країни"
+  },
+  "en": {
+   "subject": "“The Shop”: counting real money",
+   "preheader": "Price, purse and change, just like a real trip to the store.",
+   "title": "First purchases with a purse of their own",
+   "intro": "In “The Shop” your child buys fruit, toys and treats and pays with the coins and bills of your country. First they put exactly the price on the tray, and later they work out the change.",
+   "points": [
+    ["play", "Money they recognise", "The coins and bills on screen look like the ones in your wallet. You can choose the currency in the parents' area."],
+    ["steps", "From price to change", "Early steps use simple amounts, then comes change, and by the last steps your child is counting bills and small coins together."],
+    ["children", "Play shopkeeper", "Sit together: you name a price and your child lays the amount on the tray. Then swap roles."]
+   ],
+   "card": {
+    "title": "A shop on the kitchen table",
+    "text": "Set out a few things and stick price tags on them.\nGive your child a handful of real coins.\nThey buy one thing, and you count the change together."
+   },
+   "outro": "After a few rounds in the game, a real trip to the store turns into a small math lesson.",
+   "button": "Open parents' area",
+   "pictureCaption": "“The Shop”: paying with your country's coins"
+  },
+  "pl": {
+   "subject": "„Sklep”: liczymy prawdziwe pieniądze",
+   "preheader": "Cena, portfel i reszta — zupełnie jak na prawdziwych zakupach.",
+   "title": "Pierwsze zakupy z własnym portfelem",
+   "intro": "W grze „Sklep” dziecko kupuje owoce, zabawki i słodycze, płacąc monetami i banknotami Państwa kraju. Najpierw kładzie na tacy dokładnie tyle, ile kosztuje zakup, a później liczy resztę.",
+   "points": [
+    ["play", "Pieniądze jak w portfelu", "Monety i banknoty na ekranie wyglądają tak samo jak te w Państwa portfelu. Walutę można wybrać w panelu rodzica."],
+    ["steps", "Od ceny do reszty", "Pierwsze stopnie to proste kwoty, potem reszta, a na ostatnich dziecko liczy banknoty razem z drobnymi monetami."],
+    ["children", "Zabawa w sprzedawcę", "Warto usiąść obok: Państwo podają cenę, a dziecko odlicza kwotę na tacę. Potem zamiana ról."]
+   ],
+   "card": {
+    "title": "Sklep na kuchennym stole",
+    "text": "Proszę rozłożyć kilka rzeczy i przykleić do nich ceny.\nDziecko dostaje garść prawdziwych monet.\nKupuje jedną rzecz, a resztę liczą Państwo razem."
+   },
+   "outro": "Po kilku zakupach w grze zwykłe wyjście do sklepu staje się małą lekcją matematyki.",
+   "button": "Otwórz panel rodzica",
+   "pictureCaption": "„Sklep”: płacimy monetami swojego kraju"
+  }
+ },
+ {
+  "slug": "math-fractions",
+  "game": "math:fractions",
+  "description": "PLAN_RHYTHM: гра «Смачні Дроби» — від шматочка піци до прикладів зі справжніми дробами",
+  "about": "Introduces Tasty Fractions: from pizza slices and pies to real fraction sums",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Смачні Дроби»: від піци до прикладів",
+   "preheader": "Половина, третина, чверть — спершу на пирозі, потім у прикладі.",
+   "title": "Дроби, які можна побачити",
+   "intro": "У «Смачних Дробах» дріб починається зі шматочка піци чи пирога. Дитина зафарбовує частинки й порівнює їх, а на старших сходинках додає, ділить і множить справжні дроби.",
+   "points": [
+    ["sprout", "Спершу картинка", "Половину й чверть дитина бачить на пирозі, тож дріб одразу має форму й розмір."],
+    ["steps", "150 сходинок", "Шлях веде від запитання «яка частинка зафарбована?» до прикладів із дужками й від'ємними числами."],
+    ["children", "Для тих, хто вже рахує", "Гра добре пасує дітям, які впевнено додають і віднімають і готові до нового кроку."]
+   ],
+   "card": {
+    "title": "Дроби на вечерю",
+    "text": "Розріжте піцу, пиріг чи яблуко разом із дитиною.\nСкільки шматочків вийшло? Яка частина — один шматочок?\nСкільки лишиться, коли кожен візьме свій?"
+   },
+   "outro": "Кілька коротких заходів на тиждень — і слово «чверть» стає зрозумілим і смачним.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Tasty Fractions”: from pizza to sums",
+   "preheader": "Halves, thirds and quarters, first on a pie and then in a sum.",
+   "title": "Fractions you can see",
+   "intro": "In “Tasty Fractions” every fraction starts as a slice of pizza or pie. Your child colours in pieces and compares them, and on later steps adds, divides and multiplies real fractions.",
+   "points": [
+    ["sprout", "Picture first", "Your child sees a half and a quarter on a pie, so a fraction has a shape and a size from the start."],
+    ["steps", "150 steps", "The path runs from “which part is coloured?” all the way to sums with brackets and negative numbers."],
+    ["children", "For confident counters", "A good fit for kids who already add and subtract with ease and are ready for something new."]
+   ],
+   "card": {
+    "title": "Fractions for dinner",
+    "text": "Cut a pizza, a pie or an apple together.\nHow many pieces are there? What part is one piece?\nHow much is left once everyone takes theirs?"
+   },
+   "outro": "A few short visits a week, and “a quarter” becomes something your child can picture and taste.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Smaczne ułamki”: od pizzy do działań",
+   "preheader": "Połowa, jedna trzecia, ćwiartka — najpierw na cieście, potem w działaniu.",
+   "title": "Ułamki, które widać",
+   "intro": "W „Smacznych ułamkach” każdy ułamek zaczyna się od kawałka pizzy albo ciasta. Dziecko koloruje części i je porównuje, a na dalszych stopniach dodaje, dzieli i mnoży prawdziwe ułamki.",
+   "points": [
+    ["sprout", "Najpierw obrazek", "Połowę i ćwiartkę dziecko widzi na cieście, więc ułamek od razu ma kształt i wielkość."],
+    ["steps", "150 stopni", "Droga prowadzi od pytania „która część jest zamalowana?” aż do działań z nawiasami i liczbami ujemnymi."],
+    ["children", "Dla pewnie liczących", "Gra dobrze pasuje do dzieci, które swobodnie dodają i odejmują i są gotowe na nowy krok."]
+   ],
+   "card": {
+    "title": "Ułamki na kolację",
+    "text": "Proszę pokroić z dzieckiem pizzę, ciasto albo jabłko.\nIle wyszło kawałków? Jaką częścią jest jeden kawałek?\nIle zostanie, gdy każdy weźmie swój?"
+   },
+   "outro": "Kilka krótkich wizyt w tygodniu i słowo „ćwiartka” nabiera smaku i sensu.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "math-balance",
+  "game": "math:balance",
+  "description": "PLAN_RHYTHM: гра «Математичні Ваги» — урівноважити терези рахунком у голові й передбачити, куди вони нахиляться",
+  "about": "Introduces Math Scales: balancing a scale with mental counting and predicting which way it tips",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Математичні Ваги»: рахунок у голові",
+   "preheader": "Порахуй ліву шальку — і знайди, що покласти праворуч.",
+   "title": "Терези, які вчать рахувати подумки",
+   "intro": "У «Математичних Вагах» на лівій шальці лежать гирі, а дитина шукає, що покласти праворуч, щоб терези стали рівно. Згодом з'являється нове завдання: передбачити, куди терези нахиляться.",
+   "points": [
+    ["goals", "Рахунок без зошита", "Щоб знайти потрібну гирю, дитина складає числа подумки. Так тренується усний рахунок."],
+    ["sprout", "Рівність, яку видно", "Знак «дорівнює» перетворюється на рівні шальки, і дитина бачить, що він означає."],
+    ["steps", "300 сходинок", "Від маленьких чисел до великих сум і порівнянь — кожна сходинка трохи складніша за попередню."]
+   ],
+   "card": {
+    "title": "Терези з вішака",
+    "text": "Почепіть на вішак два пакети.\nПокладіть у них кілька ложок, кубиків чи яблук.\nДитина вгадує, куди нахилиться вішак, а потім ви разом перевіряєте."
+   },
+   "outro": "Десять хвилин із терезами — і рахунок у голові йде легше.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Math Scales”: counting in your head",
+   "preheader": "Add up the left pan, then find what goes on the right.",
+   "title": "A scale that teaches mental math",
+   "intro": "In “Math Scales” weights sit on the left pan, and your child finds what to put on the right so the scale is level. Later a new task appears: predict which way the scale will tip.",
+   "points": [
+    ["goals", "Math without paper", "To pick the right weight, your child adds numbers in their head, which builds quick mental arithmetic."],
+    ["sprout", "Equals you can see", "The equals sign becomes two level pans, so your child sees what it really means."],
+    ["steps", "300 steps", "From small numbers to bigger sums and comparisons, with each step a little harder than the last."]
+   ],
+   "card": {
+    "title": "A coat-hanger scale",
+    "text": "Hang two bags from a coat hanger.\nPut a few spoons, blocks or apples in each.\nYour child guesses which way it will tip, then you check together."
+   },
+   "outro": "Ten minutes with the scales, and mental math starts to feel easier.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Matematyczna waga”: liczenie w pamięci",
+   "preheader": "Policz lewą szalkę i znajdź, co położyć po prawej.",
+   "title": "Waga, która uczy liczyć w pamięci",
+   "intro": "W „Matematycznej wadze” na lewej szalce leżą odważniki, a dziecko szuka, co położyć po prawej, żeby waga stanęła równo. Później pojawia się nowe zadanie: przewidzieć, w którą stronę waga się przechyli.",
+   "points": [
+    ["goals", "Liczenie bez zeszytu", "Żeby wybrać właściwy odważnik, dziecko dodaje liczby w pamięci. Tak ćwiczy się szybkie liczenie."],
+    ["sprout", "Znak równości w praktyce", "Znak „równa się” zamienia się w dwie równe szalki, więc dziecko widzi, co naprawdę oznacza."],
+    ["steps", "300 stopni", "Od małych liczb po większe sumy i porównania — każdy stopień jest odrobinę trudniejszy od poprzedniego."]
+   ],
+   "card": {
+    "title": "Waga z wieszaka",
+    "text": "Proszę zawiesić na wieszaku dwie torebki.\nWłożyć do nich kilka łyżek, klocków albo jabłek.\nDziecko zgaduje, w którą stronę wieszak się przechyli, a potem sprawdzają Państwo razem."
+   },
+   "outro": "Dziesięć minut z wagą i liczenie w pamięci idzie coraz sprawniej.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "math-geometry",
+  "game": "math:geometry",
+  "description": "PLAN_RHYTHM: гра «Геометричний Конструктор» — пласкі й об'ємні фігури, клітинки, огорожі й кубики",
+  "about": "Introduces Shape Builder: flat and solid shapes, counting cells, fences and cubes",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Геометричний Конструктор»: будуємо фігури",
+   "preheader": "Квадрати, трикутники й кубики — складаємо, називаємо, рахуємо.",
+   "title": "Геометрія, яку збирають руками",
+   "intro": "У «Геометричному Конструкторі» дитина складає фігури з деталей, називає їх і рахує сторони. Далі — площа в клітинках, довжина огорожі довкола фігури й кубики в об'ємних тілах.",
+   "points": [
+    ["play", "Складати й перетягувати", "Фігури збираються пальцем: дитина перетягує деталі на свої місця й бачить, як із частин виходить ціле."],
+    ["sprout", "Пласкі й об'ємні", "Спершу коло, квадрат і трикутник, потім куб, циліндр і піраміда."],
+    ["steps", "Перші кроки до площі", "Рахунок клітинок і огорож готує до площі й периметра задовго до шкільного підручника."]
+   ],
+   "card": {
+    "title": "Полювання на фігури",
+    "text": "Пошукайте вдома кулю, куб і циліндр.\nХто знайде найбільше за дві хвилини?\nА скількома кроками можна обійти килим?"
+   },
+   "outro": "Після кількох сходинок дитина почне помічати фігури всюди: у вікнах, коробках і плитці.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Shape Builder”: geometry by hand",
+   "preheader": "Squares, triangles and cubes to build, name and count.",
+   "title": "Geometry you put together yourself",
+   "intro": "In “Shape Builder” your child assembles shapes from pieces, names them and counts their sides. Further on come area in grid cells, the length of a fence around a shape, and cubes inside solid figures.",
+   "points": [
+    ["play", "Drag and build", "Shapes come together with a finger: your child drags pieces into place and watches the parts become a whole."],
+    ["sprout", "Flat and solid", "Circles, squares and triangles first, then cubes, cylinders and pyramids."],
+    ["steps", "Early steps toward area", "Counting cells and fences lays the ground for area and perimeter long before they show up in a textbook."]
+   ],
+   "card": {
+    "title": "A shape hunt",
+    "text": "Look around the house for a ball, a cube and a cylinder.\nWho can find the most in two minutes?\nHow many steps does it take to walk around the rug?"
+   },
+   "outro": "After a few steps, your child will start spotting shapes everywhere: in windows, boxes and floor tiles.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Geometryczny konstruktor”: budujemy figury",
+   "preheader": "Kwadraty, trójkąty i sześciany — składamy, nazywamy, liczymy.",
+   "title": "Geometria składana własnymi rękami",
+   "intro": "W „Geometrycznym konstruktorze” dziecko składa figury z elementów, nazywa je i liczy boki. Dalej czekają pole w kratkach, długość płotu wokół figury i sześciany w bryłach.",
+   "points": [
+    ["play", "Przeciągnij i zbuduj", "Figury składa się palcem: dziecko przeciąga elementy na miejsce i widzi, jak z części powstaje całość."],
+    ["sprout", "Płaskie i przestrzenne", "Najpierw koło, kwadrat i trójkąt, potem sześcian, walec i ostrosłup."],
+    ["steps", "Pierwsze kroki do pola", "Liczenie kratek i płotów przygotowuje do pola i obwodu na długo przed szkolnym podręcznikiem."]
+   ],
+   "card": {
+    "title": "Polowanie na figury",
+    "text": "Proszę poszukać w domu kuli, sześcianu i walca.\nKto znajdzie najwięcej w dwie minuty?\nIle kroków trzeba, żeby obejść dywan?"
+   },
+   "outro": "Po kilku stopniach dziecko zacznie dostrzegać figury wszędzie: w oknach, pudełkach i płytkach.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "math-word-problems",
+  "game": "math:word_problems",
+  "description": "PLAN_RHYTHM: гра «Задачі» — короткі історії з життя з картинками, голос читає задачу",
+  "about": "Introduces Story Problems: short real-life stories with pictures, read aloud by the voice",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Задачі»: математика з маленьких історій",
+   "preheader": "Пташки на гілці, зошити в магазині — задачі, які звучать як життя.",
+   "title": "Коли приклад стає історією",
+   "intro": "У грі «Задачі» дитина слухає коротку історію — про пташок на гілці, покупки чи дорогу — і відповідає на запитання. Картинки показують, що вже відомо і про що питають.",
+   "points": [
+    ["hint", "Голос читає задачу", "Динамік поруч із задачею читає її ще раз, тож дітям, які лише вчаться читати, теж зручно."],
+    ["goals", "Думати, а потім рахувати", "Дитина вчиться розбиратися, що відомо і що треба знайти. Ця навичка знадобиться в кожному шкільному предметі."],
+    ["steps", "Від простого до складеного", "Спершу одна дія, на старших сходинках — дві-три дії в одній задачі."]
+   ],
+   "card": {
+    "title": "Задачі з дороги",
+    "text": "У черзі чи в автобусі придумайте задачу про те, що бачите.\nДитина розв'язує, а потім вигадує задачу для вас.\nЧим смішніша історія, тим краще."
+   },
+   "outro": "Кілька задач на день — і текстові завдання в школі стануть знайомою справою.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Story Problems”: math in little stories",
+   "preheader": "Birds on a branch, notebooks at the shop: problems that sound like real life.",
+   "title": "When a sum becomes a story",
+   "intro": "In “Story Problems” your child listens to a short story about birds on a branch, a trip to the shop or a journey, and answers a question. The pictures show what we know and what is being asked.",
+   "points": [
+    ["hint", "Read aloud", "A speaker next to each problem reads it again, so early readers can join in comfortably."],
+    ["goals", "Think first, then count", "Your child learns to sort out what is known and what needs finding, a skill that helps in every school subject."],
+    ["steps", "From one step to several", "Early problems need one operation; later ones combine two or three."]
+   ],
+   "card": {
+    "title": "Problems on the go",
+    "text": "In a queue or on the bus, make up a problem about what you see.\nYour child solves it, then invents one for you.\nThe sillier the story, the better."
+   },
+   "outro": "A few problems a day, and word problems at school start to feel familiar.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Zadania z treścią”: matematyka w historyjkach",
+   "preheader": "Ptaki na gałęzi, zeszyty w sklepie — zadania, które brzmią jak życie.",
+   "title": "Gdy działanie staje się historyjką",
+   "intro": "W „Zadaniach z treścią” dziecko słucha krótkiej historyjki — o ptakach na gałęzi, zakupach czy podróży — i odpowiada na pytanie. Obrazki pokazują, co już wiemy i o co pytają.",
+   "points": [
+    ["hint", "Głos czyta zadanie", "Głośnik obok zadania czyta je jeszcze raz, więc wygodnie jest też dzieciom, które dopiero uczą się czytać."],
+    ["goals", "Najpierw myśleć, potem liczyć", "Dziecko uczy się rozdzielać to, co wiadomo, od tego, czego szukamy. Ta umiejętność przydaje się w każdym przedmiocie."],
+    ["steps", "Od jednego działania do kilku", "Na początku wystarcza jedno działanie, na dalszych stopniach w zadaniu są dwa albo trzy."]
+   ],
+   "card": {
+    "title": "Zadania w drodze",
+    "text": "W kolejce albo w autobusie proszę wymyślić zadanie o tym, co widać dookoła.\nDziecko je rozwiązuje, a potem wymyśla zadanie dla Państwa.\nIm zabawniejsza historyjka, tym lepiej."
+   },
+   "outro": "Kilka zadań dziennie i zadania z treścią w szkole stają się czymś znajomym.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "math-maze",
+  "game": "math:maze",
+  "description": "PLAN_RHYTHM: гра «Числовий Лабіринт» — стежка з клітинок, що підходять під правило (приклади, дроби)",
+  "about": "Introduces Number Maze: one path through cells that fit a rule, from sums to fractions",
+  "button": "cabinet",
+  "picture": "maze",
+  "uk": {
+   "subject": "«Числовий Лабіринт»: стежка з прикладів",
+   "preheader": "Ступай лише на клітинки, що підходять під правило.",
+   "title": "Лабіринт, де дорогу вказують числа",
+   "intro": "У «Числовому Лабіринті» від старту до фінішу веде одна стежка. Дитина ступає на клітинки, що підходять під правило, — наприклад, на приклади, у яких виходить 13, — і так знаходить вихід.",
+   "points": [
+    ["goals", "Рахунок і уважність", "Щоб зробити крок, треба розв'язати приклад у клітинці й звірити з правилом."],
+    ["hint", "Підказка на кожному кроці", "Гра пояснює клітинку, нагадує правило й показує сусідні клітинки. Так дитина доходить до фінішу сама."],
+    ["steps", "Від прикладів до дробів", "На перших сходинках — додавання й віднімання, далі правила стають цікавішими, аж до рівних дробів."]
+   ],
+   "card": {
+    "title": "Лабіринт на папері",
+    "text": "Накресліть сітку 4×4 і впишіть у клітинки приклади.\nПравило: йдемо лише по тих, що дорівнюють 10.\nПотім дитина малює лабіринт для вас."
+   },
+   "outro": "Кожен пройдений лабіринт — це десяток прикладів, розв'язаних із цікавістю.",
+   "button": "Відкрити кабінет",
+   "pictureCaption": "«Числовий Лабіринт»: шлях за правилом"
+  },
+  "en": {
+   "subject": "“Number Maze”: a path made of sums",
+   "preheader": "Step only on the cells that fit the rule.",
+   "title": "A maze where numbers show the way",
+   "intro": "In “Number Maze” a single path leads from start to finish. Your child steps on the cells that fit the rule, such as sums that make 13, and that is how they find the way out.",
+   "points": [
+    ["goals", "Counting plus focus", "Every move means solving the sum in a cell and checking it against the rule."],
+    ["hint", "Help at every step", "The game explains a cell, reminds your child of the rule and points out the neighbouring cells, so they reach the finish on their own."],
+    ["steps", "From sums to fractions", "Early steps use adding and taking away; the rules grow more interesting later, up to equal fractions."]
+   ],
+   "card": {
+    "title": "A paper maze",
+    "text": "Draw a 4×4 grid and write a sum in each cell.\nThe rule: walk only on sums that make 10.\nThen your child draws a maze for you."
+   },
+   "outro": "Every maze solved means a dozen sums worked out with real curiosity.",
+   "button": "Open parents' area",
+   "pictureCaption": "“Number Maze”: following the rule"
+  },
+  "pl": {
+   "subject": "„Liczbowy labirynt”: ścieżka z działań",
+   "preheader": "Stawaj tylko na kratkach, które pasują do reguły.",
+   "title": "Labirynt, w którym drogę wskazują liczby",
+   "intro": "W „Liczbowym labiryncie” od startu do mety prowadzi jedna ścieżka. Dziecko staje na kratkach pasujących do reguły — na przykład na działaniach, których wynik to 13 — i w ten sposób znajduje wyjście.",
+   "points": [
+    ["goals", "Liczenie i uważność", "Każdy krok to działanie do rozwiązania i porównania z regułą."],
+    ["hint", "Pomoc na każdym kroku", "Gra objaśnia kratkę, przypomina regułę i pokazuje sąsiednie pola. Dzięki temu dziecko dochodzi do mety samodzielnie."],
+    ["steps", "Od działań do ułamków", "Na pierwszych stopniach jest dodawanie i odejmowanie, później reguły stają się ciekawsze, aż po równe ułamki."]
+   ],
+   "card": {
+    "title": "Labirynt na kartce",
+    "text": "Proszę narysować siatkę 4×4 i wpisać w kratki działania.\nReguła: idziemy tylko po tych, które dają 10.\nPotem dziecko rysuje labirynt dla Państwa."
+   },
+   "outro": "Każdy przebyty labirynt to kilkanaście działań rozwiązanych z ciekawością.",
+   "button": "Otwórz panel rodzica",
+   "pictureCaption": "„Liczbowy labirynt”: droga według reguły"
+  }
+ },
+ {
+  "slug": "geography-flags",
+  "game": "geography:flags",
+  "description": "PLAN_RHYTHM: гра «Вгадай Прапор» — прапори країн світу: знайти прапор за назвою, згодом країну за прапором",
+  "about": "Introduces Guess the Flag: find a flag by the country name, later name the country by its flag",
+  "button": "cabinet",
+  "picture": "flags",
+  "uk": {
+   "subject": "«Вгадай Прапор»: країни світу",
+   "preheader": "Від прапора України до прапорів далеких країн.",
+   "title": "Подорож світом через прапори",
+   "intro": "У грі «Вгадай Прапор» дитина шукає прапор за назвою країни. Коли прапор упізнано з першого разу тричі поспіль, відкривається нове завдання: назвати країну за її прапором.",
+   "points": [
+    ["planet", "Увесь світ", "Від сусідніх країн до далеких острівних держав — понад 260 сходинок прапорів."],
+    ["sprout", "Пам'ять і уважність", "Дитина помічає кольори, смуги й знаки на прапорах і вчиться розрізняти схожі."],
+    ["children", "Розмова про країни", "Кожен прапор — привід поговорити: де ця країна, хто там живе, що там їдять."]
+   ],
+   "card": {
+    "title": "Прапори довкола",
+    "text": "Пошукайте прапори на прогулянці, в книжках чи на етикетках.\nНамалюйте разом прапор країни, куди хотілося б поїхати.\nЗнайдіть цю країну на карті чи глобусі."
+   },
+   "outro": "Згодом прапори на спортивних трансляціях і в мультфільмах стануть знайомими.",
+   "button": "Відкрити кабінет",
+   "pictureCaption": "«Вгадай Прапор»: прапори країн світу"
+  },
+  "en": {
+   "subject": "“Guess the Flag”: countries of the world",
+   "preheader": "From familiar flags to those of faraway countries.",
+   "title": "Travel the world through its flags",
+   "intro": "In “Guess the Flag” your child looks for a flag by the name of a country. After recognising a flag right away three times in a row, a new task opens up: name the country from its flag.",
+   "points": [
+    ["planet", "The whole world", "From neighbouring countries to faraway island nations, there are more than 260 steps of flags."],
+    ["sprout", "Memory and attention", "Your child notices colours, stripes and symbols and learns to tell similar flags apart."],
+    ["children", "Something to talk about", "Every flag is a reason to chat: where is this country, who lives there, what do people eat there?"]
+   ],
+   "card": {
+    "title": "Flags all around",
+    "text": "Look for flags on a walk, in books or on food labels.\nDraw the flag of a country you would love to visit.\nFind that country together on a map or globe."
+   },
+   "outro": "Soon the flags in sports broadcasts and cartoons will start to look familiar.",
+   "button": "Open parents' area",
+   "pictureCaption": "“Guess the Flag”: flags of the world"
+  },
+  "pl": {
+   "subject": "„Zgadnij flagę”: kraje świata",
+   "preheader": "Od flagi Polski po flagi dalekich krajów.",
+   "title": "Podróż po świecie przez flagi",
+   "intro": "W grze „Zgadnij flagę” dziecko szuka flagi po nazwie kraju. Gdy trzy razy z rzędu rozpozna flagę za pierwszym razem, otwiera się nowe zadanie: nazwać kraj po jego fladze.",
+   "points": [
+    ["planet", "Cały świat", "Od krajów sąsiednich po dalekie państwa wyspiarskie — ponad 260 stopni z flagami."],
+    ["sprout", "Pamięć i uważność", "Dziecko zauważa kolory, pasy i symbole oraz uczy się odróżniać podobne flagi."],
+    ["children", "Temat do rozmowy", "Każda flaga to okazja do rozmowy: gdzie leży ten kraj, kto tam mieszka, co się tam je?"]
+   ],
+   "card": {
+    "title": "Flagi wokół nas",
+    "text": "Proszę poszukać flag na spacerze, w książkach albo na etykietach.\nNarysujcie razem flagę kraju, do którego chcielibyście pojechać.\nZnajdźcie go na mapie albo globusie."
+   },
+   "outro": "Wkrótce flagi w transmisjach sportowych i bajkach staną się znajome.",
+   "button": "Otwórz panel rodzica",
+   "pictureCaption": "„Zgadnij flagę”: flagi krajów świata"
+  }
+ },
+ {
+  "slug": "geography-continents",
+  "game": "geography:continents",
+  "description": "PLAN_RHYTHM: гра «Склади Карту» — контурна карта з кольорових деталей, назви озвучуються",
+  "about": "Introduces Put the Map Together: dragging coloured pieces onto an outline map, with names read aloud",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Склади Карту»: світ із кольорових деталей",
+   "preheader": "Перетягни деталь на її контур — і карта складеться.",
+   "title": "Карта, яку дитина збирає сама",
+   "intro": "У грі «Склади Карту» на екрані контурна карта, а внизу чекають кольорові деталі. Дитина перетягує кожну на її місце, і карта складається, як пазл. Торкнешся деталі — і почуєш її назву.",
+   "points": [
+    ["play", "Пазл зі справжньої карти", "Деталі мають форму справжніх країн, озер і частин світу, тож дитина запам'ятовує, де що лежить."],
+    ["hint", "Назви вголос", "Кожну деталь можна торкнутися й послухати, як вона називається."],
+    ["steps", "Від рідного краю до всього світу", "Спершу знайомі місця, а на останніх сходинках — знамениті споруди на різних континентах."]
+   ],
+   "card": {
+    "title": "Своя карта",
+    "text": "Візьміть стару листівку чи карту й розріжте на кілька частин.\nДитина складає її знову.\nА потім можна намалювати разом карту свого двору."
+   },
+   "outro": "Карта, складена власноруч, запам'ятовується надовго.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Put the Map Together”: a world in pieces",
+   "preheader": "Drag each piece onto its outline and the map comes together.",
+   "title": "A map your child builds",
+   "intro": "In “Put the Map Together” there is an outline map on screen, with coloured pieces waiting below. Your child drags each one into place and the map comes together like a jigsaw. Tap a piece to hear its name.",
+   "points": [
+    ["play", "A jigsaw made from a real map", "The pieces have the real shapes of countries, lakes and continents, so your child remembers where things are."],
+    ["hint", "Names read aloud", "Any piece can be tapped to hear what it is called."],
+    ["steps", "From home to the whole world", "Familiar places come first, and the last steps feature famous landmarks on different continents."]
+   ],
+   "card": {
+    "title": "A map of your own",
+    "text": "Cut an old postcard or map into a few pieces.\nYour child puts it back together.\nThen draw a map of your street or park together."
+   },
+   "outro": "A map you have put together yourself tends to stay in your memory.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Ułóż mapę”: świat z kolorowych elementów",
+   "preheader": "Przeciągnij element na jego kontur, a mapa się złoży.",
+   "title": "Mapa, którą dziecko układa samo",
+   "intro": "W grze „Ułóż mapę” na ekranie jest mapa z konturami, a na dole czekają kolorowe elementy. Dziecko przeciąga każdy na jego miejsce i mapa składa się jak puzzle. Wystarczy dotknąć elementu, żeby usłyszeć jego nazwę.",
+   "points": [
+    ["play", "Puzzle z prawdziwej mapy", "Elementy mają kształt prawdziwych krajów, jezior i kontynentów, więc dziecko zapamiętuje, gdzie co leży."],
+    ["hint", "Nazwy na głos", "Każdego elementu można dotknąć i posłuchać, jak się nazywa."],
+    ["steps", "Od bliskich miejsc po cały świat", "Najpierw znajome miejsca, a na ostatnich stopniach słynne budowle na różnych kontynentach."]
+   ],
+   "card": {
+    "title": "Własna mapa",
+    "text": "Proszę pociąć starą pocztówkę albo mapę na kilka części.\nDziecko składa ją z powrotem.\nA potem można razem narysować mapę swojego podwórka."
+   },
+   "outro": "Mapa ułożona własnymi rękami zostaje w pamięci na długo.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "geography-biomes",
+  "game": "geography:biomes",
+  "description": "PLAN_RHYTHM: гра «Тварини і Природні Зони» — допомогти тваринам дістатися додому, загадки «Хто це?» і «Хто тут зайвий?»",
+  "about": "Introduces Animals and Natural Zones: sending animals to their home zone, plus who-is-it and odd-one-out puzzles",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Тварини і Природні Зони»: хто де живе",
+   "preheader": "Білий ведмідь — до криги, верблюд — у пустелю.",
+   "title": "У кожної тваринки свій дім",
+   "intro": "У грі «Тварини і Природні Зони» дитина допомагає тваринам дістатися додому: комусь до криги, комусь у ліс чи спекотну пустелю. Далі на шляху — нові тварини, загадки «Хто це?» і завдання «Хто тут зайвий?».",
+   "points": [
+    ["planet", "Природа всієї планети", "Тундра, ліс, степ, пустеля, джунглі — дитина бачить, як різниться життя в різних куточках Землі."],
+    ["sprout", "Зв'язки в природі", "Дитина вчиться пояснювати, чому тварина живе саме там: через холод, спеку чи їжу."],
+    ["children", "Добре для молодших", "Гра проста в керуванні й підходить навіть тим, хто лише починає читати."]
+   ],
+   "card": {
+    "title": "Зоопарк удома",
+    "text": "Зберіть іграшкових тварин або картинки з журналів.\nРозкладіть їх на «криговий», «лісовий» і «пустельний» килимки.\nА на прогулянці подивіться, хто живе поруч із вами."
+   },
+   "outro": "Наступний похід до зоопарку чи книжка про тварин стануть ще цікавішими.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Animals and Natural Zones”: who lives where",
+   "preheader": "The polar bear goes to the ice, the camel to the desert.",
+   "title": "Every animal has a home",
+   "intro": "In “Animals and Natural Zones” your child helps animals get home, whether that is the ice, the forest or a hot desert. Further along come new animals, “Who is it?” riddles and “Who is the odd one out?” puzzles.",
+   "points": [
+    ["planet", "Nature across the planet", "Tundra, forest, grassland, desert and jungle show your child how life changes from one part of the Earth to another."],
+    ["sprout", "How nature fits together", "Your child learns to explain why an animal lives where it does: cold, heat or food."],
+    ["children", "Great for younger kids", "Easy to play, and a good fit even for children who are just starting to read."]
+   ],
+   "card": {
+    "title": "A zoo at home",
+    "text": "Gather toy animals or pictures cut from magazines.\nSort them onto an “ice”, a “forest” and a “desert” mat.\nOn your next walk, see who lives near you."
+   },
+   "outro": "Your next trip to the zoo or animal book will be even more fun.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Zwierzęta i strefy przyrodnicze”: kto gdzie?",
+   "preheader": "Niedźwiedź polarny wraca na lód, wielbłąd na pustynię.",
+   "title": "Każde zwierzątko ma swój dom",
+   "intro": "W grze „Zwierzęta i strefy przyrodnicze” dziecko pomaga zwierzętom wrócić do domu: jednym na lód, innym do lasu albo na gorącą pustynię. Dalej czekają nowe zwierzęta, zagadki „Kto to?” i zadania „Kto tu nie pasuje?”.",
+   "points": [
+    ["planet", "Przyroda całej planety", "Tundra, las, step, pustynia i dżungla pokazują dziecku, jak różne jest życie w różnych zakątkach Ziemi."],
+    ["sprout", "Powiązania w przyrodzie", "Dziecko uczy się wyjaśniać, dlaczego zwierzę mieszka właśnie tam: przez zimno, upał albo pożywienie."],
+    ["children", "Dobre dla młodszych", "Gra jest prosta w obsłudze i pasuje nawet dzieciom, które dopiero zaczynają czytać."]
+   ],
+   "card": {
+    "title": "Zoo w domu",
+    "text": "Proszę zebrać zabawkowe zwierzęta albo obrazki z gazet.\nRazem rozłóżcie je na matę „lodową”, „leśną” i „pustynną”.\nA na spacerze sprawdźcie, kto mieszka w okolicy."
+   },
+   "outro": "Następna wizyta w zoo albo książka o zwierzętach będą jeszcze ciekawsze.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "geography-capitals",
+  "game": "geography:capitals",
+  "description": "PLAN_RHYTHM: гра «Столиці» — столиці світу за назвою країни й найвідомішою спорудою, знайомі повертаються для повторення",
+  "about": "Introduces Capitals: world capitals by country name and famous building, with known ones coming back for review",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Столиці»: міста й споруди світу",
+   "preheader": "Токіо, Париж, Каїр — столиці за їхніми найвідомішими спорудами.",
+   "title": "Подорож столицями світу",
+   "intro": "У грі «Столиці» дитина впізнає столицю за назвою країни й за її найвідомішою спорудою. На кожному кроці з'являються нові міста, а знайомі повертаються, щоб добре закріпитися в пам'яті.",
+   "points": [
+    ["planet", "Місто за спорудою", "Вежа, палац чи міст стають підказкою, і столиця запам'ятовується разом із картинкою."],
+    ["steps", "Повторення вбудоване", "Знайомі столиці повертаються на наступних сходинках, тож вивчене тримається довше."],
+    ["children", "Для старших дітей", "Гра добре пасує тим, хто вже знає кілька країн і любить цікаві факти."]
+   ],
+   "card": {
+    "title": "Уявна подорож",
+    "text": "Оберіть разом столицю з гри.\nЗнайдіть її на карті й порахуйте, скільки годин туди летіти.\nПодивіться фото її головної споруди й придумайте, що там побачити першим."
+   },
+   "outro": "Хто знає столиці, той із цікавістю слухає новини, дивиться мандрівні фільми й планує подорожі.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Capitals”: cities and landmarks of the world",
+   "preheader": "Tokyo, Paris, Cairo: capitals by their most famous buildings.",
+   "title": "A tour of the world's capitals",
+   "intro": "In “Capitals” your child recognises a capital from its country's name and its best-known building. Each step brings new cities, while familiar ones come back so they stick.",
+   "points": [
+    ["planet", "A city by its landmark", "A tower, palace or bridge becomes the clue, so each capital is remembered along with a picture."],
+    ["steps", "Review built in", "Familiar capitals return on later steps, which helps what was learned last longer."],
+    ["children", "For older kids", "A good fit for children who already know a few countries and enjoy interesting facts."]
+   ],
+   "card": {
+    "title": "An imaginary trip",
+    "text": "Pick a capital from the game together.\nFind it on a map and work out how long the flight would take.\nLook up photos of its famous building and decide what you would visit first."
+   },
+   "outro": "Knowing capitals makes the news, travel shows and holiday plans far more interesting.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Stolice”: miasta i budowle świata",
+   "preheader": "Tokio, Paryż, Kair — stolice po ich najsłynniejszych budowlach.",
+   "title": "Podróż po stolicach świata",
+   "intro": "W grze „Stolice” dziecko rozpoznaje stolicę po nazwie kraju i jego najsłynniejszej budowli. Na każdym stopniu pojawiają się nowe miasta, a znajome wracają, żeby dobrze utrwalić się w pamięci.",
+   "points": [
+    ["planet", "Miasto po budowli", "Wieża, pałac albo most stają się wskazówką, więc stolica zapamiętuje się razem z obrazem."],
+    ["steps", "Powtórki w grze", "Znajome stolice wracają na kolejnych stopniach, dzięki czemu wiedza zostaje na dłużej."],
+    ["children", "Dla starszych dzieci", "Gra dobrze pasuje do dzieci, które znają już kilka krajów i lubią ciekawostki."]
+   ],
+   "card": {
+    "title": "Wyobrażona podróż",
+    "text": "Proszę wybrać razem stolicę z gry.\nZnaleźć ją na mapie i policzyć, ile trwałby lot.\nObejrzeć zdjęcia jej słynnej budowli i ustalić, co zobaczyć najpierw."
+   },
+   "outro": "Kto zna stolice, ten z ciekawością słucha wiadomości, ogląda filmy podróżnicze i planuje wyjazdy.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "history-dinosaurs",
+  "game": "history:dinosaurs",
+  "description": "PLAN_RHYTHM: гра «Динозаври» — нагодувати динозавра м'ясом чи рослинами й упізнати за прикметою",
+  "about": "Introduces Dinosaurs: feeding each dinosaur meat or plants and recognising it by a special feature",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Динозаври»: хто що їв",
+   "preheader": "Рогаті, шипасті, з кістяним шоломом — знайомимося з динозаврами.",
+   "title": "Знайомство з динозаврами",
+   "intro": "У грі «Динозаври» дитина годує кожного динозавра тим, що він їв, — м'ясом чи рослинами. А ще впізнає динозавра за його особливою прикметою: довгим рогом, шипами чи кістяним куполом на голові.",
+   "points": [
+    ["sprout", "Хижаки й травоїдні", "Дитина вчиться пов'язувати будову тварини з тим, як вона живилася."],
+    ["hint", "Справжні назви", "Майазавра, евоплоцефал та інші — гра знайомить зі справжніми динозаврами, а голос допомагає з назвами."],
+    ["time", "Коротка гра", "Добре пасує на кілька хвилин перед вечерею чи після прогулянки."]
+   ],
+   "card": {
+    "title": "Розкопки вдома",
+    "text": "Сховайте іграшкового динозавра в кінетичному піску чи коробці з крупою.\nДитина «розкопує» його пензликом.\nПоговоріть: що цей динозавр їв і як його впізнати?"
+   },
+   "outro": "Динозаври — чудовий місток до розмов про давню історію Землі.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Dinosaurs”: who ate what",
+   "preheader": "Horned, spiky, or wearing a bony helmet: meet the dinosaurs.",
+   "title": "Meet the dinosaurs",
+   "intro": "In “Dinosaurs” your child feeds each dinosaur what it really ate, meat or plants. They also learn to recognise a dinosaur by its special feature: a long horn, spikes or a bony dome on its head.",
+   "points": [
+    ["sprout", "Meat-eaters and plant-eaters", "Your child learns to link an animal's body to the way it fed."],
+    ["hint", "Real names", "Maiasaura, Euoplocephalus and more: the game introduces real dinosaurs, and the voice helps with the tricky names."],
+    ["time", "A short game", "Just right for a few minutes before dinner or after a walk."]
+   ],
+   "card": {
+    "title": "A dig at home",
+    "text": "Hide a toy dinosaur in sand or a box of dry rice.\nYour child “digs” it out with a paintbrush.\nTalk about it: what did it eat, and how can you recognise it?"
+   },
+   "outro": "Dinosaurs are a wonderful way into conversations about Earth's deep past.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Dinozaury”: kto co jadł",
+   "preheader": "Rogate, kolczaste, z kostnym hełmem — poznajemy dinozaury.",
+   "title": "Poznajemy dinozaury",
+   "intro": "W grze „Dinozaury” dziecko karmi każdego dinozaura tym, co naprawdę jadł — mięsem albo roślinami. Rozpoznaje też dinozaura po jego znaku szczególnym: długim rogu, kolcach albo kostnej kopule na głowie.",
+   "points": [
+    ["sprout", "Mięsożercy i roślinożercy", "Dziecko uczy się łączyć budowę zwierzęcia z tym, czym się żywiło."],
+    ["hint", "Prawdziwe nazwy", "Majazaura, euoplocefal i inne — gra przedstawia prawdziwe dinozaury, a głos pomaga z trudnymi nazwami."],
+    ["time", "Krótka gra", "W sam raz na kilka minut przed kolacją albo po spacerze."]
+   ],
+   "card": {
+    "title": "Wykopaliska w domu",
+    "text": "Proszę schować zabawkowego dinozaura w piasku albo pudełku z kaszą.\nDziecko „odkopuje” go pędzelkiem.\nPorozmawiajcie: co jadł i po czym go rozpoznać?"
+   },
+   "outro": "Dinozaury to świetny wstęp do rozmów o dawnej historii Ziemi.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "history-inventions",
+  "game": "history:inventions",
+  "description": "PLAN_RHYTHM: гра «Видатні Винаходи Світу» — винахідники, пазли з винаходів і загадки валізи дослідника",
+  "about": "Introduces Great Inventions of the World: inventors, jigsaw inventions and the explorer's case mysteries",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Видатні Винаходи Світу»: хто що придумав",
+   "preheader": "Лампочка, телефон, літак — і люди, які їх вигадали.",
+   "title": "Історія речей, якими ми користуємося щодня",
+   "intro": "У грі «Видатні Винаходи Світу» дитина дізнається, хто придумав лампочку, телефон чи книгодрукування. Дитина знаходить винахідника, складає винахід із фігурних деталей і розгадує, що лежить у валізі дослідника.",
+   "points": [
+    ["play", "Різні завдання", "Пазли, вибір відповіді, розстановка подій за часом і загадки з підказками — гра постійно змінюється."],
+    ["sprout", "Цікавість до світу", "Дитина бачить, що кожна знайома річ колись з'явилася вперше завдяки людині з ідеєю."],
+    ["goals", "Міркування за підказками", "Валіза дослідника вчить складати відповідь із кількох підказок, як детектив."]
+   ],
+   "card": {
+    "title": "Екскурсія кухнею",
+    "text": "Оберіть три речі на кухні: чайник, холодильник, лампу.\nЯк, на думку дитини, жили люди до них?\nА який винахід дитина придумала б сама?"
+   },
+   "outro": "Після цієї гри звичайні речі довкола починають розповідати свої історії.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Great Inventions”: who thought of what",
+   "preheader": "The light bulb, the telephone, the airplane, and the people behind them.",
+   "title": "The story behind everyday things",
+   "intro": "In “Great Inventions of the World” your child finds out who came up with the light bulb, the telephone or the printing press. They find the inventor, piece the invention together like a jigsaw and work out what is hidden in the explorer's case.",
+   "points": [
+    ["play", "Lots of task types", "Jigsaws, multiple choice, putting events in order and clue-based mysteries keep the game varied."],
+    ["sprout", "Curiosity about the world", "Your child sees that every familiar object once appeared for the first time thanks to someone with an idea."],
+    ["goals", "Reasoning from clues", "The explorer's case teaches your child to build an answer from several clues, just like a detective."]
+   ],
+   "card": {
+    "title": "A kitchen tour",
+    "text": "Pick three things in the kitchen: the kettle, the fridge, a lamp.\nHow does your child think people lived before them?\nWhat would your child invent?"
+   },
+   "outro": "After this game, ordinary things around the house start telling their own stories.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Wielkie wynalazki świata”: kto co wymyślił",
+   "preheader": "Żarówka, telefon, samolot — i ludzie, którzy je wymyślili.",
+   "title": "Historia rzeczy, których używamy codziennie",
+   "intro": "W grze „Wielkie wynalazki świata” dziecko dowiaduje się, kto wymyślił żarówkę, telefon czy druk. Znajduje wynalazcę, układa wynalazek z puzzli i odgaduje, co leży w walizce badacza.",
+   "points": [
+    ["play", "Różne zadania", "Puzzle, wybór odpowiedzi, układanie wydarzeń w kolejności i zagadki ze wskazówkami sprawiają, że gra jest urozmaicona."],
+    ["sprout", "Ciekawość świata", "Dziecko widzi, że każda znajoma rzecz pojawiła się kiedyś po raz pierwszy dzięki komuś z pomysłem."],
+    ["goals", "Wnioskowanie ze wskazówek", "Walizka badacza uczy składać odpowiedź z kilku wskazówek, jak prawdziwy detektyw."]
+   ],
+   "card": {
+    "title": "Wycieczka po kuchni",
+    "text": "Proszę wybrać trzy rzeczy w kuchni: czajnik, lodówkę, lampę.\nJak zdaniem dziecka ludzie radzili sobie przed nimi?\nA jaki wynalazek dziecko wymyśliłoby samo?"
+   },
+   "outro": "Po tej grze zwykłe przedmioty w domu zaczynają opowiadać swoje historie.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "logic-riddles",
+  "game": "logic:riddles",
+  "description": "PLAN_RHYTHM: гра «Логічні Задачі» — короткі історії, які треба розгадати, як детектив; голос читає задачу",
+  "about": "Introduces Logic Riddles: short detective-style stories to reason through, read aloud by the voice",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Логічні Задачі»: міркуємо, як детектив",
+   "preheader": "Коротка історія, кілька підказок — і одна правильна відгадка.",
+   "title": "Маленькі детективні історії",
+   "intro": "У «Логічних Задачах» дитина слухає коротку історію й шукає відповідь: що лежить у коробці, якого кольору буде одинадцятий кубик, хто яке морозиво обрав. Тут важливо здогадатися, а рахувати майже не треба.",
+   "points": [
+    ["goals", "Логіка крок за кроком", "Дитина вчиться відкидати зайві варіанти й складати висновок із кількох підказок."],
+    ["hint", "Голос читає історію", "Динамік читає задачу ще раз, коли потрібно, тож можна зосередитися на міркуванні."],
+    ["children", "Для старших дітей", "Задачі цікаві дітям 7–10 років, а молодші залюбки розгадують їх разом із батьками."]
+   ],
+   "card": {
+    "title": "Детектив за вечерею",
+    "text": "Загадайте річ у кімнаті й дайте три підказки.\nДитина відгадує, а потім загадує для вас.\nХто відгадає за меншу кількість підказок?"
+   },
+   "outro": "Міркувати вголос разом — один із найприємніших способів провести вечір.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Logic Riddles”: think like a detective",
+   "preheader": "A short story, a few clues and one right answer.",
+   "title": "Little detective stories",
+   "intro": "In “Logic Riddles” your child listens to a short story and looks for the answer: what is in the box, what colour the eleventh block will be, who picked which ice cream. The trick is to work it out, with hardly any counting.",
+   "points": [
+    ["goals", "Logic, one step at a time", "Your child learns to rule out options and reach a conclusion from several clues."],
+    ["hint", "The story read aloud", "The speaker reads the riddle again whenever needed, so the focus stays on thinking."],
+    ["children", "For older kids", "The riddles suit children aged 7 to 10, and younger ones love solving them together with a parent."]
+   ],
+   "card": {
+    "title": "Dinner-table detective",
+    "text": "Think of something in the room and give three clues.\nYour child guesses, then sets a riddle for you.\nWho needs the fewest clues?"
+   },
+   "outro": "Reasoning out loud together is one of the nicest ways to spend an evening.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Zagadki logiczne”: myślimy jak detektyw",
+   "preheader": "Krótka historyjka, kilka wskazówek i jedna dobra odpowiedź.",
+   "title": "Małe historie detektywistyczne",
+   "intro": "W „Zagadkach logicznych” dziecko słucha krótkiej historyjki i szuka odpowiedzi: co leży w pudełku, jakiego koloru będzie jedenasty klocek, kto wybrał jakie lody. Liczenia jest tu niewiele, liczy się pomysłowość.",
+   "points": [
+    ["goals", "Logika krok po kroku", "Dziecko uczy się odrzucać zbędne możliwości i wyciągać wnioski z kilku wskazówek."],
+    ["hint", "Głos czyta historyjkę", "Głośnik czyta zagadkę jeszcze raz, kiedy trzeba, więc można skupić się na myśleniu."],
+    ["children", "Dla starszych dzieci", "Zagadki ciekawią dzieci w wieku 7–10 lat, a młodsze chętnie rozwiązują je razem z rodzicem."]
+   ],
+   "card": {
+    "title": "Detektyw przy kolacji",
+    "text": "Proszę pomyśleć o jakiejś rzeczy w pokoju i podać trzy wskazówki.\nDziecko zgaduje, a potem zadaje zagadkę Państwu.\nKto odgadnie po mniejszej liczbie wskazówek?"
+   },
+   "outro": "Wspólne myślenie na głos to jeden z najmilszych sposobów na wieczór.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "logic-clock",
+  "game": "logic:clock",
+  "description": "PLAN_RHYTHM: гра «Котра година?» — час на стрілковому годиннику, «пів на шосту», ранок/вечір і 24-годинний час",
+  "about": "Introduces What Time Is It?: reading analogue clocks, phrases like half past five, and 24-hour time",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Котра година?»: вчимося читати час",
+   "preheader": "Коротка стрілка — години, довга — хвилини.",
+   "title": "Годинник, який стає зрозумілим",
+   "intro": "У грі «Котра година?» дитина вчиться читати час на будь-якому годиннику. Спершу рівні години, далі хвилини й слова на кшталт «пів на шосту», а наприкінці — ранок, вечір і 24-годинний час.",
+   "points": [
+    ["time", "Стрілки й цифри", "Дитина впізнає час і на стрілковому, і на електронному годиннику."],
+    ["steps", "Крок за кроком", "Кожна нова навичка додається тоді, коли попередня вже впевнена."],
+    ["calendar", "Користь щодня", "Знати час — це менше «а скоро?» і більше самостійності у власному розкладі."]
+   ],
+   "card": {
+    "title": "Годинник дня",
+    "text": "Зробіть разом паперовий годинник зі стрілками на кнопці.\nПоставте на ньому час сніданку, прогулянки й казки.\nПротягом дня питайте дитину: котра зараз година?"
+   },
+   "outro": "Кілька тижнів по трохи — і дитина сама підкаже, коли час вирушати.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“What Time Is It?”: learning to tell time",
+   "preheader": "The short hand shows hours, the long one shows minutes.",
+   "title": "A clock that finally makes sense",
+   "intro": "In “What Time Is It?” your child learns to read any clock. Whole hours come first, then minutes and phrases like “half past five”, and at the end morning, evening and 24-hour time.",
+   "points": [
+    ["time", "Hands and digits", "Your child learns to read both clock faces and digital displays."],
+    ["steps", "One skill at a time", "Each new skill arrives once the one before feels secure."],
+    ["calendar", "Useful every day", "Telling time means fewer “is it time yet?” questions and more independence in the daily routine."]
+   ],
+   "card": {
+    "title": "A clock for the day",
+    "text": "Make a paper clock together with hands held on by a pin.\nSet it to breakfast, park time and story time.\nAsk your child a few times a day: what time is it now?"
+   },
+   "outro": "A little practice over a few weeks, and your child will be the one telling you it is time to go.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Która godzina?”: uczymy się zegara",
+   "preheader": "Krótka wskazówka to godziny, długa to minuty.",
+   "title": "Zegar, który staje się zrozumiały",
+   "intro": "W grze „Która godzina?” dziecko uczy się odczytywać czas z każdego zegara. Najpierw pełne godziny, potem minuty i wyrażenia takie jak „wpół do szóstej”, a na końcu rano, wieczór i czas 24-godzinny.",
+   "points": [
+    ["time", "Wskazówki i cyfry", "Dziecko odczytuje czas zarówno z tarczy, jak i z zegara elektronicznego."],
+    ["steps", "Krok po kroku", "Każda nowa umiejętność pojawia się wtedy, gdy poprzednia jest już pewna."],
+    ["calendar", "Przydaje się codziennie", "Znajomość zegara to mniej pytań „czy już?” i więcej samodzielności w planie dnia."]
+   ],
+   "card": {
+    "title": "Zegar dnia",
+    "text": "Proszę zrobić z dzieckiem papierowy zegar ze wskazówkami na pinezce.\nUstawcie na nim porę śniadania, spaceru i bajki.\nW ciągu dnia warto pytać: która jest teraz godzina?"
+   },
+   "outro": "Kilka tygodni po trochu i to dziecko przypomni Państwu, że pora wychodzić.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "logic-patterns",
+  "game": "logic:patterns",
+  "description": "PLAN_RHYTHM: гра «Ритм і Візерунки» — розгадати правило ряду малюнків і продовжити візерунок",
+  "about": "Introduces Rhythm and Patterns: working out the rule of a picture row and continuing the pattern",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Ритм і Візерунки»: що буде далі?",
+   "preheader": "Малюнки стоять у ряд за правилом — розгадай його.",
+   "title": "Знайти правило й продовжити ряд",
+   "intro": "У грі «Ритм і Візерунки» малюнки стоять у рядку й повторюються за певним правилом. Дитина розгадує це правило й обирає, що має стояти замість знака питання.",
+   "points": [
+    ["sprout", "Основа математики", "Помічати закономірності — перший крок до рахунку, таблиці множення й навіть програмування."],
+    ["children", "Для наймолодших", "Гра проста й коротка, тож добре підходить дітям 4–6 років."],
+    ["time", "Кілька хвилин", "Дванадцять сходинок можна пройти за кілька коротких заходів."]
+   ],
+   "card": {
+    "title": "Візерунки руками",
+    "text": "Плесніть, тупніть, плесніть, тупніть — що далі?\nВикладіть ряд із ложок і виделок і попросіть продовжити.\nПотім дитина складає візерунок для вас."
+   },
+   "outro": "Візерунки є всюди — на светрі, плитці й у пісеньках, — і їх приємно шукати разом.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Rhythm and Patterns”: what comes next?",
+   "preheader": "The pictures follow a rule. Can your child crack it?",
+   "title": "Find the rule, continue the row",
+   "intro": "In “Rhythm and Patterns” pictures stand in a row and repeat by a rule. Your child works out the rule and picks what belongs in place of the question mark.",
+   "points": [
+    ["sprout", "A building block of math", "Spotting patterns is an early step toward counting, times tables and even coding."],
+    ["children", "For the youngest", "Simple and short, so it suits children aged 4 to 6 especially well."],
+    ["time", "A few minutes", "The twelve steps fit easily into a handful of short sessions."]
+   ],
+   "card": {
+    "title": "Patterns you can touch",
+    "text": "Clap, stomp, clap, stomp. What comes next?\nLay out a row of spoons and forks and ask your child to continue it.\nThen your child makes a pattern for you."
+   },
+   "outro": "Patterns are everywhere, on jumpers, tiles and in songs, and they are fun to spot together.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Rytm i wzory”: co będzie dalej?",
+   "preheader": "Obrazki stoją według zasady — wystarczy ją odgadnąć.",
+   "title": "Odgadnąć zasadę i dokończyć rząd",
+   "intro": "W grze „Rytm i wzory” obrazki stoją w rzędzie i powtarzają się według zasady. Dziecko odgaduje tę zasadę i wybiera, co powinno stać w miejscu znaku zapytania.",
+   "points": [
+    ["sprout", "Podstawa matematyki", "Dostrzeganie wzorów to pierwszy krok do liczenia, tabliczki mnożenia, a nawet programowania."],
+    ["children", "Dla najmłodszych", "Gra jest prosta i krótka, dlatego świetnie pasuje dzieciom w wieku 4–6 lat."],
+    ["time", "Kilka minut", "Dwanaście stopni łatwo przejść w kilku krótkich podejściach."]
+   ],
+   "card": {
+    "title": "Wzory w dłoniach",
+    "text": "Klaśnięcie, tupnięcie, klaśnięcie, tupnięcie — co dalej?\nProszę ułożyć rząd z łyżek i widelców i poprosić dziecko o ciąg dalszy.\nPotem dziecko układa wzór dla Państwa."
+   },
+   "outro": "Wzory są wszędzie — na swetrze, płytkach i w piosenkach — i miło szukać ich razem.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "astronomy-planets",
+  "game": "astronomy:planets",
+  "description": "PLAN_RHYTHM: гра «Парад Планет» — вісім планет по порядку від Сонця й цікаві факти про кожну",
+  "about": "Introduces Parade of Planets: the eight planets in order from the Sun and facts about each one",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Парад Планет»: подорож Сонячною системою",
+   "preheader": "Вісім планет, кожна зі своєю таємницею.",
+   "title": "Знайомство з кожною планетою",
+   "intro": "У «Параді Планет» дитина розставляє вісім планет по порядку, від найближчої до Сонця до найдальшої. Далі — цікаві факти: на якій планеті доба майже як земна і де на супутнику йдуть дощі з рідкого газу.",
+   "points": [
+    ["planet", "Порядок і відстані", "Дитина запам'ятовує, де яка планета, і бачить, як далеко вони одна від одної."],
+    ["sprout", "Факти, що дивують", "Кожна сходинка розповідає щось нове, і саме такі факти діти потім переказують за вечерею."],
+    ["play", "Різні завдання", "Розставити по порядку, з'єднати пари, обрати відповідь — завдання змінюються від сходинки до сходинки."]
+   ],
+   "card": {
+    "title": "Сонячна система з фруктів",
+    "text": "Візьміть грейпфрут за Сонце, а для планет — горошину, виноградину, апельсин.\nРозкладіть їх по порядку на підлозі.\nДитина називає кожну планету."
+   },
+   "outro": "А ясного вечора можна вийти надвір і пошукати на небі Венеру.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Parade of Planets”: a Solar System tour",
+   "preheader": "Eight planets, each with a secret of its own.",
+   "title": "Getting to know every planet",
+   "intro": "In “Parade of Planets” your child lines up the eight planets in order, from nearest the Sun to farthest. Then come surprising facts: which planet has a day almost as long as ours, and which planet's moon has rain made of liquid gas.",
+   "points": [
+    ["planet", "Order and distance", "Your child remembers where each planet sits and sees how far apart they are."],
+    ["sprout", "Facts that amaze", "Each step brings something new, the kind of fact children love to share at dinner."],
+    ["play", "Varied tasks", "Line them up, match pairs, pick an answer: the tasks change from step to step."]
+   ],
+   "card": {
+    "title": "A fruit Solar System",
+    "text": "Use a grapefruit for the Sun, and a pea, a grape and an orange for planets.\nLay them out in order across the floor.\nYour child names each planet."
+   },
+   "outro": "And on a clear evening, you can step outside and look for Venus together.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Parada planet”: podróż po Układzie Słonecznym",
+   "preheader": "Osiem planet, każda z własną tajemnicą.",
+   "title": "Poznajemy każdą planetę",
+   "intro": "W „Paradzie planet” dziecko ustawia osiem planet po kolei, od najbliższej Słońcu do najdalszej. Potem czekają ciekawostki: na której planecie doba trwa prawie tyle co na Ziemi i na którym księżycu padają deszcze z ciekłego gazu.",
+   "points": [
+    ["planet", "Kolejność i odległości", "Dziecko zapamiętuje, gdzie leży każda planeta, i widzi, jak daleko są od siebie."],
+    ["sprout", "Zaskakujące fakty", "Każdy stopień przynosi coś nowego — takie ciekawostki dzieci chętnie opowiadają potem przy kolacji."],
+    ["play", "Różne zadania", "Ułożyć po kolei, połączyć w pary, wybrać odpowiedź — zadania zmieniają się ze stopnia na stopień."]
+   ],
+   "card": {
+    "title": "Układ Słoneczny z owoców",
+    "text": "Grejpfrut to Słońce, a groszek, winogrono i pomarańcza to planety.\nProszę ułożyć je po kolei na podłodze.\nDziecko nazywa każdą planetę."
+   },
+   "outro": "A w pogodny wieczór można wyjść na dwór i razem poszukać Wenus.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "astronomy-constellations",
+  "game": "astronomy:constellations",
+  "description": "PLAN_RHYTHM: гра «Космічний Навігатор» — з'єднати зорі по порядку й знайти сузір'я на нічному небі",
+  "about": "Introduces Space Navigator: joining stars in number order and finding constellations in the night sky",
+  "button": "cabinet",
+  "picture": null,
+  "uk": {
+   "subject": "«Космічний Навігатор»: шукаємо сузір'я",
+   "preheader": "З'єднай зорі по порядку — і побачиш малюнок на небі.",
+   "title": "Малюнки, які ховаються серед зір",
+   "intro": "У «Космічному Навігаторі» дитина торкається зір по порядку, від найменшого числа, і бачить, як вони складаються в сузір'я. Згодом треба самостійно знайти сузір'я серед інших зір і з'єднати його пальцем.",
+   "points": [
+    ["sprout", "Числа й порядок", "На перших сходинках дитина тренує рахунок, з'єднуючи зорі від 1 і далі."],
+    ["planet", "Справжнє небо", "Риби, Дельфін, Велика Ведмедиця — дитина знайомиться із сузір'ями, які можна побачити над головою."],
+    ["steps", "250 сходинок", "Від простих фігур із кількох зір до сузір'їв, які треба відшукати на всьому небі."]
+   ],
+   "card": {
+    "title": "Вечір під зорями",
+    "text": "Ясного вечора вийдіть разом надвір.\nПошукайте Велику Ведмедицю — вона схожа на ківш.\nВдома намалюйте сузір'я крапками на темному папері."
+   },
+   "outro": "Небо над вашим домом стане знайомою картою, яку приємно розглядати разом.",
+   "button": "Відкрити кабінет"
+  },
+  "en": {
+   "subject": "“Space Navigator”: finding constellations",
+   "preheader": "Join the stars in order and a picture appears in the sky.",
+   "title": "Pictures hidden among the stars",
+   "intro": "In “Space Navigator” your child taps the stars in order, starting from the smallest number, and watches them form a constellation. Later they find a constellation among all the other stars and trace it with a finger.",
+   "points": [
+    ["sprout", "Numbers and order", "Early steps practise counting as your child joins stars from 1 upward."],
+    ["planet", "The real sky", "Pisces, Delphinus, the Great Bear: your child meets constellations you can see overhead."],
+    ["steps", "250 steps", "From simple shapes of a few stars to constellations hidden across the whole sky."]
+   ],
+   "card": {
+    "title": "An evening under the stars",
+    "text": "On a clear evening, step outside together.\nLook for the Big Dipper, shaped like a saucepan.\nBack inside, draw constellations as dots on dark paper."
+   },
+   "outro": "The sky above your home becomes a familiar map you can explore together.",
+   "button": "Open parents' area"
+  },
+  "pl": {
+   "subject": "„Kosmiczny nawigator”: szukamy gwiazdozbiorów",
+   "preheader": "Połącz gwiazdy po kolei, a na niebie pojawi się obrazek.",
+   "title": "Obrazki ukryte wśród gwiazd",
+   "intro": "W „Kosmicznym nawigatorze” dziecko dotyka gwiazd po kolei, od najmniejszej liczby, i patrzy, jak układają się w gwiazdozbiór. Później samo odnajduje gwiazdozbiór wśród innych gwiazd i łączy go palcem.",
+   "points": [
+    ["sprout", "Liczby i kolejność", "Na pierwszych stopniach dziecko ćwiczy liczenie, łącząc gwiazdy od 1 w górę."],
+    ["planet", "Prawdziwe niebo", "Ryby, Delfin, Wielka Niedźwiedzica — dziecko poznaje gwiazdozbiory, które widać nad głową."],
+    ["steps", "250 stopni", "Od prostych kształtów z kilku gwiazd po gwiazdozbiory ukryte na całym niebie."]
+   ],
+   "card": {
+    "title": "Wieczór pod gwiazdami",
+    "text": "W pogodny wieczór proszę wyjść razem na dwór.\nPoszukajcie Wielkiego Wozu — wygląda jak rondel.\nW domu narysujcie gwiazdozbiory kropkami na ciemnym papierze."
+   },
+   "outro": "Niebo nad Państwa domem stanie się znajomą mapą, którą miło oglądać razem.",
+   "button": "Otwórz panel rodzica"
+  }
+ },
+ {
+  "slug": "art-mixer",
+  "game": "art:mixer",
+  "description": "PLAN_RHYTHM: гра «Змішувач Кольорів» — змішати фарби за зразком; чаша показує, світліше, темніше чи саме те",
+  "about": "Introduces Color Mixer: mixing paints to match a sample, with the bowl showing lighter, darker or just right",
+  "button": "cabinet",
+  "picture": "mixer",
+  "uk": {
+   "subject": "«Змішувач Кольорів»: як народжується колір",
+   "preheader": "Капни фарби в чашу — і подивись, що вийшло.",
+   "title": "Що вийде, якщо змішати синій і жовтий?",
+   "intro": "У «Змішувачі Кольорів» дитина дивиться на зразок і капає фарби в чашу. Чаша одразу показує, що вийшло: світліше, темніше чи саме те. На останніх сходинках — відтінки з гарними назвами, як-от геліотроп.",
+   "points": [
+    ["play", "Експеримент на екрані", "Дитина пробує, додає по краплі й бачить, як змінюється колір. Тут цінується цікавість."],
+    ["sprout", "Око художника", "Гра вчить помічати різницю між схожими відтінками та розуміти, звідки береться кожен колір."],
+    ["steps", "Від жовтого до геліотропа", "Спершу прості кольори, потім складніші суміші й нові назви."]
+   ],
+   "card": {
+    "title": "Фарби на кухонному столі",
+    "text": "Візьміть три фарби: червону, жовту й синю.\nЗмішайте по дві й назвіть, що вийшло.\nДодайте білу чи чорну — як змінився колір?"
+   },
+   "outro": "Після гри звичайне малювання стає маленькою лабораторією кольору.",
+   "button": "Відкрити кабінет",
+   "pictureCaption": "«Змішувач Кольорів»: колір за зразком"
+  },
+  "en": {
+   "subject": "“Color Mixer”: how colours are born",
+   "preheader": "Drip paint into the bowl and see what you made.",
+   "title": "What happens when you mix blue and yellow?",
+   "intro": "In “Color Mixer” your child looks at a sample and drips paints into a bowl. The bowl shows straight away what came out: lighter, darker or just right. The last steps bring shades with lovely names, such as heliotrope.",
+   "points": [
+    ["play", "Experiments on screen", "Your child tries things out, adds a drop at a time and watches the colour shift. Curiosity is what counts here."],
+    ["sprout", "An artist's eye", "The game helps your child notice the difference between similar shades and understand where each colour comes from."],
+    ["steps", "From yellow to heliotrope", "Simple colours first, then trickier mixes and new colour names."]
+   ],
+   "card": {
+    "title": "Paints on the kitchen table",
+    "text": "Take three paints: red, yellow and blue.\nMix them in pairs and name what you get.\nAdd white or black. How did the colour change?"
+   },
+   "outro": "After the game, everyday painting turns into a small colour lab.",
+   "button": "Open parents' area",
+   "pictureCaption": "“Color Mixer”: matching the sample"
+  },
+  "pl": {
+   "subject": "„Mieszalnik Kolorów”: jak rodzi się kolor",
+   "preheader": "Kapnij farby do miski i zobacz, co wyszło.",
+   "title": "Co wyjdzie, gdy zmieszamy niebieski z żółtym?",
+   "intro": "W „Mieszalniku Kolorów” dziecko patrzy na wzór i kapie farby do miski. Miska od razu pokazuje, co wyszło: jaśniej, ciemniej czy w sam raz. Na ostatnich stopniach czekają odcienie o pięknych nazwach, na przykład heliotrop.",
+   "points": [
+    ["play", "Eksperyment na ekranie", "Dziecko próbuje, dodaje po kropli i obserwuje, jak zmienia się kolor. Tu liczy się ciekawość."],
+    ["sprout", "Oko artysty", "Gra uczy dostrzegać różnicę między podobnymi odcieniami i rozumieć, skąd bierze się każdy kolor."],
+    ["steps", "Od żółtego do heliotropu", "Najpierw proste kolory, potem trudniejsze mieszanki i nowe nazwy."]
+   ],
+   "card": {
+    "title": "Farby na kuchennym stole",
+    "text": "Proszę wziąć trzy farby: czerwoną, żółtą i niebieską.\nZmieszajcie je parami i nazwijcie, co wyszło.\nDodajcie białą albo czarną — jak zmienił się kolor?"
+   },
+   "outro": "Po grze zwykłe malowanie zamienia się w małe laboratorium koloru.",
+   "button": "Otwórz panel rodzica",
+   "pictureCaption": "„Mieszalnik Kolorów”: kolor według wzoru"
+  }
+ }
+]

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Writes the letters of the information programmes START_PROGRAM / RETURN_PROGRAM (docs/specs/features/info-programmes.feature)
-// and DISCOVER (discover-programme.feature; a letter with `planNote` shows {{{PLAN_NOTE}}} under its heading — the plan that has the thing)
-// from their words in pulsar-kids-mail-templates/programmes/{start,return,discover}.json into email-templates/: <lang>/<NAME>.html
+// DISCOVER (discover-programme.feature; a letter with `planNote` shows {{{PLAN_NOTE}}} under its heading — the plan that has the thing)
+// and PLAN_RHYTHM (plan-rhythm-programme.feature; a letter about one game: {{{HOOK}}} under its heading and {{ params.SUBJECT_HOOK }}
+// before its subject come from the server, by how the family plays now)
+// from their words in pulsar-kids-mail-templates/programmes/{start,return,discover,rhythm}.json into email-templates/: <lang>/<NAME>.html
 // in the look of mail-layout.mjs, mocks/<NAME>.json (the admin's examples) and their rows of templates.json (other rows kept).
 // NAME is START_PROGRAM-<slug> / RETURN_PROGRAM-<slug>: the server sends every active template of Brevo with that prefix
 // (`mail/service/ProgrammeLetters`), so a letter added here joins its programme after «Шаблони листів» carries it over.
@@ -17,7 +19,15 @@ export const PROGRAMMES = [
   { file: 'start.json', prefix: 'START_PROGRAM-', what: 'START_PROGRAM: the children have not started yet — why to begin' },
   { file: 'return.json', prefix: 'RETURN_PROGRAM-', what: 'RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do' },
   { file: 'discover.json', prefix: 'DISCOVER-', what: 'DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters)' },
+  { file: 'rhythm.json', prefix: 'PLAN_RHYTHM-', hook: true, what: 'PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters)' },
 ];
+/** A game's slug as `Rhythm.slugOf` makes it: `math:star_path` → `math-star-path`. */
+const slugOf = (game) => game.replace(':', '-').replaceAll('_', '-');
+const HOOK_EXAMPLE = {
+  uk: { HOOK: 'Давно вас не бачили в Pulsar Kids! Ось гра, у яку ваші діти ще не заглядали.', SUBJECT_HOOK: 'Давно вас не бачили' },
+  en: { HOOK: 'We haven’t seen you at Pulsar Kids for a few days! Here is a game your children haven’t opened yet.', SUBJECT_HOOK: 'We haven’t seen you in a while' },
+  pl: { HOOK: 'Dawno nie widzieliśmy Państwa w Pulsar Kids! Oto gra, do której dzieci jeszcze nie zajrzały.', SUBJECT_HOOK: 'Dawno się nie widzieliśmy' },
+};
 const LANGS = ['uk', 'en', 'pl'];
 const ICONS = new Set(['calendar', 'chart', 'children', 'gift', 'goals', 'hint', 'planet', 'play', 'rest', 'sprout', 'steps', 'time']);
 const SHOTS = new Set(['shop', 'flags', 'maze', 'mixer', 'mul', 'mystery', 'oceans']);
@@ -34,7 +44,7 @@ const EXAMPLE = { BUTTON_URL: 'https://pulsarkids.com/parents/parent?utm_source=
 const safe = (text) => String(text ?? '').replace(/&(?![a-z#0-9]+;)/gi, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/&lt;(\/?)strong&gt;/g, '<$1strong>');
 
 /** The letters of one programme, checked. */
-export function lettersOf({ file, prefix }) {
+export function lettersOf({ file, prefix, hook }) {
   const letters = JSON.parse(fs.readFileSync(path.join(WORDS, file), 'utf8'));
   const seen = new Set();
   for (const one of letters) {
@@ -42,6 +52,7 @@ export function lettersOf({ file, prefix }) {
     if (!/^[a-z0-9-]{2,24}$/.test(one.slug) || seen.has(one.slug)) throw new Error(`${file}: a bad or repeated slug «${one.slug}»`);
     seen.add(one.slug);
     if (!one.description || !one.about) throw new Error(`${name}: no description or about`);
+    if (hook && (!one.game || slugOf(one.game) !== one.slug)) throw new Error(`${name}: its game «${one.game}» gives another slug`);
     if (one.picture && one.picture !== 'hint' && !SHOTS.has(one.picture)) throw new Error(`${name}: unknown picture «${one.picture}»`);
     for (const lang of LANGS) {
       const w = one[lang];
@@ -49,7 +60,7 @@ export function lettersOf({ file, prefix }) {
       for (const [icon] of w.points) if (!ICONS.has(icon)) throw new Error(`${name}: unknown icon «${icon}»`);
     }
   }
-  return letters.map((one) => ({ ...one, name: prefix + one.slug }));
+  return letters.map((one) => ({ ...one, name: prefix + one.slug, hook: Boolean(hook) }));
 }
 
 const pictureOf = (one, lang) => {
@@ -69,6 +80,7 @@ export function htmlOf(one, lang) {
   const target = one.button === 'worksheets' ? 'WORKSHEETS_URL' : 'BUTTON_URL';
   const body = [
     h1(safe(w.title)),
+    ...(one.hook ? [p('{{{HOOK}}}', ` font-weight:700; color:${C.title};`)] : []),
     ...(one.planNote ? [p('{{{PLAN_NOTE}}}', ` margin:-8px 0 14px 0; font-size:13px; font-weight:700; color:${C.soft};`)] : []),
     p(safe(w.intro)),
     ...pictureOf(one, lang),
@@ -86,16 +98,20 @@ export function htmlOf(one, lang) {
   return html;
 }
 
-const variablesOf = (one) => [...(one.planNote ? ['PLAN_NOTE'] : []), ...(one.button === 'worksheets' ? ['MANAGE_URL'] : ['BUTTON_URL', 'MANAGE_URL'])];
+const variablesOf = (one) => [...(one.hook ? ['HOOK'] : []), ...(one.planNote ? ['PLAN_NOTE'] : []), ...(one.button === 'worksheets' ? ['MANAGE_URL'] : ['BUTTON_URL', 'MANAGE_URL'])];
 
 function mockOf(one) {
-  const hints = { PLAN_NOTE: 'Примітка про план, у якому є ця можливість; порожня, коли план родини її має', BUTTON_URL: 'Кабінет батьків із міткою листа (utm)', MANAGE_URL: 'Сторінка «Розсилка» за токеном листа' };
+  const hints = { HOOK: 'Перший рядок за станом родини (затихли, рідко, регулярно, перед продовженням); тема листа починається з SUBJECT_HOOK', PLAN_NOTE: 'Примітка про план, у якому є ця можливість; порожня, коли план родини її має', BUTTON_URL: 'Кабінет батьків із міткою листа (utm)', MANAGE_URL: 'Сторінка «Розсилка» за токеном листа' };
   const all = Object.fromEntries(variablesOf(one).filter((v) => v !== 'PLAN_NOTE').map((v) => [v, EXAMPLE[v]]));
   if (one.planNote) {
     const noted = Object.fromEntries(LANGS.map((lang) => [lang, { PLAN_NOTE: NOTE[lang] }]));
     const none = Object.fromEntries(LANGS.map((lang) => [lang, { PLAN_NOTE: '' }]));
     return { about: one.description, hints: Object.fromEntries(variablesOf(one).map((v) => [v, hints[v]])),
       examples: [{ id: 'note', name: 'Плану бракує', values: { all, ...noted } }, { id: 'in-plan', name: 'План уже має', values: { all, ...none } }] };
+  }
+  if (one.hook) {
+    return { about: one.description, hints: Object.fromEntries(variablesOf(one).map((v) => [v, hints[v]])),
+      examples: [{ id: 'quiet', name: 'Затихли', values: { all, ...HOOK_EXAMPLE } }] };
   }
   return { about: one.description, hints: Object.fromEntries(variablesOf(one).map((v) => [v, hints[v]])), examples: [{ id: 'default', name: 'Лист', values: { all } }] };
 }
@@ -116,7 +132,7 @@ function main() {
         name: one.name,
         about: `${programme.what}: ${one.about} (mail/service/ProgrammeLetters)`,
         description: one.description,
-        subject: Object.fromEntries(LANGS.map((lang) => [lang, one[lang].subject])),
+        subject: Object.fromEntries(LANGS.map((lang) => [lang, one.hook ? `{{ params.SUBJECT_HOOK }} · ${one[lang].subject}` : one[lang].subject])),
         variables: variablesOf(one),
       });
     }

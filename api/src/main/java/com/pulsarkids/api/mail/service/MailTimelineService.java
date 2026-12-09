@@ -10,6 +10,9 @@ import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.core.Discover;
 import com.pulsarkids.api.mail.core.Programmes;
+import com.pulsarkids.api.mail.core.Rhythm;
+import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.service.PlansService;
 import com.pulsarkids.api.mail.model.BrevoAttribute;
 import com.pulsarkids.api.mail.model.EngagementStatus;
 import com.pulsarkids.api.mail.model.MailSwitch;
@@ -63,8 +66,10 @@ public class MailTimelineService {
   private final EngagementPerks engagementPerks;
   private final PlanPerks planPerks;
   private final DiscoverLetters discover;
+  private final RhythmLetters rhythm;
   private final BillingService billing;
   private final MarketingService marketing;
+  private final PlansService plansService;
   private final TransactionTemplate tx;
 
   /** Brevo could not be read. */
@@ -122,11 +127,13 @@ public class MailTimelineService {
     boolean offers = subscriptions.contains(MailSwitch.OFFERS) && (contact == null || !contact.path(BLOCKED).asBoolean(false));
     Engagement.Account account = EngagementService.accountOf(parent, offers);
     Engagement.Programme programme = engagement.programme();
-    boolean wanted = Programmes.wanted(programmes.on(), offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(account));
+    boolean paying = billing.configured() && marketing.paidModeOn();
+    boolean free = !paying || engagementPerks.free(parent.getId());
+    // A paid family gets no START_PROGRAM or RETURN_PROGRAM (`Programmes.free`): PLAN_RHYTHM writes to it instead.
+    boolean wanted = free && Programmes.wanted(programmes.on(), offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(account));
     Programmes.Family family = programmes.familyOf(parent, contact, wanted, programme);
     Instant began = Engagement.began(account);
     if (programme.since() != null && (began == null || programme.since().isAfter(began))) began = programme.since();
-    boolean paying = billing.configured() && marketing.paidModeOn();
 
     Instant seen = parent.getLastSeenAt() == null || parent.getLastSeenAt().isBefore(parent.getCreatedAt()) ? parent.getCreatedAt() : parent.getLastSeenAt();
     return TimelineFacts.builder()
@@ -139,10 +146,12 @@ public class MailTimelineService {
         .templateNames(names).templates(active).automations(automations)
         .subscriptions(subscriptions)
         .family(family).topics(fromBrevo(parent.getId(), () -> programmes.topics(false, now)))
-        .discover(discoverOf(parent, contact, offers, account, programme, now))
+        .discover(discoverOf(parent, contact, offers, !free, account, programme, now))
         .discoverTopics(fromBrevo(parent.getId(), () -> discover.topics(false, now)))
+        .rhythm(free ? null : rhythmOf(parent, contact, offers, account, now))
+        .rhythmTopics(free ? Set.of() : fromBrevo(parent.getId(), () -> rhythm.topics(false, now)))
         .engagementBlock(Engagement.blocked(programme, account))
-        .free(!paying || engagementPerks.free(parent.getId()))
+        .free(free)
         .engagementStatus(Wire.of(EngagementStatus.class, Json.text(attrs.get(BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name()))))
         .engagementBegan(began)
         .digest(subscriptions.contains(MailSwitch.DIGEST) && parent.isConfirmed() && !parent.isDisabled() && planPerks.progress(parent.getId()))
@@ -152,10 +161,19 @@ public class MailTimelineService {
   }
 
   /** What DISCOVER knows of the family, the other letters of its last week taken from our journal. */
-  private Discover.Family discoverOf(Parent parent, JsonNode contact, boolean offers, Engagement.Account account, Engagement.Programme programme, Instant now) {
+  private Discover.Family discoverOf(Parent parent, JsonNode contact, boolean offers, boolean paid, Engagement.Account account, Engagement.Programme programme, Instant now) {
     boolean wanted = Programmes.wanted(discover.on(), offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(account));
     List<List<Instant>> letters = discover.lettersOf(parent.getId(), now);
-    return discover.familyOf(parent, contact, wanted, programme, letters.get(0), letters.get(1));
+    return discover.familyOf(parent, contact, wanted, paid, programme, letters.get(0), letters.get(1));
+  }
+
+  /** What PLAN_RHYTHM knows of a paid family, the other letters of its last week taken from our journal; nothing is written. */
+  private Rhythm.Family rhythmOf(Parent parent, JsonNode contact, boolean offers, Engagement.Account account, Instant now) {
+    boolean wanted = Programmes.wanted(rhythm.on(), offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(account));
+    List<List<Instant>> letters = rhythm.lettersOf(parent.getId(), now);
+    PlanTier tier = engagementPerks.tiers().get(parent.getId());
+    return rhythm.familyOf(parent, contact, wanted, engagementPerks.renewals().get(parent.getId()), tier == null ? null : plansService.all().get(tier),
+        letters.get(0), letters.get(1), now, false);
   }
 
   private static List<BrevoEvent> events(List<JsonNode> history) {

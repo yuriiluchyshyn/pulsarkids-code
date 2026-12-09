@@ -20,6 +20,7 @@ public final class MailRoutes {
   /** The information programmes START_PROGRAM / RETURN_PROGRAM (`ProgrammeLetters`). */
   public static final String ADMIN_PROGRAMMES = "/api/admin/programmes";
   public static final String ADMIN_DISCOVER = "/api/admin/discover";
+  public static final String ADMIN_PLAN_RHYTHM = "/api/admin/plan-rhythm";
   public static final String ADMIN_NOTICES = "/api/admin/notices";
   public static final String ADMIN_INACTIVE = "/api/admin/inactive";
   /** The letters' templates, read from Brevo. */

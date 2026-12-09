@@ -15,7 +15,9 @@ public enum TimelineMark implements Wire {
   /** A planned letter of an information programme: one of the topics not sent yet, picked at random when it goes. */
   RANDOM_TOPIC,
   /** The next letter of DISCOVER: it goes then if the children keep playing, about something the family has not tried. */
-  IF_PLAYING;
+  IF_PLAYING,
+  /** The next letter of PLAN_RHYTHM: it goes then if nobody plays meanwhile, about a game the children have not played. */
+  IF_QUIET;
 
   @Override
   public String wire() {

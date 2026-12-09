@@ -20,6 +20,7 @@ export const MAIL_KIND: Record<MailKind, string> = {
   start_program: 'START_PROGRAM · почати гру',
   return_program: 'RETURN_PROGRAM · повернутися до гри',
   discover: 'DISCOVER · що ще спробувати',
+  plan_rhythm: 'PLAN_RHYTHM · гра для платної родини',
   preview: 'Перегляд звіту',
   feedback: 'Лист із сайту',
   reply: 'Відповідь на лист із сайту',

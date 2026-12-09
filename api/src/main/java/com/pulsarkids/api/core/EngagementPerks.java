@@ -14,6 +14,12 @@ public interface EngagementPerks {
   /** Every account's plan, by its id; empty — paying is off or Stripe is out of reach. */
   Map<Integer, PlanTier> tiers();
 
+  /**
+   * When each paid plan charges next, by account id: the trial's end or the period's; none for a gift or a plan set to
+   * end. Empty — paying is off or Stripe is out of reach.
+   */
+  Map<Integer, Instant> renewals();
+
   /** Whether a plan has the weekly report. */
   boolean report(PlanTier tier);
 

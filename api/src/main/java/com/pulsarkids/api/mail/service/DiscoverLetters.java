@@ -64,7 +64,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * The programme DISCOVER (docs/specs/features/discover-programme.feature, rules in `mail/core/Discover`): a pass every
  * ten minutes (`asyncjobs/MailJobs`) sends families whose children play one letter about what they have not tried
- * yet, at most one in `Discover.PAUSE`, apart from every other letter of tips and offers. The topics are the templates
+ * yet (a paid family hears of no galaxy here: PLAN_RHYTHM tells it about games), at most one in `Discover.PAUSE`, apart from every other letter of tips and offers. The topics are the templates
  * `DISCOVER-…` active in Brevo; what a family got lives only on its contact (`DISCOVER_SENT`, `DISCOVER_AT`). What it
  * has tried is read from our database. Off until the owner switches it on (row `discover` of `wk_settings`).
  */
@@ -86,11 +86,11 @@ public class DiscoverLetters {
   private static final String WEATHER = "observation:weather";
   private static final char GAME_MARK = ':';
   /** Letters that keep DISCOVER `Discover.GAP` away: tips, offers, welcome, closed games, the demo. */
-  private static final Set<MailKind> OTHERS = EnumSet.of(MailKind.START_PROGRAM, MailKind.RETURN_PROGRAM, MailKind.DISCOVER, MailKind.OFFERS,
+  private static final Set<MailKind> OTHERS = EnumSet.of(MailKind.START_PROGRAM, MailKind.RETURN_PROGRAM, MailKind.DISCOVER, MailKind.PLAN_RHYTHM, MailKind.OFFERS,
       MailKind.MARKETING, MailKind.PLAN_WELCOME, MailKind.LOCKED_GAMES, MailKind.DEMO, MailKind.ENGAGEMENT_0, MailKind.ENGAGEMENT_1,
       MailKind.ENGAGEMENT_3, MailKind.ENGAGEMENT_7, MailKind.ENGAGEMENT_14);
   /** Those of them that count towards `Discover.PER_WEEK`: tips and offers. */
-  private static final Set<MailKind> TIPS = EnumSet.of(MailKind.START_PROGRAM, MailKind.RETURN_PROGRAM, MailKind.DISCOVER, MailKind.OFFERS,
+  private static final Set<MailKind> TIPS = EnumSet.of(MailKind.START_PROGRAM, MailKind.RETURN_PROGRAM, MailKind.DISCOVER, MailKind.PLAN_RHYTHM, MailKind.OFFERS,
       MailKind.MARKETING, MailKind.ENGAGEMENT_0, MailKind.ENGAGEMENT_1, MailKind.ENGAGEMENT_3, MailKind.ENGAGEMENT_7, MailKind.ENGAGEMENT_14);
   private static final Map<PlanTier, MailText> NOTES = Map.of(PlanTier.BASIC, MailText.DISCOVER_PLAN_BASIC, PlanTier.FAMILY, MailText.DISCOVER_PLAN_FAMILY,
       PlanTier.MAX, MailText.DISCOVER_PLAN_MAX);
@@ -176,10 +176,11 @@ public class DiscoverLetters {
       boolean offers = contact != null && !contact.path(BLOCKED).asBoolean(false);
       if (!Programmes.wanted(true, offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(EngagementService.accountOf(parent, true)))) continue;
       try {
-        Discover.Family family = familyOf(parent, contact, true, programme, others.getOrDefault(parent.getId(), List.of()), tips.getOrDefault(parent.getId(), List.of()));
+        PlanTier tier = tiers.getOrDefault(parent.getId(), PlanTier.FREE);
+        Discover.Family family = familyOf(parent, contact, true, !Programmes.free(tier), programme, others.getOrDefault(parent.getId(), List.of()), tips.getOrDefault(parent.getId(), List.of()));
         Discover.Letter letter = Discover.decide(family, topics, now, random);
         if (letter == null) continue;
-        send(parent, family, letter, tiers.getOrDefault(parent.getId(), PlanTier.FREE), rights, now);
+        send(parent, family, letter, tier, rights, now);
         sent++;
       } catch (RuntimeException err) {
         log.error("[discover] account {}: {}", parent.getId(), err.getMessage());
@@ -222,8 +223,11 @@ public class DiscoverLetters {
     }
   }
 
-  /** What the rules know of the family now (also the timeline of letters, `MailTimelineService`); nothing is written. */
-  Discover.Family familyOf(Parent parent, JsonNode contact, boolean wanted, Engagement.Programme programme, List<Instant> others, List<Instant> tips) {
+  /**
+   * What the rules know of the family now (also the timeline of letters, `MailTimelineService`); nothing is written.
+   * `paid` — it is on a paid plan: no topic about a galaxy (`Discover.Family.paid`).
+   */
+  Discover.Family familyOf(Parent parent, JsonNode contact, boolean wanted, boolean paid, Engagement.Programme programme, List<Instant> others, List<Instant> tips) {
     Engagement.Account account = EngagementService.accountOf(parent, true);
     JsonNode attrs = contact == null ? Json.object() : contact.path(ATTRIBUTES);
     boolean inEngagement = contact != null && programmes.engagementTime(contact, account, programme) != null;
@@ -232,7 +236,7 @@ public class DiscoverLetters {
       began = Engagement.began(account);
       if (programme.since() != null && (began == null || programme.since().isAfter(began))) began = programme.since();
     }
-    return new Discover.Family(wanted, account.zone(), programmes.lastPlayOf(parent.getId()),
+    return new Discover.Family(wanted, paid, account.zone(), programmes.lastPlayOf(parent.getId()),
         instant(text(attrs, BrevoAttribute.DISCOVER_AT)), Programmes.topics(text(attrs, BrevoAttribute.DISCOVER_SENT)),
         Programmes.topics(text(attrs, BrevoAttribute.RETURN_PROGRAM_SENT)), inEngagement, began, others, tips,
         Discover.untried(usageOf(parent)));

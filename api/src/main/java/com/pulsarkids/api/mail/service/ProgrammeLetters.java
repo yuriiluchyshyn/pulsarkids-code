@@ -4,11 +4,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.core.Activity;
 import com.pulsarkids.api.core.Brevo;
+import com.pulsarkids.api.core.EngagementPerks;
 import com.pulsarkids.api.core.Json;
 import com.pulsarkids.api.data.entity.Child;
+import com.pulsarkids.api.data.entity.ChildFact;
 import com.pulsarkids.api.data.entity.Parent;
 import com.pulsarkids.api.data.entity.ScreenTimeRow;
 import com.pulsarkids.api.data.entity.TaskQuality;
+import com.pulsarkids.api.data.repo.ChildFactRepository;
 import com.pulsarkids.api.data.repo.ChildRepository;
 import com.pulsarkids.api.data.repo.ParentRepository;
 import com.pulsarkids.api.data.repo.ScreenTimeRepository;
@@ -25,6 +28,7 @@ import com.pulsarkids.api.mail.model.InfoProgramme;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.service.MarketingService;
 import com.pulsarkids.api.service.SchemaService;
 import java.time.Duration;
@@ -49,8 +53,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * The information programmes (docs/specs/features/info-programmes.feature, rules in `mail/core/Programmes`): a pass every
  * ten minutes (`asyncjobs/MailJobs`) sends families whose children do not play one letter of START_PROGRAM or
  * RETURN_PROGRAM. The topics are the templates active in Brevo; what a family got, when, and on how many days its
- * children played live only on its contact (`BrevoAttribute`), never in our database. Brevo out of reach — an error in
- * the log, the letters wait for the next pass. Off until the owner switches it on (row `programmes` of `wk_settings`).
+ * children played live only on its contact (`BrevoAttribute`), never in our database. A family on a paid plan gets
+ * neither programme: PLAN_RHYTHM writes to it (`RhythmLetters`). Brevo out of reach — an error in the log, the
+ * letters wait for the next pass. Off until the owner switches it on (row `programmes` of `wk_settings`).
  */
 @Slf4j
 @Service
@@ -74,6 +79,8 @@ public class ProgrammeLetters {
   private final ChildRepository children;
   private final ScreenTimeRepository screenTime;
   private final TaskQualityRepository quality;
+  private final ChildFactRepository facts;
+  private final EngagementPerks perks;
   private final BrevoLists lists;
   private final MailSender sender;
   private final MarketingService settings;
@@ -127,15 +134,20 @@ public class ProgrammeLetters {
       return 0;
     }
     Engagement.Programme programme = engagement.programme();
+    Map<Integer, PlanTier> tiers = perks.tiers();
     int sent = 0;
     for (Parent parent : tx.execute((status) -> parents.findAll())) {
-      if (sent >= PER_PASS) break;
       if (parent.getEmail() == null) continue;
       JsonNode contact = contacts.get(parent.getEmail().toLowerCase(Locale.ROOT));
       boolean offers = contact != null && !contact.path(BLOCKED).asBoolean(false);
       if (!Programmes.wanted(true, offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(EngagementService.accountOf(parent, true)))) continue;
       try {
-        if (tell(parent, contact, topics, programme, now)) sent++;
+        // Every pass counts the days with play of every family, the letters' cap aside: a day missed is never seen again.
+        Engagement.Account account = EngagementService.accountOf(parent, true);
+        Instant lastPlay = lastPlayOf(parent.getId());
+        int playDays = countPlayDays(parent, contact.path(ATTRIBUTES), lastPlay, account.zone());
+        if (sent >= PER_PASS || !Programmes.free(tiers.get(parent.getId()))) continue;
+        if (tell(parent, contact, account, lastPlay, playDays, topics, programme, now)) sent++;
       } catch (RuntimeException err) {
         log.error("[programmes] account {}: {}", parent.getId(), err.getMessage());
       }
@@ -143,12 +155,10 @@ public class ProgrammeLetters {
     return sent;
   }
 
-  private boolean tell(Parent parent, JsonNode contact, Map<InfoProgramme, Set<String>> topics, Engagement.Programme programme, Instant now) {
-    Engagement.Account account = EngagementService.accountOf(parent, true);
+  private boolean tell(Parent parent, JsonNode contact, Engagement.Account account, Instant lastPlay, int playDays,
+      Map<InfoProgramme, Set<String>> topics, Engagement.Programme programme, Instant now) {
     ZoneId zone = account.zone();
     JsonNode attrs = contact.path(ATTRIBUTES);
-    Instant lastPlay = lastPlayOf(parent.getId());
-    int playDays = countPlayDays(parent, attrs, lastPlay, zone);
     Programmes.Family family = new Programmes.Family(true, account.createdAt(), lastPlay, playDays, zone,
         instant(attrs, BrevoAttribute.START_PROGRAM_AT), Programmes.topics(text(attrs, BrevoAttribute.START_PROGRAM_SENT)),
         instant(attrs, BrevoAttribute.RETURN_PROGRAM_AT), returnHad(attrs),
@@ -188,8 +198,9 @@ public class ProgrammeLetters {
     Instant lastPlay = lastPlayOf(parent.getId());
     int days = attrs.path(BrevoAttribute.PLAY_DAYS.name()).asInt(0);
     LocalDate lastDay = day(text(attrs, BrevoAttribute.PLAY_LAST_DAY));
-    int playDays = lastPlay == null ? days
-        : lastDay == null ? Math.max(weeksWithTasks(parent.getId()), 1) : Programmes.playDaysAfter(days, lastDay, lastPlay, zone);
+    int counted = lastPlay == null || lastDay == null ? days : Programmes.playDaysAfter(days, lastDay, lastPlay, zone);
+    int seen = seenPlayDays(parent.getId(), zone);
+    int playDays = Math.max(counted, lastPlay == null ? seen : Math.max(seen, 1));
     return new Programmes.Family(wanted, account.createdAt(), lastPlay, playDays, zone,
         instant(attrs, BrevoAttribute.START_PROGRAM_AT), Programmes.topics(text(attrs, BrevoAttribute.START_PROGRAM_SENT)),
         instant(attrs, BrevoAttribute.RETURN_PROGRAM_AT), returnHad(attrs),
@@ -209,16 +220,17 @@ public class ProgrammeLetters {
   }
 
   /**
-   * On how many days the children played, as the contact counts them: one more when the last play fell on a later day.
-   * A contact that never counted begins from the weeks with tasks (each had a day at least).
+   * On how many days the children played: the contact's count, one more when the last play fell on a later day, and
+   * never fewer than our database shows (`seenPlayDays`) — so a count begun late or from a lower guess catches up.
+   * A change is kept on the contact.
    */
   private int countPlayDays(Parent parent, JsonNode attrs, Instant lastPlay, ZoneId zone) {
     String lastDayText = text(attrs, BrevoAttribute.PLAY_LAST_DAY);
     LocalDate lastDay = day(lastDayText);
     int days = attrs.path(BrevoAttribute.PLAY_DAYS.name()).asInt(0);
     if (lastPlay == null) return days;
-    if (lastDay == null) days = weeksWithTasks(parent.getId());
-    int after = lastDay == null ? Math.max(days, 1) : Programmes.playDaysAfter(days, lastDay, lastPlay, zone);
+    int counted = lastDay == null ? days : Programmes.playDaysAfter(days, lastDay, lastPlay, zone);
+    int after = Math.max(counted, Math.max(seenPlayDays(parent.getId(), zone), 1));
     LocalDate playDay = lastPlay.atZone(zone).toLocalDate();
     if (after != attrs.path(BrevoAttribute.PLAY_DAYS.name()).asInt(-1) || !playDay.toString().equals(lastDayText)) {
       Map<String, Object> keep = new LinkedHashMap<>();
@@ -229,12 +241,20 @@ public class ProgrammeLetters {
     return after;
   }
 
-  private int weeksWithTasks(Integer parentId) {
-    Set<String> weeks = new HashSet<>();
-    for (Child kid : tx.execute((status) -> children.findByParentIdOrderBySortIndexAscCreatedAtAsc(parentId))) {
-      for (TaskQuality row : tx.execute((status) -> quality.since(kid.getId(), ALL_WEEKS))) weeks.add(row.getId().weekKey());
-    }
-    return weeks.size();
+  /** The days with play our database shows (`Programmes.seenPlayDays`): the weeks with tasks and the days facts were told. */
+  int seenPlayDays(Integer parentId, ZoneId zone) {
+    return tx.execute((status) -> {
+      List<Child> kids = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(parentId);
+      Set<String> weeks = new HashSet<>();
+      for (Child kid : kids) for (TaskQuality row : quality.since(kid.getId(), ALL_WEEKS)) weeks.add(row.getId().weekKey());
+      Set<LocalDate> told = new HashSet<>();
+      if (!kids.isEmpty()) {
+        for (ChildFact fact : facts.of(kids.stream().map(Child::getId).toList())) {
+          if (fact.getToldAt() != null) told.add(fact.getToldAt().atZone(zone).toLocalDate());
+        }
+      }
+      return Programmes.seenPlayDays(weeks, told, zone);
+    });
   }
 
   /**

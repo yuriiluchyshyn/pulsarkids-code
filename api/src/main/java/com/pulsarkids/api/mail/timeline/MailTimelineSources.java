@@ -15,6 +15,7 @@ public final class MailTimelineSources {
       new BrevoHistory(),
       new InfoProgrammeLetters(),
       new DiscoverProgrammeLetters(),
+      new RhythmProgrammeLetters(),
       new EngagementLetters(),
       new WeeklyReport(),
       new InactiveWarning(),

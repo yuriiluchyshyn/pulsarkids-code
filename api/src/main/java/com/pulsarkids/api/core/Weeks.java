@@ -28,4 +28,15 @@ public final class Weeks {
     ZonedDateTime local = now.atZone(zone);
     return String.format(Locale.ROOT, "%d-W%02d", local.get(IsoFields.WEEK_BASED_YEAR), local.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
   }
+
+  /** The last day (Sunday) of a week `key` made; null — not a key. */
+  public static java.time.LocalDate lastDay(String key) {
+    try {
+      String[] parts = key.split("-W");
+      return java.time.LocalDate.of(Integer.parseInt(parts[0]), 1, 4)
+          .with(IsoFields.WEEK_OF_WEEK_BASED_YEAR, Integer.parseInt(parts[1])).with(java.time.DayOfWeek.SUNDAY);
+    } catch (RuntimeException err) {
+      return null;
+    }
+  }
 }

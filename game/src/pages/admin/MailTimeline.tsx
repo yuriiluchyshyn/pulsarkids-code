@@ -76,13 +76,14 @@ const MARK_NAME: Record<NonNullable<MailTimelineItem['note']>, string> = {
   SUBSCRIPTIONS_CHANGED: 'Зміна підписок',
   RANDOM_TOPIC: 'Випадковий із ще не надісланих',
   IF_PLAYING: 'Якщо діти гратимуть, — про те, чого ще не пробували',
+  IF_QUIET: 'Якщо діти не гратимуть, — про гру, у яку ще не грали',
 };
 const scenarioTitle = (key: string) => (key === 'BREVO' ? 'Лист Brevo' : MAIL_SCENARIOS.find((s) => s.key === key)?.title ?? key);
 
 /** What a point is called on the strip. */
 function titleOf(item: MailTimelineItem): string {
   if (item.status === 'MARK') return item.note ? MARK_NAME[item.note] : 'Підписка';
-  if (item.note === 'RANDOM_TOPIC' || item.note === 'IF_PLAYING') return `${item.name} · ${MARK_NAME[item.note].toLowerCase()}`;
+  if (item.note === 'RANDOM_TOPIC' || item.note === 'IF_PLAYING' || item.note === 'IF_QUIET') return `${item.name} · ${MARK_NAME[item.note].toLowerCase()}`;
   return item.name;
 }
 

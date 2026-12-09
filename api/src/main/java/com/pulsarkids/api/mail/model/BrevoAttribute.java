@@ -49,6 +49,12 @@ public enum BrevoAttribute {
   DISCOVER_SENT(Brevo.AttributeType.TEXT),
   /** When the last letter of DISCOVER went (ISO-8601). */
   DISCOVER_AT(Brevo.AttributeType.TEXT),
+  /** The days any child played in the last `Rhythm.KEPT_DAYS`, yyyy-MM-dd comma-separated (`mail/core/Rhythm`). */
+  PLAY_DAY_LIST(Brevo.AttributeType.TEXT),
+  /** The games PLAN_RHYTHM told about and when: `math-shop=2026-12-09,…`. */
+  PLAN_RHYTHM_SENT(Brevo.AttributeType.TEXT),
+  /** When the last letter of each stage of PLAN_RHYTHM went: `quiet-1=<ISO-8601>,…`. */
+  PLAN_RHYTHM_STAGES(Brevo.AttributeType.TEXT),
   /** When the family last switched its mailings on or off (an instant, ISO-8601) — a mark on the admin's timeline of letters. */
   SUBSCRIPTIONS_CHANGED_AT(Brevo.AttributeType.TEXT),
   /** What that change was: `news:off, digest:on`. */

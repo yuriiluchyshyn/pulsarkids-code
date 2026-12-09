@@ -1,6 +1,8 @@
 package com.pulsarkids.api.mail.core;
 
+import com.pulsarkids.api.core.Weeks;
 import com.pulsarkids.api.mail.model.InfoProgramme;
+import com.pulsarkids.api.model.PlanTier;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -95,6 +97,26 @@ public final class Programmes {
   /** Whether the family may get the letters: the owner switched them on, it wants tips and offers, its address is proved, it consented. */
   public static boolean wanted(boolean switchedOn, boolean offers, boolean confirmed, boolean disabled, boolean consented) {
     return switchedOn && offers && confirmed && !disabled && consented;
+  }
+
+  /**
+   * Whether the family may get START_PROGRAM or RETURN_PROGRAM by its plan: only on the free one (null — paying is
+   * off, everyone is). A paid family gets PLAN_RHYTHM instead (`Rhythm`).
+   */
+  public static boolean free(PlanTier tier) {
+    return tier == null || tier == PlanTier.FREE;
+  }
+
+  /**
+   * The fewest days with play our database proves: each day a fact was told to a child (`told`, by the family's
+   * calendar), and one day for each week with tasks (`weeks`, `Weeks.key`) on which no fact was told.
+   */
+  public static int seenPlayDays(Set<String> weeks, Set<LocalDate> told, ZoneId zone) {
+    Set<String> covered = new LinkedHashSet<>();
+    for (LocalDate day : told) covered.add(Weeks.key(day.atStartOfDay(zone).toInstant(), zone));
+    int out = told.size();
+    for (String week : weeks) if (!covered.contains(week)) out++;
+    return out;
   }
 
   public static InfoProgramme programmeOf(int playDays) {

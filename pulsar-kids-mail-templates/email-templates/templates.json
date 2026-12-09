@@ -1434,5 +1434,275 @@
       "BUTTON_URL",
       "MANAGE_URL"
     ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-shop",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces The Shop: paying with real coins and bills of your country, then counting change (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Магазин» — покупки й здача справжніми монетами й купюрами вашої країни",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Магазин»: рахуємо справжні гроші",
+      "en": "{{ params.SUBJECT_HOOK }} · “The Shop”: counting real money",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Sklep”: liczymy prawdziwe pieniądze"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-fractions",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Tasty Fractions: from pizza slices and pies to real fraction sums (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Смачні Дроби» — від шматочка піци до прикладів зі справжніми дробами",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Смачні Дроби»: від піци до прикладів",
+      "en": "{{ params.SUBJECT_HOOK }} · “Tasty Fractions”: from pizza to sums",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Smaczne ułamki”: od pizzy do działań"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-balance",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Math Scales: balancing a scale with mental counting and predicting which way it tips (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Математичні Ваги» — урівноважити терези рахунком у голові й передбачити, куди вони нахиляться",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Математичні Ваги»: рахунок у голові",
+      "en": "{{ params.SUBJECT_HOOK }} · “Math Scales”: counting in your head",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Matematyczna waga”: liczenie w pamięci"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-geometry",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Shape Builder: flat and solid shapes, counting cells, fences and cubes (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Геометричний Конструктор» — пласкі й об'ємні фігури, клітинки, огорожі й кубики",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Геометричний Конструктор»: будуємо фігури",
+      "en": "{{ params.SUBJECT_HOOK }} · “Shape Builder”: geometry by hand",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Geometryczny konstruktor”: budujemy figury"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-word-problems",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Story Problems: short real-life stories with pictures, read aloud by the voice (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Задачі» — короткі історії з життя з картинками, голос читає задачу",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Задачі»: математика з маленьких історій",
+      "en": "{{ params.SUBJECT_HOOK }} · “Story Problems”: math in little stories",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Zadania z treścią”: matematyka w historyjkach"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-maze",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Number Maze: one path through cells that fit a rule, from sums to fractions (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Числовий Лабіринт» — стежка з клітинок, що підходять під правило (приклади, дроби)",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Числовий Лабіринт»: стежка з прикладів",
+      "en": "{{ params.SUBJECT_HOOK }} · “Number Maze”: a path made of sums",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Liczbowy labirynt”: ścieżka z działań"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-geography-flags",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Guess the Flag: find a flag by the country name, later name the country by its flag (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Вгадай Прапор» — прапори країн світу: знайти прапор за назвою, згодом країну за прапором",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Вгадай Прапор»: країни світу",
+      "en": "{{ params.SUBJECT_HOOK }} · “Guess the Flag”: countries of the world",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Zgadnij flagę”: kraje świata"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-geography-continents",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Put the Map Together: dragging coloured pieces onto an outline map, with names read aloud (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Склади Карту» — контурна карта з кольорових деталей, назви озвучуються",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Склади Карту»: світ із кольорових деталей",
+      "en": "{{ params.SUBJECT_HOOK }} · “Put the Map Together”: a world in pieces",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Ułóż mapę”: świat z kolorowych elementów"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-geography-biomes",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Animals and Natural Zones: sending animals to their home zone, plus who-is-it and odd-one-out puzzles (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Тварини і Природні Зони» — допомогти тваринам дістатися додому, загадки «Хто це?» і «Хто тут зайвий?»",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Тварини і Природні Зони»: хто де живе",
+      "en": "{{ params.SUBJECT_HOOK }} · “Animals and Natural Zones”: who lives where",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Zwierzęta i strefy przyrodnicze”: kto gdzie?"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-geography-capitals",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Capitals: world capitals by country name and famous building, with known ones coming back for review (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Столиці» — столиці світу за назвою країни й найвідомішою спорудою, знайомі повертаються для повторення",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Столиці»: міста й споруди світу",
+      "en": "{{ params.SUBJECT_HOOK }} · “Capitals”: cities and landmarks of the world",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Stolice”: miasta i budowle świata"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-history-dinosaurs",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Dinosaurs: feeding each dinosaur meat or plants and recognising it by a special feature (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Динозаври» — нагодувати динозавра м'ясом чи рослинами й упізнати за прикметою",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Динозаври»: хто що їв",
+      "en": "{{ params.SUBJECT_HOOK }} · “Dinosaurs”: who ate what",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Dinozaury”: kto co jadł"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-history-inventions",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Great Inventions of the World: inventors, jigsaw inventions and the explorer's case mysteries (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Видатні Винаходи Світу» — винахідники, пазли з винаходів і загадки валізи дослідника",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Видатні Винаходи Світу»: хто що придумав",
+      "en": "{{ params.SUBJECT_HOOK }} · “Great Inventions”: who thought of what",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Wielkie wynalazki świata”: kto co wymyślił"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-logic-riddles",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Logic Riddles: short detective-style stories to reason through, read aloud by the voice (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Логічні Задачі» — короткі історії, які треба розгадати, як детектив; голос читає задачу",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Логічні Задачі»: міркуємо, як детектив",
+      "en": "{{ params.SUBJECT_HOOK }} · “Logic Riddles”: think like a detective",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Zagadki logiczne”: myślimy jak detektyw"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-logic-clock",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces What Time Is It?: reading analogue clocks, phrases like half past five, and 24-hour time (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Котра година?» — час на стрілковому годиннику, «пів на шосту», ранок/вечір і 24-годинний час",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Котра година?»: вчимося читати час",
+      "en": "{{ params.SUBJECT_HOOK }} · “What Time Is It?”: learning to tell time",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Która godzina?”: uczymy się zegara"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-logic-patterns",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Rhythm and Patterns: working out the rule of a picture row and continuing the pattern (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Ритм і Візерунки» — розгадати правило ряду малюнків і продовжити візерунок",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Ритм і Візерунки»: що буде далі?",
+      "en": "{{ params.SUBJECT_HOOK }} · “Rhythm and Patterns”: what comes next?",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Rytm i wzory”: co będzie dalej?"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-astronomy-planets",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Parade of Planets: the eight planets in order from the Sun and facts about each one (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Парад Планет» — вісім планет по порядку від Сонця й цікаві факти про кожну",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Парад Планет»: подорож Сонячною системою",
+      "en": "{{ params.SUBJECT_HOOK }} · “Parade of Planets”: a Solar System tour",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Parada planet”: podróż po Układzie Słonecznym"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-astronomy-constellations",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Space Navigator: joining stars in number order and finding constellations in the night sky (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Космічний Навігатор» — з'єднати зорі по порядку й знайти сузір'я на нічному небі",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Космічний Навігатор»: шукаємо сузір'я",
+      "en": "{{ params.SUBJECT_HOOK }} · “Space Navigator”: finding constellations",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Kosmiczny nawigator”: szukamy gwiazdozbiorów"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-art-mixer",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Color Mixer: mixing paints to match a sample, with the bowl showing lighter, darker or just right (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Змішувач Кольорів» — змішати фарби за зразком; чаша показує, світліше, темніше чи саме те",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Змішувач Кольорів»: як народжується колір",
+      "en": "{{ params.SUBJECT_HOOK }} · “Color Mixer”: how colours are born",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Mieszalnik Kolorów”: jak rodzi się kolor"
+    },
+    "variables": [
+      "HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
   }
 ]

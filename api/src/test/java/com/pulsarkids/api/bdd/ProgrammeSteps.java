@@ -80,13 +80,28 @@ public class ProgrammeSteps {
   private List<Instant> tips;
   private Discover.Usage usage;
   private PlanTier tier;
+  /** The family is on a paid plan: no START/RETURN, DISCOVER whether its children play or not. */
+  private boolean paid;
+  private int taskWeeks;
+  private int factDays;
   private boolean switched;
+  private String switchedRoute;
   private JsonNode answer;
+  // ---- PLAN_RHYTHM ----
+  private boolean rhythmOn;
+  /** The days any child played, as days before today; null — the scenario set none (`discoverPlay` decides). */
+  private Set<Integer> playedDaysAgo;
+  private Integer renewalDays;
+  private Map<com.pulsarkids.api.mail.model.RhythmStage, Instant> rhythmStages;
+  private Map<String, LocalDate> rhythmSent;
+  private Map<String, LocalDate> rhythmPlayed;
+  private Set<String> rhythmOpen;
+  private Integer quietAgain;
 
   @LocalServerPort
   private int port;
   private static final HttpClient HTTP = HttpClient.newHttpClient();
-  private static final Set<String> TIP_KINDS = Set.of("START_PROGRAM", "RETURN_PROGRAM", "ENGAGEMENT", "DISCOVER");
+  private static final Set<String> TIP_KINDS = Set.of("START_PROGRAM", "RETURN_PROGRAM", "ENGAGEMENT", "DISCOVER", "PLAN_RHYTHM");
   private static final Map<String, DayOfWeek> DAYS = Map.of("понеділок", DayOfWeek.MONDAY, "вівторок", DayOfWeek.TUESDAY, "середа", DayOfWeek.WEDNESDAY,
       "четвер", DayOfWeek.THURSDAY, "п’ятниця", DayOfWeek.FRIDAY, "субота", DayOfWeek.SATURDAY, "неділя", DayOfWeek.SUNDAY);
 
@@ -120,13 +135,25 @@ public class ProgrammeSteps {
     usage = new Discover.Usage(true, 2, true, true, true, true, true, true, true,
         Arrays.stream(com.pulsarkids.api.mail.model.DiscoverTopic.values()).map((one) -> one.getGalaxy()).filter(java.util.Objects::nonNull).collect(Collectors.toSet()));
     tier = PlanTier.FAMILY;
+    paid = false;
+    taskWeeks = 0;
+    factDays = 0;
     switched = false;
+    switchedRoute = MailRoutes.ADMIN_DISCOVER;
     answer = null;
+    rhythmOn = false;
+    playedDaysAgo = null;
+    renewalDays = null;
+    rhythmStages = new java.util.EnumMap<>(com.pulsarkids.api.mail.model.RhythmStage.class);
+    rhythmSent = new java.util.HashMap<>();
+    rhythmPlayed = new java.util.HashMap<>();
+    rhythmOpen = null;
+    quietAgain = null;
   }
 
   @After
   public void switchBack() throws Exception {
-    if (switched) put(false);
+    if (switched) put(switchedRoute, false);
   }
 
   private Instant now() {
@@ -178,8 +205,13 @@ public class ProgrammeSteps {
 
   @Given("^родина вже отримала (.+)$")
   public void got(String topics) {
+    if ("обидва листи понад 90 днів тому".equals(topics)) {
+      for (String slug : rhythmPool()) rhythmSent.put(slug, today.minusDays(100));
+      return;
+    }
     for (String one : Arrays.stream(topics.split(",\\s*|\\s+і\\s+")).map(String::trim).toList()) {
-      if (one.startsWith(Discover.PREFIX)) discoverSent.add(one.substring(Discover.PREFIX.length()));
+      if (one.startsWith(com.pulsarkids.api.mail.core.Rhythm.PREFIX)) rhythmSent.put(one.substring(com.pulsarkids.api.mail.core.Rhythm.PREFIX.length()), today.minusDays(1));
+      else if (one.startsWith(Discover.PREFIX)) discoverSent.add(one.substring(Discover.PREFIX.length()));
       else if (one.startsWith(InfoProgramme.RETURN.getPrefix())) returnGot.add(one.substring(InfoProgramme.RETURN.getPrefix().length()));
       else sent.add(one);
     }
@@ -216,12 +248,40 @@ public class ProgrammeSteps {
     consentAt = null;
   }
 
+  @Given("родина платить за план")
+  public void paidPlan() {
+    paid = true;
+  }
+
+  @Given("^у даних гри є завдання в (\\d+) різних тижнях$")
+  public void taskWeeks(int weeks) {
+    taskWeeks = weeks;
+  }
+
+  @Given("^дитині розповідали факти в (\\d+) різні дні останнього з цих тижнів$")
+  public void factDays(int days) {
+    factDays = days;
+  }
+
+  @Then("^дані гри доводять (\\d+) днів гри$")
+  public void seenDays(int expected) {
+    // The weeks end with the one before TODAY's; the facts fall on its first days.
+    LocalDate monday = TODAY.minusWeeks(1).with(DayOfWeek.MONDAY);
+    Set<String> weeks = new HashSet<>();
+    for (int i = 0; i < taskWeeks; i++) weeks.add(com.pulsarkids.api.core.Weeks.key(monday.minusWeeks(i).atStartOfDay(ZONE).toInstant(), ZONE));
+    Set<LocalDate> told = new HashSet<>();
+    for (int i = 0; i < factDays; i++) told.add(monday.plusDays(i));
+    assertEquals(expected, Programmes.seenPlayDays(weeks, told, ZONE));
+  }
+
   private Programmes.Letter decide() {
     Instant now = now();
     Instant created = now.minus(Duration.ofDays(60));
     Instant quiet = quietDays == null ? created : now.minus(Duration.ofDays(quietDays));
     boolean consented = Engagement.consented(new Engagement.Account(Engagement.ASKED_SINCE.plus(Duration.ofDays(1)), country, ZONE, offers, disabled, consentAt));
-    Programmes.Family family = new Programmes.Family(Programmes.wanted(switchedOn, offers, confirmed, disabled, consented),
+    // `ProgrammeLetters` passes a paid family by (`Programmes.free`) before it asks the rules.
+    boolean free = Programmes.free(paid ? tier : PlanTier.FREE);
+    Programmes.Family family = new Programmes.Family(free && Programmes.wanted(switchedOn, offers, confirmed, disabled, consented),
         playDays == 0 ? quiet : created, playDays == 0 ? null : quiet, playDays, ZONE,
         lastLetter.get(InfoProgramme.START), sent, lastLetter.get(InfoProgramme.RETURN), returnHad(),
         engagement == null ? null : TODAY.atTime(engagement).atZone(ZONE).toInstant());
@@ -246,6 +306,11 @@ public class ProgrammeSteps {
 
   @Then("^іде лист (\\S+)$")
   public void theLetter(String template) {
+    if (template.startsWith(com.pulsarkids.api.mail.core.Rhythm.PREFIX)) {
+      com.pulsarkids.api.mail.core.Rhythm.Letter letter = decideRhythm();
+      assertEquals(template, letter == null ? null : letter.template());
+      return;
+    }
     if (template.startsWith(Discover.PREFIX)) {
       Discover.Letter letter = decideDiscover();
       assertEquals(template, letter == null ? null : letter.template());
@@ -393,6 +458,7 @@ public class ProgrammeSteps {
       case "Макс" -> PlanTier.MAX;
       default -> PlanTier.FAMILY;
     };
+    paid = !Programmes.free(tier);
   }
 
   private static Discover.Usage with(Discover.Usage u, String what, boolean value) {
@@ -403,7 +469,7 @@ public class ProgrammeSteps {
 
   private Discover.Family discoverFamily() {
     boolean consented = Engagement.consented(new Engagement.Account(Engagement.ASKED_SINCE.plus(Duration.ofDays(1)), country, ZONE, offers, disabled, consentAt));
-    return new Discover.Family(Programmes.wanted(discoverOn, offers, confirmed, disabled, consented), ZONE, discoverPlay == null ? null : now().minus(discoverPlay), discoverAt, discoverSent,
+    return new Discover.Family(Programmes.wanted(discoverOn, offers, confirmed, disabled, consented), paid, ZONE, discoverPlay == null ? null : now().minus(discoverPlay), discoverAt, discoverSent,
         returnGot, inEngagement, null, others, tips, Discover.untried(usage));
   }
 
@@ -461,7 +527,11 @@ public class ProgrammeSteps {
   }
 
   private JsonNode put(boolean on) throws Exception {
-    HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + MailRoutes.ADMIN_DISCOVER))
+    return put(MailRoutes.ADMIN_DISCOVER, on);
+  }
+
+  private JsonNode put(String route, boolean on) throws Exception {
+    HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + route))
         .header(Headers.ADMIN_KEY, TestEnv.ADMIN_KEY).header("Content-Type", "application/json")
         .PUT(HttpRequest.BodyPublishers.ofString("{\"enabled\":" + on + "}")).build();
     HttpResponse<String> res = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
@@ -487,6 +557,201 @@ public class ProgrammeSteps {
   @Then("^програму (ввімкнено|вимкнено)$")
   public void switchedTo(String state) {
     assertEquals("ввімкнено".equals(state), answer.path("enabled").asBoolean());
+  }
+
+  // ---- PLAN_RHYTHM (plan-rhythm-programme.feature) ----
+
+  @Given("власник увімкнув програму PLAN_RHYTHM")
+  public void rhythmOn() {
+    rhythmOn = true;
+  }
+
+  @Given("власник вимкнув програму PLAN_RHYTHM")
+  public void rhythmOff() {
+    rhythmOn = false;
+  }
+
+  @Given("^діти родини грали в дні: (.+)$")
+  public void playedOn(String days) {
+    playedDaysAgo = new java.util.TreeSet<>();
+    if ("ніколи".equals(days.trim())) return;
+    for (String one : days.split(",\\s*")) playedDaysAgo.add(Integer.parseInt(one.trim().split(" ")[0]));
+  }
+
+  @Given("^до списання за план (\\d+) (?:день|дні|днів)$")
+  public void renewalIn(int days) {
+    renewalDays = days;
+  }
+
+  @Given("^план (продовжиться|скасовано з кінцем періоду)$")
+  public void renews(String how) {
+    if (!"продовжиться".equals(how)) renewalDays = null;
+  }
+
+  @Given("^у цьому періоді оплати лист етапу renewal (був|не був)$")
+  public void renewalSent(String was) {
+    if ("був".equals(was)) rhythmStages.put(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL, now().minus(Duration.ofDays(1)));
+  }
+
+  @Given("^в цьому затишші родині вже пішли етапи: (.+)$")
+  public void stagesThisQuiet(String stages) {
+    if ("жодного".equals(stages.trim())) return;
+    Instant quiet = lastPlayRhythm();
+    Instant at = (quiet == null ? now().minus(Duration.ofDays(60)) : quiet).plus(Duration.ofHours(1));
+    for (String one : stages.split(",\\s*")) rhythmStages.put(stageOf(one), at);
+  }
+
+  @Given("^у попередньому затишші родині пішли етапи (.+)$")
+  public void stagesBefore(String stages) {
+    for (String one : stages.split(",\\s*")) rhythmStages.put(stageOf(one), now().minus(Duration.ofDays(20)));
+  }
+
+  @Given("^потім діти пограли, а тепер знову не грають (\\d+) днів$")
+  public void playedAgain(int days) {
+    discoverPlay = Duration.ofDays(days);
+    playedDaysAgo = null;
+  }
+
+  @Given("^попередній лист етапу (rare|regular) був (ніколи|\\d+ (?:день|дні|днів) тому)$")
+  public void stageLetter(String stage, String when) {
+    if (Character.isDigit(when.charAt(0))) rhythmStages.put(stageOf(stage), now().minus(Duration.ofDays(Integer.parseInt(when.split(" ")[0]))));
+  }
+
+  @Given("^діти родини грали в ([a-z0-9-]+)(?: і ([a-z0-9-]+))?$")
+  public void playedGames(String first, String second) {
+    for (String slug : java.util.Arrays.asList(first, second)) if (slug != null) rhythmPlayed.put(com.pulsarkids.api.mail.core.Rhythm.gameOf(slug), today);
+  }
+
+  @Given("^діти родини грали в (\\S+) (\\d+) днів тому, а в (\\S+) (\\d+) днів тому$")
+  public void playedGamesAgo(String first, int firstAgo, String second, int secondAgo) {
+    rhythmPlayed.put(com.pulsarkids.api.mail.core.Rhythm.gameOf(first), today.minusDays(firstAgo));
+    rhythmPlayed.put(com.pulsarkids.api.mail.core.Rhythm.gameOf(second), today.minusDays(secondAgo));
+  }
+
+  @Given("^родина на плані (\\S+), у якому немає (\\S+)$")
+  public void planWithout(String plan, String slug) {
+    onPlan(plan);
+    rhythmOpen = new java.util.LinkedHashSet<>(com.pulsarkids.api.core.GameIndex.ids());
+    rhythmOpen.remove(com.pulsarkids.api.mail.core.Rhythm.gameOf(slug));
+  }
+
+  @Given("^родині йде лист етапу (\\S+)$")
+  public void letterOfStage(String stage) {
+    quietAgain = stageOf(stage).ordinal();
+  }
+
+  private com.pulsarkids.api.mail.model.RhythmStage stageOf(String wire) {
+    return java.util.Objects.requireNonNull(com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.mail.model.RhythmStage.class, wire.trim()), wire);
+  }
+
+  private Instant lastPlayRhythm() {
+    if (playedDaysAgo != null) return playedDaysAgo.isEmpty() ? null : now().minus(Duration.ofDays(java.util.Collections.min(playedDaysAgo)));
+    return discoverPlay == null ? null : now().minus(discoverPlay);
+  }
+
+  private Set<LocalDate> rhythmDays() {
+    Set<LocalDate> out = new java.util.TreeSet<>();
+    if (playedDaysAgo != null) for (int ago : playedDaysAgo) out.add(today.minusDays(ago));
+    else if (discoverPlay != null) out.add(now().minus(discoverPlay).atZone(ZONE).toLocalDate());
+    return out;
+  }
+
+  private Set<String> rhythmPool() {
+    boolean named = templates.stream().anyMatch((one) -> one.name().startsWith(com.pulsarkids.api.mail.core.Rhythm.PREFIX));
+    return named ? com.pulsarkids.api.mail.core.Rhythm.pool(templates) : Set.of("math-shop");
+  }
+
+  private com.pulsarkids.api.mail.core.Rhythm.Family rhythmFamily() {
+    boolean consented = Engagement.consented(new Engagement.Account(Engagement.ASKED_SINCE.plus(Duration.ofDays(1)), country, ZONE, offers, disabled, consentAt));
+    boolean wanted = rhythmOn && !Programmes.free(tier) && Programmes.wanted(true, offers, confirmed, disabled, consented);
+    return new com.pulsarkids.api.mail.core.Rhythm.Family(wanted, ZONE, now().minus(Duration.ofDays(60)), lastPlayRhythm(), rhythmDays(),
+        renewalDays == null ? null : now().plus(Duration.ofDays(renewalDays)), rhythmStages, rhythmSent, rhythmPlayed, rhythmOpen, others, tips);
+  }
+
+  private com.pulsarkids.api.mail.core.Rhythm.Letter decideRhythm() {
+    return com.pulsarkids.api.mail.core.Rhythm.decide(rhythmFamily(), rhythmPool(), now(), RandomGenerator.of("L64X128MixRandom"));
+  }
+
+  @Then("^лист PLAN_RHYTHM (іде|не йде)$")
+  public void rhythmLetter(String expected) {
+    com.pulsarkids.api.mail.core.Rhythm.Letter letter = decideRhythm();
+    if (NONE.equals(expected)) assertNull(letter, () -> "a letter went: " + letter);
+    else assertTrue(letter != null, "no letter");
+  }
+
+  @Then("^іде лист етапу (\\S+)$")
+  public void rhythmStage(String stage) {
+    com.pulsarkids.api.mail.core.Rhythm.Letter letter = decideRhythm();
+    assertEquals(stageOf(stage), letter == null ? null : letter.stage());
+  }
+
+  @Then("^родина у стані (.+)$")
+  public void rhythmState(String state) {
+    com.pulsarkids.api.mail.model.RhythmStage stage = com.pulsarkids.api.mail.core.Rhythm.stageOf(rhythmFamily(), now());
+    String got = stage == null ? "немає" : stage.quiet() ? "A — затихли" : switch (stage) {
+      case RARE -> "B — грають рідко";
+      case REGULAR -> "C — грають регулярно";
+      default -> "D — скоро продовження";
+    };
+    assertEquals(state.trim(), got);
+  }
+
+  @Then("у листі немає промокоду й знижки")
+  public void noDiscount() throws Exception {
+    assertEquals(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL, decideRhythm().stage());
+    for (String lang : List.of("", "_uk", "_pl")) {
+      Properties words = words(lang);
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
+        String text = (words.getProperty(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL.hookKey(variant)) + " "
+            + words.getProperty(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL.subjectKey(variant))).toLowerCase(java.util.Locale.ROOT);
+        for (String banned : List.of("%", "знижк", "промокод", "discount", "promo", "zniżk", "rabat", "kod")) assertTrue(!text.contains(banned), text);
+      }
+    }
+  }
+
+  @Then("^лист має HOOK і SUBJECT_HOOK одного з варіантів стану (\\S+) мовою кабінету$")
+  public void hooks(String stage) throws Exception {
+    for (String lang : List.of("", "_uk", "_pl")) {
+      Properties words = words(lang);
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
+        assertTrue(words.getProperty(stageOf(stage).hookKey(variant)) != null, stage + lang);
+        assertTrue(words.getProperty(stageOf(stage).subjectKey(variant)) != null, stage + lang);
+      }
+    }
+  }
+
+  @Then("у листі немає імені дитини")
+  public void noName() throws Exception {
+    com.pulsarkids.api.mail.model.RhythmStage stage = com.pulsarkids.api.mail.model.RhythmStage.values()[quietAgain];
+    for (String lang : List.of("", "_uk", "_pl")) {
+      Properties words = words(lang);
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
+        assertTrue(!words.getProperty(stage.hookKey(variant)).contains("{"), "a hole in " + stage.hookKey(variant));
+      }
+    }
+  }
+
+  @When("власник вмикає програму PLAN_RHYTHM")
+  public void switchRhythmOn() throws Exception {
+    switched = true;
+    switchedRoute = MailRoutes.ADMIN_PLAN_RHYTHM;
+    answer = put(MailRoutes.ADMIN_PLAN_RHYTHM, true);
+  }
+
+  @Then("^на ньому запланований лист етапу (\\S+) через (\\d+) (?:день|дні|днів), увечері за часом родини$")
+  public void rhythmPlanned(String stage, int days) {
+    com.pulsarkids.api.mail.core.Rhythm.Planned next = com.pulsarkids.api.mail.core.Rhythm.next(rhythmFamily(), rhythmPool(), now(), now().plus(Duration.ofDays(30)));
+    assertEquals(stageOf(stage), next == null ? null : next.stage());
+    assertEquals(today.plusDays(days), next.at().atZone(ZONE).toLocalDate());
+    assertTrue(Programmes.evening(next.at(), ZONE), next.at().toString());
+  }
+
+  private static Properties words(String lang) throws Exception {
+    Properties words = new Properties();
+    try (var in = new InputStreamReader(ProgrammeSteps.class.getResourceAsStream("/messages" + lang + ".properties"), StandardCharsets.UTF_8)) {
+      words.load(in);
+    }
+    return words;
   }
 
   private static InfoProgramme programmeOf(String name) {

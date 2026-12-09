@@ -38,7 +38,7 @@ export function ProgrammesSwitch({ adminKey }: { adminKey: string }) {
       <h2>
         <TitleWithInfo
           label="Інформаційні програми"
-          info="START_PROGRAM — дитина грала менше ніж у 3 дні: лист кожні 3 дні без гри. RETURN_PROGRAM — дитина грала й перестала: лист кожні 5 днів без гри. Лист обирається випадково, кожен — лише раз. Листи — шаблони Brevo з назвою START_PROGRAM-… чи RETURN_PROGRAM-…; вимкнений у Brevo шаблон не надсилається. Новий лист додається в pulsar-kids-mail-templates/programmes і переноситься деплоєм «Шаблони листів»."
+          info="Лише родинам на безкоштовному плані: платним пише DISCOVER. START_PROGRAM — дитина грала менше ніж у 3 дні: лист кожні 3 дні без гри. RETURN_PROGRAM — дитина грала й перестала: лист кожні 5 днів без гри. Лист обирається випадково, кожен — лише раз. Листи — шаблони Brevo з назвою START_PROGRAM-… чи RETURN_PROGRAM-…; вимкнений у Brevo шаблон не надсилається. Новий лист додається в pulsar-kids-mail-templates/programmes і переноситься деплоєм «Шаблони листів»."
         >
           Інформаційні програми
         </TitleWithInfo>

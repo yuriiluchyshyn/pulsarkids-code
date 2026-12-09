@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-09 11:09 | `8e853dc06ff6` | +1: `test-cases/parents/plan-rhythm-programme.md`; змінено 4: `architecture/emails.md`, `specs/features/info-programmes.feature`, `test-cases/parents/discover-programme.md`, `test-cases/parents/info-programmes.md` | ✓ 2026-12-09 11:10 |
+| 2026-12-09 10:26 | `8cc9760e553b` | +1: `specs/features/plan-rhythm-programme.feature`; змінено 1: `specs/features/discover-programme.feature` | ✓ 2026-12-09 10:27 |
+| 2026-12-09 09:58 | `fb3217a0bfc5` | змінено 5: `architecture/emails.md`, `specs/features/discover-programme.feature`, `specs/features/info-programmes.feature`, `test-cases/parents/discover-programme.md`, `test-cases/parents/info-programmes.md` | ✓ 2026-12-09 10:00 |
 | 2026-12-08 17:16 | `433342bfe9b6` | +2: `specs/features/discover-programme.feature`, `test-cases/parents/discover-programme.md`; змінено 3: `architecture/emails.md`, `architecture/code-guide/admin-area.md`, `specs/README.md` | ✓ 2026-12-08 17:18 |
 | 2026-12-08 15:38 | `e6e79a19fd84` | змінено 3: `architecture/api-code-implementation/billing.md`, `architecture/code-guide/pricing-and-stripe.md`, `architecture/code-guide/workspace-commands-hosting.md` | ✓ 2026-12-08 15:40 |
 | 2026-12-08 15:18 | `60d8b9495e2f` | +1: `specs/features/admin-mail-timeline.feature`; змінено 2: `architecture/emails.md`, `architecture/code-guide/admin-area.md` | ✓ 2026-12-08 15:20 |

@@ -40,6 +40,11 @@ public class StubPerks {
       }
 
       @Override
+      public Map<Integer, java.time.Instant> renewals() {
+        return on ? Map.of() : real.renewals();
+      }
+
+      @Override
       public boolean report(PlanTier tier) {
         return real.report(tier);
       }

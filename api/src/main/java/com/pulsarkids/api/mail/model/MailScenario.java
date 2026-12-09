@@ -17,6 +17,7 @@ public enum MailScenario {
   START_PROGRAM(true, false),
   RETURN_PROGRAM(true, false),
   DISCOVER(true, false),
+  PLAN_RHYTHM(true, false),
   ENGAGEMENT(true, true),
   DEMO(true, true),
   WEEKLY_REPORT(true, true),

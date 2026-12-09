@@ -24,6 +24,8 @@ import lombok.Builder;
  * @param topics the topics of each programme active in Brevo
  * @param discover what DISCOVER knows of the family (`wanted` false — none of its letters go); null — not read
  * @param discoverTopics the topics of DISCOVER active in Brevo
+ * @param rhythm what PLAN_RHYTHM knows of the family (`wanted` false — none of its letters go); null — not read
+ * @param rhythmTopics the games of PLAN_RHYTHM active in Brevo
  * @param engagementBlock why no engagement letter goes; null — nothing in the way
  * @param free on the free plan (or paying is off): only then the engagement letters go
  * @param engagementBegan when the family's engagement programme began (its sign-up, confirmation or consent, or the programme's switching on)
@@ -38,6 +40,7 @@ public record TimelineFacts(
     Map<Long, String> templateNames, Map<String, Long> templates, Map<String, Long> automations,
     Set<MailSwitch> subscriptions,
     Programmes.Family family, Map<InfoProgramme, Set<String>> topics, Discover.Family discover, Set<String> discoverTopics,
+    com.pulsarkids.api.mail.core.Rhythm.Family rhythm, Set<String> rhythmTopics,
     EngagementBlock engagementBlock, boolean free, EngagementStatus engagementStatus, Instant engagementBegan,
     boolean digest, boolean confirmed, boolean disabled,
     boolean inactiveOn, Instant lastSeen) {
@@ -52,6 +55,7 @@ public record TimelineFacts(
     subscriptions = subscriptions == null ? Set.of() : subscriptions;
     topics = topics == null ? Map.of() : topics;
     discoverTopics = discoverTopics == null ? Set.of() : discoverTopics;
+    rhythmTopics = rhythmTopics == null ? Set.of() : rhythmTopics;
   }
 
   /** The page of an active template in Brevo, or the list of templates when there is none of the name. */

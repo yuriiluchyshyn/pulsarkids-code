@@ -36,6 +36,7 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class EngagementPerksService implements EngagementPerks {
+  private static final String TRIALING = "trialing";
   /** The coupons of the personal codes: what they take off the first charge of a period (`scripts/stripe-setup.mjs`). */
   public static final Map<BillingPeriod, String> COUPONS = Map.of(BillingPeriod.MONTH, "ENGAGEMENT_MONTH_40", BillingPeriod.YEAR, "ENGAGEMENT_YEAR_30");
   /** The mark of a personal code and the period it is for. */
@@ -69,6 +70,28 @@ public class EngagementPerksService implements EngagementPerks {
       if (access != null) out.put(id, access.tier());
     });
     return out;
+  }
+
+  @Override
+  public Map<Integer, Instant> renewals() {
+    if (!billing.configured() || !marketing.paidModeOn()) return Map.of();
+    Map<Integer, Instant> out = new HashMap<>();
+    subscriptions.adminViews().forEach((id, view) -> {
+      Access access = Wire.of(Access.class, String.valueOf(view.get(Fields.ACCESS)));
+      if (access == null || access.tier() == PlanTier.FREE || view.get(Fields.GIFT) != null || Boolean.TRUE.equals(view.get(Fields.CANCEL_AT_PERIOD_END))) return;
+      Instant trial = instant(view.get(Fields.TRIAL_END));
+      Instant next = TRIALING.equals(view.get(Fields.STATUS)) && trial != null ? trial : instant(view.get(Fields.PERIOD_END));
+      if (next != null) out.put(id, next);
+    });
+    return out;
+  }
+
+  private static Instant instant(Object iso) {
+    try {
+      return iso == null ? null : Instant.parse(String.valueOf(iso));
+    } catch (java.time.format.DateTimeParseException err) {
+      return null;
+    }
   }
 
   @Override

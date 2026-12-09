@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `433342bfe9b6` · Оновлено: 2026-12-08 17:16 UTC.
+- Версія вмісту: `8e853dc06ff6` · Оновлено: 2026-12-09 11:09 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -157,7 +157,7 @@
 - `docs/games/implemented/числовий_лабіринт/math_number_maze.md` — **🧭 Числовий Лабіринт — паспорт і план рівнів**: місце: extend + rewrite (наявні 16 рівнів — перший блок 200-рівневого шляху; id, gameId, publishDate лишаються)
 - `docs/games/implemented/читайко/README.md` — **🎙️ Читайко — як працює**: галактика: language · ігри: reading (український пакет, gameId languageukreading) і plreading (польський, languageplreading)
 
-### 10. Бізнес-специфікації (Gherkin) — 33 · ч. 2
+### 10. Бізнес-специфікації (Gherkin) — 34 · ч. 2
 
 - `docs/specs/README.md` — **docs/specs — виконувані бізнес-специфікації**: features/.feature — вимоги бізнесу мовою Gherkin (українською), єдине джерело правди про поведінку, яку перевіряють машини. Пишуться й погоджуються…
 - `docs/specs/features/ad-click-attribution.feature` — **language: uk**: #
@@ -183,6 +183,7 @@
 - `docs/specs/features/one-game-session.feature` — **language: uk**: Як батьки
 - `docs/specs/features/plan-change.feature` — **language: uk**: Як батьки
 - `docs/specs/features/plan-offer.feature` — **language: uk**: Як власник Pulsar Kids
+- `docs/specs/features/plan-rhythm-programme.feature` — **language: uk**: Як батьки, що платять за Pulsar Kids
 - `docs/specs/features/plan-welcome-letter.feature` — **language: uk**: Як власник Pulsar Kids
 - `docs/specs/features/plans-configurator.feature` — **language: uk**: Як власник
 - `docs/specs/features/promo-codes.feature` — **language: uk**: Як власник Pulsar Kids
@@ -193,7 +194,7 @@
 - `docs/specs/features/weekly-digest.feature` — **language: uk**: Як батьки
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
-### 11. Тест-кейси — 41 · ч. 3
+### 11. Тест-кейси — 42 · ч. 3
 
 - `docs/test-cases/README.md` — **Тест-кейси Pulsar Kids**: Сценарії перевірки поведінки застосунку в Markdown. Зараз їх проходять вручну; з 2026-11-23 вони лежать у docs/test-cases/ разом з усією…
 - `docs/test-cases/api/state.md` — **Збереження стану й одна гра дитини за раз**: Область: api
@@ -216,6 +217,7 @@
 - `docs/test-cases/parents/login-language.md` — **Мова входу і листів Auth0**: Область: parents
 - `docs/test-cases/parents/mail.md` — **Розсилка — щотижневий дайджест і підписки**: Область: parents
 - `docs/test-cases/parents/parent-login.md` — **Вхід батьків через Auth0: непідтверджена пошта**: Код: game/src/pages/auth/Auth0Login.tsx (freshVisit, WAITINGKEY, WAITINGMS)
+- `docs/test-cases/parents/plan-rhythm-programme.md` — **Тест-кейси: програма PLANRHYTHM (ігри для платної родини)**: Специфікація: docs/specs/features/plan-rhythm-programme.feature. Опис: docs/architecture/emails.md § «Програма PLANRHYTHM».
 - `docs/test-cases/parents/plans.md` — **Чотири плани, конфігуратор, закриті ігри**: Область: parents
 - `docs/test-cases/parents/printables.md` — **Аркуші для друку**: Область: site
 - `docs/test-cases/parents/promo-codes.md` — **Промокоди й партнерські посилання**: Область: parents
@@ -2370,6 +2372,10 @@
 1. «Пошта» → «Сценарії».
 2. Очікується: картка DISCOVER — хто, коли, кому, що вмикає, і 30 шаблонів `DISCOVER-…` (після перенесення в Brevo).
 
+#### TC-DISC-005. Платна родина
+1. Акаунт на платному плані, DISCOVER увімкнено, програма залучення для нього закінчилась.
+2. Очікується: поки діти грають — листи DISCOVER про налаштування й кабінет, без тем про галактики; діти не грають 6 днів — DISCOVER не йде, а йде PLAN_RHYTHM (TC-RHY-001).
+
 
 ## 📄 docs/test-cases/parents/engagement-letters.md
 
@@ -2574,6 +2580,16 @@
 - **Тип:** manual
 - **Кроки:** надіслати собі по одному листу кожної програми (з картинкою й без) у Gmail (веб і телефон), Apple Mail, Outlook.
 - **Очікування:** шапка зі знаком, тези з іконками, картинка гри по центру, одна золота кнопка, підвал із «Керувати листами або відписатися»; прехедер видно в списку листів, а в самому листі — ні.
+
+#### TC-PROG-004 — платна родина не отримує START/RETURN, дні гри не губляться
+
+- **Пріоритет:** P1
+- **Тип:** manual (prod, тестовий акаунт)
+- **Кроки:**
+  1. Тестовий акаунт на платному плані (або з подарованим планом), діти не грали 4 дні; програми й PLAN_RHYTHM увімкнено.
+  2. Відкрити в адмінці картку акаунта → «Листи».
+  3. Інший акаунт на безкоштовному плані: дитина грає в 3 різні дні одного тижня; після кожного дня — поле `PLAY_DAYS` контакту в Brevo.
+- **Очікування:** у платного акаунта на таймлайні немає запланованих START_PROGRAM / RETURN_PROGRAM, а є лист PLAN_RHYTHM; у безкоштовного `PLAY_DAYS` росте 1 → 2 → 3, після третього дня на таймлайні вже RETURN_PROGRAM, а не START_PROGRAM.
 
 
 ## 📄 docs/test-cases/parents/login-language.md
@@ -2879,6 +2895,37 @@
 
 - **Кроки:** 1) У кабінеті батьків натиснути «Вийти». 2) У грі дитини (сесія дитини) вийти через меню.
 - **Очікувано:** 1) після виходу — вхід батьків (форма Auth0), а не вхід дитини; 2) — вхід дитини `/play/login`.
+
+
+## 📄 docs/test-cases/parents/plan-rhythm-programme.md
+
+### Тест-кейси: програма PLAN_RHYTHM (ігри для платної родини)
+
+Специфікація: `docs/specs/features/plan-rhythm-programme.feature`. Опис: `docs/architecture/emails.md` § «Програма PLAN_RHYTHM».
+
+#### TC-RHY-001 — затихли
+
+- **Пріоритет:** P1
+- **Тип:** manual (prod, тестовий акаунт на платному плані)
+- **Кроки:**
+  1. Програму PLAN_RHYTHM увімкнено; діти акаунта не грали 5 днів.
+  2. Дочекатися вечора 17:00–21:00 за часом акаунта (не п’ятниця).
+  3. Відкрити лист і контакт у Brevo.
+- **Очікування:** прийшов один лист `PLAN_RHYTHM-<гра>` мовою кабінету про гру, у яку діти ще не грали; тема починається з рядка стану «затихли», без імені дитини, без знижок; у контакті `PLAN_RHYTHM_SENT` має `гра=дата`, `PLAN_RHYTHM_STAGES` — `quiet-1=…`. Наступного вечора листа немає.
+
+#### TC-RHY-002 — перед продовженням
+
+- **Пріоритет:** P1
+- **Тип:** manual (Stripe-пісочниця)
+- **Кроки:** платний план, до списання 7 днів, діти грали 1–3 дні за місяць; дочекатися вечора.
+- **Очікування:** лист етапу `renewal` без промокоду й знижки; другого такого листа в цьому періоді немає. Подарований чи скасований план — листа немає.
+
+#### TC-RHY-003 — адмінка
+
+- **Пріоритет:** P2
+- **Тип:** manual
+- **Кроки:** «Налаштування» → «Розсилка» → «Програма PLAN_RHYTHM»; «Пошта» → «Сценарії»; картка платного акаунта → «Листи».
+- **Очікування:** вимикач показує кількість ігор у Brevo (18 після перенесення шаблонів); картка сценарію PLAN_RHYTHM з 18 шаблонами; на таймлайні — наступний лист PLAN_RHYTHM з позначкою «якщо діти не гратимуть».
 
 
 ## 📄 docs/test-cases/parents/plans.md

@@ -6,6 +6,7 @@ import com.pulsarkids.api.mail.service.LockedGamesLetter;
 import com.pulsarkids.api.mail.service.MailOutbox;
 import com.pulsarkids.api.mail.service.ProgrammeLetters;
 import com.pulsarkids.api.mail.service.DiscoverLetters;
+import com.pulsarkids.api.mail.service.RhythmLetters;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +30,7 @@ public class MailJobs {
   private final InactiveService inactive;
   private final ProgrammeLetters programmes;
   private final DiscoverLetters discover;
+  private final RhythmLetters rhythm;
 
   @Scheduled(initialDelay = 120_000, fixedDelay = 60_000)
   public void dispatch() {
@@ -84,6 +86,12 @@ public class MailJobs {
       discover.pass(Instant.now());
     } catch (RuntimeException err) {
       log.error("[mail] DISCOVER failed: {}", err.getMessage());
+    }
+    // Last: the letters above keep PLAN_RHYTHM away the same way (`Discover.GAP`).
+    try {
+      rhythm.pass(Instant.now());
+    } catch (RuntimeException err) {
+      log.error("[mail] PLAN_RHYTHM failed: {}", err.getMessage());
     }
   }
 }

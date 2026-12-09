@@ -13,6 +13,7 @@ import { SaveBar } from './SaveBar';
 import { EngagementSwitch } from './EngagementSwitch';
 import { ProgrammesSwitch } from './ProgrammesSwitch';
 import { DiscoverSwitch } from './DiscoverSwitch';
+import { RhythmSwitch } from './RhythmSwitch';
 import { InactiveSwitch } from './InactiveSwitch';
 import { Spinner } from '@/components/ui/Spinner';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
@@ -365,6 +366,7 @@ function MailingSettings({ adminKey }: { adminKey: string }) {
         <EngagementSwitch adminKey={adminKey} />
         <ProgrammesSwitch adminKey={adminKey} />
         <DiscoverSwitch adminKey={adminKey} />
+        <RhythmSwitch adminKey={adminKey} />
       </section>
     </div>
   );

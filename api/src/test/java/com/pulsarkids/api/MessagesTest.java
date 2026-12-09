@@ -54,6 +54,12 @@ class MessagesTest {
     for (Text text : Text.values()) keys.add(text.getKey());
     for (FeedbackKind kind : FeedbackKind.values()) keys.add(Text.keyOf(kind));
     for (MailText text : MailText.values()) keys.addAll(text.keys());
+    for (com.pulsarkids.api.mail.model.RhythmStage stage : com.pulsarkids.api.mail.model.RhythmStage.values()) {
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
+        keys.add(stage.subjectKey(variant));
+        keys.add(stage.hookKey(variant));
+      }
+    }
     for (DigestSubject subject : DigestSubject.values()) {
       keys.add(subject.textKey());
       keys.add(DigestNarrativeEngine.talkKey(subject));

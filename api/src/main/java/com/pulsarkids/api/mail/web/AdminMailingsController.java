@@ -11,6 +11,7 @@ import com.pulsarkids.api.mail.model.Mailing;
 import com.pulsarkids.api.mail.service.EngagementService;
 import com.pulsarkids.api.mail.service.ProgrammeLetters;
 import com.pulsarkids.api.mail.service.DiscoverLetters;
+import com.pulsarkids.api.mail.service.RhythmLetters;
 import com.pulsarkids.api.mail.model.InfoProgramme;
 import com.pulsarkids.api.mail.service.MailingsService;
 import com.pulsarkids.api.model.ApiError;
@@ -39,6 +40,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   PUT  /api/admin/programmes { enabled }                                         → the same
  *   GET  /api/admin/discover                                        → { enabled, topics }   DISCOVER
  *   PUT  /api/admin/discover { enabled }                                           → the same
+ *   GET  /api/admin/plan-rhythm                                     → { enabled, topics }   PLAN_RHYTHM
+ *   PUT  /api/admin/plan-rhythm { enabled }                                        → the same
  */
 @RestController
 @RequiredArgsConstructor
@@ -47,6 +50,7 @@ public class AdminMailingsController extends ApiController {
   private final EngagementService engagement;
   private final ProgrammeLetters programmes;
   private final DiscoverLetters discover;
+  private final RhythmLetters rhythm;
   private final HttpServletRequest request;
 
   @GetMapping(MailRoutes.ADMIN_MAILINGS)
@@ -136,6 +140,34 @@ public class AdminMailingsController extends ApiController {
     }
     Map<String, Object> out = new java.util.LinkedHashMap<>();
     out.put(Fields.ENABLED, discover.on());
+    out.put(MailFields.TOPICS, topics);
+    return out;
+  }
+
+  @GetMapping(MailRoutes.ADMIN_PLAN_RHYTHM)
+  public ResponseEntity<Object> rhythm() {
+    Requests.requireAdmin(request);
+    return ok(rhythmView());
+  }
+
+  @PutMapping(MailRoutes.ADMIN_PLAN_RHYTHM)
+  public ResponseEntity<Object> switchRhythm(@RequestBody(required = false) JsonNode body) {
+    Requests.requireAdmin(request);
+    JsonNode on = Json.at(body, Fields.ENABLED);
+    if (!on.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
+    rhythm.switchTo(on.booleanValue());
+    return ok(rhythmView());
+  }
+
+  private Map<String, Object> rhythmView() {
+    Integer topics = null;
+    try {
+      topics = rhythm.topics(true, Instant.now()).size();
+    } catch (RuntimeException err) {
+      // Brevo out of reach: the switch still shows, the count does not.
+    }
+    Map<String, Object> out = new java.util.LinkedHashMap<>();
+    out.put(Fields.ENABLED, rhythm.on());
     out.put(MailFields.TOPICS, topics);
     return out;
   }

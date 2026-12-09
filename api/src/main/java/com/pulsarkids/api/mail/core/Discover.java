@@ -22,8 +22,9 @@ import lombok.NoArgsConstructor;
 
 /**
  * The rules of the programme DISCOVER with no Spring, no database and no Brevo in them
- * (docs/specs/features/discover-programme.feature): a letter every `PAUSE` to a family whose children play, about what it
- * has not tried yet, kept apart from every other letter of tips and offers.
+ * (docs/specs/features/discover-programme.feature): a letter every `PAUSE` to a family whose children play, about what
+ * it has not tried yet in the game's settings and the cabinet, kept apart from every other letter of tips and offers.
+ * The topics about galaxies go only on the free plan: a paid family hears about games from PLAN_RHYTHM (`Rhythm`).
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Discover {
@@ -48,14 +49,15 @@ public final class Discover {
    * of DISCOVER; `returnSent` — the topics of RETURN_PROGRAM it got; `inEngagement` — it is in a list of the engagement
    * programme now; `engagementBegan` — when that programme began for it (null — never); `others` — when the other letters
    * of tips, offers, welcome or closed games went (our journal); `tips` — those of them that count towards `PER_WEEK`;
-   * `untried` — the personal topics it has not tried.
+   * `untried` — the personal topics it has not tried; `paid` — it is on a paid plan: no topic about a galaxy, PLAN_RHYTHM
+   * tells it about games.
    */
-  public record Family(boolean wanted, ZoneId zone, Instant lastPlay, Instant discoverAt, Set<String> discoverSent, Set<String> returnSent,
+  public record Family(boolean wanted, boolean paid, ZoneId zone, Instant lastPlay, Instant discoverAt, Set<String> discoverSent, Set<String> returnSent,
       boolean inEngagement, Instant engagementBegan, List<Instant> others, List<Instant> tips, Set<DiscoverTopic> untried) {
     Family after(Instant at) {
       List<Instant> more = new ArrayList<>(tips);
       more.add(at);
-      return new Family(wanted, zone, lastPlay, at, discoverSent, returnSent, inEngagement, engagementBegan, others, more, untried);
+      return new Family(wanted, paid, zone, lastPlay, at, discoverSent, returnSent, inEngagement, engagementBegan, others, more, untried);
     }
   }
 
@@ -138,6 +140,7 @@ public final class Discover {
     for (String topic : new LinkedHashSet<>(pool)) {
       if (family.discoverSent().contains(topic) || family.returnSent().contains(topic)) continue;
       DiscoverTopic known = DiscoverTopic.of(topic);
+      if (known != null && known.getGalaxy() != null && family.paid()) continue;
       if (known == null) general.add(topic);
       else if (family.untried().contains(known) && (known.getReturnTwin() == null || !family.returnSent().contains(known.getReturnTwin()))) personal.add(topic);
     }
