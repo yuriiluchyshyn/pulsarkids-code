@@ -48,7 +48,7 @@ description: Як додати в Pulsar Kids нову мову (зараз uk, 
 ## 4. API (`api/`)
 
 - Константа в `model/Lang.java` (код, голос Google, локалі). Більше ніде немає списку, який треба доповнювати.
-- `src/main/resources/messages_xx.properties`: усі ключі з `messages.properties`, разом із `mail.*`. Тест `MessagesTest` знаходить пропуски.
+- `src/main/resources/messages/<bundle>_xx.properties` для кожного файла в `messages/` (`errors`, `texts`, `mail`, `mail-digest`, `mail-engagement`, `mail-rhythm` — список у `spring.messages.basename`): усі ключі англійського `<bundle>.properties`. Тест `MessagesTest` знаходить пропуски й зайві ключі.
 - `common/i18n/Plural.java`: правило множини мови (`case XX ->`).
 - `core/speech/Tts.java` / `Lang`: хмарний голос.
 - `facts.tsv`, `talk.tsv`: колонка мови.

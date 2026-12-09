@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 /**
  * The texts the API writes itself — in a forwarded letter, an answer to its
  * sender, the sample a voice key is tried with. Their words are in
- * `messages_<lang>.properties` under `key`; see `Messages`.
+ * `messages/<bundle>_<lang>.properties` under `key`; see `Messages`.
  */
 @Getter
 @RequiredArgsConstructor

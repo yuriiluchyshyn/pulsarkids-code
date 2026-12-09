@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 /**
  * Every refusal the API can answer with: `{ error: <code>, message: <text> }`
  * and the HTTP status. The code is what the clients branch on and never
- * changes; the text is for a person and comes from `messages_<lang>.properties`
+ * changes; the text is for a person and comes from `messages/errors_<lang>.properties`
  * under `error.<CONSTANT>`, in the language the client asked for (see `Messages`).
  * A new refusal is a new constant here and a line in each of those files —
  * `MessagesTest` fails when a language lacks one.

@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Which form of a word a number takes: «1 гра, 3 гри, 5 ігор», «1 gra, 3 gry, 5 gier», «1 game, 3 games». A text with a
- * number keeps one key per form in `messages_<lang>.properties` — `<key>.one`, `<key>.few`, `<key>.many` (English uses
+ * number keeps one key per form in `messages/<bundle>_<lang>.properties` — `<key>.one`, `<key>.few`, `<key>.many` (English uses
  * `one` and `many`, and keeps `few` the same as `many`).
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

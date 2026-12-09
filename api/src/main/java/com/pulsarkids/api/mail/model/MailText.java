@@ -6,7 +6,7 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-/** The words of the mail module's letters, kept in `messages_<lang>.properties` under `key` (read through `Messages`). */
+/** The words of the mail module's letters, kept in `messages/mail*_<lang>.properties` under `key` (read through `Messages`). */
 @Getter
 @AllArgsConstructor
 public enum MailText {

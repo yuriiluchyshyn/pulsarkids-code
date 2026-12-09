@@ -112,7 +112,7 @@ Other technical docs: `docs/architecture/README.md`.
 - **UI rules the owner corrected on screenshots**: skill `pulsar-ui-rules` — read before adding a field, tray or window. Card rows always via `components/templates/CardRows.tsx`.
 - **Motion and overlays**: `docs/architecture/game-code-implementation/browser-support.md` — `transform`/`opacity` only, no `backdrop-filter`, `:hover` only in `@media (hover: hover)`, `data-perf='lite'` for weak devices.
 - Dots for counting are always tap-to-count (`components/templates/CountDots.tsx`).
-- Backend: Spring Boot + Spring Data/Hibernate, Lombok, enums (`Lang`, `Currency`…), no string literals, texts in `messages_*.properties` (`code-guide/api.md`).
+- Backend: Spring Boot + Spring Data/Hibernate, Lombok, enums (`Lang`, `Currency`…), no string literals, texts in `api/src/main/resources/messages/<bundle>_*.properties`, layers → domains, cross-cutting concerns as aspects (`code-guide/api.md`).
 - **Comments say what the code does and why, never who asked and when**: no «(the owner, 2026-11-26: «…»)» — that history is in git and `docs/`. Keep comments short.
 - Audio is synthesised (`core/audio/AudioEngine.ts`), speech via Web Speech API, gated per channel.
 

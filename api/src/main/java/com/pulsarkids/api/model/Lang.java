@@ -7,7 +7,7 @@ import lombok.Getter;
 
 /**
  * The languages the product speaks. A new language is a new constant here —
- * with its cloud voice — plus its `messages_<code>.properties`; the game has
+ * with its cloud voice — plus its `messages/<bundle>_<code>.properties` in every bundle; the game has
  * its own list (`game/src/core/language`), and the two must name the same codes.
  */
 @Getter

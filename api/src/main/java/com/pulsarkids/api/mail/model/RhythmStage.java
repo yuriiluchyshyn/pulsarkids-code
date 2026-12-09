@@ -20,7 +20,7 @@ public enum RhythmStage implements Wire {
   REGULAR(0),
   RENEWAL(0);
 
-  /** How many wordings of the subject's start and the first line each stage has in `messages_<lang>.properties`. */
+  /** How many wordings of the subject's start and the first line each stage has in `messages/mail-rhythm_<lang>.properties`. */
   public static final int VARIANTS = 3;
   private static final String SUBJECT = "mail.rhythm.subject.";
   private static final String HOOK = "mail.rhythm.hook.";
