@@ -15,7 +15,7 @@ import {
 import { api, ApiError } from '@/core/account/api/client';
 import { saveState } from '@/core/account/sync/saveState';
 import { useSyncControl } from '@/core/account/sync/syncControl';
-import { computeAge } from '@/core/utils/age';
+import { birthYears, computeAge, monthNames } from '@/core/utils/age';
 import { subSteps, pathKey } from '@/core/child/progress/path';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { titleFor } from '@/core/game/kernel/types';
@@ -75,15 +75,6 @@ function settingsJson({ children, parentLang, parentCountry }: Pick<PersistableS
 }
 
 const GENDER_OPTIONS: { id: Gender }[] = [{ id: 'girl' }, { id: 'boy' }];
-
-/** «Січень» … «Грудень» — the months as the language itself names them. */
-function monthNames(lang: LangCode): string[] {
-  const format = new Intl.DateTimeFormat(lang, { month: 'long' });
-  return Array.from({ length: 12 }, (_, i) => {
-    const name = format.format(new Date(2021, i, 1));
-    return name.charAt(0).toLocaleUpperCase(lang) + name.slice(1);
-  });
-}
 
 const SPEED_OPTIONS: readonly CompanionSpeed[] = ['off', 'verySlow', 'slow', 'medium', 'fast'];
 
@@ -393,8 +384,7 @@ export function ParentDashboard() {
 
   const sampleGoal: Milestone = { id: 'sample-1', amount: 50, reward: t('parent.goals.sample1') };
 
-  const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 12 }, (_, i) => currentYear - 3 - i); // ages ~3–14
+  const years = birthYears();
   const age = computeAge(profile.birthYear, profile.birthMonth);
 
   // The cabinet's own language: in the account's settings window.

@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `8e853dc06ff6` · Оновлено: 2026-12-09 11:09 UTC.
+- Версія вмісту: `8888893bbbd8` · Оновлено: 2026-12-09 16:51 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -1552,7 +1552,7 @@
 ### Оплата підписки (Stripe, тестовий режим)
 
 Область: parents
-Код: `game/src/components/paywall/CheckoutStep.tsx`, `game/src/pages/parent/SubscriptionPage.tsx`, `api/…/web/CheckoutController.java`, `api/…/web/StripeWebhookController.java`, `api/…/service/{SubscriptionService,ConsentService,BillingNoticeService,InvoiceService}.java`, `api/…/mail/service/BillingLetterSender.java`
+Код: `game/src/components/paywall/CheckoutStep.tsx`, `game/src/pages/parent/SubscriptionPage.tsx`, `api/…/web/CheckoutController.java`, `api/…/web/StripeWebhookController.java`, `api/…/service/billing/subscription/`, `api/…/service/billing/consent/ConsentService.java`, `api/…/mail/service/BillingLetterSender.java`
 Опис: `docs/architecture/api-code-implementation/billing.md`
 
 Перевіряються в режимі 🧪 Тестовий (адмінка → «Налаштування» → «💳 Білінг»). Тестові картки: `4242 4242 4242 4242` (успіх), `4000 0025 0000 3155` (3-D Secure), `4000 0000 0000 9995` (відмова), `4000 0000 0000 0341` (додається, але кожне списання відхиляється — для невдалого поновлення). Для подій «майбутнього» (кінець тріалу, поновлення) — Stripe Dashboard → Billing → Subscriptions → підписка → **Test clock** або `stripe trigger`.
@@ -2148,7 +2148,9 @@
 - **Кроки:**
   1. Натиснути кнопку праворуч від заголовка «Діти».
 - **Очікування:**
-  - Відкривається форма: ім’я, нік, PIN (4 цифри, обов’язковий), стать. «Створити профіль» неактивна, доки немає імені, вільного ніку і всіх 4 цифр PIN; 1–3 цифри — «✋ PIN має бути з 4 цифр.»
+  - Відкривається форма: ім’я, нік, PIN (4 цифри, обов’язковий), країна (наперед — «Країна родини» акаунта; якщо її немає — порожньо, «Оберіть країну»), дата народження (місяць і рік, обидва списки спершу порожні: «Місяць», «Рік») і стать (жодну не обрано). «Створити профіль» неактивна, доки немає імені, вільного ніку, всіх 4 цифр PIN, країни, місяця, року і статі; 1–3 цифри — «✋ PIN має бути з 4 цифр.» «?» біля «Країна»: «Країна, де ви живете. Це допоможе адаптувати гру під дитину.»; біля «Дата народження»: «Дата народження і стать. Це допоможе адаптувати гру під дитину.»
+  - Обрана країна стає «Країною родини» акаунта (видно в «⚙️ Налаштування акаунта»); якщо профіль не створився — країна лишається попередня.
+  - Створена дитина має саме обрані місяць, рік і стать (картка профілю в кабінеті показує той самий вік).
 - **Автоматизація:** немає
 
 #### TC-CABINET-004 — одна картка налаштувань обраної дитини з кнопкою гри
@@ -2554,7 +2556,7 @@
 ### Інформаційні програми START_PROGRAM і RETURN_PROGRAM
 
 Область: parents
-Код: `api/…/mail/core/Programmes.java`, `mail/model/InfoProgramme.java`, `mail/service/ProgrammeLetters.java`, `asyncjobs/MailJobs.programmes`, `game/src/pages/admin/ProgrammesSwitch.tsx`, `scripts/programme-templates.mjs`, `pulsar-kids-mail-templates/programmes/`
+Код: `api/…/mail/core/Programmes.java`, `mail/model/programmes/InfoProgramme.java`, `mail/service/programmes/ProgrammeLetters.java`, `asyncjobs/MailJobs.programmes`, `game/src/pages/admin/ProgrammesSwitch.tsx`, `scripts/programme-templates.mjs`, `pulsar-kids-mail-templates/programmes/`
 Опис: `docs/architecture/emails.md` («Інформаційні програми»), `docs/specs/features/info-programmes.feature` (сценарії `@api` виконуються самі)
 
 #### TC-PROG-001 — вимикач в адмінці
@@ -3200,7 +3202,7 @@
 ### Промокоди й партнерські посилання
 
 Область: parents
-Код: `api/…/promo/web/PromoController.java`, `api/…/service/SubscriptionService.java` (`signedIn`, `takeCode`, `codeView`, `freeSubscription`), `game/src/core/app/promo.ts`, `game/src/pages/auth/PromoBanner.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`
+Код: `api/…/promo/web/PromoController.java`, `api/…/service/billing/subscription/` (`signedIn`, `takeCode`, `codeView`, `freeSubscription`), `game/src/core/app/promo.ts`, `game/src/pages/auth/PromoBanner.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`
 Опис: `docs/architecture/promo-codes.md`, `docs/architecture/api-code-implementation/billing.md`
 
 Промокод партнера — промокод Stripe. Кейси проходять на пісочниці Stripe (🧪 тестовий режим).
@@ -4500,7 +4502,7 @@
 ### Демо за email: вікно на сайті, гра одразу, підтвердження перед оплатою
 
 Область: site, parents, api
-Код: `website/src/scripts/demo.ts`, `website/{index,games}.html` (`dialog[data-demo]`), `game/src/core/account/auth/useAuthStore.ts` (`adoptDemoHandoff`), `game/src/core/app/demoArrival.ts`, `game/src/components/paywall/CheckoutStep.tsx`, `game/src/pages/auth/Auth0Login.tsx` (`login_hint`), `api/…/service/DemoService.java`, `api/…/web/DemoController.java`, `api/…/mail/service/DemoLetter.java`
+Код: `website/src/scripts/demo.ts`, `website/{index,games}.html` (`dialog[data-demo]`), `game/src/core/account/auth/useAuthStore.ts` (`adoptDemoHandoff`), `game/src/core/app/demoArrival.ts`, `game/src/components/paywall/CheckoutStep.tsx`, `game/src/pages/auth/Auth0Login.tsx` (`login_hint`), `api/…/service/DemoService.java`, `api/…/web/DemoController.java`, `api/…/mail/service/letters/DemoLetter.java`
 Опис: `docs/architecture/demo-access.md`
 Специфікація: `docs/specs/features/email-demo-access.feature` (`@api` — Cucumber, `DemoSteps`)
 

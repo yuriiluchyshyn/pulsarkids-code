@@ -65,4 +65,4 @@ pulsar-kids-mail-templates/email-templates/mocks/*.json ──(у збірці �
 - Адмінка лише показує: правити шаблон — у `pulsar-kids-mail-templates/email-templates/` і переносити `deploy.sh prod templates`, правки в дашборді Resend наступне перенесення перезапише.
 - Картинки в листі (`https://pulsarkids.com/brand/mail/…`) видно в перегляді лише після деплою сайту з ними.
 
-Код: `api/…/core/MailTemplates.java`, `api/…/mail/service/MailTemplatesService.java`, `api/…/mail/web/AdminMailTemplatesController.java`, `game/src/pages/admin/{MailTemplatesPage,MailTemplatePreview}.tsx`, `mailPreview.ts`, `mailMocks.ts`. Специфікація — `docs/specs/features/admin-mail-templates.feature`. Тест-кейси — `docs/test-cases/parents/engagement-letters.md` (TC-ENG-007).
+Код: `api/…/core/MailTemplates.java`, `api/…/mail/service/brevo/MailTemplatesService.java`, `api/…/mail/web/admin/AdminMailTemplatesController.java`, `game/src/pages/admin/{MailTemplatesPage,MailTemplatePreview}.tsx`, `mailPreview.ts`, `mailMocks.ts`. Специфікація — `docs/specs/features/admin-mail-templates.feature`. Тест-кейси — `docs/test-cases/parents/engagement-letters.md` (TC-ENG-007).

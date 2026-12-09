@@ -18,13 +18,18 @@ const TYPING_MS = 700;
  * The drop-down of the grown-ups' pages, in our own look. The focus stays on the button: arrows, Home, End and typed
  * letters move along the list, Enter chooses, Escape closes the list alone (not the window it is in).
  */
-export function Select<T extends string | number>({ value, options, label, onChange, className }: {
-  value: T;
+export function Select<T extends string | number>({ value, options, label, onChange, className, placeholder, invalid }: {
+  /** Null — nothing is chosen yet: the button shows `placeholder`. */
+  value: T | null;
   options: readonly SelectOption<T>[];
   /** What is chosen, for a screen reader. */
   label: string;
   onChange: (value: T) => void;
   className?: string;
+  /** What the button says while nothing is chosen. */
+  placeholder?: string;
+  /** A required choice still missing (`aria-invalid`). */
+  invalid?: boolean;
 }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -118,11 +123,12 @@ export function Select<T extends string | number>({ value, options, label, onCha
         aria-controls={id}
         aria-label={label}
         aria-activedescendant={open ? `${id}-${active}` : undefined}
+        aria-invalid={invalid || undefined}
         className={cn(styles.button, open && styles.open, className)}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKey}
       >
-        <span className={styles.value}>{options[chosen]?.label ?? ''}</span>
+        <span className={cn(styles.value, chosen < 0 && styles.placeholder)}>{options[chosen]?.label ?? placeholder ?? ''}</span>
         <svg className={styles.arrow} viewBox="0 0 24 24" width="18" height="18" aria-hidden>
           <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

@@ -176,13 +176,14 @@
     },
     "wizard": {
       "title": "Let's create your child's profile",
-      "text": "To let your child play, create a profile for them: a name, a nickname to sign in with and, if you like, a PIN. It takes a minute.",
+      "text": "To let your child play, create a profile for them. It takes a minute.",
       "step1": "Your child's name — the game will call them by it.",
       "step2": "A nickname — your child signs in to the game with it.",
       "step3": "A PIN — 4 digits, so nobody else gets in.",
+      "step4": "The country you live in. This helps us adapt the game to your child.",
+      "step5": "Date of birth and gender. This helps us adapt the game to your child.",
       "create": "Create",
-      "skip": "Skip",
-      "never": "Don't show this again"
+      "skip": "Skip"
     },
     "logoutAll": {
       "button": "Sign out on all devices",
@@ -228,7 +229,13 @@
     "createFailed": "The profile was not created. Check your connection and try again.",
     "removeTitle": "Remove the child?",
     "removeHint": "All the progress of this profile will be lost. This cannot be undone.",
-    "removeYes": "Yes, remove"
+    "removeYes": "Yes, remove",
+    "birthInfo": "Date of birth and gender. This helps us adapt the game to your child.",
+    "pickMonth": "Month",
+    "pickYear": "Year",
+    "country": "Country",
+    "pickCountry": "Choose a country",
+    "countryInfo": "The country you live in. This helps us adapt the game to your child."
   },
   "mail": {
     "notice": {

@@ -11,7 +11,7 @@
 
 | Купон | Нагорода (`reward`) | Що отримує родина |
 |---|---|---|
-| `FREE_100_FOREVER` (−100 % назавжди) | `lifetime_free` | Family безкоштовно назавжди одразу при вході: підписка в Stripe на 0, без картки й пейволу (`SubscriptionService.freeSubscription`) |
+| `FREE_100_FOREVER` (−100 % назавжди) | `lifetime_free` | Family безкоштовно назавжди одразу при вході: підписка в Stripe на 0, без картки й пейволу (`StripeSubscriptions.freeSubscription`) |
 | −100 % на якийсь час | `zero_price_checkout` | оплата через форму з карткою, до сплати 0, поки діє знижка |
 | будь-яка знижка + metadata `trial_days` | `extended_trial` | довший тріал замість тріалу плану |
 | інша знижка | `percent_discount` | знижка в оплаті |
@@ -30,7 +30,7 @@
 
 ## Особисті коди з листів залучення
 
-`PK-XXXXXX`, два на родину: −30 % на перший рік і −40 % на перший місяць Сімейного (дні 7 і 14). Роблять їх листи, сам сервер (`service/billing/EngagementPerksService`) на тій стороні Stripe, якою йде оплата, і в live теж — виняток із правила «лише через `stripe-promote`» (власник, 2026-11-30). Купони `ENGAGEMENT_YEAR_30` (`once`) і `ENGAGEMENT_MONTH_40` (`repeating`, 1 міс.) переносяться звичайним шляхом; `ENGAGEMENT_YEAR_20` більше не береться. У коді: `customer` — лише ця родина, `max_redemptions = 1`, `expires_at` — кінець десятого дня, metadata `engagement_period = year | month`. Мітки `app` немає навмисно: `stripe-promote.mjs` такі коди не переносить.
+`PK-XXXXXX`, два на родину: −30 % на перший рік і −40 % на перший місяць Сімейного (дні 7 і 14). Роблять їх листи, сам сервер (`service/billing/perks/EngagementPerksService`) на тій стороні Stripe, якою йде оплата, і в live теж — виняток із правила «лише через `stripe-promote`» (власник, 2026-11-30). Купони `ENGAGEMENT_YEAR_30` (`once`) і `ENGAGEMENT_MONTH_40` (`repeating`, 1 міс.) переносяться звичайним шляхом; `ENGAGEMENT_YEAR_20` більше не береться. У коді: `customer` — лише ця родина, `max_redemptions = 1`, `expires_at` — кінець десятого дня, metadata `engagement_period = year | month`. Мітки `app` немає навмисно: `stripe-promote.mjs` такі коди не переносить.
 
 - Кнопка листа: `/parent-login?plan=family&period=year|month&offer=PK-…` (механізм `?offer=`), код уже застосовано.
 - «Маєте промокод?» на екрані оплати (`CheckoutStep`): `POST /api/billing/promo { code, period }`; код починає нову сесію оплати. Відмови: `promo_not_found`, `promo_expired`, `promo_other_account`, `promo_campaign`, `promo_year_only`, `promo_month_only` — ті самі перевірки сервер робить і в `POST /api/billing/checkout`.

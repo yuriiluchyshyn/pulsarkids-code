@@ -102,4 +102,4 @@
 
 Свідома зміна обличчя (нова адреса, новий текст): `mvn test-compile surefire:test@contract -Dsnapshot.update=true` у `api/`, переглянути diff файлів у git і закомітити разом із кодом. Diff, якого ти не чекав, — це помилка, а не привід оновити знімок.
 
-JaCoCo пише звіт після `mvn test`: `api/target/site/jacoco/index.html` (без порогу). На 2026-12-09: рядки 70 %, гілки 55 %; найслабше — `service/billing/SubscriptionService` (17 %), листи `ProgrammeLetters`, `RhythmLetters`, `DiscoverLetters` (< 10 %). Великий рефакторинг такого класу — лише після тестів на нього.
+JaCoCo пише звіт після `mvn test`: `api/target/site/jacoco/index.html` (без порогу). На 2026-12-09: рядки 70 %, гілки 55 %; найслабше — `service/billing/subscription/` (17 %), листи `ProgrammeLetters`, `RhythmLetters`, `DiscoverLetters` (< 10 %). Великий рефакторинг такого класу — лише після тестів на нього.

@@ -22,6 +22,9 @@ import styles from './Parent.module.css';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
 import { blocking } from '@/core/app/busy';
+import { Select } from '@/components/ui/Select';
+import { birthYears, monthNames } from '@/core/utils/age';
+import { COUNTRY_CODES, countryLabel, countryName } from '@/core/app/countries';
 
 const NICKNAME_RE = /^[a-z0-9_]{3,12}$/;
 
@@ -33,14 +36,22 @@ interface NewChild {
   name: string;
   nickname: string;
   pin: string;
-  gender: Gender;
+  /** Required, with nothing chosen at first: a guessed age or gender would pass for the parent's answer. */
+  gender: Gender | null;
+  birthMonth: number | null;
+  birthYear: number | null;
+  /** The family's country (`parentCountry`): the one the account already has, the parent may change it. */
+  country: string | null;
 }
 
 const BLANK: NewChild = {
   name: '',
   nickname: '',
   pin: '',
-  gender: 'girl',
+  gender: null,
+  birthMonth: null,
+  birthYear: null,
+  country: null,
 };
 
 /**
@@ -90,7 +101,7 @@ export function ChildManager({
   /** The form of a new child. */
   const startAdd = () => {
     setCreateError(null);
-    setDraft(BLANK);
+    setDraft({ ...BLANK, country: useGameStore.getState().parentCountry ?? null });
     setNickStatus('idle');
     setAdding(true);
   };
@@ -151,7 +162,11 @@ export function ChildManager({
     draft.name.trim().length > 0 &&
     NICKNAME_RE.test(draft.nickname.trim().toLowerCase()) &&
     (nickStatus === 'available' || nickStatus === 'error') &&
-    pinValid;
+    pinValid &&
+    draft.birthMonth !== null &&
+    draft.birthYear !== null &&
+    draft.gender !== null &&
+    draft.country !== null;
 
   /**
    * «Створити профіль» makes the profile for real: it is sent to the server at once (the cabinet's
@@ -159,8 +174,11 @@ export function ChildManager({
    * the plan, no connection — the profile is taken back and the window says why.
    */
   const save = async () => {
-    if (!canSave || creating) return;
+    if (!canSave || creating || draft.gender === null || draft.birthMonth === null || draft.birthYear === null || draft.country === null) return;
     const before = useGameStore.getState().activeChildId;
+    const countryBefore = useGameStore.getState().parentCountry ?? null;
+    // The family's country goes to the server with the new child, in the same save.
+    useGameStore.getState().setParentCountry(draft.country);
     const id = addChild({
       lang,
       profile: {
@@ -168,6 +186,8 @@ export function ChildManager({
         nickname: draft.nickname,
         pin: draft.pin,
         gender: draft.gender,
+        birthMonth: draft.birthMonth,
+        birthYear: draft.birthYear,
       },
     });
     // Goals are the plan's perk: a new child on the free plan starts with none (the server keeps none for it either).
@@ -175,6 +195,7 @@ export function ChildManager({
     if (!token || !id) {
       setCreateError(t('cm.createFailed'));
       if (id) removeChild(id);
+      useGameStore.getState().setParentCountry(countryBefore);
       return;
     }
     setCreating(true);
@@ -187,6 +208,7 @@ export function ChildManager({
       setAdding(false);
     } catch (err) {
       removeChild(id);
+      useGameStore.getState().setParentCountry(countryBefore);
       if (before && useGameStore.getState().children.some((c) => c.id === before)) setActiveChild(before);
       setCreateError((err instanceof ApiError && err.text) || t('cm.createFailed'));
     } finally {
@@ -326,6 +348,43 @@ export function ChildManager({
             <p className={styles.nickStatus}>
               {pinShort ? t('cm.pinBad') : t('cm.pinOk')}
             </p>
+          </div>
+
+          <div>
+            <div className={styles.fieldLabel}>
+              <TitleWithInfo info={t('cm.countryInfo')}>{t('cm.country')}</TitleWithInfo>
+            </div>
+            <Select
+              value={draft.country}
+              placeholder={t('cm.pickCountry')}
+              label={t('cm.country')}
+              onChange={(country) => setDraft((d) => ({ ...d, country }))}
+              options={[...COUNTRY_CODES]
+                .sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang))
+                .map((code) => ({ value: code as string, label: countryLabel(code, lang) }))}
+            />
+          </div>
+
+          <div>
+            <div className={styles.fieldLabel}>
+              <TitleWithInfo info={t('cm.birthInfo')}>{t('parent.profile.birth')}</TitleWithInfo>
+            </div>
+            <div className={styles.inline}>
+              <Select
+                value={draft.birthMonth}
+                placeholder={t('cm.pickMonth')}
+                label={t('parent.profile.birthMonth')}
+                onChange={(birthMonth) => setDraft((d) => ({ ...d, birthMonth }))}
+                options={monthNames(lang).map((name, i) => ({ value: i + 1, label: name }))}
+              />
+              <Select
+                value={draft.birthYear}
+                placeholder={t('cm.pickYear')}
+                label={t('parent.profile.birthYear')}
+                onChange={(birthYear) => setDraft((d) => ({ ...d, birthYear }))}
+                options={birthYears().map((y) => ({ value: y, label: String(y) }))}
+              />
+            </div>
           </div>
 
           <div>

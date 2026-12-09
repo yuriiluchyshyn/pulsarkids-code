@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { ChildIcon } from '@/components/ui/ChildIcon';
-import { api } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan, usePlanOfferDue } from '@/core/account/billing/usePlan';
 import { useGameStore } from '@/core/child/store/useGameStore';
@@ -30,8 +29,8 @@ function skip(since: number | null): void {
 /**
  * The first child's wizard (`docs/specs/features/first-child-wizard.feature`): a parent
  * signed in to an account with no child gets a window that tells how to make a profile — «Створити» opens the
- * form of `ChildManager` (`onCreate`), «Пропустити» puts it away until the next sign-in, and with «Більше не
- * показувати» ticked never again (`childWizardOff`, kept with the account on the server).
+ * form of `ChildManager` (`onCreate`), «Пропустити» puts it away until the next sign-in. It comes back at every
+ * sign-in while the account has no child: there is no «never again» (an old `childWizardOff` is not read).
  *
  * Nothing opens by itself on the first sign-in: the wizard comes from the second one
  * on, after the window of plans where that opens by itself (`PaywallGate`, `planOffer.ts`).
@@ -42,14 +41,11 @@ export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {
   const childId = useAuthStore((s) => s.childId);
   const since = useAuthStore((s) => s.since);
   const children = useGameStore((s) => s.children.length);
-  const off = useGameStore((s) => s.childWizardOff === true);
   const logins = useGameStore((s) => s.logins ?? 0);
-  const setOff = useGameStore((s) => s.setChildWizardOff);
   const plan = usePlan((s) => s.state);
   const paywall = usePlan((s) => s.paywall);
   // The window of plans comes first, the wizard once it is closed.
   const offer = usePlanOfferDue();
-  const [never, setNever] = useState(false);
   const [gone, setGone] = useState(() => skippedFor() === String(since));
 
   // A new sign-in on the same page is a new chance.
@@ -57,15 +53,11 @@ export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {
 
   const planReady = plan !== null;
   // From the second sign-in on: the first is left to the parent.
-  const open = Boolean(token) && !childId && logins >= 2 && children === 0 && !off && !gone && planReady && paywall === null && !offer;
+  const open = Boolean(token) && !childId && logins >= 2 && children === 0 && !gone && planReady && paywall === null && !offer;
 
   const close = () => {
     skip(since);
     setGone(true);
-    if (never && token) {
-      setOff(true);
-      void api.savePrefs(token, { childWizardOff: true }).catch(() => undefined);
-    }
   };
 
   return (
@@ -76,11 +68,9 @@ export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {
           <li>{t('parent.wizard.step1')}</li>
           <li>{t('parent.wizard.step2')}</li>
           <li>{t('parent.wizard.step3')}</li>
+          <li>{t('parent.wizard.step4')}</li>
+          <li>{t('parent.wizard.step5')}</li>
         </ol>
-        <label className={styles.never}>
-          <input type="checkbox" checked={never} onChange={(e) => setNever(e.target.checked)} />
-          {t('parent.wizard.never')}
-        </label>
         <div className={styles.actions}>
           <Button
             block

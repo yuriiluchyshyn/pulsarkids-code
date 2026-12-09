@@ -8,7 +8,7 @@
 - Сторонні скіли (встановлені `npx skills`, у `.agents/skills/`) сюди не входять: вони не наші.
 - Щоб змінити скіл, опишіть зміну в документі й покладіть його в `Pulsar Kids/inbox_NotebookLM` на Диску.
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `790f6f065c6b` · Оновлено: 2026-12-08 15:18 UTC.
+- Версія вмісту: `c046c60bb642` · Оновлено: 2026-12-09 14:43 UTC.
 
 
 ## 🧭 Мапа навігації
@@ -47,7 +47,7 @@
 - `pulsar-kids/.claude/skills/game-task-pack/references/mechanics.md` — **6. Механіки (дошки), що вже є в грі**: Малюнки геометрії (плоскі фігури з позначками, кути, сітки, об’ємні тіла, розгортки, будиночки з кубиків) — GeoArt (Card.geo, stimulus.geo, сцена…
 - `pulsar-kids/.claude/skills/game-task-pack/references/task-rules.md` — **3. Правила завдання**: Опис гри на картці (blurb) — одне коротке мотиваційне речення про те, що це за гра (власник, 2026-11-21):
 - `pulsar-kids/.claude/skills/inbox-processor/SKILL.md` — **inbox-processor**: Як Pulsar Kids (WonderKids) опрацьовує нові документи — docs/inbox → розкласти кожен документ на ігрові й технічні частини (карта розкладання) →…
-- `pulsar-kids/.claude/skills/mail-templates/SKILL.md` — **mail-templates**: Як у Pulsar Kids створити чи змінити шаблон листа в Brevo (раніше Resend) — HTML трьома мовами в стилі сайту, змінні, тексти в messages.properties,…
+- `pulsar-kids/.claude/skills/mail-templates/SKILL.md` — **mail-templates**: Як у Pulsar Kids створити чи змінити шаблон листа в Brevo (раніше Resend) — HTML трьома мовами в стилі сайту, змінні, тексти в…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/SKILL.md` — **pulsar-ui-rules**: Правила інтерфейсу Pulsar Kids, які власник уже раз виправляв на скриншотах — пояснення поля під «?» біля назви (не сірим текстом під нею), ряди…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/billing-ui.md` — **4ґ. План, оплата, підписка (власник, 2026-11-24, 2026-11-25)**: Картка плану: намальований значок (PlanBadge), назва й стан на одному рядку, під назвою — усі повідомлення про план (тріал, неоплачене поновлення,…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/waiting.md` — **5а. Очікування бекенду: лоадер завжди, але двох видів (власник, 2026-11-25)**: Будь-яка кнопка, після якої людина чекає відповіді сервера, показує, що йде робота, і не дає натиснути щось іще. Не вирішуй це в кожному компоненті…
@@ -404,11 +404,11 @@ description: Як додати в Pulsar Kids нову мову (зараз uk, 
 #### 4. API (`api/`)
 
 - Константа в `model/Lang.java` (код, голос Google, локалі). Більше ніде немає списку, який треба доповнювати.
-- `src/main/resources/messages_xx.properties`: усі ключі з `messages.properties`, разом із `mail.*`. Тест `MessagesTest` знаходить пропуски.
+- `src/main/resources/messages/<bundle>_xx.properties` для кожного файла в `messages/` (`errors`, `texts`, `mail`, `mail-digest`, `mail-engagement`, `mail-rhythm` — список у `spring.messages.basename`): усі ключі англійського `<bundle>.properties`. Тест `MessagesTest` знаходить пропуски й зайві ключі.
 - `common/i18n/Plural.java`: правило множини мови (`case XX ->`).
 - `core/speech/Tts.java` / `Lang`: хмарний голос.
 - `facts.tsv`, `talk.tsv`: колонка мови.
-- Портал оплати Stripe: `SubscriptionService.portal…`, `.setLocale(...)` біля рядка `Locale.PL`. Додай гілку, бо інакше буде англійська.
+- Портал оплати Stripe: `PaymentDetailsService.portal…`, `.setLocale(...)` біля рядка `Locale.PL`. Додай гілку, бо інакше буде англійська.
 - Країна → мова: `common/geo/GeoIp` + `offeredLang` (гра) і `Lang.of(locale)`.
 - `ApiTest` і всі `*.feature`, які перелічують мови.
 
@@ -507,7 +507,7 @@ description: Як у Pulsar Kids пишуться архітектурні до�
 - **База даних — жодної зміни без дозволу власника (власник, 2026-11-27, жорстке правило).** Ні даних (INSERT/UPDATE/DELETE, «поправити рядок руками», відновити дамп), ні схеми (новий стовпець у `schema.sql`, нова таблиця, зміна сутності, що міняє схему) — ні в проді, ні в dev, ні в Postgres/Mongo SMM-порталу — доки власник не сказав «так» саме на цю зміну. Схему в коді можна підготувати, але в підсумку окремо написати «зміна схеми: …, потрібен дозвіл до деплою»; `mvn test` чи `scripts/dev.sh`, що застосують її до бази, запускаються лише після дозволу. Читати (SELECT) можна. На рівні доступу це тримає хук `../.claude/hooks/db-write-guard.sh`: команда з psql/mongosh і записом спершу питає власника.
 - **Бюджет і простота.** Один EC2 t4g.small (2 GB на два JVM і Postgres), без нових платних сервісів без окремого рішення власника. Кожна нова залежність — з причиною.
 - **Регіон** — лише `eu-north-1` (SCP акаунта).
-- **Бекенд** — Spring Boot + Spring Data/Hibernate, Lombok, enum'и замість рядків, тексти в `messages_*.properties` (`CLAUDE.md`). Smithy і jOOQ відкладено (`docs/future/architecture/rfc-001-deferred.md`) — не пропонуй їх без нового запиту.
+- **Бекенд** — Spring Boot + Spring Data/Hibernate, Lombok, enum'и замість рядків, тексти в `messages/<тема>_*.properties` (`CLAUDE.md`). Smithy і jOOQ відкладено (`docs/future/architecture/rfc-001-deferred.md`) — не пропонуй їх без нового запиту.
 - **Фронтенд** — без Tailwind/shadcn; гра — CSS-модулі й власний дизайн (`browser-support.md`).
 - **Діти й батьки.** Три мови (uk/en/pl) для всього, що вони бачать; правила вмісту (`CLAUDE.md` → «Content rules»): без програшу, без тиску, без азарту.
 - **Перевірка.** Якщо рішення змінює поведінку — до коду пишеться `.feature` (`docs/specs/README.md`); правило форми коду — у `ArchitectureTest`.
@@ -517,7 +517,7 @@ description: Як у Pulsar Kids пишуться архітектурні до�
 
 З 2026-12-07 усю пошту шле Brevo, Resend вимкнено. Повний опис — `docs/architecture/emails.md`, «З 2026-12-07 усю пошту шле Brevo». **Джерело — `pulsar-kids-mail-templates/email-templates/`** (`templates.json` — назва, теми, змінні; `<мова>/<назва>.html` — джерела; `brevo/` — автогенерована, кожен лист рівно таким, яким іде в Brevo), у Brevo — копія, за якою йдуть листи: **один шаблон на лист, три мови всередині**, назва — назва листа (`mail/model/MailTemplate`). Лист сервера (`withdrawal`, `locked-games`, `inactive`, `notice`) обирає мову за `params.LANG`, змінні `{{ params.X | safe }}`; лист сценарію Brevo (`demo-started`, `digest`, `plan-welcome`, `engagement-day-<день>`) читає все з контакту (`DEMO_X`, `WEEK_X`, `PLAN_X`, `E<день>_X`) і мову з `MAIL_LANG`; день залучення тримає ще листи «грали» і «ще не грали» (за `PLAYED`). Сценарії (ланцюжок «Залучення · день 0/1/3/7/14» — етап родини в полі контакту `ENGAGEMENT_LETTER_STATUS`; «Лист демо», «Звіт тижня», «Новий план») будує `scripts/brevo-workflow.mjs`; деплой («Шаблони листів») сам оновлює ті, у яких змінились кроки, паузи чи копії листів (Brevo копіює шаблон у сценарій), а що вміє лише редактор Brevo — показує помаранчевим «✋ Зробіть руками». Не плутай із `templates/` цього скіла (шаблони документів).
 
-**Змінити лист.** Правиш HTML у всіх трьох мовах (uk, en, pl) і, якщо треба, тему чи змінні в `templates.json`. У редакторі Brevo не правимо: наступне перенесення це перезапише. Слова, які підставляє API (текст дня, назви, кнопка), — у `messages*.properties` (`mail.*`), їх несе деплой API.
+**Змінити лист.** Правиш HTML у всіх трьох мовах (uk, en, pl) і, якщо треба, тему чи змінні в `templates.json`. У редакторі Brevo не правимо: наступне перенесення це перезапише. Слова, які підставляє API (текст дня, назви, кнопка), — у `messages/mail*.properties` (`mail.*`), їх несе деплой API.
 
 **Новий лист.**
 1. Чи не вміє цього Stripe, Auth0 або інший сервіс (правило вище). Новий лист — функція: спершу `.feature` і approve.
@@ -648,7 +648,7 @@ sequenceDiagram
 <!-- Діаграма C4, якщо вона пояснює краще за текст: references/c4-mermaid.md -->
 
 - Де в коді: `api/…`, `game/src/…`, `website/…`, `packages/…`.
-- Дані: таблиці (`api/src/main/resources/schema.sql`), поля, міграція наявних даних.
+- Дані: таблиці (`api/src/main/resources/db/schema.sql`), поля, міграція наявних даних.
 - API: адреси (`Routes.java` / свій `*Routes`), що приймають і віддають.
 - Конфіг і змінні середовища (`environment.md`).
 
@@ -849,7 +849,7 @@ npm run e2e -w @pulsar/game   # сценарії @ui з docs/specs/features/game
 - Допиши гру в `game/src/games/<галактика>/talk.ts` (ключ — `id` картки): **5 наборів по 5 речень** кожною мовою (uk, en, pl) — що вивчив/вивчила, запитання, ще запитання, що зробити разом (без екрана), тема для розмови. Набір пасує до будь-якого блоку з 5 рівнів шляху; якщо гра має етапи, що вчать різне (цілі числа → дроби), — кілька `stages` із `from`.
 - Позначки (`game/src/games/shared/talk.ts`): `{name}` — ім'я **лише в називному відмінку** («Нехай {name} пояснить», не «Попросіть {name}»); `[вивчив|вивчила]` — слово хлопчика й дівчинки в uk і pl, **також у запитаннях до дитини** («ти [хотів би|хотіла б]», «[chciałbyś|chciałabyś]»); `{from}`–`{to}` — рівні блоку; `{ex1}`, `{ex2}` — справжні завдання блоку (лише з `examples: true` і лише якщо завдання гри різні — не «Знайди пари слів» на кожному рівні).
 - Тон: спершу що вивчила, потім відкриті запитання; ніяких «не вийшло», докорів чи тиску екранним часом; дія разом — поза екраном.
-- `npm run talk` у `game/` → `api/src/main/resources/talk.tsv` і `docs/games/talk/<галактика>-<гра>.md`; перечитай документ гри — так його бачать батьки. Перевірки: `node --test tests/talk.test.mjs`, `mvn -Dtest=TalkBookTest test`.
+- `npm run talk` у `game/` → `api/src/main/resources/content/talk.tsv` і `docs/games/talk/<галактика>-<гра>.md`; перечитай документ гри — так його бачать батьки. Перевірки: `node --test tests/talk.test.mjs`, `mvn -Dtest=TalkBookTest test`.
 
 ---
 
@@ -911,7 +911,7 @@ Console та Bing Webmaster Tools.
 
 #### Плани нової гри
 
-Картка гри може мати `defaultPlans` (`SubCategory`): без нього гра відкрита в Базовому, Сімейному й Максимальному, а в Безкоштовному закрита; стартова безкоштовна гра — `['free', 'basic', 'family', 'max']`. `npm run catalog` дописує гру в `api/src/main/resources/games.json` (наявні не змінює); далі вирішує власник в адмінці. Окремої синхронізації зі Stripe немає (`docs/architecture/plans.md`).
+Картка гри може мати `defaultPlans` (`SubCategory`): без нього гра відкрита в Базовому, Сімейному й Максимальному, а в Безкоштовному закрита; стартова безкоштовна гра — `['free', 'basic', 'family', 'max']`. `npm run catalog` дописує гру в `api/src/main/resources/content/games.json` (наявні не змінює); далі вирішує власник в адмінці. Окремої синхронізації зі Stripe немає (`docs/architecture/plans.md`).
 
 #### Ручні тест-кейси
 
@@ -1441,7 +1441,7 @@ L рівнів × T завдань, N = T/2 нових на рівень, зап
 
 #### Плани нової гри
 
-Картка гри може мати `defaultPlans` (`SubCategory`): без нього гра відкрита в Базовому, Сімейному й Максимальному, а в Безкоштовному закрита; стартова безкоштовна гра — `['free', 'basic', 'family', 'max']`. `npm run catalog` дописує гру в `api/src/main/resources/games.json` (наявні не змінює); далі вирішує власник в адмінці. Окремої синхронізації зі Stripe немає (`docs/architecture/plans.md`).
+Картка гри може мати `defaultPlans` (`SubCategory`): без нього гра відкрита в Базовому, Сімейному й Максимальному, а в Безкоштовному закрита; стартова безкоштовна гра — `['free', 'basic', 'family', 'max']`. `npm run catalog` дописує гру в `api/src/main/resources/content/games.json` (наявні не змінює); далі вирішує власник в адмінці. Окремої синхронізації зі Stripe немає (`docs/architecture/plans.md`).
 
 
 ## 📄 pulsar-kids/.claude/skills/game-task-pack/references/document-template.md
@@ -2140,12 +2140,12 @@ description: Як Pulsar Kids (WonderKids) опрацьовує нові док�
 
 ---
 name: mail-templates
-description: Як у Pulsar Kids створити чи змінити шаблон листа в Brevo (раніше Resend) — HTML трьома мовами в стилі сайту, змінні, тексти в messages*.properties, приклади даних для перегляду в адмінці («Пошта» → «Шаблони»), тести й перенесення в Resend. Використовувати, коли просять «новий лист», «новий шаблон листа», «змінити вигляд листа», «додати змінну в лист», «приклад даних для шаблону», «чому шаблон в адмінці без даних», або перед будь-якою зміною pulsar-kids-mail-templates/email-templates/.
+description: Як у Pulsar Kids створити чи змінити шаблон листа в Brevo (раніше Resend) — HTML трьома мовами в стилі сайту, змінні, тексти в messages/mail*.properties, приклади даних для перегляду в адмінці («Пошта» → «Шаблони»), тести й перенесення в Resend. Використовувати, коли просять «новий лист», «новий шаблон листа», «змінити вигляд листа», «додати змінну в лист», «приклад даних для шаблону», «чому шаблон в адмінці без даних», або перед будь-якою зміною pulsar-kids-mail-templates/email-templates/.
 ---
 
 ### Шаблон листа: від ідеї до Brevo і перегляду в адмінці
 
-З 2026-12-07 листи шле Brevo (`docs/architecture/emails.md`, «З 2026-12-07 усю пошту шле Brevo»); тека джерела — `pulsar-kids-mail-templates/email-templates/` (до 2026-12-08 — `resend/`): `uk/`, `en/`, `pl/` — джерела кожною мовою, `templates.json`, `mocks/`, а **`brevo/` — автогенерована** (`node scripts/brevo-templates.mjs --build`; кожен лист рівно таким, яким іде в Brevo, — руками не правити); синтаксис джерела `{{{X}}}`. **У Brevo один шаблон на лист, три мови всередині** (`scripts/brevo-templates.mjs`): лист сервера (`WITHDRAWAL-receipt`, `LOCKED_GAMES-evening`, `INACTIVE-account-deletion`, `NOTICE-terms-change`, `OWNER_ANSWER-reply`, `SITE_LETTER-to-owner`) обирає мову за `params.LANG`, а `{{{X}}}` стає `{{ params.X | safe }}`; лист сценарію Brevo (`DEMO-started`, `WEEKLY_REPORT-digest`, `PLAN_WELCOME-new-plan`, `ENGAGEMENT-day-…`) читає все з атрибутів контакту (`DEMO_X`, `WEEK_X`, `PLAN_X`, `E<день>_X`; їх пише `mail/service/BrevoLetters` чи `EngagementService.forBrevo`), мову — з `contact.MAIL_LANG`.
+З 2026-12-07 листи шле Brevo (`docs/architecture/emails.md`, «З 2026-12-07 усю пошту шле Brevo»); тека джерела — `pulsar-kids-mail-templates/email-templates/` (до 2026-12-08 — `resend/`): `uk/`, `en/`, `pl/` — джерела кожною мовою, `templates.json`, `mocks/`, а **`brevo/` — автогенерована** (`node scripts/brevo-templates.mjs --build`; кожен лист рівно таким, яким іде в Brevo, — руками не правити); синтаксис джерела `{{{X}}}`. **У Brevo один шаблон на лист, три мови всередині** (`scripts/brevo-templates.mjs`): лист сервера (`WITHDRAWAL-receipt`, `LOCKED_GAMES-evening`, `INACTIVE-account-deletion`, `NOTICE-terms-change`, `OWNER_ANSWER-reply`, `SITE_LETTER-to-owner`) обирає мову за `params.LANG`, а `{{{X}}}` стає `{{ params.X | safe }}`; лист сценарію Brevo (`DEMO-started`, `WEEKLY_REPORT-digest`, `PLAN_WELCOME-new-plan`, `ENGAGEMENT-day-…`) читає все з атрибутів контакту (`DEMO_X`, `WEEK_X`, `PLAN_X`, `E<день>_X`; їх пише `mail/service/brevo/BrevoLetters` чи `EngagementService.forBrevo`), мову — з `contact.MAIL_LANG`.
 
 Шляхи — від `pulsar-kids/`. Як усе влаштовано — `docs/architecture/mail-templates.md`; черга, відписка, домен — `docs/architecture/emails.md`. Лист, який уміє надіслати сервіс, яким ми користуємося (оплата — Stripe, вхід — Auth0), шаблоном у нас не робиться.
 
@@ -2192,7 +2192,7 @@ description: Як у Pulsar Kids створити чи змінити шабло
 ```
 
 - Кожен приклад дає значення **кожній** змінній кожною мовою, без зайвих (порожній рядок — теж значення). `all` — спільне, мова — зверху.
-- Значення — такі, які дав би API: ті самі слова з `messages*.properties`, правдоподібні числа й дати, адреси на `pulsarkids.com`, пошта `…@example.com`, без справжніх людей.
+- Значення — такі, які дав би API: ті самі слова з `messages/mail*.properties`, правдоподібні числа й дати, адреси на `pulsarkids.com`, пошта `…@example.com`, без справжніх людей.
 - Окремий приклад на кожен стан листа (з кодом / без коду, звичайний / тихий тиждень, з поверненням грошей / без).
 
 #### 5. API
@@ -2608,7 +2608,7 @@ description: Як Pulsar Kids змінює Stripe — будь-яка зміна
   - коди, з якими прийшла родина (metadata клієнта `signup_offer`, `signup_promo`).
 - **У нашій базі — лише id клієнта Stripe** (`wk_parents.stripe_customer_test` / `_live`) і перемикачі `paid_mode` / `stripe_mode` у `wk_settings`.
 - **Виняток — що план відкриває в грі** (власник, 2026-11-29): id плану, права (стовпець на кожне), стан ігор, видимість. Без назв, текстів, цін і без «платний чи ні» — це Stripe. Про акаунт і його підписку в базі нічого. Опис — `docs/architecture/plans.md`.
-- **Не додавай** у базу таблиць чи колонок про плани, коди, подарунки, рахунки, оплати, лічильники. Якщо щось треба знати — читай зі Stripe (`SubscriptionService.plan`, кеш у пам'яті), а не копіюй.
+- **Не додавай** у базу таблиць чи колонок про плани, коди, подарунки, рахунки, оплати, лічильники. Якщо щось треба знати — читай зі Stripe (`CurrentPlanService.plan`, кеш у пам'яті), а не копіюй.
 - Наші в оплаті лише листи (у Stripe немає української), і вони нічого не зберігають (`common/security/Seen`).
 
 #### 1а. Що вміє Stripe — робить Stripe (жорстке правило, 2026-11-25)

@@ -52,7 +52,7 @@ description: Як додати в Pulsar Kids нову мову (зараз uk, 
 - `common/i18n/Plural.java`: правило множини мови (`case XX ->`).
 - `core/speech/Tts.java` / `Lang`: хмарний голос.
 - `facts.tsv`, `talk.tsv`: колонка мови.
-- Портал оплати Stripe: `SubscriptionService.portal…`, `.setLocale(...)` біля рядка `Locale.PL`. Додай гілку, бо інакше буде англійська.
+- Портал оплати Stripe: `PaymentDetailsService.portal…`, `.setLocale(...)` біля рядка `Locale.PL`. Додай гілку, бо інакше буде англійська.
 - Країна → мова: `common/geo/GeoIp` + `offeredLang` (гра) і `Lang.of(locale)`.
 - `ApiTest` і всі `*.feature`, які перелічують мови.
 
