@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `8888893bbbd8` · Оновлено: 2026-12-09 16:51 UTC.
+- Версія вмісту: `7a0a93a04896` · Оновлено: 2026-12-09 17:59 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -9221,7 +9221,7 @@ A parent deletes a profile or the account in the cabinet, or writes to hello@pul
 
 #### Open — to be decided before adoption
 
-1. **Inactive accounts.** Deleted after a fixed period: 24 months without opening, a letter at least 30 days before (`inactive-accounts.feature`) — built; switch it on in the admin area («Налаштування» → «Неактивні акаунти»). Until it is on, this policy does not meet the ban on indefinite retention.
+1. **Inactive accounts.** Deleted after a fixed period: 24 months without opening, a letter at least 30 days before (`inactive-accounts.feature`) — built; switch it on in the admin area («Налаштування» → «Розсилка» → «Неактивні акаунти»). Until it is on, this policy does not meet the ban on indefinite retention.
 2. **The development database** (`pulsar_dev`) began as a copy of production: a deletion there does not follow. Empty it or fill it with invented data.
 3. **The old database at Neon (USA)**, left after the move of 2026-10-26: confirm it is deleted.
 4. **A dump on the server**, `/var/backups/pulsar/before-old-billing-drop-2026-11-26*`: delete.

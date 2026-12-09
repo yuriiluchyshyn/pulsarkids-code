@@ -100,10 +100,31 @@ public class PlanWelcomeSteps {
     return Map.of("items", Map.of("data", List.of(Map.of("quantity", quantity, "price", Map.of("product", product)))));
   }
 
+  /** The Stripe customer this database keeps for every family of these scenarios. */
+  private static final String OUR_CUSTOMER = "cus_1";
+
   /** What the webhook does with the event (`StripeWebhookController.greet`). */
   private void told(Subscription subscription, Map<String, Object> previous, boolean created) {
-    PlanChosen chosen = PlanOf.chosenIn(subscription, previous, created, VIEW);
+    PlanChosen chosen = PlanOf.chosenIn(subscription, previous, created, VIEW, (parent) -> OUR_CUSTOMER);
     if (chosen != null) events.publishEvent(chosen);
+  }
+
+  @When("Stripe повідомляє, що родина {string} почала «Сімейний» у клієнта, якого ця база не знає")
+  public void foreign(String family) {
+    Subscription subscription = subscription(family, "active", FAMILY, 1, null);
+    subscription.setCustomer("cus_other_database");
+    told(subscription, null, true);
+  }
+
+  @When("Stripe повідомляє, що підписка родини {string} на «Сімейний» перейшла в новий період")
+  public void newPeriod(String family) {
+    Map<String, Object> previous = Map.of("items", Map.of("data", List.of(Map.of("id", "si_1", "current_period_end", 1765000000L))), "current_period_end", 1765000000L);
+    told(subscription(family, "active", FAMILY, 1, null), previous, false);
+  }
+
+  @When("Stripe ще раз повідомляє, що родина {string} почала «Базовий» без пробного періоду")
+  public void basicAgain(String family) {
+    basic(family);
   }
 
   @When("Stripe повідомляє, що родина {string} почала «Сімейний» з пробним періодом до {string}")

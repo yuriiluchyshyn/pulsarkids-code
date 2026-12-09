@@ -38,6 +38,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntFunction;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -209,17 +210,25 @@ public final class PlanOf {
     return TRIALING.equals(subscription.getStatus());
   }
 
-  /** `chosen` with the catalogue at hand. */
-  public static PlanChosen chosenIn(Subscription subscription, Map<String, Object> previous, boolean created, Catalog.View view) {
+  /**
+   * `chosen` with the catalogue at hand. `customerOf` — the Stripe customer this database keeps for an account on the
+   * event's side: a subscription of another customer (the sandbox also tells other databases' accounts by the same
+   * number) greets no one. A plan moved only when `previous_attributes` names another product: items changed for any
+   * other reason (a new period, more children) carry no product and are no new plan.
+   */
+  public static PlanChosen chosenIn(Subscription subscription, Map<String, Object> previous, boolean created, Catalog.View view, IntFunction<String> customerOf) {
     String status = subscription.getStatus();
     if (!ACTIVE.equals(status) && !TRIALING.equals(status)) return null;
     Integer parentId = subscription.getMetadata() == null ? null : Parse.integer(subscription.getMetadata().get(META_PARENT));
     if (parentId == null) return null;
+    String customer = customerOf.apply(parentId);
+    if (customer == null || !customer.equals(subscription.getCustomer())) return null;
     SubscriptionItem item = heldItem(subscription, view);
     if (item == null) return null;
     String product = item.getPrice().getProduct();
     boolean begun = created || (previous != null && NOT_BEGUN.contains(String.valueOf(previous.get(STATUS_FIELD))));
-    boolean moved = previous != null && previous.containsKey(ITEMS_FIELD) && !productsIn(previous.get(ITEMS_FIELD)).contains(product);
+    Set<String> before = previous != null && previous.containsKey(ITEMS_FIELD) ? productsIn(previous.get(ITEMS_FIELD)) : Set.of();
+    boolean moved = !before.isEmpty() && !before.contains(product);
     if (!begun && !moved) return null;
     Map<Lang, String> names = new java.util.EnumMap<>(Lang.class);
     Map<Lang, List<String>> features = new java.util.EnumMap<>(Lang.class);

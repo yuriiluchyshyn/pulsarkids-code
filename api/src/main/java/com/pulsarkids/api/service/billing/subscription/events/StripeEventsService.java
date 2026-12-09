@@ -140,13 +140,15 @@ public class StripeEventsService {
   /**
    * The plan a subscription has just begun or moved to (`PlanChosen`), or null: it is active or in its trial, and it
    * was made now (`created`), its first payment went through (`status` was incomplete), or its plan is another one
-   * (`items` with another plan's product — more children on the same plan are no new plan). `previous` — Stripe's
+   * (`items` with another plan's product — more children on the same plan are no new plan), and its customer is the
+   * one this database keeps for that account (the sandbox sends its events to every database). `previous` — Stripe's
    * `previous_attributes` of the event.
    */
   public PlanChosen chosen(Subscription subscription, Map<String, Object> previous, boolean created) throws StripeException {
     String status = subscription.getStatus();
     if (!ACTIVE.equals(status) && !TRIALING.equals(status)) return null;
-    return PlanOf.chosenIn(subscription, previous, created, catalogs.catalog(BillingMode.ofLivemode(subscription.getLivemode())));
+    BillingMode mode = BillingMode.ofLivemode(subscription.getLivemode());
+    return PlanOf.chosenIn(subscription, previous, created, catalogs.catalog(mode), (parent) -> customers.customerOf(parent, mode));
   }
 
 /** A checkout was completed: the customer is the account's, and the Basic subscription Family replaces ends. */

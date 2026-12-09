@@ -6,6 +6,8 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-09 17:59 | `7a0a93a04896` | змінено 3: `architecture/emails.md`, `architecture/code-guide/admin-area.md`, `legal/data-retention-policy.md` | ✓ 2026-12-09 18:00 |
+| 2026-12-09 17:51 | `81b682e4d8fd` | змінено 1: `specs/features/plan-welcome-letter.feature` | ✓ 2026-12-09 17:53 |
 | 2026-12-09 16:51 | `8888893bbbd8` | змінено 2: `architecture/testing.md`, `specs/features/first-child-wizard.feature` | ✓ 2026-12-09 16:52 |
 | 2026-12-09 15:38 | `5fd1de299970` | змінено 1: `architecture/code-guide/api.md` | ✓ 2026-12-09 15:40 |
 | 2026-12-09 14:43 | `c54910aa1372` | змінено 25: `architecture/child-country.md`, `architecture/demo-access.md`, `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/plans.md` та ще 20 | ✓ 2026-12-09 14:45 |

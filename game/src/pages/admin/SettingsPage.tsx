@@ -283,7 +283,6 @@ function MainSettings({ adminKey }: { adminKey: string }) {
       {settings && (
         <section className={styles.gamesSection}>
           <BillingSwitch adminKey={adminKey} settings={settings} onSaved={setSettings} />
-          <InactiveSwitch adminKey={adminKey} />
           <ShowcaseStyle adminKey={adminKey} />
         </section>
       )}
@@ -367,6 +366,7 @@ function MailingSettings({ adminKey }: { adminKey: string }) {
         <ProgrammesSwitch adminKey={adminKey} />
         <DiscoverSwitch adminKey={adminKey} />
         <RhythmSwitch adminKey={adminKey} />
+        <InactiveSwitch adminKey={adminKey} />
       </section>
     </div>
   );

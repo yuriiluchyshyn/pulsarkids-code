@@ -27,6 +27,9 @@ public interface MailEntryRepository extends JpaRepository<MailEntry, Long>, Jpa
   @Query("SELECT e.parentId, e.kind, e.createdAt FROM MailEntry e WHERE e.kind IN :kinds AND e.status = 'sent' AND e.direction = 'out' AND e.parentId IS NOT NULL AND e.createdAt >= :since")
   List<Object[]> sentSince(@Param("kinds") Collection<String> kinds, @Param("since") java.time.Instant since);
 
+  /** Whether a letter of this kind, with this very subject, went out to an account since a moment. */
+  boolean existsByParentIdAndKindAndSubjectAndStatusAndDirectionAndCreatedAtAfter(Integer parentId, String kind, String subject, String status, String direction, java.time.Instant since);
+
   boolean existsByResendIdAndDirection(String resendId, String direction);
 
   /** A letter taken by Brevo and given back by the recipient's mail since. */
