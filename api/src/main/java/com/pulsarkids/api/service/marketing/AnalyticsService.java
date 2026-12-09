@@ -37,13 +37,9 @@ public class AnalyticsService {
 
   private final RateWindow window = new RateWindow(REQUESTS_A_MINUTE, MINUTE_MS);
 
-  private static String setting(String name) {
-    String value = Env.get(name, "").strip();
-    return value.isEmpty() ? null : value;
-  }
 
   public boolean ready() {
-    return setting(Vars.GA_MEASUREMENT_ID) != null && setting(Vars.GA_API_SECRET) != null;
+    return Env.optional(Vars.GA_MEASUREMENT_ID) != null && Env.optional(Vars.GA_API_SECRET) != null;
   }
 
   public boolean allowed(String address) {
@@ -77,10 +73,10 @@ public class AnalyticsService {
   }
 
   private void post(Map<String, Object> body) {
-    String endpoint = setting(Vars.GA_ENDPOINT);
+    String endpoint = Env.optional(Vars.GA_ENDPOINT);
     String url = (endpoint == null ? COLLECT_URL : endpoint)
-        + "?" + MEASUREMENT_ID + "=" + URLEncoder.encode(setting(Vars.GA_MEASUREMENT_ID), StandardCharsets.UTF_8)
-        + "&" + API_SECRET + "=" + URLEncoder.encode(setting(Vars.GA_API_SECRET), StandardCharsets.UTF_8);
+        + "?" + MEASUREMENT_ID + "=" + URLEncoder.encode(Env.optional(Vars.GA_MEASUREMENT_ID), StandardCharsets.UTF_8)
+        + "&" + API_SECRET + "=" + URLEncoder.encode(Env.optional(Vars.GA_API_SECRET), StandardCharsets.UTF_8);
     try {
       HttpRequest request = HttpRequest.newBuilder(URI.create(url))
           .timeout(TIMEOUT)

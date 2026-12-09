@@ -22,7 +22,6 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.info.BuildProperties;
-import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -57,13 +56,10 @@ public class HealthController extends ApiController {
   private final VisitService visits;
   private final ObjectProvider<BuildProperties> build;
 
-  private static ResponseEntity<Object> fresh(Object... pairs) {
-    return fresh(Json.map(pairs));
+  private static ResponseEntity<Object> noStore(Object... pairs) {
+    return noStore(Json.map(pairs));
   }
 
-  private static ResponseEntity<Object> fresh(Map<String, Object> body) {
-    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
-  }
 
   /** The paid mode, and the showcase the clients dress in (`BillingService.showcase`: `siteTheme`, `ticker`). */
   private Map<String, Object> features() {
@@ -80,7 +76,7 @@ public class HealthController extends ApiController {
   @GetMapping
   public ResponseEntity<Object> health(HttpServletRequest request) {
     String country = Requests.country(request);
-    return fresh(Fields.OK, true, Fields.VERSION, version(), Fields.COUNTRY, country, Fields.AVAILABILITY, marketing.availabilityOf(country),
+    return noStore(Fields.OK, true, Fields.VERSION, version(), Fields.COUNTRY, country, Fields.AVAILABILITY, marketing.availabilityOf(country),
         Fields.FEATURES, features());
   }
 
@@ -94,9 +90,9 @@ public class HealthController extends ApiController {
     Marketing.Visit visit = Marketing.cleanVisit(body);
     // An arrival on the site is counted by the site's own address (`POST /api/site/visits`).
     if (visit.mode() == LinkMode.SITE) {
-      return fresh(Fields.OK, true, Fields.DEMO_MINUTES, marketing.demoMinutes());
+      return noStore(Fields.OK, true, Fields.DEMO_MINUTES, marketing.demoMinutes());
     }
-    return fresh(visits.arrive(visit, Requests.clientIp(request), Requests.country(request), Requests.userAgent(request)));
+    return noStore(visits.arrive(visit, Requests.clientIp(request), Requests.country(request), Requests.userAgent(request)));
   }
 
   /** What became of a trial game: `expired` or `cta`. */
@@ -107,6 +103,6 @@ public class HealthController extends ApiController {
     VisitEvent event = Wire.of(VisitEvent.class, Json.at(body, Fields.EVENT));
     if (event == null) throw new HttpError(ApiError.INVALID_EVENT);
     marketing.markVisit(Json.intOf(visit), event);
-    return fresh(Fields.OK, true);
+    return noStore(Fields.OK, true);
   }
 }

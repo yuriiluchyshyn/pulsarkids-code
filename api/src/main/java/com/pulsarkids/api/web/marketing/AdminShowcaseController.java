@@ -15,7 +15,6 @@ import com.stripe.exception.StripeException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,16 +45,16 @@ public class AdminShowcaseController extends ApiController {
   private final BillingService billing;
   @GetMapping
   public ResponseEntity<Object> get(HttpServletRequest request) {
-    return fresh(view(showcase.stored()));
+    return noStore(view(showcase.stored()));
   }
   @PutMapping
   public ResponseEntity<Object> put(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
-    return fresh(view(showcase.save(kept(() -> Showcase.edited(showcase.stored(), body)))));
+    return noStore(view(showcase.save(kept(() -> Showcase.edited(showcase.stored(), body)))));
   }
   @PostMapping(Routes.SHOWCASE_END)
   public ResponseEntity<Object> end(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     String id = Json.text(Json.at(body, Fields.ID));
-    return fresh(view(showcase.save(kept(() -> Showcase.ended(showcase.stored(), id == null ? "" : id, showcase.now())))));
+    return noStore(view(showcase.save(kept(() -> Showcase.ended(showcase.stored(), id == null ? "" : id, showcase.now())))));
   }
   private static Showcase.Config kept(java.util.function.Supplier<Showcase.Config> edit) {
     try {
@@ -84,8 +83,5 @@ public class AdminShowcaseController extends ApiController {
     for (ShowcaseAudience audience : ShowcaseAudience.values()) seen.put(audience.wire(), billing.showcaseOf(active.of(audience)));
     out.put(Fields.SEEN, seen);
     return out;
-  }
-  private static ResponseEntity<Object> fresh(Map<String, Object> body) {
-    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
   }
 }

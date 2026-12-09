@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.model;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.brevo.Brevo;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -61,4 +62,10 @@ public enum BrevoAttribute {
   SUBSCRIPTIONS_CHANGE(Brevo.AttributeType.TEXT);
 
   private final Brevo.AttributeType type;
+
+  /** This attribute's text in a contact's attributes as Brevo answers them, or null when it is missing or blank. */
+  public String in(JsonNode attributes) {
+    JsonNode value = attributes.get(name());
+    return value == null || value.isNull() || value.asText().isBlank() ? null : value.asText();
+  }
 }

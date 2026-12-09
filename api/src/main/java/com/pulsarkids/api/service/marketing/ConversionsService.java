@@ -31,13 +31,9 @@ public class ConversionsService {
   private static final Duration TIMEOUT = Duration.ofSeconds(5);
   private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
 
-  private static String setting(String name) {
-    String value = Env.get(name, "").strip();
-    return value.isEmpty() ? null : value;
-  }
 
   public boolean ready() {
-    return setting(Vars.META_PIXEL_ID) != null && setting(Vars.META_CAPI_TOKEN) != null;
+    return Env.optional(Vars.META_PIXEL_ID) != null && Env.optional(Vars.META_CAPI_TOKEN) != null;
   }
 
   /** A new account: tell Meta, if the visitor brought the pixel's ids and the API is configured. */
@@ -63,9 +59,9 @@ public class ConversionsService {
   }
 
   private void send(Map<String, Object> body) {
-    String endpoint = setting(Vars.META_CAPI_ENDPOINT);
-    String url = (endpoint == null ? GRAPH + setting(Vars.META_PIXEL_ID) + EVENTS : endpoint)
-        + "?" + ACCESS_TOKEN + "=" + URLEncoder.encode(setting(Vars.META_CAPI_TOKEN), StandardCharsets.UTF_8);
+    String endpoint = Env.optional(Vars.META_CAPI_ENDPOINT);
+    String url = (endpoint == null ? GRAPH + Env.optional(Vars.META_PIXEL_ID) + EVENTS : endpoint)
+        + "?" + ACCESS_TOKEN + "=" + URLEncoder.encode(Env.optional(Vars.META_CAPI_TOKEN), StandardCharsets.UTF_8);
     try {
       HttpRequest request = HttpRequest.newBuilder(URI.create(url))
           .timeout(TIMEOUT)

@@ -42,9 +42,8 @@ import com.pulsarkids.api.model.child.QuickChoice;
 import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.plans.PlansService;
 import java.time.Duration;
+import com.pulsarkids.api.common.text.Parse;
 import java.time.Instant;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -79,8 +78,6 @@ public class DiscoverLetters {
   private static final String ATTRIBUTES = "attributes";
   private static final String LIST_IDS = "listIds";
   private static final String BLOCKED = "emailBlacklisted";
-  private static final String NAME = "name";
-  private static final String ACTIVE = "isActive";
   private static final String ALL_WEEKS = "";
   private static final String WEATHER = "observation:weather";
   private static final char GAME_MARK = ':';
@@ -93,7 +90,6 @@ public class DiscoverLetters {
       MailKind.MARKETING, MailKind.ENGAGEMENT_0, MailKind.ENGAGEMENT_1, MailKind.ENGAGEMENT_3, MailKind.ENGAGEMENT_7, MailKind.ENGAGEMENT_14);
   private static final Map<PlanTier, MailText> NOTES = Map.of(PlanTier.BASIC, MailText.DISCOVER_PLAN_BASIC, PlanTier.FAMILY, MailText.DISCOVER_PLAN_FAMILY,
       PlanTier.MAX, MailText.DISCOVER_PLAN_MAX);
-  private static final Duration TEMPLATES_FOR = Duration.ofHours(1);
 
   private final ParentRepository parents;
   private final ChildRepository children;
@@ -116,8 +112,7 @@ public class DiscoverLetters {
   private final TransactionTemplate tx;
   private final RandomGenerator random = RandomGenerator.getDefault();
 
-  private volatile Set<String> pool;
-  private volatile Instant poolAt;
+  private final TemplatePool<Set<String>> pool = new TemplatePool<>(Discover::pool);
 
   /** Whether the owner switched the programme on. */
   public boolean on() {
@@ -132,18 +127,12 @@ public class DiscoverLetters {
 
   /** The topics as Brevo has them now: every active template `DISCOVER-…`. */
   public Set<String> topics(boolean fresh, Instant now) {
-    if (!fresh && pool != null && poolAt != null && now.isBefore(poolAt.plus(TEMPLATES_FOR))) return pool;
-    Set<String> out = Discover.pool(Brevo.templates().stream()
-        .map((one) -> new Programmes.Template(one.path(NAME).asText(null), one.path(ACTIVE).asBoolean(false))).toList());
-    pool = out;
-    poolAt = now;
-    return out;
+    return pool.get(fresh, now);
   }
 
   /** For tests: the templates are read anew. */
   public void forget() {
-    pool = null;
-    poolAt = null;
+    pool.forget();
   }
 
   /** One pass; answers how many letters went. */
@@ -212,12 +201,7 @@ public class DiscoverLetters {
   /** When the letters of `OTHERS` / `TIPS` went to each account since `since` (our journal). */
   private void lettersSince(Instant since, Map<Integer, List<Instant>> others, Map<Integer, List<Instant>> tips) {
     List<String> kinds = OTHERS.stream().map(MailKind::wire).toList();
-    for (Object[] row : tx.execute((status) -> journal.sentSince(kinds, since))) {
-      Integer parentId = (Integer) row[0];
-      Instant at = (Instant) row[2];
-      others.computeIfAbsent(parentId, (key) -> new ArrayList<>()).add(at);
-      if (TIPS.stream().anyMatch((kind) -> kind.wire().equals(row[1]))) tips.computeIfAbsent(parentId, (key) -> new ArrayList<>()).add(at);
-    }
+    RecentLetters.spread(tx.execute((status) -> journal.sentSince(kinds, since)), TIPS, others, tips);
   }
 
   /**
@@ -234,8 +218,8 @@ public class DiscoverLetters {
       if (programme.since() != null && (began == null || programme.since().isAfter(began))) began = programme.since();
     }
     return new Discover.Family(wanted, paid, account.zone(), programmes.lastPlayOf(parent.getId()),
-        instant(text(attrs, BrevoAttribute.DISCOVER_AT)), Programmes.topics(text(attrs, BrevoAttribute.DISCOVER_SENT)),
-        Programmes.topics(text(attrs, BrevoAttribute.RETURN_PROGRAM_SENT)), inEngagement, began, others, tips,
+        Parse.instant(BrevoAttribute.DISCOVER_AT.in(attrs)), Programmes.topics(BrevoAttribute.DISCOVER_SENT.in(attrs)),
+        Programmes.topics(BrevoAttribute.RETURN_PROGRAM_SENT.in(attrs)), inEngagement, began, others, tips,
         Discover.untried(usageOf(parent)));
   }
 
@@ -282,16 +266,5 @@ public class DiscoverLetters {
     return cut < 0 ? gameId : gameId.substring(0, cut);
   }
 
-  private static String text(JsonNode attrs, BrevoAttribute name) {
-    JsonNode value = attrs.get(name.name());
-    return value == null || value.isNull() || value.asText().isBlank() ? null : value.asText();
-  }
 
-  private static Instant instant(String value) {
-    try {
-      return value == null ? null : Instant.parse(value);
-    } catch (DateTimeParseException err) {
-      return null;
-    }
-  }
 }

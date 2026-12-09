@@ -70,8 +70,6 @@ public class ProgrammeLetters {
   private static final String ATTRIBUTES = "attributes";
   private static final String LIST_IDS = "listIds";
   private static final String BLOCKED = "emailBlacklisted";
-  private static final String NAME = "name";
-  private static final String ACTIVE = "isActive";
   private static final String ALL_WEEKS = "";
 
   private final ParentRepository parents;
@@ -87,8 +85,7 @@ public class ProgrammeLetters {
   private final TransactionTemplate tx;
   private final RandomGenerator random = RandomGenerator.getDefault();
 
-  private volatile Map<InfoProgramme, Set<String>> pools;
-  private volatile Instant poolsAt;
+  private final TemplatePool<Map<InfoProgramme, Set<String>>> pools = new TemplatePool<>(Programmes::pools);
 
   /** Whether the owner switched the programmes on. */
   public boolean on() {
@@ -103,19 +100,12 @@ public class ProgrammeLetters {
 
   /** The topics of each programme as Brevo has them now: every active template named with the programme's prefix. */
   public Map<InfoProgramme, Set<String>> topics(boolean fresh, Instant now) {
-    if (!fresh && pools != null && poolsAt != null && now.isBefore(poolsAt.plus(TEMPLATES_FOR))) return pools;
-    List<Programmes.Template> templates = Brevo.templates().stream()
-        .map((one) -> new Programmes.Template(one.path(NAME).asText(null), one.path(ACTIVE).asBoolean(false))).toList();
-    Map<InfoProgramme, Set<String>> out = Programmes.pools(templates);
-    pools = out;
-    poolsAt = now;
-    return out;
+    return pools.get(fresh, now);
   }
 
   /** For tests: the templates are read anew. */
   public void forget() {
-    pools = null;
-    poolsAt = null;
+    pools.forget();
   }
 
   /** One pass; answers how many letters went. */
@@ -157,7 +147,7 @@ public class ProgrammeLetters {
     ZoneId zone = account.zone();
     JsonNode attrs = contact.path(ATTRIBUTES);
     Programmes.Family family = new Programmes.Family(true, account.createdAt(), lastPlay, playDays, zone,
-        instant(attrs, BrevoAttribute.START_PROGRAM_AT), Programmes.topics(text(attrs, BrevoAttribute.START_PROGRAM_SENT)),
+        instant(attrs, BrevoAttribute.START_PROGRAM_AT), Programmes.topics(BrevoAttribute.START_PROGRAM_SENT.in(attrs)),
         instant(attrs, BrevoAttribute.RETURN_PROGRAM_AT), returnHad(attrs),
         engagementTime(contact, account, programme));
     Programmes.Letter letter = Programmes.decide(family, topics.get(InfoProgramme.START), topics.get(InfoProgramme.RETURN), now, random);
@@ -170,7 +160,7 @@ public class ProgrammeLetters {
         MailTemplate.LANG, lang.wire());
     sender.sendWithOwnSubject(which.getKind(), parent.getEmail(), letter.template(), variables, letter.template(),
         MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), which.getKind())));
-    Set<String> got = new LinkedHashSet<>(which == InfoProgramme.START ? family.startSent() : Programmes.topics(text(attrs, BrevoAttribute.RETURN_PROGRAM_SENT)));
+    Set<String> got = new LinkedHashSet<>(which == InfoProgramme.START ? family.startSent() : Programmes.topics(BrevoAttribute.RETURN_PROGRAM_SENT.in(attrs)));
     got.add(letter.topic());
     Map<String, Object> keep = new LinkedHashMap<>();
     keep.put(which.getSent().name(), Programmes.keep(got));
@@ -194,12 +184,12 @@ public class ProgrammeLetters {
     JsonNode attrs = contact == null ? Json.object() : contact.path(ATTRIBUTES);
     Instant lastPlay = lastPlayOf(parent.getId());
     int days = attrs.path(BrevoAttribute.PLAY_DAYS.name()).asInt(0);
-    LocalDate lastDay = day(text(attrs, BrevoAttribute.PLAY_LAST_DAY));
+    LocalDate lastDay = day(BrevoAttribute.PLAY_LAST_DAY.in(attrs));
     int counted = lastPlay == null || lastDay == null ? days : Programmes.playDaysAfter(days, lastDay, lastPlay, zone);
     int seen = seenPlayDays(parent.getId(), zone);
     int playDays = Math.max(counted, lastPlay == null ? seen : Math.max(seen, 1));
     return new Programmes.Family(wanted, account.createdAt(), lastPlay, playDays, zone,
-        instant(attrs, BrevoAttribute.START_PROGRAM_AT), Programmes.topics(text(attrs, BrevoAttribute.START_PROGRAM_SENT)),
+        instant(attrs, BrevoAttribute.START_PROGRAM_AT), Programmes.topics(BrevoAttribute.START_PROGRAM_SENT.in(attrs)),
         instant(attrs, BrevoAttribute.RETURN_PROGRAM_AT), returnHad(attrs),
         contact == null ? null : engagementTime(contact, account, programme));
   }
@@ -222,7 +212,7 @@ public class ProgrammeLetters {
    * A change is kept on the contact.
    */
   private int countPlayDays(Parent parent, JsonNode attrs, Instant lastPlay, ZoneId zone) {
-    String lastDayText = text(attrs, BrevoAttribute.PLAY_LAST_DAY);
+    String lastDayText = BrevoAttribute.PLAY_LAST_DAY.in(attrs);
     LocalDate lastDay = day(lastDayText);
     int days = attrs.path(BrevoAttribute.PLAY_DAYS.name()).asInt(0);
     if (lastPlay == null) return days;
@@ -271,18 +261,14 @@ public class ProgrammeLetters {
 
   /** The topics of RETURN_PROGRAM the family had: its own letters and those DISCOVER told it about (`Discover.returnHad`). */
   private static Set<String> returnHad(JsonNode attrs) {
-    Set<String> out = Programmes.topics(text(attrs, BrevoAttribute.RETURN_PROGRAM_SENT));
-    out.addAll(Discover.returnHad(Programmes.topics(text(attrs, BrevoAttribute.DISCOVER_SENT))));
+    Set<String> out = Programmes.topics(BrevoAttribute.RETURN_PROGRAM_SENT.in(attrs));
+    out.addAll(Discover.returnHad(Programmes.topics(BrevoAttribute.DISCOVER_SENT.in(attrs))));
     return out;
   }
 
-  private static String text(JsonNode attrs, BrevoAttribute name) {
-    JsonNode value = attrs.get(name.name());
-    return value == null || value.isNull() || value.asText().isBlank() ? null : value.asText();
-  }
 
   private static Instant instant(JsonNode attrs, BrevoAttribute name) {
-    String value = text(attrs, name);
+    String value = name.in(attrs);
     try {
       return value == null ? null : Instant.parse(value);
     } catch (DateTimeParseException err) {

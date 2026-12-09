@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.billing;
 
+import com.pulsarkids.api.common.text.Parse;
 import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.marketing.ShowcaseService;
 import com.pulsarkids.api.service.plans.PlansService;
@@ -521,7 +522,7 @@ public class SubscriptionService implements PlanPerks {
     if (subscription == null || !"canceled".equals(subscription.getStatus()) || subscription.getMetadata() == null) return null;
     Map<String, String> meta = subscription.getMetadata();
     AfterCancel then = Wire.of(AfterCancel.class, meta.get(META_AFTER_CANCEL));
-    Integer parent = whole(meta.get(META_PARENT));
+    Integer parent = Parse.integer(meta.get(META_PARENT));
     if (then == null || parent == null) return null;
     BillingMode mode = Boolean.TRUE.equals(subscription.getLivemode()) ? BillingMode.LIVE : BillingMode.TEST;
     String customer = customerOf(parent, mode);
@@ -540,7 +541,7 @@ public class SubscriptionService implements PlanPerks {
   public Ended movedBy(Subscription subscription) throws StripeException {
     if (subscription == null || subscription.getSchedule() == null || subscription.getMetadata() == null) return null;
     PlanTier moved = Wire.of(PlanTier.class, subscription.getMetadata().get(META_MOVED));
-    Integer parent = whole(subscription.getMetadata().get(META_PARENT));
+    Integer parent = Parse.integer(subscription.getMetadata().get(META_PARENT));
     if (moved == null || parent == null) return null;
     BillingMode mode = Boolean.TRUE.equals(subscription.getLivemode()) ? BillingMode.LIVE : BillingMode.TEST;
     String customer = customerOf(parent, mode);
@@ -580,7 +581,7 @@ public class SubscriptionService implements PlanPerks {
    */
   public PaidFamily paidFamily(Subscription event) throws StripeException {
     if (event == null || !Boolean.TRUE.equals(event.getLivemode()) || event.getMetadata() == null || giftMonths(event)) return null;
-    Integer parent = whole(event.getMetadata().get(META_PARENT));
+    Integer parent = Parse.integer(event.getMetadata().get(META_PARENT));
     if (parent == null) return null;
     SubscriptionItem item = paidItem(event, billing.catalog(BillingMode.LIVE));
     if (item == null) return null;
@@ -621,7 +622,7 @@ public class SubscriptionService implements PlanPerks {
   public static PlanChosen chosenIn(Subscription subscription, Map<String, Object> previous, boolean created, Catalog.View view) {
     String status = subscription.getStatus();
     if (!ACTIVE.equals(status) && !TRIALING.equals(status)) return null;
-    Integer parentId = subscription.getMetadata() == null ? null : whole(subscription.getMetadata().get(META_PARENT));
+    Integer parentId = subscription.getMetadata() == null ? null : Parse.integer(subscription.getMetadata().get(META_PARENT));
     if (parentId == null) return null;
     SubscriptionItem item = heldItem(subscription, view);
     if (item == null) return null;
@@ -2254,7 +2255,7 @@ public class SubscriptionService implements PlanPerks {
 
   /** A checkout was completed: the customer is the account's, and the Basic subscription Family replaces ends. */
   public void checkoutCompleted(Session session) throws StripeException {
-    Integer parentId = whole(session.getClientReferenceId());
+    Integer parentId = Parse.integer(session.getClientReferenceId());
     if (parentId == null || session.getSubscription() == null || session.getCustomer() == null) return;
     BillingMode mode = BillingMode.ofLivemode(session.getLivemode());
     if (customerOf(parentId, mode) == null && Boolean.TRUE.equals(tx.execute((status) -> parents.existsById(parentId)))) keepCustomer(parentId, mode, session.getCustomer());
@@ -2266,11 +2267,4 @@ public class SubscriptionService implements PlanPerks {
     forget(subscription.getCustomer());
   }
 
-  private static Integer whole(String text) {
-    try {
-      return text == null ? null : Integer.valueOf(text.strip());
-    } catch (NumberFormatException err) {
-      return null;
-    }
-  }
 }

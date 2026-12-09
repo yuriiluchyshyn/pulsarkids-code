@@ -36,11 +36,10 @@ import com.pulsarkids.api.service.i18n.Messages;
 import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.plans.PlansService;
 import java.time.Duration;
+import com.pulsarkids.api.common.text.Parse;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -73,10 +72,7 @@ public class RhythmLetters {
   static final String SUBJECT_HOOK = "SUBJECT_HOOK";
   private static final String ATTRIBUTES = "attributes";
   private static final String BLOCKED = "emailBlacklisted";
-  private static final String NAME = "name";
-  private static final String ACTIVE = "isActive";
   private static final String ALL_WEEKS = "";
-  private static final Duration TEMPLATES_FOR = Duration.ofHours(1);
   /** Letters that keep PLAN_RHYTHM `Discover.GAP` away, as DISCOVER counts them. */
   private static final Set<MailKind> OTHERS = EnumSet.of(MailKind.START_PROGRAM, MailKind.RETURN_PROGRAM, MailKind.DISCOVER, MailKind.PLAN_RHYTHM,
       MailKind.OFFERS, MailKind.MARKETING, MailKind.PLAN_WELCOME, MailKind.LOCKED_GAMES, MailKind.DEMO, MailKind.ENGAGEMENT_0, MailKind.ENGAGEMENT_1,
@@ -100,8 +96,7 @@ public class RhythmLetters {
   private final TransactionTemplate tx;
   private final RandomGenerator random = RandomGenerator.getDefault();
 
-  private volatile Set<String> pool;
-  private volatile Instant poolAt;
+  private final TemplatePool<Set<String>> pool = new TemplatePool<>(Rhythm::pool);
 
   public boolean on() {
     return Json.at(settings.setting(SETTING), Fields.ENABLED).asBoolean(false);
@@ -115,17 +110,11 @@ public class RhythmLetters {
 
   /** The games as Brevo has them now: every active template `PLAN_RHYTHM-…`. */
   public Set<String> topics(boolean fresh, Instant now) {
-    if (!fresh && pool != null && poolAt != null && now.isBefore(poolAt.plus(TEMPLATES_FOR))) return pool;
-    Set<String> out = Rhythm.pool(Brevo.templates().stream()
-        .map((one) -> new Programmes.Template(one.path(NAME).asText(null), one.path(ACTIVE).asBoolean(false))).toList());
-    pool = out;
-    poolAt = now;
-    return out;
+    return pool.get(fresh, now);
   }
 
   public void forget() {
-    pool = null;
-    poolAt = null;
+    pool.forget();
   }
 
   /** One pass; answers how many letters went. */
@@ -181,9 +170,9 @@ public class RhythmLetters {
     sender.sendWithOwnSubject(MailKind.PLAN_RHYTHM, parent.getEmail(), letter.template(), variables, letter.template(),
         MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), MailKind.PLAN_RHYTHM)));
     JsonNode attrs = contact.path(ATTRIBUTES);
-    Map<String, String> told = Rhythm.pairs(text(attrs, BrevoAttribute.PLAN_RHYTHM_SENT));
+    Map<String, String> told = Rhythm.pairs(BrevoAttribute.PLAN_RHYTHM_SENT.in(attrs));
     told.put(letter.slug(), now.atZone(EngagementService.accountOf(parent, true).zone()).toLocalDate().toString());
-    Map<String, String> stages = Rhythm.pairs(text(attrs, BrevoAttribute.PLAN_RHYTHM_STAGES));
+    Map<String, String> stages = Rhythm.pairs(BrevoAttribute.PLAN_RHYTHM_STAGES.in(attrs));
     stages.put(letter.stage().wire(), now.toString());
     Map<String, Object> keep = new LinkedHashMap<>();
     keep.put(BrevoAttribute.PLAN_RHYTHM_SENT.name(), Rhythm.keepPairs(told));
@@ -207,7 +196,7 @@ public class RhythmLetters {
     LocalDate today = now.atZone(zone).toLocalDate();
     JsonNode attrs = contact == null ? Json.object() : contact.path(ATTRIBUTES);
     Instant lastPlay = programmes.lastPlayOf(parent.getId());
-    String keptText = text(attrs, BrevoAttribute.PLAY_DAY_LIST);
+    String keptText = BrevoAttribute.PLAY_DAY_LIST.in(attrs);
     Set<LocalDate> seen = new LinkedHashSet<>(toldDays(parent.getId(), zone));
     if (lastPlay != null) seen.add(lastPlay.atZone(zone).toLocalDate());
     Set<LocalDate> days = Rhythm.keepDays(Rhythm.days(keptText), seen, today);
@@ -216,14 +205,14 @@ public class RhythmLetters {
       Brevo.saveContact(parent.getEmail(), Map.of(BrevoAttribute.PLAY_DAY_LIST.name(), daysText), List.of(), List.of());
     }
     Map<RhythmStage, Instant> stages = new EnumMap<>(RhythmStage.class);
-    Rhythm.pairs(text(attrs, BrevoAttribute.PLAN_RHYTHM_STAGES)).forEach((key, value) -> {
+    Rhythm.pairs(BrevoAttribute.PLAN_RHYTHM_STAGES.in(attrs)).forEach((key, value) -> {
       RhythmStage stage = com.pulsarkids.api.model.Wire.of(RhythmStage.class, key);
-      Instant at = instant(value);
+      Instant at = Parse.instant(value);
       if (stage != null && at != null) stages.put(stage, at);
     });
     Map<String, LocalDate> told = new HashMap<>();
-    Rhythm.pairs(text(attrs, BrevoAttribute.PLAN_RHYTHM_SENT)).forEach((key, value) -> {
-      LocalDate day = day(value);
+    Rhythm.pairs(BrevoAttribute.PLAN_RHYTHM_SENT.in(attrs)).forEach((key, value) -> {
+      LocalDate day = Parse.day(value);
       if (day != null) told.put(key, day);
     });
     Set<String> open = null;
@@ -263,12 +252,7 @@ public class RhythmLetters {
 
   private void lettersSince(Instant since, Map<Integer, List<Instant>> others, Map<Integer, List<Instant>> tips) {
     List<String> kinds = OTHERS.stream().map(MailKind::wire).toList();
-    for (Object[] row : tx.execute((status) -> journal.sentSince(kinds, since))) {
-      Integer parentId = (Integer) row[0];
-      Instant at = (Instant) row[2];
-      others.computeIfAbsent(parentId, (key) -> new ArrayList<>()).add(at);
-      if (TIPS.stream().anyMatch((kind) -> kind.wire().equals(row[1]))) tips.computeIfAbsent(parentId, (key) -> new ArrayList<>()).add(at);
-    }
+    RecentLetters.spread(tx.execute((status) -> journal.sentSince(kinds, since)), TIPS, others, tips);
   }
 
   /** The other letters of one account's last week (the timeline asks for one account): all, and those that count as tips. */
@@ -279,24 +263,6 @@ public class RhythmLetters {
     return List.of(others.getOrDefault(parentId, List.of()), tips.getOrDefault(parentId, List.of()));
   }
 
-  private static String text(JsonNode attrs, BrevoAttribute name) {
-    JsonNode value = attrs.get(name.name());
-    return value == null || value.isNull() || value.asText().isBlank() ? null : value.asText();
-  }
 
-  private static Instant instant(String value) {
-    try {
-      return value == null ? null : Instant.parse(value);
-    } catch (DateTimeParseException err) {
-      return null;
-    }
-  }
 
-  private static LocalDate day(String value) {
-    try {
-      return value == null ? null : LocalDate.parse(value);
-    } catch (DateTimeParseException err) {
-      return null;
-    }
-  }
 }

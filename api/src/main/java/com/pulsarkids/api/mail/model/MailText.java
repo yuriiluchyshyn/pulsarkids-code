@@ -3,10 +3,12 @@ package com.pulsarkids.api.mail.model;
 import com.pulsarkids.api.common.i18n.Plural;
 import java.util.Arrays;
 import java.util.List;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /** The words of the mail module's letters, kept in `messages_<lang>.properties` under `key` (read through `Messages`). */
 @Getter
+@AllArgsConstructor
 public enum MailText {
   DIGEST_SUBJECT("mail.digest.subject"),
   DIGEST_SUBJECT_QUIET("mail.digest.subjectQuiet"),
@@ -122,11 +124,6 @@ public enum MailText {
 
   MailText(String key) {
     this(key, false);
-  }
-
-  MailText(String key, boolean plural) {
-    this.key = key;
-    this.plural = plural;
   }
 
   /** Every key the text is kept under. */

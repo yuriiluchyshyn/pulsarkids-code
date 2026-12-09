@@ -9,6 +9,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -43,6 +44,11 @@ public abstract class ApiController {
 
   protected static ResponseEntity<Object> ok(Map<String, Object> body) {
     return ResponseEntity.ok(body);
+  }
+
+  /** An answer no cache may keep: what is offered and how the site is dressed change at any minute. */
+  protected static ResponseEntity<Object> noStore(Map<String, Object> body) {
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
   }
 
   /** The body of a refusal: its code for the client's logic, its text for the person. */

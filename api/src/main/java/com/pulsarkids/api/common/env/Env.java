@@ -71,6 +71,12 @@ public final class Env {
     return value == null ? fallback : value;
   }
 
+  /** The variable without spaces around it, or null when it is not set or empty. */
+  public static String optional(String name) {
+    String value = get(name, "").strip();
+    return value.isEmpty() ? null : value;
+  }
+
   /** The secret that signs sessions and the small tickets of letters and visits. */
   public static String jwtSecret() {
     return get(Vars.JWT_SECRET, DEV_SECRET);

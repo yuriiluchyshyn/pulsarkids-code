@@ -1,11 +1,6 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.common.env.Env;
-import com.pulsarkids.api.common.security.Secrets;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.util.Arrays;
-import java.util.Base64;
+import com.pulsarkids.api.common.security.SignedIds;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -16,50 +11,24 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MailTokens {
-  private static final String PURPOSE = "pulsar-mail-unsubscribe:";
-  private static final String DOT = ".";
-  /** 128 bits of the signature are plenty for a link and keep it short. */
-  private static final int SIGNATURE_BYTES = 16;
-  private static final Base64.Encoder B64 = Base64.getUrlEncoder().withoutPadding();
-  private static final Base64.Decoder UNB64 = Base64.getUrlDecoder();
-
-  private static byte[] signature(long parentId) {
-    byte[] full = Secrets.hmacSha256(Env.jwtSecret().getBytes(StandardCharsets.UTF_8), (PURPOSE + parentId).getBytes(StandardCharsets.UTF_8));
-    return Arrays.copyOf(full, SIGNATURE_BYTES);
-  }
+  private static final SignedIds IDS = new SignedIds("pulsar-mail-unsubscribe:");
+  private static final SignedIds ADDRESSES = new SignedIds("pulsar-mail-stop:");
 
   public static String sign(long parentId) {
-    return parentId + DOT + B64.encodeToString(signature(parentId));
+    return IDS.sign(parentId);
   }
-
-  private static final String ADDRESS_PURPOSE = "pulsar-mail-stop:";
 
   /** The token of an address that is no account (an invited family): it may only stop our letters to that address. */
   public static String signAddress(String address) {
-    byte[] full = Secrets.hmacSha256(Env.jwtSecret().getBytes(StandardCharsets.UTF_8), (ADDRESS_PURPOSE + address.toLowerCase(java.util.Locale.ROOT)).getBytes(StandardCharsets.UTF_8));
-    return B64.encodeToString(Arrays.copyOf(full, SIGNATURE_BYTES));
+    return ADDRESSES.signText(address.toLowerCase(java.util.Locale.ROOT));
   }
 
   public static boolean verifyAddress(String address, String token) {
-    if (address == null || token == null) return false;
-    try {
-      return MessageDigest.isEqual(UNB64.decode(signAddress(address)), UNB64.decode(token.strip()));
-    } catch (IllegalArgumentException err) {
-      return false;
-    }
+    return address != null && ADDRESSES.verifyText(address.toLowerCase(java.util.Locale.ROOT), token);
   }
 
   /** The account a token was made for, or null when it is not one of ours. */
   public static Long verify(String token) {
-    if (token == null) return null;
-    int dot = token.indexOf(DOT);
-    if (dot <= 0) return null;
-    try {
-      long id = Long.parseLong(token.substring(0, dot));
-      byte[] given = UNB64.decode(token.substring(dot + 1));
-      return MessageDigest.isEqual(signature(id), given) ? id : null;
-    } catch (IllegalArgumentException err) {
-      return null;
-    }
+    return IDS.verify(token);
   }
 }

@@ -1,11 +1,11 @@
 package com.pulsarkids.api.core.brevo;
 
+import com.pulsarkids.api.common.text.Urls;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.common.json.Json;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -104,8 +104,8 @@ public final class Brevo {
    * in every automation) and the log of the letters sent to it. A contact already gone is no error.
    */
   public static void forget(String email) {
-    callOrNull(DELETE, CONTACTS + "/" + q(email) + "?identifierType=email_id");
-    callOrNull(DELETE, LOG + "/" + q(email));
+    callOrNull(DELETE, CONTACTS + "/" + Urls.encode(email) + "?identifierType=email_id");
+    callOrNull(DELETE, LOG + "/" + Urls.encode(email));
   }
 
   private static String endpoint() {
@@ -113,9 +113,6 @@ public final class Brevo {
     return own == null || own.isBlank() ? URL : own;
   }
 
-  private static String q(String value) {
-    return URLEncoder.encode(value, StandardCharsets.UTF_8);
-  }
 
   /** The names of the contact attributes Brevo has (upper case, as Brevo keeps them). */
   public static List<String> attributes() {
@@ -125,7 +122,7 @@ public final class Brevo {
   }
 
   public static void createAttribute(String name, AttributeType type) {
-    call(POST, NORMAL + q(name), Json.map(TYPE, type.wire()));
+    call(POST, NORMAL + Urls.encode(name), Json.map(TYPE, type.wire()));
   }
 
   /** The id of the folder of lists with this name, made when there is none. */
@@ -150,7 +147,7 @@ public final class Brevo {
 
   /** Brevo's id of the contact, or null when there is none. */
   public static Long contactId(String email) {
-    JsonNode found = callOrNull(GET, CONTACTS + "/" + q(email) + "?identifierType=email_id");
+    JsonNode found = callOrNull(GET, CONTACTS + "/" + Urls.encode(email) + "?identifierType=email_id");
     return found == null || !found.has(ID) ? null : found.get(ID).asLong();
   }
 
@@ -167,7 +164,7 @@ public final class Brevo {
 
   /** Deletes the contact with what Brevo knew of it; one already gone is no error. */
   public static void deleteContact(String email) {
-    callOrNull(DELETE, CONTACTS + "/" + q(email) + "?identifierType=email_id");
+    callOrNull(DELETE, CONTACTS + "/" + Urls.encode(email) + "?identifierType=email_id");
   }
 
   /** Every address in a list. */
@@ -190,7 +187,7 @@ public final class Brevo {
 
   /** One contact as Brevo keeps it, or null when Brevo has none. */
   public static JsonNode contact(String email) {
-    return callOrNull(GET, CONTACTS + "/" + q(email) + "?identifierType=email_id");
+    return callOrNull(GET, CONTACTS + "/" + Urls.encode(email) + "?identifierType=email_id");
   }
 
   /** Every address in a list, with whether Brevo blocks campaigns to it (`emailBlacklisted`: unsubscribed from all). */
@@ -260,7 +257,7 @@ public final class Brevo {
 
   /** A letter scheduled for later is not sent. */
   public static void cancelMail(String messageId) {
-    call(DELETE, SEND + "/" + q(messageId), null);
+    call(DELETE, SEND + "/" + Urls.encode(messageId), null);
   }
 
   /** Sends a letter made of a Brevo template, filled with `params`; answers Brevo's id of the letter. */
@@ -273,7 +270,7 @@ public final class Brevo {
   public static List<JsonNode> history(String email) {
     List<JsonNode> all = new ArrayList<>();
     for (int offset = 0;; offset += HISTORY_PAGE) {
-      JsonNode events = call(GET, HISTORY + "?limit=" + HISTORY_PAGE + "&offset=" + offset + "&days=" + HISTORY_DAYS + "&sort=desc&email=" + q(email), null).path("events");
+      JsonNode events = call(GET, HISTORY + "?limit=" + HISTORY_PAGE + "&offset=" + offset + "&days=" + HISTORY_DAYS + "&sort=desc&email=" + Urls.encode(email), null).path("events");
       events.forEach(all::add);
       if (events.size() < HISTORY_PAGE) return all;
     }

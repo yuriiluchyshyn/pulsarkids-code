@@ -5,6 +5,8 @@ import com.stripe.model.Discount;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * The next two payments of a Family as the parent will be charged them. The next one is Stripe's own preview of the
@@ -13,13 +15,13 @@ import java.util.List;
  * one after is the full price with only the discounts that still hold on its day (`forever`, `repeating` not yet over;
  * a `once` discount is spent by the next invoice).
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class PaymentSchedule {
   private static final String ONCE = "once";
   private static final String FOREVER = "forever";
   private static final String YEAR = "year";
   private static final int PERCENT = 100;
 
-  private PaymentSchedule() {}
 
   /**
    * `nextAmount` — what the next invoice charges; `full` — the plan's price with no discount (tax as in the invoice);
