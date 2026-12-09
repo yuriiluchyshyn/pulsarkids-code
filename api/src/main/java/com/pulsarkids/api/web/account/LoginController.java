@@ -25,7 +25,6 @@ import com.pulsarkids.api.referral.ReferralFields;
 import com.pulsarkids.api.referral.service.ReferralService;
 import com.pulsarkids.api.service.account.AccountService;
 import com.pulsarkids.api.service.marketing.ConversionsService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -89,7 +88,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(Routes.AUTH_LOGIN)
 public class LoginController extends ApiController {
   private final AccountService accounts;
-  private final SchemaService schema;
   private final ConversionsService conversions;
   private final SubscriptionService subscriptions;
   private final ReferralService referrals;
@@ -150,7 +148,6 @@ public class LoginController extends ApiController {
     String email = Json.text(Json.at(body, Fields.EMAIL));
     if (!Emails.isValid(email)) throw new HttpError(ApiError.INVALID_EMAIL);
 
-    schema.ensure();
     Parent user = accounts.findParentByEmail(email);
     // Without Auth0 (a developer's machine, the tests) signing in by the address confirms a demo account.
     if (user != null) return session(user, accounts.confirm(user), body);
@@ -193,7 +190,6 @@ public class LoginController extends ApiController {
     if (!confirmed && Auth0Users.isPasswordUser(sub)) confirmed = provedByCode(sub, email, Json.text(Json.at(body, Fields.PROOF)));
     if (!confirmed) throw new HttpError(ApiError.EMAIL_NOT_VERIFIED, Json.map(Fields.EMAIL, email));
 
-    schema.ensure();
     Parent user = accounts.findParentByEmail(email);
     boolean created = user == null;
     if (created) user = created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), Wire.of(Lang.class, Json.text(claims.get(Fields.LANG_CLAIM))), body);

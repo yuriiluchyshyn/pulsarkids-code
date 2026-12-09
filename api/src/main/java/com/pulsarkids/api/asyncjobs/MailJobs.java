@@ -8,6 +8,7 @@ import com.pulsarkids.api.mail.service.ProgrammeLetters;
 import com.pulsarkids.api.mail.service.DiscoverLetters;
 import com.pulsarkids.api.mail.service.RhythmLetters;
 import java.time.Instant;
+import com.pulsarkids.api.common.aop.Job;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
@@ -32,66 +33,54 @@ public class MailJobs {
   private final DiscoverLetters discover;
   private final RhythmLetters rhythm;
 
+  @Job("[mail] dispatch")
   @Scheduled(initialDelay = 120_000, fixedDelay = 60_000)
   public void dispatch() {
     if (!MailOutbox.sendingOn()) return;
-    try {
-      outbox.dispatch(Instant.now());
-    } catch (RuntimeException err) {
-      log.error("[mail] dispatch failed: {}", err.getMessage());
-    }
+    outbox.dispatch(Instant.now());
   }
 
+  @Job("[mail] digests")
   @Scheduled(initialDelay = 180_000, fixedDelay = 600_000)
   public void digests() {
     if (!MailOutbox.sendingOn()) return;
-    try {
-      digests.ensureBases();
-      digests.pass(Instant.now());
-    } catch (RuntimeException err) {
-      log.error("[mail] digests failed: {}", err.getMessage());
-    }
+    digests.ensureBases();
+    digests.pass(Instant.now());
   }
 
+  @Job("[mail] closed games")
   @Scheduled(initialDelay = 240_000, fixedDelay = 600_000)
   public void lockedGames() {
     if (!MailOutbox.sendingOn()) return;
-    try {
-      lockedGames.pass(Instant.now());
-    } catch (RuntimeException err) {
-      log.error("[mail] closed games failed: {}", err.getMessage());
-    }
+    lockedGames.pass(Instant.now());
   }
 
+  @Job("[mail] inactive accounts")
   @Scheduled(initialDelay = 300_000, fixedDelay = 3_600_000)
   public void inactive() {
     if (!MailOutbox.sendingOn()) return;
-    try {
-      inactive.pass(Instant.now());
-    } catch (RuntimeException err) {
-      log.error("[mail] inactive accounts failed: {}", err.getMessage());
-    }
+    inactive.pass(Instant.now());
   }
 
+  /**
+   * Three passes in a row, each on its own: one that fails does not keep the next from its turn. The order matters —
+   * a letter of the programmes keeps DISCOVER away, and both keep PLAN_RHYTHM away (`Discover.GAP`).
+   */
+  @Job("[mail] programmes")
   @Scheduled(initialDelay = 270_000, fixedDelay = 600_000)
   public void programmes() {
     if (!MailOutbox.sendingOn()) return;
+    step("[mail] information programmes", () -> programmes.pass(Instant.now()));
+    step("[mail] DISCOVER", () -> discover.pass(Instant.now()));
+    step("[mail] PLAN_RHYTHM", () -> rhythm.pass(Instant.now()));
+  }
+
+  /** One step of a job whose steps must not stop each other — logged the way {@link Job} logs a whole job. */
+  private static void step(String name, Runnable pass) {
     try {
-      programmes.pass(Instant.now());
+      pass.run();
     } catch (RuntimeException err) {
-      log.error("[mail] information programmes failed: {}", err.getMessage());
-    }
-    // After the programmes: a letter they just sent keeps DISCOVER away (`Discover.GAP`).
-    try {
-      discover.pass(Instant.now());
-    } catch (RuntimeException err) {
-      log.error("[mail] DISCOVER failed: {}", err.getMessage());
-    }
-    // Last: the letters above keep PLAN_RHYTHM away the same way (`Discover.GAP`).
-    try {
-      rhythm.pass(Instant.now());
-    } catch (RuntimeException err) {
-      log.error("[mail] PLAN_RHYTHM failed: {}", err.getMessage());
+      log.error("{} failed: {}", name, err.getMessage());
     }
   }
 }

@@ -1,10 +1,9 @@
 package com.pulsarkids.api.web.billing;
+import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
-import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
 
 import com.pulsarkids.api.service.billing.BillingService;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
  * `configured: false` — no `STRIPE_SECRET_KEY`; `ok: false` — Stripe refused the key or was out of reach
  * (`detail` says why). Requires `x-admin-key`.
  */
+@AdminOnly
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(Routes.ADMIN_BILLING)
@@ -24,8 +24,7 @@ public class AdminBillingController extends ApiController {
   private final BillingService billing;
 
   @GetMapping
-  public ResponseEntity<Object> status(HttpServletRequest request) {
-    Requests.requireAdmin(request);
+  public ResponseEntity<Object> status() {
     return ok(billing.status());
   }
 }

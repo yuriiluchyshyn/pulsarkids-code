@@ -12,7 +12,6 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.account.AccountService;
 import com.pulsarkids.api.service.child.ChildLoginService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +40,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class ChildLoginController extends ApiController {
   private final AccountService accounts;
   private final ChildLoginService logins;
-  private final SchemaService schema;
 
   @Override
   protected ApiError failure() {
@@ -60,7 +58,6 @@ public class ChildLoginController extends ApiController {
     if (!childId.isMissingNode()) {
       Auth.User user = Requests.requireUser(request);
       if (!childId.isTextual() || childId.textValue().isEmpty()) throw new HttpError(ApiError.INVALID_CHILD_PROFILE_ID);
-      schema.ensure();
       int parentId = (int) user.id();
       // The parent's own «Відкрити гру» asks for no code; a child's session, and a code typed on «Хто грає?», does.
       if (user.childId() == null && pin == null) {
@@ -74,7 +71,6 @@ public class ChildLoginController extends ApiController {
 
     String identifier = Json.text(Json.at(body, Fields.IDENTIFIER));
     if (identifier == null || identifier.strip().isEmpty() || pin == null) throw new HttpError(ApiError.INVALID_CREDENTIALS);
-    schema.ensure();
     Child child = logins.byNickname(identifier, pin, address);
     // A child of an account the owner switched off does not get in either.
     accounts.requireEnabled(child.getParentId());
@@ -85,7 +81,6 @@ public class ChildLoginController extends ApiController {
   @GetMapping(Routes.PLAYERS)
   public ResponseEntity<Object> players(HttpServletRequest request) {
     Auth.User user = Requests.requireUser(request);
-    schema.ensure();
     accounts.requireEnabled((int) user.id());
     return ok(Fields.PLAYERS, accounts.players((int) user.id()));
   }

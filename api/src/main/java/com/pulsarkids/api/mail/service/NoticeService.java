@@ -28,7 +28,6 @@ import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.i18n.Messages;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -66,7 +65,6 @@ public class NoticeService {
   private final EngagementPerks perks;
   private final MarketingService settings;
   private final Messages messages;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   /** `plan` — whose price changes (only for `PRICE`); `sentAt` null — a draft. */
@@ -81,7 +79,6 @@ public class NoticeService {
   }
 
   private List<Notice> all() {
-    schema.ensure();
     List<Notice> out = new ArrayList<>();
     JsonNode kept = settings.setting(SETTING);
     if (kept == null) return out;
@@ -246,7 +243,6 @@ public class NoticeService {
 
   /** What the cabinet's bar says: the notices this family was told of and has not read. */
   public List<Map<String, Object>> unread(int parentId, Lang lang) {
-    schema.ensure();
     List<String> ids = tx.execute((status) -> recipients.unreadOf(parentId)).stream().map((r) -> r.getId().noticeId()).toList();
     if (ids.isEmpty()) return List.of();
     return all().stream().filter((n) -> ids.contains(n.id())).map((n) -> Json.map(MailFields.ID, n.id(), MailFields.SUBJECT, subject(n, lang),
@@ -254,7 +250,6 @@ public class NoticeService {
   }
 
   public void read(int parentId, String id, Instant now) {
-    schema.ensure();
     tx.executeWithoutResult((status) -> recipients.findById(new NoticeRecipient.Key(id, parentId)).filter((r) -> r.getReadAt() == null).ifPresent((r) -> {
       r.setReadAt(now);
       recipients.save(r);

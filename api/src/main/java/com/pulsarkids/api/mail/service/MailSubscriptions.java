@@ -8,7 +8,6 @@ import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.model.MailKind;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.model.billing.ConsentBasis;
 import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.service.account.AccountService;
@@ -36,7 +35,6 @@ public class MailSubscriptions {
 
   private final ParentRepository parents;
   private final com.pulsarkids.api.mail.data.MailEntryRepository journal;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private final MailSwitches switches;
 
@@ -63,13 +61,11 @@ public class MailSubscriptions {
 
   /** The switches of an account; null when there is no such account. */
   public Map<String, Object> read(long parentId, boolean byLink) {
-    schema.ensure();
     return tx.execute((status) -> parents.findById((int) parentId).map((p) -> view(p, byLink)).orElse(null));
   }
 
   /** Sets what is given (null — left alone); answers the switches as they are now, null for no account. */
   public Map<String, Object> update(long parentId, Boolean digest, Boolean marketing, Boolean offers, Boolean lockedGames, String timeZone, boolean byLink) {
-    schema.ensure();
     return tx.execute((status) -> parents.findById((int) parentId).map((p) -> {
       Map<MailSwitch, Boolean> changes = new EnumMap<>(MailSwitch.class);
       if (digest != null) changes.put(MailSwitch.DIGEST, digest);
@@ -108,7 +104,6 @@ public class MailSubscriptions {
 
   /** The one-click unsubscribe of a letter: that kind of letter off (every kind, for a kind not named). */
   public boolean unsubscribe(long parentId, MailKind kind) {
-    schema.ensure();
     return Boolean.TRUE.equals(tx.execute((status) -> parents.findById((int) parentId).map((p) -> {
       MailSwitch only = MailSwitch.of(kind);
       Map<MailSwitch, Boolean> off = new EnumMap<>(MailSwitch.class);

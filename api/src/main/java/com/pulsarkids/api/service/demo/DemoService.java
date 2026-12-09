@@ -2,7 +2,6 @@ package com.pulsarkids.api.service.demo;
 
 import com.pulsarkids.api.service.account.AccountErasureService;
 import com.pulsarkids.api.service.account.AccountService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.core.account.auth0.Auth0Users;
 import com.pulsarkids.api.core.demo.DemoTokens;
@@ -52,7 +51,6 @@ public class DemoService {
   private static final long HOUR_MS = Duration.ofHours(1).toMillis();
 
   private final AccountService accounts;
-  private final SchemaService schema;
   private final ApplicationEventPublisher events;
   private final ParentRepository parents;
   private final AccountErasureService erasure;
@@ -68,7 +66,6 @@ public class DemoService {
 
   public Begun start(String email, Lang lang, Source source, Boolean mailOffers, String address, String country) {
     if (!Emails.isValid(email)) throw new HttpError(ApiError.INVALID_EMAIL);
-    schema.ensure();
     Parent known = accounts.findParentByEmail(email);
     if (known != null) {
       if (!known.isConfirmed()) throw new HttpError(ApiError.DEMO_EXISTS, Map.of(Fields.EMAIL, Emails.normalise(email)));
@@ -110,7 +107,6 @@ public class DemoService {
     String signIn = Portals.parents() + SIGN_IN;
     Long id = DemoTokens.verify(token);
     if (id == null) return signIn;
-    schema.ensure();
     Parent parent = parents.findById(id.intValue()).orElse(null);
     if (parent == null) return signIn;
     if (parent.isConfirmed()) {
@@ -145,7 +141,6 @@ public class DemoService {
 
   /** The demos nobody used for `UNUSED` go, with their children and play (hourly: `asyncjobs/DemoSweepJob`). Answers how many. */
   public int sweep(Instant now) {
-    schema.ensure();
     List<Integer> unused = parents.unconfirmedUnusedSince(now.minus(UNUSED));
     int gone = 0;
     for (Integer id : unused) {

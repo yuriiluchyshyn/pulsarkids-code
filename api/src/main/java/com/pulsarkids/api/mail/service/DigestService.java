@@ -36,7 +36,6 @@ import com.pulsarkids.api.model.Gender;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.i18n.Messages;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -87,7 +86,6 @@ public class DigestService {
   private final ChildFactRepository facts;
   private final BrevoLetters letters;
   private final Messages messages;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private final PlanPerks perks;
 
@@ -134,7 +132,6 @@ public class DigestService {
 
   /** Every child with no base gets one now, so its first digest tells what was done from here on. */
   public int ensureBases() {
-    schema.ensure();
     return tx.execute((status) -> {
       List<String> missing = bases.childrenWithoutBase();
       if (missing.isEmpty()) return 0;
@@ -278,7 +275,6 @@ public class DigestService {
    * digest yet, gets one; its children's bases move to now. Answers how many letters went.
    */
   public int pass(Instant now) {
-    schema.ensure();
     List<Parent> all = tx.execute((status) -> parents.findAll());
     int queued = 0;
     for (Parent parent : all) {
@@ -321,7 +317,6 @@ public class DigestService {
    * week left alone. Answers false when there is nothing to tell or nowhere to send it.
    */
   public boolean preview(int parentId) {
-    schema.ensure();
     String owner = Mail.ownerMailbox();
     if (owner.isEmpty()) return false;
     return Boolean.TRUE.equals(tx.execute((status) -> parents.findById(parentId)

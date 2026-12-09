@@ -41,7 +41,6 @@ import com.pulsarkids.api.model.child.QuickAudience;
 import com.pulsarkids.api.model.child.QuickChoice;
 import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.plans.PlansService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
@@ -114,7 +113,6 @@ public class DiscoverLetters {
   private final PlanPerks planPerks;
   private final PlansService plans;
   private final Messages messages;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private final RandomGenerator random = RandomGenerator.getDefault();
 
@@ -123,7 +121,6 @@ public class DiscoverLetters {
 
   /** Whether the owner switched the programme on. */
   public boolean on() {
-    schema.ensure();
     return Json.at(settings.setting(SETTING), Fields.ENABLED).asBoolean(false);
   }
 

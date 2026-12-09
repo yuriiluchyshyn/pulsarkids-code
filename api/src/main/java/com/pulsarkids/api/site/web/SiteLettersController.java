@@ -9,7 +9,6 @@ import com.pulsarkids.api.data.feedback.FeedbackRepository;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.feedback.FeedbackService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.site.SiteRoutes;
 import com.pulsarkids.api.site.service.SiteLetterService;
 import com.pulsarkids.api.http.ApiController;
@@ -42,12 +41,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class SiteLettersController extends ApiController {
   private final FeedbackService feedback;
   private final SiteLetterService letters;
-  private final SchemaService schema;
 
   /** A letter comes in (or, with `finish`, its last file has). */
   @PostMapping
   public ResponseEntity<Object> receive(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
-    schema.ensure();
     if (Json.truthy(Json.at(body, Fields.FINISH))) {
       JsonNode id = Json.at(body, Fields.ID);
       if (!Json.isInt(id) || !Secrets.safeEqual(Json.text(Json.at(body, Fields.TOKEN)), SiteLetterService.uploadToken(Json.intOf(id)))) return refuse(ApiError.INVALID_TICKET);
@@ -79,7 +76,6 @@ public class SiteLettersController extends ApiController {
   /** One piece of an attached file, with the letter's token. */
   @PutMapping
   public ResponseEntity<Object> part(@RequestBody(required = false) JsonNode body) {
-    schema.ensure();
     JsonNode id = Json.at(body, Fields.ID);
     if (!Json.isInt(id) || !Secrets.safeEqual(Json.text(Json.at(body, Fields.TOKEN)), SiteLetterService.uploadToken(Json.intOf(id)))) return refuse(ApiError.INVALID_TICKET);
     Feedback letter = feedback.get((int) Json.intOf(id));

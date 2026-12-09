@@ -1,6 +1,6 @@
 package com.pulsarkids.api.web.account;
+import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
-import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -22,7 +22,6 @@ import com.pulsarkids.api.service.account.AccountErasureService;
 import com.pulsarkids.api.service.account.AccountService;
 import com.pulsarkids.api.service.billing.BillingService;
 import com.pulsarkids.api.service.marketing.MarketingService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.service.speech.SpeechService;
 import com.pulsarkids.api.service.billing.SubscriptionService;
 import com.pulsarkids.api.site.service.SiteBuildService;
@@ -76,6 +75,7 @@ import org.springframework.web.bind.annotation.RestController;
  * afford an endpoint each; the admin panel still asks here.)
  */
 @lombok.extern.slf4j.Slf4j
+@AdminOnly
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(Routes.ADMIN_USERS)
@@ -83,7 +83,6 @@ public class AdminUsersController extends ApiController {
   private final AccountService accounts;
   private final MarketingService marketing;
   private final SpeechService speech;
-  private final SchemaService schema;
   private final SubscriptionService subscriptions;
   private final AccountErasureService erasure;
   private final BillingService billing;
@@ -108,8 +107,6 @@ public class AdminUsersController extends ApiController {
       @RequestParam(name = Fields.ID, required = false) String rawId,
       @RequestParam(name = Fields.DAYS, required = false) String rawDays,
       @RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
-    schema.ensure();
     RequestMethod method = RequestMethod.valueOf(request.getMethod());
 
     if (part != null && !part.isEmpty()) {

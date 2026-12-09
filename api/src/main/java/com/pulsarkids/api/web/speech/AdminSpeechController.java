@@ -1,6 +1,6 @@
 package com.pulsarkids.api.web.speech;
+import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
-import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -14,7 +14,6 @@ import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.speech.SpeechScope;
 import com.pulsarkids.api.model.Text;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.service.speech.SpeechService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
@@ -43,12 +42,12 @@ import org.springframework.web.bind.annotation.RestController;
  * `scope`: "global" (serves every account; there is one global key at a time)
  * or "accounts" (serves exactly `accountIds`). Requires `x-admin-key`.
  */
+@AdminOnly
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(Routes.ADMIN_SPEECH)
 public class AdminSpeechController extends ApiController {
   private final SpeechService speech;
-  private final SchemaService schema;
 
   /** Never send a stored key back — only its last 4 characters. */
   private List<Map<String, Object>> keys() {
@@ -65,31 +64,23 @@ public class AdminSpeechController extends ApiController {
 
   @GetMapping
   public ResponseEntity<Object> list(HttpServletRequest request) {
-    Requests.requireAdmin(request);
-    schema.ensure();
     return ok(Fields.KEYS, keys());
   }
 
   @PostMapping
   public ResponseEntity<Object> create(
       HttpServletRequest request, @RequestParam(name = Fields.TEST, required = false) String test, @RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
-    schema.ensure();
     if (test != null && !test.isEmpty()) return testKey(body);
     return save(body, true);
   }
 
   @PutMapping
   public ResponseEntity<Object> update(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
-    schema.ensure();
     return save(body, false);
   }
 
   @DeleteMapping
   public ResponseEntity<Object> delete(HttpServletRequest request, @RequestParam(name = Fields.ID, required = false) String rawId) {
-    Requests.requireAdmin(request);
-    schema.ensure();
     double id = Json.number(rawId);
     if (rawId == null || Double.isNaN(id) || id != Math.rint(id)) return refuse(ApiError.INVALID_ID);
     if (!speech.deleteKey((int) id)) return refuse(ApiError.KEY_NOT_FOUND);

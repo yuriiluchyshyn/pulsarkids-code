@@ -1,9 +1,9 @@
 package com.pulsarkids.api.mail.web;
 
+import com.pulsarkids.api.common.aop.AdminOnly;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.http.ApiController;
-import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.Engagement;
@@ -18,7 +18,6 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Wire;
-import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   GET  /api/admin/plan-rhythm                                     → { enabled, topics }   PLAN_RHYTHM
  *   PUT  /api/admin/plan-rhythm { enabled }                                        → the same
  */
+@AdminOnly
 @RestController
 @RequiredArgsConstructor
 public class AdminMailingsController extends ApiController {
@@ -51,12 +51,10 @@ public class AdminMailingsController extends ApiController {
   private final ProgrammeLetters programmes;
   private final DiscoverLetters discover;
   private final RhythmLetters rhythm;
-  private final HttpServletRequest request;
 
   @GetMapping(MailRoutes.ADMIN_MAILINGS)
   public ResponseEntity<Object> mailings(@RequestParam(name = MailFields.ID, required = false) String id, @RequestParam(name = MailFields.WHO, required = false) String who,
       @RequestParam(name = MailFields.SUBSCRIBED, required = false) Boolean subscribed, @RequestParam(name = Fields.PAGE, defaultValue = "1") int page) {
-    Requests.requireAdmin(request);
     if (id == null) return ok(MailFields.MAILINGS, mailings.all());
     Mailing mailing = Wire.of(Mailing.class, id);
     if (mailing == null) throw new HttpError(ApiError.NOT_FOUND);
@@ -69,13 +67,11 @@ public class AdminMailingsController extends ApiController {
 
   @GetMapping(MailRoutes.ADMIN_ENGAGEMENT)
   public ResponseEntity<Object> engagement() {
-    Requests.requireAdmin(request);
     return ok(view(engagement.programme()));
   }
 
   @PutMapping(MailRoutes.ADMIN_ENGAGEMENT)
   public ResponseEntity<Object> switchTo(@RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
     JsonNode on = Json.at(body, Fields.ENABLED);
     JsonNode eu = Json.at(body, MailFields.EU_DISCOUNTS);
     if (!on.isBoolean() && !eu.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
@@ -86,13 +82,11 @@ public class AdminMailingsController extends ApiController {
 
   @GetMapping(MailRoutes.ADMIN_PROGRAMMES)
   public ResponseEntity<Object> programmes() {
-    Requests.requireAdmin(request);
     return ok(programmesView());
   }
 
   @PutMapping(MailRoutes.ADMIN_PROGRAMMES)
   public ResponseEntity<Object> switchProgrammes(@RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
     JsonNode on = Json.at(body, Fields.ENABLED);
     if (!on.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
     programmes.switchTo(on.booleanValue());
@@ -118,13 +112,11 @@ public class AdminMailingsController extends ApiController {
 
   @GetMapping(MailRoutes.ADMIN_DISCOVER)
   public ResponseEntity<Object> discover() {
-    Requests.requireAdmin(request);
     return ok(discoverView());
   }
 
   @PutMapping(MailRoutes.ADMIN_DISCOVER)
   public ResponseEntity<Object> switchDiscover(@RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
     JsonNode on = Json.at(body, Fields.ENABLED);
     if (!on.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
     discover.switchTo(on.booleanValue());
@@ -146,13 +138,11 @@ public class AdminMailingsController extends ApiController {
 
   @GetMapping(MailRoutes.ADMIN_PLAN_RHYTHM)
   public ResponseEntity<Object> rhythm() {
-    Requests.requireAdmin(request);
     return ok(rhythmView());
   }
 
   @PutMapping(MailRoutes.ADMIN_PLAN_RHYTHM)
   public ResponseEntity<Object> switchRhythm(@RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
     JsonNode on = Json.at(body, Fields.ENABLED);
     if (!on.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
     rhythm.switchTo(on.booleanValue());

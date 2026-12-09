@@ -17,7 +17,6 @@ import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +58,6 @@ public class MailInbox {
   private final MailEntryRepository journal;
   private final ParentRepository parents;
   private final MailSender sender;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   /** A letter of an automation comes back within this time of being handed over, or it is no longer ours to find. */
@@ -71,7 +69,6 @@ public class MailInbox {
    * to that address in the last days is it.
    */
   public boolean gaveBack(String messageId, String email, String why) {
-    schema.ensure();
     if (messageId != null && !messageId.isBlank()) {
       Integer changed = tx.execute((status) -> journal.gaveBack(messageId, why));
       if (changed != null && changed > 0) return true;
@@ -106,7 +103,6 @@ public class MailInbox {
     if (id == null || id.isBlank()) id = Json.text(Json.at(letter, UUID).path(0));
     if (id == null || id.isBlank()) return false;
     String key = id;
-    schema.ensure();
     if (Boolean.TRUE.equals(tx.execute((status) -> journal.existsByResendIdAndDirection(key, MailDirection.IN.wire())))) return false;
     String from = Mail.addressOf(Json.text(Json.at(Json.at(letter, FROM), ADDRESS)));
     JsonNode to = Json.at(letter, RECIPIENTS).isArray() && !Json.at(letter, RECIPIENTS).isEmpty() ? Json.at(letter, RECIPIENTS).get(0) : Json.at(letter, TO).path(0);
@@ -145,7 +141,6 @@ public class MailInbox {
 
   /** The conversations, newest first, and how many received letters are unread. */
   public Map<String, Object> threads() {
-    schema.ensure();
     return tx.execute((status) -> {
       List<Map<String, Object>> rows = journal.threads().stream().map((r) -> Json.map(
           MailFields.ADDRESS, r[0],
@@ -162,7 +157,6 @@ public class MailInbox {
 
   /** Every letter of one conversation, oldest first, with their texts. */
   public List<Map<String, Object>> conversation(String address) {
-    schema.ensure();
     String clean = address == null ? "" : address.strip().toLowerCase(java.util.Locale.ROOT);
     return tx.execute((status) -> journal.findByAddressOrderByCreatedAtAsc(clean).stream().map((m) -> Json.map(
         MailFields.ID, m.getId(),
@@ -180,7 +174,6 @@ public class MailInbox {
   }
 
   public void markRead(String address) {
-    schema.ensure();
     String clean = address == null ? "" : address.strip().toLowerCase(java.util.Locale.ROOT);
     tx.executeWithoutResult((status) -> journal.markRead(clean));
   }

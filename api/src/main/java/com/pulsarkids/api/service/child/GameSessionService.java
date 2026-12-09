@@ -1,6 +1,5 @@
 package com.pulsarkids.api.service.child;
 
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.data.child.Child;
 import com.pulsarkids.api.data.child.ChildRepository;
@@ -35,7 +34,6 @@ public class GameSessionService {
   private final GameLockRepository locks;
   private final ChildRepository children;
   private final ParentRepository parents;
-  private final SchemaService schema;
   /** Since when each account's tokens are taken (empty — always); read once per account, kept up to date here. */
   private final Map<Integer, Instant> cutoffs = new ConcurrentHashMap<>();
   /** The same for each child that was signed out everywhere on its own. */
@@ -92,7 +90,6 @@ public class GameSessionService {
   /** Was a token of this account issued at `issuedAtMs` (epoch ms, `Auth.issuedAtOf`) ended by «Вийти на всіх пристроях»? */
   public boolean isEnded(int parentId, long issuedAtMs) {
     Instant from = cutoffs.computeIfAbsent(parentId, (id) -> {
-      schema.ensure();
       return parents.sessionsFromOf(id).orElse(Instant.EPOCH);
     });
     return issuedAtMs < from.toEpochMilli();
@@ -101,7 +98,6 @@ public class GameSessionService {
   /** Was a child's token issued at `issuedAtMs` ended by that child's own «Вийти на всіх пристроях» (`web/session/ChildCutoffFilter`)? */
   public boolean isChildEnded(String childId, long issuedAtMs) {
     Instant own = childCutoffs.computeIfAbsent(childId, (id) -> {
-      schema.ensure();
       return children.sessionsFromOf(id).orElse(Instant.EPOCH);
     });
     return issuedAtMs < own.toEpochMilli();

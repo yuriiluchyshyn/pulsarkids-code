@@ -16,7 +16,6 @@ import com.pulsarkids.api.referral.model.GiftState;
 import com.pulsarkids.api.referral.model.ReferralChannel;
 import com.pulsarkids.api.referral.model.ReferralStatus;
 import com.pulsarkids.api.referral.model.RewardType;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.model.HttpError;
 import java.time.Duration;
 import java.time.Instant;
@@ -47,7 +46,6 @@ public class ReferralService {
   private final ReferralRepository referrals;
   private final ChildRepository children;
   private final ParentRepository parents;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   /**
@@ -66,7 +64,6 @@ public class ReferralService {
 
   /** Every gift of every planet of a child, with what the child sees of it (the newest invitation decides). */
   public Map<String, Object> gifts(String childId) {
-    schema.ensure();
     return tx.execute((status) -> {
       List<Referral> rows = referrals.findByInviterChildIdOrderByIdAsc(childId);
       completeWaiting(rows);
@@ -93,7 +90,6 @@ public class ReferralService {
   public Sent send(int parentId, String childId, int planet, int slot, ReferralChannel channel, String recipientName, Lang lang) {
     if (!ReferralRules.validSlot(planet, slot) || channel == null) throw new HttpError(ApiError.INVALID_REFERRAL);
     String name = ReferralRules.cleanName(recipientName);
-    schema.ensure();
     Referral made = tx.execute((status) -> {
       if (referrals.countByInviterChildIdAndCreatedAtAfter(childId, Instant.now().minus(Duration.ofDays(1))) >= ReferralRules.DAILY_LIMIT) {
         throw new HttpError(ApiError.REFERRAL_LIMIT);
@@ -126,7 +122,6 @@ public class ReferralService {
   /** The child opens a ready gift: it stands on the planet. Refuses 409 `referral_not_ready`. */
   public void claim(String childId, int planet, int slot) {
     if (!ReferralRules.validSlot(planet, slot)) throw new HttpError(ApiError.INVALID_REFERRAL);
-    schema.ensure();
     tx.executeWithoutResult((status) -> {
       List<Referral> rows = referrals.findByInviterChildIdOrderByIdAsc(childId);
       completeWaiting(rows);
@@ -140,7 +135,6 @@ public class ReferralService {
 
   /** What a link says, for the sign-in page's banner; its first opening is noted (`clicked`). */
   public Map<String, Object> invite(String token) {
-    schema.ensure();
     return tx.execute((status) -> {
       Optional<Referral> found = token == null ? Optional.empty() : referrals.findByToken(token.strip());
       if (found.isEmpty()) return Json.map(ReferralFields.VALID, false, ReferralFields.EXPIRED, false, ReferralFields.CHILD_NAME, null);
@@ -162,7 +156,6 @@ public class ReferralService {
    */
   public boolean joined(String token, int parentId, boolean created) {
     if (token == null || token.isBlank() || !created) return false;
-    schema.ensure();
     return Boolean.TRUE.equals(tx.execute((status) -> referrals.findByToken(token.strip()).map((r) -> {
       if (!ReferralRules.open(r.getStatus()) || r.getInviterParentId() == parentId || r.getInvitedParentId() != null) return false;
       r.setInvitedParentId(parentId);
@@ -175,7 +168,6 @@ public class ReferralService {
 
   /** The admin's «Запрошення»: the numbers and every invitation. */
   public Map<String, Object> admin() {
-    schema.ensure();
     return tx.execute((status) -> {
       List<Referral> rows = referrals.findAllByOrderByIdDesc();
       completeWaiting(rows);

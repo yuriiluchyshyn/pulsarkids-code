@@ -15,7 +15,6 @@ import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.Mailing;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.plans.PlanTier;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -39,7 +38,6 @@ public class MailingsService {
   private final EngagementService engagement;
   private final MailSwitches switches;
   private final EngagementPerks perks;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   private static List<String> kindsOf(Mailing mailing) {
@@ -73,7 +71,6 @@ public class MailingsService {
 
   /** The mailings with how many are subscribed. */
   public List<Map<String, Object>> all() {
-    schema.ensure();
     Engagement.Programme programme = engagement.programme();
     Map<Integer, PlanTier> tiers = perks.tiers();
     List<Parent> everyone = tx.execute((status) -> parents.findAll());
@@ -87,7 +84,6 @@ public class MailingsService {
 
   /** One page of a mailing's accounts; `who` — a part of the address or the account's number, `subscribed` — null for all. */
   public Map<String, Object> accounts(Mailing mailing, String who, Boolean subscribed, int page) {
-    schema.ensure();
     Engagement.Programme programme = engagement.programme();
     Map<Integer, PlanTier> tiers = perks.tiers();
     String asked = who == null ? "" : who.strip().toLowerCase(Locale.ROOT);

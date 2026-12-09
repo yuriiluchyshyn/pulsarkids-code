@@ -1,7 +1,6 @@
 package com.pulsarkids.api.service.account;
 
 import com.pulsarkids.api.service.billing.SubscriptionService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.core.account.auth0.Auth0Users;
 import com.pulsarkids.api.core.brevo.Brevo;
 import com.pulsarkids.api.common.json.Json;
@@ -41,7 +40,6 @@ public class AccountErasureService {
   private final ParentRepository parents;
   private final AccountService accounts;
   private final SubscriptionService subscriptions;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   /** The account step refused: other steps still have something (`force` deletes the account anyway). */
@@ -71,7 +69,6 @@ public class AccountErasureService {
   private record Who(int id, String email) {}
 
   private Who who(int parentId) {
-    schema.ensure();
     Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
     return parent == null ? null : new Who(parentId, parent.getEmail() == null ? "" : parent.getEmail().strip().toLowerCase(Locale.ROOT));
   }

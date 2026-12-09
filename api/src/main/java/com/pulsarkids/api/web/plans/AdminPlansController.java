@@ -1,5 +1,6 @@
 package com.pulsarkids.api.web.plans;
 
+import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.content.GameIndex;
@@ -7,7 +8,6 @@ import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.plans.PlanRights;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;
-import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.billing.BillingService;
@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
  * `games` in the answer is every game as it stands; `chosen` — only the owner's own choices. 400 `invalid_plan_rights`
  * keeps nothing. Requires `x-admin-key`.
  */
+@AdminOnly
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(Routes.ADMIN_PLANS)
@@ -42,13 +43,11 @@ public class AdminPlansController extends ApiController {
 
   @GetMapping
   public ResponseEntity<Object> get(HttpServletRequest request) {
-    Requests.requireAdmin(request);
     return view();
   }
 
   @PutMapping
   public ResponseEntity<Object> put(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
     if (!plans.edit(Json.at(body, Fields.PLANS))) throw new HttpError(ApiError.INVALID_PLAN_RIGHTS);
     // The children a plan includes and what is shown of the plans come from here: what was made of them is dropped.
     billing.forgetCatalog();

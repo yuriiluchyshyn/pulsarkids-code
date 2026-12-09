@@ -16,7 +16,6 @@ import com.pulsarkids.api.model.marketing.VisitEvent;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.billing.BillingService;
 import com.pulsarkids.api.service.marketing.MarketingService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.service.marketing.VisitService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
@@ -56,7 +55,6 @@ public class HealthController extends ApiController {
   private final MarketingService marketing;
   private final BillingService billing;
   private final VisitService visits;
-  private final SchemaService schema;
   private final ObjectProvider<BuildProperties> build;
 
   private static ResponseEntity<Object> fresh(Object... pairs) {
@@ -96,7 +94,6 @@ public class HealthController extends ApiController {
     Marketing.Visit visit = Marketing.cleanVisit(body);
     // An arrival on the site is counted by the site's own address (`POST /api/site/visits`).
     if (visit.mode() == LinkMode.SITE) {
-      schema.ensure();
       return fresh(Fields.OK, true, Fields.DEMO_MINUTES, marketing.demoMinutes());
     }
     return fresh(visits.arrive(visit, Requests.clientIp(request), Requests.country(request), Requests.userAgent(request)));
@@ -109,7 +106,6 @@ public class HealthController extends ApiController {
     if (!Json.isInt(visit) || !Secrets.safeEqual(Json.text(Json.at(body, Fields.TOKEN)), VisitService.token(Json.intOf(visit)))) throw new HttpError(ApiError.INVALID_TICKET);
     VisitEvent event = Wire.of(VisitEvent.class, Json.at(body, Fields.EVENT));
     if (event == null) throw new HttpError(ApiError.INVALID_EVENT);
-    schema.ensure();
     marketing.markVisit(Json.intOf(visit), event);
     return fresh(Fields.OK, true);
   }

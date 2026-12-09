@@ -25,7 +25,6 @@ import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.demo.DemoService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.service.billing.SubscriptionService;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -72,7 +71,6 @@ public class BrevoSync {
   private final EngagementPerks perks;
   /** The programme's list and letters; asked lazily, the programme itself asks this service for the admin. */
   private final org.springframework.beans.factory.ObjectProvider<EngagementService> engagement;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private final BrevoLists lists;
   private final MailSwitches switches;
@@ -122,7 +120,6 @@ public class BrevoSync {
 
   /** One pass: every changed account is pushed, every contact of an account that is gone is deleted. Answers how many were pushed. */
   public int pass() {
-    schema.ensure();
     prepare();
     List<Parent> all = tx.execute((status) -> parents.findAll());
     Map<Integer, PlanTier> tiers = perks.tiers();

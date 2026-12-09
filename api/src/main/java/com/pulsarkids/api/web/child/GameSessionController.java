@@ -11,7 +11,6 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.account.AccountService;
 import com.pulsarkids.api.service.child.GameSessionService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +37,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class GameSessionController extends ApiController {
   private final GameSessionService games;
   private final AccountService accounts;
-  private final SchemaService schema;
 
   /** The child and the tab a request names; refused when the child is not the account's or the tab says nothing. */
   private record Seat(String childId, String sessionId) {}
@@ -55,7 +53,6 @@ public class GameSessionController extends ApiController {
   @PostMapping(Routes.GAME_SESSION)
   public ResponseEntity<Object> claim(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
-    schema.ensure();
     accounts.requireEnabled((int) user.id());
     Seat seat = seatOf(user, body);
     if (!games.claim(seat.childId(), seat.sessionId())) throw new HttpError(ApiError.GAME_BUSY);
@@ -65,7 +62,6 @@ public class GameSessionController extends ApiController {
   @PostMapping(Routes.GAME_SESSION + Routes.RELEASE)
   public ResponseEntity<Object> release(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
-    schema.ensure();
     Seat seat = seatOf(user, body);
     games.release(seat.childId(), seat.sessionId());
     return ok(Fields.OK, true);
@@ -76,7 +72,6 @@ public class GameSessionController extends ApiController {
   public ResponseEntity<Object> logoutChild(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
-    schema.ensure();
     String childId = Json.text(Json.at(body, Fields.CHILD_ID));
     if (!games.isOwn((int) user.id(), childId)) throw new HttpError(ApiError.INVALID_CHILD_PROFILE_ID);
     games.endChildSessions((int) user.id(), childId);
@@ -87,7 +82,6 @@ public class GameSessionController extends ApiController {
   public ResponseEntity<Object> logoutAll(HttpServletRequest request) {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
-    schema.ensure();
     games.endAllSessions((int) user.id());
     return ok(Fields.OK, true, Fields.TOKEN, Auth.signToken(user.id(), user.email()));
   }

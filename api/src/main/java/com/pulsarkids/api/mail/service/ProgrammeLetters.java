@@ -30,7 +30,6 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.service.marketing.MarketingService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -85,7 +84,6 @@ public class ProgrammeLetters {
   private final MailSender sender;
   private final MarketingService settings;
   private final EngagementService engagement;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private final RandomGenerator random = RandomGenerator.getDefault();
 
@@ -94,7 +92,6 @@ public class ProgrammeLetters {
 
   /** Whether the owner switched the programmes on. */
   public boolean on() {
-    schema.ensure();
     return Json.at(settings.setting(SETTING), Fields.ENABLED).asBoolean(false);
   }
 

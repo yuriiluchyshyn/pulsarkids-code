@@ -35,7 +35,6 @@ import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.service.i18n.Messages;
 import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.plans.PlansService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -98,7 +97,6 @@ public class RhythmLetters {
   private final EngagementPerks perks;
   private final PlansService plans;
   private final Messages messages;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private final RandomGenerator random = RandomGenerator.getDefault();
 
@@ -106,7 +104,6 @@ public class RhythmLetters {
   private volatile Instant poolAt;
 
   public boolean on() {
-    schema.ensure();
     return Json.at(settings.setting(SETTING), Fields.ENABLED).asBoolean(false);
   }
 

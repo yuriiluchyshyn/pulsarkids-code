@@ -1,6 +1,5 @@
 package com.pulsarkids.api.service.plans;
 
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.plans.PlanRights;
 import com.pulsarkids.api.data.plans.PlanGame;
@@ -30,7 +29,6 @@ public class PlansService {
 
   private final PlanRowRepository rows;
   private final PlanGameRepository games;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private volatile Map<PlanTier, PlanRights> kept;
   private volatile long keptAt;
@@ -55,7 +53,6 @@ public class PlansService {
 
   /** The plans as the database has them this moment — what the admin panel shows and edits. */
   public Map<PlanTier, PlanRights> stored() {
-    schema.ensure();
     Map<PlanTier, PlanRights> read = tx.execute((status) -> {
       Map<String, Map<String, Boolean>> chosen = new HashMap<>();
       for (PlanGame game : games.findAll()) chosen.computeIfAbsent(game.getId().planId(), (id) -> new HashMap<>()).put(game.getId().gameId(), game.isOpen());

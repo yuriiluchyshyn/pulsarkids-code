@@ -15,7 +15,6 @@ import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -54,7 +53,6 @@ public class MailOutbox {
   private final MailSwitches switches;
   private final MailLetterRepository letters;
   private final ParentRepository parents;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private final MailSender sender;
 
@@ -88,7 +86,6 @@ public class MailOutbox {
 
   /** Puts a letter into the outbox; it leaves with the next pass of the dispatcher. */
   public MailLetter queue(Letter letter) {
-    schema.ensure();
     MailLetter row = new MailLetter();
     row.setKind(letter.kind().wire());
     row.setParentId(letter.parentId());
@@ -133,7 +130,6 @@ public class MailOutbox {
   public synchronized int dispatch(Instant now) {
     String key = Env.get(Vars.BREVO_API_KEY);
     if (key == null || key.isBlank()) return 0;
-    schema.ensure();
     long sentToday = tx.execute((status) -> letters.countByStatusAndSentAtAfter(MailStatus.SENT.wire(), now.minus(Duration.ofDays(1))));
     int room = (int) Math.max(0, dailyLimit() - sentToday);
     if (room == 0) return 0;
@@ -193,7 +189,6 @@ public class MailOutbox {
 
   /** A failed (or skipped) letter goes back into the queue. */
   public boolean retry(long id) {
-    schema.ensure();
     return Boolean.TRUE.equals(tx.execute((status) -> letters.findById(id).map((letter) -> {
       letter.setStatus(MailStatus.PENDING.wire());
       letter.setAttempts(0);
@@ -205,7 +200,6 @@ public class MailOutbox {
 
   /** What the admin page shows: whether this instance sends, the day's limit, counts by status and the latest letters (no bodies). */
   public Map<String, Object> overview() {
-    schema.ensure();
     return tx.execute((status) -> {
       Map<String, Object> counts = new LinkedHashMap<>();
       for (MailStatus s : MailStatus.values()) counts.put(s.wire(), 0L);

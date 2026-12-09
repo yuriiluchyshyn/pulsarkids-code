@@ -1,6 +1,6 @@
 package com.pulsarkids.api.web.account;
+import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
-import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
 
 import com.pulsarkids.api.model.HttpError;
@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
  * A step that failed is answered 200 with `status: failed` and the service's own words in `error`, so the page shows
  * why and offers the step again. 404 — the account is gone.
  */
+@AdminOnly
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(Routes.ADMIN_ERASURE)
@@ -41,7 +42,6 @@ public class AdminErasureController extends ApiController {
 
   @GetMapping
   public ResponseEntity<Object> plan(HttpServletRequest request, @RequestParam(name = Fields.ID, required = false) String id) {
-    Requests.requireAdmin(request);
     Integer parentId = whole(id);
     if (parentId == null) throw new HttpError(ApiError.INVALID_PARENT_ID);
     String email = erasure.emailOf(parentId);
@@ -52,7 +52,6 @@ public class AdminErasureController extends ApiController {
 
   @PostMapping
   public ResponseEntity<Object> run(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
     JsonNode parentId = Json.at(body, Fields.PARENT_ID);
     if (!Json.isInt(parentId)) throw new HttpError(ApiError.INVALID_PARENT_ID);
     ErasureStep step = Wire.of(ErasureStep.class, Json.at(body, Fields.STEP));

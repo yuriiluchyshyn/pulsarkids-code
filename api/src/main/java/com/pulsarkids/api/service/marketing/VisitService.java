@@ -1,6 +1,5 @@
 package com.pulsarkids.api.service.marketing;
 
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.marketing.Marketing;
@@ -25,7 +24,6 @@ public class VisitService {
   private static final String VISITOR = ":visitor:";
 
   private final MarketingService marketing;
-  private final SchemaService schema;
 
   /** Lets the browser that made a visit — and nobody else — say what became of it. */
   public static String token(long id) {
@@ -44,7 +42,6 @@ public class VisitService {
    * `{ ok, demoMinutes, visit?, token? }`.
    */
   public Map<String, Object> arrive(Marketing.Visit visit, String clientIp, String country, String userAgent) {
-    schema.ensure();
     int minutes = marketing.demoMinutes();
     boolean known = visit.link() != null && marketing.linkExists(visit.link());
     Marketing.Visit kept = known ? visit : visit.withLink(null);

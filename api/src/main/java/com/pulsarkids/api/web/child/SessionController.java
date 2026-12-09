@@ -12,7 +12,6 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.child.SessionEnd;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.service.child.ScreenTimeService;
 import com.pulsarkids.api.service.billing.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,7 +42,6 @@ public class SessionController extends ApiController {
   }
 
   private final ScreenTimeService screenTime;
-  private final SchemaService schema;
   private final SubscriptionService subscriptions;
 
   /** A play segment begins. Body: { tz_offset_min, child_profile_id?, gameId? }; 403 `game_closed` — a game closed in the family's plan. */
@@ -83,7 +81,6 @@ public class SessionController extends ApiController {
     if (childId == null || childId.isEmpty()) throw new HttpError(ApiError.INVALID_CHILD_PROFILE_ID);
     int tz = ScreenTime.clampTzOffset(Json.number(Json.at(body, Fields.TZ_OFFSET_MIN)));
 
-    schema.ensure();
     long now = System.currentTimeMillis();
     ScreenTimeService.Tracked result = screenTime.track((int) user.id(), childId, (state, limits) -> transition.apply(state, limits, now, tz, body));
     if (result == null) throw new HttpError(ApiError.CHILD_NOT_FOUND);

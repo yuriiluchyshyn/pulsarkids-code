@@ -17,8 +17,8 @@ import org.springframework.stereotype.Service;
 /**
  * The normalised `wk_` schema — `src/main/resources/db/schema.sql`, written so it
  * can be run again and again (`IF NOT EXISTS`). It is applied once per running
- * instance, on the first request that needs the database; Hibernate only maps
- * the tables (`data/entity`). There are no migrations: a new column is an
+ * instance, before the first connection to the database is handed out
+ * (`aspect/SchemaAspect`); Hibernate only maps the tables (`data/<domain>`). There are no migrations: a new column is an
  * `ALTER TABLE … ADD COLUMN IF NOT EXISTS` in that file plus a field of its entity.
  *
  *   wk_parents          parent accounts (email identity) + active child
@@ -43,7 +43,12 @@ public class SchemaService {
   private static final String SCHEMA = "/db/schema.sql";
 
   private final DataSource dataSource;
-  private boolean ready;
+  private volatile boolean ready;
+
+  /** Whether this instance has applied the schema already (no lock: asked before every connection). */
+  public boolean ready() {
+    return ready;
+  }
 
   public synchronized void ensure() {
     if (ready) return;

@@ -8,7 +8,6 @@ import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.account.AccountService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +29,6 @@ public class NicknameController extends ApiController {
   private static final Pattern NICKNAME = Pattern.compile("^[a-z0-9_]{3,12}$");
 
   private final AccountService accounts;
-  private final SchemaService schema;
 
   @Override
   protected ApiError failure() {
@@ -42,7 +40,6 @@ public class NicknameController extends ApiController {
     Auth.User user = Requests.requireUser(request);
     String nick = raw == null ? "" : raw.strip().toLowerCase();
     if (!NICKNAME.matcher(nick).matches()) throw new HttpError(ApiError.INVALID_NICKNAME);
-    schema.ensure();
     return ok(Fields.AVAILABLE, accounts.isNicknameAvailable(nick, (int) user.id()));
   }
 }

@@ -13,7 +13,6 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.service.speech.SpeechService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
@@ -55,7 +54,6 @@ public class TtsController extends ApiController {
   private static final int VISITORS_KEPT = 10_000;
 
   private final SpeechService speech;
-  private final SchemaService schema;
 
   /** New phrases made for the trial game, per visitor and hour (`<address hash>:<hour>`). Lost with the instance — that is fine. */
   private final Map<String, AtomicInteger> trialPhrases = new ConcurrentHashMap<>();
@@ -65,7 +63,6 @@ public class TtsController extends ApiController {
     Auth.User user = Requests.requireUser(request);
     String text = textOf(body);
 
-    schema.ensure();
     SpeechService.Config config = speech.configOf((int) user.id());
     String apiKey = config.enabled() ? Secrets.decrypt(config.encryptedKey()) : null;
     if (apiKey == null || apiKey.isEmpty()) throw new HttpError(ApiError.TTS_DISABLED);
@@ -76,14 +73,12 @@ public class TtsController extends ApiController {
 
   @GetMapping(Routes.TRIAL)
   public ResponseEntity<Object> trialEnabled() {
-    schema.ensure();
     return ok(Fields.ENABLED, speech.trialSpeech().live());
   }
 
   @PostMapping(Routes.TRIAL)
   public ResponseEntity<Object> speakInTrial(HttpServletRequest request, @RequestBody(required = false) JsonNode body) throws Tts.Failed {
     String text = textOf(body);
-    schema.ensure();
     SpeechService.TrialSpeech trial = speech.trialSpeech();
     String apiKey = trial.live() ? Secrets.decrypt(trial.encryptedKey()) : null;
     if (apiKey == null || apiKey.isEmpty()) throw new HttpError(ApiError.TTS_DISABLED);

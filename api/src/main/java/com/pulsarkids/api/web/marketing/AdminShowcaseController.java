@@ -1,7 +1,7 @@
 package com.pulsarkids.api.web.marketing;
+import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.marketing.ShowcaseAudience;
-import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
  * `campaign_overlap` (`conflict` — the other campaign's name), `campaign_not_found`. Requires `x-admin-key`.
  * A change of what holds orders the static site built anew within a minute (`site/service/ShowcaseBuilds`).
  */
+@AdminOnly
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(Routes.ADMIN_SHOWCASE)
@@ -45,17 +46,14 @@ public class AdminShowcaseController extends ApiController {
   private final BillingService billing;
   @GetMapping
   public ResponseEntity<Object> get(HttpServletRequest request) {
-    Requests.requireAdmin(request);
     return fresh(view(showcase.stored()));
   }
   @PutMapping
   public ResponseEntity<Object> put(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
     return fresh(view(showcase.save(kept(() -> Showcase.edited(showcase.stored(), body)))));
   }
   @PostMapping(Routes.SHOWCASE_END)
   public ResponseEntity<Object> end(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
     String id = Json.text(Json.at(body, Fields.ID));
     return fresh(view(showcase.save(kept(() -> Showcase.ended(showcase.stored(), id == null ? "" : id, showcase.now())))));
   }

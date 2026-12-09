@@ -12,7 +12,6 @@ import com.pulsarkids.api.mail.model.MailDirection;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailStatus;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -35,7 +34,6 @@ public class MailSender {
 
   private final MailEntryRepository journal;
   private final ParentRepository parents;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   /**
@@ -141,7 +139,6 @@ public class MailSender {
 
   private void record(Outgoing letter, String resendId, MailStatus outcome, String error) {
     try {
-      schema.ensure();
       String about = Mail.addressOf(letter.about() == null ? letter.to() : letter.about());
       if (about == null) about = letter.to() == null ? "" : letter.to().toLowerCase(Locale.ROOT);
       String other = about;

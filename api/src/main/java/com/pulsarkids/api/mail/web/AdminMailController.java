@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.web;
 
+import com.pulsarkids.api.common.aop.AdminOnly;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.MailFields;
@@ -15,8 +16,6 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;
-import com.pulsarkids.api.http.Requests;
-import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
@@ -43,6 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   POST /api/admin/mail { action: "retry", id }         → { queued }  a failed letter back into the queue
  * Requires `x-admin-key`.
  */
+@AdminOnly
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(MailRoutes.ADMIN_MAIL)
@@ -51,7 +51,6 @@ public class AdminMailController extends ApiController {
   private final DigestService digests;
   private final MailInbox inbox;
   private final MailLog journal;
-  private final HttpServletRequest request;
 
   private static final String LOG = "log";
   private static final String COMMA = ",";
@@ -73,14 +72,12 @@ public class AdminMailController extends ApiController {
   public ResponseEntity<Object> log(@RequestParam(name = MailFields.KINDS, required = false) String kinds, @RequestParam(name = MailFields.FROM, required = false) String from,
       @RequestParam(name = MailFields.TO, required = false) String to, @RequestParam(name = MailFields.WHO, required = false) String who,
       @RequestParam(name = Fields.PAGE, defaultValue = "1") int page) {
-    Requests.requireAdmin(request);
     List<MailKind> asked = parts(kinds).stream().map((kind) -> Wire.of(MailKind.class, kind)).filter(Objects::nonNull).toList();
     return ok(journal.find(new MailLog.Filter(asked, day(from), day(to), parts(who), Math.max(1, page))));
   }
 
   @GetMapping
   public ResponseEntity<Object> read(@RequestParam(name = MailFields.PART, required = false) String part, @RequestParam(name = MailFields.ADDRESS, required = false) String address) {
-    Requests.requireAdmin(request);
     if (address != null) return ok(MailFields.LETTERS_OF, inbox.conversation(address));
     if (THREADS.equals(part)) return ok(inbox.threads());
     return ok(outbox.overview());
@@ -88,7 +85,6 @@ public class AdminMailController extends ApiController {
 
   @PostMapping
   public ResponseEntity<Object> act(@RequestBody(required = false) JsonNode body) {
-    Requests.requireAdmin(request);
     MailAction action = Wire.of(MailAction.class, Json.at(body, MailFields.ACTION));
     if (action == null) throw new HttpError(ApiError.INVALID_REQUEST);
     return switch (action) {

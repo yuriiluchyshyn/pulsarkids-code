@@ -27,7 +27,6 @@ import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.account.AccountErasureService;
 import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.i18n.Messages;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,13 +58,11 @@ public class InactiveService {
   private final EngagementPerks perks;
   private final MarketingService settings;
   private final Messages messages;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   public record Programme(boolean on, Instant since) {}
 
   public Programme programme() {
-    schema.ensure();
     JsonNode kept = settings.setting(SETTING);
     String since = Json.text(Json.at(kept, SINCE));
     return new Programme(Json.at(kept, Fields.ENABLED).asBoolean(false), since == null ? null : Instant.parse(since));

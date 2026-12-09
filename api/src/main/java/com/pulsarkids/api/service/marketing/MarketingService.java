@@ -1,6 +1,5 @@
 package com.pulsarkids.api.service.marketing;
 
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.BooleanNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -72,7 +71,6 @@ public class MarketingService {
   private final LinkRepository links;
   private final VisitRepository visits;
   private final ParentRepository parents;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   private volatile ObjectNode rules;
@@ -137,7 +135,6 @@ public class MarketingService {
    * not show the owner the old value just after they saved the new one.
    */
   public boolean paidModeStored() {
-    schema.ensure();
     JsonNode value = tx.execute((status) -> settings.findById(PAID_MODE_KEY).map((row) -> row.getValue()).orElse(null));
     return value != null && value.isBoolean() && value.booleanValue();
   }
@@ -163,7 +160,6 @@ public class MarketingService {
 
   /** The Stripe mode as the database has it this moment — what the admin panel shows. */
   public BillingMode stripeModeStored() {
-    schema.ensure();
     JsonNode value = tx.execute((status) -> settings.findById(STRIPE_MODE_KEY).map((row) -> row.getValue()).orElse(null));
     return Wire.of(BillingMode.class, value, BillingMode.TEST);
   }
@@ -187,7 +183,6 @@ public class MarketingService {
   /** When the paid mode was first switched on, or null (`PAID_SINCE_KEY`); read at most every `PAID_MODE_TTL_MS`. */
   public Instant paidSince() {
     if (paidSinceAt > 0 && System.currentTimeMillis() - paidSinceAt < PAID_MODE_TTL_MS) return paidSinceKept;
-    schema.ensure();
     JsonNode value = tx.execute((status) -> settings.findById(PAID_SINCE_KEY).map((row) -> row.getValue()).orElse(null));
     Instant since = null;
     if (value != null && value.isTextual()) {
@@ -212,7 +207,6 @@ public class MarketingService {
   public ObjectNode availabilityRules() {
     ObjectNode kept = rules;
     if (kept != null && System.currentTimeMillis() - rulesAt < RULES_TTL_MS) return kept;
-    schema.ensure();
     ObjectNode config = Availability.clean(tx.execute((status) -> settings.findById(AVAILABILITY_KEY).map((row) -> row.getValue()).orElse(null)));
     rules = config;
     rulesAt = System.currentTimeMillis();

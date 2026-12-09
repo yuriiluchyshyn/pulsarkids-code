@@ -30,7 +30,6 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.i18n.Messages;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -66,7 +65,6 @@ public class EngagementService {
   private final ChildRepository children;
   private final ChildStatsRepository stats;
   private final Messages messages;
-  private final SchemaService schema;
   private final MarketingService settings;
   private final EngagementPerks perks;
   private final MailSwitches switches;
@@ -74,7 +72,6 @@ public class EngagementService {
 
   /** The programme as the owner set it; off until they switch it on. */
   public Engagement.Programme programme() {
-    schema.ensure();
     JsonNode kept = settings.setting(SETTING);
     String since = Json.text(Json.at(kept, SINCE));
     return new Engagement.Programme(Json.at(kept, Fields.ENABLED).asBoolean(false), since == null ? null : Instant.parse(since), Json.at(kept, MailFields.EU_DISCOUNTS).asBoolean(false));

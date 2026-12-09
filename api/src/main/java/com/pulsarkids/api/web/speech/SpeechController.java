@@ -18,7 +18,6 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.speech.ReadingStage;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.service.speech.SpeechService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
@@ -52,7 +51,6 @@ public class SpeechController extends ApiController {
   static final String MIC_ON = "mic:on";
 
   private final SpeechService speech;
-  private final SchemaService schema;
   private final ChildRepository children;
   private final ChildTreasureRepository treasures;
 
@@ -67,7 +65,6 @@ public class SpeechController extends ApiController {
       @RequestParam(value = Fields.LANG, required = false) String lang,
       @RequestParam(value = Fields.CHILD_ID, required = false) String childId) throws Stt.Failed, IOException {
     Auth.User user = Requests.requireUser(request);
-    schema.ensure();
     String child = user.childId() != null ? user.childId() : childId;
     if (child == null || (user.childId() == null && !children.existsByIdAndParentId(child, (int) user.id()))) throw new HttpError(ApiError.CHILD_NOT_FOUND);
     if (!treasures.existsById(new ChildTreasure.Key(child, MIC_ON))) throw new HttpError(ApiError.MIC_NOT_ALLOWED);

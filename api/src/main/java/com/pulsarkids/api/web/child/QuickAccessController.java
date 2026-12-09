@@ -14,7 +14,6 @@ import com.pulsarkids.api.model.child.QuickChoice;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.service.account.AccountService;
 import com.pulsarkids.api.service.child.QuickAccessService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +44,6 @@ public class QuickAccessController extends ApiController {
 
   private final QuickAccessService quick;
   private final AccountService accounts;
-  private final SchemaService schema;
 
   @GetMapping
   public ResponseEntity<Object> read(
@@ -75,7 +73,6 @@ public class QuickAccessController extends ApiController {
     Auth.User user = Requests.requireUser(request);
     if (deviceId == null || !DEVICE_ID.matcher(deviceId).matches() || audience == null) throw new HttpError(ApiError.INVALID_REQUEST);
     int parentId = (int) user.id();
-    schema.ensure();
     if (user.childId() != null) {
       // A child: its own game, whatever the request names.
       if (audience != QuickAudience.KID) throw new HttpError(ApiError.INVALID_TOKEN);

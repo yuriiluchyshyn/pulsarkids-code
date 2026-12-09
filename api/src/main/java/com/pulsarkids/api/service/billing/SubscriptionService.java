@@ -3,7 +3,6 @@ package com.pulsarkids.api.service.billing;
 import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.marketing.ShowcaseService;
 import com.pulsarkids.api.service.plans.PlansService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.core.account.Consoles;
 import com.pulsarkids.api.common.json.Json;
@@ -171,7 +170,6 @@ public class SubscriptionService implements PlanPerks {
   private final ChildRepository childProfiles;
   private final BillingService billing;
   private final MarketingService marketing;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private final ShowcaseService showcase;
   private final PlansService planRights;
@@ -232,7 +230,6 @@ public class SubscriptionService implements PlanPerks {
 
   /** The account's customer on a side of Stripe, or null. */
   public String customerOf(int parentId, BillingMode mode) {
-    schema.ensure();
     return tx.execute((status) -> parents.findById(parentId).map((p) -> customerOf(p, mode)).orElse(null));
   }
 

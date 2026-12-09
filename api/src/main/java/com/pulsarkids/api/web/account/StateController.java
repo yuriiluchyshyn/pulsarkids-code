@@ -17,7 +17,6 @@ import com.pulsarkids.api.service.marketing.ConversionsService;
 import com.pulsarkids.api.core.marketing.MetaConversions;
 import com.pulsarkids.api.service.child.GameSessionService;
 import com.pulsarkids.api.service.marketing.MarketingService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.service.speech.SpeechService;
 import com.pulsarkids.api.service.billing.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,7 +52,6 @@ public class StateController extends ApiController {
   private final AccountService accounts;
   private final SpeechService speech;
   private final MarketingService marketing;
-  private final SchemaService schema;
   private final SubscriptionService subscriptions;
   private final AccountErasureService erasure;
   private final BillingService billing;
@@ -72,7 +70,6 @@ public class StateController extends ApiController {
   @GetMapping
   public ResponseEntity<Object> load(HttpServletRequest request, @RequestParam(name = Fields.TZ_OFFSET_MIN, required = false) String tzOffsetMin) {
     Auth.User user = Requests.requireUser(request);
-    schema.ensure();
     accounts.requireEnabled((int) user.id());
     accounts.markSeen((int) user.id());
     // The version is read before the save itself: a save between the two makes the copy newer than its version (its
@@ -92,7 +89,6 @@ public class StateController extends ApiController {
     Auth.User user = Requests.requireUser(request);
     JsonNode state = Json.at(body, Fields.STATE);
     if (!state.isObject()) throw new HttpError(ApiError.INVALID_STATE);
-    schema.ensure();
     accounts.requireEnabled((int) user.id());
     // A child's session saves nothing while the children are paused (more of them than the plan has room for).
     if (user.childId() != null && subscriptions.overLimit((int) user.id())) throw new HttpError(ApiError.CHILDREN_BLOCKED);
@@ -133,7 +129,6 @@ public class StateController extends ApiController {
   public ResponseEntity<Object> prefs(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
-    schema.ensure();
     JsonNode off = Json.at(body, Fields.CHILD_WIZARD_OFF);
     if (off.isBoolean()) accounts.setChildWizardOff((int) user.id(), off.booleanValue());
     JsonNode offer = Json.at(body, Fields.PLAN_OFFER_OFF);
@@ -168,7 +163,6 @@ public class StateController extends ApiController {
   public ResponseEntity<Object> delete(HttpServletRequest request) {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
-    schema.ensure();
     // No `requireEnabled`: an account the owner switched off is still its parent's to delete.
     // Whole, as the owner's 🗑️ does: Stripe, Auth0 and our letters, then the account (`AccountErasureService`).
     try {

@@ -18,7 +18,6 @@ import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.service.i18n.Messages;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,13 +46,11 @@ public class LockedGamesLetter {
   private final ChildRepository children;
   private final MailSender sender;
   private final Messages messages;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
   private final PlanPerks perks;
 
   /** One pass of the scheduler; answers how many letters went. */
   public int pass(Instant now) {
-    schema.ensure();
     int sent = 0;
     for (Integer parentId : tx.execute((status) -> interest.parentsWith(LockedGames.TOUCHES))) {
       try {

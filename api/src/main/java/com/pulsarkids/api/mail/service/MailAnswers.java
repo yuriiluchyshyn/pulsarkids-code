@@ -14,7 +14,6 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -36,19 +35,16 @@ public class MailAnswers {
 
   private final MailAnswerRepository answers;
   private final ParentRepository parents;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   /** What the family answered to the letter before, or null. */
   public Map<String, Object> read(long parentId, EngagementStep letter) {
-    schema.ensure();
     return tx.execute((status) -> answers.findById(new MailAnswerEntry.Key((int) parentId, letter.wire()))
         .map((one) -> Json.map(MailFields.ANSWER, one.getAnswer(), MailFields.COMMENT, one.getComment())).orElse(null));
   }
 
   /** Keeps the answer in place of the one before. */
   public void keep(long parentId, MailAnswer answer, String comment, Instant now) {
-    schema.ensure();
     String said = comment == null || comment.isBlank() ? null : comment.strip();
     if (said != null && said.length() > MAX_COMMENT) throw new HttpError(ApiError.INVALID_REQUEST);
     tx.executeWithoutResult((status) -> {
@@ -82,7 +78,6 @@ public class MailAnswers {
 
   /** How many answered what (Brevo sends the letters, so who got one is seen in Brevo), and a page of the answers, newest first. */
   public Map<String, Object> all(Filter filter) {
-    schema.ensure();
     return tx.execute((status) -> {
       Map<Integer, Parent> everyone = parents.findAll().stream().collect(Collectors.toMap(Parent::getId, Function.identity()));
       List<MailAnswerEntry> found = answers.findAllByOrderByAnsweredAtDesc().stream()

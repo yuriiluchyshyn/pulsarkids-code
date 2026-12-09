@@ -12,7 +12,6 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.service.child.ActivityService;
 import com.pulsarkids.api.service.child.GameSessionService;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.service.billing.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
@@ -46,7 +45,6 @@ public class ActivityController extends ApiController {
   private final ActivityService activity;
   private final GameSessionService games;
   private final SubscriptionService subscriptions;
-  private final SchemaService schema;
 
   private String childOf(Auth.User user, String named) {
     String childId = named == null ? user.childId() : named;
@@ -69,7 +67,6 @@ public class ActivityController extends ApiController {
   @PostMapping(Routes.LOCKED_GAME)
   public ResponseEntity<Object> locked(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
-    schema.ensure();
     activity.touched((int) user.id(), childOf(user, Json.text(Json.at(body, Fields.CHILD_ID))), gameOf(body));
     return ok(Fields.OK, true);
   }
@@ -77,7 +74,6 @@ public class ActivityController extends ApiController {
   @PostMapping(Routes.CHILD_QUALITY)
   public ResponseEntity<Object> played(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
-    schema.ensure();
     String child = childOf(user, Json.text(Json.at(body, Fields.CHILD_ID)));
     activity.played((int) user.id(), child, gameOf(body), count(body, Fields.AT_ONCE), count(body, Fields.FIRST_MISTAKES), count(body, Fields.REPEAT_MISTAKES));
     return ok(Fields.OK, true);
@@ -86,7 +82,6 @@ public class ActivityController extends ApiController {
   @PostMapping(Routes.CHILD_FACTS)
   public ResponseEntity<Object> told(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
-    schema.ensure();
     JsonNode ids = Json.at(body, Fields.FACTS);
     if (ids == null || !ids.isArray() || ids.size() > MOST_FACTS) throw new HttpError(ApiError.INVALID_REQUEST);
     List<String> told = new ArrayList<>();
@@ -99,7 +94,6 @@ public class ActivityController extends ApiController {
   public ResponseEntity<Object> quality(HttpServletRequest request, @RequestParam(name = Fields.CHILD_ID, required = false) String childId) {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
-    schema.ensure();
     String child = childOf(user, childId);
     if (!subscriptions.allowanceOf((int) user.id()).progress()) throw new HttpError(ApiError.PLAN_REQUIRED);
     return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Json.map(Fields.ROWS, activity.qualityOf((int) user.id(), child)));

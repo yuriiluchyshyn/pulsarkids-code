@@ -6,7 +6,6 @@ import com.pulsarkids.api.mail.data.MailEntry;
 import com.pulsarkids.api.mail.data.MailEntryRepository;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.core.marketing.Availability;
 import jakarta.persistence.criteria.Predicate;
 import java.time.Instant;
@@ -33,14 +32,12 @@ public class MailLog {
   private static final char ESCAPE = '\\';
 
   private final MailEntryRepository journal;
-  private final SchemaService schema;
   private final TransactionTemplate tx;
 
   /** What to show: kinds (none — all), days (both included, by Kyiv), recipients (parts of an address or account numbers). */
   public record Filter(List<MailKind> kinds, LocalDate from, LocalDate to, List<String> who, int page) {}
 
   public Map<String, Object> find(Filter filter) {
-    schema.ensure();
     return tx.execute((status) -> {
       Page<MailEntry> found = journal.findAll(where(filter), PageRequest.of(Math.max(0, filter.page() - 1), PAGE, Sort.by(Sort.Direction.DESC, CREATED_AT, MailFields.ID)));
       List<Map<String, Object>> rows = found.getContent().stream().map((m) -> Json.map(

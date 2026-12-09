@@ -12,7 +12,6 @@ import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.core.brevo.Brevo;
-import com.pulsarkids.api.service.schema.SchemaService;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +37,6 @@ public class SheetLeadService {
   private static final String OLD_TABLE = "wk_sheet_leads";
 
   private final BrevoSync brevo;
-  private final SchemaService schema;
   private final JdbcTemplate db;
 
   /** Hands an address to Brevo; refuses one that is not an address. */
@@ -66,7 +64,6 @@ public class SheetLeadService {
    */
   public int moveOld() {
     if (!Brevo.on()) return 0;
-    schema.ensure();
     if (!Boolean.TRUE.equals(db.queryForObject("SELECT to_regclass('" + OLD_TABLE + "') IS NOT NULL", Boolean.class))) return 0;
     List<Map<String, Object>> rows = db.queryForList("SELECT email, lang FROM " + OLD_TABLE);
     for (Map<String, Object> row : rows) {
