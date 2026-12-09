@@ -1,21 +1,24 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.model.billing.AfterCancel;
-import com.pulsarkids.api.model.billing.BillingPeriod;
-import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.billing.SubscriptionService;
-import com.pulsarkids.api.support.TestEnv;
+import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.http.Routes;
+import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.Wire;
+import com.pulsarkids.api.model.billing.AfterCancel;
+import com.pulsarkids.api.model.billing.BillingPeriod;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.service.billing.stripe.PlanCache;
+import com.pulsarkids.api.service.billing.stripe.StripeCustomers;
+import com.pulsarkids.api.service.billing.subscription.events.StripeEventsService;
+import com.pulsarkids.api.support.TestEnv;
 import com.stripe.model.Customer;
 import com.stripe.model.Discount;
 import com.stripe.model.PaymentMethod;
@@ -23,7 +26,6 @@ import com.stripe.model.Subscription;
 import com.stripe.param.CustomerRetrieveParams;
 import com.stripe.param.PaymentMethodAttachParams;
 import com.stripe.param.SubscriptionCreateParams;
-import com.stripe.param.SubscriptionListParams;
 import com.stripe.param.SubscriptionRetrieveParams;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
@@ -57,9 +59,15 @@ public class CancelSteps {
 
   @Autowired
   BillingService billing;
+  @Autowired
+  CatalogService catalogs;
 
   @Autowired
-  SubscriptionService subscriptions;
+  PlanCache cache;
+  @Autowired
+  StripeCustomers customers;
+  @Autowired
+  StripeEventsService stripeEvents;
 
   private final Map<String, String> tokens = new HashMap<>();
   private final Map<String, Integer> ids = new HashMap<>();
@@ -97,10 +105,10 @@ public class CancelSteps {
     made.add((long) id);
     // Basic first: the family's Stripe customer is made with it, as in the cabinet.
     send("POST", Routes.BILLING_CHOOSE, Map.of(Fields.PLAN, "free"), tokens.get(email), false);
-    String customer = subscriptions.customerOf(id, billing.mode());
+    String customer = customers.customerOf(id, billing.mode());
     assertNotNull(customer, "Basic made the family's customer");
     // The region Basic was made in: no country is known here, so the catalogue's fallback — one currency per customer.
-    Catalog.View view = billing.catalog();
+    Catalog.View view = catalogs.catalog();
     String region = view.regions().stream().filter(Catalog.Region::fallback).findFirst().orElseThrow().id();
     Catalog.Order order = Catalog.order(view, planId, region, Wire.of(BillingPeriod.class, period), planId.equals(PAID_PLAN) ? CHILDREN : Catalog.childrenIncluded(view, planId)).order();
     assertNotNull(order, "Stripe's sandbox has the paid plan's price");
@@ -117,7 +125,7 @@ public class CancelSteps {
     Subscription trial = billing.client().v1().subscriptions().create(create.build());
     if (paid) assertEquals("active", trial.getStatus(), "the test card paid the first invoice");
     family.put(email, trial.getId());
-    subscriptions.forget(customer);
+    cache.forget(customer);
     assertEquals(planId.equals(PAID_PLAN) ? "family" : "basic", me(email).get(Fields.ACCESS).asText());
   }
 
@@ -179,7 +187,7 @@ public class CancelSteps {
   @When("Family родини {string} закінчується")
   public void familyEnds(String email) throws Exception {
     webhook("customer.subscription.deleted", billing.client().v1().subscriptions().cancel(family.get(email)));
-    subscriptions.forget(subscriptions.customerOf(ids.get(email), billing.mode()));
+    cache.forget(customers.customerOf(ids.get(email), billing.mode()));
   }
 
   /** An event of Stripe's about a subscription, signed as Stripe signs it. */
@@ -267,7 +275,7 @@ public class CancelSteps {
         .build();
     schedules.update(id, update);
     webhook("customer.subscription.updated", billing.client().v1().subscriptions().retrieve(family.get(email)));
-    subscriptions.forget(subscriptions.customerOf(ids.get(email), billing.mode()));
+    cache.forget(customers.customerOf(ids.get(email), billing.mode()));
   }
 
   @Then("Базовий родини {string} оплачено")
@@ -412,7 +420,7 @@ public class CancelSteps {
     setFor = email;
     setTo = plan;
     lastAnswer = send("PUT", Routes.ADMIN_USERS, Map.of(Fields.PARENT_ID, ids.get(email), Fields.PLAN, TIERS.get(plan), Fields.TOLD, told), null, true);
-    subscriptions.forget(subscriptions.customerOf(ids.get(email), billing.mode()));
+    cache.forget(customers.customerOf(ids.get(email), billing.mode()));
   }
 
   // ---- Free months the owner gives (admin-gift.feature) --------------------------------------------------------
@@ -458,20 +466,20 @@ public class CancelSteps {
 
   @Then("залишок оплаченого Базового родини {string} повертається на баланс, коли починається Сімейний")
   public void remainderKept(String email) throws Exception {
-    String customer = subscriptions.customerOf(ids.get(email), billing.mode());
+    String customer = customers.customerOf(ids.get(email), billing.mode());
     Subscription basic = billing.client().v1().subscriptions().retrieve(family.get(email));
     long paid = billing.client().v1().invoices().list(com.stripe.param.InvoiceListParams.builder().setSubscription(basic.getId()).build()).getData().stream()
         .mapToLong((i) -> i.getAmountPaid() == null ? 0 : i.getAmountPaid()).sum();
     assertTrue(paid > 0, "Basic was paid for");
     // Family as its checkout makes it: the webhook of a completed checkout ends the plan before it.
-    Catalog.View view = billing.catalog();
+    Catalog.View view = catalogs.catalog();
     Catalog.Order order = Catalog.order(view, PAID_PLAN, Catalog.regionOf(Catalog.priceById(view, basic.getItems().getData().get(0).getPrice().getId())), BillingPeriod.MONTH, CHILDREN).order();
     Subscription up = billing.client().v1().subscriptions().create(SubscriptionCreateParams.builder().setCustomer(customer)
         .setDefaultPaymentMethod(basic.getDefaultPaymentMethod())
         .addItem(SubscriptionCreateParams.Item.builder().setPrice(order.planPriceId()).setQuantity(1L).build()).build());
     com.stripe.model.checkout.Session done = com.stripe.net.ApiResource.GSON.fromJson(
         "{\"client_reference_id\":\"" + ids.get(email) + "\",\"customer\":\"" + customer + "\",\"subscription\":\"" + up.getId() + "\",\"livemode\":false}", com.stripe.model.checkout.Session.class);
-    subscriptions.checkoutCompleted(done);
+    stripeEvents.checkoutCompleted(done);
     long balance = billing.client().v1().customers().retrieve(customer, CustomerRetrieveParams.builder().build()).getBalance();
     assertTrue(-balance > paid * 0.99 && -balance <= paid, "the whole paid time ahead, less a moment: " + balance + " of " + paid);
     assertEquals("canceled", billing.client().v1().subscriptions().retrieve(basic.getId()).getStatus());
@@ -607,7 +615,7 @@ public class CancelSteps {
 
   @Then("родині {string} нічого не повернуто")
   public void nothingRefunded(String email) throws Exception {
-    Customer customer = billing.client().v1().customers().retrieve(subscriptions.customerOf(ids.get(email), billing.mode()), CustomerRetrieveParams.builder().build());
+    Customer customer = billing.client().v1().customers().retrieve(customers.customerOf(ids.get(email), billing.mode()), CustomerRetrieveParams.builder().build());
     assertEquals(0L, customer.getBalance() == null ? 0L : customer.getBalance(), "no credit for the days left");
   }
 

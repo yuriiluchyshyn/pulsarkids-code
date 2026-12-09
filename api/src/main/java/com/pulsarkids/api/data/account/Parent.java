@@ -77,11 +77,11 @@ public class Parent {
 
   /**
    * The account's customer in Stripe on each side (the sandbox, real money) — the ONLY thing about paying kept here:
-   * the plan, the gifts, the codes, the cards and the invoices are Stripe's (`SubscriptionService`). NULL — none yet.
+   * the plan, the gifts, the codes, the cards and the invoices are Stripe's (`service/billing/subscription/`). NULL — none yet.
    */
   private String stripeCustomerTest;
   private String stripeCustomerLive;
-  /** The save's version (`AccountService.saveState`); moved only by `ParentRepository.bumpStateVersion`. */
+  /** The save's version (`AccountStateWriter.saveState`); moved only by `ParentRepository.bumpStateVersion`. */
   @Column(insertable = false, updatable = false)
   private long stateVersion;
   /** «Вийти на всіх пристроях»: tokens issued before this are not taken; moved only by `ParentRepository.endSessionsBefore`. */

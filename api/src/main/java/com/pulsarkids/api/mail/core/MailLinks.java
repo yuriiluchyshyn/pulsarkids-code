@@ -73,12 +73,12 @@ public final class MailLinks {
   }
 
   /** The way to the game from a letter of an information programme (`InfoProgramme`): the cabinet, where the children are. */
-  public static String programme(com.pulsarkids.api.mail.model.InfoProgramme programme, String topic) {
+  public static String programme(com.pulsarkids.api.mail.model.programmes.InfoProgramme programme, String topic) {
     return cabinet() + "?utm_source=email&utm_medium=" + programme.getKind().wire() + "&utm_campaign=" + Urls.encode(topic);
   }
 
   /** The way to the game from a letter of PLAN_RHYTHM: the cabinet, with the stage and the game it came from. */
-  public static String rhythm(com.pulsarkids.api.mail.model.RhythmStage stage, String slug) {
+  public static String rhythm(com.pulsarkids.api.mail.model.programmes.RhythmStage stage, String slug) {
     return cabinet() + "?utm_source=email&utm_medium=" + com.pulsarkids.api.mail.model.MailKind.PLAN_RHYTHM.wire() + "&utm_campaign=" + Urls.encode(slug)
         + "&utm_content=" + Urls.encode(stage.wire());
   }

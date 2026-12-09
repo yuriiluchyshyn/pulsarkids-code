@@ -1,0 +1,200 @@
+package com.pulsarkids.api.service.account.state;
+
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.child.ScreenTime;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.account.ParentRepository;
+import com.pulsarkids.api.data.child.Child;
+import com.pulsarkids.api.data.child.ChildJournal;
+import com.pulsarkids.api.data.child.ChildJournalRepository;
+import com.pulsarkids.api.data.child.ChildProgress;
+import com.pulsarkids.api.data.child.ChildProgressRepository;
+import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.child.ChildSettings;
+import com.pulsarkids.api.data.child.ChildSettingsRepository;
+import com.pulsarkids.api.data.child.ChildStats;
+import com.pulsarkids.api.data.child.ChildStatsRepository;
+import com.pulsarkids.api.data.child.ChildTreasure;
+import com.pulsarkids.api.data.child.ChildTreasureRepository;
+import com.pulsarkids.api.data.child.Milestone;
+import com.pulsarkids.api.data.child.MilestoneRepository;
+import com.pulsarkids.api.data.child.ScreenTimeRepository;
+import com.pulsarkids.api.data.child.ScreenTimeRow;
+import com.pulsarkids.api.model.Currency;
+import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.core.billing.subscription.Allowance;
+import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * The save put together again out of the normalised `wk_*` tables (`getState`) — the client gets it as one JSON
+ * object. A persisted field added touches the store types and `migrateChild` on the client, and here the table
+ * (`db/schema.sql`), its entity, this reader and `AccountStateWriter`.
+ */
+@Service
+@RequiredArgsConstructor
+public class AccountStateReader {
+  private final ParentRepository parents;
+  private final ChildRepository children;
+  private final ChildSettingsRepository settingsRepo;
+  private final ChildStatsRepository statsRepo;
+  private final ChildProgressRepository progressRepo;
+  private final ChildTreasureRepository treasureRepo;
+  private final ChildJournalRepository journalRepo;
+  private final MilestoneRepository milestoneRepo;
+  private final ScreenTimeRepository screenRepo;
+  private final PlanAllowanceService allowances;
+
+  private static <T> Map<String, List<T>> grouped(List<T> rows, java.util.function.Function<T, String> childId) {
+    Map<String, List<T>> map = new HashMap<>();
+    for (T row : rows) map.computeIfAbsent(childId.apply(row), (key) -> new ArrayList<>()).add(row);
+    return map;
+  }
+
+  private Map<String, Object> assembleChild(
+      Child row, ChildSettings s, ChildStats st, ScreenTimeRow sc, List<ChildProgress> progressRows, List<ChildTreasure> treasureRows, List<Milestone> milestoneRows, ChildJournal journal, int tzOffsetMin, Allowance allowance) {
+    // Where the parents may not set the screen time, the child plays by the plan's — and is shown it.
+    ScreenTime.Limits limits = allowance.limits(new ScreenTime.Limits(s.getSessionDurationMin(), s.getCooldownMin(), s.getMaxDailyMin()));
+    if (s == null) s = new ChildSettings();
+    if (st == null) st = new ChildStats();
+    if (sc == null) sc = new ScreenTimeRow();
+
+    Map<String, Object> progress = new LinkedHashMap<>();
+    for (ChildProgress p : progressRows) progress.put(p.getId().moduleId() + ":" + p.getId().subId(), p.getStep());
+
+    // What the gauge shows before a game opens. The row holds the day the child
+    // last played: a new day (in the child's own time zone) starts with a full
+    // tank, and the time away has already given some of today's tank back. The
+    // row itself is updated by the next /session/start.
+    long now = System.currentTimeMillis();
+    ScreenTime.State rested = ScreenTime.refillIfRested(
+        ScreenTime.peek(
+            new ScreenTime.State(sc.getDayKey(), sc.getMinutesUsedToday(), sc.getSessionElapsedMs(), sc.getCooldownUntil(), sc.getLastSessionEndedAt(), sc.getLastHeartbeatAt()),
+            now,
+            tzOffsetMin),
+        limits,
+        now);
+
+    Map<String, Object> profile = Json.map(Fields.NAME, row.getName(), Fields.NICKNAME, row.getNickname() == null ? "" : row.getNickname(), Fields.HAS_PIN, row.getPinHash() != null);
+    profile.put(Fields.EMAIL, row.getEmail() == null ? "" : row.getEmail());
+    profile.put(Fields.PASSWORD, row.getPassword() == null ? "" : row.getPassword());
+    // Not known — the field is not there at all (the client tells that from null).
+    if (row.getBirthYear() != null) profile.put(Fields.BIRTH_YEAR, row.getBirthYear());
+    if (row.getBirthMonth() != null) profile.put(Fields.BIRTH_MONTH, row.getBirthMonth());
+    profile.put(Fields.GENDER, row.getGender());
+
+    Map<String, Object> settings = Json.map(
+        Fields.SOUND_ON, s.isSoundOn(),
+        Fields.VOICE_ON, s.isVoiceOn(),
+        Fields.SHOW_TEXT, s.isShowText(),
+        Fields.COMPANION_SPEED, s.getCompanionSpeed(),
+        Fields.CELEBRATION, s.getCelebration(),
+        Fields.GAME_MODE, s.getGameMode(),
+        Fields.MIN_TASKS_PER_LEVEL, s.getMinTasksPerLevel(),
+        Fields.CHOICES_GRID_SIZE, s.getChoicesGridSize(),
+        Fields.TTS_BUTTONS, s.isTtsButtons(),
+        Fields.COUNTRY, s.getCountry(),
+        Fields.FUN_FACTS, s.isFunFacts(),
+        Fields.CURRENCY, s.getCurrency() == null ? Currency.DEFAULT.wire() : s.getCurrency());
+    if (s.getCurrencyChosen() != null) settings.put(Fields.CURRENCY_CHOSEN, s.getCurrencyChosen());
+    settings.put(Fields.GAME_LANG, s.getGameLang());
+    settings.put(Fields.VOICE_LANG, s.getVoiceLang());
+    settings.put(Fields.HIDDEN_GAMES, s.getHiddenGames() != null && s.getHiddenGames().isArray() ? s.getHiddenGames() : Json.array());
+    settings.put(Fields.VOICE, s.getVoice() != null && !s.getVoice().isNull() ? s.getVoice() : Json.object());
+    settings.put(Fields.TIME_CONTROL, Json.map(
+        Fields.SESSION_DURATION_MINUTES, limits.sessionMin(),
+        Fields.COOLDOWN_MINUTES, limits.cooldownMin(),
+        Fields.MAX_DAILY_MINUTES, limits.maxDailyMin()));
+
+    List<String> treasures = new ArrayList<>();
+    for (ChildTreasure t : treasureRows) treasures.add(t.getId().treasureKey());
+    List<Map<String, Object>> milestones = new ArrayList<>();
+    for (Milestone m : milestoneRows) milestones.add(Json.map(Fields.ID, m.getId().milestoneId(), Fields.AMOUNT, m.getAmount(), Fields.REWARD, m.getReward()));
+
+    return Json.map(
+        Fields.ID, row.getId(),
+        Fields.PROFILE, profile,
+        Fields.THEME_ID, row.getThemeId(),
+        Fields.ARTIFACTS, st.getArtifacts(),
+        Fields.TASKS_COMPLETED, st.getTasksCompleted(),
+        Fields.HINTS_SURFACED, st.getHintsSurfaced(),
+        Fields.PROGRESS, progress,
+        Fields.TREASURES, treasures,
+        Fields.MILESTONES, milestones,
+        Fields.SETTINGS, settings,
+        Fields.JOURNALS, journal != null && journal.getJournals() != null && journal.getJournals().isObject() ? journal.getJournals() : Json.object(),
+        Fields.SCREEN_TIME, Json.map(
+            Fields.DAY_KEY, rested.dayKey(),
+            Fields.MINUTES_USED_TODAY, Json.tidy(rested.minutesUsedToday()),
+            Fields.SESSION_ELAPSED_MS, Json.tidy(rested.sessionElapsedMs()),
+            // Never running on load: the client opens a segment via /session/start.
+            Fields.SESSION_STARTED_AT, null,
+            Fields.COOLDOWN_UNTIL, rested.cooldownUntil(),
+            // How long the child has been away: the screen goes on giving the tank back from here.
+            Fields.RESTED_MS, ScreenTime.restedMs(rested, now),
+            Fields.LAST_SESSION_ENDED_AT, sc.getLastSessionEndedAt()));
+  }
+
+  /**
+   * Load a parent's whole save, reassembled into the client blob (or null for
+   * an unknown account). `tzOffsetMin` is the device's `Date#getTimezoneOffset()`:
+   * it says which day it is for the child. `onlyChild` — a child's session: its own profile and no one else's.
+   */
+  @Transactional(readOnly = true)
+  public Map<String, Object> getState(int userId, int tzOffsetMin, String onlyChild) {
+    Parent parent = parents.findById(userId).orElse(null);
+    if (parent == null) return null;
+
+    List<Child> rows = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(userId).stream().filter((c) -> onlyChild == null || c.getId().equals(onlyChild)).toList();
+    List<Map<String, Object>> assembled = new ArrayList<>();
+    if (!rows.isEmpty()) {
+      Allowance allowance = allowances.allowanceOf(userId);
+      List<String> ids = rows.stream().map((c) -> c.getId()).toList();
+      Map<String, ChildSettings> settings = new HashMap<>();
+      for (ChildSettings s : settingsRepo.findAllById(ids)) settings.put(s.getChildId(), s);
+      Map<String, ChildStats> stats = new HashMap<>();
+      for (ChildStats s : statsRepo.findAllById(ids)) stats.put(s.getChildId(), s);
+      Map<String, ScreenTimeRow> screen = new HashMap<>();
+      for (ScreenTimeRow s : screenRepo.findAllById(ids)) screen.put(s.getChildId(), s);
+      Map<String, List<ChildProgress>> progress = grouped(progressRepo.findOf(ids), (p) -> p.getId().childId());
+      Map<String, List<ChildTreasure>> treasures = grouped(treasureRepo.findOf(ids), (t) -> t.getId().childId());
+      Map<String, List<Milestone>> milestones = grouped(milestoneRepo.findOf(ids), (m) -> m.getId().childId());
+      Map<String, ChildJournal> journals = new HashMap<>();
+      for (ChildJournal j : journalRepo.findAllById(ids)) journals.put(j.getChildId(), j);
+
+      for (Child row : rows) {
+        assembled.add(assembleChild(
+            row,
+            settings.get(row.getId()),
+            stats.get(row.getId()),
+            screen.get(row.getId()),
+            progress.getOrDefault(row.getId(), List.of()),
+            treasures.getOrDefault(row.getId(), List.of()),
+            milestones.getOrDefault(row.getId(), List.of()),
+            journals.get(row.getId()),
+            tzOffsetMin,
+            allowance));
+      }
+    }
+    Map<String, Object> state = Json.map(Fields.CHILDREN, assembled, Fields.ACTIVE_CHILD_ID, onlyChild == null ? parent.getActiveChildId() : onlyChild, Fields.PARENT_LANG, parent.getLang());
+    // Where the account signed up from — only when known: the save keeps its shape otherwise.
+    if (parent.getCountry() != null) state.put(Fields.PARENT_COUNTRY, parent.getCountry());
+    state.put(Fields.CHILD_WIZARD_OFF, parent.isChildWizardOff());
+    state.put(Fields.PLAN_OFFER_OFF, parent.isPlanOfferOff());
+    state.put(Fields.LOGINS, parent.getLogins());
+    // A demo account: the cabinet asks to confirm the address before paying.
+    state.put(Fields.CONFIRMED, parent.isConfirmed());
+    // A demo's first week: every game until then (`PlanAllowanceService.allowanceOf`), the badge counts the days.
+    Instant demoUntil = parent.isConfirmed() ? null : allowances.demoFullGamesUntilOf(parent);
+    if (demoUntil != null) state.put(Fields.DEMO_FULL_GAMES_UNTIL, demoUntil.toString());
+    return state;
+  }
+}

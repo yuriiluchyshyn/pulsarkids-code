@@ -1,7 +1,7 @@
 package com.pulsarkids.api.asyncjobs;
 
 import com.pulsarkids.api.core.brevo.Brevo;
-import com.pulsarkids.api.mail.service.BrevoSync;
+import com.pulsarkids.api.mail.service.brevo.BrevoSync;
 import com.pulsarkids.api.common.aop.Job;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;

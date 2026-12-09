@@ -1,15 +1,16 @@
 package com.pulsarkids.api.service.account;
 
-import com.pulsarkids.api.service.billing.SubscriptionService;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.account.auth0.Auth0Users;
 import com.pulsarkids.api.core.brevo.Brevo;
-import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.data.account.Parent;
 import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.model.ApiError;
+import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.account.ErasureStatus;
 import com.pulsarkids.api.model.account.ErasureStep;
-import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.service.billing.subscription.erasure.StripeErasureService;
+import com.pulsarkids.api.core.billing.subscription.StripeThing;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -39,7 +40,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class AccountErasureService {
   private final ParentRepository parents;
   private final AccountService accounts;
-  private final SubscriptionService subscriptions;
+  private final StripeErasureService stripeErasure;
   private final TransactionTemplate tx;
 
   /** The account step refused: other steps still have something (`force` deletes the account anyway). */
@@ -92,8 +93,8 @@ public class AccountErasureService {
   private StepView check(Who who, ErasureStep step) {
     try {
       return switch (step) {
-        case STRIPE_SUBSCRIPTIONS -> stripeView(step, subscriptions.subscriptionsOf(who.id()));
-        case STRIPE_CUSTOMERS -> stripeView(step, subscriptions.customersOf(who.id()));
+        case STRIPE_SUBSCRIPTIONS -> stripeView(step, stripeErasure.subscriptionsOf(who.id()));
+        case STRIPE_CUSTOMERS -> stripeView(step, stripeErasure.customersOf(who.id()));
         case AUTH0 -> {
           if (!Auth0Users.enabled()) yield new StepView(step, ErasureStatus.OFF, List.of(), null, "auth0_mgmt_not_configured");
           List<Map<String, Object>> users = Auth0Users.find(who.email()).stream().map((id) -> Json.map(Fields.ID, id)).toList();
@@ -122,12 +123,12 @@ public class AccountErasureService {
     }
   }
 
-  private static StepView stripeView(ErasureStep step, List<SubscriptionService.StripeThing> things) {
+  private static StepView stripeView(ErasureStep step, List<StripeThing> things) {
     List<Map<String, Object>> items = things.stream()
         .map((t) -> Json.map(Fields.MODE, t.mode(), Fields.ID, t.id(), Fields.STATUS, t.status(), Fields.ERROR, t.error()))
         .toList();
     String errors = things.stream().filter((t) -> t.error() != null).map((t) -> t.mode() + " " + t.id() + ": " + t.error()).collect(Collectors.joining("; "));
-    ErasureStatus status = !errors.isEmpty() ? ErasureStatus.FAILED : things.stream().anyMatch(SubscriptionService.StripeThing::alive) ? ErasureStatus.PENDING : ErasureStatus.DONE;
+    ErasureStatus status = !errors.isEmpty() ? ErasureStatus.FAILED : things.stream().anyMatch(StripeThing::alive) ? ErasureStatus.PENDING : ErasureStatus.DONE;
     return new StepView(step, status, items, null, errors.isEmpty() ? null : errors);
   }
 
@@ -171,8 +172,8 @@ public class AccountErasureService {
 
   private void take(Who who, ErasureStep step) throws Exception {
     switch (step) {
-      case STRIPE_SUBSCRIPTIONS -> subscriptions.cancelAll(who.id());
-      case STRIPE_CUSTOMERS -> subscriptions.deleteCustomers(who.id());
+      case STRIPE_SUBSCRIPTIONS -> stripeErasure.cancelAll(who.id());
+      case STRIPE_CUSTOMERS -> stripeErasure.deleteCustomers(who.id());
       case AUTH0 -> {
         for (String id : Auth0Users.find(who.email())) Auth0Users.delete(id);
       }

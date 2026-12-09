@@ -1,5 +1,6 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,7 +9,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.data.marketing.SettingRepository;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.support.TestEnv;
 import com.pulsarkids.api.http.Headers;
@@ -43,7 +43,7 @@ public class FounderSteps {
   SettingRepository settings;
 
   @Autowired
-  MarketingService marketing;
+  SettingsService siteSettings;
 
   @Autowired
   SchemaService schema;
@@ -63,13 +63,13 @@ public class FounderSteps {
   @After("@api")
   public void putPayingBack() {
     schema.ensure();
-    settings.deleteById(MarketingService.PAID_SINCE_KEY);
-    marketing.setPaidMode(false);
+    settings.deleteById(SettingsService.PAID_SINCE_KEY);
+    siteSettings.setPaidMode(false);
   }
 
   @Given("родина {string} зареєструвалась, коли оплата ще була вимкнена")
   public void signedUpBefore(String email) throws Exception {
-    assertFalse(marketing.paidModeStored());
+    assertFalse(siteSettings.paidModeStored());
     signUp(email);
     // The day of a sign-up is the database's clock: the next instant is after it.
     Thread.sleep(5);

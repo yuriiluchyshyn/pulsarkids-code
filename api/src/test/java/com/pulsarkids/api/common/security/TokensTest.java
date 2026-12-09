@@ -2,8 +2,6 @@ package com.pulsarkids.api.common.security;
 
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.common.security.Auth;
-import com.pulsarkids.api.common.security.Secrets;
 import com.pulsarkids.api.core.account.auth0.Auth0;
 import com.pulsarkids.api.core.speech.Tts;
 import static org.junit.jupiter.api.Assertions.assertEquals;

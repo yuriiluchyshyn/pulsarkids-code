@@ -14,9 +14,9 @@ import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
-import com.pulsarkids.api.mail.model.BrevoAttribute;
-import com.pulsarkids.api.mail.service.BrevoSync;
-import com.pulsarkids.api.mail.service.DemoLetter;
+import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
+import com.pulsarkids.api.mail.service.brevo.BrevoSync;
+import com.pulsarkids.api.mail.service.letters.DemoLetter;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.support.StubPerks;
@@ -63,7 +63,7 @@ public class BrevoSteps {
   private int port;
 
   @Autowired
-  private com.pulsarkids.api.mail.service.MailSwitches switches;
+  private com.pulsarkids.api.mail.service.subscriptions.MailSwitches switches;
 
   @Autowired
   private com.pulsarkids.api.data.account.ParentRepository switchParents;
@@ -78,7 +78,7 @@ public class BrevoSteps {
   private com.pulsarkids.api.service.demo.DemoService demos;
 
   @Autowired
-  private com.pulsarkids.api.mail.service.EngagementService engagement;
+  private com.pulsarkids.api.mail.service.engagement.EngagementService engagement;
 
   /** The engagement programme was switched on by the scenario: switched off after it. */
   private boolean programmeOn;
@@ -592,8 +592,8 @@ public class BrevoSteps {
 
   @Then("контакт {string} не в жодному списку листів залучення")
   public void outOfProgramme(String email) {
-    for (com.pulsarkids.api.mail.model.EngagementStep step : com.pulsarkids.api.mail.model.EngagementStep.values()) {
-      Long list = listId(com.pulsarkids.api.mail.model.BrevoList.of(step).getTitle());
+    for (com.pulsarkids.api.mail.model.engagement.EngagementStep step : com.pulsarkids.api.mail.model.engagement.EngagementStep.values()) {
+      Long list = listId(com.pulsarkids.api.mail.model.brevo.BrevoList.of(step).getTitle());
       assertTrue(list == null || !member.getOrDefault(email, Set.of()).contains(list), member.toString());
     }
   }
@@ -601,9 +601,9 @@ public class BrevoSteps {
   /** What a letter's automation in Brevo leaves: the contact's status, and the contact out of the engagement lists. */
   @Given("у Brevo статус листів контакту {string} — {string}, і він ні в якому списку залучення")
   public void statusInBrevo(String email, String status) {
-    contacts.computeIfAbsent(email, (k) -> Json.object()).put(com.pulsarkids.api.mail.model.BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name(), status);
-    for (com.pulsarkids.api.mail.model.EngagementStep step : com.pulsarkids.api.mail.model.EngagementStep.values()) {
-      Long list = listId(com.pulsarkids.api.mail.model.BrevoList.of(step).getTitle());
+    contacts.computeIfAbsent(email, (k) -> Json.object()).put(com.pulsarkids.api.mail.model.brevo.BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name(), status);
+    for (com.pulsarkids.api.mail.model.engagement.EngagementStep step : com.pulsarkids.api.mail.model.engagement.EngagementStep.values()) {
+      Long list = listId(com.pulsarkids.api.mail.model.brevo.BrevoList.of(step).getTitle());
       if (list != null) member.getOrDefault(email, new java.util.HashSet<>()).remove(list);
     }
   }
@@ -631,7 +631,7 @@ public class BrevoSteps {
   public void sentByServer(String email, String first, String second) {
     Integer id = db.queryForObject("SELECT id FROM wk_parents WHERE lower(email) = lower(?)", Integer.class, email);
     for (String day : List.of(first, second)) {
-      com.pulsarkids.api.mail.model.EngagementStep step = com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.mail.model.EngagementStep.class, day);
+      com.pulsarkids.api.mail.model.engagement.EngagementStep step = com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.mail.model.engagement.EngagementStep.class, day);
       db.update("INSERT INTO wk_mail_log (direction, kind, address, parent_id, subject, status) VALUES ('out', ?, ?, ?, ?, 'sent')",
           step.getKind().wire(), email, id, day);
     }
@@ -639,7 +639,7 @@ public class BrevoSteps {
 
   @Then("статус листів контакту {string} — {string}")
   public void statusOf(String email, String status) {
-    assertEquals(status, contacts.get(email).path(com.pulsarkids.api.mail.model.BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name()).asText(), contacts.get(email).toString());
+    assertEquals(status, contacts.get(email).path(com.pulsarkids.api.mail.model.brevo.BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name()).asText(), contacts.get(email).toString());
   }
 
   @Then("у контакті {string} заповнено {string}")
@@ -672,7 +672,7 @@ public class BrevoSteps {
   private long letter;
 
   @Autowired
-  private com.pulsarkids.api.mail.service.MailOutbox outbox;
+  private com.pulsarkids.api.mail.service.delivery.MailOutbox outbox;
 
   private void startWith(String email, boolean offers) throws Exception {
     db.update("DELETE FROM wk_parents WHERE email = ?", email);
@@ -751,7 +751,7 @@ public class BrevoSteps {
   @When("в черзі є лист новин для цього акаунта і минає прохід відправки")
   public void newsQueued() {
     String email = emails.get(emails.size() - 1);
-    letter = outbox.queue(new com.pulsarkids.api.mail.service.MailOutbox.Letter(com.pulsarkids.api.mail.model.MailKind.MARKETING, parent, email,
+    letter = outbox.queue(new com.pulsarkids.api.mail.service.delivery.MailOutbox.Letter(com.pulsarkids.api.mail.model.MailKind.MARKETING, parent, email,
         com.pulsarkids.api.model.Lang.UK, "Новини", "Новини", "<p>Новини</p>", null, null, null)).getId();
     outbox.dispatch(Instant.now());
   }

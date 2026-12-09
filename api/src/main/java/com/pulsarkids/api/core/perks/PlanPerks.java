@@ -2,7 +2,7 @@ package com.pulsarkids.api.core.perks;
 
 /**
  * What an account's plan gives, asked by a module that must not know billing (the weekly digest of `mail`).
- * Answered by `service/billing/SubscriptionService` from the same rules as everything else of the plan (`allowanceOf`).
+ * Answered by `service/billing/subscription/` from the same rules as everything else of the plan (`allowanceOf`).
  */
 public interface PlanPerks {
   /**

@@ -1,21 +1,23 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.http.Headers;
-import com.pulsarkids.api.model.billing.BillingPeriod;
-import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.billing.OfferChoice;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.billing.SubscriptionService;
-import com.pulsarkids.api.support.TestEnv;
 import com.pulsarkids.api.http.Routes;
+import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.billing.BillingPeriod;
+import com.pulsarkids.api.model.billing.OfferChoice;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.service.billing.stripe.PlanCache;
+import com.pulsarkids.api.service.billing.stripe.StripeCustomers;
+import com.pulsarkids.api.support.TestEnv;
 import com.stripe.model.Discount;
 import com.stripe.model.Subscription;
 import com.stripe.model.SubscriptionItem;
@@ -59,9 +61,13 @@ public class AudienceSteps {
 
   @Autowired
   BillingService billing;
+  @Autowired
+  CatalogService catalogs;
 
   @Autowired
-  SubscriptionService subscriptions;
+  PlanCache cache;
+  @Autowired
+  StripeCustomers customers;
 
   private final Map<String, String> tokens = new HashMap<>();
   private final Map<String, Integer> ids = new HashMap<>();
@@ -108,9 +114,9 @@ public class AudienceSteps {
   public void hasFamilyMonthly(String name) throws Exception {
     onBasic(name);
     int id = ids.get(name);
-    String customer = subscriptions.customerOf(id, billing.mode());
+    String customer = customers.customerOf(id, billing.mode());
     assertNotNull(customer, "Basic made the family's customer");
-    Catalog.View view = billing.catalog();
+    Catalog.View view = catalogs.catalog();
     String region = view.regions().stream().filter(Catalog.Region::fallback).findFirst().orElseThrow().id();
     Catalog.Order order = Catalog.order(view, PAID_PLAN, region, BillingPeriod.MONTH, CHILDREN).order();
     assertNotNull(order, "Stripe's sandbox has the monthly price");
@@ -121,7 +127,7 @@ public class AudienceSteps {
         .putMetadata("parent", String.valueOf(id))
         .build());
     family.put(name, made.getId());
-    subscriptions.forget(customer);
+    cache.forget(customer);
     assertEquals("family", me(name).get(Fields.ACCESS).asText());
   }
 
@@ -169,7 +175,7 @@ public class AudienceSteps {
     for (SubscriptionItem item : subscription.getItems().getData()) {
       assertEquals("year", item.getPrice().getRecurring().getInterval(), "every line is yearly now");
     }
-    String coupon = Catalog.offerCouponId(billing.catalog(), PAID_PLAN, BillingPeriod.YEAR, OfferChoice.PROMO);
+    String coupon = Catalog.offerCouponId(catalogs.catalog(), PAID_PLAN, BillingPeriod.YEAR, OfferChoice.PROMO);
     assertNotNull(coupon, "the sandbox names the year's season coupon (promo_coupon_year)");
     List<String> on = new ArrayList<>();
     for (Discount discount : subscription.getDiscountObjects() == null ? List.<Discount>of() : subscription.getDiscountObjects()) {

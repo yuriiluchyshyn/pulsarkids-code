@@ -1,12 +1,12 @@
 package com.pulsarkids.api.asyncjobs;
 
-import com.pulsarkids.api.mail.service.DigestService;
-import com.pulsarkids.api.mail.service.InactiveService;
-import com.pulsarkids.api.mail.service.LockedGamesLetter;
-import com.pulsarkids.api.mail.service.MailOutbox;
-import com.pulsarkids.api.mail.service.ProgrammeLetters;
-import com.pulsarkids.api.mail.service.DiscoverLetters;
-import com.pulsarkids.api.mail.service.RhythmLetters;
+import com.pulsarkids.api.mail.service.digest.DigestService;
+import com.pulsarkids.api.mail.service.programmes.InactiveService;
+import com.pulsarkids.api.mail.service.letters.LockedGamesLetter;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
+import com.pulsarkids.api.mail.service.programmes.ProgrammeLetters;
+import com.pulsarkids.api.mail.service.programmes.DiscoverLetters;
+import com.pulsarkids.api.mail.service.programmes.RhythmLetters;
 import java.time.Instant;
 import com.pulsarkids.api.common.aop.Job;
 import lombok.RequiredArgsConstructor;

@@ -1,8 +1,8 @@
 package com.pulsarkids.api.mail.timeline;
 
-import com.pulsarkids.api.mail.model.BrevoList;
-import com.pulsarkids.api.mail.model.EngagementStatus;
-import com.pulsarkids.api.mail.model.EngagementStep;
+import com.pulsarkids.api.mail.model.brevo.BrevoList;
+import com.pulsarkids.api.mail.model.engagement.EngagementStatus;
+import com.pulsarkids.api.mail.model.engagement.EngagementStep;
 import com.pulsarkids.api.mail.model.MailScenario;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import java.time.Duration;

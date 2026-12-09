@@ -7,7 +7,7 @@ import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
-import com.pulsarkids.api.mail.service.NoticeService;
+import com.pulsarkids.api.mail.service.notices.NoticeService;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;

@@ -10,7 +10,7 @@ import com.pulsarkids.api.mail.core.DigestNarrativeEngine;
 import com.pulsarkids.api.mail.core.DigestNarrativeEngine.Input;
 import com.pulsarkids.api.mail.core.DigestNarrativeEngine.Played;
 import com.pulsarkids.api.mail.core.DigestNarrativeEngine.Told;
-import com.pulsarkids.api.mail.model.DigestSubject;
+import com.pulsarkids.api.mail.model.digest.DigestSubject;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Gender;
 import com.pulsarkids.api.model.Lang;

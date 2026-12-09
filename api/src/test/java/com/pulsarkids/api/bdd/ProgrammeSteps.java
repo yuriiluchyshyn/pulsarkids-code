@@ -12,7 +12,7 @@ import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.Discover;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.core.Programmes;
-import com.pulsarkids.api.mail.model.InfoProgramme;
+import com.pulsarkids.api.mail.model.programmes.InfoProgramme;
 import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.support.TestEnv;
 import io.cucumber.java.After;
@@ -90,7 +90,7 @@ public class ProgrammeSteps {
   /** The days any child played, as days before today; null — the scenario set none (`discoverPlay` decides). */
   private Set<Integer> playedDaysAgo;
   private Integer renewalDays;
-  private Map<com.pulsarkids.api.mail.model.RhythmStage, Instant> rhythmStages;
+  private Map<com.pulsarkids.api.mail.model.programmes.RhythmStage, Instant> rhythmStages;
   private Map<String, LocalDate> rhythmSent;
   private Map<String, LocalDate> rhythmPlayed;
   private Set<String> rhythmOpen;
@@ -131,7 +131,7 @@ public class ProgrammeSteps {
     tips = new ArrayList<>();
     // Everything tried: a scenario names what the family has not.
     usage = new Discover.Usage(true, 2, true, true, true, true, true, true, true,
-        Arrays.stream(com.pulsarkids.api.mail.model.DiscoverTopic.values()).map((one) -> one.getGalaxy()).filter(java.util.Objects::nonNull).collect(Collectors.toSet()));
+        Arrays.stream(com.pulsarkids.api.mail.model.programmes.DiscoverTopic.values()).map((one) -> one.getGalaxy()).filter(java.util.Objects::nonNull).collect(Collectors.toSet()));
     tier = PlanTier.FAMILY;
     paid = false;
     taskWeeks = 0;
@@ -142,7 +142,7 @@ public class ProgrammeSteps {
     rhythmOn = false;
     playedDaysAgo = null;
     renewalDays = null;
-    rhythmStages = new java.util.EnumMap<>(com.pulsarkids.api.mail.model.RhythmStage.class);
+    rhythmStages = new java.util.EnumMap<>(com.pulsarkids.api.mail.model.programmes.RhythmStage.class);
     rhythmSent = new java.util.HashMap<>();
     rhythmPlayed = new java.util.HashMap<>();
     rhythmOpen = null;
@@ -584,7 +584,7 @@ public class ProgrammeSteps {
 
   @Given("^у цьому періоді оплати лист етапу renewal (був|не був)$")
   public void renewalSent(String was) {
-    if ("був".equals(was)) rhythmStages.put(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL, now().minus(Duration.ofDays(1)));
+    if ("був".equals(was)) rhythmStages.put(com.pulsarkids.api.mail.model.programmes.RhythmStage.RENEWAL, now().minus(Duration.ofDays(1)));
   }
 
   @Given("^в цьому затишші родині вже пішли етапи: (.+)$")
@@ -634,8 +634,8 @@ public class ProgrammeSteps {
     quietAgain = stageOf(stage).ordinal();
   }
 
-  private com.pulsarkids.api.mail.model.RhythmStage stageOf(String wire) {
-    return java.util.Objects.requireNonNull(com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.mail.model.RhythmStage.class, wire.trim()), wire);
+  private com.pulsarkids.api.mail.model.programmes.RhythmStage stageOf(String wire) {
+    return java.util.Objects.requireNonNull(com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.mail.model.programmes.RhythmStage.class, wire.trim()), wire);
   }
 
   private Instant lastPlayRhythm() {
@@ -681,7 +681,7 @@ public class ProgrammeSteps {
 
   @Then("^родина у стані (.+)$")
   public void rhythmState(String state) {
-    com.pulsarkids.api.mail.model.RhythmStage stage = com.pulsarkids.api.mail.core.Rhythm.stageOf(rhythmFamily(), now());
+    com.pulsarkids.api.mail.model.programmes.RhythmStage stage = com.pulsarkids.api.mail.core.Rhythm.stageOf(rhythmFamily(), now());
     String got = stage == null ? "немає" : stage.quiet() ? "A — затихли" : switch (stage) {
       case RARE -> "B — грають рідко";
       case REGULAR -> "C — грають регулярно";
@@ -692,12 +692,12 @@ public class ProgrammeSteps {
 
   @Then("у листі немає промокоду й знижки")
   public void noDiscount() throws Exception {
-    assertEquals(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL, decideRhythm().stage());
+    assertEquals(com.pulsarkids.api.mail.model.programmes.RhythmStage.RENEWAL, decideRhythm().stage());
     for (String lang : List.of("", "_uk", "_pl")) {
       Properties words = words(lang);
-      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
-        String text = (words.getProperty(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL.hookKey(variant)) + " "
-            + words.getProperty(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL.subjectKey(variant))).toLowerCase(java.util.Locale.ROOT);
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.programmes.RhythmStage.VARIANTS; variant++) {
+        String text = (words.getProperty(com.pulsarkids.api.mail.model.programmes.RhythmStage.RENEWAL.hookKey(variant)) + " "
+            + words.getProperty(com.pulsarkids.api.mail.model.programmes.RhythmStage.RENEWAL.subjectKey(variant))).toLowerCase(java.util.Locale.ROOT);
         for (String banned : List.of("%", "знижк", "промокод", "discount", "promo", "zniżk", "rabat", "kod")) assertTrue(!text.contains(banned), text);
       }
     }
@@ -707,7 +707,7 @@ public class ProgrammeSteps {
   public void hooks(String stage) throws Exception {
     for (String lang : List.of("", "_uk", "_pl")) {
       Properties words = words(lang);
-      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.programmes.RhythmStage.VARIANTS; variant++) {
         assertTrue(words.getProperty(stageOf(stage).hookKey(variant)) != null, stage + lang);
         assertTrue(words.getProperty(stageOf(stage).subjectKey(variant)) != null, stage + lang);
       }
@@ -716,10 +716,10 @@ public class ProgrammeSteps {
 
   @Then("у листі немає імені дитини")
   public void noName() throws Exception {
-    com.pulsarkids.api.mail.model.RhythmStage stage = com.pulsarkids.api.mail.model.RhythmStage.values()[quietAgain];
+    com.pulsarkids.api.mail.model.programmes.RhythmStage stage = com.pulsarkids.api.mail.model.programmes.RhythmStage.values()[quietAgain];
     for (String lang : List.of("", "_uk", "_pl")) {
       Properties words = words(lang);
-      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.programmes.RhythmStage.VARIANTS; variant++) {
         assertTrue(!words.getProperty(stage.hookKey(variant)).contains("{"), "a hole in " + stage.hookKey(variant));
       }
     }

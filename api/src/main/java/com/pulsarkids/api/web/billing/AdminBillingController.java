@@ -1,9 +1,9 @@
 package com.pulsarkids.api.web.billing;
+import com.pulsarkids.api.service.billing.stripe.BillingStatusService;
 import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.http.ApiController;
 
-import com.pulsarkids.api.service.billing.BillingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,10 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RequestMapping(Routes.ADMIN_BILLING)
 public class AdminBillingController extends ApiController {
-  private final BillingService billing;
+  private final BillingStatusService billingStatus;
 
   @GetMapping
   public ResponseEntity<Object> status() {
-    return ok(billing.status());
+    return ok(billingStatus.status());
   }
 }

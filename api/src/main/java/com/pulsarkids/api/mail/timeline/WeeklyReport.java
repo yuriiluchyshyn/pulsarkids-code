@@ -1,7 +1,7 @@
 package com.pulsarkids.api.mail.timeline;
 
 import com.pulsarkids.api.mail.core.Digest;
-import com.pulsarkids.api.mail.model.BrevoList;
+import com.pulsarkids.api.mail.model.brevo.BrevoList;
 import com.pulsarkids.api.mail.model.MailScenario;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import java.time.Instant;

@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * What the API tells Meta's Conversions API when a parent account is created (`CompleteRegistration`).
- * Pure: the rules and the payload, no network (`service/marketing/ConversionsService` sends it).
+ * Pure: the rules and the payload, no network (`service/marketing/analytics/ConversionsService` sends it).
  *
  * The event is sent ONLY when the browser brings the Meta pixel's own cookies from the public site
  * (`_fbp`, `_fbc`). The site sets them only where the pixel may count (`website/src/consent.ts`: a «yes»

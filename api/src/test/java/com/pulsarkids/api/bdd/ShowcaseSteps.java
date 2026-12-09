@@ -1,4 +1,6 @@
 package com.pulsarkids.api.bdd;
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -11,10 +13,9 @@ import com.pulsarkids.api.common.geo.GeoIp;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.data.marketing.SettingRepository;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.marketing.MarketingService;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.service.schema.SchemaService;
-import com.pulsarkids.api.service.marketing.ShowcaseService;
+import com.pulsarkids.api.service.marketing.showcase.ShowcaseService;
 import com.pulsarkids.api.support.TestEnv;
 import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.http.Routes;
@@ -62,9 +63,11 @@ public class ShowcaseSteps {
   @Autowired
   ShowcaseService showcase;
   @Autowired
-  MarketingService marketing;
+  SettingsService siteSettings;
   @Autowired
   BillingService billing;
+  @Autowired
+  CatalogService catalogs;
   private final List<Long> made = new ArrayList<>();
   private int lastStatus;
   private JsonNode last;
@@ -89,7 +92,7 @@ public class ShowcaseSteps {
   // ---------------------------------------------------------------------------
   @Given("увімкнено тестовий режим оплати")
   public void paying() {
-    marketing.setPaidMode(true);
+    siteSettings.setPaidMode(true);
   }
   @Given("власник нічого не змінював у вітрині")
   public void untouched() {
@@ -201,12 +204,12 @@ public class ShowcaseSteps {
   @Given("тема вітрини {string}")
   public void themeIs(String theme) throws Exception {
     assertEquals(THEMES.get(theme), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONTS + "/" + Fields.NEWCOMERS + "/" + Fields.THEME).asText());
-    if (marketing.paidModeOn() && billing.configured()) assertEquals(THEMES.get(theme), health().get(Fields.SITE_THEME).asText(), "the clients are told the same");
+    if (siteSettings.paidModeOn() && billing.configured()) assertEquals(THEMES.get(theme), health().get(Fields.SITE_THEME).asText(), "the clients are told the same");
   }
   @Given("промо-стрічки немає")
   public void noTicker() throws Exception {
     assertFalse(admin().at("/" + Fields.TICKER + "/" + Fields.ENABLED).asBoolean());
-    if (marketing.paidModeOn() && billing.configured()) assertFalse(health().at("/" + Fields.TICKER + "/" + Fields.ENABLED).asBoolean());
+    if (siteSettings.paidModeOn() && billing.configured()) assertFalse(health().at("/" + Fields.TICKER + "/" + Fields.ENABLED).asBoolean());
   }
   @Given("стрічка каже «знижки до {int}%»")
   public void tickerSays(int percent) throws Exception {
@@ -317,7 +320,7 @@ public class ShowcaseSteps {
     JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null, false, null);
     String token = in.get("token").asText();
     made.add(in.at("/user/id").asLong());
-    String plan = paidId(Catalog.paidPlanId(billing.catalog()));
+    String plan = paidId(Catalog.paidPlanId(catalogs.catalog()));
     JsonNode answer = send("POST", Routes.BILLING_CHECKOUT, Map.of(Fields.PLAN, plan, Fields.PERIOD, period, Fields.CHILDREN, CHILDREN, Fields.LANG, UK), token, false, null);
     sessionId = answer.has(Fields.SESSION_ID) ? answer.get(Fields.SESSION_ID).asText() : null;
   }

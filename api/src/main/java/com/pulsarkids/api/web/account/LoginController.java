@@ -1,30 +1,29 @@
 package com.pulsarkids.api.web.account;
-import com.pulsarkids.api.http.Routes;
-import com.pulsarkids.api.http.Requests;
-import com.pulsarkids.api.http.ApiController;
-
-import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.account.auth0.Auth0;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
-import com.pulsarkids.api.core.account.auth0.Auth0Users;
 import com.pulsarkids.api.core.account.CodeProofs;
 import com.pulsarkids.api.core.account.Emails;
-import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.core.marketing.MetaConversions;
 import com.pulsarkids.api.core.account.Source;
+import com.pulsarkids.api.core.account.auth0.Auth0;
+import com.pulsarkids.api.core.account.auth0.Auth0Users;
+import com.pulsarkids.api.core.marketing.MetaConversions;
 import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.http.ApiController;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.promo.PromoFields;
 import com.pulsarkids.api.model.billing.PromoReward;
-import com.pulsarkids.api.service.billing.SubscriptionService;
+import com.pulsarkids.api.promo.PromoFields;
 import com.pulsarkids.api.referral.ReferralFields;
 import com.pulsarkids.api.referral.service.ReferralService;
 import com.pulsarkids.api.service.account.AccountService;
-import com.pulsarkids.api.service.marketing.ConversionsService;
+import com.pulsarkids.api.service.billing.subscription.promo.PromoCodeService;
+import com.pulsarkids.api.service.marketing.analytics.ConversionsService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -89,7 +88,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class LoginController extends ApiController {
   private final AccountService accounts;
   private final ConversionsService conversions;
-  private final SubscriptionService subscriptions;
+  private final PromoCodeService promoCodes;
   private final ReferralService referrals;
   private final HttpServletRequest request;
 
@@ -127,8 +126,8 @@ public class LoginController extends ApiController {
     // Counted for the plan: from the second sign-in on a parent with no plan is asked to choose one.
     accounts.countLogin(user.getId());
     // The codes of the link the parent came by — `?offer=` and a partner's `?promo=` — are Stripe's: written on the
-    // account's Stripe customer; a code free for ever makes Family theirs (`SubscriptionService.signedIn`).
-    PromoReward promo = subscriptions.signedIn(user.getId(), user.getEmail(), Json.text(Json.at(body, Fields.OFFER)), Json.text(Json.at(body, PromoFields.PROMO)),
+    // account's Stripe customer; a code free for ever makes Family theirs (`PromoCodeService.signedIn`).
+    PromoReward promo = promoCodes.signedIn(user.getId(), user.getEmail(), Json.text(Json.at(body, Fields.OFFER)), Json.text(Json.at(body, PromoFields.PROMO)),
         Requests.country(request), messages.lang());
     boolean invited = false;
     try {

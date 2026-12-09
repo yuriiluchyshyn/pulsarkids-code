@@ -1,19 +1,18 @@
 package com.pulsarkids.api.web.child;
-import com.pulsarkids.api.http.Routes;
-import com.pulsarkids.api.http.Requests;
-import com.pulsarkids.api.http.ApiController;
-
-import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.core.child.ScreenTime;
+import com.pulsarkids.api.http.ApiController;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.child.SessionEnd;
+import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Wire;
+import com.pulsarkids.api.model.child.SessionEnd;
+import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
 import com.pulsarkids.api.service.child.ScreenTimeService;
-import com.pulsarkids.api.service.billing.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -42,13 +41,13 @@ public class SessionController extends ApiController {
   }
 
   private final ScreenTimeService screenTime;
-  private final SubscriptionService subscriptions;
+  private final PlanAllowanceService allowances;
 
   /** A play segment begins. Body: { tz_offset_min, child_profile_id?, gameId? }; 403 `game_closed` — a game closed in the family's plan. */
   @PostMapping(Routes.START)
   public ResponseEntity<Object> start(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
-    if (!subscriptions.allowanceOf((int) user.id()).open(Json.text(Json.at(body, Fields.GAME_ID)))) throw new HttpError(ApiError.GAME_CLOSED);
+    if (!allowances.allowanceOf((int) user.id()).open(Json.text(Json.at(body, Fields.GAME_ID)))) throw new HttpError(ApiError.GAME_CLOSED);
     return handle(request, body, false, (state, limits, now, tz, b) -> ScreenTime.startSession(state, limits, now, tz));
   }
 
@@ -69,7 +68,7 @@ public class SessionController extends ApiController {
   public ResponseEntity<Object> reset(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     // Topping the tank up is the parents' hand on the screen time: not where the plan holds it itself (403 `plan_required`).
     Auth.User user = Requests.requireUser(request);
-    if (user.childId() == null && !subscriptions.allowanceOf((int) user.id()).screenTime()) throw new HttpError(ApiError.PLAN_REQUIRED);
+    if (user.childId() == null && !allowances.allowanceOf((int) user.id()).screenTime()) throw new HttpError(ApiError.PLAN_REQUIRED);
     return handle(request, body, true, (state, limits, now, tz, b) -> ScreenTime.resetSession(now, tz));
   }
 

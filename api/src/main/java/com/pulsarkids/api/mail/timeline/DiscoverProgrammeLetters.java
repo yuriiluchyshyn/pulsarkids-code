@@ -7,7 +7,7 @@ import java.util.Set;
 
 /**
  * DISCOVER: the next letter `Discover.next` says will go if the children keep playing — the very rules
- * `mail/service/DiscoverLetters` sends by. One letter only: after it the family's play decides the next.
+ * `mail/service/programmes/DiscoverLetters` sends by. One letter only: after it the family's play decides the next.
  */
 public final class DiscoverProgrammeLetters implements MailTimelineSource {
   @Override

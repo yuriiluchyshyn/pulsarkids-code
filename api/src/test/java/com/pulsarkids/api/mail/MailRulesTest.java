@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.MailHtml;
-import com.pulsarkids.api.mail.model.DigestSubject;
+import com.pulsarkids.api.mail.model.digest.DigestSubject;
 import com.pulsarkids.api.model.Lang;
 import java.time.Instant;
 import java.time.ZoneId;

@@ -2,7 +2,7 @@ package com.pulsarkids.api.mail.core;
 
 import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.core.content.TalkBook;
-import com.pulsarkids.api.mail.model.DigestSubject;
+import com.pulsarkids.api.mail.model.digest.DigestSubject;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Gender;
 import com.pulsarkids.api.model.Lang;

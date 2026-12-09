@@ -1,13 +1,13 @@
 package com.pulsarkids.api.mail.timeline;
 
 import com.pulsarkids.api.mail.core.Programmes;
-import com.pulsarkids.api.mail.model.InfoProgramme;
+import com.pulsarkids.api.mail.model.programmes.InfoProgramme;
 import com.pulsarkids.api.mail.model.MailScenario;
 import java.util.Set;
 
 /**
  * START_PROGRAM and RETURN_PROGRAM: the letters `Programmes.forecast` says will go if nobody plays — the very rules
- * `mail/service/ProgrammeLetters` sends by. A play moves the family's quiet time, so the planned letters move with it.
+ * `mail/service/programmes/ProgrammeLetters` sends by. A play moves the family's quiet time, so the planned letters move with it.
  */
 public final class InfoProgrammeLetters implements MailTimelineSource {
   @Override

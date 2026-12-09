@@ -1,24 +1,26 @@
 package com.pulsarkids.api.web.account;
-import com.pulsarkids.api.http.Routes;
-import com.pulsarkids.api.http.Requests;
-import com.pulsarkids.api.http.ApiController;
-
-import com.pulsarkids.api.model.HttpError;
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.core.child.ScreenTime;
+import com.pulsarkids.api.core.marketing.MetaConversions;
+import com.pulsarkids.api.http.ApiController;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.service.account.AccountErasureService;
 import com.pulsarkids.api.service.account.AccountService;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.marketing.ConversionsService;
-import com.pulsarkids.api.core.marketing.MetaConversions;
+import com.pulsarkids.api.service.account.state.AccountStateReader;
+import com.pulsarkids.api.service.account.state.AccountStateWriter;
+import com.pulsarkids.api.service.billing.subscription.CurrentPlanService;
+import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
 import com.pulsarkids.api.service.child.GameSessionService;
-import com.pulsarkids.api.service.marketing.MarketingService;
+import com.pulsarkids.api.service.marketing.analytics.ConversionsService;
 import com.pulsarkids.api.service.speech.SpeechService;
-import com.pulsarkids.api.service.billing.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -50,21 +52,24 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(Routes.STATE)
 public class StateController extends ApiController {
   private final AccountService accounts;
+  private final AccountStateReader stateReader;
+  private final AccountStateWriter stateWriter;
   private final SpeechService speech;
-  private final MarketingService marketing;
-  private final SubscriptionService subscriptions;
+  private final SettingsService siteSettings;
+  private final CurrentPlanService currentPlans;
+  private final PlanAllowanceService allowances;
   private final AccountErasureService erasure;
-  private final BillingService billing;
+  private final CatalogService catalogs;
   private final GameSessionService games;
   private final ConversionsService conversions;
   /** What a save is of (`scope`): one child's game (`game`), or the family as the cabinet edits it (`cabinet`). */
   private static final String SCOPE_GAME = "game";
   private static final String SCOPE_CABINET = "cabinet";
 
-  /** What the account has switched on, the paid mode, and the showcase the cabinet dresses in (`BillingService.showcase`). */
+  /** What the account has switched on, the paid mode, and the showcase the cabinet dresses in (`CatalogService.showcase`). */
   private Map<String, Object> features(int parentId) {
-    Map<String, Object> out = Json.map(Fields.CLOUD_TTS, speech.configOf(parentId).enabled(), Fields.PAID, marketing.paidModeOn());
-    out.putAll(billing.showcase(subscriptions.audienceOf(parentId)));
+    Map<String, Object> out = Json.map(Fields.CLOUD_TTS, speech.configOf(parentId).enabled(), Fields.PAID, siteSettings.paidModeOn());
+    out.putAll(catalogs.showcase(currentPlans.audienceOf(parentId)));
     return out;
   }
   @GetMapping
@@ -74,13 +79,13 @@ public class StateController extends ApiController {
     accounts.markSeen((int) user.id());
     // The version is read before the save itself: a save between the two makes the copy newer than its version (its
     // next save is refused and merged), never an old copy that passes for a new one.
-    long version = accounts.stateVersion((int) user.id());
+    long version = stateWriter.stateVersion((int) user.id());
     // `features` tells the client what the account has switched on — never
     // the credentials themselves — and whether the paid mode is on (off: the game shows nothing of paying).
-    return ok(Fields.STATE, accounts.getState((int) user.id(), ScreenTime.clampTzOffset(Json.number(tzOffsetMin)), user.childId()),
+    return ok(Fields.STATE, stateReader.getState((int) user.id(), ScreenTime.clampTzOffset(Json.number(tzOffsetMin)), user.childId()),
         Fields.FEATURES, features((int) user.id()),
         // The plan's room for children, and whether the children are paused for want of it.
-        Fields.LIMITS, subscriptions.limitsOf((int) user.id()),
+        Fields.LIMITS, allowances.limitsOf((int) user.id()),
         Fields.VERSION, version);
   }
 
@@ -91,7 +96,7 @@ public class StateController extends ApiController {
     if (!state.isObject()) throw new HttpError(ApiError.INVALID_STATE);
     accounts.requireEnabled((int) user.id());
     // A child's session saves nothing while the children are paused (more of them than the plan has room for).
-    if (user.childId() != null && subscriptions.overLimit((int) user.id())) throw new HttpError(ApiError.CHILDREN_BLOCKED);
+    if (user.childId() != null && allowances.overLimit((int) user.id())) throw new HttpError(ApiError.CHILDREN_BLOCKED);
     accounts.markSeen((int) user.id());
     String scope = Json.text(Json.at(body, Fields.SCOPE));
     // A child's session writes its own game and nothing of the family.
@@ -102,16 +107,16 @@ public class StateController extends ApiController {
       String sessionId = Json.text(Json.at(body, Fields.SESSION_ID));
       if (childId == null || sessionId == null || !games.mayPlay(user, childId)) throw new HttpError(ApiError.INVALID_REQUEST);
       if (!games.claim(childId, sessionId)) throw new HttpError(ApiError.GAME_BUSY);
-      accounts.saveGame((int) user.id(), childId, state);
+      stateWriter.saveGame((int) user.id(), childId, state);
       return ok(Fields.OK, true, Fields.UPDATED_AT, Json.iso(java.time.Instant.now()));
     }
     // The cabinet (or a game older than the scopes, taken whole as before).
     JsonNode version = Json.at(body, Fields.VERSION);
     Long expected = version.isIntegralNumber() ? version.longValue() : null;
     try {
-      AccountService.Saved saved = accounts.save((int) user.id(), state, expected, SCOPE_CABINET.equals(scope), Json.at(body, Fields.STEPS), messages.lang());
+      AccountStateWriter.Saved saved = stateWriter.save((int) user.id(), state, expected, SCOPE_CABINET.equals(scope), Json.at(body, Fields.STEPS), messages.lang());
       return ok(Fields.OK, true, Fields.UPDATED_AT, saved.updatedAt(), Fields.VERSION, saved.version());
-    } catch (AccountService.StateConflict conflict) {
+    } catch (AccountStateWriter.StateConflict conflict) {
       throw new HttpError(ApiError.STATE_CONFLICT, Map.of(Fields.VERSION, conflict.version()));
     }
   }

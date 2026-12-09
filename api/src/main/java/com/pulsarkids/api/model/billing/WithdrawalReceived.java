@@ -5,8 +5,8 @@ import java.time.Instant;
 
 /**
  * A Spring event: a family has just withdrawn from its contract (EU 2011/83, art. 11a). The
- * billing side publishes it (`BillingAccountController`), the mail side answers it with the receipt the law asks for
- * (`mail/service/WithdrawalLetter`) — an event, so that `web` does not reach into `mail` (no cycle between modules,
+ * billing side publishes it (`SubscriptionController`), the mail side answers it with the receipt the law asks for
+ * (`mail/service/letters/WithdrawalLetter`) — an event, so that `web` does not reach into `mail` (no cycle between modules,
  * `ArchitectureTest`). Published and handled in the same request, before the account is erased.
  *
  * @param email     the parent's address — where the receipt goes

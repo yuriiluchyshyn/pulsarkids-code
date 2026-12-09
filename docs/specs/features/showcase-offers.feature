@@ -190,11 +190,11 @@
   #   site      — головна сторінка й сайт (/api/site/plans, /api/site/visitor, /api/health, статичний сайт ShowcaseBuilds);
   #   newcomers — акаунт без плану або на «Базовому» (/api/billing/plans і /api/state з сесією; Checkout);
   #   members   — акаунт з будь-яким платним планом, і подарунок теж (офер діє при переході на інший період:
-  #               SubscriptionService.change додає купон intro_/promo_coupon_<period>; off — перехід заборонено).
+  #               PlanChangeService.change додає купон intro_/promo_coupon_<period>; off — перехід заборонено).
   # Новий вибір офера «без знижки» (OfferChoice PLAIN, 'plain' у @pulsar/plans): період є, купона немає.
   # Сховище wk_settings.showcase: base { site, newcomers, members }, campaign { id, name, startsAt, endsAt, site,
   # newcomers, members }. Стара форма читається як site = newcomers = як було, members = Classic, без стрічки, plain.
-  # Аудиторію визначає сервер із сесії (SubscriptionService.plan → access), клієнт її не передає; відповідь з сесією —
+  # Аудиторію визначає сервер із сесії (CurrentPlanService.plan → access), клієнт її не передає; відповідь з сесією —
   # Cache-Control no-store. Фронт показує те, що прийшло (catalog.showcase / intro), без власних перевірок.
   # Адмінка /admin/settings/showcase: у базі й кожній акції три розділи «Головна сторінка», «Без плану або «Базовий»»,
   # «Є платний план» — у кожному оформлення, стрічка, офери, прев'ю цін.

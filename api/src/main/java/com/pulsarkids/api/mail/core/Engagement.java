@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.mail.model.EngagementBlock;
+import com.pulsarkids.api.mail.model.engagement.EngagementBlock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Locale;

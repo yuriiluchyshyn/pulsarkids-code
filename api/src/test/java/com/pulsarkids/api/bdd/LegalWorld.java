@@ -3,7 +3,7 @@ package com.pulsarkids.api.bdd;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.mail.service.MailOutbox;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.support.StubPerks;

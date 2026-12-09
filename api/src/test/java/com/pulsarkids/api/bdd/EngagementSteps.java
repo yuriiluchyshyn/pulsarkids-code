@@ -1,5 +1,6 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -7,28 +8,27 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.perks.EngagementPerks;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
-import com.pulsarkids.api.mail.model.BrevoAttribute;
-import com.pulsarkids.api.mail.model.EngagementStatus;
-import com.pulsarkids.api.mail.model.EngagementStep;
+import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
+import com.pulsarkids.api.mail.model.engagement.EngagementStatus;
+import com.pulsarkids.api.mail.model.engagement.EngagementStep;
 import com.pulsarkids.api.mail.model.MailText;
-import com.pulsarkids.api.mail.service.EngagementService;
-import com.pulsarkids.api.model.billing.BillingPeriod;
+import com.pulsarkids.api.mail.service.engagement.EngagementService;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.marketing.MarketingService;
+import com.pulsarkids.api.model.billing.BillingPeriod;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.billing.subscription.promo.PromoCodeService;
 import com.pulsarkids.api.service.i18n.Messages;
-import com.pulsarkids.api.service.billing.SubscriptionService;
 import com.pulsarkids.api.support.StubPerks;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
@@ -69,13 +69,13 @@ public class EngagementSteps {
   EngagementService engagement;
 
   @Autowired
-  MarketingService settings;
+  SettingsService siteSettings;
 
   @Autowired
   Messages messages;
 
   @Autowired
-  SubscriptionService subscriptions;
+  PromoCodeService promoCodes;
 
   @Autowired
   EngagementPerks perks;
@@ -150,7 +150,7 @@ public class EngagementSteps {
   private void setting(boolean on, Instant since) {
     var value = Json.object().put(Fields.ENABLED, on);
     if (since != null) value.put("since", since.toString());
-    settings.setSetting(EngagementService.SETTING, value);
+    siteSettings.setSetting(EngagementService.SETTING, value);
   }
 
   @Given("програму залучення ввімкнено {string}")
@@ -485,7 +485,7 @@ public class EngagementSteps {
   @Then("код родини {string} для {string} дає {int} %")
   public void gives(String email, String period, int percent) {
     BillingPeriod of = Wire.of(BillingPeriod.class, period);
-    assertEquals(percent, ((Number) subscriptions.checkCode(ids.get(email), personal.get(of), of).get(Fields.PERCENT)).intValue());
+    assertEquals(percent, ((Number) promoCodes.checkCode(ids.get(email), personal.get(of), of).get(Fields.PERCENT)).intValue());
   }
 
   private static String refusalOf(Runnable what) {
@@ -499,22 +499,22 @@ public class EngagementSteps {
 
   @Then("річний код родини {string} для місяця відхилено з {string}")
   public void notMonth(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), personal.get(BillingPeriod.YEAR), BillingPeriod.MONTH)));
+    assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), personal.get(BillingPeriod.YEAR), BillingPeriod.MONTH)));
   }
 
   @Then("місячний код родини {string} для року відхилено з {string}")
   public void notYear(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), personal.get(BillingPeriod.MONTH), BillingPeriod.YEAR)));
+    assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), personal.get(BillingPeriod.MONTH), BillingPeriod.YEAR)));
   }
 
   @Then("родині {string} ці коди відхилено з {string}")
   public void notOther(String email, String error) {
-    personal.forEach((period, code) -> assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), code, period))));
+    personal.forEach((period, code) -> assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), code, period))));
   }
 
   @Then("невідомий код родині {string} відхилено з {string}")
   public void unknown(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), "PK-NONE99", BillingPeriod.YEAR)));
+    assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), "PK-NONE99", BillingPeriod.YEAR)));
   }
 
   // ---- The answers -------------------------------------------------------------------------------------------------

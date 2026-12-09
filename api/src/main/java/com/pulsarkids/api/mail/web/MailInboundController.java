@@ -3,7 +3,7 @@ package com.pulsarkids.api.mail.web;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.WebhookToken;
-import com.pulsarkids.api.mail.service.MailInbox;
+import com.pulsarkids.api.mail.service.inbox.MailInbox;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;

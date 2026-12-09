@@ -1,14 +1,14 @@
 package com.pulsarkids.api.web.billing;
 
-import com.pulsarkids.api.http.Routes;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.http.ApiController;
-import com.pulsarkids.api.model.billing.BillingPeriod;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.billing.SubscriptionService;
+import com.pulsarkids.api.model.billing.BillingPeriod;
+import com.pulsarkids.api.service.billing.subscription.promo.PromoCodeService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -25,12 +25,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RequestMapping(Routes.BILLING_PROMO)
 public class BillingPromoController extends ApiController {
-  private final SubscriptionService subscriptions;
+  private final PromoCodeService promoCodes;
   private final HttpServletRequest request;
 
   @PostMapping
   public ResponseEntity<Object> check(@RequestBody(required = false) JsonNode body) {
     Auth.User user = CheckoutController.requireParent(request);
-    return CheckoutController.fresh(subscriptions.checkCode((int) user.id(), Json.text(Json.at(body, Fields.CODE)), Wire.of(BillingPeriod.class, Json.at(body, Fields.PERIOD))));
+    return CheckoutController.fresh(promoCodes.checkCode((int) user.id(), Json.text(Json.at(body, Fields.CODE)), Wire.of(BillingPeriod.class, Json.at(body, Fields.PERIOD))));
   }
 }

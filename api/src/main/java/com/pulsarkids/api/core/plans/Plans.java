@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * The few rules of a plan that are ours, with no Stripe and no database in them — what a plan IS lives in Stripe
- * (`service/billing/SubscriptionService`).
+ * (`service/billing/subscription/`).
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Plans {

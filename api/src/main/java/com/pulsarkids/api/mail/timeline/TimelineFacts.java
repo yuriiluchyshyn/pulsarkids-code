@@ -2,9 +2,9 @@ package com.pulsarkids.api.mail.timeline;
 
 import com.pulsarkids.api.mail.core.Discover;
 import com.pulsarkids.api.mail.core.Programmes;
-import com.pulsarkids.api.mail.model.EngagementBlock;
-import com.pulsarkids.api.mail.model.EngagementStatus;
-import com.pulsarkids.api.mail.model.InfoProgramme;
+import com.pulsarkids.api.mail.model.engagement.EngagementBlock;
+import com.pulsarkids.api.mail.model.engagement.EngagementStatus;
+import com.pulsarkids.api.mail.model.programmes.InfoProgramme;
 import com.pulsarkids.api.mail.model.MailSwitch;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -14,7 +14,7 @@ import java.util.Set;
 import lombok.Builder;
 
 /**
- * Everything the timeline's sources know of one account, gathered once by `mail/service/MailTimelineService` from
+ * Everything the timeline's sources know of one account, gathered once by `mail/service/timeline/MailTimelineService` from
  * Brevo, Stripe and our database; the sources read nothing else. `until` — how far ahead letters are planned.
  *
  * @param templateNames every Brevo template by id, the automations' copies too (a sent letter carries its copy's id)

@@ -8,8 +8,8 @@ import java.util.Map;
 
 /**
  * A Spring event: a family has just begun a plan or moved to another one (Basic, Family, Max). Stripe's webhook tells it
- * (`web/billing/StripeWebhookController`, `SubscriptionService.chosen`); the mail side greets the family with what the plan
- * opens (`mail/service/PlanWelcomeLetter`) — an event, so that `web` and `service` do not reach into `mail`.
+ * (`web/billing/StripeWebhookController`, `StripeEventsService.chosen`); the mail side greets the family with what the plan
+ * opens (`mail/service/letters/PlanWelcomeLetter`) — an event, so that `web` and `service` do not reach into `mail`.
  *
  * @param parentId the account
  * @param tier     the plan

@@ -1,5 +1,6 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -7,27 +8,27 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.env.Vars;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.core.account.auth0.Auth0;
 import com.pulsarkids.api.core.account.auth0.Auth0Users;
-import com.pulsarkids.api.core.demo.DemoTokens;
-import com.pulsarkids.api.common.env.Env;
-import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.common.env.Vars;
-import com.pulsarkids.api.mail.service.EngagementService;
-import com.pulsarkids.api.mail.service.LockedGamesLetter;
-import com.pulsarkids.api.mail.model.MailText;
-import com.pulsarkids.api.mail.service.MailOutbox;
-import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.i18n.Messages;
-import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.plans.PlanTier;
-import com.pulsarkids.api.service.demo.DemoService;
-import com.pulsarkids.api.service.marketing.MarketingService;
-import com.pulsarkids.api.service.billing.SubscriptionService;
 import com.pulsarkids.api.core.content.GameIndex;
-import com.pulsarkids.api.model.Defaults;
+import com.pulsarkids.api.core.demo.DemoTokens;
 import com.pulsarkids.api.http.Routes;
+import com.pulsarkids.api.mail.model.MailText;
+import com.pulsarkids.api.mail.service.engagement.EngagementService;
+import com.pulsarkids.api.mail.service.letters.LockedGamesLetter;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
+import com.pulsarkids.api.model.Defaults;
+import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.core.billing.subscription.Allowance;
+import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
+import com.pulsarkids.api.service.demo.DemoService;
+import com.pulsarkids.api.service.i18n.Messages;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
@@ -43,12 +44,12 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.Signature;
 import java.security.interfaces.RSAPublicKey;
-import java.util.Arrays;
-import java.util.Base64;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -69,7 +70,7 @@ public class DemoSteps {
   int port;
 
   @Autowired
-  private com.pulsarkids.api.mail.service.MailSwitches switches;
+  private com.pulsarkids.api.mail.service.subscriptions.MailSwitches switches;
 
   @Autowired
   private com.pulsarkids.api.data.account.ParentRepository switchParents;
@@ -93,10 +94,10 @@ public class DemoSteps {
   Messages messages;
 
   @Autowired
-  MarketingService marketing;
+  SettingsService siteSettings;
 
   @Autowired
-  SubscriptionService subscriptions;
+  PlanAllowanceService allowances;
 
   @Autowired
   com.pulsarkids.api.data.marketing.SettingRepository settings;
@@ -128,9 +129,9 @@ public class DemoSteps {
 
   /** The demo's letter as Brevo's automation is handed it (`StubLetters`): its automation's list, template, subject and words. */
   private JsonNode demoLetter() {
-    List<com.pulsarkids.api.mail.service.BrevoLetters.Letter> got = com.pulsarkids.api.support.StubLetters.to(email);
+    List<com.pulsarkids.api.mail.service.brevo.BrevoLetters.Letter> got = com.pulsarkids.api.support.StubLetters.to(email);
     assertEquals(1, got.size(), got.toString());
-    com.pulsarkids.api.mail.service.BrevoLetters.Letter one = got.get(0);
+    com.pulsarkids.api.mail.service.brevo.BrevoLetters.Letter one = got.get(0);
     com.fasterxml.jackson.databind.node.ObjectNode out = com.pulsarkids.api.common.json.Json.object();
     out.put("subject", one.subject());
     out.put("list", one.template().getList().getTitle());
@@ -168,9 +169,9 @@ public class DemoSteps {
     }
     demos.forgetCounts();
     if (paidBefore != null) {
-      if (paidSinceBefore == null) settings.deleteById(MarketingService.PAID_SINCE_KEY);
-      else marketing.setSetting(MarketingService.PAID_SINCE_KEY, paidSinceBefore);
-      marketing.setPaidMode(paidBefore);
+      if (paidSinceBefore == null) settings.deleteById(SettingsService.PAID_SINCE_KEY);
+      else siteSettings.setSetting(SettingsService.PAID_SINCE_KEY, paidSinceBefore);
+      siteSettings.setPaidMode(paidBefore);
       paidBefore = null;
       paidSinceBefore = null;
     }
@@ -365,7 +366,7 @@ public class DemoSteps {
   public void noOtherLetters() {
     Instant later = Instant.now().plus(Duration.ofDays(2));
     // The engagement letters are Brevo's: an unconfirmed address never gets into the programme's list.
-    assertFalse(engagement.forBrevo(switchParents.findById(parent).orElseThrow(), true, com.pulsarkids.api.mail.service.EngagementService.Contact.NONE, later).member());
+    assertFalse(engagement.forBrevo(switchParents.findById(parent).orElseThrow(), true, com.pulsarkids.api.mail.service.engagement.EngagementService.Contact.NONE, later).member());
     lockedGames.pass(later);
     world.deliver(outbox);
     assertEquals(0, world.to(parent).size(), world.to(parent).toString());
@@ -616,12 +617,12 @@ public class DemoSteps {
   @Given("оплату ввімкнено")
   public void paidModeOn() {
     if (paidBefore == null) {
-      paidBefore = marketing.paidModeStored();
-      paidSinceBefore = settings.findById(MarketingService.PAID_SINCE_KEY).map((row) -> row.getValue()).orElse(null);
+      paidBefore = siteSettings.paidModeStored();
+      paidSinceBefore = settings.findById(SettingsService.PAID_SINCE_KEY).map((row) -> row.getValue()).orElse(null);
     }
     // Paying began long ago, as on the live site: a demo begun days ago is no founder (made before paying, Max).
-    marketing.setSetting(MarketingService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(Instant.now().minus(Duration.ofDays(60)).toString()));
-    marketing.setPaidMode(true);
+    siteSettings.setSetting(SettingsService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(Instant.now().minus(Duration.ofDays(60)).toString()));
+    siteSettings.setPaidMode(true);
   }
 
   @Given("демо почали {int} днів тому")
@@ -634,7 +635,7 @@ public class DemoSteps {
 
   @Then("в демо відкриті всі ігри, одна дитина і 15 хвилин гри на день")
   public void everyGame() {
-    SubscriptionService.Allowance allowance = subscriptions.allowanceOf(parent);
+    Allowance allowance = allowances.allowanceOf(parent);
     assertEquals(PlanTier.BASIC, allowance.rights().tier(), allowance.toString());
     assertTrue(GameIndex.ids().stream().allMatch(allowance::open), "every game is open in the demo's first week");
     assertEquals(1, allowance.children());
@@ -657,7 +658,7 @@ public class DemoSteps {
 
   @Then("в демо відкриті лише ігри Безкоштовного плану")
   public void freeGamesOnly() {
-    SubscriptionService.Allowance allowance = subscriptions.allowanceOf(parent);
+    Allowance allowance = allowances.allowanceOf(parent);
     assertEquals(PlanTier.FREE, allowance.rights().tier(), allowance.toString());
     assertNull(allowance.demoFullGamesUntil());
   }

@@ -1,18 +1,18 @@
 package com.pulsarkids.api.web.child;
 
-import com.pulsarkids.api.http.Routes;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.core.content.GameIndex;
-import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
+import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
 import com.pulsarkids.api.service.child.ActivityService;
 import com.pulsarkids.api.service.child.GameSessionService;
-import com.pulsarkids.api.service.billing.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +44,7 @@ public class ActivityController extends ApiController {
 
   private final ActivityService activity;
   private final GameSessionService games;
-  private final SubscriptionService subscriptions;
+  private final PlanAllowanceService allowances;
 
   private String childOf(Auth.User user, String named) {
     String childId = named == null ? user.childId() : named;
@@ -95,7 +95,7 @@ public class ActivityController extends ApiController {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
     String child = childOf(user, childId);
-    if (!subscriptions.allowanceOf((int) user.id()).progress()) throw new HttpError(ApiError.PLAN_REQUIRED);
+    if (!allowances.allowanceOf((int) user.id()).progress()) throw new HttpError(ApiError.PLAN_REQUIRED);
     return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Json.map(Fields.ROWS, activity.qualityOf((int) user.id(), child)));
   }
 }

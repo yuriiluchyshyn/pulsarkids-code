@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.mail.model.InactiveState;
+import com.pulsarkids.api.mail.model.programmes.InactiveState;
 import com.pulsarkids.api.mail.model.MailStatus;
 import java.time.Duration;
 import java.time.Instant;

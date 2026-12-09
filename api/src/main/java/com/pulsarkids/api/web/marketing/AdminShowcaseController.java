@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.marketing;
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.marketing.ShowcaseAudience;
@@ -9,8 +10,8 @@ import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.marketing.Showcase;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.marketing.ShowcaseService;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.service.marketing.showcase.ShowcaseService;
 import com.stripe.exception.StripeException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
@@ -43,6 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminShowcaseController extends ApiController {
   private final ShowcaseService showcase;
   private final BillingService billing;
+  private final CatalogService catalogs;
   @GetMapping
   public ResponseEntity<Object> get(HttpServletRequest request) {
     return noStore(view(showcase.stored()));
@@ -70,7 +72,7 @@ public class AdminShowcaseController extends ApiController {
     out.put(Fields.NOW, Json.iso(showcase.now()));
     if (billing.configured()) {
       try {
-        Catalog.View catalog = billing.catalog();
+        Catalog.View catalog = catalogs.catalog();
         out.put(Fields.OFFERS, Catalog.offersView(catalog));
         out.put(Fields.CATALOG, Json.map(Fields.REGIONS, catalog.regions().stream().map(Catalog::regionView).toList(), Fields.PLANS, catalog.plans()));
       } catch (StripeException err) {
@@ -78,9 +80,9 @@ public class AdminShowcaseController extends ApiController {
       }
     }
     // What each audience sees now: the site's look at the top level (as before), every audience's under `seen`.
-    out.putAll(billing.showcaseOf(active.of(ShowcaseAudience.SITE)));
+    out.putAll(catalogs.showcaseOf(active.of(ShowcaseAudience.SITE)));
     Map<String, Object> seen = new java.util.LinkedHashMap<>();
-    for (ShowcaseAudience audience : ShowcaseAudience.values()) seen.put(audience.wire(), billing.showcaseOf(active.of(audience)));
+    for (ShowcaseAudience audience : ShowcaseAudience.values()) seen.put(audience.wire(), catalogs.showcaseOf(active.of(audience)));
     out.put(Fields.SEEN, seen);
     return out;
   }

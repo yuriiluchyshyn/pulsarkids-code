@@ -1,18 +1,18 @@
 package com.pulsarkids.api.service.child;
 
-import com.pulsarkids.api.service.billing.SubscriptionService;
-import com.pulsarkids.api.service.perks.DigestWanted;
-import com.pulsarkids.api.core.content.FactBook;
-import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.time.Weeks;
+import com.pulsarkids.api.core.content.FactBook;
+import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.data.account.Parent;
-import com.pulsarkids.api.data.speech.TaskQuality;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.data.child.ChildFactRepository;
 import com.pulsarkids.api.data.plans.LockedInterestRepository;
-import com.pulsarkids.api.data.account.ParentRepository;
+import com.pulsarkids.api.data.speech.TaskQuality;
 import com.pulsarkids.api.data.speech.TaskQualityRepository;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
+import com.pulsarkids.api.service.perks.DigestWanted;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -34,12 +34,12 @@ public class ActivityService {
   private final ChildFactRepository facts;
   private final ParentRepository parents;
   private final DigestWanted digest;
-  private final SubscriptionService subscriptions;
+  private final PlanAllowanceService allowances;
   private final TransactionTemplate tx;
 
   /** A child touched a closed game; one that is open in the plan is not counted. */
   public void touched(int parentId, String childId, String gameId) {
-    if (!GameIndex.has(gameId) || subscriptions.allowanceOf(parentId).open(gameId)) return;
+    if (!GameIndex.has(gameId) || allowances.allowanceOf(parentId).open(gameId)) return;
     tx.executeWithoutResult((status) -> interest.touch(childId, gameId));
   }
 
@@ -52,7 +52,7 @@ public class ActivityService {
   /** Facts told to a child, by the ids the game gives them; kept only where a weekly letter will retell them. */
   public void told(int parentId, String childId, String gameId, Collection<String> ids) {
     List<String> known = ids.stream().map(FactBook::kept).flatMap(Optional::stream).distinct().sorted().toList();
-    if (known.isEmpty() || !subscriptions.allowanceOf(parentId).progress()) return;
+    if (known.isEmpty() || !allowances.allowanceOf(parentId).progress()) return;
     tx.executeWithoutResult((status) -> {
       if (!parents.findById(parentId).map(digest::digest).orElse(false)) return;
       known.forEach((id) -> facts.tell(childId, id, gameId));

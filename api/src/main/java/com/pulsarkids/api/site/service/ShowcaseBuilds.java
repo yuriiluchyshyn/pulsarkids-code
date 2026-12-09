@@ -1,12 +1,13 @@
 package com.pulsarkids.api.site.service;
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.marketing.Showcase;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.marketing.ShowcaseAudience;
 import com.pulsarkids.api.site.model.SiteBuildState;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.marketing.MarketingService;
-import com.pulsarkids.api.service.marketing.ShowcaseService;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.service.marketing.showcase.ShowcaseService;
 import com.pulsarkids.api.site.core.SiteBuild;
 import com.stripe.exception.StripeException;
 import java.util.Map;
@@ -24,14 +25,15 @@ import org.springframework.stereotype.Service;
 public class ShowcaseBuilds {
   private final ShowcaseService showcase;
   private final BillingService billing;
-  private final MarketingService marketing;
+  private final CatalogService catalogs;
+  private final SettingsService siteSettings;
   private volatile Map<String, Object> seen;
   /** One look (once a minute: `asyncjobs/ShowcaseBuildsJob`). */
   public void look() {
     Showcase.Active active = showcase.active();
     Object plans = null;
     try {
-      if (marketing.paidModeOn() && billing.configured()) plans = billing.plansFor(null, ShowcaseAudience.SITE).get(Fields.PLANS);
+      if (siteSettings.paidModeOn() && billing.configured()) plans = catalogs.plansFor(null, ShowcaseAudience.SITE).get(Fields.PLANS);
     } catch (StripeException err) {
       // Not known this time: what was seen stays, the next look compares with it.
       log.error("[showcase] the plans not read: {}", err.getMessage());

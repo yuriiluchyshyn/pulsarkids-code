@@ -6,7 +6,7 @@ import java.util.Set;
 
 /**
  * PLAN_RHYTHM: the next letter `Rhythm.next` says will go if nobody plays meanwhile — the very rules
- * `mail/service/RhythmLetters` sends by. One letter only: after it the family's play decides the next.
+ * `mail/service/programmes/RhythmLetters` sends by. One letter only: after it the family's play decides the next.
  */
 public final class RhythmProgrammeLetters implements MailTimelineSource {
   @Override
