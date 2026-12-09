@@ -20,13 +20,14 @@ test('one template a letter, its three languages inside, no Resend braces', () =
   }
 });
 
-test('every source is in three languages and uses exactly the variables templates.json declares', () => {
+test('every source and subject is in three languages and uses exactly the variables templates.json declares', () => {
   const dir = new URL('../pulsar-kids-mail-templates/email-templates/', import.meta.url);
-  const variablesIn = (html) => [...new Set([...html.matchAll(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g)].map((m) => m[1]))].sort();
+  // {{{ NAME }}} in the letter, {{ params.NAME }} in its subject.
+  const variablesIn = (html, subject) => [...new Set([...html.matchAll(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g), ...subject.matchAll(/\{\{\s*params\.([A-Z0-9_]+)\s*\}\}/g)].map((m) => m[1]))].sort();
   for (const t of JSON.parse(fs.readFileSync(new URL('templates.json', dir), 'utf8'))) {
     assert.deepEqual(Object.keys(t.subject).sort(), ['en', 'pl', 'uk'], t.name);
     for (const lang of Object.keys(t.subject)) {
-      assert.deepEqual(variablesIn(fs.readFileSync(new URL(`${lang}/${t.name}.html`, dir), 'utf8')), [...t.variables].sort(), `${lang}/${t.name}`);
+      assert.deepEqual(variablesIn(fs.readFileSync(new URL(`${lang}/${t.name}.html`, dir), 'utf8'), t.subject[lang]), [...t.variables].sort(), `${lang}/${t.name}`);
     }
   }
 });
