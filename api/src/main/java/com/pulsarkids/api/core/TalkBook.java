@@ -26,7 +26,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TalkBook {
   public static final int BLOCK = 5;
-  private static final String FILE = "/talk.tsv";
+  private static final String FILE = "/content/talk.tsv";
   private static final String TAB = "\t";
   private static final String LEVELS = "L";
   private static final String SET = "T";

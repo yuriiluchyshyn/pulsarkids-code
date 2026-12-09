@@ -88,7 +88,7 @@ public class DigestSteps {
 
   /** The id of a fact by its Ukrainian text, as the game would name it. */
   private static String idOf(String text) throws Exception {
-    try (var lines = new BufferedReader(new InputStreamReader(DigestSteps.class.getResourceAsStream("/facts.tsv"), StandardCharsets.UTF_8))) {
+    try (var lines = new BufferedReader(new InputStreamReader(DigestSteps.class.getResourceAsStream("/content/facts.tsv"), StandardCharsets.UTF_8))) {
       return lines.lines().map((line) -> line.split("\t")).filter((row) -> row[3].equals(text)).findFirst().orElseThrow()[0];
     }
   }

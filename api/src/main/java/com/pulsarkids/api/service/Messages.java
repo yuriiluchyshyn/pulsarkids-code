@@ -13,9 +13,12 @@ import org.springframework.stereotype.Service;
 
 /**
  * The words of the API, in the language asked for. They are kept in
- * `src/main/resources/messages.properties` (English, and the fallback of the
- * others), `messages_uk.properties` and `messages_pl.properties` — never in the
- * code. A new language is a constant of `Lang` and a file of its own.
+ * `src/main/resources/messages/`, one bundle per subject (`errors`, `texts`,
+ * `mail`, `mail-digest`, `mail-engagement`, `mail-rhythm` — the list is
+ * `spring.messages.basename`): `<bundle>.properties` is English and the
+ * fallback of the others, `<bundle>_uk` / `<bundle>_pl` the other languages —
+ * never in the code. A new language is a constant of `Lang` and a file of its
+ * own in every bundle.
  */
 @Service
 @RequiredArgsConstructor

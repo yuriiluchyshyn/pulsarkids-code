@@ -17,12 +17,10 @@ import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.support.TestEnv;
 import io.cucumber.java.After;
 import io.cucumber.java.en.When;
-import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
 import java.util.EnumMap;
 import java.util.Properties;
@@ -506,12 +504,8 @@ public class ProgrammeSteps {
     assertEquals(note, plan == null ? "" : uk("mail.discover.plan." + plan.wire()));
   }
 
-  private static String uk(String key) throws Exception {
-    Properties words = new Properties();
-    try (var in = new InputStreamReader(ProgrammeSteps.class.getResourceAsStream("/messages_uk.properties"), StandardCharsets.UTF_8)) {
-      words.load(in);
-    }
-    return words.getProperty(key);
+  private static String uk(String key) {
+    return com.pulsarkids.api.support.MessageFiles.all(com.pulsarkids.api.model.Lang.UK).getProperty(key);
   }
 
   @When("власник відкриває таймлайн листів родини")
@@ -746,12 +740,10 @@ public class ProgrammeSteps {
     assertTrue(Programmes.evening(next.at(), ZONE), next.at().toString());
   }
 
-  private static Properties words(String lang) throws Exception {
-    Properties words = new Properties();
-    try (var in = new InputStreamReader(ProgrammeSteps.class.getResourceAsStream("/messages" + lang + ".properties"), StandardCharsets.UTF_8)) {
-      words.load(in);
-    }
-    return words;
+  /** Every text of a language by its files' suffix: "" English, "_uk", "_pl". */
+  private static Properties words(String lang) {
+    com.pulsarkids.api.model.Lang of = lang.isEmpty() ? com.pulsarkids.api.model.Lang.FALLBACK : com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang.substring(1));
+    return com.pulsarkids.api.support.MessageFiles.all(of);
   }
 
   private static InfoProgramme programmeOf(String name) {

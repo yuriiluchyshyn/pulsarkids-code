@@ -60,7 +60,7 @@ import org.springframework.transaction.annotation.Transactional;
  * The client sends the save as one JSON object; here it is taken apart into
  * the normalised `wk_*` tables (`saveState`) and put together again
  * (`getState`). Adding a persisted field therefore touches the store types and
- * `migrateChild` on the client, and here the table (`schema.sql`), its entity
+ * `migrateChild` on the client, and here the table (`db/schema.sql`), its entity
  * and both of those methods.
  */
 @Slf4j

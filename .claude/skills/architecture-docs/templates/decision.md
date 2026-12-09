@@ -23,7 +23,7 @@
 <!-- Діаграма C4, якщо вона пояснює краще за текст: references/c4-mermaid.md -->
 
 - Де в коді: `api/…`, `game/src/…`, `website/…`, `packages/…`.
-- Дані: таблиці (`api/src/main/resources/schema.sql`), поля, міграція наявних даних.
+- Дані: таблиці (`api/src/main/resources/db/schema.sql`), поля, міграція наявних даних.
 - API: адреси (`Routes.java` / свій `*Routes`), що приймають і віддають.
 - Конфіг і змінні середовища (`environment.md`).
 

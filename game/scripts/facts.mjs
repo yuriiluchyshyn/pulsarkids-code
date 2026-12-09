@@ -2,7 +2,7 @@
 // told that week (`api/…/mail/core/FactBook.java`). Every game is played here at every step in three languages at once
 // under one seed, so a fact stands beside its translations.
 //
-//   npm run facts        writes api/src/main/resources/facts.tsv: the facts' ids (uk, en, pl), then their texts
+//   npm run facts        writes api/src/main/resources/content/facts.tsv: the facts' ids (uk, en, pl), then their texts
 //
 // Run it after a change of a game's facts. A fact that is not in the file is simply not told in a letter.
 import { writeFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ const MIN = 45;
 const MAX = 180;
 /** Praise, a pointer at the board, a sentence that says «it» of what was on the screen: no story to retell at dinner. */
 const NO_FACT = /^(Так тримати|Чудов|Молод|Супер|Клас|Браво|Це (країна|острівна|материк)|Тут |Там |Він |Вона |Воно |Вони |Його |Її |Їхн|У цій |У цьому |На цьому |На ній |Цей |Ця |Ці |Мав |Мала |Має |Мають |Був |Була |Жив |Живе )|Шукай|Знайди|на карті/u;
-const OUT = new URL('../../api/src/main/resources/facts.tsv', import.meta.url);
+const OUT = new URL('../../api/src/main/resources/content/facts.tsv', import.meta.url);
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error', plugins: [] });
 try {

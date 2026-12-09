@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class FactBook {
-  private static final String FILE = "/facts.tsv";
+  private static final String FILE = "/content/facts.tsv";
   private static final String TAB = "\t";
   private static final Lang[] COLUMNS = {Lang.UK, Lang.EN, Lang.PL};
   private static final Map<String, String> IDS = new HashMap<>();

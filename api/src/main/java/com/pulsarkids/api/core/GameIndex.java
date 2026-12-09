@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class GameIndex {
-  private static final String FILE = "/games.json";
+  private static final String FILE = "/content/games.json";
   private static final Map<String, Map<String, String>> TITLES = new LinkedHashMap<>();
   private static final Map<String, Set<PlanTier>> GAMES = read();
 

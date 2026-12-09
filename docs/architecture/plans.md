@@ -8,7 +8,7 @@
 |---|---|
 | План, назва, тексти, ціни, пробний період, підписка акаунта, «платний чи ні» | Stripe |
 | Що план відкриває: діти, хвилини, фічі, ігри, видимість | наша база: `wk_plans` (стовпець на право), `wk_plan_games` (лише вибір власника) |
-| Типовий стан гри | `api/src/main/resources/games.json` — пише `npm run catalog` |
+| Типовий стан гри | `api/src/main/resources/content/games.json` — пише `npm run catalog` |
 
 Нічого залежного від мови в базі немає. Id рядка `wk_plans` — це `metadata.tier` продукту в Stripe.
 
