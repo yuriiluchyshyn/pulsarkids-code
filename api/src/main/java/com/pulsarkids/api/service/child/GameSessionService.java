@@ -1,10 +1,10 @@
 package com.pulsarkids.api.service.child;
 
 import com.pulsarkids.api.common.security.Auth;
-import com.pulsarkids.api.data.child.Child;
-import com.pulsarkids.api.data.child.ChildRepository;
-import com.pulsarkids.api.data.plans.GameLockRepository;
 import com.pulsarkids.api.data.account.ParentRepository;
+import com.pulsarkids.api.data.child.profile.Child;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
+import com.pulsarkids.api.data.plans.GameLockRepository;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  * A child's game is held by one browser tab: the tab takes it when it opens the child's game, says it is still there
  * every 20 s, and lets it go when it leaves. Another tab (another device, a second tab of the same browser) cannot
  * take it while the holder is there; a holder silent for `QUIET_SECONDS` has lost it. A tab that does not hold its
- * child's game saves nothing of the child's play (`AccountService.saveGame`).
+ * child's game saves nothing of the child's play (`AccountStateWriter.saveGame`).
  *
  * Signing out everywhere ends every session token of the family issued before that moment (checked on every
  * request, `web/session/SessionCutoffFilter`) and lets every game of the family go.

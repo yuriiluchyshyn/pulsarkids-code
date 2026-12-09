@@ -1,30 +1,30 @@
 package com.pulsarkids.api.web.account;
-import com.pulsarkids.api.http.Routes;
-import com.pulsarkids.api.http.Requests;
-import com.pulsarkids.api.http.ApiController;
-
-import com.pulsarkids.api.model.HttpError;
+import com.pulsarkids.api.model.account.AccountFields;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.account.auth0.Auth0;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
-import com.pulsarkids.api.core.account.auth0.Auth0Users;
 import com.pulsarkids.api.core.account.CodeProofs;
 import com.pulsarkids.api.core.account.Emails;
-import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.core.marketing.MetaConversions;
 import com.pulsarkids.api.core.account.Source;
+import com.pulsarkids.api.core.account.auth0.Auth0;
+import com.pulsarkids.api.core.account.auth0.Auth0Users;
+import com.pulsarkids.api.core.marketing.MetaConversions;
 import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.http.ApiController;
+import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.promo.PromoFields;
 import com.pulsarkids.api.model.billing.PromoReward;
-import com.pulsarkids.api.service.billing.SubscriptionService;
+import com.pulsarkids.api.promo.PromoFields;
 import com.pulsarkids.api.referral.ReferralFields;
 import com.pulsarkids.api.referral.service.ReferralService;
 import com.pulsarkids.api.service.account.AccountService;
-import com.pulsarkids.api.service.marketing.ConversionsService;
+import com.pulsarkids.api.service.billing.subscription.promo.PromoCodeService;
+import com.pulsarkids.api.service.marketing.analytics.ConversionsService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -89,7 +89,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class LoginController extends ApiController {
   private final AccountService accounts;
   private final ConversionsService conversions;
-  private final SubscriptionService subscriptions;
+  private final PromoCodeService promoCodes;
   private final ReferralService referrals;
   private final HttpServletRequest request;
 
@@ -120,15 +120,15 @@ public class LoginController extends ApiController {
     accounts.rememberCountry(user, Requests.country(request));
     if (created) {
       String host = Requests.host(request);
-      conversions.registered(user.getId(), user.getEmail(), MetaConversions.clean(Json.at(body, Fields.META)),
+      conversions.registered(user.getId(), user.getEmail(), MetaConversions.clean(Json.at(body, AccountFields.META)),
           Requests.clientIp(request), Requests.userAgent(request), Requests.country(request),
           host.isBlank() ? null : "https://" + host + MetaConversions.SIGNUP_PAGE);
     }
     // Counted for the plan: from the second sign-in on a parent with no plan is asked to choose one.
     accounts.countLogin(user.getId());
     // The codes of the link the parent came by — `?offer=` and a partner's `?promo=` — are Stripe's: written on the
-    // account's Stripe customer; a code free for ever makes Family theirs (`SubscriptionService.signedIn`).
-    PromoReward promo = subscriptions.signedIn(user.getId(), user.getEmail(), Json.text(Json.at(body, Fields.OFFER)), Json.text(Json.at(body, PromoFields.PROMO)),
+    // account's Stripe customer; a code free for ever makes Family theirs (`PromoCodeService.signedIn`).
+    PromoReward promo = promoCodes.signedIn(user.getId(), user.getEmail(), Json.text(Json.at(body, Fields.OFFER)), Json.text(Json.at(body, PromoFields.PROMO)),
         Requests.country(request), messages.lang());
     boolean invited = false;
     try {
@@ -138,7 +138,7 @@ public class LoginController extends ApiController {
     }
     return ok(Fields.TOKEN, Auth.signToken(user.getId(), user.getEmail()), Fields.USER, Json.map(Fields.ID, user.getId(), Fields.EMAIL, user.getEmail()), Fields.CREATED, created,
         PromoFields.PROMO, promo == null ? null : promo.wire(), ReferralFields.REFERRAL, invited,
-        Fields.NEEDS_PASSWORD, passwordWanted, Fields.PROOF, passwordWanted ? CodeProofs.sign(user.getId(), user.getEmail()) : null);
+        AccountFields.NEEDS_PASSWORD, passwordWanted, AccountFields.PROOF, passwordWanted ? CodeProofs.sign(user.getId(), user.getEmail()) : null);
   }
 
   @PostMapping
@@ -152,20 +152,20 @@ public class LoginController extends ApiController {
     // Without Auth0 (a developer's machine, the tests) signing in by the address confirms a demo account.
     if (user != null) return session(user, accounts.confirm(user), body);
 
-    JsonNode create = Json.at(body, Fields.CREATE);
+    JsonNode create = Json.at(body, AccountFields.CREATE);
     if (!(create.isBoolean() && create.booleanValue())) {
       String suggestion = Emails.suggest(email);
       throw new HttpError(ApiError.ACCOUNT_NOT_FOUND, Json.map(
           Fields.EMAIL, Emails.normalise(email),
-          Fields.SUGGESTION, suggestion,
+          AccountFields.SUGGESTION, suggestion,
           // Lets the UI say "you probably meant X — that account exists".
-          Fields.SUGGESTION_EXISTS, suggestion != null && accounts.findParentByEmail(suggestion) != null));
+          AccountFields.SUGGESTION_EXISTS, suggestion != null && accounts.findParentByEmail(suggestion) != null));
     }
     return session(created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), null, body), true, body);
   }
 
   private ResponseEntity<Object> auth0Login(JsonNode body) {
-    JsonNode idToken = Json.at(body, Fields.ID_TOKEN);
+    JsonNode idToken = Json.at(body, AccountFields.ID_TOKEN);
     // An address alone proves nothing once Auth0 is on.
     if (idToken.isMissingNode()) throw new HttpError(ApiError.AUTH0_REQUIRED);
     if (!idToken.isTextual() || idToken.textValue().isEmpty()) throw new HttpError(ApiError.MALFORMED_TOKEN);
@@ -180,19 +180,19 @@ public class LoginController extends ApiController {
 
     String email = Json.text(claims.get(Fields.EMAIL));
     if (!Emails.isValid(email)) throw new HttpError(ApiError.EMAIL_MISSING);
-    JsonNode verified = claims.get(Fields.EMAIL_VERIFIED);
+    JsonNode verified = claims.get(AccountFields.EMAIL_VERIFIED);
     boolean confirmed = verified != null && verified.isBoolean() && verified.booleanValue();
     // The ID token says how it was at sign-in; a link confirmed since is asked of Auth0 itself.
-    if (!confirmed) confirmed = Auth0.confirmedNow(claims, Json.text(Json.at(body, Fields.ACCESS_TOKEN)));
-    String sub = Json.text(claims.get(Fields.SUB));
+    if (!confirmed) confirmed = Auth0.confirmedNow(claims, Json.text(Json.at(body, AccountFields.ACCESS_TOKEN)));
+    String sub = Json.text(claims.get(AccountFields.SUB));
     // The password just set on Auth0's sign-up after the code by email: the address was proved minutes ago in this
     // browser (`CodeProofs`), so the new password user is confirmed now — and Auth0 is told, so no link is needed.
-    if (!confirmed && Auth0Users.isPasswordUser(sub)) confirmed = provedByCode(sub, email, Json.text(Json.at(body, Fields.PROOF)));
+    if (!confirmed && Auth0Users.isPasswordUser(sub)) confirmed = provedByCode(sub, email, Json.text(Json.at(body, AccountFields.PROOF)));
     if (!confirmed) throw new HttpError(ApiError.EMAIL_NOT_VERIFIED, Json.map(Fields.EMAIL, email));
 
     Parent user = accounts.findParentByEmail(email);
     boolean created = user == null;
-    if (created) user = created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), Wire.of(Lang.class, Json.text(claims.get(Fields.LANG_CLAIM))), body);
+    if (created) user = created(accounts.createParent(email, Source.clean(Json.at(body, Fields.SOURCE))), Wire.of(Lang.class, Json.text(claims.get(AccountFields.LANG_CLAIM))), body);
     // A demo begun on the site (`email-demo-access.feature`): Auth0 has proved the address, so the demo — its child and
     // play — is the parents' now, and it counts as a new sign-up.
     else created = accounts.confirm(user);

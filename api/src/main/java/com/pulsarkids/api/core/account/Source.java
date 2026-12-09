@@ -1,5 +1,6 @@
 package com.pulsarkids.api.core.account;
 
+import com.pulsarkids.api.model.account.AccountFields;
 import com.pulsarkids.api.common.json.Json;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.model.Fields;
@@ -26,6 +27,6 @@ public record Source(String source, String medium, String campaign, String link)
     if (raw == null || !raw.isObject()) return null;
     String source = label(raw.get(Fields.SOURCE));
     if (source == null) return null;
-    return new Source(source, label(raw.get(Fields.MEDIUM)), label(raw.get(Fields.CAMPAIGN)), label(raw.get(Fields.LINK)));
+    return new Source(source, label(raw.get(AccountFields.MEDIUM)), label(raw.get(Fields.CAMPAIGN)), label(raw.get(Fields.LINK)));
   }
 }

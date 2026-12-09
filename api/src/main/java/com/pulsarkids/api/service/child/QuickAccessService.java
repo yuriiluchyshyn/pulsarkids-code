@@ -1,7 +1,7 @@
 package com.pulsarkids.api.service.child;
 
-import com.pulsarkids.api.data.child.QuickAccess;
-import com.pulsarkids.api.data.child.QuickAccessRepository;
+import com.pulsarkids.api.data.child.quick.QuickAccess;
+import com.pulsarkids.api.data.child.quick.QuickAccessRepository;
 import com.pulsarkids.api.model.Device;
 import com.pulsarkids.api.model.child.QuickAudience;
 import com.pulsarkids.api.model.child.QuickChoice;

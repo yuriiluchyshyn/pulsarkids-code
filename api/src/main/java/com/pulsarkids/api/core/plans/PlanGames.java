@@ -1,5 +1,6 @@
 package com.pulsarkids.api.core.plans;
 
+import com.pulsarkids.api.model.plans.PlanFields;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.model.Fields;
@@ -39,7 +40,7 @@ public final class PlanGames {
         open += 1;
         topics.add(galaxy);
       }
-      out.put(lang.wire(), Json.map(Fields.OPEN_COUNT, open, Fields.ALL_COUNT, all, Fields.TOPICS, topics.size()));
+      out.put(lang.wire(), Json.map(Fields.OPEN_COUNT, open, PlanFields.ALL_COUNT, all, PlanFields.TOPICS, topics.size()));
     }
     return out;
   }

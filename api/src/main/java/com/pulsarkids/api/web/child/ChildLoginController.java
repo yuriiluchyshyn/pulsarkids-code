@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.child;
+import com.pulsarkids.api.model.child.ChildFields;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
@@ -7,7 +8,7 @@ import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.data.child.Child;
+import com.pulsarkids.api.data.child.profile.Child;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.account.AccountService;
@@ -69,7 +70,7 @@ public class ChildLoginController extends ApiController {
       return session(parentId, childId.textValue());
     }
 
-    String identifier = Json.text(Json.at(body, Fields.IDENTIFIER));
+    String identifier = Json.text(Json.at(body, ChildFields.IDENTIFIER));
     if (identifier == null || identifier.strip().isEmpty() || pin == null) throw new HttpError(ApiError.INVALID_CREDENTIALS);
     Child child = logins.byNickname(identifier, pin, address);
     // A child of an account the owner switched off does not get in either.
@@ -82,6 +83,6 @@ public class ChildLoginController extends ApiController {
   public ResponseEntity<Object> players(HttpServletRequest request) {
     Auth.User user = Requests.requireUser(request);
     accounts.requireEnabled((int) user.id());
-    return ok(Fields.PLAYERS, accounts.players((int) user.id()));
+    return ok(ChildFields.PLAYERS, accounts.players((int) user.id()));
   }
 }

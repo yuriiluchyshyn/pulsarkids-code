@@ -1,5 +1,6 @@
 package com.pulsarkids.api.core.marketing;
 
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import com.pulsarkids.api.common.json.Json;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.model.ApiError;
@@ -50,14 +51,14 @@ public final class Marketing {
   private static final Pattern MOBILE = Pattern.compile("mobi|iphone|ipod|android", Pattern.CASE_INSENSITIVE);
 
   private static final Map<Character, String> LATIN = Map.ofEntries(
-      Map.entry('а', Fields.A), Map.entry('б', Fields.B), Map.entry('в', Fields.V), Map.entry('г', Fields.H), Map.entry('ґ', Fields.G),
-      Map.entry('д', Fields.D), Map.entry('е', Fields.E), Map.entry('є', Fields.YE), Map.entry('ж', Fields.ZH), Map.entry('з', Fields.Z),
-      Map.entry('и', Fields.Y), Map.entry('і', Fields.I), Map.entry('ї', Fields.YI), Map.entry('й', Fields.Y), Map.entry('к', Fields.K),
-      Map.entry('л', Fields.L), Map.entry('м', Fields.M), Map.entry('н', Fields.N), Map.entry('о', Fields.O), Map.entry('п', Fields.P),
-      Map.entry('р', Fields.R), Map.entry('с', Fields.S), Map.entry('т', Fields.T), Map.entry('у', Fields.U), Map.entry('ф', Fields.F),
-      Map.entry('х', Fields.KH), Map.entry('ц', Fields.TS), Map.entry('ч', Fields.CH), Map.entry('ш', Fields.SH), Map.entry('щ', Fields.SHCH),
-      Map.entry('ь', ""), Map.entry('ю', Fields.YU), Map.entry('я', Fields.YA), Map.entry('ы', Fields.Y), Map.entry('э', Fields.E),
-      Map.entry('ё', Fields.YO), Map.entry('ъ', ""));
+      Map.entry('а', MarketingFields.A), Map.entry('б', MarketingFields.B), Map.entry('в', MarketingFields.V), Map.entry('г', MarketingFields.H), Map.entry('ґ', MarketingFields.G),
+      Map.entry('д', MarketingFields.D), Map.entry('е', MarketingFields.E), Map.entry('є', MarketingFields.YE), Map.entry('ж', MarketingFields.ZH), Map.entry('з', MarketingFields.Z),
+      Map.entry('и', MarketingFields.Y), Map.entry('і', MarketingFields.I), Map.entry('ї', MarketingFields.YI), Map.entry('й', MarketingFields.Y), Map.entry('к', MarketingFields.K),
+      Map.entry('л', MarketingFields.L), Map.entry('м', MarketingFields.M), Map.entry('н', MarketingFields.N), Map.entry('о', MarketingFields.O), Map.entry('п', MarketingFields.P),
+      Map.entry('р', MarketingFields.R), Map.entry('с', MarketingFields.S), Map.entry('т', MarketingFields.T), Map.entry('у', MarketingFields.U), Map.entry('ф', MarketingFields.F),
+      Map.entry('х', MarketingFields.KH), Map.entry('ц', MarketingFields.TS), Map.entry('ч', MarketingFields.CH), Map.entry('ш', MarketingFields.SH), Map.entry('щ', MarketingFields.SHCH),
+      Map.entry('ь', ""), Map.entry('ю', MarketingFields.YU), Map.entry('я', MarketingFields.YA), Map.entry('ы', MarketingFields.Y), Map.entry('э', MarketingFields.E),
+      Map.entry('ё', MarketingFields.YO), Map.entry('ъ', ""));
 
   /** A whole number of minutes within the allowed range, or null. */
   public static Integer cleanDemoMinutes(JsonNode value) {
@@ -93,7 +94,7 @@ public final class Marketing {
   }
 
   public static String randomCode(DoubleSupplier random) {
-    String letters = Fields.ABCDEFGHJKMNPQRSTUVWXYZ23456789;
+    String letters = MarketingFields.ABCDEFGHJKMNPQRSTUVWXYZ23456789;
     StringBuilder code = new StringBuilder();
     for (int i = 0; i < 7; i += 1) code.append(letters.charAt((int) Math.floor(random.getAsDouble() * letters.length())));
     return code.toString();
@@ -144,14 +145,14 @@ public final class Marketing {
     JsonNode body = raw != null && raw.isObject() ? raw : Json.object();
     String rawLang = Json.text(body.get(Fields.LANG));
     String lang = rawLang == null ? "" : cut(rawLang.strip().toLowerCase(), 2);
-    String rawReferrer = Json.text(body.get(Fields.REFERRER));
+    String rawReferrer = Json.text(body.get(MarketingFields.REFERRER));
     String referrer = rawReferrer == null ? "" : rawReferrer.strip().toLowerCase();
     String rawGame = Json.text(body.get(Fields.GAME));
     String game = rawGame == null ? "" : rawGame.strip();
     return new Visit(
         cleanCode(Json.text(body.get(Fields.LINK))),
         Wire.of(LinkMode.class, body.get(Fields.MODE), LinkMode.DEMO),
-        Wire.of(VisitVia.class, body.get(Fields.VIA), VisitVia.LINK),
+        Wire.of(VisitVia.class, body.get(MarketingFields.VIA), VisitVia.LINK),
         LANG.matcher(lang).matches() ? lang : null,
         HOST.matcher(referrer).matches() ? referrer : null,
         GAME.matcher(game).matches() ? game : null);

@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.MailRoutes;
-import com.pulsarkids.api.mail.service.InactiveService;
-import com.pulsarkids.api.mail.service.MailInbox;
-import com.pulsarkids.api.mail.service.MailOutbox;
+import com.pulsarkids.api.mail.service.programmes.InactiveService;
+import com.pulsarkids.api.mail.service.inbox.MailInbox;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
 import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.support.StubPerks;
 import com.pulsarkids.api.http.Routes;
@@ -32,7 +32,7 @@ public class InactiveSteps {
   int port;
 
   @Autowired
-  private com.pulsarkids.api.mail.service.MailSwitches switches;
+  private com.pulsarkids.api.mail.service.subscriptions.MailSwitches switches;
 
   @Autowired
   private com.pulsarkids.api.data.account.ParentRepository switchParents;

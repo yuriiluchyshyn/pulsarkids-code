@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.child;
+import com.pulsarkids.api.model.child.ChildFields;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
@@ -49,24 +50,24 @@ public class QuickAccessController extends ApiController {
   public ResponseEntity<Object> read(
       HttpServletRequest request,
       @RequestParam(name = Fields.DEVICE, required = false) String device,
-      @RequestParam(name = Fields.AUDIENCE, required = false) String audience,
+      @RequestParam(name = ChildFields.AUDIENCE, required = false) String audience,
       @RequestParam(name = Fields.CHILD_ID, required = false) String childId) {
     QuickAccessService.Target target = target(request, device, Wire.of(QuickAudience.class, audience), childId);
     QuickChoice choice = quick.choiceOf(target);
-    return ok(Fields.CHOICE, choice == null ? null : choice.wire());
+    return ok(ChildFields.CHOICE, choice == null ? null : choice.wire());
   }
 
   @PutMapping
   public ResponseEntity<Object> write(HttpServletRequest request, @RequestBody JsonNode body) {
-    QuickChoice choice = Wire.of(QuickChoice.class, body.get(Fields.CHOICE));
+    QuickChoice choice = Wire.of(QuickChoice.class, body.get(ChildFields.CHOICE));
     if (choice == null) throw new HttpError(ApiError.INVALID_REQUEST);
     QuickAccessService.Target target = target(
         request,
         body.path(Fields.DEVICE).asText(null),
-        Wire.of(QuickAudience.class, body.get(Fields.AUDIENCE)),
+        Wire.of(QuickAudience.class, body.get(ChildFields.AUDIENCE)),
         body.path(Fields.CHILD_ID).asText(null));
     quick.choose(target, choice, Marketing.deviceOf(Requests.userAgent(request)));
-    return ok(Fields.CHOICE, choice.wire());
+    return ok(ChildFields.CHOICE, choice.wire());
   }
 
   private QuickAccessService.Target target(HttpServletRequest request, String deviceId, QuickAudience audience, String childId) {

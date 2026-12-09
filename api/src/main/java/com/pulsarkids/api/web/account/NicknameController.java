@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.account;
+import com.pulsarkids.api.model.account.AccountFields;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
@@ -36,10 +37,10 @@ public class NicknameController extends ApiController {
   }
 
   @GetMapping
-  public ResponseEntity<Object> check(HttpServletRequest request, @RequestParam(name = Fields.NICK, required = false) String raw) {
+  public ResponseEntity<Object> check(HttpServletRequest request, @RequestParam(name = AccountFields.NICK, required = false) String raw) {
     Auth.User user = Requests.requireUser(request);
     String nick = raw == null ? "" : raw.strip().toLowerCase();
     if (!NICKNAME.matcher(nick).matches()) throw new HttpError(ApiError.INVALID_NICKNAME);
-    return ok(Fields.AVAILABLE, accounts.isNicknameAvailable(nick, (int) user.id()));
+    return ok(AccountFields.AVAILABLE, accounts.isNicknameAvailable(nick, (int) user.id()));
   }
 }

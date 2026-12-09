@@ -9,7 +9,7 @@ import com.pulsarkids.api.model.Currency;
 import com.pulsarkids.api.model.feedback.FeedbackKind;
 import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.mail.core.DigestNarrativeEngine;
-import com.pulsarkids.api.mail.model.DigestSubject;
+import com.pulsarkids.api.mail.model.digest.DigestSubject;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Text;
@@ -45,8 +45,8 @@ class MessagesTest {
     for (Text text : Text.values()) keys.add(text.getKey());
     for (FeedbackKind kind : FeedbackKind.values()) keys.add(Text.keyOf(kind));
     for (MailText text : MailText.values()) keys.addAll(text.keys());
-    for (com.pulsarkids.api.mail.model.RhythmStage stage : com.pulsarkids.api.mail.model.RhythmStage.values()) {
-      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
+    for (com.pulsarkids.api.mail.model.programmes.RhythmStage stage : com.pulsarkids.api.mail.model.programmes.RhythmStage.values()) {
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.programmes.RhythmStage.VARIANTS; variant++) {
         keys.add(stage.subjectKey(variant));
         keys.add(stage.hookKey(variant));
       }

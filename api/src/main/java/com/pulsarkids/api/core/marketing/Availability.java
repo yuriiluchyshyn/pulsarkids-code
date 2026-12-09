@@ -1,5 +1,6 @@
 package com.pulsarkids.api.core.marketing;
 
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import com.pulsarkids.api.common.json.Json;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -77,7 +78,7 @@ public final class Availability {
   public static ObjectNode empty() {
     ObjectNode config = Json.object();
     config.putArray(Fields.REGIONS);
-    config.putArray(Fields.LANG_RULES);
+    config.putArray(MarketingFields.LANG_RULES);
     config.putObject(Fields.ITEMS);
     return config;
   }
@@ -138,19 +139,19 @@ public final class Availability {
       }
     }
 
-    ArrayNode langRules = out.putArray(Fields.LANG_RULES);
-    JsonNode rawRules = source.get(Fields.LANG_RULES);
+    ArrayNode langRules = out.putArray(MarketingFields.LANG_RULES);
+    JsonNode rawRules = source.get(MarketingFields.LANG_RULES);
     if (rawRules != null && rawRules.isArray()) {
       int taken = 0;
       for (JsonNode rule : rawRules) {
         if (++taken > 50) break;
-        ArrayNode where = places(Json.at(rule, Fields.WHERE), regionIds);
+        ArrayNode where = places(Json.at(rule, MarketingFields.WHERE), regionIds);
         ArrayNode site = langs(Json.at(rule, Fields.SITE));
         ArrayNode game = langs(Json.at(rule, Fields.GAME));
         // A rule that names no place, or leaves no language anywhere, says nothing.
         if (where.isEmpty() || (site.isEmpty() && game.isEmpty())) continue;
         ObjectNode kept = langRules.addObject();
-        kept.set(Fields.WHERE, where);
+        kept.set(MarketingFields.WHERE, where);
         kept.set(Fields.SITE, site);
         kept.set(Fields.GAME, game);
       }
@@ -165,21 +166,21 @@ public final class Availability {
         JsonNode item = entry.getValue();
         if (!ITEM.matcher(entry.getKey()).matches() || item == null || !item.isObject()) continue;
         ItemStatus status = Wire.of(ItemStatus.class, item.get(Fields.STATUS), ItemStatus.ON);
-        ArrayNode where = places(item.get(Fields.WHERE), regionIds);
+        ArrayNode where = places(item.get(MarketingFields.WHERE), regionIds);
         // «Only» or «except» with no place listed is «everywhere».
         ItemScope scope = where.isEmpty() ? ItemScope.ALL : Wire.of(ItemScope.class, item.get(Fields.SCOPE), ItemScope.ALL);
         // A day to open on means something only for what is not put away.
-        LocalDate opens = status == ItemStatus.HIDDEN ? null : day(item.get(Fields.OPENS));
-        ItemStatus before = Wire.of(ItemStatus.class, item.get(Fields.BEFORE), ItemStatus.SOON);
+        LocalDate opens = status == ItemStatus.HIDDEN ? null : day(item.get(MarketingFields.OPENS));
+        ItemStatus before = Wire.of(ItemStatus.class, item.get(MarketingFields.BEFORE), ItemStatus.SOON);
         // What is as it would be without a rule is not written down.
         if (status == ItemStatus.ON && scope == ItemScope.ALL && opens == null) continue;
         ObjectNode kept = items.putObject(entry.getKey());
         kept.put(Fields.STATUS, status.wire());
         kept.put(Fields.SCOPE, scope.wire());
-        kept.set(Fields.WHERE, scope == ItemScope.ALL ? Json.array() : where);
+        kept.set(MarketingFields.WHERE, scope == ItemScope.ALL ? Json.array() : where);
         if (opens != null) {
-          kept.put(Fields.OPENS, opens.toString());
-          kept.put(Fields.BEFORE, before.wire());
+          kept.put(MarketingFields.OPENS, opens.toString());
+          kept.put(MarketingFields.BEFORE, before.wire());
         }
       }
     }
@@ -250,8 +251,8 @@ public final class Availability {
 
     List<String> site = null;
     List<String> game = null;
-    for (JsonNode rule : config.get(Fields.LANG_RULES)) {
-      if (!isIn(country, rule.get(Fields.WHERE), regions)) continue;
+    for (JsonNode rule : config.get(MarketingFields.LANG_RULES)) {
+      if (!isIn(country, rule.get(MarketingFields.WHERE), regions)) continue;
       if (!rule.get(Fields.SITE).isEmpty()) site = list(rule.get(Fields.SITE));
       if (!rule.get(Fields.GAME).isEmpty()) game = list(rule.get(Fields.GAME));
       break;
@@ -264,12 +265,12 @@ public final class Availability {
     for (Map.Entry<String, JsonNode> entry : config.get(Fields.ITEMS).properties()) {
       JsonNode item = entry.getValue();
       ItemScope scope = Wire.of(ItemScope.class, item.get(Fields.SCOPE), ItemScope.ALL);
-      boolean inside = isIn(country, item.get(Fields.WHERE), regions);
+      boolean inside = isIn(country, item.get(MarketingFields.WHERE), regions);
       boolean here = anywhere || scope == ItemScope.ALL || (scope == ItemScope.ONLY ? inside : !inside);
       ItemStatus status = Wire.of(ItemStatus.class, item.get(Fields.STATUS), ItemStatus.ON);
-      LocalDate opens = day(item.get(Fields.OPENS));
+      LocalDate opens = day(item.get(MarketingFields.OPENS));
       boolean waiting = opens != null && today.isBefore(opens);
-      if (waiting) status = Wire.of(ItemStatus.class, item.get(Fields.BEFORE), ItemStatus.SOON);
+      if (waiting) status = Wire.of(ItemStatus.class, item.get(MarketingFields.BEFORE), ItemStatus.SOON);
       ItemStatus state = here ? status : ItemStatus.HIDDEN;
       if (state == ItemStatus.ON) continue;
       int colon = entry.getKey().indexOf(':');
@@ -287,6 +288,6 @@ public final class Availability {
 
   /** `{ hidden: […], soon: […], opens: { key: day } }`. */
   private static Map<String, Object> listed(Map<ItemStatus, List<String>> keys, Map<String, String> opens) {
-    return Json.map(ItemStatus.HIDDEN.wire(), keys.get(ItemStatus.HIDDEN), ItemStatus.SOON.wire(), keys.get(ItemStatus.SOON), Fields.OPENS, opens);
+    return Json.map(ItemStatus.HIDDEN.wire(), keys.get(ItemStatus.HIDDEN), ItemStatus.SOON.wire(), keys.get(ItemStatus.SOON), MarketingFields.OPENS, opens);
   }
 }

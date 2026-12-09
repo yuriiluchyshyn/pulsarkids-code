@@ -1,5 +1,6 @@
 package com.pulsarkids.api.core.child;
 
+import com.pulsarkids.api.model.child.ChildFields;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.child.SessionEnd;
@@ -195,14 +196,14 @@ public final class ScreenTime {
     Remaining r = remaining(state, limits);
     boolean inCooldown = state.cooldownUntil() != null && now < state.cooldownUntil();
     return Json.map(
-        Fields.REMAINING_TIME_SECONDS, inCooldown ? Long.valueOf(0) : secs(r.remainingMs()),
-        Fields.SESSION_REMAINING_SECONDS, secs(r.sessionRemainingMs()),
-        Fields.DAILY_REMAINING_SECONDS, secs(r.dailyRemainingMs()),
-        Fields.DEPLETED, !inCooldown && r.remainingMs() <= 0,
-        Fields.IN_COOLDOWN, inCooldown,
-        Fields.COOLDOWN_REMAINING_SECONDS, inCooldown ? (long) Math.ceil((state.cooldownUntil() - now) / 1000.0) : 0L,
-        Fields.SERVER_TIME, now,
-        Fields.SCREEN_TIME_REPORT, Json.map(
+        ChildFields.REMAINING_TIME_SECONDS, inCooldown ? Long.valueOf(0) : secs(r.remainingMs()),
+        ChildFields.SESSION_REMAINING_SECONDS, secs(r.sessionRemainingMs()),
+        ChildFields.DAILY_REMAINING_SECONDS, secs(r.dailyRemainingMs()),
+        ChildFields.DEPLETED, !inCooldown && r.remainingMs() <= 0,
+        ChildFields.IN_COOLDOWN, inCooldown,
+        ChildFields.COOLDOWN_REMAINING_SECONDS, inCooldown ? (long) Math.ceil((state.cooldownUntil() - now) / 1000.0) : 0L,
+        ChildFields.SERVER_TIME, now,
+        ChildFields.SCREEN_TIME_REPORT, Json.map(
             Fields.DAY_KEY, state.dayKey(),
             Fields.MINUTES_USED_TODAY, Json.tidy(state.minutesUsedToday()),
             Fields.SESSION_ELAPSED_MS, Json.tidy(state.sessionElapsedMs()),

@@ -58,7 +58,7 @@ public class DemoService {
   /** When each address of the network began its demos this last hour. In memory: one server. */
   private final Map<String, Deque<Long>> begun = new ConcurrentHashMap<>();
 
-  /** A demo was begun: the mail module sends its letter (`mail/service/DemoLetter`) — this module knows no letters. */
+  /** A demo was begun: the mail module sends its letter (`mail/service/letters/DemoLetter`) — this module knows no letters. */
   public record DemoBegun(Parent parent, Lang lang) {}
 
   /** What a begun demo hands to the browser: the parents' session (the account has no child yet). */

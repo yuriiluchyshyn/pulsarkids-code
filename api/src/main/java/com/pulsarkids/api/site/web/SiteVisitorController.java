@@ -1,10 +1,11 @@
 package com.pulsarkids.api.site.web;
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
+import com.pulsarkids.api.service.marketing.settings.AvailabilityService;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.pulsarkids.api.model.marketing.ShowcaseAudience;
 
 import com.pulsarkids.api.core.marketing.Availability;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.site.SiteRoutes;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.http.Requests;
@@ -25,23 +26,24 @@ import org.springframework.web.bind.annotation.RestController;
  * `country` — ISO alpha-2 of the request's address (`GeoIp`), null when unknown;
  * `langs` — the site's languages the owner offers there (`/admin/settings/availability`),
  * null — all of them; `paid` — the paid mode is on (the page of prices is shown); `showcase` — the theme the pages
- * wear and the ticker over their header (`BillingService.showcase`).
+ * wear and the ticker over their header (`CatalogService.showcase`).
  */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(SiteRoutes.VISITOR)
 public class SiteVisitorController extends ApiController {
-  private final MarketingService marketing;
-  private final BillingService billing;
+  private final AvailabilityService availability;
+  private final SettingsService siteSettings;
+  private final CatalogService catalogs;
 
   @GetMapping
   @SuppressWarnings("unchecked")
   public ResponseEntity<Object> visitor(HttpServletRequest request) {
     String country = Requests.country(request);
-    Map<String, Object> langs = (Map<String, Object>) marketing.availabilityOf(country).get(Fields.LANGS);
+    Map<String, Object> langs = (Map<String, Object>) availability.availabilityOf(country).get(Fields.LANGS);
     Object site = langs == null ? null : langs.get(Fields.SITE);
-    Map<String, Object> out = Availability.visitor(country, site, marketing.paidModeOn());
-    out.put(Fields.SHOWCASE, billing.showcase(ShowcaseAudience.SITE));
+    Map<String, Object> out = Availability.visitor(country, site, siteSettings.paidModeOn());
+    out.put(Fields.SHOWCASE, catalogs.showcase(ShowcaseAudience.SITE));
     return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(out);
   }
 }

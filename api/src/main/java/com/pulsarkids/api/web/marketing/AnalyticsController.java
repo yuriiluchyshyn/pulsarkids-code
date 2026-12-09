@@ -6,7 +6,7 @@ import com.pulsarkids.api.http.ApiController;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.marketing.Analytics;
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.service.marketing.AnalyticsService;
+import com.pulsarkids.api.service.marketing.analytics.AnalyticsService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;

@@ -5,7 +5,7 @@ import com.pulsarkids.api.core.account.Emails;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.RateWindow;
 import com.pulsarkids.api.mail.core.Digest;
-import com.pulsarkids.api.mail.service.BrevoSync;
+import com.pulsarkids.api.mail.service.brevo.BrevoSync;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;

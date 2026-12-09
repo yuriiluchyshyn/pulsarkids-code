@@ -1,12 +1,13 @@
 package com.pulsarkids.api.service.child;
 
-import com.pulsarkids.api.service.billing.SubscriptionService;
 import com.pulsarkids.api.core.child.ScreenTime;
-import com.pulsarkids.api.data.child.ChildSettings;
-import com.pulsarkids.api.data.child.ScreenTimeRow;
-import com.pulsarkids.api.data.child.ChildRepository;
-import com.pulsarkids.api.data.child.ChildSettingsRepository;
-import com.pulsarkids.api.data.child.ScreenTimeRepository;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
+import com.pulsarkids.api.data.child.profile.ChildSettings;
+import com.pulsarkids.api.data.child.profile.ChildSettingsRepository;
+import com.pulsarkids.api.data.child.screen.ScreenTimeRepository;
+import com.pulsarkids.api.data.child.screen.ScreenTimeRow;
+import com.pulsarkids.api.core.billing.subscription.Allowance;
+import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
 import java.util.function.BiFunction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,7 +20,7 @@ public class ScreenTimeService {
   private final ChildRepository children;
   private final ChildSettingsRepository settingsRepo;
   private final ScreenTimeRepository screenRepo;
-  private final SubscriptionService subscriptions;
+  private final PlanAllowanceService allowances;
 
   /** `blocked` — the children are paused (more of them than the plan has room for): nothing was counted. */
   public record Tracked(ScreenTime.State state, ScreenTime.Limits limits, boolean blocked) {}
@@ -35,7 +36,7 @@ public class ScreenTimeService {
     if (!children.existsByIdAndParentId(childId, userId)) return null;
     ChildSettings s = settingsRepo.findById(childId).orElseGet(ChildSettings::new);
     // The parents' own limits — or, where their plan does not let them set any, the plan's.
-    SubscriptionService.Allowance allowance = subscriptions.allowanceOf(userId);
+    Allowance allowance = allowances.allowanceOf(userId);
     ScreenTime.Limits limits = allowance.limits(new ScreenTime.Limits(s.getSessionDurationMin(), s.getCooldownMin(), s.getMaxDailyMin()));
 
     screenRepo.insertIfAbsent(childId);
@@ -48,7 +49,7 @@ public class ScreenTimeService {
         row.getLastSessionEndedAt(),
         row.getLastHeartbeatAt());
     // More children than the plan has room for: they are paused, and no time is counted while they are.
-    if (subscriptions.overLimit(userId)) return new Tracked(before, limits, true);
+    if (allowances.overLimit(userId)) return new Tracked(before, limits, true);
     ScreenTime.State state = transition.apply(before, limits);
 
     row.setDayKey(state.dayKey());

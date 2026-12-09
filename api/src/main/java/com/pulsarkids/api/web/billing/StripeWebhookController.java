@@ -1,33 +1,52 @@
 package com.pulsarkids.api.web.billing;
-import com.pulsarkids.api.http.Routes;
-import com.pulsarkids.api.http.Headers;
-import com.pulsarkids.api.http.ApiController;
-
-import com.pulsarkids.api.model.HttpError;
+import com.pulsarkids.api.model.billing.BillingFields;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.http.ApiController;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.http.Headers;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.http.Routes;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.model.ApiError;
-import com.pulsarkids.api.model.billing.BillingMode;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.model.HttpError;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.model.billing.BillingMode;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.model.billing.PlanChosen;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.service.account.AccountService;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.billing.ConsentService;
-import com.pulsarkids.api.service.marketing.AnalyticsService;
-import com.pulsarkids.api.service.marketing.ConversionsService;
-import com.pulsarkids.api.service.billing.SubscriptionService;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.service.billing.consent.ConsentService;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.core.billing.subscription.Ended;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.core.billing.subscription.PaidFamily;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.core.billing.subscription.PlanOf;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.service.billing.subscription.events.StripeEventsService;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.service.marketing.analytics.AnalyticsService;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.service.marketing.analytics.ConversionsService;
+import com.stripe.exception.EventDataObjectDeserializationException;
+import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
+import com.stripe.model.Event;
+import com.stripe.model.Invoice;
+import com.stripe.model.StripeObject;
 import com.stripe.model.Subscription;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.Webhook;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import com.stripe.exception.EventDataObjectDeserializationException;
-import com.stripe.exception.SignatureVerificationException;
-import com.stripe.model.Event;
-import com.stripe.model.Invoice;
-import com.stripe.model.StripeObject;
-import com.stripe.net.Webhook;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.ResponseEntity;
@@ -48,12 +67,12 @@ import org.springframework.web.bind.annotation.RestController;
  * handled on its own side, whichever the families pay through now. Handled (the same list as `WEBHOOK_EVENTS` of
  * `scripts/stripe-setup.mjs`):
  *
- * - `checkout.session.completed` — the subscription becomes the account's (`SubscriptionService`), and the consent
+ * - `checkout.session.completed` — the subscription becomes the account's (`service/billing/subscription/`), and the consent
  *   given in the payment form is written on it (`ConsentService`);
  * - `customer.subscription.created|updated|deleted` — the account's plan follows its subscription;
  * - `invoice.paid` — a real payment is a purchase for Meta and Google Analytics;
  * - a paid Family's trial began / it ended — `trial_started` (+ Meta's `StartTrial`) / `subscription_cancelled` (`funnel`);
- * - a plan begun or changed — the family's greeting with what it opens (`PlanChosen`, `mail/service/PlanWelcomeLetter`).
+ * - a plan begun or changed — the family's greeting with what it opens (`PlanChosen`, `mail/service/letters/PlanWelcomeLetter`).
  *
  * Every letter about paying — the receipt, a renewal not paid, 3-D Secure, the trial ending, a refund — is Stripe's own;
  * the API sends none of them.
@@ -76,7 +95,7 @@ public class StripeWebhookController extends ApiController {
   private final AccountService accounts;
   private final ConversionsService conversions;
   private final AnalyticsService analytics;
-  private final SubscriptionService subscriptions;
+  private final StripeEventsService stripeEvents;
   private final ConsentService consents;
   private final ApplicationEventPublisher events;
   /** The subscriptions whose trial or end was already told (Stripe may send an event again): told once while the API runs. */
@@ -111,22 +130,22 @@ public class StripeWebhookController extends ApiController {
           analytics.purchased(invoice.getId(), invoice.getCustomerEmail(), invoice.getAmountPaid(), invoice.getCurrency());
         }
       } else if (CHECKOUT_COMPLETED.equals(type) && object instanceof Session session) {
-        subscriptions.checkoutCompleted(session);
+        stripeEvents.checkoutCompleted(session);
         consents.completed(session);
       } else if (SUBSCRIPTION_EVENTS.contains(type) && object instanceof Subscription subscription) {
-        subscriptions.sync(subscription);
+        stripeEvents.sync(subscription);
         // A Family set to end with its period has ended: the children it was to take with it go now, for good
-        // (`SubscriptionService.endedBy`). Deleting again is harmless if Stripe sends the event twice.
-        SubscriptionService.Ended ended = SUBSCRIPTION_DELETED.equals(type) ? subscriptions.endedBy(subscription) : null;
+        // (`StripeEventsService.endedBy`). Deleting again is harmless if Stripe sends the event twice.
+        Ended ended = SUBSCRIPTION_DELETED.equals(type) ? stripeEvents.endedBy(subscription) : null;
         if (ended != null) {
           int gone = accounts.deleteChildren(ended.parentId(), ended.childrenToRemove());
           log.info("[billing] Family of account {} ended ({}): {} children deleted", ended.parentId(), ended.then().wire(), gone);
         }
         // A Family that went down to a lower plan: the children it has no room for go now.
-        SubscriptionService.Ended moved = SUBSCRIPTION_UPDATED.equals(type) ? subscriptions.movedBy(subscription) : null;
+        Ended moved = SUBSCRIPTION_UPDATED.equals(type) ? stripeEvents.movedBy(subscription) : null;
         if (moved != null) {
           int gone = accounts.deleteChildren(moved.parentId(), moved.childrenToRemove());
-          subscriptions.settled(subscription);
+          stripeEvents.settled(subscription);
           log.info("[billing] account {} is on a lower plan now: {} children deleted", moved.parentId(), gone);
         }
         funnel(type, subscription);
@@ -137,7 +156,7 @@ public class StripeWebhookController extends ApiController {
       log.error("[billing] event {} not handled: {}", event.getId(), err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
-    return ok(Json.map(Fields.RECEIVED, true));
+    return ok(Json.map(BillingFields.RECEIVED, true));
   }
 
   /**
@@ -146,13 +165,13 @@ public class StripeWebhookController extends ApiController {
    * Live money only; gifts (founders, codes, the owner's months) and Basic are not counted.
    */
   private void funnel(String type, Subscription subscription) {
-    boolean started = SUBSCRIPTION_CREATED.equals(type) && SubscriptionService.inTrial(subscription);
+    boolean started = SUBSCRIPTION_CREATED.equals(type) && PlanOf.inTrial(subscription);
     boolean ended = SUBSCRIPTION_DELETED.equals(type);
     if (!started && !ended) return;
     if (!told.add(type + ":" + subscription.getId())) return;
-    SubscriptionService.PaidFamily family;
+    PaidFamily family;
     try {
-      family = subscriptions.paidFamily(subscription);
+      family = stripeEvents.paidFamily(subscription);
     } catch (StripeException | RuntimeException err) {
       // Counting never holds up a webhook: the event is taken, only its count is lost.
       log.warn("[billing] funnel event of {} not counted: {}", subscription.getId(), err.getMessage());
@@ -176,7 +195,7 @@ public class StripeWebhookController extends ApiController {
     if (!SUBSCRIPTION_CREATED.equals(type) && !SUBSCRIPTION_UPDATED.equals(type)) return;
     PlanChosen chosen;
     try {
-      chosen = subscriptions.chosen(subscription, event.getData() == null ? null : event.getData().getPreviousAttributes(), SUBSCRIPTION_CREATED.equals(type));
+      chosen = stripeEvents.chosen(subscription, event.getData() == null ? null : event.getData().getPreviousAttributes(), SUBSCRIPTION_CREATED.equals(type));
     } catch (StripeException | RuntimeException err) {
       log.error("[billing] the plan of {} not greeted: {}", subscription.getId(), err.getMessage());
       return;

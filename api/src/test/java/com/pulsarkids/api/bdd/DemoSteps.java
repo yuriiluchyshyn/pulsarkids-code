@@ -1,5 +1,7 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -7,27 +9,28 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.env.Vars;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.core.account.auth0.Auth0;
 import com.pulsarkids.api.core.account.auth0.Auth0Users;
-import com.pulsarkids.api.core.demo.DemoTokens;
-import com.pulsarkids.api.common.env.Env;
-import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.common.env.Vars;
-import com.pulsarkids.api.mail.service.EngagementService;
-import com.pulsarkids.api.mail.service.LockedGamesLetter;
-import com.pulsarkids.api.mail.model.MailText;
-import com.pulsarkids.api.mail.service.MailOutbox;
-import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.i18n.Messages;
-import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.plans.PlanTier;
-import com.pulsarkids.api.service.demo.DemoService;
-import com.pulsarkids.api.service.marketing.MarketingService;
-import com.pulsarkids.api.service.billing.SubscriptionService;
+import com.pulsarkids.api.core.billing.subscription.Allowance;
 import com.pulsarkids.api.core.content.GameIndex;
-import com.pulsarkids.api.model.Defaults;
+import com.pulsarkids.api.core.demo.DemoTokens;
 import com.pulsarkids.api.http.Routes;
+import com.pulsarkids.api.mail.model.MailText;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
+import com.pulsarkids.api.mail.service.engagement.EngagementService;
+import com.pulsarkids.api.mail.service.letters.LockedGamesLetter;
+import com.pulsarkids.api.model.Defaults;
+import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
+import com.pulsarkids.api.service.demo.DemoService;
+import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
@@ -43,12 +46,12 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.Signature;
 import java.security.interfaces.RSAPublicKey;
-import java.util.Arrays;
-import java.util.Base64;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -69,7 +72,7 @@ public class DemoSteps {
   int port;
 
   @Autowired
-  private com.pulsarkids.api.mail.service.MailSwitches switches;
+  private com.pulsarkids.api.mail.service.subscriptions.MailSwitches switches;
 
   @Autowired
   private com.pulsarkids.api.data.account.ParentRepository switchParents;
@@ -93,10 +96,10 @@ public class DemoSteps {
   Messages messages;
 
   @Autowired
-  MarketingService marketing;
+  SettingsService siteSettings;
 
   @Autowired
-  SubscriptionService subscriptions;
+  PlanAllowanceService allowances;
 
   @Autowired
   com.pulsarkids.api.data.marketing.SettingRepository settings;
@@ -128,9 +131,9 @@ public class DemoSteps {
 
   /** The demo's letter as Brevo's automation is handed it (`StubLetters`): its automation's list, template, subject and words. */
   private JsonNode demoLetter() {
-    List<com.pulsarkids.api.mail.service.BrevoLetters.Letter> got = com.pulsarkids.api.support.StubLetters.to(email);
+    List<com.pulsarkids.api.mail.service.brevo.BrevoLetters.Letter> got = com.pulsarkids.api.support.StubLetters.to(email);
     assertEquals(1, got.size(), got.toString());
-    com.pulsarkids.api.mail.service.BrevoLetters.Letter one = got.get(0);
+    com.pulsarkids.api.mail.service.brevo.BrevoLetters.Letter one = got.get(0);
     com.fasterxml.jackson.databind.node.ObjectNode out = com.pulsarkids.api.common.json.Json.object();
     out.put("subject", one.subject());
     out.put("list", one.template().getList().getTitle());
@@ -168,9 +171,9 @@ public class DemoSteps {
     }
     demos.forgetCounts();
     if (paidBefore != null) {
-      if (paidSinceBefore == null) settings.deleteById(MarketingService.PAID_SINCE_KEY);
-      else marketing.setSetting(MarketingService.PAID_SINCE_KEY, paidSinceBefore);
-      marketing.setPaidMode(paidBefore);
+      if (paidSinceBefore == null) settings.deleteById(SettingsService.PAID_SINCE_KEY);
+      else siteSettings.setSetting(SettingsService.PAID_SINCE_KEY, paidSinceBefore);
+      siteSettings.setPaidMode(paidBefore);
       paidBefore = null;
       paidSinceBefore = null;
     }
@@ -210,8 +213,8 @@ public class DemoSteps {
   @When("^відвідувач починає демо з адресою \"([^\"]*)\" і галочкою «Не хочу листів» (не відмічено|відмічено|без галочки)$")
   public void startsWithTick(String address, String tick) throws Exception {
     Map<String, Object> body = new java.util.HashMap<>(Map.of(Fields.EMAIL, address, Fields.LANG, "uk"));
-    if (TICKED.equals(tick)) body.put(Fields.MAIL_OFFERS, false);
-    if (UNTICKED.equals(tick)) body.put(Fields.MAIL_OFFERS, true);
+    if (TICKED.equals(tick)) body.put(AccountFields.MAIL_OFFERS, false);
+    if (UNTICKED.equals(tick)) body.put(AccountFields.MAIL_OFFERS, true);
     start(address, body);
     assertEquals(200, world.status, answer.toString());
   }
@@ -238,7 +241,7 @@ public class DemoSteps {
 
   @When("батьки вмикають поради й пропозиції в «Розсилці»")
   public void parentsSwitchOffersOn() throws Exception {
-    world().send("PUT", com.pulsarkids.api.mail.MailRoutes.SUBSCRIPTIONS, Map.of(Fields.OFFERS, true), answer.get(Fields.TOKEN).asText());
+    world().send("PUT", com.pulsarkids.api.mail.MailRoutes.SUBSCRIPTIONS, Map.of(MarketingFields.OFFERS, true), answer.get(Fields.TOKEN).asText());
     assertEquals(200, world.status);
   }
 
@@ -260,7 +263,7 @@ public class DemoSteps {
   @Given("демо-батьки створили дитину {string}")
   public void parentsMadeAChild(String name) throws Exception {
     String id = "demo_kid_" + parent;
-    world().send("PUT", Routes.STATE, Map.of(Fields.STATE, Map.of(Fields.ACTIVE_CHILD_ID, id, Fields.CHILDREN, List.of(Map.of(Fields.ID, id, Fields.PROFILE, Map.of(Fields.NAME, name))))), answer.get(Fields.TOKEN).asText());
+    world().send("PUT", Routes.STATE, Map.of(Fields.STATE, Map.of(AccountFields.ACTIVE_CHILD_ID, id, Fields.CHILDREN, List.of(Map.of(Fields.ID, id, AccountFields.PROFILE, Map.of(Fields.NAME, name))))), answer.get(Fields.TOKEN).asText());
     assertEquals(200, world.status);
   }
 
@@ -365,7 +368,7 @@ public class DemoSteps {
   public void noOtherLetters() {
     Instant later = Instant.now().plus(Duration.ofDays(2));
     // The engagement letters are Brevo's: an unconfirmed address never gets into the programme's list.
-    assertFalse(engagement.forBrevo(switchParents.findById(parent).orElseThrow(), true, com.pulsarkids.api.mail.service.EngagementService.Contact.NONE, later).member());
+    assertFalse(engagement.forBrevo(switchParents.findById(parent).orElseThrow(), true, EngagementService.Contact.NONE, later).member());
     lockedGames.pass(later);
     world.deliver(outbox);
     assertEquals(0, world.to(parent).size(), world.to(parent).toString());
@@ -395,7 +398,7 @@ public class DemoSteps {
    */
   @When("демо-батьки вводять код із пошти")
   public void entersCode() throws Exception {
-    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, auth0Token("email|" + UUID.randomUUID(), true)), null);
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(AccountFields.ID_TOKEN, auth0Token("email|" + UUID.randomUUID(), true)), null);
     assertEquals(200, world.status, answer.toString());
   }
 
@@ -424,27 +427,27 @@ public class DemoSteps {
 
   @Then("вхід просить задати пароль на реєстрації Auth0")
   public void asksPassword() {
-    assertTrue(answer.path(Fields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
-    assertFalse(answer.path(Fields.PROOF).asText("").isBlank(), answer.toString());
+    assertTrue(answer.path(AccountFields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
+    assertFalse(answer.path(AccountFields.PROOF).asText("").isBlank(), answer.toString());
     assertNotNull(confirmedAt());
   }
 
   @When("батьки задають пароль на реєстрації Auth0 і повертаються")
   public void setsPassword() throws Exception {
-    String proof = answer.path(Fields.PROOF).asText();
+    String proof = answer.path(AccountFields.PROOF).asText();
     // Auth0's sign-up makes a password user whose address it has not confirmed yet (its letter is on the way).
-    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, auth0Token(PASSWORD_USER, false), Fields.PROOF, proof), null);
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(AccountFields.ID_TOKEN, auth0Token(PASSWORD_USER, false), AccountFields.PROOF, proof), null);
   }
 
   @When("хтось без коду реєструє цю адресу з паролем на Auth0")
   public void signsUpWithoutCode() throws Exception {
-    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, auth0Token(PASSWORD_USER, false)), null);
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(AccountFields.ID_TOKEN, auth0Token(PASSWORD_USER, false)), null);
   }
 
   @Then("вони входять, і Auth0 знає, що адресу підтверджено")
   public void inAndConfirmed() {
     assertEquals(200, world.status, answer.toString());
-    assertFalse(answer.path(Fields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
+    assertFalse(answer.path(AccountFields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
     assertEquals(parent, answer.at("/user/id").asInt());
     assertEquals(List.of(PASSWORD_USER), markedConfirmed);
   }
@@ -483,8 +486,8 @@ public class DemoSteps {
       });
     }
     long now = Instant.now().getEpochSecond();
-    var claims = Json.object().put("iss", "https://" + TENANT + "/").put("aud", CLIENT_ID).put(Fields.SUB, sub)
-        .put(Fields.EMAIL, email).put(Fields.EMAIL_VERIFIED, verified).put("iat", now).put("exp", now + 300);
+    var claims = Json.object().put("iss", "https://" + TENANT + "/").put("aud", CLIENT_ID).put(AccountFields.SUB, sub)
+        .put(Fields.EMAIL, email).put(AccountFields.EMAIL_VERIFIED, verified).put("iat", now).put("exp", now + 300);
     String signed = B64.encodeToString(("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"" + KEY_ID + "\"}").getBytes(StandardCharsets.UTF_8))
         + "." + B64.encodeToString(Json.write(claims).getBytes(StandardCharsets.UTF_8));
     Signature signer = Signature.getInstance("SHA256withRSA");
@@ -616,12 +619,12 @@ public class DemoSteps {
   @Given("оплату ввімкнено")
   public void paidModeOn() {
     if (paidBefore == null) {
-      paidBefore = marketing.paidModeStored();
-      paidSinceBefore = settings.findById(MarketingService.PAID_SINCE_KEY).map((row) -> row.getValue()).orElse(null);
+      paidBefore = siteSettings.paidModeStored();
+      paidSinceBefore = settings.findById(SettingsService.PAID_SINCE_KEY).map((row) -> row.getValue()).orElse(null);
     }
     // Paying began long ago, as on the live site: a demo begun days ago is no founder (made before paying, Max).
-    marketing.setSetting(MarketingService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(Instant.now().minus(Duration.ofDays(60)).toString()));
-    marketing.setPaidMode(true);
+    siteSettings.setSetting(SettingsService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(Instant.now().minus(Duration.ofDays(60)).toString()));
+    siteSettings.setPaidMode(true);
   }
 
   @Given("демо почали {int} днів тому")
@@ -634,7 +637,7 @@ public class DemoSteps {
 
   @Then("в демо відкриті всі ігри, одна дитина і 15 хвилин гри на день")
   public void everyGame() {
-    SubscriptionService.Allowance allowance = subscriptions.allowanceOf(parent);
+    Allowance allowance = allowances.allowanceOf(parent);
     assertEquals(PlanTier.BASIC, allowance.rights().tier(), allowance.toString());
     assertTrue(GameIndex.ids().stream().allMatch(allowance::open), "every game is open in the demo's first week");
     assertEquals(1, allowance.children());
@@ -650,14 +653,14 @@ public class DemoSteps {
   @Then("стан акаунта каже, до якого часу відкриті всі ігри")
   public void stateSaysUntil() throws Exception {
     JsonNode state = state();
-    String until = state.findPath(Fields.DEMO_FULL_GAMES_UNTIL).asText();
+    String until = state.findPath(AccountFields.DEMO_FULL_GAMES_UNTIL).asText();
     Instant created = db.queryForObject("SELECT created_at FROM wk_parents WHERE id = ?", Timestamp.class, parent).toInstant();
     assertEquals(created.plus(Duration.ofDays(Defaults.DEMO_FULL_GAMES_DAYS)), Instant.parse(until), state.toString());
   }
 
   @Then("в демо відкриті лише ігри Безкоштовного плану")
   public void freeGamesOnly() {
-    SubscriptionService.Allowance allowance = subscriptions.allowanceOf(parent);
+    Allowance allowance = allowances.allowanceOf(parent);
     assertEquals(PlanTier.FREE, allowance.rights().tier(), allowance.toString());
     assertNull(allowance.demoFullGamesUntil());
   }
@@ -665,8 +668,8 @@ public class DemoSteps {
   @Then("стан акаунта більше не каже, до якого часу відкриті всі ігри")
   public void stateSaysNoUntil() throws Exception {
     JsonNode state = state();
-    assertTrue(state.findPath(Fields.DEMO_FULL_GAMES_UNTIL).isMissingNode(), state.toString());
-    assertFalse(state.findPath(Fields.CONFIRMED).asBoolean(true), state.toString());
+    assertTrue(state.findPath(AccountFields.DEMO_FULL_GAMES_UNTIL).isMissingNode(), state.toString());
+    assertFalse(state.findPath(AccountFields.CONFIRMED).asBoolean(true), state.toString());
   }
 
   // ---------------------------------------------------------------------------

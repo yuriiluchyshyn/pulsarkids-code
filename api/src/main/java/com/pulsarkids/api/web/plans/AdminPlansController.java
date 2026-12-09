@@ -1,5 +1,7 @@
 package com.pulsarkids.api.web.plans;
 
+import com.pulsarkids.api.model.plans.PlanFields;
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -10,7 +12,6 @@ import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.billing.BillingService;
 import com.pulsarkids.api.service.plans.PlansService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
@@ -39,7 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(Routes.ADMIN_PLANS)
 public class AdminPlansController extends ApiController {
   private final PlansService plans;
-  private final BillingService billing;
+  private final CatalogService catalogs;
 
   @GetMapping
   public ResponseEntity<Object> get(HttpServletRequest request) {
@@ -50,7 +51,7 @@ public class AdminPlansController extends ApiController {
   public ResponseEntity<Object> put(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     if (!plans.edit(Json.at(body, Fields.PLANS))) throw new HttpError(ApiError.INVALID_PLAN_RIGHTS);
     // The children a plan includes and what is shown of the plans come from here: what was made of them is dropped.
-    billing.forgetCatalog();
+    catalogs.forgetCatalog();
     return view();
   }
 
@@ -61,7 +62,7 @@ public class AdminPlansController extends ApiController {
       Map<String, Object> games = new LinkedHashMap<>();
       for (String id : GameIndex.ids()) games.put(id, rights.open(id));
       plan.put(Fields.GAMES, games);
-      plan.put(Fields.CHOSEN, rights.games());
+      plan.put(PlanFields.CHOSEN, rights.games());
       out.put(rights.tier().wire(), plan);
     }
     return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Json.map(Fields.PLANS, out));

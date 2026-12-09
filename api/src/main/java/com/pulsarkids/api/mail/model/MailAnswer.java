@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.model;
 
+import com.pulsarkids.api.mail.model.engagement.EngagementStep;
 import com.pulsarkids.api.model.Wire;
 import java.util.Arrays;
 import java.util.List;

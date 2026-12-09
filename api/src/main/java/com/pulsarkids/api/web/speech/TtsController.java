@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.speech;
+import com.pulsarkids.api.model.speech.SpeechFields;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
@@ -68,7 +69,7 @@ public class TtsController extends ApiController {
     if (apiKey == null || apiKey.isEmpty()) throw new HttpError(ApiError.TTS_DISABLED);
 
     Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), Lang.DEFAULT);
-    return ok(Fields.AUDIO, speechOf(apiKey, lang.getCloudVoice(), text, null));
+    return ok(SpeechFields.AUDIO, speechOf(apiKey, lang.getCloudVoice(), text, null));
   }
 
   @GetMapping(Routes.TRIAL)
@@ -84,12 +85,12 @@ public class TtsController extends ApiController {
     if (apiKey == null || apiKey.isEmpty()) throw new HttpError(ApiError.TTS_DISABLED);
 
     Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), Lang.DEFAULT);
-    return ok(Fields.AUDIO, speechOf(apiKey, lang.getCloudVoice(), text, Requests.clientIp(request)));
+    return ok(SpeechFields.AUDIO, speechOf(apiKey, lang.getCloudVoice(), text, Requests.clientIp(request)));
   }
 
   /** The phrase asked for, its spaces tidied; refused when empty or too long. */
   private static String textOf(JsonNode body) {
-    String raw = Json.text(Json.at(body, Fields.TEXT));
+    String raw = Json.text(Json.at(body, SpeechFields.TEXT));
     String text = raw == null ? "" : raw.replaceAll("(?U)\\s+", " ").strip();
     if (text.isEmpty() || Tts.lengthOf(text) > Tts.MAX_TTS_CHARS) throw new HttpError(ApiError.INVALID_TEXT);
     return text;

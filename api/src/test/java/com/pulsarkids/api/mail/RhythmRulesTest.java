@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.pulsarkids.api.mail.core.Programmes;
 import com.pulsarkids.api.mail.core.Rhythm;
-import com.pulsarkids.api.mail.model.RhythmStage;
+import com.pulsarkids.api.mail.model.programmes.RhythmStage;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;

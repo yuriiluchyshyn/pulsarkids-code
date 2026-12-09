@@ -1,4 +1,5 @@
 package com.pulsarkids.api.core.marketing;
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import com.pulsarkids.api.common.json.Json;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.model.ApiError;
@@ -53,7 +54,7 @@ public final class Showcase {
       return period == BillingPeriod.YEAR ? year : month;
     }
     public Map<String, Object> view() {
-      return Json.map(Fields.THEME, theme.wire(), Fields.TICKER, ticker, Fields.DISCOUNT_PERCENT, discount, Fields.MONTH, month.wire(), Fields.YEAR, year.wire());
+      return Json.map(MarketingFields.THEME, theme.wire(), Fields.TICKER, ticker, Fields.DISCOUNT_PERCENT, discount, Fields.MONTH, month.wire(), Fields.YEAR, year.wire());
     }
   }
   /** Everyday: Classic, no ticker, both periods with their everyday start discount. */
@@ -71,7 +72,7 @@ public final class Showcase {
       };
     }
     public Map<String, Object> view() {
-      return Json.map(Fields.SITE, site.view(), Fields.NEWCOMERS, newcomers.view(), Fields.MEMBERS, members.view());
+      return Json.map(Fields.SITE, site.view(), MarketingFields.NEWCOMERS, newcomers.view(), MarketingFields.MEMBERS, members.view());
     }
   }
   public static final Storefronts EVERYDAY = new Storefronts(CLASSIC, CLASSIC, MEMBERS_CLASSIC);
@@ -81,7 +82,7 @@ public final class Showcase {
       return !now.isBefore(startsAt) && now.isBefore(endsAt);
     }
     public Map<String, Object> view() {
-      Map<String, Object> out = Json.map(Fields.ID, id, Fields.NAME, name, Fields.STARTS_AT, Json.iso(startsAt), Fields.ENDS_AT, Json.iso(endsAt));
+      Map<String, Object> out = Json.map(Fields.ID, id, Fields.NAME, name, MarketingFields.STARTS_AT, Json.iso(startsAt), MarketingFields.ENDS_AT, Json.iso(endsAt));
       out.putAll(storefronts.view());
       return out;
     }
@@ -89,7 +90,7 @@ public final class Showcase {
   /** The base storefront and the campaigns, in the order they start. */
   public record Config(Storefronts base, List<Campaign> campaigns) {
     public Map<String, Object> view() {
-      return Json.map(Fields.BASE, base.view(), Fields.CAMPAIGNS, campaigns.stream().map(Campaign::view).toList());
+      return Json.map(MarketingFields.BASE, base.view(), MarketingFields.CAMPAIGNS, campaigns.stream().map(Campaign::view).toList());
     }
   }
   public static final Config EMPTY = new Config(EVERYDAY, List.of());
@@ -122,12 +123,12 @@ public final class Showcase {
     if (node == null || !node.isObject()) return EMPTY;
     Storefronts base;
     try {
-      base = storefronts(node.get(Fields.BASE), EVERYDAY);
+      base = storefronts(node.get(MarketingFields.BASE), EVERYDAY);
     } catch (Invalid err) {
       base = EVERYDAY;
     }
     List<Campaign> campaigns = new ArrayList<>();
-    JsonNode list = node.get(Fields.CAMPAIGNS);
+    JsonNode list = node.get(MarketingFields.CAMPAIGNS);
     if (list != null && list.isArray()) {
       for (JsonNode item : list) {
         try {
@@ -149,9 +150,9 @@ public final class Showcase {
    */
   public static Config edited(Config kept, JsonNode body) {
     if (body == null || !body.isObject()) throw new Invalid(ApiError.INVALID_SHOWCASE, null);
-    Storefronts base = Json.present(body.get(Fields.BASE)) ? storefronts(body.get(Fields.BASE), EVERYDAY) : kept.base();
+    Storefronts base = Json.present(body.get(MarketingFields.BASE)) ? storefronts(body.get(MarketingFields.BASE), EVERYDAY) : kept.base();
     List<Campaign> campaigns = kept.campaigns();
-    JsonNode list = body.get(Fields.CAMPAIGNS);
+    JsonNode list = body.get(MarketingFields.CAMPAIGNS);
     if (Json.present(list)) {
       if (!list.isArray() || list.size() > MAX_CAMPAIGNS) throw new Invalid(ApiError.INVALID_SHOWCASE, null);
       List<Campaign> sent = new ArrayList<>();
@@ -192,12 +193,12 @@ public final class Showcase {
    */
   static Storefronts storefronts(JsonNode node, Storefronts defaults) {
     if (node == null || !node.isObject()) throw new Invalid(ApiError.INVALID_SHOWCASE, null);
-    boolean split = node.has(Fields.SITE) || node.has(Fields.NEWCOMERS) || node.has(Fields.MEMBERS);
+    boolean split = node.has(Fields.SITE) || node.has(MarketingFields.NEWCOMERS) || node.has(MarketingFields.MEMBERS);
     if (!split) {
       Storefront one = storefront(node, defaults.newcomers());
       return new Storefronts(one, one, defaults.members());
     }
-    return new Storefronts(part(node.get(Fields.SITE), defaults.site()), part(node.get(Fields.NEWCOMERS), defaults.newcomers()), part(node.get(Fields.MEMBERS), defaults.members()));
+    return new Storefronts(part(node.get(Fields.SITE), defaults.site()), part(node.get(MarketingFields.NEWCOMERS), defaults.newcomers()), part(node.get(MarketingFields.MEMBERS), defaults.members()));
   }
 
   private static Storefront part(JsonNode node, Storefront defaults) {
@@ -206,9 +207,9 @@ public final class Showcase {
 
   static Storefront storefront(JsonNode node, Storefront defaults) {
     if (node == null || !node.isObject()) throw new Invalid(ApiError.INVALID_SHOWCASE, null);
-    JsonNode basic = node.get(Fields.BASIC);
+    JsonNode basic = node.get(MarketingFields.BASIC);
     if (basic != null && basic.isBoolean() && !basic.booleanValue()) throw new Invalid(ApiError.BASIC_REQUIRED, null);
-    SiteTheme theme = choice(SiteTheme.class, node.get(Fields.THEME), defaults.theme());
+    SiteTheme theme = choice(SiteTheme.class, node.get(MarketingFields.THEME), defaults.theme());
     OfferChoice month = choice(OfferChoice.class, node.get(Fields.MONTH), defaults.month());
     OfferChoice year = choice(OfferChoice.class, node.get(Fields.YEAR), defaults.year());
     JsonNode ticker = node.get(Fields.TICKER);
@@ -228,8 +229,8 @@ public final class Showcase {
     if (node == null || !node.isObject()) throw new Invalid(ApiError.INVALID_CAMPAIGN, null);
     String name = Json.text(node.get(Fields.NAME));
     if (name == null || name.isBlank() || name.strip().length() > MAX_NAME) throw new Invalid(ApiError.INVALID_CAMPAIGN, null);
-    Instant start = instant(node.get(Fields.STARTS_AT));
-    Instant end = instant(node.get(Fields.ENDS_AT));
+    Instant start = instant(node.get(MarketingFields.STARTS_AT));
+    Instant end = instant(node.get(MarketingFields.ENDS_AT));
     if (start == null || end == null || !end.isAfter(start)) throw new Invalid(ApiError.INVALID_CAMPAIGN, null);
     String id = Json.text(node.get(Fields.ID));
     if (id == null || id.isBlank() || id.length() > ID_LETTERS * 2) id = newId();

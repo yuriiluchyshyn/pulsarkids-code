@@ -1,4 +1,11 @@
 package com.pulsarkids.api.bdd;
+import com.pulsarkids.api.core.billing.CatalogCoupons;
+import com.pulsarkids.api.core.billing.CatalogProducts;
+import com.pulsarkids.api.model.account.AccountFields;
+import com.pulsarkids.api.model.billing.BillingFields;
+import com.pulsarkids.api.model.marketing.MarketingFields;
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -6,15 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.common.geo.GeoIp;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.data.marketing.SettingRepository;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.marketing.MarketingService;
+import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.service.schema.SchemaService;
-import com.pulsarkids.api.service.marketing.ShowcaseService;
+import com.pulsarkids.api.service.marketing.showcase.ShowcaseService;
 import com.pulsarkids.api.support.TestEnv;
 import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.http.Routes;
@@ -62,9 +67,11 @@ public class ShowcaseSteps {
   @Autowired
   ShowcaseService showcase;
   @Autowired
-  MarketingService marketing;
+  SettingsService siteSettings;
   @Autowired
   BillingService billing;
+  @Autowired
+  CatalogService catalogs;
   private final List<Long> made = new ArrayList<>();
   private int lastStatus;
   private JsonNode last;
@@ -89,7 +96,7 @@ public class ShowcaseSteps {
   // ---------------------------------------------------------------------------
   @Given("увімкнено тестовий режим оплати")
   public void paying() {
-    marketing.setPaidMode(true);
+    siteSettings.setPaidMode(true);
   }
   @Given("власник нічого не змінював у вітрині")
   public void untouched() {
@@ -118,7 +125,7 @@ public class ShowcaseSteps {
   }
   @Given("власник пробує вимкнути план {string}")
   public void basicOff(String plan) throws Exception {
-    owner(base(Map.of(Fields.BASIC, false)));
+    owner(base(Map.of(MarketingFields.BASIC, false)));
   }
   @Given("адмінка відповідає, що Базовий план вимкнути не можна")
   public void basicRequired() {
@@ -127,12 +134,12 @@ public class ShowcaseSteps {
   @Given("власник вибрав тему {string}")
   public void theme(String theme) throws Exception {
     // As in the admin panel: choosing Black Friday switches its ticker on.
-    owner(base(Map.of(Fields.THEME, THEMES.get(theme), Fields.TICKER, "black_friday".equals(THEMES.get(theme)))));
+    owner(base(Map.of(MarketingFields.THEME, THEMES.get(theme), Fields.TICKER, "black_friday".equals(THEMES.get(theme)))));
     assertEquals(200, lastStatus, last.toString());
   }
   @Given("власник вибирає тему {string} і вимикає стрічку")
   public void themeWithoutTicker(String theme) throws Exception {
-    owner(base(Map.of(Fields.THEME, THEMES.get(theme), Fields.TICKER, false)));
+    owner(base(Map.of(MarketingFields.THEME, THEMES.get(theme), Fields.TICKER, false)));
     assertEquals(200, lastStatus, last.toString());
   }
   @Given("власник вписав у стрічку відсоток {string}")
@@ -143,8 +150,8 @@ public class ShowcaseSteps {
   @Given("власник вписує в стрічку відсоток {string}")
   public void writesPercent(String percent) throws Exception {
     ObjectNode body = base(Map.of());
-    for (String audience : new String[] {Fields.SITE, Fields.NEWCOMERS}) {
-      ObjectNode base = (ObjectNode) body.get(Fields.BASE).get(audience);
+    for (String audience : new String[] {Fields.SITE, MarketingFields.NEWCOMERS}) {
+      ObjectNode base = (ObjectNode) body.get(MarketingFields.BASE).get(audience);
       if ("авто".equals(percent)) base.putNull(Fields.DISCOUNT_PERCENT);
       else base.put(Fields.DISCOUNT_PERCENT, Integer.parseInt(percent));
     }
@@ -171,25 +178,25 @@ public class ShowcaseSteps {
   public void campaignRefused(String why) {
     if (why.startsWith("перетинається з «")) {
       refused(409, "campaign_overlap");
-      assertEquals(why.substring("перетинається з «".length(), why.length() - 1), last.get(Fields.CONFLICT).asText());
+      assertEquals(why.substring("перетинається з «".length(), why.length() - 1), last.get(MarketingFields.CONFLICT).asText());
     } else refused(400, "invalid_campaign");
   }
   @Given("власник змінює звичайну вітрину на тему {string} з вимкненим роком")
   public void baseChanged(String theme) throws Exception {
-    owner(base(Map.of(Fields.THEME, THEMES.get(theme), Fields.YEAR, "off")));
+    owner(base(Map.of(MarketingFields.THEME, THEMES.get(theme), Fields.YEAR, "off")));
     assertEquals(200, lastStatus, last.toString());
   }
   @Given("власник достроково завершує акцію {string}")
   public void endsEarly(String name) throws Exception {
     String id = null;
-    for (JsonNode campaign : admin().get(Fields.CAMPAIGNS)) if (name.equals(campaign.get(Fields.NAME).asText())) id = campaign.get(Fields.ID).asText();
+    for (JsonNode campaign : admin().get(MarketingFields.CAMPAIGNS)) if (name.equals(campaign.get(Fields.NAME).asText())) id = campaign.get(Fields.ID).asText();
     assertNotNull(id, "the campaign is planned");
     send("POST", Routes.ADMIN_SHOWCASE + Routes.SHOWCASE_END, Map.of(Fields.ID, id), null, true, null);
     assertEquals(200, lastStatus, last.toString());
   }
   @Given("хтось без ключа адміна змінює тему на {string}")
   public void stranger(String theme) throws Exception {
-    send("PUT", Routes.ADMIN_SHOWCASE, Map.of(Fields.BASE, Map.of(Fields.THEME, THEMES.get(theme))), null, false, null);
+    send("PUT", Routes.ADMIN_SHOWCASE, Map.of(MarketingFields.BASE, Map.of(MarketingFields.THEME, THEMES.get(theme))), null, false, null);
   }
   @Given("доступ заборонено")
   public void forbidden() {
@@ -200,13 +207,13 @@ public class ShowcaseSteps {
   // ---------------------------------------------------------------------------
   @Given("тема вітрини {string}")
   public void themeIs(String theme) throws Exception {
-    assertEquals(THEMES.get(theme), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONTS + "/" + Fields.NEWCOMERS + "/" + Fields.THEME).asText());
-    if (marketing.paidModeOn() && billing.configured()) assertEquals(THEMES.get(theme), health().get(Fields.SITE_THEME).asText(), "the clients are told the same");
+    assertEquals(THEMES.get(theme), admin().at("/" + MarketingFields.ACTIVE + "/" + MarketingFields.STOREFRONTS + "/" + MarketingFields.NEWCOMERS + "/" + MarketingFields.THEME).asText());
+    if (siteSettings.paidModeOn() && billing.configured()) assertEquals(THEMES.get(theme), health().get(BillingFields.SITE_THEME).asText(), "the clients are told the same");
   }
   @Given("промо-стрічки немає")
   public void noTicker() throws Exception {
     assertFalse(admin().at("/" + Fields.TICKER + "/" + Fields.ENABLED).asBoolean());
-    if (marketing.paidModeOn() && billing.configured()) assertFalse(health().at("/" + Fields.TICKER + "/" + Fields.ENABLED).asBoolean());
+    if (siteSettings.paidModeOn() && billing.configured()) assertFalse(health().at("/" + Fields.TICKER + "/" + Fields.ENABLED).asBoolean());
   }
   @Given("стрічка каже «знижки до {int}%»")
   public void tickerSays(int percent) throws Exception {
@@ -216,11 +223,11 @@ public class ShowcaseSteps {
   }
   @Given("для місяця діє пропозиція {string}")
   public void monthOffer(String offer) throws Exception {
-    assertEquals(CHOICES.get(offer), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONTS + "/" + Fields.NEWCOMERS + "/" + Fields.MONTH).asText());
+    assertEquals(CHOICES.get(offer), admin().at("/" + MarketingFields.ACTIVE + "/" + MarketingFields.STOREFRONTS + "/" + MarketingFields.NEWCOMERS + "/" + Fields.MONTH).asText());
   }
   @Given("для року діє пропозиція {string}")
   public void yearOffer(String offer) throws Exception {
-    assertEquals(CHOICES.get(offer), admin().at("/" + Fields.ACTIVE + "/" + Fields.STOREFRONTS + "/" + Fields.NEWCOMERS + "/" + Fields.YEAR).asText());
+    assertEquals(CHOICES.get(offer), admin().at("/" + MarketingFields.ACTIVE + "/" + MarketingFields.STOREFRONTS + "/" + MarketingFields.NEWCOMERS + "/" + Fields.YEAR).asText());
   }
   @Given("батькам доступні плани {string} і {string}")
   public void plansOffered(String one, String two) throws Exception {
@@ -230,20 +237,20 @@ public class ShowcaseSteps {
   public void onlyPlan(String name) throws Exception {
     JsonNode catalog = plans(null);
     JsonNode paid = paid(catalog);
-    assertTrue(paid == null || paid.get(Fields.PRICES).isEmpty(), "Family has no period to be taken");
+    assertTrue(paid == null || paid.get(BillingFields.PRICES).isEmpty(), "Family has no period to be taken");
     assertTrue(planNames(catalog).contains(name));
   }
   @Given("{string} можна взяти помісячно зі знижкою {int}% на перший місяць")
   public void monthWith(String name, int percent) throws Exception {
     JsonNode paid = paid(plans(null));
     assertTrue(hasPeriod(paid, "month"));
-    assertEquals(percent, paid.at("/" + Fields.INTRO + "/month/" + Fields.PERCENT).asInt());
+    assertEquals(percent, paid.at("/" + BillingFields.INTRO + "/month/" + BillingFields.PERCENT).asInt());
   }
   @Given("{string} можна взяти на рік без знижки на старт")
   public void yearWithout(String name) throws Exception {
     JsonNode paid = paid(plans(null));
     assertTrue(hasPeriod(paid, "year"));
-    assertTrue(paid.at("/" + Fields.INTRO + "/year").isMissingNode());
+    assertTrue(paid.at("/" + BillingFields.INTRO + "/year").isMissingNode());
   }
   @Given("знижка на перший місяць {string}")
   public void firstMonth(String expected) throws Exception {
@@ -260,9 +267,9 @@ public class ShowcaseSteps {
       return;
     }
     assertTrue(hasPeriod(paid, period));
-    JsonNode intro = paid.at("/" + Fields.INTRO + "/" + period);
+    JsonNode intro = paid.at("/" + BillingFields.INTRO + "/" + period);
     if ("немає".equals(expected)) assertTrue(intro.isMissingNode(), intro.toString());
-    else assertEquals(Integer.parseInt(expected.replace("%", "")), intro.get(Fields.PERCENT).asInt());
+    else assertEquals(Integer.parseInt(expected.replace("%", "")), intro.get(BillingFields.PERCENT).asInt());
   }
   @Given("^відвідувач із країни \"([A-Z]{2})\" дивиться ціни$")
   public void visitor(String country) throws Exception {
@@ -272,17 +279,17 @@ public class ShowcaseSteps {
   }
   @Given("рік показано з вигодою {int}%")
   public void yearSaves(int percent) {
-    String region = last.get(Fields.REGION).asText();
+    String region = last.get(BillingFields.REGION).asText();
     JsonNode paid = paid(last);
     long month = 0;
     long year = 0;
-    for (JsonNode price : paid.get(Fields.PRICES)) {
-      if (!region.equals(price.get(Fields.REGION).asText())) continue;
+    for (JsonNode price : paid.get(BillingFields.PRICES)) {
+      if (!region.equals(price.get(BillingFields.REGION).asText())) continue;
       if ("month".equals(price.get(Fields.PERIOD).asText())) month = price.get(Fields.AMOUNT).asLong();
       if ("year".equals(price.get(Fields.PERIOD).asText())) year = price.get(Fields.AMOUNT).asLong();
     }
-    double off = paid.at("/" + Fields.INTRO + "/year/" + Fields.PERCENT).asDouble();
-    assertEquals(percent, Catalog.yearSaving(year, month, off), region + ": a year of " + year + " against twelve months of " + month);
+    double off = paid.at("/" + BillingFields.INTRO + "/year/" + BillingFields.PERCENT).asDouble();
+    assertEquals(percent, CatalogCoupons.yearSaving(year, month, off), region + ": a year of " + year + " against twelve months of " + month);
   }
   // ---------------------------------------------------------------------------
   // A new family pays
@@ -314,10 +321,10 @@ public class ShowcaseSteps {
   }
   private void orders(String period) throws Exception {
     String email = "showcase-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
-    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null, false, null);
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null, false, null);
     String token = in.get("token").asText();
     made.add(in.at("/user/id").asLong());
-    String plan = paidId(Catalog.paidPlanId(billing.catalog()));
+    String plan = paidId(CatalogProducts.paidPlanId(catalogs.catalog()));
     JsonNode answer = send("POST", Routes.BILLING_CHECKOUT, Map.of(Fields.PLAN, plan, Fields.PERIOD, period, Fields.CHILDREN, CHILDREN, Fields.LANG, UK), token, false, null);
     sessionId = answer.has(Fields.SESSION_ID) ? answer.get(Fields.SESSION_ID).asText() : null;
   }
@@ -343,28 +350,28 @@ public class ShowcaseSteps {
   }
   private void plans(String name, String from, String to, String theme, String offer) throws Exception {
     ArrayNode campaigns = Json.array();
-    for (JsonNode campaign : admin().get(Fields.CAMPAIGNS)) campaigns.add(campaign);
+    for (JsonNode campaign : admin().get(MarketingFields.CAMPAIGNS)) campaigns.add(campaign);
     ObjectNode added = Json.object();
     added.put(Fields.NAME, name);
-    added.put(Fields.STARTS_AT, Json.iso(kyiv(from)));
-    added.put(Fields.ENDS_AT, Json.iso(kyiv(to)));
-    added.put(Fields.THEME, theme);
+    added.put(MarketingFields.STARTS_AT, Json.iso(kyiv(from)));
+    added.put(MarketingFields.ENDS_AT, Json.iso(kyiv(to)));
+    added.put(MarketingFields.THEME, theme);
     added.put(Fields.MONTH, offer);
     added.put(Fields.YEAR, offer);
     campaigns.add(added);
     ObjectNode body = Json.object();
-    body.set(Fields.CAMPAIGNS, campaigns);
+    body.set(MarketingFields.CAMPAIGNS, campaigns);
     owner(body);
   }
   /** The base as kept, with `changes` over the site's storefront and the one of accounts with no paid plan. */
   private ObjectNode base(Map<String, Object> changes) throws Exception {
-    ObjectNode base = ((ObjectNode) admin().get(Fields.BASE)).deepCopy();
-    for (String audience : new String[] {Fields.SITE, Fields.NEWCOMERS}) {
+    ObjectNode base = ((ObjectNode) admin().get(MarketingFields.BASE)).deepCopy();
+    for (String audience : new String[] {Fields.SITE, MarketingFields.NEWCOMERS}) {
       ObjectNode storefront = (ObjectNode) base.get(audience);
       for (Map.Entry<String, Object> change : changes.entrySet()) storefront.set(change.getKey(), Json.MAPPER.valueToTree(change.getValue()));
     }
     ObjectNode body = Json.object();
-    body.set(Fields.BASE, base);
+    body.set(MarketingFields.BASE, base);
     return body;
   }
   private void owner(Object body) throws Exception {
@@ -389,7 +396,7 @@ public class ShowcaseSteps {
   }
   private static boolean hasPeriod(JsonNode plan, String period) {
     if (plan == null) return false;
-    for (JsonNode price : plan.get(Fields.PRICES)) if (period.equals(price.get(Fields.PERIOD).asText())) return true;
+    for (JsonNode price : plan.get(BillingFields.PRICES)) if (period.equals(price.get(Fields.PERIOD).asText())) return true;
     return false;
   }
   private static List<String> planNames(JsonNode catalog) {

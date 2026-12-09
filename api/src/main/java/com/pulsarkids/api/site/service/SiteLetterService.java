@@ -3,7 +3,7 @@ package com.pulsarkids.api.site.service;
 import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailTemplate;
-import com.pulsarkids.api.mail.service.MailSender;
+import com.pulsarkids.api.mail.service.delivery.MailSender;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.core.feedback.FeedbackRules;
 import com.pulsarkids.api.core.brevo.Mail;

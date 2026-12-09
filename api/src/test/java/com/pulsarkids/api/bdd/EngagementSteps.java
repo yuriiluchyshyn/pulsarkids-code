@@ -1,5 +1,7 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
+import com.pulsarkids.api.model.billing.BillingFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -7,28 +9,30 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.perks.EngagementPerks;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
-import com.pulsarkids.api.mail.model.BrevoAttribute;
-import com.pulsarkids.api.mail.model.EngagementStatus;
-import com.pulsarkids.api.mail.model.EngagementStep;
 import com.pulsarkids.api.mail.model.MailText;
-import com.pulsarkids.api.mail.service.EngagementService;
-import com.pulsarkids.api.model.billing.BillingPeriod;
+import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
+import com.pulsarkids.api.mail.model.engagement.EngagementStatus;
+import com.pulsarkids.api.mail.model.engagement.EngagementStep;
+import com.pulsarkids.api.mail.service.engagement.EngagementProgramme;
+import com.pulsarkids.api.mail.service.engagement.EngagementLetter;
+import com.pulsarkids.api.mail.service.engagement.EngagementService;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.marketing.MarketingService;
+import com.pulsarkids.api.model.billing.BillingPeriod;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.billing.subscription.promo.PromoCodeService;
 import com.pulsarkids.api.service.i18n.Messages;
-import com.pulsarkids.api.service.billing.SubscriptionService;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.pulsarkids.api.support.StubPerks;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
@@ -66,16 +70,18 @@ public class EngagementSteps {
   int port;
 
   @Autowired
+  EngagementProgramme engagementProgramme;
+  @Autowired
   EngagementService engagement;
 
   @Autowired
-  MarketingService settings;
+  SettingsService siteSettings;
 
   @Autowired
   Messages messages;
 
   @Autowired
-  SubscriptionService subscriptions;
+  PromoCodeService promoCodes;
 
   @Autowired
   EngagementPerks perks;
@@ -120,7 +126,7 @@ public class EngagementSteps {
       before.forEach(Env::set);
     }
     if (!ids.isEmpty()) {
-      db.update("DELETE FROM wk_settings WHERE key = ?", EngagementService.SETTING);
+      db.update("DELETE FROM wk_settings WHERE key = ?", EngagementProgramme.SETTING);
       for (Map.Entry<String, Integer> one : ids.entrySet()) {
         db.update("DELETE FROM wk_mail_log WHERE parent_id = ? OR address = ?", one.getValue(), one.getKey());
         try {
@@ -150,7 +156,7 @@ public class EngagementSteps {
   private void setting(boolean on, Instant since) {
     var value = Json.object().put(Fields.ENABLED, on);
     if (since != null) value.put("since", since.toString());
-    settings.setSetting(EngagementService.SETTING, value);
+    siteSettings.setSetting(EngagementProgramme.SETTING, value);
   }
 
   @Given("програму залучення ввімкнено {string}")
@@ -162,18 +168,18 @@ public class EngagementSteps {
   @Given("програму залучення не вмикали")
   public void never() throws Exception {
     begin();
-    db.update("DELETE FROM wk_settings WHERE key = ?", EngagementService.SETTING);
+    db.update("DELETE FROM wk_settings WHERE key = ?", EngagementProgramme.SETTING);
   }
 
   @When("програму залучення вимкнено")
   public void off() {
-    engagement.switchTo(false, Instant.now());
+    engagementProgramme.switchTo(false, Instant.now());
   }
 
   @Given("родина {string}: країна {string}, реєстрація {string}")
   public void family(String email, String country, String moment) throws Exception {
     begin();
-    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null);
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null);
     int id = in.at("/user/id").asInt();
     ids.put(email, id);
     tokens.put(email, in.get("token").asText());
@@ -239,7 +245,7 @@ public class EngagementSteps {
 
   @Given("знижки в листах для ЄС увімкнено")
   public void euDiscounts() {
-    engagement.discountsInEu(true);
+    engagementProgramme.discountsInEu(true);
   }
 
   @Given("родина {string} ще не грала")
@@ -365,7 +371,7 @@ public class EngagementSteps {
   @Then("у контакті родини {string} є лист {string} для тих, що грали, і для тих, що ще не грали")
   public void bothWordings(String email, String step) {
     for (String variant : List.of("_P", "_N")) {
-      String subject = prefix(step) + EngagementService.SUBJECT_VAR + variant;
+      String subject = prefix(step) + EngagementLetter.SUBJECT_VAR + variant;
       assertTrue(contact(email).attributes().containsKey(subject), subject + " in " + contact(email).attributes().keySet());
     }
   }
@@ -456,7 +462,7 @@ public class EngagementSteps {
   @Given("родини {string} і {string} на Безкоштовному")
   public void free(String one, String other) throws Exception {
     for (String email : List.of(one, other)) {
-      JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null);
+      JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null);
       ids.put(email, in.at("/user/id").asInt());
       tokens.put(email, in.get("token").asText());
       send("POST", Routes.BILLING_CHOOSE, Map.of(Fields.PLAN, "free"), tokens.get(email));
@@ -485,7 +491,7 @@ public class EngagementSteps {
   @Then("код родини {string} для {string} дає {int} %")
   public void gives(String email, String period, int percent) {
     BillingPeriod of = Wire.of(BillingPeriod.class, period);
-    assertEquals(percent, ((Number) subscriptions.checkCode(ids.get(email), personal.get(of), of).get(Fields.PERCENT)).intValue());
+    assertEquals(percent, ((Number) promoCodes.checkCode(ids.get(email), personal.get(of), of).get(BillingFields.PERCENT)).intValue());
   }
 
   private static String refusalOf(Runnable what) {
@@ -499,22 +505,22 @@ public class EngagementSteps {
 
   @Then("річний код родини {string} для місяця відхилено з {string}")
   public void notMonth(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), personal.get(BillingPeriod.YEAR), BillingPeriod.MONTH)));
+    assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), personal.get(BillingPeriod.YEAR), BillingPeriod.MONTH)));
   }
 
   @Then("місячний код родини {string} для року відхилено з {string}")
   public void notYear(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), personal.get(BillingPeriod.MONTH), BillingPeriod.YEAR)));
+    assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), personal.get(BillingPeriod.MONTH), BillingPeriod.YEAR)));
   }
 
   @Then("родині {string} ці коди відхилено з {string}")
   public void notOther(String email, String error) {
-    personal.forEach((period, code) -> assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), code, period))));
+    personal.forEach((period, code) -> assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), code, period))));
   }
 
   @Then("невідомий код родині {string} відхилено з {string}")
   public void unknown(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), "PK-NONE99", BillingPeriod.YEAR)));
+    assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), "PK-NONE99", BillingPeriod.YEAR)));
   }
 
   // ---- The answers -------------------------------------------------------------------------------------------------

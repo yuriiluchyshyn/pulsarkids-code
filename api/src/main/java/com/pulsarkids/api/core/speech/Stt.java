@@ -1,9 +1,10 @@
 package com.pulsarkids.api.core.speech;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.common.json.Json;
-import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.common.net.Http;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Lang;
 import java.net.URI;
@@ -31,8 +32,6 @@ import lombok.NoArgsConstructor;
 public final class Stt {
   private static final String GOOGLE_URL = "https://speech.googleapis.com/v1/speech:recognize";
   private static final String API_KEY_HEADER = "X-Goog-Api-Key";
-  private static final String CONTENT_TYPE = "Content-Type";
-  private static final String JSON_TYPE = "application/json";
   private static final String CONFIG = "config";
   private static final String ENCODING = "encoding";
   private static final String LINEAR16 = "LINEAR16";
@@ -59,7 +58,7 @@ public final class Stt {
   /** A recording longer than this many bytes (≈ 15 s of 16 kHz PCM) is not a child reading one task. */
   public static final int MAX_AUDIO_BYTES = 500_000;
 
-  private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+  private static final HttpClient HTTP = Http.client(Duration.ofSeconds(10));
 
   /** Why nothing was heard: the reason for the client, Google's own words as the message. */
   public static final class Failed extends Exception {
@@ -93,7 +92,7 @@ public final class Stt {
     try {
       HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint()))
           .timeout(Duration.ofSeconds(15))
-          .header(CONTENT_TYPE, JSON_TYPE)
+          .header(Http.CONTENT_TYPE, Http.JSON)
           .header(API_KEY_HEADER, apiKey)
           .POST(HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8))
           .build();

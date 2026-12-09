@@ -1,18 +1,19 @@
 package com.pulsarkids.api.web.child;
 
-import com.pulsarkids.api.http.Routes;
+import com.pulsarkids.api.model.child.ChildFields;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.core.content.GameIndex;
-import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.http.Requests;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
+import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
 import com.pulsarkids.api.service.child.ActivityService;
 import com.pulsarkids.api.service.child.GameSessionService;
-import com.pulsarkids.api.service.billing.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +45,7 @@ public class ActivityController extends ApiController {
 
   private final ActivityService activity;
   private final GameSessionService games;
-  private final SubscriptionService subscriptions;
+  private final PlanAllowanceService allowances;
 
   private String childOf(Auth.User user, String named) {
     String childId = named == null ? user.childId() : named;
@@ -53,7 +54,7 @@ public class ActivityController extends ApiController {
   }
 
   private static String gameOf(JsonNode body) {
-    String game = Json.text(Json.at(body, Fields.GAME_ID));
+    String game = Json.text(Json.at(body, ChildFields.GAME_ID));
     if (game == null || !GameIndex.has(game)) throw new HttpError(ApiError.INVALID_REQUEST);
     return game;
   }
@@ -75,7 +76,7 @@ public class ActivityController extends ApiController {
   public ResponseEntity<Object> played(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
     String child = childOf(user, Json.text(Json.at(body, Fields.CHILD_ID)));
-    activity.played((int) user.id(), child, gameOf(body), count(body, Fields.AT_ONCE), count(body, Fields.FIRST_MISTAKES), count(body, Fields.REPEAT_MISTAKES));
+    activity.played((int) user.id(), child, gameOf(body), count(body, ChildFields.AT_ONCE), count(body, ChildFields.FIRST_MISTAKES), count(body, ChildFields.REPEAT_MISTAKES));
     return ok(Fields.OK, true);
   }
 
@@ -95,7 +96,7 @@ public class ActivityController extends ApiController {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
     String child = childOf(user, childId);
-    if (!subscriptions.allowanceOf((int) user.id()).progress()) throw new HttpError(ApiError.PLAN_REQUIRED);
-    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Json.map(Fields.ROWS, activity.qualityOf((int) user.id(), child)));
+    if (!allowances.allowanceOf((int) user.id()).progress()) throw new HttpError(ApiError.PLAN_REQUIRED);
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Json.map(ChildFields.ROWS, activity.qualityOf((int) user.id(), child)));
   }
 }

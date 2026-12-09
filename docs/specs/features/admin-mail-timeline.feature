@@ -7,7 +7,7 @@
 # Що вже пішло, знає лише Brevo (журнал листів, контакт); що ще піде — рахують ті самі правила, що надсилають
 # (`mail/core/Programmes`, `EngagementStep`, `Digest`, `Inactive`). Наш сервер нічого з цього не зберігає: щоразу
 # збирає таймлайн наново (`mail/timeline/MailTimelineBuilder`, одне джерело на сценарій — `MailTimelineSource`).
-# Кроки — api/…/bdd/MailTimelineSteps; сервіс — `mail/service/MailTimelineService`; стрічка — game/src/pages/admin/MailTimeline.tsx.
+# Кроки — api/…/bdd/MailTimelineSteps; сервіс — `mail/service/timeline/MailTimelineService`; стрічка — game/src/pages/admin/MailTimeline.tsx.
 Функціонал: Таймлайн листів акаунта
   Як власник
   Я хочу бачити на одній стрічці часу, які листи родина вже отримала і які ще отримає

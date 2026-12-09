@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.speech;
+import com.pulsarkids.api.model.speech.SpeechFields;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
@@ -10,9 +11,9 @@ import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.speech.Reading;
 import com.pulsarkids.api.common.security.Secrets;
 import com.pulsarkids.api.core.speech.Stt;
-import com.pulsarkids.api.data.child.ChildTreasure;
-import com.pulsarkids.api.data.child.ChildRepository;
-import com.pulsarkids.api.data.child.ChildTreasureRepository;
+import com.pulsarkids.api.data.child.progress.ChildTreasure;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
+import com.pulsarkids.api.data.child.progress.ChildTreasureRepository;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
@@ -57,11 +58,11 @@ public class SpeechController extends ApiController {
   @PostMapping(Routes.EVALUATE_READING)
   public ResponseEntity<Object> evaluate(
       HttpServletRequest request,
-      @RequestParam(Fields.AUDIO) MultipartFile audio,
-      @RequestParam(Fields.EXPECTED) String expected,
-      @RequestParam(Fields.STAGE) String stage,
-      @RequestParam(value = Fields.SYLLABLES, required = false) String syllables,
-      @RequestParam(value = Fields.ACCEPTED, required = false) String accepted,
+      @RequestParam(SpeechFields.AUDIO) MultipartFile audio,
+      @RequestParam(SpeechFields.EXPECTED) String expected,
+      @RequestParam(SpeechFields.STAGE) String stage,
+      @RequestParam(value = SpeechFields.SYLLABLES, required = false) String syllables,
+      @RequestParam(value = SpeechFields.ACCEPTED, required = false) String accepted,
       @RequestParam(value = Fields.LANG, required = false) String lang,
       @RequestParam(value = Fields.CHILD_ID, required = false) String childId) throws Stt.Failed, IOException {
     Auth.User user = Requests.requireUser(request);
@@ -86,8 +87,8 @@ public class SpeechController extends ApiController {
     Reading.Result result = Reading.evaluate(what, expected, parts, forms, heard);
     return ok(
         Fields.STATUS, result.status().wire(),
-        Fields.TRANSCRIPT, result.transcript(),
-        Fields.SEGMENTS, result.segments().stream().map((s) -> Json.map(Fields.TEXT, s.text(), Fields.CORRECT, s.correct(), Fields.HEARD, s.heard())).toList());
+        SpeechFields.TRANSCRIPT, result.transcript(),
+        SpeechFields.SEGMENTS, result.segments().stream().map((s) -> Json.map(SpeechFields.TEXT, s.text(), SpeechFields.CORRECT, s.correct(), SpeechFields.HEARD, s.heard())).toList());
   }
 
   @ExceptionHandler(Stt.Failed.class)

@@ -1,7 +1,7 @@
 # Інформаційні програми START_PROGRAM і RETURN_PROGRAM
 
 Область: parents
-Код: `api/…/mail/core/Programmes.java`, `mail/model/InfoProgramme.java`, `mail/service/ProgrammeLetters.java`, `asyncjobs/MailJobs.programmes`, `game/src/pages/admin/ProgrammesSwitch.tsx`, `scripts/programme-templates.mjs`, `pulsar-kids-mail-templates/programmes/`
+Код: `api/…/mail/core/Programmes.java`, `mail/model/programmes/InfoProgramme.java`, `mail/service/programmes/ProgrammeLetters.java`, `asyncjobs/MailJobs.programmes`, `game/src/pages/admin/ProgrammesSwitch.tsx`, `scripts/programme-templates.mjs`, `pulsar-kids-mail-templates/programmes/`
 Опис: `docs/architecture/emails.md` («Інформаційні програми»), `docs/specs/features/info-programmes.feature` (сценарії `@api` виконуються самі)
 
 ## TC-PROG-001 — вимикач в адмінці

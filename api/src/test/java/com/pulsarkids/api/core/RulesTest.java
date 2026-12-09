@@ -1,5 +1,8 @@
 package com.pulsarkids.api.core;
 
+import com.pulsarkids.api.core.billing.CatalogCoupons;
+import com.pulsarkids.api.core.billing.CatalogPrices;
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.account.Emails;
 import com.pulsarkids.api.core.account.Source;
@@ -90,10 +93,10 @@ class RulesTest {
 
     // The regions are named by the prices; a visitor's is the one that names their country, else the fallback.
     assertEquals(List.of("EU", "UA", "US"), view.regions().stream().map(Catalog.Region::id).toList());
-    assertEquals("EU", Catalog.regionFor(view.regions(), "fr").id());
-    assertEquals("UA", Catalog.regionFor(view.regions(), "UA").id());
-    assertEquals("US", Catalog.regionFor(view.regions(), "JP").id());
-    assertNull(Catalog.regionFor(view.regions(), null), "an unknown country leaves it to the page's language");
+    assertEquals("EU", CatalogPrices.regionFor(view.regions(), "fr").id());
+    assertEquals("UA", CatalogPrices.regionFor(view.regions(), "UA").id());
+    assertEquals("US", CatalogPrices.regionFor(view.regions(), "JP").id());
+    assertNull(CatalogPrices.regionFor(view.regions(), null), "an unknown country leaves it to the page's language");
     assertEquals(List.of("uk"), view.regions().get(1).langs());
 
     // An order is made from Stripe's prices: the plan, plus a slot for every child beyond those included.
@@ -119,7 +122,7 @@ class RulesTest {
     List<Catalog.Price> prices = List.of(
         new Catalog.Price("m", "pulsar_family_pro", "pln", "month", 2999, true, Map.of("region", "PL", "countries", "PL"), "inclusive"),
         new Catalog.Price("y", "pulsar_family_pro", "pln", "year", 29988, true, Map.of("region", "PL", "countries", "PL"), "inclusive"));
-    assertEquals(List.of("FIRST_MONTH_30"), Catalog.introCouponIds(List.of(pro)));
+    assertEquals(List.of("FIRST_MONTH_30"), CatalogCoupons.introCouponIds(List.of(pro)));
 
     Catalog.View view = Catalog.build(List.of(pro), prices, Map.of("FIRST_MONTH_30", new Catalog.Coupon("FIRST_MONTH_30", 30, 1, true)));
     assertEquals("FIRST_MONTH_30", Catalog.order(view, "pulsar_family_pro", "PL", BillingPeriod.MONTH, 2).order().introCouponId());
@@ -139,13 +142,13 @@ class RulesTest {
         Map.of("app", "pulsar-kids", "kind", "paid", "order", "2", "children_included", "3",
             "retention_coupon_month", "RETENTION_25_ONCE", "retention_coupon_year", "RETENTION_20_ONCE"), List.of());
     List<Catalog.Price> prices = List.of(new Catalog.Price("m", "pulsar_family_pro", "pln", "month", 2499, true, Map.of("region", "PL", "countries", "PL"), "inclusive"));
-    assertEquals(List.of("RETENTION_25_ONCE", "RETENTION_20_ONCE"), Catalog.introCouponIds(List.of(pro)), "read from Stripe with the start discounts");
+    assertEquals(List.of("RETENTION_25_ONCE", "RETENTION_20_ONCE"), CatalogCoupons.introCouponIds(List.of(pro)), "read from Stripe with the start discounts");
     Catalog.View view = Catalog.build(List.of(pro), prices, Map.of(
         "RETENTION_25_ONCE", new Catalog.Coupon("RETENTION_25_ONCE", 25, null, true),
         "RETENTION_20_ONCE", new Catalog.Coupon("RETENTION_20_ONCE", 20, null, false)));
-    assertEquals("RETENTION_25_ONCE", Catalog.retentionOf(view, "pulsar_family_pro", BillingPeriod.MONTH).id());
-    assertNull(Catalog.retentionOf(view, "pulsar_family_pro", BillingPeriod.YEAR), "a coupon run out is not offered");
-    assertNull(Catalog.retentionOf(view, "other", BillingPeriod.MONTH));
+    assertEquals("RETENTION_25_ONCE", CatalogCoupons.retentionOf(view, "pulsar_family_pro", BillingPeriod.MONTH).id());
+    assertNull(CatalogCoupons.retentionOf(view, "pulsar_family_pro", BillingPeriod.YEAR), "a coupon run out is not offered");
+    assertNull(CatalogCoupons.retentionOf(view, "other", BillingPeriod.MONTH));
     @SuppressWarnings("unchecked")
     Map<String, Object> shown = (Map<String, Object>) view.plans().get(0).get("retention");
     assertEquals(java.util.Set.of("month"), shown.keySet(), "the cards are told only what is offered");

@@ -6,7 +6,7 @@ import com.pulsarkids.api.model.plans.PlanTier;
 import java.time.Instant;
 import java.util.Map;
 
-/** What the engagement letters ask of plans and paying, for a module that must not know billing. Answered by `service/billing/EngagementPerksService`. */
+/** What the engagement letters ask of plans and paying, for a module that must not know billing. Answered by `service/billing/perks/EngagementPerksService`. */
 public interface EngagementPerks {
   /** Whether the account is on the free plan; false where paying is off or Stripe could not be asked. */
   boolean free(int parentId);

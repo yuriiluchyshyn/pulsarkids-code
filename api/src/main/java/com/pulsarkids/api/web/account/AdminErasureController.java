@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.account;
+import com.pulsarkids.api.model.account.AccountFields;
 import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.http.ApiController;
@@ -47,19 +48,19 @@ public class AdminErasureController extends ApiController {
     String email = erasure.emailOf(parentId);
     List<AccountErasureService.StepView> steps = email == null ? null : erasure.plan(parentId);
     if (steps == null) throw new HttpError(ApiError.PARENT_NOT_FOUND);
-    return ok(Fields.EMAIL, email, Fields.STEPS, steps.stream().map(AccountErasureService.StepView::view).toList());
+    return ok(Fields.EMAIL, email, AccountFields.STEPS, steps.stream().map(AccountErasureService.StepView::view).toList());
   }
 
   @PostMapping
   public ResponseEntity<Object> run(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
-    JsonNode parentId = Json.at(body, Fields.PARENT_ID);
+    JsonNode parentId = Json.at(body, AccountFields.PARENT_ID);
     if (!Json.isInt(parentId)) throw new HttpError(ApiError.INVALID_PARENT_ID);
-    ErasureStep step = Wire.of(ErasureStep.class, Json.at(body, Fields.STEP));
+    ErasureStep step = Wire.of(ErasureStep.class, Json.at(body, AccountFields.STEP));
     if (step == null) throw new HttpError(ApiError.INVALID_STEP);
-    boolean force = Json.at(body, Fields.FORCE).asBoolean(false);
+    boolean force = Json.at(body, AccountFields.FORCE).asBoolean(false);
     AccountErasureService.StepView done = erasure.run((int) Json.intOf(parentId), step, force);
     if (done == null) throw new HttpError(ApiError.PARENT_NOT_FOUND);
-    return ok(Fields.STEP, done.view(), Fields.GONE, step == ErasureStep.ACCOUNT && done.error() == null);
+    return ok(AccountFields.STEP, done.view(), AccountFields.GONE, step == ErasureStep.ACCOUNT && done.error() == null);
   }
 
   private static Integer whole(String raw) {

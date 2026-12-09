@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.child;
+import com.pulsarkids.api.model.child.ChildFields;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.ApiController;
@@ -56,7 +57,7 @@ public class GameSessionController extends ApiController {
     accounts.requireEnabled((int) user.id());
     Seat seat = seatOf(user, body);
     if (!games.claim(seat.childId(), seat.sessionId())) throw new HttpError(ApiError.GAME_BUSY);
-    return ok(Fields.OK, true, Fields.QUIET_SECONDS, GameSessionService.QUIET_SECONDS);
+    return ok(Fields.OK, true, ChildFields.QUIET_SECONDS, GameSessionService.QUIET_SECONDS);
   }
 
   @PostMapping(Routes.GAME_SESSION + Routes.RELEASE)

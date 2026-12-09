@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.pulsarkids.api.common.time.Weeks;
 import com.pulsarkids.api.mail.core.Programmes;
-import com.pulsarkids.api.mail.model.InfoProgramme;
+import com.pulsarkids.api.mail.model.programmes.InfoProgramme;
 import com.pulsarkids.api.model.plans.PlanTier;
 import java.time.Duration;
 import java.time.Instant;

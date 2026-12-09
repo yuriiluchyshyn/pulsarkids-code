@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.speech;
 
+import com.pulsarkids.api.model.speech.SpeechFields;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.common.json.Json;
@@ -146,11 +147,11 @@ public class SpeechService {
     for (TtsKey k : keys.findAllByOrderByIdAsc()) {
       out.add(Json.map(
           Fields.ID, k.getId(),
-          Fields.LABEL, k.getLabel(),
-          Fields.ENCRYPTED_KEY, k.getEncryptedKey(),
-          Fields.IS_GLOBAL, k.isGlobal(),
+          SpeechFields.LABEL, k.getLabel(),
+          SpeechFields.ENCRYPTED_KEY, k.getEncryptedKey(),
+          SpeechFields.IS_GLOBAL, k.isGlobal(),
           Fields.CREATED_AT, Json.iso(k.getCreatedAt()),
-          Fields.ACCOUNT_IDS, assigned.stream().filter((p) -> k.getId().equals(p.getTtsKeyId())).map((p) -> p.getId()).toList()));
+          SpeechFields.ACCOUNT_IDS, assigned.stream().filter((p) -> k.getId().equals(p.getTtsKeyId())).map((p) -> p.getId()).toList()));
     }
     return out;
   }

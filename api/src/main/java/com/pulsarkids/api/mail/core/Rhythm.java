@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.mail.model.RhythmStage;
+import com.pulsarkids.api.mail.model.programmes.RhythmStage;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;

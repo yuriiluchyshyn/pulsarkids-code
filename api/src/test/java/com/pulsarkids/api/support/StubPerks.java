@@ -4,7 +4,7 @@ import com.pulsarkids.api.core.perks.EngagementPerks;
 import com.pulsarkids.api.model.billing.BillingPeriod;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.plans.PlanTier;
-import com.pulsarkids.api.service.billing.EngagementPerksService;
+import com.pulsarkids.api.service.billing.perks.EngagementPerksService;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.HashMap;

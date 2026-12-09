@@ -1,8 +1,9 @@
 package com.pulsarkids.api.site.core;
 
 import com.pulsarkids.api.common.env.Env;
-import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.env.Vars;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.net.Http;
 import com.pulsarkids.api.site.model.SiteBuildState;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -39,15 +40,12 @@ public final class SiteBuild {
   private static final String REF = "ref";
   private static final String INPUTS = "inputs";
   private static final String ENVIRONMENT = "environment";
-  private static final String AUTHORIZATION = "Authorization";
-  private static final String BEARER = "Bearer ";
-  private static final String ACCEPT = "Accept";
   private static final String GITHUB_JSON = "application/vnd.github+json";
   private static final String API_VERSION = "X-GitHub-Api-Version";
   private static final String VERSION = "2022-11-28";
   private static final int ACCEPTED = 204;
   private static final Duration TIMEOUT = Duration.ofSeconds(10);
-  private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+  private static final HttpClient HTTP = Http.client(TIMEOUT);
 
   private static String var(String name, String fallback) {
     String value = Env.get(name, "").strip();
@@ -68,8 +66,8 @@ public final class SiteBuild {
       String body = Json.write(Json.map(REF, var(Vars.SITE_BUILD_REF, DEFAULT_REF), INPUTS, Json.map(ENVIRONMENT, var(Vars.SITE_BUILD_ENV, DEFAULT_ENV))));
       HttpRequest request = HttpRequest.newBuilder(URI.create(url))
           .timeout(TIMEOUT)
-          .header(AUTHORIZATION, BEARER + var(Vars.SITE_BUILD_TOKEN, null))
-          .header(ACCEPT, GITHUB_JSON)
+          .header(Http.AUTHORIZATION, Http.BEARER + var(Vars.SITE_BUILD_TOKEN, null))
+          .header(Http.ACCEPT, GITHUB_JSON)
           .header(API_VERSION, VERSION)
           .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
           .build();

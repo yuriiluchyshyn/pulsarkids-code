@@ -1,7 +1,7 @@
 # Оплата підписки (Stripe, тестовий режим)
 
 Область: parents
-Код: `game/src/components/paywall/CheckoutStep.tsx`, `game/src/pages/parent/SubscriptionPage.tsx`, `api/…/web/CheckoutController.java`, `api/…/web/StripeWebhookController.java`, `api/…/service/{SubscriptionService,ConsentService,BillingNoticeService,InvoiceService}.java`, `api/…/mail/service/BillingLetterSender.java`
+Код: `game/src/components/paywall/CheckoutStep.tsx`, `game/src/pages/parent/SubscriptionPage.tsx`, `api/…/web/CheckoutController.java`, `api/…/web/StripeWebhookController.java`, `api/…/service/billing/subscription/`, `api/…/service/billing/consent/ConsentService.java`, `api/…/mail/service/BillingLetterSender.java`
 Опис: `docs/architecture/api-code-implementation/billing.md`
 
 Перевіряються в режимі 🧪 Тестовий (адмінка → «Налаштування» → «💳 Білінг»). Тестові картки: `4242 4242 4242 4242` (успіх), `4000 0025 0000 3155` (3-D Secure), `4000 0000 0000 9995` (відмова), `4000 0000 0000 0341` (додається, але кожне списання відхиляється — для невдалого поновлення). Для подій «майбутнього» (кінець тріалу, поновлення) — Stripe Dashboard → Billing → Subscriptions → підписка → **Test clock** або `stripe trigger`.

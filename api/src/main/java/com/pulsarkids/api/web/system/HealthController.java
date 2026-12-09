@@ -1,4 +1,8 @@
 package com.pulsarkids.api.web.system;
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
+import com.pulsarkids.api.service.marketing.settings.AvailabilityService;
+import com.pulsarkids.api.service.marketing.links.LinkService;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.model.marketing.ShowcaseAudience;
 import com.pulsarkids.api.http.Requests;
@@ -14,9 +18,7 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.marketing.LinkMode;
 import com.pulsarkids.api.model.marketing.VisitEvent;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.billing.BillingService;
-import com.pulsarkids.api.service.marketing.MarketingService;
-import com.pulsarkids.api.service.marketing.VisitService;
+import com.pulsarkids.api.service.marketing.links.VisitService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -51,8 +53,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RequestMapping(Routes.HEALTH)
 public class HealthController extends ApiController {
-  private final MarketingService marketing;
-  private final BillingService billing;
+  private final AvailabilityService availability;
+  private final LinkService marketingLinks;
+  private final SettingsService siteSettings;
+  private final CatalogService catalogs;
   private final VisitService visits;
   private final ObjectProvider<BuildProperties> build;
 
@@ -61,10 +65,10 @@ public class HealthController extends ApiController {
   }
 
 
-  /** The paid mode, and the showcase the clients dress in (`BillingService.showcase`: `siteTheme`, `ticker`). */
+  /** The paid mode, and the showcase the clients dress in (`CatalogService.showcase`: `siteTheme`, `ticker`). */
   private Map<String, Object> features() {
-    Map<String, Object> out = Json.map(Fields.PAID, marketing.paidModeOn());
-    out.putAll(billing.showcase(ShowcaseAudience.SITE));
+    Map<String, Object> out = Json.map(Fields.PAID, siteSettings.paidModeOn());
+    out.putAll(catalogs.showcase(ShowcaseAudience.SITE));
     return out;
   }
   /** The API's version (api/pom.xml, raised by scripts/version.mjs on a release); null when run without Maven's build-info. */
@@ -76,7 +80,7 @@ public class HealthController extends ApiController {
   @GetMapping
   public ResponseEntity<Object> health(HttpServletRequest request) {
     String country = Requests.country(request);
-    return noStore(Fields.OK, true, Fields.VERSION, version(), Fields.COUNTRY, country, Fields.AVAILABILITY, marketing.availabilityOf(country),
+    return noStore(Fields.OK, true, Fields.VERSION, version(), Fields.COUNTRY, country, Fields.AVAILABILITY, availability.availabilityOf(country),
         Fields.FEATURES, features());
   }
 
@@ -90,7 +94,7 @@ public class HealthController extends ApiController {
     Marketing.Visit visit = Marketing.cleanVisit(body);
     // An arrival on the site is counted by the site's own address (`POST /api/site/visits`).
     if (visit.mode() == LinkMode.SITE) {
-      return noStore(Fields.OK, true, Fields.DEMO_MINUTES, marketing.demoMinutes());
+      return noStore(Fields.OK, true, Fields.DEMO_MINUTES, siteSettings.demoMinutes());
     }
     return noStore(visits.arrive(visit, Requests.clientIp(request), Requests.country(request), Requests.userAgent(request)));
   }
@@ -102,7 +106,7 @@ public class HealthController extends ApiController {
     if (!Json.isInt(visit) || !Secrets.safeEqual(Json.text(Json.at(body, Fields.TOKEN)), VisitService.token(Json.intOf(visit)))) throw new HttpError(ApiError.INVALID_TICKET);
     VisitEvent event = Wire.of(VisitEvent.class, Json.at(body, Fields.EVENT));
     if (event == null) throw new HttpError(ApiError.INVALID_EVENT);
-    marketing.markVisit(Json.intOf(visit), event);
+    marketingLinks.markVisit(Json.intOf(visit), event);
     return noStore(Fields.OK, true);
   }
 }
